@@ -37,9 +37,9 @@ struct TitleMore: View {
         if title.ref.isMovie {
             let seen = title.filmWatched
             Button(seen ? tr("Mark as unwatched") : tr("Mark as watched"), systemImage: seen ? "eye.slash" : "eye") {
-                guard let m = title.meta else { return }
+                guard let m = title.meta, let w = app.presser else { return }
                 Task {
-                    if await app.setWatched(m, video: nil, on: !seen) { withAnimation(Motion.quick) { title.filmWatched = !seen } } else { app.say(tr("Couldn't save the change. Try again."), "exclamationmark.triangle") }
+                    if await app.setWatched(m, video: nil, on: !seen, by: w) { withAnimation(Motion.quick) { title.filmWatched = !seen } } else { app.say(tr("Couldn't save the change. Try again."), "exclamationmark.triangle", to: w.profile.syncId) }
                 }
             }
         } else {
@@ -93,7 +93,8 @@ struct TitleMore: View {
     private func drop(_ s: TitleStanding) {
         let t = title.ref
         app.desk.question = Question(title: tr("Drop show?"), text: tr("\"{title}\" will be removed from Continue Watching and marked Dropped on connected trackers that support it.", ["title": t.name]), action: tr("Drop show"), danger: true) {
-            let left = await app.drop(t, s)
+            let who = app.active?.syncId, left = await app.drop(t, s)
+            guard app.isStillIn(who) else { return }
             await title.refresh(app); await title.track(app)
             if let left { app.desk.tell(tr("Drop show"), ([left.done].compactMap { $0 } + left.wrong).joined(separator: "\n")) } else { app.say(tr("Dropped {title}", ["title": t.name]), "nosign") }
         }

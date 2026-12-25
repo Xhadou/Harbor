@@ -386,9 +386,9 @@ final class EpisodesModel {
     }
 
     func mark(_ list: [SeasonEpisode], _ on: Bool, _ title: TitleModel, _ model: AppModel) {
-        guard let m = title.meta, !list.isEmpty else { return }
+        guard let m = title.meta, !list.isEmpty, let w = model.presser else { return }
         Task {
-            guard await model.setWatched(m, episodes: list, on: on) else { return model.say(tr("Couldn't save the change. Try again."), "exclamationmark.triangle") }
+            guard await model.setWatched(m, episodes: list, on: on, by: w) else { return model.say(tr("Couldn't save the change. Try again."), "exclamationmark.triangle", to: w.profile.syncId) }
             let keys = list.map(\.key)
             withAnimation(Motion.quick) { if on { title.watched.formUnion(keys) } else { title.watched.subtract(keys) } }
         }

@@ -136,18 +136,22 @@ extension AppModel {
     }
 
     /// The trackers' part of taking a title off the row.
-    func forgetAtTrackers(_ item: ContinueItem) {
-        guard let p = active else { return }
-        frames.kept.forget([KeptFrames.key(profile: p.syncId, title: item.title.id)])
-        let rules = continueRules
-        guard !rules.trackers.isEmpty || rules.publicMeta else { return }
-        let held = keptPlaces.values.flatMap { $0 }.filter { $0.item.id == item.title.id || $0.alternates.contains(item.title.id) }
-        TrackerDismissals(store, profile: p.syncId).add([item.title.id] + held.flatMap { [$0.item.id] + $0.alternates }, now: nowMs())
-        guard rules.clearsTrackers else { return }
-        let trackers = trackers, site = extras.sites.publicMeta
-        Task {
-            for h in held {
-                if h.tracker != nil { await trackers.forget(p.syncId, h) } else if let place = h.place { await site.dismiss(p.syncId, place) }
+    func forgetAtTrackers(_ item: ContinueItem) { forgetting(item)?() }
+
+    /// The same for later, of the profile that is on now.
+    func forgetting(_ item: ContinueItem) -> (() -> Void)? {
+        guard let p = active else { return nil }
+        let rules = continueRules, held = keptPlaces.values.flatMap { $0 }.filter { $0.item.id == item.title.id || $0.alternates.contains(item.title.id) }
+        return { [self] in
+            frames.kept.forget([KeptFrames.key(profile: p.syncId, title: item.title.id)])
+            guard !rules.trackers.isEmpty || rules.publicMeta else { return }
+            TrackerDismissals(store, profile: p.syncId).add([item.title.id] + held.flatMap { [$0.item.id] + $0.alternates }, now: nowMs())
+            guard rules.clearsTrackers else { return }
+            let trackers = trackers, site = extras.sites.publicMeta
+            Task {
+                for h in held {
+                    if h.tracker != nil { await trackers.forget(p.syncId, h) } else if let place = h.place { await site.dismiss(p.syncId, place) }
+                }
             }
         }
     }

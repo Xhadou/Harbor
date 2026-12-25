@@ -134,7 +134,8 @@ final class ScrobblesWaiting: Sendable {
 
     /// From this many percent a stop is a watch.
     static let from = 70.0
-    static let most = 50
+    /// Enough that a long show ticked by hand doesn't push out what was watched.
+    static let most = 500
     private static let key = "scrobblesWaiting.v1"
     private let store: any Store
     init(_ store: any Store) { self.store = store }

@@ -22,12 +22,14 @@ extension AppModel {
 
     /// Off Continue Watching at once; back again where it couldn't be saved.
     func removeFromContinue(_ item: ContinueItem) {
-        guard let p = active, let at = home.continueWatching.firstIndex(where: { $0.id == item.id }) else { return }
+        guard let w = presser, let at = home.continueWatching.firstIndex(where: { $0.id == item.id }) else { return }
+        let p = w.profile
         withAnimation(closesUp) { _ = home.continueWatching.remove(at: at) }
         home.keep(p.syncId)
         forgetAtTrackers(item)
+        let ids = names(item.title.id)
         Task {
-            let done = await forgetPlace(names(item.title.id), videoId: item.videoId)
+            let done = await forgetPlace(ids, videoId: item.videoId, by: w)
             guard active?.syncId == p.syncId else { return }
             if done == false { say(tr("Removed on this device. Stremio synchronization is pending."), "clock.arrow.circlepath") }
             guard done == nil else { return }

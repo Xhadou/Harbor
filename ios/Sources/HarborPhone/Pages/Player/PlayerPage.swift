@@ -44,7 +44,11 @@ struct PlayerPage: View {
     }
 
     private func go() async {
-        guard await Self.through({ await fade(0.28) { keeper.filmSeen = false } }, { await turned(false) }, { await fade(0.32) { black = false } }) else { return }
+        guard await Self.through({ await fade(0.28) { keeper.filmSeen = false } }, { await turned(false) }, { await fade(0.32) { black = false } }) else {
+            // The page itself was taken away, not the film asked back: nobody else turns the phone.
+            if !app.playerCovers { keeper.turn(sideways: false); keeper.pageUp = false }
+            return
+        }
         keeper.pageUp = false
         gone()
     }

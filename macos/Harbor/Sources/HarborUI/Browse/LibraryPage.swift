@@ -471,11 +471,12 @@ struct LibraryPage: View {
     }
 
     private func clear(_ t: TitleRef) {
+        let who = model.active?.syncId
         Task {
             if await model.forgetHistory(t) {
                 await session.loadLibrary()
-                model.say(tr("History cleared"), "clock.badge.xmark")
-            } else { model.say(tr("Couldn't clear it. Its history isn't kept in Stremio, or Stremio didn't answer."), "exclamationmark.triangle") }
+                model.say(tr("History cleared"), "clock.badge.xmark", to: who)
+            } else { model.say(tr("Couldn't clear it. Its history isn't kept in Stremio, or Stremio didn't answer."), "exclamationmark.triangle", to: who) }
         }
     }
 }

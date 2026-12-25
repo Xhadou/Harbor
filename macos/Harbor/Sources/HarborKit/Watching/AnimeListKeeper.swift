@@ -20,6 +20,7 @@ public actor AnimeListKeeper {
     private let said: @Sendable (Tracker, ListSync) -> Void
     private var busy: Set<String> = []
     private var marked: Set<String> = []
+    private var sending = false
 
     public init(_ trackers: Trackers, store: Store, sleep: @escaping @Sendable (Int) async throws -> Void = { try await Task.sleep(for: .milliseconds($0)) },
                 said: @escaping @Sendable (Tracker, ListSync) -> Void) {
@@ -35,8 +36,10 @@ public actor AnimeListKeeper {
         /// Episode 0: the title is being watched, no more.
         var at: AnimeAt
         var title: String
+        /// The profile counts what is watched again.
+        var again: Bool?
     }
-    private static let waitingKey = "animeLists.waiting.v1", mostWaiting = 50
+    private static let waitingKey = "animeLists.waiting.v1", mostWaiting = 500
 
     private var waiting: [Waiting] {
         get { store.string(Self.waitingKey).flatMap { try? JSONDecoder().decode([Waiting].self, from: Data($0.utf8)) } ?? [] }
@@ -49,9 +52,9 @@ public actor AnimeListKeeper {
     private func settle(_ w: Waiting) { if waiting.contains(w) { waiting.removeAll { $0 == w } } }
 
     /// Nil where the list isn't connected. One whose token was refused is told later.
-    private func made(_ profile: String, _ t: Tracker, _ at: AnimeAt, _ title: String) async -> Waiting? {
+    private func made(_ profile: String, _ t: Tracker, _ at: AnimeAt, _ title: String, again: Bool? = nil) async -> Waiting? {
         guard let (owner, name) = await trackers.account(profile, t) else { return nil }
-        return Waiting(profile: profile, tracker: t.rawValue, owner: owner, name: name, at: at, title: title)
+        return Waiting(profile: profile, tracker: t.rawValue, owner: owner, name: name, at: at, title: title, again: again)
     }
 
     private func standing(_ w: Waiting, _ t: Tracker) async -> Trackers.Standing { await trackers.standing(w.profile, t, owner: w.owner, name: w.name) }
@@ -64,6 +67,10 @@ public actor AnimeListKeeper {
     /// Tells the lists what they weren't told. It goes from here once a list took it, or never will. True when nothing is left
     /// that another try may bring there: what waits for a new sign-in is asked about again when there is one.
     public func sendWaiting(_ profile: String) async -> Bool {
+        // Two rounds side by side could write a title's episodes in the wrong order: the later one comes again.
+        guard !sending else { return !anyWaiting(profile) }
+        sending = true
+        defer { sending = false }
         var through = true
         for w in waiting where w.profile == profile {
             guard let t = Tracker(rawValue: w.tracker) else { settle(w); continue }
@@ -76,7 +83,7 @@ public actor AnimeListKeeper {
             guard await !trackers.shut else { through = false; continue }
             // Told already by another who was at it.
             guard waiting.contains(w) else { continue }
-            let told = w.at.episode > 0 ? await tell(w, t, countRewatches: false, tries: [0], late: true) : await begin(w, t)
+            let told = w.at.episode > 0 ? await tell(w, t, countRewatches: w.again ?? false, tries: [0], late: true) : await begin(w, t)
             switch told {
             case .done: settle(w)
             case .refused: break
@@ -161,7 +168,7 @@ public actor AnimeListKeeper {
 
     /// The episode as the entry's progress. What can't be reached is tried again a few times; on a locked phone it waits for that to be opened.
     public func watched(_ profile: String, _ t: Tracker, _ at: AnimeAt, title: String, countRewatches: Bool) async {
-        guard at.episode >= 1, let mine = await made(profile, t, at, title) else { return }
+        guard at.episode >= 1, let mine = await made(profile, t, at, title, again: countRewatches) else { return }
         switch await tell(mine, t, countRewatches: countRewatches, tries: [0, 3_000, 15_000, 60_000]) {
         case .done: settle(mine)
         case .refused: await refused(mine, t)
@@ -183,7 +190,7 @@ public actor AnimeListKeeper {
             case .unsure: continue
             case .stands: break
             }
-            let told = await write(w.profile, t, id, w.at, w.title, rewatches: countRewatches && !late, late: late)
+            let told = await write(w.profile, t, id, w.at, w.title, rewatches: countRewatches, late: late)
             if told != .failed { return told }
             // By the time it goes, the show may have been finished elsewhere: that is no rewatch of it. An app asleep waits in here, too.
             if await trackers.shut { keep(w); late = true }
@@ -195,7 +202,9 @@ public actor AnimeListKeeper {
         let key = Self.key(profile, t, at.ids)
         do {
             let s = try await read(profile, t, id)
-            guard let what = ListPlan.progress(s.entry, total: s.total, episode: at.episode, countRewatches: rewatches, finishedAt: finished.finishedAt(key)) else { return .done }
+            // One that comes late carries a rewatch on, and never begins one.
+            let counts = rewatches && (!late || s.entry?.rewatching == true)
+            guard let what = ListPlan.progress(s.entry, total: s.total, episode: at.episode, countRewatches: counts, finishedAt: finished.finishedAt(key)) else { return .done }
             switch what {
             case .progress(let e, let done):
                 // Given up or put aside since then: that stands, with the episode.

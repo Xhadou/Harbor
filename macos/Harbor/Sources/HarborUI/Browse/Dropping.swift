@@ -13,12 +13,14 @@ extension AppModel {
 
     /// Nil when all of it was done, else what was and the lines that say what wasn't.
     func drop(_ t: TitleRef, _ standing: TitleStanding) async -> DropLeft? {
-        guard let p = active, let lists = browse?.lists.lists else { return .init(wrong: [tr("Couldn't save. Check your internet connection and try again.")]) }
+        guard let w = presser, let lists = browse?.lists.lists else { return .init(wrong: [tr("Couldn't save. Check your internet connection and try again.")]) }
         var ids = names(t.id)
         for id in [standing.ids.imdb, standing.ids.kitsu.map { "kitsu:\($0)" }, standing.ids.mal.map { "mal:\($0)" }, standing.ids.aniList.map { "anilist:\($0)" }] { if let id, !ids.contains(id) { ids.append(id) } }
-        guard await forgetPlace(ids, dropped: true) != nil else { return .init(wrong: [tr("Couldn't save. Check your internet connection and try again.")]) }
-        withAnimation(closesUp) { home.continueWatching.removeAll { ids.contains($0.title.id) } }
-        home.keep(p.syncId)
+        guard await forgetPlace(ids, dropped: true, by: w) != nil else { return .init(wrong: [tr("Couldn't save. Check your internet connection and try again.")]) }
+        if isOn(w) {
+            withAnimation(closesUp) { home.continueWatching.removeAll { ids.contains($0.title.id) } }
+            home.keep(w.profile.syncId)
+        }
         let outcomes = await lists.drop(standing)
         let wrong = outcomes.filter { $0.result != .dropped }
         guard !wrong.isEmpty else { return nil }

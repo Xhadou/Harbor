@@ -10,7 +10,7 @@ struct RefusedTokenTests {
             var renewal = HTTPResponse(400, #"{"error":"invalid_grant"}"#), taken: Set<String> = ["Bearer new"]
             /// Happens while a renewal is on its way.
             var meanwhile: (@Sendable () async -> Void)?
-            var name = "sam", seen = 0, status = "", told: [String] = [], asked = 0
+            var name = "sam", again = false, times = 0, seen = 0, status = "", told: [String] = [], asked = 0
         }
         let state = Locked(State())
         var told: [String] { state.withLock { $0.told } }
@@ -45,10 +45,12 @@ struct RefusedTokenTests {
                         let f = URLComponents(string: "?" + text)!.queryItems!
                         s.seen = f.first { $0.name == "num_watched_episodes" }?.value.flatMap(Int.init) ?? s.seen
                         s.status = f.first { $0.name == "status" }?.value ?? s.status
+                        s.again = f.first { $0.name == "is_rewatching" }.map { $0.value == "true" } ?? s.again
+                        s.times = f.first { $0.name == "num_times_rewatched" }?.value.flatMap(Int.init) ?? s.times
                         s.told.append("\(s.status) \(s.seen)")
                         return HTTPResponse(200, #"{"num_episodes_watched":\#(s.seen)}"#)
                     }
-                    return HTTPResponse(200, s.status.isEmpty ? #"{"num_episodes":12}"# : #"{"num_episodes":12,"my_list_status":{"status":"\#(s.status)","num_episodes_watched":\#(s.seen)}}"#)
+                    return HTTPResponse(200, s.status.isEmpty ? #"{"num_episodes":12}"# : #"{"num_episodes":12,"my_list_status":{"status":"\#(s.status)","num_episodes_watched":\#(s.seen),"is_rewatching":\#(s.again),"num_times_rewatched":\#(s.times)}}"#)
                 }
                 s.told.append("\(path.split(separator: "/").last!) \(["tt1", "tt2", "tt3"].filter(text.contains).joined(separator: "+"))")
                 return HTTPResponse(201, "{}")
@@ -131,6 +133,33 @@ struct RefusedTokenTests {
         await tr.save("me", t, session("new"))
         await tr.sendWaiting("me", t)
         #expect(site.told.isEmpty)
+    }
+
+    /// A long show ticked by hand doesn't push out the film that was watched before it.
+    @Test(arguments: [Tracker.trakt, .simkl]) func manyTicksLeaveTheFilm(_ t: Tracker) async {
+        let tr = trackers()
+        await tr.save("me", t, session("old"))
+        for id in ["tt1"] { _ = await tr.scrobble("me", t, action: "stop", target: film(id), progress: 100) }
+        await tr.addWatched("me", ScrobbleTarget(imdb: "tt3", tmdb: nil, movie: false), episodes: (1...60).map { SeasonEpisode(season: 1, episode: $0) })
+        await comes(tr, t, session("new"))
+        await tr.sendWaiting("me", t)
+        #expect(site.told.contains { $0.hasSuffix("tt1") } && site.told.count == 61 && !waits)
+    }
+
+    /// A rewatch under way goes on with what waited; one that is over is no new one.
+    @Test(arguments: [true, false]) func aRewatchGoesOnWithWhatWaited(_ under: Bool) async {
+        site.state.withLock { $0.status = under ? "watching" : "completed"; $0.again = under; $0.seen = under ? 9 : 12 }
+        let tr = trackers(), k = keeper(tr)
+        await tr.save("me", .mal, session("old"))
+        for e in 10...12 { await k.watched("me", .mal, at(e), title: "Show", countRewatches: true) }
+        #expect(waits && site.told.isEmpty)
+        await comes(tr, .mal, session("new"))
+        // Two rounds at once, as from the opening and from Sync now.
+        async let one = k.sendWaiting("me"), two = k.sendWaiting("me")
+        _ = await (one, two)
+        _ = await k.sendWaiting("me")
+        let s = site.state.withLock { $0 }
+        #expect(!waits && s.seen == 12 && s.status == "completed" && !s.again && s.times == (under ? 1 : 0) && s.told.isEmpty == !under)
     }
 
     /// The phone's opening and Settings' Sync now at the same moment.
