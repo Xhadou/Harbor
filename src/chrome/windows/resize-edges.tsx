@@ -18,16 +18,18 @@ export function ResizeEdges({ maximized }: { maximized: boolean }) {
   const fullscreen = useWindowFullscreen();
   if (fullscreen || maximized) return null;
   return (
-    <div className="window-edges" data-tauri-drag-region="false" aria-hidden>
+    <>
       {EDGES.map(({ edge, className }) => (
         <div
           key={edge}
-          className={`pointer-events-auto absolute ${className}`}
+          className={`window-edge ${className}`}
+          data-tauri-drag-region="false"
+          aria-hidden
           onPointerDown={(e) => {
             if (e.button === 0) resizeWindow(edge);
           }}
         />
       ))}
-    </div>
+    </>
   );
 }

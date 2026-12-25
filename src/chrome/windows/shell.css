@@ -366,16 +366,13 @@ html[data-player-quiet] .window-buttons {
 .window-button[data-close]:active {
   background: #b3271a;
 }
-.window-edges {
+/* Each edge is placed by itself. In a box over the whole window, even one that lets the pointer
+   through, WebView2 no longer finds the scroll bars below it: they don't widen and can't be
+   dragged (seen on Windows as long as the window's buttons were there as well). */
+.window-edge {
   position: fixed;
-  inset: 0;
   z-index: 2147483601;
-  pointer-events: none;
-}
-/* A layer each. In one together they would lie over the whole window, and the browser would
-   no longer find the scroll bars under it. */
-.window-edges > * {
-  will-change: transform;
+  pointer-events: auto;
 }
 
 /* ── While a page changes ────────────────────────────────────────────────── */
