@@ -852,6 +852,9 @@ function clearSearchNavMode(el: HTMLElement) {
   }
 }
 
+/** Sent to a field that navigation had only moved to, once it is to be typed in. */
+export const FIELD_EDIT_EVENT = "harbor:field-edit";
+
 function enterSearchEditMode(el: HTMLElement) {
   activeSearchEditEl = el;
   clearSearchNavMode(el);
@@ -864,6 +867,7 @@ function enterSearchEditMode(el: HTMLElement) {
   markSearchEditingVisual(el);
 
   el.focus({ preventScroll: true });
+  el.dispatchEvent(new Event(FIELD_EDIT_EVENT));
 
   if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
     const len = el.value.length;

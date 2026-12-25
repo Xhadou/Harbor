@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { NativeSearchKey } from "@/chrome/mac/native-events";
 import { useT } from "@/lib/i18n";
+import { FIELD_EDIT_EVENT } from "@/lib/keyboard-navigation";
 import { shellBus } from "./shell-bus";
 
 type SearchRequest = { text?: string; focused?: boolean };
@@ -15,6 +16,9 @@ const KEYS: Partial<Record<string, NativeSearchKey>> = {
   Escape: "Escape",
 };
 
+/** Whether arrow keys or a gamepad only came to rest on the field, which is not yet searching. */
+const restedOn = (input: HTMLInputElement) => input.hasAttribute("data-search-nav-mode");
+
 /**
  * The sidebar's search field. What is typed goes to whichever search the page is offering,
  * and the results are the page's; this only holds the text and the keyboard.
@@ -22,6 +26,18 @@ const KEYS: Partial<Record<string, NativeSearchKey>> = {
 export function ShellSearch({ shown }: { shown: boolean }) {
   const t = useT();
   const field = useRef<HTMLInputElement>(null);
+  const searching = useRef(false);
+
+  const begin = () => {
+    searching.current = true;
+    shellBus.report("search-begin", {});
+  };
+
+  useEffect(() => {
+    const input = field.current;
+    input?.addEventListener(FIELD_EDIT_EVENT, begin);
+    return () => input?.removeEventListener(FIELD_EDIT_EVENT, begin);
+  }, []);
 
   useEffect(() => {
     const apply = ({ text, focused }: SearchRequest) => {
@@ -38,6 +54,7 @@ export function ShellSearch({ shown }: { shown: boolean }) {
   }, []);
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (restedOn(e.currentTarget)) return;
     if (e.nativeEvent.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
     const key = e.key === "Tab" && e.shiftKey ? undefined : KEYS[e.key];
     if (!key) return;
@@ -59,9 +76,18 @@ export function ShellSearch({ shown }: { shown: boolean }) {
           aria-label={t("Search")}
           autoComplete="off"
           spellCheck={false}
-          onChange={(e) => shellBus.report("search-text", { text: e.target.value })}
-          onFocus={() => shellBus.report("search-begin", {})}
-          onBlur={() => shellBus.report("search-end", {})}
+          onChange={(e) => {
+            // The mouse takes over a field that was only rested on, and typing goes on in it.
+            if (!searching.current) begin();
+            shellBus.report("search-text", { text: e.target.value });
+          }}
+          onFocus={(e) => {
+            if (!restedOn(e.currentTarget)) begin();
+          }}
+          onBlur={() => {
+            searching.current = false;
+            shellBus.report("search-end", {});
+          }}
           onKeyDown={onKeyDown}
         />
       </label>
