@@ -27,6 +27,8 @@ import tarfile
 import urllib.request
 from pathlib import Path
 
+from ported_code import line, ported
+
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "src-tauri" / "target" / "source-cache"
 REPO = "https://github.com/Xhadou/Harbor"
@@ -180,7 +182,14 @@ def write_notices(frameworks: Path, out: Path) -> None:
         f"yt-dlp {ytdlp}  [GPL-3.0-or-later as packaged; its own code is Unlicense]\n"
         "  yt-dlp, from https://github.com/yt-dlp/yt-dlp\n"
     )
-    for title, items in (("Rust crates", rust_packages()), ("JavaScript packages", js_packages())):
+    javascript = js_packages()
+    # The React app runs one of these as a package, which is listed with the others.
+    taken = [entry for entry in ported() if entry[0] not in {name for name, *_ in javascript}]
+    parts.append(rule("Parts of Harbor's own files taken over from other projects"))
+    for *entry, text in taken:
+        parts.append(line(*entry))
+        texts.setdefault(text, []).append(f"{entry[0]} {entry[1]}")
+    for title, items in (("Rust crates", rust_packages()), ("JavaScript packages", javascript)):
         if not items:
             continue
         parts.append(rule(title))
