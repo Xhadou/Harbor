@@ -8,6 +8,7 @@ import {
   type UpdateChannel,
 } from "./channel";
 import { check } from "./native-check";
+import { RELEASES_URL, releasePageUrl } from "./release-links";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const DISMISS_KEY = "harbor.update.dismissed";
@@ -171,7 +172,8 @@ export async function checkForUpdate(manual = false): Promise<void> {
       return;
     }
     // On the Mac the release also carries a signed app archive (latest.json): the updater
-    // downloads it, swaps the app in place and relaunches, as Mac apps update. A release
+    // downloads it, swaps the app in place and relaunches, as Mac apps update. On Windows it
+    // is the signed installer, from a feed of Windows releases only (win-feed). A release
     // without one keeps the link to its page.
     try {
       const { isHarborDesktop } = await import("@/lib/platform");
@@ -371,6 +373,11 @@ export async function installUpdate(): Promise<void> {
     try {
       const { invoke } = await import("@tauri-apps/api/core");
       await invoke("close_aux_windows").catch(() => {});
+      const { isWindowsDesktop } = await import("@/lib/platform");
+      if (isWindowsDesktop()) {
+        const { saveBeforeExit } = await import("./save-before-exit");
+        await saveBeforeExit();
+      }
       await invoke("stop_stremio_sidecar");
       await new Promise((r) => setTimeout(r, 600));
     } catch {
@@ -404,7 +411,7 @@ function cmpVersion(a: string, b: string): number {
 export async function openManualDownload(): Promise<void> {
   if (import.meta.env.DEV) return;
   const { openUrl } = await import("@/lib/window");
-  openUrl(releaseDownloadUrl || "https://github.com/Xhadou/Harbor/releases");
+  openUrl(releaseDownloadUrl || RELEASES_URL);
 }
 
 function clearPending(): void {
@@ -445,6 +452,8 @@ async function detectFailedUpdate(): Promise<boolean> {
     });
     return false;
   }
+  const { isWindowsDesktop } = await import("@/lib/platform");
+  if (isWindowsDesktop()) releaseDownloadUrl = releasePageUrl(pending.version, true);
   set({
     status: "error",
     installFailed: true,

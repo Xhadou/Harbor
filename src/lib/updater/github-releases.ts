@@ -1,14 +1,20 @@
+import { isWindowsDesktop } from "@/lib/platform";
 import { safeFetch } from "@/lib/safe-fetch";
 import type { ReleaseNote } from "./release-notes";
 import type { VersionEntry } from "./versions";
 import {
   newestReleases,
+  normalizeReleaseTag,
   parseGithubRelease,
   type GithubRelease,
   type ParsedRelease,
+  type ReleaseLine,
 } from "./github-release-format";
 
-const API_URL = "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=30";
+const LINE: ReleaseLine = isWindowsDesktop() ? "windows" : "mac";
+// The list also holds the Mac's and the TV's releases, which come out more often than Windows's.
+const PER_PAGE = LINE === "windows" ? 100 : 30;
+const API_URL = `https://api.github.com/repos/Xhadou/Harbor/releases?per_page=${PER_PAGE}`;
 const CACHE_KEY = "harbor.github.releases.v1";
 const FRESH_MS = 30 * 60 * 1000;
 
@@ -49,9 +55,15 @@ function writeCache(cache: Cache): GithubRelease[] {
   return cache.releases;
 }
 
+/** A hundred releases with their notes are too much to keep, and Windows shows only its own. */
+function ownReleases(releases: GithubRelease[]): GithubRelease[] {
+  if (LINE === "mac") return releases;
+  return releases.filter(({ tag_name }) => tag_name && normalizeReleaseTag(tag_name, LINE));
+}
+
 function parseAll(releases: GithubRelease[]): ParsedRelease[] {
   const parsed = releases
-    .map((release) => parseGithubRelease(release))
+    .map((release) => parseGithubRelease(release, LINE))
     .filter((release): release is ParsedRelease => release !== null);
   return newestReleases(parsed);
 }
@@ -78,7 +90,7 @@ async function loadReleases(): Promise<ParsedRelease[]> {
       const releases = writeCache({
         etag: res.headers.get("etag"),
         fetchedAt: Date.now(),
-        releases: json as GithubRelease[],
+        releases: ownReleases(json as GithubRelease[]),
       });
       const parsed = parseAll(releases);
       if (!parsed.length) throw new Error("github releases: no app releases");
@@ -119,6 +131,7 @@ export async function githubVersionHistory(): Promise<VersionEntry[]> {
     date: release.date ?? undefined,
     notes: release.summary ?? undefined,
     mac: release.mac ?? undefined,
+    windows: release.windows ?? undefined,
     channel: release.channel,
   }));
 }
