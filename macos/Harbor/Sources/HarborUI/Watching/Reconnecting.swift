@@ -54,7 +54,7 @@ extension AppModel {
         guard active?.syncId == p.syncId, libraryIsOurs, playback == nil else { return }
         var next = home
         next.continueWatching = p.kid ? items : browse?.named(items) ?? items
-        if !p.kid { next.saved = savedTitles() }
+        if !p.kid, !libraryUnread { next.saved = savedTitles() }
         let still = keepsStill?(next.continueWatching.isEmpty != home.continueWatching.isEmpty) ?? .free
         owesHome = still != .free
         if still == .all { return }

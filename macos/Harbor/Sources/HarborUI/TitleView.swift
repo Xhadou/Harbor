@@ -446,9 +446,10 @@ struct TitleView: View {
     }
 
     private func toggleFilm(_ m: Meta) {
+        let w = model.presser
         Task {
             let on = !title.filmWatched
-            if await model.setWatched(m, video: nil, on: on) { withAnimation(Motion.quick) { title.filmWatched = on } }
+            if await model.setWatched(m, video: nil, on: on, by: w) { withAnimation(Motion.quick) { title.filmWatched = on } }
         }
     }
 }

@@ -74,27 +74,28 @@ final class ListsDesk {
     }
 
     /// A tick set or taken back by hand, where the profile's marks are Stremio's alone.
-    func ticked(_ ids: [String], _ episodes: [SeasonEpisode], _ on: Bool) {
-        guard let p = app.active, !app.marksInVault, !episodes.isEmpty else { return }
-        let book = TakenOff(app.store, profile: p.syncId), t = nowMs()
+    func ticked(_ ids: [String], _ episodes: [SeasonEpisode], _ on: Bool, _ w: Presser) {
+        guard !w.inVault, !episodes.isEmpty else { return }
+        let book = TakenOff(app.store, profile: w.profile.syncId), t = nowMs()
         for id in ids { book.set(id, episodes, off: !on, now: t) }
     }
 
     // MARK: Moving the lists
 
-    /// The lists the profile keeps up to date by watching.
-    private var kept: [Tracker] {
-        [(Tracker.aniList, "anilistAutoSync"), (.mal, "malAutoSync")].filter { app.center.connections[$0.0]?.connected == true && app.flag($0.1) }.map(\.0)
-    }
+    /// The lists the profile keeps up to date by watching, and whether each counts what is watched again.
+    struct Kept { var lists: [Tracker], again: [Tracker: Bool], entries: AnimeEntries }
 
-    private func again(_ t: Tracker) -> Bool { app.flag(t == .mal ? "malCountRewatches" : "anilistCountRewatches") }
+    func keptUp() -> Kept? {
+        let lists = [(Tracker.aniList, "anilistAutoSync"), (.mal, "malAutoSync")].filter { app.center.connections[$0.0]?.connected == true && app.flag($0.1) }.map(\.0)
+        guard !lists.isEmpty, let entries = entries() else { return nil }
+        return Kept(lists: lists, again: Dictionary(uniqueKeysWithValues: lists.map { ($0, app.flag($0 == .mal ? "malCountRewatches" : "anilistCountRewatches")) }), entries: entries)
+    }
 
     /// Past the watched point the episode is the list's progress; before that the title is being watched.
     func watcher(_ r: PlaybackRequest) -> [Scrobbler] {
-        let lists = kept
-        guard !lists.isEmpty, app.keepsPlace(r), let p = app.active, let entries = entries() else { return [] }
+        guard app.keepsPlace(r), let p = app.active, let k = keptUp() else { return [] }
         let ids = [r.title.id] + ([r.meta?.imdbId].compactMap { $0 }), film = r.title.isMovie, listed = film ? nil : seasonEpisode(r.title.id, r.videoId), aired = r.episode?.aired
-        let again = Dictionary(uniqueKeysWithValues: lists.map { ($0, again($0)) }), name = r.title.name, keeper = keeper, video = r.videoId
+        let lists = k.lists, again = k.again, entries = k.entries, name = r.title.name, keeper = keeper, video = r.videoId
         return [Scrobbler(lists: AnimeWatch(point: app.point(r.title.id)) { ready in
             Task {
                 guard let at = await entries.at(ids, videoId: video, listed: listed, aired: aired) else { return }
@@ -108,18 +109,17 @@ final class ListsDesk {
     }
 
     /// Episodes ticked by hand move the lists to the furthest one of each entry.
-    func tell(_ m: Meta, _ episodes: [SeasonEpisode]) {
-        let lists = kept
-        guard !lists.isEmpty, !episodes.isEmpty, let p = app.active, let entries = entries() else { return }
+    func tell(_ m: Meta, _ episodes: [SeasonEpisode], _ w: Presser) {
+        guard let k = w.lists, !episodes.isEmpty else { return }
         let out = Set(releasedEpisodes(m.videos, now: nowMs())), wanted = Set(episodes)
         let videos = m.videos.filter { v in
             let own = SeasonEpisode(season: v.season, episode: v.episode)
             return out.contains(own) && (wanted.contains(own) || seasonEpisode(m.id, v.id).map(wanted.contains) == true)
         }
-        let ids = [m.id] + (m.imdbId.map { [$0] } ?? []), again = Dictionary(uniqueKeysWithValues: lists.map { ($0, again($0)) }), keeper = keeper
+        let ids = [m.id] + (m.imdbId.map { [$0] } ?? []), p = w.profile, keeper = keeper
         Task {
-            for at in await entries.furthest(ids, videos) {
-                for t in lists { await keeper.watched(p.syncId, t, at, title: m.name, countRewatches: again[t] ?? true) }
+            for at in await k.entries.furthest(ids, videos) {
+                for t in k.lists { await keeper.watched(p.syncId, t, at, title: m.name, countRewatches: k.again[t] ?? true) }
             }
         }
     }

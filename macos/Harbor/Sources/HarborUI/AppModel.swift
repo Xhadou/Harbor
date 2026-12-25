@@ -816,8 +816,9 @@ public final class AppModel {
         var named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
         let foundCurated = await curatedRows(), foundPins = await readPins, foundFilms = await readFilms, top = await readTop, anime = extras.later.anime
         guard !Task.isCancelled else { return ([], false) }
+        let pinned = had.isEmpty ? [] : Set(browse.map { PinnedCatalogues(store).rows(.home, $0.browsing).map(\.key) } ?? [])
         let keys = had.isEmpty || !curatesHome ? [] : Set(browse?.browsing.homeRows().map(\.key) ?? [])
-        let curated = Self.filled(foundCurated, had.filter { keys.contains($0.id) }), pins = Self.filled(foundPins, had.filter { $0.addon == tr("Pinned") })
+        let curated = Self.filled(foundCurated, had.filter { keys.contains($0.id) }), pins = Self.filled(foundPins, had.filter { pinned.contains($0.id) })
         let films = extras.sites.letterboxdOn ? Self.filled(foundFilms, had.filter { $0.addon == "Letterboxd" }) : foundFilms
         if !curated.isEmpty, !flag("homeShowAllAddonRows") {
             let fresh = CuratedHome.fresh(named.map { ($0.0, Self.rowTitle($0.2), $0.2.type) }, beside: curated.map { ($0.title, $0.type) })
@@ -841,7 +842,7 @@ public final class AppModel {
         }
         guard !Task.isCancelled else { return ([], false) }
         trackedAt = groups.count + sources.count + own.count + pins.count
-        let answered = lists.contains { $0 != nil } || !foundCurated.isEmpty || !foundPins.isEmpty || !foundFilms.isEmpty || lists.isEmpty && !curatesHome
+        let answered = lists.contains { $0 != nil } || foundCurated.contains { !$0.items.isEmpty } || !foundPins.isEmpty || !foundFilms.isEmpty || lists.isEmpty && !curatesHome
         let theirs = wanted.enumerated().compactMap { i, pair -> ShelfRow? in
             let (a, c) = pair, id = "\(a.base)|\(c.type)|\(c.id)"
             guard let list = lists[i] else { return had.first { $0.id == id } }
@@ -1197,14 +1198,19 @@ public final class AppModel {
 
     // MARK: Titles
 
-    public func meta(_ ref: TitleRef) async throws -> Meta {
+    public func meta(_ ref: TitleRef) async throws -> Meta { try await meta(ref, by: nil) }
+
+    /// `by`: as whoever pressed reads it, who may not be on any more.
+    func meta(_ ref: TitleRef, by w: Presser?) async throws -> Meta {
         // A file nobody knows the title of: there is no one to ask.
         if LocalFile.isOwnId(ref.id) || PastedLink.isOwnId(ref.id) { throw CancellationError() }
+        let browse = w.map(\.browse) ?? browse, addons = w?.addons ?? addons, settings = w.map(\.settings) ?? settings, cinemeta = w?.cinemeta ?? flag("cinemetaEnabled")
         let ref = await browse?.resolved(ref) ?? ref
         if let b = browse, b.isKid, !b.offered(ref), await !b.fits(ref) { throw CancellationError() }
         let strict = browse?.sources(addons).strict == true
         do {
-            return mind.keep(try await client.meta(MetaSources.ordered(addons, settings), type: ref.type, id: ref.id, name: ref.name, strict: strict, cinemeta: flag("cinemetaEnabled")), for: ref.id)
+            let m = try await client.meta(MetaSources.ordered(addons, settings), type: ref.type, id: ref.id, name: ref.name, strict: strict, cinemeta: cinemeta)
+            return w.map(isOn) == false ? m : mind.keep(m, for: ref.id)
         } catch where strict && ref.isMovie {
             // No installed addon knows the film: what the card said still plays it.
             return Meta(id: ref.id, type: ref.type, name: ref.name, poster: ref.poster, background: ref.background, logo: ref.logo,

@@ -58,6 +58,25 @@ extension Households {
             #expect(rows(app) == [["tt11"], ["tt8"]])
         }
 
+        /// A pinned row that doesn't answer stays; one taken off meanwhile goes.
+        @Test func aPinnedRowStaysAsLongAsItIsPinned() async throws {
+            let web = try await house.serve(), app = try await house.app(web, on: house.other)
+            let one = AddonCatalogue(key: "here-movie-pin", addonId: "here", addon: "Here", logo: nil, base: web.origin, type: "movie", catalogId: "pin", name: "Mine", genres: [], genreExtra: "genre", required: [])
+            var pins = PinnedCatalogues(app.store)
+            pins.pin(one, to: [.home]); pins.save(app.store)
+            app.rowsRead = hoursAgo
+            try await read(app)
+            #expect(app.home.rows.contains { $0.title == "Mine" && $0.items.map(\.id) == ["tt8"] })
+            cloud.withLock { $0.fails = "/catalog/movie/pin" }
+            app.rowsRead = hoursAgo
+            try await read(app)
+            #expect(app.home.rows.contains { $0.title == "Mine" } && nowMs() - app.rowsRead < 60_000)
+            pins.pin(one, to: []); pins.save(app.store)
+            app.rowsRead = hoursAgo
+            try await read(app)
+            #expect(!app.home.rows.contains { $0.title == "Mine" })
+        }
+
         /// Read while a page was gone down: they come once it is at its top, with what was left part-way by then.
         @Test func theyWaitForTheHand() async throws {
             cloud.withLock { $0.films = ["tt1": 1_000_000] }

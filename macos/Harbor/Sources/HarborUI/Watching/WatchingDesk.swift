@@ -123,7 +123,16 @@ final class WatchingDesk {
         if resting, let book { io.async { book.note(nil) } }
     }
 
-    func forget(_ ids: [String], _ at: SeasonEpisode?, whole: Bool = false, t: Int) {
+    /// `profile`: whose places, which may not be the open ones any more.
+    func forget(_ ids: [String], _ at: SeasonEpisode?, whole: Bool = false, t: Int, of profile: String) {
+        guard profile == app.active?.syncId else {
+            let theirs = PlaceBook(files, profile: profile)
+            return io.async {
+                var next = theirs.places
+                next.forget(ids, at, whole: whole, t: t)
+                theirs.keep(next)
+            }
+        }
         var next = places
         next.forget(ids, at, whole: whole, t: t)
         take(next)

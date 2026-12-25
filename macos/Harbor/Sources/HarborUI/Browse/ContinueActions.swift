@@ -41,13 +41,14 @@ private struct DropDialog: View {
 
     private func go() {
         busy = true
+        let who = model.active?.syncId
         Task {
             let what = await model.drop(title, standing)
             busy = false
             done()
             if let what { withAnimation(Motion.quick) { left = what } } else {
                 close()
-                model.say(tr("Dropped {title}", ["title": title.name]), "nosign")
+                model.say(tr("Dropped {title}", ["title": title.name]), "nosign", to: who)
             }
         }
     }
