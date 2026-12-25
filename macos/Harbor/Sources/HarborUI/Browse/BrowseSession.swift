@@ -313,14 +313,27 @@ final class BrowseSession {
 
     // MARK: The library
 
-    func loadLibrary(_ read: [LibItem]? = nil) async {
+    /// `read`: the login's library, where it was just read, and `asOf` the model's `libraryChanges` when it was asked for.
+    func loadLibrary(_ read: [LibItem]? = nil, asOf: Int? = nil) async {
+        await readLibrary(read, asOf: asOf ?? app.libraryChanges)
+        await learnIds()
+    }
+
+    /// A list asked for before a title was put in or taken out would undo that here: it is asked for again.
+    private func readLibrary(_ read: [LibItem]?, asOf: Int) async {
         if libraryState == .failed { libraryState = .loading }
+        var read = read, asOf = asOf
         do {
-            take(try await ownLibrary().load(read))
-            libraryState = .ready
+            while true {
+                if asOf != app.libraryChanges { read = nil; asOf = app.libraryChanges }
+                let next = try await ownLibrary().load(read)
+                guard asOf == app.libraryChanges else { continue }
+                take(next)
+                libraryState = .ready
+                return
+            }
         } catch is CancellationError {
         } catch { if libraryState != .ready { libraryState = .failed } }
-        await learnIds()
     }
 
     /// The library, among those who are on its login now. `changing`: whose a title is is only known once the account was
@@ -428,11 +441,18 @@ final class BrowseSession {
         var meta = Meta(id: known.id, type: known.type, name: known.name, poster: known.poster)
         meta.imdbId = known.id.hasPrefix("tt") ? known.id : nil
         do {
-            let next = try await ownLibrary(changing: true).set(meta, on: on)
+            let own = try await ownLibrary(changing: true), asOf = app.libraryChanges
+            let next = try await own.set(meta, on: on)
+            // Another change that was through meanwhile may be missing in this answer.
+            let whole = asOf == app.libraryChanges
+            app.libraryChanged()
             // Its card goes from the library, or comes.
-            withAnimation(Motion.open) { take(next) }
+            if whole { withAnimation(Motion.open) { take(next) } }
             tellTrackers(t, known, on)
             if on { savedIds.insert(t.id) } else { savedIds.remove(t.id) }
+            if !whole { await readLibrary(nil, asOf: app.libraryChanges) }
+            // The pages were made anew while it waited.
+            if let b = app.browse, b !== self, b.profile.syncId == profile.syncId { app.aside { await b.loadLibrary() } }
             return .done
         } catch is TitleLibrary.Locked { return .locked } catch { return .failed }
     }

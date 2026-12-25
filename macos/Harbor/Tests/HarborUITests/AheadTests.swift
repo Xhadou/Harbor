@@ -99,6 +99,66 @@ extension Households {
             #expect(app.browse === b && app.profiles.count == 2)
         }
 
+        /// What waited for the account is done after Home read its list of the library: that list doesn't undo it.
+        @Test func whatWaitedForTheAccountStays() async throws {
+            let me = house.me, web = try await house.serve(), set = try await house.tv(web), listed = Locked(false)
+            #expect(try await set.vault.writeStremio(me.syncId, authKey: "k", user: [:]))
+            cloud.withLock { $0.logins = ["k": ["tt1": 1_000_000, "tt2": 2_000_000]] }
+            let app = try await house.enters(web, me)
+            try await house.until { app.browse?.early == false && !app.homeLoading }
+
+            cloud.withLock { $0.held = true }
+            app.enter(me)
+            try await house.until { app.phase == .main && app.browse?.early == true }
+            let b = try #require(app.browse)
+            await b.loadLibrary()
+            #expect(Set(b.library.saved.map(\.id)) == ["tt1", "tt2"])
+            let put = Task { await b.save(TitleRef(id: "tt5", type: "movie", name: "tt5"), true) }
+            let taken = Task { await b.save(TitleRef(id: "tt1", type: "movie", name: "tt1"), false) }
+            try await Task.sleep(for: .milliseconds(200))
+            #expect(!web.requests.contains { $0.path.hasSuffix("/datastorePut") && $0.body.contains("tt5") })
+
+            // Nothing is written before Home has its list, and Home isn't through before both are.
+            cloud.withLock {
+                $0.holds = "/catalog/movie/new"
+                $0.also = { r in
+                    if r.path.hasSuffix("/datastorePut"), r.body.contains("tt5") || r.body.contains("tt1") { while !listed.withLock({ $0 }) { usleep(5_000) } }
+                    return nil
+                }
+                $0.held = false
+            }
+            try await house.until { app.libraryIsOurs }
+            #expect(Set(app.savedTitles().map(\.id)) == ["tt1", "tt2"])
+            listed.withLock { $0 = true }
+            let answers = await [put.value, taken.value]
+            #expect(answers == [.done, .done] && app.homeLoading)
+            #expect(Set(b.library.saved.map(\.id)) == ["tt2", "tt5"])
+            cloud.withLock { $0.holds = nil }
+            try await house.until { !app.homeLoading }
+            try await Task.sleep(for: .milliseconds(500))
+            #expect(app.browse === b && Set(b.library.saved.map(\.id)) == ["tt2", "tt5"])
+            #expect(b.isSaved(TitleRef(id: "tt5", type: "movie", name: "tt5")) && !b.isSaved(TitleRef(id: "tt1", type: "movie", name: "tt1")))
+        }
+
+        /// Left before the account answered: nothing is written, and the next one isn't told of it.
+        @Test func aPressLeftBehindSaysNothing() async throws {
+            let web = try await house.serve(), app = try await house.enters(web, house.me)
+            try await house.until { app.browse?.early == false && !app.homeLoading }
+            cloud.withLock { $0.held = true }
+            app.enter(house.me)
+            try await house.until { app.phase == .main && app.browse?.early == true }
+            app.save(TitleRef(id: "tt5", type: "movie", name: "tt5"), true)
+            try await Task.sleep(for: .milliseconds(100))
+            app.enter(house.other)
+            for _ in 0..<40 {
+                #expect(app.saying?.text != tr("Couldn't save. Check your internet connection and try again."))
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            cloud.withLock { $0.held = false }
+            try await house.until { app.libraryIsOurs && !app.homeLoading }
+            #expect(!web.requests.contains { $0.body.contains("tt5") })
+        }
+
         /// Sports and one's own page come with the account: a link to them waits for it, one to a title doesn't.
         @Test func aLinkWaitsForWhatItNeeds() async throws {
             let web = try await house.serve(), app = try await house.enters(web, house.me)

@@ -30,6 +30,8 @@ final class Household {
         var fails: String?, row = ["tt9"]
         /// Films seen to their end, at the time they stand there with.
         var over: Set<String> = []
+        /// Titles taken out of the library they were in.
+        var gone: Set<String> = []
         /// What every show has out, as an addon says it.
         var videos: [JSON] = []
         /// An answer of a test's own.
@@ -66,8 +68,8 @@ final class Household {
             if let part = cloud.withLock({ $0.fails }), r.path.contains(part) { return .text("{}", status: 503) }
             func at(_ ms: Int) -> Int { 1_700_000_000_000 + ms }
             func film(_ id: String, _ ms: Int) -> JSON {
-                let t = JSON.string(isoOf(at(ms))), over = cloud.withLock { $0.over.contains(id) }
-                return ["_id": .string(id), "name": .string(id), "type": .string(id.hasPrefix("tt7") ? "series" : "movie"), "removed": false, "temp": false, "_ctime": t, "_mtime": t,
+                let t = JSON.string(isoOf(at(ms))), (over, gone) = cloud.withLock { ($0.over.contains(id), $0.gone.contains(id)) }
+                return ["_id": .string(id), "name": .string(id), "type": .string(id.hasPrefix("tt7") ? "series" : "movie"), "removed": .bool(gone), "temp": .bool(gone), "_ctime": t, "_mtime": t,
                         "state": ["lastWatched": t, "timeOffset": JSON(over ? 0 : ms), "duration": 6_000_000, "timesWatched": JSON(over ? 1 : 0), "flaggedWatched": JSON(over ? 1 : 0), "video_id": .string(id)]]
             }
             if r.path.hasSuffix("/sync/v1/state") {
@@ -95,7 +97,11 @@ final class Household {
             if r.path.hasSuffix("/datastorePut") {
                 cloud.withLock { c in
                     c.puts.append(login)
-                    for x in body["changes"]?.array ?? [] { if let id = x["_id"]?.string { c.logins[login, default: [:]][id] = x["state"]?["timeOffset"]?.looseInt ?? 0 } }
+                    for x in body["changes"]?.array ?? [] { if let id = x["_id"]?.string {
+                        // One that was never in it, only watched, counts as in it here.
+                        if x["removed"] != true { c.gone.remove(id) } else if c.logins[login]?[id] != nil { c.gone.insert(id) }
+                        c.logins[login, default: [:]][id] = x["state"]?["timeOffset"]?.looseInt ?? 0
+                    } }
                 }
                 return .text(#"{"result":{"success":true}}"#)
             }

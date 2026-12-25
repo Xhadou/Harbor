@@ -140,6 +140,10 @@ public final class AppModel {
     @ObservationIgnored private(set) lazy var rowsLast = environment["HARBOR_DEV_ROWS_LAST"].flatMap(Int.init).map { $0 * 1000 } ?? 4 * 3_600_000
     /// How often Stremio was told something.
     @ObservationIgnored var tellings = 0
+    /// How often a title was put into a library or taken out, or a history cleared; and how often it had been when
+    /// `library` was asked for.
+    @ObservationIgnored var libraryChanges = 0
+    @ObservationIgnored var libraryAsOf = 0
     /// Home is asked for again without a word of it: there was nothing on it, and that may still be so.
     var loadsQuietly = false
     /// Whose library `library` is.
@@ -680,13 +684,13 @@ public final class AppModel {
         let switchedOff = AddonSwitches.off(secrets, p.syncId)
         async let readAddons = withThoseHere(shelf, p).filter { !switchedOff.contains(AddonManager.urlOf($0) ?? "") }
         async let readLibrary: [LibItem]? = key != nil ? try? await stremio.library(key!) : await vault.titles(p.syncId).map(\.item)
-        let told = tellings, descriptors = await readAddons, items = await readLibrary
+        let told = tellings, changes = libraryChanges, descriptors = await readAddons, items = await readLibrary
         let found = descriptors.compactMap(Stremio.addonOf)
         guard active?.syncId == p.syncId, activeKey == key else { return }
         addons = found
-        takeLibrary(items, p)
+        takeLibrary(items, p, asOf: changes)
         // Changed here while it was read.
-        if let key, told != tellings { await progressSaved(); if let now = try? await stremio.library(key), active?.syncId == p.syncId, activeKey == key { takeLibrary(now, p) } }
+        if let key, told != tellings { await progressSaved(); let changes = libraryChanges; if let now = try? await stremio.library(key), active?.syncId == p.syncId, activeKey == key { takeLibrary(now, p, asOf: changes) } }
         if let key { repairNamesOnce(key, library) }
         await readMarks(p)
         await watching.read()
@@ -822,8 +826,8 @@ public final class AppModel {
         guard let b = browse else { return }
         openLinked()
         extras.sports.check()
-        let read = activeKey == nil || libraryUnread ? nil : library
-        aside { await b.loadLibrary(read) }
+        let read = activeKey == nil || libraryUnread ? nil : library, asOf = libraryAsOf
+        aside { await b.loadLibrary(read, asOf: asOf) }
         aside { await b.warm() }
         aside { [self] in
             await b.readElsewhere()

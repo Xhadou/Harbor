@@ -39,7 +39,8 @@ extension AppModel {
     func keepsPlace(_ r: PlaybackRequest) -> Bool { !r.isChannel && !r.isPlaylistFilm && !r.isCloudFile && !LocalFile.isOwnId(r.title.id) }
 
     /// The library as it was just read for `p`, with what Stremio hasn't been told yet; nil: it couldn't be read.
-    func takeLibrary(_ read: [LibItem]?, _ p: Profile) {
+    /// `asOf`: `libraryChanges` as it was asked for, where there may have been one since.
+    func takeLibrary(_ read: [LibItem]?, _ p: Profile, asOf: Int? = nil) {
         guard active?.syncId == p.syncId else { return }
         let owner = Self.owner(p, activeKey)
         libraryUnread = read == nil && activeKey != nil
@@ -49,7 +50,11 @@ extension AppModel {
         }
         library = activeKey == nil ? read : watching.waiting.over(read, of: holder(p))
         libraryOf = owner
+        libraryAsOf = asOf ?? libraryChanges
     }
+
+    /// A library was changed where it is kept: a list asked for before doesn't have it, and is asked for again.
+    func libraryChanged() { libraryChanges += 1; tellings += 1 }
 
     /// The films seen, and marks another app took off (stremio-watched-pull.ts).
     func readMarks(_ p: Profile) async {
@@ -236,7 +241,9 @@ extension AppModel {
     func forgetHistory(_ t: TitleRef, ids: [String] = []) async -> Bool {
         guard let p = active, let b = browse else { return false }
         let vault = vault, own = [t.id] + names(t.id) + ids
-        return await forgetHistory(t, idForms(own), of: p, inStremio: hasStremioLogin ? { (try? await b.ownLibrary(changing: true).clearHistory($0)) == true } : nil) { await vault.keep(p.syncId, $0) }
+        let done = await forgetHistory(t, idForms(own), of: p, inStremio: hasStremioLogin ? { (try? await b.ownLibrary(changing: true).clearHistory($0)) == true } : nil) { await vault.keep(p.syncId, $0) }
+        if done { libraryChanged() }
+        return done
     }
 
     /// `inStremio` clears one item there; nil for a profile whose history is its own record.
