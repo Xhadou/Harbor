@@ -54,16 +54,16 @@ struct DigitPad: View {
 
     @ViewBuilder private func key(_ k: String) -> some View {
         switch k {
-        case "other": if let other { quiet(other.symbol, other.label, other.go) } else { Color.clear.frame(width: 76, height: 72) }
+        case "other": if let other { quiet(other.symbol, other.label, other.go) } else { Color.clear.frame(width: 76, height: 76) }
         case "delete": quiet("delete.backward", tr("Delete")) { if !digits.isEmpty { digits.removeLast() } }.opacity(digits.isEmpty ? 0 : 1).disabled(digits.isEmpty)
         default:
-            Button { type(k) } label: { Text(verbatim: k).font(.title).frame(width: 76, height: 72).background(.white.opacity(0.15), in: .capsule).contentShape(.capsule) }
+            Button { type(k) } label: { Text(verbatim: k).font(.title).frame(width: 76, height: 76).background(.white.opacity(0.15), in: .circle).contentShape(.circle) }
                 .buttonStyle(Sinks(to: 0.9))
         }
     }
 
     private func quiet(_ symbol: String, _ label: String, _ go: @escaping () -> Void) -> some View {
-        Button(action: go) { Image(systemName: symbol).font(.title2).frame(width: 76, height: 72).contentShape(.capsule) }
+        Button(action: go) { Image(systemName: symbol).font(.title2).frame(width: 76, height: 76).contentShape(.circle) }
             .buttonStyle(Sinks(to: 0.9)).accessibilityLabel(label)
     }
 

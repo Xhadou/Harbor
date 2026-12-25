@@ -70,8 +70,10 @@ for (const code of codes) {
     for (const k of [key, ...FORMS.map((f) => `${key}#${f}`)]) {
       // A table that repeats the English words has no translation yet.
       const theirs = tables[code][k] === key ? undefined : tables[code][k];
-      const value = theirs ?? own[k]?.[code] ?? tables[code][k];
-      if (value === undefined) continue;
+      const said = theirs ?? own[k]?.[code] ?? tables[code][k];
+      if (said === undefined) continue;
+      // Some locale files repeat the form's mark at the end of the words.
+      const value = said.replace(/#(one|few|many)$/, "");
       if (k === key || code !== "en") found = true;
       table[k] = value;
     }

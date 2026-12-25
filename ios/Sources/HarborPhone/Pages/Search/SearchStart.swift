@@ -92,8 +92,8 @@ struct KindTile: View {
                 .overlay { if let here = got.flatMap({ $0.file == file ? $0.image : nil }) ?? cached { Image(decorative: here, scale: 1).resizable().scaledToFill().transition(.opacity) } }
                 .overlay { LinearGradient(stops: [.init(color: .clear, location: 0.55), .init(color: .black.opacity(0.34), location: 1)], startPoint: .top, endPoint: .bottom) }
                 .overlay(alignment: .bottomLeading) {
-                    Text(verbatim: kind.name).font(.headline).foregroundStyle(.white).multilineTextAlignment(.leading).lineLimit(kind.name.contains(" ") ? 2 : 1).minimumScaleFactor(0.6)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.horizontal, 9).padding(.bottom, 10)
+                    Text(verbatim: kind.name).font(.callout.weight(.semibold)).foregroundStyle(.white).multilineTextAlignment(.leading).lineLimit(kind.name.contains(" ") ? 2 : 1).allowsTightening(true).minimumScaleFactor(0.6)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.horizontal, 8).padding(.bottom, 10)
                 }
                 .aspectRatio(2 / 3, contentMode: .fit).clipShape(shape).overlay { shape.strokeBorder(.white.opacity(0.16), lineWidth: 0.5) }.contentShape(shape)
                 .growsPage(Self.source(kind), zoom)

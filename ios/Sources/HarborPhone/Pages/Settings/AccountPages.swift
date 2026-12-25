@@ -15,7 +15,7 @@ struct HarborPage: View {
     var body: some View {
         List {
             if app.allows(.harborAccount) {
-                Section { Line("@" + (app.username ?? "").lowercased(), tr("Harbor account")) }
+                Section { if let name = app.username { Line("@" + name.lowercased(), tr("Harbor account")) } else { Line(tr("Harbor account")) } }
                 key
                 devices
                 Section { WorkRow(title: tr("Sign out"), danger: true) { app.askToSignOut() } } footer: { Foot(tr("Profiles and what they watched are hidden on this device until the same account signs in again.")) }

@@ -18,6 +18,15 @@ struct LibraryTests {
                       watched: [], model: app, service: "http://127.0.0.1:1", http: Held(open: true))
     }
 
+    /// A show's entry knows only the episode that was on last.
+    @Test func aShowOnTheWatchlistIsNotCalledWatched() throws {
+        var film = try entry("tt1"), show = try entry("tt2", "series")
+        film.watched = true; show.watched = true
+        #expect(EntryWords.line(film, year: 1999, history: false).hasSuffix(tr("Watched")))
+        #expect(!EntryWords.line(show, year: 2008, history: false).contains(tr("Watched")))
+        #expect(EntryWords.line(show, year: 2008, history: true).contains(tr("Watched")))
+    }
+
     // MARK: Counts
 
     @Test func theListHasThePlacesAProfileHasWithTheirCounts() {

@@ -41,7 +41,7 @@ struct DiscoverPage: View {
         Group {
             if let b = app.browse, !b.isKid { DiscoverRows(session: b, feed: b.feed(.discover)).id(ObjectIdentifier(b)) } else { WaitingPage() }
         }
-        .navigationTitle(app.sidebar.all.first { $0.place == .discover }?.title ?? tr("nav.discover")).navigationBarTitleDisplayMode(.large)
+        .navigationTitle(app.sidebar.all.first { $0.place == .discover }?.title ?? tr("nav.discover")).toolbarTitleDisplayMode(.inlineLarge)
     }
 }
 

@@ -40,6 +40,19 @@ struct BarRuleTests {
         #expect(!back([0, 80, 0, -80, 0], most: 0))
     }
 
+    /// Back from a page that was scrolled down, to one that stands at its top or further down.
+    @MainActor @Test func aPageShownAgainAtItsTopHasTheBarWhole() {
+        let desk = BarDesk()
+        func leave() { desk.moved(PageSpot(y: 0, most: 5000), on: "title"); desk.touched(); desk.moved(PageSpot(y: 400, most: 5000), on: "title") }
+        leave()
+        #expect(desk.shrunk)
+        desk.comesBack(PageSpot(y: 900, most: 5000), on: "home")
+        #expect(desk.shrunk)
+        leave()
+        desk.comesBack(PageSpot(y: 0, most: 5000), on: "home")
+        #expect(!desk.shrunk && desk.holds)
+    }
+
     /// iOS doesn't say it has shrunk the bar, so this follows what it was seen to do.
     @Test func itIsShrunkOnceOneMovementTookThePageFarDown() {
         var r = BarRule()

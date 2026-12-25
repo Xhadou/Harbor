@@ -10,6 +10,8 @@ struct FeedPage: View {
         Group {
             if let b = app.browse { FeedRows(session: b, place: place, feed: b.feed(place)).id(ObjectIdentifier(b)) } else { WaitingPage() }
         }
+        // The name stands on the big picture, which may be a bright one.
+        .overlay(alignment: .top) { LinearGradient(colors: [.black.opacity(0.4), .black.opacity(0.3), .clear], startPoint: .top, endPoint: .bottom).frame(height: 150).ignoresSafeArea(edges: .top).allowsHitTesting(false) }
         .navigationTitle(app.sidebar.all.first { $0.place == place }?.title ?? place.title).navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -62,7 +64,7 @@ struct FeedRows: View {
             .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }
         .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
-        .bareTop(art, until: heroHeight(height) - 120)
+        .bareTop(art, until: heroNames(height))
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .modifier(OffersFilter(state: $state, offer: offer, open: $asks))
         .animation(Motion.quick, value: feed.state)

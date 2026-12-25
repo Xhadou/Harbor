@@ -233,7 +233,7 @@ struct FilterPage: View {
             .padding(.top, 4).padding(.bottom, 40)
         }
         .background(alignment: .top) {
-            if let head, let art = Portraits.shared.wide(head, session) { Banner(url: art, or: head.backdrop, height: 420, stretches: false) { EmptyView() }.opacity(into ? 0 : 0.7).ignoresSafeArea(edges: .top).transition(.opacity) }
+            if let head, let art = Portraits.shared.wide(head, session) { Banner(url: art, or: head.backdrop, height: 420, stretches: false) { EmptyView() }.mask { LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom) }.opacity(into ? 0 : 0.45).ignoresSafeArea(edges: .top).transition(.opacity) }
         }
         .seeksArt(of: head)
         .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 90 } action: { _, now in withAnimation(Motion.quick) { into = now } }

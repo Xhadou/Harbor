@@ -35,7 +35,7 @@ private struct OwnHome: View {
             .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }
         .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
-        .bareTop(art, until: heroHeight(height) - 120)
+        .bareTop(art, until: heroNames(height))
         .pulls(art: art) { await app.homeAgain() }
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .task(id: app.continueWatching(.titles).map(\.videoId)) { await app.extras.continued.learn(app.continueWatching(.titles)) }
@@ -72,6 +72,8 @@ private struct OwnHome: View {
 
 /// About two thirds of the page: what comes after it is seen to be there.
 func heroHeight(_ page: CGFloat) -> CGFloat { max(480, (page * 0.68).rounded()) }
+/// So far down, the name on it comes under the clock.
+func heroNames(_ page: CGFloat) -> CGFloat { heroHeight(page) - 330 }
 
 extension AppModel {
     /// Pulled down: it is over when Home stands anew.
@@ -112,8 +114,9 @@ struct SagaShelf: View {
     @Environment(\.pageWidth) private var page
 
     var body: some View {
-        if let sagas = app.browse?.sagas {
-            Shelf(tr("Collections"), items: sagas.front, more: { Way.shared.open(.collections) }) { SagaTile(item: $0, sagas: sagas, width: CardSize.wide(page) * 0.82, row: "series") }
+        if let sagas = app.browse?.sagas, !sagas.front.isEmpty {
+            let width = CardSize.wide(page) * 0.82
+            Shelf(tr("Collections"), items: sagas.front, least: (width * 9 / 16).rounded(), more: { Way.shared.open(.collections) }) { SagaTile(item: $0, sagas: sagas, width: width, row: "series") }
         }
     }
 }

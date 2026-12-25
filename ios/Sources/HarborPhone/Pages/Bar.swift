@@ -61,6 +61,12 @@ final class BarDesk {
         if rule.back, !held { hold() }
     }
 
+    /// A page is in front again. It tells how it stands only once it moves, and at its top the bar is whole.
+    func comesBack(_ s: PageSpot, on page: AnyHashable) {
+        if s.y <= 0, shrunk { opens() }
+        moved(s, on: page)
+    }
+
     func touched() { rule.touched() }
     func opens() { rule.opens(); hold() }
 
@@ -100,6 +106,7 @@ enum BarLook {
 /// How far down a page stands, in steps no finer than the rule needs.
 struct PageSpot: Equatable {
     let y: CGFloat, most: CGFloat
+    init(y: CGFloat, most: CGFloat) { self.y = y; self.most = most }
     init(_ g: ScrollGeometry) {
         y = ((g.contentOffset.y + g.contentInsets.top) / 4).rounded() * 4
         most = ((g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom - g.containerSize.height) / 4).rounded() * 4
@@ -108,9 +115,13 @@ struct PageSpot: Equatable {
 
 /// Laid around a tab's first page and every page opened from there: whatever scrolls down it tells the bar.
 struct MovesBar: ViewModifier {
+    /// Where the page stood last. Not a state of its own: nothing is drawn from it.
+    private final class Last { var spot: PageSpot? }
     @State private var id = UUID()
+    @State private var last = Last()
     func body(content: Content) -> some View {
-        content.onScrollGeometryChange(for: PageSpot.self) { PageSpot($0) } action: { _, now in BarDesk.shared.moved(now, on: id) }
+        content.onScrollGeometryChange(for: PageSpot.self) { PageSpot($0) } action: { _, now in last.spot = now; BarDesk.shared.moved(now, on: id) }
+            .onAppear { if let s = last.spot { BarDesk.shared.comesBack(s, on: id) } }
             .onScrollPhaseChange { _, now in if now == .interacting { BarDesk.shared.touched() } }
     }
 }
