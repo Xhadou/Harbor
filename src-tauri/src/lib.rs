@@ -45,6 +45,9 @@ mod thumb_cache;
 mod torrent_engine;
 mod transcode;
 mod web_server;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod window_rect;
 
 // Desktop-only. Each of these either drives a window, drives a tray or menu,
 // links libmpv, or exists purely to serve one of those. `desktop` is a cfg
@@ -142,6 +145,8 @@ mod shaders;
 
 // Release builds register the single-instance plugin (see `run`); dev builds
 // leave it out so they can run beside the installed app, and only name it here.
+mod pip_win;
+#[cfg(windows)]
 #[cfg(all(debug_assertions, not(any(target_os = "android", target_os = "ios"))))]
 use tauri_plugin_single_instance as _;
 #[cfg(desktop)]

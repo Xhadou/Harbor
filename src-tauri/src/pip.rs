@@ -2,14 +2,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex as StdMutex};
 
 use serde::{Deserialize, Serialize};
-use tauri::{
-    AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, State, WebviewUrl,
-    WebviewWindowBuilder,
-};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
+#[cfg(not(windows))]
+use tauri::{LogicalPosition, LogicalSize};
+#[cfg(not(windows))]
 use tokio::sync::Mutex;
 
 const PIP_LABEL: &str = "harbor-pip";
 
+#[cfg(not(windows))]
 #[derive(Debug, Clone)]
 struct WindowSnapshot {
     width: f64,
@@ -50,6 +51,7 @@ pub struct PipExitState {
 
 pub struct PipState {
     session: Arc<StdMutex<Option<PipSession>>>,
+    #[cfg(not(windows))]
     snapshot: Arc<Mutex<Option<WindowSnapshot>>>,
     window_pip_active: Arc<AtomicBool>,
 }
@@ -58,6 +60,7 @@ impl PipState {
     pub fn new() -> Self {
         Self {
             session: Arc::new(StdMutex::new(None)),
+            #[cfg(not(windows))]
             snapshot: Arc::new(Mutex::new(None)),
             window_pip_active: Arc::new(AtomicBool::new(false)),
         }
@@ -178,6 +181,16 @@ pub async fn pip_publish_state(app: AppHandle, exit: PipExitState) -> Result<(),
 
 #[tauri::command]
 pub async fn window_pip_enter(app: AppHandle, state: State<'_, PipState>) -> Result<(), String> {
+    #[cfg(windows)]
+    crate::pip_win::shrink_main(&app, &state.window_pip_active).await?;
+    #[cfg(not(windows))]
+    shrink_main(&app, &state).await?;
+    let _ = app.emit_to("main", "pip://entered", ());
+    Ok(())
+}
+
+#[cfg(not(windows))]
+async fn shrink_main(app: &AppHandle, state: &PipState) -> Result<(), String> {
     let main = app
         .get_webview_window("main")
         .ok_or_else(|| "main window missing".to_string())?;
@@ -265,13 +278,21 @@ pub async fn window_pip_enter(app: AppHandle, state: State<'_, PipState>) -> Res
         }
     }
 
-    let _ = app.emit_to("main", "pip://entered", ());
-
     Ok(())
 }
 
 #[tauri::command]
 pub async fn window_pip_exit(app: AppHandle, state: State<'_, PipState>) -> Result<(), String> {
+    #[cfg(windows)]
+    crate::pip_win::restore_main(&app, &state.window_pip_active).await?;
+    #[cfg(not(windows))]
+    restore_main(&app, &state).await?;
+    let _ = app.emit_to("main", "pip://exited", ());
+    Ok(())
+}
+
+#[cfg(not(windows))]
+async fn restore_main(app: &AppHandle, state: &PipState) -> Result<(), String> {
     let main = app
         .get_webview_window("main")
         .ok_or_else(|| "main window missing".to_string())?;
@@ -322,6 +343,5 @@ pub async fn window_pip_exit(app: AppHandle, state: State<'_, PipState>) -> Resu
         }
     }
 
-    let _ = app.emit_to("main", "pip://exited", ());
     Ok(())
 }
