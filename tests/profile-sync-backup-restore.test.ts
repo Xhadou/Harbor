@@ -65,17 +65,24 @@ for (const newestFirst of [false, true]) {
     assert.deepEqual(show(pc), [restored, restored]);
   });
 
-  test(`an account that has moved on keeps what it has (${order})`, async () => {
-    const { mac, pc, file } = await household(ALL, newestFirst);
-    pc.set({ region: "FR", navCustomization: nav(["later"]) });
-    await pc.sync();
-    await mac.sync();
-    await mac.restore(file);
-    for (const d of [mac, pc, mac, pc]) await d.sync();
-    const later = ["FR", "later"];
-    assert.deepEqual(show(mac), [later, later]);
-    assert.deepEqual(show(pc), [later, later]);
-  });
+  for (const [who, parts] of [
+    ["everything", ALL],
+    ["settings and profiles", ["settings", "profiles"]],
+  ] as [string, BackupSectionKey[]][]) {
+    test(`restored settings stand though they were changed and sent since: ${who} (${order})`, async () => {
+      for (const onPc of [false, true]) {
+        const { mac, pc, file } = await household(parts, newestFirst);
+        (onPc ? pc : mac).set({ region: "FR", navCustomization: nav(["later"]) });
+        for (const d of onPc ? [pc, mac] : [mac, pc]) await d.sync();
+        await mac.restore(file);
+        for (const d of [mac, pc, mac, pc]) await d.sync();
+        const restored = ["IT", "backup"];
+        assert.deepEqual(show(mac), [restored, restored]);
+        assert.deepEqual(show(pc), [restored, restored]);
+        assert.equal(mac.waiting(), 0);
+      }
+    });
+  }
 
   test(`a backup without settings queues nothing (${order})`, async () => {
     const { mac, file } = await household(["profiles"], newestFirst);
