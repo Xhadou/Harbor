@@ -29,6 +29,15 @@ android {
     }
     // AppModel is an Android view model: what it asks of Android in a test answers with nothing.
     testOptions { unitTests.isReturnDefaultValues = true }
+    sourceSets {
+        // The rules about sources lean on regular expressions, which Android reads with another engine than this
+        // computer: the same tests run here and on a device, with the Mac's expected answers packed into the test app.
+        getByName("test").kotlin.srcDir("src/bothTest/java")
+        getByName("androidTest") {
+            kotlin.srcDir("src/bothTest/java")
+            assets.srcDir("../../macos/Harbor/Tests/HarborKitTests/Fixtures")
+        }
+    }
 }
 
 dependencies {
