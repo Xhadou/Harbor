@@ -69,6 +69,42 @@ public struct SeekHold: Hashable, Sendable {
     }
 }
 
+/// Jumps pressed one after another, or a key held down, are one: they add up from where the first
+/// began, and the picture is only fetched for where they end.
+public struct SeekRun: Hashable, Sendable {
+    /// Seconds without another press after which the next one begins anew.
+    public static let window = 1.2
+    /// Presses closer together than this wait for the last of them.
+    public static let rest = 0.25
+
+    public private(set) var from = 0.0
+    public private(set) var target = 0.0
+    private var last = Date.distantPast
+
+    public init() {}
+
+    public func going(_ now: Date) -> Bool { now.timeIntervalSince(last) < Self.window }
+
+    /// Takes a press, and says whether the film goes there at once: false while more are likely to follow.
+    /// The end itself is kept a second away, so a held key doesn't run into the next episode.
+    public mutating func press(_ by: Double, at position: Double, duration: Double, now: Date) -> Bool {
+        let gap = now.timeIntervalSince(last)
+        if gap >= Self.window { from = position; target = position }
+        let end = max(duration - 1, target)
+        target = min(max(target + by, 0), end)
+        last = now
+        return gap >= Self.rest
+    }
+
+    /// "+30s", "-5s": how far it is by now.
+    public var words: String {
+        let by = target - from, whole = by.rounded()
+        // The film's ends cut a step where they stand; a step of half a second is meant as one.
+        let n = target == 0 || abs(by - whole) < 0.01 || abs(by) >= 10 ? whole : (by * 10).rounded() / 10
+        return "\(n < 0 ? "-" : "+")\(abs(n).formatted(.number.grouping(.never)))s"
+    }
+}
+
 /// How far the jump buttons and the arrow keys go (seek-step.ts).
 public enum SeekStep {
     public static let all = [1, 3, 5, 10, 15, 30, 60, 90]

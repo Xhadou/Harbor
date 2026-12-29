@@ -385,7 +385,7 @@ struct SeekBar: View {
             SeekTrack(look: look, played: played, ahead: ahead, hovered: hover != nil, dragged: scrub != nil) { w, _ in ZStack(alignment: .leading) { marks(w: w, duration: duration, played: played) } }
             .frame(height: h)
             .overlay(alignment: .bottomLeading) {
-                if let at = scrub ?? hover, duration > 0 {
+                if let at = scrub ?? stepped(duration) ?? hover, duration > 0 {
                     SeekCard(model: model, seconds: Double(at) * duration)
                         // No width of its own, so it is centred on the pointer; kept off the window's edges.
                         .frame(width: 0)
@@ -415,9 +415,16 @@ struct SeekBar: View {
                     if duration > 0 { model.settle(at: Double(min(max(v.location.x / w, 0), 1)) * duration) { scrub == nil } } else { model.scrubbing = nil }
                 })
             .animation(Motion.quick, value: hover == nil)
+            .animation(Motion.quick, value: model.stepping == nil)
         }
         .frame(height: 24)
+        .onChange(of: model.stepping) { _, to in
+            if let to { model.seekPictures.look(to) } else if hover == nil { model.seekPictures.rest() }
+        }
     }
+
+    /// Jumps show their place as the pointer does.
+    private func stepped(_ duration: Double) -> CGFloat? { duration > 0 ? model.stepping.map { min(max(CGFloat($0 / duration), 0), 1) } : nil }
 
     private func preview(_ at: CGFloat?, _ duration: Double) { if let at, duration > 0 { model.seekPictures.look(Double(at) * duration) } }
 

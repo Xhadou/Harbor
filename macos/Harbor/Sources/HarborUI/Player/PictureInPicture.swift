@@ -427,8 +427,7 @@ private struct PipSeekBar: View {
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { v in model.scrubbing = min(max(v.location.x / w, 0), 1) * d; model.pip.activity() }
                 .onEnded { v in
-                    if d > 0 { model.go(to: min(max(v.location.x / w, 0), 1) * d) }
-                    Task { try? await Task.sleep(for: .milliseconds(250)); model.scrubbing = nil }
+                    if d > 0 { model.settle(at: min(max(v.location.x / w, 0), 1) * d) } else { model.scrubbing = nil }
                 })
         }
         .frame(height: 14)

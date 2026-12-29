@@ -35,6 +35,11 @@ final class PlayerModel {
     @ObservationIgnored private(set) lazy var cast = CastSession(model: self)
     /// Where the bar is being dragged to.
     var scrubbing: Double?
+    /// Jumps that add up while they follow one another, and where they lead for as long as that is shown.
+    @ObservationIgnored var steps = SeekRun()
+    var stepping: Double?
+    @ObservationIgnored var stepWork: Task<Void, Never>?
+    @ObservationIgnored var stepShown: Task<Void, Never>?
     /// A tap on the time is kept at once; in the editor it is a draft until it is saved.
     var layout: PlayerLayout { didSet { if !tools.editing { keepLayout() } } }
     /// The app's own: it outlives this film, and is set beside Downloads too.

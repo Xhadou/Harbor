@@ -37,6 +37,33 @@ struct PlayerVolumeTests {
         #expect(hold.over(at: 20, now: now.addingTimeInterval(2.5)))
     }
 
+    @Test func jumpsAddUpWhileTheyFollowOneAnother() {
+        var run = SeekRun()
+        let start = Date(timeIntervalSince1970: 100)
+        func press(_ by: Double, _ after: Double, at place: Double = 600) -> Bool { run.press(by, at: place, duration: 1440, now: start.addingTimeInterval(after)) }
+        #expect(press(10, 0) && run.target == 610 && run.words == "+10s")
+        // mpv still says the old place: it no longer counts.
+        #expect(press(10, 0.5) && run.target == 620)
+        // Held down, the film waits for the last.
+        #expect(!press(10, 0.6) && !press(10, 0.65) && run.target == 640 && run.words == "+40s")
+        #expect(press(-10, 1.2) && run.target == 630 && run.words == "+30s")
+        #expect(run.going(start.addingTimeInterval(2)) && !run.going(start.addingTimeInterval(2.5)))
+        #expect(press(0.5, 3, at: 700) && run.target == 700.5 && run.words == "+0.5s")
+    }
+
+    @Test func aHeldKeyStopsAtTheEndsOfTheFilm() {
+        var run = SeekRun()
+        let start = Date(timeIntervalSince1970: 100)
+        for i in 0..<30 { _ = run.press(90, at: 600, duration: 1440, now: start.addingTimeInterval(Double(i) * 0.05)) }
+        #expect(run.target == 1439)
+        // Back from there at once, not after all that was too much.
+        _ = run.press(-10, at: 600, duration: 1440, now: start.addingTimeInterval(1.6))
+        #expect(run.target == 1429)
+        var first = SeekRun()
+        _ = first.press(-10, at: 4.4, duration: 1440, now: start)
+        #expect(first.target == 0 && first.words == "-4s")
+    }
+
     @Test func ownSpeedsAndSleepTimes() {
         #expect(OwnPresets.speed("1.35", to: []) == [1.35])
         #expect(OwnPresets.speed("1,1", to: [1.35]) == [1.35, 1.1])

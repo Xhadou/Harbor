@@ -19,7 +19,7 @@ struct SeekStepControl: View {
         let still = reduceMotion
         Button {
             if held { held = false; return }
-            model.seek(by: back ? -step : step)
+            model.seekSaid(back ? -step : step)
             turns += 1
         } label: {
             BarIcon(model: model, control: control, symbol: symbol, size: 21)

@@ -308,9 +308,10 @@ extension PlayerModel {
         tools.say(on ? "lock.fill" : "lock.open.fill", tr("Controls"), on ? tr("Player controls locked") : tr("Player controls unlocked"))
     }
 
-    private func seekSaid(_ by: Double) {
+    func seekSaid(_ by: Double) {
         guard seek(by: by) else { return }
-        tools.say(by < 0 ? "backward.fill" : "forward.fill", tr("Seek"), "\(by < 0 ? "-" : "+")\(abs(by).formatted())s")
+        let far = stepping.map { "\(steps.words)  ·  \(clockText($0))" } ?? "\(by < 0 ? "-" : "+")\(abs(by).formatted())s"
+        tools.say(by < 0 ? "backward.fill" : "forward.fill", tr("Seek"), far)
     }
 
     /// Off the picture until it moves, where it is on the picture: the arrow is every app's.

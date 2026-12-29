@@ -15,15 +15,33 @@ extension PlayerModel {
     @discardableResult func rest() -> Bool { mine(.pause) { setRunning(false) } }
     @discardableResult func go(to seconds: Double) -> Bool { mine(.seek, to: seconds) { move(to: seconds) } }
 
+    /// Presses that follow one another add up; the bar goes along at once, the picture when they rest.
     @discardableResult func go(by seconds: Double) -> Bool {
-        // A bar still waiting for an earlier jump would stand in this one's way.
-        scrubbing = nil
-        return jump(by: seconds)
+        guard live == nil, let length = state.duration, length > 0 else {
+            // A bar still waiting for an earlier jump would stand in this one's way.
+            scrubbing = nil
+            return jump(by: seconds)
+        }
+        stepWork?.cancel()
+        let now = steps.press(seconds, at: scrubbing ?? at, duration: length, now: Date()), target = steps.target
+        stepping = target
+        stepShown?.cancel()
+        stepShown = Task {
+            try? await Task.sleep(for: .seconds(SeekRun.window))
+            if !Task.isCancelled { stepping = nil }
+        }
+        if now { return settle(at: target) }
+        scrubbing = target
+        stepWork = Task {
+            try? await Task.sleep(for: .seconds(SeekRun.rest))
+            if !Task.isCancelled, scrubbing == target { settle(at: target) }
+        }
+        return true
     }
 
     /// The bar was let go: it stays there until the picture has come after it, or, no longer `free`, is dragged again.
-    func settle(at seconds: Double, free: @escaping () -> Bool = { true }) {
-        guard go(to: seconds) else { return scrubbing = nil }
+    @discardableResult func settle(at seconds: Double, free: @escaping () -> Bool = { true }) -> Bool {
+        guard go(to: seconds) else { scrubbing = nil; return false }
         let hold = SeekHold(target: seconds, since: Date())
         scrubbing = seconds
         Task {
@@ -31,6 +49,7 @@ extension PlayerModel {
             repeat { try? await Task.sleep(for: .milliseconds(60)) } while free() && scrubbing == seconds && !hold.over(at: at, now: Date())
             if free(), scrubbing == seconds { scrubbing = nil }
         }
+        return true
     }
 
     private func jump(by seconds: Double) -> Bool {
