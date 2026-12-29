@@ -1,7 +1,7 @@
 # Harbor for Android phones
 
 Date: 2026-12-30
-For: whoever builds it. The owner approves this before anything is built.
+For: whoever builds it. Approved by the owner on 2026-12-30.
 
 ## Why
 
@@ -106,7 +106,7 @@ Where that design and the released app differ, the released app is right.
 - Words: the Mac's and iPhone's tables with the same keys, copied in at build time. The same goes for the lists and
   award data.
 - **Where the TV's rule and the iPhone's differ today, the shared part takes the iPhone's, and the TV gets it
-  with its next release** (proposed; the owner decides). Known differences:
+  with its next release** (approved by the owner on 2026-12-30). Known differences:
   - skip times: the iPhone weighs the services against each other, the TV asks them in a fixed order;
   - Continue Watching: the TV ignores several of the profile's settings (sources, caught-up shows, anime);
   - a child's daily limit: changing the TV's date starts a fresh day; the iPhone remembers the days before;
