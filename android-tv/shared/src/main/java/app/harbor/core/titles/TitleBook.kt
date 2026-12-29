@@ -15,9 +15,12 @@ class TitleBook(private val tmdb: TmdbAsk, private val language: String = "", pr
         tmdbId(m.id)?.let { return it }
         val tt = (m.imdb_id ?: m.id).takeIf { it.startsWith("tt") }?.substringBefore(':') ?: return null
         val kind = if (m.type == "movie") "movie" else "tv"
-        numbers["$kind $tt"]?.let { return it }
-        val n = tmdb.get("find/$tt", mapOf("external_source" to "imdb_id"))?.objects("${kind}_results")?.firstOrNull()?.get("id").int ?: return null
-        return (kind to "$n").also { numbers["$kind $tt"] = it }
+        numbers["$kind $tt"]?.let { return it.takeIf { (_, n) -> n.isNotEmpty() } }
+        val found = tmdb.get("find/$tt", mapOf("external_source" to "imdb_id")) ?: return null
+        // One it doesn't know is kept as well, and not asked for again.
+        val n = found.objects("${kind}_results").firstOrNull()?.get("id").int?.toString()
+        numbers["$kind $tt"] = kind to n.orEmpty()
+        return n?.let { kind to it }
     }
 
     suspend fun facts(m: Meta): TitleFacts? {

@@ -4,6 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.library.PeopleModel
 import app.harbor.core.library.PersonModel
+import app.harbor.core.titles.AnimeDetails
 import app.harbor.core.titles.CommentsModel
 import app.harbor.core.titles.EpisodeNote
 import app.harbor.core.titles.EpisodesModel
@@ -53,6 +54,8 @@ open class TitleDesk {
     open fun episodes(scope: CoroutineScope, title: TitleModel): EpisodesModel? = null
     open suspend fun facts(title: Meta): TitleFacts? = null
     open suspend fun awards(title: Meta): List<TitleAward> = emptyList()
+    /** What AniList and Kitsu add to an anime (`animeDetails`); null for anything else, and for a child. */
+    open suspend fun anime(title: Meta, facts: TitleFacts?): AnimeDetails? = null
     open fun scores(state: TitleState): List<TitleScore> = emptyList()
     open suspend fun episodePage(title: Meta, video: Video): EpisodeExtra? = null
     open fun comments(scope: CoroutineScope, title: Meta, episode: Video?): CommentsModel? = null

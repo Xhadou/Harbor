@@ -18,6 +18,7 @@ import app.harbor.core.library.PersonModel
 import app.harbor.core.library.Viewer
 import app.harbor.core.library.WatchedWriter
 import app.harbor.core.library.WatchingDesk
+import app.harbor.core.titles.AnimeDetails
 import app.harbor.core.titles.CommentsModel
 import app.harbor.core.titles.EpisodeBook
 import app.harbor.core.titles.EpisodeChoices
@@ -43,6 +44,7 @@ import app.harbor.core.titles.TraktSend
 import app.harbor.core.titles.Tvdb
 import app.harbor.core.titles.TvdbOrder
 import app.harbor.core.titles.WikidataAwards
+import app.harbor.core.titles.animeDetails
 import app.harbor.core.titles.netSend
 import app.harbor.core.titles.releasedEpisodes
 import app.harbor.core.titles.simklRating
@@ -286,6 +288,11 @@ class AppTitleDesk(
     private fun said(field: String) = (app.setting(field) as? JsonPrimitive)?.contentOrNull
 
     override suspend fun facts(title: Meta): TitleFacts? = mine { books.titles.facts(title) }?.also { if (it.isAnime) anime += title.id }
+
+    override suspend fun anime(title: Meta, facts: TitleFacts?): AnimeDetails? {
+        val naming = books.options.animeNaming.name.lowercase()
+        return mine { animeDetails(title, facts?.isAnime == true, kid, naming, web.fetch, web.send) }
+    }
 
     override suspend fun awards(title: Meta): List<TitleAward> {
         val year = title.releaseInfo?.take(4)?.toIntOrNull()

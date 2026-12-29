@@ -184,13 +184,13 @@ class HarborShelf(private val vault: Vault, private val syncId: String) : AddonS
 /**
  * The active profile's addon collection, as the Settings pages show and change it. Every change
  * reads the collection fresh and applies itself to that, so what another device changed since the
- * page opened isn't written over; [applied] then gets the addons as the rest of the app uses them.
+ * page opened isn't written over; [applied] then gets the list as it is now.
  */
 class AddonCollection(
     private val scope: CoroutineScope,
     private val thisDevice: String,
     private val shelf: () -> AddonShelf?,
-    private val applied: (List<Addon>) -> Unit,
+    private val applied: (List<JsonObject>) -> Unit,
 ) {
     /** The collection in order; null until it is read for this profile. */
     var list by mutableStateOf<List<JsonObject>?>(null)
@@ -272,7 +272,7 @@ class AddonCollection(
             if (shelf()?.id != k) return@launch
             result.onSuccess { next ->
                 list = next; listFor = k; unreadable = false
-                applied(next.mapNotNull(Stremio::addonOf))
+                applied(next)
                 say(done(next))
             }.onFailure {
                 failedAt = at

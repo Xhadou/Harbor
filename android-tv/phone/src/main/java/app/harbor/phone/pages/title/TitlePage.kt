@@ -97,6 +97,7 @@ fun TitlePage(title: Meta, resume: String?) {
     val shown = state.meta
     val failed = state.failed && !state.arrived
     val width = LocalPageWidth.current
+    val anime = rememberAnime(state)
     val art = shown.backdrop ?: title.backdrop
     val tall = if (failed) 320.dp else if (art == null && state.arrived) 440.dp else min(600.dp, width * 1.32f)
     PageFrame(
@@ -125,6 +126,7 @@ fun TitlePage(title: Meta, resume: String?) {
         item("story") { Story(state) }
         if (model != null && episodes != null && !state.isMovie) item("episodes") { EpisodesPart(model, episodes, state) }
         item("cast") { CastPart(state) }
+        animeCharacters(anime)
         state.series?.let { series ->
             item("series") {
                 Shelf(
@@ -137,6 +139,7 @@ fun TitlePage(title: Meta, resume: String?) {
         if (related.isNotEmpty()) item("related") {
             Shelf(if (desk.kid) tr("More to explore") else tr("More like this"), related, { it.id }) { _, m -> PosterCard(m, "like ${shown.id}", width = CardSize.poster(LocalPageWidth.current)) }
         }
+        animeRelated(anime, shown.id)
         item("details") { DetailsPart(state) }
     }
 }
