@@ -36,7 +36,7 @@
 
 ## How the work runs
 
-- Order: 1, then 2–7 side by side, then 8–11, then 12–17, then 18. A task may begin once those it consumes are merged.
+- Order: 1 with 3, 4 and 5 beside it (new packages in an empty `:shared`), then 2, 6 and 7, then 8–11, then 12–17, then 18. A task may begin once those it consumes are merged.
 - Each helper works in its own worktree and branch from `android-phone`; the lead merges, then runs all three modules' tests.
 - Builds go through one queue with two places: this computer has 16 GB.
 - Commands, from `android-tv/` with `JAVA_HOME=/opt/homebrew/opt/openjdk@17`: `./gradlew -q :shared:testReleaseUnitTest :app:testReleaseUnitTest :phone:testDebugUnitTest`; `./gradlew -q :app:assembleRelease :phone:assembleDebug`.
@@ -92,6 +92,7 @@
 
 - [ ] Fixtures: every `streams-*.json`, `picker-*.json`, `auto-choice.json`, `source-question.json`. A case may be left out only when it tests the JS regex engine itself, and is named in the report
 - [ ] Patterns whose meaning differs in Java (`\b`, `\w`, `\s`, case folding outside ASCII, look-behind) are listed and tested with Cyrillic, Arabic and Japanese names
+- [ ] The same fixtures pass as an instrumented test on an emulator: Android's regular expressions are ICU's, not the JVM's (`\w`, `\b` and case differ), so a green unit test alone proves nothing
 - [ ] `PlayableHere`: 10-bit H.264 is not playable without a decoder for it; the order of the list is unchanged; Play takes the first playable
 - [ ] 1,500 sources read and ordered in under 400 ms on this Mac's JVM, off the main thread
 
