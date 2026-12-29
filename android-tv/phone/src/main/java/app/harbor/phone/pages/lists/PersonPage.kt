@@ -65,6 +65,8 @@ fun PersonPage(person: PersonRef) {
     val width = LocalPageWidth.current
     val tall = if (photo == null) 300.dp else min(620.dp, width * 1.4f)
 
+    val honours = rememberHonours(name)
+
     PageFrame(name, art = true, until = tall - 190.dp) {
         item("head") {
             Banner(photo ?: page?.backdrop, tall, before = person.photo) {
@@ -90,6 +92,7 @@ fun PersonPage(person: PersonRef) {
             page == null -> item("missing") { Nothing("film.stack", tr("No filmography on record.")) }
             else -> {
                 page.bio?.takeIf { it.isNotBlank() }?.let { bio -> item("bio") { StoryPart(bio) } }
+                if (honours.isNotEmpty()) item("awards") { Honours(honours, name) }
                 if (page.knownFor.isNotEmpty()) item("known") { Credits("known ${person.number}", tr("Known For"), page.knownFor) }
                 if (page.topPerformances.isNotEmpty()) item("best") { Credits("best ${person.number}", tr("Top Performances"), page.topPerformances) }
                 if (state.others.isNotEmpty()) item("with") {
