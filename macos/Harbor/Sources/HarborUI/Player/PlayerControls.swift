@@ -462,13 +462,24 @@ private struct SeekCard: View {
     var body: some View {
         let chapter = chapterName
         VStack(spacing: 5) {
-            if let picture = model.seekPictures.picture(near: seconds) {
-                Image(decorative: picture, scale: 1).resizable().aspectRatio(contentMode: .fill)
-                    .frame(width: 192, height: 108)
-                    .clipShape(.rect(cornerRadius: 9))
-                    .shadow(color: .black.opacity(0.5), radius: 10, y: 4)
-            } else if model.seekPictures.shows {
-                RoundedRectangle(cornerRadius: 9).fill(.black.opacity(0.55)).frame(width: 192, height: 108)
+            if model.seekPictures.shows {
+                let found = model.seekPictures.picture(near: seconds)
+                ZStack {
+                    // Until there is any picture of the film, the title's own.
+                    Color.black
+                    RemoteImage(model.request.title.backdrop ?? model.request.title.poster, width: 192, height: 108, atOnce: true).opacity(0.6)
+                    if let found {
+                        Image(decorative: found.image, scale: 1).resizable().aspectRatio(contentMode: .fill)
+                            // Another scene's stands in, out of focus, for the one that is on its way.
+                            .blur(radius: found.far ? 3 : 0, opaque: true)
+                            .animation(.easeOut(duration: 0.25), value: found.far)
+                            .transition(.opacity)
+                    }
+                }
+                .animation(.easeOut(duration: 0.25), value: found == nil)
+                .frame(width: 192, height: 108)
+                .clipShape(.rect(cornerRadius: 9))
+                .shadow(color: .black.opacity(0.5), radius: 10, y: 4)
             }
             VStack(spacing: 1) {
                 if !chapter.isEmpty { Text(chapter).font(Typeface.small.weight(.semibold)).lineLimit(1) }

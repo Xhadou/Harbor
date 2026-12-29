@@ -40,10 +40,10 @@ public struct Thumbnails: Sendable {
         }
 
         /// Takes pictures while nothing else is wanted: these first, then along the whole film when
-        /// its length is given. An empty list stops that.
-        public func prefetch(_ times: [Double], duration: Double? = nil) async throws {
-            struct Prefetch: Encodable { let session: String, times: [Double], durationSec: Double? }
-            try await engine.run("thumbs_prefetch", Prefetch(session: id, times: times, durationSec: duration))
+        /// its length is given. An empty list stops that. `helpers`: how many more mpv work on it.
+        public func prefetch(_ times: [Double], duration: Double? = nil, helpers: Int = 0) async throws {
+            struct Prefetch: Encodable { let session: String, times: [Double], durationSec: Double?, helpers: Int }
+            try await engine.run("thumbs_prefetch", Prefetch(session: id, times: times, durationSec: duration, helpers: helpers))
         }
     }
 

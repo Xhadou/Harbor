@@ -257,8 +257,8 @@ async fn thumbnails(app: &AppHandle, method: &str, args: &str) -> Result<Value, 
             ok(thumbs_get(app.clone(), app.state(), time_sec, session).await?)
         }
         "thumbs_prefetch" => {
-            take!(args => session: String, times: Vec<f64>, duration_sec: Option<f64>);
-            ok(thumbs_prefetch(app.clone(), app.state(), session, times, duration_sec).await?)
+            take!(args => session: String, times: Vec<f64>, duration_sec: Option<f64>, helpers: Option<usize>);
+            ok(thumbs_prefetch(app.clone(), app.state(), session, times, duration_sec, helpers).await?)
         }
         "thumbs_stop" => ok(thumbs_stop(app.state()).await?),
         _ => unknown(method),

@@ -162,6 +162,9 @@ final class PlayerModel {
         player.state.colorsChanged = { [weak self] in self?.showColors() }
         player.state.startsWith = { [weak self] in self?.startTracks($0) }
         seekPictures.model = self
+        #if HARBOR_DRIVE
+        DevDrive.film = self
+        #endif
         party?.player = self
         nowPlaying = NowPlaying(model: self)
         nowPlaying?.start()
@@ -708,7 +711,8 @@ final class PlayerModel {
 
     /// Pictures for the seek bar, once the film has a lead: they open it a second time.
     private func openPictures() {
-        guard !picturesAsked, extras.seekPictures, !request.isLive, let opened, !state.paused else { return }
+        guard !picturesAsked, extras.seekPictures, !request.isLive, let opened, let length = state.duration, length > 0 else { return }
+        seekPictures.recall(request, duration: length)
         let local = !opened.url.hasPrefix("http") || opened.torrent != nil
         guard local || state.bufferedAhead >= 5, let engine = app?.extras.engine() else { return }
         picturesAsked = true
