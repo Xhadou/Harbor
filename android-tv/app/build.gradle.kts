@@ -4,7 +4,6 @@ import org.gradle.api.artifacts.result.ResolvedDependencyResult
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
@@ -57,7 +56,6 @@ android {
         // NewPipeExtractor uses java.nio.file, which Android has only from API 26 and fully from 33.
         isCoreLibraryDesugaringEnabled = true
     }
-    kotlinOptions { jvmTarget = "17" }
     buildFeatures {
         compose = true
         buildConfig = true

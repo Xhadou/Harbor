@@ -230,7 +230,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                 }
                 if (parts > 0) Column(Modifier.arrive(d.id, 0)) {
                     // The episodes run to the screen's edges, as every row does; their heading keeps the margin.
-                    if (series && meta != null) Stop(page, rest = 28.dp) {
+                    if (series) Stop(page, rest = 28.dp) {
                         Episodes(model, meta, episodes, start = next, lib = lib) { v, from ->
                             opener = from
                             model.play(meta.type, v.id)

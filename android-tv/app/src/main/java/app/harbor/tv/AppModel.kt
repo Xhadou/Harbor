@@ -2651,7 +2651,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         changingLibrary {
                             if (episodic) {
                                 val videos = open?.videos ?: Stremio.meta(addons, type, id, name).videos
-                                Stremio.setEpisodeWatched(key, id, name, poster, videos, season!!, episode!!, on)
+                                Stremio.setEpisodeWatched(key, id, name, poster, videos, season, episode, on)
                             } else Stremio.setMovieWatched(key, id, name, poster, on)
                         }
                         if (activeKey == key) readLibrary()
