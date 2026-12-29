@@ -98,5 +98,37 @@ class AppModelWatchingTest {
         assertEquals(listOf("tt1"), model.continueWatching.map { it._id })
     }
 
+    // ---- the place to the second
+
+    private fun elsewhere(id: String, video: String, type: String, at: Long) =
+        LibItem(id, "A", type, _mtime = isoOf(System.currentTimeMillis() + 60_000), state = LibState(timeOffset = at, duration = hour, video_id = video), from = "trakt")
+
+    @Test fun ourOwnPlaceComesBeforeATrackersShareOfAGuess() {
+        open(stremio = false)
+        model.active = roster[0]
+        model.saveProgress(play("tt1"), 1_234_567, hour)
+        model.continueWatching = listOf(elsewhere("tt1", "tt1", "movie", 2_000_000))
+        assertEquals(1_234_567, model.placeIn(play("tt1")))
+        assertEquals(1_234_567L, model.libraryItem("movie", "tt1")?.state?.timeOffset)
+    }
+
+    @Test fun eachEpisodeHasThePlaceItWasLeftAt() {
+        open(stremio = false)
+        model.active = roster[0]
+        model.saveProgress(play("tt2", "series", "tt2:1:3"), 1_234_567, hour)
+        model.continueWatching = listOf(elsewhere("tt2", "tt2:1:4", "series", 600_000))
+        assertEquals("left here", 1_234_567, model.placeIn(play("tt2", "series", "tt2:1:3")))
+        assertEquals("left there", 600_000, model.placeIn(play("tt2", "series", "tt2:1:4")))
+        assertEquals("the show goes on with the later one", "tt2:1:4", model.libraryItem("series", "tt2")?.state?.video_id)
+    }
+
+    @Test fun aPlaceSeenToItsEndGivesWay() {
+        open(stremio = false)
+        model.active = roster[0]
+        model.saveProgress(play("tt1"), hour * 95 / 100, hour)
+        model.continueWatching = listOf(elsewhere("tt1", "tt1", "movie", 600_000))
+        assertEquals(600_000, model.placeIn(play("tt1")))
+    }
+
     private companion object { val PROXY = listOf("https.proxyHost", "https.proxyPort") }
 }

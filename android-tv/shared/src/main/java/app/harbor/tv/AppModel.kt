@@ -2527,7 +2527,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             val now = System.currentTimeMillis()
             val pointOf = pointsOf(settings)
             val shelf = shelfFor(p)
-            fun offCloud(id: String) = apart || (!id.startsWith("tt") && !id.startsWith("tmdb:"))
+            fun offCloud(id: String) = apart || !inCloud(id)
             fun going(i: LibItem) = if (offCloud(i._id)) i.type == "movie" || !episodeDoneWith(i.state?.timeOffset ?: 0, i.state?.duration ?: 0, pointOf(i._id)) else i.inProgress(pointOf(i._id))
             val waiting = if (apart && p != null) unsent.entries.filter { it.key.first == p.syncId }.map { it.value } else emptyList()
             val own = p?.let { withPlaces(vault.privateContinue(it.syncId, finished = ahead, point = pointOf), waiting, ahead, pointOf) }.orEmpty().filter { offCloud(it._id) }
@@ -2836,10 +2836,29 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** Where playback resumes from: the profile's own progress when it keeps it apart. */
     fun libraryItem(type: String, vararg ids: String?): LibItem? {
         val known = ids.filterNotNull().distinct()
-        // A tracker's place is on the row only where it is newer than the one here.
-        findItem(continueWatching.filter { it.from != null && !it.upNext && it.airs == null }, type, known)?.let { return it }
-        return (if (privateWatching) null else findItem(library, type, known)) ?: findItem(continueWatching.filterNot { it.upNext || it.airs != null }, type, known)
+        val own = ownPlace(type, known)
+        // A tracker's place is on the row only where it is newer; in the same video ours is still the one to the second.
+        val there = trackerPlace(type, known) ?: return own
+        return own?.takeIf { goesOn(it) && holdsPlaceIn(it, there._id, there.state?.video_id ?: there._id) } ?: there
     }
+
+    private fun trackerPlace(type: String, known: List<String>): LibItem? =
+        findItem(continueWatching.filter { it.from != null && !it.upNext && it.airs == null }, type, known)
+
+    /** Where this profile left a title here or on another Harbor. A tracker knows only a share, of a length that is guessed. */
+    private fun ownPlace(type: String, known: List<String>): LibItem? {
+        val apart = privateWatching
+        (if (apart) null else findItem(library, type, known))?.let { return it }
+        findItem(continueWatching.filter { it.from == null && !it.upNext && it.airs == null }, type, known)?.let { return it }
+        // Off the row for a tracker's newer one, it is still where it was kept.
+        val p = active?.syncId ?: return null
+        if (trackerPlace(type, known) == null) return null
+        val kept = unsent.entries.filter { it.key.first == p }.map { it.value } + vault.privateContinue(p) { watchedPoint(it) }
+        return findItem(kept.filter { apart || !inCloud(it._id) }, type, known)
+    }
+
+    private fun goesOn(i: LibItem): Boolean =
+        (i.state?.timeOffset ?: 0) > 0 && !positionFinished(i.state?.timeOffset ?: 0, i.state?.duration ?: 0, watchedPoint(i._id))
 
     /** Where the profile last was in a title, finished or not: past the end of Continue Watching too. */
     fun lastPlace(type: String, vararg ids: String?): LibItem? = libraryItem(type, *ids)
@@ -2851,7 +2870,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** The saved place in the video about to play, by any id its title goes by; 0 without one, or when that is past the chosen point. */
     fun placeIn(p: Screen.Play): Long {
         val m = metaFor(p.id)
-        val item = libraryItem(p.type, p.id, m?.id, m?.imdb_id) ?: return 0L
+        val known = listOfNotNull(p.id, m?.id, m?.imdb_id).distinct()
+        val own = ownPlace(p.type, known)
+        val there = trackerPlace(p.type, known)
+        val item = listOfNotNull(own, there).firstOrNull { goesOn(it) && holdsPlaceIn(it, p.id, p.videoId) } ?: own ?: there ?: return 0L
         if (pastPoint(item.state, watchedPoint(item._id))) return 0L
         return item.state?.timeOffset?.takeIf { it > 0 && holdsPlaceIn(item, p.id, p.videoId) } ?: 0L
     }
