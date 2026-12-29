@@ -58,6 +58,7 @@ import app.harbor.phone.pages.player.PlayerPage
 import app.harbor.phone.pages.search.SearchPage
 import app.harbor.phone.pages.settings.SettingsSheet
 import app.harbor.phone.pages.sources.SourcesSheet
+import app.harbor.phone.pages.trailers.TrailerPlayerLayer
 import app.harbor.tv.TvProfile
 
 /** Who is watching, and the way to switch: what the face at a tab's upper end opens. */
@@ -112,6 +113,7 @@ fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entri
     HarborSheet(way.settings, { way.settings = null }, Detents.Large) { SettingsSheet(it) }
     HarborSheet(way.editing, { way.editing = null }, Detents.Large) { CollectionEditor(it) }
     way.film?.let { PlayerPage(it) { way.film = null } }
+    TrailerPlayerLayer()
 }
 
 /** A tab's first page and what was opened from there. */
