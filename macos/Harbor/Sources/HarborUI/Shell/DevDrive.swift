@@ -13,6 +13,7 @@ enum DevDrive {
     private static var read = 0
     /// The page of cards last shown: a window behind others isn't told where the pointer is.
     static weak var cards: CardNav?
+    static weak var film: PlayerModel?
 
     static func start() {
         guard let path = HarborEnvironment.current["HARBOR_DEV_DRIVE"] else { return }
@@ -63,6 +64,7 @@ enum DevDrive {
             let row = w.count > 2 ? all.first { $0.row == w[1] } : nil, i = Int(n.last ?? 0)
             cards.point(row.flatMap { $0.items.indices.contains(i) ? CardID(row: $0.row, item: $0.items[i]) : nil })
         case "clear": _ = cards?.clear()
+        case "pip": film?.togglePictureInPicture()
         case "press-card": _ = cards?.press()
         case "step" where n.count >= 2: cards?.move(dx: Int(n[0]), dy: Int(n[1]))
         case "drag" where n.count >= 4:

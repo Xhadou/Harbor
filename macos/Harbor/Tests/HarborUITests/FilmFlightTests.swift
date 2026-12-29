@@ -70,3 +70,11 @@ struct PipOnLeavingTests {
         #expect(!PipOnLeaving(wanted: true, plays: true, otherApp: true, seenBeside: true).comes)
     }
 }
+
+struct FilmFlightTimingTests {
+    @Test func theWindowComesInOnlyOnceTheFilmCoversMostOfIt() {
+        let pace = FlightPace(began: 0)
+        #expect(pace.part(at: FlightPace.nearly - FlightPace.lead) > 0.85)
+        #expect(FlightPace.nearly < FlightPace.seconds)
+    }
+}

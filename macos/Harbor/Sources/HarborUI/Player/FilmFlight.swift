@@ -29,6 +29,11 @@ struct FlightPace: Equatable {
     static let seconds = 0.55
     /// So long it takes until the screen shows a flight that is ordered now: it is planned for then, or its first steps are missing.
     static let lead = 0.05
+    /// Nine tenths of the way.
+    static let nearly = 0.38
+    /// While macOS moves a desktop out of full screen or into it, it draws only every other step of a flight:
+    /// the film stands until most of that is over.
+    static let outOfFull = 0.35, intoFull = 0.18
     private static let pull = 2 * Double.pi / seconds
     var began: Double
     /// The speed it sets off with, in ways a second; below zero while it still goes the other way.
@@ -74,6 +79,8 @@ final class FilmFlight {
     private var glide: FlightPace?
     private var flights = 0
     private var full = false
+    /// The shape its window keeps while it stands. In flight it has another, which macOS would cut to this one as a desktop changes.
+    private var kept = NSSize.zero
 
     /// `content` is the window's own view, `chrome` the controls over the picture, `corner` what it has on its page.
     init(_ panel: NSPanel, content: NSView, chrome: NSView, shape: CGFloat, corner: CGFloat = 0) {
@@ -101,9 +108,9 @@ final class FilmFlight {
     }
 
     /// To `land`; one that is under way turns from where it is. `whole`: black to its edges, with square corners.
-    /// `page`: back to its page, with the corners it has there.
-    func fly(to land: NSRect, whole: Bool = false, page: CGFloat? = nil, then: (@MainActor () -> Void)? = nil) {
-        let now = CACurrentMediaTime() + FlightPace.lead, before = path, wasFull = full
+    /// `page`: back to its page, with the corners it has there. `after`: seconds it stays before it sets off.
+    func fly(to land: NSRect, whole: Bool = false, page: CGFloat? = nil, after: Double = 0, then: (@MainActor () -> Void)? = nil) {
+        let now = CACurrentMediaTime() + FlightPace.lead + after, before = path, wasFull = full
         let seen = before.map { $0.at(glide?.part(at: now) ?? 1) } ?? Self.fitted(shape, in: panel.frame)
         let way = FlightPath(from: seen, to: Self.fitted(shape, in: land), land: land)
         let next = FlightPace(began: now, push: before.flatMap { b in glide.map { b.push(into: way, speed: $0.speed(at: now)) } } ?? 0)
@@ -123,21 +130,25 @@ final class FilmFlight {
         guard let host = panel.contentView?.layer, let layer = film.layer else { return }
         let radius = path == nil ? layer.cornerRadius : (layer.presentation()?.cornerRadius ?? Self.corner) * (path.map { $0.scale(at: way.start) } ?? 1)
         path = way; glide = next
+        // No further than the screen: macOS pushes a window that reaches over it about while desktops move.
+        let screen = Self.screen(land)?.frame ?? way.room, room = way.room.intersection(screen.union(land).union(way.start))
         still {
             chrome.isHidden = true
             panel.hasShadow = false
             panel.ignoresMouseEvents = true
             panel.alphaValue = 1
-            panel.setFrame(way.room, display: false)
+            if panel.contentAspectRatio != .zero { kept = panel.contentAspectRatio }
+            panel.resizeIncrements = NSSize(width: 1, height: 1)
+            panel.setFrame(room, display: false)
             film.autoresizingMask = []
             layer.transform = CATransform3DIdentity
-            film.frame = way.drawn.offsetBy(dx: -way.room.minX, dy: -way.room.minY)
+            film.frame = way.drawn.offsetBy(dx: -room.minX, dy: -room.minY)
             for l in [bars, shade] where l.superlayer == nil { host.insertSublayer(l, at: 0) }
             shade.anchorPoint = .zero
             shade.frame = film.frame
             shade.shadowPath = CGPath(rect: film.bounds, transform: nil)
-            bars.frame = land.offsetBy(dx: -way.room.minX, dy: -way.room.minY)
-            if wasFull, !whole { bars.frame = (panel.screen ?? NSScreen.main)?.frame.offsetBy(dx: -way.room.minX, dy: -way.room.minY) ?? bars.frame }
+            bars.frame = land.offsetBy(dx: -room.minX, dy: -room.minY)
+            if wasFull, !whole { bars.frame = (panel.screen ?? NSScreen.main)?.frame.offsetBy(dx: -room.minX, dy: -room.minY) ?? bars.frame }
             bars.opacity = whole ? 1 : 0
             layer.cornerRadius = (whole ? 0 : page ?? Self.corner) / way.scale(at: way.end)
             layer.transform = way.transform(to: way.end)
@@ -180,6 +191,7 @@ final class FilmFlight {
             film.layer?.transform = CATransform3DIdentity
             film.layer?.cornerRadius = full ? 0 : page ?? Self.corner
             panel.setFrame(way.land, display: false)
+            if !full, kept != .zero { panel.contentAspectRatio = kept }
             film.frame = panel.contentView?.bounds ?? .zero
             film.autoresizingMask = [.width, .height]
             chrome.isHidden = page != nil

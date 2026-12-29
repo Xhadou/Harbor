@@ -25,8 +25,11 @@ final class PictureInPicture {
     @ObservationIgnored private var alone = false
     /// Harbor's window was put away for it.
     @ObservationIgnored private var hid = false
-    /// macOS is taking the window out of full screen.
-    @ObservationIgnored private var shrinking: Task<Void, Never>?
+    /// macOS is taking the window out of full screen, or into it.
+    @ObservationIgnored private var changing: Task<Void, Never>?
+    /// The window's place in full screen, where the film came from there and goes back to.
+    @ObservationIgnored private var fullPlace: NSRect?
+    @ObservationIgnored private var still: StillSpace?
     /// Where the viewer put it last, while Harbor runs.
     private static var kept: NSRect?
 
@@ -65,6 +68,7 @@ final class PictureInPicture {
 
     func enter() {
         guard !on, let model, !model.awaitingFrame, let window = PlayerModel.window else { return }
+        if let changing { Task { await changing.value; if self.changing == nil { enter() } }; return }
         on = true
         if panel != nil { return lift(window) } // on its way back: it turns round
         let s = model.state
@@ -103,13 +107,20 @@ final class PictureInPicture {
         let stays = !window.isOnActiveSpace || (alone && window.styleMask.contains(.fullScreen))
         hid = !stays && !detached
         let whole = !stays && window.styleMask.contains(.fullScreen)
-        if whole || hid { fade(window, to: 0) { [weak self] in if let self, self.on, self.hid, !whole { window.orderOut(nil) } } }
+        fullPlace = whole ? window.frame : nil
         guard window.isOnActiveSpace else { return flight.appear() }
-        flight.fly(to: Self.kept ?? Self.corner(shape, on: window.screen)) { [weak self] in
+        // Full screen is black behind its window anyway; any other window is gone before the film has uncovered it.
+        if whole { window.alphaValue = 0 } else if hid { fade(window, to: 0, over: 0.12) { [weak self] in if let self, self.on, self.hid { window.orderOut(nil) } } }
+        flight.fly(to: Self.kept ?? Self.corner(shape, on: window.screen), after: whole ? FlightPace.outOfFull : 0.07) { [weak self] in
             guard let self else { return }
             if !alone { activity() }
-            if whole { shrink(window) }
         }
+        // The film is off before macOS begins, which holds everything else up for a moment.
+        if whole { change(window, to: false) { [weak self] in
+            guard let self else { return }
+            // It can't be put aside before it is an ordinary one again.
+            if on, hid { window.orderOut(nil) } else if window.alphaValue < 1 { fade(window, to: 1) {} }
+        } }
         // Only now: drawing a whole page would hold the film's first steps up.
         if detached, !stays {
             withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { model.appModel?.playingAside = true }
@@ -117,29 +128,33 @@ final class PictureInPicture {
         }
     }
 
-    /// Out of full screen once the film has landed: macOS moves whole desktops for it, and the film would be shaken on its way.
-    private func shrink(_ window: NSWindow) {
-        guard on, window.styleMask.contains(.fullScreen) else { return }
-        var out = false
-        let told = NotificationCenter.default.addObserver(forName: NSWindow.didExitFullScreenNotification, object: window, queue: .main) { _ in MainActor.assumeIsolated { out = true } }
-        shrinking = Task { [weak self] in
+    /// Into full screen or out of it, while the film flies: macOS moves whole desktops for it, and the film stands still over them.
+    private func change(_ window: NSWindow, to full: Bool, then: @escaping @MainActor () -> Void) {
+        guard window.styleMask.contains(.fullScreen) != full else { return then() }
+        if let panel { still = StillSpace(panel) }
+        var done = false
+        let told = NotificationCenter.default.addObserver(forName: full ? NSWindow.didEnterFullScreenNotification : NSWindow.didExitFullScreenNotification, object: window, queue: .main) { _ in
+            MainActor.assumeIsolated { done = true }
+        }
+        changing = Task { [weak self] in
             // Not for ever, should macOS keep it as it is.
-            for _ in 0..<80 where !out { try? await Task.sleep(for: .milliseconds(50)) }
+            for _ in 0..<120 where !done { try? await Task.sleep(for: .milliseconds(33)) }
             NotificationCenter.default.removeObserver(told)
             guard let self else { return }
-            shrinking = nil
-            guard !window.styleMask.contains(.fullScreen) else { return fade(window, to: 1) {} }
-            // It can't be put aside before it is an ordinary one again.
-            if on, hid { window.orderOut(nil) } else { fade(window, to: 1) {} }
+            changing = nil
+            if on { endStill() }
+            then()
         }
         window.toggleFullScreen(nil)
     }
+
+    private func endStill() { still?.end(); still = nil }
 
     /// The film goes back into Harbor.
     func leave() {
         guard on, let model, let panel, let flight else { return }
         // The window has no place of its own until macOS is done with it.
-        if let shrinking { Task { await shrinking.value; if self.shrinking == nil { leave() } }; return }
+        if let changing { Task { await changing.value; if self.changing == nil { leave() } }; return }
         on = false; alone = false
         captions.close()
         resting?.cancel()
@@ -148,8 +163,9 @@ final class PictureInPicture {
         settle(panel)
         guard let window = PlayerModel.window else { return finish() }
         if window.isMiniaturized { window.deminiaturize(nil) }
+        let hidden = hid || window.alphaValue < 1 || !window.isVisible
         if !window.isVisible { window.alphaValue = 0; window.orderFront(nil) }
-        if window.alphaValue < 1 || hid { fade(window, to: 1) {} }
+        if let place = fullPlace, hidden, panel.screen == window.screen { return leaveToFull(window, place, panel, flight) }
         flight.fly(to: FilmFlight.fitted(shape, in: window.convertToScreen(window.contentView?.bounds ?? .zero)), page: 0) { [weak self] in
             window.makeKeyAndOrderFront(nil)
             NSApp.activate()
@@ -157,19 +173,45 @@ final class PictureInPicture {
             self?.finish()
             model.activity()
         }
-        // The player's black comes in under the film while it grows.
-        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { model.appModel?.playingAside = false }
+        // The window, or the player's black in it, comes in once the film covers most of it.
+        Task {
+            try? await Task.sleep(for: .seconds(reduceMotion ? 0 : FlightPace.nearly))
+            guard !on else { return }
+            if hidden { fade(window, to: 1, over: 0.2) {} }
+            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { model.appModel?.playingAside = false }
+        }
+    }
+
+    /// Back to full screen, where it came from: the film fills the screen while the window goes there behind it.
+    private func leaveToFull(_ window: NSWindow, _ place: NSRect, _ panel: NSPanel, _ flight: FilmFlight) {
+        window.alphaValue = 0
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate()
+        model?.appModel?.playingAside = false
+        var landed = false
+        flight.fly(to: place, whole: true, page: 0, after: FlightPace.intoFull) { landed = true }
+        change(window, to: true) { [weak self] in
+            Task {
+                for _ in 0..<60 where !landed { try? await Task.sleep(for: .milliseconds(33)) }
+                guard let self, !self.on, self.panel === panel else { return }
+                window.alphaValue = 1
+                panel.orderFrontRegardless()
+                self.finish()
+                self.model?.activity()
+            }
+        }
     }
 
     /// The player shows the film again behind the small window before that goes.
     private func finish() {
         model?.player.set("sub-visibility", "yes")
         _ = model?.player.returnVideo()
-        let last = panel
-        panel = nil; flight = nil
+        let last = panel, held = still
+        panel = nil; flight = nil; still = nil
         Task {
             try? await Task.sleep(for: .milliseconds(50))
             last?.orderOut(nil)
+            held?.end()
         }
     }
 
@@ -182,6 +224,7 @@ final class PictureInPicture {
         Self.kept = small ?? flight?.place ?? panel.frame
         full = false; small = nil
         self.panel = nil; flight = nil
+        endStill()
         model?.appModel?.playingAside = false
         fade(panel, to: 0) { panel.orderOut(nil) }
         guard let window = PlayerModel.window else { return }
@@ -242,9 +285,9 @@ final class PictureInPicture {
 
     // MARK: Moving
 
-    private func fade(_ window: NSWindow, to alpha: CGFloat, then: @escaping @MainActor () -> Void) {
+    private func fade(_ window: NSWindow, to alpha: CGFloat, over time: Double = 0.28, then: @escaping @MainActor () -> Void) {
         NSAnimationContext.runAnimationGroup { c in
-            c.duration = reduceMotion ? 0.12 : 0.28
+            c.duration = reduceMotion ? 0.12 : time
             window.animator().alphaValue = alpha
         } completionHandler: { MainActor.assumeIsolated { then() } }
     }
