@@ -1,5 +1,6 @@
 package app.harbor.core.browse
 
+import app.harbor.tv.metaOf
 import app.harbor.tv.Meta
 import app.harbor.tv.Parser
 import app.harbor.tv.Stremio
@@ -160,7 +161,7 @@ data class BrowseTitle(
             if (!options.translateTitles || target.isEmpty() || target == "en") return false
             val name = o.content(if (kind == "movie") "title" else "name")?.trim() ?: return false
             val original = o.content(if (kind == "movie") "original_title" else "original_name")?.trim() ?: return false
-            val from = o.content("original_language")?.lowercased() ?: return false
+            val from = o.content("original_language")?.lowercase() ?: return false
             return name == original && from != "en" && from != target
         }
     }
@@ -376,6 +377,6 @@ class CinemetaBrowse(private val fetch: Fetch = NetFetch) {
         }
         if (!answer.ok) throw BrowseFailure.Refused(answer.status)
         val metas = answer.json?.obj()?.arr("metas") ?: throw BrowseFailure.Unreachable
-        return metas.mapNotNull { runCatching { Parser.decodeFromJsonElement(Meta.serializer(), it) }.getOrNull() }.filter { it.id.isNotEmpty() }
+        return metas.mapNotNull(::metaOf).filter { it.id.isNotEmpty() }
     }
 }

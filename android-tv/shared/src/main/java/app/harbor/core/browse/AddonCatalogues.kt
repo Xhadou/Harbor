@@ -1,5 +1,6 @@
 package app.harbor.core.browse
 
+import app.harbor.tv.metaOf
 import app.harbor.tv.Meta
 import app.harbor.tv.Parser
 import app.harbor.tv.addonBase
@@ -138,7 +139,7 @@ class CatalogueClient(private val fetch: Fetch = NetFetch) {
         }
         val o = answer.json.obj()
         if (!answer.ok || o == null) throw BrowseFailure.Refused(answer.status)
-        return o.arr("metas").orEmpty().mapNotNull { runCatching { Parser.decodeFromJsonElement(Meta.serializer(), it) }.getOrNull() }.filter { it.id.isNotEmpty() }
+        return o.arr("metas").orEmpty().mapNotNull(::metaOf).filter { it.id.isNotEmpty() }
     }
 }
 

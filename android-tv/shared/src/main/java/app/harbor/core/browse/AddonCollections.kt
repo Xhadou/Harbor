@@ -1,5 +1,6 @@
 package app.harbor.core.browse
 
+import app.harbor.tv.metaOf
 import app.harbor.tv.Meta
 import app.harbor.tv.Parser
 import app.harbor.tv.Video
@@ -46,7 +47,7 @@ object AddonCollections {
         } catch (e: Exception) {
             null
         }
-        val m = answer?.takeIf { it.ok }?.json.obj()?.obj("meta")?.let { runCatching { Parser.decodeFromJsonElement(Meta.serializer(), it) }.getOrNull() }
+        val m = answer?.takeIf { it.ok }?.json.obj()?.obj("meta")?.let { metaOf(it) }
         var members = m?.let { distinct(members(it.videos, type), id) }.orEmpty()
         if (members.isEmpty()) {
             members = try {
