@@ -2516,7 +2516,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val p = active
         val settings = macSettings()
         val rules = ContinueRules.of(settings, apart = settingOn("cwPerProfile", false))
-        val elsewhere = if (kid || p == null) emptyList() else trackerPlaces(p, rules)
+        val theirs = if (kid || p == null) emptyList() else trackerPlaces(p, rules)
         val apart = privateWatching
         val from = library
         val shown = continueWatching
@@ -2538,7 +2538,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             val places = if (apart) waiting + p?.let { vault.privatePlaces(it.syncId) }.orEmpty() else from
             val here = oneOfEach((cloud + own).sortedByDescending { it.mtimeMs }.distinctBy { it._id }, places) { imdbOf(it) ?: it }
                 .filter { rules.library || (rules.downloads && downloaded(it._id)) }
-            val all = if (elsewhere.isEmpty()) here else TrackerPlaces.merged(here, elsewhere, TrackerDismissals(prefs, p!!.syncId).all) { !going(it) }
+            val all = if (theirs.isEmpty()) here else TrackerPlaces.merged(here, theirs, TrackerDismissals(prefs, p!!.syncId).all) { !going(it) }
             val marks by lazy { p?.let { vault.watchedMarks(it.syncId) } ?: WatchedMarks(emptySet(), emptySet(), emptySet()) }
             val late = ArrayList<LibItem>()
             val until = now + PAGES_WAIT_MS
@@ -2584,33 +2584,27 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         PublicMetaDb(trackers, prefs, oneSeason = { show -> tmdbKey()?.let { Tmdb.oneSeason(it, show) } })
     }
 
-    /** What each tracker last said, by profile and tracker: it stands in while one can't be asked. */
+    /** What each tracker last said, by profile and tracker ([PlacesElsewhere]). */
     private val keptPlaces = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, List<TrackerPlace>>()
 
     /** When each was last asked: the row is put together after every save, and the trackers needn't hear of each. */
     private val placesAskedAt = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, Long>()
-    private var askingPlaces: kotlinx.coroutines.Job? = null
-
-    /** What is known of the profile's places elsewhere. What is due is asked for beside it, so a slow tracker never holds the row up. */
-    private fun trackerPlaces(p: TvProfile, rules: ContinueRules): List<TrackerPlace> {
-        val wanted = rules.trackers.map { it.name.lowercase() to it } + if (rules.publicMeta && publicMeta.session(p.syncId) != null) listOf(TrackerPlace.PUBLIC_META to null) else emptyList()
-        val now = System.currentTimeMillis()
-        val due = wanted.filter { (name, _) -> now - (placesAskedAt[p.syncId to name] ?: 0L) >= PLACES_LAST_MS }
-        if (due.isNotEmpty() && askingPlaces?.isActive != true) askingPlaces = viewModelScope.launch {
-            var changed = false
-            for ((name, t) in due) {
-                val key = p.syncId to name
-                placesAskedAt[key] = now
-                // Not answered: what it last said stands in.
-                val found = withContext(Dispatchers.Default) {
-                    if (t != null) trackers.places(p.syncId, t)
-                    else try { publicMetaPlaces(publicMeta.places(p.syncId)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
-                } ?: continue
-                if (keptPlaces.put(key, found).orEmpty() != found) changed = true
+    private val elsewhere = PlacesElsewhere(
+        viewModelScope, keptPlaces, placesAskedAt,
+        ask = { profile, name ->
+            withContext(Dispatchers.Default) {
+                val t = Tracker.entries.firstOrNull { it.name.lowercase() == name }
+                if (t != null) trackers.places(profile, t)
+                else try { publicMetaPlaces(publicMeta.places(profile)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
             }
-            if (changed && active?.syncId == p.syncId) followContinue()
-        }
-        return wanted.flatMap { (name, _) -> keptPlaces[p.syncId to name].orEmpty() }
+        },
+        news = { profile -> if (active?.syncId == profile) followContinue() },
+    )
+
+    /** What is known of the profile's places elsewhere. */
+    private fun trackerPlaces(p: TvProfile, rules: ContinueRules): List<TrackerPlace> {
+        val site = rules.publicMeta && publicMeta.session(p.syncId) != null
+        return elsewhere.of(p.syncId, rules.trackers.map { it.name.lowercase() } + if (site) listOf(TrackerPlace.PUBLIC_META) else emptyList())
     }
 
     /** PublicMetaDB's places under the ids titles go by here, where TMDB can tell. */
@@ -2916,9 +2910,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             viewModelFactory { initializer { AppModel(app, host()) } }
     }
 }
-
-/** How long a tracker's answer serves the row. */
-private const val PLACES_LAST_MS = 5 * 60_000L
 
 /** The settings Continue Watching is put together by. */
 private val CONTINUE_FIELDS = setOf(
