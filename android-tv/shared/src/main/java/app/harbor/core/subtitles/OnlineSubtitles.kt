@@ -1,5 +1,6 @@
 package app.harbor.core.subtitles
 
+import app.harbor.tv.Addon
 import app.harbor.core.streams.JS
 import app.harbor.core.streams.Rx
 import app.harbor.core.streams.array
@@ -20,15 +21,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
-
-/** What is asked of an add-on that has subtitles. */
-interface SubtitleAddon {
-    /** Its manifest's address without `/manifest.json`; some carry a query after it. */
-    val base: String
-    val name: String
-    fun has(resource: String): Boolean
-    fun serves(resource: String, type: String, id: String): Boolean
-}
 
 /** Which sources a profile searches, and with which keys (Settings › Subtitles › Sources). */
 data class SubtitleSourcePrefs(
@@ -83,7 +75,7 @@ class OnlineSubtitles(
      * one by the film's fingerprint. `left` hears how many are still out.
      */
     fun run(
-        q: SubtitleQuery, addons: List<SubtitleAddon>, film: ReleaseTags?, everywhere: Boolean = false, again: Boolean = false, byFile: Boolean = false,
+        q: SubtitleQuery, addons: List<Addon>, film: ReleaseTags?, everywhere: Boolean = false, again: Boolean = false, byFile: Boolean = false,
         timeout: Double = 16.0, left: ((Int) -> Unit)? = null,
     ): Flow<List<OnlineSubtitle>> = channelFlow {
         val jobs = jobs(q, addons, everywhere, again, byFile, timeout)
@@ -101,7 +93,7 @@ class OnlineSubtitles(
         }
     }
 
-    private fun jobs(q: SubtitleQuery, addons: List<SubtitleAddon>, everywhere: Boolean, again: Boolean, byFile: Boolean, timeout: Double): List<suspend () -> List<OnlineSubtitle>?> {
+    private fun jobs(q: SubtitleQuery, addons: List<Addon>, everywhere: Boolean, again: Boolean, byFile: Boolean, timeout: Double): List<suspend () -> List<OnlineSubtitle>?> {
         val i = q.byImdb
         val p = SubtitleProviders(http, prefs.keys, memory)
         val out = mutableListOf<suspend () -> List<OnlineSubtitle>?>()
@@ -166,7 +158,7 @@ class OnlineSubtitles(
         }
     }
 
-    private suspend fun addon(a: SubtitleAddon, q: SubtitleQuery, timeout: Double): List<OnlineSubtitle> {
+    private suspend fun addon(a: Addon, q: SubtitleQuery, timeout: Double): List<OnlineSubtitle> {
         if (!a.has("subtitles")) return emptyList()
         val known = q.ids.sortedBy { id -> PREFIXES.indexOfFirst(id::startsWith).let { if (it < 0) 999 else it } }
         var own = q.id?.let(JS::trim)?.takeIf { it.isNotEmpty() } ?: q.imdb?.let { if (it.startsWith("tt")) it else "tt$it" }
@@ -224,7 +216,7 @@ class OnlineSubtitles(
         private val numbered = Regex(":[0-9]+:[0-9]+$")
         private val notSlug = Regex("[^a-z0-9]")
 
-        private fun resource(a: SubtitleAddon, path: String): String {
+        private fun resource(a: Addon, path: String): String {
             val q = a.base.indexOf('?')
             return if (q < 0) "${a.base}/$path" else "${a.base.substring(0, q)}/$path${a.base.substring(q)}"
         }

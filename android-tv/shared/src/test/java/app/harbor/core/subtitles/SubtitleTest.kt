@@ -216,11 +216,8 @@ class SubtitleTest {
         assertEquals(30.0, SubtitleAnswer(429, body = ByteArray(0)).pause(), 0.0)
     }
 
-    private class Addon(override val base: String, override val name: String, val resource: String, val types: List<String>?, val prefixes: List<String>?) : SubtitleAddon {
-        override fun has(resource: String) = resource == this.resource
-        override fun serves(resource: String, type: String, id: String) =
-            has(resource) && (types == null || type in types) && (prefixes == null || prefixes.any(id::startsWith))
-    }
+    private fun Addon(base: String, name: String, resource: String, types: List<String>?, prefixes: List<String>?) =
+        app.harbor.tv.Addon(base, name, listOf(app.harbor.tv.Addon.Resource(resource, types, prefixes)))
 
     @Test fun addonsAreAskedWithTheFilmAndThenWithout() = runBlocking {
         val own = "http://127.0.0.1:7000"
