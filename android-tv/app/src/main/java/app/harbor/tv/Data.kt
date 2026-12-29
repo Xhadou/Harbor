@@ -441,10 +441,10 @@ private fun subtitlesIn(list: JsonElement?, addon: String): List<AddonSubtitle> 
  * One of an addon's catalogs. `browsable`: it opens with no extra it insists on (a search or a
  * list of ids), so it can be a row. `genres`: the genre filter it takes, if any.
  */
-class Catalog(val type: String, val id: String, val name: String, val genres: List<String>, val browsable: Boolean)
+data class Catalog(val type: String, val id: String, val name: String, val genres: List<String>, val browsable: Boolean)
 
-class Addon(val base: String, val name: String, private val resources: List<Resource>, val catalogs: List<Catalog> = emptyList()) {
-    class Resource(val name: String, val types: List<String>?, val prefixes: List<String>?)
+data class Addon(val base: String, val name: String, private val resources: List<Resource>, val catalogs: List<Catalog> = emptyList()) {
+    data class Resource(val name: String, val types: List<String>?, val prefixes: List<String>?)
 
     fun serves(resource: String, type: String, id: String): Boolean = resources.any { r ->
         r.name == resource &&

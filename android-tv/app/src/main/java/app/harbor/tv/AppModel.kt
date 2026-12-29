@@ -62,9 +62,8 @@ sealed interface PinAsk {
 }
 
 /** A row of titles; [addon] names the addon whose catalog it is, for the profiles that show that. */
-class Row(val title: String, val items: List<Meta>, val addon: String? = null)
+data class Row(val title: String, val items: List<Meta>, val addon: String? = null)
 
-private class CatalogRow(val title: String, val base: String, val id: String, val addon: String)
 private const val CINEMETA_NAME = "Cinemeta"
 private const val BECAUSE = "Because you watched "
 
@@ -83,8 +82,8 @@ private val CINEMETA_GENRES = mapOf(
     "series" to listOf("Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Mystery", "Romance", "Sci-Fi", "Sport", "Thriller", "War", "Western", "Reality-TV", "Talk-Show", "Game-Show"),
 )
 
-/** Addon catalogs shown as rows on Movies and Shows, at most. */
-private const val MAX_ADDON_ROWS = 8
+/** How long Movies and Shows wait with the rest of the page for the profile's addons, whose rows come first. */
+private const val ADDONS_WAIT_MS = 4_000L
 
 /** How long Continue Watching waits for the shows it doesn't know yet, before it is shown without them. */
 private const val PAGES_WAIT_MS = 3_000L
@@ -187,13 +186,26 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Per place: the card focus left from ("row/id") and the page's scroll, so Back returns to them. */
     val returnTo = mutableMapOf<Place, String>()
     val scrollOf = mutableMapOf<Place, Pair<Int, Int>>()
-    /** Movies' and Shows' rows, fetched the first time the page opens and kept for the session. */
+    /** The browse pages' rows, fetched the first time a page opens and kept for the session. */
     var placeRows by mutableStateOf<Map<Place, List<Row>>>(emptyMap())
         private set
 
-    /** Why a place has no rows, when it can't have any (Discover without a TMDB key). */
+    /** Why a place has no rows, when it can't have any (Discover without a TMDB key) or none came. */
     var placeNote by mutableStateOf<Map<Place, String>>(emptyMap())
         private set
+    /** Places asked for again from their note, while they are. */
+    var placeTrying by mutableStateOf<Set<Place>>(emptySet())
+        private set
+
+    /** Whether asking again can help the place: Discover needs a key first. */
+    fun canTryAgain(p: Place): Boolean = p != Place.Discover || hasTmdbKey()
+
+    /** The note's "Try again". The note stays until there is something in its place. */
+    fun tryAgain(p: Place) {
+        if (p in placeTrying) return
+        placeTrying = placeTrying + p
+        load(p)
+    }
 
     /** The profile whose PIN was typed for its locked places; they lock again when the profile changes. */
     private var unlockedFor by mutableStateOf<String?>(null)
@@ -213,27 +225,52 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // As on the Mac: Settings asks for the PIN, and the places it held back come with it.
         if (p == Place.Settings && locked && me != null) return push(Screen.Pin(me, PinAsk.Own { unlockedFor = me.syncId; go(p) }))
         place = p
-        if (p == Place.Discover) return discover()
-        if (p == Place.Anime) return anime()
-        val type = typeOf(p) ?: return
-        if (placeRows.containsKey(p)) return
-        placeRows = placeRows + (p to emptyList())
-        val owner = active
-        viewModelScope.launch {
-            val cinemeta = listOf("Popular" to "top", "Top rated" to "imdbRating").map { (t, id) -> CatalogRow(t, Stremio.CINEMETA, id, CINEMETA_NAME) }
-            val genres = PLACE_GENRES.map { CatalogRow(it, Stremio.CINEMETA, Stremio.catalogPath("top", it), CINEMETA_NAME) }
-            val catalogs = cinemeta + addonCatalogs(type) + genres
-            // Every row at once; each lands as it arrives, in the page's order.
-            val loaded = catalogs.map { c ->
-                async(Dispatchers.Default) { Row(c.title, runCatching { Stremio.catalog(c.base, type, c.id) }.getOrDefault(emptyList()), c.addon) }
+        if (p !in placeTrying) placeNote = placeNote - p
+        load(p)
+    }
+
+    private fun load(p: Place) {
+        when (p) {
+            Place.Discover -> discover()
+            Place.Anime -> anime()
+            // Its old place on the page means nothing once the rows are in another order.
+            Place.Movies, Place.Shows -> {
+                if (shelfRows.getValue(p).follow(rowsOf(p), onScreen = false)) { returnTo.remove(p); scrollOf.remove(p) }
+                val me = active?.syncId
+                if (addonsOf == null && !addonsLate) viewModelScope.launch {
+                    kotlinx.coroutines.delay(ADDONS_WAIT_MS)
+                    if (active?.syncId == me) goOnWithoutAddons()
+                }
             }
-            val done = arrayOfNulls<Row>(loaded.size)
-            loaded.forEachIndexed { i, d ->
-                done[i] = d.await()
-                if (active != owner) return@launch
-                placeRows = placeRows + (p to done.filterNotNull().filter { it.items.isNotEmpty() }.distinctBy { it.title })
-            }
+            else -> return
         }
+    }
+
+    private val shelfRows = listOf(Place.Movies, Place.Shows).associateWith { p ->
+        PlaceRows(viewModelScope, ask = { Stremio.catalog(it.base, typeOf(p)!!, it.id) }) { rows, busy, failed ->
+            placeRows = placeRows + (p to rows)
+            if (rows.isNotEmpty()) landed(p)
+            else if (!busy) landed(p, if (failed) "Couldn't load the titles. Check that this TV is online, then try again." else "There is nothing here right now.")
+        }
+    }
+
+    /** The place has its rows, or the `note` on why it has none. */
+    private fun landed(p: Place, note: String? = null) {
+        placeNote = if (note == null) placeNote - p else placeNote + (p to note)
+        placeTrying = placeTrying - p
+    }
+
+    /** The rows of Movies or Shows in the page's order. Until the addons are read, the ones above theirs. */
+    private fun rowsOf(p: Place): List<CatalogRow> {
+        val top = listOf("Popular" to "top", "Top rated" to "imdbRating").map { (t, id) -> CatalogRow(t, Stremio.CINEMETA, id, CINEMETA_NAME) }
+        if (addonsOf == null && !addonsLate) return top
+        val genres = PLACE_GENRES.map { CatalogRow(it, Stremio.CINEMETA, Stremio.catalogPath("top", it), CINEMETA_NAME) }
+        return top + addonRows(addons, typeOf(p)!!, taken = (top + genres).map { it.title }) + genres
+    }
+
+    /** The addons are read, or have changed: the page being looked at gets their rows under its own, another is put in order when it opens. */
+    private fun followAddons() {
+        shelfRows.forEach { (p, rows) -> if (place == p) rows.follow(rowsOf(p), onScreen = true) }
     }
 
     /**
@@ -245,10 +282,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val p = Place.Discover
         if (placeRows.containsKey(p)) return
         val key = tmdbKey()
-        if (key == null) { placeNote = placeNote + (p to "Discover needs a TMDB key. Add one in Settings, under Connections & keys."); return }
-        placeNote = placeNote - p
+        if (key == null) return landed(p, "Discover needs a TMDB key. Add one in Settings, under Connections & keys.")
         placeRows = placeRows + (p to emptyList())
-        val owner = active
+        val owner = active?.syncId
         val day = 86_400_000L
         val now = System.currentTimeMillis()
         val date = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
@@ -272,13 +308,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val seen = HashSet<String>()
             for (d in loaded) {
                 val (title, items) = d.await()
-                if (active != owner) return@launch
+                if (active?.syncId != owner) return@launch
                 val fresh = items.filter { seen.add(it.id) }
-                if (fresh.isNotEmpty()) done += Row(title, fresh)
+                if (fresh.isNotEmpty()) { done += Row(title, fresh); landed(p) }
                 placeRows = placeRows + (p to done.toList())
             }
             // Nothing came back: say so, and try again the next time the page opens.
-            if (done.isEmpty()) { placeRows = placeRows - p; placeNote = placeNote + (p to "Couldn't reach TMDB. Try again in a moment.") }
+            if (done.isEmpty()) { placeRows = placeRows - p; landed(p, "Couldn't reach TMDB. Try again in a moment.") }
         }
     }
 
@@ -286,9 +322,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun anime() {
         val p = Place.Anime
         if (placeRows.containsKey(p)) return
-        placeNote = placeNote - p
         placeRows = placeRows + (p to emptyList())
-        val owner = active
+        val owner = active?.syncId
         viewModelScope.launch {
             val loaded = Anime.ROWS.mapIndexed { i, (title, path) ->
                 async(Dispatchers.Default) {
@@ -299,11 +334,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val done = mutableListOf<Row>()
             for (d in loaded) {
                 val row = d.await()
-                if (active != owner) return@launch
-                if (row.items.isNotEmpty()) done += row
+                if (active?.syncId != owner) return@launch
+                if (row.items.isNotEmpty()) { done += row; landed(p) }
                 placeRows = placeRows + (p to done.toList())
             }
-            if (done.isEmpty()) { placeRows = placeRows - p; placeNote = placeNote + (p to "Couldn't reach MyAnimeList. Try again in a moment.") }
+            if (done.isEmpty()) { placeRows = placeRows - p; landed(p, "Couldn't reach MyAnimeList. Try again in a moment.") }
         }
     }
 
@@ -333,23 +368,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun typeOf(p: Place) = when (p) { Place.Movies -> "movie"; Place.Shows -> "series"; else -> null }
-
-    /**
-     * The profile's addons' own catalogs of this type, as rows: what each addon chose to list
-     * (trending, new, a provider's titles). Cinemeta's are the page's own rows already; ones
-     * that need a search or a list of ids can't be a row. Named after their addon when two share
-     * a name.
-     */
-    private fun addonCatalogs(type: String): List<CatalogRow> {
-        val found = addons.filter { it.base != Stremio.CINEMETA && !it.base.contains("cinemeta") }.flatMap { a ->
-            a.catalogs.filter { it.type == type && it.browsable }.map { a to it }
-        }.take(MAX_ADDON_ROWS)
-        val clash = found.groupBy { it.second.name.lowercase() }.filterValues { it.size > 1 }.keys
-        return found.map { (a, c) ->
-            val title = c.name.ifBlank { a.name }.let { if (it.lowercase() in clash || it.isBlank()) "$it · ${a.name}" else it }
-            CatalogRow(title, a.base, c.id, a.name)
-        }
-    }
 
     /** The genres Movies and Shows filter by: Cinemeta's own list for the type, else the usual few. */
     fun genresFor(p: Place): List<String> {
@@ -393,6 +411,48 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     private var addons: List<Addon> = emptyList()
+    /** The shelf [addons] were read from ([AddonShelf.id]); null until this profile's are read. */
+    private var addonsOf: String? = null
+    /** The addons can't be read, or not soon: Movies and Shows go on without them. */
+    private var addonsLate = false
+
+    /** Addons read from `shelf`: in use at once, where that is still the profile's. */
+    private fun takeAddons(shelf: String, read: List<Addon>) {
+        if (addonShelf()?.id != shelf) return
+        val changed = addonsOf != shelf || addons != read
+        addonsOf = shelf
+        if (!changed) return
+        addons = read
+        showPages.forget()
+        followAddons()
+    }
+
+    private fun goOnWithoutAddons() {
+        if (addonsOf != null || addonsLate) return
+        addonsLate = true
+        followAddons()
+    }
+
+    /** Reads the profile's addons. Ones that can't be read now stay as they were. */
+    private suspend fun readAddons() {
+        val from = addonShelf() ?: return
+        val read = withContext(Dispatchers.Default) { runCatching { from.read().mapNotNull(Stremio::addonOf) } }
+            .onFailure { android.util.Log.w("HarborTV", "addons not read: ${it.javaClass.simpleName}") }.getOrNull()
+        if (addonShelf()?.id != from.id) return
+        if (read != null) takeAddons(from.id, read) else goOnWithoutAddons()
+    }
+
+    /** Another profile, or another login: the last one's addons and their rows are not this one's. */
+    private fun forgetAddons() {
+        addons = emptyList()
+        addonsOf = null
+        addonsLate = false
+        shelfRows.values.forEach { it.forget() }
+        placeRows = emptyMap()
+        placeNote = emptyMap()
+        placeTrying = emptySet()
+        showPages.forget()
+    }
     private var library: List<LibItem> = emptyList()
 
     // Addons & sources, from Settings.
@@ -402,11 +462,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         activeKey?.let { StremioShelf(it) } ?: active?.let { HarborShelf(vault, sourceOf(it)) }
 
     /** The active profile's addon collection, as Settings changes it; a change is in use at once. */
-    val addonCollection = AddonCollection(viewModelScope, shelf = ::addonShelf) { changed ->
-        addons = changed
-        // Movies and Shows carry the addons' rows: fetched again the next time they open.
-        placeRows = emptyMap()
-    }
+    val addonCollection = AddonCollection(viewModelScope, shelf = ::addonShelf) { changed -> addonShelf()?.let { takeAddons(it.id, changed) } }
 
     /** Which sources come first and which are left out: this TV's choice. */
     private fun sourceChoice(): SourceChoice = tvSettings.sources.choice()
@@ -743,8 +799,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         returnTo.clear()
         scrollOf.clear()
         // Movies and Shows carry the profile's addons' rows: fetched again for this one.
-        placeRows = emptyMap()
-        placeNote = emptyMap()
+        forgetAddons()
         pickedGenre = emptyMap()
         search.reset()
         stack.clear()
@@ -918,6 +973,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         comingSoon = emptyList()
         rows = emptyList()
         saved = emptyList()
+        forgetAddons()
         place = Place.Home
         search.reset()
         stack.clear()
@@ -1055,26 +1111,26 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private suspend fun libraryNow(key: String?): List<LibItem> =
         if (key != null) Stremio.library(key) else active?.let { p -> vault.titles(p.syncId).map { it.item } }.orEmpty()
 
-    private suspend fun addonsNow(): List<Addon> = addonShelf()?.read().orEmpty().mapNotNull(Stremio::addonOf)
-
     fun loadHome() {
         val key = activeKey
         if (key == null && active == null) return
         val shelf = shelfFor(active)
         privateWatching = shelf?.privateWatching == true
+        // The profile was signed in to another Stremio account, here or on another device.
+        if (addonsOf != null && addonsOf != addonShelf()?.id) { forgetAddons(); load(place) }
         if (kid) return loadKidHome(key, shelf)
         viewModelScope.launch {
             // Parsed off the main thread: these land while the opening is still moving.
             if (key != null) withContext(Dispatchers.Default) { carryIntoStremio(key) }
             val lib = async(Dispatchers.Default) { runCatching { libraryNow(key) }.getOrDefault(emptyList()) }
-            val add = async(Dispatchers.Default) { runCatching { addonsNow() }.getOrDefault(emptyList()) }
+            val add = launch { readAddons() }
             val movies = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", "top") }.getOrDefault(emptyList()) }
             val series = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "series", "top") }.getOrDefault(emptyList()) }
             library = lib.await()
             refreshWatched()
             val pointOf = pointsOf(macSettings())
             android.util.Log.i("HarborTV", "library ${library.size} items, ${library.count { it.inProgress(pointOf(it._id)) }} in progress, ${library.count { it.removed }} removed")
-            addons = add.await()
+            add.join()
             showContinue()
             android.util.Log.i("HarborTV", "continue watching ${continueWatching.size}")
             refreshSaved(shelf)
@@ -1100,10 +1156,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val owner = active?.syncId
         viewModelScope.launch {
             val lib = async(Dispatchers.Default) { runCatching { libraryNow(key) }.getOrDefault(emptyList()) }
-            val add = async(Dispatchers.Default) { runCatching { addonsNow() }.getOrDefault(emptyList()) }
+            val add = launch { readAddons() }
             val shelves = async(Dispatchers.Default) { kidPages(tmdbKey()) }
             library = lib.await()
-            addons = add.await()
+            add.join()
             refreshWatched()
             // The child's own: a profile sharing a login keeps its watching to itself.
             showContinue()

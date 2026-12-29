@@ -534,10 +534,19 @@ private var pickedChip: String? = null
 @Composable
 private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: FocusRequester) {
     val width = cardWidth()
+    val note = model.placeNote[place].takeIf { rows.isEmpty() }
+    // "Try again" had the focus and goes with its note: the first card takes it over, once it is there.
+    var noted by remember { mutableStateOf(false) }
+    if (note != null) androidx.compose.runtime.SideEffect { noted = true }
+    val offstage = LocalOffstage.current
+    LaunchedEffect(rows.isEmpty()) {
+        if (rows.isEmpty() || !noted || offstage) return@LaunchedEffect
+        noted = false
+        repeat(5) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
+    }
     if (rows.isEmpty()) {
         StageOf(null)
-        val note = model.placeNote[place]
-        if (note != null) Text(note, style = H.body, modifier = Modifier.padding(start = PageEdge, top = 48.dp))
+        if (note != null) PlaceNote(model, place, note, first)
         else Column(Modifier.padding(top = 120.dp), verticalArrangement = Arrangement.spacedBy(40.dp)) { repeat(2) { ShimmerRow(width) } }
         return
     }
@@ -679,6 +688,23 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
             }
         }
     }
+    }
+}
+
+/** Why a place has nothing to show, with a way to ask again where that can help. */
+@Composable
+private fun PlaceNote(model: AppModel, place: Place, note: String, first: FocusRequester) {
+    val again = model.canTryAgain(place)
+    Column(Modifier.fillMaxSize().padding(horizontal = PageEdge), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        EmptyNote(androidx.compose.material.icons.Icons.Outlined.SearchOff, "Nothing to show", note)
+        if (again) {
+            val offstage = LocalOffstage.current
+            LaunchedEffect(offstage) { if (!offstage) runCatching { first.requestFocus() } }
+            FocusButton(
+                if (place in model.placeTrying) "Trying again" else "Try again",
+                Modifier.padding(top = 22.dp).arrive(place, 1).focusRequester(first), primary = true,
+            ) { model.tryAgain(place) }
+        }
     }
 }
 
