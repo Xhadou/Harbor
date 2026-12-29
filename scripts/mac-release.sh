@@ -47,6 +47,13 @@ clean "this checkout has changes or files that aren't committed"
 if TAGGED="$(git rev-parse --verify --quiet "v$VERSION^{commit}")"; then
   [ "$TAGGED" = "$(git rev-parse HEAD)" ] || fail "v$VERSION is already the tag of another commit"
 fi
+# setup:binaries fetches an ffmpeg for Intel, which doesn't start here without Rosetta. Homebrew's
+# is the one to ship: mac-build.sh gives it the libraries that are in the app anyway.
+for tool in ffmpeg ffprobe yt-dlp; do
+  sidecar="src-tauri/binaries/$tool-aarch64-apple-darwin"
+  lipo "$sidecar" -verify_arch arm64 2>/dev/null ||
+    fail "$sidecar is missing or not made for Apple Silicon (for ffmpeg and ffprobe, copy Homebrew's)"
+done
 mkdir -p "$OUT"
 [ -z "$(ls -A "$OUT")" ] || fail "$OUT is not empty"
 OUT="$(cd "$OUT" && pwd)"
