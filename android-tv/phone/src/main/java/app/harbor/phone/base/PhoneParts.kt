@@ -17,8 +17,10 @@ import app.harbor.core.debrid.StatusAddon
 import app.harbor.core.streams.AddonDescriptor
 import app.harbor.core.streams.AddonRanking
 import app.harbor.core.subtitles.SubtitleSearching
+import app.harbor.phone.pages.player.LocalFilmHost
 import app.harbor.phone.pages.start.Gate
 import app.harbor.phone.pages.trailers.TrailerStage
+import app.harbor.phone.player.AppFilmHost
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
 import app.harbor.tv.AddonShelf
@@ -153,6 +155,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     // Search and Library:
     // Sources:
     // Player:
+    val films: AppFilmHost = AppFilmHost(app, all.way)
     // Downloads:
     // Settings:
 
@@ -168,6 +171,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         // Search and Library:
         // Sources:
         // Player:
+        LocalFilmHost provides films,
         // Downloads:
         // Settings:
     )
