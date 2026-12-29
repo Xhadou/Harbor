@@ -1,0 +1,4010 @@
+{
+ "now": 1798056000000,
+ "zone": "America/New_York",
+ "esports": {
+  "dota": {
+   "done": [
+    {
+     "match_id": 1,
+     "start_time": 1798048800,
+     "radiant_name": "Red",
+     "dire_name": "Blue",
+     "radiant_team_id": 5,
+     "dire_team_id": 6,
+     "radiant_score": 30,
+     "dire_score": 22,
+     "radiant_win": true,
+     "league_name": "Big Cup",
+     "leagueid": 9
+    },
+    {
+     "match_id": 2,
+     "start_time": 1797840000,
+     "radiant_name": "Red",
+     "dire_name": "Blue",
+     "radiant_team_id": 5,
+     "dire_team_id": 6,
+     "leagueid": 9
+    },
+    {
+     "match_id": 3,
+     "start_time": 1798038000,
+     "radiant_name": null,
+     "dire_name": "Blue",
+     "leagueid": 9
+    },
+    {
+     "match_id": 4,
+     "start_time": 1798038000,
+     "radiant_name": "A",
+     "dire_name": "B",
+     "leagueid": 0
+    },
+    {
+     "match_id": 5,
+     "start_time": 1798034400,
+     "radiant_name": "A",
+     "dire_name": "B",
+     "radiant_team_id": 7,
+     "dire_team_id": 8,
+     "radiant_score": 1,
+     "dire_score": 0,
+     "radiant_win": false,
+     "leagueid": 10
+    }
+   ],
+   "live": [
+    {
+     "match_id": 6,
+     "activate_time": 1798054920,
+     "team_name_radiant": "Red",
+     "team_name_dire": "Blue",
+     "team_id_radiant": 5,
+     "team_id_dire": 6,
+     "radiant_score": 4,
+     "dire_score": 9,
+     "league_id": 9,
+     "last_update_time": 1798055964
+    },
+    {
+     "match_id": 7,
+     "activate_time": 1798054920,
+     "team_name_radiant": "Old",
+     "team_name_dire": "News",
+     "league_id": 9,
+     "last_update_time": 1798052400
+    },
+    {
+     "match_id": 8,
+     "activate_time": 1798054920,
+     "team_name_radiant": "No",
+     "team_name_dire": "Clock",
+     "league_id": 9
+    }
+   ]
+  },
+  "dotaDone": [
+   [
+    "dota2",
+    "1",
+    "post",
+    1798048800000,
+    "9",
+    "Big Cup",
+    null,
+    null,
+    [
+     [
+      "5",
+      "Red",
+      null,
+      null,
+      30,
+      true
+     ],
+     [
+      "6",
+      "Blue",
+      null,
+      null,
+      22,
+      false
+     ]
+    ],
+    null,
+    [],
+    "https://www.opendota.com/matches/1"
+   ],
+   [
+    "dota2",
+    "5",
+    "post",
+    1798034400000,
+    "10",
+    "Dota 2 · professional match",
+    null,
+    null,
+    [
+     [
+      "7",
+      "A",
+      null,
+      null,
+      1,
+      false
+     ],
+     [
+      "8",
+      "B",
+      null,
+      null,
+      0,
+      true
+     ]
+    ],
+    null,
+    [],
+    "https://www.opendota.com/matches/5"
+   ]
+  ],
+  "dotaLive": [
+   [
+    "dota2",
+    "6",
+    "in",
+    1798054920000,
+    "9",
+    "Dota 2 · professional match",
+    null,
+    null,
+    [
+     [
+      "5",
+      "Red",
+      null,
+      null,
+      4,
+      null
+     ],
+     [
+      "6",
+      "Blue",
+      null,
+      null,
+      9,
+      null
+     ]
+    ],
+    null,
+    [],
+    "https://www.opendota.com/matches/6"
+   ]
+  ],
+  "bo3": {
+   "next": {
+    "total": {
+     "count": 5
+    },
+    "links": {
+     "self": "/matches?filter%5Bmatches.discipline_id%5D%5Beq%5D=1"
+    },
+    "results": [
+     {
+      "id": 1,
+      "slug": "match-1",
+      "status": "current",
+      "discipline_id": 1,
+      "start_date": "2026-12-23T19:00:00.000Z",
+      "bo_type": 3,
+      "team1_id": 1,
+      "team2_id": 2,
+      "team1": {
+       "id": 1,
+       "name": "Tide",
+       "image_url": "https://files.example.com/1.png"
+      },
+      "team2": {
+       "id": 2,
+       "name": "Keel",
+       "image_url": "https://files.example.com/2.png"
+      },
+      "team1_score": 1,
+      "team2_score": 0,
+      "tournament": {
+       "id": 40,
+       "name": "Harbor Masters",
+       "slug": "harbor-masters",
+       "image_url": "https://files.example.com/t.png"
+      },
+      "stage": {
+       "title": "Harbor Masters Playoffs"
+      },
+      "round": {
+       "name": "Semi-final"
+      },
+      "streams": [
+       {
+        "name": "Second",
+        "platform": 2,
+        "raw_url": "https://www.youtube.com/@harbor",
+        "viewers_number": 9
+       },
+       {
+        "platform": 1,
+        "raw_url": "https://www.twitch.tv/harbor",
+        "official": true
+       },
+       {
+        "platform": 1,
+        "raw_url": "https://evil.example.com/x"
+       },
+       {
+        "name": "Shut",
+        "platform": 3,
+        "raw_url": "https://kick.com/shut",
+        "blocked": true
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "slug": "match-2",
+      "status": "upcoming",
+      "discipline_id": 1,
+      "start_date": "2026-12-24T01:00:00.000Z",
+      "bo_type": 3,
+      "team1_id": 1,
+      "team2_id": 2,
+      "team1": {
+       "id": 1,
+       "name": "Tide",
+       "image_url": "https://files.example.com/1.png"
+      },
+      "team2": {
+       "id": 2,
+       "name": "Keel",
+       "image_url": "https://files.example.com/2.png"
+      },
+      "team1_score": 1,
+      "team2_score": 0,
+      "tournament": {
+       "id": 40,
+       "name": "Harbor Masters",
+       "slug": "harbor-masters",
+       "image_url": "https://files.example.com/t.png"
+      },
+      "stage": {
+       "title": "Harbor Masters Playoffs"
+      },
+      "round": {
+       "name": "Semi-final"
+      },
+      "streams": []
+     },
+     {
+      "id": 3,
+      "slug": "match-3",
+      "status": "upcoming",
+      "discipline_id": 1,
+      "start_date": "2027-02-01T20:00:00.000Z",
+      "bo_type": 3,
+      "team1_id": 1,
+      "team2_id": 2,
+      "team1": {
+       "id": 1,
+       "name": "Tide",
+       "image_url": "https://files.example.com/1.png"
+      },
+      "team2": {
+       "id": 2,
+       "name": "Keel",
+       "image_url": "https://files.example.com/2.png"
+      },
+      "team1_score": 1,
+      "team2_score": 0,
+      "tournament": {
+       "id": 40,
+       "name": "Harbor Masters",
+       "slug": "harbor-masters",
+       "image_url": "https://files.example.com/t.png"
+      },
+      "stage": {
+       "title": "Harbor Masters Playoffs"
+      },
+      "round": {
+       "name": "Semi-final"
+      },
+      "streams": []
+     },
+     {
+      "id": 4,
+      "slug": "match-4",
+      "status": "defwin",
+      "discipline_id": 1,
+      "start_date": "2026-12-23T21:00:00.000Z",
+      "bo_type": 3,
+      "team1_id": 1,
+      "team2_id": 2,
+      "team1": {
+       "id": 1,
+       "name": "Tide",
+       "image_url": "https://files.example.com/1.png"
+      },
+      "team2": {
+       "id": 2,
+       "name": "Keel",
+       "image_url": "https://files.example.com/2.png"
+      },
+      "team1_score": 1,
+      "team2_score": 0,
+      "tournament": {
+       "id": 40,
+       "name": "Harbor Masters",
+       "slug": "harbor-masters",
+       "image_url": "https://files.example.com/t.png"
+      },
+      "stage": {
+       "title": "Harbor Masters Playoffs"
+      },
+      "round": {
+       "name": "Semi-final"
+      },
+      "streams": []
+     },
+     {
+      "id": 5,
+      "slug": "match-5",
+      "status": "upcoming",
+      "discipline_id": 1,
+      "start_date": "2026-12-23T23:00:00.000Z",
+      "bo_type": 3,
+      "team1_id": 1,
+      "team2_id": null,
+      "team1": {
+       "id": 1,
+       "name": "Tide",
+       "image_url": "https://files.example.com/1.png"
+      },
+      "team2": null,
+      "team1_score": 1,
+      "team2_score": 0,
+      "tournament": {
+       "id": 40,
+       "name": "Harbor Masters",
+       "slug": "harbor-masters",
+       "image_url": "https://files.example.com/t.png"
+      },
+      "stage": {
+       "title": "Harbor Masters Playoffs"
+      },
+      "round": {
+       "name": "Semi-final"
+      },
+      "streams": []
+     }
+    ]
+   },
+   "done": {
+    "total": {
+     "count": 900
+    },
+    "results": [
+     {
+      "id": 9,
+      "slug": "match-9",
+      "status": "finished",
+      "discipline_id": 1,
+      "start_date": "2026-12-23T16:00:00.000Z",
+      "bo_type": 3,
+      "team1_id": 1,
+      "team2_id": 2,
+      "team1": {
+       "id": 1,
+       "name": "Tide",
+       "image_url": "https://files.example.com/1.png"
+      },
+      "team2": {
+       "id": 2,
+       "name": "Keel",
+       "image_url": "https://files.example.com/2.png"
+      },
+      "team1_score": 2,
+      "team2_score": 0,
+      "tournament": {
+       "id": 40,
+       "name": "Harbor Masters",
+       "slug": "harbor-masters",
+       "image_url": "https://files.example.com/t.png"
+      },
+      "stage": {
+       "title": "Harbor Masters Playoffs"
+      },
+      "round": {
+       "name": "Semi-final"
+      },
+      "streams": [],
+      "winner_team_id": 1
+     }
+    ]
+   },
+   "wrong": {
+    "total": {
+     "count": 1
+    },
+    "results": [
+     {
+      "id": 1,
+      "slug": "match-1",
+      "status": "current",
+      "discipline_id": 4,
+      "start_date": "2026-12-23T19:00:00.000Z",
+      "bo_type": 3,
+      "team1_id": 1,
+      "team2_id": 2,
+      "team1": {
+       "id": 1,
+       "name": "Tide",
+       "image_url": "https://files.example.com/1.png"
+      },
+      "team2": {
+       "id": 2,
+       "name": "Keel",
+       "image_url": "https://files.example.com/2.png"
+      },
+      "team1_score": 1,
+      "team2_score": 0,
+      "tournament": {
+       "id": 40,
+       "name": "Harbor Masters",
+       "slug": "harbor-masters",
+       "image_url": "https://files.example.com/t.png"
+      },
+      "stage": {
+       "title": "Harbor Masters Playoffs"
+      },
+      "round": {
+       "name": "Semi-final"
+      },
+      "streams": []
+     }
+    ]
+   },
+   "none": {
+    "results": []
+   }
+  },
+  "bo3Next": [
+   [
+    "cs2",
+    "1",
+    "in",
+    1798052400000,
+    "40",
+    "Harbor Masters",
+    "https://files.example.com/t.png",
+    "Playoffs · Semi-final",
+    [
+     [
+      "1",
+      "Tide",
+      null,
+      "https://files.example.com/1.png",
+      1,
+      null
+     ],
+     [
+      "2",
+      "Keel",
+      null,
+      "https://files.example.com/2.png",
+      0,
+      null
+     ]
+    ],
+    3,
+    [
+     [
+      "Twitch",
+      "https://www.twitch.tv/harbor",
+      "twitch"
+     ]
+    ],
+    "https://bo3.gg/matches/match-1"
+   ],
+   [
+    "cs2",
+    "2",
+    "pre",
+    1798074000000,
+    "40",
+    "Harbor Masters",
+    "https://files.example.com/t.png",
+    "Playoffs · Semi-final",
+    [
+     [
+      "1",
+      "Tide",
+      null,
+      "https://files.example.com/1.png",
+      null,
+      null
+     ],
+     [
+      "2",
+      "Keel",
+      null,
+      "https://files.example.com/2.png",
+      null,
+      null
+     ]
+    ],
+    3,
+    [],
+    "https://bo3.gg/matches/match-2"
+   ]
+  ],
+  "bo3Done": [
+   [
+    "cs2",
+    "9",
+    "post",
+    1798041600000,
+    "40",
+    "Harbor Masters",
+    "https://files.example.com/t.png",
+    "Playoffs · Semi-final",
+    [
+     [
+      "1",
+      "Tide",
+      null,
+      "https://files.example.com/1.png",
+      2,
+      true
+     ],
+     [
+      "2",
+      "Keel",
+      null,
+      "https://files.example.com/2.png",
+      0,
+      false
+     ]
+    ],
+    3,
+    [],
+    "https://bo3.gg/matches/match-9"
+   ]
+  ],
+  "bo3Wrong": null,
+  "bo3None": null,
+  "bo3Urls": [
+   {
+    "game": "cs2",
+    "statuses": [
+     "current",
+     "upcoming"
+    ],
+    "url": "https://api.bo3.gg/api/v1/matches?filter%5Bmatches.discipline_id%5D%5Beq%5D=1&filter%5Bmatches.status%5D%5Bin%5D=current%2Cupcoming&sort=start_date&page%5Blimit%5D=100&with=teams%2Ctournament%2Cstreams%2Cstage%2Cround"
+   },
+   {
+    "game": "dota2",
+    "statuses": [
+     "upcoming"
+    ],
+    "url": "https://api.bo3.gg/api/v1/matches?filter%5Bmatches.discipline_id%5D%5Beq%5D=4&filter%5Bmatches.status%5D%5Bin%5D=upcoming&sort=start_date&page%5Blimit%5D=100&with=teams%2Ctournament%2Cstreams%2Cstage%2Cround"
+   }
+  ],
+  "riotPage": "<html><script>self.x=[{\"__typename\":\"EventMatch\",\"id\":\"1\",\"startTime\":\"2026-12-23T19:00:00.000Z\",\"state\":\"inProgress\",\"blockName\":\"Week 2\",\"league\":{\"id\":\"98\",\"name\":\"LCK\",\"image\":\"http://static.lolesports.com/lck.png\"},\"tournament\":{\"id\":\"111\",\"name\":\"Winter \\\"A\\\" {1}\"},\"matchTeams\":[{\"id\":\"lol:team:1\",\"name\":\"Tide\",\"code\":\"TID\",\"image\":\"https://am.example.com/1.png\",\"result\":{\"gameWins\":1,\"outcome\":null}},{\"id\":\"2\",\"name\":\"Keel\",\"code\":\"KEL\",\"image\":null,\"result\":{\"gameWins\":0,\"outcome\":null}}],\"match\":{\"strategy\":{\"type\":\"bestOf\",\"count\":5}},\"streams\":[{\"provider\":\"twitch\",\"parameter\":\"lck\",\"locale\":\"en-US\"},{\"provider\":\"youtube\",\"parameter\":\"abcdefghijk\",\"name\":\"Main\"},{\"provider\":\"afreeca\",\"parameter\":\"x\"}]},{\"__typename\":\"EventMatch\",\"id\":\"2\",\"startTime\":\"2026-12-24T05:00:00.000Z\",\"state\":\"unstarted\",\"blockName\":\"Week 2\",\"league\":{\"id\":\"98\",\"name\":\"LCK\",\"image\":\"http://static.lolesports.com/lck.png\"},\"tournament\":{\"id\":\"111\",\"name\":\"Winter \\\"A\\\" {1}\"},\"matchTeams\":[{\"id\":\"lol:team:1\",\"name\":\"Tide\",\"code\":\"TID\",\"image\":\"https://am.example.com/1.png\",\"result\":{\"gameWins\":1,\"outcome\":null}},{\"id\":\"2\",\"name\":\"Keel\",\"code\":\"KEL\",\"image\":null,\"result\":{\"gameWins\":0,\"outcome\":null}}],\"match\":{\"strategy\":{\"type\":\"bestOf\",\"count\":5}},\"streams\":[{\"provider\":\"twitch\",\"parameter\":\"lck\",\"locale\":\"en-US\"},{\"provider\":\"youtube\",\"parameter\":\"abcdefghijk\",\"name\":\"Main\"},{\"provider\":\"afreeca\",\"parameter\":\"x\"}]},{\"__typename\":\"EventMatch\",\"id\":\"3\",\"startTime\":\"2026-12-23T13:00:00.000Z\",\"state\":\"completed\",\"blockName\":\"Week 2\",\"league\":{\"id\":\"98\",\"name\":\"LCK\",\"image\":\"http://static.lolesports.com/lck.png\"},\"tournament\":{\"id\":\"111\",\"name\":\"Winter \\\"A\\\" {1}\"},\"matchTeams\":[{\"id\":\"lol:team:1\",\"name\":\"Tide\",\"code\":\"TID\",\"image\":\"https://am.example.com/1.png\",\"result\":{\"gameWins\":1,\"outcome\":null}},{\"id\":\"2\",\"name\":\"Keel\",\"code\":\"KEL\",\"image\":null,\"result\":{\"gameWins\":0,\"outcome\":\"win\"}}],\"match\":{\"strategy\":{\"type\":\"bestOf\",\"count\":5}},\"streams\":[{\"provider\":\"twitch\",\"parameter\":\"lck\",\"locale\":\"en-US\"},{\"provider\":\"youtube\",\"parameter\":\"abcdefghijk\",\"name\":\"Main\"},{\"provider\":\"afreeca\",\"parameter\":\"x\"}]},{\"__typename\":\"EventMatch\",\"id\":\"x4\",\"startTime\":\"2026-12-24T05:00:00.000Z\",\"state\":\"unstarted\",\"blockName\":\"Week 2\",\"league\":{\"id\":\"98\",\"name\":\"LCK\",\"image\":\"http://static.lolesports.com/lck.png\"},\"tournament\":{\"id\":\"111\",\"name\":\"Winter \\\"A\\\" {1}\"},\"matchTeams\":[{\"id\":\"lol:team:1\",\"name\":\"Tide\",\"code\":\"TID\",\"image\":\"https://am.example.com/1.png\",\"result\":{\"gameWins\":1,\"outcome\":null}},{\"id\":\"2\",\"name\":\"Keel\",\"code\":\"KEL\",\"image\":null,\"result\":{\"gameWins\":0,\"outcome\":null}}],\"match\":{\"strategy\":{\"type\":\"bestOf\",\"count\":5}},\"streams\":[{\"provider\":\"twitch\",\"parameter\":\"lck\",\"locale\":\"en-US\"},{\"provider\":\"youtube\",\"parameter\":\"abcdefghijk\",\"name\":\"Main\"},{\"provider\":\"afreeca\",\"parameter\":\"x\"}]},{\"__typename\":\"EventMatch\",\"id\":\"5\",\"startTime\":\"2026-12-24T05:00:00.000Z\",\"state\":\"unstarted\",\"blockName\":\"Week 2\",\"league\":{\"id\":\"98\",\"name\":\"LCK\",\"image\":\"http://static.lolesports.com/lck.png\"},\"tournament\":{},\"matchTeams\":[],\"match\":{\"strategy\":{\"type\":\"bestOf\",\"count\":5}},\"streams\":[{\"provider\":\"twitch\",\"parameter\":\"lck\",\"locale\":\"en-US\"},{\"provider\":\"youtube\",\"parameter\":\"abcdefghijk\",\"name\":\"Main\"},{\"provider\":\"afreeca\",\"parameter\":\"x\"}]},{\"__typename\":\"EventMatch\",\"id\":\"6\",\"startTime\":\"2026-12-24T07:00:00.000Z\",\"state\":\"unstarted\",\"blockName\":\"Week 2\",\"league\":{\"id\":\"98\",\"name\":\"LCK\",\"image\":\"http://static.lolesports.com/lck.png\"},\"tournament\":null,\"matchTeams\":[{\"id\":\"lol:team:1\",\"name\":\"Tide\",\"code\":\"TID\",\"image\":\"https://am.example.com/1.png\",\"result\":{\"gameWins\":1,\"outcome\":null}},{\"id\":\"2\",\"name\":\"Keel\",\"code\":\"KEL\",\"image\":null,\"result\":{\"gameWins\":0,\"outcome\":null}}],\"match\":null,\"streams\":[{\"provider\":\"twitch\",\"parameter\":\"lck\",\"locale\":\"en-US\"},{\"provider\":\"youtube\",\"parameter\":\"abcdefghijk\",\"name\":\"Main\"},{\"provider\":\"afreeca\",\"parameter\":\"x\"}]},{\"__typename\":\"EventMatch\",\"broken]</script></html>",
+  "riot": [
+   [
+    "lol",
+    "1",
+    "in",
+    1798052400000,
+    "111",
+    "LCK · Winter \"A\" {1}",
+    "https://static.lolesports.com/lck.png",
+    "Week 2",
+    [
+     [
+      "1",
+      "Tide",
+      "TID",
+      "https://am.example.com/1.png",
+      1,
+      false
+     ],
+     [
+      "2",
+      "Keel",
+      "KEL",
+      null,
+      0,
+      false
+     ]
+    ],
+    5,
+    [
+     [
+      "en-US",
+      "https://www.twitch.tv/lck",
+      "twitch"
+     ],
+     [
+      "Main",
+      "https://www.youtube.com/watch?v=abcdefghijk",
+      "youtube"
+     ]
+    ],
+    "https://lolesports.com/en-US/tournament/111"
+   ],
+   [
+    "lol",
+    "2",
+    "pre",
+    1798088400000,
+    "111",
+    "LCK · Winter \"A\" {1}",
+    "https://static.lolesports.com/lck.png",
+    "Week 2",
+    [
+     [
+      "1",
+      "Tide",
+      "TID",
+      "https://am.example.com/1.png",
+      null,
+      false
+     ],
+     [
+      "2",
+      "Keel",
+      "KEL",
+      null,
+      null,
+      false
+     ]
+    ],
+    5,
+    [
+     [
+      "en-US",
+      "https://www.twitch.tv/lck",
+      "twitch"
+     ],
+     [
+      "Main",
+      "https://www.youtube.com/watch?v=abcdefghijk",
+      "youtube"
+     ]
+    ],
+    "https://lolesports.com/en-US/tournament/111"
+   ],
+   [
+    "lol",
+    "6",
+    "pre",
+    1798095600000,
+    "98",
+    "LCK",
+    "https://static.lolesports.com/lck.png",
+    "Week 2",
+    [
+     [
+      "1",
+      "Tide",
+      "TID",
+      "https://am.example.com/1.png",
+      null,
+      false
+     ],
+     [
+      "2",
+      "Keel",
+      "KEL",
+      null,
+      null,
+      false
+     ]
+    ],
+    null,
+    [
+     [
+      "en-US",
+      "https://www.twitch.tv/lck",
+      "twitch"
+     ],
+     [
+      "Main",
+      "https://www.youtube.com/watch?v=abcdefghijk",
+      "youtube"
+     ]
+    ],
+    "https://lolesports.com/en-US/schedule"
+   ],
+   [
+    "lol",
+    "3",
+    "post",
+    1798030800000,
+    "111",
+    "LCK · Winter \"A\" {1}",
+    "https://static.lolesports.com/lck.png",
+    "Week 2",
+    [
+     [
+      "1",
+      "Tide",
+      "TID",
+      "https://am.example.com/1.png",
+      1,
+      false
+     ],
+     [
+      "2",
+      "Keel",
+      "KEL",
+      null,
+      0,
+      true
+     ]
+    ],
+    5,
+    [
+     [
+      "en-US",
+      "https://www.twitch.tv/lck",
+      "twitch"
+     ],
+     [
+      "Main",
+      "https://www.youtube.com/watch?v=abcdefghijk",
+      "youtube"
+     ]
+    ],
+    "https://lolesports.com/en-US/tournament/111"
+   ]
+  ],
+  "riotNone": null,
+  "blastPage": "<script>window.__reactRouterContext.streamController.enqueue(\"[{\\\"_1\\\":2},\\\"data\\\",{\\\"_3\\\":4},\\\"tournaments\\\",[5,149],{\\\"_6\\\":7,\\\"_8\\\":9,\\\"_10\\\":11},\\\"id\\\",\\\"winter-major\\\",\\\"name\\\",\\\"Winter Major\\\",\\\"matches\\\",[12,45,82,119,146],{\\\"_13\\\":14,\\\"_15\\\":16,\\\"_17\\\":18,\\\"_19\\\":20,\\\"_27\\\":28,\\\"_35\\\":36,\\\"_37\\\":38,\\\"_39\\\":40,\\\"_41\\\":42,\\\"_43\\\":44},\\\"id\\\",\\\"00000001-1111-2222-3333-444444444444\\\",\\\"type\\\",\\\"BO5\\\",\\\"scheduledAt\\\",\\\"2026-12-24T02:00:00.000Z\\\",\\\"teamA\\\",{\\\"_21\\\":22,\\\"_23\\\":24,\\\"_25\\\":26},\\\"id\\\",\\\"00000007-1111-2222-3333-444444444444\\\",\\\"name\\\",\\\"Tide\\\",\\\"shortName\\\",\\\"TID\\\",\\\"teamB\\\",{\\\"_29\\\":30,\\\"_31\\\":32,\\\"_33\\\":34},\\\"id\\\",\\\"keel\\\",\\\"name\\\",\\\"Keel\\\",\\\"shortName\\\",\\\"KEL\\\",\\\"teamAScore\\\",2,\\\"teamBScore\\\",1,\\\"stageName\\\",\\\"Finals\\\",\\\"name\\\",\\\"Match 1\\\",\\\"metadata\\\",{},{\\\"_46\\\":47,\\\"_48\\\":49,\\\"_50\\\":51,\\\"_52\\\":53,\\\"_60\\\":61,\\\"_68\\\":69,\\\"_70\\\":71,\\\"_72\\\":73,\\\"_74\\\":75,\\\"_76\\\":77,\\\"_80\\\":81},\\\"id\\\",\\\"00000002-1111-2222-3333-444444444444\\\",\\\"type\\\",\\\"BO5\\\",\\\"scheduledAt\\\",\\\"2026-12-24T02:00:00.000Z\\\",\\\"teamA\\\",{\\\"_54\\\":55,\\\"_56\\\":57,\\\"_58\\\":59},\\\"id\\\",\\\"00000007-1111-2222-3333-444444444444\\\",\\\"name\\\",\\\"Tide\\\",\\\"shortName\\\",\\\"TID\\\",\\\"teamB\\\",{\\\"_62\\\":63,\\\"_64\\\":65,\\\"_66\\\":67},\\\"id\\\",\\\"keel\\\",\\\"name\\\",\\\"Keel\\\",\\\"shortName\\\",\\\"KEL\\\",\\\"teamAScore\\\",2,\\\"teamBScore\\\",1,\\\"stageName\\\",\\\"Finals\\\",\\\"name\\\",\\\"Match 2\\\",\\\"metadata\\\",{\\\"_78\\\":79},\\\"externalStreamUrl\\\",\\\"https://www.twitch.tv/rocketleague\\\",\\\"startedAt\\\",\\\"2026-12-23T19:00:00.000Z\\\",{\\\"_83\\\":84,\\\"_85\\\":86,\\\"_87\\\":88,\\\"_89\\\":90,\\\"_97\\\":98,\\\"_105\\\":106,\\\"_107\\\":108,\\\"_109\\\":110,\\\"_111\\\":112,\\\"_113\\\":114,\\\"_115\\\":116,\\\"_117\\\":118},\\\"id\\\",\\\"00000003-1111-2222-3333-444444444444\\\",\\\"type\\\",\\\"x\\\",\\\"scheduledAt\\\",\\\"2026-12-24T02:00:00.000Z\\\",\\\"teamA\\\",{\\\"_91\\\":92,\\\"_93\\\":94,\\\"_95\\\":96},\\\"id\\\",\\\"00000007-1111-2222-3333-444444444444\\\",\\\"name\\\",\\\"Tide\\\",\\\"shortName\\\",\\\"TID\\\",\\\"teamB\\\",{\\\"_99\\\":100,\\\"_101\\\":102,\\\"_103\\\":104},\\\"id\\\",\\\"keel\\\",\\\"name\\\",\\\"Keel\\\",\\\"shortName\\\",\\\"KEL\\\",\\\"teamAScore\\\",2,\\\"teamBScore\\\",1,\\\"stageName\\\",\\\"Finals\\\",\\\"name\\\",\\\"Match 3\\\",\\\"metadata\\\",{},\\\"startedAt\\\",\\\"2026-12-23T11:00:00.000Z\\\",\\\"hasFinished\\\",true,{\\\"_120\\\":121,\\\"_122\\\":123,\\\"_124\\\":125,\\\"_126\\\":127,\\\"_134\\\":135,\\\"_136\\\":137,\\\"_138\\\":139,\\\"_140\\\":141,\\\"_142\\\":143,\\\"_144\\\":145},\\\"id\\\",\\\"00000004-1111-2222-3333-444444444444\\\",\\\"type\\\",\\\"BO5\\\",\\\"scheduledAt\\\",\\\"2026-12-24T02:00:00.000Z\\\",\\\"teamA\\\",{\\\"_128\\\":129,\\\"_130\\\":131,\\\"_132\\\":133},\\\"id\\\",\\\"00000007-1111-2222-3333-444444444444\\\",\\\"name\\\",\\\"Tide\\\",\\\"shortName\\\",\\\"TID\\\",\\\"teamB\\\",{},\\\"teamAScore\\\",2,\\\"teamBScore\\\",1,\\\"stageName\\\",\\\"Finals\\\",\\\"name\\\",\\\"Match 4\\\",\\\"metadata\\\",{},{\\\"_147\\\":148},\\\"id\\\",\\\"short\\\",{\\\"_150\\\":151,\\\"_152\\\":153,\\\"_154\\\":155},\\\"id\\\",\\\"Bad Id\\\",\\\"name\\\",\\\"x\\\",\\\"matches\\\",[]]\");</script>",
+  "blast": [
+   [
+    "rocketleague",
+    "00000002-1111-2222-3333-444444444444",
+    "in",
+    1798052400000,
+    "winter-major",
+    "Winter Major",
+    "https://assets.blast.tv/images/tournament/winter-major?width=128&format=auto",
+    "Finals · Match 2",
+    [
+     [
+      "00000007-1111-2222-3333-444444444444",
+      "Tide",
+      "TID",
+      "https://assets.blast.tv/images/teams/00000007-1111-2222-3333-444444444444?width=128&format=auto",
+      2,
+      null
+     ],
+     [
+      "keel",
+      "Keel",
+      "KEL",
+      null,
+      1,
+      null
+     ]
+    ],
+    5,
+    [
+     [
+      "Official broadcast",
+      "https://www.twitch.tv/rocketleague",
+      "twitch"
+     ]
+    ],
+    "https://blast.tv/rl/tournaments/winter-major/series/00000002/TID-KEL"
+   ],
+   [
+    "rocketleague",
+    "00000001-1111-2222-3333-444444444444",
+    "pre",
+    1798077600000,
+    "winter-major",
+    "Winter Major",
+    "https://assets.blast.tv/images/tournament/winter-major?width=128&format=auto",
+    "Finals · Match 1",
+    [
+     [
+      "00000007-1111-2222-3333-444444444444",
+      "Tide",
+      "TID",
+      "https://assets.blast.tv/images/teams/00000007-1111-2222-3333-444444444444?width=128&format=auto",
+      null,
+      null
+     ],
+     [
+      "keel",
+      "Keel",
+      "KEL",
+      null,
+      null,
+      null
+     ]
+    ],
+    5,
+    [],
+    "https://blast.tv/rl/tournaments/winter-major/series/00000001/TID-KEL"
+   ],
+   [
+    "rocketleague",
+    "00000003-1111-2222-3333-444444444444",
+    "post",
+    1798023600000,
+    "winter-major",
+    "Winter Major",
+    "https://assets.blast.tv/images/tournament/winter-major?width=128&format=auto",
+    "Finals · Match 3",
+    [
+     [
+      "00000007-1111-2222-3333-444444444444",
+      "Tide",
+      "TID",
+      "https://assets.blast.tv/images/teams/00000007-1111-2222-3333-444444444444?width=128&format=auto",
+      2,
+      null
+     ],
+     [
+      "keel",
+      "Keel",
+      "KEL",
+      null,
+      1,
+      null
+     ]
+    ],
+    null,
+    [],
+    "https://blast.tv/rl/tournaments/winter-major/series/00000003/TID-KEL"
+   ]
+  ],
+  "blastNone": null,
+  "allowed": [
+   [
+    "cs2",
+    "1",
+    "in",
+    1798052400000,
+    "40",
+    "Harbor Masters",
+    "https://files.example.com/t.png",
+    "Playoffs · Semi-final",
+    [
+     [
+      "1",
+      "Tide",
+      null,
+      "https://files.example.com/1.png",
+      1,
+      null
+     ],
+     [
+      "2",
+      "Keel",
+      null,
+      "https://files.example.com/2.png",
+      0,
+      null
+     ]
+    ],
+    3,
+    [
+     [
+      "Twitch",
+      "https://www.twitch.tv/harbor",
+      "twitch"
+     ]
+    ],
+    "https://bo3.gg/matches/match-1"
+   ],
+   [
+    "cs2",
+    "2",
+    "pre",
+    1798074000000,
+    "40",
+    "Harbor Masters",
+    "https://files.example.com/t.png",
+    "Playoffs · Semi-final",
+    [
+     [
+      "1",
+      "Tide",
+      null,
+      "https://files.example.com/1.png",
+      null,
+      null
+     ],
+     [
+      "2",
+      "Keel",
+      null,
+      "https://files.example.com/2.png",
+      null,
+      null
+     ]
+    ],
+    3,
+    [],
+    "https://bo3.gg/matches/match-2"
+   ]
+  ],
+  "rails": [
+   {
+    "keys": null,
+    "games": null,
+    "ids": [
+     "cs2:1",
+     "lol:1",
+     "rocketleague:00000002-1111-2222-3333-444444444444",
+     "dota2:6",
+     "cs2:2",
+     "rocketleague:00000001-1111-2222-3333-444444444444",
+     "lol:2",
+     "lol:6"
+    ]
+   },
+   {
+    "keys": [
+     "EPL"
+    ],
+    "games": [],
+    "ids": []
+   },
+   {
+    "keys": [
+     "DOTA2",
+     "LCK"
+    ],
+    "games": [
+     "dota2",
+     "lol"
+    ],
+    "ids": [
+     "lol:1",
+     "dota2:6",
+     "lol:2",
+     "lol:6"
+    ]
+   },
+   {
+    "keys": [
+     "LEC",
+     "RLCS"
+    ],
+    "games": [
+     "lol",
+     "rocketleague"
+    ],
+    "ids": [
+     "lol:1",
+     "rocketleague:00000002-1111-2222-3333-444444444444",
+     "rocketleague:00000001-1111-2222-3333-444444444444",
+     "lol:2",
+     "lol:6"
+    ]
+   },
+   {
+    "keys": [
+     "CS2"
+    ],
+    "games": [
+     "cs2"
+    ],
+    "ids": [
+     "cs2:1",
+     "cs2:2"
+    ]
+   }
+  ],
+  "rankings": {
+   "good": {
+    "meta": {
+     "discipline_id": 1,
+     "region": "worldwide",
+     "ranking_date": "2026-12-21",
+     "is_official": true,
+     "updated_at": "2026-12-22T14:00:00.000Z"
+    },
+    "data": [
+     {
+      "rank": 2,
+      "score": 800.5,
+      "rank_diff": "-3",
+      "ranking_date": "2026-12-21",
+      "team_id": 2,
+      "team": {
+       "id": 2,
+       "name": "Keel",
+       "slug": "keel",
+       "image_url": "https://files.bo3.gg/2.png"
+      },
+      "roster_players": [
+       {
+        "id": 72,
+        "nickname": "p2",
+        "slug": "p-2",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     },
+     {
+      "rank": 1,
+      "score": 900.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-12-21",
+      "team_id": 1,
+      "team": {
+       "id": 1,
+       "name": "Tide",
+       "slug": "tide",
+       "image_url": "https://files.bo3.gg/1.png"
+      },
+      "roster_players": [
+       {
+        "id": 71,
+        "nickname": "p1",
+        "slug": "p-1",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     },
+     {
+      "rank": 3,
+      "score": -4,
+      "rank_diff": 1.5,
+      "ranking_date": "2026-12-21",
+      "team_id": 3,
+      "team": {
+       "id": 3,
+       "name": "Buoy",
+       "slug": "../x",
+       "image_url": "http://files.bo3.gg/3.png"
+      },
+      "roster_players": [
+       {
+        "id": 73,
+        "nickname": "p3",
+        "slug": "p-3",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     },
+     {
+      "rank": 5,
+      "score": 500.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-12-21",
+      "team_id": 2,
+      "team": {
+       "id": 2,
+       "name": "Keel again",
+       "slug": "keel again",
+       "image_url": "https://files.bo3.gg/2.png"
+      },
+      "roster_players": [
+       {
+        "id": 75,
+        "nickname": "p5",
+        "slug": "p-5",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     },
+     {
+      "rank": 4,
+      "score": 600.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-12-14",
+      "team_id": 4,
+      "team": {
+       "id": 4,
+       "name": "Old",
+       "slug": "old",
+       "image_url": "https://files.bo3.gg/4.png"
+      },
+      "roster_players": [
+       {
+        "id": 74,
+        "nickname": "p4",
+        "slug": "p-4",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     },
+     {
+      "rank": 5,
+      "score": 500.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-12-21",
+      "team_id": 6,
+      "team": {
+       "id": 5,
+       "name": "Other",
+       "slug": "other",
+       "image_url": "https://files.bo3.gg/5.png"
+      },
+      "roster_players": [
+       {
+        "id": 75,
+        "nickname": "p5",
+        "slug": "p-5",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     },
+     {
+      "rank": 6,
+      "score": 400.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-12-21",
+      "team_id": 6,
+      "team": {
+       "id": 6,
+       "name": "",
+       "slug": "",
+       "image_url": "https://files.bo3.gg/6.png"
+      },
+      "roster_players": [
+       {
+        "id": 76,
+        "nickname": "p6",
+        "slug": "p-6",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     },
+     {
+      "rank": 101,
+      "score": -9099.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-12-21",
+      "team_id": 7,
+      "team": {
+       "id": 7,
+       "name": "Far",
+       "slug": "far",
+       "image_url": "https://files.bo3.gg/7.png"
+      },
+      "roster_players": [
+       {
+        "id": 171,
+        "nickname": "p101",
+        "slug": "p-101",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     },
+     {
+      "rank": 7,
+      "score": 300.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-12-21",
+      "team_id": "x",
+      "team": {
+       "id": "x",
+       "name": "Id",
+       "slug": "id",
+       "image_url": "https://files.bo3.gg/x.png"
+      },
+      "roster_players": [
+       {
+        "id": 77,
+        "nickname": "p7",
+        "slug": "p-7",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     },
+     {
+      "rank": "8",
+      "score": 200.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-12-21",
+      "team_id": 8,
+      "team": {
+       "id": 8,
+       "name": "Text",
+       "slug": "text",
+       "image_url": "https://files.bo3.gg/8.png"
+      },
+      "roster_players": [
+       {
+        "id": "708",
+        "nickname": "p8",
+        "slug": "p-8",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     }
+    ]
+   },
+   "old": {
+    "meta": {
+     "discipline_id": 1,
+     "region": "worldwide",
+     "ranking_date": "2026-11-30",
+     "is_official": "true",
+     "updated_at": "2026-12-22T14:00:00.000Z"
+    },
+    "data": [
+     {
+      "rank": 1,
+      "score": 900.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-11-30",
+      "team_id": 1,
+      "team": {
+       "id": 1,
+       "name": "Tide",
+       "slug": "tide",
+       "image_url": "https://files.bo3.gg/1.png"
+      },
+      "roster_players": [
+       {
+        "id": 71,
+        "nickname": "p1",
+        "slug": "p-1",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     }
+    ]
+   },
+   "dota": {
+    "meta": {
+     "discipline_id": 4,
+     "region": "worldwide",
+     "ranking_date": "2026-12-21",
+     "is_official": true,
+     "updated_at": "2026-12-22T14:00:00.000Z"
+    },
+    "data": [
+     {
+      "rank": 1,
+      "score": 900.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-12-21",
+      "team_id": 1,
+      "team": {
+       "id": 1,
+       "name": "Tide",
+       "slug": "tide",
+       "image_url": "https://files.bo3.gg/1.png"
+      },
+      "roster_players": [
+       {
+        "id": 71,
+        "nickname": "p1",
+        "slug": "p-1",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     }
+    ]
+   },
+   "region": {
+    "meta": {
+     "discipline_id": 1,
+     "region": "europe",
+     "ranking_date": "2026-12-21",
+     "is_official": true,
+     "updated_at": "2026-12-22T14:00:00.000Z"
+    },
+    "data": [
+     {
+      "rank": 1,
+      "score": 900.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-12-21",
+      "team_id": 1,
+      "team": {
+       "id": 1,
+       "name": "Tide",
+       "slug": "tide",
+       "image_url": "https://files.bo3.gg/1.png"
+      },
+      "roster_players": [
+       {
+        "id": 71,
+        "nickname": "p1",
+        "slug": "p-1",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     }
+    ]
+   },
+   "date": {
+    "meta": {
+     "discipline_id": 1,
+     "region": "worldwide",
+     "ranking_date": "2026-02-31",
+     "is_official": true,
+     "updated_at": "2026-12-22T14:00:00.000Z"
+    },
+    "data": [
+     {
+      "rank": 1,
+      "score": 900.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-02-31",
+      "team_id": 1,
+      "team": {
+       "id": 1,
+       "name": "Tide",
+       "slug": "tide",
+       "image_url": "https://files.bo3.gg/1.png"
+      },
+      "roster_players": [
+       {
+        "id": 71,
+        "nickname": "p1",
+        "slug": "p-1",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     }
+    ]
+   },
+   "later": {
+    "meta": {
+     "discipline_id": 1,
+     "region": "worldwide",
+     "ranking_date": "2026-12-26",
+     "is_official": true,
+     "updated_at": "2026-12-22T14:00:00.000Z"
+    },
+    "data": [
+     {
+      "rank": 1,
+      "score": 900.5,
+      "rank_diff": 1,
+      "ranking_date": "2026-12-26",
+      "team_id": 1,
+      "team": {
+       "id": 1,
+       "name": "Tide",
+       "slug": "tide",
+       "image_url": "https://files.bo3.gg/1.png"
+      },
+      "roster_players": [
+       {
+        "id": 71,
+        "nickname": "p1",
+        "slug": "p-1",
+        "image_url": "https://other.example.com/x.png"
+       },
+       {
+        "id": 0,
+        "nickname": "none"
+       },
+       {
+        "id": 5,
+        "nickname": ""
+       }
+      ]
+     }
+    ]
+   },
+   "empty": {
+    "meta": {
+     "discipline_id": 1,
+     "region": "worldwide",
+     "ranking_date": "2026-12-21",
+     "is_official": true,
+     "updated_at": "2026-12-22T14:00:00.000Z"
+    },
+    "data": []
+   }
+  },
+  "ranked": {
+   "good": {
+    "asOf": "2026-12-21",
+    "official": true,
+    "stale": false,
+    "teams": [
+     [
+      "1",
+      "Tide",
+      1,
+      900.5,
+      1,
+      "https://files.bo3.gg/1.png",
+      "https://bo3.gg/teams/tide",
+      [
+       [
+        "71",
+        "p1",
+        null,
+        "https://bo3.gg/players/p-1"
+       ]
+      ]
+     ],
+     [
+      "2",
+      "Keel",
+      2,
+      800.5,
+      -3,
+      "https://files.bo3.gg/2.png",
+      "https://bo3.gg/teams/keel",
+      [
+       [
+        "72",
+        "p2",
+        null,
+        "https://bo3.gg/players/p-2"
+       ]
+      ]
+     ],
+     [
+      "3",
+      "Buoy",
+      3,
+      null,
+      null,
+      null,
+      null,
+      [
+       [
+        "73",
+        "p3",
+        null,
+        "https://bo3.gg/players/p-3"
+       ]
+      ]
+     ],
+     [
+      "8",
+      "Text",
+      8,
+      200.5,
+      1,
+      "https://files.bo3.gg/8.png",
+      "https://bo3.gg/teams/text",
+      [
+       [
+        "708",
+        "p8",
+        null,
+        "https://bo3.gg/players/p-8"
+       ]
+      ]
+     ]
+    ]
+   },
+   "old": {
+    "asOf": "2026-11-30",
+    "official": false,
+    "stale": true,
+    "teams": [
+     [
+      "1",
+      "Tide",
+      1,
+      900.5,
+      1,
+      "https://files.bo3.gg/1.png",
+      "https://bo3.gg/teams/tide",
+      [
+       [
+        "71",
+        "p1",
+        null,
+        "https://bo3.gg/players/p-1"
+       ]
+      ]
+     ]
+    ]
+   },
+   "dota": null,
+   "region": null,
+   "date": null,
+   "later": null,
+   "empty": null
+  },
+  "rated": [
+   {
+    "team_id": 11,
+    "name": "Low",
+    "tag": "LOW",
+    "rating": 900.4,
+    "wins": 3,
+    "losses": 9,
+    "last_match_time": 1797969600,
+    "logo_url": "https://cdn.example.com/11.png"
+   },
+   {
+    "team_id": 12,
+    "name": "High",
+    "tag": "HI",
+    "rating": 1500,
+    "wins": 30,
+    "losses": 5,
+    "last_match_time": 1797883200,
+    "logo_url": "http://cdn.example.com/12.png"
+   },
+   {
+    "team_id": 13,
+    "name": "Gone",
+    "rating": 1600,
+    "last_match_time": 1789416000
+   },
+   {
+    "team_id": 14,
+    "name": "Never"
+   },
+   {
+    "team_id": 15,
+    "name": "",
+    "last_match_time": 1798052400
+   },
+   {
+    "team_id": 1,
+    "name": "No rating",
+    "last_match_time": 1798052400,
+    "logo_url": null
+   }
+  ],
+  "ratedOut": [
+   [
+    "12",
+    "High",
+    "HI",
+    null,
+    1500,
+    30,
+    5
+   ],
+   [
+    "11",
+    "Low",
+    "LOW",
+    "https://cdn.example.com/11.png",
+    900.4,
+    3,
+    9
+   ],
+   [
+    "1",
+    "No rating",
+    "",
+    null,
+    null,
+    null,
+    null
+   ]
+  ],
+  "directory": [
+   [
+    "cs2",
+    "1",
+    "Tide",
+    "https://files.bo3.gg/1.png",
+    1,
+    [
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27"
+    ]
+   ],
+   [
+    "cs2",
+    "2",
+    "Keel",
+    "https://files.bo3.gg/2.png",
+    2,
+    [
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28"
+    ]
+   ],
+   [
+    "cs2",
+    "3",
+    "Buoy",
+    "https://files.example.com/3.png",
+    3,
+    [
+     "28"
+    ]
+   ],
+   [
+    "cs2",
+    "8",
+    "Text",
+    "https://files.bo3.gg/8.png",
+    8,
+    []
+   ],
+   [
+    "dota2",
+    "5",
+    "Red",
+    null,
+    null,
+    [
+     "1",
+     "6"
+    ]
+   ],
+   [
+    "dota2",
+    "6",
+    "Blue",
+    null,
+    null,
+    [
+     "1",
+     "6"
+    ]
+   ],
+   [
+    "dota2",
+    "7",
+    "A",
+    null,
+    null,
+    [
+     "5"
+    ]
+   ],
+   [
+    "dota2",
+    "8",
+    "B",
+    null,
+    null,
+    [
+     "5"
+    ]
+   ],
+   [
+    "lol",
+    "1",
+    "Tide",
+    "https://am.example.com/1.png",
+    null,
+    [
+     "1",
+     "2",
+     "6",
+     "3"
+    ]
+   ],
+   [
+    "lol",
+    "2",
+    "Keel",
+    null,
+    null,
+    [
+     "1",
+     "2",
+     "6",
+     "3"
+    ]
+   ],
+   [
+    "rocketleague",
+    "00000007-1111-2222-3333-444444444444",
+    "Tide",
+    "https://assets.blast.tv/images/teams/00000007-1111-2222-3333-444444444444?width=128&format=auto",
+    null,
+    [
+     "00000002-1111-2222-3333-444444444444",
+     "00000001-1111-2222-3333-444444444444",
+     "00000003-1111-2222-3333-444444444444"
+    ]
+   ],
+   [
+    "rocketleague",
+    "keel",
+    "Keel",
+    null,
+    null,
+    [
+     "00000002-1111-2222-3333-444444444444",
+     "00000001-1111-2222-3333-444444444444",
+     "00000003-1111-2222-3333-444444444444"
+    ]
+   ]
+  ],
+  "teamLeagues": [
+   {
+    "game": "lol",
+    "events": [
+     "LCK · Week 2"
+    ],
+    "league": "LCK"
+   },
+   {
+    "game": "lol",
+    "events": [
+     "LCK",
+     "lec"
+    ],
+    "league": null
+   },
+   {
+    "game": "lol",
+    "events": [
+     "MSI"
+    ],
+    "league": null
+   },
+   {
+    "game": "rocketleague",
+    "events": [
+     "Rlcs Open"
+    ],
+    "league": "RLCS"
+   },
+   {
+    "game": "rocketleague",
+    "events": [
+     "Winter Major"
+    ],
+    "league": null
+   },
+   {
+    "game": "cs2",
+    "events": [
+     "RLCS"
+    ],
+    "league": null
+   }
+  ],
+  "seriesNames": [
+   [
+    "IEM Krakow 2027",
+    "cs2",
+    "iem krakow 2027",
+    "Intel Extreme Masters",
+    false
+   ],
+   [
+    "Intel Extreme Masters XXV",
+    "cs2",
+    "intel extreme masters xxv",
+    "Intel Extreme Masters",
+    false
+   ],
+   [
+    "ESL Pro League Season 23",
+    "cs2",
+    "esl pro league season 23",
+    "ESL Pro League",
+    false
+   ],
+   [
+    "PGL Major Singapore 2026",
+    "cs2",
+    "pgl major singapore 2026",
+    "Major Championship",
+    true
+   ],
+   [
+    "PGL Major RMR Qualifier",
+    "cs2",
+    "pgl major rmr qualifier",
+    "PGL",
+    false
+   ],
+   [
+    "Esports World Cup 2026: Playoffs",
+    "dota2",
+    "esports world cup 2026 playoffs",
+    "Esports World Cup",
+    false
+   ],
+   [
+    "EWC Riyadh",
+    "lol",
+    "ewc riyadh",
+    "Esports World Cup",
+    false
+   ],
+   [
+    "The International 2026",
+    "dota2",
+    "the international 2026",
+    "The International",
+    false
+   ],
+   [
+    "TI15",
+    "dota2",
+    "ti15",
+    "The International",
+    false
+   ],
+   [
+    "TI 15 Qualifier",
+    "dota2",
+    "ti 15 qualifier",
+    "The International",
+    false
+   ],
+   [
+    "Tie Breaker League",
+    "dota2",
+    "tie breaker league",
+    null,
+    false
+   ],
+   [
+    "Dream League S27",
+    "dota2",
+    "dream league s27",
+    "DreamLeague",
+    false
+   ],
+   [
+    "DreamLeague Division 2",
+    "dota2",
+    "dreamleague division 2",
+    "DreamLeague",
+    false
+   ],
+   [
+    "BLAST Slam VI",
+    "dota2",
+    "blast slam vi",
+    "BLAST Slam",
+    false
+   ],
+   [
+    "BLAST Slam VI",
+    "cs2",
+    "blast slam vi",
+    null,
+    false
+   ],
+   [
+    "LCK · Rounds 1-2",
+    "lol",
+    "lck rounds 1 2",
+    "LCK",
+    false
+   ],
+   [
+    "LCK Challengers",
+    "lol",
+    "lck challengers",
+    null,
+    false
+   ],
+   [
+    "LCK Academy Series",
+    "lol",
+    "lck academy series",
+    "LCK",
+    false
+   ],
+   [
+    "LEC Wïnter",
+    "lol",
+    "lec winter",
+    "LEC",
+    false
+   ],
+   [
+    "Worlds",
+    "lol",
+    "worlds",
+    "World Championship",
+    false
+   ],
+   [
+    "World Championship 2026",
+    "lol",
+    "world championship 2026",
+    "World Championship",
+    false
+   ],
+   [
+    "Mid-Season Invitational",
+    "lol",
+    "mid season invitational",
+    "Mid-Season Invitational",
+    false
+   ],
+   [
+    "VCT Americas Stage 1",
+    "valorant",
+    "vct americas stage 1",
+    "VCT International League",
+    false
+   ],
+   [
+    "VALORANT Champions 2026",
+    "valorant",
+    "valorant champions 2026",
+    "VALORANT Champions",
+    false
+   ],
+   [
+    "Champions Tour EMEA",
+    "valorant",
+    "champions tour emea",
+    "VCT International League",
+    false
+   ],
+   [
+    "VCT Masters Santiago",
+    "valorant",
+    "vct masters santiago",
+    "VCT Masters",
+    false
+   ],
+   [
+    "Game Changers Champions",
+    "valorant",
+    "game changers champions",
+    null,
+    false
+   ],
+   [
+    "RLCS 2027 Paris Major",
+    "rocketleague",
+    "rlcs 2027 paris major",
+    "Major Championship",
+    true
+   ],
+   [
+    "RLCS World Championship",
+    "rocketleague",
+    "rlcs world championship",
+    "RLCS World Championship",
+    false
+   ],
+   [
+    "Rocket League Championship Series",
+    "rocketleague",
+    "rocket league championship series",
+    "RLCS",
+    false
+   ],
+   [
+    "Major League Rocket League",
+    "rocketleague",
+    "major league rocket league",
+    null,
+    false
+   ],
+   [
+    "Ｍajor Open",
+    "cs2",
+    "major open",
+    "Major Championship",
+    true
+   ],
+   [
+    "Harbor Cup",
+    "cs2",
+    "harbor cup",
+    null,
+    false
+   ],
+   [
+    "Major Harbor Cup",
+    null,
+    "major harbor cup",
+    "Major Championship",
+    true
+   ],
+   [
+    "",
+    "cs2",
+    "",
+    null,
+    false
+   ]
+  ],
+  "cups": {
+   "total": {
+    "count": 9
+   },
+   "results": [
+    {
+     "id": 21,
+     "slug": "match-21",
+     "status": "current",
+     "discipline_id": 1,
+     "start_date": "2026-12-23T19:00:00.000Z",
+     "bo_type": 3,
+     "team1_id": 1,
+     "team2_id": 2,
+     "team1": {
+      "id": 1,
+      "name": "Tide",
+      "image_url": "https://files.example.com/1.png"
+     },
+     "team2": {
+      "id": 2,
+      "name": "Keel",
+      "image_url": "https://files.example.com/2.png"
+     },
+     "team1_score": 1,
+     "team2_score": 0,
+     "tournament": {
+      "id": 50,
+      "name": "IEM Krakow 2027",
+      "slug": "cup-50",
+      "image_url": "https://files.bo3.gg/t50.png",
+      "tier": "s",
+      "event_level": "major",
+      "prize": 1250000,
+      "start_date": "2026-12-22T14:00:00.000Z",
+      "end_date": "2027-01-01T04:00:00.000Z"
+     },
+     "stage": {
+      "title": "Harbor Masters Playoffs"
+     },
+     "round": {
+      "name": "Semi-final"
+     },
+     "streams": []
+    },
+    {
+     "id": 22,
+     "slug": "match-22",
+     "status": "upcoming",
+     "discipline_id": 1,
+     "start_date": "2026-12-24T00:00:00.000Z",
+     "bo_type": 3,
+     "team1_id": 1,
+     "team2_id": 2,
+     "team1": {
+      "id": 1,
+      "name": "Tide",
+      "image_url": "https://files.example.com/1.png"
+     },
+     "team2": {
+      "id": 2,
+      "name": "Keel",
+      "image_url": "https://files.example.com/2.png"
+     },
+     "team1_score": 1,
+     "team2_score": 0,
+     "tournament": {
+      "id": 50,
+      "name": "IEM Krakow 2027",
+      "slug": "cup-50",
+      "image_url": "https://files.bo3.gg/t50.png",
+      "tier": "s",
+      "event_level": "major",
+      "prize": 1250000,
+      "start_date": "2026-12-22T14:00:00.000Z",
+      "end_date": "2027-01-01T04:00:00.000Z"
+     },
+     "stage": {
+      "title": "Harbor Masters Playoffs"
+     },
+     "round": {
+      "name": "Semi-final"
+     },
+     "streams": []
+    },
+    {
+     "id": 23,
+     "slug": "match-23",
+     "status": "upcoming",
+     "discipline_id": 1,
+     "start_date": "2026-12-25T02:00:00.000Z",
+     "bo_type": 3,
+     "team1_id": 1,
+     "team2_id": 2,
+     "team1": {
+      "id": 1,
+      "name": "Tide",
+      "image_url": "https://files.example.com/1.png"
+     },
+     "team2": {
+      "id": 2,
+      "name": "Keel",
+      "image_url": "https://files.example.com/2.png"
+     },
+     "team1_score": 1,
+     "team2_score": 0,
+     "tournament": {
+      "id": 51,
+      "name": "Nobody's Cup",
+      "slug": "cup-51",
+      "image_url": "https://files.bo3.gg/t51.png",
+      "tier": "S",
+      "prize": 0
+     },
+     "stage": {
+      "title": "Harbor Masters Playoffs"
+     },
+     "round": {
+      "name": "Semi-final"
+     },
+     "streams": []
+    },
+    {
+     "id": 24,
+     "slug": "match-24",
+     "status": "upcoming",
+     "discipline_id": 1,
+     "start_date": "2026-12-25T03:00:00.000Z",
+     "bo_type": 3,
+     "team1_id": 1,
+     "team2_id": 2,
+     "team1": {
+      "id": 1,
+      "name": "Tide",
+      "image_url": "https://files.example.com/1.png"
+     },
+     "team2": {
+      "id": 2,
+      "name": "Keel",
+      "image_url": "https://files.example.com/2.png"
+     },
+     "team1_score": 1,
+     "team2_score": 0,
+     "tournament": {
+      "id": 52,
+      "name": "Small Cup",
+      "slug": "cup-52",
+      "image_url": "https://files.bo3.gg/t52.png",
+      "tier": "c",
+      "prize": 5000
+     },
+     "stage": {
+      "title": "Harbor Masters Playoffs"
+     },
+     "round": {
+      "name": "Semi-final"
+     },
+     "streams": []
+    },
+    {
+     "id": 25,
+     "slug": "match-25",
+     "status": "upcoming",
+     "discipline_id": 1,
+     "start_date": "2026-12-26T08:00:00.000Z",
+     "bo_type": 3,
+     "team1_id": 1,
+     "team2_id": 2,
+     "team1": {
+      "id": 1,
+      "name": "Tide",
+      "image_url": "https://files.example.com/1.png"
+     },
+     "team2": {
+      "id": 2,
+      "name": "Keel",
+      "image_url": "https://files.example.com/2.png"
+     },
+     "team1_score": 1,
+     "team2_score": 0,
+     "tournament": {
+      "id": 53,
+      "name": "PGL Harbor",
+      "slug": "cup-53",
+      "image_url": "https://files.bo3.gg/t53.png",
+      "tier": "a",
+      "event_level": "LAN 2!",
+      "start_date": "2027-01-12T20:00:00.000Z"
+     },
+     "stage": {
+      "title": "Harbor Masters Playoffs"
+     },
+     "round": {
+      "name": "Semi-final"
+     },
+     "streams": []
+    },
+    {
+     "id": 26,
+     "slug": "match-26",
+     "status": "upcoming",
+     "discipline_id": 1,
+     "start_date": "2026-12-26T09:00:00.000Z",
+     "bo_type": 3,
+     "team1_id": 1,
+     "team2_id": 2,
+     "team1": {
+      "id": 1,
+      "name": "Tide",
+      "image_url": "https://files.example.com/1.png"
+     },
+     "team2": {
+      "id": 2,
+      "name": "Keel",
+      "image_url": "https://files.example.com/2.png"
+     },
+     "team1_score": 1,
+     "team2_score": 0,
+     "tournament": {
+      "id": 54,
+      "name": "ESL One  Tide",
+      "slug": "Not A Slug",
+      "image_url": "http://x.example.com/y.png",
+      "event_level": "major"
+     },
+     "stage": {
+      "title": "Harbor Masters Playoffs"
+     },
+     "round": {
+      "name": "Semi-final"
+     },
+     "streams": []
+    },
+    {
+     "id": 27,
+     "slug": "match-27",
+     "status": "upcoming",
+     "discipline_id": 1,
+     "start_date": "2026-12-26T10:00:00.000Z",
+     "bo_type": 3,
+     "team1_id": 1,
+     "team2_id": 2,
+     "team1": {
+      "id": 1,
+      "name": "Tide",
+      "image_url": "https://files.example.com/1.png"
+     },
+     "team2": {
+      "id": 2,
+      "name": "Keel",
+      "image_url": "https://files.example.com/2.png"
+     },
+     "team1_score": 1,
+     "team2_score": 0,
+     "tournament": {
+      "id": 55,
+      "name": "BLAST Premier Ended",
+      "slug": "cup-55",
+      "image_url": "https://files.bo3.gg/t55.png",
+      "start_date": "2026-12-14T20:00:00.000Z",
+      "end_date": "2026-12-20T20:00:00.000Z"
+     },
+     "stage": {
+      "title": "Harbor Masters Playoffs"
+     },
+     "round": {
+      "name": "Semi-final"
+     },
+     "streams": []
+    },
+    {
+     "id": 28,
+     "slug": "match-28",
+     "status": "upcoming",
+     "discipline_id": 1,
+     "start_date": "2026-12-26T11:00:00.000Z",
+     "bo_type": 3,
+     "team1_id": 3,
+     "team2_id": 2,
+     "team1": {
+      "id": 3,
+      "name": "Buoy",
+      "image_url": "https://files.example.com/3.png"
+     },
+     "team2": {
+      "id": 2,
+      "name": "Keel",
+      "image_url": "https://files.example.com/2.png"
+     },
+     "team1_score": 1,
+     "team2_score": 0,
+     "tournament": {
+      "id": 56,
+      "name": "ESL ONE TIDE",
+      "slug": "cup-56",
+      "image_url": "https://files.bo3.gg/t56.png"
+     },
+     "stage": {
+      "title": "Harbor Masters Playoffs"
+     },
+     "round": {
+      "name": "Semi-final"
+     },
+     "streams": []
+    }
+   ]
+  },
+  "cupSums": [
+   [
+    "dota2:big cup",
+    "Big Cup",
+    [
+     "9"
+    ],
+    null,
+    [
+     "Red",
+     "Blue"
+    ],
+    1,
+    0,
+    "completed",
+    1798048800000,
+    1798048800000,
+    null,
+    null
+   ],
+   [
+    "dota2:dota 2 professional match",
+    "Dota 2 · professional match",
+    [
+     "10",
+     "9"
+    ],
+    null,
+    [
+     "A",
+     "B",
+     "Red",
+     "Blue"
+    ],
+    2,
+    1,
+    "live",
+    1798034400000,
+    1798054920000,
+    null,
+    null
+   ],
+   [
+    "cs2:iem krakow 2027",
+    "IEM Krakow 2027",
+    [
+     "50"
+    ],
+    "https://files.bo3.gg/t50.png",
+    [
+     "Tide",
+     "Keel"
+    ],
+    2,
+    1,
+    "live",
+    1797948000000,
+    1798776000000,
+    1250000,
+    "https://bo3.gg/tournaments/cup-50"
+   ],
+   [
+    "cs2:nobody s cup",
+    "Nobody's Cup",
+    [
+     "51"
+    ],
+    "https://files.bo3.gg/t51.png",
+    [
+     "Tide",
+     "Keel"
+    ],
+    1,
+    0,
+    "upcoming",
+    1798164000000,
+    1798164000000,
+    null,
+    "https://bo3.gg/tournaments/cup-51"
+   ],
+   [
+    "cs2:small cup",
+    "Small Cup",
+    [
+     "52"
+    ],
+    "https://files.bo3.gg/t52.png",
+    [
+     "Tide",
+     "Keel"
+    ],
+    1,
+    0,
+    "upcoming",
+    1798167600000,
+    1798167600000,
+    5000,
+    "https://bo3.gg/tournaments/cup-52"
+   ],
+   [
+    "cs2:pgl harbor",
+    "PGL Harbor",
+    [
+     "53"
+    ],
+    "https://files.bo3.gg/t53.png",
+    [
+     "Tide",
+     "Keel"
+    ],
+    1,
+    0,
+    "upcoming",
+    1799784000000,
+    1798272000000,
+    null,
+    "https://bo3.gg/tournaments/cup-53"
+   ],
+   [
+    "cs2:esl one tide",
+    "ESL One  Tide",
+    [
+     "54",
+     "56"
+    ],
+    "https://files.bo3.gg/t56.png",
+    [
+     "Tide",
+     "Keel",
+     "Buoy"
+    ],
+    2,
+    0,
+    "upcoming",
+    1798275600000,
+    1798282800000,
+    null,
+    null
+   ],
+   [
+    "cs2:blast premier ended",
+    "BLAST Premier Ended",
+    [
+     "55"
+    ],
+    "https://files.bo3.gg/t55.png",
+    [
+     "Tide",
+     "Keel"
+    ],
+    1,
+    0,
+    "upcoming",
+    1797278400000,
+    1797796800000,
+    null,
+    "https://bo3.gg/tournaments/cup-55"
+   ],
+   [
+    "lol:lck winter a 1",
+    "LCK · Winter \"A\" {1}",
+    [
+     "111"
+    ],
+    "https://static.lolesports.com/lck.png",
+    [
+     "Tide",
+     "Keel"
+    ],
+    3,
+    1,
+    "live",
+    1798030800000,
+    1798088400000,
+    null,
+    null
+   ],
+   [
+    "lol:lck",
+    "LCK",
+    [
+     "98"
+    ],
+    "https://static.lolesports.com/lck.png",
+    [
+     "Tide",
+     "Keel"
+    ],
+    1,
+    0,
+    "upcoming",
+    1798095600000,
+    1798095600000,
+    null,
+    null
+   ],
+   [
+    "rocketleague:winter major",
+    "Winter Major",
+    [
+     "winter-major"
+    ],
+    "https://assets.blast.tv/images/tournament/winter-major?width=128&format=auto",
+    [
+     "Tide",
+     "Keel"
+    ],
+    3,
+    1,
+    "live",
+    1798023600000,
+    1798077600000,
+    null,
+    null
+   ]
+  ],
+  "cupOrder": [
+   [
+    "cs2:iem krakow 2027",
+    "Intel Extreme Masters",
+    "S-Tier",
+    60,
+    174
+   ],
+   [
+    "rocketleague:winter major",
+    "Major Championship",
+    "Major",
+    80,
+    160
+   ],
+   [
+    "cs2:nobody s cup",
+    null,
+    "S-Tier",
+    70,
+    140
+   ],
+   [
+    "cs2:pgl harbor",
+    "PGL",
+    null,
+    60,
+    95
+   ],
+   [
+    "lol:lck winter a 1",
+    "LCK",
+    null,
+    40,
+    90
+   ],
+   [
+    "cs2:esl one tide",
+    "ESL One",
+    "Major",
+    60,
+    90
+   ],
+   [
+    "lol:lck",
+    "LCK",
+    null,
+    40,
+    70
+   ]
+  ],
+  "leagueData": {
+   "info": {
+    "league_id": 9
+   },
+   "streams": [
+    {
+     "stream_url": "https://www.twitch.tv/harbor",
+     "name": "Main",
+     "language": 0
+    },
+    {
+     "stream_url": "https://evil.example.com"
+    },
+    {
+     "stream_url": "https://www.youtube.com/watch?v=abcdefghijk",
+     "name": ""
+    }
+   ]
+  },
+  "broadcasts": [
+   [
+    "Main",
+    "https://www.twitch.tv/harbor",
+    "twitch"
+   ],
+   [
+    "YouTube",
+    "https://www.youtube.com/watch?v=abcdefghijk",
+    "youtube"
+   ]
+  ]
+ },
+ "racing": {
+  "race": {
+   "race_id": 5625,
+   "series_id": 1,
+   "race_season": 2026,
+   "race_name": "Harbor 300",
+   "track_name": "World Wide Technology Raceway",
+   "track_id": 45,
+   "date_scheduled": "2026-09-13T15:00:00",
+   "scheduled_laps": 240,
+   "actual_laps": 247,
+   "scheduled_distance": 300,
+   "inspection_complete": true,
+   "stage_1_laps": 45,
+   "stage_2_laps": 140,
+   "schedule": [
+    {
+     "run_type": 1,
+     "event_name": "Practice",
+     "start_time_utc": "2026-09-12T19:00:00"
+    },
+    {
+     "run_type": 3,
+     "event_name": "Race",
+     "start_time_utc": "2026-09-13T19:00:00"
+    }
+   ]
+  },
+  "other": {
+   "race_id": 5626,
+   "series_id": 1,
+   "race_season": 2026,
+   "race_name": "Another 300",
+   "track_name": "World Wide Technology Raceway",
+   "track_id": 45,
+   "date_scheduled": "2026-09-13T15:00:00",
+   "scheduled_laps": 240,
+   "actual_laps": 247,
+   "scheduled_distance": 300,
+   "inspection_complete": true,
+   "stage_1_laps": 45,
+   "stage_2_laps": 140,
+   "schedule": [
+    {
+     "run_type": 1,
+     "event_name": "Practice",
+     "start_time_utc": "2026-09-12T19:00:00"
+    },
+    {
+     "run_type": 3,
+     "event_name": "Race",
+     "start_time_utc": "2026-09-13T19:00:00"
+    }
+   ]
+  },
+  "directory": {
+   "response": [
+    {
+     "Nascar_Driver_ID": 4030,
+     "Full_Name": "Kyle One",
+     "Driver_Series": "nascar-cup-series",
+     "Team": "Tide Racing",
+     "Badge": "30",
+     "Image_Small": "https://www.nascar.com/4030.png",
+     "Driver_Page": "https://www.nascar.com/drivers/d-4030",
+     "DOB": "1992-07-31T00:00:00",
+     "Hometown_City": "Harbor",
+     "Hometown_State": "CA",
+     "Crew_Chief": "Cliff"
+    },
+    {
+     "Nascar_Driver_ID": 4031,
+     "Full_Name": "Lee Two",
+     "Driver_Series": "nascar-cup-series",
+     "Team": "Tide Racing",
+     "Badge": "31",
+     "Image_Small": "https://other.example.com/x.png",
+     "Driver_Page": "https://www.nascar.com/drivers/d-4031",
+     "DOB": "1992-07-31T00:00:00",
+     "Hometown_City": "Harbor",
+     "Hometown_State": "CA",
+     "Crew_Chief": "Cliff",
+     "Firesuit_Image": "javascript:x"
+    },
+    {
+     "Nascar_Driver_ID": 4032,
+     "Full_Name": "",
+     "Driver_Series": "nascar-cup-series",
+     "Team": "Tide Racing",
+     "Badge": "32",
+     "Image_Small": "https://www.nascar.com/4032.png",
+     "Driver_Page": "https://www.nascar.com/drivers/d-4032",
+     "DOB": "1992-07-31T00:00:00",
+     "Hometown_City": "Harbor",
+     "Hometown_State": "CA",
+     "Crew_Chief": "Cliff"
+    },
+    {
+     "Nascar_Driver_ID": 4033,
+     "Full_Name": "Sam Three",
+     "Driver_Series": "nascar-oreilly-auto-parts-series",
+     "Team": "Tide Racing",
+     "Badge": "33",
+     "Image_Small": "https://www.nascar.com/4033.png",
+     "Driver_Page": "https://www.nascar.com/drivers/d-4033",
+     "DOB": "1992-07-31T00:00:00",
+     "Hometown_City": "Harbor",
+     "Hometown_State": "CA",
+     "Crew_Chief": "Cliff"
+    }
+   ]
+  },
+  "points": [
+   {
+    "driver_id": 4031,
+    "driver_name": "Lee Two",
+    "position": 2,
+    "points": 2159,
+    "starts": 28,
+    "wins": 1,
+    "poles": 0,
+    "top_5": 11,
+    "top_10": 15,
+    "laps_led": 838,
+    "dnf": 3,
+    "car_no": "31",
+    "manufacturer": "Ford"
+   },
+   {
+    "driver_id": 4030,
+    "driver_name": "Kyle One",
+    "position": 1,
+    "points": 2200,
+    "playoff_points": 12,
+    "starts": 28,
+    "wins": 4,
+    "delta_leader": 0
+   },
+   {
+    "driver_id": 4050,
+    "driver_name": "New Face",
+    "position": 0,
+    "points": 3
+   }
+  ],
+  "weekend": {
+   "weekend_race": [
+    {
+     "race_id": 5625,
+     "series_id": 1,
+     "race_season": 2026,
+     "race_name": "Harbor 300",
+     "track_name": "World Wide Technology Raceway",
+     "track_id": 45,
+     "date_scheduled": "2026-09-13T15:00:00",
+     "scheduled_laps": 240,
+     "actual_laps": 247,
+     "scheduled_distance": 300,
+     "inspection_complete": true,
+     "stage_1_laps": 45,
+     "stage_2_laps": 140,
+     "schedule": [
+      {
+       "run_type": 1,
+       "event_name": "Practice",
+       "start_time_utc": "2026-09-12T19:00:00"
+      },
+      {
+       "run_type": 3,
+       "event_name": "Race",
+       "start_time_utc": "2026-09-13T19:00:00"
+      }
+     ],
+     "results": [
+      {
+       "race_id": 5625,
+       "series_id": 1,
+       "driver_id": 4031,
+       "driver_fullname": "Lee Two",
+       "team_name": "Tide",
+       "car_number": "31",
+       "car_make": "Ford",
+       "finishing_position": 2,
+       "starting_position": 3,
+       "laps_completed": 247,
+       "laps_led": 80,
+       "points_earned": 38,
+       "finishing_status": "Running",
+       "diff_laps": 0,
+       "diff_time": 1.25,
+       "qualifying_speed": 180.5
+      },
+      {
+       "race_id": 5625,
+       "series_id": 1,
+       "driver_id": 4030,
+       "driver_fullname": "Kyle One",
+       "team_name": "Tide",
+       "car_number": "30",
+       "car_make": "Ford",
+       "finishing_position": 1,
+       "starting_position": 2,
+       "laps_completed": 247,
+       "laps_led": 80,
+       "points_earned": 39,
+       "finishing_status": "Running",
+       "diff_laps": 0,
+       "diff_time": 0,
+       "qualifying_speed": 180.5
+      },
+      {
+       "race_id": 5625,
+       "series_id": 1,
+       "driver_id": 4033,
+       "driver_fullname": "Sam Three",
+       "team_name": "Tide",
+       "car_number": "33",
+       "car_make": "Ford",
+       "finishing_position": 3,
+       "starting_position": 4,
+       "laps_completed": 247,
+       "laps_led": 80,
+       "points_earned": 37,
+       "finishing_status": "Running",
+       "diff_laps": 2,
+       "diff_time": 1.25,
+       "qualifying_speed": 180.5
+      }
+     ]
+    }
+   ],
+   "weekend_runs": []
+  },
+  "running": {
+   "race_id": 5625,
+   "series_id": 1,
+   "run_type": 3,
+   "lap_number": 100,
+   "laps_in_race": 240,
+   "flag_state": 1,
+   "vehicles": [
+    {
+     "driver": {
+      "driver_id": 4030,
+      "full_name": "Kyle One (C)"
+     },
+     "vehicle_number": "30",
+     "vehicle_manufacturer": "Ford",
+     "running_position": 7,
+     "starting_position": 2,
+     "laps_completed": 100,
+     "laps_led": [
+      {
+       "start_lap": 80,
+       "end_lap": 84
+      }
+     ],
+     "last_lap_speed": 171.2,
+     "delta": 3.5
+    }
+   ]
+  },
+  "unfinished": {
+   "race_id": 5625,
+   "series_id": 1,
+   "race_season": 2026,
+   "race_name": "Harbor 300",
+   "track_name": "World Wide Technology Raceway",
+   "track_id": 45,
+   "date_scheduled": "2026-09-13T15:00:00",
+   "scheduled_laps": 240,
+   "actual_laps": 247,
+   "scheduled_distance": 300,
+   "inspection_complete": false,
+   "stage_1_laps": 45,
+   "stage_2_laps": 140,
+   "schedule": [
+    {
+     "run_type": 1,
+     "event_name": "Practice",
+     "start_time_utc": "2026-09-12T19:00:00"
+    },
+    {
+     "run_type": 3,
+     "event_name": "Race",
+     "start_time_utc": "2026-09-13T19:00:00"
+    }
+   ]
+  },
+  "games": {
+   "over": {
+    "id": "1",
+    "league": "NASCAR",
+    "state": "post",
+    "startMs": 1789326000000,
+    "detail": "",
+    "home": {
+     "id": "",
+     "name": "NASCAR Cup Series at World Wide Technology Raceway",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    },
+    "away": {
+     "id": "",
+     "name": "",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    },
+    "context": {
+     "id": "1",
+     "name": "NASCAR Cup Series at World Wide Technology Raceway",
+     "venue": "",
+     "round": "",
+     "draw": "",
+     "major": false
+    }
+   },
+   "live": {
+    "id": "1",
+    "league": "NASCAR",
+    "state": "in",
+    "startMs": 1789326000000,
+    "detail": "",
+    "home": {
+     "id": "",
+     "name": "NASCAR Cup Series at World Wide Technology Raceway",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    },
+    "away": {
+     "id": "",
+     "name": "",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    },
+    "context": {
+     "id": "1",
+     "name": "NASCAR Cup Series at World Wide Technology Raceway",
+     "venue": "",
+     "round": "",
+     "draw": "",
+     "major": false
+    }
+   },
+   "named": {
+    "id": "1",
+    "league": "NASCAR",
+    "state": "post",
+    "startMs": 1789326000000,
+    "detail": "",
+    "home": {
+     "id": "",
+     "name": "Harbor 300",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    },
+    "away": {
+     "id": "",
+     "name": "",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    },
+    "context": {
+     "id": "1",
+     "name": "Harbor 300",
+     "venue": "",
+     "round": "",
+     "draw": "",
+     "major": false
+    }
+   },
+   "late": {
+    "id": "1",
+    "league": "NASCAR",
+    "state": "post",
+    "startMs": 1789930800000,
+    "detail": "",
+    "home": {
+     "id": "",
+     "name": "NASCAR Cup Series at World Wide Technology Raceway",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    },
+    "away": {
+     "id": "",
+     "name": "",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    },
+    "context": {
+     "id": "1",
+     "name": "NASCAR Cup Series at World Wide Technology Raceway",
+     "venue": "",
+     "round": "",
+     "draw": "",
+     "major": false
+    }
+   }
+  },
+  "drivers": [
+   [
+    [
+     "4030",
+     "Kyle One",
+     "https://www.nascar.com/4030.png",
+     "30",
+     "Tide Racing",
+     "https://www.nascar.com/drivers/d-4030",
+     "Harbor, CA",
+     "Cliff"
+    ],
+    [
+     "4031",
+     "Lee Two",
+     null,
+     "31",
+     "Tide Racing",
+     "https://www.nascar.com/drivers/d-4031",
+     "Harbor, CA",
+     "Cliff"
+    ],
+    [
+     "4033",
+     "Sam Three",
+     "https://www.nascar.com/4033.png",
+     null,
+     null,
+     "https://www.nascar.com/drivers/d-4033",
+     "Harbor, CA",
+     null
+    ]
+   ],
+   [
+    [
+     "4030",
+     "Kyle One",
+     "https://www.nascar.com/4030.png",
+     null,
+     null,
+     "https://www.nascar.com/drivers/d-4030",
+     "Harbor, CA",
+     null
+    ],
+    [
+     "4031",
+     "Lee Two",
+     null,
+     null,
+     null,
+     "https://www.nascar.com/drivers/d-4031",
+     "Harbor, CA",
+     null
+    ],
+    [
+     "4033",
+     "Sam Three",
+     "https://www.nascar.com/4033.png",
+     "33",
+     "Tide Racing",
+     "https://www.nascar.com/drivers/d-4033",
+     "Harbor, CA",
+     "Cliff"
+    ]
+   ]
+  ],
+  "standings": [
+   [
+    "4030",
+    "Kyle One",
+    1,
+    2200,
+    12,
+    [
+     28,
+     4,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    "4031",
+    "Lee Two",
+    2,
+    2159,
+    null,
+    [
+     28,
+     1,
+     0,
+     11,
+     15,
+     838,
+     3
+    ]
+   ],
+   [
+    "4050",
+    "New Face",
+    null,
+    3,
+    null,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  ],
+  "starts": [
+   {
+    "row": {
+     "race_id": 5625,
+     "series_id": 1,
+     "race_season": 2026,
+     "race_name": "Harbor 300",
+     "track_name": "World Wide Technology Raceway",
+     "track_id": 45,
+     "date_scheduled": "2026-09-13T15:00:00",
+     "scheduled_laps": 240,
+     "actual_laps": 247,
+     "scheduled_distance": 300,
+     "inspection_complete": true,
+     "stage_1_laps": 45,
+     "stage_2_laps": 140,
+     "schedule": [
+      {
+       "run_type": 1,
+       "event_name": "Practice",
+       "start_time_utc": "2026-09-12T19:00:00"
+      },
+      {
+       "run_type": 3,
+       "event_name": "Race",
+       "start_time_utc": "2026-09-13T19:00:00"
+      }
+     ]
+    },
+    "ms": 1789326000000
+   },
+   {
+    "row": {
+     "date_scheduled": "2026-09-13T15:00:00"
+    },
+    "ms": 1789326000000
+   },
+   {
+    "row": {
+     "date_scheduled": "2026-02-15T15:00:00"
+    },
+    "ms": 1771185600000
+   },
+   {
+    "row": {
+     "race_date": "2026-02-15T15:00:00Z"
+    },
+    "ms": 1771167600000
+   }
+  ],
+  "matched": [
+   {
+    "game": "over",
+    "rows": [
+     5625
+    ],
+    "id": 5625
+   },
+   {
+    "game": "over",
+    "rows": [
+     5625,
+     5626
+    ],
+    "id": null
+   },
+   {
+    "game": "named",
+    "rows": [
+     5625,
+     5626
+    ],
+    "id": 5625
+   },
+   {
+    "game": "late",
+    "rows": [
+     5625
+    ],
+    "id": null
+   }
+  ],
+  "over": [
+   "5625",
+   "Harbor 300",
+   "World Wide Technology Raceway",
+   "45",
+   1789326000000,
+   240,
+   247,
+   "post",
+   false,
+   [
+    [
+     "4030",
+     "Kyle One",
+     "30",
+     "Tide",
+     "Ford",
+     "https://www.nascar.com/4030.png",
+     1,
+     2,
+     247,
+     80,
+     "Running",
+     39,
+     180.5
+    ],
+    [
+     "4031",
+     "Lee Two",
+     "31",
+     "Tide",
+     "Ford",
+     null,
+     2,
+     3,
+     247,
+     80,
+     "Running",
+     38,
+     180.5
+    ],
+    [
+     "4033",
+     "Sam Three",
+     "33",
+     "Tide",
+     "Ford",
+     "https://www.nascar.com/4033.png",
+     3,
+     4,
+     247,
+     80,
+     "Running",
+     37,
+     180.5
+    ]
+   ],
+   [
+    [
+     "Practice",
+     1789239600000,
+     "practice"
+    ],
+    [
+     "Race",
+     1789326000000,
+     "race"
+    ]
+   ]
+  ],
+  "on": [
+   "5625",
+   "Harbor 300",
+   "World Wide Technology Raceway",
+   "45",
+   1789326000000,
+   240,
+   100,
+   "in",
+   false,
+   [
+    [
+     "4030",
+     "Kyle One",
+     "30",
+     "Tide Racing",
+     "Ford",
+     "https://www.nascar.com/4030.png",
+     7,
+     2,
+     100,
+     5,
+     "Running",
+     39,
+     171.2
+    ]
+   ],
+   [
+    [
+     "Practice",
+     1789239600000,
+     "practice"
+    ],
+    [
+     "Race",
+     1789326000000,
+     "race"
+    ]
+   ]
+  ],
+  "bare": [
+   "5625",
+   "Harbor 300",
+   "World Wide Technology Raceway",
+   "45",
+   1789326000000,
+   240,
+   null,
+   "pre",
+   true,
+   [],
+   [
+    [
+     "Practice",
+     1789239600000,
+     "practice"
+    ],
+    [
+     "Race",
+     1789326000000,
+     "race"
+    ]
+   ]
+  ]
+ },
+ "pages": {
+  "golf": {
+   "league": "PGA",
+   "game": {
+    "id": "800",
+    "eventId": "800",
+    "league": "PGA",
+    "source": "espn",
+    "state": "in",
+    "startMs": 1798023600000,
+    "detail": "R2",
+    "home": {
+     "id": "",
+     "name": "Links Classic",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    },
+    "away": {
+     "id": "",
+     "name": "",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    },
+    "context": {
+     "id": "800",
+     "name": "Links Classic",
+     "venue": "Old Links",
+     "round": "",
+     "draw": "",
+     "major": false
+    }
+   },
+   "answer": {
+    "events": [
+     {
+      "id": "800",
+      "name": "Links Classic",
+      "date": "2026-12-23T11:00:00.000Z",
+      "competitions": [
+       {
+        "id": "80",
+        "date": "2026-12-23T11:00:00.000Z",
+        "status": {
+         "type": {
+          "state": "in",
+          "description": "In progress",
+          "shortDetail": "Round 2"
+         }
+        },
+        "competitors": [
+         {
+          "id": "1",
+          "order": 1,
+          "score": "-9",
+          "athlete": {
+           "displayName": "Golfer 1",
+           "headshot": {
+            "href": "https://a.espncdn.com/1.png"
+           }
+          },
+          "status": {
+           "position": {
+            "displayName": "T1"
+           },
+           "displayValue": "F"
+          }
+         },
+         {
+          "id": "2",
+          "order": 2,
+          "score": {
+           "displayValue": "-7"
+          },
+          "athlete": {
+           "displayName": "Golfer 2",
+           "headshot": {
+            "href": "https://a.espncdn.com/2.png"
+           }
+          },
+          "status": {
+           "position": {
+            "displayName": "T2"
+           },
+           "displayValue": "F"
+          }
+         },
+         {
+          "id": "3",
+          "order": 3,
+          "score": null,
+          "athlete": {},
+          "status": {
+           "position": {
+            "displayName": "T3"
+           },
+           "displayValue": "F"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "out": {
+    "entrants": [
+     [
+      1,
+      "Golfer 1",
+      null,
+      "-9"
+     ],
+     [
+      2,
+      "Golfer 2",
+      null,
+      ""
+     ]
+    ],
+    "sessions": [
+     [
+      "Links Classic",
+      1798023600000,
+      "Round 2"
+     ]
+    ]
+   }
+  },
+  "text": [
+   {
+    "s": "2\tBen Okafor\tKeel\t+1.4\n1\t/Ada Moreno/Hana Mori\tTide\t3:36.02\nDNF\tCarl Dent\t-",
+    "out": [
+     [
+      1,
+      "Ada Moreno / Hana Mori",
+      "Tide",
+      "3:36.02"
+     ],
+     [
+      2,
+      "Ben Okafor",
+      "Keel",
+      "+1.4"
+     ]
+    ]
+   },
+   {
+    "s": "1\tAda Moreno\t9\r\n1\tAgain\t8\n500\tFar\t1",
+    "out": [
+     [
+      1,
+      "Again",
+      null,
+      "8"
+     ]
+    ]
+   },
+   {
+    "s": "Ada won it.",
+    "out": []
+   },
+   {
+    "s": null,
+    "out": []
+   }
+  ],
+  "roster": {
+   "raw": {
+    "athletes": [
+     {
+      "position": "Goalkeepers",
+      "items": [
+       {
+        "id": "1",
+        "fullName": "Ada Moreno",
+        "jersey": "1",
+        "position": {
+         "displayName": "Goalkeeper"
+        },
+        "headshot": {
+         "href": "https://a.espncdn.com/1.png"
+        }
+       }
+      ]
+     },
+     {
+      "id": "2",
+      "displayName": "Ben Okafor",
+      "position": {
+       "abbreviation": "MF"
+      }
+     },
+     {
+      "displayName": ""
+     }
+    ]
+   },
+   "out": [
+    [
+     "1",
+     "Ada Moreno",
+     "Goalkeeper",
+     "1"
+    ],
+    [
+     "2",
+     "Ben Okafor",
+     "MF",
+     ""
+    ]
+   ]
+  },
+  "stats": {
+   "raw": {
+    "results": {
+     "stats": {
+      "categories": [
+       {
+        "displayName": "General",
+        "stats": [
+         {
+          "name": "gamesPlayed",
+          "displayName": "Games",
+          "displayValue": "17"
+         },
+         {
+          "name": "x",
+          "displayName": "",
+          "displayValue": "1"
+         }
+        ]
+       },
+       {
+        "stats": [
+         {
+          "displayName": "Goals",
+          "value": 31,
+          "displayValue": "31"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "out": [
+    [
+     "General · Games",
+     "17"
+    ],
+    [
+     "General · x",
+     "1"
+    ],
+    [
+     " · Goals",
+     "31"
+    ]
+   ]
+  },
+  "events": {
+   "raw": {
+    "events": [
+     {
+      "id": "1",
+      "name": "A at B",
+      "date": "2026-12-21T18:00:00.000Z",
+      "competitions": [
+       {
+        "status": {
+         "type": {
+          "state": "post",
+          "shortDetail": "FT",
+          "description": "Full Time"
+         }
+        },
+        "competitors": [
+         {
+          "id": "10",
+          "homeAway": "home",
+          "score": {
+           "displayValue": "2"
+          },
+          "winner": true,
+          "team": {
+           "id": "10",
+           "displayName": "A"
+          }
+         },
+         {
+          "id": "11",
+          "homeAway": "away",
+          "score": {
+           "displayValue": "1"
+          },
+          "team": {
+           "id": "11",
+           "displayName": "B"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "2",
+      "name": "Not theirs",
+      "competitions": [
+       {
+        "competitors": [
+         {
+          "id": "5",
+          "team": {
+           "id": "5"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "team": "10",
+   "out": [
+    [
+     "A at B",
+     "Full Time",
+     "2 – 1"
+    ]
+   ]
+  },
+  "odds": {
+   "raw": {
+    "events": [
+     {
+      "slug": "e",
+      "title": "Lake Bears at River Hawks",
+      "markets": [
+       {
+        "slug": "a-b",
+        "question": "River Hawks vs Lake Bears",
+        "sportsMarketType": "moneyline",
+        "gameStartTime": "2026-12-23T21:00:00.000Z",
+        "outcomes": "[\"River Hawks\",\"Lake Bears\"]",
+        "outcomePrices": "[\"0.61\",\"0.4\"]"
+       },
+       {
+        "slug": "a-b",
+        "question": "River Hawks vs Lake Bears",
+        "sportsMarketType": "moneyline",
+        "gameStartTime": "2026-12-23T21:00:00.000Z",
+        "outcomes": "[\"River Hawks\",\"Lake Bears\"]",
+        "outcomePrices": "[\"0.61\",\"0.4\"]",
+        "closed": true
+       },
+       {
+        "slug": "a-b",
+        "question": "River Hawks vs Lake Bears",
+        "sportsMarketType": "spreads",
+        "gameStartTime": "2026-12-23T21:00:00.000Z",
+        "outcomes": "[\"River Hawks\",\"Lake Bears\"]",
+        "outcomePrices": "[\"0.61\",\"0.4\"]"
+       },
+       {
+        "slug": "a-b",
+        "question": "River Hawks vs Lake Bears",
+        "sportsMarketType": "moneyline",
+        "gameStartTime": "2026-12-23T21:00:00.000Z",
+        "outcomes": "[\"River Hawks\",\"Lake Bears\"]",
+        "outcomePrices": "[\"0.9\",\"0.9\"]"
+       },
+       {
+        "slug": "a-b",
+        "question": "River Hawks vs Lake Bears",
+        "sportsMarketType": "moneyline",
+        "gameStartTime": "2026-12-24T16:00:00.000Z",
+        "outcomes": "[\"River Hawks\",\"Lake Bears\"]",
+        "outcomePrices": "[\"0.61\",\"0.4\"]"
+       },
+       {
+        "slug": "bad slug",
+        "question": "River Hawks vs Lake Bears",
+        "sportsMarketType": "moneyline",
+        "gameStartTime": "2026-12-23T21:00:00.000Z",
+        "outcomes": "[\"River Hawks\",\"Lake Bears\"]",
+        "outcomePrices": "[\"0.61\",\"0.4\"]"
+       },
+       {
+        "slug": "three",
+        "question": "River Hawks vs Lake Bears",
+        "sportsMarketType": "moneyline",
+        "gameStartTime": "2026-12-23T21:00:00.000Z",
+        "outcomes": [
+         "River Hawks",
+         "Draw",
+         "Lake Bears"
+        ],
+        "outcomePrices": [
+         "0.3",
+         "0.3",
+         "0.4"
+        ]
+       }
+      ]
+     },
+     {
+      "title": "Else"
+     }
+    ]
+   },
+   "game": {
+    "id": "1",
+    "league": "NBA",
+    "state": "pre",
+    "startMs": 1798059600000,
+    "detail": "",
+    "home": {
+     "id": "1",
+     "name": "River Hawks",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    },
+    "away": {
+     "id": "2",
+     "name": "Lake Béars",
+     "abbr": "",
+     "logo": "",
+     "score": "",
+     "winner": false
+    }
+   },
+   "out": [
+    [
+     "River Hawks vs Lake Bears",
+     "https://polymarket.com/event/e",
+     [
+      [
+       "River Hawks",
+       0.61
+      ],
+      [
+       "Lake Bears",
+       0.4
+      ]
+     ]
+    ],
+    [
+     "River Hawks vs Lake Bears",
+     "https://polymarket.com/event/e",
+     [
+      [
+       "River Hawks",
+       0.3
+      ],
+      [
+       "Draw",
+       0.3
+      ],
+      [
+       "Lake Bears",
+       0.4
+      ]
+     ]
+    ]
+   ]
+  },
+  "records": [
+   {
+    "s": "W 20 · L 1 · D 0 · KO 15",
+    "out": [
+     "20",
+     "1",
+     "0",
+     "15"
+    ]
+   },
+   {
+    "s": "W 20 · L 1",
+    "out": null
+   },
+   {
+    "s": "20-1-0",
+    "out": null
+   },
+   {
+    "s": "W 1 · W 2 · L 1 · D 0",
+    "out": null
+   },
+   {
+    "s": null,
+    "out": null
+   }
+  ],
+  "search": [
+   {
+    "name": "Ada Moreno",
+    "league": "UFC",
+    "url": "https://www.youtube.com/@ufc/search?query=Ada%20Moreno%20highlights"
+   },
+   {
+    "name": "Søren Å",
+    "league": "NBA",
+    "url": "https://www.youtube.com/@NBA/search?query=S%C3%B8ren%20%C3%85%20highlights"
+   },
+   {
+    "name": "Bo",
+    "league": "ATP",
+    "url": "https://www.youtube.com/results?search_query=Bo%20ATP%20highlights"
+   }
+  ]
+ }
+}

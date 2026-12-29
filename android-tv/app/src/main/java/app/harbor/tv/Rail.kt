@@ -128,7 +128,12 @@ private fun iconFor(p: Place): ImageVector = when (p) {
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLeave: () -> Unit, onPick: (Place) -> Unit) {
+fun Rail(
+    model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLeave: () -> Unit,
+    /** Whether the focus may come in: only when somebody asked for the sidebar. */
+    mayEnter: () -> Boolean,
+    onPick: (Place) -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val progress = animateFloatAsState(if (open) 1f else 0f, tween(fx.liftMs + 140, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "rail")
@@ -175,7 +180,7 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
                 .onFocusChanged { if (it.hasFocus != open) { open = it.hasFocus; onOpen(it.hasFocus) } }
-                .focusProperties { enter = { entry } }
+                .focusProperties { enter = { if (mayEnter()) entry else FocusRequester.Cancel } }
                 // Right always goes back to the page.
                 .onPreviewKeyEvent {
                     if (it.key != Key.DirectionRight) return@onPreviewKeyEvent false

@@ -5,6 +5,7 @@ import {
   holdArrival,
   ownerChange,
   setDeviceOwner,
+  tellSwiftEditionOfDeletion,
 } from "@/lib/account/device-owner";
 import { safeFetch } from "@/lib/safe-fetch";
 
@@ -506,7 +507,10 @@ function clearSignIn(deleted: boolean): string | null {
  * and what the account kept on this device goes with it at the restart that follows.
  */
 export function forgetDeletedAccount(): void {
-  if (session) eraseWithAccount(session.user.id);
+  if (session) {
+    eraseWithAccount(session.user.id);
+    tellSwiftEditionOfDeletion(session.user.id);
+  }
   clearSignIn(true);
 }
 

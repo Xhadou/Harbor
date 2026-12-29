@@ -107,6 +107,16 @@ function computer(os: "windows" | "macos", options: { releases?: Raw[]; installe
     close: async () => {},
     install: async () => void events.push("install"),
   };
+  const exits = {
+    "./save-before-exit": {
+      saveBeforeExit: async () => {
+        await new Promise((resolve) => setImmediate(resolve));
+        events.push("saved");
+      },
+    },
+    "@tauri-apps/api/core": { invoke: async (name: string) => void events.push(name) },
+    "@tauri-apps/plugin-process": { relaunch: async () => void events.push("relaunch") },
+  };
   const updater = load<typeof import("../src/lib/updater/use-update")>(
     "use-update",
     {
@@ -122,19 +132,13 @@ function computer(os: "windows" | "macos", options: { releases?: Raw[]; installe
         ...releaseLinks,
         RELEASES_URL: releaseLinks.releasesUrl(os === "windows"),
       },
-      "./save-before-exit": {
-        saveBeforeExit: async () => {
-          await new Promise((resolve) => setImmediate(resolve));
-          events.push("saved");
-        },
-      },
+      "./install-steps": load("install-steps", { ...shared, ...exits }, {}),
+      "./switch-lock": load("switch-lock", {}, {}),
       "@tauri-apps/api/app": { getVersion: async () => options.installed ?? "1.0.54" },
-      "@tauri-apps/api/core": { invoke: async (name: string) => void events.push(name) },
       "@tauri-apps/plugin-os": {
         platform: () => os,
         arch: () => (os === "windows" ? "x86_64" : "aarch64"),
       },
-      "@tauri-apps/plugin-process": { relaunch: async () => void events.push("relaunch") },
     },
     {
       __APP_VERSION__: "1.0.54",
@@ -240,7 +244,7 @@ test("on Windows everything is saved before the installer ends Harbor", async ()
       ...saved,
       "stop_stremio_sidecar",
       "install",
-      "relaunch",
+      os === "windows" ? "relaunch" : "app_update_relaunch",
     ]);
   }
 });

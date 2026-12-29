@@ -1,0 +1,215 @@
+{
+  "tag": "arm64_tahoe",
+  "packages": {
+    "brotli": {
+      "version": "1.2.1",
+      "url": "https://ghcr.io/v2/homebrew/core/brotli/blobs/sha256:c5a6fba2965b2423acfbf5084a4d8291bf95b96bbc64b534c8ef83a480413e49",
+      "sha256": "c5a6fba2965b2423acfbf5084a4d8291bf95b96bbc64b534c8ef83a480413e49"
+    },
+    "dav1d": {
+      "version": "1.5.5",
+      "url": "https://ghcr.io/v2/homebrew/core/dav1d/blobs/sha256:b6d59d5f336a5f3b053e5e4de4aecd17c0d6c2a6e38e116fa5803241f7af1019",
+      "sha256": "b6d59d5f336a5f3b053e5e4de4aecd17c0d6c2a6e38e116fa5803241f7af1019"
+    },
+    "ffmpeg": {
+      "version": "9.1_1",
+      "url": "https://ghcr.io/v2/homebrew/core/ffmpeg/blobs/sha256:8e3f538a39ef822eb3e9c916bbb6765084a953eb7f2bdc21381a21de8bd3eef2",
+      "sha256": "8e3f538a39ef822eb3e9c916bbb6765084a953eb7f2bdc21381a21de8bd3eef2"
+    },
+    "fontconfig": {
+      "version": "2.18.4",
+      "url": "https://ghcr.io/v2/homebrew/core/fontconfig/blobs/sha256:3eee46f2e8f28d1afc33ca4cecdddfc7af61bbb91a63909e35b4801e788f088c",
+      "sha256": "3eee46f2e8f28d1afc33ca4cecdddfc7af61bbb91a63909e35b4801e788f088c"
+    },
+    "freetype": {
+      "version": "2.15.0",
+      "url": "https://ghcr.io/v2/homebrew/core/freetype/blobs/sha256:ebd689edade12b47b19101a31ee018dc6c156b0f4fb2f852741c0c44fbf99fd0",
+      "sha256": "ebd689edade12b47b19101a31ee018dc6c156b0f4fb2f852741c0c44fbf99fd0"
+    },
+    "fribidi": {
+      "version": "1.0.18",
+      "url": "https://ghcr.io/v2/homebrew/core/fribidi/blobs/sha256:ae519b32a32cdee65b95c9f89bbe6d0ad995de5d4e0431f7486e055ffec9ad66",
+      "sha256": "ae519b32a32cdee65b95c9f89bbe6d0ad995de5d4e0431f7486e055ffec9ad66"
+    },
+    "gettext": {
+      "version": "1.0",
+      "url": "https://ghcr.io/v2/homebrew/core/gettext/blobs/sha256:3af5392939e50a6ef73e42799fc3ead6ef72fe0040c0a45183d04a4008306d6a",
+      "sha256": "3af5392939e50a6ef73e42799fc3ead6ef72fe0040c0a45183d04a4008306d6a"
+    },
+    "glib": {
+      "version": "2.90.3",
+      "url": "https://ghcr.io/v2/homebrew/core/glib/blobs/sha256:3cc289a3035f676a2964cd4a274725068411bfab0c7c630b753930d1a6dcfcb3",
+      "sha256": "3cc289a3035f676a2964cd4a274725068411bfab0c7c630b753930d1a6dcfcb3"
+    },
+    "graphite2": {
+      "version": "1.3.15",
+      "url": "https://ghcr.io/v2/homebrew/core/graphite2/blobs/sha256:c05e664c8872f3a9e08ada587a33d71b841673126840fe0cd301300c1f59acea",
+      "sha256": "c05e664c8872f3a9e08ada587a33d71b841673126840fe0cd301300c1f59acea"
+    },
+    "harfbuzz": {
+      "version": "15.2.0",
+      "url": "https://ghcr.io/v2/homebrew/core/harfbuzz/blobs/sha256:e3e72f48df09d84ff1cc5f7857c123f8ca89158374a206cc8d5f549558b6e1b6",
+      "sha256": "e3e72f48df09d84ff1cc5f7857c123f8ca89158374a206cc8d5f549558b6e1b6"
+    },
+    "jpeg-turbo": {
+      "version": "3.2.2",
+      "url": "https://ghcr.io/v2/homebrew/core/jpeg-turbo/blobs/sha256:d867d0cb08cfb5cb393179bfff6ebb58ee3ba7e19d50c2023addd91ac6074ced",
+      "sha256": "d867d0cb08cfb5cb393179bfff6ebb58ee3ba7e19d50c2023addd91ac6074ced"
+    },
+    "lame": {
+      "version": "4.1",
+      "url": "https://ghcr.io/v2/homebrew/core/lame/blobs/sha256:a1d93a3d4659ba1ed1ceba8893fabb148b059da0815e950ca67ffcad03b96f70",
+      "sha256": "a1d93a3d4659ba1ed1ceba8893fabb148b059da0815e950ca67ffcad03b96f70"
+    },
+    "libarchive": {
+      "version": "3.8.11",
+      "url": "https://ghcr.io/v2/homebrew/core/libarchive/blobs/sha256:ae94cc6cd4ecd7bed1cc80889b704806eba9d43c6e9afefc7f5ce7191f64ee92",
+      "sha256": "ae94cc6cd4ecd7bed1cc80889b704806eba9d43c6e9afefc7f5ce7191f64ee92"
+    },
+    "libass": {
+      "version": "0.17.5_1",
+      "url": "https://ghcr.io/v2/homebrew/core/libass/blobs/sha256:29ac9a179908bc0c3d918b0f41fc40f7fbdfbc8819fa774ac85f0620b9281dc3",
+      "sha256": "29ac9a179908bc0c3d918b0f41fc40f7fbdfbc8819fa774ac85f0620b9281dc3"
+    },
+    "libb2": {
+      "version": "0.98.1",
+      "url": "https://ghcr.io/v2/homebrew/core/libb2/blobs/sha256:4c161a089a39249a589b88d39f57998c6a2183426647ce886708861774b001eb",
+      "sha256": "4c161a089a39249a589b88d39f57998c6a2183426647ce886708861774b001eb"
+    },
+    "libbluray": {
+      "version": "1.5.0",
+      "url": "https://ghcr.io/v2/homebrew/core/libbluray/blobs/sha256:6f27f52be0330c4e36c59a6beb6a12255e8e6d51448d35d889246419d20ac042",
+      "sha256": "6f27f52be0330c4e36c59a6beb6a12255e8e6d51448d35d889246419d20ac042"
+    },
+    "libplacebo": {
+      "version": "7.387.0",
+      "url": "https://ghcr.io/v2/homebrew/core/libplacebo/blobs/sha256:ef19764cff218aade9c8cfadb88c9899efaac51c701b756cadb83d79164a8ce9",
+      "sha256": "ef19764cff218aade9c8cfadb88c9899efaac51c701b756cadb83d79164a8ce9"
+    },
+    "libpng": {
+      "version": "1.6.59",
+      "url": "https://ghcr.io/v2/homebrew/core/libpng/blobs/sha256:de1c24778cb63a442682c1e6a391560662046a68c2f0c207ecb4abbc81e98cff",
+      "sha256": "de1c24778cb63a442682c1e6a391560662046a68c2f0c207ecb4abbc81e98cff"
+    },
+    "libsamplerate": {
+      "version": "0.2.2",
+      "url": "https://ghcr.io/v2/homebrew/core/libsamplerate/blobs/sha256:a5245adca05c76e8f9593494b5909903ffe44c5173b7b713b6c5dec75005953b",
+      "sha256": "a5245adca05c76e8f9593494b5909903ffe44c5173b7b713b6c5dec75005953b"
+    },
+    "libudfread": {
+      "version": "1.2.0",
+      "url": "https://ghcr.io/v2/homebrew/core/libudfread/blobs/sha256:c30a3d1c34e209bd79301f3626e0e617ed841979ae1e33b0acc066c9643f9dea",
+      "sha256": "c30a3d1c34e209bd79301f3626e0e617ed841979ae1e33b0acc066c9643f9dea"
+    },
+    "libunibreak": {
+      "version": "8.0.1",
+      "url": "https://ghcr.io/v2/homebrew/core/libunibreak/blobs/sha256:d3886397eb0c32473b50792a788f54c8243ae68d05a96608875030b870c9b6b9",
+      "sha256": "d3886397eb0c32473b50792a788f54c8243ae68d05a96608875030b870c9b6b9"
+    },
+    "libvmaf": {
+      "version": "3.2.1",
+      "url": "https://ghcr.io/v2/homebrew/core/libvmaf/blobs/sha256:703f56cd94ba6bb86ee1463bec792d8ad6f9841f67152fa6e93040b966bbf82f",
+      "sha256": "703f56cd94ba6bb86ee1463bec792d8ad6f9841f67152fa6e93040b966bbf82f"
+    },
+    "libvpx": {
+      "version": "1.17.0",
+      "url": "https://ghcr.io/v2/homebrew/core/libvpx/blobs/sha256:f98fa074f8eef7b2de3346fb83d4da15e7e6284fd13bf65210d855043f78f8c1",
+      "sha256": "f98fa074f8eef7b2de3346fb83d4da15e7e6284fd13bf65210d855043f78f8c1"
+    },
+    "little-cms2": {
+      "version": "2.20",
+      "url": "https://ghcr.io/v2/homebrew/core/little-cms2/blobs/sha256:c434b974c1afdc696c5475a743081cda752c842a7645eed54235b874df2b8175",
+      "sha256": "c434b974c1afdc696c5475a743081cda752c842a7645eed54235b874df2b8175"
+    },
+    "luajit": {
+      "version": "2.1.1795877850",
+      "url": "https://ghcr.io/v2/homebrew/core/luajit/blobs/sha256:c02c6be3b1533e9bd210c4e568565244e70926712844d34ee4959ebbb2f40553",
+      "sha256": "c02c6be3b1533e9bd210c4e568565244e70926712844d34ee4959ebbb2f40553"
+    },
+    "lz4": {
+      "version": "1.11.1",
+      "url": "https://ghcr.io/v2/homebrew/core/lz4/blobs/sha256:9ab0175d769ca830f573defafb22b020f3e9b4e0862ee6ee9f47e0b46a29468d",
+      "sha256": "9ab0175d769ca830f573defafb22b020f3e9b4e0862ee6ee9f47e0b46a29468d"
+    },
+    "mpg123": {
+      "version": "1.34.1",
+      "url": "https://ghcr.io/v2/homebrew/core/mpg123/blobs/sha256:9f7ef75d41b996af35a01cc5ad83132a4625331d7719531701c8853e82eb5381",
+      "sha256": "9f7ef75d41b996af35a01cc5ad83132a4625331d7719531701c8853e82eb5381"
+    },
+    "mpv": {
+      "version": "0.42.0_1",
+      "url": "https://ghcr.io/v2/homebrew/core/mpv/blobs/sha256:6a1b54f165edafb7b4a7b3d09b5e88097d6fcfb1dd91f94a1bea9dc1803f2d2d",
+      "sha256": "6a1b54f165edafb7b4a7b3d09b5e88097d6fcfb1dd91f94a1bea9dc1803f2d2d"
+    },
+    "mujs": {
+      "version": "1.3.11",
+      "url": "https://ghcr.io/v2/homebrew/core/mujs/blobs/sha256:462a216d223d3cf43356216410830a2618ed18dbe8f0149e2dac38a78a5ea75e",
+      "sha256": "462a216d223d3cf43356216410830a2618ed18dbe8f0149e2dac38a78a5ea75e"
+    },
+    "openssl@4": {
+      "version": "4.1.1",
+      "url": "https://ghcr.io/v2/homebrew/core/openssl/4/blobs/sha256:6d57611572fb35a691f9ed59e1b1c40901e5db16b7db2d644b69803583444959",
+      "sha256": "6d57611572fb35a691f9ed59e1b1c40901e5db16b7db2d644b69803583444959"
+    },
+    "opus": {
+      "version": "1.6.1",
+      "url": "https://ghcr.io/v2/homebrew/core/opus/blobs/sha256:5e8146a64fab2683ea447aaa7d0de0b1d717539b4cdabd1fedd4a510e4be0d1e",
+      "sha256": "5e8146a64fab2683ea447aaa7d0de0b1d717539b4cdabd1fedd4a510e4be0d1e"
+    },
+    "pcre2": {
+      "version": "10.50",
+      "url": "https://ghcr.io/v2/homebrew/core/pcre2/blobs/sha256:502f474e64361a467974dfed30cb604170c147eb13be8e046412a7a0bdb18be4",
+      "sha256": "502f474e64361a467974dfed30cb604170c147eb13be8e046412a7a0bdb18be4"
+    },
+    "rubberband": {
+      "version": "4.0.0",
+      "url": "https://ghcr.io/v2/homebrew/core/rubberband/blobs/sha256:65ba1e050a7368f043369932bfc493de4f33f9dda9f6863250960559b5bdf1d8",
+      "sha256": "65ba1e050a7368f043369932bfc493de4f33f9dda9f6863250960559b5bdf1d8"
+    },
+    "shaderc": {
+      "version": "2026.5",
+      "url": "https://ghcr.io/v2/homebrew/core/shaderc/blobs/sha256:4779bec027f8999f8809b0b5e9ffef6f9828e732edf3f3dc9e175db6a55a237a",
+      "sha256": "4779bec027f8999f8809b0b5e9ffef6f9828e732edf3f3dc9e175db6a55a237a"
+    },
+    "svt-av1": {
+      "version": "4.3.0",
+      "url": "https://ghcr.io/v2/homebrew/core/svt-av1/blobs/sha256:8e980b08d0073e24fcd7ce255745020719396cc96f6ce83dee146722e210a5e2",
+      "sha256": "8e980b08d0073e24fcd7ce255745020719396cc96f6ce83dee146722e210a5e2"
+    },
+    "uchardet": {
+      "version": "0.0.8",
+      "url": "https://ghcr.io/v2/homebrew/core/uchardet/blobs/sha256:9c7726503e9063cc35716cd81cd22ebb8dbe34aec0922bd02d90b5a435940476",
+      "sha256": "9c7726503e9063cc35716cd81cd22ebb8dbe34aec0922bd02d90b5a435940476"
+    },
+    "vulkan-loader": {
+      "version": "1.4.370.0",
+      "url": "https://ghcr.io/v2/homebrew/core/vulkan-loader/blobs/sha256:5aeafe9494d46958e92cadea2e964f6072d484498dcd3631815901985de8847d",
+      "sha256": "5aeafe9494d46958e92cadea2e964f6072d484498dcd3631815901985de8847d"
+    },
+    "x264": {
+      "version": "r3222",
+      "url": "https://ghcr.io/v2/homebrew/core/x264/blobs/sha256:b631667b5ad55c6c3ae383484f658c5b4ba14da8a2fbb1d537975695852529ca",
+      "sha256": "b631667b5ad55c6c3ae383484f658c5b4ba14da8a2fbb1d537975695852529ca"
+    },
+    "x265": {
+      "version": "4.4",
+      "url": "https://ghcr.io/v2/homebrew/core/x265/blobs/sha256:5e6cf8ee46f344d17fcfb1a2d5c5ac80b08e109d4b02f4965f8b5257175df5be",
+      "sha256": "5e6cf8ee46f344d17fcfb1a2d5c5ac80b08e109d4b02f4965f8b5257175df5be"
+    },
+    "xz": {
+      "version": "5.8.5",
+      "url": "https://ghcr.io/v2/homebrew/core/xz/blobs/sha256:58830f1135725271937d2a70246d6dfc63dc87212a55d0722709798f9a12686a",
+      "sha256": "58830f1135725271937d2a70246d6dfc63dc87212a55d0722709798f9a12686a"
+    },
+    "zimg": {
+      "version": "3.0.6",
+      "url": "https://ghcr.io/v2/homebrew/core/zimg/blobs/sha256:2beb74e61904dd631d9dfc8e43ae710572041e93058d759b77c37b20c6a9a431",
+      "sha256": "2beb74e61904dd631d9dfc8e43ae710572041e93058d759b77c37b20c6a9a431"
+    },
+    "zstd": {
+      "version": "1.6.0",
+      "url": "https://ghcr.io/v2/homebrew/core/zstd/blobs/sha256:406c93bb4ed7d09e857ba4d00e30fb72c2f6e7d610bd5e888a498b9269c957c4",
+      "sha256": "406c93bb4ed7d09e857ba4d00e30fb72c2f6e7d610bd5e888a498b9269c957c4"
+    }
+  }
+}

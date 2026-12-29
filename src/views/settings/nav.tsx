@@ -3003,6 +3003,12 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
+    label: "Edition",
+    section: "updates",
+    anchorTitle: "Edition",
+    keywords: ["edition", "swift", "react", "native app", "new mac app", "switch app"],
+  },
+  {
     label: "Backup & restore",
     section: "updates",
     anchorTitle: "Backup & restore",

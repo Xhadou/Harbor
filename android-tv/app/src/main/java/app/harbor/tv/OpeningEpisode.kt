@@ -3,13 +3,16 @@ package app.harbor.tv
 /** Where a show's page opens: the episode, and whether it is one to carry on with rather than start. */
 internal data class Opening(val episode: Video, val resume: Boolean)
 
+/** When it came or comes out, by its time or its day alone; 0 where nobody has said. */
+internal val Video.outAt: Long
+    get() {
+        val r = released ?: return 0L
+        return isoMs(r).takeIf { it > 0 }
+            ?: runCatching { java.time.LocalDate.parse(r.take(10)).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() }.getOrDefault(0L)
+    }
+
 /** Out by now; an episode without a date counts as out. */
-private fun Video.out(now: Long): Boolean {
-    val r = released ?: return true
-    val at = isoMs(r).takeIf { it > 0 }
-        ?: runCatching { java.time.LocalDate.parse(r.take(10)).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() }.getOrDefault(0L)
-    return at <= now
-}
+private fun Video.out(now: Long): Boolean = outAt <= now
 
 /**
  * The episode a show's page opens on, of its `episodes` in order: the one `asked` for (a card or a

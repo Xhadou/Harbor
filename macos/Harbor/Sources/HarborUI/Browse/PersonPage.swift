@@ -1,0 +1,316 @@
+import HarborKit
+import Observation
+import SwiftUI
+
+/// A person's page (person.tsx): who they are over a blurred still of their work, then what they
+/// are known for, who they work with, and everything they did.
+struct PersonScreen: View {
+    let model: AppModel
+    let session: BrowseSession
+    let active: Bool
+    @State private var person: PersonModel
+    @State private var nav = CardNav()
+    @State private var wholeBio = false
+    /// The award whose wins are shown.
+    @State private var opened: String?
+    @FocusState private var focused: Bool
+
+    init(model: AppModel, session: BrowseSession, ref: PersonRef, active: Bool) {
+        self.model = model; self.session = session; self.active = active
+        _person = State(initialValue: PersonModel(ref))
+    }
+
+    var body: some View {
+        UnderPage(model: model, nav: nav, active: active, focused: $focused, lines: { [person] in lines(person) }) { sizes in
+            head(sizes)
+            switch person.state {
+            case .loading:
+                VStack(alignment: .leading, spacing: 44) { ForEach(0..<2, id: \.self) { _ in RowPlaceholder(cell: sizes.poster, picture: sizes.poster * 1.5) } }.transition(.opacity)
+            case .missing: PageNote(symbol: "person", title: tr("No filmography on record."), text: person.ref.name)
+            case .failed(let why): FailureNote(why: why, model: model) { Task { await person.load(session) } }
+            case .ready: rows(sizes).transition(.opacity)
+            }
+        }
+        .task { await person.load(session) }
+        .onAppear {
+            nav.onDwell = { [person, session] id in
+                let row = switch id.row {
+                case "known": person.knownFor
+                case "best": person.best
+                default: person.work.first { $0.group.rawValue == id.row }?.credits ?? .init()
+                }
+                if let t = row.items.first(where: { $0.id == id.item }) { session.rested(on: t) }
+            }
+        }
+    }
+
+    private func lines(_ p: PersonModel) -> [CardNav.Line] {
+        [.init(row: "facts", items: (p.rank == nil ? [] : ["rank"]) + p.facts.filter { $0.site != nil }.map(\.id)), .init(row: "awards", items: p.awards.map(\.id)), .init(row: "known", items: p.knownFor.items.map(\.id)), .init(row: "best", items: p.best.items.map(\.id)), .init(row: "others", items: p.others.map(\.id))]
+            + p.work.map { .init(row: $0.group.rawValue, items: $0.credits.items.map(\.id)) }
+    }
+
+    // MARK: Who
+
+    private func head(_ sizes: CardSizes) -> some View {
+        let narrow = sizes.available < 900
+        return HStack(alignment: .top, spacing: narrow ? 28 : 40) {
+            PersonPicture(name: person.ref.name, photo: person.page?.photo ?? person.ref.photo, width: narrow ? 170 : 220, height: narrow ? 255 : 330)
+                .clipShape(.rect(cornerRadius: Theme.panelRadius))
+                .shadow(color: .black.opacity(0.5), radius: 24, y: 14)
+                .panelMenu {
+                    if let photo = person.page?.photo ?? person.ref.photo { PictureMenuItems(model: model, picture: photo, name: person.ref.name) } else { PageMenu(model: model) }
+                }
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    Text(person.page?.department.map(Departments.shown) ?? person.ref.note ?? " ")
+                    if let r = person.rank {
+                        Text("·").transition(.opacity)
+                        PersonFactLink(id: CardID(row: "facts", item: "rank"), nav: nav, text: tr("Top {n}", ["n": r]), hint: tr("Open Top 100 {dept}", ["dept": person.page?.department.map(Departments.shown) ?? tr("Actors")]), bright: true, action: openRanks).transition(.opacity)
+                    }
+                }
+                .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted)
+                Text(person.ref.name).font(.system(size: narrow ? 38 : 48, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.7).padding(.top, 6)
+                FlowLine(spacing: 7) {
+                    ForEach(person.facts) { f in
+                        HStack(spacing: 7) {
+                            if f.id != person.facts.first?.id { Text(verbatim: "·") }
+                            if let site = f.site { PersonFactLink(id: CardID(row: "facts", item: f.id), nav: nav, text: f.text, hint: f.hint ?? "") { NSWorkspace.shared.open(site) } } else { Text(f.text) }
+                        }
+                    }
+                }
+                .font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.top, 8).frame(minHeight: 24, alignment: .top)
+                .id("facts")
+                if !person.awards.isEmpty { honours.padding(.top, 14).transition(.opacity) }
+                if !person.bio.isEmpty { story.padding(.top, 14) }
+                if person.state == .loading {
+                    VStack(alignment: .leading, spacing: 12) { ForEach([520, 560, 480, 300], id: \.self) { Bar(width: narrow ? $0 * 0.7 : $0, height: 11) } }.padding(.top, 20)
+                }
+            }
+            .frame(maxWidth: 760, alignment: .leading)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Theme.pageInset)
+        .padding(.top, 84)
+        .padding(.bottom, 44)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .top) {
+            ZStack {
+                if let art = person.page?.backdrop {
+                    RemoteImage(art, width: 640, height: 360)
+                        .frame(maxWidth: .infinity).frame(height: 560)
+                        .blur(radius: 40)
+                        .opacity(0.34)
+                        .transition(.opacity)
+                }
+                LinearGradient(colors: [Theme.canvas.opacity(0.2), Theme.canvas.opacity(0.65), Theme.canvas], startPoint: .top, endPoint: .bottom)
+            }
+            .frame(height: 560)
+            .clipped()
+            .underSidebar()
+        }
+    }
+
+    /// The hundred most popular of their trade.
+    private func openRanks() {
+        let ranks = session.ranks
+        ranks.source = .tmdb; ranks.filter = PeopleFilter()
+        ranks.department = person.page?.department.flatMap(PeopleDepartment.init) ?? .acting
+        model.open(.people, from: nil)
+    }
+
+    /// What they won, by award (award-laurel-strip.tsx); one opens to its years.
+    private var honours: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 10) {
+                ForEach(person.awards) { a in
+                    CardButton(id: CardID(row: "awards", item: a.id), nav: nav, press: { _ in opened = a.id }) { lit in HonourChip(award: a, lit: lit) }
+                        .panelPopover(isPresented: Binding(get: { opened == a.id }, set: { if !$0 { opened = nil } })) {
+                            HonourList(award: a, person: person.ref.name, open: { t in opened = nil; model.open(t) }, whole: { opened = nil; model.open(.award(a.award)) })
+                                .presentationBackground(Theme.elevated)
+                        }
+                }
+            }
+            .padding(.vertical, 8)
+        }
+        .scrollIndicators(.never)
+        .scrollClipDisabled()
+        .id("awards")
+    }
+
+    /// Titles named in it that are theirs open from it.
+    private var story: some View {
+        var text = AttributedString()
+        for (i, part) in person.bio.enumerated() {
+            var s = AttributedString(part.text)
+            if part.credit != nil { s.link = URL(string: "harbor-bio:\(i)"); s.foregroundColor = Theme.ink; s.font = .system(size: 15, weight: .medium) }
+            text += s
+        }
+        let long = person.bio.reduce(0) { $0 + $1.text.count } > 420
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(text)
+                .font(Typeface.lead).lineSpacing(3)
+                .foregroundStyle(Theme.ink.opacity(0.8))
+                .tint(Theme.ink).textSelection(.enabled)
+                .lineLimit(wholeBio ? nil : 5)
+                .fixedSize(horizontal: false, vertical: true)
+                .environment(\.openURL, OpenURLAction { url in
+                    if let i = Int(url.absoluteString.dropFirst("harbor-bio:".count)), person.bio.indices.contains(i), let c = person.bio[i].credit { model.open(TitleRef(c.meta)) }
+                    return .handled
+                })
+            if long {
+                Button(wholeBio ? tr("Show less") : tr("Show more")) { withAnimation(Motion.quick) { wholeBio.toggle() } }
+                    .buttonStyle(.plain).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted)
+            }
+        }
+    }
+
+    // MARK: What they did
+
+    @ViewBuilder private func rows(_ sizes: CardSizes) -> some View {
+        VStack(alignment: .leading, spacing: 40) {
+            row("known", tr("Known For"), person.knownFor, sizes, first: true)
+            row("best", tr("Top Performances"), person.best, sizes, captions: person.bestWords)
+            if !person.others.isEmpty {
+                VStack(alignment: .leading, spacing: CardSizes.headGap) {
+                    RowHeading(title: tr("Often works with"))
+                    Strip(row: "others", items: person.others, nav: nav, cell: sizes.person, height: sizes.people, spacing: 20) { p, rect in
+                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo) })
+                    } card: { p, _, lit in PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit) }
+                }
+                .id("others")
+                .transition(.opacity)
+            }
+            if person.counts.total > 0 {
+                filmographyHead
+                if person.work.allSatisfy(\.credits.items.isEmpty) {
+                    PageNote(symbol: "star", title: tr("No titles clear that rating."), text: tr("Pick a lower one to see more."))
+                }
+                ForEach(person.work, id: \.group) { g in
+                    row(g.group.rawValue, "\(Words.current.text(g.group.title)) · \(g.credits.items.count)", g.credits, sizes)
+                }
+            } else if person.knownFor.items.isEmpty {
+                PageNote(symbol: "film.stack", title: tr("No filmography on record."), text: tr("TMDB lists nothing for them yet."))
+            }
+        }
+    }
+
+    @ViewBuilder private func row(_ id: String, _ title: String, _ c: PersonModel.Credits, _ sizes: CardSizes, first: Bool = false, captions: [String: String]? = nil) -> some View {
+        if !c.items.isEmpty {
+            TitleRow(model: model, session: session, nav: nav, row: id, title: title, items: c.items, sizes: sizes, first: first, captions: captions ?? c.roles)
+        }
+    }
+
+    private var filmographyHead: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(tr("Filmography")).font(Typeface.title).foregroundStyle(Theme.ink)
+                if let s = person.seen { Text(tr("Seen {n} of {total} films", ["n": s.seen, "total": s.of])).font(Typeface.body).foregroundStyle(Theme.inkMuted) }
+                HStack(spacing: 8) {
+                    Text(tr("{n} of {total}", ["n": person.counts.shown, "total": person.counts.total])).monospacedDigit().contentTransition(.numericText())
+                    Text(tr("Ratings count from {movie}+ votes, {tv}+ for TV", ["movie": PersonCredit.filmVotes, "tv": PersonCredit.showVotes]))
+                }
+                .font(Typeface.small).foregroundStyle(Theme.inkSubtle).lineLimit(1)
+            }
+            Spacer()
+            ChoiceMenu(title: tr("Any rating"), none: tr("Any rating"), options: [6.0, 7, 7.5, 8].map { ($0, tr("Rated {r}+", ["r": $0.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: Words.current.language)))])) },
+                       value: Binding(get: { person.minRating == 0 ? nil : person.minRating }, set: { v in withAnimation(Motion.quick) { person.minRating = v ?? 0 } }))
+            SortMenu(options: FilmographySort.allCases.map { ($0, SortNames.shown($0.label)) },
+                     value: Binding(get: { person.sort }, set: { v in withAnimation(Motion.quick) { person.sort = v } }))
+        }
+        .padding(.horizontal, Theme.pageInset)
+        .padding(.top, 12)
+        .padding(.bottom, -14)
+    }
+}
+
+/// Words that lead somewhere, among others that don't.
+private struct PersonFactLink: View {
+    let id: CardID
+    let nav: CardNav
+    let text: String
+    let hint: String
+    var bright = false
+    let action: () -> Void
+
+    var body: some View {
+        let on = nav.lit(id).on
+        Button(action: action) {
+            Text(text).underline(on || !bright, color: on ? Theme.ink : Theme.inkSubtle.opacity(0.6)).foregroundStyle(on || bright ? Theme.ink : Theme.inkMuted).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(hint)
+        .reached(nav, id, action)
+        .animation(Motion.quick, value: on)
+    }
+}
+
+private struct HonourChip: View {
+    let award: PersonAward
+    let lit: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            LaurelMark(award: award.award, size: 46)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 5) {
+                    if award.wins > 0 { Text(award.wins == 1 ? tr("{n} win", ["n": 1]) : tr("{n} wins", ["n": award.wins])).foregroundStyle(Theme.ink) }
+                    if award.nominations > 0 {
+                        let n = award.nominations == 1 ? tr("{n} nom", ["n": 1]) : tr("{n} noms", ["n": award.nominations])
+                        Text(award.wins > 0 ? "· " + n : n).foregroundStyle(award.wins > 0 ? Theme.inkSubtle : Theme.ink)
+                    }
+                }
+                .font(.system(size: 12.5, weight: .semibold))
+                Text(Words.current.text(award.award.label)).font(Typeface.small).foregroundStyle(Theme.inkMuted)
+            }
+        }
+        .padding(.leading, 8).padding(.trailing, 18)
+        .frame(height: 56)
+        .background(Theme.elevated, in: .capsule)
+        .lift(lit, width: 170)
+        .fixedSize()
+    }
+}
+
+private struct HonourList: View {
+    let award: PersonAward
+    let person: String
+    let open: (TitleRef) -> Void
+    let whole: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(Words.current.text(award.award.title)).font(Typeface.heading).foregroundStyle(Theme.ink)
+                Spacer()
+                Button(tr("View all"), action: whole).buttonStyle(PillButton())
+            }
+            .padding(16)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(Array(award.entries.enumerated()), id: \.offset) { _, e in
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(verbatim: String(e.year)).monospacedDigit().foregroundStyle(Theme.inkSubtle).frame(width: 38, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 2) {
+                                if let w = e.work, w != person {
+                                    if let id = e.imdb, id.hasPrefix("tt") {
+                                        Button { open(TitleRef(Meta(id: id, type: Awards.namesSeries(e.category) ? "series" : "movie", name: w, poster: "https://images.metahub.space/poster/small/\(id)/img", releaseInfo: String(e.year)))) } label: {
+                                            Text(verbatim: w).fontWeight(.semibold).foregroundStyle(Theme.ink)
+                                        }
+                                        .buttonStyle(.plain)
+                                    } else { Text(verbatim: w).fontWeight(.semibold).foregroundStyle(Theme.ink) }
+                                }
+                                Text(Words.current.text(e.category)).foregroundStyle(Theme.inkMuted)
+                            }
+                            Spacer(minLength: 12)
+                            Text(e.won ? tr("Won") : tr("Nominated")).foregroundStyle(e.won ? Theme.ink : Theme.inkSubtle)
+                        }
+                        .font(Typeface.body)
+                    }
+                }
+                .padding(.horizontal, 16).padding(.bottom, 16)
+            }
+        }
+        .frame(width: 380)
+        .frame(maxHeight: 420)
+    }
+}

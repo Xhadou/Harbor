@@ -236,25 +236,27 @@ function Actions({ u, done }: { u: UpdateState; done: boolean }) {
   );
 }
 
-function Row({ children }: { children: ReactNode }) {
+export function Row({ children }: { children: ReactNode }) {
   return <div className="flex items-center gap-2">{children}</div>;
 }
 
-function Primary({
+export function Primary({
   children,
   onClick,
   busy,
+  fill = "bg-accent",
 }: {
   children: ReactNode;
   onClick: () => void;
   busy?: boolean;
+  fill?: "bg-accent" | "bg-ink";
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 text-[14px] font-semibold text-canvas transition-[filter] hover:brightness-105"
+      className={`flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl ${fill} px-4 text-[14px] font-semibold text-canvas transition-[filter] hover:brightness-105`}
     >
       {busy && <Loader2 size={15} className="animate-spin" />}
       {children}
@@ -262,7 +264,7 @@ function Primary({
   );
 }
 
-function Ghost({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+export function Ghost({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
     <button
       type="button"

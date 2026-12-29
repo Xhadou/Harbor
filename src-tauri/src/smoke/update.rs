@@ -17,7 +17,7 @@ pub(crate) fn start(app: &AppHandle) {
     }
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        let why = match crate::app_update::find(&app, TIMEOUT_MS).await {
+        let why = match crate::app_update::find(&app, TIMEOUT_MS, None).await {
             Ok(None) => "the feed offers nothing newer".to_string(),
             Ok(Some(update)) => {
                 eprintln!("[harbor::smoke] installing {}", update.version);

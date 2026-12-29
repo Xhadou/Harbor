@@ -1,0 +1,74 @@
+{
+ "account": "acct-123",
+ "raw": "t40MdKLVRQK+LL1W9/v06IJOWE2f6HS4z+xUWEQVUAM=",
+ "kid": "LRjSvV7wp4289E0C",
+ "vault": {
+  "context": "acct-123|SYNC1",
+  "payload": {
+   "stremio": {
+    "authKey": "AK-test",
+    "user": {
+     "_id": "u1"
+    }
+   }
+  },
+  "sealed": {
+   "v": 2,
+   "kid": "LRjSvV7wp4289E0C",
+   "iv": "eA/YVMrv1sFRPLS/",
+   "ct": "phLTV+8KCwmIyj+rAnod+Cc59ImK4gHMffnww9xDj9hlcHztFZ//x8YXOi7EoRKuNwKCXcFymfDQyRpF3oVv/GmAoyrJ"
+  }
+ },
+ "packed": {
+  "context": "acct-123|SYNC1|sealed.library",
+  "payload": {
+   "owners": {
+    "items": {
+     "tt1": {
+      "t": 5,
+      "v": {
+       "on": true,
+       "t": 5
+      }
+     }
+    },
+    "gone": {}
+   }
+  },
+  "sealed": {
+   "v": 2,
+   "kid": "LRjSvV7wp4289E0C",
+   "iv": "8aCujVuAN/Wwqdst",
+   "ct": "gHfSTat7EcyBTReLl1nlJq0gZctagu7k9JbxWgU6wIeQIGFrPrlZHxbFOI79BantuV1GahNXvFGt7ulgqOB+IjH+rZUqCAI0e3Jktuky8nvdW50hEJCXFcG0iLaSn3hd5Sr3IIQ5HN/ssCrRIpgkF9WjJYv5NybIr8LzACUEDas="
+  }
+ },
+ "recovery": {
+  "code": "9RS8UNPYVT5AB8E7F4FMG25P",
+  "wrap": {
+   "v": 1,
+   "kid": "LRjSvV7wp4289E0C",
+   "salt": "J03YafywYXAZRNrTPMk0pw==",
+   "iv": "Bh3kmAI7CFI/Uhmg",
+   "ct": "yeLsc/65ZoD07HTEgnL0rOiWFby3EpK1uaibF1qSf/aGs0e38gQvOajE4fIC21h9"
+  }
+ },
+ "link": {
+  "code": "LP6B7XDHP24AJRSJ",
+  "request": {
+   "id": "4FCDKYRPXVLV2QCS",
+   "pub": "BEyRhwq/cdDczsjsFCcXWN1g3lzgzW0N7SZKOd7tggwaZIHpw6vZbuobcBQxTGQwIlWtYBTxxzlBk5m6vkpVJmI=",
+   "name": "Test TV",
+   "at": 1796565725548,
+   "mac": "QKMTxUFPqKBkm1TWyx+IKi9FfFpYvWrM+qcVIWRBHWI="
+  },
+  "pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgB+C1FYRO6mWHnCXKvO1fLA2EdCE/+BUHHV1GxI6YPqShRANCAARMkYcKv3HQ3M7I7BQnF1jdYN5c4M1tDe0mSjne7YIMGmSB6cOr2W7qG3AUMUxkMCJVrWAU8cc5QZOZur5KVSZi",
+  "response": {
+   "id": "4FCDKYRPXVLV2QCS",
+   "pub": "BN3NmPnw8SNsPDLgrWQaAdKNF+VI2R9r6Yb91NstIJtkGuuD16sIOGCoaeqKRSTYzSBntLa3nybyGui61uHIyNU=",
+   "iv": "rus6cigk4RxOwAD/",
+   "ct": "9FerZM5wB2BzvVeYFfsLaDF4zMtyKhRxTGV66bVaMS399qc75JZ6qb0HkLL26Z81",
+   "mac": "uDrZyj2hFBbiNtjcdm3foYpzVtBFdKr3QCJeZ67f28g=",
+   "at": 1796565725551
+  }
+ }
+}

@@ -1,0 +1,4005 @@
+{
+ "m3u": [
+  {
+   "text": "﻿#EXTM3U url-tvg=\"guides/epg.xml, https://b.example.com/two.xml.gz\" x-tvg-url='https://a.example.com/one.xml'\n#EXTINF:-1 tvg-id=\"bbc1.uk\" tvg-name=\"BBC One\" tvg-logo=\"https://img.example.com/bbc1.png\" group-title=\"UK | Entertainment\",BBC One HD\nhttp://host.example.com:8080/live/bbc1.m3u8\n#EXTINF:-1 tvg-id=\"cnn.us\" group-title=\"News, World\" tvg-logo=\"https://img.example.com/a,b.png\",CNN, International\n#EXTVLCOPT:http-user-agent=\"My Agent/1.0\"\n#EXTVLCOPT:http-referrer=https://ref.example.com/\n#EXTVLCOPT:network-caching=1000\nhttp://host.example.com/cnn.ts\n#EXTINF:3600.5 TVG-ID=plain group-title=Bare,Bare values\nhttp://host.example.com/bare.ts|User-Agent=Agent%20Two&Referer=https%3A%2F%2Fr.example.com&Cookie=a%3Db&x=1\n#EXTINF:-1,##### SPORTS #####\nhttp://host.example.com/divider\n#EXTINF:-1,-----\nhttp://host.example.com/dashes\n#EXTGRP:Sticky\n#EXTINF:-1 tvg-chno=\"101\",First sticky\nhttp://host.example.com/s1\n#EXTINF:-1 group-title=\"\",Second sticky\n#KODIPROP:inputstream.adaptive.license_type=clearkey\n#KODIPROP:inputstream.adaptive.license_key=abc=def\nhttp://host.example.com/s2\n\nhttp://host.example.com/no-extinf.ts\n#EXTINF:-1 tvg-name=\"Quoted \"inner\" name\" group-title=\"A\",Odd quotes\nhttp://host.example.com/odd\n#EXTINF:0 tvg-logo=\"\",No comma name\nhttp://host.example.com/nc\n#EXTINF:-1 tvg-id=\"x\" group-title=\"unclosed,Lost title\nhttp://host.example.com/unclosed\n# a comment\n#EXTINF:-1 catchup=\"flussonic\" catchup-days=\"7\",Kanal Ärger ٣ 24\nhttps://cdn.example.com/kanal/index.m3u8?token=abc\n#EXTINF:-1 catchup=\"default\" catchup-source=\"https://c.example.com/a?s=${start}&e={utcend}&d={duration}\",Catch\nhttps://cdn.example.com/catch.m3u8\n",
+   "channels": [
+    {
+     "id": "pl-1::bbc1.uk::0",
+     "tvgId": "bbc1.uk",
+     "name": "BBC One",
+     "logo": "https://img.example.com/bbc1.png",
+     "group": "UK | Entertainment",
+     "url": "http://host.example.com:8080/live/bbc1.m3u8",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "tvg-id",
+       "bbc1.uk"
+      ],
+      [
+       "tvg-name",
+       "BBC One"
+      ],
+      [
+       "tvg-logo",
+       "https://img.example.com/bbc1.png"
+      ],
+      [
+       "group-title",
+       "UK | Entertainment"
+      ]
+     ],
+     "headers": {},
+     "decor": false
+    },
+    {
+     "id": "pl-1::cnn.us::1",
+     "tvgId": "cnn.us",
+     "name": "CNN, International",
+     "logo": "https://img.example.com/a,b.png",
+     "group": "News, World",
+     "url": "http://host.example.com/cnn.ts",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "tvg-id",
+       "cnn.us"
+      ],
+      [
+       "group-title",
+       "News, World"
+      ],
+      [
+       "tvg-logo",
+       "https://img.example.com/a,b.png"
+      ],
+      [
+       "vlcopt-user-agent",
+       "My Agent/1.0"
+      ],
+      [
+       "vlcopt-referrer",
+       "https://ref.example.com/"
+      ]
+     ],
+     "headers": {
+      "User-Agent": "My Agent/1.0",
+      "Referer": "https://ref.example.com/"
+     },
+     "decor": false
+    },
+    {
+     "id": "pl-1::plain::2",
+     "tvgId": "plain",
+     "name": "Bare values",
+     "logo": null,
+     "group": "Bare",
+     "url": "http://host.example.com/bare.ts",
+     "catchupSource": null,
+     "durationSec": 3600.5,
+     "attrs": [
+      [
+       "tvg-id",
+       "plain"
+      ],
+      [
+       "group-title",
+       "Bare"
+      ],
+      [
+       "vlcopt-user-agent",
+       "Agent Two"
+      ],
+      [
+       "vlcopt-referrer",
+       "https://r.example.com"
+      ],
+      [
+       "vlcopt-cookie",
+       "a=b"
+      ]
+     ],
+     "headers": {
+      "User-Agent": "Agent Two",
+      "Referer": "https://r.example.com",
+      "Cookie": "a=b"
+     },
+     "decor": false
+    },
+    {
+     "id": "pl-1::##### SPORTS #####::3",
+     "tvgId": null,
+     "name": "##### SPORTS #####",
+     "logo": null,
+     "group": null,
+     "url": "http://host.example.com/divider",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [],
+     "headers": {},
+     "decor": true
+    },
+    {
+     "id": "pl-1::101::4",
+     "tvgId": "101",
+     "name": "First sticky",
+     "logo": null,
+     "group": "Sticky",
+     "url": "http://host.example.com/s1",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "tvg-chno",
+       "101"
+      ]
+     ],
+     "headers": {},
+     "decor": false
+    },
+    {
+     "id": "pl-1::Second sticky::5",
+     "tvgId": null,
+     "name": "Second sticky",
+     "logo": null,
+     "group": "Sticky",
+     "url": "http://host.example.com/s2",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "group-title",
+       ""
+      ],
+      [
+       "kodiprop-license-type",
+       "clearkey"
+      ],
+      [
+       "kodiprop-license-key",
+       "abc=def"
+      ]
+     ],
+     "headers": {},
+     "decor": false
+    },
+    {
+     "id": "pl-1::http://host.example.com/no-extinf.ts::6",
+     "tvgId": null,
+     "name": "http://host.example.com/no-extinf.ts",
+     "logo": null,
+     "group": "Sticky",
+     "url": "http://host.example.com/no-extinf.ts",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [],
+     "headers": {},
+     "decor": false
+    },
+    {
+     "id": "pl-1::Quoted \"inner\" name::7",
+     "tvgId": null,
+     "name": "Quoted \"inner\" name",
+     "logo": null,
+     "group": "A",
+     "url": "http://host.example.com/odd",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "tvg-name",
+       "Quoted \"inner\" name"
+      ],
+      [
+       "group-title",
+       "A"
+      ]
+     ],
+     "headers": {},
+     "decor": false
+    },
+    {
+     "id": "pl-1::No comma name::8",
+     "tvgId": null,
+     "name": "No comma name",
+     "logo": null,
+     "group": "Sticky",
+     "url": "http://host.example.com/nc",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "tvg-logo",
+       ""
+      ]
+     ],
+     "headers": {},
+     "decor": false
+    },
+    {
+     "id": "pl-1::x::9",
+     "tvgId": "x",
+     "name": "Channel 9",
+     "logo": null,
+     "group": "unclosed,Lost title",
+     "url": "http://host.example.com/unclosed",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "tvg-id",
+       "x"
+      ],
+      [
+       "group-title",
+       "unclosed,Lost title"
+      ]
+     ],
+     "headers": {},
+     "decor": false
+    },
+    {
+     "id": "pl-1::Kanal Ärger ٣ 24::10",
+     "tvgId": null,
+     "name": "Kanal Ärger ٣ 24",
+     "logo": null,
+     "group": "Sticky",
+     "url": "https://cdn.example.com/kanal/index.m3u8?token=abc",
+     "catchupSource": "flussonic",
+     "durationSec": null,
+     "attrs": [
+      [
+       "catchup",
+       "flussonic"
+      ],
+      [
+       "catchup-days",
+       "7"
+      ]
+     ],
+     "headers": {},
+     "decor": false
+    },
+    {
+     "id": "pl-1::Catch::11",
+     "tvgId": null,
+     "name": "Catch",
+     "logo": null,
+     "group": "Sticky",
+     "url": "https://cdn.example.com/catch.m3u8",
+     "catchupSource": "https://c.example.com/a?s=${start}&e={utcend}&d={duration}",
+     "durationSec": null,
+     "attrs": [
+      [
+       "catchup",
+       "default"
+      ],
+      [
+       "catchup-source",
+       "https://c.example.com/a?s=${start}&e={utcend}&d={duration}"
+      ]
+     ],
+     "headers": {},
+     "decor": false
+    }
+   ],
+   "guides": [
+    "https://host.example.com/live/guides/epg.xml",
+    "https://b.example.com/two.xml.gz",
+    "https://a.example.com/one.xml"
+   ],
+   "written": "#EXTM3U url-tvg=\"https://e.example.com/\\\"x\\\".xml\"\n#EXTINF:-1 tvg-id=\"bbc1.uk\" tvg-logo=\"https://img.example.com/bbc1.png\" group-title=\"UK | Entertainment\" tvg-name=\"BBC One\",BBC One\nhttp://host.example.com:8080/live/bbc1.m3u8\n#EXTINF:-1 tvg-id=\"cnn.us\" tvg-logo=\"https://img.example.com/a,b.png\" group-title=\"News, World\",CNN, International\nhttp://host.example.com/cnn.ts\n#EXTINF:3600.5 tvg-id=\"plain\" group-title=\"Bare\",Bare values\nhttp://host.example.com/bare.ts\n#EXTINF:-1,##### SPORTS #####\nhttp://host.example.com/divider\n#EXTINF:-1 tvg-id=\"101\" group-title=\"Sticky\" tvg-chno=\"101\",First sticky\nhttp://host.example.com/s1\n#EXTINF:-1 group-title=\"Sticky\",Second sticky\nhttp://host.example.com/s2\n#EXTINF:-1 group-title=\"Sticky\",http://host.example.com/no-extinf.ts\nhttp://host.example.com/no-extinf.ts\n#EXTINF:-1 group-title=\"A\" tvg-name=\"Quoted \\\"inner\\\" name\",Quoted \"inner\" name\nhttp://host.example.com/odd\n#EXTINF:-1 group-title=\"Sticky\" tvg-logo=\"\",No comma name\nhttp://host.example.com/nc\n#EXTINF:-1 tvg-id=\"x\" group-title=\"unclosed,Lost title\",Channel 9\nhttp://host.example.com/unclosed\n#EXTINF:-1 group-title=\"Sticky\" catchup-source=\"flussonic\" catchup=\"flussonic\" catchup-days=\"7\",Kanal Ärger ٣ 24\nhttps://cdn.example.com/kanal/index.m3u8?token=abc\n#EXTINF:-1 group-title=\"Sticky\" catchup=\"default\" catchup-source=\"https://c.example.com/a?s=${start}&e={utcend}&d={duration}\",Catch\nhttps://cdn.example.com/catch.m3u8\n"
+  },
+  {
+   "text": "#EXTINF:-1,Only one\r\n\r\n  http://a.example.com/1  \r\n#EXTINF:-1\r\nhttp://a.example.com/2\r#EXTINF:-1 a=1 a=2 b,Three\rhttp://a.example.com/3",
+   "channels": [
+    {
+     "id": "pl-1::Only one::0",
+     "tvgId": null,
+     "name": "Only one",
+     "logo": null,
+     "group": null,
+     "url": "http://a.example.com/1",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [],
+     "headers": {},
+     "decor": false
+    },
+    {
+     "id": "pl-1::ch-1::1",
+     "tvgId": null,
+     "name": "Channel 1",
+     "logo": null,
+     "group": null,
+     "url": "http://a.example.com/2",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [],
+     "headers": {},
+     "decor": false
+    },
+    {
+     "id": "pl-1::Three::2",
+     "tvgId": null,
+     "name": "Three",
+     "logo": null,
+     "group": null,
+     "url": "http://a.example.com/3",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "a",
+       "2"
+      ]
+     ],
+     "headers": {},
+     "decor": false
+    }
+   ],
+   "guides": [],
+   "written": "#EXTM3U url-tvg=\"https://e.example.com/\\\"x\\\".xml\"\n#EXTINF:-1,Only one\nhttp://a.example.com/1\n#EXTINF:-1,Channel 1\nhttp://a.example.com/2\n#EXTINF:-1,Three\nhttp://a.example.com/3\n"
+  },
+  {
+   "text": "#EXTM3U tvg-url=\"file:///tmp/epg.xml\"\n#EXTINF:-1 group=\"Second key\" logo=\"https://l.example.com/x.png\",قناة الجزيرة\nrtmp://a.example.com/live",
+   "channels": [
+    {
+     "id": "pl-1::قناة الجزيرة::0",
+     "tvgId": null,
+     "name": "قناة الجزيرة",
+     "logo": "https://l.example.com/x.png",
+     "group": "Second key",
+     "url": "rtmp://a.example.com/live",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "group",
+       "Second key"
+      ],
+      [
+       "logo",
+       "https://l.example.com/x.png"
+      ]
+     ],
+     "headers": {},
+     "decor": false
+    }
+   ],
+   "guides": [],
+   "written": "#EXTM3U url-tvg=\"https://e.example.com/\\\"x\\\".xml\"\n#EXTINF:-1 tvg-logo=\"https://l.example.com/x.png\" group-title=\"Second key\",قناة الجزيرة\nrtmp://a.example.com/live\n"
+  },
+  {
+   "text": "",
+   "channels": [],
+   "guides": [],
+   "written": "#EXTM3U url-tvg=\"https://e.example.com/\\\"x\\\".xml\"\n"
+  },
+  {
+   "text": "#EXTM3U\n",
+   "channels": [],
+   "guides": [],
+   "written": "#EXTM3U url-tvg=\"https://e.example.com/\\\"x\\\".xml\"\n"
+  }
+ ],
+ "fileNames": [
+  [
+   "My list!",
+   "My-list-2026-12-23.m3u"
+  ],
+  [
+   " --ä-- ",
+   "playlist-2026-12-23.m3u"
+  ],
+  [
+   "",
+   "playlist-2026-12-23.m3u"
+  ],
+  [
+   "a b/c",
+   "a-b-c-2026-12-23.m3u"
+  ]
+ ],
+ "dividers": [
+  [
+   "#### UK ####",
+   true
+  ],
+  [
+   "=== News ===",
+   true
+  ],
+  [
+   "<<< A >>>",
+   true
+  ],
+  [
+   "▶ Films ◀",
+   true
+  ],
+  [
+   "─── x ───",
+   true
+  ],
+  [
+   "...more...",
+   true
+  ],
+  [
+   "*****",
+   true
+  ],
+  [
+   "BBC One",
+   false
+  ],
+  [
+   "24/7 Friends",
+   false
+  ],
+  [
+   "★★★ VIP ★★★",
+   false
+  ],
+  [
+   "|||||a",
+   true
+  ],
+  [
+   "A+E",
+   false
+  ],
+  [
+   "¡¡¡¡Hola",
+   false
+  ],
+  [
+   "【】【】x",
+   true
+  ],
+  [
+   "a",
+   false
+  ],
+  [
+   "+-+-+-+",
+   true
+  ],
+  [
+   "ESPN+ ****",
+   false
+  ],
+  [
+   "Ñandú",
+   false
+  ],
+  [
+   "🇫🇷🇫🇷🇫🇷",
+   false
+  ]
+ ],
+ "derived": [
+  [
+   "http://h.example.com:80/get.php?username=a+b&password=p%26q&type=m3u_plus",
+   [
+    "http://h.example.com/xmltv.php?username=a+b&password=p%26q",
+    "http://h.example.com/get.php?username=a+b&password=p%26q&type=epg"
+   ]
+  ],
+  [
+   "https://h.example.com:8443/player_api.php?username=u&password=p",
+   [
+    "https://h.example.com:8443/xmltv.php?username=u&password=p",
+    "https://h.example.com:8443/get.php?username=u&password=p&type=epg"
+   ]
+  ],
+  [
+   "https://h.example.com/list.m3u?username=u&password=p",
+   []
+  ],
+  [
+   "not a url",
+   []
+  ],
+  [
+   "http://H.Example.com/get.php?username=u",
+   []
+  ]
+ ],
+ "shapes": [
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "https://h.example.com/x.m3u"
+   },
+   {
+    "kind": "m3u",
+    "url": "https://h.example.com/x.m3u",
+    "middleware": false
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "https://h.example.com/iptv/thing"
+   },
+   {
+    "kind": "m3u",
+    "url": "https://h.example.com/iptv/thing",
+    "middleware": true
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "https://h.example.com"
+   },
+   {
+    "kind": "m3u",
+    "url": "https://h.example.com",
+    "middleware": true
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "https://h.example.com/?a=1"
+   },
+   {
+    "kind": "m3u",
+    "url": "https://h.example.com/?a=1",
+    "middleware": false
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "https://h.example.com/playlist.m3u8"
+   },
+   {
+    "kind": "m3u",
+    "url": "https://h.example.com/playlist.m3u8",
+    "middleware": false
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "https://h.example.com/playlists/1"
+   },
+   {
+    "kind": "m3u",
+    "url": "https://h.example.com/playlists/1",
+    "middleware": false
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "file:///etc/passwd"
+   },
+   {
+    "kind": "invalid",
+    "reason": "That does not look like a playlist URL. Use an http(s) M3U link or Xtream server."
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "javascript:alert(1)"
+   },
+   {
+    "kind": "invalid",
+    "reason": "That does not look like a playlist URL. Use an http(s) M3U link or Xtream server."
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": ""
+   },
+   {
+    "kind": "invalid",
+    "reason": "Playlist source has no URL."
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": " http://h.example.com:8080/get.php?username=u&password=p&type=m3u "
+   },
+   {
+    "kind": "xtream",
+    "creds": {
+     "base": "http://h.example.com:8080",
+     "username": "u",
+     "password": "p"
+    }
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "x",
+    "kind": "xtream",
+    "xtream": {
+     "server": "http://h.example.com:8080/",
+     "username": " u ",
+     "password": "p"
+    }
+   },
+   {
+    "kind": "xtream",
+    "creds": {
+     "base": "http://h.example.com:8080",
+     "username": "u",
+     "password": "p"
+    }
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "x",
+    "kind": "xtream",
+    "xtream": {
+     "server": "h.example.com",
+     "username": "u",
+     "password": "p"
+    }
+   },
+   {
+    "kind": "invalid",
+    "reason": "Xtream credentials are incomplete. Check the server URL, username, and password."
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "",
+    "epgUrl": " https://e.example.com/x.xml ",
+    "kind": "epg"
+   },
+   {
+    "kind": "epg",
+    "url": "https://e.example.com/x.xml"
+   }
+  ],
+  [
+   {
+    "id": "a",
+    "name": "A",
+    "url": "",
+    "kind": "epg"
+   },
+   {
+    "kind": "invalid",
+    "reason": "EPG source has no URL."
+   }
+  ]
+ ],
+ "entries": [
+  [
+   {
+    "name": "N",
+    "kind": "m3u",
+    "url": "https://h.example.com/x.m3u",
+    "epgUrl": "",
+    "xtream": {
+     "server": "",
+     "username": "",
+     "password": ""
+    }
+   },
+   {
+    "id": "pl-9",
+    "name": "N",
+    "url": "https://h.example.com/x.m3u",
+    "kind": "m3u"
+   }
+  ],
+  [
+   {
+    "name": "N",
+    "kind": "m3u",
+    "url": "https://h.example.com/x.m3u",
+    "epgUrl": "https://h.example.com/e.xml",
+    "xtream": {
+     "server": "",
+     "username": "",
+     "password": ""
+    }
+   },
+   {
+    "id": "pl-9",
+    "name": "N",
+    "url": "https://h.example.com/x.m3u",
+    "epgUrl": "https://h.example.com/e.xml",
+    "kind": "m3u"
+   }
+  ],
+  [
+   {
+    "name": "N",
+    "kind": "epg",
+    "url": "",
+    "epgUrl": "https://h.example.com/e.xml",
+    "xtream": {
+     "server": "",
+     "username": "",
+     "password": ""
+    }
+   },
+   {
+    "id": "pl-9",
+    "name": "N",
+    "url": "",
+    "epgUrl": "https://h.example.com/e.xml",
+    "kind": "epg"
+   }
+  ],
+  [
+   {
+    "name": "N",
+    "kind": "xtream",
+    "url": "",
+    "epgUrl": "",
+    "xtream": {
+     "server": "http://h.example.com:8080//",
+     "username": "a b",
+     "password": "p&q/ü!"
+    }
+   },
+   {
+    "id": "pl-9",
+    "name": "N",
+    "url": "http://h.example.com:8080/get.php?username=a%20b&password=p%26q%2F%C3%BC!&type=m3u_plus&output=ts",
+    "epgUrl": "http://h.example.com:8080/xmltv.php?username=a%20b&password=p%26q%2F%C3%BC!",
+    "kind": "xtream",
+    "xtream": {
+     "server": "http://h.example.com:8080",
+     "username": "a b",
+     "password": "p&q/ü!"
+    }
+   }
+  ]
+ ],
+ "catchup": [
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com/a.ts",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": []
+   },
+   null,
+   null,
+   null
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com:8080/live/us%20er/pa/123.ts",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": []
+   },
+   "xtream",
+   "http://h.example.com:8080/timeshift/us%20er/pa/96/2026-12-22:03-04/123.ts",
+   "http://h.example.com:8080/timeshift/us%20er/pa/1/2026-12-22:03-04/123.ts"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com/user/pass/77.m3u8?x=1",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": []
+   },
+   "xtream",
+   "http://h.example.com/timeshift/user/pass/96/2026-12-22:03-04/77.ts",
+   "http://h.example.com/timeshift/user/pass/1/2026-12-22:03-04/77.ts"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com/user/pass/77.m3u8",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "xc"
+     ]
+    ]
+   },
+   "xtream",
+   "http://h.example.com/timeshift/user/pass/96/2026-12-22:03-04/77.ts",
+   "http://h.example.com/timeshift/user/pass/1/2026-12-22:03-04/77.ts"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com/a.ts",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "xtream"
+     ]
+    ]
+   },
+   "xtream",
+   null,
+   null
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "https://f.example.com/ch/index.m3u8?token=1",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "flussonic"
+     ]
+    ]
+   },
+   "flussonic",
+   "https://f.example.com/ch/index-1797908645-5730.m3u8?token=1",
+   "https://f.example.com/ch/index-1797908645-60.m3u8?token=1"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "https://f.example.com/ch/mpegts",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup-type",
+      "fs"
+     ]
+    ]
+   },
+   "flussonic",
+   "https://f.example.com/ch/mpegts/archive-1797908645-5730.ts",
+   "https://f.example.com/ch/mpegts/archive-1797908645-60.ts"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "https://f.example.com/ch/mono.m3u8",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "FS"
+     ]
+    ]
+   },
+   "flussonic",
+   "https://f.example.com/ch/index-1797908645-5730.m3u8",
+   "https://f.example.com/ch/index-1797908645-60.m3u8"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "https://f.example.com/ch/video.mpd",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "flussonic"
+     ]
+    ]
+   },
+   "flussonic",
+   "https://f.example.com/ch/video-1797908645-5730.mpd",
+   "https://f.example.com/ch/video-1797908645-60.mpd"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com/a.ts",
+    "catchupSource": "?utc={utc}&end=${end}&o={offset}&m={duration-minutes}&z={unknown}",
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "append"
+     ]
+    ]
+   },
+   "append",
+   "http://h.example.com/a.tsutc=1797908645&end=1797914375&o=32155&m=96&z={unknown}",
+   "http://h.example.com/a.tsutc=1797908645&end=1797908646&o=32155&m=1&z={unknown}"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com/a.ts?t=1",
+    "catchupSource": "utc=${start}",
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "append"
+     ]
+    ]
+   },
+   "append",
+   "http://h.example.com/a.ts?t=1&utc=1797908645",
+   "http://h.example.com/a.ts?t=1&utc=1797908645"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com/a.ts",
+    "catchupSource": "https://c.example.com/${start:Y-m-d}/{utc:H-M-S}/{Start}.ts?n={now}&l=${lutc}&d=${dur}",
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "default"
+     ]
+    ]
+   },
+   "default",
+   "https://c.example.com/2026-12-22/03-04-05/1797908645.ts?n=1797940800&l=1797940800&d=5730",
+   "https://c.example.com/2026-12-22/03-04-05/1797908645.ts?n=1797940800&l=1797940800&d=60"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com/a.ts",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "shift"
+     ]
+    ]
+   },
+   "shift",
+   "http://h.example.com/a.ts?utc=1797908645&lutc=1797940800",
+   "http://h.example.com/a.ts?utc=1797908645&lutc=1797940800"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com/a.ts?t=1",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "timeshift"
+     ]
+    ]
+   },
+   "shift",
+   "http://h.example.com/a.ts?t=1&utc=1797908645&lutc=1797940800",
+   "http://h.example.com/a.ts?t=1&utc=1797908645&lutc=1797940800"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com/a.ts",
+    "catchupSource": "append",
+    "durationSec": null,
+    "attrs": []
+   },
+   "default",
+   "http://h.example.com/a.ts?append",
+   "http://h.example.com/a.ts?append"
+  ],
+  [
+   {
+    "id": "s::x::0",
+    "tvgId": null,
+    "name": "X",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com/a.ts",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "weird"
+     ]
+    ]
+   },
+   null,
+   null,
+   null
+  ]
+ ],
+ "catchupTimes": {
+  "start": 1797908645000,
+  "end": 1797914375000,
+  "now": 1797940800000
+ },
+ "groups": [
+  [
+   "UK | Sports",
+   100,
+   60,
+   "GB",
+   "Sports"
+  ],
+  [
+   "US | NEWS",
+   0,
+   100,
+   "US",
+   "NEWS"
+  ],
+  [
+   "USA Entertainment",
+   0,
+   100,
+   "US",
+   "Entertainment"
+  ],
+  [
+   "FR: Cinéma",
+   60,
+   0,
+   "FR",
+   "Cinéma"
+  ],
+  [
+   "🇩🇪 Germany",
+   0,
+   0,
+   "DE",
+   "🇩🇪 Germany"
+  ],
+  [
+   "🇫🇷 France TV",
+   0,
+   0,
+   "FR",
+   "🇫🇷 France TV"
+  ],
+  [
+   "Sports",
+   5,
+   5,
+   null,
+   "Sports"
+  ],
+  [
+   "news",
+   5,
+   5,
+   null,
+   "news"
+  ],
+  [
+   "Kids",
+   5,
+   5,
+   null,
+   "Kids"
+  ],
+  [
+   "Zebra",
+   0,
+   0,
+   null,
+   "Zebra"
+  ],
+  [
+   "AR | قنوات",
+   0,
+   0,
+   "ARABIC",
+   "قنوات"
+  ],
+  [
+   "ARG Futbol",
+   0,
+   0,
+   "AR",
+   "Futbol"
+  ],
+  [
+   "EX-YU",
+   0,
+   0,
+   "EXYU",
+   "EX-YU"
+  ],
+  [
+   "ex yu",
+   0,
+   0,
+   "EXYU",
+   "ex yu"
+  ],
+  [
+   "Latino",
+   0,
+   0,
+   "LATINO",
+   "Latino"
+  ],
+  [
+   "UK",
+   100,
+   60,
+   "GB",
+   "UK"
+  ],
+  [
+   "[UK] Kids",
+   100,
+   60,
+   "GB",
+   "Kids"
+  ],
+  [
+   "Movies",
+   5,
+   5,
+   null,
+   "Movies"
+  ],
+  [
+   "ESP - Deportes",
+   0,
+   0,
+   "ES",
+   "- Deportes"
+  ],
+  [
+   "Türkiye",
+   0,
+   0,
+   null,
+   "Türkiye"
+  ],
+  [
+   "24/7 Shows",
+   0,
+   0,
+   null,
+   "24/7 Shows"
+  ],
+  [
+   "PT/BR",
+   0,
+   0,
+   "PT",
+   "BR"
+  ],
+  [
+   "IN | HINDI",
+   0,
+   0,
+   "IN",
+   "HINDI"
+  ],
+  [
+   "documentary",
+   5,
+   5,
+   null,
+   "documentary"
+  ],
+  [
+   "|UK| Music",
+   100,
+   60,
+   "GB",
+   "Music"
+  ],
+  [
+   "UK: ",
+   100,
+   60,
+   "GB",
+   "UK:"
+  ],
+  [
+   "(US) Local",
+   0,
+   100,
+   "US",
+   "Local"
+  ],
+  [
+   "English Movies",
+   100,
+   60,
+   null,
+   "English Movies"
+  ],
+  [
+   "NORDIC > SE",
+   0,
+   0,
+   "NORDIC",
+   "SE"
+  ],
+  [
+   "- - -",
+   0,
+   0,
+   null,
+   "- - -"
+  ],
+  [
+   "éclair",
+   0,
+   0,
+   null,
+   "éclair"
+  ],
+  [
+   "Eclair",
+   0,
+   0,
+   null,
+   "Eclair"
+  ],
+  [
+   "eclipse",
+   0,
+   0,
+   null,
+   "eclipse"
+  ],
+  [
+   "a",
+   0,
+   0,
+   null,
+   "a"
+  ],
+  [
+   "B",
+   0,
+   0,
+   null,
+   "B"
+  ],
+  [
+   "Été",
+   0,
+   0,
+   null,
+   "Été"
+  ],
+  [
+   "_under",
+   0,
+   0,
+   null,
+   "_under"
+  ],
+  [
+   "1st",
+   0,
+   0,
+   null,
+   "1st"
+  ],
+  [
+   "10th",
+   0,
+   0,
+   null,
+   "10th"
+  ],
+  [
+   "2nd",
+   0,
+   0,
+   null,
+   "2nd"
+  ]
+ ],
+ "sortedGroups": [
+  [
+   "GB",
+   [
+    "French",
+    "German"
+   ],
+   [
+    "[UK] Kids",
+    "|UK| Music",
+    "English Movies",
+    "UK",
+    "UK | Sports",
+    "UK: ",
+    "FR: Cinéma",
+    "documentary",
+    "Kids",
+    "Movies",
+    "news",
+    "Sports",
+    "_under",
+    "- - -",
+    "(US) Local",
+    "🇩🇪 Germany",
+    "🇫🇷 France TV",
+    "10th",
+    "1st",
+    "24/7 Shows",
+    "2nd",
+    "a",
+    "AR | قنوات",
+    "ARG Futbol",
+    "B",
+    "Eclair",
+    "éclair",
+    "eclipse",
+    "ESP - Deportes",
+    "Été",
+    "ex yu",
+    "EX-YU",
+    "IN | HINDI",
+    "Latino",
+    "NORDIC > SE",
+    "PT/BR",
+    "Türkiye",
+    "US | NEWS",
+    "USA Entertainment",
+    "Zebra"
+   ]
+  ],
+  [
+   "US",
+   [
+    "English"
+   ],
+   [
+    "(US) Local",
+    "US | NEWS",
+    "USA Entertainment",
+    "[UK] Kids",
+    "|UK| Music",
+    "English Movies",
+    "UK",
+    "UK | Sports",
+    "UK: ",
+    "documentary",
+    "Kids",
+    "Movies",
+    "news",
+    "Sports",
+    "_under",
+    "- - -",
+    "🇩🇪 Germany",
+    "🇫🇷 France TV",
+    "10th",
+    "1st",
+    "24/7 Shows",
+    "2nd",
+    "a",
+    "AR | قنوات",
+    "ARG Futbol",
+    "B",
+    "Eclair",
+    "éclair",
+    "eclipse",
+    "ESP - Deportes",
+    "Été",
+    "ex yu",
+    "EX-YU",
+    "FR: Cinéma",
+    "IN | HINDI",
+    "Latino",
+    "NORDIC > SE",
+    "PT/BR",
+    "Türkiye",
+    "Zebra"
+   ]
+  ],
+  [
+   "BR",
+   [
+    "Portuguese",
+    "Spanish"
+   ],
+   [
+    "PT/BR",
+    "ESP - Deportes",
+    "Latino",
+    "documentary",
+    "Kids",
+    "Movies",
+    "news",
+    "Sports",
+    "_under",
+    "- - -",
+    "(US) Local",
+    "[UK] Kids",
+    "|UK| Music",
+    "🇩🇪 Germany",
+    "🇫🇷 France TV",
+    "10th",
+    "1st",
+    "24/7 Shows",
+    "2nd",
+    "a",
+    "AR | قنوات",
+    "ARG Futbol",
+    "B",
+    "Eclair",
+    "éclair",
+    "eclipse",
+    "English Movies",
+    "Été",
+    "ex yu",
+    "EX-YU",
+    "FR: Cinéma",
+    "IN | HINDI",
+    "NORDIC > SE",
+    "Türkiye",
+    "UK",
+    "UK | Sports",
+    "UK: ",
+    "US | NEWS",
+    "USA Entertainment",
+    "Zebra"
+   ]
+  ]
+ ],
+ "channels": [
+  {
+   "id": "s::US: ABC (WABC) New York::0",
+   "name": "US: ABC (WABC) New York",
+   "group": "US | LOCAL",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::ABC HD::1",
+   "name": "ABC HD",
+   "group": "US | ENTERTAINMENT",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::ABC Family::2",
+   "name": "ABC Family",
+   "group": "US | ENTERTAINMENT",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::ABC News Live::3",
+   "name": "ABC News Live",
+   "group": "US | NEWS",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::CBS National::4",
+   "name": "CBS National",
+   "group": "US | LOCAL",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::CBS Sports HQ::5",
+   "name": "CBS Sports HQ",
+   "group": "US | SPORTS",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::NBC LA West::6",
+   "name": "NBC LA West",
+   "group": "US | LOCAL",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::CNN HD backup::7",
+   "name": "CNN HD backup",
+   "group": "US | NEWS",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::CNN::8",
+   "name": "CNN",
+   "group": "US | NEWS",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::CNN Brasil::9",
+   "name": "CNN Brasil",
+   "group": "BR | NEWS",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::ESPN::10",
+   "name": "ESPN",
+   "group": "US | SPORTS",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::ESPN2 HD::11",
+   "name": "ESPN2 HD",
+   "group": "US | SPORTS",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::ESPN stream 2::12",
+   "name": "ESPN stream 2",
+   "group": "US | SPORTS",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::Globo SP::13",
+   "name": "Globo SP",
+   "group": "BR | ABERTOS",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::GloboNews::14",
+   "name": "GloboNews",
+   "group": "BR | NEWS",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::SporTV 2::15",
+   "name": "SporTV 2",
+   "group": "BR | ESPORTES",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::BBC One HD::16",
+   "name": "BBC One HD",
+   "group": "UK | ENTERTAINMENT",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::BBC One::17",
+   "name": "BBC One",
+   "group": "UK | ENTERTAINMENT",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::Sky Sports F1::18",
+   "name": "Sky Sports F1",
+   "group": "UK | SPORTS",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::A&E::19",
+   "name": "A&E",
+   "group": "US | ENTERTAINMENT",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::E! HD::20",
+   "name": "E! HD",
+   "group": "US | ENTERTAINMENT",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::HBO Max::21",
+   "name": "HBO Max",
+   "group": "US | MOVIES",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::HBO 2 East::22",
+   "name": "HBO 2 East",
+   "group": "US | MOVIES",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::Nothing::23",
+   "name": "Nothing",
+   "group": null,
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::Canal::24",
+   "name": "Canal",
+   "group": "FR | CINEMA",
+   "url": "http://h.example.com/a.ts",
+   "attrs": []
+  },
+  {
+   "id": "s::Track::25",
+   "name": "Track",
+   "group": "Music",
+   "url": "http://h.example.com/a.ts",
+   "attrs": [
+    [
+     "tvg-country",
+     "se;no"
+    ]
+   ]
+  }
+ ],
+ "sortedChannels": [
+  "s::ABC HD::1",
+  "s::ABC Family::2",
+  "s::A&E::19",
+  "s::E! HD::20",
+  "s::US: ABC (WABC) New York::0",
+  "s::CBS National::4",
+  "s::NBC LA West::6",
+  "s::HBO Max::21",
+  "s::HBO 2 East::22",
+  "s::ABC News Live::3",
+  "s::CNN HD backup::7",
+  "s::CNN::8",
+  "s::CBS Sports HQ::5",
+  "s::ESPN::10",
+  "s::ESPN2 HD::11",
+  "s::ESPN stream 2::12",
+  "s::BBC One HD::16",
+  "s::BBC One::17",
+  "s::Sky Sports F1::18",
+  "s::Globo SP::13",
+  "s::SporTV 2::15",
+  "s::CNN Brasil::9",
+  "s::GloboNews::14",
+  "s::Canal::24",
+  "s::Track::25",
+  "s::Nothing::23"
+ ],
+ "networks": [
+  [
+   "US",
+   [
+    [
+     "us-broadcast",
+     "Broadcast networks",
+     10
+    ],
+    [
+     "us-news",
+     "News",
+     13
+    ],
+    [
+     "us-sports",
+     "Sports",
+     22
+    ],
+    [
+     "us-premium",
+     "Premium movies",
+     12
+    ],
+    [
+     "us-entertainment",
+     "Entertainment",
+     18
+    ],
+    [
+     "us-lifestyle",
+     "Lifestyle & Reality",
+     13
+    ],
+    [
+     "us-documentary",
+     "Documentary & Discovery",
+     11
+    ],
+    [
+     "us-kids",
+     "Kids & Family",
+     12
+    ],
+    [
+     "us-music",
+     "Music",
+     10
+    ]
+   ],
+   [
+    "s::US: ABC (WABC) New York::0",
+    "s::ABC HD::1",
+    "s::ABC Family::2",
+    "s::ABC News Live::3",
+    "s::CBS National::4",
+    "s::CBS Sports HQ::5",
+    "s::NBC LA West::6",
+    "s::CNN HD backup::7",
+    "s::CNN::8",
+    "s::ESPN::10",
+    "s::ESPN2 HD::11",
+    "s::ESPN stream 2::12",
+    "s::A&E::19",
+    "s::E! HD::20",
+    "s::HBO Max::21",
+    "s::HBO 2 East::22"
+   ],
+   [
+    [
+     "abc",
+     "s::ABC HD::1"
+    ],
+    [
+     "cbs",
+     "s::CBS National::4"
+    ],
+    [
+     "nbc",
+     "s::NBC LA West::6"
+    ],
+    [
+     "cnn",
+     "s::CNN::8"
+    ],
+    [
+     "espn",
+     "s::ESPN::10"
+    ],
+    [
+     "espn2",
+     "s::ESPN2 HD::11"
+    ],
+    [
+     "cbs-sports",
+     "s::CBS Sports HQ::5"
+    ],
+    [
+     "hbo",
+     "s::HBO 2 East::22"
+    ],
+    [
+     "max",
+     "s::HBO Max::21"
+    ],
+    [
+     "e",
+     "s::E! HD::20"
+    ],
+    [
+     "ae",
+     "s::A&E::19"
+    ]
+   ],
+   [
+    "s::ABC HD::1",
+    "s::CBS National::4",
+    "s::NBC LA West::6",
+    "s::CNN::8",
+    "s::ESPN::10",
+    "s::ESPN2 HD::11",
+    "s::CBS Sports HQ::5",
+    "s::HBO 2 East::22",
+    "s::HBO Max::21",
+    "s::E! HD::20",
+    "s::A&E::19",
+    "s::US: ABC (WABC) New York::0",
+    "s::ABC Family::2",
+    "s::ABC News Live::3",
+    "s::CNN HD backup::7",
+    "s::CNN Brasil::9",
+    "s::ESPN stream 2::12",
+    "s::Globo SP::13",
+    "s::GloboNews::14",
+    "s::SporTV 2::15",
+    "s::BBC One HD::16",
+    "s::BBC One::17",
+    "s::Sky Sports F1::18",
+    "s::Nothing::23",
+    "s::Canal::24",
+    "s::Track::25"
+   ]
+  ],
+  [
+   "BR",
+   [
+    [
+     "br-broadcast",
+     "Rede aberta",
+     8
+    ],
+    [
+     "br-sports",
+     "Esportes",
+     5
+    ]
+   ],
+   [
+    "s::CNN Brasil::9",
+    "s::Globo SP::13",
+    "s::GloboNews::14",
+    "s::SporTV 2::15"
+   ],
+   [
+    [
+     "globo",
+     "s::Globo SP::13"
+    ],
+    [
+     "globonews",
+     "s::GloboNews::14"
+    ],
+    [
+     "cnn-brasil",
+     "s::CNN Brasil::9"
+    ],
+    [
+     "sportv",
+     "s::SporTV 2::15"
+    ]
+   ],
+   [
+    "s::Globo SP::13",
+    "s::GloboNews::14",
+    "s::CNN Brasil::9",
+    "s::SporTV 2::15",
+    "s::US: ABC (WABC) New York::0",
+    "s::ABC HD::1",
+    "s::ABC Family::2",
+    "s::ABC News Live::3",
+    "s::CBS National::4",
+    "s::CBS Sports HQ::5",
+    "s::NBC LA West::6",
+    "s::CNN HD backup::7",
+    "s::CNN::8",
+    "s::ESPN::10",
+    "s::ESPN2 HD::11",
+    "s::ESPN stream 2::12",
+    "s::BBC One HD::16",
+    "s::BBC One::17",
+    "s::Sky Sports F1::18",
+    "s::A&E::19",
+    "s::E! HD::20",
+    "s::HBO Max::21",
+    "s::HBO 2 East::22",
+    "s::Nothing::23",
+    "s::Canal::24",
+    "s::Track::25"
+   ]
+  ],
+  [
+   "UK",
+   [
+    [
+     "uk-broadcast",
+     "Broadcast",
+     8
+    ],
+    [
+     "uk-sports",
+     "Sports",
+     4
+    ]
+   ],
+   [
+    "s::BBC One HD::16",
+    "s::BBC One::17",
+    "s::Sky Sports F1::18"
+   ],
+   [
+    [
+     "bbc-one",
+     "s::BBC One HD::16"
+    ],
+    [
+     "sky-sports",
+     "s::Sky Sports F1::18"
+    ]
+   ],
+   [
+    "s::BBC One HD::16",
+    "s::Sky Sports F1::18",
+    "s::US: ABC (WABC) New York::0",
+    "s::ABC HD::1",
+    "s::ABC Family::2",
+    "s::ABC News Live::3",
+    "s::CBS National::4",
+    "s::CBS Sports HQ::5",
+    "s::NBC LA West::6",
+    "s::CNN HD backup::7",
+    "s::CNN::8",
+    "s::CNN Brasil::9",
+    "s::ESPN::10",
+    "s::ESPN2 HD::11",
+    "s::ESPN stream 2::12",
+    "s::Globo SP::13",
+    "s::GloboNews::14",
+    "s::SporTV 2::15",
+    "s::BBC One::17",
+    "s::A&E::19",
+    "s::E! HD::20",
+    "s::HBO Max::21",
+    "s::HBO 2 East::22",
+    "s::Nothing::23",
+    "s::Canal::24",
+    "s::Track::25"
+   ]
+  ],
+  [
+   "DE",
+   [],
+   [
+    "s::US: ABC (WABC) New York::0",
+    "s::ABC HD::1",
+    "s::ABC Family::2",
+    "s::ABC News Live::3",
+    "s::CBS National::4",
+    "s::CBS Sports HQ::5",
+    "s::NBC LA West::6",
+    "s::CNN HD backup::7",
+    "s::CNN::8",
+    "s::CNN Brasil::9",
+    "s::ESPN::10",
+    "s::ESPN2 HD::11",
+    "s::ESPN stream 2::12",
+    "s::Globo SP::13",
+    "s::GloboNews::14",
+    "s::SporTV 2::15",
+    "s::BBC One HD::16",
+    "s::BBC One::17",
+    "s::Sky Sports F1::18",
+    "s::A&E::19",
+    "s::E! HD::20",
+    "s::HBO Max::21",
+    "s::HBO 2 East::22",
+    "s::Nothing::23",
+    "s::Canal::24",
+    "s::Track::25"
+   ],
+   [],
+   [
+    "s::US: ABC (WABC) New York::0",
+    "s::ABC HD::1",
+    "s::ABC Family::2",
+    "s::ABC News Live::3",
+    "s::CBS National::4",
+    "s::CBS Sports HQ::5",
+    "s::NBC LA West::6",
+    "s::CNN HD backup::7",
+    "s::CNN::8",
+    "s::CNN Brasil::9",
+    "s::ESPN::10",
+    "s::ESPN2 HD::11",
+    "s::ESPN stream 2::12",
+    "s::Globo SP::13",
+    "s::GloboNews::14",
+    "s::SporTV 2::15",
+    "s::BBC One HD::16",
+    "s::BBC One::17",
+    "s::Sky Sports F1::18",
+    "s::A&E::19",
+    "s::E! HD::20",
+    "s::HBO Max::21",
+    "s::HBO 2 East::22",
+    "s::Nothing::23",
+    "s::Canal::24",
+    "s::Track::25"
+   ]
+  ]
+ ],
+ "countries": [
+  [
+   "US",
+   "United States",
+   "US",
+   16,
+   [
+    "s::US: ABC (WABC) New York::0",
+    "s::ABC HD::1",
+    "s::ABC Family::2",
+    "s::ABC News Live::3",
+    "s::CBS National::4",
+    "s::CBS Sports HQ::5",
+    "s::NBC LA West::6",
+    "s::CNN HD backup::7",
+    "s::CNN::8",
+    "s::ESPN::10",
+    "s::ESPN2 HD::11",
+    "s::ESPN stream 2::12",
+    "s::A&E::19",
+    "s::E! HD::20",
+    "s::HBO Max::21",
+    "s::HBO 2 East::22"
+   ]
+  ],
+  [
+   "BR",
+   "Brazil",
+   "BR",
+   4,
+   [
+    "s::CNN Brasil::9",
+    "s::Globo SP::13",
+    "s::GloboNews::14",
+    "s::SporTV 2::15"
+   ]
+  ],
+  [
+   "GB",
+   "United Kingdom",
+   "UK",
+   3,
+   [
+    "s::BBC One HD::16",
+    "s::BBC One::17",
+    "s::Sky Sports F1::18"
+   ]
+  ],
+  [
+   "FR",
+   "France",
+   "FR",
+   1,
+   [
+    "s::Canal::24"
+   ]
+  ],
+  [
+   "SE",
+   "Sweden",
+   "SE",
+   1,
+   [
+    "s::Track::25"
+   ]
+  ]
+ ],
+ "userOrder": [
+  "s::CBS Sports HQ::5",
+  "s::ABC HD::1",
+  "s::ABC News Live::3",
+  "s::ESPN stream 2::12",
+  "s::CNN::8",
+  "s::US: ABC (WABC) New York::0",
+  "s::ABC Family::2",
+  "s::CBS National::4",
+  "s::NBC LA West::6",
+  "s::CNN HD backup::7",
+  "s::CNN Brasil::9",
+  "s::ESPN::10",
+  "s::ESPN2 HD::11",
+  "s::Globo SP::13",
+  "s::GloboNews::14",
+  "s::SporTV 2::15",
+  "s::BBC One HD::16",
+  "s::BBC One::17",
+  "s::Sky Sports F1::18",
+  "s::A&E::19",
+  "s::E! HD::20",
+  "s::HBO Max::21",
+  "s::HBO 2 East::22",
+  "s::Nothing::23",
+  "s::Canal::24",
+  "s::Track::25"
+ ],
+ "userGroups": [
+  "d",
+  "b",
+  "a"
+ ],
+ "arabic": [
+  [
+   "قناة الجَزيرة الإخبارية",
+   "الجزيره",
+   true,
+   "قناه الجزيره الاخباريه"
+  ],
+  [
+   "Al Jazeera",
+   "jaz",
+   true,
+   "al jazeera"
+  ],
+  [
+   "beIN ٣",
+   "3",
+   true,
+   "bein 3"
+  ],
+  [
+   "مـصـر",
+   "مصر",
+   true,
+   "مصر"
+  ],
+  [
+   "BBC",
+   "ة",
+   false,
+   "bbc"
+  ],
+  [
+   "ÇA VA",
+   "ça",
+   true,
+   "ça va"
+  ]
+ ],
+ "guide": {
+  "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE tv SYSTEM \"xmltv.dtd\"><tv>\n<channel id=\"bbc1.uk\"><display-name lang=\"en\">BBC One</display-name><display-name>1</display-name><icon src=\"https://img.example.com/b.png\" /></channel>\n<channel id=\"SkySportsNews.uk\"><display-name><![CDATA[Sky Sports News & More]]></display-name></channel>\n<channel id=\"jaz\"><display-name>الجزيرة</display-name></channel>\n<channel id=\"empty.one\"></channel>\n<channel id=\"dup\"><display-name>One</display-name></channel><channel id=\"dup\"></channel>\n<programme start=\"20261222110000 +0000\" stop=\"20261222120000 +0000\" channel=\"bbc1.uk\"><title lang=\"en\">News &amp; Weather</title><desc>It&#39;s &lt;b&gt;on&lt;/b&gt; &#x1F600; &amp;lt;</desc><category lang=\"en\">News</category><icon src=\"https://img.example.com/n.png\"/></programme>\n<programme channel=\"bbc1.uk\" stop=\"20261222150000 +0100\" start=\"20261222130000 +0100\"><title><![CDATA[Film <Late>]]></title></programme>\n<programme start=\"20261222140000\" stop=\"20261222150000\" channel=\"bbc1.uk\"><title></title><desc>  </desc></programme>\n<programme start=\"20261222143000 +0000\" stop=\"20261222144500 +0000\" channel=\"bbc1.uk\"><title>Overlaps</title></programme>\n<programme start=\"20261222120000 -0330\" stop=\"20261222110000 -0330\" channel=\"bbc1.uk\"><title>Backwards</title></programme>\n<programme start=\"2026122212\" stop=\"20261222110000\" channel=\"bbc1.uk\"><title>Bad time</title></programme>\n<programme pdc-start=\"20201222140000\" start=\"20261222120000 +0000\" stop=\"20261222123000 +0000\" channel=\"SkySportsNews.uk\"><title>Half\n time</title></programme>\n<programme start=\"20261222123000 +0000\" stop=\"20261222130000 +0000\" channel=\"SkySportsNews.uk\"><title>Second half</title></programme>\n<programme start=\"20261222110000 +0000\" stop=\"20261222130000 +0000\" channel=\"jaz\"><title>أخبار</title></programme>\n<programme start=\"20261222110000 +0000\" stop=\"20261222130000 +0000\" channel=\"NoMeta HD\"><title>Named by id</title></programme>\n</tv>",
+  "channels": [
+   [
+    "bbc1.uk",
+    "BBC One",
+    "https://img.example.com/b.png"
+   ],
+   [
+    "SkySportsNews.uk",
+    "Sky Sports News & More",
+    null
+   ],
+   [
+    "jaz",
+    "الجزيرة",
+    null
+   ],
+   [
+    "empty.one",
+    null,
+    null
+   ],
+   [
+    "dup",
+    "One",
+    null
+   ]
+  ],
+  "programmes": [
+   {
+    "channelTvgId": "bbc1.uk",
+    "title": "News & Weather",
+    "description": "It's <b>on</b> 😀 &lt;",
+    "category": "News",
+    "iconUrl": "https://img.example.com/n.png",
+    "startMs": 1797937200000,
+    "endMs": 1797940800000
+   },
+   {
+    "channelTvgId": "bbc1.uk",
+    "title": "Film <Late>",
+    "description": null,
+    "category": null,
+    "iconUrl": null,
+    "startMs": 1797940800000,
+    "endMs": 1797948000000
+   },
+   {
+    "channelTvgId": "bbc1.uk",
+    "title": "Untitled",
+    "description": null,
+    "category": null,
+    "iconUrl": null,
+    "startMs": 1797948000000,
+    "endMs": 1797951600000
+   },
+   {
+    "channelTvgId": "bbc1.uk",
+    "title": "Overlaps",
+    "description": null,
+    "category": null,
+    "iconUrl": null,
+    "startMs": 1797949800000,
+    "endMs": 1797950700000
+   },
+   {
+    "channelTvgId": "SkySportsNews.uk",
+    "title": "Half\n time",
+    "description": null,
+    "category": null,
+    "iconUrl": null,
+    "startMs": 1608645600000,
+    "endMs": 1797942600000
+   },
+   {
+    "channelTvgId": "SkySportsNews.uk",
+    "title": "Second half",
+    "description": null,
+    "category": null,
+    "iconUrl": null,
+    "startMs": 1797942600000,
+    "endMs": 1797944400000
+   },
+   {
+    "channelTvgId": "jaz",
+    "title": "أخبار",
+    "description": null,
+    "category": null,
+    "iconUrl": null,
+    "startMs": 1797937200000,
+    "endMs": 1797944400000
+   },
+   {
+    "channelTvgId": "NoMeta HD",
+    "title": "Named by id",
+    "description": null,
+    "category": null,
+    "iconUrl": null,
+    "startMs": 1797937200000,
+    "endMs": 1797944400000
+   }
+  ]
+ },
+ "times": [
+  [
+   "20261222180000 +0530",
+   1797942600000
+  ],
+  [
+   "20261222180000",
+   1797962400000
+  ],
+  [
+   "20261222180000 -0800",
+   1797991200000
+  ],
+  [
+   "20261222180000+0100",
+   1797958800000
+  ],
+  [
+   "20261322180000 +0000",
+   1800640800000
+  ],
+  [
+   "20260230000000 +0000",
+   1772409600000
+  ],
+  [
+   "20261222180000 +01",
+   1797962400000
+  ],
+  [
+   "2026",
+   null
+  ],
+  [
+   "20260010120000",
+   1765368000000
+  ],
+  [
+   " 20261222180000",
+   null
+  ],
+  [
+   "20240229235960 +0000",
+   1709251200000
+  ],
+  [
+   "19700101000000",
+   0
+  ]
+ ],
+ "matched": [
+  [
+   0,
+   [
+    [
+     {
+      "id": "a",
+      "tvgId": "bbc1.uk",
+      "name": "BBC One",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "b",
+      "tvgId": "bbc1.uk",
+      "name": "Something",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": [
+       [
+        "tvg-shift",
+        "+1.5"
+       ]
+      ]
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "c",
+      "tvgId": "nope",
+      "name": "B.B.C One!",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [
+      [
+       "News & Weather",
+       1797937200000,
+       1797940800000
+      ],
+      [
+       "Film <Late>",
+       1797940800000,
+       1797948000000
+      ],
+      [
+       "Untitled",
+       1797948000000,
+       1797951600000
+      ]
+     ],
+     "Film <Late>",
+     "Untitled"
+    ],
+    [
+     {
+      "id": "d",
+      "tvgId": null,
+      "name": "الجَزيره",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [
+      [
+       "أخبار",
+       1797937200000,
+       1797944400000
+      ]
+     ],
+     "أخبار",
+     null
+    ],
+    [
+     {
+      "id": "e",
+      "tvgId": "SkySportsNews.uk",
+      "name": "UK: Sky Sports News HD",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [
+      [
+       "Half\n time",
+       1608645600000,
+       1797942600000
+      ],
+      [
+       "Second half",
+       1797942600000,
+       1797944400000
+      ]
+     ],
+     "Half\n time",
+     "Second half"
+    ],
+    [
+     {
+      "id": "f",
+      "tvgId": "SkySportsNews.uk",
+      "name": "SkySportsNews",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "g",
+      "tvgId": "SkySportsNews.uk",
+      "name": "Sky Cinema",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "h",
+      "tvgId": null,
+      "name": "NoMeta HD",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [
+      [
+       "Named by id",
+       1797937200000,
+       1797944400000
+      ]
+     ],
+     "Named by id",
+     null
+    ],
+    [
+     {
+      "id": "i",
+      "tvgId": null,
+      "name": "ab",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "j",
+      "tvgId": "bbc1.uk",
+      "name": "Picked by hand",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [
+      [
+       "أخبار",
+       1797937200000,
+       1797944400000
+      ]
+     ],
+     "أخبار",
+     null
+    ],
+    [
+     {
+      "id": "k",
+      "tvgId": null,
+      "name": "Picked, gone",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "l",
+      "tvgId": "jaz",
+      "name": "J",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": [
+       [
+        "tvg-shift",
+        "x"
+       ]
+      ]
+     },
+     [
+      [
+       "أخبار",
+       1797937200000,
+       1797944400000
+      ]
+     ],
+     "أخبار",
+     null
+    ]
+   ]
+  ],
+  [
+   -2.5,
+   [
+    [
+     {
+      "id": "a",
+      "tvgId": "bbc1.uk",
+      "name": "BBC One",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "b",
+      "tvgId": "bbc1.uk",
+      "name": "Something",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": [
+       [
+        "tvg-shift",
+        "+1.5"
+       ]
+      ]
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "c",
+      "tvgId": "nope",
+      "name": "B.B.C One!",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [
+      [
+       "News & Weather",
+       1797928200000,
+       1797931800000
+      ],
+      [
+       "Film <Late>",
+       1797931800000,
+       1797939000000
+      ],
+      [
+       "Untitled",
+       1797939000000,
+       1797942600000
+      ]
+     ],
+     "Untitled",
+     null
+    ],
+    [
+     {
+      "id": "d",
+      "tvgId": null,
+      "name": "الجَزيره",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [
+      [
+       "أخبار",
+       1797928200000,
+       1797935400000
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "e",
+      "tvgId": "SkySportsNews.uk",
+      "name": "UK: Sky Sports News HD",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [
+      [
+       "Half\n time",
+       1608636600000,
+       1797933600000
+      ],
+      [
+       "Second half",
+       1797933600000,
+       1797935400000
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "f",
+      "tvgId": "SkySportsNews.uk",
+      "name": "SkySportsNews",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "g",
+      "tvgId": "SkySportsNews.uk",
+      "name": "Sky Cinema",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "h",
+      "tvgId": null,
+      "name": "NoMeta HD",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [
+      [
+       "Named by id",
+       1797928200000,
+       1797935400000
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "i",
+      "tvgId": null,
+      "name": "ab",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "j",
+      "tvgId": "bbc1.uk",
+      "name": "Picked by hand",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [
+      [
+       "أخبار",
+       1797928200000,
+       1797935400000
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "k",
+      "tvgId": null,
+      "name": "Picked, gone",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": []
+     },
+     [],
+     null,
+     null
+    ],
+    [
+     {
+      "id": "l",
+      "tvgId": "jaz",
+      "name": "J",
+      "logo": null,
+      "group": null,
+      "url": "http://h.example.com/a.ts",
+      "catchupSource": null,
+      "durationSec": null,
+      "attrs": [
+       [
+        "tvg-shift",
+        "x"
+       ]
+      ]
+     },
+     [
+      [
+       "أخبار",
+       1797928200000,
+       1797935400000
+      ]
+     ],
+     null,
+     null
+    ]
+   ]
+  ]
+ ],
+ "xtream": {
+  "creds": {
+   "base": "http://h.example.com:8080",
+   "username": "us er",
+   "password": "p&ss/ü"
+  },
+  "answers": {
+   "": {
+    "user_info": {
+     "auth": 1,
+     "status": "Active",
+     "allowed_output_formats": [
+      "m3u8",
+      "RTMP"
+     ]
+    },
+    "server_info": {
+     "server_protocol": "https",
+     "https_port": "8443",
+     "port": "80"
+    }
+   },
+   "get_live_categories": [
+    {
+     "category_id": "1",
+     "category_name": "UK | Sports"
+    },
+    {
+     "category_id": 2,
+     "category_name": "News"
+    },
+    null,
+    {}
+   ],
+   "get_live_streams": [
+    {
+     "num": 1,
+     "name": "Sky [\"One\"], {x}",
+     "stream_id": 11,
+     "stream_icon": " https://i.example.com/1.png ",
+     "epg_channel_id": "sky.uk",
+     "category_id": "1",
+     "tv_archive": 1,
+     "tv_archive_duration": "7"
+    },
+    {
+     "name": "0JrQsNC90LDQuyDQntC00LjQvQ==",
+     "stream_id": "12",
+     "stream_icon": "",
+     "epg_channel_id": null,
+     "category_id": "9",
+     "tv_archive": "0"
+    },
+    {
+     "name": "ESPN",
+     "stream_id": 13,
+     "category_id": 2
+    },
+    {
+     "name": "",
+     "stream_id": 14
+    },
+    {
+     "name": "No id"
+    },
+    null,
+    {
+     "name": "Test1234",
+     "stream_id": 15,
+     "tv_archive": 1,
+     "tv_archive_duration": "x"
+    }
+   ],
+   "get_short_epg": {
+    "epg_listings": [
+     {
+      "title": "TGF0ZXI=",
+      "description": "",
+      "start_timestamp": "1797944400",
+      "stop_timestamp": 1797948000
+     },
+     {
+      "title": "Tm93IMO8",
+      "description": "V2hhdCBpdCBpcw==",
+      "start_timestamp": 1797940800,
+      "stop_timestamp": "1797944400"
+     },
+     {
+      "title": "x",
+      "start_timestamp": 5,
+      "stop_timestamp": 5
+     }
+    ]
+   },
+   "get_vod_categories": [
+    {
+     "category_id": "5",
+     "category_name": "Films"
+    }
+   ],
+   "get_vod_streams": [
+    {
+     "stream_id": 1,
+     "name": "EN - The Film (2020) 1080p",
+     "stream_type": "movie",
+     "stream_icon": "https://i.example.com/f.png",
+     "category_id": "5",
+     "container_extension": "mkv"
+    },
+    {
+     "stream_id": 2,
+     "name": "Live one",
+     "stream_type": "live"
+    },
+    {
+     "stream_id": 3,
+     "name": "Bare"
+    }
+   ],
+   "get_series_categories": [],
+   "get_series": [
+    {
+     "series_id": 7,
+     "name": "The Show",
+     "cover": "https://i.example.com/s.png"
+    },
+    {
+     "series_id": 8,
+     "name": "Film",
+     "stream_type": "movie"
+    }
+   ],
+   "get_series_info": {
+    "episodes": {
+     "1": [
+      {
+       "id": "101",
+       "episode_num": 2,
+       "title": "B"
+      },
+      {
+       "id": 100,
+       "episode_num": 1,
+       "title": "A",
+       "info": {}
+      },
+      {}
+     ],
+     "2": [
+      {
+       "id": 201,
+       "episode_num": "1",
+       "title": "Second",
+       "container_extension": "mp4",
+       "season": 2,
+       "info": {
+        "movie_image": "https://i.example.com/e.png",
+        "duration_secs": "1500",
+        "plot": " P "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "asked": [
+   "http://h.example.com:8080/player_api.php?username=us+er&password=p%26ss%2F%C3%BC",
+   "http://h.example.com:8080/player_api.php?username=us+er&password=p%26ss%2F%C3%BC&action=get_live_categories",
+   "http://h.example.com:8080/player_api.php?username=us+er&password=p%26ss%2F%C3%BC&action=get_live_streams",
+   "http://h.example.com:8080/player_api.php?username=us+er&password=p%26ss%2F%C3%BC&action=get_vod_categories",
+   "http://h.example.com:8080/player_api.php?username=us+er&password=p%26ss%2F%C3%BC&action=get_vod_streams",
+   "http://h.example.com:8080/player_api.php?username=us+er&password=p%26ss%2F%C3%BC&action=get_series_categories",
+   "http://h.example.com:8080/player_api.php?username=us+er&password=p%26ss%2F%C3%BC&action=get_series",
+   "http://h.example.com:8080/player_api.php?username=us+er&password=p%26ss%2F%C3%BC&action=get_short_epg&stream_id=11&limit=8",
+   "http://h.example.com:8080/player_api.php?username=us+er&password=p%26ss%2F%C3%BC&action=get_series_info&series_id=7"
+  ],
+  "live": [
+   {
+    "id": "pl-1::xt::11",
+    "tvgId": "sky.uk",
+    "name": "Sky [\"One\"], {x}",
+    "logo": "https://i.example.com/1.png",
+    "group": "UK | Sports",
+    "url": "https://h.example.com:8443/live/us%20er/p%26ss%2F%C3%BC/11.m3u8",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "xtream"
+     ],
+     [
+      "catchup-days",
+      "7"
+     ]
+    ]
+   },
+   {
+    "id": "pl-1::xt::12",
+    "tvgId": null,
+    "name": "Канал Один",
+    "logo": null,
+    "group": null,
+    "url": "https://h.example.com:8443/live/us%20er/p%26ss%2F%C3%BC/12.m3u8",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": []
+   },
+   {
+    "id": "pl-1::xt::13",
+    "tvgId": null,
+    "name": "ESPN",
+    "logo": null,
+    "group": "News",
+    "url": "https://h.example.com:8443/live/us%20er/p%26ss%2F%C3%BC/13.m3u8",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": []
+   },
+   {
+    "id": "pl-1::xt::14",
+    "tvgId": null,
+    "name": "Stream 14",
+    "logo": null,
+    "group": null,
+    "url": "https://h.example.com:8443/live/us%20er/p%26ss%2F%C3%BC/14.m3u8",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": []
+   },
+   {
+    "id": "pl-1::xt::15",
+    "tvgId": null,
+    "name": "Test1234",
+    "logo": null,
+    "group": null,
+    "url": "https://h.example.com:8443/live/us%20er/p%26ss%2F%C3%BC/15.m3u8",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "catchup",
+      "xtream"
+     ]
+    ]
+   }
+  ],
+  "films": [
+   {
+    "id": "pl-1::xtvod::1",
+    "tvgId": null,
+    "name": "EN - The Film (2020) 1080p",
+    "logo": "https://i.example.com/f.png",
+    "group": "Films",
+    "url": "http://h.example.com:8080/movie/us%20er/p%26ss%2F%C3%BC/1.mkv",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "tvg-type",
+      "movie"
+     ]
+    ]
+   },
+   {
+    "id": "pl-1::xtvod::3",
+    "tvgId": null,
+    "name": "Bare",
+    "logo": null,
+    "group": null,
+    "url": "http://h.example.com:8080/movie/us%20er/p%26ss%2F%C3%BC/3",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "tvg-type",
+      "movie"
+     ]
+    ]
+   }
+  ],
+  "series": [
+   {
+    "id": "pl-1::xtseries::7",
+    "tvgId": null,
+    "name": "The Show",
+    "logo": "https://i.example.com/s.png",
+    "group": null,
+    "url": "",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "tvg-type",
+      "series"
+     ],
+     [
+      "xtream-series-id",
+      "7"
+     ]
+    ]
+   }
+  ],
+  "short": [
+   {
+    "title": "Later",
+    "description": null,
+    "startMs": 1797944400000,
+    "endMs": 1797948000000
+   },
+   {
+    "title": "Now ü",
+    "description": "What it is",
+    "startMs": 1797940800000,
+    "endMs": 1797944400000
+   }
+  ],
+  "episodes": [
+   {
+    "id": "pl-1::xtep::101",
+    "tvgId": null,
+    "name": "The Show S1E2",
+    "logo": "https://i.example.com/s.png",
+    "group": null,
+    "url": "http://h.example.com:8080/series/us%20er/p%26ss%2F%C3%BC/101",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "tvg-type",
+      "series"
+     ],
+     [
+      "episode-title",
+      "B"
+     ]
+    ]
+   },
+   {
+    "id": "pl-1::xtep::100",
+    "tvgId": null,
+    "name": "The Show S1E1",
+    "logo": "https://i.example.com/s.png",
+    "group": null,
+    "url": "http://h.example.com:8080/series/us%20er/p%26ss%2F%C3%BC/100",
+    "catchupSource": null,
+    "durationSec": null,
+    "attrs": [
+     [
+      "tvg-type",
+      "series"
+     ],
+     [
+      "episode-title",
+      "A"
+     ]
+    ]
+   },
+   {
+    "id": "pl-1::xtep::201",
+    "tvgId": null,
+    "name": "The Show S2E1",
+    "logo": "https://i.example.com/e.png",
+    "group": null,
+    "url": "http://h.example.com:8080/series/us%20er/p%26ss%2F%C3%BC/201.mp4",
+    "catchupSource": null,
+    "durationSec": 1500,
+    "attrs": [
+     [
+      "tvg-type",
+      "series"
+     ],
+     [
+      "episode-title",
+      "Second"
+     ],
+     [
+      "episode-plot",
+      "P"
+     ]
+    ]
+   }
+  ]
+ },
+ "base64": [
+  [
+   "ESPN",
+   "ESPN"
+  ],
+  [
+   "Test1234",
+   "Test1234"
+  ],
+  [
+   "SGVsbG8=",
+   "Hello"
+  ],
+  [
+   "SGVsbG8",
+   "SGVsbG8"
+  ],
+  [
+   "QkJDIE9uZQ==",
+   "BBC One"
+  ],
+  [
+   "",
+   ""
+  ],
+  [
+   "  VFYx ",
+   "TV1"
+  ],
+  [
+   "AAAA",
+   "AAAA"
+  ],
+  [
+   "Zm9v/w==",
+   "Zm9v/w=="
+  ],
+  [
+   "Discovery",
+   "Discovery"
+  ]
+ ],
+ "titles": [
+  [
+   "AR-MA - Title of It",
+   "Title of It",
+   null,
+   null,
+   "Title of It"
+  ],
+  [
+   "AR - EN - Another One",
+   "Another One",
+   null,
+   null,
+   "Another One"
+  ],
+  [
+   "4K-OSN+ | الدم المشروك S01E02",
+   "الدم المشروك",
+   null,
+   {
+    "season": 1,
+    "episode": 2
+   },
+   "الدم المشروك"
+  ],
+  [
+   "The Movie (2019) [1080p] WEB-DL",
+   "The Movie",
+   2019,
+   null,
+   "The Movie"
+  ],
+  [
+   "Show.Name.S02E05.720p.HDTV",
+   "Show Name",
+   null,
+   {
+    "season": 2,
+    "episode": 5
+   },
+   "Show Name"
+  ],
+  [
+   "Show Name 3x07",
+   "Show Name",
+   null,
+   {
+    "season": 3,
+    "episode": 7
+   },
+   "Show Name"
+  ],
+  [
+   "Breaking Bad - Pilot",
+   "Breaking Bad - Pilot",
+   null,
+   null,
+   "Breaking Bad"
+  ],
+  [
+   "Series Episode 4",
+   "Series Episode 4",
+   null,
+   null,
+   "Series"
+  ],
+  [
+   "US|VIP - Something 2021",
+   "Something",
+   2021,
+   null,
+   "Something"
+  ],
+  [
+   "🇫🇷 | Le Film 1999",
+   "Le Film",
+   1999,
+   null,
+   "Le Film"
+  ],
+  [
+   "S01 E01",
+   "S01 E01",
+   null,
+   {
+    "season": 1,
+    "episode": 1
+   },
+   ""
+  ],
+  [
+   "2012",
+   "2012",
+   2012,
+   null,
+   "2012"
+  ],
+  [
+   "Part 2",
+   "Part 2",
+   null,
+   null,
+   "Part 2"
+  ],
+  [
+   "Name Pt. 3",
+   "Name Pt 3",
+   null,
+   null,
+   "Name"
+  ],
+  [
+   "Movie: The Sequel",
+   "Movie: The Sequel",
+   null,
+   null,
+   "Movie: The Sequel"
+  ],
+  [
+   "HD",
+   "HD",
+   null,
+   null,
+   "HD"
+  ],
+  [
+   "EN - The Film (2020) 1080p",
+   "The Film",
+   2020,
+   null,
+   "The Film"
+  ],
+  [
+   "x - y - z",
+   "x - y - z",
+   null,
+   null,
+   "x - y"
+  ],
+  [
+   "Dark S1 E3 - Past and Present",
+   "Dark - Past and Present",
+   null,
+   {
+    "season": 1,
+    "episode": 3
+   },
+   "Dark"
+  ],
+  [
+   "24 S01E01",
+   "24",
+   null,
+   {
+    "season": 1,
+    "episode": 1
+   },
+   "24"
+  ],
+  [
+   "1917 (2019)",
+   "1917 (2019)",
+   1917,
+   null,
+   "1917 (2019)"
+  ]
+ ],
+ "vod": {
+  "channels": [
+   [
+    {
+     "id": "pl-1::0",
+     "tvgId": null,
+     "name": "The Movie (2019) HD",
+     "logo": null,
+     "group": "VOD",
+     "url": "http://h/movie/a/b/1.mkv",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "movie",
+    false
+   ],
+   [
+    {
+     "id": "pl-1::1",
+     "tvgId": null,
+     "name": "The Movie (2019) 4K",
+     "logo": null,
+     "group": "VOD",
+     "url": "http://h/movie/a/b/2.mkv",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "movie",
+    false
+   ],
+   [
+    {
+     "id": "pl-1::2",
+     "tvgId": null,
+     "name": "Show S01E02",
+     "logo": null,
+     "group": "x",
+     "url": "http://h/series/a/b/3.mkv",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "series",
+    false
+   ],
+   [
+    {
+     "id": "pl-1::3",
+     "tvgId": null,
+     "name": "Show S01E01",
+     "logo": null,
+     "group": "x",
+     "url": "http://h/series/a/b/4.mkv",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "series",
+    false
+   ],
+   [
+    {
+     "id": "pl-1::4",
+     "tvgId": null,
+     "name": "show s02e01",
+     "logo": null,
+     "group": "x",
+     "url": "http://h/series/a/b/5.mkv",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "series",
+    false
+   ],
+   [
+    {
+     "id": "pl-1::5",
+     "tvgId": null,
+     "name": "Show S01E09",
+     "logo": null,
+     "group": "Series",
+     "url": "http://h/live/a/b/6.ts",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "live",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::6",
+     "tvgId": null,
+     "name": "HBO",
+     "logo": null,
+     "group": "Movies",
+     "url": "http://h/a/7.ts",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "live",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::7",
+     "tvgId": null,
+     "name": "Loose file",
+     "logo": null,
+     "group": "",
+     "url": "http://h/a/8.mp4",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "movie",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::8",
+     "tvgId": null,
+     "name": "Loose show",
+     "logo": null,
+     "group": "TV Shows",
+     "url": "http://h/a/9.mp4",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "series",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::9",
+     "tvgId": null,
+     "name": "Grouped",
+     "logo": null,
+     "group": "Films",
+     "url": "http://h/a/10",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "movie",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::10",
+     "tvgId": null,
+     "name": "Accent",
+     "logo": null,
+     "group": "Séries",
+     "url": "http://h/a/11",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "series",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::11",
+     "tvgId": null,
+     "name": "CNN",
+     "logo": null,
+     "group": "News",
+     "url": "http://h/a/12",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "live",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::12",
+     "tvgId": null,
+     "name": "Film S01E01",
+     "logo": null,
+     "group": "Movies",
+     "url": "http://h/a/13.mkv",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "movie",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::13",
+     "tvgId": null,
+     "name": "Morning S02E03",
+     "logo": null,
+     "group": "News",
+     "url": "http://h/a/14",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "series",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::14",
+     "tvgId": null,
+     "name": "X",
+     "logo": null,
+     "group": "Peliculas",
+     "url": "http://h/a/15.m3u8",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "live",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::15",
+     "tvgId": null,
+     "name": "Loose show",
+     "logo": null,
+     "group": "Series",
+     "url": "http://h/a/17.mp4",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "series",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::16",
+     "tvgId": null,
+     "name": "Loose show",
+     "logo": null,
+     "group": "Series",
+     "url": "http://h/a/16.mp4",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": []
+    },
+    "series",
+    true
+   ],
+   [
+    {
+     "id": "pl-1::t",
+     "tvgId": null,
+     "name": "Typed",
+     "logo": null,
+     "group": null,
+     "url": "http://h.example.com/a.ts",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "tvg-type",
+       "Movie"
+      ]
+     ]
+    },
+    "movie",
+    false
+   ],
+   [
+    {
+     "id": "pl-1::u",
+     "tvgId": null,
+     "name": "Typed S3E4",
+     "logo": null,
+     "group": null,
+     "url": "http://h.example.com/a.ts",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "type",
+       "series"
+      ]
+     ]
+    },
+    "series",
+    false
+   ],
+   [
+    {
+     "id": "pl-1::v",
+     "tvgId": null,
+     "name": "The Show",
+     "logo": null,
+     "group": null,
+     "url": "",
+     "catchupSource": null,
+     "durationSec": null,
+     "attrs": [
+      [
+       "tvg-type",
+       "series"
+      ],
+      [
+       "xtream-series-id",
+       "7"
+      ]
+     ]
+    },
+    "series",
+    false
+   ]
+  ],
+  "library": {
+   "movies": [
+    {
+     "id": "vod:pl-1::12",
+     "title": "Film",
+     "year": null,
+     "logo": null,
+     "group": "Movies",
+     "url": "http://h/a/13.mkv",
+     "playlistId": "pl-1",
+     "playlistName": "P"
+    },
+    {
+     "id": "vod:pl-1::9",
+     "title": "Grouped",
+     "year": null,
+     "logo": null,
+     "group": "Films",
+     "url": "http://h/a/10",
+     "playlistId": "pl-1",
+     "playlistName": "P"
+    },
+    {
+     "id": "vod:pl-1::7",
+     "title": "Loose file",
+     "year": null,
+     "logo": null,
+     "group": "",
+     "url": "http://h/a/8.mp4",
+     "playlistId": "pl-1",
+     "playlistName": "P"
+    },
+    {
+     "id": "vod:pl-1::0",
+     "title": "The Movie",
+     "year": 2019,
+     "logo": null,
+     "group": "VOD",
+     "url": "http://h/movie/a/b/1.mkv",
+     "playlistId": "pl-1",
+     "playlistName": "P"
+    },
+    {
+     "id": "vod:pl-1::t",
+     "title": "Typed",
+     "year": null,
+     "logo": null,
+     "group": null,
+     "url": "http://h.example.com/a.ts",
+     "playlistId": "pl-1",
+     "playlistName": "P"
+    }
+   ],
+   "series": [
+    {
+     "id": "vod:series:pl-1:accent",
+     "title": "Accent",
+     "logo": null,
+     "group": "Séries",
+     "playlistId": "pl-1",
+     "playlistName": "P",
+     "episodes": [
+      {
+       "season": 1,
+       "episode": 1,
+       "title": "Accent",
+       "url": "http://h/a/11",
+       "logo": null
+      }
+     ],
+     "seasons": [
+      1
+     ]
+    },
+    {
+     "id": "vod:series:pl-1:loose-show",
+     "title": "Loose show",
+     "logo": null,
+     "group": "TV Shows",
+     "playlistId": "pl-1",
+     "playlistName": "P",
+     "episodes": [
+      {
+       "season": 1,
+       "episode": 1,
+       "title": "Loose show",
+       "url": "http://h/a/16.mp4",
+       "logo": null
+      },
+      {
+       "season": 1,
+       "episode": 2,
+       "title": "Loose show",
+       "url": "http://h/a/17.mp4",
+       "logo": null
+      },
+      {
+       "season": 1,
+       "episode": 3,
+       "title": "Loose show",
+       "url": "http://h/a/9.mp4",
+       "logo": null
+      }
+     ],
+     "seasons": [
+      1
+     ]
+    },
+    {
+     "id": "vod:series:pl-1:morning",
+     "title": "Morning",
+     "logo": null,
+     "group": "News",
+     "playlistId": "pl-1",
+     "playlistName": "P",
+     "episodes": [
+      {
+       "season": 2,
+       "episode": 3,
+       "title": "Morning",
+       "url": "http://h/a/14",
+       "logo": null
+      }
+     ],
+     "seasons": [
+      2
+     ]
+    },
+    {
+     "id": "vod:series:pl-1:show",
+     "title": "Show",
+     "logo": null,
+     "group": "x",
+     "playlistId": "pl-1",
+     "playlistName": "P",
+     "episodes": [
+      {
+       "season": 1,
+       "episode": 1,
+       "title": "Show",
+       "url": "http://h/series/a/b/4.mkv",
+       "logo": null
+      },
+      {
+       "season": 1,
+       "episode": 2,
+       "title": "Show",
+       "url": "http://h/series/a/b/3.mkv",
+       "logo": null
+      },
+      {
+       "season": 2,
+       "episode": 1,
+       "title": "show",
+       "url": "http://h/series/a/b/5.mkv",
+       "logo": null
+      }
+     ],
+     "seasons": [
+      1,
+      2
+     ]
+    },
+    {
+     "id": "vod:series:pl-1:7",
+     "title": "The Show",
+     "logo": null,
+     "group": null,
+     "playlistId": "pl-1",
+     "playlistName": "P",
+     "episodes": [],
+     "seasons": [],
+     "xtreamSeriesId": "7"
+    },
+    {
+     "id": "vod:series:pl-1:typed",
+     "title": "Typed",
+     "logo": null,
+     "group": null,
+     "playlistId": "pl-1",
+     "playlistName": "P",
+     "episodes": [
+      {
+       "season": 3,
+       "episode": 4,
+       "title": "Typed",
+       "url": "http://h.example.com/a.ts",
+       "logo": null
+      }
+     ],
+     "seasons": [
+      3
+     ]
+    }
+   ]
+  }
+ }
+}

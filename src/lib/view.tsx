@@ -304,6 +304,7 @@ const RESTORE_RETRY_MS = 60;
 const RESTORE_RETRIES = 20;
 
 export type SettingsSection = SectionId;
+type SettingsRequest = { section: SettingsSection | null; anchor?: string; nonce: number };
 
 type ViewValue = {
   sportsEvent: EsportsMatch | null;
@@ -313,8 +314,8 @@ type ViewValue = {
   openMatchDetail: (game: SportsGame, eventGames?: SportsGame[]) => void;
   view: View;
   setView: (v: View) => void;
-  openSettings: (section?: SettingsSection) => void;
-  settingsSectionRequest: { section: SettingsSection | null; nonce: number };
+  openSettings: (section?: SettingsSection, anchor?: string) => void;
+  settingsSectionRequest: SettingsRequest;
   topKind: Frame["kind"];
   topPath: string;
   rootFrame: Frame;
@@ -941,7 +942,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     }, false);
   }, [setNavStack]);
 
-  const [sectionReq, setSectionReq] = useState<{ section: SettingsSection | null; nonce: number }>({
+  const [sectionReq, setSectionReq] = useState<SettingsRequest>({
     section: null,
     nonce: 0,
   });
@@ -1065,9 +1066,9 @@ export function ViewProvider({ children }: { children: ReactNode }) {
   );
 
   const openSettings = useCallback(
-    (section?: SettingsSection) => {
+    (section?: SettingsSection, anchor?: string) => {
       enterSettings(() => {
-        setSectionReq((r) => ({ section: section ?? null, nonce: r.nonce + 1 }));
+        setSectionReq((r) => ({ section: section ?? null, anchor, nonce: r.nonce + 1 }));
         setNavStack((s) => {
           const t = s[s.length - 1];
           if (t.kind === "settings") return s;

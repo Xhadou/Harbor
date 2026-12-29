@@ -5,8 +5,8 @@ use std::time::{Duration, Instant};
 
 use futures_util::StreamExt;
 use serde::Serialize;
-use tauri::ipc::Channel;
-use tauri::State;
+use crate::host::Channel;
+use crate::host::State;
 use tokio::io::AsyncWriteExt;
 
 pub struct DownloadState {
@@ -49,7 +49,7 @@ fn total_from_content_range(value: &str) -> Option<u64> {
         .and_then(|s| s.trim().parse::<u64>().ok())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn download_start(
     state: State<'_, DownloadState>,
     id: String,
@@ -92,7 +92,7 @@ pub async fn download_start(
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub fn download_cancel(state: State<'_, DownloadState>, id: String) {
     if let Some(flag) = state.tasks.lock().unwrap().get(&id) {
         flag.store(true, Ordering::Relaxed);

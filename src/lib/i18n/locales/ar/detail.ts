@@ -1,5 +1,5 @@
 const detail: Record<string, string> = {
-  Cast: "طاقم العمل",
+  Cast: "طاقم التمثيل",
   Creator: "صانع العمل",
   Creators: "صنّاع العمل",
   Director: "المخرج",

@@ -15,7 +15,7 @@ export function CastButton({
   return (
     <BigButton
       onClick={onClick}
-      ariaLabel={t("Cast")}
+      ariaLabel={t("Cast to a device")}
       tooltip={supported ? t("Cast to a device") : t("Casting comes with the mpv backend")}
       disabled={!supported}
     >

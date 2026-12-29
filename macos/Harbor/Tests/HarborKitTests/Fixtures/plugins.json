@@ -1,0 +1,1048 @@
+{
+ "urls": [
+  {
+   "in": "https://github.com/user/repo",
+   "value": "https://raw.githubusercontent.com/user/repo/HEAD/manifest.json",
+   "candidates": [
+    "https://raw.githubusercontent.com/user/repo/main/manifest.json",
+    "https://raw.githubusercontent.com/user/repo/master/manifest.json",
+    "https://raw.githubusercontent.com/user/repo/HEAD/manifest.json"
+   ],
+   "title": "user/repo"
+  },
+  {
+   "in": "github.com/user/repo.git",
+   "value": "https://raw.githubusercontent.com/user/repo/HEAD/manifest.json",
+   "candidates": [
+    "https://raw.githubusercontent.com/user/repo/main/manifest.json",
+    "https://raw.githubusercontent.com/user/repo/master/manifest.json",
+    "https://raw.githubusercontent.com/user/repo/HEAD/manifest.json"
+   ],
+   "title": "user/repo"
+  },
+  {
+   "in": "https://github.com/user/repo/tree/dev/sub/",
+   "value": "https://raw.githubusercontent.com/user/repo/dev/sub/manifest.json",
+   "candidates": [
+    "https://raw.githubusercontent.com/user/repo/dev/sub/manifest.json"
+   ],
+   "title": "user/repo"
+  },
+  {
+   "in": "https://github.com/user/repo/blob/main/x/manifest.json?a=1#b",
+   "value": "https://raw.githubusercontent.com/user/repo/main/x/manifest.json?a=1",
+   "candidates": [
+    "https://raw.githubusercontent.com/user/repo/main/x/manifest.json?a=1"
+   ],
+   "title": "user/repo"
+  },
+  {
+   "in": "https://raw.githubusercontent.com/user/repo/main/manifest.json",
+   "value": "https://raw.githubusercontent.com/user/repo/main/manifest.json",
+   "candidates": [
+    "https://raw.githubusercontent.com/user/repo/main/manifest.json"
+   ],
+   "title": "user/repo"
+  },
+  {
+   "in": "https://example.org",
+   "value": "https://example.org/manifest.json",
+   "candidates": [
+    "https://example.org/manifest.json"
+   ],
+   "title": "example.org"
+  },
+  {
+   "in": "https://example.org/a/",
+   "value": "https://example.org/a/manifest.json",
+   "candidates": [
+    "https://example.org/a/manifest.json"
+   ],
+   "title": "example.org"
+  },
+  {
+   "in": " https://example.org/a/list.JSON ",
+   "value": "https://example.org/a/list.JSON",
+   "candidates": [
+    "https://example.org/a/list.JSON"
+   ],
+   "title": "example.org"
+  },
+  {
+   "in": "http://example.org/x",
+   "error": "only-https",
+   "candidates": null,
+   "title": null
+  },
+  {
+   "in": "cloudstreamrepo://example.org/x",
+   "error": "android-extensions",
+   "candidates": null,
+   "title": null
+  },
+  {
+   "in": "",
+   "error": "only-https",
+   "candidates": null,
+   "title": null
+  },
+  {
+   "in": "ftp://x",
+   "error": "only-https",
+   "candidates": null,
+   "title": null
+  },
+  {
+   "in": "https://gitlab.com/u/r/-/raw/main/m.json",
+   "value": "https://gitlab.com/u/r/-/raw/main/m.json",
+   "candidates": [
+    "https://gitlab.com/u/r/-/raw/main/m.json"
+   ],
+   "title": "u/r"
+  },
+  {
+   "in": "https://EXAMPLE.org/a b/",
+   "value": "https://example.org/a%20b/manifest.json",
+   "candidates": [
+    "https://example.org/a%20b/manifest.json"
+   ],
+   "title": "example.org"
+  },
+  {
+   "in": "https://www.example.org/manifest.json",
+   "value": "https://www.example.org/manifest.json",
+   "candidates": [
+    "https://www.example.org/manifest.json"
+   ],
+   "title": "example.org"
+  }
+ ],
+ "repos": [
+  {
+   "in": {
+    "name": "Mine",
+    "homepage": "https://example.org",
+    "type": "stream",
+    "plugins": [
+     {
+      "id": "a",
+      "name": "A",
+      "entry": "a.js",
+      "version": " 1.2 ",
+      "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+      "icon": "i.png",
+      "types": [
+       "films",
+       "movie",
+       "tv"
+      ],
+      "lang": "en",
+      "hosts": [
+       "Example.ORG"
+      ],
+      "settings": true,
+      "timeoutMs": 90000
+     },
+     {
+      "id": "b",
+      "name": "B",
+      "entry": "https://other.example/b.js",
+      "enabled": false,
+      "nsfw": true,
+      "idPrefixes": [
+       "kitsu:"
+      ],
+      "sha256": "nope",
+      "lang": [
+       "de",
+       "",
+       4
+      ],
+      "types": [
+       "nonsense"
+      ],
+      "timeoutMs": -1,
+      "description": 7
+     },
+     {
+      "id": "c",
+      "name": "",
+      "entry": "c.js"
+     },
+     null,
+     "x",
+     {
+      "id": "d",
+      "name": "D"
+     }
+    ]
+   },
+   "value": {
+    "name": "Mine",
+    "homepage": "https://example.org",
+    "format": "harbor",
+    "entries": [
+     {
+      "id": "a",
+      "name": "A",
+      "version": "1.2",
+      "entry": "https://raw.githubusercontent.com/user/repo/main/a.js",
+      "sha256": "abababababababababababababababababababababababababababababababab",
+      "icon": "i.png",
+      "lang": [
+       "en"
+      ],
+      "types": [
+       "movie",
+       "series"
+      ],
+      "idPrefixes": [
+       "tt",
+       "tmdb:"
+      ],
+      "hosts": [
+       "example.org"
+      ],
+      "settings": true,
+      "nsfw": false,
+      "enabled": true,
+      "timeoutMs": 60000,
+      "format": "harbor"
+     },
+     {
+      "id": "b",
+      "name": "B",
+      "version": "0",
+      "entry": "https://other.example/b.js",
+      "lang": [
+       "de"
+      ],
+      "types": [
+       "movie",
+       "series"
+      ],
+      "idPrefixes": [
+       "kitsu:"
+      ],
+      "hosts": [],
+      "settings": false,
+      "nsfw": true,
+      "enabled": false,
+      "format": "harbor"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "scrapers": [
+     {
+      "id": "s",
+      "name": "S",
+      "filename": "providers/s.js",
+      "version": "2",
+      "logo": "https://l.example/s.png",
+      "contentLanguage": [
+       "en"
+      ],
+      "supportedTypes": [
+       "tv"
+      ],
+      "hasSettings": true,
+      "formats": [
+       "mkv",
+       "mp4"
+      ],
+      "limited": true,
+      "notes": "slow"
+     },
+     {
+      "filename": "t.min.js",
+      "enabled": false,
+      "adult": true,
+      "supportedFormats": "m3u8",
+      "supportedPlatforms": [
+       "ios"
+      ]
+     },
+     {
+      "id": "nofile"
+     }
+    ]
+   },
+   "value": {
+    "name": "user/repo",
+    "format": "provider-script",
+    "entries": [
+     {
+      "id": "s",
+      "name": "S",
+      "version": "2",
+      "entry": "https://raw.githubusercontent.com/user/repo/main/providers/s.js",
+      "icon": "https://l.example/s.png",
+      "lang": [
+       "en"
+      ],
+      "types": [
+       "series"
+      ],
+      "idPrefixes": [
+       "tt",
+       "tmdb:"
+      ],
+      "hosts": [],
+      "settings": true,
+      "nsfw": false,
+      "enabled": true,
+      "format": "provider-script",
+      "note": "mkv, mp4 · limited · slow"
+     },
+     {
+      "id": "t.min",
+      "name": "t.min",
+      "version": "0",
+      "entry": "https://raw.githubusercontent.com/user/repo/main/t.min.js",
+      "lang": [],
+      "types": [
+       "movie",
+       "series"
+      ],
+      "idPrefixes": [
+       "tt",
+       "tmdb:"
+      ],
+      "hosts": [],
+      "settings": false,
+      "nsfw": true,
+      "enabled": false,
+      "platforms": [
+       "ios"
+      ],
+      "format": "provider-script",
+      "note": "m3u8"
+     }
+    ]
+   }
+  },
+  {
+   "in": [
+    {
+     "filename": "bare.js"
+    },
+    {
+     "x": 1
+    }
+   ],
+   "value": {
+    "name": "user/repo",
+    "format": "provider-script",
+    "entries": [
+     {
+      "id": "bare",
+      "name": "bare",
+      "version": "0",
+      "entry": "https://raw.githubusercontent.com/user/repo/main/bare.js",
+      "lang": [],
+      "types": [
+       "movie",
+       "series"
+      ],
+      "idPrefixes": [
+       "tt",
+       "tmdb:"
+      ],
+      "hosts": [],
+      "settings": false,
+      "nsfw": false,
+      "enabled": true,
+      "format": "provider-script"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "pluginLists": [
+     "https://x.example/plugins.json"
+    ]
+   },
+   "value": {
+    "name": "user/repo",
+    "format": "android-extension",
+    "entries": [],
+    "lists": [
+     "https://x.example/plugins.json"
+    ]
+   }
+  },
+  {
+   "in": {
+    "plugins": [
+     {
+      "url": "https://x.example/a.cs3"
+     }
+    ]
+   },
+   "value": {
+    "name": "user/repo",
+    "format": "android-extension",
+    "entries": [
+     {
+      "id": "a",
+      "name": "a",
+      "version": "0",
+      "entry": "https://x.example/a.cs3",
+      "lang": [],
+      "types": [
+       "movie",
+       "series"
+      ],
+      "idPrefixes": [
+       "tt",
+       "tmdb:"
+      ],
+      "hosts": [],
+      "settings": false,
+      "nsfw": false,
+      "enabled": true,
+      "format": "android-extension"
+     }
+    ],
+    "lists": []
+   }
+  },
+  {
+   "in": {
+    "id": "org.x",
+    "version": "1",
+    "resources": [
+     "stream"
+    ],
+    "types": [
+     "movie"
+    ]
+   },
+   "error": "stremio-addon"
+  },
+  {
+   "in": {
+    "type": "manga",
+    "plugins": []
+   },
+   "error": "not-a-repo"
+  },
+  {
+   "in": {
+    "type": "stream",
+    "plugins": []
+   },
+   "value": {
+    "name": "user/repo",
+    "format": "harbor",
+    "entries": []
+   }
+  },
+  {
+   "in": {
+    "anything": 1
+   },
+   "error": "not-a-repo"
+  },
+  {
+   "in": [],
+   "error": "not-a-repo"
+  },
+  {
+   "in": "text",
+   "error": "not-a-repo"
+  },
+  {
+   "in": null,
+   "error": "not-a-repo"
+  }
+ ],
+ "at": "https://raw.githubusercontent.com/user/repo/main/manifest.json",
+ "id": "plugin:1cl23wh.a",
+ "answers": [
+  {
+   "req": {
+    "type": "movie",
+    "id": "tt1",
+    "ids": [
+     "tt1"
+    ],
+    "title": "The Long/Night",
+    "year": 2001,
+    "season": null,
+    "episode": null,
+    "absoluteEpisode": null
+   },
+   "raw": [
+    {
+     "url": "https://cdn.example/a.mp4",
+     "quality": "1080p",
+     "size": "1,5 GB",
+     "language": [
+      "en",
+      "de"
+     ],
+     "provider": "P",
+     "headers": {
+      "Referer": "https://cdn.example/",
+      "user-agent": "UA",
+      "Host": "x",
+      "X-Harbor-A": "1",
+      "Bad Name": "1",
+      "x-list": "a,b",
+      "cookie": "a=b\r\nc"
+     }
+    },
+    {
+     "url": "https://cdn.example.org/b.mkv",
+     "title": "The Long Night 2001 1080p",
+     "size": 123.6,
+     "seeders": 4.4,
+     "headers": {
+      "origin": "https://other.example.com",
+      "referer": "https://sub.example.org/x"
+     },
+     "bingeGroup": "g",
+     "expiresAt": 99
+    },
+    {
+     "url": "https://cdn.example/c.mkv",
+     "filename": "The.Long.Night.2001.mkv",
+     "description": "one\ntwo",
+     "quality": "Full HD"
+    },
+    {
+     "infoHash": "0123456789ABCDEF0123456789abcdef01234567",
+     "fileIdx": 2,
+     "sources": [
+      "tracker:udp://t.example:80",
+      4
+     ],
+     "url": "https://cdn.example/ignored"
+    },
+    {
+     "url": "magnet:?xt=urn:btih:0123456789ABCDEF0123456789abcdef01234567&dn=x&tr=udp%3A%2F%2Ft.example%3A80&tr="
+    },
+    {
+     "url": "magnet:?xt=urn:btih:AERUKZ4JVPG66AJDIVTYTK6N54ASGRLH"
+    },
+    {
+     "sources": [
+      "dht:0123456789ABCDEF0123456789abcdef01234567"
+     ],
+     "quality": "4K"
+    },
+    {
+     "ytId": "abc"
+    },
+    {
+     "externalUrl": "https://page.example/"
+    },
+    {
+     "externalUrl": "file:///etc/passwd"
+    },
+    {
+     "url": "http://127.0.0.1/x"
+    },
+    {
+     "url": "http://192.168.1.1/x"
+    },
+    {
+     "url": "http://[::1]/x"
+    },
+    {
+     "url": "http://nas.local/x"
+    },
+    {
+     "url": "file:///x"
+    },
+    {
+     "url": "javascript:1"
+    },
+    null,
+    "x",
+    {},
+    {
+     "url": "https://cdn.example/d",
+     "name": "[object Object]",
+     "title": {},
+     "quality": 720,
+     "subtitles": [
+      {
+       "url": "https://s.example/a.srt",
+       "lang": "en"
+      },
+      {
+       "url": "ftp://x"
+      }
+     ]
+    }
+   ],
+   "name": "The Long Night (2001) 720p en",
+   "streams": [
+    {
+     "name": "P",
+     "title": "P",
+     "description": "1080p en de P 1.50 GB",
+     "url": "https://cdn.example/a.mp4",
+     "behaviorHints": {
+      "filename": "The Long Night (2001) 1080p en de",
+      "videoSize": 1610612736,
+      "proxyHeaders": {
+       "request": {
+        "Referer": "https://cdn.example/",
+        "User-Agent": "UA",
+        "Cookie": "a=bc"
+       }
+      },
+      "notWebReady": true
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    },
+    {
+     "name": "Plug",
+     "title": "The Long Night 2001 1080p\n👤 4",
+     "url": "https://cdn.example.org/b.mkv",
+     "behaviorHints": {
+      "videoSize": 124,
+      "bingeGroup": "g",
+      "proxyHeaders": {
+       "request": {
+        "Referer": "https://sub.example.org/x"
+       }
+      },
+      "notWebReady": true,
+      "pluginExpiresAt": 99
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    },
+    {
+     "name": "Plug",
+     "title": "The.Long.Night.2001.mkv",
+     "description": "onetwo",
+     "url": "https://cdn.example/c.mkv",
+     "behaviorHints": {
+      "filename": "The.Long.Night.2001.mkv"
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    },
+    {
+     "name": "Plug",
+     "title": "Plug",
+     "infoHash": "0123456789abcdef0123456789abcdef01234567",
+     "fileIdx": 2,
+     "sources": [
+      "tracker:udp://t.example:80",
+      "dht:0123456789abcdef0123456789abcdef01234567"
+     ],
+     "behaviorHints": {
+      "filename": "The Long Night (2001)"
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    },
+    {
+     "name": "Plug",
+     "title": "Plug",
+     "infoHash": "0123456789abcdef0123456789abcdef01234567",
+     "sources": [
+      "tracker:udp://t.example:80",
+      "dht:0123456789abcdef0123456789abcdef01234567"
+     ],
+     "behaviorHints": {
+      "filename": "The Long Night (2001)"
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    },
+    {
+     "name": "Plug",
+     "title": "Plug",
+     "infoHash": "0123456789abcdef0123456789abcdef01234567",
+     "sources": [
+      "dht:0123456789abcdef0123456789abcdef01234567"
+     ],
+     "behaviorHints": {
+      "filename": "The Long Night (2001)"
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    },
+    {
+     "name": "Plug",
+     "title": "Plug",
+     "description": "2160p",
+     "infoHash": "0123456789abcdef0123456789abcdef01234567",
+     "sources": [
+      "dht:0123456789ABCDEF0123456789abcdef01234567"
+     ],
+     "behaviorHints": {
+      "filename": "The Long Night (2001) 2160p"
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    },
+    {
+     "name": "Plug",
+     "title": "Plug",
+     "ytId": "abc",
+     "behaviorHints": {
+      "filename": "The Long Night (2001)"
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    },
+    {
+     "name": "Plug",
+     "title": "Plug",
+     "externalUrl": "https://page.example/",
+     "behaviorHints": {
+      "filename": "The Long Night (2001)"
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    },
+    {
+     "name": "Plug",
+     "title": "Plug",
+     "url": "https://cdn.example/d",
+     "subtitles": [
+      {
+       "url": "https://s.example/a.srt",
+       "lang": "en"
+      }
+     ],
+     "behaviorHints": {
+      "filename": "The Long Night (2001)"
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    }
+   ]
+  },
+  {
+   "req": {
+    "type": "series",
+    "id": "tt1",
+    "ids": [
+     "tt1"
+    ],
+    "title": "A Show",
+    "year": 2001,
+    "season": 1,
+    "episode": 12,
+    "absoluteEpisode": null
+   },
+   "raw": {
+    "streams": [
+     {
+      "url": "https://cdn.example/a.mp4"
+     },
+     {
+      "url": "https://cdn.example/b.mp4",
+      "title": "A Show S01E12",
+      "language": "en"
+     }
+    ]
+   },
+   "name": "A Show S01E12 720p en",
+   "streams": [
+    {
+     "name": "Plug",
+     "title": "Plug",
+     "url": "https://cdn.example/a.mp4",
+     "behaviorHints": {
+      "filename": "A Show S01E12"
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    },
+    {
+     "name": "Plug",
+     "title": "A Show S01E12",
+     "description": "en",
+     "url": "https://cdn.example/b.mp4",
+     "behaviorHints": {},
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    }
+   ]
+  },
+  {
+   "req": {
+    "type": "series",
+    "id": "tt1",
+    "ids": [
+     "tt1"
+    ],
+    "title": "Ani",
+    "year": 2001,
+    "season": null,
+    "episode": null,
+    "absoluteEpisode": 7
+   },
+   "raw": [
+    {
+     "url": "https://cdn.example/a.mp4",
+     "quality": "480p"
+    }
+   ],
+   "name": "Ani E07 720p en",
+   "streams": [
+    {
+     "name": "Plug",
+     "title": "Plug",
+     "description": "480p",
+     "url": "https://cdn.example/a.mp4",
+     "behaviorHints": {
+      "filename": "Ani E07 480p"
+     },
+     "addonId": "plugin:x.a",
+     "addonName": "A",
+     "addonUrl": "harbor-plugin://plugin:x.a"
+    }
+   ]
+  },
+  {
+   "req": {
+    "type": "movie",
+    "id": "tt1",
+    "ids": [
+     "tt1"
+    ],
+    "title": "The Long/Night",
+    "year": 2001,
+    "season": null,
+    "episode": null,
+    "absoluteEpisode": null
+   },
+   "raw": "nothing",
+   "name": "The Long Night (2001) 720p en",
+   "streams": []
+  },
+  {
+   "req": {
+    "type": "movie",
+    "id": "tt1",
+    "ids": [
+     "tt1"
+    ],
+    "title": "The Long/Night",
+    "year": 2001,
+    "season": null,
+    "episode": null,
+    "absoluteEpisode": null
+   },
+   "raw": null,
+   "name": "The Long Night (2001) 720p en",
+   "streams": []
+  }
+ ],
+ "hosts": [
+  [
+   "a.example.com",
+   "b.example.com",
+   true
+  ],
+  [
+   "example.com",
+   "example.org",
+   false
+  ],
+  [
+   "a.co.uk",
+   "b.co.uk",
+   false
+  ],
+  [
+   "x.a.co.uk",
+   "y.a.co.uk",
+   true
+  ],
+  [
+   "a.github.io",
+   "b.github.io",
+   false
+  ],
+  [
+   "x.a.github.io",
+   "a.github.io",
+   true
+  ],
+  [
+   "a.workers.dev",
+   "b.workers.dev",
+   false
+  ],
+  [
+   "1.2.3.4",
+   "1.2.3.4",
+   true
+  ],
+  [
+   "1.2.3.4",
+   "9.9.3.4",
+   false
+  ],
+  [
+   "a.com.au",
+   "b.com.au",
+   false
+  ],
+  [
+   "cdn.site.to",
+   "site.to",
+   true
+  ],
+  [
+   "a.pages.dev",
+   "b.pages.dev",
+   false
+  ],
+  [
+   "Site.TO.",
+   "site.to",
+   true
+  ],
+  [
+   "a.vercel.app",
+   "b.vercel.app",
+   false
+  ],
+  [
+   "localhost",
+   "a.localhost",
+   false
+  ],
+  [
+   "com",
+   "com",
+   true
+  ],
+  [
+   "a.s3.amazonaws.com",
+   "b.s3.amazonaws.com",
+   false
+  ],
+  [
+   "a.ne.jp",
+   "b.ne.jp",
+   false
+  ],
+  [
+   "x.edu.pl",
+   "y.edu.pl",
+   false
+  ],
+  [
+   "",
+   "a.com",
+   false
+  ]
+ ],
+ "safe": [
+  {
+   "in": "https://example.org/a",
+   "ok": true
+  },
+  {
+   "in": "http://10.0.0.1/",
+   "ok": false
+  },
+  {
+   "in": "http://172.16.0.1",
+   "ok": false
+  },
+  {
+   "in": "http://172.32.0.1/",
+   "ok": true
+  },
+  {
+   "in": "http://169.254.1.1",
+   "ok": false
+  },
+  {
+   "in": "http://100.64.0.1",
+   "ok": false
+  },
+  {
+   "in": "http://0.0.0.0",
+   "ok": false
+  },
+  {
+   "in": "http://[::1]",
+   "ok": false
+  },
+  {
+   "in": "http://[fe80::1]",
+   "ok": false
+  },
+  {
+   "in": "http://[fd00::1]",
+   "ok": false
+  },
+  {
+   "in": "http://[::ffff:10.0.0.1]",
+   "ok": false
+  },
+  {
+   "in": "http://localhost",
+   "ok": false
+  },
+  {
+   "in": "http://a.localhost",
+   "ok": false
+  },
+  {
+   "in": "http://x.internal",
+   "ok": false
+  },
+  {
+   "in": "https://www.google-analytics.com/x",
+   "ok": false
+  },
+  {
+   "in": "ftp://example.org",
+   "ok": false
+  },
+  {
+   "in": "file:///x",
+   "ok": false
+  },
+  {
+   "in": "nonsense",
+   "ok": false
+  },
+  {
+   "in": "http://2130706433/",
+   "ok": false
+  },
+  {
+   "in": "http://0x7f.1/",
+   "ok": false
+  },
+  {
+   "in": "http://[64:ff9b::7f00:1]/",
+   "ok": false
+  }
+ ]
+}

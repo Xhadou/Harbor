@@ -19,7 +19,7 @@ fn extract_command(
     let mut cmd = std::process::Command::new(ffmpeg);
     cmd.arg("-nostdin").arg("-loglevel").arg("error");
     if is_remote(source) {
-        let (ua, _) = crate::mpv::stream_http_options(headers);
+        let (ua, _) = crate::mpv_http::stream_http_options(headers);
         cmd.arg("-user_agent").arg(ua);
         if let Some(h) = headers {
             let fields = crate::subsync::url_guard::safe_header_blob(h);
@@ -47,7 +47,7 @@ fn extract_command(
     cmd
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn subtitle_extract(
     source: String,
     stream_index: Option<u32>,
@@ -102,7 +102,7 @@ pub async fn subtitle_extract(
 const ASS_HEADER_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_ASS_BYTES: usize = 2 * 1024 * 1024;
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn subtitle_extract_ass(
     source: String,
     stream_index: Option<u32>,
@@ -117,7 +117,7 @@ pub async fn subtitle_extract_ass(
         // Normalization runs while the same stream is playing, so mirror the
         // player's HTTP identity and do not let a stalled connection hold the
         // task until the whole-file deadline.
-        let (ua, _) = crate::mpv::stream_http_options(&headers);
+        let (ua, _) = crate::mpv_http::stream_http_options(&headers);
         cmd.arg("-user_agent").arg(ua);
         if let Some(h) = &headers {
             let fields = crate::subsync::url_guard::safe_header_blob(h);

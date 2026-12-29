@@ -68,7 +68,7 @@ Object.assign(globalThis, {
       }),
   },
 });
-const { loadSecrets, flushSecrets } = await import("../src/lib/secret-store.ts");
+const { loadSecrets, flushSecrets, setSecret } = await import("../src/lib/secret-store.ts");
 const { settleOwnerChange, takeChangeFailed } = await import("../src/lib/account/parked-data.ts");
 const auth = await import("../src/lib/theme-auth.ts");
 await loadSecrets();
@@ -121,4 +121,55 @@ test("a store that cannot be written stops the change before anything is cleared
   assert.equal(localStorage.getItem("harbor.auth.p1"), "stremio of a");
   refuses = false;
   await flushSecrets();
+});
+
+const HERE = "harbor.account.erased.react";
+const THERE = "harbor.account.erased.swift";
+
+test("a deletion is left for the Swift edition only where that one has been", async () => {
+  signIn("a");
+  await changeHands();
+  auth.forgetDeletedAccount();
+  await changeHands();
+  assert.equal(saved()[THERE], undefined);
+
+  setSecret(THERE, "[]");
+  signIn("c");
+  auth.forgetDeletedAccount();
+  await flushSecrets();
+  assert.equal(saved()[THERE], '["c"]');
+  await changeHands();
+  assert.equal(saved()[THERE], '["c"]', "it outlives the clearing");
+  setSecret(THERE, null);
+});
+
+test("an account deleted in the Swift edition is cleared here, wherever its things are", async () => {
+  signIn("a");
+  await changeHands();
+  localStorage.setItem("harbor.profiles.v1", "of a");
+  localStorage.setItem("harbor.auth.p1", "stremio of a");
+  setSecret("harbor.vault-key.v2.a", "key");
+  setSecret(HERE, '["a"]');
+  assert.equal(await changeHands(), true);
+  assert.equal(auth.currentAuthor(), null);
+  assert.equal(localStorage.getItem("harbor.profiles.v1"), null);
+  assert.equal(/stremio of a|token-a|"key"/.test(disk.secrets), false, disk.secrets);
+  assert.equal(saved()[HERE], undefined);
+  assert.equal(await changeHands(), false);
+
+  // Put away, with somebody else signed in.
+  signIn("a");
+  await changeHands();
+  localStorage.setItem("harbor.auth.p1", "stremio of a");
+  signIn("d");
+  await changeHands();
+  localStorage.setItem("harbor.profiles.v1", "of d");
+  assert.equal(rows.has("a"), true);
+  setSecret(HERE, '["a"]');
+  assert.equal(await changeHands(), false);
+  assert.equal(auth.currentAuthor()?.id, "d");
+  assert.equal(localStorage.getItem("harbor.profiles.v1"), "of d");
+  assert.equal(rows.has("a"), false);
+  assert.equal(/stremio of a/.test(disk.secrets), false);
+  assert.equal(localStorage.getItem("harbor.account.away")?.includes('"a"') ?? false, false);
 });

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
-use tauri::Manager;
+use crate::host::Manager;
 use tokio::process::Command;
 
 const VERSION: &str = "0.1.6";
@@ -65,7 +65,7 @@ fn language_code(input: &str) -> Result<&str, String> {
     }
 }
 
-fn root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+fn root(app: &crate::host::AppHandle) -> Result<PathBuf, String> {
     Ok(app
         .path()
         .app_data_dir()
@@ -106,7 +106,7 @@ async fn find_python() -> Result<Python, String> {
 
 // Packaged installs use this self-contained worker. Development builds may
 // fall back to a separate Python 3 installation for Moonshine testing.
-fn bundled_worker(app: &tauri::AppHandle) -> Option<PathBuf> {
+fn bundled_worker(app: &crate::host::AppHandle) -> Option<PathBuf> {
     #[cfg(windows)]
     {
         let resource_dir = app.path().resource_dir().ok()?;
@@ -142,7 +142,7 @@ async fn output(mut cmd: Command, timeout_sec: u64) -> Result<std::process::Outp
     Ok(result)
 }
 async fn worker(
-    app: &tauri::AppHandle,
+    app: &crate::host::AppHandle,
     mode: &str,
     lang: &str,
     job: Option<&Path>,
@@ -187,9 +187,9 @@ async fn worker(
     Ok(value)
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn moonshine_model_status(
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
     language: String,
 ) -> Result<MoonshineStatus, String> {
     let lang = language_code(&language)?;
@@ -207,8 +207,8 @@ pub async fn moonshine_model_status(
     }
 }
 
-#[tauri::command]
-pub async fn moonshine_runtime_install(app: tauri::AppHandle) -> Result<(), String> {
+#[crate::host::command]
+pub async fn moonshine_runtime_install(app: crate::host::AppHandle) -> Result<(), String> {
     if bundled_worker(&app).is_some() {
         return Ok(());
     }
@@ -237,9 +237,9 @@ pub async fn moonshine_runtime_install(app: tauri::AppHandle) -> Result<(), Stri
     Ok(())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn moonshine_model_download(
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
     language: String,
 ) -> Result<MoonshineStatus, String> {
     let lang = language_code(&language)?;
@@ -247,9 +247,9 @@ pub async fn moonshine_model_download(
     serde_json::from_value(value).map_err(|_| "moonshine-worker-invalid-result".into())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn moonshine_model_remove(
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
     language: String,
 ) -> Result<MoonshineStatus, String> {
     let lang = language_code(&language)?;
@@ -264,10 +264,10 @@ impl Drop for Cleanup {
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 #[allow(clippy::too_many_arguments)]
 pub async fn moonshine_transcribe_windows(
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
     url: String,
     headers: Option<std::collections::HashMap<String, String>>,
     duration_sec: f32,

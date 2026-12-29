@@ -35,7 +35,7 @@ const playback: Record<string, string> = {
   "Audio codec": "音频编解码器",
   "Audio track": "音轨",
   "Cancel autoplay": "取消自动播放",
-  Cast: "投屏",
+  Cast: "演员",
   "Cast to a device": "投屏到设备",
   "Couldn't load that subtitle file. Try another.": "无法加载该字幕文件。请尝试其他文件。",
   "Does this stream look right?": "此视频流看起来正常吗？",

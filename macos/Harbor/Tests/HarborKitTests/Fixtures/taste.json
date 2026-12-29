@@ -1,0 +1,1407 @@
+{
+ "now": 1797940800000,
+ "cards": [
+  {
+   "id": "x",
+   "genres": [
+    "Crime",
+    "Thriller"
+   ],
+   "releaseInfo": "1995"
+  },
+  {
+   "id": "y",
+   "genres": [
+    "Drama"
+   ],
+   "releaseInfo": "2019-2023"
+  },
+  {
+   "id": "z",
+   "genres": [],
+   "releaseInfo": ""
+  }
+ ],
+ "lives": [
+  {
+   "name": "nothing",
+   "events": [],
+   "affinity": {
+    "cast": {},
+    "directors": {},
+    "creators": {},
+    "genres": {},
+    "keywords": {},
+    "decades": {},
+    "languages": {},
+    "totalEvents": 0,
+    "lastUpdated": 1797940800000
+   },
+   "scores": [
+    0,
+    0,
+    0
+   ],
+   "rows": {
+    "2026-12-22": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "hidden_gem_decade:70s",
+      "Hidden Gems from the 70s",
+      "Quietly great, 70s"
+     ],
+     [
+      "animated:_",
+      "Animated, For Grown-Ups",
+      "Beyond the kids' shelf"
+     ],
+     [
+      "tv_genre:new:Family",
+      "New Family Series",
+      "Fresh on TV"
+     ],
+     [
+      "top_genre:Animation",
+      "Top Rated Animation",
+      null
+     ],
+     [
+      "language:es",
+      "Spanish-Language",
+      "Top rated abroad"
+     ],
+     [
+      "top_genre:Drama",
+      "Top Rated Drama",
+      null
+     ],
+     [
+      "hidden_gem_decade:2010s",
+      "Hidden Gems from the 2010s",
+      "Quietly great, 2010s"
+     ],
+     [
+      "country:CN",
+      "Chinese Films",
+      "From the region"
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ],
+     [
+      "tv_genre:top:Documentary",
+      "Top Rated Documentary Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "provider:netflix",
+      "On Netflix, picked for you",
+      null
+     ],
+     [
+      "recently_released:_",
+      "Recently Released",
+      "Last 90 days"
+     ],
+     [
+      "cult:_",
+      "Cult Classics",
+      "Beloved, slightly forgotten"
+     ]
+    ],
+    "2026-12-23": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "recently_released:_",
+      "Recently Released",
+      "Last 90 days"
+     ],
+     [
+      "runtime_short:Music",
+      "A Short Tonight: Music Under 90",
+      null
+     ],
+     [
+      "tv_genre:top:War",
+      "Top Rated War Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "animated:_",
+      "Animated, For Grown-Ups",
+      "Beyond the kids' shelf"
+     ],
+     [
+      "hidden_gem_decade:90s",
+      "Hidden Gems from the 90s",
+      "Quietly great, 90s"
+     ],
+     [
+      "top_genre:Comedy",
+      "Top Rated Comedy",
+      null
+     ],
+     [
+      "fresh_genre:Thriller",
+      "New in Thriller",
+      null
+     ],
+     [
+      "country:SE",
+      "Swedish Films",
+      "From the region"
+     ],
+     [
+      "provider:hulu",
+      "On Hulu, picked for you",
+      null
+     ],
+     [
+      "documentaries:_",
+      "Documentaries Worth Your Night",
+      "Highly rated, real life"
+     ],
+     [
+      "language:ja",
+      "Japanese Cinema",
+      "Top rated abroad"
+     ],
+     [
+      "tv_genre:top:Family",
+      "Top Rated Family Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ]
+    ],
+    "2027-01-04": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "hidden_gem_decade:90s",
+      "Hidden Gems from the 90s",
+      "Quietly great, 90s"
+     ],
+     [
+      "top_genre:Romance",
+      "Top Rated Romance",
+      null
+     ],
+     [
+      "country:SE",
+      "Swedish Films",
+      "From the region"
+     ],
+     [
+      "tv_genre:top:Mystery",
+      "Top Rated Mystery Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "tv_genre:top:Documentary",
+      "Top Rated Documentary Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "fresh_genre:Western",
+      "New in Western",
+      null
+     ],
+     [
+      "runtime_short:Mystery",
+      "A Short Tonight: Mystery Under 90",
+      null
+     ],
+     [
+      "language:de",
+      "German Cinema",
+      "Top rated abroad"
+     ],
+     [
+      "animated:_",
+      "Animated, For Grown-Ups",
+      "Beyond the kids' shelf"
+     ],
+     [
+      "provider:netflix",
+      "On Netflix, picked for you",
+      null
+     ],
+     [
+      "cult:_",
+      "Cult Classics",
+      "Beloved, slightly forgotten"
+     ],
+     [
+      "top_genre:Drama",
+      "Top Rated Drama",
+      null
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "opened one",
+   "events": [
+    {
+     "id": "tmdb:movie:1",
+     "kind": "open",
+     "ts": 1797940800000,
+     "meta": {
+      "cast": [
+       1,
+       2
+      ],
+      "directors": [
+       500
+      ],
+      "creators": [],
+      "genres": [
+       "Crime",
+       "Thriller"
+      ],
+      "keywords": [
+       70,
+       71
+      ],
+      "decade": "1990s",
+      "language": "en"
+     }
+    }
+   ],
+   "affinity": {
+    "cast": {
+     "1": 1,
+     "2": 1
+    },
+    "directors": {
+     "500": 1.2
+    },
+    "creators": {},
+    "genres": {
+     "Crime": 1,
+     "Thriller": 1
+    },
+    "keywords": {
+     "70": 1,
+     "71": 1
+    },
+    "decades": {
+     "1990s": 1
+    },
+    "languages": {
+     "en": 1
+    },
+    "totalEvents": 1,
+    "lastUpdated": 1797940800000
+   },
+   "scores": [
+    1.531370849898476,
+    0,
+    0
+   ],
+   "rows": {
+    "2026-12-22": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "tv_genre:new:Family",
+      "New Family Series",
+      "Fresh on TV"
+     ],
+     [
+      "keyword:71",
+      "More stories like these",
+      "Themes you keep returning to"
+     ],
+     [
+      "best_decade:2010s",
+      "Best of the 2010s",
+      null
+     ],
+     [
+      "hidden_gem_decade:70s",
+      "Hidden Gems from the 70s",
+      "Quietly great, 70s"
+     ],
+     [
+      "hidden_gem_decade:2010s",
+      "Hidden Gems from the 2010s",
+      "Quietly great, 2010s"
+     ],
+     [
+      "animated:_",
+      "Animated, For Grown-Ups",
+      "Beyond the kids' shelf"
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ],
+     [
+      "language:es",
+      "Spanish-Language",
+      "Top rated abroad"
+     ],
+     [
+      "genre_blend:Animation_Crime",
+      "Animation + Crime",
+      null
+     ],
+     [
+      "top_genre:Animation",
+      "Top Rated Animation",
+      null
+     ],
+     [
+      "fresh_genre:War",
+      "New in War",
+      null
+     ],
+     [
+      "top_genre:Documentary",
+      "Top Rated Documentary",
+      null
+     ],
+     [
+      "cult:_",
+      "Cult Classics",
+      "Beloved, slightly forgotten"
+     ]
+    ],
+    "2026-12-23": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "fresh_genre:Western",
+      "New in Western",
+      null
+     ],
+     [
+      "top_genre:History",
+      "Top Rated History",
+      null
+     ],
+     [
+      "tv_genre:new:Western",
+      "New Western Series",
+      "Fresh on TV"
+     ],
+     [
+      "runtime_short:Music",
+      "A Short Tonight: Music Under 90",
+      null
+     ],
+     [
+      "person_director:500",
+      "More from a Favorite Director",
+      "A name you keep watching"
+     ],
+     [
+      "genre_blend:Documentary_Drama",
+      "Documentary + Drama",
+      null
+     ],
+     [
+      "country:SE",
+      "Swedish Films",
+      "From the region"
+     ],
+     [
+      "animated:_",
+      "Animated, For Grown-Ups",
+      "Beyond the kids' shelf"
+     ],
+     [
+      "best_decade:2000s",
+      "Best of the 2000s",
+      null
+     ],
+     [
+      "fresh_genre:Thriller",
+      "New in Thriller",
+      null
+     ],
+     [
+      "person_cast:2",
+      "Starring a Favorite",
+      "An actor you keep watching"
+     ],
+     [
+      "provider:hulu",
+      "On Hulu, picked for you",
+      null
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ]
+    ],
+    "2027-01-04": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "cult:_",
+      "Cult Classics",
+      "Beloved, slightly forgotten"
+     ],
+     [
+      "fresh_genre:Western",
+      "New in Western",
+      null
+     ],
+     [
+      "keyword:70",
+      "More stories like these",
+      "Themes you keep returning to"
+     ],
+     [
+      "top_genre:Sci-Fi",
+      "Top Rated Sci-Fi",
+      null
+     ],
+     [
+      "runtime_short:Mystery",
+      "A Short Tonight: Mystery Under 90",
+      null
+     ],
+     [
+      "person_cast:1",
+      "Starring a Favorite",
+      "An actor you keep watching"
+     ],
+     [
+      "tv_genre:new:Crime",
+      "New Crime Series",
+      "Fresh on TV"
+     ],
+     [
+      "person_director:500",
+      "More from a Favorite Director",
+      "A name you keep watching"
+     ],
+     [
+      "fresh_genre:Animation",
+      "New in Animation",
+      null
+     ],
+     [
+      "provider:netflix",
+      "On Netflix, picked for you",
+      null
+     ],
+     [
+      "genre_blend:Thriller_Drama",
+      "Thriller + Drama",
+      null
+     ],
+     [
+      "tv_genre:top:Documentary",
+      "Top Rated Documentary Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "a few weeks",
+   "events": [
+    {
+     "id": "tmdb:movie:1",
+     "kind": "open",
+     "ts": 1795348800000,
+     "meta": {
+      "cast": [
+       1,
+       2
+      ],
+      "directors": [
+       500
+      ],
+      "creators": [],
+      "genres": [
+       "Crime",
+       "Thriller"
+      ],
+      "keywords": [
+       70,
+       71
+      ],
+      "decade": "1990s",
+      "language": "en"
+     }
+    },
+    {
+     "id": "tmdb:movie:1",
+     "kind": "dwell",
+     "ts": 1795348800000,
+     "meta": {
+      "cast": [
+       1,
+       2
+      ],
+      "directors": [
+       500
+      ],
+      "creators": [],
+      "genres": [
+       "Crime",
+       "Thriller"
+      ],
+      "keywords": [
+       70,
+       71
+      ],
+      "decade": "1990s",
+      "language": "en"
+     }
+    },
+    {
+     "id": "tmdb:movie:1",
+     "kind": "watched",
+     "ts": 1795435200000,
+     "meta": {
+      "cast": [
+       1,
+       2
+      ],
+      "directors": [
+       500
+      ],
+      "creators": [],
+      "genres": [
+       "Crime",
+       "Thriller"
+      ],
+      "keywords": [
+       70,
+       71
+      ],
+      "decade": "1990s",
+      "language": "en"
+     }
+    },
+    {
+     "id": "tt2",
+     "kind": "play",
+     "ts": 1796904000000,
+     "meta": {
+      "cast": [
+       3,
+       2
+      ],
+      "directors": [
+       501
+      ],
+      "creators": [],
+      "genres": [
+       "Thriller",
+       "Drama"
+      ],
+      "keywords": [
+       70
+      ],
+      "decade": "2010s",
+      "language": "ko"
+     }
+    },
+    {
+     "id": "tt2",
+     "kind": "watched",
+     "ts": 1796904000000,
+     "meta": {
+      "cast": [
+       3,
+       2
+      ],
+      "directors": [
+       501
+      ],
+      "creators": [],
+      "genres": [
+       "Thriller",
+       "Drama"
+      ],
+      "keywords": [
+       70
+      ],
+      "decade": "2010s",
+      "language": "ko"
+     }
+    },
+    {
+     "id": "tmdb:tv:3",
+     "kind": "play",
+     "ts": 1797768000000,
+     "meta": {
+      "cast": [
+       4
+      ],
+      "directors": [],
+      "creators": [
+       600
+      ],
+      "genres": [
+       "Drama",
+       "Sci-Fi & Fantasy"
+      ],
+      "keywords": [
+       72
+      ],
+      "decade": "2020s",
+      "language": "en"
+     }
+    },
+    {
+     "id": "tt9",
+     "kind": "watchlist",
+     "ts": 1797854400000
+    },
+    {
+     "id": "tmdb:movie:4",
+     "kind": "open",
+     "ts": 1763380800000,
+     "meta": {
+      "cast": [
+       5
+      ],
+      "directors": [
+       502
+      ],
+      "creators": [],
+      "genres": [
+       "Comedy"
+      ],
+      "keywords": [],
+      "decade": "1980s",
+      "language": "fr"
+     }
+    }
+   ],
+   "affinity": {
+    "cast": {
+     "1": 7.57697334773433,
+     "2": 15.782475744758282,
+     "3": 8.205502397023952,
+     "4": 2.954144258803294,
+     "5": 0.04592920288361245
+    },
+    "directors": {
+     "500": 9.092368017281196,
+     "501": 9.846602876428742,
+     "502": 0.05511504346033494
+    },
+    "creators": {
+     "600": 3.5449731105639524
+    },
+    "genres": {
+     "Crime": 7.57697334773433,
+     "Thriller": 15.782475744758282,
+     "Drama": 11.159646655827245,
+     "Sci-Fi & Fantasy": 2.954144258803294,
+     "Comedy": 0.04592920288361245
+    },
+    "keywords": {
+     "70": 15.782475744758282,
+     "71": 7.57697334773433,
+     "72": 2.954144258803294
+    },
+    "decades": {
+     "1990s": 7.57697334773433,
+     "2010s": 8.205502397023952,
+     "2020s": 2.954144258803294,
+     "1980s": 0.04592920288361245
+    },
+    "languages": {
+     "en": 10.531117606537624,
+     "ko": 8.205502397023952,
+     "fr": 0.04592920288361245
+    },
+    "totalEvents": 7,
+    "lastUpdated": 1797940800000
+   },
+   "scores": [
+    16.24488922556051,
+    12.209918283471378,
+    0
+   ],
+   "rows": {
+    "2026-12-22": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "best_decade:2010s",
+      "Best of the 2010s",
+      null
+     ],
+     [
+      "tv_genre:top:Documentary",
+      "Top Rated Documentary Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "language:es",
+      "Spanish-Language",
+      "Top rated abroad"
+     ],
+     [
+      "tv_genre:top:Adventure",
+      "Top Rated Adventure Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ],
+     [
+      "hidden_gem_decade:2010s",
+      "Hidden Gems from the 2010s",
+      "Quietly great, 2010s"
+     ],
+     [
+      "person_cast:3",
+      "Starring a Favorite",
+      "An actor you keep watching"
+     ],
+     [
+      "animated:_",
+      "Animated, For Grown-Ups",
+      "Beyond the kids' shelf"
+     ],
+     [
+      "fresh_genre:War",
+      "New in War",
+      null
+     ],
+     [
+      "genre_blend:Animation_Documentary",
+      "Animation + Documentary",
+      null
+     ],
+     [
+      "person_cast:2",
+      "Starring a Favorite",
+      "An actor you keep watching"
+     ],
+     [
+      "keyword:71",
+      "More stories like these",
+      "Themes you keep returning to"
+     ],
+     [
+      "cult:_",
+      "Cult Classics",
+      "Beloved, slightly forgotten"
+     ]
+    ],
+    "2026-12-23": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "top_genre:History",
+      "Top Rated History",
+      null
+     ],
+     [
+      "genre_blend:Documentary_Drama",
+      "Documentary + Drama",
+      null
+     ],
+     [
+      "tv_genre:top:Documentary",
+      "Top Rated Documentary Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "recently_released:_",
+      "Recently Released",
+      "Last 90 days"
+     ],
+     [
+      "provider:hulu",
+      "On Hulu, picked for you",
+      null
+     ],
+     [
+      "person_director:500",
+      "More from a Favorite Director",
+      "A name you keep watching"
+     ],
+     [
+      "tv_genre:top:Family",
+      "Top Rated Family Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "runtime_short:Music",
+      "A Short Tonight: Music Under 90",
+      null
+     ],
+     [
+      "animated:_",
+      "Animated, For Grown-Ups",
+      "Beyond the kids' shelf"
+     ],
+     [
+      "fresh_genre:Western",
+      "New in Western",
+      null
+     ],
+     [
+      "fresh_genre:Thriller",
+      "New in Thriller",
+      null
+     ],
+     [
+      "person_cast:3",
+      "Starring a Favorite",
+      "An actor you keep watching"
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ]
+    ],
+    "2027-01-04": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "top_genre:Sci-Fi",
+      "Top Rated Sci-Fi",
+      null
+     ],
+     [
+      "provider:netflix",
+      "On Netflix, picked for you",
+      null
+     ],
+     [
+      "person_cast:3",
+      "Starring a Favorite",
+      "An actor you keep watching"
+     ],
+     [
+      "person_director:500",
+      "More from a Favorite Director",
+      "A name you keep watching"
+     ],
+     [
+      "fresh_genre:Western",
+      "New in Western",
+      null
+     ],
+     [
+      "tv_genre:top:Drama",
+      "Top Rated Drama Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "keyword:70",
+      "More stories like these",
+      "Themes you keep returning to"
+     ],
+     [
+      "cult:_",
+      "Cult Classics",
+      "Beloved, slightly forgotten"
+     ],
+     [
+      "tv_genre:top:Mystery",
+      "Top Rated Mystery Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "fresh_genre:Animation",
+      "New in Animation",
+      null
+     ],
+     [
+      "person_director:501",
+      "More from a Favorite Director",
+      "A name you keep watching"
+     ],
+     [
+      "genre_blend:Thriller_Drama",
+      "Thriller + Drama",
+      null
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "refused",
+   "events": [
+    {
+     "id": "a",
+     "kind": "vote_down",
+     "ts": 1797854400000,
+     "meta": {
+      "cast": [
+       5
+      ],
+      "directors": [
+       502
+      ],
+      "creators": [],
+      "genres": [
+       "Comedy"
+      ],
+      "keywords": [],
+      "decade": "1980s",
+      "language": "fr"
+     }
+    },
+    {
+     "id": "b",
+     "kind": "vote_up",
+     "ts": 1797681600000,
+     "meta": {
+      "cast": [
+       3,
+       2
+      ],
+      "directors": [
+       501
+      ],
+      "creators": [],
+      "genres": [
+       "Thriller",
+       "Drama"
+      ],
+      "keywords": [
+       70
+      ],
+      "decade": "2010s",
+      "language": "ko"
+     }
+    }
+   ],
+   "affinity": {
+    "cast": {
+     "2": 4.885799842171229,
+     "3": 4.885799842171229,
+     "5": -4.961639731314717
+    },
+    "directors": {
+     "501": 5.862959810605475,
+     "502": -5.95396767757766
+    },
+    "creators": {},
+    "genres": {
+     "Comedy": -4.961639731314717,
+     "Thriller": 4.885799842171229,
+     "Drama": 4.885799842171229
+    },
+    "keywords": {
+     "70": 4.885799842171229
+    },
+    "decades": {
+     "1980s": -4.961639731314717,
+     "2010s": 4.885799842171229
+    },
+    "languages": {
+     "fr": -4.961639731314717,
+     "ko": 4.885799842171229
+    },
+    "totalEvents": 2,
+    "lastUpdated": 1797940800000
+   },
+   "scores": [
+    2.7638257599355516,
+    5.862959810605475,
+    0
+   ],
+   "rows": {
+    "2026-12-22": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "tv_genre:top:Adventure",
+      "Top Rated Adventure Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "hidden_gem_decade:70s",
+      "Hidden Gems from the 70s",
+      "Quietly great, 70s"
+     ],
+     [
+      "best_decade:2010s",
+      "Best of the 2010s",
+      null
+     ],
+     [
+      "person_cast:3",
+      "Starring a Favorite",
+      "An actor you keep watching"
+     ],
+     [
+      "animated:_",
+      "Animated, For Grown-Ups",
+      "Beyond the kids' shelf"
+     ],
+     [
+      "hidden_gem_decade:2010s",
+      "Hidden Gems from the 2010s",
+      "Quietly great, 2010s"
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ],
+     [
+      "keyword:70",
+      "More stories like these",
+      "Themes you keep returning to"
+     ],
+     [
+      "top_genre:Animation",
+      "Top Rated Animation",
+      null
+     ],
+     [
+      "fresh_genre:War",
+      "New in War",
+      null
+     ],
+     [
+      "top_genre:Drama",
+      "Top Rated Drama",
+      null
+     ],
+     [
+      "genre_blend:Animation_Documentary",
+      "Animation + Documentary",
+      null
+     ],
+     [
+      "cult:_",
+      "Cult Classics",
+      "Beloved, slightly forgotten"
+     ]
+    ],
+    "2026-12-23": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "country:SE",
+      "Swedish Films",
+      "From the region"
+     ],
+     [
+      "top_genre:History",
+      "Top Rated History",
+      null
+     ],
+     [
+      "best_decade:2010s",
+      "Best of the 2010s",
+      null
+     ],
+     [
+      "tv_genre:new:Western",
+      "New Western Series",
+      "Fresh on TV"
+     ],
+     [
+      "fresh_genre:Western",
+      "New in Western",
+      null
+     ],
+     [
+      "provider:hulu",
+      "On Hulu, picked for you",
+      null
+     ],
+     [
+      "animated:_",
+      "Animated, For Grown-Ups",
+      "Beyond the kids' shelf"
+     ],
+     [
+      "tv_genre:top:Family",
+      "Top Rated Family Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "fresh_genre:Thriller",
+      "New in Thriller",
+      null
+     ],
+     [
+      "person_cast:2",
+      "Starring a Favorite",
+      "An actor you keep watching"
+     ],
+     [
+      "tv_genre:top:War",
+      "Top Rated War Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "genre_blend:Drama_Documentary",
+      "Drama + Documentary",
+      null
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ]
+    ],
+    "2027-01-04": [
+     [
+      "trending:_",
+      "Trending This Week",
+      "What people are watching"
+     ],
+     [
+      "critically_loved:_",
+      "Top Rated",
+      "Critically acclaimed, all time"
+     ],
+     [
+      "award_winning:_",
+      "Award Winning",
+      "Best Picture winners"
+     ],
+     [
+      "top_genre:Sci-Fi",
+      "Top Rated Sci-Fi",
+      null
+     ],
+     [
+      "tv_genre:top:Mystery",
+      "Top Rated Mystery Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "cult:_",
+      "Cult Classics",
+      "Beloved, slightly forgotten"
+     ],
+     [
+      "person_cast:3",
+      "Starring a Favorite",
+      "An actor you keep watching"
+     ],
+     [
+      "person_director:501",
+      "More from a Favorite Director",
+      "A name you keep watching"
+     ],
+     [
+      "best_decade:70s",
+      "Best of the 70s",
+      null
+     ],
+     [
+      "provider:netflix",
+      "On Netflix, picked for you",
+      null
+     ],
+     [
+      "fresh_genre:Western",
+      "New in Western",
+      null
+     ],
+     [
+      "tv_genre:top:Drama",
+      "Top Rated Drama Series",
+      "Critically acclaimed TV"
+     ],
+     [
+      "fresh_genre:Animation",
+      "New in Animation",
+      null
+     ],
+     [
+      "tv_genre:new:Crime",
+      "New Crime Series",
+      "Fresh on TV"
+     ],
+     [
+      "runtime_short:Mystery",
+      "A Short Tonight: Mystery Under 90",
+      null
+     ],
+     [
+      "hidden_gems_anchor:_",
+      "Highly Rated, Quietly Loved",
+      "High score, low fanfare"
+     ]
+    ]
+   }
+  }
+ ]
+}

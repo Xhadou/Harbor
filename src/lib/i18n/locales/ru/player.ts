@@ -142,7 +142,6 @@ const player: Record<string, string> = {
   "Cached only": "Только из кэша",
   Cancel: "Отмена",
   "Cancel autoplay": "Отменить автовоспроизведение",
-  Cast: "Трансляция",
   "Cast to a device": "Транслировать на устройство",
   "Channel is taking a while": "Канал загружается долго",
   "Channel won't load": "Канал не загружается",

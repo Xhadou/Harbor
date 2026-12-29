@@ -1,0 +1,208 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSFaceIDUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens a profile without typing its PIN, where you allow it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح ملفًا شخصيًا دون كتابة رمز PIN الخاص به، حيث تسمح بذلك."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你允许的情况下，无需输入 PIN 即可打开个人资料。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre un profil sans saisir son code PIN, là où vous l'autorisez."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet ein Profil ohne Eingabe der PIN, wo du es erlaubst."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जहाँ आप अनुमति दें, वहाँ PIN डाले बिना प्रोफ़ाइल खोलता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membuka profil tanpa mengetik PIN-nya, jika Anda mengizinkannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre un profilo senza digitarne il PIN, dove lo consenti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可したプロフィールを、PINを入力せずに開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용한 프로필을 PIN 입력 없이 엽니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwiera profil bez wpisywania kodu PIN, tam gdzie na to pozwolisz."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre um perfil sem digitar o PIN, onde você permitir."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает профиль без ввода PIN-кода там, где вы это разрешили."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre un perfil sin escribir su PIN, donde lo permitas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin verdiğin profilleri PIN yazmadan açar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở hồ sơ mà không cần nhập mã PIN, ở nơi bạn cho phép."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor uses this for addons and videos on your home network."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم Harbor هذا للإضافات ومقاطع الفيديو الموجودة على شبكتك المنزلية."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor 需要此权限来使用你家庭网络中的插件和视频。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor s'en sert pour les extensions et les vidéos de votre réseau domestique."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor braucht das für Add-ons und Videos in deinem Heimnetz."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor इसका उपयोग आपके घर के नेटवर्क पर मौजूद ऐडऑन और वीडियो के लिए करता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor memakai ini untuk addon dan video di jaringan rumah Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor lo usa per gli add-on e i video sulla tua rete domestica."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ご自宅のネットワークにあるアドオンや動画を使うために必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "집 네트워크에 있는 애드온과 동영상을 이용하는 데 필요합니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor używa tego do dodatków i filmów w Twojej sieci domowej."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Harbor usa isto para extensões e vídeos na sua rede doméstica."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor использует это для дополнений и видео в вашей домашней сети."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor lo usa para los complementos y vídeos de tu red doméstica."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor bunu ev ağındaki eklentiler ve videolar için kullanır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor dùng quyền này cho tiện ích bổ sung và video trong mạng gia đình của bạn."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

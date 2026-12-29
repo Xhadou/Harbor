@@ -1,0 +1,1532 @@
+{
+ "addons": [
+  {
+   "transportUrl": "https://a0.example.org/0/manifest.json",
+   "manifest": {
+    "id": "org.example.0",
+    "version": "1.0.0",
+    "name": "Torrentio",
+    "description": "Streams from many providers.",
+    "types": [
+     "movie"
+    ],
+    "resources": [
+     "stream"
+    ],
+    "idPrefixes": [
+     "tt"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a1.example.org/1/manifest.json",
+   "manifest": {
+    "id": "org.example.1",
+    "version": "1.0.0",
+    "name": "Torrentio RD",
+    "description": "",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     {
+      "name": "stream",
+      "types": [
+       "movie"
+      ]
+     },
+     "catalog"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a2.example.org/2/manifest.json",
+   "manifest": {
+    "id": "org.example.2",
+    "version": "1.0.0",
+    "name": "Torrentio [TB] | ElfHosted",
+    "description": "Watch the broadcast.",
+    "types": [
+     "series",
+     "anime"
+    ],
+    "resources": [
+     "stream"
+    ],
+    "idPrefixes": [
+     "tmdb:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a3.example.org/3/manifest.json",
+   "manifest": {
+    "id": "org.example.3",
+    "version": "1.0.0",
+    "name": "Comet",
+    "description": "Anime from Jikan.",
+    "types": [
+     "tv"
+    ],
+    "resources": [
+     {
+      "name": "stream",
+      "types": [
+       "movie"
+      ]
+     },
+     "catalog"
+    ],
+    "idPrefixes": [
+     "kitsu:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a4.example.org/4/manifest.json",
+   "manifest": {
+    "id": "org.example.4",
+    "version": "1.0.0",
+    "name": "Comet by someone",
+    "description": "Sports of every kind, live.",
+    "types": [
+     "channel"
+    ],
+    "resources": [
+     "catalog",
+     "meta"
+    ],
+    "idPrefixes": [
+     "mal:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a5.example.org/5/manifest.json",
+   "manifest": {
+    "id": "org.example.5",
+    "version": "1.0.0",
+    "name": "MediaFusion | Community",
+    "description": "A list of films.",
+    "types": [
+     "other"
+    ],
+    "resources": [
+     "meta"
+    ],
+    "idPrefixes": [
+     "tt"
+    ],
+    "behaviorHints": {
+     "adult": true
+    }
+   }
+  },
+  {
+   "transportUrl": "https://a6.example.org/6/manifest.json",
+   "manifest": {
+    "id": "org.example.6",
+    "version": "1.0.0",
+    "name": "Anime Kitsu",
+    "description": "Streams from many providers.",
+    "types": [
+     "movie"
+    ],
+    "resources": [
+     "catalog",
+     "meta"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a7.example.org/7/manifest.json",
+   "manifest": {
+    "id": "org.example.7",
+    "version": "1.0.0",
+    "name": "Kitsu Catalogues",
+    "description": "",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     "meta"
+    ],
+    "idPrefixes": [
+     "tmdb:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a8.example.org/8/manifest.json",
+   "manifest": {
+    "id": "org.example.8",
+    "version": "1.0.0",
+    "name": "MyAnimeList lists",
+    "description": "Watch the broadcast.",
+    "types": [
+     "series",
+     "anime"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "kitsu:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a9.example.org/9/manifest.json",
+   "manifest": {
+    "id": "org.example.9",
+    "version": "1.0.0",
+    "name": "Live TV Italy",
+    "description": "Anime from Jikan.",
+    "types": [
+     "tv"
+    ],
+    "resources": [],
+    "idPrefixes": [
+     "mal:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a10.example.org/10/manifest.json",
+   "manifest": {
+    "id": "org.example.10",
+    "version": "1.0.0",
+    "name": "Pluto.tv",
+    "description": "Sports of every kind, live.",
+    "types": [
+     "channel"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a0.example.org/11/manifest.json",
+   "manifest": {
+    "id": "org.example.11",
+    "version": "1.0.0",
+    "name": "M3U Player",
+    "description": "A list of films.",
+    "types": [
+     "other"
+    ],
+    "resources": []
+   }
+  },
+  {
+   "transportUrl": "https://a1.example.org/12/manifest.json",
+   "manifest": {
+    "id": "org.example.12",
+    "version": "1.0.0",
+    "name": "F1 Replays",
+    "description": "Streams from many providers.",
+    "types": [
+     "movie"
+    ],
+    "resources": [
+     {
+      "name": "stream",
+      "types": [
+       "movie"
+      ]
+     },
+     "catalog"
+    ],
+    "idPrefixes": [
+     "tmdb:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a2.example.org/13/manifest.json",
+   "manifest": {
+    "id": "org.example.13",
+    "version": "1.0.0",
+    "name": "Football Highlights",
+    "description": "",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     "stream"
+    ],
+    "idPrefixes": [
+     "kitsu:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a3.example.org/14/manifest.json",
+   "manifest": {
+    "id": "org.example.14",
+    "version": "1.0.0",
+    "name": "NBA nights",
+    "description": "Watch the broadcast.",
+    "types": [
+     "series",
+     "anime"
+    ],
+    "resources": [
+     {
+      "name": "stream",
+      "types": [
+       "movie"
+      ]
+     },
+     "catalog"
+    ],
+    "idPrefixes": [
+     "mal:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a4.example.org/15/manifest.json",
+   "manifest": {
+    "id": "org.example.15",
+    "version": "1.0.0",
+    "name": "OpenSubtitles v4",
+    "description": "Anime from Jikan.",
+    "types": [
+     "tv"
+    ],
+    "resources": [
+     "stream"
+    ],
+    "idPrefixes": [
+     "tt"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a5.example.org/16/manifest.json",
+   "manifest": {
+    "id": "org.example.16",
+    "version": "1.0.0",
+    "name": "Subs Free",
+    "description": "Sports of every kind, live.",
+    "types": [
+     "channel"
+    ],
+    "resources": [
+     "meta"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a6.example.org/17/manifest.json",
+   "manifest": {
+    "id": "org.example.17",
+    "version": "1.0.0",
+    "name": "Cyberflix Catalog",
+    "description": "A list of films.",
+    "types": [
+     "other"
+    ],
+    "resources": [
+     "catalog",
+     "meta"
+    ],
+    "idPrefixes": [
+     "tmdb:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a7.example.org/18/manifest.json",
+   "manifest": {
+    "id": "org.example.18",
+    "version": "1.0.0",
+    "name": "TMDB Addon",
+    "description": "Streams from many providers.",
+    "types": [
+     "movie"
+    ],
+    "resources": [
+     "meta"
+    ],
+    "idPrefixes": [
+     "kitsu:"
+    ],
+    "behaviorHints": {
+     "adult": true
+    }
+   }
+  },
+  {
+   "transportUrl": "https://a8.example.org/19/manifest.json",
+   "manifest": {
+    "id": "org.example.19",
+    "version": "1.0.0",
+    "name": "Trakt lists",
+    "description": "",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     "catalog",
+     "meta"
+    ],
+    "idPrefixes": [
+     "mal:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a9.example.org/20/manifest.json",
+   "manifest": {
+    "id": "org.example.20",
+    "version": "1.0.0",
+    "name": "Ratings",
+    "description": "Watch the broadcast.",
+    "types": [
+     "series",
+     "anime"
+    ],
+    "resources": [],
+    "idPrefixes": [
+     "tt"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a10.example.org/21/manifest.json",
+   "manifest": {
+    "id": "org.example.21",
+    "version": "1.0.0",
+    "name": "Hentai Stream",
+    "description": "Anime from Jikan.",
+    "types": [
+     "tv"
+    ],
+    "resources": [
+     "subtitles"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a0.example.org/22/manifest.json",
+   "manifest": {
+    "id": "org.example.22",
+    "version": "1.0.0",
+    "name": "Adult Swim",
+    "description": "Sports of every kind, live.",
+    "types": [
+     "channel"
+    ],
+    "resources": [],
+    "idPrefixes": [
+     "tmdb:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a1.example.org/23/manifest.json",
+   "manifest": {
+    "id": "org.example.23",
+    "version": "1.0.0",
+    "name": "XXX films",
+    "description": "A list of films.",
+    "types": [
+     "other"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "kitsu:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a2.example.org/24/manifest.json",
+   "manifest": {
+    "id": "org.example.24",
+    "version": "1.0.0",
+    "name": "Premiumize",
+    "description": "Streams from many providers.",
+    "types": [
+     "movie"
+    ],
+    "resources": [
+     "stream"
+    ],
+    "idPrefixes": [
+     "mal:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a3.example.org/25/manifest.json",
+   "manifest": {
+    "id": "org.example.25",
+    "version": "1.0.0",
+    "name": "Debrid Search",
+    "description": "",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     {
+      "name": "stream",
+      "types": [
+       "movie"
+      ]
+     },
+     "catalog"
+    ],
+    "idPrefixes": [
+     "tt"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a4.example.org/26/manifest.json",
+   "manifest": {
+    "id": "org.example.26",
+    "version": "1.0.0",
+    "name": "Film-Club",
+    "description": "Watch the broadcast.",
+    "types": [
+     "series",
+     "anime"
+    ],
+    "resources": [
+     "stream"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a5.example.org/27/manifest.json",
+   "manifest": {
+    "id": "org.example.27",
+    "version": "1.0.0",
+    "name": "Émile's films",
+    "description": "Anime from Jikan.",
+    "types": [
+     "tv"
+    ],
+    "resources": [
+     {
+      "name": "stream",
+      "types": [
+       "movie"
+      ]
+     },
+     "catalog"
+    ],
+    "idPrefixes": [
+     "tmdb:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a6.example.org/28/manifest.json",
+   "manifest": {
+    "id": "org.example.28",
+    "version": "1.0.0",
+    "name": "Local Files",
+    "description": "Sports of every kind, live.",
+    "types": [
+     "channel"
+    ],
+    "resources": [
+     "catalog",
+     "meta"
+    ],
+    "idPrefixes": [
+     "kitsu:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://a7.example.org/29/manifest.json",
+   "manifest": {
+    "id": "org.example.29",
+    "version": "1.0.0",
+    "name": "Calendar",
+    "description": "A list of films.",
+    "types": [
+     "other"
+    ],
+    "resources": [
+     "meta"
+    ],
+    "idPrefixes": [
+     "mal:"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://x.example.org/subs/manifest.json",
+   "manifest": {
+    "id": "org.extra.subs",
+    "version": "1.0.0",
+    "name": "Captions",
+    "types": [
+     "movie"
+    ],
+    "resources": [
+     "subtitles",
+     "stream"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://x.example.org/subs2/manifest.json",
+   "manifest": {
+    "id": "org.extra.subs2",
+    "version": "1.0.0",
+    "name": "Captions two",
+    "types": [
+     "movie"
+    ],
+    "resources": [
+     {
+      "name": "subtitles",
+      "types": [
+       "movie"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://x.example.org/none/manifest.json",
+   "manifest": {
+    "id": "org.extra.none",
+    "version": "1.0.0",
+    "name": "Helper",
+    "types": [
+     "movie"
+    ],
+    "resources": []
+   }
+  },
+  {
+   "transportUrl": "https://x.example.org/bare/manifest.json",
+   "manifest": {
+    "id": "org.extra.bare",
+    "version": "1.0.0",
+    "name": "Bare",
+    "types": [
+     "movie"
+    ]
+   }
+  },
+  {
+   "transportUrl": "https://x.example.org/malice/manifest.json",
+   "manifest": {
+    "id": "org.extra.malice",
+    "version": "1.0.0",
+    "name": "Malice",
+    "types": [
+     "movie"
+    ],
+    "resources": [
+     "catalog"
+    ],
+    "idPrefixes": [
+     "malice:"
+    ]
+   }
+  }
+ ],
+ "kinds": [
+  "streams",
+  "streams",
+  "live-tv",
+  "anime",
+  "anime",
+  "adult",
+  "anime",
+  "anime",
+  "live-tv",
+  "live-tv",
+  "live-tv",
+  "live-tv",
+  "sports",
+  "anime",
+  "anime",
+  "anime",
+  "live-tv",
+  "metadata",
+  "adult",
+  "anime",
+  "live-tv",
+  "adult",
+  "live-tv",
+  "adult",
+  "anime",
+  "streams",
+  "live-tv",
+  "anime",
+  "anime",
+  "anime",
+  "subtitles",
+  "subtitles",
+  "tools",
+  "tools",
+  "anime"
+ ],
+ "adult": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  true,
+  false,
+  true,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "related": [
+  [
+   "org.example.25",
+   "org.example.12",
+   "org.example.13",
+   "org.example.24",
+   "org.extra.subs",
+   "org.example.6",
+   "org.example.7",
+   "org.example.19"
+  ],
+  [
+   "org.example.25",
+   "org.example.13",
+   "org.example.19",
+   "org.example.12",
+   "org.example.14",
+   "org.example.7",
+   "org.example.6",
+   "org.example.24"
+  ],
+  [
+   "org.example.26",
+   "org.example.8",
+   "org.example.20",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.16",
+   "org.example.22"
+  ],
+  [
+   "org.example.27",
+   "org.example.15",
+   "org.example.14",
+   "org.example.6",
+   "org.example.13",
+   "org.example.19",
+   "org.example.24",
+   "org.example.28"
+  ],
+  [
+   "org.example.28",
+   "org.example.6",
+   "org.example.19",
+   "org.example.7",
+   "org.example.14",
+   "org.example.27",
+   "org.example.29",
+   "org.extra.malice"
+  ],
+  [
+   "org.example.23",
+   "org.example.18",
+   "org.example.21"
+  ],
+  [
+   "org.example.19",
+   "org.example.7",
+   "org.extra.malice",
+   "org.example.4",
+   "org.example.28",
+   "org.example.13",
+   "org.example.24",
+   "org.example.14"
+  ],
+  [
+   "org.example.19",
+   "org.example.13",
+   "org.example.6",
+   "org.example.14",
+   "org.example.24",
+   "org.extra.malice",
+   "org.example.4",
+   "org.example.28"
+  ],
+  [
+   "org.example.2",
+   "org.example.20",
+   "org.example.26",
+   "org.example.10",
+   "org.example.9",
+   "org.example.11",
+   "org.example.16",
+   "org.example.22"
+  ],
+  [
+   "org.example.2",
+   "org.example.8",
+   "org.example.10",
+   "org.example.11",
+   "org.example.16",
+   "org.example.20",
+   "org.example.22",
+   "org.example.26"
+  ],
+  [
+   "org.example.16",
+   "org.example.22",
+   "org.example.8",
+   "org.example.2",
+   "org.example.9",
+   "org.example.11",
+   "org.example.20",
+   "org.example.26"
+  ],
+  [
+   "org.example.2",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.16",
+   "org.example.20",
+   "org.example.22",
+   "org.example.26"
+  ],
+  [
+   "org.example.1",
+   "org.example.25",
+   "org.example.6",
+   "org.example.13",
+   "org.example.19",
+   "org.example.24",
+   "org.extra.subs",
+   "org.extra.malice"
+  ],
+  [
+   "org.example.7",
+   "org.example.19",
+   "org.example.14",
+   "org.example.24",
+   "org.example.6",
+   "org.extra.malice",
+   "org.example.3",
+   "org.example.15"
+  ],
+  [
+   "org.example.13",
+   "org.example.19",
+   "org.example.3",
+   "org.example.27",
+   "org.example.7",
+   "org.example.6",
+   "org.example.15",
+   "org.example.24"
+  ],
+  [
+   "org.example.3",
+   "org.example.27",
+   "org.example.13",
+   "org.example.14",
+   "org.example.24",
+   "org.example.6",
+   "org.example.7",
+   "org.example.19"
+  ],
+  [
+   "org.example.10",
+   "org.example.22",
+   "org.example.2",
+   "org.example.8",
+   "org.example.9",
+   "org.example.11",
+   "org.example.20",
+   "org.example.26"
+  ],
+  [
+   "org.example.29",
+   "org.example.4",
+   "org.example.6",
+   "org.example.19",
+   "org.example.28",
+   "org.example.11",
+   "org.example.1",
+   "org.example.7"
+  ],
+  [
+   "org.example.5",
+   "org.example.21",
+   "org.example.23"
+  ],
+  [
+   "org.example.7",
+   "org.example.6",
+   "org.example.13",
+   "org.example.14",
+   "org.extra.malice",
+   "org.example.4",
+   "org.example.28",
+   "org.example.24"
+  ],
+  [
+   "org.example.2",
+   "org.example.8",
+   "org.example.26",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.16",
+   "org.example.22"
+  ],
+  [
+   "org.example.23",
+   "org.example.5",
+   "org.example.18"
+  ],
+  [
+   "org.example.10",
+   "org.example.16",
+   "org.example.2",
+   "org.example.8",
+   "org.example.9",
+   "org.example.11",
+   "org.example.20",
+   "org.example.26"
+  ],
+  [
+   "org.example.5",
+   "org.example.21",
+   "org.example.18"
+  ],
+  [
+   "org.example.13",
+   "org.example.6",
+   "org.example.7",
+   "org.example.19",
+   "org.extra.malice",
+   "org.example.3",
+   "org.example.14",
+   "org.example.15"
+  ],
+  [
+   "org.example.1",
+   "org.example.13",
+   "org.example.19",
+   "org.example.12",
+   "org.example.14",
+   "org.example.7",
+   "org.example.6",
+   "org.example.24"
+  ],
+  [
+   "org.example.2",
+   "org.example.8",
+   "org.example.20",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.16",
+   "org.example.22"
+  ],
+  [
+   "org.example.3",
+   "org.example.15",
+   "org.example.14",
+   "org.example.6",
+   "org.example.13",
+   "org.example.19",
+   "org.example.24",
+   "org.example.28"
+  ],
+  [
+   "org.example.4",
+   "org.example.6",
+   "org.example.19",
+   "org.example.7",
+   "org.example.14",
+   "org.example.27",
+   "org.example.29",
+   "org.extra.malice"
+  ],
+  [
+   "org.example.4",
+   "org.example.6",
+   "org.example.7",
+   "org.example.19",
+   "org.example.28",
+   "org.example.13",
+   "org.example.14",
+   "org.example.15"
+  ],
+  [
+   "org.extra.subs2",
+   "org.example.0",
+   "org.example.12",
+   "org.example.13",
+   "org.example.24",
+   "org.example.25",
+   "org.example.6",
+   "org.example.7"
+  ],
+  [
+   "org.extra.subs",
+   "org.example.0",
+   "org.example.6",
+   "org.example.7",
+   "org.example.12",
+   "org.example.13",
+   "org.example.19",
+   "org.example.24"
+  ],
+  [
+   "org.extra.bare",
+   "org.example.0",
+   "org.example.6",
+   "org.example.7",
+   "org.example.12",
+   "org.example.13",
+   "org.example.19",
+   "org.example.24"
+  ],
+  [
+   "org.extra.none",
+   "org.example.0",
+   "org.example.6",
+   "org.example.7",
+   "org.example.12",
+   "org.example.13",
+   "org.example.19",
+   "org.example.24"
+  ],
+  [
+   "org.example.6",
+   "org.example.19",
+   "org.example.7",
+   "org.example.13",
+   "org.example.24",
+   "org.example.3",
+   "org.example.14",
+   "org.example.27"
+  ]
+ ],
+ "recommended": [
+  [
+   "org.example.25",
+   "org.example.4",
+   "org.example.7",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.13"
+  ],
+  [
+   "org.example.25",
+   "org.example.4",
+   "org.example.7",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.13"
+  ],
+  [
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.20",
+   "org.example.22",
+   "org.example.26",
+   "org.example.4"
+  ],
+  [
+   "org.example.7",
+   "org.example.13",
+   "org.example.14",
+   "org.example.15",
+   "org.example.19",
+   "org.example.24",
+   "org.example.27",
+   "org.example.28"
+  ],
+  [
+   "org.example.7",
+   "org.example.13",
+   "org.example.14",
+   "org.example.15",
+   "org.example.19",
+   "org.example.24",
+   "org.example.27",
+   "org.example.28"
+  ],
+  [
+   "org.example.18",
+   "org.example.21",
+   "org.example.23"
+  ],
+  [
+   "org.example.4",
+   "org.example.7",
+   "org.example.13",
+   "org.example.14",
+   "org.example.15",
+   "org.example.19",
+   "org.example.24",
+   "org.example.27"
+  ],
+  [
+   "org.example.4",
+   "org.example.13",
+   "org.example.14",
+   "org.example.15",
+   "org.example.19",
+   "org.example.24",
+   "org.example.27",
+   "org.example.28"
+  ],
+  [
+   "org.example.2",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.20",
+   "org.example.22",
+   "org.example.26",
+   "org.example.4"
+  ],
+  [
+   "org.example.2",
+   "org.example.8",
+   "org.example.10",
+   "org.example.11",
+   "org.example.20",
+   "org.example.22",
+   "org.example.26",
+   "org.example.4"
+  ],
+  [
+   "org.example.2",
+   "org.example.8",
+   "org.example.9",
+   "org.example.11",
+   "org.example.20",
+   "org.example.22",
+   "org.example.26",
+   "org.example.4"
+  ],
+  [
+   "org.example.2",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.20",
+   "org.example.22",
+   "org.example.26",
+   "org.example.4"
+  ],
+  [
+   "org.example.1",
+   "org.example.4",
+   "org.example.7",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.13"
+  ],
+  [
+   "org.example.4",
+   "org.example.7",
+   "org.example.14",
+   "org.example.15",
+   "org.example.19",
+   "org.example.24",
+   "org.example.27",
+   "org.example.28"
+  ],
+  [
+   "org.example.4",
+   "org.example.7",
+   "org.example.13",
+   "org.example.15",
+   "org.example.19",
+   "org.example.24",
+   "org.example.27",
+   "org.example.28"
+  ],
+  [
+   "org.example.4",
+   "org.example.7",
+   "org.example.13",
+   "org.example.14",
+   "org.example.19",
+   "org.example.24",
+   "org.example.27",
+   "org.example.28"
+  ],
+  [
+   "org.example.2",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.20",
+   "org.example.22",
+   "org.example.26"
+  ],
+  [
+   "org.example.1",
+   "org.example.4",
+   "org.example.7",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.13"
+  ],
+  [
+   "org.example.5",
+   "org.example.21",
+   "org.example.23"
+  ],
+  [
+   "org.example.4",
+   "org.example.7",
+   "org.example.13",
+   "org.example.14",
+   "org.example.15",
+   "org.example.24",
+   "org.example.27",
+   "org.example.28"
+  ],
+  [
+   "org.example.2",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.22",
+   "org.example.26",
+   "org.example.4"
+  ],
+  [
+   "org.example.5",
+   "org.example.18",
+   "org.example.23"
+  ],
+  [
+   "org.example.2",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.20",
+   "org.example.26",
+   "org.example.4"
+  ],
+  [
+   "org.example.5",
+   "org.example.18",
+   "org.example.21"
+  ],
+  [
+   "org.example.4",
+   "org.example.7",
+   "org.example.13",
+   "org.example.14",
+   "org.example.15",
+   "org.example.19",
+   "org.example.27",
+   "org.example.28"
+  ],
+  [
+   "org.example.1",
+   "org.example.4",
+   "org.example.7",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.13"
+  ],
+  [
+   "org.example.2",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.20",
+   "org.example.22",
+   "org.example.4"
+  ],
+  [
+   "org.example.4",
+   "org.example.7",
+   "org.example.13",
+   "org.example.14",
+   "org.example.15",
+   "org.example.19",
+   "org.example.24",
+   "org.example.28"
+  ],
+  [
+   "org.example.4",
+   "org.example.7",
+   "org.example.13",
+   "org.example.14",
+   "org.example.15",
+   "org.example.19",
+   "org.example.24",
+   "org.example.27"
+  ],
+  [
+   "org.example.4",
+   "org.example.7",
+   "org.example.13",
+   "org.example.14",
+   "org.example.15",
+   "org.example.19",
+   "org.example.24",
+   "org.example.27"
+  ],
+  [
+   "org.example.1",
+   "org.example.4",
+   "org.example.7",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.13"
+  ],
+  [
+   "org.example.1",
+   "org.example.4",
+   "org.example.7",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.13"
+  ],
+  [
+   "org.example.1",
+   "org.example.4",
+   "org.example.7",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.13"
+  ],
+  [
+   "org.example.1",
+   "org.example.4",
+   "org.example.7",
+   "org.example.8",
+   "org.example.9",
+   "org.example.10",
+   "org.example.11",
+   "org.example.13"
+  ],
+  [
+   "org.example.4",
+   "org.example.7",
+   "org.example.13",
+   "org.example.14",
+   "org.example.15",
+   "org.example.19",
+   "org.example.24",
+   "org.example.27"
+  ]
+ ],
+ "installed": [
+  "org.example.0",
+  "org.example.6",
+  "org.example.16"
+ ],
+ "orders": [
+  {
+   "order": [
+    "https://a5.example.org/5/manifest.json",
+    "https://a4.example.org/4/manifest.json",
+    "https://a3.example.org/3/manifest.json",
+    "https://a2.example.org/2/manifest.json",
+    "https://a1.example.org/1/manifest.json",
+    "https://a0.example.org/0/manifest.json"
+   ],
+   "gives": [
+    "https://a5.example.org/5/manifest.json",
+    "https://a4.example.org/4/manifest.json",
+    "https://a3.example.org/3/manifest.json",
+    "https://a2.example.org/2/manifest.json",
+    "https://a1.example.org/1/manifest.json",
+    "https://a0.example.org/0/manifest.json"
+   ]
+  },
+  {
+   "order": [
+    "https://a3.example.org/3/manifest.json",
+    "https://a3.example.org/3/manifest.json",
+    "https://a0.example.org/0/manifest.json"
+   ],
+   "gives": [
+    "https://a3.example.org/3/manifest.json",
+    "https://a0.example.org/0/manifest.json",
+    "https://a1.example.org/1/manifest.json",
+    "https://a2.example.org/2/manifest.json",
+    "https://a4.example.org/4/manifest.json",
+    "https://a5.example.org/5/manifest.json"
+   ]
+  },
+  {
+   "order": [
+    "https://gone.example/manifest.json",
+    "https://a5.example.org/5/manifest.json"
+   ],
+   "gives": [
+    "https://a5.example.org/5/manifest.json",
+    "https://a0.example.org/0/manifest.json",
+    "https://a1.example.org/1/manifest.json",
+    "https://a2.example.org/2/manifest.json",
+    "https://a3.example.org/3/manifest.json",
+    "https://a4.example.org/4/manifest.json"
+   ]
+  },
+  {
+   "order": [],
+   "gives": [
+    "https://a0.example.org/0/manifest.json",
+    "https://a1.example.org/1/manifest.json",
+    "https://a2.example.org/2/manifest.json",
+    "https://a3.example.org/3/manifest.json",
+    "https://a4.example.org/4/manifest.json",
+    "https://a5.example.org/5/manifest.json"
+   ]
+  }
+ ],
+ "moves": [
+  {
+   "from": 0,
+   "to": 3,
+   "gives": [
+    1,
+    2,
+    3,
+    0,
+    4,
+    5
+   ]
+  },
+  {
+   "from": 5,
+   "to": 0,
+   "gives": [
+    5,
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "from": 2,
+   "to": 99,
+   "gives": [
+    0,
+    1,
+    3,
+    4,
+    5,
+    2
+   ]
+  },
+  {
+   "from": 4,
+   "to": -3,
+   "gives": [
+    4,
+    0,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "from": 9,
+   "to": 1,
+   "gives": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "from": 1,
+   "to": 1,
+   "gives": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ ],
+ "valid": {
+  "same": true,
+  "short": false,
+  "twice": false,
+  "other": false
+ }
+}

@@ -1,0 +1,1 @@
+../../../../macos/Harbor/Sources/HarborUI/Avatars/AvatarFiles.swift

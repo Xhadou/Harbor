@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUp, Check, RotateCw, X } from "lucide-react";
 import {
   dismissJustUpdated,
@@ -10,12 +10,22 @@ import {
   useUpdate,
   type UpdateState,
 } from "@/lib/updater/use-update";
+import { useBigPicture } from "@/lib/big-picture";
+import { useOnboarding } from "@/lib/onboarding";
+import { useProfiles } from "@/lib/profiles";
+import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
+import { useEditionNoticeDue } from "@/lib/updater/edition-notice";
+import { useEditionSwitch } from "@/lib/updater/edition-switch";
+import { useView } from "@/lib/view";
 import { useExitPresence } from "@/lib/use-exit-presence";
 import { useT } from "@/lib/i18n";
+import { EditionCard } from "./edition-card";
 import { UpdateCard } from "./update-card";
 import { UpdateSurface } from "./update-surface";
 
 const CONFIRMATION_MS = 12_000;
+/** The app is there and at rest this long before the edition card comes. */
+const NOTICE_REST_MS = 4000;
 
 function useChromeHidden(): boolean {
   const [hidden, setHidden] = useState(
@@ -48,6 +58,36 @@ function viewOf(u: UpdateState, chromeHidden: boolean): View {
   return { u, done, face: waiting && !chromeHidden ? "pill" : null };
 }
 
+/** Whether the card about the Swift edition may be on screen, as far as the rest of the app goes. */
+function useEditionNotice(chromeHidden: boolean): boolean {
+  const due = useEditionNoticeDue();
+  const { onboarded } = useOnboarding();
+  const { activeProfile, pickerOpen } = useProfiles();
+  const { player } = useView();
+  const bigPicture = useBigPicture().active;
+  const signedIn = useSyncExternalStore(subscribeAuthor, () => currentAuthor() !== null);
+  const clear =
+    due &&
+    onboarded &&
+    signedIn &&
+    !!activeProfile &&
+    !activeProfile.kid &&
+    !pickerOpen &&
+    !player &&
+    !bigPicture &&
+    !chromeHidden;
+  const [rested, setRested] = useState(false);
+  useEffect(() => {
+    if (!clear) return;
+    const id = window.setTimeout(() => setRested(true), NOTICE_REST_MS);
+    return () => {
+      window.clearTimeout(id);
+      setRested(false);
+    };
+  }, [clear]);
+  return clear && rested;
+}
+
 export function UpdateRoot() {
   const u = useUpdate();
   const chromeHidden = useChromeHidden();
@@ -69,7 +109,18 @@ export function UpdateRoot() {
   // And what leaves fades out as it was, though the store has already moved on.
   const last = useRef(view);
   if (view.face) last.current = view;
-  const { mounted, closing } = useExitPresence(!!view.face, 500);
+
+  // One surface for the update and for the card about the other edition: whichever is wanted
+  // comes only once the other has left. A change of edition has the place to itself.
+  const switching = useEditionSwitch().status;
+  const update = !!view.face && (switching === "idle" || switching === "failed");
+  const notice = useEditionNotice(chromeHidden);
+  const wanted = update ? "update" : notice ? "edition" : null;
+  const [turn, setTurn] = useState<"update" | "edition">("update");
+  const { mounted, closing } = useExitPresence(wanted === turn, 500);
+  useEffect(() => {
+    if (wanted && !mounted) setTurn(wanted);
+  }, [wanted, mounted]);
 
   const confirming = view.face === "pill" && !!view.done;
   useEffect(() => {
@@ -79,7 +130,14 @@ export function UpdateRoot() {
   }, [confirming]);
 
   const shown = last.current;
-  if (!mounted || !shown.face) return null;
+  if (!mounted) return null;
+  if (turn === "edition") {
+    return createPortal(
+      <UpdateSurface face="card" closing={closing} pill={null} card={<EditionCard />} />,
+      document.body,
+    );
+  }
+  if (!shown.face) return null;
   return createPortal(
     <UpdateSurface
       face={shown.face}

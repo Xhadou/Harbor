@@ -1,5 +1,5 @@
 pub mod analysis_control;
-mod analysis_windows;
+pub(crate) mod analysis_windows;
 pub mod cache_audio;
 mod cache_subtitles;
 pub mod playback_vad;
@@ -47,7 +47,7 @@ impl Drop for BusyGuard {
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn sync_subtitle(
     url: String,
     headers: Option<HashMap<String, String>>,
@@ -61,6 +61,8 @@ pub async fn sync_subtitle(
     report_failures: Option<bool>,
     session_id: Option<String>,
     playback_clip: Option<bool>,
+    // The Mac edition's: judge by the sampled windows alone (`correlate::solve_sampled`).
+    sampled_only: Option<bool>,
 ) -> Result<Option<SyncOut>, String> {
     if info_hash.as_deref().map(|h| !h.is_empty()).unwrap_or(false) {
         return Ok(None);
@@ -154,8 +156,16 @@ pub async fn sync_subtitle(
     }
 
     let cue_pairs: Vec<(f32, f32)> = cues.iter().map(|c| (c[0], c[1])).collect();
-    let (res, metrics) =
-        correlate::solve_with_metrics(&audio, &cue_pairs, duration_sec, conf_min.unwrap_or(0.55));
+    let confidence = conf_min.unwrap_or(0.55);
+    let (res, metrics) = if sampled_only.unwrap_or(false) && !is_playback_clip {
+        let heard: Vec<(f32, f32)> = used_fit_windows
+            .iter()
+            .map(|window| (window.start_sec, window.len_sec))
+            .collect();
+        correlate::solve_sampled(&audio, &cue_pairs, &heard, duration_sec, confidence)
+    } else {
+        correlate::solve_with_metrics(&audio, &cue_pairs, duration_sec, confidence)
+    };
     if res.is_none() && report_failures.unwrap_or(false) {
         // Diagnostics contain counts and normalized match scores only, never
         // media URLs, subtitle text, or user paths.

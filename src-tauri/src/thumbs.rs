@@ -4,8 +4,8 @@ use std::process::Stdio;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use crate::host::{Emitter, State};
 use serde_json::{json, Value};
-use tauri::{Emitter, State};
 #[cfg(windows)]
 #[allow(unused_imports)]
 use tokio::io::AsyncReadExt;
@@ -33,6 +33,10 @@ const THUMB_CACHE_MAX_BYTES: usize = 48 * 1024 * 1024;
 const THUMB_CACHE_MAX_ENTRIES: usize = 512;
 const PREFETCH_MAX_ATTEMPTS: usize = 512;
 const PREFETCH_MAX_QUEUED: usize = 8;
+/// Beside the first mpv, for whoever asks for more: a remote seek is mostly waiting,
+/// so several at a time cover the film several times as fast.
+const HELPERS_MAX: usize = 3;
+const HELPER_IDLE: Duration = Duration::from_secs(20);
 
 type Pending = Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>>;
 
@@ -150,6 +154,15 @@ struct Inner {
     timeline: VecDeque<u32>,
     timeline_initialized: bool,
     timeline_turn: bool,
+    helpers: Vec<Helper>,
+    /// Places the helpers are at.
+    helping: HashSet<u32>,
+}
+
+/// Another mpv that only works ahead. It ends by itself once there is nothing left to do.
+struct Helper {
+    session: String,
+    task: tokio::task::JoinHandle<()>,
 }
 
 struct Shadow {
@@ -190,6 +203,8 @@ impl ThumbsState {
                 timeline: VecDeque::new(),
                 timeline_initialized: false,
                 timeline_turn: false,
+                helpers: Vec::new(),
+                helping: HashSet::new(),
             })),
             spawn_lock: Arc::new(Mutex::new(())),
         }
@@ -296,14 +311,14 @@ async fn send_ipc_message(
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn thumbs_set_url(
     state: State<'_, ThumbsState>,
     url: String,
     headers: Option<HashMap<String, String>>,
 ) -> Result<String, String> {
     let session = Uuid::new_v4().simple().to_string();
-    let shadow = {
+    let (shadow, helpers) = {
         let mut inner = state.inner.lock().await;
         let shadow = inner.shadow.take();
         inner.url = Some(url);
@@ -321,8 +336,10 @@ pub async fn thumbs_set_url(
         inner.wanted = None;
         inner.in_flight = None;
         inner.active_worker = None;
-        shadow
+        inner.helping.clear();
+        (shadow, std::mem::take(&mut inner.helpers))
     };
+    drop_helpers(helpers).await;
     let _spawn_guard = state.spawn_lock.lock().await;
     if let Some(mut s) = shadow {
         drop_shadow(&mut s).await;
@@ -330,7 +347,7 @@ pub async fn thumbs_set_url(
     Ok(session)
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn thumbs_spawn_eager(state: State<'_, ThumbsState>) -> Result<(), String> {
     let _spawn_guard = state.spawn_lock.lock().await;
     let (url, headers, session, pending) = {
@@ -364,9 +381,9 @@ pub async fn thumbs_spawn_eager(state: State<'_, ThumbsState>) -> Result<(), Str
     Ok(())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn thumbs_get(
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
     state: State<'_, ThumbsState>,
     time_sec: f64,
     session: String,
@@ -393,6 +410,10 @@ pub async fn thumbs_get(
         inner.wanted = Some(bucket);
         return Ok(None);
     }
+    // A helper is at it: its picture comes with the event as well.
+    if inner.helping.contains(&bucket) {
+        return Ok(None);
+    }
     if inner.wanted != Some(bucket) {
         inner.wanted = Some(bucket);
         inner.wanted_notify.notify_waiters();
@@ -408,13 +429,14 @@ pub async fn thumbs_get(
     Ok(None)
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn thumbs_prefetch(
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
     state: State<'_, ThumbsState>,
     session: String,
     times: Vec<f64>,
     duration_sec: Option<f64>,
+    helpers: Option<usize>,
 ) -> Result<(), String> {
     let mut inner = state.inner.lock().await;
     if inner.session.as_deref() != Some(session.as_str()) {
@@ -439,6 +461,7 @@ pub async fn thumbs_prefetch(
         if !inner.cache.contains(bucket)
             && !inner.prefetched.contains(&bucket)
             && inner.in_flight != Some(bucket)
+            && !inner.helping.contains(&bucket)
             && !inner.prefetch.contains(&bucket)
         {
             inner.prefetch.push_back(bucket);
@@ -456,10 +479,131 @@ pub async fn thumbs_prefetch(
             state.inner.clone(),
             state.spawn_lock.clone(),
             worker_id,
-            app,
+            app.clone(),
         ));
     }
+    let wanted = helpers.unwrap_or(0).min(HELPERS_MAX);
+    inner.helpers.retain(|h| !h.task.is_finished());
+    while inner.prefetch_allowed && inner.helpers.len() < wanted && has_background_work(&inner) {
+        let id = inner.next_worker_id;
+        inner.next_worker_id = inner.next_worker_id.wrapping_add(1);
+        let own = format!("{session}-{id}");
+        let task = tokio::spawn(helper(
+            state.inner.clone(),
+            session.clone(),
+            own.clone(),
+            // One of them stays with what is near, the others go along the whole film.
+            inner.helpers.is_empty(),
+            app.clone(),
+        ));
+        inner.helpers.push(Helper { session: own, task });
+    }
     Ok(())
+}
+
+fn has_background_work(inner: &Inner) -> bool {
+    (!inner.prefetch.is_empty() || !inner.timeline.is_empty())
+        && inner.prefetched.len() < PREFETCH_MAX_ATTEMPTS
+}
+
+fn next_helped(inner: &mut Inner, near_first: bool) -> Option<u32> {
+    while inner.prefetch_allowed && has_background_work(inner) {
+        let bucket = if near_first {
+            inner
+                .prefetch
+                .pop_front()
+                .or_else(|| inner.timeline.pop_front())
+        } else {
+            inner
+                .timeline
+                .pop_front()
+                .or_else(|| inner.prefetch.pop_front())
+        }?;
+        if !inner.cache.contains(bucket) && inner.prefetched.insert(bucket) {
+            inner.helping.insert(bucket);
+            return Some(bucket);
+        }
+    }
+    None
+}
+
+async fn helper(
+    inner_arc: Arc<Mutex<Inner>>,
+    session: String,
+    own: String,
+    near_first: bool,
+    app: crate::host::AppHandle,
+) {
+    let (url, headers) = {
+        let inner = inner_arc.lock().await;
+        match (&inner.session, &inner.url) {
+            (Some(now), Some(url)) if *now == session => (url.clone(), inner.headers.clone()),
+            _ => return,
+        }
+    };
+    let pending: Pending = Arc::new(Mutex::new(HashMap::new()));
+    let Ok(mut shadow) = spawn_shadow(&url, &own, pending.clone(), &headers).await else {
+        return;
+    };
+    let mut request_id = 1000;
+    let mut idle = Instant::now();
+    loop {
+        let bucket = {
+            let mut inner = inner_arc.lock().await;
+            if inner.session.as_deref() != Some(session.as_str()) {
+                break;
+            }
+            next_helped(&mut inner, near_first)
+        };
+        let Some(bucket) = bucket else {
+            if idle.elapsed() > HELPER_IDLE {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(400)).await;
+            continue;
+        };
+        let result = generate_thumb(
+            bucket,
+            &shadow.writer_tx,
+            &shadow.cache_dir,
+            request_id,
+            &pending,
+            &shadow.seek_notify,
+            &shadow.filter_ready,
+        )
+        .await;
+        request_id += 3;
+        idle = Instant::now();
+        let mut inner = inner_arc.lock().await;
+        if inner.session.as_deref() != Some(session.as_str()) {
+            break;
+        }
+        inner.helping.remove(&bucket);
+        let uri = match result {
+            ThumbResult::Ready(uri) => {
+                inner.cache.insert(bucket, uri.clone());
+                Some(uri)
+            }
+            _ => None,
+        };
+        let _ = app.emit(
+            "thumb-ready",
+            json!({"session": session, "bucket": bucket, "uri": uri}),
+        );
+        drop(inner);
+        tokio::time::sleep(Duration::from_millis(60)).await;
+    }
+    drop_shadow(&mut shadow).await;
+}
+
+/// Their mpv goes with the task (`kill_on_drop`); what it left on the disk goes here.
+async fn drop_helpers(helpers: Vec<Helper>) {
+    for helper in helpers {
+        helper.task.abort();
+        let _ = helper.task.await;
+        let _ = tokio::fs::remove_file(shadow_pipe(&helper.session)).await;
+        let _ = tokio::fs::remove_dir_all(cache_dir(&helper.session)).await;
+    }
 }
 
 // Fill the largest uncovered intervals first, rather than spending minutes
@@ -522,7 +666,7 @@ async fn worker(
     inner_arc: Arc<Mutex<Inner>>,
     spawn_lock: Arc<Mutex<()>>,
     worker_id: u64,
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
 ) {
     loop {
         let (bucket, url, headers, session, pending, shadow) = {
@@ -915,7 +1059,7 @@ async fn ipc_request(
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn thumbs_stop(state: State<'_, ThumbsState>) -> Result<(), String> {
     state.stop().await;
     Ok(())
@@ -923,7 +1067,7 @@ pub async fn thumbs_stop(state: State<'_, ThumbsState>) -> Result<(), String> {
 
 impl ThumbsState {
     async fn stop(&self) {
-        let shadow = {
+        let (shadow, helpers) = {
             let mut inner = self.inner.lock().await;
             let shadow = inner.shadow.take();
             inner.url = None;
@@ -941,8 +1085,10 @@ impl ThumbsState {
             inner.wanted = None;
             inner.in_flight = None;
             inner.active_worker = None;
-            shadow
+            inner.helping.clear();
+            (shadow, std::mem::take(&mut inner.helpers))
         };
+        drop_helpers(helpers).await;
         let _spawn_guard = self.spawn_lock.lock().await;
         if let Some(mut s) = shadow {
             drop_shadow(&mut s).await;
@@ -950,11 +1096,11 @@ impl ThumbsState {
     }
 }
 
-pub(crate) fn shutdown(app: &tauri::AppHandle) {
-    use tauri::Manager;
+pub(crate) fn shutdown(app: &crate::host::AppHandle) {
+    use crate::host::Manager;
 
     let state = app.state::<ThumbsState>();
-    tauri::async_runtime::block_on(state.stop());
+    crate::host::async_runtime::block_on(state.stop());
 }
 
 /// HDR frames are tone mapped by libswscale itself (FFmpeg 8+): `scale` converts PQ/HLG
@@ -988,7 +1134,7 @@ async fn spawn_shadow(
 
     // Use the same HTTP identity as the player. Some hosts serve a signed URL
     // differently (or much slower) for a header-less, mpv-user-agent request.
-    let (user_agent, header_fields) = crate::mpv::stream_http_options(headers);
+    let (user_agent, header_fields) = crate::mpv_http::stream_http_options(headers);
 
     let mut args: Vec<String> = vec![
         format!("--input-ipc-server={}", pipe),
@@ -1221,8 +1367,8 @@ fn spawn_ipc(
 #[cfg(test)]
 mod cache_tests {
     use super::{
-        handle_line, ipc_request, next_bucket, send_ipc_message, should_cancel, timeline_buckets,
-        ThumbCache, ThumbsState, PREFETCH_MAX_ATTEMPTS,
+        handle_line, ipc_request, next_bucket, next_helped, send_ipc_message, should_cancel,
+        timeline_buckets, ThumbCache, ThumbsState, PREFETCH_MAX_ATTEMPTS,
     };
     use serde_json::json;
     use std::time::Duration;
@@ -1330,6 +1476,22 @@ mod cache_tests {
         assert_eq!(next_bucket(&mut inner), Some(11));
         assert!(inner.speculative);
         assert_eq!(next_bucket(&mut inner), None);
+    }
+
+    #[tokio::test]
+    async fn helpers_share_the_work_without_doing_it_twice() {
+        let state = ThumbsState::new();
+        let mut inner = state.inner.lock().await;
+        inner.prefetch.extend([10, 11]);
+        inner.timeline.extend([100, 10, 200]);
+        assert_eq!(next_helped(&mut inner, true), None);
+        inner.prefetch_allowed = true;
+        assert_eq!(next_helped(&mut inner, true), Some(10));
+        assert_eq!(next_helped(&mut inner, false), Some(100));
+        assert_eq!(next_helped(&mut inner, false), Some(200));
+        assert_eq!(next_bucket(&mut inner), Some(11));
+        assert_eq!(next_helped(&mut inner, true), None);
+        assert_eq!(inner.helping.len(), 3);
     }
 
     #[tokio::test]

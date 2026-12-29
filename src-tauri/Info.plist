@@ -5,5 +5,8 @@
 	<!-- The Dock menu while Harbor is quit; built by scripts/macos-bundle-libmpv.py. -->
 	<key>NSDockTilePlugIn</key>
 	<string>HarborDockTile.docktileplugin</string>
+	<!-- Which of the two Mac editions this app is; the Swift one says `swift`. -->
+	<key>HarborEdition</key>
+	<string>react</string>
 </dict>
 </plist>

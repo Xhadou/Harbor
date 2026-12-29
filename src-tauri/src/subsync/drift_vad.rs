@@ -57,7 +57,7 @@ fn bounded_window(start_sec: f32, len_sec: f32) -> Result<(f32, f32), String> {
 
 /// Returns speech intervals on the playback timeline (absolute seconds, not
 /// relative to the window start), as `[start, end]` pairs.
-#[tauri::command]
+#[crate::host::command]
 pub async fn vad_speech_window(
     url: String,
     headers: Option<HashMap<String, String>>,

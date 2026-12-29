@@ -16,6 +16,7 @@ mod download_file_policy;
 mod download_files;
 mod fonts;
 mod gamepad;
+mod host;
 mod http_fetch;
 mod http_redirect;
 #[cfg(any(windows, test))]
@@ -124,6 +125,8 @@ mod modal_overlay;
 #[cfg(desktop)]
 mod mpv;
 #[cfg(desktop)]
+mod mpv_http;
+#[cfg(desktop)]
 mod mpv_preload;
 // The parts that need no Windows are tested on every system.
 #[cfg(all(desktop, any(windows, test)))]
@@ -178,6 +181,8 @@ mod svp;
 mod thumbs;
 #[cfg(desktop)]
 mod trailer;
+#[cfg(desktop)]
+mod trailer_sidecar;
 #[cfg(desktop)]
 mod tray;
 
@@ -814,6 +819,7 @@ pub fn run() {
             mpv::mpv_gif_abort,
             mpv::mpv_clip_save,
             app_update::app_update_check,
+            app_update::app_update_relaunch,
             captions::captions_open,
             captions::captions_close,
             captions::captions_push,

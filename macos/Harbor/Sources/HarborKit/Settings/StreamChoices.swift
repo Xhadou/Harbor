@@ -1,0 +1,101 @@
+import Foundation
+
+/// What a profile's settings say about its sources: how strictly they are checked, which come
+/// first, and how long an addon may take (episode-pipeline-input.ts, play-picker.tsx).
+public struct StreamChoices: Sendable {
+    public enum Safety: String, Sendable { case strict, balanced, off }
+
+    public var safety = Safety.strict
+    public var languages: [String] = []
+    public var onlyMyLanguages = false
+    public var addonOrder = true
+    public var addonTimeout = 30.0
+    /// The addons put in order, by key.
+    public var priority: [String] = []
+    public var filter: CustomStreamFilter?
+    /// Megabits a second the line can carry; sources that need more rank lower.
+    public var bandwidth: Double?
+
+    public init() {}
+
+    public init(settings: JSON.Object?) {
+        guard let s = settings else { return }
+        safety = s.string("streamFilterLevel").flatMap(Safety.init) ?? .strict
+        languages = s.strings("preferredLanguages") ?? []
+        onlyMyLanguages = s.bool("requirePreferredLanguage") ?? false
+        addonOrder = (s.string("streamSort") ?? "addon") == "addon"
+        addonTimeout = min(max(s["addonTimeoutSec"]?.looseDouble ?? 30, 8), 120)
+        priority = StreamPriorityList.read(s).map(\.key)
+        filter = CustomStreamFilters.active(s)
+        bandwidth = s["bandwidthMbps"]?.looseDouble.flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    /// What was asked for, for the checks: the title, its year, and the episode of a show.
+    public struct Asked: Sendable {
+        public var type: String
+        public var id: String
+        public var name: String
+        public var year: Int?
+        public var genres: [String]
+        public var season: Int?
+        public var episode: Int?
+        /// What its details and its numbers elsewhere add to the checks.
+        public var facts: AskedFacts?
+
+        public init(type: String, id: String, name: String, year: Int? = nil, genres: [String] = [], season: Int? = nil, episode: Int? = nil) {
+            self.type = type; self.id = id; self.name = name; self.year = year; self.genres = genres; self.season = season; self.episode = episode
+        }
+    }
+
+    func trust(_ asked: Asked) -> TrustOptions {
+        // An anime listing numbers its episodes its own way, so a file's season and episode can't be held against it.
+        let own = !asked.id.hasPrefix("tt") && !asked.id.hasPrefix("tmdb:"), f = asked.facts
+        return TrustOptions(
+            kind: asked.type == "movie" ? .movie : .series, expectedTitle: asked.name, expectedYear: asked.year,
+            expectedSeason: f.map(\.season) ?? (own ? nil : asked.season), expectedEpisode: f.map(\.episode) ?? (own ? nil : asked.episode),
+            releaseDate: f?.released, allowSeasonPacks: safety != .strict, strict: safety == .strict,
+            disabled: safety == .off || f?.native == true || f?.embedded.isEmpty == false,
+            isAnime: f?.isAnime ?? isAnime(id: asked.id, genres: asked.genres), expectedTitles: f?.titles)
+    }
+
+    /// The part of the list the settings let through; all of it when nothing would be left.
+    func narrowed(_ list: [ScoredStream]) -> [ScoredStream] {
+        var out = list
+        if onlyMyLanguages, !languages.isEmpty {
+            let mine = out.filter { Self.speaks($0.parsed.audioLanguages, languages) }
+            if !mine.isEmpty { out = mine }
+        }
+        if let filter {
+            let matching = out.filter { CustomStreamFilters.matches($0.parsed, filter) }
+            if !matching.isEmpty { out = matching }
+        }
+        return out
+    }
+
+    /// A source that names no language, or several, counts as a match.
+    static func speaks(_ audio: [String], _ languages: [String]) -> Bool {
+        if audio.isEmpty || audio.contains("Multi") { return true }
+        return audio.contains { a in languages.contains { a.lowercased().hasPrefix($0.lowercased()) } }
+    }
+}
+
+extension RankedSources {
+    /// `streams` as the profile's settings rank and narrow them, best first. With a debrid service
+    /// every torrent is kept, as the service can fetch it. `pages`: with what opens in a browser only.
+    public static func rank(_ streams: [AddonStream], for asked: StreamChoices.Asked, choices: StreamChoices,
+                            torrents: TorrentRules = TorrentRules(enabled: false), services: SourceServices = SourceServices(), pages: Bool = false,
+                            clock: StreamClock) -> [ScoredStream] {
+        let all = found(streams, for: asked, choices: choices, torrents: torrents, services: services, clock: clock)
+        return pages ? all.all : all.playable
+    }
+}
+
+extension AddonClient {
+    /// The addons' sources for `id`, each carrying its addon's place in the profile's order. An
+    /// addon that hasn't answered in time gives none.
+    public func addonStreams(_ addons: [Addon], type: String, id: String, choices: StreamChoices) async -> [AddonStream] {
+        var answers: [Int: [AddonStream]] = [:]
+        for await a in self.answers(addons, SourceQuestion(type: type, ids: [id]), choices: choices).answers { answers[a.place] = a.streams }
+        return answers.sorted { $0.key < $1.key }.flatMap(\.value)
+    }
+}

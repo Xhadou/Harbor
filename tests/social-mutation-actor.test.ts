@@ -66,6 +66,8 @@ function fixture(transport: (url: string, init: RequestInit) => Promise<Response
   // Only storage, transport and the public endpoint are controlled. Session
   // generation, refresh rotation, retry and response guards use production code.
   dependencies["@/lib/profile-sync/keys"] = load("src/lib/profile-sync/keys.ts");
+  // Only what deleting an account leaves for the other Mac edition goes through it here.
+  dependencies["@/lib/secret-store"] = { getSecret: () => null, setSecret: () => {} };
   dependencies["@/lib/account/device-owner"] = load("src/lib/account/device-owner.ts");
   const auth = load<typeof import("../src/lib/theme-auth.ts")>("src/lib/theme-auth.ts");
   dependencies["@/lib/theme-auth"] = auth;

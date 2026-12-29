@@ -22,6 +22,11 @@ const ALLOWED: Record<string, string[]> = {
   "src/lib/bug-report.ts": ["macOS"],
   "src/views/settings/advanced-panel/about-tab.tsx": ["macOS (Tauri 2 / WebKit)"],
   // Shown on a Mac alone.
+  "src/components/update/edition-card.tsx": ["Harbor has a new Mac app", "Made for the Mac:"],
+  "src/views/settings/edition-section.tsx": [
+    "Harbor for the Mac comes in two",
+    "Made for the Mac:",
+  ],
   "src/chrome/context-page-navigation.tsx": ["⌘R"],
   "src/lib/hotkeys.ts": ["⌘"],
   "src/views/settings/hotkeys-panel.tsx": ["Ctrl / ⌘ + Scroll"],

@@ -1,0 +1,1 @@
+../../../../macos/Harbor/Sources/HarborUI/Trailers/TrailerRequest.swift

@@ -209,9 +209,10 @@ internal fun privatePlacesOf(watching: JsonElement?): List<LibItem> =
  * The profile's own Continue Watching (local-cw.ts entries), newest first, without finished or
  * dismissed ones. `watched` is the profile's sealed watched marks; it is asked for only when a
  * film's mark has to be looked up, so a list of episodes opens nothing more. `point` is the
- * watched point the profile chose for a title, if it did.
+ * watched point the profile chose for a title, if it did. `finished`: a show's finished episode
+ * stays, for the row to go on from.
  */
-internal fun privateContinueOf(watching: JsonElement?, point: (String) -> Double? = { null }, watched: () -> JsonElement?): List<LibItem> {
+internal fun privateContinueOf(watching: JsonElement?, point: (String) -> Double? = { null }, finished: Boolean = false, watched: () -> JsonElement?): List<LibItem> {
     val dismissed = storeItems(watching, "dismissed").mapValues { (_, e) -> e["t"].millis() ?: 0L }
     // A film marked watched hides its saved place unless it was played again after the mark.
     val filmMarks by lazy {
@@ -225,7 +226,7 @@ internal fun privateContinueOf(watching: JsonElement?, point: (String) -> Double
         val place = item.state!!
         // Films follow the film rule (done at 90%, or marked watched); an episode keeps its card until 92%.
         val done = if (item.type == "movie") movieDoneWith(place.timeOffset, place.duration, (filmMarks[id] ?: filmMarks[key] ?: -1L) >= t, point(id))
-            else episodeDoneWith(place.timeOffset, place.duration, point(id))
+            else !finished && episodeDoneWith(place.timeOffset, place.duration, point(id))
         if (done) null else t to item
     }.sortedByDescending { it.first }.map { it.second }.distinctBy { it._id }
 }

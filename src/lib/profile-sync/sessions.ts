@@ -1,6 +1,7 @@
 import { version as osVersion } from "@tauri-apps/plugin-os";
 import { APP_VERSION } from "@/lib/build-info";
 import { isAndroidTv, osClass } from "@/lib/platform";
+import { getSecret, setSecret } from "@/lib/secret-store";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { currentAuthor, logoutAuthor } from "@/lib/theme-auth";
 import { readJson } from "./keys";
@@ -30,6 +31,10 @@ import type { SectionAdapter } from "./types";
  */
 
 const SESSION_PREFIX = "harbor.session.v1."; // this device's session, per account
+/** The same session, for both Mac editions: one Mac is one device, whichever of them is open. */
+const EDITIONS_PREFIX = "harbor.device-session.v1.";
+/** There once the Swift edition has been on this Mac (SharedSession.swift). */
+const SWIFT_WAS_HERE = "harbor.account.erased.swift";
 const DOC_LOCAL = "harbor.sync.devices";
 const ORDER_PREFIX = "harbor.sync.session-order.";
 const HEARTBEAT_MS = 10 * 60_000;
@@ -71,13 +76,32 @@ function accountId(): string | null {
 }
 
 function readOwn(account: string): OwnSession | null {
-  const own = readJson<OwnSession | null>(SESSION_PREFIX + account, null);
-  return own && typeof own.id === "string" ? own : null;
+  const stored = readJson<OwnSession | null>(SESSION_PREFIX + account, null);
+  const own = stored && typeof stored.id === "string" ? stored : null;
+  const both = readForEditions(account);
+  return both && both.id !== own?.id ? { ...own, ...both } : own;
+}
+
+function readForEditions(account: string): Pick<OwnSession, "id" | "signedInAt"> | null {
+  try {
+    const both = JSON.parse(getSecret(EDITIONS_PREFIX + account) ?? "null") as OwnSession | null;
+    return both && typeof both.id === "string" && typeof both.signedInAt === "number"
+      ? { id: both.id, signedInAt: both.signedInAt }
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 function writeOwn(account: string, own: OwnSession | null): void {
   if (own) setItemWithRecovery(SESSION_PREFIX + account, JSON.stringify(own));
   else localStorage.removeItem(SESSION_PREFIX + account);
+  if (!own) setSecret(EDITIONS_PREFIX + account, null);
+  else if (getSecret(SWIFT_WAS_HERE) != null && readForEditions(account)?.id !== own.id)
+    setSecret(
+      EDITIONS_PREFIX + account,
+      JSON.stringify({ id: own.id, signedInAt: own.signedInAt }),
+    );
 }
 
 function readOrder(account: string): Order {

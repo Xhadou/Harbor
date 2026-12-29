@@ -1,0 +1,194 @@
+{
+ "slugs": [
+  {
+   "title": "Dune: Part Two",
+   "year": "2024",
+   "slugs": [
+    "dune-part-two",
+    "dune-part-two-2024",
+    "dune-part-two-2024-movie",
+    "dune-part-two-movie",
+    "dune-part-two-tv",
+    "dune",
+    "dune-2024"
+   ]
+  },
+  {
+   "title": "The Office",
+   "year": "2005–2013",
+   "slugs": [
+    "the-office",
+    "the-office-2005",
+    "the-office-2005-movie",
+    "the-office-movie",
+    "the-office-tv",
+    "office",
+    "office-2005"
+   ]
+  },
+  {
+   "title": "Fast & Furious",
+   "year": "2009",
+   "slugs": [
+    "fast-and-furious",
+    "fast-furious",
+    "fast-and-furious-2009",
+    "fast-and-furious-2009-movie",
+    "fast-and-furious-movie",
+    "fast-and-furious-tv"
+   ]
+  },
+  {
+   "title": "Amélie",
+   "year": "2001",
+   "slugs": [
+    "amelie",
+    "amelie-2001",
+    "amelie-2001-movie",
+    "amelie-movie",
+    "amelie-tv"
+   ]
+  },
+  {
+   "title": "Schindler's List",
+   "year": null,
+   "slugs": [
+    "schindlers-list"
+   ]
+  },
+  {
+   "title": "Star Wars - A New Hope",
+   "year": "1977",
+   "slugs": [
+    "star-wars-a-new-hope",
+    "star-wars-a-new-hope-1977",
+    "star-wars-a-new-hope-1977-movie",
+    "star-wars-a-new-hope-movie",
+    "star-wars-a-new-hope-tv",
+    "star-wars",
+    "star-wars-1977"
+   ]
+  },
+  {
+   "title": "WALL·E",
+   "year": "2008",
+   "slugs": [
+    "wall-e",
+    "wall-e-2008",
+    "wall-e-2008-movie",
+    "wall-e-movie",
+    "wall-e-tv"
+   ]
+  },
+  {
+   "title": "Андрей",
+   "year": "1966",
+   "slugs": []
+  },
+  {
+   "title": "",
+   "year": "2000",
+   "slugs": []
+  },
+  {
+   "title": "And",
+   "year": "1999",
+   "slugs": [
+    "and",
+    "and-1999",
+    "and-1999-movie",
+    "and-movie",
+    "and-tv"
+   ]
+  },
+  {
+   "title": "The Lord of the Rings: The Two Towers",
+   "year": "2002",
+   "slugs": [
+    "the-lord-of-the-rings-the-two-towers",
+    "the-lord-of-the-rings-the-two-towers-2002",
+    "the-lord-of-the-rings-the-two-towers-2002-movie",
+    "the-lord-of-the-rings-the-two-towers-movie",
+    "the-lord-of-the-rings-the-two-towers-tv",
+    "lord-of-the-rings-the-two-towers",
+    "lord-of-the-rings-the-two-towers-2002",
+    "the-lord-of-the-rings",
+    "the-lord-of-the-rings-2002"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "html": "                                                            \"amplitude_props\": {\"csm_review_rating_age\":13,\"csm_review_rating_overall\":4,\"csm_title_industry_rating_mpaa\":\"PG-13\",\"csm_review_rating_details_violence\":4,\"csm_review_rating_details_sex\":2,\"csm_review_rating_details_language\":3,\"csm_review_rating_details_drugs\":0,\"csm_user_member_type\":\"anonymous\"}",
+   "advisory": {
+    "badge": "13+",
+    "severities": [
+     "Severe",
+     "Mild",
+     "Moderate",
+     "None"
+    ]
+   }
+  },
+  {
+   "html": "                                                            \"amplitude_props\":{\"csm_review_rating_age\":\"16\",\"csm_title_industry_rating_tv\":\"TV-MA\",\"csm_content_type\":\"tv\",\"csm_review_rating_details_violence\":\"5\"}, x",
+   "advisory": {
+    "badge": "16+",
+    "severities": [
+     "Severe",
+     "None",
+     "None",
+     "None"
+    ]
+   }
+  },
+  {
+   "html": "                                                            \"csm_content_grid\":\"violence:3, sexual:1,language:x, drugsalcohol:5\",\"csm_age_rating\":\"10\",\"csm_outside_rating\":\"PG\"",
+   "advisory": {
+    "badge": "10+",
+    "severities": [
+     "Moderate",
+     "Mild",
+     "None",
+     "Severe"
+    ]
+   }
+  },
+  {
+   "html": "                                                            \"csm_outside_rating\":\"NR\"",
+   "advisory": null
+  },
+  {
+   "html": "                                                            <span class=\"rating__age\" data-x>\n age 8+</span>",
+   "advisory": {
+    "badge": "8+",
+    "severities": [
+     "None",
+     "None",
+     "None",
+     "None"
+    ]
+   }
+  },
+  {
+   "html": "                                                            \"csm_outside_rating\": \"R\"",
+   "advisory": {
+    "badge": "R",
+    "severities": [
+     "None",
+     "None",
+     "None",
+     "None"
+    ]
+   }
+  },
+  {
+   "html": "                                                            nothing here",
+   "advisory": null
+  },
+  {
+   "html": "short",
+   "advisory": null
+  }
+ ]
+}

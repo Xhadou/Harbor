@@ -17,7 +17,7 @@ topic's page, and pages under its rows.
 - Layout "B" (Google TV's Settings): the topics stay in a column on the left; the right
   side shows the focused topic's rows faintly; Right (or OK) moves into them. A deeper
   page replaces the right side, with its path above it ("Account & profiles › Profiles ›
-  Riya"). Back goes up one layer, then to the topics, then to the rail as today.
+  Rosa"). Back goes up one layer, then to the topics, then to the rail as today.
 - A setting changed on the TV is saved to the profile and reaches the Mac (both ways), as
   for every other feature. What belongs to this TV only (the look) stays on the TV.
 

@@ -67,22 +67,22 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.net.URLEncoder
 
 /**
- * What Search shows: the query typed so far, its results (films and series from Cinemeta, as
- * the Mac's search starts with), or a genre's titles picked while the query is empty, and the
- * profile's recent searches.
+ * What Search shows: the query typed so far, its results (TitleSearch.kt), or a genre's titles
+ * picked while the query is empty, and the profile's recent searches.
  */
-class SearchState(private val prefs: SharedPreferences, private val scope: CoroutineScope, private val profile: () -> String?) {
+class SearchState internal constructor(
+    private val prefs: SharedPreferences, private val scope: CoroutineScope, private val profile: () -> String?,
+    /** Whom a query is asked; read off the thread that draws, as the TMDB key comes out of the vault. */
+    private val sources: (String) -> List<SearchSource>,
+) {
     var query by mutableStateOf("")
         private set
     /** Results for the query or the picked genre; null while there is neither. */
-    var results by mutableStateOf<List<Row>?>(null)
-        private set
+    internal var results by mutableStateOf<Found?>(null)
     var loading by mutableStateOf(false)
         private set
     var genre by mutableStateOf<String?>(null)
@@ -112,11 +112,11 @@ class SearchState(private val prefs: SharedPreferences, private val scope: Corou
         job?.cancel()
         if (query.isBlank()) { results = null; loading = false; return }
         loading = true
-        val term = URLEncoder.encode(query.trim(), "UTF-8")
+        val term = query.trim()
         job = scope.launch {
             delay(350)
-            results = fetch(listOf("Films" to "movie", "Series" to "series"), "top/search=$term")
-            loading = false
+            val asked = kotlinx.coroutines.withContext(Dispatchers.Default) { sources(term) }
+            search(scope, asked) { results = it; loading = false }
         }
     }
 
@@ -126,8 +126,9 @@ class SearchState(private val prefs: SharedPreferences, private val scope: Corou
         genre = g
         loading = true
         job = scope.launch {
-            results = fetch(listOf("$g films" to "movie", "$g series" to "series"), "top/genre=$g")
-            loading = false
+            search(scope, listOf("movie", "series").map { type ->
+                SearchSource(SearchSource.Kind.CINEMETA) { Stremio.catalog(Stremio.CINEMETA, type, "top/genre=$g") }
+            }) { f -> results = Found(f.rows.map { Row("$g ${it.title.lowercase()}", it.items) }, f.failed); loading = false }
         }
     }
 
@@ -137,11 +138,6 @@ class SearchState(private val prefs: SharedPreferences, private val scope: Corou
         recent = (listOf(q) + recent.filterNot { it.equals(q, ignoreCase = true) }).take(8)
         prefs.edit().putString(key(), recent.joinToString("\n")).apply()
     }
-
-    private suspend fun fetch(kinds: List<Pair<String, String>>, catalog: String): List<Row> =
-        kinds.map { (title, type) ->
-            scope.async(Dispatchers.Default) { Row(title, runCatching { Stremio.catalog(Stremio.CINEMETA, type, catalog) }.getOrDefault(emptyList())) }
-        }.map { it.await() }.filter { it.items.isNotEmpty() }
 }
 
 private val LETTERS = listOf("abcdef", "ghijkl", "mnopqr", "stuvwx", "yz1234", "567890")
@@ -153,7 +149,7 @@ private val KeysGap = 40.dp
 /** How far under the results' top edge the line in focus rests: room above it for its section's name. */
 private val ResultRest = 46.dp
 private const val RESULTS_ACROSS = 4
-private const val KEY_FIRST = "key/a"
+private val KEYS = LETTERS.flatMap { l -> l.map { "key/$it" } } + listOf("key/space", "key/delete", "key/voice", "key/clear")
 
 /**
  * Search as TV apps lay it out: the app's own letter grid on the left (the owner chose it over
@@ -178,7 +174,15 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
     val listen = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { s.set(it) }
     }
-    val keys = listOf(KEY_FIRST) + s.results.orEmpty().flatMap { r -> r.items.map { "${r.title}/${it.id}" } }
+    // A recent search or a genre was picked: what it finds takes the focus from it. Any press since says otherwise.
+    var picked by remember { mutableStateOf(false) }
+    if (picked && !s.loading) s.results?.rows?.let { found ->
+        androidx.compose.runtime.SideEffect {
+            picked = false
+            found.firstOrNull()?.let { r -> model.returnTo[Place.Search] = "${r.title}/${r.items.first().id}" }
+        }
+    }
+    val keys = KEYS + s.results?.rows.orEmpty().flatMap { r -> r.items.map { "${r.title}/${it.id}" } }
     val spot = Spot(model, Place.Search, keys, LocalSpotRequesters.current)
     val width = cardWidth()
 
@@ -187,6 +191,7 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
             // A keyboard plugged into the TV types straight into the query.
             .onPreviewKeyEvent {
                 if (it.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                picked = false
                 val c = it.utf16CodePoint
                 when {
                     it.key == Key.Backspace -> { s.delete(); true }
@@ -202,31 +207,35 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     line.forEach { ch ->
                         val k = "key/$ch"
-                        KeyCap(ch.uppercase(), null, KeySize, spot.modifier(k, first)) { s.type(ch.toString()) }
+                        KeyCap(ch.uppercase(), null, KeySize, spot.key(k, first)) { s.type(ch.toString()) }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                KeyCap("Space", null, KeySize * 3 + 12.dp, Modifier) { s.type(" ") }
-                KeyCap("", Icons.AutoMirrored.Outlined.Backspace, KeySize * if (canVoice) 2f else 3f, Modifier) { s.delete() }
-                if (canVoice) KeyCap("", Icons.Outlined.Mic, KeySize, Modifier) { runCatching { listen.launch(voice) } }
+                KeyCap("Space", null, KeySize * 3 + 12.dp, spot.key("key/space", first)) { s.type(" ") }
+                KeyCap("", Icons.AutoMirrored.Outlined.Backspace, KeySize * if (canVoice) 2f else 3f, spot.key("key/delete", first)) { s.delete() }
+                if (canVoice) KeyCap("", Icons.Outlined.Mic, KeySize, spot.key("key/voice", first)) { runCatching { listen.launch(voice) } }
             }
             Spacer(Modifier.height(6.dp))
-            KeyCap("Clear", null, KeySize * 6 + 30.dp, Modifier) { s.set("") }
+            KeyCap("Clear", null, KeySize * 6 + 30.dp, spot.key("key/clear", first)) { s.set("") }
         }
         // The results' rows keep a margin of their own, so a lifted first card is never cut.
         Spacer(Modifier.width(KeysGap - ResultInset))
         Box(Modifier.weight(1f).fillMaxHeight()) {
-            val showing: Any = s.results ?: if (s.loading) "loading" else "start"
+            // What was picked stays, stepped back, until there is something to go to: it holds the focus.
+            val showing: Any = s.results ?: if (s.loading && !picked) "loading" else "start"
+            val waiting = animateFloatAsState(if (picked && s.loading) 0.4f else 1f, tween(LocalFx.current.fadeInMs), label = "waiting")
             FadeThrough(showing, Modifier.fillMaxSize()) { now ->
                 when (now) {
-                    "start" -> Box(Modifier.padding(start = ResultInset)) { StartPane(model, s) { behind = it } }
+                    "start" -> Box(Modifier.padding(start = ResultInset).litBy { waiting.value }) { StartPane(model, s, onPick = { picked = true }) { behind = it } }
                     "loading" -> Text("Searching…", style = H.body.copy(color = H.dim), modifier = Modifier.padding(start = ResultInset, top = 4.dp).arrive("loading", 1))
                     else -> {
-                        @Suppress("UNCHECKED_CAST")
-                        val rows = now as List<Row>
-                        if (rows.isEmpty()) {
+                        val found = now as Found
+                        val rows = found.rows
+                        if (found.failed) {
+                            EmptyNote(Icons.Outlined.Search, "Search can't be reached right now", "Check the connection, then change a letter to try again.", Modifier.padding(top = 60.dp))
+                        } else if (rows.isEmpty()) {
                             EmptyNote(Icons.Outlined.Search, "Nothing found", "No film or series matches “${s.query.trim()}”. Try fewer letters.", Modifier.padding(top = 60.dp))
                         } else {
                             ResultGrid(model, rows, spot, first, onKeep = s::keep) { behind = it }
@@ -256,7 +265,9 @@ private fun ResultGrid(model: AppModel, rows: List<Row>, spot: Spot, first: Focu
         }
     }
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides scroll) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = (screen.screenHeightDp * 0.5f).dp)) {
+        // Opened again on a result left before, it opens scrolled to that result's line.
+        val list = androidx.compose.foundation.lazy.rememberLazyListState(remember { lineOf(rows, spot.target) })
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = (screen.screenHeightDp * 0.5f).dp)) {
             rows.forEachIndexed { ri, row ->
                 val lines = row.items.chunked(RESULTS_ACROSS)
                 item(key = "head/${row.title}") {
@@ -284,6 +295,21 @@ private fun ResultGrid(model: AppModel, rows: List<Row>, spot: Spot, first: Focu
         }
     }
 }
+
+/** Where the line holding `key` ("section/id") is in the grid, counting each section's name as a line; the top without it. */
+internal fun lineOf(rows: List<Row>, key: String?, across: Int = RESULTS_ACROSS): Int {
+    var line = 0
+    for (row in rows) {
+        val i = row.items.indexOfFirst { "${row.title}/${it.id}" == key }
+        // The first line opens with its section's name over it.
+        if (i >= 0) return if (i < across) line else line + 1 + i / across
+        line += 1 + (row.items.size + across - 1) / across
+    }
+    return 0
+}
+
+/** A key, remembered as what was in focus last like any card, so the sidebar gives the focus back to it. */
+private fun Spot.key(key: String, first: FocusRequester): Modifier = modifier(key, first).onFocusChanged { if (it.isFocused) left(key) }
 
 /** The query as typed, with a blinking caret after it, over a rule that lights while typing; a hint while it is empty. */
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -340,20 +366,20 @@ private fun SearchChip(label: String, icon: androidx.compose.ui.graphics.vector.
 /** Before a search: the profile's recent searches, then genres to browse, as on the Mac. */
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun StartPane(model: AppModel, s: SearchState, onBehind: (String?) -> Unit) {
+private fun StartPane(model: AppModel, s: SearchState, onPick: () -> Unit, onBehind: (String?) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState())) {
         if (s.recent.isNotEmpty()) {
             Text("Recent searches", style = H.label.copy(fontSize = 19.sp_()))
             Spacer(Modifier.height(12.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                s.recent.forEach { q -> SearchChip(q, androidx.compose.material.icons.Icons.Outlined.History) { s.set(q) } }
+                s.recent.forEach { q -> SearchChip(q, androidx.compose.material.icons.Icons.Outlined.History) { onPick(); s.set(q) } }
             }
             Spacer(Modifier.height(30.dp))
         }
         Text("Browse by genre", style = H.label.copy(fontSize = 19.sp_()))
         Spacer(Modifier.height(12.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PLACE_GENRES.forEach { g -> SearchChip(g) { s.browse(g) } }
+            PLACE_GENRES.forEach { g -> SearchChip(g) { onPick(); s.browse(g) } }
         }
         // Something to land on before a word is typed, as the Apple TV app's search opens on what's popular: Home's first row.
         val first = model.rows.firstOrNull()

@@ -24,7 +24,7 @@ class KidsTest {
     }
 
     @Test fun leavingAKidProfileWithAParentPinAsksForIt() {
-        val kid = profile("tiya", kid = true)
+        val kid = profile("nora", kid = true)
         val mum = profile("mum", kid = false)
         assertTrue(needsParentPin(from = kid, to = mum, hash = "abc"))
         assertFalse("staying", needsParentPin(from = kid, to = kid, hash = "abc"))
@@ -34,7 +34,7 @@ class KidsTest {
     }
 
     @Test fun theRosterCarriesTheDailyLimit() {
-        val roster = parseRoster(json("""{"profiles":[{"syncId":"k","name":"Tiya","kid":{"age":7,"curfewMinutes":60}},{"syncId":"m","name":"Mum","kid":null,"lockedTabs":{"anime":true,"movies":false}},{"syncId":"f","name":"Ria","kid":{"age":9,"curfewMinutes":null}}]}"""))
+        val roster = parseRoster(json("""{"profiles":[{"syncId":"k","name":"Nora","kid":{"age":7,"curfewMinutes":60}},{"syncId":"m","name":"Mum","kid":null,"lockedTabs":{"anime":true,"movies":false}},{"syncId":"f","name":"Ria","kid":{"age":9,"curfewMinutes":null}}]}"""))
         assertEquals(listOf(true, false, true), roster.map { it.kid })
         assertEquals(listOf(60, null, null), roster.map { it.curfewMinutes })
         assertEquals(listOf(7, null, 9), roster.map { it.age })

@@ -89,7 +89,9 @@ const ABSENT_ON_MAC: ReadonlySet<string> = new Set([
   // On a Mac the system itself lets the person pick between two apps.
   "Open harbor:// links in this app",
 ]);
+const ONLY_ON_MAC = ["Edition"];
 const ABSENT_ON_WINDOWS: ReadonlySet<string> = new Set([
+  ...ONLY_ON_MAC,
   ...ABSENT_SETTINGS,
   // HDR is always mapped to SDR there (`lib/player/hdr.ts`).
   "True HDR, embedded",
@@ -101,12 +103,13 @@ const ABSENT_ON_WINDOWS: ReadonlySet<string> = new Set([
   "Tone-mapping curve",
   "Boost SDR video toward HDR",
 ]);
-const NONE_ABSENT: ReadonlySet<string> = new Set();
+/** What only the Mac app has. */
+const ABSENT_ELSEWHERE: ReadonlySet<string> = new Set(ONLY_ON_MAC);
 
 /** Settings, by the label Settings search knows them by, that the app does not offer on `os`. */
 export function absentSettings(os: OsClass): ReadonlySet<string> {
   if (os === "macos") return ABSENT_ON_MAC;
-  return os === "windows" ? ABSENT_ON_WINDOWS : NONE_ABSENT;
+  return os === "windows" ? ABSENT_ON_WINDOWS : ABSENT_ELSEWHERE;
 }
 
 export function desktopDefaultBinding(id: string, binding: string, os: OsClass): string {

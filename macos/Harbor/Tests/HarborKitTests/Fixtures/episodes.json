@@ -1,0 +1,1951 @@
+{
+ "answers": {
+  "/login": {
+   "token": "t"
+  },
+  "/search/remoteid/tt0000001": [
+   {
+    "type": "movie",
+    "tvdb_id": "7"
+   },
+   {
+    "series": {
+     "id": 55,
+     "name": "It"
+    }
+   }
+  ],
+  "/search/remoteid/tt0000002": [
+   {
+    "type": "series",
+    "tvdb_id": "55"
+   }
+  ],
+  "/search/remoteid/tt0000003": [],
+  "/series/55/extended?short=true": {
+   "seasons": [
+    {
+     "id": 101,
+     "number": 1,
+     "name": "シーズン1",
+     "type": {
+      "type": "official",
+      "name": "Aired Order"
+     },
+     "image": "/s1.jpg"
+    },
+    {
+     "id": 102,
+     "number": 2,
+     "name": "The Return",
+     "type": {
+      "type": "official",
+      "name": "Aired Order"
+     }
+    },
+    {
+     "id": 100,
+     "number": 0,
+     "name": "",
+     "type": {
+      "type": "official",
+      "name": "Aired Order"
+     }
+    },
+    {
+     "id": 111,
+     "number": 1,
+     "name": "Box One",
+     "type": {
+      "type": "dvd",
+      "name": "DVD Order"
+     }
+    },
+    {
+     "id": 112,
+     "number": 2,
+     "name": "",
+     "type": {
+      "type": "dvd",
+      "name": "DVD Order"
+     }
+    },
+    {
+     "id": 113,
+     "number": 3,
+     "name": "",
+     "type": {
+      "type": "alternate",
+      "name": ""
+     }
+    },
+    {
+     "id": 114,
+     "number": 1,
+     "name": "",
+     "type": {
+      "type": "absolute",
+      "name": "Absolute Order"
+     }
+    },
+    {
+     "id": 115,
+     "number": 1,
+     "name": "",
+     "type": {
+      "type": "regional",
+      "name": "Regional Order"
+     }
+    },
+    {
+     "id": 116,
+     "number": 1,
+     "name": "",
+     "type": {
+      "type": "altdvd",
+      "name": "Alternate DVD Order"
+     }
+    }
+   ]
+  },
+  "/series/55/episodes/default?page=0": {
+   "episodes": [
+    {
+     "id": 1,
+     "seasonNumber": 1,
+     "number": 1,
+     "name": "始まり",
+     "aired": "2020-01-05",
+     "runtime": 24,
+     "image": "/banners/1.jpg",
+     "overview": "日本語"
+    },
+    {
+     "id": 2,
+     "seasonNumber": 1,
+     "number": 2,
+     "name": "続き",
+     "aired": "2020-01-12",
+     "image": "https://pictures.example/2.jpg"
+    },
+    {
+     "id": 3,
+     "seasonNumber": 2,
+     "number": 1,
+     "name": "TBA",
+     "aired": "2021-01-03",
+     "image": "banners/3.jpg"
+    },
+    {
+     "id": 3,
+     "seasonNumber": 2,
+     "number": 1,
+     "name": "again",
+     "aired": "2021-01-03"
+    },
+    {
+     "id": 4,
+     "seasonNumber": 2,
+     "number": 2,
+     "name": "Episode 4",
+     "aired": null
+    },
+    {
+     "id": 9,
+     "seasonNumber": 0,
+     "number": 1,
+     "name": "OVA",
+     "aired": "2020-06-01"
+    },
+    {
+     "id": null,
+     "number": 3,
+     "seasonNumber": 1,
+     "name": "broken"
+    },
+    {
+     "id": 10,
+     "number": 3,
+     "name": "No season"
+    }
+   ]
+  },
+  "/series/55/episodes/default/eng?page=0": {
+   "episodes": [
+    {
+     "id": 1,
+     "number": 1,
+     "seasonNumber": 1,
+     "name": "The Beginning",
+     "overview": "In English"
+    },
+    {
+     "id": 2,
+     "number": 1,
+     "seasonNumber": 1,
+     "name": " ",
+     "overview": null
+    },
+    {
+     "id": 3,
+     "number": 1,
+     "seasonNumber": 1,
+     "name": "A Real Name",
+     "overview": "TBD"
+    },
+    {
+     "id": 4,
+     "number": 1,
+     "seasonNumber": 1,
+     "name": "TBA",
+     "overview": ""
+    }
+   ]
+  },
+  "/series/55/episodes/default/fra?page=0": {
+   "episodes": [
+    {
+     "id": 1,
+     "number": 1,
+     "seasonNumber": 1,
+     "name": "Le début",
+     "overview": ""
+    },
+    {
+     "id": 3,
+     "number": 1,
+     "seasonNumber": 1,
+     "name": "À déterminer",
+     "overview": "Une histoire"
+    },
+    {
+     "id": 4,
+     "number": 1,
+     "seasonNumber": 1,
+     "name": "tba",
+     "overview": "tba"
+    }
+   ]
+  },
+  "/series/55/episodes/dvd?page=0": {
+   "episodes": [
+    {
+     "id": 1,
+     "seasonNumber": 1,
+     "number": 1,
+     "name": "始まり",
+     "aired": "2020-01-05"
+    },
+    {
+     "id": 9,
+     "seasonNumber": 1,
+     "number": 2,
+     "name": "OVA",
+     "aired": "2020-06-01"
+    },
+    {
+     "id": 2,
+     "seasonNumber": 1,
+     "number": 3,
+     "name": "続き",
+     "aired": "2020-01-12"
+    },
+    {
+     "id": 3,
+     "seasonNumber": 2,
+     "number": 1,
+     "name": "TBA",
+     "aired": "2021-01-03"
+    },
+    {
+     "id": 11,
+     "seasonNumber": 2,
+     "number": 2,
+     "name": "Second half",
+     "aired": "2021-01-03"
+    }
+   ]
+  },
+  "/series/55/episodes/dvd/eng?page=0": {
+   "episodes": [
+    {
+     "id": 9,
+     "number": 1,
+     "seasonNumber": 1,
+     "name": "The Special",
+     "overview": "Between"
+    }
+   ]
+  },
+  "/series/55/episodes/alternate?page=0": {
+   "episodes": [
+    {
+     "id": 12,
+     "seasonNumber": 3,
+     "number": 1,
+     "name": "z"
+    },
+    {
+     "id": 3,
+     "seasonNumber": 2,
+     "number": 5,
+     "name": "x"
+    },
+    {
+     "id": 13,
+     "seasonNumber": 2,
+     "number": 1,
+     "name": "y"
+    }
+   ]
+  },
+  "/series/55/episodes/absolute?page=0": {
+   "episodes": [
+    {
+     "id": 1,
+     "seasonNumber": 1,
+     "number": 1,
+     "name": "始まり",
+     "absoluteNumber": 1
+    },
+    {
+     "id": 2,
+     "seasonNumber": 1,
+     "number": 2,
+     "name": "続き",
+     "absoluteNumber": 2
+    },
+    {
+     "id": 9,
+     "seasonNumber": 1,
+     "number": 3,
+     "name": "OVA",
+     "absoluteNumber": 3
+    },
+    {
+     "id": 12,
+     "seasonNumber": 1,
+     "number": 1,
+     "name": "clash",
+     "absoluteNumber": 4
+    }
+   ]
+  },
+  "/series/55/episodes/regional?page=0": {
+   "episodes": []
+  },
+  "/seasons/100/translations/eng": {
+   "name": "Bonus Stories"
+  },
+  "/seasons/101/translations/eng": {
+   "name": "The First Arc"
+  },
+  "/seasons/102/translations/eng": {
+   "name": "Season 2"
+  },
+  "/seasons/111/translations/eng": {
+   "name": "箱"
+  },
+  "/seasons/112/translations/eng": {
+   "name": "Second Box"
+  }
+ },
+ "series": [
+  {
+   "id": "tt0000001",
+   "series": 55
+  },
+  {
+   "id": "tt0000002",
+   "series": 55
+  },
+  {
+   "id": "tt0000003",
+   "series": null
+  }
+ ],
+ "kinds": [
+  {
+   "value": "aired",
+   "label": "Aired Order"
+  },
+  {
+   "value": "dvd",
+   "label": "DVD Order"
+  },
+  {
+   "value": "absolute",
+   "label": "Absolute Order"
+  },
+  {
+   "value": "tvdbabsolute",
+   "label": "TVDB Absolute Order"
+  },
+  {
+   "value": "alternate",
+   "label": "Alternate Order"
+  },
+  {
+   "value": "regional",
+   "label": "Regional Order"
+  }
+ ],
+ "orders": [
+  {
+   "kind": "aired",
+   "lang": "eng",
+   "order": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "Season 1",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "The Beginning",
+        "overview": "In English",
+        "still": "https://artworks.thetvdb.com/banners/1.jpg",
+        "aired": "2020-01-05",
+        "runtime": 24
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": "https://pictures.example/2.jpg",
+        "aired": "2020-01-12",
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 2,
+      "name": "The Return",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "A Real Name",
+        "overview": "TBD",
+        "still": "https://artworks.thetvdb.com/banners/3.jpg",
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 4,
+        "season": 2,
+        "episode": 2,
+        "name": "Episode 4",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 0,
+      "name": "Specials",
+      "episodes": [
+       {
+        "id": 9,
+        "season": 0,
+        "episode": 1,
+        "name": "OVA",
+        "overview": null,
+        "still": null,
+        "aired": "2020-06-01",
+        "runtime": null
+       },
+       {
+        "id": 10,
+        "season": 0,
+        "episode": 3,
+        "name": "No season",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   },
+   "named": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "The First Arc",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "The Beginning",
+        "overview": "In English",
+        "still": "https://artworks.thetvdb.com/banners/1.jpg",
+        "aired": "2020-01-05",
+        "runtime": 24
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": "https://pictures.example/2.jpg",
+        "aired": "2020-01-12",
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 2,
+      "name": "The Return",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "A Real Name",
+        "overview": "TBD",
+        "still": "https://artworks.thetvdb.com/banners/3.jpg",
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 4,
+        "season": 2,
+        "episode": 2,
+        "name": "Episode 4",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 0,
+      "name": "Bonus Stories",
+      "episodes": [
+       {
+        "id": 9,
+        "season": 0,
+        "episode": 1,
+        "name": "OVA",
+        "overview": null,
+        "still": null,
+        "aired": "2020-06-01",
+        "runtime": null
+       },
+       {
+        "id": 10,
+        "season": 0,
+        "episode": 3,
+        "name": "No season",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "aired",
+   "lang": "fra",
+   "order": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "Season 1",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "Le début",
+        "overview": "In English",
+        "still": "https://artworks.thetvdb.com/banners/1.jpg",
+        "aired": "2020-01-05",
+        "runtime": 24
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": "https://pictures.example/2.jpg",
+        "aired": "2020-01-12",
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 2,
+      "name": "The Return",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "À déterminer",
+        "overview": "Une histoire",
+        "still": "https://artworks.thetvdb.com/banners/3.jpg",
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 4,
+        "season": 2,
+        "episode": 2,
+        "name": "Episode 4",
+        "overview": "tba",
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 0,
+      "name": "Specials",
+      "episodes": [
+       {
+        "id": 9,
+        "season": 0,
+        "episode": 1,
+        "name": "OVA",
+        "overview": null,
+        "still": null,
+        "aired": "2020-06-01",
+        "runtime": null
+       },
+       {
+        "id": 10,
+        "season": 0,
+        "episode": 3,
+        "name": "No season",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   },
+   "named": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "The First Arc",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "Le début",
+        "overview": "In English",
+        "still": "https://artworks.thetvdb.com/banners/1.jpg",
+        "aired": "2020-01-05",
+        "runtime": 24
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": "https://pictures.example/2.jpg",
+        "aired": "2020-01-12",
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 2,
+      "name": "The Return",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "À déterminer",
+        "overview": "Une histoire",
+        "still": "https://artworks.thetvdb.com/banners/3.jpg",
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 4,
+        "season": 2,
+        "episode": 2,
+        "name": "Episode 4",
+        "overview": "tba",
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 0,
+      "name": "Bonus Stories",
+      "episodes": [
+       {
+        "id": 9,
+        "season": 0,
+        "episode": 1,
+        "name": "OVA",
+        "overview": null,
+        "still": null,
+        "aired": "2020-06-01",
+        "runtime": null
+       },
+       {
+        "id": 10,
+        "season": 0,
+        "episode": 3,
+        "name": "No season",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "dvd",
+   "lang": "eng",
+   "order": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "Box One",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "始まり",
+        "overview": null,
+        "still": null,
+        "aired": "2020-01-05",
+        "runtime": null
+       },
+       {
+        "id": 9,
+        "season": 1,
+        "episode": 2,
+        "name": "The Special",
+        "overview": "Between",
+        "still": null,
+        "aired": "2020-06-01",
+        "runtime": null
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 3,
+        "name": "続き",
+        "overview": null,
+        "still": null,
+        "aired": "2020-01-12",
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 2,
+      "name": "Season 2",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "TBA",
+        "overview": null,
+        "still": null,
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 11,
+        "season": 2,
+        "episode": 2,
+        "name": "Second half",
+        "overview": null,
+        "still": null,
+        "aired": "2021-01-03",
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   },
+   "named": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "Box One",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "始まり",
+        "overview": null,
+        "still": null,
+        "aired": "2020-01-05",
+        "runtime": null
+       },
+       {
+        "id": 9,
+        "season": 1,
+        "episode": 2,
+        "name": "The Special",
+        "overview": "Between",
+        "still": null,
+        "aired": "2020-06-01",
+        "runtime": null
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 3,
+        "name": "続き",
+        "overview": null,
+        "still": null,
+        "aired": "2020-01-12",
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 2,
+      "name": "Second Box",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "TBA",
+        "overview": null,
+        "still": null,
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 11,
+        "season": 2,
+        "episode": 2,
+        "name": "Second half",
+        "overview": null,
+        "still": null,
+        "aired": "2021-01-03",
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "dvd",
+   "lang": "fra",
+   "order": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "Box One",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "始まり",
+        "overview": null,
+        "still": null,
+        "aired": "2020-01-05",
+        "runtime": null
+       },
+       {
+        "id": 9,
+        "season": 1,
+        "episode": 2,
+        "name": "The Special",
+        "overview": "Between",
+        "still": null,
+        "aired": "2020-06-01",
+        "runtime": null
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 3,
+        "name": "続き",
+        "overview": null,
+        "still": null,
+        "aired": "2020-01-12",
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 2,
+      "name": "Season 2",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "TBA",
+        "overview": null,
+        "still": null,
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 11,
+        "season": 2,
+        "episode": 2,
+        "name": "Second half",
+        "overview": null,
+        "still": null,
+        "aired": "2021-01-03",
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   },
+   "named": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "Box One",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "始まり",
+        "overview": null,
+        "still": null,
+        "aired": "2020-01-05",
+        "runtime": null
+       },
+       {
+        "id": 9,
+        "season": 1,
+        "episode": 2,
+        "name": "The Special",
+        "overview": "Between",
+        "still": null,
+        "aired": "2020-06-01",
+        "runtime": null
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 3,
+        "name": "続き",
+        "overview": null,
+        "still": null,
+        "aired": "2020-01-12",
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 2,
+      "name": "Second Box",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "TBA",
+        "overview": null,
+        "still": null,
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 11,
+        "season": 2,
+        "episode": 2,
+        "name": "Second half",
+        "overview": null,
+        "still": null,
+        "aired": "2021-01-03",
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "absolute",
+   "lang": "eng",
+   "order": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "All Episodes",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "The Beginning",
+        "overview": "In English",
+        "still": "https://artworks.thetvdb.com/banners/1.jpg",
+        "aired": "2020-01-05",
+        "runtime": 24
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": "https://pictures.example/2.jpg",
+        "aired": "2020-01-12",
+        "runtime": null
+       },
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "A Real Name",
+        "overview": "TBD",
+        "still": "https://artworks.thetvdb.com/banners/3.jpg",
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 4,
+        "season": 2,
+        "episode": 2,
+        "name": "Episode 4",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   },
+   "named": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "All Episodes",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "The Beginning",
+        "overview": "In English",
+        "still": "https://artworks.thetvdb.com/banners/1.jpg",
+        "aired": "2020-01-05",
+        "runtime": 24
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": "https://pictures.example/2.jpg",
+        "aired": "2020-01-12",
+        "runtime": null
+       },
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "A Real Name",
+        "overview": "TBD",
+        "still": "https://artworks.thetvdb.com/banners/3.jpg",
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 4,
+        "season": 2,
+        "episode": 2,
+        "name": "Episode 4",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "absolute",
+   "lang": "fra",
+   "order": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "All Episodes",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "Le début",
+        "overview": "In English",
+        "still": "https://artworks.thetvdb.com/banners/1.jpg",
+        "aired": "2020-01-05",
+        "runtime": 24
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": "https://pictures.example/2.jpg",
+        "aired": "2020-01-12",
+        "runtime": null
+       },
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "À déterminer",
+        "overview": "Une histoire",
+        "still": "https://artworks.thetvdb.com/banners/3.jpg",
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 4,
+        "season": 2,
+        "episode": 2,
+        "name": "Episode 4",
+        "overview": "tba",
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   },
+   "named": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "All Episodes",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "Le début",
+        "overview": "In English",
+        "still": "https://artworks.thetvdb.com/banners/1.jpg",
+        "aired": "2020-01-05",
+        "runtime": 24
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": "https://pictures.example/2.jpg",
+        "aired": "2020-01-12",
+        "runtime": null
+       },
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 1,
+        "name": "À déterminer",
+        "overview": "Une histoire",
+        "still": "https://artworks.thetvdb.com/banners/3.jpg",
+        "aired": "2021-01-03",
+        "runtime": null
+       },
+       {
+        "id": 4,
+        "season": 2,
+        "episode": 2,
+        "name": "Episode 4",
+        "overview": "tba",
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tvdbabsolute",
+   "lang": "eng",
+   "order": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "All Episodes",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "始まり",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 9,
+        "season": 1,
+        "episode": 3,
+        "name": "OVA",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 12,
+        "season": 1,
+        "episode": 1,
+        "name": "clash",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   },
+   "named": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "All Episodes",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "始まり",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 9,
+        "season": 1,
+        "episode": 3,
+        "name": "OVA",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 12,
+        "season": 1,
+        "episode": 1,
+        "name": "clash",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tvdbabsolute",
+   "lang": "fra",
+   "order": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "All Episodes",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "始まり",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 9,
+        "season": 1,
+        "episode": 3,
+        "name": "OVA",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 12,
+        "season": 1,
+        "episode": 1,
+        "name": "clash",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   },
+   "named": {
+    "seasons": [
+     {
+      "number": 1,
+      "name": "All Episodes",
+      "episodes": [
+       {
+        "id": 1,
+        "season": 1,
+        "episode": 1,
+        "name": "始まり",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 2,
+        "season": 1,
+        "episode": 2,
+        "name": "続き",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 9,
+        "season": 1,
+        "episode": 3,
+        "name": "OVA",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 12,
+        "season": 1,
+        "episode": 1,
+        "name": "clash",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "alternate",
+   "lang": "eng",
+   "order": {
+    "seasons": [
+     {
+      "number": 2,
+      "name": "Season 2",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 5,
+        "name": "x",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 13,
+        "season": 2,
+        "episode": 1,
+        "name": "y",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 3,
+      "name": "Season 3",
+      "episodes": [
+       {
+        "id": 12,
+        "season": 3,
+        "episode": 1,
+        "name": "z",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   },
+   "named": {
+    "seasons": [
+     {
+      "number": 2,
+      "name": "Season 2",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 5,
+        "name": "x",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 13,
+        "season": 2,
+        "episode": 1,
+        "name": "y",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 3,
+      "name": "Season 3",
+      "episodes": [
+       {
+        "id": 12,
+        "season": 3,
+        "episode": 1,
+        "name": "z",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "alternate",
+   "lang": "fra",
+   "order": {
+    "seasons": [
+     {
+      "number": 2,
+      "name": "Season 2",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 5,
+        "name": "x",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 13,
+        "season": 2,
+        "episode": 1,
+        "name": "y",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 3,
+      "name": "Season 3",
+      "episodes": [
+       {
+        "id": 12,
+        "season": 3,
+        "episode": 1,
+        "name": "z",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   },
+   "named": {
+    "seasons": [
+     {
+      "number": 2,
+      "name": "Season 2",
+      "episodes": [
+       {
+        "id": 3,
+        "season": 2,
+        "episode": 5,
+        "name": "x",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       },
+       {
+        "id": 13,
+        "season": 2,
+        "episode": 1,
+        "name": "y",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     },
+     {
+      "number": 3,
+      "name": "Season 3",
+      "episodes": [
+       {
+        "id": 12,
+        "season": 3,
+        "episode": 1,
+        "name": "z",
+        "overview": null,
+        "still": null,
+        "aired": null,
+        "runtime": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "regional",
+   "lang": "eng",
+   "order": null,
+   "named": null
+  },
+  {
+   "kind": "regional",
+   "lang": "fra",
+   "order": null,
+   "named": null
+  }
+ ],
+ "languages": [
+  [
+   "en",
+   "eng"
+  ],
+  [
+   "fr-FR",
+   "fra"
+  ],
+  [
+   "pt-BR",
+   "por"
+  ],
+  [
+   "xx",
+   "eng"
+  ],
+  [
+   "",
+   "eng"
+  ],
+  [
+   "JA",
+   "jpn"
+  ]
+ ],
+ "videos": [
+  {
+   "id": "a",
+   "season": 1,
+   "episode": 1,
+   "name": "Pilot",
+   "overview": "It begins"
+  },
+  {
+   "id": "b",
+   "season": 1,
+   "episode": 10,
+   "title": "The Tenth"
+  },
+  {
+   "id": "c",
+   "season": 2,
+   "episode": 1,
+   "name": "ÉTÉ"
+  },
+  {
+   "id": "d",
+   "season": 0,
+   "episode": 1,
+   "name": "Pilot, uncut"
+  }
+ ],
+ "searches": [
+  {
+   "q": "pilot",
+   "ids": [
+    "a"
+   ]
+  },
+  {
+   "q": "s2e1",
+   "ids": [
+    "c"
+   ]
+  },
+  {
+   "q": "1",
+   "ids": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  {
+   "q": "10",
+   "ids": [
+    "b"
+   ]
+  },
+  {
+   "q": " été ",
+   "ids": [
+    "c"
+   ]
+  },
+  {
+   "q": "begins",
+   "ids": [
+    "a"
+   ]
+  },
+  {
+   "q": "",
+   "ids": []
+  },
+  {
+   "q": "nothing",
+   "ids": []
+  }
+ ],
+ "now": 1798018220000,
+ "countdowns": [
+  {
+   "value": null,
+   "left": null
+  },
+  {
+   "value": "",
+   "left": null
+  },
+  {
+   "value": "soon",
+   "left": null
+  },
+  {
+   "value": "2026-12-23",
+   "left": null
+  },
+  {
+   "value": "2026-12-24",
+   "left": {
+    "kind": "days",
+    "days": 1
+   }
+  },
+  {
+   "value": "2026-12-24T00:00:00.000Z",
+   "left": {
+    "kind": "days",
+    "days": 1
+   }
+  },
+  {
+   "value": "2026-12-24T00:00Z",
+   "left": {
+    "kind": "days",
+    "days": 1
+   }
+  },
+  {
+   "value": "2027-02-30",
+   "left": null
+  },
+  {
+   "value": "2026-12-23T09:30:21Z",
+   "left": {
+    "kind": "time",
+    "days": 0,
+    "hours": 0,
+    "minutes": 1
+   }
+  },
+  {
+   "value": "2026-12-23T09:30:20Z",
+   "left": null
+  },
+  {
+   "value": "2026-12-25T10:00:00.000Z",
+   "left": {
+    "kind": "time",
+    "days": 2,
+    "hours": 0,
+    "minutes": 30
+   }
+  },
+  {
+   "value": "2026-12-25T10:00Z",
+   "left": {
+    "kind": "time",
+    "days": 2,
+    "hours": 0,
+    "minutes": 30
+   }
+  },
+  {
+   "value": "2026-12-25T20:00:00-05:00",
+   "left": {
+    "kind": "time",
+    "days": 2,
+    "hours": 15,
+    "minutes": 30
+   }
+  },
+  {
+   "value": "2026-12-25T20:00:00",
+   "left": {
+    "kind": "days",
+    "days": 2
+   }
+  },
+  {
+   "value": "2027-01-23",
+   "left": {
+    "kind": "days",
+    "days": 31
+   }
+  },
+  {
+   "value": "2026-13-01",
+   "left": null
+  },
+  {
+   "value": "2026-12-24 10:00",
+   "left": null
+  }
+ ],
+ "seasonNames": [
+  {
+   "name": "Season 1",
+   "number": 1,
+   "generic": true
+  },
+  {
+   "name": "Season 1",
+   "number": 2,
+   "generic": false
+  },
+  {
+   "name": "season 01",
+   "number": 1,
+   "generic": true
+  },
+  {
+   "name": "Staffel 3",
+   "number": 3,
+   "generic": true
+  },
+  {
+   "name": "Specials",
+   "number": 0,
+   "generic": false
+  },
+  {
+   "name": "Extras",
+   "number": 0,
+   "generic": false
+  },
+  {
+   "name": "第 2 季",
+   "number": 2,
+   "generic": true
+  },
+  {
+   "name": "第2季",
+   "number": 2,
+   "generic": true
+  },
+  {
+   "name": "2. Sezon",
+   "number": 2,
+   "generic": true
+  },
+  {
+   "name": "The Return",
+   "number": 2,
+   "generic": false
+  },
+  {
+   "name": "",
+   "number": 1,
+   "generic": false
+  },
+  {
+   "name": "Season 1: War",
+   "number": 1,
+   "generic": false
+  },
+  {
+   "name": "シーズン 1",
+   "number": 1,
+   "generic": true
+  },
+  {
+   "name": "Temporada 4",
+   "number": 4,
+   "generic": true
+  }
+ ],
+ "words": [
+  {
+   "all": [
+    "TBA",
+    "Real"
+   ],
+   "first": "Real"
+  },
+  {
+   "all": [
+    "tbd",
+    "n/a"
+   ],
+   "first": "tbd"
+  },
+  {
+   "all": [
+    " ",
+    null,
+    "Episode 5",
+    "Real"
+   ],
+   "first": "Episode 5"
+  },
+  {
+   "all": [
+    "Unknown Pleasures",
+    "x"
+   ],
+   "first": "x"
+  },
+  {
+   "all": [
+    "To Be Announced"
+   ],
+   "first": "To Be Announced"
+  },
+  {
+   "all": [
+    "TBAs",
+    "x"
+   ],
+   "first": "TBAs"
+  },
+  {
+   "all": [],
+   "first": null
+  }
+ ]
+}

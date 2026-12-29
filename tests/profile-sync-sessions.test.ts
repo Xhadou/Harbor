@@ -24,7 +24,7 @@ function server() {
   };
 }
 
-function device(srv: ReturnType<typeof server>) {
+function device(srv: ReturnType<typeof server>, secrets = new Map<string, string>()) {
   const data = new Map<string, string>();
   const storage = {
     getItem: (k: string) => data.get(k) ?? null,
@@ -38,6 +38,11 @@ function device(srv: ReturnType<typeof server>) {
     "@tauri-apps/plugin-os": { version: () => "27.0.1" },
     "@/lib/build-info": { APP_VERSION: "1.0.9" },
     "@/lib/platform": { osClass: () => "macos", isAndroidTv: () => false },
+    "@/lib/secret-store": {
+      getSecret: (k: string) => secrets.get(k) ?? null,
+      setSecret: (k: string, v: string | null) =>
+        void (v == null ? secrets.delete(k) : secrets.set(k, v)),
+    },
     "@/lib/storage-recovery": {
       setItemWithRecovery: (k: string, v: string) => storage.setItem(k, v),
     },
@@ -257,4 +262,37 @@ test("any device can mark an idle session ended, but the session itself decides"
   mac.push();
   await old.pull();
   assert.equal(old.signedIn(), true, "it was in use a moment ago, so it refuses");
+});
+
+test("both Mac editions are one device in the list", async () => {
+  const srv = server();
+  const key = "harbor.device-session.v1.acct";
+  const secrets = new Map([
+    ["harbor.account.erased.swift", "[]"],
+    [key, JSON.stringify({ id: "swift-one", signedInAt: 5 })],
+  ]);
+  const mac = device(srv, secrets);
+  mac.storage.setItem(
+    "harbor.session.v1.acct",
+    JSON.stringify({ id: "own-one", signedInAt: 9, name: "Desk" }),
+  );
+  await mac.join();
+  const listed = mac.s.listSessions().sessions;
+  assert.deepEqual(
+    listed.map((s) => [s.id, s.signedInAt, s.name, s.current]),
+    [["swift-one", 5, "Desk", true]],
+  );
+
+  mac.s.dropOwnSession("acct");
+  assert.equal(secrets.has(key), false, "signed out: the other edition starts a new one too");
+  mac.s.touchOwnSession(true);
+  const next = JSON.parse(mac.storage.getItem("harbor.session.v1.acct")!) as { id: string };
+  assert.notEqual(next.id, "swift-one");
+  assert.equal(JSON.parse(secrets.get(key)!).id, next.id, "a session begun here is left for it");
+});
+
+test("without the other edition nothing is left for it", async () => {
+  const secrets = new Map<string, string>();
+  await device(server(), secrets).join();
+  assert.equal(secrets.size, 0);
 });

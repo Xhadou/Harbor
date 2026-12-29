@@ -1,0 +1,316 @@
+{
+ "entries": [
+  {
+   "id": "1",
+   "hash": "a1",
+   "name": "Dune.Part.Two.2024.1080p.BluRay.x264-GRP"
+  },
+  {
+   "id": "2",
+   "hash": "a2",
+   "name": "Dune.1984.1080p.BluRay.x264-GRP"
+  },
+  {
+   "id": "3",
+   "hash": "a3",
+   "name": "Severance.S01.1080p.WEB-DL",
+   "files": [
+    {
+     "id": "0",
+     "name": "Severance.S01E01.mkv",
+     "size": 1000000000
+    },
+    {
+     "id": "1",
+     "name": "Severance.S01E02.mkv",
+     "size": 1000000000
+    },
+    {
+     "id": "2",
+     "name": "notes.txt",
+     "size": 1000000000
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "hash": "a4",
+   "name": "Severance.S02E02.2160p.WEB-DL.mkv"
+  },
+  {
+   "id": "5",
+   "hash": "a5",
+   "name": "Frieren Batch",
+   "files": [
+    {
+     "id": "0",
+     "name": "Frieren NCOP.mkv",
+     "size": 1000000000
+    },
+    {
+     "id": "1",
+     "name": "10 Frieren.mkv",
+     "size": 1000000000
+    },
+    {
+     "id": "2",
+     "name": "2 Frieren.mkv",
+     "size": 1000000000
+    },
+    {
+     "id": "3",
+     "name": "1 Frieren.mkv",
+     "size": 1000000000
+    },
+    {
+     "id": "4",
+     "name": "3 Frieren.mkv",
+     "size": 1000000000
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "hash": "",
+   "name": "Dune.Part.Two.2024.720p"
+  },
+  {
+   "id": "7",
+   "hash": "a7",
+   "name": "Severance Complete",
+   "files": [
+    {
+     "id": "0",
+     "name": "Severance - a.mkv",
+     "size": 1000000000
+    },
+    {
+     "id": "1",
+     "name": "Severance - b.mkv",
+     "size": 1000000000
+    },
+    {
+     "id": "2",
+     "name": "Severance - c.mkv",
+     "size": 1000000000
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "hash": "a8",
+   "name": "[Sub] Frieren - 03 [1080p].mkv",
+   "files": [
+    {
+     "id": "0",
+     "name": "[Sub] Frieren - 03 [1080p].mkv",
+     "size": 1000000000
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "hash": "a9",
+   "name": "Amélie.2001.FRENCH.1080p"
+  }
+ ],
+ "cases": [
+  {
+   "query": {
+    "type": "movie",
+    "imdbId": "",
+    "title": "Dune: Part Two",
+    "year": 2024
+   },
+   "streams": [
+    {
+     "name": "Dune.Part.Two.2024.1080p.BluRay.x264-GRP",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a1",
+     "fileIdx": null,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    }
+   ]
+  },
+  {
+   "query": {
+    "type": "movie",
+    "imdbId": "",
+    "title": "Dune",
+    "year": 1984
+   },
+   "streams": [
+    {
+     "name": "Dune.1984.1080p.BluRay.x264-GRP",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a2",
+     "fileIdx": null,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    }
+   ]
+  },
+  {
+   "query": {
+    "type": "movie",
+    "imdbId": "",
+    "title": "Amélie",
+    "year": 2001
+   },
+   "streams": [
+    {
+     "name": "Amélie.2001.FRENCH.1080p",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a9",
+     "fileIdx": null,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    }
+   ]
+  },
+  {
+   "query": {
+    "type": "movie",
+    "imdbId": "",
+    "title": "Dune"
+   },
+   "streams": [
+    {
+     "name": "Dune.Part.Two.2024.1080p.BluRay.x264-GRP",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a1",
+     "fileIdx": null,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    },
+    {
+     "name": "Dune.1984.1080p.BluRay.x264-GRP",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a2",
+     "fileIdx": null,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    }
+   ]
+  },
+  {
+   "query": {
+    "type": "series",
+    "imdbId": "",
+    "title": "Severance",
+    "season": 1,
+    "episode": 2
+   },
+   "streams": [
+    {
+     "name": "Severance.S01E02.mkv",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a3",
+     "fileIdx": 1,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    },
+    {
+     "name": "Severance - b.mkv",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a7",
+     "fileIdx": 1,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    }
+   ]
+  },
+  {
+   "query": {
+    "type": "series",
+    "imdbId": "",
+    "title": "Severance",
+    "season": 2,
+    "episode": 2
+   },
+   "streams": [
+    {
+     "name": "Severance.S02E02.2160p.WEB-DL.mkv",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a4",
+     "fileIdx": null,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    },
+    {
+     "name": "Severance - b.mkv",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a7",
+     "fileIdx": 1,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    }
+   ]
+  },
+  {
+   "query": {
+    "type": "series",
+    "imdbId": "",
+    "title": "Severance",
+    "season": 1,
+    "episode": 3
+   },
+   "streams": [
+    {
+     "name": "Severance.S01E01.mkv",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a3",
+     "fileIdx": null,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    },
+    {
+     "name": "Severance - c.mkv",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a7",
+     "fileIdx": 2,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    }
+   ]
+  },
+  {
+   "query": {
+    "type": "series",
+    "imdbId": "",
+    "title": "Frieren",
+    "episode": 3
+   },
+   "streams": [
+    {
+     "name": "3 Frieren.mkv",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a5",
+     "fileIdx": 4,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    }
+   ]
+  },
+  {
+   "query": {
+    "type": "series",
+    "imdbId": "",
+    "title": "Frieren",
+    "season": 1,
+    "episode": 2
+   },
+   "streams": [
+    {
+     "name": "2 Frieren.mkv",
+     "title": "[RD+] Real-Debrid Library",
+     "infoHash": "a5",
+     "fileIdx": 2,
+     "addonId": "rd-library",
+     "addonName": "Real-Debrid Library"
+    }
+   ]
+  }
+ ]
+}

@@ -134,7 +134,6 @@ const player: Record<string, string> = {
   "Cached only": "Somente em cache",
   Cancel: "Cancelar",
   "Cancel autoplay": "Cancelar reprodução automática",
-  Cast: "Transmitir",
   "Cast to a device": "Transmitir para um dispositivo",
   "Channel is taking a while": "O canal está demorando",
   "Channel won't load": "O canal não carrega",

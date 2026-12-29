@@ -123,7 +123,7 @@ impl ProxyState {
     pub async fn start() -> Result<Self, String> {
         // The first program to listen on the network makes Windows ask about its firewall, so
         // there Harbor keeps to this PC until something is cast.
-        Self::start_at(if cfg!(windows) {
+        Self::start_on(if cfg!(windows) {
             Ipv4Addr::LOCALHOST
         } else {
             Ipv4Addr::UNSPECIFIED
@@ -131,7 +131,8 @@ impl ProxyState {
         .await
     }
 
-    async fn start_at(address: Ipv4Addr) -> Result<Self, String> {
+    pub async fn start_on(address: impl Into<Ipv4Addr>) -> Result<Self, String> {
+        let address = address.into();
         let listener = TcpListener::bind(SocketAddr::from((address, 0)))
             .await
             .map_err(|e| format!("bind failed: {}", e))?;
@@ -420,11 +421,11 @@ fn hold_while_streaming(session: &Session, response: Response) -> Response {
     Response::from_parts(parts, Body::from_stream(body))
 }
 
-pub(crate) fn shutdown(app: &tauri::AppHandle) {
-    use tauri::Manager;
+pub(crate) fn shutdown(app: &crate::host::AppHandle) {
+    use crate::host::Manager;
 
     let state = app.state::<ProxyState>().inner().clone();
-    tauri::async_runtime::block_on(async move {
+    crate::host::async_runtime::block_on(async move {
         state.stop_all_hls().await;
     });
 }
@@ -1025,25 +1026,25 @@ fn inject_hls_codecs(body: &str) -> String {
     out
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn proxy_register(
     args: RegisterArgs,
-    state: tauri::State<'_, ProxyState>,
+    state: crate::host::State<'_, ProxyState>,
 ) -> Result<RegisterResult, String> {
     Ok(state.register(args).await)
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn proxy_unregister(
     session_id: String,
-    state: tauri::State<'_, ProxyState>,
+    state: crate::host::State<'_, ProxyState>,
 ) -> Result<(), String> {
     state.unregister(&session_id).await;
     Ok(())
 }
 
-#[tauri::command]
-pub async fn proxy_gc_idle(state: tauri::State<'_, ProxyState>) -> Result<usize, String> {
+#[crate::host::command]
+pub async fn proxy_gc_idle(state: crate::host::State<'_, ProxyState>) -> Result<usize, String> {
     Ok(state.gc_idle().await)
 }
 
@@ -1053,7 +1054,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_proxy_started_for_this_pc_opens_the_network_when_first_casting() {
-        let proxy = ProxyState::start_at(Ipv4Addr::LOCALHOST).await.unwrap();
+        let proxy = ProxyState::start_on(Ipv4Addr::LOCALHOST).await.unwrap();
         let network = proxy.network.clone().unwrap();
         let args = |url: &str| -> RegisterArgs {
             serde_json::from_value(serde_json::json!({ "url": url })).unwrap()
@@ -1076,7 +1077,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_proxy_already_on_the_network_opens_nothing_more() {
-        let proxy = ProxyState::start_at(Ipv4Addr::UNSPECIFIED).await.unwrap();
+        let proxy = ProxyState::start_on(Ipv4Addr::UNSPECIFIED).await.unwrap();
         assert!(proxy.network.is_none());
         assert_eq!(proxy.network_port().await, proxy.port);
     }

@@ -1,0 +1,4 @@
+module CHarborCrash {
+    header "harbor_crash.h"
+    export *
+}

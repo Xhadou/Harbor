@@ -6,6 +6,7 @@ import { writePlayerPrefs } from "@/lib/player-prefs";
 import { rememberedChoiceFromLoad, type SubChoiceInput } from "@/lib/subtitles/subtitle-memory";
 import { writePlayerVolume } from "@/lib/player-volume";
 import type { useVideoDownload } from "./hooks/use-video-download";
+import { t as translate } from "@/lib/i18n";
 
 export const ShellLayer = memo(function ShellLayer({
   shellId,
@@ -200,7 +201,9 @@ export const ShellLayer = memo(function ShellLayer({
       onPiP={onPiP}
       onFullscreen={onFullscreen}
       onCast={() => {
-        const btn = document.querySelector('[aria-label="Cast"]') as HTMLElement | null;
+        const btn = document.querySelector<HTMLElement>(
+          `[aria-label="${CSS.escape(translate("Cast to a device"))}"]`,
+        );
         if (btn) {
           const r = btn.getBoundingClientRect();
           openCastMenu({ right: r.right, bottom: r.top });

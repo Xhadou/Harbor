@@ -55,7 +55,7 @@ fn get_flag(id: &str) -> Option<Arc<CancelFlag>> {
     Some(flag)
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub fn subsync_cancel_session(session_id: String) -> bool {
     let Some(flag) = get_flag(&session_id) else {
         return false;

@@ -1,0 +1,9 @@
+[package]
+name = "harbor-engine-command"
+version = "0.1.0"
+description = "Stands in for tauri::command when the shared helpers are compiled without Tauri"
+edition = "2021"
+publish = false
+
+[lib]
+proc-macro = true

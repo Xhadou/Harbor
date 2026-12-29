@@ -190,10 +190,12 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                     series -> if (seasons > 1) "Series · $seasons seasons" else "Series"
                     else -> "Film"
                 }
-                TitleHero(d, meta, eyebrow, page) {
+                val trouble = model.titleTrouble?.takeIf { it.id == d.id && meta == null }
+                TitleHero(d, meta, eyebrow, page, pending = meta == null && trouble == null) {
                     // Once the title has loaded, its parts come in turn: facts, words, buttons.
                     Box(Modifier.arrive(meta?.id, 1)) { TitleFacts(meta, watched = meta?.type == "movie" && model.movieWatched, model) }
                     meta?.description?.takeIf { it.isNotBlank() }?.let { Spacer(Modifier.height(14.dp)); Box(Modifier.arrive(meta.id, 2)) { Synopsis(it) } }
+                    if (trouble != null) NoPage(model, trouble, quiet = picking)
                     Spacer(Modifier.height(24.dp))
                     if (meta != null) Row(Modifier.arrive(meta.id, 3), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         val resuming = opening?.resume ?: partWay
@@ -322,6 +324,27 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     }
 }
 
+/** Said where a title's facts would be when there are none, with a way to ask again and a way back. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun NoPage(model: AppModel, trouble: AppModel.TitleTrouble, quiet: Boolean) {
+    val again = remember { FocusRequester() }
+    LaunchedEffect(quiet) { if (!quiet) runCatching { again.requestFocus() } }
+    Column(Modifier.arrive(trouble.id, 1)) {
+        Text(if (trouble.unknown) "No details for this title" else "Couldn't load this title", style = H.headline)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            if (trouble.unknown) "None of your addons has details for it." else "Check that this TV is online, then try again.",
+            style = H.body.copy(color = H.dim),
+        )
+        Spacer(Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            FocusButton(if (model.titleTrying) "Trying again" else "Try again", Modifier.focusRequester(again), primary = true) { model.openDetailAgain() }
+            FocusButton("Back") { model.back() }
+        }
+    }
+}
+
 /**
  * The top of the page: nearly the whole screen, its words low on the left over the stage's
  * picture, as the Apple TV app's title pages are laid out; the episodes' heading shows under
@@ -329,7 +352,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
  * words fade out as they leave.
  */
 @Composable
-private fun TitleHero(d: Screen.Detail, meta: Meta?, eyebrow: String?, page: StopPage, below: @Composable () -> Unit) {
+private fun TitleHero(d: Screen.Detail, meta: Meta?, eyebrow: String?, page: StopPage, pending: Boolean, below: @Composable () -> Unit) {
     val fx = LocalFx.current
     val height = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
     val fade = with(LocalDensity.current) { (height * 0.3f).toPx() }
@@ -340,7 +363,7 @@ private fun TitleHero(d: Screen.Detail, meta: Meta?, eyebrow: String?, page: Sto
         ) {
             Box(Modifier.height(18.dp).arrive(eyebrow, 0, rise = 8.dp)) { eyebrow?.let { Eyebrow(it) } }
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.arrive(d.id, 0)) { LogoOrName(d.name, meta?.logo ?: logoOf(d.id), maxHeight = 110.dp, maxWidth = 400.dp, style = H.display, pending = meta == null) }
+            Box(Modifier.arrive(d.id, 0)) { LogoOrName(d.name, meta?.logo ?: logoOf(d.id), maxHeight = 110.dp, maxWidth = 400.dp, style = H.display, pending = pending) }
             Spacer(Modifier.height(20.dp))
             below()
         }
