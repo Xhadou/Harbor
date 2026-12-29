@@ -75,9 +75,9 @@ const kotlinSources = ["android-tv/phone/src", "android-tv/shared/src"]
 for (const file of kotlinSources) {
   // Only comments that begin their line: "image/*" opens none.
   const code = readFileSync(file, "utf8").replace(/^[ \t]*(?:\/\*[\s\S]*?\*\/|\/\/.*$)/gm, "");
-  for (const m of code.matchAll(/\btr(?:Key|Count)?\(\s*"((?:[^"\\]|\\.)*)"("?)/g)) {
-    // A third quote is a raw string, which this does not read.
-    const key = m[2] && !m[1] ? null : kotlinKey(m[1]);
+  for (const m of code.matchAll(/\btr(?:Key|Count)?\(\s*"((?:[^"\\]|\\.)*)"("?)(\s*[+.])?/g)) {
+    // A third quote is a raw string, which this does not read; a `+` or `.` after it, half a key.
+    const key = (m[2] && !m[1]) || m[3] ? null : kotlinKey(m[1]);
     if (key === null) interpolated.push(`${path.relative(root, file)}: ${m[1]}`);
     else used.add(key);
   }
