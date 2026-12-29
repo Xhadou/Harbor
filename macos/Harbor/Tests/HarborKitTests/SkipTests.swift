@@ -32,7 +32,7 @@ struct SkipTests {
         #expect(got == [seg(.recap, 0, 40), seg(.intro, 100, 190), seg(.outro, 2550, 2700)])
     }
 
-    @Test func chaptersGuessedByShapeComeLast() {
+    @Test func aChapterAsLongAsAThemeGivesTheFilesOwnTimes() {
         let got = mergeSources(
             [
                 .chapterShapes: SourceAnswer([seg(.intro, 120, 209)]),
@@ -40,7 +40,11 @@ struct SkipTests {
             ],
             durationMs: episode
         )
-        #expect(got == [seg(.intro, 118, 205)])
+        #expect(got == [seg(.intro, 120, 209)])
+        // One of any other length is only a guess: a service goes before it.
+        let guessed = mergeSources([.chapterShapes: SourceAnswer([seg(.intro, 0, 45)]), .introDbApp: SourceAnswer([seg(.intro, 118, 205)])], durationMs: episode)
+        #expect(guessed == [seg(.intro, 118, 205)])
+        #expect(mergeSources([.chapterShapes: SourceAnswer([seg(.intro, 0, 45)])], durationMs: episode) == [seg(.intro, 0, 45)])
     }
 
     @Test func oneSegmentPerKindNeverUnioned() {
@@ -90,17 +94,17 @@ struct SkipTests {
         #expect(withChapters == [seg(.intro, 75, 165)])
     }
 
-    @Test func blindSourcesWaitForSkipDb() {
+    @Test func whatIsNotCheckedWaitsForSkipDb() {
         let answers: [SkipSource: SourceAnswer] = [
             .aniSkip: SourceAnswer([seg(.recap, 0, 40)]),
             .theIntroDb: SourceAnswer([seg(.intro, 45, 135)]),
         ]
-        #expect(mergeSources(answers, durationMs: episode, pending: [.skipDb]) == [seg(.recap, 0, 40)])
+        #expect(mergeSources(answers, durationMs: episode, pending: [.skipDb]) == [])
         #expect(mergeSources(answers.merging([.skipDb: SourceAnswer()]) { $1 }, durationMs: episode) == [seg(.recap, 0, 40), seg(.intro, 45, 135)])
         #expect(mergeSources(answers.merging([.skipDb: SourceAnswer(outOfRange: [.intro])]) { $1 }, durationMs: episode) == [seg(.recap, 0, 40)])
     }
 
-    @Test func nothingBelowAPendingSourceIsTaken() {
+    @Test func onlyWhatCanNoLongerBeBeatenIsTakenEarly() {
         // SkipDB has answered, but the file's own chapters haven't: skipping SkipDB's intro now
         // would skip it again when the chapters came with other times.
         let answers: [SkipSource: SourceAnswer] = [.skipDb: SourceAnswer([seg(.intro, 55, 140)])]
@@ -109,6 +113,103 @@ struct SkipTests {
         #expect(mergeSources(answers, durationMs: episode, pending: [.theIntroDb]) == [seg(.intro, 55, 140)])
         let chapters = answers.merging([.chapters: SourceAnswer([seg(.intro, 60, 150)])]) { $1 }
         #expect(mergeSources(chapters, durationMs: episode) == [seg(.intro, 60, 150)])
+        // Two that agree: the other two together have less. One that disagrees with SkipDB leaves it open.
+        let both = answers.merging([.aniSkip: SourceAnswer([seg(.intro, 57, 143)])]) { $1 }
+        #expect(mergeSources(both, durationMs: episode, pending: [.theIntroDb, .introDbApp]) == [seg(.intro, 57, 143)])
+        let apart = answers.merging([.aniSkip: SourceAnswer([seg(.intro, 200, 290)])]) { $1 }
+        #expect(mergeSources(apart, durationMs: episode, pending: [.theIntroDb, .introDbApp]) == [])
+        // Nothing is weightier than what the file says itself.
+        #expect(mergeSources(chapters, durationMs: episode, pending: [.aniSkip, .theIntroDb, .introDbApp]) == [seg(.intro, 60, 150)])
+    }
+
+    @Test func introsBeginInTheFirstHalfAndCreditsInTheLastThird() {
+        let d = 1_440_000
+        let swapped = [seg(.intro, 1310, 1400), seg(.outro, 76, 166), seg(.recap, 500, 560), seg(.outro, 904, 994)]
+        #expect(usableSegments(swapped, durationMs: d) == [])
+        let right = [seg(.intro, 700, 790), seg(.recap, 300, 330), seg(.outro, 1000, 1090)]
+        #expect(usableSegments(right, durationMs: d) == right)
+    }
+
+    @Test func aLoneTimingForAnotherLengthIsNotShown() {
+        func answer(_ length: Double) -> SourceAnswer {
+            SkipTimes.aniSkipAnswer(json(#"{"found":true,"results":[{"interval":{"startTime":60,"endTime":150},"skipType":"op","episodeLength":\#(length)}]}"#), durationMs: 1_440_000)
+        }
+        #expect(mergeSources([.aniSkip: answer(1441.5)], durationMs: 1_440_000) == [seg(.intro, 60, 150)])
+        #expect(mergeSources([.aniSkip: answer(1446)], durationMs: 1_440_000) == [seg(.intro, 60, 150)])
+        #expect(mergeSources([.aniSkip: answer(1452)], durationMs: 1_440_000) == [])
+        // The nearer its length, the more it takes to outweigh it.
+        let other: [SkipSource: SourceAnswer] = [.introDbApp: SourceAnswer([seg(.intro, 90, 180)])]
+        #expect(mergeSources(other.merging([.aniSkip: answer(1441.5)]) { $1 }, durationMs: 1_440_000) == [seg(.intro, 60, 150)])
+        #expect(mergeSources(other.merging([.aniSkip: answer(1452)]) { $1 }, durationMs: 1_440_000) == [seg(.intro, 90, 180)])
+    }
+
+    @Test func aRecapThatCrossesIntoTheIntroByAMomentStays() {
+        let got = mergeSources([.skipDb: SourceAnswer([SkipSegment(.recap, 0, 60_100), seg(.intro, 60, 152)])], durationMs: 1_448_000)
+        #expect(got.count == 2 && got[0].kind == .recap && got[1].endMs == 152_000 && got[0].endMs <= got[1].startMs)
+    }
+
+    /// What the services said of real episodes, and where the opening and the ending are.
+    @Test func realAnswersGiveTheRightTimes() throws {
+        for c in try fixture("skip-answers").array! {
+            let d = c["length"]!.looseInt!
+            let got = mergeSources([
+                .aniSkip: SkipTimes.aniSkipAnswer(c["aniSkip"], any: c["aniSkipAny"], durationMs: d), .skipDb: SkipTimes.skipDbAnswer(c["skipDb"]),
+                .theIntroDb: SkipTimes.theIntroDbAnswer(c["theIntroDb"], durationMs: d), .introDbApp: SkipTimes.introDbAppAnswer(c["introDbApp"]),
+            ], durationMs: d)
+            for (field, kind) in [("intro", SkipKind.intro), ("outro", .outro)] {
+                // Not in the file: nobody knows.
+                guard let wanted = c[field] else { continue }
+                let start = got.first { $0.kind == kind && !$0.preview }?.startMs
+                let right = if let at = wanted.looseInt { start.map { abs($0 - at * 1000) <= 5_000 } ?? false } else { start == nil }
+                #expect(right, "\(c["what"]!.text!), \(d / 1000) s, \(field): \(start ?? -1)")
+            }
+        }
+    }
+
+    @Test func timesOfAnotherReleaseAreLeftOut() {
+        let shorter = json(#"{"found":true,"results":[{"interval":{"startTime":81,"endTime":171},"skipType":"op","episodeLength":1430}]}"#)
+        let known = SkipTimes.aniSkipAnswer(nil, any: shorter, durationMs: 1_452_000)
+        #expect(known.segments == [] && known.elsewhere == [seg(.intro, 81, 171)])
+        // TheIntroDB tells that release's opening, so its ending is that one's too; IntroDB.app tells something else.
+        let answers: [SkipSource: SourceAnswer] = [
+            .aniSkip: known,
+            .theIntroDb: SourceAnswer([seg(.intro, 80, 170), seg(.outro, 1310, 1400)]),
+            .introDbApp: SourceAnswer([seg(.intro, 109, 199)]),
+        ]
+        #expect(mergeSources(answers, durationMs: 1_452_000) == [seg(.intro, 109, 199)])
+        // SkipDB held its times against the length: with it behind them they are this one's too.
+        #expect(mergeSources(answers.merging([.skipDb: SourceAnswer([seg(.intro, 81, 171)])]) { $1 }, durationMs: 1_452_000) == [seg(.intro, 81, 171), seg(.outro, 1310, 1400)])
+        // For a length AniSkip itself takes, they stand.
+        #expect(SkipTimes.aniSkipAnswer(shorter, any: shorter, durationMs: 1_440_000).elsewhere == [])
+    }
+
+    @Test func anOpeningInTheMiddleOfASureRecapIsAnotherReleases() {
+        // The longer release has a card of 16 s before all else.
+        let recap = SkipTimes.aniSkipAnswer(json(#"{"found":true,"results":[{"interval":{"startTime":17,"endTime":66},"skipType":"recap","episodeLength":1463.5}]}"#), durationMs: 1_464_000)
+        let blind: [SkipSource: SourceAnswer] = [.theIntroDb: SourceAnswer([seg(.intro, 49, 141)]), .introDbApp: SourceAnswer([seg(.intro, 49, 141)])]
+        #expect(mergeSources(blind, durationMs: 1_464_000) == [seg(.intro, 49, 141)])
+        #expect(mergeSources(blind.merging([.aniSkip: recap]) { $1 }, durationMs: 1_464_000) == [seg(.recap, 17, 66)])
+    }
+
+    @Test func aSkipIsNotOfferedWithOnlyAMomentLeft() {
+        let intro = seg(.intro, 60, 150)
+        #expect(worthSkipping(intro, positionMs: 60_000, offered: false) && worthSkipping(intro, positionMs: 145_000, offered: false))
+        #expect(!worthSkipping(intro, positionMs: 145_100, offered: false))
+        // The button that is up stays to the end.
+        #expect(worthSkipping(intro, positionMs: 149_000, offered: true))
+        // A short card: its first half.
+        let card = seg(.intro, 60, 66)
+        #expect(worthSkipping(card, positionMs: 62_900, offered: false) && !worthSkipping(card, positionMs: 63_100, offered: false))
+        #expect(worthSkipping(seg(.outro, 1300, 1400), positionMs: 1_399_000, offered: false))
+    }
+
+    @Test func whatTheViewerMetKeepsItsTimes() {
+        let met = seg(.intro, 60, 150), recap = seg(.recap, 0, 40)
+        #expect(keeping([], in: [recap, met]) == [recap, met])
+        // A late answer moves the opening: not the one that was offered.
+        #expect(keeping([met], in: [recap, seg(.intro, 82, 172), seg(.outro, 1300, 1390)]) == [recap, met, seg(.outro, 1300, 1390)])
+        // Nor does it go, or get company it overlaps.
+        #expect(keeping([met], in: [seg(.recap, 0, 70)]) == [met])
     }
 
     @Test func previewsNeverStandInForCredits() {
@@ -304,10 +405,10 @@ struct SkipTests {
 
     @Test func aniSkipTimesAreSortedAndNamedByKind() {
         let body = json(#"{"found":true,"results":[{"skipType":"ed","interval":{"startTime":1320.5,"endTime":1410}},{"skipType":"op","interval":{"startTime":120,"endTime":209.25}},{"skipType":"recap","interval":{"startTime":0,"endTime":30}},{"interval":{"startTime":1}}]}"#)
-        #expect(SkipTimes.aniSkipAnswer(body).segments == [
+        #expect(SkipTimes.aniSkipAnswer(body, durationMs: episode).segments == [
             SkipSegment(.recap, 0, 30_000), SkipSegment(.intro, 120_000, 209_250), SkipSegment(.outro, 1_320_500, 1_410_000),
         ])
-        #expect(SkipTimes.aniSkipAnswer(json(#"{"found":false,"results":[]}"#)).segments == [])
+        #expect(SkipTimes.aniSkipAnswer(json(#"{"found":false,"results":[]}"#), durationMs: episode).segments == [])
     }
 
     @Test func kitsuMappingsGiveTheMalId() {
