@@ -3,6 +3,7 @@ package app.harbor.tv
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import app.harbor.shared.BuildConfig
 import kotlinx.serialization.json.JsonPrimitive
 
 /** Connections & keys: the services that keep track of what you watch, and the keys Harbor uses. */
