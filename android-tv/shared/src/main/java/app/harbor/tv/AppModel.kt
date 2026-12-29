@@ -2585,7 +2585,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     /** What each tracker last said, by profile and tracker ([PlacesElsewhere]). */
-    private val keptPlaces = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, List<TrackerPlace>>()
+    internal val keptPlaces = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, List<TrackerPlace>>()
 
     /** When each was last asked: the row is put together after every save, and the trackers needn't hear of each. */
     private val placesAskedAt = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, Long>()
@@ -2620,16 +2620,18 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return TrackerPlaces.publicMeta(found) { names[it] ?: imdbOf(it) }
     }
 
-    /** The trackers' part of taking a title off the row: its places stay away, and are forgotten there too where the profile wants that. */
-    private suspend fun forgetAtTrackers(p: TvProfile, item: LibItem, rules: ContinueRules) {
+    /**
+     * The trackers' part of taking a title off the row: its places stay away, and are forgotten there too
+     * where the profile wants that. Nothing waits for a tracker to answer.
+     */
+    @OptIn(DelicateCoroutinesApi::class)
+    private fun forgetAtTrackers(p: TvProfile, item: LibItem, rules: ContinueRules) {
         if (rules.trackers.isEmpty() && !rules.publicMeta) return
         val held = keptPlaces.entries.filter { it.key.first == p.syncId }.flatMap { it.value }.filter { it.item._id == item._id || item._id in it.alternates }
         TrackerDismissals(prefs, p.syncId).add(listOf(item._id) + held.flatMap { listOf(it.item._id) + it.alternates }, System.currentTimeMillis())
-        if (!rules.clearsTrackers) return
-        for (h in held) {
-            if (h.tracker != null) trackers.forget(p.syncId, h) else h.place?.let { publicMeta.dismiss(p.syncId, it) }
-            keptPlaces.entries.filter { it.key.first == p.syncId }.forEach { e -> keptPlaces[e.key] = e.value - h }
-        }
+        if (!rules.clearsTrackers || held.isEmpty()) return
+        keptPlaces.entries.filter { it.key.first == p.syncId }.forEach { e -> keptPlaces[e.key] = e.value - held.toSet() }
+        GlobalScope.launch { for (h in held) if (h.tracker != null) trackers.forget(p.syncId, h) else h.place?.let { publicMeta.dismiss(p.syncId, it) } }
     }
 
     /** Tells PublicMetaDB how far this playback is, when the profile is connected there and has that on; null otherwise. */

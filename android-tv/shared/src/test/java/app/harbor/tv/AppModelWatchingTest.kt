@@ -11,13 +11,19 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.net.ServerSocket
 import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 /**
@@ -128,6 +134,34 @@ class AppModelWatchingTest {
         model.saveProgress(play("tt1"), hour * 95 / 100, hour)
         model.continueWatching = listOf(elsewhere("tt1", "tt1", "movie", 600_000))
         assertEquals(600_000, model.placeIn(play("tt1")))
+    }
+
+    // ---- told elsewhere
+
+    private fun signedIn(key: String, value: String) {
+        prefs.map["signins.v2"] = buildJsonObject { putJsonObject("m") { putJsonObject(key) { put("t", 1); put("v", value) } } }.toString()
+    }
+
+    @Test fun aSlowTrackerDoesNotHoldUpTheProfilesOwnRemoval() {
+        signedIn(Tracker.Trakt.key, MacSession.encode(Tracker.Trakt, TrackerSession("a", "r", System.currentTimeMillis() + 30 * 86_400_000L)))
+        open()
+        settings.doc = together("cwSources" to Parser.parseToJsonElement("""{"trakt":true}""").jsonObject, "cwClearProviderProgress" to JsonPrimitive(true))
+        model.active = roster[0]
+        val card = elsewhere("tt2", "tt2:1:4", "series", 0).copy(upNext = true)
+        model.keptPlaces["m" to "trakt"] = listOf(TrackerPlace(card, Tracker.Trakt, "77"))
+        model.removeFromContinue(card)
+        main.scheduler.runCurrent()
+        assertNotNull("taken off here", prefs.map["continueGone.m"])
+        assertTrue("and the tracker is told beside it", asks("api.trakt.tv"))
+    }
+
+    /** Whether `host` was asked within a few seconds. */
+    private fun asks(host: String): Boolean {
+        val until = System.nanoTime() + 4_000_000_000
+        while (true) {
+            val line = asked.poll(until - System.nanoTime(), TimeUnit.NANOSECONDS) ?: return false
+            if (host in line) return true
+        }
     }
 
     private companion object { val PROXY = listOf("https.proxyHost", "https.proxyPort") }
