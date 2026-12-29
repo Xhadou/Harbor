@@ -6,7 +6,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -16,7 +15,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.intOrNull
@@ -56,7 +54,6 @@ object Net {
     }
 }
 
-@Serializable
 data class LibState(
     val timeOffset: Long = 0,
     val duration: Long = 0,
@@ -73,7 +70,6 @@ data class LibState(
     val timeWatched: Long = 0,
 )
 
-@Serializable
 data class LibItem(
     val _id: String,
     val name: String = "",
@@ -84,7 +80,7 @@ data class LibItem(
     val _mtime: String = "",
     val state: LibState? = null,
     /** Continue Watching has gone on to this episode: it is one to start, not a place that was saved. */
-    @kotlinx.serialization.Transient val upNext: Boolean = false,
+    val upNext: Boolean = false,
 ) {
     /** Watched share, 0..1, for the progress line under a card. */
     val progress: Float
@@ -103,7 +99,6 @@ data class LibItem(
         get() = isoMs(_mtime)
 }
 
-@Serializable
 data class Video(
     val id: String = "",
     val title: String? = null,
@@ -119,7 +114,6 @@ data class Video(
     val key: String get() = "$season:$episode"
 }
 
-@Serializable
 data class Meta(
     val id: String = "",
     val type: String = "",
@@ -364,7 +358,6 @@ object Tmdb {
     }
 }
 
-@Serializable
 data class TrailerStream(val ytId: String = "", val title: String? = null)
 
 data class Stream(
@@ -506,7 +499,7 @@ object Stremio {
             put("ids", JsonArray(ids.map { JsonPrimitive(it) }))
             put("all", true)
         }).jsonArray
-        return items.mapNotNull { runCatching { Parser.decodeFromJsonElement<LibItem>(it) }.getOrNull() }
+        return items.mapNotNull(::libItemOf)
     }
 
     /**
@@ -762,9 +755,8 @@ object Stremio {
     }
 
     suspend fun catalog(base: String, type: String, id: String): List<Meta> = withContext(Dispatchers.Default) {
-        Parser.parseToJsonElement(Net.get("$base/catalog/$type/$id.json")).jsonObject["metas"]
-            ?.jsonArray?.mapNotNull { runCatching { Parser.decodeFromJsonElement<Meta>(it) }.getOrNull() }
-            ?: emptyList()
+        (Parser.parseToJsonElement(Net.get("$base/catalog/$type/$id.json")).jsonObject["metas"] as? JsonArray).orEmpty().mapNotNull(::metaOf)
+            .map { if (it.type.isEmpty()) it.copy(type = type) else it }
     }
 
     /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. */
@@ -776,7 +768,10 @@ object Stremio {
         var last: Throwable? = null
         for (base in bases) {
             try {
-                return@withContext Parser.decodeFromJsonElement<Meta>(Parser.parseToJsonElement(Net.get("$base/meta/$type/$id.json")).jsonObject["meta"]!!)
+                // Some addons answer an empty page for a title they don't know: the next one may.
+                val m = metaOf(Parser.parseToJsonElement(Net.get("$base/meta/$type/$id.json")).jsonObject["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
+                    ?: throw IllegalStateException("no page")
+                return@withContext m.copy(id = m.id.ifEmpty { id }, type = m.type.ifEmpty { type })
             } catch (e: Exception) { last = e }
         }
         // Library ids like tmdb:movie:123 that no addon serves: find the same title in Cinemeta by name.
@@ -795,15 +790,14 @@ object Stremio {
             async {
                 runCatching {
                     Parser.parseToJsonElement(Net.get("${addon.base}/stream/$type/$id.json"))
-                        .jsonObject["streams"]!!.jsonArray.map { s ->
-                            val o = s.jsonObject
+                        .jsonObject["streams"]!!.jsonArray.mapNotNull { it as? JsonObject }.map { o ->
                             Stream(
-                                name = (o["name"]?.jsonPrimitive?.contentOrNull ?: addon.name).replace("\n", " "),
-                                detail = (o["title"] ?: o["description"])?.jsonPrimitive?.contentOrNull.orEmpty().replace("\n", " · "),
-                                url = o["url"]?.jsonPrimitive?.contentOrNull,
-                                infoHash = o["infoHash"]?.jsonPrimitive?.contentOrNull,
+                                name = (o.text("name") ?: addon.name).replace("\n", " "),
+                                detail = (o.text("title") ?: o.text("description")).orEmpty().replace("\n", " · "),
+                                url = o.text("url"),
+                                infoHash = o.text("infoHash"),
                                 addon = addon.name,
-                                bingeGroup = (o["behaviorHints"] as? JsonObject)?.get("bingeGroup")?.jsonPrimitive?.contentOrNull,
+                                bingeGroup = (o["behaviorHints"] as? JsonObject)?.text("bingeGroup"),
                                 subtitles = subtitlesIn(o["subtitles"], addon.name),
                             )
                         }
