@@ -6,7 +6,6 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -53,7 +52,7 @@ import app.harbor.tv.TvProfile
 import java.io.File
 
 /** The look without an account: `adb shell am start -n app.harbor.phone/.GalleryActivity --es page hero`, or title, rows, controls, tabs; `--es lang ar`. */
-class GalleryActivity : ComponentActivity() {
+class GalleryActivity : HarborActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
