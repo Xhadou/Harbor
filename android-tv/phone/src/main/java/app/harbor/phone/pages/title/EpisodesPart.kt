@@ -111,6 +111,7 @@ internal fun EpisodesPart(title: TitleModel, state: TitleState) {
             if (own.saving) Working()
             Box(Modifier.press(label = tr("Search episodes")) { searching = true }.size(48.dp), Alignment.Center) { Symbol("magnifyingglass", size = 22.dp, label = tr("Search episodes")) }
         }
+        NextAiring(state)
         if (own.unsaved) Text(tr("Couldn't save the change. Try again."), Modifier.padding(horizontal = Theme.inset), Theme.danger, style = Type.footnote)
         if (items.isEmpty()) Text(tr("No episodes found for this season."), Modifier.padding(horizontal = Theme.inset), Theme.inkMuted, style = Type.subheadline)
         Strip(state, items, open, deeds)
