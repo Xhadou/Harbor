@@ -179,8 +179,13 @@ data class ParsedStream(
 
 data class ScoreReason(val signal: String, val delta: Double)
 
-data class ScoredStream(val parsed: ParsedStream, val score: Double, val reasons: List<ScoreReason>, val tier: Tier) {
+data class ScoredStream(val parsed: ParsedStream, val score: Double, val reasons: List<ScoreReason>, val tier: Tier) :
+    StreamModeCandidate, SourceSortable {
     val stream: AddonStream get() = parsed.stream
+    override val addonStream: AddonStream get() = parsed.stream
+    override val cachedFlags: Map<DebridSlug, Boolean> get() = parsed.cached
+    override val size: Double? get() = parsed.size
+    override val seeders: Double? get() = parsed.seeders
 }
 
 data class RankedPicker(val primary: ScoredStream?, val byTier: Map<Tier, ScoredStream>, val all: List<ScoredStream>)
