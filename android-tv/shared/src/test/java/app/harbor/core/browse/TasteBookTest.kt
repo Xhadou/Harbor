@@ -42,7 +42,7 @@ class TasteBookTest {
     }
 
     @Test fun theRowsDrawnFromItAreTheCurrentApps() {
-        val options = BrowseOptions.from(Json.parseToJsonElement("""{"region":"US","streaming":{"netflix":true,"hulu":true}}""").jsonObject)
+        val options = BrowseOptions.from(Json.parseToJsonElement("""{"region":"US","streaming":{${StreamingService.all.joinToString { "\"${it.key}\":${it.key in setOf("netflix", "hulu")}" }}}}""").jsonObject)
         for (life in golden["lives"]!!.jsonArray.map { it.jsonObject }) {
             val taste = book(life).taste(now)
             for ((day, rows) in life["rows"]!!.jsonObject) {
