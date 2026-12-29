@@ -115,14 +115,19 @@ object Wash {
                 }
             }
         }
-        var most = 0f
         for (i in 0 until N * N) {
             // Blurred, colours turn grey: some of them comes back.
             val grey = 0.2126f * px[i * 3] + 0.7152f * px[i * 3 + 1] + 0.0722f * px[i * 3 + 2]
             for (c in 0..2) px[i * 3 + c] = (grey + (px[i * 3 + c] - grey) * 1.3f).coerceIn(0f, 1f)
-            most = maxOf(most, light(px[i * 3], px[i * 3 + 1], px[i * 3 + 2]))
         }
-        val dim = if (most > LIGHTEST) (LIGHTEST / most).pow(1 / 2.4f) * 0.98f else 1f
+        // Halved in on: how light a dot is doesn't follow its numbers evenly.
+        fun most(by: Float) = (0 until N * N).maxOf { light(px[it * 3] * by, px[it * 3 + 1] * by, px[it * 3 + 2] * by) }
+        var dim = 1f
+        if (most(1f) > LIGHTEST) {
+            var low = 0f; var high = 1f
+            repeat(12) { val mid = (low + high) / 2; if (most(mid) > LIGHTEST) high = mid else low = mid }
+            dim = low
+        }
         return FloatArray(px.size) { px[it] * dim }
     }
 
