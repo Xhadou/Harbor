@@ -40,7 +40,8 @@ class HttpError(val code: Int) : IllegalStateException("HTTP $code")
 class NoDetails : IllegalStateException("no details")
 
 object Net {
-    val client: OkHttpClient = OkHttpClient.Builder()
+    /** What everything asks with. Another one only where a build for trying things out puts its own services in. */
+    @Volatile var client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
         .build()
