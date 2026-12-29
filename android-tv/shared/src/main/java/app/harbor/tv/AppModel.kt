@@ -170,8 +170,12 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     val hasStremio: Boolean get() = activeKey != null
     /** True when that login came from the vault, so this TV has nothing of its own to sign out of. */
     var vaultLogin by mutableStateOf(false)
-    /** The active profile shares a Stremio library and keeps its own Continue Watching apart from it. */
-    private var privateWatching = false
+    /**
+     * The active profile keeps its places to itself: apart from the Stremio login it shares, or without
+     * one. Asked each time: the settings it hangs on change here and on other devices.
+     */
+    private val privateWatching: Boolean
+        get() = active?.let { activeKey == null || watchesApart(it, profiles, settingsOf(it.syncId)) } == true
 
     // Who's watching comes first on every launch; without a Harbor account there is only its sign-in.
     val stack = mutableStateListOf<Screen>(if (harbor.signedIn && !harbor.ended) Screen.Who else Screen.HarborLogin)
@@ -1275,8 +1279,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun loadHome() {
         val key = activeKey
         if (key == null && active == null) return
-        val shelf = shelfFor(active)
-        privateWatching = shelf?.privateWatching == true
         catchUpPlaces()
         // The profile was signed in to another Stremio account, here or on another device.
         if (addonsOf != null && addonsOf != addonShelf()?.id) { forgetAddons(); load(place) }
@@ -2134,6 +2136,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                 if (changes.any { it.first == "cwPerProfile" || it.first == "libraryPerProfile" }) loadHome() else followContinue()
             }
             if (!saveSetting(profileSettings, tvSettings, owner, changes.toMap(), sharers)) settingsNote = "Couldn't save that. Check the connection, then try again."
+            // Not saved: what holds again decides whose places and titles these are.
+            if (settingsNote != null && changes.any { it.first in CONTINUE_FIELDS }) { followContinue(); refreshSaved(); refreshWatched() }
         }
     }
 
