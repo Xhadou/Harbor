@@ -223,8 +223,8 @@ object AnimeShelves {
         Triple("dropped", "Dropped", listOf("DROPPED")),
     )
 
-    private fun yourMal(state: String) = tr("Your MAL: $state")
-    private fun yourAniList(state: String) = tr("Your AniList: $state")
+    private fun yourMal(state: String) = "Your MAL: $state"
+    private fun yourAniList(state: String) = "Your AniList: $state"
 
     /** `entries` are the `data` of every page of `/users/@me/animelist`. */
     fun ofMal(entries: List<JsonElement>, naming: AnimeNaming = AnimeNaming.ENGLISH): List<AnimeShelf> {
