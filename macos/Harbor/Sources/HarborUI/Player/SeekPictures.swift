@@ -26,7 +26,11 @@ final class SeekPictures {
     @ObservationIgnored weak var model: PlayerModel?
 
     /// The pictures the last films had, and this one's name there.
-    private static let shelf = PictureShelf(AppPaths.caches.appending(path: "SeekPictures"))
+    private static let shelf: PictureShelf = {
+        // What the first way of taking them left: small, and black ones among them.
+        try? FileManager.default.removeItem(at: AppPaths.caches.appending(path: "SeekPictures"))
+        return PictureShelf(AppPaths.caches.appending(path: "FilmPictures"))
+    }()
     @ObservationIgnored private var film: String?
 
     // Seekr's sheets come first, where the viewer has a key for them (use-seekr.ts).
@@ -65,7 +69,9 @@ final class SeekPictures {
         }
     }
 
-    private static func bucket(_ s: Double) -> Int { Int((s / 2).rounded()) }
+    nonisolated private static func bucket(_ s: Double) -> Int { Int((s / 2).rounded()) }
+    /// The place whose picture stands for a time.
+    private func bucket(for s: Double) -> Int { Self.bucket(camera?.place(for: s) ?? s) }
 
     /// What an earlier time left of this film, there before anything is read of it.
     func recall(_ request: PlaybackRequest, duration: Double) {
@@ -112,12 +118,13 @@ final class SeekPictures {
                     going = well
                     let range = here ? max(0, s.position - 60)...min(length, s.position + max(0, s.bufferedAhead - 4)) : 0...length
                     let missing = PicturePlaces.near(self.looking ?? s.position, pointed: self.looking != nil, within: range)
-                        .filter { self.pictures[Self.bucket($0)] == nil && !self.none.contains(Self.bucket($0)) }
+                        .filter { let b = self.bucket(for: $0); return self.pictures[b] == nil && !self.none.contains(b) }
                     // An empty list means stop: a place it has is as good as none.
                     let near = !well ? [] : missing.isEmpty ? [s.position] : missing
-                    await camera.prefetch(near, pointed: self.looking != nil, duration: well && !here ? length : nil, helpers: here ? 0 : self.local ? 1 : 2)
+                    await camera.prefetch(near, pointed: self.looking != nil, duration: well && !here ? length : nil, helpers: here ? 0 : self.local ? 1 : s.bufferedAhead >= 15 ? 4 : 1)
                 }
-                try? await Task.sleep(for: .seconds(self.looking == nil ? 3 : 1))
+                // Until it has begun it looks often: the pictures are to be there before anybody wants one.
+                try? await Task.sleep(for: .seconds(!going ? 0.3 : self.looking == nil ? 2 : 0.5))
             }
         }
     }
@@ -141,12 +148,12 @@ final class SeekPictures {
         if let tile = track?.tile(at: seconds) { return sheet(tile.url) }
         guard on else { return }
         looking = seconds
-        let b = Self.bucket(seconds)
+        let b = bucket(for: seconds)
         if pictures[b] != nil || none.contains(b) { return }
         if hereOnly, let s = model?.state, seconds > s.position + max(0, s.bufferedAhead - 4) || seconds < s.position - 60 { return }
         asking?.cancel()
         asking = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(70))
+            try? await Task.sleep(for: .milliseconds(25))
             guard !Task.isCancelled, let camera = self?.camera else { return }
             if let data = await camera.picture(at: seconds) { self?.take(data, at: seconds) }
         }
@@ -157,7 +164,7 @@ final class SeekPictures {
     /// The picture for a time, or the nearest there is while that one is on its way: `far` when that is another scene's.
     func picture(near seconds: Double) -> (image: CGImage, far: Bool)? {
         if let t = track?.tile(at: seconds), let s = sheets[t.url], let tile = s.cropping(to: CGRect(x: t.x, y: t.y, width: t.w, height: t.h)) { return (tile, false) }
-        let b = Self.bucket(seconds)
+        let b = bucket(for: seconds)
         if let exact = pictures[b] { return (exact, false) }
         guard let near = PicturePlaces.nearest(to: b, in: pictures.keys), let image = pictures[near] else { return nil }
         return (image, abs(near - b) > 8 && !none.contains(b))

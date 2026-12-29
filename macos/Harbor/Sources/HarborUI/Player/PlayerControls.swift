@@ -469,7 +469,9 @@ private struct SeekCard: View {
                     Color.black
                     RemoteImage(model.request.title.backdrop ?? model.request.title.poster, width: 192, height: 108, atOnce: true).opacity(0.6)
                     if let found {
-                        Image(decorative: found.image, scale: 1).resizable().aspectRatio(contentMode: .fill)
+                        // Cut to the card before it is blurred: the blur moves a picture that is larger than its place,
+                        // and a wide film's left a strip of what is behind it.
+                        Color.clear.overlay { Image(decorative: found.image, scale: 1).resizable().scaledToFill() }.clipped()
                             // Another scene's stands in, out of focus, for the one that is on its way.
                             .blur(radius: found.far ? 3 : 0, opaque: true)
                             .animation(.easeOut(duration: 0.25), value: found.far)
