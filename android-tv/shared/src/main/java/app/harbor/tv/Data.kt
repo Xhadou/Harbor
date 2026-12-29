@@ -453,6 +453,8 @@ data class Catalog(val type: String, val id: String, val name: String, val genre
 data class Addon(val base: String, val name: String, private val resources: List<Resource>, val catalogs: List<Catalog> = emptyList()) {
     data class Resource(val name: String, val types: List<String>?, val prefixes: List<String>?)
 
+    fun has(resource: String): Boolean = resources.any { it.name == resource }
+
     /** An addon that names no kind of id takes any. */
     fun serves(resource: String, type: String, id: String): Boolean = resources.any { r ->
         r.name == resource &&
