@@ -18,21 +18,20 @@ const SPEC = /^(imdb:tt\d{5,10}|(mal|anidb|anilist|kitsu|simkl):\d{1,9})$/;
 
 type Stored = { spec: string; rating: number | null; at: number };
 
+/**
+ * Takes one of the day's lookups; false once they are spent, which writes nothing. It is one
+ * statement, so requests at the same time can't take more than there are.
+ */
 async function takeLookup(env: Env): Promise<boolean> {
   const now = Date.now();
   const day = new Date(now).toISOString().slice(0, 10);
-  const end = now + 24 * 3600 * 1000;
-  const key = `simkl:${day}`;
-  await env.DB.prepare(
+  const taken = await env.DB.prepare(
     `INSERT INTO attempts (key, n, until) VALUES (?, 1, ?)
-     ON CONFLICT(key) DO UPDATE SET n = n + 1`,
+     ON CONFLICT(key) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n`,
   )
-    .bind(key, end)
-    .run();
-  const row = await env.DB.prepare("SELECT n FROM attempts WHERE key = ?")
-    .bind(key)
-    .first<{ n: number }>();
-  return (row?.n ?? 0) <= DAILY_LOOKUPS;
+    .bind(`simkl:${day}`, now + 24 * 3600 * 1000, DAILY_LOOKUPS)
+    .first();
+  return taken !== null;
 }
 
 function query(env: Env, extra: Record<string, string>): string {
@@ -90,24 +89,25 @@ export async function ratings(request: Request, env: Env): Promise<Response> {
     .all<Stored>();
   const known = new Map(results.map((r) => [r.spec, r]));
   const until = Date.now() + REQUEST_MS;
-  let asked = 0;
+  let left = PER_REQUEST;
   for (const spec of specs) {
     const hit = known.get(spec);
     if (hit && Date.now() - hit.at < FRESH_MS) {
       out[spec] = hit.rating == null ? null : { rating: hit.rating };
       continue;
     }
-    if (asked >= PER_REQUEST || Date.now() >= until || !(await takeLookup(env))) {
+    if (left > 0 && (Date.now() >= until || !(await takeLookup(env)))) left = 0;
+    if (left === 0) {
       out[spec] = hit?.rating == null ? null : { rating: hit.rating };
       continue;
     }
-    asked += 1;
+    left -= 1;
     let rating: number | null = null;
     try {
       rating = await lookup(env, spec, until);
     } catch (e) {
       // Not kept, so it is asked again; until then an older score stands. The rest would hang too.
-      if (e instanceof Unreachable) asked = PER_REQUEST;
+      if (e instanceof Unreachable) left = 0;
       out[spec] = hit?.rating == null ? null : { rating: hit.rating };
       continue;
     }
