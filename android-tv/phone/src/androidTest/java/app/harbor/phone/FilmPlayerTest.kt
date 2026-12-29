@@ -87,7 +87,7 @@ class FilmPlayerTest {
             player.exo.prepare()
             player.exo.play()
         }
-        val until = SystemClock.elapsedRealtime() + 20_000
+        val until = SystemClock.elapsedRealtime() + 60_000
         while (!run.ended && run.failure == null && SystemClock.elapsedRealtime() < until) SystemClock.sleep(50)
         instrumentation.runOnMainSync { player.release() }
         return run

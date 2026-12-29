@@ -153,7 +153,7 @@ internal fun BoxScope.EndPage(film: FilmModel, edges: Edges) {
     AnimatedVisibility(film.atEnd && !film.closed, Modifier.fillMaxSize(), fadeIn(fade), fadeOut(fade)) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.78f)).wall(film::touchEnd)) {
             Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
-                Row(Modifier.padding(start = edges.side + 62.dp, end = edges.side), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = edges.side), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                     Text(tr("More like this"), Modifier.weight(1f, fill = false), style = words(26, FontWeight.Bold))
                     film.endLeft?.let { Glass { Text(it.toString(), Modifier.padding(horizontal = 14.dp, vertical = 6.dp), style = words(16, FontWeight.SemiBold)) } }
                 }
