@@ -6,6 +6,11 @@
 // --var MAL_CLIENT_ID:test-client --var TEST_UPSTREAM:http://127.0.0.1:8803` after
 // `npx wrangler d1 execute harbor-service --local --file schema.sql` (see README.md).
 // Start the server and its database afresh each time: it keeps TheTVDB's token and its answers.
+//
+// Optional switches (the checks behind them print SKIP when they are off):
+//   Start the server with `--var COUNT_QUERIES:1` (the exact value 1) to check query budgets.
+//   LOCAL_DB_DIR=<the --persist-to directory>   uses up the day's Simkl lookups in the database.
+import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 
 const B = process.env.BASE ?? "http://127.0.0.1:8788";
@@ -51,6 +56,14 @@ const get = async (path) => {
     /* a page */
   }
   return { status: r.status, body, headers: r.headers, took: (performance.now() - began) / 1000 };
+};
+const queries = (r) => Number(r.headers.get("x-harbor-queries"));
+const DB_DIR = process.env.LOCAL_DB_DIR;
+const sql = (command) => {
+  const args = ["d1", "execute", "harbor-service", "--local", "--persist-to", DB_DIR];
+  const cwd = new URL("..", import.meta.url).pathname;
+  const out = execFileSync("npx", ["wrangler", ...args, "--json", "--command", command], { cwd });
+  return JSON.parse(out)[0].results;
 };
 const between = (r, from, to) => r.took > from - 0.5 && r.took < to + 1.5;
 const down = (r) => r.status === 502 && r.body.error === "tvdb_unavailable";
@@ -147,6 +160,52 @@ const simkl = async () => {
   const before = asked(SIMKL);
   await get("/api/simkl/ratings?ids=imdb:tt0000008,imdb:tt0000009");
   ok("a title without a score is still kept as one", asked(SIMKL) === before, seen.slice(before));
+};
+
+/** Last of Simkl's, because it uses up the day. */
+const simklDay = async () => {
+  const redirect = `${SIMKL}/redirect`;
+  answers.set(redirect, goesTo(1));
+  const ids = (from, n) => Array.from({ length: n }, (_, i) => `imdb:tt${1000000 + from + i}`);
+  const batch = [...ids(0, 119), "imdb:tt0000001"];
+  let before = asked(redirect);
+  let r = await get(`/api/simkl/ratings?ids=${batch}`);
+  ok(
+    "120 titles at once are answered, the last one from what is kept",
+    r.status === 200 &&
+      Object.keys(r.body.ratings).length === 120 &&
+      r.body.ratings["imdb:tt0000001"]?.rating === 7.5,
+    [r.status, r.body],
+  );
+  ok("six of them are looked up", asked(redirect) - before === 6, asked(redirect) - before);
+  const counted = r.headers.has("x-harbor-queries");
+  if (counted) ok("in 13 queries", queries(r) === 13, queries(r));
+  else console.log("SKIP query budgets (start the server with --var COUNT_QUERIES:1)");
+
+  if (!DB_DIR) return console.log("SKIP a day's lookups used up (set LOCAL_DB_DIR)");
+  sql("UPDATE attempts SET n = 395 WHERE key LIKE 'simkl:%'");
+  before = asked(redirect);
+  await Promise.all(
+    Array.from({ length: 12 }, (_, i) => get(`/api/simkl/ratings?ids=${ids(200 + i * 3, 3)}`)),
+  );
+  ok(
+    "5 lookups left and 36 wanted at the same time: 5 are made",
+    asked(redirect) - before === 5,
+    asked(redirect) - before,
+  );
+  before = asked(redirect);
+  r = await get(`/api/simkl/ratings?ids=${[...ids(400, 119), "imdb:tt0000001"]}`);
+  ok(
+    "none left: what is kept is still answered, and nothing is looked up",
+    r.status === 200 &&
+      r.body.ratings["imdb:tt0000001"]?.rating === 7.5 &&
+      r.body.ratings["imdb:tt1000400"] === null &&
+      asked(redirect) === before,
+    [r.status, r.body],
+  );
+  if (counted) ok("in 2 queries", queries(r) === 2, queries(r));
+  const [row] = sql("SELECT n FROM attempts WHERE key LIKE 'simkl:%'");
+  ok("the day's count stops at 400", row.n === 400, row);
 };
 
 // ------------------------------------------------------------------ MyAnimeList
@@ -253,5 +312,6 @@ const phone = async () => {
 };
 
 await Promise.all([tvdb(), simkl(), mal(), phone()]);
+await simklDay();
 console.log(failed ? `${failed} FAILED` : "all passed");
 process.exit(failed ? 1 : 0);

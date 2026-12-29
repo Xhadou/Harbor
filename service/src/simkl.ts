@@ -9,6 +9,7 @@ import { type Env, json } from "./util";
  */
 const API = "https://api.simkl.com";
 const DAILY_LOOKUPS = 400;
+/** Each costs two queries, so a request needs 13 at most; D1's free plan allows 50. */
 const PER_REQUEST = 6;
 /** One call; a request that makes several has REQUEST_MS for them all. */
 const CALL_MS = 5_000;
@@ -81,11 +82,11 @@ export async function ratings(request: Request, env: Env): Promise<Response> {
   ].slice(0, MAX_SPECS);
   const out: Record<string, { rating: number } | null> = {};
   if (specs.length === 0) return json({ ratings: out });
-  const marks = specs.map(() => "?").join(",");
+  // One parameter, however many titles: D1 takes at most 100 in a query.
   const { results } = await env.DB.prepare(
-    `SELECT spec, rating, at FROM simkl_ratings WHERE spec IN (${marks})`,
+    "SELECT spec, rating, at FROM simkl_ratings WHERE spec IN (SELECT value FROM json_each(?))",
   )
-    .bind(...specs)
+    .bind(JSON.stringify(specs))
     .all<Stored>();
   const known = new Map(results.map((r) => [r.spec, r]));
   const until = Date.now() + REQUEST_MS;
