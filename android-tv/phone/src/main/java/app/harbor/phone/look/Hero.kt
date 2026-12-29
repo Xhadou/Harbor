@@ -49,10 +49,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.currentStateAsState
@@ -261,16 +263,17 @@ private fun HeroSlide(title: Meta, height: Dp, slide: Int, spot: TrailerSpot?, b
 /** Which one is in front, and how much of its time has gone by. Pressed, a dot leads to its title. */
 @Composable
 fun HeroDots(count: Int, now: Int, gone: () -> Float, modifier: Modifier = Modifier, go: (Int) -> Unit) {
+    val side = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     // The dots are small, and what is pressed for them isn't: the nearest one is meant.
     Row(
-        modifier.pointerInput(count, now) { detectTapGestures { go(HeroDot.nearest(it.x.toDp(), count, now)) } }.height(40.dp).padding(horizontal = HeroDot.side).clearAndSetSemantics { },
+        modifier.pointerInput(count, now, side) { detectTapGestures { go(HeroDot.nearest((if (side < 0) size.width - it.x else it.x).toDp(), count, now)) } }.height(40.dp).padding(horizontal = HeroDot.side).clearAndSetSemantics { },
         Arrangement.spacedBy(HeroDot.gap), Alignment.CenterVertically,
     ) {
         repeat(count) { i ->
             val w by animateDpAsState(if (i == now) HeroDot.long else HeroDot.dot, Motion.quick.here(), label = "dot")
             Box(Modifier.size(w, HeroDot.dot).background(Color.White.copy(alpha = 0.35f), pill)) {
                 if (i == now) Box(Modifier.fillMaxSize().graphicsLayer { clip = true; shape = pill }.graphicsLayer {
-                    translationX = (HeroDot.dot.toPx() + (size.width - HeroDot.dot.toPx()) * gone() - size.width) * if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
+                    translationX = (HeroDot.dot.toPx() + (size.width - HeroDot.dot.toPx()) * gone() - size.width) * side
                 }.background(Color.White, pill))
             }
         }
