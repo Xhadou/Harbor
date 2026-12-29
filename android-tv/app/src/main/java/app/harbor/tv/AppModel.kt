@@ -54,6 +54,9 @@ sealed interface Screen {
     ) : Screen
 }
 
+/** A menu over the page, as each app draws its own; while one is open nothing under it is moved. */
+interface OpenMenu
+
 /** Which PIN is typed, and what the right one does. */
 sealed interface PinAsk {
     data object Set : PinAsk
@@ -2572,7 +2575,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** The hold menu open over the page, if any. */
-    var menu by mutableStateOf<CardMenu?>(null)
+    var menu by mutableStateOf<OpenMenu?>(null)
 
     /** Whether a film counts as watched for this profile: its own mark, else Stremio's (as [refreshWatched]). */
     fun filmWatched(id: String): Boolean {

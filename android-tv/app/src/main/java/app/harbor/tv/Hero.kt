@@ -69,19 +69,10 @@ import kotlinx.coroutines.launch
 
 /** The Mac's hero turns over every 13 s (`ROTATE_MS` in hero-carousel.tsx). */
 private const val ROTATE_MS = 13_000
-/** A page features its first few titles, as the Mac's does (`MAX_SLIDES`). */
-const val HERO_SLIDES = 8
-
-/** Titles worth a slide: the hero is drawn from the backdrop, so a title without one is left out. */
-fun heroSlides(metas: List<Meta>): List<Meta> = metas.filter { it.background != null }.take(HERO_SLIDES)
 
 /** The hero's height: nearly the whole screen, so only the first row's top shows under it. */
 @Composable
 fun heroHeight(): Dp = (LocalConfiguration.current.screenHeightDp * 0.80f).dp
-
-/** metahub's pictures by IMDb id: the wide backdrop and the transparent logo. */
-internal fun backdropOf(id: String): String? = imdbOf(id)?.let { "https://images.metahub.space/background/large/$it/img" } ?: Arts[id]?.background
-internal fun logoOf(id: String): String? = imdbOf(id)?.let { "https://images.metahub.space/logo/medium/$it/img" } ?: Arts[id]?.logo
 
 /**
  * What the top of a page says about the card the focus is on, after the Apple TV app: the
@@ -98,14 +89,6 @@ data class Spotlight(
     /** The title whose trailer may play behind, where it has one. */
     val trailer: Meta?,
 )
-
-internal fun factsOf(m: Meta) = listOfNotNull(
-    m.releaseInfo?.takeIf { it.isNotBlank() }, m.runtime?.takeIf { it.isNotBlank() },
-    m.genres.take(2).joinToString(", ").ifBlank { null },
-).joinToString("  ·  ")
-
-/** The score a card's facts may show: MyAnimeList's or IMDb's. The anime catalog's is neither. */
-internal fun listedScore(m: Meta) = m.imdbRating?.takeIf { it.isNotBlank() && !m.id.startsWith("kitsu:") }
 
 internal fun Meta.spotlight() = Spotlight(
     id, name, logo ?: logoOf(imdb_id ?: id), background ?: backdropOf(imdb_id ?: id) ?: ambientOf(poster), factsOf(this), listedScore(this),
