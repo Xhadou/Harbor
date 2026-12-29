@@ -4,7 +4,7 @@ import { useT } from "@/lib/i18n";
 import { useAuth, readPrimaryStremioSession } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
 import stremioLogo from "@/assets/stremio.png";
-import nuvioLogo from "@/assets/nuvio.png";
+import nuvioLogo from "@/assets/nuvio.webp";
 import { isNuvioSignedIn, loadNuvioState } from "@/lib/nuvio/nuvio-client";
 import { sanitizeStremioLocalCw } from "@/lib/local-cw";
 import { expungeLeachedNuvioItemsFromStremio } from "@/lib/stremio";
