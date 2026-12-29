@@ -16,12 +16,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -274,7 +278,7 @@ private fun Faces(app: AppModel, first: TvProfile?, picked: String?, on: Boolean
         if (app.accountEdits.allows(Capability.AddProfiles) && app.heldBy() == null) QuietWords(tr("Add profile"), Modifier.graphicsLayer { alpha = words }, "plus", on, add)
     }
 
-    BoxWithConstraints(modifier.fillMaxSize().safeDrawingPadding()) {
+    BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime))) {
         val low = maxHeight < 620.dp
         when {
             // The largest words go beside the faces, one under the other.
@@ -311,7 +315,7 @@ private fun Roster(app: AppModel) {
     LaunchedEffect(Unit) { if (!app.rosterLoading) app.refreshRoster() }
     val spec = Motion.quick.here<Float>()
     AnimatedContent(app.rosterLoading, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, contentAlignment = Alignment.Center, label = "loading") { loading ->
-        Column(Modifier.fillMaxSize().safeDrawingPadding(), Arrangement.Center, Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime)), Arrangement.Center, Alignment.CenterHorizontally) {
             if (loading) Working(size = 34.dp) else {
                 Nothing("wifi.slash", tr("Couldn't load this page"), text = tr("Couldn't reach Harbor. Check your connection and try again."), action = tr("Try again")) { app.refreshRoster() }
                 QuietWords(tr("Sign out")) { app.signOutHarbor() }
