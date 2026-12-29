@@ -80,9 +80,11 @@ object Words {
             /** Reads `en.json` and the language's own table. A missing table leaves English. */
             @OptIn(ExperimentalSerializationApi::class)
             fun read(language: String, source: FileSource): Table {
-                fun words(code: String): Map<String, String> =
-                    runCatching { source("$code.json").buffered().use { Json.decodeFromStream<Map<String, String>>(it) } }
-                        .getOrDefault(emptyMap())
+                fun words(code: String): Map<String, String> = try {
+                    source("$code.json").buffered().use { Json.decodeFromStream<Map<String, String>>(it) }
+                } catch (_: Exception) {
+                    emptyMap()
+                }
                 val english = words("en")
                 return Table(language, if (language == "en") english else words(language), english)
             }
@@ -133,14 +135,20 @@ object Words {
     internal var loader: Executor = background
     private var asked = 0
 
-    /** Where the tables are: `assets.folder("Strings")`. Set once, as the app starts. */
+    /**
+     * Where the tables are: `assets.folder("Strings")`. Set once, as the app starts, after
+     * [language]: the table is read there and then, so `tr` is right from the next line on.
+     */
+    @Volatile
     var source: FileSource? = null
         @Synchronized set(value) {
             field = value
-            load()
+            asked++
+            if (value != null) ready.value = Table.read(language, value)
         }
 
-    /** The picked language. Its table is read off the caller's thread; till then the last one stays. */
+    /** The picked language. A later choice is read off the caller's thread; till then the last table stays. */
+    @Volatile
     var language: String = "en"
         @Synchronized set(value) {
             val code = normalize(value)

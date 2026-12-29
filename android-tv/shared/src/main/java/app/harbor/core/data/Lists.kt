@@ -17,6 +17,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.decodeFromStream
 import java.text.Collator
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * The files the app brings along: the lists critics and libraries keep, the awards, the studios
@@ -26,7 +27,13 @@ import java.text.Collator
 class BundledFiles(private val source: FileSource) {
     @OptIn(ExperimentalSerializationApi::class)
     internal inline fun <reified T> decode(name: String): T? =
-        runCatching { open(name).buffered().use { json.decodeFromStream<T>(it) } }.getOrNull()
+        try {
+            open(name).buffered().use { json.decodeFromStream<T>(it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
 
     internal fun open(name: String) = source(name)
 

@@ -1,8 +1,11 @@
 package app.harbor.core.data
 
 import app.harbor.core.base.FileSource
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlin.coroutines.cancellation.CancellationException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -90,5 +93,10 @@ class ListsTest {
         assertTrue(none.brands(Brand.Kind.Studio).isEmpty())
         assertTrue(none.awards().isEmpty() && none.awardHistory().isEmpty() && none.animeAwardIds().isEmpty())
         assertTrue(none.registry().notes.isEmpty())
+    }
+
+    @Test fun onlyWhatAFileCanDoWrongIsSwallowed() {
+        assertThrows(OutOfMemoryError::class.java) { runBlocking { BundledLists(BundledFiles { throw OutOfMemoryError() }).brands(Brand.Kind.Studio) } }
+        assertThrows(CancellationException::class.java) { runBlocking { BundledLists(BundledFiles { throw CancellationException() }).brands(Brand.Kind.Studio) } }
     }
 }

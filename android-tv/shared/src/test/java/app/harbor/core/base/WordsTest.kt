@@ -8,9 +8,12 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.io.FileNotFoundException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
 
 /** The Mac's WordsTests, and how the phone changes language. */
@@ -126,27 +129,44 @@ class WordsTest {
         assertEquals(listOf("en.json", "fr.json"), opened.sorted())
     }
 
-    @Test fun aLanguageChosenBeforeThereAreFilesIsReadOnceThereAre() {
+    @Test fun theFirstTableIsReadBeforeTheNextLine() {
         Words.loader = Executor { waiting.add(it) }
-        Words.language = "fr"
+        Words.language = "de"
+        assertTrue(opened.isEmpty())
         Words.source = real
-        finish()
-        assertEquals("fr", Words.shown.value.language)
+        assertEquals("de", Words.shown.value.language)
+        assertTrue(tr("Play") != "Play")
+        assertTrue(waiting.isEmpty())
+        assertEquals(listOf("de.json", "en.json"), opened.sorted())
+    }
+
+    @Test fun aFirstLanguageWithoutItsFileIsEnglishThenKeys() {
+        Words.language = "de"
+        Words.source = { name -> if (name == "en.json") real(name) else throw FileNotFoundException(name) }
+        assertEquals("Choose file", tr("artwork.choose"))
+        assertEquals("No such key", tr("No such key"))
     }
 
     @Test fun aMissingTableLeavesEnglish() {
         start()
-        Words.source = { name -> if (name == "en.json") real(name) else throw java.io.FileNotFoundException(name) }
+        Words.source = { name -> if (name == "en.json") real(name) else throw FileNotFoundException(name) }
         Words.language = "de"
         finish()
         assertEquals("Play", tr("Play"))
     }
 
-    @Test fun theWordsAreReadOffTheCallersThread() {
-        Words.source = real
+    @Test fun aLaterLanguageIsReadOffTheCallersThread() {
+        val readers = ConcurrentHashMap<String, Thread>()
+        Words.source = { name -> readers[name] = Thread.currentThread(); real(name) }
         Words.language = "de"
         val limit = System.currentTimeMillis() + 5_000
         while (Words.shown.value.language != "de" && System.currentTimeMillis() < limit) Thread.sleep(5)
         assertEquals("de", Words.shown.value.language)
+        assertTrue(readers.getValue("de.json") != Thread.currentThread())
     }
+
+    @Test fun aFailureThatIsNotTheFilesIsNotSwallowed() {
+        assertThrows(OutOfMemoryError::class.java) { Words.Table.read("de") { throw OutOfMemoryError() } }
+    }
+
 }
