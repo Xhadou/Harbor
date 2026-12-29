@@ -548,9 +548,11 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** The open title's cast and More Like This, from TMDB; null until they arrive or without a key. */
     var extras by mutableStateOf<TitleExtras?>(null)
         private set
-    private class Page(val meta: Meta?, val extras: TitleExtras?)
+    internal class Page(val meta: Meta?, val extras: TitleExtras?)
     /** Each title page on the stack, by its id, so Back can put the one underneath back as it was. */
-    private val pages = HashMap<String, Page>()
+    internal val pages = HashMap<String, Page>()
+    /** The histories [showStack] put away, whose pages are kept too. None on the TV, which has a single one. */
+    private val aside = mutableListOf<List<Screen>>()
     /**
      * The details of the title with this id, when its page is the one open (or under the player).
      * By the page's id first: a title opened by a TMDB id is served by its IMDb one, so the two differ.
@@ -570,6 +572,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         private set
     var streams by mutableStateOf<List<Stream>?>(null)
     var streamsFor by mutableStateOf<String?>(null)
+    private var streamsJob: kotlinx.coroutines.Job? = null
 
     init {
         poolForAnyone()
@@ -879,6 +882,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         forgetAddons()
         pickedGenre = emptyMap()
         search.reset()
+        aside.clear()
         stack.clear()
         // Stremio is offered once to a profile without it; a child isn't asked for a sign-in.
         val asks = activeKey == null && !p.kid && !withoutStremio(p)
@@ -985,16 +989,43 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         // A title opened from another's More Like This: going back shows the first one's page again.
         (stack.last() as? Screen.Detail)?.let { d ->
             val kept = pages[d.id]
-            if (kept != null && meta?.id != kept.meta?.id) {
-                meta = kept.meta
-                extras = kept.extras
-                streams = null
-                streamsFor = null
-                refreshWatched()
-                refreshInLibrary()
-            }
+            if (kept != null && meta?.id != kept.meta?.id) putBack(kept)
         }
         return true
+    }
+
+    private fun putBack(kept: Page) {
+        meta = kept.meta
+        extras = kept.extras
+        streams = null
+        streamsFor = null
+        refreshWatched()
+        refreshInLibrary()
+    }
+
+    /**
+     * Puts another history in use, for an app whose tabs each keep their own: the caller holds on to
+     * the one that was in [stack] and hands it back as it was. The title page on it is as it was left;
+     * one that hadn't finished loading is loaded now.
+     */
+    fun showStack(screens: List<Screen>) {
+        require(screens.isNotEmpty()) { "a history needs a screen" }
+        val left = stack.toList()
+        if (left == screens) return
+        opening?.cancel()
+        streamsJob?.cancel()
+        resuming = null
+        fallbackNotice = null
+        aside.remove(screens)
+        aside.add(left)
+        stack.clear()
+        stack.addAll(screens)
+        titleTrouble = null
+        val d = stack.lastOrNull { it is Screen.Detail } as? Screen.Detail
+        val kept = d?.let { pages[it.id] }
+        putBack(kept ?: Page(null, null))
+        // What was still on its way when the page was left found another history in use, and was dropped.
+        if (d != null && d == stack.last() && kept?.extras == null) loadDetail(d)
     }
 
     fun signIn(email: String, password: String) {
@@ -1847,8 +1878,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         refreshWatched()
         streams = null
         streamsFor = null
-        // Only the pages still on the stack are kept.
-        val open = stack.filterIsInstance<Screen.Detail>().map { it.id }.toSet()
+        // Only the pages still on the stack, or on one put away, are kept.
+        val open = (stack + aside.flatten()).filterIsInstance<Screen.Detail>().map { it.id }.toSet()
         pages.keys.retainAll(open)
         relatedReturn.keys.retainAll(open)
         push(d)
@@ -1951,7 +1982,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         streamsFor = videoId
         streams = null
         failedSources.remove(videoId)
-        viewModelScope.launch {
+        streamsJob = viewModelScope.launch {
             val device = Device.profile
             streams = runCatching { Stremio.streams(addons, type, videoId, device ?: error("no device profile"), sourceChoice()) }.getOrDefault(emptyList())
         }

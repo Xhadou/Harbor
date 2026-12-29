@@ -27,6 +27,8 @@ android {
         compose = true
         buildConfig = true
     }
+    // AppModel is an Android view model: what it asks of Android in a test answers with nothing.
+    testOptions { unitTests.isReturnDefaultValues = true }
 }
 
 dependencies {
