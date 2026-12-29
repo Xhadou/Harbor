@@ -144,6 +144,7 @@ final class TrailerReel {
             ("demuxer-max-bytes", "48MiB"), ("demuxer-max-back-bytes", "16MiB"), ("sub-auto", "no"), ("keep-open", loop ? "no" : "yes"),
         ]
         let player = Player(c)
+        SoundOutputs.shared.lead(player)
         self.player = player
         ended = false
         let state = player.state

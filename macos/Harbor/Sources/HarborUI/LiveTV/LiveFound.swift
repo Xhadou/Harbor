@@ -83,6 +83,7 @@ final class ChannelPreview {
                 ("demuxer-max-bytes", "24MiB"), ("demuxer-max-back-bytes", "2MiB"), ("demuxer-readahead-secs", "8"), ("stream-buffer-size", "1MiB"),
             ]))
             for (k, v) in StreamSetup.options(StreamOpening(url: ch.url, headers: ch.headers, live: true, networkOnly: true)) { p.set(k, v) }
+            SoundOutputs.shared.lead(p)
             p.load(ch.url)
             player = p
             let began = Date()

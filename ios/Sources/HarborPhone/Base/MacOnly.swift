@@ -18,6 +18,13 @@ import SwiftUI
 }
 
 /// The Mac's interface sounds. A phone answers a touch with its own (Haptics).
+/// The phone's own sound menu says where sound goes.
+@MainActor final class SoundOutputs {
+    static let shared = SoundOutputs()
+    func follow(_ settings: JSON.Object?) {}
+    func lead(_ player: Player) {}
+}
+
 @MainActor final class SoundDesk {
     static let shared = SoundDesk()
     var inPlayer: () -> Bool = { false }

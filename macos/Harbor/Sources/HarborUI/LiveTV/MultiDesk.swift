@@ -33,6 +33,7 @@ final class MultiTile: Identifiable {
             ("demuxer-max-bytes", "32MiB"), ("demuxer-max-back-bytes", "4MiB"), ("demuxer-readahead-secs", "12"), ("stream-buffer-size", "2MiB"),
         ]))
         for (k, v) in StreamSetup.options(StreamOpening(url: channel.url, headers: channel.headers, live: true, networkOnly: true)) { player.set(k, v) }
+        SoundOutputs.shared.lead(player)
         player.load(channel.url)
         self.player = player
         watch = Task { [weak self] in

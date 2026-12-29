@@ -25,6 +25,7 @@ private struct PipSettingsMenu: View {
         PanelMenu(tr("Audio")) {
             ForEach(state.audioTracks) { t in PanelChoice(TrackWords.audio(t).title, on: t.selected) { model.pickAudio(t) } }
         }
+        PipOutputs(model: model)
         PanelMenu(tr("Subtitles")) {
             PanelChoice(tr("Off"), on: !state.subtitleTracks.contains(where: \.selected)) { model.pickSubtitle(nil) }
             ForEach(state.subtitleTracks) { t in PanelChoice(TrackWords.audio(t).title, on: t.selected) { model.pickSubtitle(t) } }

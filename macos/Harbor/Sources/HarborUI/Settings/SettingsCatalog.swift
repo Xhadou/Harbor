@@ -140,12 +140,12 @@ enum SettingsCatalog {
                             }),
                 SettingsRow(id: "audioDevice", label: trKey("Output device"),
                             desc: trKey("Send audio to specific speakers, headphones or a receiver. System default follows your system's audio output."), control: .menu { model in
-                    let all = AudioOutputs.all(), now = model.setting("audioDevice")?.text ?? ""
+                    let all = SoundOutputs.shared.list, now = model.setting("audioDevice")?.text ?? ""
                     // One that is unplugged now stays the choice, by the name it was picked under.
                     let gone = now.isEmpty || all.contains { $0.id == now } ? [] : [SettingsOption(value: .string(now), label: AudioOutputs.name(of: now), plain: true)]
                     return [SettingsOption(value: "", label: trKey("System default"))] + all.map { SettingsOption(value: .string($0.id), label: $0.name, plain: true) } + gone
                 }, set: { model, v in
-                    if let id = v.text { AudioOutputs.remember(id) }
+                    if let id = v.text { AudioOutputs.remember(id, in: SoundOutputs.shared.list) }
                     model.change("audioDevice", v)
                 }),
             ]),

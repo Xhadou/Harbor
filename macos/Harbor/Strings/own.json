@@ -12581,5 +12581,39 @@
   "Source code for this version": {
     "ar": "الشيفرة المصدرية لهذا الإصدار",
     "ru": "Исходный код этой версии"
+  },
+  "Not connected": {
+    "ar": "غير متصل",
+    "zh": "未连接",
+    "fr": "Non connecté",
+    "de": "Nicht verbunden",
+    "hi": "कनेक्ट नहीं है",
+    "id": "Tidak terhubung",
+    "it": "Non collegato",
+    "ja": "未接続",
+    "ko": "연결되지 않음",
+    "pl": "Niepodłączone",
+    "pt": "Não conectado",
+    "ru": "Не подключено",
+    "es": "No conectado",
+    "tr": "Bağlı değil",
+    "vi": "Chưa kết nối"
+  },
+  "Sound settings on this Mac": {
+    "ar": "إعدادات الصوت على هذا الـ Mac",
+    "zh": "此 Mac 的声音设置",
+    "fr": "Réglages du son de ce Mac",
+    "de": "Toneinstellungen dieses Mac",
+    "hi": "इस Mac की साउंड सेटिंग्स",
+    "id": "Pengaturan suara di Mac ini",
+    "it": "Impostazioni audio di questo Mac",
+    "ja": "この Mac のサウンド設定",
+    "ko": "이 Mac의 사운드 설정",
+    "pl": "Ustawienia dźwięku na tym Macu",
+    "pt": "Ajustes de som deste Mac",
+    "ru": "Настройки звука на этом Mac",
+    "es": "Ajustes de sonido de este Mac",
+    "tr": "Bu Mac'in ses ayarları",
+    "vi": "Cài đặt âm thanh trên máy Mac này"
   }
 }

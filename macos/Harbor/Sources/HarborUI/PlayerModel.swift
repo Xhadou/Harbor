@@ -364,7 +364,7 @@ final class PlayerModel {
         showColors(again: true)
         // mpv would take every subtitle of the folder, other films' too: a file on the disk is given its own.
         player.set("sub-auto", request.file == nil ? "all" : "no")
-        player.setAudioDevice(extras.audioDevice.isEmpty ? "auto" : extras.audioDevice)
+        SoundOutputs.shared.lead(player)
         player.command(["af", "set", extras.audioFilters])
         let tuning = MpvTuning(settings: app?.settings)
         for (k, v) in tuning.perFile { player.set(k, v) }

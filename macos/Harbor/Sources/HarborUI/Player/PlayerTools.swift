@@ -7,7 +7,7 @@ import SwiftUI
 @MainActor
 @Observable
 final class PlayerTools {
-    enum Panel: Hashable { case audio, subtitles, speed, seekBack, seekForward, chapters, picture, shaders, sources, more, cast, party }
+    enum Panel: Hashable { case audio, output, subtitles, speed, seekBack, seekForward, chapters, picture, shaders, sources, more, cast, party }
     enum Bar: Hashable { case look, sync }
 
     private(set) var panel: Panel?

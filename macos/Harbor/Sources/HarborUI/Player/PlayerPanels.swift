@@ -58,6 +58,7 @@ private struct PanelBody: View {
         Group {
             switch panel {
             case .audio: AudioPanel(model: model)
+            case .output: OutputPanel(model: model)
             case .subtitles: SubtitlePanel(model: model, finder: model.subtitles)
             case .speed: SpeedPanel(model: model)
             case .seekBack: SeekStepPanel(model: model, back: true)
@@ -259,6 +260,13 @@ private struct AudioPanel: View {
                 }
             }
             if all.count == 1 { PanelNote(text: tr("This file has one audio track.")).padding(.top, -6) }
+            PanelLine()
+            let now = SoundOutputs.shared.playing
+            PanelRow(icon: now?.icon ?? "speaker.wave.2", title: tr("Output device"), detail: now?.name, ticks: false) { model.tools.swap(.output) } trailing: {
+                Image(systemName: "chevron.forward").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.45))
+            }
+            .padding(8)
+            .onAppear { SoundOutputs.shared.listen() }
             PanelLine()
             VStack(alignment: .leading, spacing: 8) {
                 DelayStepper(label: tr("Sync Offset"), value: model.state.audioDelay) { model.moveAudio(to: $0) }

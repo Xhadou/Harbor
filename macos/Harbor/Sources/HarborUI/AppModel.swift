@@ -182,7 +182,7 @@ public final class AppModel {
     /// A picture looked at closely, over everything.
     var viewing: ZoomedPicture?
     /// The active profile's settings, with this Mac's own beside them.
-    var settings: JSON.Object? { didSet { SoundDesk.shared.follow(settings) } }
+    var settings: JSON.Object? { didSet { SoundDesk.shared.follow(settings); SoundOutputs.shared.follow(settings) } }
     @ObservationIgnored private var homeTask: Task<Void, Never>?
 
     public init(environment: [String: String] = HarborEnvironment.current, store: any Store = DefaultsStore(), secrets: any Store = KeychainStore(service: AppPaths.bundleId)) {

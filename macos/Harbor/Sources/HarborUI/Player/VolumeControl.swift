@@ -46,6 +46,7 @@ struct VolumeControl: View {
                 step("plus", tr("Volume up"), 5)
             case .iconOnly, .vertical: EmptyView()
             }
+            OutputButton(model: model)
         }
         .animation(Motion.quick, value: near || risen || dragging)
         .animation(Motion.quick, value: model.layout.volumeStyle)
