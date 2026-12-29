@@ -16,6 +16,11 @@ export interface Env {
   COUNT_QUERIES?: string;
   /** Local tests only (`--var TEST_UPSTREAM:http://127.0.0.1:<port>`): stands in for every other server. */
   TEST_UPSTREAM?: string;
+  /** Requests a minute per address for the lookups that need no sign-in (src/limits.ts). */
+  TVDB_LIMIT?: RateLimit;
+  IMDB_LIMIT?: RateLimit;
+  SIMKL_LIMIT?: RateLimit;
+  RANK_LIMIT?: RateLimit;
 }
 
 export const CORS = {
