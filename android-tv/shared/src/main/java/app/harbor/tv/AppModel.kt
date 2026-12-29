@@ -2123,8 +2123,9 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val points = changes.any { it.first == ANIME_WATCHED || it.first == TITLES_WATCHED }
         viewModelScope.launch {
             // The new point is read back at once; what is watched and what is left follow it.
+        val sharers = profiles
             if (points) launch { followContinue(); refreshWatched() }
-            if (!saveSetting(profileSettings, tvSettings, owner, changes.toMap())) settingsNote = "Couldn't save that. Check the connection, then try again."
+            if (!saveSetting(profileSettings, tvSettings, owner, changes.toMap(), sharers)) settingsNote = "Couldn't save that. Check the connection, then try again."
         }
     }
 
