@@ -2,67 +2,117 @@ import AppKit
 import HarborKit
 import SwiftUI
 
-/// The page Harbor shows when nobody is signed in: sign in, make an account or reset a forgotten
-/// password, in the look of the account menu's panel (sign-in-page.tsx, account-auth-form.tsx).
+/// The page Harbor shows when nobody is signed in: sign in, make an account or reset a forgotten password,
+/// one question at a time (GateDesk). The mark, the dots and the language stay where they are.
 struct SignInView: View {
     let model: AppModel
     let desk: GateDesk
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var keys = KeyDesk()
+    @FocusState private var focus: GatePage?
 
     var body: some View {
-        GeometryReader { page in
+        GeometryReader { room in
+            let low = room.size.height < 620
+            let mark: CGFloat = low ? 58 : 76, top = max(low ? 40 : 56, (room.size.height - 500) / 2), foot: CGFloat = low ? 74 : 92
             ScrollView {
-                VStack(spacing: 32) {
-                    head
-                    panel
-                    if desk.step == .form { LanguagePick(model: model).transition(.opacity) }
+                VStack(spacing: 0) {
+                    HarborMark(size: mark).accessibilityHidden(true)
+                        .frame(width: StepLook.column).overlay(alignment: .leading) { backArrow }
+                        .padding(.top, top).padding(.bottom, low ? 16 : 26)
+                    StepStage(page: page, depth: depth, step: step)
+                        .frame(minHeight: max(0, room.size.height - top - mark - (low ? 16 : 26) - foot), alignment: .top)
+                    VStack(spacing: low ? 8 : 16) {
+                        dots
+                        LanguagePick(model: model)
+                    }
+                    .frame(height: foot, alignment: .top)
                 }
-                .frame(width: 344)
+                .padding(.horizontal, 32).frame(maxWidth: .infinity)
                 .opacity(desk.resting ? 0 : 1).disabled(desk.resting)
-                .padding(.vertical, 40)
-                .frame(maxWidth: .infinity, minHeight: page.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+        .task(id: page) { await takeKeyboard() }
+        .task(id: page) { if page == .key(.linking) { await keys.link(model, done: model.arrive) } }
     }
 
-    private var head: some View {
-        VStack(spacing: 16) {
-            HarborMark(size: 60)
-            VStack(spacing: 10) {
-                Text(desk.ended ? tr("You've been signed out.") : tr("welcome.title"))
-                    .font(.system(size: 32, weight: .medium)).foregroundStyle(Theme.ink)
-                    .accessibilityAddTraits(.isHeader)
-                if let word { Text(word).font(.system(size: 14)).foregroundStyle(Theme.inkMuted).lineSpacing(2) }
-            }
-            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+    private var page: GatePage {
+        switch desk.step {
+        case .form: .ask(desk.place)
+        case .checking: .checking
+        case .code(let code): .code(code)
+        case .key: .key(keys.at)
         }
     }
 
-    private var word: String? {
-        if desk.failed { return tr("Something went wrong. Try again.") }
-        if desk.ended { return tr("Nothing on this Mac is syncing. Sign in again and it carries on.") }
-        return desk.fromBefore ? tr("Harbor now needs an account. Your profiles and settings on this Mac move into it.") : nil
+    private var depth: Int {
+        switch page {
+        case .ask: desk.trail.count
+        case .checking: 20
+        case .code: 21
+        case .key(let at): at == .ask ? 22 : 23
+        }
     }
 
-    private var panel: some View {
-        ZStack(alignment: .top) {
-            Group {
-                switch desk.step {
-                case .form: if desk.form == .reset { ResetForm(desk: desk).id("reset") } else { AccountForm(desk: desk).id("account") }
-                case .checking: PanelHead(icon: .key, title: tr("Signed in to Harbor"), text: tr("Checking…"))
-                case .code(let code): CodeStep(code: code, done: desk.proceed)
-                case .key: KeyStep(model: model, done: model.arrive)
-                }
-            }
-            .transition(.opacity)
+    /// Into the step's field, again after the step before has let go of it.
+    private func takeKeyboard() async {
+        for wait in [0, 30, 60, 300] {
+            guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
+            if focus != page { focus = page }
         }
-        .padding(6)
-        .frame(maxWidth: .infinity, alignment: .top)
-        .background(Theme.elevated.opacity(0.9), in: .rect(cornerRadius: 16, style: .continuous))
-        .clipShape(.rect(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(PanelLook.edge, lineWidth: 1))
-        .shadow(color: .black.opacity(0.5), radius: 30, y: 18)
+    }
+
+    // MARK: What stays
+
+    private var goesBack: Bool {
+        if case .key(let at) = page { return at != .ask && !keys.busy }
+        return desk.canGoBack
+    }
+
+    private var backArrow: some View {
+        Button { if desk.step == .key { keys.turn(.ask) } else { desk.back() } } label: {
+            LineIcon.back.image.resizable().frame(width: 20, height: 20).flipsForRightToLeftLayoutDirection(true).frame(width: 36, height: 36)
+        }
+        .buttonStyle(BackStyle()).keyboardShortcut(.cancelAction).padding(.leading, -8)
+        .opacity(goesBack ? 1 : 0).disabled(!goesBack).accessibilityHidden(!goesBack)
+        .animation(.easeOut(duration: 0.3), value: goesBack)
+        .help(tr("Back")).accessibilityLabel(tr("Back"))
+    }
+
+    /// The recovery key at the end counts as a step too.
+    private var dots: some View {
+        let asks = desk.form.asks, count = asks.count + (desk.form == .signIn ? 0 : 1)
+        let at: Int? = switch desk.step {
+        case .form: asks.firstIndex(of: desk.ask)
+        case .code: count - 1
+        case .checking, .key: nil
+        }
+        return StepDots(count: count, at: at ?? count - 1).opacity(at == nil ? 0 : 1).accessibilityHidden(at == nil)
+            .animation(.easeInOut(duration: 0.4), value: at).animation(.easeInOut(duration: 0.4), value: count)
+    }
+
+    // MARK: The steps
+
+    @ViewBuilder private func step(_ p: GatePage) -> some View {
+        switch p {
+        case .ask(let place): AskStep(desk: desk, place: place, focus: $focus)
+        case .checking:
+            VStack(spacing: 30) {
+                StepHead(title: tr("Signed in to Harbor"), text: tr("Checking…"))
+                ProgressView().controlSize(.small).stepPart(2)
+            }
+        case .code(let code): CodeStep(code: code, done: desk.proceed)
+        case .key(let at): KeyStep(model: model, keys: keys, at: at, focus: $focus)
+        }
+    }
+}
+
+private struct BackStyle: ButtonStyle {
+    @State private var over = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.foregroundStyle(over ? Theme.ink : Theme.inkMuted).opacity(configuration.isPressed ? 0.6 : 1)
+            .contentShape(Rectangle()).onHover { over = $0 }.animation(.easeOut(duration: 0.15), value: over)
     }
 }
 
@@ -92,152 +142,116 @@ private struct LanguagePick: View {
     }
 }
 
-// MARK: Sign in, or make an account
+// MARK: One question
 
-private struct AccountForm: View {
+private struct AskStep: View {
     let desk: GateDesk
-    @FocusState private var field: GateFocus?
+    /// The one this step is: the desk may be on by now, while this still leaves.
+    let place: GateDesk.Place
+    var focus: FocusState<GatePage?>.Binding
 
     var body: some View {
-        @Bindable var desk = desk
-        let creating = desk.form == .create
         VStack(spacing: 0) {
-            PanelHead(title: creating ? tr("Create your Harbor account") : tr("Sign in to Harbor"),
-                      text: creating ? tr("Keep your settings and profiles in sync across your devices.") : tr("Sign in to pick up where you left off."))
-            GateRule()
-            VStack(alignment: .leading, spacing: 12) {
-                GateSwitch(options: [(.signIn, tr("Sign in")), (.create, tr("Create account"))], picked: desk.form) { desk.turn(to: $0) }.disabled(desk.busy)
-                GateField(label: tr("Username"), text: $desk.username, placeholder: tr("yourname"), kind: .username, me: .username, focus: $field,
-                          wrong: creating && !desk.name.isEmpty && !desk.nameIsRight ? tr("3 to 24 letters, numbers, or underscores.") : nil) { field = .password }
-                GateField(label: tr("Password"), text: $desk.password, placeholder: creating ? tr("At least 8 characters") : tr("Your password"),
-                          kind: creating ? .newPassword : .password, me: .password, focus: $field) { creating && desk.again.isEmpty ? (field = .again) : desk.send() }
-                if creating {
-                    GateField(label: tr("Re-enter password"), text: $desk.again, kind: .newPassword, me: .again, focus: $field,
-                              wrong: desk.differs ? tr("Passwords don't match.") : nil, submit: desk.send)
-                        .transition(.opacity)
-                } else {
-                    Button(tr("Forgot password?")) { desk.turn(to: .reset) }
-                        .buttonStyle(GateLinkStyle()).disabled(desk.busy)
-                        .frame(maxWidth: .infinity, alignment: .trailing).padding(.top, -6)
-                        .transition(.opacity)
-                }
-                if let note = desk.note { GateNote(text: note) }
-                if creating {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        LineIcon.key.image.resizable().frame(width: 12, height: 12).offset(y: 2)
-                        Text(tr("We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password."))
-                    }
-                    .modifier(GateSmall()).transition(.opacity)
-                    AccountTerms().modifier(GateSmall()).transition(.opacity)
-                }
+            StepHead(title: title, text: text)
+            // As high as the line that stands there on a first step: the field keeps its place.
+            if place.ask != .name { who.frame(height: 18).padding(.top, 10).stepPart(1) }
+            if place.ask == .agree {
+                StepText(tr("We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password."))
+                    .padding(.top, 22).stepPart(2)
+                AccountTerms().frame(maxWidth: StepLook.column).padding(.top, 14).stepPart(2)
+                StepButton(title: tr("Create my account"), busy: desk.busy, action: desk.next).padding(.top, 26).stepPart(3)
+                StepWord(trouble: trouble).padding(.top, 12).stepPart(3)
+            } else {
+                field.frame(width: StepLook.column).padding(.top, 26).stepPart(2)
+                StepWord(rule: GateDesk.rule(place), trouble: trouble).padding(.top, 12).stepPart(3)
+                link.padding(.top, 4).stepPart(4)
             }
-            .padding(.horizontal, 10).padding(.top, 6).padding(.bottom, 4)
-            GateRule()
-            GateAction(title: creating ? tr("Create my account") : tr("Sign in"), icon: .enter, busy: desk.busy, action: desk.send).disabled(!desk.ready)
         }
-        .modifier(FirstField(field: $field) { desk.username.isEmpty ? .username : .password })
-        .animation(Motion.quick, value: desk.name.isEmpty || desk.nameIsRight)
-        .animation(Motion.quick, value: desk.differs)
-    }
-}
-
-/// What making an account agrees to, with both documents a press away (account-terms.tsx).
-struct AccountTerms: View {
-    var body: some View {
-        Text(words).tint(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The names go in as links, wherever the language puts them.
-    private var words: AttributedString {
-        let said = tr("By creating an account you agree to the {terms} and the {privacy}.", ["terms": "{terms}", "privacy": "{privacy}"])
-        var out = AttributedString(said)
-        for (mark, name, page) in [("{terms}", tr("Terms of Use"), HarborPages.terms), ("{privacy}", tr("Privacy Policy"), HarborPages.privacy)] {
-            guard let at = out.range(of: mark) else { continue }
-            var link = AttributedString(name)
-            link.link = URL(string: page)
-            link.underlineStyle = .single
-            link.font = .system(size: 11.5, weight: .medium)
-            out.replaceSubrange(at, with: link)
+    private var me: GatePage { .ask(place) }
+    private var here: Bool { desk.place == place }
+    private var trouble: String? { here ? desk.trouble : nil }
+
+    private var title: String {
+        switch (place.form, place.ask) {
+        case (.create, .name): tr("Choose a username")
+        case (_, .name): tr("What's your username?")
+        case (_, .key): tr("What's your recovery key?")
+        case (.signIn, .password): tr("What's your password?")
+        case (.create, .password): tr("Choose a password")
+        case (.reset, .password): tr("Choose a new password")
+        case (_, .again): tr("Enter it again")
+        case (_, .agree): tr("One last thing")
+        case (_, .password): tr("Password")
         }
-        return out
     }
-}
 
-// MARK: A forgotten password
+    private var text: String? {
+        if place == desk.start {
+            if desk.ended { return tr("You've been signed out.") + " " + tr("Nothing on this Mac is syncing. Sign in again and it carries on.") }
+            if desk.fromBefore { return tr("Harbor now needs an account. Your profiles and settings on this Mac move into it.") }
+        }
+        return switch (place.form, place.ask) {
+        case (.signIn, .name): tr("Sign in to pick up where you left off.")
+        case (.create, .name): tr("Keep your settings and profiles in sync across your devices.")
+        case (.reset, .name): tr("Enter your username and the recovery key you saved. We'll set a new password and sign you in.")
+        default: nil
+        }
+    }
 
-/// account-recover-form.tsx.
-private struct ResetForm: View {
-    let desk: GateDesk
-    @FocusState private var field: GateFocus?
+    /// Whose account it is, a press away from being another.
+    private var who: some View {
+        Button(action: desk.rename) {
+            HStack(spacing: 7) {
+                Text(verbatim: desk.name).font(.system(size: 15, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                LineIcon.pencil.image.resizable().frame(width: 12, height: 12).opacity(0.75)
+            }
+        }
+        .buttonStyle(StepLinkStyle()).disabled(desk.busy).help(tr("Change"))
+        .accessibilityLabel(tr("Username")).accessibilityValue(desk.name).accessibilityHint(tr("Change"))
+    }
 
-    var body: some View {
+    @ViewBuilder private var field: some View {
         @Bindable var desk = desk
-        VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: 8) {
-                Button { desk.turn(to: .signIn) } label: { LineIcon.back.image.flipsForRightToLeftLayoutDirection(true).frame(width: 28, height: 28) }
-                    .buttonStyle(GateQuietStyle(corner: true)).disabled(desk.busy).keyboardShortcut(.cancelAction)
-                    .help(tr("Back")).accessibilityLabel(tr("Back"))
-                PanelHead(title: tr("Reset your password"),
-                          text: tr("Enter your username and the recovery key you saved. We'll set a new password and sign you in."), padded: false).padding(.top, 5)
-            }
-            .padding(.horizontal, 6).padding(.top, 6).padding(.bottom, 10)
-            GateRule()
-            VStack(alignment: .leading, spacing: 12) {
-                GateField(label: tr("Username"), text: $desk.username, placeholder: tr("yourname"), kind: .username, me: .username, focus: $field) { field = .block(0) }
-                RecoveryKeyField(key: $desk.key, focus: $field) { field = .password }
-                GateField(label: tr("New password"), text: $desk.password, placeholder: tr("At least 8 characters"), kind: .newPassword, me: .password, focus: $field) { field = .again }
-                GateField(label: tr("Re-enter password"), text: $desk.again, kind: .newPassword, me: .again, focus: $field,
-                          wrong: desk.differs ? tr("Passwords don't match.") : nil, submit: desk.send)
-                if let note = desk.note { GateNote(text: note) }
-            }
-            .padding(.horizontal, 10).padding(.vertical, 6)
-            GateRule()
-            GateAction(title: tr("Reset password"), busy: desk.busy, action: desk.send).disabled(!desk.ready)
+        let busy = here && desk.busy
+        switch place.ask {
+        case .name:
+            StepField(label: tr("Username"), text: $desk.username, kind: .username, me: me, focus: focus, lit: lit, busy: busy, go: go)
+                .onChange(of: desk.username) { typed() }
+        case .key:
+            StepKeyField(key: $desk.key, me: me, focus: focus, busy: busy, go: go).onChange(of: desk.key) { typed() }
+        case .password:
+            StepField(label: place.form == .reset ? tr("New password") : tr("Password"), text: $desk.password, kind: place.form == .signIn ? .password : .newPassword,
+                      me: me, focus: focus, lit: lit, busy: busy, go: go)
+                .onChange(of: desk.password) { typed() }
+        case .again:
+            StepField(label: tr("Re-enter password"), text: $desk.again, kind: .newPassword, me: me, focus: focus, lit: lit, busy: busy, go: go)
+                .onChange(of: desk.again) { typed() }
+        case .agree: EmptyView()
         }
-        .modifier(FirstField(field: $field) { desk.username.isEmpty ? .username : .block(0) })
-        .animation(Motion.quick, value: desk.differs)
     }
-}
 
-/// Four blocks of five, typed one after another or pasted whole.
-private struct RecoveryKeyField: View {
-    @Binding var key: RecoveryKeyBlocks
-    var focus: FocusState<GateFocus?>.Binding
-    let submit: () -> Void
+    private var lit: Bool { desk.form == place.form && desk.answers(place.ask) }
+    private func go() { if here { desk.next() } }
+    private func typed() { if here { desk.touched() } }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                GateLabel(text: tr("Recovery key"))
-                Spacer()
-                Button {
-                    if let text = NSPasteboard.general.string(forType: .string), !text.isEmpty { focus.wrappedValue = .block(key.paste(text)) }
-                } label: {
-                    HStack(spacing: 6) { LineIcon.paste.image.resizable().frame(width: 12, height: 12); Text(tr("Paste")) }
+    @ViewBuilder private var link: some View {
+        Group {
+            switch (place.form, place.ask) {
+            case (.signIn, .name): Button(tr("Create account")) { desk.turn(to: .create) }
+            case (.signIn, .password): Button(tr("Forgot password?")) { desk.turn(to: .reset) }
+            case (_, .name): Button(tr("Sign in instead")) { desk.turn(to: .signIn) }
+            case (_, .key):
+                Button(tr("Paste")) {
+                    guard let text = NSPasteboard.general.string(forType: .string), !text.isEmpty else { return }
+                    _ = desk.key.paste(text)
+                    focus.wrappedValue = me
                 }
-                .buttonStyle(GateLinkStyle(small: true))
+            default: Color.clear.frame(height: 32).accessibilityHidden(true)
             }
-            HStack(spacing: 6) {
-                ForEach(0..<RecoveryKeyBlocks.count, id: \.self) { i in
-                    TextField("•••••", text: $key.blocks[i])
-                        .textFieldStyle(.plain).autocorrectionDisabled().tint(Theme.ink)
-                        .font(.system(size: 13, design: .monospaced)).tracking(1.2).multilineTextAlignment(.center)
-                        .focused(focus, equals: .block(i))
-                        .onChange(of: key.blocks[i]) { if let next = key.settle(i), focus.wrappedValue == .block(i) { focus.wrappedValue = .block(next) } }
-                        .onKeyPress(.delete) {
-                            guard key.blocks[i].isEmpty, i > 0 else { return .ignored }
-                            focus.wrappedValue = .block(i - 1)
-                            return .handled
-                        }
-                        .onSubmit(submit)
-                        .modifier(GateWell(lit: focus.wrappedValue == .block(i), inset: 4))
-                        .accessibilityLabel(tr("Recovery key block {current} of {total}", ["current": i + 1, "total": RecoveryKeyBlocks.count]))
-                    if i < RecoveryKeyBlocks.count - 1 { Text("-").font(.system(size: 13)).foregroundStyle(Theme.inkSubtle.opacity(0.6)).accessibilityHidden(true) }
-                }
-            }
-            .environment(\.layoutDirection, .leftToRight)
-            Text(tr("The 20-character key from when you created your account. Paste it or type each block.")).modifier(GateSmall())
         }
+        .buttonStyle(StepLinkStyle()).disabled(desk.busy)
     }
 }
 
@@ -251,33 +265,25 @@ private struct CodeStep: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PanelHead(icon: .key, title: tr("Save your recovery code"), text: tr(
+            StepHead(title: tr("Save your recovery code"), text: tr(
                 "This is the only time you'll see it. If you ever forget your password, this code is the only way back into your account. Store it somewhere safe."))
-            GateRule()
             VStack(spacing: 6) {
-                VStack(spacing: 4) {
-                    GateCode(code: code)
-                    CopyButton(code: code)
-                }
-                .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, 6).frame(maxWidth: .infinity)
-                .background(Theme.ink.opacity(0.05), in: .rect(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(PanelLook.edgeSoft, lineWidth: 1))
-                Button { withAnimation(Motion.quick) { saved.toggle() } } label: {
-                    HStack(spacing: 12) {
-                        RoundedRectangle(cornerRadius: 5).fill(saved ? Theme.ink : Theme.ink.opacity(0.07)).frame(width: 18, height: 18)
-                            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(PanelLook.edge, lineWidth: saved ? 0 : 1))
-                            .overlay { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.canvas).opacity(saved ? 1 : 0) }
-                        Text(tr("I've saved my recovery code somewhere safe.")).font(.system(size: 12.5)).multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                .buttonStyle(GateQuietStyle(wide: true))
-                .accessibilityAddTraits(saved ? [.isToggle, .isSelected] : .isToggle)
+                StepCode(code: code)
+                CopyButton(code: code)
             }
-            .padding(.horizontal, 4).padding(.top, 4)
-            GateRule()
-            GateAction(title: tr("Continue"), action: done).disabled(!saved)
+            .padding(.top, 26).stepPart(2)
+            Button { withAnimation(Motion.quick) { saved.toggle() } } label: {
+                HStack(spacing: 10) {
+                    RoundedRectangle(cornerRadius: 6).fill(Theme.ink.opacity(saved ? 1 : 0.12)).frame(width: 20, height: 20)
+                        .overlay { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.canvas).opacity(saved ? 1 : 0) }
+                    Text(tr("I've saved my recovery code somewhere safe.")).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .buttonStyle(StepLinkStyle()).accessibilityAddTraits(saved ? [.isToggle, .isSelected] : .isToggle)
+            .padding(.top, 16).stepPart(3)
+            StepButton(title: tr("Continue"), action: done).disabled(!saved).padding(.top, 18).stepPart(4)
         }
+        .padding(.bottom, 20)
     }
 }
 
@@ -293,97 +299,52 @@ private struct CopyButton: View {
         } label: {
             HStack(spacing: 8) {
                 (copied > 0 ? LineIcon.tick : .copy).image.resizable().frame(width: 14, height: 14)
-                Text(copied > 0 ? tr("Copied") : tr("Copy code")).font(.system(size: 12.5, weight: .medium))
+                Text(copied > 0 ? tr("Copied") : tr("Copy code"))
             }
         }
-        .buttonStyle(GateQuietStyle())
+        .buttonStyle(StepLinkStyle())
         .animation(Motion.quick, value: copied > 0)
         .task(id: copied) { if copied > 0, (try? await Task.sleep(for: .seconds(1.5))) != nil { copied = 0 } }
     }
 }
 
-/// After a sign-in where this Mac doesn't have the account's key yet: without it the sealed Stremio
-/// sign-in stays shut, and Stremio would be asked for again (vault-key-panel.tsx).
 private struct KeyStep: View {
     let model: AppModel
-    let done: () -> Void
-    private enum At { case ask, linking, typing }
-    @State private var at = At.ask
-    @State private var code: String?
-    @State private var typed = ""
-    @State private var busy = false
-    @State private var note: String?
-    @FocusState private var field: GateFocus?
+    let keys: KeyDesk
+    let at: KeyDesk.At
+    var focus: FocusState<GatePage?>.Binding
 
     var body: some View {
+        @Bindable var keys = keys
         VStack(spacing: 0) {
             switch at {
             case .ask:
-                PanelHead(icon: .key, title: tr("This device needs your key"),
-                          text: tr("Approve it from a device that already has your sign-ins, or use your recovery key."))
-                GateRule()
-                if let note { GateNote(text: note).padding(.horizontal, 10).padding(.bottom, 6) }
-                GateAction(title: tr("Approve from another device")) { turn(.linking) }
-                Button { turn(.typing) } label: { Text(tr("Use recovery key")).frame(maxWidth: .infinity) }.buttonStyle(GateQuietStyle(wide: true)).padding(.top, 4)
-                GateRule()
-                Button(action: done) { Text(tr("Not now")).frame(maxWidth: .infinity) }.buttonStyle(GateQuietStyle(wide: true))
+                StepHead(title: tr("This device needs your key"), text: tr("Approve it from a device that already has your sign-ins, or use your recovery key."))
+                StepButton(title: tr("Approve from another device")) { keys.turn(.linking) }.padding(.top, 28).stepPart(2)
+                StepWord(trouble: keys.at == at ? keys.note : nil).padding(.top, 12).stepPart(3)
+                Button(tr("Use recovery key")) { keys.turn(.typing) }.buttonStyle(StepLinkStyle()).padding(.top, 4).stepPart(3)
+                Button(tr("Not now"), action: model.arrive).buttonStyle(StepLinkStyle()).stepPart(4)
             case .linking:
-                PanelHead(icon: .key, title: tr("Approve from another device"),
-                          text: tr("On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:"))
-                GateRule()
-                ZStack { if let code { GateCode(code: code).transition(.opacity) } else { ProgressView().controlSize(.small) } }
-                    .frame(maxWidth: .infinity, minHeight: 20).padding(12)
-                    .background(Theme.ink.opacity(0.05), in: .rect(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(PanelLook.edgeSoft, lineWidth: 1)).padding(.horizontal, 4)
-                Text(tr("Waiting for your other device…")).modifier(GateSmall()).padding(.horizontal, 10).padding(.top, 8)
-                GateRule()
-                back
+                StepHead(title: tr("Approve from another device"),
+                         text: tr("On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:"))
+                ZStack { if let code = keys.code { StepCode(code: code).transition(.opacity) } else { ProgressView().controlSize(.small).transition(.opacity) } }
+                    .frame(minHeight: 30).padding(.top, 28).stepPart(2)
+                StepWord(rule: tr("Waiting for your other device…")).padding(.top, 14).stepPart(3)
+                cancel
             case .typing:
-                PanelHead(icon: .key, title: tr("Use recovery key"))
-                GateRule()
-                VStack(alignment: .leading, spacing: 10) {
-                    GateField(label: tr("Recovery key"), text: $typed, kind: .plain, me: .username, focus: $field, submit: unlock)
-                    if let note { GateNote(text: note) }
+                StepHead(title: tr("What's your recovery key?"))
+                StepField(label: tr("Recovery key"), text: $keys.typed, kind: .key, me: .key(.typing), focus: focus, lit: !keys.typed.isEmpty, busy: keys.busy) {
+                    if keys.at == at { keys.unlock(model, done: model.arrive) }
                 }
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                GateAction(title: tr("Confirm"), busy: busy, action: unlock).disabled(typed.isEmpty)
-                back.padding(.top, 4)
-            }
-        }
-        .transition(.opacity)
-        .task(id: at) {
-            guard at == .linking else { if at == .typing { field = .username }; return }
-            switch await model.link(shown: { c in withAnimation(Motion.quick) { code = c } }) {
-            case .done: done()
-            case .unreachable: note = tr("Couldn't reach Harbor. Check your connection and try again."); turn(.ask, keepsNote: true)
-            case .expired: turn(.ask)
-            case .left: break
+                .onChange(of: keys.typed) { keys.touched() }
+                .frame(width: StepLook.column).padding(.top, 26).stepPart(2)
+                StepWord(trouble: keys.at == at ? keys.note : nil).padding(.top, 12).stepPart(3)
+                cancel
             }
         }
     }
 
-    private var back: some View {
-        Button { turn(.ask) } label: { Text(tr("common.cancel")).frame(maxWidth: .infinity) }.buttonStyle(GateQuietStyle(wide: true)).keyboardShortcut(.cancelAction)
-    }
-
-    private func turn(_ to: At, keepsNote: Bool = false) {
-        withAnimation(Motion.close) {
-            at = to
-            if !keepsNote { note = nil }
-            code = nil
-            typed = ""
-        }
-    }
-
-    private func unlock() {
-        guard !busy, !typed.isEmpty else { return }
-        busy = true
-        note = nil
-        Task {
-            defer { busy = false }
-            guard await model.vault.unlockWithRecovery(typed) else { return withAnimation(Motion.quick) { note = tr("That recovery key didn't work.") } }
-            await model.refreshAccount()
-            done()
-        }
+    private var cancel: some View {
+        Button(tr("common.cancel")) { keys.turn(.ask) }.buttonStyle(StepLinkStyle()).disabled(keys.busy).padding(.top, 8).stepPart(4)
     }
 }

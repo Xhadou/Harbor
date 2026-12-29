@@ -330,7 +330,7 @@ public final class AppModel {
             await land(a.signed(key))
             return .signedIn(code: nil)
         } catch {
-            return .refused(Self.said(error))
+            return .refused(Self.said(error), about: (error as? HarborError).flatMap { typedPart($0.message) })
         }
     }
 
@@ -341,7 +341,7 @@ public final class AppModel {
             if let list, !owner.belongsToAnother(a.harbor.accountId) { profiles = list }
             await land(a.signed(await a.vault.passwordKey))
             return .signedIn(code: code.isEmpty ? nil : code)
-        case .refused(let why): return .refused(tr(why))
+        case .refused(let why): return .refused(tr(why), about: typedPart(why))
         case .ignored: return .ignored
         }
     }
@@ -354,7 +354,7 @@ public final class AppModel {
             await land(a.signed(made.wrapKey))
             return .signedIn(code: made.recoveryCode)
         } catch {
-            return .refused(Self.said(error))
+            return .refused(Self.said(error), about: (error as? HarborError).flatMap { typedPart($0.message) })
         }
     }
 

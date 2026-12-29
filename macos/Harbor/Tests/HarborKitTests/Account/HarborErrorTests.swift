@@ -354,3 +354,21 @@ struct HarborSignupTests {
         #expect(signupProblem(username: "sämi", password: "longenough", again: "longenough") != nil)
     }
 }
+
+struct TypedPartTests {
+    @Test func aRefusalSaysWhichAnswerItIsAbout() {
+        func part(_ code: String, _ reason: String? = nil) -> TypedPart? { typedPart(accountMessage(code, reason, 422)) }
+        #expect(part("username_taken") == .name)
+        for r in ["too-short", "invalid", "reserved", "taken", "profanity", "max-length"] { #expect(part("validation", r) == .name) }
+        #expect(part("validation", "password_too_short") == .password)
+        #expect(part("recovery_invalid") == .key)
+        for c in ["bad_credentials", "rate_limited", "validation", "nope"] { #expect(part(c) == nil) }
+    }
+
+    @Test func soDoesTheRuleForANewAccount() {
+        func part(_ name: String, _ password: String, _ again: String) -> TypedPart? { signupProblem(username: name, password: password, again: again).flatMap(typedPart) }
+        #expect(part("a b", "long enough", "long enough") == .name)
+        #expect(part("sam", "short", "short") == .password)
+        #expect(part("sam", "long enough", "long enougj") == .again)
+    }
+}
