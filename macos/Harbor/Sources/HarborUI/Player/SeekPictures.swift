@@ -139,8 +139,13 @@ final class SeekPictures {
         if let film { Task { await Self.shelf.keep(jpeg, at: b, of: film) } }
     }
 
-    nonisolated private static func image(_ jpeg: Data) -> CGImage? {
-        CGImageSourceCreateWithData(jpeg as CFData, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) }
+    /// Unpacked into plain dots here and now, or the first time it is shown would have to wait for it.
+    nonisolated static func image(_ jpeg: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(jpeg as CFData, nil), let packed = CGImageSourceCreateImageAtIndex(source, 0, nil),
+              let place = CGContext(data: nil, width: packed.width, height: packed.height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                    bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) else { return nil }
+        place.draw(packed, in: CGRect(x: 0, y: 0, width: packed.width, height: packed.height))
+        return place.makeImage()
     }
 
     /// The pointer is here: asked for once it settles, so a sweep over the bar asks for little.

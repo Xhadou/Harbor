@@ -113,17 +113,24 @@ public actor KeyDecoder {
     }
 
     private func draw(_ buffer: CVPixelBuffer) throws -> Picture {
-        // What the film's own data says of its colours goes before the file's word for it.
-        for (key, code, name) in [(kCVImageBufferColorPrimariesKey, index.primaries, CVColorPrimariesGetStringForIntegerCodePoint), (kCVImageBufferTransferFunctionKey, index.transfer, CVTransferFunctionGetStringForIntegerCodePoint),
-                                  (kCVImageBufferYCbCrMatrixKey, index.matrix, CVYCbCrMatrixGetStringForIntegerCodePoint)] as [(CFString, Int, (Int32) -> Unmanaged<CFString>?)] {
-            if code > 0, code != 2, code < 256, !CVBufferHasAttachment(buffer, key), let word = name(Int32(code))?.takeUnretainedValue() { CVBufferSetAttachment(buffer, key, word, .shouldPropagate) }
+        // What the film's own data says of its colours goes before the file's word for it. With neither, mpv's rule:
+        // a large film has the colours of HD, whatever the system makes of it.
+        let large = index.width >= 1280 || index.height > 576
+        for (key, said, code, name) in [
+            (kCVImageBufferColorPrimariesKey, kCMFormatDescriptionExtension_ColorPrimaries, index.primaries, CVColorPrimariesGetStringForIntegerCodePoint),
+            (kCVImageBufferTransferFunctionKey, kCMFormatDescriptionExtension_TransferFunction, index.transfer, CVTransferFunctionGetStringForIntegerCodePoint),
+            (kCVImageBufferYCbCrMatrixKey, kCMFormatDescriptionExtension_YCbCrMatrix, index.matrix, CVYCbCrMatrixGetStringForIntegerCodePoint),
+        ] as [(CFString, CFString, Int, (Int32) -> Unmanaged<CFString>?)] where CMFormatDescriptionGetExtension(format, extensionKey: said) == nil {
+            let code = (1..<256).contains(code) && code != 2 ? code : large ? 1 : 0
+            if code > 0, let word = name(Int32(code))?.takeUnretainedValue() { CVBufferSetAttachment(buffer, key, word, .shouldPropagate) }
         }
         let high = Self.high(buffer)
         var image = CIImage(cvPixelBuffer: buffer, options: high ? [.toneMapHDRtoSDR: true] : [:])
-        let w = CGFloat(min(wide, max(1, index.shownWidth))), h = (w * CGFloat(index.shownHeight) / CGFloat(index.shownWidth)).rounded()
+        let ratio = CGFloat(index.shownWidth) / CGFloat(index.shownHeight)
+        let w = min(CGFloat(wide), (image.extent.height * ratio).rounded()), h = (w / ratio).rounded()
         let scale = CGAffineTransform(scaleX: w / image.extent.width, y: h / image.extent.height)
         image = image.transformed(by: scale, highQualityDownsample: true)
-        guard h >= 1, let small = context.createCGImage(image, from: CGRect(x: 0, y: 0, width: w, height: h), format: .RGBA8, colorSpace: Self.space) else { throw Trouble.picture }
+        guard w >= 1, h >= 1, let small = context.createCGImage(image, from: CGRect(x: 0, y: 0, width: w, height: h), format: .RGBA8, colorSpace: Self.space) else { throw Trouble.picture }
         let out = NSMutableData()
         guard let to = CGImageDestinationCreateWithData(out, UTType.jpeg.identifier as CFString, 1, nil) else { throw Trouble.picture }
         CGImageDestinationAddImage(to, small, [kCGImageDestinationLossyCompressionQuality: 0.75] as CFDictionary)

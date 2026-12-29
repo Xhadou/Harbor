@@ -35,6 +35,15 @@ struct KeyCameraTests {
         #expect(try await decoder.picture(index.picture(3, of: file, guess: 4096)).dark)
     }
 
+    /// Some say "12 by 5" where others say 1920 by 800.
+    @Test func aShapeIsNotTakenForASize() async throws {
+        let file = try #require(FilmFile(path("shape.mkv"))), index = try await FilmIndex.read(file)
+        #expect(index.width == 480 && index.height == 202 && index.shownWidth == 12 && index.shownHeight == 5)
+        let p = try await KeyDecoder(index).picture(index.picture(0, of: file, guess: 4096))
+        let source = try #require(CGImageSourceCreateWithData(p.jpeg as CFData, nil)), image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        #expect(image.width == 480 && image.height == 200)
+    }
+
     @Test func aFileWithoutAnIndexIsSaidToBeOne() async throws {
         let file = try #require(FilmFile(path("pieces.mp4")))
         await #expect(throws: FilmIndex.Failure.self) { try await FilmIndex.read(file) }

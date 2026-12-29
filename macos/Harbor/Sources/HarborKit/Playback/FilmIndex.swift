@@ -26,7 +26,7 @@ public struct FilmIndex: Sendable, Equatable {
     /// avcC, hvcC or av1C.
     public internal(set) var setup: [UInt8] = []
     public internal(set) var width = 0, height = 0
-    /// What it is shown as, where its dots aren't square.
+    /// The shape it is shown in, which only their ratio tells: some files give a size there, others "12 by 5".
     public internal(set) var shownWidth = 0, shownHeight = 0
     /// Code points of ISO 23091-2; 2 where the file says nothing.
     public internal(set) var primaries = 2, transfer = 2, matrix = 2
@@ -52,7 +52,7 @@ public struct FilmIndex: Sendable, Equatable {
             else if head.count > 12, ["ftyp", "moov", "free", "skip", "mdat", "wide"].contains(word(head, 4)) { try await MP4.read(file, head) }
             else { throw Failure.unknown }
         index.keys.sort { $0.seconds < $1.seconds }
-        if index.shownWidth <= 0 || index.shownHeight <= 0 { (index.shownWidth, index.shownHeight) = (index.width, index.height) }
+        if index.shownWidth <= 0 || index.shownHeight <= 0 || !(0.2...6).contains(Double(index.shownWidth) / Double(index.shownHeight)) { (index.shownWidth, index.shownHeight) = (index.width, index.height) }
         guard !index.keys.isEmpty, !index.setup.isEmpty, index.width > 0, index.height > 0 else { throw Failure.unsupported("no index") }
         return index
     }
@@ -175,14 +175,12 @@ private enum Matroska {
             case 0x86: name = String(decoding: b[e.from..<end].prefix { $0 != 0 }, as: UTF8.self)
             case 0x63A2: found.setup = Array(b[e.from..<end])
             case 0xE0:
-                var unit = 0
                 each(b, e.from, end) { e, end in
                     switch e.id {
                     case 0xB0: found.width = number(b, e, end)
                     case 0xBA: found.height = number(b, e, end)
                     case 0x54B0: found.shownWidth = number(b, e, end)
                     case 0x54BA: found.shownHeight = number(b, e, end)
-                    case 0x54B2: unit = number(b, e, end)
                     case 0x55B0:
                         each(b, e.from, end) { e, end in
                             switch e.id {
@@ -195,8 +193,6 @@ private enum Matroska {
                     default: break
                     }
                 }
-                // Centimetres and shapes are of no use here.
-                if unit == 1 || unit == 2 || unit == 4 { (found.shownWidth, found.shownHeight) = (0, 0) }
             case 0x6D80:
                 each(b, e.from, end) { e, end in
                     guard e.id == 0x6240 else { return }
