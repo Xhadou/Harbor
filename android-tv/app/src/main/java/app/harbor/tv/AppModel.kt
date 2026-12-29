@@ -14,6 +14,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.booleanOrNull
@@ -88,6 +89,9 @@ private const val ACCOUNT_LOOKS = 9
 
 /** How long Movies and Shows wait with the rest of the page for the profile's addons, whose rows come first. */
 private const val ADDONS_WAIT_MS = 4_000L
+
+/** How long a press on an anime card waits for the card's Kitsu entry. */
+private const val KITSU_WAIT_MS = 6_000L
 
 /** How long Continue Watching waits for the shows it doesn't know yet, before it is shown without them. */
 private const val PAGES_WAIT_MS = 3_000L
@@ -420,9 +424,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private var addons: List<Addon> = emptyList()
     /** The shelf [addons] were read from ([AddonShelf.id]); null until this profile's are read. */
-    private var addonsOf: String? = null
+    private var addonsOf by mutableStateOf<String?>(null)
     /** The addons can't be read, or not soon: Movies and Shows go on without them. */
-    private var addonsLate = false
+    private var addonsLate by mutableStateOf(false)
 
     /** Addons read from `shelf`: in use at once, where that is still the profile's. */
     private fun takeAddons(shelf: String, read: List<Addon>) {
@@ -1181,6 +1185,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     private var looks = 0
     private var looking: kotlinx.coroutines.Job? = null
+    private var homeLoading: kotlinx.coroutines.Job? = null
     /** A change that waits for the focus to leave its card. */
     private var homeOwes = false
 
@@ -1190,7 +1195,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * every third time and the Harbor account every ninth; nothing is drawn when neither changed.
      */
     fun lookAgain() {
-        if (screen != Screen.Home || introShowing || menu != null || looking?.isActive == true) return
+        if (screen != Screen.Home || introShowing || menu != null || looking?.isActive == true || homeLoading?.isActive == true) return
         looks++
         if (homeShort) { loadHome(); return }
         if (!homeOwes && looks % LIBRARY_LOOKS != 0) return
@@ -1234,7 +1239,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // The profile was signed in to another Stremio account, here or on another device.
         if (addonsOf != null && addonsOf != addonShelf()?.id) { forgetAddons(); load(place) }
         if (kid) return loadKidHome()
-        viewModelScope.launch {
+        homeLoading = viewModelScope.launch {
             // Parsed off the main thread: these land while the opening is still moving.
             if (key != null) withContext(Dispatchers.Default) { carryIntoStremio(key) }
             val of = libraryOwner()
@@ -1274,7 +1279,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     private fun loadKidHome() {
         val owner = active?.syncId
-        viewModelScope.launch {
+        homeLoading = viewModelScope.launch {
             val lib = async { readLibrary() }
             val add = launch { readAddons() }
             val shelves = async(Dispatchers.Default) { kidPages(tmdbKey()) }
@@ -1764,12 +1769,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return vault.sealedSetting(from, field)
     }
 
-    /** The Kitsu entry of each MyAnimeList id asked for here; one that failed is asked again. */
-    private val kitsuAsked = HashMap<Long, kotlinx.coroutines.Deferred<Long?>>()
+    /** The Kitsu entry of each other list's asked for here; one that failed is asked again. */
+    private val kitsuAsked = HashMap<Anime.Entry, kotlinx.coroutines.Deferred<Long?>>()
     private var cardAhead: kotlinx.coroutines.Job? = null
 
-    private fun kitsuFor(mal: Long) = kitsuAsked.getOrPut(mal) {
-        viewModelScope.async { Anime.kitsuOf(mal).also { if (it == null) kitsuAsked.remove(mal) } }
+    private fun kitsuFor(e: Anime.Entry) = kitsuAsked.getOrPut(e) {
+        viewModelScope.async { Anime.kitsuOf(e).also { if (it == null) kitsuAsked.remove(e) } }
     }
 
     /**
@@ -1778,20 +1783,57 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     fun cardFocused(id: String) {
         cardAhead?.cancel()
-        val mal = id.removePrefix("mal:").takeIf { id.startsWith("mal:") }?.toLongOrNull() ?: return
-        cardAhead = viewModelScope.launch { kotlinx.coroutines.delay(400); kitsuFor(mal) }
+        val entry = Anime.entryOf(id) ?: return
+        cardAhead = viewModelScope.launch { kotlinx.coroutines.delay(400); kitsuFor(entry) }
     }
 
+    /** Why the open title's page has nothing on it: nobody has details for it, or they couldn't be loaded. */
+    data class TitleTrouble(val id: String, val unknown: Boolean)
+    var titleTrouble by mutableStateOf<TitleTrouble?>(null)
+        private set
+    /** The page is asked for again, from its note. */
+    var titleTrying by mutableStateOf(false)
+        private set
+    private var opening: kotlinx.coroutines.Job? = null
+
+    /**
+     * Opens a title's page. An anime card of MyAnimeList's or AniList's opens as its Kitsu entry,
+     * which anime-kitsu and the addons know; one without opens as it is, for an addon that has it.
+     */
     fun openDetail(d: Screen.Detail) {
-        // An anime card from MyAnimeList opens as its Kitsu entry, which anime-kitsu and the addons know.
-        Regex("^mal:(\\d+)$").find(d.id)?.let { m ->
-            viewModelScope.launch {
-                val kitsu = kitsuFor(m.groupValues[1].toLong()).await()
-                if (kitsu == null) { android.util.Log.w("HarborTV", "anime ${d.id} has no Kitsu entry"); return@launch }
-                openDetail(d.copy(id = "kitsu:$kitsu"))
-            }
-            return
+        opening?.cancel()
+        if (Anime.entryOf(d.id) == null) return showDetail(d)
+        val from = stack.lastOrNull()
+        opening = viewModelScope.launch {
+            val found = onKitsu(d)
+            if (stack.lastOrNull() == from) showDetail(found)
         }
+    }
+
+    private suspend fun onKitsu(d: Screen.Detail): Screen.Detail {
+        val entry = Anime.entryOf(d.id) ?: return d
+        val kitsu = kotlinx.coroutines.withTimeoutOrNull(KITSU_WAIT_MS) { kitsuFor(entry).await() }
+        return if (kitsu == null) d else d.copy(id = "kitsu:$kitsu")
+    }
+
+    /** "Try again" on a title's page that has nothing on it. */
+    fun openDetailAgain() {
+        val d = stack.lastOrNull() as? Screen.Detail ?: return
+        if (titleTrying) return
+        titleTrying = true
+        viewModelScope.launch {
+            val found = onKitsu(d)
+            if (stack.lastOrNull() == d) {
+                if (found != d) stack[stack.lastIndex] = found
+                loadDetail(found).join()
+            }
+            titleTrying = false
+        }
+    }
+
+    private fun showDetail(d: Screen.Detail) {
+        titleTrouble = null
+        titleTrying = false
         meta = null
         extras = null
         refreshWatched()
@@ -1803,25 +1845,35 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         relatedReturn.keys.retainAll(open)
         push(d)
         refreshInLibrary()
-        viewModelScope.launch {
-            val key = withContext(Dispatchers.Default) { tmdbKey() }
-            // More Like This hands over TMDB ids; Cinemeta serves the page by its IMDb id.
-            val id = if (key != null && d.id.startsWith("tmdb:")) runCatching { Tmdb.imdbId(key, d.id) }.getOrNull() ?: d.id else d.id
-            runCatching { Stremio.meta(addons, d.type, id, d.name) }
-                .onSuccess {
-                    if ((stack.lastOrNull() as? Screen.Detail)?.id != d.id) return@onSuccess
-                    meta = it; pages[d.id] = Page(it, null); refreshWatched(); refreshInLibrary()
-                    if (isAnime(it.id, it.genres)) learnAnime(it)
-                    loadScores(it, kid)
-                    if (key == null) return@onSuccess
-                    val safeOn = if (kid) today() else null
-                    val more = runCatching { Tmdb.extras(key, it, macString("region")?.takeIf { r -> r.length == 2 } ?: "US", safeOn) }
-                        .onFailure { e -> android.util.Log.w("HarborTV", "tmdb extras failed: ${e.javaClass.simpleName}") }
-                        .getOrNull()
-                    if (more != null && meta?.id == it.id) { extras = more; pages[d.id] = Page(it, more) }
-                }
-                .onFailure { android.util.Log.w("HarborTV", "meta ${d.type}/${d.id} failed: $it") }
+        loadDetail(d)
+    }
+
+    private fun loadDetail(d: Screen.Detail) = viewModelScope.launch {
+        val key = withContext(Dispatchers.Default) { tmdbKey() }
+        // Opened as the app starts, a title only an addon knows waits for the addons to be read.
+        if (!d.id.startsWith("tt") && addonsOf == null) kotlinx.coroutines.withTimeoutOrNull(ADDONS_WAIT_MS) {
+            androidx.compose.runtime.snapshotFlow { addonsOf != null || addonsLate }.first { it }
         }
+        // More Like This hands over TMDB ids; Cinemeta serves the page by its IMDb id.
+        val id = if (key != null && d.id.startsWith("tmdb:")) runCatching { Tmdb.imdbId(key, d.id) }.getOrNull() ?: d.id else d.id
+        runCatching { Stremio.meta(addons, d.type, id, d.name) }
+            .onSuccess {
+                if ((stack.lastOrNull() as? Screen.Detail)?.id != d.id) return@onSuccess
+                titleTrouble = null
+                meta = it; pages[d.id] = Page(it, null); refreshWatched(); refreshInLibrary()
+                if (isAnime(it.id, it.genres)) learnAnime(it)
+                loadScores(it, kid)
+                if (key == null) return@onSuccess
+                val safeOn = if (kid) today() else null
+                val more = runCatching { Tmdb.extras(key, it, macString("region")?.takeIf { r -> r.length == 2 } ?: "US", safeOn) }
+                    .onFailure { e -> android.util.Log.w("HarborTV", "tmdb extras failed: ${e.javaClass.simpleName}") }
+                    .getOrNull()
+                if (more != null && meta?.id == it.id) { extras = more; pages[d.id] = Page(it, more) }
+            }
+            .onFailure {
+                android.util.Log.w("HarborTV", "meta ${d.type}/${d.id} failed: ${it.javaClass.simpleName}")
+                if ((stack.lastOrNull() as? Screen.Detail)?.id == d.id && meta == null) titleTrouble = TitleTrouble(d.id, unknown = it is NoDetails)
+            }
     }
 
     private val sourceMemory = SourceMemory(prefs)

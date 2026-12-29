@@ -33,6 +33,12 @@ val Parser = Json {
     explicitNulls = false
 }
 
+/** A server that answered, but not with what was asked for. */
+class HttpError(val code: Int) : IllegalStateException("HTTP $code")
+
+/** Nobody asked has details for the title; anything else means that somebody couldn't be reached. */
+class NoDetails : IllegalStateException("no details")
+
 object Net {
     val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
@@ -41,7 +47,7 @@ object Net {
 
     suspend fun get(url: String): String = withContext(Dispatchers.IO) {
         client.newCall(Request.Builder().url(url).build()).execute().use {
-            check(it.isSuccessful) { "HTTP ${it.code}" }
+            if (!it.isSuccessful) throw HttpError(it.code)
             it.body!!.string()
         }
     }
@@ -439,11 +445,26 @@ data class Catalog(val type: String, val id: String, val name: String, val genre
 data class Addon(val base: String, val name: String, private val resources: List<Resource>, val catalogs: List<Catalog> = emptyList()) {
     data class Resource(val name: String, val types: List<String>?, val prefixes: List<String>?)
 
+    /** An addon that names no kind of id takes any. */
     fun serves(resource: String, type: String, id: String): Boolean = resources.any { r ->
         r.name == resource &&
             (r.types == null || type in r.types) &&
-            (r.prefixes == null || r.prefixes.any { id.startsWith(it) })
+            (r.prefixes.isNullOrEmpty() || r.prefixes.any { id.startsWith(it) })
     }
+}
+
+/** An addon's address without its manifest. What follows a "?" stays: it can be the addon's sign-in. */
+internal fun addonBase(transportUrl: String): String {
+    val url = transportUrl.trim().substringBefore('#')
+    val path = url.substringBefore('?')
+    val front = path.trimEnd('/').let { if (it.endsWith("/manifest.json", ignoreCase = true)) it.dropLast("/manifest.json".length) else it }.trimEnd('/')
+    return front + url.drop(path.length)
+}
+
+/** One of the paths of the addon at `base`, before its query. */
+internal fun addonUrl(base: String, path: String): String {
+    val front = base.substringBefore('?')
+    return "$front/$path${base.drop(front.length)}"
 }
 
 /** A library as Stremio had it; `mark` stays the same as long as nothing in it changes. */
@@ -742,7 +763,7 @@ object Stremio {
                 )
             }.getOrNull()
         }
-        Addon(url.removeSuffix("/manifest.json"), m["name"]?.jsonPrimitive?.contentOrNull ?: "Addon", resources, catalogs)
+        Addon(addonBase(url), m["name"]?.jsonPrimitive?.contentOrNull ?: "Addon", resources, catalogs)
     }.getOrNull()
 
     /** A catalog's path with its extras, as addons expect them ("top/genre=Sci-Fi&skip=50"). */
@@ -755,33 +776,36 @@ object Stremio {
     }
 
     suspend fun catalog(base: String, type: String, id: String): List<Meta> = withContext(Dispatchers.Default) {
-        (Parser.parseToJsonElement(Net.get("$base/catalog/$type/$id.json")).jsonObject["metas"] as? JsonArray).orEmpty().mapNotNull(::metaOf)
+        (Parser.parseToJsonElement(Net.get(addonUrl(base, "catalog/$type/$id.json"))).jsonObject["metas"] as? JsonArray).orEmpty().mapNotNull(::metaOf)
             .map { if (it.type.isEmpty()) it.copy(type = type) else it }
     }
 
-    /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. */
+    /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. Throws [NoDetails] when all answered and none has it. */
     // A long series' page is hundreds of episodes: never decoded on the thread that draws.
     suspend fun meta(addons: List<Addon>, type: String, id: String, name: String): Meta = withContext(Dispatchers.Default) {
         // A Kitsu id with no anime addon installed still has its page: anime-kitsu serves it.
         val bases = addons.filter { it.serves("meta", type, id) }.map { it.base } +
             listOfNotNull(Anime.KITSU_META.takeIf { id.startsWith("kitsu:") }) + CINEMETA
-        var last: Throwable? = null
+        var unreached: Throwable? = null
         for (base in bases) {
             try {
                 // Some addons answer an empty page for a title they don't know: the next one may.
-                val m = metaOf(Parser.parseToJsonElement(Net.get("$base/meta/$type/$id.json")).jsonObject["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
-                    ?: throw IllegalStateException("no page")
+                val m = metaOf(Parser.parseToJsonElement(Net.get(addonUrl(base, "meta/$type/$id.json"))).jsonObject["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
+                    ?: throw NoDetails()
                 return@withContext m.copy(id = m.id.ifEmpty { id }, type = m.type.ifEmpty { type })
-            } catch (e: Exception) { last = e }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { if (!saysNo(e)) unreached = e }
         }
         // Library ids like tmdb:movie:123 that no addon serves: find the same title in Cinemeta by name.
         if (id.startsWith("tmdb:") && name.isNotBlank()) {
             val q = java.net.URLEncoder.encode(name, "UTF-8").replace("+", "%20")
-            val hit = catalog(CINEMETA, type, "top/search=$q").firstOrNull { it.name.equals(name, ignoreCase = true) }
+            val hit = runCatching { catalog(CINEMETA, type, "top/search=$q") }.getOrElse { if (!saysNo(it)) unreached = it; emptyList() }.firstOrNull { it.name.equals(name, ignoreCase = true) }
             if (hit != null) return@withContext meta(emptyList(), type, hit.id, "")
         }
-        throw last ?: IllegalStateException("No meta")
+        throw unreached ?: NoDetails()
     }
+
+    /** An answer that the title isn't there, rather than none. */
+    internal fun saysNo(e: Throwable): Boolean = e is NoDetails || (e is HttpError && e.code in 400..499 && e.code != 408 && e.code != 429)
 
     /** Streams from every installed addon that serves this title, best first. */
     suspend fun streams(addons: List<Addon>, type: String, id: String, device: DeviceProfile, choice: SourceChoice = SourceChoice()): List<Stream> = withContext(Dispatchers.Default) {
@@ -789,7 +813,7 @@ object Stremio {
         addons.filter { it.serves("stream", type, id) }.map { addon ->
             async {
                 runCatching {
-                    Parser.parseToJsonElement(Net.get("${addon.base}/stream/$type/$id.json"))
+                    Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "stream/$type/$id.json")))
                         .jsonObject["streams"]!!.jsonArray.mapNotNull { it as? JsonObject }.map { o ->
                             Stream(
                                 name = (o.text("name") ?: addon.name).replace("\n", " "),
@@ -811,7 +835,7 @@ object Stremio {
         addons.filter { it.serves("subtitles", type, id) }.map { addon ->
             async {
                 runCatching {
-                    subtitlesIn(Parser.parseToJsonElement(Net.get("${addon.base}/subtitles/$type/$id.json")).jsonObject["subtitles"], addon.name)
+                    subtitlesIn(Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "subtitles/$type/$id.json"))).jsonObject["subtitles"], addon.name)
                 }.onFailure { android.util.Log.w("HarborTV", "subtitles from ${addon.name}: $it") }.getOrDefault(emptyList())
             }
         }.awaitAll().flatten().distinctBy { it.url }
