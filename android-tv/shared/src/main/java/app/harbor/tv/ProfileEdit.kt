@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import app.harbor.core.base.trKey
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -45,11 +46,11 @@ fun colourName(hex: String): String = PROFILE_COLOURS.firstOrNull { it.first.equ
 internal fun newSyncId(): String = "s_${java.util.UUID.randomUUID()}"
 
 private const val NAME_MAX = 32
-private const val KID_AGE = 7
+internal const val KID_AGE = 7
 
-private fun idOf(e: JsonElement) = (e as? JsonObject)?.get("syncId")?.let { it as? JsonPrimitive }?.contentOrNull
+internal fun idOf(e: JsonElement) = (e as? JsonObject)?.get("syncId")?.let { it as? JsonPrimitive }?.contentOrNull
 
-private fun live(e: JsonElement): Boolean {
+internal fun live(e: JsonElement): Boolean {
     val d = (e as? JsonObject)?.get("deletedAt") ?: return true
     return d is JsonNull
 }
@@ -155,3 +156,22 @@ internal fun removeProfile(value: JsonObject, syncId: String, active: String?, h
     }
     return next
 }
+
+/** The places a profile's PIN can hold back (lockable-tabs.ts), and what they are called. */
+val lockableTabs: List<Pair<String, String>> = listOf(
+    "discover" to trKey("Discover"), "movies" to trKey("Movies"), "shows" to trKey("Shows"), "sports" to trKey("Sports"),
+    "anime" to trKey("Anime"), "liveTv" to trKey("Live TV"), "calendar" to trKey("Calendar"), "library" to trKey("My Library"),
+    "addons" to trKey("Addons"),
+)
+
+/** Which places wait for the PIN. As the Mac writes it: every place named, or null when none does. */
+fun setLockedTabs(value: JsonObject, syncId: String, tabs: Set<String>, now: Long): JsonObject? = editOne(value, syncId, now) { p ->
+    if (tabs.isEmpty()) return@editOne mapOf("lockedTabs" to JsonNull)
+    // A place a newer build added stays as it was.
+    val kept = p["lockedTabs"] as? JsonObject ?: JsonObject(emptyMap())
+    mapOf("lockedTabs" to JsonObject(kept + lockableTabs.associate { (key, _) -> key to JsonPrimitive(key in tabs) }))
+}
+
+/** On the household's shared settings, or on its own. */
+fun setSettingsLinked(value: JsonObject, syncId: String, linked: Boolean, now: Long): JsonObject? =
+    editOne(value, syncId, now) { mapOf("settingsLinked" to JsonPrimitive(linked)) }
