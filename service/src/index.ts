@@ -17,6 +17,7 @@ import { bugReport, feedback } from "./reports";
 import { rankFile, uploadRankings } from "./rankings";
 import { ratings } from "./simkl";
 import { imdb, uploadImdb } from "./imdb";
+import { limitLookups } from "./limits";
 import { setBlocked } from "./moderation";
 import { social } from "./social";
 import { push, state } from "./sync";
@@ -52,6 +53,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const post = request.method === "POST";
   try {
     if (path === "/health") return json({ ok: true });
+    await limitLookups(request, env, path);
     const file = request.method === "GET" ? content(path) : null;
     if (file) return file;
     if (request.method === "GET" && path.startsWith("/api/tvdb/v4/"))
