@@ -23,7 +23,7 @@ abstract class CopyBundled : DefaultTask() {
     /** The streaming services' marks, by the name `StreamingServices` gives them. */
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NAME_ONLY)
-    abstract val services: ConfigurableFileCollection
+    abstract val serviceMarks: ConfigurableFileCollection
 
     @get:OutputDirectory
     abstract val assets: DirectoryProperty
@@ -38,7 +38,7 @@ abstract class CopyBundled : DefaultTask() {
             duplicatesStrategy = DuplicatesStrategy.FAIL
             into("Strings") { from(strings) }
             into("Lists") { from(lists) }
-            into("Lists/services") { from(services) }
+            into("Lists/services") { from(serviceMarks) }
         }
     }
 }
@@ -64,7 +64,7 @@ val copyBundled = tasks.register<CopyBundled>("copyBundled") {
             "src/lib/providers/tmdb/brand-index-top.json",
         ).map { repo.resolve(it) },
     )
-    services.from(fileTree(repo.resolve("public/services")) { include("*.svg", "hidive.png", "kanopy.png") })
+    serviceMarks.from(fileTree(repo.resolve("public/services")) { include("*.svg", "hidive.png", "kanopy.png") })
 }
 
 androidComponents {
