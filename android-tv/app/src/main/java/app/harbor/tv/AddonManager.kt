@@ -188,6 +188,7 @@ class HarborShelf(private val vault: Vault, private val syncId: String) : AddonS
  */
 class AddonCollection(
     private val scope: CoroutineScope,
+    private val thisDevice: String,
     private val shelf: () -> AddonShelf?,
     private val applied: (List<Addon>) -> Unit,
 ) {
@@ -275,7 +276,7 @@ class AddonCollection(
                 say(done(next))
             }.onFailure {
                 failedAt = at
-                say((it as? Refused)?.message ?: if (on.stremio) "Stremio didn't take the change. Check the connection, then try again." else "Couldn't save the change. Check the connection, and that this TV is unlocked in Settings › Connections & keys.")
+                say((it as? Refused)?.message ?: if (on.stremio) "Stremio didn't take the change. Check the connection, then try again." else "Couldn't save the change. Check the connection, and that $thisDevice is unlocked in Settings › Connections & keys.")
             }
         }
     }

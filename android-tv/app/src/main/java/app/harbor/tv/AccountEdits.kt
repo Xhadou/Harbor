@@ -121,7 +121,7 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         // Others use the Stremio login this profile holds. It is sealed for the one taking it over
         // first: with the profile gone, nothing else on the account would hold it.
         if (model.vault.status() == VaultStatus.Locked) {
-            note = "Others use ${p.name}'s Stremio account. Unlock this TV first, so it can be passed on"
+            note = "Others use ${p.name}'s Stremio account. Unlock ${model.host.thisDevice} first, so it can be passed on"
             attempt++
             return
         }

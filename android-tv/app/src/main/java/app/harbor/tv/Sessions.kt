@@ -20,7 +20,7 @@ import kotlinx.serialization.json.put
  * one (the order this TV first saw sessions in what the server sent), an inactivity end only
  * when this TV really was idle that long; anything else is refused and marked so.
  */
-class Sessions(private val prefs: SharedPreferences, private val harbor: HarborAccount, private val appVersion: String) {
+class Sessions(private val prefs: SharedPreferences, private val harbor: HarborAccount, private val app: String, private val device: String) {
     private fun ownKey(account: String) = "session.$account"
     private fun orderKey(account: String) = "sessionOrder.$account"
 
@@ -125,7 +125,6 @@ class Sessions(private val prefs: SharedPreferences, private val harbor: HarborA
         }
     }
 
-    private val app get() = "Harbor TV $appVersion"
     private val os get() = "Android ${android.os.Build.VERSION.RELEASE}"
 
     private fun entry(own: Own, previous: JsonObject?, refused: Long?): JsonObject {
@@ -133,7 +132,7 @@ class Sessions(private val prefs: SharedPreferences, private val harbor: HarborA
         return buildJsonObject {
             put("id", own.id)
             // A name given on another device (Rename on the Mac lists only its own) is kept.
-            put("name", previous?.str("name")?.takeIf { it.isNotBlank() } ?: "Android TV")
+            put("name", previous?.str("name")?.takeIf { it.isNotBlank() } ?: device)
             put("app", app); put("os", os)
             put("signedInAt", own.signedInAt); put("lastSeen", now); put("updatedAt", now)
             put("endedBy", JsonNull); put("endedAt", JsonNull); put("endReason", JsonNull)

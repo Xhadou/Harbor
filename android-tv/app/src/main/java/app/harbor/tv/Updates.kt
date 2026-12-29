@@ -42,29 +42,25 @@ sealed interface UpdateStatus {
  * browser, which got Harbor onto it in the first place, gets the new version too.
  */
 
-internal val BY_HAND = UpdateStatus.Failed("This TV doesn't let Harbor update itself. Get the new version in the TV's web browser and install it from there.", byHand = true)
+internal fun byHand(host: AppHost) =
+    UpdateStatus.Failed("${host.thisDeviceFirst} doesn't let Harbor update itself. Get the new version in ${host.theDevice}'s web browser and install it from there.", byHand = true)
 
 /** After the browser was asked for: the address too, in case it didn't open or didn't download. */
-internal fun byHandAddress(opened: Boolean) =
-    UpdateStatus.Failed("In the TV's web browser, open github.com/Xhadou/Harbor/releases and install the newest Harbor TV .apk.", byHand = opened)
+internal fun byHandAddress(host: AppHost, opened: Boolean) =
+    UpdateStatus.Failed("In ${host.theDevice}'s web browser, open github.com/Xhadou/Harbor/releases and install the newest ${host.appName} .apk.", byHand = opened)
 
 /** What the card says of an install Android ended with `status`; `said` is Android's own reason. */
-internal fun afterInstall(status: Int, allowed: Boolean, said: String?): UpdateStatus = when {
+internal fun afterInstall(host: AppHost, status: Int, allowed: Boolean, said: String?): UpdateStatus = when {
     // Not allowed, a refusal may be the TV's own and not the person's: saying nothing would lead nowhere.
-    !allowed || status == PackageInstaller.STATUS_FAILURE_BLOCKED -> BY_HAND
+    !allowed || status == PackageInstaller.STATUS_FAILURE_BLOCKED -> byHand(host)
     status == PackageInstaller.STATUS_FAILURE_ABORTED -> UpdateStatus.Idle
     else -> UpdateStatus.Failed(said?.takeIf { it.isNotBlank() } ?: "Android didn't install the update.")
 }
 
-/**
- * TV builds are released on the fork as `tv-v1.2.3` with the APK attached. The Mac's updater only reads
- * `v1.2.3`, and upstream's release workflow only starts on `v*`, so neither picks these up.
- */
+/** Each app is released on the fork under tags of its own ([ReleaseChannel]), so none picks up another's. */
 object Updates {
     private const val API = "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=30"
-    private val TAG = Regex("^tv-v(\\d+)\\.(\\d+)\\.(\\d+)$")
     private val VERSION = Regex("^(\\d+)\\.(\\d+)\\.(\\d+)")
-    const val ACTION_STATUS = "app.harbor.tv.INSTALL_STATUS"
 
     fun currentVersion(context: Context): String =
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "0.0.0"
@@ -76,8 +72,8 @@ object Updates {
         return false
     }
 
-    /** The newest TV release above [current], or null. Parsed off the main thread. */
-    suspend fun latest(current: String): TvRelease? {
+    /** The app's newest release above [current], or null. Parsed off the main thread. */
+    suspend fun latest(channel: ReleaseChannel, current: String): TvRelease? {
         val now = parts(current) ?: return null
         val body = Net.get(API)
         return withContext(Dispatchers.Default) {
@@ -85,10 +81,10 @@ object Updates {
                 val o = el.jsonObject
                 if (o["draft"]?.jsonPrimitive?.booleanOrNull == true || o["prerelease"]?.jsonPrimitive?.booleanOrNull == true) return@mapNotNull null
                 val tag = o["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
-                val version = TAG.matchEntire(tag)?.groupValues?.drop(1)?.map { it.toInt() } ?: return@mapNotNull null
+                val version = channel.tag.matchEntire(tag)?.groupValues?.drop(1)?.map { it.toInt() } ?: return@mapNotNull null
                 if (!newer(version, now)) return@mapNotNull null
                 val apk = o["assets"]?.jsonArray?.map { it.jsonObject }
-                    ?.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull?.endsWith(".apk", true) == true } ?: return@mapNotNull null
+                    ?.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull?.let(channel.asset::matches) == true } ?: return@mapNotNull null
                 val url = apk["browser_download_url"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
                 version to TvRelease(
                     version = version.joinToString("."),
@@ -107,10 +103,10 @@ object Updates {
         return (bullets.ifEmpty { lines }).map { it.replace(Regex("\\*\\*|__|`"), "") }.take(3)
     }
 
-    suspend fun download(context: Context, release: TvRelease, onProgress: (Long, Long) -> Unit): File = withContext(Dispatchers.IO) {
+    suspend fun download(context: Context, channel: ReleaseChannel, release: TvRelease, onProgress: (Long, Long) -> Unit): File = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
-        val file = File(dir, "harbor-tv-${release.version}.apk")
+        val file = File(dir, "${channel.filePrefix}${release.version}.apk")
         Net.client.newCall(Request.Builder().url(release.apkUrl).build()).execute().use { res ->
             check(res.isSuccessful) { "HTTP ${res.code}" }
             val body = res.body!!
@@ -169,11 +165,11 @@ object Updates {
     }
 
     /**
-     * Hands the APK to Android's installer. The result comes back as an [ACTION_STATUS] broadcast that
+     * Hands the APK to Android's installer. The result comes back as an [ReleaseChannel.installAction] broadcast that
      * AppModel listens for. Not an activity intent: on Android 9 the installer is still on top when it
      * answers, so an activity intent stacked a second MainActivity with a fresh model over the first.
      */
-    fun install(context: Context, apk: File) {
+    fun install(context: Context, channel: ReleaseChannel, apk: File) {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         val id = installer.createSession(params)
@@ -189,7 +185,7 @@ object Updates {
             // it an update runs uncompiled until the TV's idle-time pass, which on a slow TV is
             // the difference between stalls of 0.3 s and of 0.08 s. Newer Androids want another format.
             if (Build.VERSION.SDK_INT in 28..30) dexMetadata(apk)?.let { write("base.dm", it.size.toLong(), it.inputStream()) }
-            val intent = Intent(ACTION_STATUS).setPackage(context.packageName)
+            val intent = Intent(channel.installAction).setPackage(context.packageName)
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
             session.commit(PendingIntent.getBroadcast(context, id, intent, flags).intentSender)
         }

@@ -6,7 +6,10 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -134,8 +137,8 @@ internal suspend fun retrySave(waitsMs: LongArray, stillWanted: () -> Boolean, a
 }
 
 @OptIn(DelicateCoroutinesApi::class)
-class AppModel(app: Application) : AndroidViewModel(app) {
-    private val prefs = app.getSharedPreferences("harbor", 0)
+class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
+    private val prefs = host.storage.preferences(app)
     val harbor = HarborAccount(prefs).also { it.finishSignOut() }
     private val owner = DeviceOwner(prefs).also { it.settle(harbor.accountId.takeIf { _ -> harbor.signedIn }) }
     /** The Stremio login typed on this TV and not sealed with a profile. */
@@ -157,7 +160,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val settingsNav = SettingsNav()
     /** How a phone answers what the TV asks for (a key, an address, a sign-in). */
     var handover: Handover = HarborHandover(Net.client, HARBOR_SERVICE)
-    private val sessions = Sessions(prefs, harbor, Updates.currentVersion(app))
+    private val sessions = Sessions(prefs, harbor, "${host.appName} ${Updates.currentVersion(app)}", host.deviceName)
     var vaultStatus by mutableStateOf(vault.status())
     /** The Stremio login Home uses: the profile's own from the vault, else the one typed on this TV. */
     private var activeKey by mutableStateOf(authKey)
@@ -174,7 +177,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Posters for the opening's wall, from the last Home that loaded, so it never waits on the network. */
     val introPosters: List<String> = prefs.getString("introPosters", null)?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
-    var introShowing by mutableStateOf(true)
+    var introShowing by mutableStateOf(host.hasIntro)
     var introSkipped by mutableStateOf(false)
     var introArrived by mutableStateOf(false)
 
@@ -261,7 +264,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         PlaceRows(viewModelScope, ask = { Stremio.catalog(it.base, typeOf(p)!!, it.id) }) { rows, busy, failed ->
             placeRows = placeRows + (p to rows)
             if (rows.isNotEmpty()) landed(p)
-            else if (!busy) landed(p, if (failed) "Couldn't load the titles. Check that this TV is online, then try again." else "There is nothing here right now.")
+            else if (!busy) landed(p, if (failed) "Couldn't load the titles. Check that ${host.thisDevice} is online, then try again." else "There is nothing here right now.")
         }
     }
 
@@ -536,7 +539,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         activeKey?.let { StremioShelf(it) } ?: active?.let { HarborShelf(vault, sourceOf(it)) }
 
     /** The active profile's addon collection, as Settings changes it; a change is in use at once. */
-    val addonCollection = AddonCollection(viewModelScope, shelf = ::addonShelf) { changed -> addonShelf()?.let { takeAddons(it.id, changed) } }
+    val addonCollection = AddonCollection(viewModelScope, host.thisDevice, shelf = ::addonShelf) { changed -> addonShelf()?.let { takeAddons(it.id, changed) } }
 
     /** Which sources come first and which are left out: this TV's choice. */
     private fun sourceChoice(): SourceChoice = tvSettings.sources.choice()
@@ -570,7 +573,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     init {
         poolForAnyone()
-        if (screen == Screen.HarborLogin) GlobalScope.launch { PlayNext.publish(getApplication(), emptyList()) }
+        if (screen == Screen.HarborLogin) host.publishContinue(emptyList())
         if (harbor.signedIn) refreshRoster()
         checkForUpdate()
         // The film that is on is seen out; anything else gives way to the sign-in at once.
@@ -597,10 +600,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** The TV's own home screen shows nothing of an account that isn't signed in. */
-    @OptIn(DelicateCoroutinesApi::class)
     private fun clearPlayNext() {
         continueReady = false
-        GlobalScope.launch { PlayNext.publish(getApplication(), emptyList()) }
+        host.publishContinue(emptyList())
     }
 
     private var startedOnce = false
@@ -854,7 +856,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         continueReady = false
         kidHero = emptyList()
         // The TV's home screen would offer the last grown-up's titles to a child.
-        if (p.kid) GlobalScope.launch { PlayNext.publish(getApplication(), emptyList()) }
+        if (p.kid) host.publishContinue(emptyList())
         val own = vault.stremioKey(sourceOf(p))
         activeKey = own ?: authKey
         vaultLogin = own != null
@@ -1010,7 +1012,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     val sealed = into != null && harbor.signedIn && login.user != null &&
                         runCatching { vault.writeStremio(into, login.authKey, login.user) }.getOrDefault(false)
                     if (forOwn != null && !sealed) {
-                        error = "Couldn't keep the sign-in with this profile. Check your connection, and that this TV is unlocked in Settings › Connections & keys."
+                        error = "Couldn't keep the sign-in with this profile. Check your connection, and that ${host.thisDevice} is unlocked in Settings › Connections & keys."
                         return@onSuccess
                     }
                     ownLoginFor = null
@@ -1057,10 +1059,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun checkForUpdate() {
+        val releases = host.releases ?: return
         viewModelScope.launch {
             // After the opening and the first screen have settled; the card is not worth a dropped frame.
             kotlinx.coroutines.delay(5_000)
-            runCatching { Updates.latest(version) }
+            runCatching { Updates.latest(releases, version) }
                 .onSuccess { r -> if (r != null && prefs.getString("updateLater", null) != r.version) update = r }
                 .onFailure { android.util.Log.w("HarborTV", "update check failed: $it") }
         }
@@ -1075,12 +1078,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Looks now, from Settings: a version put off with Later is offered again here. */
     fun checkUpdateNow() {
+        val releases = host.releases ?: return
         if (updateChecking) return
         // A failed look is over once another starts; otherwise its notice would outlive a check that worked.
         if (updateStatus is UpdateStatus.Failed) updateStatus = UpdateStatus.Idle
         updateChecking = true
         viewModelScope.launch {
-            runCatching { Updates.latest(version) }
+            runCatching { Updates.latest(releases, version) }
                 .onSuccess { r -> update = r; updateChecked = r == null }
                 .onFailure { updateStatus = UpdateStatus.Failed("Couldn't reach the update server. Check the connection, then try again.") }
             updateChecking = false
@@ -1106,7 +1110,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun updatePressed() {
         val r = update ?: return
         if ((updateStatus as? UpdateStatus.Failed)?.byHand == true) {
-            updateStatus = byHandAddress(Updates.openInBrowser(getApplication(), r))
+            updateStatus = byHandAddress(host, Updates.openInBrowser(getApplication(), r))
             return
         }
         startUpdate()
@@ -1124,6 +1128,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private fun startUpdate() {
         val r = update ?: return
+        val releases = host.releases ?: return
         val app = getApplication<Application>()
         if (updateStatus is UpdateStatus.Downloading || updateStatus is UpdateStatus.Installing) return
         if (!Updates.canInstall(app) && !installAsked) {
@@ -1133,13 +1138,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (!listening) {
             listening = true
             androidx.core.content.ContextCompat.registerReceiver(
-                app, installStatus, android.content.IntentFilter(Updates.ACTION_STATUS), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+                app, installStatus, android.content.IntentFilter(releases.installAction), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
             )
         }
         updateStatus = UpdateStatus.Downloading(0, r.apkBytes)
         viewModelScope.launch {
             val apk = runCatching {
-                Updates.download(app, r) { done, total ->
+                Updates.download(app, releases, r) { done, total ->
                     viewModelScope.launch { updateStatus = UpdateStatus.Downloading(done, total) }
                 }
             }.getOrElse {
@@ -1147,9 +1152,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             updateStatus = UpdateStatus.Installing
-            runCatching { withContext(Dispatchers.IO) { Updates.install(app, apk) } }.onFailure {
+            runCatching { withContext(Dispatchers.IO) { Updates.install(app, releases, apk) } }.onFailure {
                 android.util.Log.w("HarborTV", "install didn't start: $it")
-                updateStatus = afterInstall(android.content.pm.PackageInstaller.STATUS_FAILURE, Updates.canInstall(app), "Android couldn't start the install. Try again.")
+                updateStatus = afterInstall(host, android.content.pm.PackageInstaller.STATUS_FAILURE, Updates.canInstall(app), "Android couldn't start the install. Try again.")
             }
         }
     }
@@ -1164,11 +1169,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                     @Suppress("DEPRECATION")
                     val confirm = intent.getParcelableExtra<android.content.Intent>(android.content.Intent.EXTRA_INTENT)
-                    if (confirm == null || !Updates.opens(context, confirm)) updateStatus = BY_HAND
+                    if (confirm == null || !Updates.opens(context, confirm)) updateStatus = byHand(host)
                 }
                 android.content.pm.PackageInstaller.STATUS_SUCCESS -> Unit
                 else -> updateStatus = afterInstall(
-                    status, Updates.canInstall(context), intent.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE),
+                    host, status, Updates.canInstall(context), intent.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE),
                 )
             }
         }
@@ -2526,7 +2531,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             kotlinx.coroutines.delay(1_500)
             if (!continueReady) return@collectLatest
             val locked = kid || pinned
-            PlayNext.publish(getApplication(), if (locked) emptyList() else list)
+            host.publishContinue(if (locked) emptyList() else list)
         }
     }
 
@@ -2716,6 +2721,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             mine[id]?.on ?: if (theirs.any { it[id]?.on == true }) false else p.syncId == source
         }
         return Shelf(owns, p.syncId != source)
+    }
+
+    companion object {
+        /** How an app's activity makes its model. `host` is asked for once, with the model. */
+        fun factory(app: Application, host: () -> AppHost): ViewModelProvider.Factory =
+            viewModelFactory { initializer { AppModel(app, host()) } }
     }
 }
 
