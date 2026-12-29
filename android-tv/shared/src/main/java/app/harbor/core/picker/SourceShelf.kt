@@ -17,6 +17,7 @@ class SourceShelf(private val now: () -> Long = System::currentTimeMillis) {
     }
 
     /** Everything that would make the same search come out otherwise. */
+    @ConsistentCopyVisibility
     data class Terms internal constructor(
         private val question: SourceQuestion, private val addons: List<String>, private val ranks: List<String>, private val services: List<DebridSlug>,
         private val addonOrder: Boolean,
