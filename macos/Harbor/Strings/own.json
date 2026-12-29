@@ -12904,5 +12904,22 @@
     "es": "La película donde está tu dedo. Con datos móviles, solo se cargan mientras te desplazas.",
     "tr": "Parmağınızın olduğu yerdeki film. Mobil veride yalnızca siz kaydırırken yüklenir.",
     "vi": "Cảnh phim tại vị trí ngón tay của bạn. Khi dùng dữ liệu di động, hình chỉ được tải trong lúc bạn kéo."
-  }
+  },
+ "Kids": {
+   "ar": "الأطفال",
+   "zh": "儿童",
+   "fr": "Enfants",
+   "de": "Kinder",
+   "hi": "बच्चे",
+   "id": "Anak",
+   "it": "Bambini",
+   "ja": "キッズ",
+   "ko": "키즈",
+   "pl": "Dla dzieci",
+   "pt": "Infantil",
+   "ru": "Детям",
+   "es": "Infantil",
+   "tr": "Çocuk",
+   "vi": "Trẻ em"
+ }
 }
