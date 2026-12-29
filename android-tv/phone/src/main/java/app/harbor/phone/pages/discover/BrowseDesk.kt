@@ -7,10 +7,13 @@ import app.harbor.core.browse.CatalogueDesk
 import app.harbor.core.browse.DiscoverModel
 import app.harbor.core.browse.FeedModel
 import app.harbor.core.browse.GridModel
+import app.harbor.core.browse.PageRows
+import app.harbor.core.browse.StreamingService
 import app.harbor.core.browse.TitleGrid
 import app.harbor.core.home.HomeModel
 import app.harbor.core.data.BundledLists
 import app.harbor.phone.base.Feed
+import app.harbor.phone.base.PersonRef
 import app.harbor.phone.look.PlayShown
 import app.harbor.tv.Meta
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +37,7 @@ open class BrowseDesk {
     open suspend fun reloadHome() {}
     open fun continueWatching(): List<PlayShown> = emptyList()
     open fun resume(item: PlayShown) {}
+    open fun newEpisodes(): List<PlayShown> = emptyList()
     /** Discover's own rows of the day; null until a profile is in. */
     open fun discover(): FeedModel? = null
     open fun feed(feed: Feed): FeedModel? = null
@@ -48,6 +52,14 @@ open class BrowseDesk {
     }
     /** One page of a Trakt list by its path, as titles; for a folder's lists. */
     open suspend fun traktPage(path: String): List<Meta> = emptyList()
+
+    /** How the profile arranged "movies", "shows", "anime" or "discover". */
+    open fun pageRows(page: String): PageRows = PageRows()
+    /** The streaming services the profile ticked. */
+    open val services: List<StreamingService> get() = emptyList()
+    open suspend fun topPeople(): List<PersonRef> = emptyList()
+    /** Changes the `home` document. */
+    open fun arrangeHome(edit: (JsonObject) -> JsonObject) {}
 
     private val kept = HashMap<String, GridModel>()
 }
