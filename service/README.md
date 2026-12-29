@@ -80,6 +80,9 @@ that app when it is not the Mac's.
 
 ## Test
 
+`node test/run.mjs` runs every suite, each on a fresh local server and database (its header says how to
+add one); GitHub does the same after a change here. By hand, one at a time:
+
 ```sh
 npx wrangler d1 execute harbor-service --local --file schema.sql
 npx wrangler dev --port 8788 --var TOKEN_KEY:local-test-key &
