@@ -27,7 +27,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.core.library.PeopleFilter
+import app.harbor.core.library.PeopleManifest
 import app.harbor.core.library.PeopleBand
 import app.harbor.core.library.PeopleDepartment
 import app.harbor.core.library.PeopleState
@@ -50,6 +53,7 @@ import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.title.Field
 import app.harbor.phone.pages.title.LocalTitles
 import app.harbor.phone.pages.title.PortraitArt
+import java.util.Locale
 
 @Composable
 fun PeoplePage() {
@@ -59,15 +63,29 @@ fun PeoplePage() {
     val model = remember(desk) { desk.people(scope) }
     val state = model?.state?.collectAsState()?.value ?: PeopleState()
     var query by rememberSaveable { mutableStateOf("") }
+    var genre by rememberSaveable { mutableStateOf<String?>(null) }
+    var country by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(model) { model?.load() }
     val all = state.list?.people.orEmpty()
-    val shown = if (query.isBlank()) all else all.filter { query.trim() in it.name || it.name.contains(query.trim(), ignoreCase = true) }
+    val filter = PeopleFilter(query, genre, country)
+    val shown = filter(all)
+    fun clear() { query = ""; genre = null; country = null }
 
     PageFrame(
         tr("Top People"), spacing = 0.dp, again = { model?.load()?.join() },
         end = {
-            if (state.sources.size > 1) BarGroup {
-                MenuButton({ state.sources.map { s -> MenuItem.Deed(s.label, on = s == state.source) { model?.pick(s) } } }, tr("Filters"), Modifier.padding(13.dp)) { Symbol("list.bullet") }
+            BarGroup {
+                MenuButton({
+                    val lists = if (state.sources.size > 1) state.sources.map { s -> MenuItem.Deed(s.label, on = s == state.source) { model?.pick(s) } } + MenuItem.Line else emptyList()
+                    val genres = listOf(MenuItem.Deed(tr("Any genre"), on = genre == null) { genre = null }) +
+                        PeopleFilter.genres.map { g -> MenuItem.Deed(Words.current.text(g), on = g == genre) { genre = g } }
+                    val countries = listOf(MenuItem.Deed(tr("Any country"), on = country == null) { country = null }) +
+                        state.countries.map { c -> MenuItem.Deed(countryShown(c), on = c.id == country) { country = c.id } }
+                    lists + listOfNotNull(
+                        MenuItem.Sub(tr("Genre"), items = genres),
+                        if (state.countries.isEmpty()) null else MenuItem.Sub(tr("Country"), items = countries),
+                    )
+                }, tr("Filters"), Modifier.padding(13.dp)) { Symbol("line.3.horizontal.decrease") }
             }
         },
     ) {
@@ -91,7 +109,7 @@ fun PeoplePage() {
             state.failed -> item("failed") { Failed(Failure.Unreachable) { model?.load() } }
             state.list == null && model != null -> items(8, { "wait$it" }) { LineWaiting() }
             shown.isEmpty() -> item("none") {
-                Nothing("person.fill", tr("No people match these filters"), text = tr("Widen the department or country to see more."), action = if (query.isBlank()) null else tr("Clear filters")) { query = "" }
+                Nothing("person.fill", tr("No people match these filters"), text = tr("Widen the department or country to see more."), action = if (filter.isEmpty) null else tr("Clear filters")) { clear() }
             }
             else -> shown.groupBy { PeopleBand.of(it.rank) }.forEach { (band, people) ->
                 item("band ${band.name}") { Text(band.label, Modifier.padding(horizontal = Theme.inset).padding(top = 14.dp, bottom = 6.dp), style = Type.title3.bold) }
@@ -99,6 +117,11 @@ fun PeoplePage() {
             }
         }
     }
+}
+
+private fun countryShown(c: PeopleManifest.Country): String {
+    val language = Locale.forLanguageTag(Words.current.language)
+    return Locale("", c.id).getDisplayCountry(language).ifBlank { c.name }
 }
 
 @Composable
