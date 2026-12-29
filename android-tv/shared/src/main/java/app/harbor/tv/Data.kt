@@ -87,6 +87,13 @@ data class LibItem(
     val state: LibState? = null,
     /** Continue Watching has gone on to this episode: it is one to start, not a place that was saved. */
     val upNext: Boolean = false,
+    /** When the episode the card waits for comes (ISO); empty where nobody says, null where it waits for none. */
+    val airs: String? = null,
+    /** The episode's own picture, where Continue Watching found the episode. */
+    val still: String? = null,
+    val anime: Boolean = false,
+    /** The tracker it was left part-way at (`trakt`, `simkl`, `publicmetadb`), when its place is from there. */
+    val from: String? = null,
 ) {
     /** Watched share, 0..1, for the progress line under a card. */
     val progress: Float
@@ -368,6 +375,13 @@ object Tmdb {
     suspend fun imdbId(key: String, id: String): String? {
         val (kind, n) = Regex("^tmdb:(movie|tv):(\\d+)$").find(id)?.destructured ?: return null
         return json(key, "$kind/$n/external_ids")?.get("imdb_id")?.jsonPrimitive?.contentOrNull?.takeIf { it.startsWith("tt") }
+    }
+
+    /** Whether TMDB has all of a show's episodes in its first season; null where it can't be asked. */
+    suspend fun oneSeason(key: String, show: Long): Boolean? {
+        val all = json(key, "tv/$show")?.get("seasons").arr() ?: return null
+        val real = all.mapNotNull { it.obj() }.filter { (it.int("season_number") ?: 0) > 0 && (it.int("episode_count") ?: 0) > 0 }
+        return real.size == 1 && real[0].int("season_number") == 1
     }
 }
 

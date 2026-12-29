@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import app.harbor.core.base.tr
 import android.media.audiofx.DynamicsProcessing
 import android.os.Build
 import android.view.View
@@ -120,10 +121,10 @@ class SoundEffects(private val session: Int) {
  */
 class SleepTimer {
     sealed interface Mode { val label: String }
-    data object Off : Mode { override val label = "Off" }
+    data object Off : Mode { override val label get() = tr("Off") }
     data class Minutes(val minutes: Int, val endsAt: Long) : Mode { override val label = if (minutes % 60 == 0) "${minutes / 60} hr" else "$minutes min" }
     /** Episodes left to finish: 1 is this one. */
-    data class Episodes(val left: Int) : Mode { override val label = if (left > 1) "End of next episode" else "End of episode" }
+    data class Episodes(val left: Int) : Mode { override val label get() = if (left > 1) tr("End of next episode") else tr("End of episode") }
 
     var mode by mutableStateOf<Mode>(Off)
 

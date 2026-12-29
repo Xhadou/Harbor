@@ -35,6 +35,8 @@ data class TvProfile(
     val age: Int? = null,
     /** The places its sidebar leaves out until its PIN is typed (lockable-tabs.ts keys). */
     val lockedTabs: Set<String> = emptySet(),
+    /** On the shared settings: a change it makes reaches every other profile on them ([settingsSharers]). */
+    val settingsLinked: Boolean = true,
 ) {
     /** Avatars are bundled with the app, the same files the Mac uses. A profile still naming a
      *  removed one shows its initial, as the Mac does. */
@@ -384,6 +386,15 @@ class HarborAccount(private val prefs: SharedPreferences) {
 }
 
 /**
+ * The profiles a change made in `id`'s Settings is for: itself first, and with it every other one
+ * on the shared settings, unless it has its own.
+ */
+internal fun settingsSharers(profiles: List<TvProfile>, id: String): List<String> {
+    if (profiles.firstOrNull { it.syncId == id }?.settingsLinked != true) return listOf(id)
+    return listOf(id) + profiles.filter { it.settingsLinked && it.syncId != id }.map { it.syncId }
+}
+
+/**
  * Every document on the account from `fetch` (a base URL's `/sync/v1/state` docs): the roster
  * from `api`, the sections `isOwn` names from `ownSync`. One request when both are one server.
  */
@@ -419,6 +430,7 @@ internal fun parseRoster(v: kotlinx.serialization.json.JsonElement?): List<TvPro
             curfewMinutes = kid?.get("curfewMinutes")?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
             age = (kid?.get("age") as? JsonPrimitive)?.contentOrNull?.toIntOrNull(),
             lockedTabs = (o["lockedTabs"] as? JsonObject)?.filterValues { v -> (v as? JsonPrimitive)?.contentOrNull == "true" }?.keys?.toSet().orEmpty(),
+            settingsLinked = (o["settingsLinked"] as? JsonPrimitive)?.contentOrNull != "false",
         )
     }
 }
@@ -440,6 +452,7 @@ internal fun encodeRoster(list: List<TvProfile>): String = buildJsonArray {
             put("syncId", p.syncId); put("name", p.name); p.avatar?.let { put("avatar", it) }; put("color", p.color); put("isPrimary", p.isPrimary)
             p.shareWith?.let { put("shareStremioWith", it) }
             if (p.kid) put("kid", buildJsonObject { p.curfewMinutes?.let { put("curfewMinutes", it) }; p.age?.let { put("age", it) } })
+            if (!p.settingsLinked) put("settingsLinked", false)
             if (p.lockedTabs.isNotEmpty()) put("lockedTabs", buildJsonObject { p.lockedTabs.forEach { put(it, true) } })
         })
     }
