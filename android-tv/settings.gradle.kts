@@ -14,4 +14,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "HarborTV"
-include(":app", ":shared")
+include(":app", ":shared", ":words")
