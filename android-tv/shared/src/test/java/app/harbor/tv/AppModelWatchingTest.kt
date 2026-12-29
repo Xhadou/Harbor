@@ -18,6 +18,7 @@ import kotlinx.serialization.json.putJsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -155,6 +156,16 @@ class AppModelWatchingTest {
         assertTrue("and the tracker is told beside it", asks("api.trakt.tv"))
     }
 
+    @Test fun aMarkMadeByHandIsSentWhateverPlaybackSends() {
+        signedIn(PublicMetaDb.KEY, """{"apiKey":"k","validatedAt":1}""")
+        open()
+        settings.doc = together("publicmetadbScrobbleEnabled" to JsonPrimitive(false))
+        model.active = roster[0]
+        assertNull("nothing while playing", model.placeKeeper(play("tmdb:movie:5")))
+        model.setWatched("movie", "tmdb:movie:5", "A", null, null, null, true)
+        assertTrue(asks("publicmetadb.com"))
+    }
+
     /** Whether `host` was asked within a few seconds. */
     private fun asks(host: String): Boolean {
         val until = System.nanoTime() + 4_000_000_000
@@ -162,6 +173,17 @@ class AppModelWatchingTest {
             val line = asked.poll(until - System.nanoTime(), TimeUnit.NANOSECONDS) ?: return false
             if (host in line) return true
         }
+    }
+
+    // ---- the card's picture
+
+    @Test fun aCardForTheNextEpisodeShowsItsStill() {
+        open()
+        model.active = roster[0]
+        val card = LibItem("tt2", type = "series", still = "s", upNext = true)
+        assertEquals("s", model.continuePicture(card))
+        assertNull("one not out yet has none", model.continuePicture(card.copy(airs = "2099-01-01T00:00:00.000Z")))
+        assertNull(model.continuePicture(card.copy(upNext = false)))
     }
 
     private companion object { val PROXY = listOf("https.proxyHost", "https.proxyPort") }

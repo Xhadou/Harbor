@@ -2528,7 +2528,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             val pointOf = pointsOf(settings)
             val shelf = shelfFor(p)
             fun offCloud(id: String) = apart || !inCloud(id)
-            fun going(i: LibItem) = if (offCloud(i._id)) i.type == "movie" || !episodeDoneWith(i.state?.timeOffset ?: 0, i.state?.duration ?: 0, pointOf(i._id)) else i.inProgress(pointOf(i._id))
+            fun going(i: LibItem) = stillGoing(i, inCloud = !offCloud(i._id), pointOf(i._id))
             val waiting = if (apart && p != null) unsent.entries.filter { it.key.first == p.syncId }.map { it.value } else emptyList()
             val own = p?.let { withPlaces(vault.privateContinue(it.syncId, finished = ahead, point = pointOf), waiting, ahead, pointOf) }.orEmpty().filter { offCloud(it._id) }
             val cloud = if (apart) emptyList() else from.filter { i ->
@@ -2568,8 +2568,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return continueWatching.filter { it.anime == (kind == ContinueKind.Anime) }
     }
 
-    /** The episode's own picture for a card, where the profile prefers it (cwPreferEpisodeStill). One not out yet has none. */
-    fun continuePicture(item: LibItem): String? = item.still?.takeIf { item.airs == null && settingOn("cwPreferEpisodeStill", false) }
+    /** The episode's own picture for a card: the next episode's always, another's where the profile prefers it (cwPreferEpisodeStill). One not out yet has none. */
+    fun continuePicture(item: LibItem): String? = item.still?.takeIf { item.airs == null && (item.upNext || settingOn("cwPreferEpisodeStill", false)) }
 
     /** False for an episode that isn't out yet, where the profile waits for it (cwPlayUnreleased). */
     fun mayPlay(item: LibItem): Boolean {
@@ -2795,7 +2795,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val owner = trackOwner
         val cloud = !apart && id.startsWith("tt") && key != null
         val rules = ContinueRules.of(macSettings(), apart = settingOn("cwPerProfile", false))
-        if (profile != null && publicMeta.session(profile.syncId) != null && settingOn("publicmetadbScrobbleEnabled", true)) {
+        // Made by hand, a mark is told whenever the profile is connected; the switch is about playback.
+        if (profile != null && publicMeta.session(profile.syncId) != null) {
             val tt = open?.imdb_id
             @OptIn(DelicateCoroutinesApi::class)
             GlobalScope.launch { publicMeta.mark(profile.syncId, id, type, tt, if (episodic) listOf(season!! to episode!!) else emptyList(), on) }

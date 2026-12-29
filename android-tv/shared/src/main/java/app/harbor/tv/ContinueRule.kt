@@ -27,6 +27,10 @@ const val CW_EPISODE_DONE_RATIO = 0.92
 fun episodeDoneWith(timeOffset: Long, duration: Long, point: Double? = null): Boolean =
     duration > 0 && timeOffset.toDouble() / duration >= (point ?: CW_EPISODE_DONE_RATIO)
 
+/** Whether a title's place is still one to go on from, for its card; `inCloud` as Stremio's library has it, else as the profile's own list does. */
+internal fun stillGoing(i: LibItem, inCloud: Boolean, point: Double?): Boolean =
+    if (inCloud || i.type == "movie") i.inProgress(point) else !episodeDoneWith(i.state?.timeOffset ?: 0, i.state?.duration ?: 0, point)
+
 /** How long a show stays after its last episode was seen to the end (cw-resurface.ts). */
 private const val FINISHED_LATELY_MS = 45 * 86_400_000L
 
