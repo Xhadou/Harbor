@@ -137,3 +137,4 @@ macos/HarborNative/.build/
 
 # Written by scripts/mac-build.sh from what that build ships
 src/assets/licenses/mac-app.txt
+.kotlin/
