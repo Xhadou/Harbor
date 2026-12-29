@@ -832,7 +832,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     private fun today() = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
     private fun curfewOf(id: String) = CurfewRecord.read(prefs.getString("curfew.$id", null), today())
-    private fun saveCurfew(id: String, r: CurfewRecord) = prefs.edit().putString("curfew.$id", r.write()).apply()
+    private fun saveCurfew(id: String, r: CurfewRecord) = prefs.edit().putString("curfew.$id", r.write(prefs.getString("curfew.$id", null))).apply()
 
     fun timeUp(p: TvProfile? = active): Boolean = p != null && p.kid && curfewReached(p.curfewMinutes, curfewOf(p.syncId))
 
