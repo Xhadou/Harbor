@@ -1,5 +1,6 @@
-// Writes the native Mac app's words, macos/Harbor/Strings/<language>.json, from the locale files
-// of the current app. Only keys the Swift code uses are written: tr("…") and trKey("…").
+// Writes the native apps' words, macos/Harbor/Strings/<language>.json, from the locale files
+// of the current app. Only keys the Swift and Android code use are written: tr("…") and trKey("…"),
+// and in Kotlin trCount("…", n).
 //
 //   node --import ./scripts/node-test-environment.mjs --experimental-loader ./scripts/node-test-loader.mjs scripts/native-strings.mjs [--check] [--golden]
 //
@@ -23,18 +24,18 @@ const out = path.join(root, "macos/Harbor/Strings");
 const codes = LANGUAGES.map((l) => l.code);
 const FORMS = ["one", "few", "many"];
 
-const swiftFiles = (dir) =>
+const filesUnder = (dir, end) =>
   readdirSync(dir).flatMap((name) => {
     const file = path.join(dir, name);
-    if (statSync(file).isDirectory()) return swiftFiles(file);
-    return file.endsWith(".swift") ? [file] : [];
+    if (statSync(file).isDirectory()) return filesUnder(file, end);
+    return file.endsWith(end) ? [file] : [];
   });
 
 const used = new Set();
 const interpolated = [];
 // The iPhone app reads the same tables.
 const sources = ["macos/Harbor/Sources", "ios/Sources/HarborPhone"].map((d) => path.join(root, d));
-for (const file of sources.filter((d) => existsSync(d)).flatMap(swiftFiles)) {
+for (const file of sources.filter((d) => existsSync(d)).flatMap((d) => filesUnder(d, ".swift"))) {
   const code = readFileSync(file, "utf8").replace(/^\s*\/\/.*$/gm, "");
   for (const m of code.matchAll(/\btr(?:Key)?\(\s*"((?:[^"\\]|\\.)*)"/g)) {
     if (m[1].includes("\\(")) interpolated.push(`${path.relative(root, file)}: ${m[1]}`);
@@ -45,6 +46,40 @@ for (const file of sources.filter((d) => existsSync(d)).flatMap(swiftFiles)) {
           .replace(/\\n/g, "\n")
           .replace(/\\(["\\])/g, "$1"),
       );
+  }
+}
+
+// The key a Kotlin literal stands for, or null when a `$name` or `${…}` template fills it in.
+const kotlinKey = (literal) => {
+  let template = false;
+  const key = literal.replace(/\\(u[0-9a-fA-F]{4}|.)|\$(?=[\p{L}_{`])/gu, (match, escape) => {
+    if (escape === undefined) {
+      template = true;
+      return match;
+    }
+    if (escape.length > 1) return String.fromCharCode(parseInt(escape.slice(1), 16));
+    return { t: "\t", b: "\b", n: "\n", r: "\r" }[escape] ?? escape;
+  });
+  return template ? null : key;
+};
+
+// The Android phone app and the code it shares with the TV. Their tests are left out.
+const kotlinSources = ["android-tv/phone/src", "android-tv/shared/src"]
+  .map((d) => path.join(root, d))
+  .filter((d) => existsSync(d))
+  .flatMap((d) =>
+    readdirSync(d)
+      .filter((set) => !/^(test|androidTest)/.test(set))
+      .flatMap((set) => filesUnder(path.join(d, set), ".kt")),
+  );
+for (const file of kotlinSources) {
+  // Only comments that begin their line: "image/*" opens none.
+  const code = readFileSync(file, "utf8").replace(/^[ \t]*(?:\/\*[\s\S]*?\*\/|\/\/.*$)/gm, "");
+  for (const m of code.matchAll(/\btr(?:Key|Count)?\(\s*"((?:[^"\\]|\\.)*)"("?)/g)) {
+    // A third quote is a raw string, which this does not read.
+    const key = m[2] && !m[1] ? null : kotlinKey(m[1]);
+    if (key === null) interpolated.push(`${path.relative(root, file)}: ${m[1]}`);
+    else used.add(key);
   }
 }
 
