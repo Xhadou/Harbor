@@ -62,20 +62,26 @@ async function get(
   throw new HttpError(502, "tvdb_unavailable");
 }
 
-async function cached(
-  request: Request,
-  make: (until: number) => Promise<Response>,
-): Promise<Response> {
+/** Like `get`, for the answers built here: null when TheTVDB has nothing (404), and any other error throws. */
+async function read<T>(env: Env, path: string, until: number): Promise<T | null> {
+  const { status, body } = await get(env, path, until);
+  if (status === 404) return null;
+  if (status !== 200) throw new HttpError(502, "tvdb_unavailable");
+  return body as T;
+}
+
+/** An answer to give; one that is `partial` is not kept, so the rest is asked for again. */
+type Made = { status?: number; body: unknown; partial?: boolean };
+
+async function cached(request: Request, make: (until: number) => Promise<Made>): Promise<Response> {
   const key = new Request(new URL(request.url).toString(), { method: "GET" });
   const hit = await caches.default.match(key);
   if (hit) return hit;
-  const response = await make(Date.now() + REQUEST_MS);
-  if (response.ok) {
-    const copy = new Response(response.body, response);
-    copy.headers.set("Cache-Control", `public, max-age=${TTL}`);
-    await caches.default.put(key, copy.clone());
-    return copy;
-  }
+  const { status, body, partial } = await make(Date.now() + REQUEST_MS);
+  const response = json(body, status);
+  if (!response.ok || partial) return response;
+  response.headers.set("Cache-Control", `public, max-age=${TTL}`);
+  await caches.default.put(key, response.clone());
   return response;
 }
 
@@ -83,10 +89,7 @@ async function cached(
 export async function passthrough(request: Request, env: Env, rest: string): Promise<Response> {
   if (!READ.test(rest)) throw new HttpError(404, "not_found");
   const url = new URL(request.url);
-  return cached(request, async (until) => {
-    const { status, body } = await get(env, `/${rest}${url.search}`, until);
-    return json(body, status);
-  });
+  return cached(request, (until) => get(env, `/${rest}${url.search}`, until));
 }
 
 async function seriesOf(env: Env, url: URL, until: number): Promise<number | null> {
@@ -94,15 +97,16 @@ async function seriesOf(env: Env, url: URL, until: number): Promise<number | nul
   if (Number.isInteger(series) && series > 0) return series;
   const imdb = url.searchParams.get("imdb") ?? "";
   if (!/^tt\d{5,10}$/.test(imdb)) return null;
-  const { body } = await get(env, `/search/remoteid/${imdb}`, until);
-  const hit = (
-    body as { data?: Array<{ series?: { id?: number }; episode?: { seriesId?: number } }> } | null
-  )?.data?.[0];
+  const found = await read<{
+    data?: Array<{ series?: { id?: number }; episode?: { seriesId?: number } }>;
+  }>(env, `/search/remoteid/${imdb}`, until);
+  const hit = found?.data?.[0];
   return hit?.series?.id ?? hit?.episode?.seriesId ?? null;
 }
 
 const SEASON_TYPES = new Set(["default", "official", "dvd", "absolute", "alternate", "regional"]);
 
+type Page = { data?: { episodes?: Episode[] }; links?: { next?: number | null } };
 type Episode = {
   seasonNumber?: number;
   number?: number;
@@ -118,21 +122,28 @@ export async function images(request: Request, env: Env): Promise<Response> {
     : "default";
   return cached(request, async (until) => {
     const id = await seriesOf(env, url, until);
-    if (!id) return json({ images: {} });
+    if (!id) return { body: { images: {} } };
     const map: Record<string, string> = {};
+    let partial = false;
     for (let page = 0; page < 6; page += 1) {
-      const { status, body } = await get(env, `/series/${id}/episodes/${type}?page=${page}`, until);
-      if (status !== 200) break;
-      const data = body as { data?: { episodes?: Episode[] }; links?: { next?: number | null } };
-      for (const e of data.data?.episodes ?? []) {
+      let data: Page | null;
+      try {
+        data = await read<Page>(env, `/series/${id}/episodes/${type}?page=${page}`, until);
+      } catch (e) {
+        // The pictures so far are worth having; with none, the app is told to ask again.
+        if (Object.keys(map).length === 0) throw e;
+        partial = true;
+        break;
+      }
+      for (const e of data?.data?.episodes ?? []) {
         if (!e.image || e.seasonNumber == null || e.number == null) continue;
         map[`s${e.seasonNumber}e${e.number}`] = e.image;
         if (e.seasonNumber !== 0 && e.absoluteNumber && e.absoluteNumber > 0)
           map[`abs${e.absoluteNumber}`] = e.image;
       }
-      if (data.links?.next == null) break;
+      if (data?.links?.next == null) break;
     }
-    return json({ images: map });
+    return { body: { images: map }, partial };
   });
 }
 
@@ -144,18 +155,16 @@ export async function artwork(request: Request, env: Env): Promise<Response> {
   return cached(request, async (until) => {
     const id = await seriesOf(env, url, until);
     const empty = { backgrounds: [], clearLogos: [], posters: [] };
-    if (!id) return json(empty);
-    const { status, body } = await get(env, `/series/${id}/artworks`, until);
-    if (status !== 200) return json(empty);
-    const list = ((body as { data?: { artworks?: Art[] } } | null)?.data?.artworks ?? []).filter(
-      (a) => a.image,
-    );
+    if (!id) return { body: empty };
+    const path = `/series/${id}/artworks`;
+    const body = await read<{ data?: { artworks?: Art[] } }>(env, path, until);
+    const list = (body?.data?.artworks ?? []).filter((a) => a.image);
     const pick = (type: number) =>
       list
         .filter((a) => a.type === type)
         .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
         .slice(0, 20)
         .map((a) => a.image as string);
-    return json({ backgrounds: pick(3), clearLogos: pick(23), posters: pick(2) });
+    return { body: { backgrounds: pick(3), clearLogos: pick(23), posters: pick(2) } };
   });
 }

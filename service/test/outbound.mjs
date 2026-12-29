@@ -94,7 +94,11 @@ const tvdb = async () => {
   ]);
   ok("a read hangs: 502 in 8 s", down(whole) && between(whole, 8, 8), whole);
   ok("a read stops half way: 502 in 8 s", down(half) && between(half, 8, 8), half);
-  ok("six slow pages of pictures: 502 in 12 s", down(pages) && between(pages, 12, 12), pages);
+  ok(
+    "six slow pages of pictures: those it has after 12 s",
+    pages.status === 200 && !!pages.body.images.s1e1 && between(pages, 12, 12),
+    pages,
+  );
   ok(
     "a slow read that has to sign in again: 502 in 12 s",
     down(again) && between(again, 12, 12),
@@ -103,11 +107,55 @@ const tvdb = async () => {
   ok("an answer that isn't JSON: 502", down(broken), broken);
 
   answers.set(`${TVDB}/series/3`, { body: { data: { id: 3 } } });
-  answers.set(`${TVDB}/series/4/episodes`, { body: page(null) });
+  answers.set(`${TVDB}/series/4/episodes`, {
+    body: { data: { episodes: [{ seasonNumber: 1, number: 2, image: "x" }] }, links: {} },
+  });
   r = await get("/api/tvdb/v4/series/3");
   ok("the half answer was not kept", r.status === 200 && r.body.data?.id === 3, r);
   r = await get("/api/tvdb/images?series=4");
-  ok("nor the pictures it had so far", r.status === 200 && !!r.body.images?.s1e1, r);
+  ok("nor the pictures it had so far", r.status === 200 && r.body.images?.s1e2 === "x", r);
+
+  // An error is not an answer; a 404 is.
+  answers.set(`${TVDB}/series/7/episodes/default?page=0`, { body: page(1) });
+  answers.set(`${TVDB}/series/7/episodes/default?page=1`, { status: 500 });
+  r = await get("/api/tvdb/images?series=7");
+  ok("an error on a later page: the pictures so far", r.status === 200 && r.body.images.s1e1, r);
+  answers.set(`${TVDB}/series/7/episodes/default?page=1`, {
+    body: { data: { episodes: [{ seasonNumber: 1, number: 2, image: "x" }] }, links: {} },
+  });
+  r = await get("/api/tvdb/images?series=7");
+  ok("which are not kept as all of them", r.body.images?.s1e1 && r.body.images.s1e2 === "x", r);
+
+  const art = { data: { artworks: [{ type: 3, image: "b" }] } };
+  const found = { data: [{ series: { id: 8 } }] };
+  const errors = [
+    ["an error on the first page", "/images?series=8", "series/8/episodes", page(null), "images"],
+    ["an error for the artwork", "/artwork?series=8", "series/8/artworks", art, "backgrounds"],
+    ["an error for an IMDb id", "/artwork?imdb=tt0000008", "search/remoteid", found, "backgrounds"],
+  ];
+  for (const [name, path, upstream, body, part] of errors)
+    for (const status of [500, 429]) {
+      const at = `/api/tvdb${path}${path.includes("?") ? "&" : "?"}n=${status}`;
+      answers.set(`${TVDB}/${upstream}`, { status });
+      const first = await get(at);
+      answers.set(`${TVDB}/${upstream}`, { body });
+      const next = await get(at);
+      const full = next.status === 200 && Object.keys(next.body[part]).length > 0;
+      ok(`${name} (${status}): 502, not kept`, down(first) && full, { first, next });
+    }
+  const nothing = [
+    ["no such show", "/images?series=9", "series/9/episodes", "images"],
+    ["a show without artwork", "/artwork?series=9", "series/9/artworks", "backgrounds"],
+    ["an IMDb id it doesn't know", "/images?imdb=tt0000009", "search/remoteid/tt0000009", "images"],
+  ];
+  for (const [name, path, upstream, part] of nothing) {
+    answers.set(`${TVDB}/${upstream}`, { status: 404 });
+    r = await get(`/api/tvdb${path}`);
+    const n = asked(`${TVDB}/${upstream}`);
+    await get(`/api/tvdb${path}`);
+    const empty = r.status === 200 && Object.keys(r.body[part]).length === 0;
+    ok(`${name}: empty, and kept`, empty && asked(`${TVDB}/${upstream}`) === n && n === 1, r);
+  }
 };
 
 // ------------------------------------------------------------------ Simkl
