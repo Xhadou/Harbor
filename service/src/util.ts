@@ -14,6 +14,8 @@ export interface Env {
   ANILIST_CLIENT_ID?: string;
   /** Local tests only (`--var COUNT_QUERIES:1`): answers carry how many D1 queries they cost. */
   COUNT_QUERIES?: string;
+  /** Local tests only (`--var TEST_UPSTREAM:http://127.0.0.1:<port>`): stands in for every other server. */
+  TEST_UPSTREAM?: string;
 }
 
 export const CORS = {
