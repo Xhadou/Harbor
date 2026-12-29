@@ -1,8 +1,122 @@
 package app.harbor.phone.pages.lists
 
+import app.harbor.phone.look.bold
+import app.harbor.phone.look.semibold
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
-import app.harbor.phone.pages.Placeholder
+import app.harbor.core.library.PeopleBand
+import app.harbor.core.library.PeopleDepartment
+import app.harbor.core.library.PeopleState
+import app.harbor.core.library.RankedPerson
+import app.harbor.phone.base.LocalWay
+import app.harbor.phone.base.Page
+import app.harbor.phone.base.PersonRef
+import app.harbor.phone.look.Failed
+import app.harbor.phone.look.Failure
+import app.harbor.phone.look.LineWaiting
+import app.harbor.phone.look.MenuButton
+import app.harbor.phone.look.MenuItem
+import app.harbor.phone.look.Nothing
+import app.harbor.phone.look.Symbol
+import app.harbor.phone.look.Theme
+import app.harbor.phone.look.Type
+import app.harbor.phone.look.press
+import app.harbor.phone.pages.BarGroup
+import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.title.Field
+import app.harbor.phone.pages.title.LocalTitles
+import app.harbor.phone.pages.title.PortraitArt
 
 @Composable
-fun PeoplePage() = Placeholder(tr("People"))
+fun PeoplePage() {
+    val desk = LocalTitles.current
+    val way = LocalWay.current
+    val scope = rememberCoroutineScope()
+    val model = remember(desk) { desk.people(scope) }
+    val state = model?.state?.collectAsState()?.value ?: PeopleState()
+    var query by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(model) { model?.load() }
+    val all = state.list?.people.orEmpty()
+    val shown = if (query.isBlank()) all else all.filter { query.trim() in it.name || it.name.contains(query.trim(), ignoreCase = true) }
+
+    PageFrame(
+        tr("Top People"), spacing = 0.dp, again = { model?.load()?.join() },
+        end = {
+            if (state.sources.size > 1) BarGroup {
+                MenuButton({ state.sources.map { s -> MenuItem.Deed(s.label, on = s == state.source) { model?.pick(s) } } }, tr("Filters"), Modifier.padding(13.dp)) { Symbol("list.bullet") }
+            }
+        },
+    ) {
+        item("top") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Field(query, tr("Search people"), { query = it })
+                Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).background(Theme.surface, Theme.cardShape).padding(2.dp)) {
+                    PeopleDepartment.entries.forEach { d ->
+                        val on = d == state.department
+                        Text(
+                            d.label,
+                            Modifier.weight(1f).semantics { selected = on }.press { model?.pick(d) }.background(if (on) Theme.elevated else Theme.surface, Theme.cardShape).heightIn(min = 48.dp).padding(vertical = 13.dp),
+                            if (on) Theme.ink else Theme.inkMuted, style = Type.footnote.semibold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                state.source?.let { Text(it.about, Modifier.padding(horizontal = Theme.inset).padding(bottom = 6.dp), Theme.inkMuted, style = Type.footnote) }
+            }
+        }
+        when {
+            state.failed -> item("failed") { Failed(Failure.Unreachable) { model?.load() } }
+            state.list == null && model != null -> items(8, { "wait$it" }) { LineWaiting() }
+            shown.isEmpty() -> item("none") {
+                Nothing("person.fill", tr("No people match these filters"), text = tr("Widen the department or country to see more."), action = if (query.isBlank()) null else tr("Clear filters")) { query = "" }
+            }
+            else -> shown.groupBy { PeopleBand.of(it.rank) }.forEach { (band, people) ->
+                item("band ${band.name}") { Text(band.label, Modifier.padding(horizontal = Theme.inset).padding(top = 14.dp, bottom = 6.dp), style = Type.title3.bold) }
+                items(people.size, { "person ${people[it].id}" }) { i -> Line(people[i]) { way.open(Page.Person(PersonRef(people[i].id.toLong(), people[i].name, people[i].photo)), "ranks|${people[i].id}") } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Line(p: RankedPerson, open: () -> Unit) {
+    Row(Modifier.fillMaxWidth().press(to = 0.98f, go = open).padding(horizontal = Theme.inset, vertical = 6.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+        Text("${p.rank}", Modifier.width(34.dp), Theme.inkMuted, style = Type.headline)
+        PortraitArt(p.name, p.photo, 60.dp)
+        Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
+            val moved = (p.movement as? RankedPerson.Movement.Moved)?.by?.takeIf { it != 0 }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(p.name, Modifier.weight(1f, fill = false), style = Type.body.semibold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (moved != null) {
+                    val said = if (moved > 0) tr("Up {n} spots this week", "n" to moved) else tr("Down {n} this week", "n" to -moved)
+                    Symbol(if (moved > 0) "arrow.up" else "arrow.down", size = 12.dp, tint = Theme.inkMuted, label = said)
+                    Text("${kotlin.math.abs(moved)}", color = Theme.inkMuted, style = Type.caption.semibold)
+                }
+            }
+            Text(if (p.knownFor.isEmpty()) p.department.one else p.knownFor.take(3).joinToString(", ") { it.name }, color = Theme.inkMuted, style = Type.subheadline, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
