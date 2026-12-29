@@ -32,6 +32,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(SCRIPTS))  # the Mac's script takes a neighbour of its own from there
 _spec = importlib.util.spec_from_file_location("mac_third_party", SCRIPTS / "mac-third-party.py")
 shared = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(shared)
