@@ -6,7 +6,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -16,7 +15,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.intOrNull
@@ -35,6 +33,12 @@ val Parser = Json {
     explicitNulls = false
 }
 
+/** A server that answered, but not with what was asked for. */
+class HttpError(val code: Int) : IllegalStateException("HTTP $code")
+
+/** Nobody asked has details for the title; anything else means that somebody couldn't be reached. */
+class NoDetails : IllegalStateException("no details")
+
 object Net {
     val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
@@ -43,7 +47,7 @@ object Net {
 
     suspend fun get(url: String): String = withContext(Dispatchers.IO) {
         client.newCall(Request.Builder().url(url).build()).execute().use {
-            check(it.isSuccessful) { "HTTP ${it.code}" }
+            if (!it.isSuccessful) throw HttpError(it.code)
             it.body!!.string()
         }
     }
@@ -56,7 +60,6 @@ object Net {
     }
 }
 
-@Serializable
 data class LibState(
     val timeOffset: Long = 0,
     val duration: Long = 0,
@@ -69,9 +72,10 @@ data class LibState(
     val watched: String? = null,
     /** When an episode or the film was last played (ISO), for new episodes since then. */
     val lastWatched: String? = null,
+    /** How far the last playback got, also once the saved place was cleared. */
+    val timeWatched: Long = 0,
 )
 
-@Serializable
 data class LibItem(
     val _id: String,
     val name: String = "",
@@ -81,6 +85,8 @@ data class LibItem(
     val temp: Boolean = false,
     val _mtime: String = "",
     val state: LibState? = null,
+    /** Continue Watching has gone on to this episode: it is one to start, not a place that was saved. */
+    val upNext: Boolean = false,
 ) {
     /** Watched share, 0..1, for the progress line under a card. */
     val progress: Float
@@ -99,7 +105,6 @@ data class LibItem(
         get() = isoMs(_mtime)
 }
 
-@Serializable
 data class Video(
     val id: String = "",
     val title: String? = null,
@@ -115,7 +120,6 @@ data class Video(
     val key: String get() = "$season:$episode"
 }
 
-@Serializable
 data class Meta(
     val id: String = "",
     val type: String = "",
@@ -367,7 +371,6 @@ object Tmdb {
     }
 }
 
-@Serializable
 data class TrailerStream(val ytId: String = "", val title: String? = null)
 
 data class Stream(
@@ -445,17 +448,35 @@ private fun subtitlesIn(list: JsonElement?, addon: String): List<AddonSubtitle> 
  * list of ids), so it can be a row. `genres`: the genre filter it takes, if any. `searchable`:
  * it can be asked for words.
  */
-class Catalog(val type: String, val id: String, val name: String, val genres: List<String>, val browsable: Boolean, val searchable: Boolean = false)
+data class Catalog(val type: String, val id: String, val name: String, val genres: List<String>, val browsable: Boolean, val searchable: Boolean = false)
 
-class Addon(val base: String, val name: String, private val resources: List<Resource>, val catalogs: List<Catalog> = emptyList()) {
-    class Resource(val name: String, val types: List<String>?, val prefixes: List<String>?)
+data class Addon(val base: String, val name: String, private val resources: List<Resource>, val catalogs: List<Catalog> = emptyList()) {
+    data class Resource(val name: String, val types: List<String>?, val prefixes: List<String>?)
 
+    /** An addon that names no kind of id takes any. */
     fun serves(resource: String, type: String, id: String): Boolean = resources.any { r ->
         r.name == resource &&
             (r.types == null || type in r.types) &&
-            (r.prefixes == null || r.prefixes.any { id.startsWith(it) })
+            (r.prefixes.isNullOrEmpty() || r.prefixes.any { id.startsWith(it) })
     }
 }
+
+/** An addon's address without its manifest. What follows a "?" stays: it can be the addon's sign-in. */
+internal fun addonBase(transportUrl: String): String {
+    val url = transportUrl.trim().substringBefore('#')
+    val path = url.substringBefore('?')
+    val front = path.trimEnd('/').let { if (it.endsWith("/manifest.json", ignoreCase = true)) it.dropLast("/manifest.json".length) else it }.trimEnd('/')
+    return front + url.drop(path.length)
+}
+
+/** One of the paths of the addon at `base`, before its query. */
+internal fun addonUrl(base: String, path: String): String {
+    val front = base.substringBefore('?')
+    return "$front/$path${base.drop(front.length)}"
+}
+
+/** A library as Stremio had it; `mark` stays the same as long as nothing in it changes. */
+class LibraryRead(val items: List<LibItem>, val mark: String)
 
 object Stremio {
     private const val API = "https://api.strem.io/api"
@@ -485,19 +506,29 @@ object Stremio {
     suspend fun user(authKey: String): JsonObject? =
         runCatching { call("getUser", buildJsonObject { put("authKey", authKey) }) as? JsonObject }.getOrNull()
 
-    suspend fun library(authKey: String): List<LibItem> {
-        val ids = call("datastoreMeta", buildJsonObject {
+    suspend fun library(authKey: String): List<LibItem> = library(authKey, null)!!.items
+
+    /** The library, or null when nothing in it changed since the one whose [LibraryRead.mark] is `seen`: that takes one short answer. */
+    suspend fun library(authKey: String, seen: String?): LibraryRead? = withContext(Dispatchers.Default) {
+        // Each title's id and when it last changed.
+        val stamps = call("datastoreMeta", buildJsonObject {
             put("authKey", authKey)
             put("collection", "libraryItem")
-        }).jsonArray.map { it.jsonArray[0].jsonPrimitive.content }
-        if (ids.isEmpty()) return emptyList()
+        }).jsonArray
+        val mark = "${stamps.size}:${stamps.toSet().hashCode()}"
+        if (mark == seen) return@withContext null
+        val ids = stamps.mapNotNull { s -> ((s as? JsonArray)?.firstOrNull() as? JsonPrimitive)?.contentOrNull }
+        LibraryRead(if (ids.isEmpty()) emptyList() else items(authKey, ids), mark)
+    }
+
+    private suspend fun items(authKey: String, ids: List<String>): List<LibItem> {
         val items = call("datastoreGet", buildJsonObject {
             put("authKey", authKey)
             put("collection", "libraryItem")
             put("ids", JsonArray(ids.map { JsonPrimitive(it) }))
             put("all", true)
         }).jsonArray
-        return items.mapNotNull { runCatching { Parser.decodeFromJsonElement<LibItem>(it) }.getOrNull() }
+        return items.mapNotNull(::libItemOf)
     }
 
     /**
@@ -742,7 +773,7 @@ object Stremio {
                 )
             }.getOrNull()
         }
-        Addon(url.removeSuffix("/manifest.json"), m["name"]?.jsonPrimitive?.contentOrNull ?: "Addon", resources, catalogs)
+        Addon(addonBase(url), m["name"]?.jsonPrimitive?.contentOrNull ?: "Addon", resources, catalogs)
     }.getOrNull()
 
     /** A catalog's path with its extras, as addons expect them ("top/genre=Sci-Fi&skip=50"). */
@@ -755,31 +786,36 @@ object Stremio {
     }
 
     suspend fun catalog(base: String, type: String, id: String): List<Meta> = withContext(Dispatchers.Default) {
-        Parser.parseToJsonElement(Net.get("$base/catalog/$type/$id.json")).jsonObject["metas"]
-            ?.jsonArray?.mapNotNull { runCatching { Parser.decodeFromJsonElement<Meta>(it) }.getOrNull() }
-            ?: emptyList()
+        (Parser.parseToJsonElement(Net.get(addonUrl(base, "catalog/$type/$id.json"))).jsonObject["metas"] as? JsonArray).orEmpty().mapNotNull(::metaOf)
+            .map { if (it.type.isEmpty()) it.copy(type = type) else it }
     }
 
-    /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. */
+    /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. Throws [NoDetails] when all answered and none has it. */
     // A long series' page is hundreds of episodes: never decoded on the thread that draws.
     suspend fun meta(addons: List<Addon>, type: String, id: String, name: String): Meta = withContext(Dispatchers.Default) {
         // A Kitsu id with no anime addon installed still has its page: anime-kitsu serves it.
         val bases = addons.filter { it.serves("meta", type, id) }.map { it.base } +
             listOfNotNull(Anime.KITSU_META.takeIf { id.startsWith("kitsu:") }) + CINEMETA
-        var last: Throwable? = null
+        var unreached: Throwable? = null
         for (base in bases) {
             try {
-                return@withContext Parser.decodeFromJsonElement<Meta>(Parser.parseToJsonElement(Net.get("$base/meta/$type/$id.json")).jsonObject["meta"]!!)
-            } catch (e: Exception) { last = e }
+                // Some addons answer an empty page for a title they don't know: the next one may.
+                val m = metaOf(Parser.parseToJsonElement(Net.get(addonUrl(base, "meta/$type/$id.json"))).jsonObject["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
+                    ?: throw NoDetails()
+                return@withContext m.copy(id = m.id.ifEmpty { id }, type = m.type.ifEmpty { type })
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { if (!saysNo(e)) unreached = e }
         }
         // Library ids like tmdb:movie:123 that no addon serves: find the same title in Cinemeta by name.
         if (id.startsWith("tmdb:") && name.isNotBlank()) {
             val q = java.net.URLEncoder.encode(name, "UTF-8").replace("+", "%20")
-            val hit = catalog(CINEMETA, type, "top/search=$q").firstOrNull { it.name.equals(name, ignoreCase = true) }
+            val hit = runCatching { catalog(CINEMETA, type, "top/search=$q") }.getOrElse { if (!saysNo(it)) unreached = it; emptyList() }.firstOrNull { it.name.equals(name, ignoreCase = true) }
             if (hit != null) return@withContext meta(emptyList(), type, hit.id, "")
         }
-        throw last ?: IllegalStateException("No meta")
+        throw unreached ?: NoDetails()
     }
+
+    /** An answer that the title isn't there, rather than none. */
+    internal fun saysNo(e: Throwable): Boolean = e is NoDetails || (e is HttpError && e.code in 400..499 && e.code != 408 && e.code != 429)
 
     /** Streams from every installed addon that serves this title, best first. */
     suspend fun streams(addons: List<Addon>, type: String, id: String, device: DeviceProfile, choice: SourceChoice = SourceChoice()): List<Stream> = withContext(Dispatchers.Default) {
@@ -787,16 +823,15 @@ object Stremio {
         addons.filter { it.serves("stream", type, id) }.map { addon ->
             async {
                 runCatching {
-                    Parser.parseToJsonElement(Net.get("${addon.base}/stream/$type/$id.json"))
-                        .jsonObject["streams"]!!.jsonArray.map { s ->
-                            val o = s.jsonObject
+                    Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "stream/$type/$id.json")))
+                        .jsonObject["streams"]!!.jsonArray.mapNotNull { it as? JsonObject }.map { o ->
                             Stream(
-                                name = (o["name"]?.jsonPrimitive?.contentOrNull ?: addon.name).replace("\n", " "),
-                                detail = (o["title"] ?: o["description"])?.jsonPrimitive?.contentOrNull.orEmpty().replace("\n", " · "),
-                                url = o["url"]?.jsonPrimitive?.contentOrNull,
-                                infoHash = o["infoHash"]?.jsonPrimitive?.contentOrNull,
+                                name = (o.text("name") ?: addon.name).replace("\n", " "),
+                                detail = (o.text("title") ?: o.text("description")).orEmpty().replace("\n", " · "),
+                                url = o.text("url"),
+                                infoHash = o.text("infoHash"),
                                 addon = addon.name,
-                                bingeGroup = (o["behaviorHints"] as? JsonObject)?.get("bingeGroup")?.jsonPrimitive?.contentOrNull,
+                                bingeGroup = (o["behaviorHints"] as? JsonObject)?.text("bingeGroup"),
                                 subtitles = subtitlesIn(o["subtitles"], addon.name),
                             )
                         }
@@ -810,21 +845,18 @@ object Stremio {
         addons.filter { it.serves("subtitles", type, id) }.map { addon ->
             async {
                 runCatching {
-                    subtitlesIn(Parser.parseToJsonElement(Net.get("${addon.base}/subtitles/$type/$id.json")).jsonObject["subtitles"], addon.name)
+                    subtitlesIn(Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "subtitles/$type/$id.json"))).jsonObject["subtitles"], addon.name)
                 }.onFailure { android.util.Log.w("HarborTV", "subtitles from ${addon.name}: $it") }.getOrDefault(emptyList())
             }
         }.awaitAll().flatten().distinctBy { it.url }
     }
 }
 
-// java.time needs API 26; minSdk is 24.
 private fun isoFormat(pattern: String) =
     java.text.SimpleDateFormat(pattern, java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
 
-fun isoMs(s: String): Long =
-    runCatching { isoFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").parse(s)!!.time }
-        .recoverCatching { isoFormat("yyyy-MM-dd'T'HH:mm:ss'Z'").parse(s)!!.time }
-        .getOrDefault(0L)
+/** 0 when it isn't a time. Read for every episode of every show followed, so without making a format each time. */
+fun isoMs(s: String): Long = runCatching { java.time.Instant.parse(s).toEpochMilli() }.getOrDefault(0L)
 
 fun isoOf(ms: Long): String = isoFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").format(java.util.Date(ms))
 

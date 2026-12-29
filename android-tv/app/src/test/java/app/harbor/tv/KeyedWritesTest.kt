@@ -317,4 +317,15 @@ class KeyedWritesTest {
         // The last place is still known once it is off the row.
         assertEquals(listOf("kitsu:1", "b", "a"), privatePlacesOf(w).map { it._id })
     }
+
+    @Test fun aFinishedEpisodeStaysWhereTheRowGoesOn() {
+        fun cw(id: String, type: String, share: Double, t: Long) = buildJsonObject {
+            put("id", id); put("type", type); put("name", id); put("videoId", "$id:1:1"); put("positionMs", (hour * share).toLong()); put("durationMs", hour); put("t", t)
+        }
+        var store: JsonElement? = null
+        for ((e, t) in listOf(cw("a", "series", 0.97, 30) to 30L, cw("b", "movie", 0.97, 20) to 20L, cw("c", "series", 0.98, 10) to 10L)) store = keyedWith(store, e["id"]!!.jsonPrimitive.content, t, e)
+        val w = JsonObject(mapOf("cw" to store!!, "dismissed" to keyedWith(null, "c", 11, buildJsonObject { put("t", 11) })))
+        assertEquals(emptyList<String>(), privateContinueOf(w) { null }.map { it._id })
+        assertEquals(listOf("a"), privateContinueOf(w, finished = true) { null }.map { it._id })
+    }
 }

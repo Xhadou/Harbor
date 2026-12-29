@@ -172,12 +172,53 @@ class SidebarTest {
         assertEquals("nothing to land on in an empty library", "rail", place())
         press(KeyEvent.KEYCODE_DPAD_UP)
         val at = words(focus())
-        instrumentation.runOnMainSync {
-            val saved = AppModel::class.java.getDeclaredField("saved\$delegate").apply { isAccessible = true }
-            @Suppress("UNCHECKED_CAST")
-            (saved.get(model) as androidx.compose.runtime.MutableState<List<Meta>>).value = films("Saved", 20).items
-        }
+        instrumentation.runOnMainSync { put("saved", films("Saved", 20).items) }
         SystemClock.sleep(700)
         assertEquals("rail" to at, place() to words(focus()))
+    }
+
+    /** A page that couldn't load, then did, as the model leaves them: nothing of its own comes in between. */
+    private fun movies(note: String?, vararg rows: Row) = instrumentation.runOnMainSync {
+        put("placeRows", mapOf(Place.Movies to rows.toList()))
+        put("placeNote", if (note == null) emptyMap() else mapOf(Place.Movies to note))
+    }
+
+    private fun put(name: String, value: Any) {
+        val field = AppModel::class.java.getDeclaredField("$name\$delegate").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        (field.get(model) as androidx.compose.runtime.MutableState<Any>).value = value
+    }
+
+    /** What the page asks for by itself is there, or has failed. */
+    private fun settled() {
+        var before = -1
+        until("Movies has loaded", 40_000) {
+            val now = model.placeRows[Place.Movies].orEmpty().size
+            (now == before && (now > 0 || model.placeNote[Place.Movies] != null)).also { before = now; SystemClock.sleep(2_500) }
+        }
+    }
+
+    @Test fun aPageThatCouldNotLoadTakesTheRemoteAndSoDoWhatComesInstead() {
+        go(Place.Movies)
+        settled()
+        movies("Couldn't load the titles.")
+        until("Try again has the focus") { place() == "page" && words(focus()) == "Try again" }
+        movies(null, films("Late", 12), films("Later", 12))
+        until("a card takes over from Try again") { place() == "page" && words(focus()) != "Try again" }
+        SystemClock.sleep(600)
+        assertEquals("page", place())
+    }
+
+    @Test fun aNoteOrTitlesThatComeLateDoNotCloseTheSidebar() {
+        go(Place.Movies)
+        settled()
+        repeat(12) { if (place() != "rail") press(KeyEvent.KEYCODE_DPAD_LEFT) }
+        assertEquals("rail", place())
+        movies("Couldn't load the titles.")
+        SystemClock.sleep(900)
+        assertEquals("with a note", "rail", place())
+        movies(null, films("Late", 12))
+        SystemClock.sleep(900)
+        assertEquals("with titles", "rail", place())
     }
 }

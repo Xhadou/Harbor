@@ -14,6 +14,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.booleanOrNull
@@ -62,10 +63,9 @@ sealed interface PinAsk {
 }
 
 /** A row of titles; [addon] names the addon whose catalog it is, for the profiles that show that. */
-class Row(val title: String, val items: List<Meta>, val addon: String? = null)
+data class Row(val title: String, val items: List<Meta>, val addon: String? = null)
 
-private class CatalogRow(val title: String, val base: String, val id: String, val addon: String)
-private const val CINEMETA_NAME = "Cinemeta"
+internal const val CINEMETA_NAME = "Cinemeta"
 private const val BECAUSE = "Because you watched "
 
 /** The rail's places. Home and the browse pages share one screen; the rail switches between them. */
@@ -83,8 +83,18 @@ private val CINEMETA_GENRES = mapOf(
     "series" to listOf("Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Mystery", "Romance", "Sci-Fi", "Sport", "Thriller", "War", "Western", "Reality-TV", "Talk-Show", "Game-Show"),
 )
 
-/** Addon catalogs shown as rows on Movies and Shows, at most. */
-private const val MAX_ADDON_ROWS = 8
+/** At which of Home's looks (MainActivity) the library is asked after, and at which the Harbor account is. */
+private const val LIBRARY_LOOKS = 3
+private const val ACCOUNT_LOOKS = 9
+
+/** How long Movies and Shows wait with the rest of the page for the profile's addons, whose rows come first. */
+private const val ADDONS_WAIT_MS = 4_000L
+
+/** How long a press on an anime card waits for the card's Kitsu entry. */
+private const val KITSU_WAIT_MS = 6_000L
+
+/** How long Continue Watching waits for the shows it doesn't know yet, before it is shown without them. */
+private const val PAGES_WAIT_MS = 3_000L
 
 /** Sources the player tries by itself after the first fails, before it gives up. */
 private const val MAX_FALLBACKS = 3
@@ -184,13 +194,26 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Per place: the card focus left from ("row/id") and the page's scroll, so Back returns to them. */
     val returnTo = mutableMapOf<Place, String>()
     val scrollOf = mutableMapOf<Place, Pair<Int, Int>>()
-    /** Movies' and Shows' rows, fetched the first time the page opens and kept for the session. */
+    /** The browse pages' rows, fetched the first time a page opens and kept for the session. */
     var placeRows by mutableStateOf<Map<Place, List<Row>>>(emptyMap())
         private set
 
-    /** Why a place has no rows, when it can't have any (Discover without a TMDB key). */
+    /** Why a place has no rows, when it can't have any (Discover without a TMDB key) or none came. */
     var placeNote by mutableStateOf<Map<Place, String>>(emptyMap())
         private set
+    /** Places asked for again from their note, while they are. */
+    var placeTrying by mutableStateOf<Set<Place>>(emptySet())
+        private set
+
+    /** Whether asking again can help the place: Discover needs a key first. */
+    fun canTryAgain(p: Place): Boolean = p != Place.Discover || hasTmdbKey()
+
+    /** The note's "Try again". The note stays until there is something in its place. */
+    fun tryAgain(p: Place) {
+        if (p in placeTrying) return
+        placeTrying = placeTrying + p
+        load(p)
+    }
 
     /** The profile whose PIN was typed for its locked places; they lock again when the profile changes. */
     private var unlockedFor by mutableStateOf<String?>(null)
@@ -210,27 +233,52 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // As on the Mac: Settings asks for the PIN, and the places it held back come with it.
         if (p == Place.Settings && locked && me != null) return push(Screen.Pin(me, PinAsk.Own { unlockedFor = me.syncId; go(p) }))
         place = p
-        if (p == Place.Discover) return discover()
-        if (p == Place.Anime) return anime()
-        val type = typeOf(p) ?: return
-        if (placeRows.containsKey(p)) return
-        placeRows = placeRows + (p to emptyList())
-        val owner = active
-        viewModelScope.launch {
-            val cinemeta = listOf("Popular" to "top", "Top rated" to "imdbRating").map { (t, id) -> CatalogRow(t, Stremio.CINEMETA, id, CINEMETA_NAME) }
-            val genres = PLACE_GENRES.map { CatalogRow(it, Stremio.CINEMETA, Stremio.catalogPath("top", it), CINEMETA_NAME) }
-            val catalogs = cinemeta + addonCatalogs(type) + genres
-            // Every row at once; each lands as it arrives, in the page's order.
-            val loaded = catalogs.map { c ->
-                async(Dispatchers.Default) { Row(c.title, runCatching { Stremio.catalog(c.base, type, c.id) }.getOrDefault(emptyList()), c.addon) }
+        if (p !in placeTrying) placeNote = placeNote - p
+        load(p)
+    }
+
+    private fun load(p: Place) {
+        when (p) {
+            Place.Discover -> discover()
+            Place.Anime -> anime()
+            // Its old place on the page means nothing once the rows are in another order.
+            Place.Movies, Place.Shows -> {
+                if (shelfRows.getValue(p).follow(rowsOf(p), onScreen = false)) { returnTo.remove(p); scrollOf.remove(p) }
+                val me = active?.syncId
+                if (addonsOf == null && !addonsLate) viewModelScope.launch {
+                    kotlinx.coroutines.delay(ADDONS_WAIT_MS)
+                    if (active?.syncId == me) goOnWithoutAddons()
+                }
             }
-            val done = arrayOfNulls<Row>(loaded.size)
-            loaded.forEachIndexed { i, d ->
-                done[i] = d.await()
-                if (active != owner) return@launch
-                placeRows = placeRows + (p to done.filterNotNull().filter { it.items.isNotEmpty() }.distinctBy { it.title })
-            }
+            else -> return
         }
+    }
+
+    private val shelfRows = listOf(Place.Movies, Place.Shows).associateWith { p ->
+        PlaceRows(viewModelScope, ask = { Stremio.catalog(it.base, typeOf(p)!!, it.id) }) { rows, busy, failed ->
+            placeRows = placeRows + (p to rows)
+            if (rows.isNotEmpty()) landed(p)
+            else if (!busy) landed(p, if (failed) "Couldn't load the titles. Check that this TV is online, then try again." else "There is nothing here right now.")
+        }
+    }
+
+    /** The place has its rows, or the `note` on why it has none. */
+    private fun landed(p: Place, note: String? = null) {
+        placeNote = if (note == null) placeNote - p else placeNote + (p to note)
+        placeTrying = placeTrying - p
+    }
+
+    /** The rows of Movies or Shows in the page's order. Until the addons are read, the ones above theirs. */
+    private fun rowsOf(p: Place): List<CatalogRow> {
+        val top = listOf("Popular" to "top", "Top rated" to "imdbRating").map { (t, id) -> CatalogRow(t, Stremio.CINEMETA, id, CINEMETA_NAME) }
+        if (addonsOf == null && !addonsLate) return top
+        val genres = PLACE_GENRES.map { CatalogRow(it, Stremio.CINEMETA, Stremio.catalogPath("top", it), CINEMETA_NAME) }
+        return top + addonRows(addons, typeOf(p)!!, taken = (top + genres).map { it.title }) + genres
+    }
+
+    /** The addons are read, or have changed: the page being looked at gets their rows under its own, another is put in order when it opens. */
+    private fun followAddons() {
+        shelfRows.forEach { (p, rows) -> if (place == p) rows.follow(rowsOf(p), onScreen = true) }
     }
 
     /**
@@ -242,10 +290,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val p = Place.Discover
         if (placeRows.containsKey(p)) return
         val key = tmdbKey()
-        if (key == null) { placeNote = placeNote + (p to "Discover needs a TMDB key. Add one in Settings, under Connections & keys."); return }
-        placeNote = placeNote - p
+        if (key == null) return landed(p, "Discover needs a TMDB key. Add one in Settings, under Connections & keys.")
         placeRows = placeRows + (p to emptyList())
-        val owner = active
+        val owner = active?.syncId
         val day = 86_400_000L
         val now = System.currentTimeMillis()
         val date = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
@@ -269,13 +316,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val seen = HashSet<String>()
             for (d in loaded) {
                 val (title, items) = d.await()
-                if (active != owner) return@launch
+                if (active?.syncId != owner) return@launch
                 val fresh = items.filter { seen.add(it.id) }
-                if (fresh.isNotEmpty()) done += Row(title, fresh)
+                if (fresh.isNotEmpty()) { done += Row(title, fresh); landed(p) }
                 placeRows = placeRows + (p to done.toList())
             }
             // Nothing came back: say so, and try again the next time the page opens.
-            if (done.isEmpty()) { placeRows = placeRows - p; placeNote = placeNote + (p to "Couldn't reach TMDB. Try again in a moment.") }
+            if (done.isEmpty()) { placeRows = placeRows - p; landed(p, "Couldn't reach TMDB. Try again in a moment.") }
         }
     }
 
@@ -283,9 +330,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun anime() {
         val p = Place.Anime
         if (placeRows.containsKey(p)) return
-        placeNote = placeNote - p
         placeRows = placeRows + (p to emptyList())
-        val owner = active
+        val owner = active?.syncId
         viewModelScope.launch {
             val loaded = Anime.ROWS.mapIndexed { i, (title, path) ->
                 async(Dispatchers.Default) {
@@ -296,11 +342,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val done = mutableListOf<Row>()
             for (d in loaded) {
                 val row = d.await()
-                if (active != owner) return@launch
-                if (row.items.isNotEmpty()) done += row
+                if (active?.syncId != owner) return@launch
+                if (row.items.isNotEmpty()) { done += row; landed(p) }
                 placeRows = placeRows + (p to done.toList())
             }
-            if (done.isEmpty()) { placeRows = placeRows - p; placeNote = placeNote + (p to "Couldn't reach MyAnimeList. Try again in a moment.") }
+            if (done.isEmpty()) { placeRows = placeRows - p; landed(p, "Couldn't reach MyAnimeList. Try again in a moment.") }
         }
     }
 
@@ -331,23 +377,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private fun typeOf(p: Place) = when (p) { Place.Movies -> "movie"; Place.Shows -> "series"; else -> null }
 
-    /**
-     * The profile's addons' own catalogs of this type, as rows: what each addon chose to list
-     * (trending, new, a provider's titles). Cinemeta's are the page's own rows already; ones
-     * that need a search or a list of ids can't be a row. Named after their addon when two share
-     * a name.
-     */
-    private fun addonCatalogs(type: String): List<CatalogRow> {
-        val found = addons.filter { it.base != Stremio.CINEMETA && !it.base.contains("cinemeta") }.flatMap { a ->
-            a.catalogs.filter { it.type == type && it.browsable }.map { a to it }
-        }.take(MAX_ADDON_ROWS)
-        val clash = found.groupBy { it.second.name.lowercase() }.filterValues { it.size > 1 }.keys
-        return found.map { (a, c) ->
-            val title = c.name.ifBlank { a.name }.let { if (it.lowercase() in clash || it.isBlank()) "$it · ${a.name}" else it }
-            CatalogRow(title, a.base, c.id, a.name)
-        }
-    }
-
     /** The genres Movies and Shows filter by: Cinemeta's own list for the type, else the usual few. */
     fun genresFor(p: Place): List<String> {
         val type = typeOf(p) ?: return emptyList()
@@ -360,6 +389,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     /** A picked genre's titles so far, by "place/genre", and whether its catalog has run out. */
     var genreTitles by mutableStateOf<Map<String, List<Meta>>>(emptyMap())
+        private set
+    /** Picked genres none of whose titles could be read. */
+    var genreFailed by mutableStateOf<Set<String>>(emptySet())
         private set
     private val genreEnded = mutableSetOf<String>()
     private val genreLoading = mutableSetOf<String>()
@@ -378,19 +410,121 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val key = "${p.name}/$genre"
         if (key in genreEnded || !genreLoading.add(key)) return
         val have = genreTitles[key].orEmpty()
+        genreFailed = genreFailed - key
         viewModelScope.launch {
             val page = withContext(Dispatchers.Default) {
                 runCatching { Stremio.catalog(Stremio.CINEMETA, type, Stremio.catalogPath("top", genre, have.size)) }.getOrNull()
             }
             genreLoading.remove(key)
-            if (page == null) { if (have.isEmpty()) genreTitles = genreTitles + (key to emptyList()); return@launch }
+            if (page == null) { if (have.isEmpty()) genreFailed = genreFailed + key; return@launch }
             if (page.isEmpty()) genreEnded += key
             genreTitles = genreTitles + (key to (have + page).distinctBy { it.id })
         }
     }
 
     private var addons: List<Addon> = emptyList()
+    /** The shelf [addons] were read from ([AddonShelf.id]); null until this profile's are read. */
+    private var addonsOf by mutableStateOf<String?>(null)
+    /** The addons can't be read, or not soon: Movies and Shows go on without them. */
+    private var addonsLate by mutableStateOf(false)
+
+    /** Addons read from `shelf`: in use at once, where that is still the profile's. */
+    private fun takeAddons(shelf: String, read: List<Addon>) {
+        if (addonShelf()?.id != shelf) return
+        val changed = addonsOf != shelf || addons != read
+        addonsOf = shelf
+        if (!changed) return
+        addons = read
+        showPages.forget()
+        followAddons()
+    }
+
+    private fun goOnWithoutAddons() {
+        if (addonsOf != null || addonsLate) return
+        addonsLate = true
+        followAddons()
+    }
+
+    /** Reads the profile's addons. Ones that can't be read now stay as they were. */
+    private suspend fun readAddons() {
+        val from = addonShelf() ?: return
+        val read = withContext(Dispatchers.Default) { runCatching { from.read().mapNotNull(Stremio::addonOf) } }
+            .onFailure { android.util.Log.w("HarborTV", "addons not read: ${it.javaClass.simpleName}") }.getOrNull()
+        if (addonShelf()?.id != from.id) return
+        if (read != null) takeAddons(from.id, read) else goOnWithoutAddons()
+    }
+
+    /** Another profile, or another login: the last one's addons and their rows are not this one's. */
+    private fun forgetAddons() {
+        addons = emptyList()
+        addonsOf = null
+        addonsLate = false
+        shelfRows.values.forEach { it.forget() }
+        placeRows = emptyMap()
+        placeNote = emptyMap()
+        placeTrying = emptySet()
+        showPages.forget()
+    }
     private var library: List<LibItem> = emptyList()
+    /** Whose library that is ([libraryOwner]); null until this profile's is read. */
+    private var libraryOf: String? = null
+    private var libraryMark: String? = null
+    /** Changes made to the library here so far, and how many are on their way to where it is kept. */
+    private var libraryChanges = 0
+    private var libraryWrites = 0
+
+    /** Whether [saved] is all there is: only then can a library be called empty. */
+    enum class LibraryState { Reading, Read, Unread }
+    var libraryState by mutableStateOf(LibraryState.Reading)
+        private set
+
+    private fun libraryOwner(): String = "${active?.syncId}|$activeKey"
+
+    /**
+     * Reads the profile's library: Stremio's, or without a login the one Harbor keeps. One that
+     * can't be read stays as it was, and so does one changed here meanwhile, which is newer than
+     * the answer. False when it couldn't be read.
+     */
+    private suspend fun readLibrary(): Boolean {
+        val of = libraryOwner()
+        val key = activeKey
+        val me = active?.syncId
+        val seen = libraryMark.takeIf { libraryOf == of }
+        val asOf = libraryChanges
+        val read = withContext(Dispatchers.Default) {
+            runCatching {
+                if (key != null) Stremio.library(key, seen)
+                else if (vault.status() == VaultStatus.Locked) throw IllegalStateException("locked")
+                else LibraryRead(me?.let { p -> vault.titles(p).map { it.item } }.orEmpty(), "")
+            }
+        }.onFailure { android.util.Log.w("HarborTV", "library not read: ${it.javaClass.simpleName}") }
+        if (libraryOwner() != of) return true
+        if (read.isFailure) {
+            if (libraryOf != of) { forgetLibrary(); libraryState = LibraryState.Unread }
+            return false
+        }
+        val fresh = read.getOrNull() ?: return true
+        if (libraryOf == of && (libraryWrites > 0 || libraryChanges != asOf)) return true
+        if (library != fresh.items) library = fresh.items
+        libraryOf = of
+        libraryMark = fresh.mark
+        libraryState = LibraryState.Read
+        return true
+    }
+
+    private fun forgetLibrary() {
+        library = emptyList()
+        libraryOf = null
+        libraryMark = null
+        libraryState = LibraryState.Reading
+    }
+
+    /** `change` to the library where it is kept: an answer from before it is through doesn't have it. On the main thread. */
+    private suspend fun <T> changingLibrary(change: suspend () -> T): T {
+        libraryChanges++
+        libraryWrites++
+        try { return change() } finally { libraryWrites--; libraryChanges++; libraryMark = null }
+    }
 
     // Addons & sources, from Settings.
 
@@ -399,11 +533,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         activeKey?.let { StremioShelf(it) } ?: active?.let { HarborShelf(vault, sourceOf(it)) }
 
     /** The active profile's addon collection, as Settings changes it; a change is in use at once. */
-    val addonCollection = AddonCollection(viewModelScope, shelf = ::addonShelf) { changed ->
-        addons = changed
-        // Movies and Shows carry the addons' rows: fetched again the next time they open.
-        placeRows = emptyMap()
-    }
+    val addonCollection = AddonCollection(viewModelScope, shelf = ::addonShelf) { changed -> addonShelf()?.let { takeAddons(it.id, changed) } }
 
     /** Which sources come first and which are left out: this TV's choice. */
     private fun sourceChoice(): SourceChoice = tvSettings.sources.choice()
@@ -555,8 +685,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         profiles = withContext(Dispatchers.Default) { harbor.roster(docs) }
         // The profile that is on takes the changes too (a new daily limit).
         active = active?.let { a -> profiles.firstOrNull { it.syncId == a.syncId } ?: a }
-        vault.ingest(docs)
-        homeRev++
+        if (vault.ingest(docs)) homeRev++
         vaultStatus = vault.status()
         giveChoices()
         mergeSignins()
@@ -730,17 +859,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // it, sealed, as signIn seals one made after, so the profile's other devices get it too.
         if (own == null && authKey != null && harbor.signedIn && sourceOf(p) == primaryLogin && vault.status() == VaultStatus.Ready) adoptTvLogin(p)
         continueWatching = emptyList()
+        followed = emptyList()
         newEpisodes = emptyList()
         newEpisodesFound = emptyList()
         comingSoon = emptyList()
         rows = emptyList()
         saved = emptyList()
+        if (libraryOf != libraryOwner()) forgetLibrary()
+        homeShort = false
         place = Place.Home
         returnTo.clear()
         scrollOf.clear()
         // Movies and Shows carry the profile's addons' rows: fetched again for this one.
-        placeRows = emptyMap()
-        placeNote = emptyMap()
+        forgetAddons()
         pickedGenre = emptyMap()
         search.reset()
         stack.clear()
@@ -908,11 +1039,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         activeKey = null
         prefs.edit().remove("authKey").apply()
         continueWatching = emptyList()
+        followed = emptyList()
         newEpisodes = emptyList()
         newEpisodesFound = emptyList()
         comingSoon = emptyList()
         rows = emptyList()
         saved = emptyList()
+        forgetLibrary()
+        forgetAddons()
         place = Place.Home
         search.reset()
         stack.clear()
@@ -1046,39 +1180,91 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (pool.size >= 14) prefs.edit().putString("introPosters", pool.joinToString("\n")).apply()
     }
 
-    /** The active profile's library and addons: Stremio's, or without a login the ones Harbor keeps. */
-    private suspend fun libraryNow(key: String?): List<LibItem> =
-        if (key != null) Stremio.library(key) else active?.let { p -> vault.titles(p.syncId).map { it.item } }.orEmpty()
+    /** Something Home shows couldn't be read, and is asked for again at the next look ([lookAgain]). */
+    var homeShort by mutableStateOf(false)
+        private set
+    private var looks = 0
+    private var looking: kotlinx.coroutines.Job? = null
+    private var homeLoading: kotlinx.coroutines.Job? = null
+    /** A change that waits for the focus to leave its card. */
+    private var homeOwes = false
 
-    private suspend fun addonsNow(): List<Addon> = addonShelf()?.read().orEmpty().mapNotNull(Stremio::addonOf)
+    /**
+     * Every half minute while the app is in front (MainActivity): with a page of the sidebar on
+     * screen, what another device changed since is shown, as on the Mac. The library is asked after
+     * every third time and the Harbor account every ninth; nothing is drawn when neither changed.
+     */
+    fun lookAgain() {
+        if (screen != Screen.Home || introShowing || menu != null || looking?.isActive == true || homeLoading?.isActive == true) return
+        looks++
+        if (homeShort) { loadHome(); return }
+        if (!homeOwes && looks % LIBRARY_LOOKS != 0) return
+        looking = viewModelScope.launch {
+            val of = libraryOwner()
+            val before = library
+            val rev = homeRev
+            // Not under a choice being made in Settings, nor while something is on its way there.
+            if (looks % ACCOUNT_LOOKS == 0 && harbor.signedIn && place != Place.Settings && continueHeld.isEmpty() && !vaultWrites.isLocked) {
+                runCatching { pullAccount() }
+                followLogin()
+                if (libraryOwner() != of) return@launch loadHome()
+            }
+            readLibrary()
+            if (libraryOwner() != of || screen != Screen.Home) return@launch
+            if (library !== before || homeRev != rev || homeOwes) showLibrary()
+        }
+    }
+
+    /** Home and My Library as the library is now, but for a card that would go from under the focus. */
+    private suspend fun showLibrary() {
+        homeOwes = false
+        val focused = returnTo[place]?.substringAfter('/')
+        if (!kid) {
+            val next = savedTitles()
+            if (wouldLose(focused, saved.map { it.id }, next.map { it.id })) homeOwes = true
+            else if (next != saved) {
+                saved = next
+                refreshInLibrary()
+                rows = homeRows(rows.firstOrNull { it.title.startsWith(BECAUSE) }, saved, null, null, rows)
+            }
+        }
+        showContinue(focused)
+    }
 
     fun loadHome() {
         val key = activeKey
         if (key == null && active == null) return
         val shelf = shelfFor(active)
         privateWatching = shelf?.privateWatching == true
-        if (kid) return loadKidHome(key, shelf)
-        viewModelScope.launch {
+        // The profile was signed in to another Stremio account, here or on another device.
+        if (addonsOf != null && addonsOf != addonShelf()?.id) { forgetAddons(); load(place) }
+        if (kid) return loadKidHome()
+        homeLoading = viewModelScope.launch {
             // Parsed off the main thread: these land while the opening is still moving.
             if (key != null) withContext(Dispatchers.Default) { carryIntoStremio(key) }
-            val lib = async(Dispatchers.Default) { runCatching { libraryNow(key) }.getOrDefault(emptyList()) }
-            val add = async(Dispatchers.Default) { runCatching { addonsNow() }.getOrDefault(emptyList()) }
-            val movies = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", "top") }.getOrDefault(emptyList()) }
-            val series = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "series", "top") }.getOrDefault(emptyList()) }
-            library = lib.await()
+            val of = libraryOwner()
+            val lib = async { readLibrary() }
+            val add = launch { readAddons() }
+            val films = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", "top") }.getOrNull() }
+            val shows = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "series", "top") }.getOrNull() }
+            val read = lib.await()
+            add.join()
+            // Another profile or login by now: that one has a load of its own.
+            if (libraryOwner() != of) return@launch
             refreshWatched()
-            val pointOf = pointsOf(macSettings())
-            android.util.Log.i("HarborTV", "library ${library.size} items, ${library.count { it.inProgress(pointOf(it._id)) }} in progress, ${library.count { it.removed }} removed")
-            addons = add.await()
-            continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20) else cloudContinue(shelf)
-            continueReady = true
+            android.util.Log.i("HarborTV", "library ${library.size} items, ${library.count { it.removed }} removed")
+            showContinue()
             android.util.Log.i("HarborTV", "continue watching ${continueWatching.size}")
-            refreshSaved(shelf)
-            rows = listOf(Row("Your library", saved), Row("Popular movies", movies.await(), CINEMETA_NAME), Row("Popular series", series.await(), CINEMETA_NAME))
-                .filter { it.items.isNotEmpty() }
+            refreshSaved()
+            episodesTurn++
+            val popular = films.await() to shows.await()
+            if (libraryOwner() != of) return@launch
+            rows = homeRows(rows.firstOrNull { it.title.startsWith(BECAUSE) }, saved, popular.first, popular.second, rows)
+            homeShort = !read || popular.first == null || popular.second == null
             // Two loads can overlap (right after a sign-in): one such row, never two of a name.
-            becauseYouWatched(shelf)?.let { r -> if (activeKey == key) rows = listOf(r) + rows.filterNot { it.title.startsWith(BECAUSE) } }
-            saveIntroPool(movies.await() + series.await())
+            val because = becauseYouWatched(shelfFor(active), rows.firstOrNull { it.title.startsWith(BECAUSE) })
+            if (libraryOwner() == of) rows = listOfNotNull(because) + rows.filterNot { it.title.startsWith(BECAUSE) }
+            saveIntroPool(popular.first.orEmpty() + popular.second.orEmpty())
         }
     }
 
@@ -1091,21 +1277,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * family and funny-cartoon films, under what the child left part-way. No library or
      * recommendations rows.
      */
-    private fun loadKidHome(key: String?, shelf: Shelf?) {
+    private fun loadKidHome() {
         val owner = active?.syncId
-        viewModelScope.launch {
-            val lib = async(Dispatchers.Default) { runCatching { libraryNow(key) }.getOrDefault(emptyList()) }
-            val add = async(Dispatchers.Default) { runCatching { addonsNow() }.getOrDefault(emptyList()) }
+        homeLoading = viewModelScope.launch {
+            val lib = async { readLibrary() }
+            val add = launch { readAddons() }
             val shelves = async(Dispatchers.Default) { kidPages(tmdbKey()) }
-            library = lib.await()
-            addons = add.await()
+            val read = lib.await()
+            add.join()
+            if (active?.syncId != owner) return@launch
             refreshWatched()
             // The child's own: a profile sharing a login keeps its watching to itself.
-            continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20) else cloudContinue(shelf)
+            showContinue()
             val (hero, found) = shelves.await()
             if (active?.syncId != owner) return@launch
             kidHero = hero
             rows = found
+            homeShort = !read || found.isEmpty()
         }
     }
 
@@ -1135,10 +1323,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * "Because you watched …": titles like the one the profile watched last, as Netflix adds a
      * row after a title is watched. TMDB's recommendations when the owner gave their Mac a key;
      * else Cinemeta's best of that title's first genre. Titles already in the library are left out.
+     * The row Home `had` stays while it is still for that title, and when no other can be read.
      */
-    private suspend fun becauseYouWatched(shelf: Shelf?): Row? = withContext(Dispatchers.Default) {
+    private suspend fun becauseYouWatched(shelf: Shelf?, had: Row?): Row? = withContext(Dispatchers.Default) {
         val seed = lastWatched(shelf) ?: return@withContext null
         val have = library.filter { !it.removed }.map { it._id }.toSet() + saved.map { it.id } + seed._id
+        if (had?.title == "$BECAUSE${seed.name}") {
+            return@withContext had.items.filter { it.id !in have && it.imdb_id !in have }.let { if (it.size == had.items.size) had else had.copy(items = it) }.takeIf { it.items.size >= 4 }
+        }
         val type = if (seed.type == "movie") "movie" else "series"
         val key = tmdbKey()
         val like = key?.let { runCatching { Tmdb.extras(it, Meta(id = seed._id, type = type, name = seed.name)) }.getOrNull()?.related }
@@ -1146,7 +1338,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             ?: runCatching {
                 val genre = Stremio.meta(emptyList(), type, seed._id, seed.name).genres.firstOrNull() ?: return@runCatching emptyList()
                 Stremio.catalog(Stremio.CINEMETA, type, Stremio.catalogPath("top", genre))
-            }.getOrDefault(emptyList())
+            }.getOrElse { return@withContext had }
         val items = like.filter { it.id !in have && it.imdb_id !in have }.take(20)
         android.util.Log.i("HarborTV", "because you watched: ${items.size} titles (${if (key != null) "tmdb" else "cinemeta"})")
         Row("$BECAUSE${seed.name}", items).takeIf { items.size >= 4 }
@@ -1163,9 +1355,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             .maxByOrNull { NewEpisodes.lastWatchedMs(it) ?: 0L }
     }
 
-    private fun refreshSaved(shelf: Shelf? = shelfFor(active)) {
-        saved = library.filter { !it.removed && !it.temp && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }
+    private fun savedTitles(): List<Meta> {
+        val shelf = shelfFor(active)
+        return library.filter { !it.removed && !it.temp && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }
             .map { Meta(id = it._id, type = it.type, name = it.name, poster = it.poster) }
+    }
+
+    private fun refreshSaved() {
+        saved = savedTitles()
         refreshInLibrary()
     }
 
@@ -1203,11 +1400,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (key == null) {
             profile ?: return
             viewModelScope.launch {
-                val sealed = runCatching { vault.recordTitle(profile.syncId, m, forms, on) }.getOrDefault(false)
+                val sealed = changingLibrary { runCatching { vault.recordTitle(profile.syncId, m, forms, on) }.getOrDefault(false) }
                 if (!sealed) android.util.Log.w("HarborTV", "watchlist change not sealed")
                 // As the account holds it now: a change that didn't get there shows as not made.
                 if (active?.syncId == profile.syncId && activeKey == null) {
-                    library = vault.titles(profile.syncId).map { it.item }
+                    readLibrary()
                     refreshSaved()
                 }
             }
@@ -1215,7 +1412,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
         val shared = shelfFor(profile) != null
         viewModelScope.launch {
-            runCatching {
+            runCatching { changingLibrary {
                 var keepCloud = false
                 if (shared && profile != null) {
                     val t = System.currentTimeMillis()
@@ -1248,9 +1445,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
                 if (!keepCloud) Stremio.setInLibrary(key, writeId, m.type, m.name, m.poster, on)
-                library = Stremio.library(key)
-                refreshSaved()
-            }.onFailure { android.util.Log.w("HarborTV", "library change failed: $it") }
+            } }.onFailure { android.util.Log.w("HarborTV", "library change failed: $it") }
+            // As the account holds it now: a change that didn't get there shows as not made.
+            if (active?.syncId == profile?.syncId && activeKey == key && readLibrary()) refreshSaved()
         }
     }
 
@@ -1430,7 +1627,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     fun loginPassedOn(heir: String, key: String, overNewer: Boolean = true) {
         val pointOf = pointsOf(settingsOf(heir))
-        val under = vault.privateContinue(heir, pointOf).filter { it._id.startsWith("tt") }.reversed()
+        val under = vault.privateContinue(heir, point = pointOf).filter { it._id.startsWith("tt") }.reversed()
         GlobalScope.launch {
             val there = if (overNewer) emptyMap() else runCatching { Stremio.library(key) }.getOrNull()?.associateBy { it._id } ?: return@launch
             for (item in under) {
@@ -1572,12 +1769,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return vault.sealedSetting(from, field)
     }
 
-    /** The Kitsu entry of each MyAnimeList id asked for here; one that failed is asked again. */
-    private val kitsuAsked = HashMap<Long, kotlinx.coroutines.Deferred<Long?>>()
+    /** The Kitsu entry of each other list's asked for here; one that failed is asked again. */
+    private val kitsuAsked = HashMap<Anime.Entry, kotlinx.coroutines.Deferred<Long?>>()
     private var cardAhead: kotlinx.coroutines.Job? = null
 
-    private fun kitsuFor(mal: Long) = kitsuAsked.getOrPut(mal) {
-        viewModelScope.async { Anime.kitsuOf(mal).also { if (it == null) kitsuAsked.remove(mal) } }
+    private fun kitsuFor(e: Anime.Entry) = kitsuAsked.getOrPut(e) {
+        viewModelScope.async { Anime.kitsuOf(e).also { if (it == null) kitsuAsked.remove(e) } }
     }
 
     /**
@@ -1586,20 +1783,57 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     fun cardFocused(id: String) {
         cardAhead?.cancel()
-        val mal = id.removePrefix("mal:").takeIf { id.startsWith("mal:") }?.toLongOrNull() ?: return
-        cardAhead = viewModelScope.launch { kotlinx.coroutines.delay(400); kitsuFor(mal) }
+        val entry = Anime.entryOf(id) ?: return
+        cardAhead = viewModelScope.launch { kotlinx.coroutines.delay(400); kitsuFor(entry) }
     }
 
+    /** Why the open title's page has nothing on it: nobody has details for it, or they couldn't be loaded. */
+    data class TitleTrouble(val id: String, val unknown: Boolean)
+    var titleTrouble by mutableStateOf<TitleTrouble?>(null)
+        private set
+    /** The page is asked for again, from its note. */
+    var titleTrying by mutableStateOf(false)
+        private set
+    private var opening: kotlinx.coroutines.Job? = null
+
+    /**
+     * Opens a title's page. An anime card of MyAnimeList's or AniList's opens as its Kitsu entry,
+     * which anime-kitsu and the addons know; one without opens as it is, for an addon that has it.
+     */
     fun openDetail(d: Screen.Detail) {
-        // An anime card from MyAnimeList opens as its Kitsu entry, which anime-kitsu and the addons know.
-        Regex("^mal:(\\d+)$").find(d.id)?.let { m ->
-            viewModelScope.launch {
-                val kitsu = kitsuFor(m.groupValues[1].toLong()).await()
-                if (kitsu == null) { android.util.Log.w("HarborTV", "anime ${d.id} has no Kitsu entry"); return@launch }
-                openDetail(d.copy(id = "kitsu:$kitsu"))
-            }
-            return
+        opening?.cancel()
+        if (Anime.entryOf(d.id) == null) return showDetail(d)
+        val from = stack.lastOrNull()
+        opening = viewModelScope.launch {
+            val found = onKitsu(d)
+            if (stack.lastOrNull() == from) showDetail(found)
         }
+    }
+
+    private suspend fun onKitsu(d: Screen.Detail): Screen.Detail {
+        val entry = Anime.entryOf(d.id) ?: return d
+        val kitsu = kotlinx.coroutines.withTimeoutOrNull(KITSU_WAIT_MS) { kitsuFor(entry).await() }
+        return if (kitsu == null) d else d.copy(id = "kitsu:$kitsu")
+    }
+
+    /** "Try again" on a title's page that has nothing on it. */
+    fun openDetailAgain() {
+        val d = stack.lastOrNull() as? Screen.Detail ?: return
+        if (titleTrying) return
+        titleTrying = true
+        viewModelScope.launch {
+            val found = onKitsu(d)
+            if (stack.lastOrNull() == d) {
+                if (found != d) stack[stack.lastIndex] = found
+                loadDetail(found).join()
+            }
+            titleTrying = false
+        }
+    }
+
+    private fun showDetail(d: Screen.Detail) {
+        titleTrouble = null
+        titleTrying = false
         meta = null
         extras = null
         refreshWatched()
@@ -1611,25 +1845,35 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         relatedReturn.keys.retainAll(open)
         push(d)
         refreshInLibrary()
-        viewModelScope.launch {
-            val key = withContext(Dispatchers.Default) { tmdbKey() }
-            // More Like This hands over TMDB ids; Cinemeta serves the page by its IMDb id.
-            val id = if (key != null && d.id.startsWith("tmdb:")) runCatching { Tmdb.imdbId(key, d.id) }.getOrNull() ?: d.id else d.id
-            runCatching { Stremio.meta(addons, d.type, id, d.name) }
-                .onSuccess {
-                    if ((stack.lastOrNull() as? Screen.Detail)?.id != d.id) return@onSuccess
-                    meta = it; pages[d.id] = Page(it, null); refreshWatched(); refreshInLibrary()
-                    if (isAnime(it.id, it.genres)) learnAnime(it)
-                    loadScores(it, kid)
-                    if (key == null) return@onSuccess
-                    val safeOn = if (kid) today() else null
-                    val more = runCatching { Tmdb.extras(key, it, macString("region")?.takeIf { r -> r.length == 2 } ?: "US", safeOn) }
-                        .onFailure { e -> android.util.Log.w("HarborTV", "tmdb extras failed: ${e.javaClass.simpleName}") }
-                        .getOrNull()
-                    if (more != null && meta?.id == it.id) { extras = more; pages[d.id] = Page(it, more) }
-                }
-                .onFailure { android.util.Log.w("HarborTV", "meta ${d.type}/${d.id} failed: $it") }
+        loadDetail(d)
+    }
+
+    private fun loadDetail(d: Screen.Detail) = viewModelScope.launch {
+        val key = withContext(Dispatchers.Default) { tmdbKey() }
+        // Opened as the app starts, a title only an addon knows waits for the addons to be read.
+        if (!d.id.startsWith("tt") && addonsOf == null) kotlinx.coroutines.withTimeoutOrNull(ADDONS_WAIT_MS) {
+            androidx.compose.runtime.snapshotFlow { addonsOf != null || addonsLate }.first { it }
         }
+        // More Like This hands over TMDB ids; Cinemeta serves the page by its IMDb id.
+        val id = if (key != null && d.id.startsWith("tmdb:")) runCatching { Tmdb.imdbId(key, d.id) }.getOrNull() ?: d.id else d.id
+        runCatching { Stremio.meta(addons, d.type, id, d.name) }
+            .onSuccess {
+                if ((stack.lastOrNull() as? Screen.Detail)?.id != d.id) return@onSuccess
+                titleTrouble = null
+                meta = it; pages[d.id] = Page(it, null); refreshWatched(); refreshInLibrary()
+                if (isAnime(it.id, it.genres)) learnAnime(it)
+                loadScores(it, kid)
+                if (key == null) return@onSuccess
+                val safeOn = if (kid) today() else null
+                val more = runCatching { Tmdb.extras(key, it, macString("region")?.takeIf { r -> r.length == 2 } ?: "US", safeOn) }
+                    .onFailure { e -> android.util.Log.w("HarborTV", "tmdb extras failed: ${e.javaClass.simpleName}") }
+                    .getOrNull()
+                if (more != null && meta?.id == it.id) { extras = more; pages[d.id] = Page(it, more) }
+            }
+            .onFailure {
+                android.util.Log.w("HarborTV", "meta ${d.type}/${d.id} failed: ${it.javaClass.simpleName}")
+                if ((stack.lastOrNull() as? Screen.Detail)?.id == d.id && meta == null) titleTrouble = TitleTrouble(d.id, unknown = it is NoDetails)
+            }
     }
 
     private val sourceMemory = SourceMemory(prefs)
@@ -1819,7 +2063,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Remembers that a title is anime, and looks at it again by its own point if that changes. */
     private fun learnAnime(m: Meta) {
-        if (animeTitles.learn(listOfNotNull(m.id, m.imdb_id)) && WatchedPoints.from(macSettings()).chosen) { rebuildContinue(); refreshWatched() }
+        if (animeTitles.learn(listOfNotNull(m.id, m.imdb_id)) && WatchedPoints.from(macSettings()).chosen) { followContinue(); refreshWatched() }
     }
 
     // ------------------------------------------------------------ settings changed on this TV
@@ -1840,7 +2084,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val points = changes.any { it.first == ANIME_WATCHED || it.first == TITLES_WATCHED }
         viewModelScope.launch {
             // The new point is read back at once; what is watched and what is left follow it.
-            if (points) launch { rebuildContinue(); refreshWatched() }
+            if (points) launch { followContinue(); refreshWatched() }
             if (!saveSetting(profileSettings, tvSettings, owner, changes.toMap())) settingsNote = "Couldn't save that. Check the connection, then try again."
         }
     }
@@ -1985,14 +2229,17 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val key = activeKey ?: return
         val videos = meta?.takeIf { it.id == p.id || it.imdb_id == p.id }?.videos
         val point = watchedPoint(p.id)
-        GlobalScope.launch {
+        GlobalScope.launch(Dispatchers.Main) {
             val saved = retrying(seq) {
-                runCatching { Stremio.saveProgress(key, p.type, p.id, p.name, p.poster, p.videoId, offsetMs, durationMs, videos, point) }
+                changingLibrary { withContext(Dispatchers.Default) { runCatching { Stremio.saveProgress(key, p.type, p.id, p.name, p.poster, p.videoId, offsetMs, durationMs, videos, point) } } }
                     .onFailure { android.util.Log.w("HarborTV", "progress save failed: $it") }.isSuccess
             }
-            if (saved) runCatching { library = Stremio.library(key); refreshContinue(); refreshWatched() }
+            if (saved && activeKey == key && readLibrary()) { followContinue(); refreshWatched() }
         }
     }
+
+    /** Places the vault doesn't hold yet, by profile and title. */
+    private val unsent = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, LibItem>()
 
     private val vaultWrites = kotlinx.coroutines.sync.Mutex()
 
@@ -2028,11 +2275,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val finishedMovie = !series && positionFinished(offsetMs, durationMs, point)
         val done = finishedMovie || (point != null && positionFinished(offsetMs, durationMs, point))
         // Shown here at once; the vault write follows and can take a moment.
-        if (active == profile) {
-            val item = LibItem(_id = p.id, name = p.name, type = if (series) "series" else "movie", poster = p.poster, _mtime = isoOf(now),
-                state = LibState(timeOffset = offsetMs, duration = durationMs, video_id = p.videoId))
-            continueWatching = (if (done) emptyList() else listOf(item)) + continueWatching.filter { it._id != p.id }
-        }
+        val place = LibItem(_id = p.id, name = p.name, type = if (series) "series" else "movie", poster = p.poster, _mtime = isoOf(now),
+            state = LibState(timeOffset = offsetMs, duration = durationMs, video_id = p.videoId))
+        unsent[profile.syncId to p.id] = place
+        if (active == profile) continueWatching = (if (done) emptyList() else listOf(place)) + continueWatching.filter { it._id != p.id }
         // Past 70%, or the point the profile chose, it counts as watched (manual-watched.ts / movie-watched.ts on its Mac).
         val watched = countsAsWatched(offsetMs, durationMs, point) && (!series || (season != null && episode != null))
         if (watched && active == profile && meta?.id == p.id) {
@@ -2040,7 +2286,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
         // Only a network failure is tried again; a locked vault or a refusal would only fail again.
         GlobalScope.launch {
-            retrying(seq) {
+            val kept = retrying(seq) {
                 vaultWrites.withLock {
                     var settled = true
                     val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie) }
@@ -2051,9 +2297,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                             .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
                         android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
                     }
+                    if (ok) unsent.remove(profile.syncId to p.id, place)
                     settled
                 }
             }
+            if (kept) followContinue()
         }
     }
 
@@ -2121,31 +2369,39 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** How many new episodes a Continue Watching show has, for the count on its card. */
     fun newCount(id: String): Int = newEpisodesFound.count { it.seriesId == id }
 
-    /** Found again whenever Continue Watching changes: a show just watched has nothing new. */
+    /** The shows the profile watched last, of all it watched: what New episodes looks at. */
+    private var followed by mutableStateOf<List<LibItem>>(emptyList())
+    /** Bumped when Home is read anew, and when a mark was changed: an episode may have come out, or been seen. */
+    private var episodesTurn by mutableStateOf(0)
+
+    /** Found again whenever what was watched changes: a show just watched has nothing new. */
     private fun followNewEpisodes() = viewModelScope.launch {
-        androidx.compose.runtime.snapshotFlow { continueWatching }.collectLatest { shows ->
+        androidx.compose.runtime.snapshotFlow { listOf(continueReady, continueWatching, followed, episodesTurn) }.collectLatest {
             kotlinx.coroutines.delay(800)
-            if (continueReady && !kid) findNewEpisodes(shows)
+            if (continueReady && !kid) findNewEpisodes(continueWatching, followed)
         }
     }
 
-    private suspend fun findNewEpisodes(shows: List<LibItem>) {
+    private suspend fun findNewEpisodes(going: List<LibItem>, shows: List<LibItem>) {
         val owner = active?.syncId ?: return
-        val marks = vault.watchedMarks(owner)
-        val found = runCatching {
-            newEpisodeFinder.find(shows, System.currentTimeMillis()) { item, videos ->
-                val cloud = if (privateWatching) null else library.firstOrNull { it._id == item._id }
-                episodesWatched(idForms(listOf(item._id)), cloud, videos, marks, lastPlace("series", item._id))
+        val apart = privateWatching
+        // What's coming: Continue Watching's shows and the library's, and those followed, whose pages are here anyway.
+        val savedShows = saved.filter { it.type == "series" }.map { LibItem(_id = it.id, name = it.name, type = it.type, poster = it.poster) }
+        val wanted = (going + savedShows).filter { it.type == "series" && it._id.startsWith("tt") }.distinctBy { it._id }.take(NewEpisodes.MAX_SERIES)
+        val pages = showPages.of(shows, 30_000)
+        val found = withContext(Dispatchers.Default) {
+            val marks = vault.watchedMarks(owner)
+            NewEpisodes.find(shows, pages, System.currentTimeMillis()) { item, videos ->
+                episodesWatched(idForms(listOf(item._id)), item.takeUnless { apart }, videos, marks, item)
             }
-        }.getOrDefault(emptyList())
+        }
         if (active?.syncId != owner) return
         newEpisodesFound = found
         val gone = newEpisodeFinder.dismissed(owner)
         newEpisodes = found.filter { it.key !in gone }
-        android.util.Log.i("HarborTV", "new episodes ${newEpisodes.size} of ${found.size}")
-        // The library's shows join Continue Watching's for what's coming.
-        val savedShows = saved.filter { it.type == "series" }.map { LibItem(_id = it.id, name = it.name, type = it.type, poster = it.poster) }
-        val soon = runCatching { newEpisodeFinder.upcoming(shows + savedShows, System.currentTimeMillis()) }.getOrDefault(emptyList())
+        android.util.Log.i("HarborTV", "new episodes ${newEpisodes.size} of ${found.size}, ${pages.size} of ${shows.size} shows")
+        val more = pages + showPages.of(wanted, 30_000)
+        val soon = withContext(Dispatchers.Default) { NewEpisodes.upcoming(wanted + shows, more, System.currentTimeMillis()) }
         if (active?.syncId != owner) return
         comingSoon = soon
         android.util.Log.i("HarborTV", "coming soon ${soon.size}")
@@ -2158,27 +2414,108 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         newEpisodes = newEpisodes.filter { it.key != ep.key }
     }
 
-    fun refreshContinue() {
-        val shelf = shelfFor(active)
-        continueWatching = cloudContinue(shelf)
+    /** Continue Watching once more, from the stores as they are now. */
+    private fun followContinue() { viewModelScope.launch { showContinue() } }
+
+    /** Counts what Continue Watching was put together for: a slower one that was overtaken is not shown. */
+    private var continueTurn = 0
+    /** Changes on their way to the stores, by profile: the row shows them already, and reading it now would take them back. */
+    private val continueHeld = HashMap<String?, Int>()
+
+    /** `change` while the row is left alone; then it follows the stores. On the main thread. */
+    private suspend fun holdingContinue(profile: String?, change: suspend () -> Unit) {
+        continueHeld.merge(profile, 1, Int::plus)
+        continueTurn++
+        try { change() } finally {
+            continueHeld.merge(profile, -1) { a, b -> (a + b).takeIf { it > 0 } }
+            if (active?.syncId == profile) followContinue()
+        }
+    }
+
+    /** `focused`: the card in focus, where this wasn't asked for: the row waits rather than take it away. */
+    private suspend fun showContinue(focused: String? = null) {
+        val p = active?.syncId
+        if (continueReady && p in continueHeld) return
+        val turn = ++continueTurn
+        val (row, late, shows) = gatherContinue()
+        if (turn != continueTurn || active?.syncId != p) return
+        if (wouldLose(focused, continueWatching.map { it._id }, row.map { it._id })) { homeOwes = true; return }
+        continueWatching = row
+        followed = shows
+        continueReady = true
+        // A show whose page takes long joins the row when it is there, and holds nothing up.
+        if (late.isNotEmpty()) viewModelScope.launch {
+            showPages.settle(late)
+            if (turn == continueTurn) showContinue(focused)
+        }
     }
 
     /**
-     * Continue Watching on the Stremio login's own cloud, as the Mac shows it: the cloud's
-     * in-progress titles, plus the profile's anime and local titles, which never reach the
-     * cloud and come only through the vault. Its tt/tmdb entries stay out: the cloud already
-     * holds those, and its copy decides (the Mac hides some the vault still lists).
+     * Continue Watching as the Mac shows it: the login's own titles in progress, plus the profile's
+     * anime and local titles, which never reach the cloud and come only through the vault. Its tt/tmdb
+     * entries stay out: the cloud already holds those, and its copy decides (the Mac hides some the
+     * vault still lists). A profile keeping its watching apart has the vault's alone. A show whose
+     * episode is finished goes on to its next one ([episodeAfter]), unless the profile has that off
+     * (cwAdvanceNext); a child's stay the ones left part-way. Then the shows still being asked about,
+     * and the ones New episodes looks at.
      */
-    private fun cloudContinue(shelf: Shelf?): List<LibItem> {
-        val pointOf = pointsOf(macSettings())
-        val cloud = library.filter { it.inProgress(pointOf(it._id)) && shelf?.owns(it._id) != false }
-        val offCloud = active?.let { vault.privateContinue(it.syncId, pointOf) }.orEmpty()
-            .filter { !it._id.startsWith("tt") && !it._id.startsWith("tmdb:") }
-        return (cloud + offCloud).sortedByDescending { it.mtimeMs }.distinctBy { it._id }.take(20)
+    private suspend fun gatherContinue(): Triple<List<LibItem>, List<LibItem>, List<LibItem>> {
+        val p = active
+        val settings = macSettings()
+        val apart = privateWatching
+        val from = library
+        val shown = continueWatching
+        val gone = goneFromContinue(trackOwner)
+        val advances = !kid && ((settings?.get("cwAdvanceNext") as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: true)
+        return withContext(Dispatchers.Default) {
+            val now = System.currentTimeMillis()
+            val pointOf = pointsOf(settings)
+            val shelf = shelfFor(p)
+            fun offCloud(id: String) = apart || (!id.startsWith("tt") && !id.startsWith("tmdb:"))
+            fun going(i: LibItem) = if (offCloud(i._id)) i.type == "movie" || !episodeDoneWith(i.state?.timeOffset ?: 0, i.state?.duration ?: 0, pointOf(i._id)) else i.inProgress(pointOf(i._id))
+            val waiting = if (apart && p != null) unsent.entries.filter { it.key.first == p.syncId }.map { it.value } else emptyList()
+            val own = p?.let { withPlaces(vault.privateContinue(it.syncId, finished = advances, point = pointOf), waiting, advances, pointOf) }.orEmpty().filter { offCloud(it._id) }
+            val cloud = if (apart) emptyList() else from.filter { i ->
+                shelf?.owns(i._id) != false && (going(i) || (advances && i.type != "movie" && (!i.removed || i.temp) &&
+                    ((i.state?.timeOffset ?: 0) > 0 || i.finishedLately(now, pointOf(i._id)))))
+            }
+            val places = if (apart) waiting + p?.let { vault.privatePlaces(it.syncId) }.orEmpty() else from
+            val all = oneOfEach((cloud + own).sortedByDescending { it.mtimeMs }.distinctBy { it._id }, places) { imdbOf(it) ?: it }
+            val marks by lazy { p?.let { vault.watchedMarks(it.syncId) } ?: WatchedMarks(emptySet(), emptySet(), emptySet()) }
+            val late = ArrayList<LibItem>()
+            val until = now + PAGES_WAIT_MS
+            val row = continueRow(all, ::going) { done ->
+                val shows = done.filter { goneKey(it) !in gone }
+                val pages = showPages.of(shows, (until - System.currentTimeMillis()).coerceAtLeast(0))
+                shows.mapNotNull { i ->
+                    val page = pages[i._id]
+                    if (page == null) {
+                        if (showPages.waitsFor(listOf(i))) late += i
+                        // No answer: the card it had stays.
+                        return@mapNotNull shown.firstOrNull { it.upNext && it._id == i._id && it._mtime == i._mtime }
+                    }
+                    val seen = episodesWatched(idForms(listOf(i._id)), i.takeUnless { apart }, page.videos, marks, i)
+                    episodeAfter(i, page.videos, seen, now, isAnime(i._id, page.genres) || i._id in animeTitles)?.let(i::movedTo)
+                }.associateBy { it._id }
+            }
+            Triple(row, late, NewEpisodes.followed(if (apart) places else places.filter { shelf?.owns(it._id) != false }))
+        }
+    }
+
+    private val showPages = ShowPages(viewModelScope) { Stremio.meta(addons, "series", it._id, it.name) }
+
+    // A show taken off the row between two episodes has no place that could be forgotten, in Stremio
+    // or anywhere: this TV remembers it, until the show is played again.
+    private fun goneKey(i: LibItem) = "${i._id}|${NewEpisodes.lastWatchedMs(i) ?: 0L}"
+    private fun goneName(owner: String) = "continueGone.$owner"
+    private fun goneFromContinue(owner: String): Set<String> = prefs.getString(goneName(owner), null)?.split('\n')?.toSet().orEmpty()
+    private fun leaveContinue(owner: String, i: LibItem) {
+        val next = (goneFromContinue(owner) + goneKey(i)).toList().takeLast(200)
+        prefs.edit().putString(goneName(owner), next.joinToString("\n")).apply()
     }
 
     /** Whether [continueWatching] is the active profile's, loaded: only then does the launcher's row follow it. */
-    private var continueReady = false
+    private var continueReady by mutableStateOf(false)
 
     /** The launcher's Play Next row follows Continue Watching; a profile with a PIN shows nothing there, as on the Mac's Dock menu. */
     private fun followContinueOnLauncher() = viewModelScope.launch {
@@ -2256,28 +2593,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val profile = active
         val key = activeKey
         val apart = privateWatching
+        val owner = trackOwner
         viewModelScope.launch {
-            runCatching { dropFromContinue(item, profile, key, apart) }
-                .onFailure { android.util.Log.w("HarborTV", "continue watching removal failed: $it") }
+            holdingContinue(profile?.syncId) {
+                runCatching { dropFromContinue(item, profile, key, apart, owner) }
+                    .onFailure { android.util.Log.w("HarborTV", "continue watching removal failed: $it") }
+            }
         }
     }
 
     /** The write behind [removeFromContinue]: the vault's dismissal or the cloud item forgetting its place. */
-    private suspend fun dropFromContinue(item: LibItem, profile: TvProfile?, key: String?, privateWatching: Boolean) {
+    private suspend fun dropFromContinue(item: LibItem, profile: TvProfile?, key: String?, privateWatching: Boolean, owner: String) {
         val offCloud = !item._id.startsWith("tt") && !item._id.startsWith("tmdb:")
         if (profile != null && (privateWatching || offCloud)) {
+            unsent.remove(profile.syncId to item._id)
             if (!vault.recordDismissed(profile.syncId, listOf(item._id), item.state?.video_id)) android.util.Log.w("HarborTV", "dismissal not sealed")
+        } else if (item.upNext) {
+            leaveContinue(owner, item)
         } else if (key != null) {
-            Stremio.clearProgress(key, item._id)
-            val fresh = Stremio.library(key)
-            if (activeKey == key) library = fresh
+            changingLibrary { Stremio.clearProgress(key, item._id) }
+            if (activeKey == key) readLibrary()
         }
-    }
-
-    /** Continue Watching as the last home load built it, from the stores as they are now. */
-    private fun rebuildContinue() {
-        val shelf = shelfFor(active)
-        continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20) else cloudContinue(shelf)
     }
 
     /**
@@ -2301,37 +2637,39 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val profile = active
         val key = activeKey
         val apart = privateWatching
+        val owner = trackOwner
         val cloud = !apart && id.startsWith("tt") && key != null
         viewModelScope.launch {
             // The list is rebuilt whether or not a write got through: the card already left it, and it follows the stores as they are.
-            writeThenRefresh(
+            holdingContinue(profile?.syncId) { writeThenRefresh(
                 write = {
                     if (profile != null) {
                         val sealed = if (on) vault.recordWatched(profile.syncId, id, season, episode) else vault.recordUnwatched(profile.syncId, id, season, episode)
                         if (!sealed) android.util.Log.w("HarborTV", "watched mark not sealed")
                     }
                     if (cloud) {
-                        if (episodic) {
-                            val videos = open?.videos ?: Stremio.meta(addons, type, id, name).videos
-                            Stremio.setEpisodeWatched(key, id, name, poster, videos, season!!, episode!!, on)
-                        } else Stremio.setMovieWatched(key, id, name, poster, on)
-                        val fresh = Stremio.library(key)
-                        if (activeKey == key) library = fresh
-                    } else if (card != null) dropFromContinue(card, profile, key, apart)
+                        changingLibrary {
+                            if (episodic) {
+                                val videos = open?.videos ?: Stremio.meta(addons, type, id, name).videos
+                                Stremio.setEpisodeWatched(key, id, name, poster, videos, season!!, episode!!, on)
+                            } else Stremio.setMovieWatched(key, id, name, poster, on)
+                        }
+                        if (activeKey == key) readLibrary()
+                    } else if (card != null && !card.upNext) dropFromContinue(card, profile, key, apart, owner)
                 },
                 refresh = {
-                    if (on) rebuildContinue()
+                    episodesTurn++
                     if (meta?.let { it.id == id || it.imdb_id == id } == true) refreshWatched()
                 },
                 onFailure = { android.util.Log.w("HarborTV", "watched mark failed: $it") },
-            )
+            ) }
         }
     }
 
     /** Where playback resumes from: the profile's own progress when it keeps it apart. */
     fun libraryItem(type: String, vararg ids: String?): LibItem? {
         val known = ids.filterNotNull().distinct()
-        return (if (privateWatching) null else findItem(library, type, known)) ?: findItem(continueWatching, type, known)
+        return (if (privateWatching) null else findItem(library, type, known)) ?: findItem(continueWatching.filterNot { it.upNext }, type, known)
     }
 
     /** Where the profile last was in a title, finished or not: past the end of Continue Watching too. */
@@ -2360,12 +2698,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * the vault key there are no records, so the holder keeps the library and the others
      * start empty, until this TV is unlocked.
      */
-    private class Shelf(val owns: (String) -> Boolean, val privateWatching: Boolean, val privateContinue: List<LibItem>)
+    private class Shelf(val owns: (String) -> Boolean, val privateWatching: Boolean)
 
     private fun shelfFor(p: TvProfile?): Shelf? {
         p ?: return null
         // Without a Stremio login everything is the profile's own, kept by Harbor.
-        if (activeKey == null) return Shelf({ true }, true, vault.privateContinue(p.syncId, pointsOf(settingsOf(p.syncId))))
+        if (activeKey == null) return Shelf({ true }, true)
         val source = sourceOf(p)
         val sharers = profiles.filter { it.syncId != p.syncId && sourceOf(it) == source }
         if (sharers.isEmpty()) return null
@@ -2374,8 +2712,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val owns = { id: String ->
             mine[id]?.on ?: if (theirs.any { it[id]?.on == true }) false else p.syncId == source
         }
-        val private = p.syncId != source
-        return Shelf(owns, private, if (private) vault.privateContinue(p.syncId, pointsOf(settingsOf(p.syncId))) else emptyList())
+        return Shelf(owns, p.syncId != source)
     }
 }
 

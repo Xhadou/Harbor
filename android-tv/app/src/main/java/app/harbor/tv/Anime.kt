@@ -95,13 +95,22 @@ object Anime {
         return t.replace(Regex("[\\s°'.\"’˚_:-]+$"), "").trim().lowercase()
     }
 
-    private val kitsu = java.util.concurrent.ConcurrentHashMap<Long, Long>()
+    private val kitsu = java.util.concurrent.ConcurrentHashMap<Entry, Long>()
 
-    /** The Kitsu entry of a MyAnimeList id, through ARM; null when it has none or ARM can't say. */
-    suspend fun kitsuOf(mal: Long): Long? {
-        kitsu[mal]?.let { return it }
-        val o = runCatching { Parser.parseToJsonElement(Net.get("https://relations.yuna.moe/api/ids?source=myanimelist&id=$mal")).jsonObject }.getOrNull()
-        return o?.num("kitsu")?.also { kitsu[mal] = it }
+    /** An entry of MyAnimeList's or AniList's, by the name ARM has for the list. */
+    data class Entry(val source: String, val id: Long)
+
+    /** "mal:5" and "anilist:5"; null for any other id. */
+    internal fun entryOf(id: String): Entry? {
+        val (list, n) = Regex("^(mal|anilist):(\\d+)$").find(id)?.destructured ?: return null
+        return Entry(if (list == "mal") "myanimelist" else list, n.toLongOrNull() ?: return null)
+    }
+
+    /** The Kitsu entry of another list's, through ARM; null when it has none or ARM can't say. */
+    suspend fun kitsuOf(e: Entry): Long? {
+        kitsu[e]?.let { return it }
+        val o = runCatching { Parser.parseToJsonElement(Net.get("https://relations.yuna.moe/api/ids?source=${e.source}&id=${e.id}")).jsonObject }.getOrNull()
+        return o?.num("kitsu")?.also { kitsu[e] = it }
     }
 
     /** The MyAnimeList id of a Kitsu entry, through ARM. */

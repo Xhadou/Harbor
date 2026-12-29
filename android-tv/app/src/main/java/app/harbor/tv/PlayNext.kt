@@ -55,8 +55,10 @@ object PlayNext {
                     val program = program(context, item).toContentValues()
                     when {
                         held == null -> resolver.insert(TvContractCompat.WatchNextPrograms.CONTENT_URI, program)
-                        held.isBrowsable -> resolver.update(TvContractCompat.buildWatchNextProgramUri(held.id), program, null, null)
-                        held.lastEngagementTimeUtcMillis < item.mtimeMs -> {
+                        // An update leaves the old episode's progress on a program that has none now: that one is made anew.
+                        held.isBrowsable && !(item.upNext && held.lastPlaybackPositionMillis > 0) ->
+                            resolver.update(TvContractCompat.buildWatchNextProgramUri(held.id), program, null, null)
+                        held.isBrowsable || held.lastEngagementTimeUtcMillis < item.mtimeMs -> {
                             resolver.delete(TvContractCompat.buildWatchNextProgramUri(held.id), null, null)
                             resolver.insert(TvContractCompat.WatchNextPrograms.CONTENT_URI, program)
                         }
@@ -74,14 +76,15 @@ object PlayNext {
         val episode = if (item.type == "movie") null else seasonEpisode(item._id, item.state?.video_id)
         val open = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW).setData(link(item))
         return WatchNextProgram.Builder()
-            .setWatchNextType(TvContractCompat.WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE)
+            // An episode to start is the launcher's "next", with no place in it.
+            .setWatchNextType(if (item.upNext) TvContractCompat.WatchNextPrograms.WATCH_NEXT_TYPE_NEXT else TvContractCompat.WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE)
             .setType(if (item.type == "movie") TvContractCompat.PreviewPrograms.TYPE_MOVIE else TvContractCompat.PreviewPrograms.TYPE_TV_EPISODE)
             .setTitle(item.name)
             .apply {
                 episode?.let { (s, e) -> setSeasonNumber(s); setEpisodeNumber(e) }
                 (wide ?: item.poster)?.let { setPosterArtUri(Uri.parse(it)) }
                 setPosterArtAspectRatio(if (wide != null) TvContractCompat.PreviewPrograms.ASPECT_RATIO_16_9 else TvContractCompat.PreviewPrograms.ASPECT_RATIO_2_3)
-                item.state?.let { st ->
+                item.state?.takeUnless { item.upNext }?.let { st ->
                     if (st.duration > 0) setDurationMillis(st.duration.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
                     setLastPlaybackPositionMillis(st.timeOffset.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
                 }
