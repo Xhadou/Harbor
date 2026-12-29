@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
@@ -1276,6 +1277,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (key == null && active == null) return
         val shelf = shelfFor(active)
         privateWatching = shelf?.privateWatching == true
+        catchUpPlaces()
         // The profile was signed in to another Stremio account, here or on another device.
         if (addonsOf != null && addonsOf != addonShelf()?.id) { forgetAddons(); load(place) }
         if (kid) return loadKidHome()
@@ -1450,7 +1452,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             }
             return
         }
-        val shared = shelfFor(profile) != null
+        val shared = shelfFor(profile)?.separate == true
         viewModelScope.launch {
             runCatching { changingLibrary {
                 var keepCloud = false
@@ -2121,11 +2123,16 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun setSetting(vararg changes: Pair<String, kotlinx.serialization.json.JsonElement?>) {
         settingsNote = null
         val owner = trackOwner
+        val sharers = profiles
         val points = changes.any { it.first == ANIME_WATCHED || it.first == TITLES_WATCHED }
         viewModelScope.launch {
             // The new point is read back at once; what is watched and what is left follow it.
-        val sharers = profiles
             if (points) launch { followContinue(); refreshWatched() }
+            else if (changes.any { it.first in CONTINUE_FIELDS }) launch {
+                placesAskedAt.clear()
+                // Whose place counts may be another now: the whole of Home follows, not the row alone.
+                if (changes.any { it.first == "cwPerProfile" || it.first == "libraryPerProfile" }) loadHome() else followContinue()
+            }
             if (!saveSetting(profileSettings, tvSettings, owner, changes.toMap(), sharers)) settingsNote = "Couldn't save that. Check the connection, then try again."
         }
     }
@@ -2495,19 +2502,23 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
      * Continue Watching as the Mac shows it: the login's own titles in progress, plus the profile's
      * anime and local titles, which never reach the cloud and come only through the vault. Its tt/tmdb
      * entries stay out: the cloud already holds those, and its copy decides (the Mac hides some the
-     * vault still lists). A profile keeping its watching apart has the vault's alone. A show whose
-     * episode is finished goes on to its next one ([episodeAfter]), unless the profile has that off
-     * (cwAdvanceNext); a child's stay the ones left part-way. Then the shows still being asked about,
-     * and the ones New episodes looks at.
+     * vault still lists). A profile keeping its watching apart has the vault's alone. What was left
+     * part-way at Trakt, Simkl or PublicMetaDB joins where the profile asks for it (cwSources). A show
+     * whose episode is finished goes on, waits or leaves by the profile's [ContinueRules]; a child's
+     * row is what was left part-way here. Then the shows still being asked about, and the ones New
+     * episodes looks at.
      */
     private suspend fun gatherContinue(): Triple<List<LibItem>, List<LibItem>, List<LibItem>> {
         val p = active
         val settings = macSettings()
+        val rules = ContinueRules.of(settings, apart = settingOn("cwPerProfile", false))
+        val elsewhere = if (kid || p == null) emptyList() else trackerPlaces(p, rules)
         val apart = privateWatching
         val from = library
         val shown = continueWatching
         val gone = goneFromContinue(trackOwner)
-        val advances = !kid && ((settings?.get("cwAdvanceNext") as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: true)
+        val ahead = !kid && rules.looksAhead
+        val downloaded = downloadedTitle
         return withContext(Dispatchers.Default) {
             val now = System.currentTimeMillis()
             val pointOf = pointsOf(settings)
@@ -2515,13 +2526,15 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             fun offCloud(id: String) = apart || (!id.startsWith("tt") && !id.startsWith("tmdb:"))
             fun going(i: LibItem) = if (offCloud(i._id)) i.type == "movie" || !episodeDoneWith(i.state?.timeOffset ?: 0, i.state?.duration ?: 0, pointOf(i._id)) else i.inProgress(pointOf(i._id))
             val waiting = if (apart && p != null) unsent.entries.filter { it.key.first == p.syncId }.map { it.value } else emptyList()
-            val own = p?.let { withPlaces(vault.privateContinue(it.syncId, finished = advances, point = pointOf), waiting, advances, pointOf) }.orEmpty().filter { offCloud(it._id) }
+            val own = p?.let { withPlaces(vault.privateContinue(it.syncId, finished = ahead, point = pointOf), waiting, ahead, pointOf) }.orEmpty().filter { offCloud(it._id) }
             val cloud = if (apart) emptyList() else from.filter { i ->
-                shelf?.owns(i._id) != false && (going(i) || (advances && i.type != "movie" && (!i.removed || i.temp) &&
-                    ((i.state?.timeOffset ?: 0) > 0 || i.finishedLately(now, pointOf(i._id)))))
+                shelf?.owns(i._id) != false && (going(i) || (ahead && i.type != "movie" && (!i.removed || i.temp) &&
+                    ((i.state?.timeOffset ?: 0) > 0 || (rules.advances && i.finishedLately(now, pointOf(i._id))))))
             }
             val places = if (apart) waiting + p?.let { vault.privatePlaces(it.syncId) }.orEmpty() else from
-            val all = oneOfEach((cloud + own).sortedByDescending { it.mtimeMs }.distinctBy { it._id }, places) { imdbOf(it) ?: it }
+            val here = oneOfEach((cloud + own).sortedByDescending { it.mtimeMs }.distinctBy { it._id }, places) { imdbOf(it) ?: it }
+                .filter { rules.library || (rules.downloads && downloaded(it._id)) }
+            val all = if (elsewhere.isEmpty()) here else TrackerPlaces.merged(here, elsewhere, TrackerDismissals(prefs, p!!.syncId).all) { !going(it) }
             val marks by lazy { p?.let { vault.watchedMarks(it.syncId) } ?: WatchedMarks(emptySet(), emptySet(), emptySet()) }
             val late = ArrayList<LibItem>()
             val until = now + PAGES_WAIT_MS
@@ -2533,14 +2546,113 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                     if (page == null) {
                         if (showPages.waitsFor(listOf(i))) late += i
                         // No answer: the card it had stays.
-                        return@mapNotNull shown.firstOrNull { it.upNext && it._id == i._id && it._mtime == i._mtime }
+                        return@mapNotNull shown.firstOrNull { (it.upNext || it.airs != null) && it._id == i._id && it._mtime == i._mtime }
                     }
                     val seen = episodesWatched(idForms(listOf(i._id)), i.takeUnless { apart }, page.videos, marks, i)
-                    episodeAfter(i, page.videos, seen, now, isAnime(i._id, page.genres) || i._id in animeTitles)?.let(i::movedTo)
+                    val anime = i.anime || isAnime(i._id, page.genres) || i._id in animeTitles
+                    rules.card(i, rules.after(i, page.videos, seen, now = now, anime = anime), now, pointOf(i._id))?.copy(anime = anime)
                 }.associateBy { it._id }
-            }
+            }.map { it.copy(anime = it.anime || animeId(it._id) || it._id in animeTitles) }
             Triple(row, late, NewEpisodes.followed(if (apart) places else places.filter { shelf?.owns(it._id) != false }))
         }
+    }
+
+    /** Continue Watching as a page shows it: anime apart on its own page where the profile keeps it there (animeOnlyInAnimeRoom). */
+    fun continueWatching(kind: ContinueKind): List<LibItem> {
+        if (kind == ContinueKind.All) return continueWatching
+        if (kid || !settingOn("animeOnlyInAnimeRoom", true)) return if (kind == ContinueKind.Anime) emptyList() else continueWatching
+        return continueWatching.filter { it.anime == (kind == ContinueKind.Anime) }
+    }
+
+    /** The episode's own picture for a card, where the profile prefers it (cwPreferEpisodeStill). One not out yet has none. */
+    fun continuePicture(item: LibItem): String? = item.still?.takeIf { item.airs == null && settingOn("cwPreferEpisodeStill", false) }
+
+    /** False for an episode that isn't out yet, where the profile waits for it (cwPlayUnreleased). */
+    fun mayPlay(item: LibItem): Boolean {
+        val at = airsAt(item) ?: return true
+        return settingOn("cwPlayUnreleased", true) || at in 1..System.currentTimeMillis()
+    }
+
+    /** Whether a title is kept on this device; an app with downloads sets it, for the row that shows only those. */
+    var downloadedTitle: (String) -> Boolean = { false }
+
+    val publicMeta by lazy {
+        PublicMetaDb(trackers, prefs, oneSeason = { show -> tmdbKey()?.let { Tmdb.oneSeason(it, show) } })
+    }
+
+    /** What each tracker last said, by profile and tracker: it stands in while one can't be asked. */
+    private val keptPlaces = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, List<TrackerPlace>>()
+
+    /** When each was last asked: the row is put together after every save, and the trackers needn't hear of each. */
+    private val placesAskedAt = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, Long>()
+    private var askingPlaces: kotlinx.coroutines.Job? = null
+
+    /** What is known of the profile's places elsewhere. What is due is asked for beside it, so a slow tracker never holds the row up. */
+    private fun trackerPlaces(p: TvProfile, rules: ContinueRules): List<TrackerPlace> {
+        val wanted = rules.trackers.map { it.name.lowercase() to it } + if (rules.publicMeta && publicMeta.session(p.syncId) != null) listOf(TrackerPlace.PUBLIC_META to null) else emptyList()
+        val now = System.currentTimeMillis()
+        val due = wanted.filter { (name, _) -> now - (placesAskedAt[p.syncId to name] ?: 0L) >= PLACES_LAST_MS }
+        if (due.isNotEmpty() && askingPlaces?.isActive != true) askingPlaces = viewModelScope.launch {
+            var changed = false
+            for ((name, t) in due) {
+                val key = p.syncId to name
+                placesAskedAt[key] = now
+                // Not answered: what it last said stands in.
+                val found = withContext(Dispatchers.Default) {
+                    if (t != null) trackers.places(p.syncId, t)
+                    else try { publicMetaPlaces(publicMeta.places(p.syncId)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
+                } ?: continue
+                if (keptPlaces.put(key, found).orEmpty() != found) changed = true
+            }
+            if (changed && active?.syncId == p.syncId) followContinue()
+        }
+        return wanted.flatMap { (name, _) -> keptPlaces[p.syncId to name].orEmpty() }
+    }
+
+    /** PublicMetaDB's places under the ids titles go by here, where TMDB can tell. */
+    private suspend fun publicMetaPlaces(found: List<PmdbPlace>): List<TrackerPlace> {
+        val key = tmdbKey()
+        val names = HashMap<String, String?>()
+        val gate = kotlinx.coroutines.sync.Semaphore(4)
+        if (key != null) kotlinx.coroutines.coroutineScope {
+            found.take(60).mapNotNull { p -> p.target.tmdb?.let(p::id) }.distinct().map { id ->
+                async { id to (imdbOf(id) ?: gate.withPermit { Tmdb.imdbId(key, id) }) }
+            }.forEach { val (id, tt) = it.await(); names[id] = tt }
+        }
+        return TrackerPlaces.publicMeta(found) { names[it] ?: imdbOf(it) }
+    }
+
+    /** The trackers' part of taking a title off the row: its places stay away, and are forgotten there too where the profile wants that. */
+    private suspend fun forgetAtTrackers(p: TvProfile, item: LibItem, rules: ContinueRules) {
+        if (rules.trackers.isEmpty() && !rules.publicMeta) return
+        val held = keptPlaces.entries.filter { it.key.first == p.syncId }.flatMap { it.value }.filter { it.item._id == item._id || item._id in it.alternates }
+        TrackerDismissals(prefs, p.syncId).add(listOf(item._id) + held.flatMap { listOf(it.item._id) + it.alternates }, System.currentTimeMillis())
+        if (!rules.clearsTrackers) return
+        for (h in held) {
+            if (h.tracker != null) trackers.forget(p.syncId, h) else h.place?.let { publicMeta.dismiss(p.syncId, it) }
+            keptPlaces.entries.filter { it.key.first == p.syncId }.forEach { e -> keptPlaces[e.key] = e.value - h }
+        }
+    }
+
+    /** Tells PublicMetaDB how far this playback is, when the profile is connected there and has that on; null otherwise. */
+    @OptIn(DelicateCoroutinesApi::class)
+    fun placeKeeper(p: Screen.Play): PlaceKeeper? {
+        val owner = active?.syncId ?: return null
+        if (!settingOn("publicmetadbScrobbleEnabled", true) || publicMeta.session(owner) == null) return null
+        val episode = if (p.type == "movie") null else seasonEpisode(p.id, p.videoId) ?: return null
+        val target = GlobalScope.async { runCatching { publicMeta.target(p.id, p.type, metaFor(p.id)?.imdb_id, episode) }.getOrNull() }
+        return PlaceKeeper(watchedPoint(p.id)) { pos, dur, watched ->
+            GlobalScope.launch { target.await()?.let { publicMeta.left(owner, it, pos, dur, watched) } }
+        }
+    }
+
+    private val caughtUp = HashSet<String>()
+
+    /** What couldn't be sent when it was watched goes out once a launch. */
+    @OptIn(DelicateCoroutinesApi::class)
+    private fun catchUpPlaces() {
+        val owner = active?.syncId ?: return
+        if (publicMeta.session(owner) != null && caughtUp.add(owner)) GlobalScope.launch { publicMeta.catchUp(owner) }
     }
 
     private val showPages = ShowPages(viewModelScope) { Stremio.meta(addons, "series", it._id, it.name) }
@@ -2635,8 +2747,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val key = activeKey
         val apart = privateWatching
         val owner = trackOwner
+        val rules = ContinueRules.of(macSettings(), apart = settingOn("cwPerProfile", false))
         viewModelScope.launch {
             holdingContinue(profile?.syncId) {
+                if (profile != null) forgetAtTrackers(profile, item, rules)
                 runCatching { dropFromContinue(item, profile, key, apart, owner) }
                     .onFailure { android.util.Log.w("HarborTV", "continue watching removal failed: $it") }
             }
@@ -2649,7 +2763,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (profile != null && (privateWatching || offCloud)) {
             unsent.remove(profile.syncId to item._id)
             if (!vault.recordDismissed(profile.syncId, listOf(item._id), item.state?.video_id)) android.util.Log.w("HarborTV", "dismissal not sealed")
-        } else if (item.upNext) {
+        } else if (item.upNext || item.airs != null) {
             leaveContinue(owner, item)
         } else if (key != null) {
             changingLibrary { Stremio.clearProgress(key, item._id) }
@@ -2680,10 +2794,18 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val apart = privateWatching
         val owner = trackOwner
         val cloud = !apart && id.startsWith("tt") && key != null
+        val rules = ContinueRules.of(macSettings(), apart = settingOn("cwPerProfile", false))
+        if (profile != null && publicMeta.session(profile.syncId) != null && settingOn("publicmetadbScrobbleEnabled", true)) {
+            val tt = open?.imdb_id
+            @OptIn(DelicateCoroutinesApi::class)
+            GlobalScope.launch { publicMeta.mark(profile.syncId, id, type, tt, if (episodic) listOf(season!! to episode!!) else emptyList(), on) }
+        }
         viewModelScope.launch {
             // The list is rebuilt whether or not a write got through: the card already left it, and it follows the stores as they are.
             holdingContinue(profile?.syncId) { writeThenRefresh(
                 write = {
+                    // Its place at a tracker would put the card straight back.
+                    if (profile != null && card?.from != null) forgetAtTrackers(profile, card, rules)
                     if (profile != null) {
                         val sealed = if (on) vault.recordWatched(profile.syncId, id, season, episode) else vault.recordUnwatched(profile.syncId, id, season, episode)
                         if (!sealed) android.util.Log.w("HarborTV", "watched mark not sealed")
@@ -2710,7 +2832,9 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** Where playback resumes from: the profile's own progress when it keeps it apart. */
     fun libraryItem(type: String, vararg ids: String?): LibItem? {
         val known = ids.filterNotNull().distinct()
-        return (if (privateWatching) null else findItem(library, type, known)) ?: findItem(continueWatching.filterNot { it.upNext }, type, known)
+        // A tracker's place is on the row only where it is newer than the one here.
+        findItem(continueWatching.filter { it.from != null && !it.upNext && it.airs == null }, type, known)?.let { return it }
+        return (if (privateWatching) null else findItem(library, type, known)) ?: findItem(continueWatching.filterNot { it.upNext || it.airs != null }, type, known)
     }
 
     /** Where the profile last was in a title, finished or not: past the end of Continue Watching too. */
@@ -2739,7 +2863,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
      * the vault key there are no records, so the holder keeps the library and the others
      * start empty, until this TV is unlocked.
      */
-    private class Shelf(val owns: (String) -> Boolean, val privateWatching: Boolean)
+    private class Shelf(val owns: (String) -> Boolean, val privateWatching: Boolean, val separate: Boolean = true)
 
     private fun shelfFor(p: TvProfile?): Shelf? {
         p ?: return null
@@ -2748,12 +2872,16 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val source = sourceOf(p)
         val sharers = profiles.filter { it.syncId != p.syncId && sourceOf(it) == source }
         if (sharers.isEmpty()) return null
+        val settings = settingsOf(p.syncId)
+        val apart = watchesApart(p, profiles, settings)
+        // One library for everyone on the login, where the profile has it so (libraryPerProfile).
+        if (!librariesSeparate(settings)) return Shelf({ true }, apart, separate = false)
         val mine = vault.owners(p.syncId)
         val theirs = sharers.map { vault.owners(it.syncId) }
         val owns = { id: String ->
             mine[id]?.on ?: if (theirs.any { it[id]?.on == true }) false else p.syncId == source
         }
-        return Shelf(owns, p.syncId != source)
+        return Shelf(owns, apart)
     }
 
     companion object {
@@ -2762,6 +2890,14 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             viewModelFactory { initializer { AppModel(app, host()) } }
     }
 }
+
+/** How long a tracker's answer serves the row. */
+private const val PLACES_LAST_MS = 5 * 60_000L
+
+/** The settings Continue Watching is put together by. */
+private val CONTINUE_FIELDS = setOf(
+    "cwSources", "cwAdvanceNext", "cwHideCaughtUp", "animeCwEnd", "cwPerProfile", "libraryPerProfile",
+)
 
 /** Before a login holder's id in the preferences: Stremio was offered there, and left out. */
 private const val NO_STREMIO = "noStremio."
