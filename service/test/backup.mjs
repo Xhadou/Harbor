@@ -3,10 +3,11 @@
 // failures. Nothing reaches Cloudflare, launchd or the real backup folder.
 //
 //   node test/backup.mjs
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   chmodSync,
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -69,7 +70,11 @@ const node = (script, args, extra) => {
 const real = (...args) => {
   const r = spawnSync(
     process.execPath,
-    [join(SERVICE, "node_modules/wrangler/bin/wrangler.js"), ...args, "--config", CONFIG],
+    [
+      join(SERVICE, "node_modules/wrangler/bin/wrangler.js"),
+      ...args,
+      ...(args.includes("--config") ? [] : ["--config", CONFIG]),
+    ],
     { cwd: T, env: { ...env(), WRANGLER_SEND_METRICS: "false" }, encoding: "utf8" },
   );
   if (r.status !== 0) throw new Error(r.stderr + r.stdout);
@@ -159,6 +164,8 @@ writeFileSync(
   'name = "t"\ncompatibility_date = "2026-11-01"\n[[d1_databases]]\nbinding = "DB"\n' +
     'database_name = "harbor-service"\ndatabase_id = "00000000-0000-0000-0000-000000000001"\n',
 );
+/** What restore.mjs --local fills: the service's own config, so wrangler dev can open it. */
+const PROD_CONFIG = join(SERVICE, "wrangler.toml");
 const STATE = join(T, ".wrangler/state");
 real(
   "d1",
@@ -170,6 +177,9 @@ real(
   "--file",
   join(SERVICE, "schema.sql"),
 );
+// As in the live database, Wrangler's own list of migrations is there too.
+cpSync(join(SERVICE, "migrations"), join(T, "migrations"), { recursive: true });
+real("d1", "migrations", "apply", "harbor-service", "--local", "--persist-to", STATE);
 const SOURCE = sqliteIn(STATE);
 const NASTY = `it's "quoted"; -- not a comment /* nor this */ 'x''y'\nline two\r\nthree\ttab \\ 🎬👩‍👩‍👧 日本語 %s <<10:0>> ');DROP TABLE users;`;
 const secret = "SECRET-MARKER";
@@ -225,6 +235,9 @@ const secret = "SECRET-MARKER";
   put("notifications", { id: "n", account: "u0", type: "t", title: NASTY, at: 1 });
   put("shares", { id: "x", sender: "u0", recipient: "u1", source_id: "c", body: NASTY, at: 1 });
   put("reports", { id: 41, kind: "bug", at: "2026", body: NASTY });
+  // The newest report is gone, but its id has been used.
+  put("reports", { id: 57, kind: "bug", at: "2026", body: "" });
+  db.exec("DELETE FROM reports WHERE id = 57");
   put("moderation", { account: "u5", note: NASTY, at: 1 });
   put("blocked_terms", { term: "naïve" });
   for (const table of ["imdb_shards", "rank_lists"]) put(table, { key: "k", body: "big" });
@@ -233,7 +246,7 @@ const secret = "SECRET-MARKER";
   db.close();
 }
 
-const OUT = join(T, "copies with space");
+const OUT = folder(join(T, "copies with space"));
 const withReal = { HARBOR_BACKUP_CONFIG: CONFIG, HARBOR_BACKUP_DIR: OUT };
 const first = node("backup.mjs", ["--local"], withReal);
 const files = existsSync(OUT) ? readdirSync(OUT) : [];
@@ -243,8 +256,7 @@ ok(
   files.every((f) => backupTime(f) !== null),
   files,
 );
-ok("folder 700, file 600", mode(OUT) === "700" && mode(join(OUT, files[0])) === "600");
-ok("the folder stays out of Time Machine", process.platform !== "darwin" || marked(OUT));
+ok("the file is private", mode(join(OUT, files[0])) === "600");
 ok("the log holds no data", !first.out.includes(secret) && !first.out.includes("brien"), first.out);
 
 const COPY = join(OUT, files[0]);
@@ -261,7 +273,22 @@ const source = new DatabaseSync(SOURCE);
     "skipped tables are there, empty",
     Object.keys(SKIP).every((t) => rowsOf(db, t).length === 0),
   );
+  const tables = (d) =>
+    d
+      .prepare("SELECT name FROM sqlite_schema WHERE type = 'table'")
+      .all()
+      .map((r) => r.name);
+  ok("the source has d1_migrations, as the live one", tables(source).includes("d1_migrations"));
+  ok("its rows are not copied", rowsOf(db, "d1_migrations").length === 0);
   const statements = [...importStatements(db)];
+  ok("nor is it restored", !statements.some((s) => s.includes("d1_migrations")));
+  db.exec("DELETE FROM reports");
+  const empty = loadDump([...importStatements(db)].join("\n"));
+  empty.exec("INSERT INTO reports (kind, at, body) VALUES ('bug', '', '')");
+  ok(
+    "ids go on even when every report was deleted",
+    empty.prepare("SELECT max(id) AS id FROM reports").get().id === 58,
+  );
   ok(
     "every statement fits D1's 100,000 bytes",
     statements.every((s) => Buffer.byteLength(s) < 100_000),
@@ -282,11 +309,28 @@ if (restored.code === 0) {
   const shape = (d) =>
     d
       .prepare(
-        "SELECT type, name, sql FROM sqlite_schema WHERE name NOT GLOB '_cf_*' AND name NOT GLOB 'sqlite_*' ORDER BY type, name",
+        "SELECT type, name, sql FROM sqlite_schema WHERE name NOT GLOB '_cf_*' AND name NOT GLOB 'sqlite_*' AND name != 'd1_migrations' ORDER BY type, name",
       )
       .all();
   ok("same tables and indexes", JSON.stringify(shape(db)) === JSON.stringify(shape(source)));
   db.close();
+  // Through D1 itself, as the service would.
+  real(
+    "d1",
+    "execute",
+    "harbor-service",
+    "--local",
+    "--persist-to",
+    BACK,
+    "--config",
+    PROD_CONFIG,
+    "--command",
+    "INSERT INTO reports (kind, at, body) VALUES ('bug', '', 'new')",
+  );
+  const after = new DatabaseSync(sqliteIn(BACK));
+  const { id } = after.prepare("SELECT id FROM reports WHERE body = 'new'").get();
+  ok("a new report does not get a deleted one's id", id === 58, id);
+  after.close();
   const again = node("restore.mjs", [COPY, "--local", BACK]);
   ok("refuses a target that has tables", again.code === 1 && /already has/.test(again.out), again);
 }
@@ -353,6 +397,19 @@ const variant = (name, sql) => {
   return file;
 };
 const FULL = variant("full", "SELECT 1");
+// A folder the script makes itself; it waits for tmutil, so it runs beside the rest.
+const NEW = join(T, "made", "by the script");
+const making = spawn(process.execPath, [join(SERVICE, "scripts/backup.mjs")], {
+  env: env({
+    HARBOR_BACKUP_CONFIG: CONFIG,
+    HARBOR_BACKUP_DIR: NEW,
+    HARBOR_BACKUP_WRANGLER: FAKE,
+    FAKE_DB: FULL,
+    FAKE_CALLS: join(T, "calls-new"),
+  }),
+  stdio: "ignore",
+});
+const made = new Promise((done) => making.on("exit", done));
 let round = 0;
 /** One backup with the stand-in, in a folder that already holds an old copy and strangers' files. */
 const play = (fakeMode, { args = ["--scheduled"], db = FULL, seed = [], extra = {} } = {}) => {
@@ -589,6 +646,10 @@ if (process.platform === "darwin") {
     gone.stdout,
   );
 }
+
+const code = await made;
+ok("makes its folder, private", code === 0 && mode(NEW) === "700", code);
+ok("and keeps it out of Time Machine", process.platform !== "darwin" || marked(NEW));
 
 if (failed) console.log(`kept for a look: ${T}`);
 else rmSync(T, { recursive: true, force: true });

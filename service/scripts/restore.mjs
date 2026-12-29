@@ -12,12 +12,27 @@
 //  1. Pick a copy from before the damage and try it with --local first; look around with
 //     `wrangler dev --persist-to <that folder>`.
 //  2. `npx wrangler d1 create harbor-service-2`, then this script with --database harbor-service-2.
-//  3. Put the new name and id in wrangler.toml. On a new Cloudflare account also set the secrets
-//     again (TOKEN_KEY, ADMIN_KEY, MAL_CLIENT_ID). `npx wrangler deploy`.
+//  3. Put the new name and id in wrangler.toml, then `npx wrangler deploy`.
+//     On a NEW CLOUDFLARE ACCOUNT, installed apps do not find the restored service: its address
+//     (harbor-service.<account name>.workers.dev) is written into every released app, and a new
+//     account has another name. The data is safe, but people get back in only by updating the app.
+//      - Secrets, each with `npx wrangler secret put` (Env in src/util.ts): TOKEN_KEY (a new one will
+//        do), TVDB_KEY, ADMIN_KEY, MAL_CLIENT_ID, and ANILIST_CLIENT_ID if it was set. On GitHub, the
+//        repository secret SERVICE_ADMIN_KEY must be the same value as ADMIN_KEY.
+//      - `cd relay && npx wrangler deploy` too: the public Watch Together relay changes its address
+//        the same way, and apps lose it until they are updated.
+//      - Write the new addresses into the apps: src/lib/config/endpoints.ts (Mac React, Windows),
+//        HarborAccount.swift (Mac Swift, iPhone), Profiles.kt (Android TV); for the relay
+//        src/lib/together/relay-version.ts and RoomRules.swift. `git grep workers.dev` shows any
+//        others. Also BASE in .github/workflows/imdb-refresh.yml and rankings-refresh.yml, and the
+//        redirect addresses registered with MyAnimeList and AniList (README, "Deploy").
+//      - Release every app, and say on the releases page that the update is needed.
 //  4. Accounts deleted since the copy was made are back in it, and have to go again. Compare
-//     `SELECT id, username FROM users` with the old database, or with the newest copy if the old one
-//     is lost: an id only the restored one has was deleted. Remove each with `POST /admin/profile`
-//     {"handle","action":"delete"}, and any deletion you know of from email.
+//     `SELECT id, username FROM users` with the old database: an id only the restored one has was
+//     deleted. If the old database is lost, compare with the newest copy; what was deleted after that
+//     one cannot be known, except from email, so say publicly what day the data is from and that an
+//     account deleted since then has to be deleted once more. Remove each with
+//     `POST /admin/profile` {"handle","action":"delete"}.
 //  5. `POST /admin/cleanup`, so reports and shared collections past their time go too.
 //  6. Run refresh-imdb.mjs and refresh-rankings.mjs: their tables are empty.
 //  7. Everyone has to sign in again; sessions are not in a backup. Sign in on one device and check
@@ -40,6 +55,8 @@ import {
   PRODUCTION,
   query,
   readBackup,
+  sequencesOf,
+  SEQUENCES_SQL,
   SERVICE,
   wrangler,
 } from "./backup-lib.mjs";
@@ -104,6 +121,10 @@ function restore([file, mode, target, ...rest]) {
     const got = query(database, COUNTS_SQL, where, context)[0];
     const short = KEEP.filter((table) => got[table] !== counts[table]);
     if (short.length) throw new Fault(`restored, but rows are missing in ${short.join(", ")}`);
+    const wanted = sequencesOf(db.prepare(SEQUENCES_SQL).all());
+    const sequences = sequencesOf(query(database, SEQUENCES_SQL, where, context));
+    if (Object.keys(wanted).some((name) => sequences[name] !== wanted[name]))
+      throw new Fault("restored, but new rows could be given ids that were used before");
     const total = KEEP.reduce((sum, table) => sum + counts[table], 0);
     console.log(`Restored ${total} rows from ${about.at}; every table has the rows it should.`);
     if (remote) console.log("Next: steps 3 to 8 at the top of service/scripts/restore.mjs.");

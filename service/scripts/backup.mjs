@@ -54,6 +54,9 @@ import {
   readBackup,
   SCHEMA,
   schemaTables,
+  sequencesOf,
+  SEQUENCES_SQL,
+  sequenceStatements,
   SERVICE,
   wrangler,
 } from "./backup-lib.mjs";
@@ -148,7 +151,7 @@ function makeCopy(work) {
   // Two exports: the structure of every table, then the rows of the kept ones only, so the large
   // rebuildable tables do not make the database wait.
   const parts = [["--no-data"], ["--no-schema", ...KEEP.flatMap((table) => ["--table", table])]];
-  const sql = parts
+  const exported = parts
     .map((options, i) => {
       const output = join(work, `part-${i}.sql`);
       wrangler(["d1", "export", database, ...where, "-y", "--output", output, ...options], context);
@@ -157,6 +160,9 @@ function makeCopy(work) {
     })
     .join("\n");
   const after = query(database, COUNTS_SQL, where, context)[0];
+  // Read after the rows, so it is never behind them.
+  const sequences = sequencesOf(query(database, SEQUENCES_SQL, where, context));
+  const sql = [exported, ...sequenceStatements(sequences), ""].join("\n");
 
   const db = loadDump(sql);
   const loaded = ownObjects(db.prepare(OBJECTS_SQL).all());

@@ -80,8 +80,22 @@ const q = (name) => `"${name.replaceAll('"', '""')}"`;
 export const OBJECTS_SQL =
   "SELECT type, name FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY type, name";
 export const COUNTS_SQL = `SELECT ${KEEP.map((t) => `(SELECT count(*) FROM ${q(t)}) AS ${q(t)}`).join(", ")}`;
-/** Rows of OBJECTS_SQL without SQLite's and D1's own. */
-export const ownObjects = (rows) => rows.filter((r) => !/^(sqlite_|_cf_)/.test(r.name));
+/** Rows of OBJECTS_SQL without SQLite's, D1's and Wrangler's own: `d1_migrations` is Wrangler's list
+ * of applied migrations. A restored database does without it; schema and migrations agree there,
+ * and each migration is safe to run again. */
+export const ownObjects = (rows) =>
+  rows.filter((r) => !/^(sqlite_|_cf_)/.test(r.name) && r.name !== "d1_migrations");
+
+/** The last id each AUTOINCREMENT table gave out, as JSON. An export of chosen tables leaves it out,
+ * and an id whose row was deleted would be given to a new row after a restore. */
+export const SEQUENCES_SQL =
+  "SELECT json_group_object(name, seq) AS sequences FROM sqlite_sequence WHERE name != 'd1_migrations'";
+export const sequencesOf = (rows) => JSON.parse(rows[0].sequences);
+export const sequenceStatements = (sequences) =>
+  Object.entries(sequences).flatMap(([name, seq]) => [
+    `DELETE FROM sqlite_sequence WHERE name=${literal(name)};`,
+    `INSERT INTO sqlite_sequence (name, seq) VALUES(${literal(name)},${seq});`,
+  ]);
 
 /** Runs a dump into an empty database in memory, so nothing readable is left on the disk. */
 export function loadDump(sql) {
@@ -243,6 +257,7 @@ export function* importStatements(db) {
     for (const row of rows.iterate()) yield* rowStatements(name, columns, row);
   }
   for (const other of own.filter((o) => o.type !== "table")) yield `${other.sql};`;
+  yield* sequenceStatements(sequencesOf(db.prepare(SEQUENCES_SQL).all()));
 }
 
 // ---- Wrangler ----
