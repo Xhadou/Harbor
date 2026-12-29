@@ -40,7 +40,8 @@ class HttpError(val code: Int) : IllegalStateException("HTTP $code")
 class NoDetails : IllegalStateException("no details")
 
 object Net {
-    val client: OkHttpClient = OkHttpClient.Builder()
+    /** What everything asks with. Another one only where a build for trying things out puts its own services in. */
+    @Volatile var client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
         .build()
@@ -87,6 +88,13 @@ data class LibItem(
     val state: LibState? = null,
     /** Continue Watching has gone on to this episode: it is one to start, not a place that was saved. */
     val upNext: Boolean = false,
+    /** When the episode the card waits for comes (ISO); empty where nobody says, null where it waits for none. */
+    val airs: String? = null,
+    /** The episode's own picture, where Continue Watching found the episode. */
+    val still: String? = null,
+    val anime: Boolean = false,
+    /** The tracker it was left part-way at (`trakt`, `simkl`, `publicmetadb`), when its place is from there. */
+    val from: String? = null,
 ) {
     /** Watched share, 0..1, for the progress line under a card. */
     val progress: Float
@@ -368,6 +376,13 @@ object Tmdb {
     suspend fun imdbId(key: String, id: String): String? {
         val (kind, n) = Regex("^tmdb:(movie|tv):(\\d+)$").find(id)?.destructured ?: return null
         return json(key, "$kind/$n/external_ids")?.get("imdb_id")?.jsonPrimitive?.contentOrNull?.takeIf { it.startsWith("tt") }
+    }
+
+    /** Whether TMDB has all of a show's episodes in its first season; null where it can't be asked. */
+    suspend fun oneSeason(key: String, show: Long): Boolean? {
+        val all = json(key, "tv/$show")?.get("seasons").arr() ?: return null
+        val real = all.mapNotNull { it.obj() }.filter { (it.int("season_number") ?: 0) > 0 && (it.int("episode_count") ?: 0) > 0 }
+        return real.size == 1 && real[0].int("season_number") == 1
     }
 }
 
@@ -704,6 +719,23 @@ object Stremio {
             }
             val savedVideo = (old["video_id"] as? JsonPrimitive)?.contentOrNull
             if (on && seasonEpisode(id, savedVideo) == season to episode &&
+                ((old["timeOffset"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0) > 0
+            ) set["timeOffset"] = JsonPrimitive(0)
+            set.takeIf { it.isNotEmpty() }
+        }
+
+    /** [setEpisodeWatched] for a season, or everything up to an episode, in one write. */
+    suspend fun setEpisodesWatched(authKey: String, id: String, name: String, poster: String?, videos: List<Video>, episodes: Collection<Pair<Int, Int>>, on: Boolean) =
+        editState(authKey, id, "series", name, poster, create = on) { old ->
+            val set = mutableMapOf<String, JsonElement>()
+            val field = (old["watched"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
+            WatchedBits.decode(field, videos, strict = true)?.toMutableSet()?.let { keys ->
+                var changed = false
+                for ((s, e) in episodes) if (if (on) keys.add("$s:$e") else keys.remove("$s:$e")) changed = true
+                if (changed) WatchedBits.encode(keys, videos)?.let { set["watched"] = JsonPrimitive(it) }
+            }
+            val savedVideo = (old["video_id"] as? JsonPrimitive)?.contentOrNull
+            if (on && seasonEpisode(id, savedVideo) in episodes &&
                 ((old["timeOffset"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0) > 0
             ) set["timeOffset"] = JsonPrimitive(0)
             set.takeIf { it.isNotEmpty() }

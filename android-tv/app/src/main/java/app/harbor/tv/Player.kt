@@ -291,6 +291,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     // The share of it that counts as watched, where the profile chose one.
     val point = remember { model.watchedPoint(p.id) }
     val anime = remember { AnimeWatch(point) { ready -> model.animeProgress(p, ready) } }
+    val places = remember { model.placeKeeper(p) }
     // Going on from the credits, or running out, sees the episode off: a point past where the
     // credits start would otherwise never be reached.
     val seenOff = remember { booleanArrayOf(false) }
@@ -306,12 +307,14 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             anime.at(reached(), player.duration.coerceAtLeast(0))
         }
         val scrobbler = Scrobbler(point) { action, progress -> model.scrobble(p, action, progress) }
+        fun place(tell: PlaceKeeper.(Long, Long) -> Unit) { places?.tell(player.currentPosition, player.duration.coerceAtLeast(0)) }
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 clock.playing = isPlaying
                 val dur = player.duration.coerceAtLeast(0)
                 if (isPlaying) scrobbler.playing(player.currentPosition, dur)
                 else if (player.playbackState != Player.STATE_ENDED) scrobbler.paused(player.currentPosition, dur)
+                place { pos, d -> if (isPlaying) playing(pos, d) else paused(pos, d) }
                 if (!isPlaying) save()
             }
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { clock.wanted = playWhenReady }
@@ -343,7 +346,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             }
         }
         player.addListener(listener)
-        onDispose { scrub.flush(); save(); scrobbler.finished(reached(), player.duration.coerceAtLeast(0)); player.removeListener(listener); player.release() }
+        onDispose { scrub.flush(); save(); scrobbler.finished(reached(), player.duration.coerceAtLeast(0)); places?.finished(reached(), player.duration.coerceAtLeast(0)); player.removeListener(listener); player.release() }
     }
     // The sleep timer's countdown: when it runs out, a pause with the controls up, as a press would.
     LaunchedEffect(Unit) {
@@ -369,6 +372,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             clock.position = player.currentPosition
             clock.buffered = player.bufferedPosition
             if (player.duration > 0) clock.duration = player.duration
+            if (player.isPlaying) places?.playing(player.currentPosition, player.duration.coerceAtLeast(0))
             delay(250)
         }
     }
@@ -397,9 +401,11 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     // taken up as each source answers.
     val skipSettings = remember { model.skipSettings() }
     var segments by remember { mutableStateOf(emptyList<SkipSegment>()) }
+    // What was offered or skipped keeps its times: a better answer that comes later moves only what is still ahead.
+    val met = remember { mutableListOf<SkipSegment>() }
     val lengthKnown = clock.duration > 0
     LaunchedEffect(lengthKnown) {
-        if (lengthKnown) SkipTimes.fetch(p.id, p.videoId, clock.duration, model.introDbKey(), p.url).collect { segments = it }
+        if (lengthKnown) SkipTimes.fetch(p.id, p.videoId, clock.duration, model.introDbKey(), p.url).collect { segments = keeping(met, it) }
     }
 
     // Up Next (skip-pill-container.tsx): with the credits as they start, else the lead before the
@@ -423,7 +429,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         }
     }
 
-    val segment by remember { derivedStateOf { activeSegment(segments, clock.position) } }
+    val segment by remember { derivedStateOf { activeSegment(segments, clock.position)?.takeIf { worthSkipping(it, clock.position, offered = it == met.lastOrNull()) } } }
+    LaunchedEffect(segment) { segment?.let { met.remove(it); met += it } }
     var dismissed by remember { mutableStateOf<SkipSegment?>(null) }
     val autoSkipped = remember { SkippedSegments() }
     var skippedNotice by remember { mutableStateOf<String?>(null) }

@@ -4,8 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,8 +40,8 @@ import app.harbor.phone.look.Detents
 import app.harbor.phone.look.Face
 import app.harbor.phone.look.HarborSheet
 import app.harbor.phone.look.LocalBarRoom
+import app.harbor.phone.look.LocalGrows
 import app.harbor.phone.look.LocalInFront
-import app.harbor.phone.look.LocalReduced
 import app.harbor.phone.look.MenuButton
 import app.harbor.phone.look.MenuItem
 import app.harbor.phone.look.Motion
@@ -120,22 +118,15 @@ fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entri
 @Composable
 private fun TabPage(tab: PhoneTab, way: Way, stores: Stores, kept: SaveableStateHolder, inFront: Boolean) {
     val steps = way.way(tab)
-    val reduced = LocalReduced.current
-    val fade = Motion.open.here<Float>()
-    AnimatedContent(
-        steps.size to steps.lastOrNull(), Modifier.fillMaxSize(),
-        {
-            val on = targetState.first >= initialState.first
-            if (reduced) fadeIn(fade) togetherWith fadeOut(fade)
-            else fadeIn(fade) + slideInHorizontally(Motion.open.spec()) { (if (on) it else -it) / 5 } togetherWith fadeOut(fade) + slideOutHorizontally(Motion.open.spec()) { (if (on) -it else it) / 5 }
-        },
-        label = "steps", contentKey = { it.second?.id ?: "first" },
-    ) { (_, step) ->
-        val key = step?.id ?: "tab $tab"
-        kept.SaveableStateProvider(key) {
-            CompositionLocalProvider(
-                LocalViewModelStoreOwner provides stores.of(key), LocalStep provides step, LocalTab provides tab, LocalInFront provides (inFront && step?.id == steps.lastOrNull()?.id),
-            ) { Box(Modifier.fillMaxSize()) { if (step == null) FirstPage(tab) else StepPage(step.page) } }
+    val places = remember { CardPlaces() }
+    CompositionLocalProvider(LocalGrows provides places) {
+        Steps(steps, places, inFront, { way.back() }) { step ->
+            val key = step?.id ?: "tab $tab"
+            kept.SaveableStateProvider(key) {
+                CompositionLocalProvider(
+                    LocalViewModelStoreOwner provides stores.of(key), LocalStep provides step, LocalTab provides tab, LocalInFront provides (inFront && step?.id == steps.lastOrNull()?.id),
+                ) { if (step == null) FirstPage(tab) else StepPage(step.page) }
+            }
         }
     }
 }

@@ -18,15 +18,50 @@ internal fun parentPinOf(vault: JsonElement?): String? =
 internal fun needsParentPin(from: TvProfile?, to: TvProfile, hash: String?): Boolean =
     hash != null && from?.kid == true && from.syncId != to.syncId
 
-/** One day's watching by a kid profile, kept on this TV as the Mac keeps its own (curfew.ts). */
-data class CurfewRecord(val day: String, val seconds: Int, val unlocked: Boolean) {
-    fun write(): String = "$day|$seconds|$unlocked"
+/** One day's watching by a kid profile, kept on the device as the Mac keeps its own (curfew.ts). */
+data class CurfewRecord(
+    val day: String,
+    val seconds: Int,
+    val unlocked: Boolean,
+    /** How many of its seconds an earlier day has taken along, with the clock set back. */
+    private val carried: Int = 0,
+) {
+    /**
+     * What is kept from now on, [stored] being what this was read from: the last ten days that were counted, this one
+     * at the end. In the order they were counted: neither a clock set years ahead nor days laid far ahead push out the
+     * one before. What later days had is in this one now, and a grown-up's unlocking of another day has ended: the
+     * clock could be set back to it.
+     */
+    fun write(stored: String? = null): String {
+        val others = days(stored).filter { it.day != day }.map { d -> d.copy(unlocked = false, carried = if (isBefore(day, d.day)) d.seconds else d.carried) }
+        val kept = if (seconds > 0 || unlocked) others + this else others
+        return kept.takeLast(REMEMBERED).joinToString(",") { "${it.day}|${it.seconds}|${it.unlocked}|${it.carried}" }
+    }
 
     companion object {
+        private const val REMEMBERED = 10
+
+        /**
+         * Days after [today] were counted before the clock was set back: what no earlier day has of their time yet is
+         * part of today's, a grown-up's unlocking isn't.
+         */
         fun read(stored: String?, today: String): CurfewRecord {
-            val parts = stored?.split('|')
-            if (parts == null || parts.size != 3 || parts[0] != today) return CurfewRecord(today, 0, false)
-            return CurfewRecord(today, parts[1].toIntOrNull() ?: 0, parts[2] == "true")
+            val days = days(stored)
+            val now = days.firstOrNull { it.day == today } ?: CurfewRecord(today, 0, false)
+            return now.copy(seconds = now.seconds + days.filter { isBefore(today, it.day) }.sumOf { it.seconds - it.carried })
+        }
+
+        fun isBefore(a: String, b: String): Boolean {
+            fun parts(day: String) = day.split('-').mapNotNull { it.toIntOrNull() }
+            val (x, y) = parts(a) to parts(b)
+            for (i in 0 until minOf(x.size, y.size)) if (x[i] != y[i]) return x[i] < y[i]
+            return x.size < y.size
+        }
+
+        /** One day alone, without what was carried, is how it was kept before. */
+        private fun days(stored: String?): List<CurfewRecord> = stored.orEmpty().split(',').mapNotNull { d ->
+            val p = d.split('|')
+            if (p.size < 2) null else CurfewRecord(p[0], p[1].toIntOrNull() ?: 0, p.getOrNull(2) == "true", p.getOrNull(3)?.toIntOrNull() ?: 0)
         }
     }
 }

@@ -17,13 +17,13 @@ class UpdatesTest {
             release("ios-v9.0.0", "Harbor.ipa"), release("android-v3.0.0", "harbor-tv-v3.0.0.apk"),
             release("android-v2.0.0-rc1", "harbor-android-v2.0.0.apk"), release("android-v1.2.0", "harbor-android-v1.2.0.apk"),
         ).joinToString(",", "[", "]")
-        assertEquals("1.2.0", Updates.pick(body, phoneReleases, "1.0.0")?.version)
-        assertNull(Updates.pick(body, phoneReleases, "1.2.0"))
+        assertEquals("1.2.0", Updates.newest(phoneReleases, "1.0.0", body)?.version)
+        assertNull(Updates.newest(phoneReleases, "1.2.0", body))
     }
 
     @Test fun theCardGetsUpToThreeNotes() {
         val body = "[" + release("android-v1.1.0", "harbor-android-v1.1.0.apk", "## New\\n- **One**\\n- Two\\n- Three\\n- Four") + "]"
-        assertEquals(listOf("One", "Two", "Three"), Updates.pick(body, phoneReleases, "1.0.0")?.notes)
+        assertEquals(listOf("One", "Two", "Three"), Updates.newest(phoneReleases, "1.0.0", body)?.notes)
     }
 
     @Test fun androidIsToldToInstallOnlyThisApp() {

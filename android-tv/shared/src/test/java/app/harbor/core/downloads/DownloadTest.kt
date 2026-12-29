@@ -143,4 +143,28 @@ class DownloadTest {
         assertTrue((t.broke(true, true) as FetchTries.Next.GiveUp).why is FetchTrouble.Network)
         assertTrue((FetchTries(starts = 3).broke(true, false) as FetchTries.Next.GiveUp).why is FetchTrouble.BreaksOff)
     }
+
+    @Test fun aSeasonWithoutAPackIsSavedEpisodeByEpisode() = runTest {
+        val host = Host()
+        val center = DownloadCenter(host, this)
+        val show = Meta(id = "tt2", type = "series", name = "Show")
+        val season = (1..3).map { Video(id = "tt2:1:$it", season = 1, episode = it) }
+        val asks = object : SeasonHost {
+            override val who = "a"
+            override suspend fun sources() = emptyList<app.harbor.core.streams.ScoredStream>()
+            override suspend fun hasServices() = false
+            override suspend fun fileName(pack: ParsedStream, episode: app.harbor.core.streams.EpisodeHint): String? = null
+            override suspend fun bestSource(episode: Video) = if (episode.episode == 3) null else app.harbor.core.streams.ScoredStream(
+                source("https://h.example/e${episode.episode}.mkv"), 1.0, emptyList(), app.harbor.core.streams.Tier.entries.first(),
+            )
+        }
+        val saving = SeasonDownload(asks, center, show, season, this)
+        saving.load()
+        assertEquals(emptyList<Any>(), saving.shown.value.packs)
+        saving.takeEach()
+        advanceUntilIdle()
+        assertEquals(2, center.items().size)
+        assertEquals("Queued 2 of 3 episodes.", saving.shown.value.note)
+        assertTrue(!saving.shown.value.each)
+    }
 }

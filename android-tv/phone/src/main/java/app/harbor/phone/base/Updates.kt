@@ -12,11 +12,8 @@ val phoneReleases = ReleaseChannel(
     filePrefix = "harbor-android-v", installAction = "app.harbor.phone.INSTALL_STATUS", ownPackageOnly = true,
 )
 
-/** What the app's `AppHost` calls the phone in a sentence, so that nothing shared says "TV" here. */
-const val THIS_PHONE = "this phone"
-
 /**
- * The sentences the shared updater says, as it builds them for [THIS_PHONE] and an app called Harbor, so
+ * The sentences the shared updater says, as it builds them for [PhoneHost]'s "this phone" and Harbor, so
  * that each is in the tables: the card looks them up as they come.
  */
 val updateSentences = listOf(

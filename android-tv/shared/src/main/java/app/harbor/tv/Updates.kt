@@ -59,7 +59,7 @@ fun afterInstall(host: AppHost, status: Int, allowed: Boolean, said: String?): U
 
 /** Each app is released on the fork under tags of its own ([ReleaseChannel]), so none picks up another's. */
 object Updates {
-    private const val API = "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=30"
+    internal const val API = "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=100"
     private val VERSION = Regex("^(\\d+)\\.(\\d+)\\.(\\d+)")
 
     fun currentVersion(context: Context): String =
@@ -74,13 +74,13 @@ object Updates {
 
     /** The app's newest release above [current], or null. Parsed off the main thread. */
     suspend fun latest(channel: ReleaseChannel, current: String): TvRelease? {
-        if (parts(current) == null) return null
+        parts(current) ?: return null
         val body = Net.get(API)
-        return withContext(Dispatchers.Default) { pick(body, channel, current) }
+        return withContext(Dispatchers.Default) { newest(channel, current, body) }
     }
 
-    /** The app's newest release above [current] in [body], GitHub's list of releases. */
-    fun pick(body: String, channel: ReleaseChannel, current: String): TvRelease? {
+    /** The same of a list already fetched, where the other apps' releases stand between ours. */
+    fun newest(channel: ReleaseChannel, current: String, body: String): TvRelease? {
         val now = parts(current) ?: return null
         return Parser.parseToJsonElement(body).jsonArray.mapNotNull { el ->
             val o = el.jsonObject

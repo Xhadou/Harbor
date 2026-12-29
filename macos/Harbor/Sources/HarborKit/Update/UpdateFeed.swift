@@ -25,7 +25,7 @@ public struct UpdateSource: Sendable {
     public static let released = UpdateSource(
         feed: latest.appending(path: HarborEdition.swift.feed), other: latest.appending(path: HarborEdition.react.feed),
         key: "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhGQjkzOTBBMjYxNUQ2OTUKUldTVjFoVW1Dam01ajJHVWZsMEVTdEQwbDZRY25MTzBtYXFnM056MHhCZi9KdVFXd3FOVS8vQkkK",
-        list: URL(string: "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=30")!, downloads: URL(string: "https://github.com/Xhadou/Harbor/releases/download")!)
+        list: URL(string: "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=100")!, downloads: URL(string: "https://github.com/Xhadou/Harbor/releases/download")!)
 
     private static let latest = URL(string: "https://github.com/Xhadou/Harbor/releases/latest/download")!
 
