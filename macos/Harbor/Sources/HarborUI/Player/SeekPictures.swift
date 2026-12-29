@@ -161,13 +161,11 @@ final class SeekPictures {
 
     func rest() { looking = nil }
 
-    /// The picture for a time, or the nearest there is while that one is on its way: `far` when that is another scene's.
-    func picture(near seconds: Double) -> (image: CGImage, far: Bool)? {
-        if let t = track?.tile(at: seconds), let s = sheets[t.url], let tile = s.cropping(to: CGRect(x: t.x, y: t.y, width: t.w, height: t.h)) { return (tile, false) }
+    /// The picture for a time, or the nearest there is while that one is on its way.
+    func picture(near seconds: Double) -> CGImage? {
+        if let t = track?.tile(at: seconds), let s = sheets[t.url], let tile = s.cropping(to: CGRect(x: t.x, y: t.y, width: t.w, height: t.h)) { return tile }
         let b = bucket(for: seconds)
-        if let exact = pictures[b] { return (exact, false) }
-        guard let near = PicturePlaces.nearest(to: b, in: pictures.keys), let image = pictures[near] else { return nil }
-        return (image, abs(near - b) > 8 && !none.contains(b))
+        return pictures[b] ?? PicturePlaces.nearest(to: b, in: pictures.keys).flatMap { pictures[$0] }
     }
 
     func close() {
