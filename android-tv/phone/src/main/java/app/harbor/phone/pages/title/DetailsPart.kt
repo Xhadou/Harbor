@@ -50,9 +50,9 @@ import java.util.Locale
 internal fun DetailsPart(state: TitleState) {
     val desk = LocalTitles.current
     val scope = rememberCoroutineScope()
-    val facts by produceState<TitleFacts?>(null, state.meta.id, state.arrived) { value = desk.facts(state.meta) }
-    val awards by produceState(emptyList<TitleAward>(), state.meta.id, state.arrived) { value = desk.awards(state.meta) }
-    val comments = remember(state.meta.id, state.arrived) { if (desk.kid) null else desk.comments(scope, state.meta, null) }
+    val facts by produceState<TitleFacts?>(null, state.meta.id, state.loaded) { value = desk.facts(state.meta) }
+    val awards by produceState(emptyList<TitleAward>(), state.meta.id, state.loaded) { value = desk.awards(state.meta) }
+    val comments = remember(state.meta.id, state.loaded) { if (desk.kid) null else desk.comments(scope, state.meta, null) }
     var talking by remember { mutableStateOf<CommentsModel?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(Theme.rows)) {
@@ -70,7 +70,7 @@ internal fun DetailsPart(state: TitleState) {
         }
         val f = facts
         if (f != null && (f.credits.isNotEmpty() || f.lines.isNotEmpty())) Facts(f)
-        if (!desk.kid && f == null && state.arrived && state.extras?.cast.orEmpty().all { it.id == null }) {
+        if (!desk.kid && f == null && state.loaded && state.extras?.cast.orEmpty().all { it.id == null }) {
             Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one."), Modifier.padding(horizontal = Theme.inset), Theme.inkSubtle, style = Type.footnote)
         }
     }

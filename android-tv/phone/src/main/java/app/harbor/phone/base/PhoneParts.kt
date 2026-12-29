@@ -18,6 +18,8 @@ import app.harbor.core.streams.AddonDescriptor
 import app.harbor.core.streams.AddonRanking
 import app.harbor.core.subtitles.SubtitleSearching
 import app.harbor.phone.pages.start.Gate
+import app.harbor.phone.pages.title.AppTitleDesk
+import app.harbor.phone.pages.title.LocalTitles
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
@@ -150,6 +152,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     // Home:
     // Discover:
     // Titles:
+    val titles = AppTitleDesk(this)
     // Search and Library:
     // Sources:
     // Player:
@@ -165,6 +168,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         LocalCardDesk provides cards,
         // Home and Discover:
         // Titles:
+        LocalTitles provides titles,
         // Search and Library:
         // Sources:
         // Player:
