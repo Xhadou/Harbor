@@ -4,7 +4,6 @@ import org.gradle.api.artifacts.result.ResolvedDependencyResult
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
@@ -20,11 +19,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 27
         versionName = "0.11.0"
-        // MyAnimeList's terms ask that this app's client id not be disclosed, so it comes from
-        // ~/.gradle/gradle.properties and is never kept in the source. Without it MyAnimeList
-        // is not used in that build.
-        val malClientId = providers.gradleProperty("HARBOR_MAL_CLIENT_ID").getOrElse("").trim()
-        buildConfigField("String", "MAL_CLIENT_ID", "\"$malClientId\"")
     }
 
     // In-app updates only install over an APK signed with the same key, so every
@@ -46,10 +40,14 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.findByName("release")
-                ?: throw GradleException("Release signing key missing: set HARBOR_TV_KEYSTORE in ~/.gradle/gradle.properties")
         }
+    }
+    // Only when this app's release is what's being built: the other modules need no key.
+    if (releaseKeystore == null) gradle.taskGraph.whenReady {
+        if (hasTask(":app:packageRelease") || hasTask(":app:signReleaseBundle"))
+            throw GradleException("Release signing key missing: set HARBOR_TV_KEYSTORE in ~/.gradle/gradle.properties")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -57,10 +55,8 @@ android {
         // NewPipeExtractor uses java.nio.file, which Android has only from API 26 and fully from 33.
         isCoreLibraryDesugaringEnabled = true
     }
-    kotlinOptions { jvmTarget = "17" }
     buildFeatures {
         compose = true
-        buildConfig = true
     }
     // The decoder is native code for four kinds of processor; compressed, the APK stays small to
     // download, and the TV unpacks only its own.
@@ -68,6 +64,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":shared"))
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")

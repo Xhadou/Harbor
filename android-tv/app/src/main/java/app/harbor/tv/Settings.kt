@@ -27,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,8 +52,6 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 
 /*
  * Settings in layers, as Google TV's own: the topics stay in a column on the left, and the right
@@ -62,91 +59,6 @@ import kotlinx.serialization.json.JsonObject
  * page that takes the right side's place, with its path above it. Back goes up one layer, then to
  * the topics, then to the rail.
  */
-
-enum class SettingsTopic(val label: String, val note: String) {
-    Account("Account & profiles", "Profiles, your Harbor account and the Stremio login each profile uses"),
-    Playback("Playback", "What plays next, skipping, and how the picture and sound start"),
-    Languages("Languages & subtitles", "The languages Harbor looks for, and how subtitles look"),
-    Addons("Addons & sources", "Where titles and sources come from, and which sources come first"),
-    Connections("Connections & keys", "Services that keep track of what you watch, and the keys Harbor uses"),
-    ThisTv("This TV", "How Harbor looks and moves on this TV, and its updates"),
-}
-
-/** A page opened under a topic. [key] is what the topic's page understands, and may carry an id ("profile:<syncId>"). */
-data class SettingsStep(val key: String, val title: String)
-
-/** Where Settings is. Kept by the model, so leaving Settings and coming back finds it where it was. */
-class SettingsNav {
-    var topic by mutableStateOf(SettingsTopic.Account)
-        private set
-    private val steps = mutableStateListOf<SettingsStep>()
-    // The row each page was opened from, so going up lands on it again.
-    private val openers = mutableListOf<String?>()
-    private var lastReturn: String? = null
-
-    /** The pages opened under the topic, outermost first. */
-    val path: List<SettingsStep> get() = steps
-
-    /** The focus is on the right side, in the topic's page or one under it, rather than in the topics. */
-    var inPage by mutableStateOf(false)
-        private set
-
-    /** The topic the focus is on in the column; a different one closes what was open under the last. */
-    fun choose(t: SettingsTopic) {
-        if (t == topic) return
-        topic = t
-        steps.clear(); openers.clear()
-        inPage = false; lastReturn = null
-    }
-
-    /** Moves from the topics into the topic's page. */
-    fun enter() { inPage = true; lastReturn = null }
-
-    /** Opens a page from the row [from]; the focus starts on its row [on], or its first. */
-    fun open(step: SettingsStep, from: String? = null, on: String? = null) {
-        steps.add(step); openers.add(from)
-        inPage = true; lastReturn = on
-    }
-
-    /** Up one layer: a page to the one under it, the topic's page to the topics. False at the topics. */
-    fun up(): Boolean {
-        if (steps.isNotEmpty()) {
-            steps.removeAt(steps.lastIndex)
-            lastReturn = openers.removeAt(openers.lastIndex)
-            return true
-        }
-        if (inPage) { inPage = false; lastReturn = null; return true }
-        return false
-    }
-
-    /** The row to put the focus on: the one that opened the page just left by [up], or where a page just opened starts. */
-    fun returnKey(): String? = lastReturn
-
-    /** A page's title as the path shows it, once what it is named after (a profile) is renamed. */
-    fun retitle(key: String, title: String) {
-        val i = steps.indexOfFirst { it.key == key }
-        if (i >= 0 && steps[i].title != title) steps[i] = steps[i].copy(title = title)
-    }
-
-    /** A key unique to the page on screen, for its rows' focus. */
-    fun pageId(): String = (listOf(topic.name) + steps.map { it.key }).joinToString("/")
-}
-
-/**
- * A profile's synced settings: the Mac's `settings` document, read and written with the Mac's field
- * names, so a change on either reaches the other.
- */
-interface ProfileSettingsStore {
-    fun read(syncId: String): JsonObject?
-    /** Applies [changes] (null removes a field) and saves; false if it couldn't be saved. */
-    suspend fun write(syncId: String, changes: Map<String, JsonElement?>): Boolean
-}
-
-/** Reads what the vault holds and writes nothing: until the TV writes the document itself. */
-internal class ReadOnlyProfileSettings(private val vault: Vault) : ProfileSettingsStore {
-    override fun read(syncId: String): JsonObject? = vault.settings(syncId)
-    override suspend fun write(syncId: String, changes: Map<String, JsonElement?>): Boolean = false
-}
 
 private fun topicIcon(t: SettingsTopic): ImageVector = when (t) {
     SettingsTopic.Account -> Icons.Outlined.AccountCircle
