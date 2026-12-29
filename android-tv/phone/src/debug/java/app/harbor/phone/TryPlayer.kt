@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import app.harbor.phone.pages.player.PlayerPage
 import app.harbor.phone.player.FilmHost
 import app.harbor.phone.player.FilmSettings
@@ -47,8 +49,8 @@ class TryPlayer : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) take(intent) else host = TryHost(intent)
         setContent {
-            Box(Modifier.fillMaxSize().background(Color(0xFF202020)).clickable { take(intent) }, Alignment.Center) {
-                Text("Closed. Tap to play again.", color = Color.White)
+            Box(Modifier.fillMaxSize().background(Color(0xFF202020)), Alignment.Center) {
+                Text("Closed. Tap to play again.", Modifier.clickable { take(intent) }.padding(40.dp), color = Color.White)
                 request?.let { r -> PlayerPage(r, host) { if (request?.id == r.id) request = null } }
             }
         }
