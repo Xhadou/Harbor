@@ -1,0 +1,157 @@
+package app.harbor.phone.pages
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.SaveableStateHolder
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.harbor.core.base.tr
+import app.harbor.phone.base.LocalBarDesk
+import app.harbor.phone.base.LocalWay
+import app.harbor.phone.base.PhoneTab
+import app.harbor.phone.base.SettingsOpening
+import app.harbor.phone.base.Step
+import app.harbor.phone.base.Way
+import app.harbor.phone.look.Behind
+import app.harbor.phone.look.Detents
+import app.harbor.phone.look.Face
+import app.harbor.phone.look.HarborSheet
+import app.harbor.phone.look.LocalBarRoom
+import app.harbor.phone.look.LocalInFront
+import app.harbor.phone.look.LocalReduced
+import app.harbor.phone.look.MenuButton
+import app.harbor.phone.look.MenuItem
+import app.harbor.phone.look.Motion
+import app.harbor.phone.look.SaysLayer
+import app.harbor.phone.look.here
+import app.harbor.phone.look.press
+import app.harbor.phone.pages.discover.DiscoverPage
+import app.harbor.phone.pages.home.HomePage
+import app.harbor.phone.pages.library.CollectionEditor
+import app.harbor.phone.pages.library.LibraryPage
+import app.harbor.phone.pages.player.PlayerPage
+import app.harbor.phone.pages.search.SearchPage
+import app.harbor.phone.pages.settings.SettingsSheet
+import app.harbor.phone.pages.sources.SourcesSheet
+import app.harbor.tv.TvProfile
+
+/** Who is watching, and the way to switch: what the face at a tab's upper end opens. */
+class Me(val profile: TvProfile, val switch: () -> Unit)
+
+val LocalMe = compositionLocalOf<Me?> { null }
+
+/**
+ * What a page holds as long as it stands on its tab's way, also while another lies over it: `viewModel { … }`
+ * in a page belongs to that page's step, and is cleared when the step is gone.
+ */
+class Stores : ViewModel() {
+    private class Owner : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() }
+    private val owners = HashMap<String, Owner>()
+    fun of(key: String): ViewModelStoreOwner = owners.getOrPut(key) { Owner() }
+    fun keep(keys: Set<String>): List<String> = (owners.keys - keys).toList().onEach { owners.remove(it)?.viewModelStore?.clear() }
+    override fun onCleared() { owners.values.forEach { it.viewModelStore.clear() }; owners.clear() }
+}
+
+/** The tabs, each with its own way, and what lies over them: sources, Settings, a collection being changed, the film. */
+@Composable
+fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entries.toSet()) {
+    val way = LocalWay.current
+    val bar = LocalBarDesk.current
+    val me = LocalMe.current
+    // One profile's pages are never another's.
+    val stores = viewModel<Stores>(key = "pages ${me?.profile?.syncId}")
+    val kept = rememberSaveableStateHolder()
+    val first = remember { PhoneTab.entries.map { "tab $it" }.toSet() }
+    val ids = way.steps.values.flatten().map { it.id }.toSet()
+    LaunchedEffect(ids) { stores.keep(first + ids).forEach(kept::removeState) }
+    LaunchedEffect(way.tab) { bar.opens() }
+    LaunchedEffect(tabs) { if (way.tab !in tabs) way.turn(PhoneTab.Home) }
+    BackHandler(way.canGoBack) { way.back() }
+
+    val foot = BarSize.foot()
+    Behind(modifier.fillMaxSize(), {
+        val spec = Motion.quick.here<Float>()
+        AnimatedContent(way.tab, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "tabs") { tab ->
+            CompositionLocalProvider(LocalBarRoom provides foot + BarSize.high) { TabPage(tab, way, stores, kept, inFront = tab == way.tab && !way.covered) }
+        }
+    }) {
+        PhoneBar(way.tab, bar, Modifier.align(Alignment.BottomCenter).padding(bottom = foot), tabs) { t, shrunk ->
+            // Shrunk, the open tab's symbol only draws the bar out again.
+            if (!shrunk || t == PhoneTab.Search || t != way.tab) way.press(t, shrunk)
+            bar.opens()
+        }
+        SaysLayer(Modifier.align(Alignment.BottomCenter).padding(bottom = foot + BarSize.high + 12.dp))
+    }
+
+    HarborSheet(way.sources, { way.sources = null }) { SourcesSheet(it) }
+    HarborSheet(way.settings, { way.settings = null }, Detents.Large) { SettingsSheet(it) }
+    HarborSheet(way.editing, { way.editing = null }, Detents.Large) { CollectionEditor(it) }
+    way.film?.let { PlayerPage(it) { way.film = null } }
+}
+
+/** A tab's first page and what was opened from there. */
+@Composable
+private fun TabPage(tab: PhoneTab, way: Way, stores: Stores, kept: SaveableStateHolder, inFront: Boolean) {
+    val steps = way.way(tab)
+    val reduced = LocalReduced.current
+    val fade = Motion.open.here<Float>()
+    AnimatedContent(
+        steps.size to steps.lastOrNull(), Modifier.fillMaxSize(),
+        {
+            val on = targetState.first >= initialState.first
+            if (reduced) fadeIn(fade) togetherWith fadeOut(fade)
+            else fadeIn(fade) + slideInHorizontally(Motion.open.spec()) { (if (on) it else -it) / 5 } togetherWith fadeOut(fade) + slideOutHorizontally(Motion.open.spec()) { (if (on) -it else it) / 5 }
+        },
+        label = "steps", contentKey = { it.second?.id ?: "first" },
+    ) { (_, step) ->
+        val key = step?.id ?: "tab $tab"
+        kept.SaveableStateProvider(key) {
+            CompositionLocalProvider(
+                LocalViewModelStoreOwner provides stores.of(key), LocalStep provides step, LocalTab provides tab, LocalInFront provides (inFront && step?.id == steps.lastOrNull()?.id),
+            ) { Box(Modifier.fillMaxSize()) { if (step == null) FirstPage(tab) else StepPage(step.page) } }
+        }
+    }
+}
+
+@Composable
+private fun FirstPage(tab: PhoneTab) = when (tab) {
+    PhoneTab.Home -> HomePage()
+    PhoneTab.Discover -> DiscoverPage()
+    PhoneTab.Library -> LibraryPage()
+    PhoneTab.Search -> SearchPage()
+}
+
+/** The profile that is on: Settings, and who is watching. A child has only the way out. */
+@Composable
+fun MeButton(modifier: Modifier = Modifier) {
+    val me = LocalMe.current ?: return
+    val way = LocalWay.current
+    val face = @Composable { Face(me.profile, size = 34.dp) }
+    if (me.profile.kid) MenuButton({ listOf(MenuItem.Deed(tr("Switch profile"), "arrow.left.arrow.right", go = me.switch)) }, me.profile.name, modifier.size(48.dp)) { face() }
+    else Box(modifier.press(to = 0.92f) { way.settings = SettingsOpening() }.size(48.dp).semantics { contentDescription = "${tr("nav.settings")}: ${me.profile.name}" }, Alignment.Center) { face() }
+}

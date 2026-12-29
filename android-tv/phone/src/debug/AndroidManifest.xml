@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Every piece of the look with made-up titles; how it is opened stands in GalleryActivity. -->
+        <activity
+            android:name=".GalleryActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"
+            android:exported="true" />
+    </application>
+</manifest>

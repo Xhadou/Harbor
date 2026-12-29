@@ -1,0 +1,15 @@
+package app.harbor.phone
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionContext
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
+
+/**
+ * Compose cuts every animation to nothing where Android's "Remove animations" is on. Harbor fades there
+ * instead of moving (`LocalReduced`), so its own clock always runs.
+ */
+@OptIn(InternalComposeUiApi::class)
+fun ComponentActivity.harborComposition(): CompositionContext =
+    window.decorView.createLifecycleAwareWindowRecomposer(object : MotionDurationScale { override val scaleFactor = 1f }, lifecycle)
