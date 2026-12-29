@@ -115,6 +115,8 @@ enum SettingsCatalog {
         ]),
         SettingsSection(rows: skipKeys.map { SettingsRow(id: $0.field, label: $0.label) }, view: .keys(skipKeys)),
         SettingsSection(title: trKey("Seek step"), rows: [jump("seekBackStepSec", trKey("Back")), jump("seekForwardStepSec", trKey("Forward"))]),
+        SettingsSection(rows: [toggle("seekPreviewEnabled", trKey("Show pictures over the timeline"),
+                                      trKey("The film where your finger is. On mobile data they are only loaded while you move along it."))]),
         SettingsSection(title: trKey("Audio"), rows: [
             menu("audioProfile", trKey("Sound profile"), nil, [
                 ("off", trKey("Flat")), ("bass", trKey("Bass boost")), ("voice", trKey("Vocal clarity")), ("bass-reduce", trKey("Less bass")), ("night", trKey("Night mode")),

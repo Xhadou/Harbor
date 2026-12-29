@@ -718,9 +718,9 @@ final class PlayerModel {
         guard !picturesAsked, extras.seekPictures, !request.isLive, let opened, let length = state.duration, length > 0 else { return }
         seekPictures.recall(request, duration: length)
         let local = !opened.url.hasPrefix("http") || opened.torrent != nil
-        guard local || state.bufferedAhead >= 5, let engine = app?.extras.engine() else { return }
+        guard local || state.bufferedAhead >= 5, let camera = app?.extras.camera(for: opened) else { return }
         picturesAsked = true
-        seekPictures.open(opened, engine: engine)
+        seekPictures.open(opened, camera: camera)
     }
 
     /// A subtitle of the viewer's own folder that belongs to this film.

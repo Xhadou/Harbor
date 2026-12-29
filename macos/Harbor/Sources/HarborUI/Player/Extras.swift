@@ -55,6 +55,9 @@ final class Extras {
 
     init(app: AppModel) { self.app = app }
 
+    /// Who takes the seek bar's pictures of this film.
+    func camera(for source: OpenedSource) -> (any FilmCamera)? { engine().map { EngineCamera(source, engine: $0) } }
+
     /// The Rust helpers, started on first use; nil in a build without them.
     func engine() -> Engine? {
         let engine = Engine.shared

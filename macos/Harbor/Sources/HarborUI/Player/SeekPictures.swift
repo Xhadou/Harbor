@@ -1,5 +1,4 @@
 import Foundation
-import HarborEngine
 import HarborKit
 import ImageIO
 import Observation
@@ -13,7 +12,7 @@ final class SeekPictures {
     private(set) var on = false
     private var pictures: [Int: CGImage] = [:]
     @ObservationIgnored private var none: Set<Int> = []
-    @ObservationIgnored private var session: Thumbnails.Session?
+    @ObservationIgnored private var camera: (any FilmCamera)?
     @ObservationIgnored private var hearing: Task<Void, Never>?
     @ObservationIgnored private var asking: Task<Void, Never>?
     @ObservationIgnored private var warming: Task<Void, Never>?
@@ -78,29 +77,31 @@ final class SeekPictures {
             let images = await Task.detached(priority: .userInitiated) { kept.compactMapValues(Self.image) }.value
             guard let self, self.film == name else { return }
             self.pictures.merge(images) { new, _ in new }
+            self.camera?.know(Set(images.keys))
         }
     }
 
-    func open(_ source: OpenedSource, engine: Engine) {
+    func open(_ source: OpenedSource, camera: any FilmCamera) {
         close(keeping: true)
         on = true
+        self.camera = camera
+        camera.know(Set(pictures.keys))
         torrent = source.torrent != nil
         local = !source.url.hasPrefix("http")
         hearing = Task { [weak self] in
-            guard let session = try? await engine.thumbnails.open(source.url, headers: source.headers) else { self?.on = false; return }
-            guard let self, !Task.isCancelled else { return }
-            self.session = session
-            if !self.hereOnly { try? await session.prepare() }
-            self.warm(session)
-            for await event in engine.events {
-                guard !Task.isCancelled else { return }
-                if case .thumbnail(let p) = event, p.session == session.id { self.take(p.jpeg, at: p.time) }
+            guard await camera.open() else { if self?.camera === camera { self?.on = false }; return }
+            guard !Task.isCancelled, let here = self?.hereOnly else { return }
+            if !here { await camera.prepare() }
+            self?.warm(camera)
+            for await p in camera.taken {
+                guard !Task.isCancelled, let self else { return }
+                self.take(p.jpeg, at: p.seconds)
             }
         }
     }
 
     /// Fills in the places round the pointer or the film, then the whole film, only while playback is well ahead.
-    private func warm(_ session: Thumbnails.Session) {
+    private func warm(_ camera: any FilmCamera) {
         warming = Task { [weak self] in
             var going = false
             while !Task.isCancelled {
@@ -114,7 +115,7 @@ final class SeekPictures {
                         .filter { self.pictures[Self.bucket($0)] == nil && !self.none.contains(Self.bucket($0)) }
                     // An empty list means stop: a place it has is as good as none.
                     let near = !well ? [] : missing.isEmpty ? [s.position] : missing
-                    try? await session.prefetch(near, duration: well && !here ? length : nil, helpers: here ? 0 : self.local ? 1 : 2)
+                    await camera.prefetch(near, pointed: self.looking != nil, duration: well && !here ? length : nil, helpers: here ? 0 : self.local ? 1 : 2)
                 }
                 try? await Task.sleep(for: .seconds(self.looking == nil ? 3 : 1))
             }
@@ -146,8 +147,8 @@ final class SeekPictures {
         asking?.cancel()
         asking = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(70))
-            guard !Task.isCancelled, let session = self?.session else { return }
-            if let data = try? await session.picture(at: seconds) { self?.take(data, at: seconds) }
+            guard !Task.isCancelled, let camera = self?.camera else { return }
+            if let data = await camera.picture(at: seconds) { self?.take(data, at: seconds) }
         }
     }
 
@@ -170,11 +171,11 @@ final class SeekPictures {
     /// `keeping`: the same film goes on, and what was recalled of it.
     private func close(keeping: Bool) {
         if !keeping { film = nil; pictures = [:]; looking = nil }
-        guard on || session != nil else { return }
+        guard on || camera != nil else { return }
         hearing?.cancel(); asking?.cancel(); warming?.cancel()
-        session = nil
+        camera?.stop()
+        camera = nil
         on = false
         none = []
-        if Engine.shared.isRunning { Task { try? await Engine.shared.thumbnails.stop() } }
     }
 }

@@ -1,5 +1,6 @@
 import HarborEngine
 import HarborKit
+import HarborPlayer
 import Observation
 import SwiftUI
 
@@ -47,6 +48,10 @@ final class Extras {
     func warmTorrents() {}
     func settingsChanged(_ keys: Set<String>) {}
     func engine() -> Engine? { nil }
+    /// Who takes the pictures over the player's line.
+    func camera(for source: OpenedSource) -> (any FilmCamera)? {
+        PhoneCamera(FilmPictures(source.url, headers: source.headers), local: !source.url.hasPrefix("http"))
+    }
     func torrents() async throws -> TorrentEngine { throw OpenFailure.failed("no-debrid-configured") }
     func keepsTorrent(_ infoHash: String) -> Bool { false }
     func stop() async {}

@@ -12870,5 +12870,39 @@
     "es": "Es demasiado para sincronizar. Se quitaron las entradas más antiguas, pero sigue sin caber.",
     "tr": "Eşitlemek için çok fazla. Eski kayıtlar çıkarıldı ama yine de sığmadı.",
     "vi": "Có quá nhiều dữ liệu để đồng bộ. Các mục cũ đã được bỏ bớt nhưng vẫn không vừa."
+  },
+  "Show pictures over the timeline": {
+    "ar": "عرض صور فوق الخط الزمني",
+    "zh": "在时间轴上方显示画面",
+    "fr": "Afficher des images au-dessus de la barre de lecture",
+    "de": "Bilder über der Zeitleiste zeigen",
+    "hi": "टाइमलाइन के ऊपर तस्वीरें दिखाएँ",
+    "id": "Tampilkan gambar di atas linimasa",
+    "it": "Mostra immagini sopra la barra del tempo",
+    "ja": "タイムラインの上に画像を表示",
+    "ko": "타임라인 위에 장면 표시",
+    "pl": "Pokazuj obrazy nad osią czasu",
+    "pt": "Mostrar imagens sobre a linha do tempo",
+    "ru": "Показывать кадры над шкалой времени",
+    "es": "Mostrar imágenes sobre la línea de tiempo",
+    "tr": "Zaman çizelgesinin üzerinde görüntü göster",
+    "vi": "Hiện hình ảnh phía trên dòng thời gian"
+  },
+  "The film where your finger is. On mobile data they are only loaded while you move along it.": {
+    "ar": "الفيلم في الموضع الذي عليه إصبعك. عند استخدام بيانات الهاتف لا تُحمَّل إلا أثناء تحريك إصبعك عليه.",
+    "zh": "显示手指所在位置的画面。使用蜂窝数据时，仅在您拖动时加载。",
+    "fr": "Le film là où se trouve votre doigt. En données mobiles, elles ne sont chargées que pendant que vous vous déplacez.",
+    "de": "Der Film dort, wo dein Finger ist. Über mobile Daten werden sie nur geladen, während du dich darauf bewegst.",
+    "hi": "जहाँ आपकी उँगली है, वहाँ की फ़िल्म। मोबाइल डेटा पर ये सिर्फ़ तब लोड होती हैं जब आप उँगली चलाते हैं।",
+    "id": "Film di posisi jari Anda. Dengan data seluler, gambar hanya dimuat saat Anda menggesernya.",
+    "it": "Il film nel punto in cui si trova il dito. Con i dati mobili vengono caricate solo mentre ti sposti.",
+    "ja": "指の位置の場面を表示します。モバイルデータ通信では、動かしている間だけ読み込みます。",
+    "ko": "손가락이 있는 위치의 장면입니다. 모바일 데이터에서는 움직이는 동안에만 불러옵니다.",
+    "pl": "Film w miejscu, w którym jest palec. Przy danych komórkowych są wczytywane tylko podczas przesuwania.",
+    "pt": "O filme onde está o seu dedo. Com dados móveis, elas só são carregadas enquanto você arrasta.",
+    "ru": "Фильм в том месте, где ваш палец. По мобильной сети кадры загружаются, только пока вы ведёте пальцем.",
+    "es": "La película donde está tu dedo. Con datos móviles, solo se cargan mientras te desplazas.",
+    "tr": "Parmağınızın olduğu yerdeki film. Mobil veride yalnızca siz kaydırırken yüklenir.",
+    "vi": "Cảnh phim tại vị trí ngón tay của bạn. Khi dùng dữ liệu di động, hình chỉ được tải trong lúc bạn kéo."
   }
 }

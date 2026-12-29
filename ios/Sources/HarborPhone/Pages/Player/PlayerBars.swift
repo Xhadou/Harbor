@@ -338,7 +338,14 @@ struct FilmLine: View {
                     .clipShape(.capsule)
                     .frame(height: from == nil ? 7 : 12).frame(maxHeight: .infinity)
                     .overlay(alignment: .topLeading) {
-                        if from != nil { bubble(at).fixedSize().frame(width: 0).offset(x: min(max(w * share, 44), w - 44), y: -34).transition(.opacity) }
+                        if from != nil {
+                            // Its foot stays where it is, however tall it grows.
+                            let half = pictured ? LinePicture.size.width / 2 : 44
+                            Color.clear.frame(width: 0, height: 0)
+                                .overlay(alignment: .bottom) { VStack(spacing: 8) { if pictured { LinePicture(model: model, at: at) }; bubble(at) }.fixedSize() }
+                                .offset(x: min(max(w * share, half), w - half), y: 2)
+                                .transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .bottom)))
+                        }
                     }
                     .contentShape(.rect)
                     .gesture(DragGesture(minimumDistance: 4).updating($touched) { _, on, _ in on = true }.onChanged { v in
@@ -346,7 +353,9 @@ struct FilmLine: View {
                         // From where the film is, not from where the finger came down: a touch moves nothing by itself.
                         let start = from ?? s.position
                         if from == nil { from = start; sliding = true; Touch.light() }
-                        model.scrubbing = min(max(start + v.translation.width / w * of, 0), of)
+                        let to = min(max(start + v.translation.width / w * of, 0), of)
+                        model.scrubbing = to
+                        model.seekPictures.look(to)
                     }.onEnded { _ in
                         let to = model.scrubbing
                         letGo()
@@ -366,11 +375,40 @@ struct FilmLine: View {
             .font(.footnote.weight(.medium).monospacedDigit()).foregroundStyle(.white.opacity(from == nil ? 0.75 : 1))
         }
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: from == nil)
+        #if DEBUG || HARBOR_DEV
+        .task { await slides() }
+        #endif
         .accessibilityElement().accessibilityLabel(tr("Timeline")).accessibilityValue(spoken(at) + " / " + spoken(of))
         .accessibilityAdjustableAction { model.seek(by: $0 == .increment ? model.seekForward : -model.seekBack) }
     }
 
-    private func letGo() { from = nil; sliding = false }
+    private func letGo() { from = nil; sliding = false; model.seekPictures.rest() }
+
+    #if DEBUG || HARBOR_DEV
+    /// For test runs: `HARBOR_DEV_SLIDE` ("12:300,900,600") has a finger there, that many seconds after the line comes up,
+    /// and goes to those seconds of the film, one after another.
+    private func slides() async {
+        guard let said = HarborEnvironment.current["HARBOR_DEV_SLIDE"]?.split(separator: ":"), said.count == 2, let after = Double(said[0]) else { return }
+        model.input.hold(.line, true, model)
+        try? await Task.sleep(for: .seconds(after))
+        var at = model.state.position
+        from = at; sliding = true
+        for to in said[1].split(separator: ",").compactMap({ Double($0) }) {
+            for _ in 0..<40 {
+                at += (to - at) / 6
+                model.scrubbing = at
+                model.seekPictures.look(at)
+                try? await Task.sleep(for: .milliseconds(16))
+            }
+            try? await Task.sleep(for: .seconds(4))
+        }
+        letGo()
+        model.settle(at: at)
+        model.input.hold(.line, false, model)
+    }
+    #endif
+
+    private var pictured: Bool { model.seekPictures.shows }
 
     private func bubble(_ at: Double) -> some View {
         let name = chapter(at)
