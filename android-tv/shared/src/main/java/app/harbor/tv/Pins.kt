@@ -33,6 +33,9 @@ data class SharedPin(val t: Long, val hash: String?) {
     fun newerThan(other: SharedPin?): Boolean =
         other == null || t > other.t || (t == other.t && hash.orEmpty() > other.hash.orEmpty())
 
+    /** Four digits are quickly found from their hash: it stays out of logs. */
+    override fun toString() = "SharedPin(t=$t, ${if (hash == null) "off" else "set"})"
+
     companion object {
         /** The vault's `pin` or `parentPin`; null when the profile never had one. */
         fun of(vault: JsonElement?, field: String): SharedPin? {
@@ -77,6 +80,9 @@ class PinStore(private val prefs: SharedPreferences, private val now: () -> Long
         return true
     }
 
+    /** `hash` is asked for `id` from now on, null for none: a child's one PIN, kept for the way in and the way out. */
+    internal fun keep(id: String, hash: String?) = keep(id, SharedPin(stamp(id), hash))
+
     /** Whether the profile opens with the very PIN `hash` stands for. */
     fun same(id: String, hash: String?): Boolean = hash != null && entry(id)?.hash == hash
 
@@ -92,6 +98,11 @@ class PinStore(private val prefs: SharedPreferences, private val now: () -> Long
 
     /** The preferences changed under it: whatever shows a PIN looks again. */
     fun changed() { changes++ }
+
+    companion object {
+        /** Where the PIN a grown-up holds a child's profile with is kept, beside the profile's own. */
+        fun parent(id: String): String = "parent.$id"
+    }
 }
 
 /**
