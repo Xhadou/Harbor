@@ -17,7 +17,7 @@ class PhoneApp : Application(), ImageLoaderFactory {
 
     /** The pictures of all pages. */
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
-        .components { add(SvgDecoder.Factory()) }
+        .components { add(SvgDecoder.Factory()); add(DataPictures) }
         .okHttpClient { OkHttpClient.Builder().connectTimeout(12, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build() }
         .memoryCache { MemoryCache.Builder(this).maxSizePercent(0.25).build() }
         .diskCache { DiskCache.Builder().directory(cacheDir.resolve("pictures")).maxSizeBytes(400L shl 20).build() }
