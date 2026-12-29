@@ -290,7 +290,7 @@ class PhoneSettings(
 
     /** Whether profiles sharing a Stremio login have a library each: off only when that was chosen, not left over from an older default. */
     val libraryPerProfile = object : Flag("libraryPerProfile") {
-        override val value: Boolean get() = separatesLibrary(document())
+        override val value: Boolean get() = librariesSeparate(document())
     }
     val libraryBookmarkedOnly = Flag("libraryBookmarkedOnly")
     val feedLocaleBias = Flag("feedLocaleBias")
@@ -338,11 +338,6 @@ class PhoneSettings(
         private fun JsonElement?.number(): Double? = (this as? JsonPrimitive)?.doubleOrNull
         /** Swift's looseBool: an old build's "true" and 1 count. */
         private fun JsonElement?.on(): Boolean? = when ((this as? JsonPrimitive)?.contentOrNull) { "true", "1" -> true; "false", "0" -> false; else -> null }
-
-        internal fun on(settings: JsonObject?, field: String): Boolean = settings?.get(field).on() == true
-
-        internal fun separatesLibrary(settings: JsonObject?): Boolean =
-            settings?.get("_libraryPerProfileV1").on() != true || settings?.get("libraryPerProfile").on() != false
     }
 }
 

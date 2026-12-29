@@ -300,10 +300,27 @@ class Trackers(
      * and holds the live token. Cleared here only, keeping its old time, so the newer one from
      * the vault replaces it (account-signins.ts expireQuietly).
      */
-    @Synchronized internal fun save(owner: String, t: Tracker, s: TrackerSession?, quiet: Boolean = false) {
+    internal fun save(owner: String, t: Tracker, s: TrackerSession?, quiet: Boolean = false) =
+        keep(owner, t.key, s?.let { MacSession.encode(t, it) }, quiet)
+
+    // A sign-in kept beside the four trackers' (PublicMetaDB's), by its key: the profile's own or the primary's.
+
+    internal fun signin(profile: String, key: String): String? { rev; return signins()[holding(profile, key)]?.get(key)?.v }
+
+    internal fun connectOwn(profile: String, key: String, value: String) {
+        if (source(profile, key) != "own") setSource(profile, key, "own")
+        keep(profile, key, value)
+    }
+
+    /** Refused by its service: cleared here only, so that a newer one from another device takes its place. */
+    internal fun expire(profile: String, key: String) = keep(holding(profile, key), key, null, quiet = true)
+
+    private fun holding(profile: String, key: String) = if (source(profile, key) == "primary") primary() ?: profile else profile
+
+    @Synchronized internal fun keep(owner: String, key: String, value: String?, quiet: Boolean = false) {
         val all = signins().toMutableMap()
         val mine = (all[owner] ?: emptyMap()).toMutableMap()
-        mine[t.key] = SigninEntry(if (quiet) mine[t.key]?.t ?: 0 else System.currentTimeMillis(), s?.let { MacSession.encode(t, it) })
+        mine[key] = SigninEntry(if (quiet) mine[key]?.t ?: 0 else System.currentTimeMillis(), value)
         all[owner] = mine
         writeMap(SIGNINS, all)
         if (!quiet) changed(owner)
@@ -518,6 +535,41 @@ class Trackers(
         }.onFailure { android.util.Log.w("HarborTV", "${t.label} $action failed: ${it.javaClass.simpleName}") }
     }
 
+    /** What the profile has part-watched at Trakt or Simkl; null where it couldn't be asked. */
+    internal suspend fun places(profile: String, t: Tracker): List<TrackerPlace>? {
+        if (session(profile, t) == null) return emptyList()
+        return when (t) {
+            Tracker.Trakt -> ask(profile, t, "GET", "/sync/playback?limit=40")?.let { TrackerPlaces.trakt(Parser.parseToJsonElement(it)) }
+            Tracker.Simkl -> ask(profile, t, "GET", "/sync/playback?hide_watched=true&limit=40")?.let { TrackerPlaces.simkl(Parser.parseToJsonElement(it)) }
+            Tracker.Mal, Tracker.AniList -> emptyList()
+        }
+    }
+
+    /** Forgets one place. History, ratings and lists stay as they are. */
+    internal suspend fun forget(profile: String, place: TrackerPlace) {
+        val id = place.place?.takeIf { p -> p.isNotEmpty() && p.all { it.isLetterOrDigit() } } ?: return
+        ask(profile, place.tracker ?: return, "DELETE", "/sync/playback/$id")
+    }
+
+    /** The body Trakt or Simkl answered as the profile, its token renewed when due or refused; null where it didn't, or not well. */
+    private suspend fun ask(profile: String, t: Tracker, method: String, path: String): String? = try {
+        var s = session(profile, t)!!
+        val owner = serving(profile, t)
+        suspend fun once(with: TrackerSession) =
+            if (t == Tracker.Trakt) call(method, "$TRAKT_API$path", null, traktHeaders(with)) else call(method, simkl(path), null, simklHeaders(with))
+        suspend fun renewed() = if (t == Tracker.Trakt) refreshTrakt(owner, s) else renewSimkl(owner, s)
+        if (s.expiresAt - System.currentTimeMillis() < RENEW_MS && s.refresh != null) s = renewed() ?: s
+        var got = once(s)
+        if (got.first == 401) renewed()?.let { got = once(it) }
+        if (got.first !in 200..299) android.util.Log.w("HarborTV", "${t.label} $method: HTTP ${got.first}")
+        got.second.takeIf { got.first in 200..299 }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        android.util.Log.w("HarborTV", "${t.label} $method failed: ${e.javaClass.simpleName}")
+        null
+    }
+
     private fun log(t: Tracker, action: String, code: Int) {
         // 409 on a stop: already recorded, which is what was wanted.
         if (code !in 200..299 && !(action == "stop" && code == 409)) android.util.Log.w("HarborTV", "${t.label} $action: HTTP $code")
@@ -592,7 +644,7 @@ class Trackers(
         s?.let { put("Authorization", "Bearer ${it.access}") }
     }
 
-    private fun simkl(path: String) = "$SIMKL_API$path?client_id=$SIMKL_CLIENT_ID&app-name=harbor&app-version=$version"
+    private fun simkl(path: String) = "$SIMKL_API$path${if ('?' in path) '&' else '?'}client_id=$SIMKL_CLIENT_ID&app-name=harbor&app-version=$version"
 
     /** The status and body of a request; a JSON body when `json` is given. */
     private suspend fun call(method: String, url: String, json: JsonObject?, headers: Map<String, String>): Pair<Int, String> =

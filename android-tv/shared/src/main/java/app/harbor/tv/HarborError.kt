@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import app.harbor.core.base.tr
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -34,7 +35,7 @@ private val BY_CODE = mapOf(
 
 /** For a page that asks only for the password of the account already signed in. */
 internal fun passwordMessage(e: HarborException): String? =
-    if (e.code == "bad_credentials") "That password isn't right. Try again." else e.message
+    if (e.code == "bad_credentials") tr("That password isn't right. Try again.") else e.message
 
 private val BY_REASON = mapOf(
     "password_too_short" to "Your password needs to be at least 8 characters.",
@@ -53,7 +54,9 @@ private const val UNAVAILABLE = "Harbor isn't answering right now. Try again in 
 private const val GENERIC = "Something went wrong. Try again."
 
 /** What to tell the user for a service `{error}` code (and `message` reason), else for the HTTP status alone. */
-internal fun accountMessage(code: String?, reason: String?, status: Int): String {
+internal fun accountMessage(code: String?, reason: String?, status: Int): String = tr(plainMessage(code, reason, status))
+
+private fun plainMessage(code: String?, reason: String?, status: Int): String {
     if (code == "validation") return BY_REASON[reason] ?: VALIDATION
     BY_REASON[reason]?.let { return it }
     BY_CODE[code]?.let { return it }
@@ -77,15 +80,15 @@ internal fun apiFailure(status: Int, body: String): HarborException {
     return HarborException(status, code, accountMessage(code, reason, status))
 }
 
-internal fun networkFailure() = HarborException(0, "network", NETWORK)
+internal fun networkFailure() = HarborException(0, "network", tr(NETWORK))
 
-internal fun unexpectedAnswer() = HarborException(0, "unexpected", GENERIC)
+internal fun unexpectedAnswer() = HarborException(0, "unexpected", tr(GENERIC))
 
 /** Every attempt met a newer revision of the document: others keep writing it. */
-internal fun keptRefusing() = HarborException(409, "conflict", "Harbor kept refusing the change. Try again in a moment.")
+internal fun keptRefusing() = HarborException(409, "conflict", tr("Harbor kept refusing the change. Try again in a moment."))
 
 /** Nothing left to give up and the document still doesn't fit. */
-internal fun tooLarge() = HarborException(413, "too_large", TOO_LARGE)
+internal fun tooLarge() = HarborException(413, "too_large", tr(TOO_LARGE))
 
 /**
  * One renewal at a time. Several requests refused together (a state pull asks two servers at once)
