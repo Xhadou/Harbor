@@ -8,6 +8,8 @@ data class PeopleState(
     val source: PeopleSource? = null,
     val department: PeopleDepartment = PeopleDepartment.acting,
     val list: PeopleList? = null,
+    /** Those the lists can be cut down to. */
+    val countries: List<PeopleManifest.Country> = emptyList(),
     val failed: Boolean = false,
 )
 
@@ -16,6 +18,7 @@ class PeopleModel(scope: CoroutineScope, private val people: People) : PageModel
     fun load() = scope.launch {
         val all = attempt { people.sources() }.orEmpty()
         set { copy(sources = all, source = source ?: all.firstOrNull()) }
+        attempt { people.countries() }?.let { c -> set { copy(countries = c) } }
         read()
     }
 
