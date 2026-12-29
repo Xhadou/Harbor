@@ -328,7 +328,7 @@ class ReleaseCalendar(
     private fun animation(o: JsonElement) = o.jAt("genres").jList().any { it.jAt("id").jInt() == 16 }
 
     private suspend fun detail(path: String): JsonElement {
-        val base = options.language.lowercased().substringBefore('-')
+        val base = options.language.lowercase().substringBefore('-')
         return tmdb(path, mapOf("language" to base.ifEmpty { "en" }))
     }
 

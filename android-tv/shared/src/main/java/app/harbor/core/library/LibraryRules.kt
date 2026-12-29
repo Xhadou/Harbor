@@ -63,7 +63,7 @@ data class LibraryShare(
         }
 
         /** On unless chosen off; settings from before that was the default read as on. */
-        fun separates(s: JsonObject?): Boolean = s?.get("_libraryPerProfileV1").jBool() != true || s["libraryPerProfile"].jBool() != false
+        fun separates(s: JsonObject?): Boolean = s?.get("_libraryPerProfileV1").jBool() != true || s?.get("libraryPerProfile").jBool() != false
     }
 }
 
