@@ -33,6 +33,8 @@ class VaultProfileSettings(
 
     /** Changes shown at once while they are on their way, per profile. */
     private val waiting = HashMap<String, Map<String, JsonElement?>>()
+    /** The change that set each field last, per profile and field. */
+    private val latest = HashMap<Pair<String, String>, Map<String, JsonElement?>>()
     private val writes = Mutex()
 
     override fun read(syncId: String): JsonObject? {
@@ -43,6 +45,16 @@ class VaultProfileSettings(
     }
 
     override suspend fun write(syncId: String, changes: Map<String, JsonElement?>): Boolean {
+        synchronized(waiting) { changes.keys.forEach { latest[syncId to it] = changes } }
+        return save(syncId, changes)
+    }
+
+    override suspend fun writeAgain(syncId: String, changes: Map<String, JsonElement?>): Boolean {
+        val left = synchronized(waiting) { changes.filterKeys { latest[syncId to it] === changes } }
+        return left.isEmpty() || save(syncId, left)
+    }
+
+    private suspend fun save(syncId: String, changes: Map<String, JsonElement?>): Boolean {
         synchronized(waiting) { waiting[syncId] = waiting[syncId].orEmpty() + changes }
         rev++
         try {
@@ -101,17 +113,26 @@ internal fun applied(doc: JsonObject, changes: Map<String, JsonElement?>): JsonO
 /**
  * A change made in Settings: saved to the profile and to those it shares its settings with
  * ([settingsSharers]), and this TV's own choice for it let go (one made in the player, say), so the
- * saved value is the one in use. A profile it couldn't be saved for is tried once more, alone.
- * False when it couldn't be saved for the profile that made it.
+ * saved value is the one in use.
  */
 internal suspend fun saveSetting(
     store: ProfileSettingsStore, tv: TvSettings, profile: String, changes: Map<String, JsonElement?>, among: List<TvProfile> = emptyList(),
 ): Boolean {
     val all = settingsSharers(among, profile)
     all.forEach { id -> changes.keys.forEach { tv.followProfile(id, it) } }
-    val left = all.filterNot { store.write(it, changes) }.filterNot { store.write(it, changes) }
-    left.filter { it != profile }.forEach { _ -> android.util.Log.w("HarborTV", "settings not shared with a profile") }
-    return profile !in left
+    return saveForAll(store, all, changes)
+}
+
+/**
+ * Saves [changes] for the first of [ids], then for the others; one it couldn't be saved for is tried
+ * once more, alone. False as soon as it can't be saved for the first: the others then stay as they are.
+ */
+internal suspend fun saveForAll(store: ProfileSettingsStore, ids: List<String>, changes: Map<String, JsonElement?>): Boolean {
+    val first = ids.first()
+    if (!store.write(first, changes) && !store.writeAgain(first, changes)) return false
+    ids.drop(1).filterNot { store.write(it, changes) }.filterNot { store.writeAgain(it, changes) }
+        .forEach { _ -> android.util.Log.w("HarborTV", "settings not shared with a profile") }
+    return true
 }
 
 /**
