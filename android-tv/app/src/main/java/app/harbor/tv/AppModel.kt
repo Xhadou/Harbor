@@ -180,7 +180,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     var place by mutableStateOf(Place.Home)
     /** Search's query, results and recent searches; recent searches are kept per profile. */
-    val search = SearchState(prefs, viewModelScope) { active?.syncId }
+    val search = SearchState(prefs, viewModelScope, { active?.syncId }) { q -> searchSources(q, addons, tmdbKey(), anime = shown(Place.Anime)) }
     /** Per place: the card focus left from ("row/id") and the page's scroll, so Back returns to them. */
     val returnTo = mutableMapOf<Place, String>()
     val scrollOf = mutableMapOf<Place, Pair<Int, Int>>()

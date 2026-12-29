@@ -269,6 +269,13 @@ object Tmdb {
         json(key, path, query)?.get("results")?.jsonArray?.filter { it is JsonObject && keep(it) }
             ?.mapNotNull { titleMeta(it, kind) }?.filter { it.poster != null }
 
+    /** Films and series for these words, the closest first: the first twelve with a poster. `term` is ready for an address. */
+    suspend fun search(key: String, term: String): List<Meta>? =
+        json(key, "search/multi", "&query=$term&include_adult=false")?.get("results")?.jsonArray?.mapNotNull { e ->
+            val kind = (e as? JsonObject)?.get("media_type")?.jsonPrimitive?.contentOrNull
+            if (kind == "movie" || kind == "tv") titleMeta(e, kind)?.takeIf { it.poster != null } else null
+        }?.take(12)
+
     private val collections = java.util.concurrent.ConcurrentHashMap<Long, TmdbCollection>()
 
     /** A collection and its films in release order (tmdb-collection.ts); only an answer is kept. */
@@ -435,9 +442,10 @@ private fun subtitlesIn(list: JsonElement?, addon: String): List<AddonSubtitle> 
 
 /**
  * One of an addon's catalogs. `browsable`: it opens with no extra it insists on (a search or a
- * list of ids), so it can be a row. `genres`: the genre filter it takes, if any.
+ * list of ids), so it can be a row. `genres`: the genre filter it takes, if any. `searchable`:
+ * it can be asked for words.
  */
-class Catalog(val type: String, val id: String, val name: String, val genres: List<String>, val browsable: Boolean)
+class Catalog(val type: String, val id: String, val name: String, val genres: List<String>, val browsable: Boolean, val searchable: Boolean = false)
 
 class Addon(val base: String, val name: String, private val resources: List<Resource>, val catalogs: List<Catalog> = emptyList()) {
     class Resource(val name: String, val types: List<String>?, val prefixes: List<String>?)
@@ -729,6 +737,8 @@ object Stremio {
                     name = co["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                     genres = genre?.get("options")?.jsonArray.orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull },
                     browsable = required.isEmpty(),
+                    searchable = extra.any { it["name"]?.jsonPrimitive?.contentOrNull == "search" } ||
+                        (co["extraSupported"] as? JsonArray).orEmpty().any { (it as? JsonPrimitive)?.contentOrNull == "search" },
                 )
             }.getOrNull()
         }

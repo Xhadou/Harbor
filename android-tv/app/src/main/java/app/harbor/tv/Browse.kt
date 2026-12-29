@@ -38,6 +38,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
@@ -75,11 +80,18 @@ fun BrowseScreen(model: AppModel) {
     val pageFirst = remember { FocusRequester() }
     var railOpen by remember { mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var asked by remember { mutableIntStateOf(0) }
     // The page takes focus once it has something to focus: at launch, and after each pick on the rail.
     var focusPage by remember { mutableIntStateOf(1) }
     var pageFocused by remember { mutableStateOf(false) }
     val spots = remember { HashMap<Place, HashMap<String, FocusRequester>>() }
-    var shownPlace by remember { mutableStateOf<Place?>(null) }
+    // The page on screen, by place and profile: another profile's page of the same place is another page.
+    var shownPage by remember { mutableStateOf<Pair<Place, String?>?>(null) }
+    // The sidebar opens when it is asked for, by Left or Back, and never by itself: when the card in
+    // focus goes away (a row refreshed, a search's results changed), Android hands the focus to the
+    // first thing on screen, which is the sidebar.
+    var railAsked by remember { mutableStateOf(false) }
+    val openRail = { railAsked = true; runCatching { railEntry.requestFocus() }; railAsked = false }
     val ready = when (model.place) {
         Place.Home -> model.rows.isNotEmpty() || model.continueWatching.isNotEmpty()
         Place.Movies, Place.Shows -> !model.placeRows[model.place].isNullOrEmpty()
@@ -91,22 +103,35 @@ fun BrowseScreen(model: AppModel) {
     // Kept composed under another page (a title opened straight from the TV's home screen), this
     // one asks for nothing: focus taken here sits on a card nobody sees, and the remote is dead.
     val offstage = LocalOffstage.current
-    LaunchedEffect(focusPage, model.place, ready, offstage) {
+    val page = model.place to model.active?.syncId
+    LaunchedEffect(focusPage, page, ready, offstage) {
         if (offstage || focusPage == 0 || !ready) return@LaunchedEffect
         // The first card is composed a few frames after its data; ask until it exists.
         // A request can be taken before the card is placed and do nothing, so check where focus went.
-        repeat(40) {
+        repeat(40) { turn ->
+            if (focusPage == 0) return@LaunchedEffect
             // Not until the new place's page is on screen: during the fade the old one still is,
             // and focus given to it is lost again when it goes.
-            if (shownPlace == model.place) {
+            if (shownPage == page) {
                 // The card left last, asked for at this moment: the page does not recompose as focus
                 // moves, so the first card it was composed with can be an old one.
-                val left = spots[model.place]?.get(model.returnTo[model.place])
-                if (left == null || runCatching { left.requestFocus() }.isFailure) runCatching { pageFirst.requestFocus() }
+                val own = spots[model.place].orEmpty()
+                val took = listOfNotNull(own[model.returnTo[model.place]], pageFirst).any { runCatching { it.requestFocus() }.isSuccess }
+                // Neither is on screen, and won't be: any card that is does, rather than leave the remote on the sidebar.
+                if (!took && turn >= 8) own.values.any { runCatching { it.requestFocus() }.isSuccess }
+                asked++
             }
             kotlinx.coroutines.delay(60)
-            if (shownPlace == model.place && pageFocused) { focusPage = 0; return@LaunchedEffect }
         }
+        // Nothing here to land on: the sidebar, so the remote is never nowhere.
+        if (!pageFocused && !railOpen) openRail()
+    }
+
+    // What had the focus went away: the page takes it again, on the card left or its first.
+    LaunchedEffect(pageFocused, railOpen, offstage, model.menu == null) {
+        if (pageFocused || railOpen || offstage || model.menu != null) return@LaunchedEffect
+        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        focusPage++
     }
 
     // A profile picked from the rail's menu: its page takes focus, as at launch.
@@ -124,15 +149,25 @@ fun BrowseScreen(model: AppModel) {
     }
 
     BackHandler(enabled = !offstage && (!railOpen || model.place != Place.Home)) {
-        if (!railOpen) runCatching { railEntry.requestFocus() }
+        // Asked for the sidebar, a page still waiting to take the focus gives up on it.
+        if (!railOpen) openRail()
         else {
             model.go(Place.Home)
             // The rail's entry moves to Home on the next frame; focus follows it there.
-            scope.launch { androidx.compose.runtime.withFrameNanos { }; runCatching { railEntry.requestFocus() } }
+            scope.launch { androidx.compose.runtime.withFrameNanos { }; openRail() }
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    TellFocus { asked }
+    Box(Modifier.fillMaxSize().onPreviewKeyEvent {
+        // Asked for only while Left is down: a card that goes away later must not count as asking.
+        railAsked = it.type == KeyEventType.KeyDown && it.key == Key.DirectionLeft
+        if (it.type == KeyEventType.KeyDown) {
+            // Somebody moves on: a page still asking for the focus must not pull it back.
+            focusPage = 0
+        }
+        false
+    }) {
         // No focusRestorer: on coming back into a page it restored the lazy row itself, which drew
         // no focus at all. The page's card is chosen by `spots` and `returnTo` instead.
         // Keyed by the profile too: switching from the rail fades the page through to the new one's.
@@ -140,8 +175,12 @@ fun BrowseScreen(model: AppModel) {
             key(place, profile) {
                 val own = remember { HashMap<String, FocusRequester>() }
                 spots[place] = own
-                androidx.compose.runtime.SideEffect { shownPlace = place }
-                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll, LocalSpotRequesters provides own) { Box(Modifier.fillMaxSize().onFocusChanged { pageFocused = it.hasFocus }) {
+                androidx.compose.runtime.SideEffect { shownPage = place to profile }
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll, LocalSpotRequesters provides own) { Box(Modifier.fillMaxSize().onFocusChanged {
+                    pageFocused = it.hasFocus
+                    // It has it: asking on, even once more, would take the focus back from a quick Left.
+                    if (it.hasFocus && shownPage == page) focusPage = 0
+                }) {
                 when (place) {
                     Place.Home -> HomePage(model, pageFirst)
                     Place.Movies, Place.Shows, Place.Discover, Place.Anime -> ShelfPage(model, place, model.placeRows[place].orEmpty(), pageFirst)
@@ -152,11 +191,24 @@ fun BrowseScreen(model: AppModel) {
             } }
             }
         }
-        Rail(model, railEntry, onOpen = { railOpen = it }, onLeave = { focusPage++ }) { p ->
+        Rail(model, railEntry, onOpen = { railOpen = it }, onLeave = { focusPage++ }, mayEnter = {
+            // Not asked for: the page's own card went away. The page takes the focus again.
+            (railAsked || !ready).also { if (!it) focusPage++ }
+        }) { p ->
             model.go(p)
             focusPage++
         }
     }
+}
+
+/**
+ * Compose tells of a focus that moved only as it next changes something on screen. After a card in
+ * focus went away nothing may change for a while: this is that change, and draws nothing.
+ */
+@Composable
+private fun TellFocus(asked: () -> Int) {
+    val n = asked()
+    androidx.compose.runtime.SideEffect { n.hashCode() }
 }
 
 internal val Gutter = 40.dp
