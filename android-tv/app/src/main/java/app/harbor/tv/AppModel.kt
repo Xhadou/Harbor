@@ -733,6 +733,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // it, sealed, as signIn seals one made after, so the profile's other devices get it too.
         if (own == null && authKey != null && harbor.signedIn && sourceOf(p) == primaryLogin && vault.status() == VaultStatus.Ready) adoptTvLogin(p)
         continueWatching = emptyList()
+        followed = emptyList()
         newEpisodes = emptyList()
         newEpisodesFound = emptyList()
         comingSoon = emptyList()
@@ -911,6 +912,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         activeKey = null
         prefs.edit().remove("authKey").apply()
         continueWatching = emptyList()
+        followed = emptyList()
         newEpisodes = emptyList()
         newEpisodesFound = emptyList()
         comingSoon = emptyList()
@@ -1076,6 +1078,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             showContinue()
             android.util.Log.i("HarborTV", "continue watching ${continueWatching.size}")
             refreshSaved(shelf)
+            episodesTurn++
             rows = listOf(Row("Your library", saved), Row("Popular movies", movies.await(), CINEMETA_NAME), Row("Popular series", series.await(), CINEMETA_NAME))
                 .filter { it.items.isNotEmpty() }
             // Two loads can overlap (right after a sign-in): one such row, never two of a name.
@@ -2127,31 +2130,39 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** How many new episodes a Continue Watching show has, for the count on its card. */
     fun newCount(id: String): Int = newEpisodesFound.count { it.seriesId == id }
 
-    /** Found again whenever Continue Watching changes: a show just watched has nothing new. */
+    /** The shows the profile watched last, of all it watched: what New episodes looks at. */
+    private var followed by mutableStateOf<List<LibItem>>(emptyList())
+    /** Bumped when Home is read anew, and when a mark was changed: an episode may have come out, or been seen. */
+    private var episodesTurn by mutableStateOf(0)
+
+    /** Found again whenever what was watched changes: a show just watched has nothing new. */
     private fun followNewEpisodes() = viewModelScope.launch {
-        androidx.compose.runtime.snapshotFlow { continueWatching }.collectLatest { shows ->
+        androidx.compose.runtime.snapshotFlow { listOf(continueReady, continueWatching, followed, episodesTurn) }.collectLatest {
             kotlinx.coroutines.delay(800)
-            if (continueReady && !kid) findNewEpisodes(shows)
+            if (continueReady && !kid) findNewEpisodes(continueWatching, followed)
         }
     }
 
-    private suspend fun findNewEpisodes(shows: List<LibItem>) {
+    private suspend fun findNewEpisodes(going: List<LibItem>, shows: List<LibItem>) {
         val owner = active?.syncId ?: return
-        val marks = vault.watchedMarks(owner)
-        val found = runCatching {
-            newEpisodeFinder.find(shows, System.currentTimeMillis()) { item, videos ->
-                val cloud = if (privateWatching) null else library.firstOrNull { it._id == item._id }
-                episodesWatched(idForms(listOf(item._id)), cloud, videos, marks, lastPlace("series", item._id))
+        val apart = privateWatching
+        // What's coming: Continue Watching's shows and the library's, and those followed, whose pages are here anyway.
+        val savedShows = saved.filter { it.type == "series" }.map { LibItem(_id = it.id, name = it.name, type = it.type, poster = it.poster) }
+        val wanted = (going + savedShows).filter { it.type == "series" && it._id.startsWith("tt") }.distinctBy { it._id }.take(NewEpisodes.MAX_SERIES)
+        val pages = showPages.of(shows, 30_000)
+        val found = withContext(Dispatchers.Default) {
+            val marks = vault.watchedMarks(owner)
+            NewEpisodes.find(shows, pages, System.currentTimeMillis()) { item, videos ->
+                episodesWatched(idForms(listOf(item._id)), item.takeUnless { apart }, videos, marks, item)
             }
-        }.getOrDefault(emptyList())
+        }
         if (active?.syncId != owner) return
         newEpisodesFound = found
         val gone = newEpisodeFinder.dismissed(owner)
         newEpisodes = found.filter { it.key !in gone }
-        android.util.Log.i("HarborTV", "new episodes ${newEpisodes.size} of ${found.size}")
-        // The library's shows join Continue Watching's for what's coming.
-        val savedShows = saved.filter { it.type == "series" }.map { LibItem(_id = it.id, name = it.name, type = it.type, poster = it.poster) }
-        val soon = runCatching { newEpisodeFinder.upcoming(shows + savedShows, System.currentTimeMillis()) }.getOrDefault(emptyList())
+        android.util.Log.i("HarborTV", "new episodes ${newEpisodes.size} of ${found.size}, ${pages.size} of ${shows.size} shows")
+        val more = pages + showPages.of(wanted, 30_000)
+        val soon = withContext(Dispatchers.Default) { NewEpisodes.upcoming(wanted + shows, more, System.currentTimeMillis()) }
         if (active?.syncId != owner) return
         comingSoon = soon
         android.util.Log.i("HarborTV", "coming soon ${soon.size}")
@@ -2186,9 +2197,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val p = active?.syncId
         if (continueReady && p in continueHeld) return
         val turn = ++continueTurn
-        val (row, late) = gatherContinue()
+        val (row, late, shows) = gatherContinue()
         if (turn != continueTurn || active?.syncId != p) return
         continueWatching = row
+        followed = shows
         continueReady = true
         // A show whose page takes long joins the row when it is there, and holds nothing up.
         if (late.isNotEmpty()) viewModelScope.launch {
@@ -2203,9 +2215,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * entries stay out: the cloud already holds those, and its copy decides (the Mac hides some the
      * vault still lists). A profile keeping its watching apart has the vault's alone. A show whose
      * episode is finished goes on to its next one ([episodeAfter]), unless the profile has that off
-     * (cwAdvanceNext); a child's stay the ones left part-way. Then the shows still being asked about.
+     * (cwAdvanceNext); a child's stay the ones left part-way. Then the shows still being asked about,
+     * and the ones New episodes looks at.
      */
-    private suspend fun gatherContinue(): Pair<List<LibItem>, List<LibItem>> {
+    private suspend fun gatherContinue(): Triple<List<LibItem>, List<LibItem>, List<LibItem>> {
         val p = active
         val settings = macSettings()
         val apart = privateWatching
@@ -2225,10 +2238,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 shelf?.owns(i._id) != false && (going(i) || (advances && i.type != "movie" && (!i.removed || i.temp) &&
                     ((i.state?.timeOffset ?: 0) > 0 || i.finishedLately(now, pointOf(i._id)))))
             }
-            val all = oneOfEach(
-                (cloud + own).sortedByDescending { it.mtimeMs }.distinctBy { it._id },
-                if (apart) p?.let { vault.privatePlaces(it.syncId) }.orEmpty() + waiting else from,
-            ) { imdbOf(it) ?: it }
+            val places = if (apart) waiting + p?.let { vault.privatePlaces(it.syncId) }.orEmpty() else from
+            val all = oneOfEach((cloud + own).sortedByDescending { it.mtimeMs }.distinctBy { it._id }, places) { imdbOf(it) ?: it }
             val marks by lazy { p?.let { vault.watchedMarks(it.syncId) } ?: WatchedMarks(emptySet(), emptySet(), emptySet()) }
             val late = ArrayList<LibItem>()
             val until = now + PAGES_WAIT_MS
@@ -2246,7 +2257,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     episodeAfter(i, page.videos, seen, now, isAnime(i._id, page.genres) || i._id in animeTitles)?.let(i::movedTo)
                 }.associateBy { it._id }
             }
-            row to late
+            Triple(row, late, NewEpisodes.followed(if (apart) places else places.filter { shelf?.owns(it._id) != false }))
         }
     }
 
@@ -2263,7 +2274,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Whether [continueWatching] is the active profile's, loaded: only then does the launcher's row follow it. */
-    private var continueReady = false
+    private var continueReady by mutableStateOf(false)
 
     /** The launcher's Play Next row follows Continue Watching; a profile with a PIN shows nothing there, as on the Mac's Dock menu. */
     private fun followContinueOnLauncher() = viewModelScope.launch {
@@ -2406,6 +2417,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     } else if (card != null && !card.upNext) dropFromContinue(card, profile, key, apart, owner)
                 },
                 refresh = {
+                    episodesTurn++
                     if (meta?.let { it.id == id || it.imdb_id == id } == true) refreshWatched()
                 },
                 onFailure = { android.util.Log.w("HarborTV", "watched mark failed: $it") },
