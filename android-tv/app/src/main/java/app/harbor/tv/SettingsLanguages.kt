@@ -118,16 +118,3 @@ private fun SubtitleLook(model: AppModel) {
         model.tvSettings.subBackground.label,
     ) { model.tvSettings.nextSubBackground() }
 }
-
-/** The Mac's language names (subtitles/language.ts), which its lists hold. */
-internal val MAC_LANGUAGES = listOf(
-    "English", "Spanish", "Spanish (Latin America)", "French", "German", "Italian", "Japanese", "Korean", "Chinese", "Russian",
-    "Portuguese", "Portuguese (Brazil)", "Arabic", "Hindi", "Thai", "Vietnamese", "Turkish", "Polish", "Dutch", "Swedish",
-    "Norwegian", "Danish", "Finnish", "Hebrew", "Indonesian", "Czech", "Greek", "Hungarian", "Romanian", "Ukrainian",
-    "Tamil", "Telugu", "Malayalam", "Kannada", "Bengali", "Marathi", "Gujarati", "Punjabi", "Urdu", "Odia",
-    "Assamese", "Nepali", "Sinhala", "Malay", "Filipino", "Burmese", "Khmer", "Lao", "Persian", "Pashto",
-    "Kurdish", "Azerbaijani", "Georgian", "Armenian", "Kazakh", "Uzbek", "Bulgarian", "Serbian", "Croatian", "Bosnian",
-    "Slovak", "Slovenian", "Lithuanian", "Latvian", "Estonian", "Icelandic", "Irish", "Catalan", "Basque", "Galician",
-    "Welsh", "Maltese", "Albanian", "Macedonian", "Belarusian", "Swahili", "Amharic", "Afrikaans", "Hausa", "Yoruba",
-    "Igbo", "Zulu",
-)

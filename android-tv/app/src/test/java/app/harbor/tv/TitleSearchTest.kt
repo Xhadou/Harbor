@@ -105,7 +105,7 @@ class TitleSearchTest {
         search(this, listOf(SearchSource(SearchSource.Kind.CINEMETA) { emptyList() }, SearchSource(SearchSource.Kind.TMDB) { error("down") })) { found = it }
         assertFalse(found!!.failed)
         search(this, listOf(SearchSource(SearchSource.Kind.CINEMETA) { error("down") }, SearchSource(SearchSource.Kind.TMDB) { error("down") })) { found = it }
-        assertTrue(found!!.failed)
+        assertTrue(found.failed)
     }
 
     @Test fun onlySearchableCatalogsOfTitlesAreAsked() {

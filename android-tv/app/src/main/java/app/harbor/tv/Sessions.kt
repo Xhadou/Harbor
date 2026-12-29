@@ -101,7 +101,7 @@ class Sessions(private val prefs: SharedPreferences, private val harbor: HarborA
             sessions[own.id] = next
             val doc = JsonObject((value ?: JsonObject(emptyMap())) + ("sessions" to JsonObject(sessions)))
             current = harbor.push(KEY, rev, doc) ?: return false
-            observe(account, sessionsOf(current?.get("value")))
+            observe(account, sessionsOf(current.get("value")))
         }
         return false
     }
