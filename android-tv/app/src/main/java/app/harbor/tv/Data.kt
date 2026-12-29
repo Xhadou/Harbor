@@ -453,6 +453,9 @@ data class Addon(val base: String, val name: String, private val resources: List
     }
 }
 
+/** A library as Stremio had it; `mark` stays the same as long as nothing in it changes. */
+class LibraryRead(val items: List<LibItem>, val mark: String)
+
 object Stremio {
     private const val API = "https://api.strem.io/api"
     const val CINEMETA = "https://v3-cinemeta.strem.io"
@@ -481,12 +484,22 @@ object Stremio {
     suspend fun user(authKey: String): JsonObject? =
         runCatching { call("getUser", buildJsonObject { put("authKey", authKey) }) as? JsonObject }.getOrNull()
 
-    suspend fun library(authKey: String): List<LibItem> {
-        val ids = call("datastoreMeta", buildJsonObject {
+    suspend fun library(authKey: String): List<LibItem> = library(authKey, null)!!.items
+
+    /** The library, or null when nothing in it changed since the one whose [LibraryRead.mark] is `seen`: that takes one short answer. */
+    suspend fun library(authKey: String, seen: String?): LibraryRead? = withContext(Dispatchers.Default) {
+        // Each title's id and when it last changed.
+        val stamps = call("datastoreMeta", buildJsonObject {
             put("authKey", authKey)
             put("collection", "libraryItem")
-        }).jsonArray.map { it.jsonArray[0].jsonPrimitive.content }
-        if (ids.isEmpty()) return emptyList()
+        }).jsonArray
+        val mark = "${stamps.size}:${stamps.toSet().hashCode()}"
+        if (mark == seen) return@withContext null
+        val ids = stamps.mapNotNull { s -> ((s as? JsonArray)?.firstOrNull() as? JsonPrimitive)?.contentOrNull }
+        LibraryRead(if (ids.isEmpty()) emptyList() else items(authKey, ids), mark)
+    }
+
+    private suspend fun items(authKey: String, ids: List<String>): List<LibItem> {
         val items = call("datastoreGet", buildJsonObject {
             put("authKey", authKey)
             put("collection", "libraryItem")

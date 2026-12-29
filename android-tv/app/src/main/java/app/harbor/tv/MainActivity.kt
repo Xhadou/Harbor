@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) model.openLink(PlayNext.parse(intent?.data))
         watchFrames()
         countWatching()
+        keepLooking()
         setContent {
             HarborTheme {
                 BackHandler(enabled = model.stack.size > 1) { model.back() }
@@ -75,6 +76,18 @@ class MainActivity : ComponentActivity() {
                 while (true) {
                     delay(1_000)
                     if (model.screen is Screen.Play) model.watchedASecond()
+                }
+            }
+        }
+    }
+
+    /** What other devices changed is asked after while the app is in front; the model says whether it is the time. */
+    private fun keepLooking() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    delay(30_000)
+                    model.lookAgain()
                 }
             }
         }

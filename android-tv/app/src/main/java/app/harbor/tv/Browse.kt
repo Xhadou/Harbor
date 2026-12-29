@@ -417,8 +417,8 @@ private class FeatureScroll(private val heroMode: () -> Boolean) : androidx.comp
 
 /** Popular films and series in turn, as the Mac's Home hero mixes them. */
 private fun homeSlides(rows: List<Row>): List<Meta> {
-    val films = rows.firstOrNull { it.title == "Popular movies" }?.items.orEmpty()
-    val series = rows.firstOrNull { it.title == "Popular series" }?.items.orEmpty()
+    val films = rows.firstOrNull { it.title == POPULAR_FILMS }?.items.orEmpty()
+    val series = rows.firstOrNull { it.title == POPULAR_SHOWS }?.items.orEmpty()
     return heroSlides((0 until maxOf(films.size, series.size)).flatMap { listOfNotNull(films.getOrNull(it), series.getOrNull(it)) })
 }
 
@@ -435,6 +435,9 @@ private fun HomePage(model: AppModel, first: FocusRequester) {
         if (!kid) {
             if (model.newEpisodes.isNotEmpty()) item(key = "new") { Box(Modifier.fadeAbove()) { NewEpisodesSection(model, spot, first, onSpot) } }
             if (model.comingSoon.isNotEmpty()) item(key = "soon") { Box(Modifier.fadeAbove()) { ComingSoonSection(model, spot, first, onSpot) } }
+        }
+        if (model.homeShort && model.rows.isEmpty() && model.continueWatching.isEmpty()) item(key = "short") {
+            EmptyNote(androidx.compose.material.icons.Icons.Outlined.SearchOff, "Nothing to show", "Check that this TV is online. Harbor keeps trying.")
         }
         metaRows(model, model.rows, spot, first, width, onSpot)
     }
@@ -594,6 +597,17 @@ private fun GenreGrid(model: AppModel, place: Place, genres: List<String>, genre
         // The filters leave with the first line: gone by the time they are a little off the top.
         item(key = "filters") { Box(Modifier.height((screen * GridLine).dp - 2.dp).fadeAbove(gone = -0.08f, whole = 0f)) { FilterRow(model, place, genres, genre, spot, first) } }
         when {
+            "${place.name}/$genre" in model.genreFailed -> item(key = "failed") {
+                Column(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    EmptyNote(androidx.compose.material.icons.Icons.Outlined.SearchOff, "Couldn't load $genre", "Check that this TV is online, then try again.")
+                    val chips = LocalSpotRequesters.current
+                    FocusButton("Try again", Modifier.padding(top = 22.dp).arrive(genre, 1), primary = true) {
+                        // The button goes with its note: the genre's own filter takes the focus.
+                        runCatching { chips["$FILTER/$genre"]?.requestFocus() }
+                        model.moreOfGenre(place)
+                    }
+                }
+            }
             picked == null -> item(key = "loading") { ShimmerRow(width, Modifier.padding(top = 12.dp)) }
             picked.isEmpty() -> item(key = "none") { EmptyNote(androidx.compose.material.icons.Icons.Outlined.SearchOff, "Nothing in $genre right now", "Try another genre, or come back later.", Modifier.padding(start = PageEdge, top = 24.dp)) }
             else -> items(lines.size, key = { "line$genre/$it" }) { i ->
@@ -669,10 +683,17 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
             Box(Modifier.gridFade()) { ContinueSection(model, spot, first, edge = PageEdge) { focusedPicture = it.picture } }
         }
         item(key = "savedHead") {
-            if (model.saved.isEmpty()) EmptyNote(
-                androidx.compose.material.icons.Icons.Outlined.Bookmarks, "Nothing saved yet",
-                "Titles you add to your library on any device show up here.", Modifier.padding(top = 40.dp),
-            ) else Row(Modifier.gridFade().padding(start = PageEdge, top = 18.dp, bottom = 14.dp), verticalAlignment = Alignment.Bottom) {
+            if (model.saved.isEmpty()) when (model.libraryState) {
+                AppModel.LibraryState.Reading -> ShimmerRow(width)
+                AppModel.LibraryState.Unread -> EmptyNote(
+                    androidx.compose.material.icons.Icons.Outlined.Bookmarks, "Couldn't load your library",
+                    "Check that this TV is online. Harbor keeps trying.", Modifier.padding(top = 40.dp),
+                )
+                AppModel.LibraryState.Read -> EmptyNote(
+                    androidx.compose.material.icons.Icons.Outlined.Bookmarks, "Nothing saved yet",
+                    "Titles you add to your library on any device show up here.", Modifier.padding(top = 40.dp),
+                )
+            } else Row(Modifier.gridFade().padding(start = PageEdge, top = 18.dp, bottom = 14.dp), verticalAlignment = Alignment.Bottom) {
                 Text(SAVED, style = H.headline)
                 Text("  ${model.saved.size}", style = H.headline.copy(color = H.faint))
             }

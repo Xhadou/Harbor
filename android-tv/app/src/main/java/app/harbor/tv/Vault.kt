@@ -49,17 +49,21 @@ class Vault(
         Parser.parseToJsonElement(prefs.getString(DOCS, "{}")!!).jsonObject.toMap()
     }.getOrDefault(emptyMap())
 
-    /** Keeps the documents the vault needs from a fresh pull; everything else is ignored. */
-    fun ingest(state: JsonArray) {
+    /** Keeps the documents the vault needs from a fresh pull; everything else is ignored. False when they are the ones it has. */
+    fun ingest(state: JsonArray): Boolean {
         val kept = state.mapNotNull { d ->
             val o = d.jsonObject
             val key = o["key"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
             val value = o["value"] ?: return@mapNotNull null
             if (key == KEYS || SECTIONS.any { key.endsWith(":$it") }) key to value else null
         }.toMap()
-        docs = kept
-        prefs.edit().putString(DOCS, JsonObject(kept).toString()).apply()
+        val changed = docs != kept
+        if (changed) {
+            docs = kept
+            prefs.edit().putString(DOCS, JsonObject(kept).toString()).apply()
+        }
         unlockWithPassword()
+        return changed
     }
 
     private fun keyName(account: String) = "vaultKey.$account"
