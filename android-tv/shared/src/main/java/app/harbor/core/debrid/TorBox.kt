@@ -1,6 +1,7 @@
 package app.harbor.core.debrid
 
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.EpisodeHint
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
@@ -9,7 +10,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** lib/debrid/torbox.ts, the only one of the five Harbor can tell to fetch a torrent. */
-internal class TorBox(private val key: String, private val http: DebridHttp, private val pick: PickFile, private val pause: DebridPause) : DebridService {
+internal class TorBox(private val key: String, private val http: DebridHttp, private val pause: DebridPause) : DebridService {
     override val slug = DebridSlug.tb
     override val queues get() = true
     private val headers = mapOf("Authorization" to "Bearer $key", "Accept" to "application/json")
@@ -110,7 +111,7 @@ internal class TorBox(private val key: String, private val http: DebridHttp, pri
             if (t == null) {
                 if (mayBeGone && attempt >= 1) throw DebridFailure("missing")
             } else if (t.ready) {
-                val f = DebridCall.pick(pick, t.files, fileIdx, episode, { it.name ?: it.short.orEmpty() }, { it.size })
+                val f = DebridCall.pick(t.files, fileIdx, episode, { it.name ?: it.short.orEmpty() }, { it.size })
                 val url = get("/torrents/requestdl?token=${key.queryEncoded}&torrent_id=$id&file_id=${f.id}&zip_link=false").string
                 if (url.isNullOrEmpty()) throw DebridFailure("no-link")
                 return DebridLink(url, f.name, f.size)

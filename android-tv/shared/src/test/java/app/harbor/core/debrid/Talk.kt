@@ -1,6 +1,9 @@
 package app.harbor.core.debrid
 
+import app.harbor.core.streams.AddonStream
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.ParsedStream
+import app.harbor.core.streams.StreamParser
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -74,45 +77,11 @@ internal suspend fun code(work: suspend () -> Any?): String? = try {
     r.code
 }
 
-/** In the place of `EpisodeFile.pick`: the file named by season and episode, else the one at the index, else the largest video. */
-internal val picker = PickFile { files, fileIdx, episode ->
-    val videos = files.indices.filter { DebridCall.isFilm(files[it].name) }
-    if (episode?.season != null && episode.episode != null) {
-        val at = videos.firstOrNull { Regex("S0*${episode.season}E0*${episode.episode}(?![0-9])", RegexOption.IGNORE_CASE).containsMatchIn(files[it].name) }
-        at?.let(PickedFile::At) ?: PickedFile.None("episode-unconfirmed")
-    } else if (files.isEmpty()) {
-        PickedFile.None("no-video-file")
-    } else {
-        PickedFile.At(fileIdx?.takeIf { it in files.indices } ?: videos.ifEmpty { files.indices.toList() }.maxBy { files[it].size })
-    }
+/** A torrent as an addon names it, read as the list of sources reads it. */
+internal fun torrent(name: String = "Torrentio", hash: String = app.harbor.core.debrid.hash, seeders: Int? = 40, size: Double? = null, vararg by: DebridSlug): ParsedStream {
+    val title = "Film.2020.1080p.WEB-DL.x264" + seeders?.let { "\n\uD83D\uDC64 $it" }.orEmpty()
+    val p = StreamParser.parse(AddonStream("a", "A", name = name, title = title, infoHash = hash))
+    return p.copy(size = size, cached = p.cached + by.associateWith { true }, cacheVerified = by.associateWith { true })
 }
 
-/** In the place of `PTT.parse`: enough of it for the names used here. */
-internal val reader = ReadName { name ->
-    val marks = listOf(Regex("\\bS([0-9]{1,2})(?:E([0-9]{1,3}))?\\b"), Regex("\\b((?:19|20)[0-9]{2})\\b"), Regex("\\b([0-9]{3,4}p)\\b"), Regex("\\.mkv$"))
-    val (show, year, resolution) = marks.map { it.find(name) }
-    val end = marks.mapNotNull { it.find(name)?.range?.first }.minOrNull() ?: name.length
-    NameRead(
-        name.take(end).replace('.', ' ').trim(), year?.groupValues?.get(1)?.toInt(), show?.groupValues?.get(1)?.toInt(),
-        show?.groupValues?.get(2)?.toIntOrNull(), resolution?.groupValues?.get(1),
-    )
-}
-
-internal data class TestSource(
-    override val infoHash: String? = hash,
-    override val fileIdx: Double? = null,
-    override val url: String? = null,
-    override val externalUrl: String? = null,
-    override val filename: String? = null,
-    override val sources: List<String>? = null,
-    override val size: Double? = null,
-    override val seeders: Double? = null,
-    override val cached: Map<DebridSlug, Boolean> = emptyMap(),
-    override val cacheVerified: Map<DebridSlug, Boolean> = emptyMap(),
-    override val inLibrary: Map<DebridSlug, Boolean> = emptyMap(),
-    override val hasUncachedMarker: Boolean = false,
-    override val isP2p: Boolean = true,
-) : DebridSource
-
-internal fun held(vararg by: DebridSlug, size: Double? = null, hash: String = app.harbor.core.debrid.hash) =
-    by.associateWith { true }.let { TestSource(infoHash = hash, size = size, cached = it, cacheVerified = it) }
+internal fun held(vararg by: DebridSlug, size: Double? = null, hash: String = app.harbor.core.debrid.hash) = torrent(hash = hash, size = size, by = by)

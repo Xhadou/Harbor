@@ -1,11 +1,12 @@
 package app.harbor.core.debrid
 
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.EpisodeHint
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 
 /** lib/debrid/alldebrid.ts. Errors come inside a 200, by name. */
-internal class AllDebrid(private val key: String, private val http: DebridHttp, private val pick: PickFile, private val pause: DebridPause) : DebridService {
+internal class AllDebrid(private val key: String, private val http: DebridHttp, private val pause: DebridPause) : DebridService {
     override val slug = DebridSlug.ad
     private val headers = mapOf("Authorization" to "Bearer $key", "Accept" to "application/json")
 
@@ -14,10 +15,13 @@ internal class AllDebrid(private val key: String, private val http: DebridHttp, 
     private suspend fun read(r: DebridRequest): JsonElement {
         val a = http.send(r)
         if (a.status == 429) DebridCall.common(429)?.let { throw it }
+        val good = a.json["status"].text == "success"
+        // The reason also comes with a status of its own, as with a 401.
+        if (!good) DebridCall.said(a.json["error"]["code"].text, key)?.let { throw DebridFailure(it, a.status) }
         if (!a.ok) throw DebridFailure("http-${a.status}", a.status)
-        val j = a.json ?: throw DebridFailure("parse-error", a.status)
-        if (j["status"].text != "success") throw DebridFailure(DebridCall.said(j["error"]["code"].text, key) ?: "ad-error", a.status)
-        return j["data"] ?: JsonNull
+        if (a.json == null) throw DebridFailure("parse-error", a.status)
+        if (!good) throw DebridFailure("ad-error", a.status)
+        return a.json["data"] ?: JsonNull
     }
 
     private suspend fun get(path: String) = read(DebridRequest("GET", address(path), headers))
@@ -57,7 +61,7 @@ internal class AllDebrid(private val key: String, private val http: DebridHttp, 
             val m = (found.list ?: listOfNotNull(found)).firstOrNull { it["id"].text == id }
             if (m != null) {
                 val code = m["statusCode"].looseInt ?: 0
-                if (code == READY) return DebridCall.pick(pick, files(m), fileIdx, episode, { it.name }, { it.size })
+                if (code == READY) return DebridCall.pick(files(m), fileIdx, episode, { it.name }, { it.size })
                 if (code in 5..15) throw DebridFailure("status-$code")
                 if (attempt >= 3) throw DebridFailure("not-cached")
             }

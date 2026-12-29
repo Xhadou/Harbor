@@ -1,14 +1,11 @@
 package app.harbor.core.debrid
 
+import app.harbor.core.base.tr
+import app.harbor.core.base.trKey
 import app.harbor.core.streams.DebridSlug
-
-/** Something to be said: a key of the word tables and what goes into it, for `tr(key, *values)`. */
-data class DebridSaying(val key: String, val values: List<Pair<String, Any>> = emptyList())
 
 /** The sentence for a failure (picker-utils.ts `translatePickerError`), as a key of the word tables. */
 object DebridWords {
-    val NO_SERVICE = trKey("Add a debrid provider in Settings first.")
-
     private val words = mapOf(
         "not-cached" to trKey("This stream isn't cached on your debrid yet. Try a different one from the list."),
         "still-downloading" to trKey("Your debrid is still adding this torrent. Give it 30-60s and hit Play again, or pick a cached source from the list."),
@@ -27,13 +24,15 @@ object DebridWords {
         "exact-file-unavailable" to trKey("Your debrid couldn't serve the selected file from this source. Pick another source."),
         "debrid-queue-unsupported" to trKey("Your debrid service doesn't support queueing torrents from Harbor yet."),
         "aborted" to trKey("Cancelled."),
+        // The Mac shows the code.
+        "network-error" to trKey("Check your connection and try again."),
     )
 
     /** Codes that mean one of the above and that the Mac shows as they are. */
     private fun plain(code: String): String = when (code) {
-        "AUTH_BAD_APIKEY", "AUTH_MISSING_APIKEY", "http-401", "http-403" -> "unauthorized"
-        "MUST_BE_PREMIUM", "MAGNET_MUST_BE_PREMIUM", "http-402" -> "not-premium"
-        "network-error" -> "timeout"
+        "AUTH_BAD_APIKEY", "AUTH_MISSING_APIKEY", "http-401" -> "unauthorized"
+        "MUST_BE_PREMIUM", "MAGNET_MUST_BE_PREMIUM", "FREE_TRIAL_LIMIT_REACHED", "http-402" -> "not-premium"
+        "MAINTENANCE" -> "upstream-unavailable"
         else -> if (code.startsWith("http-5")) "upstream-unavailable" else code
     }
 
@@ -41,23 +40,22 @@ object DebridWords {
     fun key(code: String): String = words[plain(code)] ?: code
 
     /** A service that couldn't say what it holds (SourceNotes.swift). */
-    fun trouble(slug: DebridSlug, code: String): DebridSaying {
+    fun trouble(slug: DebridSlug, code: String): String {
         val name = "name" to slug.serviceName
         return when (plain(code)) {
-            "traffic-limit" -> DebridSaying(trKey("{name} is over its traffic or fair-use limit right now."), listOf(name))
-            "rate-limited" -> DebridSaying(trKey("{name} is rate-limiting Harbor right now."), listOf(name))
-            "unauthorized" -> DebridSaying(trKey("{name} rejected your API key."), listOf(name))
-            "not-premium" -> DebridSaying(trKey("Your {name} subscription looks expired."), listOf(name))
-            "upstream-unavailable" -> DebridSaying(trKey("{name} is temporarily unavailable (server error)."), listOf(name))
-            else -> DebridSaying(trKey("{name} returned an error ({code})."), listOf(name, "code" to code))
+            "traffic-limit" -> tr("{name} is over its traffic or fair-use limit right now.", name)
+            "rate-limited" -> tr("{name} is rate-limiting Harbor right now.", name)
+            "unauthorized" -> tr("{name} rejected your API key.", name)
+            "not-premium" -> tr("Your {name} subscription looks expired.", name)
+            "upstream-unavailable" -> tr("{name} is temporarily unavailable (server error).", name)
+            "network-error" -> tr("Check your connection and try again.")
+            else -> tr("{name} returned an error ({code}).", name, "code" to code)
         }
     }
 
-    fun queued(name: String) = DebridSaying(trKey("Queued on {provider}"), listOf("provider" to name))
-
     private val ours = Regex(
-        "(?:http|status)-[0-9]{1,3}|network-error|parse-error|no-(?:id|link|result|video-file)|magnet-error|delayed-error|ad-error|pm-error|missing|virus|dead|" +
-            "AUTH_[A-Z_]{1,24}|(?:MAGNET_)?MUST_BE_PREMIUM",
+        "(?:http|status)-[0-9]{1,3}|parse-error|no-(?:id|link|result|video-file)|magnet-error|delayed-error|ad-error|pm-error|missing|virus|dead|" +
+            "AUTH_[A-Z_]{1,24}|(?:MAGNET_)?MUST_BE_PREMIUM|FREE_TRIAL_LIMIT_REACHED|MAINTENANCE",
     )
 
     /** The code where it is one of those known here: a service's own words could repeat anything. */

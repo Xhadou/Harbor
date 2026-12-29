@@ -1,14 +1,22 @@
 package app.harbor.core.debrid
 
+import app.harbor.core.base.tr
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.EpisodeHint
+import app.harbor.core.streams.ParsedStream
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * The debrid services of the profile that is on, and what the lists of sources ask of them.
  * Called from the main thread, like everything that holds state for the pages.
  */
 class DebridCenter(
+    /** Lasts as long as the app, on the main thread and supervised: what a service is told goes on when its page is closed. */
+    private val app: CoroutineScope,
     /** The profile that is on, by its sync id. */
     private val active: () -> String?,
     /** The key the active profile uses, by the setting it is in (`DebridSlug.keyField`): its own or the primary profile's. */
@@ -16,8 +24,8 @@ class DebridCenter(
     private val torrents: () -> TorrentRules = { TorrentRules() },
     private val deskFor: (Map<DebridSlug, String>) -> DebridDesk,
 ) {
-    constructor(active: () -> String?, keyInUse: suspend (field: String) -> String?, http: DebridHttp, pick: PickFile) :
-        this(active, keyInUse, deskFor = { DebridDesk(it, http, pick) })
+    constructor(app: CoroutineScope, active: () -> String?, keyInUse: suspend (field: String) -> String?, http: DebridHttp) :
+        this(app, active, keyInUse, deskFor = { DebridDesk(it, http) })
 
     /** By the keys as they stood when something last asked; `current()` looks again. */
     var desk = DebridDesk()
@@ -54,26 +62,30 @@ class DebridCenter(
 
     // Told to fetch
 
-    fun canQueue(s: DebridSource): Boolean = desk.fetcher != null && s.infoHash != null && s.url.isNullOrEmpty() && !SourceRoute.isHeld(s, desk.slugs)
+    fun canQueue(s: ParsedStream): Boolean = desk.fetcher != null && s.infoHash != null && s.url.isNullOrEmpty() && !SourceRoute.isHeld(s, desk.slugs)
 
-    fun isQueued(s: DebridSource): Boolean = s.infoHash?.lowercase() in queued.value
+    fun isQueued(s: ParsedStream): Boolean = s.infoHash?.lowercase() in queued.value
 
-    /** What to say of it; null where there was nothing to ask, or it is being asked already. */
-    suspend fun queue(s: DebridSource): DebridSaying? {
-        val service = desk.fetcher ?: return null
-        val hash = s.infoHash?.lowercase() ?: return null
-        if (sending.value != null || hash in queued.value) return null
-        sendingNow.value = hash
+    /** What to say of it, and whether the service refused. */
+    data class Queued(val words: String, val refused: Boolean)
+
+    /** Null where there was nothing to ask, or something is being asked already. */
+    suspend fun queue(s: ParsedStream): Queued? = app.async {
+        val desk = current()
+        val service = desk.fetcher
+        val hash = s.infoHash?.lowercase()
+        if (service == null || hash == null || hash in queued.value || !sendingNow.compareAndSet(null, hash)) return@async null
         try {
             service.queue(hash)
-            queuedNow.value += hash
-            return DebridWords.queued(service.name)
+            // The keys may have changed meanwhile: the others' services weren't told.
+            if (desk === this@DebridCenter.desk) queuedNow.update { it + hash }
+            Queued(tr("Queued on {provider}", "provider" to service.name), refused = false)
         } catch (f: DebridFailure) {
-            return DebridSaying(DebridWords.key(f.code))
+            Queued(tr(DebridWords.key(f.code)), refused = true)
         } finally {
             sendingNow.value = null
         }
-    }
+    }.await()
 
     // A link
 
@@ -81,7 +93,7 @@ class DebridCenter(
      * To play a torrent. `again`: the link given before didn't play. Without a service there is none:
      * a phone has no torrents from other viewers.
      */
-    suspend fun open(s: DebridSource, episode: EpisodeHint?, again: Boolean = false): DebridDesk.Linked {
+    suspend fun open(s: ParsedStream, episode: EpisodeHint?, again: Boolean = false): DebridDesk.Linked {
         val desk = current()
         if (desk.isEmpty) throw NoService()
         if (again) desk.forget(s, episode)
@@ -89,7 +101,7 @@ class DebridCenter(
     }
 
     /** For a download; null where it would come from peers. */
-    suspend fun downloadLink(s: DebridSource, held: Boolean, episode: EpisodeHint?): DebridLink? {
+    suspend fun downloadLink(s: ParsedStream, held: Boolean, episode: EpisodeHint?): DebridLink? {
         val desk = current()
         if (SourceRoute.ofDownload(s, held, desk.slugs, torrents()) !is SourceRoute.Services) return null
         return desk.link(s, episode).link
@@ -97,7 +109,7 @@ class DebridCenter(
 
     /** The profile has no debrid service. */
     class NoService : Exception("no debrid service") {
-        val key: String get() = DebridWords.NO_SERVICE
+        val words: String get() = tr("Add a debrid provider in Settings first.")
     }
 }
 
@@ -110,7 +122,7 @@ class ServiceTrouble(private val center: DebridCenter) {
         /** Harbor chose the source, so it chooses another. */
         data object TryAnother : Step
         data class AskAgain(val afterMs: Long) : Step
-        data class Say(val key: String, val down: Boolean) : Step
+        data class Say(val words: String, val down: Boolean) : Step
     }
 
     private var refusals = 0
@@ -127,6 +139,6 @@ class ServiceTrouble(private val center: DebridCenter) {
         }
         refusals = 0
         center.failures = if (r.isOutage) center.failures + 1 else 0
-        return Step.Say(DebridWords.key(r.code), down = center.failures >= 2)
+        return Step.Say(tr(DebridWords.key(r.code)), down = center.failures >= 2)
     }
 }

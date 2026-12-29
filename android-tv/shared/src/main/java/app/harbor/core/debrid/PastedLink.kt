@@ -1,5 +1,9 @@
 package app.harbor.core.debrid
 
+import app.harbor.core.streams.AddonStream
+import app.harbor.core.streams.EpisodeHint
+import app.harbor.core.streams.Hay
+import app.harbor.core.streams.PTT
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.security.MessageDigest
@@ -57,7 +61,13 @@ sealed interface PastedLink {
 /** What a magnet link says: the torrent, its name and where to ask for it. */
 data class MagnetLink(val infoHash: String, val name: String? = null, val trackers: List<String> = emptyList()) {
     /** The release's name read as a person would say it: "Dune · 2021 · 1080p" (cleanReleaseName). */
-    fun reading(names: ReadName): NameRead? = name?.let(names::read)?.let { it.copy(title = it.title.trim()) }?.takeIf { it.title.isNotEmpty() }
+    data class Reading(val title: String, val year: Int? = null, val season: Int? = null, val episode: Int? = null, val resolution: String? = null)
+
+    val reading: Reading?
+        get() = name?.let { PTT.parse(Hay(it)) }?.let { Reading(it.title.trim(), it.year, it.season, it.episode, it.resolution) }?.takeIf { it.title.isNotEmpty() }
+
+    /** A private tracker's address holds its user's key. */
+    override fun toString() = "MagnetLink($infoHash)"
 
     /** The name with its dots and brackets gone, where nothing could be read of it. */
     val plainName: String?
@@ -68,9 +78,9 @@ data class MagnetLink(val infoHash: String, val name: String? = null, val tracke
         }
 
     /** The torrent as a source, `file` being the one of its videos to play. */
-    fun stream(file: TorrentSource.File? = null) = FoundStream(
-        addonId = "", addonName = "", title = name, infoHash = infoHash, fileIdx = file?.index, sources = trackers.map { "tracker:$it" },
-        filename = file?.path?.split('/')?.lastOrNull { it.isNotEmpty() } ?: name,
+    fun stream(file: TorrentSource.File? = null) = AddonStream(
+        addonId = "", addonName = "", title = name, infoHash = infoHash, fileIdx = file?.index?.toDouble(), sources = trackers.map { "tracker:$it" },
+        behaviorHints = (file?.path?.split('/')?.lastOrNull { it.isNotEmpty() } ?: name)?.let { AddonStream.BehaviorHints(filename = it) },
     )
 
     companion object {
@@ -124,8 +134,8 @@ data class MagnetLink(val infoHash: String, val name: String? = null, val tracke
         }
 
         /** Which episode a file is by its name alone; "S01E02.mkv" names no title. */
-        fun episode(ofFile: String, names: ReadName): EpisodeHint =
-            names.read(ofFile.split('/').lastOrNull { it.isNotEmpty() } ?: ofFile).let { EpisodeHint(it.season, it.episode) }
+        fun episode(ofFile: String): EpisodeHint =
+            PTT.parse(Hay(ofFile.split('/').lastOrNull { it.isNotEmpty() } ?: ofFile)).let { EpisodeHint(it.season, it.episode) }
     }
 }
 
@@ -134,7 +144,6 @@ data class MagnetMatch<T>(val meta: T, val season: Int?, val episode: Int?)
 
 /** Cinemeta's search, and the two fields of a title it is judged by. */
 class MagnetSearch<T>(
-    val names: ReadName,
     val films: suspend (String) -> List<T>,
     val shows: suspend (String) -> List<T>,
     val name: (T) -> String,
@@ -145,7 +154,7 @@ class MagnetSearch<T>(
      * already says it is a show: a pack of a whole season names no episode.
      */
     suspend fun title(of: MagnetLink): MagnetMatch<T>? = coroutineScope {
-        val r = of.reading(names)?.takeIf { it.title.length >= 2 } ?: return@coroutineScope null
+        val r = of.reading?.takeIf { it.title.length >= 2 } ?: return@coroutineScope null
         suspend fun found(search: suspend (String) -> List<T>) = try { search(r.title) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
         val films = async { found(films) }
         val shows = async { found(shows) }

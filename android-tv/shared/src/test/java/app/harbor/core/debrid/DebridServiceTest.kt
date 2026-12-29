@@ -1,7 +1,9 @@
 package app.harbor.core.debrid
 
 import app.harbor.core.Fixtures
+import app.harbor.core.streams.AddonStream
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.EpisodeHint
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
@@ -11,6 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.mockwebserver.SocketPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,11 +23,11 @@ import org.junit.Test
 
 class DebridServiceTest {
     // Every key its own, as the libraries read last are kept by it.
-    private fun rd(http: DebridHttp, key: String = "k", pause: DebridPause = quick) = RealDebrid(key, http, picker, pause)
-    private fun tb(http: DebridHttp, key: String = "k") = TorBox(key, http, picker, quick)
-    private fun ad(http: DebridHttp, key: String = "k") = AllDebrid(key, http, picker, quick)
-    private fun pm(http: DebridHttp, key: String = "k") = Premiumize(key, http, picker)
-    private fun dl(http: DebridHttp, key: String = "k") = DebridLinkService(key, http, picker, quick)
+    private fun rd(http: DebridHttp, key: String = "k", pause: DebridPause = quick) = RealDebrid(key, http, pause)
+    private fun tb(http: DebridHttp, key: String = "k") = TorBox(key, http, quick)
+    private fun ad(http: DebridHttp, key: String = "k") = AllDebrid(key, http, quick)
+    private fun pm(http: DebridHttp, key: String = "k") = Premiumize(key, http)
+    private fun dl(http: DebridHttp, key: String = "k") = DebridLinkService(key, http, quick)
 
     // Real-Debrid
 
@@ -244,7 +247,7 @@ class DebridServiceTest {
 
     // All five
 
-    private val all = DebridSlug.entries.map { slug -> { http: DebridHttp, key: String -> slug.service(key, http, picker, quick) } }
+    private val all = DebridSlug.entries.map { slug -> { http: DebridHttp, key: String -> slug.service(key, http, quick) } }
     private val users = listOf("/rest/1.0/user", "/v1/api/user/me", "/v4/user", "/api/account/info", "/api/v2/account/infos")
     private val pack = """[{"id":1,"path":"P/Show.S01E01.mkv","name":"P/Show.S01E01.mkv","filename":"Show.S01E01.mkv","bytes":900,"size":900,"selected":0,"link":"https://dl.test/1","downloadUrl":"https://dl.test/1"},
         {"id":2,"path":"P/Show.S01E02.mkv","name":"P/Show.S01E02.mkv","filename":"Show.S01E02.mkv","bytes":800,"size":800,"selected":1,"link":"https://dl.test/2","downloadUrl":"https://dl.test/2"}]"""
@@ -292,7 +295,27 @@ class DebridServiceTest {
             assertEquals(users[i], busy, told(answer(429)))
             assertEquals(users[i], down, told(answer(503)))
             assertEquals(users[i], down, told(answer(502, "<html>")))
+            assertEquals(users[i], "Check your connection and try again.", sentences(runBlocking { code { made(unreachable(), "k").account() } }!!))
         }
+        assertEquals("Check your connection and try again.", DebridDesk.Trouble(DebridSlug.rd, "network-error").words)
+    }
+
+    @Test fun allDebridsReasonCountsWhateverItsStatus() {
+        fun told(status: Int, code: String) = talk1(status, """{"status":"error","error":{"code":"$code"}}""").asks { code { ad(it).account() } }!!
+        assertEquals("AUTH_BAD_APIKEY", told(401, "AUTH_BAD_APIKEY"))
+        assertEquals("Your debrid subscription has expired.", sentences(told(403, "FREE_TRIAL_LIMIT_REACHED")))
+        assertEquals("AllDebrid is temporarily unavailable (server error).", DebridDesk.Trouble(DebridSlug.ad, told(503, "MAINTENANCE")).words)
+        // Forbidden alone may be the network or the country, and not the key.
+        assertEquals("http-403", sentences(talk1(403, "<html>").asks { code { ad(it).account() } }!!))
+    }
+
+    private fun talk1(status: Int, body: String) = Talk(mapOf("GET /v4/user" to listOf(answer(status, body))))
+
+    @Test fun anEncryptedRequestIsNotLedOnToAnOpenOne() {
+        val open = "http://a.test/".toHttpUrl()
+        val closed = "https://a.test/".toHttpUrl()
+        assertTrue(DebridHttp.mayLead(open, closed) && DebridHttp.mayLead(open, open) && DebridHttp.mayLead(closed, closed))
+        assertFalse(DebridHttp.mayLead(closed, open))
     }
 
     @Test fun aWrongKeyIsToldOfEveryLibrary() {
@@ -300,7 +323,7 @@ class DebridServiceTest {
         all.forEachIndexed { i, made ->
             val lists = listOf("/rest/1.0/torrents", "/v1/api/torrents/mylist", "/v4/magnet/status", "/api/transfer/list", "/api/v2/seedbox/list")
             val trouble = Talk(mapOf("GET ${lists[i]}" to listOf(refused))).asks { http -> DebridDesk(listOf(made(http, "wrong-$i"))).libraries().troubles.single() }
-            assertEquals("{name} rejected your API key.", trouble.words.key)
+            assertEquals("${DebridSlug.entries[i].serviceName} rejected your API key.", trouble.words)
         }
     }
 
@@ -366,10 +389,8 @@ class DebridServiceTest {
         for (c in cases) {
             val q = c["query"]
             val query = DebridLibrary.Query(q["type"].text == "movie", q["title"].text!!, q["year"].looseInt?.toInt(), q["season"].looseInt?.toInt(), q["episode"].looseInt?.toInt())
-            val want = c["streams"].list!!.map {
-                FoundStream(it["addonId"].text!!, it["addonName"].text!!, it["name"].text, it["title"].text, it["infoHash"].text!!, it["fileIdx"].looseInt?.toInt())
-            }
-            assertEquals("$q", want, DebridLibrary(reader).streams(entries, query))
+            val want = c["streams"].list!!.map(AddonStream::of)
+            assertEquals("$q", want, runBlocking { DebridLibrary.streams(entries, query) })
         }
     }
 

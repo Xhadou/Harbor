@@ -60,6 +60,9 @@ data class AddonStream(
     override val addonStream: AddonStream get() = this
     override val cachedFlags: Map<DebridSlug, Boolean>? get() = null
 
+    /** Its links, its trackers and its addon's address may hold keys: none of them in a log. */
+    override fun toString() = "AddonStream($addonId, $name)"
+
     data class BehaviorHints(
         val bingeGroup: String? = null,
         val videoHash: String? = null,

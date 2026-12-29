@@ -1,5 +1,7 @@
 package app.harbor.core.debrid
 
+import app.harbor.core.streams.AddonStream
+import app.harbor.core.streams.EpisodeHint
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -51,9 +53,9 @@ class PastedLinkTest {
     }
 
     @Test fun readsTheReleasesName() {
-        assertEquals(NameRead("Dune", year = 2021, resolution = "1080p"), MagnetLink(hex, "Dune.2021.1080p.WEB-DL.x264-GRP").reading(reader))
-        assertEquals(NameRead("The Show", season = 2, episode = 5, resolution = "720p"), MagnetLink(hex, "The.Show.S02E05.720p.mkv").reading(reader))
-        assertNull(MagnetLink(hex).reading(reader))
+        assertEquals(MagnetLink.Reading("Dune", year = 2021, resolution = "1080p"), MagnetLink(hex, "Dune.2021.1080p.WEB-DL.x264-GRP").reading)
+        assertEquals(MagnetLink.Reading("The Show", season = 2, episode = 5, resolution = "720p"), MagnetLink(hex, "The.Show.S02E05.720p.mkv").reading)
+        assertNull(MagnetLink(hex).reading)
         assertNull(MagnetLink(hex).plainName)
         assertEquals("Some Name", MagnetLink(hex, "[Group] Some_Name.mkv").plainName)
         assertEquals(68, MagnetLink(hex, "a".repeat(90)).plainName?.length)
@@ -61,14 +63,14 @@ class PastedLinkTest {
 
     @Test fun becomesASource() {
         val s = MagnetLink(hex, "x", listOf("udp://t.example:1")).stream(TorrentSource.File(3, "Pack/Two.mkv", 9))
-        assertEquals(FoundStream("", "", title = "x", infoHash = hex, fileIdx = 3, sources = listOf("tracker:udp://t.example:1"), filename = "Two.mkv"), s)
+        assertEquals(AddonStream("", "", title = "x", infoHash = hex, fileIdx = 3.0, sources = listOf("tracker:udp://t.example:1"), behaviorHints = AddonStream.BehaviorHints(filename = "Two.mkv")), s)
         val files = listOf(TorrentSource.File(0, "a.nfo", 99), TorrentSource.File(1, "a.mkv", 5), TorrentSource.File(2, "b.mp4", 8))
         assertEquals(listOf(2, 1), TorrentSource.videos(files).map { it.index })
     }
 
     private class Title(val id: String, val name: String, val year: String? = null)
     private fun search(films: suspend (String) -> List<Title> = { emptyList() }, shows: suspend (String) -> List<Title> = { emptyList() }) =
-        MagnetSearch(reader, films, shows, { it.name }, { it.year })
+        MagnetSearch(films, shows, { it.name }, { it.year })
 
     @Test fun findsTheTitleItBelongsTo() = runBlocking {
         val list = listOf(Title("tt1", "Dune Drifter", "2020"), Title("tt2", "Dune", "1984"), Title("tt3", "Dune", "2021"))
@@ -82,6 +84,6 @@ class PastedLinkTest {
         assertEquals("tt8", both.title(link("The.Show.2020"))?.meta?.id)
         assertNull(both.title(link(null)))
         assertEquals("tt9", search({ throw IOException() }, { listOf(Title("tt9", "The Show")) }).title(link("The.Show.2020"))?.meta?.id)
-        assertEquals(EpisodeHint(1, 2), MagnetLink.episode("Pack/S01E02.mkv", reader))
+        assertEquals(EpisodeHint(1, 2), MagnetLink.episode("Pack/S01E02.mkv"))
     }
 }

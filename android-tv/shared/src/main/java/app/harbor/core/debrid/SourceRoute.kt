@@ -1,18 +1,25 @@
 package app.harbor.core.debrid
 
+import app.harbor.core.streams.AddonStream
+import app.harbor.core.streams.DebridHoldings
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.ParsedStream
+import app.harbor.core.streams.StreamCached
 
 /** What the profile's services add to a list of sources. */
 data class SourceServices(
     val slugs: List<DebridSlug> = emptyList(),
     val holdings: List<DebridHoldings> = emptyList(),
     /** Their own torrents that hold the title. */
-    val library: List<FoundStream> = emptyList(),
+    val library: List<AddonStream> = emptyList(),
 )
 
 /** A torrent as addons name one (magnet.ts, stremio-stream.ts). */
 data class TorrentSource(val infoHash: String, val fileIdx: Int? = null, val trackers: List<String> = emptyList()) {
     val magnet: String get() = "magnet:?xt=urn:btih:$infoHash"
+
+    /** A private tracker's address holds its user's key. */
+    override fun toString() = "TorrentSource($infoHash)"
 
     data class File(val index: Int, val path: String, val length: Long)
 
@@ -22,7 +29,7 @@ data class TorrentSource(val infoHash: String, val fileIdx: Int? = null, val tra
         private val kinds = listOf("udp://", "http://", "https://", "ws://", "wss://")
 
         /** Null when the source is no torrent. A link beside the hash plays by the link. */
-        fun of(s: DebridSource): TorrentSource? {
+        fun of(s: AddonStream): TorrentSource? {
             val hash = s.infoHash?.trim()?.takeIf(hex::matches) ?: return null
             if (!s.url.isNullOrEmpty()) return null
             return TorrentSource(hash.lowercase(), s.fileIdx?.let { d -> d.toInt().takeIf { it >= 0 && it.toDouble() == d } }, trackers(s.sources))
@@ -40,7 +47,7 @@ data class TorrentSource(val infoHash: String, val fileIdx: Int? = null, val tra
 /** Whether torrents may come from other viewers' computers. A phone plays them through a debrid service alone. */
 data class TorrentRules(val enabled: Boolean = false) {
     /** One seeder or none never gets a film started. */
-    fun allows(s: DebridSource): Boolean = enabled && TorrentSource.of(s) != null && (s.seeders ?: 2.0) >= 2
+    fun allows(s: ParsedStream): Boolean = enabled && TorrentSource.of(s.stream) != null && (s.seeders ?: 2.0) >= 2
 }
 
 /**
@@ -55,40 +62,40 @@ sealed interface SourceRoute {
     data class Services(val orPeers: Boolean) : SourceRoute
 
     companion object {
-        fun of(s: DebridSource, by: List<DebridSlug>, torrents: TorrentRules): SourceRoute {
+        fun of(s: ParsedStream, by: List<DebridSlug>, torrents: TorrentRules): SourceRoute {
             if (by.isEmpty()) return Peers
             val peers = !isHeld(s, by) && torrents.allows(s)
-            return if (peers && s.hasUncachedMarker) PeersFirst else Services(orPeers = peers)
+            return if (peers && StreamCached.hasUncachedMarker(s.stream)) PeersFirst else Services(orPeers = peers)
         }
 
         /** A download takes its time anyway: what no service holds comes from peers where they are allowed. */
-        fun ofDownload(s: DebridSource, held: Boolean, by: List<DebridSlug>, torrents: TorrentRules): SourceRoute {
+        fun ofDownload(s: ParsedStream, held: Boolean, by: List<DebridSlug>, torrents: TorrentRules): SourceRoute {
             if (by.isEmpty()) return Peers
-            return if (!held && torrents.allows(s) && s.isP2p) Peers else Services(orPeers = false)
+            return if (!held && torrents.allows(s) && StreamCached.isP2p(s.stream, null)) Peers else Services(orPeers = false)
         }
 
         /** One of the services has it. */
-        fun isHeld(s: DebridSource, by: List<DebridSlug>): Boolean = by.any { s.cached[it] == true || s.inLibrary[it] == true }
+        fun isHeld(s: ParsedStream, by: List<DebridSlug>): Boolean = by.any { s.cached[it] == true || s.inLibrary[it] == true }
 
         /** It may start by itself: a link, what a service holds, and from peers only where the profile said so. */
-        fun startsItself(s: DebridSource, by: List<DebridSlug>, torrents: TorrentRules, consent: Boolean): Boolean =
-            TorrentSource.of(s) == null || isHeld(s, by) || (consent && torrents.allows(s))
+        fun startsItself(s: ParsedStream, by: List<DebridSlug>, torrents: TorrentRules, consent: Boolean): Boolean =
+            TorrentSource.of(s.stream) == null || isHeld(s, by) || (consent && torrents.allows(s))
 
         /** Picked by hand it would come from peers, which is asked about first. */
-        fun asks(s: DebridSource, by: List<DebridSlug>, torrents: TorrentRules, consent: Boolean): Boolean =
-            TorrentSource.of(s) != null && !consent && of(s, by, torrents) !is Services
+        fun asks(s: ParsedStream, by: List<DebridSlug>, torrents: TorrentRules, consent: Boolean): Boolean =
+            TorrentSource.of(s.stream) != null && !consent && of(s, by, torrents) !is Services
     }
 }
 
 /** What "Copy link" takes along: the link, or a magnet link for a torrent (copy-link-button.tsx). */
-val DebridSource.link: String?
+val AddonStream.link: String?
     get() {
         listOf(url, externalUrl).firstOrNull { !it.isNullOrEmpty() }?.let { return it }
         val t = TorrentSource.of(this) ?: return null
-        val name = filename?.ifEmpty { null }?.let { "dn" to it }
+        val name = behaviorHints?.filename?.ifEmpty { null }?.let { "dn" to it }
         return "magnet:?" + (listOf("xt" to "urn:btih:${t.infoHash}") + listOfNotNull(name) + t.trackers.map { "tr" to it }).joinToString("&") { (k, v) -> "$k=${v.queryEncoded}" }
     }
 
 /** The address to show in a browser. */
-val DebridSource.webAddress: String?
+val AddonStream.webAddress: String?
     get() = listOf(url, externalUrl).firstOrNull { !it.isNullOrEmpty() }?.takeIf { a -> listOf("http://", "https://").any { a.startsWith(it, ignoreCase = true) } }

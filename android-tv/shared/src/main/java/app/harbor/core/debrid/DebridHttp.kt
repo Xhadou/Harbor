@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonElement
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Headers
+import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -34,8 +35,8 @@ internal class DebridAnswer(val status: Int, val json: JsonElement?) {
 
 /**
  * The network as the services are asked over it, off the calling thread. Built on the app's client
- * for its connections; nothing of an answer goes to its cache, and no request with a key in it
- * follows a redirect to an unencrypted address.
+ * for its connections; nothing of an answer goes to its cache, and an encrypted request is never
+ * led on to an address that isn't.
  */
 class DebridHttp(client: OkHttpClient) {
     private val client = client.newBuilder()
@@ -43,7 +44,12 @@ class DebridHttp(client: OkHttpClient) {
         .readTimeout(25, TimeUnit.SECONDS)
         .writeTimeout(25, TimeUnit.SECONDS)
         .callTimeout(60, TimeUnit.SECONDS)
-        .followSslRedirects(false)
+        .addNetworkInterceptor { chain ->
+            val from = chain.request().url
+            val answer = chain.proceed(chain.request())
+            val to = answer.header("Location")?.let(from::resolve)
+            if (to == null || mayLead(from, to)) answer else answer.newBuilder().removeHeader("Location").build()
+        }
         .cache(null)
         .build()
 
@@ -59,6 +65,10 @@ class DebridHttp(client: OkHttpClient) {
         }
         val (status, body) = client.newCall(request).answer()
         DebridAnswer(status, parseJson(body))
+    }
+
+    internal companion object {
+        fun mayLead(from: HttpUrl, to: HttpUrl) = to.isHttps || !from.isHttps
     }
 
     private suspend fun Call.answer(): Pair<Int, String> = suspendCancellableCoroutine { waiting ->

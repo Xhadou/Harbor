@@ -1,6 +1,10 @@
 package app.harbor.core.debrid
 
+import app.harbor.core.streams.AddonStream
+import app.harbor.core.streams.DebridHoldings
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.EpisodeHint
+import app.harbor.core.streams.ParsedStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -20,8 +24,8 @@ import kotlinx.coroutines.launch
  */
 class DebridDesk(val services: List<DebridService> = emptyList(), private val now: () -> Long = System::currentTimeMillis) {
     /** By the keys the profile has, in the released app's order. */
-    constructor(keys: Map<DebridSlug, String>, http: DebridHttp, pick: PickFile) : this(
-        DebridSlug.entries.mapNotNull { slug -> keys[slug]?.trim()?.takeIf { it.isNotEmpty() }?.let { slug.service(it, http, pick) } },
+    constructor(keys: Map<DebridSlug, String>, http: DebridHttp) : this(
+        DebridSlug.entries.mapNotNull { slug -> keys[slug]?.trim()?.takeIf { it.isNotEmpty() }?.let { slug.service(it, http) } },
     )
 
     val slugs: List<DebridSlug> get() = services.map { it.slug }
@@ -33,7 +37,7 @@ class DebridDesk(val services: List<DebridService> = emptyList(), private val no
     // What they hold
 
     data class Trouble(val slug: DebridSlug, val code: String) {
-        val words: DebridSaying get() = DebridWords.trouble(slug, code)
+        val words: String get() = DebridWords.trouble(slug, code)
         override fun toString() = "$slug ${DebridWords.forLog(code)}"
     }
 
@@ -41,7 +45,7 @@ class DebridDesk(val services: List<DebridService> = emptyList(), private val no
 
     suspend fun libraries(): Libraries = coroutineScope {
         val said = services.map { s ->
-            async { try { s.slug to Result.success(s.library()) } catch (f: DebridFailure) { s.slug to Result.failure(f) } }
+            async(Dispatchers.Default) { try { s.slug to Result.success(s.library()) } catch (f: DebridFailure) { s.slug to Result.failure(f) } }
         }.awaitAll()
         Libraries(
             said.mapNotNull { (slug, r) -> r.getOrNull()?.let { slug to it } }.toMap(),
@@ -49,8 +53,8 @@ class DebridDesk(val services: List<DebridService> = emptyList(), private val no
         )
     }
 
-    suspend fun holdings(infoHashes: List<String?>, libraries: Libraries): List<DebridHoldings> = coroutineScope {
-        val hashes = infoHashes.mapNotNull { it?.lowercase()?.ifEmpty { null } }.distinct()
+    suspend fun holdings(of: List<AddonStream>, libraries: Libraries): List<DebridHoldings> = coroutineScope {
+        val hashes = of.mapNotNull { it.infoHash?.lowercase()?.ifEmpty { null } }.distinct()
         services.map { s ->
             async {
                 val own = libraries.entries[s.slug].orEmpty().map { it.hash }.filter { it.isNotEmpty() }.toSet()
@@ -78,7 +82,7 @@ class DebridDesk(val services: List<DebridService> = emptyList(), private val no
         }
     }
 
-    suspend fun link(s: DebridSource, episode: EpisodeHint?): Linked {
+    suspend fun link(s: ParsedStream, episode: EpisodeHint?): Linked {
         val hash = hashOf(s) ?: throw Refused(emptyList())
         val tried = mutableListOf<Tried>()
         val (holding, others) = services.partition { s.cached[it.slug] == true }
@@ -111,8 +115,8 @@ class DebridDesk(val services: List<DebridService> = emptyList(), private val no
      * Links to the first two sources a service surely holds, so that Play doesn't wait for them.
      * Kept for two minutes; six a minute and thirty an hour at the most, for the services' sake.
      */
-    suspend fun prepare(streams: List<DebridSource>, episode: EpisodeHint?) {
-        class Picked(val source: DebridSource, val service: DebridService, val key: String)
+    suspend fun prepare(streams: List<ParsedStream>, episode: EpisodeHint?) {
+        class Picked(val source: ParsedStream, val service: DebridService, val key: String)
         val picked = mutableListOf<Picked>()
         for (s in streams) {
             if (picked.size == 2) break
@@ -127,7 +131,7 @@ class DebridDesk(val services: List<DebridService> = emptyList(), private val no
     }
 
     /** Goes on when nobody waits for it any more: Play may want the link a moment later. */
-    private suspend fun prepareOne(s: DebridSource, d: DebridService, key: String, episode: EpisodeHint?) {
+    private suspend fun prepareOne(s: ParsedStream, d: DebridService, key: String, episode: EpisodeHint?) {
         val hash = hashOf(s) ?: return
         val task = synchronized(lock) {
             if (kept(key) != null || key in under || d.slug in busy || !mayStart()) return
@@ -169,28 +173,28 @@ class DebridDesk(val services: List<DebridService> = emptyList(), private val no
         return ready.firstOrNull { it.key == key }?.link
     }
 
-    private suspend fun prepared(s: DebridSource, d: DebridService, episode: EpisodeHint?): DebridLink? {
+    private suspend fun prepared(s: ParsedStream, d: DebridService, episode: EpisodeHint?): DebridLink? {
         val key = keyOf(s, d.slug, episode) ?: return null
         val task = synchronized(lock) { kept(key)?.let { return it }; under[key] }
         return task?.await()
     }
 
     /** A link that didn't play must not be given out again. */
-    fun forget(s: DebridSource, by: DebridSlug, episode: EpisodeHint?) {
+    fun forget(s: ParsedStream, by: DebridSlug, episode: EpisodeHint?) {
         val key = keyOf(s, by, episode) ?: return
         synchronized(lock) { ready.removeAll { it.key == key } }
     }
 
-    fun forget(s: DebridSource, episode: EpisodeHint?) = services.forEach { forget(s, it.slug, episode) }
+    fun forget(s: ParsedStream, episode: EpisodeHint?) = services.forEach { forget(s, it.slug, episode) }
 
     internal companion object {
-        private fun hashOf(s: DebridSource): String? = s.infoHash?.trim()?.lowercase()?.ifEmpty { null }
-        private fun fileOf(s: DebridSource): Int? = s.fileIdx?.let { d -> d.toInt().takeIf { it.toDouble() == d } }
+        private fun hashOf(s: ParsedStream): String? = s.infoHash?.trim()?.lowercase()?.ifEmpty { null }
+        private fun fileOf(s: ParsedStream): Int? = s.fileIdx?.let { d -> d.toInt().takeIf { it.toDouble() == d } }
 
-        private fun keyOf(s: DebridSource, slug: DebridSlug, e: EpisodeHint?): String? =
+        private fun keyOf(s: ParsedStream, slug: DebridSlug, e: EpisodeHint?): String? =
             hashOf(s)?.let { listOf(slug.name, it, s.fileIdx ?: "", e?.season ?: "", e?.episode ?: "").joinToString("|") }
 
-        private fun holds(slug: DebridSlug, s: DebridSource) = s.cacheVerified[slug] == true || s.inLibrary[slug] == true
+        private fun holds(slug: DebridSlug, s: ParsedStream) = s.cacheVerified[slug] == true || s.inLibrary[slug] == true
 
         /** Services answer some torrents with a short film that says why not. Its size gives it away. */
         fun isPlausible(link: DebridLink, expected: Double?): Boolean {

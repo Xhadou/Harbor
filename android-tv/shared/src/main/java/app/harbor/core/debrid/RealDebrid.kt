@@ -1,6 +1,7 @@
 package app.harbor.core.debrid
 
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.EpisodeHint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -8,7 +9,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 
 /** lib/debrid/realdebrid.ts. It has no way to ask what is cached: only the viewer's own library tells. */
-internal class RealDebrid(private val key: String, private val http: DebridHttp, private val pick: PickFile, private val pause: DebridPause) : DebridService {
+internal class RealDebrid(private val key: String, private val http: DebridHttp, private val pause: DebridPause) : DebridService {
     override val slug = DebridSlug.rd
     private val headers = mapOf("Authorization" to "Bearer $key", "Accept" to "application/json")
 
@@ -85,7 +86,7 @@ internal class RealDebrid(private val key: String, private val http: DebridHttp,
 
     /** The file's place in the torrent: the episode's own, else as the addon said it. */
     private fun wanted(files: List<File>, fileIdx: Int?, episode: EpisodeHint?): Int? =
-        if (episode?.season == null || episode.episode == null) fileIdx else DebridCall.pickAt(pick, files, fileIdx, episode, { it.path }, { it.bytes })
+        if (episode?.season == null || episode.episode == null) fileIdx else files.indexOf(DebridCall.pick(files, fileIdx, episode, { it.path }, { it.bytes }))
 
     private fun choice(files: List<File>, at: Int?): List<Long> {
         if (at != null && at in files.indices) return listOf(files[at].id)

@@ -1,6 +1,7 @@
 package app.harbor.core.debrid
 
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.EpisodeHint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -8,7 +9,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 
 /** lib/debrid/debridlink.ts. */
-internal class DebridLinkService(private val key: String, private val http: DebridHttp, private val pick: PickFile, private val pause: DebridPause) : DebridService {
+internal class DebridLinkService(private val key: String, private val http: DebridHttp, private val pause: DebridPause) : DebridService {
     override val slug = DebridSlug.dl
     private val headers = mapOf("Authorization" to "Bearer $key", "Accept" to "application/json")
 
@@ -59,7 +60,7 @@ internal class DebridLinkService(private val key: String, private val http: Debr
                 val found = get("/seedbox/list?ids=${id.queryEncoded}")
                 val box = box(found[0] ?: found)
                 if (box?.ready == true) {
-                    val f = DebridCall.pick(pick, box.files, fileIdx, episode, { it.name }, { it.size })
+                    val f = DebridCall.pick(box.files, fileIdx, episode, { it.name }, { it.size })
                     return DebridLink(f.link ?: throw DebridFailure("no-link"), f.name, f.size)
                 }
                 if (box?.failed == true) { drop(id); throw DebridFailure("error") }

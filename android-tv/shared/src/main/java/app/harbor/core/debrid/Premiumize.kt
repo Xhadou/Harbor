@@ -1,10 +1,11 @@
 package app.harbor.core.debrid
 
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.EpisodeHint
 import kotlinx.serialization.json.JsonElement
 
 /** lib/debrid/premiumize.ts. The key goes in the address, so no address of it may be logged. */
-internal class Premiumize(private val key: String, private val http: DebridHttp, private val pick: PickFile) : DebridService {
+internal class Premiumize(private val key: String, private val http: DebridHttp) : DebridService {
     override val slug = DebridSlug.pm
     private val headers = mapOf("Accept" to "application/json")
 
@@ -51,7 +52,7 @@ internal class Premiumize(private val key: String, private val http: DebridHttp,
             File(f["path"].text.orEmpty(), f["size"].looseDouble ?: 0.0, f["link"].content, f["stream_link"].content.takeIf { f["transcode_status"].text == "finished" })
         }
         if (files.isEmpty()) throw DebridFailure("not-cached")
-        val f = DebridCall.pick(pick, files, fileIdx, episode, { it.path }, { it.size })
+        val f = DebridCall.pick(files, fileIdx, episode, { it.path }, { it.size })
         return DebridLink(f.stream ?: f.link ?: throw DebridFailure("no-link"), f.path.split('/').lastOrNull { it.isNotEmpty() }, f.size)
     }
 

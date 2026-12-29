@@ -1,6 +1,10 @@
 package app.harbor.core.debrid
 
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.EpisodeFile
+import app.harbor.core.streams.EpisodeFileFields
+import app.harbor.core.streams.EpisodeFilePick
+import app.harbor.core.streams.EpisodeHint
 import java.time.DateTimeException
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -95,12 +99,12 @@ val DebridSlug.keyField: String
         DebridSlug.dl -> "dlKey"
     }
 
-fun DebridSlug.service(key: String, http: DebridHttp, pick: PickFile, pause: DebridPause = DebridPause.real): DebridService = when (this) {
-    DebridSlug.rd -> RealDebrid(key, http, pick, pause)
-    DebridSlug.tb -> TorBox(key, http, pick, pause)
-    DebridSlug.ad -> AllDebrid(key, http, pick, pause)
-    DebridSlug.pm -> Premiumize(key, http, pick)
-    DebridSlug.dl -> DebridLinkService(key, http, pick, pause)
+fun DebridSlug.service(key: String, http: DebridHttp, pause: DebridPause = DebridPause.real): DebridService = when (this) {
+    DebridSlug.rd -> RealDebrid(key, http, pause)
+    DebridSlug.tb -> TorBox(key, http, pause)
+    DebridSlug.ad -> AllDebrid(key, http, pause)
+    DebridSlug.pm -> Premiumize(key, http)
+    DebridSlug.dl -> DebridLinkService(key, http, pause)
 }
 
 /** How a client waits between two looks at a torrent; tests don't. */
@@ -136,14 +140,14 @@ internal class DebridLibraryCache(private val now: () -> Long = System::currentT
 }
 
 /** What the five clients share: reading the answer, choosing the file. */
-object DebridCall {
+internal object DebridCall {
     /** What goes on after the one who asked is gone. */
-    internal val afterwards = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    val afterwards = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    internal fun magnet(hash: String) = if (hash.startsWith("magnet:")) hash else "magnet:?xt=urn:btih:$hash"
+    fun magnet(hash: String) = if (hash.startsWith("magnet:")) hash else "magnet:?xt=urn:btih:$hash"
 
     /** What a status means that all of them use the same way. */
-    internal fun common(status: Int): DebridFailure? = when (status) {
+    fun common(status: Int): DebridFailure? = when (status) {
         402 -> DebridFailure("not-premium", 402)
         429 -> DebridFailure("rate-limited", 429)
         503, 504 -> DebridFailure("upstream-unavailable", status)
@@ -151,37 +155,32 @@ object DebridCall {
     }
 
     private val unpaid = Regex("subscription|premium", RegexOption.IGNORE_CASE)
-    internal fun saysUnpaid(s: String?) = s != null && unpaid.containsMatchIn(s)
+    fun saysUnpaid(s: String?) = s != null && unpaid.containsMatchIn(s)
 
     private val address = Regex("(?:https?://|magnet:)\\S+", RegexOption.IGNORE_CASE)
 
     /** The service's own word for a failure, which is shown: without the key or a link, should it repeat them. No real key is shorter than this. */
-    internal fun said(word: String?, key: String): String? = word?.let { if (key.length < 8) it else it.replace(key, "…") }?.replace(address, "…")
+    fun said(word: String?, key: String): String? = word?.let { if (key.length < 8) it else it.replace(key, "…") }?.replace(address, "…")
 
     private val films = listOf(".mkv", ".mp4", ".avi", ".m4v", ".webm", ".ts", ".mov", ".wmv")
 
-    /** What counts as a video in `PickFile`. */
     fun isFilm(name: String): Boolean = name.lowercase().let { n -> films.any(n::endsWith) }
 
-    /** The place in `files` of the one to play. */
-    internal fun <T> pickAt(by: PickFile, files: List<T>, fileIdx: Int?, episode: EpisodeHint?, name: (T) -> String, size: (T) -> Double): Int =
-        when (val picked = by.pick(files.map { DebridFile(name(it), size(it)) }, fileIdx, episode)) {
-            is PickedFile.At -> picked.index
-            is PickedFile.None -> throw DebridFailure(picked.code)
+    fun <T> pick(files: List<T>, fileIdx: Int?, episode: EpisodeHint?, name: (T) -> String, size: (T) -> Double): T =
+        when (val picked = EpisodeFile.pick(files, fileIdx, episode, EpisodeFileFields(name, size, ::isFilm))) {
+            is EpisodeFilePick.File -> picked.file
+            is EpisodeFilePick.Failure -> throw DebridFailure(picked.reason.text)
         }
 
-    internal fun <T> pick(by: PickFile, files: List<T>, fileIdx: Int?, episode: EpisodeHint?, name: (T) -> String, size: (T) -> Double): T =
-        files[pickAt(by, files, fileIdx, episode, name, size)]
-
     /** Every batch asked at once; one that fails says nothing. */
-    internal suspend fun inBatches(hashes: List<String>, of: Int, ask: suspend (List<String>) -> Set<String>): Set<String> = coroutineScope {
+    suspend fun inBatches(hashes: List<String>, of: Int, ask: suspend (List<String>) -> Set<String>): Set<String> = coroutineScope {
         hashes.map { it.lowercase() }.chunked(of).map { batch ->
             async { try { ask(batch) } catch (_: DebridFailure) { emptySet() } }
         }.awaitAll().flatten().toSet()
     }
 
     private val iso: DateTimeFormatter = DateTimeFormatterBuilder().append(DateTimeFormatter.ISO_LOCAL_DATE_TIME).appendPattern("[XXX][XX][X]").toFormatter(java.util.Locale.ROOT)
-    internal fun seconds(date: String?): Long? = try {
+    fun seconds(date: String?): Long? = try {
         date?.let { OffsetDateTime.parse(it, iso).toEpochSecond() }
     } catch (_: DateTimeException) {
         null

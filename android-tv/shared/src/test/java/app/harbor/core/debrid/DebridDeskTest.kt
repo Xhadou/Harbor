@@ -1,9 +1,12 @@
 package app.harbor.core.debrid
 
+import app.harbor.core.streams.AddonStream
+import app.harbor.core.streams.DebridHoldings
 import app.harbor.core.streams.DebridSlug
 import app.harbor.core.streams.DebridSlug.dl
 import app.harbor.core.streams.DebridSlug.rd
 import app.harbor.core.streams.DebridSlug.tb
+import app.harbor.core.streams.EpisodeHint
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -122,7 +125,7 @@ class DebridDeskTest {
     }
 
     @Test fun servicesAreThoseWithAKey() {
-        val desk = DebridDesk(mapOf(tb to "k", rd to " ", dl to "d"), unreachable(), picker)
+        val desk = DebridDesk(mapOf(tb to "k", rd to " ", dl to "d"), unreachable())
         assertEquals(listOf(tb, dl), desk.slugs)
         assertEquals(tb, desk.fetcher?.slug)
         assertNull(DebridDesk().fetcher)
@@ -135,7 +138,7 @@ class DebridDeskTest {
         assertEquals(listOf(DebridDesk.Trouble(tb, "unauthorized")), libraries.troubles)
         assertEquals(
             listOf(DebridHoldings(rd, setOf("bb"), setOf("aa")), DebridHoldings(tb, setOf("bb"))),
-            desk.holdings(listOf("BB", null, "", "bb", "cc"), libraries),
+            desk.holdings(listOf("BB", null, "", "bb", "cc").map { AddonStream("a", "A", infoHash = it) }, libraries),
         )
     }
 }
