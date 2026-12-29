@@ -17,42 +17,42 @@ public struct HarborError: Error, Sendable, Equatable, CustomStringConvertible {
     public var description: String { message }
 }
 
-private let tooLargeText = "That is too much to sync. Older entries were dropped, but it still did not fit."
-private let validationText = "Please check the details you entered and try again."
-private let networkText = "Couldn't reach Harbor. Check your connection and try again."
-private let unavailableText = "Harbor isn't answering right now. Try again in a moment."
-private let genericText = "Something went wrong. Try again."
+private let tooLargeText = trKey("That is too much to sync. Older entries were dropped, but it still did not fit.")
+private let validationText = trKey("Please check the details you entered and try again.")
+private let networkText = trKey("Couldn't reach Harbor. Check your connection and try again.")
+private let unavailableText = trKey("Harbor isn't answering right now. Try again in a moment.")
+private let genericText = trKey("Something went wrong. Try again.")
 
 // The wording of src/lib/account/error-messages.ts, for the codes the service sends.
 private let byCode: [String: String] = [
-    "username_taken": "That username is already taken. Try a different one.",
-    "bad_credentials": "That username and password don't match. Check both and try again.",
-    "banned": "This account has been suspended. Reach out to support if you think that's wrong.",
-    "rate_limited": "Too many attempts in a row. Wait a minute, then try again.",
-    "auth_required": "Please sign in again to continue.",
-    "recovery_invalid": "That username and recovery key don't match.",
-    "refresh_invalid": "Your session expired. Sign in again.",
-    "slow_down": "You're doing that too fast. Wait a moment and try again.",
-    "blocked_text": "That text isn't allowed. Try different wording.",
-    "password_too_short": "Your password needs to be at least 8 characters.",
-    "challenge_invalid": "That verification attempt expired. Start it again.",
+    "username_taken": trKey("That username is already taken. Try a different one."),
+    "bad_credentials": trKey("That username and password don't match. Check both and try again."),
+    "banned": trKey("This account has been suspended. Reach out to support if you think that's wrong."),
+    "rate_limited": trKey("Too many attempts in a row. Wait a minute, then try again."),
+    "auth_required": trKey("Please sign in again to continue."),
+    "recovery_invalid": trKey("That username and recovery key don't match."),
+    "refresh_invalid": trKey("Your session expired. Sign in again."),
+    "slow_down": trKey("You're doing that too fast. Wait a moment and try again."),
+    "blocked_text": trKey("That text isn't allowed. Try different wording."),
+    "password_too_short": trKey("Your password needs to be at least 8 characters."),
+    "challenge_invalid": trKey("That verification attempt expired. Start it again."),
     "too_large": tooLargeText,
-    "too_many_writes": "That is too much to sync at once. Try again in a moment.",
+    "too_many_writes": trKey("That is too much to sync at once. Try again in a moment."),
 ]
 
 private let byReason: [String: String] = [
-    "password_too_short": "Your password needs to be at least 8 characters.",
-    "too-short": "That name is too short. Use at least 3 characters.",
-    "invalid": "That name has characters that aren't allowed. Stick to letters, numbers, and underscores.",
-    "reserved": "That name is reserved. Pick a different one.",
-    "taken": "That name is already taken. Try another.",
-    "profanity": "Please choose a different name.",
-    "max-length": "That name is too long.",
+    "password_too_short": trKey("Your password needs to be at least 8 characters."),
+    "too-short": trKey("That name is too short. Use at least 3 characters."),
+    "invalid": trKey("That name has characters that aren't allowed. Stick to letters, numbers, and underscores."),
+    "reserved": trKey("That name is reserved. Pick a different one."),
+    "taken": trKey("That name is already taken. Try another."),
+    "profanity": trKey("Please choose a different name."),
+    "max-length": trKey("That name is too long."),
 ]
 
 /// For a page that asks only for the password of the account already signed in.
 public func passwordMessage(_ e: HarborError) -> String {
-    e.code == "bad_credentials" ? "That password isn't right. Try again." : e.message
+    e.code == "bad_credentials" ? trKey("That password isn't right. Try again.") : e.message
 }
 
 /// What to tell the user for a service `{error}` code (and `message` reason), else for the HTTP status alone.
@@ -65,6 +65,19 @@ public func accountMessage(_ code: String?, _ reason: String?, _ status: Int) ->
     if status == 413 { return tooLargeText }
     if status == 408 || status >= 500 { return unavailableText }
     return genericText
+}
+
+/// Which of the things somebody typed.
+public enum TypedPart: Sendable { case name, password, again, key }
+
+/// What a refusal is about, for a page that asks for one thing at a time; nil when it is none of them alone.
+/// `message` as it comes from the service or from `signupProblem`, before it is translated.
+public func typedPart(_ message: String) -> TypedPart? {
+    let names = ["too-short", "invalid", "reserved", "taken", "profanity", "max-length"].map { byReason[$0] } + [byCode["username_taken"], byCode["blocked_text"], nameProblem]
+    if names.contains(message) { return .name }
+    if message == byCode["password_too_short"] { return .password }
+    if message == againProblem { return .again }
+    return message == byCode["recovery_invalid"] ? .key : nil
 }
 
 /// The failure behind a non-success answer. `body` is JSON `{error, message?}` from the service,
@@ -91,7 +104,7 @@ public func unexpectedAnswer() -> HarborError { HarborError(status: 0, code: "un
 
 /// Every attempt met a newer revision of the document: others keep writing it.
 public func keptRefusing() -> HarborError {
-    HarborError(status: 409, code: "conflict", message: "Harbor kept refusing the change. Try again in a moment.")
+    HarborError(status: 409, code: "conflict", message: trKey("Harbor kept refusing the change. Try again in a moment."))
 }
 
 /// Nothing left to give up and the document still doesn't fit.
