@@ -62,6 +62,14 @@ open class AppFilmHost(protected val model: AppModel) : FilmHost {
         (r.source.raw as? Stream)?.url ?: r.source.key, r.title.name, r.title.type, r.playId, r.title.name, r.title.poster, r.videoId, r.source.addon, r.source.bingeGroup, r.startMs,
     )
 
+    /** A film as the pages ask for it, with the sources that were just listed behind the one chosen. */
+    fun request(p: Screen.Play, auto: Boolean = false): PlaybackRequest {
+        val listed = model.streams.orEmpty().takeIf { model.streamsFor == p.videoId }.orEmpty().filter { it.playable }
+        val chosen = listed.firstOrNull { it.url == p.url } ?: Stream(p.title, "", p.url, null, p.addon.orEmpty(), p.bingeGroup)
+        val title = model.metaFor(p.id) ?: Meta(p.id, p.type, p.name, poster = p.poster)
+        return PlaybackRequest(title, p.id, p.videoId, source(chosen), (listed - chosen).map(::source), auto, p.startMs, id = "${p.videoId}|${p.url}|${p.startMs}")
+    }
+
     override suspend fun open(s: FilmSource, r: PlaybackRequest, again: Boolean): OpenedFilm =
         (s.raw as? Stream)?.url?.let { OpenedFilm(it) } ?: throw OpenFailure()
 

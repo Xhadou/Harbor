@@ -1,0 +1,69 @@
+package app.harbor.phone.look
+
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import app.harbor.phone.R
+
+val Inter = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
+    Font(R.font.inter_extrabold, FontWeight.ExtraBold),
+    Font(R.font.inter_extrabold, FontWeight.Black),
+)
+
+/** The iPhone's text styles at its usual size, in Inter. They grow with the phone's own font size. */
+object Type {
+    private fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, tight: Float = -0.011f) = TextStyle(
+        fontFamily = Inter, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = tight.em,
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
+
+    /** Bold, as every page's large name is. */
+    val largeTitle = style(34, 41, FontWeight.Bold, -0.022f)
+    val title = style(28, 34, tight = -0.02f)
+    val title2 = style(22, 28, tight = -0.018f)
+    val title3 = style(20, 25, tight = -0.017f)
+    val headline = style(17, 22, FontWeight.SemiBold)
+    val body = style(17, 22)
+    val callout = style(16, 21)
+    val subheadline = style(15, 20)
+    val footnote = style(13, 18, tight = -0.003f)
+    val caption = style(12, 16, tight = 0f)
+    val caption2 = style(11, 13, tight = 0.005f)
+}
+
+val TextStyle.medium: TextStyle get() = copy(fontWeight = FontWeight.Medium)
+val TextStyle.semibold: TextStyle get() = copy(fontWeight = FontWeight.SemiBold)
+val TextStyle.bold: TextStyle get() = copy(fontWeight = FontWeight.Bold)
+
+/** Words that are set a little smaller before they are cut, down to `least` of their size. */
+@Composable
+fun Fit(
+    text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified,
+    lines: Int = 1, least: Float = 0.7f, align: TextAlign? = null,
+) {
+    val ink = color.takeOrElse { LocalContentColor.current }
+    BasicText(
+        text, modifier, style.copy(color = ink, textAlign = align ?: style.textAlign, lineHeight = (style.lineHeight.value / style.fontSize.value).em),
+        maxLines = lines, overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * least, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+    )
+}

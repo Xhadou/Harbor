@@ -9,5 +9,10 @@
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
             android:theme="@style/Theme.Harbor" />
+        <!-- Every piece of the look with made-up titles; how it is opened stands in GalleryActivity. -->
+        <activity
+            android:name=".GalleryActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"
+            android:exported="true" />
     </application>
 </manifest>

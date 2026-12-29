@@ -1,0 +1,131 @@
+package app.harbor.phone.base
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import app.harbor.tv.Meta
+import app.harbor.tv.Screen
+
+/** What a press on Search in the bar does: its page as it was left, or its field with the keyboard up. */
+enum class SearchPress {
+    Page, Field;
+
+    companion object {
+        /** Whoever scrolled down and goes for the glass wants to type; so does whoever presses it on its own page. */
+        fun of(from: PhoneTab, deep: Boolean, shrunk: Boolean): SearchPress = if (shrunk || (from == PhoneTab.Search && !deep)) Field else Page
+    }
+}
+
+/** Where in the app someone is: the tab, how far each tab was gone into, and what lies over them. */
+class Way {
+    var tab by mutableStateOf(PhoneTab.Home)
+        private set
+    private val ways = mutableStateMapOf<PhoneTab, List<Step>>()
+    val steps: Map<PhoneTab, List<Step>> get() = ways
+
+    /** Goes up for a tab whose first page is to go to its top. */
+    val tops = mutableStateMapOf<PhoneTab, Int>()
+
+    /** Search is to put the caret in its field; it does so and takes this back. */
+    var wantsKeys by mutableStateOf(false)
+    /** Settings, over whatever is open. */
+    var settings by mutableStateOf<SettingsOpening?>(null)
+    /** The sources of a video, over whatever is open. */
+    var sources by mutableStateOf<SourcesRequest?>(null)
+    var editing by mutableStateOf<CollectionDraft?>(null)
+    /** The film whose page is up. */
+    var film by mutableStateOf<Screen.Play?>(null)
+
+    /** Told of a tab's history whenever another one is in use: `AppModel.showStack` keeps the same. */
+    var follows: ((PhoneTab, List<Step>) -> Unit)? = null
+
+    /** Something lies over the tabs. */
+    val covered: Boolean get() = film != null || sources != null || settings != null || editing != null
+
+    val front: Step? get() = ways[tab]?.lastOrNull()
+
+    fun way(of: PhoneTab): List<Step> = ways[of].orEmpty()
+
+    /** The page the model is about to open grows out of this card. */
+    private var from: String? = null
+    fun next(from: String?) { this.from = from }
+
+    /** Home, with nothing open: what one profile had open is never another's. */
+    fun startOver() {
+        ways.clear(); tops.clear(); tab = PhoneTab.Home
+        wantsKeys = false; settings = null; sources = null; editing = null; film = null; from = null
+        told()
+    }
+
+    /** A tab in the bar was pressed: another one as it was left; the open one goes to its first page, then to its top. */
+    fun press(next: PhoneTab, shrunk: Boolean = false) {
+        if (next == PhoneTab.Search) {
+            val press = SearchPress.of(tab, way(PhoneTab.Search).isNotEmpty(), shrunk)
+            val here = tab == PhoneTab.Search
+            tab = PhoneTab.Search
+            if (press == SearchPress.Field || here) ways.remove(PhoneTab.Search)
+            if (press == SearchPress.Field) wantsKeys = true
+        } else if (next != tab) tab = next
+        else if (way(next).isNotEmpty()) ways.remove(next)
+        else tops[next] = (tops[next] ?: 0) + 1
+        told()
+    }
+
+    /** A page out of the card it was pressed on, in the tab that is open. */
+    fun open(page: Page, from: String? = this.from) {
+        this.from = null
+        settings = null
+        ways[tab] = way(tab) + Step(page, from)
+        told()
+    }
+
+    fun open(title: Meta, from: String?) = open(Page.Title(title), from)
+
+    /** One of the places, wherever it is: from Settings, a notification, an empty page. */
+    fun turn(to: PhoneTab, page: Page? = null) {
+        settings = null
+        tab = to
+        if (page == null) ways.remove(to) else ways[to] = listOf(Step(page))
+        told()
+    }
+
+    /** The page on top turns out to be another. False where something else is on top by now. */
+    fun turn(page: Page, into: Page): Boolean {
+        val top = front?.takeIf { it.page == page } ?: return false
+        ways[tab] = way(tab).dropLast(1) + Step(into, top.from)
+        told()
+        return true
+    }
+
+    /** Back from this page, where it is the one that is open. */
+    fun leave(page: Page) { if (front?.page == page) back() }
+
+    /** What a PIN holds from now on is left, with all that was opened from there. */
+    fun leave(held: (Page) -> Boolean) {
+        for ((t, way) in ways.toMap()) way.indexOfFirst { held(it.page) }.takeIf { it >= 0 }?.let { ways[t] = way.take(it) }
+        told()
+    }
+
+    /** What the back gesture has to close before the app: what lies over the tabs, the page, then any tab but Home. */
+    val canGoBack: Boolean get() = covered || way(tab).isNotEmpty() || tab != PhoneTab.Home
+
+    /** False: there is nothing left to close, and the app is left. */
+    fun back(): Boolean {
+        when {
+            film != null -> film = null
+            sources != null -> sources = null
+            editing != null -> editing = null
+            settings != null -> settings = null
+            way(tab).isNotEmpty() -> { ways[tab] = way(tab).dropLast(1); told() }
+            tab != PhoneTab.Home -> { tab = PhoneTab.Home; told() }
+            else -> return false
+        }
+        return true
+    }
+
+    private fun told() { follows?.invoke(tab, way(tab)) }
+}
+
+val LocalWay = staticCompositionLocalOf { Way() }
