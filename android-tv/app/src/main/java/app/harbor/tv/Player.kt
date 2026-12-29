@@ -399,8 +399,10 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     var segments by remember { mutableStateOf(emptyList<SkipSegment>()) }
     val lengthKnown = clock.duration > 0
     LaunchedEffect(lengthKnown) {
-        if (lengthKnown) SkipTimes.fetch(p.id, p.videoId, clock.duration, model.introDbKey(), p.url).collect { segments = it }
+        if (lengthKnown) SkipTimes.fetch(p.id, p.videoId, clock.duration, model.introDbKey(), p.url).collect { segments = keeping(met, it) }
     }
+    // What was offered or skipped keeps its times: a better answer that comes later moves only what is still ahead.
+    val met = remember { mutableListOf<SkipSegment>() }
 
     // Up Next (skip-pill-container.tsx): with the credits as they start, else the lead before the
     // end (the profile's nextEpisodeLeadSec; by default 4% of the episode, 15 to 45 s).
@@ -423,7 +425,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         }
     }
 
-    val segment by remember { derivedStateOf { activeSegment(segments, clock.position) } }
+    val segment by remember { derivedStateOf { activeSegment(segments, clock.position)?.takeIf { worthSkipping(it, clock.position, offered = it == met.lastOrNull()) } } }
+    LaunchedEffect(segment) { segment?.let { met.remove(it); met += it } }
     var dismissed by remember { mutableStateOf<SkipSegment?>(null) }
     val autoSkipped = remember { SkippedSegments() }
     var skippedNotice by remember { mutableStateOf<String?>(null) }
