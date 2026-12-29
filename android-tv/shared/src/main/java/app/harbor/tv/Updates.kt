@@ -46,11 +46,11 @@ internal fun byHand(host: AppHost) =
     UpdateStatus.Failed("${host.thisDeviceFirst} doesn't let Harbor update itself. Get the new version in ${host.theDevice}'s web browser and install it from there.", byHand = true)
 
 /** After the browser was asked for: the address too, in case it didn't open or didn't download. */
-internal fun byHandAddress(host: AppHost, opened: Boolean) =
+fun byHandAddress(host: AppHost, opened: Boolean) =
     UpdateStatus.Failed("In ${host.theDevice}'s web browser, open github.com/Xhadou/Harbor/releases and install the newest ${host.appName} .apk.", byHand = opened)
 
 /** What the card says of an install Android ended with `status`; `said` is Android's own reason. */
-internal fun afterInstall(host: AppHost, status: Int, allowed: Boolean, said: String?): UpdateStatus = when {
+fun afterInstall(host: AppHost, status: Int, allowed: Boolean, said: String?): UpdateStatus = when {
     // Not allowed, a refusal may be the TV's own and not the person's: saying nothing would lead nowhere.
     !allowed || status == PackageInstaller.STATUS_FAILURE_BLOCKED -> byHand(host)
     status == PackageInstaller.STATUS_FAILURE_ABORTED -> UpdateStatus.Idle
