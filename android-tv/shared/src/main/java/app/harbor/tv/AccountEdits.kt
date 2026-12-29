@@ -204,6 +204,36 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         }
     }
 
+    /**
+     * A new password for an account whose old one is forgotten, proved by its recovery key, and in with
+     * it. The account's next recovery key is then in [recovery], as after making one.
+     */
+    fun recover(username: String, key: String, password: String, again: String) {
+        if (working) return
+        val name = username.trim()
+        lastUsername = name
+        signupProblem(name, password, again)?.let { note = it; attempt++; return }
+        working = true
+        note = null
+        model.viewModelScope.launch {
+            try {
+                model.finishLeaving()
+                val made = model.harbor.recover(name, key, password)
+                model.arrived()
+                model.vault.rememberPasswordKey(made.wrapKey)
+                recovery = made.recoveryCode.orEmpty()
+                // The pull locks the vault with the new password, where this device holds its key.
+                model.refreshRoster()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                note = (e as? HarborException)?.message ?: "Something went wrong. Try again."
+                attempt++
+            }
+            working = false
+        }
+    }
+
     /** Deletes the Harbor account for good, and with it what this TV keeps for its profiles. */
     fun deleteAccount(password: String) {
         if (working || !allows(Capability.DeleteAccount)) return
