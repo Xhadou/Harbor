@@ -2250,6 +2250,12 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return true
     }
 
+    /** The sources the installed addons have for a video, best first, for who keeps a list of their own. */
+    suspend fun sourcesOf(type: String, videoId: String): List<Stream> {
+        val device = Device.profile ?: return emptyList()
+        return runCatching { Stremio.streams(addons, type, videoId, device, sourceChoice()) }.getOrDefault(emptyList())
+    }
+
     /** Subtitles the installed addons offer for a title or an episode. */
     suspend fun subtitlesFor(type: String, videoId: String): List<AddonSubtitle> =
         runCatching { Stremio.subtitles(addons, type, videoId) }.getOrDefault(emptyList())
