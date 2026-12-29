@@ -136,7 +136,7 @@ export function PipChrome({
             disabled={!hasPrevEp}
             icon={
               <img
-                src="/player-icons/skip-prev.png"
+                src="/player-icons/skip-prev.webp"
                 width={17}
                 height={17}
                 alt=""
@@ -150,7 +150,7 @@ export function PipChrome({
             onClick={() => onSeekStep(-backSec)}
             icon={
               <img
-                src={`/player-icons/seek-back-${backSec}.png`}
+                src={`/player-icons/seek-back-${backSec}.webp`}
                 width={22}
                 height={22}
                 alt=""
@@ -196,7 +196,7 @@ export function PipChrome({
             onClick={() => onSeekStep(fwdSec)}
             icon={
               <img
-                src={`/player-icons/seek-forward-${fwdSec}.png`}
+                src={`/player-icons/seek-forward-${fwdSec}.webp`}
                 width={22}
                 height={22}
                 alt=""
@@ -211,7 +211,7 @@ export function PipChrome({
             disabled={!hasNextEp}
             icon={
               <img
-                src="/player-icons/skip-next.png"
+                src="/player-icons/skip-next.webp"
                 width={17}
                 height={17}
                 alt=""
