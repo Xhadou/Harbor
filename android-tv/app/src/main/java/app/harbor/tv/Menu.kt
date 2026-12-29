@@ -63,7 +63,7 @@ import androidx.tv.material3.Text
 /** One line of the menu. `leaves`: the card goes away, so focus first steps to its neighbour. */
 class MenuAction(val label: String, val leaves: Boolean = false, val run: () -> Unit)
 
-class CardMenu(val title: String, val detail: String?, val actions: List<MenuAction>, val returnTo: FocusRequester)
+class CardMenu(val title: String, val detail: String?, val actions: List<MenuAction>, val returnTo: FocusRequester) : OpenMenu
 
 private val SelectKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
@@ -87,16 +87,6 @@ internal fun Modifier.holdMenu(model: AppModel, menu: (FocusRequester) -> CardMe
             KeyEventType.KeyUp -> if (held[0]) { held[0] = false; true } else false
             else -> false
         }
-    }
-}
-
-/** "S2 · E8" from a video id ("tt…:2:8"; "kitsu:42:8" is season 1). */
-internal fun seasonEpisode(id: String, videoId: String?): Pair<Int, Int>? {
-    val rest = videoId?.removePrefix(id)?.removePrefix(":")?.split(':')?.mapNotNull { it.toIntOrNull() } ?: return null
-    return when {
-        rest.size >= 2 -> rest[rest.size - 2] to rest.last()
-        rest.size == 1 -> 1 to rest[0]
-        else -> null
     }
 }
 
@@ -187,7 +177,7 @@ fun episodeMenu(model: AppModel, meta: Meta, v: Video, watched: Boolean, returnT
 @Composable
 fun CardMenuPanel(model: AppModel) {
     val fx = LocalFx.current
-    val menu = model.menu
+    val menu = model.menu as CardMenu?
     // Kept while it slides away.
     var shown by remember { mutableStateOf<CardMenu?>(null) }
     if (menu != null) shown = menu
@@ -199,7 +189,7 @@ fun CardMenuPanel(model: AppModel) {
     val focus = LocalFocusManager.current
 
     fun close(action: MenuAction?) {
-        val m = model.menu ?: return
+        val m = model.menu as CardMenu? ?: return
         open[0] = false
         model.menu = null
         runCatching { m.returnTo.requestFocus() }
