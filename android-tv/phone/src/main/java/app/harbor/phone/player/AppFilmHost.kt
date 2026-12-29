@@ -1,5 +1,6 @@
 package app.harbor.phone.player
 
+import app.harbor.core.subtitles.SubtitleLook
 import app.harbor.tv.AddonSubtitle
 import app.harbor.tv.AppModel
 import app.harbor.tv.Fit
@@ -14,8 +15,8 @@ import app.harbor.tv.Video
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 
 /** The app's own answers. Links that a debrid service makes are for whoever has those: this one plays addresses. */
@@ -23,9 +24,7 @@ open class AppFilmHost(protected val model: AppModel) : FilmHost {
     override val kid: Boolean get() = model.kid
 
     private fun number(k: String) = (model.setting(k) as? JsonPrimitive)?.doubleOrNull
-    private fun words(k: String) = (model.setting(k) as? JsonPrimitive)?.contentOrNull
     private fun numbers(k: String) = (model.setting(k) as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }
-    private fun color(k: String, least: Int) = words(k)?.trim(' ', '#')?.take(6)?.toLongOrNull(16)?.let { (0xFF000000 or it).toInt() } ?: least
 
     override fun settings(r: PlaybackRequest) = FilmSettings(
         seekBackMs = (number("seekBackStepSec") ?: 10.0).toLong().coerceIn(1, 600) * 1_000,
@@ -42,20 +41,9 @@ open class AppFilmHost(protected val model: AppModel) : FilmHost {
         showsQuality = model.settingOn("showQualityInfo", false),
         moreSpeeds = numbers("customPlaybackSpeeds").filter { it in 0.1..4.0 }.map { it.toFloat() },
         moreSleepMinutes = numbers("customSleepMinutes").map { it.toInt() }.filter { it in 1..1440 },
-        look = SubtitleLook(
-            size = (number("subFontSize") ?: 32.0).toFloat().coerceIn(13f, 128f),
-            color = color("subFontColor", 0xFFFFFFFF.toInt()).withAlpha(number("subOpacity") ?: 1.0),
-            borderColor = color("subBorderColor", 0xFF000000.toInt()),
-            border = (number("subBorderSize") ?: 0.0) > 0,
-            style = words("subStyle") ?: "shadow",
-            boxColor = color("subBoxColor", 0xFF000000.toInt()).withAlpha(number("subBoxOpacity") ?: 0.6),
-            bold = model.settingOn("subBold", false),
-            margin = (number("subMarginY") ?: 12.0).toFloat().coerceIn(0f, 80f),
-        ),
+        look = SubtitleLook.of(JsonObject(LOOK.mapNotNull { k -> model.setting(k)?.let { k to it } }.toMap())),
         windowShowsSubtitles = model.settingOn("subShowInPip", true),
     )
-
-    private fun Int.withAlpha(share: Double) = (this and 0xFFFFFF) or ((share.coerceIn(0.0, 1.0) * 255).toInt() shl 24)
 
     /** What the shared model knows a running film as. */
     protected fun screen(r: PlaybackRequest) = Screen.Play(
@@ -106,6 +94,11 @@ open class AppFilmHost(protected val model: AppModel) : FilmHost {
     override fun watched(r: PlaybackRequest): Set<String> = model.watchedEpisodes
 
     companion object {
+        private val LOOK = listOf(
+            "subFontSize", "subFontColor", "subBorderColor", "subBorderSize", "subMarginY", "subAlignX", "subStyle", "subBold", "subOpacity", "subBoxColor",
+            "subBoxOpacity", "subLineSpacing", "subHideSdh", "subLiftAboveControls", "subFontFamily", "customFonts", "subAssOverride", "subAssNormalizeSize",
+        )
+
         fun source(s: Stream) = FilmSource("${s.addon}|${s.url ?: s.infoHash}|${s.name}", s.name, s.detail, s.addon, s.bingeGroup, s.subtitles, s)
     }
 }

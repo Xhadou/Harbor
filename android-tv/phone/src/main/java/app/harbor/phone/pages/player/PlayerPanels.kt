@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
+import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.phone.player.FilmModel
 import app.harbor.phone.player.FilmSource
@@ -158,8 +159,9 @@ private fun ShiftLine(ms: Long, set: (Long) -> Unit) {
 
 private fun language(code: String?): String? {
     val c = code?.takeIf { it.isNotBlank() && it != "und" } ?: return null
-    val said = Locale.forLanguageTag(langKey(c)).getDisplayLanguage(Locale.getDefault())
-    return (if (said.isBlank()) c else said).replaceFirstChar { it.titlecase(Locale.getDefault()) }
+    val ours = Locale.forLanguageTag(Words.shown.value.language)
+    val said = Locale.forLanguageTag(langKey(c)).getDisplayLanguage(ours)
+    return (if (said.isBlank()) c else said).replaceFirstChar { it.titlecase(ours) }
 }
 
 private fun nameOf(f: Format, n: Int): String {

@@ -1,5 +1,6 @@
 package app.harbor.phone.player
 
+import app.harbor.core.subtitles.SubtitleLook
 import app.harbor.tv.AddonSubtitle
 import app.harbor.tv.Meta
 import app.harbor.tv.ShowTracks
@@ -81,20 +82,6 @@ data class FilmSettings(
     val speeds: List<Float> get() = (listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f) + moreSpeeds).distinct().sorted()
     val sleepMinutes: List<Int> get() = (listOf(15, 30, 45, 60, 120, 180, 240, 360) + moreSleepMinutes).distinct().sorted()
 }
-
-/** How plain subtitles are drawn, in the Mac's measures: 720 lines to the screen. */
-data class SubtitleLook(
-    val size: Float = 32f,
-    val color: Int = 0xFFFFFFFF.toInt(),
-    val borderColor: Int = 0xFF000000.toInt(),
-    val border: Boolean = false,
-    /** "shadow", "box" or none. */
-    val style: String = "shadow",
-    val boxColor: Int = 0x99000000.toInt(),
-    val bold: Boolean = false,
-    /** Percent of the picture under them. */
-    val margin: Float = 12f,
-)
 
 /**
  * What the player asks of the app around it: the account, the addons, and the way to other pages.
