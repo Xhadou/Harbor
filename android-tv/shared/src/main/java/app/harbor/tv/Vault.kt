@@ -262,7 +262,7 @@ class Vault(
                 val theirs = parseSignins(current)
                 val newer = ours.filter { (k, e) -> e.t > (theirs[k]?.t ?: -1) }
                 if (newer.isEmpty()) return false
-                next[field] = JsonObject((current ?: JsonObject(emptyMap())) + newer.mapValues { (_, e) -> buildJsonObject { put("t", e.t); put("v", e.v) } })
+                next[field] = JsonObject((current ?: JsonObject(emptyMap())) + newer.mapValues { (k, e) -> over(current?.get(k), buildJsonObject { put("t", e.t); put("v", e.v) }) })
                 return true
             }
             val a = merge("signins", mine)
@@ -279,7 +279,7 @@ class Vault(
 
     /** Seals a Stremio sign-in made on this TV into the profile's vault, where its Mac takes it up too (vault-section.ts). */
     suspend fun writeStremio(syncId: String, authKey: String, user: JsonObject): Boolean =
-        editSealed(syncId, "vault") { it["stremio"] = buildJsonObject { put("authKey", authKey); put("user", user) } }
+        editSealed(syncId, "vault") { it["stremio"] = over(it["stremio"], buildJsonObject { put("authKey", authKey); put("user", user) }) }
 
     /**
      * Seals a Stremio sign-in this TV made before its Harbor account into a profile that has none
@@ -310,7 +310,7 @@ class Vault(
     suspend fun writePin(syncId: String, pin: SharedPin): Boolean =
         editSealedIf(syncId, "vault") { next ->
             if (!pin.newerThan(SharedPin.of(JsonObject(next), "pin"))) return@editSealedIf false
-            next["pin"] = pin.json()
+            next["pin"] = over(next["pin"], pin.json())
             true
         }
 
@@ -319,7 +319,7 @@ class Vault(
         editSealedIf(syncId, "vault") { next ->
             val set = SharedPin.of(JsonObject(next), "parentPin")
             if (set?.hash == null) return@editSealedIf false
-            next["parentPin"] = SharedPin(maxOf(now, set.t + 1), null).json()
+            next["parentPin"] = over(next["parentPin"], SharedPin(maxOf(now, set.t + 1), null).json())
             true
         }
 
@@ -458,7 +458,7 @@ class Vault(
     /** True once a device answered with the account's key; it is kept and the request withdrawn. */
     suspend fun checkLink(): Boolean {
         val p = pending ?: return false
-        val state = harbor.state()
+        val state = sync.state()
         ingest(state)
         val doc = state.firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == LINK }?.jsonObject?.get("value") as? JsonObject
         val res = (doc?.get("responses") as? JsonObject)?.get(p.request.id) as? JsonObject ?: return false
@@ -484,7 +484,7 @@ class Vault(
      * than the link lifetime drop out, as on the Mac.
      */
     private suspend fun editLink(change: (MutableMap<String, JsonElement>, MutableMap<String, JsonElement>) -> Unit) {
-        var current: JsonObject? = harbor.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == LINK }?.jsonObject
+        var current: JsonObject? = sync.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == LINK }?.jsonObject
         repeat(4) {
             val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
             val value = current?.get("value") as? JsonObject
@@ -496,9 +496,12 @@ class Vault(
             val requests = fresh("requests")
             val responses = fresh("responses")
             change(requests, responses)
-            val next = if (requests.isEmpty() && responses.isEmpty()) null
+            // What a newer Harbor put beside them stays, and the document with it.
+            val rest = value.orEmpty() - "requests" - "responses"
+            val next = if (rest.isNotEmpty()) JsonObject(rest + mapOf("requests" to JsonObject(requests), "responses" to JsonObject(responses)))
+            else if (requests.isEmpty() && responses.isEmpty()) null
             else buildJsonObject { put("requests", JsonObject(requests)); put("responses", JsonObject(responses)) }
-            current = harbor.push(LINK, rev, next) ?: return
+            current = sync.push(LINK, rev, next) ?: return
         }
         throw keptRefusing()
     }
