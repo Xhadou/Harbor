@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import app.harbor.core.base.tr
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -788,7 +789,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            return e.message ?: "Something went wrong. Try again."
+            return e.message ?: tr("Something went wrong. Try again.")
         }
         pinGuard.forget(id, parent)
         return null
