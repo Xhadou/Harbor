@@ -480,10 +480,11 @@ private fun HomePage(model: AppModel, first: FocusRequester) {
     // A kid profile's page is the Mac's Kids page: its own hero and shelves, nothing of the grown-ups'.
     val kid = model.kid
     val slides = remember(model.rows, model.kidHero) { if (kid) heroSlides(model.kidHero) else homeSlides(model.rows) }
-    val spot = Spot(model, Place.Home, if (kid) keysOf(slides.isNotEmpty(), model.continueWatching, model.rows) else keysOf(slides.isNotEmpty(), model.continueWatching, model.rows, model.newEpisodes, model.comingSoon), LocalSpotRequesters.current)
+    val going = model.continueWatching(ContinueKind.Titles)
+    val spot = Spot(model, Place.Home, if (kid) keysOf(slides.isNotEmpty(), going, model.rows) else keysOf(slides.isNotEmpty(), going, model.rows, model.newEpisodes, model.comingSoon), LocalSpotRequesters.current)
     FeaturePage(model, Place.Home, slides, spot, first, rankRows = model.rows) { onSpot ->
         if (!kid && model.update != null) item(key = "update") { UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(horizontal = PageEdge)) }
-        if (model.continueWatching.isNotEmpty()) item(key = "continue") { Box(Modifier.fadeAbove()) { ContinueSection(model, spot, first, PageEdge, onSpot) } }
+        if (going.isNotEmpty()) item(key = "continue") { Box(Modifier.fadeAbove()) { ContinueSection(model, going, spot, first, PageEdge, onSpot) } }
         if (!kid) {
             if (model.newEpisodes.isNotEmpty()) item(key = "new") { Box(Modifier.fadeAbove()) { NewEpisodesSection(model, spot, first, onSpot) } }
             if (model.comingSoon.isNotEmpty()) item(key = "soon") { Box(Modifier.fadeAbove()) { ComingSoonSection(model, spot, first, onSpot) } }
@@ -496,14 +497,15 @@ private fun HomePage(model: AppModel, first: FocusRequester) {
 }
 
 @Composable
-private fun ContinueSection(model: AppModel, spot: Spot, first: FocusRequester, edge: androidx.compose.ui.unit.Dp, onSpot: (Spotlight) -> Unit = {}) {
+private fun ContinueSection(model: AppModel, going: List<LibItem>, spot: Spot, first: FocusRequester, edge: androidx.compose.ui.unit.Dp, onSpot: (Spotlight) -> Unit = {}) {
     val width = wideWidth()
-    val ahead = remember(model.continueWatching) { val l = model.continueWatching; AheadCards(l.map { it._id }) { l[it].spotlight().picture } }
-    Section(CONTINUE, edge, spot.indexIn(CONTINUE, model.continueWatching.map { it._id }), ahead) {
-        items(model.continueWatching, key = { it._id }) { c ->
+    val now = remember(going) { System.currentTimeMillis() }
+    val ahead = remember(going) { AheadCards(going.map { it._id }) { going[it].spotlight().picture } }
+    Section(CONTINUE, edge, spot.indexIn(CONTINUE, going.map { it._id }), ahead) {
+        items(going, key = { it._id }) { c ->
             val key = "$CONTINUE/${c._id}"
             // A press opens the title's page on its Resume, so another episode can be picked first.
-            WideCard(c, width, spot.modifier(key, first).holdMenu(model) { continueMenu(model, c, it) }, { spot.left(key); onSpot(c.spotlight()) }, model.newCount(c._id)) {
+            WideCard(c, width, spot.modifier(key, first).holdMenu(model) { continueMenu(model, c, it) }, { spot.left(key); onSpot(c.spotlight()) }, model.newCount(c._id), model.continuePicture(c), countdown(c, now)) {
                 model.openDetail(Screen.Detail(c.type, c._id, c.name, c.poster, c.state?.video_id))
             }
         }
@@ -601,13 +603,16 @@ private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: Foc
     val genres = remember(place, model.genresFor(place)) { model.genresFor(place).takeIf { it.isNotEmpty() }?.let { listOf(ALL) + it }.orEmpty() }
     val picked = genre?.let { model.genreTitles["${place.name}/$it"] }
     if (genre != null) return GenreGrid(model, place, genres, genre, picked, first)
+    // What was left part-way of anime, where the profile keeps it off Home.
+    val going = if (place == Place.Anime) model.continueWatching(ContinueKind.Anime) else emptyList()
     // Anime has no carousel: MyAnimeList has posters only, and its ids open through Kitsu.
     val slides = remember(rows) { if (place == Place.Anime) emptyList() else heroSlides(rows.first().items) }
     val keys = listOfNotNull(HERO.takeIf { slides.isNotEmpty() }) + genres.map { "$FILTER/$it" } +
-        rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } } + (if (place == Place.Discover) collectionRowKeys else emptyList())
+        going.map { "$CONTINUE/${it._id}" } + rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } } + (if (place == Place.Discover) collectionRowKeys else emptyList())
     val spot = Spot(model, place, keys, LocalSpotRequesters.current)
     val filters: (@Composable () -> Unit)? = if (genres.isEmpty()) null else ({ FilterRow(model, place, genres, null, spot, first) })
     FeaturePage(model, place, slides, spot, first, top = filters, rankRows = rows.take(1)) { onSpot ->
+        if (going.isNotEmpty()) item(key = "continue") { Box(Modifier.fadeAbove()) { ContinueSection(model, going, spot, first, PageEdge, onSpot) } }
         if (place == Place.Discover) {
             // Discover has the curated collections after its first rows, as the Mac's has.
             metaRows(model, rows.take(3), spot, first, width, onSpot)
@@ -723,7 +728,7 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = (screen * GridLine).dp - RowHeadRoom, bottom = (screen * 0.42f).dp)) {
         // The row runs to the screen's edges, as on Home, so a lifted card is never cut.
         if (model.continueWatching.isNotEmpty()) item(key = "continue") {
-            Box(Modifier.gridFade()) { ContinueSection(model, spot, first, edge = PageEdge) { focusedPicture = it.picture } }
+            Box(Modifier.gridFade()) { ContinueSection(model, model.continueWatching, spot, first, edge = PageEdge) { focusedPicture = it.picture } }
         }
         item(key = "savedHead") {
             if (model.saved.isEmpty()) when (model.libraryState) {

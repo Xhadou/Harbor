@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import app.harbor.core.base.tr
 import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -82,7 +83,7 @@ class AccountEdits internal constructor(private val model: AppModel, private val
             runCatching { model.harbor.editRoster { edit(it, System.currentTimeMillis()) } }
                 .onSuccess { list ->
                     if (list == null) {
-                        note = "Couldn't change that profile. It may have changed on another device."
+                        note = tr("Couldn't change that profile. It may have changed on another device.")
                         attempt++
                     } else {
                         adopt(list)
@@ -90,7 +91,7 @@ class AccountEdits internal constructor(private val model: AppModel, private val
                     }
                 }
                 .onFailure {
-                    note = (it as? HarborException)?.message ?: "Couldn't save the change. Try again."
+                    note = (it as? HarborException)?.message ?: tr("Couldn't save the change. Try again.")
                     attempt++
                 }
             working = false
@@ -197,7 +198,7 @@ class AccountEdits internal constructor(private val model: AppModel, private val
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                note = (e as? HarborException)?.message ?: "Couldn't make the account. Try again."
+                note = (e as? HarborException)?.message ?: tr("Couldn't make the account. Try again.")
                 attempt++
             }
             working = false
@@ -220,7 +221,7 @@ class AccountEdits internal constructor(private val model: AppModel, private val
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                note = (e as? HarborException)?.let(::passwordMessage) ?: "Couldn't delete the account. Try again."
+                note = (e as? HarborException)?.let(::passwordMessage) ?: tr("Couldn't delete the account. Try again.")
                 attempt++
             }
             working = false
