@@ -189,6 +189,8 @@ public struct SourceAnswer: Hashable, Sendable {
 }
 
 private let agreeMs = 5_000
+/// Where credits begin is a matter of taste: over the last scene, or once it is dark.
+private let creditsAgreeMs = 15_000
 
 private struct Claim {
     let source: SkipSource, segment: SkipSegment, weight: Double, checked: Bool
@@ -204,7 +206,7 @@ private struct Agreement {
     /// The one around `centre`: each source backs it once, with its strongest claim.
     init(around centre: Claim, _ all: [Claim]) {
         var backed = Set<SkipSource>()
-        members = all.filter { $0.segment.agrees(centre.segment) }.sorted(by: stronger).filter { backed.insert($0.source).inserted }
+        members = all.filter { $0.segment.backs(centre.segment) }.sorted(by: stronger).filter { backed.insert($0.source).inserted }
     }
 }
 
@@ -255,7 +257,7 @@ public func mergeSources(_ answers: [SkipSource: SourceAnswer], durationMs: Int,
         // These two may still strike out what was never held against the length.
         let struck = !pending.isDisjoint(with: [.skipDb, .aniSkip])
         let kept = a.members.filter { $0.checked || !struck }.reduce(0) { $0 + $1.weight }
-        let rival = agreements.first { Kind($0.segment) == Kind(a.segment) ? !$0.segment.agrees(a.segment) : $0.segment.overlaps(a.segment) && !$0.segment.preview }
+        let rival = agreements.first { Kind($0.segment) == Kind(a.segment) ? !$0.segment.backs(a.segment) : $0.segment.overlaps(a.segment) && !$0.segment.preview }
         return kept > (rival?.weight ?? 0) + pending.reduce(0) { $0 + $1.most }
     }
 
@@ -326,7 +328,10 @@ public struct SkippedSegments: Sendable {
 
 private extension SkipSegment {
     func overlaps(_ o: SkipSegment) -> Bool { startMs < o.endMs && o.startMs < endMs }
-    func agrees(_ o: SkipSegment) -> Bool { Kind(self) == Kind(o) && abs(startMs - o.startMs) <= agreeMs && abs(endMs - o.endMs) <= agreeMs }
+    func agrees(_ o: SkipSegment) -> Bool { agrees(o, begins: agreeMs) }
+    private func agrees(_ o: SkipSegment, begins ms: Int) -> Bool { Kind(self) == Kind(o) && abs(startMs - o.startMs) <= ms && abs(endMs - o.endMs) <= agreeMs }
+    /// Close enough to count for one another.
+    func backs(_ o: SkipSegment) -> Bool { agrees(o, begins: kind == .outro && !preview ? creditsAgreeMs : agreeMs) }
     func sameAs(_ o: SkipSegment) -> Bool { kind == o.kind && preview == o.preview && overlaps(o) }
 }
 

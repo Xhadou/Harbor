@@ -166,6 +166,17 @@ struct SkipTests {
         }
     }
 
+    @Test func creditsThatNearlyAgreeOutweighOneSevenMinutesEarly() {
+        let d = 2_885_000
+        let answers: [SkipSource: SourceAnswer] = [
+            .skipDb: SourceAnswer(claims: [SkipClaim(seg(.outro, 2434, 2500), weight: 0.6, checked: false)]),
+            .theIntroDb: SourceAnswer([seg(.outro, 2842, 2885)]), .introDbApp: SourceAnswer([seg(.outro, 2849, 2885)]),
+        ]
+        #expect(mergeSources(answers, durationMs: d) == [seg(.outro, 2842, 2885)])
+        // Openings are told to the second: these two are different ones.
+        #expect(mergeSources([.theIntroDb: SourceAnswer([seg(.intro, 60, 150)]), .introDbApp: SourceAnswer([seg(.intro, 72, 162)])], durationMs: d) == [seg(.intro, 60, 150)])
+    }
+
     @Test func timesOfAnotherReleaseAreLeftOut() {
         let shorter = json(#"{"found":true,"results":[{"interval":{"startTime":81,"endTime":171},"skipType":"op","episodeLength":1430}]}"#)
         let known = SkipTimes.aniSkipAnswer(nil, any: shorter, durationMs: 1_452_000)
