@@ -1,0 +1,129 @@
+package app.harbor.tv
+
+import android.app.Application
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/** Marks for any title and any number of episodes, against an account in memory. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class TitleMarksTest {
+    private val raw = ByteArray(32) { (it * 7 + 3).toByte() }
+    private val docs = ConcurrentHashMap<String, Pair<Long, JsonObject>>()
+    private val writes = CopyOnWriteArrayList<String>()
+    private val asked = CopyOnWriteArrayList<String>()
+    @Volatile private var down = false
+    private val before = Net.client
+
+    private val prefs = FakePrefs().apply {
+        map["harborUserId"] = "acct"
+        map["harborToken"] = "t"
+        map["vaultKey.acct"] = VaultCrypto.toBase64(raw)
+    }
+    private val a = TvProfile("a", "A", null, "#888888", isPrimary = true)
+    private val b = TvProfile("b", "B", null, "#888888", isPrimary = false)
+    private val show = Meta(id = "tt9", type = "series", name = "Show", videos = (1..2).flatMap { s -> (1..4).map { Video(id = "tt9:$s:$it", season = s, episode = it) } })
+    private lateinit var model: AppModel
+
+    private fun answer(url: String, body: String): String? = when {
+        url.startsWith("$HARBOR_SERVICE/sync/v1/state") -> buildJsonObject {
+            put("docs", JsonArray(docs.map { (k, v) -> buildJsonObject { put("key", k); put("rev", v.first); put("value", v.second) } }))
+        }.toString()
+        url.startsWith("$HARBOR_SERVICE/sync/v1/push") -> {
+            val w = Parser.parseToJsonElement(body).jsonObject["writes"]!!.jsonArray.first().jsonObject
+            val key = w["key"]!!.jsonPrimitive.content
+            docs[key] = (docs[key]?.first ?: 0L) + 1 to w["value"]!!.jsonObject
+            writes += key
+            """{"results":[{"ok":true}]}"""
+        }
+        else -> null
+    }
+
+    @Before fun begin() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val roster = """{"profiles":[{"syncId":"a","name":"A","isPrimary":true},{"syncId":"b","name":"B"}]}"""
+        docs["account:profiles"] = 1L to Parser.parseToJsonElement(roster).jsonObject
+        Net.client = OkHttpClient.Builder().addInterceptor { chain ->
+            val url = chain.request().url.toString()
+            asked += url
+            if (down) throw java.io.IOException("offline")
+            val said = answer(url, Buffer().also { chain.request().body?.writeTo(it) }.readUtf8())
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(if (said == null) 404 else 200).message("")
+                .body((said ?: "{}").toResponseBody("application/json".toMediaType())).build()
+        }.build()
+        model = AppModel(Application(), FakeHost(prefs = prefs))
+        until { model.profiles.size == 2 && !model.rosterLoading }
+        model.active = a
+    }
+
+    @After fun end() { Net.client = before; Dispatchers.resetMain() }
+
+    private fun until(what: () -> Boolean) = runBlocking { withTimeout(10_000) { while (!what()) delay(10) } }
+    private val marked get() = writes.filter { it.endsWith(":sealed.watched") }
+    private fun marks(who: TvProfile) = model.vault.watchedMarks(who.syncId)
+
+    @Test fun aSeasonAndAShowAreWrittenAtOnce() = runBlocking {
+        val season = (1..4).map { 1 to it }
+        assertTrue(model.keepWatched(a, show, season, true))
+        assertEquals(season.map { "1:${it.second}" }.toSet(), model.watchedOf(show).first)
+        until { marked.size == 2 }
+        delay(100)
+        assertEquals("all of them, then the model's own", List(2) { "a:sealed.watched" }, marked)
+
+        assertTrue(model.keepWatched(a, show, show.videos.map { it.season to it.episode }, true))
+        assertEquals(8, model.watchedOf(show).first.size)
+        assertTrue(model.keepWatched(a, show, listOf(1 to 2), false))
+        assertFalse("1:2" in model.watchedOf(show).first)
+        assertEquals(7, model.watchedOf(show).first.size)
+    }
+
+    @Test fun aFilmIsMarkedAndTakenBack() = runBlocking {
+        val film = Meta(id = "tt5", type = "movie", name = "Film")
+        assertTrue(model.keepWatched(a, film, emptyList(), true))
+        assertTrue(model.watchedOf(film).second)
+        assertTrue(model.keepWatched(a, film, emptyList(), false))
+        until { !model.watchedOf(film).second }
+    }
+
+    @Test fun aMarkGoesToWhoeverMadeIt() = runBlocking {
+        model.active = b
+        assertTrue(model.keepWatched(a, show, listOf(1 to 1, 1 to 2), true))
+        delay(100)
+        assertEquals(setOf("tt9|1|1", "tt9|1|2"), marks(a).episodes)
+        assertTrue(marks(b).episodes.isEmpty())
+        assertTrue("nothing of it is seen by the next one", model.watchedOf(show).first.isEmpty())
+    }
+
+    @Test fun withoutTheAccountNothingCounts() = runBlocking {
+        down = true
+        assertFalse(model.keepWatched(a, show, listOf(1 to 1, 1 to 2), true))
+        assertTrue(model.watchedOf(show).first.isEmpty())
+    }
+}
