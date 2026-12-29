@@ -18,9 +18,9 @@ android {
     sourceSets {
         // The rules about sources lean on regular expressions, which Android reads with another engine than this
         // computer: the same tests run here and on a device, with the Mac's expected answers packed into the test app.
-        getByName("test").java.srcDir("src/bothTest/java")
+        getByName("test").kotlin.srcDir("src/bothTest/java")
         getByName("androidTest") {
-            java.srcDir("src/bothTest/java")
+            kotlin.srcDir("src/bothTest/java")
             assets.srcDir("../../macos/Harbor/Tests/HarborKitTests/Fixtures")
         }
     }
