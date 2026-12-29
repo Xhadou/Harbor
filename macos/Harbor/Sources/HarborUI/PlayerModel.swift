@@ -69,6 +69,8 @@ final class PlayerModel {
     private(set) var cameUp = false
 
     @ObservationIgnored private var skipped = SkippedSegments()
+    /// The segments offered or skipped so far: their times stay as they are.
+    @ObservationIgnored private var met: [SkipSegment] = []
     @ObservationIgnored private var undoUntil = Date.distantPast
     /// The skip button that is up, since when, and whether it was put away or ran out of time.
     @ObservationIgnored private var offered: (key: String, away: Bool)?
@@ -216,6 +218,7 @@ final class PlayerModel {
         subtitles.begin(req.isLive || req.fromPlaylist ? nil : req.subtitleFilm, langs: askedLanguages) { [weak self] in self?.wantsOnline = true }
         wantsOnline = false
         segments = []
+        met = []
         skipped = SkippedSegments()
         activeSkip = nil
         offered = nil
@@ -627,9 +630,10 @@ final class PlayerModel {
 
         // Skips: the button while a segment plays, or the skip itself when the profile asks for it.
         let settings = app?.skipSettings ?? SkipSettings()
-        let current = activeSegment(segments, positionMs: pos)
+        let current = activeSegment(segments, positionMs: pos).flatMap { worthSkipping($0, positionMs: pos, offered: offered?.key == $0.key) ? $0 : nil }
         // Who follows a host has its skips too.
         if let s = current, !follows, !cardStandsFor(s, plan: plan) {
+            if !met.contains(s) { met.append(s) }
             if prompt == nil, autoSkips(s, settings: settings, plan: plan), skipped.first(s) {
                 perform(s, from: pos)
             } else {
@@ -883,7 +887,7 @@ final class PlayerModel {
             return Chapters.skips(await self?.state.chapters ?? [], durationMs: durationMs)
         }
         skipLookup = Task { [weak self] in
-            for await merged in times { self?.segments = merged }
+            for await merged in times { if let self { segments = keeping(met, in: merged) } }
         }
     }
 

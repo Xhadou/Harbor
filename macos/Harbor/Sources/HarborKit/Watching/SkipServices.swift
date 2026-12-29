@@ -85,16 +85,19 @@ public actor SkipServices {
     // MARK: Each service
 
     /// Asked without a length it gives its best times of each kind, for whatever length: those do when all were sent
-    /// in for a file as long as this one.
+    /// in for a file as long as this one. Else it is asked for this length, and the first answer tells which times
+    /// are another release's.
     func aniSkip(_ e: SkipEntry, durationMs: Int) async -> SourceAnswer {
         guard case .said(let maps) = await get(SkipTimes.kitsuMappingsURL(kitsu: e.kitsu)) else { return .failed }
         guard let mal = SkipTimes.malId(inKitsuMappings: maps) else { return SourceAnswer() }
-        let length = Int((Double(durationMs) / 1000).rounded())
-        let any = SkipTimes.aniSkipURL(mal: mal, episode: e.episode, durationSec: 0), exact = SkipTimes.aniSkipURL(mal: mal, episode: e.episode, durationSec: length)
-        if length > 0, had[exact] == nil, had[any] != nil || asking[any] != nil, case .said(let warm) = await get(any), SkipTimes.aniSkipFits(warm, lengthSec: length) {
-            return SkipTimes.aniSkipAnswer(warm)
+        let any = await get(SkipTimes.aniSkipURL(mal: mal, episode: e.episode, durationSec: 0))
+        var known: JSON?
+        if case .said(let best) = any {
+            if durationMs <= 0 || SkipTimes.aniSkipFits(best, durationMs: durationMs) { return SkipTimes.aniSkipAnswer(best, durationMs: durationMs) }
+            known = best
         }
-        return await get(exact).read(SkipTimes.aniSkipAnswer)
+        let length = Int((Double(durationMs) / 1000).rounded())
+        return await get(SkipTimes.aniSkipURL(mal: mal, episode: e.episode, durationSec: length)).read { SkipTimes.aniSkipAnswer($0, any: known, durationMs: durationMs) }
     }
 
     func skipDb(_ p: SkipPlace, durationMs: Int) async -> SourceAnswer {

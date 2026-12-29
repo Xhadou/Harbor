@@ -40,16 +40,18 @@ import Testing
         _ = await services.introDbApp(await place.value!)
         #expect(http.sent.first { $0.url.contains("theintrodb") }?.headers["Authorization"] == "Bearer k")
         let before = http.sent.count
-        let asks = services.asks(place: place, entry: entry, durationMs: 1_450_000, introDbKey: "k")
+        let asks = services.asks(place: place, entry: entry, durationMs: 1_442_000, introDbKey: "k")
         #expect(try await asks[.aniSkip]!().segments == [intro])
         // Open-ended credits run to the end, now that it is known.
-        #expect(try await asks[.theIntroDb]!().segments == [SkipSegment(.outro, 1_300_000, 1_450_000)])
+        #expect(try await asks[.theIntroDb]!().segments == [SkipSegment(.outro, 1_300_000, 1_442_000)])
         #expect(try await asks[.introDbApp]!() == SourceAnswer())
         #expect(http.sent.count == before)
         _ = try await asks[.skipDb]!()
-        #expect(http.sent.last?.url == "https://api.skipdb.tv/api/segments?imdb_id=tt1&season=1&episode=3&duration=1450")
-        // Times sent in for another length: asked again, with this file's.
-        #expect(await services.aniSkip(SkipEntry(kitsu: 5, episode: 3), durationMs: 1_500_000).segments == [intro])
+        #expect(http.sent.last?.url == "https://api.skipdb.tv/api/segments?imdb_id=tt1&season=1&episode=3&duration=1442")
+        // Times sent in for another length: asked again, with this file's, however near.
+        #expect(await services.aniSkip(SkipEntry(kitsu: 5, episode: 3), durationMs: 1_446_000).elsewhere == [])
+        #expect(http.sent.last?.url.hasSuffix("episodeLength=1446") == true)
+        #expect(await services.aniSkip(SkipEntry(kitsu: 5, episode: 3), durationMs: 1_500_000).elsewhere == [intro])
         #expect(http.sent.last?.url.hasSuffix("episodeLength=1500") == true)
     }
 
