@@ -178,6 +178,16 @@ class Vault(
         return editSealed(syncId, "sealed.watched") { next -> editUnwatched(next, id, season, episode, t) }
     }
 
+    /** Many episodes ticked or unticked together, in one write. */
+    suspend fun recordEpisodes(syncId: String, id: String, episodes: Collection<Pair<Int, Int>>, on: Boolean): Boolean {
+        val t = System.currentTimeMillis()
+        return editSealed(syncId, "sealed.watched") { next ->
+            for ((season, episode) in episodes) {
+                if (on) editWatched(next, id, season, episode, t) else editUnwatched(next, id, season, episode, t)
+            }
+        }
+    }
+
     /**
      * Takes titles off the profile's own Continue Watching (cw-dismiss.ts): a dismissal at
      * `t` hides every entry not newer than it, so watching again brings the title back.

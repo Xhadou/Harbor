@@ -102,4 +102,59 @@ class ProfileSettingsTest {
         assertEquals("night", tv.option(profile, "sound"))
         assertEquals(JsonPrimitive("stretch"), store.read(profile)!!["cropMode"])
     }
+
+    private fun household() = parseRoster(Parser.parseToJsonElement(
+        """{"profiles":[{"syncId":"main","name":"M","isPrimary":true},{"syncId":"shared","name":"S","kid":{"age":8}},{"syncId":"alone","name":"A","settingsLinked":false}]}""",
+    ))
+
+    private fun sized(n: Int) = Parser.parseToJsonElement("""{"subFontSize":$n,"future":{"a":1}}""")
+
+    @Test fun aChangeReachesTheProfilesSharingSettingsOnly() = runTest {
+        val (prefs, service, vault) = setup()
+        val list = household()
+        val tv = TvSettings(prefs)
+        val store = VaultProfileSettings(vault, primary = { "main" })
+        for (id in listOf("main", "shared", "alone")) service.docs["$id:settings"] = 1L to sized(32)
+        assertTrue(saveSetting(store, tv, "shared", mapOf("subFontSize" to JsonPrimitive(40)), list))
+        // The profile that made the change first, then the others in the household's order.
+        assertEquals(listOf("shared:settings", "main:settings"), service.writes)
+        assertEquals(sized(40), service.docs["shared:settings"]!!.second)
+        assertEquals(sized(40), service.docs["main:settings"]!!.second)
+        assertEquals(1L to sized(32), service.docs["alone:settings"])
+        service.writes.clear()
+        assertTrue(saveSetting(store, tv, "alone", mapOf("subFontSize" to JsonPrimitive(50)), list))
+        assertEquals(listOf("alone:settings"), service.writes)
+        assertEquals(sized(40), service.docs["main:settings"]!!.second)
+    }
+
+    @Test fun onlyTheProfileThatFailedIsTriedAgain() = runTest {
+        class Flaky(val fails: Map<String, Int>) : ProfileSettingsStore {
+            val asked = ArrayList<String>()
+            override fun read(syncId: String): JsonObject? = null
+            override suspend fun write(syncId: String, changes: Map<String, JsonElement?>): Boolean {
+                asked += syncId
+                return asked.count { it == syncId } > (fails[syncId] ?: 0)
+            }
+        }
+        val tv = TvSettings(FakePrefs())
+        val change = mapOf("cropMode" to JsonPrimitive("fill"))
+        val once = Flaky(mapOf("shared" to 1))
+        assertTrue(saveSetting(once, tv, "main", change, household()))
+        assertEquals(listOf("main", "shared", "shared"), once.asked)
+        // One that can't be reached at all doesn't turn the change down for the profile that made it.
+        assertTrue(saveSetting(Flaky(mapOf("shared" to 9)), tv, "main", change, household()))
+        assertFalse(saveSetting(Flaky(mapOf("main" to 9)), tv, "main", change, household()))
+    }
+
+    @Test fun aKeyStaysWithItsProfile() = runTest {
+        val (_, service, vault) = setup()
+        assertTrue(vault.writeSealedSetting("shared", "rdKey", "own"))
+        assertEquals(listOf("shared:vault"), service.writes)
+        assertNull(vault.sealedSetting("main", "rdKey"))
+    }
+
+    @Test fun theLinkIsReadFromTheRosterAndKept() {
+        assertEquals(listOf(true, true, false), household().map { it.settingsLinked })
+        assertEquals(household(), parseRoster(Parser.parseToJsonElement(encodeRoster(household()))))
+    }
 }

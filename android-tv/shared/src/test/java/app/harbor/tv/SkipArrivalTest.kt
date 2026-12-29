@@ -54,6 +54,15 @@ class SkipArrivalTest {
         assertEquals(listOf(intro), seen.last())
     }
 
+    /** The better one hangs: the weaker one's times wait their while, and no longer. */
+    @Test fun aHangingServiceHoldsTheOthersBackForSoLong() = runTest {
+        val got = lookUp("k", mutableMapOf(), 1_440_000, patienceMs = 8_000) {
+            mapOf(SkipSource.AniSkip to suspend { awaitCancellation() }, SkipSource.IntroDbApp to suspend { SourceAnswer(listOf(intro)) })
+        }.first { it.isNotEmpty() }
+        assertEquals(listOf(intro), got)
+        assertEquals(8_000L, currentTime)
+    }
+
     @Test fun eachArrivalIsPublished() = runTest {
         val second = CompletableDeferred<SourceAnswer>()
         val seen = lookUp("k", mutableMapOf(), episode) {

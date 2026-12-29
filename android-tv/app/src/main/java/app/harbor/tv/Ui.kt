@@ -348,13 +348,13 @@ private fun StreamRow(s: Stream, marks: List<String>, modifier: Modifier, onClic
  * `newCount`: episodes out since the show was last watched, counted in the corner as on the Mac.
  */
 @Composable
-internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, newCount: Int = 0, onClick: () -> Unit) {
+internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, newCount: Int = 0, still: String? = null, due: String? = null, onClick: () -> Unit) {
     val tt = imdbOf(item._id)
     WideTile(
-        picture = tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: Arts[item._id]?.background ?: item.poster,
+        picture = still ?: tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: Arts[item._id]?.background ?: item.poster,
         logo = logoOf(item._id),
         name = item.name, label = episodeLabel(item) ?: timeLeft(item), progress = item.progress,
-        badge = newCount.takeIf { it > 0 }?.let { "+$it" },
+        badge = due ?: newCount.takeIf { it > 0 }?.let { "+$it" },
         width = width, modifier = modifier, onFocus = onFocus, onClick = onClick,
     )
 }

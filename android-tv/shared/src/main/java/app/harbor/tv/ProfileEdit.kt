@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import app.harbor.core.base.tr
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -29,7 +30,7 @@ val DAILY_LIMITS: List<Int?> = listOf(null, 30, 60, 90, 120, 180)
 val KID_AGES: List<Int> = listOf(3, 5, 7, 9, 12)
 
 fun dailyLimitLabel(minutes: Int?): String = when (minutes) {
-    null -> "No limit"
+    null -> tr("No limit")
     60 -> "1 hour a day"
     90 -> "1½ hours a day"
     else -> if (minutes % 60 == 0) "${minutes / 60} hours a day" else "$minutes minutes a day"

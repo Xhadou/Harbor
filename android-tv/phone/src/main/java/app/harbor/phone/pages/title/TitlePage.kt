@@ -1,8 +1,244 @@
 package app.harbor.phone.pages.title
 
+import app.harbor.phone.look.bold
+import app.harbor.phone.look.medium
+import app.harbor.phone.look.semibold
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import app.harbor.phone.pages.Placeholder
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
+import app.harbor.core.base.Words
+import app.harbor.core.base.tr
+import app.harbor.core.titles.ReleaseDates
+import app.harbor.core.titles.TitleModel
+import app.harbor.core.titles.TitleScore
+import app.harbor.core.titles.TitleState
+import app.harbor.phone.base.LocalCardDesk
+import app.harbor.phone.base.LocalWay
+import app.harbor.phone.base.Page
+import app.harbor.phone.base.SagaRef
+import app.harbor.phone.look.ActLabel
+import app.harbor.phone.look.Banner
+import app.harbor.phone.look.CardSize
+import app.harbor.phone.look.LocalPageWidth
+import app.harbor.phone.look.MainButton
+import app.harbor.phone.look.MenuButton
+import app.harbor.phone.look.Nothing
+import app.harbor.phone.look.PosterCard
+import app.harbor.phone.look.Shelf
+import app.harbor.phone.look.ShelfWaiting
+import app.harbor.phone.look.Symbol
+import app.harbor.phone.look.Theme
+import app.harbor.phone.look.TitleMark
+import app.harbor.phone.look.Type
+import app.harbor.phone.look.backdrop
+import app.harbor.phone.look.logoArt
+import app.harbor.phone.look.press
+import app.harbor.phone.pages.BarAct
+import app.harbor.phone.pages.BarGroup
+import app.harbor.phone.pages.PageFrame
 import app.harbor.tv.Meta
 
 @Composable
-fun TitlePage(title: Meta, resume: String?) = Placeholder(title.name)
+fun TitlePage(title: Meta, resume: String?) {
+    val desk = LocalTitles.current
+    val way = LocalWay.current
+    val cards = LocalCardDesk.current
+    val scope = rememberCoroutineScope()
+    val model = remember(title.id, desk) { desk.title(scope, title, resume) }
+    val state = model?.state?.collectAsState()?.value ?: TitleState(title)
+    // Read again as the sources or the film are left: something may have been watched.
+    val covered = way.sources != null || way.film != null
+    LaunchedEffect(model, covered) {
+        if (model == null || covered) return@LaunchedEffect
+        if (model.state.value.arrived || model.state.value.place != null) model.refresh() else model.load()
+    }
+
+    val shown = state.meta
+    val failed = state.failed && !state.arrived
+    val width = LocalPageWidth.current
+    val art = shown.backdrop ?: title.backdrop
+    val tall = if (failed) 320.dp else if (art == null && state.arrived) 440.dp else min(600.dp, width * 1.32f)
+    PageFrame(
+        shown.name, art = true, until = tall - 210.dp,
+        end = {
+            if (!desk.kid && !failed && model != null) BarGroup {
+                BarAct("square.and.arrow.up", tr("Share")) { cards.share(shown) }
+                MenuButton({ moreItems(state, model, desk, cards, way) }, tr("More"), Modifier.size(50.dp, 48.dp)) { Symbol("ellipsis", size = 23.dp) }
+            }
+        },
+    ) {
+        if (state.refused) {
+            item("refused") { Nothing("eye.slash", tr("Couldn't load this title."), Modifier.padding(top = 120.dp)) }
+            return@PageFrame
+        }
+        item("top") {
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Hero(state, art, tall, failed, model)
+                if (!failed) Buttons(state, model)
+            }
+        }
+        if (failed) {
+            item("failed") { Nothing("wifi.exclamationmark", tr("Couldn't load this title."), Modifier.padding(top = 20.dp), action = tr("Try again")) { model?.start() } }
+            return@PageFrame
+        }
+        item("story") { Story(state) }
+        if (model != null && !state.isMovie) item("episodes") { EpisodesPart(model, state) }
+        item("cast") { CastPart(state) }
+        state.series?.let { series ->
+            item("series") {
+                Shelf(
+                    series.name, series.parts, { it.id },
+                    more = if (desk.kid) null else ({ way.open(Page.Saga(SagaRef(series.id, series.name, series.backdrop, series.parts.size))) }),
+                ) { _, m -> PosterCard(m, "series ${shown.id}", width = CardSize.poster(LocalPageWidth.current)) }
+            }
+        }
+        val related = state.extras?.related.orEmpty()
+        if (related.isNotEmpty()) item("related") {
+            Shelf(if (desk.kid) tr("More to explore") else tr("More like this"), related, { it.id }) { _, m -> PosterCard(m, "like ${shown.id}", width = CardSize.poster(LocalPageWidth.current)) }
+        }
+        item("details") { DetailsPart(state) }
+    }
+}
+
+@Composable
+private fun Hero(state: TitleState, art: String?, tall: androidx.compose.ui.unit.Dp, failed: Boolean, model: TitleModel?) {
+    val desk = LocalTitles.current
+    val way = LocalWay.current
+    val m = state.meta
+    Banner(art, tall) {
+        Column(
+            Modifier.align(Alignment.BottomCenter).padding(horizontal = Theme.inset).widthIn(max = 520.dp),
+            Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally,
+        ) {
+            val long = m.logoArt == null && m.name.length > 40
+            TitleMark(m, width = if (long) 290.dp else 270.dp, height = 100.dp, font = if (long) Type.title2.bold else Type.largeTitle.bold)
+            Text(facts(state), color = Color.White.copy(alpha = 0.72f), style = Type.subheadline.medium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (!failed) {
+                val today = desk.today()
+                val upcoming = state.isMovie && ReleaseDates.isUpcomingYear(m.releaseInfo, today) ||
+                    !state.isMovie && m.videos.isNotEmpty() && m.videos.all { v -> (ReleaseDates.days(v.released, today) ?: 0) > 0 }
+                val opening = state.opening
+                val act = MainAct.of(state.isMovie, opening?.episode, begun = state.resumeMs(opening?.episode?.id ?: m.id) != null, upcoming = upcoming)
+                // Which episode it is isn't known before the details are there.
+                val waits = model != null && !state.arrived && !state.isMovie
+                MainButton(act.words, symbol = act.symbol, busy = waits) { way.play(state, desk, opening?.episode, list = act.asks) }
+            }
+        }
+    }
+}
+
+private fun facts(state: TitleState): String {
+    val m = state.meta
+    val seasons = state.seasons.count { it > 0 }
+    val length = if (state.isMovie) m.runtime?.let(TitleLine::minutes) else if (seasons > 1) tr("{n} seasons", "n" to seasons) else null
+    return TitleLine.words(
+        if (state.isMovie) tr("Movie") else tr("TV show"), m.genres.map { Words.current.text(it) }, m.releaseInfo, length, state.extras?.rating,
+        if (state.isMovie && state.filmWatched) tr("Watched") else null,
+    )
+}
+
+/** Watchlist, Sources, Trailer and Download side by side. */
+@Composable
+private fun Buttons(state: TitleState, model: TitleModel?) {
+    val desk = LocalTitles.current
+    val way = LocalWay.current
+    val cards = LocalCardDesk.current
+    val m = state.meta
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+        if (!desk.kid) {
+            val saved = cards.isSaved(m)
+            ActLabel(if (saved) "checkmark" else "plus", tr("Watchlist"), Modifier.weight(1f).clearAndSetSemantics { contentDescription = if (saved) tr("Remove from watchlist") else tr("Add to watchlist") }) { cards.save(m, !saved) }
+        }
+        ActLabel("list.bullet", tr("Sources"), Modifier.weight(1f), enabled = state.arrived || state.isMovie) { way.play(state, desk, state.opening?.episode, list = true) }
+        val trailers = cards.trailers(m)
+        if (trailers?.isEmpty() != true) ActLabel("play.rectangle", tr("Trailer"), Modifier.weight(1f), busy = trailers == null && model != null) { cards.playTrailer(m) }
+        val episode = state.opening?.episode
+        if (desk.downloads(m, episode).isNotEmpty()) MenuButton({ desk.downloads(m, episode) }, tr("Download"), Modifier.weight(1f)) {
+            ActFace("arrow.down", tr("Download"))
+        }
+    }
+}
+
+/** An action as it looks, where the press is another's. */
+@Composable
+internal fun ActFace(symbol: String, words: String) = Column(Modifier.fillMaxWidth().height(56.dp), Arrangement.spacedBy(7.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+    Symbol(symbol, size = 24.dp)
+    Text(words, color = Theme.inkMuted, style = Type.caption, maxLines = 1)
+}
+
+@Composable
+private fun Story(state: TitleState) {
+    val desk = LocalTitles.current
+    val words = state.meta.description.orEmpty()
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (words.isNotBlank()) StoryPart(words) else if (!state.arrived && !state.isMovie) ShelfWaiting(null, height = 56.dp)
+        val scores = desk.scores(state)
+        if (scores.isNotEmpty()) ScoreLine(scores)
+    }
+}
+
+@Composable
+internal fun StoryPart(words: String) {
+    var whole by rememberSaveable(words) { mutableStateOf(false) }
+    var cut by remember(words) { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().press(enabled = cut || whole, to = 0.99f) { whole = !whole }.padding(horizontal = Theme.inset).animateContentSize(),
+        Arrangement.spacedBy(6.dp),
+    ) {
+        Text(words, color = Theme.ink.copy(alpha = 0.86f), style = Type.body, maxLines = if (whole) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis, onTextLayout = { if (!whole) cut = it.hasVisualOverflow })
+        if (cut || whole) Text(if (whole) tr("Show less") else tr("Show more"), color = Theme.inkMuted, style = Type.subheadline.semibold)
+    }
+}
+
+@Composable
+private fun ScoreLine(scores: List<TitleScore>) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(18.dp)) {
+        scores.forEachIndexed { i, s ->
+            val name = shown(s.source)
+            Row(Modifier.clearAndSetSemantics { contentDescription = "$name ${s.text}" }, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+                if (i == 0) Symbol("star.fill", size = 14.dp)
+                Text(s.text, style = Type.subheadline.semibold, maxLines = 1)
+                Text(name, color = Theme.inkMuted, style = Type.subheadline, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+internal fun shown(s: TitleScore.Source): String = when (s) {
+    TitleScore.Source.mal -> "MyAnimeList"
+    TitleScore.Source.imdb -> "IMDb"
+    TitleScore.Source.tmdb -> "TMDB"
+    TitleScore.Source.rt -> "Rotten Tomatoes"
+    TitleScore.Source.audience -> tr("Rotten Tomatoes Audience")
+    TitleScore.Source.letterboxd -> "Letterboxd"
+    TitleScore.Source.metacritic -> "Metacritic"
+    TitleScore.Source.trakt -> "Trakt"
+    TitleScore.Source.simkl -> "Simkl"
+    TitleScore.Source.mdblist -> "MDBList"
+}

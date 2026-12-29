@@ -99,12 +99,19 @@ internal fun applied(doc: JsonObject, changes: Map<String, JsonElement?>): JsonO
 }
 
 /**
- * A change made in Settings: saved to the profile, and this TV's own choice for it let go (one made
- * in the player, say), so the saved value is the one in use. False when it couldn't be saved.
+ * A change made in Settings: saved to the profile and to those it shares its settings with
+ * ([settingsSharers]), and this TV's own choice for it let go (one made in the player, say), so the
+ * saved value is the one in use. A profile it couldn't be saved for is tried once more, alone.
+ * False when it couldn't be saved for the profile that made it.
  */
-internal suspend fun saveSetting(store: ProfileSettingsStore, tv: TvSettings, profile: String, changes: Map<String, JsonElement?>): Boolean {
-    changes.keys.forEach { tv.followProfile(profile, it) }
-    return store.write(profile, changes)
+internal suspend fun saveSetting(
+    store: ProfileSettingsStore, tv: TvSettings, profile: String, changes: Map<String, JsonElement?>, among: List<TvProfile> = emptyList(),
+): Boolean {
+    val all = settingsSharers(among, profile)
+    all.forEach { id -> changes.keys.forEach { tv.followProfile(id, it) } }
+    val left = all.filterNot { store.write(it, changes) }.filterNot { store.write(it, changes) }
+    left.filter { it != profile }.forEach { _ -> android.util.Log.w("HarborTV", "settings not shared with a profile") }
+    return profile !in left
 }
 
 /**
