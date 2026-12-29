@@ -29,7 +29,7 @@ internal fun findItem(items: List<LibItem>, type: String, ids: List<String>): Li
 private fun sharesNumbers(id: String) = id.startsWith("tt") || id.startsWith("tmdb:")
 
 /** Whether the place an item holds is in this video: a film has one, an episode goes by its id or its number. */
-internal fun holdsPlaceIn(item: LibItem, title: String, videoId: String): Boolean {
+fun holdsPlaceIn(item: LibItem, title: String, videoId: String): Boolean {
     if (item.type == "movie") return true
     val saved = item.state?.video_id ?: return false
     if (saved == videoId) return true

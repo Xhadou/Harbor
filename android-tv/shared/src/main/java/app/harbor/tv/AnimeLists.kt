@@ -1,6 +1,7 @@
 package app.harbor.tv
 
 import android.content.SharedPreferences
+import app.harbor.shared.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex

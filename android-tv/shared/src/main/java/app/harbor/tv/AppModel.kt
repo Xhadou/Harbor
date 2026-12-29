@@ -81,7 +81,7 @@ enum class Place(val label: String, /** What the Mac calls it when locking it (l
 }
 
 /** Cinemeta's genres worth a row on Movies and Shows, in the order they are shown. */
-internal val PLACE_GENRES = listOf("Action", "Comedy", "Drama", "Thriller", "Sci-Fi", "Animation", "Crime", "Documentary")
+val PLACE_GENRES = listOf("Action", "Comedy", "Drama", "Thriller", "Sci-Fi", "Animation", "Crime", "Documentary")
 
 /** Cinemeta's genres, for when its manifest isn't among the profile's addons. */
 private val CINEMETA_GENRES = mapOf(

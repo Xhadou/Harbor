@@ -22,7 +22,7 @@ class SearchState internal constructor(
     var query by mutableStateOf("")
         private set
     /** Results for the query or the picked genre; null while there is neither. */
-    internal var results by mutableStateOf<Found?>(null)
+    var results by mutableStateOf<Found?>(null)
     var loading by mutableStateOf(false)
         private set
     var genre by mutableStateOf<String?>(null)

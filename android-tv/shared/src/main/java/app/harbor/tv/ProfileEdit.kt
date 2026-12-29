@@ -17,18 +17,18 @@ import kotlinx.serialization.json.jsonPrimitive
  */
 
 /** The Mac's profile colours (profiles.tsx PROFILE_COLORS), named for the TV. */
-internal val PROFILE_COLOURS = listOf(
+val PROFILE_COLOURS = listOf(
     "#7dd3fc" to "Sky", "#60a5fa" to "Blue", "#a78bfa" to "Violet", "#f472b6" to "Pink", "#fb7185" to "Rose",
     "#fb923c" to "Orange", "#fbbf24" to "Amber", "#a3e635" to "Lime", "#34d399" to "Green", "#22d3ee" to "Cyan",
 )
 
 /** A kid profile's daily limits, as the Mac offers them (kids-setup-panel.tsx). */
-internal val DAILY_LIMITS: List<Int?> = listOf(null, 30, 60, 90, 120, 180)
+val DAILY_LIMITS: List<Int?> = listOf(null, 30, 60, 90, 120, 180)
 
 /** The ages the Mac offers for a kid profile (kids-setup-panel.tsx). */
-internal val KID_AGES: List<Int> = listOf(3, 5, 7, 9, 12)
+val KID_AGES: List<Int> = listOf(3, 5, 7, 9, 12)
 
-internal fun dailyLimitLabel(minutes: Int?): String = when (minutes) {
+fun dailyLimitLabel(minutes: Int?): String = when (minutes) {
     null -> "No limit"
     60 -> "1 hour a day"
     90 -> "1½ hours a day"
@@ -39,7 +39,7 @@ internal fun dailyLimitLabel(minutes: Int?): String = when (minutes) {
 internal fun freeColour(taken: Collection<String>): String =
     PROFILE_COLOURS.map { it.first }.firstOrNull { it !in taken } ?: PROFILE_COLOURS[taken.size % PROFILE_COLOURS.size].first
 
-internal fun colourName(hex: String): String = PROFILE_COLOURS.firstOrNull { it.first.equals(hex, ignoreCase = true) }?.second ?: "Your own"
+fun colourName(hex: String): String = PROFILE_COLOURS.firstOrNull { it.first.equals(hex, ignoreCase = true) }?.second ?: "Your own"
 
 /** A new profile's id, in the Mac's shape (roster.ts `newSyncId`). */
 internal fun newSyncId(): String = "s_${java.util.UUID.randomUUID()}"
@@ -96,23 +96,23 @@ internal fun addProfile(value: JsonObject, syncId: String, name: String, colour:
     return JsonObject(value + ("profiles" to JsonArray(list + JsonObject(profile))))
 }
 
-internal fun renameProfile(value: JsonObject, syncId: String, name: String, now: Long): JsonObject? {
+fun renameProfile(value: JsonObject, syncId: String, name: String, now: Long): JsonObject? {
     val clean = cleanName(name) ?: return null
     return editOne(value, syncId, now) { mapOf("name" to JsonPrimitive(clean)) }
 }
 
 /** A colour of its own: the picture goes, and the profile shows its initial on the colour. */
-internal fun setProfileColour(value: JsonObject, syncId: String, colour: String, now: Long): JsonObject? =
+fun setProfileColour(value: JsonObject, syncId: String, colour: String, now: Long): JsonObject? =
     editOne(value, syncId, now) { mapOf("color" to JsonPrimitive(colour), "avatar" to JsonNull) }
 
 /** One of the pictures bundled with the apps ("/avatars/…" or "/kids/avatars/…"), the only kind every device can show. */
-internal fun setProfilePicture(value: JsonObject, syncId: String, avatar: String, now: Long): JsonObject? {
+fun setProfilePicture(value: JsonObject, syncId: String, avatar: String, now: Long): JsonObject? {
     if (!avatar.startsWith("/avatars/") && !avatar.startsWith("/kids/avatars/")) return null
     return editOne(value, syncId, now) { mapOf("avatar" to JsonPrimitive(avatar)) }
 }
 
 /** Kids on or off. Never the primary; a kid's age and limit are kept while it stays one. */
-internal fun setKid(value: JsonObject, syncId: String, on: Boolean, now: Long): JsonObject? = editOne(value, syncId, now) { p ->
+fun setKid(value: JsonObject, syncId: String, on: Boolean, now: Long): JsonObject? = editOne(value, syncId, now) { p ->
     if (p["isPrimary"]?.jsonPrimitive?.contentOrNull == "true") return@editOne null
     val kid = p["kid"] as? JsonObject
     when {
@@ -122,13 +122,13 @@ internal fun setKid(value: JsonObject, syncId: String, on: Boolean, now: Long): 
     }
 }
 
-internal fun setKidAge(value: JsonObject, syncId: String, age: Int, now: Long): JsonObject? = editOne(value, syncId, now) { p ->
+fun setKidAge(value: JsonObject, syncId: String, age: Int, now: Long): JsonObject? = editOne(value, syncId, now) { p ->
     val kid = p["kid"] as? JsonObject ?: return@editOne null
     mapOf("kid" to JsonObject(kid + ("age" to JsonPrimitive(age))))
 }
 
 /** A kid profile's daily limit in minutes; null for none. */
-internal fun setDailyLimit(value: JsonObject, syncId: String, minutes: Int?, now: Long): JsonObject? = editOne(value, syncId, now) { p ->
+fun setDailyLimit(value: JsonObject, syncId: String, minutes: Int?, now: Long): JsonObject? = editOne(value, syncId, now) { p ->
     val kid = p["kid"] as? JsonObject ?: return@editOne null
     val age = kid["age"]?.jsonPrimitive?.intOrNull ?: KID_AGE
     mapOf("kid" to JsonObject(kid + mapOf("age" to JsonPrimitive(age), "curfewMinutes" to (minutes?.let(::JsonPrimitive) ?: JsonNull))))

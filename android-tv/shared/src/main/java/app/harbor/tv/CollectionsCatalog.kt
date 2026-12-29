@@ -1,11 +1,11 @@
 package app.harbor.tv
 
 /** The Mac's curated collections (src/lib/collections-catalog.ts): a TMDB collection, its name, its categories. */
-internal class CatalogCollection(val id: Long, val name: String, val cats: List<String>)
+class CatalogCollection(val id: Long, val name: String, val cats: List<String>)
 
-internal val COLLECTION_CATEGORIES = listOf("Sagas", "Superheroes", "Action", "Adventure", "Sci-Fi", "Fantasy", "Animation", "Horror", "Comedy", "Crime")
+val COLLECTION_CATEGORIES = listOf("Sagas", "Superheroes", "Action", "Adventure", "Sci-Fi", "Fantasy", "Animation", "Horror", "Comedy", "Crime")
 
-internal val COLLECTIONS_CATALOG = listOf(
+val COLLECTIONS_CATALOG = listOf(
     CatalogCollection(10, "Star Wars", listOf("Sagas", "Sci-Fi")),
     CatalogCollection(1241, "Harry Potter", listOf("Sagas", "Fantasy")),
     CatalogCollection(119, "The Lord of the Rings", listOf("Sagas", "Fantasy")),

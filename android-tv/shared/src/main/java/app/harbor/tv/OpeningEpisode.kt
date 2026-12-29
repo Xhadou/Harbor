@@ -1,7 +1,7 @@
 package app.harbor.tv
 
 /** Where a show's page opens: the episode, and whether it is one to carry on with rather than start. */
-internal data class Opening(val episode: Video, val resume: Boolean)
+data class Opening(val episode: Video, val resume: Boolean)
 
 /** When it came or comes out, by its time or its day alone; 0 where nobody has said. */
 internal val Video.outAt: Long
@@ -20,7 +20,7 @@ private fun Video.out(now: Long): Boolean = outAt <= now
  * then the first unwatched one from the one `last` played on, then the first unwatched one there
  * is. Episodes not out yet are passed over; caught up, it stays on the last one played.
  */
-internal fun openingEpisode(
+fun openingEpisode(
     episodes: List<Video>, watched: Set<String>, asked: String?, place: LibItem?, last: LibItem?, now: Long,
 ): Opening? {
     if (episodes.isEmpty()) return null
@@ -38,6 +38,6 @@ internal fun openingEpisode(
 }
 
 /** Where a season's row starts: the episode the page opens on when it is in it, else its first unwatched one. */
-internal fun landingIn(season: List<Video>, start: Video?, watched: Set<String>, now: Long): Int =
+fun landingIn(season: List<Video>, start: Video?, watched: Set<String>, now: Long): Int =
     season.indexOfFirst { it.id == start?.id }.takeIf { it >= 0 }
         ?: season.indexOfFirst { it.key !in watched && it.out(now) }.coerceAtLeast(0)

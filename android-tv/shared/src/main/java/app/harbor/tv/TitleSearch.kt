@@ -29,7 +29,7 @@ internal class SearchSource(val kind: Kind, val ask: suspend () -> List<Meta>) {
 }
 
 /** A search's titles, or why there are none. More can be added at the ends of the rows, never between. */
-internal class Found(rows: List<Row>, /** Nothing found, and nobody answered: that isn't "no such title". */ val failed: Boolean = false) {
+class Found(rows: List<Row>, /** Nothing found, and nobody answered: that isn't "no such title". */ val failed: Boolean = false) {
     var rows by androidx.compose.runtime.mutableStateOf(rows)
 }
 

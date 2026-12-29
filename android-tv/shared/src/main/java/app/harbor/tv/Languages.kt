@@ -14,7 +14,7 @@ private val ThreeToTwo: Map<String, String> by lazy {
 }
 
 /** One key per language, whatever the source wrote: "eng", "en", "en-US" and "English" agree. */
-internal fun langKey(code: String?): String {
+fun langKey(code: String?): String {
     val c = code?.trim()?.lowercase()?.replace('_', '-').orEmpty()
     if (c.isEmpty() || c == "und" || c == "unknown") return "und"
     if (c == "pob" || c == "pt-br" || c == "ptbr" || c.contains("brazil")) return "pt-BR"
@@ -26,7 +26,7 @@ internal fun langKey(code: String?): String {
     return Locale.getISOLanguages().firstOrNull { Locale(it).getDisplayLanguage(Locale.ENGLISH).equals(c, true) } ?: c
 }
 
-internal fun langName(key: String): String = when (key) {
+fun langName(key: String): String = when (key) {
     "und" -> "Unknown language"
     "pt-BR" -> "Portuguese (Brazil)"
     "zh-TW" -> "Chinese (Traditional)"
@@ -35,10 +35,10 @@ internal fun langName(key: String): String = when (key) {
 }
 
 /** The languages that come first: the TV's own, then English. */
-internal fun preferredLangs(): List<String> = listOf(langKey(Locale.getDefault().language), "en").distinct()
+fun preferredLangs(): List<String> = listOf(langKey(Locale.getDefault().language), "en").distinct()
 
 /** The Mac's language names (subtitles/language.ts), which its lists hold. */
-internal val MAC_LANGUAGES = listOf(
+val MAC_LANGUAGES = listOf(
     "English", "Spanish", "Spanish (Latin America)", "French", "German", "Italian", "Japanese", "Korean", "Chinese", "Russian",
     "Portuguese", "Portuguese (Brazil)", "Arabic", "Hindi", "Thai", "Vietnamese", "Turkish", "Polish", "Dutch", "Swedish",
     "Norwegian", "Danish", "Finnish", "Hebrew", "Indonesian", "Czech", "Greek", "Hungarian", "Romanian", "Ukrainian",

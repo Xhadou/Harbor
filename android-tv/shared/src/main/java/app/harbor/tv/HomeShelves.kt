@@ -1,7 +1,7 @@
 package app.harbor.tv
 
-internal const val POPULAR_FILMS = "Popular movies"
-internal const val POPULAR_SHOWS = "Popular series"
+const val POPULAR_FILMS = "Popular movies"
+const val POPULAR_SHOWS = "Popular series"
 
 /**
  * Home's rows under Continue Watching. `films` and `shows` are null where they couldn't be read:

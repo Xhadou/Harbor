@@ -14,9 +14,9 @@ import androidx.media3.common.VideoSize
  */
 
 /** The Mac's speeds (speed-menu.tsx CURATED_SPEEDS). */
-internal val SPEEDS = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
+val SPEEDS = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
 
-internal fun speedLabel(s: Float): String = (if (s % 1f == 0f) "%.0f×" else if ((s * 10) % 1f == 0f) "%.1f×" else "%.2f×").format(java.util.Locale.ROOT, s)
+fun speedLabel(s: Float): String = (if (s % 1f == 0f) "%.0f×" else if ((s * 10) % 1f == 0f) "%.1f×" else "%.2f×").format(java.util.Locale.ROOT, s)
 
 /** How the picture fills the screen: the Mac's modes, with a forced shape where it has one. */
 enum class Fit(val key: String, val label: String, val aspect: Float? = null) {
@@ -36,7 +36,7 @@ enum class Fit(val key: String, val label: String, val aspect: Float? = null) {
  * Scales the video's frame from where Media3 fits it to where `fit` wants it. The frame is
  * laid out fitted (the video's own shape inside the screen), so every mode is one scale of it.
  */
-internal fun applyFit(screen: View, frame: View, fit: Fit, video: VideoSize) {
+fun applyFit(screen: View, frame: View, fit: Fit, video: VideoSize) {
     val w = screen.width.toFloat(); val h = screen.height.toFloat()
     val fw = frame.width.toFloat(); val fh = frame.height.toFloat()
     var sx = 1f; var sy = 1f

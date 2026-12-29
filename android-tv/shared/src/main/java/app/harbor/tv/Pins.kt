@@ -146,7 +146,7 @@ class PinGuard(private val prefs: SharedPreferences, private val now: () -> Long
 }
 
 /** "30 seconds", "2 minutes": how a wait is said. */
-internal fun waitText(ms: Long): String {
+fun waitText(ms: Long): String {
     val seconds = (ms + 999) / 1000
     if (seconds < 60) return if (seconds == 1L) "1 second" else "$seconds seconds"
     val minutes = (seconds + 59) / 60

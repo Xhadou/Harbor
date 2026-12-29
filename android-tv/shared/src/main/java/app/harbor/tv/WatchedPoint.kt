@@ -7,14 +7,14 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 
 /** The Mac's names for when something counts as watched, in percent; null in either is "not chosen". */
-internal const val ANIME_WATCHED = "animeWatchedThreshold"
-internal const val TITLES_WATCHED = "nonAnimeWatchedThreshold"
+const val ANIME_WATCHED = "animeWatchedThreshold"
+const val TITLES_WATCHED = "nonAnimeWatchedThreshold"
 
 /** The choices offered, in percent. */
-internal val WATCHED_POINTS = (50..100 step 5).toList()
+val WATCHED_POINTS = (50..100 step 5).toList()
 
 /** A synced value as the Mac reads it: a real number held within 50 to 100, anything else not chosen. */
-internal fun watchedPercent(v: JsonElement?): Double? =
+fun watchedPercent(v: JsonElement?): Double? =
     (v as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull?.takeIf { it.isFinite() }?.coerceIn(50.0, 100.0)
 
 /**

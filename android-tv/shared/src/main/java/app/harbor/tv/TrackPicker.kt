@@ -32,7 +32,7 @@ class TrackPrefs {
  * [remember] keeps a choice made in the panel for the show.
  */
 @androidx.annotation.OptIn(UnstableApi::class)
-internal class TrackPicker(
+class TrackPicker(
     private val player: ExoPlayer,
     private val prefs: TrackPrefs,
     private val videoId: String,
@@ -195,7 +195,7 @@ private fun mimeOf(url: String): String {
     }
 }
 
-internal fun codecName(mime: String?): String? = when (mime) {
+fun codecName(mime: String?): String? = when (mime) {
     MimeTypes.AUDIO_AAC -> "AAC"
     MimeTypes.AUDIO_AC3 -> "Dolby Digital"
     MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_E_AC3_JOC -> "Dolby Digital Plus"
@@ -209,7 +209,7 @@ internal fun codecName(mime: String?): String? = when (mime) {
     else -> null
 }
 
-internal fun channelsName(n: Int): String? = when {
+fun channelsName(n: Int): String? = when {
     n <= 0 -> null
     n == 1 -> "Mono"
     n == 2 -> "Stereo"

@@ -165,7 +165,7 @@ object Updates {
     }
 
     /**
-     * Hands the APK to Android's installer. The result comes back as an [ReleaseChannel.installAction] broadcast that
+     * Hands the APK to Android's installer. The result comes back as a [ReleaseChannel.installAction] broadcast that
      * AppModel listens for. Not an activity intent: on Android 9 the installer is still on top when it
      * answers, so an activity intent stacked a second MainActivity with a fresh model over the first.
      */

@@ -50,7 +50,7 @@ internal fun trailerBar(bars: List<Float>): Float? =
     bars.takeIf { it.size >= ENOUGH_FRAMES }?.sorted()?.let { it[(it.size - 1) / 2] }
 
 /** How far to enlarge a picture of [videoAspect] to lose a [bar] measured on 16:9 preview frames. */
-internal fun barZoom(bar: Float?, videoAspect: Float): Float {
+fun barZoom(bar: Float?, videoAspect: Float): Float {
     if (bar == null) return LETTERBOX_ZOOM
     // The preview frames pad a stream wider than theirs with bars the stream itself lacks.
     val padding = ((1f - (16f / 9f) / videoAspect) / 2f).coerceAtLeast(0f)

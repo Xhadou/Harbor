@@ -26,5 +26,5 @@ internal val HOME_ROWS: JsonObject = JsonObject(mapOf(
 ))
 
 /** What stands beside a row's name, as the Mac has it: nothing where the name says it already. */
-internal fun addonLabel(title: String, addon: String?): String? =
+fun addonLabel(title: String, addon: String?): String? =
     addon?.trim()?.takeIf { it.isNotEmpty() && !title.contains(it, ignoreCase = true) }

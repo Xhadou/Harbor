@@ -43,24 +43,24 @@ data class TrackDefaults(
 }
 
 /** The Mac's audio setting for "the title's own language" (audio-language.ts). */
-internal const val ORIGINAL = "Original"
+const val ORIGINAL = "Original"
 
 private fun macLangKey(name: String): String = if (name == ORIGINAL) ORIGINAL else langKey(name)
 
 /** What was last chosen for one show on this TV: language keys, or [OFF_KEY] for subtitles off. */
 data class ShowTracks(val text: String? = null, val audio: String? = null)
 
-internal const val OFF_KEY = "off"
+const val OFF_KEY = "off"
 
 /** The languages to look for, best first, and whether subtitles start off. */
-internal data class TrackPlan(val audio: List<String>, val text: List<String>, val textOff: Boolean)
+data class TrackPlan(val audio: List<String>, val text: List<String>, val textOff: Boolean)
 
 /**
  * As trackPreferences() and subsOffFor() on the Mac. Japanese is dropped for a title that isn't
  * anime (unless nothing else is left), and "Original" becomes the title's language: Japanese for
  * anime, otherwise left out when the language isn't known.
  */
-internal fun trackPlan(d: TrackDefaults, show: ShowTracks?, anime: Boolean, original: String? = null): TrackPlan {
+fun trackPlan(d: TrackDefaults, show: ShowTracks?, anime: Boolean, original: String? = null): TrackPlan {
     fun keepJa(langs: List<String>) = if (anime) langs else langs.filter { it != "ja" }.ifEmpty { langs }
     val originalKey = original?.let(::langKey)?.takeIf { it != "und" } ?: if (anime) "ja" else null
     val audioBase = keepJa(d.audioLangs.mapNotNull { if (it == ORIGINAL) originalKey else it }.distinct())
@@ -71,7 +71,7 @@ internal fun trackPlan(d: TrackDefaults, show: ShowTracks?, anime: Boolean, orig
 }
 
 /** Anime by its id or its genres, as the Mac tells (track-preferences.ts). */
-internal fun isAnime(id: String, genres: List<String>): Boolean =
+fun isAnime(id: String, genres: List<String>): Boolean =
     id.startsWith("kitsu:") || id.startsWith("mal:") || genres.any { it.equals("anime", true) }
 
 /**

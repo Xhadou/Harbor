@@ -24,14 +24,14 @@ data class TitleRatings(
 data class AnimeScores(val mal: String?, val imdb: String?)
 
 /** The scores on a title's first line, in the Mac's order. */
-internal data class HeadScores(val mal: String?, val imdb: String?, val rt: Int?)
+data class HeadScores(val mal: String?, val imdb: String?, val rt: Int?)
 
 /**
  * OMDb's IMDb score comes first. Without one, `listed`, the number the page's catalog gave,
  * stands where it is IMDb's (Cinemeta's); the anime catalog's (a `kitsu:` page) is not, so
  * that page takes the backup's instead.
  */
-internal fun headScores(id: String, listed: String?, anime: AnimeScores?, omdbImdb: String?, rt: Int?): HeadScores {
+fun headScores(id: String, listed: String?, anime: AnimeScores?, omdbImdb: String?, rt: Int?): HeadScores {
     val other = if (id.startsWith("kitsu:")) anime?.imdb else listed?.takeIf { it.isNotBlank() }
     return HeadScores(anime?.mal, omdbImdb ?: other, rt)
 }

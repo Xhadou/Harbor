@@ -69,7 +69,7 @@ data class SkipSettings(
 }
 
 /** The segment playing now; it ends a little early, as the Mac's does, so a skip never lands short. */
-internal fun activeSegment(segments: List<SkipSegment>, positionMs: Long): SkipSegment? =
+fun activeSegment(segments: List<SkipSegment>, positionMs: Long): SkipSegment? =
     segments.firstOrNull { positionMs >= it.startMs && positionMs < it.endMs - 750 }
 
 /** Where segments come from, best first. Only the file's own titled chapters are sure to fit it. */
@@ -136,7 +136,7 @@ private const val END_SLACK_MS = 5_000L
 internal fun runsToEnd(s: SkipSegment, durationMs: Long) = s.kind == SkipKind.Outro && durationMs > 0 && s.endMs >= durationMs - END_SLACK_MS
 
 /** Skipping credits goes on to the next episode only when nothing follows them; else it lands where they end. */
-internal fun skipsToNext(s: SkipSegment, durationMs: Long, hasNext: Boolean) = hasNext && runsToEnd(s, durationMs)
+fun skipsToNext(s: SkipSegment, durationMs: Long, hasNext: Boolean) = hasNext && runsToEnd(s, durationMs)
 
 /**
  * Within the video, 2 s to 6 min long, and credits only in its second half. Credits that run to
@@ -155,7 +155,7 @@ internal fun usableSegments(segments: List<SkipSegment>, durationMs: Long): List
 internal val SkipSegment.key get() = "${kind.name}:$startMs:$endMs"
 
 /** The segments auto-skipped in this playback. */
-internal class SkippedSegments {
+class SkippedSegments {
     private val keys = mutableSetOf<String>()
     private val undone = mutableListOf<SkipSegment>()
     /** True the first time only, and never for one the viewer went back to. */
@@ -169,17 +169,17 @@ internal class SkippedSegments {
 }
 
 /** How long "Undo skip" stays. */
-internal const val UNDO_SKIP_MS = 4_000L
+const val UNDO_SKIP_MS = 4_000L
 
 /** A skip that can be taken back: what was jumped, and where the viewer was. */
-internal data class SkipUndo(val segments: List<SkipSegment>, val backToMs: Long)
+data class SkipUndo(val segments: List<SkipSegment>, val backToMs: Long)
 
 /**
  * The undo after skipping [s] from [fromMs]. A skip that runs straight into the next one (a recap,
  * then the intro) while the last could still be taken back is one jump to the viewer, so its undo
  * goes back to before both.
  */
-internal fun undoAfter(s: SkipSegment, fromMs: Long, showing: SkipUndo?): SkipUndo =
+fun undoAfter(s: SkipSegment, fromMs: Long, showing: SkipUndo?): SkipUndo =
     if (showing != null && fromMs - showing.segments.last().endMs in 0..CHAINED_MS) SkipUndo(showing.segments + s, showing.backToMs)
     else SkipUndo(listOf(s), fromMs)
 
@@ -187,7 +187,7 @@ internal fun undoAfter(s: SkipSegment, fromMs: Long, showing: SkipUndo?): SkipUn
 private const val CHAINED_MS = 1_500L
 
 /** The button shows unless the kind is skipped by itself; seeking back into a skipped one brings it. */
-internal fun skipButtonWanted(s: SkipSegment, settings: SkipSettings, skipped: SkippedSegments) =
+fun skipButtonWanted(s: SkipSegment, settings: SkipSettings, skipped: SkippedSegments) =
     settings.showButton && (!settings.auto(s.kind) || s in skipped)
 
 /**
