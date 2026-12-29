@@ -69,6 +69,8 @@ data class LibState(
     val watched: String? = null,
     /** When an episode or the film was last played (ISO), for new episodes since then. */
     val lastWatched: String? = null,
+    /** How far the last playback got, also once the saved place was cleared. */
+    val timeWatched: Long = 0,
 )
 
 @Serializable
@@ -81,6 +83,8 @@ data class LibItem(
     val temp: Boolean = false,
     val _mtime: String = "",
     val state: LibState? = null,
+    /** Continue Watching has gone on to this episode: it is one to start, not a place that was saved. */
+    @kotlinx.serialization.Transient val upNext: Boolean = false,
 ) {
     /** Watched share, 0..1, for the progress line under a card. */
     val progress: Float
@@ -807,14 +811,11 @@ object Stremio {
     }
 }
 
-// java.time needs API 26; minSdk is 24.
 private fun isoFormat(pattern: String) =
     java.text.SimpleDateFormat(pattern, java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
 
-fun isoMs(s: String): Long =
-    runCatching { isoFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").parse(s)!!.time }
-        .recoverCatching { isoFormat("yyyy-MM-dd'T'HH:mm:ss'Z'").parse(s)!!.time }
-        .getOrDefault(0L)
+/** 0 when it isn't a time. Read for every episode of every show followed, so without making a format each time. */
+fun isoMs(s: String): Long = runCatching { java.time.Instant.parse(s).toEpochMilli() }.getOrDefault(0L)
 
 fun isoOf(ms: Long): String = isoFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").format(java.util.Date(ms))
 

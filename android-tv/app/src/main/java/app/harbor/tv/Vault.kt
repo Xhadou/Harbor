@@ -365,9 +365,9 @@ class Vault(
         )
     }
 
-    /** The profile's own Continue Watching (local-cw.ts entries), newest first, without finished or dismissed ones. */
-    fun privateContinue(syncId: String, point: (String) -> Double?): List<LibItem> =
-        privateContinueOf(open(syncId, "sealed.watching"), point) { open(syncId, "sealed.watched") }
+    /** The profile's own Continue Watching (local-cw.ts entries), newest first, without dismissed ones, or finished ones but for a show's episode where `finished` asks for it. */
+    fun privateContinue(syncId: String, finished: Boolean = false, point: (String) -> Double?): List<LibItem> =
+        privateContinueOf(open(syncId, "sealed.watching"), point, finished) { open(syncId, "sealed.watched") }
 
     /** Where the profile last was in each title it keeps to itself, finished ones too. */
     fun privatePlaces(syncId: String): List<LibItem> = privatePlacesOf(open(syncId, "sealed.watching"))
