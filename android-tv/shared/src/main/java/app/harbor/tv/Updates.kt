@@ -59,7 +59,7 @@ internal fun afterInstall(host: AppHost, status: Int, allowed: Boolean, said: St
 
 /** Each app is released on the fork under tags of its own ([ReleaseChannel]), so none picks up another's. */
 object Updates {
-    private const val API = "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=30"
+    internal const val API = "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=100"
     private val VERSION = Regex("^(\\d+)\\.(\\d+)\\.(\\d+)")
 
     fun currentVersion(context: Context): String =
@@ -74,26 +74,30 @@ object Updates {
 
     /** The app's newest release above [current], or null. Parsed off the main thread. */
     suspend fun latest(channel: ReleaseChannel, current: String): TvRelease? {
-        val now = parts(current) ?: return null
+        parts(current) ?: return null
         val body = Net.get(API)
-        return withContext(Dispatchers.Default) {
-            Parser.parseToJsonElement(body).jsonArray.mapNotNull { el ->
-                val o = el.jsonObject
-                if (o["draft"]?.jsonPrimitive?.booleanOrNull == true || o["prerelease"]?.jsonPrimitive?.booleanOrNull == true) return@mapNotNull null
-                val tag = o["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
-                val version = channel.tag.matchEntire(tag)?.groupValues?.drop(1)?.map { it.toInt() } ?: return@mapNotNull null
-                if (!newer(version, now)) return@mapNotNull null
-                val apk = o["assets"]?.jsonArray?.map { it.jsonObject }
-                    ?.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull?.let(channel.asset::matches) == true } ?: return@mapNotNull null
-                val url = apk["browser_download_url"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
-                version to TvRelease(
-                    version = version.joinToString("."),
-                    notes = notes(o["body"]?.jsonPrimitive?.contentOrNull.orEmpty()),
-                    apkUrl = url,
-                    apkBytes = apk["size"]?.jsonPrimitive?.longOrNull ?: 0L,
-                )
-            }.maxWithOrNull { a, b -> if (newer(a.first, b.first)) 1 else if (newer(b.first, a.first)) -1 else 0 }?.second
-        }
+        return withContext(Dispatchers.Default) { newest(channel, current, body) }
+    }
+
+    /** The same of a list already fetched, where the other apps' releases stand between ours. */
+    internal fun newest(channel: ReleaseChannel, current: String, body: String): TvRelease? {
+        val now = parts(current) ?: return null
+        return Parser.parseToJsonElement(body).jsonArray.mapNotNull { el ->
+            val o = el.jsonObject
+            if (o["draft"]?.jsonPrimitive?.booleanOrNull == true || o["prerelease"]?.jsonPrimitive?.booleanOrNull == true) return@mapNotNull null
+            val tag = o["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            val version = channel.tag.matchEntire(tag)?.groupValues?.drop(1)?.map { it.toInt() } ?: return@mapNotNull null
+            if (!newer(version, now)) return@mapNotNull null
+            val apk = o["assets"]?.jsonArray?.map { it.jsonObject }
+                ?.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull?.let(channel.asset::matches) == true } ?: return@mapNotNull null
+            val url = apk["browser_download_url"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            version to TvRelease(
+                version = version.joinToString("."),
+                notes = notes(o["body"]?.jsonPrimitive?.contentOrNull.orEmpty()),
+                apkUrl = url,
+                apkBytes = apk["size"]?.jsonPrimitive?.longOrNull ?: 0L,
+            )
+        }.maxWithOrNull { a, b -> if (newer(a.first, b.first)) 1 else if (newer(b.first, a.first)) -1 else 0 }?.second
     }
 
     /** Up to three bullet points from the release body, read from across the room. */
