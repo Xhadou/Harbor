@@ -14,7 +14,7 @@ struct TvSheet: View {
         let now = desk.step ?? last
         ScrollView {
             ZStack { step(now).transition(.opacity) }
-                .frame(maxWidth: 420).padding(.horizontal, 28).padding(.top, 36).padding(.bottom, 20).frame(maxWidth: .infinity)
+                .multilineTextAlignment(.center).frame(maxWidth: 420).padding(.horizontal, 28).padding(.top, 36).padding(.bottom, 8).frame(maxWidth: .infinity)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = max(height, $0) }
         }
         .defaultScrollAnchor(.center, for: .alignment).scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
@@ -38,7 +38,7 @@ struct TvSheet: View {
         case .failed(let why):
             VStack(spacing: 28) {
                 Label { Text(TvDesk.words(why)).font(.headline) } icon: { Image(systemName: why == .unreachable ? "wifi.slash" : "tv.slash").font(.largeTitle).foregroundStyle(Theme.inkMuted) }
-                    .labelStyle(Stacked()).multilineTextAlignment(.center)
+                    .labelStyle(Stacked())
                 VStack(spacing: 4) {
                     switch why {
                     case .foreign, .ended: MainButton(tr("Scan another code"), go: desk.scanAnother)
@@ -54,14 +54,14 @@ struct TvSheet: View {
     private func waits(_ words: String) -> some View {
         VStack(spacing: 18) {
             ProgressView().controlSize(.large)
-            Text(words).font(.headline).multilineTextAlignment(.center)
+            Text(words).font(.headline)
         }
         .accessibilityElement(children: .combine)
     }
 
     private func asks(_ ask: TvAsk, _ name: String, _ brings: Bool) -> some View {
         VStack(spacing: 22) {
-            Text(tr("Set up this TV?")).font(.title2.bold()).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+            Text(tr("Set up this TV?")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
             VStack(spacing: 10) {
                 Label(ask.device, systemImage: "tv").font(.subheadline.weight(.medium)).foregroundStyle(Theme.inkMuted).lineLimit(2)
                 Text(ask.code.shown).font(.largeTitle.bold().monospaced()).speechSpellsOutCharacters().lineLimit(1).minimumScaleFactor(0.4).environment(\.layoutDirection, .leftToRight)
@@ -76,7 +76,6 @@ struct TvSheet: View {
                 }
                 .font(.subheadline).foregroundStyle(Theme.inkMuted)
             }
-            .multilineTextAlignment(.center)
             VStack(spacing: 4) {
                 MainButton(tr("Set up"), go: desk.agree)
                 Button(tr("common.cancel"), action: desk.close).buttonStyle(QuietWords())

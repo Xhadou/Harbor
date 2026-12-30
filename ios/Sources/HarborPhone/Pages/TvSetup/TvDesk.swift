@@ -250,21 +250,22 @@ final class TvDesk {
 /// The camera's page and the sheet, over whatever is open: the app, or Settings while that lies over it.
 struct TvLayer: ViewModifier {
     let app: AppModel
-    /// Something else that is open shows them instead.
-    var when = true
+    /// Of the two only the one in front shows them.
+    let when: Bool
     @State private var desk = TvDesk.shared
 
     private struct Moment: Equatable { let held: UUID?, stand: TvDesk.Stand }
 
     func body(content: Content) -> some View {
         content
-            .fullScreenCover(isPresented: Binding { when && desk.scans } set: { if !$0 { desk.close() } }) {
-                TvScanPage().sheet(isPresented: sheet(true)) { TvSheet().environment(app) }.environment(app)
+            .fullScreenCover(isPresented: shown { desk.scans }) {
+                TvScanPage().sheet(isPresented: shown { desk.scans && desk.step != nil }) { TvSheet().environment(app) }.environment(app)
             }
-            .sheet(isPresented: sheet(false)) { TvSheet().environment(app) }
+            .sheet(isPresented: shown { !desk.scans && desk.step != nil }) { TvSheet().environment(app) }
     }
 
-    private func sheet(_ camera: Bool) -> Binding<Bool> { Binding { when && desk.scans == camera && desk.step != nil } set: { if !$0 { desk.close() } } }
+    /// Whoever pulls it down closes all of it. What was taken down here says so as well, a while later: that closes nothing.
+    private func shown(_ now: @escaping () -> Bool) -> Binding<Bool> { Binding { when && now() } set: { if !$0, when, now() { desk.close() } } }
 
     /// Once, on the app itself: what waits goes on when somebody is in.
     struct Goes: ViewModifier {

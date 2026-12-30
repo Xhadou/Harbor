@@ -67,7 +67,7 @@ struct SettingsLayer: ViewModifier {
     func body(content: Content) -> some View {
         let front = SettingsWay.front(app)
         content
-            .sheet(isPresented: Binding { front != nil } set: { if !$0 { door.asked(nil, app, way) } }, onDismiss: { door.forget(app) }) { SettingsSheet().modifier(ShowsRecoveryKey(app: app)).modifier(TvLayer(app: app)).environment(app).says(app) }
+            .sheet(isPresented: Binding { front != nil } set: { if !$0 { door.asked(nil, app, way) } }, onDismiss: { door.forget(app) }) { SettingsSheet().modifier(ShowsRecoveryKey(app: app)).modifier(TvLayer(app: app, when: front != nil)).environment(app).says(app) }
             .onChange(of: way.settings, initial: true) { _, now in if now != nil || SettingsWay.front(app) == .settings { door.asked(now, app, way) } }
             .onChange(of: front) { _, now in door.turned(now, app, way) }
     }
