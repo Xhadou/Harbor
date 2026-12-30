@@ -7,6 +7,7 @@ import app.harbor.core.streams.ParsedStream
 import app.harbor.core.streams.string
 import app.harbor.core.streams.text
 import app.harbor.core.streams.bool
+import app.harbor.core.usage.Meter
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import java.util.Locale
@@ -127,6 +128,10 @@ data class DownloadItem(
     val owner: String? = null,
     /** Only while something is still to come. */
     val brought: Brought? = null,
+    /** It was begun without being picked: one episode of a season. It holds to the limits; a press on it makes it the person's own. */
+    val auto: Boolean = false,
+    /** When its owner was first seen to have watched it. */
+    val watchedAt: Long? = null,
 ) {
     @Serializable
     enum class Status { downloading, paused, done, error, canceled, interrupted }
@@ -136,6 +141,12 @@ data class DownloadItem(
     val active: Boolean get() = status == Status.downloading || status == Status.paused
     val ratio: Double get() = if (status == Status.done) 1.0 else total?.let { if (it > 0) minOf(1.0, received.toDouble() / it) else 0.0 } ?: 0.0
     val bytes: Long get() = total ?: received
+    /** What lies on the phone of it. */
+    val here: Long get() = if (status == Status.done) bytes else received
+    /** What it takes, or will. */
+    val room: Long get() = if (status == Status.downloading) maxOf(received, total ?: source.size?.toLong() ?: 0) else here
+    /** What its bytes are counted for. */
+    val use: Meter.Use get() = Meter.Use(titleId, name, poster, owner, release?.resolution)
 
     /** As it stands when Harbor starts: nothing runs any more, and what was paused can go on only where its source can be asked for again. */
     val afterRestart: DownloadItem

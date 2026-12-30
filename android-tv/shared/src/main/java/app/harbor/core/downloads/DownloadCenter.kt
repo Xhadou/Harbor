@@ -43,6 +43,9 @@ interface DownloadHost {
     /** The title's sources asked afresh with its owner's addons and services. */
     suspend fun sources(item: DownloadItem): List<AddonStream>
 
+    /** Whether one that began by itself fits under the viewer's limit for all downloads. `used`: what the others take. */
+    fun fits(item: DownloadItem, used: Long): Boolean = true
+
     /** The file the player has open, if it is one of this phone's. */
     val playing: String? get() = null
 
@@ -108,6 +111,10 @@ class DownloadCenter(
     private val left = MutableStateFlow(emptySet<String>())
     /** Under way, but nothing comes until the app is opened (`NeedsApp`). */
     val waiting: StateFlow<Set<String>> = left.asStateFlow()
+
+    private val roomless = MutableStateFlow(emptySet<String>())
+    /** Under way, but they began by themselves and the viewer's limit for downloads is reached. */
+    val held: StateFlow<Set<String>> = roomless.asStateFlow()
 
     private val running = HashMap<String, Job>()
     private val headers = HashMap<String, Map<String, String>>()
@@ -182,7 +189,7 @@ class DownloadCenter(
 
     // Starting
 
-    fun add(title: Meta, video: Video?, videoId: String, source: ParsedStream, label: String? = null): String? {
+    fun add(title: Meta, video: Video?, videoId: String, source: ParsedStream, label: String? = null, auto: Boolean = false): String? {
         var from = DownloadSource.of(source.stream)
         if (source.cached.values.any { it } || source.inLibrary.values.any { it }) from = from.copy(held = true)
         val who = host.owner
@@ -202,7 +209,7 @@ class DownloadCenter(
             id = UUID.randomUUID().toString(), titleId = title.id, type = title.type, name = title.name, videoId = videoId, source = from, path = file,
             startedAt = now(), poster = title.poster, background = title.background, logo = title.logo, releaseInfo = title.releaseInfo, genres = title.genres,
             season = season, episode = episode, episodeName = video?.label, thumbnail = video?.thumbnail, label = said,
-            release = ReleaseMark.of(source), owner = who,
+            release = ReleaseMark.of(source), owner = who, auto = auto,
         )
         if (from.needsHeaders) headers[d.id] = DownloadSource.headers(source.stream)
         list.update { listOf(d) + it }
@@ -230,6 +237,7 @@ class DownloadCenter(
                 run(id)
             } finally {
                 running.remove(id)
+                roomless.update { it - id }
                 rates.update { it - id }
             }
         }
@@ -248,7 +256,7 @@ class DownloadCenter(
         if (url != null && DownloadName.isInPieces(url)) throw FetchTrouble.Pieces()
         val size = d.source.size
         if (size != null && !fits(size.toLong(), besides = d.id)) throw FetchTrouble.NoRoom()
-        return true
+        return awaitsRoom(d.id)
     }
 
     private suspend fun run(id: String) {
@@ -300,7 +308,25 @@ class DownloadCenter(
             return
         }
         if (!goes(id)) return
-        follow(id, host.fetcher.start(FetchRequest(id, from.first, d.path, from.second, d.brought)), from.first)
+        follow(id, host.fetcher.start(FetchRequest(id, from.first, d.path, from.second, d.brought, d.use, d.auto)), from.first)
+        // It was longer than had been said.
+        if (id in roomless.value && goes(id) && awaitsRoom(id)) fetch(id, get(id) ?: return)
+    }
+
+    private fun hasRoom(id: String): Boolean {
+        val d = get(id) ?: return true
+        return !d.auto || host.fits(d, list.value.filter { it.id != id && it.id !in roomless.value }.sumOf { it.room })
+    }
+
+    /** False where it isn't wanted any more. */
+    private suspend fun awaitsRoom(id: String): Boolean {
+        while (!hasRoom(id)) {
+            roomless.update { it + id }
+            delay(1_000)
+            if (!goes(id)) return false
+        }
+        roomless.update { it - id }
+        return true
     }
 
     private suspend fun follow(id: String, steps: Flow<FetchStep>, link: String? = null) {
@@ -314,6 +340,7 @@ class DownloadCenter(
                     markAt = now()
                     // Written down before the first byte is: a part is never taken for another file's.
                     change(id) { it.copy(received = step.resumed, total = step.total ?: it.total, brought = link?.let { l -> Brought(l, step.total, step.tag) } ?: it.brought) }
+                    if (!hasRoom(id)) { roomless.update { it + id }; host.fetcher.pause(id) }
                 }
                 is FetchStep.Received -> {
                     val at = now()
@@ -368,11 +395,16 @@ class DownloadCenter(
         goOn(id) { it.retry }
     }
 
+    /** Watched, or not any more, by the profile whose it is. */
+    fun watched(ids: Set<String>, at: Long?) = ids.forEach { id -> change(id) { it.copy(watchedAt = at) } }
+
     private fun goOn(id: String, allowed: (Can) -> Boolean): Job = scope.launch {
         // The writer before has to have let go of the file.
         running[id]?.join()
         val d = get(id) ?: return@launch
-        if (allowed(can(d))) begin(id)
+        if (!allowed(can(d))) return@launch
+        change(id) { it.copy(auto = false) }
+        begin(id)
     }
 
     fun cancel(id: String) {

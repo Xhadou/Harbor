@@ -124,6 +124,75 @@ class DownloadTest {
         first.coroutineContext[kotlinx.coroutines.Job]!!.cancel()
     }
 
+    @Test fun whatBeganByItselfWaitsForRoomUnderTheLimit() = runTest {
+        var limit = 1_500_000L
+        val fetcher = Fake()
+        val host = object : DownloadHost by Host(fetcher) {
+            override fun fits(item: DownloadItem, used: Long) = used + item.room <= limit
+        }
+        val center = DownloadCenter(host, this)
+        fun add(id: String, auto: Boolean) = center.add(film.copy(id = id), null, id, source("https://h.example/$id/Film.mkv"), auto = auto)!!
+        fetcher.answer = { _, _ -> flow { emit(FetchStep.Started(0, 1_000_000)); emit(FetchStep.Finished(1_000_000)) } }
+        val first = add("tt1", auto = true)
+        advanceTimeBy(100)
+        val second = add("tt2", auto = true)
+        val byHand = add("tt3", auto = false)
+        advanceTimeBy(5_000)
+        assertEquals(setOf(second), center.held.value)
+        assertEquals("what was picked is never held back", setOf(first, byHand), center.items().filter { it.status == DownloadItem.Status.done }.mapTo(HashSet()) { it.id })
+        assertEquals(2, fetcher.asked.size)
+        limit = 3_000_000
+        advanceUntilIdle()
+        assertTrue(center.held.value.isEmpty())
+        assertTrue(center.items().all { it.status == DownloadItem.Status.done })
+    }
+
+    @Test fun oneThatIsLongerThanItsSourceSaidGoesBackToWaiting() = runTest {
+        var limit = 1_500_000L
+        val fetcher = Fake()
+        val stop = CompletableDeferred<Unit>()
+        val host = object : DownloadHost by Host() {
+            override val fetcher = object : FetchesFiles by fetcher { override fun pause(id: String) { stop.complete(Unit) } }
+            override fun fits(item: DownloadItem, used: Long) = used + item.room <= limit
+        }
+        fetcher.answer = { _, n -> flow { emit(FetchStep.Started(0, 2_000_000)); if (n == 1) { stop.await(); emit(FetchStep.Cancelled(0)) } else emit(FetchStep.Finished(2_000_000)) } }
+        val center = DownloadCenter(host, this)
+        val id = center.add(film, null, "tt1", source(size = null), auto = true)!!
+        advanceTimeBy(5_000)
+        assertEquals(setOf(id), center.held.value)
+        assertEquals(DownloadItem.Status.downloading, center.items().single().status)
+        limit = 3_000_000
+        advanceUntilIdle()
+        assertEquals(DownloadItem.Status.done, center.items().single().status)
+    }
+
+    @Test fun aPressMakesItThePersonsOwn() = runTest {
+        val host = Host()
+        host.fetcher.answer = { _, n -> flow { emit(FetchStep.Started(0, 100)); if (n == 1) emit(FetchStep.Cancelled(10)) else emit(FetchStep.Finished(100)) } }
+        val center = DownloadCenter(object : DownloadHost by host { override fun fits(item: DownloadItem, used: Long) = !item.auto || item.received == 0L }, this)
+        val id = center.add(film, null, "tt1", source(), auto = true)!!
+        advanceTimeBy(100)
+        center.pause(id)
+        advanceUntilIdle()
+        assertTrue(center.items().single().auto)
+        center.resume(id)
+        advanceUntilIdle()
+        assertTrue(!center.items().single().auto)
+        assertEquals(DownloadItem.Status.done, center.items().single().status)
+    }
+
+    @Test fun watchedIsNotedAndKept() = runTest {
+        val host = Host()
+        val center = DownloadCenter(host, this)
+        val id = center.add(film, null, "tt1", source())!!
+        advanceUntilIdle()
+        center.watched(setOf(id), 7)
+        advanceUntilIdle()
+        assertEquals(7L, host.place.kept().single().watchedAt)
+        center.watched(setOf(id), null)
+        assertNull(center.items().single().watchedAt)
+    }
+
     @Test fun whatAHeaderCantHoldIsLeftOut() {
         val hints = kotlinx.serialization.json.Json.parseToJsonElement("""{"request":{"Referer":"https://a.example/","X-Bad":"a\r\nHost: b","":"x","X-ü":"y"}}""")
         val s = AddonStream("x", "Addon", url = "https://h.example/f.mkv", behaviorHints = AddonStream.BehaviorHints(proxyHeaders = hints as kotlinx.serialization.json.JsonObject))
