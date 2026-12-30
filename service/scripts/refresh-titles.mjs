@@ -12,6 +12,8 @@ const PAGES = Number(process.env.PAGES ?? 4);
 const AT_ONCE = 20;
 /** Enough votes to be more than a name. */
 const VOTES = { movie: 100, series: 30 };
+/** More for the list of every show, which daily dramas known in one country would lead. */
+const VOTES_ON_TOP = 100;
 /** Talk shows, news, soaps and reality lead TMDB's popularity among shows, and drown the rest. */
 const NOT_ON_TOP = "10763,10764,10766,10767";
 const today = new Date().toISOString().slice(0, 10);
@@ -67,7 +69,7 @@ async function numbers(kind, rule) {
     ...by,
     include_adult: "false",
     sort_by: "popularity.desc",
-    "vote_count.gte": String(VOTES[kind]),
+    "vote_count.gte": String(rule ? VOTES[kind] : VOTES_ON_TOP),
     [film ? "primary_release_date.lte" : "first_air_date.lte"]: today,
   };
   const found = await Promise.all(

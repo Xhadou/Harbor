@@ -64,6 +64,9 @@ const show = (id, tvdb, more = {}) => ({
 });
 const seen = [];
 let broken = null;
+/** Calls whose connection is dropped, and how often each. */
+let dropped = null;
+const drops = new Map();
 function tmdb(path, q) {
   if (broken?.test(path)) return [500, {}];
   let m;
@@ -160,13 +163,18 @@ const stub = createServer((req, res) => {
   seen.push(req.url.slice(1));
   req.resume();
   const path = rest?.replace(/^\/(3|v4)(?=\/)/, "");
+  if (dropped?.path.test(path) && (drops.get(path) ?? 0) < dropped.times) {
+    drops.set(path, (drops.get(path) ?? 0) + 1);
+    return req.socket.destroy();
+  }
   const [status, body] =
     host === "api.themoviedb.org"
       ? tmdb(path, url.searchParams)
       : host === "api4.thetvdb.com"
         ? tvdb(path, url.searchParams)
         : [404, {}];
-  res.writeHead(status, { "Content-Type": "application/json" });
+  // Every call on its own connection: the runtime repeats one by itself when it finds a used one dead.
+  res.writeHead(status, { "Content-Type": "application/json", Connection: "close" });
   res.end(JSON.stringify(body));
 });
 await new Promise((go) => stub.listen(PORT, "127.0.0.1", go));
@@ -286,6 +294,23 @@ ok(
   r.body?.metas?.[0]?.releaseInfo === "2020" && same(r.body.metas[0].genres, ["Sci-Fi"]),
   r.body?.metas?.[0],
 );
+
+dropped = { path: /external_ids$/, times: 1 };
+r = await get("/titles/catalog/movie/top/search=dropped.json");
+ok(
+  "a connection dropped once doesn't spoil a search",
+  r.status === 200 && r.body.metas.length === 2 && drops.size === 3,
+  r,
+);
+dropped = { path: /external_ids$/, times: 99 };
+drops.clear();
+r = await get("/titles/catalog/movie/top/search=gone.json");
+ok(
+  "one that keeps dropping is an error, tried no more than twice",
+  r.status === 502 && Math.max(...drops.values()) === 2,
+  { r, drops: [...drops] },
+);
+dropped = null;
 
 // ------------------------------------------------------------------ a title
 r = await get("/titles/meta/movie/tt1000004.json");
