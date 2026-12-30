@@ -2873,6 +2873,9 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return continueWatching.filter { it.anime == (kind == ContinueKind.Anime) }
     }
 
+    /** Home has neither rows nor anything to go on with; anime under way may stand on its own page. */
+    val homeBare: Boolean get() = rows.isEmpty() && continueWatching(ContinueKind.Titles).isEmpty()
+
     /** What the episodes on these cards are called, by the show's id, where its page says. */
     suspend fun episodeNames(items: List<LibItem>): Map<String, String> {
         val shows = items.filter { it.type != "movie" }
@@ -2994,7 +2997,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             kotlinx.coroutines.delay(1_500)
             if (!continueReady) return@collectLatest
             val locked = kid || pinned
-            host.publishContinue(if (locked) emptyList() else list)
+            host.publishContinue(if (locked) emptyList() else list.outBy(System.currentTimeMillis()))
         }
     }
 

@@ -1,6 +1,7 @@
 package app.harbor.tv
 
 import android.app.Application
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -60,9 +61,11 @@ class AppModelWatchingTest {
 
     private lateinit var model: AppModel
 
+    private val host = FakeHost(prefs = prefs)
+
     private fun open(stremio: Boolean = true) {
         if (stremio) prefs.map["authKey"] = "key"
-        model = AppModel(Application(), FakeHost(prefs = prefs))
+        model = AppModel(Application(), host)
         model.profiles = roster
         model.profileSettings = settings
     }
@@ -186,6 +189,38 @@ class AppModelWatchingTest {
         model.saveProgress(play("tt1"), hour * 95 / 100, hour)
         model.continueWatching = listOf(elsewhere("tt1", "tt1", "movie", 600_000))
         assertEquals(600_000, model.placeIn(play("tt1")))
+    }
+
+    // ---- Home
+
+    @Test fun animeUnderWayAloneLeavesHomeBare() {
+        open(stremio = false)
+        model.active = roster[0]
+        assertTrue(model.homeBare)
+        val anime = LibItem("kitsu:1", "A", "series", state = LibState(timeOffset = 5_000, duration = hour), anime = true)
+        model.continueWatching = listOf(anime)
+        assertTrue("it stands on the Anime page", model.homeBare)
+        settings.doc = together("animeOnlyInAnimeRoom" to JsonPrimitive(false))
+        assertEquals(false, model.homeBare)
+        settings.doc = together()
+        model.continueWatching = listOf(anime, elsewhere("tt1", "tt1", "movie", 5_000))
+        assertEquals(false, model.homeBare)
+    }
+
+    @Test fun theDevicesHomeScreenShowsOnlyWhatPlays() {
+        open(stremio = false)
+        model.active = roster[0]
+        AppModel::class.java.getDeclaredMethod("setContinueReady", Boolean::class.javaPrimitiveType).apply { isAccessible = true }.invoke(model, true)
+        fun waits(id: String, airs: String?) = LibItem(id, "A", "series", upNext = true, airs = airs)
+        model.continueWatching = listOf(
+            waits("tt1", null), waits("tt2", "2099-01-01T00:00:00.000Z"), waits("tt3", ""), waits("tt4", "2020-01-01T00:00:00.000Z"), elsewhere("tt5", "tt5", "movie", 5_000),
+        )
+        main.scheduler.runCurrent()
+        Snapshot.sendApplyNotifications()
+        main.scheduler.advanceTimeBy(2_000)
+        main.scheduler.runCurrent()
+        assertEquals(listOf("tt1", "tt4", "tt5"), host.published.last().map { it._id })
+        assertEquals("the row itself keeps them", 5, model.continueWatching.size)
     }
 
     // ---- told elsewhere
