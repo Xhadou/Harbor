@@ -1,5 +1,8 @@
 package app.harbor.core.playback
 
+import app.harbor.core.usage.Meter
+import app.harbor.core.usage.UsageBook
+import app.harbor.core.usage.counted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -42,7 +45,7 @@ class FilmFile(private val channel: FileChannel) : FilmBytes, Closeable {
  * A film on the network, in parts, over connections that stay open: a new one for each picture would take several
  * times as long as the picture itself. What goes wrong is told without the film's address.
  */
-class FilmReach private constructor(private val url: HttpUrl, headers: Map<String, String>, agent: String, connections: Int) : FilmBytes, Closeable {
+class FilmReach private constructor(private val url: HttpUrl, headers: Map<String, String>, agent: String, connections: Int, private val label: Meter.Label?) : FilmBytes, Closeable {
     class Refused(val status: Int) : IOException("refused with $status")
 
     private val headers = Headers.Builder().apply {
@@ -53,11 +56,12 @@ class FilmReach private constructor(private val url: HttpUrl, headers: Map<Strin
     private val pool = ConnectionPool(connections, 30, TimeUnit.SECONDS)
     private val client = OkHttpClient.Builder().connectionPool(pool)
         .dispatcher(Dispatcher().apply { maxRequests = connections; maxRequestsPerHost = connections })
-        .connectTimeout(12, TimeUnit.SECONDS).readTimeout(12, TimeUnit.SECONDS).callTimeout(40, TimeUnit.SECONDS).build()
+        .connectTimeout(12, TimeUnit.SECONDS).readTimeout(12, TimeUnit.SECONDS).callTimeout(40, TimeUnit.SECONDS).counted(UsageBook.Kind.other).build()
     /** Where the address led to: asked for again, it would be led there each time. */
     @Volatile private var settled: HttpUrl? = null
     /** How long the film is, from the first answer: not every server minds being asked for more than there is. */
-    @Volatile private var length: Long? = null
+    @Volatile var length: Long? = null
+        private set
     @Volatile private var over = false
 
     /** Ends what is on its way; nothing is read after. */
@@ -86,7 +90,7 @@ class FilmReach private constructor(private val url: HttpUrl, headers: Map<Strin
         val own = at.host == url.host && at.port == url.port && at.scheme == url.scheme
         // A sign-in is for the server it was given for: led elsewhere, OkHttp leaves it out as well.
         val told = if (own) headers else headers.newBuilder().removeAll("Authorization").build()
-        val call = client.newCall(Request.Builder().url(at).headers(told).header("Range", "bytes=$from-${from + count - 1}").build())
+        val call = client.newCall(Request.Builder().url(at).headers(told).header("Range", "bytes=$from-${from + count - 1}").tag(Meter.Label::class.java, label).build())
         return suspendCancellableCoroutine { c ->
             c.invokeOnCancellation { call.cancel() }
             try {
@@ -113,9 +117,9 @@ class FilmReach private constructor(private val url: HttpUrl, headers: Map<Strin
     companion object {
         private val OWN = setOf("range", "accept-encoding", "connection", "host")
 
-        /** [connections]: how many it keeps open, and reads over, at once. Null where the address is no server's. */
-        fun of(address: String, headers: Map<String, String>, agent: String, connections: Int = 6): FilmReach? =
-            address.toHttpUrlOrNull()?.let { FilmReach(it, headers, agent, connections) }
+        /** [connections]: how many it keeps open, and reads over, at once. [label]: what it is counted as. Null where the address is no server's. */
+        fun of(address: String, headers: Map<String, String>, agent: String, connections: Int = 6, label: Meter.Label? = null): FilmReach? =
+            address.toHttpUrlOrNull()?.let { FilmReach(it, headers, agent, connections, label) }
     }
 }
 

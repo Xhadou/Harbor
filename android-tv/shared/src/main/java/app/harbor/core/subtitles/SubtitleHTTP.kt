@@ -1,6 +1,8 @@
 package app.harbor.core.subtitles
 
 import app.harbor.core.streams.JS
+import app.harbor.core.usage.UsageBook
+import app.harbor.core.usage.counted
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
@@ -134,7 +136,7 @@ class OkHttpSubtitleHTTP(private val standIn: String? = null) : SubtitleHTTP {
     }
 
     private companion object {
-        val base = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build()
+        val base = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).counted(UsageBook.Kind.film).build()
     }
 }
 
