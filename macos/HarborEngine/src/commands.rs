@@ -113,6 +113,7 @@ async fn torrents(app: &AppHandle, method: &str, args: &str) -> Result<Value, St
             ok(torrent_engine_stats(info_hash, file_idx).await?)
         }
         "torrent_engine_list" => ok(torrent_engine_list()),
+        "torrent_engine_traffic" => ok(torrent_engine_traffic()),
         "torrent_engine_pause" => {
             take!(args => info_hash: String);
             ok(settled(torrent_engine_pause(info_hash).await)?)

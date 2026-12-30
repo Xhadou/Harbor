@@ -16,6 +16,7 @@ use std::time::Duration;
 
 use librqbit::api::TorrentIdOrHash;
 use librqbit::dht::Dht;
+use librqbit::traffic::TrafficBook;
 use librqbit::{
     AddTorrent, AddTorrentOptions, AddTorrentResponse, ManagedTorrent, PeerConnectionOptions,
     Session,
@@ -324,6 +325,13 @@ pub struct TorrentEngineStats {
     state: String,
 }
 
+/// What the torrents received and sent since the program started. Every session counts here, so
+/// pausing, removing and restarting lose nothing.
+fn traffic_book() -> Arc<TrafficBook> {
+    static BOOK: OnceLock<Arc<TrafficBook>> = OnceLock::new();
+    BOOK.get_or_init(Default::default).clone()
+}
+
 #[cfg(target_os = "android")]
 async fn new_session(
     dir: &std::path::Path,
@@ -336,6 +344,7 @@ async fn new_session(
     let mut options =
         crate::p2p_android::session_options(dir, full, dht, persist_dht, trackers::as_url_set());
     options.cancellation_token = Some(cancellation);
+    options.traffic = Some(traffic_book());
     let session = Session::new_with_opts(dir.to_path_buf(), options)
         .await
         .map_err(|e| format!("{e:#}"))?;
@@ -356,6 +365,7 @@ async fn new_session(
         dir.to_path_buf(),
         SessionOptions {
             cancellation_token: Some(cancellation),
+            traffic: Some(traffic_book()),
             fastresume: true,
             persistence: Some(SessionPersistenceConfig::Json {
                 folder: Some(dir.to_path_buf()),
@@ -709,6 +719,28 @@ pub fn torrent_engine_status() -> EngineStatusDto {
         dht_tier,
         dht_nodes,
     }
+}
+
+#[derive(Serialize)]
+pub struct TorrentTraffic {
+    #[serde(rename = "infoHash")]
+    info_hash: String,
+    received: u64,
+    sent: u64,
+}
+
+/// Bytes of each torrent since the program started. The numbers never go down.
+#[crate::host::command]
+pub fn torrent_engine_traffic() -> Vec<TorrentTraffic> {
+    traffic_book()
+        .totals()
+        .into_iter()
+        .map(|(hash, received, sent)| TorrentTraffic {
+            info_hash: format!("{hash:?}"),
+            received,
+            sent,
+        })
+        .collect()
 }
 
 fn merge_trackers(trackers: Vec<String>) -> Vec<String> {
