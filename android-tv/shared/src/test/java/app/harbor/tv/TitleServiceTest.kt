@@ -77,6 +77,28 @@ class TitleServiceTest {
         }
     }
 
+    @Test fun withCinemetaSilentTooItIsTheConnection() = runTest {
+        answer = { throw IOException("offline") }
+        val left = runCatching { titles.ask<JsonObject>("catalog/movie/top.json") { throw IOException("offline") } }
+        assertTrue(left.exceptionOrNull() is IOException)
+        assertNull(titles.ask<JsonObject?>("catalog/movie/top.json") { null })
+        assertFalse(titles.resting)
+        answer = { Answer(200, """{"metas":[{"id":"tt1"}]}""") }
+        assertTrue("asked again at once", asks("catalog/movie/top.json"))
+    }
+
+    @Test fun aCardsScoreAsksCinemetaFirst() = runTest {
+        val path = "meta/movie/tt1.json"
+        answer = { Answer(200, """{"meta":{"id":"tt1"}}""") }
+        assertEquals(fromCinemeta, titles.ask(path, TitleService.First.Cinemeta) { fromCinemeta })
+        assertTrue("the service has one question less", own.isEmpty())
+        assertTrue("meta" in titles.ask<JsonObject>(path, TitleService.First.Cinemeta) { throw IOException("away") })
+        assertEquals(1, own.size)
+        answer = { Answer(503, "") }
+        assertEquals("away", runCatching { titles.ask<JsonObject>(path, TitleService.First.Cinemeta) { throw IOException("away") } }.exceptionOrNull()?.message)
+        assertFalse(titles.resting)
+    }
+
     @Test fun moreThanFiveSecondsIsTooLong() = runTest {
         answer = { CompletableDeferred<Answer>().await() }
         val asked = async { asks("catalog/movie/top.json") }

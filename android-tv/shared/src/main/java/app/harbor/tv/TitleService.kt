@@ -20,21 +20,46 @@ class TitleService(
 ) {
     @Volatile private var restsUntil = Long.MIN_VALUE
 
-    /** The service didn't answer a moment ago: it is left alone for a while. */
+    /** The service failed a moment ago: it is left alone for a while. */
     val resting: Boolean get() = now() < restsUntil
+
+    /** Who is asked first; the other one where that fails. */
+    enum class First { Harbor, Cinemeta }
+
+    private sealed interface Heard {
+        class Said(val document: JsonObject) : Heard
+        data object Nothing : Heard
+        data object Failed : Heard
+    }
 
     /**
      * The document at one of Cinemeta's paths ("catalog/movie/top.json"). [cinemeta] reads the
      * same from the address it is given, and its failures are the caller's.
      */
-    suspend fun <T : JsonObject?> ask(path: String, cinemeta: suspend (url: String) -> T): T {
-        @Suppress("UNCHECKED_CAST")
-        return own(path) as T? ?: cinemeta("${Stremio.CINEMETA}/$path")
+    @Suppress("UNCHECKED_CAST")
+    suspend fun <T : JsonObject?> ask(path: String, first: First = First.Harbor, cinemeta: suspend (url: String) -> T): T {
+        val theirs = "${Stremio.CINEMETA}/$path"
+        if (resting || !SERVED.matches(path)) return cinemeta(theirs)
+        if (first == First.Cinemeta) {
+            val found = try {
+                Result.success(cinemeta(theirs))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+            if (found.getOrNull() != null) return found.getOrThrow()
+            return (hear(path) as? Heard.Said)?.document as T? ?: found.getOrThrow()
+        }
+        val heard = hear(path)
+        if (heard is Heard.Said) return heard.document as T
+        val found = cinemeta(theirs)
+        // With Cinemeta silent too it is this device's connection, and says nothing of the service.
+        if (heard == Heard.Failed && found != null) restsUntil = now() + REST_MS
+        return found
     }
 
-    /** What the service has; null where Cinemeta is to be asked. */
-    private suspend fun own(path: String): JsonObject? {
-        if (resting || !SERVED.matches(path)) return null
+    private suspend fun hear(path: String): Heard {
         val answer = try {
             withTimeoutOrNull(PATIENCE_MS) { fetch.get("$base/$path") }
         } catch (e: CancellationException) {
@@ -42,15 +67,12 @@ class TitleService(
         } catch (_: Exception) {
             null
         }
-        if (answer?.status != 200) {
-            restsUntil = now() + REST_MS
-            return null
-        }
-        val said = answer.json as? JsonObject ?: return null
-        if (path.startsWith("meta/")) return said.takeIf { it["meta"] is JsonObject }
-        val list = said["metas"] as? JsonArray ?: return null
+        if (answer?.status != 200) return Heard.Failed
+        val said = answer.json as? JsonObject ?: return Heard.Failed
+        if (path.startsWith("meta/")) return if (said["meta"] is JsonObject) Heard.Said(said) else Heard.Nothing
+        val list = said["metas"] as? JsonArray ?: return Heard.Nothing
         // Nothing on a later page is the end of the list.
-        return said.takeIf { list.isNotEmpty() || LATER.containsMatchIn(path) }
+        return if (list.isNotEmpty() || LATER.containsMatchIn(path)) Heard.Said(said) else Heard.Nothing
     }
 
     companion object {

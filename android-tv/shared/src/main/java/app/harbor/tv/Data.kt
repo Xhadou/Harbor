@@ -853,7 +853,15 @@ object Stremio {
 
     /** One of the lists Harbor asks for by itself ("top", "top/genre=Drama&skip=50"): its own service's, else Cinemeta's. */
     suspend fun titles(type: String, id: String): List<Meta> = withContext(Dispatchers.Default) {
-        metasOf(TitleService.shared.ask("catalog/$type/$id.json", ::document), type, null)
+        metasOf(TitleService.shared.ask("catalog/$type/$id.json", cinemeta = ::document), type, null)
+    }
+
+    /**
+     * IMDb's score of one card. A page of cards asks once for each, and what the service can answer in a day is
+     * shared with signing in and syncing: Cinemeta comes first here.
+     */
+    suspend fun cardScore(type: String, imdb: String): Double? = withContext(Dispatchers.Default) {
+        metaOf(TitleService.shared.ask("meta/$type/$imdb.json", TitleService.First.Cinemeta, cinemeta = ::document)["meta"])?.imdbRating?.toDoubleOrNull()?.takeIf { it > 0 }
     }
 
     private suspend fun document(url: String): JsonObject = Parser.parseToJsonElement(Net.get(url, ADDON_MOST)).jsonObject
@@ -872,7 +880,7 @@ object Stremio {
             try {
                 // Some addons answer an empty page for a title they don't know: the next one may.
                 val path = "meta/$type/$id.json"
-                val said = if (base == CINEMETA && !strict) TitleService.shared.ask(path, ::document) else document(addonUrl(base, path))
+                val said = if (base == CINEMETA && !strict) TitleService.shared.ask(path, cinemeta = ::document) else document(addonUrl(base, path))
                 val m = metaOf(said["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
                     ?: throw NoDetails()
                 return@withContext m.copy(id = m.id.ifEmpty { id }, type = m.type.ifEmpty { type }, origin = originOf(base))
