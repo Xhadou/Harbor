@@ -23,21 +23,23 @@ export function GroupLanding({
         <h2 className="harbor-settings-label">{t(group.section)}</h2>
       </div>
       <div className="harbor-settings-group">
-        {group.children.filter((id) => !kid || openToKid(id)).map((id) => (
-          <SRow
-            key={id}
-            title={t(meta[id].label)}
-            description={t(meta[id].sub)}
-            onClick={() => onOpen(id)}
-            trailing={
-              <ChevronRight
-                size={20}
-                strokeWidth={2.2}
-                className="shrink-0 text-ink-subtle rtl:-scale-x-100"
-              />
-            }
-          />
-        ))}
+        {group.children
+          .filter((id) => !kid || openToKid(id))
+          .map((id) => (
+            <SRow
+              key={id}
+              title={t(meta[id].label)}
+              description={t(meta[id].sub)}
+              onClick={() => onOpen(id)}
+              trailing={
+                <ChevronRight
+                  size={20}
+                  strokeWidth={2.2}
+                  className="shrink-0 text-ink-subtle rtl:-scale-x-100"
+                />
+              }
+            />
+          ))}
       </div>
     </section>
   );

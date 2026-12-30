@@ -160,10 +160,7 @@ export function titlesOf(
     let fetched = 0;
     for (const line of lines) {
       if (line.quality)
-        qualities.set(
-          line.quality,
-          (qualities.get(line.quality) ?? 0) + line.received + line.sent,
-        );
+        qualities.set(line.quality, (qualities.get(line.quality) ?? 0) + line.received + line.sent);
       if (line.kind !== "film") continue;
       seconds += line.seconds;
       fetched += line.received;

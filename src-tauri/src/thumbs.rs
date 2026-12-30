@@ -1179,10 +1179,15 @@ fn count_reading(url: String, writer_tx: mpsc::WeakSender<Value>, pending: Pendi
             let Some(writer_tx) = writer_tx.upgrade() else {
                 return;
             };
-            let speed = ipc_request(&writer_tx, &pending, 1, json!(["get_property", "cache-speed"]))
-                .await
-                .ok()
-                .and_then(|value| value.as_i64());
+            let speed = ipc_request(
+                &writer_tx,
+                &pending,
+                1,
+                json!(["get_property", "cache-speed"]),
+            )
+            .await
+            .ok()
+            .and_then(|value| value.as_i64());
             reading.tick(|| Some((url.clone(), speed.unwrap_or(0))));
         }
     });

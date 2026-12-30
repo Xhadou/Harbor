@@ -84,8 +84,7 @@ function Storage() {
     .map((item) => `${item.id}:${item.watchedAt ?? ""}`)
     .join();
   const films = useMemo(
-    () =>
-      savedFilms().map((film) => ({ ...film, bytes: sizes?.files.get(film.id) ?? film.bytes })),
+    () => savedFilms().map((film) => ({ ...film, bytes: sizes?.files.get(film.id) ?? film.bytes })),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a running download's progress is no change here
     [finished, sizes],
   );
@@ -211,7 +210,9 @@ function Storage() {
             name={t("Storage")}
             total={sizes ? size(total) : ""}
             size={size}
-            under={sizes?.free != null ? t("{size} still free", { size: size(sizes.free) }) : undefined}
+            under={
+              sizes?.free != null ? t("{size} still free", { size: size(sizes.free) }) : undefined
+            }
           />
           <div className="flex flex-col gap-3">
             <div className="harbor-settings-group" role="group" aria-label={t("Clear")}>

@@ -748,7 +748,10 @@ async fn harbor_fetch_inner(
         let used = crate::usage::meter(crate::usage::Kind::Other, current_url.as_str());
         used.gave(
             current_url.as_str().len()
-                + headers.iter().map(|(k, v)| k.len() + v.len() + 4).sum::<usize>()
+                + headers
+                    .iter()
+                    .map(|(k, v)| k.len() + v.len() + 4)
+                    .sum::<usize>()
                 + body.as_ref().map_or(0, Vec::len),
         );
 
@@ -1342,7 +1345,10 @@ mod tests {
         let mut packer = flate2::write::GzEncoder::new(Vec::new(), Default::default());
         packer.write_all(&[0; 100_000]).unwrap();
         let packed = packer.finish().unwrap();
-        assert_eq!(super::unpack(packed.clone(), 100_000).unwrap().len(), 100_000);
+        assert_eq!(
+            super::unpack(packed.clone(), 100_000).unwrap().len(),
+            100_000
+        );
         assert_eq!(
             super::unpack(packed, 99_999).unwrap_err().kind(),
             std::io::ErrorKind::FileTooLarge

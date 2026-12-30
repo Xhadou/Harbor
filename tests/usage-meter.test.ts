@@ -279,11 +279,17 @@ test("an answer is passed on as it was, and tells how much of it was read", asyn
   Object.defineProperty(plain, "url", { value: "https://a.example/x" });
   let came = 0;
   const answer = counted(plain, (bytes) => (came += bytes));
-  assert.deepEqual([answer.status, answer.url, answer.headers.get("x-a")], [201, "https://a.example/x", "1"]);
+  assert.deepEqual(
+    [answer.status, answer.url, answer.headers.get("x-a")],
+    [201, "https://a.example/x", "1"],
+  );
   const copy = answer.clone();
   assert.equal(copy.url, "https://a.example/x");
   assert.deepEqual([await answer.text(), await copy.text()], ["twelve bytes", "twelve bytes"]);
   assert.equal(came, 12);
   const empty = new Response(null, { status: 204 });
-  assert.equal(counted(empty, () => {}), empty);
+  assert.equal(
+    counted(empty, () => {}),
+    empty,
+  );
 });
