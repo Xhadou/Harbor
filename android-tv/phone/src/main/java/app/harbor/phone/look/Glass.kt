@@ -30,6 +30,7 @@ private val fill = Color(0.13f, 0.13f, 0.14f, 0.86f)
 private val shade = Color.Black.copy(alpha = 0.22f)
 /** Haze leaves small glass nearly clear: a heading under the bar would be read through its names. */
 private val frost = OpticalSizeValue.Fixed(16.dp)
+private val through = OpticalSizeValue.Fixed(1f)
 
 /**
  * A control's glass, over what [Behind] put behind it. Real glass from Android 13, a blur on 12 (Haze
@@ -39,7 +40,7 @@ private val frost = OpticalSizeValue.Fixed(16.dp)
 fun Modifier.glass(shape: RoundedCornerShape, tint: Color = shade): Modifier {
     val behind = LocalBehind.current
     if (behind == null || Build.VERSION.SDK_INT < 31) return clip(shape).background(fill)
-    val style = remember(shape, tint) { GlassStyle.regular.then { shape(shape); tint(tint); optics { copy(blurRadius = frost) } } }
+    val style = remember(shape, tint) { GlassStyle.regular.then { shape(shape); tint(tint); optics { copy(blurRadius = frost, depth = through) } } }
     return hazeGlass(input = HazeInput.Sources(behind), style = style).clip(shape)
 }
 
