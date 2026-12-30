@@ -53,23 +53,30 @@ internal fun DetailsPart(state: TitleState) {
     val facts by produceState<TitleFacts?>(null, state.meta.id, state.arrived) { value = desk.facts(state.meta) }
     val awards by produceState(emptyList<TitleAward>(), state.meta.id, state.arrived) { value = desk.awards(state.meta) }
     val comments = remember(state.meta.id, state.arrived) { if (desk.kid) null else desk.comments(scope, state.meta, null) }
+    val anime = rememberAnime(state)
+    val places = rememberPlaces(state)
+    val animeAwards = rememberAnimeAwards(state, anime)
     var talking by remember { mutableStateOf<CommentsModel?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(Theme.rows)) {
-        val services = facts?.services.orEmpty().filter { it.link != null }
+        // An anime's are Kitsu's, which knows the services for it.
+        val services = (anime?.services?.ifEmpty { null } ?: facts?.services).orEmpty().filter { it.link != null }
         if (services.isNotEmpty() && !desk.kid) WatchOn(services)
-        if (awards.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (awards.isNotEmpty() || animeAwards.isNotEmpty() || places.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ShelfHead(tr("Awards & Recognition"))
+            AnimeAwardRows(animeAwards)
             awards.forEach { a ->
                 MoreRow(a.shorthand, TitleLine.joined(count(a.wins, "Win", "Wins"), count(a.nominations, "Nomination", "Nominations"), a.years), Modifier.padding(horizontal = Theme.inset)) { desk.openAward(a) }
             }
+            PlaceRows(places)
         }
         if (comments != null) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ShelfHead(tr("Comments"))
             MoreRow(tr("Trakt Comments"), null, Modifier.padding(horizontal = Theme.inset)) { talking = comments }
         }
         val f = facts
-        if (f != null && (f.credits.isNotEmpty() || f.lines.isNotEmpty())) Facts(f)
+        val names = anime?.names(state.meta.name).orEmpty()
+        if (f != null && (f.credits.isNotEmpty() || f.lines.isNotEmpty()) || names.isNotEmpty()) Facts(f, names)
         if (!desk.kid && f == null && state.arrived && state.extras?.cast.orEmpty().all { it.id == null }) {
             Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one."), Modifier.padding(horizontal = Theme.inset), Theme.inkSubtle, style = Type.footnote)
         }
@@ -107,13 +114,13 @@ private fun WatchOn(services: List<TitleFacts.Service>) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Facts(f: TitleFacts) {
+private fun Facts(f: TitleFacts?, names: List<Pair<String, String>>) {
     val desk = LocalTitles.current
     val way = LocalWay.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ShelfHead(tr("Details"))
         Column(Modifier.padding(horizontal = Theme.inset), Arrangement.spacedBy(14.dp)) {
-            f.credits.forEach { c ->
+            f?.credits.orEmpty().forEach { c ->
                 Fact(Words.current.text(c.label)) {
                     c.people.forEachIndexed { i, p ->
                         val words = if (i < c.people.lastIndex) "${p.name}, " else p.name
@@ -122,7 +129,7 @@ private fun Facts(f: TitleFacts) {
                     }
                 }
             }
-            f.lines.forEach { l ->
+            f?.lines.orEmpty().forEach { l ->
                 val links = (l.value as? TitleFacts.Value.Links)?.links
                 if (links != null) Fact(Words.current.text(l.label)) {
                     links.forEachIndexed { i, link ->
@@ -130,6 +137,7 @@ private fun Facts(f: TitleFacts) {
                     }
                 } else said(l.value)?.let { words -> Fact(Words.current.text(l.label)) { Word(words, null) } }
             }
+            names.forEach { (label, words) -> Fact(Words.current.text(label)) { Word(words, null) } }
         }
     }
 }
