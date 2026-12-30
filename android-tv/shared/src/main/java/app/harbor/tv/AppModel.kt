@@ -233,6 +233,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
      *  a grown-up types it and hands over the remote. Without a PIN there is nothing to lock with. */
     private val locked: Boolean get() = active?.let { it.lockedTabs.isNotEmpty() && pins.has(it.syncId) && unlockedFor != it.syncId } == true
 
+    /** For a way into Settings other than the sidebar's: whether the PIN is still to be asked, and that it was given. */
+    val settingsLocked: Boolean get() = locked
+    fun unlockSettings() { unlockedFor = active?.syncId }
+
     /** Whether the sidebar offers the place. */
     fun shown(p: Place): Boolean = !(locked && p.lockKey in active?.lockedTabs.orEmpty())
 
