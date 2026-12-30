@@ -151,7 +151,7 @@ const episode = (s, n, aired) => ({
 function tvdb(path, q) {
   if (path === "/login") return [200, { data: { token: "t" } }];
   if (path.includes("/extended"))
-    return [200, { data: { airsTime: "21:00", originalCountry: "usa" } }];
+    return [200, { data: { airsTime: "21:00", originalCountry: "usa", averageRuntime: 47 } }];
   if (path.startsWith("/series/108/"))
     return q.get("page") === "1"
       ? [500, {}]
@@ -365,7 +365,7 @@ const s = r.body?.meta ?? {};
 ok(
   "a show's page",
   s.releaseInfo === "2008–2013" &&
-    s.runtime === "49 min" &&
+    s.runtime === "47 min" &&
     same(s.genres, ["Sci-Fi", "Fantasy"]) &&
     same(s.writer, ["Vince"]),
   r,
