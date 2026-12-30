@@ -137,4 +137,15 @@ class SettingsRowsTest {
         assertTrue(hits.any { it.row.id == "autoSkipIntro" && it.page.id == "playback" })
         assertTrue(catalog.hits(setOf("addons")).none { it.page.id == "addons" })
     }
+
+    /** One page slides out while the next slides in, and two that are kept under one name can't both be there. */
+    @Test fun `no two pages are kept under one name`() {
+        val stops = listOf(
+            Stop.Own {}, Stop.Own {}, Stop.Profile("a"), Stop.Profile("b"), Stop.Page("a"), Stop.Page("b"), Stop.Pick("a"), Stop.Pick("b"),
+            Stop.Order("a"), Stop.Key("a"), Stop.Key("b"), Stop.Guide("a"), Stop.Licence("a"), Stop.Licence("b"), Stop.HomeLanguages, Stop.Adult, Stop.Credits,
+        )
+        assertEquals(stops.size, stops.map { it.key }.toSet().size)
+        for (s in stops) assertEquals(s.key, s.key)
+        assertEquals(Stop.Profile("a").key, Stop.Profile("a").key)
+    }
 }
