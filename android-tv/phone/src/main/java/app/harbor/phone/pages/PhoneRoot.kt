@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -53,6 +54,7 @@ import app.harbor.phone.pages.start.WhoPage
 import app.harbor.tv.AppModel
 import app.harbor.tv.Screen
 import app.harbor.tv.VaultStatus
+import kotlinx.coroutines.CoroutineScope
 
 /** Which page there is: the sign-in, who is watching, or everything else. */
 private enum class Part { SignIn, Who, Main }
@@ -89,12 +91,12 @@ fun PhoneRoot(parts: PhoneParts) {
     }
 
     val door = now != settled && now != Part.SignIn && settled != Part.SignIn
-    Harbor(parts.way) {
+    Harbor(parts.way, parts.scope) {
         CompositionLocalProvider(LocalApp provides parts) {
             if (now == Part.Main || door) Inside(parts, app.stack.firstOrNull() == Screen.TimeUp)
             if (now == Part.Who || door) WhoPage(app, now == Part.Who) { open.value }
-            val key = parts.recovery
-            if (key != null) RecoveryKeyPage(key, parts::recoverySaved)
+            val key = parts.recoveryKeys.fresh
+            if (key != null) RecoveryKeyPage(key, parts.recoveryKeys::saved)
             else if (parts.lostRecovery.told && now != Part.SignIn && app.vaultStatus == VaultStatus.Ready) LostRecoveryPage(parts)
             val spec = Motion.open.here<Float>()
             val gate = if (now != Part.SignIn) null else app.stack.firstOrNull() == Screen.HarborLogin
@@ -136,7 +138,7 @@ private fun Asked(app: AppModel) {
 
 /** What every page stands in: the look, the language's side, the page's width, menus and questions. */
 @Composable
-fun Harbor(way: Way, content: @Composable BoxScope.() -> Unit) {
+fun Harbor(way: Way, lasts: CoroutineScope = rememberCoroutineScope(), content: @Composable BoxScope.() -> Unit) {
     val words by Words.shown.collectAsState()
     val context = LocalContext.current
     HarborTheme(rightToLeft = words.language == "ar") {
@@ -146,7 +148,7 @@ fun Harbor(way: Way, content: @Composable BoxScope.() -> Unit) {
             ) {
                 // The words are read as they are drawn: in another language everything is drawn anew.
                 key(words) { MenuStage(Modifier.fillMaxSize(), content) }
-                AskLayer()
+                AskLayer(lasts)
             }
         }
     }

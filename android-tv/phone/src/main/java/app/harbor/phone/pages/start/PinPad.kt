@@ -63,6 +63,7 @@ import app.harbor.core.base.tr
 import app.harbor.phone.base.FingerDoor
 import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.PhoneParts
+import app.harbor.phone.base.lastingScope
 import app.harbor.phone.base.onTabs
 import app.harbor.phone.look.Face
 import app.harbor.phone.look.LocalReduced
@@ -77,6 +78,7 @@ import app.harbor.phone.look.bigText
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.here
 import app.harbor.phone.look.press
+import app.harbor.phone.pages.settings.unsaid
 import app.harbor.tv.AppModel
 import app.harbor.tv.PinAnswer
 import app.harbor.tv.PinAsk
@@ -86,6 +88,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -272,7 +275,8 @@ private fun ForgotPin(app: AppModel, s: Screen.Pin, back: () -> Unit, done: () -
     var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
+    val page = rememberCoroutineScope()
+    val scope = lastingScope()
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { field.requestFocus() }
     BackHandler(onBack = back)
@@ -282,7 +286,8 @@ private fun ForgotPin(app: AppModel, s: Screen.Pin, back: () -> Unit, done: () -
         scope.launch {
             val why = app.forgetPin(s, password)
             busy = false; error = why
-            if (why == null) { password = ""; done() }
+            // Put away meanwhile, it opens nothing any more.
+            if (!page.isActive) why?.let(::unsaid) else if (why == null) { password = ""; done() }
         }
     }
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {

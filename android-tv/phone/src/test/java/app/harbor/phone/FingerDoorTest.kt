@@ -5,7 +5,7 @@ import app.harbor.phone.base.DoorPins
 import app.harbor.phone.base.FingerDoor
 import app.harbor.phone.base.FingerKeys
 import app.harbor.phone.base.FingerLock
-import app.harbor.phone.base.SettingsDoor
+import app.harbor.phone.base.hasSettings
 import app.harbor.tv.Capability
 import app.harbor.tv.Permissions
 import app.harbor.tv.PinGuard
@@ -94,7 +94,7 @@ class FingerDoorTest {
         pins.set["a"] = SharedPin(5, "hash"); door.allow(ann, 5)
         pins.set["a"] = SharedPin(9, "other")
         assertFalse(door.isOn(ann)); assertFalse(opens(ann))
-        door.settle(listOf(ann), true)
+        door.settle(listOf(ann), true, out = false)
         assertTrue(keys.kept.isEmpty())
         // The old one set again later is a new one too.
         pins.set["a"] = SharedPin(12, "hash")
@@ -127,18 +127,27 @@ class FingerDoorTest {
         pins.set["a"] = SharedPin(5, "hash"); pins.set["b"] = SharedPin(6, "hash")
         door.allow(ann, 5); door.allow(ben, 6)
         // The profiles have still to come: nothing is known to be gone.
-        door.settle(emptyList(), true)
+        door.settle(emptyList(), true, out = false)
         assertEquals(setOf("a", "b"), keys.kept.keys)
-        door.settle(listOf(ann), true)
+        door.settle(listOf(ann), true, out = false)
         assertEquals(setOf("a"), keys.kept.keys)
-        door.settle(emptyList(), false)
+        door.settle(emptyList(), false, out = false)
         assertTrue(keys.kept.isEmpty()); assertFalse(door.isOn(ann))
+    }
+
+    @Test fun `signing out takes it at once, though the account stands a little longer`() = runBlocking {
+        pins.set["a"] = SharedPin(5, "hash"); door.allow(ann, 5)
+        door.settle(emptyList(), signedIn = true, out = true)
+        assertTrue(keys.kept.isEmpty())
+        // The same account is back with the same PIN: it is typed again first.
+        door.settle(listOf(ann), signedIn = true, out = false)
+        assertFalse(door.isOn(ann)); assertFalse(opens(ann))
     }
 
     @Test fun `it is offered once`() {
         assertTrue(door.asksFirst(ann)); assertFalse(door.asksFirst(ann))
         assertFalse(FingerDoor(keys, pins, notes).asksFirst(ann))
-        door.settle(emptyList(), false)
+        door.settle(emptyList(), false, out = false)
         assertTrue(door.asksFirst(ann))
     }
 
@@ -162,9 +171,7 @@ class FingerDoorTest {
     }
 
     @Test fun `a child can't reach Settings`() {
-        assertEquals(SettingsDoor.Shut, SettingsDoor.of(kim, false)); assertEquals(SettingsDoor.Shut, SettingsDoor.of(kim, true))
-        assertEquals(SettingsDoor.Shut, SettingsDoor.of(null, false))
-        assertEquals(SettingsDoor.Pin, SettingsDoor.of(ann, true)); assertEquals(SettingsDoor.Open, SettingsDoor.of(ann, false))
+        assertFalse(kim.hasSettings); assertFalse(null.hasSettings); assertTrue(ann.hasSettings)
         val all = SecondaryPrivileges.from(null)
         for (c in Capability.entries) assertFalse(c.name, Permissions.allows(kim, all, c))
         for (t in SettingsTopic.entries) assertFalse(t.name, Permissions.topicShown(kim, all, t))

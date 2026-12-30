@@ -4,14 +4,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshotFlow
 import app.harbor.core.base.tr
 import app.harbor.phone.base.PhoneParts
-import app.harbor.phone.base.SettingsDoor
+import app.harbor.phone.base.hasSettings
 import app.harbor.phone.look.Line
 import app.harbor.phone.look.Lines
 import app.harbor.phone.look.Says
 import app.harbor.phone.pages.start.said
 import app.harbor.tv.AccountEdits
 import app.harbor.tv.AppModel
+import app.harbor.tv.ProfileActions
+import app.harbor.tv.TvProfile
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 
 /** The pages of Settings about the account, its profiles and their addons. */
@@ -36,7 +40,7 @@ class AccountWay(val back: () -> Unit, val go: (AccountStop) -> Unit, val top: (
 /** One of these pages. Nothing of any is drawn for a child, wherever the way to it came from. */
 @Composable
 fun AccountStopPage(parts: PhoneParts, stop: AccountStop, way: AccountWay) {
-    if (SettingsDoor.of(parts.app.active, held = false) == SettingsDoor.Shut) return
+    if (!parts.app.active.hasSettings) return
     when (stop) {
         AccountStop.Harbor -> HarborPage(parts, way.back)
         AccountStop.Stremio -> StremioPage(parts, way.back)
@@ -58,14 +62,32 @@ fun AccountStopPage(parts: PhoneParts, stop: AccountStop, way: AccountWay) {
 internal fun unsaid(note: String?) = Says.say(said(note) ?: tr("Couldn't save the change. Try again."), "exclamationmark.triangle")
 internal fun unreachable() = Says.say(tr("Couldn't reach Harbor. Check your connection and try again."), "exclamationmark.triangle")
 
+/** One change after another. The model turns away whatever comes while it is at one, so a second one waits here instead. */
+class Turns {
+    private val one = Mutex()
+    /** `busy`: the model is at something else. */
+    suspend fun <T> take(busy: () -> Boolean, does: suspend () -> T): T = one.withLock {
+        snapshotFlow(busy).first { !it }
+        does()
+    }
+}
+
+private val turns = Turns()
+internal suspend fun <T> AppModel.inTurn(does: suspend () -> T): T = turns.take({ accountEdits.working || profileActions.working }, does)
+
 /** One change to the roster, and whether it went through; why not is said. */
-internal suspend fun AppModel.edit(change: (JsonObject, Long) -> JsonObject?): Boolean {
-    if (accountEdits.working) return false
+internal suspend fun AppModel.edit(change: (JsonObject, Long) -> JsonObject?): Boolean = inTurn {
     var done = false
     accountEdits.change(change) { done = true }
     accountEdits.settled()
     if (!done) unsaid(accountEdits.note)
-    return done
+    done
+}
+
+/** One of the profile forms' deeds, for the profile as it is by then; why not is said. */
+internal suspend fun AppModel.act(id: String, go: suspend ProfileActions.(TvProfile) -> Boolean): Boolean = inTurn {
+    val p = profiles.firstOrNull { it.syncId == id } ?: return@inTurn false
+    profileActions.go(p).also { if (!it) unsaid(profileActions.note) }
 }
 
 /** Waits for what the account's edits are at. */

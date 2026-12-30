@@ -171,6 +171,25 @@ class AddonDesk internal constructor(
         } finally { busy = busy - url }
     }
 
+    /** What came of an address: `found` null when nothing there answers as an addon, `kept` null when it couldn't be installed. */
+    class Added(val found: JsonObject?, val kept: Kept?)
+
+    /**
+     * Installs what is at `url` now, or `known` where nobody answers. It is for the profile that is on when this is
+     * asked for: with another one in by the time it is read, nothing is installed. Null then, and while `url` is busy.
+     */
+    suspend fun add(url: String, known: JsonObject? = null, managed: String? = null): Added? {
+        val me = profile() ?: return null
+        if (url in busy) return null
+        busy = busy + url
+        val found = try {
+            if (account == null) read()
+            look(url) ?: known
+        } finally { busy = busy - url }
+        if (profile() != me) return null
+        return Added(found ?: return Added(null, null), install(found, managed))
+    }
+
     /** False when it couldn't be taken off. */
     suspend fun remove(a: JsonObject): Boolean {
         val url = AddonManager.urlOf(a) ?: return false

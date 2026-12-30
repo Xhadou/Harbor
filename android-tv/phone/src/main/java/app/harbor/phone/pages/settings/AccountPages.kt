@@ -26,6 +26,7 @@ import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.base.trKey
 import app.harbor.phone.base.PhoneParts
+import app.harbor.phone.base.lastingScope
 import app.harbor.phone.base.loginOf
 import app.harbor.phone.look.Ask
 import app.harbor.phone.look.AskSheet
@@ -56,6 +57,8 @@ import app.harbor.phone.pages.start.GateWhy
 import app.harbor.phone.pages.start.KeyStep
 import app.harbor.phone.pages.start.QuietWords
 import app.harbor.phone.pages.start.said
+import app.harbor.phone.pages.title.ago
+import app.harbor.tv.AccountSync
 import app.harbor.tv.AppModel
 import app.harbor.tv.Capability
 import app.harbor.tv.SessionInfo
@@ -78,6 +81,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -86,7 +90,7 @@ import kotlinx.serialization.json.contentOrNull
 @Composable
 fun HarborPage(parts: PhoneParts, back: () -> Unit) {
     val app = parts.app
-    val scope = rememberCoroutineScope()
+    val scope = lastingScope()
     var sessions by remember { mutableStateOf<SessionList?>(null) }
     var lost by remember { mutableStateOf(false) }
     var ask by remember { mutableStateOf<Ask?>(null) }
@@ -100,23 +104,21 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
         if (list != null) sessions = list
         return list != null
     }
-    suspend fun make(none: String? = null, work: suspend () -> String?) { newKey(none, work, parts::showKey)?.let { Says.say(it, "exclamationmark.triangle") } }
+    suspend fun newKey() = parts.recoveryKeys.make(tr("Something went wrong. Try again.")) { app.vault.newRecoveryKey(it) }
 
-    LaunchedEffect(app.harbor.username, may) { read() }
+    LaunchedEffect(app.harbor.username, may) { app.accountSync.count(); read() }
 
     LinesPage(tr("Harbor account"), back) {
         if (!may) return@LinesPage Restricted(app, tr("Harbor master cloud account management is restricted to the primary profile."))
         Lines { app.harbor.username.let { name -> if (name != null) Line("@" + name.lowercase(), tr("Harbor account")) else Line(tr("Harbor account")) } }
 
-        // The key itself can be made only where the sign-ins are open; the lines below say how they get there.
-        if (parts.lostRecovery.lost) Lines(head = tr("Recovery key"), foot = tr(LOST)) {
-            if (app.vaultStatus == VaultStatus.Ready) WorkLine(tr("Make a new recovery key")) { make(tr("Something went wrong. Try again.")) { app.vault.newRecoveryKey() } }
-            else Line(tr("Your account has no recovery key right now"))
-        }
+        if (parts.lostRecovery.lost) Lines(head = tr("Recovery key"), foot = tr(LOST)) { Line(tr("Your account has no recovery key right now")) }
+        val unsaved = parts.lostRecovery.unsaved && app.vaultStatus == VaultStatus.Ready
+        if (unsaved) Lines(foot = tr(UNSAVED)) { WorkLine(tr("Make a new recovery key")) { newKey() } }
 
         when (app.vaultStatus) {
             VaultStatus.Off -> Lines(head = tr("Bring your sign-ins to your other devices"), foot = tr("Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.")) {
-                WorkLine(tr("Turn on")) { make { app.vault.setUp() }; app.refreshRoster() }
+                WorkLine(tr("Turn on")) { parts.recoveryKeys.make(null) { sends -> app.vault.setUp(sends).also { app.refreshRoster() } } }
             }
             VaultStatus.Locked -> Lines(head = tr("This device needs your key"), foot = tr("Approve it from a device that already has your sign-ins, or use your recovery key.")) {
                 Line(tr("Approve from another device")) { unlocks = true }
@@ -125,16 +127,14 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
                 }
             }
             VaultStatus.Ready -> Lines {
-                WorkLine(tr("Sync now")) {
-                    if (!read()) return@WorkLine unreachable()
-                    app.refreshRoster()
-                    snapshotFlow { app.rosterLoading }.first { !it }
-                    Says.say(tr("Up to date"), "checkmark")
+                WorkLine(tr("Sync now"), words(app.accountSync.standing)) {
+                    app.accountSync.now { parts.telling.send(app.profiles.map { it.syncId }) }
+                    read()
                 }
                 Line(tr("Add a device"), tr("Type the code the new device shows.")) {
                     ask = Ask(tr("Add a device"), tr("Type the code the new device shows."), tr("Code"), code = true, action = tr("Confirm")) { typed -> approve(typed) { app.vault.approveLink(it) } }
                 }
-                if (!parts.lostRecovery.lost) WorkLine(tr("New recovery key")) { make(tr("Something went wrong. Try again.")) { app.vault.newRecoveryKey() } }
+                if (!unsaved) WorkLine(tr("New recovery key")) { newKey() }
             }
         }
 
@@ -167,7 +167,16 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
     }
 
     AskSheet(ask) { ask = null }
-    if (unlocks) OverPage({ unlocks = false }) { KeyStep(app, skips = false, leave = { unlocks = false }) { unlocks = false } }
+    if (unlocks) OverPage({ unlocks = false }, secret = true) { KeyStep(app, skips = false, leave = { unlocks = false }) { unlocks = false } }
+}
+
+/** How the account's copy stands. */
+internal fun words(s: AccountSync.Standing): String = when (s) {
+    AccountSync.Standing.Stuck -> tr("Cloud sync couldn't finish. Your changes are saved here; try syncing again.")
+    AccountSync.Standing.TooLarge -> tr("Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this device.")
+    is AccountSync.Standing.Waiting -> if (s.changes == 1) tr("1 change waiting to sync.") else tr("{n} changes waiting to sync.", "n" to s.changes)
+    is AccountSync.Standing.Sent -> tr("Sent to your account {when}.", "when" to ago(s.at))
+    AccountSync.Standing.Automatic -> tr("Changes sync automatically through your Harbor account.")
 }
 
 /** A new recovery key over the app, till it is said to be saved. */
@@ -180,32 +189,15 @@ fun RecoveryKeyPage(code: String, saved: () -> Unit) = OverPage({}, secret = tru
     }
 }
 
-internal val LOST = trKey("Your password was changed, but the new recovery key never reached this device. The old one no longer works.")
+internal val LOST = trKey("The recovery key for a forgotten password wasn't saved, and an older one no longer works. Keep your password safe: without it there is no way back into the account.")
+internal val UNSAVED = trKey("A new recovery key was made on this device and wasn't saved. The old one no longer works.")
 
-/** Makes a key and hands it to `show`; null then, else what is wrong. `none`: what is said where there was none to make. */
-internal suspend fun newKey(none: String?, make: suspend () -> String?, show: (String) -> Unit): String? = try {
-    val key = make()
-    if (key != null) { show(key); null } else none
-} catch (e: CancellationException) { throw e } catch (e: Exception) { tr("Couldn't reach Harbor. Check your connection and try again.") }
-
-/** The parts hold it, not a page, which may go before it is written down. */
-private fun PhoneParts.showKey(key: String) { recovery = key }
-
-/** Right after a password was changed without a new recovery key arriving. Put off, the account's page goes on saying it. */
+/** Right after a password was changed without a new recovery key arriving. The service makes one only then, so there is nothing to do but know it. */
 @Composable
 fun LostRecoveryPage(parts: PhoneParts) = OverPage(parts.lostRecovery::later) {
-    var busy by remember { mutableStateOf(false) }
-    var wrong by remember { mutableStateOf<String?>(null) }
     GatePage {
         GateHead(tr("Your account has no recovery key right now"), tr(LOST), "key.fill")
-        Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-            wrong?.let { GateWhy(it) }
-            MainButton(tr("Make a new recovery key"), busy = busy) {
-                busy = true; wrong = null
-                parts.scope.launch { try { wrong = newKey(tr("Something went wrong. Try again."), { parts.app.vault.newRecoveryKey() }, parts::showKey) } finally { busy = false } }
-            }
-            QuietWords(tr("Not now"), go = parts.lostRecovery::later)
-        }
+        MainButton(tr("OK"), go = parts.lostRecovery::later)
     }
 }
 
@@ -271,11 +263,15 @@ internal fun deletion(username: String, delete: suspend (String) -> String?) = A
     tr("Password"), secret = true, action = tr("Delete"), danger = true, go = delete,
 )
 
-private suspend fun AppModel.deleteAccount(password: String): String? {
+private suspend fun AppModel.deleteAccount(password: String): String? = inTurn {
+    accountEdits.note = null
     accountEdits.deleteAccount(password)
     accountEdits.settled()
-    return said(accountEdits.note)
+    stillThere(harbor.signedIn, accountEdits.note)
 }
+
+/** Why the account wasn't deleted; null only once it is gone, whatever else was or wasn't said. */
+internal fun stillThere(signedIn: Boolean, note: String?): String? = if (!signedIn) null else said(note) ?: tr("Couldn't delete the account. Try again.")
 
 // ------------------------------------------------------------ Stremio
 
@@ -319,7 +315,7 @@ internal fun askToLeaveStremio(go: suspend () -> Unit) =
 /** Whose Stremio library a profile watches from. Nothing is lost by it, so only the way into sharing is asked about. */
 @Composable
 internal fun ShareLines(app: AppModel, p: TvProfile, main: TvProfile, foot: String?, more: @Composable () -> Unit = {}, changed: () -> Unit = {}) {
-    val scope = rememberCoroutineScope()
+    val scope = lastingScope()
     suspend fun share(with: String?) { app.shareStremio(p, with)?.let(::unsaid); changed() }
     Lines(foot = foot) {
         PickLine(tr("Stremio account"), listOf(true to tr("Use {name}'s", "name" to main.name), false to tr("Use my own")), p.shareWith != null) { shares ->
@@ -343,7 +339,9 @@ internal fun maskedAddress(address: String): String {
 /** Signing in to Stremio: on its own page in the browser, which also takes Facebook and Apple accounts, or with an address here. */
 @Composable
 fun ColumnScope.StremioSheet(app: AppModel, p: TvProfile, done: () -> Unit) {
-    val scope = rememberCoroutineScope()
+    // Waiting for the browser ends with the page; a login that has come is kept whatever becomes of it.
+    val page = rememberCoroutineScope()
+    val scope = lastingScope()
     val focus = LocalFocusManager.current
     val open = webOpener()
     var email by remember { mutableStateOf("") }
@@ -353,7 +351,7 @@ fun ColumnScope.StremioSheet(app: AppModel, p: TvProfile, done: () -> Unit) {
     var wrong by remember { mutableStateOf<String?>(null) }
     val word = remember { FocusRequester() }
 
-    fun finish(why: String?) { busy = false; wrong = said(why); if (why == null) { password = ""; done() } }
+    fun finish(why: String?) { busy = false; wrong = said(why); if (why == null) { password = ""; done() } else if (!page.isActive) unsaid(why) }
     fun send() {
         if (busy || email.isBlank() || password.isEmpty()) return
         browsing?.cancel(); browsing = null
@@ -364,12 +362,12 @@ fun ColumnScope.StremioSheet(app: AppModel, p: TvProfile, done: () -> Unit) {
     fun browse() {
         wrong = null
         browsing?.cancel()
-        browsing = scope.launch {
+        browsing = page.launch {
             val mine = coroutineContext[Job]
             try {
                 val key = StremioBrowser.key { if (!open(it)) throw IOException("no browser") }
                 busy = true
-                finish(app.signInStremio(p, key))
+                scope.launch { finish(app.signInStremio(p, key)) }.join()
             } catch (e: CancellationException) { throw e }
             catch (e: StremioBrowser.Failed) { wrong = if (e.tookTooLong) tr("Timed out waiting for the browser. Try again.") else tr("Something went wrong. Try again.") }
             catch (e: Exception) { wrong = tr("Something went wrong. Try again.") }
