@@ -182,10 +182,10 @@ extension AppModel {
     }
 
     /// The source to start `r` with, best first: found as Play finds it.
-    func automatic(_ r: SourcesRequest, _ auto: AutoPick = AutoPick(last: true, season: true, best: true), host: RoomSource? = nil) async -> [ScoredStream] {
+    func automatic(_ r: SourcesRequest, host: RoomSource? = nil) async -> (list: [ScoredStream], standsIn: Bool) {
         let desk = SourceDesk()
-        await desk.run(r, model: self, partial: false, auto: auto, host: { host })
-        return desk.order
+        await desk.run(r, model: self, partial: false, auto: AutoPick(last: true, season: true, best: true), host: { host })
+        return (desk.order, desk.standsIn)
     }
 
     // MARK: What was played
@@ -194,7 +194,7 @@ extension AppModel {
     func noteHistory(_ req: PlaybackRequest) {
         guard let p = active, let s = req.source, !req.isCloudFile, !req.fromPlaylist, !req.isLive else { return }
         let at = req.title.isMovie ? nil : req.numbers
-        history.note(PlayedSource(s), profile: p.syncId, title: req.title.id, season: at?.season, episode: at?.episode, locks: flag("seasonSourceLock"))
+        history.note(PlayedSource(s), profile: p.syncId, title: req.title.id, season: at?.season, episode: at?.episode, locks: flag("seasonSourceLock"), standsIn: req.standsIn)
     }
 
     /// It was a clip in place of the film.

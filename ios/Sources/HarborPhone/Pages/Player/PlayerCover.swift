@@ -246,7 +246,7 @@ struct PlayerAsk: View {
     }
 
     private var asks: Bool { if case .stillWatching = prompt { true } else { false } }
-    private var first: String { if case .resume(let ms) = prompt { tr("Resume from {time}", ["time": clockText(Double(ms) / 1000)]) } else { tr("Keep watching") } }
+    private var first: String { if case .resume(let ms) = prompt { model.resumeWords(ms) } else { tr("Keep watching") } }
     private func other(_ now: Date) -> String { if case .stillWatching(let until) = prompt { tr("Stop ({n})", ["n": max(0, Int(until.timeIntervalSince(now).rounded(.up)))]) } else { tr("Start Over") } }
 }
 

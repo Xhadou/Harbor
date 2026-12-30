@@ -13873,5 +13873,39 @@
     "es": "Muestra el logotipo de la película o serie en lugar de su nombre en el reproductor cuando hay imágenes disponibles.",
     "tr": "Görsel varsa, oynatıcıda adı yerine film veya dizi logosunu gösterin.",
     "vi": "Hiện logo phim lẻ hoặc phim bộ thay cho tên trong trình phát khi có hình ảnh."
+  },
+  "Make a new recovery key": {
+    "ar": "إنشاء مفتاح استرداد جديد",
+    "zh": "创建新的恢复密钥",
+    "fr": "Créer une nouvelle clé de récupération",
+    "de": "Neuen Wiederherstellungsschlüssel erstellen",
+    "hi": "नई रिकवरी कुंजी बनाएँ",
+    "id": "Buat kunci pemulihan baru",
+    "it": "Crea una nuova chiave di recupero",
+    "ja": "新しいリカバリーキーを作成",
+    "ko": "새 복구 키 만들기",
+    "pl": "Utwórz nowy klucz odzyskiwania",
+    "pt": "Criar uma nova chave de recuperação",
+    "ru": "Создать новый ключ восстановления",
+    "es": "Crear una nueva clave de recuperación",
+    "tr": "Yeni bir kurtarma anahtarı oluştur",
+    "vi": "Tạo khóa khôi phục mới"
+  },
+  "A new recovery key was made on this device and wasn't saved. The old one no longer works.": {
+    "ar": "أُنشئ مفتاح استرداد جديد على هذا الجهاز ولم يُحفظ. المفتاح القديم لم يعد يعمل.",
+    "zh": "已在此设备上创建新的恢复密钥，但没有保存。旧密钥已失效。",
+    "fr": "Une nouvelle clé de récupération a été créée sur cet appareil et n'a pas été enregistrée. L'ancienne ne fonctionne plus.",
+    "de": "Auf diesem Gerät wurde ein neuer Wiederherstellungsschlüssel erstellt und nicht gesichert. Der alte funktioniert nicht mehr.",
+    "hi": "इस डिवाइस पर नई रिकवरी कुंजी बनाई गई थी और सहेजी नहीं गई। पुरानी कुंजी अब काम नहीं करती।",
+    "id": "Kunci pemulihan baru dibuat di perangkat ini dan tidak disimpan. Kunci lama tidak berlaku lagi.",
+    "it": "Una nuova chiave di recupero è stata creata su questo dispositivo e non è stata salvata. Quella vecchia non funziona più.",
+    "ja": "このデバイスで新しいリカバリーキーが作成されましたが、保存されていません。古いキーはもう使えません。",
+    "ko": "이 기기에서 새 복구 키를 만들었지만 저장하지 않았습니다. 이전 키는 더 이상 사용할 수 없습니다.",
+    "pl": "Na tym urządzeniu utworzono nowy klucz odzyskiwania i go nie zapisano. Stary już nie działa.",
+    "pt": "Uma nova chave de recuperação foi criada neste dispositivo e não foi salva. A antiga não funciona mais.",
+    "ru": "На этом устройстве был создан новый ключ восстановления, и его не сохранили. Старый больше не действует.",
+    "es": "Se creó una nueva clave de recuperación en este dispositivo y no se guardó. La anterior ya no funciona.",
+    "tr": "Bu cihazda yeni bir kurtarma anahtarı oluşturuldu ve kaydedilmedi. Eskisi artık çalışmıyor.",
+    "vi": "Một khóa khôi phục mới đã được tạo trên thiết bị này và chưa được lưu. Khóa cũ không còn dùng được."
   }
 }

@@ -118,17 +118,18 @@ public final class PhonePlayer {
     // MARK: Playback
 
     /// Replaces whatever is playing. `start` is in seconds from the beginning.
-    public func load(_ url: String, start: Double? = nil, paused: Bool = false) {
+    /// `share`: where only the part of the whole is known, 0...1; it goes before `start`.
+    public func load(_ url: String, start: Double? = nil, share: Double? = nil, paused: Bool = false) {
         dropNext()
         let me = ObjectIdentifier(self)
         if draws { sound.comes(me) }
-        guard draws, !sound.isFree(for: me) else { return begin(url, start: start, paused: paused) }
+        guard draws, !sound.isFree(for: me) else { return begin(url, start: start, share: share, paused: paused) }
         nextPaused = paused
         core.set("pause", paused ? "yes" : "no")
         waiting = Task { [weak self, sound] in
             // A film that can't let go doesn't hold the next one for good.
             for _ in 0..<200 where !sound.isFree(for: me) && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
-            if !Task.isCancelled, let self { begin(url, start: start, paused: nextPaused ?? paused) }
+            if !Task.isCancelled, let self { begin(url, start: start, share: share, paused: nextPaused ?? paused) }
         }
     }
 
@@ -136,12 +137,12 @@ public final class PhonePlayer {
     private var nextPaused: Bool?
     private func dropNext() { waiting?.cancel(); nextPaused = nil }
 
-    private func begin(_ url: String, start: Double?, paused: Bool) {
+    private func begin(_ url: String, start: Double?, share: Double?, paused: Bool) {
         nextPaused = nil
         let paused = audience.loads(paused: paused)
         if readAhead.scarce { fits(scarce: false) }
         var options: [String] = []
-        if let start, start > 0 { options.append("start=\(Self.number(start))") }
+        if let share { options.append("start=\(Self.number(share * 100))%") } else if let start, start > 0 { options.append("start=\(Self.number(start))") }
         // Not as the file's own option: mpv would put back what was before once that file goes, and pause the next.
         if paused { core.set("pause", "yes") }
         core.command(["loadfile", url, "replace"] + (options.isEmpty ? [] : ["-1", options.joined(separator: ",")]))

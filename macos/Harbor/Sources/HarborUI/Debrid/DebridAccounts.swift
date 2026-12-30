@@ -21,11 +21,20 @@ final class DebridCenter {
 
     init(app: AppModel, desk: DebridDesk = DebridDesk()) { self.app = app; self.desk = desk }
 
+    /// Somebody else is on: what the last one's services were is nobody's now, for those too who read `desk` as it is.
+    func turn() {
+        (desk, keys) = (DebridDesk(), [:])
+        (troubles, queued, failures) = ([], [], 0)
+        Task { _ = await current() }
+    }
+
     func current() async -> DebridDesk {
         guard let profile = app.active?.syncId else { return DebridDesk() }
         var now: [DebridSlug: String] = [:]
         for slug in DebridSlug.allCases { now[slug] = await app.keyInUse(slug.keyField) }
-        guard now != keys, app.active?.syncId == profile else { return desk }
+        // Somebody else came in while the keys were read: neither these nor what is here are surely theirs.
+        guard app.active?.syncId == profile else { return await current() }
+        guard now != keys else { return desk }
         keys = now
         desk = DebridDesk(keys: now, http: app.outside)
         (troubles, queued, failures) = ([], [], 0)
@@ -41,9 +50,12 @@ final class DebridCenter {
 
     /// Links asked for ahead, where the profile wants Play to be quick.
     func prepare(_ list: [ScoredStream], for r: SourcesRequest) {
-        guard app.flag("instantPlaybackPreparation"), !desk.isEmpty else { return }
-        let desk = desk, hint = r.hint
-        Task { await desk.prepare(list.map(\.parsed), episode: hint) }
+        guard app.flag("instantPlaybackPreparation") else { return }
+        let hint = r.hint, who = app.active?.syncId
+        Task {
+            let desk = await current()
+            if app.active?.syncId == who { await desk.prepare(list.map(\.parsed), episode: hint) }
+        }
     }
 
     // MARK: Told to fetch
@@ -55,9 +67,12 @@ final class DebridCenter {
     func isQueued(_ s: ParsedStream) -> Bool { s.stream.infoHash.map { queued.contains($0.lowercased()) } ?? false }
 
     func queue(_ s: ParsedStream) {
-        guard let service = desk.fetcher, let hash = s.stream.infoHash?.lowercased(), sending == nil, !queued.contains(hash) else { return }
+        guard let hash = s.stream.infoHash?.lowercased(), sending == nil, !queued.contains(hash) else { return }
+        let who = app.active?.syncId
         withAnimation(Motion.quick) { sending = hash }
         Task {
+            // Right after a switch `desk` is still the last one's: their account is never told.
+            guard let service = await current().fetcher, app.active?.syncId == who else { return withAnimation(Motion.quick) { sending = nil } }
             var refused: String?
             do { try await service.queue(hash: hash) } catch { refused = (error as? DebridFailure)?.code ?? "error" }
             withAnimation(Motion.quick) { sending = nil; if refused == nil { queued.insert(hash) } }

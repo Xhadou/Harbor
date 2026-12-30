@@ -244,7 +244,7 @@ struct PickerPage: View {
         guard !Task.isCancelled else { return }
         if !again, active, saved == nil, held.isEmpty, desk.found.raw == 0, asksForSource { return show(.noSource) }
         if !again, active, let start = model.starting(desk.order, host: host) {
-            model.play(start.pick, for: filled, meta: meta, others: start.others)
+            model.play(start.pick, for: filled, meta: meta, others: start.others, standsIn: desk.standsIn)
             model.dropSources()
             return
         }
@@ -284,7 +284,7 @@ struct PickerPage: View {
             return model.asking(s.source.parsed) { model.play(s.source, for: filled, meta: meta) }
         }
         switch PickAction.of(s, model) {
-        case .page: if let url = s.source.parsed.stream.externalUrl.flatMap(URL.init), ["http", "https"].contains(url.scheme?.lowercased() ?? "") { NSWorkspace.shared.open(url) }
+        case .page: if let page = model.page(of: s) { System.open(page) }
         case .play:
             model.failedSources.remove(s.source.parsed.stream)
             model.asking(s.source.parsed) { model.play(s.source, for: filled, meta: meta) }

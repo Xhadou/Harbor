@@ -6,6 +6,15 @@ enum PickerLayout { case list, table, card }
 
 extension AppModel {
     var sourceSort: SourceSort { setting("sourceSort")?.string.flatMap(SourceSort.init) ?? .default }
+
+    /// What is listed of what was found. A download has to be a file, and a child isn't sent out of Harbor to a page.
+    func offered(_ found: FoundSources, _ r: SourcesRequest) -> [ScoredStream] { r.download || active?.kid == true ? found.playable : found.all }
+
+    /// The page a source only is, elsewhere. A child's profile opens none.
+    func page(of s: TableSource) -> URL? {
+        guard active?.kid != true, s.opensPage, let url = s.source.parsed.stream.externalUrl.flatMap(URL.init), ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return nil }
+        return url
+    }
 }
 
 /// The Table as it stands: how it is sorted and filtered, and the rows as they are drawn. While the pointer or
@@ -68,7 +77,7 @@ final class PickerState {
         let host = request.download ? nil : model.extras.party.hostSource(for: request.title, video: request.videoId, roomId: request.roomId)
         if logos.isEmpty { logos = Dictionary((model.browse?.descriptors ?? []).compactMap { d in AddonManager.logo(d).flatMap { l in d["manifest"]?["id"]?.text.map { ($0, l) } } }) { a, _ in a } }
         let anime = ["kitsu:", "mal:", "anilist:", "anidb:", "simkl:"].contains(where: request.title.id.hasPrefix)
-        let layout = model.pickerLayout(request), found = layout == .list && (request.download || model.active?.kid == true) ? desk.found.playable : desk.found.all
+        let layout = model.pickerLayout(request), found = model.offered(desk.found, request)
         let list = host?.nearest(found) ?? found
         order = host != nil ? .together : model.setting("streamSort")?.string ?? "addon" == "addon" || !StreamChoices(settings: model.settings).priority.isEmpty ? .addon : .harbor
         if layout == .list { return refreshList(list, isEpisode: !request.title.isMovie, isAnime: anime, request, model, asked: asked) }

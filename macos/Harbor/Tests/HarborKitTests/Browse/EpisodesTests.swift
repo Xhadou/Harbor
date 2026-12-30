@@ -137,10 +137,10 @@ struct EpisodesTests {
         func v(_ s: Int, _ e: Int, _ at: String? = "2020-01-01T00:00:00.000Z") -> Video { Video(id: "\(s):\(e)", season: s, episode: e, released: at) }
         let all = [v(0, 1), v(1, 2), v(1, 1, "2020-01-01T05:00:00.000Z"), v(1, 1), v(2, 1), v(2, 2, "2030-01-01T00:00:00.000Z"), v(2, 3)], now = ISODate.dateMs("2026-01-01")!
         func at(_ l: [SeasonEpisode]) -> [String] { l.map { "\($0.season):\($0.episode)" } }
-        #expect(at(EpisodeRules.upTo(all[6], in: all, now: now)) == ["1:1", "1:2", "2:1", "2:3"])
-        #expect(at(EpisodeRules.upTo(all[0], in: all, now: now)) == ["0:1"])
-        #expect(EpisodeRules.random(all, now: now) { $0 - 1 }?.id == "2:3" && EpisodeRules.random([v(0, 1)], now: now) == nil)
-        #expect(EpisodeRules.random([v(2, 2, "2030-01-01")], now: now)?.id == "2:2")
+        #expect(at(EpisodeRules.upTo(all[6], in: all, now: now, zone: .gmt)) == ["1:1", "1:2", "2:1", "2:3"])
+        #expect(at(EpisodeRules.upTo(all[0], in: all, now: now, zone: .gmt)) == ["0:1"])
+        #expect(EpisodeRules.random(all, now: now, zone: .gmt) { $0 - 1 }?.id == "2:3" && EpisodeRules.random([v(0, 1)], now: now, zone: .gmt) == nil)
+        #expect(EpisodeRules.random([v(2, 2, "2030-01-01")], now: now, zone: .gmt)?.id == "2:2")
     }
 
     @Test func hiddenEpisodesStayWithTheirShowAndProfile() {

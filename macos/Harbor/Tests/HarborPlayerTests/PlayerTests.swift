@@ -204,6 +204,14 @@ private func loaded(paused: Bool = true, start: Double? = nil) async throws -> P
         #expect(!player.state.ended && !player.state.loading)
     }
 
+    @Test func startsAtAShareOfTheWhole() async throws {
+        let player = Player(.headless)
+        defer { Task { await player.shutdown() } }
+        player.load(video, start: 22, share: 0.5, paused: true)
+        try await until("the file to load") { !player.state.loading && player.state.duration != nil && player.state.position > 1 }
+        #expect(abs(player.state.position - 150) < 1)
+    }
+
     @Test func aNewFileStartsFromAClearState() async throws {
         let player = try await loaded(paused: false, start: 299.2)
         defer { Task { await player.shutdown() } }

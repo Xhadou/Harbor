@@ -11,7 +11,7 @@ extension AddonClient {
         return await withTaskGroup(of: (Int, [AddonStream]).self) { group in
             for (i, addon) in serving.enumerated() {
                 group.addTask {
-                    guard let body = try? await http.getObject("\(addon.base)/stream/\(type)/\(id).json") else { return (i, []) }
+                    guard let body = try? await http.getObject(addonURL(addon.base, "stream/\(type)/\(id).json")) else { return (i, []) }
                     return (i, RankedSources.read(.object(body), addon: addon))
                 }
             }

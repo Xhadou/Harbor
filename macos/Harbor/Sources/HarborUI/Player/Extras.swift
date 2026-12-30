@@ -29,6 +29,7 @@ final class Extras {
     @ObservationIgnored private(set) lazy var notices = NoticeDesk(app: app)
     @ObservationIgnored private(set) lazy var greetings = GreetingDesk(app: app)
     @ObservationIgnored private(set) lazy var identity = IdentityDesk(app: app)
+    @ObservationIgnored private(set) lazy var recoveryKeys = RecoveryKeys(store: app.store) { [unowned app] in app.harbor.accountId }
     @ObservationIgnored private(set) lazy var discord = DiscordDesk(app: app)
     @ObservationIgnored private(set) lazy var party = Party(app: app)
     @ObservationIgnored private(set) lazy var shaders = ShaderDesk(app: app)

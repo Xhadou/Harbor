@@ -189,9 +189,17 @@ public struct AutoChoice: Sendable {
 
     func isLast(_ s: ScoredStream?) -> Bool {
         guard let last, let p = s?.parsed else { return false }
-        let same = locked ? last.isSource(p) : last.isRelease(p) || (played != nil && last.isFile(p))
-        return same && (last.addonId == nil || last.isOffered(by: p.stream))
+        return isLastRelease(p) && (last.addonId == nil || last.isOffered(by: p.stream))
     }
+
+    /// The same, whichever addon has it.
+    private func isLastRelease(_ p: ParsedStream) -> Bool {
+        guard let last else { return false }
+        return locked ? last.isSource(p) : last.isRelease(p) || (played != nil && last.isFile(p))
+    }
+
+    /// It starts at once and is what was watched, so there is nothing to wait for.
+    func isAsLast(_ s: ScoredStream?) -> Bool { s.map { Self.isReady($0.parsed) && isLastRelease($0.parsed) } == true }
 }
 
 // MARK: - When it is time
@@ -202,6 +210,11 @@ public struct AutoSettle: Sendable {
     public static let most = 45.0
     public static let least = 1.5
     static let forEpisode = 4.0, cap = 10.0, grace = 0.35, share = 0.8
+    /// How long the addon of last time is waited for while another source could start; longer where a season is to
+    /// keep to its source.
+    static let lastGrace = 5.0, lockedGrace = 10.0
+    /// How long what the services hold is waited for, likewise.
+    static let servicesGrace = 2.5
 
     public init() {}
 
@@ -218,15 +231,33 @@ public struct AutoSettle: Sendable {
     }
 
     /// Whether the source of last time can still come, from an addon that hasn't answered.
-    public func awaitsLast(_ now: Now, _ choice: AutoChoice, _ order: [ScoredStream]) -> Bool {
+    public func lacksLast(_ now: Now, _ choice: AutoChoice, _ order: [ScoredStream]) -> Bool {
         guard let addon = choice.last?.addonId, now.asked.contains(where: { PlayedSource.identity($0) == addon }) else { return false }
         return !now.answered.contains { PlayedSource.identity($0) == addon } && !choice.isLast(order.first)
+    }
+
+    /// Whether it is waited for: an addon may take a minute, so not without end where something else can start.
+    public func awaitsLast(_ now: Now, _ choice: AutoChoice, _ order: [ScoredStream]) -> Bool {
+        lacksLast(now, choice, order) && !choice.isAsLast(order.first) && restForLast(now, choice, order) != 0
+    }
+
+    /// The seconds left of that; nil while nothing else can start.
+    private func restForLast(_ now: Now, _ choice: AutoChoice, _ order: [ScoredStream]) -> Double? {
+        guard let first = now.sinceFirst, let top = order.first, choice.starts(top.parsed) else { return nil }
+        return max(0, (choice.locked ? Self.lockedGrace : Self.lastGrace) - first)
+    }
+
+    /// Every addon has answered: how long what the services hold may still take. Nil: it is needed.
+    public func restForServices(_ choice: AutoChoice, _ order: [ScoredStream]) -> Double? {
+        guard let top = order.first, AutoChoice.isReady(top.parsed), choice.isNamed(top.parsed), qualifies(top.parsed, choice) else { return nil }
+        return choice.isLast(top) ? 0 : Self.servicesGrace
     }
 
     /// Whether to start now, else the moment (seconds from now) to ask again if no addon answers before.
     public func ready(_ now: Now, _ choice: AutoChoice, _ order: [ScoredStream]) -> (go: Bool, again: Double?) {
         if now.answered.count >= now.asked.count { return (true, nil) }
-        guard let first = now.sinceFirst, let top = order.first, choice.starts(top.parsed), !awaitsLast(now, choice, order) else { return (false, nil) }
+        guard let first = now.sinceFirst, let top = order.first, choice.starts(top.parsed) else { return (false, nil) }
+        if awaitsLast(now, choice, order) { return (false, restForLast(now, choice, order)) }
         let p = top.parsed, isLast = choice.isLast(top)
         if now.resumes, choice.played != nil, isLast { return (true, nil) }
         let speaks = AutoChoice.speaks(p, choice.languages), safe = choice.isNamed(p) && qualifies(p, choice)

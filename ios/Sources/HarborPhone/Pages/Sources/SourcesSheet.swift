@@ -36,7 +36,7 @@ struct SourcesSheet: View {
             guard request.season.isEmpty else { return }
             guard let finder else { finder = SourceFinder(request); return }
             await finder.search(app) { pick, others in
-                app.play(pick, for: finder.filled, meta: finder.meta, others: others)
+                app.play(pick, for: finder.filled, meta: finder.meta, others: others, standsIn: finder.desk.standsIn)
                 app.dropSources()
             }
         }

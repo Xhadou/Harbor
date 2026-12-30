@@ -378,7 +378,7 @@ final class PlayerModel {
         let page = source.live && WebPageChannel.isPage(source.url) ? WebPageChannel.tool() : nil
         if let page { player.command(["change-list", "script-opts", "append", "ytdl_hook-ytdl_path=\(page)"]) }
         if source.live { player.set("ytdl", page == nil ? "no" : "yes") }
-        player.load(page == nil ? source.url : "ytdl://\(source.url)", start: startMs.map { Double($0) / 1000 }, paused: cast.follows || room?.inLobby == true || prompt != nil || staysPaused)
+        player.load(page == nil ? source.url : "ytdl://\(source.url)", start: startMs.map { Double($0) / 1000 }, share: startMs.flatMap { app?.guessedShare(request, at: $0) }, paused: cast.follows || room?.inLobby == true || prompt != nil || staysPaused)
         staysPaused = false
         app?.extras.opener.readWhole(source)
         watch(source.torrent)
@@ -962,6 +962,16 @@ final class PlayerModel {
     }
 
     /// The first choice of a question, or its other one.
+    /// The time to carry on from; nil while the film's length has to be known for it.
+    func resumeMs(_ ms: Int) -> Int? {
+        guard let share = app?.guessedShare(request, at: ms) else { return ms }
+        return (current ? state.durationMs : nil).flatMap { $0 > 0 ? Int(share * Double($0)) : nil }
+    }
+
+    func resumeWords(_ ms: Int) -> String {
+        resumeMs(ms).map { tr("Resume from {time}", ["time": clockText(Double($0) / 1000)]) } ?? tr("Resume")
+    }
+
     func answer(_ yes: Bool) {
         guard let asked = prompt else { return }
         prompt = nil

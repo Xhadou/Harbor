@@ -140,7 +140,7 @@ extension Browsing {
     /// A row's titles as a grid of its own ("See all").
     public func grid(of row: RowSpec) -> TitleGrid { TitleGrid { page, _ in page == 1 || row.pages ? try await row.fetch(page) : [] } }
 
-    private func filterRows(_ f: TitleFilter, _ kind: String) -> [RowSpec] {
+    func filterRows(_ f: TitleFilter, _ kind: String) -> [RowSpec] {
         let base = f.params(kind)
         func dates(_ kind: String) -> String { kind == "movie" ? "primary_release_date" : "first_air_date" }
         func add(

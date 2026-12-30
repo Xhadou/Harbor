@@ -108,10 +108,11 @@ public struct ReleaseMonth: Hashable, Sendable {
 
 extension BrowseClock {
     /// The day a release falls on here, and its moment where the time of day is known
-    /// (calendar-time.ts). A bare date is the same day everywhere.
-    func release(_ text: String?) -> (date: String, at: Int?)? {
+    /// (calendar-time.ts). A bare date is the same day everywhere. `days`: whoever wrote it puts a day
+    /// down as midnight in Greenwich, which is that day everywhere too.
+    func release(_ text: String?, days: Bool = false) -> (date: String, at: Int?)? {
         guard let text = text?.nilIfBlank else { return nil }
-        if text.contains("T"), let ms = ISODate.instantMs(text) { return (wall(ms).date, ms) }
+        if text.contains("T"), !(days && text.contains("T00:00:00")), let ms = ISODate.instantMs(text) { return (wall(ms).date, ms) }
         let date = text.take(10)
         return ISODate.dateMs(date) == nil ? nil : (date, nil)
     }
@@ -353,7 +354,7 @@ public actor ReleaseCalendar {
     private func cinemeta(_ imdb: String) async throws -> Show? {
         guard let m = try await browsing.cinemeta.whole("series", imdb) else { return nil }
         let episodes = (m.array("videos") ?? []).compactMap(\.object).compactMap { v -> Show.Episode? in
-            guard let when = clock.release(v.content("released") ?? v.content("firstAired")), near(when.date), let n = v.int("episode") ?? v.int("number") else { return nil }
+            guard let when = clock.release(v.content("released") ?? v.content("firstAired"), days: true), near(when.date), let n = v.int("episode") ?? v.int("number") else { return nil }
             return Show.Episode(number: SeasonEpisode(season: v.int("season") ?? 0, episode: n), name: v.content("name") ?? v.content("title"), date: when.date, at: when.at, still: v.content("thumbnail"), overview: v.content("overview"))
         }
         return episodes.isEmpty ? nil : Show(name: m.content("name") ?? "", poster: m.content("poster"), isAnime: Self.animated(m), episodes: episodes)

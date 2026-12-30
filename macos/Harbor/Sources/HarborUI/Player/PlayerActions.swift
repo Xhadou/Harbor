@@ -270,8 +270,10 @@ extension AppModel {
         if !same, let home = await atHome(asked, any: now.file != nil || now.home != nil, meta: details) { return home }
         // Peers were agreed to for what plays now, or not at all.
         let agreed = now.source.map { !mayStart($0) } ?? false
-        let ranked = await automatic(asked).filter { agreed || mayStart($0.parsed) }
+        let found = await automatic(asked), ranked = found.list.filter { agreed || mayStart($0.parsed) }
         guard let pick = ranked.first else { return await atHome(asked, any: true, meta: details) }
-        return PlaybackRequest(title: title, meta: details, videoId: id, source: pick.parsed, startMs: resumeMs(title, videoId: id), others: Array(ranked.dropFirst()))
+        var next = PlaybackRequest(title: title, meta: details, videoId: id, source: pick.parsed, startMs: resumeMs(title, videoId: id), others: Array(ranked.dropFirst()))
+        next.standsIn = found.standsIn
+        return next
     }
 }

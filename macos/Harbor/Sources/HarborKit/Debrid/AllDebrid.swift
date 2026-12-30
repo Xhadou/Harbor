@@ -8,7 +8,7 @@ struct AllDebrid: DebridService {
     let pause: DebridPause
     private static let ready = 4
 
-    private func address(_ path: String) -> String { "https://api.alldebrid.com/v4\(path)\(path.contains("?") ? "&" : "?")agent=Harbor" }
+    private func address(_ path: String, _ version: String = "v4") -> String { "https://api.alldebrid.com/\(version)\(path)\(path.contains("?") ? "&" : "?")agent=Harbor" }
     private var headers: [String: String] { ["Authorization": "Bearer \(key)", "Accept": "application/json"] }
 
     private func read(_ r: HTTPRequest) async throws(DebridFailure) -> JSON {
@@ -25,6 +25,12 @@ struct AllDebrid: DebridService {
         try await read(.form(address(path), magnets.map { ("magnets[]", $0) }, headers: headers))
     }
 
+    /// How the account's torrents stand, or one of them. One or a list, by the account's age.
+    private func status(_ id: String? = nil) async throws(DebridFailure) -> [JSON] {
+        let found = try await read(.form(address("/magnet/status", "v4.1"), id.map { [("id", $0)] } ?? [], headers: headers))["magnets"] ?? .null
+        return found.array ?? [found]
+    }
+
     func account() async throws -> DebridAccount {
         let u = try await get("/user")["user"] ?? .null
         return DebridAccount(slug: slug, username: u["username"].text, email: u["email"].text, premium: u["isPremium"].looseBool == true, premiumUntil: u["premiumUntil"].looseInt)
@@ -38,8 +44,23 @@ struct AllDebrid: DebridService {
 
     private struct File { var link: String, name: String, size: Double }
 
-    private static func files(_ j: JSON) -> [File] {
-        (j["links"].array ?? []).compactMap { l in l["link"].text.map { File(link: $0, name: l["filename"].text ?? "", size: l["size"].looseDouble ?? 0) } }
+    /// The files of a torrent's folders (`n` name, `s` size, `l` link, `e` what a folder holds), in their order.
+    private static func files(_ tree: JSON?) -> [File] {
+        (tree.array ?? []).flatMap { f in
+            f["e"].array != nil ? files(f["e"]) : f["l"].text.map { [File(link: $0, name: f["n"].text ?? "", size: f["s"].looseDouble ?? 0)] } ?? []
+        }
+    }
+
+    /// What each of these torrents holds, by its id: the list of all of them doesn't say.
+    private func files(of ids: [String]) async throws(DebridFailure) -> [String: [File]] {
+        var out: [String: [File]] = [:]
+        for some in DebridCall.batches(ids, of: 100) {
+            for m in try await read(.form(address("/magnet/files"), some.map { ("id[]", $0) }, headers: headers))["magnets"].array ?? [] {
+                if let why = m["error"].object, ids.count == 1 { throw DebridFailure(why.text("code") ?? "magnet-error") }
+                if let id = m["id"].text { out[id] = Self.files(m["files"]) }
+            }
+        }
+        return out
     }
 
     func link(hash: String, fileIdx: Int?, episode: EpisodeHint?) async throws -> DebridLink {
@@ -60,11 +81,13 @@ struct AllDebrid: DebridService {
     private func waitFor(_ id: String, _ fileIdx: Int?, _ episode: EpisodeHint?) async throws -> File {
         for attempt in 0..<12 {
             if Task.isCancelled { throw DebridFailure.aborted }
-            let found = try await get("/magnet/status?id=\(id)")["magnets"] ?? .null
-            // One or a list, by the account's age; never another torrent's.
-            if let m = (found.array ?? [found]).first(where: { $0["id"].text == id }) {
+            // Never another torrent's.
+            if let m = try await status(id).first(where: { $0["id"].text == id }) {
                 let code = m["statusCode"].looseInt ?? 0
-                if code == Self.ready { return try DebridCall.pick(Self.files(m), fileIdx, episode, name: \.name, size: \.size) }
+                if code == Self.ready {
+                    let files = if m["files"].array != nil { Self.files(m["files"]) } else { try await files(of: [id])[id] ?? [] }
+                    return try DebridCall.pick(files, fileIdx, episode, name: \.name, size: \.size)
+                }
                 if (5...15).contains(code) { throw DebridFailure("status-\(code)") }
                 if attempt >= 3 { throw DebridFailure("not-cached") }
             }
@@ -85,9 +108,11 @@ struct AllDebrid: DebridService {
 
     func library() async throws -> [DebridEntry] {
         if let kept = await DebridLibraryCache.shared.get(slug, key) { return kept }
-        let out = (try await get("/magnet/status")["magnets"].array ?? []).filter { $0["statusCode"].looseInt == Self.ready }.map { m in
-            DebridEntry(slug: slug, id: m["id"].text ?? "", hash: (m["hash"].text ?? "").lowercased(), name: m["filename"].text ?? m["filename_original"].text ?? "",
-                        size: m["size"].looseDouble, files: Self.files(m).map { .init(id: $0.link, name: $0.name, size: $0.size) })
+        let ready = try await status().filter { $0["statusCode"].looseInt == Self.ready }, held = try await files(of: ready.compactMap { $0["id"].text })
+        let out = ready.map { m in
+            let id = m["id"].text ?? ""
+            return DebridEntry(slug: slug, id: id, hash: (m["hash"].text ?? "").lowercased(), name: m["filename"].text ?? m["filename_original"].text ?? "",
+                               size: m["size"].looseDouble, files: (held[id] ?? []).map { .init(id: $0.link, name: $0.name, size: $0.size) })
         }
         await DebridLibraryCache.shared.set(slug, key, out)
         return out

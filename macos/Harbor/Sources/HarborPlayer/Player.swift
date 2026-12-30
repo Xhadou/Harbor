@@ -44,9 +44,10 @@ public final class Player {
     // MARK: Playback
 
     /// Replaces whatever is playing. `start` is in seconds from the beginning.
-    public func load(_ url: String, start: Double? = nil, paused: Bool = false) {
+    /// `share`: where only the part of the whole is known, 0...1; it goes before `start`.
+    public func load(_ url: String, start: Double? = nil, share: Double? = nil, paused: Bool = false) {
         var options: [String] = []
-        if let start, start > 0 { options.append("start=\(Self.number(start))") }
+        if let share { options.append("start=\(Self.number(share * 100))%") } else if let start, start > 0 { options.append("start=\(Self.number(start))") }
         if paused { options.append("pause=yes") }
         var args = ["loadfile", url, "replace"]
         if !options.isEmpty { args += ["-1", options.joined(separator: ",")] }
