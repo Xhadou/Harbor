@@ -12,8 +12,8 @@ android {
         applicationId = "app.harbor.phone"
         minSdk = 28
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // As the TV's: in-app updates only install over an APK signed with the same key, which lives outside
