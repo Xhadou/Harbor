@@ -74,7 +74,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "Entre les épisodes sur la TV",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "Importez votre liste d’anime dans Harbor et actualisez les épisodes vus au fil du visionnage. Votre progression est conservée.",
-  "Bringing your Stremio library?": "Vous importez votre bibliothèque Stremio ?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "Parcourez les arcs narratifs des séries compatibles, comme One Piece. Nécessite une clé TMDB.",
   "Browse pages": "Parcourir les pages",
@@ -161,8 +160,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "Colore votre nom, votre curseur dans Regarder ensemble et l’anneau autour de votre avatar.",
   "Confirm clearing {name}": "Confirmer l’effacement de {name}",
-  "Connect Stremio to bring in your library and addons.":
-    "Connectez Stremio pour importer votre bibliothèque et vos extensions.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "Connectez votre compte MyAnimeList pour synchroniser votre progression et parcourir votre liste.",
   "Connect {service}": "Connecter {service}",
@@ -386,7 +383,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "Sur votre réseau local",
   "On-screen controls": "Commandes à l’écran",
   "Open Harbor account": "Ouvrir le compte Harbor",
-  "Open Stremio settings": "Ouvrir les paramètres Stremio",
   "Open on YouTube": "Ouvrir sur YouTube",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "Ouvrez la distribution pendant le visionnage et touchez une personne pour sa biographie et ses autres titres. Vous pouvez aussi activer la reconnaissance faciale sur l’appareil pour identifier les personnes à l’écran. Désactivée par défaut.",

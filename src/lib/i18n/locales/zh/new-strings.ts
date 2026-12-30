@@ -560,8 +560,6 @@ const newStrings: Record<string, string> = {
     "以较浅的填充显示已缓冲或预先下载的进度。播放源完全缓存后会自动隐藏（绿点）。",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "将鼠标悬停在侧边栏图标上时会播放一小段动画。关闭后图标保持为普通的静态图标。",
-  "Sign in to sync your library, add-ons and watch history with Stremio.":
-    "登录后即可与 Stremio 同步你的媒体库、插件和观看记录。",
   "Sign in with Full mode to use this catalog.": "请使用完整模式登录以使用此目录。",
   "Sign out of Stremio": "退出 Stremio 登录",
   "Signed in": "已登录",
@@ -1374,7 +1372,6 @@ const newStrings: Record<string, string> = {
   "Anime4K and shaders": "Anime4K 和着色器",
   "Unknown quality": "画质未知",
   "Signed in as {name}.": "已登录为 {name}。",
-  "Not signed in. You can sign in from Settings.": "未登录。你可以在“设置”中登录。",
   "No streaming source yet. Harbor will ask for one the first time you press Play.":
     "还没有流媒体来源。你第一次点按“播放”时，Harbor 会询问。",
   "One streaming source is ready.": "已有一个流媒体来源就绪。",

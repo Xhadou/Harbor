@@ -1,7 +1,7 @@
 import { safeFetch as fetch, safeFetchLocal } from "@/lib/safe-fetch";
 import { isLocalNetworkUrl } from "@/lib/local-network";
 import { readActiveStremioAuthKey } from "./auth";
-import { setUserAddons, userAddons, type Addon } from "./addons";
+import { getUserAddonsRaw, setUserAddons, userAddons, type Addon } from "./addons";
 import {
   applyOrderToItems,
   loadDisplayOrder,
@@ -149,7 +149,9 @@ async function pushToStremio(
   const authKey = readAuthKey();
   if (!authKey) return true;
   try {
-    const current = await userAddons(authKey);
+    // An account that couldn't be read is not written to: that would leave it this one addon.
+    const current = await getUserAddonsRaw(authKey);
+    if (!current) return false;
     const id = addon.manifest.id;
     const replaced = new Set(replacedUrls.filter((u) => u !== addon.transportUrl));
     // Only remove entries that are actually being replaced (same id, same transport

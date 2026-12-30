@@ -151,8 +151,6 @@ const catalog12: Record<string, string> = {
     "Po zapisaniu zaloguj się z paska bocznego. Biblioteka i dodatki pozostaną oddzielne.",
   "Sign in to Harbor": "Zaloguj się do Harbor",
   "Sign in to Stremio": "Zaloguj się do Stremio",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "Najpierw zaloguj się do Stremio, aby Harbor wiedział, którą listę do obejrzenia synchronizować.",
   "Sign in to Stremio first.": "Najpierw zaloguj się do Stremio.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "Najpierw zaloguj się do Stremio. Naprawa obejmuje tylko bibliotekę aktywnego profilu.",
@@ -160,20 +158,8 @@ const catalog12: Record<string, string> = {
     "Najpierw zaloguj się do Stremio. Spowoduje to przeskanowanie biblioteki aktywnego profilu.",
   "Sign in to Stremio first. Your installed addons sync from there.":
     "Najpierw zaloguj się do Stremio. Zainstalowane dodatki zostaną stamtąd zsynchronizowane.",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "Zaloguj się do Stremio lub połącz Trakt w Ustawieniach, aby zobaczyć historię oglądania.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "Zaloguj się do Stremio lub połącz Trakt w Ustawieniach, aby zobaczyć tutaj swoją bibliotekę.",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "Zaloguj się do Stremio lub połącz Trakt, aby zobaczyć tutaj ostatnio oglądane materiały.",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "Zaloguj się do Stremio, aby uporządkować dodatki synchronizowane z Twoim kontem.",
-  "Sign in to filter by your library": "Zaloguj się, aby filtrować według swojej biblioteki",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "Zaloguj się, aby zsynchronizować sekcję Kontynuuj oglądanie, listę do obejrzenia oraz wszystkie wcześniej skonfigurowane dodatki. Jest to opcjonalne, Harbor działa w pełni bez logowania.",
   "Sign in to pick up where you left off.":
     "Zaloguj się, aby kontynuować od miejsca, w którym przerwano.",
-  "Sign in to see your library calendar": "Zaloguj się, aby zobaczyć kalendarz swojej biblioteki",
   "Sign in to sync your addons across devices":
     "Zaloguj się, aby synchronizować dodatki na wszystkich urządzeniach",
   "Sign in to sync your library, watch progress, and addons.":
@@ -455,9 +441,6 @@ const catalog12: Record<string, string> = {
   "Step 1 · Open Simkl": "Krok 1 · Otwórz Simkl",
   "Step 1 · Open Trakt": "Krok 1 · Otwórz Trakt",
   "Step 2 · Enter this code": "Krok 2 · Wpisz ten kod",
-  "Step 2 · Stremio": "Krok 2 · Stremio",
-  "Step 3 · Streaming": "Krok 3 · Serwisy streamingowe",
-  "Step 4 · Subtitles": "Krok 4 · Napisy",
   "Step back one frame and pause. Frame-accurate on mpv.":
     "Cofnij o jedną klatkę i wstrzymaj. Dokładność co do klatki w mpv.",
   "Step forward one frame and pause. Frame-accurate on mpv.":

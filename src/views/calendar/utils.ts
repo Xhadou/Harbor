@@ -78,8 +78,14 @@ export function normalizeName(s: string): string {
     .trim();
 }
 
-export function buildLibraryNameSet(items: LibraryItem[]): Set<string> {
+export function buildLibraryNameSet(
+  items: LibraryItem[],
+  savedHere: { name: string; type: "movie" | "series" }[] = [],
+): Set<string> {
   const out = new Set<string>();
+  for (const { name, type } of savedHere) {
+    if (name) out.add(`${normalizeName(name)}::${type === "series" ? "tv" : "movie"}`);
+  }
   for (const item of items) {
     if (item.removed && !item.temp) continue;
     if (!item.name) continue;

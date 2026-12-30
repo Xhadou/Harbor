@@ -73,7 +73,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "Entre episódios na TV",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "Traga sua lista de animes para o Harbor e atualize os episódios assistidos enquanto vê. Seu progresso atual é mantido.",
-  "Bringing your Stremio library?": "Vai trazer sua biblioteca do Stremio?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "Navegue por arco narrativo nas séries compatíveis, como One Piece. Requer uma chave do TMDB.",
   "Browse pages": "Explorar páginas",
@@ -158,8 +157,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "Dá cor ao seu nome, ao cursor em Assistir Juntos e ao anel ao redor do seu avatar.",
   "Confirm clearing {name}": "Confirmar limpeza de {name}",
-  "Connect Stremio to bring in your library and addons.":
-    "Conecte o Stremio para importar sua biblioteca e seus complementos.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "Conecte sua conta MyAnimeList para sincronizar seu progresso e ver sua lista.",
   "Connect {service}": "Conectar {service}",
@@ -382,7 +379,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "Na sua rede local",
   "On-screen controls": "Controles na tela",
   "Open Harbor account": "Abrir conta Harbor",
-  "Open Stremio settings": "Abrir configurações do Stremio",
   "Open on YouTube": "Abrir no YouTube",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "Abra o elenco enquanto assiste e toque em alguém para ver sua biografia e outros títulos. Você também pode ativar a identificação facial no dispositivo para mostrar quem está na tela. Desativada por padrão.",

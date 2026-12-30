@@ -135,8 +135,6 @@ const addons: Record<string, string> = {
   "These live in Harbor on this computer and never touch your account.":
     "Они хранятся в Harbor на этом компьютере и не попадают в аккаунт.",
   "On this device": "На этом устройстве",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "Войдите в Stremio, чтобы упорядочить дополнения из аккаунта.",
   "Good to know": "Полезно знать",
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "Номер 1 отвечает первым при нажатии «Смотреть», если в настройках не задан приоритет потоков.",

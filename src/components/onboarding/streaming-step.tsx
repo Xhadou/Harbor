@@ -11,7 +11,7 @@ export function StreamingStep() {
   return (
     <div className="flex flex-col gap-6">
       <span className="text-[12.5px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
-        {t("Step 3 · Streaming")}
+        {t("Step 2 · Streaming")}
       </span>
       <div className="flex flex-col gap-3">
         <h1 className="font-display text-[36px] font-medium leading-[1.08] tracking-tight text-ink">

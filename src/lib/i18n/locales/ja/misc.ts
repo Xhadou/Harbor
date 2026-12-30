@@ -300,8 +300,6 @@ const misc: Record<string, string> = {
     "オフライン保存するソースを選択してください。進行状況は「ダウンロード」ページで確認できます。",
   "Last source wasn't actually cached on your debrid yet. Pick another from the list.":
     "前回のソースは、まだデブリッドにキャッシュされていません。リストから別のソースを選択してください。",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.":
-    "Harbor はこの作品で使用可能な ID を特定できませんでした。「ライブラリ」設定で TMDB キーを追加するか、Stremio にログインして検索範囲を広げてください。",
   "No playable streams turned up, and no debrid is configured. Real-Debrid, TorBox, AllDebrid, Premiumize, or Debrid-Link will unlock raw torrent results. Some addons bake debrid in (Sootio, Comet/ElfHosted, MediaFusion/ElfHosted) and play without your own keys.":
     "再生可能なストリームが見つからず、デブリッドも設定されていません。Real-Debrid、TorBox、AllDebrid、Premiumize、Debrid-Link を設定すると、未処理のTorrent検索結果を利用できます。一部のアドオン（Sootio、Comet/ElfHosted、MediaFusion/ElfHosted）にはデブリッドが組み込まれているため、自分のキーがなくても再生できます。",
   "Set up a debrid": "デブリッドを設定",
@@ -313,8 +311,6 @@ const misc: Record<string, string> = {
     "この作品に正しく一致するリリースはまだわずかです。再生前にファイル名とサイズを確認してください。",
   "Show everything anyway": "それでもすべて表示",
   "No source returned a stream": "どのソースからもストリームが返されませんでした",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "アニメのソースは通常、Torrentio のアニメ設定または AIOStreams を使うと充実します。いずれかが Stremio にインストールされていることを確認してください。",
   "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
     "Web版の Harbor からアクセスできるのは、ブラウザアクセスを許可するアドオン（Torrentio、TorBox、Cinemeta）のみです。未公開作品には通常、まだソースがありません。",
   "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
@@ -797,12 +793,8 @@ const misc: Record<string, string> = {
   "Skip for now": "今はスキップ",
   "Get Started": "はじめる",
   "Enter Harbor": "Harborをはじめる",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Stremioプロトコル対応クライアント。設定は2分ほどで、ほとんどの項目は任意です。すべてのキーをご自身で管理できます。",
   "Trending, in theaters, what's on every streamer.":
     "トレンド、劇場公開中、各配信サービスの話題作。",
-  "Your Stremio library + addons sync in untouched.":
-    "Stremioのライブラリとアドオンをそのまま同期。",
   "No ads, no tracking. Your data stays on your device unless you turn on sync.":
     "広告なし、トラッキングなし。同期をオンにしない限り、データはデバイス内にとどまります。",
   "Built for Adventure!": "冒険のために！",
@@ -823,7 +815,6 @@ const misc: Record<string, string> = {
   "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
     "Cinemetaだけを使う場合はスキップしてください。Harborは引き続き利用できますが、表示されるレールは少なくなります。",
   "Sign-in failed": "ログインできませんでした",
-  "Step 2 · Stremio": "ステップ2 · Stremio",
   "You're in": "ログインしました",
   "Library and addons will sync in once you're past setup.":
     "設定が完了すると、ライブラリとアドオンが同期されます。",
@@ -831,18 +822,12 @@ const misc: Record<string, string> = {
   "Sign in to Stremio": "Stremioにログイン",
   "Don't have an account?": "アカウントをお持ちでない場合",
   "Create one": "作成する",
-  "Bring in your library": "ライブラリを取り込む",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "ログインすると、「視聴を続ける」、ウォッチリスト、追加済みのアドオンを同期できます。任意のため、ログインしなくてもHarborのすべての機能を利用できます。",
   "Sign in with": "ログイン方法",
-  "Don't have an account? Create one →": "アカウントをお持ちでない場合は作成 →",
-  "Step 3 · Streaming": "ステップ3 · ストリーミング",
   "Pick what you actually use": "実際に利用するサービスを選択",
   "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
     "Harborが各サービスで現在最も人気のある作品を取得します。契約していないサービスはオフにしてください。",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
     "TMDBキーを設定すると、これらのレールが有効になります。後からいつでも「設定」で変更できます。",
-  "Step 4 · Subtitles": "ステップ4 · 字幕",
   "Pick your subtitle languages": "字幕の言語を選択",
   "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
     "再生を開始すると、Harborが選択した言語の字幕を自動で検索して読み込みます。最初に見つかった字幕が使われるため、メインの言語を先頭にしてください。",

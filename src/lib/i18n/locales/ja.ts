@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ja/settings-refinements";
 import watching from "./ja/watching";
+import ownGround from "./ja/own-ground";
 import genreRails from "./ja/genre-rails";
 import addons from "./ja/addons";
 import appFill from "./ja/app-fill";
@@ -131,6 +132,7 @@ const ja: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...watching,
+  ...ownGround,
   ...genreRails,
 };
 

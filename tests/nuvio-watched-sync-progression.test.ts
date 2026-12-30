@@ -156,13 +156,11 @@ test("secondary privileges prioritize direct settings over shared settings", () 
   );
 });
 
-test("SignedOutHero adapts to active provider with Nuvio branding and link", () => {
-  assert.match(signedOutHero, /isNuvio \? nuvioLogo : stremioLogo/);
-  assert.match(
-    signedOutHero,
-    /isNuvio \? t\("Bringing your Nuvio library\?"\) : t\("Bringing your Stremio library\?"\)/,
-  );
-  assert.match(signedOutHero, /settingsAnchor\(isNuvio \? "Nuvio" : "Stremio"\)/);
+test("SignedOutHero offers Nuvio to its profiles and Stremio to nobody", () => {
+  assert.match(signedOutHero, /\{isNuvio && \(/);
+  assert.match(signedOutHero, /t\("Bringing your Nuvio library\?"\)/);
+  assert.match(signedOutHero, /settingsAnchor\("Nuvio"\)/);
+  assert.doesNotMatch(signedOutHero, /Stremio/);
 });
 
 test("ProfilesProvider synthesizes Nuvio activeProfile with avatar, color ring and slot", () => {

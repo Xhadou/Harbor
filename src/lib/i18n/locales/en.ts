@@ -93,7 +93,6 @@ const en: Record<string, string> = {
   "profile.editThis": "Edit this profile",
   "profile.new": "New profile",
   "profile.signOut": "Sign out of Stremio",
-  "profile.signIn": "Sign in to Stremio",
   "profile.switch": "Switch profile",
   "profile.primary": "Primary",
   "profile.signedIn": "Signed in to Stremio",

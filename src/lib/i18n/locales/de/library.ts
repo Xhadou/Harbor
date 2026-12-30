@@ -23,8 +23,6 @@ const library: Record<string, string> = {
   History: "Geschichte",
   "In Watchlist": "Auf der Merkliste",
   Mon: "Mo",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "Meine Mediathek zeigt kommende Folgen der Serien, die du auf Stremio gespeichert hast. Melde dich an, um die Verknüpfung einzurichten.",
   "My Simkl": "Mein Simkl",
   "New shows and anime premiering this month, from Simkl":
     "Neue Serien und Anime, die diesen Monat Premiere feiern, von Simkl",

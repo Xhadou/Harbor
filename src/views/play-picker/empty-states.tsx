@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
+import { useActiveKid } from "@/lib/profiles";
 import type { Rejection } from "@/lib/streams/trust";
 import { groupRejections } from "./picker-utils";
 
@@ -37,18 +38,26 @@ export function NoSourcesState({
   isAnime: boolean;
 }) {
   const t = useT();
+  const kid = useActiveKid();
+  if (addonCount === 0) {
+    return (
+      <EmptyState
+        message={
+          kid
+            ? t("No videos right now. Ask a grown-up!")
+            : t("Harbor has no streaming source to ask yet. Add one to play this.")
+        }
+      />
+    );
+  }
   const isWeb = typeof window !== "undefined" && !("__TAURI_INTERNALS__" in window);
   const tip = isAnime
-    ? t(
-        "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.",
-      )
+    ? t("Anime sources are usually richer through Torrentio's anime config or AIOStreams.")
     : isWeb
       ? t(
           "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.",
         )
-      : t(
-          "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.",
-        );
+      : t("Older or foreign titles often need Torrentio + a debrid addon to find anything.");
   return (
     <div className="rounded-3xl border border-edge-soft/70 bg-canvas/80 px-9 py-11">
       <div className="flex flex-col items-center gap-5 text-center">

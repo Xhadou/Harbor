@@ -125,7 +125,6 @@ const chrome: Record<string, string> = {
   "profile.fallback": "Profil",
   "profile.new": "Neues Profil",
   "profile.primary": "Primär",
-  "profile.signIn": "Bei Stremio anmelden",
   "profile.signOut": "Von Stremio abmelden",
   "profile.signedIn": "Bei Stremio angemeldet",
   "Signed in to Harbor": "Bei Harbor angemeldet",

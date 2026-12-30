@@ -67,7 +67,6 @@ const coverage: Record<string, string> = {
   "profile.editThis": "이 프로필 편집",
   "profile.new": "새 프로필",
   "profile.signOut": "Stremio에서 로그아웃",
-  "profile.signIn": "Stremio에 로그인",
   "profile.switch": "프로필 전환",
   "profile.primary": "기본",
   "profile.signedIn": "Stremio에 로그인됨",
@@ -620,8 +619,6 @@ const coverage: Record<string, string> = {
     "브라우저의 새 탭에서 MyAnimeList가 열렸습니다. 그곳에서 Harbor를 승인한 다음, 코드 또는 페이지 URL을 복사하여 아래에 붙여넣으세요.",
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "고전적인 신경망 기반 윤곽선 지향 휘도 2배 확대 방식입니다. 품질이 매우 높지만 GPU 부하가 큽니다. 뉴런이 많을수록 더 선명하고 느려집니다.",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Stremio 프로토콜용 클라이언트입니다. 설정에는 2분이면 충분하며 대부분은 선택 사항입니다. 모든 키는 사용자가 직접 관리합니다.",
   "A compact upright slider that boosts past 100 percent.":
     "100%를 넘어 증폭할 수 있는 세로형 콤팩트 슬라이더입니다.",
   "Direct/debrid": "직접/debrid",

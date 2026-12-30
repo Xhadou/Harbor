@@ -1348,8 +1348,6 @@ const personalization: Record<string, string> = {
   "Your Letterboxd password": "Letterboxd parolanız",
   "Your MyAnimeList is empty": "MyAnimeList'iniz boş",
   "Your Stremio library": "Stremio kütüphaneniz",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "Stremio oturumunuz. Kütüphane, izleme ilerlemesi ve eklentiler buradan eşzamanlanır.",
   "Your Trakt watchlist": "Trakt izleme listeniz",
   "Your account hasn't picked its free {code} address yet. Cloudflare only asks the first time. Quick to set up.":
     "Hesabınız henüz ücretsiz {code} adresini seçmemiş. Cloudflare bunu yalnızca ilk seferde sorar. Kurulumu çok kısa sürer.",

@@ -766,8 +766,6 @@ const uiFallback: Record<string, string> = {
     "Sign in once with MyAnimeList. Harbor then updates your episode count as you watch, and never lowers a count you already have.",
   "Sign in once with a short device code. Harbor then marks what you finish as watched and keeps your plan-to-watch list in step.":
     "Sign in once with a short device code. Harbor then marks what you finish as watched and keeps your plan-to-watch list in step.",
-  "Sign in to sync your library, add-ons and watch history with Stremio.":
-    "Sign in to sync your library, add-ons and watch history with Stremio.",
   "Sign in with Full mode to use this catalog.": "Sign in with Full mode to use this catalog.",
   "Sign out of Stremio": "Sign out of Stremio",
   "Signed in": "Signed in",
@@ -1903,7 +1901,6 @@ const uiFallback: Record<string, string> = {
   "Unknown quality": "Unknown quality",
   Filters: "Filters",
   "Signed in as {name}.": "Signed in as {name}.",
-  "Not signed in. You can sign in from Settings.": "Not signed in. You can sign in from Settings.",
   "No streaming source yet. Harbor will ask for one the first time you press Play.":
     "No streaming source yet. Harbor will ask for one the first time you press Play.",
   "One streaming source is ready.": "One streaming source is ready.",

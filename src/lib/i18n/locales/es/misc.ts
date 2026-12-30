@@ -19,8 +19,6 @@ const misc: Record<string, string> = {
   "{name}'s {sub}": "{sub} de {name}",
   "{subtitle} · ranked by current popularity": "{subtitle} · según popularidad actual",
   "#{position} in {label} Today": "N.º {position} en {label} hoy",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Un cliente para el protocolo de Stremio. Se configura en dos minutos y casi todo es opcional. Tú mantienes el control de cada clave.",
   "About the same": "Aproximadamente lo mismo",
   "Above bar · left": "Sobre la barra · izquierda",
   "Academy Awards": "Premios de la Academia",
@@ -40,8 +38,6 @@ const misc: Record<string, string> = {
   Alignment: "Alineación",
   AMC: "AMC",
   "AniList Comments": "Comentarios de AniList",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "Las fuentes de anime suelen ser más abundantes con la configuración para anime de Torrentio o con AIOStreams. Asegúrate de tener uno instalado en Stremio.",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Cualquiera que tenga el enlace podrá abrir esta colección cuando tu servidor de Harbor esté activo.",
   Arabic: "Árabe",
@@ -60,7 +56,6 @@ const misc: Record<string, string> = {
   "Bottom · left": "Inferior · izquierda",
   "Bottom · right": "Inferior · derecha",
   Brazil: "Brasil",
-  "Bring in your library": "Integra tu biblioteca",
   "Brings in your library, watchlist, and installed addons.":
     "Integra tu biblioteca, lista de seguimiento y complementos instalados.",
   Browse: "Explorar",
@@ -132,7 +127,6 @@ const misc: Record<string, string> = {
   "Does Harbor {version} feel better or worse than the version you had before?":
     "¿Harbor {version} se siente mejor o peor que la versión que tenías antes?",
   "Don't have an account?": "¿No tienes una cuenta?",
-  "Don't have an account? Create one →": "¿No tienes una cuenta? Crea una →",
   Done: "Listo",
   "Done editing": "Edición terminada",
   Drama: "Drama",
@@ -184,8 +178,6 @@ const misc: Record<string, string> = {
   "Golden Globes": "Globos de Oro",
   "Golden Lion": "León de Oro",
   "Grid view": "Vista de cuadrícula",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.":
-    "Harbor no pudo obtener un ID válido para este título. Agrega una clave de TMDB en la configuración de la Biblioteca o inicia sesión en Stremio para ampliar la cobertura.",
   "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
     "Harbor obtiene los títulos más populares de cada servicio en este momento. Desactiva los servicios a los que no estés suscrito.",
   Hebrew: "Hebreo",
@@ -358,8 +350,6 @@ const misc: Record<string, string> = {
   "Show password": "Mostrar contraseña",
   Showtime: "Horario",
   Side: "Lado",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "Inicia sesión para sincronizar tu Seguir viendo, lista de seguimiento y cualquier complemento que ya hayas seleccionado. Es opcional; Harbor funciona por completo sin iniciar sesión.",
   "Sign in to Stremio": "Iniciar sesión en Stremio",
   "Sign in with": "Iniciar sesión con",
   "Sign-in failed": "Error al iniciar sesión",
@@ -386,9 +376,6 @@ const misc: Record<string, string> = {
   "Start Watching": "Comenzar a ver",
   "Stays signed in on this device only.": "La sesión permanece iniciada solo en este dispositivo.",
   "Step 1 · Metadata": "Paso 1 · Metadatos",
-  "Step 2 · Stremio": "Paso 2 · Stremio",
-  "Step 3 · Streaming": "Paso 3 · Streaming",
-  "Step 4 · Subtitles": "Paso 4 · Subtítulos",
   Streaming: "Streaming",
   "Streams from peers": "Fuentes de otros pares",
   Stremio: "Stremio",
@@ -511,8 +498,6 @@ const misc: Record<string, string> = {
   "You're in": "Estás dentro",
   "You're set.": "Todo listo.",
   "Your Discovery Queue": "Tu cola de descubrimiento",
-  "Your Stremio library + addons sync in untouched.":
-    "Tu biblioteca y tus complementos de Stremio se sincronizan sin cambios.",
   "Report this profile": "Denunciar este perfil",
   "Offensive name or picture": "Nombre o imagen ofensivos",
   "Offensive text": "Texto ofensivo",

@@ -118,7 +118,7 @@ function seriesModule() {
       lruSet: (map: Map<unknown, unknown>, key: unknown, value: unknown) => map.set(key, value),
     },
     "@/lib/memory-profiler": { registerCache() {} },
-    "@/lib/safe-fetch": { safeFetch: async () => ({ ok: false }) },
+    "@/lib/title-service": { titleMeta: async () => ({ meta: null, settled: false }) },
     "./providers/tmdb": {
       applyTmdbEpisodeNames: (eps: unknown) => eps,
       needsTmdbEpisodeNames: () => false,

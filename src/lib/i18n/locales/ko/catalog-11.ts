@@ -773,8 +773,6 @@ const catalog11: Record<string, string> = {
   "Your AniList: {name}": "내 AniList: {name}",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "이 TV의 이어보기, 관심 목록 및 애드온입니다.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "내 이어보기, 관심 목록 및 애드온입니다.",
   "Your Discovery Queue": "내 탐색 대기열",
   "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
     "HTML과 CSS는 샌드박스 프레임 안에서 렌더링되며 Harbor의 나머지 영역과 완전히 분리됩니다. 작은 독립형 페이지처럼 작성하세요. 글꼴과 페이지 배경은 위에서 별도로 설정하며 전체 프로필에 적용됩니다.",

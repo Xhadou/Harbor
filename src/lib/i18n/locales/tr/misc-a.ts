@@ -84,8 +84,6 @@ const miscA: Record<string, string> = {
     'Banka uygulamanızdaki bir ödeme bir gün boyunca "beklemede" görünüyor. Satıcı şunu yapıyor:',
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "Kenar yönlendirmeli, klasik bir nöral luma iki katına çıkarıcı. Çok yüksek kalite sunar ancak GPU'yu yoğun kullanır. Daha fazla nöron, daha keskin ancak daha yavaş sonuç verir.",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Stremio protokolü için bir istemci. Kurulumu iki dakika sürer ve çoğu adım isteğe bağlıdır. Her anahtarın kontrolü sizde kalır.",
   "A compact upright slider that boosts past 100 percent.":
     "Yüzde 100'ün üzerine çıkabilen kompakt, dikey bir kaydırıcı.",
   "A complaint to HR": "İK'ye iletilecek bir şikâyeti",
@@ -313,8 +311,6 @@ const miscA: Record<string, string> = {
   "Anime is hidden": "Anime gizli",
   "Anime of the year": "Yılın animesi",
   "Anime only": "Yalnızca anime",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "Torrentio'nun anime yapılandırması veya AIOStreams üzerinden genellikle daha fazla anime kaynağı bulunur. Bunlardan birinin Stremio'da yüklü olduğundan emin olun.",
   "Anime titles": "Anime adları",
   "Anime4K is tuned for drawn animation. Leave this on to skip live action, or turn it off to run it on everything you watch.":
     "Anime4K, çizilmiş animasyonlar için optimize edilmiştir. Canlı çekimlerde kullanmamak için bunu açık bırakın veya izlediğiniz her şeyde çalıştırmak için kapatın.",
@@ -502,7 +498,6 @@ const miscA: Record<string, string> = {
   "Breakout talent from this week's hottest titles, before they are household names.":
     "Bu haftanın en gözde yapımlarında parlayan yetenekleri, herkesçe tanınmadan önce keşfedin.",
   "Bring in your Stremio library": "Stremio Kütüphanenizi içe aktarın",
-  "Bring in your library": "Kütüphanenizi aktarın",
   "Brings in your library, watchlist, and installed addons.":
     "Kütüphanenizi, izleme listenizi ve yüklü eklentilerinizi içe aktarır.",
   BritBox: "BritBox",
@@ -942,7 +937,6 @@ const miscA: Record<string, string> = {
   "Don't ask again": "Bir daha sorma",
   "Don't ask me again": "Bir daha sorma",
   "Don't have an account?": "Hesabınız yok mu?",
-  "Don't have an account? Create one →": "Hesabınız yok mu? Hesap oluşturun →",
   "Done editing": "Düzenlemeyi bitir",
   "Double pay to catch you up": "Aradaki farkı kapatmak için iki kat ücret",
   "Double restore. Sharpest detail, for high-quality sources.":
@@ -1316,8 +1310,6 @@ const miscA: Record<string, string> = {
   "Harbor couldn't reach MyAnimeList or AniList. Check the connection and reopen Big Picture.":
     "Harbor, MyAnimeList veya AniList'e ulaşamadı. Bağlantıyı kontrol edip Big Picture'ı yeniden açın.",
   "Harbor couldn't reach the catalog servers.": "Harbor katalog sunucularına ulaşamadı.",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.":
-    "Harbor bu içerik için kullanılabilir bir ID belirleyemedi. Kapsamı genişletmek için Kütüphane ayarlarına bir TMDB anahtarı ekleyin veya Stremio'da oturum açın.",
   "Harbor couldn't start any source": "Harbor hiçbir kaynağı başlatamadı",
   "Harbor creates a Cloudflare Worker on your own free account and saves the URL.":
     "Harbor, kendi ücretsiz hesabınızda bir Cloudflare Worker oluşturur ve URL'yi kaydeder.",
@@ -1326,16 +1318,12 @@ const miscA: Record<string, string> = {
   "Harbor found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
     "Harbor bu adreste Roku'ya benzeyen bir cihaz buldu ancak cihaz bir Roku gibi yanıt vermedi. Cihaz çevrimdışı olabilir veya aynı yayını başka bir ürün algılamış olabilir.",
   "Harbor identity (avatar / color)": "Harbor kimliği (avatar / renk)",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor bağımsız bir istemcidir. Stremio ile bağlantılı değildir ve Stremio tarafından desteklenmemektedir.",
   "Harbor keeps your MyAnimeList watch progress in sync.":
     "Harbor, MyAnimeList izleme ilerlemenizi senkronize tutar.",
   "Harbor leads with one big title. Classic leads with rows.":
     "Harbor tek bir büyük başlığı öne çıkarır. Klasik ise satırları öne çıkarır.",
   "Harbor loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
     "Harbor, yerel svpflow filtresini VapourSynth üzerinden yükler ve kullanılabiliyorsa SVP Manager'ı başlatır. Uygulamak için oynatmayı yeniden başlatın.",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "Harbor'ın {title} içeriğini oynatabilmesi için en az bir yayın kaynağı gerekir. Bir yayın eklentisi yükleyin veya ayarlardan bir debrid anahtarı ekleyin.",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "Bir telefonun Harbor'a erişebilmesi için önce Harbor'ın ağınızda hizmet vermesi gerekir.",
   "Harbor never hosts your books or source files.":

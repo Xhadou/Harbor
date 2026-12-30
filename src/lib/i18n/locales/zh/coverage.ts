@@ -502,8 +502,6 @@ const coverage: Record<string, string> = {
   "Copy link": "复制链接",
   "profile.new": "新建个人资料",
   "Saved as .ts (works in mpv, VLC, ffmpeg)": "已保存为 .ts（适用于 mpv、VLC、ffmpeg）",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "你的 Stremio 登录账户。媒体库、观看进度和插件均从这里同步。",
   "The button set your layout is built on. Your customizations are kept separately for each style.":
     "布局所采用的按钮样式。每种样式的自定义设置会单独保留。",
   "EPG failed:": "EPG 加载失败：",
@@ -521,7 +519,6 @@ const coverage: Record<string, string> = {
   "Crisp (anime & cartoons)": "清晰（动漫和卡通）",
   Privacy: "隐私",
   "Detecting...": "检测中…",
-  "profile.signIn": "登录 Stremio",
   "The host starts playback for the whole room.": "房主会为整个房间开始播放。",
   "Sources are not cached for this title. Open the picker page to refresh.":
     "未缓存此片名的来源。请打开选择器页面刷新。",

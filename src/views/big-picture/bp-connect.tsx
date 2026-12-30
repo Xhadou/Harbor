@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, Smartphone } from "lucide-react";
 import { QR_DARK, QR_LIGHT } from "@/lib/tv-handoff/handoff-qr";
+import { HANDOFF_SETUP_STEPS, HANDOFF_STEPS } from "@/lib/tv-handoff/handoff-protocol";
 import { useSettings } from "@/lib/settings";
 import { SFX } from "@/lib/sfx";
 import { useBpT } from "./bp-i18n";
@@ -95,15 +96,6 @@ function BpConnectBody({ onBack }: { onBack?: () => void }) {
               on={hasKey}
             />
             <BpConnectStatus
-              label={t("Stremio")}
-              value={
-                facts.stremioName
-                  ? t("Signed in as {name}", { name: facts.stremioName })
-                  : t("Your Stremio library")
-              }
-              on={!!facts.stremioName}
-            />
-            <BpConnectStatus
               label={t("Harbor account")}
               value={
                 facts.harborName
@@ -112,6 +104,17 @@ function BpConnectBody({ onBack }: { onBack?: () => void }) {
               }
               on={!!facts.harborName}
             />
+            {(onBack || facts.stremioName) && (
+              <BpConnectStatus
+                label={facts.stremioName ? t("Stremio") : t("Import from Stremio")}
+                value={
+                  facts.stremioName
+                    ? t("Signed in as {name}", { name: facts.stremioName })
+                    : t("Your Stremio library")
+                }
+                on={!!facts.stremioName}
+              />
+            )}
           </div>
         </div>
 
@@ -249,8 +252,9 @@ function BpConnectAction({
  * on screen.
  */
 export function BpConnect({ onBack }: { onBack?: () => void } = {}) {
+  // `onBack` is there in Settings alone, the one place that offers bringing Stremio in.
   return (
-    <BpHandoffProvider active>
+    <BpHandoffProvider active steps={onBack ? HANDOFF_STEPS : HANDOFF_SETUP_STEPS}>
       <BpConnectBody onBack={onBack} />
     </BpHandoffProvider>
   );

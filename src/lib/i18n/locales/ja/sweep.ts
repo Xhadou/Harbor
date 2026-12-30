@@ -631,12 +631,8 @@ const sweep: Record<string, string> = {
     "Harborは、ご自身の無料アカウントにCloudflare Workerを作成し、URLを保存します。",
   "Harbor default": "Harborのデフォルト",
   "Harbor identity (avatar / color)": "Harborでのプロフィール（アバター / カラー）",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harborは独立したクライアントです。Stremioとの提携関係はなく、Stremioからの承認も受けていません。",
   "Harbor leads with one big title. Classic leads with rows.":
     "Harborは大きな1作品を中心に表示します。Classicは複数の列を中心に表示します。",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "{title}を再生するには、ストリーミングソースが1つ以上必要です。ストリームアドオンをインストールするか、設定でdebridキーを追加してください。",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "スマートフォンからアクセスするには、Harborをネットワーク上で稼働させておく必要があります。",
   "Harbor on other devices (web app)": "ほかのデバイスのHarbor（Webアプリ）",
@@ -929,8 +925,6 @@ const sweep: Record<string, string> = {
   "Not copied: {what}": "コピーできませんでした: {what}",
   "Not detected": "検出されませんでした",
   "Not set": "未設定",
-  "Not signed in to Stremio. Your library stays local.":
-    "Stremioにサインインしていません。ライブラリはこの端末にのみ保存されます。",
   "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
     "ほかに応答はありません。このネットワーク上でHarborを起動すると、しばらくしてここに表示されます。",
   "Nothing has connected yet. Your phone may be on a guest network, or this TV may be on a different network from your phone.":
@@ -1296,10 +1290,6 @@ const sweep: Record<string, string> = {
   Shrink: "縮小",
   Shudder: "Shudder",
   Sides: "見開き",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "視聴履歴を確認するには、Stremioにログインするか、設定でTraktを接続してください。",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "ここにライブラリを表示するには、Stremioにログインするか、設定でTraktを接続してください。",
   "Sign in with a server, username and password": "サーバー、ユーザー名、パスワードでログイン",
   "Signed in. Your library is on the TV.": "ログインしました。ライブラリをテレビで利用できます。",
   "Signing in to your Harbor account. Your profiles will appear in a moment.":
@@ -1472,8 +1462,6 @@ const sweep: Record<string, string> = {
   "The language TMDB serves show and film text in. Separate from the interface language above.":
     "TMDBが番組や映画の情報を提供する言語です。上のインターフェース言語とは別に設定されます。",
   "The link to your TV": "テレビとの接続",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "次の3画面では文字入力が必要です。これをスキャンすれば、スマートフォンから入力できます。",
   "The one you are about to watch stays readable.":
     "これから見る作品の文字が読みやすく保たれます。",
   "The originals": "オリジナル",
@@ -1735,11 +1723,8 @@ const sweep: Record<string, string> = {
   YouTube: "YouTube",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "「視聴を続ける」、ウォッチリスト、アドオンをこのテレビで利用できます。",
-  "Your Continue Watching, your watchlist and your addons.":
-    "「視聴を続ける」、ウォッチリスト、アドオン。",
   "Your Harbor account": "Harborアカウント",
   "Your Harbor account is signed in on the TV.": "テレビでHarborアカウントにサインインしています。",
-  "Your Stremio password": "Stremioのパスワード",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "テレビで使用できませんでした。テレビ側で拒否された可能性があります。",
   "Your TV did not confirm that. Check it is still on the setup screen.":

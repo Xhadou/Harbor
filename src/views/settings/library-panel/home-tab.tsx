@@ -16,6 +16,7 @@ import {
   Play,
   Volume2,
 } from "../icons";
+import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
 import { setExternalCwSources } from "@/lib/feed/external-cw";
 import { clearAllSnapshots, snapshotCount } from "@/lib/snapshots";
@@ -31,6 +32,7 @@ import { CwEndPreview } from "./cw-end-preview";
 
 export function HomeTab() {
   const { settings, update } = useSettings();
+  const { authKey } = useAuth();
   const t = useT();
   const isNuvio = settings.accountProvider === "nuvio";
   return (
@@ -188,15 +190,17 @@ export function HomeTab() {
             value={settings.hideUnreleased}
             onChange={(v) => update({ hideUnreleased: v })}
           />
-          <ToggleRow
-            label={t("Watchlist shows only saved titles")}
-            sub={t(
-              "Keep the Library Watchlist tab limited to titles you added in Stremio. Turn this off to also include anything Stremio auto-added when you pressed play.",
-            )}
-            value={settings.libraryBookmarkedOnly}
-            onChange={(v) => update({ libraryBookmarkedOnly: v })}
-            preview={<HomeRowPreview kind="watchlist-saved" />}
-          />
+          {authKey && (
+            <ToggleRow
+              label={t("Watchlist shows only saved titles")}
+              sub={t(
+                "Keep the Library Watchlist tab limited to titles you added in Stremio. Turn this off to also include anything Stremio auto-added when you pressed play.",
+              )}
+              value={settings.libraryBookmarkedOnly}
+              onChange={(v) => update({ libraryBookmarkedOnly: v })}
+              preview={<HomeRowPreview kind="watchlist-saved" />}
+            />
+          )}
         </SettingGroup>
 
         <SettingGroup label={t("Continue Watching")}>
@@ -256,7 +260,7 @@ export function HomeTab() {
             <ToggleRow
               label={t("Keep Continue Watching private to each profile")}
               sub={t(
-                "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.",
+                "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this account.",
               )}
               value={settings.cwPerProfile}
               onChange={(v) => update({ cwPerProfile: v })}

@@ -4,6 +4,7 @@ import { applyOsDataset } from "@/lib/platform";
 import { getUiLanguage } from "@/lib/i18n/store";
 import { ensureUiLocale } from "@/lib/i18n/load-locale";
 import { loadSecrets } from "@/lib/secret-store";
+import { startTitleArt } from "@/lib/title-art";
 import { BpTvApp } from "@/views/big-picture/bp-tv-app";
 import "@/index.css";
 
@@ -15,6 +16,7 @@ import "@/index.css";
 // desktop windows, and Android has exactly one webview.
 
 applyOsDataset();
+startTitleArt();
 
 // No startup-ready ping here, and that is deliberate. Desktop sets
 // visible:false on its window and reveals it from on_page_load inside the

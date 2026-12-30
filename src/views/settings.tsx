@@ -209,7 +209,7 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   account: {
     label: "Account",
-    sub: "Your Stremio sign-in. Library, watch progress, and addons sync from here.",
+    sub: "Keep your settings and profiles in sync across your devices.",
   },
   library: {
     label: "Library & metadata",

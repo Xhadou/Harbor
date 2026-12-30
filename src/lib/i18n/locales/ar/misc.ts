@@ -333,8 +333,6 @@ const misc: Record<string, string> = {
     "اختر مصدراً للحفظ دون اتصال. يمكنك متابعة التقدم في صفحة التنزيلات.",
   "Last source wasn't actually cached on your debrid yet. Pick another from the list.":
     "لم يكن المصدر الأخير مخزنًا مؤقتًا بالفعل على debrid الخاص بك. اختر مصدراً آخر من القائمة.",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.":
-    "لم يتمكن Harbor من حل معرّف صالح لهذا العمل. أضف مفتاح TMDB في إعدادات المكتبة أو سجّل الدخول إلى Stremio لتوسيع التغطية.",
   "No playable streams turned up, and no debrid is configured. Real-Debrid, TorBox, AllDebrid, Premiumize, or Debrid-Link will unlock raw torrent results. Some addons bake debrid in (Sootio, Comet/ElfHosted, MediaFusion/ElfHosted) and play without your own keys.":
     "لم تظهر أي مصادر قابلة للتشغيل، ولم يتم تكوين debrid. سيؤدي استخدام Real-Debrid أو TorBox أو AllDebrid أو Premiumize أو Debrid-Link إلى إظهار نتائج التورنت الخام. بعض الإضافات تدمج debrid داخلها وتعمل بدون مفاتيحك الخاصة.",
   "Set up a debrid": "إعداد debrid",
@@ -346,8 +344,6 @@ const misc: Record<string, string> = {
     "لا تزال الإصدارات النظيفة لهذا العمل نادرة. تأكد من اسم الملف وحجمه قبل التشغيل.",
   "Show everything anyway": "إظهار كل شيء على أي حال",
   "No source returned a stream": "لم يرجع أي مصدر نتائج",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "غالبًا ما تكون مصادر الأنمي أغنى من خلال تكوين أنمي Torrentio أو AIOStreams. تأكد من تثبيت أحدهما في Stremio.",
   "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
     "على الويب، لا يمكن لـ Harbor الوصول إلا إلى الإضافات التي تسمح بوصول المتصفح. بالنسبة للأعمال غير الصادرة، لا يوجد مصدر عادةً.",
   "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
@@ -833,15 +829,11 @@ const misc: Record<string, string> = {
   "Get Started": "ابدأ الآن",
   "Enter Harbor": "ادخل إلى Harbor",
 
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "عميل لبروتوكول Stremio. دقيقتان للإعداد، ومعظمه اختياري. تبقى أنت المتحكّم في كل مفتاح.",
   Current: "الحالي",
   Yours: "ما يخصّك",
   Quiet: "هادئ",
   "Trending, in theaters, what's on every streamer.":
     "الرائج، وما يُعرض في السينما، وما هو متاح على كل منصّة بث.",
-  "Your Stremio library + addons sync in untouched.":
-    "تتزامن مكتبة Stremio وإضافاتك كما هي دون تغيير.",
   "No ads, no tracking. Your data stays on your device unless you turn on sync.":
     "بلا إعلانات ولا تتبّع. تبقى بياناتك على جهازك ما لم تفعّل المزامنة.",
 
@@ -867,7 +859,6 @@ const misc: Record<string, string> = {
     "تخطَّ إن كنت تفضّل استخدام Cinemeta فقط. سيظل Harbor يعمل، لكنك سترى صفوفًا أقل.",
 
   "Sign-in failed": "فشل تسجيل الدخول",
-  "Step 2 · Stremio": "الخطوة 2 · Stremio",
   "You're in": "تم تسجيل دخولك",
   "Library and addons will sync in once you're past setup.":
     "ستتزامن المكتبة والإضافات بمجرد انتهائك من الإعداد.",
@@ -875,20 +866,14 @@ const misc: Record<string, string> = {
   "Sign in to Stremio": "تسجيل الدخول إلى Stremio",
   "Don't have an account?": "ليس لديك حساب؟",
   "Create one": "أنشئ واحدًا",
-  "Bring in your library": "أحضِر مكتبتك",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "سجّل الدخول لتعكس متابعة المشاهدة وقائمة مشاهدتك وأي إضافات نظّمتها مسبقًا. اختياري؛ يعمل Harbor بالكامل دون تسجيل الدخول.",
   "Sign in with": "تسجيل الدخول عبر",
-  "Don't have an account? Create one →": "ليس لديك حساب؟ أنشئ واحدًا ←",
 
-  "Step 3 · Streaming": "الخطوة 3 · البث",
   "Pick what you actually use": "اختر ما تستخدمه فعلًا",
   "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
     "يجلب Harbor أكثر العناوين شهرة لدى كل خدمة الآن. عطّل أي خدمة لست مشتركًا بها.",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
     "تُفعَّل هذه الصفوف بمجرد تعيين مفتاح TMDB. يمكنك العودة إلى هذا في أي وقت من الإعدادات.",
 
-  "Step 4 · Subtitles": "الخطوة 4 · الترجمات",
   "Pick your subtitle languages": "اختر لغات الترجمة",
   "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
     "عند بدء التشغيل، يبحث Harbor تلقائيًا عن ترجمة بإحدى هذه اللغات ويحمّلها. تُعتمد أول مطابقة متاحة، لذا ضع لغتك الأساسية أولًا.",

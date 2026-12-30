@@ -84,8 +84,8 @@ function seriesModule(overrides: Record<string, unknown> = {}) {
         stale: 30 * 24 * 60 * 60_000,
       },
     },
-    "@/lib/safe-fetch": {
-      safeFetch: async () => {
+    "@/lib/title-service": {
+      titleMeta: async () => {
         throw new Error("unexpected live request");
       },
     },

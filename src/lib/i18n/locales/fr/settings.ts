@@ -590,8 +590,6 @@ const settings: Record<string, string> = {
   "Groq API key (gsk-...)": "Clé API Groq (gsk-...)",
   "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
     "Harbor intercepte les liens d’installation stremio:// afin que la configuration et l’installation restent dans l’application.",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "Harbor intercepte les liens d’installation stremio:// afin que la configuration et l’installation restent dans l’application. Chaque installation est également synchronisée avec votre compte Stremio, l’application officielle reste ainsi la référence pour votre bibliothèque.",
   "Harbor checks automatically every few hours.":
     "Harbor vérifie automatiquement toutes les quelques heures.",
   "Harbor checks harborcommunity.site for new versions and installs them in place.":
@@ -1762,8 +1760,6 @@ const settings: Record<string, string> = {
   "Your relay is live": "Votre relais est opérationnel",
   "Your relay URL": "L’URL de votre relais",
   "Your streaming server address": "L’adresse de votre serveur de streaming",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "Votre connexion Stremio. Votre médiathèque, votre progression de lecture et vos extensions sont synchronisés depuis ici.",
   "Your Trakt watchlist": "Votre liste à voir Trakt",
   "Zoom in": "Agrandir",
   "Zoom out": "Réduire",

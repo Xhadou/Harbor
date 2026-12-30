@@ -769,8 +769,6 @@ const extra: Record<string, string> = {
     "Mostra a nota de cada episódio. Adicione sua chave de API gratuita do OMDb para notas reais do IMDb; sem ela, as notas usam o TMDB.",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "Mostra a sinopse do episódio nos cartões. Desative para ocultá-la.",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "Entre no Stremio primeiro para o Harbor saber qual lista de interesse sincronizar.",
   "Sign in to Stremio first. This scans the active profile's library.":
     "Entre no Stremio primeiro. Isso verifica a biblioteca do perfil ativo.",
   "Sign in with email": "Entrar com e-mail",

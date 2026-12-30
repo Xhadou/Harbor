@@ -3,8 +3,6 @@ import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
 export type MacSetupSummary = {
-  /** Who is signed in, or null. */
-  account: string | null;
   sourceCount: number;
 };
 
@@ -22,10 +20,6 @@ export function DoneStep({ mac }: { mac?: MacSetupSummary }) {
         <div className="flex flex-col gap-2">
           <h1 className="mac-type-title text-ink">{t("You're set.")}</h1>
           <p className="mac-type-lead text-balance text-ink-muted">
-            {mac.account
-              ? t("Signed in as {name}.", { name: mac.account })
-              : t("Not signed in. You can sign in from Settings.")}
-            <br />
             {mac.sourceCount === 0
               ? t("No streaming source yet. Harbor will ask for one the first time you press Play.")
               : mac.sourceCount === 1

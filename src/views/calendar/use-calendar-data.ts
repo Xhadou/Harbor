@@ -58,10 +58,10 @@ export function useCalendarData({
 
     const dispatch = () => {
       if (source === "library") {
-        if (!authKey) return stop();
+        // Without a Stremio login: what is saved in Harbor, and Trakt's list.
         return run(
           import("@/lib/calendar-library").then(({ fetchLibraryCalendar }) =>
-            fetchLibraryCalendar(authKey, year, month, {
+            fetchLibraryCalendar(authKey ?? "", year, month, {
               tmdbKey: settings.tmdbKey,
               includeTrakt: traktConnected,
               onProgress: (rows) => {

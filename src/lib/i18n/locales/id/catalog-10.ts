@@ -365,8 +365,6 @@ const catalog: Record<string, string> = {
   "The most-watched movies and series on {service} right now.":
     "Film dan serial yang paling banyak ditonton di {service} saat ini.",
   "The myth, reconsidered": "Mitos, ditinjau kembali",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "Tiga layar berikutnya perlu diketik. Pindai ini agar ponsel Anda yang melakukannya.",
   "The one you are about to watch stays readable.": "Yang akan Anda tonton tetap mudah dibaca.",
   "The operating system draws native window controls, so Harbor cannot change their appearance.":
     "Sistem operasi menggambar kontrol jendela bawaan, jadi Harbor tidak dapat mengubah tampilannya.",

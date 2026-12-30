@@ -423,8 +423,6 @@ const settings: Record<string, string> = {
   Custom: "Tùy chỉnh",
   "Search settings": "Tìm kiếm cài đặt",
   Account: "Tài khoản",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "Thông tin đăng nhập Stremio của bạn. Thư viện, tiến độ xem và tiện ích bổ sung được đồng bộ từ đây.",
   "Library & metadata": "Thư viện & siêu dữ liệu",
   "Optional keys that unlock TMDB rails, baked-in poster ratings, fanart, and TVDB episode data.":
     "Các khóa tùy chọn giúp mở khóa hàng TMDB, điểm đánh giá tích hợp trên áp phích, fanart và dữ liệu tập TVDB.",
@@ -1195,8 +1193,6 @@ const settings: Record<string, string> = {
   "Your color": "Màu của bạn",
   "Used for your cursor in Watch Together, your draw color, and your name pill in chat.":
     "Dùng cho con trỏ của bạn trong Xem cùng nhau, màu vẽ và thẻ tên trong cuộc trò chuyện.",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "Harbor tiếp nhận các liên kết cài đặt stremio:// để quy trình cấu hình và cài đặt luôn diễn ra trong ứng dụng. Mỗi lượt cài đặt cũng được đồng bộ với tài khoản Stremio của bạn, vì vậy ứng dụng chính thức vẫn là nơi quản lý chuẩn cho thư viện của bạn.",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Harbor server).":
     "Cho phép bạn bè trên Discord biết bạn đang xem gì, kèm áp phích phim và thanh tiến độ trực tiếp. Chỉ dành cho máy tính và chỉ liên quan đến ứng dụng Discord của bạn (không có dữ liệu nào đi qua máy chủ Harbor).",
   "Saved {d} from Harbor {a}.": "Đã lưu {d} từ Harbor {a}.",

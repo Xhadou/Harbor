@@ -134,8 +134,6 @@ const addons: Record<string, string> = {
   "These live in Harbor on this computer and never touch your account.":
     "Các tiện ích này được lưu trong Harbor trên máy tính này và không bao giờ được đồng bộ với tài khoản của bạn.",
   "On this device": "Trên thiết bị này",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "Đăng nhập Stremio để sắp xếp các tiện ích bổ sung đã đồng bộ với tài khoản của bạn.",
   "Good to know": "Thông tin hữu ích",
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "Mục số 1 sẽ phản hồi trước khi bạn nhấn Phát, trừ khi Cài đặt đã đặt mức ưu tiên luồng.",

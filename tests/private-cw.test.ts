@@ -87,6 +87,8 @@ function harness() {
             const t = (key: string) => key;
             return { t, useT: () => t, getLanguage: () => "en", setLanguage: () => {} };
           }
+          if (name.endsWith("/title-service")) return {};
+          if (name.endsWith("/config/endpoints")) return { HARBOR_API_BASE: "" };
           if (name.endsWith("/addon-store")) return { fetchManifestAt: async () => null };
           if (name === "@/lib/feed/external-cw") return { removeExternalCwItem: () => {} };
           if (name === "@/lib/settings/load")

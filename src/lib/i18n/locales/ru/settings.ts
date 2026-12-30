@@ -433,8 +433,6 @@ const settings: Record<string, string> = {
   Custom: "Свой",
   "Search settings": "Поиск по настройкам",
   Account: "Аккаунт",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "Ваш вход в Stremio. Отсюда синхронизируются библиотека, прогресс просмотра и дополнения.",
   "Library & metadata": "Библиотека и метаданные",
   "Optional keys that unlock TMDB rails, baked-in poster ratings, fanart, and TVDB episode data.":
     "Необязательные ключи, которые открывают ряды TMDB, оценки прямо на постерах, фан-арт и данные о сериях из TVDB.",
@@ -1268,8 +1266,6 @@ const settings: Record<string, string> = {
   "Your color": "Ваш цвет",
   "Used for your cursor in Watch Together, your draw color, and your name pill in chat.":
     "Используется для вашего курсора в Совместном просмотре, цвета рисования и плашки с именем в чате.",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "Harbor перехватывает ссылки stremio://, чтобы настройка и установка происходили внутри приложения. Каждая установка также синхронизируется с аккаунтом Stremio, поэтому официальное приложение остаётся основным местом хранения библиотеки.",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Harbor server).":
     "Друзья в Discord видят, что вы смотрите, вместе с постером и живой шкалой прогресса. Только на десктопе и только через ваш собственный клиент Discord (серверы Harbor не задействованы).",
   "Saved {d} from Harbor {a}.": "Сохранено {d} из Harbor {a}.",

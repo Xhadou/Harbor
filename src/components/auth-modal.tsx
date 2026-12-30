@@ -1,10 +1,9 @@
 import { SoftDiv } from "@/components/soft-swap";
-import { Check, ExternalLink, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Check, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
-import { openUrl } from "@/lib/window";
 import { useEscape, useFocusTrap } from "./modal-shell";
 import { StremioWebButton } from "./auth-modal/stremio-web-button";
 
@@ -133,21 +132,13 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
           )}
         </button>
 
-        <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="flex items-center pt-1">
           <button
             type="button"
             onClick={onClose}
             className="mac-btn mac-btn-quiet mac-btn-edge-start text-[12.5px] text-ink-subtle transition-colors hover:text-ink-muted"
           >
             {t("Cancel")}
-          </button>
-          <button
-            type="button"
-            onClick={() => openUrl("https://www.stremio.com/register")}
-            className="mac-btn mac-btn-quiet mac-btn-edge-end flex items-center gap-1.5 text-[12.5px] text-ink-subtle transition-colors hover:text-ink-muted"
-          >
-            <span>{t("Create account")}</span>
-            <ExternalLink size={11} />
           </button>
         </div>
       </form>

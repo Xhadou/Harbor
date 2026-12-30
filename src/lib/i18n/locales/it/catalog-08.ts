@@ -235,9 +235,6 @@ const catalog08: Record<string, string> = {
   "Step 1 · Open Simkl": "Passaggio 1 · Apri Simkl",
   "Step 1 · Open Trakt": "Passaggio 1 · Apri Trakt",
   "Step 2 · Enter this code": "Passaggio 2 · Inserisci questo codice",
-  "Step 2 · Stremio": "Passaggio 2 · Stremio",
-  "Step 3 · Streaming": "Passaggio 3 · Streaming",
-  "Step 4 · Subtitles": "Passaggio 4 · Sottotitoli",
   "Step back one frame and pause. Frame-accurate on mpv.":
     "Torna indietro di un fotogramma e metti in pausa. Precisione al fotogramma su mpv.",
   "Step forward one frame and pause. Frame-accurate on mpv.":
@@ -766,8 +763,6 @@ const catalog08: Record<string, string> = {
   "The most-watched movies and series on {name} right now in {region}.":
     "I film e le serie più visti su {name} in questo momento in {region}.",
   "The myth, reconsidered": "Il mito, riconsiderato",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "Nelle prossime tre schermate dovrai digitare. Scansiona questo codice e fallo dal telefono.",
   "The one you are about to watch stays readable.": "Quello che stai per guardare resta leggibile.",
   "The operating system draws native window controls, so Harbor cannot change their appearance.":
     "I controlli nativi della finestra sono disegnati dal sistema operativo, quindi Harbor non può cambiarne l'aspetto.",

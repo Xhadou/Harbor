@@ -23,8 +23,6 @@ const library: Record<string, string> = {
     'Clique com o botão direito em qualquer título no Harbor ou clique em "Add to Watchlist" na página de detalhes para salvá-lo aqui.',
   "Loading favorites…": "Carregando favoritos…",
   "Loading favorites from other providers…": "Carregando favoritos de outros provedores…",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "Minha Biblioteca mostra os próximos episódios das séries que você salvou no Stremio. Faça login para configurar.",
   "Open in Movies": "Abrir em Filmes",
   "Open in TV Shows": "Abrir em Séries",
   "Open in Anime": "Abrir em Animes",

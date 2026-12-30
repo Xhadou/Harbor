@@ -7,11 +7,6 @@ const catalog12: Record<string, string> = {
   "Your Streaming": "내 스트리밍",
   "Your Stremio account": "내 Stremio 계정",
   "Your Stremio library": "내 Stremio 라이브러리",
-  "Your Stremio library + addons sync in untouched.":
-    "Stremio 보관함과 애드온을 그대로 동기화합니다.",
-  "Your Stremio password": "Stremio 비밀번호",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "Stremio 로그인 정보입니다. 라이브러리, 시청 진행 상황, 애드온이 여기에서 동기화됩니다.",
   "Your TV": "내 TV",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "TV에서 사용할 수 없습니다. TV 측에서 거부했을 수 있습니다.",
