@@ -189,21 +189,62 @@ class DebridServiceTest {
     @Test fun allDebridNeverTakesAnotherTorrentsLink() {
         val talk = talk(
             "POST /v4/magnet/upload" to """{"status":"success","data":{"magnets":[{"id":5}]}}""",
-            "GET /v4/magnet/status" to """{"status":"success","data":{"magnets":[{"id":4,"statusCode":4,"links":[{"link":"https://ad/bad","filename":"b.mkv"}]},{"id":5,"statusCode":4,"links":[{"link":"https://ad/good","filename":"g.mkv","size":9}]}]}}""",
+            "POST /v4.1/magnet/status" to """{"status":"success","data":{"magnets":[{"id":4,"statusCode":4,"files":[{"n":"b.mkv","s":9,"l":"https://ad/bad"}]},{"id":5,"statusCode":4,"files":[{"n":"g.mkv","s":9,"l":"https://ad/good"}]}]}}""",
             "GET /v4/link/unlock" to """{"status":"success","data":{"link":"https://dl.test/g","filename":"g.mkv","filesize":9}}""",
         )
         assertEquals("https://dl.test/g", talk.asks { ad(it).link(hash, null, null) }.url)
         assertEquals("magnets%5B%5D=magnet%3A%3Fxt%3Durn%3Abtih%3A$hash", talk.sent.first().body)
         assertEquals("https://api.alldebrid.com/v4/link/unlock?link=https%3A%2F%2Fad%2Fgood&agent=Harbor", talk.sent.last().url)
+        assertEquals("https://api.alldebrid.com/v4.1/magnet/status?agent=Harbor" to "id=5", talk.sent[1].url to talk.sent[1].body)
+        assertEquals(3, talk.sent.size)
         val bad = talk("GET /v4/user" to """{"status":"error","error":{"code":"AUTH_BAD_APIKEY"}}""")
         assertEquals("AUTH_BAD_APIKEY", bad.asks { code { ad(it).account() } })
         assertEquals("https://api.alldebrid.com/v4/user?agent=Harbor", bad.sent.single().url)
     }
 
+    /** A season in folders, and its files asked for apart where the torrent itself came without them. */
+    @Test fun allDebridFindsTheEpisodeInTheFolders() {
+        val upload = "POST /v4/magnet/upload" to """{"status":"success","data":{"magnets":[{"id":5}]}}"""
+        val talk = talk(
+            upload,
+            "POST /v4.1/magnet/status" to """{"status":"success","data":{"magnets":{"id":5,"statusCode":4}}}""",
+            "POST /v4/magnet/files" to """{"status":"success","data":{"magnets":[{"id":"4","files":[{"n":"Show.S01E02.mkv","s":9,"l":"https://ad/bad"}]},{"id":"5","files":[{"n":"Show","e":[{"n":"Show.S01E01.mkv","s":7,"l":"https://ad/1"},{"n":"More","e":[{"n":"Show.S01E02.mkv","s":8,"l":"https://ad/2"}]}]},{"n":"a.txt","s":1,"l":"https://ad/t"}]}]}}""",
+            "GET /v4/link/unlock" to """{"status":"success","data":{"link":"https://dl.test/2","filename":"2.mkv","filesize":8}}""",
+        )
+        assertEquals("https://dl.test/2", talk.asks { ad(it).link(hash, null, EpisodeHint(1, 2)) }.url)
+        assertTrue("link=https%3A%2F%2Fad%2F2&" in talk.sent.last().url)
+        assertEquals("id%5B%5D=5", talk.sent.single { "/magnet/files" in it.url }.body)
+        val gone = talk(
+            upload,
+            "POST /v4.1/magnet/status" to """{"status":"success","data":{"magnets":[{"id":5,"statusCode":4}]}}""",
+            "POST /v4/magnet/files" to """{"status":"success","data":{"magnets":[{"id":"5","error":{"code":"MAGNET_INVALID_ID","message":"x"}}]}}""",
+        )
+        assertEquals("MAGNET_INVALID_ID", gone.asks { code { ad(it).link(hash, null, null) } })
+    }
+
+    @Test fun allDebridsLibraryKnowsTheFilesOfWhatIsReady() {
+        val talk = talk(
+            "POST /v4.1/magnet/status" to """{"status":"success","data":{"magnets":[{"id":1,"filename":"Film","size":9,"hash":"ABCD","statusCode":4},{"id":2,"filename":"Coming","statusCode":1},{"id":3,"filename":"Show","size":15,"statusCode":4}]}}""",
+            "POST /v4/magnet/files" to """{"status":"success","data":{"magnets":[{"id":"3","files":[{"n":"Show","e":[{"n":"1.mkv","s":7,"l":"l1"},{"n":"2.mkv","s":8,"l":"l2"}]}]},{"id":"1","files":[{"n":"film.mkv","s":9,"l":"l0"}]}]}}""",
+        )
+        assertEquals(
+            listOf(
+                DebridEntry(DebridSlug.ad, "1", "abcd", "Film", 9.0, listOf(DebridEntry.File("l0", "film.mkv", 9.0))),
+                DebridEntry(DebridSlug.ad, "3", "", "Show", 15.0, listOf(DebridEntry.File("l1", "1.mkv", 7.0), DebridEntry.File("l2", "2.mkv", 8.0))),
+            ),
+            talk.asks { ad(it, "library-key").library() },
+        )
+        assertEquals("id%5B%5D=1&id%5B%5D=3", talk.sent.last().body)
+        // Nothing there is nothing to ask the files of.
+        val none = talk("POST /v4.1/magnet/status" to """{"status":"success","data":{"magnets":[]}}""")
+        assertEquals(emptyList<DebridEntry>(), none.asks { ad(it, "another-library-key").library() })
+        assertEquals(1, none.sent.size)
+    }
+
     @Test fun allDebridWaitsForADelayedLink() {
         val talk = Talk(mapOf(
             "POST /v4/magnet/upload" to listOf(answer(200, """{"status":"success","data":{"magnets":[{"id":5}]}}""")),
-            "GET /v4/magnet/status" to listOf(answer(200, """{"status":"success","data":{"magnets":{"id":5,"statusCode":4,"links":[{"link":"https://ad/good","filename":"g.mkv"}]}}}""")),
+            "POST /v4.1/magnet/status" to listOf(answer(200, """{"status":"success","data":{"magnets":{"id":5,"statusCode":4,"files":[{"n":"g.mkv","l":"https://ad/good"}]}}}""")),
             "GET /v4/link/unlock" to listOf(answer(200, """{"status":"success","data":{"delayed":12}}""")),
             "GET /v4/link/delayed" to listOf(answer(200, """{"status":"success","data":{"status":1}}"""), answer(200, """{"status":"success","data":{"status":2,"link":"https://dl.test/late"}}""")),
         ))
@@ -258,7 +299,7 @@ class DebridServiceTest {
             "POST /rest/1.0/unrestrict/link" to """{"download":"https://dl.test/2"}""",
             "GET /v1/api/torrents/mylist" to """{"data":{"id":3,"download_finished":true,"files":$pack}}""", "POST /v1/api/torrents/createtorrent" to """{"data":{"torrent_id":3}}""",
             "GET /v1/api/torrents/requestdl" to """{"data":"https://dl.test/2"}""",
-            "POST /v4/magnet/upload" to """{"status":"success","data":{"magnets":[{"id":5}]}}""", "GET /v4/magnet/status" to """{"status":"success","data":{"magnets":[{"id":5,"statusCode":4,"links":$pack}]}}""",
+            "POST /v4/magnet/upload" to """{"status":"success","data":{"magnets":[{"id":5}]}}""", "POST /v4.1/magnet/status" to """{"status":"success","data":{"magnets":[{"id":5,"statusCode":4,"files":[{"n":"P","e":[{"n":"Show.S01E01.mkv","s":900,"l":"https://dl.test/1"},{"n":"Show.S01E02.mkv","s":800,"l":"https://dl.test/2"}]}]}]}}""",
             "GET /v4/link/unlock" to """{"status":"success","data":{"link":"https://dl.test/2"}}""",
             "POST /api/transfer/directdl" to """{"status":"success","content":$pack}""",
             "POST /api/v2/seedbox/add" to """{"value":{"id":"b"}}""", "GET /api/v2/seedbox/list" to """{"value":[{"id":"b","status":6,"files":$pack}]}""",
@@ -321,8 +362,8 @@ class DebridServiceTest {
     @Test fun aWrongKeyIsToldOfEveryLibrary() {
         val refused = answer(401, """{"error":"x"}""")
         all.forEachIndexed { i, made ->
-            val lists = listOf("/rest/1.0/torrents", "/v1/api/torrents/mylist", "/v4/magnet/status", "/api/transfer/list", "/api/v2/seedbox/list")
-            val trouble = Talk(mapOf("GET ${lists[i]}" to listOf(refused))).asks { http -> DebridDesk(listOf(made(http, "wrong-$i"))).libraries().troubles.single() }
+            val lists = listOf("GET /rest/1.0/torrents", "GET /v1/api/torrents/mylist", "POST /v4.1/magnet/status", "GET /api/transfer/list", "GET /api/v2/seedbox/list")
+            val trouble = Talk(mapOf(lists[i] to listOf(refused))).asks { http -> DebridDesk(listOf(made(http, "wrong-$i"))).libraries().troubles.single() }
             assertEquals("${DebridSlug.entries[i].serviceName} rejected your API key.", trouble.words)
         }
     }

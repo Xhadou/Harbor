@@ -10,7 +10,7 @@ internal class AllDebrid(private val key: String, private val http: DebridHttp, 
     override val slug = DebridSlug.ad
     private val headers = mapOf("Authorization" to "Bearer $key", "Accept" to "application/json")
 
-    private fun address(path: String) = "https://api.alldebrid.com/v4$path${if ('?' in path) "&" else "?"}agent=Harbor"
+    private fun address(path: String, version: String = "v4") = "https://api.alldebrid.com/$version$path${if ('?' in path) "&" else "?"}agent=Harbor"
 
     private suspend fun read(r: DebridRequest): JsonElement {
         val a = http.send(r)
@@ -27,6 +27,12 @@ internal class AllDebrid(private val key: String, private val http: DebridHttp, 
     private suspend fun get(path: String) = read(DebridRequest("GET", address(path), headers))
     private suspend fun post(path: String, magnets: List<String>) = read(DebridRequest.form(address(path), magnets.map { "magnets[]" to it }, headers))
 
+    /** How the account's torrents stand, or one of them. One or a list, by the account's age. */
+    private suspend fun status(id: String? = null): List<JsonElement> {
+        val found = read(DebridRequest.form(address("/magnet/status", "v4.1"), listOfNotNull(id?.let { "id" to it }), headers))["magnets"]
+        return found.list ?: listOfNotNull(found)
+    }
+
     override suspend fun account(): DebridAccount {
         val u = get("/user")["user"]
         return DebridAccount(slug, u["username"].text, u["email"].text, u["isPremium"].looseBool == true, u["premiumUntil"].looseInt)
@@ -38,13 +44,27 @@ internal class AllDebrid(private val key: String, private val http: DebridHttp, 
 
     private class File(val link: String, val name: String, val size: Double)
 
-    private fun files(j: JsonElement): List<File> = j["links"].list.orEmpty().mapNotNull { l ->
-        l["link"].text?.let { File(it, l["filename"].text.orEmpty(), l["size"].looseDouble ?: 0.0) }
+    /** The files of a torrent's folders (`n` name, `s` size, `l` link, `e` what a folder holds), in their order. */
+    private fun files(tree: JsonElement?): List<File> = tree.list.orEmpty().flatMap { f ->
+        if (f["e"].list != null) files(f["e"]) else listOfNotNull(f["l"].text?.let { File(it, f["n"].text.orEmpty(), f["s"].looseDouble ?: 0.0) })
     }
+
+    /** What each of these torrents holds, by its id: the list of all of them doesn't say. */
+    private suspend fun filesOf(ids: List<String>): Map<String, List<File>> = buildMap {
+        for (some in ids.chunked(100)) {
+            for (m in read(DebridRequest.form(address("/magnet/files"), some.map { "id[]" to it }, headers))["magnets"].list.orEmpty()) {
+                if (ids.size == 1) refused(m)?.let { throw it }
+                m["id"].text?.let { put(it, files(m["files"])) }
+            }
+        }
+    }
+
+    /** Why this one torrent is refused. */
+    private fun refused(magnet: JsonElement): DebridFailure? = magnet["error"].obj?.let { DebridFailure(DebridCall.said(it["code"].text, key) ?: "magnet-error") }
 
     override suspend fun link(hash: String, fileIdx: Int?, episode: EpisodeHint?): DebridLink {
         val made = post("/magnet/upload", listOf(DebridCall.magnet(hash)))["magnets"][0] ?: throw DebridFailure("no-result")
-        made["error"].obj?.let { throw DebridFailure(DebridCall.said(it["code"].text, key) ?: "magnet-error") }
+        refused(made)?.let { throw it }
         val id = made["id"].text ?: throw DebridFailure("no-result")
         val file = waitFor(id, fileIdx, episode)
         val u = get("/link/unlock?link=${file.link.queryEncoded}")
@@ -56,12 +76,14 @@ internal class AllDebrid(private val key: String, private val http: DebridHttp, 
 
     private suspend fun waitFor(id: String, fileIdx: Int?, episode: EpisodeHint?): File {
         for (attempt in 0 until 12) {
-            val found = get("/magnet/status?id=$id")["magnets"]
-            // One or a list, by the account's age; never another torrent's.
-            val m = (found.list ?: listOfNotNull(found)).firstOrNull { it["id"].text == id }
+            // Never another torrent's.
+            val m = status(id).firstOrNull { it["id"].text == id }
             if (m != null) {
                 val code = m["statusCode"].looseInt ?: 0
-                if (code == READY) return DebridCall.pick(files(m), fileIdx, episode, { it.name }, { it.size })
+                if (code == READY) {
+                    val files = if (m["files"].list != null) files(m["files"]) else filesOf(listOf(id))[id].orEmpty()
+                    return DebridCall.pick(files, fileIdx, episode, { it.name }, { it.size })
+                }
                 if (code in 5..15) throw DebridFailure("status-$code")
                 if (attempt >= 3) throw DebridFailure("not-cached")
             }
@@ -82,9 +104,12 @@ internal class AllDebrid(private val key: String, private val http: DebridHttp, 
 
     override suspend fun library(): List<DebridEntry> {
         DebridLibraryCache.shared.get(slug, key)?.let { return it }
-        val out = get("/magnet/status")["magnets"].list.orEmpty().filter { it["statusCode"].looseInt == READY }.map { m ->
-            DebridEntry(slug, m["id"].text.orEmpty(), m["hash"].text.orEmpty().lowercase(), m["filename"].text ?: m["filename_original"].text.orEmpty(),
-                m["size"].looseDouble, files(m).map { DebridEntry.File(it.link, it.name, it.size) })
+        val ready = status().filter { it["statusCode"].looseInt == READY }
+        val held = filesOf(ready.mapNotNull { it["id"].text })
+        val out = ready.map { m ->
+            val id = m["id"].text.orEmpty()
+            DebridEntry(slug, id, m["hash"].text.orEmpty().lowercase(), m["filename"].text ?: m["filename_original"].text.orEmpty(),
+                m["size"].looseDouble, held[id].orEmpty().map { DebridEntry.File(it.link, it.name, it.size) })
         }
         DebridLibraryCache.shared.set(slug, key, out)
         return out
