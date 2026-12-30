@@ -37,6 +37,8 @@ data class TvProfile(
     val lockedTabs: Set<String> = emptySet(),
     /** On the shared settings: a change it makes reaches every other profile on them ([settingsSharers]). */
     val settingsLinked: Boolean = true,
+    /** False where only a copy saved by TV 0.11.0 or older tells of the profile: that one didn't keep [settingsLinked]. */
+    val settingsKnown: Boolean = true,
 ) {
     /** Avatars are bundled with the app, the same files the Mac uses. A profile still naming a
      *  removed one shows its initial, as the Mac does. */
@@ -392,16 +394,18 @@ class HarborAccount(private val prefs: SharedPreferences, private val api: Strin
         throw keptRefusing()
     }
 
-    fun cachedRoster(): List<TvProfile> = runCatching { parseRoster(Parser.parseToJsonElement(prefs.getString("roster", "")!!)) }.getOrDefault(emptyList())
+    fun cachedRoster(): List<TvProfile> = runCatching { parseRoster(Parser.parseToJsonElement(prefs.getString("roster", "")!!), saved = true) }.getOrDefault(emptyList())
 }
 
 /**
  * The profiles a change made in `id`'s Settings is for: itself first, and with it every other one
- * on the shared settings, unless it has its own.
+ * on the shared settings, unless it has its own. One of which that isn't known yet is left out, and
+ * hears of the change later ([ChangesToShare]).
  */
 internal fun settingsSharers(profiles: List<TvProfile>, id: String): List<String> {
-    if (profiles.firstOrNull { it.syncId == id }?.settingsLinked != true) return listOf(id)
-    return listOf(id) + profiles.filter { it.settingsLinked && it.syncId != id }.map { it.syncId }
+    fun shares(p: TvProfile) = p.settingsLinked && p.settingsKnown
+    if (profiles.none { it.syncId == id && shares(it) }) return listOf(id)
+    return listOf(id) + profiles.filter { shares(it) && it.syncId != id }.map { it.syncId }
 }
 
 /**
@@ -418,8 +422,8 @@ internal suspend fun fetchState(api: String, ownSync: String, isOwn: (String) ->
     }
 }
 
-/** The household's profiles from a `profiles` document (or the copy kept of one). */
-internal fun parseRoster(v: kotlinx.serialization.json.JsonElement?): List<TvProfile> {
+/** The household's profiles from a `profiles` document, or from the copy `saved` of one. */
+internal fun parseRoster(v: kotlinx.serialization.json.JsonElement?, saved: Boolean = false): List<TvProfile> {
     val arr: JsonArray = when (v) {
         is JsonObject -> v["profiles"]?.jsonArray
         is JsonArray -> v
@@ -441,6 +445,7 @@ internal fun parseRoster(v: kotlinx.serialization.json.JsonElement?): List<TvPro
             age = (kid?.get("age") as? JsonPrimitive)?.contentOrNull?.toIntOrNull(),
             lockedTabs = (o["lockedTabs"] as? JsonObject)?.filterValues { v -> (v as? JsonPrimitive)?.contentOrNull == "true" }?.keys?.toSet().orEmpty(),
             settingsLinked = (o["settingsLinked"] as? JsonPrimitive)?.contentOrNull != "false",
+            settingsKnown = !saved || "settingsLinked" in o,
         )
     }
 }
@@ -462,7 +467,7 @@ internal fun encodeRoster(list: List<TvProfile>): String = buildJsonArray {
             put("syncId", p.syncId); put("name", p.name); p.avatar?.let { put("avatar", it) }; put("color", p.color); put("isPrimary", p.isPrimary)
             p.shareWith?.let { put("shareStremioWith", it) }
             if (p.kid) put("kid", buildJsonObject { p.curfewMinutes?.let { put("curfewMinutes", it) }; p.age?.let { put("age", it) } })
-            if (!p.settingsLinked) put("settingsLinked", false)
+            if (p.settingsKnown) put("settingsLinked", p.settingsLinked)
             if (p.lockedTabs.isNotEmpty()) put("lockedTabs", buildJsonObject { p.lockedTabs.forEach { put(it, true) } })
         })
     }
