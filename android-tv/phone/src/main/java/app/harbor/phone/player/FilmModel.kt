@@ -374,9 +374,8 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             if (opened == null) return
             val picture = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
             // Media3 would play the sound of a picture this phone can't decode.
-            if (picture.isNotEmpty() && picture.none { it.isSupported }) return failed(null, cantDecode = true, unplayable = true)
-            // The sound of a film without one.
-            if (picture.isEmpty() && !tracks.isEmpty) cameUp = true
+            // One it doesn't even know, ProRes for one, isn't among the tracks at all: a film always has a picture.
+            if (!tracks.isEmpty && picture.none { it.isSupported }) return failed(null, cantDecode = true, unplayable = true)
             picker?.onTracks(tracks)
             // The desk asks the addons itself.
             picker?.carry(if (desk == null) addonSubtitles else emptyList())

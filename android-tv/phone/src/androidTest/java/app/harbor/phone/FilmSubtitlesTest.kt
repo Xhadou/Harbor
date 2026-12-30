@@ -125,6 +125,17 @@ class FilmSubtitlesTest {
         until("the line of a file") { lines() == listOf("Yes", "Come in") }
     }
 
+    /** As ProRes in a Matroska file, which Media3 leaves out of the tracks: its sound alone would play over a black screen. */
+    @Test fun aFilmWhosePictureNobodyKnowsSaysSo() {
+        val app = instrumentation.targetContext
+        val file = File(app.cacheDir, "aac.mkv")
+        instrumentation.context.assets.open("aac.mkv").use { from -> file.outputStream().use { from.copyTo(it) } }
+        main { film = FilmModel(app, PlaybackRequest(Meta("odd", "movie", "A film"), "odd", "odd", FilmSource("one", "One"), startMs = 0), Host(Uri.fromFile(file).toString())); film.start() }
+        until("the words") { film.failure != null }
+        assertEquals("Can't play on this phone", main { film.failure!!.title })
+        assertFalse(main { film.failure!!.retries })
+    }
+
     @Test fun plainLinesStandWhereTheProfileWantsThem() {
         main { film = FilmModel(instrumentation.targetContext, PlaybackRequest(Meta("try", "movie", "A film"), "try", "try", FilmSource("one")), Host("")) }
         fun plain(s: String) = Cue.Builder().setText(s).build()
