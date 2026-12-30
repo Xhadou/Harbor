@@ -182,7 +182,11 @@ const BEHIND: Record<string, number> = {
   aus: -10,
 };
 
-export type Airs = { airsTime?: string | null; originalCountry?: string | null };
+export type Airs = {
+  airsTime?: string | null;
+  originalCountry?: string | null;
+  averageRuntime?: number | null;
+};
 
 /** When a day's episode is out. Without a time or a known country it is out as the day begins. */
 export function airedAt(day: string, airs: Airs): string | undefined {
