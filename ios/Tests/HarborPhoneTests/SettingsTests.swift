@@ -103,6 +103,7 @@ struct SettingsTests {
         #expect(SettingsCatalog.way(to: "streaming") == [.page("sources")])
         #expect(SettingsCatalog.way(to: "advanced", tab: "metadata") == [.page("metadata")])
         #expect(SettingsCatalog.way(to: "account", tab: "stremio") == [.page("stremio")])
+        #expect(SettingsCatalog.way(to: "account", tab: "addons") == [.page("addons")])
         #expect(SettingsCatalog.way(to: "home.rows") == [.page("home"), .page("home.rows")])
         #expect(SettingsCatalog.way(to: "trackers.trakt") == [.page("trackers"), .page("trackers.trakt")])
         #expect(SettingsCatalog.way(to: "root") == [])

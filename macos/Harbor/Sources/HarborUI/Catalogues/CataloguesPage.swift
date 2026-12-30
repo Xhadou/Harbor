@@ -129,7 +129,7 @@ struct CataloguesPage: View {
         if loading {
             VStack(alignment: .leading, spacing: 44) { ForEach(0..<3, id: \.self) { _ in RowPlaceholder(cell: sizes.poster, picture: sizes.poster * 1.5) } }.transition(.opacity)
         } else if list.all.isEmpty {
-            PageNote(symbol: "puzzlepiece.extension", title: tr("No catalogs yet"), text: tr("Install a Stremio addon and its catalogs show up here as poster rails, ready to browse."),
+            PageNote(symbol: "puzzlepiece.extension", title: tr("No catalogs yet"), text: tr("Install an addon and its catalogs show up here as poster rails, ready to browse."),
                      action: (tr("Browse addons"), { model.backToPlace(.addons) }))
         } else if list.filtered.isEmpty {
             PageNote(symbol: "magnifyingglass", title: tr("No catalogs match your search."), text: "")

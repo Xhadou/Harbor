@@ -56,7 +56,7 @@ struct HarborAccountPart: View {
             case .off:
                 SettingLines {
                     SettingLine(id: "harbor.on", title: tr("Bring your sign-ins to your other devices"),
-                                desc: tr("Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them."), press: turnOn) {
+                                desc: tr("Harbor locks your sign-ins and keys with a key only your devices hold, so Harbor's server can't read them."), press: turnOn) {
                         Button(tr("Turn on"), action: turnOn).buttonStyle(.settingMain)
                     }
                 }

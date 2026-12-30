@@ -108,14 +108,15 @@ enum SettingsCatalog {
                 toggle("harbor", trKey("Sign out")), toggle("harbor", trKey("Delete Harbor account")),
             ], view: .harborAccount),
         ]),
-        SettingsTab(id: "stremio", label: trKey("Stremio"), sections: [
-            SettingsSection(title: trKey("Stremio account"), subtitle: trKey("Library, watch progress, and addon collection sync from this account."),
-                            rows: [toggle("stremio", trKey("Stremio account"))], view: .stremio),
+        SettingsTab(id: "addons", label: trKey("Addons"), sections: [
+            SettingsSection(title: trKey("Addons"), rows: [toggle("addons", trKey("Addons")), toggle("addons", trKey("Add from URL"))], view: .addons),
             SettingsSection(rows: [
                 toggle("stremioDeeplinkInstall", trKey("Catch stremio:// install links inside Harbor")),
             ], shown: { $0.seesStremio }),
-            SettingsSection(title: trKey("Addons"), rows: [toggle("addons", trKey("Addons")), toggle("addons", trKey("Add from URL"))], view: .addons,
-                            shown: { $0.seesStremio }),
+        ]),
+        SettingsTab(id: "stremio", label: trKey("Import from Stremio"), sections: [
+            SettingsSection(title: trKey("Import from Stremio"), subtitle: trKey("Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio."),
+                            rows: [toggle("stremio", trKey("Stremio account"))], view: .stremio),
         ]),
     ])
 

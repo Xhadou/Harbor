@@ -330,18 +330,18 @@ public actor TmdbBrowse {
     }
 }
 
-/// Cinemeta's own top lists, for a profile without a TMDB key.
+/// Harbor's own top lists (`TitleService`), for a profile without a TMDB key.
 public struct CinemetaBrowse: Sendable {
     let http: HTTPClient
     public init(http: HTTPClient = URLSessionHTTP()) { self.http = http }
 
     /// `type` is "movie" or "series".
     public func top(_ type: String, genre: String? = nil, skip: Int = 0) async throws -> [Meta] {
-        try await AddonClient(http: http).catalog(Stremio.cinemeta, type: type, id: Stremio.catalogPath("top", genre: genre, skip: skip))
+        try await http.titles(type, Stremio.catalogPath("top", genre: genre, skip: skip))
     }
 
     public func search(_ type: String, _ query: String) async throws -> [Meta] {
-        try await AddonClient(http: http).catalog(Stremio.cinemeta, type: type, id: "top/search=" + query.queryEncoded)
+        try await http.titles(type, named: query)
     }
 }
 

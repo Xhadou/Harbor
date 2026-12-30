@@ -1,11 +1,11 @@
 import HarborKit
 import SwiftUI
 
-/// Addons on this Mac alone: a new one stays here when the Stremio account couldn't be written.
+/// Addons on this Mac alone: a new one stays here when the account couldn't be written, Stremio's or Harbor's.
 extension AppModel {
     /// The active profile's. Those the account holds by now are its own again and aren't kept twice.
     func addonsHere(besides account: [JSON.Object]?) -> [JSON.Object] {
-        guard let p = active, activeKey != nil else { return [] }
+        guard let p = active else { return [] }
         let kept = DeviceAddons.list(secrets, p.syncId)
         guard !kept.isEmpty, let account else { return kept }
         let left = DeviceAddons.outside(account, kept)
@@ -15,9 +15,10 @@ extension AppModel {
 
     /// What `p`'s shelf holds, then those on this Mac alone; a shelf that can't be read leaves those.
     func withThoseHere(_ shelf: AddonShelf, _ p: Profile) async -> [JSON.Object] {
+        if vaultStatus == .ready { await DeviceAddons.handOver(to: shelf, secrets, p.syncId) }
         let list = try? await shelf.read()
         // Another profile's own would be held against this one's account, and dropped where it has them.
-        guard shelf.stremio, active?.syncId == p.syncId else { return list ?? [] }
+        guard active?.syncId == p.syncId else { return list ?? [] }
         return (list ?? []) + addonsHere(besides: list)
     }
 

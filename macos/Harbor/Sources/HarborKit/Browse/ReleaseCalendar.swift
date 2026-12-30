@@ -574,11 +574,13 @@ extension String {
 }
 
 extension CinemetaBrowse {
-    /// A title's own document, whole; nil when Cinemeta has none.
+    /// A title's own document, whole; nil when nobody has it.
     func whole(_ type: String, _ id: String) async throws -> JSON.Object? {
-        let r = try await http.send(HTTPRequest("GET", "\(Stremio.cinemeta)/meta/\(type)/\(id).json"))
-        if r.status == 404 { return nil }
-        guard r.ok, let o = r.json?.object else { throw BrowseFailure.refused(r.status) }
-        return o.object("meta").flatMap { $0.content("name") == nil ? nil : $0 }
+        do {
+            return try await http.title(type, id)?.object.flatMap { $0.content("name") == nil ? nil : $0 }
+        } catch let e as HTTPStatus {
+            if e.status == 404 { return nil }
+            throw BrowseFailure.refused(e.status)
+        }
     }
 }

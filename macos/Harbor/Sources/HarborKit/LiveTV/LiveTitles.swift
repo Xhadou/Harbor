@@ -68,11 +68,11 @@ public actor LiveTitles {
         defer { if waiting.isEmpty { running -= 1 } else { waiting.removeFirst().resume() } }
         var answered = true
         for type in ["series", "movie"] {
-            guard let all = try? await http.getObject("\(Stremio.cinemeta)/catalog/\(type)/top/search=\(key.queryEncoded).json") else { answered = false; continue }
-            guard let hit = ChannelTitle.best((all["metas"]?.array ?? []).compactMap { Meta(json: $0) }, key) else { continue }
+            guard let all = try? await http.titles(type, named: key) else { answered = false; continue }
+            guard let hit = ChannelTitle.best(all, key) else { continue }
             // The list has only the poster; the wide picture is with the title itself.
-            let whole = try? await http.getObject("\(Stremio.cinemeta)/meta/\(type)/\(hit.id).json")
-            var title = LiveTitle(whole?["meta"].flatMap { Meta(json: $0) } ?? hit)
+            let whole = try? await http.title(type, hit.id)
+            var title = LiveTitle(whole.flatMap(Meta.init(json:)) ?? hit)
             if title.type.isEmpty { title.type = type }
             keep(key, title)
             return title

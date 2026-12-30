@@ -14145,5 +14145,39 @@
     "es": "Usar Harbor para los detalles de los títulos",
     "tr": "Yapım ayrıntıları için Harbor'ı kullan",
     "vi": "Dùng Harbor cho thông tin phim"
+  },
+  "Harbor supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.": {
+    "ar": "يوفر Harbor العناوين والأوصاف. أوقفه عندما توفرها إضافة بيانات وصفية مثبتة بدلاً منه.",
+    "zh": "标题和简介由 Harbor 提供。如果改由已安装的元数据插件提供，请关闭此项。",
+    "fr": "Harbor fournit les titres et les descriptions. Désactivez cette option si un addon de métadonnées installé les fournit à sa place.",
+    "de": "Harbor liefert Titel und Beschreibungen. Schalte es aus, wenn ein installiertes Metadaten-Addon sie stattdessen liefert.",
+    "hi": "शीर्षक और विवरण Harbor देता है। जब कोई इंस्टॉल किया हुआ मेटाडेटा ऐडऑन इन्हें दे, तब इसे बंद करें।",
+    "id": "Harbor menyediakan judul dan deskripsi. Matikan jika addon metadata yang terpasang menyediakannya.",
+    "it": "Harbor fornisce titoli e descrizioni. Disattivalo quando li fornisce un addon di metadati installato.",
+    "ja": "タイトルと説明はHarborが提供します。インストール済みのメタデータアドオンが提供する場合はオフにしてください。",
+    "ko": "제목과 설명은 Harbor가 제공합니다. 설치한 메타데이터 애드온이 대신 제공한다면 끄세요.",
+    "pl": "Harbor dostarcza tytuły i opisy. Wyłącz, gdy zamiast niego dostarcza je zainstalowany dodatek z metadanymi.",
+    "pt": "O Harbor fornece títulos e descrições. Desative quando um addon de metadados instalado os fornecer.",
+    "ru": "Названия и описания предоставляет Harbor. Отключите, если их предоставляет установленный аддон метаданных.",
+    "es": "Harbor proporciona los títulos y las descripciones. Desactívalo cuando los proporcione un addon de metadatos instalado.",
+    "tr": "Başlıkları ve açıklamaları Harbor sağlar. Bunları yüklü bir meta veri eklentisi sağlıyorsa kapat.",
+    "vi": "Harbor cung cấp tiêu đề và mô tả. Tắt đi khi một addon siêu dữ liệu đã cài cung cấp thay."
+  },
+  "No metadata addon detected. Harbor supplies them anyway so titles still load, but turn this back on unless you are installing one.": {
+    "ar": "لم يُعثر على إضافة بيانات وصفية. يوفرها Harbor على أي حال كي تظل العناوين تُحمَّل، لكن أعد تشغيل هذا الخيار ما لم تكن بصدد تثبيت إضافة.",
+    "zh": "未检测到元数据插件。Harbor 仍会提供这些信息，以便标题正常加载；除非你正要安装插件，否则请重新开启此项。",
+    "fr": "Aucun addon de métadonnées détecté. Harbor les fournit quand même pour que les titres se chargent, mais réactivez cette option sauf si vous êtes en train d'en installer un.",
+    "de": "Kein Metadaten-Addon gefunden. Harbor liefert sie trotzdem, damit Titel weiter laden. Schalte dies wieder ein, außer du installierst gerade eins.",
+    "hi": "कोई मेटाडेटा ऐडऑन नहीं मिला। शीर्षक लोड होते रहें, इसलिए Harbor फिर भी इन्हें देता है, लेकिन अगर आप कोई ऐडऑन इंस्टॉल नहीं कर रहे हैं तो इसे वापस चालू करें।",
+    "id": "Tidak ada addon metadata. Harbor tetap menyediakannya agar judul tetap dimuat, tetapi nyalakan lagi kecuali Anda sedang memasang addon.",
+    "it": "Nessun addon di metadati rilevato. Harbor li fornisce comunque perché i titoli si carichino, ma riattiva questa opzione se non ne stai installando uno.",
+    "ja": "メタデータアドオンが見つかりません。タイトルが読み込まれるようHarborが引き続き提供しますが、アドオンをインストールする予定がなければオンに戻してください。",
+    "ko": "메타데이터 애드온이 없습니다. 제목이 계속 표시되도록 Harbor가 제공하지만, 애드온을 설치하는 중이 아니라면 다시 켜세요.",
+    "pl": "Nie znaleziono dodatku z metadanymi. Harbor i tak je dostarcza, aby tytuły się wczytywały, ale włącz to ponownie, chyba że właśnie instalujesz dodatek.",
+    "pt": "Nenhum addon de metadados detectado. O Harbor os fornece mesmo assim para que os títulos carreguem, mas reative esta opção, a menos que esteja instalando um.",
+    "ru": "Аддон метаданных не найден. Harbor всё равно предоставляет их, чтобы названия загружались, но включите это снова, если не устанавливаете аддон.",
+    "es": "No se detectó ningún addon de metadatos. Harbor los proporciona igualmente para que los títulos carguen, pero vuelve a activarlo salvo que estés instalando uno.",
+    "tr": "Meta veri eklentisi bulunamadı. Başlıklar yine de yüklensin diye Harbor bunları sağlıyor, ama bir eklenti yüklemiyorsan bunu tekrar aç.",
+    "vi": "Không tìm thấy addon siêu dữ liệu. Harbor vẫn cung cấp để tiêu đề tiếp tục tải, nhưng hãy bật lại trừ khi bạn đang cài một addon."
   }
 }
