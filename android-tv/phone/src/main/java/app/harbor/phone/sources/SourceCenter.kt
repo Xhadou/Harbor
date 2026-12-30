@@ -14,16 +14,19 @@ import app.harbor.core.picker.AnswersAhead
 import app.harbor.core.picker.AskedFacts
 import app.harbor.core.picker.AutoChoice
 import app.harbor.core.picker.DeadSources
+import app.harbor.core.picker.EmbeddedVideo
 import app.harbor.core.picker.HTTPClient
 import app.harbor.core.picker.MemoryStore
 import app.harbor.core.picker.PickDebrid
 import app.harbor.core.picker.PlayableHere
 import app.harbor.core.picker.PlayedSource
+import app.harbor.core.picker.SeasonEpisode
 import app.harbor.core.picker.SourceHistory
 import app.harbor.core.picker.SourceQuestion
 import app.harbor.core.picker.SourceShelf
 import app.harbor.core.picker.Store
 import app.harbor.core.picker.StreamChoices
+import app.harbor.core.picker.embedded
 import app.harbor.core.picker.sourceKey
 import app.harbor.core.streams.AddonStream
 import app.harbor.core.streams.EpisodeHint
@@ -134,9 +137,12 @@ class SourceCenter(
         return m
     }
 
-    private fun known(title: Meta): Meta? = titles[title.id] ?: title.takeIf { it.videos.isNotEmpty() || it.released != null }
+    private fun known(title: Meta): Meta? = titles[title.id]
+        // What an addon lists may have its sources in the details, which its list doesn't say.
+        ?: title.takeIf { it.videos.isNotEmpty() || (it.released != null && it.origin == null) }
 
-    private fun keep(m: Meta, id: String) {
+    /** A title's details, however they were come by. `id`: the one it was asked for. */
+    fun keep(m: Meta, id: String) {
         for (k in setOf(id, m.id)) { titles.remove(k); titles[k] = m }
         while (titles.size > 40) titles.remove(titles.keys.first())
     }
@@ -155,20 +161,30 @@ class SourceCenter(
         val id = r.title.id
         val imdb = if (id.startsWith("tt")) id.substringBefore(':') else m?.imdb_id?.takeIf { it.startsWith("tt") }
         val e = video(r, m)
+        val origin = m?.origin ?: r.title.origin
+        val from = origin?.let { o -> host.addons.firstOrNull { it.origin == o } }
         val f = AskedFacts.of(
             id, r.title.type, e, imdb, verified = imdb != null, entry = b.entry,
             // A show whose video says nothing of its number is asked for by that video's id.
             defaultVideo = if (r.videoId != id) r.videoId else m?.defaultVideo, prefersImdb = flag("animePreferImdbStreams"),
-            native = AskedFacts.isAddonOwn(id, r.title.type, null),
+            native = AskedFacts.isAddonOwn(id, m?.type ?: r.title.type, origin), origin = origin,
         )
         val s = f.season
         val n = f.episode
         val me = host.profile
         return f.copy(
+            originId = from?.id, embedded = own(m, id, r.videoId, e, from),
             released = m?.released ?: r.title.released, runtime = minutes(m?.runtime ?: r.title.runtime)?.toDouble(),
             titles = if (f.isAnime) b.names.ifEmpty { null }?.let { listOf(r.title.name) + it } else m?.name?.takeIf { it.isNotEmpty() && it != r.title.name }?.let(::listOf),
             group = if (me != null && s != null && n != null && n > 1 && e != null) history.played(me, id, s, n - 1)?.releaseGroup else null,
         )
+    }
+
+    /** The sources a title's details hold for the video. */
+    private fun own(m: Meta?, id: String, videoId: String, e: StreamEpisode?, from: Addon?): List<AddonStream> {
+        if (m == null || m.videos.none { !it.streams.isNullOrEmpty() }) return emptyList()
+        val videos = m.videos.map { EmbeddedVideo(it.id, it.season, it.episode, it.streams.orEmpty()) }
+        return embedded(videos, id, videoId.takeIf { e != null }, e?.let { SeasonEpisode(it.season, it.episode) }, from)
     }
 
     /** The title's details, waited for only where the ids to ask for are in them, and the anime entry of the episode. */
@@ -176,7 +192,7 @@ class SourceCenter(
         val id = r.title.id
         val listing = SourceHistory.isAnimeListing(id)
         var m = known(r.title)
-        if (m == null && (!id.startsWith("tt") || (!r.title.isFilm && video(r, null) == null))) m = withTimeoutOrNull(8_000) { meta(r.title) }
+        if (m == null && (!id.startsWith("tt") || r.title.origin != null || (!r.title.isFilm && video(r, null) == null))) m = withTimeoutOrNull(8_000) { meta(r.title) }
         val genres = r.title.genres.ifEmpty { m?.genres.orEmpty() }
         val known = listing || isAnime(id, genres)
         val e = video(r, m) ?: return m to null
@@ -216,7 +232,8 @@ class SourceCenter(
         if (host.downloads?.saved(r.title.id, r.videoId) != null) return
         scope.launch {
             host.addonsKnown()
-            client.askAhead(host.addons, brief(r).question, StreamChoices.of(host.settings), ahead)
+            val b = brief(r)
+            if (asked(b).facts?.embedded?.isNotEmpty() != true) client.askAhead(host.addons, b.question, StreamChoices.of(host.settings), ahead)
         }
     }
 

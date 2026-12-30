@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import app.harbor.core.streams.AddonStream
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -55,6 +56,7 @@ internal fun metaOf(e: JsonElement?): Meta? {
 
 private fun videoOf(o: JsonObject) = Video(
     id = o.text("id").orEmpty(), title = o.text("title"), name = o.text("name"), season = o.int("season") ?: 0, episode = o.int("episode") ?: 0,
+    streams = if (o["streams"] is JsonArray) o.objects("streams").map(AddonStream::of) else null,
     thumbnail = o.text("thumbnail"), overview = o.text("overview"), released = o.text("released"),
     imdbSeason = o.int("imdbSeason"), imdbEpisode = o.int("imdbEpisode"),
 )

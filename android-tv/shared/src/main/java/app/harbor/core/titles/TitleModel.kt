@@ -101,6 +101,7 @@ class TitleModel(
     /** Details that arrived win; what the card already had fills what they lack. The pictures stay the card's. */
     private fun merged(m: Meta) = m.copy(
         poster = asked.poster ?: m.poster, background = asked.background ?: m.background, logo = m.logo ?: asked.logo,
+        origin = asked.origin ?: m.origin,
     )
 
     suspend fun refresh() {

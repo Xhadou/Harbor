@@ -15,6 +15,8 @@ import app.harbor.core.streams.list
 import app.harbor.core.streams.obj
 import app.harbor.core.streams.string
 import app.harbor.core.streams.texts
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -159,6 +161,16 @@ class SourceQuestionTest {
         assertTrue(http.sent.size > failed)
         assertFalse(AnimeSourceNames.eligible("tt1", StreamEpisode(0, 1)))
         assertFalse(AnimeSourceNames.eligible("own:1", StreamEpisode(1, 1)))
+    }
+
+    /** Also when the answer was there before anybody could wait for it. */
+    @Test fun aLookupNobodyAnsweredIsNotGivenAgain() = runBlocking {
+        val http = StubHTTP { throw Unreachable() }
+        val entries = AnimeSourceNames(http, MemoryStore(), scope = CoroutineScope(Dispatchers.Unconfined))
+        repeat(3) { n ->
+            assertNull(entries.entry("tt9", null, StreamEpisode(1, 1), "A", known = false))
+            assertEquals(n + 1, http.sent.size)
+        }
     }
 
     @Test fun theListOfSharedShowsIsReadBackAsItWasWritten() {

@@ -32,6 +32,11 @@ class ReadingTest {
         assertEquals(listOf("a" to "2:3", "b" to "0:0", "d" to "1:4"), m.videos.map { it.id to it.key })
     }
 
+    @Test fun sourcesThatComeWithAnEpisodeAreRead() {
+        val m = meta("""{"id":"own:1","videos":[{"id":"a","streams":[{"url":"https://a.test/1","name":"HD"}]},{"id":"b","streams":"x"},{"id":"c"},{"id":"d","streams":[]}]}""")!!
+        assertEquals(listOf(listOf("https://a.test/1"), null, null, emptyList<String>()), m.videos.map { v -> v.streams?.map { it.url } })
+    }
+
     @Test fun whatIsNoObjectIsNoTitle() {
         assertNull(meta("null")); assertNull(meta("[]")); assertNull(metaOf(null))
     }

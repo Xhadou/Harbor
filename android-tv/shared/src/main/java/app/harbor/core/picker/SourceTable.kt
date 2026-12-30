@@ -67,13 +67,10 @@ enum class DubSub {
     }
 }
 
-/** One source with everything the Table asks of it, read once: sorting and filtering go over these. */
+/** One source with everything a list asks of it, read once: sorting and filtering go over these. */
 class TableSource internal constructor(
     val id: String,
     val source: ScoredStream,
-    val title: SourceTitle,
-    val line: SourceLine?,
-    val words: List<String>,
     /** Null where nothing says it: the parser answers "SD" when it read no resolution at all. */
     val resolution: Resolution?,
     override val seeders: Double?,
@@ -90,8 +87,15 @@ class TableSource internal constructor(
     val playable: Playable,
     internal val values: Map<SourceTable.Dim, List<String>>,
 ) : SourceSortable {
+    // Most of the reading, and only the Table shows them: read when somebody asks.
+    val line: SourceLine? by lazy(LazyThreadSafetyMode.PUBLICATION) { SourceNames.line(source.stream) }
+    val title: SourceTitle by lazy(LazyThreadSafetyMode.PUBLICATION) { SourceNames.title(source.parsed) }
+    val words: List<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        if (line?.kind == SourceLine.Kind.file) emptyList() else SourceNames.words(source.parsed, all = !opensPage)
+    }
+
     internal fun with(values: Map<SourceTable.Dim, List<String>>) = TableSource(
-        id, source, title, line, words, resolution, seeders, size, hasAtmos, opensPage, startsAtOnce, addonKey, addonName, dubSub, playable, values,
+        id, source, resolution, seeders, size, hasAtmos, opensPage, startsAtOnce, addonKey, addonName, dubSub, playable, values,
     )
 
     override fun equals(other: Any?): Boolean =
@@ -246,10 +250,8 @@ object SourceTable {
                 audioGroup(p.audio.codec)?.let { v[Dim.audio] = if (it != "Atmos" && atmos) listOf(it, "Atmos") else listOf(it) }
                 v[Dim.availability] = listOf(if (ready) "Cached" else if (StreamCached.isP2p(p.stream, p.cached)) "P2P" else "Debrid")
             }
-            val line = SourceNames.line(p.stream)
             TableSource(
-                id = ids.next(s.rowKey), source = s, title = SourceNames.title(p), line = line,
-                words = if (line?.kind == SourceLine.Kind.file) emptyList() else SourceNames.words(p, all = !page),
+                id = ids.next(s.rowKey), source = s,
                 resolution = resolution, seeders = p.seeders?.takeIf { !page && it >= 0 }, size = p.size?.takeIf { !page && it > 0 },
                 hasAtmos = atmos, opensPage = page, startsAtOnce = ready, addonKey = key, addonName = names[key] ?: "", dubSub = dub,
                 playable = here?.check(p) ?: Playable.yes, values = v,

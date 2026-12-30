@@ -144,6 +144,8 @@ class AppTitleDesk(
     var history: PlayedSources? = null
     /** Looks for the sources of what Play would start. */
     var looksAhead: ((SourcesRequest) -> Unit)? = null
+    /** Told of a title's details, by the id it was asked for: the search for its sources needn't ask again. */
+    var reads: ((Meta, String) -> Unit)? = null
     /** The trackers, at the end of More. */
     var elsewhere: (TitleState) -> List<MenuItem> = { emptyList() }
     /** A title's page was opened, and lasts as long as the scope. */
@@ -219,7 +221,7 @@ class AppTitleDesk(
             val id = if (m.id.startsWith("tt")) m.id else books.ids.addonId(m.id) ?: m.id
             // Opened as the app starts, a title only an addon knows waits for the addons to be read.
             if (!id.startsWith("tt") && addons().isEmpty()) withTimeoutOrNull(ADDONS_MS) { snapshotFlow { addons().isNotEmpty() }.first { it } }
-            mine { pictured(app.titleMeta(addons(), m.type, id, m.name)) }.also { details[key] = System.currentTimeMillis() to it }
+            mine { pictured(app.titleMeta(addons(), m.type, id, m.name)) }.also { details[key] = System.currentTimeMillis() to it; reads?.invoke(it, m.id) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -23,18 +23,26 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -69,6 +77,7 @@ import app.harbor.phone.sources.LocalSources
 import app.harbor.phone.sources.SourceCenter
 import app.harbor.phone.sources.SourceFinder
 import app.harbor.phone.sources.SourceWords
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -93,6 +102,7 @@ internal fun groupShape(first: Boolean, last: Boolean): RoundedCornerShape {
     return RoundedCornerShape(top, top, foot, foot)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SourceRows(finder: SourceFinder, onPick: (ScoredStream) -> Unit) {
     val center = LocalSources.current ?: return
@@ -138,9 +148,14 @@ internal fun SourceRows(finder: SourceFinder, onPick: (ScoredStream) -> Unit) {
         if (!center.host.kid) addAll(deeds(s.source.parsed, center, context))
     }
 
-    LazyColumn(Modifier.fillMaxSize(), list) {
+    // Pulled down, every addon is asked anew.
+    val pull = rememberPullToRefreshState()
+    var asks by remember { mutableStateOf(false) }
+    LaunchedEffect(asks) { if (asks) { finder.turn += 1; delay(600); asks = false } }
+
+    LazyColumn(Modifier.fillMaxSize().pullToRefresh(asks, pull, enabled = desk.done || asks, threshold = pullRoom) { asks = true }, list) {
         // Always the first, so what comes in over the rows moves them down rather than out of sight.
-        item("top") { Box(Modifier.height(6.dp)) }
+        item("top") { Pulled(pull) }
         val trouble = finder.trouble
         val refused = finder.refused
         if (trouble != null || refused != null) item("why") { PickNote(trouble, refused) }
@@ -168,6 +183,20 @@ internal fun SourceRows(finder: SourceFinder, onPick: (ScoredStream) -> Unit) {
         item("foot") { Box(Modifier.height(LocalBarRoom.current)) }
     }
 }
+
+private val pullRoom = 64.dp
+
+/** The gap over the rows, which a pull opens. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Pulled(pull: PullToRefreshState) = Box(
+    Modifier.fillMaxWidth().clipToBounds().layout { m, c ->
+        val p = m.measure(c.copy(minHeight = 0))
+        val high = (6.dp + pullRoom * pull.distanceFraction.coerceIn(0f, 1.4f)).roundToPx()
+        layout(c.maxWidth, high) { p.place(0, (high - p.height) / 2) }
+    },
+    Alignment.Center,
+) { if (remember { derivedStateOf { pull.distanceFraction > 0f } }.value) Working(size = 24.dp) }
 
 /** What a source's menu has besides playing it. */
 private fun deeds(s: ParsedStream, center: SourceCenter, context: Context): List<MenuItem> = buildList {

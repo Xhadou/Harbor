@@ -15,8 +15,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -61,6 +63,7 @@ import app.harbor.phone.pages.sources.SeasonSheet
 import app.harbor.phone.pages.sources.SourcesSheet
 import app.harbor.phone.pages.trailers.TrailerPlayerLayer
 import app.harbor.tv.TvProfile
+import kotlinx.coroutines.delay
 
 /** Who is watching, and the way to switch: what the face at a tab's upper end opens. */
 class Me(val profile: TvProfile, val switch: () -> Unit)
@@ -118,14 +121,29 @@ fun MainTabs(modifier: Modifier = Modifier, held: (String) -> Boolean = { false 
         SaysLayer(Modifier.align(Alignment.BottomCenter).padding(bottom = foot + BarSize.high + 12.dp))
     }
 
-    // It stands over the player as well, so it goes while a film is up and is there again after it.
-    val sources = way.sources.takeIf { way.film == null }
+    // It stands over the player as well, so it goes while a film is up and is there again after it: a moment later,
+    // or it would come up while the film's page still goes and fill the screen.
+    val up = way.film != null
+    val page = remember { PageRests() }
+    LaunchedEffect(up) { page.follow(film = up) }
+    val sources = way.sources.takeIf { !up && page.rests }
     HarborSheet(sources?.takeIf { it.season.isEmpty() }, { way.sources = null }) { SourcesSheet(it) }
     HarborSheet(sources?.takeIf { it.season.isNotEmpty() }, { way.sources = null }, Detents.Fits) { SeasonSheet(it) }
     HarborSheet(way.settings, { way.settings = null }, Detents.Large) { SettingsSheet(it) }
     HarborSheet(way.editing, { way.editing = null }, Detents.Large) { CollectionEditor(it) }
     way.film?.let { film -> PlayerPage(film) { if (way.film?.id == film.id) way.film = null } }
     TrailerPlayerLayer()
+}
+
+/** Whether the page a film came out of has stood again for a moment (the iPhone's `AfterFilm`). */
+internal class PageRests {
+    var rests by mutableStateOf(true)
+        private set
+
+    /** Told as the film comes and as it goes; ended where another one comes before that moment is over. */
+    suspend fun follow(film: Boolean) {
+        if (film) rests = false else if (!rests) { delay(450); rests = true }
+    }
 }
 
 /** A tab's first page and what was opened from there. */
