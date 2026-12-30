@@ -19,7 +19,7 @@ internal class MadeSources(private val page: String) : SourceHost(), HTTPClient 
     private val names = listOf("Lantern", "Ember", "Quiet Harbour")
     override val addons = if (page == "sources-nobody") emptyList() else names.map { Addon("https://${it.replace(" ", "").lowercase()}.example", it, listOf(Addon.Resource("stream", null, null)), it) }
 
-    fun center(scope: CoroutineScope) = SourceCenter(this, scope, this, here = PlayableHere.fromDevice())
+    fun center(scope: CoroutineScope) = SourceCenter(this, scope, this) { PlayableHere.fromDevice() }
     fun request(title: Meta) = SourcesRequest(title, title.id, auto = if (page == "sources-looking") AutoPick(best = true) else null)
 
     override suspend fun send(request: HTTPRequest): HTTPResponse {

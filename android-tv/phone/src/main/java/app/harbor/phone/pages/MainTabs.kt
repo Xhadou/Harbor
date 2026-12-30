@@ -4,8 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,7 +30,6 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.harbor.core.base.tr
 import app.harbor.phone.base.LocalBarDesk
-import app.harbor.phone.base.LocalFilmHost
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.PhoneTab
 import app.harbor.phone.base.SettingsOpening
@@ -43,8 +40,8 @@ import app.harbor.phone.look.Detents
 import app.harbor.phone.look.Face
 import app.harbor.phone.look.HarborSheet
 import app.harbor.phone.look.LocalBarRoom
+import app.harbor.phone.look.LocalGrows
 import app.harbor.phone.look.LocalInFront
-import app.harbor.phone.look.LocalReduced
 import app.harbor.phone.look.MenuButton
 import app.harbor.phone.look.MenuItem
 import app.harbor.phone.look.Motion
@@ -59,6 +56,7 @@ import app.harbor.phone.pages.player.PlayerPage
 import app.harbor.phone.pages.search.SearchPage
 import app.harbor.phone.pages.settings.SettingsSheet
 import app.harbor.phone.pages.sources.SourcesSheet
+import app.harbor.phone.pages.trailers.TrailerPlayerLayer
 import app.harbor.tv.TvProfile
 
 /** Who is watching, and the way to switch: what the face at a tab's upper end opens. */
@@ -113,30 +111,23 @@ fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entri
     HarborSheet(way.sources.takeIf { way.film == null }, { way.sources = null }) { SourcesSheet(it) }
     HarborSheet(way.settings, { way.settings = null }, Detents.Large) { SettingsSheet(it) }
     HarborSheet(way.editing, { way.editing = null }, Detents.Large) { CollectionEditor(it) }
-    val host = LocalFilmHost.current
-    way.film?.let { film -> if (host != null) PlayerPage(film, host) { if (way.film?.id == film.id) way.film = null } }
+    way.film?.let { film -> PlayerPage(film) { if (way.film?.id == film.id) way.film = null } }
+    TrailerPlayerLayer()
 }
 
 /** A tab's first page and what was opened from there. */
 @Composable
 private fun TabPage(tab: PhoneTab, way: Way, stores: Stores, kept: SaveableStateHolder, inFront: Boolean) {
     val steps = way.way(tab)
-    val reduced = LocalReduced.current
-    val fade = Motion.open.here<Float>()
-    AnimatedContent(
-        steps.size to steps.lastOrNull(), Modifier.fillMaxSize(),
-        {
-            val on = targetState.first >= initialState.first
-            if (reduced) fadeIn(fade) togetherWith fadeOut(fade)
-            else fadeIn(fade) + slideInHorizontally(Motion.open.spec()) { (if (on) it else -it) / 5 } togetherWith fadeOut(fade) + slideOutHorizontally(Motion.open.spec()) { (if (on) -it else it) / 5 }
-        },
-        label = "steps", contentKey = { it.second?.id ?: "first" },
-    ) { (_, step) ->
-        val key = step?.id ?: "tab $tab"
-        kept.SaveableStateProvider(key) {
-            CompositionLocalProvider(
-                LocalViewModelStoreOwner provides stores.of(key), LocalStep provides step, LocalTab provides tab, LocalInFront provides (inFront && step?.id == steps.lastOrNull()?.id),
-            ) { Box(Modifier.fillMaxSize()) { if (step == null) FirstPage(tab) else StepPage(step.page) } }
+    val places = remember { CardPlaces() }
+    CompositionLocalProvider(LocalGrows provides places) {
+        Steps(steps, places, inFront, { way.back() }) { step ->
+            val key = step?.id ?: "tab $tab"
+            kept.SaveableStateProvider(key) {
+                CompositionLocalProvider(
+                    LocalViewModelStoreOwner provides stores.of(key), LocalStep provides step, LocalTab provides tab, LocalInFront provides (inFront && step?.id == steps.lastOrNull()?.id),
+                ) { if (step == null) FirstPage(tab) else StepPage(step.page) }
+            }
         }
     }
 }

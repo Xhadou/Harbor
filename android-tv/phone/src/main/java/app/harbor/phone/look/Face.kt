@@ -41,6 +41,6 @@ fun Face(profile: TvProfile, modifier: Modifier = Modifier, size: Dp = 96.dp) {
 }
 
 /** A picture that is written out in the profile itself ("data:image/…;base64,"). */
-private fun inlinePicture(avatar: String): Bitmap? = avatar.takeIf { it.startsWith("data:image/") }?.substringAfter("base64,", "")?.takeIf { it.isNotEmpty() }?.let { text ->
+internal fun inlinePicture(avatar: String): Bitmap? = avatar.takeIf { it.startsWith("data:image/") }?.substringAfter("base64,", "")?.takeIf { it.isNotEmpty() }?.let { text ->
     runCatching { Base64.decode(text, Base64.DEFAULT).let { BitmapFactory.decodeByteArray(it, 0, it.size) } }.getOrNull()
 }

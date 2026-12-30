@@ -1,11 +1,7 @@
 package app.harbor.phone.pages.player
 
-import android.provider.Settings
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -36,16 +32,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import app.harbor.phone.R
-import kotlin.math.PI
+import app.harbor.phone.look.Inter
+import app.harbor.phone.look.Motion
+import app.harbor.phone.look.Move
 
 /*
  * The player's own surfaces. The film lies on a surface of its own, which no blur can see: glass over
@@ -56,11 +51,6 @@ internal val Muted = Color.White.copy(alpha = 0.64f)
 internal val GlassFill = Color(0.13f, 0.13f, 0.14f, 0.72f)
 internal val Pill = RoundedCornerShape(50)
 
-private val Inter = FontFamily(
-    Font(R.font.inter_regular, FontWeight.Normal), Font(R.font.inter_medium, FontWeight.Medium),
-    Font(R.font.inter_semibold, FontWeight.SemiBold), Font(R.font.inter_bold, FontWeight.Bold),
-)
-
 internal fun words(size: Int, weight: FontWeight = FontWeight.Normal) = TextStyle(
     color = Color.White, fontFamily = Inter, fontWeight = weight, fontSize = size.sp, lineHeight = (size * 1.3f).sp, letterSpacing = (-0.011f).em,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
@@ -70,8 +60,7 @@ internal fun words(size: Int, weight: FontWeight = FontWeight.Normal) = TextStyl
 @Composable
 internal fun <T> move(seconds: Float): FiniteAnimationSpec<T> {
     val context = LocalContext.current
-    val off = remember { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-    return if (off) tween(200, easing = FastOutSlowInEasing) else spring(1f, (2 * PI / seconds).let { (it * it).toFloat() })
+    return Motion.pick(remember(seconds) { Move(seconds) }, remember { Motion.reduced(context) })
 }
 internal const val QUICK = 0.26f
 internal const val FILM = 0.36f

@@ -87,9 +87,11 @@ class SourceCenter(
     store: Store = MemoryStore(),
     /** Where long lists about anime are kept. */
     folder: File? = null,
-    /** What this phone can show; null: it isn't asked. */
-    val here: PlayableHere? = null,
+    here: () -> PlayableHere? = { null },
 ) {
+    /** What this phone can show, asked once; null: it isn't asked. */
+    val here: PlayableHere? by lazy(here)
+
     val client = AddonClient(http)
     val ahead = AnswersAhead()
     val shelf = SourceShelf()

@@ -1,5 +1,8 @@
 package app.harbor.phone.player
 
+import app.harbor.core.streams.ParsedStream
+import app.harbor.core.subtitles.SubtitleLook
+import app.harbor.phone.base.Way
 import app.harbor.tv.AddonSubtitle
 import app.harbor.tv.AppModel
 import app.harbor.tv.Fit
@@ -14,18 +17,16 @@ import app.harbor.tv.Video
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 
 /** The app's own answers. Links that a debrid service makes are for whoever has those: this one plays addresses. */
-open class AppFilmHost(protected val model: AppModel) : FilmHost {
+open class AppFilmHost(protected val model: AppModel, private val way: Way? = null) : FilmHost {
     override val kid: Boolean get() = model.kid
 
     private fun number(k: String) = (model.setting(k) as? JsonPrimitive)?.doubleOrNull
-    private fun words(k: String) = (model.setting(k) as? JsonPrimitive)?.contentOrNull
     private fun numbers(k: String) = (model.setting(k) as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }
-    private fun color(k: String, least: Int) = words(k)?.trim(' ', '#')?.take(6)?.toLongOrNull(16)?.let { (0xFF000000 or it).toInt() } ?: least
 
     override fun settings(r: PlaybackRequest) = FilmSettings(
         seekBackMs = (number("seekBackStepSec") ?: 10.0).toLong().coerceIn(1, 600) * 1_000,
@@ -42,25 +43,19 @@ open class AppFilmHost(protected val model: AppModel) : FilmHost {
         showsQuality = model.settingOn("showQualityInfo", false),
         moreSpeeds = numbers("customPlaybackSpeeds").filter { it in 0.1..4.0 }.map { it.toFloat() },
         moreSleepMinutes = numbers("customSleepMinutes").map { it.toInt() }.filter { it in 1..1440 },
-        look = SubtitleLook(
-            size = (number("subFontSize") ?: 32.0).toFloat().coerceIn(13f, 128f),
-            color = color("subFontColor", 0xFFFFFFFF.toInt()).withAlpha(number("subOpacity") ?: 1.0),
-            borderColor = color("subBorderColor", 0xFF000000.toInt()),
-            border = (number("subBorderSize") ?: 0.0) > 0,
-            style = words("subStyle") ?: "shadow",
-            boxColor = color("subBoxColor", 0xFF000000.toInt()).withAlpha(number("subBoxOpacity") ?: 0.6),
-            bold = model.settingOn("subBold", false),
-            margin = (number("subMarginY") ?: 12.0).toFloat().coerceIn(0f, 80f),
-        ),
+        look = SubtitleLook.of(JsonObject(LOOK.mapNotNull { k -> model.setting(k)?.let { k to it } }.toMap())),
         windowShowsSubtitles = model.settingOn("subShowInPip", true),
     )
 
-    private fun Int.withAlpha(share: Double) = (this and 0xFFFFFF) or ((share.coerceIn(0.0, 1.0) * 255).toInt() shl 24)
+    protected fun screen(r: PlaybackRequest) = r.screen
 
-    /** What the shared model knows a running film as. */
-    protected fun screen(r: PlaybackRequest) = Screen.Play(
-        (r.source.raw as? Stream)?.url ?: r.source.key, r.title.name, r.title.type, r.playId, r.title.name, r.title.poster, r.videoId, r.source.addon, r.source.bingeGroup, r.startMs,
-    )
+    /** A film the model began by itself, with the sources that were just listed behind the one chosen. */
+    fun request(p: Screen.Play, auto: Boolean = false): PlaybackRequest {
+        val listed = model.streams.orEmpty().takeIf { model.streamsFor == p.videoId }.orEmpty().filter { it.playable }
+        val chosen = listed.firstOrNull { it.url == p.url } ?: Stream(p.title, "", p.url, null, p.addon.orEmpty(), p.bingeGroup)
+        val title = model.metaFor(p.id) ?: Meta(p.id, p.type, p.name, poster = p.poster)
+        return PlaybackRequest(title, p.id, p.videoId, source(chosen), (listed - chosen).map(::source), auto, p.startMs, id = "${p.videoId}|${p.url}|${p.startMs}")
+    }
 
     override suspend fun open(s: FilmSource, r: PlaybackRequest, again: Boolean): OpenedFilm =
         (s.raw as? Stream)?.url?.let { OpenedFilm(it) } ?: throw OpenFailure()
@@ -96,8 +91,22 @@ open class AppFilmHost(protected val model: AppModel) : FilmHost {
     }
 
     override fun watched(r: PlaybackRequest): Set<String> = model.watchedEpisodes
+    override suspend fun moreLike(r: PlaybackRequest): List<Meta> = model.titlesLike(r.title)
+    override fun openTitle(m: Meta) { way?.run { film = null; open(m, null) } }
 
     companion object {
+        private val LOOK = listOf(
+            "subFontSize", "subFontColor", "subBorderColor", "subBorderSize", "subMarginY", "subAlignX", "subStyle", "subBold", "subOpacity", "subBoxColor",
+            "subBoxOpacity", "subLineSpacing", "subHideSdh", "subLiftAboveControls", "subFontFamily", "customFonts", "subAssOverride", "subAssNormalizeSize",
+        )
+
         fun source(s: Stream) = FilmSource("${s.addon}|${s.url ?: s.infoHash}|${s.name}", s.name, s.detail, s.addon, s.bingeGroup, s.subtitles, s)
     }
 }
+
+/** What the shared model knows a running film as. */
+val PlaybackRequest.screen: Screen.Play
+    get() = Screen.Play(
+        (source.raw as? Stream)?.url ?: (source.raw as? ParsedStream)?.stream?.url ?: source.key,
+        title.name, title.type, playId, title.name, title.poster, videoId, source.addon, source.bingeGroup, startMs,
+    )

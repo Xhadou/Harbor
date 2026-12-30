@@ -48,30 +48,16 @@ internal fun LibItem.finishedLately(now: Long, point: Double? = null): Boolean {
 }
 
 /**
- * The episode a show goes on with once the one at the item's place is done (ContinueNext.swift): the
- * first after it not in `watched`, when it is out by `now`; null when there is nothing further to watch.
+ * The episode a show goes on with once the one at the item's place is done ([after]): the first
+ * after it not in `watched`, when it is out by `now`; null when there is nothing further to watch.
  */
-internal fun episodeAfter(item: LibItem, episodes: List<Video>, watched: Set<String>, now: Long, anime: Boolean): Video? {
-    val at = item.state?.video_id
-    val (season, episode) = seasonEpisode(item._id, at) ?: (item.state?.season to item.state?.episode)
-    val list = episodes.filter { if (season == 0) it.season == 0 else it.season > 0 }.sortedWith(compareBy({ it.season }, { it.episode }))
-    val i = list.indexOfFirst { it.id == at }.takeIf { it >= 0 } ?: list.indexOfFirst { it.season == season && it.episode == episode }
-    if (i < 0) return null
-    val later = list.drop(i + 1)
-    var next = later.firstOrNull { it.key !in watched } ?: return null
-    // Watched ahead into a later season: the one right after is still the next.
-    if (next.season > later.first().season) next = later.first()
-    val day = next.outAt
-    // A season nobody has given a date yet is only a placeholder.
-    if (day <= 0 && !anime && next.season > list[i].season) return null
-    // Anime lists often leave dates out: one before an episode that is out, is out too.
-    val out = if (day > 0) day <= now else !anime || list.indexOfLast { it.outAt in 1..now } >= list.indexOf(next)
-    return next.takeIf { out }
-}
+internal fun episodeAfter(item: LibItem, episodes: List<Video>, watched: Set<String>, now: Long, anime: Boolean): Video? =
+    (ContinueRules().after(item, episodes, watched, now = now, anime = anime) as? AfterEpisode.Moves)?.to
 
 /** The card of a show gone on to `v`: nothing of it was watched yet, and it keeps the show's place in the row. */
 internal fun LibItem.movedTo(v: Video): LibItem = copy(
     upNext = true,
+    still = v.thumbnail,
     state = (state ?: LibState()).copy(timeOffset = 0, duration = 0, video_id = v.id, season = v.season, episode = v.episode),
 )
 
@@ -102,7 +88,7 @@ internal fun withPlaces(own: List<LibItem>, waiting: List<LibItem>, finished: Bo
 
 /**
  * Continue Watching from `all`, newest first: what is `going` as it is, and each show whose episode
- * is done on its `next` one, or not at all where there is none. The shows are asked about a few at a
+ * is done as `next` has its card (on the next one, waiting for it), or not at all where it has none. The shows are asked about a few at a
  * time, and only until the row is full.
  */
 internal suspend fun continueRow(all: List<LibItem>, going: (LibItem) -> Boolean, next: suspend (List<LibItem>) -> Map<String, LibItem>): List<LibItem> {

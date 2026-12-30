@@ -1,6 +1,5 @@
 package app.harbor.phone.sources
 
-import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.snapshotFlow
 import app.harbor.core.base.tr
@@ -8,55 +7,44 @@ import app.harbor.core.debrid.DebridCenter
 import app.harbor.core.downloads.DownloadCenter
 import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.picker.Addon
-import app.harbor.core.picker.OkHttpHTTP
-import app.harbor.core.picker.PlayableHere
 import app.harbor.core.picker.Store
-import app.harbor.phone.base.Way
+import app.harbor.phone.base.PhoneParts
+import app.harbor.phone.base.settingsNow
+import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.player.PlaybackRequest
 import app.harbor.tv.AddonManager
-import app.harbor.tv.AppModel
 import app.harbor.tv.Meta
-import app.harbor.tv.Net
 import app.harbor.tv.Stremio
 import java.net.URLEncoder
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
-/** The app's sources: one for as long as it runs, whichever profile is on. */
-fun sourceCenter(context: Context, model: AppModel, way: Way, scope: CoroutineScope, debrids: DebridCenter, downloads: () -> DownloadCenter?) = SourceCenter(
-    AppSourceHost(model, way, debrids, downloads), scope, OkHttpHTTP(Net.client), PreferencesStore(context.getSharedPreferences("sources", Context.MODE_PRIVATE)),
-    context.filesDir.resolve("anime"), PlayableHere.fromDevice(),
-)
-
-/** The shared model's profile, settings and addons, and the phone's own pages. */
-open class AppSourceHost(private val model: AppModel, private val way: Way, override val debrids: DebridCenter, private val center: () -> DownloadCenter?) : SourceHost() {
-    override val settings: JsonObject? get() = model.macSettings()
+/** The profile that is on, its settings and addons, and the phone's own pages. */
+class AppSourceHost(private val all: PhoneParts) : SourceHost() {
+    private val model get() = all.app
+    override val debrids: DebridCenter get() = all.debrid
+    override val settings: JsonObject? get() = model.settingsNow
     override val profile: String? get() = model.active?.syncId
     override val kid: Boolean get() = model.kid
-    override val downloads: DownloadCenter? get() = center()
+    override val downloads: DownloadCenter get() = PhoneDownloads.get(all.context).center
 
     private var read: Pair<List<JsonObject>, List<Addon>>? = null
-    /** Whose collection was last asked for: until this profile's is, there are none, rather than another's. */
-    private var asked: String? = null
     override val addons: List<Addon> get() {
-        val list = model.addonCollection.list?.takeIf { asked == profile } ?: return emptyList()
+        val list = all.collection
         read?.takeIf { it.first === list }?.let { return it.second }
         return list.mapNotNull(Addon::of).also { read = list to it }
     }
 
     override suspend fun addonsKnown() {
-        if (model.active == null) return
-        asked = profile
-        val c = model.addonCollection
-        c.load()
-        withTimeoutOrNull(10_000) { snapshotFlow { c.list != null || c.unreadable }.first { it } }
+        withTimeoutOrNull(10_000) {
+            // Without internet at the start they are asked for again now.
+            if (all.addonsRead && all.collection.isEmpty()) all.readAddons() else snapshotFlow { all.addonsRead }.first { it }
+        }
     }
 
-    private val ofTitles get() = model.addonCollection.list?.takeIf { asked == profile }.orEmpty().mapNotNull(Stremio::addonOf)
-    override suspend fun meta(title: Meta): Meta? = Stremio.meta(ofTitles, title.type, title.id, title.name)
+    override suspend fun meta(title: Meta): Meta? = Stremio.meta(all.addons, title.type, title.id, title.name)
     override suspend fun search(type: String, words: String): List<Meta> =
         Stremio.catalog(Stremio.CINEMETA, type, "top/search=" + URLEncoder.encode(words, "UTF-8").replace("+", "%20"))
 
@@ -67,12 +55,12 @@ open class AppSourceHost(private val model: AppModel, private val way: Way, over
 
     override suspend fun addSource(link: String): Added {
         val url = AddonManager.normalise(link) ?: return Added(false, tr("Paste a stremio:// link or an https://…/manifest.json URL."))
-        addonsKnown()
         val c = model.addonCollection
-        fun there() = c.list?.firstOrNull { AddonManager.urlOf(it) == url }
+        fun there() = all.collection.firstOrNull { AddonManager.urlOf(it) == url }
         if (there() == null) {
             c.install(url)
             withTimeoutOrNull(40_000) { snapshotFlow { c.working }.first { it == null } }
+            all.readAddons()
         }
         val new = there()?.let(Addon::of)
         return when {
@@ -83,9 +71,9 @@ open class AppSourceHost(private val model: AppModel, private val way: Way, over
         }
     }
 
-    override fun switchProfile() { way.startOver(); model.switchProfile() }
-    override fun play(r: PlaybackRequest) { way.film = r }
-    override fun play(saved: DownloadItem) { downloads?.let { play(SourceOpener.saved(saved, it.offlineMeta(saved))) } }
+    override fun switchProfile() { all.way.startOver(); model.switchProfile() }
+    override fun play(r: PlaybackRequest) { all.way.film = r }
+    override fun play(saved: DownloadItem) = play(SourceOpener.saved(saved, downloads.offlineMeta(saved)))
 }
 
 /** What outlives the app in a file of small values. */

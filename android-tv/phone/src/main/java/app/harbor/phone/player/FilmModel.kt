@@ -494,7 +494,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     fun open(p: Panel) { panel = p; touch() }
     fun closePanels() { panel = null; touch() }
 
-    fun run() { if (ended) { exo.seekTo(0); stays = false }; hear(Event.Play) }
+    fun run() { if (failure != null) return; if (ended) { exo.seekTo(0); stays = false }; hear(Event.Play) }
     fun rest() = hear(Event.Pause)
 
     fun hear(e: Event) {

@@ -30,6 +30,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -85,7 +86,12 @@ internal data class Edges(val side: Dp, val top: Dp = 20.dp, val bottom: Dp = 14
 
 /** The film over the whole screen. [onClosed] comes once it is over and its picture is gone. */
 @Composable
-fun PlayerPage(request: PlaybackRequest, host: FilmHost, slots: PlayerSlots = PlayerSlots(), onClosed: () -> Unit) {
+fun PlayerPage(request: PlaybackRequest, host: FilmHost, slots: PlayerSlots = PlayerSlots(), onClosed: () -> Unit) =
+    // Another film in its place has its own picture, bars and state.
+    key(request.id) { OneFilm(request, host, slots, onClosed) }
+
+@Composable
+private fun OneFilm(request: PlaybackRequest, host: FilmHost, slots: PlayerSlots, onClosed: () -> Unit) {
     val context = LocalContext.current
     val film = remember(request.id) { FilmKeeper.film(context, request, host) }
     val done by rememberUpdatedState(onClosed)
@@ -150,7 +156,7 @@ private fun Room(film: FilmModel, slots: PlayerSlots, edges: Edges, small: () ->
     var tapWork by remember { mutableStateOf<Job?>(null) }
     val back = move<Float>(FILM)
     val one = LocalDensity.current.density
-    val bars = film.controlsShown && !film.atEnd && !film.inWindow && film.prompt == null && film.failure == null && !film.closed
+    val bars = film.controlsShown && !film.atEnd && !film.inWindow && film.prompt == null && film.failure == null && !film.awaiting && !film.closed
 
     fun tap(x: Float, width: Float) {
         if (film.panel != null) return film.closePanels()
@@ -197,7 +203,7 @@ private fun Room(film: FilmModel, slots: PlayerSlots, edges: Edges, small: () ->
                                     val c = e.changes[0]
                                     speed.addPosition(c.uptimeMillis, c.position)
                                     val d = c.position - start
-                                    if (!c.pressed) { if (d.getDistance() < viewConfiguration.touchSlop) tap(start.x, size.width.toFloat()); dead = true; break }
+                                    if (!c.pressed) { c.consume(); if (d.getDistance() < viewConfiguration.touchSlop) tap(start.x, size.width.toFloat()); dead = true; break }
                                     if (d.getDistance() > viewConfiguration.touchSlop) {
                                         // A drag from the upper edge is Android's.
                                         if (d.y > kotlin.math.abs(d.x) && start.y > 40 * density) dragged = true else dead = true

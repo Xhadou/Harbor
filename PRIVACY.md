@@ -1,7 +1,7 @@
 # Privacy Policy
 
-Effective 26 December 2026. This covers **Harbor** for the Mac (the Swift and the React edition), the
-iPhone, Windows and Android TV, the apps published at <https://github.com/Xhadou/Harbor>.
+Effective 30 December 2026. This covers **Harbor** for the Mac (the Swift and the React edition), the
+iPhone, Android phones, Windows and Android TV, the apps published at <https://github.com/Xhadou/Harbor>.
 
 ## The short version
 
@@ -24,7 +24,13 @@ project.
   lock for a household, not strong security.
 - Sign-in tokens for the services you connect. On the Mac and the iPhone they are kept in the system's Keychain; on
   Windows, in a file that Windows encrypts for your Windows account; on the TV, in the app's private
-  storage.
+  storage; on an Android phone, in the app's private storage, encrypted with a key kept by Android's
+  Keystore.
+- Videos you download.
+
+The Android phone app keeps its data out of Android's backups and phone-to-phone transfer. It shows its
+notifications itself, such as what is playing, how a download is going and reminders you asked for;
+they are made on the phone, and no notification service is used.
 
 Signing out of Harbor hides this data on the device: it stays there, but is only shown again when the
 same Harbor account signs in. Another account signing in on the device doesn't see it.
@@ -45,7 +51,7 @@ sends what is needed to keep it up to date: the title, the episode and how far y
 - Others you set up in Settings, such as Nuvio.
 
 **Harbor account and sync.** The apps need a Harbor account. It lets your profiles follow you
-between a Mac, an iPhone, a PC and a TV. The account service is run by us on Cloudflare. It keeps:
+between a Mac, an iPhone, an Android phone, a PC and a TV. The account service is run by us on Cloudflare. It keeps:
 
 - Your username, and a salted one-way hash of a value your device works out from your password;
   the password itself is not sent to us. An account made with an older app (before Mac 1.0.37 or
@@ -108,14 +114,14 @@ them, it is sent to that service only.
 **Add-ons and streaming sources you choose.** Add-ons are run by third parties. They see the
 titles you open and your internet address. Debrid or similar services you configure see what you
 ask them for. On the Mac and on Windows, torrents are off unless you turn them on; when they are on, other
-people in the swarm can see your internet address. The TV and iPhone apps do not use torrents.
+people in the swarm can see your internet address. The TV, iPhone and Android phone apps do not use torrents.
 
 **Trailers.** Trailers are played from YouTube, which can see your internet address.
 
 **Games.** The Play page of a kids profile in the Mac's React edition and on Windows shows small games made by people on Scratch.
 Opening the page loads their pictures from Scratch, and a game runs inside Scratch's own player. Scratch
 (scratch.mit.edu) can see your internet address and that the page or a game was opened. Harbor sends
-it nothing about the child or the profile. The Mac's Swift edition, the iPhone and the TV have no games.
+it nothing about the child or the profile. The Mac's Swift edition, the iPhone, Android phones and the TV have no games.
 
 **Updates.** The apps ask GitHub whether a newer release exists, so GitHub sees your internet
 address.
@@ -143,7 +149,7 @@ services you connect are meant for adults.
   the device; they come back when the same account signs in again.
 - Switch off optional features you do not want, such as torrents.
 - Delete your Harbor account in the app, from the primary profile: "Delete Harbor account" is in
-  Settings under Harbor account on the Mac, the iPhone and Windows, and under Account & profiles on the TV. It asks for your
+  Settings under Harbor account on the Mac, the iPhone, Android phones and Windows, and under Account & profiles on the TV. It asks for your
   password, and can't be undone. It removes the account, its recovery code, its signed-in devices, its synced profiles and settings, its
   profile page, status, activity and friends, collections sent or received that are still waiting,
   and reports about it. A report you sent about someone else is kept without your name until it is

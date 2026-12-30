@@ -38,6 +38,10 @@ class Way {
     /** The film whose page is up. */
     var film by mutableStateOf<PlaybackRequest?>(null)
 
+    /** Begins a video as the profile's settings say (`SourceCenter.launch`); without it its sources are listed. */
+    var launches: ((SourcesRequest) -> Unit)? = null
+    fun launch(request: SourcesRequest) { launches?.invoke(request) ?: run { sources = request } }
+
     /** Told of a tab's history whenever another one is in use: `AppModel.showStack` keeps the same. */
     var follows: ((PhoneTab, List<Step>) -> Unit)? = null
 

@@ -40,8 +40,9 @@ data class OwnerRecord(val on: Boolean, val t: Long)
  */
 class Vault(
     private val prefs: SharedPreferences,
-    private val harbor: HarborAccount,
-    private val sync: SyncDocs = HarborSyncDocs(harbor),
+    internal val harbor: HarborAccount,
+    internal val sync: SyncDocs = HarborSyncDocs(harbor),
+    internal val now: () -> Long = System::currentTimeMillis,
 ) {
     private var docs: Map<String, JsonElement> = loadDocs()
 
@@ -76,15 +77,29 @@ class Vault(
         prefs.edit().putString(passwordKeyName(account), VaultCrypto.toBase64(wrapKey)).apply()
     }
 
+    /** What the password unlocks the vault key with, where a sign-in left it here. */
+    internal fun passwordKey(account: String): ByteArray? =
+        prefs.getString(passwordKeyName(account), null)?.let { runCatching { VaultCrypto.fromBase64(it) }.getOrNull() }
+
     private fun unlockWithPassword() {
         if (status() != VaultStatus.Locked) return
-        val account = harbor.accountId ?: return
-        val wrapKey = prefs.getString(passwordKeyName(account), null)?.let { runCatching { VaultCrypto.fromBase64(it) }.getOrNull() } ?: return
-        val wrap = (docs[KEYS] as? JsonObject)?.get("password") as? JsonObject ?: return
+        openedWithPassword(harbor.accountId ?: return)?.let(::store)
+    }
+
+    /** The account's key, opened with the password's; null when it isn't locked with that password. */
+    internal fun openedWithPassword(account: String): ByteArray? {
+        val wrapKey = passwordKey(account) ?: return null
+        val wrap = (docs[KEYS] as? JsonObject)?.get("password") as? JsonObject ?: return null
         fun f(k: String) = wrap[k]?.jsonPrimitive?.contentOrNull
         // Only the key the account uses now: a wrap left from an earlier one is not it.
-        if (f("kid") != accountKid()) return
-        VaultCrypto.unwrapWithPassword(f("kid") ?: return, f("iv") ?: return, f("ct") ?: return, wrapKey, account)?.let(::store)
+        if (f("kid") != accountKid()) return null
+        return VaultCrypto.unwrapWithPassword(f("kid") ?: return null, f("iv") ?: return null, f("ct") ?: return null, wrapKey, account)
+    }
+
+    /** `doc` was taken by the service: it is what this device goes by until the next pull. */
+    internal fun wrote(key: String, doc: JsonObject) {
+        docs = docs + (key to doc)
+        prefs.edit().putString(DOCS, JsonObject(docs).toString()).apply()
     }
 
     private fun storedKey(): ByteArray? {
@@ -105,9 +120,9 @@ class Vault(
         }
     }
 
-    private fun usableKey(): ByteArray? = if (status() == VaultStatus.Ready) storedKey() else null
+    internal fun usableKey(): ByteArray? = if (status() == VaultStatus.Ready) storedKey() else null
 
-    private fun store(raw: ByteArray) {
+    internal fun store(raw: ByteArray) {
         val account = harbor.accountId ?: return
         prefs.edit().putString(keyName(account), VaultCrypto.toBase64(raw)).apply()
     }
@@ -124,7 +139,7 @@ class Vault(
     // ------------------------------------------------------------ opening
 
     /** The plain contents of a profile's sealed section, or null when absent or not openable here. */
-    private fun open(syncId: String, section: String): JsonElement? {
+    internal fun open(syncId: String, section: String): JsonElement? {
         val raw = usableKey() ?: return null
         val account = harbor.accountId ?: return null
         val sealed = docs["$syncId:$section"] as? JsonObject ?: return null
@@ -178,6 +193,16 @@ class Vault(
         return editSealed(syncId, "sealed.watched") { next -> editUnwatched(next, id, season, episode, t) }
     }
 
+    /** Many episodes ticked or unticked together, in one write. */
+    suspend fun recordEpisodes(syncId: String, id: String, episodes: Collection<Pair<Int, Int>>, on: Boolean): Boolean {
+        val t = System.currentTimeMillis()
+        return editSealed(syncId, "sealed.watched") { next ->
+            for ((season, episode) in episodes) {
+                if (on) editWatched(next, id, season, episode, t) else editUnwatched(next, id, season, episode, t)
+            }
+        }
+    }
+
     /**
      * Takes titles off the profile's own Continue Watching (cw-dismiss.ts): a dismissal at
      * `t` hides every entry not newer than it, so watching again brings the title back.
@@ -201,11 +226,11 @@ class Vault(
      * failure to send (no connection, the server refusing, the section not fitting) is thrown
      * as a [HarborException] so the caller knows the change is not in the cloud.
      */
-    private suspend fun editSealed(syncId: String, section: String, change: (MutableMap<String, JsonElement>) -> Unit): Boolean =
+    internal suspend fun editSealed(syncId: String, section: String, change: (MutableMap<String, JsonElement>) -> Unit): Boolean =
         editSealedIf(syncId, section) { change(it); true }
 
     /** As editSealed; `change` returning false means nothing to send. */
-    private suspend fun editSealedIf(syncId: String, section: String, change: (MutableMap<String, JsonElement>) -> Boolean): Boolean {
+    internal suspend fun editSealedIf(syncId: String, section: String, change: (MutableMap<String, JsonElement>) -> Boolean): Boolean {
         val raw = usableKey() ?: return false
         val account = harbor.accountId ?: return false
         val key = "$syncId:$section"
@@ -234,11 +259,7 @@ class Vault(
             val fit = fitForSend(JsonObject(next), System.currentTimeMillis(), budget) { bytes(seal(it)) } ?: throw tooLarge()
             if (fit.dropped > 0) android.util.Log.w("HarborTV", "$key over its size limit: ${fit.dropped} oldest entries left out")
             val doc = seal(fit.payload)
-            current = sync.push(key, rev, doc) ?: run {
-                docs = docs + (key to doc)
-                prefs.edit().putString(DOCS, JsonObject(docs).toString()).apply()
-                return true
-            }
+            current = sync.push(key, rev, doc) ?: run { wrote(key, doc); return true }
         }
         throw keptRefusing()
     }
@@ -394,18 +415,14 @@ class Vault(
     suspend fun writeHome(syncId: String, change: (JsonObject) -> JsonObject): Boolean =
         writePlain("$syncId:home", { HOME_ROWS }, change)
 
-    private suspend fun writePlain(key: String, seed: () -> JsonObject, change: (JsonObject) -> JsonObject): Boolean {
+    internal suspend fun writePlain(key: String, seed: () -> JsonObject, change: (JsonObject) -> JsonObject): Boolean {
         if (harbor.accountId == null) return false
         var current: JsonObject? = sync.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject
         repeat(4) {
             val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
             val next = change(current?.get("value") as? JsonObject ?: seed())
             if (next.toString().toByteArray().size > SyncLimits.limit(key)) throw tooLarge()
-            current = sync.push(key, rev, next) ?: run {
-                docs = docs + (key to next)
-                prefs.edit().putString(DOCS, JsonObject(docs).toString()).apply()
-                return true
-            }
+            current = sync.push(key, rev, next) ?: run { wrote(key, next); return true }
         }
         throw keptRefusing()
     }
@@ -458,7 +475,7 @@ class Vault(
     /** True once a device answered with the account's key; it is kept and the request withdrawn. */
     suspend fun checkLink(): Boolean {
         val p = pending ?: return false
-        val state = harbor.state()
+        val state = sync.state()
         ingest(state)
         val doc = state.firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == LINK }?.jsonObject?.get("value") as? JsonObject
         val res = (doc?.get("responses") as? JsonObject)?.get(p.request.id) as? JsonObject ?: return false
@@ -483,12 +500,12 @@ class Vault(
      * Read, change and write the account's link document, again on a conflict. Entries older
      * than the link lifetime drop out, as on the Mac.
      */
-    private suspend fun editLink(change: (MutableMap<String, JsonElement>, MutableMap<String, JsonElement>) -> Unit) {
-        var current: JsonObject? = harbor.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == LINK }?.jsonObject
+    internal suspend fun editLink(change: suspend (MutableMap<String, JsonElement>, MutableMap<String, JsonElement>) -> Unit) {
+        var current: JsonObject? = sync.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == LINK }?.jsonObject
         repeat(4) {
             val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
             val value = current?.get("value") as? JsonObject
-            val now = System.currentTimeMillis()
+            val now = now()
             fun fresh(k: String) = ((value?.get(k) as? JsonObject) ?: JsonObject(emptyMap())).filterValues {
                 val at = (it as? JsonObject)?.get("at")?.jsonPrimitive?.longOrNull ?: return@filterValues false
                 now - at < LINK_TTL_MS
@@ -498,14 +515,14 @@ class Vault(
             change(requests, responses)
             val next = if (requests.isEmpty() && responses.isEmpty()) null
             else buildJsonObject { put("requests", JsonObject(requests)); put("responses", JsonObject(responses)) }
-            current = harbor.push(LINK, rev, next) ?: return
+            current = sync.push(LINK, rev, next) ?: return
         }
         throw keptRefusing()
     }
 
     companion object {
         private const val DOCS = "vaultDocs"
-        private const val KEYS = "account:vaultkeys"
+        internal const val KEYS = "account:vaultkeys"
         private const val LINK = "account:vaultlink"
         private const val LINK_TTL_MS = 15 * 60_000L
         private val SECTIONS = listOf("vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home")
@@ -521,7 +538,7 @@ interface SyncDocs {
     suspend fun push(key: String, baseRev: Long, value: JsonElement?): JsonObject?
 }
 
-private class HarborSyncDocs(private val harbor: HarborAccount) : SyncDocs {
+internal class HarborSyncDocs(private val harbor: HarborAccount) : SyncDocs {
     override suspend fun state(): JsonArray = harbor.state()
     override suspend fun push(key: String, baseRev: Long, value: JsonElement?): JsonObject? = harbor.push(key, baseRev, value)
 }

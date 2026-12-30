@@ -23,9 +23,9 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.SubtitleView
+import app.harbor.core.subtitles.SubtitleLook
 import app.harbor.phone.R
 import app.harbor.phone.player.FilmModel
-import app.harbor.phone.player.SubtitleLook
 
 /**
  * The picture on a surface of its own, so that HDR reaches the screen as it is; styled and drawn
@@ -62,13 +62,13 @@ internal class FilmScreen(context: Context, private val film: FilmModel) : Frame
         val face = runCatching { ResourcesCompat.getFont(context, if (l.bold) R.font.inter_bold else R.font.inter_semibold) }.getOrNull() ?: Typeface.DEFAULT
         val box = l.style == "box"
         written.setStyle(CaptionStyleCompat(
-            l.color, if (box) l.boxColor else Color.TRANSPARENT, Color.TRANSPARENT,
-            when { l.border -> CaptionStyleCompat.EDGE_TYPE_OUTLINE; l.style == "shadow" -> CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW; else -> CaptionStyleCompat.EDGE_TYPE_NONE },
-            l.borderColor, face,
+            SubtitleLook.color(l.color, l.opacity), if (box) SubtitleLook.color(l.boxColor, l.boxOpacity) else Color.TRANSPARENT, Color.TRANSPARENT,
+            when { l.borderSize > 0 -> CaptionStyleCompat.EDGE_TYPE_OUTLINE; l.style == "shadow" -> CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW; else -> CaptionStyleCompat.EDGE_TYPE_NONE },
+            SubtitleLook.color(l.borderColor, l.opacity), face,
         ))
         written.setApplyEmbeddedFontSizes(false)
         // The Mac's sizes are of 720 lines; on a phone that is small, so half as much again.
-        written.setFractionalTextSize(l.size / 720f * 1.35f, true)
+        written.setFractionalTextSize((l.scale(32.0) / 720 * 1.35).toFloat(), true)
     }
 
     /** [raise]: how far the words stand over the lower edge, in shares of the height. */
@@ -87,7 +87,7 @@ internal fun FilmView(film: FilmModel, lifted: Boolean, modifier: Modifier = Mod
     val view = remember(film) { FilmScreen(context, film).also { it.moved = moved } }
     DisposableEffect(film) { onDispose { view.leave() } }
     val look = film.settings.look
-    val raise by animateFloatAsState(if (lifted) maxOf(look.margin / 100f, 0.3f) else look.margin / 100f * 0.6f, move(QUICK), label = "raise")
+    val raise by animateFloatAsState((1 - look.position(if (lifted) 0.3 else 0.0, null, styled = false) / 100).toFloat(), move(QUICK), label = "raise")
     val shown = !film.inWindow || film.settings.windowShowsSubtitles
     AndroidView({ view }, modifier) {
         it.shape(film.size.width, film.size.height, film.size.pixelWidthHeightRatio, film.fills && !film.inWindow)

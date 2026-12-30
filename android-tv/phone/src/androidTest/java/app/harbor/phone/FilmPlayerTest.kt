@@ -1,7 +1,9 @@
 package app.harbor.phone
 
+import android.graphics.SurfaceTexture
 import android.net.Uri
 import android.os.SystemClock
+import android.view.Surface
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -67,6 +69,7 @@ class FilmPlayerTest {
         instrumentation.context.assets.open(clip).use { from -> file.outputStream().use { from.copyTo(it) } }
         val run = Run()
         lateinit var player: FilmPlayer
+        val surface = Surface(SurfaceTexture(false))
         instrumentation.runOnMainSync {
             player = FilmPlayer(app)
             player.exo.addAnalyticsListener(object : AnalyticsListener {
@@ -83,6 +86,8 @@ class FilmPlayerTest {
                 }
                 override fun onCues(cueGroup: CueGroup) { run.cues += cueGroup.cues }
             })
+            // Without anywhere to draw, a film with a picture never comes to its end.
+            player.exo.setVideoSurface(surface)
             player.exo.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
             player.exo.prepare()
             player.exo.play()

@@ -50,6 +50,52 @@ class KidsTest {
         assertEquals(CurfewRecord("2026-12-12", 0, false), CurfewRecord.read(null, today = "2026-12-12"))
     }
 
+    /** What a child reaches by setting the date back and forth: nothing. */
+    @Test fun anotherDateGivesNoFreshHour() {
+        var kept: String? = CurfewRecord("2026-12-30", 3600, false).write()
+        fun watch(day: String, seconds: Int) { CurfewRecord.read(kept, day).let { kept = it.copy(seconds = it.seconds + seconds).write(kept) } }
+        assertEquals(3600, CurfewRecord.read(kept, "2026-12-29").seconds)
+        watch("2026-12-29", 60)
+        assertEquals(3600, CurfewRecord.read(kept, "2026-12-30").seconds)
+        assertEquals(3660, CurfewRecord.read(kept, "2026-12-29").seconds)
+    }
+
+    @Test fun anUnlockingEndsWhenTheDateChanges() {
+        var kept: String? = CurfewRecord("2026-12-30", 3600, unlocked = true).write()
+        assertTrue(CurfewRecord.read(kept, "2026-12-30").unlocked)
+        val back = CurfewRecord.read(kept, "2026-12-29")
+        assertFalse(back.unlocked)
+        kept = back.copy(seconds = back.seconds + 1).write(kept)
+        assertFalse(CurfewRecord.read(kept, "2026-12-30").unlocked)
+    }
+
+    /** As the released app stored it: one day, three parts. */
+    @Test fun anOldRecordIsRead() {
+        assertEquals(CurfewRecord("2026-12-30", 1200, true), CurfewRecord.read("2026-12-30|1200|true", "2026-12-30"))
+        assertEquals(CurfewRecord("2026-12-31", 0, false), CurfewRecord.read("2026-12-30|1200|true", "2026-12-31"))
+        assertEquals("2026-12-30|1200|false|0,2026-12-31|5|false|0", CurfewRecord("2026-12-31", 5, false).write("2026-12-30|1200|true"))
+    }
+
+    /** Ten by number: a clock set years ahead drops none of the days before it. */
+    @Test fun theLastTenDaysCountedAreKept() {
+        var kept: String? = null
+        for (day in 1..12) kept = CurfewRecord("2026-12-$day", day, false).write(kept)
+        assertEquals((3..12).map { "2026-12-$it" }, kept!!.split(',').map { it.substringBefore('|') })
+        kept = CurfewRecord("2036-1-1", 60, true).write(kept)
+        // Back again: the later day's time is today's, its unlocking isn't.
+        val back = CurfewRecord.read(kept, "2026-12-12")
+        assertEquals(CurfewRecord("2026-12-12", 72, false), back)
+        kept = back.write(kept)
+        assertEquals(72, CurfewRecord.read(kept, "2026-12-12").seconds)
+        assertEquals(0, CurfewRecord.read(kept, "2026-12-13").seconds)
+        // That day goes on from its own, and a grown-up is asked again.
+        val later = CurfewRecord.read(kept, "2036-1-1")
+        assertEquals(60, later.seconds)
+        assertFalse(later.unlocked)
+        // A day nothing was watched on takes no place.
+        assertEquals(kept, CurfewRecord("2026-12-13", 0, false).write(kept))
+    }
+
     @Test fun theLimitLocksUnlessAGrownUpUnlocked() {
         val day = "2026-12-11"
         assertFalse(curfewReached(30, CurfewRecord(day, 1799, false)))

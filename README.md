@@ -5,14 +5,15 @@
   <img src="docs/media/harbor-wordmark-light.svg" width="300" alt="Harbor">
 </picture>
 
-### A media player for your Mac, iPhone, PC and TV
+### A media player for your Mac, iPhone, Android phone, PC and TV
 
-Native apps for the Mac, the iPhone and Android TV, and an app for Windows, that bring<br/>
+Native apps for the Mac, the iPhone, Android phones and Android TV, and an app for Windows, that bring<br/>
 your library, your add-ons and your watch progress together.
 
 [![Latest release](https://img.shields.io/github/v/release/Xhadou/Harbor?style=flat-square&label=Mac)](https://github.com/Xhadou/Harbor/releases/latest)
 ![macOS](https://img.shields.io/badge/macOS-26%2B%20·%20Apple%20silicon-000000?style=flat-square&logo=apple)
 ![iPhone](https://img.shields.io/badge/iPhone-iOS%2026%2B-000000?style=flat-square&logo=apple)
+![Android](https://img.shields.io/badge/Android%20phone-9%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%2022H2%2B%20·%20x64-0078D4?style=flat-square)
 ![Android TV](https://img.shields.io/badge/Android%20TV-9%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
 [![License](https://img.shields.io/badge/code-MIT-blue?style=flat-square)](LICENSE)
@@ -60,6 +61,8 @@ the screens you watch on.
   you can [switch between the two](#two-editions-on-the-mac).
 - **On the iPhone, it is made for one hand.** Four tabs, full-screen artwork, and films that go on
   in picture in picture.
+- **On Android phones, it looks and works like the iPhone app.** Written natively in Kotlin, with
+  Android's own back gesture.
 - **On Windows, it is the React edition.** The same pages, sidebar and player, with Windows' own
   window buttons, taskbar menu and media keys.
 - **On the TV, it is written for a remote.** Harbor TV is a native Kotlin app, not the desktop
@@ -72,7 +75,8 @@ the screens you watch on.
 ## What you get
 
 This is what Harbor does on the Mac. The other apps have most of it: the iPhone leaves out live TV,
-sports, watch parties, home servers, casting, Auto Sync and torrents, and the TV leaves out torrents.
+sports, watch parties, home servers, casting, Auto Sync and torrents; the Android phone app leaves
+out those and statistics, plugins and friends; and the TV leaves out torrents.
 
 ### Watching
 
@@ -139,6 +143,15 @@ iPhone** release on the [Releases page](https://github.com/Xhadou/Harbor/release
 on your phone with a sideloading app that signs it with your own Apple ID. With a free Apple ID it
 stops opening after seven days unless you renew it. The [iPhone guide](docs/iphone.md) goes through it
 step by step.
+
+### Android phone
+
+Requires **Android 9 or later**.
+
+Harbor is not in Google Play. Download `harbor-android-v<version>.apk` from the newest **Harbor for
+Android phones** release on the [Releases page](https://github.com/Xhadou/Harbor/releases?q=android-v&expanded=true)
+and open it on your phone. It then offers updates from inside the app. The
+[Android phone guide](docs/android-phone.md) goes through it step by step.
 
 ### Windows
 
@@ -227,13 +240,14 @@ ios/scripts/ipa.sh
 
 It needs Xcode, and leaves an unsigned `.ipa` under `ios/build/`.
 
-### Android TV
+### Android TV and Android phone
 
 Needs JDK 17 and the Android SDK.
 
 ```bash
 cd android-tv
-./gradlew assembleDebug
+./gradlew :app:assembleDebug     # the TV
+./gradlew :phone:assembleDebug   # the phone
 ```
 
 ### Checks
@@ -258,11 +272,13 @@ flowchart LR
   end
   Phone["iPhone · SwiftUI"]
   TV["Android TV · Kotlin"]
+  Android["Android phone · Kotlin"]
   Service["Harbor service<br/>Cloudflare Workers"]
   Swift <-. "sync" .-> Service
   React <-. "sync" .-> Service
   Phone <-. "sync" .-> Service
   TV <-. "sync" .-> Service
+  Android <-. "sync" .-> Service
 ```
 
 | Folder                | What is in it                                  |
@@ -274,7 +290,7 @@ flowchart LR
 | `src-tauri/`          | Its Rust shell, player and native commands     |
 | `macos/HarborNative/` | Its native Mac controls, in Swift              |
 | `harbor-core/`        | Stream parsing and ranking, in Rust            |
-| `android-tv/`         | Harbor TV                                      |
+| `android-tv/`         | Harbor TV and the Android phone app            |
 | `service/`            | Accounts and sync, if you want to run your own |
 
 ## FAQ
@@ -318,11 +334,12 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## License and disclaimer
 
-Harbor's own code is [MIT](LICENSE). The Mac, Windows and TV downloads include GPL software, so the
-Mac and Windows builds are distributed under the **GNU GPL, version 3 or later** and the TV builds
-under **version 3**. The iPhone app includes software under the **GNU LGPL, version 3 or later**. The
-matching source is on each release. The TV app decodes Dolby and DTS sound with
-[FFmpeg](https://ffmpeg.org) (LGPL), built by the [Jellyfin project](https://github.com/jellyfin/jellyfin-androidx-media).
+Harbor's own code is [MIT](LICENSE). The Mac, Windows, TV and Android phone downloads include GPL
+software, so the Mac and Windows builds are distributed under the **GNU GPL, version 3 or later** and
+the TV and Android phone builds under **version 3**. The iPhone app includes software under the **GNU
+LGPL, version 3 or later**. The matching source is on each release. The TV and Android phone apps
+decode Dolby and DTS sound with [FFmpeg](https://ffmpeg.org) (LGPL), built by the
+[Jellyfin project](https://github.com/jellyfin/jellyfin-androidx-media).
 
 Harbor comes with no warranty. It is not affiliated with or endorsed by Stremio, the original Harbor
 project, or any service it connects to. You are responsible for what you add to it and for following

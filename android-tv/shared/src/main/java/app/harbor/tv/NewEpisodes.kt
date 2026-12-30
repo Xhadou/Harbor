@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import app.harbor.core.base.tr
 import android.content.SharedPreferences
 
 /*
@@ -88,8 +89,8 @@ class NewEpisodes(private val prefs: SharedPreferences) {
             val days = day(released) - day(now)
             val fmt = { p: String -> java.text.SimpleDateFormat(p, java.util.Locale.getDefault()).format(java.util.Date(released)) }
             return when {
-                days <= 0 -> "Today"
-                days == 1L -> "Tomorrow"
+                days <= 0 -> tr("Today")
+                days == 1L -> tr("Tomorrow")
                 days < 7 -> fmt("EEE")
                 else -> fmt("d MMM")
             }

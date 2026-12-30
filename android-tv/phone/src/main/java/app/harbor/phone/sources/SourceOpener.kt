@@ -109,7 +109,7 @@ class SourceOpener(private val center: SourceCenter) {
 }
 
 /** The player's host with the profile's own sources: addons, debrid services and downloads. `way`: the pages the player leads to. */
-open class SourceFilmHost(model: AppModel, protected val center: SourceCenter, private val way: Way? = null) : AppFilmHost(model) {
+open class SourceFilmHost(model: AppModel, protected val center: SourceCenter, private val way: Way? = null) : AppFilmHost(model, way) {
     protected val opener = SourceOpener(center)
 
     /** A pasted link nobody knows the title of: nothing of it is kept or sent anywhere. */

@@ -40,6 +40,8 @@ class FilmService : MediaSessionService() {
 @OptIn(UnstableApi::class)
 internal class FilmRemote(private val film: FilmModel, player: Player) : ForwardingPlayer(player) {
     override fun play() = film.run()
+    /** A session prepares a player that stands still: this one is still because its source failed. */
+    override fun prepare() {}
     override fun pause() = film.rest()
     override fun setPlayWhenReady(playWhenReady: Boolean) = if (playWhenReady) film.run() else film.rest()
     override fun seekBack() = film.go(-film.settings.seekBackMs)
