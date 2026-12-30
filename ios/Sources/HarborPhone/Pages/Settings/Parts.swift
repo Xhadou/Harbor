@@ -79,10 +79,23 @@ struct WorkRow: View {
 private struct Beside<Menu: View>: View {
     let title: String
     let text: String?
+    /// What it stands at, where that can take more than a line: under large words the system's own row cuts it off.
+    let value: String?
     let menu: Menu
     @Environment(\.dynamicTypeSize) private var type
 
-    var body: some View { if type.isAccessibilitySize { menu } else { HStack(spacing: 8) { Line(title, text); menu.labelsHidden().fixedSize() } } }
+    var body: some View {
+        if !type.isAccessibilitySize { HStack(spacing: 8) { Line(title, text); menu.labelsHidden().fixedSize() } } else if let value {
+            SwiftUI.Menu { menu.pickerStyle(.inline).labelsHidden() } label: {
+                VStack(alignment: .leading, spacing: 8) {
+                    Line(title, text)
+                    HStack(spacing: 8) { Text(value); Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true) }
+                }
+                .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+            }
+            .foregroundStyle(Theme.ink).accessibilityLabel(title).accessibilityValue(value)
+        } else { menu }
+    }
 }
 
 /// A search without results, in the app's language: the system's own page has the phone's.
@@ -117,7 +130,7 @@ private struct FieldSide: ViewModifier {
 extension View {
     func fieldSide() -> some View { modifier(FieldSide()) }
 
-    func beside(_ title: String, _ text: String? = nil) -> some View { Beside(title: title, text: text, menu: self) }
+    func beside(_ title: String, _ text: String? = nil, at value: String? = nil) -> some View { Beside(title: title, text: text, value: value, menu: self) }
 
     /// The system's grouped list, as every page of Settings has it.
     func settingsList() -> some View { listStyle(.insetGrouped).toggleStyle(.ink).pickerStyle(.menu).navigationBarTitleDisplayMode(.inline) }

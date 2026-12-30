@@ -1,6 +1,9 @@
 package app.harbor.phone.base
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.getValue
@@ -25,6 +28,7 @@ import app.harbor.core.streams.AddonRanking
 import app.harbor.core.subtitles.SubtitleSearching
 import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.pages.player.LocalFilmHost
+import app.harbor.phone.look.Question
 import app.harbor.phone.look.Says
 import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.phone.pages.home.AppBrowse
@@ -56,12 +60,14 @@ import app.harbor.phone.usage.UsageDesk
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
 import app.harbor.tv.AppModel
+import app.harbor.tv.Capability
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
 import app.harbor.tv.PinAsk
 import app.harbor.tv.Screen
 import app.harbor.tv.Stremio
 import app.harbor.tv.TvProfile
+import app.harbor.tv.TvSetup
 import app.harbor.tv.VaultStatus
 import app.harbor.tv.addonBase
 import app.harbor.tv.recoverySeal
@@ -139,6 +145,26 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
 
     /** What is opened from outside while a film is up. */
     val afterFilm = AfterFilm(scope) { way.film != null || app.screen is Screen.Play }
+
+    /** Setting up a TV from this phone. */
+    val tvs = TvDesk(
+        scope, TvSetup(app.vault), ::tvPlace, { app.harbor.signedIn && !app.harbor.ended },
+        page = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
+        refuse = { Says.ask(Question(tr("Set up a TV"), if (it == TvPlace.Child) tr("A child's profile can't set up a TV.") else tr("Harbor master cloud account management is restricted to the primary profile."))) },
+        aside = { way.settings = null }, SystemClock::elapsedRealtime,
+    )
+
+    private fun tvPlace(): TvPlace {
+        val keys = signsIn && app.vaultStatus == VaultStatus.Locked || recoveryKeys.fresh != null || lostRecovery.told
+        return when {
+            app.harborEnded || app.stack.firstOrNull() == Screen.HarborLogin -> TvPlace.SignedOut
+            keys || app.rosterLoading -> TvPlace.Busy
+            !app.onTabs -> TvPlace.Who
+            app.active?.kid == true -> TvPlace.Child
+            !app.accountEdits.allows(Capability.HarborAccount) -> TvPlace.Barred
+            else -> TvPlace.In
+        }
+    }
 
     fun close() { way.film = null; scope.cancel() }
 

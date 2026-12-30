@@ -54,6 +54,8 @@ android {
     buildFeatures {
         compose = true
     }
+    // As in the shared module: what a test's model asks of Android is answered with nothing.
+    testOptions { unitTests.isReturnDefaultValues = true }
     // The decoder is native code for four kinds of processor; compressed, the APK stays small to
     // download, and the TV unpacks only its own.
     packaging { jniLibs { useLegacyPackaging = true } }

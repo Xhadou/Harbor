@@ -19,7 +19,7 @@ struct SignInView: View {
                     HarborMark(size: mark).accessibilityHidden(true)
                         .frame(width: StepLook.column).overlay(alignment: .leading) { backArrow }
                         .padding(.top, top).padding(.bottom, low ? 16 : 26)
-                    StepStage(page: page, depth: depth, step: step)
+                    StepStage(page: page, depth: desk.depth(page), step: step)
                         .frame(minHeight: max(0, room.size.height - top - mark - (low ? 16 : 26) - foot), alignment: .top)
                     VStack(spacing: low ? 8 : 16) {
                         dots
@@ -36,23 +36,7 @@ struct SignInView: View {
         .task(id: page) { if page == .key(.linking) { await keys.link(model, done: model.arrive) } }
     }
 
-    private var page: GatePage {
-        switch desk.step {
-        case .form: .ask(desk.place)
-        case .checking: .checking
-        case .code(let code): .code(code)
-        case .key: .key(keys.at)
-        }
-    }
-
-    private var depth: Int {
-        switch page {
-        case .ask: desk.trail.count
-        case .checking: 20
-        case .code: 21
-        case .key(let at): at == .ask ? 22 : 23
-        }
-    }
+    private var page: GatePage { desk.page(keys) }
 
     /// Into the step's field, again after the step before has let go of it.
     private func takeKeyboard() async {
@@ -79,14 +63,8 @@ struct SignInView: View {
         .help(tr("Back")).accessibilityLabel(tr("Back"))
     }
 
-    /// The recovery key at the end counts as a step too.
     private var dots: some View {
-        let asks = desk.form.asks, count = asks.count + (desk.form == .signIn ? 0 : 1)
-        let at: Int? = switch desk.step {
-        case .form: asks.firstIndex(of: desk.ask)
-        case .code: count - 1
-        case .checking, .key: nil
-        }
+        let (count, at) = desk.dots
         return StepDots(count: count, at: at ?? count - 1).opacity(at == nil ? 0 : 1).accessibilityHidden(at == nil)
             .animation(.easeInOut(duration: 0.4), value: at).animation(.easeInOut(duration: 0.4), value: count)
     }
@@ -152,7 +130,7 @@ private struct AskStep: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            StepHead(title: title, text: text)
+            StepHead(title: place.title, text: text)
             // As high as the line that stands there on a first step: the field keeps its place.
             if place.ask != .name { who.frame(height: 18).padding(.top, 10).stepPart(1) }
             if place.ask == .agree {
@@ -173,31 +151,12 @@ private struct AskStep: View {
     private var here: Bool { desk.place == place }
     private var trouble: String? { here ? desk.trouble : nil }
 
-    private var title: String {
-        switch (place.form, place.ask) {
-        case (.create, .name): tr("Choose a username")
-        case (_, .name): tr("What's your username?")
-        case (_, .key): tr("What's your recovery key?")
-        case (.signIn, .password): tr("What's your password?")
-        case (.create, .password): tr("Choose a password")
-        case (.reset, .password): tr("Choose a new password")
-        case (_, .again): tr("Enter it again")
-        case (_, .agree): tr("One last thing")
-        case (_, .password): tr("Password")
-        }
-    }
-
     private var text: String? {
         if place == desk.start {
             if desk.ended { return tr("You've been signed out.") + " " + tr("Nothing on this Mac is syncing. Sign in again and it carries on.") }
             if desk.fromBefore { return tr("Harbor now needs an account. Your profiles and settings on this Mac move into it.") }
         }
-        return switch (place.form, place.ask) {
-        case (.signIn, .name): tr("Sign in to pick up where you left off.")
-        case (.create, .name): tr("Keep your settings and profiles in sync across your devices.")
-        case (.reset, .name): tr("Enter your username and the recovery key you saved. We'll set a new password and sign you in.")
-        default: nil
-        }
+        return place.text
     }
 
     /// Whose account it is, a press away from being another.

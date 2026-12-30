@@ -41,11 +41,12 @@ abstract class LicenceNotices : DefaultTask() {
         id.startsWith("com.android.tools:desugar_jdk_libs") -> "GNU GPL, version 2, with the Classpath Exception"
         id.startsWith("org.mozilla:") -> "Mozilla Public License 2.0"
         id.startsWith("org.jsoup:") -> "MIT License"
+        id.startsWith("org.checkerframework:") -> "MIT License"
         id.startsWith("io.github.peerless2012:") -> "MIT License"
         id.startsWith("com.google.protobuf:") -> "BSD 3-Clause License"
         listOf(
             "androidx.", "org.jetbrains", "org.jspecify:", "com.squareup.", "io.coil-kt:", "com.google.accompanist:", "com.google.guava:",
-            "com.google.code.findbugs:", "com.google.zxing:", "dev.chrisbanes.", "com.caverock:",
+            "com.google.code.findbugs:", "com.google.auto.value:", "com.google.dagger:", "com.google.errorprone:", "com.google.j2objc:", "javax.inject:", "jakarta.inject:", "com.google.zxing:", "dev.chrisbanes.", "com.caverock:",
         ).any { id.startsWith(it) } -> apache
         else -> throw GradleException("No licence recorded for $id: add it to buildSrc/src/main/kotlin/LicenceNotices.kt")
     }

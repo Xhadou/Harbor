@@ -171,11 +171,13 @@ extension Households {
             tv.desk.open(tv.link)
             try await house.until { tv.desk.held?.known == true && tv.desk.held?.before != nil }
             goes.cancel()
-            // Its account isn't read yet: it goes in by itself once it is.
+            // Its account isn't read yet: it goes in by itself once it is, which waits here until the page was seen.
+            house.cloud.withLock { $0.held = true }
             let second = model(web, signedIn: true)
             second.go(.signIn)
             try await house.until { second.phase == .signIn }
             #expect(tv.desk.stand(second) == .signedOut && tv.desk.step == nil && tv.desk.held != nil)
+            house.cloud.withLock { $0.held = false }
             goes = follow(tv, second)
             defer { goes.cancel() }
             try await house.until { tv.asked }

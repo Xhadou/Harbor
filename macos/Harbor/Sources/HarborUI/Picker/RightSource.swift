@@ -162,6 +162,7 @@ extension AppModel {
         c.take(addons + pluginAddons)
         c.torrents = extras.debrids.torrents
         c.peers = flag("p2pAutoConsent")
+        c.smaller = extras.usage.stops == .smaller
         c.host = host
         c.dead = deadSources.list
         c.failed = failedSources.keys

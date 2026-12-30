@@ -1,38 +1,6 @@
 import HarborKit
 import SwiftUI
 
-/// What is kept on this phone: downloads have their own page, the rest is made again as it is needed.
-struct StoragePage: View {
-    @Environment(AppModel.self) private var app
-    @State private var sizes: [KeptCache: KeptCache.Size] = [:]
-
-    var body: some View {
-        let downloads = app.extras.downloads
-        List {
-            Section {
-                Button { Way.shared.tab = .library; Way.shared.steps[.library] = [Step(what: .place(.downloads))]; Way.shared.settings = nil } label: { HStack { Standing(tr("Downloads"), DownloadWords.size(downloads.bytes)); Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle).accessibilityHidden(true) } }
-                Toggle(tr("Use mobile data"), isOn: Binding { downloads.usesMobileData } set: { downloads.usesMobileData = $0 })
-            }
-            Section { ForEach(KeptCache.allCases, id: \.self) { c in Standing(name(c), sizes[c].map { DownloadWords.size(Int64($0.bytes)) }) } } header: { Text(tr("Cache")) }
-            Section { Button(action: clear) { Line(tr("Clear cache"), danger: true) }.disabled(!sizes.isEmpty && sizes.values.allSatisfy { $0.files == 0 }) } footer: { Foot(tr("Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.")) }
-        }
-        .settingsList().navigationTitle(tr("Downloads and storage")).animation(Motion.quick, value: sizes)
-        .task { await measure() }
-    }
-
-    private func name(_ c: KeptCache) -> String { switch c { case .pages: tr("App data cache"); case .pictures: tr("Poster thumbnails"); case .temporary: tr("Temporary files") } }
-
-    private func measure() async { sizes = await Task.detached(priority: .userInitiated) { Dictionary(uniqueKeysWithValues: KeptCache.allCases.map { ($0, $0.size()) }) }.value }
-
-    private func clear() {
-        app.center.confirm(tr("Clear cache"), tr("Posters and lists are fetched again as you browse."), tr("Clear")) {
-            let ok = await Task.detached(priority: .userInitiated) { KeptCache.allCases.map { $0.clear() }.allSatisfy(\.self) }.value
-            await measure()
-            app.center.say(ok ? tr("Cleared") : tr("Could not clear this cache. Try again."), bad: !ok)
-        }
-    }
-}
-
 struct AboutHarbor: View {
     var body: some View {
         List {

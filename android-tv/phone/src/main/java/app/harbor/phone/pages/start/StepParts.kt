@@ -6,6 +6,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
@@ -218,8 +219,9 @@ internal fun StepWord(rule: String?, trouble: String?, modifier: Modifier = Modi
 
 /** The quiet words under a field. */
 @Composable
-internal fun StepLink(words: String, modifier: Modifier = Modifier, enabled: Boolean = true, go: () -> Unit) =
-    Box(modifier.press(enabled, go = go).heightIn(min = 48.dp).padding(horizontal = 14.dp), Alignment.Center) {
+internal fun StepLink(words: String, modifier: Modifier = Modifier, enabled: Boolean = true, symbol: String? = null, go: () -> Unit) =
+    Row(modifier.press(enabled, go = go).heightIn(min = 48.dp).padding(horizontal = 14.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
+        if (symbol != null) Symbol(symbol, size = 17.dp, tint = Theme.inkMuted)
         Text(words, color = Theme.inkMuted, style = Type.subheadline.medium, textAlign = TextAlign.Center)
     }
 

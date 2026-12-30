@@ -3,6 +3,11 @@ package app.harbor.phone.pages.start
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +34,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.semantics.contentDescription
@@ -50,6 +56,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.animation.core.animateFloatAsState
 import app.harbor.core.base.tr
+import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.PhoneParts
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Symbol
@@ -59,6 +66,8 @@ import app.harbor.phone.look.Type
 import app.harbor.phone.look.here
 import app.harbor.phone.look.medium
 import app.harbor.phone.look.press
+import app.harbor.phone.pages.tv.TvWaits
+import app.harbor.phone.pages.tv.hasCamera
 import app.harbor.tv.GateDesk
 import app.harbor.tv.GateDesk.Ask
 import app.harbor.tv.GateDesk.Form
@@ -124,7 +133,12 @@ private fun AskStep(gate: Gate, place: Place, here: Boolean) = Column(Modifier.f
     val busy = kept(here, desk.busy)
     val trouble = said(desk.trouble.takeIf { here })
     val go = { if (here) desk.next() }
-    StepHead(title(place)) { text(gate, place)?.let { StepText(it) } ?: Who(kept(here, desk.name), !busy, desk::rename) }
+    // Where somebody comes in, not where a password is reset.
+    val tvs = LocalApp.current?.tvs?.takeIf { place.ask == Ask.Name && place.form != Form.Reset }
+    val waits = kept(here, tvs?.waitsForSignIn == true)
+    StepHead(title(place)) {
+        Swap(waits) { tv -> if (tv) TvWaits() else text(gate, place)?.let { StepText(it) } ?: Who(kept(here, desk.name), !busy, desk::rename) }
+    }
     if (place.ask == Ask.Agree) {
         StepText(tr("We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password."), Modifier.padding(top = 4.dp).stepPart(2))
         Text(agreed(), Modifier.padding(top = 8.dp).stepPart(2), Theme.inkSubtle, style = Type.footnote, textAlign = TextAlign.Center)
@@ -163,6 +177,15 @@ private fun AskStep(gate: Gate, place: Place, here: Boolean) = Column(Modifier.f
         else -> null
     }
     if (link != null) StepLink(link.first, Modifier.stepPart(4), !busy) { if (here) link.second() }
+    val typing = LocalFocusManager.current
+    if (tvs != null && context.hasCamera()) Swap(!waits, Modifier.stepPart(5)) { if (it) StepLink(tr("Set up a TV"), enabled = !busy, symbol = "tv") { if (here) { typing.clearFocus(); tvs.scan() } } }
+}
+
+/** One thing in the place of another, with nothing around them moved for it. */
+@Composable
+private fun Swap(on: Boolean, modifier: Modifier = Modifier, of: @Composable (Boolean) -> Unit) {
+    val spec = Motion.quick.here<Float>()
+    AnimatedContent(on, modifier, { fadeIn(spec) togetherWith fadeOut(spec) using SizeTransform(clip = false) }, Alignment.Center, "swap") { of(it) }
 }
 
 private fun copied(context: Context): String? =

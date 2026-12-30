@@ -111,8 +111,7 @@ object VaultCrypto {
 
     class Sealed(val iv: String, val ct: String)
 
-    internal fun aesSeal(key: ByteArray, plain: ByteArray, aad: String): Sealed {
-        val iv = ByteArray(12).also(random::nextBytes)
+    internal fun aesSeal(key: ByteArray, plain: ByteArray, aad: String, iv: ByteArray = ByteArray(12).also(random::nextBytes)): Sealed {
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, iv))
         c.updateAAD(aad.toByteArray())

@@ -142,6 +142,7 @@ final class TrailerStage {
         TrailerSound.take(self.loud == true ? .asked : .aside)
         let p = AVPlayer(playerItem: item)
         p.isMuted = Quiet.on || !loud
+        TrailerCount.follow(p)
         p.allowsExternalPlayback = false
         // A page left lying goes dark as any other.
         p.preventsDisplaySleepDuringVideoPlayback = false
@@ -327,8 +328,8 @@ private struct PlaysTrailer: ViewModifier {
     private struct Early: Equatable { var titles: [String]; var on: Bool }
 
     func body(content: Content) -> some View {
-        let phone = PhoneState.shared, choice = TrailerChoice.shared, mode = choice.mode(app)
-        let leave = TrailerLeave(mode: mode, net: DownloadNet.shared.way, mobile: choice.mobile(app), rests: rests && scene == .active && !app.liesUnder,
+        let phone = PhoneState.shared, choice = TrailerChoice.shared, mode = choice.mode(app), net = DownloadNet.shared.way
+        let leave = TrailerLeave(mode: mode, net: net, mobile: choice.mobile(app), spent: net == .mobile && app.extras.usage.limitState == .over, rests: rests && scene == .active && !app.liesUnder,
                                  still: still, spoken: spoken, saving: phone.saving, calling: phone.calling, film: app.playback != nil)
         var early = leave
         early.rests = scene == .active

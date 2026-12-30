@@ -4,11 +4,6 @@ import SwiftUI
 
 // What the steps of the sign-in page are made of.
 
-/// Which step of the page is up, and what the keyboard is in.
-enum GatePage: Hashable {
-    case ask(GateDesk.Place), checking, code(String), key(KeyDesk.At)
-}
-
 enum StepLook {
     /// As wide as a field and what stands under it.
     static let column: CGFloat = 400
@@ -151,27 +146,19 @@ struct StepKeyField: View {
         self.focus = focus
         self.busy = busy
         self.go = go
-        _typed = State(initialValue: Self.shown(key.wrappedValue))
+        _typed = State(initialValue: key.wrappedValue.shown)
     }
 
     var body: some View {
         StepField(label: tr("Recovery key"), text: $typed, kind: .key, me: me, focus: focus, lit: key.isWhole, busy: busy, go: go)
             .onChange(of: typed) { old, new in
-                var blocks = RecoveryKeyBlocks()
-                _ = blocks.paste(new)
+                let blocks = RecoveryKeyBlocks(typed: new), tidy = RecoveryKeyBlocks.tidy(old, new)
                 if blocks != key { key = blocks }
-                let tidy = Self.shown(blocks)
-                if new.count > old.count, new.hasPrefix(old) || new.count > old.count + 1, tidy != new { typed = tidy }
+                if tidy != new { typed = tidy }
             }
             // Put in by the button under it, or gone with the form.
-            .onChange(of: key) { _, new in
-                var mine = RecoveryKeyBlocks()
-                _ = mine.paste(typed)
-                if mine != new { typed = Self.shown(new) }
-            }
+            .onChange(of: key) { _, new in if RecoveryKeyBlocks(typed: typed) != new { typed = new.shown } }
     }
-
-    private static func shown(_ k: RecoveryKeyBlocks) -> String { k.blocks.filter { !$0.isEmpty }.joined(separator: "-") }
 }
 
 /// The rule for what is typed, and in its place what is wrong with it. One line is kept free, so that nothing under it moves.
@@ -261,25 +248,10 @@ struct StepCode: View {
     }
 }
 
-/// What making an account agrees to, with both documents a press away (account-terms.tsx).
+/// What making an account agrees to, with both documents a press away.
 struct AccountTerms: View {
     var body: some View {
-        Text(words).font(.system(size: 13)).lineSpacing(2).foregroundStyle(Theme.inkSubtle).tint(Theme.inkMuted)
+        Text(accountTerms(link: .system(size: 13, weight: .medium))).font(.system(size: 13)).lineSpacing(2).foregroundStyle(Theme.inkSubtle).tint(Theme.inkMuted)
             .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// The names go in as links, wherever the language puts them.
-    private var words: AttributedString {
-        let said = tr("By creating an account you agree to the {terms} and the {privacy}.", ["terms": "{terms}", "privacy": "{privacy}"])
-        var out = AttributedString(said)
-        for (mark, name, page) in [("{terms}", tr("Terms of Use"), HarborPages.terms), ("{privacy}", tr("Privacy Policy"), HarborPages.privacy)] {
-            guard let at = out.range(of: mark) else { continue }
-            var link = AttributedString(name)
-            link.link = URL(string: page)
-            link.underlineStyle = .single
-            link.font = .system(size: 13, weight: .medium)
-            out.replaceSubrange(at, with: link)
-        }
-        return out
     }
 }
