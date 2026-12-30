@@ -195,12 +195,22 @@ class Vault(
         return editSealed(syncId, "sealed.watched") { next -> editUnwatched(next, id, season, episode, t) }
     }
 
-    /** Many episodes ticked or unticked together, in one write. */
-    suspend fun recordEpisodes(syncId: String, id: String, episodes: Collection<Pair<Int, Int>>, on: Boolean): Boolean {
+    /**
+     * A film (no `episodes`), or any number of a show's episodes, ticked or unticked in one write under
+     * `id`. What is unticked loses its tick under the title's `other` ids too.
+     */
+    suspend fun recordMarks(syncId: String, id: String, episodes: Collection<Pair<Int, Int>>, on: Boolean, other: List<String> = emptyList()): Boolean {
         val t = System.currentTimeMillis()
         return editSealed(syncId, "sealed.watched") { next ->
-            for ((season, episode) in episodes) {
+            if (episodes.isEmpty()) {
+                if (on) editWatched(next, id, null, null, t) else editUnwatched(next, id, null, null, t)
+            } else for ((season, episode) in episodes) {
                 if (on) editWatched(next, id, season, episode, t) else editUnwatched(next, id, season, episode, t)
+            }
+            if (!on) for (also in other - id) {
+                fun ticked(store: String) = storeItems(JsonObject(next), store).keys
+                if (episodes.isEmpty()) { if (also in ticked("movies") + ticked("flags")) editUnwatched(next, also, null, null, t) }
+                else ticked("episodes").let { had -> episodes.filter { (s, e) -> "$also|$s|$e" in had } }.forEach { (s, e) -> editUnwatched(next, also, s, e, t) }
             }
         }
     }

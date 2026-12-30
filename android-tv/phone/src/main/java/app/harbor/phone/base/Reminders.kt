@@ -57,6 +57,7 @@ import app.harbor.phone.look.Type
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
 import app.harbor.tv.isoMs
+import app.harbor.tv.keptFor
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
@@ -235,6 +236,8 @@ class PrefsStore(context: Context, name: String) : LocalStore {
     override fun string(key: String): String? = prefs.getString(key, null)
     override fun set(value: String, key: String) = prefs.edit().putString(key, value).apply()
     override fun remove(key: String) = prefs.edit().remove(key).apply()
+
+    fun forget(profiles: Set<String>) = prefs.edit().let { e -> prefs.all.keys.filter { keptFor(it, profiles) }.forEach(e::remove); e.apply() }
 }
 
 /** The phone's alarms, not to the minute: nothing here needs that, and no permission is asked for it. */

@@ -4,11 +4,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.harbor.core.base.trKey
 import app.harbor.core.browse.*
 import app.harbor.core.browse.BrowseClock
 import app.harbor.core.data.BundledLists
 import app.harbor.core.home.*
 import app.harbor.core.library.*
+import app.harbor.core.tracking.LetterboxdRow
 import app.harbor.phone.base.Feed
 import app.harbor.phone.base.PersonRef
 import app.harbor.phone.look.MenuItem
@@ -16,6 +18,8 @@ import app.harbor.phone.look.PlayShown
 import app.harbor.phone.pages.discover.BrowseDesk
 import app.harbor.tv.HttpError
 import app.harbor.tv.Meta
+import app.harbor.tv.Tracker
+import app.harbor.tv.TrackerSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -48,6 +52,10 @@ data class BrowseInputs(
     val home: JsonObject? = null,
     /** Who it is at Trakt and Simkl. */
     val signins: List<String?> = emptyList(),
+    /** What Letterboxd's rows hang on; null without any. */
+    val films: Any? = null,
+    /** Who it is at MyAnimeList and AniList. */
+    val anime: List<String?> = emptyList(),
     val seen: SeenTitles = SeenTitles(),
 ) {
     /** Other titles in every list, or other names for them: the pages begin anew. */
@@ -56,7 +64,7 @@ data class BrowseInputs(
     val lists: List<Any?> = listOf(addons, settings?.get("homeMode"), settings?.get("heroFeed"), settings?.get("homeShowAllAddonRows"))
     /** The same lists, shown otherwise. */
     val look: List<Any?> = listOf(home, seen, settings?.get("hideUnreleased"), settings?.get("hideWatchedInCatalogs"), settings?.get("hideWatchedInHero"))
-    val trackers: List<Any?> = listOf(signins, SimklShelves.of(settings))
+    val trackers: List<Any?> = listOf(signins, SimklShelves.of(settings), films)
 }
 
 /** What the session needs of the app and can't be given as a value. Read on the main thread. */
@@ -74,6 +82,9 @@ interface BrowseHost {
     fun arrangeHome(edit: (JsonObject) -> JsonObject)
     /** Reads the addons again and gives all as it stands then; null once another profile is on. */
     suspend fun again(): BrowseInputs?
+    suspend fun filmRows(): List<LetterboxdRow> = emptyList()
+    /** The sign-in at MyAnimeList or AniList, good to ask with. */
+    suspend fun animeSession(t: Tracker): TrackerSession? = null
     fun going(feed: Feed?): List<PlayShown> = emptyList()
     fun newEpisodes(): List<PlayShown> = emptyList()
     fun resume(item: PlayShown) {}
@@ -99,12 +110,13 @@ class BrowseSession(
     private val options get() = browsing.options
     private val catalogs = AnimeCatalogs(options.hideAdult, options.animeNaming, clock, fetch)
     private val aniList = AniListBrowse(options.animeNaming, clock, fetch)
+    private val animePage = AnimePage(options, catalogs, aniList, fetch)
     private val rows = TrackerRows(profile, host.access, store, TrackerLists(host.access, profile, people, options.animeNaming::pick), fetch, clock.now)
     private val everyone by lazy { peopleOf(browsing, inputs.tmdbKey, people) }
     private val sagas = Sagas(browsing.tmdb, browsing.isKid, gate::allowed)
 
     override val home = HomeModel(
-        scope, store, catalogs, client, { heroLists(it, host.access, fetch) }, trackerRows = { rows.shelves(inputs.settings) }, collections = ::shelves,
+        scope, store, catalogs, client, { heroLists(it, host.access, fetch) }, trackerRows = { rows.shelves(inputs.settings) + films.map { ShelfRow(it.id, it.name, "Letterboxd", items = it.items, whole = true) } }, collections = ::shelves,
     )
 
     /** Goes up with a change to what is kept on this phone, so that a page showing it is drawn anew. */
@@ -129,8 +141,13 @@ class BrowseSession(
         known = next.addons
         if (was.addons == null || next.lists != was.lists) load() else {
             if (next.look != was.look) home.arrange(next.home, filters(), next.settings)
-            if (next.trackers != was.trackers) scope.launch { trackers() }
+            if (next.trackers != was.trackers) {
+                tracking?.cancel()
+                // A few of Letterboxd's switches in a row are one reading.
+                tracking = scope.launch { if (next.films != was.films) delay(700); trackers() }
+            }
         }
+        if (next.anime != was.anime) feeds[Feed.Anime]?.let(::leadAnime)
         if (was.addons != null && next.addons != was.addons) feeds[Feed.Anime]?.let { f -> f.follow(loader(Feed.Anime)) }
     }
 
@@ -142,6 +159,9 @@ class BrowseSession(
     }
 
     private var following: Job? = null
+    private var tracking: Job? = null
+    /** Letterboxd's rows, as they were last read. */
+    private var films = emptyList<LetterboxdRow>()
 
     private fun load() {
         home.filter(filters())
@@ -159,7 +179,28 @@ class BrowseSession(
     private suspend fun trackers() {
         rows.refresh(browsing, inputs.settings)
         home.ownChanged()
+        if (kid) return
+        val found = quietly { host.filmRows() } ?: return
+        if (found == films) return
+        films = found
+        home.ownChanged()
+        listOfNotNull(feeds[Feed.Movies], ofTheDay).forEach(::leadFilms)
     }
+
+    private fun leadFilms(f: FeedModel) = f.lead(films.map { BrowseRow(it.id, it.name, addon = "Letterboxd", items = it.items) })
+
+    /** The profile's MyAnimeList and AniList, over Anime's own rows, where it is signed in there. */
+    private fun leadAnime(f: FeedModel) {
+        reading?.cancel()
+        reading = scope.launch {
+            val mal = quietly { host.animeSession(Tracker.Mal) }
+            val theirs = quietly { host.animeSession(Tracker.AniList) }
+            val found = if (mal == null && theirs == null) emptyList()
+                else quietly { animePage.shelves(mal?.access, theirs?.access, theirs?.userId?.toInt()) } ?: return@launch
+            f.lead(found.map { BrowseRow(it.key, it.title, items = it.items) })
+        }
+    }
+    private var reading: Job? = null
 
     /** The pages most likely gone to next, one after another. */
     private suspend fun warm() {
@@ -189,14 +230,26 @@ class BrowseSession(
     private val feeds = HashMap<Feed, FeedModel>()
     private var ofTheDay: FeedModel? = null
 
-    override fun feed(feed: Feed): FeedModel? = feeds.getOrPut(feed) { FeedModel(loader(feed), scope, tells = true) }
-    override fun discover(): FeedModel = ofTheDay ?: FeedModel(loader(null), scope, tells = true).also { ofTheDay = it }
+    override fun feed(feed: Feed): FeedModel? = feeds.getOrPut(feed) {
+        FeedModel(loader(feed), scope, tells = true).also { f ->
+            if (!kid && feed == Feed.Movies) leadFilms(f)
+            if (!kid && feed == Feed.Anime) {
+                extras?.history?.let { awards ->
+                    f.made = FeedModel.Made(BrowseRow("awards", trKey("Award Winning Anime"), items = emptyList()), "anilistT") { l ->
+                        awards.winners(l.held { !it.startsWith("anilist") && !it.startsWith("addon:") })
+                    }
+                }
+                leadAnime(f)
+            }
+        }
+    }
+    override fun discover(): FeedModel = ofTheDay ?: FeedModel(loader(null), scope, tells = true).also { ofTheDay = it; if (!kid) leadFilms(it) }
 
     override fun loader(feed: Feed?): RowsLoader = when (feed) {
         Feed.Movies -> browsing.movies(own(PinnedCatalogues.Section.MOVIES, CollectionRows.Page.movies), inputs.seen)
         Feed.Shows -> browsing.shows(own(PinnedCatalogues.Section.SHOWS, CollectionRows.Page.shows))
         Feed.Anime -> browsing.anime(
-            AnimePage(options, catalogs, aniList, fetch), client, AddonCatalogue.of(known), own(PinnedCatalogues.Section.ANIME, CollectionRows.Page.anime), inputs.seen,
+            animePage, client, AddonCatalogue.of(known), own(PinnedCatalogues.Section.ANIME, CollectionRows.Page.anime), inputs.seen,
         )
         Feed.Kids -> browsing.kids()
         null -> browsing.discover(store, profile, host.taste.taste, inputs.seen)

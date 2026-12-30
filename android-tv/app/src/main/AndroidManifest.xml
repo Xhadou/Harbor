@@ -14,7 +14,12 @@
         </intent>
     </queries>
 
+    <!-- Sign-ins and tokens stay on this TV: nothing is backed up or moved to another device.
+         allowBackup covers Android 11 and lower; Android 12+ also needs the rules, as some makers
+         transfer between devices despite it. -->
     <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="Harbor"
         android:banner="@drawable/banner"

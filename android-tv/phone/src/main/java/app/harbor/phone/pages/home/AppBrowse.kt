@@ -20,7 +20,6 @@ import app.harbor.core.library.MyCollections
 import app.harbor.core.library.OtherIds
 import app.harbor.core.library.TitleCollection
 import app.harbor.core.library.Viewer
-import app.harbor.core.library.WatchingDesk
 import app.harbor.core.titles.releasedEpisodes
 import app.harbor.phone.base.AutoPick
 import app.harbor.phone.base.CollectionMark
@@ -39,8 +38,8 @@ import app.harbor.phone.look.isMovie
 import app.harbor.phone.look.titleMenu as menuOf
 import app.harbor.phone.pages.discover.BrowseDesk
 import app.harbor.phone.pages.library.CollectionKeeper
+import app.harbor.phone.pages.title.SagaKeeper
 import app.harbor.tv.AppModel
-import app.harbor.tv.AppWatchedWriter
 import app.harbor.tv.ContinueKind
 import app.harbor.tv.LibItem
 import app.harbor.tv.Meta
@@ -49,7 +48,6 @@ import app.harbor.tv.Place
 import app.harbor.tv.Stremio
 import app.harbor.tv.Tracker
 import app.harbor.tv.Video
-import app.harbor.tv.seenEpisodes
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -99,16 +97,16 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         val p = app.active?.takeIf { it.syncId == profile } ?: return null
         return BrowseInputs(
             profile, Viewer.of(p).kidAge, app.keyInUse(TMDB), app.settingsNow, mine.all.collection.takeIf { mine.addonsRead }, doc.now,
-            listOf(access.username(Tracker.Trakt), access.username(Tracker.Simkl)), seen,
+            listOf(access.username(Tracker.Trakt), access.username(Tracker.Simkl)), mine.trackers.filmsFrom, mine.trackers.animeFrom, seen,
         )
     }
 
     private fun gate(): KidsGate? = keeper.session?.takeIf { it.kid }?.gate
 
-    /** Films watched and shows begun, by every id known. A film the Stremio account alone has as watched is asked about by itself ([watched]). */
+    /** What was watched or begun, here or in the Stremio account, by every id known. */
     private fun whatWasSeen(): SeenTitles {
         val marks = app.vault.watchedMarks(profile)
-        val places = app.vault.privatePlaces(profile) + app.continueWatching
+        val places = app.vault.privatePlaces(profile) + app.continueWatching + app.accountHistory
         return SeenTitles(marks.movies + marks.episodes.map { it.substringBefore('|') } + places.map { it._id }, places.map { it.name }.filterTo(HashSet()) { it.isNotBlank() })
     }
 
@@ -120,6 +118,9 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
     override val held: Set<String> get() = listOf(Place.Movies, Place.Shows, Place.Anime).filter { !app.shown(it) }.mapNotNullTo(HashSet()) { it.lockKey }
     override fun change(key: String, value: JsonElement) { if (here) app.setSetting(key to value) }
     override fun arrangeHome(edit: (JsonObject) -> JsonObject) { if (here && !app.kid) doc.change(edit) }
+
+    override suspend fun filmRows() = mine.trackers.filmRows()
+    override suspend fun animeSession(t: Tracker) = mine.trackers.animeSession(t)
 
     override suspend fun again(): BrowseInputs? {
         mine.all.readAddons()
@@ -133,6 +134,9 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
     /** The titles of a child's row that its age may see; null until that is known. */
     private var forChild by mutableStateOf<Set<String>?>(null)
 
+    /** What the episodes on the cards are called, by show. */
+    private var episodes by mutableStateOf(emptyMap<String, String>())
+
     private fun items(feed: Feed?): List<LibItem> = when {
         !here -> emptyList()
         app.kid -> app.continueWatching.filter { it._id in forChild.orEmpty() }
@@ -142,7 +146,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         else -> emptyList()
     }
 
-    override fun going(feed: Feed?): List<PlayShown> = System.currentTimeMillis().let { now -> items(feed).map { ContinueCards.shown(it, app.continuePicture(it), now) } }
+    override fun going(feed: Feed?): List<PlayShown> = System.currentTimeMillis().let { now -> items(feed).map { ContinueCards.shown(it, app.continuePicture(it), now, episodes[it._id]) } }
     override fun newEpisodes(): List<PlayShown> = if (here && !app.kid) app.newEpisodes.map(ContinueCards::shown) else emptyList()
 
     private fun item(p: PlayShown): LibItem? = if (here) app.continueWatching.firstOrNull { ContinueCards.source(it) == p.source } else null
@@ -197,16 +201,11 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 
     /** Goes on when another profile comes in meanwhile: it is written for this one, and only said while this one is on. */
     private fun markShow(t: Meta, on: Boolean) {
-        val writer = WatchingDesk(AppWatchedWriter(app, profile))
         mine.all.scope.launch {
-            val done = quietly {
-                val m = whole(t)
-                if (on) writer.allReleased(m) else writer.noneReleased(m)
-            }
+            val done = quietly { mine.titles.watching.allReleased(whole(t), on) }
             if (!here) return@launch
             if (done == null) return@launch Says.say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle")
             shows[t.id] = on
-            marked++
             Says.say(if (on) tr("Marked as watched") else tr("Marked as unwatched"), if (on) "eye" else "eye.slash")
         }
     }
@@ -220,7 +219,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
             val all = quietly {
                 val m = whole(t)
                 val out = releasedEpisodes(m.videos, now)
-                val seen = app.seenEpisodes(m)
+                val seen = app.watchedOf(m).first
                 out.isNotEmpty() && out.all { "${it.season}:${it.episode}" in seen }
             } ?: return@launch
             if (here) shows[t.id] = all
@@ -233,6 +232,18 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
             if (on) collections.add(TitleCollection.Item.of(t), collection) else names(t).forEach { collections.remove(it, collection) }
             kept.changed()
             Says.say(if (on) tr("Added to \"{name}\"", "name" to name) else tr("Removed from \"{name}\"", "name" to name), "rectangle.stack")
+        } catch (e: MyCollections.Refused) {
+            Says.say(why(e.failure), "exclamationmark.triangle")
+        }
+    }
+
+    /** A film series kept as a collection of its own, from its page. */
+    val sagas = object : SagaKeeper {
+        override fun has(name: String): Boolean { kept.version; return collections.all.any { it.name == name } }
+        override fun keep(name: String, films: List<Meta>) = try {
+            collections.create(name, films.map(TitleCollection.Item::of))
+            kept.changed()
+            Says.say(tr("Saved to your collections."), "rectangle.stack")
         } catch (e: MyCollections.Refused) {
             Says.say(why(e.failure), "exclamationmark.triangle")
         }
@@ -261,7 +272,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         mine.scope.launch { snapshotFlow { read() }.collect { if (it != null) keeper.take(it) } }
         mine.scope.launch { snapshotFlow { app.keyInUse(TMDB) }.drop(1).collect { ids = KnownIds(store, OtherIds(it)) } }
         mine.scope.launch {
-            snapshotFlow { listOf(app.continueWatching, app.saved, marked) }.collectLatest {
+            snapshotFlow { listOf(app.continueWatching, app.saved, marked, app.accountHistory) }.collectLatest {
                 delay(300)
                 seen = withContext(Dispatchers.Default) { whatWasSeen() }
             }
@@ -269,6 +280,8 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         mine.scope.launch {
             snapshotFlow { app.continueWatching to gate() }.collectLatest { (all, gate) -> forChild = if (gate == null) emptySet() else gate.allowedItems(all).mapTo(HashSet()) { it._id } }
         }
+        // The page comes first.
+        mine.scope.launch { snapshotFlow { app.continueWatching }.collectLatest { delay(500); episodes = app.episodeNames(it) } }
         // The network is back: only what couldn't be had is asked for again.
         mine.scope.launch { snapshotFlow { Reach.returns }.drop(1).collect { if (keeper.session?.home?.state?.value?.let { it.failed || it.settled && it.content.isEmpty } == true) keeper.session?.reloadHome() } }
     }

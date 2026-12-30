@@ -44,8 +44,8 @@ object ContinueCards {
     fun startMs(item: LibItem, carriesOn: Boolean): Long? = item.state?.timeOffset?.takeIf { carriesOn && !item.upNext && item.airs == null && it > 5_000 }
 
     /** "S2 E4 · 12m left", "in 2d 4h". */
-    fun line(item: LibItem, now: Long): String = listOfNotNull(
-        place(item)?.let { (s, e) -> tr("S{s} E{e}", "s" to s, "e" to e) },
+    fun line(item: LibItem, now: Long, episode: String? = null): String = listOfNotNull(
+        place(item)?.let { (s, e) -> tr("S{s} E{e}", "s" to s, "e" to e) }, episode,
         countdown(item, now) ?: if (item.upNext) tr("Up Next") else left(item),
     ).joinToString(" · ")
 
@@ -58,12 +58,14 @@ object ContinueCards {
         return if (h == 0) tr("{m}m left", "m" to m) else if (m == 0) tr("{h}h left", "h" to h) else tr("{h}h {m}m left", "h" to h, "m" to m)
     }
 
-    fun shown(item: LibItem, picture: String?, now: Long): PlayShown {
+    /** [episode]: its name, which is read out; the card itself has no room for it. */
+    fun shown(item: LibItem, picture: String?, now: Long, episode: String? = null): PlayShown {
         val t = title(item)
         return PlayShown(
             t, line(item, now), picture ?: t.backdrop, or = t.poster, logo = t.logo,
             progress = item.progress.takeIf { it > 0 && !item.upNext && item.airs == null },
             symbol = if (item.airs != null) "clock" else "play.fill", source = source(item),
+            said = line(item, now, episode),
         )
     }
 

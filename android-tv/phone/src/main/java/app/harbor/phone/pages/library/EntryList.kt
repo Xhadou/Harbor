@@ -36,6 +36,7 @@ import app.harbor.core.library.LibraryEntry
 import app.harbor.core.library.LibraryKind
 import app.harbor.core.library.LibraryView
 import app.harbor.phone.base.LibraryTab
+import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.PhoneTab
@@ -121,6 +122,7 @@ fun entryLine(e: LibraryEntry, history: Boolean): String {
 /** The watchlist or the history, line by line: searched, sorted, and each line swiped or held for what can be done with it. */
 @Composable
 fun EntryList(tab: LibraryTab) {
+    LocalApp.current?.mine?.trackers?.list(tab)?.let { return TrackerListPage(it) }
     val history = tab == LibraryTab.History
     val name = if (history) tr("History") else tr("Watchlist")
     val desk = LocalLibraryDesk.current ?: return PageFrame(name) { item { WaitingPage() } }

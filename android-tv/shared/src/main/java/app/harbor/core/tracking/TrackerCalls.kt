@@ -1,9 +1,7 @@
 package app.harbor.core.tracking
 
 import app.harbor.core.streams.content
-import app.harbor.core.streams.looseInt
 import app.harbor.core.streams.obj
-import app.harbor.shared.BuildConfig
 import app.harbor.tv.ListPlan
 import app.harbor.tv.Net
 import app.harbor.tv.Parser
@@ -12,8 +10,6 @@ import app.harbor.tv.TrackerSession
 import app.harbor.tv.Trackers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -57,7 +53,7 @@ suspend fun Send.call(
 }
 
 /**
- * Calls made as a profile's tracker, the token renewed when due or refused (the Mac's `Trackers.ask`).
+ * Calls made as a profile's tracker, the token renewed when due or refused ([Trackers.renew], the Mac's `Trackers.ask`).
  * AniList says a refused token with another number, in a few words; it comes back as 401.
  */
 class TrackerCalls(
@@ -65,9 +61,14 @@ class TrackerCalls(
     private val version: String,
     val send: Send = overNetwork,
     private val now: () -> Long = System::currentTimeMillis,
-    private val malApp: String = BuildConfig.MAL_CLIENT_ID,
 ) {
     fun session(profile: String, t: Tracker): TrackerSession? = trackers.session(profile, t)
+
+    /** The profile's sign-in, renewed first where it is about to end; for what asks the tracker itself. */
+    suspend fun live(profile: String, t: Tracker): TrackerSession? {
+        val s = session(profile, t) ?: return null
+        return if (due(t, s)) trackers.renew(trackers.serving(profile, t), t, s) ?: s else s
+    }
 
     /** What the tracker answers; throws [Refused] where it says no. */
     suspend fun ask(
@@ -96,9 +97,9 @@ class TrackerCalls(
             return if (t == Tracker.AniList && r.body.length < 4096 && ListPlan.anilistAuthError(r.status, r.body)) Reply(401, r.body) else r
         }
         return try {
-            if (due(t, s)) s = renew(owner, t, s) ?: s
+            if (due(t, s)) s = trackers.renew(owner, t, s) ?: s
             val first = with(s)
-            if (first.status == 401) renew(owner, t, s)?.let { with(it) } ?: first else first
+            if (first.status == 401) trackers.renew(owner, t, s)?.let { with(it) } ?: first else first
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -122,45 +123,6 @@ class TrackerCalls(
     private fun due(t: Tracker, s: TrackerSession): Boolean =
         s.refresh != null && s.expiresAt - now() < if (t == Tracker.Mal) 5 * 60_000L else 24L * 3600 * 1000
 
-    /** One renewal at a time; one already made by another call or device is used. AniList's can't be renewed. */
-    private suspend fun renew(owner: String, t: Tracker, s: TrackerSession): TrackerSession? = if (t == Tracker.AniList) null else renewing.withLock {
-        val held = session(owner, t) ?: return null
-        if (held.access != s.access) return held.takeIf { it.username == s.username }
-        val refresh = held.refresh ?: return null
-        val r = try {
-            when (t) {
-                Tracker.Trakt -> send.call("POST", "https://auth.trakt.tv/oauth/token", json = buildJsonObject {
-                    put("refresh_token", refresh); put("client_id", TRAKT_ID)
-                    put("redirect_uri", "urn:ietf:wg:oauth:2.0:oob"); put("grant_type", "refresh_token")
-                })
-                Tracker.Simkl -> send.call(
-                    "POST", "$SIMKL/oauth2/token", form = listOf("client_id" to SIMKL_ID, "grant_type" to "refresh_token", "refresh_token" to refresh),
-                    headers = mapOf("User-Agent" to "Harbor/$version"),
-                )
-                else -> send.call(
-                    "POST", "https://myanimelist.net/v1/oauth2/token",
-                    form = listOf("client_id" to malApp, "grant_type" to "refresh_token", "refresh_token" to refresh),
-                )
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            return null
-        }
-        val o = r.json.obj
-        val refused = if (t == Tracker.Simkl) o?.get("error").content == "invalid_grant" else r.status == 400 || r.status == 401
-        // Whoever signed out or in while it was asked for is left alone.
-        if (session(owner, t)?.access != held.access) return null
-        if (refused) { trackers.save(owner, t, null, quiet = true); return null }
-        if (!r.ok || o == null) return null
-        val access = o["access_token"].content ?: return null
-        val lasts = o["expires_in"].looseInt?.toLong() ?: 0
-        val from = if (t == Tracker.Trakt) (o["created_at"].looseInt?.toLong()?.times(1000) ?: now()) else now()
-        val next = TrackerSession(access, o["refresh_token"].content ?: refresh, from + lasts * 1000, held.username, held.userId)
-        trackers.save(owner, t, next)
-        next
-    }
-
     /** The picture the person has there; null when there is none, or it couldn't be asked for (TrackerFace.swift). */
     suspend fun face(profile: String, t: Tracker): String? {
         val raw = runCatching {
@@ -183,7 +145,6 @@ class TrackerCalls(
         const val SIMKL = "https://api.simkl.com"
         const val MAL = "https://api.myanimelist.net/v2"
         const val ANILIST = "https://graphql.anilist.co"
-        private val renewing = Mutex()
     }
 }
 

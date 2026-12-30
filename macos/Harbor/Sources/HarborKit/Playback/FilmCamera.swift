@@ -23,11 +23,14 @@ public protocol FilmCamera: AnyObject, Sendable {
     func prefetch(_ places: [Double], pointed: Bool, duration: Double?, helpers: Int) async
     /// Places there is a picture of already, from an earlier time: every two seconds one.
     func know(_ places: Set<Int>)
+    /// Which place's picture stands for this one: several lie nearest to the same key picture.
+    func place(for seconds: Double) -> Double
     func stop()
 }
 
 extension FilmCamera {
     public func know(_ places: Set<Int>) {}
+    public func place(for seconds: Double) -> Double { seconds }
 }
 
 extension PicturePlaces {

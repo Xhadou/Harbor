@@ -28,7 +28,7 @@ export function SeekStepBtn({
     direction === "back" ? settings.seekBackStepShortSec : settings.seekForwardStepShortSec,
     DEFAULT_SHORT_SEC,
   );
-  const numberedSrc = `/player-icons/seek-${direction}-${seconds}.png`;
+  const numberedSrc = `/player-icons/seek-${direction}-${seconds}.webp`;
   const [numberedOk, setNumberedOk] = useState(true);
   useEffect(() => setNumberedOk(true), [numberedSrc]);
   const [pickerOpen, setPickerOpen] = useState(false);

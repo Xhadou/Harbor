@@ -97,7 +97,7 @@ export const PanelsLayer = memo(function PanelsLayer({
           }`}
         >
           <img
-            src="/player-icons/up-next.png"
+            src="/player-icons/up-next.webp"
             width={22}
             height={22}
             alt=""

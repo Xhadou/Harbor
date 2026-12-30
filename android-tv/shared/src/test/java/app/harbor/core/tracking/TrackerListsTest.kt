@@ -41,6 +41,13 @@ class TrackerListsTest {
         assertEquals("2020", got.watchlist[0].meta.releaseInfo)
     }
 
+    @Test fun whatTraktShowsToEverybodyTakesNoSignIn() = runBlocking {
+        answer = { r -> (if (r.header("Authorization") == null) 200 else 500) to "[]" }
+        assertEquals(200, lists.traktSend("GET", "/movies/tt1/comments/likes", null)?.status)
+        assertNull("a comment of one's own does", lists.traktSend("POST", "/comments", "{}"))
+        assertEquals(1, sent.size)
+    }
+
     @Test fun simklIsReadOnceAndThenByWhatChanged() = runBlocking {
         connect(Tracker.Simkl)
         var all = "1"

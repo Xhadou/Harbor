@@ -1,3 +1,4 @@
+import { log } from "./log";
 import { checkUsername } from "./moderation";
 import { accountRemoval, reportRemoval } from "./removal";
 import {
@@ -100,9 +101,10 @@ function tokenKey(env: Env): string {
   if (env.TOKEN_KEY) return env.TOKEN_KEY;
   if (!warnedNoKey) {
     warnedNoKey = true;
-    console.error(
-      "harbor-service: TOKEN_KEY is not set; sign-in is unavailable (wrangler secret put TOKEN_KEY)",
-    );
+    log("error", {
+      event: "config",
+      message: "TOKEN_KEY is not set; sign-in is unavailable (wrangler secret put TOKEN_KEY)",
+    });
   }
   throw new HttpError(500, "server_misconfigured");
 }

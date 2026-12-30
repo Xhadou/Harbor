@@ -2,6 +2,20 @@ name = "harbor-service"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+# Kept seven days, only what src/log.ts writes. Invocation logs stay off: they hold each request's
+# address, with the usernames and ids in it, and the sender's IP address. Traces hold it too.
+[observability]
+enabled = true
+head_sampling_rate = 1
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[observability.traces]
+enabled = false
+
 [triggers]
 crons = ["41 3 * * *"]
 
@@ -12,3 +26,32 @@ SIMKL_CLIENT_ID = "ab7b56df643be93916033e3d14b8a18ef4a1615fbce7d6fa114382536e462
 binding = "DB"
 database_name = "harbor-service"
 database_id = "50fda432-be01-4e2c-8798-6096a83755d7"
+
+# Requests a minute per address for the lookups that need no sign-in (src/limits.ts). One address is
+# often a whole home, so each allows several devices at their busiest. `period` can only be 10 or 60
+# (limits.ts counts on 60), and each namespace_id must be unique in the account.
+
+# A long show's page asks for up to about 70 (lists of episodes in several orders and languages, then
+# each season's name), a collection for 41 at once, a scroll through the Anime page for about 200.
+[[ratelimits]]
+name = "TVDB_LIMIT"
+namespace_id = "7301"
+simple = { limit = 400, period = 60 }
+
+# One for each poster that comes into view: some 300 down a whole Home page, more in a large library.
+[[ratelimits]]
+name = "IMDB_LIMIT"
+namespace_id = "7302"
+simple = { limit = 1200, period = 60 }
+
+# The apps ask for a row of posters at a time, so a page is a few dozen.
+[[ratelimits]]
+name = "SIMKL_LIMIT"
+namespace_id = "7303"
+simple = { limit = 240, period = 60 }
+
+# The People page has at most 13 files, which the apps keep for hours.
+[[ratelimits]]
+name = "RANK_LIMIT"
+namespace_id = "7304"
+simple = { limit = 60, period = 60 }

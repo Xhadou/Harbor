@@ -80,6 +80,9 @@ that app when it is not the Mac's.
 
 ## Test
 
+`node test/run.mjs` runs every suite, each on a fresh local server and database (its header says how to
+add one); GitHub does the same after a change here. By hand, one at a time:
+
 ```sh
 npx wrangler d1 execute harbor-service --local --file schema.sql
 npx wrangler dev --port 8788 --var TOKEN_KEY:local-test-key &
@@ -103,6 +106,11 @@ straight into that local database, and checks the active poll keeps the account 
 one does not. Without them those checks are skipped. Never set `COUNT_QUERIES` or `LOCAL_DB_DIR`
 against a deployment.
 
+`test/outbound.mjs` checks what the service answers when another server hangs or fails, playing those
+servers itself on this machine. `TEST_UPSTREAM` is for that test only (never in `wrangler.toml`) and is
+ignored unless it is an address on `127.0.0.1`. `test/limits.mjs` waits for a fresh minute between
+checks, so it takes a few minutes. `test/log.mjs` and `test/backup.mjs` start what they need themselves.
+
 ## Friends and the poll
 
 The friends list, the requests list and people search each read their rows in a fixed number of
@@ -115,11 +123,83 @@ a poll without it (a hidden app) fetches the same answer and leaves presence alo
 `Retry-After` in seconds. People search finds a private profile only for its owner and its friends,
 and a hidden account only for itself.
 
+## Limits on the public lookups
+
+`/api/tvdb/*`, `/api/imdb/*`, `/api/simkl/ratings` and `/rank/*` need no sign-in, so each address gets
+an allowance a minute (400, 1200, 240 and 60), counted by Cloudflare's rate limiting binding rather
+than in the database (`src/limits.ts`; the numbers and their reasons are in `wrangler.toml`). An IPv6
+address counts by its /64, which is one home. Past the allowance the answer is the usual 429
+`rate_limited` with `Retry-After`, and the apps show no score or picture. Counts are approximate and
+kept separately in each Cloudflare location. A setup without the `[[ratelimits]]` blocks limits nothing.
+
+## When another server hangs or fails
+
+Every call to another server goes through `ask` in `src/outbound.ts`, which limits the whole answer,
+body included: 8 s for TheTVDB, 5 s for Simkl, 20 s for MyAnimeList's token exchange (its code works
+once, so it gets longer) and 8 s for the MyAnimeList name. A TheTVDB or Simkl request that makes
+several calls has 12 s for them all, because the React app stops waiting for pictures after 15.
+
+When TheTVDB doesn't answer in time or answers with an error, `/api/tvdb/images` and
+`/api/tvdb/artwork` answer 502 `tvdb_unavailable`. If only a later page of pictures failed, they answer
+with the pictures so far. Neither is cached; a 404 is kept for six hours as "nothing there".
+`/api/tvdb/v4/...` passes TheTVDB's own error status on and answers 502 when there is no answer in time.
+
+A Simkl failure shows the last known score, or none, and is not stored, so the title is asked again. A
+request may name 120 titles and looks up at most six that are not known yet, from 400 lookups a day for
+everyone. That is 13 database queries at most, and two, with nothing written, once the day's lookups
+are used.
+
+A MyAnimeList exchange that fails shows the phone the usual "didn't sign you in" page, and the same
+code on the TV can be used to try again. The phone page itself gives up on this service or AniList
+after 15 s.
+
 ## Reading reports
 
 ```sh
 npx wrangler d1 execute harbor-service --remote --command "SELECT id, kind, at, body FROM reports ORDER BY id DESC LIMIT 20"
 ```
+
+## Logs and response times
+
+Every request writes one JSON line (`src/log.ts`): route template, method, status, `ms` and the error
+code. Unexpected errors, the daily cleanup and a missing `TOKEN_KEY` use the same logger. Workers Logs
+keeps them seven days (free plan: 0.5 GB a day). Never call `console` directly: Cloudflare stores each
+console line with the URL of the request it was written in, and paths here hold usernames and ids, so
+`log()` writes from a call that has no URL. For the same reason invocation logs and traces stay off. A
+new route goes in the lists in `src/log.ts`, or it is logged as `other`. Response times per route
+(count, p50, p95, p99, errors), with a token that has only Workers Observability Read:
+
+    CLOUDFLARE_ACCOUNT_ID=<id> CLOUDFLARE_API_TOKEN=<token> node scripts/latency.mjs [hours]
+
+`ms` runs up to the last database or network answer, because a Worker's clock stands still while it
+computes; a route that waits for nothing reads 0.
+
+## Backups
+
+`scripts/backup.mjs` copies the database to a private folder on the operator's Mac
+(`~/Library/Application Support/Harbor Service Backups`, or `HARBOR_BACKUP_DIR`), for the day the
+Cloudflare account is lost or damage is noticed after Time Travel's 7 days (free plan). It keeps 14
+daily and 8 weekly copies, and deletes old ones only after a new one was loaded and checked.
+
+    node scripts/backup.mjs               # one backup now
+    scripts/backup-schedule.sh install    # every day; also: status, uninstall
+
+Run `install` from the main checkout, signed in to Wrangler, and again after a Node update. The
+database answers nothing else while an export runs. A failure shows a notification; the log is
+`~/Library/Logs/harbor-service-backup.log`. Old copies stay for as long as backups fail or are
+switched off, so then delete them by hand: PRIVACY.md must say how long they are kept.
+
+A new table must be added to `KEEP` or `SKIP` in `scripts/backup-lib.mjs`, or the backup fails.
+Rows of rebuildable and short-lived tables are not kept, nor are sessions: after a restore everyone
+signs in again. The copies must never go into a repository, a workflow or a synced folder.
+
+To restore, follow the steps at the top of `scripts/restore.mjs`. Do not use `wrangler d1 execute
+--file` on a copy: D1 refuses its long rows. Accounts deleted since the copy was made come back with
+it and have to be deleted again.
+
+A backup saves the data, not the address. The released apps have the service's and the relay's
+`workers.dev` addresses written in, and a new Cloudflare account gets another name, so installed apps
+reach a service restored there only once they are updated.
 
 ## People rankings
 

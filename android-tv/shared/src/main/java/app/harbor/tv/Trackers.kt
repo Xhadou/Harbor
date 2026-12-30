@@ -5,7 +5,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import app.harbor.shared.BuildConfig
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -16,12 +21,16 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.FormBody
@@ -127,8 +136,44 @@ internal object MacSession {
     }.getOrNull()
 }
 
-/** What's playing, as the trackers name it: a film, or an episode of a show, by IMDb or TMDB id. */
-data class ScrobbleTarget(val imdb: String?, val tmdb: Long?, val movie: Boolean, val season: Int? = null, val episode: Int? = null) {
+/** An anime's own entry (Kitsu, MyAnimeList, AniList or AniDB), one season counted from 1, as Simkl keeps it; a film has no episode. */
+@Serializable
+data class AnimeEntry(val scheme: String, val id: Long, val episode: Int? = null) {
+    companion object {
+        /** `kitsu:42:8` is episode 8 of the entry, `kitsu:42` the entry itself. */
+        fun of(id: String): AnimeEntry? {
+            val parts = id.split(':')
+            if (parts.size < 2 || parts[0] !in listOf("kitsu", "mal", "anilist", "anidb")) return null
+            val n = parts[1].toLongOrNull()?.takeIf { it > 0 } ?: return null
+            return AnimeEntry(parts[0], n, if (parts.size > 2) parts.last().toIntOrNull() else null)
+        }
+    }
+}
+
+/**
+ * What's watched, as the trackers name it: a film, or an episode of a show, by IMDb or TMDB id. An anime
+ * counted by its entry has that instead, which only Simkl knows.
+ */
+@Serializable
+data class ScrobbleTarget(
+    val imdb: String?, val tmdb: Long?, val movie: Boolean, val season: Int? = null, val episode: Int? = null, val anime: AnimeEntry? = null,
+) {
+    private val ids: JsonObject?
+        get() = buildJsonObject { imdb?.let { put("imdb", it) }; tmdb?.let { put("tmdb", it) } }
+            .takeIf { it.isNotEmpty() && (movie || season != null && episode != null) }
+
+    /** What plays, for `/scrobble`; null where the tracker can't know it. */
+    fun body(t: Tracker): JsonObject? = buildJsonObject {
+        val a = anime.takeIf { t == Tracker.Simkl }
+        val known = a?.let { buildJsonObject { put(it.scheme, it.id) } } ?: ids?.takeUnless { t.anime } ?: return null
+        val (season, episode) = if (a != null) 1 to a.episode else season to episode
+        if (movie) putJsonObject("movie") { put("ids", known) }
+        else {
+            putJsonObject(if (a != null) "anime" else "show") { put("ids", known) }
+            putJsonObject("episode") { put("season", season); put("number", episode) }
+        }
+    }
+
     companion object {
         /** From a playback's ids: `tt123` or `tmdb:movie:5` for a film, `tt123:1:2` for an episode. */
         fun of(type: String, id: String, videoId: String): ScrobbleTarget? {
@@ -140,6 +185,53 @@ data class ScrobbleTarget(val imdb: String?, val tmdb: Long?, val movie: Boolean
             val season = parts.getOrNull(parts.size - 2)?.toIntOrNull() ?: return null
             val episode = parts.lastOrNull()?.toIntOrNull() ?: return null
             return ScrobbleTarget(imdb, tmdb, movie = false, season = season, episode = episode)
+        }
+
+        /** [of], with an anime counted by its entry named by that. `imdb`: how IMDb knows the title. */
+        fun named(type: String, id: String, videoId: String, imdb: String? = null): ScrobbleTarget? {
+            val film = type == "movie"
+            val entry = AnimeEntry.of(videoId) ?: if (film) AnimeEntry.of(id) else null
+            if (entry != null && (film || entry.episode != null)) {
+                return ScrobbleTarget(null, null, film, anime = if (film) entry.copy(episode = null) else entry)
+            }
+            return of(type, id.takeUnless { AnimeEntry.of(it) != null } ?: imdb ?: id, videoId)?.let { if (it.imdb == null && imdb?.startsWith("tt") == true) it.copy(imdb = imdb) else it }
+        }
+
+        /** A film (no episodes) or episodes ticked by hand. */
+        fun marked(m: Meta, episodes: List<Pair<Int, Int>>): List<ScrobbleTarget> =
+            if (episodes.isEmpty()) listOfNotNull(named(m.type, m.id, m.id, m.imdb_id))
+            else episodes.mapNotNull { (s, e) ->
+                val video = m.videos.firstOrNull { it.season == s && it.episode == e }?.id ?: "${m.id}:$s:$e"
+                named("series", if (AnimeEntry.of(m.id) != null) m.id else m.imdb_id ?: m.id, video, m.imdb_id)
+            }
+
+        /** The body for `/sync/history`: every film and episode, the episodes under their show and season. */
+        internal fun history(all: List<ScrobbleTarget>, t: Tracker, at: Long?): JsonObject? {
+            if (t.anime) return null
+            fun JsonObjectBuilder.stamp() { at?.let { put("watched_at", Instant.ofEpochMilli(it).truncatedTo(ChronoUnit.SECONDS).toString()) } }
+            val films = mutableListOf<JsonObject>()
+            val shows = linkedMapOf<JsonObject, MutableList<Pair<Int, Int>>>()
+            for (x in all) {
+                val a = x.anime.takeIf { t == Tracker.Simkl }
+                val ids = a?.let { buildJsonObject { put(it.scheme, it.id) } } ?: x.ids ?: continue
+                if (x.movie) films += buildJsonObject { stamp(); put("ids", ids) }
+                else shows.getOrPut(ids) { mutableListOf() } += if (a != null) 1 to (a.episode ?: continue) else x.season!! to x.episode!!
+            }
+            if (films.isEmpty() && shows.isEmpty()) return null
+            return buildJsonObject {
+                if (films.isNotEmpty()) put("movies", JsonArray(films))
+                if (shows.isNotEmpty()) putJsonArray("shows") {
+                    for ((ids, episodes) in shows) addJsonObject {
+                        put("ids", ids)
+                        putJsonArray("seasons") {
+                            for ((season, es) in episodes.groupBy({ it.first }, { it.second }).toSortedMap()) addJsonObject {
+                                put("number", season)
+                                putJsonArray("episodes") { es.forEach { addJsonObject { stamp(); put("number", it) } } }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -163,6 +255,8 @@ class Trackers(
     private val send: (Request) -> Pair<Int, String> = ::overNetwork,
     /** The sign-ins taken from a profile's vault; any other stays there as it is. */
     private val kept: List<String> = usedSignins,
+    /** MyAnimeList's id for this build's app; empty where it has none. */
+    private val malApp: String = BuildConfig.MAL_CLIENT_ID,
     private val changed: (profile: String) -> Unit = {},
 ) {
     /** Bumped on every change, so Settings redraws. */
@@ -297,7 +391,7 @@ class Trackers(
     /** The connection the profile uses: its own, or the primary's. */
     fun session(profile: String, t: Tracker): TrackerSession? {
         rev
-        return signins()[serving(profile, t)]?.get(t.key)?.v?.let { MacSession.decode(t, it) }
+        return signins()[serving(profile, t)]?.get(t.key)?.v?.let { MacSession.decode(t, it, malApp) }
     }
 
     /**
@@ -306,7 +400,7 @@ class Trackers(
      * the vault replaces it (account-signins.ts expireQuietly).
      */
     internal fun save(owner: String, t: Tracker, s: TrackerSession?, quiet: Boolean = false) =
-        keep(owner, t.key, s?.let { MacSession.encode(t, it) }, quiet)
+        keep(owner, t.key, s?.let { MacSession.encode(t, it, malApp = malApp) }, quiet)
 
     // A sign-in kept beside the four trackers' (PublicMetaDB's), by its key: the profile's own or the primary's.
 
@@ -431,7 +525,7 @@ class Trackers(
                     Tracker.Trakt -> {
                         val (code, body) = call("POST", "$TRAKT_AUTH/oauth/device/token", buildJsonObject { put("code", d.deviceCode); put("client_id", TRAKT_CLIENT_ID) }, emptyMap())
                         when (code) {
-                            200 -> traktSession(body)
+                            200 -> (code to body).read().second.session(Tracker.Trakt, null)
                             429 -> { interval += 5; null }
                             410 -> return "The code ran out. Try again."
                             418 -> return "Trakt was told no."
@@ -446,7 +540,7 @@ class Trackers(
                         when {
                             code == 200 -> {
                                 if ("media:write" !in o.str("scope").orEmpty()) return "Simkl didn't allow recording what you watch."
-                                simklSession(o)
+                                o.session(Tracker.Simkl, null)
                             }
                             o.str("error") == "expired_token" -> return "The code ran out. Try again."
                             o.str("error") == "invalid_client" -> return "Simkl doesn't recognise this app."
@@ -513,31 +607,39 @@ class Trackers(
      * throws: a tracker that's down must not touch playback.
      */
     suspend fun scrobble(profile: String, t: Tracker, action: String, target: ScrobbleTarget, progress: Double) {
-        if (t.anime) return
+        val what = target.body(t) ?: return
+        tell(profile, t, "/scrobble/$action", JsonObject(what + ("progress" to JsonPrimitive(Math.round(progress.coerceIn(0.0, 100.0) * 100) / 100.0))), action)
+    }
+
+    /**
+     * Adds films and episodes ticked by hand to the history of the profile's Trakt and Simkl. Taking a
+     * tick back leaves the history alone, as in the other apps.
+     */
+    suspend fun addWatched(profile: String, all: List<ScrobbleTarget>) {
+        for (t in listOf(Tracker.Trakt, Tracker.Simkl)) {
+            tell(profile, t, "/sync/history", ScrobbleTarget.history(all, t, System.currentTimeMillis().takeIf { t == Tracker.Simkl }) ?: continue, "history")
+        }
+    }
+
+    private suspend fun tell(profile: String, t: Tracker, path: String, body: JsonObject, action: String) {
         var s = session(profile, t) ?: return
         val owner = serving(profile, t)
-        val p = progress.coerceIn(0.0, 100.0).let { Math.round(it * 100) / 100.0 }
-        val body = buildJsonObject {
-            put("progress", p)
-            val ids = buildJsonObject { target.imdb?.let { put("imdb", it) }; target.tmdb?.let { put("tmdb", it) } }
-            if (target.movie) putJsonObject("movie") { put("ids", ids) }
-            else {
-                putJsonObject("show") { put("ids", ids) }
-                putJsonObject("episode") { put("season", target.season); put("number", target.episode) }
-            }
-        }
-        runCatching {
+        try {
             when (t) {
                 Tracker.Trakt -> {
-                    if (s.refresh != null && s.expiresAt - System.currentTimeMillis() < TRAKT_REFRESH_MS) s = refreshTrakt(owner, s) ?: s
-                    var code = call("POST", "$TRAKT_API/scrobble/$action", body, traktHeaders(s)).first
-                    if (code == 401) refreshTrakt(owner, s)?.let { code = call("POST", "$TRAKT_API/scrobble/$action", body, traktHeaders(it)).first }
+                    if (s.refresh != null && s.expiresAt - System.currentTimeMillis() < TRAKT_REFRESH_MS) s = renew(owner, t, s) ?: s
+                    var code = call("POST", TRAKT_API + path, body, traktHeaders(s)).first
+                    if (code == 401) renew(owner, t, s)?.let { code = call("POST", TRAKT_API + path, body, traktHeaders(it)).first }
                     log(t, action, code)
                 }
-                Tracker.Simkl -> log(t, action, simklPost(owner, s, "/scrobble/$action", body))
+                Tracker.Simkl -> log(t, action, simklPost(owner, s, path, body))
                 Tracker.Mal, Tracker.AniList -> Unit
             }
-        }.onFailure { android.util.Log.w("HarborTV", "${t.label} $action failed: ${it.javaClass.simpleName}") }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("HarborTV", "${t.label} $action failed: ${e.javaClass.simpleName}")
+        }
     }
 
     /** What the profile has part-watched at Trakt or Simkl; null where it couldn't be asked. */
@@ -566,7 +668,7 @@ class Trackers(
         val owner = serving(profile, t)
         suspend fun once(with: TrackerSession) =
             if (t == Tracker.Trakt) call(method, "$TRAKT_API$path", null, traktHeaders(with)) else call(method, simkl(path), null, simklHeaders(with))
-        suspend fun renewed() = if (t == Tracker.Trakt) refreshTrakt(owner, s) else renewSimkl(owner, s)
+        suspend fun renewed() = renew(owner, t, s)
         if (s.expiresAt - System.currentTimeMillis() < RENEW_MS && s.refresh != null) s = renewed() ?: s
         var got = once(s)
         if (got.first == 401) renewed()?.let { got = once(it) }
@@ -585,62 +687,73 @@ class Trackers(
         else android.util.Log.i("HarborTV", "${t.label} $action recorded")
     }
 
-    /** A new Trakt token for the old (it rotates); a refused one is cleared here only. */
-    private suspend fun refreshTrakt(owner: String, s: TrackerSession): TrackerSession? {
-        val refresh = s.refresh ?: return null
-        val request = buildJsonObject {
+    private val renewing = ConcurrentHashMap<Pair<String, Tracker>, Mutex>()
+
+    private fun held(owner: String, t: Tracker): TrackerSession? = signins()[owner]?.get(t.key)?.v?.let { MacSession.decode(t, it, malApp) }
+
+    /**
+     * A new token in place of `was`, which ran out or was refused. This is the only place one is asked for:
+     * Trakt's and MyAnimeList's refresh tokens are spent by it, so two calls at once would end the sign-in.
+     * One at a time for each owner and tracker, and a token another call or device got meanwhile is taken over.
+     * Null where there is none to be had: a refused one is cleared here only, and where the tracker couldn't
+     * be reached the sign-in stays. AniList's can't be renewed.
+     */
+    internal suspend fun renew(owner: String, t: Tracker, was: TrackerSession): TrackerSession? = renewing.getOrPut(owner to t) { Mutex() }.withLock {
+        val before = held(owner, t) ?: return null
+        // Somebody else may have signed in meanwhile: what was asked isn't theirs.
+        fun TrackerSession.theirs() = takeIf { username == null || was.username == null || username == was.username }
+        if (before.access != was.access) return before.theirs()
+        val refresh = before.refresh ?: return null
+        // Whoever asked may be gone by the time it is through: the old token is spent then, and the new one has to be kept.
+        withContext(NonCancellable) {
+            val (code, o) = try { askRenewal(t, refresh) ?: return@withContext null } catch (e: Exception) {
+                android.util.Log.w("HarborTV", "${t.label} renewal failed: ${e.javaClass.simpleName}")
+                return@withContext null
+            }
+            val refused = if (t == Tracker.Simkl) o.str("error") == "invalid_grant" else code == 400 || code == 401
+            val next = if (code == 200) o.session(t, before) else null
+            synchronized(this@Trackers) {
+                // Signed out, or a newer one arrived, while it was asked for; the role may have moved the connection too.
+                val at = (listOf(owner) + signins().keys).firstOrNull { held(it, t)?.access == before.access } ?: return@withContext held(owner, t)?.theirs()
+                if (refused) save(at, t, null, quiet = true) else if (next != null) save(at, t, next)
+            }
+            if (next == null) android.util.Log.w("HarborTV", "${t.label} renewal: HTTP $code")
+            next
+        }
+    }
+
+    private suspend fun askRenewal(t: Tracker, refresh: String): Pair<Int, JsonObject>? = when (t) {
+        Tracker.Trakt -> call("POST", "$TRAKT_AUTH/oauth/token", buildJsonObject {
             put("refresh_token", refresh); put("client_id", TRAKT_CLIENT_ID)
             put("redirect_uri", "urn:ietf:wg:oauth:2.0:oob"); put("grant_type", "refresh_token")
-        }
-        val (code, body) = call("POST", "$TRAKT_AUTH/oauth/token", request, emptyMap())
-        if (code == 400 || code == 401) { save(owner, Tracker.Trakt, null, quiet = true); return null }
-        if (code != 200) return null
-        return traktSession(body).copy(username = s.username).also { save(owner, Tracker.Trakt, it) }
+        }, emptyMap()).read()
+        Tracker.Simkl -> simklOauth("/oauth2/token", "grant_type" to "refresh_token", "refresh_token" to refresh)
+        Tracker.Mal -> if (malApp.isEmpty()) null else exchange("POST", MAL_TOKEN, malRefreshForm(malApp, refresh), mapOf("Accept" to "application/json")).read()
+        Tracker.AniList -> null
     }
+
+    /** The connection a token answer stands for, with what the `old` one had that it doesn't say again. */
+    private fun JsonObject.session(t: Tracker, old: TrackerSession?): TrackerSession? {
+        val from = num("created_at")?.takeIf { t == Tracker.Trakt }?.times(1000) ?: System.currentTimeMillis()
+        return TrackerSession(str("access_token") ?: return null, str("refresh_token") ?: old?.refresh, from + (num("expires_in") ?: 0) * 1000, old?.username, old?.userId)
+    }
+
+    private fun Pair<Int, String>.read(): Pair<Int, JsonObject> = first to (runCatching { Parser.parseToJsonElement(second).jsonObject }.getOrNull() ?: JsonObject(emptyMap()))
 
     /** A call as the profile's Simkl, renewing its week-long token when due or refused. */
     internal suspend fun simklPost(owner: String, s: TrackerSession, path: String, body: JsonObject): Int {
         suspend fun post(with: TrackerSession) = call("POST", simkl(path), body, simklHeaders(with)).first
-        val live = if (s.expiresAt - System.currentTimeMillis() < RENEW_MS) renewSimkl(owner, s) ?: s else s
+        val live = if (s.expiresAt - System.currentTimeMillis() < RENEW_MS) renew(owner, Tracker.Simkl, s) ?: s else s
         val code = post(live)
         if (code != 401) return code
-        return renewSimkl(owner, live)?.let { post(it) } ?: code
+        return renew(owner, Tracker.Simkl, live)?.let { post(it) } ?: code
     }
-
-    private val simklRenewing = Mutex()
-
-    /**
-     * A new access token on the same grant, which ends the one the Mac holds. If the stored
-     * token already differs from `s` (the Mac or another call renewed it), that one is used.
-     */
-    private suspend fun renewSimkl(owner: String, s: TrackerSession): TrackerSession? = simklRenewing.withLock {
-        val held = signins()[owner]?.get(Tracker.Simkl.key)?.v?.let { MacSession.decode(Tracker.Simkl, it) } ?: return null
-        if (held.access != s.access) return held
-        val refresh = held.refresh ?: return null
-        val (code, o) = simklOauth("/oauth2/token", "grant_type" to "refresh_token", "refresh_token" to refresh)
-        if (o.str("error") == "invalid_grant") { save(owner, Tracker.Simkl, null, quiet = true); return null }
-        if (code != 200) return null
-        simklSession(o, held).also { save(owner, Tracker.Simkl, it) }
-    }
-
-    private fun simklSession(o: JsonObject, held: TrackerSession? = null) = TrackerSession(
-        o.str("access_token")!!, o.str("refresh_token") ?: held?.refresh,
-        System.currentTimeMillis() + (o.num("expires_in") ?: 0) * 1000, held?.username,
-    )
 
     /** Simkl's sign-in calls: form-encoded, never with a token. */
     private suspend fun simklOauth(path: String, vararg fields: Pair<String, String>): Pair<Int, JsonObject> {
         val form = FormBody.Builder().add("client_id", SIMKL_CLIENT_ID)
         fields.forEach { (k, v) -> form.add(k, v) }
-        val (code, body) = exchange("POST", "$SIMKL_API$path", form.build(), mapOf("User-Agent" to "Harbor/$version"))
-        val o = runCatching { Parser.parseToJsonElement(body).jsonObject }.getOrNull()
-        return code to (o ?: JsonObject(emptyMap()))
-    }
-
-    private fun traktSession(body: String): TrackerSession {
-        val o = Parser.parseToJsonElement(body).jsonObject
-        val created = o.num("created_at") ?: (System.currentTimeMillis() / 1000)
-        return TrackerSession(o.str("access_token")!!, o.str("refresh_token"), (created + (o.num("expires_in") ?: 0)) * 1000)
+        return exchange("POST", "$SIMKL_API$path", form.build(), mapOf("User-Agent" to "Harbor/$version")).read()
     }
 
     private fun traktHeaders(s: TrackerSession) = mapOf(
@@ -677,6 +790,7 @@ class Trackers(
         private const val TRAKT_API = "https://api.trakt.tv"
         /** Sign-in calls only; everything else stays on the API host. */
         private const val TRAKT_AUTH = "https://auth.trakt.tv"
+        private const val MAL_TOKEN = "https://myanimelist.net/v1/oauth2/token"
         private const val SIMKL_API = "https://api.simkl.com"
         /** Simkl's token lasts 7 days and is renewed in its last one. */
         private const val RENEW_MS = 24L * 3600 * 1000

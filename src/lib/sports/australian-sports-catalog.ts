@@ -14,7 +14,7 @@ export const AUSTRALIAN_DB_LEAGUES: AustralianDbLeague[] = [
     labelEn: "AFLW",
     path: "5311",
     group: "aussie",
-    logo: "/sports/logos/league-aflw.png",
+    logo: "/sports/logos/league-aflw.webp",
     officialWebsite: "https://www.afl.com.au/aflw",
     coverage: "schedule",
   },
@@ -31,7 +31,7 @@ export type AustralianCompetitionGuide = {
 };
 
 const SANFL_LOGO = "/sports/logos/league-sanfl.svg";
-const WAFL_LOGO = "/sports/logos/league-wafl.png";
+const WAFL_LOGO = "/sports/logos/league-wafl.webp";
 
 /** Official competition sites without an ESPN/TheSportsDB schedule ID.
  * Keep these out of HUB_LEAGUES: they open the publisher's fixtures, not an empty feed.

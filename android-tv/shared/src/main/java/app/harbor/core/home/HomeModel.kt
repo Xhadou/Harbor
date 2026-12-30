@@ -49,7 +49,7 @@ data class ShelfRow(
     val isFolders: Boolean get() = type == FOLDERS
     val isTracked: Boolean get() = id.startsWith("trakt-") || id.startsWith("simkl-")
     /** What the profile chose itself. */
-    val isOwn: Boolean get() = isFolders || isTracked || id.startsWith("collection-") || addon == tr("Pinned") || LaterHome.isLater(id)
+    val isOwn: Boolean get() = isFolders || isTracked || id.startsWith("collection-") || id.startsWith("letterboxd-") || addon == tr("Pinned") || LaterHome.isLater(id)
 
     companion object { const val FOLDERS = "folders" }
 }

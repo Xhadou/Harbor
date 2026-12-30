@@ -50,12 +50,14 @@ import java.util.Locale
 internal fun DetailsPart(state: TitleState) {
     val desk = LocalTitles.current
     val scope = rememberCoroutineScope()
-    val facts by produceState<TitleFacts?>(null, state.meta.id, state.arrived) { value = desk.facts(state.meta) }
-    val awards by produceState(emptyList<TitleAward>(), state.meta.id, state.arrived) { value = desk.awards(state.meta) }
-    val comments = remember(state.meta.id, state.arrived) { if (desk.kid) null else desk.comments(scope, state.meta, null) }
+    val facts by produceState<TitleFacts?>(null, state.meta.id, state.loaded) { value = desk.facts(state.meta) }
+    val awards by produceState(emptyList<TitleAward>(), state.meta.id, state.loaded) { value = desk.awards(state.meta) }
+    val comments = remember(state.meta.id, state.loaded) { if (desk.kid) null else desk.comments(scope, state.meta, null) }
     val anime = rememberAnime(state)
     val places = rememberPlaces(state)
     val animeAwards = rememberAnimeAwards(state, anime)
+    val elsewhere by produceState(emptyList<ElsewhereTalk>(), state.meta.id, state.loaded) { if (state.loaded && !desk.kid) value = desk.talkElsewhere(scope, state.meta) }
+    var other by remember { mutableStateOf<ElsewhereTalk?>(null) }
     var talking by remember { mutableStateOf<CommentsModel?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(Theme.rows)) {
@@ -70,18 +72,22 @@ internal fun DetailsPart(state: TitleState) {
             }
             PlaceRows(places)
         }
-        if (comments != null) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (comments != null || elsewhere.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ShelfHead(tr("Comments"))
-            MoreRow(tr("Trakt Comments"), null, Modifier.padding(horizontal = Theme.inset)) { talking = comments }
+            if (comments != null) MoreRow(tr("Trakt Comments"), null, Modifier.padding(horizontal = Theme.inset)) { talking = comments }
+            elsewhere.forEach { t ->
+                MoreRow(if (t is ElsewhereTalk.Threads) tr("AniList Comments") else tr("Letterboxd Reviews"), null, Modifier.padding(horizontal = Theme.inset)) { other = t }
+            }
         }
         val f = facts
         val names = anime?.names(state.meta.name).orEmpty()
         if (f != null && (f.credits.isNotEmpty() || f.lines.isNotEmpty()) || names.isNotEmpty()) Facts(f, names)
-        if (!desk.kid && f == null && state.arrived && state.extras?.cast.orEmpty().all { it.id == null }) {
+        if (!desk.kid && f == null && state.loaded && state.extras?.cast.orEmpty().all { it.id == null }) {
             Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one."), Modifier.padding(horizontal = Theme.inset), Theme.inkSubtle, style = Type.footnote)
         }
     }
     CommentsSheet(talking) { talking = null }
+    ElsewhereTalkSheet(other, desk.flag("blurComments"), desk.flag("anilistBlurComments")) { other = null }
 }
 
 private fun count(n: Int, one: String, many: String) = if (n == 0) null else "$n ${Words.current.text(if (n == 1) one else many)}"

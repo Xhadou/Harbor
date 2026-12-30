@@ -1,7 +1,7 @@
 import { SoftDiv } from "@/components/soft-swap";
 import { ArrowRight, Check, Copy, ExternalLink, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import cfTokenTutorial from "@/assets/cf-token-tutorial.png";
+import cfTokenTutorial from "@/assets/cf-token-tutorial.webp";
 import cloudflareLogoPng from "@/assets/cloudflare.png";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";

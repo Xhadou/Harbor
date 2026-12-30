@@ -76,6 +76,8 @@ class TrackersModel(
     private val writeChoice: (LetterboxdChoice) -> Unit,
     val watchlist: Watchlist?,
     val wearing: Wearing?,
+    /** Signed out of by hand: nothing for it waits on. */
+    private val cut: (Tracker) -> Unit,
     /** Something was connected or cut: lists and rows are read again. */
     private val changed: () -> Unit,
 ) {
@@ -108,6 +110,7 @@ class TrackersModel(
         Question(tr("Disconnect"), tr(leaving), tr("Disconnect"), danger = true) {
             if (wearing?.wears?.invoke(t) == true) wearing.wear(t, false)
             trackers.disconnect(profile, t)
+            cut(t)
             touched()
         },
     )

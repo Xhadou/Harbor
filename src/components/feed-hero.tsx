@@ -2,7 +2,7 @@ import { useInProgress } from "@/hooks/use-in-progress";
 import { Star } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
 import { SaveIcon, SkipIcon, ThumbsDownIcon } from "@/components/icons/harbor-glyphs";
-import tideInfo from "@/assets/tide-info.png";
+import tideInfo from "@/assets/tide-info.webp";
 import type { FeedItem } from "@/lib/feed";
 import { useT } from "@/lib/i18n";
 import { HoverTooltip } from "@/components/hover-tooltip";

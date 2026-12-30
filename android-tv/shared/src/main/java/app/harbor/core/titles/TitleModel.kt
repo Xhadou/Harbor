@@ -32,6 +32,8 @@ data class TitleState(
     val refused: Boolean = false,
     /** The page has its episodes and what was watched of them. */
     val arrived: Boolean = false,
+    /** The details are there, a film's as well. */
+    val loaded: Boolean = false,
     val place: LibItem? = null,
     val watched: Set<String> = emptySet(),
     val filmWatched: Boolean = false,
@@ -78,7 +80,7 @@ class TitleModel(
         val m = attempt { source.meta(asked) }
         if (m == null) set { copy(failed = true) } else set { copy(meta = merged(m)) }
         refresh()
-        set { copy(arrived = !isMovie && m != null) }
+        set { copy(arrived = !isMovie && m != null, loaded = m != null) }
         val shown = now.meta
         val extras = attempt { source.extras(shown) }
         val related = extras?.related?.let { gate.allowed(it) }
@@ -104,7 +106,11 @@ class TitleModel(
     }
 
     private fun open() {
-        val opening = openingEpisode(now.meta.videos, now.watched, videoId, now.place, now.place, clock())
+        val partWay = now.place?.takeIf { (it.state?.timeOffset ?: 0) > 0 }
+        // Specials are only opened when one was asked for.
+        val special = videoId != null && now.meta.videos.any { it.id == videoId && it.season == 0 }
+        val listed = now.meta.videos.filter { it.season > 0 || special }.sortedWith(compareBy({ it.season }, { it.episode }))
+        val opening = openingEpisode(listed.ifEmpty { now.meta.videos }, now.watched, videoId, partWay, now.place, clock())
         set { copy(opening = opening, season = if (seasonPicked) season else opening?.episode?.season ?: seasons.firstOrNull() ?: 1) }
     }
 

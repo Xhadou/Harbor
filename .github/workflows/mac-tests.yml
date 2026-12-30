@@ -1,0 +1,51 @@
+name: Mac tests
+
+on:
+  push:
+    branches:
+      - mac-native
+    paths: &paths
+      - "macos/Harbor/**"
+      - "macos/HarborNative/**"
+      # Bundled files the tests read where they are kept.
+      - "public/avatars/**"
+      - "src/data/**"
+      - "src/lib/providers/tmdb/brand-index*.json"
+      - ".github/workflows/mac-tests.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: swift test
+    # The Xcode the app is written with.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      # Nothing listens there: no test may reach the deployed service or relay.
+      HARBOR_SERVICE_URL: http://127.0.0.1:9
+      HARBOR_RELAY_URL: ws://127.0.0.1:9
+      # More side by side, and tests that watch the clock miss their moment.
+      SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH: "4"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install libmpv
+        run: brew install mpv pkg-config
+
+      - name: HarborNative
+        run: swift test --package-path macos/HarborNative
+
+      # Without macos/scripts/build-engine.sh the tests of the Rust helpers are skipped.
+      - name: Harbor
+        if: ${{ !cancelled() }}
+        run: swift test --package-path macos/Harbor

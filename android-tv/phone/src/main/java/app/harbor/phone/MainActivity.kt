@@ -42,7 +42,7 @@ class MainActivity : HarborActivity() {
         // What the phone can decode decides which sources it is offered.
         Device.init(this)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
-                whileInFront(1_000) { if (model.screen is Screen.Play) model.watchedASecond() }
+        whileInFront(1_000) { if (model.screen is Screen.Play) model.watchedASecond() }
         whileInFront(30_000) { model.lookAgain() }
         val parts = kept.parts
         if (savedInstanceState == null) take(intent)
@@ -77,11 +77,19 @@ class MainActivity : HarborActivity() {
     }
 
     private fun take(intent: Intent?) {
+        if (signedIn(intent)) return
         val show = intent?.getStringExtra(ReminderTap.SHOW)
         val profile = intent?.getStringExtra(ReminderTap.PROFILE)
         // A tapped reminder is its profile's alone, and goes by its PIN and a child's age.
         if (show != null && profile != null) kept.parts.let { it.reminderDoor.tapped(show, profile, it.on) }
         else model.openLink(link(intent))
+    }
+
+    /** MyAnimeList's page is through and hands its code back. */
+    private fun signedIn(intent: Intent?): Boolean {
+        val to = intent?.data?.takeIf { it.scheme == "harbor-mac" && it.host == "mal" } ?: return false
+        kept.parts.mine?.trackers?.settings?.malCame(to.toString())
+        return true
     }
 
     /** `harbor://detail/movie/tt1`, as "Share" gives it out. */
