@@ -1,5 +1,6 @@
 package app.harbor.core.debrid
 
+import app.harbor.tv.text
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
@@ -68,6 +69,9 @@ class DebridHttp(client: OkHttpClient) {
     }
 
     internal companion object {
+        /** A whole library of files comes in one answer. */
+        const val MOST = 16L * 1024 * 1024
+
         fun mayLead(from: HttpUrl, to: HttpUrl) = to.isHttps || !from.isHttps
     }
 
@@ -78,8 +82,10 @@ class DebridHttp(client: OkHttpClient) {
 
             override fun onResponse(call: Call, response: Response) {
                 val read = try {
-                    response.use { it.code to it.body!!.bytes().decodeToString() }
+                    response.use { it.code to it.body!!.text(MOST) }
                 } catch (_: IOException) {
+                    return waiting.resumeWithException(DebridFailure("network-error"))
+                } catch (_: OutOfMemoryError) {
                     return waiting.resumeWithException(DebridFailure("network-error"))
                 }
                 waiting.resume(read)

@@ -7,6 +7,9 @@ import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.SocketPolicy
+import okio.Buffer
+import okio.GzipSink
+import okio.buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,6 +45,15 @@ class OkHttpHTTPTest {
             assertTrue("$e", e is Unreachable)
             assertFalse("secret" in e!!.stackTraceToString())
         }
+    }
+
+    /** Any addon may send one; packed it is small on the way and fills the memory here. */
+    @Test fun anAnswerWithoutEndIsNone() = runBlocking {
+        val long = Buffer().also { b -> GzipSink(b).buffer().use { out -> repeat(9) { out.write(ByteArray(1024 * 1024) { ' '.code.toByte() }) } } }
+        server.enqueue(MockResponse().setHeader("Content-Encoding", "gzip").setBody(long))
+        server.enqueue(MockResponse().setBody("{}"))
+        assertTrue(failure() is Unreachable)
+        assertEquals("{}", http.send(HTTPRequest(url)).text)
     }
 
     @Test fun leavingStopsTheRequest() = runBlocking {
