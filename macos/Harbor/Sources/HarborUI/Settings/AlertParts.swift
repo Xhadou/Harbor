@@ -20,7 +20,7 @@ extension SettingsCatalog {
                             rows: [toggle("webhooks.desktop", trKey("Desktop notifications")), toggle("webhooks.discord", trKey("Discord webhook URL")), toggle("webhooks.telegram", "Telegram")],
                             view: .made { AnyView(AlertWaysPart(model: $0, desk: $0.extras.alerts)) }),
             SettingsSection(title: trKey("What to send"), subtitle: trKey("Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it."), rows: [
-                source(.library, trKey("My library"), trKey("Episodes and movies from shows you've saved on Stremio.")),
+                source(.library, trKey("My library"), trKey("Episodes and movies from shows you've saved.")),
                 locked(source(.all, trKey("All upcoming"), trKey("Everything releasing in the current month from TMDB.")), trKey("Add a TMDB key first."), noTmdb),
                 locked(source(.trakt, trKey("My Trakt"), trKey("Upcoming episodes and movies from your Trakt watchlist.")), trKey("Connect Trakt first.")) { $0.browse?.lists.connected.contains(.trakt) != true },
                 source(.anticipated, trKey("Anticipated"), trKey("The most anticipated upcoming releases on Trakt. No login needed.")),

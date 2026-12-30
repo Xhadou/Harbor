@@ -836,13 +836,13 @@ public final class AppModel {
         }
     }
 
-    /// What Home is made of where no addon has a catalogue.
+    /// What Home is made of where no addon has a catalogue. Its rows are kept by this address.
     static let cinemeta = Addon(base: Stremio.cinemeta, name: "Cinemeta", resources: [], catalogs: [
         Catalog(type: "movie", id: "top", name: "Popular", genres: [], browsable: true),
         Catalog(type: "series", id: "top", name: "Popular", genres: [], browsable: true),
     ])
 
-    /// Each addon's browsable film and show catalogues, in the addons' order; Cinemeta's top lists
+    /// Each addon's browsable film and show catalogues, in the addons' order; Harbor's own top lists
     /// when none has any, so Home is never bare. `had`: rows that stand there; one that doesn't answer stays.
     /// `answered`: at least one did, where any was asked.
     private func catalogueRows(_ addons: [Addon], had: [ShelfRow] = []) async -> (rows: [ShelfRow], answered: Bool) {
@@ -881,7 +881,7 @@ public final class AppModel {
         askedRows = Set(kept.map(\.0))
         let lists = await withTaskGroup(of: (Int, [Meta]?).self) { group in
             var out = [[Meta]?](repeating: nil, count: wanted.count), rest = wanted.enumerated().makeIterator()
-            func ask() { if let (i, (a, c)) = rest.next() { group.addTask { (i, try? await client.catalog(a.base, type: c.type, id: c.id, name: c.name)) } } }
+            func ask() { if let (i, (a, c)) = rest.next() { group.addTask { (i, try? await a.id.isEmpty && a.base == Stremio.cinemeta ? client.titles(c.type, c.id) : client.catalog(a.base, type: c.type, id: c.id, name: c.name)) } } }
             // With every catalogue asked for there can be a great many.
             for _ in 0..<16 { ask() }
             for await (i, list) in group { out[i] = list; ask() }

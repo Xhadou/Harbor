@@ -708,8 +708,6 @@ const playback: Record<string, string> = {
   "Filmed in a theater with a handheld camera. Picture is shaky, faces look soft, you'll hear the crowd. Watch only if you can't wait. Quality is rough.":
     "手持摄像机在影院内拍摄。画面抖动，人脸模糊，还会听到观众的声音。实在等不及再看，画质很差。",
   "Handles P2P playback and transcoding for this machine.": "负责此设备的 P2P 播放和转码。",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "Harbor 至少需要一个流媒体源才能播放 {title}。请安装流媒体插件或在设置中添加 debrid 密钥。",
   "Harbor reads the speech in the audio, then slides the subtitle track until the two line up.":
     "Harbor 会识别音频中的语音，然后调整字幕轨，直到两者同步。",
   "Harbor tried {n} sources for {title} and none of them played. Usually that means a debrid key has expired, no stream addon is installed yet, or nothing has this title cached.":

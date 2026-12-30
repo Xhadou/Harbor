@@ -14,6 +14,7 @@ import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.player.PlaybackRequest
 import app.harbor.phone.usage.UsageDesk
 import app.harbor.tv.AddonManager
+import app.harbor.tv.DirectoryAddon
 import app.harbor.tv.Meta
 import app.harbor.tv.Stremio
 import java.net.URLEncoder
@@ -50,12 +51,12 @@ class AppSourceHost(private val mine: ProfileParts) : SourceHost() {
 
     override suspend fun meta(title: Meta): Meta? = model.titleMeta(all.addons, title.type, title.id, title.name)
     override suspend fun search(type: String, words: String): List<Meta> =
-        Stremio.catalog(Stremio.CINEMETA, type, "top/search=" + URLEncoder.encode(words, "UTF-8").replace("+", "%20"))
+        Stremio.titles(type, "top/search=" + URLEncoder.encode(words, "UTF-8").replace("+", "%20"))
 
     override fun change(field: String, value: JsonElement) = model.setSetting(field to value)
 
     override val addonsRefused: String? get() =
-        if (model.active?.shareWith == null) null else tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile.")
+        if (model.active?.shareWith == null) null else tr("Addons and their install links are restricted to the primary profile.")
 
     override suspend fun addSource(link: String): Added {
         val url = AddonManager.normalise(link) ?: return Added(false, tr("Paste a stremio:// link or an https://…/manifest.json URL."))
@@ -67,6 +68,8 @@ class AppSourceHost(private val mine: ProfileParts) : SourceHost() {
         val gives = Addon.of(found)?.givesStreams == true
         return Added(true, if (gives) null else tr("{name} was added, but it does not find streams. Add one that does.", "name" to AddonManager.nameOf(found)))
     }
+
+    override suspend fun offers(): List<DirectoryAddon> = model.addonDirectory.sources(model.addonDesk.all.mapNotNull(AddonManager::idOf).toSet())
 
     override var playing: String?
         get() = PhoneDownloads.get(all.context).playing

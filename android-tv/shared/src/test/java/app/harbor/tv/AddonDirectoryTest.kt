@@ -70,6 +70,46 @@ class AddonDirectoryTest {
         assertFalse(a.isNew(1_800_000_000_000))
     }
 
+    /** Twelve in the directory's order, of which some can't be a source for a film or a show. */
+    private fun offered() = object : Dispatcher() {
+        override fun dispatch(request: RecordedRequest): MockResponse {
+            fun one(i: Int, manifest: String) = """{"uuid":"u$i","slug":"a-$i","stars":${100 - i},"manifestUrl":"https://d$i.example/manifest.json","categories":[],"manifest":{"id":"d.$i","name":"Addon $i",$manifest}}"""
+            val streams = """"resources":["stream"],"types":["movie","series"]"""
+            val list = listOf(
+                one(1, streams), one(2, """"resources":["catalog","meta"],"types":["movie"]"""), one(3, """"resources":["stream"],"types":["tv"]"""),
+                one(4, """"resources":[{"name":"stream","types":["series"]}],"types":["series"],"behaviorHints":{"configurationRequired":true}"""),
+                one(5, """"resources":[{"name":"stream","types":["channel"]}],"types":["movie"]"""), one(6, """$streams,"behaviorHints":{"adult":true}"""),
+            ) + (7..12).map { one(it, streams) }
+            return if (down) MockResponse().setResponseCode(500) else MockResponse().setBody("""{"addons":[${list.joinToString(",")}],"pagination":{"hasNextPage":false}}""")
+        }
+    }
+
+    @Test fun offersTheBestStarredSourcesTheProfileHasnt(): Unit = runBlocking {
+        server.dispatcher = offered()
+        assertEquals(listOf("Addon 1", "Addon 4", "Addon 7", "Addon 8", "Addon 9", "Addon 10"), names(directory().sources(emptySet())))
+        assertEquals(listOf("Addon 4", "Addon 8", "Addon 9", "Addon 10", "Addon 11", "Addon 12"), names(directory().sources(setOf("d.1", "d.7"))))
+        down = true
+        assertEquals("Stremio's list has none that says it finds streams", emptyList<String>(), names(directory().sources(emptySet())))
+    }
+
+    @Test fun looksFurtherOnlyWhileThereAreTooFew(): Unit = runBlocking {
+        more = true
+        assertEquals(listOf("Addon 1", "Addon 2"), names(directory().sources(emptySet())))
+        assertEquals(3, server.requestCount)
+        assertEquals(listOf("Addon 1"), names(directory().sources(emptySet(), most = 1)))
+        assertEquals(4, server.requestCount)
+    }
+
+    @Test fun anInstalledAddonsKeyStaysOutOfItsOptionsPage(): Unit = runBlocking {
+        fun installed(url: String, id: String) = AddonManager.descriptor(url, Json.parseToJsonElement("""{"id":"$id","name":"Addon"}""").jsonObject)!!
+        assertEquals("https://d1.example/configure", directory().optionsPage(installed("https://d1.example/key=SECRET/manifest.json", "d.1")))
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest) = MockResponse().setBody("""{"addons":[${entry(1).replace("d1.example/manifest.json", "d1.example/stremio/one/manifest.json")}],"pagination":{"hasNextPage":false}}""")
+        }
+        assertEquals("under its path", "https://d1.example/stremio/one/configure", directory().optionsPage(installed("https://d1.example/stremio/one/SECRET/manifest.json", "d.1")))
+        assertEquals("somebody's own copy of it", "https://my.example/configure", directory().optionsPage(installed("https://my.example/stremio/one/SECRET/manifest.json", "d.1")))
+    }
+
     @Test fun asksAsTheReleasedAppDoes(): Unit = runBlocking {
         val d = directory()
         d.list(AddonDirectory.Order.New, page = 2, limit = 20, search = "a b", category = "live+tv")

@@ -26,13 +26,20 @@ export async function rankFile(env: Env, path: string): Promise<Response> {
 }
 
 /** The job sends lists a few at a time; an empty text removes a list. */
-export async function uploadRankings(request: Request, env: Env): Promise<Response> {
+export const uploadRankings = (request: Request, env: Env): Promise<Response> =>
+  store(request, env, NAME);
+
+/** The daily lists of films and shows (titles.ts), kept in the same table. */
+export const uploadTitles = (request: Request, env: Env): Promise<Response> =>
+  store(request, env, /^titles\/(movie|series)\/[A-Za-z-]{2,20}\/\d$/);
+
+async function store(request: Request, env: Env, name: RegExp): Promise<Response> {
   await adminOnly(request, env);
   const body = await readJson(request, MAX_BODY * 4);
   const entries = Object.entries((body.lists ?? {}) as Record<string, unknown>);
   if (entries.length === 0 || entries.length > MAX_UPLOAD) throw new HttpError(400, "validation");
   for (const [key, text] of entries) {
-    if (!NAME.test(key) || typeof text !== "string" || text.length > MAX_BODY)
+    if (!name.test(key) || typeof text !== "string" || text.length > MAX_BODY)
       throw new HttpError(400, "validation");
     if (text) {
       try {

@@ -615,8 +615,6 @@ const settings: Record<string, string> = {
   "Harbor {version} available": "Harbor {version} disponible",
   "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
     "Harbor intercepta los enlaces de instalación stremio:// para que el proceso de configuración e instalación permanezca dentro de la app.",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "Harbor intercepta los enlaces de instalación stremio:// para que el proceso de configuración e instalación permanezca dentro de la app. Cada instalación también se sincroniza con tu cuenta de Stremio, por lo que la app oficial sigue siendo el lugar principal de tu biblioteca.",
   "Harbor checks automatically every few hours.":
     "Harbor comprueba automáticamente cada pocas horas.",
   "Harbor checks harborcommunity.site for new versions and installs them in place.":
@@ -1772,8 +1770,6 @@ const settings: Record<string, string> = {
   "Your relay is live": "Tu servidor de retransmisión está activo",
   "Your relay URL": "URL de tu servidor de retransmisión",
   "Your streaming server address": "Dirección de tu servidor de streaming",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "Tu inicio de sesión de Stremio. La biblioteca, el progreso de reproducción y los complementos se sincronizan desde aquí.",
   "Your Trakt watchlist": "Tu lista de seguimiento de Trakt",
   "Zoom in": "Acercar",
   "Zoom out": "Alejar",

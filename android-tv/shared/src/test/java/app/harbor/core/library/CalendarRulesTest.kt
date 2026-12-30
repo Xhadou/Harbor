@@ -1,6 +1,8 @@
 package app.harbor.core.library
 
+import app.harbor.core.browse.Answer
 import app.harbor.tv.Meta
+import app.harbor.tv.TitleService
 import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
@@ -9,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CalendarRulesTest {
+    private val away = TitleService({ _, _, _ -> Answer(404, "") })
     private fun clock(zone: String) = BrowseClock({ 1_766_404_800_000L }, ZoneId.of(zone))
 
     @Test fun aBareDateIsTheSameEverywhereAndAMomentFallsOnItsDayHere() {
@@ -45,7 +48,7 @@ class CalendarRulesTest {
         for (zone in listOf("America/New_York", "Asia/Tokyo")) {
             val calendar = ReleaseCalendar(
                 CalendarOptions(), CustomCalendar(), TrackerCalendar(null, null), clock(zone),
-                fetch = { if ("/meta/series/tt1" in it) show else throw java.io.IOException("not here") }, post = { _, _ -> throw java.io.IOException("not here") },
+                fetch = { if ("/meta/series/tt1" in it) show else throw java.io.IOException("not here") }, post = { _, _ -> throw java.io.IOException("not here") }, titles = away,
             )
             val days = calendar.month(2025, 12, CalendarSource.library, saved).associate { it.number to it.date }
             assertEquals(zone, "2025-12-28", days["S01E01"])
@@ -57,7 +60,7 @@ class CalendarRulesTest {
     @Test fun aServicesListWithoutItsSignInAsksForThatAndNotForTheNetwork() = runTest {
         fun calendar() = ReleaseCalendar(
             CalendarOptions(), CustomCalendar(), TrackerCalendar(null, null), clock("UTC"),
-            fetch = { throw java.io.IOException("not here") }, post = { _, _ -> throw java.io.IOException("not here") },
+            fetch = { throw java.io.IOException("not here") }, post = { _, _ -> throw java.io.IOException("not here") }, titles = away,
         )
         for ((source, asks) in listOf(CalendarSource.trakt to true, CalendarSource.simkl to true, CalendarSource.all to false)) {
             val model = CalendarModel(this, calendar(), { ProfileLibrary() }, source, clock("UTC"))
@@ -72,7 +75,7 @@ class CalendarRulesTest {
         val calendar = ReleaseCalendar(
             CalendarOptions(), CustomCalendar(), TrackerCalendar(null, null), clock("UTC"),
             fetch = { if (on) """{"meta":{"id":"tt1","type":"series","name":"Show","videos":[]}}""" else throw java.io.IOException("not here") },
-            post = { _, _ -> throw java.io.IOException("not here") },
+            post = { _, _ -> throw java.io.IOException("not here") }, titles = away,
         )
         val saved = listOf(LibraryEntry(app.harbor.tv.LibItem(_id = "tt1", name = "Show", type = "series"), date = null, point = null))
         val model = CalendarModel(this, calendar, { ProfileLibrary(saved = saved) }, CalendarSource.library, clock("UTC"))

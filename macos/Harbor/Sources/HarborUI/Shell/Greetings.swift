@@ -111,7 +111,7 @@ private struct SetupCard: View {
     private var sources: [Addon] { model.addons.filter { $0.has("stream") } }
 
     var body: some View {
-        let next = step.forward(signedIn: signedIn, sources: sources.count), i = SetupStep.allCases.firstIndex(of: step) ?? 0
+        let next = step.forward(sources: sources.count), i = SetupStep.allCases.firstIndex(of: step) ?? 0
         VStack(spacing: 0) {
             ZStack(alignment: .topLeading) {
                 page.id(step).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: step == .done ? .leading : .topLeading)
@@ -130,7 +130,7 @@ private struct SetupCard: View {
             }
             .padding(.horizontal, 28).padding(.vertical, 20)
         }
-        .frame(width: 560, height: 440)
+        .frame(width: 560, height: 520)
         .background(Theme.surface, in: .rect(cornerRadius: 20))
         .shadow(color: .black.opacity(0.5), radius: 50, y: 24)
         .environment(\.settingsLeaveField, {})
@@ -162,16 +162,6 @@ private struct SetupCard: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
-        case .stremio:
-            VStack(alignment: .leading, spacing: 18) {
-                if signedIn {
-                    head(tr("You're in"), tr("Library and addons will sync in once you're past setup."))
-                    if let user = model.center.stremioUser { StremioWho(user: user) }
-                } else if let p = model.active {
-                    head(tr("Sign in to Stremio"), tr("Brings your library, Continue Watching and addons with you. You can skip this and sign in later from Settings."))
-                    StremioSignIn(model: model, profile: p)
-                }
-            }
         case .source:
             VStack(alignment: .leading, spacing: 18) {
                 let about = tr("Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.")
@@ -183,14 +173,18 @@ private struct SetupCard: View {
                     }
                 } else if sources.isEmpty {
                     head(tr("Add a streaming source"), "\(about) \(tr("You need one to play anything."))")
-                    HStack(spacing: 10) {
-                        SettingField(placeholder: "https://…/manifest.json", text: $link, width: 340, focus: $first, submit: add)
-                        Button(busy ? tr("Adding…") : tr("Add"), action: add).buttonStyle(.setting).disabled(busy || link.isEmpty)
+                    SourceOffers(desk: model.extras.addons)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(model.extras.addons.offers.isEmpty ? tr("Addon link") : tr("Or paste an addon's link")).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Theme.inkMuted)
+                        HStack(spacing: 10) {
+                            SettingField(placeholder: "https://…/manifest.json", text: $link, width: 260, focus: $first, submit: add)
+                            Button(busy ? tr("Adding…") : tr("Add"), action: add).buttonStyle(.setting).disabled(busy || link.isEmpty)
+                            Spacer(minLength: 0)
+                            Button(tr("Browse addons")) { desk.finish { model.goTo(.addons) } }.buttonStyle(.setting)
+                        }
+                        wrong
                     }
-                    wrong
-                    Text(signedIn ? tr("Your Stremio account has no streaming source yet. Paste the link from an addon's page; a stremio:// link works too.")
-                        : tr("Paste the link from an addon's page; a stremio:// link works too.")).font(.system(size: 12.5)).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
-                    Button(tr("Browse addons")) { desk.finish { model.goTo(.addons) } }.buttonStyle(.setting)
+                    Text(tr("Coming from Stremio? Bring your library and addons in from Settings.")).font(.system(size: 12.5)).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
                 } else {
                     head(tr("Streaming sources"), "\(about) \(tr("These are ready:"))")
                     ScrollView {
@@ -210,7 +204,6 @@ private struct SetupCard: View {
         case .done:
             VStack(alignment: .leading, spacing: 10) {
                 Text(tr("You're set.")).font(.system(size: 28, weight: .bold)).foregroundStyle(Theme.ink)
-                if signedIn { Text(tr("Signed in as {name}.", ["name": model.active?.name ?? ""])) }
                 Text(sources.isEmpty ? tr("No streaming source yet. Harbor will ask for one the first time you press Play.")
                     : sources.count == 1 ? tr("One streaming source is ready.") : tr("{n} streaming sources are ready.", ["n": sources.count]))
                 Text(tr("Subtitle languages, streaming services and the TMDB key are in Settings."))
@@ -238,31 +231,6 @@ private struct SetupCard: View {
             if added { link = "" }
             withAnimation(Motion.quick) { error = words }
         }
-    }
-}
-
-/// Whose Stremio account came in.
-private struct StremioWho: View {
-    let user: JSON.Object
-
-    var body: some View {
-        let address = user["email"]?.text ?? "", name = user["fullname"]?.text?.trimmingCharacters(in: .whitespaces) ?? ""
-        HStack(spacing: 12) {
-            ZStack {
-                Circle().fill(Theme.raised)
-                Text((name.isEmpty ? address : name).prefix(1).uppercased()).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink)
-                if let picture = user["avatar"]?.text, picture.hasPrefix("http") { RemoteImage(picture, width: 40, height: 40).clipShape(Circle()) }
-            }
-            .frame(width: 40, height: 40)
-            VStack(alignment: .leading, spacing: 2) {
-                if !name.isEmpty { Text(name).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1) }
-                if !address.isEmpty { Text(address).font(.system(size: 12.5)).foregroundStyle(Theme.inkSubtle).lineLimit(1) }
-            }
-            Spacer(minLength: 0)
-            Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.inkMuted)
-        }
-        .padding(.horizontal, 16).padding(.vertical, 12).background(Theme.elevated, in: .rect(cornerRadius: 14))
-        .accessibilityElement(children: .combine)
     }
 }
 

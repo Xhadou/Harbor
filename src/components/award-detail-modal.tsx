@@ -1,5 +1,6 @@
 import { SoftDiv } from "@/components/soft-swap";
 import { addonOnlyMetadata } from "@/lib/metadata-policy";
+import { titleList } from "@/lib/title-service";
 import { ExternalLink, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -296,7 +297,6 @@ function AwardRow({
   );
 }
 
-const CINEMETA = "https://v3-cinemeta.strem.io";
 const workCache = new Map<string, Meta | null>();
 const workInflight = new Map<string, Promise<Meta | null>>();
 
@@ -337,12 +337,7 @@ async function cinemetaSearch(
   const want = normMatch(title);
   for (const type of order) {
     try {
-      const res = await fetch(
-        `${CINEMETA}/catalog/${type}/top/search=${encodeURIComponent(title)}.json`,
-      );
-      if (!res.ok) continue;
-      const json = await res.json();
-      const metas: Meta[] = json?.metas ?? [];
+      const metas = await titleList(type, { search: title });
       if (!metas.length) continue;
       const exact = pickByYear(metas, year);
       if (exact && normMatch(exact.name) === want) return { ...exact, type };

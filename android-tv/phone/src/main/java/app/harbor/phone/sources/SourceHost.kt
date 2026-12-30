@@ -6,6 +6,7 @@ import app.harbor.core.downloads.DownloadCenter
 import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.picker.Addon
 import app.harbor.phone.player.PlaybackRequest
+import app.harbor.tv.DirectoryAddon
 import app.harbor.tv.Meta
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -43,6 +44,8 @@ open class SourceHost {
     /** Installs the addon at `link`, however it was written. What to say: why it wasn't, or that it finds no streams. */
     open suspend fun addSource(link: String): Added = Added(false, null)
     data class Added(val added: Boolean, val words: String?)
+    /** Addons that find sources, for a profile that has none; empty where there is nobody to ask for them. */
+    open suspend fun offers(): List<DirectoryAddon> = emptyList()
     /** Why this profile may not add an addon; null where it may. */
     open val addonsRefused: String? get() = null
     open fun switchProfile() {}

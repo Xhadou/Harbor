@@ -4,6 +4,8 @@ export interface Env {
   TOKEN_KEY: string;
   /** Harbor's TheTVDB project key (`wrangler secret put TVDB_KEY`). */
   TVDB_KEY: string;
+  /** Harbor's TMDB key (`wrangler secret put TMDB_KEY`); without it search and details answer 503. */
+  TMDB_KEY?: string;
   /** Harbor's Simkl app id; public, and the same one the apps sign in with. */
   SIMKL_CLIENT_ID: string;
   /** Lets the weekly refresh upload IMDb ratings; only the scheduled job knows it. */
@@ -21,6 +23,7 @@ export interface Env {
   IMDB_LIMIT?: RateLimit;
   SIMKL_LIMIT?: RateLimit;
   RANK_LIMIT?: RateLimit;
+  TITLE_LIMIT?: RateLimit;
 }
 
 export const CORS = {

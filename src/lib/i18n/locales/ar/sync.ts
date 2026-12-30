@@ -117,10 +117,6 @@ const sync: Record<string, string> = {
   "Every collection": "كل المجموعات",
 
   "Sign in to": "سجّل الدخول إلى",
-  "Sign in to filter by your library": "سجّل الدخول للتصفية حسب مكتبتك",
-  "Sign in to see your library calendar": "سجّل الدخول لرؤية تقويم مكتبتك",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "سجّل الدخول إلى Stremio أو اربط Trakt لرؤية ما كنت تشاهده هنا.",
   "Open Stremio registration": "فتح تسجيل Stremio",
   "to bring in your library.": "لجلب مكتبتك.",
 

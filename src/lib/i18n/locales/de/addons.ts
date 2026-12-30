@@ -64,8 +64,6 @@ const addons: Record<string, string> = {
   "Search addons": "Add-ons durchsuchen",
   "See all ({n})": "Alle anzeigen ({n})",
   "Show full documentation": "Vollständige Dokumentation anzeigen",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "Melde dich bei Stremio an, um die mit deinem Konto synchronisierten Add-ons zu verwalten.",
   "Something unexpected went wrong. Nothing may have been written. Retry to re-check.":
     "Etwas Unerwartetes ist schiefgelaufen. Möglicherweise wurde nichts gespeichert. Wiederhole den Vorgang zur erneuten Prüfung.",
   "Sports & live TV": "Sport & Live-TV",

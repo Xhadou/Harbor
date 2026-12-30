@@ -470,7 +470,6 @@ const catalog03: Record<string, string> = {
   "Don't ask again": "다시 묻지 않기",
   "Don't ask me again": "다시 묻지 않기",
   "Don't have an account?": "계정이 없으신가요?",
-  "Don't have an account? Create one →": "계정이 없으신가요? 만들기 →",
   "Donating to Harbor": "Harbor에 기부하기",
   Done: "완료",
   "Done editing": "편집 완료",

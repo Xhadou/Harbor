@@ -153,11 +153,11 @@ const catalog07: Record<string, string> = {
   "Rising Stars": "Stelle emergenti",
   "Rising star": "Stella emergente",
   "Rising · +{n} star in 24h": "In ascesa · +{n} stella in 24 h",
-  "Rising · +{n} star in 24h#few": "In ascesa · +{n} stella in 24 h#few",
-  "Rising · +{n} star in 24h#one": "In ascesa · +{n} stella in 24 h#one",
+  "Rising · +{n} star in 24h#few": "In ascesa · +{n} stella in 24 h",
+  "Rising · +{n} star in 24h#one": "In ascesa · +{n} stella in 24 h",
   "Rising · +{n} stars in 24h": "In ascesa · +{n} stelle in 24 h",
-  "Rising · +{n} stars in 24h#few": "In ascesa · +{n} stelle in 24 h#few",
-  "Rising · +{n} stars in 24h#one": "In ascesa · +{n} stelle in 24 h#one",
+  "Rising · +{n} stars in 24h#few": "In ascesa · +{n} stelle in 24 h",
+  "Rising · +{n} stars in 24h#one": "In ascesa · +{n} stelle in 24 h",
   "Roku changed its OS to block the built-in Media Player from accepting video from other apps. Media Assistant is a free channel built to take over that job. One-time install on your Roku and casting works.":
     "Roku ha modificato il suo sistema operativo per impedire al Media Player integrato di accettare video da altre app. Media Assistant è un canale gratuito creato per svolgere questa funzione. Installalo una sola volta sul tuo Roku e la trasmissione funzionerà.",
   Roles: "Ruoli",
@@ -439,17 +439,17 @@ const catalog07: Record<string, string> = {
   "Search your library": "Cerca nella tua raccolta",
   "Search {name}": "Cerca {name}",
   "Search {n} EPG channels": "Cerca in {n} canali EPG",
-  "Search {n} EPG channels#few": "Cerca in {n} canali EPG#few",
-  "Search {n} EPG channels#one": "Cerca in {n} canale EPG#one",
+  "Search {n} EPG channels#few": "Cerca in {n} canali EPG",
+  "Search {n} EPG channels#one": "Cerca in {n} canale EPG",
   "Search {n} channels": "Cerca in {n} canali",
-  "Search {n} channels#few": "Cerca in {n} canali#few",
-  "Search {n} channels#one": "Cerca in {n} canale#one",
+  "Search {n} channels#few": "Cerca in {n} canali",
+  "Search {n} channels#one": "Cerca in {n} canale",
   "Search {n} favorite": "Cerca in {n} preferito",
-  "Search {n} favorite#few": "Cerca in {n} preferiti#few",
-  "Search {n} favorite#one": "Cerca in {n} preferito#one",
+  "Search {n} favorite#few": "Cerca in {n} preferiti",
+  "Search {n} favorite#one": "Cerca in {n} preferito",
   "Search {n} favorites": "Cerca in {n} preferiti",
-  "Search {n} favorites#few": "Cerca in {n} preferiti#few",
-  "Search {n} favorites#one": "Cerca in {n} preferito#one",
+  "Search {n} favorites#few": "Cerca in {n} preferiti",
+  "Search {n} favorites#one": "Cerca in {n} preferito",
   "Searches and streams directly off Easynews. No debrid needed. Just your Easynews login.":
     "Cerca e riproduce in streaming direttamente da Easynews. Non serve un servizio debrid, bastano le credenziali Easynews.",
   "Searches when you stop typing": "Avvia la ricerca quando smetti di digitare",
@@ -458,8 +458,8 @@ const catalog07: Record<string, string> = {
   "Searching sources…": "Ricerca nelle fonti…",
   "Searching titles…": "Ricerca dei titoli…",
   "Searching {count} sources…": "Ricerca in {count} fonti…",
-  "Searching {count} sources…#few": "Ricerca in {count} fonti…#few",
-  "Searching {count} sources…#one": "Ricerca in {count} fonte…#one",
+  "Searching {count} sources…#few": "Ricerca in {count} fonti…",
+  "Searching {count} sources…#one": "Ricerca in {count} fonte…",
   "Searching...": "Ricerca in corso...",
   "Searching…": "Ricerca in corso…",
   Season: "Stagione",
@@ -853,11 +853,11 @@ const catalog07: Record<string, string> = {
   "Show {label}": "Mostra {label}",
   "Show {langs} only": "Mostra solo {langs}",
   "Show {n} more addons": "Mostra altri {n} Add-on",
-  "Show {n} more addons#few": "Mostra altri {n} Add-on#few",
-  "Show {n} more addons#one": "Mostra un altro {n} Add-on#one",
+  "Show {n} more addons#few": "Mostra altri {n} Add-on",
+  "Show {n} more addons#one": "Mostra un altro {n} Add-on",
   "Show {n} more reviews": "Mostra altre {n} recensioni",
-  "Show {n} more reviews#few": "Mostra altre {n} recensioni#few",
-  "Show {n} more reviews#one": "Mostra un'altra recensione ({n})#one",
+  "Show {n} more reviews#few": "Mostra altre {n} recensioni",
+  "Show {n} more reviews#one": "Mostra un'altra recensione ({n})",
   Showcase: "Vetrina",
   "Showing all sources.": "Sono mostrate tutte le fonti.",
   "Showing first {n1} of {n2} channels. Use search or a category to narrow down.":
@@ -899,8 +899,6 @@ const catalog07: Record<string, string> = {
   "Sign in to": "Accedi a",
   "Sign in to Harbor": "Accedi a Harbor",
   "Sign in to Stremio": "Accedi a Stremio",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "Accedi prima a Stremio, così Harbor saprà quale Lista sincronizzare.",
   "Sign in to Stremio first.": "Accedi prima a Stremio.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "Accedi prima a Stremio. La riparazione analizza solo la Libreria del profilo attivo.",
@@ -908,19 +906,7 @@ const catalog07: Record<string, string> = {
     "Accedi prima a Stremio. Verrà analizzata la Libreria del profilo attivo.",
   "Sign in to Stremio first. Your installed addons sync from there.":
     "Accedi prima a Stremio. Gli Add-on installati vengono sincronizzati da lì.",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "Accedi a Stremio o collega Trakt nelle Impostazioni per vedere cosa hai guardato.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "Accedi a Stremio o collega Trakt nelle Impostazioni per vedere qui la tua Libreria.",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "Accedi a Stremio o collega Trakt per vedere qui cosa hai guardato.",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "Accedi a Stremio per organizzare gli Add-on sincronizzati con il tuo account.",
-  "Sign in to filter by your library": "Accedi per filtrare in base alla tua Libreria",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "Accedi per replicare Continua a guardare, la tua Lista e gli Add-on che hai già selezionato. È facoltativo: Harbor funziona appieno anche senza accedere.",
   "Sign in to pick up where you left off.": "Accedi per riprendere da dove avevi interrotto.",
-  "Sign in to see your library calendar": "Accedi per vedere il calendario della tua Libreria",
   "Sign in to sync your addons across devices":
     "Accedi per sincronizzare gli Add-on tra i dispositivi",
   "Sign in to sync your library, watch progress, and addons.":

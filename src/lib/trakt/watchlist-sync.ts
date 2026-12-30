@@ -1,5 +1,6 @@
 import { saveStremioBookmark } from "@/lib/stremio";
 import { recordLibraryOwnership } from "@/lib/profile-library";
+import { addToWatchlist, watchlistHas } from "@/lib/watchlist";
 import { traktRequest } from "./client";
 import { fetchWatchlist } from "./watchlist";
 import type { TraktIds, TraktItem } from "./types";
@@ -101,8 +102,9 @@ export function fetchTraktWatchlist(): Promise<TraktItem[]> {
   return fetchWatchlist();
 }
 
+/** Without a Stremio login the titles go to the watchlist Harbor keeps itself. */
 export async function runImport(
-  authKey: string,
+  authKey: string | null,
   items: TraktItem[],
   onProgress?: (done: number, total: number) => void,
 ): Promise<{ total: number; added: number }> {
@@ -112,11 +114,11 @@ export async function runImport(
     const id = traktItemToStremioId(it);
     if (id) {
       try {
-        recordLibraryOwnership([id], true);
-        await saveStremioBookmark(authKey, id, {
-          type: it.type === "show" ? "series" : "movie",
-          name: it.title,
-        });
+        const type = it.type === "show" ? "series" : "movie";
+        if (authKey) {
+          recordLibraryOwnership([id], true);
+          await saveStremioBookmark(authKey, id, { type, name: it.title });
+        } else if (!watchlistHas(id)) addToWatchlist({ id, type, name: it.title });
         added++;
       } catch {
         /* keep going; one failed item shouldn't abort the import */

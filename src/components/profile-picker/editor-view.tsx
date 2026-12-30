@@ -1048,7 +1048,7 @@ export function EditorView({
 
         {showAdvanced && !draftKid && !isNuvio && canShare && primary && (
           <div className="flex flex-col gap-1.5">
-            <span className={PANEL_SECTION_LABEL}>{t("Stremio account")}</span>
+            <span className={PANEL_SECTION_LABEL}>{t("Addons")}</span>
             <div className="flex flex-col gap-1.5">
               {sharesOther && (
                 <ShareOption
@@ -1056,7 +1056,7 @@ export function EditorView({
                   onClick={() => setConfirmingShare(false)}
                   icon={<Link2 size={14} strokeWidth={2.2} />}
                   title={t("Share with {name}", { name: sharesOther.name })}
-                  sub={t("Using {name}'s Stremio account.", { name: sharesOther.name })}
+                  sub={t("Using {name}'s addons.", { name: sharesOther.name })}
                 />
               )}
               <ShareOption
@@ -1071,7 +1071,9 @@ export function EditorView({
                 }}
                 icon={<Link2 size={14} strokeWidth={2.2} />}
                 title={t("Share with {name}", { name: primary.name })}
-                sub={t("Use the primary profile's Stremio library, watchlist, and addons.")}
+                sub={t(
+                  "The same addons as the primary profile, and its Stremio account if it has one.",
+                )}
               />
               <ShareOption
                 active={shareWith === null}
@@ -1081,8 +1083,8 @@ export function EditorView({
                   resetImportChoice();
                 }}
                 icon={<UserIcon size={14} strokeWidth={2.2} />}
-                title={t("Use a separate Stremio account")}
-                sub={t("Sign in from the sidebar after saving. Library and addons stay separate.")}
+                title={t("Use its own addons")}
+                sub={t("This profile's addons are set up by themselves.")}
               />
               {confirmingShare && (
                 <SoftDiv

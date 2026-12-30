@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { pluralForm } from "../src/lib/i18n/translate.ts";
 
 test("russian plural categories follow the last-digit rule", () => {
@@ -121,4 +122,27 @@ test("the ru catalog ships variants and they actually differ", async () => {
     .find((base) => ru[`${base}#one`] && ru[`${base}#few`] && ru[`${base}#one`] !== ru[base]);
   assert.ok(sample, "no key has a distinct one/few/many set");
   assert.notEqual(ru[`${sample}#one`], ru[sample], "one and many should differ");
+});
+
+// The files are read one by one: in the joined catalog a later file hides the same key of an earlier one.
+test("no catalog value ends in a plural marker, which belongs to the key", async () => {
+  const locales = new URL("../src/lib/i18n/locales/", import.meta.url);
+  const files = readdirSync(locales, { recursive: true, encoding: "utf8" }).filter((file) =>
+    file.endsWith(".ts"),
+  );
+  let values = 0;
+  const marked: string[] = [];
+  for (const file of files) {
+    const catalog: Record<string, string> = (await import(new URL(file, locales).href)).default;
+    for (const [key, value] of Object.entries(catalog)) {
+      values += 1;
+      if (VARIANT_SUFFIX.test(value)) marked.push(`${file}: ${key}`);
+    }
+  }
+  assert.ok(values > 10_000, `expected the catalogs, found ${values} values`);
+  assert.equal(
+    marked.length,
+    0,
+    `${marked.length} marked, first: ${marked.slice(0, 5).join("; ")}`,
+  );
 });

@@ -3,7 +3,7 @@ import { addonOnlyMetadata } from "./metadata-policy";
 import { readMetadataAddonOrder } from "./metadata-addons";
 import { onMediaCacheClear, mediaCacheGeneration, MEDIA_TTL } from "@/lib/media-cache";
 import { registerCache } from "@/lib/memory-profiler";
-import { safeFetch as fetch } from "@/lib/safe-fetch";
+import { titleMeta } from "@/lib/title-service";
 import type { Meta } from "./cinemeta";
 import type { PlayEpisode } from "./view";
 import {
@@ -666,10 +666,9 @@ async function loadCinemetaEpisodes(id: string, tmdbKey?: string): Promise<PlayE
     readAuthKey(),
   ]);
   if (cinemetaListCache.has(cacheKey)) return cinemetaListCache.get(cacheKey)!;
-  const res = await fetch(`https://v3-cinemeta.strem.io/meta/series/${cleanId}.json`);
-  if (!res.ok) return null;
-  const json = await res.json();
-  const raw = (json?.meta?.videos ?? []) as Array<{
+  const { meta, settled } = await titleMeta("series", cleanId);
+  if (!meta && !settled) return null;
+  const raw = (meta?.videos ?? []) as Array<{
     season?: number;
     episode?: number;
     number?: number;

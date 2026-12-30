@@ -34,7 +34,6 @@ const core: Record<string, string> = {
   "profile.editThis": "编辑此个人资料",
   "profile.new": "新建个人资料",
   "profile.signOut": "退出 Stremio",
-  "profile.signIn": "登录 Stremio",
   "profile.switch": "切换个人资料",
   "profile.primary": "主个人资料",
   "profile.signedIn": "已登录 Stremio",

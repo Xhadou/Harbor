@@ -51,6 +51,6 @@ import Testing
         #expect(tips.setUp && tips.told(.tmdb) && !tips.told(.playMode))
         tips.resetTips()
         #expect(tips.setUp && !tips.told(.tmdb) && s.string(Tips.key)?.contains(#""other":1"#) == true)
-        #expect(SetupStep.stremio.forward(signedIn: false, sources: 0) == .skip && SetupStep.source.forward(signedIn: false, sources: 1) == .go && SetupStep.done.forward(signedIn: true, sources: 0) == .finish)
+        #expect(SetupStep.allCases == [.language, .source, .done] && SetupStep.source.forward(sources: 0) == .skip && SetupStep.source.forward(sources: 1) == .go && SetupStep.done.forward(sources: 0) == .finish)
     }
 }

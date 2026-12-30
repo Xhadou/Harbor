@@ -73,7 +73,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "Tra gli episodi sulla TV",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "Porta la tua lista anime in Harbor e aggiorna gli episodi visti mentre guardi. I progressi esistenti vengono mantenuti.",
-  "Bringing your Stremio library?": "Vuoi portare la tua libreria Stremio?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "Sfoglia per arco narrativo le serie supportate, come One Piece. Richiede una chiave TMDB.",
   "Browse pages": "Sfoglia le pagine",
@@ -159,8 +158,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "Colora il tuo nome, il cursore in Guarda insieme e l’anello intorno al tuo avatar.",
   "Confirm clearing {name}": "Conferma la cancellazione di {name}",
-  "Connect Stremio to bring in your library and addons.":
-    "Collega Stremio per importare libreria e componenti aggiuntivi.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "Collega il tuo account MyAnimeList per sincronizzare i progressi e sfogliare la tua lista.",
   "Connect {service}": "Collega {service}",
@@ -382,7 +379,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "Sulla tua rete locale",
   "On-screen controls": "Controlli su schermo",
   "Open Harbor account": "Apri account Harbor",
-  "Open Stremio settings": "Apri impostazioni Stremio",
   "Open on YouTube": "Apri su YouTube",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "Apri il cast mentre guardi e tocca una persona per la biografia e gli altri titoli. Puoi anche attivare il riconoscimento facciale sul dispositivo per mostrare chi è sullo schermo. Disattivato per impostazione predefinita.",

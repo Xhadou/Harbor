@@ -56,7 +56,7 @@ final class DiscordDesk {
         case .service(let s): return .init("Browsing \(s.name)")
         case .profile, .editProfile: return .init("Browsing their library")
         case .stats, .group, .groupList: return .init("Browsing their library")
-        case .addon, .addonOrder: return .init("Browsing the addon store", state: "Stremio addons")
+        case .addon, .addonOrder: return .init("Browsing the addon store", state: "Addons")
         case .sports: return .home
         case nil: break
         }
@@ -69,7 +69,7 @@ final class DiscordDesk {
         case .live: live
         case .library, .collections, .downloads, .vod: .init("Browsing their library")
         case .calendar: .init("Checking the calendar")
-        case .addons: .init("Browsing the addon store", state: "Stremio addons")
+        case .addons: .init("Browsing the addon store", state: "Addons")
         }
     }
 

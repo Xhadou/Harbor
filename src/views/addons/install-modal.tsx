@@ -12,6 +12,7 @@ import {
 import { openInstallerViewport } from "@/components/installer-viewport";
 import { isWeb } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
+import { readActiveStremioAuthKey } from "@/lib/auth";
 import type { Addon } from "@/lib/addons";
 
 type Mode =
@@ -120,7 +121,7 @@ export function AddonInstallModal({
           resolved.matchKind === "fresh" ? t("Saving to library") : t("Swapping configuration"),
         done: false,
       },
-      { label: t("Syncing to Stremio"), done: false },
+      ...(readActiveStremioAuthKey() ? [{ label: t("Syncing to Stremio"), done: false }] : []),
     ];
     setInstallStage(stages);
     await new Promise((r) => setTimeout(r, 220));

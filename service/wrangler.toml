@@ -2,6 +2,12 @@ name = "harbor-service"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+# Cloudflare keeps answers by their Cache-Control, also on workers.dev, where the Cache API does
+# nothing. So every answer has to have one: "no-store" (json() in src/util.ts) unless it is the same
+# for everybody.
+[cache]
+enabled = true
+
 # Kept seven days, only what src/log.ts writes. Invocation logs stay off: they hold each request's
 # address, with the usernames and ids in it, and the sender's IP address. Traces hold it too.
 [observability]
@@ -55,3 +61,10 @@ simple = { limit = 240, period = 60 }
 name = "RANK_LIMIT"
 namespace_id = "7304"
 simple = { limit = 60, period = 60 }
+
+# Home without a TMDB key asks for about 25 lists, a page of the grid or a search for two, a title
+# for one. The pictures behind it are for the ones metahub lacks.
+[[ratelimits]]
+name = "TITLE_LIMIT"
+namespace_id = "7305"
+simple = { limit = 300, period = 60 }

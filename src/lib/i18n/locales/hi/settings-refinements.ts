@@ -72,7 +72,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "टीवी पर एपिसोड के बीच",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "अपनी एनीमे सूची Harbor में लाएँ और देखते समय एपिसोड की गिनती अपडेट करें। मौजूदा प्रगति बनी रहती है।",
-  "Bringing your Stremio library?": "अपनी Stremio लाइब्रेरी ला रहे हैं?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "One Piece जैसे समर्थित शो को कहानी के खंड के अनुसार ब्राउज़ करें। TMDB कुंजी आवश्यक है।",
   "Browse pages": "पृष्ठ ब्राउज़ करें",
@@ -154,8 +153,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "आपके नाम, साथ में देखें में आपके कर्सर और आपके अवतार के चारों ओर के घेरे का रंग बदलता है।",
   "Confirm clearing {name}": "{name} साफ़ करने की पुष्टि करें",
-  "Connect Stremio to bring in your library and addons.":
-    "अपनी लाइब्रेरी और ऐडऑन लाने के लिए Stremio से कनेक्ट करें।",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "अपनी देखने की प्रगति सिंक करने और सूची ब्राउज़ करने के लिए MyAnimeList खाता जोड़ें।",
   "Connect {service}": "{service} से कनेक्ट करें",
@@ -374,7 +371,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "आपके स्थानीय नेटवर्क पर",
   "On-screen controls": "स्क्रीन पर कंट्रोल",
   "Open Harbor account": "Harbor खाता खोलें",
-  "Open Stremio settings": "Stremio सेटिंग खोलें",
   "Open on YouTube": "YouTube पर खोलें",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "देखते समय कलाकारों की सूची खोलें और किसी को चुनकर उनका परिचय व दूसरे शीर्षक देखें। स्क्रीन पर कौन है, यह दिखाने के लिए डिवाइस पर चेहरा मिलान भी चालू कर सकते हैं। डिफ़ॉल्ट रूप से बंद है।",

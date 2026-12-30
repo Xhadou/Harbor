@@ -262,8 +262,6 @@ const catalogMO: Record<string, string> = {
   Muted: "म्यूट किया गया",
   My: "मेरा",
   "My Library": "मेरी लाइब्रेरी",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "मेरी लाइब्रेरी में आपके Stremio पर सेव किए गए शो के आने वाले एपिसोड दिखते हैं। इसे कनेक्ट करने के लिए साइन इन करें।",
   "My List": "मेरी सूची",
   "My Lists": "मेरी सूचियाँ",
   "My Simkl": "मेरा Simkl",
@@ -660,8 +658,6 @@ const catalogMO: Record<string, string> = {
   "Not set": "सेट नहीं है",
   "Not share their confidential info": "उनकी गोपनीय जानकारी साझा न करें",
   "Not signed in": "साइन इन नहीं है",
-  "Not signed in to Stremio. Your library stays local.":
-    "Stremio में साइन इन नहीं है। आपकी लाइब्रेरी लोकल ही रहती है।",
   "Not sure which? Load page 2 of the site in a browser and watch what changes in the address bar.":
     "पता नहीं कौन-सा है? साइट का पेज 2 ब्राउज़र में खोलें और देखें कि एड्रेस बार में क्या बदलता है।",
   "Not the one? Search every source again": "यह वाला नहीं है? सभी स्रोतों में फिर से खोजें",
@@ -724,9 +720,9 @@ const catalogMO: Record<string, string> = {
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "भेजने के लिए कुछ नहीं है। वॉचलिस्ट के सभी {n} आइटम ऐनिमे हैं, जिन्हें Trakt ट्रैक नहीं कर सकता।",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#few":
-    "भेजने के लिए कुछ नहीं है। वॉचलिस्ट के सभी {n} आइटम ऐनिमे हैं, जिन्हें Trakt ट्रैक नहीं कर सकता।#few",
+    "भेजने के लिए कुछ नहीं है। वॉचलिस्ट के सभी {n} आइटम ऐनिमे हैं, जिन्हें Trakt ट्रैक नहीं कर सकता।",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#one":
-    "भेजने के लिए कुछ नहीं है। वॉचलिस्ट का {n} आइटम ऐनिमे है, जिसे Trakt ट्रैक नहीं कर सकता।#one",
+    "भेजने के लिए कुछ नहीं है। वॉचलिस्ट का {n} आइटम ऐनिमे है, जिसे Trakt ट्रैक नहीं कर सकता।",
   "Nothing to set up": "सेट अप करने के लिए कुछ नहीं है",
   "Nothing to show for this person.": "इस व्यक्ति के लिए दिखाने को कुछ नहीं है।",
   "Nothing to show here right now.": "अभी यहाँ दिखाने के लिए कुछ नहीं है।",

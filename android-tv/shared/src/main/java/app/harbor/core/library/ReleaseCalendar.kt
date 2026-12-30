@@ -6,6 +6,7 @@ import app.harbor.core.base.trKey
 import app.harbor.tv.HttpError
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
+import app.harbor.tv.TitleService
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
@@ -166,6 +167,7 @@ class ReleaseCalendar(
     private val fetch: suspend (String) -> String = Net::get,
     private val post: suspend (String, String) -> String = Net::post,
     private val allowed: suspend (id: String, type: String) -> Boolean = { _, _ -> true },
+    private val titles: TitleService = TitleService.shared,
 ) {
     /** A saved title whose dates are looked up. `temp`: only watched, never put in the library. */
     data class Saved(val id: String, val movie: Boolean, val name: String, val mtime: Long, val temp: Boolean) {
@@ -318,9 +320,9 @@ class ReleaseCalendar(
         return Show(titles.jAt("en").jFull() ?: titles.jAt("x-jat").jFull() ?: "", poster, true, episodes, also)
     }
 
-    /** A title's own document, whole; nil when Cinemeta has none. */
+    /** A title's own document, whole; null when nobody has one. */
     private suspend fun whole(type: String, id: String): JsonObject? =
-        jsonOrNone("https://v3-cinemeta.strem.io/meta/$type/$id.json").jAt("meta").jObj()?.takeIf { it["name"].jFull() != null }
+        titles.ask("meta/$type/$id.json") { jsonOrNone(it).jObj() }.jAt("meta").jObj()?.takeIf { it["name"].jFull() != null }
 
     private suspend fun cinemetaShow(imdb: String): Show? {
         val m = whole("series", imdb) ?: return null

@@ -205,8 +205,6 @@ const catalog06: Record<string, string> = {
   "Mute · M": "음소거 · M",
   Muted: "음소거됨",
   "My Library": "내 라이브러리",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "내 라이브러리에는 Stremio에 저장한 시리즈의 공개 예정 에피소드가 표시됩니다. 연동하려면 로그인하세요.",
   "My List": "내 리스트",
   "My Lists": "내 목록",
   "My Simkl": "내 Simkl",
@@ -589,8 +587,6 @@ const catalog06: Record<string, string> = {
   "Not running": "실행 중이 아님",
   "Not set": "설정되지 않음",
   "Not signed in": "로그인하지 않음",
-  "Not signed in to Stremio. Your library stays local.":
-    "Stremio에 로그인하지 않았습니다. 라이브러리는 로컬에 유지됩니다.",
   "Not sure which? Load page 2 of the site in a browser and watch what changes in the address bar.":
     "어느 것인지 모르겠다면 브라우저에서 사이트의 2페이지를 열고 주소 표시줄에서 무엇이 바뀌는지 확인하세요.",
   "Not the one? Search every source again": "원하는 항목이 아닌가요? 모든 소스 다시 검색",
@@ -655,9 +651,9 @@ const catalog06: Record<string, string> = {
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "보낼 항목이 없습니다. 관심 목록의 {n}개 항목이 모두 애니메이션이라 Trakt에서 추적할 수 없습니다.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#few":
-    "보낼 항목이 없습니다. 관심 목록의 {n}개 항목이 모두 애니메이션이며 Trakt에서 추적할 수 없습니다.#few",
+    "보낼 항목이 없습니다. 관심 목록의 {n}개 항목이 모두 애니메이션이며 Trakt에서 추적할 수 없습니다.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#one":
-    "보낼 항목이 없습니다. 관심 목록의 {n}개 항목이 모두 애니메이션이며 Trakt에서 추적할 수 없습니다.#one",
+    "보낼 항목이 없습니다. 관심 목록의 {n}개 항목이 모두 애니메이션이며 Trakt에서 추적할 수 없습니다.",
   "Nothing to set up": "설정할 항목 없음",
   "Nothing to show for this person.": "이 인물에 대해 표시할 항목이 없습니다.",
   "Nothing to show here right now.": "지금은 표시할 항목이 없습니다.",

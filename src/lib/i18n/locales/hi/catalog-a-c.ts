@@ -16,8 +16,6 @@ const catalogAC: Record<string, string> = {
     'आपके बैंक ऐप में कोई शुल्क एक दिन तक "लंबित" दिखता है। इसका मतलब व्यापारी:',
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "एक क्लासिक न्यूरल, किनारों के अनुसार ल्यूमा दोगुना करने वाला अपस्केलर। बहुत उच्च गुणवत्ता, लेकिन GPU पर भारी। ज़्यादा न्यूरॉन से तस्वीर ज़्यादा शार्प होती है, लेकिन प्रोसेसिंग धीमी होती है।",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Stremio प्रोटोकॉल के लिए एक क्लाइंट। सेटअप में दो मिनट लगते हैं; ज़्यादातर चीज़ें वैकल्पिक हैं। हर कुंजी का नियंत्रण आपके पास रहता है।",
   "A compact upright slider that boosts past 100 percent.":
     "एक कॉम्पैक्ट वर्टिकल स्लाइडर, जो स्तर को 100 प्रतिशत से ऊपर तक बढ़ाता है।",
   "A complaint to HR": "HR से शिकायत",
@@ -303,15 +301,15 @@ const catalogAC: Record<string, string> = {
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
     "अपनी Harbor वॉचलिस्ट से {n} टाइटल Trakt में जोड़ें? जो टाइटल Trakt में पहले से हैं, उन्हें छोड़ दिया जाएगा।",
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "अपनी Harbor वॉचलिस्ट से {n} टाइटल Trakt में जोड़ें? जो टाइटल Trakt में पहले से हैं, उन्हें छोड़ दिया जाएगा।#few",
+    "अपनी Harbor वॉचलिस्ट से {n} टाइटल Trakt में जोड़ें? जो टाइटल Trakt में पहले से हैं, उन्हें छोड़ दिया जाएगा।",
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "अपनी Harbor वॉचलिस्ट से {n} टाइटल Trakt में जोड़ें? जो टाइटल Trakt में पहले से हैं, उन्हें छोड़ दिया जाएगा।#one",
+    "अपनी Harbor वॉचलिस्ट से {n} टाइटल Trakt में जोड़ें? जो टाइटल Trakt में पहले से हैं, उन्हें छोड़ दिया जाएगा।",
   "Add {n} titles from your Trakt watchlist to Harbor?":
     "अपनी Trakt वॉचलिस्ट से {n} टाइटल Harbor में जोड़ें?",
   "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "अपनी Trakt वॉचलिस्ट से {n} टाइटल Harbor में जोड़ें?#few",
+    "अपनी Trakt वॉचलिस्ट से {n} टाइटल Harbor में जोड़ें?",
   "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "अपनी Trakt वॉचलिस्ट से {n} टाइटल Harbor में जोड़ें?#one",
+    "अपनी Trakt वॉचलिस्ट से {n} टाइटल Harbor में जोड़ें?",
   "Add {title} to AniList": "{title} को AniList में जोड़ें",
   "Add {title} to MyAnimeList": "{title} को MyAnimeList में जोड़ें",
   "Add {title} to Simkl": "{title} को Simkl में जोड़ें",
@@ -390,8 +388,8 @@ const catalogAC: Record<string, string> = {
   "After you stop watching, a stream file stays cached for this long so reopening resumes instead of re-downloading. Older files are cleaned up automatically. Off deletes the file as soon as you leave the player.":
     "देखना बंद करने के बाद, स्ट्रीम फ़ाइल इतनी देर तक कैश में रहती है, ताकि दोबारा खोलने पर फिर डाउनलोड करने के बजाय वहीं से शुरू हो। पुरानी फ़ाइलें अपने आप साफ़ हो जाती हैं। बंद होने पर प्लेयर छोड़ते ही फ़ाइल मिट जाती है।",
   "After {n} episodes": "{n} एपिसोड के बाद",
-  "After {n} episodes#few": "{n} एपिसोड के बाद#few",
-  "After {n} episodes#one": "{n} एपिसोड के बाद#one",
+  "After {n} episodes#few": "{n} एपिसोड के बाद",
+  "After {n} episodes#one": "{n} एपिसोड के बाद",
   "After-hours picks": "देर रात की पसंद",
   "Afternoon Picks": "दोपहर की पसंद",
   "Afternoon Roll": "दोपहर का सिलसिला",
@@ -443,13 +441,13 @@ const catalogAC: Record<string, string> = {
   "All video": "सभी वीडियो",
   "All years": "सभी वर्ष",
   "All {n} channels loaded": "सभी {n} चैनल लोड हो गए",
-  "All {n} channels loaded#few": "सभी {n} चैनल लोड हो गए#few",
-  "All {n} channels loaded#one": "कुल {n} चैनल लोड हो गया#one",
+  "All {n} channels loaded#few": "सभी {n} चैनल लोड हो गए",
+  "All {n} channels loaded#one": "कुल {n} चैनल लोड हो गया",
   "All {n} source is hidden by the active filter.": "सक्रिय फ़िल्टर के कारण {n} स्रोत छिपा हुआ है।",
   "All {n} sources are hidden by the active filter.": "सक्रिय फ़िल्टर ने सभी {n} स्रोतों को छिपा दिया है।",
   "All {total} channels loaded": "सभी {total} चैनल लोड हो गए",
-  "All {total} channels loaded#few": "सभी {total} चैनल लोड हो गए#few",
-  "All {total} channels loaded#one": "कुल {total} चैनल लोड हो गया#one",
+  "All {total} channels loaded#few": "सभी {total} चैनल लोड हो गए",
+  "All {total} channels loaded#one": "कुल {total} चैनल लोड हो गया",
   "All-Time Great Series": "सर्वकालिक महान सीरीज़",
   "All-Time Greats": "सर्वकालिक महान कृतियाँ",
   "All-time bests": "सर्वकालिक सर्वश्रेष्ठ",
@@ -534,8 +532,6 @@ const catalogAC: Record<string, string> = {
   "Anime of the Year": "वर्ष का ऐनिमे",
   "Anime of the year": "वर्ष का ऐनिमे",
   "Anime only": "केवल ऐनिमे",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "ऐनिमे के स्रोत आम तौर पर Torrentio के ऐनिमे कॉन्फ़िगरेशन या AIOStreams के ज़रिए बेहतर मिलते हैं। पक्का करें कि इनमें से कोई एक Stremio में इंस्टॉल है।",
   "Anime tab": "ऐनिमे टैब",
   "Anime titles": "ऐनिमे शीर्षक",
   "Anime tweaks": "ऐनिमे संबंधी बदलाव",
@@ -764,8 +760,8 @@ const catalogAC: Record<string, string> = {
   "Back to what's playing": "चल रहे कॉन्टेंट पर वापस जाएँ",
   "Back up current order": "मौजूदा क्रम का बैकअप लें",
   "Back {n} seconds": "{n} सेकंड पीछे",
-  "Back {n} seconds#few": "{n} सेकंड पीछे#few",
-  "Back {n} seconds#one": "{n} सेकंड पीछे#one",
+  "Back {n} seconds#few": "{n} सेकंड पीछे",
+  "Back {n} seconds#one": "{n} सेकंड पीछे",
   "Back {n}s": "{n}s पीछे",
   Backdrop: "बैकड्रॉप",
   "Backdrop detail": "बैकड्रॉप विवरण",
@@ -952,7 +948,6 @@ const catalogAC: Record<string, string> = {
   "Bring friends here": "दोस्तों को यहाँ लाएँ",
   "Bring friends to {label}": "दोस्तों को {label} पर लाएँ",
   "Bring in your Stremio library": "अपनी Stremio लाइब्रेरी लाएँ",
-  "Bring in your library": "अपनी लाइब्रेरी लाएँ",
   "Bring the Tissues": "रूमाल साथ रखें",
   "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
     "Stremboxd ब्रिज के ज़रिए अपनी Letterboxd वॉचलिस्ट, डायरी, पसंद की गई फ़िल्में और सूचियाँ Harbor में लाएँ।",
@@ -1161,8 +1156,8 @@ const catalogAC: Record<string, string> = {
   "Checking with MyAnimeList...": "MyAnimeList पर जाँच हो रही है...",
   "Checking with TMDB…": "TMDB पर जाँच की जा रही है…",
   "Checking {n} items…": "{n} आइटम की जाँच की जा रही है…",
-  "Checking {n} items…#few": "{n} आइटम की जाँच की जा रही है…#few",
-  "Checking {n} items…#one": "{n} आइटम की जाँच की जा रही है…#one",
+  "Checking {n} items…#few": "{n} आइटम की जाँच की जा रही है…",
+  "Checking {n} items…#one": "{n} आइटम की जाँच की जा रही है…",
   "Checking {total} episodes for sources.": "स्रोतों के लिए {total} एपिसोड की जाँच की जा रही है।",
   "Checking...": "जाँच जारी है...",
   "Checking…": "जाँच की जा रही है…",

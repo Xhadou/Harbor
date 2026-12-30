@@ -293,8 +293,6 @@ const catalog: Record<string, string> = {
     "Harbor membatasi daftar putar hingga 80 MB agar tetap responsif. Sebagian besar penyedia menawarkan URL terfilter dengan lebih sedikit saluran.",
   "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
     "Harbor menangkap tautan instalasi stremio:// agar alur konfigurasi dan instalasi tetap berlangsung di dalam aplikasi.",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "Harbor menangkap tautan instalasi stremio:// agar alur konfigurasi dan instalasi tetap berlangsung di dalam aplikasi. Setiap instalasi juga disinkronkan ke akun Stremio Anda, sehingga aplikasi resminya tetap menjadi pusat utama perpustakaan Anda.",
   "Harbor checks a few times a day while it's open and lets you know here.":
     "Saat terbuka, Harbor memeriksa beberapa kali sehari dan memberi tahu Anda di sini.",
   "Harbor checks automatically every few hours.":
@@ -321,8 +319,6 @@ const catalog: Record<string, string> = {
     "Harbor tidak dapat menjangkau server katalog. Periksa koneksi lalu buka kembali Big Picture.",
   "Harbor couldn't reach the catalog servers. Check your connection and try again.":
     "Harbor tidak dapat menjangkau server katalog. Periksa koneksi Anda lalu coba lagi.",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.":
-    "Harbor tidak dapat menemukan ID yang dapat digunakan untuk judul ini. Tambahkan kunci TMDB di Pengaturan Perpustakaan atau masuk ke Stremio untuk memperluas cakupan.",
   "Harbor couldn't start any source": "Harbor tidak dapat memulai sumber apa pun",
   "Harbor creates a Cloudflare Worker on your own free account and saves the URL.":
     "Harbor membuat Cloudflare Worker di akun gratis Anda sendiri dan menyimpan URL-nya.",
@@ -353,8 +349,6 @@ const catalog: Record<string, string> = {
   "Harbor identity (avatar / color)": "Identitas Harbor (avatar / warna)",
   "Harbor in a browser": "Harbor di browser",
   "Harbor in your browser": "Harbor di browser Anda",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor adalah klien independen. Harbor tidak berafiliasi dengan atau didukung oleh Stremio.",
   "Harbor is closing. Harbor Shipyard will finish and reopen it.":
     "Harbor sedang ditutup. Penyiapan Harbor akan menyelesaikan prosesnya lalu membukanya kembali.",
   "Harbor is having trouble, try again in a moment":
@@ -374,8 +368,6 @@ const catalog: Record<string, string> = {
     "Harbor tidak masuk ke layanan apa pun dan tidak melewati kata sandi, paywall, atau kontrol akses apa pun, serta tidak boleh digunakan untuk mencobanya. Arahkan hanya ke konten yang secara hukum boleh Anda baca, dan jangan pernah ke situs penerbit resmi atau berlisensi. Hanya Anda yang bertanggung jawab atas apa yang dihubungkan serta kepatuhan terhadap hak cipta dan ketentuan setiap situs. Harbor tidak menyertakan atau mendukung situs apa pun.",
   "Harbor needs a TMDB key for artwork, rows and collections. It is free.":
     "Harbor memerlukan kunci TMDB untuk gambar, deretan, dan koleksi. Kunci ini gratis.",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "Harbor memerlukan setidaknya satu sumber streaming sebelum dapat memutar {title}. Instal addon stream atau tambahkan kunci debrid di Pengaturan.",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "Harbor harus aktif melayani di jaringan Anda sebelum dapat diakses oleh ponsel.",
   "Harbor never hosts your books or source files.":
@@ -518,11 +510,11 @@ const catalog: Record<string, string> = {
   Health: "Kesehatan",
   "Health check returns 5xx": "Pemeriksaan kesehatan menghasilkan 5xx",
   "Health for {n} service": "Kesehatan untuk {n} layanan",
-  "Health for {n} service#few": "Kesehatan untuk {n} layanan#few",
-  "Health for {n} service#one": "Kesehatan untuk {n} layanan#one",
+  "Health for {n} service#few": "Kesehatan untuk {n} layanan",
+  "Health for {n} service#one": "Kesehatan untuk {n} layanan",
   "Health for {n} services": "Kesehatan untuk {n} layanan",
-  "Health for {n} services#few": "Kesehatan untuk {n} layanan#few",
-  "Health for {n} services#one": "Kesehatan untuk {n} layanan#one",
+  "Health for {n} services#few": "Kesehatan untuk {n} layanan",
+  "Health for {n} services#one": "Kesehatan untuk {n} layanan",
   "Heartbreak Chronicles": "Kronik Patah Hati",
   Heartstrings: "Dawai Hati",
   Heartwarming: "Menghangatkan hati",

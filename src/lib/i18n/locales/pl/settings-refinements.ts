@@ -73,7 +73,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "Między odcinkami na telewizorze",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "Przenieś listę anime do Harbor i aktualizuj liczbę odcinków podczas oglądania. Dotychczasowy postęp zostanie zachowany.",
-  "Bringing your Stremio library?": "Chcesz przenieść bibliotekę Stremio?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "Przeglądaj obsługiwane seriale, takie jak One Piece, według wątków fabularnych. Wymaga klucza TMDB.",
   "Browse pages": "Przeglądaj strony",
@@ -159,8 +158,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "Nadaje kolor Twojej nazwie, kursorowi w Watch Together i obwódce awatara.",
   "Confirm clearing {name}": "Potwierdź wyczyszczenie: {name}",
-  "Connect Stremio to bring in your library and addons.":
-    "Połącz Stremio, aby przenieść bibliotekę i dodatki.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "Połącz konto MyAnimeList, aby synchronizować postęp oglądania i przeglądać listę.",
   "Connect {service}": "Połącz z {service}",
@@ -383,7 +380,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "W Twojej sieci lokalnej",
   "On-screen controls": "Elementy sterowania na ekranie",
   "Open Harbor account": "Otwórz konto Harbor",
-  "Open Stremio settings": "Otwórz ustawienia Stremio",
   "Open on YouTube": "Otwórz w YouTube",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "Otwórz obsadę podczas oglądania i wybierz osobę, aby zobaczyć jej biografię i inne tytuły. Możesz też włączyć dopasowywanie twarzy na urządzeniu, aby pokazać, kto jest na ekranie. Domyślnie wyłączone.",

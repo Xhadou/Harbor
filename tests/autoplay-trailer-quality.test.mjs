@@ -118,6 +118,7 @@ function settingsViews(settings) {
     if (name === "react" || name === "react/jsx-runtime") return require(name);
     if (name === "@/lib/settings")
       return { useSettings: () => ({ settings, update: (patch) => patches.push(patch) }) };
+    if (name === "@/lib/auth") return { useAuth: () => ({ authKey: null }) };
     if (name === "@/lib/i18n") return { useT: () => (value) => value };
     if (name === "../autoplay-trailer-quality") return control;
     if (name === "@/lib/platform") return { isMacDesktop: () => false };

@@ -41,6 +41,7 @@ const FIXED = new Set([
   "/curated-logos.json",
   "/admin/imdb",
   "/admin/rankings",
+  "/admin/titles",
   "/admin/reports",
   "/admin/cleanup",
   "/admin/profile",
@@ -91,6 +92,7 @@ const FIXED = new Set([
 const TEMPLATES: Array<[RegExp, string]> = [
   [/^\/api\/tvdb\/v4\/.+$/, "/api/tvdb/v4/*"],
   [/^\/rank\/[^/]+$/, "/rank/:list"],
+  [/^\/titles\/(catalog|meta|art)\/.+$/, "/titles/$1/*"],
   [/^\/api\/imdb\/(title|episodes|parental)\/[^/]+$/, "/api/imdb/$1/:id"],
   [/^\/tv\/handover\/[^/]+$/, "/tv/handover/:id"],
   [/^\/tv\/handover\/[^/]+\/answer$/, "/tv/handover/:id/answer"],

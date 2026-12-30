@@ -569,8 +569,6 @@ const newStrings: Record<string, string> = {
     "आगे कितना बफ़र या डाउनलोड हुआ है, इसके लिए हल्का भराव दिखाता है। स्ट्रीम पूरी तरह कैश हो जाने पर यह खुद छिप जाता है (हरा बिंदु)।",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "होवर करने पर साइडबार आइकन छोटा एनिमेशन चलाते हैं। इन्हें सादे स्थिर आइकन रखने के लिए बंद करें।",
-  "Sign in to sync your library, add-ons and watch history with Stremio.":
-    "अपनी लाइब्रेरी, ऐडऑन और वॉच हिस्ट्री को Stremio के साथ सिंक करने के लिए साइन इन करें।",
   "Sign in with Full mode to use this catalog.":
     "इस कैटलॉग का इस्तेमाल करने के लिए फ़ुल मोड से साइन इन करें।",
   "Sign out of Stremio": "Stremio से साइन आउट करें",
@@ -1402,7 +1400,6 @@ const newStrings: Record<string, string> = {
   "Anime4K and shaders": "Anime4K और शेडर",
   "Unknown quality": "क्वालिटी अज्ञात",
   "Signed in as {name}.": "{name} के रूप में साइन इन हैं।",
-  "Not signed in. You can sign in from Settings.": "साइन इन नहीं है। आप सेटिंग्स से साइन इन कर सकते हैं।",
   "No streaming source yet. Harbor will ask for one the first time you press Play.":
     "अभी कोई स्ट्रीमिंग स्रोत नहीं है। पहली बार Play दबाने पर Harbor एक माँगेगा।",
   "One streaming source is ready.": "एक स्ट्रीमिंग स्रोत तैयार है।",

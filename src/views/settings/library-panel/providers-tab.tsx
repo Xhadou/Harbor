@@ -51,7 +51,7 @@ export function ProvidersTab(props: ProviderKeysArgs) {
       <Section
         title={t("Metadata providers")}
         subtitle={t(
-          "Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.",
+          "Add TMDB for more catalogs and artwork. Other providers add the features listed below. Harbor works without a key too.",
         )}
       >
         <SettingGroup>
@@ -109,19 +109,19 @@ export function ProvidersTab(props: ProviderKeysArgs) {
             onChange={(v) => update({ searchTmdbTopMatch: v })}
           />
           <ToggleRow
-            label={t("Use Cinemeta for title metadata")}
+            label={t("Use Harbor for title details")}
             lockReason={
               settings.addonOnlyMetadata ? t("Controlled by disabled built-in metadata") : undefined
             }
             sub={t(
-              "Cinemeta supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.",
+              "Harbor supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.",
             )}
             value={settings.cinemetaEnabled}
             onChange={(v) => update({ cinemetaEnabled: v })}
             warn={
               !settings.addonOnlyMetadata && !settings.cinemetaEnabled && !hasMetaAddon
                 ? t(
-                    "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.",
+                    "No metadata addon detected. Harbor supplies them anyway so titles still load, but turn this back on unless you are installing one.",
                   )
                 : undefined
             }

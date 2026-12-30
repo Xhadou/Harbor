@@ -587,8 +587,6 @@ const newStrings: Record<string, string> = {
     "Menampilkan isian yang lebih terang untuk seberapa banyak yang sudah di-buffer atau diunduh di depan. Bagian ini menyembunyikan diri setelah stream sepenuhnya di-cache (titik hijau).",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "Ikon bilah samping memutar animasi singkat saat diarahkan kursor. Matikan untuk menjadikannya ikon statis biasa.",
-  "Sign in to sync your library, add-ons and watch history with Stremio.":
-    "Masuk untuk menyinkronkan pustaka, addon, dan riwayat tontonan Anda dengan Stremio.",
   "Sign in with Full mode to use this catalog.":
     "Masuk dengan Mode lengkap untuk memakai katalog ini.",
   "Sign out of Stremio": "Keluar dari Stremio",
@@ -1437,7 +1435,6 @@ const newStrings: Record<string, string> = {
   "Anime4K and shaders": "Anime4K dan shader",
   "Unknown quality": "Kualitas tidak diketahui",
   "Signed in as {name}.": "Masuk sebagai {name}.",
-  "Not signed in. You can sign in from Settings.": "Belum masuk. Anda dapat masuk dari Pengaturan.",
   "No streaming source yet. Harbor will ask for one the first time you press Play.":
     "Belum ada sumber streaming. Harbor akan memintanya saat pertama kali Anda menekan Putar.",
   "One streaming source is ready.": "Satu sumber streaming sudah siap.",

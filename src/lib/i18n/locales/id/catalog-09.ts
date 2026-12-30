@@ -271,11 +271,11 @@ const catalog: Record<string, string> = {
   "Show {langs} only": "Tampilkan hanya {langs}",
   "Show {name}": "Tampilkan {name}",
   "Show {n} more addons": "Tampilkan {n} addon lainnya",
-  "Show {n} more addons#few": "Tampilkan {n} addon lainnya#few",
-  "Show {n} more addons#one": "Tampilkan {n} addon lainnya#one",
+  "Show {n} more addons#few": "Tampilkan {n} addon lainnya",
+  "Show {n} more addons#one": "Tampilkan {n} addon lainnya",
   "Show {n} more reviews": "Tampilkan {n} ulasan lainnya",
-  "Show {n} more reviews#few": "Tampilkan {n} ulasan lainnya#few",
-  "Show {n} more reviews#one": "Tampilkan {n} ulasan lainnya#one",
+  "Show {n} more reviews#few": "Tampilkan {n} ulasan lainnya",
+  "Show {n} more reviews#one": "Tampilkan {n} ulasan lainnya",
   Showcase: "Etalase",
   "Showing all sources.": "Menampilkan semua sumber.",
   "Showing first {n1} of {n2} channels. Use search or a category to narrow down.":
@@ -321,8 +321,6 @@ const catalog: Record<string, string> = {
   "Sign in to": "Masuk ke",
   "Sign in to Harbor": "Masuk ke Harbor",
   "Sign in to Stremio": "Masuk ke Stremio",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "Masuk ke Stremio terlebih dahulu agar Harbor tahu daftar tontonan mana yang akan disinkronkan.",
   "Sign in to Stremio first.": "Masuk ke Stremio terlebih dahulu.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "Masuk ke Stremio terlebih dahulu. Perbaikan hanya memindai perpustakaan profil yang aktif.",
@@ -330,20 +328,8 @@ const catalog: Record<string, string> = {
     "Masuk ke Stremio terlebih dahulu. Ini memindai perpustakaan profil yang aktif.",
   "Sign in to Stremio first. Your installed addons sync from there.":
     "Masuk ke Stremio terlebih dahulu. Addon yang terpasang akan disinkronkan dari sana.",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "Masuk ke Stremio atau hubungkan Trakt di Pengaturan untuk melihat apa yang telah Anda tonton.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "Masuk ke Stremio atau hubungkan Trakt di Pengaturan untuk melihat perpustakaan Anda di sini.",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "Masuk ke Stremio atau hubungkan Trakt untuk melihat apa yang telah Anda tonton di sini.",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "Masuk ke Stremio untuk mengatur addon yang disinkronkan ke akun Anda.",
-  "Sign in to filter by your library": "Masuk untuk memfilter berdasarkan perpustakaan Anda",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "Masuk untuk mencerminkan Lanjutkan Menonton, daftar tontonan, dan addon yang telah Anda kurasi. Opsional; Harbor tetap berfungsi penuh tanpa masuk.",
   "Sign in to pick up where you left off.":
     "Masuk untuk melanjutkan dari bagian terakhir yang Anda tonton.",
-  "Sign in to see your library calendar": "Masuk untuk melihat kalender perpustakaan Anda",
   "Sign in to sync your addons across devices":
     "Masuk untuk menyinkronkan addon Anda di berbagai perangkat",
   "Sign in to sync your library, watch progress, and addons.":
@@ -636,9 +622,6 @@ const catalog: Record<string, string> = {
   "Step 1 · Open Simkl": "Langkah 1 · Buka Simkl",
   "Step 1 · Open Trakt": "Langkah 1 · Buka Trakt",
   "Step 2 · Enter this code": "Langkah 2 · Masukkan kode ini",
-  "Step 2 · Stremio": "Langkah 2 · Stremio",
-  "Step 3 · Streaming": "Langkah 3 · Streaming",
-  "Step 4 · Subtitles": "Langkah 4 · Subtitle",
   "Step back one frame and pause. Frame-accurate on mpv.":
     "Mundur satu frame lalu jeda. Akurat per frame di mpv.",
   "Step forward one frame and pause. Frame-accurate on mpv.":

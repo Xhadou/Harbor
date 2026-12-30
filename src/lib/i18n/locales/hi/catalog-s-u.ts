@@ -221,18 +221,18 @@ const catalogSU: Record<string, string> = {
   "Search your library": "अपनी लाइब्रेरी में खोजें",
   "Search {name}": "{name} में खोजें",
   "Search {n} EPG channels": "{n} EPG चैनलों में खोजें",
-  "Search {n} EPG channels#few": "{n} EPG चैनलों में खोजें#few",
-  "Search {n} EPG channels#one": "{n} EPG चैनल में खोजें#one",
+  "Search {n} EPG channels#few": "{n} EPG चैनलों में खोजें",
+  "Search {n} EPG channels#one": "{n} EPG चैनल में खोजें",
   "Search {n} channel": "{n} चैनल खोजें",
   "Search {n} channels": "{n} चैनलों में खोजें",
-  "Search {n} channels#few": "{n} चैनलों में खोजें#few",
-  "Search {n} channels#one": "{n} चैनल में खोजें#one",
+  "Search {n} channels#few": "{n} चैनलों में खोजें",
+  "Search {n} channels#one": "{n} चैनल में खोजें",
   "Search {n} favorite": "{n} पसंदीदा में खोजें",
-  "Search {n} favorite#few": "{n} पसंदीदा में खोजें#few",
-  "Search {n} favorite#one": "{n} पसंदीदा में खोजें#one",
+  "Search {n} favorite#few": "{n} पसंदीदा में खोजें",
+  "Search {n} favorite#one": "{n} पसंदीदा में खोजें",
   "Search {n} favorites": "{n} पसंदीदा में खोजें",
-  "Search {n} favorites#few": "{n} पसंदीदा में खोजें#few",
-  "Search {n} favorites#one": "{n} पसंदीदा में खोजें#one",
+  "Search {n} favorites#few": "{n} पसंदीदा में खोजें",
+  "Search {n} favorites#one": "{n} पसंदीदा में खोजें",
   "Searches and streams directly off Easynews. No debrid needed. Just your Easynews login.":
     "Easynews से सीधे खोजता और स्ट्रीम करता है। किसी डीब्रिड की ज़रूरत नहीं। बस आपका Easynews लॉगिन चाहिए।",
   "Searches when you stop typing": "आपके टाइप करना बंद करते ही खोजता है",
@@ -241,8 +241,8 @@ const catalogSU: Record<string, string> = {
   "Searching sources…": "स्रोतों में खोज जारी है…",
   "Searching titles…": "शीर्षकों की खोज जारी है…",
   "Searching {count} sources…": "{count} स्रोतों में खोज जारी है…",
-  "Searching {count} sources…#few": "{count} स्रोतों में खोज जारी है…#few",
-  "Searching {count} sources…#one": "{count} स्रोत में खोज जारी है…#one",
+  "Searching {count} sources…#few": "{count} स्रोतों में खोज जारी है…",
+  "Searching {count} sources…#one": "{count} स्रोत में खोज जारी है…",
   "Searching...": "खोज जारी है...",
   "Searching…": "खोज जारी है…",
   Season: "सीज़न",
@@ -642,11 +642,11 @@ const catalogSU: Record<string, string> = {
   "Show {langs} only": "केवल {langs} दिखाएँ",
   "Show {name}": "{name} दिखाएँ",
   "Show {n} more addons": "{n} और ऐडऑन दिखाएँ",
-  "Show {n} more addons#few": "{n} और ऐडऑन दिखाएँ#few",
-  "Show {n} more addons#one": "{n} और ऐडऑन दिखाएँ#one",
+  "Show {n} more addons#few": "{n} और ऐडऑन दिखाएँ",
+  "Show {n} more addons#one": "{n} और ऐडऑन दिखाएँ",
   "Show {n} more reviews": "{n} और समीक्षाएँ दिखाएँ",
-  "Show {n} more reviews#few": "{n} और समीक्षाएँ दिखाएँ#few",
-  "Show {n} more reviews#one": "{n} और समीक्षाएँ दिखाएँ#one",
+  "Show {n} more reviews#few": "{n} और समीक्षाएँ दिखाएँ",
+  "Show {n} more reviews#one": "{n} और समीक्षाएँ दिखाएँ",
   Showcase: "शोकेस",
   "Showing all sources.": "सभी स्रोत दिखाए जा रहे हैं।",
   "Showing first {n1} of {n2} channels. Use search or a category to narrow down.":
@@ -690,8 +690,6 @@ const catalogSU: Record<string, string> = {
   "Sign in to": "इसमें साइन इन करें",
   "Sign in to Harbor": "Harbor में साइन इन करें",
   "Sign in to Stremio": "Stremio में साइन इन करें",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "पहले Stremio में साइन इन करें, ताकि Harbor जान सके कि कौन-सी वॉचलिस्ट सिंक करनी है।",
   "Sign in to Stremio first.": "पहले Stremio में साइन इन करें।",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "पहले Stremio में साइन इन करें। रिपेयर केवल सक्रिय प्रोफ़ाइल की लाइब्रेरी स्कैन करता है।",
@@ -699,19 +697,7 @@ const catalogSU: Record<string, string> = {
     "पहले Stremio में साइन इन करें। यह सक्रिय प्रोफ़ाइल की लाइब्रेरी को स्कैन करता है।",
   "Sign in to Stremio first. Your installed addons sync from there.":
     "पहले Stremio में साइन इन करें। आपके इंस्टॉल किए गए ऐडऑन वहीं से सिंक होंगे।",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "आप क्या देखते रहे हैं, यह जानने के लिए Stremio में साइन इन करें या सेटिंग्स में Trakt कनेक्ट करें।",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "यहाँ अपनी लाइब्रेरी देखने के लिए Stremio में साइन इन करें या सेटिंग्स में Trakt कनेक्ट करें।",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "आप यहाँ क्या देखते रहे हैं, यह जानने के लिए Stremio में साइन इन करें या Trakt कनेक्ट करें।",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "अपने खाते से सिंक किए गए ऐडऑन व्यवस्थित करने के लिए Stremio में साइन इन करें।",
-  "Sign in to filter by your library": "अपनी लाइब्रेरी के अनुसार फ़िल्टर करने के लिए साइन इन करें",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "अपने 'देखना जारी रखें' सेक्शन, वॉचलिस्ट और पहले से चुने गए ऐडऑन को मिरर करने के लिए साइन इन करें। यह वैकल्पिक है; साइन आउट रहने पर भी Harbor पूरी तरह काम करता है।",
   "Sign in to pick up where you left off.": "जहाँ आपने छोड़ा था, वहीं से जारी रखने के लिए साइन इन करें।",
-  "Sign in to see your library calendar": "अपनी लाइब्रेरी का कैलेंडर देखने के लिए साइन इन करें",
   "Sign in to sync your addons across devices": "अपने ऐडऑन सभी डिवाइसों पर सिंक करने के लिए साइन इन करें",
   "Sign in to sync your library, watch progress, and addons.":
     "अपनी लाइब्रेरी, देखने की प्रगति और ऐडऑन सिंक करने के लिए साइन इन करें।",
@@ -1001,9 +987,6 @@ const catalogSU: Record<string, string> = {
   "Step 1 · Open Simkl": "चरण 1 · Simkl खोलें",
   "Step 1 · Open Trakt": "चरण 1 · Trakt खोलें",
   "Step 2 · Enter this code": "चरण 2 · यह कोड दर्ज करें",
-  "Step 2 · Stremio": "चरण 2 · Stremio",
-  "Step 3 · Streaming": "चरण 3 · स्ट्रीमिंग",
-  "Step 4 · Subtitles": "चरण 4 · सबटाइटल",
   "Step back one frame and pause. Frame-accurate on mpv.":
     "एक फ़्रेम पीछे जाएँ और पॉज़ करें। mpv पर फ़्रेम-सटीक।",
   "Step forward one frame and pause. Frame-accurate on mpv.":
@@ -1545,8 +1528,6 @@ const catalogSU: Record<string, string> = {
   "The most-watched movies and series on {service} right now.":
     "अभी {service} पर सबसे ज़्यादा देखी जाने वाली फ़िल्में और सीरीज़।",
   "The myth, reconsidered": "मिथक पर पुनर्विचार",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "अगली तीन स्क्रीन पर टाइप करना होगा। इसे स्कैन करें और आपका फ़ोन यह काम कर देगा।",
   "The one you are about to watch stays readable.": "जिसे आप देखने वाले हैं, वह पढ़ने योग्य बना रहता है।",
   "The operating system draws native window controls, so Harbor cannot change their appearance.":
     "ऑपरेटिंग सिस्टम नेटिव विंडो कंट्रोल बनाता है, इसलिए Harbor उनका रूप नहीं बदल सकता।",
@@ -2257,8 +2238,8 @@ const catalogSU: Record<string, string> = {
   "Up next from {name}": "इसके बाद {name} से",
   "Up next in {s}s": "{s}s में अगला",
   "Up {n} spots this week": "इस हफ़्ते {n} पायदान ऊपर",
-  "Up {n} spots this week#few": "इस हफ़्ते {n} पायदान ऊपर#few",
-  "Up {n} spots this week#one": "इस हफ़्ते {n} पायदान ऊपर#one",
+  "Up {n} spots this week#few": "इस हफ़्ते {n} पायदान ऊपर",
+  "Up {n} spots this week#one": "इस हफ़्ते {n} पायदान ऊपर",
   "Up {n} this week": "इस हफ़्ते {n} पायदान ऊपर",
   Upcoming: "आगामी",
   "Upcoming Anime": "आगामी ऐनिमे",

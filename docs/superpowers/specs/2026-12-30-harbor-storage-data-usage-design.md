@@ -55,11 +55,11 @@ profile has neither page.
 
 ## How it is counted
 
-| Way | For | Against |
-| --- | --- | --- |
-| **Each part counts its own (chosen)** | knows the title, the kind and the network | every way out has to be found |
-| The system's total for the app | exact, little work | no titles or kinds; Apple gives none per app |
-| Reckoned from size and minutes watched | least work | wrong whenever someone jumps or stops |
+| Way                                    | For                                       | Against                                      |
+| -------------------------------------- | ----------------------------------------- | -------------------------------------------- |
+| **Each part counts its own (chosen)**  | knows the title, the kind and the network | every way out has to be found                |
+| The system's total for the app         | exact, little work                        | no titles or kinds; Apple gives none per app |
+| Reckoned from size and minutes watched | least work                                | wrong whenever someone jumps or stops        |
 
 The player reports what it has read, the downloads and the torrent engine what they received, the
 web clients the rest. Android's own total is held against ours in tests. Sums are kept per day,

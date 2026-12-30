@@ -24,8 +24,6 @@ const catalog02: Record<string, string> = {
     "Anime znika z sekcji Oglądaj dalej na ekranie głównym i pozostaje we własnym wierszu na karcie Anime.",
   "Anime of the year": "Anime roku",
   "Anime only": "Tylko anime",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "Źródła anime są zwykle bogatsze przy użyciu konfiguracji anime w Torrentio lub dodatku AIOStreams. Upewnij się, że jedno z nich jest zainstalowane w Stremio.",
   "Anime tab": "Karta Anime",
   "Anime titles": "Tytuły anime",
   "Anime tweaks": "Ulepszenia anime",
@@ -415,7 +413,6 @@ const catalog02: Record<string, string> = {
   "Brighten dark movies": "Rozjaśnij ciemne filmy",
   Brightness: "Jasność",
   "Bring in your Stremio library": "Zaimportuj bibliotekę Stremio",
-  "Bring in your library": "Zaimportuj swoją bibliotekę",
   "Bring the Tissues": "Przygotuj chusteczki",
   "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
     "Przenieś listę do obejrzenia, dziennik, polubione filmy i listy z Letterboxd do Harbor za pośrednictwem mostu Stremboxd.",

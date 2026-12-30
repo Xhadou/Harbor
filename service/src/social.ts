@@ -1055,7 +1055,8 @@ async function serveAvatar(env: Env, handle: string): Promise<Response> {
   return new Response(bytes, {
     headers: {
       "Content-Type": type,
-      "Cache-Control": "public, max-age=86400",
+      // Kept by the device alone: a hidden or deleted picture must be gone from Cloudflare at once.
+      "Cache-Control": "private, max-age=86400",
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",
       "Access-Control-Allow-Origin": "*",

@@ -890,9 +890,6 @@ const sweepE: Record<string, string> = {
     "根据你的喜好调整“精选推荐”和焦点内容，并隐藏你不喜欢的内容。",
   "Step 1 · Metadata": "第 1 步 · 元数据",
   "Step 2 · Enter this code": "第 2 步 · 输入此代码",
-  "Step 2 · Stremio": "第 2 步 · Stremio",
-  "Step 3 · Streaming": "第 3 步 · 流媒体",
-  "Step 4 · Subtitles": "第 4 步 · 字幕",
   "Step zoom in to crop baked-in black bars (Zoom mode).":
     "逐级放大，以裁剪视频自带的黑边（缩放模式）。",
   "Step zoom out to restore baked-in black bars (Zoom mode).":

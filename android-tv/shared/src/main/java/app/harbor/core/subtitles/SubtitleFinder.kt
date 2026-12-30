@@ -31,7 +31,7 @@ class SubtitleFinder(
     private val scope: CoroutineScope,
     /** A folder of the app's cache. */
     private val folder: File,
-    private val catalog: suspend (type: String, id: String) -> List<Meta> = { type, id -> Stremio.catalog(Stremio.CINEMETA, type, id) },
+    private val catalog: suspend (type: String, id: String) -> List<Meta> = { type, id -> Stremio.titles(type, id) },
     private val numbersOf: suspend (videoId: String, episode: Int?) -> AnimeNumbers? = { v, e -> AnimeNumberBook.shared.find(v, e, searching.http) },
 ) {
     /** What became of asking for one. */

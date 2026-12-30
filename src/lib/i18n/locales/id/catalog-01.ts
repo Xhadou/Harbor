@@ -17,8 +17,6 @@ const catalog: Record<string, string> = {
   "Anime of the Year": "Anime Terbaik Tahun Ini",
   "Anime of the year": "Anime terbaik tahun ini",
   "Anime only": "Khusus anime",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "Sumber anime biasanya lebih lengkap melalui konfigurasi anime Torrentio atau AIOStreams. Pastikan salah satunya terpasang di Stremio.",
   "Anime tab": "Tab Anime",
   "Anime titles": "Judul anime",
   "Anime tweaks": "Penyesuaian anime",
@@ -227,8 +225,8 @@ const catalog: Record<string, string> = {
   "Back to what's playing": "Kembali ke yang sedang diputar",
   "Back up current order": "Cadangkan urutan saat ini",
   "Back {n} seconds": "Mundur {n} detik",
-  "Back {n} seconds#few": "Mundur {n} detik#few",
-  "Back {n} seconds#one": "Mundur {n} detik#one",
+  "Back {n} seconds#few": "Mundur {n} detik",
+  "Back {n} seconds#one": "Mundur {n} detik",
   "Back {n}s": "Mundur {n} dtk",
   Backdrop: "Latar",
   "Backdrop detail": "Detail latar",
@@ -401,7 +399,6 @@ const catalog: Record<string, string> = {
   "Brighten dark movies": "Cerahkan film gelap",
   Brightness: "Kecerahan",
   "Bring in your Stremio library": "Impor perpustakaan Stremio Anda",
-  "Bring in your library": "Impor perpustakaan Anda",
   "Bring the Tissues": "Siapkan Tisu",
   "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
     "Impor daftar tontonan, diari, film yang disukai, dan daftar Letterboxd Anda ke Harbor melalui penghubung Stremboxd.",
@@ -585,8 +582,8 @@ const catalog: Record<string, string> = {
   "Checking with MyAnimeList...": "Memeriksa di MyAnimeList...",
   "Checking with TMDB…": "Memeriksa di TMDB…",
   "Checking {n} items…": "Memeriksa {n} item…",
-  "Checking {n} items…#few": "Memeriksa {n} item…#few",
-  "Checking {n} items…#one": "Memeriksa {n} item…#one",
+  "Checking {n} items…#few": "Memeriksa {n} item…",
+  "Checking {n} items…#one": "Memeriksa {n} item…",
   "Checking {total} episodes for sources.": "Memeriksa sumber untuk {total} episode.",
   "Checking…": "Memeriksa…",
   "Checks that this network can reach trackers and peers.":

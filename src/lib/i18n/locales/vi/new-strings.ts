@@ -575,8 +575,6 @@ const newStrings: Record<string, string> = {
     "Hiện phần tô nhạt hơn cho lượng đã tải đệm hoặc tải xuống trước. Tự ẩn khi luồng đã được lưu đệm hoàn toàn (chấm xanh).",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "Biểu tượng thanh bên phát một hoạt ảnh ngắn khi bạn di chuột qua. Tắt để giữ chúng là biểu tượng tĩnh thông thường.",
-  "Sign in to sync your library, add-ons and watch history with Stremio.":
-    "Đăng nhập để đồng bộ thư viện, tiện ích bổ sung và lịch sử xem với Stremio.",
   "Sign in with Full mode to use this catalog.":
     "Hãy đăng nhập bằng chế độ Đầy đủ để dùng danh mục này.",
   "Sign out of Stremio": "Đăng xuất khỏi Stremio",
@@ -1417,8 +1415,6 @@ const newStrings: Record<string, string> = {
   Chapters: "Chương",
   "Unknown quality": "Chất lượng không rõ",
   "Signed in as {name}.": "Đã đăng nhập với tên {name}.",
-  "Not signed in. You can sign in from Settings.":
-    "Chưa đăng nhập. Bạn có thể đăng nhập từ Cài đặt.",
   "No streaming source yet. Harbor will ask for one the first time you press Play.":
     "Chưa có nguồn phát trực tuyến. Harbor sẽ hỏi lần đầu bạn nhấn Phát.",
   "One streaming source is ready.": "Một nguồn phát trực tuyến đã sẵn sàng.",

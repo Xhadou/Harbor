@@ -5,11 +5,11 @@ import Testing
 /// Addons kept on this Mac because the account couldn't be written, and their way into it.
 struct DeviceAddonsTests {
     private actor Shelf: AddonShelf {
-        nonisolated let id = "test", stremio = true
+        nonisolated let id = "test", stremio: Bool
         var items: [JSON.Object]
         var fails = (read: false, write: false)
         var forgets = false
-        init(_ items: [JSON.Object]) { self.items = items }
+        init(_ items: [JSON.Object], stremio: Bool = true) { self.items = items; self.stremio = stremio }
         func set(read: Bool = false, write: Bool = false, forgets: Bool = false) { fails = (read, write); self.forgets = forgets }
         func read() throws -> [JSON.Object] { if fails.read { throw NotSealed() }; return items }
         func write(before: [JSON.Object], next: [JSON.Object]) throws {
@@ -49,6 +49,29 @@ struct DeviceAddonsTests {
 
     @Test func theAccountsOwnAreNotShownTwice() {
         #expect(names(DeviceAddons.outside([addon("a")], [addon("a"), addon("a", "two"), addon("b")])) == ["A", "B"])
+    }
+
+    @Test func harborsOwnAccountTakesThemByItself() async throws {
+        let secrets = MemoryStore(), shelf = Shelf([addon("a")], stremio: false)
+        func kept() -> [String] { names(DeviceAddons.list(secrets, "p")) }
+        DeviceAddons.set([addon("a"), addon("b")], secrets, "p")
+        // One that can't be written, or forgets what it was given, leaves them here.
+        await shelf.set(write: true)
+        await DeviceAddons.handOver(to: shelf, secrets, "p")
+        #expect(kept() == ["A", "B"])
+        await shelf.set(forgets: true)
+        await DeviceAddons.handOver(to: shelf, secrets, "p")
+        #expect(kept() == ["B"])
+        await shelf.set()
+        await DeviceAddons.handOver(to: shelf, secrets, "p")
+        let there = await shelf.items
+        #expect(kept() == [] && names(there) == ["A", "B"])
+        // A Stremio account is asked about first.
+        DeviceAddons.set([addon("c")], secrets, "p")
+        let theirs = Shelf([])
+        await DeviceAddons.handOver(to: theirs, secrets, "p")
+        let given = await theirs.items
+        #expect(kept() == ["C"] && given.isEmpty)
     }
 
     @Test func movesWhatTheAccountDoesntHave() async throws {

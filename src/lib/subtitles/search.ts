@@ -9,6 +9,7 @@ import {
   searchExtraSubSources,
   toSubResult,
   type ProviderCtx,
+  type SubSource,
 } from "./autosync/sub-sources";
 import { langScore, normalizeLang } from "./language";
 import { compareSubtitleMatch } from "./candidate-ranking";
@@ -37,6 +38,38 @@ export type SearchOptions = {
   streamHints?: StreamHints;
   extra?: ProviderCtx;
 };
+
+// The sources that need no key. A search by hand always asks them; the others only when the
+// OpenSubtitles address fails.
+const KEYLESS: ProviderCtx = {
+  userAgent: "Harbor",
+  netAllowed: true,
+  enabled: { subdl: false, subsource: false },
+};
+
+function askExtra(
+  source: SubSource,
+  q: SubSearchQuery,
+  ctx: ProviderCtx,
+  timeoutMs: number,
+): Promise<SubResult[]> {
+  return withSubtitleTimeout(
+    searchExtraSubSources(q, ctx, [source]).then((aggregate) =>
+      aggregate.all.map((candidate) =>
+        toSubResult(
+          candidate,
+          candidate.downloadAuth
+            ? ctx.credentialAuth?.[
+                candidate.downloadAuth === "subsource-api-key" ? "subsource" : "subdl"
+              ]
+            : undefined,
+        ),
+      ),
+    ),
+    timeoutMs + 500,
+    [],
+  );
+}
 
 export async function searchSubtitles(
   q: SubSearchQuery,
@@ -73,10 +106,18 @@ export async function searchSubtitles(
   });
   const tmo = opts.timeoutMs ?? SUBTITLE_PROVIDER_TIMEOUT_MS;
   const tasks: Array<{ name: string; p: Promise<SubResult[]> }> = [];
+  const extraSources = extraCtx ? pickSources(providerQuery, extraCtx) : [];
   if (osOn)
     tasks.push({
       name: "opensubtitles-v3",
-      p: withSubtitleTimeout(searchOpenSubtitlesV3(providerQuery), tmo, []),
+      p: withSubtitleTimeout(searchOpenSubtitlesV3(providerQuery), tmo, null).then((found) => {
+        if (found) return found;
+        const spares = pickSources(providerQuery, KEYLESS).filter((s) => !extraSources.includes(s));
+        dwarn(`[subs] opensubtitles-v3 doesn't answer, asking ${spares.length} more`);
+        return Promise.all(spares.map((s) => askExtra(s, providerQuery, KEYLESS, tmo))).then((l) =>
+          l.flat(),
+        );
+      }),
     });
   if (wyzieOn)
     tasks.push({
@@ -93,25 +134,10 @@ export async function searchSubtitles(
   }
   if (extraCtx) {
     const extraTimeout = extraCtx.timeoutMs ?? tmo;
-    for (const source of pickSources(providerQuery, extraCtx)) {
+    for (const source of extraSources) {
       tasks.push({
         name: `extra:${source.id}`,
-        p: withSubtitleTimeout(
-          searchExtraSubSources(providerQuery, extraCtx, [source]).then((aggregate) => {
-            return aggregate.all.map((candidate) =>
-              toSubResult(
-                candidate,
-                candidate.downloadAuth
-                  ? extraCtx.credentialAuth?.[
-                      candidate.downloadAuth === "subsource-api-key" ? "subsource" : "subdl"
-                    ]
-                  : undefined,
-              ),
-            );
-          }),
-          extraTimeout + 500,
-          [],
-        ),
+        p: askExtra(source, providerQuery, extraCtx, extraTimeout),
       });
     }
   }

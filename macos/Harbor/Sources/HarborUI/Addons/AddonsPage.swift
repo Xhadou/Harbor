@@ -30,7 +30,7 @@ struct AddonsPage: View {
                         }
                         .padding(.top, 28)
                     } else {
-                        Restricted(model: model, text: tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile.")).settingsColumn().padding(.top, 28)
+                        Restricted(model: model, text: tr("Addons and their install links are restricted to the primary profile.")).settingsColumn().padding(.top, 28)
                     }
                 }
                 .padding(.bottom, 72)

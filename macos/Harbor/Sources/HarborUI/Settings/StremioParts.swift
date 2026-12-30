@@ -2,7 +2,7 @@ import AppKit
 import HarborKit
 import SwiftUI
 
-/// Settings › Account › Stremio: whose login the profile uses, and signing in or out (stremio-card.tsx).
+/// Settings › Account › Import from Stremio: whose addons the profile uses, and signing in or out (stremio-card.tsx).
 /// Stremio is optional: without a login the profile's library and addons live in its Harbor account.
 struct StremioPart: View {
     let model: AppModel
@@ -15,9 +15,9 @@ struct StremioPart: View {
             VStack(alignment: .leading, spacing: 20) {
                 SettingLines {
                     if let main = model.primary, !p.isPrimary {
-                        SettingLine(id: "stremio.whose", title: tr("Stremio account"), desc: sharing.map { tr("Using {name}'s Stremio account.", ["name": $0.name]) },
+                        SettingLine(id: "stremio.whose", title: tr("Addons"), desc: sharing == nil ? tr("This profile's addons are set up by themselves.") : tr("The same addons as the primary profile, and its Stremio account if it has one."),
                                     step: { choose($0 < 0 ? main : nil, p) }) {
-                            Segments(options: [(true, tr("Use {name}'s", ["name": main.name])), (false, tr("Use my own"))], picked: sharing != nil) { choose($0 ? main : nil, p) }
+                            Segments(options: [(true, tr("Share with {name}", ["name": main.name])), (false, tr("Use its own addons"))], picked: sharing != nil) { choose($0 ? main : nil, p) }
                         }
                     }
                     if !model.seesStremio {
@@ -49,7 +49,7 @@ struct StremioPart: View {
                 if model.seesStremio, model.center.stremioUser == nil, sharing == nil { StremioSignIn(model: model, profile: p) }
             }
         } else {
-            Restricted(model: model, text: tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile."))
+            Restricted(model: model, text: tr("Addons and their install links are restricted to the primary profile."))
         }
     }
 
@@ -145,7 +145,7 @@ struct AddonsPart: View {
             }
             .animation(Motion.quick, value: error)
             .task(id: model.active.map(model.holder)) { await model.readShelf() }
-        }
+        } else { Restricted(model: model, text: tr("Addons and their install links are restricted to the primary profile.")) }
     }
 
     private func install() {

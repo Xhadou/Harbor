@@ -60,9 +60,8 @@ async function fetchSource(
   const { start, end } = rangeFromToday();
   try {
     if (source === "library") {
-      if (!authKey) return [];
       const { fetchLibraryCalendar } = await import("./calendar-library");
-      return await fetchLibraryCalendar(authKey, year, month, {
+      return await fetchLibraryCalendar(authKey ?? "", year, month, {
         tmdbKey: settings.tmdbKey,
         includeTrakt: traktConnected(),
       });

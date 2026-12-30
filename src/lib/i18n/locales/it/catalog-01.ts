@@ -147,8 +147,6 @@ const catalog01: Record<string, string> = {
     "Nell'app della banca, un addebito risulta «in sospeso» per un giorno. L'esercente sta:",
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "Un classico raddoppiatore neurale della luminanza orientato ai bordi. Qualità molto alta, ma impegnativo per la GPU. Più neuroni significano maggiore nitidezza e minore velocità.",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Un client per il protocollo Stremio. Bastano due minuti per configurarlo e quasi tutto è facoltativo. Mantieni il pieno controllo di ogni chiave.",
   "A compact upright slider that boosts past 100 percent.":
     "Un cursore verticale compatto che aumenta il volume oltre il 100%.",
   "A complaint to HR": "Un reclamo alle Risorse umane",
@@ -427,15 +425,15 @@ const catalog01: Record<string, string> = {
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
     "Aggiungere {n} titoli dalla tua lista Harbor a Trakt? Trakt ignorerà quelli già presenti.",
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "Aggiungere {n} titoli dalla tua lista Harbor a Trakt? Trakt ignorerà quelli già presenti.#few",
+    "Aggiungere {n} titoli dalla tua lista Harbor a Trakt? Trakt ignorerà quelli già presenti.",
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "Aggiungere {n} titolo dalla tua lista Harbor a Trakt? Trakt ignorerà quelli già presenti.#one",
+    "Aggiungere {n} titolo dalla tua lista Harbor a Trakt? Trakt ignorerà quelli già presenti.",
   "Add {n} titles from your Trakt watchlist to Harbor?":
     "Aggiungere {n} titoli dalla tua lista Trakt a Harbor?",
   "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "Aggiungere {n} titoli dalla tua lista Trakt a Harbor?#few",
+    "Aggiungere {n} titoli dalla tua lista Trakt a Harbor?",
   "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "Aggiungere {n} titolo dalla tua lista Trakt a Harbor?#one",
+    "Aggiungere {n} titolo dalla tua lista Trakt a Harbor?",
   "Add {title} to AniList": "Aggiungi {title} ad AniList",
   "Add {title} to MyAnimeList": "Aggiungi {title} a MyAnimeList",
   "Add {title} to Simkl": "Aggiungi {title} a Simkl",
@@ -513,8 +511,8 @@ const catalog01: Record<string, string> = {
   "After you stop watching, a stream file stays cached for this long so reopening resumes instead of re-downloading. Older files are cleaned up automatically. Off deletes the file as soon as you leave the player.":
     "Quando smetti di guardare, il file dello stream resta nella cache per questo periodo, così, se lo riapri, la riproduzione riprende senza scaricarlo di nuovo. I file meno recenti vengono rimossi automaticamente. Se l'opzione è disattivata, il file viene eliminato appena esci dal player.",
   "After {n} episodes": "Dopo {n} episodi",
-  "After {n} episodes#few": "Dopo {n} episodi#few",
-  "After {n} episodes#one": "Dopo {n} episodio#one",
+  "After {n} episodes#few": "Dopo {n} episodi",
+  "After {n} episodes#one": "Dopo {n} episodio",
   "After-hours picks": "Scelte per la tarda serata",
   "Afternoon Picks": "Scelte del pomeriggio",
   "Afternoon Roll": "Carrellata pomeridiana",
@@ -564,11 +562,11 @@ const catalog01: Record<string, string> = {
   "All video": "Tutti i video",
   "All years": "Tutti gli anni",
   "All {n} channels loaded": "Caricati tutti i {n} canali",
-  "All {n} channels loaded#few": "Caricati tutti i {n} canali#few",
-  "All {n} channels loaded#one": "Caricato {n} canale#one",
+  "All {n} channels loaded#few": "Caricati tutti i {n} canali",
+  "All {n} channels loaded#one": "Caricato {n} canale",
   "All {total} channels loaded": "Caricati tutti i {total} canali",
-  "All {total} channels loaded#few": "Caricati tutti i {total} canali#few",
-  "All {total} channels loaded#one": "Caricato {total} canale#one",
+  "All {total} channels loaded#few": "Caricati tutti i {total} canali",
+  "All {total} channels loaded#one": "Caricato {total} canale",
   "All-Time Great Series": "Le migliori serie di sempre",
   "All-Time Greats": "I migliori di sempre",
   "All-time bests": "Il meglio di sempre",
@@ -648,8 +646,6 @@ const catalog01: Record<string, string> = {
   "Anime of the Year": "Anime dell'anno",
   "Anime of the year": "Anime dell'anno",
   "Anime only": "Solo anime",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "Le fonti anime sono in genere più complete con la configurazione anime di Torrentio o con AIOStreams. Assicurati che uno dei due sia installato in Stremio.",
   "Anime tab": "Scheda Anime",
   "Anime titles": "Titoli anime",
   "Anime tweaks": "Ottimizzazioni per gli anime",
@@ -873,8 +869,8 @@ const catalog01: Record<string, string> = {
   "Back to what's playing": "Torna a ciò che è in riproduzione",
   "Back up current order": "Salva una copia dell'ordine attuale",
   "Back {n} seconds": "Indietro di {n} secondi",
-  "Back {n} seconds#few": "Indietro di {n} secondi#few",
-  "Back {n} seconds#one": "Indietro di {n} secondo#one",
+  "Back {n} seconds#few": "Indietro di {n} secondi",
+  "Back {n} seconds#one": "Indietro di {n} secondo",
   "Back {n}s": "Indietro di {n} s",
   Backdrop: "Sfondo",
   "Backdrop detail": "Dettagli dello sfondo",

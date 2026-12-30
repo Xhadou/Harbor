@@ -339,13 +339,14 @@ extension AppModel {
     func readShelf() async {
         guard let p = active, let shelf = await addonShelf() else { return }
         do {
+            if vaultStatus == .ready { await DeviceAddons.handOver(to: shelf, secrets, p.syncId) }
             let list = try await shelf.read()
             guard active?.syncId == p.syncId else { return }
-            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = list; center.shelfRead = Date(); center.here = addonsHere(besides: shelf.stremio ? list : nil) }
+            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = list; center.shelfRead = Date(); center.here = addonsHere(besides: list) }
         } catch {
             guard active?.syncId == p.syncId else { return }
             if center.shelf == nil { center.shelf = [] }
-            center.here = addonsHere(besides: shelf.stremio ? center.shelf : nil)
+            center.here = addonsHere(besides: center.shelf)
             center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
         }
     }

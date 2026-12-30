@@ -18,6 +18,7 @@ import { startTaskbarProgress } from "@/lib/download/taskbar-progress";
 import { readEditionNotice } from "@/lib/updater/edition-notice";
 import { proactiveStorageCleanup } from "@/lib/storage-recovery";
 import { startRequestLog } from "@/lib/request-log";
+import { startTitleArt } from "@/lib/title-art";
 
 // The small windows (captions, overlays, picture in picture) load this same page. Each is
 // fetched by the window that shows it, because between them they import the whole player
@@ -91,6 +92,7 @@ const isModal = detectModalOverlay();
 const isCaptions = detectCaptions();
 const isRemote = detectRemoteMode();
 applyOsDataset();
+startTitleArt();
 readEditionNotice();
 // Ask for the window now: the splash is on the page already. Waiting for the page to finish
 // loading would wait for whatever it has fetched by then (see harbor_page_started in lib.rs).

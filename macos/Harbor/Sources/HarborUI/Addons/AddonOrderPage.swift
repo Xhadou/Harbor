@@ -75,7 +75,7 @@ struct AddonOrderPage: View {
         withAnimation(Motion.quick) { phase = .loading; notice = nil }
         guard let shelf = await model.addonShelf(), let found = try? await shelf.read() else { return withAnimation(Motion.quick) { phase = .unreachable } }
         stremio = shelf.stremio
-        let alone = shelf.stremio ? model.addonsHere(besides: found) : []
+        let alone = model.addonsHere(besides: found)
         withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { (baseline, list, hereBefore, here, phase) = (found, found, alone, alone, .ready) }
     }
 
@@ -216,13 +216,16 @@ struct AddonOrderPage: View {
 
     private var hereSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            AddonHeading(title: tr("On this device only"), note: tr("These live in Harbor on this computer and never touch your account.")) {
+            AddonHeading(title: tr("On this device only"), note: stremio ? tr("These live in Harbor on this computer and never touch your account.") : nil) {
                 HStack(spacing: 14) {
                     Text(here.count == 1 ? tr("{n} addon", ["n": 1]) : tr("{n} addons", ["n": here.count])).font(Typeface.body).foregroundStyle(Theme.inkSubtle)
-                    Button(action: moveAll) { Label(moving ?? tr("Move all to account"), systemImage: "icloud.and.arrow.up").lineLimit(1).fixedSize().contentTransition(.opacity) }
-                        .buttonStyle(PillButton(large: true)).disabled(saving || dirty).opacity(dirty ? 0.45 : 1)
-                        .help(dirty ? tr("Save or discard your order changes first") : tr("Add every addon below to your Stremio account"))
-                        .spot("moveall", on: !saving && !dirty, radius: 22, press: moveAll)
+                    // Harbor's own account takes them by itself.
+                    if stremio {
+                        Button(action: moveAll) { Label(moving ?? tr("Move all to account"), systemImage: "icloud.and.arrow.up").lineLimit(1).fixedSize().contentTransition(.opacity) }
+                            .buttonStyle(PillButton(large: true)).disabled(saving || dirty).opacity(dirty ? 0.45 : 1)
+                            .help(dirty ? tr("Save or discard your order changes first") : tr("Add every addon below to your Stremio account"))
+                            .spot("moveall", on: !saving && !dirty, radius: 22, press: moveAll)
+                    }
                 }
             }
             VStack(spacing: 0) { ForEach(Array(here.enumerated()), id: \.element) { i, a in row(i, a, .here) } }.disabled(saving).padding(.horizontal, -14)

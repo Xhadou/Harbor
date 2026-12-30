@@ -580,8 +580,6 @@ const settings: Record<string, string> = {
     "يعرض تقييم كل حلقة. أضف مفتاح OMDb API المجاني للحصول على درجات IMDb الحقيقية؛ بدونه، تعود التقييمات إلى TMDB.",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "يعرض ملخّص الحلقة على البطاقات. عطّله لإخفائه.",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "سجّل الدخول إلى Stremio أولاً ليعرف Harbor أي قائمة مشاهدة يجب مزامنتها.",
   "Sign in to Stremio first. This scans the active profile's library.":
     "سجّل الدخول إلى Stremio أولاً. يفحص هذا مكتبة الملف الشخصي النشط.",
   "Skip Who's watching and always start as this profile. PIN-locked profiles can't be a default.":
@@ -877,8 +875,6 @@ const settings: Record<string, string> = {
   Custom: "مخصص",
   "Search settings": "ابحث في الإعدادات",
   Account: "الحساب",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "تسجيل دخول Stremio. المكتبة وتقدم المشاهدة والإضافات تُزامَن من هنا.",
   "Library & metadata": "المكتبة والبيانات",
   "Optional keys that unlock TMDB rails, baked-in poster ratings, fanart, and TVDB episode data.":
     "مفاتيح اختيارية تفتح محتوى TMDB وتقييمات الملصقات وبيانات Fanart وـ TVDB.",
@@ -1693,8 +1689,6 @@ const settings: Record<string, string> = {
   "Your color": "لونك",
   "Used for your cursor in Watch Together, your draw color, and your name pill in chat.":
     "يُستخدم لمؤشرك في المشاهدة معاً، ولون الرسم الخاص بك، وشريط اسمك في الدردشة.",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "يلتقط Harbor روابط التثبيت stremio:// بحيث تبقى عملية الإعداد والتثبيت داخل التطبيق. تتم مزامنة كل تثبيت مع حسابك في Stremio أيضًا، بحيث يظل التطبيق الرسمي هو المرجع الأساسي لمكتبتك.",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Harbor server).":
     "دع أصدقاءك على Discord يرون ما تشاهده، مع بوستر العرض وشريط تقدم مباشر. متوفر للديسكتوب فقط، ولا يتطلب سوى برنامج Discord الخاص بك (لا شيء يمر عبر خوادم Harbor).",
   "Saved {d} from Harbor {a}.": "تم الحفظ {d} من Harbor {a}.",

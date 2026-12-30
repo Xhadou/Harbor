@@ -73,7 +73,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "Zwischen Episoden auf dem Fernseher",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "Übernimm deine Anime-Liste in Harbor und aktualisiere die Episodenzahl beim Schauen. Dein bisheriger Fortschritt bleibt erhalten.",
-  "Bringing your Stremio library?": "Deine Stremio-Mediathek mitnehmen?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "Durchsuche unterstützte Serien wie One Piece nach Handlungsbogen. Erfordert einen TMDB-Schlüssel.",
   "Browse pages": "Seiten durchsuchen",
@@ -159,8 +158,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "Färbt deinen Namen, deinen Zeiger in Gemeinsam ansehen und den Ring um deinen Avatar.",
   "Confirm clearing {name}": "Leeren von {name} bestätigen",
-  "Connect Stremio to bring in your library and addons.":
-    "Verbinde Stremio, um deine Mediathek und Addons zu übernehmen.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "Verbinde dein MyAnimeList-Konto, um deinen Wiedergabefortschritt zu synchronisieren und deine Liste zu durchsuchen.",
   "Connect {service}": "{service} verbinden",
@@ -385,7 +382,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "In deinem lokalen Netzwerk",
   "On-screen controls": "Bildschirmsteuerung",
   "Open Harbor account": "Harbor-Konto öffnen",
-  "Open Stremio settings": "Stremio-Einstellungen öffnen",
   "Open on YouTube": "Auf YouTube öffnen",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "Öffne beim Anschauen die Besetzung und wähle jemanden aus, um Biografie und weitere Titel zu sehen. Du kannst auch den Gesichtsabgleich auf dem Gerät aktivieren, um zu sehen, wer gerade im Bild ist. Standardmäßig deaktiviert.",

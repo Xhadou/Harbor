@@ -78,12 +78,12 @@ extension SettingsCatalog {
     /// What Harbor asks by itself, without a key.
     private static let builtIn: [SettingsRow] = {
         let strict: @MainActor (AppModel) -> Bool = { $0.flag("addonOnlyMetadata") }
-        let cinemeta = trKey("Cinemeta supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.")
+        let cinemeta = trKey("Harbor supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.")
         return [
-            SettingsRow(id: "cinemetaEnabled", label: trKey("Use Cinemeta for title metadata"), desc: cinemeta, says: { m in
+            SettingsRow(id: "cinemetaEnabled", label: trKey("Use Harbor for title details"), desc: cinemeta, says: { m in
                 if strict(m) { return tr("Controlled by disabled built-in metadata") }
                 guard !m.flag("cinemetaEnabled"), !m.addons.contains(where: { $0.base != Stremio.cinemeta && $0.has("meta") }) else { return nil }
-                return tr(cinemeta) + "\n" + tr("No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.")
+                return tr(cinemeta) + "\n" + tr("No metadata addon detected. Harbor supplies them anyway so titles still load, but turn this back on unless you are installing one.")
             }, rests: strict),
             SettingsRow(id: "imdbApiFallback", label: trKey("Use free IMDb data without a TMDB key"),
                         desc: trKey("With no TMDB key, the About panel pulls cast, crew, and title info from a free IMDb source. TMDB is still used whenever a key is set."),
