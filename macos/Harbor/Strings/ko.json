@@ -2371,6 +2371,7 @@
  "Harbor would pull this source directly from peers. It can take a moment to start and may buffer when few people share it.": "Harbor가 이 소스를 다른 사용자에게서 직접 받아옵니다. 시작까지 시간이 걸릴 수 있고, 공유하는 사람이 적으면 버퍼링될 수 있습니다.",
  "Harbor {version} available": "Harbor {version} 사용 가능",
  "Harbor {version} downloaded but did not install on its own.": "Harbor {version} 다운로드가 완료되었지만 자동으로 설치되지 않았습니다.",
+ "Harbor {version} is the newest": "Harbor {version}이(가) 최신 버전입니다",
  "Harbor {version} needs macOS {system} or newer.": "Harbor {version}에는 macOS {system} 이상이 필요합니다.",
  "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.": "Harbor의 내장 HDR-SDR 변환이 켜져 있습니다. 이 기능을 사용하려면 동영상 조정에서 내장 변환을 끄세요. 둘 다 실행하면 화면이 이중 처리됩니다.",
  "Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.": "Harbor에 내장된 OpenSubtitles 검색으로, 기본적으로 켜져 있습니다. OpenSubtitles 애드온을 설치하면 결과가 중복되지 않도록 자동으로 비활성화됩니다.",

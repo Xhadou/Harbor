@@ -19,8 +19,12 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeModelTest {
     private var down = false
+    private var empty = false
+    private val asked = ArrayList<String>()
 
     private val fetch = Fetch { url, _, _ ->
+        asked += url
+        if (empty) return@Fetch Answer(200, """{"metas":[]}""")
         if (down) Answer(500, "") else {
             val kind = if ("/series/" in url) "series" else "movie"
             val tag = url.substringAfter("/catalog/").replace("/", "-")
@@ -66,5 +70,63 @@ class HomeModelTest {
         val model = home(MemoryStore(), kidAge = 7)
         advanceUntilIdle()
         assertTrue(model.state.value.content.isEmpty)
+    }
+
+    @Test
+    fun `another order asks for nothing, and a row that has nothing isn't asked for again`() = runTest(UnconfinedTestDispatcher()) {
+        val model = home(MemoryStore())
+        advanceUntilIdle()
+        val before = asked.size
+        model.arrange(doc("""{"hidden":["cinemeta-top-movies"]}"""))
+        advanceUntilIdle()
+        assertTrue(model.state.value.content.rows.none { it.id == "cinemeta-top-movies" })
+        assertEquals(before, asked.size)
+
+        asked.clear()
+        empty = true
+        val none = home(MemoryStore())
+        advanceUntilIdle()
+        val once = asked.size
+        none.arrange(doc("""{"renamed":{"cinemeta-top-movies":"Films"}}"""))
+        advanceUntilIdle()
+        assertEquals(once, asked.size)
+    }
+
+    @Test
+    fun `a row shown again is asked for`() = runTest(UnconfinedTestDispatcher()) {
+        val model = home(MemoryStore(), """{"hidden":["cinemeta-top-movies"]}""")
+        advanceUntilIdle()
+        model.arrange(doc("{}"))
+        advanceUntilIdle()
+        assertTrue(model.state.value.content.rows.any { it.id == "cinemeta-top-movies" })
+    }
+
+    @Test
+    fun `the profile's collections come and go without a request`() = runTest(UnconfinedTestDispatcher()) {
+        var mine = emptyList<ShelfRow>()
+        val model = HomeModel(this, MemoryStore(), collections = { mine })
+        model.load(HomeInputs("p", Browsing.of(null, null, null, fetch)))
+        advanceUntilIdle()
+        val before = asked.size
+        mine = listOf(ShelfRow("collection-1", "Mine", items = listOf(app.harbor.tv.Meta("tt1", "movie", "One"))))
+        model.ownChanged()
+        advanceUntilIdle()
+        assertEquals("collection-1", model.state.value.content.rows.first().id)
+        assertTrue(model.state.value.choices.any { it.key == "collection-1" })
+        mine = emptyList()
+        model.ownChanged()
+        advanceUntilIdle()
+        assertTrue(model.state.value.content.rows.none { it.id == "collection-1" })
+        assertEquals(before, asked.size)
+    }
+
+    @Test
+    fun `titles seen are left out where the profile asks for that, also the ones only the model knows of`() = runTest(UnconfinedTestDispatcher()) {
+        val model = HomeModel(this, MemoryStore())
+        model.load(HomeInputs("p", Browsing.of(null, null, null, fetch), settings = doc("""{"hideWatchedInCatalogs":true}""")))
+        advanceUntilIdle()
+        val (one, two) = model.state.value.content.rows.first().items
+        model.arrange(null, HomeFilters(setOf(one.id), watched = { it.id == two.id }))
+        assertTrue(model.state.value.content.rows.flatMap { it.items }.none { it.id == one.id || it.id == two.id })
     }
 }

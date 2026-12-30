@@ -75,6 +75,9 @@ class KeyHandover(fields: List<String>, borrows: (String) -> Boolean, theirs: (S
     }
 }
 
+/** The sign-ins every app here uses. */
+internal val usedSignins: List<String> = Tracker.entries.map { it.key } + PublicMetaDb.KEY
+
 /**
  * Every sign-in a profile takes from the primary or has of its own. This app doesn't use them all, but
  * they go with the role and are kept with the rest.

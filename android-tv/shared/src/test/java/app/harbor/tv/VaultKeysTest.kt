@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -131,6 +132,58 @@ class VaultKeysTest {
         if (out != null) assertEquals(VaultCrypto.toBase64(raw), out)
     }
 
+    /** Takes a write, and then the connection goes. */
+    private class LosesTheAnswer(val service: FakeService, var lands: Boolean = true) : SyncDocs {
+        var times = 1
+        override suspend fun state() = service.state()
+        override suspend fun push(key: String, baseRev: Long, value: JsonElement?): JsonObject? {
+            if (times-- <= 0) return service.push(key, baseRev, value)
+            if (lands) service.push(key, baseRev, value)
+            throw networkFailure()
+        }
+    }
+
+    @Test fun aRecoveryKeyThatLandedIsShownThoughTheAnswerWasLost() = runBlocking {
+        service.docs["account:vaultkeys"] = 3L to keys()
+        val holder = vault(raw, LosesTheAnswer(service))
+        holder.ingest(service.state())
+        val code = holder.newRecoveryKey()!!
+        val stranger = vault(null).also { it.ingest(service.state()) }
+        assertTrue(stranger.unlockWithRecovery(code))
+        // One that never got there is a failure like any other.
+        val away = vault(raw, LosesTheAnswer(service, lands = false)).also { it.ingest(service.state()) }
+        assertEquals("network", (runCatching { away.newRecoveryKey() }.exceptionOrNull() as HarborException).code)
+        assertTrue("and the key there still opens it", vault(null).also { it.ingest(service.state()) }.unlockWithRecovery(code))
+    }
+
+    @Test fun aVaultThatWasSetUpIsKeptThoughTheAnswerWasLost() = runBlocking {
+        val first = vault(null, LosesTheAnswer(service))
+        val code = first.setUp()!!
+        assertEquals(VaultStatus.Ready, first.status())
+        assertTrue(vault(null).also { it.ingest(service.state()) }.unlockWithRecovery(code))
+    }
+
+    /** Another account signs in while the key is on its way. */
+    @Test fun aKeyIsNeverKeptForAnotherAccount() = runBlocking {
+        service.docs["account:vaultkeys"] = 3L to keys()
+        val prefs = FakePrefs()
+        prefs.map["harborUserId"] = "acct"
+        prefs.map["vaultKey.acct"] = VaultCrypto.toBase64(raw)
+        val v = Vault(prefs, HarborAccount(prefs, "http://127.0.0.1:9"), object : SyncDocs {
+            override suspend fun state() = service.state()
+            override suspend fun push(key: String, baseRev: Long, value: JsonElement?): JsonObject? =
+                service.push(key, baseRev, value).also { prefs.map["harborUserId"] = "next" }
+        })
+        v.ingest(service.state())
+        val before = prefs.map["vaultDocs"]
+        v.newRecoveryKey()
+        assertEquals(before, prefs.map["vaultDocs"])
+        service.docs.clear()
+        prefs.map["harborUserId"] = "acct"
+        v.setUp()
+        assertFalse(prefs.map.containsKey("vaultKey.next"))
+    }
+
     @Test fun aKeyThatIsNoLongerTheAccountsMakesNoRecoveryKey() = runBlocking {
         service.docs["account:vaultkeys"] = 3L to keys()
         val holder = vault(raw)
@@ -239,6 +292,45 @@ class RecoverTest {
         val e = runCatching { harbor.recover("sam", "WRONG", "brand new pw") }.exceptionOrNull()
         assertEquals("That username and recovery key don't match.", e?.message)
         assertFalse(harbor.signedIn)
+    }
+
+    /** The server took the new password, and its answer never came. */
+    @Test fun aResetWhoseAnswerWasLostStillSignsIn() = MockWebServer().use { server ->
+        var lost = 1
+        var signIns = 0
+        var used = false
+        val right = passwordKeys("sam", "brand new pw").authKey
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val body = Parser.parseToJsonElement(request.body.readUtf8()).jsonObject
+                fun say(code: Int, text: String) = MockResponse().setResponseCode(code).setBody(text)
+                if (request.path == "/identity/api/login") {
+                    signIns++
+                    if (signIns < lost) return say(503, "")
+                    return if (used && body["authKey"]!!.jsonPrimitive.content == right) say(200, """{"token":"t","refresh":"r","user":{"id":"acct-1","username":"Sam"}}""")
+                    else say(401, """{"error":"bad_credentials"}""")
+                }
+                if (used) return say(401, """{"error":"recovery_invalid"}""")
+                used = true
+                return say(502, "")
+            }
+        }
+        val api = server.url("/").toString().trimEnd('/')
+        runBlocking {
+            val harbor = HarborAccount(FakePrefs(), api)
+            val made = harbor.recover("sam", "ABCDEFGHIJKLMNOPQRST", "brand new pw")
+            assertNull("its next key is not known", made.recoveryCode)
+            assertTrue(harbor.signedIn)
+            // The sign-in after it fails as well: trying again gets in, though the key is used up.
+            lost = 2; signIns = 0; used = false
+            val again = HarborAccount(FakePrefs(), api)
+            assertTrue(runCatching { again.recover("sam", "ABCDEFGHIJKLMNOPQRST", "brand new pw") }.isFailure)
+            assertFalse(again.signedIn)
+            again.recover("sam", "ABCDEFGHIJKLMNOPQRST", "brand new pw")
+            assertTrue(again.signedIn)
+            // A wrong key is still a wrong key.
+            assertEquals("recovery_invalid", (runCatching { HarborAccount(FakePrefs(), api).recover("sam", "WRONG", "brand new pw") }.exceptionOrNull() as HarborException).code)
+        }
     }
 
     @Test fun thePasswordIsSentOnlyWhereTheServerAsksForIt() = account(FakePrefs(), upgrade = true) { harbor ->

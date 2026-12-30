@@ -205,6 +205,10 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         }
     }
 
+    /** After [recover]: the password is changed and the old recovery key used up, but the next one never came. */
+    var recoveryLost by mutableStateOf(false)
+        private set
+
     /**
      * A new password for an account whose old one is forgotten, proved by its recovery key, and in with
      * it. The account's next recovery key is then in [recovery], as after making one.
@@ -222,13 +226,14 @@ class AccountEdits internal constructor(private val model: AppModel, private val
                 val made = model.harbor.recover(name, key, password)
                 model.arrived()
                 model.vault.rememberPasswordKey(made.wrapKey)
-                recovery = made.recoveryCode.orEmpty()
+                recovery = made.recoveryCode
+                recoveryLost = made.recoveryCode == null
                 // The pull locks the vault with the new password, where this device holds its key.
-                model.refreshRoster()
+                if (recoveryLost) finishSignup() else model.refreshRoster()
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                note = (e as? HarborException)?.message ?: "Something went wrong. Try again."
+                note = (e as? HarborException)?.message ?: tr("Something went wrong. Try again.")
                 attempt++
             }
             working = false
