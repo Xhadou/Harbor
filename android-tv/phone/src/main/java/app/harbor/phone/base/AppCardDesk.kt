@@ -78,9 +78,10 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
     }
 
     override fun mark(title: Meta, seen: Boolean) {
-        if (title.isMovie) named(title) { t ->
-            app.setWatched(t.type, t.imdb_id ?: t.id, t.name, t.poster, null, null, seen)
-            marked()
+        // Kept for this profile, though another comes in while its id is asked for.
+        if (title.isMovie) mine.all.scope.launch {
+            if (!mine.titles.markFilm(resolved(title), seen) && app.active?.syncId == mine.profile.syncId)
+                Says.say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle")
         } else marksShow?.invoke(title, seen) ?: way.open(title, null)
     }
 

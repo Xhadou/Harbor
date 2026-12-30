@@ -12,9 +12,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonObject
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * What a tracker couldn't be told because its token was refused, most often spent by another device, or
@@ -31,14 +30,13 @@ class Waiting(
 
     private val trackers: Trackers get() = calls.trackers
 
+    /** Either what was watched, or an anime's episode for a list. */
     @Serializable
     private data class Item(
         val profile: String, val tracker: Tracker, val owner: String, val name: String? = null,
-        val imdb: String? = null, val tmdb: Long? = null, val movie: Boolean = false, val season: Int? = null, val episode: Int? = null,
-        val kitsu: Long? = null, val t: Long = 0,
+        val target: ScrobbleTarget? = null, val anime: AnimeTarget? = null, val t: Long = 0,
     ) {
-        fun same(o: Item) = profile == o.profile && tracker == o.tracker && imdb == o.imdb && tmdb == o.tmdb && season == o.season &&
-            episode == o.episode && kitsu == o.kitsu
+        fun same(o: Item) = profile == o.profile && tracker == o.tracker && target == o.target && anime == o.anime
     }
 
     /** Who was last seen signed in, and when that sign-in was made. */
@@ -92,29 +90,37 @@ class Waiting(
 
     /** Tells Trakt or Simkl how a playback goes. A stop from 70 percent is a watch, kept until the tracker has it. */
     suspend fun scrobble(profile: String, t: Tracker, action: String, target: ScrobbleTarget, progress: Double) {
-        if (t.anime) return
+        val body = target.body(t) ?: return
         val (owner, name) = account(profile, t) ?: return
         val p = Math.round(progress.coerceIn(0.0, 100.0) * 100) / 100.0
-        val item = Item(profile, t, owner, name, target.imdb, target.tmdb, target.movie, target.season, target.episode, t = now())
+        val item = Item(profile, t, owner, name, target, t = now())
         val stops = action == "stop" && p >= FROM
         if (stops) note(item)
         if (trackers.session(profile, t) == null) return
-        if (tell(profile, t, action, item, p) && stops) settle(item)
+        if (tell(profile, t, "/scrobble/$action", playing(body, p)) && stops) settle(item)
     }
 
-    /** True when there is nothing more to do: it has it, or it doesn't know the title. */
-    private suspend fun tell(profile: String, t: Tracker, action: String, w: Item, progress: Double): Boolean {
-        val body = buildJsonObject {
-            put("progress", progress)
-            val ids = buildJsonObject { w.imdb?.let { put("imdb", it) }; w.tmdb?.let { put("tmdb", it) } }
-            if (w.movie) putJsonObject("movie") { put("ids", ids) }
-            else {
-                putJsonObject("show") { put("ids", ids) }
-                putJsonObject("episode") { put("season", w.season); put("number", w.episode) }
-            }
+    /**
+     * Adds films and episodes ticked by hand to the profile's Trakt and Simkl history; a tick taken back
+     * leaves that alone. They wait only where the token was refused.
+     */
+    suspend fun addWatched(profile: String, all: List<ScrobbleTarget>) {
+        for (t in listOf(Tracker.Trakt, Tracker.Simkl)) {
+            val body = ScrobbleTarget.history(all, t, now().takeIf { t == Tracker.Simkl }) ?: continue
+            val (owner, name) = account(profile, t) ?: continue
+            if (trackers.session(profile, t) != null && (tell(profile, t, "/sync/history", body) || trackers.session(profile, t) != null)) continue
+            if (account(profile, t) == null) continue
+            val items = all.map { Item(profile, t, owner, name, it, t = now()) }
+            write { old -> old.filterNot { o -> items.any(o::same) } + items }
         }
+    }
+
+    private fun playing(body: JsonObject, progress: Double) = JsonObject(body + ("progress" to JsonPrimitive(progress)))
+
+    /** True when there is nothing more to do: it has it, or it doesn't know the title. */
+    private suspend fun tell(profile: String, t: Tracker, path: String, body: JsonObject): Boolean {
         val status = try {
-            calls.reply(profile, t, "POST", "/scrobble/$action", body).status
+            calls.reply(profile, t, "POST", path, body).status
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -130,7 +136,7 @@ class Waiting(
         if (trackers.session(profile, t) != null) anime(profile, t, target, ready, countRewatches)
         // Refused before or during the call.
         if (ready && trackers.session(profile, t) == null && account(profile, t) != null) {
-            note(Item(profile, t, owner, name, kitsu = target.kitsu, episode = target.episode, t = now()))
+            note(Item(profile, t, owner, name, anime = target, t = now()))
         }
     }
 
@@ -144,11 +150,20 @@ class Waiting(
                 Standing.Lost -> continue
                 Standing.Stands -> Unit
             }
-            if (w.kitsu != null) {
+            val target = w.target
+            if (w.anime != null) {
                 // By now the show may have been finished elsewhere: that is no rewatch of it.
-                anime(profile, w.tracker, AnimeTarget(w.kitsu, w.episode ?: 1), true, false)
+                anime(profile, w.tracker, w.anime, true, false)
                 if (trackers.session(profile, w.tracker) != null) settle(w)
-            } else if (tell(profile, w.tracker, "stop", w, 100.0)) settle(w)
+                continue
+            }
+            // Trakt knows a stop it already has; Simkl's history takes one twice without counting it again.
+            val told = when {
+                target == null -> true
+                w.tracker == Tracker.Trakt -> target.body(w.tracker)?.let { tell(profile, w.tracker, "/scrobble/stop", playing(it, 100.0)) } ?: true
+                else -> ScrobbleTarget.history(listOf(target), w.tracker, w.t)?.let { tell(profile, w.tracker, "/sync/history", it) } ?: true
+            }
+            if (told) settle(w)
             else break
         }
     }

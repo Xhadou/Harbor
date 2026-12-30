@@ -109,6 +109,19 @@ class AppModelWatchingTest {
         assertEquals(listOf("tt1"), model.continueWatching.map { it._id })
     }
 
+    @Test fun whatTheAccountHasAsSeenIsKnownWhereWatchingIsShared() {
+        open()
+        model.active = roster[1]
+        val read = listOf(
+            LibItem("tt1", "Seen", "movie", state = LibState(flaggedWatched = 1)), LibItem("tt2", "Begun", "series", state = LibState(timeOffset = 5_000)),
+            LibItem("tt3", "Only saved", "movie", state = LibState()),
+        )
+        AppModel::class.java.getDeclaredMethod("setLibrary", List::class.java).apply { isAccessible = true }.invoke(model, read)
+        assertEquals(listOf("tt1", "tt2"), model.accountHistory.map { it._id })
+        settings.doc = together("cwPerProfile" to JsonPrimitive(true))
+        assertTrue("its watching is its own", model.accountHistory.isEmpty())
+    }
+
     // ---- the place to the second
 
     private fun elsewhere(id: String, video: String, type: String, at: Long) =

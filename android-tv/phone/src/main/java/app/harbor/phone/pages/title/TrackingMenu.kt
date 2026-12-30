@@ -11,8 +11,6 @@ import app.harbor.core.tracking.PmdbStanding
 import app.harbor.core.tracking.PublicMetaLists
 import app.harbor.core.tracking.TitleStanding
 import app.harbor.core.titles.TrackedIds
-import app.harbor.core.titles.animeIds
-import app.harbor.core.titles.trackedIds
 import app.harbor.core.tracking.TrackedStatus
 import app.harbor.core.tracking.TrackerLists
 import app.harbor.core.tracking.drop
@@ -43,6 +41,7 @@ class TrackingModel(
     private val profile: String,
     private val meta: Meta,
     private val scope: CoroutineScope,
+    private val ids: suspend () -> TrackedIds,
     private val forget: suspend (TitleStanding) -> Boolean,
 ) {
     var standing by mutableStateOf<TitleStanding?>(null)
@@ -52,7 +51,7 @@ class TrackingModel(
 
     fun look() {
         scope.launch { pmdb = quietly { publicMeta?.standing(profile, meta) } }
-        scope.launch { quietly { standing = lists.standing(trackedIds(meta, animeIds(meta, isAnime = false))) } }
+        if (Tracker.entries.none(lists::connected)) standing = null else scope.launch { quietly { standing = lists.standing(ids()) } }
     }
 
     fun items(): List<MenuItem> = buildList {

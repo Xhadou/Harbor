@@ -29,6 +29,8 @@ import app.harbor.phone.pages.search.LocalSearchDesk
 import app.harbor.phone.pages.settings.DirectoryDesk
 import app.harbor.phone.pages.settings.OrderDesk
 import app.harbor.phone.pages.start.Gate
+import app.harbor.phone.pages.title.AppTitleDesk
+import app.harbor.phone.pages.title.LocalTitles
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.phone.player.AppFilmHost
 import app.harbor.phone.player.KeptSubtitles
@@ -49,12 +51,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import okhttp3.OkHttpClient
+import java.io.File
 
 /**
  * What the whole app stands on, made once beside the model. A page finds it in [LocalApp], and what belongs to the
@@ -77,6 +81,8 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     /** The profile's addons that are on, this phone's own among them, manifests and all; empty until they are read. */
     val collection: List<JsonObject> get() = app.addonDesk.run { all.filter { isOn(AddonManager.urlOf(it).orEmpty()) } }
     val addons: List<Addon> get() = collection.mapNotNull(Stremio::addonOf)
+    /** What is watched here told to the trackers. */
+    val telling = Telling(app, Secrets.preferences(app.getApplication()))
     val subtitles = SubtitleSearching({ app.settingsNow ?: JsonObject(emptyMap()) }, app::keyInUse, { addons })
 
     /** What belongs to the profile that is on; null while nobody is in. */
@@ -134,6 +140,16 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         if (mine == null) AlarmNotices(context).empty()
     }
 
+    /** A removed profile leaves nothing here, once it is out: its Home, collections, searches and reminders. */
+    private fun forget(ids: Set<String>) {
+        scope.launch {
+            snapshotFlow { mine?.profile?.syncId }.first { it !in ids }
+            for (folder in listOf("kept", "titles")) PhoneStore.forget(File(context.filesDir, folder), ids)
+            for (name in listOf("library", "search")) PrefsStore(context, name).forget(ids)
+            AlarmNotices(context).let { if (it.whose()?.first in ids) it.empty() }
+        }
+    }
+
     /** Reads the profile's addons again, and what its status addon says. */
     suspend fun readAddons() {
         if (app.active == null) return
@@ -150,6 +166,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
 
     // Last: from here on everything above is there.
     init {
+        app.forgotten = ::forget
         scope.launch {
             snapshotFlow { Triple(app.active?.let { listOf(it.syncId, it.kid, it.age) }, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) }.collect { (_, on, out) ->
                 if (out) { signsIn = true; fresh = true }
@@ -198,8 +215,10 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
 
     // Home:
     // Discover:
+    val trackers = AppTrackers(this)
     val browse = AppBrowse(this)
     // Titles:
+    val titles = AppTitleDesk(this)
     // Search and Library:
     val library = AppLibraryDesk(this)
     val search = AppSearchDesk(this, library)
@@ -224,6 +243,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         // Home and Discover:
         LocalBrowseDesk provides browse.desk,
         // Titles:
+        LocalTitles provides titles,
         // Search and Library:
         LocalLibraryDesk provides library,
         LocalSearchDesk provides search,
