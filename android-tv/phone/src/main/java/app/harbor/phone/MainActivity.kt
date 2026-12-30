@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.harbor.phone.base.ReminderTap
 import app.harbor.phone.base.PhoneHost
 import app.harbor.phone.base.PhoneParts
 import app.harbor.phone.base.Standins
@@ -40,10 +41,10 @@ class MainActivity : HarborActivity() {
         // What the phone can decode decides which sources it is offered.
         Device.init(this)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
-        if (savedInstanceState == null) model.openLink(link(intent))
-        whileInFront(1_000) { if (model.screen is Screen.Play) model.watchedASecond() }
+                whileInFront(1_000) { if (model.screen is Screen.Play) model.watchedASecond() }
         whileInFront(30_000) { model.lookAgain() }
         val parts = kept.parts
+        if (savedInstanceState == null) take(intent)
         setContent(harborComposition()) { PhoneRoot(parts) }
     }
 
@@ -54,7 +55,7 @@ class MainActivity : HarborActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        model.openLink(link(intent))
+        take(intent)
     }
 
     override fun onResume() {
@@ -67,6 +68,14 @@ class MainActivity : HarborActivity() {
         // "Are you still watching?" counts from the last touch.
         if (event.action == MotionEvent.ACTION_DOWN) model.lastPressAt = SystemClock.uptimeMillis()
         return super.dispatchTouchEvent(event)
+    }
+
+    private fun take(intent: Intent?) {
+        val show = intent?.getStringExtra(ReminderTap.SHOW)
+        val profile = intent?.getStringExtra(ReminderTap.PROFILE)
+        // A tapped reminder is its profile's alone, and goes by its PIN and a child's age.
+        if (show != null && profile != null) kept.parts.let { it.reminderDoor.tapped(show, profile, it.on) }
+        else model.openLink(link(intent))
     }
 
     /** `harbor://detail/movie/tt1`, as "Share" gives it out. */

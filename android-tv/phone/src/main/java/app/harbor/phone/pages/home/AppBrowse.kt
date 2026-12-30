@@ -38,6 +38,7 @@ import app.harbor.phone.look.Says
 import app.harbor.phone.look.isMovie
 import app.harbor.phone.look.titleMenu as menuOf
 import app.harbor.phone.pages.discover.BrowseDesk
+import app.harbor.phone.pages.library.CollectionKeeper
 import app.harbor.tv.AppModel
 import app.harbor.tv.AppWatchedWriter
 import app.harbor.tv.ContinueKind
@@ -72,11 +73,9 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 
     /** What stays on this phone; the pages of the library use the same. */
     val store = PhoneStore(File(mine.all.context.filesDir, "kept"))
-    override val collections = MyCollections(store.local, profile)
-    override val collectionRows = CollectionRows(store.local)
-    /** Goes up with every change to the collections or their rows. */
-    var collectionsVersion by mutableIntStateOf(0)
-        private set
+    val kept = CollectionKeeper(store.local, profile) { ownChanged() }
+    override val collections get() = kept.collections
+    override val collectionRows get() = kept.rows
     override val access = ProfileTrackers(app.trackers, profile)
     override val taste = TasteDesk(store, mine.scope)
     override var ids = KnownIds(store, OtherIds(app.keyInUse(TMDB)))
@@ -88,7 +87,9 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         if (here) Says.say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle")
     }
     private var seen by mutableStateOf(SeenTitles())
-    private var marked by mutableIntStateOf(0)
+    /** Goes up as a card marks something watched or not. */
+    var marked by mutableIntStateOf(0)
+        private set
     private val keeper = BrowseKeeper { BrowseSession(it, mine.scope, this, store, store.people) }
     val desk: BrowseDesk get() = keeper.session ?: none
     private val none = BrowseDesk()
@@ -125,11 +126,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         return read()?.takeIf(keeper::had)
     }
 
-    /** The collections or their rows were written: Home and the pages with rows of them follow. */
-    fun collectionsChanged() {
-        collectionsVersion++
-        keeper.session?.ownChanged()
-    }
+    private fun ownChanged() { keeper.session?.ownChanged() }
 
     // ------------------------------------------------------------ what goes on
 
@@ -190,7 +187,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         cards.marked = { marked++ }
         cards.marksShow = ::markShow
         cards.showSeen = { t -> askSeen(t); shows[t.id] == true }
-        cards.marks = { t -> collectionsVersion; collections.all.map { c -> CollectionMark(c.id, c.name, names(t).any(c::contains)) } }
+        cards.marks = { t -> kept.version; collections.all.map { c -> CollectionMark(c.id, c.name, names(t).any(c::contains)) } }
         cards.puts = ::put
     }
 
@@ -234,7 +231,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         val name = collections.collection(collection)?.name.orEmpty()
         try {
             if (on) collections.add(TitleCollection.Item.of(t), collection) else names(t).forEach { collections.remove(it, collection) }
-            collectionsChanged()
+            kept.changed()
             Says.say(if (on) tr("Added to \"{name}\"", "name" to name) else tr("Removed from \"{name}\"", "name" to name), "rectangle.stack")
         } catch (e: MyCollections.Refused) {
             Says.say(why(e.failure), "exclamationmark.triangle")

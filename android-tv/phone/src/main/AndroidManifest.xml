@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+
     <application
         android:name=".base.PhoneApp"
         android:allowBackup="false"
@@ -37,6 +38,14 @@
                 <data android:scheme="harbor" android:host="detail" />
             </intent-filter>
         </activity>
+        <receiver android:name=".base.ReminderAlarm" android:exported="false" />
+        <!-- Switched on only while something is planned. -->
+        <receiver android:name=".base.ReminderBoot" android:enabled="false" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <service
             android:name=".downloads.DownloadJob"
             android:exported="false"

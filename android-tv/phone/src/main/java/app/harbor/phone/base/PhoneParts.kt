@@ -21,6 +21,10 @@ import app.harbor.core.subtitles.SubtitleSearching
 import app.harbor.phone.look.Says
 import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.phone.pages.home.AppBrowse
+import app.harbor.phone.pages.library.AppLibraryDesk
+import app.harbor.phone.pages.library.LocalLibraryDesk
+import app.harbor.phone.pages.search.AppSearchDesk
+import app.harbor.phone.pages.search.LocalSearchDesk
 import app.harbor.phone.pages.settings.DirectoryDesk
 import app.harbor.phone.pages.settings.OrderDesk
 import app.harbor.phone.pages.start.Gate
@@ -28,7 +32,9 @@ import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
 import app.harbor.tv.AppModel
+import app.harbor.tv.Meta
 import app.harbor.tv.Net
+import app.harbor.tv.PinAsk
 import app.harbor.tv.Screen
 import app.harbor.tv.Stremio
 import app.harbor.tv.TvProfile
@@ -99,12 +105,29 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
 
     fun close() = scope.cancel()
 
+    /** A tapped reminder's way in. */
+    val reminderDoor = ReminderDoor(
+        scope, locked = { app.pins.has(it) },
+        over = { show -> mine?.let { it.profile.kid && !it.library.mayReach(show, "series") } ?: true },
+        ask = { who, then -> app.profiles.firstOrNull { it.syncId == who }?.let { p -> app.push(Screen.Pin(p, PinAsk.Own(then))) } },
+        open = { show ->
+            val name = mine?.library?.reminders?.state?.value?.all?.get(show)?.name.orEmpty()
+            // A film that is playing is left alone.
+            if (!way.covered) way.open(Meta(id = show, type = "series", name = name), null)
+        },
+    )
+
+    /** The profile that is in, on its pages. */
+    val on: String? get() = app.active?.syncId?.takeIf { app.onTabs }
+
     /** Joins the profile that came in, puts away what was the last one's. */
     fun enter(profile: TvProfile?) {
-        if (mine?.profile?.syncId == profile?.syncId) return
+        // One made a child, or given another age, is joined anew: other titles may be seen.
+        if (mine?.profile.let { listOf(it?.syncId, it?.kid, it?.age) } == listOf(profile?.syncId, profile?.kid, profile?.age)) return
         mine?.close()
         health = null
         mine = profile?.let { ProfileParts(this, it) }
+        if (mine == null) AlarmNotices(context).empty()
     }
 
     /** Reads the profile's addons again, and what its status addon says. */
@@ -124,13 +147,14 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     // Last: from here on everything above is there.
     init {
         scope.launch {
-            snapshotFlow { Triple(app.active?.syncId, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) }.collect { (_, on, out) ->
+            snapshotFlow { Triple(app.active?.let { listOf(it.syncId, it.kid, it.age) }, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) }.collect { (_, on, out) ->
                 if (out) { signsIn = true; fresh = true }
                 else gate = null
                 if (on) { signsIn = false; fresh = false }
                 enter(app.active)
                 // What one had open is never another's, and whoever comes back starts at Home.
                 if (!on) way.startOver() else TrailerStage.forget()
+                reminderDoor.came(this@PhoneParts.on)
             }
         }
         scope.launch { snapshotFlow { app.active?.let { app.settingsNow }?.said("uiLanguage") }.collect { if (it != null) Speech.speak(it) } }
@@ -173,6 +197,8 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     val browse = AppBrowse(this)
     // Titles:
     // Search and Library:
+    val library = AppLibraryDesk(this)
+    val search = AppSearchDesk(this, library)
     // Sources:
     // Player:
     // Downloads:
@@ -194,6 +220,8 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         LocalBrowseDesk provides browse.desk,
         // Titles:
         // Search and Library:
+        LocalLibraryDesk provides library,
+        LocalSearchDesk provides search,
         // Sources:
         // Player:
         // Downloads:

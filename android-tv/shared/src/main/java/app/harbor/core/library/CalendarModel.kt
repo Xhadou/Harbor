@@ -2,6 +2,7 @@ package app.harbor.core.library
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 data class CalendarState(
@@ -31,10 +32,13 @@ class CalendarModel(
 ) : PageModel<CalendarState>(scope, clock.wall().let { CalendarState(it.year, it.month, source) }) {
     private val kept = HashMap<String, List<Release>>()
     private var asking: Job? = null
+    /** Nothing is asked for a page nobody has been to. */
+    private var shown = false
 
     private val key get() = now.run { "$source|$year-$month|${dubbed && source == CalendarSource.anime}" }
 
     fun load(again: Boolean = false) {
+        shown = true
         asking?.cancel()
         val key = key
         val had = kept[key]
@@ -49,6 +53,7 @@ class CalendarModel(
                     if (part.isNotEmpty()) set { if (loading) copy(releases = part) else this }
                 }
             }
+            ensureActive()
             if (list != null) kept[key] = list
             set { copy(releases = list ?: releases, loading = false, failed = list == null) }
         }
@@ -82,10 +87,13 @@ class CalendarModel(
     fun chosen(next: ReleaseCalendar) {
         calendar = next
         kept.clear()
-        load()
+        if (shown) load()
     }
 
+    /** The month in view stays while it is asked anew. */
     fun libraryChanged() {
-        kept.keys.removeAll { it.startsWith("library|") }
+        val here = key
+        kept.keys.removeAll { it.startsWith("library|") && it != here }
+        if (shown) load(again = true)
     }
 }
