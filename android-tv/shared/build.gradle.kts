@@ -30,7 +30,7 @@ android {
     // AppModel is an Android view model: what it asks of Android in a test answers with nothing.
     testOptions { unitTests.isReturnDefaultValues = true }
     sourceSets {
-        // The rules about sources lean on regular expressions, which Android reads with another engine than this
+        // The rules about sources and subtitles lean on regular expressions, which Android reads with another engine than this
         // computer: the same tests run here and on a device, with the Mac's expected answers packed into the test app.
         getByName("test").kotlin.srcDir("src/bothTest/java")
         getByName("androidTest") {
@@ -62,4 +62,5 @@ dependencies {
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 }
