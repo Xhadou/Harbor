@@ -163,6 +163,7 @@ async function fixture(
   add("@/components/icons/harbor-mark", "components/icons/harbor-mark.tsx");
   add("@/lib/visibility", "lib/visibility.ts");
   add("./fields", "views/account/fields.tsx");
+  add("@/lib/account/recovery-key", "lib/account/recovery-key.ts");
   add("./recovery-key-input", "views/account/recovery-key-input.tsx");
   add("./account-recover-form", "views/account/account-recover-form.tsx");
   add("./account-value-props", "views/account/account-value-props.tsx");

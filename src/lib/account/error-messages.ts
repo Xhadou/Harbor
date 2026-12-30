@@ -120,6 +120,25 @@ export function accountErrorMessage(err: unknown): AccountErrorMessage {
   return builtIn(GENERIC_ERROR_KEY);
 }
 
+const ABOUT_NAME: ReadonlySet<string> = new Set([
+  BY_CODE.username_taken,
+  BY_CODE.blocked_text,
+  BY_REASON["too-short"],
+  BY_REASON.invalid,
+  BY_REASON.reserved,
+  BY_REASON.taken,
+  BY_REASON.profanity,
+  BY_REASON["max-length"],
+]);
+
+/** What a refusal is about, for a page that asks for one thing at a time; null when it is none of them alone. */
+export function messageIsAbout(said: AccountErrorMessage): "name" | "password" | "key" | null {
+  if (said.kind !== "built-in") return null;
+  if (ABOUT_NAME.has(said.key)) return "name";
+  if (said.key === BY_CODE.password_too_short) return "password";
+  return said.key === BY_CODE.recovery_invalid ? "key" : null;
+}
+
 /** For a form that asks only for the password of the account already signed in. */
 export function passwordErrorMessage(err: unknown): AccountErrorMessage {
   const said = accountErrorMessage(err);

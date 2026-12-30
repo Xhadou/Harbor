@@ -1,14 +1,13 @@
 import { Fragment, useContext, useRef, useState } from "react";
 import { FieldLook } from "./fields";
 import { ClipboardPaste } from "lucide-react";
+import {
+  cleanRecoveryKey as clean,
+  RECOVERY_KEY_BLOCK as LEN,
+  RECOVERY_KEY_BLOCKS as GROUPS,
+} from "@/lib/account/recovery-key";
 import { useT } from "@/lib/i18n";
 import { ROW_ACTION } from "@/views/settings/kit";
-
-const GROUPS = 4;
-const LEN = 5;
-export const RECOVERY_KEY_LENGTH = GROUPS * LEN;
-
-const clean = (s: string) => s.toUpperCase().replace(/[^0-9A-Z]/g, "");
 
 export function RecoveryKeyInput({
   onChange,
