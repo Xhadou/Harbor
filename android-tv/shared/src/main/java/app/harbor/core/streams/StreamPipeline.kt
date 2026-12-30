@@ -1,5 +1,7 @@
 package app.harbor.core.streams
 
+import java.util.concurrent.ConcurrentHashMap
+import java.util.stream.IntStream
 import kotlinx.serialization.json.JsonPrimitive
 
 /** What a debrid service said about the sources: which it holds, and which are in the viewer's library. */
@@ -55,6 +57,21 @@ object StreamPipeline {
         return order
     }
 
+    /** What was read of a source, for the next look at the same list: it is drawn again with every answer that comes. */
+    private val known = ConcurrentHashMap<AddonStream, ParsedStream>()
+    private const val mostKnown = 4_000
+
+    /** Reading is most of the work, and one source has nothing to do with the next: every core takes some. */
+    private fun read(all: List<AddonStream>): List<ParsedStream> {
+        if (known.size > mostKnown) known.clear()
+        val out = arrayOfNulls<ParsedStream>(all.size)
+        IntStream.range(0, all.size).parallel().forEach { i ->
+            val s = all[i]
+            out[i] = (known[s] ?: StreamParser.parse(s).also { known[s] = it }).copy(ordinal = i)
+        }
+        return out.map { it!! }
+    }
+
     private fun applyDebridFlags(parsed: List<ParsedStream>, debrids: List<DebridHoldings>): List<ParsedStream> {
         if (debrids.isEmpty()) return parsed
         return parsed.map { s ->
@@ -104,7 +121,7 @@ object StreamPipeline {
             StreamScoring.scoreAll(streams, input.score, clock), input.score.activeDebrids, input.preferAAC, input.score.respectAddonOrder == true,
         )
 
-        val read = mergeAndDedupe(library, addons).mapIndexed { i, s -> StreamParser.parse(s).copy(ordinal = i) }
+        val read = read(mergeAndDedupe(library, addons))
         val anime = animeEpisodeFilter(if (input.isAnime) AnimeFilenames.enhance(read) else read, input)
         val trust = input.trust ?: TrustOptions()
         val trusted = StreamTrust.apply(applyDebridFlags(anime.keep, input.debrids), trust, clock)
