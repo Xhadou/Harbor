@@ -104,6 +104,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
+import app.harbor.core.usage.labelled
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import coil.transform.RoundedCornersTransformation
@@ -196,8 +197,9 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     val subDelay = remember { SubtitleDelay() }
     // Its own audio session, so the sound options have one to attach to from the start.
     val session = remember { (context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager).generateAudioSessionId() }
+    val label = remember { playLabel(p, model.streams?.firstOrNull { it.url == p.url }, model.active?.syncId) }
     val player = remember {
-        val http = OkHttpDataSource.Factory(Net.client)
+        val http = OkHttpDataSource.Factory(Net.client.labelled(label))
         val load = DefaultLoadControl.Builder()
             .setBufferDurationsMs(15_000, 30_000, 1_500, 3_000)
             .setTargetBufferBytes(24 * 1024 * 1024)
@@ -358,6 +360,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             if (model.sleepTimer.due(sleepNow) && player.isPlaying) { player.pause(); sleepNotice = "Paused by the sleep timer"; wake() }
         }
     }
+    CountPlayed(player, p.url, label)
     // A source that shows no picture in 30 s is as good as dead (a stalled torrent, a slow
     // debrid link): the next one, if there is one; otherwise it keeps waiting.
     LaunchedEffect(Unit) {
