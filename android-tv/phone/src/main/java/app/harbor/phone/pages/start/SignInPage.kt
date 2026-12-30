@@ -70,6 +70,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -77,6 +78,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -152,9 +154,10 @@ internal fun GateField(
         val own = focus ?: remember { FocusRequester() }
         // Codes and passwords run from the left in every language.
         val side = if (code) LayoutDirection.Ltr else LocalLayoutDirection.current
+        var typed by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
         CompositionLocalProvider(LocalLayoutDirection provides side) {
             BasicTextField(
-                value, change,
+                typed.shapedAs(value), { typed = it; if (it.text != value) change(it.text) },
                 Modifier.fillMaxWidth().focusRequester(own).semantics { contentDescription = hint; if (kind != null) contentType = kind },
                 textStyle = Type.body.copy(color = Theme.ink, fontFamily = if (code && value.isNotEmpty()) FontFamily.Monospace else Type.body.fontFamily),
                 keyboardOptions = KeyboardOptions(
@@ -174,6 +177,14 @@ internal fun GateField(
         val spec = Motion.quick.here<Float>()
         AnimatedVisibility(wrong != null, enter = fadeIn(spec), exit = fadeOut(spec)) { Text(wrong.orEmpty(), Modifier.padding(horizontal = 18.dp), Theme.danger, style = Type.footnote) }
     }
+}
+
+/** The caret stays behind the letter just typed when the text is shaped (a key's dashes): the next letter would land before it otherwise. */
+internal fun TextFieldValue.shapedAs(value: String): TextFieldValue {
+    if (text == value) return this
+    var left = text.take(selection.end).count(Char::isLetterOrDigit)
+    val at = if (selection.end == text.length) value.length else value.indexOfFirst { c -> if (left == 0) true else { if (c.isLetterOrDigit()) left--; false } }
+    return TextFieldValue(value, TextRange(if (at < 0) value.length else at))
 }
 
 /** What went wrong, said aloud too. */
