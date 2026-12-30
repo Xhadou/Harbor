@@ -43,7 +43,7 @@ open class BrowseDesk {
     /** What can be done with such a card: another source, its page, off the row. */
     open fun menu(item: PlayShown): List<MenuItem> = emptyList()
     /** A lying picture of a film series, for its tile on Home. */
-    open suspend fun sagaPicture(id: Long): String? = null
+    open suspend fun sagaPicture(id: Long, name: String? = null): String? = null
     open fun newEpisodes(): List<PlayShown> = emptyList()
     /** Discover's own rows of the day; null until a profile is in. */
     open fun discover(): FeedModel? = null

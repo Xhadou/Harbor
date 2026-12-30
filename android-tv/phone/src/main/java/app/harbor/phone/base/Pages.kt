@@ -12,7 +12,10 @@ enum class PhoneTab { Home, Discover, Library, Search }
 data class PersonRef(val number: Long, val name: String, val photo: String?, /** What they are known for, or the part they play. */ val note: String? = null)
 
 /** A film collection of TMDB's, as a card. */
-data class SagaRef(val id: Long, val name: String, val backdrop: String? = null, val count: Int? = null)
+data class SagaRef(val id: Long, val name: String, val backdrop: String? = null, val count: Int? = null) {
+    /** Half of Harbor's own choice has no number, only its name, by which it is looked up. */
+    val key: String get() = if (id > 0) "$id" else name
+}
 
 /** A streaming service: the Mac's name for it ("netflix"), its own, and TMDB's numbers for it. */
 data class ServiceRef(val key: String, val name: String, val numbers: List<Int> = emptyList(), val mark: String? = null)

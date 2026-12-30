@@ -317,11 +317,12 @@ class BrowseSession(
 
     override suspend fun traktPage(path: String): List<Meta> = traktTitles(path, host.access, browsing)
 
-    private val pictures = HashMap<Long, String?>()
-    override suspend fun sagaPicture(id: Long): String? {
-        pictures[id]?.let { return it }
-        val s = quietly { sagas.saga(id.toInt()) } ?: return null
-        return (s.backdrop ?: s.parts.firstNotNullOfOrNull { it.background }).also { pictures[id] = it }
+    private val pictures = HashMap<Any, String?>()
+    override suspend fun sagaPicture(id: Long, name: String?): String? {
+        val key: Any = if (id > 0) id else name ?: return null
+        pictures[key]?.let { return it }
+        val s = quietly { sagas.saga(id.toInt(), name) } ?: return null
+        return (s.backdrop ?: s.parts.firstNotNullOfOrNull { it.background }).also { pictures[key] = it }
     }
 
     private val chosen by lazy { AnimePicksModel(AnimePicker(options, catalogs, aniList, clock, fetch), store, profile, scope) }

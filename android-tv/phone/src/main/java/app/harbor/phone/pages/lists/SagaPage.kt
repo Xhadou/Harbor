@@ -50,13 +50,13 @@ import app.harbor.tv.TmdbCollection
 fun SagaPage(saga: SagaRef) {
     val desk = LocalTitles.current
     val cards = LocalCardDesk.current
-    var asked by remember(saga.id) { mutableStateOf(0) }
-    var found by remember(saga.id) { mutableStateOf<TmdbCollection?>(null) }
-    var done by remember(saga.id) { mutableStateOf(false) }
-    var failed by remember(saga.id) { mutableStateOf(false) }
-    LaunchedEffect(saga.id, asked) {
+    var asked by remember(saga.key) { mutableStateOf(0) }
+    var found by remember(saga.key) { mutableStateOf<TmdbCollection?>(null) }
+    var done by remember(saga.key) { mutableStateOf(false) }
+    var failed by remember(saga.key) { mutableStateOf(false) }
+    LaunchedEffect(saga.key, asked) {
         failed = false
-        val c = runCatching { desk.saga(saga.id) }
+        val c = runCatching { desk.saga(saga.id, saga.name) }
         failed = c.isFailure
         found = c.getOrNull()
         done = true
@@ -86,7 +86,7 @@ fun SagaPage(saga: SagaRef) {
             failed -> item("failed") { Nothing("wifi.exclamationmark", tr("Couldn't load this page"), action = tr("Try again")) { asked++ } }
             !done -> items(4, { "wait$it" }) { LineWaiting() }
             films.isEmpty() -> item("none") { Nothing("rectangle.stack", tr("Nothing here yet.")) }
-            else -> items(films.size, { "film ${films[it].id}" }) { i -> TitleRow(films[i], "saga ${saga.id}") }
+            else -> items(films.size, { "film ${films[it].id}" }) { i -> TitleRow(films[i], "saga ${saga.key}") }
         }
     }
 }
