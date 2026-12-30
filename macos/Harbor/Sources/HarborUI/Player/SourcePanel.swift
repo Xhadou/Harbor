@@ -200,7 +200,7 @@ private struct SourceFilters: View {
     }
 }
 
-/// A source: whose it is, what it is, what it speaks (switcher-row.tsx).
+/// A source: what it is, whether it starts at once and how large it is, whose it is, and the file's whole name (switcher-row.tsx).
 struct SwitchRow: View {
     let model: PlayerModel
     let list: SourceList
@@ -212,31 +212,27 @@ struct SwitchRow: View {
     let pick: () -> Void
     @State private var over = false
     @State private var copied = false
-    static let height: CGFloat = 52
+    static let height: CGFloat = 90
 
     var body: some View {
-        let s = row.source, p = s.parsed, stream = p.stream, facts = SourceDescription.facts(p)
-        let name = stream.behaviorHints?.filename ?? stream.title?.split(separator: "\n").first.map(String.init)
-        let line = ((grouped ? [] : [stream.addonName]) + model.notes(p) + [name ?? ""]).filter { !$0.isEmpty }.joined(separator: " · ")
-        HStack(spacing: 8) {
-            Button(action: pick) {
-                HStack(spacing: 11) {
-                    if !grouped {
-                        SourceAddonMark(logo: list.logos[stream.addonId], name: stream.addonName).frame(width: 30, height: 30).background(.white.opacity(0.1)).clipShape(.rect(cornerRadius: 8))
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(([facts.quality] + facts.facts).joined(separator: " · ")).font(.system(size: 13, weight: row.isPlaying ? .semibold : .medium)).lineLimit(1)
-                        if !line.isEmpty { Text(line).font(Typeface.caption).foregroundStyle(.white.opacity(0.55)).lineLimit(1) }
-                    }
-                    Spacer(minLength: 0)
+        let s = row.source, p = s.parsed, stream = p.stream, name = p.fileLines
+        Button(action: pick) {
+            HStack(spacing: 11) {
+                if !grouped {
+                    SourceAddonMark(logo: list.logos[stream.addonId], name: stream.addonName).frame(width: 30, height: 30).background(.white.opacity(0.1)).clipShape(.rect(cornerRadius: 8))
                 }
-                .padding(.leading, 10).frame(maxHeight: .infinity).contentShape(Rectangle())
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) { SourceMarks(source: p, drawn: model.app?.flag("showQualityBadge") ?? true).layoutPriority(1); Spacer(minLength: 0); marks(s) }.frame(height: 18)
+                    if let app = model.app { SourceNumbers(source: p, center: app.extras.debrids, addon: grouped ? nil : stream.addonName) }
+                    if let name { Text(name).font(Typeface.caption).foregroundStyle(.white.opacity(0.55)).lineLimit(2).multilineTextAlignment(.leading) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.plain)
-            .help(name ?? "")
-            marks(s)
+            .padding(.horizontal, 10).frame(maxHeight: .infinity).contentShape(Rectangle())
         }
-        .padding(.trailing, 8)
+        .buttonStyle(.plain)
+        .help(p.fullWords)
+        .overlay(alignment: .trailing) { copies(s).padding(.trailing, 6) }
         .frame(height: Self.height)
         .background(RoundedRectangle(cornerRadius: 10).fill(.white.opacity(row.isPlaying ? 0.12 : over ? 0.1 : 0)))
         .opacity(opening ? 0.6 : 1)
@@ -257,8 +253,12 @@ struct SwitchRow: View {
                 .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.9)).fixedSize()
         } else {
             LanguageFlags(languages: s.parsed.audioLanguages)
-            if let app = model.app { FirstOnes(most: 110) { StreamBadgeChips(desk: app.streamBadges, source: s, art: app.flag("showQualityBadge")) }.clipped() }
+            if let app = model.app { FirstOnes(most: 90) { StreamBadgeChips(desk: app.streamBadges, source: s, art: app.flag("showQualityBadge")) }.clipped() }
         }
+    }
+
+    /// Its link, for the one the pointer is on.
+    private func copies(_ s: ScoredStream) -> some View {
         ZStack {
             if opening { ProgressView().controlSize(.small).transition(.opacity) } else if let app = model.app, SourceActions.has(s.parsed, app), let link = s.parsed.stream.link {
                 IconChip(icon: copied ? "checkmark" : "link", label: tr(copied ? "Copied to clipboard" : link.hasPrefix("magnet:") ? "Copy magnet link" : "Copy link")) {

@@ -50,7 +50,7 @@ static LANG_TOKENS: Lazy<BTreeMap<&'static str, &'static str>> = Lazy::new(|| {
         ("KOR", "Korean"), ("KOREAN", "Korean"),
         ("JPN", "Japanese"), ("JAPANESE", "Japanese"), ("JAP", "Japanese"),
         ("CHN", "Chinese"), ("CHI", "Chinese"), ("CHINESE", "Chinese"),
-        ("ZHO", "Chinese"), ("MAN", "Chinese"), ("MANDARIN", "Chinese"),
+        ("ZHO", "Chinese"), ("MANDARIN", "Chinese"),
         ("CANTONESE", "Chinese"),
         ("POR", "Portuguese"), ("PORTUGUESE", "Portuguese"),
         ("PTBR", "Portuguese"), ("DUBLADO", "Portuguese"),
@@ -158,7 +158,7 @@ static ISO_PAIR_TO_LANGUAGE: Lazy<BTreeMap<&'static str, &'static str>> = Lazy::
 
 static LANG_RX: Lazy<Regex> = Lazy::new(|| {
     Regex::new(
-        r"(?i)\b(ENG(?:LISH)?|ITA(?:LIAN)?|RUS(?:SIAN)?|HIN(?:DI)?|ESP|SPA(?:NISH)?|LAT(?:INO)?|CASTELLANO|KOR(?:EAN)?|JPN|JAPANESE|JAP|CHN|CHI(?:NESE)?|ZHO|MAN(?:DARIN)?|CANTONESE|POR(?:TUGUESE)?|PTBR|DUBLADO|GER(?:MAN)?|DEU|FRA|FRENCH|FRE|VFF|VFQ|VOSTFR|TUR(?:KISH)?|ARA(?:BIC)?|TAM(?:IL)?|TEL(?:UGU)?|CES|CZECH|CZE|DAN(?:ISH)?|FIN(?:NISH)?|HEB(?:REW)?|HUN(?:GARIAN)?|NLD|DUTCH|DUT|NOR(?:WEGIAN)?|POL(?:ISH)?|RON|ROM|ROMANIAN|SWE(?:DISH)?|THA|THAI|UKR(?:AINIAN)?|VIE(?:TNAMESE)?|MULTI|DUAL)\b",
+        r"(?i)\b(ENG(?:LISH)?|ITA(?:LIAN)?|RUS(?:SIAN)?|HIN(?:DI)?|ESP|SPA(?:NISH)?|LAT(?:INO)?|CASTELLANO|KOR(?:EAN)?|JPN|JAPANESE|JAP|CHN|CHI(?:NESE)?|ZHO|MANDARIN|CANTONESE|POR(?:TUGUESE)?|PTBR|DUBLADO|GER(?:MAN)?|DEU|FRA|FRENCH|FRE|VFF|VFQ|VOSTFR|TUR(?:KISH)?|ARA(?:BIC)?|TAM(?:IL)?|TEL(?:UGU)?|CES|CZECH|CZE|DAN(?:ISH)?|FIN(?:NISH)?|HEB(?:REW)?|HUN(?:GARIAN)?|NLD|DUTCH|DUT|NOR(?:WEGIAN)?|POL(?:ISH)?|RON|ROM|ROMANIAN|SWE(?:DISH)?|THA|THAI|UKR(?:AINIAN)?|VIE(?:TNAMESE)?|MULTI|DUAL)\b",
     ).unwrap()
 });
 
@@ -1708,6 +1708,18 @@ mod tests {
             addon_name: addon_name.to_string(),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn man_in_a_title_is_no_language() {
+        for name in [
+            "Spider-Man.Brand.New.Day.2026.2160p.WEB-DL.DDP5.1.Atmos-FLUX.mkv",
+            "Iron Man 3 2013 1080p BluRay x264",
+            "Show.S01E03.The.Man.Who.Was.1080p.WEB.H264",
+        ] {
+            assert!(parse_languages(name).is_empty(), "{name}");
+        }
+        assert_eq!(parse_languages("Hero.2002.MANDARIN.1080p.BluRay"), ["Chinese"]);
     }
 
     #[test]

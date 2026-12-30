@@ -63,6 +63,14 @@ public struct AniZip: Hashable, Sendable {
     /// The last season it covers; one without seasons covers the first.
     var lastSeason: Int { max(1, episodes.compactMap(\.season).max() ?? 1) }
 
+    func lists(_ season: Int) -> Bool { episodes.contains { $0.season == season } }
+
+    /// The last episode it lists of a season.
+    func end(of season: Int) -> Int { episodes.filter { $0.season == season }.compactMap(\.episode).max() ?? 0 }
+
+    /// False for a page without its episodes yet: which season it is, only its place among the others tells.
+    var seasoned: Bool { episodes.contains { $0.season != nil } }
+
     /// Where an episode may be looked for: as it aired, then as it is listed.
     public static func pairs(listed: SeasonEpisode?, aired: SeasonEpisode?) -> [SeasonEpisode] {
         var out: [SeasonEpisode] = []
@@ -71,31 +79,38 @@ public struct AniZip: Hashable, Sendable {
     }
 }
 
+/// The entries after one, in the order they came out. `whole`: nothing on the way was out of reach.
+public struct AnimeChain: Equatable, Sendable {
+    public var ids: [Int]
+    public var whole: Bool
+
+    public init(_ ids: [Int], whole: Bool = true) { self.ids = ids; self.whole = whole }
+}
+
 public actor AnimeEntries {
     private let http: HTTPClient
-    /// AniList's sequels of an entry, in the order they came out, without films and extras.
-    private let sequels: @Sendable (Int) async -> [Int]
+    /// AniList's sequels of an entry, without films and extras.
+    private let sequels: @Sendable (Int) async -> AnimeChain
     private var pages: [String: AniZip?] = [:]
-    private var chains: [Int: [Int]] = [:]
+    private var chains: [Int: AnimeChain] = [:]
 
-    public init(http: HTTPClient, sequels: @escaping @Sendable (Int) async -> [Int]) { self.http = http; self.sequels = sequels }
+    public init(http: HTTPClient, sequels: @escaping @Sendable (Int) async -> AnimeChain) { self.http = http; self.sequels = sequels }
 
-    private func page(_ key: String) async -> AniZip? {
+    /// Nil where there is none; throws where it is out of reach.
+    private func page(_ key: String) async throws -> AniZip? {
         if let p = pages[key] { return p }
-        do {
-            let r = try await http.send(HTTPRequest("GET", "https://api.ani.zip/mappings?\(key)", headers: ["Accept": "application/json"]))
-            guard r.ok || r.status == 404 || r.status == 400 else { return nil }
-            var p = r.ok ? r.json?.object.map(AniZip.init) : nil
-            if p != nil, p!.ids == AnimeEntryIds() { p = nil }
-            if pages.count > 200 { pages = [:] }
-            pages[key] = .some(p)
-            return p
-        } catch { return nil }
+        let r = try await http.send(HTTPRequest("GET", "https://api.ani.zip/mappings?\(key)", headers: ["Accept": "application/json"]))
+        guard r.ok || r.status == 404 || r.status == 400 else { throw URLError(.badServerResponse) }
+        var p = r.ok ? r.json?.object.map(AniZip.init) : nil
+        if p != nil, p!.ids == AnimeEntryIds() { p = nil }
+        if pages.count > 200 { pages = [:] }
+        pages[key] = .some(p)
+        return p
     }
 
     /// An entry's page by its number on one of the sites, with the numbers the page lacks from elsewhere.
     private func entry(_ e: AnimeEntry) async -> AniZip? {
-        var p = await page("\(e.scheme)_id=\(e.id)") ?? AniZip(JSON.Object())
+        var p = (try? await page("\(e.scheme)_id=\(e.id)")) ?? AniZip(JSON.Object())
         switch e.scheme {
         case "kitsu": p.ids.kitsu = p.ids.kitsu ?? e.id
         case "mal": p.ids.mal = p.ids.mal ?? e.id
@@ -104,7 +119,7 @@ public actor AnimeEntries {
         }
         if p.ids.mal == nil || p.ids.aniList == nil {
             let source = e.scheme == "mal" ? "myanimelist" : e.scheme
-            if let o = try? await http.getObject("https://relations.yuna.moe/api/ids?source=\(source)&id=\(e.id)") {
+            if let o = try? await Anime.arm(source, e.id, http) {
                 let known = ListPlan.ids(arm: o)
                 p.ids.mal = p.ids.mal ?? known.mal
                 p.ids.aniList = p.ids.aniList ?? known.anilist
@@ -118,8 +133,8 @@ public actor AnimeEntries {
     private func base(_ ids: [String]) async -> AniZip? {
         for id in ids {
             if let e = AnimeEntry(id) { return await entry(e) }
-            if id.hasPrefix("tt") { if let p = await page("imdb_id=\(id.substringBefore(":"))") { return p } }
-            else if let t = Tmdb.tmdbId(id), t.kind == "tv" { if let p = await page("themoviedb_id=\(t.id)") { return p } }
+            if id.hasPrefix("tt") { if let p = try? await page("imdb_id=\(id.substringBefore(":"))") { return p } }
+            else if let t = Tmdb.tmdbId(id), t.kind == "tv" { if let p = try? await page("themoviedb_id=\(t.id)") { return p } }
         }
         return nil
     }
@@ -134,11 +149,9 @@ public actor AnimeEntries {
         guard let first = await base(ids) else { return nil }
         guard listed != nil || aired != nil else { return AnimeAt(ids: first.ids, episode: 1) }
         let pairs = AniZip.pairs(listed: listed, aired: aired)
-        guard let want = pairs.first else { return nil }
         if let n = first.number(pairs) { return AnimeAt(ids: first.ids, episode: n) }
-        // Only a season past what the entry covers can be a sequel's.
-        guard let next = await sequel(of: first, season: want.season) else { return nil }
-        return AnimeAt(ids: next.ids, episode: next.number(pairs) ?? want.episode)
+        guard let (next, n) = await later(than: first, pairs) else { return nil }
+        return AnimeAt(ids: next.ids, episode: n)
     }
 
     /// The furthest of `videos` in each entry they belong to, in the order they stand on the page.
@@ -151,15 +164,46 @@ public actor AnimeEntries {
         return out
     }
 
-    private func sequel(of first: AniZip, season: Int) async -> AniZip? {
-        let hop = season - first.lastSeason
-        guard hop >= 1, let n = first.ids.aniList else { return nil }
-        if chains[n] == nil {
-            let found = await sequels(n)
-            if !found.isEmpty { chains[n] = found }
+    private func chain(after n: Int) async -> AnimeChain {
+        if let c = chains[n] { return c }
+        let c = await sequels(n)
+        if c.whole, !c.ids.isEmpty { chains[n] = c }
+        return c
+    }
+
+    /// The later entry that holds an episode, and its number there. A season can be two entries, so counting
+    /// seasons names the wrong one: the entries' own lists of episodes decide. Only a season that none of them
+    /// lists is counted, over the entries whose episodes aren't listed yet, and only if all could be read.
+    private func later(than first: AniZip, _ pairs: [SeasonEpisode]) async -> (AniZip, Int)? {
+        guard let want = pairs.first, let n = first.ids.aniList else { return nil }
+        func named(_ id: Int, _ number: Int) async -> (AniZip, Int)? { await entry(AnimeEntry(scheme: "anilist", id: id)).map { ($0, number) } }
+        let chain = await chain(after: n)
+        var whole = chain.whole, all: [(id: Int, page: AniZip?)] = []
+        for id in chain.ids {
+            do {
+                let p = try await page("anilist_id=\(id)")
+                if let p, p.seasoned, let k = p.number([want]) { return await named(id, k) }
+                all.append((id, p))
+            } catch { whole = false }
         }
-        guard let chain = chains[n], hop <= chain.count else { return nil }
-        return await entry(AnimeEntry(scheme: "anilist", id: chain[hop - 1]))
+        guard whole else { return nil }
+
+        let listing = all.compactMap { e in e.page.flatMap { $0.lists(want.season) ? (id: e.id, page: $0, end: $0.end(of: want.season)) : nil } }
+        if var last = listing.first {
+            // Just out: its season's last entry doesn't list it yet.
+            for e in listing where e.end > last.end { last = e }
+            guard want.episode > last.end, let k = last.page.number([.init(season: want.season, episode: last.end)]) else { return nil }
+            return await named(last.id, k + want.episode - last.end)
+        }
+        if first.lists(want.season) { return nil }
+        for p in pairs.dropFirst() { for e in all { if let page = e.page, page.seasoned, let k = page.number([p]) { return await named(e.id, k) } } }
+        var count = first.lastSeason
+        for e in all {
+            if let page = e.page, page.seasoned { count = max(count, page.lastSeason); continue }
+            count += 1
+            if count == want.season { return await named(e.id, want.episode) }
+        }
+        return nil
     }
 
     /// The entry a season on the page belongs to, with the page's episodes that are its, in its order.
@@ -172,9 +216,10 @@ public actor AnimeEntries {
         func inside(_ p: AniZip) -> [Video] {
             m.videos.compactMap { v in p.number(AniZip.pairs(listed: .init(season: v.season, episode: v.episode), aired: v.aired)).map { ($0, v) } }.sorted { $0.0 < $1.0 }.map(\.1)
         }
-        if first.number(AniZip.pairs(listed: .init(season: one.season, episode: one.episode), aired: one.aired)) != nil { return (first.ids, inside(first)) }
-        guard let next = await sequel(of: first, season: one.place?.season ?? season) else { return nil }
-        let its = inside(next)
+        let pairs = AniZip.pairs(listed: .init(season: one.season, episode: one.episode), aired: one.aired)
+        if first.number(pairs) != nil { return (first.ids, inside(first)) }
+        guard let (next, _) = await later(than: first, pairs) else { return nil }
+        let its = next.seasoned ? inside(next) : []
         return (next.ids, its.isEmpty ? shown : its)
     }
 }
@@ -194,23 +239,26 @@ enum AnimeSequels {
           node { id format seasonYear startDate { year } title { english romaji userPreferred } } } } } }
         """
 
-    static func after(_ id: Int, ask: (Int) async -> JSON.Object?) async -> [Int] {
-        var seen: Set<Int> = [id], found: [(id: Int, year: Int, format: String?)] = [], all = 0
+    static func after(_ id: Int, ask: (Int) async -> JSON.Object?) async -> AnimeChain {
+        var seen: Set<Int> = [id], found: [(id: Int, year: Int, format: String?)] = [], all = 0, whole = true
         var line = [(id: id, way: 0)]
         while !line.isEmpty, all < 20 {
             var next: [(id: Int, way: Int)] = []
             for at in line {
-                for e in await ask(at.id)?.object("relations")?.array("edges") ?? [] {
+                let answer = await ask(at.id)
+                if answer == nil { whole = false }
+                for e in answer?.object("relations")?.array("edges") ?? [] {
                     guard let kind = e["relationType"].content, kind == "SEQUEL" || kind == "PREQUEL", let n = e["node"].object, let id = n.int("id"),
                           n.content("format") != "MOVIE", seen.insert(id).inserted else { continue }
                     let way = at.way + (kind == "SEQUEL" ? 1 : -1)
                     all += 1
                     next.append((id, way))
-                    if way >= 0 { found.append((id, n.int("seasonYear") ?? n.object("startDate")?.int("year") ?? 0, n.content("format"))) }
+                    if way >= 0 { found.append((id, n.int("seasonYear") ?? n.object("startDate")?.int("year") ?? .max, n.content("format"))) }
                 }
             }
             line = next
         }
-        return found.filter { $0.format != "OVA" && $0.format != "SPECIAL" }.stableSorted { $0.year < $1.year }.map(\.id)
+        // One without a year isn't out yet: it comes last.
+        return AnimeChain(found.filter { $0.format != "OVA" && $0.format != "SPECIAL" }.stableSorted { $0.year < $1.year }.map(\.id), whole: whole && all < 20)
     }
 }

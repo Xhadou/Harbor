@@ -109,17 +109,31 @@ object Anime {
     /** The Kitsu entry of another list's, through ARM; null when it has none or ARM can't say. */
     suspend fun kitsuOf(e: Entry): Long? {
         kitsu[e]?.let { return it }
-        val o = runCatching { Parser.parseToJsonElement(Net.get("https://relations.yuna.moe/api/ids?source=${e.source}&id=${e.id}")).jsonObject }.getOrNull()
+        val o = runCatching { arm(e.source, e.id) }.getOrNull()
         return o?.num("kitsu")?.also { kitsu[e] = it }
     }
 
     /** The MyAnimeList id of a Kitsu entry, through ARM. */
     suspend fun malOfKitsu(kitsu: Long): Long? =
-        Parser.parseToJsonElement(Net.get("https://relations.yuna.moe/api/ids?source=kitsu&id=$kitsu")).jsonObject.num("myanimelist")
+        arm("kitsu", kitsu)?.num("myanimelist")
+
+    /**
+     * An entry's numbers on the other listings, from ARM; null where it knows none. Posted because
+     * its cache has served one show's answer to every GET.
+     */
+    suspend fun arm(source: String, id: Long): JsonObject? =
+        armAnswer(Net.post("https://relations.yuna.moe/api/ids", """{"$source":$id}"""), source, id)
+
+    /** An answer about another show is refused: it would put progress on the wrong entry. */
+    internal fun armAnswer(body: String, source: String, id: Long): JsonObject? {
+        val o = Parser.parseToJsonElement(body) as? JsonObject ?: return null
+        check(o.num(source) == id) { "ARM answered for another entry" }
+        return o
+    }
 
     /** The MyAnimeList id behind an IMDb id; ARM lists none for what isn't anime. */
     suspend fun malOfImdb(tt: String, series: Boolean): Long? =
-        pickMal(Parser.parseToJsonElement(Net.get("https://relations.yuna.moe/api/v2/imdb?id=$tt")).jsonArray, series)
+        pickMal(JsonArray(Parser.parseToJsonElement(Net.get("https://relations.yuna.moe/api/v2/imdb?id=$tt")).jsonArray.filter { (it as? JsonObject)?.str("imdb").let { id -> id == null || id == tt } }), series)
 
     /**
      * One IMDb id covers every season, special and film of a show. A film's page takes the film;

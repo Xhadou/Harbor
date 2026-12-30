@@ -537,8 +537,6 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   const svpToast = useSvpGuard(settings.playerSvp && !!settings.svpVpyPath);
 
   const {
-    streamCheckOpen,
-    setStreamCheckOpen,
     switcherOpen,
     setSwitcherOpen,
     swapResolvingKey,
@@ -1514,7 +1512,6 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     isLocalSrc,
     slowLoad,
     inRoom,
-    streamCheckOpen,
   });
 
   const playStreamRef = liveStreamRef ?? src.streamRef;
@@ -1826,7 +1823,6 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     foreignNotice,
     onDismissForeign: () => setForeignNotice(null),
     streamPillVariant,
-    setStreamCheckOpen,
     dismissStreamPill,
     dvrOpen,
     setSwitcherOpen,

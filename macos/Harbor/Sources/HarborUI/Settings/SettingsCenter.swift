@@ -225,8 +225,13 @@ extension AppModel {
         if key == "resumeDetailScroll", settings?["_macDetailTopV1"]?.looseBool != true { return false }
         // Off is only what the setting began as, unless it was picked here: a picture doesn't pop in by itself.
         if key == "posterEffect", settings?["_macPosterEffectV1"]?.looseBool != true, settings?[key]?.string ?? "off" == "off" { return "fade" }
+        // The film's own lettering and its marks stand over it until somebody switches them off here.
+        if let picked = Self.onHere[key], settings?[picked]?.looseBool != true { return true }
         return settings?[key] ?? macDefaultSettings[key] ?? deviceDefaults[key]
     }
+
+    /// What the other apps begin with switched off, and what says it was picked here.
+    private static let onHere = ["playerTitleLogo": "_macPlayerTitleLogoV1", "showQualityInfo": "_macShowQualityInfoV1"]
 
     func flag(_ key: String) -> Bool { setting(key)?.looseBool ?? false }
 
@@ -238,6 +243,7 @@ extension AppModel {
         var changes = changes
         if changes["resumeDetailScroll"] != nil { changes["_macDetailTopV1"] = true }
         if changes["posterEffect"] != nil { changes["_macPosterEffectV1"] = true }
+        for (key, picked) in Self.onHere where changes[key] != nil { changes[picked] = true }
         if center.waitingFor != p.syncId, center.waitingFor != nil { Task { await flushSettings() } }
         settings = applied(settings ?? macDefaultSettings, changes)
         center.waiting.merge(changes) { $1 }

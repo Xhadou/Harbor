@@ -21,4 +21,13 @@ import Testing
         #expect(!LogoTone.isBlack(logo { fill($0, 1, 0.6, 0.1, 20, 300); fill($0, 0, 0, 0, 60, 220) }))
         #expect(!LogoTone.isBlack(logo { _ in }))
     }
+
+    @Test func theEmptyMarginIsCutAway() {
+        let cut = LogoCut.cut(logo { $0.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)); $0.fill(CGRect(x: 100, y: 70, width: 200, height: 30)) })
+        // A pixel on each side is let be.
+        #expect((200...204).contains(cut.width) && (30...34).contains(cut.height))
+        #expect(LogoCut.cut(cut).height == cut.height)
+        let empty = logo { _ in }
+        #expect(LogoCut.cut(empty).width == empty.width)
+    }
 }

@@ -191,10 +191,8 @@ struct ArtAction: View {
     var body: some View {
         let _ = live ? nav.pressing(id, action) : ()
         Button(action: action) { Label(title, systemImage: symbol) }
-            .buttonStyle(OnArtButton(primary: primary))
+            .buttonStyle(OnArtButton(primary: primary, lit: nav.lit(id).on))
             .help(compact && !primary ? title : "").accessibilityLabel(title)
-            .compositingGroup() // the button casts the shadow, not its words
-            .lift(nav.lit(id).on, width: 160)
             .onHover { nav.hover(id, $0) }
             .id(id.key)
     }
@@ -281,24 +279,81 @@ private struct ArtLabel: LabelStyle {
     }
 }
 
+/// A button the pointer or the arrow keys are on comes a little nearer in its place, so a row of them keeps its line
+/// and its gaps. (`lift` is for pictures: by its points a button would grow into its neighbours.)
+private struct ButtonLift: ViewModifier {
+    let on: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .compositingGroup() // the button casts the shadow, not its words
+            .scaleEffect(on && !reduceMotion ? 1.04 : 1)
+            .shadow(color: .black.opacity(on ? 0.35 : 0), radius: on ? 10 : 3, y: on ? 5 : 1)
+            .animation(.easeOut(duration: on ? 0.18 : 0.28), value: on)
+            .zIndex(on ? 1 : 0)
+    }
+}
+
+extension View {
+    func buttonLift(_ on: Bool) -> some View { modifier(ButtonLift(on: on)) }
+
+    /// A glass button on artwork that lights up as one. The glass is a layer of its own that is drawn a little beside
+    /// a view made larger, so it is the button's own size that grows, by room it has around it.
+    /// `white`: one that is white already.
+    func onArt(_ on: Bool, in shape: some InsettableShape, white: Bool = false) -> some View { modifier(OnArt(on: on, shape: shape, white: white)) }
+}
+
+private struct OnArt<S: InsettableShape>: ViewModifier {
+    let on: Bool
+    let shape: S
+    let white: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let grown: CGFloat = on && !reduceMotion ? 2 : 0
+        content
+            .padding(grown)
+            .background { if white { shape.fill(.white.opacity(on ? 1 : 0.92)) } else { shape.fill(.white.opacity(on ? 0.22 : 0)) } }
+            .glassEffect(white ? .identity : .regular, in: shape)
+            .background { shape.fill(.black.opacity(on ? 0.3 : 0)).blur(radius: 9).offset(y: 5) }
+            .padding(-grown)
+            .animation(.easeOut(duration: on ? 0.18 : 0.28), value: on)
+            .zIndex(on ? 1 : 0)
+    }
+}
+
 /// Buttons on artwork (index.css .mac-btn-onart): white with black text, or a quiet glass one.
 struct OnArtButton: ButtonStyle {
     var primary = false
-    @Environment(\.compactActions) private var compact
-    @State private var hovering = false
+    /// Where the arrow keys come too, they say which one is lit; else the pointer does.
+    var lit: Bool?
 
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: max(12, CGFloat(14).fitted), weight: .semibold))
-            .labelStyle(ArtLabel(bare: compact && !primary))
-            .padding(.horizontal, compact && !primary ? 0 : CGFloat(18).fitted)
-            .frame(minWidth: compact ? CGFloat(38).fitted : nil).frame(height: CGFloat(38).fitted)
-            .foregroundStyle(primary ? Color.black : Theme.ink)
-            .background { if primary { Capsule().fill(.white.opacity(configuration.isPressed ? 0.8 : hovering ? 0.92 : 1)) } }
-            // On the label itself: a container of several lifts the glass above what it is only the background of.
-            .glassEffect(primary ? .identity : .regular.interactive(), in: .capsule)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(Motion.quick, value: configuration.isPressed)
-            .onHover { hovering = $0 }
+    func makeBody(configuration: Configuration) -> some View { Face(configuration: configuration, primary: primary, lit: lit) }
+
+    private struct Face: View {
+        let configuration: Configuration
+        let primary: Bool
+        let lit: Bool?
+        @Environment(\.compactActions) private var compact
+        @Environment(\.keyLit) private var keyed
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var over = false
+
+        var body: some View {
+            let on = lit ?? (over || keyed)
+            configuration.label
+                .font(.system(size: max(12, CGFloat(14).fitted), weight: .semibold))
+                .labelStyle(ArtLabel(bare: compact && !primary))
+                .padding(.horizontal, compact && !primary ? 0 : CGFloat(18).fitted)
+                .frame(minWidth: compact ? CGFloat(38).fitted : nil).frame(height: CGFloat(38).fitted)
+                .foregroundStyle(primary ? Color.black : Theme.ink)
+                .contentShape(Capsule())
+                .onArt(on, in: Capsule(), white: primary)
+                .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
+                .opacity(configuration.isPressed ? 0.85 : 1)
+                .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+                .onHover { over = $0 }
+        }
     }
 }

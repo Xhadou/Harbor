@@ -16,25 +16,19 @@ struct SourcesTests {
         return ScoredStream(parsed: p, score: 0, reasons: [], tier: .rough)
     }
     private func rows(_ s: [ScoredStream]) -> [TableSource] { SourceTable.readList(s, isEpisode: false, isAnime: false) }
-    private let torbox = PickDebrid(slug: .tb, name: "TorBox", queues: true)
 
-    @Test func aRowSaysQualityPictureAndSoundSizeAndOrigin() {
-        let w = SourceWords(rows([source("Film.2024.2160p.REMUX.DV.Atmos 18.4 GB", torrent: true, held: true)])[0], services: [torbox])
-        #expect(w.quality == "4K")
-        #expect(w.picture.hasPrefix("Dolby Vision · ") && w.picture.contains("Atmos"))
-        #expect(w.origin == "18.4 GB · Remux · TorBox")
-    }
-
-    @Test func aRowThatSaysNothingIsStillARow() {
-        let w = SourceWords(rows([source("Something")])[0], services: [])
-        #expect(w.quality == "Unknown quality")
-        #expect(w.picture.isEmpty)
-        #expect(w.origin == "Ember")
-    }
-
-    @Test func whatAServiceHasToFetchFirstSaysSo() {
-        let w = SourceWords(rows([source("Film 1080p WEB-DL 4.1 GB", torrent: true)])[0], services: [torbox])
-        #expect(w.origin == "4.1 GB · WEB-DL · Ember · Not cached yet")
+    @Test func aRowSaysHowSoonItPlaysAndWhoSharesIt() {
+        func start(_ s: ScoredStream, _ services: [(slug: DebridSlug, name: String)], queuedOn: String? = nil) -> SourceStart { SourceStart(s.parsed, services: services, queuedOn: queuedOn) }
+        let torbox = [(slug: DebridSlug.tb, name: "TorBox")], words = "Film 1080p WEB-DL 4.1 GB 👤 41"
+        let held = start(source(words, torrent: true, held: true), torbox)
+        #expect(held.atOnce && held.words == "Instant" && held.held == "Cached on TorBox" && held.seeders == "41 seeders")
+        #expect(start(source(words, torrent: true), torbox).words == "Not cached yet")
+        #expect(start(source(words, torrent: true), torbox, queuedOn: "TorBox").words == "Queued on TorBox")
+        #expect(start(source(words, torrent: true), []).words == "P2P")
+        // An addon's own link: it plays, unless the addon says that it must be fetched first.
+        #expect(start(source(words), []).atOnce && start(source(words), []).held == nil && start(source(words), []).seeders == "41 seeders")
+        #expect(!start(source("[TB download] " + words), []).atOnce)
+        #expect(start(source("Something"), []).seeders == nil)
     }
 
     @Test func theBestMatchIsOnTopOfTheRest() {

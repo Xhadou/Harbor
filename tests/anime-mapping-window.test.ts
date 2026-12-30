@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 // @ts-expect-error Node test types are outside the browser tsconfig.
 import test from "node:test";
 import ts from "typescript";
+import { armIds } from "../src/lib/providers/arm.ts";
 
 function load(path: string, mocks: Record<string, unknown>) {
   const source = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -44,6 +45,7 @@ test.after(() => {
 });
 
 const { applyAnidbSeasonWindow } = load("src/lib/providers/anime-mapping.ts", {
+  "./arm": { armIds },
   "./kitsu-mapping": { kitsuExternalIds: async () => null },
   "@/lib/providers/anizip": {
     aniZipByAnidb: async () => null,

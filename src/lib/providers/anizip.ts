@@ -96,8 +96,15 @@ export async function aniZipByKitsu(
 export async function aniZipByAnilist(
   anilistId: number,
   maxAge?: number,
+  identity = false,
 ): Promise<AniZipMapping | null> {
-  return get(`anilist_id=${anilistId}`, maxAge);
+  return get(`anilist_id=${anilistId}`, maxAge, identity);
+}
+
+/** Whether the last answer for an entry was missing because AniZip could not be reached. */
+export function aniZipUnreachable(scheme: "anilist" | "kitsu", id: number): boolean {
+  const at = negCache.get(`${scheme}_id=${id}`);
+  return at != null && Date.now() - at < NEG_TTL_MS;
 }
 
 export async function aniZipByMal(malId: number, maxAge?: number): Promise<AniZipMapping | null> {

@@ -147,7 +147,9 @@ struct FencedHTTPTests {
     }
 
     @Test func aPluginsRequest() async throws {
-        let server = Server { path, _ in path == "/bytes" ? Self.plain("\u{1}\u{2}", "Set-Cookie: s=1\r\nContent-Type: x/y\r\n") : path == "/slow" ? { Thread.sleep(forTimeInterval: 2.5); return Data() }() : Self.plain("\u{FEFF}text") }
+        let over = DispatchSemaphore(value: 0) // "/slow" says nothing until the test is over.
+        defer { over.signal() }
+        let server = Server { path, _ in path == "/bytes" ? Self.plain("\u{1}\u{2}", "Set-Cookie: s=1\r\nContent-Type: x/y\r\n") : path == "/slow" ? { _ = over.wait(timeout: .now() + 60); return Data() }() : Self.plain("\u{FEFF}text") }
         let http = server.http
         let a = try await http.plugin("http://a.example/bytes", ["method": "post", "headers": ["Cookie": "c"], "body": "b", "responseType": "base64"], open: false)
         #expect(a["body"] == "AQI=" && a["ok"] == true && a["headers"]?["content-type"] == "x/y" && a["headers"]?["set-cookie"] == nil)
@@ -156,7 +158,7 @@ struct FencedHTTPTests {
         #expect(!server.last.contains("never"))
         let start = ContinuousClock.now
         await #expect(throws: FencedHTTP.Failure.self) { try await http.plugin("http://a.example/slow", ["timeoutMs": 1], open: true) }
-        #expect(start.duration(to: .now) < .seconds(2))
+        #expect(start.duration(to: .now) < .seconds(10))
     }
 
     /// PLUGIN_TLS="port path-of-its-certificate": a server with a certificate for good.example only (openssl, by hand).

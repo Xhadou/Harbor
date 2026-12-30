@@ -187,7 +187,7 @@ struct PanelGhosts: View {
             ForEach(PlayerLayout.Panel.allCases, id: \.self) { p in
                 let place = model.layout[p]
                 if !place.hidden, p.stands(in: model.tools.scene) {
-                    ghost(p).padding(.horizontal, p.atEdge ? 0 : 28).padding(.top, 96).padding(.bottom, p.atEdge ? 96 : 176)
+                    ghost(p).padding(.horizontal, p.atEdge ? 0 : 28).padding(.top, 96).padding(.bottom, p.atEdge ? 96 : max(176, (place.isLeft ? model.bars.left : model.bars.right) + 14))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: p.atEdge ? (place.isLeft ? .leading : .trailing) : place.alignment)
                         .transition(.opacity)
                 }

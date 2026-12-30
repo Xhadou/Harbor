@@ -14,10 +14,11 @@ struct OtherIdsTests {
     }
 
     @Test func anAnimeCardIsKnownByItsKitsuEntry() async {
-        let http = web { a in
-            a.host == "relations.yuna.moe" && a.query["source"] == "myanimelist" && a.query["id"] == "5" ? ["kitsu": 42] : nil
-        }
+        // Whatever it is asked, the answer is about MyAnimeList's 5.
+        let http = StubHTTP { r in r.url == "https://relations.yuna.moe/api/ids" && r.method == "POST" ? HTTPResponse(200, #"{"kitsu":42,"myanimelist":5,"anilist":7}"#) : HTTPResponse(404, "{}") }
         #expect(await browsing(http).addonId(of: "mal:5") == "kitsu:42")
+        #expect(await browsing(http).addonId(of: "anilist:7") == "kitsu:42")
+        #expect(await browsing(http).addonId(of: "mal:6") == nil)
         #expect(await browsing(http).addonId(of: "anilist:5") == nil)
     }
 

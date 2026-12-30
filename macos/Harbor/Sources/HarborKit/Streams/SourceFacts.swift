@@ -117,6 +117,13 @@ public enum SourceDescription {
         return SourceFacts(quality: quality, facts: facts)
     }
 
+    /// The facts no `QualityMark` stands for: the codec of the picture, a plain sound, the edition.
+    public static func unmarked(_ s: ParsedStream) -> [String] {
+        let marks = QualityMark.of(s), sounds = marks.contains { if case .sound = $0 { true } else { false } }
+        let edition = s.edition.map { JS.trim($0) }.flatMap { $0.isEmpty || (marks.contains(.imax) && $0.uppercased() == "IMAX") ? nil : $0 }
+        return [videoLabel(s.codec), sounds ? nil : audioLabel(s.audio.codec), edition].compactMap(\.self)
+    }
+
     /// A stable sort; sources without the sorted value always stay at the end.
     public static func sort<T: SourceSortable>(_ streams: [T], by order: SourceSort) -> [T] {
         func sizeOf(_ s: T) -> Double? { s.size.flatMap { $0 > 0 ? $0 : nil } }

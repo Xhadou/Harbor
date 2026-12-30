@@ -193,21 +193,40 @@ private struct VolumePill: View {
     }
 }
 
-/// "S2 E4 · Woe's Hollow" over "Severance".
+/// "S2 E4 · Woe's Hollow", and under it the film's own lettering or its name; beside that, where there is room, what the picture and the sound are.
 private struct FilmName: View {
     let model: PlayerModel
+    @State private var logo: CGImage?
+    private var address: String? { model.app?.flag("playerTitleLogo") == true ? model.request.title.logoArt ?? model.request.meta?.logo : nil }
+
     var body: some View {
-        let r = model.request
-        VStack(alignment: .leading, spacing: 1) {
+        let r = model.request, marks = QualityMark.brief(model.badges)
+        VStack(alignment: .leading, spacing: logo == nil ? 3 : 8) {
             if let n = r.numbers {
-                Text(tr("S{s} E{e}", ["s": n.season, "e": n.episode]) + (r.episode.map { " · \($0.label)" } ?? "")).font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                Text(tr("S{s} E{e}", ["s": n.season, "e": n.episode]) + (r.episode.map { " · \($0.label)" } ?? "")).font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
             }
-            Text(r.title.name).font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.8)
-            if !model.badges.isEmpty { Text(model.badges.joined(separator: " · ")).font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.75)).lineLimit(1) }
+            ViewThatFits(in: .horizontal) {
+                if !marks.isEmpty { HStack(alignment: .bottom, spacing: 18) { name; QualityMarks(marks: marks, height: 14).opacity(0.8).padding(.bottom, logo == nil ? 4 : 0) } }
+                name
+            }
         }
+        .animation(Motion.quick, value: marks)
         .shadow(color: .black.opacity(0.4), radius: 6, y: 1)
         .accessibilityElement(children: .combine)
         .padding(.bottom, 6)
+        .task(id: address) {
+            let found = if let address { await ImageCache.shared.image(address, pixels: ImageCache.bucket(720)) } else { CGImage?.none }
+            let cut = found.map { LogoCut.cut($0, at: address ?? "") }
+            if !Task.isCancelled { withAnimation(Motion.quick) { logo = cut } }
+        }
+    }
+
+    @ViewBuilder private var name: some View {
+        if let logo {
+            let size = LogoCut.size(logo, area: 7_400, within: CGSize(width: 220, height: 58))
+            Image(decorative: logo, scale: 1).resizable().interpolation(.high).renderingMode(LogoTone.isBlack(logo, at: address ?? "") ? .template : .original).foregroundStyle(.white)
+                .frame(width: size.width, height: size.height).accessibilityHidden(false).accessibilityLabel(model.request.title.name).transition(.opacity)
+        } else { Text(model.request.title.name).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.8).transition(.opacity) }
     }
 }
 

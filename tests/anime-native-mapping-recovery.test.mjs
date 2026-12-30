@@ -112,9 +112,20 @@ function harness() {
     },
     aniZipByMal: async () => alternate,
   };
+  const armApi = load(
+    "src/lib/providers/arm.ts",
+    {},
+    {
+      fetch: async (_url, init) => {
+        calls.push(["arm"]);
+        return { ok: true, json: async () => ({ kitsu: arm, ...JSON.parse(init.body) }) };
+      },
+    },
+  );
   const mapping = load(
     "src/lib/providers/anime-mapping.ts",
     {
+      "./arm": armApi,
       "@/lib/providers/anizip": az,
       "@/lib/providers/kitsu": kitsu,
       "./kitsu-mapping": native,
@@ -133,10 +144,7 @@ function harness() {
     },
     {
       localStorage: { getItem: () => null },
-      fetch: async () => {
-        calls.push(["arm"]);
-        return { ok: true, json: async () => ({ kitsu: arm }) };
-      },
+      fetch: async (url) => assert.fail(`Unexpected request: ${url}`),
     },
   );
   const videos = Array.from({ length: 12 }, (_, i) => ({

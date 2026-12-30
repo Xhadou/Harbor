@@ -2,25 +2,8 @@ import Foundation
 import Testing
 @testable import HarborKit
 
-/// What the player says about its source: whether it is the right one, and why it didn't play.
+/// What the player says about its source, and why it didn't play.
 struct SourceTroubleTests {
-    @Test func asksOnceTheFilmRuns() {
-        func due(_ s: Double, playing: Bool = true, live: Bool = false, remote: Bool = true, kid: Bool = false) -> Bool { StreamCheck.due(at: s, playing: playing, live: live, remote: remote, kid: kid) }
-        #expect(!due(1.4) && due(1.5) && due(3600))
-        #expect(!due(2, playing: false) && !due(2, live: true) && !due(2, remote: false) && !due(2, kid: true))
-    }
-
-    @Test func theQuestionWaitsUnderThePointer() {
-        let t = Date(timeIntervalSince1970: 0)
-        var c = HideClock(lasting: StreamCheck.stays, now: t)!
-        #expect(!c.over(t + 5.4) && c.over(t + 5.5))
-        c.hold(true, now: t + 2)
-        #expect(!c.over(t + 60))
-        c.hold(false, now: t + 60)
-        #expect(!c.over(t + 63) && c.over(t + 63.5))
-        #expect(HideClock(lasting: 0, now: t) == nil)
-    }
-
     @Test func whatTheServerSaid() {
         #expect(SourceTrouble.answer(403) == "HTTP 403 Forbidden")
         #expect(SourceTrouble.answer(418) == "HTTP 418")

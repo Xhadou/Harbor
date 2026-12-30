@@ -27,6 +27,17 @@ private func release(_ title: String, _ url: String = "https://example.invalid/v
     return StreamParser.parse(s)
 }
 
+struct StreamLanguageTests {
+    @Test(arguments: ["Spider-Man.Brand.New.Day.2026.2160p.WEB-DL.DDP5.1.Atmos-FLUX.mkv", "Iron Man 3 2013 1080p BluRay x264", "SPIDER-MAN.NO.WAY.HOME.2021.1080p.WEB-DL"])
+    func theWordManIsNoLanguage(_ name: String) {
+        #expect(!StreamLanguages.parse(JSHaystack(name)).contains("Chinese"))
+    }
+
+    @Test func mandarinIsStillChinese() {
+        #expect(StreamLanguages.parse(JSHaystack("Hero 2002 1080p BluRay MANDARIN x264")).contains("Chinese"))
+    }
+}
+
 struct TransportClassificationTests {
     @Test func aRawTorrentWithAFallbackUrlStaysP2p() {
         let s = addon(#"{"infoHash":"\#(hash)","url":"https://addon.example/resolve","name":"Torrentio"}"#)

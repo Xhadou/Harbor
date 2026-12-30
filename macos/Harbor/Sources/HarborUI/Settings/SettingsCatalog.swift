@@ -153,7 +153,6 @@ enum SettingsCatalog {
         SettingsTab(id: "onscreen", label: trKey("On screen"), sections: [
             SettingsSection(title: trKey("Stream quality in player"), rows: [
                 toggle("showQualityInfo", trKey("Show stream quality under the title"), trKey("See the resolution, HDR format and audio while you watch.")),
-                segments("qualityBadgeStyle", trKey("Quality badge style"), nil, [("bar", trKey("Bar")), ("chips", trKey("Chips"))], shown: { $0.flag("showQualityInfo") }),
             ]),
             fullScreen,
             volumePopUp,
@@ -470,11 +469,11 @@ enum SettingsCatalog {
                             subtitle: trKey("Resize row headings, titles under poster cards, and the player title independently. You can also lead the player title with the series name instead of the episode."), rows: [
                 slider("rowTitleScale", trKey("Row titles"), trKey("Headings above every row on Home."), 0.8...1.6, step: 0.05, unit: .percent),
                 slider("cardTitleScale", trKey("Card title size"), trKey("Movie and TV show titles beneath poster cards."), 0.8...1.6, step: 0.05, unit: .percent),
-                slider("playerTitleScale", trKey("Player title"), trKey("The title shown at the top of the player."), 0.8...1.6, step: 0.05, unit: .percent),
+                slider("playerTitleScale", trKey("Player title"), trKey("The title shown in the player."), 0.8...1.6, step: 0.05, unit: .percent),
                 toggle("playerTitleSeriesFirst", trKey("Show series name first in the player"),
-                       trKey("Lead with the show name instead of the episode title at the top of the player.")),
+                       trKey("Lead with the show name instead of the episode title in the player.")),
                 toggle("playerTitleLogo", trKey("Use title artwork in the player"),
-                       trKey("Show the movie or show logo instead of its name at the top of the player when artwork is available.")),
+                       trKey("Show the movie or show logo instead of its name in the player when artwork is available.")),
             ]),
             soundEffects,
         ]),

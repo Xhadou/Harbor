@@ -110,7 +110,7 @@ extension Browsing {
         func ask(_ url: String) async -> JSON.Object? { try? await http.getObject(url) }
         for (prefix, source) in [("kitsu:", "kitsu"), ("mal:", "myanimelist"), ("anilist:", "anilist")] {
             guard let n = number(prefix) else { continue }
-            let known = await ask("https://relations.yuna.moe/api/ids?source=\(source)&id=\(n)")
+            let known = try? await Anime.arm(source, n, http)
             var ids = (kitsu: source == "kitsu" ? n : known.flatMap(Anime.kitsuOf), aniList: source == "anilist" ? n : known?.int("anilist"), mal: source == "myanimelist" ? n : known?.int("myanimelist"))
             if ids.kitsu == nil || ids.aniList == nil || ids.mal == nil, let more = await ask("https://api.ani.zip/mappings?\(source == "myanimelist" ? "mal" : source)_id=\(n)")?.object("mappings") {
                 ids = (ids.kitsu ?? more.int("kitsu_id"), ids.aniList ?? more.int("anilist_id"), ids.mal ?? more.int("mal_id"))

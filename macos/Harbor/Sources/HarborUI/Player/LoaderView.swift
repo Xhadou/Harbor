@@ -91,6 +91,8 @@ struct FilmStage<Words: View>: View {
                 Button(action: cancel.press) {
                     Label(cancel.label, systemImage: "xmark").font(.system(size: 13, weight: .medium)).contentTransition(.opacity)
                         .padding(.horizontal, 22).frame(height: 40)
+                        // Without it only the words are the button, and the page under it swallows the rest.
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .capsule)

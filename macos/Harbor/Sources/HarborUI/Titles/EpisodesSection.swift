@@ -130,8 +130,7 @@ struct EpisodesSection: View {
             if all.count > 1 { arrow("chevron.forward", 1, tr("Next season")) }
         }
         .buttonStyle(.plain).foregroundStyle(Theme.ink)
-        .glassEffect(.regular.interactive(), in: .capsule)
-        .lift(nav.lit(id).on, width: 200)
+        .onArt(nav.lit(id).on, in: Capsule())
         .onHover { nav.hover(id, $0) }
         .id(id.key)
     }
@@ -350,8 +349,7 @@ private struct HiddenButton: View {
             .background(Theme.ink.opacity(on ? 0.92 : 0), in: .capsule).contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .capsule)
-        .lift(nav.lit(id).on, width: 90)
+        .onArt(nav.lit(id).on, in: Capsule())
         .onHover { nav.hover(id, $0) }
         .animation(Motion.quick, value: on)
         .help(label).accessibilityLabel(label).accessibilityValue("\(count)").accessibilityAddTraits(on ? .isSelected : [])
@@ -372,8 +370,7 @@ struct RoundButton: View {
             Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).contentTransition(.symbolEffect(.replace)).frame(width: CGFloat(38).fitted, height: CGFloat(38).fitted).contentShape(Circle())
         }
         .buttonStyle(.plain).foregroundStyle(Theme.ink)
-        .glassEffect(.regular.interactive(), in: .circle)
-        .lift(nav.lit(id).on, width: 80)
+        .onArt(nav.lit(id).on, in: Circle())
         .onHover { nav.hover(id, $0) }
         .help(label).accessibilityLabel(label)
         .id(id.key)

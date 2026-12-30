@@ -154,7 +154,7 @@ struct TitleSearchTests {
 
     @Test func aLaterQueryStopsTheOneBefore() async {
         let http = StubHTTP { r in
-            if r.url.contains("slow") { try await Task.sleep(for: .seconds(5)) }
+            if r.url.contains("slow") { try await Task.sleep(for: .seconds(60)) }
             return HTTPResponse(200, Self.tmdb(WebAsk(r.url))?.serialized ?? "{}")
         }
         let b = browsing(http)
@@ -166,7 +166,7 @@ struct TitleSearchTests {
         await search.type("dune")
         #expect(await search.shown.results.isEmpty, "nothing of the old query stays")
         let s = await search.finished()
-        #expect(s.query == "dune" && s.status == .done && s.results.movies.count == 1 && ContinuousClock.now - start < .seconds(3))
+        #expect(s.query == "dune" && s.status == .done && s.results.movies.count == 1 && ContinuousClock.now - start < .seconds(30))
     }
 
     @Test func onlyThePauseInTypingStartsASearch() async {

@@ -192,7 +192,6 @@ export type PlayerOverlayLayersProps = {
   autoStartAt: Room["autoStartAt"];
   onCancelAutoStart: () => void;
   streamPillVariant: Pill["variant"] | null;
-  setStreamCheckOpen: (v: boolean) => void;
   dismissStreamPill: () => void;
   dvrOpen: boolean;
   setSwitcherOpen: (fn: (v: boolean) => boolean) => void;
@@ -508,14 +507,10 @@ export const PlayerOverlayLayers = memo(function PlayerOverlayLayers(p: PlayerOv
       {/* On macOS the pill stays mounted so it can leave the way it came. */}
       {((p.streamPillVariant && !p.switcherOpen) || isHarborDesktop()) && (
         <StreamCheckPill
-          variant={p.streamPillVariant ?? "check"}
+          variant={p.streamPillVariant ?? "stalled"}
           visible={!!p.streamPillVariant && !p.switcherOpen}
           live={p.liveOverlay.isLive}
-          onDismiss={
-            p.streamPillVariant === "check"
-              ? () => p.setStreamCheckOpen(false)
-              : p.dismissStreamPill
-          }
+          onDismiss={p.dismissStreamPill}
           onPickAnother={p.pickAnotherOrGuide}
         />
       )}

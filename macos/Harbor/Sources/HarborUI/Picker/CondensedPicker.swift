@@ -248,19 +248,18 @@ private struct CondensedRow: View {
     }
 
     private func row(lit: Bool) -> some View {
-        let s = source.source.parsed, facts = SourceDescription.facts(s), failed = model.failedSources.has(s.stream)
+        let s = source.source.parsed, failed = model.failedSources.has(s.stream)
         let actions = wide && SourceActions.has(s, model)
         return HStack(spacing: 16) {
             PickerAddonLogo(logo: state.logos[s.stream.addonId], id: s.stream.addonId, name: s.stream.addonName, size: 34)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 7) {
                 Flow(spacing: 8) {
-                    Text(Words.current.text(facts.quality)).font(.system(size: 14, weight: .semibold)).foregroundStyle(failed ? Theme.inkMuted : Theme.ink)
+                    SourceMarks(source: s, drawn: model.flag("showQualityBadge"), height: 16)
                     if state.last == source.id { PlayedLast() }
                     HostMatch(match: match)
                     StreamBadgeChips(desk: model.streamBadges, source: source.source, art: model.flag("showQualityBadge"))
                 }
-                Text((facts.facts + sourceNotes(s, model.extras.debrids) + [source.addonName]).filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(wide ? 2 : 3).multilineTextAlignment(.leading)
+                SourceNumbers(source: s, center: model.extras.debrids, addon: source.addonName, font: 13)
                 if let file = CondensedNames.file(source, model) { Text(CondensedNames.breakable(file)).font(Typeface.caption).foregroundStyle(Theme.inkSubtle).lineLimit(2).multilineTextAlignment(.leading) }
                 if failed { Text(tr("Unavailable, try another.")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.danger) }
             }
