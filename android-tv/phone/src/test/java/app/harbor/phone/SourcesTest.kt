@@ -28,9 +28,14 @@ import app.harbor.phone.sources.SourceFinder
 import app.harbor.phone.sources.SourceHost
 import app.harbor.phone.sources.SourceOpener
 import app.harbor.phone.sources.SourceOrder
+import app.harbor.phone.sources.SourceSaves
+import app.harbor.phone.sources.SourceSeason
 import app.harbor.phone.sources.SourceWords
+import app.harbor.core.downloads.DownloadItem
+import app.harbor.core.downloads.DownloadSource
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -363,5 +368,27 @@ class SourcesTest {
         assertNull(l.link)
         assertNull(l.match)
         assertEquals(LinkDesk.Phase.Idle, l.phase)
+    }
+
+    // What is saved
+
+    private fun kept(owner: String) = DownloadItem("d", "local:1", "movie", "Film", "local:1", DownloadSource(url = "https://example.com/old.mkv", addon = "a"), "/none", 0, owner = owner)
+
+    @Test fun aDownloadIsAskedForWithItsOwnersSourcesAlone() = run {
+        val (c, web) = center(mapOf("a" to file(1)))
+        val saves = SourceSaves { if (it == "me") c else null }
+        assertEquals(listOf("https://example.com/1.mkv"), saves.sources(kept("me")).map { it.url })
+        val asked = web.sent.size
+        assertTrue(runCatching { saves.sources(kept("another")) }.exceptionOrNull() is CancellationException)
+        assertEquals(asked, web.sent.size)
+    }
+
+    @Test fun anEpisodeOfASeasonIsSavedFromAFileThatCanBeHad() = run {
+        val one = Video(id = "local:9:1:1", season = 1, episode = 1)
+        val words = "Show S01E01 1080p WEB-DL"
+        val (c, _) = center(mapOf("a" to """{"name":"$words","title":"$words","externalUrl":"https://example.com/page"},{"name":"$words","title":"$words","url":"https://example.com/e1.mkv"}"""))
+        val season = SourceSeason(c, SourcesRequest(Meta(id = "local:9", type = "series", name = "Show"), one.id, one, download = true, season = listOf(one)))
+        assertEquals("https://example.com/e1.mkv", season.bestSource(one)?.parsed?.stream?.url)
+        assertFalse(season.hasServices())
     }
 }

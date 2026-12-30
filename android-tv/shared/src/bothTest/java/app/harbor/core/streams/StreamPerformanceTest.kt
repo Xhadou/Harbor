@@ -1,5 +1,7 @@
 package app.harbor.core.streams
 
+import app.harbor.core.picker.SourceTable
+import app.harbor.core.picker.TableSource
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.system.measureNanoTime
@@ -26,6 +28,12 @@ class StreamPerformanceTest {
         val again = run(lists.last())
         val alone = streams(8).let { all -> measureNanoTime { all.forEach(StreamParser::parse) } / 1e6 }
         println("PERF 40 sources first %.0f ms; 1500 sources, $ranked ranked: %s ms; the same again %.0f ms; read one by one %.0f ms; ${Runtime.getRuntime().availableProcessors()} cores".format(few, timings.joinToString { "%.0f".format(it) }, again, alone))
+        // What a list of them is laid out from: the rows apart, the rest on the thread that draws.
+        val sources = StreamPipeline.run(addons = lists[0].map { it.copy(url = "https://example.com/${it.availability}.mkv") }, input = input, clock = Golden.clock).picker.all
+        lateinit var rows: List<TableSource>
+        val reads = List(3) { measureNanoTime { rows = SourceTable.readList(sources, isEpisode = false, isAnime = false) } / 1e6 }
+        val lays = List(5) { measureNanoTime { SourceTable.menus(rows, emptyMap()); SourceTable.addons(rows, emptyMap()); SourceTable.listed(rows, emptyMap(), SourceSort.default, null, ranked = true, rank = emptyMap()) } / 1e6 }
+        println("PERF ${rows.size} rows read: ${reads.joinToString { "%.0f".format(it) }} ms; laid out: ${lays.joinToString { "%.0f".format(it) }} ms")
         assertTrue(ranked > 0)
         assertTrue("took ${timings.min()} ms", timings.min() < 5_000)
     }
