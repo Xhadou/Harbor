@@ -40,6 +40,7 @@ data class EpisodeExtra(
  */
 open class TitleDesk {
     open val kid: Boolean get() = false
+    open val hasKey: Boolean get() = false
     open fun flag(key: String): Boolean = false
     open fun today(): String = LocalDate.now().toString()
 

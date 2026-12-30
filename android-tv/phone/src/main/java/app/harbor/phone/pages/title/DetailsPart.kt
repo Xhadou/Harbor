@@ -89,7 +89,7 @@ internal fun DetailsPart(state: TitleState) {
         val f = facts
         val names = anime?.names(state.meta.name).orEmpty()
         if (f != null && (f.credits.isNotEmpty() || f.lines.isNotEmpty()) || names.isNotEmpty()) Box(Modifier.arrives()) { Facts(f, names) }
-        if (!desk.kid && f == null && state.loaded && state.extras?.cast.orEmpty().all { it.id == null }) {
+        if (!desk.kid && !desk.hasKey && f == null && state.loaded && state.extras?.cast.orEmpty().all { it.id == null }) {
             Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one."), Modifier.padding(horizontal = Theme.inset), Theme.inkSubtle, style = Type.footnote)
         }
     }

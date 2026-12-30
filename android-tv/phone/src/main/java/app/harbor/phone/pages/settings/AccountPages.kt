@@ -110,7 +110,7 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
 
     LinesPage(tr("Harbor account"), back) {
         if (!may) return@LinesPage Restricted(app, tr("Harbor master cloud account management is restricted to the primary profile."))
-        Lines { app.harbor.username.let { name -> if (name != null) Line("@" + name.lowercase(), tr("Harbor account")) else Line(tr("Harbor account")) } }
+        Lines { app.harbor.username.let { name -> if (name != null) Line("\u200E@" + name.lowercase(), tr("Harbor account")) else Line(tr("Harbor account")) } }
 
         if (parts.lostRecovery.lost) Lines(head = tr("Recovery key"), foot = tr(LOST)) { Line(tr("Your account has no recovery key right now")) }
         val unsaved = parts.lostRecovery.unsaved && app.vaultStatus == VaultStatus.Ready

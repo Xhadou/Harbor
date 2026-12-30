@@ -31,6 +31,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -40,10 +41,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -151,7 +154,11 @@ fun ActLabel(symbol: String, words: String, modifier: Modifier = Modifier, busy:
 @Composable
 fun ActFace(symbol: String, words: String, modifier: Modifier = Modifier, busy: Boolean = false) = Column(modifier.heightIn(min = 56.dp), Arrangement.spacedBy(7.dp), Alignment.CenterHorizontally) {
     Box(Modifier.size(26.dp), Alignment.Center) { if (busy) Working() else SymbolSwap(symbol, 25.dp) }
-    Fit(words, Type.caption, color = Theme.inkMuted, least = 0.75f, align = TextAlign.Center)
+    // Four stand side by side: past this each word would be another size.
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
+        Fit(words, Type.caption, color = Theme.inkMuted, least = 0.75f, align = TextAlign.Center)
+    }
 }
 
 /** A switch without an accent. */

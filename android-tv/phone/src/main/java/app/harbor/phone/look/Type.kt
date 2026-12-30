@@ -19,8 +19,10 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import app.harbor.core.base.Words
 import app.harbor.phone.R
 
 val Inter = FontFamily(
@@ -32,15 +34,14 @@ val Inter = FontFamily(
     Font(R.font.inter_extrabold, FontWeight.Black),
 )
 
-/** The iPhone's text styles at its usual size, in Inter. They grow with the phone's own font size. */
-object Type {
+/** `spaced`: with the space between letters that Inter wants. */
+private class Styles(private val spaced: Boolean) {
     private fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, tight: Float = -0.011f) = TextStyle(
-        fontFamily = Inter, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = tight.em,
+        fontFamily = Inter, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = if (spaced) tight.em else 0.em,
         platformStyle = PlatformTextStyle(includeFontPadding = false),
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
 
-    /** Bold, as every page's large name is. */
     val largeTitle = style(34, 41, FontWeight.Bold, -0.022f)
     val title = style(28, 34, tight = -0.02f)
     val title2 = style(22, 28, tight = -0.018f)
@@ -52,6 +53,30 @@ object Type {
     val footnote = style(13, 18, tight = -0.003f)
     val caption = style(12, 16, tight = 0f)
     val caption2 = style(11, 13, tight = 0.005f)
+}
+
+/** The iPhone's text styles at its usual size, in Inter. They grow with the phone's own font size. */
+object Type {
+    private val apart = Styles(true)
+    private val joined = Styles(false)
+    /** Arabic and Hindi join their letters: Android measures them narrower with a space between than it draws them, and breaks the word. */
+    private val joins get() = Words.current.language in setOf("ar", "hi")
+    private val now get() = if (joins) joined else apart
+    /** The space between letters, in the languages that bear one. */
+    fun between(em: Float): TextUnit = if (joins) 0.em else em.em
+
+    /** Bold, as every page's large name is. */
+    val largeTitle get() = now.largeTitle
+    val title get() = now.title
+    val title2 get() = now.title2
+    val title3 get() = now.title3
+    val headline get() = now.headline
+    val body get() = now.body
+    val callout get() = now.callout
+    val subheadline get() = now.subheadline
+    val footnote get() = now.footnote
+    val caption get() = now.caption
+    val caption2 get() = now.caption2
 }
 
 val TextStyle.medium: TextStyle get() = copy(fontWeight = FontWeight.Medium)

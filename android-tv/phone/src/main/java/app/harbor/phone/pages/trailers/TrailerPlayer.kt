@@ -1,6 +1,7 @@
 package app.harbor.phone.pages.trailers
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
@@ -39,6 +40,7 @@ import app.harbor.phone.look.RoundButton
 import app.harbor.phone.look.Says
 import app.harbor.phone.look.Working
 import app.harbor.phone.pages.LocalMe
+import app.harbor.phone.pages.player.activity
 import app.harbor.tv.Meta
 import app.harbor.tv.Trailers
 import kotlinx.coroutines.CoroutineScope
@@ -98,6 +100,12 @@ fun TrailerPlayerLayer() {
     }
     var shown by remember(asked) { mutableStateOf(false) }
     DisposableEffect(player) { onDispose { player.release() } }
+    DisposableEffect(context) {
+        val activity = context.activity()
+        val turned = activity?.requestedOrientation
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER
+        onDispose { if (turned != null) activity.requestedOrientation = turned }
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { player.pause() }
     BackHandler { TrailerPlayer.close() }
 

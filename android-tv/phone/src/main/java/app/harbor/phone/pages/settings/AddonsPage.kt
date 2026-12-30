@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Text
@@ -461,7 +462,12 @@ fun DirectoryPage(parts: PhoneParts, way: AccountWay) {
         SheetHead(tr("Browse addons"), way.back, symbol = "chevron.backward") {
             MenuButton({
                 listOf(MenuItem.Deed(tr("All"), on = desk.category == null) { desk.choose(null) }) + desk.categories.map { c -> MenuItem.Deed(tr(c.name), on = c.slug == desk.category) { desk.choose(c.slug) } }
-            }, tr("Category"), Modifier.size(48.dp)) { Symbol("line.3.horizontal.decrease") }
+            }, tr("Category"), Modifier.size(48.dp)) {
+                val on = desk.category != null
+                Box(Modifier.align(Alignment.Center).size(44.dp).background(if (on) Theme.ink else Color.White.copy(alpha = 0.13f), CircleShape), Alignment.Center) {
+                    Symbol("line.3.horizontal.decrease", size = 21.dp, tint = if (on) Color.Black else Theme.ink)
+                }
+            }
         }
         Row(Modifier.softEdge().padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().background(Theme.surface, RoundedCornerShape(50)).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Symbol("magnifyingglass", tint = Theme.inkMuted)
