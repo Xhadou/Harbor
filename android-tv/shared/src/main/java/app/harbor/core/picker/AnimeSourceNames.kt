@@ -62,12 +62,14 @@ class AnimeSourceNames(
         val key = "$id|${imdb ?: ""}|" + pairs.joinToString("|") { "${it.first.toInt()}:${it.second.toInt()}" } + (if (known) "|a" else "")
         kept(key)?.let { return it.entry }
         val work = synchronized(asking) {
-            asking.getOrPut(key) {
-                scope.async {
-                    val found = if (eligible(id, e)) place(id, imdb, pairs, known) else newest(id, e.episode, title)
-                    if (found.sure) keep(key, found.entry)
-                    found
-                }.also { it.invokeOnCompletion { synchronized(asking) { asking.remove(key) } } }
+            // One that has its answer may stand here a moment longer: whoever asks now is not given an old one.
+            asking[key]?.takeIf { it.isActive } ?: scope.async {
+                val found = if (eligible(id, e)) place(id, imdb, pairs, known) else newest(id, e.episode, title)
+                if (found.sure) keep(key, found.entry)
+                found
+            }.also { one ->
+                asking[key] = one
+                one.invokeOnCompletion { synchronized(asking) { if (asking[key] === one) asking.remove(key) } }
             }
         }
         return work.await().entry
