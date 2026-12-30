@@ -2,6 +2,7 @@ package app.harbor.phone.sources
 
 import app.harbor.core.base.tr
 import app.harbor.core.debrid.DebridWords
+import app.harbor.core.debrid.TorrentSource
 import app.harbor.core.picker.AddonAnswer
 import app.harbor.core.picker.PickDebrid
 import app.harbor.core.picker.PickTrouble
@@ -11,11 +12,13 @@ import app.harbor.core.picker.opensPage
 import app.harbor.core.picker.playsFromPeers
 import app.harbor.core.picker.sourceKey
 import app.harbor.core.streams.AddonStream
+import app.harbor.core.streams.DebridSlug
 import app.harbor.core.streams.ParsedStream
 import app.harbor.core.streams.Resolution
 import app.harbor.core.streams.ScoredStream
 import app.harbor.core.streams.SourceDescription
 import app.harbor.core.streams.SourceSort
+import app.harbor.core.streams.StreamCached
 import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.player.FilmSource
 import app.harbor.tv.Meta
@@ -46,6 +49,54 @@ data class SourceWords(val quality: String, val picture: String, val origin: Str
 
         internal fun joined(parts: List<String?>): String = parts.filterNot { it.isNullOrEmpty() }.joinToString(" · ")
     }
+}
+
+/** How soon a source plays, which is what tells two of the same quality apart (SourceNotes.swift). */
+data class SourceStart(
+    val kind: Kind,
+    /** "Instant", "Not cached yet", "P2P". */
+    val words: String,
+    /** "Cached on TorBox": who has it. */
+    val held: String?,
+    val seeders: String?,
+) {
+    /** A debrid service has it, it is a link that plays, it has been asked for, it must come first, or from others, or it is a page. */
+    enum class Kind(val symbol: String) { Held("bolt"), Link("bolt"), Queued("clock"), Waits("arrow.down.circle"), Peers("person.2"), Page("arrow.up.forward") }
+
+    val atOnce: Boolean get() = kind == Kind.Held || kind == Kind.Link
+    val symbol: String get() = kind.symbol
+
+    companion object {
+        /** [services]: those the profile has a key for. */
+        fun of(s: ParsedStream, services: List<Pair<DebridSlug, String>>, queuedOn: String? = null): SourceStart {
+            fun names(has: Map<DebridSlug, Boolean>) = services.filter { has[it.first] == true }.joinToString(" + ") { it.second }
+            val library = names(s.inLibrary)
+            val cached = names(s.cached)
+            val page = s.stream.opensPage
+            val held = if (library.isNotEmpty()) tr("In your {providers} library", "providers" to library) else if (cached.isNotEmpty()) tr("Cached on {providers}", "providers" to cached) else null
+            val (kind, words) = when {
+                page -> Kind.Page to tr("External")
+                held != null -> Kind.Held to tr("Instant")
+                queuedOn != null -> Kind.Queued to tr("Queued on {provider}", "provider" to queuedOn)
+                StreamCached.isCached(s, emptyList()) -> Kind.Link to tr("Instant")
+                TorrentSource.of(s.stream) != null && services.isEmpty() -> Kind.Peers to "P2P"
+                else -> Kind.Waits to tr("Not cached yet")
+            }
+            // An addon's own link says how many share it as well, where it comes from a torrent.
+            return SourceStart(kind, words, held, if (page) null else s.seeders?.let { tr("{n} seeders", "n" to it.toInt()) })
+        }
+    }
+}
+
+/** Every dot of a file's name but the one of "5.1". */
+private val breaks = Regex("""\.(?!\d(?!\d))|(?<!\d)\.|(?<=\d\d)\.""")
+
+/** The file it is, or what its addon calls it; broken after its dots and not inside its words, and its ending stays with it. */
+val ParsedStream.fileLines: String? get() {
+    val name = listOf(stream.behaviorHints?.filename, stream.title?.lineSequence()?.firstOrNull { it.isNotEmpty() }, stream.description?.lineSequence()?.firstOrNull { it.isNotEmpty() })
+        .firstNotNullOfOrNull { it?.trim()?.ifEmpty { null } } ?: return null
+    val end = name.lastIndexOf('.')
+    return if (end < 0) name else breaks.replace(name.take(end), ".\u200B") + name.drop(end)
 }
 
 /** A source as the player holds it, with the words its own list has for it. */

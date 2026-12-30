@@ -79,6 +79,8 @@ data class FilmSettings(
     val endCountdownSec: Int = 15,
     val seekPictures: Boolean = true,
     val showsQuality: Boolean = false,
+    /** The film's own lettering over the timeline. */
+    val showsLogo: Boolean = true,
     val moreSpeeds: List<Float> = emptyList(),
     val moreSleepMinutes: List<Int> = emptyList(),
     val look: SubtitleLook = SubtitleLook(),

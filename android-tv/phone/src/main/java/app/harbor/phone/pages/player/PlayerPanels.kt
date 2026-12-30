@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -61,9 +61,11 @@ import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.core.streams.ParsedStream
 import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LazyRow
 import app.harbor.phone.look.Text
+import app.harbor.phone.pages.sources.SourceLines
 import app.harbor.phone.player.FilmModel
 import app.harbor.phone.player.FilmSource
 import app.harbor.phone.player.Panel
@@ -77,8 +79,8 @@ import app.harbor.tv.channelsName
 import app.harbor.tv.codecName
 import app.harbor.tv.langKey
 import coil.compose.AsyncImage
-import kotlinx.coroutines.delay
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 /** The list that opens at the film's end side, one at a time. */
 @Composable
@@ -315,7 +317,16 @@ private fun Sources(film: FilmModel) {
         when {
             all == null -> Row(Modifier.padding(12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Turning(20.dp); Text(tr("Searching sources…"), style = words(15), color = Muted) }
             all.isEmpty() -> Note(tr("No sources found"))
-            else -> all.forEach { s -> Line(s.title.ifBlank { s.addon ?: s.key }, s.detail, on = s.key == film.request.source.key) { film.swap(s) } }
+            else -> all.forEach { s ->
+                val on = s.key == film.request.source.key
+                val source = s.raw as? ParsedStream
+                if (source == null) Line(s.title.ifBlank { s.addon ?: s.key }, s.detail, on = on) { film.swap(s) }
+                else SourceLines(
+                    source, Modifier.fillMaxWidth().pressed(to = 0.98f) { if (!on) film.swap(s) }.semantics(mergeDescendants = true) { selected = on }
+                        .background(Color.White.copy(alpha = if (on) 0.13f else 0f), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 11.dp),
+                    note = if (on) tr("Now Playing") else null,
+                )
+            }
         }
     }
 }

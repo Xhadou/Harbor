@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.core.downloads.SeasonDownload
 import app.harbor.core.streams.ParsedStream
-import app.harbor.core.streams.SourceDescription
 import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.look.Detents
@@ -38,6 +37,7 @@ import app.harbor.phone.look.Text
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.Working
+import app.harbor.phone.pages.sources.SourceLines
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -88,10 +88,5 @@ fun SeasonDownloads(request: SourcesRequest, season: SeasonDownload, onClose: ()
 }
 
 @Composable
-private fun Pack(s: ParsedStream, take: () -> Unit) {
-    val facts = SourceDescription.facts(s)
-    Column(Modifier.fillMaxWidth().clickable(onClick = take).heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(2.dp)) {
-        Text(facts.quality, style = Type.headline)
-        Text((facts.facts + s.stream.addonName).joinToString(" · "), color = Theme.inkMuted, style = Type.footnote)
-    }
-}
+private fun Pack(s: ParsedStream, take: () -> Unit) =
+    SourceLines(s, Modifier.fillMaxWidth().clickable(onClick = take).heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 12.dp))

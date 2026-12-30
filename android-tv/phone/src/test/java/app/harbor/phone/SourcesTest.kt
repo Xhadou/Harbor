@@ -7,8 +7,10 @@ import app.harbor.core.debrid.DebridDesk
 import app.harbor.core.debrid.DebridEntry
 import app.harbor.core.debrid.DebridFailure
 import app.harbor.core.debrid.DebridService
-import app.harbor.core.streams.EpisodeHint
 import app.harbor.core.debrid.keyField
+import app.harbor.core.downloads.DownloadCenter
+import app.harbor.core.downloads.DownloadItem
+import app.harbor.core.downloads.DownloadSource
 import app.harbor.core.picker.Addon
 import app.harbor.core.picker.HTTPClient
 import app.harbor.core.picker.HTTPRequest
@@ -20,6 +22,7 @@ import app.harbor.core.picker.TableSource
 import app.harbor.core.picker.Unreachable
 import app.harbor.core.streams.AddonStream
 import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.EpisodeHint
 import app.harbor.core.streams.ParsedStream
 import app.harbor.core.streams.ScoredStream
 import app.harbor.core.streams.SourceSort
@@ -28,10 +31,10 @@ import app.harbor.core.streams.Tier
 import app.harbor.phone.base.AutoPick
 import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.base.Way
-import app.harbor.phone.player.OpenFailure
-import app.harbor.phone.player.PlaybackRequest
 import app.harbor.phone.pages.PageRests
 import app.harbor.phone.pages.search.LinkDesk
+import app.harbor.phone.player.OpenFailure
+import app.harbor.phone.player.PlaybackRequest
 import app.harbor.phone.sources.PastedLinks
 import app.harbor.phone.sources.SourceCenter
 import app.harbor.phone.sources.SourceDesk
@@ -41,13 +44,13 @@ import app.harbor.phone.sources.SourceOpener
 import app.harbor.phone.sources.SourceOrder
 import app.harbor.phone.sources.SourceSaves
 import app.harbor.phone.sources.SourceSeason
+import app.harbor.phone.sources.SourceStart
 import app.harbor.phone.sources.SourceWords
-import app.harbor.core.downloads.DownloadCenter
-import app.harbor.core.downloads.DownloadItem
-import app.harbor.core.downloads.DownloadSource
+import app.harbor.phone.sources.fileLines
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
 import app.harbor.tv.addonBase
+import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -64,7 +67,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import java.util.concurrent.CountDownLatch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -96,6 +98,26 @@ class SourcesTest {
     @Test fun aRowThatSaysNothingIsStillARow() {
         val w = SourceWords.of(rows(listOf(source("Something")))[0], emptyList())
         assertEquals(SourceWords("Unknown quality", "", "Ember"), w)
+    }
+
+    @Test fun aRowSaysHowSoonItPlaysAndWhoSharesIt() {
+        fun start(s: ScoredStream, services: List<Pair<DebridSlug, String>>, queuedOn: String? = null) = SourceStart.of(s.parsed, services, queuedOn)
+        val torbox = listOf(DebridSlug.tb to "TorBox")
+        val words = "Film 1080p WEB-DL 4.1 GB 👤 41"
+        assertEquals(SourceStart(SourceStart.Kind.Held, "Instant", "Cached on TorBox", "41 seeders"), start(source(words, torrent = true, held = true), torbox))
+        assertEquals("Not cached yet", start(source(words, torrent = true), torbox).words)
+        assertEquals("Queued on TorBox", start(source(words, torrent = true), torbox, "TorBox").words)
+        assertEquals("P2P", start(source(words, torrent = true), emptyList()).words)
+        // An addon's own link: it plays, unless the addon says that it must be fetched first.
+        assertEquals(SourceStart(SourceStart.Kind.Link, "Instant", null, "41 seeders"), start(source(words), emptyList()))
+        assertFalse(start(source("[TB download] $words"), emptyList()).atOnce)
+        assertNull(start(source("Something"), emptyList()).seeders)
+    }
+
+    @Test fun aFilesNameBreaksAfterItsDots() {
+        assertEquals("Film.\u200B2024.\u200B1080p.mkv", source("Film.2024.1080p.mkv").parsed.fileLines)
+        assertEquals("Film.\u200BDDP5.1.\u200BAtmos-QUAY.mkv", source("Film.DDP5.1.Atmos-QUAY.mkv").parsed.fileLines)
+        assertEquals("Something", source("Something").parsed.fileLines)
     }
 
     @Test fun whatAServiceHasToFetchFirstSaysSo() {

@@ -36,7 +36,7 @@ class SettingsRowsTest {
     private val rows get() = catalog.pages.flatMap { p -> p.sections.flatMap { it.rows } }
 
     /** The fields that go along with a row's own. */
-    private val along = setOf("_macDetailTopV1", "_macPosterEffectV1", "_libraryPerProfileV1", "showDetailRatings", "tvdbOrderPanel", "subAssNormalizeSize")
+    private val along = setOf("_macDetailTopV1", "_macPosterEffectV1", "_macShowQualityInfoV1", "_libraryPerProfileV1", "showDetailRatings", "tvdbOrderPanel", "subAssNormalizeSize")
 
     private fun fresh() { document = JsonObject(emptyMap()); written = emptyMap() }
 

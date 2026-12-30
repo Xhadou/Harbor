@@ -85,6 +85,13 @@ object SourceDescription {
         )
     }
 
+    /** The facts no [QualityMark] stands for: the codec of the picture, a plain sound, the edition. */
+    fun unmarked(s: ParsedStream): List<String> {
+        val marks = QualityMark.of(s)
+        val edition = s.edition?.let(JS::trim)?.takeUnless { it.isEmpty() || QualityMark.Imax in marks && it.uppercase() == "IMAX" }
+        return listOfNotNull(videoLabel(s.codec), if (marks.any { it is QualityMark.Sound }) null else audioLabel(s.audio.codec), edition)
+    }
+
     /** A stable sort; sources without the sorted value always stay at the end. */
     fun <T : SourceSortable> sort(streams: List<T>, order: SourceSort): List<T> {
         val known: (T) -> Double? = when (order) {

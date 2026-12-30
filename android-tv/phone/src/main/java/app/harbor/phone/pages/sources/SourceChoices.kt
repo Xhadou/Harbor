@@ -76,7 +76,6 @@ import app.harbor.phone.look.waits
 import app.harbor.phone.sources.LocalSources
 import app.harbor.phone.sources.SourceCenter
 import app.harbor.phone.sources.SourceFinder
-import app.harbor.phone.sources.SourceWords
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -127,7 +126,6 @@ internal fun SourceRows(finder: SourceFinder, onPick: (ScoredStream) -> Unit) {
 
     val all by (center.host.downloads?.all ?: remember { MutableStateFlow(emptyList<DownloadItem>()) }).collectAsState()
     val saved = remember(all, finder) { if (download) null else center.host.downloads?.saved(finder.request.title.id, finder.request.videoId) }
-    val services = remember(finder.rows) { center.pickDebrids }
     val troubles by center.host.debrids.troubles.collectAsState()
 
     fun press(s: TableSource) {
@@ -166,7 +164,7 @@ internal fun SourceRows(finder: SourceFinder, onPick: (ScoredStream) -> Unit) {
             itemsIndexed(rows, { _, s -> s.id }, { _, _ -> "source" }) { i, s ->
                 val moves = if (LocalReduced.current) Modifier else Modifier.animateItem(Motion.quick.here(), Motion.open.spec(), Motion.quick.here())
                 SourceRow(
-                    SourceWords.of(s, services), if (s.id == finder.state.last) tr("Played last") else if (s.id == finder.best) tr("Best match") else null,
+                    s.source.parsed, if (s.id == finder.state.last) tr("Played last") else if (s.id == finder.best) tr("Best match") else null,
                     failed = center.failed.has(s.source.stream), shows = s.opensPage || s.playable.plays, first = i == 0, last = i == rows.lastIndex,
                     modifier = moves, items = { menu(s) }, go = { press(s) },
                 )
@@ -231,52 +229,20 @@ private fun SavedRow(go: () -> Unit) = Row(
 }
 
 @Composable
-private fun SourceRow(words: SourceWords, note: String?, failed: Boolean, shows: Boolean, first: Boolean, last: Boolean, modifier: Modifier, items: () -> List<MenuItem>, go: () -> Unit) {
-    val ink = if (failed) Theme.inkMuted else Theme.ink
+private fun SourceRow(source: ParsedStream, note: String?, failed: Boolean, shows: Boolean, first: Boolean, last: Boolean, modifier: Modifier, items: () -> List<MenuItem>, go: () -> Unit) =
     Column(modifier.padding(horizontal = Theme.inset)) {
-        val at = Modifier.fillMaxWidth().holdMenu(items = items, go = go).clip(groupShape(first, last)).background(rowGround).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 11.dp)
-        // Side by side, or under each other where the text is large.
-        if (bigText) Column(at.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) {
-            Text(words.quality, color = ink, style = Type.headline)
-            Facts(words, null, failed, shows)
-            if (note != null) Mark(note)
-        } else Row(at.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(14.dp), Alignment.Top) {
-            Text(words.quality, Modifier.widthIn(min = 58.dp, max = 120.dp).alignByBaseline(), ink, style = Type.headline)
-            Facts(words, note, failed, shows, Modifier.weight(1f).alignByBaseline())
-        }
+        val at = Modifier.fillMaxWidth().holdMenu(items = items, go = go).clip(groupShape(first, last)).background(rowGround).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 14.dp)
+        SourceLines(source, at.semantics(mergeDescendants = true) {}, note, failed, shows)
         if (!last) Box(Modifier.fillMaxWidth().background(groupTint).padding(start = 16.dp)) { Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color.White.copy(alpha = 0.12f))) }
     }
-}
-
-@Composable
-private fun Mark(note: String, modifier: Modifier = Modifier) = Text(note, modifier, Theme.inkMuted, style = Type.footnote, maxLines = 1)
-
-/** `note` stands at the end of the first line, so the others have the whole width. */
-@Composable
-private fun Facts(words: SourceWords, note: String?, failed: Boolean, shows: Boolean, modifier: Modifier = Modifier) = Column(modifier, Arrangement.spacedBy(2.dp)) {
-    val picture = words.picture.isNotEmpty()
-    if (picture) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(words.picture, Modifier.weight(1f).alignByBaseline(), Theme.ink.copy(alpha = if (failed) 0.6f else 0.9f), style = Type.subheadline)
-        if (note != null) Mark(note, Modifier.alignByBaseline())
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(words.origin, Modifier.weight(1f).alignByBaseline(), Theme.inkMuted, style = Type.footnote)
-        if (note != null && !picture) Mark(note, Modifier.alignByBaseline())
-    }
-    if (failed) Text(tr("Unavailable, try another."), color = Theme.danger, style = Type.footnote)
-    else if (!shows) Text(tr("Can't play on this phone"), color = Theme.inkMuted, style = Type.footnote)
-}
 
 /** The rows' own shape while the first answer is on its way. */
 @Composable
 private fun SourcesWaiting() {
     val says = tr("Searching sources…")
     Column(Modifier.padding(horizontal = Theme.inset).fillMaxWidth().clearAndSetSemantics { contentDescription = says }.waits().background(groupTint, groupShape(true, true)).padding(horizontal = 16.dp)) {
-        repeat(4) {
-            Row(Modifier.height(64.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-                Bar(40.dp, 16.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { Bar(150.dp, 12.dp); Bar(100.dp, 10.dp) }
-            }
+        repeat(3) {
+            Column(Modifier.padding(vertical = 16.dp), Arrangement.spacedBy(9.dp)) { Bar(150.dp, 15.dp); Bar(190.dp, 13.dp); Bar(110.dp, 11.dp); Bar(260.dp, 10.dp) }
         }
     }
 }

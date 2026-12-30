@@ -52,7 +52,6 @@ import app.harbor.core.base.tr
 import app.harbor.phone.look.LazyRow
 import app.harbor.phone.look.Text
 import app.harbor.phone.player.FilmModel
-import app.harbor.phone.player.Panel
 import app.harbor.phone.player.PlayerPrompt
 import app.harbor.phone.player.SourceError
 import app.harbor.phone.player.StreamPill
@@ -171,7 +170,7 @@ private fun EndCard(m: Meta, go: () -> Unit) = Column(Modifier.width(224.dp).pre
     Text(m.name, style = words(15, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
-/** A short word at the top, and whether the stream is the right one. */
+/** A short word at the top. */
 @Composable
 internal fun BoxScope.Says(film: FilmModel) {
     val quick = move<Float>(QUICK)
@@ -180,14 +179,5 @@ internal fun BoxScope.Says(film: FilmModel) {
     val text = remember { mutableStateOf("") }.apply { film.toast?.let { value = it } }.value
     AnimatedVisibility(film.toast != null && !film.inWindow, Modifier.align(Alignment.TopCenter).padding(top = low), fadeIn(quick) + scaleIn(quick, 0.9f), fadeOut(quick)) {
         Glass(Modifier.widthIn(max = 460.dp).semantics { liveRegion = LiveRegionMode.Polite }, RoundedCornerShape(24.dp)) { Text(text, Modifier.padding(horizontal = 18.dp, vertical = 11.dp), style = words(15, FontWeight.Medium), textAlign = TextAlign.Center) }
-    }
-    AnimatedVisibility(film.checks && film.toast == null && film.panel == null && film.prompt == null && !film.inWindow, Modifier.align(Alignment.TopCenter).padding(top = low), fadeIn(quick) + scaleIn(quick, 0.9f), fadeOut(quick)) {
-        Glass(shape = RoundedCornerShape(26.dp)) {
-            Row(Modifier.padding(start = 18.dp, end = 2.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                Text(tr("Does this stream look right?"), style = words(15, FontWeight.Medium))
-                Text(tr("Pick another"), Modifier.pressed { film.looksRight(); film.open(Panel.Sources) }.padding(vertical = 14.dp), style = words(15, FontWeight.SemiBold))
-                Tool(Icons.Rounded.Close, tr("Looks good"), size = 48.dp, drawn = 18.dp) { film.looksRight() }
-            }
-        }
     }
 }

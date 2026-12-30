@@ -1,12 +1,7 @@
 package app.harbor.phone.pages.player
 
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.layout.findRootCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
 import android.content.Context
+import android.graphics.Bitmap
 import android.media.AudioManager
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -20,6 +15,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -46,23 +42,34 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -72,10 +79,17 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
+import app.harbor.core.streams.QualityMark
+import app.harbor.phone.look.LogoCut
+import app.harbor.phone.look.Pictures
+import app.harbor.phone.look.QualityMarks
 import app.harbor.phone.look.Text
+import app.harbor.phone.look.logoArt
 import app.harbor.phone.player.FilmModel
 import app.harbor.phone.player.Panel
 import app.harbor.phone.player.clockText
@@ -84,8 +98,10 @@ import app.harbor.tv.SkipKind
 import app.harbor.tv.SkipSegment
 import app.harbor.tv.Video
 import coil.compose.AsyncImage
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 internal fun numbered(v: Video) = tr("S{s} E{e}", "s" to v.season, "e" to v.episode)
 
@@ -129,14 +145,46 @@ internal fun Bars(film: FilmModel, edges: Edges, foot: BarsFoot, small: () -> Un
     }
 }
 
+/** "S2 E4 · Woe's Hollow", and under it the film's own lettering or its name; beside that, where there is room, what the picture and the sound are. */
 @Composable
-private fun NowPlaying(film: FilmModel, modifier: Modifier) = Column(modifier, Arrangement.spacedBy(3.dp)) {
-    val v = film.request.episode
-    val badges = film.badges
-    if (badges.isNotEmpty()) Text(badges.joinToString("  ·  "), style = words(12, FontWeight.Medium), color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    if (v != null) Text(numbered(v) + " · " + film.request.title.name, style = words(14, FontWeight.Medium), color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    Text(v?.label ?: film.request.title.name, style = words(20, FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun NowPlaying(film: FilmModel, modifier: Modifier) {
+    val r = film.request
+    val context = LocalContext.current
+    val address = if (film.settings.showsLogo) r.title.logoArt else null
+    val px = Pictures.bucket(with(LocalDensity.current) { LOGO.width.toPx() })
+    val logo by produceState<Pair<Bitmap, Boolean>?>(null, address) {
+        value = address?.let { a -> Pictures.get(context, a, px)?.let { withContext(Dispatchers.Default) { LogoCut.cut(it) to Pictures.isBlack(it, a) } } }
+    }
+    val marks = QualityMark.brief(film.badges)
+    val quick = move<Float>(QUICK)
+    Column(modifier, Arrangement.spacedBy(if (logo == null) 3.dp else 8.dp)) {
+        r.episode?.let { Text(numbered(it) + " · " + it.label, style = words(15, FontWeight.Medium), color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        Layout({
+            AnimatedContent(logo, transitionSpec = { fadeIn(quick) togetherWith fadeOut(quick) }, contentAlignment = Alignment.BottomStart, label = "name") { l ->
+                if (l == null) Text(r.title.name, style = words(22, FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                else Image(
+                    l.first.asImageBitmap(), r.title.name, Modifier.size(LogoCut.size(l.first.width, l.first.height, 7_400f, LOGO)),
+                    contentScale = ContentScale.Fit, colorFilter = if (l.second) ColorFilter.tint(Color.White) else null, filterQuality = FilterQuality.High,
+                )
+            }
+            Box(Modifier.alpha(0.8f).padding(bottom = if (logo == null) 5.dp else 0.dp)) { QualityMarks(marks, 14.dp) }
+        }) { all, c ->
+            val free = c.copy(minWidth = 0, minHeight = 0)
+            val name = all[0].measure(free)
+            val beside = all[1].measure(Constraints())
+            val gap = 18.dp.roundToPx()
+            val fits = beside.width > 0 && name.width + gap + beside.width <= c.maxWidth
+            val high = maxOf(name.height, if (fits) beside.height else 0)
+            layout(c.maxWidth, high) {
+                name.placeRelative(0, high - name.height)
+                if (fits) beside.placeRelative(name.width + gap, high - beside.height)
+            }
+        }
+    }
 }
+
+/** The room its lettering has at most. */
+private val LOGO = DpSize(220.dp, 58.dp)
 
 @Composable
 private fun Middle(film: FilmModel, modifier: Modifier) = Row(modifier, Arrangement.spacedBy(54.dp), Alignment.CenterVertically) {

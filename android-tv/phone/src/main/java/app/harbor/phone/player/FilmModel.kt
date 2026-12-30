@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
@@ -25,6 +26,8 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.session.MediaSession
 import app.harbor.core.base.tr
+import app.harbor.core.streams.ParsedStream
+import app.harbor.core.streams.QualityMark
 import app.harbor.core.subtitles.SubLang
 import app.harbor.core.subtitles.SubtitleDesk
 import app.harbor.core.subtitles.SubtitleFinder
@@ -32,6 +35,7 @@ import app.harbor.core.subtitles.SubtitleMemory
 import app.harbor.phone.player.FilmAudience.Event
 import app.harbor.phone.player.FilmAudience.Order
 import app.harbor.tv.*
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -39,7 +43,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
-import java.io.File
 
 /** What the player asks over the picture before it goes on. */
 sealed interface PlayerPrompt {
@@ -122,7 +125,6 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     var held by mutableStateOf<Float?>(null); private set
     var fills by mutableStateOf(host.fills); private set
     var inWindow by mutableStateOf(false); private set
-    var checks by mutableStateOf(false); private set
 
     var controlsShown by mutableStateOf(true)
     var panel by mutableStateOf<Panel?>(null); private set
@@ -145,21 +147,27 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     val next: Video? get() = request.next
     val sleep get() = FilmKeeper.sleep
 
-    val badges: List<String> get() {
+    /** What the picture and the sound are, when the profile wants it by the name. */
+    val badges: List<QualityMark> get() {
         if (!cameUp || !settings.showsQuality) return emptyList()
-        val f = exo.videoFormat
-        val height = maxOf(size.height, size.width * 9 / 16)
-        val sound = exo.audioFormat
-        return listOfNotNull(
-            when { height >= 2000 -> "4K"; height >= 1400 -> "1440p"; height >= 1000 -> "1080p"; height >= 700 -> "720p"; height > 0 -> "SD"; else -> null },
+        val light = exo.videoFormat?.let {
             when {
-                f?.sampleMimeType == "video/dolby-vision" -> "Dolby Vision"
-                f?.colorInfo?.colorTransfer == C.COLOR_TRANSFER_ST2084 -> "HDR"
-                f?.colorInfo?.colorTransfer == C.COLOR_TRANSFER_HLG -> "HLG"
+                it.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION -> QualityMark.Light.DolbyVision
+                it.colorInfo?.colorTransfer == C.COLOR_TRANSFER_ST2084 -> QualityMark.Light.Hdr
+                it.colorInfo?.colorTransfer == C.COLOR_TRANSFER_HLG -> QualityMark.Light.Hlg
                 else -> null
-            },
-            sound?.let { s -> listOfNotNull(codecName(s.sampleMimeType), channelsName(s.channelCount)).joinToString(" ").ifEmpty { null } },
-        )
+            }
+        }
+        val sound = exo.audioFormat
+        val heard = when (sound?.sampleMimeType) {
+            MimeTypes.AUDIO_E_AC3_JOC -> QualityMark.Heard.Atmos
+            MimeTypes.AUDIO_E_AC3 -> QualityMark.Heard.DigitalPlus
+            MimeTypes.AUDIO_TRUEHD -> QualityMark.Heard.TrueHd
+            MimeTypes.AUDIO_AC3 -> QualityMark.Heard.Digital
+            MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD, MimeTypes.AUDIO_DTS_EXPRESS -> QualityMark.Heard.Dts
+            else -> null
+        }
+        return QualityMark.playing(size.width, size.height, light, heard, sound?.channelCount ?: 0, request.source.raw as? ParsedStream)
     }
 
     // ---- What it remembers of this film
@@ -198,7 +206,6 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private var askedFrom: Long by opening::from
     private var askedAt = 0L
     private var lastTouch = now()
-    private var checkUntil = 0L
     /** What holds the controls: a finger on the line, for one. */
     private var holds = 0
     private var speedBefore: Float? = null
@@ -364,7 +371,6 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             // It may have come from another source than the one the search began with.
             if (desk != null && desk.finder.playing?.url != host.subtitleFilm(request).url) { seekSubtitles(); desk.onlyForced(picker?.native == true); desk.ready() }
             effects.apply(host.soundProfile(), host.evenLoudness())
-            if (!asked && !host.kid && !request.saved) { asked = true; checkUntil = now() + 1_500 }
         }
 
         override fun onVideoSizeChanged(videoSize: VideoSize) { size = videoSize }
@@ -405,9 +411,6 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             val limit = settings.giveWayAfterSec
             if (limit != null && request.auto && waited > limit * 1_000L) gave.next(request)?.let { host.passedOver(request, "load-failed"); return load(it, askedFrom) }
             if (waited > SILENT && !request.saved) failure = SourceError.of(0, exhausted = false).copy(silent = true)
-        }
-        if (toast == null && checkUntil in 1..now) {
-            if (checks) { checks = false; checkUntil = 0 } else if (!resting && cameUp) { checks = true; checkUntil = now + 5_500 }
         }
         if (opened == null || exo.playbackState == Player.STATE_IDLE) return
         position = exo.currentPosition; buffered = exo.bufferedPosition
@@ -620,8 +623,6 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         toastWork = scope.launch { delay(3_500); toast = null }
     }
 
-    fun looksRight() { checks = false; checkUntil = 0 }
-
     // ---- Skips
 
     private fun perform(s: SkipSegment) {
@@ -751,7 +752,5 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         const val STAYS = 4_000L
         /** Without a word from the source for this long: said, though it goes on trying under the card. */
         const val SILENT = 45_000L
-        /** Whether the stream looks right is asked once a launch. */
-        var asked = false
     }
 }

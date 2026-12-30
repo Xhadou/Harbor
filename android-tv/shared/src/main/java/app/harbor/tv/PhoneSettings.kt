@@ -28,6 +28,8 @@ class PhoneSettings(
             key == "resumeDetailScroll" && doc?.get("_macDetailTopV1").on() != true -> JsonPrimitive(false)
             // Off is only what the setting began as, unless it was picked: a picture doesn't pop in by itself.
             key == "posterEffect" && doc?.get("_macPosterEffectV1").on() != true && (doc?.get(key).text() ?: "off") == "off" -> JsonPrimitive("fade")
+            // The film's own lettering and its marks stand over it until somebody switches them off.
+            key in ONCE_PICKED && doc?.get(ONCE_PICKED.getValue(key)).on() != true -> JsonPrimitive(true)
             else -> doc?.get(key) ?: MacDefaults.settings[key] ?: deviceDefaults[key]
         }
     }
@@ -38,6 +40,7 @@ class PhoneSettings(
         val marks = buildMap {
             if ("resumeDetailScroll" in changes) put("_macDetailTopV1", JsonPrimitive(true))
             if ("posterEffect" in changes) put("_macPosterEffectV1", JsonPrimitive(true))
+            for ((key, picked) in ONCE_PICKED) if (key in changes) put(picked, JsonPrimitive(true))
             if ("libraryPerProfile" in changes) put("_libraryPerProfileV1", JsonPrimitive(true))
         }
         write(changes + marks)
@@ -136,6 +139,7 @@ class PhoneSettings(
     val audioProfile = Choice("audioProfile", listOf("off", "bass", "voice", "bass-reduce", "night"))
     val audioNormalize = Flag("audioNormalize")
     val showQualityInfo = Flag("showQualityInfo")
+    val playerTitleLogo = Flag("playerTitleLogo")
     /** This device's: picture in picture when the app is left. */
     val pipOnLeave = Flag("pipOnLeave")
     /** This device's: what a downloaded title's Play does ("ask", "local", "stream"). */
@@ -314,6 +318,9 @@ class PhoneSettings(
     val publicmetadbScrobbleEnabled = Flag("publicmetadbScrobbleEnabled")
 
     companion object {
+        /** What the other apps begin with switched off, and what says it was picked in one of these. */
+        private val ONCE_PICKED = mapOf("playerTitleLogo" to "_macPlayerTitleLogoV1", "showQualityInfo" to "_macShowQualityInfoV1")
+
         private val SEEK_STEPS = listOf(5, 10, 15, 30, 60, 90)
 
         internal val LOOK = listOf(
