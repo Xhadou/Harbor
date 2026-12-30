@@ -17,7 +17,7 @@ import java.time.ZoneId
 
 /**
  * Takes every number of what came and went, from any thread, and hands them on when asked. Adding only adds to a number
- * behind a lock, so it never holds up a film. An app that has no use for it leaves it off (the TV's).
+ * behind a lock, so it never holds up a film.
  */
 class Meter(private val now: () -> Long = System::currentTimeMillis) {
     /** The film or show something was for, whose watching it was, and in which quality. */

@@ -249,5 +249,6 @@ class DownloadTest {
         assertEquals("", DownloadWords.joined(emptyList(), mirrored = false))
         assertEquals("a · b", DownloadWords.joined(listOf("a", null, "b"), mirrored = false))
         assertEquals("\u200F\u2068a\u2069 · \u2068b\u2069", DownloadWords.joined(listOf("a", "b"), mirrored = true))
+        assertEquals("\u200F\u20684K\u2069 · \u200F15 غ.ب", DownloadWords.joined(listOf("4K", "15 غ.ب"), mirrored = true))
     }
 }

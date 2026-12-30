@@ -56,6 +56,7 @@ const FIXED = new Set([
   "/identity/api/login",
   "/identity/api/recover",
   "/identity/api/token/refresh",
+  "/identity/api/session",
   "/identity/api/me",
   "/auth/register",
   "/auth/login",

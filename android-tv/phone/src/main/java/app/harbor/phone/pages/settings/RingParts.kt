@@ -31,27 +31,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
+import app.harbor.core.usage.PartRing
+import app.harbor.core.usage.Sizes
 import app.harbor.phone.look.*
-import app.harbor.phone.usage.Sizes
 
 /** The colours that tell the parts of a ring apart, also for eyes that see fewer. Each part has the same one wherever it is. */
 internal object RingColours {
-    val film = Color(0xFF5488CA)
-    val download = Color(0xFFC66F43)
-    val trailer = Color(0xFF8C6EBD)
-    val pictures = Color(0xFF4CB091)
-    val lists = Color(0xFFA85EA2)
-    val temporary = Color(0xFFAC9F3C)
+    val film = Color(PartRing.FILM)
+    val download = Color(PartRing.DOWNLOAD)
+    val trailer = Color(PartRing.TRAILER)
+    val pictures = Color(PartRing.PICTURES)
+    val lists = Color(PartRing.LISTS)
+    val temporary = Color(PartRing.TEMPORARY)
     /** What is only there, and can't be cleared here. */
-    val others = Color(0xFF9A9A9D)
-    val settings = Color(0xFF6A6A6E)
+    val others = Color(PartRing.OTHERS)
+    val settings = Color(PartRing.SETTINGS)
 }
 
 /** One part of a ring. All of a ring's parts are always given, in one order, so that each can grow and shrink. [on]: it stands out. */
 internal class RingPart(val colour: Color, val amount: Long, val on: Boolean = true)
-
-private const val GAP = 2.5f
-private const val LEAST = 0.012f
 
 /** What there is as a ring, with [total] and a word under it in the middle; below it where the text is set large. */
 @Composable
@@ -83,19 +81,11 @@ internal fun Ring(parts: List<RingPart>, total: String, under: String?, modifier
                 fun arc(colour: Color, from: Float, sweep: Float, width: Float) =
                     drawArc(colour, from, sweep, false, Offset(wide / 2, wide / 2), Size(size.width - wide, size.height - wide), style = Stroke(width))
                 arc(Color.White.copy(alpha = 0.07f), 0f, 360f, wide)
-                // The smallest is still seen.
-                val weights = shares.map { s -> s.value.coerceAtLeast(0f).let { if (it > 0) maxOf(it, minOf(LEAST, it * 1_000)) else 0f } }
-                val sum = weights.sum()
-                if (sum <= 0) return@Canvas
-                val turn = if (reduced) 1f else grown.value.coerceIn(0f, 1f)
-                val gap = if (weights.count { it > 0 } > 1) GAP else 0f
-                var at = -90f
-                weights.forEachIndexed { i, w ->
-                    val sweep = w / sum * 360 * turn
+                PartRing.arcs(shares.map { it.value }, if (reduced) 1f else grown.value.coerceIn(0f, 1f)).forEachIndexed { i, a ->
+                    if (a == null) return@forEachIndexed
                     val seen = lit[i].value.coerceIn(0f, 1f)
                     val alpha = (0.5f + 0.5f * seen) * if (reduced) grown.value.coerceIn(0f, 1f) else 1f
-                    if (sweep > gap) arc(parts[i].colour.copy(alpha = alpha), at + gap / 2, sweep - gap, wide * (0.6f + 0.4f * seen))
-                    at += sweep
+                    arc(parts[i].colour.copy(alpha = alpha), a.from, a.sweep, wide * (0.6f + 0.4f * seen))
                 }
             }
             if (!big) Box(Modifier.padding(34.dp)) { words() }

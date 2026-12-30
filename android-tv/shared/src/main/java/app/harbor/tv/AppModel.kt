@@ -108,6 +108,9 @@ private const val KITSU_WAIT_MS = 6_000L
 /** How long Continue Watching waits for the shows it doesn't know yet, before it is shown without them. */
 private const val PAGES_WAIT_MS = 3_000L
 
+/** What a phone sent can't sign this TV in: a part is missing, or it is of a kind this version doesn't know. */
+private const val UNUSABLE = "Harbor couldn't use what your phone sent. Scan the new code to try again."
+
 /** Sources the player tries by itself after the first fails, before it gives up. */
 private const val MAX_FALLBACKS = 3
 
@@ -759,22 +762,56 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** Profiles, what other profiles may do, and a Harbor account made here (SettingsAccount.kt). */
     val accountEdits = AccountEdits(this, prefs)
 
-    fun signInHarbor(username: String, password: String) {
+    fun signInHarbor(username: String, password: String, answer: (GateAnswer) -> Unit = {}) {
+        if (busy) return answer(GateAnswer.Ignored)
+        if (username.isBlank() || password.isEmpty()) { error = tr("Enter your username and password."); return answer(GateAnswer.Refused(error.orEmpty())) }
+        enterHarbor(answer) {
+            val key = harbor.signIn(username.trim(), password)
+            arrived()
+            vault.rememberPasswordKey(key)
+        }
+    }
+
+    /**
+     * What a phone sent for a [SetupAsk]: a session it had made for this TV, with the vault key where it
+     * has it, or the username and password typed on Harbor's page, which count as typed here.
+     */
+    fun setUpFromPhone(answer: Map<String, String>) {
         if (busy) return
-        if (username.isBlank() || password.isEmpty()) { error = tr("Enter your username and password."); return }
+        when (answer["kind"]) {
+            "session" -> {
+                fun part(k: String) = answer[k].orEmpty()
+                // They go into requests' headers: nothing but the characters a token is made of.
+                val whole = listOf("token", "refresh", "id").all { k -> part(k).let { it.isNotEmpty() && it.all { c -> c in '!'..'~' } } }
+                if (!whole || part("username").isBlank()) { error = UNUSABLE; return }
+                enterHarbor {
+                    harbor.adopt(part("token"), part("refresh"), part("id"), part("username"))
+                    arrived()
+                    runCatching { VaultCrypto.fromBase64(part("vault")) }.getOrNull()?.takeIf { it.size == 32 }?.let(vault::offerKey)
+                }
+            }
+            "password" -> signInHarbor(answer["username"].orEmpty(), answer["password"].orEmpty())
+            else -> error = UNUSABLE
+        }
+    }
+
+    /** Into the account `signIn` brings, up to Who's watching, or why not. */
+    private fun enterHarbor(answer: (GateAnswer) -> Unit = {}, signIn: suspend () -> Unit) {
         busy = true
         error = null
         viewModelScope.launch {
             runCatching {
                 finishLeaving()
-                val key = harbor.signIn(username.trim(), password)
-                arrived()
-                vault.rememberPasswordKey(key)
+                signIn()
                 pullAccount()
             }
                 .onSuccess { stack.clear(); stack.add(Screen.Who) }
                 .onFailure { error = it.message ?: "Could not sign in to Harbor" }
-            busy = false
+                .let { answered ->
+                    busy = false
+                    val e = answered.exceptionOrNull()
+                    answer(if (e == null) GateAnswer.SignedIn else GateAnswer.Refused(error.orEmpty(), (e as? HarborException)?.about))
+                }
         }
     }
 

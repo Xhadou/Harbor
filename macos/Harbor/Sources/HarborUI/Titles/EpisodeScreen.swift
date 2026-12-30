@@ -62,10 +62,13 @@ struct EpisodeScreen: View {
 
     private static let play = CardID(row: "top", item: "play")
     private var free: Bool { !writing && model.desk.dialog == nil }
+    /// It isn't out yet, so there are no sources of it either: one button asks for them all the same.
+    private var ahead: Bool { EpisodeDates.isUpcoming(it.ref.video.released, session.browsing.clock) }
+    private var picksSources: Bool { model.flag("instantPlay") && !ahead }
 
     private func lines(_ e: EpisodeModel) -> [CardNav.Line] {
         if e.missing { return [.init(row: "gone", items: ["back", "series"])] }
-        return [.init(row: "top", items: ["play"] + (model.flag("instantPlay") ? ["sources"] : []) + (veiled ? ["reveal"] : [])), .init(row: "cast", items: e.page?.people.map { "\($0.id ?? 0)" } ?? []),
+        return [.init(row: "top", items: ["play"] + (picksSources ? ["sources"] : []) + (veiled ? ["reveal"] : [])), .init(row: "cast", items: e.page?.people.map { "\($0.id ?? 0)" } ?? []),
          .init(row: "comments", items: e.talk?.stops(veiled: model.flag("blurComments")) ?? [], columns: 1)]
     }
 
@@ -119,7 +122,7 @@ struct EpisodeScreen: View {
                     .contentTransition(.opacity)
                 FlowLine(spacing: 12) {
                     Text(tr("S{s} E{e}", ["s": v.season, "e": v.episode]))
-                    if let d = EpisodeText.date(v.released) { Text(tr("Aired {date}", ["date": d])) }
+                    if let d = EpisodeText.date(v.released) { Text(ahead ? d : tr("Aired {date}", ["date": d])) }
                     if let n = it.note?.runtime { Text(tr("{n} min", ["n": n])) }
                     if let s = it.score ?? it.note?.vote { Text(verbatim: "\(it.score != nil ? "IMDb" : "TMDB") \(s.formatted(.number.precision(.fractionLength(1))))").foregroundStyle(Theme.ink.opacity(0.86)).transition(.opacity) }
                     if it.watched { Label(tr("Watched"), systemImage: "checkmark").labelStyle(.titleAndIcon) }
@@ -127,8 +130,13 @@ struct EpisodeScreen: View {
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted).padding(.top, CGFloat(20).fitted)
                 EpisodeCountdown(date: v.released, clock: session.browsing.clock).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink).padding(.top, 10)
                 FlowLine(spacing: CGFloat(12).fitted) {
-                    ArtAction(id: Self.play, nav: nav, primary: true, title: it.resumeMs(model) != nil ? tr("Resume") : tr("Play Episode"), symbol: "play.fill") { start(list: false) }
-                    if model.flag("instantPlay") { ArtAction(id: CardID(row: "top", item: "sources"), nav: nav, title: tr("Sources"), symbol: "list.bullet") { start(list: true) } }
+                    if ahead {
+                        ArtAction(id: Self.play, nav: nav, title: ([tr("Upcoming")] + [ReleaseWords.soon(v.released.map { String($0.prefix(10)) }, today: session.browsing.clock.today)].compactMap { $0 }).joined(separator: " · "), symbol: "calendar.badge.clock") { start(list: true) }
+                            .help(tr("Not officially released yet. Click to search anyway in case of an early release."))
+                    } else {
+                        ArtAction(id: Self.play, nav: nav, primary: true, title: it.resumeMs(model) != nil ? tr("Resume") : tr("Play Episode"), symbol: "play.fill") { start(list: false) }
+                    }
+                    if picksSources { ArtAction(id: CardID(row: "top", item: "sources"), nav: nav, title: tr("Sources"), symbol: "list.bullet") { start(list: true) } }
                     if veiled {
                         ArtAction(id: CardID(row: "top", item: "reveal"), nav: nav, title: tr("Reveal episode artwork"), symbol: "eye") { nav.set(Self.play); withAnimation(Motion.open) { it.revealed = true } }.transition(.opacity)
                     }

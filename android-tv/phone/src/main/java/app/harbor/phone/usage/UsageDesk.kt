@@ -1,63 +1,29 @@
 package app.harbor.phone.usage
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.Bundle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.harbor.core.base.tr
 import app.harbor.core.usage.Meter
 import app.harbor.core.usage.MobileLimit
+import app.harbor.core.usage.Sizes
 import app.harbor.core.usage.UsageBook
+import app.harbor.core.usage.UsageKeeper
 import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.look.Says
 import app.harbor.phone.player.FilmKeeper
-import java.io.File
-import java.util.concurrent.Executor
-import java.util.concurrent.Executors
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
-/** The book as a file of this phone alone: in no account, backup, report or log. */
-class UsageFile(private val file: File, private val pen: Executor) {
-    /** Null where there is none yet, or one that can't be read: then a new book begins. */
-    fun read(): UsageBook? = runCatching { form.decodeFromString<UsageBook>(file.readText()) }.getOrNull()
-
-    fun write(book: UsageBook) = pen.execute {
-        runCatching {
-            file.absoluteFile.parentFile?.mkdirs()
-            val new = File(file.path + ".new")
-            new.writeText(form.encodeToString(book))
-            check(new.renameTo(file))
-        }
-    }
-
-    private companion object { val form = Json { ignoreUnknownKeys = true } }
-}
+typealias UsageFile = app.harbor.core.usage.UsageFile
 
 /** Keeps the book of what is fetched, and holds the month's mobile data against the viewer's limit. Used on the main thread. */
 class UsageDesk internal constructor(
-    private val file: UsageFile, private val prefs: SharedPreferences, private val meter: Meter,
-    private val mobile: () -> Boolean, private val size: (Long) -> String, private val now: () -> Long = System::currentTimeMillis,
-) {
-    var today by mutableStateOf(UsageBook.day(now()))
-        private set
-    var book by mutableStateOf(UsageBook(today))
-        private set
-    private var ready = false
-    private var unwritten = false
-    /** Harbor is on the screen, so that a word of it is seen. */
-    var front = false
-        set(on) { field = on; if (on) tell() else save() }
+    file: UsageFile, private val prefs: SharedPreferences, meter: Meter,
+    private val mobile: () -> Boolean, private val size: (Long) -> String, now: () -> Long = System::currentTimeMillis,
+) : UsageKeeper(file, meter, now) {
     var says: (String) -> Unit = {}
     /** The limit is reached, or no longer. */
     var turned: () -> Unit = {}
@@ -78,39 +44,9 @@ class UsageDesk internal constructor(
     @Volatile var holdsDownloads = false
         private set
 
-    /** What was kept, read elsewhere. What came meanwhile is in the meter. */
-    fun open(kept: UsageBook?) {
-        if (ready) return
-        ready = true
-        if (kept != null) book = kept else unwritten = true
-        look()
-    }
-
-    /** What came since is written into the book. */
-    fun look() {
-        if (!ready) return
-        val day = UsageBook.day(now())
-        val came = meter.take()
-        if (day != today || came.isNotEmpty()) {
-            today = day
-            book = book.add(came).fold(day)
-            unwritten = unwritten || came.isNotEmpty()
-        }
-        weigh()
-    }
-
-    fun save() {
-        look()
-        if (!unwritten) return
-        unwritten = false
-        file.write(book)
-    }
-
-    fun reset() { look(); change(book.reset(today)) }
-
-    fun forget(profiles: Set<String>) { look(); change(profiles.fold(book) { b, p -> b.forget(p) }) }
-
-    private fun change(to: UsageBook) { book = to; unwritten = true; save() }
+    /** A word of it is only said while somebody sees it. */
+    override fun seen() = tell()
+    override fun looked() = weigh()
 
     /** [gigabytes] null: none. */
     fun set(gigabytes: Int?, then: MobileLimit.Then = limit.then) {
@@ -147,14 +83,13 @@ class UsageDesk internal constructor(
     companion object {
         private const val LIMIT = "usage.mobileLimitGb"
         private const val THEN = "usage.atLimit"
-        private const val EVERY = 30_000L
 
         @SuppressLint("StaticFieldLeak") // The application's context.
         private var one: UsageDesk? = null
 
         fun get(context: Context): UsageDesk = one ?: context.applicationContext.let { app ->
             UsageDesk(
-                UsageFile(File(app.filesDir, "usage.json"), Executors.newSingleThreadExecutor { r -> Thread(r, "usage").apply { isDaemon = true } }),
+                UsageFile.of(app),
                 app.getSharedPreferences("device", Context.MODE_PRIVATE), Meter.shared, { Networks.mobile.value }, { Sizes.of(app)(it) },
             ).also { one = it }
         }
@@ -163,24 +98,10 @@ class UsageDesk internal constructor(
         fun begin(app: Application) {
             Networks.follow(app)
             Meter.shared.isMobile = Networks::isMobile
-            Meter.shared.on = true
             val desk = get(app)
             desk.says = { words -> FilmKeeper.film?.takeIf { !it.closed }?.say(words) ?: Says.say(words, "antenna.radiowaves.left.and.right") }
             desk.turned = { PhoneDownloads.get(app).limitTurned() }
-            CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
-                desk.open(kotlinx.coroutines.withContext(Dispatchers.IO) { desk.file.read() })
-                while (true) { delay(EVERY); desk.save() }
-            }
-            app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
-                private var seen = 0
-                override fun onActivityStarted(a: Activity) { seen++; desk.front = true }
-                override fun onActivityStopped(a: Activity) { seen--; if (seen == 0) desk.front = false }
-                override fun onActivityCreated(a: Activity, b: Bundle?) {}
-                override fun onActivityResumed(a: Activity) {}
-                override fun onActivityPaused(a: Activity) {}
-                override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
-                override fun onActivityDestroyed(a: Activity) {}
-            })
+            desk.follow(app)
         }
     }
 }

@@ -1,10 +1,10 @@
 import HarborKit
 import SwiftUI
 
-/// One calm shade per part, the same wherever the part is shown.
+/// One shade per part, the same wherever the part is shown and in every Harbor app; told apart also by eyes that see fewer colours.
 enum UsageShade {
-    static let downloads = Color(hex: 0x7199C4), films = Color(hex: 0xC9A06C), pictures = Color(hex: 0x87AB82), lists = Color(hex: 0xA08DBD)
-    static let trailers = Color(hex: 0xC08A92), live = Color(hex: 0x6FA9A6), settings = Color(hex: 0x666C76)
+    static let downloads = Color(hex: 0xC66F43), films = Color(hex: 0x5488CA), pictures = Color(hex: 0x4CB091), lists = Color(hex: 0xA85EA2)
+    static let trailers = Color(hex: 0xB9A3DB), live = Color(hex: 0xA8465F), settings = Color(hex: 0x6A6A6E)
 }
 
 struct RingPart: Identifiable, Equatable {

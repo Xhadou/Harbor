@@ -67,6 +67,7 @@ class Vault(
             prefs.edit().putString(DOCS, JsonObject(kept).toString()).apply()
         }
         unlockWithPassword()
+        takeOffered()
         return changed
     }
 
@@ -87,6 +88,24 @@ class Vault(
     private fun unlockWithPassword() {
         if (status() != VaultStatus.Locked) return
         openedWithPassword(harbor.accountId ?: return)?.let(::store)
+    }
+
+    private fun offeredKeyName(account: String) = "offeredKey.$account"
+
+    /**
+     * From a phone that signed this TV in: the vault key it holds. Which one is the account's is known
+     * after the next pull, so it waits for that, also over a restart, and only then counts.
+     */
+    fun offerKey(raw: ByteArray) {
+        val account = harbor.accountId ?: return
+        prefs.edit().putString(offeredKeyName(account), VaultCrypto.toBase64(raw)).apply()
+    }
+
+    private fun takeOffered() {
+        val account = harbor.accountId ?: return
+        val raw = prefs.getString(offeredKeyName(account), null)?.let { runCatching { VaultCrypto.fromBase64(it) }.getOrNull() } ?: return
+        if (raw.size == 32 && VaultCrypto.keyIdOf(raw) == accountKid()) store(raw)
+        prefs.edit().remove(offeredKeyName(account)).apply()
     }
 
     /** The account's key, opened with the password's; null when it isn't locked with that password. */
@@ -145,7 +164,7 @@ class Vault(
     /** A Harbor sign-out forgets the key and the documents, as the Mac does. */
     fun forget() {
         val e = prefs.edit().remove(DOCS)
-        prefs.all.keys.filter { it.startsWith("vaultKey.") || it.startsWith("passwordKey.") }.forEach { e.remove(it) }
+        prefs.all.keys.filter { it.startsWith("vaultKey.") || it.startsWith("passwordKey.") || it.startsWith("offeredKey.") }.forEach { e.remove(it) }
         e.apply()
         docs = emptyMap()
         pending = null
