@@ -213,7 +213,8 @@ public struct MetaSources: Hashable, Sendable {
 
     /// addon-configuration-key.ts: the address told apart without being written down, since it may hold a key.
     static func key(_ a: Addon) -> String {
-        let base = a.base.hasSuffix("/manifest.json") ? String(a.base.dropLast("/manifest.json".count)) : a.base
+        // With a sign-in after the manifest, the web app takes the address whole.
+        let base = a.base.contains("?") ? addonURL(a.base, "manifest.json") : a.base.removeSuffix("/manifest.json")
         return SHA256.hash(data: Data(base.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 

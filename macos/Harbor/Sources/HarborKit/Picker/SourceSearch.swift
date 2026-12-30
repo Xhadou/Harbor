@@ -78,7 +78,7 @@ extension AddonClient {
         if addon.isPlugin, let plugins { return try await inTime(.seconds(choices.addonTimeout + 1)) { try await plugins(addon) } }
         let wait = AddonRanking.wait(addon.ranked, setting: choices.addonTimeout)
         @Sendable func ask(_ type: String, _ id: String) async throws -> [JSON] {
-            try await inTime(.seconds(wait)) { try await http.getObject("\(addon.base)/stream/\(type)/\(id).json", patience: wait).array("streams") ?? [] }
+            try await inTime(.seconds(wait)) { try await http.getObject(addonURL(addon.base, "stream/\(type)/\(id).json"), patience: wait).array("streams") ?? [] }
         }
         @Sendable func whole(_ a: SourceQuestion.Ask) async throws -> [JSON] {
             let first = try await ask(a.types[0], a.id)
