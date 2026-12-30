@@ -229,6 +229,7 @@ export function useBpStreamPlay(params: {
     hostSource: hostSourceForMedia,
     preferredSourceEntry,
     preferredSourceMatched,
+    preferredSourceLocked: seasonLock && !!s.sourceEntry,
     season,
     episode: episodeNo,
     addonQuorum: s.addonQuorum,

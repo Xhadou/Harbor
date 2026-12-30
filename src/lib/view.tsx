@@ -167,6 +167,8 @@ export type PlayerStreamRef = {
   size?: number | null;
   bingeGroup?: string | null;
   cachedSlugs?: string[];
+  /** Started in place of the source the show is watched from, whose addon hadn't answered yet. */
+  standsIn?: boolean;
 };
 
 export type PickerOptions = {
