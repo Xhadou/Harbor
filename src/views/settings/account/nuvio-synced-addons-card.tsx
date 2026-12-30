@@ -7,7 +7,7 @@ import { useView } from "@/lib/view";
 import { requestAddonsTab } from "@/views/addons";
 import { SettingRow } from "../kit";
 import { SButton } from "../ui";
-import nuvioIcon from "@/assets/nuvio.png";
+import nuvioIcon from "@/assets/nuvio.webp";
 import { loadNuvioState } from "@/lib/nuvio/nuvio-client";
 import { pullAddonsFromNuvio } from "@/lib/nuvio/nuvio-sync";
 import { recordAddonOrigins } from "@/lib/nuvio/nuvio-addon-registry";

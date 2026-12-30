@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches:
+      - mac-native
       - main
       - beta-branch
   workflow_dispatch:
@@ -12,7 +13,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: code-quality-${{ github.workflow }}-${{ github.ref }}
+  # A push is checked against the one before it, so it must not cancel that one's check.
+  group: code-quality-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -48,8 +50,9 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             # Compare against the merge base so every commit in a multi-commit PR is checked.
             BASE_SHA="$(git merge-base "$BASE_SHA" "$GITHUB_SHA" || echo "${GITHUB_SHA}^1")"
-          elif [[ -z "${BASE_SHA:-}" || "$BASE_SHA" == "0000000000000000000000000000000000000000" ]]; then
-            BASE_SHA="$(git rev-list --max-parents=0 "$GITHUB_SHA")"
+          elif ! git cat-file -e "${BASE_SHA:-none}^{commit}" 2>/dev/null; then
+            # Started by hand, a new branch, or history that was rewritten: the last commit alone.
+            BASE_SHA="${GITHUB_SHA}^1"
           fi
 
           mapfile -d '' changed_files < <(
@@ -98,7 +101,8 @@ jobs:
 
   native:
     name: Native
-    runs-on: macos-26
+    # The Swift half (macos/HarborNative) is written with this Xcode.
+    runs-on: xcode-27
     # A cold cache spends ~8m on cargo check and ~19m more building the test
     # profile, which cargo check never produces. Running the suite needs room
     # after that.
@@ -120,13 +124,15 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             # Compare against the merge base so every commit in a multi-commit PR is checked.
             BASE_SHA="$(git merge-base "$BASE_SHA" "$GITHUB_SHA" || echo "${GITHUB_SHA}^1")"
-          elif [[ -z "${BASE_SHA:-}" || "$BASE_SHA" == "0000000000000000000000000000000000000000" ]]; then
-            BASE_SHA="$(git rev-list --max-parents=0 "$GITHUB_SHA")"
+          elif ! git cat-file -e "${BASE_SHA:-none}^{commit}" 2>/dev/null; then
+            # Started by hand, a new branch, or history that was rewritten: the last commit alone.
+            BASE_SHA="${GITHUB_SHA}^1"
           fi
 
-          if git diff --quiet "$BASE_SHA" "$GITHUB_SHA" -- \
+          if [[ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]] && git diff --quiet "$BASE_SHA" "$GITHUB_SHA" -- \
             src-tauri \
             harbor-core \
+            macos/HarborNative \
             .github/workflows/ci.yml; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else

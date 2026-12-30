@@ -35,7 +35,7 @@ final class EngineCamera: FilmCamera {
     func picture(at seconds: Double) async -> Data? { try? await session.withLock(\.self)?.picture(at: seconds) }
 
     func prefetch(_ places: [Double], pointed: Bool, duration: Double?, helpers: Int) async {
-        try? await session.withLock(\.self)?.prefetch(places, duration: duration, helpers: helpers)
+        try? await session.withLock(\.self)?.prefetch(places, duration: duration, helpers: min(helpers, 2))
     }
 
     func stop() {

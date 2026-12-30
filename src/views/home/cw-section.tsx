@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { LogIn } from "lucide-react";
 import stremioWordmark from "@/assets/stremio-wordmark.png";
-import nuvioLogo from "@/assets/nuvio.png";
+import nuvioLogo from "@/assets/nuvio.webp";
 import { AuthModal } from "@/components/auth-modal";
 import { NuvioAuthModal } from "@/components/nuvio-auth-modal";
 import { activateNuvioAccountProvider } from "@/lib/nuvio/nuvio-auth";

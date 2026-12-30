@@ -276,7 +276,8 @@ test("a scheduled reseal waits for the browser to be idle, for at most five seco
   assert.equal(waiting[0].timeout, 5000);
   assert.deepEqual(a.state.dirty, [], "nothing sealed until then");
   waiting[0].run();
-  await pause();
+  // Sealing is real crypto work, so wait for the result instead of a fixed pause.
+  for (let i = 0; i < 100 && a.state.dirty.length === 0; i++) await pause(20);
   assert.deepEqual(a.state.dirty, ["watching:kid"]);
 });
 

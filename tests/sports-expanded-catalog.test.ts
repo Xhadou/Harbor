@@ -29,7 +29,7 @@ test("competition branding replaces generic artwork without fabricating missing 
   const generic = "https://a.espncdn.com/redesign/assets/img/icons/ESPN-icon-tennis.png";
   assert.equal(
     leagueLogoSource({ key: "TENNIS", logo: generic }),
-    "/sports/logos/league-atp-header.png",
+    "/sports/logos/league-atp-header.webp",
   );
   assert.equal(
     leagueLogoSource({ key: "NCAA_FIELDHOCKEY", logo: generic }),
