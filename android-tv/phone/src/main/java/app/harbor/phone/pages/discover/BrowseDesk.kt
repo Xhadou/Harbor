@@ -43,7 +43,7 @@ open class BrowseDesk {
     /** What can be done with such a card: another source, its page, off the row. */
     open fun menu(item: PlayShown): List<MenuItem> = emptyList()
     /** A lying picture of a film series, for its tile on Home. */
-    open suspend fun sagaPicture(id: Long): String? = null
+    open suspend fun sagaPicture(id: Long, name: String? = null): String? = null
     open fun newEpisodes(): List<PlayShown> = emptyList()
     /** Discover's own rows of the day; null until a profile is in. */
     open fun discover(): FeedModel? = null
@@ -74,8 +74,8 @@ open class BrowseDesk {
     open fun continueWatching(feed: Feed): List<PlayShown> = continueWatching()
     /** "Top Picks for You" on Anime; null until a profile is in. */
     open val picks: StateFlow<List<Meta>>? get() = null
-    /** Chooses them, once the page's rows are there; [hero] is its big picture, which they leave out. */
-    open fun loadPicks(hero: List<Meta>) {}
+    /** Chooses them, once the page's rows are there; [visit] is that opening of the page, [hero] its big picture, which they leave out. */
+    open fun loadPicks(visit: String, hero: List<Meta>) {}
     /** The page's rows asked anew, as [feed] makes them (null: [discover]); for a page pulled down. */
     open fun loader(feed: Feed?): RowsLoader? = null
     /** A page of rows of its own (a genre's, a studio's), kept under `key`. */

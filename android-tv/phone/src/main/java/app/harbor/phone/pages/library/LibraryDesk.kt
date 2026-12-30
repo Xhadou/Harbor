@@ -10,8 +10,8 @@ import app.harbor.core.library.LibraryModel
 import app.harbor.core.library.MyCollections
 import app.harbor.core.library.ProfileLibrary
 import app.harbor.core.library.ReminderDesk
-import app.harbor.phone.base.SagaRef
 import app.harbor.phone.pages.search.Held
+import app.harbor.core.browse.SagaFeed
 import app.harbor.tv.Meta
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -56,8 +56,8 @@ interface LibraryDesk {
     fun removeHistory(entry: LibraryEntry)
     /** Films and shows of this name, for adding to a collection. Throws where they can't be had. */
     suspend fun find(query: String): List<Meta>
-    /** TMDB's film series: of this name, of this category, or the best known; [page] from 0, empty past the end. */
-    suspend fun series(query: String, category: String?, page: Int): List<SagaRef>
+    /** The film series: of this name, of this category, or Harbor's own choice and the best known. */
+    fun series(query: String, category: String?): SagaFeed
     /** Null where its addon knows of no titles in it. Throws where it can't be asked. */
     suspend fun members(title: Meta): AddonMembers?
 }

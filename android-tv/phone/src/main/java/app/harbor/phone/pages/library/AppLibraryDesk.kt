@@ -7,8 +7,6 @@ import androidx.compose.runtime.snapshotFlow
 import app.harbor.core.browse.AddonCollections
 import app.harbor.core.browse.BrowseOptions
 import app.harbor.core.browse.SagaFeed
-import app.harbor.core.browse.SagaView
-import app.harbor.core.browse.Sagas
 import app.harbor.core.browse.TmdbBrowse
 import app.harbor.core.home.ProfileTrackers
 import app.harbor.core.library.CalendarModel
@@ -34,7 +32,6 @@ import app.harbor.phone.base.AlarmNotices
 import app.harbor.phone.base.PrefsStore
 import app.harbor.phone.base.ProfileParts
 import app.harbor.phone.base.RemindersAhead
-import app.harbor.phone.base.SagaRef
 import app.harbor.phone.base.SettingsOpening
 import app.harbor.phone.base.episodesFor
 import app.harbor.phone.base.loginOf
@@ -238,22 +235,7 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
         return if (kid) gate.allowed(open) else open
     }
 
-    private val feeds = HashMap<String, SagaFeed>()
-
-    override suspend fun series(query: String, category: String?, page: Int): List<SagaRef> {
-        val view = when {
-            query.isNotBlank() -> SagaView.Search(query)
-            category != null -> SagaView.Category(category)
-            else -> SagaView.All
-        }
-        val key = "$query|$category"
-        if (page == 0) feeds.remove(key)
-        val feed = feeds.getOrPut(key) { Sagas(tmdb(), kid) { it }.feed(emptyList(), view) }
-        val had = feed.shown.found.size
-        val now = feed.more()
-        now.failure?.let { if (now.found.isEmpty()) throw it }
-        return now.found.drop(had).map { SagaRef(it.id.toLong(), it.name, it.backdrop, it.count) }
-    }
+    override fun series(query: String, category: String?): SagaFeed = SagaList.feed(tmdb(), kid, query, category)
 
     override suspend fun members(title: Meta): AddonMembers? {
         for (addon in mine.all.addons) {

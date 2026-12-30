@@ -600,7 +600,8 @@ private fun SetupPage(parts: PhoneParts, setup: Setup, close: () -> Unit) {
             }
             Box(Modifier.fillMaxSize(), Alignment.Center) {
                 val seen by animateFloatAsState(if (at == SetupState.Ready && !busy) 1f else 0f, Motion.quick.here(), label = "seen")
-                if (page != null) SetupWeb(page, turn, Modifier.fillMaxSize().graphicsLayer { alpha = seen }, { at = it }, { open(it) }, ::take)
+                // A page whose renderer died can't be used again: another try is another one.
+                if (page != null) key(turn) { SetupWeb(page, Modifier.fillMaxSize().graphicsLayer { alpha = seen }, { at = it }, { open(it) }, ::take) }
                 if (at == SetupState.Failed) Nothing(
                     "wifi.slash", tr("{title} won't load inside Harbor.", "title" to setup.name), text = tr("Open it in a regular browser, set it up there, then come back and paste the install link."), action = tr("Try again").takeIf { page != null },
                 ) { at = SetupState.Loading; turn++ }
@@ -619,7 +620,7 @@ private enum class SetupState { Loading, Ready, Failed }
 /** Someone else's page: it reaches nothing of the phone, and all it can tell Harbor is the link to an addon. */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun SetupWeb(page: String, turn: Int, modifier: Modifier, stands: (SetupState) -> Unit, open: (String) -> Unit, caught: (String) -> Unit) {
+private fun SetupWeb(page: String, modifier: Modifier, stands: (SetupState) -> Unit, open: (String) -> Unit, caught: (String) -> Unit) {
     val told by rememberUpdatedState(caught)
     val state by rememberUpdatedState(stands)
     AndroidView(
@@ -670,7 +671,6 @@ private fun SetupWeb(page: String, turn: Int, modifier: Modifier, stands: (Setup
                         return true
                     }
                 }
-                tag = turn
                 loadUrl(page)
             }
         },
@@ -683,7 +683,7 @@ private fun SetupWeb(page: String, turn: Int, modifier: Modifier, stands: (Setup
             CookieManager.getInstance().removeAllCookies(null)
             v.destroy()
         },
-    ) { v -> if (v.tag != turn) { v.tag = turn; v.loadUrl(page) } }
+    )
 }
 
 /** Pages made to stand in another app tell their link by a message. */

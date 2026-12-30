@@ -1,8 +1,8 @@
 package app.harbor.core.library
 
+import app.harbor.core.base.readJson
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
-import app.harbor.tv.Parser
 import app.harbor.tv.Tmdb
 import app.harbor.tv.TmdbCollection
 import kotlinx.coroutines.CancellationException
@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonElement
 /** The ids a card's title goes by elsewhere. */
 class OtherIds(private val tmdbKey: String?, private val fetch: suspend (String) -> String = Net::get) {
     private suspend fun json(url: String): JsonElement? =
-        try { Parser.parseToJsonElement(fetch(url)) } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+        try { readJson(fetch(url)) } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
 
     private suspend fun tmdb(path: String, query: String = ""): JsonElement? =
         tmdbKey?.let { json("https://api.themoviedb.org/3/$path?api_key=$it$query") }

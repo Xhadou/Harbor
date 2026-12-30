@@ -1,5 +1,6 @@
 package app.harbor.core.tracking
 
+import app.harbor.core.base.looksLikeJson
 import app.harbor.core.streams.content
 import app.harbor.core.streams.obj
 import app.harbor.tv.ListPlan
@@ -27,6 +28,7 @@ val overNetwork: Send = { r -> Net.client.newCall(r).execute().use { it.code to 
 
 class Reply(val status: Int, val body: String) {
     val ok: Boolean get() = status in 200..299
+    /** Read once, in [call] already. */
     val json: JsonElement? by lazy { runCatching { Parser.parseToJsonElement(body) }.getOrNull() }
 }
 
@@ -49,7 +51,7 @@ suspend fun Send.call(
     }
     val request = Request.Builder().url(url).method(method, body)
     headers.forEach { (k, v) -> request.header(k, v) }
-    this@call(request.build()).let { Reply(it.first, it.second) }
+    this@call(request.build()).let { Reply(it.first, it.second) }.also { if (looksLikeJson(it.body)) it.json }
 }
 
 /**

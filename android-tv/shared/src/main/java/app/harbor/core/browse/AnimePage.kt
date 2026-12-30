@@ -1,6 +1,7 @@
 package app.harbor.core.browse
 
 import app.harbor.core.base.tr
+import app.harbor.core.base.trKey
 import app.harbor.tv.Anime
 import app.harbor.tv.Meta
 import kotlinx.coroutines.CancellationException
@@ -283,6 +284,7 @@ object AnimeShelves {
 /** One row of the Anime page before it is loaded; [load] takes a page from 1. */
 class AnimeRow(
     val key: String,
+    /** In English: [RowNames] says it in the person's language. */
     val title: String,
     val pool: String? = null,
     val ranked: Boolean = false,
@@ -307,20 +309,20 @@ class AnimePage(
             mal("era-${from}s", title, "/anime?start_date=$from-01-01&end_date=${from + 9}-12-31&order_by=score&sort=desc&min_score=7.5", "era")
         fun genre(key: String, title: String, id: Int) = mal("genre-$key", title, "/anime?genres=$id&order_by=score&sort=desc&min_score=7", "genre")
         return listOf(
-            chart("anilistTrending", tr("Trending on AniList"), "TRENDING_DESC", 1),
-            chart("anilistTop100", tr("Top 100 on AniList"), "SCORE_DESC", 2),
-            mal("airing", tr("Airing Now"), "/seasons/now"),
-            mal("top-airing", tr("Top Airing on MAL"), "/top/anime?filter=airing", ranked = true),
-            mal("upcoming", tr("Upcoming Season"), "/seasons/upcoming", whole = true),
-            mal("top-tv", tr("Top Series on MAL"), "/top/anime?type=tv", ranked = true),
-            mal("top-movies", tr("Top Movies on MAL"), "/top/anime?type=movie"),
-            mal("popular", tr("Most Popular on MAL"), "/top/anime?filter=bypopularity"),
-            mal("all-time", tr("Top Rated on MAL"), "/top/anime"),
-            AnimeRow("gems", tr("Hidden Gems on MAL"), "general") { catalogs.gems(it) },
-            era(2020, tr("2020s Hits")), era(2010, tr("2010s Classics")), era(2000, tr("2000s Era")), era(1990, tr("Foundation Years (90s)")),
-            genre("action", tr("Action & Adventure"), 1), genre("romance", tr("Romance"), 22), genre("slice", tr("Slice of Life"), 36),
-            genre("mecha", tr("Mecha"), 18), genre("fantasy", tr("Fantasy"), 10), genre("scifi", tr("Sci-Fi"), 24),
-            genre("psych", tr("Psychological"), 40), genre("horror", tr("Horror & Supernatural"), 14),
+            chart("anilistTrending", trKey("Trending on AniList"), "TRENDING_DESC", 1),
+            chart("anilistTop100", trKey("Top 100 on AniList"), "SCORE_DESC", 2),
+            mal("airing", trKey("Airing Now"), "/seasons/now"),
+            mal("top-airing", trKey("Top Airing on MAL"), "/top/anime?filter=airing", ranked = true),
+            mal("upcoming", trKey("Upcoming Season"), "/seasons/upcoming", whole = true),
+            mal("top-tv", trKey("Top Series on MAL"), "/top/anime?type=tv", ranked = true),
+            mal("top-movies", trKey("Top Movies on MAL"), "/top/anime?type=movie"),
+            mal("popular", trKey("Most Popular on MAL"), "/top/anime?filter=bypopularity"),
+            mal("all-time", trKey("Top Rated on MAL"), "/top/anime"),
+            AnimeRow("gems", trKey("Hidden Gems on MAL"), "general") { catalogs.gems(it) },
+            era(2020, trKey("2020s Hits")), era(2010, trKey("2010s Classics")), era(2000, trKey("2000s Era")), era(1990, trKey("Foundation Years (90s)")),
+            genre("action", trKey("Action & Adventure"), 1), genre("romance", trKey("Romance"), 22), genre("slice", trKey("Slice of Life"), 36),
+            genre("mecha", trKey("Mecha"), 18), genre("fantasy", trKey("Fantasy"), 10), genre("scifi", trKey("Sci-Fi"), 24),
+            genre("psych", trKey("Psychological"), 40), genre("horror", trKey("Horror & Supernatural"), 14),
         )
     }
 

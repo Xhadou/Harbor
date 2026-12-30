@@ -1,16 +1,19 @@
 package app.harbor.core.titles
 
 import app.harbor.core.home.quietly
+import app.harbor.core.base.looksLikeJson
+import app.harbor.core.base.readJson
+import app.harbor.core.base.reading
 import app.harbor.tv.Net
 import app.harbor.tv.Parser
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
@@ -18,22 +21,28 @@ data class HttpAsk(val method: String, val url: String, val headers: Map<String,
 
 data class HttpReply(val status: Int, val body: String) {
     val ok: Boolean get() = status in 200..299
-    val json: JsonElement? get() = runCatching { Parser.parseToJsonElement(body) }.getOrNull()
+    /** Read once; what comes from the network has it read already. */
+    val json: JsonElement? by lazy { parsed(body) }
 }
 
 /** Null when nothing answered. */
 typealias Send = suspend (HttpAsk) -> HttpReply?
 
-val netSend: Send = { a ->
-    withContext(Dispatchers.IO) {
-        runCatching {
-            val b = Request.Builder().url(a.url)
-            a.headers.forEach { (k, v) -> b.header(k, v) }
-            b.method(a.method, a.body?.toRequestBody((a.headers["Content-Type"] ?: "application/json").toMediaType()))
-            Net.client.newCall(b.build()).execute().use { HttpReply(it.code, it.body?.string().orEmpty()) }
-        }.getOrNull()
+/** Through `client`, asked for with each request: the app makes its own late. */
+internal fun sending(client: () -> OkHttpClient): Send = { a ->
+    try {
+        val b = Request.Builder().url(a.url)
+        a.headers.forEach { (k, v) -> b.header(k, v) }
+        b.method(a.method, a.body?.toRequestBody((a.headers["Content-Type"] ?: "application/json").toMediaType()))
+        client().newCall(b.build()).reading { r -> HttpReply(r.code, r.body?.string().orEmpty()).also { if (looksLikeJson(it.body)) it.json } }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 }
+
+val netSend: Send = sending { Net.client }
 
 /** What a title's parts keep between runs. */
 interface TitleStore {
@@ -55,7 +64,7 @@ internal fun parsed(text: String?): JsonElement? = text?.let { runCatching { Par
 
 /** Null when it didn't answer with JSON. */
 internal suspend fun getJson(fetch: suspend (String) -> String, url: String): JsonElement? =
-    quietly { Parser.parseToJsonElement(fetch(url)) }
+    quietly { readJson(fetch(url)) }
 
 internal fun encoded(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 

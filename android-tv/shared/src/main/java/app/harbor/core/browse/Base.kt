@@ -1,9 +1,9 @@
 package app.harbor.core.browse
 
+import app.harbor.core.base.looksLikeJson
+import app.harbor.core.base.reading
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -12,6 +12,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.time.Instant
@@ -23,7 +24,8 @@ import java.time.ZoneOffset
 
 class Answer(val status: Int, val body: String) {
     val ok: Boolean get() = status in 200..299
-    val json: JsonElement? get() = runCatching { Json.parseToJsonElement(body) }.getOrNull()
+    /** Read once; what comes from the network has it read already. */
+    val json: JsonElement? by lazy { runCatching { Json.parseToJsonElement(body) }.getOrNull() }
 }
 
 /** One request; a POST where there is a body. Throws where nothing answered. */
@@ -33,14 +35,15 @@ fun interface Fetch {
 
 suspend fun Fetch.get(url: String, headers: Map<String, String> = emptyMap()): Answer = send(url, headers, null)
 
-object NetFetch : Fetch {
-    override suspend fun send(url: String, headers: Map<String, String>, body: String?): Answer = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(url)
-        headers.forEach { (k, v) -> request.header(k, v) }
-        if (body != null) request.post(body.toRequestBody("application/json".toMediaType()))
-        Net.client.newCall(request.build()).execute().use { Answer(it.code, it.body?.string().orEmpty()) }
-    }
+/** Through `client`, asked for with each request: the app makes its own late. */
+internal fun fetching(client: () -> OkHttpClient) = Fetch { url, headers, body ->
+    val request = Request.Builder().url(url)
+    headers.forEach { (k, v) -> request.header(k, v) }
+    if (body != null) request.post(body.toRequestBody("application/json".toMediaType()))
+    client().newCall(request.build()).reading { r -> Answer(r.code, r.body?.string().orEmpty()).also { if (looksLikeJson(it.body)) it.json } }
 }
+
+object NetFetch : Fetch by fetching({ Net.client })
 
 /** Where small settings are kept between launches: text under a key. */
 interface KeyStore {

@@ -4,14 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.browse.*
+import app.harbor.core.browse.RowNames
 import app.harbor.core.data.*
 import androidx.compose.foundation.lazy.items
 import app.harbor.phone.base.*
@@ -54,8 +55,9 @@ fun FeedPage(feed: Feed) {
     LaunchedEffect(grid) { grid?.more() }
     val waits = offers && !filter.isClear && applied != filter
     val wall = grid != null || waits
+    val visit = rememberSaveable { java.util.UUID.randomUUID().toString() }
     val picks = if (feed == Feed.Anime) desk.picks?.collectAsState()?.value.orEmpty() else emptyList()
-    LaunchedEffect(desk, state.state == BrowsePage.State.Ready) { if (feed == Feed.Anime && state.state == BrowsePage.State.Ready) desk.loadPicks(state.hero) }
+    LaunchedEffect(desk, state.state == BrowsePage.State.Ready) { if (feed == Feed.Anime && state.state == BrowsePage.State.Ready) desk.loadPicks(visit, state.hero) }
     val art = !wall && state.hero.isNotEmpty() && state.state == BrowsePage.State.Ready
     val height = heroHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp)
     val going = if (feed == Feed.Movies) emptyList() else desk.continueWatching(feed)
@@ -129,7 +131,7 @@ internal fun shownRows(all: List<FeedModel.Row>, look: PageRows): List<FeedModel
 @Composable
 internal fun FeedShelf(row: FeedModel.Row, name: String?, model: FeedModel, list: (title: String) -> ListPage) {
     val way = LocalWay.current
-    val title = name ?: Words.current.text(row.row.title)
+    val title = RowNames.called(row, name ?: RowNames.title(row.row))
     if (row.failed) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ShelfHead(title)

@@ -1,7 +1,10 @@
 package app.harbor.core.data
 
 import app.harbor.core.base.FileSource
+import app.harbor.core.browse.PrizeBook
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
@@ -16,6 +19,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.decodeFromStream
+import java.lang.ref.SoftReference
 import java.text.Collator
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -328,6 +332,11 @@ class BundledLists(private val files: BundledFiles) {
 
     @Volatile private var known: List<CuratedList>? = null
 
+    @Volatile private var history = SoftReference<Map<String, Map<String, AwardBucket>>>(null)
+    private val reading = Mutex()
+
+    @Volatile private var prizes: PrizeBook? = null
+
     private suspend fun <T> read(block: () -> T): T = withContext(Dispatchers.IO) { block() }
 
     private fun seeds(): Names = names ?: (files.decode<Names>("lists.json") ?: Names()).also { names = it }
@@ -361,12 +370,16 @@ class BundledLists(private val files: BundledFiles) {
     /** The five ceremonies for anime, the best known first. */
     suspend fun animeAwards(): List<Award> = read { seeds().animeAwards }
 
-    /**
-     * awards.json, by prize and category. It is four megabytes: whoever asks keeps it no longer
-     * than it needs it.
-     */
+    /** awards.json, by prize and category. It is four megabytes: read once though several ask, and let go of where memory is short. */
     suspend fun awardHistory(): Map<String, Map<String, AwardBucket>> =
-        read { files.decode<Map<String, Map<String, AwardBucket>>>("awards.json").orEmpty() }
+        history.get() ?: reading.withLock {
+            history.get() ?: read { files.decode<Map<String, Map<String, AwardBucket>>>("awards.json").orEmpty() }.also { history = SoftReference(it) }
+        }
+
+    /** What it has on each title. Small, and so kept. */
+    suspend fun prizes(): PrizeBook = prizes ?: awardHistory().let { all ->
+        withContext(Dispatchers.Default) { PrizeBook.from(all) }.also { if (all.isNotEmpty()) prizes = it }
+    }
 
     /** An anime prize's winners, by category; `file` is [Award.file]. */
     suspend fun animeWinners(file: String): Map<String, AnimeCategory> = read { files.decode<AnimeFile>(file)?.categories.orEmpty() }

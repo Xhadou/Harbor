@@ -116,7 +116,7 @@ class Portraits(
 const val SAGA = "saga"
 
 /** A film series, pictured as a title is. */
-fun SagaRef.pictured() = Meta("$SAGA:$id", SAGA, name, background = backdrop)
+fun SagaRef.pictured() = Meta("$SAGA:$key", SAGA, name, background = backdrop)
 
 /** The lying picture without lettering of what is shown here, found out as it comes; null until it is known. */
 @Composable

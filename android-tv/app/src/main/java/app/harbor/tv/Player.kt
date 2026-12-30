@@ -208,6 +208,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             .build().apply {
                 val item = MediaItem.Builder().setUri(p.url)
                     .setSubtitleConfigurations(listOfNotNull(seeded?.let(TrackPicker::config))).build()
+                // A tracker's place is a share of a length that is only known now.
+                model.guessedPlace(p)?.let { guess -> addListener(GuessedStart(this) { guess }) }
                 setMediaItem(item, startMs)
                 setAudioSessionId(session)
                 setPlaybackSpeed(model.speedFor(p.id))

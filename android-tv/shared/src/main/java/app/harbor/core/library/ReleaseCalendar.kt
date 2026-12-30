@@ -1,10 +1,10 @@
 package app.harbor.core.library
 
+import app.harbor.core.base.readJson
 import app.harbor.core.base.tr
 import app.harbor.core.base.trKey
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
-import app.harbor.tv.Parser
 import app.harbor.tv.HttpError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -258,7 +258,7 @@ class ReleaseCalendar(
     private suspend fun <T> attempt(ask: suspend () -> T): Answer<T>? =
         try { Answer(ask()) } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
 
-    private suspend fun json(url: String): JsonElement = Parser.parseToJsonElement(fetch(url))
+    private suspend fun json(url: String): JsonElement = readJson(fetch(url))
 
     /** Nil for a 404: there is no such thing. */
     private suspend fun jsonOrNone(url: String): JsonElement? =
@@ -478,7 +478,7 @@ class ReleaseCalendar(
                                 put("query", query)
                                 put("variables", buildJsonObject { put("start", from); put("end", to); put("page", page) })
                             }
-                            Parser.parseToJsonElement(post("https://graphql.anilist.co", body.toString())).jAt("data").jAt("Page")
+                            readJson(post("https://graphql.anilist.co", body.toString())).jAt("data").jAt("Page")
                         }
                     }.awaitAll()
                 }

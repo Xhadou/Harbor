@@ -1,5 +1,6 @@
 package app.harbor.phone.pages.start
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -28,8 +29,10 @@ import app.harbor.tv.Screen
 fun CurfewPage(app: AppModel) {
     val spec = Motion.quick.here<Float>()
     AnimatedContent(app.screen as? Screen.Pin, Modifier.fillMaxSize().background(Theme.canvas), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "time") { asked ->
-        if (asked != null) PinPad(app, asked) { app.back() }
-        else GatePage {
+        if (asked != null) {
+            BackHandler(app.screen == asked) { app.back() }
+            PinPad(app, asked) { app.back() }
+        } else GatePage {
             val held = app.heldBy()
             GateHead(tr("Time's up!"), tr("The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups."))
             if (held == null) Text(tr("Ask a grown-up to switch profiles."), color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.Center)

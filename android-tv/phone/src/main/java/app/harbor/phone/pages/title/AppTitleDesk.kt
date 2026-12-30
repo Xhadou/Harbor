@@ -5,6 +5,10 @@ import androidx.compose.runtime.snapshotFlow
 import app.harbor.core.base.tr
 import app.harbor.core.browse.Awards
 import app.harbor.core.browse.BrowseOptions
+import app.harbor.core.browse.Fetch
+import app.harbor.core.browse.NetFetch
+import app.harbor.core.browse.Sagas
+import app.harbor.core.browse.TmdbBrowse
 import app.harbor.core.data.BundledLists
 import app.harbor.core.downloads.DownloadCenter
 import app.harbor.core.downloads.DownloadItem
@@ -70,7 +74,6 @@ import app.harbor.tv.Meta
 import app.harbor.tv.Net
 import app.harbor.tv.Place
 import app.harbor.tv.Ratings
-import app.harbor.tv.Stremio
 import app.harbor.tv.TitleExtras
 import app.harbor.tv.TitleRatings
 import app.harbor.tv.Tmdb
@@ -98,7 +101,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /** What `AppTitleDesk` asks the network with; a test gives its own. */
-class TitleWeb(val fetch: suspend (String) -> String = Net::get, val send: Send = netSend)
+class TitleWeb(val fetch: suspend (String) -> String = Net::get, val browse: Fetch = NetFetch, val send: Send = netSend)
 
 /**
  * The title and people pages joined to the model, for the one profile it was made for. With another
@@ -175,6 +178,7 @@ class AppTitleDesk(
         val fanart = fanartKey?.let { Fanart(it, web.send) }
         val gate = KidsGate(tmdbKey, viewer, fetch = web.fetch)
         val ids = OtherIds(tmdbKey, web.fetch)
+        val sagas = Sagas(TmdbBrowse(tmdbKey, options, fetch = web.browse), viewer.isKid, gate::allowed)
         val titles = TitleBook(tmdb, options.language, options.region.ifEmpty { "US" })
         val episodes = EpisodeBook(tmdb, app.harborService, options.language, options.translateTitles, options.translateOverviews, web.fetch)
         val tvdb = Tvdb(tvdbKey, app.harborService, kept("tvdb"), web.send)
@@ -414,11 +418,11 @@ class AppTitleDesk(
 
     override val holdsFilms: Boolean get() = !app.shown(Place.Movies)
 
-    override suspend fun saga(id: Long): TmdbCollection? {
+    override suspend fun saga(id: Long, name: String?): TmdbCollection? {
         if (holdsFilms) return null
         val b = books
-        val c = Tmdb.collection(b.tmdbKey ?: return null, id) ?: return null
-        return mine { TmdbCollection(c.id, c.name, c.overview, c.poster, c.backdrop, b.gate.allowed(c.parts)) }
+        if (b.tmdbKey == null) return null
+        return mine { b.sagas.saga(id.toInt(), name) }
     }
 
     override fun hasCollection(name: String): Boolean = kid || collections?.has(name) ?: true

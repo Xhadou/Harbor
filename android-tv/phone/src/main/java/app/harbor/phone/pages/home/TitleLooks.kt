@@ -16,13 +16,16 @@ import app.harbor.tv.Meta
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+/** Half of Harbor's own film series have only a name here: there is no number to ask TMDB with. */
+private val NAMED_ONLY = Textless("", "")
+
 /** What titles look like beyond what a card brings along, and what a hero says of them. Asked for once a title. */
 class TitleLooks(
     store: LocalStore,
     private val scope: CoroutineScope,
     private val key: () -> String?,
     private val session: () -> BrowseSession?,
-    textlessOf: suspend (Meta) -> Textless? = { t -> TmdbAsk(key().orEmpty()).let { if (t.type == SAGA) textless(it, t.id.substringAfter(':').toInt()) else textless(it, t.id, t.type) } },
+    textlessOf: suspend (Meta) -> Textless? = { t -> TmdbAsk(key().orEmpty()).let { if (t.type != SAGA) textless(it, t.id, t.type) else t.id.substringAfter(':').toIntOrNull()?.let { n -> textless(it, n) } ?: NAMED_ONLY } },
     private val details: suspend (Meta) -> Meta?,
 ) : HeroPictures {
     private val portraits = Portraits(store, scope, { key()?.isNotEmpty() == true }, textlessOf)

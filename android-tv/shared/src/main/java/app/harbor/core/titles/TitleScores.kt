@@ -46,7 +46,7 @@ data class TitleScore(val source: Source, val text: String, val number: Double, 
 
         /** The first two a title has of those the profile shows on title pages; three for an anime. */
         fun line(
-            mal: String?, imdbScore: String?, rt: Int?, ratings: TitleRatings?, simkl: Double? = null, mdblist: Double? = null,
+            mal: String?, imdbScore: String?, rt: Int?, ratings: TitleRatings?, simkl: Double? = null,
             tmdb: Double? = null, imdb: String?, movie: Boolean, anime: Boolean, settings: JsonObject?,
         ): List<TitleScore> {
             if (settings?.get("showDetailRatings").bool == false) return emptyList()
@@ -64,7 +64,7 @@ data class TitleScore(val source: Source, val text: String, val number: Double, 
                     Source.metacritic -> ratings?.metacritic?.let { score(it.toString(), it.toDouble()) }
                     Source.trakt -> ratings?.trakt?.let { score("$it%", it.toDouble(), tt?.let { t -> "https://trakt.tv/search/imdb/$t" }) }
                     Source.simkl -> simkl?.let { score(oneDecimal(it), it, tt?.let { t -> "https://api.simkl.com/redirect?to=simkl&imdb=$t" }) }
-                    Source.mdblist -> mdblist?.let { score(it.roundToInt().toString(), it, tt?.let { t -> "https://mdblist.com/${if (movie) "movie" else "show"}/$t" }) }
+                    Source.mdblist -> ratings?.mdblist?.let { score(it.roundToInt().toString(), it, tt?.let { t -> "https://mdblist.com/${if (movie) "movie" else "show"}/$t" }) }
                 }
             }.take(if (anime) 3 else 2).toList()
         }
