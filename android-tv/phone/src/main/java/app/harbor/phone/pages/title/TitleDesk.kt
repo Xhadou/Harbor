@@ -1,6 +1,7 @@
 package app.harbor.phone.pages.title
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.library.PeopleModel
 import app.harbor.core.library.PersonModel
 import app.harbor.core.titles.AnimeDetails
@@ -13,6 +14,8 @@ import app.harbor.core.titles.TitleFacts
 import app.harbor.core.titles.TitleModel
 import app.harbor.core.titles.TitleScore
 import app.harbor.core.titles.TitleState
+import app.harbor.phone.base.AutoPick
+import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.look.MenuItem
 import app.harbor.tv.CastMember
 import app.harbor.tv.Meta
@@ -20,6 +23,7 @@ import app.harbor.tv.TmdbCollection
 import app.harbor.tv.Video
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 
 /** What an episode's own page has besides the episode. */
 data class EpisodeExtra(
@@ -38,6 +42,13 @@ open class TitleDesk {
     open val kid: Boolean get() = false
     open fun flag(key: String): Boolean = false
     open fun today(): String = LocalDate.now().toString()
+
+    /** What a press of Play may start by itself; null and the list of sources opens. */
+    open fun plays(request: SourcesRequest): AutoPick? = playsBy(::flag)
+    /** The page has stood a moment: what Play would start may be looked for already. */
+    open fun lookAhead(request: SourcesRequest) {}
+    /** False when it couldn't be saved. */
+    open suspend fun markFilm(title: Meta, on: Boolean): Boolean = false
 
     open fun title(scope: CoroutineScope, title: Meta, videoId: String?): TitleModel? = null
     open fun episodes(scope: CoroutineScope, title: TitleModel): EpisodesModel? = null
@@ -65,6 +76,12 @@ open class TitleDesk {
     open fun more(state: TitleState): List<MenuItem> = emptyList()
     /** Empty where the profile can't download. */
     open fun downloads(title: Meta, video: Video?): List<MenuItem> = emptyList()
+    /** The rest of these episodes at once; null where there is nothing to say of it. */
+    open fun seasonDownload(title: Meta, season: List<Video>): MenuItem? = null
+    /** Moves with every download; null where the profile can't save any. */
+    open val saving: StateFlow<List<DownloadItem>>? get() = null
+    /** The profile's own of this film or episode, here or on its way. */
+    open fun saved(title: Meta, videoId: String): DownloadItem? = null
 }
 
 val LocalTitles = staticCompositionLocalOf { TitleDesk() }

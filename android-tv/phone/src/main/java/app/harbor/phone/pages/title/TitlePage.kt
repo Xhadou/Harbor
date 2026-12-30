@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.core.titles.EpisodesModel
 import app.harbor.core.titles.ReleaseDates
 import app.harbor.core.titles.TitleModel
 import app.harbor.core.titles.TitleScore
@@ -54,8 +55,9 @@ import app.harbor.phone.look.ActLabel
 import app.harbor.phone.look.Banner
 import app.harbor.phone.look.CardSize
 import app.harbor.phone.look.LocalPageWidth
-import app.harbor.phone.look.MainButton
+import app.harbor.phone.look.HeldButton
 import app.harbor.phone.look.MenuButton
+import app.harbor.phone.look.MenuItem
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.look.PosterCard
 import app.harbor.phone.look.Shelf
@@ -71,6 +73,7 @@ import app.harbor.phone.pages.BarAct
 import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.PageFrame
 import app.harbor.tv.Meta
+import kotlinx.coroutines.delay
 
 @Composable
 fun TitlePage(title: Meta, resume: String?) {
@@ -84,7 +87,19 @@ fun TitlePage(title: Meta, resume: String?) {
     val covered = way.sources != null || way.film != null
     LaunchedEffect(model, covered) {
         if (model == null || covered) return@LaunchedEffect
-        if (model.state.value.arrived || model.state.value.place != null) model.refresh() else model.load()
+        if (model.state.value.loaded) model.refresh() else model.load()
+    }
+
+    val episodes = remember(model) { model?.takeIf { title.type != "movie" }?.let { desk.episodes(scope, it) } }
+    LaunchedEffect(episodes) { if (!desk.kid) episodes?.open() }
+    val failedMark = episodes?.state?.collectAsState()?.value?.unsaved == true
+    LaunchedEffect(failedMark) { if (failedMark) unsaved() }
+    // Whoever stands on the page a moment is likely to press Play.
+    val next = state.opening?.episode
+    LaunchedEffect(model, state.loaded, next?.id, covered) {
+        if (!state.loaded || state.refused || covered || !state.isMovie && next == null) return@LaunchedEffect
+        delay(700)
+        desk.lookAhead(request(state, desk, next))
     }
 
     val shown = state.meta
@@ -98,7 +113,7 @@ fun TitlePage(title: Meta, resume: String?) {
         end = {
             if (!desk.kid && !failed && model != null) BarGroup {
                 BarAct("square.and.arrow.up", tr("Share")) { cards.share(shown) }
-                MenuButton({ moreItems(state, model, desk, cards, way) }, tr("More"), Modifier.size(50.dp, 48.dp)) { Symbol("ellipsis", size = 23.dp) }
+                MenuButton({ moreItems(state, model, episodes, desk, cards, way, scope) }, tr("More"), Modifier.size(50.dp, 48.dp)) { Symbol("ellipsis", size = 23.dp) }
             }
         },
     ) {
@@ -109,7 +124,7 @@ fun TitlePage(title: Meta, resume: String?) {
         item("top") {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Hero(state, art, tall, failed, model)
-                if (!failed) Buttons(state, model)
+                if (!failed) Buttons(state, model, episodes)
             }
         }
         if (failed) {
@@ -117,7 +132,7 @@ fun TitlePage(title: Meta, resume: String?) {
             return@PageFrame
         }
         item("story") { Story(state) }
-        if (model != null && !state.isMovie) item("episodes") { EpisodesPart(model, state) }
+        if (model != null && episodes != null && !state.isMovie) item("episodes") { EpisodesPart(model, episodes, state) }
         item("cast") { CastPart(state) }
         animeCharacters(anime)
         state.series?.let { series ->
@@ -162,10 +177,10 @@ private fun Hero(state: TitleState, art: String?, tall: androidx.compose.ui.unit
                 val upcoming = state.isMovie && ReleaseDates.isUpcomingYear(m.releaseInfo, today) ||
                     !state.isMovie && m.videos.isNotEmpty() && m.videos.all { v -> (ReleaseDates.days(v.released, today) ?: 0) > 0 }
                 val opening = state.opening
-                val act = MainAct.of(state.isMovie, opening?.episode, begun = state.resumeMs(opening?.episode?.id ?: m.id) != null, upcoming = upcoming)
+                val act = MainAct.of(state.isMovie, opening?.episode, begun = desk.resumeMs(state, opening?.episode?.id ?: m.id) != null, upcoming = upcoming)
                 // Which episode it is isn't known before the details are there.
                 val waits = model != null && !state.arrived && !state.isMovie
-                MainButton(act.words, symbol = act.symbol, busy = waits) { way.play(state, desk, opening?.episode, list = act.asks) }
+                HeldButton(act.words, act.symbol, { listOf(MenuItem.Deed(tr("Sources"), "list.bullet") { way.play(state, desk, opening?.episode, list = true) }) }, busy = waits) { way.play(state, desk, opening?.episode, list = act.asks) }
             }
         }
     }
@@ -183,7 +198,7 @@ private fun facts(state: TitleState): String {
 
 /** Watchlist, Sources, Trailer and Download side by side. */
 @Composable
-private fun Buttons(state: TitleState, model: TitleModel?) {
+private fun Buttons(state: TitleState, model: TitleModel?, episodes: EpisodesModel?) {
     val desk = LocalTitles.current
     val way = LocalWay.current
     val cards = LocalCardDesk.current
@@ -196,16 +211,13 @@ private fun Buttons(state: TitleState, model: TitleModel?) {
         ActLabel("list.bullet", tr("Sources"), Modifier.weight(1f), enabled = state.arrived || state.isMovie) { way.play(state, desk, state.opening?.episode, list = true) }
         val trailers = cards.trailers(m)
         if (trailers?.isEmpty() != true) ActLabel("play.rectangle", tr("Trailer"), Modifier.weight(1f), busy = trailers == null && model != null) { cards.playTrailer(m) }
-        val episode = state.opening?.episode
-        if (desk.downloads(m, episode).isNotEmpty()) MenuButton({ desk.downloads(m, episode) }, tr("Download"), Modifier.weight(1f)) {
-            ActFace("arrow.down", tr("Download"))
-        }
+        desk.saving?.let { DownloadButton(it, state, episodes, Modifier.weight(1f)) }
     }
 }
 
 /** An action as it looks, where the press is another's. */
 @Composable
-internal fun ActFace(symbol: String, words: String) = Column(Modifier.fillMaxWidth().height(56.dp), Arrangement.spacedBy(7.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+internal fun ActFace(symbol: String, words: String, modifier: Modifier = Modifier) = Column(modifier.fillMaxWidth().height(56.dp), Arrangement.spacedBy(7.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
     Symbol(symbol, size = 24.dp)
     Text(words, color = Theme.inkMuted, style = Type.caption, maxLines = 1)
 }

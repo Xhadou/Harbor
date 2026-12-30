@@ -20,6 +20,8 @@ import app.harbor.core.subtitles.SubtitleSearching
 import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.phone.pages.home.AppBrowse
 import app.harbor.phone.pages.start.Gate
+import app.harbor.phone.pages.title.AppTitleDesk
+import app.harbor.phone.pages.title.LocalTitles
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
@@ -157,6 +159,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     // Discover:
     val browse = AppBrowse(this)
     // Titles:
+    val titles = AppTitleDesk(this)
     // Search and Library:
     // Sources:
     // Player:
@@ -173,6 +176,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         // Home and Discover:
         LocalBrowseDesk provides browse.desk,
         // Titles:
+        LocalTitles provides titles,
         // Search and Library:
         // Sources:
         // Player:

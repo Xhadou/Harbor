@@ -706,27 +706,10 @@ object Stremio {
         }
 
     /**
-     * One episode ticked or unticked in the series' watched field (setEpisodesWatchedStremio).
+     * Episodes ticked or unticked in the series' watched field (setEpisodesWatchedStremio), in one write.
      * The tick is not written when the stored field can't be lined up with `videos`. Ticked, an
      * episode the saved place belongs to forgets it, so its card leaves Continue Watching.
      */
-    suspend fun setEpisodeWatched(authKey: String, id: String, name: String, poster: String?, videos: List<Video>, season: Int, episode: Int, on: Boolean) =
-        editState(authKey, id, "series", name, poster, create = on) { old ->
-            val set = mutableMapOf<String, JsonElement>()
-            val field = (old["watched"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
-            WatchedBits.decode(field, videos, strict = true)?.toMutableSet()?.let { keys ->
-                val k = "$season:$episode"
-                val changed = if (on) keys.add(k) else keys.remove(k)
-                if (changed) WatchedBits.encode(keys, videos)?.let { set["watched"] = JsonPrimitive(it) }
-            }
-            val savedVideo = (old["video_id"] as? JsonPrimitive)?.contentOrNull
-            if (on && seasonEpisode(id, savedVideo) == season to episode &&
-                ((old["timeOffset"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0) > 0
-            ) set["timeOffset"] = JsonPrimitive(0)
-            set.takeIf { it.isNotEmpty() }
-        }
-
-    /** [setEpisodeWatched] for a season, or everything up to an episode, in one write. */
     suspend fun setEpisodesWatched(authKey: String, id: String, name: String, poster: String?, videos: List<Video>, episodes: Collection<Pair<Int, Int>>, on: Boolean) =
         editState(authKey, id, "series", name, poster, create = on) { old ->
             val set = mutableMapOf<String, JsonElement>()

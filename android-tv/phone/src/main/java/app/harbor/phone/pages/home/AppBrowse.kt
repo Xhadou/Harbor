@@ -20,7 +20,6 @@ import app.harbor.core.library.MyCollections
 import app.harbor.core.library.OtherIds
 import app.harbor.core.library.TitleCollection
 import app.harbor.core.library.Viewer
-import app.harbor.core.library.WatchingDesk
 import app.harbor.core.titles.releasedEpisodes
 import app.harbor.phone.base.AutoPick
 import app.harbor.phone.base.CollectionMark
@@ -39,8 +38,8 @@ import app.harbor.phone.look.Says
 import app.harbor.phone.look.isMovie
 import app.harbor.phone.look.titleMenu as menuOf
 import app.harbor.phone.pages.discover.BrowseDesk
+import app.harbor.phone.pages.title.SagaKeeper
 import app.harbor.tv.AppModel
-import app.harbor.tv.AppWatchedWriter
 import app.harbor.tv.ContinueKind
 import app.harbor.tv.LibItem
 import app.harbor.tv.Meta
@@ -49,7 +48,6 @@ import app.harbor.tv.Place
 import app.harbor.tv.Stremio
 import app.harbor.tv.Tracker
 import app.harbor.tv.Video
-import app.harbor.tv.seenEpisodes
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -201,16 +199,11 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 
     /** Goes on when another profile comes in meanwhile: it is written for this one, and only said while this one is on. */
     private fun markShow(t: Meta, on: Boolean) {
-        val writer = WatchingDesk(AppWatchedWriter(app, profile))
         mine.all.scope.launch {
-            val done = quietly {
-                val m = whole(t)
-                if (on) writer.allReleased(m) else writer.noneReleased(m)
-            }
+            val done = quietly { mine.titles.watching.allReleased(whole(t), on) }
             if (!here) return@launch
             if (done == null) return@launch Says.say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle")
             shows[t.id] = on
-            marked++
             Says.say(if (on) tr("Marked as watched") else tr("Marked as unwatched"), if (on) "eye" else "eye.slash")
         }
     }
@@ -224,7 +217,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
             val all = quietly {
                 val m = whole(t)
                 val out = releasedEpisodes(m.videos, now)
-                val seen = app.seenEpisodes(m)
+                val seen = app.watchedOf(m).first
                 out.isNotEmpty() && out.all { "${it.season}:${it.episode}" in seen }
             } ?: return@launch
             if (here) shows[t.id] = all
@@ -237,6 +230,18 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
             if (on) collections.add(TitleCollection.Item.of(t), collection) else names(t).forEach { collections.remove(it, collection) }
             collectionsChanged()
             Says.say(if (on) tr("Added to \"{name}\"", "name" to name) else tr("Removed from \"{name}\"", "name" to name), "rectangle.stack")
+        } catch (e: MyCollections.Refused) {
+            Says.say(why(e.failure), "exclamationmark.triangle")
+        }
+    }
+
+    /** A film series kept as a collection of its own, from its page. */
+    val sagas = object : SagaKeeper {
+        override fun has(name: String): Boolean { collectionsVersion; return collections.all.any { it.name == name } }
+        override fun keep(name: String, films: List<Meta>) = try {
+            collections.create(name, films.map(TitleCollection.Item::of))
+            collectionsChanged()
+            Says.say(tr("Saved to your collections."), "rectangle.stack")
         } catch (e: MyCollections.Refused) {
             Says.say(why(e.failure), "exclamationmark.triangle")
         }

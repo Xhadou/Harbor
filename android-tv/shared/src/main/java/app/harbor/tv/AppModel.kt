@@ -2542,31 +2542,30 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return if (season != null && episode != null) "$id|$season|$episode" in marks.episodes else id in marks.movies
     }
 
+    /** The open title's watched state ([watchedOf]). */
+    private fun refreshWatched() {
+        val (episodes, film) = meta?.let(::watchedOf) ?: (emptySet<String>() to false)
+        watchedEpisodes = episodes
+        movieWatched = film
+    }
+
     /**
-     * The open title's watched state, as the Mac decides it (context-watched-state.ts): the
-     * profile's own mark for an episode wins either way; without one, the Stremio item's
+     * What the profile that is on has seen of a title: a show's "season:episode" keys, or whether a film
+     * was watched, as the Mac decides it (context-watched-state.ts): the profile's own mark for an
+     * episode, under any of the title's ids, wins either way; without one, the Stremio item's
      * watched field. A profile keeping its progress apart doesn't read the shared item:
      * those marks are the primary's.
      */
-    private fun refreshWatched() {
-        val m = meta
-        if (m == null) {
-            watchedEpisodes = emptySet()
-            movieWatched = false
-            return
-        }
+    fun watchedOf(m: Meta): Pair<Set<String>, Boolean> {
         val ids = idForms(listOfNotNull(m.id, m.imdb_id))
         val cloud = if (privateWatching) null else library.firstOrNull { it._id in ids }
         val marks = active?.let { vault.watchedMarks(it.syncId) } ?: WatchedMarks(emptySet(), emptySet(), emptySet())
         val place = lastPlace(m.type, m.id, m.imdb_id)
-        if (m.type == "movie") {
-            movieWatched = ids.any { it in marks.movies } || pastPoint(place?.state, watchedPoint(m.id)) ||
+        if (m.type != "movie") return episodesWatched(ids, cloud, m.videos, marks, place) to false
+        return emptySet<String>() to (
+            ids.any { it in marks.movies } || pastPoint(place?.state, watchedPoint(m.id)) ||
                 (cloud?.state?.let { it.flaggedWatched > 0 || it.timesWatched > 0 } ?: false)
-            watchedEpisodes = emptySet()
-            return
-        }
-        movieWatched = false
-        watchedEpisodes = episodesWatched(ids, cloud, m.videos, marks, place)
+            )
     }
 
     /** A show's watched "season:episode" keys: the profile's own marks, else the cloud item's field, or a `place` left past the chosen point. */
@@ -2961,45 +2960,62 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
      * the Mac.
      */
     fun setWatched(type: String, id: String, name: String, poster: String?, season: Int?, episode: Int?, on: Boolean) {
-        val episodic = season != null && episode != null
         val open = meta?.takeIf { it.id == id || it.imdb_id == id }
-        if (open != null) {
-            if (episodic) watchedEpisodes = if (on) watchedEpisodes + "$season:$episode" else watchedEpisodes - "$season:$episode"
-            else movieWatched = on
+        val m = Meta(id = id, type = type, name = name, poster = poster, imdb_id = open?.imdb_id, videos = open?.videos.orEmpty())
+        val write = marking(active, m, if (season != null && episode != null) listOf(season to episode) else emptyList(), on)
+        viewModelScope.launch { write() }
+    }
+
+    /**
+     * [setWatched] for a film (no episodes) or any number of a show's episodes: each place that keeps
+     * the marks gets all of them in one write, under the title's own id. They are `by`'s, whoever is on
+     * by now or by the time it is through. False when no place took them. On the main thread.
+     */
+    suspend fun keepWatched(by: TvProfile, m: Meta, episodes: List<Pair<Int, Int>>, on: Boolean): Boolean =
+        m.type != "movie" && episodes.isEmpty() || marking(by, m, episodes, on)()
+
+    /** What is on screen follows at once, and who and what it is for are fixed; the writes are handed back. */
+    private fun marking(profile: TvProfile?, m: Meta, episodes: List<Pair<Int, Int>>, on: Boolean): suspend () -> Boolean {
+        val id = m.id
+        val here = active?.syncId == profile?.syncId
+        if (here && meta?.let { it.id == id || it.imdb_id == id } == true) {
+            val keys = episodes.map { (s, e) -> "$s:$e" }.toSet()
+            if (episodes.isEmpty()) movieWatched = on else watchedEpisodes = if (on) watchedEpisodes + keys else watchedEpisodes - keys
         }
         // A card built from saved progress alone outlives the mark, so a title marked watched
         // leaves Continue Watching here, whichever menu marked it: a film always, a series when
-        // the saved place is this episode (another episode's place is still worth resuming).
-        val card = if (on) continueWatching.firstOrNull { it._id == id && (!episodic || seasonEpisode(id, it.state?.video_id) == season to episode) } else null
-        if (card != null) continueWatching = continueWatching.filter { it._id != id }
-        val profile = active
-        val key = activeKey
-        val apart = privateWatching
-        val owner = trackOwner
+        // the saved place is one of these episodes (another episode's place is still worth resuming).
+        val row = if (!on) emptyList() else if (here) continueWatching else vault.privatePlaces(profile!!.syncId).filter { it.inProgress(null) }
+        val card = row.firstOrNull { it._id == id && (episodes.isEmpty() || seasonEpisode(id, it.state?.video_id) in episodes) }
+        if (here && card != null) continueWatching = continueWatching.filter { it._id != id }
+        val key = if (here) activeKey else vault.stremioKey(sourceOf(profile!!))
+        val apart = if (here) privateWatching else key == null || watchesApart(profile!!, profiles, settingsOf(profile.syncId))
+        val owner = profile?.syncId ?: trackOwner
         val cloud = !apart && id.startsWith("tt") && key != null
         val rules = ContinueRules.of(macSettings(), apart = settingOn("cwPerProfile", false))
-        if (profile != null && publicMeta.session(profile.syncId) != null && settingOn("publicmetadbScrobbleEnabled", true)) {
-            val tt = open?.imdb_id
+        // Made by hand, a mark is told whenever the profile is connected; the switch is about playback.
+        if (profile != null && publicMeta.session(profile.syncId) != null) {
             @OptIn(DelicateCoroutinesApi::class)
-            GlobalScope.launch { publicMeta.mark(profile.syncId, id, type, tt, if (episodic) listOf(season!! to episode!!) else emptyList(), on) }
+            GlobalScope.launch { publicMeta.mark(profile.syncId, id, m.type, m.imdb_id, episodes, on) }
         }
-        viewModelScope.launch {
+        return {
+            var took = false
             // The list is rebuilt whether or not a write got through: the card already left it, and it follows the stores as they are.
             holdingContinue(profile?.syncId) { writeThenRefresh(
                 write = {
                     // Its place at a tracker would put the card straight back.
-                    if (profile != null && card?.from != null) forgetAtTrackers(profile, card, rules)
+                    if (here && profile != null && card?.from != null) forgetAtTrackers(profile, card, rules)
                     if (profile != null) {
-                        val sealed = if (on) vault.recordWatched(profile.syncId, id, season, episode) else vault.recordUnwatched(profile.syncId, id, season, episode)
-                        if (!sealed) android.util.Log.w("HarborTV", "watched mark not sealed")
+                        took = try { vault.recordMarks(profile.syncId, id, episodes, on, listOfNotNull(m.imdb_id)) }
+                        catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { false }
+                        if (!took) android.util.Log.w("HarborTV", "watched mark not sealed")
                     }
                     if (cloud) {
                         changingLibrary {
-                            if (episodic) {
-                                val videos = open?.videos ?: Stremio.meta(addons, type, id, name).videos
-                                Stremio.setEpisodeWatched(key, id, name, poster, videos, season, episode, on)
-                            } else Stremio.setMovieWatched(key, id, name, poster, on)
+                            if (episodes.isEmpty()) Stremio.setMovieWatched(key!!, id, m.name, m.poster, on)
+                            else Stremio.setEpisodesWatched(key!!, id, m.name, m.poster, m.videos.ifEmpty { Stremio.meta(addons, m.type, id, m.name).videos }, episodes, on)
                         }
+                        took = true
                         if (activeKey == key) readLibrary()
                     } else if (card != null && !card.upNext) dropFromContinue(card, profile, key, apart, owner)
                 },
@@ -3009,6 +3025,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                 },
                 onFailure = { android.util.Log.w("HarborTV", "watched mark failed: $it") },
             ) }
+            took
         }
     }
 
