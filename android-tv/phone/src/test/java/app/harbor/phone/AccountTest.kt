@@ -1,6 +1,7 @@
 package app.harbor.phone
 
 import app.harbor.phone.base.LostRecovery
+import app.harbor.phone.base.RecoveryKeys
 import app.harbor.phone.look.Ask
 import app.harbor.phone.look.Says
 import app.harbor.phone.pages.settings.Avatars
@@ -15,7 +16,6 @@ import app.harbor.phone.pages.settings.askToSignOut
 import app.harbor.phone.pages.settings.deletion
 import app.harbor.phone.pages.settings.kept
 import app.harbor.phone.pages.settings.maskedAddress
-import app.harbor.phone.pages.settings.newKey
 import app.harbor.phone.pages.settings.recoloured
 import app.harbor.phone.pages.settings.small
 import app.harbor.phone.pages.start.ProfileForm
@@ -24,6 +24,13 @@ import app.harbor.tv.ProfileActions
 import app.harbor.tv.TvProfile
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -113,32 +120,67 @@ class AccountTest {
         assertNotNull(approve("ABCD", {}) { throw IOException() })
     }
 
-    @Test fun `an account without a recovery key says so until a new one is saved`() = runBlocking {
+    @Test fun `an account without a recovery key says so until the next one is saved`() {
         val notes = MemoryNotes(); var who: String? = "Ann"
-        val gap = LostRecovery(notes) { who }
+        val gap = LostRecovery(notes, { who }) { null }
         assertFalse(gap.lost)
         gap.happened()
         assertTrue(gap.told)
         // Put off, it isn't forgotten, and a start doesn't make it so.
         gap.later()
         assertTrue(gap.lost); assertFalse(gap.told)
-        assertTrue(LostRecovery(notes) { "ann" }.lost)
+        assertTrue(LostRecovery(notes, { "ann" }) { null }.lost)
         // It is about that account alone.
         who = "ben"
         assertFalse(gap.lost)
         who = "ann"
-        // One that couldn't be made changes nothing.
-        var shown: String? = null
-        assertEquals("none", newKey("none", { null }) { shown = it })
-        assertNotNull(newKey(null, { throw IOException() }) { shown = it })
-        assertNull(shown); assertTrue(gap.lost)
-        assertNull(newKey("none", { "KEY" }) { shown = it })
-        assertEquals("KEY", shown)
-        assertTrue(gap.lost)
+        // The next one is before them: it counts once it is saved, and the app may end before that.
+        gap.shows()
+        assertTrue(LostRecovery(notes, { "ann" }) { null }.lost)
         gap.settled()
         assertFalse(gap.lost)
-        assertFalse(LostRecovery(notes) { "ann" }.lost)
+        assertFalse(LostRecovery(notes, { "ann" }) { null }.lost)
+    }
+
+    @Test fun `a recovery key is shown though the page that asked for it is gone`() = runBlocking {
+        val app = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val notes = MemoryNotes(); var seal: String? = "old"
+        val gap = LostRecovery(notes, { "ann" }) { seal }
+        val keys = RecoveryKeys(app, gap)
+        val answer = CompletableDeferred<Unit>(); var made = 0
+        val work: suspend ((String) -> Unit) -> String? = { sends -> made++; sends("new"); answer.await(); seal = "new"; "KEY" }
+        val page = launch(Dispatchers.Unconfined) { keys.make("none", work) }
+        // Written down before the service has it: the app may end here.
+        assertTrue(LostRecovery(notes, { "ann" }) { "new" }.unsaved)
+        assertFalse("the old one still counts", gap.unsaved)
+        page.cancelAndJoin()
+        // Asked for again on the page opened anew, it is the same one.
+        val again = launch(Dispatchers.Unconfined) { keys.make("none", work) }
+        answer.complete(Unit)
+        again.join()
+        assertEquals("KEY", keys.fresh); assertEquals(1, made)
+        assertTrue(gap.unsaved)
         assertFalse(notes.held.values.any { "KEY" in it.toString() })
+        // One made on another device since is the good one, and nothing here talks anybody into replacing it.
+        assertFalse(LostRecovery(notes, { "ann" }) { "theirs" }.unsaved)
+        keys.saved()
+        assertNull(keys.fresh); assertFalse(gap.unsaved)
+        assertFalse(LostRecovery(notes, { "ann" }) { "new" }.unsaved)
+        app.cancel()
+    }
+
+    @Test fun `a recovery key that couldn't be made is said, and never shown to another account`() = runBlocking {
+        val app = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        var who = "ann"
+        val keys = RecoveryKeys(app, LostRecovery(MemoryNotes(), { who }) { "old" })
+        keys.make("none") { null }
+        assertEquals("none", Says.now!!.words)
+        Says.close()
+        keys.make(null) { throw IOException() }
+        assertNotNull(Says.now)
+        keys.make(null) { who = "ben"; "KEY" }
+        assertNull(keys.fresh)
+        app.cancel()
     }
 
     @Test fun `an address is shown so its owner knows it`() {

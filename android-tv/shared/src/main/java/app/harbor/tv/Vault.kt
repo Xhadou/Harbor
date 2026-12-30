@@ -107,6 +107,8 @@ class Vault(
         return prefs.getString(keyName(account), null)?.let { runCatching { VaultCrypto.fromBase64(it) }.getOrNull() }?.takeIf { it.size == 32 }
     }
 
+    internal val keysHere: JsonElement? get() = docs[KEYS]
+
     private fun accountKid(): String? = docs[KEYS]?.let { (it as? JsonObject)?.get("kid")?.jsonPrimitive?.contentOrNull }
 
     fun status(): VaultStatus {

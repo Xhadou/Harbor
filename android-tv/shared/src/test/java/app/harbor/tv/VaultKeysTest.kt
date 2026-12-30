@@ -156,6 +156,31 @@ class VaultKeysTest {
         assertTrue("and the key there still opens it", vault(null).also { it.ingest(service.state()) }.unlockWithRecovery(code))
     }
 
+    @Test fun aNewRecoveryKeysLockIsToldBeforeItGoesOut() = runBlocking {
+        service.docs["account:vaultkeys"] = 3L to keys()
+        val told = mutableListOf<String>()
+        val holder = vault(raw, object : SyncDocs {
+            override suspend fun state() = service.state()
+            override suspend fun push(key: String, baseRev: Long, value: JsonElement?): JsonObject? {
+                assertEquals((value as JsonObject)["recovery"]!!.jsonObject.s("ct"), told.last())
+                throw networkFailure()
+            }
+        })
+        holder.ingest(service.state())
+        val before = holder.recoverySeal
+        assertEquals(part("recovery")!!.s("ct"), before)
+        assertTrue(runCatching { holder.newRecoveryKey { told += it } }.isFailure)
+        assertEquals("it never got there", before, holder.recoverySeal)
+        val lands = vault(raw).also { it.ingest(service.state()) }
+        lands.newRecoveryKey { told += it }
+        assertEquals(told.last(), lands.recoverySeal)
+        assertEquals(2, told.size)
+        service.docs.clear()
+        val first = vault(null)
+        first.setUp { told += it }
+        assertEquals(told.last(), first.recoverySeal)
+    }
+
     @Test fun aVaultThatWasSetUpIsKeptThoughTheAnswerWasLost() = runBlocking {
         val first = vault(null, LosesTheAnswer(service))
         val code = first.setUp()!!

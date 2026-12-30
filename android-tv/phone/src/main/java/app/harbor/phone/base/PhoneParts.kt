@@ -38,6 +38,7 @@ import app.harbor.tv.PinAsk
 import app.harbor.tv.Screen
 import app.harbor.tv.Stremio
 import app.harbor.tv.TvProfile
+import app.harbor.tv.recoverySeal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -87,19 +88,15 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         override fun forgetTries(id: String) = app.pinGuard.forget(id, parent = false)
     }, context.getSharedPreferences("finger", Context.MODE_PRIVATE))
 
-    /** A new recovery key, till someone says it is saved. In memory alone, and not on a page that can go before that. */
-    var recovery by mutableStateOf<String?>(null)
-    /** Whether the account is without one that anybody knows. */
-    val lostRecovery = LostRecovery(context.getSharedPreferences("recovery", Context.MODE_PRIVATE)) { app.harbor.username }
-
-    /** The new key is saved somewhere. */
-    fun recoverySaved() { recovery = null; lostRecovery.settled() }
+    /** Recovery keys nobody has saved. The vault isn't watched; a pull is. */
+    val lostRecovery = LostRecovery(context.getSharedPreferences("recovery", Context.MODE_PRIVATE), { app.harbor.username }) { app.rosterLoading; app.vault.recoverySeal }
+    val recoveryKeys = RecoveryKeys(scope, lostRecovery)
 
     /** Signing in here, so that the account's key is asked for once if this phone hasn't got it. */
     var signsIn by mutableStateOf(false)
     private var gate: Gate? = null
     /** What the sign-in page is at, till somebody is in. A phone that had an account is asked for that one. */
-    fun gate(): Gate = gate ?: Gate(app, app.harbor.username != null).also { gate = it }
+    fun gate(): Gate = gate ?: Gate(app, app.harbor.username != null, lostRecovery::settled).also { gate = it }
     /** Nobody has gone in since the start or the sign-in: with one profile without a PIN there is nobody to ask for. */
     var fresh by mutableStateOf(true)
 
@@ -163,6 +160,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
                 .collect { (profiles, _, _) -> finger.settle(profiles, app.harbor.signedIn) }
         }
         scope.launch { snapshotFlow { app.accountEdits.recoveryLost }.collect { if (it) lostRecovery.happened() } }
+        scope.launch { snapshotFlow { app.accountEdits.recovery }.collect { if (!it.isNullOrEmpty()) lostRecovery.shows() } }
         // A child has no settings: whatever leads there, they close before they are up.
         scope.launch { snapshotFlow { way.settings != null && SettingsDoor.of(app.active, false) == SettingsDoor.Shut }.collect { if (it) way.settings = null } }
         // Stremio is an offer in Settings here, not a page on the way in.

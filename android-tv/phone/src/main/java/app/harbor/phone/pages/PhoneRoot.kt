@@ -93,8 +93,8 @@ fun PhoneRoot(parts: PhoneParts) {
         CompositionLocalProvider(LocalApp provides parts) {
             if (now == Part.Main || door) Inside(parts, app.stack.firstOrNull() == Screen.TimeUp)
             if (now == Part.Who || door) WhoPage(app, now == Part.Who) { open.value }
-            val key = parts.recovery
-            if (key != null) RecoveryKeyPage(key, parts::recoverySaved)
+            val key = parts.recoveryKeys.fresh
+            if (key != null) RecoveryKeyPage(key, parts.recoveryKeys::saved)
             else if (parts.lostRecovery.told && now != Part.SignIn && app.vaultStatus == VaultStatus.Ready) LostRecoveryPage(parts)
             val spec = Motion.open.here<Float>()
             val gate = if (now != Part.SignIn) null else app.stack.firstOrNull() == Screen.HarborLogin
