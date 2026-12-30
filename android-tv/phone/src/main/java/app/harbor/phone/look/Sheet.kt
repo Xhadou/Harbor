@@ -39,7 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 
-internal val sheetGround = Color(0.09f, 0.09f, 0.095f)
 
 /** How high a sheet stands: at half height first and pulled up to nearly all of it, all of it at once, or only as high as what is on it. */
 enum class Detents { Half, Large, Fits }
@@ -56,17 +55,17 @@ fun <T : Any> HarborSheet(item: T?, onClose: () -> Unit, detents: Detents = Dete
     LaunchedEffect(item) { if (item == null) { state.hide(); last = null } }
     ModalBottomSheet(
         onDismissRequest = onClose, sheetState = state, shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp),
-        containerColor = sheetGround, contentColor = Theme.ink, tonalElevation = 0.dp, scrimColor = Color.Black.copy(alpha = 0.5f),
+        containerColor = Theme.ground, contentColor = Theme.ink, tonalElevation = 0.dp, scrimColor = Color.Black.copy(alpha = 0.5f),
         contentWindowInsets = { WindowInsets(0) },
         dragHandle = {
             Box(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp), Alignment.Center) { Box(Modifier.size(36.dp, 5.dp).background(Color.White.copy(alpha = 0.3f), pill)) }
         },
     ) {
         val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        CompositionLocalProvider(LocalBehind provides null, LocalBarRoom provides foot + 16.dp) {
+        CompositionLocalProvider(LocalOnSheet provides true, LocalBehind provides null, LocalBarRoom provides foot + 16.dp) {
             MenuStage((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().fillMaxHeight(0.94f)).imePadding()) {
                 // The ground belongs to what a menu's glass blurs, else the words behind are seen through it.
-                Column((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxSize()).background(sheetGround)) { content(shown) }
+                Column((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxSize()).background(Theme.ground)) { content(shown) }
                 SaysLayer(Modifier.align(Alignment.BottomCenter).padding(bottom = foot + 12.dp))
             }
         }

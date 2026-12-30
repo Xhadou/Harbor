@@ -122,6 +122,8 @@ fun Banner(
         Box(Modifier.fillMaxWidth().height(height).graphicsLayer {
             val by = (size.height + moves.pulled()) / size.height
             scaleX = by; scaleY = by; transformOrigin = TransformOrigin(0.5f, 1f)
+            // Wider than the page for as long as it is pulled, and its neighbours' would lie over it.
+            alpha = if (beside && moves.pulled() > 0f) 0f else 1f
         }.clipToBounds()) {
             Box(Modifier.fillMaxSize().graphicsLayer {
                 val up = moves.down().coerceAtMost(size.height)
@@ -241,9 +243,9 @@ private fun HeroSlide(title: Meta, height: Dp, slide: Int, spot: TrailerSpot?, b
     val picture = desk.portrait(title)
     val width = with(LocalDensity.current) { LocalPageWidth.current.toPx() }
     Banner(
-        picture?.url ?: title.backdrop, height,
+        picture?.url, height,
         Modifier.growsPage(source, 0.dp).clickable(remember { MutableInteractionSource() }, null, onClickLabel = tr("View details")) { way.open(title, source) },
-        or = title.backdrop, tall = picture?.tall == true, trailer = spot, beside = beside, aside = { distance() * width },
+        or = title.backdrop.takeIf { picture != null }, tall = picture?.tall == true, trailer = spot, beside = beside, aside = { distance() * width },
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp).graphicsLayer { alpha = (1 - abs(distance()) * 1.6f).coerceIn(0f, 1f) }, Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
             TitleMark(title, width = 270.dp, height = 100.dp)

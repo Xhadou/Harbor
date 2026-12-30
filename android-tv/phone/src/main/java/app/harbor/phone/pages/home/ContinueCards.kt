@@ -62,7 +62,7 @@ object ContinueCards {
     fun shown(item: LibItem, picture: String?, now: Long, episode: String? = null): PlayShown {
         val t = title(item)
         return PlayShown(
-            t, line(item, now), picture ?: t.backdrop, or = t.poster, logo = t.logo,
+            t, line(item, now), picture, or = t.backdrop, logo = t.logo,
             progress = item.progress.takeIf { it > 0 && !item.upNext && item.airs == null },
             symbol = if (item.airs != null) "clock" else "play.fill", source = source(item),
             said = line(item, now, episode),
@@ -72,7 +72,7 @@ object ContinueCards {
     fun shown(e: NewEpisode): PlayShown {
         val t = title(e)
         val line = listOf(tr("S{s} E{e}", "s" to e.season, "e" to e.episode), e.title).filter { it.isNotBlank() }.joinToString(" · ")
-        return PlayShown(t, line, e.still ?: t.backdrop, or = t.backdrop, logo = t.logo, source = source(e))
+        return PlayShown(t, line, e.still, or = t.backdrop, logo = t.logo, source = source(e))
     }
 
     /** What a card's menu does. */

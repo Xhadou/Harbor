@@ -71,7 +71,7 @@ class AppSourceHost(private val mine: ProfileParts) : SourceHost() {
         set(path) { PhoneDownloads.get(all.context).playing = path }
     override fun switchProfile() { all.way.startOver(); model.switchProfile() }
     override fun play(r: PlaybackRequest) { all.way.film = r }
-    override fun play(saved: DownloadItem) = play(SourceOpener.saved(saved, downloads.offlineMeta(saved)))
+    override fun play(saved: DownloadItem, fromStart: Boolean) = play(SourceOpener.saved(saved, downloads.offlineMeta(saved), if (fromStart) 0 else null))
 }
 
 /** What outlives the app in a file of small values. */

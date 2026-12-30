@@ -40,6 +40,8 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
+            // What phones have; the other two are for emulators on older computers.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
     }
     compileOptions {
@@ -54,6 +56,8 @@ android {
     packaging { jniLibs { useLegacyPackaging = true } }
     // As in :shared: the model is made in tests, on an Android that does nothing.
     testOptions { unitTests.isReturnDefaultValues = true }
+    // The Mac's little films, for the pictures over the timeline.
+    sourceSets.getByName("androidTest").assets.srcDir("../../macos/Harbor/Tests/HarborKitTests/Fixtures/Films")
 }
 
 dependencies {

@@ -1,5 +1,6 @@
 package app.harbor.phone.pages.library
 
+import app.harbor.phone.look.wideArt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -87,7 +88,7 @@ fun CollectionPage(id: String) {
         }
     }) {
         item("head") {
-            Banner(c.bgImage ?: c.coverImage ?: titles.firstOrNull()?.backdrop, tall, or = titles.firstOrNull()?.poster) {
+            Banner(c.bgImage ?: c.coverImage ?: wideArt(titles.firstOrNull()), tall, or = titles.firstOrNull()?.poster) {
                 Column(Modifier.align(Alignment.BottomCenter).widthIn(max = 520.dp).fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
                     Text(c.name, Modifier.semantics { heading() }, style = Type.largeTitle.bold, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     Text(titleCount(titles.size), color = Theme.ink.copy(alpha = 0.72f), style = Type.subheadline.medium)

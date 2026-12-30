@@ -332,20 +332,20 @@ object DownloadWords {
     }
 
     /** `waits`: nothing comes for now, and why is said over all of them. `silent`: its source doesn't answer. `resume`: the time to resume from, as the app writes one. */
-    fun line(d: DownloadItem, speed: Double = 0.0, waits: Boolean = false, silent: Boolean = false, resume: String? = null): String = when (d.status) {
-        DownloadItem.Status.done -> joined(listOf(d.label?.split(" · ")?.firstOrNull(), DownloadText.size(d.bytes), resume?.let { tr("Resume from {time}", "time" to it) }))
+    fun line(d: DownloadItem, speed: Double = 0.0, waits: Boolean = false, silent: Boolean = false, resume: String? = null, size: (Long) -> String = DownloadText::size): String = when (d.status) {
+        DownloadItem.Status.done -> joined(listOf(d.label?.split(" · ")?.firstOrNull(), size(d.bytes), resume?.let { tr("Resume from {time}", "time" to it) }))
         DownloadItem.Status.error, DownloadItem.Status.interrupted, DownloadItem.Status.canceled -> d.error ?: FetchTrouble.Network().words
-        DownloadItem.Status.paused -> joined(listOf(tr("Paused"), so(d)))
+        DownloadItem.Status.paused -> joined(listOf(tr("Paused"), so(d, size)))
         DownloadItem.Status.downloading ->
             if (silent) tr("This source isn't answering. Try another source.")
-            else if (d.received == 0L) tr("Queued") else joined(listOf(so(d), if (waits) null else DownloadText.left(d, speed)))
+            else if (d.received == 0L) tr("Queued") else joined(listOf(so(d, size), if (waits) null else DownloadText.left(d, speed)))
     }
 
     /** "340 MB of 1.2 GB" */
-    private fun so(d: DownloadItem): String? {
+    private fun so(d: DownloadItem, size: (Long) -> String): String? {
         if (d.received <= 0) return null
-        val done = DownloadText.size(d.received)
-        return d.total?.let { tr("{done} of {total}", "done" to done, "total" to DownloadText.size(it)) } ?: done
+        val done = size(d.received)
+        return d.total?.let { tr("{done} of {total}", "done" to done, "total" to size(it)) } ?: done
     }
 }
 

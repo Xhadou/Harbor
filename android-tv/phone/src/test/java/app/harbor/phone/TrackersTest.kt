@@ -3,6 +3,7 @@ package app.harbor.phone
 import android.app.Application
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.viewModelScope
+import app.harbor.phone.pages.settings.trackerAge
 import app.harbor.core.titles.HttpReply
 import app.harbor.core.titles.TrackedIds
 import app.harbor.phone.base.AppTrackers
@@ -193,6 +194,14 @@ class TrackersTest {
         signIn("ann", "u", System.currentTimeMillis() + 5)
         until { !telling.waiting.any("a") }
         assertTrue(asked.any { "graphql.anilist.co" in it })
+    }
+
+    @Test fun `how long ago a tracker was connected is said in days, then in months`() {
+        val day = 86_400_000L
+        assertEquals(
+            listOf("today", "1 day ago", "29 days ago", "1 month ago", "3 months ago"),
+            listOf(0L, 1L, 29L, 59L, 95L).map { trackerAge(0, it * day) },
+        )
     }
 
     /** As the player tells it: through its host. */

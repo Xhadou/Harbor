@@ -47,7 +47,7 @@ internal fun StoragePage() {
 
     SetPage(tr("Downloads and storage")) {
         SetGroup {
-            SetLine(tr("Downloads"), now = remember(all) { size(downloads.center.bytes) }, opens = true) { way.turn(PhoneTab.Library, Page.Downloads) }
+            SetLine(tr("Downloads"), now = remember(all) { size(downloads.used) }, opens = true) { way.turn(PhoneTab.Library, Page.Downloads) }
             SetBetween()
             SetSwitch(tr("Use mobile data"), downloads.usesMobileData) { downloads.setMobileData(it) }
         }

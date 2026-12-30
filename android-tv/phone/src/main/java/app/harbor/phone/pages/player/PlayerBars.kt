@@ -1,5 +1,11 @@
 package app.harbor.phone.pages.player
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import android.content.Context
 import android.media.AudioManager
 import androidx.compose.animation.AnimatedContent
@@ -14,7 +20,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -52,7 +57,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -87,7 +91,8 @@ internal fun numbered(v: Video) = tr("S{s} E{e}", "s" to v.season, "e" to v.epis
 
 /** All that stands over the running film. While the line is held only the line is there. */
 @Composable
-internal fun Bars(film: FilmModel, edges: Edges, small: () -> Unit) = Box(Modifier.fillMaxSize()) {
+internal fun Bars(film: FilmModel, edges: Edges, foot: BarsFoot, small: () -> Unit) = Box(Modifier.fillMaxSize()) {
+    var whole by remember { mutableFloatStateOf(0f) }
     var slides by remember { mutableStateOf(false) }
     val rest by animateFloatAsState(if (slides) 0f else 1f, move(QUICK), label = "rest")
     val panel by animateFloatAsState(if (film.panel != null) 0f else 1f, move(QUICK), label = "panel")
@@ -108,9 +113,9 @@ internal fun Bars(film: FilmModel, edges: Edges, small: () -> Unit) = Box(Modifi
     }
 
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = edges.side).padding(bottom = edges.bottom), Arrangement.spacedBy(2.dp)) {
-        Row(Modifier.fillMaxWidth().graphicsLayer { alpha = rest }, Arrangement.spacedBy(16.dp), Alignment.Bottom) {
-            NowPlaying(film, Modifier.weight(1f).padding(bottom = 4.dp))
-            Glass(Modifier.graphicsLayer { alpha = panel }, RoundedCornerShape(25.dp)) {
+        Row(Modifier.fillMaxWidth().onGloballyPositioned { whole = it.findRootCoordinates().size.height.toFloat(); foot.height = whole - it.positionInRoot().y }.graphicsLayer { alpha = rest }, Arrangement.spacedBy(16.dp), Alignment.Bottom) {
+            NowPlaying(film, Modifier.weight(1f).padding(end = with(LocalDensity.current) { foot.skip.toDp() }, bottom = 4.dp))
+            Glass(Modifier.onGloballyPositioned { foot.tools = it.boundsInRoot() }.graphicsLayer { alpha = panel }, RoundedCornerShape(25.dp)) {
                 Row {
                     Tool(Icons.Rounded.ClosedCaption, tr("Subtitles")) { film.open(Panel.Subtitles) }
                     Tool(Icons.Rounded.GraphicEq, tr("Audio")) { film.open(Panel.Audio) }
@@ -180,9 +185,9 @@ private fun Timeline(film: FilmModel, sliding: (Boolean) -> Unit) {
                 }
                 .pointerInput(film) {
                     var place = 0f
-                    fun done(goes: Boolean) { held = false; sliding(false); film.hold(false); if (goes) film.scrubbing?.let(film::settle) else film.scrubbing = null }
+                    fun done(goes: Boolean) { held = false; sliding(false); film.hold(false); film.pictures.rest(goes); if (goes) film.scrubbing?.let(film::settle) else film.scrubbing = null }
                     detectHorizontalDragGestures(
-                        onDragStart = { if (film.duration > 0) { place = (film.scrubbing ?: film.position).toFloat(); film.scrubbing = place.toLong(); held = true; sliding(true); film.hold(true) } },
+                        onDragStart = { if (film.duration > 0) { place = (film.scrubbing ?: film.position).toFloat(); film.scrubbing = place.toLong(); held = true; sliding(true); film.hold(true); film.pictures.look(place.toLong()) } },
                         onDragEnd = { if (held) done(true) }, onDragCancel = { if (held) done(false) },
                     ) { c, by ->
                         if (!held) return@detectHorizontalDragGestures
@@ -214,12 +219,7 @@ private fun Modifier.wrapped() = layout { m, _ -> val p = m.measure(Constraints(
 
 @Composable
 private fun Bubble(film: FilmModel, at: Long) = Column(Modifier.padding(bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-    if (film.pictures.shows) {
-        val near = film.pictures.near(at)
-        Box(Modifier.size(196.dp, 110.dp).clip(RoundedCornerShape(12.dp)).background(Color(0.11f, 0.11f, 0.11f)), Alignment.Center) {
-            if (near != null) Image(near.first.asImageBitmap(), null, Modifier.fillMaxSize().graphicsLayer { alpha = if (near.second) 0.45f else 1f }, contentScale = ContentScale.Fit)
-        }
-    }
+    if (film.pictures.shows) LinePicture(film, at)
     val chapter = film.chapters.lastOrNull { it.startMs <= at }?.title
     Glass {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
@@ -265,7 +265,7 @@ private fun VolumePill(film: FilmModel, modifier: Modifier) {
 
 /** What the film offers by itself, at the lower end: a skip, taking it back, the next episode. */
 @Composable
-internal fun BoxScope.Pills(film: FilmModel, edges: Edges, bars: Boolean) {
+internal fun BoxScope.Pills(film: FilmModel, edges: Edges, bars: Boolean, foot: BarsFoot) {
     val quick = move<Float>(QUICK); val slide = move<IntOffset>(FILM)
     val low by animateDpAsState(if (bars) 128.dp else 30.dp, move(QUICK), label = "low")
     val free = film.panel == null && film.prompt == null && film.failure == null && film.scrubbing == null && !film.atEnd && !film.closed
@@ -275,8 +275,16 @@ internal fun BoxScope.Pills(film: FilmModel, edges: Edges, bars: Boolean) {
     AnimatedVisibility(free && film.upNextLeft != null && next != null, place, fadeIn(quick) + slideInHorizontally(slide) { it / 3 }, fadeOut(quick) + slideOutHorizontally(slide) { it / 3 }) {
         if (next != null) UpNextCard(film, next)
     }
+    // Beside the buttons while the controls are up: over them the words of the film stand.
+    val room = LocalDensity.current
+    val left by animateDpAsState(if (bars) with(room) { foot.tools.width.toDp() } + 12.dp else 0.dp, move(QUICK), label = "left")
+    val up by animateDpAsState(if (bars) with(room) { (foot.height - foot.tools.height).toDp() } else 30.dp, move(QUICK), label = "up")
+    val skips = free && film.upNextLeft == null && (film.undo != null || film.activeSkip != null)
+    if (!skips) LaunchedEffect(Unit) { foot.skip = 0 }
+    val aside = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1 else -1
+    val inRow = Modifier.align(Alignment.BottomEnd).padding(end = edges.side).graphicsLayer { translationX = left.toPx() * aside; translationY = -up.toPx() }
     val undo = film.undo != null; val skip = remember { mutableStateOf<SkipSegment?>(null) }.apply { film.activeSkip?.let { value = it } }.value
-    AnimatedVisibility(free && film.upNextLeft == null && (undo || film.activeSkip != null), place, fadeIn(quick) + scaleIn(quick, 0.9f), fadeOut(quick) + scaleOut(quick, 0.9f)) {
+    AnimatedVisibility(skips, inRow.onSizeChanged { foot.skip = it.width }, fadeIn(quick) + scaleIn(quick, 0.9f), fadeOut(quick) + scaleOut(quick, 0.9f)) {
         Glass {
             Row(Modifier.pressed { if (undo) film.undoSkip() else film.skipNow() }.height(50.dp).padding(horizontal = 22.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 val kind = skip?.kind

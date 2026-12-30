@@ -1,5 +1,7 @@
 package app.harbor.phone.pages.library
 
+import app.harbor.phone.look.pictured
+import app.harbor.phone.look.wideArt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.aspectRatio
@@ -109,12 +111,16 @@ fun CollectionsPage() {
     val films = Held.movies !in desk.held
     var category by rememberSaveable { mutableStateOf<String?>(null) }
     val asked = if (q.length > 1) q else ""
-    val sagas = remember(desk, asked, category) { Sagas { desk.series(asked, category.takeIf { asked.isEmpty() }, it) } }
+    val next = remember(desk, asked, category) { Sagas { desk.series(asked, category.takeIf { asked.isEmpty() }, it) } }
+    // What stood there stays until the next is known.
+    var sagas by remember(desk) { mutableStateOf(next) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(sagas, films, desk.hasKey) {
+    LaunchedEffect(next, films, desk.hasKey) {
         if (!films || !desk.hasKey) return@LaunchedEffect
+        launch { delay(3_000); sagas = next }
         if (asked.isNotEmpty()) delay(300)
-        sagas.more()
+        next.more()
+        sagas = next
     }
 
     PageFrame(tr("Collections"), end = { if (!desk.kid) RoundButton("plus", tr("New collection"), size = 48.dp) { way.editing = CollectionDraft() } }) {
@@ -161,7 +167,7 @@ fun CollectionsPage() {
                             Box(Modifier.weight(1f)) {
                                 lines[n].getOrNull(i)?.let { s ->
                                     val from = "sagas|${s.id}"
-                                    NameTile(s.name, s.backdrop, from) { way.open(Page.Saga(s), from) }
+                                    NameTile(s.name, wideArt(s.pictured()), from, or = s.backdrop) { way.open(Page.Saga(s), from) }
                                 }
                             }
                         }
@@ -188,7 +194,7 @@ fun OwnTile(desk: LibraryDesk, c: TitleCollection) {
     val open = c.open(desk.held)
     val first = open.items.firstOrNull()?.meta
     NameTile(
-        c.name, c.coverImage ?: c.bgImage ?: first?.poster, from, note = collectionNote(c, desk.held),
+        c.name, c.coverImage ?: c.bgImage ?: wideArt(first), from, or = first?.poster, note = collectionNote(c, desk.held),
         more = { collectionMenu(desk, c, edit = { way.editing = CollectionDraft(c.id) }) },
     ) { way.open(Page.Collection(c.id), from) }
 }

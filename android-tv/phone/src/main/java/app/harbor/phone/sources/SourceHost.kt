@@ -52,5 +52,5 @@ open class SourceHost {
     /** The player, over whatever is open. */
     open fun play(r: PlaybackRequest) {}
     /** A finished download, from its file. */
-    open fun play(saved: DownloadItem) {}
+    open fun play(saved: DownloadItem, fromStart: Boolean = false) {}
 }

@@ -193,6 +193,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 
     private fun joinCards() {
         val cards = mine.cards
+        cards.pictures = TitleLooks(store.local, mine.scope, { app.keyInUse(TMDB) }, { keeper.session }) { t -> quietly { whole(t) } }
         cards.filmSeen = ::filmSeen
         cards.otherId = { ids.of(it) }
         cards.resolved = { ids.resolved(it) }

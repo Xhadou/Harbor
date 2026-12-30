@@ -74,8 +74,9 @@ internal fun SetGroup(title: String? = null, foot: String? = null, bad: String? 
 @Composable
 internal fun SetFoot(words: String, color: Color = Theme.inkMuted) = Text(words, Modifier.padding(horizontal = 16.dp), color, style = Type.footnote)
 
+/** [icons]: the lines have one before their words, and it stands clear of them. */
 @Composable
-internal fun SetBetween() = HorizontalDivider(Modifier.padding(start = 16.dp), color = Color.White.copy(alpha = 0.1f))
+internal fun SetBetween(icons: Boolean = false) = HorizontalDivider(Modifier.padding(start = if (icons) 50.dp else 16.dp), color = Color.White.copy(alpha = 0.1f))
 
 /** A line's name with a quiet one under it. */
 @Composable
