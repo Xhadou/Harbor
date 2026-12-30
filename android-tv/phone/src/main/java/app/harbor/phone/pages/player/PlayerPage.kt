@@ -189,7 +189,7 @@ private fun Room(film: FilmModel, slots: PlayerSlots, edges: Edges, small: () ->
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        FilmView(film, lifted = bars, Modifier.fillMaxSize().graphicsLayer { val d = down.value / one; val s = 1 - d / 1_400f; scaleX = s; scaleY = s; translationY = down.value * 0.55f }, moved)
+        FilmView(film, lifted = bars || film.upNextLeft != null, Modifier.fillMaxSize().graphicsLayer { val d = down.value / one; val s = 1 - d / 1_400f; scaleX = s; scaleY = s; translationY = down.value * 0.55f }, moved)
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = black() }.background(Color.Black))
         if (film.inWindow) return@Box
         film.desk?.let { SecondLanguage(film, it, bars) }
