@@ -1,11 +1,14 @@
 package app.harbor.phone
 
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import app.harbor.phone.base.Following
 import app.harbor.phone.base.Page
 import app.harbor.phone.base.PersonRef
 import app.harbor.phone.base.Step
 import app.harbor.phone.pages.start.Wash
 import app.harbor.phone.pages.start.inFront
+import app.harbor.phone.pages.start.shapedAs
 import app.harbor.tv.Meta
 import app.harbor.tv.Screen
 import app.harbor.tv.TvProfile
@@ -27,6 +30,11 @@ class StartTest {
     @Test fun `an episode's page is its show's to the model`() {
         val steps = listOf(Step(Page.Title(show)), Step(Page.Episode(show, Video(id = "tt2:1:1", season = 1, episode = 1))))
         assertEquals(listOf(Screen.Home, Screen.Detail("series", "tt2", "Two", null)), Following.screens(steps))
+    }
+
+    @Test fun `the caret stays behind the letter typed when a key gets its dash`() {
+        assertEquals(TextFieldValue("HARBR-T", TextRange(7)), TextFieldValue("HARBRT", TextRange(6)).shapedAs("HARBR-T"))
+        assertEquals(TextFieldValue("HAXRB-R", TextRange(3)), TextFieldValue("HAXRBR", TextRange(3)).shapedAs("HAXRB-R"))
     }
 
     private fun person(id: String, primary: Boolean = false) = TvProfile(id, id, null, "#336699", primary)

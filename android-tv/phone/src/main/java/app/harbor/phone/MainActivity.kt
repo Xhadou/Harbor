@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.harbor.phone.base.ReminderTap
 import app.harbor.phone.base.PhoneHost
 import app.harbor.phone.base.PhoneParts
 import app.harbor.phone.base.Standins
@@ -40,11 +41,10 @@ class MainActivity : HarborActivity() {
         // What the phone can decode decides which sources it is offered.
         Device.init(this)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
-        if (savedInstanceState == null) model.openLink(link(intent))
-        signedIn(intent)
         whileInFront(1_000) { if (model.screen is Screen.Play) model.watchedASecond() }
         whileInFront(30_000) { model.lookAgain() }
         val parts = kept.parts
+        if (savedInstanceState == null) take(intent)
         setContent(harborComposition()) { PhoneRoot(parts) }
     }
 
@@ -55,8 +55,7 @@ class MainActivity : HarborActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        model.openLink(link(intent))
-        signedIn(intent)
+        take(intent)
     }
 
     override fun onResume() {
@@ -71,10 +70,20 @@ class MainActivity : HarborActivity() {
         return super.dispatchTouchEvent(event)
     }
 
+    private fun take(intent: Intent?) {
+        if (signedIn(intent)) return
+        val show = intent?.getStringExtra(ReminderTap.SHOW)
+        val profile = intent?.getStringExtra(ReminderTap.PROFILE)
+        // A tapped reminder is its profile's alone, and goes by its PIN and a child's age.
+        if (show != null && profile != null) kept.parts.let { it.reminderDoor.tapped(show, profile, it.on) }
+        else model.openLink(link(intent))
+    }
+
     /** MyAnimeList's page is through and hands its code back. */
-    private fun signedIn(intent: Intent?) {
-        val to = intent?.data?.takeIf { it.scheme == "harbor-mac" && it.host == "mal" } ?: return
+    private fun signedIn(intent: Intent?): Boolean {
+        val to = intent?.data?.takeIf { it.scheme == "harbor-mac" && it.host == "mal" } ?: return false
         kept.parts.mine?.trackers?.settings?.malCame(to.toString())
+        return true
     }
 
     /** `harbor://detail/movie/tt1`, as "Share" gives it out. */

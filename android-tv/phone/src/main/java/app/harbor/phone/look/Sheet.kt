@@ -82,7 +82,7 @@ fun SheetHead(title: String, onClose: (() -> Unit)? = null, modifier: Modifier =
                 Modifier.press(to = 0.92f, go = onClose).size(48.dp).semantics { contentDescription = if (symbol == "xmark") tr("Close") else tr("Back") }, Alignment.Center,
             ) { Box(Modifier.size(44.dp).background(Color.White.copy(alpha = 0.13f), pill), Alignment.Center) { Symbol(symbol, size = 21.dp) } }
         }
-        Text(title, Modifier.weight(2f, fill = false).semantics { heading() }, style = Type.headline, textAlign = TextAlign.Center, maxLines = 2)
+        Text(title, Modifier.weight(2f).semantics { heading() }, style = Type.headline, textAlign = TextAlign.Center, maxLines = 2)
         Row(Modifier.weight(1f), Arrangement.End, Alignment.CenterVertically, content = end)
     }
 }
