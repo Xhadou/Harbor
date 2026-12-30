@@ -81,7 +81,8 @@ class SettingsRowsTest {
             val wrote = written
             fresh()
             for ((key, value) in wrote) {
-                if (key.startsWith("_")) continue
+                // The Mac has no usual value for the streaming catalogs: absent is all of them.
+                if (key.startsWith("_") || key == "streaming") continue
                 val usual = settings.raw(key)
                 assertNotNull("${row.id}: the Mac has no $key", usual)
                 if (kind(usual) != "null" && kind(value) != "null") assertEquals("${row.id}: $key", kind(usual), kind(value))
@@ -101,7 +102,8 @@ class SettingsRowsTest {
         assertEquals("""{"instantPlay":false}""", written("instantPlay") { c -> c as Control.Menu; c.set(c.options()[1].value) })
         assertEquals("""{"stillWatchingAfter":4}""", written("stillWatchingAfter") { c -> c as Control.Menu; c.set(c.options()[2].value) })
         assertEquals("""{"nonAnimeWatchedThreshold":null}""", written("nonAnimeWatchedThreshold") { c -> c as Control.Menu; c.set(c.options()[0].value) })
-        assertEquals("""{"streamSort":"addon"}""", written("streamSort=addon") { (it as Control.Check).select() })
+        assertEquals("""{"streamSort":"harbor"}""", run { document = JsonObject(mapOf("streamSort" to JsonPrimitive("addon"))); written = emptyMap(); (catalog.row("streamSort=harbor")!!.control as Control.Check).select(); JsonObject(written.mapValues { it.value ?: JsonNull }).toString() })
+        assertEquals("""{"subBold":false}""", written("subBold") { (it as Control.Toggle).set(false) })
         assertEquals("""{"subFontSize":40}""", written("subFontSize") { (it as Control.Slide).set(40.0) })
         assertEquals("""{"subBoxOpacity":0.55}""", written("subBoxOpacity") { (it as Control.Slide).set(0.55) })
         assertEquals("""{"subFontColor":"#ffb000"}""", written("subFontColor") { (it as Control.Colour).set("#ffb000") })

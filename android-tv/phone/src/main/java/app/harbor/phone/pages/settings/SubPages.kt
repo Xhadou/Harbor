@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.home.HomeArrangement
+import app.harbor.core.home.HomeModel
 import app.harbor.core.subtitles.SubtitleLook
 import app.harbor.phone.base.LocalApp
 import app.harbor.phone.look.*
@@ -114,7 +115,7 @@ internal fun HomeRowsPage() {
     val desk = LocalBrowseDesk.current
     val app = LocalApp.current?.app
     val model = desk.home
-    val none = remember { MutableStateFlow(app.harbor.core.home.HomeModel.State()) }
+    val none = remember { MutableStateFlow(HomeModel.State()) }
     val state by (model?.state ?: none).collectAsState()
     var doc by remember { mutableStateOf(app?.active?.let { app.vault.home(it.syncId) } ?: JsonObject(emptyMap())) }
     var renaming by remember { mutableStateOf<String?>(null) }
