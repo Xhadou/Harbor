@@ -8,8 +8,12 @@ import app.harbor.core.browse.TitleSort
 import app.harbor.core.home.HomeArrangement
 import app.harbor.core.home.ShelfRow
 import app.harbor.phone.pages.discover.BrowseDesk
+import app.harbor.phone.base.ListPage
+import app.harbor.phone.base.Page
 import app.harbor.phone.pages.home.HomePart
+import app.harbor.phone.pages.home.allOf
 import app.harbor.phone.pages.home.homeParts
+import app.harbor.phone.pages.lists.FilterOffer
 import app.harbor.phone.pages.lists.FilterState
 import app.harbor.phone.pages.lists.filterParts
 import app.harbor.phone.pages.lists.gridKey
@@ -35,6 +39,20 @@ class HomeTest {
         assertEquals(listOf("b", "a"), hidden.map { it.id })
     }
 
+    @Test fun theFilmSeriesComeAfterTheTopTen() {
+        val ranked = listOf(rows.first(), ShelfRow("top", "Top", items = listOf(title), ranked = true), rows.last())
+        fun ids(list: List<ShelfRow>, look: HomeArrangement = HomeArrangement()) = homeParts(list, hero = false, going = false, episodes = false, look, series = true).map { it.id }
+        assertEquals(listOf("b", "top", "series", "a"), ids(ranked))
+        assertEquals(listOf("series", "b", "a"), ids(rows))
+        // Numbers the profile put on a row itself don't make it the Top 10.
+        assertEquals(listOf("series", "b", "top", "a"), ids(ranked, HomeArrangement(numerals = setOf("top"))))
+    }
+
+    @Test fun aRowIsWholeWhereItComesFrom() {
+        assertEquals(Page.Collection("7"), allOf(ShelfRow("collection-7", "Mine"), emptyList()))
+        assertEquals(Page.Grid(ListPage.Home("b", "B")), allOf(rows.first(), emptyList()))
+    }
+
     @Test fun theSameFilterAsksOnce() {
         var made = 0
         val desk = object : BrowseDesk() {
@@ -49,9 +67,10 @@ class HomeTest {
         assertEquals(2, made)
     }
 
-    @Test fun anotherKindForgetsTheGenre() {
-        var now = FilterState(genre = "War")
-        filterParts(now, listOf("movie", "tv"), true, true) { now = it }.first().choose("tv")
-        assertEquals(FilterState(kind = "tv"), now)
+    @Test fun aKindIsChosenBesideTheRest() {
+        var now = FilterState(genre = "War", service = "netflix")
+        filterParts(now, FilterOffer(listOf("movie", "tv"), listOf("War"))) { now = it }.first().choose("tv")
+        assertEquals(FilterState(kind = "tv", genre = "War", service = "netflix"), now)
+        assertEquals("Shows · War · Netflix", now.words())
     }
 }
