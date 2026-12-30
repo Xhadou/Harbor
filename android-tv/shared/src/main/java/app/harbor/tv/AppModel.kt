@@ -2213,7 +2213,11 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private val settingsWriter by lazy { SettingsWriter(vault, { profileSettings }, deviceSettings, tvSettings) }
     private val settingsDesk = SettingsDesk(viewModelScope) { profile, changes ->
         val saved = settingsWriter.write(changes, profile, profiles)
-        if (!saved && active?.syncId == profile) settingsNote = tr("Couldn't save the change. Try again.")
+        if (!saved && active?.syncId == profile) {
+            settingsNote = tr("Couldn't save the change. Try again.")
+            // Dispatched, so it runs once the desk has let go of the change.
+            viewModelScope.launch(Dispatchers.Main) { followUnsaved(changes.keys) }
+        }
     }
 
     /** Every setting the phone's pages show, of the profile that is on. */
@@ -2298,6 +2302,11 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         }
     }
 
+    /** A change that wasn't saved: what holds again decides whose places and titles these are. */
+    private suspend fun followUnsaved(changed: Set<String>) {
+        if (changed.any { it in CONTINUE_FIELDS }) { followContinue(); refreshSaved(); refreshWatched() }
+    }
+
     /** Saves synced settings (the Mac's field names) to the profile in use, letting go of this TV's own choice for each. */
     fun setSetting(vararg changes: Pair<String, kotlinx.serialization.json.JsonElement?>) {
         settingsNote = null
@@ -2306,8 +2315,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         viewModelScope.launch {
             launch { followSettings(changes.map { it.first }.toSet()) }
             if (!saveSetting(profileSettings, tvSettings, owner, changes.toMap(), sharers)) settingsNote = "Couldn't save that. Check the connection, then try again."
-            // Not saved: what holds again decides whose places and titles these are.
-            if (settingsNote != null && changes.any { it.first in CONTINUE_FIELDS }) { followContinue(); refreshSaved(); refreshWatched() }
+            if (settingsNote != null) followUnsaved(changes.map { it.first }.toSet())
         }
     }
 

@@ -11,8 +11,10 @@ interface ProfileSettingsStore {
     fun read(syncId: String): JsonObject?
     /** Applies [changes] (null removes a field) and saves; false if it couldn't be saved. */
     suspend fun write(syncId: String, changes: Map<String, JsonElement?>): Boolean
-    /** The same [changes] once more after they couldn't be saved, less the fields that were changed again since. */
-    suspend fun writeAgain(syncId: String, changes: Map<String, JsonElement?>): Boolean = write(syncId, changes)
+    /** [changes] were chosen for all of [ids] just now, before the first of them is written. */
+    fun chosen(ids: List<String>, changes: Map<String, JsonElement?>) {}
+    /** Saves what was [chosen], less the fields that were chosen again since. */
+    suspend fun writeChosen(syncId: String, changes: Map<String, JsonElement?>): Boolean = write(syncId, changes)
 }
 
 /** Reads what the vault holds and writes nothing: until the TV writes the document itself. */

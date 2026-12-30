@@ -79,8 +79,7 @@ class SettingsWriter internal constructor(
         val plain = parts[SettingScope.Synced] ?: return ok
         val sharers = settingsSharers(among, id)
         sharers.forEach { to -> plain.keys.forEach { tv?.followProfile(to, it) } }
-        val left = sharers.filterNot { settings().write(it, plain) }.filterNot { settings().write(it, plain) }
-        return ok && id !in left
+        return saveForAll(settings(), sharers, plain) && ok
     }
 
     /**

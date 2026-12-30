@@ -45,11 +45,14 @@ class VaultProfileSettings(
     }
 
     override suspend fun write(syncId: String, changes: Map<String, JsonElement?>): Boolean {
-        synchronized(waiting) { changes.keys.forEach { latest[syncId to it] = changes } }
+        chosen(listOf(syncId), changes)
         return save(syncId, changes)
     }
 
-    override suspend fun writeAgain(syncId: String, changes: Map<String, JsonElement?>): Boolean {
+    override fun chosen(ids: List<String>, changes: Map<String, JsonElement?>) =
+        synchronized(waiting) { for (id in ids) for (field in changes.keys) latest[id to field] = changes }
+
+    override suspend fun writeChosen(syncId: String, changes: Map<String, JsonElement?>): Boolean {
         val left = synchronized(waiting) { changes.filterKeys { latest[syncId to it] === changes } }
         return left.isEmpty() || save(syncId, left)
     }
@@ -125,12 +128,14 @@ internal suspend fun saveSetting(
 
 /**
  * Saves [changes] for the first of [ids], then for the others; one it couldn't be saved for is tried
- * once more, alone. False as soon as it can't be saved for the first: the others then stay as they are.
+ * once more, alone. A field chosen again meanwhile is left to that choice. False as soon as it can't
+ * be saved for the first: the others then stay as they are.
  */
 internal suspend fun saveForAll(store: ProfileSettingsStore, ids: List<String>, changes: Map<String, JsonElement?>): Boolean {
     val first = ids.first()
-    if (!store.write(first, changes) && !store.writeAgain(first, changes)) return false
-    ids.drop(1).filterNot { store.write(it, changes) }.filterNot { store.writeAgain(it, changes) }
+    store.chosen(ids, changes)
+    if (!store.writeChosen(first, changes) && !store.writeChosen(first, changes)) return false
+    ids.drop(1).filterNot { store.writeChosen(it, changes) }.filterNot { store.writeChosen(it, changes) }
         .forEach { _ -> android.util.Log.w("HarborTV", "settings not shared with a profile") }
     return true
 }

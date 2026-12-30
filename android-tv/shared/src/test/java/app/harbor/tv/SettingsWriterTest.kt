@@ -48,6 +48,16 @@ class SettingsWriterTest {
         assertFalse("no key lies open anywhere", service.docs.values.any { it.second.toString().contains("made-up-key") })
     }
 
+    @Test fun whatCantBeSavedForItsOwnProfileStaysOffTheOthers() = runBlocking {
+        val tried = ArrayList<String>()
+        val failing = object : ProfileSettingsStore {
+            override fun read(syncId: String): JsonObject? = null
+            override suspend fun write(syncId: String, changes: Map<String, JsonElement?>): Boolean { tried += syncId; return false }
+        }
+        assertFalse(SettingsWriter(vault, { failing }, device).write(mapOf("subFontSize" to JsonPrimitive(40)), "other", list))
+        assertEquals(listOf("other", "other"), tried)
+    }
+
     @Test fun oneOnItsOwnKeepsItsOwnDeviceSettings() = runBlocking {
         start("main" to """{"subFontSize":32}""", "other" to """{"subFontSize":32}""", "alone" to """{"subFontSize":60}""")
         assertTrue(writer.write(mapOf("pipOnLeave" to JsonPrimitive(false)), "other", list))

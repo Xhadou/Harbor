@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -41,11 +41,12 @@ class AppModelWatchingTest {
     private val main = StandardTestDispatcher()
     private val prefs = FakePrefs()
     private val silent = ServerSocket(0)
+    private val lines = java.util.concurrent.CopyOnWriteArrayList<java.net.Socket>()
     private val asked = LinkedBlockingQueue<String>()
     private val before = PROXY.associateWith { System.getProperty(it) }
     private val settings = Settings(together())
     private val roster = parseRoster(Parser.parseToJsonElement(
-        """{"profiles":[{"syncId":"m","name":"M","isPrimary":true},{"syncId":"s","name":"S","shareWith":"m"}]}""",
+        """{"profiles":[{"syncId":"m","name":"M","isPrimary":true},{"syncId":"s","name":"S","shareStremioWith":"m"}]}""",
     ))
 
     @Before fun begin() {
@@ -53,7 +54,7 @@ class AppModelWatchingTest {
         System.setProperty(PROXY[0], "127.0.0.1")
         System.setProperty(PROXY[1], silent.localPort.toString())
         thread(isDaemon = true) {
-            runCatching { while (true) silent.accept().let { s -> thread(isDaemon = true) { runCatching { asked += s.getInputStream().bufferedReader().readLine() } } } }
+            runCatching { while (true) silent.accept().let { s -> lines += s; thread(isDaemon = true) { runCatching { asked += s.getInputStream().bufferedReader().readLine() } } } }
         }
     }
 
@@ -67,10 +68,13 @@ class AppModelWatchingTest {
     }
 
     @After fun end() {
-        model.viewModelScope.cancel()
+        val job = model.viewModelScope.coroutineContext.job
+        job.cancel()
         silent.close()
         // What was still on its way ends before the main thread is taken away.
-        Thread.sleep(200)
+        val until = System.nanoTime() + 10_000_000_000
+        do { lines.forEach { it.close() }; main.scheduler.runCurrent(); Thread.sleep(20) } while (!job.isCompleted && System.nanoTime() < until)
+        Thread.sleep(100)
         Dispatchers.resetMain()
         before.forEach { (k, v) -> if (v == null) System.clearProperty(k) else System.setProperty(k, v) }
     }
