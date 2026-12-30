@@ -44,6 +44,7 @@ class ForgetPinTest {
         map["vaultKey.acct"] = VaultCrypto.toBase64(ByteArray(32) { it.toByte() })
     }
     private lateinit var model: AppModel
+    private val before = Net.client
     private val child get() = model.profiles.first { it.kid }
 
     private fun answer(url: String, body: String): Pair<Int, String> = when {
@@ -73,6 +74,7 @@ class ForgetPinTest {
     @After fun end() {
         Net.client = OkHttpClient.Builder().addInterceptor { throw java.io.IOException("the test is over") }.build()
         runBlocking { withTimeout(10_000) { model.viewModelScope.coroutineContext.job.cancelAndJoin() } }
+        Net.client = before
         Dispatchers.resetMain()
     }
 
