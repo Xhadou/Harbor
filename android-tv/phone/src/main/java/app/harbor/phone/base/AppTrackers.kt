@@ -9,6 +9,7 @@ import app.harbor.core.titles.TitleState
 import app.harbor.core.titles.TrackedIds
 import app.harbor.core.tracking.Letterboxd
 import app.harbor.core.tracking.LetterboxdChoice
+import app.harbor.core.tracking.LetterboxdRow
 import app.harbor.core.tracking.PublicMetaLists
 import app.harbor.core.tracking.TitleStanding
 import app.harbor.core.tracking.TrackerLists
@@ -25,6 +26,7 @@ import app.harbor.shared.BuildConfig
 import app.harbor.tv.AppModel
 import app.harbor.tv.Meta
 import app.harbor.tv.Tracker
+import app.harbor.tv.TrackerSession
 import app.harbor.tv.TvProfile
 import app.harbor.tv.flag
 import kotlinx.coroutines.CoroutineScope
@@ -66,6 +68,16 @@ class AppTrackers(
     )
 
     init { telling.follow(who, scope) }
+
+    // ------------------------------------------------------------ rows on Home and Discover
+
+    /** What Letterboxd's rows hang on; null where there are none. Nothing there is rated for a child. */
+    val filmsFrom: Any? get() = choice().takeIf { !profile.kid && letterboxd.active(who, it) }?.stored
+    suspend fun filmRows(): List<LetterboxdRow> = if (profile.kid) emptyList() else letterboxd.rows(who, choice())
+
+    /** Whose lists Anime has over its own rows. */
+    val animeFrom: List<String?> get() = listOf(Tracker.Mal, Tracker.AniList).map { t -> app.trackers.session(who, t)?.let { it.username.orEmpty() } }
+    suspend fun animeSession(t: Tracker): TrackerSession? = if (profile.kid) null else telling.calls.live(who, t)
 
     // ------------------------------------------------------------ My Library
 

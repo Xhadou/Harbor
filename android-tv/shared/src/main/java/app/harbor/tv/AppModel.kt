@@ -4,6 +4,7 @@ import app.harbor.core.base.tr
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
@@ -505,6 +506,17 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         addonDesk.forget()
     }
     private var library: List<LibItem> = emptyList()
+        set(value) { field = value; libraryTurn++ }
+    /** Goes up as [library] is read anew, for who watches [accountHistory]; pages that only show it aren't drawn again for it. */
+    private var libraryTurn by mutableIntStateOf(0)
+    /** What the Stremio account has as watched or begun; nothing where this profile's watching is kept apart from it. */
+    val accountHistory: List<LibItem>
+        get() {
+            libraryTurn
+            if (privateWatching) return emptyList()
+            val shelf = shelfFor(active)
+            return library.filter { i -> i.state?.let { it.timeOffset > 0 || it.timesWatched > 0 || it.flaggedWatched > 0 || !it.watched.isNullOrEmpty() } == true && shelf?.owns(i._id) != false }
+        }
     /** Whose library that is ([libraryOwner]); null until this profile's is read. */
     private var libraryOf: String? = null
     private var libraryMark: String? = null
@@ -848,11 +860,15 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         else -> then()
     }
 
+    /** Told of profiles that were removed, for what an app keeps of them itself. */
+    var forgotten: (Set<String>) -> Unit = {}
+
     /** Removed profiles leave nothing on this TV: PINs, tries, the day's watching, sign-ins, choices, searches. */
     fun forgetProfiles(ids: Set<String>) {
         if (ids.isEmpty()) return
         trackers.forget(ids)
         pictures.forget(ids)
+        forgotten(ids)
         val keys = prefs.all.keys.filter { keptFor(it, ids) }
         if (keys.isEmpty()) return
         val e = prefs.edit()
@@ -2780,6 +2796,19 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (kind == ContinueKind.All) return continueWatching
         if (kid || !settingOn("animeOnlyInAnimeRoom", true)) return if (kind == ContinueKind.Anime) emptyList() else continueWatching
         return continueWatching.filter { it.anime == (kind == ContinueKind.Anime) }
+    }
+
+    /** What the episodes on these cards are called, by the show's id, where its page says. */
+    suspend fun episodeNames(items: List<LibItem>): Map<String, String> {
+        val shows = items.filter { it.type != "movie" }
+        val pages = showPages.of(shows, 30_000)
+        return shows.mapNotNull { i ->
+            val videos = pages[i._id]?.videos ?: return@mapNotNull null
+            val s = i.state
+            val (season, episode) = if (s?.season != null && s.episode != null) s.season to s.episode else seasonEpisode(i._id, s?.video_id) ?: (null to null)
+            val v = videos.firstOrNull { it.id == s?.video_id } ?: videos.firstOrNull { it.season == season && it.episode == episode }
+            (v?.title ?: v?.name)?.trim()?.takeIf { it.isNotEmpty() }?.let { i._id to it }
+        }.toMap()
     }
 
     /** The episode's own picture for a card: the next episode's always, another's where the profile prefers it (cwPreferEpisodeStill). One not out yet has none. */

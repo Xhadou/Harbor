@@ -64,6 +64,12 @@ class TrackerCalls(
 ) {
     fun session(profile: String, t: Tracker): TrackerSession? = trackers.session(profile, t)
 
+    /** The profile's sign-in, renewed first where it is about to end; for what asks the tracker itself. */
+    suspend fun live(profile: String, t: Tracker): TrackerSession? {
+        val s = session(profile, t) ?: return null
+        return if (due(t, s)) trackers.renew(trackers.serving(profile, t), t, s) ?: s else s
+    }
+
     /** What the tracker answers; throws [Refused] where it says no. */
     suspend fun ask(
         profile: String, t: Tracker, method: String, path: String, json: JsonElement? = null, form: List<Pair<String, String>>? = null,

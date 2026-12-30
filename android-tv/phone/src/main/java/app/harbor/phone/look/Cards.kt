@@ -158,6 +158,8 @@ data class PlayShown(
     /** "clock" for one that isn't out yet. */
     val symbol: String = "play.fill",
     val source: String,
+    /** The line as it is read out, where that says more. */
+    val said: String = line,
 )
 
 /**
@@ -172,7 +174,7 @@ fun ContinueCard(item: PlayShown, width: Dp, modifier: Modifier = Modifier, menu
     Column(modifier.width(width).sinks(press), Arrangement.spacedBy(4.dp)) {
         Box {
             Box(
-                Modifier.size(width, (width.value * CardSize.CONTINUES_HEIGHT).roundToInt().dp).semantics(mergeDescendants = true) { contentDescription = item.title.name; stateDescription = item.line }
+                Modifier.size(width, (width.value * CardSize.CONTINUES_HEIGHT).roundToInt().dp).semantics(mergeDescendants = true) { contentDescription = item.title.name; stateDescription = item.said }
                     .holdMenu(press, items = menu, go = go).growsPage(item.source).clip(shape).border(0.5.dp, Color.White.copy(alpha = 0.15f), shape),
             ) {
                 Art(item.url, width, Modifier.fillMaxSize(), or = item.or, melts = true)
