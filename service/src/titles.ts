@@ -28,6 +28,8 @@ import { CORS, type Env, HttpError, json } from "./util";
  */
 const TMDB = "https://api.themoviedb.org/3";
 const CALL_MS = 8_000;
+/** A connection dropped sooner than this is tried once more: a search makes 16 calls and needs all. */
+const DROPPED_MS = 1_500;
 const HOUR = 3600;
 const DAY = 24 * HOUR;
 /** Hits of one search. Each costs a call for its IMDb id, and the apps show a dozen. */
@@ -49,7 +51,12 @@ async function tmdb<T>(
   const q = new URLSearchParams({ ...params, api_key: env.TMDB_KEY });
   const init: RequestInit = { cf: { cacheTtlByStatus: { "200-299": keep, "300-599": 0 } } };
   try {
-    const r = await ask(env, `${TMDB}${path}?${q}`, init, CALL_MS, until);
+    const call = () => ask(env, `${TMDB}${path}?${q}`, init, CALL_MS, until);
+    const began = Date.now();
+    const r = await call().catch((e: unknown) => {
+      if (e instanceof Unreachable && Date.now() - began < DROPPED_MS) return call();
+      throw e;
+    });
     if (r.status === 404) return null;
     const body = r.ok ? parsed<T>(r) : null;
     if (!body) throw down();
