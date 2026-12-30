@@ -92,6 +92,19 @@ class ProfileActionsTest {
         assertTrue("fields it doesn't know stay", "later" in roster)
     }
 
+    @Test fun aPictureStaysUntilTheNextOneIsKept() = runBlocking {
+        assertTrue(actions.wear(profile("nora"), ProfileActions.Picture.Own(byteArrayOf(1, 2))))
+        offline = true
+        assertFalse(actions.wear(profile("nora"), ProfileActions.Picture.Bundled("/avatars/one.png")))
+        assertNotNull(actions.note)
+        assertNotNull(pictures.file("nora"))
+        assertFalse(actions.wear(profile("nora"), null))
+        assertNotNull(pictures.file("nora"))
+        offline = false
+        assertTrue(actions.wear(profile("nora"), null))
+        assertNull(pictures.file("nora"))
+    }
+
     @Test fun aChildBringsNothingAndItsPinHoldsIt() = runBlocking {
         val made = actions.create(ProfileDraft("#333", "Cy", kid = ProfileDraft.Kid(7, 60), shares = false), pin = "1234", opens = true, bring = ProfileBring(setOf(ProfileCopy.Part.Watchlist)))!!
         assertTrue(made.kid && made.settingsLinked)
