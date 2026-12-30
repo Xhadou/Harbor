@@ -191,6 +191,22 @@ class AppModelWatchingTest {
         assertEquals(600_000, model.placeIn(play("tt1")))
     }
 
+    @Test fun aTrackersPlaceIsAShareOfTheVideo() {
+        open(stremio = false)
+        model.active = roster[0]
+        // Half of an episode guessed at 44 minutes.
+        val half = LibItem("tt2", "A", "series", state = LibState(timeOffset = 1_320_000, duration = 2_640_000, video_id = "tt2:1:4"), from = "trakt")
+        model.continueWatching = listOf(half)
+        val guess = model.guessedPlace(play("tt2", "series", "tt2:1:4"))
+        assertEquals(1_320_000, model.placeIn(play("tt2", "series", "tt2:1:4")))
+        assertEquals("half of a whole hour", hour / 2, guess?.moved(1_320_000, hour))
+        assertNull("another episode", model.guessedPlace(play("tt2", "series", "tt2:1:5")))
+        model.continueWatching = listOf(half.copy(from = "publicmetadb"))
+        assertNull("told as a time", model.guessedPlace(play("tt2", "series", "tt2:1:4")))
+        model.continueWatching = listOf(half.copy(from = null))
+        assertNull("our own is to the second", model.guessedPlace(play("tt2", "series", "tt2:1:4")))
+    }
+
     // ---- Home
 
     @Test fun animeUnderWayAloneLeavesHomeBare() {

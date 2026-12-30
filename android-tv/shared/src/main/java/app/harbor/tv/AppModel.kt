@@ -3231,6 +3231,13 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return item.state?.timeOffset?.takeIf { it > 0 && holdsPlaceIn(item, p.id, p.videoId) } ?: 0L
     }
 
+    /** The tracker's place in the video about to play, where it told only a share of it; playback begun there is put right by [GuessedStart]. */
+    fun guessedPlace(p: Screen.Play): GuessedPlace? {
+        val m = metaFor(p.id)
+        val item = trackerPlace(p.type, listOfNotNull(p.id, m?.id, m?.imdb_id).distinct())?.takeIf { goesOn(it) && holdsPlaceIn(it, p.id, p.videoId) }
+        return item?.let(GuessedPlace::of)
+    }
+
     /** The id what plays from a title's page is kept under ([playId]). */
     fun playIdOf(d: Screen.Detail, videoId: String): String =
         playId(d.id, metaFor(d.id)?.let { m -> listOf(m.imdb_id, m.id).firstOrNull { it?.startsWith("tt") == true } } ?: videoId)
