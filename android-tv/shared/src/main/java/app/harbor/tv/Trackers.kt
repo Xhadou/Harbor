@@ -52,7 +52,7 @@ data class TrackerSession(
 private const val TRAKT_CLIENT_ID = "CQlkYr2ZizfUEaa4MAnW_dGxMbtwG_Vhwbr8UwN66FQ"
 
 /** This fork's own Simkl app (src/lib/simkl/config.ts has the same). It has no secret. */
-private const val SIMKL_CLIENT_ID = "ab7b56df643be93916033e3d14b8a18ef4a1615fbce7d6fa114382536e46215c"
+internal const val SIMKL_CLIENT_ID = "ab7b56df643be93916033e3d14b8a18ef4a1615fbce7d6fa114382536e46215c"
 
 /** A sign-in as the vault carries it: when it last changed, and the Mac's stored value (null: disconnected). */
 data class SigninEntry(val t: Long, val v: String?)
@@ -505,7 +505,7 @@ class Trackers(
     }
 
     /** The body Trakt or Simkl answered as the profile, its token renewed when due or refused; null where it didn't, or not well. */
-    private suspend fun ask(profile: String, t: Tracker, method: String, path: String): String? = try {
+    internal suspend fun ask(profile: String, t: Tracker, method: String, path: String): String? = try {
         var s = session(profile, t)!!
         val owner = serving(profile, t)
         suspend fun once(with: TrackerSession) =
