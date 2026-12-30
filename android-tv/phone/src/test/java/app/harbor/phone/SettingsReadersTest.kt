@@ -164,6 +164,8 @@ class SettingsReadersTest {
         assertEquals(PhoneTab.entries.toSet() - PhoneTab.Library, openTabs { it == "library" || it == "calendar" })
     }
 
+    @Test fun aChildHasItsPageAndTheSearch() = assertEquals(setOf(PhoneTab.Home, PhoneTab.Search), openTabs(kid = true) { false })
+
     @Test fun surroundMixesDownToTwoWithoutClipping() {
         val six = twoOf(6)
         // Front left stays left, front right right, the centre is in both alike, the bass in neither.
