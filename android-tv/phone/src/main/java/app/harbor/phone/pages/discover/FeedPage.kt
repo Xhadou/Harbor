@@ -18,10 +18,19 @@ import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.lists.FilterButton
+import app.harbor.phone.pages.lists.FilterOffer
+import app.harbor.phone.pages.lists.FilterSheet
+import app.harbor.phone.pages.lists.FilterState
+import app.harbor.phone.pages.lists.filterParts
+import app.harbor.phone.pages.lists.gridItems
+import app.harbor.phone.pages.lists.settled
 import app.harbor.phone.pages.lists.shown
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import app.harbor.tv.Meta
 
-/** Movies, Shows and Anime: the big picture, then rows. */
+/** Movies, Shows and Anime: the big picture, then rows; narrowed, one grid. A child's Home is one as well. */
 @Composable
 fun FeedPage(feed: Feed) {
     val desk = LocalBrowseDesk.current
@@ -32,28 +41,66 @@ fun FeedPage(feed: Feed) {
     val state by model.state.collectAsState()
     LaunchedEffect(Reach.on) { if (Reach.on && (state.state != BrowsePage.State.Ready || state.missing > 0)) model.retry() }
     val look = if (feed == Feed.Kids) PageRows() else desk.pageRows(feed.name.lowercase())
-    val art = state.hero.isNotEmpty() && state.state == BrowsePage.State.Ready
+    var filter by remember(feed) { mutableStateOf(FilterState()) }
+    var asks by remember { mutableStateOf(false) }
+    val kinds = when (feed) { Feed.Movies -> listOf("movie"); Feed.Shows -> listOf("tv"); else -> listOf("tv", "movie") }
+    val offers = feed != Feed.Kids && !desk.kid && desk.browsing?.tmdb?.hasKey == true
+    val applied = settled(filter)
+    val narrowedKey = "narrow|$feed|$applied"
+    val grid = if (!offers || applied.isClear) null else remember(desk, narrowedKey) {
+        desk.grid(narrowedKey) { desk.browsing?.grid(applied.wish(kinds, anime = feed == Feed.Anime)) }
+    }
+    val narrowed = grid?.state?.collectAsState()?.value
+    LaunchedEffect(grid) { grid?.more() }
+    val waits = offers && !filter.isClear && applied != filter
+    val wall = grid != null || waits
+    val picks = if (feed == Feed.Anime) desk.picks?.collectAsState()?.value.orEmpty() else emptyList()
+    LaunchedEffect(desk, state.state == BrowsePage.State.Ready) { if (feed == Feed.Anime && state.state == BrowsePage.State.Ready) desk.loadPicks(state.hero) }
+    val art = !wall && state.hero.isNotEmpty() && state.state == BrowsePage.State.Ready
     val height = heroHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp)
-    val going = if (feed == Feed.Movies) emptyList() else desk.continueWatching()
-    PageFrame(name, art = art, until = height / 2) {
-        if (art) item("hero") { HeroPager(state.hero, height) }
-        if (going.isNotEmpty()) item("continue") {
-            val width = CardSize.continues(LocalPageWidth.current)
-            Shelf(if (feed == Feed.Shows) tr("Pick up where you left off") else tr("Continue Watching"), going, { it.source }) { _, p ->
-                ContinueCard(p, width, menu = { emptyList() }) { desk.resume(p) }
+    val going = if (feed == Feed.Movies) emptyList() else desk.continueWatching(feed)
+    val across = wallAcross()
+    PageFrame(
+        name, art = art, until = height / 2, again = { desk.anew(feed, model) }, note = filter.words().takeIf { !filter.isClear },
+        end = { if (offers) FilterButton(!filter.isClear) { asks = true } },
+    ) {
+        if (wall) gridItems(narrowedKey, grid.takeUnless { waits }, narrowed.takeUnless { waits }, across)
+        else {
+            if (art) item("hero") { HeroPager(state.hero, height) }
+            if (going.isNotEmpty()) item("continue") {
+                val width = CardSize.continues(LocalPageWidth.current)
+                Shelf(if (feed == Feed.Shows) tr("Pick up where you left off") else tr("Continue Watching"), going, { it.source }) { _, p ->
+                    ContinueCard(p, width, menu = { emptyList() }) { desk.resume(p) }
+                }
             }
-        }
-        if (state.state == BrowsePage.State.Ready) rowGaps(state.rows, model::retry)
-        items(shownRows(state.rows, look), { "row|" + it.key }) { FeedShelf(it, look.renamed[it.key], feed, model) }
-        when (val s = state.state) {
-            BrowsePage.State.Loading -> items(4, { "wait|$it" }) { ShelfWaiting(null) }
-            is BrowsePage.State.Failed -> item("failed") { Failed(s.why.shown(), retry = model::retry) }
-            BrowsePage.State.Empty -> item("empty") {
-                Nothing("film.stack", tr("Nothing to show yet"), text = if (desk.kid) null else tr("Install an addon with catalogs, or add a TMDB key in Settings."))
+            if (picks.isNotEmpty()) item("picks") { TitleShelf("topPicks", tr("Top Picks for You"), picks) }
+            if (state.state == BrowsePage.State.Ready) rowGaps(state.rows, model::retry)
+            items(shownRows(state.rows, look), { "row|" + it.key }) { row ->
+                FeedShelf(row, look.renamed[row.key], model) { title -> ListPage.Row(feed, row.key, title) }
             }
-            BrowsePage.State.Ready -> if (state.missing > 0 && !mostFailed(state.rows)) item("missing") { Missing(tr("Some rows couldn't be loaded.")) { model.retry() } }
+            when (val s = state.state) {
+                BrowsePage.State.Loading -> items(4, { "wait|$it" }) { ShelfWaiting(null) }
+                is BrowsePage.State.Failed -> item("failed") { Failed(s.why.shown(), retry = model::retry) }
+                BrowsePage.State.Empty -> item("empty") {
+                    Nothing("film.stack", tr("Nothing to show yet"), text = if (desk.kid) null else tr("Install an addon with catalogs, or add a TMDB key in Settings."))
+                }
+                BrowsePage.State.Ready -> if (state.missing > 0 && !mostFailed(state.rows)) item("missing") { Missing(tr("Some rows couldn't be loaded.")) { model.retry() } }
+            }
         }
     }
+    if (offers) {
+        // Every anime is filed under animation.
+        val offer = FilterOffer(kinds, FilterOffer.genres(kinds).filter { feed != Feed.Anime || it != "Animation" }, services = desk.services)
+        FilterSheet(asks, { asks = false }, filterParts(filter, offer) { filter = it }, if (filter.isClear) null else ({ filter = FilterState() }))
+    }
+}
+
+/** Pulled down, a page of rows is asked for from the start; what is there stays until the new rows are in. */
+internal suspend fun BrowseDesk.anew(feed: Feed?, model: FeedModel) = coroutineScope {
+    if (feed == Feed.Kids) launch { reloadHome() }
+    browsing?.tmdb?.forget()
+    val next = loader(feed) ?: return@coroutineScope
+    if (!model.renew(next)) Says.now = Said(tr("Couldn't load this page"), if (Reach.on) "wifi.exclamationmark" else "wifi.slash")
 }
 
 /** Most rows didn't come: said once for the page instead of in each one's place. */
@@ -78,9 +125,9 @@ internal fun shownRows(all: List<FeedModel.Row>, look: PageRows): List<FeedModel
     return mine.ordered(keys).filter { it !in mine.hidden }.mapNotNull { by[it] }
 }
 
-/** A page's row, or in its place that it couldn't be had. [feed] null: the row has no page of its own. */
+/** A page's row, or in its place that it couldn't be had. [list]: the page that has it in full. */
 @Composable
-internal fun FeedShelf(row: FeedModel.Row, name: String?, feed: Feed?, model: FeedModel) {
+internal fun FeedShelf(row: FeedModel.Row, name: String?, model: FeedModel, list: (title: String) -> ListPage) {
     val way = LocalWay.current
     val title = name ?: Words.current.text(row.row.title)
     if (row.failed) {
@@ -92,8 +139,8 @@ internal fun FeedShelf(row: FeedModel.Row, name: String?, feed: Feed?, model: Fe
             }
         }
     } else {
-        val more: (() -> Unit)? = if (feed != null && row.key != "awards" && (row.row.hasMore || row.row.items.size > 6)) {
-            { way.open(Page.Grid(ListPage.Row(feed, row.key, title))) }
+        val more: (() -> Unit)? = if (row.key != "awards" && (row.row.hasMore || row.row.items.size > 6)) {
+            { way.open(Page.Grid(list(title))) }
         } else null
         val goesOn: (() -> Unit)? = if (row.isTen) null else { { model.more(row.key) } }
         TitleShelf(row.key, title, row.shown, note = row.row.addon, ranked = row.isTen, more = more, goesOn = goesOn)

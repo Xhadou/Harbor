@@ -8,6 +8,7 @@ import app.harbor.core.browse.DiscoverModel
 import app.harbor.core.browse.FeedModel
 import app.harbor.core.browse.GridModel
 import app.harbor.core.browse.PageRows
+import app.harbor.core.browse.RowsLoader
 import app.harbor.core.browse.StreamingService
 import app.harbor.core.browse.TitleGrid
 import app.harbor.core.home.HomeModel
@@ -17,6 +18,7 @@ import app.harbor.phone.base.PersonRef
 import app.harbor.phone.look.PlayShown
 import app.harbor.tv.Meta
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -61,7 +63,24 @@ open class BrowseDesk {
     /** Changes the `home` document. */
     open fun arrangeHome(edit: (JsonObject) -> JsonObject) {}
 
+    /** The places a PIN holds as things stand: "movies", "shows", "anime". Their titles are in no list. */
+    open val held: Set<String> get() = emptySet()
+    /** What was left part-way of the page's kind: shows alone on Shows, anime on Anime, all on Kids. */
+    open fun continueWatching(feed: Feed): List<PlayShown> = continueWatching()
+    /** "Top Picks for You" on Anime; null until a profile is in. */
+    open val picks: StateFlow<List<Meta>>? get() = null
+    /** Chooses them, once the page's rows are there; [hero] is its big picture, which they leave out. */
+    open fun loadPicks(hero: List<Meta>) {}
+    /** The page's rows asked anew, as [feed] makes them (null: [discover]); for a page pulled down. */
+    open fun loader(feed: Feed?): RowsLoader? = null
+    /** A page of rows of its own (a genre's, a studio's), kept under `key`. */
+    fun rows(key: String, make: () -> RowsLoader?): FeedModel? {
+        val scope = scope ?: return null
+        return keptRows.getOrPut(key) { FeedModel(make() ?: return null, scope, tells = true) }
+    }
+
     private val kept = HashMap<String, GridModel>()
+    private val keptRows = HashMap<String, FeedModel>()
 }
 
 val LocalBrowseDesk = staticCompositionLocalOf { BrowseDesk() }

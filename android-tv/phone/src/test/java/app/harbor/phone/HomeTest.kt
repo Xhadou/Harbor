@@ -10,6 +10,7 @@ import app.harbor.core.home.ShelfRow
 import app.harbor.phone.pages.discover.BrowseDesk
 import app.harbor.phone.pages.home.HomePart
 import app.harbor.phone.pages.home.homeParts
+import app.harbor.phone.pages.lists.FilterOffer
 import app.harbor.phone.pages.lists.FilterState
 import app.harbor.phone.pages.lists.filterParts
 import app.harbor.phone.pages.lists.gridKey
@@ -49,9 +50,10 @@ class HomeTest {
         assertEquals(2, made)
     }
 
-    @Test fun anotherKindForgetsTheGenre() {
-        var now = FilterState(genre = "War")
-        filterParts(now, listOf("movie", "tv"), true, true) { now = it }.first().choose("tv")
-        assertEquals(FilterState(kind = "tv"), now)
+    @Test fun aKindIsChosenBesideTheRest() {
+        var now = FilterState(genre = "War", service = "netflix")
+        filterParts(now, FilterOffer(listOf("movie", "tv"), listOf("War"))) { now = it }.first().choose("tv")
+        assertEquals(FilterState(kind = "tv", genre = "War", service = "netflix"), now)
+        assertEquals("Shows · War · Netflix", now.words())
     }
 }
