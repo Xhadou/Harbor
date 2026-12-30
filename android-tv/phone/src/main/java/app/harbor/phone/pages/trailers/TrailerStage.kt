@@ -51,6 +51,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import app.harbor.core.base.tr
+import app.harbor.core.usage.MobileLimit
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Reach
 import app.harbor.phone.look.LocalInFront
@@ -60,6 +61,7 @@ import app.harbor.phone.look.SymbolSwap
 import app.harbor.phone.look.press
 import app.harbor.phone.look.spoken
 import app.harbor.phone.pages.LocalMe
+import app.harbor.phone.usage.UsageDesk
 import app.harbor.tv.Meta
 import app.harbor.tv.TrailerMode
 import app.harbor.tv.Trailers
@@ -285,6 +287,7 @@ fun PlaysTrailer(title: Meta?, spot: TrailerSpot?, afterMs: Long, rests: Boolean
     }
     val leave = TrailerLeave(
         mode = mode, free = Reach.free, online = Reach.on, mobile = TrailerChoice.mobile(context, me?.syncId),
+        spent = UsageDesk.get(context).state == MobileLimit.State.over,
         rests = rests && LocalInFront.current && !way.covered && Says.question == null && !TrailerPlayer.open && life.isAtLeast(Lifecycle.State.RESUMED),
         still = LocalReduced.current, spoken = spoken(), saving = saver, calling = calling(context), film = way.film != null, child = me?.kid == true,
     )
