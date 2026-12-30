@@ -1,6 +1,9 @@
 package app.harbor.phone.player
 
+import app.harbor.core.streams.ParsedStream
 import app.harbor.core.subtitles.SubtitleLook
+import app.harbor.core.subtitles.SubtitlePrefs
+import app.harbor.core.subtitles.SyncFilm
 import app.harbor.phone.base.Way
 import app.harbor.tv.AddonSubtitle
 import app.harbor.tv.AppModel
@@ -16,12 +19,14 @@ import app.harbor.tv.Video
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 
 /** The app's own answers. Links that a debrid service makes are for whoever has those: this one plays addresses. */
-open class AppFilmHost(protected val model: AppModel, private val way: Way? = null) : FilmHost {
+open class AppFilmHost(protected val model: AppModel, private val way: Way? = null, override val subtitleSearch: SubtitleSources? = null) : FilmHost {
     override val kid: Boolean get() = model.kid
 
     private fun number(k: String) = (model.setting(k) as? JsonPrimitive)?.doubleOrNull
@@ -44,6 +49,10 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
         moreSleepMinutes = numbers("customSleepMinutes").map { it.toInt() }.filter { it in 1..1440 },
         look = SubtitleLook.of(JsonObject(LOOK.mapNotNull { k -> model.setting(k)?.let { k to it } }.toMap())),
         windowShowsSubtitles = model.settingOn("subShowInPip", true),
+        subtitles = SubtitlePrefs(
+            betterLater = model.settingOn("subtitleAutoUpgrade", false), embeddedFirst = model.settingOn("preferEmbeddedSubs", false),
+            secondLanguage = (model.setting("secondarySubLang") as? JsonPrimitive)?.contentOrNull,
+        ),
     )
 
     /** What the shared model knows a running film as. */
@@ -82,6 +91,21 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
 
     override fun skips(r: PlaybackRequest, durationMs: Long, url: String): Flow<List<SkipSegment>> = SkipTimes.fetch(r.playId, r.videoId, durationMs, model.introDbKey(), url)
     override suspend fun subtitles(r: PlaybackRequest): List<AddonSubtitle> = model.subtitlesFor(r.title.type, r.videoId)
+    override fun change(settings: Map<String, JsonElement?>) = model.phoneSettings.change(settings)
+
+    override fun subtitleFilm(r: PlaybackRequest): SyncFilm {
+        val f = super.subtitleFilm(r)
+        return when (val s = r.source.raw) {
+            is Stream -> f.copy(infoHash = s.infoHash, release = s.name.ifBlank { null } ?: f.release)
+            is ParsedStream -> s.stream.behaviorHints.let { h ->
+                f.copy(
+                    infoHash = s.stream.infoHash, file = s.stream.fileIdx?.toInt(), size = h?.videoSize?.toLong(), hash = h?.videoHash,
+                    release = listOf(h?.filename, h?.fileName, s.stream.title, s.stream.description).firstOrNull { !it.isNullOrBlank() } ?: f.release,
+                )
+            }
+            else -> f
+        }
+    }
 
     override fun sources(r: PlaybackRequest): Flow<List<FilmSource>> = flow { emit(streams(r.title, r.videoId)) }
     private suspend fun streams(m: Meta, videoId: String): List<FilmSource> = model.sourcesOf(m.type, videoId).filter { it.playable }.map(::source)

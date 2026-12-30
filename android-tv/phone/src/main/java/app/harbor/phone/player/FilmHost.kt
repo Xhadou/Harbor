@@ -1,6 +1,10 @@
 package app.harbor.phone.player
 
 import app.harbor.core.subtitles.SubtitleLook
+import app.harbor.core.subtitles.SubtitlePrefs
+import app.harbor.core.subtitles.SubtitleSearching
+import app.harbor.core.subtitles.SubtitleStore
+import app.harbor.core.subtitles.SyncFilm
 import app.harbor.tv.AddonSubtitle
 import app.harbor.tv.Meta
 import app.harbor.tv.ShowTracks
@@ -11,6 +15,7 @@ import app.harbor.tv.TrackDefaults
 import app.harbor.tv.Video
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.serialization.json.JsonElement
 import java.util.UUID
 
 /** One source of a video as the player needs it. [key] tells two apart; [raw] is the list's own, for the host to open. */
@@ -78,10 +83,15 @@ data class FilmSettings(
     val moreSleepMinutes: List<Int> = emptyList(),
     val look: SubtitleLook = SubtitleLook(),
     val windowShowsSubtitles: Boolean = true,
+    /** How subtitles are picked by themselves; whether they start off is the show's own. */
+    val subtitles: SubtitlePrefs = SubtitlePrefs(),
 ) {
     val speeds: List<Float> get() = (listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f) + moreSpeeds).distinct().sorted()
     val sleepMinutes: List<Int> get() = (listOf(15, 30, 45, 60, 120, 180, 240, 360) + moreSleepMinutes).distinct().sorted()
 }
+
+/** Where subtitles are looked for as the profile set it up, and where its choices are kept. */
+class SubtitleSources(val sources: SubtitleSearching, val kept: SubtitleStore)
 
 /**
  * What the player asks of the app around it: the account, the addons, and the way to other pages.
@@ -118,7 +128,14 @@ interface FilmHost {
 
     // ---- What goes with it
     fun skips(r: PlaybackRequest, durationMs: Long, url: String): Flow<List<SkipSegment>> = emptyFlow()
+    /** Null where [subtitleSearch] looks for them. */
     suspend fun subtitles(r: PlaybackRequest): List<AddonSubtitle> = emptyList()
+    val subtitleSearch: SubtitleSources? get() = null
+    /** The film as subtitles are looked for: by its ids and numbers, and by its file. */
+    fun subtitleFilm(r: PlaybackRequest) =
+        SyncFilm(r.source.key, r.title, r.videoId, r.episode?.season, r.episode?.episode, addon = r.source.addon, release = r.source.title.ifBlank { null })
+    /** Settings changed from the player, there at once in [settings]; null: the default again. */
+    fun change(settings: Map<String, JsonElement?>) {}
     /** Another episode, ready to play from the release that plays now where there is one ([sameRelease]). */
     suspend fun find(v: Video, like: PlaybackRequest): PlaybackRequest? = null
     /** All sources of the video that plays, best first, while they come in. */

@@ -19,13 +19,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.harbor.core.subtitles.SubtitleLook
+import app.harbor.core.subtitles.SubtitlePrefs
+import app.harbor.core.subtitles.SubtitleSearching
+import app.harbor.core.subtitles.SubtitleStore
 import app.harbor.phone.pages.player.PlayerPage
 import app.harbor.phone.player.FilmHost
 import app.harbor.phone.player.FilmSettings
 import app.harbor.phone.player.FilmSource
 import app.harbor.phone.player.OpenedFilm
 import app.harbor.phone.player.PlaybackRequest
+import app.harbor.phone.player.SubtitleSources
 import app.harbor.phone.player.sameRelease
+import app.harbor.tv.Addon
 import app.harbor.tv.Meta
 import app.harbor.tv.SkipKind
 import app.harbor.tv.SkipSegment
@@ -34,11 +40,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 
 /**
  * The player by itself, in debug builds only. Extras: url; show (true: three episodes of it); broken
  * (so many sources before it that fail); slow (seconds a link takes); at (seconds it was left at); ask
- * (the resume question); name; background; skip (an intro from 5 to 15 s).
+ * (the resume question); name; background; skip (an intro from 5 to 15 s); subs (the address of a
+ * stand-in for every place subtitles come from); second (the language of the other line).
  */
 class TryPlayer : ComponentActivity() {
     private var request by mutableStateOf<PlaybackRequest?>(null)
@@ -75,7 +84,19 @@ class TryPlayer : ComponentActivity() {
 private class TryHost(private val i: Intent) : FilmHost {
     private var place = (i.getStringExtra("at")?.toLong() ?: 0) * 1_000
     override var fills = false
-    override fun settings(r: PlaybackRequest) = FilmSettings(asksToResume = i.getStringExtra("ask") == "true", showsQuality = true, stillWatchingAfter = i.getStringExtra("still")?.toInt() ?: 0)
+    private var look = JsonObject(emptyMap())
+    override fun change(settings: Map<String, JsonElement?>) { look = JsonObject((look + settings).mapNotNull { (k, v) -> v?.let { k to it } }.toMap()) }
+    override val subtitleSearch = i.getStringExtra("subs")?.let { at ->
+        val kept = HashMap<String, String>()
+        SubtitleSources(
+            SubtitleSearching({ JsonObject(emptyMap()) }, { null }, { listOf(Addon(at, "Stand-in", listOf(Addon.Resource("subtitles", null, null)))) }, standIn = at),
+            object : SubtitleStore {
+                override fun string(key: String) = kept[key]
+                override fun set(value: String, key: String) { kept[key] = value }
+            },
+        )
+    }
+    override fun settings(r: PlaybackRequest) = FilmSettings(look = SubtitleLook.of(look), subtitles = SubtitlePrefs(secondLanguage = i.getStringExtra("second")), asksToResume = i.getStringExtra("ask") == "true", showsQuality = true, stillWatchingAfter = i.getStringExtra("still")?.toInt() ?: 0)
 
     override suspend fun open(s: FilmSource, r: PlaybackRequest, again: Boolean): OpenedFilm {
         delay((i.getStringExtra("slow")?.toLong() ?: 0) * 1_000)

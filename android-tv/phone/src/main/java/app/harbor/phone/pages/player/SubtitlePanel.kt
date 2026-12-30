@@ -211,8 +211,9 @@ private fun ColumnScope.LookPane(player: SubtitlePlayer, back: () -> Unit, close
         if (look.style == "outline") stepper(tr("Outline thickness"), "subBorderSize", look.borderSize, 1.0..6.0, 0.5, String.format(Locale.ROOT, "%.1f", look.borderSize))
         stepper(tr("Opacity"), "subOpacity", look.opacity, 0.2..1.0, 0.05, percent(look.opacity))
         PanelHeading(tr("Styled (ASS) subtitles"))
-        val own = if (look.own == "strip") "force" else look.own
-        listOf("no" to tr("Keep the file's look"), "scale" to tr("Match my size"), "font" to tr("Change font only"), "force" to tr("Use my style")).forEach { (v, name) ->
+        // libass as it is built for Android can only change their size.
+        val own = if (look.keepsOwnSize) "no" else "scale"
+        listOf("no" to tr("Keep the file's look"), "scale" to tr("Match my size")).forEach { (v, name) ->
             PanelLine(name, on = own == v) { player.change(mapOf("subAssOverride" to JsonPrimitive(v), "subAssNormalizeSize" to JsonPrimitive(false))) }
         }
         PanelMore(tr("Reset subtitle style to defaults")) { player.change(lookFields.associateWith { null }) }

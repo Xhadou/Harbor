@@ -84,6 +84,7 @@ dependencies {
     implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.8.0+1")
     // Styled subtitles, drawn by libass.
     implementation("io.github.peerless2012:ass-media:0.5.1")
+    implementation("io.github.peerless2012:ass-kt:0.5.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("io.coil-kt:coil-svg:2.7.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")

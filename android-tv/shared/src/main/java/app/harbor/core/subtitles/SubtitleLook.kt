@@ -45,6 +45,9 @@ data class SubtitleLook(
     /** Whether the notes for the hard of hearing can be told from what is said (sdh-filter.ts). */
     fun hidesNotes(lang: String?, forced: Boolean): Boolean = hideSdh && !forced && SubLang.base(SubLang.normalize(lang)) !in otherLetters
 
+    /** Subtitles with a look of their own keep the size they were made in. */
+    val keepsOwnSize: Boolean get() = own == "no" || own == "font"
+
     fun scale(share: Double): Double = (size / 32).coerceIn(0.4, 4.0) * share
 
     /**

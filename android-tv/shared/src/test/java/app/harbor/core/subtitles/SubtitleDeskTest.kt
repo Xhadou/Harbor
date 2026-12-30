@@ -19,6 +19,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The player's own pick, and the search by name, against a stand-in. */
 class SubtitleDeskTest {
@@ -43,6 +46,9 @@ class SubtitleDeskTest {
         override fun set(value: String, key: String) { all[key] = value }
     }
 
+    /** The subtitles themselves are held back while it is shut. */
+    private var gate = CountDownLatch(0)
+    private val asked = AtomicInteger()
     private val deck = Deck()
     private val store = Store()
     private val film = SyncFilm("https://h.example/f.mkv", Meta(id = "tt1", type = "series", name = "Show"), "tt1:2:3", 2, 3)
@@ -55,7 +61,7 @@ class SubtitleDeskTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.path.orEmpty()
                 return when {
-                    path.endsWith(".srt") -> MockResponse().setBody(srt)
+                    path.endsWith(".srt") -> { asked.incrementAndGet(); gate.await(20, TimeUnit.SECONDS); MockResponse().setBody(srt) }
                     "/subtitles/" in path -> MockResponse().setBody(
                         """{"subtitles":[{"id":"1","url":"${server.url("/en.srt")}","lang":"eng"},{"id":"2","url":"${server.url("/fr.srt")}","lang":"fre"}]}""",
                     )
@@ -131,5 +137,42 @@ class SubtitleDeskTest {
         assertEquals("Show S02E03", search.state.value.query)
         assertTrue(SubtitleSearch.tooNew("2020-01-10T00:00:00.000Z", now = 1_579_000_000_000L))
         assertTrue(!SubtitleSearch.tooNew("2020-01-01", now = 1_600_000_000_000L))
+    }
+
+    private val following = SyncFilm("https://h.example/g.mkv", film.title, "tt1:2:4", 2, 4)
+
+    /** One picked by itself, one by hand and a second line, all still on their way when the next episode begins. */
+    @Test fun whatComesLateIsNotTheNextFilms() = run { desk ->
+        val shut = CountDownLatch(1)
+        gate = shut
+        desk.begin(film, listOf("en"), SubtitlePrefs())
+        desk.ready()
+        until { asked.get() > 0 }
+        val french = desk.finder.state.value.found.first { it.subtitle.lang.startsWith("fr") }.subtitle
+        desk.use(french)
+        desk.chooseSecond(french)
+        until { asked.get() > 1 }
+        desk.begin(following, listOf("en"), SubtitlePrefs(textOff = true))
+        desk.ready()
+        shut.countDown()
+        until { desk.finder.state.value.searched }
+        delay(300)
+        assertTrue(deck.added.isEmpty())
+        assertEquals(null, desk.second.value)
+        assertTrue(desk.finder.cues.isEmpty() && desk.finder.state.value.files.isEmpty())
+        assertTrue(store.all.isEmpty())
+    }
+
+    @Test fun aNewFilmBeginsWithoutTheLastOnes() = run { desk ->
+        desk.begin(film, listOf("en"), SubtitlePrefs(secondLanguage = "fr"))
+        desk.ready()
+        until { deck.added.isNotEmpty() && desk.second.value != null }
+        desk.choose(null)
+        desk.begin(following, listOf("en"), SubtitlePrefs())
+        assertEquals(null, desk.second.value)
+        assertTrue(desk.finder.state.value.found.isEmpty() && desk.finder.state.value.files.isEmpty())
+        // Off was for the film before: this one gets its own.
+        desk.ready()
+        until { deck.added.size == 2 }
     }
 }

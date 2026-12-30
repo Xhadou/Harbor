@@ -21,6 +21,8 @@ import app.harbor.phone.pages.player.LocalFilmHost
 import app.harbor.phone.pages.start.Gate
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.phone.player.AppFilmHost
+import app.harbor.phone.player.KeptSubtitles
+import app.harbor.phone.player.SubtitleSources
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
 import app.harbor.tv.AddonShelf
@@ -155,7 +157,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     // Search and Library:
     // Sources:
     // Player:
-    val films: AppFilmHost = AppFilmHost(app, all.way)
+    val films: AppFilmHost = AppFilmHost(app, all.way, SubtitleSources(all.subtitles, KeptSubtitles(all.context, profile.syncId)))
     // Downloads:
     // Settings:
 
