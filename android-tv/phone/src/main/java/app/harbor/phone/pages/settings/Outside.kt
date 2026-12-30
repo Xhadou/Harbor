@@ -1,6 +1,7 @@
 package app.harbor.phone.pages.settings
 
 import androidx.compose.runtime.Composable
+import app.harbor.core.base.tr
 import app.harbor.phone.base.LocalApp
 import app.harbor.phone.look.UpdateCard
 import app.harbor.phone.pages.trailers.TrailerSettings
@@ -23,6 +24,22 @@ private fun Account(stop: AccountStop) {
 @Composable internal fun HarborAccountPage() = Account(AccountStop.Harbor)
 @Composable internal fun StremioPage() = Account(AccountStop.Stremio)
 @Composable internal fun AddonsPage() = Account(AccountStop.Addons)
+
+/** The services that keep what was watched, and whether each is connected. */
+@Composable
+internal fun TrackersPage() {
+    val nav = LocalSettingsNav.current
+    val model = LocalApp.current?.mine?.trackers?.settings
+    SetPage(tr("Trackers")) { if (model != null) TrackersList(model) { nav.push(Stop.Page(it)) } }
+}
+
+/** What stands beside the way to them: how many are connected, once one is. */
+@Composable
+internal fun trackersConnected(): String? {
+    val model = LocalApp.current?.mine?.trackers?.settings ?: return null
+    val all = Tracker.entries.filter { model.offers(it) }.map { model.connected(it) } + model.letterboxdConnected() + model.metaConnected()
+    return all.count { it }.takeIf { it > 0 }?.let { tr("{n} of {total} connected", "n" to it, "total" to all.size) }
+}
 
 /** Over one tracker's settings: whose sign-in, and the way to connect (`TrackerPart`, `LetterboxdPart`, `PublicMetaPart` of TrackerConnect.kt). */
 @Composable

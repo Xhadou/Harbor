@@ -18,6 +18,9 @@ import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.lists.FilterButton
+import app.harbor.phone.pages.lists.FilterPart
+import app.harbor.phone.pages.lists.FilterSheet
 import app.harbor.phone.pages.lists.shown
 import app.harbor.tv.Meta
 
@@ -29,20 +32,14 @@ fun CataloguesPage() {
     val kept = desk.catalogues
     var filter by remember { mutableStateOf(CatalogueList.Filter()) }
     var changed by remember { mutableStateOf(0) }
+    var asks by remember { mutableStateOf(false) }
     var arranges by remember { mutableStateOf(false) }
     val list = remember(desk, filter, changed, desk.addons) { kept?.list(desk.addons, filter) }
     val all = list?.all.orEmpty()
     PageFrame(tr("nav.catalogs"), end = {
         if (all.isNotEmpty()) {
             RoundButton("slider.horizontal.3", tr("Customize"), size = 48.dp) { arranges = true }
-            MenuButton({
-                listOf(
-                    MenuItem.Sub(tr("Type"), "square.stack", listOf(MenuItem.Deed(tr("All"), on = filter.type == null) { filter = filter.copy(type = null) }) +
-                        list!!.types.map { t -> MenuItem.Deed(typeName(t), on = filter.type == t) { filter = filter.copy(type = t) } }),
-                    MenuItem.Sub(tr("Addon"), "puzzlepiece.extension", listOf(MenuItem.Deed(tr("All"), on = filter.addon == null) { filter = filter.copy(addon = null) }) +
-                        list.addons.map { a -> MenuItem.Deed(a.name, on = filter.addon == a.name) { filter = filter.copy(addon = a.name) } }),
-                )
-            }, tr("Type"), Modifier.size(48.dp)) { Symbol("line.3.horizontal.decrease", Modifier.align(Alignment.Center)) }
+            FilterButton(filter.type != null || filter.addon != null) { asks = true }
         }
     }) {
         if (all.isNotEmpty()) item("search") { SearchLine(filter.query, tr("Search catalogs")) { filter = filter.copy(query = it) } }
@@ -54,12 +51,16 @@ fun CataloguesPage() {
             else items(shown, { it.key }) { CatalogueShelf(it) }
         }
     }
+    if (list != null) FilterSheet(asks, { asks = false }, listOf(
+        FilterPart(tr("Type"), tr("All"), list.types.map { it to typeName(it) }, filter.type) { filter = filter.copy(type = it) },
+        FilterPart(tr("Addon"), tr("All"), list.addons.map { it.name to it.name }, filter.addon) { filter = filter.copy(addon = it) },
+    ), if (filter.type == null && filter.addon == null) null else ({ filter = filter.copy(type = null, addon = null) }))
     HarborSheet(arranges, { arranges = false }, Detents.Large) {
-        SheetHead(tr("Customize"), { arranges = false })
+        SheetHead(tr("Customize"), { arranges = false }) { WordButton(tr("Done"), strong = true) { arranges = false } }
         if (kept != null && list != null) androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth()) {
             fun line(c: AddonCatalogue) = item(c.key) {
                 val pinned = list.pinned.any { it.key == c.key }
-                val hidden = list.shown.none { s -> s.catalogues.any { it.key == c.key } } && !pinned
+                val hidden = kept.isHidden(c)
                 Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).heightIn(min = 56.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(c.name, color = if (hidden) Theme.inkSubtle else Theme.ink)
@@ -69,7 +70,7 @@ fun CataloguesPage() {
                     MenuButton({
                         val on = kept.pins.sections(c.key)
                         buildList {
-                            add(MenuItem.Deed(if (pinned) tr("Unpin") else tr("Pin to top"), "bookmark") { kept.pin(c); changed++ })
+                            add(MenuItem.Deed(if (pinned) tr("Unpin") else tr("Pin to top"), "pin") { kept.pin(c); changed++ })
                             if (pinned) {
                                 add(MenuItem.Deed(tr("Move up"), "arrow.up") { kept.move(c, -1, list.pinned); changed++ })
                                 add(MenuItem.Deed(tr("Move down"), "arrow.down") { kept.move(c, 1, list.pinned); changed++ })
@@ -77,7 +78,10 @@ fun CataloguesPage() {
                             add(MenuItem.Deed(if (hidden) tr("Show this catalog") else tr("Hide this catalog"), if (hidden) "eye" else "eye.slash") { kept.hide(c); changed++ })
                             add(MenuItem.Sub(tr("Show in"), "plus", PinnedCatalogues.Section.entries.map { s ->
                                 val words = when (s) { PinnedCatalogues.Section.HOME -> tr("Home"); PinnedCatalogues.Section.MOVIES -> tr("Movies"); PinnedCatalogues.Section.SHOWS -> tr("Shows"); PinnedCatalogues.Section.ANIME -> tr("Anime") }
-                                MenuItem.Deed(words, on = s in on) { kept.toggle(c, s); changed++ }
+                                MenuItem.Deed(words, on = s in on) {
+                                    if (!kept.toggle(c, s)) Says.say(tr("You can add up to {count} catalogs. Remove one first.", "count" to PinnedCatalogues.MOST), "exclamationmark.triangle")
+                                    changed++
+                                }
                             }))
                         }
                     }, "${tr("More")}: ${c.name}", Modifier.size(48.dp)) { Symbol("ellipsis", Modifier.align(Alignment.Center)) }

@@ -26,6 +26,7 @@ import app.harbor.phone.pages.lists.filterParts
 import app.harbor.phone.pages.lists.gridItems
 import app.harbor.phone.pages.lists.settled
 import app.harbor.phone.pages.lists.shown
+import app.harbor.tv.Region
 import app.harbor.phone.pages.topRoom
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -73,7 +74,7 @@ fun ServicePage(service: ServiceRef) {
         }
         if (grid != null || waits) gridItems(narrowedKey, grid.takeUnless { waits }, narrowed.takeUnless { waits }, across)
         else item("about") {
-            Text(tr("The most-watched movies and series on {name} right now in {region}.", "name" to service.name, "region" to java.util.Locale("", region).displayCountry),
+            Text(tr("The most-watched movies and series on {name} right now in {region}.", "name" to service.name, "region" to Region.name(region, Words.current.language)),
                 Modifier.padding(horizontal = Theme.inset), Theme.inkMuted, style = Type.subheadline)
         }
         val shown = state?.shown

@@ -6,6 +6,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -152,7 +155,7 @@ internal fun ServiceTile(s: StreamingService, width: Dp) {
     val from = "service|${s.key}"
     Box(
         Modifier.width(width).heightIn(min = 80.dp).press { way.open(Page.Service(ServiceRef(s.key, s.name, s.numbers)), from) }
-            .growsPage(from, Theme.card).clip(Theme.cardShape).background(cssColor(s.tint).copy(alpha = 0.34f)).padding(10.dp),
+            .growsPage(from, Theme.card).clip(Theme.cardShape).background(Brush.verticalGradient(listOf(lerp(cssColor(s.tint), Color.Black, 0.62f), Theme.surface))).padding(10.dp),
         Alignment.Center,
     ) { ServiceMark(s, width = 118.dp) }
 }

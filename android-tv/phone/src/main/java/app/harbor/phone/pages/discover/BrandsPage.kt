@@ -18,7 +18,11 @@ import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.lists.FilterButton
+import app.harbor.phone.pages.lists.FilterPart
+import app.harbor.phone.pages.lists.FilterSheet
 import app.harbor.phone.pages.lists.shown
+import app.harbor.tv.Region
 import app.harbor.tv.Meta
 
 /** Every studio or network there is. */
@@ -29,22 +33,17 @@ fun BrandsPage(kind: Brand.Kind) {
     var all by remember { mutableStateOf(emptyList<Brand>()) }
     var text by remember { mutableStateOf("") }
     var sort by remember { mutableStateOf(Brand.Sort.Popular) }
+    var asks by remember { mutableStateOf(false) }
     var country by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(desk, of) { all = emptyList(); all = desk.lists?.brands(of, all = true).orEmpty() }
     val shown = Brand.sorted(all, sort, country, text)
     fun sortName(s: Brand.Sort) = when (s) {
         Brand.Sort.Popular -> tr("Most popular"); Brand.Sort.Titles -> tr("Most titles"); Brand.Sort.Rated -> tr("Highest rated"); Brand.Sort.Alpha -> tr("A to Z")
     }
-    fun countryName(c: String) = java.util.Locale("", c).displayCountry
+    fun countryName(c: String) = Region.name(c, Words.current.language)
     val across = if (bigText) 1 else 2
     PageFrame(if (of == Brand.Kind.Studio) tr("All studios") else tr("All networks"), spacing = Theme.gap, end = {
-        MenuButton({
-            listOf(
-                MenuItem.Sub(tr("Country"), "globe", listOf(MenuItem.Deed(tr("Any country"), on = country == null) { country = null }) +
-                    Brand.countries(all).map { c -> MenuItem.Deed(countryName(c), on = country == c) { country = c } }),
-                MenuItem.Sub(tr("Sort"), "arrow.up.arrow.down", Brand.Sort.entries.map { s -> MenuItem.Deed(sortName(s), on = sort == s) { sort = s } }),
-            )
-        }, tr("Sort"), Modifier.size(48.dp)) { Symbol("line.3.horizontal.decrease", Modifier.align(Alignment.Center)) }
+        FilterButton(sort != Brand.Sort.Popular || country != null) { asks = true }
     }) {
         item("kind") {
             Segments(listOf(tr("Studios"), tr("Networks")), of.ordinal) { of = Brand.Kind.entries[it]; country = null }
@@ -58,6 +57,10 @@ fun BrandsPage(kind: Brand.Kind) {
             }
         }
     }
+    FilterSheet(asks, { asks = false }, listOf(
+        FilterPart(tr("Country"), tr("Any country"), Brand.countries(all).map { it to countryName(it) }, country) { country = it },
+        FilterPart(tr("Sort"), null, Brand.Sort.entries.map { it.name to sortName(it) }, sort.name) { sort = Brand.Sort.valueOf(it!!) },
+    ), if (sort == Brand.Sort.Popular && country == null) null else ({ sort = Brand.Sort.Popular; country = null }))
 }
 
 @Composable

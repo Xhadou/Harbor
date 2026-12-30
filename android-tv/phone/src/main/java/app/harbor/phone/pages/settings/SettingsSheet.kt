@@ -120,7 +120,7 @@ private fun RootPage(catalog: SettingsCatalog, app: AppModel) {
 
         @Composable fun page(id: String) {
             val p = catalog.page(id) ?: return
-            SetLine(tr(p.label), leading = p.symbol, opens = true) { nav.push(Stop.Page(id)) }
+            SetLine(tr(p.label), now = if (id == "trackers") trackersConnected() else null, leading = p.symbol, opens = true) { nav.push(Stop.Page(id)) }
         }
         @Composable fun group(vararg ids: String) = SetGroup { ids.forEachIndexed { i, id -> if (i > 0) SetBetween(icons = true); page(id) } }
 
@@ -174,6 +174,7 @@ private fun StopPage(catalog: SettingsCatalog, app: AppModel, stop: Stop) {
             "harbor" -> HarborAccountPage()
             "stremio" -> StremioPage()
             "addons" -> AddonsPage()
+            "trackers" -> TrackersPage()
             "storage" -> StoragePage()
             "about" -> AboutPage()
             "home.rows" -> HomeRowsPage()

@@ -124,7 +124,7 @@ class AppTitleDesk(
     constructor(mine: ProfileParts) : this(
         mine.app, mine.profile, mine.scope, mine.all.scope, mine.all.way,
         PhoneStore(File(mine.all.context.filesDir, "titles")), mine.all.lists, { mine.all.addons },
-        downloads = { PhoneDownloads.get(mine.all.context).let { d -> if (d.owner == mine.profile.syncId) Saves(d.center) { d.play?.invoke(it) } else null } },
+        downloads = { PhoneDownloads.get(mine.all.context).let { d -> if (d.owner == mine.profile.syncId) Saves(d.center) { item -> d.play?.invoke(item, false) } else null } },
     ) {
         marked = { mine.cards.marked() }
         collections = mine.browse.sagas

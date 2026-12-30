@@ -4,6 +4,8 @@ import app.harbor.phone.player.FilmAudience.Event
 import app.harbor.phone.player.FilmAudience.Order
 import app.harbor.phone.player.TapSkips.Act
 import app.harbor.phone.player.TapSkips.Side
+import app.harbor.core.subtitles.SubtitleLook
+import app.harbor.phone.pages.player.raise
 import app.harbor.tv.Meta
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -190,6 +192,14 @@ class RulesTest {
 
     @Test fun readAheadFitsThePhone() {
         assertEquals(24 shl 20, readAheadBytes(64)); assertEquals(64 shl 20, readAheadBytes(256)); assertEquals(128 shl 20, readAheadBytes(1024))
+    }
+
+    @Test fun subtitlesStandClearOfTheControls() {
+        val look = SubtitleLook()
+        val own = look.raise(0f)
+        assertTrue(look.raise(0.3f) > 0.3f); assertEquals(0.9f, look.raise(1f), 0f)
+        // Set higher than the controls reach, they stay where they are.
+        assertEquals(own, look.raise(own / 4), 0f)
     }
 
     @Test fun words() {

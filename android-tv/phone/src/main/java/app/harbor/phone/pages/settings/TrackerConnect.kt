@@ -29,6 +29,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
@@ -60,8 +68,6 @@ import app.harbor.tv.Tracker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.text.DateFormat
-import java.util.Date
 
 // The tracker pages of Settings. Each part is a column of cards, for the settings sheet to put on its page.
 
@@ -119,7 +125,7 @@ private val Tracker.wearing: String
 @Composable
 fun TrackersList(model: TrackersModel, open: (String) -> Unit) = Part {
     Card {
-        for (t in Tracker.entries.filter { model.offers(it) }) {
+        for (t in listOf(Tracker.Trakt, Tracker.Simkl, Tracker.AniList, Tracker.Mal).filter { model.offers(it) }) {
             Line(t.label, trailing = if (model.connected(t)) tr("Connected") else null, opens = true) { open("trackers.${t.name.lowercase()}") }
         }
         Line("Letterboxd", trailing = if (model.letterboxdConnected()) tr("Connected") else null, opens = true) { open("trackers.letterboxd") }
@@ -143,7 +149,7 @@ fun TrackerPart(model: TrackersModel, t: Tracker) {
                 val since = model.since(t)
                 Line(
                     model.name(t)?.let { "@$it" } ?: tr("Connected"),
-                    under = since?.let { tr("Authorized {when}", "when" to DateFormat.getDateInstance().format(Date(it))) },
+                    under = since?.let { tr("Authorized {when}", "when" to trackerAge(it)) },
                 )
                 model.name(t)?.let { name -> Line(tr("Open profile"), symbol = "arrow.up.forward") { open(context, t.page(name)) } }
                 model.wearing?.let { w -> Switch(t.wearing, w.wears(t)) { w.wear(t, it); model.touched() } }
@@ -429,8 +435,20 @@ private fun Part(content: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), content = content)
 
 @Composable
-private fun Card(content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxWidth().background(Theme.surface, RoundedCornerShape(Theme.card)), content = content)
+private fun Card(content: @Composable () -> Unit) {
+    val between = remember { mutableStateListOf<Int>() }
+    // A line between each two, whichever of them are there.
+    Layout(content, Modifier.fillMaxWidth().clip(Theme.cardShape).background(Theme.surface).drawBehind {
+        val start = 16.dp.toPx()
+        for (y in between) drawRect(Color.White.copy(alpha = 0.1f), Offset(if (layoutDirection == LayoutDirection.Rtl) 0f else start, y.toFloat()), Size(size.width - start, 1.dp.toPx()))
+    }) { all, c ->
+        val lines = all.map { it.measure(c.copy(minHeight = 0)) }.filter { it.height > 0 }
+        val tops = lines.runningFold(0) { y, l -> y + l.height }
+        val inner = tops.drop(1).dropLast(1)
+        if (between.toList() != inner) { between.clear(); between.addAll(inner) }
+        layout(c.maxWidth, tops.last()) { lines.forEachIndexed { i, l -> l.placeRelative(0, tops[i]) } }
+    }
+}
 
 @Composable
 private fun Head(words: String) = Text(words, Modifier.padding(start = 16.dp, top = 16.dp).semantics { heading() }, color = Theme.inkMuted, style = Type.footnote.semibold)
@@ -455,8 +473,8 @@ private fun Line(
         }
         if (trailing != null) Text(trailing, Modifier.weight(1f, fill = false), color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.End)
         if (busy) Working()
-        if (symbol != null) Symbol(symbol, size = 19.dp, tint = ink)
-        if (opens) Symbol("chevron.forward", size = 17.dp, tint = Theme.inkSubtle)
+        if (symbol != null) Symbol(symbol, size = 16.dp, tint = Theme.inkSubtle)
+        if (opens) Symbol("chevron.forward", size = 18.dp, tint = Theme.inkSubtle)
     }
 }
 

@@ -117,6 +117,7 @@ object Symbols {
         "person.crop.circle.badge.questionmark" to { R.PersonSearch },
         "person.fill" to { R.Person },
         "photo" to { R.Photo },
+        "pin" to { R.PushPin },
         "pip.enter" to { R.PictureInPictureAlt },
         "play" to { R.PlayArrow },
         "play.fill" to { R.PlayArrow },

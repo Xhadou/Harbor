@@ -74,3 +74,16 @@ private fun pictureAt(address: String): ByteArray? = try {
         if (r.code != 200 || from == null || from.request(MOST + 1)) null else from.readByteArray()
     }
 } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+
+/** How long ago a tracker was connected, in days or months. */
+internal fun trackerAge(since: Long, now: Long = System.currentTimeMillis()): String {
+    val days = ((now - since) / 86_400_000).toInt()
+    val months = days / 30
+    return when {
+        days < 1 -> tr("today")
+        days == 1 -> tr("{n} day ago", "n" to 1)
+        days < 30 -> tr("{n} days ago", "n" to days)
+        months == 1 -> tr("{n} month ago", "n" to 1)
+        else -> tr("{n} months ago", "n" to months)
+    }
+}
