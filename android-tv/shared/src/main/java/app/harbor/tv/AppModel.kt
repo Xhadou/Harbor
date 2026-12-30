@@ -720,6 +720,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     fun signInHarbor(username: String, password: String) {
         if (busy) return
+        if (username.isBlank() || password.isEmpty()) { error = tr("Enter your username and password."); return }
         busy = true
         error = null
         viewModelScope.launch {
