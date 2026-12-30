@@ -34,6 +34,7 @@ import app.harbor.core.streams.ParsedStream
 import app.harbor.core.streams.ScoredStream
 import app.harbor.core.streams.SourceSort
 import app.harbor.core.streams.StreamEpisode
+import app.harbor.core.titles.aired
 import app.harbor.phone.base.AutoPick
 import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.base.Way
@@ -153,7 +154,8 @@ class SourceCenter(
         if (r.title.isFilm) return null
         val v = r.episode ?: m?.videos?.firstOrNull { it.id == r.videoId }
         val (season, episode) = v?.let { it.season to it.episode } ?: seasonEpisode(r.title.id, r.videoId) ?: return null
-        return StreamEpisode(season, episode, kitsuStreamId = r.videoId.takeIf(kitsu::matches), videoId = r.videoId)
+        val aired = v?.aired
+        return StreamEpisode(season, episode, imdbSeason = aired?.season, imdbEpisode = aired?.episode, kitsuStreamId = r.videoId.takeIf(kitsu::matches), videoId = r.videoId)
     }
 
     private fun facts(b: SourceBrief, m: Meta?): AskedFacts {

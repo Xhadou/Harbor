@@ -5,14 +5,22 @@ import app.harbor.tv.isoMs
 
 data class SeasonEpisode(val season: Int, val episode: Int)
 
-/** By which other services know it; null for an anime's whose addon doesn't say. */
-val Video.place: SeasonEpisode?
+/**
+ * Where it aired in the show IMDb knows: an anime addon counts each entry from 1, though it may be the show's
+ * fourth season. Null where the addon doesn't say.
+ */
+val Video.aired: SeasonEpisode?
     get() {
         val s = imdbSeason
         val e = imdbEpisode
-        if (s != null && e != null && s >= 0 && e >= 1) return SeasonEpisode(s, e)
-        return if (listOf("kitsu:", "mal:", "anilist:").any(id::startsWith)) null else SeasonEpisode(season, episode)
+        return if (s != null && e != null && s >= 0 && e >= 1) SeasonEpisode(s, e) else null
     }
+
+/** By which other services know it; null for an anime's whose addon doesn't say. */
+val Video.place: SeasonEpisode?
+    get() = aired ?: if (entries.any(id::startsWith)) null else SeasonEpisode(season, episode)
+
+private val entries = listOf("kitsu:", "mal:", "anilist:")
 
 /**
  * The episodes that are out (lib/aired.ts, media-context-actions.ts): seasons from the first, in

@@ -741,7 +741,7 @@ private fun Episodes(model: AppModel, meta: Meta, all: List<Video>, start: Video
             ) {
                 items(list.size, key = { list[it].id }) { i ->
                     val v = list[i]
-                    val progress = lib?.takeIf { holdsPlaceIn(it, meta.id, v.id) }?.progress ?: 0f
+                    val progress = lib?.takeIf { holdsPlaceIn(it, meta.id, v) }?.progress ?: 0f
                     val watched = v.key in model.watchedEpisodes
                     EpisodeTile(v, watched, progress, upNext = v.id == start?.id && !watched, toSeasons.then(if (i == land) Modifier.focusRequester(landing) else Modifier).onFocusChanged { if (it.isFocused) left = i }.holdMenu(model) { episodeMenu(model, meta, v, watched, it) }, onPlay, art = meta.background ?: backdropOf(meta.imdb_id ?: meta.id))
                 }

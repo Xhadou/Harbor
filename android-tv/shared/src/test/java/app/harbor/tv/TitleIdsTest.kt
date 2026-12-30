@@ -46,6 +46,18 @@ class TitleIdsTest {
         assertTrue(holdsPlaceIn(item("kitsu:42", "series", 5, "kitsu:42:8"), "kitsu:42", "kitsu:42:8"))
     }
 
+    @Test fun `a place kept under the show's number is in the entry's episode that aired there`() {
+        val show = item("tt5", "series", 5, "tt5:2:5")
+        val third = Video(id = "kitsu:42:3", season = 1, episode = 3, imdbSeason = 2, imdbEpisode = 5)
+        val fifth = Video(id = "kitsu:42:5", season = 1, episode = 5, imdbSeason = 2, imdbEpisode = 7)
+        assertTrue(holdsPlaceIn(show, "kitsu:42", third))
+        assertFalse(holdsPlaceIn(show, "kitsu:42", fifth))
+        assertFalse(holdsPlaceIn(show, "kitsu:42", third.copy(imdbSeason = null)))
+        assertEquals(third, episodeOf(show, listOf(fifth, third)))
+        // Two entries' own numbers say nothing of each other.
+        assertFalse(holdsPlaceIn(item("kitsu:41", "series", 5, "kitsu:41:2:5"), "kitsu:42", third))
+    }
+
     @Test fun `a TMDB id gives way to the IMDb one, another catalog's stays`() {
         assertEquals("tt1", playId("tmdb:movie:7", "tt1"))
         assertEquals("tt5", playId("tmdb:tv:7", "tt5:2:8"))

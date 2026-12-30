@@ -47,6 +47,7 @@ import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.downloads.DownloadSource
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
+import app.harbor.tv.addonBase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -59,6 +60,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -368,6 +370,37 @@ class SourcesTest {
             e.search()
             assertEquals(listOf(url), e.rows.map { it.source.stream.url })
         }
+    }
+
+    /** What follows the "?" can be the addon's sign-in: it is part of the address, and of whose title it is. */
+    @Test fun anAddonWithASignInInItsAddressIsKnownByItsTitlesAndAskedRight() = run {
+        fun installed(prefix: String) = Json.parseToJsonElement("""{"transportUrl":"https://own.example/manifest.json?key=k","manifest":{"id":"org.own","name":"Own","types":["movie"],"resources":[{"name":"stream","types":["movie"],"idPrefixes":["$prefix"]}]}}""")
+        val own = Addon.of(installed("own:"))!!
+        assertEquals("the title's page and the picker name it alike", Addon.origin(addonBase("https://own.example/manifest.json?key=k")), own.origin)
+        val stream = AddonStream("", "", name = "HD", url = "https://example.com/own.mkv")
+        val listed = Meta(id = "own:9", type = "movie", name = "Something else", released = "2020-01-01", origin = Addon.origin(addonBase("https://own.example/manifest.json?key=k")))
+        var details = listed.copy(videos = listOf(Video(id = "own:9", streams = listOf(stream))))
+        val web = Web { """{"streams":[${file(1)}]}""" }
+        val host = object : Host(listOf(own)) { override suspend fun meta(title: Meta): Meta? = details }
+        val f = SourceFinder(SourcesRequest(listed, listed.id), SourceCenter(host, this, web))
+        f.search()
+        assertEquals(listOf("https://example.com/own.mkv" to "Own"), f.rows.map { it.source.stream.url to it.addonName })
+        details = listed
+        SourceFinder(SourcesRequest(listed, listed.id), SourceCenter(host, this, web)).search()
+        assertEquals(listOf("https://own.example/stream/movie/own:9.json?key=k"), web.sent.filter { "/stream/" in it }.map { it.replace("%3A", ":") })
+    }
+
+    /** An anime addon counts its entry from 1, though it may be the show's second season. */
+    @Test fun anEntrysEpisodeIsAskedForWhereItAired() = run {
+        val web = Web { """{"streams":[${file(1)}]}""" }
+        val addon = Addon("https://any.example", "any", listOf(Addon.Resource("stream", listOf("series"), listOf("tt"))), "any")
+        val v = Video(id = "kitsu:7:3", season = 1, episode = 3, imdbSeason = 2, imdbEpisode = 5)
+        val entry = Meta(id = "kitsu:7", type = "series", name = "Entry", imdb_id = "tt9", videos = listOf(v))
+        val host = object : Host(listOf(addon)) { override suspend fun meta(title: Meta): Meta? = entry }
+        SourceFinder(SourcesRequest(entry, v.id, v), SourceCenter(host, this, web)).search()
+        val asked = web.sent.filter { "/stream/" in it }.map { it.replace("%3A", ":") }
+        assertTrue("$asked", asked.any { "tt9:2:5" in it })
+        assertFalse("$asked", asked.any { "tt9:1:3" in it })
     }
 
     /** Straight after a film its page still goes: a sheet that came up then filled the screen. */

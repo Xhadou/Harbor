@@ -3,7 +3,6 @@ package app.harbor.core.titles
 import app.harbor.core.base.tr
 import app.harbor.core.library.PageModel
 import app.harbor.core.library.WatchingDesk
-import app.harbor.tv.Anime
 import app.harbor.tv.Video
 import app.harbor.tv.isoMs
 import java.time.LocalDate
@@ -78,6 +77,24 @@ class EpisodesModel(
     private val imdb: String?
         get() = title.state.value.meta.let { it.imdb_id ?: it.id }.takeIf { it.startsWith("tt") }?.substringBefore(':')
 
+    private var known: List<Video>? = null
+    private var places = emptyMap<SeasonEpisode, Video>()
+    private var entry = false
+
+    /** Goes through the title's episodes once, however often they are asked for. */
+    private fun look() {
+        val all = title.state.value.meta.videos
+        if (all === known) return
+        entry = all.any { it.aired != null || it.place == null }
+        places = all.asReversed().mapNotNull { v -> v.place?.let { it to v } }.toMap()
+        known = all
+    }
+
+    /** An anime addon's entry: a part of a show, or all of it as one season. */
+    private val isEntry: Boolean get() { look(); return entry }
+    /** The episodes by where they aired. */
+    private val placed: Map<SeasonEpisode, Video> get() { look(); return places }
+
     /** What TheTVDB and TMDB have of the show beyond its seasons, once its details are there. */
     fun open() {
         if (opened) return
@@ -85,8 +102,6 @@ class EpisodesModel(
         scope.launch {
             val m = title.state.first { it.arrived }.meta
             if (choices.hides) set { copy(hidden = choices.hidden(m.id)) }
-            // An anime addon's entry is a part of a show, and doesn't say which.
-            if (Anime.entryOf(m.id) != null) return@launch
             val id = attempt { show() }
             val remote = imdb ?: id
             if (remote != null) {
@@ -104,17 +119,21 @@ class EpisodesModel(
         set { copy(kind = kind) }
         if (tvdb == null || kind == null) { set { copy(order = null, ordered = null) }; return }
         val language = Tvdb.language(choices.language)
-        val found = attempt { tvdb.order(remote, kind, language) }
+        val all = attempt { tvdb.order(remote, kind, language) }
+        val found = all?.let(::own)
         if (mine != turn) return
         set { copy(order = found, ordered = found?.let(::beginning)) }
-        if (found == null || found.named) return
-        val named = attempt { tvdb.named(found, remote, language) } ?: return
-        if (mine == turn) set { copy(order = named) }
+        if (all == null || found == null || all.named) return
+        val named = attempt { tvdb.named(all, remote, language) } ?: return
+        if (mine == turn) set { copy(order = own(named)) }
     }
+
+    /** Of an entry's show, only what the entry has. */
+    private fun own(o: TvdbOrder): TvdbOrder? = if (isEntry) o.of(title.state.value.meta.videos, tr("Extras")) else o
 
     /** The season of an order that has the episode the page stands on. */
     private fun beginning(o: TvdbOrder): Int? {
-        val at = title.state.value.opening?.episode
+        val at = title.state.value.opening?.episode?.place
         return (o.seasons.firstOrNull { s -> at != null && s.episodes.any { it.season == at.season && it.episode == at.episode } } ?: o.seasons.firstOrNull())?.number
     }
 
@@ -132,8 +151,13 @@ class EpisodesModel(
         set { (if (on) hidden + v.key else hidden - v.key).let { copy(hidden = it, showsHidden = showsHidden && it.isNotEmpty()) } }
     }
 
-    /** A season's words and scores, once it is looked at. */
-    fun need(season: Int) {
+    /** An episode's words and scores, once it is looked at: with those of its season. */
+    fun need(v: Video) { v.place?.let { ask(it.season) } }
+
+    /** Those of the addon's season. An entry's episodes say themselves where they aired. */
+    fun need(season: Int) { if (!isEntry) ask(season) }
+
+    private fun ask(season: Int) {
         val book = book ?: return
         if (!asked.add(season)) return
         scope.launch {
@@ -148,8 +172,9 @@ class EpisodesModel(
     }
 
     private fun item(v: Video, over: EpisodeNote? = null, counted: Int? = null): EpisodeItem {
-        val note = now.notes[v.season]?.get(v.episode)
-        val score = now.scores[v.key]
+        val at = v.place
+        val note = at?.let { now.notes[it.season]?.get(it.episode) }
+        val score = at?.let { now.scores["${it.season}:${it.episode}"] }
         val shown = v.noted(note).noted(over).copy(thumbnail = note?.still ?: v.thumbnail ?: over?.still)
         return EpisodeItem(shown, EpisodeNote(runtime = over?.runtime ?: note?.runtime), score ?: note?.vote, imdb = score != null, counted = counted)
     }
@@ -161,12 +186,13 @@ class EpisodesModel(
         if (q.isNotEmpty()) return t.meta.videos.map(::item).filter { (v) ->
             v.season > 0 && (q in v.label.lowercase() || q in v.overview.orEmpty().lowercase() || q in "${v.episode}" || q in "s${v.season}e${v.episode}")
         }.distinctBy { it.video.id }.sortedWith(compareBy({ it.video.season }, { it.video.episode }))
-        val listed by lazy { t.meta.videos.associateBy { it.key } }
-        fun video(season: Int, episode: Int) = listed["$season:$episode"] ?: Video(id = "${imdb ?: t.meta.id}:$season:$episode", season = season, episode = episode)
+        fun video(season: Int, episode: Int) = placed[SeasonEpisode(season, episode)] ?: Video(id = "${imdb ?: t.meta.id}:$season:$episode", season = season, episode = episode)
         val arc = now.arcNow
         val part = now.seasonNow
         val list = when {
             arc != null -> arc.episodes.map { item(video(it.season, it.episode)) }
+            // What TheTVDB hasn't got stands under the addon's own numbers.
+            part?.number == TvdbOrder.REST -> t.meta.videos.associateBy { it.key }.let { all -> part.episodes.mapNotNull { e -> all["${e.season}:${e.episode}"]?.let { item(it) } } }
             part != null -> part.episodes.map { item(video(it.season, it.episode), it.note, it.absolute.takeIf { now.order?.kind?.isOneCount == true }) }
             else -> t.episodes.map { item(it) }.let { if (now.newestFirst) it.reversed() else it }
         }
@@ -198,7 +224,7 @@ class EpisodesModel(
         val by = t.meta.videos.groupBy { it.season }
         return t.seasons.map { n ->
             val all = by[n].orEmpty()
-            val (name, pill) = named(n, now.names[n])
+            val (name, pill) = named(n, if (isEntry) null else now.names[n])
             val year = all.mapNotNull { it.released }.minOrNull()?.take(4)
             EpisodeGroup(
                 EpisodeGroup.Key.Season(n), name, pill, listOfNotNull(count(all.size), year).joinToString(" · "),
@@ -220,7 +246,7 @@ class EpisodesModel(
             is EpisodeGroup.Key.Arc -> set { copy(arc = key.id) }
             is EpisodeGroup.Key.Ordered -> {
                 set { copy(ordered = key.number) }
-                if (key.number in title.state.value.seasons && now.order?.kind == TvdbOrder.Kind.aired) title.pick(key.number)
+                if (!isEntry && key.number in title.state.value.seasons && now.order?.kind == TvdbOrder.Kind.aired) title.pick(key.number)
             }
         }
     }
