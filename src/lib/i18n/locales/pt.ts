@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./pt/settings-refinements";
 import watching from "./pt/watching";
+import genreRails from "./pt/genre-rails";
 import updateChannel from "./pt/update-channel";
 import coverage from "./pt/coverage";
 import subtitles from "./pt/subtitles";
@@ -137,6 +138,7 @@ const pt: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...watching,
+  ...genreRails,
 };
 
 export default pt;

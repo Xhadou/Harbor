@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./it/settings-refinements";
 import watching from "./it/watching";
+import genreRails from "./it/genre-rails";
 import catalog01 from "./it/catalog-01";
 import catalog02 from "./it/catalog-02";
 import catalog03 from "./it/catalog-03";
@@ -90,6 +91,7 @@ const it: Record<string, string> = {
   ...liveWeb,
   ...newStrings,
   ...watching,
+  ...genreRails,
 };
 
 export default it;

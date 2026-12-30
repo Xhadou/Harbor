@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./de/settings-refinements";
 import watching from "./de/watching";
+import genreRails from "./de/genre-rails";
 import sweep from "./de/sweep";
 import used from "./de/used";
 import newStrings from "./de/new-strings";
@@ -134,6 +135,7 @@ const de: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...watching,
+  ...genreRails,
 };
 
 export default de;

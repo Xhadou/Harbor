@@ -18,6 +18,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ar/settings-refinements";
 import watching from "./ar/watching";
+import genreRails from "./ar/genre-rails";
 import uiFallback from "./ui-fallback";
 import updateChannel from "./ar/update-channel";
 import coverage from "./ar/coverage";
@@ -139,6 +140,7 @@ const ar: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...watching,
+  ...genreRails,
 };
 
 export default ar;
