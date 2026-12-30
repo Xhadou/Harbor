@@ -370,8 +370,10 @@ class S(BaseHTTPRequestHandler):
             L=[jik(i) for i in sorted(range(2001,2017),key=lambda i:H(p+u.query.split('page')[0],i)) if not q.get('q') or q['q'].lower() in ANIME[i-2001][0].lower()]
             return self.out(dict(data=L[:int(q.get('limit','25'))] if q.get('page','1')=='1' else [],pagination=dict(has_next_page=False)))
         if h=='relations.yuna.moe':
-            i=anime_of(q.get('source'),int(q['id'])) if 'source' in q else (lambda t:t and t['i'])(by_tt(q.get('id','')) if '/imdb' in p else TV.get(int(q.get('id','0') if q.get('id','0').isdigit() else 0)))
-            if not i or i not in TV or i<2001: return self.out([] if '/v2' in p else {})
+            # As the real one: whatever a GET asks of /api/ids, it is told about the same show.
+            if p=='/api/ids' and self.command!='POST': return self.out(ids_of(2001))
+            i=anime_of(*next(iter(b.items()),(None,0))) if p=='/api/ids' else (lambda t:t and t['i'])(by_tt(q.get('id','')) if '/imdb' in p else TV.get(int(q.get('id','0') if q.get('id','0').isdigit() else 0)))
+            if not i or i not in TV or i<2001: return self.out([] if '/v2' in p else None)
             return self.out([ids_of(i)] if '/v2' in p else ids_of(i))
         if h=='api.ani.zip':
             k,v=next(iter(q.items())); t=by_tt(v) if k=='imdb_id' else TV.get(int(v)) if k=='themoviedb_id' else TV.get(anime_of(k[:-3],int(v)) or 0)

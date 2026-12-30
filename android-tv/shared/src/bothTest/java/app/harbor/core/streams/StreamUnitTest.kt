@@ -20,6 +20,15 @@ private fun addon(json: String): AddonStream =
 private fun release(title: String, url: String = "https://example.invalid/video.m3u8", size: Double = 2 * GB): ParsedStream =
     StreamParser.parse(AddonStream("fixture", "Fixture", title = title, url = url, behaviorHints = AddonStream.BehaviorHints(videoSize = size)))
 
+class StreamLanguageTest {
+    @Test fun theWordManIsNoLanguage() {
+        for (name in listOf("Spider-Man.Brand.New.Day.2026.2160p.WEB-DL.DDP5.1.Atmos-FLUX.mkv", "Iron Man 3 2013 1080p BluRay x264", "SPIDER-MAN.NO.WAY.HOME.2021.1080p.WEB-DL"))
+            assertFalse(name, "Chinese" in StreamLanguages.parse(Hay(name)))
+    }
+
+    @Test fun mandarinIsStillChinese() = assertTrue("Chinese" in StreamLanguages.parse(Hay("Hero 2002 1080p BluRay MANDARIN x264")))
+}
+
 class TransportClassificationTest {
     @Test fun aRawTorrentWithAFallbackUrlStaysP2p() {
         assertTrue(StreamCached.isP2p(addon("""{"infoHash":"$hash","url":"https://addon.example/resolve","name":"Torrentio"}"""), emptyMap()))

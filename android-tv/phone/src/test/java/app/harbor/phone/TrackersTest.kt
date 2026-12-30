@@ -145,7 +145,7 @@ class TrackersTest {
     @Test fun `a title's menu ends with the trackers that are connected`() {
         val mine = trackers()
         val desk = AppTitleDesk(
-            app, me, scope(), scope(), Way(), PhoneStore(Files.createTempDirectory("titles").toFile()), null, { emptyList() }, TitleWeb(Net::get) { HttpReply(404, "") },
+            app, me, scope(), scope(), Way(), PhoneStore(Files.createTempDirectory("titles").toFile()), null, { emptyList() }, TitleWeb(Net::get) { r -> answer(r.url).let { (code, said) -> HttpReply(code, said) } },
         ).apply { opened = mine::follow; elsewhere = mine::items }
         val model = desk.title(scope(), Meta(id = "kitsu:42", type = "series", name = "Anime"), null)
         runBlocking { model.load() }

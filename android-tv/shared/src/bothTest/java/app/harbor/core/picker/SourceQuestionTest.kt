@@ -137,7 +137,7 @@ class SourceQuestionTest {
             when {
                 "imdb_id=tt1" in u -> HTTPResponse(200, """{"mappings":{"kitsu_id":10,"anidb_id":100,"thetvdb_id":500,"imdb_id":"tt1"},"episodes":{"1":{"seasonNumber":1,"episodeNumber":1}}}""")
                 "kitsu_id=20" in u -> HTTPResponse(200, """{"mappings":{"kitsu_id":20},"episodes":{"1":{"seasonNumber":2,"episodeNumber":1},"2":{"seasonNumber":2,"episodeNumber":2}}}""")
-                "source=anidb&id=200" in u -> HTTPResponse(200, """{"kitsu":20}""")
+                "relations.yuna.moe" in u -> HTTPResponse(200, """{"kitsu":20,"anidb":200}""")
                 u.endsWith(".xml") -> HTTPResponse(
                     200, """<anime anidbid="100" tvdbid="500" defaulttvdbseason="1" imdbid="tt1"><name>a</name></anime><anime anidbid="200" tvdbid="500" defaulttvdbseason="2" imdbid=""></anime>""",
                 )
@@ -196,7 +196,8 @@ class SourceQuestionTest {
         val http = StubHTTP { r ->
             when {
                 r.url.endsWith("/anime/7") -> HTTPResponse(200, """{"data":{"attributes":{"titles":{"en":"Attack","en_jp":"Shingeki","ja_jp":"進撃"},"canonicalTitle":"attack","abbreviatedTitles":["AoT"]}}}""")
-                "source=myanimelist&id=16498" in r.url -> HTTPResponse(200, """{"kitsu":7}""")
+                // Whatever it is asked, the answer is about one show.
+                "relations.yuna.moe" in r.url -> HTTPResponse(200, """{"kitsu":7,"myanimelist":16498}""")
                 "kitsu_id=7" in r.url -> HTTPResponse(200, """{"mappings":{"imdb_id":"tt2"},"episodes":{"3":{"seasonNumber":1,"episodeNumber":3}}}""")
                 "filter%5Btext%5D=New%20Show" in r.url -> HTTPResponse(200, """{"data":[{"id":"5","attributes":{"subtype":"movie","titles":{"en":"New Show"}}},{"id":"6","attributes":{"subtype":"TV","canonicalTitle":"Néw show!"}}]}""")
                 else -> HTTPResponse(404, "")

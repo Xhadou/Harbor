@@ -23,7 +23,7 @@ class SkipFinderTest {
             "kitsu_id=44" in u -> HTTPResponse(200, """{"mappings":{"kitsu_id":44,"imdb_id":"tt9","type":"OVA"},"episodes":{}}""")
             "kitsu_id=45" in u -> throw Unreachable()
             "imdb_id=tt9" in u -> HTTPResponse(200, """{"mappings":{"kitsu_id":41,"imdb_id":"tt9"},"episodes":{"1":{"seasonNumber":1,"episodeNumber":1},"5":{"seasonNumber":1,"episodeNumber":5},"6":{"seasonNumber":1,"episodeNumber":6}}}""")
-            "source=myanimelist&id=7" in u -> HTTPResponse(200, """{"kitsu":42}""")
+            r.post == """{"myanimelist":7}""" -> HTTPResponse(200, """{"kitsu":42,"myanimelist":7}""")
             else -> HTTPResponse(404, "")
         }
     }

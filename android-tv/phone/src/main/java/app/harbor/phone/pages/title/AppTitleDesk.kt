@@ -180,7 +180,7 @@ class AppTitleDesk(
         val tmdb = TmdbAsk(tmdbKey.orEmpty(), web.fetch)
         val fanart = fanartKey?.let { Fanart(it, web.send) }
         val gate = KidsGate(tmdbKey, viewer, fetch = web.fetch)
-        val ids = OtherIds(tmdbKey, web.fetch)
+        val ids = OtherIds(tmdbKey, web.fetch, web.send)
         val sagas = Sagas(TmdbBrowse(tmdbKey, options, fetch = web.browse), viewer.isKid, gate::allowed)
         val titles = TitleBook(tmdb, options.language, options.region.ifEmpty { "US" })
         val episodes = EpisodeBook(tmdb, app.harborService, options.language, options.translateTitles, options.translateOverviews, web.fetch)
@@ -373,7 +373,7 @@ class AppTitleDesk(
     /** The numbers a title goes by at the trackers. TMDB is asked first whether it is an anime. */
     private suspend fun tracked(m: Meta): TrackedIds {
         facts(m)
-        return mine { trackedIds(m, animeIds(m, knownAnime(m), web.fetch)) }
+        return mine { trackedIds(m, animeIds(m, knownAnime(m), web.fetch, web.send)) }
     }
 
     override suspend fun talkElsewhere(scope: CoroutineScope, title: Meta): List<ElsewhereTalk> = when {

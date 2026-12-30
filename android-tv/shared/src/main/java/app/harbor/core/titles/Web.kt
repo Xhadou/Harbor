@@ -16,6 +16,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
 
 data class HttpAsk(val method: String, val url: String, val headers: Map<String, String> = emptyMap(), val body: String? = null)
 
@@ -43,6 +44,10 @@ internal fun sending(client: () -> OkHttpClient): Send = { a ->
 }
 
 val netSend: Send = sending { Net.client }
+
+/** A JSON body's answer; throws where there is none. */
+internal suspend fun Send.post(url: String, json: String): String =
+    this(HttpAsk("POST", url, mapOf("Accept" to "application/json"), json))?.takeIf { it.ok }?.body ?: throw IOException("no answer")
 
 /** What a title's parts keep between runs. */
 interface TitleStore {

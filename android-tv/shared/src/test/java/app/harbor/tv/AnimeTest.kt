@@ -10,7 +10,8 @@ class AnimeTest {
         val body = """{"anidb":9541,"anilist":16498,"myanimelist":16498,"kitsu":7442}"""
         assertEquals("16498", Anime.armAnswer(body, "kitsu", 7442)?.get("anilist").toString())
         assertEquals(null, Anime.armAnswer("null", "kitsu", 7442))
-        assertEquals(true, runCatching { Anime.armAnswer(body, "kitsu", 1) }.isFailure)
+        assertEquals(true, runCatching { Anime.armAnswer(body, "kitsu", 1) }.exceptionOrNull() is java.io.IOException)
+        assertEquals(true, runCatching { Anime.armAnswer("<html>", "kitsu", 1) }.exceptionOrNull() is java.io.IOException)
     }
 
     @Test fun franchiseKeys() {

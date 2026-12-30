@@ -9,6 +9,7 @@ import app.harbor.core.titles.SeasonEpisode
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -57,7 +58,7 @@ class AnimeEntriesTest {
     /** `pages` by what is asked of ani.zip, `sequels` by AniList's numbers; what is in neither isn't known there, `broken` can't be reached. */
     private fun played(
         pages: Map<String, String>, sequels: Map<Int, List<Int>>, ids: List<String>, at: Pair<Int, Int>?, film: Boolean = false, videoId: String = ids[0], broken: String? = null,
-        aired: Pair<Int, Int>? = null,
+        aired: Pair<Int, Int>? = null, arm: String? = null,
     ): AnimeAt? = runBlocking {
         val entries = AnimeEntries { r ->
             val url = r.url.toString()
@@ -69,6 +70,7 @@ class AnimeEntriesTest {
                     val edges = sequels[n].orEmpty().withIndex().joinToString(",") { (i, id) -> """{"relationType":"SEQUEL","node":{"id":$id,"format":"TV","seasonYear":${2014 + i}}}""" }
                     200 to """{"data":{"Media":{"relations":{"edges":[$edges]}}}}"""
                 }
+                arm != null && url == "https://relations.yuna.moe/api/ids" && r.method == "POST" -> 200 to arm
                 else -> 404 to "{}"
             }
         }
@@ -114,7 +116,6 @@ class AnimeEntriesTest {
         assertNull("an extra", played(seasons, line, listOf("tt1"), 0 to 2))
         assertNull("no number", played(seasons, line, listOf("tt1"), null))
         assertNull("past the first season's end", played(seasons, line, listOf("tt1"), 1 to 26))
-        assertNull("past the second's", played(seasons, line, listOf("tt1"), 2 to 13))
         assertNull("a season nobody has", played(seasons, line, listOf("tt1"), 5 to 1))
         assertNull("not an anime", played(seasons, line, listOf("tt9"), 1 to 1))
         assertNull("the sequel's page out of reach", played(seasons, line, listOf("tt1"), 2 to 3, broken = "anilist_id=2"))
@@ -128,7 +129,9 @@ class AnimeEntriesTest {
         assertEquals(20 to 3, mal(played(seasons, line, listOf("tt1"), 1 to 28, aired = 2 to 3)))
         assertEquals(20 to 3, mal(played(seasons, line, listOf("tt1"), 2 to 3, aired = 2 to 3)))
         assertNull("its own number is another episode's", played(seasons, line, listOf("tt1"), 1 to 3, aired = 2 to 3))
-        assertNull("nobody has it where it aired", played(seasons, line, listOf("tt1"), 2 to 3, aired = 2 to 13))
+        assertNull("not yet listed where it aired, and its own number is another episode's", played(seasons, line, listOf("tt1"), 2 to 3, aired = 2 to 13))
+        assertNull("nobody has it where it aired", played(seasons, line, listOf("tt1"), 2 to 3, aired = 5 to 1))
+        assertEquals("where its own number would only be guessed at", 20 to 3, mal(played(seasons, line, listOf("tt1"), 3 to 40, aired = 2 to 3)))
         assertNull("aired as an extra", played(seasons, line, listOf("tt1"), 1 to 3, aired = 0 to 3))
         assertEquals("an entry counts for itself", 20 to 5, mal(played(seasons, line, listOf("anilist:2"), 1 to 5, videoId = "anilist:2:5", aired = 1 to 1)))
     }
@@ -144,16 +147,73 @@ class AnimeEntriesTest {
         assertEquals(2 to 4, played(seasons - "anilist_id=2", line, listOf("tt1"), 2 to 4)?.let { it.ids.aniList to it.episode })
     }
 
+    @Test fun anEpisodeJustOutIsCountedOnFromItsSeasonsLastEntry() {
+        assertEquals(20 to 13, mal(played(seasons, line, listOf("tt1"), 2 to 13)))
+        assertEquals(40 to 11, mal(played(seasons, line, listOf("tt1"), 3 to 23)))
+    }
+
+    @Test fun theNumbersAPageLacksAreTakenOnlyFromAnAnswerAboutTheSameShow() {
+        val lacking = mapOf("kitsu_id=7" to """{"mappings":{"kitsu_id":7,"mal_id":70}}""")
+        fun ids(arm: String) = played(lacking, emptyMap(), listOf("kitsu:7"), 1 to 5, videoId = "kitsu:7:5", arm = arm)
+        assertEquals(AnimeAt(AnimeEntryIds(7, 77, 70), 5), ids("""{"kitsu":7,"anilist":77,"myanimelist":71}"""))
+        assertEquals(AnimeAt(AnimeEntryIds(7, null, 70), 5), ids("""{"kitsu":11200,"anilist":21264,"myanimelist":31223}"""))
+        assertEquals(AnimeAt(AnimeEntryIds(7, null, 70), 5), ids("null"))
+    }
+
+    // What the walk through a show's entries does when it can't see all of them (AnimeChainTests).
+
+    /** Attack on Titan of the golden file: its third and fourth seasons are two entries each, 146 isn't listed yet. */
+    private fun titan(down: Int? = null, gap: Boolean = false): AnimeEntries {
+        val pages = Fixtures.json("anime-entries").obj!!["pages"].obj!!
+        return AnimeEntries { r ->
+            val url = r.url.toString()
+            when {
+                "graphql.anilist.co" in url -> {
+                    val first = "\"id\":140" in Buffer().also { r.body!!.writeTo(it) }.readUtf8()
+                    val edges = if (first) (141..146).joinToString(",") { """{"relationType":"SEQUEL","node":{"id":$it,"format":"TV","seasonYear":${2000 + it}}}""" } else ""
+                    if (gap && !first) 503 to "" else 200 to """{"data":{"Media":{"relations":{"edges":[$edges]}}}}"""
+                }
+                "imdb_id=" in url -> 200 to pages["40"].toString()
+                down != null && "anilist_id=$down" in url -> 503 to ""
+                else -> pages["${(url.substringAfterLast('=').toIntOrNull() ?: 0) - 100}"]?.let { 200 to it.toString() } ?: (404 to "{}")
+            }
+        }
+    }
+    private suspend fun AnimeEntries.at(s: Int, e: Int) = at(listOf("tt1"), "tt1:$s:$e", SeasonEpisode(s, e), film = false)
+
+    @Test fun aPageOutOfReachIsNoReasonToGuess() = runBlocking {
+        val e = titan(down = 144)
+        assertNull(e.at(4, 1))
+        assertNull(e.at(5, 1))
+        // What is found is certain all the same.
+        assertEquals(245, e.at(4, 17)?.ids?.mal)
+    }
+
+    @Test fun aChainWithGapsOnlyFinds() = runBlocking {
+        val e = titan(gap = true)
+        assertEquals(244, e.at(4, 1)?.ids?.mal)
+        assertNull(e.at(5, 1))
+    }
+
+    @Test fun aSeasonOfTwoEntriesIsTickedByEach() = runBlocking {
+        assertEquals(listOf(242 to 12, 243 to 1, 244 to 1), titan().furthest(listOf("tt1"), listOf(video(3, 12), video(3, 13), video(4, 1))).map { it.ids.mal to it.episode })
+    }
+
+    @Test fun whatHasNoYearYetComesLast() = runBlocking {
+        fun node(id: Int, year: Int?) = """{"relationType":"SEQUEL","node":{"id":$id,"format":"TV","seasonYear":$year}}"""
+        val edges = mapOf(1 to node(5, null) + "," + node(2, 2020), 2 to node(3, 2021))
+        fun ask(id: Int) = Json.parseToJsonElement("""{"relations":{"edges":[${edges[id].orEmpty()}]}}""").obj
+        assertEquals(AnimeChain(listOf(2, 3, 5)), AnimeSequels.after(1) { ask(it) })
+        assertEquals(AnimeChain(listOf(2, 5), whole = false), AnimeSequels.after(1) { if (it == 2) null else ask(it) })
+    }
+
     @Test fun aTitleOfTheAnimeSitesIsItsOwnEntry() {
         assertEquals(20 to 5, mal(played(seasons, line, listOf("anilist:2"), 1 to 5, videoId = "anilist:2:5")))
         assertEquals(20 to 1, mal(played(seasons, line, listOf("anilist:2"), null, film = true)))
         assertNull(played(seasons, line, listOf("anilist:2"), null))
     }
 
-    /**
-     * The Mac's answers, but where it counts on in an entry that is known not to have the episode, and where the
-     * episode's own number leads elsewhere than where it aired.
-     */
+    /** The Mac's answers, but where the episode's own number leads elsewhere than where it aired. */
     @Test fun theMacsAnswers() {
         val f = Fixtures.json("anime-entries").obj!!
         val pages = f["pages"].obj!!
@@ -166,9 +226,9 @@ class AnimeEntriesTest {
             val base = a.path("base").looseInt
             val got = played(byAniList + ("imdb_id=tt1" to pages["$base"].toString()), sequels, listOf("tt1"), s to e, videoId = "tt1:$s:$e", aired = aired)
             val want = a.path("entry", "id").content?.let { it to a.path("entry", "episode").looseInt }
-            assertEquals("$a", want.takeUnless { base == 1 && s == 2 && e == 40 || aired != null }, got?.let { (it.ids.kitsu?.let { k -> "kitsu:$k" } ?: "anilist:${it.ids.aniList}") to it.episode })
+            assertEquals("$a", want.takeUnless { base == 1 && aired != null }, got?.let { (it.ids.kitsu?.let { k -> "kitsu:$k" } ?: "anilist:${it.ids.aniList}") to it.episode })
             asked++
         }
-        assertEquals(22, asked)
+        assertEquals(33, asked)
     }
 }
