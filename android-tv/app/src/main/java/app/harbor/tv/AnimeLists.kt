@@ -365,7 +365,7 @@ class AnimeLists(private val prefs: SharedPreferences, private val trackers: Tra
     /** MyAnimeList's and AniList's ids for a Kitsu entry: ARM first, as the Mac asks, then Kitsu's own mappings. */
     private suspend fun ids(kitsu: Long): Pair<Long?, Long?> {
         ids[kitsu]?.let { return it }
-        val arm = runCatching { Parser.parseToJsonElement(Net.get("https://relations.yuna.moe/api/ids?source=kitsu&id=$kitsu")).jsonObject }.getOrNull()
+        val arm = runCatching { Anime.arm("kitsu", kitsu) }.getOrNull()
         var mal = arm?.num("myanimelist") ?: arm?.num("mal")
         var anilist = arm?.num("anilist")
         if (mal == null || anilist == null) {

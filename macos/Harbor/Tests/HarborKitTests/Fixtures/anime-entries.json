@@ -382,6 +382,583 @@
     "mal_id": 230
    },
    "episodes": {}
+  },
+  "40": {
+   "mappings": {
+    "kitsu_id": 40,
+    "anilist_id": 140,
+    "mal_id": 240
+   },
+   "episodes": {
+    "1": {
+     "seasonNumber": 1,
+     "episodeNumber": 1
+    },
+    "2": {
+     "seasonNumber": 1,
+     "episodeNumber": 2
+    },
+    "3": {
+     "seasonNumber": 1,
+     "episodeNumber": 3
+    },
+    "4": {
+     "seasonNumber": 1,
+     "episodeNumber": 4
+    },
+    "5": {
+     "seasonNumber": 1,
+     "episodeNumber": 5
+    },
+    "6": {
+     "seasonNumber": 1,
+     "episodeNumber": 6
+    },
+    "7": {
+     "seasonNumber": 1,
+     "episodeNumber": 7
+    },
+    "8": {
+     "seasonNumber": 1,
+     "episodeNumber": 8
+    },
+    "9": {
+     "seasonNumber": 1,
+     "episodeNumber": 9
+    },
+    "10": {
+     "seasonNumber": 1,
+     "episodeNumber": 10
+    },
+    "11": {
+     "seasonNumber": 1,
+     "episodeNumber": 11
+    },
+    "12": {
+     "seasonNumber": 1,
+     "episodeNumber": 12
+    },
+    "13": {
+     "seasonNumber": 1,
+     "episodeNumber": 13
+    },
+    "14": {
+     "seasonNumber": 1,
+     "episodeNumber": 14
+    },
+    "15": {
+     "seasonNumber": 1,
+     "episodeNumber": 15
+    },
+    "16": {
+     "seasonNumber": 1,
+     "episodeNumber": 16
+    },
+    "17": {
+     "seasonNumber": 1,
+     "episodeNumber": 17
+    },
+    "18": {
+     "seasonNumber": 1,
+     "episodeNumber": 18
+    },
+    "19": {
+     "seasonNumber": 1,
+     "episodeNumber": 19
+    },
+    "20": {
+     "seasonNumber": 1,
+     "episodeNumber": 20
+    },
+    "21": {
+     "seasonNumber": 1,
+     "episodeNumber": 21
+    },
+    "22": {
+     "seasonNumber": 1,
+     "episodeNumber": 22
+    },
+    "23": {
+     "seasonNumber": 1,
+     "episodeNumber": 23
+    },
+    "24": {
+     "seasonNumber": 1,
+     "episodeNumber": 24
+    },
+    "25": {
+     "seasonNumber": 1,
+     "episodeNumber": 25
+    }
+   }
+  },
+  "41": {
+   "mappings": {
+    "kitsu_id": 41,
+    "anilist_id": 141,
+    "mal_id": 241
+   },
+   "episodes": {
+    "1": {
+     "seasonNumber": 2,
+     "episodeNumber": 1
+    },
+    "2": {
+     "seasonNumber": 2,
+     "episodeNumber": 2
+    },
+    "3": {
+     "seasonNumber": 2,
+     "episodeNumber": 3
+    },
+    "4": {
+     "seasonNumber": 2,
+     "episodeNumber": 4
+    },
+    "5": {
+     "seasonNumber": 2,
+     "episodeNumber": 5
+    },
+    "6": {
+     "seasonNumber": 2,
+     "episodeNumber": 6
+    },
+    "7": {
+     "seasonNumber": 2,
+     "episodeNumber": 7
+    },
+    "8": {
+     "seasonNumber": 2,
+     "episodeNumber": 8
+    },
+    "9": {
+     "seasonNumber": 2,
+     "episodeNumber": 9
+    },
+    "10": {
+     "seasonNumber": 2,
+     "episodeNumber": 10
+    },
+    "11": {
+     "seasonNumber": 2,
+     "episodeNumber": 11
+    },
+    "12": {
+     "seasonNumber": 2,
+     "episodeNumber": 12
+    }
+   }
+  },
+  "42": {
+   "mappings": {
+    "kitsu_id": 42,
+    "anilist_id": 142,
+    "mal_id": 242
+   },
+   "episodes": {
+    "1": {
+     "seasonNumber": 3,
+     "episodeNumber": 1
+    },
+    "2": {
+     "seasonNumber": 3,
+     "episodeNumber": 2
+    },
+    "3": {
+     "seasonNumber": 3,
+     "episodeNumber": 3
+    },
+    "4": {
+     "seasonNumber": 3,
+     "episodeNumber": 4
+    },
+    "5": {
+     "seasonNumber": 3,
+     "episodeNumber": 5
+    },
+    "6": {
+     "seasonNumber": 3,
+     "episodeNumber": 6
+    },
+    "7": {
+     "seasonNumber": 3,
+     "episodeNumber": 7
+    },
+    "8": {
+     "seasonNumber": 3,
+     "episodeNumber": 8
+    },
+    "9": {
+     "seasonNumber": 3,
+     "episodeNumber": 9
+    },
+    "10": {
+     "seasonNumber": 3,
+     "episodeNumber": 10
+    },
+    "11": {
+     "seasonNumber": 3,
+     "episodeNumber": 11
+    },
+    "12": {
+     "seasonNumber": 3,
+     "episodeNumber": 12
+    }
+   }
+  },
+  "43": {
+   "mappings": {
+    "kitsu_id": 43,
+    "anilist_id": 143,
+    "mal_id": 243
+   },
+   "episodes": {
+    "1": {
+     "seasonNumber": 3,
+     "episodeNumber": 13
+    },
+    "2": {
+     "seasonNumber": 3,
+     "episodeNumber": 14
+    },
+    "3": {
+     "seasonNumber": 3,
+     "episodeNumber": 15
+    },
+    "4": {
+     "seasonNumber": 3,
+     "episodeNumber": 16
+    },
+    "5": {
+     "seasonNumber": 3,
+     "episodeNumber": 17
+    },
+    "6": {
+     "seasonNumber": 3,
+     "episodeNumber": 18
+    },
+    "7": {
+     "seasonNumber": 3,
+     "episodeNumber": 19
+    },
+    "8": {
+     "seasonNumber": 3,
+     "episodeNumber": 20
+    },
+    "9": {
+     "seasonNumber": 3,
+     "episodeNumber": 21
+    },
+    "10": {
+     "seasonNumber": 3,
+     "episodeNumber": 22
+    }
+   }
+  },
+  "44": {
+   "mappings": {
+    "kitsu_id": 44,
+    "anilist_id": 144,
+    "mal_id": 244
+   },
+   "episodes": {
+    "1": {
+     "seasonNumber": 4,
+     "episodeNumber": 1
+    },
+    "2": {
+     "seasonNumber": 4,
+     "episodeNumber": 2
+    },
+    "3": {
+     "seasonNumber": 4,
+     "episodeNumber": 3
+    },
+    "4": {
+     "seasonNumber": 4,
+     "episodeNumber": 4
+    },
+    "5": {
+     "seasonNumber": 4,
+     "episodeNumber": 5
+    },
+    "6": {
+     "seasonNumber": 4,
+     "episodeNumber": 6
+    },
+    "7": {
+     "seasonNumber": 4,
+     "episodeNumber": 7
+    },
+    "8": {
+     "seasonNumber": 4,
+     "episodeNumber": 8
+    },
+    "9": {
+     "seasonNumber": 4,
+     "episodeNumber": 9
+    },
+    "10": {
+     "seasonNumber": 4,
+     "episodeNumber": 10
+    },
+    "11": {
+     "seasonNumber": 4,
+     "episodeNumber": 11
+    },
+    "12": {
+     "seasonNumber": 4,
+     "episodeNumber": 12
+    },
+    "13": {
+     "seasonNumber": 4,
+     "episodeNumber": 13
+    },
+    "14": {
+     "seasonNumber": 4,
+     "episodeNumber": 14
+    },
+    "15": {
+     "seasonNumber": 4,
+     "episodeNumber": 15
+    },
+    "16": {
+     "seasonNumber": 4,
+     "episodeNumber": 16
+    }
+   }
+  },
+  "45": {
+   "mappings": {
+    "kitsu_id": 45,
+    "anilist_id": 145,
+    "mal_id": 245
+   },
+   "episodes": {
+    "1": {
+     "seasonNumber": 4,
+     "episodeNumber": 17
+    },
+    "2": {
+     "seasonNumber": 4,
+     "episodeNumber": 18
+    },
+    "3": {
+     "seasonNumber": 4,
+     "episodeNumber": 19
+    },
+    "4": {
+     "seasonNumber": 4,
+     "episodeNumber": 20
+    },
+    "5": {
+     "seasonNumber": 4,
+     "episodeNumber": 21
+    },
+    "6": {
+     "seasonNumber": 4,
+     "episodeNumber": 22
+    },
+    "7": {
+     "seasonNumber": 4,
+     "episodeNumber": 23
+    },
+    "8": {
+     "seasonNumber": 4,
+     "episodeNumber": 24
+    },
+    "9": {
+     "seasonNumber": 4,
+     "episodeNumber": 25
+    },
+    "10": {
+     "seasonNumber": 4,
+     "episodeNumber": 26
+    },
+    "11": {
+     "seasonNumber": 4,
+     "episodeNumber": 27
+    },
+    "12": {
+     "seasonNumber": 4,
+     "episodeNumber": 28
+    }
+   }
+  },
+  "50": {
+   "mappings": {
+    "kitsu_id": 50,
+    "anilist_id": 150,
+    "mal_id": 250
+   },
+   "episodes": {
+    "1": {
+     "seasonNumber": 1,
+     "episodeNumber": 1
+    },
+    "2": {
+     "seasonNumber": 1,
+     "episodeNumber": 2
+    },
+    "3": {
+     "seasonNumber": 1,
+     "episodeNumber": 3
+    },
+    "4": {
+     "seasonNumber": 1,
+     "episodeNumber": 4
+    },
+    "5": {
+     "seasonNumber": 1,
+     "episodeNumber": 5
+    },
+    "6": {
+     "seasonNumber": 1,
+     "episodeNumber": 6
+    },
+    "7": {
+     "seasonNumber": 1,
+     "episodeNumber": 7
+    },
+    "8": {
+     "seasonNumber": 1,
+     "episodeNumber": 8
+    },
+    "9": {
+     "seasonNumber": 1,
+     "episodeNumber": 9
+    },
+    "10": {
+     "seasonNumber": 1,
+     "episodeNumber": 10
+    },
+    "11": {
+     "seasonNumber": 1,
+     "episodeNumber": 11
+    },
+    "12": {
+     "seasonNumber": 1,
+     "episodeNumber": 12
+    }
+   }
+  },
+  "51": {
+   "mappings": {
+    "kitsu_id": 51,
+    "anilist_id": 151,
+    "mal_id": 251
+   },
+   "episodes": {
+    "1": {
+     "seasonNumber": 1,
+     "episodeNumber": 13
+    },
+    "2": {
+     "seasonNumber": 1,
+     "episodeNumber": 14
+    },
+    "3": {
+     "seasonNumber": 1,
+     "episodeNumber": 15
+    },
+    "4": {
+     "seasonNumber": 1,
+     "episodeNumber": 16
+    },
+    "5": {
+     "seasonNumber": 1,
+     "episodeNumber": 17
+    },
+    "6": {
+     "seasonNumber": 1,
+     "episodeNumber": 18
+    },
+    "7": {
+     "seasonNumber": 1,
+     "episodeNumber": 19
+    },
+    "8": {
+     "seasonNumber": 1,
+     "episodeNumber": 20
+    },
+    "9": {
+     "seasonNumber": 1,
+     "episodeNumber": 21
+    },
+    "10": {
+     "seasonNumber": 1,
+     "episodeNumber": 22
+    },
+    "11": {
+     "seasonNumber": 1,
+     "episodeNumber": 23
+    },
+    "12": {
+     "seasonNumber": 1,
+     "episodeNumber": 24
+    },
+    "13": {
+     "seasonNumber": 1,
+     "episodeNumber": 25
+    }
+   }
+  },
+  "52": {
+   "mappings": {
+    "kitsu_id": 52,
+    "anilist_id": 152,
+    "mal_id": 252
+   },
+   "episodes": {
+    "1": {
+     "seasonNumber": 2,
+     "episodeNumber": 1
+    },
+    "2": {
+     "seasonNumber": 2,
+     "episodeNumber": 2
+    },
+    "3": {
+     "seasonNumber": 2,
+     "episodeNumber": 3
+    },
+    "4": {
+     "seasonNumber": 2,
+     "episodeNumber": 4
+    },
+    "5": {
+     "seasonNumber": 2,
+     "episodeNumber": 5
+    },
+    "6": {
+     "seasonNumber": 2,
+     "episodeNumber": 6
+    },
+    "7": {
+     "seasonNumber": 2,
+     "episodeNumber": 7
+    },
+    "8": {
+     "seasonNumber": 2,
+     "episodeNumber": 8
+    },
+    "9": {
+     "seasonNumber": 2,
+     "episodeNumber": 9
+    },
+    "10": {
+     "seasonNumber": 2,
+     "episodeNumber": 10
+    },
+    "11": {
+     "seasonNumber": 2,
+     "episodeNumber": 11
+    },
+    "12": {
+     "seasonNumber": 2,
+     "episodeNumber": 12
+    }
+   }
   }
  },
  "sequels": {
@@ -391,6 +968,18 @@
   ],
   "130": [
    131
+  ],
+  "140": [
+   141,
+   142,
+   143,
+   144,
+   145,
+   146
+  ],
+  "150": [
+   151,
+   152
   ]
  },
  "asks": [
@@ -780,6 +1369,219 @@
    ],
    "number": null,
    "entry": null
+  },
+  {
+   "base": 40,
+   "listed": [
+    2,
+    3
+   ],
+   "aired": null,
+   "pairs": [
+    [
+     2,
+     3
+    ]
+   ],
+   "number": null,
+   "entry": {
+    "id": "kitsu:41",
+    "episode": 3
+   }
+  },
+  {
+   "base": 40,
+   "listed": [
+    3,
+    5
+   ],
+   "aired": null,
+   "pairs": [
+    [
+     3,
+     5
+    ]
+   ],
+   "number": null,
+   "entry": {
+    "id": "kitsu:42",
+    "episode": 5
+   }
+  },
+  {
+   "base": 40,
+   "listed": [
+    3,
+    13
+   ],
+   "aired": null,
+   "pairs": [
+    [
+     3,
+     13
+    ]
+   ],
+   "number": null,
+   "entry": {
+    "id": "kitsu:43",
+    "episode": 1
+   }
+  },
+  {
+   "base": 40,
+   "listed": [
+    4,
+    1
+   ],
+   "aired": null,
+   "pairs": [
+    [
+     4,
+     1
+    ]
+   ],
+   "number": null,
+   "entry": {
+    "id": "kitsu:44",
+    "episode": 1
+   }
+  },
+  {
+   "base": 40,
+   "listed": [
+    4,
+    17
+   ],
+   "aired": null,
+   "pairs": [
+    [
+     4,
+     17
+    ]
+   ],
+   "number": null,
+   "entry": {
+    "id": "kitsu:45",
+    "episode": 1
+   }
+  },
+  {
+   "base": 40,
+   "listed": [
+    4,
+    30
+   ],
+   "aired": null,
+   "pairs": [
+    [
+     4,
+     30
+    ]
+   ],
+   "number": null,
+   "entry": {
+    "id": "kitsu:45",
+    "episode": 14
+   }
+  },
+  {
+   "base": 40,
+   "listed": [
+    5,
+    1
+   ],
+   "aired": null,
+   "pairs": [
+    [
+     5,
+     1
+    ]
+   ],
+   "number": null,
+   "entry": {
+    "id": "anilist:146",
+    "episode": 1
+   }
+  },
+  {
+   "base": 40,
+   "listed": [
+    6,
+    1
+   ],
+   "aired": null,
+   "pairs": [
+    [
+     6,
+     1
+    ]
+   ],
+   "number": null,
+   "entry": null
+  },
+  {
+   "base": 40,
+   "listed": [
+    7,
+    1
+   ],
+   "aired": [
+    4,
+    20
+   ],
+   "pairs": [
+    [
+     4,
+     20
+    ],
+    [
+     7,
+     1
+    ]
+   ],
+   "number": null,
+   "entry": {
+    "id": "kitsu:45",
+    "episode": 4
+   }
+  },
+  {
+   "base": 50,
+   "listed": [
+    1,
+    14
+   ],
+   "aired": null,
+   "pairs": [
+    [
+     1,
+     14
+    ]
+   ],
+   "number": null,
+   "entry": {
+    "id": "kitsu:51",
+    "episode": 2
+   }
+  },
+  {
+   "base": 50,
+   "listed": [
+    2,
+    1
+   ],
+   "aired": null,
+   "pairs": [
+    [
+     2,
+     1
+    ]
+   ],
+   "number": null,
+   "entry": {
+    "id": "kitsu:52",
+    "episode": 1
+   }
   }
  ]
 }

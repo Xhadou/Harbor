@@ -86,7 +86,7 @@ function friendlyKey(key: string): string {
     "harbor.heroPool": "Featured titles cache",
     "harbor.settings.shared": "Shared preferences",
     "harbor.settings": "Profile preferences",
-    "harbor.armcache": "Anime title matching",
+    "harbor.armcache.v2": "Anime title matching",
   };
   const base = key.replace(/\.v\d+$/, "");
   if (known[base]) return known[base];

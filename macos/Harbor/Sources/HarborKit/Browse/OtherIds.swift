@@ -9,7 +9,7 @@ extension Browsing {
         }
         for (prefix, source) in [("mal:", "myanimelist"), ("anilist:", "anilist")] where id.startsWith(prefix) {
             guard let n = Int(id.dropFirst(prefix.count)) else { return nil }
-            let o = try? await http.getObject("https://relations.yuna.moe/api/ids?source=\(source)&id=\(n)")
+            let o = try? await Anime.arm(source, n, http)
             return o.flatMap(Anime.kitsuOf).map { "kitsu:\($0)" }
         }
         return nil

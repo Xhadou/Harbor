@@ -14,7 +14,7 @@ public actor AnimeSourceNames {
     private var shared: SharedShows?
     private var retryAfter = 0
 
-    static let key = "anime.entries"
+    static let key = "anime.entries.v2"
     static let hour = 60 * 60 * 1000
 
     public init(http: HTTPClient, store: any Store, folder: URL? = nil, now: @escaping @Sendable () -> Int = nowMs) {
@@ -99,21 +99,30 @@ public actor AnimeSourceNames {
     /// Nil: there is no such thing there.
     private func get(_ url: String, within seconds: Double = 8) async throws -> JSON? {
         let http = http
-        let r = try await gate.run {
-            try await withThrowingTaskGroup(of: HTTPResponse.self) { group in
-                group.addTask { try await http.send(HTTPRequest("GET", url)) }
+        return try await asked(within: seconds) {
+            let r = try await http.send(HTTPRequest("GET", url))
+            if r.status == 404 { return nil }
+            guard r.ok else { throw HTTPStatus(status: r.status) }
+            return r.json
+        }
+    }
+
+    private func asked(within seconds: Double, _ ask: @escaping @Sendable () async throws -> JSON?) async throws -> JSON? {
+        try await gate.run {
+            try await withThrowingTaskGroup(of: JSON?.self) { group in
+                group.addTask { try await ask() }
                 group.addTask { try await Task.sleep(for: .seconds(seconds)); throw Unreachable() }
                 defer { group.cancelAll() }
                 return try await group.next()!
             }
         }
-        if r.status == 404 { return nil }
-        guard r.ok else { throw HTTPStatus(status: r.status) }
-        return r.json
     }
 
     private func mapping(_ query: String) async throws -> JSON? { try await get("https://api.ani.zip/mappings?\(query)", within: 4) }
-    private func relation(_ source: String, _ n: Int, to: String = "kitsu") async throws -> Int? { try await get("https://relations.yuna.moe/api/ids?source=\(source)&id=\(n)")?[to]?.looseInt }
+    private func relation(_ source: String, _ n: Int, to: String = "kitsu") async throws -> Int? {
+        let http = http
+        return try await asked(within: 8) { try await Anime.arm(source, n, http).map { .object($0) } }?[to]?.looseInt
+    }
 
     private func place(_ id: String, _ imdb: String?, _ pairs: [(Double, Double)], known: Bool) async -> Found {
         do {
