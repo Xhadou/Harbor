@@ -214,7 +214,11 @@ final class PanelDesk {
         if e.type == .keyDown { return key(e, top) }
         let at = window.onPage(e.locationInWindow)
         guard let under = open.last(where: { $0.frame.contains(at) }) else {
-            if e.type == .scrollWheel { return !top.quiet }
+            if e.type == .scrollWheel {
+                // Shown unasked, it lets the page move, and would be left hanging over what comes up.
+                if top.quiet, e.scrollingDeltaY != 0 { closeAll() }
+                return !top.quiet
+            }
             closeAll()
             // A right click elsewhere opens the menu there; any other only closes this one.
             return e.type == .leftMouseDown && !top.quiet
