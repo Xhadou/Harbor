@@ -20,8 +20,10 @@ P
 device=${phone% *}; udid=${phone#* }
 team=${HARBOR_TEAM:-$(security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject -nameopt multiline | sed -n 's/.*organizationalUnitName *= //p')}
 [ -n "$team" ] || { echo "Xcode has no Apple ID to sign with: Xcode > Settings > Accounts." >&2; exit 1; }
+mal=${HARBOR_MAL_CLIENT_ID:-$(sed -n 's/^VITE_MAL_CLIENT_ID=//p' ../.env.local 2>/dev/null | tr -d "\"'" | tail -1)}
+[ -n "$mal" ] || echo "no MyAnimeList client id: the app will not offer that sign-in" >&2
 xcodebuild -project HarborPhone.xcodeproj -scheme Harbor -configuration Release -destination "id=$udid" -derivedDataPath DerivedData \
-  -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$team" build > "$list.log" 2>&1 \
+  -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$team" HARBOR_MAL_CLIENT_ID="$mal" build > "$list.log" 2>&1 \
   || { grep -E 'error:' "$list.log" | sort -u | head -20; exit 1; }
 xcrun devicectl device install app --device "$device" DerivedData/Build/Products/Release-iphoneos/Harbor.app > /dev/null
 echo "installed"

@@ -9,6 +9,7 @@ import { flagUrl } from "@/lib/iptv/country-detect";
 import { clearCountries, toggleCountry, useCountryPrefs } from "@/lib/iptv/country-prefs";
 import { useFavorites } from "@/lib/iptv/favorites";
 import { DEFAULT_SPORTS_LEAGUES, LEAGUES } from "@/lib/sports/espn";
+import { useActiveKid } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useChannelHydration } from "./hooks/use-channel-hydration";
@@ -48,6 +49,7 @@ export function LiveHome({
 }) {
   const t = useT();
   const { openMatchDetail } = useView();
+  const kid = useActiveKid() !== null;
   const { spotlight, guide, rails, categoryRails, countries } = useLiveHome({
     channels,
     epg,
@@ -84,7 +86,7 @@ export function LiveHome({
     () => (sportsLeague === "all" ? userSportsLeagues : [sportsLeague]),
     [sportsLeague, userSportsLeagues],
   );
-  const sports = useSports({ enabled: true, leagues: sportsLeagues });
+  const sports = useSports({ enabled: !kid, leagues: sportsLeagues });
 
   const heroHydrations = useChannelHydration(
     useMemo(() => {
@@ -114,7 +116,7 @@ export function LiveHome({
           </div>
         )}
       </div>
-      {(sports.length > 0 || sportsLeague !== "all" || userSportsLeagues.length > 0) && (
+      {!kid && (sports.length > 0 || sportsLeague !== "all" || userSportsLeagues.length > 0) && (
         <SportsMarquee
           games={sports}
           leagues={LEAGUES}

@@ -31,6 +31,9 @@ public actor AnswersAhead {
         if any { asked[key]?.until = .now + keeps } else { asked[key] = nil }
     }
 
+    /// How many are still on their way.
+    var awaited: Int { asked.values.count { $0.until == nil } }
+
     /// The answer, for the one who asks now: the next to ask has the addon asked anew.
     func take(_ key: String) async -> JSON? {
         guard let a = asked.removeValue(forKey: key), a.until.map({ $0 > .now }) ?? true else { return nil }

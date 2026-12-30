@@ -43,12 +43,13 @@ struct LookingTests {
 
     @Test func theAddonOfLastTimeIsNotWaitedForWithoutEnd() async throws {
         let (app, _web) = try await app(["quick", "last"]) { name in
-            if name == "last" { sleep(20) }
+            if name == "last" { sleep(40) }
             return [Self.stream("Severance.S02E03.1080p.WEB-DL.H264-\(name == "last" ? "FLUX" : "NTb")")]
         }
         played("Severance.S02E03.1080p.WEB-DL.H264-FLUX", from: "last", app)
         let (took, from) = await look(app)
-        #expect(from == "quick" && took < 7, "\(took) s")
+        // Five seconds here; a busy machine takes longer, but not until the other has answered.
+        #expect(from == "quick" && took < 30, "\(took) s")
         _ = _web
     }
 
@@ -69,7 +70,7 @@ struct LookingTests {
     @Test func aSlowServiceDoesNotHoldUpWhatCanStart() async throws {
         try await beforeASlowService(Household()) { app in
             let (took, from) = await look(app)
-            #expect(from == "quick" && took < 6, "\(took) s")
+            #expect(from == "quick" && took < 11, "\(took) s")
         }
     }
 

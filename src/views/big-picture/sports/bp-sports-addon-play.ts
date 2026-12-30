@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isAddonEnabled } from "@/lib/addon-store";
 import type { Meta } from "@/lib/cinemeta";
+import { useActiveKid } from "@/lib/profiles";
 import { loadSportsAddonStreams } from "@/lib/sports/addon-sources";
 import type { SportsAddonListing } from "@/lib/sports/addon-sources-model";
 import { parseStream } from "@/lib/streams/parser";
 import { resolveStream } from "@/lib/streams/resolve";
 import { registerStreamProxy, unregisterStreamProxy } from "@/lib/stream-proxy";
 import type { Stream } from "@/lib/streams/types";
+import { opensPage } from "@/lib/streams/web-page";
 import { useView } from "@/lib/view";
 import { openUrl } from "@/lib/window";
 import type { BpSportsAddonSources } from "./bp-sports-addon-sources";
@@ -31,6 +33,7 @@ export type BpSportsAddonPick = {
 
 export function useBpSportsAddonPick(sources: BpSportsAddonSources): BpSportsAddonPick {
   const { openPlayer } = useView();
+  const kid = useActiveKid() !== null;
   const [picked, setPicked] = useState<SportsAddonListing | null>(null);
   const [streams, setStreams] = useState<Stream[]>([]);
   const [pending, setPending] = useState(false);
@@ -64,7 +67,9 @@ export function useBpSportsAddonPick(sources: BpSportsAddonSources): BpSportsAdd
       void (async () => {
         try {
           const found = await loadSportsAddonStreams(row, controller.signal, enabledProviders());
-          if (!controller.signal.aborted) setStreams(found);
+          // Nobody sends a child out of Harbor to a page.
+          if (!controller.signal.aborted)
+            setStreams(kid ? found.filter((s) => !opensPage(s)) : found);
         } catch {
           if (!controller.signal.aborted) setError("listing");
         } finally {
@@ -72,7 +77,7 @@ export function useBpSportsAddonPick(sources: BpSportsAddonSources): BpSportsAdd
         }
       })();
     },
-    [reload, enabledProviders],
+    [kid, reload, enabledProviders],
   );
 
   const back = useCallback(() => {
@@ -152,7 +157,8 @@ export function useBpSportsAddonPick(sources: BpSportsAddonSources): BpSportsAdd
         reload();
         return;
       }
-      if (!stream.url && stream.externalUrl) {
+      if (kid && opensPage(stream)) return;
+      if (!kid && !stream.url && stream.externalUrl) {
         const url = stream.externalUrl;
         if (HTTP.test(url)) void openUrl(url);
         else setError("stream");
@@ -171,7 +177,7 @@ export function useBpSportsAddonPick(sources: BpSportsAddonSources): BpSportsAdd
       }
       void start(row, stream, index);
     },
-    [picked, reload, start],
+    [kid, picked, reload, start],
   );
 
   const closeHandoff = useCallback(() => setHandoff(null), []);

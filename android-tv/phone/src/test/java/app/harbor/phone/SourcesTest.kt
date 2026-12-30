@@ -65,6 +65,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -189,7 +190,9 @@ class SourcesTest {
     /** The profile's own order is by addon, as on the Mac. */
     private val byQuality = JsonObject(mapOf("streamSort" to JsonPrimitive("quality")))
 
-    private suspend fun until(so: () -> Boolean) = withTimeout(20_000) { while (!so()) delay(10) }
+    private suspend fun until(state: () -> String = { "" }, so: () -> Boolean) {
+        withTimeoutOrNull(20_000) { while (!so()) delay(10) } ?: throw AssertionError("not so after 20 s: ${state()}")
+    }
     private fun run(block: suspend CoroutineScope.() -> Unit) = runBlocking { block(); coroutineContext.cancelChildren() }
 
     @Test fun nothingToPickByItselfOpensTheList() = run {
@@ -302,7 +305,7 @@ class SourcesTest {
         for ((n, gate) in gates.withIndex()) {
             gate.complete(Unit)
             // The first show at once, and each one's before the next has answered.
-            until { f.rows.size == (n + 1) * 150 }
+            until({ "answer ${n + 1}: ${f.rows.size} listed, ${f.desk.found.raw} found, ${f.desk.pending.size} awaited" }) { f.rows.size == (n + 1) * 150 }
             lists += f.state.all
         }
         search.join()

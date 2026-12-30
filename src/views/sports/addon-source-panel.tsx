@@ -3,7 +3,7 @@ import { ArrowLeft, ExternalLink, Loader2, Play, Plug, RefreshCw, Search } from 
 import { gatherCatalogAddons, type Addon } from "@/lib/addons";
 import { isAddonEnabled } from "@/lib/addon-store";
 import { useAuth } from "@/lib/auth";
-import { useProfiles } from "@/lib/profiles";
+import { useActiveKid, useProfiles } from "@/lib/profiles";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 import { openUrl } from "@/lib/window";
@@ -17,6 +17,7 @@ import {
 import { sportsAddonCatalogs, type SportsAddonListing } from "@/lib/sports/addon-sources-model";
 import type { Stream } from "@/lib/streams/types";
 import { parseStream } from "@/lib/streams/parser";
+import { opensPage } from "@/lib/streams/web-page";
 import { resolveStream } from "@/lib/streams/resolve";
 import { registerStreamProxy, unregisterStreamProxy } from "@/lib/stream-proxy";
 import { useSportsConsent } from "./access-gate";
@@ -44,6 +45,7 @@ function AddonSources({ game, onAvailable }: AddonSourcesProps) {
   const t = useT();
   const { authKey } = useAuth();
   const { activeId } = useProfiles();
+  const kid = useActiveKid() !== null;
   const { openPlayer, openPicker, setView } = useView();
   const [refresh, setRefresh] = useState(0);
   const [rows, setRows] = useState<SportsAddonListing[]>([]);
@@ -159,7 +161,9 @@ function AddonSources({ game, onAvailable }: AddonSourcesProps) {
         controller.signal,
         providers.current.filter((a) => isAddonEnabled(a.transportUrl)),
       );
-      if (!controller.signal.aborted) setStreams(choices);
+      // Nobody sends a child out of Harbor to a page.
+      if (!controller.signal.aborted)
+        setStreams(kid ? choices.filter((s) => !opensPage(s)) : choices);
     } catch {
       if (!controller.signal.aborted) setError("Could not load this addon’s streams.");
     } finally {
@@ -175,7 +179,8 @@ function AddonSources({ game, onAvailable }: AddonSourcesProps) {
       setRefresh((n) => n + 1);
       return;
     }
-    if (!stream.url && stream.externalUrl) {
+    if (kid && opensPage(stream)) return;
+    if (!kid && !stream.url && stream.externalUrl) {
       const url = stream.externalUrl;
       if (/^https?:\/\//i.test(url)) void openUrl(url);
       else setError("Could not start this stream. Choose another source.");

@@ -15,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TrackerListsTest {
-    private val trackers = Trackers(FakePrefs(), "t", { "me" })
+    private val trackers = Trackers(FakePrefs(), "t", { "me" }, malApp = "ours")
     private val sent = mutableListOf<String>()
     private var answer: (Request) -> Pair<Int, String> = { 200 to "{}" }
     private val calls = TrackerCalls(trackers, "t", { r ->

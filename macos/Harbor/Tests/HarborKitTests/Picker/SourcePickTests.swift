@@ -122,7 +122,7 @@ struct SourceSearchTests {
         #expect(calls.withLock { $0["found"] } == 2)
         // What found nothing isn't kept.
         await client.askAhead(three, SourceQuestion(type: "movie", ids: ["tt1"]), choices: StreamChoices(), ahead)
-        try await Task.sleep(for: .milliseconds(200))
+        while await ahead.awaited > 0 { try await Task.sleep(for: .milliseconds(10)) }
         _ = await search()
         #expect(calls.withLock { $0 } == ["found": 3, "nothing": 4, "fails": 5])
     }

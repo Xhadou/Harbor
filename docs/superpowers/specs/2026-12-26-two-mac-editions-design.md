@@ -21,12 +21,12 @@ as few places as possible.
 
 ## Files of a Mac release (tag `vX.Y.Z`)
 
-| | Swift | React |
-|---|---|---|
-| Image | `Harbor.dmg` | `harbor-react-vX.Y.Z-macos-arm64.dmg` |
+|         | Swift                       | React                                                |
+| ------- | --------------------------- | ---------------------------------------------------- |
+| Image   | `Harbor.dmg`                | `harbor-react-vX.Y.Z-macos-arm64.dmg`                |
 | Archive | `Harbor.app.tar.gz`, `.sig` | `harbor-react-vX.Y.Z-macos-arm64.app.tar.gz`, `.sig` |
-| Feed | `latest-swift.json` | `latest.json` |
-| Source | `Harbor-source.tar` | `harbor-react-vX.Y.Z-macos-source.tar` |
+| Feed    | `latest-swift.json`         | `latest.json`                                        |
+| Source  | `Harbor-source.tar`         | `harbor-react-vX.Y.Z-macos-source.tar`               |
 
 Why these names: the apps already out (1.0.55 and earlier) read `latest.json`, and in GitHub's list
 look only at files that begin with `harbor-` or `harbor_`. So they see React's files and never

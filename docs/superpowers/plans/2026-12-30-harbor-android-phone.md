@@ -48,6 +48,7 @@
 **Files:** Create `android-tv/shared/{build.gradle.kts,consumer-rules.pro,src/…}`. Modify `android-tv/{settings,build}.gradle.kts`, `app/build.gradle.kts`, `app/proguard-rules.pro`. Move the 50 non-UI files and their tests, `test/resources` and `assets/{avatars,kids}` to `shared`. Split `Menu, PlayerPanel, Settings, SettingsLanguages, PhoneInput, Search, Trailer, Ui, PlayNext, Updates, AppModel`: declarations without UI move to `shared` files of their own.
 
 **Interfaces — produces:**
+
 - `interface AppHost { val appName: String; val deviceName: String; val thisDevice: String; val releases: ReleaseChannel?; val hasIntro: Boolean; fun publishContinue(items: List<LibItem>); val storage: SecretStore }`, `data class ReleaseChannel(val tag: Regex, val asset: Regex, val filePrefix: String, val installAction: String)`
 - `class AppModel(app: Application, val host: AppHost)`, made by a `ViewModelProvider.Factory`; `TvHost` in `:app` gives today's exact values ("Harbor TV", "Android TV", "this TV").
 - `interface SecretStore { fun preferences(app: Application): SharedPreferences }`; the TV's returns `getSharedPreferences("harbor", 0)`.
@@ -122,6 +123,7 @@
 **Files:** `android-tv/phone/`: `build.gradle.kts`, manifest, `base/{PhoneApp,PhoneHost,Way,Secrets,Standins}.kt`, `look/{Theme,Motion,Type,Symbols,Glass,Art,Buttons,Cards,Shelf,Hero,Face,States,Sheet,HoldMenu,TitleRow}.kt`, `pages/{PhoneRoot,MainTabs,Bar,StepPage}.kt`, `pages/start/{SignInPage,WhoPage,PinPad}.kt`.
 
 **Consumes:** Task 1. **Produces:**
+
 - `Way`: `tab: PhoneTab`, `steps: Map<PhoneTab, List<Step>>`, `press(tab)`, `open(step, from: String?)`, `back(): Boolean`, `settings: SettingsOpening?`; each tab's history goes to the model by `showStack`
 - `Theme`, `Motion.{open .42, close .38, sources .34, film .36, screen .5, quick .26, press .22}` as springs without overshoot; `Motion.pick(spec, reduced)`
 - `Modifier.glass(shape, tint)`: Haze glass from API 33, blur from 31, fill below

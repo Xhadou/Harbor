@@ -12,7 +12,7 @@ struct PluginSandboxTests {
     /// A server on this Mac that counts who comes by, and answers with what `page` has for the path.
     final class Door: Sendable {
         let port: UInt16, visits = Locked(0)
-        private let fd: Int32
+        private let over = Locked(false)
         init(_ page: (@Sendable (String) -> String?)? = nil) {
             let fd = socket(AF_INET, SOCK_STREAM, 0)
             var a = sockaddr_in()
@@ -20,10 +20,13 @@ struct PluginSandboxTests {
             var n = socklen_t(MemoryLayout<sockaddr_in>.size)
             withUnsafeMutablePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { _ = Darwin.bind(fd, $0, n); listen(fd, 16); _ = getsockname(fd, $0, &n) } }
             port = UInt16(bigEndian: a.sin_port)
-            self.fd = fd
-            let visits = visits
+            let visits = visits, over = over
             Thread.detachNewThread {
-                while true {
+                // Closed here alone, as in FencedHTTPTests.
+                defer { close(fd) }
+                while !over.withLock(\.self) {
+                    var waits = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
+                    if poll(&waits, 1, 50) == 0 { continue }
                     let c = accept(fd, nil, nil)
                     if c < 0 { return }
                     visits.withLock { $0 += 1 }
@@ -36,7 +39,7 @@ struct PluginSandboxTests {
                 }
             }
         }
-        func shut() { close(fd) }
+        func shut() { over.withLock { $0 = true } }
     }
 
     private func run(_ code: String, box: PluginSandbox, rules: PluginWorker.Rules = .init(), within: Duration = .seconds(10), _ argument: JSON = .null) async throws -> JSON {
