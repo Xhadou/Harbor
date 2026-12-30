@@ -148,9 +148,10 @@ private fun Stage(film: FilmModel) {
 
 /** Apart from the rest, as it follows the film's time. */
 @Composable
-private fun SecondLanguage(film: FilmModel, desk: SubtitleDesk, bars: Boolean) {
+private fun SecondLanguage(film: FilmModel, desk: SubtitleDesk, bars: Boolean, covered: Dp) {
+    val foot by animateDpAsState(if (film.settings.secondOnTop) 0.dp else covered, move(QUICK), label = "foot")
     val top by animateDpAsState(if (bars) 56.dp else 0.dp, move(QUICK), label = "second")
-    Box(Modifier.fillMaxSize().padding(top = top)) { SecondLine(desk, film.position / 1_000.0, film.settings) }
+    Box(Modifier.fillMaxSize().padding(top = top, bottom = foot)) { SecondLine(desk, film.position / 1_000.0, film.settings) }
 }
 
 private class SkipSign(val side: TapSkips.Side, val seconds: Long)
@@ -189,10 +190,14 @@ private fun Room(film: FilmModel, slots: PlayerSlots, edges: Edges, small: () ->
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        FilmView(film, lifted = bars || film.upNextLeft != null, Modifier.fillMaxSize().graphicsLayer { val d = down.value / one; val s = 1 - d / 1_400f; scaleX = s; scaleY = s; translationY = down.value * 0.55f }, moved)
+        val foot = remember { BarsFoot() }
+        val room = LocalDensity.current
+        // The card of the next episode is as wide as half the screen, and stands where the words do.
+        val covered = maxOf(if (bars) foot.height else 0f, if (film.upNextLeft != null) with(room) { (if (bars) 228.dp else 128.dp).toPx() } else 0f)
+        FilmView(film, covered, Modifier.fillMaxSize().graphicsLayer { val d = down.value / one; val s = 1 - d / 1_400f; scaleX = s; scaleY = s; translationY = down.value * 0.55f }, moved)
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = black() }.background(Color.Black))
         if (film.inWindow) return@Box
-        film.desk?.let { SecondLanguage(film, it, bars) }
+        film.desk?.let { SecondLanguage(film, it, bars, with(room) { covered.toDp() }) }
         if (film.awaiting || film.failure != null) Cover(film, edges)
 
         Box(
@@ -252,8 +257,8 @@ private fun Room(film: FilmModel, slots: PlayerSlots, edges: Edges, small: () ->
         )
 
         val quick = move<Float>(QUICK)
-        AnimatedVisibility(bars, Modifier.fillMaxSize(), fadeIn(quick), fadeOut(quick)) { Bars(film, edges, small) }
-        Pills(film, edges, bars)
+        AnimatedVisibility(bars, Modifier.fillMaxSize(), fadeIn(quick), fadeOut(quick)) { Bars(film, edges, foot, small) }
+        Pills(film, edges, bars, foot)
 
         val shown = remember { mutableStateOf<SkipSign?>(null) }.apply { sign?.let { value = it } }.value
         AnimatedVisibility(

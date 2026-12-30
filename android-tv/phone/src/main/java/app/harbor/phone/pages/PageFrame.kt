@@ -1,5 +1,6 @@
 package app.harbor.phone.pages
 
+import app.harbor.phone.look.Middled
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -122,7 +123,8 @@ fun PageFrame(
     // How far the page went, as the bar is told: a list of unlike items doesn't know it itself.
     var gone by remember { mutableStateOf(0f) }
     val inFront by rememberUpdatedState(front)
-    fun tell() { if (inFront) bar.moved(gone, if (state.canScrollForward) gone + 4_000f else gone, id) }
+    // Only what the list went is counted, so it never stands past its end.
+    fun tell() { if (inFront) bar.moved(gone, Float.MAX_VALUE, id) }
     val moves = remember {
         object : NestedScrollConnection {
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
@@ -168,23 +170,23 @@ fun PageFrame(
     }) {
         // What scrolls under the clock and the controls goes into the dark there; a picture at rest doesn't.
         val dark by animateFloatAsState(if (if (art) past else moved) 1f else 0f, Motion.quick.here(), label = "edge")
-        Box(Modifier.fillMaxWidth().height(top + 14.dp).graphicsLayer { alpha = dark }.background(edge))
+        Box(Modifier.fillMaxWidth().height(top + 22.dp).graphicsLayer { alpha = dark }.background(edge))
         AnimatedVisibility(asking, Modifier.align(Alignment.TopCenter).padding(top = top - topBar + 8.dp), enter = fadeIn(Motion.quick.here()) + scaleIn(Motion.quick.here(), 0.6f), exit = fadeOut(Motion.quick.here()) + scaleOut(Motion.quick.here(), 0.6f)) {
             Box(Modifier.size(40.dp).glass(pill), Alignment.Center) { Working() }
         }
-        Row(Modifier.fillMaxWidth().padding(top = top - topBar).heightIn(min = topBar).padding(horizontal = 16.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-            if (step != null) RoundButton("chevron.backward", tr("Back"), size = 48.dp) { way.leave(step.page) }
-            Box(Modifier.weight(1f), Alignment.Center) {
-                androidx.compose.animation.AnimatedVisibility(past && !asking, enter = fadeIn(Motion.quick.here()), exit = fadeOut(Motion.quick.here())) {
-                    Text(title, Modifier.clearAndSetSemantics { }, style = Type.headline, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                }
+        Middled(
+            Modifier.fillMaxWidth().padding(top = top - topBar).padding(horizontal = 16.dp).heightIn(min = topBar),
+            start = { if (step != null) RoundButton("chevron.backward", tr("Back"), size = 48.dp) { way.leave(step.page) } },
+            end = { Row(verticalAlignment = Alignment.CenterVertically) { if (step == null) { end(); MeButton() } else end() } },
+        ) {
+            AnimatedVisibility(past && !asking, enter = fadeIn(Motion.quick.here()), exit = fadeOut(Motion.quick.here())) {
+                Text(title, Modifier.clearAndSetSemantics { }, style = Type.headline, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) { if (step == null) { end(); MeButton() } else end() }
         }
     }
 }
 
-private val edge = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.97f), 0.45f to Color.Black.copy(alpha = 0.92f), 0.75f to Color.Black.copy(alpha = 0.72f), 1f to Color.Transparent)
+private val edge = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.97f), 0.7f to Color.Black.copy(alpha = 0.94f), 0.85f to Color.Black.copy(alpha = 0.76f), 1f to Color.Transparent)
 
 /** What a page can do, side by side in one piece of glass: for [PageFrame]'s `end`. */
 @Composable

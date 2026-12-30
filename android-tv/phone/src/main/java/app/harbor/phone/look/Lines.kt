@@ -1,5 +1,6 @@
 package app.harbor.phone.look
 
+import androidx.compose.ui.unit.Dp
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -291,3 +292,22 @@ fun AskSheet(ask: Ask?, close: () -> Unit) = HarborSheet(ask, { if (ask?.busy !=
 fun OverPage(close: () -> Unit, secret: Boolean = false, content: @Composable () -> Unit) = Dialog(
     close, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, securePolicy = if (secret) SecureFlagPolicy.SecureOn else SecureFlagPolicy.Inherit),
 ) { Box(Modifier.fillMaxSize().background(Theme.canvas)) { content() } }
+
+/** Words in the middle of the whole line, between what stands at its two ends; aside only as far as they need the room. */
+@Composable
+fun Middled(modifier: Modifier = Modifier, start: @Composable () -> Unit, end: @Composable () -> Unit, gap: Dp = 10.dp, middle: @Composable () -> Unit) =
+    Layout(listOf(start, middle, end), modifier) { (starts, middles, ends), room ->
+        val free = room.copy(minWidth = 0, minHeight = 0)
+        val a = starts.map { it.measure(free) }
+        val z = ends.map { it.measure(free) }
+        val left = a.maxOfOrNull { it.width }?.takeIf { it > 0 }?.plus(gap.roundToPx()) ?: 0
+        val right = z.maxOfOrNull { it.width }?.takeIf { it > 0 }?.plus(gap.roundToPx()) ?: 0
+        val width = room.maxWidth
+        val m = middles.map { it.measure(free.copy(maxWidth = (width - left - right).coerceAtLeast(0))) }
+        val height = (a + m + z).maxOfOrNull { it.height }?.coerceAtLeast(room.minHeight) ?: room.minHeight
+        layout(width, height) {
+            a.forEach { it.placeRelative(0, (height - it.height) / 2) }
+            z.forEach { it.placeRelative(width - it.width, (height - it.height) / 2) }
+            m.forEach { it.placeRelative(((width - it.width) / 2).coerceIn(left, (width - right - it.width).coerceAtLeast(left)), (height - it.height) / 2) }
+        }
+    }

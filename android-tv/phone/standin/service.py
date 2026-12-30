@@ -1,10 +1,10 @@
-# Every service Harbor asks, made up, in memory: python service.py [port]. The app sends everything here with the host it meant in X-Host.
+# Every service Harbor asks, made up, in memory: python fake.py [port]. The app sends everything here with the host it meant in X-Host.
 import json,re,secrets,time,datetime as D,random,zlib,sys,threading,os
 from urllib.parse import parse_qs,unquote,urlparse
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 import art
 PORT=int(sys.argv[1]) if len(sys.argv)>1 else 9107
-KEEP=os.path.join(art.HERE,"state.json")
+KEEP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'state.json')
 TODAY=D.date.today(); day=lambda n:(TODAY+D.timedelta(n)).isoformat()
 mode={'down':set(),'slow':0}
 # ---- titles
@@ -221,7 +221,7 @@ def addon(m,p):
         if i.startswith('kitsu:'): t=TV.get(int(i.split(':')[1])-9000+2000)
         return dict(meta=meta(t,True,i if i.startswith('kitsu') else None)) if t else dict(meta={})
     if a[0]=='stream':
-        r=lambda n,ti,sz:dict(name=n,title=ti+f"\n💾 {sz}",url="http://10.0.2.2:%d/film.mp4"%PORT,behaviorHints=dict(filename=ti,bingeGroup=n))
+        r=lambda n,ti,sz:dict(name=n,title=ti+f"\n💾 {sz}",url="http://10.0.2.2:%d/film.mkv"%PORT,behaviorHints=dict(filename=ti,bingeGroup=n))
         return dict(streams=[r("Lantern\n4K","The.Glass.Harbour.2024.2160p.WEB-DL.DV.HDR.H.265.DDP5.1.Atmos-MADEUP.mkv","18.4 GB"),r("Lantern\n1080p","The.Glass.Harbour.2024.1080p.BluRay.x264.DTS-HD.MA.5.1-MADEUP.mkv","11.2 GB"),r("Lantern\n1080p","The.Glass.Harbour.2024.1080p.WEB-DL.H.264.AAC-MADEUP.mkv","4.1 GB"),r("Lantern\n720p","The.Glass.Harbour.2024.720p.WEB.x264-MADEUP.mkv","1.6 GB")])
     if a[0]=='addon_catalog': return dict(addons=addons)
     return dict(subtitles=[])
@@ -273,6 +273,17 @@ class S(BaseHTTPRequestHandler):
         self.send_response(c); self.send_header('Content-Type',t); self.send_header('Content-Length',str(len(b)))
         for k,v in (more or {}).items(): self.send_header(k,v)
         self.end_headers(); self.wfile.write(b)
+    def film(self):
+        f=os.path.join(os.path.dirname(KEEP),'film.mkv'); n=os.path.getsize(f); r=re.match(r'bytes=(\d+)-(\d*)',self.headers.get('Range') or ''); a=int(r[1]) if r else 0; z=min(int(r[2] or n-1),n-1) if r else n-1
+        self.send_response(206 if r else 200); self.send_header('Content-Type','video/x-matroska'); self.send_header('Accept-Ranges','bytes'); self.send_header('Content-Length',str(z-a+1))
+        if r: self.send_header('Content-Range',f'bytes {a}-{z}/{n}')
+        self.end_headers()
+        if self.command=='HEAD': return
+        with open(f,'rb') as o:
+            o.seek(a); left=z-a+1
+            while left>0 and (b:=o.read(min(65536,left))):
+                self.wfile.write(b); left-=len(b)
+                if mode.get('drip'): time.sleep(mode['drip'])
     def none(self): self.out(dict(error="not_found",status_message="no stand-in"),404)
     def who(self): return tokens.get((self.headers.get('Authorization') or '')[7:])
     def handle_one_request(self):
@@ -280,14 +291,15 @@ class S(BaseHTTPRequestHandler):
         except (BrokenPipeError,ConnectionResetError): self.close_connection=True
     def go(self,b):
         u=urlparse(self.path); p=u.path; q={k:v[0] for k,v in parse_qs(u.query).items()}; h=self.host=self.headers.get('X-Host') or 'here'
+        if p=='/film.mkv': return self.film()
         if h=='here':
             if p=='/debug/asked': n=int(q.get('n','60')); return self.out('\n'.join(' '.join(map(str,x)) for x in asked[-n:]).encode(),t='text/plain')
             if p=='/debug/down': mode['down']=set(x for x in q.get('h','').split(',') if x); return self.out({})
             if p=='/debug/slow': mode['slow']=float(q.get('s','0')); return self.out({})
+            if p=='/debug/drip': mode['drip']=float(q.get('s','0')); return self.out({})
             if p=='/debug/docs': return self.out({a:list(d.values()) for a,d in docs.items()})
             if p=='/debug/roster': x=next(iter(users)); d=docs[x]["account:profiles"]; d["value"]["profiles"]+=b; d["rev"]+=1; keep(); return self.out(d)
             if p=='/debug/end': tokens.clear(); return self.out({})
-            if p=='/film.mp4': return self.out(open(os.path.join(art.HERE,'film.mp4'),'rb').read(),t='video/mp4')
             return self.none()
         if mode['slow']: time.sleep(mode['slow'])
         if '*' in mode['down'] or h in mode['down']: self.close_connection=True; return self.connection.close()
@@ -388,6 +400,7 @@ class S(BaseHTTPRequestHandler):
             return self.out({})
         self.none()
     def do_GET(self): self.go({})
+    def do_HEAD(self): self.go({})
     def do_POST(self):
         raw=self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}'
         try: b=json.loads(raw)

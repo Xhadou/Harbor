@@ -1,5 +1,6 @@
 package app.harbor.phone.pages.title
 
+import androidx.compose.ui.text.style.LineBreak
 import java.util.UUID
 import app.harbor.phone.pages.trailers.TrailerSpot
 import app.harbor.phone.pages.trailers.TrailerSign
@@ -171,7 +172,7 @@ private fun Hero(state: TitleState, art: String?, tall: androidx.compose.ui.unit
         ) {
             val long = m.logoArt == null && m.name.length > 40
             TitleMark(m, width = if (long) 290.dp else 270.dp, height = 100.dp, font = if (long) Type.title2.bold else Type.largeTitle.bold)
-            Text(facts(state), color = Color.White.copy(alpha = 0.72f), style = Type.subheadline.medium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(facts(state), color = Color.White.copy(alpha = 0.72f), style = Type.subheadline.medium.copy(lineBreak = LineBreak.Heading), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (!failed) {
                 val today = desk.today()
                 val upcoming = state.isMovie && ReleaseDates.isUpcomingYear(m.releaseInfo, today) ||
@@ -193,7 +194,8 @@ private fun facts(state: TitleState): String {
     return TitleLine.words(
         if (state.isMovie) tr("Movie") else tr("TV show"), m.genres.map { Words.current.text(it) }, m.releaseInfo, length, state.extras?.rating,
         if (state.isMovie && state.filmWatched) tr("Watched") else null,
-    )
+        // A line never begins with the dot.
+    ).replace(" · ", "\u00A0· ")
 }
 
 /** Watchlist, Sources, Trailer and Download side by side. */
@@ -213,13 +215,6 @@ private fun Buttons(state: TitleState, model: TitleModel?, episodes: EpisodesMod
         if (trailers?.isEmpty() != true) ActLabel("play.rectangle", tr("Trailer"), Modifier.weight(1f), busy = trailers == null && model != null) { cards.playTrailer(m) }
         desk.saving?.let { DownloadButton(it, state, episodes, Modifier.weight(1f)) }
     }
-}
-
-/** An action as it looks, where the press is another's. */
-@Composable
-internal fun ActFace(symbol: String, words: String, modifier: Modifier = Modifier) = Column(modifier.fillMaxWidth().height(56.dp), Arrangement.spacedBy(7.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-    Symbol(symbol, size = 24.dp)
-    Text(words, color = Theme.inkMuted, style = Type.caption, maxLines = 1)
 }
 
 @Composable
