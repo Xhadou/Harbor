@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import app.harbor.core.streams.AddonStream
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -128,6 +129,8 @@ data class Video(
     val episode: Int = 0,
     val thumbnail: String? = null,
     val overview: String? = null,
+    /** Sources some addons give along with the details. */
+    val streams: List<AddonStream>? = null,
     val released: String? = null,
 ) {
     val label: String get() = title ?: name ?: "Episode $episode"
@@ -157,6 +160,8 @@ data class Meta(
     val released: String? = null,
     /** The video a title without a list of them is played as (behaviorHints.defaultVideoId). */
     val defaultVideo: String? = null,
+    /** The addon whose list or details it came from, as the picker's `Addon.origin` has it. */
+    val origin: String? = null,
 )
 
 /** A TMDB collection: a saga's films, oldest first. */
@@ -838,8 +843,10 @@ object Stremio {
 
     suspend fun catalog(base: String, type: String, id: String): List<Meta> = withContext(Dispatchers.Default) {
         (Parser.parseToJsonElement(Net.get(addonUrl(base, "catalog/$type/$id.json"), ADDON_MOST)).jsonObject["metas"] as? JsonArray).orEmpty().mapNotNull(::metaOf)
-            .map { if (it.type.isEmpty()) it.copy(type = type) else it }
+            .let { all -> val origin = originOf(base); all.map { it.copy(type = it.type.ifEmpty { type }, origin = origin) } }
     }
+
+    private fun originOf(base: String): String? = app.harbor.core.picker.Addon.origin(base)
 
     /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. Throws [NoDetails] when all answered and none has it. */
     // A long series' page is hundreds of episodes: never decoded on the thread that draws.
@@ -851,7 +858,7 @@ object Stremio {
                 // Some addons answer an empty page for a title they don't know: the next one may.
                 val m = metaOf(Parser.parseToJsonElement(Net.get(addonUrl(base, "meta/$type/$id.json"), ADDON_MOST)).jsonObject["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
                     ?: throw NoDetails()
-                return@withContext m.copy(id = m.id.ifEmpty { id }, type = m.type.ifEmpty { type })
+                return@withContext m.copy(id = m.id.ifEmpty { id }, type = m.type.ifEmpty { type }, origin = originOf(base))
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { if (!saysNo(e)) unreached = e }
         }
         // Library ids like tmdb:movie:123 that no addon serves: find the same title in Cinemeta by name.

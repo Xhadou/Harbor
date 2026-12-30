@@ -270,6 +270,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         scope.launch { snapshotFlow { app.addonDesk.account to app.addonDesk.off }.drop(1).collectLatest { all.readHealth() } }
         all.way.launches = { sources.launch(it, all.way) }
         titles.looksAhead = sources::lookAhead
+        titles.reads = sources::keep
         PhoneDownloads.get(all.context).play = sources.host::play
     }
 
