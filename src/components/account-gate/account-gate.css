@@ -1,0 +1,517 @@
+/* The sign-in page (sign-in-page.tsx), at the Mac app's measures (SignInPage.swift). It comes up
+   over the app when an account signs out and lifts off it the same way once one is in. At launch it
+   is simply there, under the splash. FADE_MS in account-gate.tsx is this time. */
+.account-gate {
+  --gate-top: max(56px, calc((100vh - 500px) / 2));
+  --gate-mark: 76px;
+  --gate-gap: 26px;
+  --gate-foot: 92px;
+  --gate-foot-gap: 16px;
+  /* A spring of 0.6 s without a bounce. */
+  --gate-spring: linear(
+    0,
+    0.0596,
+    0.186,
+    0.3294,
+    0.4656,
+    0.584,
+    0.6819,
+    0.7601,
+    0.821,
+    0.8677,
+    0.9029,
+    0.9292,
+    0.9487,
+    0.963,
+    0.9734,
+    0.9809,
+    0.9864,
+    0.9903,
+    0.9931,
+    0.9951,
+    0.9966,
+    0.9976,
+    0.9983,
+    0.9988,
+    1
+  );
+  /* Which way the text is read. */
+  --gate-way: 1;
+  transition: opacity 420ms cubic-bezier(0.45, 0, 0.55, 1);
+}
+[dir="rtl"] .account-gate {
+  --gate-way: -1;
+}
+/* Marked as a dialog for the remote's Back, but it fills the window: no room is kept for a sidebar. */
+html[data-look] .account-gate[data-harbor-modal] {
+  padding-inline-start: 0;
+}
+@media (max-height: 619.98px) {
+  .account-gate {
+    --gate-top: max(40px, calc((100vh - 500px) / 2));
+    --gate-mark: 58px;
+    --gate-gap: 16px;
+    --gate-foot: 74px;
+    --gate-foot-gap: 8px;
+  }
+}
+.account-gate[data-sign-in-page="arriving"] {
+  animation: harbor-fade-in 420ms cubic-bezier(0.45, 0, 0.55, 1) backwards;
+}
+.account-gate[data-sign-in-page="leaving"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Everything that is not a control lets the press through to the page, which moves the window. */
+.account-gate-body {
+  position: relative;
+  display: flow-root;
+  padding-inline: 32px;
+  pointer-events: none;
+  transition: opacity 420ms ease-out;
+}
+.account-gate-body :is(button, form, label) {
+  pointer-events: auto;
+}
+.account-gate-body[data-resting] {
+  opacity: 0;
+}
+
+/* ── What stays ──────────────────────────────────────────────────────────── */
+
+.gate-mark {
+  display: grid;
+  place-items: center;
+  height: var(--gate-mark);
+  margin: var(--gate-top) 0 var(--gate-gap);
+}
+/* As the Mac draws an app's icon: the tile takes 824 of the picture's 1024. */
+.gate-mark > span {
+  display: grid;
+  place-items: center;
+  width: calc(var(--gate-mark) * 0.805);
+  aspect-ratio: 1;
+  border-radius: 23%;
+  background: linear-gradient(#1a202c, #11161f);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.055),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08);
+}
+.gate-mark svg {
+  width: 53.6%;
+  color: #e3e4e8;
+}
+
+.gate-back {
+  position: absolute;
+  inset-block-start: calc(var(--gate-top) + var(--gate-mark) / 2 - 18px);
+  inset-inline-start: max(24px, calc(50% - 208px));
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--color-ink-muted);
+  opacity: 0;
+  transition:
+    opacity 300ms ease-out,
+    color 150ms ease-out,
+    scale 90ms var(--ease-out);
+}
+.gate-back:enabled {
+  opacity: 1;
+}
+.gate-back:hover {
+  color: var(--color-ink);
+}
+.gate-back:active {
+  opacity: 0.6;
+}
+
+.gate-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gate-foot-gap);
+  height: var(--gate-foot);
+}
+.gate-dots {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  flex: none;
+  transition: opacity 400ms ease-in-out;
+}
+.gate-dots[data-off] {
+  opacity: 0;
+}
+.gate-dots > i {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  opacity: 0.22;
+  transform: translateX(calc(var(--from-middle) * var(--gate-way) * 15px));
+  transition:
+    opacity 400ms ease-in-out,
+    transform 400ms ease-in-out;
+}
+.gate-dots > i[data-on] {
+  opacity: 0.9;
+}
+.gate-dots > i[data-off] {
+  opacity: 0;
+}
+
+.gate-language {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  color: var(--color-ink-subtle);
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 150ms ease-out;
+}
+.gate-language:is(:hover, :focus-within) {
+  color: var(--color-ink);
+}
+/* The list itself is not seen, so what stands for it shows where the keyboard is. */
+html:not([data-input-modality="pointer"]) .gate-language:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* ── The step ────────────────────────────────────────────────────────────── */
+
+.gate-stage {
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  /* The whole width, so that nothing is cut where it slides to. `clip`, as a hidden overflow could
+     still be scrolled to what waits at the side. */
+  margin-inline: -32px;
+  overflow-x: clip;
+  min-height: calc(100vh - var(--gate-top) - var(--gate-mark) - var(--gate-gap) - var(--gate-foot));
+}
+.gate-stage > div {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-inline: 32px;
+  text-align: center;
+}
+
+.gate-part {
+  --after: calc(var(--order) * 45ms);
+  max-width: 100%;
+  transition:
+    transform 900ms var(--gate-spring) var(--after),
+    opacity 360ms ease-out calc(130ms + var(--after));
+}
+[data-at="1"] > .gate-part {
+  transform: translateX(calc(var(--gate-way) * 150px));
+}
+[data-at="-1"] > .gate-part {
+  transform: translateX(calc(var(--gate-way) * -150px));
+}
+/* The one that leaves is gone before the next is read. */
+:is([data-at="1"], [data-at="-1"]) > .gate-part {
+  opacity: 0;
+  transition:
+    transform 900ms var(--gate-spring) var(--after),
+    opacity 200ms ease-out calc(var(--after) * 0.6);
+}
+
+.gate-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 400px;
+  max-width: 100%;
+  height: 54px;
+  padding-inline: 20px 9px;
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--color-ink) 7.5%, transparent);
+  cursor: text;
+  transition: background-color 200ms ease-out;
+}
+.gate-field:has(input:focus) {
+  background: color-mix(in srgb, var(--color-ink) 11%, transparent);
+}
+.gate-field > input:not([hidden]) {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  color: var(--color-ink);
+  caret-color: var(--color-ink);
+}
+.gate-field > input::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+.gate-field > input::selection {
+  background: rgb(255 255 255 / 0.25);
+}
+/* A filled-in answer looks like a typed one: the browser's own ground never comes in. */
+.gate-field > input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-ink);
+  transition: background-color 0s 100000s;
+}
+
+.gate-eye {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--color-ink-subtle);
+  transition: color 150ms ease-out;
+}
+.gate-eye:hover {
+  color: var(--color-ink);
+}
+
+.gate-arrow {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--color-ink-subtle);
+  transition:
+    color 200ms ease-out,
+    opacity 200ms ease-out,
+    scale 90ms var(--ease-out);
+}
+/* Its two grounds lie over each other: a ground that changes its colour is painted every frame. */
+.gate-arrow::before,
+.gate-arrow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-ink);
+  transition: opacity 200ms ease-out;
+}
+.gate-arrow::before {
+  opacity: 0.1;
+}
+.gate-arrow::after {
+  opacity: 0;
+}
+.gate-arrow:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.gate-arrow[data-lit] {
+  color: var(--color-canvas);
+}
+.gate-arrow[data-lit]::after {
+  opacity: 1;
+}
+.gate-arrow[data-lit]:hover::after {
+  opacity: 0.86;
+}
+.gate-arrow > :is(span, svg) {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+}
+.gate-arrow > :last-child,
+.gate-button > :last-child {
+  opacity: 0;
+}
+.gate-arrow > *,
+.gate-button > * {
+  grid-area: 1 / 1;
+  transition: opacity 200ms ease-out;
+}
+.gate-arrow[data-busy] {
+  color: var(--color-ink-muted);
+  pointer-events: none;
+}
+.gate-arrow[data-busy]::before,
+.gate-arrow[data-busy]::after,
+:is(.gate-arrow, .gate-button)[data-busy] > :first-child {
+  opacity: 0;
+}
+:is(.gate-arrow, .gate-button)[data-busy] > :last-child {
+  opacity: 1;
+}
+
+.gate-word {
+  display: grid;
+  justify-items: center;
+  max-width: 480px;
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-ink-subtle);
+}
+.gate-word > :not(.sr-only) {
+  grid-area: 1 / 1;
+  transition:
+    opacity 240ms cubic-bezier(0.3, 0, 0.1, 1),
+    grid-template-rows 240ms cubic-bezier(0.3, 0, 0.1, 1);
+}
+/* What is wrong may take two lines where the rule took one: the room for it opens and shuts. */
+.gate-word > div {
+  display: grid;
+  grid-template-rows: 0fr;
+  color: var(--color-danger);
+  opacity: 0;
+}
+.gate-word > div > p {
+  min-height: 0;
+}
+.gate-word[data-wrong] > div {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.gate-word[data-wrong] > p {
+  opacity: 0;
+}
+
+.gate-link {
+  min-height: 32px;
+  padding-inline: 12px;
+  border-radius: 8px;
+  color: var(--color-ink-muted);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    color 150ms ease-out,
+    opacity 150ms ease-out;
+}
+.gate-link:enabled:hover {
+  color: var(--color-ink);
+}
+.gate-link:enabled:active {
+  opacity: 0.6;
+}
+.gate-link:disabled {
+  cursor: default;
+}
+/* Two things to say in one place, one over the other. */
+.gate-link .gate-either {
+  display: grid;
+  justify-items: center;
+}
+.gate-link .gate-either > * {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 240ms cubic-bezier(0.3, 0, 0.1, 1);
+}
+.gate-link .gate-either > [data-off] {
+  opacity: 0;
+}
+
+.gate-tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  color: var(--color-canvas);
+}
+.gate-tick > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-ink);
+  opacity: 0;
+  transition: opacity 240ms cubic-bezier(0.3, 0, 0.1, 1);
+}
+[aria-pressed="true"] > .gate-tick > span {
+  opacity: 1;
+}
+
+.gate-button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-width: 220px;
+  min-height: 48px;
+  max-width: 100%;
+  padding-inline: 30px;
+  border-radius: 24px;
+  color: var(--color-canvas);
+  font-size: 16px;
+  font-weight: 600;
+  transition:
+    color 200ms ease-out,
+    scale 90ms var(--ease-out);
+}
+.gate-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-ink);
+  transition: opacity 200ms ease-out;
+}
+.gate-button:hover::before {
+  opacity: 0.86;
+}
+.gate-button:active::before {
+  opacity: 0.7;
+}
+.gate-button:disabled {
+  color: var(--color-ink-subtle);
+  cursor: default;
+}
+.gate-button:disabled::before {
+  opacity: 0.1;
+}
+.gate-button[data-busy] {
+  pointer-events: none;
+}
+
+/* With less motion only the fades are left. index.css cuts every movement short for that, these
+   included, which would leave nothing of them but the waiting. */
+@media (prefers-reduced-motion: reduce) {
+  .account-gate-body,
+  .account-gate-body *,
+  .account-gate-body *::before,
+  .account-gate-body *::after {
+    transition-duration: 200ms !important;
+  }
+  .account-gate[data-sign-in-page="arriving"] {
+    animation-duration: 420ms !important;
+  }
+  .account-gate {
+    transition-duration: 420ms !important;
+  }
+  .account-gate-body .gate-part {
+    transform: none;
+    transition: opacity 360ms ease-out calc(100ms + var(--after)) !important;
+  }
+  .account-gate-body :is([data-at="1"], [data-at="-1"]) > .gate-part {
+    transition: opacity 200ms ease-out calc(var(--after) * 0.6) !important;
+  }
+  .gate-dots > i {
+    transition-property: opacity;
+  }
+}

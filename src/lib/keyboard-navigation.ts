@@ -224,6 +224,15 @@ export function advanceFocus(el: HTMLElement, dir?: Dir) {
   focusElement(el);
 }
 
+/**
+ * Puts the keyboard into a field that is asked for, as a click on it does. Whoever moves by remote,
+ * gamepad or the keyboard only arrives at it, and types after a press.
+ */
+export function typeInto(el: HTMLElement) {
+  if (document.documentElement.dataset.inputModality === "keys") advanceFocus(el);
+  else enterSearchEditMode(el);
+}
+
 export function captureFocusReturn(): () => void {
   const el = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const ring = !!el && navOwnsFocus(el);
