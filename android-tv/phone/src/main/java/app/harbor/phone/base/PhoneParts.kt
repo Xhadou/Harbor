@@ -150,13 +150,17 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         if (mine == null) AlarmNotices(context).empty()
     }
 
-    /** A removed profile leaves nothing here, once it is out: its Home, collections, searches and reminders. */
+    /** A removed profile leaves nothing here, once it is out: its Home, collections, searches, reminders and downloads. */
     private fun forget(ids: Set<String>) {
+        PhoneDownloads.get(context).willForget(ids)
         scope.launch {
             snapshotFlow { mine?.profile?.syncId }.first { it !in ids }
             for (folder in listOf("kept", "titles")) PhoneStore.forget(File(context.filesDir, folder), ids)
             for (name in listOf("library", "search")) PrefsStore(context, name).forget(ids)
             AlarmNotices(context).let { if (it.whose()?.first in ids) it.empty() }
+            // One that is playing can't be deleted.
+            snapshotFlow { way.film == null }.first { it }
+            PhoneDownloads.get(context).run { playing = null; forgetGone() }
         }
     }
 
