@@ -2,6 +2,7 @@ package app.harbor.phone.pages.start
 
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -31,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
@@ -56,11 +58,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import app.harbor.core.base.tr
+import app.harbor.phone.base.FingerDoor
+import app.harbor.phone.base.LocalApp
+import app.harbor.phone.base.PhoneParts
+import app.harbor.phone.base.onTabs
 import app.harbor.phone.look.Face
 import app.harbor.phone.look.LocalReduced
 import app.harbor.phone.look.MainButton
 import app.harbor.phone.look.Motion
+import app.harbor.phone.look.Question
+import app.harbor.phone.look.Says
 import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
@@ -69,13 +78,16 @@ import app.harbor.phone.look.bold
 import app.harbor.phone.look.here
 import app.harbor.phone.look.press
 import app.harbor.tv.AppModel
+import app.harbor.tv.PinAnswer
 import app.harbor.tv.PinAsk
 import app.harbor.tv.Screen
 import app.harbor.tv.TvProfile
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * How far a pad is from standing there: 0 when it does, 1 where it hasn't come or has gone. Its face flies between
@@ -166,16 +178,32 @@ private fun Key(k: String, enabled: Boolean, go: () -> Unit) =
 private fun Quiet(symbol: String, label: String, go: () -> Unit) =
     Box(Modifier.press(to = 0.9f, go = go).size(76.dp).semantics { contentDescription = label }, Alignment.Center) { Symbol(symbol, size = 26.dp) }
 
-/** Asks for the PIN `s` is about: typed, or taken off with the Harbor password. The model's own question, answered here. */
+/**
+ * Asks for the PIN `s` is about: typed, a finger in its place, or taken off with the Harbor password. The model's own
+ * question, answered here. `faces`: it is the way into the profile, which a finger may open; whatever else asks for a
+ * PIN wants the PIN itself.
+ */
 @Composable
-fun PinPad(app: AppModel, s: Screen.Pin, way: PadWay = PadWay(), other: Triple<String, String, () -> Unit>? = null, cancel: () -> Unit) {
+fun PinPad(app: AppModel, s: Screen.Pin, way: PadWay = PadWay(), faces: Boolean = false, cancel: () -> Unit) {
     var forgot by remember { mutableStateOf(false) }
     val parent = s.ask is PinAsk.Parent
+    val parts = LocalApp.current
+    val scope = rememberCoroutineScope()
+    val activity = LocalActivity.current as? FragmentActivity
+    val opens = faces && !parent && parts != null && activity != null
+    val finger = opens && parts!!.finger.isOn(s.profile) && remember { FingerDoor.ready(activity!!) }
     fun done() {
         // Another question may come in its place at once.
         if (app.screen == s) app.back()
         when (val ask = s.ask) { is PinAsk.Own -> ask.then(); is PinAsk.Parent -> ask.then(); PinAsk.Set -> Unit }
     }
+    var looks by remember { mutableStateOf(false) }
+    fun look() {
+        if (looks || !finger) return
+        looks = true
+        scope.launch { try { if (parts!!.finger.opens(s.profile) { FingerDoor.look(activity!!, it) } && app.screen == s) done() } finally { looks = false } }
+    }
+    LaunchedEffect(finger) { look() }
     if (s.ask == PinAsk.Set) return NewPin(tr("Set a PIN"), tr("Pick a 4-digit PIN. You'll be asked for it before this profile opens."), cancel) { app.setPin(s.profile, it); if (app.screen == s) app.back() }
     val spec = Motion.quick.here<Float>()
     AnimatedContent(forgot, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "pad") { off ->
@@ -185,13 +213,53 @@ fun PinPad(app: AppModel, s: Screen.Pin, way: PadWay = PadWay(), other: Triple<S
                     DigitPad(
                         if (parent) tr("Grown-ups only") else tr("Enter {name}'s PIN", "name" to s.profile.name),
                         if (parent) tr("Ask a grown-up to enter the parent PIN.") else tr("Profile is locked. Enter the 4-digit PIN to continue."),
-                        s.profile, way, { app.pinGuard.waitMs(s.profile.syncId, parent) }, other,
-                    ) { typed -> app.pinRight(s, typed).also { if (it) done() } }
+                        s.profile, way, { app.pinGuard.waitMs(s.profile.syncId, parent) },
+                        if (finger) Triple("touchid", tr("Use fingerprint"), ::look) else null,
+                    ) { typed ->
+                        // Taken as it is now: another device may set a new one while this is still being asked.
+                        val stamp = if (opens) parts!!.finger.stamp(s.profile) else null
+                        app.pinRight(s, typed).also { right -> if (right) { done(); if (opens) offerFinger(parts!!, activity!!, s.profile, stamp) } }
+                    }
                     Row(Modifier.widthIn(max = 320.dp).fillMaxWidth().rises(way, 0.6f), Arrangement.SpaceBetween) {
                         QuietWords(tr("common.cancel"), go = cancel)
                         // Only the account's password can vouch for someone.
                         if (app.harbor.username != null) QuietWords(tr("Forgot PIN?")) { forgot = true }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** Asked once, over its Home: whether a finger may open the profile from now on. */
+private fun offerFinger(parts: PhoneParts, activity: FragmentActivity, p: TvProfile, stamp: Long?) {
+    if (stamp == null || !FingerDoor.ready(activity) || parts.finger.isOn(p) || !parts.finger.asksFirst(p)) return
+    parts.scope.launch {
+        if (withTimeoutOrNull(10_000) { snapshotFlow { parts.app.onTabs && parts.mine?.profile?.syncId == p.syncId }.first { it } } == null) return@launch
+        delay(600)
+        if (parts.app.active?.syncId == p.syncId) Says.ask(Question(
+            tr("Open {name} with your fingerprint?", "name" to p.name), tr("Everyone whose face or finger opens this device could open the profile too."), tr("Use fingerprint"), dismiss = tr("Not now"),
+        ) { parts.finger.allow(p, stamp) })
+    }
+}
+
+/**
+ * Any of a profile's PINs, the parent's for a child, typed before something in Settings that it guards; no finger does.
+ * `done`'s word: with the digits, not the password that takes the PIN off.
+ */
+@Composable
+fun ProvePin(app: AppModel, p: TvProfile, title: String, text: String, cancel: () -> Unit, done: (typed: Boolean) -> Unit) {
+    var forgot by remember { mutableStateOf(false) }
+    val parent = app.profilePins.hasParent(p)
+    BackHandler(onBack = cancel)
+    val spec = Motion.quick.here<Float>()
+    AnimatedContent(forgot, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "prove") { off ->
+        GatePage {
+            if (off) ForgotPin(app, remember { Screen.Pin(p, if (parent) PinAsk.Parent { } else PinAsk.Own { }) }, { forgot = false }) { done(false) } else {
+                DigitPad(title, text, p, wait = { app.pinGuard.waitMs(p.syncId, parent) }) { typed -> (app.profilePins.prove(p, typed) == PinAnswer.Right).also { if (it) done(true) } }
+                Row(Modifier.widthIn(max = 320.dp).fillMaxWidth(), Arrangement.SpaceBetween) {
+                    QuietWords(tr("common.cancel"), go = cancel)
+                    if (app.harbor.username != null) QuietWords(tr("Forgot PIN?")) { forgot = true }
                 }
             }
         }
