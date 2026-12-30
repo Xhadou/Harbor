@@ -43,7 +43,7 @@ public enum AfterEpisode: Hashable, Sendable {
 
 extension ContinueRules {
     /// `watched` and `hidden` are "season:episode" keys; `episodes` the show's whole list.
-    public func after(_ item: LibItem, episodes: [Video], watched: Set<String>, hidden: Set<String> = [], now: Int, anime: Bool) -> AfterEpisode {
+    public func after(_ item: LibItem, episodes: [Video], watched: Set<String>, hidden: Set<String> = [], clock: BrowseClock, anime: Bool) -> AfterEpisode {
         let at = item.state?.videoId, coords = seasonEpisode(item.id, at)
         let season = item.state?.season ?? coords?.season, number = item.state?.episode ?? coords?.episode
         let list = episodes.filter { season == 0 ? $0.season == 0 : $0.season > 0 }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
@@ -56,11 +56,11 @@ extension ContinueRules {
         // Watched ahead into a later season: the one right after is still the next.
         if let n = next, let direct = later.first, n.season > direct.season { next = direct }
         guard let next else { return counts && !hidesCaughtUp ? .waits(nil) : .leaves }
-        let day = next.released.map(isoMs) ?? 0
+        let now = clock.now(), day = next.released.map { EpisodeDates.out($0, clock) } ?? 0
         // A season nobody has given a date yet is only a placeholder.
         if day <= 0, !anime, next.season > list[i].season { return .leaves }
         // Anime lists often leave dates out: one before an episode that is out, is out too.
-        let lastOut = list.lastIndex { let d = $0.released.map(isoMs) ?? 0; return d > 0 && d <= now }
+        let lastOut = list.lastIndex { let d = $0.released.map { EpisodeDates.out($0, clock) } ?? 0; return d > 0 && d <= now }
         let out = day > 0 ? day <= now : !anime || (lastOut ?? -1) >= list.firstIndex(of: next)!
         if out { return .moves(next) }
         if counts { return .waits(next) }

@@ -82,7 +82,7 @@ extension AppModel {
                 guard let meta = metas[item.id] else { continue }
                 if isAnime(id: meta.id, genres: meta.genres) { c.anime = true }
                 let seen = await watched(meta, place: item).episodes
-                switch rules.after(item, episodes: meta.videos, watched: seen, hidden: hides?.of(meta.id) ?? [], now: nowMs(), anime: c.anime == true) {
+                switch rules.after(item, episodes: meta.videos, watched: seen, hidden: hides?.of(meta.id) ?? [], clock: BrowseClock(), anime: c.anime == true) {
                 case .leaves: continue
                 case .stays: if item.finishedLately(now: nowMs(), point: point(item.id)) { continue }
                 case .moves(let v): if rules.advances { c.move(to: v) }

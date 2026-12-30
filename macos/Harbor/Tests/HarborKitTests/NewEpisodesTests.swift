@@ -29,7 +29,7 @@ struct NewEpisodesTests {
             video(0, 0, "2026-12-18T00:00:00.000Z"),  // not an episode
             video(1, 6, nil),
         ]
-        let got = await NewEpisodes.find([item], now: now, episodesOf: episodes(["tt1": videos])) { _, _ in ["1:3"] }
+        let got = await NewEpisodes.find([item], now: now, zone: .gmt, episodesOf: episodes(["tt1": videos])) { _, _ in ["1:3"] }
         #expect(got.map(\.episode) == [4, 2])
         #expect(got[0].key == "tt1:1:4")
         #expect(got[0].seriesName == "Show tt1")
@@ -41,7 +41,7 @@ struct NewEpisodesTests {
     @Test func nothingOlderThanFortyFiveDaysAndPageArtWinsOverTheItems() async {
         let item = show("tt1", played: "2026-01-01T00:00:00.000Z")
         let videos = [video(1, 1, "2026-11-04T12:00:00.000Z"), video(1, 2, "2026-11-06T12:00:00.000Z"), video(1, 3, "2026-11-05T12:00:00.000Z")]
-        let got = await NewEpisodes.find([item], now: now, episodesOf: episodes(["tt1": videos], poster: "page")) { _, _ in [] }
+        let got = await NewEpisodes.find([item], now: now, zone: .gmt, episodesOf: episodes(["tt1": videos], poster: "page")) { _, _ in [] }
         #expect(got.map(\.episode) == [2])
         #expect(got[0].poster == "page")
     }
@@ -49,7 +49,7 @@ struct NewEpisodesTests {
     @Test func onlySeriesWithAnImdbIdAndAPlayTimeCount() async {
         let items = [show("tt1", played: nil), show("kitsu:1", played: "2026-12-01T00:00:00.000Z"), show("tt3", played: "2026-12-01T00:00:00.000Z", type: "movie")]
         let videos = [video(1, 1, "2026-12-15T00:00:00.000Z")]
-        let got = await NewEpisodes.find(items, now: now, episodesOf: episodes(["tt1": videos, "kitsu:1": videos, "tt3": videos])) { _, _ in [] }
+        let got = await NewEpisodes.find(items, now: now, zone: .gmt, episodesOf: episodes(["tt1": videos, "kitsu:1": videos, "tt3": videos])) { _, _ in [] }
         // tt1 has no lastWatched: its item's own time (long before) stands
         #expect(got.map(\.seriesId) == ["tt1"])
     }
@@ -57,7 +57,7 @@ struct NewEpisodesTests {
     @Test func theNewestComeFirstAndAtMostSixtyCards() async {
         let items = (0..<40).map { show("tt\($0)", played: "2026-12-01T00:00:00.000Z") }
         let videos = (1...2).map { video(1, $0, "2026-12-\(10 + $0)T00:00:00.000Z") }
-        let got = await NewEpisodes.find(items, now: now, episodesOf: { _ in ShowEpisodes(videos: videos, poster: nil) }) { _, _ in [] }
+        let got = await NewEpisodes.find(items, now: now, zone: .gmt, episodesOf: { _ in ShowEpisodes(videos: videos, poster: nil) }) { _, _ in [] }
         #expect(got.count == 60)
         #expect(got.prefix(40).allSatisfy { $0.episode == 2 })
         #expect(got[0].seriesId == "tt0")
@@ -69,7 +69,7 @@ struct NewEpisodesTests {
             "tt1": [video(1, 3, "2026-12-29T00:00:00.000Z"), video(1, 2, "2026-12-22T00:00:00.000Z"), video(1, 1, "2026-12-01T00:00:00.000Z"), video(0, 1, "2026-12-21T00:00:00.000Z")],
             "tt2": [video(2, 1, "2026-12-21T00:00:00.000Z"), video(2, 2, "2027-03-01T00:00:00.000Z")],
         ]
-        let got = await NewEpisodes.upcoming(items, now: now, episodesOf: episodes(table))
+        let got = await NewEpisodes.upcoming(items, now: now, zone: .gmt, episodesOf: episodes(table))
         #expect(got.map(\.key) == ["tt2:2:1", "tt1:1:2"])
     }
 

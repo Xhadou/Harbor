@@ -96,6 +96,11 @@ public enum EpisodeDates {
         return clock.start(year: d.year, month: d.month, day: d.day)
     }
 
+    /// The same of an episode; nil where nobody has said.
+    static func out(_ v: Video, _ zone: TimeZone) -> Int? {
+        v.released.map { out($0, BrowseClock(zone: zone)) }.flatMap { $0 > 0 ? $0 : nil }
+    }
+
     /// How long until it is out (episode-release-countdown.ts).
     public static func countdown(_ s: String?, _ clock: BrowseClock) -> Countdown? {
         guard let s, day(s) != nil else { return nil }
@@ -121,17 +126,17 @@ public enum EpisodeRules {
     }
 
     /// Any that is out; any at all where none is.
-    public static func random(_ videos: [Video], now: Int, pick: (Int) -> Int = { Int.random(in: 0..<$0) }) -> Video? {
-        let all = videos.filter { $0.season >= 1 }, out = Set(releasedEpisodes(all, now: now))
+    public static func random(_ videos: [Video], now: Int, zone: TimeZone = .current, pick: (Int) -> Int = { Int.random(in: 0..<$0) }) -> Video? {
+        let all = videos.filter { $0.season >= 1 }, out = Set(releasedEpisodes(all, now: now, zone: zone))
         let pool = out.isEmpty ? all : all.filter { out.contains(SeasonEpisode(season: $0.season, episode: $0.episode)) }
         return pool.isEmpty ? nil : pool[pick(pool.count)]
     }
 
     /// Everything that is out up to and with this one; for a special, only the specials.
-    public static func upTo(_ v: Video, in videos: [Video], now: Int) -> [SeasonEpisode] {
+    public static func upTo(_ v: Video, in videos: [Video], now: Int, zone: TimeZone = .current) -> [SeasonEpisode] {
         var seen = Set<SeasonEpisode>()
         return videos.filter { e in
-            guard e.released.flatMap({ ISODate.dateMs($0) ?? ISODate.instantMs($0) }).map({ $0 <= now }) ?? true, (v.season == 0) == (e.season == 0) else { return false }
+            guard EpisodeDates.out(e, zone).map({ $0 <= now }) ?? true, (v.season == 0) == (e.season == 0) else { return false }
             return (e.season, e.episode) <= (v.season, v.episode)
         }.map { SeasonEpisode(season: $0.season, episode: $0.episode) }.filter { seen.insert($0).inserted }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
     }

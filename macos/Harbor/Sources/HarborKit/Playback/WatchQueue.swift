@@ -192,15 +192,13 @@ public struct WatchQueue: Sendable {
 
     public static func place(_ v: Video) -> String { "\(v.season):\(v.episode)" }
 
-    /// A day, or a day and its time.
-    private static func outAt(_ s: String) -> Int? { ISODate.dateMs(s) ?? { let ms = isoMs(s); return ms > 0 ? ms : nil }() }
-
     /// The regular episodes that came out after the show was chosen, oldest first.
-    public static func new(_ videos: [Video], since: Int, now: Int) -> [Video] {
-        let day = since - since % 86_400_000
+    public static func new(_ videos: [Video], since: Int, now: Int, zone: TimeZone = .current) -> [Video] {
+        let clock = BrowseClock(zone: zone), chosen = clock.wall(since)
+        let day = clock.start(year: chosen.year, month: chosen.month, day: chosen.day)
         var seen = Set<String>()
         return videos.compactMap { v -> (Video, Int)? in
-            guard v.season > 0, v.episode > 0, let text = v.released, let at = outAt(text) else { return nil }
+            guard v.season > 0, v.episode > 0, let text = v.released, let at = EpisodeDates.out(v, zone) else { return nil }
             // A date without a time says nothing about the hour, so the day itself counts.
             guard text.count == 10 ? at >= day : at > since, at <= now, seen.insert(place(v)).inserted else { return nil }
             return (v, at)
@@ -210,10 +208,10 @@ public struct WatchQueue: Sendable {
 
     /// The episode a whole show stands for in the queue: the one it is at, else the next that is out and
     /// unwatched (queue-episode.ts). Nil too where its place isn't in the list: it must not start over.
-    public static func pick(_ videos: [Video], at place: (season: Int, episode: Int)?, watched: (Video) -> Bool, now: Int) -> Video? {
+    public static func pick(_ videos: [Video], at place: (season: Int, episode: Int)?, watched: (Video) -> Bool, now: Int, zone: TimeZone = .current) -> Video? {
         let ordered = videos.filter { $0.season > 0 && $0.episode > 0 }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
         guard let from = place.map({ p in ordered.firstIndex { $0.season == p.season && $0.episode == p.episode } }) ?? 0 else { return nil }
-        return ordered.dropFirst(from).first { v in v.released.flatMap(outAt).map { $0 <= now } ?? true && !watched(v) }
+        return ordered.dropFirst(from).first { v in EpisodeDates.out(v, zone).map { $0 <= now } ?? true && !watched(v) }
     }
 
     /// "3h 20m" of what is in it, as far as that is known.

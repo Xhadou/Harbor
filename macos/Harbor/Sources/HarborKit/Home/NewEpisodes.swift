@@ -40,7 +40,7 @@ public enum NewEpisodes {
     /// The new episodes of `items`' shows, newest first. `watched` gives a show's watched
     /// "season:episode" keys from its episode list.
     public static func find(
-        _ items: [LibItem], now: Int, episodesOf: @escaping @Sendable (LibItem) async -> ShowEpisodes?, watched: (LibItem, [Video]) -> Set<String>
+        _ items: [LibItem], now: Int, zone: TimeZone = .current, episodesOf: @escaping @Sendable (LibItem) async -> ShowEpisodes?, watched: (LibItem, [Video]) -> Set<String>
     ) async -> [NewEpisode] {
         let shows = Array(items.filter { $0.type == "series" && $0.id.startsWith("tt") }.prefix(maxSeries))
         let found = await answers(shows, episodesOf)
@@ -49,7 +49,7 @@ public enum NewEpisodes {
             guard let since = lastWatchedMs(item), let episodes else { continue }
             let seen = watched(item, episodes.videos)
             for v in episodes.videos {
-                guard let rel = v.released.map(isoMs), rel > 0 else { continue }
+                guard let rel = EpisodeDates.out(v, zone) else { continue }
                 if rel > now || rel <= since || now - rel >= recentMs { continue }
                 if v.season == 0 && v.episode == 0 { continue }
                 if seen.contains("\(v.season):\(v.episode)") { continue }
@@ -64,7 +64,7 @@ public enum NewEpisodes {
     /// Each show's next episode due within `soonMs`, soonest first: Home's "Coming soon", the
     /// TV's form of the Mac's calendar. `shows` are LibItems (Continue Watching, the library).
     public static func upcoming(
-        _ shows: [LibItem], now: Int, episodesOf: @escaping @Sendable (LibItem) async -> ShowEpisodes?
+        _ shows: [LibItem], now: Int, zone: TimeZone = .current, episodesOf: @escaping @Sendable (LibItem) async -> ShowEpisodes?
     ) async -> [NewEpisode] {
         var ids = Set<String>()
         let eligible = Array(shows.filter { $0.type == "series" && $0.id.startsWith("tt") && ids.insert($0.id).inserted }.prefix(maxSeries))
@@ -74,7 +74,7 @@ public enum NewEpisodes {
             guard let episodes else { continue }
             var next: (Video, Int)?
             for v in episodes.videos where v.season > 0 {
-                guard let rel = v.released.map(isoMs), rel > now, rel - now < soonMs else { continue }
+                guard let rel = EpisodeDates.out(v, zone), rel > now, rel - now < soonMs else { continue }
                 if next == nil || rel < next!.1 { next = (v, rel) }
             }
             if let (v, rel) = next { out.append(entry(item, v, rel, episodes)) }
@@ -133,9 +133,9 @@ public enum NewEpisodes {
 
     /// When the show was last played: Stremio's lastWatched, else when its item last changed.
     /// How many of a show's episodes came out since it was last watched, of the last 45 days (`useHasNewEpisode`).
-    public static func fresh(_ item: LibItem, _ videos: [Video], now: Int) -> Int {
+    public static func fresh(_ item: LibItem, _ videos: [Video], now: Int, zone: TimeZone = .current) -> Int {
         guard item.type == "series", item.id.startsWith("tt"), let since = lastWatchedMs(item) else { return 0 }
-        return videos.count { v in v.released.map(isoMs).map { $0 > 0 && $0 <= now && $0 > since && now - $0 < recentMs } ?? false }
+        return videos.count { v in EpisodeDates.out(v, zone).map { $0 <= now && $0 > since && now - $0 < recentMs } ?? false }
     }
 
     public static func lastWatchedMs(_ item: LibItem) -> Int? {

@@ -28,8 +28,8 @@ public struct Reminder: Codable, Hashable, Sendable, Identifiable {
     static let kept = 800
 
     /// Takes in what is out now, and says what there is to tell (reminders-runner.tsx).
-    public mutating func look(at videos: [Video], now: Int = nowMs()) -> News? {
-        let out = videos.compactMap { v in v.released.map(isoMs).flatMap { $0 > 0 && $0 <= now ? (v, $0) : nil } }.sorted { $0.1 < $1.1 }
+    public mutating func look(at videos: [Video], now: Int = nowMs(), zone: TimeZone = .current) -> News? {
+        let out = videos.compactMap { v in EpisodeDates.out(v, zone).flatMap { $0 <= now ? (v, $0) : nil } }.sorted { $0.1 < $1.1 }
         guard !out.isEmpty else { return nil }
         let key = { (v: Video) in "\(v.season)x\(v.episode)" }
         lastNotifiedAt = now
