@@ -30,7 +30,7 @@ data class AnimeAt(val ids: AnimeEntryIds, val episode: Int) {
 }
 
 /** What ani.zip knows of an entry: its numbers, and where each of its episodes aired. */
-data class AniZip(val ids: AnimeEntryIds, private val episodes: List<Episode> = emptyList()) {
+data class AniZip(val ids: AnimeEntryIds, private val episodes: List<Episode> = emptyList(), val type: String? = null, val imdb: String? = null) {
     data class Episode(val key: Int?, val season: Int?, val episode: Int?, val absolute: Int?) {
         val number: Int? get() = (key ?: absolute)?.takeIf { it > 0 }
     }
@@ -43,20 +43,31 @@ data class AniZip(val ids: AnimeEntryIds, private val episodes: List<Episode> = 
         // A season it knows without that episode: never guessed.
         if (there.isNotEmpty()) return null
         // A new entry may say only its own numbers, which are the first season's.
-        if (at.season != 1 || episodes.any { it.season != null || it.episode != null }) return null
+        if (at.season != 1 || placed) return null
         return episodes.firstOrNull { it.key == at.episode || it.absolute == at.episode }?.number
     }
+
+    /** It says of its episodes where they aired. */
+    val placed: Boolean get() = episodes.any { it.season != null || it.episode != null }
+
+    /** A film is an entry of one episode, and no show's. */
+    fun fits(film: Boolean): Boolean = if (film) type == FILM || episodes.count { it.key != null } <= 1 else type != FILM
+
+    /** Found by a TMDB number, which a show and a film may share: IMDb's must not say otherwise, and has to agree where a film is likely. */
+    fun isShow(imdb: String?): Boolean = if (imdb != null && this.imdb != null) imdb == this.imdb else type == null || type == "TV" || type == "ONA"
 
     /** The last season it covers; one without seasons covers the first. */
     val lastSeason: Int get() = maxOf(1, episodes.mapNotNull { it.season }.maxOrNull() ?: 1)
 
     companion object {
+        private const val FILM = "MOVIE"
+
         fun of(o: JsonObject): AniZip {
             val m = o["mappings"].obj
             val all = o["episodes"].obj.orEmpty().mapNotNull { (k, v) ->
                 v.obj?.let { Episode(k.toIntOrNull()?.takeIf { n -> n > 0 }, it["seasonNumber"].looseInt, it["episodeNumber"].looseInt, it["absoluteEpisodeNumber"].looseInt) }
             }
-            return AniZip(AnimeEntryIds(m?.get("kitsu_id").looseInt, m?.get("anilist_id").looseInt, m?.get("mal_id").looseInt), all.sortedBy { it.key ?: Int.MAX_VALUE })
+            return AniZip(AnimeEntryIds(m?.get("kitsu_id").looseInt, m?.get("anilist_id").looseInt, m?.get("mal_id").looseInt), all.sortedBy { it.key ?: Int.MAX_VALUE }, m?.get("type").content, m?.get("imdb_id").content)
         }
     }
 }
@@ -103,26 +114,31 @@ class AnimeEntries(private val send: Send) {
         return p.copy(ids = ids).takeIf { ids != AnimeEntryIds() }
     }
 
-    /** The show's first entry, by how IMDb or TMDB knows it. */
-    private suspend fun base(ids: List<String>): AniZip? {
+    /** The show's first entry, or the film's, by how IMDb or TMDB knows it. */
+    private suspend fun base(ids: List<String>, film: Boolean): AniZip? {
+        val imdb = ids.firstOrNull { it.startsWith("tt") }?.substringBefore(':')
         for (id in ids) {
-            AnimeEntry.of(id)?.let { return entry(it.scheme, it.id.toInt()) }
-            if (id.startsWith("tt")) page("imdb_id=${id.substringBefore(':')}")?.let { return it }
-            else tmdbId(id)?.takeIf { it.first == "tv" }?.let { page("themoviedb_id=${it.second}") }?.let { return it }
+            val found = if (id.startsWith("tt")) page("imdb_id=${id.substringBefore(':')}")
+            else tmdbId(id)?.takeIf { it.first == "tv" }?.let { page("themoviedb_id=${it.second}") }?.takeIf { it.isShow(imdb) }
+            if (found?.fits(film) == true) return found
         }
         return null
     }
 
-    /** The entry that holds an episode; null for what no list has. `ids`: the title's own id, then its others. */
-    private suspend fun at(ids: List<String>, videoId: String, listed: SeasonEpisode): AnimeAt? {
+    /**
+     * The entry that holds an episode, or the film's; null for what no list has, and where it isn't certain.
+     * `ids`: the title's own id, then its others. `listed`: null for a film.
+     */
+    suspend fun at(ids: List<String>, videoId: String, listed: SeasonEpisode?, film: Boolean): AnimeAt? {
         (AnimeEntry.of(videoId) ?: ids.firstNotNullOfOrNull(AnimeEntry::of))?.let { own ->
-            return entry(own.scheme, own.id.toInt())?.let { AnimeAt(it.ids, own.episode ?: listed.episode) }
+            val n = (own.episode ?: if (film) 1 else listed?.episode)?.takeIf { it >= 1 } ?: return null
+            return entry(own.scheme, own.id.toInt())?.let { AnimeAt(it.ids, n) }
         }
-        val first = base(ids) ?: return null
+        if (!film && (listed == null || listed.season < 1 || listed.episode < 1)) return null
+        val first = base(ids, film) ?: return null
+        if (film || listed == null) return AnimeAt(first.ids, 1)
         first.number(listed)?.let { return AnimeAt(first.ids, it) }
-        // Only a season past what the entry covers can be a sequel's.
-        val next = sequel(first, listed.season) ?: return null
-        return AnimeAt(next.ids, next.number(listed) ?: listed.episode)
+        return later(first, listed)
     }
 
     /** The furthest of `videos` in each entry they belong to, in the order they stand on the page. */
@@ -130,7 +146,7 @@ class AnimeEntries(private val send: Send) {
         val out = ArrayList<AnimeAt>()
         for (v in videos) {
             if (v.season < 1 && AnimeEntry.of(v.id) == null) continue
-            val at = at(ids, v.id, SeasonEpisode(v.season, v.episode)) ?: return out
+            val at = at(ids, v.id, SeasonEpisode(v.season, v.episode), film = false) ?: return out
             val i = out.indexOfFirst { it.ids == at.ids }
             if (i < 0) out += at else if (at.episode > out[i].episode) out[i] = at
         }
@@ -144,12 +160,24 @@ class AnimeEntries(private val send: Send) {
         return furthest(listOfNotNull(m.id, m.imdb_id).distinct(), m.videos.filter { (it.season to it.episode).let { at -> at in out && at in wanted } })
     }
 
-    private suspend fun sequel(first: AniZip, season: Int): AniZip? {
-        val hop = season - first.lastSeason
+    /**
+     * The sequel that holds an episode. Only a season past what the first entry covers can be one's. A season in two
+     * parts puts the later ones further along, so the entry has to say that it has the episode. One too new to say
+     * so is taken at its place in the line.
+     */
+    private suspend fun later(first: AniZip, at: SeasonEpisode): AnimeAt? {
+        val hop = at.season - first.lastSeason
         val n = first.ids.aniList ?: return null
         if (hop < 1) return null
         val chain = chains[n] ?: AnimeSequels.after(n, ::relations).also { if (it.isNotEmpty()) chains[n] = it }
-        return entry("anilist", chain.getOrNull(hop - 1) ?: return null)
+        for (i in hop - 1 until chain.size) {
+            val next = entry("anilist", chain[i]) ?: return null
+            next.number(at)?.let { return AnimeAt(next.ids, it) }
+            // A page that couldn't be had says nothing either way.
+            if (!next.placed) return if (i == hop - 1 && "anilist_id=${chain[i]}" in pages) AnimeAt(next.ids, at.episode) else null
+            if (next.lastSeason > at.season) return null
+        }
+        return null
     }
 
     private suspend fun relations(id: Int): JsonObject? = try {
