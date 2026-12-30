@@ -149,6 +149,9 @@ fun ProfilePage(parts: PhoneParts, id: String, way: AccountWay) {
                 ask = Ask(tr("Display name"), null, tr("Display name"), start = p.name) { typed -> if (app.edit { v, now -> renameProfile(v, id, typed, now) }) null else tr("Couldn't save the change. Try again.") }
             }
             ColourRow(p.color) { hex -> if (!hex.equals(p.color, ignoreCase = true)) change { v, now -> recoloured(v, p, hex, now) } }
+            if (id == app.active?.syncId) for ((t, words) in PICTURED) if (app.trackerSession(t) != null && !app.wears(t)) key(t) {
+                WorkLine(words()) { app.wear(id, t, true, parts.telling.calls) }
+            }
         }
         if (!p.isPrimary && !p.kid) Lines(foot = if (p.settingsLinked) tr("One set of preferences everyone on this Harbor uses.") else tr("This profile keeps its own preferences, separate from everyone else.")) {
             PickLine(tr("Settings for this profile"), listOf(true to tr("Shared"), false to tr("Independent")), p.settingsLinked) { on -> act { it.settingsLinked == on || linkSettings(it, on) } }
@@ -274,7 +277,7 @@ fun ProfilePicturePage(parts: PhoneParts, id: String, back: () -> Unit) {
     val app = parts.app
     val p = app.profiles.firstOrNull { it.syncId == id } ?: return LinesPage(tr("Choose an avatar"), back) { }
     // The change outlasts the page, which goes at once.
-    PicturePage(p.kid, p.color, p.avatar, app.pictures.file(id) != null, back) { pick -> parts.scope.launch { app.act(id) { wear(it, pick) } } }
+    PicturePage(p.kid, p.color, p.avatar, app.pictures.file(id) != null, back) { pick -> parts.scope.launch { app.wear(id, pick) } }
 }
 
 /** What the primary has, brought into a profile that stands on its own. */

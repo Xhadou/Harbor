@@ -20,6 +20,7 @@ import app.harbor.phone.pages.settings.askToRemove
 import app.harbor.phone.pages.settings.askToShare
 import app.harbor.phone.pages.settings.askToSignOut
 import app.harbor.phone.pages.settings.deletion
+import app.harbor.phone.pages.settings.following
 import app.harbor.phone.pages.settings.maskedAddress
 import app.harbor.phone.pages.settings.recoloured
 import app.harbor.phone.pages.settings.small
@@ -31,6 +32,7 @@ import app.harbor.phone.pages.start.SECRET_MS
 import app.harbor.phone.pages.start.secretIsOver
 import app.harbor.tv.PROFILE_COLOURS
 import app.harbor.tv.ProfileActions
+import app.harbor.tv.Tracker
 import app.harbor.tv.TvProfile
 import java.io.File
 import java.io.IOException
@@ -261,6 +263,18 @@ class AccountTest {
         assertTrue(hiding.take("window")); assertFalse(hiding.take("window"))
         assertFalse(hiding.drop("window")); assertTrue(hiding.drop("window"))
         assertFalse(hiding.drop("window")); assertTrue(hiding.take("window"))
+    }
+
+    @Test fun `one tracker lends its picture at a time`() {
+        val on = mutableMapOf<String, Boolean>()
+        fun turn(t: Tracker?) = following(t) { on[it] == true }.also { all -> all.forEach { (k, v) -> on[k] = v.content.toBoolean() } }
+        assertEquals(setOf("useTraktAvatar"), turn(Tracker.Trakt).keys)
+        assertEquals(setOf("useTraktAvatar", "useAnilistAvatar"), turn(Tracker.AniList).keys)
+        assertEquals(listOf("useAnilistAvatar"), on.filterValues { it }.keys.toList())
+        assertTrue("nothing is written over what is so", turn(Tracker.AniList).isEmpty())
+        // Another picture is chosen: it follows none.
+        turn(null)
+        assertTrue(on.values.none { it })
     }
 
     @Test fun `an address is shown so its owner knows it`() {
