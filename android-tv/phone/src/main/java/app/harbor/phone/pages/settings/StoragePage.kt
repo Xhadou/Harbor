@@ -11,6 +11,7 @@ import app.harbor.core.base.trCount
 import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.downloads.DownloadWords
 import app.harbor.core.usage.DeleteWatched
+import app.harbor.core.usage.Sizes
 import app.harbor.core.usage.StorageRules
 import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.LocalWay
@@ -18,7 +19,6 @@ import app.harbor.phone.base.Page
 import app.harbor.phone.base.PhoneTab
 import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.look.*
-import app.harbor.phone.usage.Sizes
 import app.harbor.phone.usage.StorageDesk
 import app.harbor.phone.usage.StoragePart
 import app.harbor.phone.usage.savedFilms
