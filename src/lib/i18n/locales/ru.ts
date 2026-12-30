@@ -149,7 +149,9 @@ const ru: Record<string, string> = {
   ...liveWeb,
   ...watching,
   ...genreRails,
+  ...usage,
 };
 
 export default ru;
 import videoCast from "./ru/video-cast";
+import usage from "./ru/usage";
