@@ -42,6 +42,22 @@ import Testing
         #expect(try await updates.release(all[3]).archive == nil)
     }
 
+    /// GitHub's list as it answers: only as many as were asked for, 30 without a number.
+    private struct Releases: HTTPClient {
+        var all: [String]
+        func send(_ r: HTTPRequest) async throws -> HTTPResponse {
+            let count = URLComponents(string: r.url)?.queryItems?.first { $0.name == "per_page" }?.value.flatMap { Int($0) } ?? 30
+            return HTTPResponse(status: 200, body: Data("[\(all.prefix(min(count, 100)).joined(separator: ","))]".utf8))
+        }
+    }
+
+    @Test func theMacsReleasesAreFoundUnderManyOfTheOtherApps() async throws {
+        let has = #""assets":[{"name":"latest-swift.json"}]"#
+        let others = (0..<98).map { #"{"tag_name":"\#(["android", "tv", "ios"][$0 % 3])-v1.0.\#($0)","assets":[]}"# }
+        let feed = UpdateFeed(.released, http: Releases(all: others + [#"{"tag_name":"v1.1.2",\#(has)}"#, #"{"tag_name":"v1.1.1",\#(has)}"#]))
+        #expect(try await feed.listed().map(\.version) == ["1.1.2", "1.1.1"])
+    }
+
     @Test func theChoiceIsKeptAsTheReleasedAppKeepsIt() {
         let s = MemoryStore()
         #expect(UpdateChannel.beta(s) == nil)

@@ -80,10 +80,21 @@ class SigninsTest {
         assertEquals("acc", tr.session("me", Tracker.Trakt)?.access)
         tr.merge("me", mapOf(Tracker.Trakt.key to SigninEntry(200, null)), emptyMap())
         assertNull(tr.session("me", Tracker.Trakt))
-        // One this app doesn't use is kept, to go with the primary role; what isn't a sign-in is left alone.
-        tr.merge("me", mapOf("harbor.letterboxd.session.v1" to SigninEntry(300, "x"), "harbor.other.v1" to SigninEntry(300, "y")), emptyMap())
-        assertEquals("x", tr.entries("me")["harbor.letterboxd.session.v1"]?.v)
-        assertFalse(tr.entries("me").containsKey("harbor.other.v1"))
+        // One this app doesn't use stays in the vault: nothing of it lies on the device.
+        val more = listOf("harbor.letterboxd.session.v1", "harbor.iptv.playlists.v1", "harbor.sports.api-sports.v1")
+        val incoming = (more + "harbor.other.v1").associateWith { SigninEntry(300, "made-up") }
+        val prefs = Prefs()
+        val tv = Trackers(prefs, "test", { "me" })
+        tv.merge("me", incoming, emptyMap())
+        assertTrue(more.none { it in tv.entries("me") })
+        assertFalse(prefs.all.values.any { "made-up" in it.toString() })
+        // An app that keeps every one has them for the primary role; what isn't a sign-in is left alone.
+        val phone = Trackers(Prefs(), "test", { "me" }, kept = signinItems)
+        phone.merge("me", incoming, emptyMap())
+        assertTrue(more.all { phone.entries("me")[it]?.v == "made-up" })
+        assertFalse("harbor.other.v1" in phone.entries("me"))
+        phone.handOver("me", "next", emptySet())
+        assertTrue(more.all { phone.entries("next")[it]?.v == "made-up" && phone.entries("me")[it]?.v == null })
     }
 
     @Test fun eachProfileUsesItsOwnOrThePrimarys() {
@@ -181,6 +192,17 @@ class SigninsTest {
         val s = tr.session("me", Tracker.Simkl)!!
         assertEquals(listOf("access-1", "refresh-1", "me"), listOf(s.access, s.refresh, s.username))
         assertTrue(s.expiresAt > System.currentTimeMillis() + 6 * DAY)
+    }
+
+    @Test fun anAnswerThatSaysNothingIsNoAnswer() = runTest {
+        for (t in listOf(Tracker.Trakt, Tracker.Simkl)) for (body in listOf("", " ", "<html>Sign in to this network</html>", "{\"error\":\"busy\"}", "[{")) {
+            val tr = Trackers(Prefs(), "test", { "me" }, { 200 to body })
+            tr.save("me", t, TrackerSession("a", "r", expiresAt = System.currentTimeMillis() + 30 * DAY))
+            assertNull("${t.label}: $body", tr.places("me", t))
+        }
+        val tr = Trackers(Prefs(), "test", { "me" }, { 200 to "[]" })
+        tr.save("me", Tracker.Trakt, TrackerSession("a", "r", expiresAt = System.currentTimeMillis() + 30 * DAY))
+        assertEquals(emptyList<TrackerPlace>(), tr.places("me", Tracker.Trakt))
     }
 
     @Test fun simklRefusesAReadOnlyGrant() = runTest {

@@ -1,6 +1,5 @@
 package app.harbor.phone.pages.start
 
-import android.app.Activity
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -28,8 +27,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -87,6 +86,7 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.phone.R
+import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.Speech
 import app.harbor.phone.look.InkSwitch
 import app.harbor.phone.look.MainButton
@@ -102,6 +102,7 @@ import app.harbor.phone.look.here
 import app.harbor.phone.look.semibold
 import app.harbor.tv.AppModel
 import app.harbor.tv.Vault
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -203,22 +204,28 @@ internal fun GateCodeBox(code: String) = CompositionLocalProvider(LocalLayoutDir
 @Composable
 internal fun CopySecret(text: String) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val own = rememberCoroutineScope()
+    // It is taken back also when this page is long gone.
+    val scope = LocalApp.current?.scope ?: own
     var copied by remember { mutableStateOf(0) }
     LaunchedEffect(copied) { if (copied > 0) { delay(1_500); copied = 0 } }
     QuietWords(if (copied > 0) tr("Copied") else tr("Copy code"), symbol = if (copied > 0) "checkmark" else "doc.on.doc") {
-        val board = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        board.setPrimaryClip(ClipData.newPlainText(SECRET, text).apply { description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) } })
+        copySecret(context, text, scope)
         copied++
-        scope.launch { delay(120_000); if (board.primaryClipDescription?.label == SECRET) board.clearPrimaryClip() }
     }
+}
+
+internal fun copySecret(context: Context, text: String, scope: CoroutineScope) {
+    val board = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    board.setPrimaryClip(ClipData.newPlainText(SECRET, text).apply { description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) } })
+    scope.launch { delay(120_000); if (board.primaryClipDescription?.label == SECRET) board.clearPrimaryClip() }
 }
 private const val SECRET = "Harbor key"
 
 /** Neither the list of open apps nor a screenshot shows what is on the page. */
 @Composable
 internal fun HiddenAway() {
-    val window = (LocalActivity.current as Activity?)?.window ?: return
+    val window = LocalActivity.current?.window ?: return
     DisposableEffect(window) {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
@@ -269,7 +276,7 @@ private fun AccountForm(gate: Gate) {
         MainButton(if (resets) tr("Reset password") else if (creating) tr("Create account") else tr("Sign in"), Modifier.padding(top = 8.dp), busy = gate.busy, enabled = gate.ready, go = ::go)
     }
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
-        if (gate.form == Gate.Form.SignIn && Gate.recovers != null) QuietWords(tr("Forgot password?")) { focus.clearFocus(); gate.turn(Gate.Form.Reset) }
+        if (gate.form == Gate.Form.SignIn) QuietWords(tr("Forgot password?")) { focus.clearFocus(); gate.turn(Gate.Form.Reset) }
         QuietWords(if (gate.form == Gate.Form.SignIn) tr("Create account") else tr("Sign in")) { focus.clearFocus(); gate.turn(if (gate.form == Gate.Form.SignIn) Gate.Form.Create else Gate.Form.SignIn) }
         val here = Words.current.language
         MenuButton({ Words.languages.map { l -> MenuItem.Deed(l.nativeLabel, on = l.code == here) { Speech.speak(l.code) } } }, tr("Display language")) {
@@ -318,9 +325,9 @@ private fun CodeStep(code: String, done: () -> Unit) {
     MainButton(tr("Continue"), enabled = saved || code.isEmpty(), go = done)
 }
 
-/** After a sign-in where this phone doesn't have the account's key yet: without it the sealed sign-ins stay shut. */
+/** After a sign-in where this phone doesn't have the account's key yet: without it the sealed sign-ins stay shut. `leave`: from Settings, away without it. */
 @Composable
-fun KeyStep(app: AppModel, skips: Boolean = true, done: () -> Unit) {
+fun KeyStep(app: AppModel, skips: Boolean = true, leave: (() -> Unit)? = null, done: () -> Unit) {
     var at by rememberSaveable { mutableStateOf("ask") }
     var note by remember { mutableStateOf<String?>(null) }
     var code by remember { mutableStateOf<String?>(null) }
@@ -332,7 +339,7 @@ fun KeyStep(app: AppModel, skips: Boolean = true, done: () -> Unit) {
         note = null
         if (app.vault.unlockWithRecovery(typed)) { app.vaultUnlocked(); done() } else note = tr("That recovery key didn't work.")
     }
-    BackHandler { if (at != "ask") turn("ask") else if (skips) done() }
+    BackHandler { if (at != "ask") turn("ask") else if (skips) done() else leave?.invoke() }
 
     LaunchedEffect(at) {
         if (at != "linking") return@LaunchedEffect
@@ -375,7 +382,7 @@ fun KeyStep(app: AppModel, skips: Boolean = true, done: () -> Unit) {
                     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
                         MainButton(tr("Approve from another device")) { scope.launch { turn("linking") } }
                         QuietWords(tr("Use recovery key")) { turn("typing") }
-                        if (skips) QuietWords(tr("Not now"), go = done)
+                        if (skips) QuietWords(tr("Not now"), go = done) else if (leave != null) QuietWords(tr("common.cancel"), go = leave)
                     }
                 }
             }

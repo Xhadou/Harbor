@@ -45,6 +45,21 @@ class ContinueNextTest {
         assertTrue(show(removed = true, temp = true).finishedLately(now))
     }
 
+    // ---- still going
+
+    @Test fun aFilmSeenToItsEndAtATrackerIsNotGoing() {
+        fun at(share: Int, type: String) = LibItem("tt9", "A", type, state = LibState(timeOffset = hour * share / 100, duration = hour))
+        for (inCloud in listOf(true, false)) {
+            assertTrue(stillGoing(at(89, "movie"), inCloud, null))
+            assertFalse(stillGoing(at(95, "movie"), inCloud, null))
+            assertFalse(stillGoing(at(80, "movie"), inCloud, 0.8))
+        }
+        // A profile's own list keeps an episode until 92 %.
+        assertTrue(stillGoing(at(91, "series"), false, null))
+        assertFalse(stillGoing(at(92, "series"), false, null))
+        assertTrue(stillGoing(at(94, "series"), true, null))
+    }
+
     // ---- the next episode
 
     private fun next(at: String = "tt1:1:2", watched: Set<String> = emptySet(), episodes: List<Video> = list, anime: Boolean = false, id: String = "tt1") =

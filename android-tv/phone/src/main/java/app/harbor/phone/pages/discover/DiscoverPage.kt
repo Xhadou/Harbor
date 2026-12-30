@@ -18,8 +18,10 @@ import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.lists.DISCOVER_ROW
 import app.harbor.phone.pages.lists.shown
 import app.harbor.tv.Meta
+import app.harbor.tv.COLLECTIONS_CATALOG
 
 /** Kinds of title, the services, rows by taste, and what others chose. */
 @Composable
@@ -51,7 +53,7 @@ fun DiscoverPage() {
     places.forEachIndexed { n, (at, id, _) -> order.add(minOf(at, rows.size) + n, id) }
     val parts = if (!look.changed) order else look.splitting(order).let { mine -> mine.ordered(order).filter { it !in mine.hidden } }
 
-    PageFrame(name) {
+    PageFrame(name, again = { desk.anew(null, model) }) {
         item("places") { PlaceTiles() }
         if (desk.services.isNotEmpty()) item("services") {
             val width = CardSize.poster(LocalPageWidth.current) * 1.24f
@@ -65,9 +67,7 @@ fun DiscoverPage() {
             when (id) {
                 "special:nyt-tv" -> more.rows.firstOrNull()?.let { ListShelf(it, renamed) }
                 "special:film-registry" -> more.rows.lastOrNull()?.let { ListShelf(it, renamed) }
-                "special:awards" -> Shelf(renamed ?: tr("Browse by Award"), more.awards, { it.type }) { _, a ->
-                    NameTile(Words.current.text(a.name), null, "award|${a.type}", width = width) { way.open(Page.Prize(a), "award|${a.type}") }
-                }
+                "special:awards" -> Shelf(renamed ?: tr("Browse by Award"), more.awards, { it.type }) { _, a -> AwardTile(a, extras.history, width) }
                 "special:canon" -> Shelf(renamed ?: tr("The canon"), more.shelf, { it.id }) { _, l ->
                     val from = "canon|${l.id}"
                     NameTile(l.title, l.backdrops.firstOrNull(), from, note = Words.current.text(l.curator), width = width * 1.3f) { way.open(Page.Curated(l.id), from) }
@@ -75,7 +75,7 @@ fun DiscoverPage() {
                 "special:studios" -> BrandShelf(renamed ?: tr("Top studios"), more.studios, Brand.Kind.Studio)
                 "special:networks" -> BrandShelf(renamed ?: tr("Top networks"), more.networks, Brand.Kind.Network)
                 "special:people" -> Shelf(renamed ?: tr("Top People"), people, { it.number }, more = { way.open(Page.People) }) { _, p -> DiscoverFace(p) }
-                else -> rows.firstOrNull { it.key == id }?.let { FeedShelf(it, renamed, null, model) }
+                else -> rows.firstOrNull { it.key == id }?.let { row -> FeedShelf(row, renamed, model) { ListPage.Home(DISCOVER_ROW + row.key, it) } }
             }
         }
         when (val s = state.state) {
@@ -109,11 +109,17 @@ private fun PlaceTiles() {
     val places = listOf<Triple<String, String, Page>>(
         Triple("movies", tr("Movies"), Page.OfFeed(Feed.Movies)), Triple("shows", tr("Shows"), Page.OfFeed(Feed.Shows)),
         Triple("anime", tr("Anime"), Page.OfFeed(Feed.Anime)), Triple("collections", tr("Collections"), Page.Collections),
-    )
+    ).filter { it.first !in desk.held }
     val faces = places.map { (_, _, page) ->
         val model = (page as? Page.OfFeed)?.let { p -> remember(desk, p) { desk.feed(p.feed) } }
         LaunchedEffect(model) { model?.start() }
         model?.state?.collectAsState()?.value
+    }
+    // The first film series of Harbor's own choice is pictured on Collections; with Movies held there is none.
+    var series by remember(desk) { mutableStateOf<String?>(null) }
+    LaunchedEffect(desk, desk.held) {
+        if ("movies" in desk.held) return@LaunchedEffect
+        series = desk.sagaPicture(COLLECTIONS_CATALOG.first().id)
     }
     val taken = HashSet<String>()
     val art = faces.map { s ->
@@ -125,7 +131,7 @@ private fun PlaceTiles() {
             Row(horizontalArrangement = Arrangement.spacedBy(Theme.gap)) {
                 line.forEach { i ->
                     val (key, title, page) = places[i]
-                    NameTile(title, art[i], "place|$key", Modifier.weight(1f), font = Type.title3.bold) { way.open(page, "place|$key") }
+                    NameTile(title, art[i] ?: series.takeIf { page == Page.Collections }, "place|$key", Modifier.weight(1f), font = Type.title3.bold) { way.open(page, "place|$key") }
                 }
             }
         }
@@ -148,7 +154,19 @@ internal fun ServiceTile(s: StreamingService, width: Dp) {
         Modifier.width(width).heightIn(min = 80.dp).press { way.open(Page.Service(ServiceRef(s.key, s.name, s.numbers)), from) }
             .growsPage(from, Theme.card).clip(Theme.cardShape).background(cssColor(s.tint).copy(alpha = 0.34f)).padding(10.dp),
         Alignment.Center,
-    ) { Fit(s.name, Type.headline, lines = 2) }
+    ) { ServiceMark(s, width = 118.dp) }
+}
+
+/** A prize, over a film that won it. */
+@Composable
+private fun AwardTile(a: Award, awards: Awards, width: Dp) {
+    val desk = LocalBrowseDesk.current
+    val way = LocalWay.current
+    val held = desk.held
+    var art by remember(a, held) { mutableStateOf<String?>(null) }
+    LaunchedEffect(a, held) { art = awards.summary(a).first.firstOrNull { !it.heldBy(held) }?.background }
+    val from = "award|${a.type}"
+    NameTile(Words.current.text(a.name), art, from, width = width) { way.open(Page.Prize(a), from) }
 }
 
 @Composable
@@ -171,9 +189,9 @@ internal fun BrandTile(b: Brand, kind: Brand.Kind, modifier: Modifier = Modifier
 
 /** Someone, round, with their name under it. */
 @Composable
-private fun DiscoverFace(p: PersonRef) {
+internal fun DiscoverFace(p: PersonRef, row: String = "people") {
     val way = LocalWay.current
-    val from = "people|${p.number}"
+    val from = "$row|${p.number}"
     Column(Modifier.width(104.dp).press { way.open(Page.Person(p), from) }, Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
         Art(p.photo, 144.dp, Modifier.size(96.dp).growsPage(from, 48.dp).clip(androidx.compose.foundation.shape.CircleShape), keeps = Alignment.TopCenter,
             without = p.name.split(" ").mapNotNull { it.firstOrNull() }.take(2).joinToString(""))

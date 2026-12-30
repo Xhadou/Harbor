@@ -283,7 +283,7 @@ class Vault(
                 val theirs = parseSignins(current)
                 val newer = ours.filter { (k, e) -> e.t > (theirs[k]?.t ?: -1) }
                 if (newer.isEmpty()) return false
-                next[field] = JsonObject((current ?: JsonObject(emptyMap())) + newer.mapValues { (_, e) -> buildJsonObject { put("t", e.t); put("v", e.v) } })
+                next[field] = JsonObject((current ?: JsonObject(emptyMap())) + newer.mapValues { (k, e) -> over(current?.get(k), buildJsonObject { put("t", e.t); put("v", e.v) }) })
                 return true
             }
             val a = merge("signins", mine)
@@ -300,7 +300,7 @@ class Vault(
 
     /** Seals a Stremio sign-in made on this TV into the profile's vault, where its Mac takes it up too (vault-section.ts). */
     suspend fun writeStremio(syncId: String, authKey: String, user: JsonObject): Boolean =
-        editSealed(syncId, "vault") { it["stremio"] = buildJsonObject { put("authKey", authKey); put("user", user) } }
+        editSealed(syncId, "vault") { it["stremio"] = over(it["stremio"], buildJsonObject { put("authKey", authKey); put("user", user) }) }
 
     /**
      * Seals a Stremio sign-in this TV made before its Harbor account into a profile that has none
@@ -331,7 +331,7 @@ class Vault(
     suspend fun writePin(syncId: String, pin: SharedPin): Boolean =
         editSealedIf(syncId, "vault") { next ->
             if (!pin.newerThan(SharedPin.of(JsonObject(next), "pin"))) return@editSealedIf false
-            next["pin"] = pin.json()
+            next["pin"] = over(next["pin"], pin.json())
             true
         }
 
@@ -340,7 +340,7 @@ class Vault(
         editSealedIf(syncId, "vault") { next ->
             val set = SharedPin.of(JsonObject(next), "parentPin")
             if (set?.hash == null) return@editSealedIf false
-            next["parentPin"] = SharedPin(maxOf(now, set.t + 1), null).json()
+            next["parentPin"] = over(next["parentPin"], SharedPin(maxOf(now, set.t + 1), null).json())
             true
         }
 
@@ -352,6 +352,9 @@ class Vault(
 
     /** How the profile's Home is arranged on its Mac (the `home` section, its homeRows). */
     fun home(syncId: String): JsonObject? = docs["$syncId:home"] as? JsonObject
+
+    /** The streaming services the profile ticked (the `services` section, the `streaming` field of its settings). */
+    fun services(syncId: String): JsonObject? = docs["$syncId:services"] as? JsonObject
 
     /** A sealed setting of the profile, such as the TMDB key its Mac holds (vault-section.ts). */
     fun sealedSetting(syncId: String, field: String): String? =
@@ -414,6 +417,10 @@ class Vault(
     /** The same for the profile's `home` document. */
     suspend fun writeHome(syncId: String, change: (JsonObject) -> JsonObject): Boolean =
         writePlain("$syncId:home", { HOME_ROWS }, change)
+
+    /** Which streaming services the profile ticked; what isn't known among them stays. */
+    suspend fun writeServices(syncId: String, ticked: JsonObject): Boolean =
+        writePlain("$syncId:services", { JsonObject(emptyMap()) }) { JsonObject(it + ticked) }
 
     internal suspend fun writePlain(key: String, seed: () -> JsonObject, change: (JsonObject) -> JsonObject): Boolean {
         if (harbor.accountId == null) return false
@@ -513,7 +520,10 @@ class Vault(
             val requests = fresh("requests")
             val responses = fresh("responses")
             change(requests, responses)
-            val next = if (requests.isEmpty() && responses.isEmpty()) null
+            // What a newer Harbor put beside them stays, and the document with it.
+            val rest = value.orEmpty() - "requests" - "responses"
+            val next = if (rest.isNotEmpty()) JsonObject(rest + mapOf("requests" to JsonObject(requests), "responses" to JsonObject(responses)))
+            else if (requests.isEmpty() && responses.isEmpty()) null
             else buildJsonObject { put("requests", JsonObject(requests)); put("responses", JsonObject(responses)) }
             current = sync.push(LINK, rev, next) ?: return
         }
@@ -525,7 +535,7 @@ class Vault(
         internal const val KEYS = "account:vaultkeys"
         private const val LINK = "account:vaultlink"
         private const val LINK_TTL_MS = 15 * 60_000L
-        private val SECTIONS = listOf("vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home")
+        private val SECTIONS = listOf("vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home", "services")
         /** How long a shown code stays good; a new one is asked for a little before. */
         const val CODE_LIFETIME_MS = LINK_TTL_MS - 60_000L
     }

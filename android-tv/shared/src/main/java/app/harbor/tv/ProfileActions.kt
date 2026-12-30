@@ -251,9 +251,11 @@ class ProfileActions internal constructor(
     suspend fun wear(p: TvProfile, picture: Picture?): Boolean = one(false) {
         if (!mayChange(p)) return@one false
         if (picture is Picture.Own) return@one pictures.put(picture.png, p.syncId)
-        pictures.put(null, p.syncId)
-        roster { v, now ->
+        val kept = roster { v, now ->
             if (picture is Picture.Bundled) setProfilePicture(v, p.syncId, picture.address, now) else setProfileColour(v, p.syncId, p.color, now)
         }
+        // The one of its own goes only once the other is there to be shown.
+        if (kept) pictures.put(null, p.syncId)
+        kept
     }
 }

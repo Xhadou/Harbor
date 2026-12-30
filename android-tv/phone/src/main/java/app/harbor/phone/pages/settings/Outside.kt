@@ -1,0 +1,35 @@
+package app.harbor.phone.pages.settings
+
+import androidx.compose.runtime.Composable
+import app.harbor.phone.base.LocalApp
+import app.harbor.phone.look.UpdateCard
+import app.harbor.phone.pages.trailers.TrailerSettings
+
+// Pages of Settings other parts of the app make. Each is one line here: put the part's page in, or
+// take the line out where the part brings a function of the same name.
+
+/** The pages about the account, its profiles and addons (AccountStops.kt); each opens the next in this same sheet. */
+@Composable
+private fun Account(stop: AccountStop) {
+    val nav = LocalSettingsNav.current
+    val parts = LocalApp.current ?: return
+    AccountStopPage(parts, stop, AccountWay(nav::back, { s -> nav.push(Stop.Own { Account(s) }) }, { nav.go(emptyList()) }))
+}
+
+@Composable internal fun ProfilesPage() = Account(AccountStop.Profiles)
+@Composable internal fun ProfilePage(id: String) = Account(AccountStop.Profile(id))
+@Composable internal fun HarborAccountPage() = Account(AccountStop.Harbor)
+@Composable internal fun StremioPage() = Account(AccountStop.Stremio)
+@Composable internal fun AddonsPage() = Account(AccountStop.Addons)
+
+/** Over one tracker's settings: whose sign-in, and the way to connect (`TrackerPart`, `LetterboxdPart`, `PublicMetaPart` of TrackerConnect.kt). */
+@Composable internal fun TrackerTop(id: String) {}
+
+/** Planned notices of reminders, where they have a line of their own; the iPhone's Settings has none. */
+@Composable internal fun ReminderLines() {}
+
+/** Trailers' lines on the Playback page. */
+@Composable internal fun TrailerLines() = TrailerSettings()
+
+/** A newer version, at the top of the first page and of About. */
+@Composable internal fun UpdateLine() { LocalApp.current?.let { UpdateCard(it.app) } }
