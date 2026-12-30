@@ -2736,6 +2736,7 @@
  "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.": "Он управляет профилями и не удаляется. Передайте роль основного другому профилю, чтобы удалить этот.",
  "It pauses until you reactivate": "Она приостанавливается до повторной активации",
  "It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.": "Телевизор войдёт в Harbor как {username} и получит ваши профили и сохранённые входы в сервисы. Пароль останется на этом телефоне.",
+ "It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.": "Телевизор войдёт в Harbor как {username} и получит ваши профили. Пароль останется на этом телефоне.",
  "It's broadly in line with the market": "Оно примерно соответствует рыночному уровню",
  "It's commission-only": "Оно состоит только из комиссионных",
  "Italian": "Итальянский",

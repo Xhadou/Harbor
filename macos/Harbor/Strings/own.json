@@ -14350,6 +14350,23 @@
     "tr": "Yalnızca TV'n bu kodu gösteriyorsa devam et.",
     "vi": "Chỉ tiếp tục nếu TV của bạn hiện đúng mã này."
   },
+  "It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.": {
+    "ar": "سيسجّل الدخول إلى Harbor باسم {username} ويحصل على ملفاتك الشخصية. تبقى كلمة مرورك على هذا الهاتف.",
+    "zh": "电视将以 {username} 的身份登录 Harbor，并获取你的个人资料。你的密码只保留在这部手机上。",
+    "fr": "Elle se connecte à Harbor en tant que {username} et récupère vos profils. Votre mot de passe reste sur ce téléphone.",
+    "de": "Er meldet sich als {username} bei Harbor an und erhält deine Profile. Dein Passwort bleibt auf diesem Telefon.",
+    "hi": "यह {username} के रूप में Harbor में साइन इन करेगा और आपकी प्रोफ़ाइलें ले लेगा। आपका पासवर्ड इसी फ़ोन पर रहता है।",
+    "id": "TV akan masuk ke Harbor sebagai {username} dan mendapatkan profil Anda. Kata sandi Anda tetap di ponsel ini.",
+    "it": "Accede a Harbor come {username} e riceve i tuoi profili. La password resta su questo telefono.",
+    "ja": "テレビは{username}としてHarborにサインインし、プロフィールを受け取ります。パスワードはこのスマートフォンから外に出ません。",
+    "ko": "TV가 {username}(으)로 Harbor에 로그인하여 프로필을 가져옵니다. 비밀번호는 이 휴대전화에만 남습니다.",
+    "pl": "Telewizor zaloguje się do Harbor jako {username} i pobierze Twoje profile. Hasło zostaje na tym telefonie.",
+    "pt": "Ela entra no Harbor como {username} e recebe seus perfis. Sua senha fica neste telefone.",
+    "ru": "Телевизор войдёт в Harbor как {username} и получит ваши профили. Пароль останется на этом телефоне.",
+    "es": "Entrará en Harbor como {username} y recibirá tus perfiles. Tu contraseña se queda en este teléfono.",
+    "tr": "TV, Harbor'da {username} olarak oturum açar ve profillerini alır. Parolan bu telefonda kalır.",
+    "vi": "TV sẽ đăng nhập Harbor với tên {username} và nhận hồ sơ của bạn. Mật khẩu vẫn chỉ ở trên điện thoại này."
+  },
   "It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.": {
     "ar": "سيسجّل الدخول إلى Harbor باسم {username} ويحصل على ملفاتك الشخصية وتسجيلات الدخول المحفوظة. تبقى كلمة مرورك على هذا الهاتف.",
     "zh": "电视将以 {username} 的身份登录 Harbor，并获取你的个人资料和已保存的服务登录信息。你的密码只保留在这部手机上。",

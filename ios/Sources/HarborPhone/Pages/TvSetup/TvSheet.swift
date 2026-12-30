@@ -71,8 +71,12 @@ struct TvSheet: View {
             VStack(spacing: 10) {
                 Text(tr("Only go on if your TV shows this code.")).font(.headline)
                 Group {
-                    Text(tr("It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.", ["username": name]))
-                    if !brings { Text(tr("Your saved sign-ins aren't unlocked on this phone, so your TV will ask for them.")) }
+                    if brings {
+                        Text(tr("It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.", ["username": name]))
+                    } else {
+                        Text(tr("It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.", ["username": name]))
+                        Text(tr("Your saved sign-ins aren't unlocked on this phone, so your TV will ask for them."))
+                    }
                 }
                 .font(.subheadline).foregroundStyle(Theme.inkMuted)
             }

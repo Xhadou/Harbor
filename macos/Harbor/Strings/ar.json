@@ -2734,6 +2734,7 @@
  "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.": "يدير الملفات الشخصية ولا يمكن حذفه. انقل صفة الرئيسي إلى ملف آخر لحذف هذا الملف.",
  "It pauses until you reactivate": "يتوقف حتى تعيد تفعيله",
  "It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.": "سيسجّل الدخول إلى Harbor باسم {username} ويحصل على ملفاتك الشخصية وتسجيلات الدخول المحفوظة. تبقى كلمة مرورك على هذا الهاتف.",
+ "It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.": "سيسجّل الدخول إلى Harbor باسم {username} ويحصل على ملفاتك الشخصية. تبقى كلمة مرورك على هذا الهاتف.",
  "It's broadly in line with the market": "إنه متوافق عمومًا مع مستوى السوق",
  "It's commission-only": "يعتمد على العمولة فقط",
  "Italian": "الإيطالية",

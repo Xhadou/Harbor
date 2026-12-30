@@ -2730,6 +2730,7 @@
  "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.": "यह प्रोफ़ाइलें प्रबंधित करती है और इसे डिलीट नहीं किया जा सकता। इसे डिलीट करने के लिए किसी दूसरी प्रोफ़ाइल को मुख्य बनाएँ।",
  "It pauses until you reactivate": "यह आपके दोबारा सक्रिय करने तक रुका रहता है",
  "It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.": "यह {username} के रूप में Harbor में साइन इन करेगा और आपकी प्रोफ़ाइलें और सहेजे गए साइन-इन ले लेगा। आपका पासवर्ड इसी फ़ोन पर रहता है।",
+ "It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.": "यह {username} के रूप में Harbor में साइन इन करेगा और आपकी प्रोफ़ाइलें ले लेगा। आपका पासवर्ड इसी फ़ोन पर रहता है।",
  "It's broadly in line with the market": "यह मोटे तौर पर बाज़ार के अनुरूप है",
  "It's commission-only": "इसमें केवल कमीशन मिलता है",
  "Italian": "इतालवी",

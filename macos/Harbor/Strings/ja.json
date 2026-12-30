@@ -2730,6 +2730,7 @@
  "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.": "このプロフィールは他のプロフィールを管理するため、削除できません。削除するには、別のプロフィールにメインを移してください。",
  "It pauses until you reactivate": "再開するまで一時停止する",
  "It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.": "テレビは{username}としてHarborにサインインし、プロフィールと保存済みのサインイン情報を受け取ります。パスワードはこのスマートフォンから外に出ません。",
+ "It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.": "テレビは{username}としてHarborにサインインし、プロフィールを受け取ります。パスワードはこのスマートフォンから外に出ません。",
  "It's broadly in line with the market": "おおむね市場相場に沿っている",
  "It's commission-only": "完全歩合制である",
  "Italian": "イタリア語",

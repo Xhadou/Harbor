@@ -2730,6 +2730,7 @@
  "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.": "Hồ sơ này quản lý các hồ sơ và không thể bị xóa. Chuyển quyền chính cho hồ sơ khác để xóa hồ sơ này.",
  "It pauses until you reactivate": "Gói sẽ tạm dừng cho đến khi bạn kích hoạt lại",
  "It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.": "TV sẽ đăng nhập Harbor với tên {username} và nhận hồ sơ cùng các thông tin đăng nhập đã lưu của bạn. Mật khẩu vẫn chỉ ở trên điện thoại này.",
+ "It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.": "TV sẽ đăng nhập Harbor với tên {username} và nhận hồ sơ của bạn. Mật khẩu vẫn chỉ ở trên điện thoại này.",
  "It's broadly in line with the market": "Mức đó nhìn chung phù hợp với mặt bằng thị trường",
  "It's commission-only": "Chỉ được trả hoa hồng",
  "Italian": "Tiếng Ý",
