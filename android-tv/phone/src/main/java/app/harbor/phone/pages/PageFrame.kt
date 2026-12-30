@@ -184,7 +184,7 @@ fun PageFrame(
     }
 }
 
-private val edge = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.92f), 0.6f to Color.Black.copy(alpha = 0.7f), 1f to Color.Transparent)
+private val edge = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.97f), 0.45f to Color.Black.copy(alpha = 0.92f), 0.75f to Color.Black.copy(alpha = 0.72f), 1f to Color.Transparent)
 
 /** What a page can do, side by side in one piece of glass: for [PageFrame]'s `end`. */
 @Composable

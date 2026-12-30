@@ -120,7 +120,7 @@ fun LibraryPage() {
     }
 }
 
-private val rule = Modifier.background(Theme.elevated)
+private val rule: Modifier @Composable get() = Modifier.background(Theme.elevated)
 
 /** Years are only asked for when they sort. */
 @Composable

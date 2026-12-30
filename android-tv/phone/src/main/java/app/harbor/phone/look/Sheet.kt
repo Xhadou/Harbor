@@ -53,14 +53,14 @@ fun <T : Any> HarborSheet(item: T?, onClose: () -> Unit, detents: Detents = Dete
     LaunchedEffect(item) { if (item == null) { state.hide(); last = null } }
     ModalBottomSheet(
         onDismissRequest = onClose, sheetState = state, shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp),
-        containerColor = Color(0.09f, 0.09f, 0.095f), contentColor = Theme.ink, tonalElevation = 0.dp, scrimColor = Color.Black.copy(alpha = 0.5f),
+        containerColor = Theme.ground, contentColor = Theme.ink, tonalElevation = 0.dp, scrimColor = Color.Black.copy(alpha = 0.5f),
         contentWindowInsets = { WindowInsets(0) },
         dragHandle = {
             Box(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp), Alignment.Center) { Box(Modifier.size(36.dp, 5.dp).background(Color.White.copy(alpha = 0.3f), pill)) }
         },
     ) {
         val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        CompositionLocalProvider(LocalBehind provides null, LocalBarRoom provides foot + 16.dp) {
+        CompositionLocalProvider(LocalOnSheet provides true, LocalBehind provides null, LocalBarRoom provides foot + 16.dp) {
             MenuStage((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().fillMaxHeight(0.94f)).imePadding()) {
                 Column(Modifier.fillMaxWidth()) { content(shown) }
                 SaysLayer(Modifier.align(Alignment.BottomCenter).padding(bottom = foot + 12.dp))
