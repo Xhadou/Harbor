@@ -9,10 +9,13 @@ import app.harbor.core.streams.looseDouble
 import app.harbor.core.streams.obj
 import app.harbor.core.streams.string
 import app.harbor.core.streams.text
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -68,6 +71,8 @@ class OnlineSubtitles(
     private val prefs: SubtitleSourcePrefs,
     private val memory: SubtitleProviderMemory,
     private val http: SubtitleHTTP = OkHttpSubtitleHTTP(),
+    /** Reads the answers and puts them in order. */
+    private val work: CoroutineDispatcher = Dispatchers.Default,
 ) {
     /**
      * The whole list so far, in order, each time a source answers. `everywhere` also asks Podnapisi and Gestdown when
@@ -83,13 +88,13 @@ class OnlineSubtitles(
         val answers = MutableList(jobs.size) { emptyList<OnlineSubtitle>() }
         val done = Channel<Pair<Int, List<OnlineSubtitle>>>(Channel.UNLIMITED)
         jobs.forEachIndexed { i, job ->
-            launch { done.send(i to (withTimeoutOrNull((timeout * 1000).toLong()) { runCatchingSubtitle { job() } } ?: emptyList())) }
+            launch(work) { done.send(i to (withTimeoutOrNull((timeout * 1000).toLong()) { runCatchingSubtitle { job() } } ?: emptyList())) }
         }
         for (waiting in jobs.size - 1 downTo 0) {
             val (i, some) = done.receive()
             answers[i] = some
             left?.invoke(waiting)
-            send(SubtitleOrder.list(answers.flatten(), q.langs, film, http.isStandIn))
+            send(withContext(work) { SubtitleOrder.list(answers.flatten(), q.langs, film, http.isStandIn) })
         }
     }
 

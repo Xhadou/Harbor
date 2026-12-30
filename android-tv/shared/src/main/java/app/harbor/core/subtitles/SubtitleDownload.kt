@@ -2,6 +2,9 @@ package app.harbor.core.subtitles
 
 import app.harbor.core.streams.JS
 import app.harbor.core.streams.Rx
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.max
 
 /** What is known of a subtitle before it is fetched: which file of a season's archive it means and how its bytes read. */
@@ -26,8 +29,12 @@ data class ReadySubtitle(
     val fromArchive: Boolean,
 )
 
-/** Fetching and reading an online subtitle (subtitles/prepare.ts). */
-class SubtitleDownload(private val http: SubtitleHTTP = OkHttpSubtitleHTTP(), private val keys: SubtitleKeys = SubtitleKeys()) {
+/** Fetching and reading an online subtitle (subtitles/prepare.ts). A season's archive is many files to read: [work] does that. */
+class SubtitleDownload(
+    private val http: SubtitleHTTP = OkHttpSubtitleHTTP(),
+    private val keys: SubtitleKeys = SubtitleKeys(),
+    private val work: CoroutineDispatcher = Dispatchers.Default,
+) {
     /** `trusted` is for a subtitle of an add-on on the viewer's own network. Throws `SubtitleProblem`. */
     suspend fun fetch(url: String, hints: SubtitleHints, trusted: Boolean = false): ReadySubtitle {
         if (!(trusted || SubtitleAddress.isSafe(url) || http.isStandIn)) throw SubtitleProblem.Unreachable()
@@ -35,8 +42,11 @@ class SubtitleDownload(private val http: SubtitleHTTP = OkHttpSubtitleHTTP(), pr
         if (answer.status == 429) throw SubtitleProblem.Limited()
         if (!answer.ok) throw SubtitleProblem.Unreachable()
         if (answer.header("content-disposition")?.let(translating::test) == true) throw SubtitleProblem.Translating()
-        return read(answer.body, url, hints)
+        return withContext(work) { read(answer.body, url, hints) }
     }
+
+    /** A file the viewer opens. Throws `SubtitleProblem`. */
+    suspend fun own(name: String, bytes: ByteArray): ReadySubtitle = withContext(work) { read(bytes, name, SubtitleHints(file = name)) }
 
     companion object {
         const val NETWORK_LIMIT = 12 shl 20

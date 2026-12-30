@@ -38,6 +38,7 @@ data class SubtitlePrefs(
     val textOff: Boolean = false,
     /** The film is heard in a language subtitles are wanted in. */
     val onlyForced: Boolean = false,
+    /** One found late may take the place of the one that shows. */
     val betterLater: Boolean = false,
     val embeddedFirst: Boolean = false,
     val secondLanguage: String? = null,
@@ -130,11 +131,14 @@ class SubtitleDesk(
         return true
     }
 
-    /** The best in the languages asked for, where the viewer chose nothing and what shows leaves room for it. */
-    fun pickOnline() {
+    /**
+     * The best in the languages asked for, where the viewer chose nothing and what shows leaves room for it.
+     * `late`: found after one was picked, which only makes way where the viewer asked for that.
+     */
+    fun pickOnline(late: Boolean = false) {
         if (chosenByHand || picking || !known) return
         val now = deck.tracks.firstOrNull { it.selected }
-        if (prefs.textOff || prefs.onlyForced || (now != null && !prefs.betterLater)) return
+        if (prefs.textOff || prefs.onlyForced || (now != null && late && !prefs.betterLater)) return
         if (now?.external == true && now.externalFilename != pickedOnline) return
         val langs = finder.langs
         val files = finder.state.value.files
@@ -236,16 +240,17 @@ class SubtitleDesk(
         picks++
         picking = false
         finder.dropTranslations()
-        val file = runCatching {
-            val ready = SubtitleDownload.read(bytes, name, SubtitleHints(file = name))
-            folder.mkdirs()
-            File(folder, "own-${bytes.contentHashCode().toUInt().toString(16)}.${ready.format.name}").apply { writeText(ready.text) }.path
-        }.getOrNull() ?: return deck.say(tr("Couldn't load that subtitle file. Try another."))
-        val title = name.substringBeforeLast('.')
-        deck.add(file, title, "")
-        deck.say(tr("Imported and now playing"))
-        val f = film ?: return
-        memory.set(f.memoryKey, entry("title" to title, "source" to file, "streamKey" to f.streamKey) + mapOf("imported" to JsonPrimitive(true)))
+        val at = picks
+        scope.launch {
+            val file = finder.own(name, bytes, folder)
+            if (at != picks) return@launch
+            if (file == null) return@launch deck.say(tr("Couldn't load that subtitle file. Try another."))
+            val title = name.substringBeforeLast('.')
+            deck.add(file, title, "")
+            deck.say(tr("Imported and now playing"))
+            val f = film ?: return@launch
+            memory.set(f.memoryKey, entry("title" to title, "source" to file, "streamKey" to f.streamKey) + mapOf("imported" to JsonPrimitive(true)))
+        }
     }
 
     // The second language

@@ -194,17 +194,28 @@ class SubtitleFinder(
                 is SubtitleProblem.Limited -> Fetched.Limited
                 else -> Fetched.Failed
             }
+        } finally {
+            // Called off as well; the mark of another film's is not this one's to take.
+            if (film?.key == playing?.key) mutable.update { if (it.fetching == s.url) it.copy(fetching = null) else it }
         }
         if (film?.key != playing?.key) return Fetched.Failed
         mutable.update {
-            val done = if (it.fetching == s.url) it.copy(fetching = null) else it
             when (out) {
-                is Fetched.Ready -> done.copy(files = done.files + (s.url to out.file))
-                Fetched.Translating -> done
-                else -> done.copy(refused = done.refused + (s.url to out))
+                is Fetched.Ready -> it.copy(files = it.files + (s.url to out.file))
+                Fetched.Translating -> it
+                else -> it.copy(refused = it.refused + (s.url to out))
             }
         }
         return out
+    }
+
+    /** A file the viewer opens, as one of ours in `folder`; null where it is no subtitle. */
+    suspend fun own(name: String, bytes: ByteArray, folder: File): String? = runCatchingSubtitle {
+        val ready = searching.download.own(name, bytes)
+        withContext(Dispatchers.IO) {
+            folder.mkdirs()
+            File(folder, "own-${bytes.contentHashCode().toUInt().toString(16)}.${ready.format.name}").apply { writeText(ready.text) }.path
+        }
     }
 
     private fun write(s: ReadySubtitle, url: String): String? = runCatching {
