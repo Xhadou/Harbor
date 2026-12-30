@@ -54,6 +54,19 @@ class CalendarRulesTest {
         }
     }
 
+    @Test fun aServicesListWithoutItsSignInAsksForThatAndNotForTheNetwork() = runTest {
+        fun calendar() = ReleaseCalendar(
+            CalendarOptions(), CustomCalendar(), TrackerCalendar(null, null), clock("UTC"),
+            fetch = { throw java.io.IOException("not here") }, post = { _, _ -> throw java.io.IOException("not here") },
+        )
+        for ((source, asks) in listOf(CalendarSource.trakt to true, CalendarSource.simkl to true, CalendarSource.all to false)) {
+            val model = CalendarModel(this, calendar(), { ProfileLibrary() }, source, clock("UTC"))
+            model.load()
+            testScheduler.advanceUntilIdle()
+            assertEquals(source.name, asks, model.state.value.signIn)
+        }
+    }
+
     @Test fun labels() {
         val release = Release(Meta(id = "tt1", type = "series", name = "Show"), SeasonNumber(2, 3), "Its name", "2026-12-05")
         assertEquals("Show S02E03: Its name", release.label)

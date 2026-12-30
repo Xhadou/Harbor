@@ -755,7 +755,6 @@
  "Bold text": "बोल्ड टेक्स्ट",
  "Bollywood": "बॉलीवुड",
  "Booking two weeks of holiday": "दो हफ़्तों की छुट्टी बुक करना",
- "Born {date}": "जन्म: {date}",
  "Born {year}": "जन्म {year}",
  "Bot token": "बॉट टोकन",
  "BotFather replies with a token like {token}, a long string with a colon in it. Paste it into {box} above.": "BotFather {token} जैसा टोकन भेजता है, जिसमें बीच में कोलन वाली लंबी स्ट्रिंग होती है। इसे ऊपर {box} में चिपकाएँ।",

@@ -757,7 +757,6 @@
  "Bold text": "نص عريض",
  "Bollywood": "بوليوود",
  "Booking two weeks of holiday": "حجز إجازة لمدة أسبوعين",
- "Born {date}": "وُلد في {date}",
  "Born {year}": "وُلد عام {year}",
  "Bot token": "رمز البوت (Bot token)",
  "BotFather replies with a token like {token}, a long string with a colon in it. Paste it into {box} above.": "يرد BotFather برمز مثل {token}، وهو نص طويل يحتوي على نقطتين. الصقه في {box} أعلاه.",

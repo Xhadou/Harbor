@@ -5,8 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -121,11 +119,10 @@ private fun SlideLine(title: String, c: Control.Slide) {
             Text(title, Modifier.weight(1f), style = Type.body)
             Text(words, color = Theme.inkMuted, style = Type.body)
         }
-        Slider(
+        InkSlider(
             value.toFloat(), { v -> val next = (v / c.step).roundToInt() * c.step; if (kotlin.math.abs(next - value) > c.step / 2) c.set(next) },
             Modifier.fillMaxWidth().semantics { contentDescription = title; stateDescription = words },
-            valueRange = c.range.start.toFloat()..c.range.endInclusive.toFloat(),
-            colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White, inactiveTrackColor = Color.White.copy(alpha = 0.16f)),
+            c.range.start.toFloat()..c.range.endInclusive.toFloat(),
         )
     }
 }

@@ -1,9 +1,5 @@
 package app.harbor.phone.pages.lists
 
-import app.harbor.phone.look.Fit
-import app.harbor.phone.look.growsPage
-import app.harbor.phone.look.bold
-import app.harbor.phone.look.semibold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,10 +27,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
-import app.harbor.core.library.PeopleFilter
-import app.harbor.core.library.PeopleManifest
 import app.harbor.core.library.PeopleBand
 import app.harbor.core.library.PeopleDepartment
+import app.harbor.core.library.PeopleFilter
+import app.harbor.core.library.PeopleManifest
 import app.harbor.core.library.PeopleState
 import app.harbor.core.library.RankedPerson
 import app.harbor.phone.base.LocalWay
@@ -42,6 +38,8 @@ import app.harbor.phone.base.Page
 import app.harbor.phone.base.PersonRef
 import app.harbor.phone.look.Failed
 import app.harbor.phone.look.Failure
+import app.harbor.phone.look.Field
+import app.harbor.phone.look.Fit
 import app.harbor.phone.look.LineWaiting
 import app.harbor.phone.look.MenuButton
 import app.harbor.phone.look.MenuItem
@@ -49,16 +47,18 @@ import app.harbor.phone.look.Nothing
 import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
+import app.harbor.phone.look.bold
+import app.harbor.phone.look.growsPage
 import app.harbor.phone.look.press
+import app.harbor.phone.look.semibold
 import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.discover.countryName
-import app.harbor.phone.pages.title.Field
 import app.harbor.phone.pages.title.LocalTitles
 import app.harbor.phone.pages.title.PortraitArt
 
 @Composable
-fun PeoplePage() {
+fun PeoplePage(trade: PeopleDepartment? = null) {
     val desk = LocalTitles.current
     val way = LocalWay.current
     val scope = rememberCoroutineScope()
@@ -67,7 +67,7 @@ fun PeoplePage() {
     var query by rememberSaveable { mutableStateOf("") }
     var genre by rememberSaveable { mutableStateOf<String?>(null) }
     var country by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(model) { model?.load() }
+    LaunchedEffect(model) { model?.load(trade) }
     val all = state.list?.people.orEmpty()
     val filter = PeopleFilter(query, genre, country)
     val shown = filter(all)
@@ -93,7 +93,7 @@ fun PeoplePage() {
     ) {
         item("top") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Field(query, tr("Search people"), { query = it })
+                Field(query, { query = it }, tr("Search people"), Modifier.padding(horizontal = Theme.inset))
                 Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).background(Theme.surface, Theme.cardShape).padding(2.dp)) {
                     PeopleDepartment.entries.forEach { d ->
                         val on = d == state.department

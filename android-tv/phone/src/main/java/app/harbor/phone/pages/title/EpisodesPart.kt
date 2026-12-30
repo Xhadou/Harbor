@@ -1,21 +1,14 @@
 package app.harbor.phone.pages.title
 
-import app.harbor.phone.look.sinks
-import app.harbor.phone.look.growsPage
-import app.harbor.phone.look.holdMenu
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
-import androidx.compose.foundation.gestures.snapping.SnapPosition
-import app.harbor.core.titles.episodeStill
-import app.harbor.phone.look.LazyColumn
-import app.harbor.phone.look.LazyRow
-import app.harbor.phone.look.bold
-import app.harbor.phone.look.semibold
 import android.os.Build
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,20 +38,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.core.titles.EpisodeItem
 import app.harbor.core.titles.EpisodeText
-import app.harbor.core.titles.EpisodesState
 import app.harbor.core.titles.EpisodesModel
+import app.harbor.core.titles.EpisodesState
 import app.harbor.core.titles.ReleaseDates
 import app.harbor.core.titles.ReviewsModel
 import app.harbor.core.titles.TitleModel
 import app.harbor.core.titles.TitleState
 import app.harbor.core.titles.TvdbOrder
+import app.harbor.core.titles.episodeStill
 import app.harbor.core.titles.place
 import app.harbor.core.titles.releasedEpisodes
 import app.harbor.phone.base.LocalWay
@@ -68,19 +63,31 @@ import app.harbor.phone.base.Way
 import app.harbor.phone.look.Art
 import app.harbor.phone.look.CardSize
 import app.harbor.phone.look.Detents
+import app.harbor.phone.look.Field
 import app.harbor.phone.look.HarborSheet
+import app.harbor.phone.look.LazyColumn
+import app.harbor.phone.look.LazyRow
+import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.LocalPageWidth
 import app.harbor.phone.look.MenuButton
 import app.harbor.phone.look.MenuItem
+import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Nothing
-import app.harbor.phone.look.SheetHead
+import app.harbor.phone.look.SheetTop
 import app.harbor.phone.look.ShelfWaiting
 import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.Working
 import app.harbor.phone.look.backdrop
+import app.harbor.phone.look.bigText
+import app.harbor.phone.look.bold
+import app.harbor.phone.look.growsPage
+import app.harbor.phone.look.here
+import app.harbor.phone.look.holdMenu
 import app.harbor.phone.look.press
+import app.harbor.phone.look.semibold
+import app.harbor.phone.look.sinks
 import app.harbor.tv.Video
 import app.harbor.tv.holdsPlaceIn
 import app.harbor.tv.landingIn
@@ -110,8 +117,9 @@ internal fun EpisodesPart(title: TitleModel, list: EpisodesModel, state: TitleSt
     }
     val items = list.items()
     val open: (Video) -> Unit = { v -> press(way, desk, state, v) }
-    val deeds: (Video) -> List<MenuItem> = { v ->
-        deeds(state, list, desk, way, v) { model -> searching = false; reviews = model to "${EpisodeWords.number(v)} · ${v.label}" }
+    // [leave]: closes the sheet it stands in, before something opens that would lie under it.
+    val deeds: (Video, () -> Unit) -> List<MenuItem> = { v, leave ->
+        deeds(state, list, desk, way, v, leave) { model -> searching = false; reviews = model to "${EpisodeWords.number(v)} · ${v.label}" }
     }
     val groups = list.groups()
     val group = list.group()
@@ -125,32 +133,42 @@ internal fun EpisodesPart(title: TitleModel, list: EpisodesModel, state: TitleSt
         }
         NextAiring(state)
         if (items.isEmpty()) Text(tr("No episodes found for this season."), Modifier.padding(horizontal = Theme.inset), Theme.inkMuted, style = Type.subheadline)
-        Strip(state, group, items, open, deeds) { if (!desk.kid) list.need(it) }
+        val spec = Motion.quick.here<Float>()
+        AnimatedContent(group to items, contentKey = { it.first }, transitionSpec = { fadeIn(spec) togetherWith fadeOut(spec) }, label = "season") { (g, shown) ->
+            Strip(state, g, shown, open, { deeds(it) {} }) { if (!desk.kid) list.need(it) }
+        }
     }
 
-    HarborSheet(searching, { searching = false; list.search("") }, Detents.Large) {
-        SheetHead(name, { searching = false; list.search("") })
-        Field(own.query, tr("Search episodes"), list::search)
+    val close = { searching = false; list.search("") }
+    HarborSheet(searching, close, Detents.Large) {
+        SheetTop(close) { SeasonMenu(state, list, own, name) }
+        Field(own.query, list::search, tr("Search episodes"), Modifier.padding(horizontal = Theme.inset))
+        val finds = own.query.isNotBlank()
+        // A name may be one only its season's own list has.
+        LaunchedEffect(finds) { if (finds && !desk.kid) state.seasons.forEach(list::need) }
         val found = list.items()
-        if (found.isEmpty()) Nothing("magnifyingglass", if (own.query.isBlank()) tr("No episodes found for this season.") else tr("No episodes match \"{q}\"", "q" to own.query))
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(found, { it.video.id }) { e ->
-                val facts = facts(state, e, next(found, state) == e.video.id, desk)
-                Row(
-                    Modifier.fillMaxWidth().press { searching = false; list.search(""); open(e.video) }.padding(horizontal = Theme.inset, vertical = 7.dp),
-                    Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
-                ) {
-                    Still(facts, 128.dp)
-                    Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
-                        Text(facts.name, style = Type.subheadline.semibold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(facts.line, color = Theme.inkMuted, style = Type.footnote, maxLines = 2)
-                    }
-                    More { deeds(e.video) }
-                }
-            }
+        if (found.isEmpty()) Nothing("magnifyingglass", if (finds) tr("No episodes match \"{q}\"", "q" to own.query) else tr("No episodes found for this season."))
+        val at = rememberLazyListState(found.indexOfFirst { it.video.id == state.opening?.episode?.id }.minus(2).coerceAtLeast(0))
+        LazyColumn(Modifier.fillMaxWidth().weight(1f), at, contentPadding = PaddingValues(top = 8.dp, bottom = LocalBarRoom.current + 24.dp)) {
+            items(found, { it.video.id }) { e -> EpisodeRow(facts(state, e, next(found, state) == e.video.id, desk), { deeds(e.video, close) }) { close(); open(e.video) } }
         }
     }
     ReviewsSheet(reviews, { reviews = null })
+}
+
+/** An episode in a list: its still, its name and what matters of it now. */
+@Composable
+private fun EpisodeRow(facts: EpisodeFacts, items: () -> List<MenuItem>, go: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val words = @Composable { m: Modifier ->
+        Column(m, Arrangement.spacedBy(3.dp)) {
+            Text(facts.name, style = Type.subheadline.semibold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(facts.line, color = Theme.inkMuted, style = Type.footnote, maxLines = 2)
+        }
+    }
+    val room = Modifier.fillMaxWidth().sinks(source, 0.98f).holdMenu(source, tr("Play Episode"), items = items, go = go).padding(horizontal = Theme.inset, vertical = 7.dp)
+    if (bigText) Column(room, Arrangement.spacedBy(8.dp)) { Still(facts, 128.dp); words(Modifier) }
+    else Row(room, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Still(facts, 128.dp); words(Modifier.weight(1f)) }
 }
 
 /** The card an episode's page grows out of. */
@@ -162,10 +180,10 @@ private fun press(way: Way, desk: TitleDesk, state: TitleState, v: Video) {
     if (ahead && !desk.kid) way.open(Page.Episode(state.meta, v, state.meta), grows(v)) else way.play(state, desk, v)
 }
 
-private fun deeds(state: TitleState, list: EpisodesModel, desk: TitleDesk, way: Way, v: Video, show: (ReviewsModel) -> Unit): List<MenuItem> = buildList {
-    add(MenuItem.Deed(tr("Sources"), "list.bullet") { way.play(state, desk, v, list = true) })
+private fun deeds(state: TitleState, list: EpisodesModel, desk: TitleDesk, way: Way, v: Video, leave: () -> Unit, show: (ReviewsModel) -> Unit): List<MenuItem> = buildList {
+    add(MenuItem.Deed(tr("Sources"), "list.bullet") { leave(); way.play(state, desk, v, list = true) })
     if (desk.kid) return@buildList
-    add(MenuItem.Deed(tr("Episode details"), "info.circle") { way.open(Page.Episode(state.meta, v, state.meta), grows(v)) })
+    add(MenuItem.Deed(tr("Episode details"), "info.circle") { leave(); way.open(Page.Episode(state.meta, v, state.meta), grows(v)) })
     val imdb = state.meta.imdb_id ?: state.meta.id
     if (imdb.startsWith("tt")) add(MenuItem.Deed(tr("Episode reviews"), "text.bubble") {
         desk.reviews(list.pageScope, state.meta, v)?.let(show)
@@ -300,14 +318,4 @@ private fun Still(f: EpisodeFacts, width: Dp, modifier: Modifier = Modifier) {
             }
         }
     }
-}
-
-/** A line to type into, on a sheet. */
-@Composable
-internal fun Field(value: String, hint: String, change: (String) -> Unit, modifier: Modifier = Modifier) {
-    BasicTextField(
-        value, change, modifier.fillMaxWidth().padding(horizontal = Theme.inset, vertical = 8.dp).background(Theme.surface, RoundedCornerShape(12.dp)).heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 13.dp),
-        textStyle = Type.body.copy(color = Theme.ink), cursorBrush = SolidColor(Theme.ink), singleLine = true,
-        decorationBox = { inner -> Box { if (value.isEmpty()) Text(hint, color = Theme.inkMuted, style = Type.body); inner() } },
-    )
 }

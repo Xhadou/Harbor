@@ -755,7 +755,6 @@
  "Bold text": "粗体文字",
  "Bollywood": "宝莱坞",
  "Booking two weeks of holiday": "预订两周假期",
- "Born {date}": "出生于 {date}",
  "Born {year}": "生于 {year}",
  "Bot token": "机器人令牌",
  "BotFather replies with a token like {token}, a long string with a colon in it. Paste it into {box} above.": "BotFather 会回复类似 {token} 的令牌，是一长串带冒号的字符。把它粘贴到上方的{box}。",

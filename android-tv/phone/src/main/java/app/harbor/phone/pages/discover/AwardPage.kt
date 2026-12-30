@@ -2,6 +2,7 @@ package app.harbor.phone.pages.discover
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,17 +14,17 @@ import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.browse.*
 import app.harbor.core.data.*
-import androidx.compose.foundation.lazy.items
 import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
+import app.harbor.phone.look.follows
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.lists.FilterButton
 import app.harbor.phone.pages.lists.FilterPart
 import app.harbor.phone.pages.lists.FilterSheet
 import app.harbor.phone.pages.lists.decadeShown
-import kotlinx.serialization.json.JsonObject
 import app.harbor.tv.Meta
+import kotlinx.serialization.json.JsonObject
 
 /** A prize: the films that won it, or everyone year by year. */
 @Composable
@@ -72,7 +73,7 @@ fun AwardPage(award: Award) {
                 if (held.isEmpty()) Nothing("laurel.leading", none) else Nothing("lock", tr("Locked by this profile's PIN"))
             }
             else {
-                item("won") { ShelfHead(tr("Winning films & shows"), more = if (whole || all != null && all.size <= few) null else { { whole = true } }) }
+                item("won") { ShelfHead(tr("Winning films & shows"), Modifier.follows(12.dp), more = if (whole || all != null && all.size <= few) null else { { whole = true } }) }
                 titleWall("films", if (whole) all.orEmpty() else all.orEmpty().take(few), across, going = all == null)
                 if (!whole && all != null && all.size > few) item("all") {
                     Box(Modifier.fillMaxWidth(), Alignment.Center) { GlassButton(tr("View all {n} winners", "n" to all.size)) { whole = true } }
@@ -89,14 +90,14 @@ fun AwardPage(award: Award) {
             if (history == null) item("wait") { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { Working() } }
             else if (groups.isEmpty()) item("none") { Nothing("laurel.leading", none) }
             groups.forEach { g ->
-                item("cat|${g.id}") { ShelfHead(Words.current.text(g.category.name)) }
+                item("cat|${g.id}") { ShelfHead(Words.current.text(g.category.name), Modifier.follows(6.dp)) }
                 items(g.winners, { "${g.id}|${it.id}" }) { w ->
                     val imdb = w.imdb?.takeIf { i -> listOf("tt", "kitsu:", "anilist:").any { i.startsWith(it) } }
                     val series = if (award.isAnime) !g.isFilm else g.isSeries
                     val opens = imdb?.let { Meta(id = it, type = if (series) "series" else "movie", name = w.work, releaseInfo = w.year.toString()) }
                     val others = w.recipients.filter { it != w.work }
                     Row(
-                        Modifier.fillMaxWidth().then(if (opens != null) Modifier.press { way.open(opens, null) } else Modifier).heightIn(min = 48.dp).padding(horizontal = Theme.inset),
+                        Modifier.then(if (w === g.winners.last()) Modifier else Modifier.follows(0.dp)).fillMaxWidth().then(if (opens != null) Modifier.press { way.open(opens, null) } else Modifier).heightIn(min = 48.dp).padding(horizontal = Theme.inset),
                         Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
                     ) {
                         Text(w.year.toString(), Modifier.alignByBaseline(), color = Theme.inkSubtle, style = Type.subheadline)

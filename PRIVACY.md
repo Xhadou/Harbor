@@ -64,6 +64,9 @@ between a Mac, an iPhone, an Android phone, a PC and a TV. The account service i
   your account, locked with your password and your recovery key, so we cannot read them. Anyone
   who took the stored data could try to guess a weak password, so use a strong one.
 - Technical details any service sees: your internet address and the size and timing of requests.
+  To find faults and slow answers, the service keeps a log for up to seven days: for each request,
+  which kind of request it was, whether it worked and how long it took, and the technical details of
+  any error. We do not write your username, your internet address or anything you sent into it.
   Failed sign-in attempts are counted for a short time to slow down guessing.
 
 **Public profile, status and friends (with a Harbor account).** Every Harbor account has a profile
@@ -158,6 +161,12 @@ services you connect are meant for adults.
   didn't delete it in removes its copy the next time you open it. Your other devices are signed out.
   Cloudflare, which hosts the database, keeps its recent history for up to 30 days so it can be
   restored after a fault; what you deleted is gone from there too once that time is over.
+  We also keep backup copies of the account database, without the list of signed-in devices, on an
+  encrypted computer of ours, in case Cloudflare loses it. What you deleted is gone from those copies
+  within about 60 days. If we ever have to restore one, an account deleted after that copy was made
+  comes back with it. We delete again every such account we can identify, but if the database itself
+  was lost we may not know about the most recent deletions. We would then say publicly which day the
+  data is from, so you can delete your account again or write to us to have it done.
 - If you have an older version of the app, or have lost both your password and your recovery key,
   write to <foreverwillin1@gmail.com> and give your account's name. Never send a password or a
   recovery key; we don't need them.

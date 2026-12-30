@@ -1,5 +1,8 @@
 package app.harbor.phone.pages.library
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -190,7 +193,9 @@ fun EntryChoices(desk: LibraryDesk, state: LibraryState, history: Boolean, dates
             if (dates) add(MenuItem.Deed(tr("Group by date"), on = view.byDate, enabled = sort == LibrarySort.recent) { desk.model.show(view.copy(byDate = !view.byDate)) })
         }
     }, tr("Filter"), Modifier.heightIn(min = 48.dp).width(48.dp)) {
-        Symbol("line.3.horizontal.decrease", size = 23.dp, tint = if (on) Theme.ink else Theme.inkMuted)
+        Box(Modifier.size(36.dp).background(if (on) Color.White else Color.Transparent, CircleShape), Alignment.Center) {
+            Symbol("line.3.horizontal.decrease", size = 23.dp, tint = if (on) Color.Black else Theme.ink)
+        }
     }
 }
 

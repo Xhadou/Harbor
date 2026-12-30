@@ -1,17 +1,5 @@
 package app.harbor.phone.pages.title
 
-import androidx.compose.ui.text.style.LineBreak
-import java.util.UUID
-import app.harbor.phone.pages.trailers.TrailerSpot
-import app.harbor.phone.pages.trailers.TrailerSign
-import app.harbor.phone.pages.trailers.PlaysTrailer
-import app.harbor.phone.look.LocalPageMoves
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.foundation.layout.offset
-import app.harbor.phone.look.bold
-import app.harbor.phone.look.medium
-import app.harbor.phone.look.semibold
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -27,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -37,8 +27,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,11 +46,13 @@ import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
 import app.harbor.phone.base.SagaRef
+import app.harbor.phone.base.rememberReminderMenu
 import app.harbor.phone.look.ActLabel
 import app.harbor.phone.look.Banner
 import app.harbor.phone.look.CardSize
-import app.harbor.phone.look.LocalPageWidth
 import app.harbor.phone.look.HeldButton
+import app.harbor.phone.look.LocalPageMoves
+import app.harbor.phone.look.LocalPageWidth
 import app.harbor.phone.look.MenuButton
 import app.harbor.phone.look.MenuItem
 import app.harbor.phone.look.Nothing
@@ -69,15 +63,22 @@ import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.TitleMark
 import app.harbor.phone.look.Type
+import app.harbor.phone.look.arrives
 import app.harbor.phone.look.backdrop
+import app.harbor.phone.look.bold
 import app.harbor.phone.look.logoArt
+import app.harbor.phone.look.medium
 import app.harbor.phone.look.press
-import app.harbor.phone.base.rememberReminderMenu
+import app.harbor.phone.look.semibold
 import app.harbor.phone.pages.BarAct
 import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.library.LocalLibraryDesk
+import app.harbor.phone.pages.trailers.PlaysTrailer
+import app.harbor.phone.pages.trailers.TrailerSign
+import app.harbor.phone.pages.trailers.TrailerSpot
 import app.harbor.tv.Meta
+import java.util.UUID
 import kotlinx.coroutines.delay
 
 @Composable
@@ -141,9 +142,9 @@ fun TitlePage(title: Meta, resume: String?) {
             item("failed") { Nothing("wifi.exclamationmark", tr("Couldn't load this title."), Modifier.padding(top = 20.dp), action = tr("Try again")) { model?.start() } }
             return@PageFrame
         }
-        item("story") { Story(state) }
+        if (shown.description.orEmpty().isNotBlank() || !state.arrived && !state.isMovie || desk.scores(state).isNotEmpty()) item("story") { Story(state) }
         if (model != null && episodes != null && !state.isMovie) item("episodes") { EpisodesPart(model, episodes, state) }
-        item("cast") { CastPart(state) }
+        if (state.extras?.cast.orEmpty().isNotEmpty()) item("cast") { CastPart(state) }
         animeCharacters(anime)
         state.series?.let { series ->
             item("series") {
@@ -233,7 +234,7 @@ private fun Story(state: TitleState) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (words.isNotBlank()) StoryPart(words) else if (!state.arrived && !state.isMovie) ShelfWaiting(null, height = 56.dp)
         val scores = desk.scores(state)
-        if (scores.isNotEmpty()) ScoreLine(scores)
+        if (scores.isNotEmpty()) ScoreLine(scores, Modifier.arrives())
     }
 }
 
@@ -252,8 +253,8 @@ internal fun StoryPart(words: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ScoreLine(scores: List<TitleScore>) {
-    FlowRow(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(18.dp), Arrangement.spacedBy(6.dp)) {
+private fun ScoreLine(scores: List<TitleScore>, modifier: Modifier) {
+    FlowRow(modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(18.dp), Arrangement.spacedBy(6.dp)) {
         scores.forEachIndexed { i, s ->
             val name = shown(s.source)
             Row(Modifier.clearAndSetSemantics { contentDescription = "$name ${s.text}" }, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {

@@ -1,11 +1,8 @@
 package app.harbor.phone.pages.home
 
-import app.harbor.phone.look.UpdateCard
-import app.harbor.phone.look.Theme
-import app.harbor.phone.base.LocalApp
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -17,15 +14,19 @@ import app.harbor.core.home.HomeArrangement
 import app.harbor.core.home.HomeModel
 import app.harbor.core.home.ShelfRow
 import app.harbor.phone.base.*
+import app.harbor.phone.base.LocalApp
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
+import app.harbor.phone.look.Theme
+import app.harbor.phone.look.UpdateCard
+import app.harbor.phone.look.hasSettings
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.discover.FeedPage
 import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.tv.COLLECTIONS_CATALOG
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** What stands on Home, from the top down. */
@@ -124,7 +125,7 @@ private fun OwnHome() {
                 val box = Modifier.fillMaxWidth().heightIn(min = if (parts.isEmpty()) page * 0.6f else 240.dp)
                 if (!Reach.on) Nothing("wifi.slash", tr("You're offline"), box, tr("Check your connection and try again."), tr("Try again"), again)
                 else if (desk.addons.isEmpty() && desk.browsing?.tmdb?.hasKey != true) {
-                    Nothing("square.stack", tr("Nothing to show yet"), box, tr("Install an addon with catalogs, or add a TMDB key in Settings."), tr("nav.addons")) { way.settings = SettingsOpening("addons") }
+                    Nothing("square.stack", tr("Nothing to show yet"), box, tr("Install an addon with catalogs, or add a TMDB key in Settings."), if (hasSettings()) tr("nav.addons") else null) { way.settings = SettingsOpening("addons") }
                 } else Nothing("wifi.exclamationmark", tr("Couldn't load this page"), box, tr("Check your connection and try again."), tr("Try again"), again)
             }
         }

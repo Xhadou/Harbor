@@ -1,8 +1,8 @@
 package app.harbor.phone.pages.title
 
-import app.harbor.phone.look.semibold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,7 +45,9 @@ import app.harbor.phone.look.ShelfHead
 import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
+import app.harbor.phone.look.arrives
 import app.harbor.phone.look.press
+import app.harbor.phone.look.semibold
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -66,8 +69,8 @@ internal fun DetailsPart(state: TitleState) {
     Column(verticalArrangement = Arrangement.spacedBy(Theme.rows)) {
         // An anime's are Kitsu's, which knows the services for it.
         val services = (anime?.services?.ifEmpty { null } ?: facts?.services).orEmpty().filter { it.link != null }
-        if (services.isNotEmpty() && !desk.kid) WatchOn(services)
-        if (awards.isNotEmpty() || animeAwards.isNotEmpty() || places.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (services.isNotEmpty() && !desk.kid) Box(Modifier.arrives()) { WatchOn(services) }
+        if (awards.isNotEmpty() || animeAwards.isNotEmpty() || places.isNotEmpty()) Column(Modifier.arrives(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ShelfHead(tr("Awards & Recognition"))
             AnimeAwardRows(animeAwards)
             awards.forEach { a ->
@@ -75,7 +78,7 @@ internal fun DetailsPart(state: TitleState) {
             }
             PlaceRows(places)
         }
-        if (comments != null || elsewhere.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (comments != null || elsewhere.isNotEmpty()) Column(Modifier.arrives(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ShelfHead(tr("Comments"))
             if (comments != null) MoreRow(tr("Trakt Comments"), null, Modifier.padding(horizontal = Theme.inset)) { talking = comments }
             elsewhere.forEach { t ->
@@ -84,7 +87,7 @@ internal fun DetailsPart(state: TitleState) {
         }
         val f = facts
         val names = anime?.names(state.meta.name).orEmpty()
-        if (f != null && (f.credits.isNotEmpty() || f.lines.isNotEmpty()) || names.isNotEmpty()) Facts(f, names)
+        if (f != null && (f.credits.isNotEmpty() || f.lines.isNotEmpty()) || names.isNotEmpty()) Box(Modifier.arrives()) { Facts(f, names) }
         if (!desk.kid && f == null && state.loaded && state.extras?.cast.orEmpty().all { it.id == null }) {
             Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one."), Modifier.padding(horizontal = Theme.inset), Theme.inkSubtle, style = Type.footnote)
         }
@@ -115,7 +118,7 @@ private fun WatchOn(services: List<TitleFacts.Service>) {
                 .padding(start = if (s.logo == null) 16.dp else 8.dp, end = 16.dp),
             Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
         ) {
-            s.logo?.let { Art(it, 32.dp, Modifier.size(32.dp).clip(Theme.posterShape)) }
+            s.logo?.let { Art(it, 32.dp, Modifier.size(32.dp).clip(RoundedCornerShape(8.dp))) }
             Text(s.name, style = Type.subheadline.semibold, maxLines = 1)
         }
     }

@@ -416,7 +416,13 @@ class AppTitleDesk(
     // People and film series
 
     override fun person(scope: CoroutineScope, id: Int): PersonModel? =
-        if (kid) null else PersonModel(within(scope), id, books.people) { watched(it) }
+        if (kid) null else PersonModel(within(scope), id, books.people, ::imdbScore) { watched(it) }
+
+    /** Cinemeta's word for it. */
+    private suspend fun imdbScore(m: Meta): Double? {
+        val tt = imdb(m) ?: books.ids.addonId(m.id)?.takeIf { it.startsWith("tt") } ?: return null
+        return mine { app.titleMeta(emptyList(), m.type, tt, m.name).imdbRating?.toDoubleOrNull()?.takeIf { it > 0 } }
+    }
 
     override fun people(scope: CoroutineScope): PeopleModel? = if (kid) null else PeopleModel(within(scope), books.people)
 

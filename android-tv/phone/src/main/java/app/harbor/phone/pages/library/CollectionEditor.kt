@@ -8,12 +8,15 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,18 +27,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -53,28 +62,36 @@ import app.harbor.phone.look.Art
 import app.harbor.phone.look.Failed
 import app.harbor.phone.look.Failure
 import app.harbor.phone.look.Field
-import app.harbor.phone.look.GlassButton
-import app.harbor.phone.look.InkSwitch
+import app.harbor.phone.look.HoldsSheet
 import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LineLook
 import app.harbor.phone.look.LineSize
 import app.harbor.phone.look.LineWaiting
 import app.harbor.phone.look.LineWords
 import app.harbor.phone.look.ListHead
+import app.harbor.phone.look.LocalBarRoom
+import app.harbor.phone.look.LocalReduced
+import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.look.Question
 import app.harbor.phone.look.Says
 import app.harbor.phone.look.SheetHead
+import app.harbor.phone.look.SheetSteps
 import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.WordButton
 import app.harbor.phone.look.Working
+import app.harbor.phone.look.here
 import app.harbor.phone.look.press
+import app.harbor.phone.look.semibold
 import app.harbor.phone.pages.search.heldBy
 import app.harbor.phone.pages.search.isOpen
+import app.harbor.phone.pages.settings.SetBetween
+import app.harbor.phone.pages.settings.SetGroup
+import app.harbor.phone.pages.settings.SetLine
+import app.harbor.phone.pages.settings.SetSwitch
 import app.harbor.tv.Meta
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -103,8 +120,6 @@ fun CollectionEditor(draft: CollectionDraft) {
     var adding by remember(draft.id) { mutableStateOf(false) }
     val dirty = held != first.held
 
-    if (adding) return AddTitles(desk, held.items, { held = held.copy(items = it) }) { adding = false }
-
     fun save() {
         try {
             val name = CollectionActions.save(first.copy(held = held), desk.collections, desk.collectionRows, tr("Untitled collection"))
@@ -129,78 +144,118 @@ fun CollectionEditor(draft: CollectionDraft) {
         )
     }
 
-    SheetHead(if (draft.of == null) tr("New collection") else tr("Edit collection"), ::leave) {
-        WordButton(tr("Done"), strong = true, enabled = draft.of == null || dirty, go = ::save)
+    // Told before the steps, whose own way back comes first.
+    HoldsSheet(dirty, ::leave)
+    SheetSteps(adding, if (adding) 1 else 0, { adding = false }) { adds ->
+        if (adds) AddTitles(desk, held.items, { held = held.copy(items = it) }) { adding = false }
+        else Form(desk, draft, held, problem, dirty, { held = it }, { adding = true }, ::leave, ::save)
+    }
+}
+
+@Composable
+private fun ColumnScope.Form(
+    desk: LibraryDesk, draft: CollectionDraft, held: Draft.Held, problem: String?, dirty: Boolean,
+    change: (Draft.Held) -> Unit, add: () -> Unit, leave: () -> Unit, save: () -> Unit,
+) {
+    val way = LocalWay.current
+    SheetHead(if (draft.of == null) tr("New collection") else tr("Edit collection"), leave) {
+        WordButton(tr("Done"), strong = true, enabled = draft.of == null || dirty, go = save)
     }
     // What a PIN holds isn't shown here either, and stays in the collection as it is.
     val open = held.items.filter { it.isOpen(desk.held) }
     val full = held.items.size >= MyCollections.mostItems
-    val inset = Modifier.padding(horizontal = Theme.inset)
-    LazyColumn(Modifier.fillMaxWidth().imePadding(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = 48.dp)) {
-        problem?.let { item("problem") { Text(it, inset, Theme.danger, style = Type.subheadline) } }
-        item("name") { Field(held.name, { held = held.copy(name = it.take(MyCollections.longestName)) }, tr("Name this collection"), inset, search = false) }
-        item("about") { Field(held.about, { held = held.copy(about = it.take(MyCollections.longestDescription)) }, tr("Description"), inset, search = false, lines = 5) }
-        item("titles head") { ListHead(tr("Titles")) }
-        item("add") {
-            Row(Modifier.fillMaxWidth().press(!full, to = 0.98f) { adding = true }.alpha(if (full) 0.4f else 1f).heightIn(min = 48.dp).padding(horizontal = Theme.inset), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                Symbol("plus")
-                Text(tr("Add titles"), Modifier.weight(1f))
-                Symbol("chevron.forward", size = 18.dp, tint = Theme.inkSubtle)
+    val inset = Modifier.padding(horizontal = 16.dp)
+    val list = rememberLazyListState()
+    val naming = remember { FocusRequester() }
+    var asked by rememberSaveable { mutableStateOf(false) }
+    // A new one begins with its name, once the sheet stands.
+    LaunchedEffect(Unit) {
+        if (asked || draft.of != null || held.name.isNotEmpty()) return@LaunchedEffect
+        asked = true
+        delay(400)
+        runCatching { naming.requestFocus() }
+    }
+    LaunchedEffect(problem) { if (problem != null) list.animateScrollToItem(0) }
+    LazyColumn(Modifier.fillMaxWidth().weight(1f), list, contentPadding = PaddingValues(top = 12.dp, bottom = LocalBarRoom.current + 24.dp)) {
+        if (problem != null) item("problem") { Text(problem, inset.padding(start = 16.dp, end = 16.dp, bottom = 16.dp).semantics { liveRegion = LiveRegionMode.Polite }, Theme.danger, style = Type.subheadline) }
+        item("words") {
+            Column(inset, Arrangement.spacedBy(8.dp)) {
+                Field(held.name, { change(held.copy(name = it.take(MyCollections.longestName))) }, tr("Name this collection"), search = false, focus = naming)
+                Field(held.about, { change(held.copy(about = it.take(MyCollections.longestDescription))) }, tr("Description"), search = false, lines = 5)
             }
+        }
+        item("titles head") { Text(tr("Titles"), Modifier.padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 8.dp).semantics { heading() }, Theme.inkMuted, style = Type.footnote.semibold) }
+        // One card, a line at a time.
+        val numbers = open.size > 1
+        item("add") {
+            Box(inset.clip(if (open.isEmpty()) Theme.cardShape else top).background(Theme.surface)) { SetLine(tr("Add titles"), leading = "plus", opens = true, enabled = !full, go = add) }
         }
         items(open.size, { "item " + open[it].id }) { i ->
             val item = open[i]
             DraggedRow(
-                item, i, open.size,
-                move = { from, to -> held = held.copy(items = CollectionActions.move(held.items, from, to, desk.held)) },
-                remove = { held = held.copy(items = held.items.filter { it.id != item.id }) },
+                item, i, open.size, last = i == open.lastIndex && !numbers,
+                move = { from, to -> change(held.copy(items = CollectionActions.move(held.items, from, to, desk.held))) },
+                remove = { change(held.copy(items = held.items.filter { it.id != item.id })) },
             )
         }
-        if (open.size > 1) item("numbered") { SwitchLine(tr("Number the titles"), held.numbered) { held = held.copy(numbered = it) } }
+        if (numbers) item("numbered") {
+            Column(inset.clip(foot).background(Theme.surface)) {
+                SetBetween()
+                SetSwitch(tr("Number the titles"), held.numbered) { change(held.copy(numbered = it)) }
+            }
+        }
         // Where some aren't shown, no number is said that can't be counted here.
         if (full) item("full") {
-            Text(if (open.size < held.items.size) CollectionWords.refused(MyCollections.Failure.full) else tr("{n} / {max} titles", "n" to held.items.size, "max" to MyCollections.mostItems), inset, Theme.inkMuted, style = Type.footnote)
+            Text(if (open.size < held.items.size) CollectionWords.refused(MyCollections.Failure.full) else tr("{n} / {max} titles", "n" to held.items.size, "max" to MyCollections.mostItems), inset.padding(start = 16.dp, end = 16.dp, top = 8.dp), Theme.inkMuted, style = Type.footnote)
         }
-        item("cover") { PictureLine(tr("Cover image"), held.cover, CoverPicture.Size.cover) { held = held.copy(cover = it) } }
-        item("background") { PictureLine(tr("Background"), held.background, CoverPicture.Size.page) { held = held.copy(background = it) } }
-        item("rows head") { ListHead(tr("Show as a row on")) }
-        val known = desk.collections.all.map { it.id }
-        for (p in CollectionRows.Page.entries.filter { offered(desk, it) }) item("page ${p.name}") {
-            val isFull = p !in held.pages && desk.collectionRows.isFull(p, draft.of ?: "", known)
-            SwitchLine(pageName(p), p in held.pages, note = if (isFull) CollectionWords.refused(MyCollections.Failure.pageFull) else null, enabled = !isFull) {
-                held = held.copy(pages = if (it) held.pages + p else held.pages - p)
+        item("pictures") {
+            Box(Modifier.padding(top = 24.dp)) {
+                SetGroup {
+                    PictureLine(tr("Cover image"), held.cover, CoverPicture.Size.cover) { change(held.copy(cover = it)) }
+                    SetBetween()
+                    PictureLine(tr("Background"), held.background, CoverPicture.Size.page) { change(held.copy(background = it)) }
+                }
+            }
+        }
+        item("rows") {
+            val known = desk.collections.all.map { it.id }
+            Box(Modifier.padding(top = 24.dp)) {
+                SetGroup(tr("Show as a row on")) {
+                    CollectionRows.Page.entries.filter { offered(desk, it) }.forEachIndexed { i, p ->
+                        if (i > 0) SetBetween()
+                        val isFull = p !in held.pages && desk.collectionRows.isFull(p, draft.of ?: "", known)
+                        SetSwitch(pageName(p), p in held.pages, if (isFull) CollectionWords.refused(MyCollections.Failure.pageFull) else null, enabled = !isFull) {
+                            change(held.copy(pages = if (it) held.pages + p else held.pages - p))
+                        }
+                    }
+                }
             }
         }
         val of = draft.of?.let(desk.collections::collection)
         if (of != null) item("delete") {
-            Box(Modifier.fillMaxWidth().padding(top = 16.dp), Alignment.Center) {
-                GlassButton(tr("Delete collection"), danger = true) { way.editing = null; way.leave(Page.Collection(of.id)); desk.takeAway(of) }
+            Box(Modifier.padding(top = 24.dp)) {
+                SetGroup { SetLine(tr("Delete collection"), danger = true) { way.editing = null; way.leave(Page.Collection(of.id)); desk.takeAway(of) } }
             }
         }
     }
 }
 
-@Composable
-private fun SwitchLine(words: String, on: Boolean, note: String? = null, enabled: Boolean = true, change: (Boolean) -> Unit) =
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Theme.inset), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(words)
-            if (note != null) Text(note, color = Theme.inkMuted, style = Type.footnote)
-        }
-        InkSwitch(on, Modifier.semantics { contentDescription = words }, enabled, change)
-    }
+private val top = RoundedCornerShape(topStart = Theme.card, topEnd = Theme.card)
+private val foot = RoundedCornerShape(bottomStart = Theme.card, bottomEnd = Theme.card)
 
 /** One title of the draft: taken out by its button, moved by drawing its handle up or down. */
 @Composable
-private fun DraggedRow(item: TitleCollection.Item, at: Int, count: Int, move: (Int, Int) -> Unit, remove: () -> Unit) {
+private fun LazyItemScope.DraggedRow(item: TitleCollection.Item, at: Int, count: Int, last: Boolean, move: (Int, Int) -> Unit, remove: () -> Unit) {
     var drawn by remember { mutableStateOf(0f) }
     var height by remember { mutableStateOf(1) }
     val now by rememberUpdatedState(at)
     val of by rememberUpdatedState(count)
     val go by rememberUpdatedState(move)
     Row(
-        Modifier.fillMaxWidth().zIndex(if (drawn != 0f) 1f else 0f).graphicsLayer { translationY = drawn }.onSizeChanged { height = it.height }
-            .background(if (drawn != 0f) Theme.elevated else androidx.compose.ui.graphics.Color.Transparent).padding(start = Theme.inset, end = 8.dp, top = 4.dp, bottom = 4.dp)
+        // The one in the hand follows it; the others make room.
+        (if (drawn != 0f || LocalReduced.current) Modifier else Modifier.animateItem(Motion.quick.here(), Motion.quick.spec(), Motion.quick.here()))
+            .fillMaxWidth().zIndex(if (drawn != 0f) 1f else 0f).graphicsLayer { translationY = drawn }.onSizeChanged { height = it.height }.padding(horizontal = 16.dp)
+            .clip(if (last) foot else RectangleShape).background(if (drawn != 0f) Theme.elevated else Theme.surface).padding(horizontal = 4.dp, vertical = 4.dp)
             .semantics(mergeDescendants = true) {
                 customActions = listOfNotNull(
                     if (now > 0) CustomAccessibilityAction(tr("Move up")) { go(now, now - 1); true } else null,
@@ -248,12 +303,12 @@ private fun PictureLine(name: String, picture: String?, size: CoverPicture.Size,
             if (made != null) take(made) else failed = true
         }
     }
-    Row(Modifier.fillMaxWidth().padding(start = Theme.inset, end = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).press(!busy, to = 0.98f) { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }.heightIn(min = 62.dp),
             Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(96.dp, 54.dp).clip(RoundedCornerShape(8.dp)).background(Theme.surface), Alignment.Center) {
+            Box(Modifier.size(96.dp, 54.dp).clip(RoundedCornerShape(8.dp)).background(Theme.elevated), Alignment.Center) {
                 if (busy) Working() else if (picture != null) Art(picture, 96.dp, Modifier.size(96.dp, 54.dp)) else Symbol("photo", tint = Theme.inkMuted)
             }
             Column {
@@ -319,7 +374,7 @@ private fun AddTitles(desk: LibraryDesk, items: List<TitleCollection.Item>, chan
         }
     }
 
-    LazyColumn(Modifier.fillMaxWidth().imePadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 48.dp)) {
+    LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = LocalBarRoom.current + 24.dp)) {
         if (own.isNotEmpty()) item("watchlist") { ListHead(tr("Watchlist")) }
         items(own.size, { "own " + own[it].id }) { line(own[it]) }
         items(shown.size, { "hit " + shown[it].id }) { line(shown[it]) }

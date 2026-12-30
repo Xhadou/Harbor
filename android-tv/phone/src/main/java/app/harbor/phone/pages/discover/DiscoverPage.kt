@@ -2,29 +2,30 @@ package app.harbor.phone.pages.discover
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.browse.*
 import app.harbor.core.data.*
-import androidx.compose.foundation.lazy.items
 import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
+import app.harbor.phone.look.hasSettings
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.lists.DISCOVER_ROW
 import app.harbor.phone.pages.lists.shown
-import app.harbor.tv.Meta
 import app.harbor.tv.COLLECTIONS_CATALOG
+import app.harbor.tv.Meta
 
 /** Kinds of title, the services, rows by taste, and what others chose. */
 @Composable
@@ -77,7 +78,7 @@ fun DiscoverPage() {
                 }
                 "special:studios" -> BrandShelf(renamed ?: tr("Top studios"), more.studios, Brand.Kind.Studio)
                 "special:networks" -> BrandShelf(renamed ?: tr("Top networks"), more.networks, Brand.Kind.Network)
-                "special:people" -> Shelf(renamed ?: tr("Top People"), people, { it.number }, more = { way.open(Page.People) }) { _, p -> DiscoverFace(p) }
+                "special:people" -> Shelf(renamed ?: tr("Top People"), people, { it.number }, more = { way.open(Page.People()) }) { _, p -> DiscoverFace(p) }
                 else -> rows.firstOrNull { it.key == id }?.let { row -> FeedShelf(row, renamed, model) { ListPage.Home(DISCOVER_ROW + row.key, it) } }
             }
         }
@@ -89,7 +90,7 @@ fun DiscoverPage() {
         }
         val noKey = (state.state as? BrowsePage.State.Failed)?.why == BrowseFailure.NoKey
         if (loaded && !noKey && !hasKey) item("key") {
-            Nothing("key", tr("Add a TMDB key for the full Harbor"), text = tr("It is free. Add one in Settings."), action = tr("Open Settings")) { way.settings = SettingsOpening("advanced") }
+            Nothing("key", tr("Add a TMDB key for the full Harbor"), text = tr("It is free. Add one in Settings."), action = if (hasSettings()) tr("Open Settings") else null) { way.settings = SettingsOpening("advanced") }
         }
         item("catalogs") {
             Row(

@@ -263,6 +263,7 @@ class Ask(
 
 @Composable
 fun AskSheet(ask: Ask?, close: () -> Unit) = HarborSheet(ask, { if (ask?.busy != true) close() }, Detents.Fits) { a ->
+    HoldsSheet(a.busy) {}
     val scope = lastingScope()
     val field = remember(a) { FocusRequester() }
     LaunchedEffect(a) { field.requestFocus() }

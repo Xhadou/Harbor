@@ -1,5 +1,6 @@
 package app.harbor.core.library
 
+import app.harbor.tv.HttpError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -14,6 +15,8 @@ data class CalendarState(
     val dubbed: Boolean = false,
     val loading: Boolean = true,
     val failed: Boolean = false,
+    /** The service it is of wants a sign-in first. */
+    val signIn: Boolean = false,
     val releases: List<Release> = emptyList(),
     val saved: List<LibraryEntry> = emptyList(),
 ) {
@@ -34,6 +37,7 @@ class CalendarModel(
     private var asking: Job? = null
     /** Nothing is asked for a page nobody has been to. */
     private var shown = false
+    private val accounts = setOf(CalendarSource.trakt, CalendarSource.simkl, CalendarSource.anticipated)
 
     private val key get() = now.run { "$source|$year-$month|${dubbed && source == CalendarSource.anime}" }
 
@@ -42,20 +46,26 @@ class CalendarModel(
         asking?.cancel()
         val key = key
         val had = kept[key]
-        set { copy(releases = had.orEmpty(), loading = had == null, failed = false) }
+        set { copy(releases = had.orEmpty(), loading = had == null, failed = false, signIn = false) }
         if (had != null && !again) return
         asking = scope.launch {
             val mine = attempt { library() } ?: ProfileLibrary()
             set { copy(saved = mine.saved) }
             val asked = now
+            var signIn = false
             val list = attempt {
-                calendar.month(asked.year, asked.month, asked.source, mine.saved, mine.history, asked.dubbed) { part ->
-                    if (part.isNotEmpty()) set { if (loading) copy(releases = part) else this }
+                try {
+                    calendar.month(asked.year, asked.month, asked.source, mine.saved, mine.history, asked.dubbed) { part ->
+                        if (part.isNotEmpty()) set { if (loading) copy(releases = part) else this }
+                    }
+                } catch (e: HttpError) {
+                    signIn = e.code == 401 && asked.source in accounts
+                    throw e
                 }
             }
             ensureActive()
             if (list != null) kept[key] = list
-            set { copy(releases = list ?: releases, loading = false, failed = list == null) }
+            set { copy(releases = list ?: releases, loading = false, failed = list == null, signIn = signIn) }
         }
     }
 

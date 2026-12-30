@@ -1,7 +1,10 @@
 package app.harbor.phone.pages.discover
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,10 +16,11 @@ import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.browse.*
 import app.harbor.core.data.*
-import androidx.compose.foundation.lazy.items
 import app.harbor.phone.base.*
 import app.harbor.phone.look.*
+import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Nothing
+import app.harbor.phone.look.here
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.lists.shown
 import app.harbor.tv.Meta
@@ -58,7 +62,7 @@ fun CuratedPage(name: String) {
         }, tr("Sort"), Modifier.size(48.dp)) { Symbol("arrow.up.arrow.down", Modifier.align(Alignment.Center)) }
     }) {
         item("head") {
-            val facts = listOfNotNull(l.published?.toString(), tr("{n} titles", "n" to titles.size)).joinToString(" · ")
+            val facts = listOfNotNull(l.published?.toString(), tr("{n} titles", "n" to java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag(Words.current.language)).format(l.count))).joinToString(" · ")
             PageHead(l.head.firstOrNull()?.let { l.card(it) }, Words.current.text(l.curator), l.title, Words.current.text(l.blurb), facts) {
                 l.source?.takeIf { it.url.startsWith("https://") }?.let { s -> GlassButton(s.name, symbol = "arrow.up.forward") { context.openUri(s.url) } }
             }
@@ -73,7 +77,7 @@ fun CuratedPage(name: String) {
                     Text(i.title, style = Type.headline)
                     Text(listOfNotNull(n?.years ?: i.year?.toString(), since?.let { tr("Inducted {year}", "year" to it.toString()) }).joinToString(" · "), color = Theme.inkMuted, style = Type.footnote)
                     (n?.note ?: i.note)?.let {
-                        Text(it, Modifier.press { open = !open }.heightIn(min = 48.dp), style = Type.subheadline, maxLines = if (open) Int.MAX_VALUE else 6, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(it, Modifier.press(to = 0.99f) { open = !open }.animateContentSize(Motion.open.here()).heightIn(min = 48.dp), Theme.ink.copy(alpha = 0.85f), style = Type.subheadline, maxLines = if (open) Int.MAX_VALUE else 6, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -83,14 +87,14 @@ fun CuratedPage(name: String) {
 
 /** The top of a list's or a prize's page: a picture that melts into it, and what it is. */
 @Composable
-internal fun PageHead(of: Meta?, kicker: String, title: String, text: String?, facts: String?, extra: @Composable () -> Unit = {}) {
+internal fun PageHead(of: Meta?, kicker: String, title: String, text: String?, facts: String?, extra: (@Composable () -> Unit)? = null) {
     val words = @Composable {
         Column(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp)) {
-            Text(kicker, color = Theme.inkMuted, style = Type.subheadline.semibold)
+            Text(kicker, color = Theme.ink.copy(alpha = 0.72f), style = Type.subheadline.semibold)
             Text(title, style = Type.largeTitle)
-            if (text != null) Text(text, style = Type.subheadline)
+            if (text != null) Text(text, color = Theme.ink.copy(alpha = 0.85f), style = Type.subheadline)
             if (facts != null) Text(facts, color = Theme.inkMuted, style = Type.footnote)
-            extra()
+            if (extra != null) Box(Modifier.padding(top = 4.dp)) { extra() }
         }
     }
     val art = wideArt(of)
