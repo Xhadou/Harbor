@@ -298,6 +298,8 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         // Another source of the same video keeps the addon's subtitle, in its first prepare.
         val seed = FilmKeeper.prefs.textSub?.takeIf { FilmKeeper.prefs.textVideo == r.videoId && Uri.parse(it.url).let { u -> u.scheme != "file" || File(u.path.orEmpty()).exists() } }
         player.headers = film.headers
+        val look = settings.look
+        player.styled.bare = { look.hidesNotes(it.language, forced = it.selectionFlags and C.SELECTION_FLAG_FORCED != 0) }
         player.foreign = setOfNotNull(seed?.let { Uri.parse(it.url) })
         val show = host.showTracks(r)
         picker = TrackPicker(
