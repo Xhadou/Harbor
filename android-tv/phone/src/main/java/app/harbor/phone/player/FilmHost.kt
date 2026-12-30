@@ -83,6 +83,15 @@ data class FilmSettings(
     val moreSleepMinutes: List<Int> = emptyList(),
     val look: SubtitleLook = SubtitleLook(),
     val windowShowsSubtitles: Boolean = true,
+    /** Words that keep a track from being picked by itself. */
+    val blockedWords: List<String> = emptyList(),
+    /** With the sound in one of the subtitle languages: a forced track, or none. */
+    val forcedWithNativeAudio: Boolean = false,
+    /** Where the second language stands, and its size against the main line. */
+    val secondOnTop: Boolean = true,
+    val secondScale: Float = 0.85f,
+    /** Surround sound is mixed down to two channels. */
+    val downmix: Boolean = false,
     /** How subtitles are picked by themselves; whether they start off is the show's own. */
     val subtitles: SubtitlePrefs = SubtitlePrefs(),
 ) {
@@ -112,6 +121,10 @@ interface FilmHost {
     /** Its first picture is there. */
     fun started(r: PlaybackRequest) {}
     fun save(r: PlaybackRequest, positionMs: Long, durationMs: Long) {}
+    /** A second of the film on screen. True: a child's day is over, and the film closes. */
+    fun watchedASecond(): Boolean = false
+    /** PublicMetaDB's place, told as the film goes; null where it isn't to be told. */
+    fun places(r: PlaybackRequest): app.harbor.tv.PlaceKeeper? = null
     /** Trakt and Simkl: "start", "pause" or "stop", and how far it is in percent. */
     fun scrobble(r: PlaybackRequest, action: String, percent: Double) {}
     /** MyAnimeList and AniList; [ready]: far enough to count. */

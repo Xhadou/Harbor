@@ -122,6 +122,7 @@ open class SourceFilmHost(model: AppModel, protected val center: SourceCenter, p
     override fun started(r: PlaybackRequest) { if (!own(r)) super.started(r); opener.plays(r) }
     override fun save(r: PlaybackRequest, positionMs: Long, durationMs: Long) { if (!own(r)) super.save(r, positionMs, durationMs) }
     override fun scrobble(r: PlaybackRequest, action: String, percent: Double) { if (!own(r)) super.scrobble(r, action, percent) }
+    override fun places(r: PlaybackRequest) = if (own(r)) null else super.places(r)
     override fun animeProgress(r: PlaybackRequest, ready: Boolean) { if (!own(r)) super.animeProgress(r, ready) }
     override fun passedOver(r: PlaybackRequest, why: String, clip: Boolean) = opener.passedOver(r, why, clip)
     override fun broke(r: PlaybackRequest) = opener.broke(r)

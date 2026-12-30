@@ -16,20 +16,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.harbor.core.subtitles.SubtitleDesk
+import app.harbor.core.subtitles.withoutNotes
+import app.harbor.phone.player.FilmSettings
+import kotlin.math.roundToInt
 
 /**
  * The other language, over the top of the film. The player shows one track only, so this one is drawn from the
  * fetched file's lines. [at] is the film's place in seconds.
  */
 @Composable
-fun BoxScope.SecondLine(desk: SubtitleDesk, at: Double) {
+fun BoxScope.SecondLine(desk: SubtitleDesk, at: Double, how: FilmSettings = FilmSettings()) {
     val second by desk.second.collectAsState()
-    val said = second?.cues?.filter { at >= it.start && at < it.end }?.joinToString("\n") { it.text }.orEmpty()
+    val lang = second?.lang
+    var said = second?.cues?.filter { at >= it.start && at < it.end }?.joinToString("\n") { it.text }.orEmpty()
+    if (how.look.hidesNotes(lang, forced = false)) said = withoutNotes(said)
     if (said.isEmpty()) return
-    Box(Modifier.align(Alignment.TopCenter).padding(horizontal = 24.dp, vertical = 16.dp).background(Color.Black.copy(alpha = 0.35f), Pill)) {
+    // At the foot it stands above the main line, over a sixth of a phone held sideways.
+    val place = if (how.secondOnTop) Modifier.align(Alignment.TopCenter).padding(horizontal = 24.dp, vertical = 16.dp)
+    else Modifier.align(Alignment.BottomCenter).padding(start = 24.dp, end = 24.dp, bottom = 80.dp)
+    Box(place.background(Color.Black.copy(alpha = 0.35f), Pill)) {
         Text(
             said, Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-            style = words(15, FontWeight.SemiBold).copy(shadow = Shadow(Color.Black, blurRadius = 6f), textAlign = TextAlign.Center),
+            style = words((15 * how.secondScale / 0.85f).roundToInt(), FontWeight.SemiBold).copy(shadow = Shadow(Color.Black, blurRadius = 6f), textAlign = TextAlign.Center),
         )
     }
 }

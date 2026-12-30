@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.base.folder
 import app.harbor.core.base.tr
 import app.harbor.core.data.BundledFiles
@@ -255,6 +256,10 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     }
 
     init {
+        // Playback goes to the trackers with their retry, and only those the profile says to tell.
+        films.telling = all.telling
+        // Continue Watching's Downloads source is what this phone holds.
+        app.downloadedTitle = { id -> PhoneDownloads.get(all.context).center.items().any { it.titleId == id && it.status == DownloadItem.Status.done } }
         // A change made in Settings is in use at once.
         scope.launch { snapshotFlow { app.addonCollection.list }.collectLatest { all.readAddons(); addonsRead = true } }
         scope.launch { snapshotFlow { app.addonDesk.account to app.addonDesk.off }.drop(1).collectLatest { all.readHealth() } }

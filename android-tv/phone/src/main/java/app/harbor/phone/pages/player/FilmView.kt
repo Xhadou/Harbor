@@ -23,12 +23,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
+import androidx.media3.common.C
 import androidx.media3.common.text.Cue
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.SubtitleView
 import app.harbor.core.subtitles.SubtitleLook
+import app.harbor.core.subtitles.withoutNotes
 import app.harbor.phone.R
 import app.harbor.phone.player.FilmModel
 import kotlin.math.roundToInt
@@ -42,6 +44,13 @@ private const val PHONE = 1.35
  * would be written over each other, so they become one. Those with a place of their own stay there.
  */
 @OptIn(UnstableApi::class)
+/** The lines without their notes; one that was only a note goes. */
+internal fun List<Cue>.bare(): List<Cue> = mapNotNull { c ->
+    val said = c.text?.toString() ?: return@mapNotNull c
+    val left = withoutNotes(said)
+    if (left == said) c else left.takeIf { it.isNotEmpty() }?.let { c.buildUpon().setText(it).build() }
+}
+
 internal fun List<Cue>.laid(look: SubtitleLook, room: Float): List<Cue> {
     // WebVTT says of a line at the bottom that it is at the bottom.
     val (plain, placed) = partition { it.text != null && (it.line == Cue.DIMEN_UNSET || (it.lineType == Cue.LINE_TYPE_NUMBER && it.line == -1f)) && (it.position == Cue.DIMEN_UNSET || it.position == 0.5f) }
@@ -121,11 +130,11 @@ internal class FilmScreen(context: Context, private val film: FilmModel) : Frame
     }
 
     /** [raise]: how far the words stand over the lower edge, in shares of the height. */
-    fun cues(list: List<Cue>, look: SubtitleLook, raise: Float, shown: Boolean) {
+    fun cues(list: List<Cue>, look: SubtitleLook, raise: Float, shown: Boolean, bare: Boolean = false) {
         val (pictures, texts) = list.partition { it.bitmap != null }
         drawn.setCues(if (shown) pictures else emptyList())
         written.setBottomPaddingFraction(raise)
-        written.setCues(if (shown) texts.laid(look, (look.spacing / LINES * PHONE * height).toFloat()) else emptyList())
+        written.setCues(if (shown) texts.let { if (bare) it.bare() else it }.laid(look, (look.spacing / LINES * PHONE * height).toFloat()) else emptyList())
     }
 }
 
@@ -143,6 +152,9 @@ internal fun FilmView(film: FilmModel, lifted: Boolean, modifier: Modifier = Mod
     AndroidView({ view }, modifier) {
         it.shape(film.size.width, film.size.height, film.size.pixelWidthHeightRatio, film.fills && !film.inWindow)
         if (tracks != null) it.look(look)
-        it.cues(film.cues, look, raise, shown)
+        // Notes for the hard of hearing go from the words of the track that is up, where they can be told apart.
+        val track = film.picker?.text?.let { (g, i) -> g.getTrackFormat(i) }
+        val bare = look.hidesNotes(track?.language, forced = track != null && track.selectionFlags and C.SELECTION_FLAG_FORCED != 0)
+        it.cues(film.cues, look, raise, shown, bare)
     }
 }
