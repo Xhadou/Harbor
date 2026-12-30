@@ -81,13 +81,18 @@ data class AddonStream(
     val hintedFilename: String? get() = behaviorHints?.filename ?: behaviorHints?.fileName
 
     companion object {
+        /** What an addon says of a stream is read with expressions whose time grows with the square of its length: no real one comes near this. */
+        internal const val LONGEST = 2_000
+        private val JsonElement?.words: String?
+            get() = string?.let { s -> if (s.length <= LONGEST) s else s.substring(0, if (s[LONGEST - 1].isHighSurrogate()) LONGEST - 1 else LONGEST) }
+
         /** Reads a stream as an addon writes it. A field of the wrong type is as good as absent. */
         fun of(json: JsonElement): AddonStream = AddonStream(
             addonId = json.at("addonId").string ?: "",
             addonName = json.at("addonName").string ?: "",
-            name = json.at("name").string,
-            title = json.at("title").string,
-            description = json.at("description").string,
+            name = json.at("name").words,
+            title = json.at("title").words,
+            description = json.at("description").words,
             infoHash = json.at("infoHash").string,
             fileIdx = json.at("fileIdx").double,
             fileMustInclude = json.at("fileMustInclude").string,
@@ -100,8 +105,8 @@ data class AddonStream(
                     bingeGroup = h["bingeGroup"].string,
                     videoHash = h["videoHash"].string,
                     videoSize = h["videoSize"].double,
-                    filename = h["filename"].string,
-                    fileName = h["fileName"].string,
+                    filename = h["filename"].words,
+                    fileName = h["fileName"].words,
                     notWebReady = h["notWebReady"].bool,
                     proxyHeaders = h["proxyHeaders"].obj,
                     headers = h["headers"].obj,
