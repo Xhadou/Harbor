@@ -821,17 +821,17 @@ const catalogPR: Record<string, string> = {
   "Remove this folder and its {n} items? Files on your disk are not deleted.":
     "यह फ़ोल्डर और इसके {n} आइटम हटाएँ? आपकी डिस्क की फ़ाइलें नहीं हटाई जाएँगी।",
   "Remove this folder and its {n} items? Files on your disk are not deleted.#few":
-    "यह फ़ोल्डर और इसके {n} आइटम हटाएँ? आपकी डिस्क की फ़ाइलें नहीं हटाई जाएँगी।#few",
+    "यह फ़ोल्डर और इसके {n} आइटम हटाएँ? आपकी डिस्क की फ़ाइलें नहीं हटाई जाएँगी।",
   "Remove this folder and its {n} items? Files on your disk are not deleted.#one":
-    "यह फ़ोल्डर और इसका {n} आइटम हटाएँ? आपकी डिस्क की फ़ाइलें नहीं हटाई जाएँगी।#one",
+    "यह फ़ोल्डर और इसका {n} आइटम हटाएँ? आपकी डिस्क की फ़ाइलें नहीं हटाई जाएँगी।",
   "Remove {name}": "{name} हटाएँ",
   "Remove {n}": "{n} हटाएँ",
   "Remove {n} items from your library? Files on your disk are not deleted.":
     "अपनी लाइब्रेरी से {n} आइटम हटाएँ? आपकी डिस्क की फ़ाइलें नहीं हटाई जाएँगी।",
   "Remove {n} items from your library? Files on your disk are not deleted.#few":
-    "अपनी लाइब्रेरी से {n} आइटम हटाएँ? आपकी डिस्क की फ़ाइलें नहीं हटाई जाएँगी।#few",
+    "अपनी लाइब्रेरी से {n} आइटम हटाएँ? आपकी डिस्क की फ़ाइलें नहीं हटाई जाएँगी।",
   "Remove {n} items from your library? Files on your disk are not deleted.#one":
-    "अपनी लाइब्रेरी से {n} आइटम हटाएँ? आपकी डिस्क की फ़ाइलें नहीं हटाई जाएँगी।#one",
+    "अपनी लाइब्रेरी से {n} आइटम हटाएँ? आपकी डिस्क की फ़ाइलें नहीं हटाई जाएँगी।",
   "Remove {query}": "{query} हटाएँ",
   Removed: "हटाया गया",
   "Removed folder from your library": "फ़ोल्डर आपकी लाइब्रेरी से हटा दिया गया",
@@ -1014,11 +1014,11 @@ const catalogPR: Record<string, string> = {
   "Rising Stars": "उभरते सितारे",
   "Rising star": "उभरता सितारा",
   "Rising · +{n} star in 24h": "उभरता हुआ · 24 घंटे में +{n} स्टार",
-  "Rising · +{n} star in 24h#few": "उभरता हुआ · 24 घंटे में +{n} स्टार#few",
-  "Rising · +{n} star in 24h#one": "उभरता हुआ · 24 घंटे में +{n} स्टार#one",
+  "Rising · +{n} star in 24h#few": "उभरता हुआ · 24 घंटे में +{n} स्टार",
+  "Rising · +{n} star in 24h#one": "उभरता हुआ · 24 घंटे में +{n} स्टार",
   "Rising · +{n} stars in 24h": "उभरता हुआ · 24 घंटे में +{n} स्टार",
-  "Rising · +{n} stars in 24h#few": "उभरता हुआ · 24 घंटे में +{n} स्टार#few",
-  "Rising · +{n} stars in 24h#one": "उभरता हुआ · 24 घंटे में +{n} स्टार#one",
+  "Rising · +{n} stars in 24h#few": "उभरता हुआ · 24 घंटे में +{n} स्टार",
+  "Rising · +{n} stars in 24h#one": "उभरता हुआ · 24 घंटे में +{n} स्टार",
   "Roku changed its OS to block the built-in Media Player from accepting video from other apps. Media Assistant is a free channel built to take over that job. One-time install on your Roku and casting works.":
     "Roku ने अपना OS बदल दिया है, जिससे बिल्ट-इन Media Player दूसरे ऐप्स से वीडियो स्वीकार नहीं कर सकता। Media Assistant एक मुफ़्त चैनल है, जिसे यह काम संभालने के लिए बनाया गया है। इसे अपने Roku पर एक बार इंस्टॉल करें, फिर कास्टिंग काम करेगी।",
   Roles: "भूमिकाएँ",
