@@ -4,6 +4,7 @@ import Foundation
 // packs someone brought in, with the file format they are passed on in.
 
 public struct AvatarGroup: Sendable, Identifiable {
+    /// Its heading, in English.
     public let id: String
     /// Cut out: they stand on a colour of the viewer's.
     public let cutOut: Bool
@@ -14,30 +15,30 @@ public enum AvatarCatalogue {
     public static func address(_ id: String) -> String { "/avatars/\(id).webp" }
 
     public static let groups: [AvatarGroup] = [
-        AvatarGroup(id: "People", cutOut: true, items: (1...17).map { (String(format: "harbor_person_%02d", $0), "Person \($0)") }),
-        AvatarGroup(id: "Misc", cutOut: false, items: [
+        AvatarGroup(id: trKey("People"), cutOut: true, items: (1...17).map { (String(format: "harbor_person_%02d", $0), "Person \($0)") }),
+        AvatarGroup(id: trKey("Misc"), cutOut: false, items: [
             ("harbor_misc_01", "Dreamer"), ("harbor_misc_03", "Techie"), ("harbor_misc_04", "Zen Master"), ("harbor_misc_05", "Ninja"),
             ("harbor_misc_06", "Robot"), ("harbor_misc_08", "Wizard"),
         ]),
-        AvatarGroup(id: "Animals", cutOut: false, items: [
+        AvatarGroup(id: trKey("Animals"), cutOut: false, items: [
             ("harbor_animal_01", "Brave Lion"), ("harbor_animal_02", "Cheerful Koala"), ("harbor_animal_04", "Curious Raccoon"), ("harbor_animal_05", "Friendly Bear"),
             ("harbor_animal_06", "Happy Panda"), ("harbor_animal_07", "Magic Unicorn"), ("harbor_animal_08", "Mysterious Owl"),
         ]),
-        AvatarGroup(id: "Space", cutOut: false, items: [
+        AvatarGroup(id: trKey("Outer space"), cutOut: false, items: [
             ("harbor_space_01", "Nova"), ("harbor_space_02", "Satellite"), ("harbor_space_03", "Visitor"),
         ]),
-        AvatarGroup(id: "Elements", cutOut: false, items: [
+        AvatarGroup(id: trKey("Elements"), cutOut: false, items: [
             ("harbor_element_01", "Earth"), ("harbor_element_02", "Fire"), ("harbor_element_03", "Electric"), ("harbor_element_04", "Water"),
         ]),
-        AvatarGroup(id: "Manga", cutOut: false, items: [
+        AvatarGroup(id: trKey("Manga"), cutOut: false, items: [
             ("eboy_manga_eyes_bw_zoomed", "Manga Boy"), ("egirl_manga_eyes_bw_zoomed_distinct", "Manga Girl"),
         ]),
-        AvatarGroup(id: "Kawaii", cutOut: false, items: [
+        AvatarGroup(id: trKey("Kawaii"), cutOut: false, items: [
             ("harbor_kawaii_01", "Grumpy"), ("harbor_kawaii_02", "Shocked"), ("harbor_kawaii_03", "Thinking"), ("harbor_kawaii_04", "Kiss"),
             ("harbor_kawaii_05", "Crying"), ("harbor_kawaii_06", "Sly"), ("harbor_kawaii_07", "Grin"), ("harbor_kawaii_08", "Smile"),
             ("harbor_kawaii_10", "Wink"),
         ]),
-        AvatarGroup(id: "Cats", cutOut: false, items: [
+        AvatarGroup(id: trKey("Cats"), cutOut: false, items: [
             ("harbor_cat_01", "Flash Tabby"), ("harbor_cat_02", "Midnight Blep"), ("harbor_cat_03", "Cloud Grump"), ("harbor_cat_04", "Tiny Headset"),
         ]),
     ]
