@@ -180,7 +180,7 @@ async function session(retry) {
   return s;
 }
 
-async function send(s, answer) {
+async function send(s, answer, after) {
   busy("Sealing it for your TV…");
   try {
     const sealed = await sealAnswer(id, code, s.pub, answer);
@@ -193,10 +193,10 @@ async function send(s, answer) {
     if (r.status === 404) return ended();
     if (!r.ok) throw new Error(String(r.status));
   } catch (e) {
-    return offline(() => send(s, answer));
+    return offline(() => send(s, answer, after));
   }
   forget();
-  message("Sent to your TV", "Your TV has it now. You can close this page.");
+  message("Sent to your TV", "Your TV has it now. " + (after ? after + " " : "") + "You can close this page.");
 }
 
 function textForm(s) {
@@ -246,11 +246,41 @@ function signIn(s) {
   );
 }
 
+/** Signing the TV in to Harbor: in the app, or with the password typed here. */
+function setup(s) {
+  const user = el("input", { id: "f-user", type: "text", autocomplete: "username", autocapitalize: "off", spellcheck: false, required: true });
+  const word = el("input", { id: "f-word", type: "password", autocomplete: "current-password", required: true });
+  const form = el(
+    "form",
+    {},
+    el("label", { htmlFor: "f-user", textContent: "Username" }),
+    user,
+    el("label", { htmlFor: "f-word", textContent: "Password" }),
+    word,
+    el("button", { type: "submit", textContent: "Sign in on the TV" }),
+  );
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    // A password keeps its spaces: the apps take it as typed.
+    send(s, { kind: "password", username: user.value.trim(), password: word.value }, "If the password isn't right, your TV says so.");
+  });
+  show(
+    el("h1", { textContent: "Set up your TV" }),
+    el("p", { className: "hint", textContent: "Only go on if “" + s.request.device + "” is your TV and it shows this code." }),
+    el("p", { className: "code", textContent: code.slice(0, 4) + "-" + code.slice(4) }),
+    el("a", { className: "open", href: "harbor://tv/" + id + "." + code, textContent: "Open in Harbor" }),
+    el("p", { className: "or", textContent: "No Harbor on this phone? Sign in here." }),
+    form,
+    sealedNote(),
+  );
+}
+
 async function load() {
   busy("Getting what your TV asks for…");
   const s = await session(load);
   if (!s) return;
-  if (s.request.kind === "signin") signIn(s);
+  if (s.request.kind === "setup") setup(s);
+  else if (s.request.kind === "signin") signIn(s);
   else textForm(s);
 }
 
@@ -358,7 +388,10 @@ input { width: 100%; font: inherit; color: #f5f5f7; background: #25282d; border:
 input:focus { border-color: #9c9fa6; }
 #code { font-size: 26px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; }
 button { margin-top: 12px; width: 100%; font: inherit; font-weight: 600; color: #0b0c0e; background: #f5f5f7; border: 0; border-radius: 12px; padding: 14px; cursor: pointer; transition: transform 160ms, opacity 160ms; }
-button:active { transform: scale(0.98); opacity: 0.85; }
+.code { font-size: 26px; font-weight: 700; letter-spacing: 0.12em; text-align: center; margin: 0 0 18px; }
+.open { display: block; text-align: center; font-weight: 600; color: #0b0c0e; background: #f5f5f7; border-radius: 12px; padding: 14px; text-decoration: none; transition: transform 160ms, opacity 160ms; }
+.or { color: #9c9fa6; text-align: center; font-size: 14px; margin: 22px 0 6px; }
+.open:active, button:active { transform: scale(0.98); opacity: 0.85; }
 @media (prefers-reduced-motion: reduce) { main.in { animation-duration: 1ms; } }
 `;
 

@@ -69,6 +69,14 @@ between a Mac, an iPhone, an Android phone, a PC and a TV. The account service i
   any error. We do not write your username, your internet address or anything you sent into it.
   Failed sign-in attempts are counted for a short time to slow down guessing.
 
+**Setting up a TV from your phone.** The TV shows a code, and the phone's camera reads it. The apps use
+the camera only while that page is open; the picture is read on the phone and isn't kept or sent. What
+the phone then sends (a sign-in for the TV, and the key to your synced sign-ins if the phone has it; or
+your password, if you type it on our web page instead of in the app) is sealed on the phone so that only
+the TV showing that code can open it. Our service passes it on without being able to read it. A code works
+for ten minutes; the request, with the TV's name, is deleted once the TV has its answer, or else within
+about a day.
+
 **Public profile, status and friends (with a Harbor account).** Every Harbor account has a profile
 page, and its address is the account's username, so **a username is public**: anyone can open the
 page, and anyone signed in can find the username by searching (a private profile is found only by its

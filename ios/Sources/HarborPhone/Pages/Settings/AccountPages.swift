@@ -23,6 +23,7 @@ struct HarborPage: View {
         .animation(Motion.quick, value: app.vaultStatus)
         .task(id: app.username) { await read() }
         .refreshable { await read() }
+        .onChange(of: TvDesk.shared.finished) { Task { await read() } }
         .asks(for: $ask)
         .sheet(isPresented: $unlocks) { PadPage { KeyStep(skips: false) { unlocks = false } }.environment(app).presentationDragIndicator(.visible) }
     }
@@ -35,6 +36,7 @@ struct HarborPage: View {
             Section { WorkRow(title: tr("Turn on")) { await app.turnVaultOn() } } header: { Text(tr("Bring your sign-ins to your other devices")) } footer: {
                 Foot(tr("Harbor locks your sign-ins and keys with a key only your devices hold, so Harbor's server can't read them."))
             }
+            Section { tv }
         case .locked:
             Section {
                 Button { unlocks = true } label: { Line(tr("Approve from another device")) }
@@ -43,16 +45,20 @@ struct HarborPage: View {
                     ask = Ask(title: tr("Use your Harbor password"), text: tr("Type it once and your sign-ins follow you to your other devices. The password itself is never sent."), hint: tr("Your password"), secure: true, action: tr("Confirm")) { await app.unlockWithPassword($0) }
                 } label: { Line(tr("Use your Harbor password")) }
             } header: { Text(tr("This device needs your key")) } footer: { Foot(tr("Approve it from a device that already has your sign-ins, or use your recovery key.")) }
+            Section { tv }
         case .ready:
             let unsaved = app.extras.recoveryKeys.unsaved
             if unsaved { Section { WorkRow(title: tr("Make a new recovery key")) { await app.newRecoveryKey() } } footer: { Foot(tr(RecoveryKeys.lost)) } }
             Section {
                 WorkRow(title: tr("Sync now"), text: app.watching.standing) { await app.watching.syncNow() }.task { await app.watching.count() }
                 Button(action: add) { Line(tr("Add a device"), tr("Type the code the new device shows.")) }
+                tv
                 if !unsaved { WorkRow(title: tr("New recovery key")) { await app.newRecoveryKey() } }
             }
         }
     }
+
+    private var tv: some View { Button { TvDesk.shared.scan() } label: { Line(tr("Set up a TV"), tr("Open Harbor on your TV, then scan the code it shows.")) } }
 
     private func add() {
         let app = app

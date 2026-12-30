@@ -8,7 +8,7 @@
 // Optional switch: LOCAL_DB_DIR=<the --persist-to directory> ages a session past its ten
 // minutes to check it ends; without it that check prints SKIP.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PHONE_CRYPTO } from "../src/handover-page.ts";
@@ -381,6 +381,52 @@ const malId = d.id;
   );
   const [cs, html] = await page("/tv/oauth/anilist/callback");
   ok("AniList comes back to the phone page", cs === 200 && html.includes("anilistBack"), cs);
+}
+
+// ------------------------------------------------------------------ signing the TV in to Harbor
+{
+  const noName = await tv({ kind: "setup", title: "Set up your TV", hint: "x" });
+  [s, d] = await call("/tv/handover", noName.body);
+  ok("a TV that asks to be set up says which it is", s === 422, d);
+  const set = await tv({ kind: "setup", title: "Set up your TV", hint: "x", device: "Living room" });
+  [s, d] = await call("/tv/handover", set.body);
+  ok("a TV asks to be set up", s === 201, d);
+  const session = { kind: "session", token: "t", refresh: "r", id: "i", username: "u", vault: "" };
+  const out = await phone.sealAnswer(d.id, set.code, set.pub, session);
+  [s] = await call(`/tv/handover/${d.id}/answer`, out);
+  const [, got] = await call(`/tv/handover/${d.id}`);
+  ok(
+    "and opens the session it is given",
+    s === 200 &&
+      JSON.stringify(await tvOpens(set, d.id, got.answer)) === JSON.stringify(session),
+    got,
+  );
+  const [, html] = await page("/tv");
+  ok(
+    "the page offers the app, and the password for a phone without it",
+    html.includes('"harbor://tv/" + id + "." + code') && html.includes('kind: "password"'),
+    "",
+  );
+}
+
+// The apps check themselves against this file (android-tv and macos TvSetup tests).
+{
+  const v = JSON.parse(readFileSync(new URL("./tv-setup-vector.json", import.meta.url), "utf8"));
+  ok("the vector's ask matches its code", await phone.askMatches(v.tvPub, v.ask, v.mac, v.code), v);
+  const jwk = { kty: "EC", crv: "P-256", ...v.tvKey };
+  const privateKey = await crypto.subtle.importKey(
+    "jwk",
+    jwk,
+    { name: "ECDH", namedCurve: "P-256" },
+    false,
+    ["deriveBits"],
+  );
+  const opened = await tvOpens(
+    { pub: v.tvPub, code: v.code, pair: { privateKey } },
+    v.id,
+    v.sealed,
+  );
+  ok("the vector's answer opens", JSON.stringify(opened) === v.answer, opened);
 }
 
 // Last, because it uses up this address's allowance.

@@ -59,6 +59,11 @@ npx wrangler d1 execute harbor-service --remote --file migrations/0001_notificat
 without reading the whole table. `0002` adds `handovers`, where a TV asks a phone for text or a
 sign-in (`/tv`, `src/handover.ts`).
 
+A TV is signed in to Harbor the same way (ask `setup`). The apps answer with a session of its own from
+`POST /identity/api/session`, which needs an access token and that session's refresh secret and gives
+at most ten an hour for an account; the page answers with the username and password, sealed to the TV.
+`test/tv-setup-vector.json` is one such answer with fixed throwaway keys, for the apps' tests.
+
 A handover's code is eight characters from the same 32 as every Harbor code (40 bits), shown as
 `XXXX-XXXX`, and travels only in the address's fragment. Anyone holding a session's id can read
 its ask and the mac over it, this service included, so the mac's key starts from the code
