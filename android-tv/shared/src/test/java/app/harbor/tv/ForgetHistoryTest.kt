@@ -50,6 +50,7 @@ class ForgetHistoryTest {
     private val a = TvProfile("a", "A", null, "#888888", isPrimary = true)
     private val film = Meta(id = "tt5", type = "movie", name = "Film")
     private lateinit var model: AppModel
+    private val usual = Net.client
 
     private fun json(text: String) = Parser.parseToJsonElement(text).jsonObject
 
@@ -93,8 +94,8 @@ class ForgetHistoryTest {
     }
 
     @After fun end() {
-        Net.client = OkHttpClient.Builder().addInterceptor { throw java.io.IOException("the test is over") }.build()
         if (::model.isInitialized) runBlocking { withTimeout(10_000) { model.viewModelScope.coroutineContext.job.cancelAndJoin() } }
+        Net.client = usual
         Dispatchers.resetMain()
     }
 
