@@ -76,8 +76,9 @@ private struct SourceRows: View {
     private func row(_ s: TableSource) -> some View {
         let stream = s.source.parsed.stream
         return Button { press(s) } label: {
-            SourceRow(words: SourceWords(s, services: app.pickDebrids), note: s.id == finder.state.last ? tr("Played last") : s.id == finder.best ? tr("Best match") : nil,
-                      failed: app.failedSources.has(stream))
+            SourceLines(source: s.source.parsed, note: s.id == finder.state.last ? tr("Played last") : s.id == finder.best ? tr("Best match") : nil, failed: app.failedSources.has(stream))
+                .padding(.vertical, 5).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+                .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
         }
         .contextMenu {
             if !finder.request.download, !s.opensPage {
@@ -116,41 +117,6 @@ private struct SourceDeeds: View {
                 app.say(tr("Copied to clipboard"), "checkmark")
             }
         }
-    }
-}
-
-private struct SourceRow: View {
-    let words: SourceWords
-    let note: String?
-    let failed: Bool
-    @Environment(\.dynamicTypeSize) private var type
-
-    var body: some View {
-        // Side by side, or under each other where the text is large.
-        Group {
-            if type.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 4) { quality; facts(beside: false); mark }
-            } else {
-                HStack(alignment: .firstTextBaseline, spacing: 14) { quality.frame(minWidth: 58, alignment: .leading); facts(beside: true) }
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
-        .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
-    }
-
-    private var quality: some View { Text(words.quality).font(.headline).foregroundStyle(failed ? Theme.inkMuted : Theme.ink) }
-    @ViewBuilder private var mark: some View { if let note { Text(note).font(.footnote).foregroundStyle(Theme.inkMuted).lineLimit(1).fixedSize() } }
-
-    /// `beside`: the mark stands at the end of the first line, so the others have the whole width.
-    private func facts(beside: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if !words.picture.isEmpty {
-                HStack(alignment: .firstTextBaseline, spacing: 8) { Text(words.picture).font(.subheadline).foregroundStyle(Theme.ink.opacity(failed ? 0.6 : 0.9)); if beside { Spacer(minLength: 0); mark } }
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 8) { Text(words.origin).font(.footnote).foregroundStyle(Theme.inkMuted); if beside, words.picture.isEmpty { Spacer(minLength: 0); mark } }
-            if failed { Text(tr("Unavailable, try another.")).font(.footnote).foregroundStyle(Theme.danger) }
-        }
-        .multilineTextAlignment(.leading)
     }
 }
 

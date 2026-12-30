@@ -77,14 +77,13 @@ struct SeasonDownloadView: View {
     }
 
     private func row(_ s: ParsedStream, _ i: Int) -> some View {
-        let facts = SourceDescription.facts(s), lit = i == light.at && active
-        let line = (facts.facts + sourceNotes(s, model.extras.debrids) + [s.stream.addonName]).filter { !$0.isEmpty }.joined(separator: " · ")
+        let lit = i == light.at && active
         let taken = season.taken.contains(s)
         return Button { light.at = i; season.take(s) } label: {
             HStack(spacing: 20) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(facts.quality).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
-                    Text(line).font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1)
+                VStack(alignment: .leading, spacing: 8) {
+                    SourceMarks(source: s, drawn: model.flag("showQualityBadge"), height: 17)
+                    SourceNumbers(source: s, center: model.extras.debrids, addon: s.stream.addonName, font: 13)
                     if let words = (s.stream.title ?? s.stream.behaviorHints?.filename)?.split(separator: "\n").first {
                         Text(words).font(Typeface.caption).foregroundStyle(Theme.inkSubtle).lineLimit(1).truncationMode(.middle).padding(.top, 2)
                     }
