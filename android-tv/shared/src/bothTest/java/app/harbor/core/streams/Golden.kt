@@ -42,6 +42,9 @@ class Differences {
 }
 
 object Golden {
+    /** Android 9 has no Georgian capitals yet: Unicode got them the year it came out. */
+    fun unknown(text: String): Boolean = Character.getType(0x1C90) == Character.UNASSIGNED.toInt() && text.any { it in '\u1C90'..'\u1CBF' }
+
     /** The fixed moment the goldens were made at, and the zone: UTC. */
     val clock = StreamClock(1_797_940_800_000, 2026, TimeZone.getTimeZone("UTC"))
 

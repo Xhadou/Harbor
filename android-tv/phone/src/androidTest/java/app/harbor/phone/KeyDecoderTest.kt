@@ -65,6 +65,7 @@ class KeyDecoderTest {
 
     /** A shape the file tells as "12 by 5" is one, and not twelve dots. */
     @Test fun shape(): Unit = runBlocking {
+        assumeTrue("no decoder here", KeyDecoder.decoders(MediaFormat.MIMETYPE_VIDEO_AVC, false, 480, 200).isNotEmpty())
         val file = Whole(assets.open("shape.mkv").use { it.readBytes() }); val index = FilmIndex.read(file); val decoder = KeyDecoder(index)
         val p = decoder.picture(index.picture(0, file, 4096), true); decoder.close()
         BitmapFactory.decodeByteArray(p.jpeg, 0, p.jpeg.size).let { assertEquals(480 to 200, it.width to it.height) }

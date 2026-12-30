@@ -3,6 +3,7 @@ package app.harbor.phone
 import android.graphics.ImageFormat
 import android.media.ImageReader
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -25,11 +26,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Takes a film's pictures and drops them, as the screen would show them. */
 internal class Nowhere {
+    init { assumeTrue("Android 9's emulator has no room for a picture nobody sees, and its decoder falls over that", Build.VERSION.SDK_INT >= 29) }
     private val reader = ImageReader.newInstance(320, 180, ImageFormat.PRIVATE, 3).apply { setOnImageAvailableListener({ it.acquireLatestImage()?.close() }, Handler(Looper.getMainLooper())) }
     val surface: Surface get() = reader.surface
     fun close() = reader.close()

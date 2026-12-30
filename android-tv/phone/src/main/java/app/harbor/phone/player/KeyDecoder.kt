@@ -218,6 +218,8 @@ class KeyDecoder(private val index: FilmIndex, private val wide: Int = 480, priv
 
         /** Those that can take the film, software first. */
         fun decoders(mime: String, deep: Boolean, width: Int, height: Int): List<MediaCodecInfo> = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { i ->
+            // The new kind is only a trial on Android 9, and gives black pictures.
+            if (Build.VERSION.SDK_INT < 29 && i.name.startsWith("c2.", true)) return@filter false
             if (i.isEncoder || i.name.endsWith(".secure") || i.supportedTypes.none { it.equals(mime, true) } || (Build.VERSION.SDK_INT >= 29 && i.isAlias)) return@filter false
             val can = runCatching { i.getCapabilitiesForType(mime) }.getOrNull() ?: return@filter false
             if (can.isFeatureRequired(CodecCapabilities.FEATURE_SecurePlayback) || can.isFeatureRequired(CodecCapabilities.FEATURE_TunneledPlayback)) return@filter false

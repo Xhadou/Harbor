@@ -25,7 +25,7 @@ class RxTest {
             val re = Rx(rx["p"].string!!, rx["f"].string!!)
             val name = "/${rx["p"].string}/${rx["f"].string}"
             for ((t, want) in rx["r"].list().withIndex()) {
-                if (name in halves && texts[t].any(Char::isSurrogate) || name in sigmas && 'ς' in texts[t]) continue
+                if (name in halves && texts[t].any(Char::isSurrogate) || name in sigmas && 'ς' in texts[t] || Golden.unknown(texts[t])) continue
                 val all = re.allMatches(Hay(texts[t]))
                 val got = if (all.isEmpty()) "0" else {
                     (0 until all[0].groups).joinToString(";") { "${all[0].startOf(it)},${all[0].endOf(it)}" } + "|" +

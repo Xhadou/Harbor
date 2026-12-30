@@ -39,6 +39,7 @@ class JSSupportTest {
         val d = Differences()
         for (row in g["lowerUpper"].list()) {
             val t = row["t"].string!!
+            if (Golden.unknown(t + row["l"].string + row["u"].string)) continue
             d.check("lower($t)", JS.lowercased(t), row["l"].string)
             d.check("upper($t)", JS.uppercased(t), row["u"].string)
         }
