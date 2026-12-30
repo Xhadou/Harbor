@@ -12,6 +12,7 @@ import okhttp3.OkHttpClient
 class PhoneApp : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
+        Speech.begin(this)
         Reach.follow(this)
     }
 

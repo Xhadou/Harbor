@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.update
 
 /** A page's model: what it shows is `state`, and its work runs in the page's scope. */
 abstract class PageModel<S>(protected val scope: CoroutineScope, initial: S) {
+    /** For what the page asks on the model's behalf. */
+    val pageScope: CoroutineScope get() = scope
+
     private val flow = MutableStateFlow(initial)
     val state: StateFlow<S> = flow.asStateFlow()
     protected val now: S get() = flow.value
