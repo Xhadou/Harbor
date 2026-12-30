@@ -60,7 +60,7 @@ final class FilmLeftTests {
         m.player.hear(.returns); m.player.hear(.front)
         try await until { m.state.files > files }
         #expect(m.state.files == files + 1)
-        #expect(!m.state.paused)
+        try await until { !m.state.paused }
         m.close()
     }
 

@@ -8,17 +8,20 @@ import Testing
 struct FencedHTTPTests {
     final class Server: Sendable {
         let port: UInt16, asked = Locked<[String]>([])
-        private let fd: Int32
+        private let over = Locked(false)
         init(_ answer: @escaping @Sendable (_ path: String, _ head: String) -> Data) {
             let fd = socket(AF_INET, SOCK_STREAM, 0)
             var a = sockaddr_in(), n = socklen_t(MemoryLayout<sockaddr_in>.size)
             a.sin_family = sa_family_t(AF_INET); a.sin_addr.s_addr = inet_addr("127.0.0.1")
             withUnsafeMutablePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { _ = Darwin.bind(fd, $0, n); listen(fd, 16); _ = getsockname(fd, $0, &n) } }
             port = UInt16(bigEndian: a.sin_port)
-            self.fd = fd
-            let asked = asked
+            let asked = asked, over = over
             Thread.detachNewThread {
-                while true {
+                // Closed here alone: closed from outside, its number may be another server's by the next turn, which would then get this one's answers.
+                defer { close(fd) }
+                while !over.withLock(\.self) {
+                    var waits = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
+                    if poll(&waits, 1, 50) == 0 { continue }
                     let c = accept(fd, nil, nil)
                     if c < 0 { return }
                     var on: Int32 = 1
@@ -33,7 +36,7 @@ struct FencedHTTPTests {
                 }
             }
         }
-        deinit { close(fd) }
+        deinit { over.withLock { $0 = true } }
         var last: String { asked.withLock { $0.last ?? "" } }
         var count: Int { asked.withLock { $0.count } }
         var http: FencedHTTP { var h = FencedHTTP(fence: PluginRulesTests.files.fence); h.trial = .init(port: port); return h }
