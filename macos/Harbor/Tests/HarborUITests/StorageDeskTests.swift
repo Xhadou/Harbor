@@ -114,6 +114,19 @@ extension Households {
             #expect(there(before))
         }
 
+        /// The page is open before the marks are looked up.
+        @Test func aRowThatWasDrawnBeforeHearsOfItsMark() async throws {
+            let (app, desk, web) = try await harbor(on: house.me)
+            defer { _ = web }
+            let d = try saved("tt105", 40_000, by: house.me.syncId)
+            app.extras.downloads.take([d])
+            #expect(await app.setWatched(film("tt105"), video: nil, on: true))
+            let told = Locked(false)
+            withObservationTracking { #expect(!desk.isWatched(d)) } onChange: { told.withLock { $0 = true } }
+            await desk.look()
+            #expect(desk.isWatched(d) && told.withLock(\.self))
+        }
+
         /// Saved to be watched once more: that it was watched long ago says nothing.
         @Test func oneWatchedBeforeItWasSavedWaitsForItsNextEnd() async throws {
             let me = house.me, (app, desk, web) = try await harbor(on: me), center = app.extras.downloads

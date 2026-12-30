@@ -36,7 +36,7 @@ final class StorageDesk {
     private(set) var clearing = false
     /// The open profile's own mark on each download, once it was looked up; a show's episodes each have theirs.
     private(set) var watched: Set<String> = []
-    @ObservationIgnored private var watchedOf: String?
+    private var watchedOf: String?
     @ObservationIgnored private var shows: [String: (meta: Meta?, at: ContinuousClock.Instant)] = [:]
     @ObservationIgnored private var round: Task<Void, Never>?
     @ObservationIgnored private var sweeping = false
@@ -73,10 +73,12 @@ final class StorageDesk {
             let support = AppPaths.support, streams = [AppPaths.caches.appending(path: "engine", directoryHint: .isDirectory)] + (own.map { [$0] } ?? [])
             // On a phone they lie among the app's other things.
             let within = folder.path.hasPrefix(support.path + "/")
-            let settings = size([support]) - (within ? size([folder]) : 0) + size([URL.libraryDirectory.appending(path: "Preferences/\(AppPaths.bundleId).plist", directoryHint: .notDirectory)])
+            // Among them the app's own list of them, which stays.
+            let films = within ? size([folder]) - size(of: [folder.appending(path: "list.json", directoryHint: .notDirectory)]) : 0
+            let settings = size([support]) - films + size([URL.libraryDirectory.appending(path: "Preferences/\(AppPaths.bundleId).plist", directoryHint: .notDirectory)])
             let pictures = Int64(KeptCache.pictures.size().bytes), lists = Int64(KeptCache.lists.reduce(0) { $0 + $1.size().bytes } + URLCache.shared.currentDiskUsage), stream = size(streams)
             let parts = [
-                Part(id: .downloads, bytes: within ? max(size([folder]), size(of: saved)) : size(of: saved), goes: size(of: mine)),
+                Part(id: .downloads, bytes: max(films, size(of: saved)), goes: size(of: mine)),
                 Part(id: .streams, bytes: stream, goes: stream), Part(id: .pictures, bytes: pictures, goes: pictures), Part(id: .lists, bytes: lists, goes: lists),
                 Part(id: .settings, bytes: max(0, settings), goes: 0),
             ]
