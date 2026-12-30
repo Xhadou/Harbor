@@ -772,6 +772,7 @@ export function PlayPicker({
     continuation,
     debrids,
     isCached,
+    isKid: kidProfile !== null,
     seasonLock,
     p2pAutoConsent,
     streamMode: settings.streamMode,

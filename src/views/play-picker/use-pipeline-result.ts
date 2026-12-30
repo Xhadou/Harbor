@@ -8,12 +8,14 @@ import {
   getPickerCache,
   setPickerCache,
 } from "@/lib/picker-cache";
+import { useActiveKid } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { clearAddonStreamCache, type AddonProgress } from "@/lib/streams/addons";
 import { pluginCacheTokens } from "@/lib/streams/plugins";
 import { runPipeline, type PipelineResult } from "@/lib/streams/pipeline";
 import { buildEpisodePipelineInput } from "@/lib/streams/episode-pipeline-input";
 import { hasAnimeStreamIds, preferredAnimeImdbStreamId } from "@/lib/streams/stream-ids";
+import { withoutPages } from "@/lib/streams/web-page";
 import type { PlayEpisode } from "@/lib/view";
 import {
   pickerErrorTransport,
@@ -208,9 +210,11 @@ export function usePipelineResult({
     setRefreshNonce((n) => n + 1);
   }, [meta, episode]);
   const resolveError = pickerErrorTransport(pickerError);
+  const kid = useActiveKid() !== null;
+  const offered = useMemo(() => (kid && result ? withoutPages(result) : result), [kid, result]);
 
   return {
-    result,
+    result: offered,
     loading,
     pipelineDone,
     firstResultAt,

@@ -22,6 +22,7 @@ const RETRYABLE_ENGINE_FAILURES = new Set([
 ]);
 import { engineP2pEligible } from "@/lib/torrent/stremio-stream";
 import { hasUncachedMarker } from "@/lib/streams/cached";
+import { opensPage } from "@/lib/streams/web-page";
 import { preflightCheck } from "@/lib/streams/preflight";
 import { resolveStream, shouldPreferP2pDownload } from "@/lib/streams/resolve";
 import { resolvePlaybackRedirect } from "@/lib/streams/playback-redirect";
@@ -82,6 +83,7 @@ export function usePickHandler({
   continuation,
   debrids,
   isCached,
+  isKid,
   seasonLock,
   p2pAutoConsent,
   streamMode,
@@ -114,6 +116,8 @@ export function usePickHandler({
   continuation?: PlaybackContinuation;
   debrids: DebridStore[];
   isCached: (s: ScoredStream) => boolean;
+  /** A child isn't sent out of Harbor to a web page. */
+  isKid: boolean;
   seasonLock: boolean;
   p2pAutoConsent: boolean;
   streamMode: "both" | "addons" | "p2p";
@@ -261,7 +265,7 @@ export function usePickHandler({
         return;
       }
       if (!r.ok) {
-        if (r.code === "web-page" && r.webUrl) {
+        if (r.code === "web-page" && r.webUrl && !isKid) {
           openInAppBrowser(r.webUrl, stream.title ?? stream.name ?? meta.name);
           opened = true;
           setResolving(null);
@@ -283,7 +287,9 @@ export function usePickHandler({
           debridFailStreakRef.current = 0;
         }
         const willRetry = autoActive && autoAttemptIdx + 1 < autoCandidatesLength;
-        if (!willRetry) setResolveError(playError(r.code));
+        if (!willRetry) {
+          setResolveError(playError(r.code === "web-page" ? "external-url-only" : r.code));
+        }
         advanceAuto();
         return;
       }
@@ -527,7 +533,8 @@ export function usePickHandler({
     }
     abortResolve();
     autoPickRef.current = auto;
-    if (!stream.url && stream.externalUrl) {
+    if (isKid && opensPage(stream)) return;
+    if (!isKid && !stream.url && stream.externalUrl) {
       openUrl(stream.externalUrl);
       return;
     }

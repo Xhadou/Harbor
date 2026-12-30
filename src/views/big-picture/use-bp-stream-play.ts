@@ -176,6 +176,7 @@ export function useBpStreamPlay(params: {
       resume,
       debrids: s.debrids,
       isCached: s.isCached,
+      isKid: kid !== null,
       seasonLock,
       p2pAutoConsent,
       streamMode: settings.streamMode,
