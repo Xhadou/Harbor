@@ -339,7 +339,7 @@ object DownloadWords {
     /** Written from the right, a size keeps its unit and a time its place only when each part stands for itself. */
     fun joined(parts: List<String?>, mirrored: Boolean = app.harbor.core.base.Words.rightToLeft): String {
         val said = parts.filterNotNull().filter { it.isNotBlank() }
-        return if (mirrored) "\u200F" + said.joinToString(" · ") { "\u2068$it\u2069" } else said.joinToString(" · ")
+        return if (mirrored && said.isNotEmpty()) "\u200F" + said.joinToString(" · ") { "\u2068$it\u2069" } else said.joinToString(" · ")
     }
 
     /** `waits`: nothing comes for now, and why is said over all of them. `silent`: its source doesn't answer. `resume`: the time to resume from, as the app writes one. */

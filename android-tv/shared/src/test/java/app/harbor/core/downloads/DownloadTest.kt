@@ -242,4 +242,12 @@ class DownloadTest {
         assertEquals("Queued 2 of 3 episodes.", saving.shown.value.note)
         assertTrue(!saving.shown.value.each)
     }
+
+    @Test
+    fun `nothing said of a download is nothing at all, from the right too`() {
+        assertEquals("", DownloadWords.joined(listOf(null, " "), mirrored = true))
+        assertEquals("", DownloadWords.joined(emptyList(), mirrored = false))
+        assertEquals("a · b", DownloadWords.joined(listOf("a", null, "b"), mirrored = false))
+        assertEquals("\u200F\u2068a\u2069 · \u2068b\u2069", DownloadWords.joined(listOf("a", "b"), mirrored = true))
+    }
 }
