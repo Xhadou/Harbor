@@ -485,8 +485,8 @@ export function watchlistProviderWrites(input: WatchlistInput, on: boolean): Pro
             assertCurrent();
             if (readActiveStremioAuthKey() !== authKey) throw new Error("Stremio account changed.");
             if (on) {
-              await saveStremioBookmark(authKey, id, input, true);
-              noteSavedToCloud(input.id, id);
+              if (await saveStremioBookmark(authKey, id, input, true))
+                noteSavedToCloud(input.id, id);
             } else await removeStremioBookmark(authKey, id, true);
           });
       },
