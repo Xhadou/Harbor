@@ -29,6 +29,7 @@ mod proc_guard;
 mod proc_mem;
 mod secret_vault;
 mod settings_store;
+mod storage;
 mod stream_proxy;
 mod streams;
 mod stremio_auth;
@@ -37,6 +38,7 @@ mod temp_prune;
 mod thumb_cache;
 mod torrent_engine;
 mod transcode;
+mod usage;
 mod web_server;
 
 // Desktop-only. Each of these either drives a window, drives a tray or menu,
@@ -759,6 +761,10 @@ pub fn run() {
             dvr::dvr_list,
             dvr::dvr_default_dir,
             dvr::dvr_reveal,
+            usage::usage_take,
+            storage::storage_sizes,
+            storage::usage_read,
+            storage::usage_write,
             http_fetch::harbor_fetch,
             http_fetch::clear_thumb_cache,
             http_fetch::thumb_cache_size,

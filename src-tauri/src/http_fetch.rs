@@ -364,6 +364,8 @@ fn apply_redirect_method(
 pub(crate) fn http_client_builder() -> reqwest::ClientBuilder {
     reqwest::Client::builder()
         .no_proxy()
+        // Unpacked in `unpack`: the size that came over the wire is counted.
+        .no_gzip()
         .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(30))
         .connect_timeout(Duration::from_secs(10))
@@ -422,6 +424,38 @@ pub struct HarborFetchResponse {
     pub content_type: Option<String>,
     pub headers: HashMap<String, String>,
     pub url: Option<String>,
+}
+
+async fn read_whole(
+    mut response: reqwest::Response,
+    packed: bool,
+    used: &crate::usage::Meter,
+) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+        used.got(chunk.len());
+        bytes.extend_from_slice(&chunk);
+    }
+    if packed {
+        return unpack(bytes, u64::MAX - 1).map_err(|e| e.to_string());
+    }
+    Ok(bytes)
+}
+
+fn unpack(bytes: Vec<u8>, limit: u64) -> std::io::Result<Vec<u8>> {
+    use std::io::Read;
+    // An answer without a body may still say that it is packed.
+    if bytes.is_empty() {
+        return Ok(bytes);
+    }
+    let mut whole = Vec::with_capacity(bytes.len() * 4);
+    flate2::read::MultiGzDecoder::new(&bytes[..])
+        .take(limit + 1)
+        .read_to_end(&mut whole)?;
+    if whole.len() as u64 > limit {
+        return Err(std::io::ErrorKind::FileTooLarge.into());
+    }
+    Ok(whole)
 }
 
 fn cached_image_response(
@@ -605,6 +639,11 @@ async fn harbor_fetch_inner(
     if !has_accept_language {
         headers.push(("Accept-Language".to_string(), "en-US,en;q=0.9".to_string()));
     }
+    if !headers.iter().any(|(name, _)| {
+        name.eq_ignore_ascii_case("accept-encoding") || name.eq_ignore_ascii_case("range")
+    }) {
+        headers.push(("Accept-Encoding".to_string(), "gzip".to_string()));
+    }
 
     let cache_image = args.cache_image.unwrap_or(false)
         && method == "GET"
@@ -677,7 +716,7 @@ async fn harbor_fetch_inner(
     };
     let mut redirect_count = 0usize;
 
-    let mut res = loop {
+    let (mut res, used) = loop {
         let pinned_client = if public_network_only {
             Some(public_http_client(&current_url).await?)
         } else {
@@ -706,6 +745,12 @@ async fn harbor_fetch_inner(
         if let Some(b) = &body {
             req = req.body(b.clone());
         }
+        let used = crate::usage::meter(crate::usage::Kind::Other, current_url.as_str());
+        used.gave(
+            current_url.as_str().len()
+                + headers.iter().map(|(k, v)| k.len() + v.len() + 4).sum::<usize>()
+                + body.as_ref().map_or(0, Vec::len),
+        );
 
         let resp = match req.send().await {
             Ok(resp) => resp,
@@ -724,9 +769,10 @@ async fn harbor_fetch_inner(
                 });
             }
         };
+        used.head(&resp);
         let status = resp.status();
         if !follow_redirects || !is_followable_redirect(status) {
-            break resp;
+            break (resp, used);
         }
         let location = resp
             .headers()
@@ -734,7 +780,7 @@ async fn harbor_fetch_inner(
             .and_then(|v| v.to_str().ok())
             .map(|s| s.to_string());
         let Some(location) = location else {
-            break resp;
+            break (resp, used);
         };
 
         redirect_count += 1;
@@ -797,6 +843,13 @@ async fn harbor_fetch_inner(
         .and_then(|v| v.to_str().ok())
         .map(|s| s.to_string());
     let mut response_headers = collect_headers(res.headers());
+    let packed = response_headers
+        .get("content-encoding")
+        .is_some_and(|value| value.trim().eq_ignore_ascii_case("gzip"));
+    if packed {
+        response_headers.remove("content-encoding");
+        response_headers.remove("content-length");
+    }
     if status == 304 {
         if let Some(mut hit) = cached_image.take() {
             if args
@@ -898,6 +951,7 @@ async fn harbor_fetch_inner(
         loop {
             match res.chunk().await {
                 Ok(Some(chunk)) => {
+                    used.got(chunk.len());
                     if (bytes.len() as u64).saturating_add(chunk.len() as u64) > max_bytes {
                         if let Some(hit) = cached_image.as_ref() {
                             if !hit.fresh {
@@ -923,13 +977,22 @@ async fn harbor_fetch_inner(
                 }
             }
         }
+        if packed {
+            bytes = unpack(bytes, max_bytes).map_err(|error| {
+                if error.kind() == std::io::ErrorKind::FileTooLarge {
+                    "response size limit exceeded".to_string()
+                } else {
+                    format!("read: {error}")
+                }
+            })?;
+        }
         if args.response_type.as_deref() == Some("base64") {
             thumb_or_base64(&app, &args.url, args.thumb_width_px, &bytes, persistence).await
         } else {
             String::from_utf8_lossy(&bytes).into_owned()
         }
     } else if args.response_type.as_deref() == Some("base64") {
-        match res.bytes().await {
+        match read_whole(res, packed, &used).await {
             Ok(bytes) => {
                 thumb_or_base64(&app, &args.url, args.thumb_width_px, &bytes, persistence).await
             }
@@ -943,7 +1006,25 @@ async fn harbor_fetch_inner(
             }
         }
     } else {
-        res.text().await.unwrap_or_default()
+        match read_whole(res, packed, &used).await {
+            // The names of the letters are the response's own (`charset`).
+            Ok(bytes) => {
+                let mut whole = axum::http::Response::new(bytes);
+                if let Some(value) = content_type
+                    .as_deref()
+                    .and_then(|kind| axum::http::HeaderValue::from_str(kind).ok())
+                {
+                    whole
+                        .headers_mut()
+                        .insert(reqwest::header::CONTENT_TYPE, value);
+                }
+                reqwest::Response::from(whole)
+                    .text()
+                    .await
+                    .unwrap_or_default()
+            }
+            Err(_) => String::new(),
+        }
     };
 
     if (200..300).contains(&status)
@@ -1219,6 +1300,55 @@ mod tests {
             cached_image_response("https://example.com/a.png", Some(2), &image, "stale", 300)
                 .is_err()
         );
+    }
+
+    #[tokio::test]
+    #[allow(clippy::await_holding_lock)]
+    async fn an_answer_counts_as_it_came_packed_or_cut_off() {
+        use crate::usage::{meter, tests as usage, Kind};
+        use std::io::Write;
+        let _turn = usage::TURN.lock().unwrap_or_else(|e| e.into_inner());
+        crate::usage::take();
+        let text = "the same line again\n".repeat(5000);
+        let mut packer = flate2::write::GzEncoder::new(Vec::new(), Default::default());
+        packer.write_all(text.as_bytes()).unwrap();
+        let packed = packer.finish().unwrap();
+        let get = |length: usize, body: Vec<u8>, encoding: &'static str| async move {
+            let head = format!("HTTP/1.1 200 OK\r\nContent-Length: {length}\r\n{encoding}\r\n");
+            let url = usage::answers([head.into_bytes(), body].concat());
+            let response = super::http_client_builder()
+                .build()
+                .unwrap()
+                .get(&url)
+                .send()
+                .await
+                .unwrap();
+            let used = meter(Kind::Other, &url);
+            super::read_whole(response, !encoding.is_empty(), &used).await
+        };
+
+        let whole = get(packed.len(), packed.clone(), "Content-Encoding: gzip\r\n").await;
+        assert_eq!(whole.unwrap(), text.as_bytes());
+        assert_eq!(usage::received(Kind::Other, None), packed.len() as u64);
+
+        // The server hung up half way: nothing to show for it, and it did come.
+        assert!(get(9000, vec![7; 4000], "").await.is_err());
+        assert_eq!(usage::received(Kind::Other, None), 4000);
+    }
+
+    #[test]
+    fn unpacking_stops_at_the_size_limit() {
+        use std::io::Write;
+        let mut packer = flate2::write::GzEncoder::new(Vec::new(), Default::default());
+        packer.write_all(&[0; 100_000]).unwrap();
+        let packed = packer.finish().unwrap();
+        assert_eq!(super::unpack(packed.clone(), 100_000).unwrap().len(), 100_000);
+        assert_eq!(
+            super::unpack(packed, 99_999).unwrap_err().kind(),
+            std::io::ErrorKind::FileTooLarge
+        );
+        assert!(super::unpack(Vec::new(), 10).unwrap().is_empty());
+        assert!(super::unpack(b"not packed".to_vec(), 100).is_err());
     }
 
     #[test]

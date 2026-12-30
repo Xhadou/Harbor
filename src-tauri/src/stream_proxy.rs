@@ -35,6 +35,7 @@ struct Session {
     last_used: Instant,
     /// Held by each response still sending this session's data; a stream played for hours is never dropped.
     streaming: Arc<()>,
+    usage: crate::usage::Kind,
 }
 
 #[derive(Clone)]
@@ -87,6 +88,9 @@ pub struct RegisterArgs {
     pub burn_sub_path: Option<String>,
     #[serde(default)]
     pub burn_sub_style: Option<String>,
+    /// What its data is counted as.
+    #[serde(default)]
+    pub usage: crate::usage::Kind,
 }
 
 impl ProxyState {
@@ -160,6 +164,7 @@ impl ProxyState {
                     prebuffer: None,
                     last_used: Instant::now(),
                     streaming: Default::default(),
+                    usage: args.usage,
                 };
                 self.sessions.write().await.insert(id.clone(), session);
                 let qs = query.map(|q| format!("?{}", q)).unwrap_or_default();
@@ -179,6 +184,7 @@ impl ProxyState {
                         args.url.clone(),
                         args.headers.clone(),
                         bytes,
+                        args.usage,
                     )
                 })
         } else {
@@ -195,6 +201,7 @@ impl ProxyState {
             prebuffer,
             last_used: Instant::now(),
             streaming: Default::default(),
+            usage: args.usage,
         };
         self.sessions.write().await.insert(id.clone(), session);
         let suffix = if args.transcode { ".ts" } else { "" };
@@ -262,6 +269,7 @@ impl ProxyState {
                 prebuffer: None,
                 last_used: Instant::now(),
                 streaming: Default::default(),
+                usage: args.usage,
             };
             self.sessions.write().await.insert(id.clone(), session);
             let qs = query.map(|q| format!("?{}", q)).unwrap_or_default();
@@ -282,6 +290,7 @@ impl ProxyState {
             prebuffer: None,
             last_used: Instant::now(),
             streaming: Default::default(),
+            usage: args.usage,
         };
         self.sessions.write().await.insert(id.clone(), session);
         let suffix = if args.transcode { ".ts" } else { "" };
@@ -556,11 +565,12 @@ fn start_prebuffer(
     url: String,
     headers: HashMap<String, String>,
     requested_bytes: usize,
+    usage: crate::usage::Kind,
 ) -> watch::Receiver<PrebufferState> {
     let (tx, rx) = watch::channel(PrebufferState::Loading);
     let byte_limit = requested_bytes.clamp(PREBUFFER_MIN_BYTES, PREBUFFER_MAX_BYTES);
     tokio::spawn(async move {
-        let state = match fetch_prebuffer_prefix(client, &url, &headers, byte_limit).await {
+        let state = match fetch_prebuffer_prefix(client, &url, &headers, byte_limit, usage).await {
             Ok(prefix) => {
                 eprintln!(
                     "[harbor::proxy] playback prefix ready bytes={} total={}",
@@ -584,6 +594,7 @@ async fn fetch_prebuffer_prefix(
     url: &str,
     headers: &HashMap<String, String>,
     byte_limit: usize,
+    usage: crate::usage::Kind,
 ) -> Result<PreparedPrefix, &'static str> {
     let mut req = client
         .get(url)
@@ -596,6 +607,8 @@ async fn fetch_prebuffer_prefix(
         req = req.header(key, value);
     }
     let upstream = crate::http_redirect::send_get(&client, req, url).await?;
+    let used = crate::usage::meter(usage, upstream.url().as_str());
+    used.head(&upstream);
     let status = upstream.status();
     if status != StatusCode::PARTIAL_CONTENT {
         return Err("range");
@@ -630,6 +643,7 @@ async fn fetch_prebuffer_prefix(
             break;
         };
         let chunk = chunk.map_err(|_| "body")?;
+        used.got(chunk.len());
         let remaining = byte_limit - bytes.len();
         bytes.extend_from_slice(&chunk[..chunk.len().min(remaining)]);
     }
@@ -741,6 +755,7 @@ async fn handle_stream(
             session.burn_sub.as_ref(),
         )
         .await;
+        let response = count_remux(&session, response);
         return hold_while_streaming(&session, response);
     }
 
@@ -752,6 +767,23 @@ async fn handle_stream(
     let response = forward_upstream(&state, &session, &session.url, &headers, false).await;
     let response = manifest_route(&state, &session, &id, response).await;
     hold_while_streaming(&session, response)
+}
+
+/// ffmpeg reads a trailer itself and says nothing of how much. It only wraps the picture anew,
+/// so what it passes on is what came, give or take the sound. A conversion that makes a new
+/// picture says nothing about its source and isn't counted.
+fn count_remux(session: &Session, response: Response) -> Response {
+    if !session.profile.fragmented_mp4 {
+        return response;
+    }
+    let used = crate::usage::meter(session.usage, &session.url);
+    let (head, body) = response.into_parts();
+    let body = body.into_data_stream().inspect(move |chunk| {
+        if let Ok(chunk) = chunk {
+            used.got(chunk.len());
+        }
+    });
+    Response::from_parts(head, Body::from_stream(body))
 }
 
 async fn handle_playlist(
@@ -826,6 +858,8 @@ async fn forward_upstream(
         }
     };
 
+    let used = crate::usage::meter(session.usage, upstream.url().as_str());
+    used.head(&upstream);
     let status =
         StatusCode::from_u16(upstream.status().as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
     let upstream_ct = upstream
@@ -932,6 +966,7 @@ async fn forward_upstream(
                 return (StatusCode::BAD_GATEWAY, format!("body read: {}", e)).into_response();
             }
         };
+        used.got(original.len());
         let rewritten = inject_hls_codecs(std::str::from_utf8(&original).unwrap_or(""));
         let bytes = rewritten.into_bytes();
         response_headers.remove("content-length");
@@ -948,7 +983,11 @@ async fn forward_upstream(
         });
     }
 
-    let stream = upstream.bytes_stream();
+    let stream = upstream.bytes_stream().inspect(move |chunk| {
+        if let Ok(chunk) = chunk {
+            used.got(chunk.len());
+        }
+    });
     let body = Body::from_stream(stream);
     let mut resp = Response::builder().status(status);
     if let Some(h) = resp.headers_mut() {
@@ -1017,6 +1056,28 @@ mod tests {
             Some("https://media.example/audio.m3u8")
         );
         assert!(args.transcode);
+    }
+
+    #[tokio::test]
+    #[allow(clippy::await_holding_lock)]
+    async fn what_is_fetched_ahead_counts_as_what_it_is_for() {
+        use crate::usage::{tests as usage, Kind};
+        let _turn = usage::TURN.lock().unwrap_or_else(|e| e.into_inner());
+        crate::usage::take();
+        let mut answer = b"HTTP/1.1 206 Partial Content\r\nContent-Range: bytes 0-49999/900000\r\nContent-Length: 50000\r\n\r\n".to_vec();
+        answer.extend(vec![7; 50_000]);
+        let url = usage::answers(answer);
+        let prefix = fetch_prebuffer_prefix(
+            reqwest::Client::new(),
+            &url,
+            &HashMap::new(),
+            50_000,
+            Kind::Live,
+        )
+        .await;
+        assert_eq!(prefix.map(|p| p.bytes.len()), Ok(50_000));
+        let came = usage::received(Kind::Live, None);
+        assert!((50_000..50_200).contains(&came), "{came}");
     }
 
     #[test]

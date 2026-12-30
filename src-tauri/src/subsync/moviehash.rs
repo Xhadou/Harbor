@@ -118,6 +118,8 @@ async fn http_hash(
         return Err("short head".into());
     }
 
+    crate::usage::meter(crate::usage::Kind::Film, url).got(head.len());
+
     let tail_range = format!("bytes={}-{}", size - CHUNK, size - 1);
     let tail_resp = range_get(&client, url, headers, &tail_range).await?;
     if tail_resp.status() != reqwest::StatusCode::PARTIAL_CONTENT {
@@ -127,6 +129,7 @@ async fn http_hash(
         .bytes()
         .await
         .map_err(|e| format!("tail body: {}", e))?;
+    crate::usage::meter(crate::usage::Kind::Film, url).got(tail.len());
     if tail.len() < CHUNK as usize {
         return Err("short tail".into());
     }

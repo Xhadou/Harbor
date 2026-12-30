@@ -1153,6 +1153,7 @@ async fn spawn_shadow(
 
     let (writer_tx, writer_rx) = mpsc::channel::<Value>(64);
     let seek_notify = Arc::new(Notify::new());
+    count_reading(url.to_string(), writer_tx.downgrade(), pending.clone());
     spawn_ipc(pipe.clone(), writer_rx, pending, seek_notify.clone());
 
     Ok(Shadow {
@@ -1163,6 +1164,28 @@ async fn spawn_shadow(
         seek_notify,
         filter_ready: Arc::new(OnceCell::new()),
     })
+}
+
+/// The timeline's pictures are read from the film's own address.
+fn count_reading(url: String, writer_tx: mpsc::WeakSender<Value>, pending: Pending) {
+    if !crate::usage::counts(&url) {
+        return;
+    }
+    tokio::spawn(async move {
+        let mut reading = crate::usage::Reading::default();
+        loop {
+            tokio::time::sleep(Duration::from_millis(1000)).await;
+            // Gone together with its mpv.
+            let Some(writer_tx) = writer_tx.upgrade() else {
+                return;
+            };
+            let speed = ipc_request(&writer_tx, &pending, 1, json!(["get_property", "cache-speed"]))
+                .await
+                .ok()
+                .and_then(|value| value.as_i64());
+            reading.tick(|| Some((url.clone(), speed.unwrap_or(0))));
+        }
+    });
 }
 
 fn handle_line(line: &str, pending: &Pending, seek_notify: &Arc<Notify>) {

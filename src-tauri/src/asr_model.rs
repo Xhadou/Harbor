@@ -122,6 +122,7 @@ pub async fn asr_model_download(app: tauri::AppHandle) -> Result<String, String>
                     if !resp.status().is_success() {
                         return Err(format!("model host returned HTTP {}", resp.status()));
                     }
+                    let used = crate::usage::meter(crate::usage::Kind::Other, source);
                     let total = resp.content_length().unwrap_or(0);
                     if total > MAX_MODEL_BYTES {
                         return Err("model download exceeds the size limit".into());
@@ -135,6 +136,7 @@ pub async fn asr_model_download(app: tauri::AppHandle) -> Result<String, String>
                     let mut stream = resp.bytes_stream();
                     while let Some(chunk) = stream.next().await {
                         let chunk = chunk.map_err(|e| format!("read model download: {e}"))?;
+                        used.got(chunk.len());
                         received = received.saturating_add(chunk.len() as u64);
                         if received > MAX_MODEL_BYTES {
                             return Err("model download exceeds the size limit".into());

@@ -703,6 +703,7 @@ async fn load_now(proxy_state: &ProxyState, request: LoadRequest) -> Result<(), 
             start_time_sec,
             burn_sub_path,
             burn_sub_style,
+            usage: Default::default(),
         })
         .await;
     eprintln!("[harbor::cast] proxied stream ready");

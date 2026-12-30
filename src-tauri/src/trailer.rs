@@ -584,6 +584,8 @@ async fn verify_media_url(
     // media GET, not HEAD, before publishing a source to the video element.
     let mut response = request.header(reqwest::header::RANGE, "bytes=0-")
         .send().await.map_err(|_| "YouTube playback verification failed".to_string())?;
+    let used = crate::usage::meter(crate::usage::Kind::Trailer, url);
+    used.head(&response);
     if !response.status().is_success() {
         return Err(format!("YouTube rejected playback: {}", response.status()));
     }
@@ -594,7 +596,10 @@ async fn verify_media_url(
         return Err("YouTube returned a non-media response".to_string());
     }
     match response.chunk().await {
-        Ok(Some(bytes)) if !bytes.is_empty() => Ok(()),
+        Ok(Some(bytes)) if !bytes.is_empty() => {
+            used.got(bytes.len());
+            Ok(())
+        }
         _ => Err("YouTube returned no media bytes".to_string()),
     }
 }
@@ -695,6 +700,7 @@ pub async fn fetch_trailer(
 
     let file_meta = std::fs::metadata(&file_path).map_err(|e| format!("file check: {}", e))?;
     let size_bytes = file_meta.len();
+    crate::usage::meter(crate::usage::Kind::Trailer, &url).got(size_bytes as usize);
 
     if size_bytes < 1024 {
         let _ = std::fs::remove_file(&file_path);
