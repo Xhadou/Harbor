@@ -13,6 +13,7 @@ import app.harbor.phone.base.settingsNow
 import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.player.PlaybackRequest
 import app.harbor.tv.AddonManager
+import app.harbor.tv.DirectoryAddon
 import app.harbor.tv.Meta
 import app.harbor.tv.Stremio
 import java.net.URLEncoder
@@ -65,6 +66,8 @@ class AppSourceHost(private val mine: ProfileParts) : SourceHost() {
         val gives = Addon.of(found)?.givesStreams == true
         return Added(true, if (gives) null else tr("{name} was added, but it does not find streams. Add one that does.", "name" to AddonManager.nameOf(found)))
     }
+
+    override suspend fun offers(): List<DirectoryAddon> = model.addonDirectory.sources(model.addonDesk.all.mapNotNull(AddonManager::idOf).toSet())
 
     override var playing: String?
         get() = PhoneDownloads.get(all.context).playing

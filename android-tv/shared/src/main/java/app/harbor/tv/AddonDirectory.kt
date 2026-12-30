@@ -14,6 +14,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.URLEncoder
@@ -65,6 +66,10 @@ class DirectoryAddon private constructor(
                 m?.addonStrings("types").orEmpty().any { ADULT.containsMatchIn(it) } ||
                 ADULT.containsMatchIn(name) || AddonManager.isAdult(descriptor)
         }
+
+    /** It says that it finds streams of films or shows. */
+    val findsSources: Boolean
+        get() = Stremio.addonOf(descriptor)?.resources.orEmpty().any { r -> r.name == "stream" && r.types.orEmpty().any { it == "movie" || it == "series" } }
 
     fun says(words: String): Boolean {
         val w = words.lowercase()
@@ -150,6 +155,35 @@ class AddonDirectory(
         val ids = found.mapNotNull { it.manifestId }.toSet()
         val rest = stremios().filter { allowed(it) && (it.manifestId ?: "") !in ids && (search.isEmpty() || it.says(search)) }
         return Page(found.filter { allowed(it) } + rest, false)
+    }
+
+    /**
+     * The best-starred ones something can be watched from, for a profile that has none: without [have], by the addons'
+     * own ids. Empty when there is nothing to offer, or nobody to ask.
+     */
+    suspend fun sources(have: Set<String>, most: Int = 6): List<DirectoryAddon> {
+        val found = LinkedHashMap<String, DirectoryAddon>()
+        for (page in 1..3) {
+            val p = list(Order.Top, page)
+            for (a in p.addons) {
+                val id = a.manifestId ?: continue
+                if (id !in have && a.findsSources && !a.isAdult) found.putIfAbsent(id, a)
+            }
+            if (found.size >= most || !p.more || !p.reached) break
+        }
+        return found.values.take(most)
+    }
+
+    /**
+     * Where the options of an installed addon are set. Its own address can hold a key and is not for others to see, so
+     * the way to the page is taken from the directory's, where that has the addon at the same place.
+     */
+    suspend fun optionsPage(installed: JsonObject): String {
+        val url = AddonManager.urlOf(installed).orEmpty()
+        val host = url.toHttpUrlOrNull()?.host
+        val listed = list(Order.Top, limit = 20, search = AddonManager.nameOf(installed), adult = true).addons
+            .firstOrNull { it.manifestId == AddonManager.idOf(installed) && host != null && it.url.toHttpUrlOrNull()?.host == host }
+        return listed?.let { AddonManager.optionsPage(it.url) } ?: AddonManager.configurePage(url)
     }
 
     suspend fun rising(adult: Boolean = false): List<DirectoryAddon> =

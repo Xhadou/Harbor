@@ -484,7 +484,7 @@ private fun subtitlesIn(list: JsonElement?, addon: String): List<AddonSubtitle> 
  */
 data class Catalog(val type: String, val id: String, val name: String, val genres: List<String>, val browsable: Boolean, val searchable: Boolean = false)
 
-data class Addon(val base: String, val name: String, private val resources: List<Resource>, val catalogs: List<Catalog> = emptyList()) {
+data class Addon(val base: String, val name: String, internal val resources: List<Resource>, val catalogs: List<Catalog> = emptyList()) {
     data class Resource(val name: String, val types: List<String>?, val prefixes: List<String>?)
 
     fun has(resource: String): Boolean = resources.any { it.name == resource }

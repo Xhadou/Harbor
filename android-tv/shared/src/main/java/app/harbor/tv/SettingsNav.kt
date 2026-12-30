@@ -50,6 +50,13 @@ class SettingsNav {
         inPage = true; lastReturn = on
     }
 
+    /** Straight to a page from elsewhere in the app; [path] is what lies between, each opened from the row of its title. */
+    fun goTo(t: SettingsTopic, vararg path: SettingsStep) {
+        topic = t
+        steps.clear(); openers.clear()
+        path.forEach { open(it, from = it.title) }
+    }
+
     /** Up one layer: a page to the one under it, the topic's page to the topics. False at the topics. */
     fun up(): Boolean {
         if (steps.isNotEmpty()) {

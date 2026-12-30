@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 
 /** Addons & sources: where titles and sources come from, and which sources come first. */
@@ -135,11 +136,22 @@ private fun AddonPage(addons: AddonCollection, url: String, nav: SettingsNav) {
 }
 
 /** Text for an addon's options: where to set them, and the address that comes back. */
-private fun optionsAsk(title: String, hint: String, url: String) = TextAsk(
+internal fun optionsAsk(title: String, hint: String, page: String) = TextAsk(
     title = title, hint = hint,
     fields = listOf(AskField("url", "The address it gives you")),
     // The phone page shows the address at the end of this line as a link.
-    help = "Its options page: ${AddonManager.configurePage(url)}",
+    help = "Its options page: $page",
+)
+
+/** For one that isn't installed: its address, as others hand it out, holds nobody's key. */
+internal fun firstOptionsAsk(name: String, hint: String, url: String) =
+    optionsAsk("Set up $name", hint, AddonManager.optionsPage(url) ?: AddonManager.configurePage(url))
+
+/** For any addon, by its address. */
+internal fun addressAsk() = TextAsk(
+    "Add by address",
+    "An addon's address ends in manifest.json, or starts with stremio://. Addons like Torrentio carry their options, and any debrid key, in it.",
+    listOf(AskField("url", "Address")),
 )
 
 @Composable
@@ -147,12 +159,21 @@ private fun ConfigurePage(model: AppModel, url: String, nav: SettingsNav) {
     val addons = model.addonCollection
     val a = addons.all?.firstOrNull { AddonManager.urlOf(it) == url } ?: return GonePage(nav)
     val name = AddonManager.nameOf(a)
-    val ask = remember(url) {
-        optionsAsk("Set up $name", "Open its options page on your phone, choose them, then send the address it gives you. $name stays in its place.", url)
-    }
-    AskPage(model, ask) { answer ->
-        addons.reconfigure(url, answer["url"].orEmpty())
-        nav.up()
+    // Where that page is takes the directory a moment to say.
+    var page by remember(url) { mutableStateOf<String?>(null) }
+    LaunchedEffect(url) { page = withTimeoutOrNull(4_000) { model.addonDirectory.optionsPage(a) } ?: AddonManager.configurePage(url) }
+    SoftSwap(page) { at ->
+        if (at == null) Column { Waiting("Finding its options page…"); HandFocus(WAIT) }
+        else Column {
+            val ask = remember(at) {
+                optionsAsk("Set up $name", "Open its options page on your phone, choose them, then send the address it gives you. $name stays in its place.", at)
+            }
+            HandFocus("field:url")
+            AskPage(model, ask) { answer ->
+                addons.reconfigure(url, answer["url"].orEmpty())
+                nav.up()
+            }
+        }
     }
 }
 
@@ -226,7 +247,7 @@ private fun SetupPage(model: AppModel, url: String, nav: SettingsNav) {
     val addons = model.addonCollection
     val entry = (addons.catalog as? CatalogResult.Loaded)?.addons?.firstOrNull { it.transportUrl == url } ?: return GonePage(nav)
     val ask = remember(url) {
-        optionsAsk("Set up ${entry.name}", "${entry.name} needs its options chosen first. Open its options page on your phone, choose them, then send the address it gives you.", url)
+        firstOptionsAsk(entry.name, "${entry.name} needs its options chosen first. Open its options page on your phone, choose them, then send the address it gives you.", url)
     }
     AskPage(model, ask) { answer ->
         addons.install(answer["url"].orEmpty())
@@ -236,13 +257,7 @@ private fun SetupPage(model: AppModel, url: String, nav: SettingsNav) {
 
 @Composable
 private fun ByAddressPage(model: AppModel, nav: SettingsNav) {
-    val ask = remember {
-        TextAsk(
-            "Add by address",
-            "An addon's address ends in manifest.json, or starts with stremio://. Addons like Torrentio carry their options, and any debrid key, in it.",
-            listOf(AskField("url", "Address")),
-        )
-    }
+    val ask = remember { addressAsk() }
     AskPage(model, ask) { answer ->
         model.addonCollection.install(answer["url"].orEmpty())
         nav.up()

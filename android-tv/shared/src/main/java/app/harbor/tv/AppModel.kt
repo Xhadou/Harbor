@@ -50,6 +50,8 @@ sealed interface Screen {
     data object Licences : Screen
     /** Connecting Trakt or Simkl: a code to type on another device. */
     data class Link(val tracker: Tracker) : Screen
+    /** Adding a source from a title that has none: the options of the addon at [url], or null for any addon's link. */
+    data class AddSource(val url: String?, val name: String) : Screen
     /** A TMDB collection: a saga's films. */
     data class Collection(val id: Long, val name: String, val poster: String?) : Screen
     /** A playback, and the source it came from, so the next episode can keep to the same release. */
@@ -451,6 +453,32 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     private var addons: List<Addon> = emptyList()
+        set(value) { field = value; sourceless = value.none { it.has("stream") } }
+    private var sourceless by mutableStateOf(true)
+    /** The profile's addons are read, and none of them finds streams: Play has nobody to ask. */
+    val nobodyToAsk: Boolean get() = sourceless && addonsOf != null
+    /** Whether the profile may do something about that: a child may not, nor one that takes the primary's addons as they are. */
+    val mayAddSources: Boolean get() = active != null && !kid && accountEdits.topicShown(SettingsTopic.Addons)
+
+    /** Does [then], which changes what Settings holds, from elsewhere in the app: behind the same PIN, where it asks for one. */
+    fun pastSettingsLock(then: () -> Unit) {
+        val me = active
+        if (locked && me != null) push(Screen.Pin(me, PinAsk.Own { unlockedFor = me.syncId; then() })) else then()
+    }
+
+    /** To the catalogue of addons in Settings, from a title's sources. */
+    fun browseAddons() = pastSettingsLock {
+        streams = null
+        streamsFor = null
+        settingsNav.goTo(SettingsTopic.Addons, SettingsStep("add", "Add an addon"), SettingsStep("catalogue", "Stremio's catalogue"))
+        // The focus starts on the page's first row, or the one that waits for it.
+        val first = (addonCollection.catalog as? CatalogResult.Loaded)?.addons?.firstOrNull()
+        returnTo[Place.Settings] = "${settingsNav.pageId()}|${first?.let { "cat:${it.transportUrl}" } ?: "wait"}"
+        stack.clear()
+        stack.add(Screen.Home)
+        go(Place.Settings)
+    }
+
     /** The shelf [addons] were read from ([AddonShelf.id]); null until this profile's are read. */
     private var addonsOf by mutableStateOf<String?>(null)
     /** The addons can't be read, or not soon: Movies and Shows go on without them. */
@@ -462,9 +490,15 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val changed = addonsOf != shelf || addons != read
         addonsOf = shelf
         if (!changed) return
+        val had = !sourceless
         addons = read
         showPages.forget()
         followAddons()
+        // A source was added for the title that had none: it is asked at once.
+        val video = streamsFor
+        if (!had && !sourceless && video != null && streams?.isEmpty() == true) {
+            (stack.lastOrNull { it is Screen.Detail } as? Screen.Detail)?.let { loadStreams(it.type, video) }
+        }
     }
 
     private fun goOnWithoutAddons() {

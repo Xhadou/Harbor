@@ -253,6 +253,10 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
             // Placeholders the shape of the rows to come, while the addons answer.
             repeat(5) { Box(Modifier.fillMaxWidth().height(68.dp).shimmer()) }
         }
+        streams.isEmpty() && model.nobodyToAsk -> EmptyNote(
+            androidx.compose.material.icons.Icons.Outlined.Info, "No sources",
+            if (model.kid) "Nothing here can play this title yet." else "Harbor has no streaming source to ask yet. This profile's addons are set up from the primary one.", Modifier.padding(top = 40.dp),
+        )
         streams.isEmpty() -> EmptyNote(androidx.compose.material.icons.Icons.Outlined.Info, "No sources", "None of your addons has a stream for this title.", Modifier.padding(top = 40.dp))
         // Room round the rows for the focused one's lift and shadow, inside the list's own edges.
         else -> LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 24.dp)) {

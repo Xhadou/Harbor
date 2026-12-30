@@ -578,7 +578,7 @@ internal fun isAddonLink(s: String): Boolean = s.length < 65_536 && (s.startsWit
 
 /** The page itself, with nothing kept of it. The link its Install button makes is caught and installed. */
 @Composable
-private fun SetupPage(parts: PhoneParts, setup: Setup, close: () -> Unit) {
+internal fun SetupPage(parts: PhoneParts, setup: Setup, close: () -> Unit) {
     val desk = parts.app.addonDesk
     val open = webOpener()
     val page = remember(setup) { AddonManager.optionsPage(setup.url)?.takeIf { it.startsWith("http", ignoreCase = true) } }
