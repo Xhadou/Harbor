@@ -121,8 +121,11 @@ instead.
 **Catalogues, artwork and ratings.** Harbor's own service answers most questions about films and
 shows: the lists on Home, what you search for, and the titles you open. It takes them from TMDB and
 TheTVDB. These requests carry no account. The service sees your internet address, as every server
-does, but does not write down what was asked. Harbor also asks services such as Cinemeta, Metahub,
-TMDB, OMDb, MDBList, TVDB and Kitsu about the titles you browse, and they see your internet address.
+does, but does not write down who asked what. Cloudflare, where it runs, keeps the answers, for
+some days and at most five weeks, so that the next person gets them faster; nothing is kept about
+who asked. Harbor also asks
+services such as Cinemeta, Metahub, TMDB, OMDb, MDBList, TVDB and Kitsu about the titles you browse,
+and they see your internet address.
 If you enter your own key for one of them, it is sent to that service only.
 
 **Subtitles.** To find subtitles, Harbor asks OpenSubtitles, or Podnapisi and Gestdown when it
