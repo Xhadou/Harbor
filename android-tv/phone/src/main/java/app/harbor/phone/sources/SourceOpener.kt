@@ -20,6 +20,8 @@ import app.harbor.phone.player.PlaybackRequest
 import app.harbor.phone.player.SubtitleSources
 import app.harbor.tv.AppModel
 import app.harbor.tv.Meta
+import app.harbor.tv.SkipSegment
+import app.harbor.tv.SkipTimes
 import app.harbor.tv.Video
 import java.io.File
 import kotlinx.coroutines.delay
@@ -123,6 +125,10 @@ open class SourceFilmHost(model: AppModel, protected val center: SourceCenter, p
     override fun save(r: PlaybackRequest, positionMs: Long, durationMs: Long) { if (!own(r)) super.save(r, positionMs, durationMs) }
     override fun scrobble(r: PlaybackRequest, action: String, percent: Double) { if (!own(r)) super.scrobble(r, action, percent) }
     override fun places(r: PlaybackRequest) = if (own(r)) null else super.places(r)
+    /** What the title doesn't say is looked up only for who wants the times. */
+    override fun skips(r: PlaybackRequest, durationMs: Long, url: String): Flow<List<SkipSegment>> =
+        if (own(r) || !model.skipSettings().on) super.skips(r, durationMs, url)
+        else SkipTimes.fetch(r.videoId, durationMs, model.introDbKey(), url) { center.skipFinder.find(r.title, r.playId, r.videoId) }
     override fun animeProgress(r: PlaybackRequest, ready: Boolean) { if (!own(r)) super.animeProgress(r, ready) }
     override fun passedOver(r: PlaybackRequest, why: String, clip: Boolean) = opener.passedOver(r, why, clip)
     override fun broke(r: PlaybackRequest) = opener.broke(r)

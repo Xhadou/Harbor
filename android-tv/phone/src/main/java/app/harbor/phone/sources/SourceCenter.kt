@@ -21,6 +21,7 @@ import app.harbor.core.picker.PickDebrid
 import app.harbor.core.picker.PlayableHere
 import app.harbor.core.picker.PlayedSource
 import app.harbor.core.picker.SeasonEpisode
+import app.harbor.core.picker.SkipFinder
 import app.harbor.core.picker.SourceHistory
 import app.harbor.core.picker.SourceQuestion
 import app.harbor.core.picker.SourceShelf
@@ -105,6 +106,7 @@ class SourceCenter(
     val dead = DeadSources(store)
     val history = SourceHistory(store)
     private val anime = AnimeSourceNames(http, store, folder)
+    val skipFinder = SkipFinder(anime)
 
     /** The last titles whose pages were read, the oldest first. */
     private val titles = LinkedHashMap<String, Meta>()

@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import androidx.compose.runtime.snapshotFlow
 import app.harbor.core.titles.SeasonEpisode
 import app.harbor.core.titles.TrackedIds
+import app.harbor.core.titles.aired
 import app.harbor.core.tracking.AnimeEntries
 import app.harbor.core.tracking.Send
 import app.harbor.core.tracking.TrackerCalls
@@ -93,8 +94,11 @@ class Telling(
     /** For one playback, as it begins: the profile that is on then, and what its settings say then. Null while nobody is on. */
     fun playback(title: Meta, videoId: String): Playback? {
         val who = app.active?.syncId ?: return null
-        return Playback(who, ScrobbleTarget.named(title.type, title.id, videoId, title.imdb_id), title, videoId)
+        return Playback(who, ScrobbleTarget.named(title.type, title.id, videoId, title.imdb_id, aired(title, videoId)), title, videoId)
     }
+
+    /** Where the show's IMDb page has the episode, as far as its addon says. */
+    private fun aired(title: Meta, videoId: String): SeasonEpisode? = if (title.type == "movie") null else title.videos.firstOrNull { it.id == videoId }?.aired
 
     inner class Playback internal constructor(private val who: String, private val target: ScrobbleTarget?, private val title: Meta, private val videoId: String) {
         private val scrobbled = listOf(Tracker.Trakt, Tracker.Simkl).filter { it != Tracker.Simkl || app.settingOn("simklScrobbleEnabled", true) }
@@ -116,7 +120,7 @@ class Telling(
         private suspend fun entry(): AnimeTarget? = AnimeTarget.of(videoId) ?: looking.withLock {
             val film = title.type == "movie"
             val listed = if (film) null else seasonEpisode(title.id, videoId)?.let { (s, e) -> SeasonEpisode(s, e) }
-            entries.at(listOfNotNull(title.id, title.imdb_id).distinct(), videoId, listed, film)?.target
+            entries.at(listOfNotNull(title.id, title.imdb_id).distinct(), videoId, listed, film, aired(title, videoId))?.target
         }
     }
 }

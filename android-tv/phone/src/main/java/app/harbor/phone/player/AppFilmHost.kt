@@ -12,6 +12,7 @@ import app.harbor.tv.Fit
 import app.harbor.tv.Meta
 import app.harbor.tv.Screen
 import app.harbor.tv.ShowTracks
+import app.harbor.tv.SkipPlace
 import app.harbor.tv.SkipSegment
 import app.harbor.tv.SkipTimes
 import app.harbor.tv.SoundProfile
@@ -79,8 +80,8 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
     override suspend fun open(s: FilmSource, r: PlaybackRequest, again: Boolean): OpenedFilm =
         (s.raw as? Stream)?.url?.let { OpenedFilm(it) } ?: throw OpenFailure()
 
-    override fun placeOf(r: PlaybackRequest): Long = model.placeIn(screen(r))
-    override fun guessedPlace(r: PlaybackRequest) = model.guessedPlace(screen(r))
+    override fun placeOf(r: PlaybackRequest): Long = model.placeIn(screen(r), r.title)
+    override fun guessedPlace(r: PlaybackRequest) = model.guessedPlace(screen(r), r.title)
     override fun started(r: PlaybackRequest) = model.rememberSource(screen(r))
     override fun save(r: PlaybackRequest, positionMs: Long, durationMs: Long) = model.saveProgress(screen(r), positionMs, durationMs)
     override fun scrobble(r: PlaybackRequest, action: String, percent: Double) {
@@ -109,7 +110,8 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
     override fun soundProfile(): SoundProfile = model.soundProfile()
     override fun evenLoudness(): Boolean = model.evenLoudness()
 
-    override fun skips(r: PlaybackRequest, durationMs: Long, url: String): Flow<List<SkipSegment>> = SkipTimes.fetch(r.playId, r.videoId, durationMs, model.introDbKey(), url)
+    override fun skips(r: PlaybackRequest, durationMs: Long, url: String): Flow<List<SkipSegment>> =
+        SkipTimes.fetch(r.playId, r.videoId, durationMs, model.introDbKey(), url, place = SkipPlace.of(r.title, r.playId, r.videoId))
     override suspend fun subtitles(r: PlaybackRequest): List<AddonSubtitle> = model.subtitlesFor(r.title.type, r.videoId)
     override fun change(settings: Map<String, JsonElement?>) = model.phoneSettings.change(settings)
 

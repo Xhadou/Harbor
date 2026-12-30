@@ -57,6 +57,7 @@ class AnimeEntriesTest {
     /** `pages` by what is asked of ani.zip, `sequels` by AniList's numbers; what is in neither isn't known there, `broken` can't be reached. */
     private fun played(
         pages: Map<String, String>, sequels: Map<Int, List<Int>>, ids: List<String>, at: Pair<Int, Int>?, film: Boolean = false, videoId: String = ids[0], broken: String? = null,
+        aired: Pair<Int, Int>? = null,
     ): AnimeAt? = runBlocking {
         val entries = AnimeEntries { r ->
             val url = r.url.toString()
@@ -71,7 +72,7 @@ class AnimeEntriesTest {
                 else -> 404 to "{}"
             }
         }
-        entries.at(ids, videoId, at?.let { SeasonEpisode(it.first, it.second) }, film)
+        entries.at(ids, videoId, at?.let { SeasonEpisode(it.first, it.second) }, film, aired?.let { SeasonEpisode(it.first, it.second) })
     }
 
     private fun page(n: Int, type: String, imdb: String?, season: Int?, from: Int, count: Int) =
@@ -122,6 +123,21 @@ class AnimeEntriesTest {
         assertNull("IMDb says it is another", played(shared, line, listOf("tmdb:tv:7", "tt1"), 1 to 1))
     }
 
+    /** The addon counts on through the seasons, and says where IMDb has the episode. */
+    @Test fun whereAnEpisodeAiredDecidesUnlessItsNumberLeadsElsewhere() {
+        assertEquals(20 to 3, mal(played(seasons, line, listOf("tt1"), 1 to 28, aired = 2 to 3)))
+        assertEquals(20 to 3, mal(played(seasons, line, listOf("tt1"), 2 to 3, aired = 2 to 3)))
+        assertNull("its own number is another episode's", played(seasons, line, listOf("tt1"), 1 to 3, aired = 2 to 3))
+        assertNull("nobody has it where it aired", played(seasons, line, listOf("tt1"), 2 to 3, aired = 2 to 13))
+        assertNull("aired as an extra", played(seasons, line, listOf("tt1"), 1 to 3, aired = 0 to 3))
+        assertEquals("an entry counts for itself", 20 to 5, mal(played(seasons, line, listOf("anilist:2"), 1 to 5, videoId = "anilist:2:5", aired = 1 to 1)))
+    }
+
+    @Test fun anEpisodeTickedIsCountedWhereItAired() = runBlocking {
+        val counted = video(1, 7).copy(imdbSeason = 3, imdbEpisode = 1)
+        assertEquals(listOf(300 to 1), entries.furthest(listOf("tt1"), listOf(counted)).map { it.ids.mal to it.episode })
+    }
+
     @Test fun aSequelTooNewToBePlacedIsTakenByItsTurn() {
         val new = seasons + ("anilist_id=2" to page(2, "TV", null, null, 1, 3))
         assertEquals(20 to 2, mal(played(new, line, listOf("tt1"), 2 to 2)))
@@ -134,7 +150,10 @@ class AnimeEntriesTest {
         assertNull(played(seasons, line, listOf("anilist:2"), null))
     }
 
-    /** The Mac's answers, but where it counts on in an entry that is known not to have the episode. */
+    /**
+     * The Mac's answers, but where it counts on in an entry that is known not to have the episode, and where the
+     * episode's own number leads elsewhere than where it aired.
+     */
     @Test fun theMacsAnswers() {
         val f = Fixtures.json("anime-entries").obj!!
         val pages = f["pages"].obj!!
@@ -142,15 +161,14 @@ class AnimeEntriesTest {
         val sequels = f["sequels"].obj!!.map { (k, v) -> k.toInt() to v.array!!.map { it.looseInt!! } }.toMap()
         var asked = 0
         for (a in f["asks"].array!!) {
-            // Nothing here says where an episode aired apart from where it is listed.
-            if (a.path("aired").array != null) continue
+            val aired = a.path("aired").array?.map { it.looseInt!! }?.let { (s, e) -> s to e }
             val (s, e) = a.path("listed").array!!.map { it.looseInt!! }
             val base = a.path("base").looseInt
-            val got = played(byAniList + ("imdb_id=tt1" to pages["$base"].toString()), sequels, listOf("tt1"), s to e, videoId = "tt1:$s:$e")
+            val got = played(byAniList + ("imdb_id=tt1" to pages["$base"].toString()), sequels, listOf("tt1"), s to e, videoId = "tt1:$s:$e", aired = aired)
             val want = a.path("entry", "id").content?.let { it to a.path("entry", "episode").looseInt }
-            assertEquals("$a", want.takeUnless { base == 1 && s == 2 && e == 40 }, got?.let { (it.ids.kitsu?.let { k -> "kitsu:$k" } ?: "anilist:${it.ids.aniList}") to it.episode })
+            assertEquals("$a", want.takeUnless { base == 1 && s == 2 && e == 40 || aired != null }, got?.let { (it.ids.kitsu?.let { k -> "kitsu:$k" } ?: "anilist:${it.ids.aniList}") to it.episode })
             asked++
         }
-        assertEquals(21, asked)
+        assertEquals(22, asked)
     }
 }

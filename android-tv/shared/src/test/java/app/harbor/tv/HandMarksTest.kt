@@ -42,6 +42,16 @@ class HandMarksTest {
         assertEquals(json("""{"anime":{"ids":{"kitsu":42}},"episode":{"season":1,"number":8}}"""), all.single().body(Tracker.Simkl))
     }
 
+    /** The addon counts the entry from 1; IMDb has it as the show's second season. */
+    @Test fun anAnimesEpisodeIsWhereItAiredForTraktAndItsEntrysForSimkl() {
+        val anime = Meta(id = "kitsu:42", type = "series", name = "Anime", imdb_id = "tt7", videos = listOf(Video(id = "kitsu:42:3", season = 1, episode = 3, imdbSeason = 2, imdbEpisode = 5)))
+        val all = ScrobbleTarget.marked(anime, listOf(1 to 3))
+        assertEquals(json("""{"shows":[{"ids":{"imdb":"tt7"},"seasons":[{"number":2,"episodes":[{"number":5}]}]}]}"""), ScrobbleTarget.history(all, Tracker.Trakt, null))
+        assertEquals(json("""{"shows":[{"ids":{"kitsu":42},"seasons":[{"number":1,"episodes":[{"number":3}]}]}]}"""), ScrobbleTarget.history(all, Tracker.Simkl, null))
+        assertEquals(json("""{"show":{"ids":{"imdb":"tt7"}},"episode":{"season":2,"number":5}}"""), all.single().body(Tracker.Trakt))
+        assertNull("nobody says which show", ScrobbleTarget.marked(anime.copy(imdb_id = null), listOf(1 to 3)).single().body(Tracker.Trakt))
+    }
+
     @Test fun eachConnectedTrackerIsToldOnce() = runBlocking {
         val sent = mutableListOf<Pair<String, JsonObject>>()
         val trackers = Trackers(FakePrefs(), "t", { "me" }, { r ->

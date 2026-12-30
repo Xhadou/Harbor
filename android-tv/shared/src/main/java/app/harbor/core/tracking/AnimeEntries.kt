@@ -5,6 +5,7 @@ import app.harbor.core.streams.content
 import app.harbor.core.streams.looseInt
 import app.harbor.core.streams.obj
 import app.harbor.core.titles.SeasonEpisode
+import app.harbor.core.titles.aired
 import app.harbor.core.titles.releasedEpisodes
 import app.harbor.core.titles.tmdbId
 import app.harbor.tv.AnimeEntry
@@ -127,18 +128,20 @@ class AnimeEntries(private val send: Send) {
 
     /**
      * The entry that holds an episode, or the film's; null for what no list has, and where it isn't certain.
-     * `ids`: the title's own id, then its others. `listed`: null for a film.
+     * `ids`: the title's own id, then its others. `listed`: null for a film. `aired`: where IMDb has the episode, if
+     * the addon says; it decides, unless the list's own number leads to another episode.
      */
-    suspend fun at(ids: List<String>, videoId: String, listed: SeasonEpisode?, film: Boolean): AnimeAt? {
+    suspend fun at(ids: List<String>, videoId: String, listed: SeasonEpisode?, film: Boolean, aired: SeasonEpisode? = null): AnimeAt? {
         (AnimeEntry.of(videoId) ?: ids.firstNotNullOfOrNull(AnimeEntry::of))?.let { own ->
             val n = (own.episode ?: if (film) 1 else listed?.episode)?.takeIf { it >= 1 } ?: return null
             return entry(own.scheme, own.id.toInt())?.let { AnimeAt(it.ids, n) }
         }
-        if (!film && (listed == null || listed.season < 1 || listed.episode < 1)) return null
-        val first = base(ids, film) ?: return null
-        if (film || listed == null) return AnimeAt(first.ids, 1)
-        first.number(listed)?.let { return AnimeAt(first.ids, it) }
-        return later(first, listed)
+        if (film) return base(ids, film = true)?.let { AnimeAt(it.ids, 1) }
+        val places = listOfNotNull(aired, listed).distinct()
+        if (places.isEmpty() || places.any { it.season < 1 || it.episode < 1 }) return null
+        val first = base(ids, film = false) ?: return null
+        val found = places.map { p -> first.number(p)?.let { AnimeAt(first.ids, it) } ?: later(first, p) }
+        return found.first()?.takeIf { sure -> found.all { it == null || it == sure } }
     }
 
     /** The furthest of `videos` in each entry they belong to, in the order they stand on the page. */
@@ -146,7 +149,7 @@ class AnimeEntries(private val send: Send) {
         val out = ArrayList<AnimeAt>()
         for (v in videos) {
             if (v.season < 1 && AnimeEntry.of(v.id) == null) continue
-            val at = at(ids, v.id, SeasonEpisode(v.season, v.episode), film = false) ?: return out
+            val at = at(ids, v.id, SeasonEpisode(v.season, v.episode), film = false, v.aired) ?: return out
             val i = out.indexOfFirst { it.ids == at.ids }
             if (i < 0) out += at else if (at.episode > out[i].episode) out[i] = at
         }

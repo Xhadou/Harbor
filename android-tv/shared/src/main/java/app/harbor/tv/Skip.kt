@@ -51,6 +51,8 @@ data class SkipSettings(
     /** Seconds the button stays; 0: for the whole segment. */
     val hideAfterSec: Int = 0,
 ) {
+    /** Something is made of the times that are found. */
+    val on: Boolean get() = showButton || autoIntro || autoRecap || autoOutro
     fun auto(kind: SkipKind) = when (kind) { SkipKind.Intro -> autoIntro; SkipKind.Recap -> autoRecap; SkipKind.Outro -> autoOutro }
 
     companion object {
@@ -385,6 +387,24 @@ object SkipTimes {
             }
         }
     }
+
+    /** [fetch], where [known] still has to be looked up: what needs nothing of it doesn't wait. */
+    fun fetch(videoId: String, durationMs: Long, introDbKey: String?, url: String?, known: suspend () -> SkipKnown): Flow<List<SkipSegment>> =
+        lookUp(cacheKey(videoId, durationMs) + "|known", cache, durationMs) {
+            val chapters = async { Chapters.segments(url, durationMs) }
+            val found = async { try { known() } catch (e: CancellationException) { throw e } catch (e: Exception) { null } }
+            // A failure only keeps the merge from being kept: the next opening looks again.
+            fun ask(what: suspend (SkipKnown) -> SourceAnswer?): suspend () -> SourceAnswer =
+                { found.await().let { k -> k?.let { what(it) } ?: if (k?.whole == true) SourceAnswer() else SourceAnswer.Failed } }
+            mapOf(
+                SkipSource.Chapters to suspend { chapters.await().titled },
+                SkipSource.ChapterShapes to suspend { chapters.await().shaped },
+                SkipSource.AniSkip to ask { k -> k.entry?.let { services.aniSkip(it, durationMs) } },
+                SkipSource.SkipDb to ask { k -> k.place?.let { services.skipDb(it, durationMs) } },
+                SkipSource.TheIntroDb to ask { k -> k.place?.let { services.theIntroDb(it, durationMs, introDbKey) } },
+                SkipSource.IntroDbApp to ask { k -> k.place?.let { services.introDbApp(it) } },
+            )
+        }
 
     /** What a cached merge is kept under: the video and the file's length in whole seconds. */
     internal fun cacheKey(videoId: String, durationMs: Long) = "$videoId|${durationMs / 1000}"

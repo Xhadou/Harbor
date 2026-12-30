@@ -50,6 +50,8 @@ class AnimeSourceNames(
     private val sharedLock = Mutex()
     private var shared: SharedShows? = null
     private var retryAfter = 0L
+    /** What was answered in the last hours: a show's episodes are all on one page. */
+    private val pages = LinkedHashMap<String, Pair<Long, JsonElement?>>()
 
     /** Null entry: it is no anime, or not one that could be placed. `sure`: every place asked did answer. */
     private class Found(val entry: String? = null, val sure: Boolean = true)
@@ -99,7 +101,8 @@ class AnimeSourceNames(
     suspend fun imdb(kitsu: Int, episode: Int?): ImdbPlace? {
         val map = orNull { mapping("kitsu_id=$kitsu") }
         val id = map.at("mappings").at("imdb_id").text?.takeIf { it.startsWith("tt") } ?: return null
-        if (episode == null) return ImdbPlace(id, null)
+        // A film of a show has the show's page there, whose times aren't the film's.
+        if (episode == null) return ImdbPlace(id, null).takeIf { map.at("mappings").at("type").string.let { it == null || it.equals("MOVIE", ignoreCase = true) } }
         val e = map.at("episodes").at("$episode")
         val s = e.at("seasonNumber").looseInt ?: return null
         val own = e.at("episodeNumber").looseInt ?: return null
@@ -133,12 +136,23 @@ class AnimeSourceNames(
         return r.json
     }
 
+    private suspend fun remembered(url: String, within: Long = 8): JsonElement? {
+        synchronized(pages) { pages[url] }?.takeIf { now() - it.first < 6 * HOUR }?.let { return it.second }
+        val said = get(url, within)
+        synchronized(pages) {
+            pages.remove(url)
+            pages[url] = now() to said
+            while (pages.size > 40) pages.remove(pages.keys.first())
+        }
+        return said
+    }
+
     private suspend fun <T> orNull(work: suspend () -> T?): T? =
         try { work() } catch (e: CancellationException) { throw e } catch (_: IOException) { null }
 
     private fun listing(prefix: String): String = if (prefix == "mal") "myanimelist" else prefix
-    private suspend fun mapping(query: String): JsonElement? = get("https://api.ani.zip/mappings?$query", within = 4)
-    private suspend fun relation(source: String, n: Int, to: String = "kitsu"): Int? = get("https://relations.yuna.moe/api/ids?source=$source&id=$n").at(to).looseInt
+    private suspend fun mapping(query: String): JsonElement? = remembered("https://api.ani.zip/mappings?$query", within = 4)
+    private suspend fun relation(source: String, n: Int, to: String = "kitsu"): Int? = remembered("https://relations.yuna.moe/api/ids?source=$source&id=$n").at(to).looseInt
 
     private suspend fun place(id: String, imdb: String?, pairs: List<Pair<Double, Double>>, known: Boolean): Found = try {
         var map: JsonElement? = null
