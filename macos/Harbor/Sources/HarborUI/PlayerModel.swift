@@ -378,6 +378,7 @@ final class PlayerModel {
         let page = source.live && WebPageChannel.isPage(source.url) ? WebPageChannel.tool() : nil
         if let page { player.command(["change-list", "script-opts", "append", "ytdl_hook-ytdl_path=\(page)"]) }
         if source.live { player.set("ytdl", page == nil ? "no" : "yes") }
+        player.count(as: app?.extras.usage.label(request, source))
         player.load(page == nil ? source.url : "ytdl://\(source.url)", start: startMs.map { Double($0) / 1000 }, share: startMs.flatMap { app?.guessedShare(request, at: $0) }, paused: cast.follows || room?.inLobby == true || prompt != nil || staysPaused)
         staysPaused = false
         app?.extras.opener.readWhole(source)
@@ -716,7 +717,7 @@ final class PlayerModel {
         guard !picturesAsked, extras.seekPictures, !request.isLive, let opened, let length = state.duration, length > 0 else { return }
         seekPictures.recall(request, duration: length)
         let local = !opened.url.hasPrefix("http") || opened.torrent != nil
-        guard local || state.bufferedAhead >= 5, let camera = app?.extras.camera(for: opened) else { return }
+        guard local || state.bufferedAhead >= 5, let app, let camera = app.extras.camera(for: opened, use: app.extras.usage.label(request, opened).use) else { return }
         picturesAsked = true
         seekPictures.open(opened, camera: camera)
     }

@@ -7,6 +7,7 @@ import Testing
 @MainActor
 struct GuessedPlaceTests {
     @Test func aTrackersPlaceIsAPartOfTheVideo() throws {
+        Household.ownFolder()
         let app = AppModel(environment: ["HARBOR_SERVICE_URL": "http://127.0.0.1:9", "HARBOR_DEV_OUTSIDE": "http://127.0.0.1:9", "HARBOR_DEV_LANGUAGE": "en"], store: MemoryStore(), secrets: MemoryStore())
         app.settings = ["resumePlayback": true]
         let paused = try JSON(parsing: #"[{"id":7,"progress":50,"paused_at":"2026-12-01T10:00:00.000Z","episode":{"season":1,"number":4},"show":{"title":"A","ids":{"imdb":"tt2"}}}]"#)

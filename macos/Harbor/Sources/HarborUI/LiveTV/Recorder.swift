@@ -63,6 +63,7 @@ final class Recorder {
             player.set("stream-lavf-o", "reconnect=1,reconnect_streamed=1,reconnect_delay_max=10,reconnect_on_network_error=1")
         }
         player.set("stream-record", file.path)
+        player.count(as: .init(.live))
         player.load(ch.url)
         players[r.id] = player
         all.append(r)

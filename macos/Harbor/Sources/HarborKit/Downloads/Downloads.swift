@@ -77,6 +77,14 @@ public struct DownloadItem: Codable, Hashable, Sendable, Identifiable {
     public var release: ReleaseMark?
     /// The profile that saved it, where a list isn't one for all of them (the phone).
     public var owner: String?
+    /// The profile that saved it, whoever sees it.
+    public var savedBy: String?
+    /// When that profile was first seen to have watched it since, in milliseconds.
+    public var watchedAt: Int?
+    /// It had watched it before it was saved; nil until that was looked up.
+    public var seenBefore: Bool?
+    /// It comes from this device or from the home network.
+    public var atHome: Bool?
 
     public init(id: String, titleId: String, type: String, name: String, videoId: String, source: DownloadSource, path: String, startedAt: Int) {
         self.id = id; self.titleId = titleId; self.type = type; self.name = name; self.videoId = videoId
@@ -89,6 +97,8 @@ public struct DownloadItem: Codable, Hashable, Sendable, Identifiable {
     public var active: Bool { status == .downloading || status == .paused }
     public var ratio: Double { status == .done ? 1 : total.map { $0 > 0 ? min(1, Double(received) / Double($0)) : 0 } ?? 0 }
     public var bytes: Int64 { total ?? received }
+    /// Nil for one from before that was written down.
+    public var saver: String? { savedBy ?? owner }
 
     /// As it stands when Harbor starts: nothing runs any more, and what was paused can go on only
     /// where its source can be asked for again.

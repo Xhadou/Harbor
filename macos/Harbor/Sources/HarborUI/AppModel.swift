@@ -251,6 +251,8 @@ public final class AppModel {
         dock.start()
         watching.start()
         extras.discord.start()
+        extras.usage.start()
+        extras.storage.start()
         DevRun.begin(self)
         if let p = straightIn, environment["HARBOR_DEV_OPEN"] == nil { enter(p) }
         SoundDesk.shared.inPlayer = { [weak self] in self?.playerCovers ?? false }
@@ -1461,6 +1463,7 @@ public final class AppModel {
             Task { try? await Task.sleep(for: limit); finish() }
         }
         await engineGone
+        extras.usage.flush()
     }
 
     /// On pause, on close, and every half minute while playing (a minute where the vault keeps it); never
@@ -1475,6 +1478,7 @@ public final class AppModel {
         // A sources list still open under the player starts from here the next time.
         let left = positionFinished(timeOffset: offsetMs, duration: durationMs, point: point) ? nil : offsetMs
         extras.taste.played(req, done: left == nil)
+        if left == nil { extras.storage.reachedEnd(req) }
         for i in pages.indices {
             if case .sources(var r) = pages[i].page, r.title.id == req.title.id, r.videoId == req.videoId {
                 r.startMs = left

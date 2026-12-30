@@ -46,6 +46,9 @@ final class Extras {
     /// What the trackers have as watched, and the anime lists kept at what is watched here.
     @ObservationIgnored private(set) lazy var lists = ListsDesk(app: app)
     @ObservationIgnored private(set) lazy var trackerRows = TrackerRows(app: app)
+    /// What was fetched and sent, and what takes room.
+    @ObservationIgnored lazy var usage = UsageDesk(app: app)
+    @ObservationIgnored lazy var storage = StorageDesk(app: app)
     let sleep = SleepDesk()
     /// Bumped when the player's layout was changed outside the player.
     var layoutChanged = 0
@@ -57,8 +60,8 @@ final class Extras {
     init(app: AppModel) { self.app = app }
 
     /// Who takes the seek bar's pictures of this film.
-    func camera(for source: OpenedSource) -> (any FilmCamera)? { 
-        KeyCamera(source.url, headers: source.headers) { [engine = engine()] in engine.map { EngineCamera(source, engine: $0) } }
+    func camera(for source: OpenedSource, use: Meter.Use?) -> (any FilmCamera)? {
+        KeyCamera(source.url, headers: source.headers, for: use) { [engine = engine()] in engine.map { EngineCamera(source, engine: $0) } }
     }
 
     /// The Rust helpers, started on first use; nil in a build without them.
@@ -150,12 +153,26 @@ final class Extras {
     /// A download still fetches from this torrent.
     func keepsTorrent(_ infoHash: String) -> Bool { downloads.keeps(infoHash) }
 
+    /// What each torrent has moved since the program started, without starting an engine for it.
+    func traffic() async -> [TorrentEngine.Traffic] { Engine.shared.isRunning ? (try? await Engine.shared.torrents.traffic()) ?? [] : [] }
+
+    /// What is kept of torrents, but for those the player or a download reads from. False: something of it couldn't go.
+    func clearStreams() async -> Bool {
+        guard let engine = try? await torrents(evenIfOff: true), let all = try? await engine.list() else { return false }
+        guard all.contains(where: { opener.holds($0.infoHash) || keepsTorrent($0.infoHash) }) else { return (try? await engine.reset()) != nil }
+        var ok = true
+        for t in all where !opener.holds(t.infoHash) && !keepsTorrent(t.infoHash) { do { try await engine.remove(t.infoHash, deleteFiles: true) } catch { ok = false } }
+        return ok
+    }
+
     /// Before the app quits: nothing the engine started may outlive it.
     func stop() async {
         guard Engine.shared.isRunning else { return }
         await downloads.stopAll()
         try? await Engine.shared.casting.stop()
         await opener.releaseAll()
+        // Nobody can ask it afterwards.
+        await usage.gather()
         await Engine.shared.stop()
     }
 }

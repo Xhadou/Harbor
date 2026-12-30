@@ -23,6 +23,7 @@ public struct ParkedAccounts {
     static let deviceKeys: Set<String> = [
         DeviceOwner.owner, DeviceOwner.change, DeviceOwner.away, DeviceOwner.arriving, DeviceOwner.gone, FirstRun.key, NewInstall.key, "harborKnown", UpdateChannel.key,
         "update.dismissed", "update.pending", "harbor.together.clientId", SharedSession.refreshedAt, SharedSession.left, SharedSession.erasedHere,
+        "usage.mobileLimitGb", "usage.atLimit",
     ]
     /// A key of an account is that account's by name, and forgotten when it signs out. "secrets" is the item of the app before this one.
     static let deviceSecrets = ["harborToken", "harborRefresh", DeviceOwner.arriving, "secrets"], ownSecrets = ["vaultKey.", "passwordKey.", parkedSecrets]
@@ -30,7 +31,7 @@ public struct ParkedAccounts {
     /// What the app can do without anybody (the engine, its models, logs), and the files of the app before this one.
     static let deviceFiles: Set<String> = [
         "Accounts", "engine", "shaders", "anime4k", "asr", "moonshine", "capstan", "crash-recovery", PlayerLog.name, QuitMenu.menuFile, QuitMenu.choiceFile,
-        "settings.json", "secrets.json",
+        "settings.json", "secrets.json", "usage.json",
     ]
 
     let store: Store

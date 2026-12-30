@@ -89,7 +89,14 @@ final class TrailerDesk {
         let q = quality(setting), key = "\(id):\(q.rawValue)"
         if let hit = saved[key], FileManager.default.fileExists(atPath: hit.url) { return hit }
         // The screen that opens waits for what pointing at its button began.
-        let task = making[key] ?? Task { (try? await engine.trailers.save(id, quality: q)).map { TrailerFeed(url: $0.filePath) } }
+        let task = making[key] ?? Task { [meter = app.extras.usage.meter] in
+            let began = Date()
+            guard let s = try? await engine.trailers.save(id, quality: q) else { return nil }
+            // One from before was only looked up.
+            let made = (try? URL(filePath: s.filePath).resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+            if made >= began.addingTimeInterval(-1) { meter.add(.trailer, received: Int64(s.sizeBytes)) }
+            return TrailerFeed(url: s.filePath)
+        }
         making[key] = task
         let feed = await task.value
         making[key] = nil
@@ -148,6 +155,7 @@ final class TrailerReel {
         self.player = player
         ended = false
         let state = player.state
+        player.count(as: .init(.trailer))
         player.command(["loadfile", feed.url, "replace", "-1",
                         TrailerRules.options(start: start ?? TrailerRules.leadIn, audio: feed.audio, headers: feed.headers, loop: loop)])
         settle()

@@ -38,6 +38,9 @@ final class Extras {
     @ObservationIgnored private(set) lazy var sites = SiteDesk(app: app)
     @ObservationIgnored private(set) lazy var lists = ListsDesk(app: app)
     @ObservationIgnored private(set) lazy var trackerRows = TrackerRows(app: app)
+    /// What was fetched and sent, and what takes room.
+    @ObservationIgnored lazy var usage = UsageDesk(app: app)
+    @ObservationIgnored lazy var storage = StorageDesk(app: app)
     let discord = DiscordDesk(), party = Party(), sports = SportsDesk(), liveDesk = LiveDesk()
     let live: LiveModel? = nil
     let sleep = SleepDesk(), shaders = ShaderDesk()
@@ -50,11 +53,13 @@ final class Extras {
     func settingsChanged(_ keys: Set<String>) {}
     func engine() -> Engine? { nil }
     /// Who takes the pictures over the player's line.
-    func camera(for source: OpenedSource) -> (any FilmCamera)? {
-        PhoneCamera(KeyCamera(source.url, headers: source.headers, limits: PhoneCamera.limits) { FilmPictures(source.url, headers: source.headers) }, local: !source.url.hasPrefix("http"))
+    func camera(for source: OpenedSource, use: Meter.Use?) -> (any FilmCamera)? {
+        PhoneCamera(KeyCamera(source.url, headers: source.headers, limits: PhoneCamera.limits, for: use) { FilmPictures(source.url, headers: source.headers) }, local: !source.url.hasPrefix("http"))
     }
     func torrents() async throws -> TorrentEngine { throw OpenFailure.failed("no-debrid-configured") }
     func keepsTorrent(_ infoHash: String) -> Bool { false }
+    func traffic() async -> [TorrentEngine.Traffic] { [] }
+    func clearStreams() async -> Bool { true }
     func stop() async {}
 }
 
