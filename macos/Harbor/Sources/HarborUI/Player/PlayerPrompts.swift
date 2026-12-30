@@ -103,13 +103,14 @@ struct PlayerPromptView: View {
         switch prompt {
         case .resume: tr("Pick up where you left off")
         case .stillWatching: tr("Still watching?")
+        case .mobile: tr("Your mobile data limit is reached")
         }
     }
 
     private var words: String {
         let r = model.request
         switch prompt {
-        case .resume: return r.title.name
+        case .resume, .mobile: return r.title.name
         case .stillWatching: return r.title.name + (model.upcoming?.video.map { " · " + tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) + " · \($0.label)" } ?? "")
         }
     }
@@ -118,6 +119,7 @@ struct PlayerPromptView: View {
         switch prompt {
         case .resume(let ms): model.resumeWords(ms)
         case .stillWatching: tr("Keep watching")
+        case .mobile: tr("Play anyway")
         }
     }
 
@@ -125,6 +127,7 @@ struct PlayerPromptView: View {
         switch prompt {
         case .resume: tr("Start Over")
         case .stillWatching(let until): tr("Stop ({n})", ["n": max(0, Int(until.timeIntervalSince(now).rounded(.up)))])
+        case .mobile: tr("common.cancel")
         }
     }
 }

@@ -13,6 +13,12 @@ protocol FetchesFiles {
     func stop(_ id: String)
     func info(_ file: URL) async throws -> Downloads.FileInfo
     func delete(_ file: URL, playing: URL?, inUse: [URL], expected: Downloads.FileInfo?) async throws
+    /// The network its last bytes came over; nil: that of this moment.
+    func cameOverMobile(_ id: String) -> Bool?
+}
+
+extension FetchesFiles {
+    func cameOverMobile(_ id: String) -> Bool? { nil }
 }
 
 /// The address no longer leads to the file.

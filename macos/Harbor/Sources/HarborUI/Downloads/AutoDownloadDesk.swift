@@ -76,7 +76,7 @@ final class AutoDownloadDesk {
     // MARK: Looking
 
     func check() async {
-        guard !running, !all.isEmpty, app.canDownload, app.active != nil else { return }
+        guard !running, !all.isEmpty, app.canDownload, app.active != nil, !app.extras.usage.waitsForWifi else { return }
         withAnimation(Motion.quick) { running = true }
         let work = Task { for s in all { if Task.isCancelled { break }; await look(at: s.id); try? await Task.sleep(for: .milliseconds(500)) } }
         let limit = Task { try? await Task.sleep(for: Self.budget); if !Task.isCancelled { work.cancel() } }
@@ -110,6 +110,7 @@ final class AutoDownloadDesk {
             guard let pick = await app.bestDownload(title, v, maxHeight: now.maxHeight, peers: now.allowP2p), !Task.isCancelled else { return }
             found += 1
             guard app.extras.storage.fits(pick.parsed) else { waits = true; return }
+            guard !app.extras.usage.waitsForWifi else { return }
             // Another was taken while this one was looked for, and that was the last.
             guard self[id].map({ $0.left != 0 }) == true, let made = center.add(title, video: v, videoId: v.id, source: pick.parsed, label: BestDownload.label(pick.parsed)) else { return }
             app.extras.storage.began(made, pick.parsed)
