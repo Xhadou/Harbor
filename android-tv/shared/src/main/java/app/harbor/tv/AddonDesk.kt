@@ -61,6 +61,10 @@ class AddonDesk internal constructor(
         unreadable = false
     }
 
+    /** Whose addons a change is for: the profile that is on when it is asked for, whoever is on by its turn. */
+    private class Mine(val profile: String, val shelf: AddonShelf)
+    private fun mine(): Mine? = profile()?.let { me -> shelf()?.let { Mine(me, it) } }
+
     /** Those on this device alone; the ones the account holds by now are its own again and aren't kept twice. */
     private fun outside(on: AddonShelf, list: List<JsonObject>?): List<JsonObject> {
         val me = profile() ?: return emptyList()
@@ -116,8 +120,8 @@ class AddonDesk internal constructor(
      * One change to the list where it is kept, after those before it. `change` gives null when there is
      * nothing to do. True once it is saved.
      */
-    private suspend fun change(edit: (List<JsonObject>) -> List<JsonObject>?): Boolean = turn.withLock {
-        val on = shelf() ?: return@withLock false
+    private suspend fun change(mine: Mine, edit: (List<JsonObject>) -> List<JsonObject>?): Boolean = turn.withLock {
+        val on = mine.shelf
         var done = false
         quietly {
             val before = on.read()
@@ -128,9 +132,9 @@ class AddonDesk internal constructor(
             on.write(before, next)
             done = true
             // What was taken off doesn't come back from this device's own list.
+            val kept = next.mapNotNull(AddonManager::urlOf).toSet()
+            for (a in before) if (AddonManager.urlOf(a) !in kept) dropHere(mine.profile, a)
             if (shelf()?.id == on.id) {
-                val kept = next.mapNotNull(AddonManager::urlOf).toSet()
-                for (a in before) if (AddonManager.urlOf(a) !in kept) dropHere(a)
                 took(on, next)
                 changed(on.id, next)
             }
@@ -148,20 +152,21 @@ class AddonDesk internal constructor(
      */
     suspend fun install(found: JsonObject, managed: String? = null): Kept? {
         val url = AddonManager.urlOf(found) ?: return null
-        val on = shelf() ?: return null
+        val mine = mine() ?: return null
         if (url in busy) return null
+        // What it had when this was asked for: by its turn another profile's may be shown.
+        val known = account.orEmpty()
         busy = busy + url
         try {
             var there = false
-            val done = change { list ->
+            val done = change(mine) { list ->
                 val m = AddonInstall.match(found, list, managed)
                 there = m == AddonInstall.Match.There
                 AddonInstall.apply(found, m, list)
             }
-            if (shelf()?.id != on.id) return if (done || there) Kept.Shelf else null
-            if (done || there) { dropHere(found, managed); return Kept.Shelf }
-            if (!on.stremio || AddonInstall.match(found, account.orEmpty(), managed) != AddonInstall.Match.New) return null
-            writeHere { DeviceAddons.put(found, it, managed) }
+            if (done || there) { dropHere(mine.profile, found, managed); return Kept.Shelf }
+            if (!mine.shelf.stremio || AddonInstall.match(found, known, managed) != AddonInstall.Match.New) return null
+            writeHere(mine.profile) { DeviceAddons.put(found, it, managed) }
             return Kept.Here
         } finally { busy = busy - url }
     }
@@ -169,17 +174,18 @@ class AddonDesk internal constructor(
     /** False when it couldn't be taken off. */
     suspend fun remove(a: JsonObject): Boolean {
         val url = AddonManager.urlOf(a) ?: return false
-        val me = profile() ?: return false
+        val mine = mine() ?: return false
+        val me = mine.profile
         if (url in busy) return false
         if (isHere(url)) {
-            dropHere(a)
+            dropHere(me, a)
             AddonSwitches.set(url, true, secrets, me)
             off = AddonSwitches.off(secrets, me)
             return true
         }
         busy = busy + url
         try {
-            if (!change { AddonManager.remove(it, url, keepProtected = stremio) }) return false
+            if (!change(mine) { AddonManager.remove(it, url, keepProtected = mine.shelf.stremio) }) return false
             AddonSwitches.set(url, true, secrets, me)
             if (profile() == me) off = AddonSwitches.off(secrets, me)
             return true
@@ -188,33 +194,39 @@ class AddonDesk internal constructor(
 
     // ------------------------------------------------------------ on this device alone
 
-    private fun dropHere(a: JsonObject, managed: String? = null) {
+    private fun dropHere(me: String, a: JsonObject, managed: String? = null) {
         val url = AddonManager.urlOf(a)
         fun gone(k: JsonObject) = AddonManager.urlOf(k).let { it == url || (managed != null && it == managed) }
-        val me = profile() ?: return
-        if (DeviceAddons.list(secrets, me).any(::gone)) writeHere { l -> l.filterNot(::gone) }
+        if (DeviceAddons.list(secrets, me).any(::gone)) writeHere(me) { l -> l.filterNot(::gone) }
     }
 
-    private fun writeHere(edit: (List<JsonObject>) -> List<JsonObject>) {
-        val me = profile() ?: return
+    private fun writeHere(me: String, edit: (List<JsonObject>) -> List<JsonObject>) {
         val next = edit(DeviceAddons.list(secrets, me))
         DeviceAddons.set(next, secrets, me)
+        if (profile() != me) return
         here = next
         shelf()?.let { changed(it.id, account) }
     }
 
     /** Another order for those on this device alone. */
-    fun orderHere(next: List<JsonObject>) = writeHere { AddonOrder.apply(it, next.mapNotNull(AddonManager::urlOf)) }
+    fun orderHere(next: List<JsonObject>) {
+        writeHere(profile() ?: return) { AddonOrder.apply(it, next.mapNotNull(AddonManager::urlOf)) }
+    }
 
     /** Everything on this device alone goes to the end of the account's list. Throws [DeviceAddons.Failed]. */
-    suspend fun moveToAccount(step: suspend (AddonOrder.Step) -> Unit = {}): DeviceAddons.Moved = turn.withLock {
-        val on = shelf()?.takeIf { it.stremio } ?: throw DeviceAddons.Failed(DeviceAddons.Failure.Unreachable)
-        val me = profile() ?: throw DeviceAddons.Failed(DeviceAddons.Failure.Unreachable)
-        val m = DeviceAddons.move(DeviceAddons.list(secrets, me), on, ask, step) { AddonOrder.backUp(it, secrets, me, now()) }
-        DeviceAddons.set(m.left, secrets, me)
-        if (profile() == me) read()
-        shelf()?.let { changed(it.id, account) }
-        m
+    suspend fun moveToAccount(step: suspend (AddonOrder.Step) -> Unit = {}): DeviceAddons.Moved {
+        val mine = mine()?.takeIf { it.shelf.stremio } ?: throw DeviceAddons.Failed(DeviceAddons.Failure.Unreachable)
+        val me = mine.profile
+        return turn.withLock {
+            val before = DeviceAddons.list(secrets, me)
+            val m = DeviceAddons.move(before, mine.shelf, ask, step) { AddonOrder.backUp(it, secrets, me, now()) }
+            // One that came to this device meanwhile stays with those that couldn't go.
+            val gone = (before - m.left.toSet()).mapNotNull(AddonManager::urlOf).toSet()
+            DeviceAddons.set(DeviceAddons.list(secrets, me).filter { AddonManager.urlOf(it) !in gone }, secrets, me)
+            if (profile() == me) read()
+            shelf()?.let { changed(it.id, account) }
+            m
+        }
     }
 
     // ------------------------------------------------------------ the order
@@ -225,11 +237,12 @@ class AddonDesk internal constructor(
      * Saves the account's addons in another order. `baseline`: the list as it was when the page opened,
      * which must still be the account's. Throws [AddonOrder.Failed] when it isn't, or couldn't be written.
      */
-    suspend fun saveOrder(baseline: List<JsonObject>, next: List<JsonObject>, step: suspend (AddonOrder.Step) -> Unit = {}) = turn.withLock {
-        val on = shelf() ?: throw AddonOrder.Failed(AddonOrder.Failure.Unreachable)
-        val me = profile() ?: throw AddonOrder.Failed(AddonOrder.Failure.Unreachable)
-        AddonOrder.save(on, baseline, next, step) { AddonOrder.backUp(baseline, secrets, me, now()) }
-        took(on, next)
-        changed(on.id, next)
+    suspend fun saveOrder(baseline: List<JsonObject>, next: List<JsonObject>, step: suspend (AddonOrder.Step) -> Unit = {}) {
+        val mine = mine() ?: throw AddonOrder.Failed(AddonOrder.Failure.Unreachable)
+        turn.withLock {
+            AddonOrder.save(mine.shelf, baseline, next, step) { AddonOrder.backUp(baseline, secrets, mine.profile, now()) }
+            took(mine.shelf, next)
+            changed(mine.shelf.id, next)
+        }
     }
 }

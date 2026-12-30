@@ -182,6 +182,7 @@ fun titleMeta(r: JsonObject, kind: String): Meta? {
         description = r.content("overview"),
         releaseInfo = (r.content("release_date") ?: r.content("first_air_date"))?.take(4),
         imdbRating = if (vote > 0) String.format(Locale.ROOT, "%.1f", vote) else null,
+        released = r.content("release_date") ?: r.content("first_air_date"),
     )
 }
 

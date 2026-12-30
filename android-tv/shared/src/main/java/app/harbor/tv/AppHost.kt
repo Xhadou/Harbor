@@ -18,6 +18,11 @@ interface AppHost {
     /** Continue Watching where the device's own home screen shows it; empty takes it off. */
     fun publishContinue(items: List<LibItem>)
     val storage: SecretStore
+    /**
+     * Keeps every sign-in on the account here, also those the app has no use for, so that they go along
+     * with the primary role. Only for an app whose [storage] is encrypted.
+     */
+    val keepsEverySignin: Boolean get() = false
 }
 
 /** Where the account, its keys and the choices made on the device are kept. */
@@ -29,8 +34,9 @@ fun interface SecretStore {
  * The app's own releases among all of the fork's. [tag] matches a whole tag and its three groups are
  * the version, [asset] matches the name of the file to install. [filePrefix] is the downloaded
  * file's name before the version, [installAction] the broadcast Android answers an install with.
+ * [ownPackageOnly]: Android is told to install nothing but a new version of this app.
  */
-data class ReleaseChannel(val tag: Regex, val asset: Regex, val filePrefix: String, val installAction: String)
+data class ReleaseChannel(val tag: Regex, val asset: Regex, val filePrefix: String, val installAction: String, val ownPackageOnly: Boolean = false)
 
 /** "this TV" where a sentence starts with it, and as "the TV". */
 internal val AppHost.thisDeviceFirst: String get() = thisDevice.replaceFirstChar { it.uppercase() }

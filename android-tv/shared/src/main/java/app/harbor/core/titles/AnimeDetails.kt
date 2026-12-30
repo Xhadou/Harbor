@@ -38,6 +38,14 @@ suspend fun animeIds(m: Meta, isAnime: Boolean, fetch: suspend (String) -> Strin
     return AnimeIds(ids["kitsu_id"].int, ids["anilist_id"].int, ids["mal_id"].int)
 }
 
+/** Null for what isn't anime, and for a child. */
+suspend fun animeDetails(
+    m: Meta, isAnime: Boolean, kid: Boolean, naming: String = "english", fetch: suspend (String) -> String = Net::get, send: Send = netSend,
+): AnimeDetails? {
+    if (kid) return null
+    return AnimeDetails.of(animeIds(m, isAnime, fetch) ?: return null, naming, send)
+}
+
 /** What AniList and Kitsu add to an anime's page (anilist/media-details.ts, anime-characters.ts, kitsu.ts). */
 data class AnimeDetails(
     val native: String? = null,

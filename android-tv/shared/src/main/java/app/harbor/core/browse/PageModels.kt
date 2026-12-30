@@ -81,6 +81,24 @@ class FeedModel(
         following = null
     }
 
+    /**
+     * The page pulled down: `next` is loaded while what is there stays, and takes its place whole.
+     * False where nothing of it came and the page had rows: those stay.
+     */
+    suspend fun renew(next: RowsLoader): Boolean {
+        next.follows(loader)
+        val page = next.load()
+        if (page.state != BrowsePage.State.Ready && shown.value.state == BrowsePage.State.Ready) return false
+        following?.cancel()
+        loading?.cancel()
+        loader = next
+        patient = false
+        shown.value = State()
+        take(page)
+        following = scope.launch { next.page.collect { take(it) } }
+        return true
+    }
+
     fun retry() {
         loading = scope.launch { loader.retry() }
     }
