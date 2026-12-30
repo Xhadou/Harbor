@@ -87,7 +87,7 @@ export function AccountStub() {
     { id: "provider" as const, label: t("Account provider") },
     ...(isNuvio
       ? [{ id: "nuvio" as const, label: t("Nuvio") }]
-      : [{ id: "stremio" as const, label: t("Stremio") }]),
+      : [{ id: "stremio" as const, label: t("Import from Stremio") }]),
   ];
 
   // A sign-in the service ended opens on the tab that says so and signs back in.
@@ -174,9 +174,7 @@ export function AccountStub() {
           ? t(
               "Nuvio account credentials, profile slot mapping, and cloud addons are restricted to the primary profile.",
             )
-          : t(
-              "Stremio account credentials, install links, and synced addons are restricted to the primary profile.",
-            ),
+          : t("Addons and their install links are restricted to the primary profile."),
       });
       return;
     }
@@ -320,23 +318,28 @@ function StremioTab({ manage, own }: { manage: boolean; own: boolean }) {
   const { authKey } = useAuth();
   return (
     <>
+      <Section
+        title={t("Stremio account")}
+        subtitle={
+          authKey
+            ? t("Library, watch progress, and addon collection sync from this account.")
+            : t(
+                "Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio.",
+              )
+        }
+      >
+        <StremioCard showBorrowed={manage} />
+      </Section>
       {manage && (
         <Section
           title={t("Stremio install links")}
           subtitle={t(
-            "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.",
+            "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.",
           )}
         >
           <StremioDeeplinkRow />
         </Section>
       )}
-
-      <Section
-        title={t("Stremio account")}
-        subtitle={t("Library, watch progress, and addon collection sync from this account.")}
-      >
-        <StremioCard showBorrowed={manage} />
-      </Section>
       {authKey && (manage || own) && (
         <Section
           title={t("Synced addons")}
@@ -353,6 +356,7 @@ function StremioTab({ manage, own }: { manage: boolean; own: boolean }) {
 
 function StremioDeeplinkRow() {
   const t = useT();
+  const { authKey } = useAuth();
   const { settings, update } = useSettings();
   const [onHere, changeHere] = useOpensLinks("stremio");
   const windows = isWindowsDesktop();
@@ -362,7 +366,9 @@ function StremioDeeplinkRow() {
       <ToggleRow
         label={t("Catch stremio:// install links inside Harbor")}
         sub={t(
-          "Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).",
+          authKey
+            ? "Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop)."
+            : "Harbor's in-app installer animates the manifest install and keeps you in context. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).",
         )}
         leading={<Link2 size={18} strokeWidth={2} />}
         value={on}

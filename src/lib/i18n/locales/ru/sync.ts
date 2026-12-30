@@ -112,10 +112,6 @@ const sync: Record<string, string> = {
   "One list": "Один список",
   "Every collection": "Все коллекции",
   "Sign in to": "Войдите в",
-  "Sign in to filter by your library": "Войдите, чтобы фильтровать по своей библиотеке",
-  "Sign in to see your library calendar": "Войдите, чтобы увидеть календарь своей библиотеки",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "Войдите в Stremio или подключите Trakt, чтобы видеть здесь, что вы смотрели.",
   "Open Stremio registration": "Открыть регистрацию Stremio",
   "to bring in your library.": "чтобы перенести свою библиотеку.",
   "Connect your AniList account": "Подключите аккаунт AniList",

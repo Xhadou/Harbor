@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./vi/settings-refinements";
 import watching from "./vi/watching";
+import ownGround from "./vi/own-ground";
 import genreRails from "./vi/genre-rails";
 import coverage from "./vi/coverage";
 import subtitles from "./vi/subtitles";
@@ -137,6 +138,7 @@ const vi: Record<string, string> = {
   ...windowsWords,
   ...liveWeb,
   ...watching,
+  ...ownGround,
   ...genreRails,
 };
 

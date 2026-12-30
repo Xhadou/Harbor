@@ -164,8 +164,6 @@ const sweepF: Record<string, string> = {
   "The myth, reconsidered": "重新审视西部神话",
   "The New, In Cinema, Rerun, and Awards chips. Turn off for a cleaner grid. Score chips are separate, below.":
     "“全新”“影院热映”“重映”和“获奖”标签。关闭后网格会更简洁。评分标签在下方单独设置。",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "接下来的三个页面需要输入文字。扫描此码即可改用手机输入。",
   "The one you are about to watch stays readable.": "你即将观看的内容仍会清晰可读。",
   "The originals": "原创作品",
   "The pointer your right stick moves around Harbor. Pick a shape or use your own image.":
@@ -989,7 +987,6 @@ const sweepF: Record<string, string> = {
   "Your services": "你的服务",
   "Your streaming": "你的流媒体",
   "Your Streaming": "你的流媒体服务",
-  "Your Stremio password": "你的 Stremio 密码",
   "Your TV": "你的电视",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "你的电视无法使用该内容。可能是电视端拒绝了请求。",

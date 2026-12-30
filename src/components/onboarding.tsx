@@ -8,7 +8,6 @@ import { LayoutStep } from "@/components/onboarding/layout-step";
 import { MacSetup } from "@/components/onboarding/mac-setup";
 import { SplashStep } from "@/components/onboarding/splash-step";
 import { StreamingStep } from "@/components/onboarding/streaming-step";
-import { StremioStep } from "@/components/onboarding/stremio-step";
 import { SubtitlesStep } from "@/components/onboarding/subtitles-step";
 import { TasteStep, TASTE_MAX } from "@/components/onboarding/taste-step";
 import { TmdbStep } from "@/components/onboarding/tmdb-step";
@@ -105,7 +104,6 @@ export function OnboardingModal() {
                 {step === "welcome" && <WelcomeStep />}
                 {step === "layout" && <LayoutStep />}
                 {step === "tmdb" && <TmdbStep />}
-                {step === "stremio" && <StremioStep />}
                 {step === "streaming" && <StreamingStep />}
                 {step === "subtitles" && <SubtitlesStep />}
                 {step === "taste" && <TasteStep selected={tastePicks} onToggle={toggleTaste} />}
@@ -121,7 +119,6 @@ export function OnboardingModal() {
               />
               <div className="flex items-center gap-2.5">
                 {(step === "tmdb" ||
-                  step === "stremio" ||
                   step === "streaming" ||
                   step === "subtitles" ||
                   step === "taste") && (

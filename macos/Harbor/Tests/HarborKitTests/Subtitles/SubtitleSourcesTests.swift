@@ -184,6 +184,22 @@ struct SubtitleSourcesTests {
         _ = stub
     }
 
+    @Test func whileOpenSubtitlesDoesntAnswerOthersStandIn() async {
+        func asked(_ status: Int, hash: String? = nil) async -> [String] {
+            let stub = SubtitleStub { r in r.url.contains("strem.io") ? SubtitleAnswer(status: status, body: Data(#"{"subtitles":[]}"#.utf8)) : SubtitleAnswer(body: Data("{}".utf8)) }
+            let q = SubtitleQuery(type: "series", imdb: "tt1", id: "tt1:1:2", title: "Show", season: 1, episode: 2, langs: ["en"], hash: hash)
+            for await _ in OnlineSubtitles(prefs: .init(settings: nil), memory: .init(), http: stub).run(q, addons: [], film: nil) {}
+            return stub.asked.compactMap { URL(string: $0.url)?.host }
+        }
+        #expect(Set(await asked(503)) == ["opensubtitles-v3.strem.io", "www.podnapisi.net", "api.gestdown.info"])
+        // Nothing found is an answer.
+        #expect(await asked(200) == ["opensubtitles-v3.strem.io"])
+        // One that is asked anyway isn't asked once more.
+        func podnapisi(_ status: Int) async -> Int { await asked(status, hash: "abc").count { $0 == "www.podnapisi.net" } }
+        let down = await podnapisi(503), up = await podnapisi(200)
+        #expect(down == up)
+    }
+
     @Test func aProviderThatAsksForRestGetsIt() async {
         let memory = SubtitleProviderMemory()
         let stub = SubtitleStub { r in

@@ -36,7 +36,6 @@ const chrome: Record<string, string> = {
   "profile.editThis": "Chỉnh sửa hồ sơ này",
   "profile.new": "Hồ sơ mới",
   "profile.signOut": "Đăng xuất khỏi Stremio",
-  "profile.signIn": "Đăng nhập vào Stremio",
   "profile.switch": "Chuyển hồ sơ",
   "profile.primary": "Chính",
   "profile.signedIn": "Đã đăng nhập vào Stremio",

@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ko/settings-refinements";
 import watching from "./ko/watching";
+import ownGround from "./ko/own-ground";
 import genreRails from "./ko/genre-rails";
 import coverage from "./ko/coverage";
 import subtitles from "./ko/subtitles";
@@ -97,6 +98,7 @@ const ko: Record<string, string> = {
   ...windowsWords,
   ...liveWeb,
   ...watching,
+  ...ownGround,
   ...genreRails,
 };
 

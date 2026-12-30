@@ -162,10 +162,10 @@ struct ProfileFields: View {
             }
             if whole, model.isMain, !profile.isPrimary, let main = model.primary {
                 SettingLines {
-                    SettingLine(id: "login", title: tr("Stremio account"),
-                                desc: profile.shareWith == nil ? tr("Sign in from Settings on this profile. Library and addons stay separate.")
-                                    : tr("Use the primary profile's Stremio library, watchlist, and addons."), step: { share($0 < 0 ? main : nil) }) {
-                        Segments(options: [(true, tr("Use {name}'s", ["name": main.name])), (false, tr("Use my own"))], picked: profile.shareWith != nil) { share($0 ? main : nil) }
+                    SettingLine(id: "login", title: tr("Addons"),
+                                desc: profile.shareWith == nil ? tr("This profile's addons are set up by themselves.")
+                                    : tr("The same addons as the primary profile, and its Stremio account if it has one."), step: { share($0 < 0 ? main : nil) }) {
+                        Segments(options: [(true, tr("Share with {name}", ["name": main.name])), (false, tr("Use its own addons"))], picked: profile.shareWith != nil) { share($0 ? main : nil) }
                     }
                     if !profile.kid, profile.shareWith == nil {
                         SettingLine(id: "import", title: tr("Import data from {name}", ["name": main.name]), press: { bring(main) }) {

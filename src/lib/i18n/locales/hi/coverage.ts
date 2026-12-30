@@ -1042,7 +1042,6 @@ const coverage: Record<string, string> = {
   "profile.fallback": "प्रोफ़ाइल",
   "profile.new": "नई प्रोफ़ाइल",
   "profile.primary": "प्राथमिक",
-  "profile.signIn": "Stremio में साइन इन करें",
   "profile.signOut": "Stremio से साइन आउट करें",
   "profile.signedIn": "Stremio में साइन इन हैं",
   "profile.switch": "प्रोफ़ाइल बदलें",

@@ -406,8 +406,6 @@ const catalog09: Record<string, string> = {
   "Sign in to": "서비스에 로그인",
   "Sign in to Harbor": "Harbor에 로그인",
   "Sign in to Stremio": "Stremio에 로그인",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "Harbor에서 동기화할 관심 목록을 확인할 수 있도록 먼저 Stremio에 로그인하세요.",
   "Sign in to Stremio first.": "먼저 Stremio에 로그인하세요.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "먼저 Stremio에 로그인하세요. 복구 작업은 현재 프로필의 라이브러리만 검사합니다.",
@@ -415,19 +413,7 @@ const catalog09: Record<string, string> = {
     "먼저 Stremio에 로그인하세요. 활성 프로필의 라이브러리를 검색합니다.",
   "Sign in to Stremio first. Your installed addons sync from there.":
     "먼저 Stremio에 로그인하세요. 설치된 애드온이 Stremio에서 동기화됩니다.",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "시청 기록을 보려면 Stremio에 로그인하거나 설정에서 Trakt를 연결하세요.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "여기에 라이브러리를 표시하려면 Stremio에 로그인하거나 설정에서 Trakt를 연결하세요.",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "여기에서 시청 기록을 보려면 Stremio에 로그인하거나 Trakt를 연결하세요.",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "계정에 동기화된 애드온을 정리하려면 Stremio에 로그인하세요.",
-  "Sign in to filter by your library": "내 라이브러리로 필터링하려면 로그인",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "로그인하면 이어보기, 관심 목록, 기존에 구성한 애드온을 그대로 동기화할 수 있습니다. 선택 사항이며, 로그아웃 상태에서도 Harbor의 모든 기능을 사용할 수 있습니다.",
   "Sign in to pick up where you left off.": "이어서 이용하려면 로그인하세요.",
-  "Sign in to see your library calendar": "라이브러리 캘린더를 보려면 로그인",
   "Sign in to sync your addons across devices": "로그인하여 여러 기기에서 애드온을 동기화하세요.",
   "Sign in to sync your library, watch progress, and addons.":
     "로그인하여 라이브러리, 시청 진도, 애드온을 동기화하세요.",
@@ -712,9 +698,6 @@ const catalog09: Record<string, string> = {
   "Step 1 · Open Simkl": "1단계 · Simkl 열기",
   "Step 1 · Open Trakt": "1단계 · Trakt 열기",
   "Step 2 · Enter this code": "2단계 · 이 코드 입력",
-  "Step 2 · Stremio": "2단계 · Stremio",
-  "Step 3 · Streaming": "3단계 · 스트리밍",
-  "Step 4 · Subtitles": "4단계 · 자막",
   "Step back one frame and pause. Frame-accurate on mpv.":
     "한 프레임 뒤로 이동하고 일시 정지합니다. mpv에서 프레임 단위로 정확하게 작동합니다.",
   "Step forward one frame and pause. Frame-accurate on mpv.":

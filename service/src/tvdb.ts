@@ -63,7 +63,7 @@ async function get(
 }
 
 /** Like `get`, for the answers built here: null when TheTVDB has nothing (404), and any other error throws. */
-async function read<T>(env: Env, path: string, until: number): Promise<T | null> {
+export async function read<T>(env: Env, path: string, until: number): Promise<T | null> {
   const { status, body } = await get(env, path, until);
   if (status === 404) return null;
   if (status !== 200) throw new HttpError(502, "tvdb_unavailable");

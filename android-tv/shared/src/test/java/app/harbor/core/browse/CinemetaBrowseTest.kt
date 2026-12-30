@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import app.harbor.tv.TitleService
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class CinemetaBrowseTest {
@@ -15,7 +16,8 @@ class CinemetaBrowseTest {
     private var status = 200
     private var clock = 0L
     private var hold = CompletableDeferred(Unit)
-    private val cinemeta = CinemetaBrowse(Fetch { _, _, _ -> asked.incrementAndGet(); hold.await(); Answer(status, """{"metas":[{"id":"tt1","type":"movie","name":"A"}]}""") }) { clock }
+    private val away = TitleService(Fetch { _, _, _ -> Answer(404, "") })
+    private val cinemeta = CinemetaBrowse(Fetch { _, _, _ -> asked.incrementAndGet(); hold.await(); Answer(status, """{"metas":[{"id":"tt1","type":"movie","name":"A"}]}""") }, away) { clock }
 
     @Test fun rowsAndTheBigPictureShareOneAnswer() = runTest {
         hold = CompletableDeferred()

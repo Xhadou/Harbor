@@ -181,7 +181,8 @@ struct PickerNotes: View {
         let found = desk.found, off = desk.safety == .off || model.setting("streamFilterLevel")?.string == "off"
         if found.raw == 0 {
             if desk.asked == 0 {
-                empty(tr("No sources found"), request.title.name, tr("Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything."), nil)
+                empty(tr("No sources found"), request.title.name, tr("Harbor has no streaming source to ask yet. Add one to play this."),
+                      model.canOpenSettings && model.seesStremio ? (tr("Browse addons"), { model.goTo(.addons) }) : nil)
             } else {
                 empty(tr("No source returned a stream"),
                       desk.asked == 1 ? tr("Harbor queried 1 addon and got nothing back") : tr("Harbor queried {n} addons and got nothing back", ["n": desk.asked]),

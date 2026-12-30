@@ -30,13 +30,14 @@ function scopedIds(q: SubSearchQuery): Array<{ id: string; type: "series" | "mov
   return [{ id: tt, type: q.type === "series" ? "series" : "movie" }];
 }
 
-async function callEndpoint(base: string, type: string, id: string): Promise<RawSub[]> {
+/** Null when it can't be asked, which is not the same as nothing found. */
+async function callEndpoint(base: string, type: string, id: string): Promise<RawSub[] | null> {
   const url = `${base}/subtitles/${type}/${id}.json`;
   try {
     const res = await safeFetch(url, { headers: { Accept: "application/json" } });
     if (!res.ok) {
       dwarn(`[opensubtitles-v3] endpoint returned ${res.status}`);
-      return [];
+      return null;
     }
     const data = (await res.json()) as { subtitles?: RawSub[] };
     const list = Array.isArray(data?.subtitles) ? data.subtitles : [];
@@ -44,11 +45,12 @@ async function callEndpoint(base: string, type: string, id: string): Promise<Raw
     return list;
   } catch {
     dwarn("[opensubtitles-v3] endpoint fetch failed");
-    return [];
+    return null;
   }
 }
 
-export async function searchOpenSubtitlesV3(q: SubSearchQuery): Promise<SubResult[]> {
+/** Null when none of its addresses answers. */
+export async function searchOpenSubtitlesV3(q: SubSearchQuery): Promise<SubResult[] | null> {
   if (!q.imdbId) {
     dinfo("[opensubtitles-v3] no imdbId, skipping");
     return [];
@@ -58,10 +60,11 @@ export async function searchOpenSubtitlesV3(q: SubSearchQuery): Promise<SubResul
   const results = await Promise.all(
     ENDPOINTS.flatMap((base) => targets.map((t) => callEndpoint(base, t.type, t.id))),
   );
+  if (results.every((list) => list === null)) return null;
   const seen = new Set<string>();
   const merged: RawSub[] = [];
   for (const list of results) {
-    for (const s of list) {
+    for (const s of list ?? []) {
       if (!s.url) continue;
       const key = `${s.lang}|${s.url}`;
       if (seen.has(key)) continue;

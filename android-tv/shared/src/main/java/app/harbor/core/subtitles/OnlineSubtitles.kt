@@ -11,7 +11,10 @@ import app.harbor.core.streams.string
 import app.harbor.core.streams.text
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
@@ -77,7 +80,8 @@ class OnlineSubtitles(
     /**
      * The whole list so far, in order, each time a source answers. `everywhere` also asks Podnapisi and Gestdown when
      * no key is in use, as a search by hand does; `again` passes over what is kept. `byFile`: only those that can find
-     * one by the film's fingerprint. `left` hears how many are still out.
+     * one by the film's fingerprint. `left` hears how many are still out. Where OpenSubtitles can't be asked, those
+     * two stand in for it.
      */
     fun run(
         q: SubtitleQuery, addons: List<Addon>, film: ReleaseTags?, everywhere: Boolean = false, again: Boolean = false, byFile: Boolean = false,
@@ -88,7 +92,7 @@ class OnlineSubtitles(
         val answers = MutableList(jobs.size) { emptyList<OnlineSubtitle>() }
         val done = Channel<Pair<Int, List<OnlineSubtitle>>>(Channel.UNLIMITED)
         jobs.forEachIndexed { i, job ->
-            launch(work) { done.send(i to (withTimeoutOrNull((timeout * 1000).toLong()) { runCatchingSubtitle { job() } } ?: emptyList())) }
+            launch(work) { done.send(i to (job() ?: emptyList())) }
         }
         for (waiting in jobs.size - 1 downTo 0) {
             val (i, some) = done.receive()
@@ -102,7 +106,7 @@ class OnlineSubtitles(
         val i = q.byImdb
         val p = SubtitleProviders(http, prefs.keys, memory)
         val out = mutableListOf<suspend () -> List<OnlineSubtitle>?>()
-        if (prefs.openSubtitles && !byFile) out += { openSubtitles(i) }
+        suspend fun within(ask: suspend () -> List<OnlineSubtitle>?) = withTimeoutOrNull((timeout * 1000).toLong()) { runCatchingSubtitle { ask() } }
         // With no id to go by, Wyzie is the one that can look by name.
         if (!byFile && (prefs.wyzie || (everywhere && q.imdb == null && q.title != null))) out += { p.wyzie(i) }
         if (prefs.addons && !byFile) for (a in addons) out += { addon(a, q, timeout) }
@@ -117,7 +121,19 @@ class OnlineSubtitles(
             if (all && i.isSeries) add(OnlineSubtitle.Source.gestdown) { p.gestdown(i) }
             if (prefs.subsource && prefs.keys.subsource != null) add(OnlineSubtitle.Source.subsource) { p.subsource(i) }
         }
-        return out
+        val asked = out.map { ask -> suspend { within(ask) } }
+        if (!prefs.openSubtitles || byFile) return asked
+        val spare = buildList<suspend () -> List<OnlineSubtitle>?> {
+            if (!everywhere && !prefs.extras) {
+                if (q.hash == null) add { kept(OnlineSubtitle.Source.podnapisi, i, again) { p.podnapisi(i) } }
+                if (i.isSeries) add { kept(OnlineSubtitle.Source.gestdown, i, again) { p.gestdown(i) } }
+            }
+        }
+        // They have the whole time to themselves: it may have taken all of its own.
+        val first: suspend () -> List<OnlineSubtitle>? = {
+            within { openSubtitles(i) } ?: coroutineScope { spare.map { async { within(it).orEmpty() } }.awaitAll().flatten() }
+        }
+        return listOf(first) + asked
     }
 
     private suspend fun kept(s: OnlineSubtitle.Source, q: SubtitleQuery, again: Boolean, ask: suspend () -> List<OnlineSubtitle>?): List<OnlineSubtitle>? {
@@ -131,20 +147,24 @@ class OnlineSubtitles(
 
     // OpenSubtitles and the add-ons
 
-    private suspend fun rows(url: String, timeout: Double, local: Boolean = false): List<JsonObject> {
+    /** Null where no answer came, or none that can be read. */
+    private suspend fun rowsOrNone(url: String, timeout: Double, local: Boolean = false): List<JsonObject>? {
         val r = runCatchingSubtitle { http.get(SubtitleRequest(url, mapOf("Accept" to "application/json")), timeout, 8 shl 20, local) }
-        if (r == null || !r.ok) return emptyList()
-        val o = runCatching { Json.parseToJsonElement(String(r.body, Charsets.UTF_8)) as? JsonObject }.getOrNull()
-        return o?.get("subtitles").array.orEmpty().mapNotNull { it.obj }
+        if (r == null || !r.ok) return null
+        val o = runCatching { Json.parseToJsonElement(String(r.body, Charsets.UTF_8)) as? JsonObject }.getOrNull() ?: return null
+        return o["subtitles"].array.orEmpty().mapNotNull { it.obj }
     }
 
-    private suspend fun openSubtitles(q: SubtitleQuery): List<OnlineSubtitle> {
+    private suspend fun rows(url: String, timeout: Double, local: Boolean = false): List<JsonObject> = rowsOrNone(url, timeout, local).orEmpty()
+
+    /** Null where it can't be asked. */
+    private suspend fun openSubtitles(q: SubtitleQuery): List<OnlineSubtitle>? {
         val imdb = q.imdb?.takeIf { it.isNotEmpty() } ?: return emptyList()
         val tt = if (imdb.startsWith("tt")) imdb else "tt$imdb"
         val path = q.episode?.let { "series/$tt:${q.season ?: 1}:$it" } ?: "${q.type}/$tt"
         val seen = HashSet<String>()
         val count = HashMap<String, Int>()
-        return rows("$OPEN_SUBTITLES/subtitles/$path.json", 12.0).mapNotNull { o ->
+        return rowsOrNone("$OPEN_SUBTITLES/subtitles/$path.json", 12.0)?.mapNotNull { o ->
             val url = o["url"].string
             if (url.isNullOrEmpty() || !seen.add("${o["lang"].text ?: ""}|$url")) return@mapNotNull null
             val lang = SubLang.normalize(o["lang"].text)

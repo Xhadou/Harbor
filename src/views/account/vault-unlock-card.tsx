@@ -276,7 +276,7 @@ export function VaultUnlockCard() {
         <SettingRow
           label={t("Bring your sign-ins to your other devices")}
           desc={t(
-            "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.",
+            "Harbor locks your sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.",
           )}
           icon={<KeyRound className="h-[18px] w-[18px]" />}
         >
@@ -329,7 +329,7 @@ export function VaultUnlockCard() {
       <SettingRow
         label={t("Bring your sign-ins to your other devices")}
         desc={t(
-          "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.",
+          "Harbor locks your sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.",
         )}
         icon={<KeyRound className="h-[18px] w-[18px]" />}
       >

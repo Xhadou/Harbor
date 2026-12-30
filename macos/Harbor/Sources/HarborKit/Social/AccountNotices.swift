@@ -151,16 +151,15 @@ public struct Announcement: Hashable, Sendable, Identifiable {
     }
 }
 
-/// Setup on a new Mac: a language, Stremio, something to play from (setup-steps.ts).
+/// Setup on a new Mac: a language, then something to play from (setup-steps.ts).
 public enum SetupStep: String, CaseIterable, Sendable {
-    case language, stremio, source, done
+    case language, source, done
     public enum Forward: Sendable { case go, skip, finish }
 
     /// One button that reads "Skip" until the step has what it asks for.
-    public func forward(signedIn: Bool, sources: Int) -> Forward {
+    public func forward(sources: Int) -> Forward {
         switch self {
         case .language: .go
-        case .stremio: signedIn ? .go : .skip
         case .source: sources > 0 ? .go : .skip
         case .done: .finish
         }

@@ -40,7 +40,6 @@ const chrome: Record<string, string> = {
   "profile.editThis": "تعديل هذا الملف الشخصي",
   "profile.new": "ملف شخصي جديد",
   "profile.signOut": "تسجيل الخروج من Stremio",
-  "profile.signIn": "تسجيل الدخول إلى Stremio",
   "profile.switch": "تبديل الملف الشخصي",
   "profile.primary": "أساسي",
   "profile.signedIn": "تم تسجيل الدخول إلى Stremio",

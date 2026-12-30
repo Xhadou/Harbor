@@ -645,7 +645,6 @@ const catalog: Record<string, string> = {
   "Don't ask again": "Jangan tanya lagi",
   "Don't ask me again": "Jangan tanya saya lagi",
   "Don't have an account?": "Belum punya akun?",
-  "Don't have an account? Create one →": "Belum punya akun? Buat akun →",
   "Donating to Harbor": "Berdonasi ke Harbor",
   Done: "Selesai",
   "Done editing": "Selesai mengedit",

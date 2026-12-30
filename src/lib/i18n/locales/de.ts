@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./de/settings-refinements";
 import watching from "./de/watching";
+import ownGround from "./de/own-ground";
 import genreRails from "./de/genre-rails";
 import sweep from "./de/sweep";
 import used from "./de/used";
@@ -137,6 +138,7 @@ const de: Record<string, string> = {
   ...windowsWords,
   ...liveWeb,
   ...watching,
+  ...ownGround,
   ...genreRails,
 };
 

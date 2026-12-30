@@ -161,8 +161,6 @@ const misc: Record<string, string> = {
     "Chọn một nguồn để lưu xem ngoại tuyến. Bạn có thể theo dõi tiến trình trên trang Tải xuống.",
   "Last source wasn't actually cached on your debrid yet. Pick another from the list.":
     "Nguồn gần nhất thực ra chưa được lưu vào bộ nhớ đệm trên dịch vụ debrid của bạn. Hãy chọn nguồn khác trong danh sách.",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.":
-    "Harbor không thể xác định ID dùng được cho tựa phim này. Hãy thêm khóa TMDB trong phần Cài đặt thư viện hoặc đăng nhập Stremio để mở rộng phạm vi hỗ trợ.",
   "No playable streams turned up, and no debrid is configured. Real-Debrid, TorBox, AllDebrid, Premiumize, or Debrid-Link will unlock raw torrent results. Some addons bake debrid in (Sootio, Comet/ElfHosted, MediaFusion/ElfHosted) and play without your own keys.":
     "Không tìm thấy luồng phát nào và chưa cấu hình dịch vụ debrid. Real-Debrid, TorBox, AllDebrid, Premiumize hoặc Debrid-Link sẽ mở khóa các kết quả torrent thô. Một số tiện ích bổ sung tích hợp sẵn debrid (Sootio, Comet/ElfHosted, MediaFusion/ElfHosted) và có thể phát mà không cần khóa riêng của bạn.",
   "Set up a debrid": "Thiết lập dịch vụ debrid",
@@ -174,8 +172,6 @@ const misc: Record<string, string> = {
     "Vẫn có rất ít bản phát hành phù hợp cho tựa phim này. Hãy kiểm tra tên tệp và dung lượng trước khi phát.",
   "Show everything anyway": "Vẫn hiển thị tất cả",
   "No source returned a stream": "Không nguồn nào trả về luồng phát",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "Nguồn anime thường phong phú hơn khi dùng cấu hình anime của Torrentio hoặc AIOStreams. Hãy đảm bảo đã cài một trong hai trên Stremio.",
   "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
     "Trên web, Harbor chỉ có thể truy cập các tiện ích bổ sung cho phép trình duyệt truy cập (Torrentio, TorBox, Cinemeta). Với nội dung chưa phát hành, thường chưa có nguồn nào.",
   "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
@@ -395,12 +391,8 @@ const misc: Record<string, string> = {
   "Skip for now": "Tạm bỏ qua",
   "Get Started": "Bắt đầu",
   "Enter Harbor": "Vào Harbor",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Ứng dụng khách cho giao thức Stremio. Chỉ mất hai phút để thiết lập; hầu hết đều không bắt buộc. Bạn luôn toàn quyền kiểm soát mọi khóa.",
   "Trending, in theaters, what's on every streamer.":
     "Thịnh hành, đang chiếu rạp và nội dung trên mọi dịch vụ phát trực tuyến.",
-  "Your Stremio library + addons sync in untouched.":
-    "Thư viện Stremio và tiện ích bổ sung của bạn được đồng bộ nguyên vẹn.",
   "No ads, no tracking. Your data stays on your device unless you turn on sync.":
     "Không quảng cáo, không theo dõi. Dữ liệu của bạn ở lại trên thiết bị trừ khi bạn bật đồng bộ.",
   "Built for Adventure!": "Được tạo ra cho cuộc phiêu lưu!",
@@ -418,7 +410,6 @@ const misc: Record<string, string> = {
   "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
     "Bỏ qua nếu bạn chỉ muốn dùng Cinemeta. Harbor vẫn hoạt động, nhưng sẽ hiển thị ít hàng hơn.",
   "Sign-in failed": "Đăng nhập thất bại",
-  "Step 2 · Stremio": "Bước 2 · Stremio",
   "You're in": "Đã đăng nhập",
   "Library and addons will sync in once you're past setup.":
     "Thư viện và tiện ích bổ sung sẽ được đồng bộ sau khi bạn hoàn tất thiết lập.",
@@ -426,18 +417,12 @@ const misc: Record<string, string> = {
   "Sign in to Stremio": "Đăng nhập Stremio",
   "Don't have an account?": "Chưa có tài khoản?",
   "Create one": "Tạo tài khoản",
-  "Bring in your library": "Nhập thư viện của bạn",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "Đăng nhập để đồng bộ mục Xem tiếp, danh sách xem và mọi tiện ích bổ sung bạn đã tuyển chọn. Không bắt buộc; Harbor vẫn hoạt động đầy đủ khi chưa đăng nhập.",
   "Sign in with": "Đăng nhập bằng",
-  "Don't have an account? Create one →": "Chưa có tài khoản? Tạo tài khoản →",
-  "Step 3 · Streaming": "Bước 3 · Dịch vụ phát trực tuyến",
   "Pick what you actually use": "Chọn các dịch vụ bạn thực sự dùng",
   "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
     "Harbor lấy các tựa phim phổ biến nhất hiện có trên từng dịch vụ. Tắt những dịch vụ bạn không đăng ký.",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
     "Các hàng này sẽ được kích hoạt sau khi đặt khóa TMDB. Bạn có thể quay lại đây bất cứ lúc nào trong Cài đặt.",
-  "Step 4 · Subtitles": "Bước 4 · Phụ đề",
   "Pick your subtitle languages": "Chọn ngôn ngữ phụ đề",
   "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
     "Khi bắt đầu phát, Harbor sẽ tự động tìm và tải phụ đề bằng một trong các ngôn ngữ này. Kết quả khớp đầu tiên có sẵn sẽ được chọn, vì vậy hãy đặt ngôn ngữ chính lên đầu.",

@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./tr/settings-refinements";
 import watching from "./tr/watching";
+import ownGround from "./tr/own-ground";
 import genreRails from "./tr/genre-rails";
 import miscA from "./tr/misc-a";
 import miscB from "./tr/misc-b";
@@ -97,6 +98,7 @@ const tr: Record<string, string> = {
   ...liveWeb,
   ...newStrings,
   ...watching,
+  ...ownGround,
   ...genreRails,
 };
 

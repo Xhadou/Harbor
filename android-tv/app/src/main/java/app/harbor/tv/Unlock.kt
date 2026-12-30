@@ -55,7 +55,7 @@ fun VaultStrip(model: AppModel, modifier: Modifier = Modifier) {
             Text(if (locked) "Your profiles' sign-ins are locked on this TV" else "Your profiles' sign-ins aren't shared yet", style = H.label)
             Spacer(Modifier.height(4.dp))
             Text(
-                if (locked) "Approve it from your computer, or use your recovery key, to bring each profile's Stremio login and library here."
+                if (locked) "Approve it from your computer, or use your recovery key, to bring each profile's sign-ins, library and addons here."
                 else "On your computer, open Settings › Harbor account and turn on \"Bring your sign-ins to your other devices\".",
                 style = H.body,
                 maxLines = 2,

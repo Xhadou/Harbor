@@ -103,6 +103,7 @@ struct SettingsTests {
         #expect(SettingsCatalog.way(to: "streaming") == [.page("sources")])
         #expect(SettingsCatalog.way(to: "advanced", tab: "metadata") == [.page("metadata")])
         #expect(SettingsCatalog.way(to: "account", tab: "stremio") == [.page("stremio")])
+        #expect(SettingsCatalog.way(to: "account", tab: "addons") == [.page("addons")])
         #expect(SettingsCatalog.way(to: "home.rows") == [.page("home"), .page("home.rows")])
         #expect(SettingsCatalog.way(to: "trackers.trakt") == [.page("trackers"), .page("trackers.trakt")])
         #expect(SettingsCatalog.way(to: "root") == [])
@@ -123,7 +124,7 @@ struct SettingsTests {
 
     @Test(arguments: addonStops) func addonsAreClosedToWhoMayNotManageThem(stop: Stop) async {
         await enter(guest)
-        #expect(stop.refused(app) == tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile."))
+        #expect(stop.refused(app) == tr("Addons and their install links are restricted to the primary profile."))
         #expect(!SettingsCatalog.hits(app).contains { $0.page.id == "addons" })
         // By the model's own way there, too: a link, or a page that sends to Addons.
         door.asked(.init(page: "addons"), app, way)

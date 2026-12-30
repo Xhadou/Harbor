@@ -777,8 +777,6 @@ const settings: Record<string, string> = {
   "Harbor Relay": "Harbor Relay",
   "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
     "Harbor fängt Installationslinks mit stremio:// ab, damit Konfiguration und Installation innerhalb der App bleiben.",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "Harbor fängt stremio://-Installationslinks ab, damit Konfiguration und Installation innerhalb der App bleiben. Jede Installation wird außerdem mit deinem Stremio-Konto synchronisiert, sodass die offizielle App die maßgebliche Zentrale für deine Mediathek bleibt.",
   "Harbor checks automatically every few hours.":
     "Harbor sucht automatisch alle paar Stunden nach Aktualisierungen.",
   "Harbor checks harborcommunity.site for new versions and installs them in place.":
@@ -1717,8 +1715,6 @@ const settings: Record<string, string> = {
   "Shows your Letterboxd catalogs on the home page and a Letterboxd panel on film pages.":
     "Zeigt deine Letterboxd-Kataloge auf der Startseite und einen Letterboxd-Bereich auf Filmseiten an.",
   "Sign in to Harbor": "Bei Harbor anmelden",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "Melde dich zuerst bei Stremio an, damit Harbor weiß, welche Merkliste synchronisiert werden soll.",
   "Sign in to Stremio first.": "Melde dich zuerst bei Stremio an.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "Melde dich zuerst bei Stremio an. Die Reparatur durchsucht nur die Mediathek des aktiven Profils.",
@@ -2215,8 +2211,6 @@ const settings: Record<string, string> = {
     "Du verwendest den neuesten Build. Frühere Builds erscheinen hier, sobald neue Versionen veröffentlicht werden.",
   "You're on the latest version.": "Du verwendest die neueste Version.",
   "Your Letterboxd password": "Dein Letterboxd-Passwort",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "Deine Stremio-Anmeldung. Mediathek, Wiedergabefortschritt und Add-ons werden darüber synchronisiert.",
   "Your Trakt watchlist": "Deine Trakt-Merkliste",
   "Your Trakt watchlist is empty, nothing to import.":
     "Deine Trakt-Merkliste ist leer. Es gibt nichts zu importieren.",

@@ -31,6 +31,7 @@ function fixture() {
     },
     "@/lib/config/endpoints": { HARBOR_API_BASE: "https://fixture.invalid" },
     "@/lib/safe-fetch": { safeFetch: send },
+    "@/lib/title-service": {},
     "@/lib/providers/csm": {},
   };
   const source = readFileSync(

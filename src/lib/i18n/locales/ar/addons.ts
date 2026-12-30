@@ -188,8 +188,6 @@ const addons: Record<string, string> = {
   "These live in Harbor on this computer and never touch your account.":
     "توجد هذه في Harbor على هذا الحاسوب ولا تمسّ حسابك أبدًا.",
   "On this device": "على هذا الجهاز",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "سجّل الدخول إلى Stremio لتنظيم الإضافات المتزامنة مع حسابك.",
   "Good to know": "جدير بالمعرفة",
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "يستجيب رقم 1 أولًا عند الضغط على تشغيل، ما لم تكن هناك أولوية بث في الإعدادات.",

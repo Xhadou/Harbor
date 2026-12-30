@@ -88,8 +88,6 @@ const library: Record<string, string> = {
   Light: "Açık",
   "List URL or ID": "Liste URL'si veya kimliği",
   "Loading plugins...": "Eklentiler yükleniyor...",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "Kütüphanem, Stremio'ya kaydettiğiniz dizilerin gelecek bölümlerini gösterir. Bağlantıyı kurmak için oturum açın.",
   "My Simkl": "Simkl'ım",
   "New shows and anime premiering this month, from Simkl":
     "Simkl'den bu ay prömiyer yapacak yeni diziler ve animeler",

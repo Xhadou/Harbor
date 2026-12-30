@@ -103,14 +103,14 @@ export function AddonDetail({
   useEffect(() => {
     const addonName = nameOf(resolved);
     if (isAdultAddon(resolved))
-      return pushActivityHint({ details: "Browsing the addon store", state: "Stremio addons" });
+      return pushActivityHint({ details: "Browsing the addon store", state: "Addons" });
     const rawLogo = resolveAddonLogo(m?.logo, resolved.transportUrl);
     const largeImage = rawLogo && rawLogo.startsWith("https://") ? rawLogo : undefined;
     const shared = { largeImage, largeText: addonName };
     const hint =
       busy === "install"
         ? { details: `Installing ${addonName}`, ...shared }
-        : { details: `Browsing ${addonName}`, state: "Stremio addon", ...shared };
+        : { details: `Browsing ${addonName}`, state: "Addons", ...shared };
     return pushActivityHint(hint);
   }, [resolved, m?.logo, busy]);
 

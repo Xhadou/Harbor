@@ -70,7 +70,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "电视上的剧集衔接",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "将动画列表导入 Harbor，并在观看时更新已看集数。现有进度会保留。",
-  "Bringing your Stremio library?": "想导入 Stremio 媒体库？",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "在《海贼王》等受支持的剧集中按剧情篇章浏览。需要 TMDB 密钥。",
   "Browse pages": "浏览页面",
@@ -150,7 +149,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "为你的名字、一起看中的光标和头像周围的圆环设置颜色。",
   "Confirm clearing {name}": "确认清除{name}",
-  "Connect Stremio to bring in your library and addons.": "连接 Stremio，导入你的媒体库和插件。",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "连接 MyAnimeList 账户，同步观看进度并浏览你的列表。",
   "Connect {service}": "连接 {service}",
@@ -363,7 +361,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "在你的本地网络上",
   "On-screen controls": "屏幕控件",
   "Open Harbor account": "打开 Harbor 账户",
-  "Open Stremio settings": "打开 Stremio 设置",
   "Open on YouTube": "在 YouTube 上打开",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "观看时打开演员列表，点击任意演员查看简介和其他作品。还可启用设备端人脸匹配，显示画面中的演员。默认关闭。",

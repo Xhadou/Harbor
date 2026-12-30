@@ -1,8 +1,9 @@
 import { ROW_ACTION_PRIMARY, ROW_DESC, SettingRow } from "../kit";
 import { SButton } from "../ui";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Fingerprint, LogIn, LogOut, UserRound } from "../icons";
+import { Fingerprint, LogIn, LogOut, Puzzle, UserRound } from "../icons";
 import { AuthModal } from "@/components/auth-modal";
+import { SoftDiv } from "@/components/soft-swap";
 import { useAuth, readPrimaryStremioSession } from "@/lib/auth";
 import { tvFocus } from "@/lib/keyboard-navigation";
 import { navOwnsFocus } from "@/lib/keyboard-navigation/geometry";
@@ -44,25 +45,37 @@ function StremioSource({ c }: { c: NonNullable<ReturnType<typeof useStremioSourc
   const [confirming, setConfirming] = useState(false);
   const name = c.primaryName;
   return (
-    <div className="mb-1 flex flex-col gap-2">
-      <Segmented
-        value={confirming ? "primary" : c.source}
-        options={[
-          ...(c.source === "other"
-            ? [{ value: "other" as const, label: t("Use {name}'s", { name: c.otherName }) }]
-            : []),
-          { value: "primary", label: t("Use {name}'s", { name }) },
-          { value: "own", label: t("Use my own") },
-        ]}
-        onChange={(v) => {
-          if (v === c.source) return setConfirming(false);
-          // Sharing hides this profile's own library and addons: asked first.
-          if (v === "primary") return setConfirming(true);
-          c.set(v);
-        }}
-      />
-      {confirming ? (
-        <div className="flex items-center gap-2">
+    <>
+      <SettingRow
+        icon={<Puzzle size={18} strokeWidth={2} />}
+        label={t("Addons")}
+        desc={
+          c.source === "own"
+            ? t("This profile's addons are set up by themselves.")
+            : c.source === "other"
+              ? t("Using {name}'s addons.", { name: c.otherName })
+              : t("The same addons as the primary profile, and its Stremio account if it has one.")
+        }
+      >
+        <Segmented
+          value={confirming ? "primary" : c.source}
+          options={[
+            ...(c.source === "other"
+              ? [{ value: "other" as const, label: t("Share with {name}", { name: c.otherName }) }]
+              : []),
+            { value: "primary", label: t("Share with {name}", { name }) },
+            { value: "own", label: t("Use its own addons") },
+          ]}
+          onChange={(v) => {
+            if (v === c.source) return setConfirming(false);
+            // Sharing hides this profile's own library and addons: asked first.
+            if (v === "primary") return setConfirming(true);
+            c.set(v);
+          }}
+        />
+      </SettingRow>
+      {confirming && (
+        <SoftDiv data-arrives="rise" className="mb-1 flex items-center gap-2">
           <p className={`min-w-0 flex-1 max-w-[70ch] ${ROW_DESC_BASE} text-ink-subtle`}>
             {t(
               "Switch to sharing? This profile will use {name}'s library, watchlist and addons. Its own data is kept but hidden until you switch back.",
@@ -78,17 +91,9 @@ function StremioSource({ c }: { c: NonNullable<ReturnType<typeof useStremioSourc
           >
             {t("Switch")}
           </SButton>
-        </div>
-      ) : (
-        c.source !== "own" && (
-          <p className={`max-w-[70ch] ${ROW_DESC_BASE} text-ink-subtle`}>
-            {t("Using {name}'s Stremio account.", {
-              name: c.source === "other" ? c.otherName : name,
-            })}
-          </p>
-        )
+        </SoftDiv>
       )}
-    </div>
+    </>
   );
 }
 
@@ -101,7 +106,6 @@ export function StremioCard({ showBorrowed = true }: { showBorrowed?: boolean } 
   const { user, signOut } = useAuth();
   const source = useStremioSource();
   const borrowing = !!source && source.source !== "own";
-  const lender = source?.source === "other" ? source.otherName : source?.primaryName;
   const stremioUser = user ?? readPrimaryStremioSession()?.user ?? null;
   const [reveal, setReveal] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
@@ -128,8 +132,8 @@ export function StremioCard({ showBorrowed = true }: { showBorrowed?: boolean } 
   }, [stremioUser]);
 
   const choice = source && <StremioSource c={source} />;
-  // The primary's login, to a profile without the privilege to see it: the choice alone.
-  if (borrowing && !showBorrowed) return choice;
+  // The choice alone: a login this profile may not see, or addons shared without one.
+  if (borrowing && (!showBorrowed || !stremioUser)) return choice;
 
   if (!stremioUser) {
     return (
@@ -138,22 +142,16 @@ export function StremioCard({ showBorrowed = true }: { showBorrowed?: boolean } 
         <SettingRow
           icon={<LogIn size={18} strokeWidth={2} />}
           label={t("Not signed in")}
-          desc={
-            borrowing
-              ? t("{name} hasn't signed in to Stremio yet.", { name: lender ?? "" })
-              : t("Sign in to sync your library, watch progress, and addons.")
-          }
+          desc={t("Sign in to sync your library, watch progress, and addons.")}
         >
-          {!borrowing && (
-            <button
-              ref={signInRef}
-              type="button"
-              onClick={() => setShowAuth(true)}
-              className={ROW_ACTION_PRIMARY}
-            >
-              {t("Sign in")}
-            </button>
-          )}
+          <button
+            ref={signInRef}
+            type="button"
+            onClick={() => setShowAuth(true)}
+            className={ROW_ACTION_PRIMARY}
+          >
+            {t("Sign in")}
+          </button>
         </SettingRow>
         {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
       </>

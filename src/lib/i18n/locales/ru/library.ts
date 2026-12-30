@@ -23,8 +23,6 @@ const library: Record<string, string> = {
     "Нажмите правой кнопкой на любой фильм или сериал в Harbor либо «Добавить в список просмотра» на его странице, чтобы сохранить его здесь.",
   "Loading favorites…": "Загрузка избранного…",
   "Loading favorites from other providers…": "Загрузка избранного из других сервисов…",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "«Моя библиотека» показывает ближайшие серии сериалов, сохранённых в Stremio. Войдите, чтобы подключить.",
   "Open in Movies": "Открыть в разделе «Фильмы»",
   "Open in TV Shows": "Открыть в разделе «Сериалы»",
   "Open in Anime": "Открыть в разделе «Аниме»",

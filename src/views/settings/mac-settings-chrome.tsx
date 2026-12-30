@@ -294,7 +294,13 @@ export function MacSettingsTabs({
   return (
     <TabStrip
       label={t("Sections")}
-      tabs={tabs.map((tab, index) => ({ key: String(index), label: t(tab.label) }))}
+      tabs={tabs.map((tab, index) => {
+        // One place for Stremio or Nuvio: it is called what the section calls the one it shows.
+        const shown = Array.isArray(tab.tab)
+          ? reg?.tabs.find((own) => own.id === macTabId(tab, offered))
+          : undefined;
+        return { key: String(index), label: t(shown?.label ?? tab.label) };
+      })}
       selected={String(found.index)}
       onPick={(key) => {
         const tab = tabs[Number(key)];

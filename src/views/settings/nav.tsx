@@ -3249,7 +3249,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Sign in to Stremio",
+    label: "Import from Stremio",
     section: "basics",
     keywords: ["sign in", "login", "stremio account", "sync", "manage account", "email", "log in"],
   },
@@ -9629,7 +9629,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["on disk", "local file badge", "downloaded badge", "have it locally"],
   },
   {
-    label: "Use Cinemeta for title metadata",
+    label: "Use Harbor for title details",
     section: "library",
     tab: "providers",
     anchorTitle: "Titles and descriptions",

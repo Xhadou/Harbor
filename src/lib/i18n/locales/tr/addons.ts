@@ -124,8 +124,6 @@ const addons: Record<string, string> = {
   "Set up": "Yapılandır",
   "Show adult addons": "Yetişkinlere yönelik eklentileri göster",
   "Show full documentation": "Tüm dokümantasyonu göster",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "Hesabınızla eşitlenen eklentileri düzenlemek için Stremio'da oturum açın.",
   "Sign in to sync your addons across devices":
     "Eklentilerinizi cihazlar arasında eşitlemek için oturum açın",
   "Six places to start. Tap one and we'll filter the catalog for you.":

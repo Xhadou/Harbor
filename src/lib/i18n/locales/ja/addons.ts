@@ -133,8 +133,6 @@ const addons: Record<string, string> = {
   "These live in Harbor on this computer and never touch your account.":
     "これらはこのパソコンのHarbor内に保存され、アカウントには一切反映されません。",
   "On this device": "このデバイス上",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "アカウントに同期されたアドオンを並べ替えるには、Stremioにログインしてください。",
   "Good to know": "知っておきたいこと",
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "再生を押すと、1番のアドオンが最初にストリームを返します。ただし、設定でストリームの優先順位を指定している場合はそちらが優先されます。",

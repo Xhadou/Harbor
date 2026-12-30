@@ -153,8 +153,8 @@ private fun Form(app: AppModel, form: ProfileForm, close: () -> Unit, pictures: 
             }
         }
         if (kid == null && main != null) {
-            Lines(foot = if (draft.shares) tr("Use the primary profile's Stremio library, watchlist, and addons.") else tr("Library and addons stay separate. Stremio is optional: sign in later in Settings, or not at all.")) {
-                PickLine(tr("Stremio account"), listOf(true to tr("Use {name}'s", "name" to main.name), false to tr("Use my own")), draft.shares) { form.draft = draft.copy(shares = it) }
+            Lines(foot = if (draft.shares) tr("The same addons as the primary profile, and its Stremio account if it has one.") else tr("This profile's addons are set up by themselves.")) {
+                PickLine(tr("Addons"), listOf(true to tr("Share with {name}", "name" to main.name), false to tr("Use its own addons")), draft.shares) { form.draft = draft.copy(shares = it) }
             }
             if (!draft.shares) Lines(head = tr("Start with data from {name}", "name" to main.name), foot = tr("Copied once. Afterwards this profile keeps its own copy.")) { BringRows(form.bring, form.source) { form.bring = it } }
         }

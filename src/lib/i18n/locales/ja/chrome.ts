@@ -36,7 +36,6 @@ const chrome: Record<string, string> = {
   "profile.editThis": "このプロフィールを編集",
   "profile.new": "新しいプロフィール",
   "profile.signOut": "Stremioからログアウト",
-  "profile.signIn": "Stremioにログイン",
   "profile.switch": "プロフィールを切り替え",
   "profile.primary": "メイン",
   "profile.signedIn": "Stremioにログイン済み",

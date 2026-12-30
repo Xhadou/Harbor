@@ -685,12 +685,8 @@ const sweep: Record<string, string> = {
     "Harbor crea un Cloudflare Worker en tu propia cuenta gratuita y guarda la URL.",
   "Harbor default": "Predeterminado de Harbor",
   "Harbor identity (avatar / color)": "Identidad de Harbor (avatar / color)",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor es un cliente independiente. No está afiliado con Stremio ni cuenta con su respaldo.",
   "Harbor leads with one big title. Classic leads with rows.":
     "Harbor destaca un título grande. Clásico destaca las filas.",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "Harbor necesita al menos una fuente de streaming para reproducir {title}. Instala un complemento de fuentes o agrega una clave de debrid en la configuración.",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "Harbor debe estar disponible en tu red para que un teléfono pueda conectarse.",
   "Harbor on other devices (web app)": "Harbor en otros dispositivos (app web)",
@@ -1003,8 +999,6 @@ const sweep: Record<string, string> = {
   "Not copied: {what}": "No se copió: {what}",
   "Not detected": "No detectado",
   "Not set": "Sin configurar",
-  "Not signed in to Stremio. Your library stays local.":
-    "No iniciaste sesión en Stremio. Tu biblioteca permanece en este dispositivo.",
   "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
     "Nada más respondió. Una instancia de Harbor aparecerá aquí poco después de iniciarse en esta red.",
   "Nothing has connected yet. Your phone may be on a guest network, or this TV may be on a different network from your phone.":
@@ -1381,10 +1375,6 @@ const sweep: Record<string, string> = {
   Shrink: "Reducir",
   Shudder: "Shudder",
   Sides: "Laterales",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "Inicia sesión en Stremio o conecta Trakt en Configuración para ver lo que has estado viendo.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "Inicia sesión en Stremio o conecta Trakt en Configuración para ver tu biblioteca aquí.",
   "Sign in with a server, username and password":
     "Iniciar sesión con un servidor, nombre de usuario y contraseña",
   "Signed in. Your library is on the TV.": "Sesión iniciada. Tu biblioteca está en la TV.",
@@ -1558,8 +1548,6 @@ const sweep: Record<string, string> = {
   "The language TMDB serves show and film text in. Separate from the interface language above.":
     "El idioma en el que TMDB proporciona el texto de series y películas. Es independiente del idioma de la interfaz configurado arriba.",
   "The link to your TV": "El vínculo a tu TV",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "En las próximas tres pantallas tendrás que escribir. Escanea esto para hacerlo desde tu teléfono.",
   "The one you are about to watch stays readable.":
     "El título que estás a punto de ver se mantiene legible.",
   "The originals": "Los originales",
@@ -1851,8 +1839,6 @@ const sweep: Record<string, string> = {
   "Your collection": "Tu colección",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Tu Seguir viendo, tu lista de seguimiento y tus complementos en esta TV.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "Tu Seguir viendo, tu lista de seguimiento y tus complementos.",
   "Your debrid service can't process this right now.":
     "Tu servicio de debrid no puede procesar esto en este momento.",
   "Your Harbor account": "Tu cuenta de Harbor",
@@ -1868,7 +1854,6 @@ const sweep: Record<string, string> = {
     "Tu teléfono debe estar conectado a la misma red Wi-Fi que esta TV.",
   "Your services": "Tus servicios",
   "Your streaming": "Tu reproducción en streaming",
-  "Your Stremio password": "Tu contraseña de Stremio",
   "Your themes, lists, and profile follow you to any device.":
     "Tus temas, listas y perfil te acompañan en cualquier dispositivo.",
   "Your TV could not use that. It may have been rejected on the TV's side.":

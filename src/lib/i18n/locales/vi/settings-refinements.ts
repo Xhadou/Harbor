@@ -72,7 +72,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "Giữa các tập trên TV",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "Đưa danh sách anime vào Harbor và cập nhật số tập khi xem. Tiến độ hiện có được giữ nguyên.",
-  "Bringing your Stremio library?": "Muốn mang thư viện Stremio sang?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "Duyệt theo phần cốt truyện của các bộ phim được hỗ trợ, như One Piece. Cần khóa TMDB.",
   "Browse pages": "Duyệt các trang",
@@ -157,8 +156,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "Tô màu tên, con trỏ trong Xem cùng nhau và vòng quanh ảnh đại diện của bạn.",
   "Confirm clearing {name}": "Xác nhận xóa {name}",
-  "Connect Stremio to bring in your library and addons.":
-    "Kết nối Stremio để đưa thư viện và tiện ích của bạn sang.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "Kết nối tài khoản MyAnimeList để đồng bộ tiến độ xem và duyệt danh sách của bạn.",
   "Connect {service}": "Kết nối {service}",
@@ -378,7 +375,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "Trên mạng cục bộ của bạn",
   "On-screen controls": "Nút điều khiển trên màn hình",
   "Open Harbor account": "Mở tài khoản Harbor",
-  "Open Stremio settings": "Mở cài đặt Stremio",
   "Open on YouTube": "Mở trên YouTube",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "Mở danh sách diễn viên khi đang xem và chạm vào một người để xem tiểu sử và các phim khác. Bạn cũng có thể bật nhận diện khuôn mặt trên thiết bị để biết ai đang xuất hiện. Mặc định tắt.",

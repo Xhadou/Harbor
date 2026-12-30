@@ -53,19 +53,6 @@ export function NoKeyState({ onSetup }: { onSetup: () => void }) {
   );
 }
 
-export function NotSignedInState({ onSignIn }: { onSignIn: () => void }) {
-  const t = useT();
-  return (
-    <EmptyShell
-      heading={t("Sign in to see your library calendar")}
-      body={t(
-        "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.",
-      )}
-      action={<ActionButton onClick={onSignIn}>{t("Sign in")}</ActionButton>}
-    />
-  );
-}
-
 export function EmptyState({
   source,
   filter,

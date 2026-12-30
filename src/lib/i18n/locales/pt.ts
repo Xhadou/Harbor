@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./pt/settings-refinements";
 import watching from "./pt/watching";
+import ownGround from "./pt/own-ground";
 import genreRails from "./pt/genre-rails";
 import updateChannel from "./pt/update-channel";
 import coverage from "./pt/coverage";
@@ -140,6 +141,7 @@ const pt: Record<string, string> = {
   ...windowsWords,
   ...liveWeb,
   ...watching,
+  ...ownGround,
   ...genreRails,
 };
 

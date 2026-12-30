@@ -263,7 +263,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
     private val subtitleSources = CatalogPage("subtitles.sources", trKey("Subtitle sources"), "", listOf(
         Section(listOf(
             provider("opensubtitles", "OpenSubtitles"), provider("wyzie", "Wyzie", trKey("A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases.")),
-            provider("addons", trKey("Subtitle addons"), trKey("Any Stremio subtitle addons you have installed are searched here too.")),
+            provider("addons", trKey("Subtitle addons"), trKey("Any subtitle addons you have installed are searched here too.")),
         )),
         Section(listOf(provider("subdl", "SUBDL"), provider("subsource", "Subsource")), trKey("Needs an API key")),
         keys(subtitleKeys),
@@ -394,7 +394,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
             toggle(s.cwPlayUnreleased, trKey("Allow playing unreleased episodes")),
             toggle(s.animeOnlyInAnimeRoom, trKey("Keep anime in the Anime room only")),
             toggle(s.cwPerProfile, trKey("Keep Continue Watching private to each profile"),
-                trKey("Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.")),
+                trKey("Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this account.")),
         ), trKey("Continue Watching")),
         Section(listOf(
             source("library", trKey("Harbor library"), null, aloneWords),
@@ -438,7 +438,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
     // ------------------------------------------------------------ advanced
 
     private val strict = { s.addonOnlyMetadata.value }
-    private val cinemeta = trKey("Cinemeta supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.")
+    private val supplies = trKey("Harbor supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.")
 
     private val advanced = CatalogPage("advanced", trKey("Advanced"), "slider.horizontal.3", listOf(
         Section(listOf(
@@ -460,11 +460,11 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
         Section(listOf(
             toggle(s.searchTmdbTopMatch, trKey("Use TMDB for Top Match in search"),
                 trKey("Use your saved TMDB key for Top Match, even in addon-only mode. If unavailable or turned off, use your highest-priority metadata addon's search results."), shown = hasTmdb),
-            toggle(s.cinemetaEnabled, trKey("Use Cinemeta for title metadata"), cinemeta, rests = strict, says = {
+            toggle(s.cinemetaEnabled, trKey("Use Harbor for title details"), supplies, rests = strict, says = {
                 when {
                     strict() -> tr("Controlled by disabled built-in metadata")
                     s.cinemetaEnabled.value || f.hasMetaAddon -> null
-                    else -> tr(cinemeta) + "\n" + tr("No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.")
+                    else -> tr(supplies) + "\n" + tr("No metadata addon detected. Harbor supplies them anyway so titles still load, but turn this back on unless you are installing one.")
                 }
             }),
             toggle(s.imdbApiFallback, trKey("Use free IMDb data without a TMDB key"),
@@ -527,7 +527,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
         listOf(
             own("profiles", trKey("Profiles"), "person.2", trKey("Add profile"), trKey("Kids profile"), trKey("Parent PIN"), trKey("Daily watch time"), trKey("Privileges for secondary profiles")),
             own("harbor", trKey("Harbor account"), "person.fill", trKey("Active sessions"), trKey("Add a device"), trKey("Recovery key"), trKey("Sign out"), trKey("Delete Harbor account")),
-            own("stremio", trKey("Stremio"), "arrow.clockwise", trKey("Stremio account")),
+            own("stremio", trKey("Import from Stremio"), "arrow.clockwise", trKey("Stremio account")),
             own("addons", trKey("Addons"), "puzzlepiece.extension", trKey("Installed addons"), trKey("Add from URL")),
             sources, metadata,
             CatalogPage("trackers", trKey("Trackers"), "arrow.triangle.2.circlepath", listOf(Section(places = trackers.map { Row("go.${it.id}", it.label, Control.Lead(Stop.Page(it.id))) }))),

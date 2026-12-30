@@ -15,7 +15,7 @@ struct AddonsInstalled: View {
                 ProgressView().controlSize(.small).frame(maxWidth: .infinity).padding(.top, 60)
             } else if all.isEmpty {
                 PageNote(symbol: "puzzlepiece.extension", title: tr("No addons installed yet"),
-                         text: tr("Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else."))
+                         text: tr("Open Discover to add one. A streaming source plays your films and shows; other addons bring lists and subtitles."))
             } else if shown.isEmpty {
                 PageNote(symbol: "magnifyingglass", title: tr("No installed addon matches that."), text: tr("Clear the search to see all {n} installed.", ["n": all.count]))
             } else {

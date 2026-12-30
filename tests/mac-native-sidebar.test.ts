@@ -345,7 +345,7 @@ test("a Mac reaches only the listed tabs and the folded pages", () => {
 
 test("a page tab with a choice of ids takes the one its section offers", () => {
   const stremio = MAC_PAGES.find((page) => page.id === "account")!.tabs.find(
-    (tab) => tab.label === "Stremio",
+    (tab) => tab.label === "Import from Stremio",
   )!;
   assert.equal(macTabId(stremio, ["you", "nuvio"]), "nuvio");
   assert.equal(macTabId(stremio, ["you", "stremio"]), "stremio");

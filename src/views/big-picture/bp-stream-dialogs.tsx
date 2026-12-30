@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Users } from "lucide-react";
 import { exitBigPicture } from "@/lib/big-picture";
+import { useActiveKid } from "@/lib/profiles";
 import { SFX } from "@/lib/sfx";
 import type { ScoredStream } from "@/lib/streams/types";
 import { useView, type PlayEpisode } from "@/lib/view";
@@ -205,8 +206,10 @@ export function BpDebridDownDialog({
   );
 }
 
-export function BpNoSourcesDialog({ title, onClose }: { title: string; onClose: () => void }) {
+/** A child is only told to ask someone: addons are never theirs to add. */
+export function BpNoSourcesDialog({ onClose }: { onClose: () => void }) {
   const t = useBpT();
+  const kid = useActiveKid();
   const { openSettings } = useView();
   const seedRef = useRef<HTMLButtonElement | null>(null);
   useSeededFocus(seedRef, onClose);
@@ -215,10 +218,11 @@ export function BpNoSourcesDialog({ title, onClose }: { title: string; onClose: 
     <BpDialogShell
       label={t("No streaming sources yet")}
       title={t("No streaming sources yet")}
-      body={t(
-        "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.",
-        { title },
-      )}
+      body={
+        kid
+          ? t("No videos right now. Ask a grown-up!")
+          : t("Harbor has no streaming source to ask yet. Add one to play this.")
+      }
     >
       <button
         ref={seedRef}
@@ -234,19 +238,21 @@ export function BpNoSourcesDialog({ title, onClose }: { title: string; onClose: 
       >
         {t("Back")}
       </button>
-      <button
-        type="button"
-        data-bp-focusable
-        data-bp-chip
-        onClick={() => {
-          SFX.click();
-          exitBigPicture();
-          openSettings("streaming");
-        }}
-        className={BTN_QUIET}
-      >
-        {t("Leave Big Picture and open settings")}
-      </button>
+      {!kid && (
+        <button
+          type="button"
+          data-bp-focusable
+          data-bp-chip
+          onClick={() => {
+            SFX.click();
+            exitBigPicture();
+            openSettings("streaming");
+          }}
+          className={BTN_QUIET}
+        >
+          {t("Leave Big Picture and open settings")}
+        </button>
+      )}
     </BpDialogShell>
   );
 }

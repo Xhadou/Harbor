@@ -40,7 +40,7 @@ struct AddonsPage: View {
             if app.center.shelf == nil { Section { ProgressView().frame(maxWidth: .infinity) } } else if !all.isEmpty {
                 Section {
                     ForEach(all, id: \.self) { InstalledRow(addon: $0) }
-                } header: { Text(tr("Installed addons")) } footer: { if let p = app.active, let id = p.shareWith, let main = app.profiles.first(where: { $0.syncId == id }) { Foot(tr("Using {name}'s Stremio account.", ["name": main.name])) } }
+                } header: { Text(tr("Installed addons")) } footer: { if let p = app.active, let id = p.shareWith, let main = app.profiles.first(where: { $0.syncId == id }) { Foot(tr("Using {name}'s addons.", ["name": main.name])) } }
             }
             Section {
                 Button { desk.sheet = .install("") } label: { Label(tr("Add from URL"), systemImage: "plus").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }

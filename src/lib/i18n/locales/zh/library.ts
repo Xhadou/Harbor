@@ -48,8 +48,6 @@ const library: Record<string, string> = {
   "Watchlist bookmark": "待看列表书签",
   "Keep the Library Watchlist tab limited to titles you added in Stremio. Turn this off to also include anything Stremio auto-added when you pressed play.":
     "让媒体库的“稍后观看”标签页仅显示你在 Stremio 中添加的作品。关闭此项后，还会显示你按下播放时由 Stremio 自动添加的所有内容。",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "你的 Stremio 登录账户。媒体库、观看进度和插件均从这里同步。",
   "Library & metadata": "媒体库和元数据",
   Simkl: "Simkl",
   "Connect your Simkl account to mark what you finish as watched and sync your plan-to-watch list across apps.":
@@ -117,8 +115,6 @@ const library: Record<string, string> = {
   "Custom calendar": "自定义日历",
   "Library, watch progress, and addon collection sync from this account.":
     "媒体库、观看进度和插件集合会从此账户同步。",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "Harbor 会接管 stremio:// 安装链接，让配置和安装流程始终在应用内完成。每次安装也会同步到你的 Stremio 账户，确保官方应用中的媒体库始终为准。",
   "Saved {d} from Harbor {a}.": "已从 Harbor {a} 保存 {d}。",
   "Scans your Stremio library and rewrites any item whose shape doesn't match Stremio's exact schema. Safe to run anytime; only items that need fixing get touched.":
     "扫描你的 Stremio 媒体库，并重写结构不符合 Stremio 精确数据规范的项目。可随时安全运行，只会修改需要修复的项目。",
@@ -269,8 +265,6 @@ const library: Record<string, string> = {
   "Your watchlist is empty": "你的待看清单为空",
   'Right-click any title in Harbor or hit "Add to Watchlist" on its detail page to save it here.':
     "右键单击 Harbor 中的任意标题，或在其详情页点击“添加到待看清单”，即可保存到这里。",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "“我的媒体库”会显示你在 Stremio 中所保存节目的即将播出剧集。登录即可关联。",
   "Couldn't load the calendar": "无法加载日历",
   "Upcoming items from your watchlist": "待看清单中即将上线的内容",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
@@ -338,10 +332,6 @@ const library: Record<string, string> = {
     "您的 Simkl 待看列表中没有本月播出的单集。切换到“全部即将播出”以浏览所有内容。",
   "One list": "单个列表",
   "Every collection": "所有系列合集",
-  "Sign in to filter by your library": "登录以按您的媒体库筛选",
-  "Sign in to see your library calendar": "登录以查看您的媒体库日历",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "登录 Stremio 或连接 Trakt，即可在此查看您的观看记录。",
   "to bring in your library.": "以导入您的媒体库。",
   "Add a list": "添加列表",
   "Add list": "添加列表",
@@ -385,22 +375,16 @@ const library: Record<string, string> = {
   "Open on Trakt": "在 Trakt 上打开",
   "Comments may take a moment to appear on Trakt": "评论可能需要片刻才会在 Trakt 上显示",
   History: "历史",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.":
-    "Harbor 无法为此条目解析出可用 ID。请在媒体库设置中添加 TMDB 密钥，或登录 Stremio 以扩大匹配范围。",
   "Brings in your library, watchlist, and installed addons.":
     "导入您的媒体库、待看列表和已安装的插件。",
   "update.download": "下载",
   "Addon order saved on this device": "插件顺序已保存在此设备上",
   "Sign in to sync your addons across devices": "登录以在设备间同步插件",
   "Saving to library": "正在保存到媒体库",
-  "Your Stremio library + addons sync in untouched.": "你的 Stremio 媒体库和插件将原样同步。",
   "You can switch later in Settings under Library & metadata.":
     "之后可在“设置”的“媒体库与元数据”中切换。",
   "Library and addons will sync in once you're past setup.":
     "完成设置后，媒体库和插件将同步到 Harbor。",
-  "Bring in your library": "导入你的媒体库",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "登录后可同步“继续观看”、片单和已配置的插件。此操作可选；不登录也能完整使用 Harbor。",
   "Your Discovery Queue": "你的发现队列",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Harbor 服务器上线后，任何获得链接的人都可以打开此合集。",
@@ -505,8 +489,6 @@ const library: Record<string, string> = {
     "在列表、网格和面板布局的单集中显示 IMDb 评分和剧情简介。",
   "Show Trakt score on cards": "在卡片上显示 Trakt 评分",
   "Show Up Next on Simkl rail": "在 Simkl 内容栏中显示“接下来播放”",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "请先登录 Stremio，以便 Harbor 确定要同步哪个片单。",
   "Sign in to Stremio first. This scans the active profile's library.":
     "请先登录 Stremio。此操作会扫描当前个人资料的媒体库。",
   SIMKL: "SIMKL",
@@ -586,8 +568,6 @@ const library: Record<string, string> = {
     "Letterboxd、Trakt、Metacritic 和观众评分。",
   "Library, watch progress, and addons are syncing.": "媒体库、观看进度和插件正在同步。",
   "My collection": "我的收藏",
-  "Not signed in to Stremio. Your library stays local.":
-    "尚未登录 Stremio。您的媒体库仍保存在本地。",
   "Nothing on your TV changes until you confirm you have saved this.":
     "在您确认已保存此设置之前，电视上的任何内容都不会改变。",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
@@ -610,10 +590,6 @@ const library: Record<string, string> = {
   "Search your library": "搜索你的媒体库",
   "See every TVDB list": "查看所有 TVDB 列表",
   "Shader library": "着色器库",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "登录 Stremio 或在设置中连接 Trakt，即可查看你的观看记录。",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "登录 Stremio 或在设置中连接 Trakt，即可在此查看你的媒体库。",
   "Signed in. Your library is on the TV.": "已登录。你的媒体库现已显示在电视上。",
   "Signing the TV in to Stremio, Trakt, AniList and the metadata keys. Scan the code with your phone from the TV itself.":
     "正在电视上登录 Stremio、Trakt 和 AniList，并添加元数据密钥。请直接用手机扫描电视上的代码。",
@@ -650,7 +626,6 @@ const library: Record<string, string> = {
   "You have not made a collection yet.": "你还没有创建合集。",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "你在这台电视上的“继续观看”、片单和插件。",
-  "Your Continue Watching, your watchlist and your addons.": "你的“继续观看”、片单和插件。",
   "Your collection": "你的收藏",
   "Your library": "你的媒体库",
   "Your library is aboard.": "你的媒体库已就位。",

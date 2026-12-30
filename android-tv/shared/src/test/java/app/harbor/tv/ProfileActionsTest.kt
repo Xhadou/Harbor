@@ -1,6 +1,7 @@
 package app.harbor.tv
 
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
@@ -224,6 +225,66 @@ class AddonDeskTest {
         val writes = shelf.writes
         assertEquals(AddonDesk.Kept.Shelf, desk.install(c))
         assertEquals(writes, shelf.writes)
+    }
+
+    @Test fun harborsOwnListTakesThemByItselfOnceItCanBeWritten() = runBlocking {
+        val own = FakeShelf("harbor:me", listOf(a))
+        on = own
+        own.refuses = true
+        assertTrue(desk.read())
+        assertEquals(AddonDesk.Kept.Here, desk.install(c))
+        assertEquals(AddonDesk.Kept.Here, desk.install(d))
+        assertEquals("a second time it isn't there twice", AddonDesk.Kept.Here, desk.install(c))
+        assertEquals(listOf("A", "C", "D"), names(used))
+        assertTrue(desk.read())
+        assertEquals("still locked", listOf("C", "D"), names(desk.here))
+        own.refuses = false
+        // Another device has added one of them meanwhile, with other options.
+        own.list = listOf(a, addon("https://c.example/key/manifest.json", "C"))
+        desk.settle()
+        assertEquals(listOf("https://a.example/manifest.json", "https://c.example/manifest.json", "https://d.example/manifest.json"), own.list.map(AddonManager::urlOf))
+        assertTrue(desk.here.isEmpty() && kept("me").isEmpty())
+        assertEquals(listOf("A", "C", "D"), names(used))
+        val writes = own.writes
+        desk.settle()
+        assertEquals(writes, own.writes)
+    }
+
+    @Test fun oneOnThisDeviceNeverTakesAnothersPlace() = runBlocking {
+        val own = FakeShelf("harbor:me", listOf(a))
+        on = own
+        DeviceAddons.set(listOf(addon("https://a.example/manifest.json?x=1", "Other", "Other")), prefs, "me")
+        assertTrue(desk.read())
+        assertEquals(listOf("A", "Other"), names(own.list))
+        assertTrue(kept("me").isEmpty())
+    }
+
+    @Test fun aStremioAccountIsNotWrittenUnasked() = runBlocking {
+        DeviceAddons.set(listOf(c), prefs, "me")
+        assertTrue(desk.read())
+        desk.settle()
+        assertEquals(0, shelf.writes)
+        assertEquals(listOf("C"), names(desk.here))
+    }
+
+    /** The TV's list of them. */
+    @Test fun theTvKeepsWhatCantBeSavedToo() = runBlocking {
+        val own = FakeShelf("harbor:me", listOf(a))
+        on = own
+        own.refuses = true
+        val list = AddonCollection(this, "this TV", { on }, { desk }) { }
+        list.load()
+        kotlinx.coroutines.yield()
+        assertTrue(desk.read())
+        list.install(CatalogAddon("C", "C", "", AddonManager.urlOf(c)!!, false, false, false, c))
+        while (list.working != null) kotlinx.coroutines.yield()
+        assertEquals(listOf("A", "C"), names(list.all!!))
+        assertEquals(listOf("C"), kept("me"))
+        assertNull(list.failedAt)
+        list.remove(AddonManager.urlOf(c)!!, "C")
+        kotlinx.coroutines.yield()
+        assertEquals(listOf("A"), names(list.all!!))
+        coroutineContext.cancelChildren()
     }
 
     private val c = addon("https://c.example/manifest.json", "C")

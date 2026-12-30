@@ -220,7 +220,7 @@ test("provider warning does not retain a previous account result during a switch
       (child) => child?.props?.title === "Titles and descriptions",
     );
     return titlesSection.props.children.props.children.find(
-      (row) => row?.props?.label === "Use Cinemeta for title metadata",
+      (row) => row?.props?.label === "Use Harbor for title details",
     ).props.warn;
   };
   assert.ok(warning());
