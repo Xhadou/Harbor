@@ -47,6 +47,7 @@ const usage: Record<string, string> = {
     "Bazı görseller ve başka bir ekran için dönüştürülen filmler boyutunu bildirmez. Bunlar burada yer almaz.",
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
     "Yayın önbelleği kullanılıyor. Oynatmayı durdurun ve torrent indirmelerinin bitmesini bekleyin.",
+  "Some of these were saved by other profiles.": "Bunların bazılarını başka profiller kaydetti.",
 };
 
 export default usage;

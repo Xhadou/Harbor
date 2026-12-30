@@ -52,6 +52,8 @@ const usage: Record<string, string> = {
     "Alcune immagini e i film convertiti per un altro schermo non indicano la loro dimensione. Qui mancano.",
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
     "La cache degli stream è in uso. Interrompi la riproduzione e lascia finire i download torrent.",
+  "Some of these were saved by other profiles.":
+    "Alcuni di questi sono stati salvati da altri profili.",
 };
 
 export default usage;

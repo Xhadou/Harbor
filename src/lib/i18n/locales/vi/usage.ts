@@ -50,6 +50,8 @@ const usage: Record<string, string> = {
     "Một số hình ảnh và phim được chuyển đổi cho màn hình khác không cho biết dung lượng. Chúng không có ở đây.",
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
     "Bộ nhớ đệm luồng đang được dùng. Hãy dừng phát và để các lượt tải torrent hoàn tất.",
+  "Some of these were saved by other profiles.":
+    "Một số nội dung trong này do hồ sơ khác tải xuống.",
 };
 
 export default usage;

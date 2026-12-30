@@ -49,6 +49,7 @@ const usage: Record<string, string> = {
     "Beberapa gambar, dan film yang dikonversi untuk layar lain, tidak menyebutkan ukurannya. Semua itu tidak tercatat di sini.",
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
     "Cache stream sedang dipakai. Hentikan pemutaran dan biarkan unduhan torrent selesai.",
+  "Some of these were saved by other profiles.": "Beberapa di antaranya disimpan oleh profil lain.",
 };
 
 export default usage;

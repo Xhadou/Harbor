@@ -45,6 +45,7 @@ const usage: Record<string, string> = {
     "部分图片以及为其他屏幕转换的影片不会报告大小，因此未计入此处。",
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
     "播放缓存正在使用中。请停止播放，并等待种子下载完成。",
+  "Some of these were saved by other profiles.": "其中一些是由其他个人资料保存的。",
 };
 
 export default usage;

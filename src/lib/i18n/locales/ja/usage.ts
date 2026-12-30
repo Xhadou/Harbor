@@ -48,6 +48,8 @@ const usage: Record<string, string> = {
     "一部の画像と、ほかの画面用に変換した映画はサイズがわからないため、ここには含まれません。",
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
     "ストリームキャッシュは使用中です。再生を止め、torrent のダウンロードが終わるまでお待ちください。",
+  "Some of these were saved by other profiles.":
+    "この中には、ほかのプロフィールが保存したものも含まれます。",
 };
 
 export default usage;
