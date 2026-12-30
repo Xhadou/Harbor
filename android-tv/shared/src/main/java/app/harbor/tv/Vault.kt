@@ -198,10 +198,14 @@ class Vault(
      * marks (manual-watched.ts, movie-watched.ts), the ones its Mac keeps for a profile that
      * shares a Stremio login, and takes back an earlier "unwatched" for it.
      */
-    suspend fun recordWatched(syncId: String, id: String, season: Int?, episode: Int?): Boolean {
-        val t = System.currentTimeMillis()
-        return editSealed(syncId, "sealed.watched") { next -> editWatched(next, id, season, episode, t) }
-    }
+    suspend fun recordWatched(syncId: String, id: String, season: Int?, episode: Int?, t: Long = System.currentTimeMillis(), again: Boolean = false): Boolean =
+        editSealedIf(syncId, "sealed.watched") { next ->
+            // Unwatched by hand since then, on another device.
+            val key = if (season != null && episode != null) "$id|$season|$episode" else id
+            if (again && listOf("episodes", "unwatched", "movies").mapNotNull { keyedSince(next[it], key) }.any { it > t }) return@editSealedIf false
+            editWatched(next, id, season, episode, t)
+            true
+        }
 
     /**
      * Takes a watched mark back (manual-watched.ts `markUnwatched`, movie-watched.ts): an

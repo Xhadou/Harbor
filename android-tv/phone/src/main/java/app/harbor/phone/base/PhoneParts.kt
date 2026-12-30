@@ -65,8 +65,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -265,6 +267,10 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         films.telling = all.telling
         // Continue Watching's Downloads source is what this phone holds.
         app.downloadedTitle = { id -> PhoneDownloads.get(all.context).center.items().any { it.titleId == id && it.status == DownloadItem.Status.done } }
+        // Where those were left is kept beside them, for a start without a connection.
+        scope.launch {
+            PhoneDownloads.get(all.context).center.all.map { l -> l.filter { it.status == DownloadItem.Status.done }.mapTo(HashSet()) { it.titleId } }.distinctUntilChanged().collect { app.keepPlacesHere() }
+        }
         // A change made in Settings is in use at once.
         scope.launch { snapshotFlow { app.addonCollection.list }.collectLatest { all.readAddons(); addonsRead = true } }
         scope.launch { snapshotFlow { app.addonDesk.account to app.addonDesk.off }.drop(1).collectLatest { all.readHealth() } }
