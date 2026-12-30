@@ -72,7 +72,9 @@ class PhoneDownloads private constructor(private val context: Context) : Downloa
     private var account: DownloadAccount? = null
 
     /** What the player is asked to do with a saved film; set by whoever has the player. */
-    var play: ((DownloadItem) -> Unit)? = null
+    var play: ((DownloadItem, fromStart: Boolean) -> Unit)? = null
+    /** Where a saved film was left, or 0. */
+    var leftAt: (DownloadItem) -> Long = { 0 }
     override var playing: String? = null
 
     // Kept, so that what was under way goes on after a restart before anybody opened the app.
@@ -108,6 +110,10 @@ class PhoneDownloads private constructor(private val context: Context) : Downloa
 
     val center = DownloadCenter(this, scope)
     private val gone = GoneOwners(prefs)
+
+    /** What lies here, whole or in part, with what an unreadable list left behind. */
+    val used: Long
+        get() = center.items().sumOf { if (it.status == DownloadItem.Status.done) it.bytes else it.received } + place.left(center.all.value).sumOf { it.bytes }
 
     init {
         watchNetwork()

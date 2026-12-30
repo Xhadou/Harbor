@@ -1,5 +1,12 @@
 package app.harbor.phone.pages.lists
 
+import app.harbor.phone.look.press
+import app.harbor.phone.look.glass
+import app.harbor.phone.base.Page
+import app.harbor.phone.base.LocalWay
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.heightIn
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.medium
 import androidx.compose.foundation.layout.Arrangement
@@ -55,6 +62,7 @@ import app.harbor.phone.pages.title.TitleLine
 @Composable
 fun PersonPage(person: PersonRef) {
     val desk = LocalTitles.current
+    val way = LocalWay.current
     val scope = rememberCoroutineScope()
     val model = remember(person.number, desk) { desk.person(scope, person.number.toInt()) }
     val state = model?.state?.collectAsState()?.value ?: PersonState(loading = false, missing = true)
@@ -76,11 +84,19 @@ fun PersonPage(person: PersonRef) {
                     val born = page?.born?.let { b -> Days.long(b) }
                     val died = page?.died?.let { d -> Days.long(d) }
                     val facts = listOfNotNull(
-                        TitleLine.joined(page?.department?.let { Words.current.text(it) } ?: person.note, state.rank?.let { tr("Top {n}", "n" to it) }),
                         born?.let { if (died != null) "$it – $died" else tr("Born {date}", "date" to it) },
                         page?.place,
                     ).filter { it.isNotBlank() }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        val line = Type.subheadline.medium
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(page?.department?.let { Words.current.text(it) } ?: person.note ?: " ", color = Color.White.copy(alpha = 0.72f), style = line)
+                            state.rank?.let { n ->
+                                Text("·", color = Color.White.copy(alpha = 0.72f), style = line)
+                                // The hundred most popular of their trade.
+                                Text(tr("Top {n}", "n" to n), Modifier.press { way.open(Page.People) }.heightIn(min = 48.dp).wrapContentHeight(), style = line)
+                            }
+                        }
                         facts.forEach { Text(it, color = Color.White.copy(alpha = 0.72f), style = Type.subheadline.medium, textAlign = TextAlign.Center) }
                     }
                 }
@@ -101,7 +117,7 @@ fun PersonPage(person: PersonRef) {
                 val work = state.filmography
                 if (work != null && work.total > 0) {
                     item("filmography") {
-                        Row(Modifier.fillMaxWidth().padding(start = Theme.inset, end = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
                                 Text(tr("Filmography"), Modifier.semantics { heading() }, style = Type.title2.bold)
                                 state.seen?.let { Text(tr("Seen {n} of {total} films", "n" to it.first, "total" to it.second), color = Theme.inkMuted, style = Type.footnote) }
@@ -112,7 +128,7 @@ fun PersonPage(person: PersonRef) {
                                         val words = if (r == 0.0) tr("Any rating") else tr("Rated {r}+", "r" to if (r % 1 == 0.0) r.toInt().toString() else r.toString())
                                         MenuItem.Deed(words, on = r == state.minRating) { model?.minRating(r) }
                                     }
-                            }, tr("Sort"), Modifier.size(48.dp)) { Symbol("list.bullet", size = 22.dp) }
+                            }, tr("Sort"), Modifier.size(48.dp).glass(CircleShape)) { Symbol("line.3.horizontal.decrease", size = 23.dp) }
                         }
                     }
                     if (work.shown == 0) item("none") {

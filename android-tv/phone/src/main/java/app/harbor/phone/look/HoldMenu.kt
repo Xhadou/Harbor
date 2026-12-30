@@ -31,7 +31,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -79,6 +79,8 @@ class MenuDesk {
     internal class Open(val at: Rect, val picture: GraphicsLayer?, val items: List<MenuItem>)
 
     internal var open by mutableStateOf<Open?>(null)
+    /** Stays until the menu has gone down again. */
+    internal var shown by mutableStateOf<Open?>(null)
     internal var stage: LayoutCoordinates? = null
     val isOpen: Boolean get() = open != null
     fun close() { open = null }
@@ -92,15 +94,19 @@ fun Modifier.holdMenu(source: MutableInteractionSource? = null, label: String? =
     val desk = LocalMenus.current
     val picture = rememberGraphicsLayer()
     val feel = LocalHapticFeedback.current
-    val now by rememberUpdatedState(items)
+    // By identity: two references to a local function are equal even when they hold different values.
+    val now = remember { mutableStateOf(items, referentialEqualityPolicy()) }.also { it.value = items }
     val at = remember { arrayOfNulls<LayoutCoordinates>(1) }
     return onGloballyPositioned { at[0] = it }
         .drawWithContent {
-            if (desk.open?.picture === picture) { picture.record { this@drawWithContent.drawContent() }; drawLayer(picture) } else drawContent()
+            val lifted = desk.shown?.picture === picture
+            if (lifted || desk.open?.picture === picture) picture.record { this@drawWithContent.drawContent() }
+            // The lifted one is drawn on top; words without a ground would be seen twice.
+            if (!lifted) drawContent()
         }
         .combinedClickable(source, null, enabled, label, Role.Button, onLongClickLabel = tr("More"), onLongClick = {
             val stage = desk.stage; val here = at[0]
-            val all = now()
+            val all = now.value()
             if (stage != null && here?.isAttached == true && all.isNotEmpty()) {
                 feel.performHapticFeedback(HapticFeedbackType.LongPress)
                 desk.open = MenuDesk.Open(stage.localBoundingBoxOf(here, clipBounds = false), picture, all)
@@ -128,19 +134,19 @@ fun MenuButton(items: () -> List<MenuItem>, label: String?, modifier: Modifier =
 fun MenuStage(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val desk = remember { MenuDesk() }
     val behind = rememberHazeState()
-    var shown by remember { mutableStateOf<MenuDesk.Open?>(null) }
     val out = remember { Animatable(0f) }
     val open = desk.open
     val opens = Motion.open.here<Float>(); val closes = Motion.close.here<Float>()
     LaunchedEffect(open) {
-        if (open != null) { shown = open; out.snapTo(0f); out.animateTo(1f, opens) } else { out.animateTo(0f, closes); shown = null }
+        if (open != null) { out.snapTo(0f); desk.shown = open; out.animateTo(1f, opens) } else { out.animateTo(0f, closes); desk.shown = null }
     }
     Box(modifier.onGloballyPositioned { desk.stage = it }) {
         // Only while a menu is there: what glass shows costs a second drawing.
-        Box(if (shown != null) Modifier.hazeSource(behind) else Modifier) { CompositionLocalProvider(LocalMenus provides desk) { content() } }
-        shown?.let { s -> CompositionLocalProvider(LocalBehind provides behind) { MenuLayer(s, { out.value }, desk::close) } }
+        Box(if (desk.shown != null) Modifier.hazeSource(behind) else Modifier) { CompositionLocalProvider(LocalMenus provides desk) { content() } }
+        desk.shown?.let { s -> CompositionLocalProvider(LocalBehind provides behind) { MenuLayer(s, { out.value }, desk::close) } }
     }
-    BackHandler(open != null) { desk.close() }
+    // Only there while it is open, so that it comes before the handlers of pages opened since.
+    if (open != null) BackHandler { desk.close() }
 }
 
 @Composable

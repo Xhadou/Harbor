@@ -47,6 +47,7 @@ import app.harbor.phone.sources.AppSourceHost
 import app.harbor.phone.sources.LocalSources
 import app.harbor.phone.sources.PreferencesStore
 import app.harbor.phone.sources.SourceCenter
+import app.harbor.phone.sources.SourceOpener
 import app.harbor.phone.sources.SourceFilmHost
 import app.harbor.phone.sources.SourceSaves
 import app.harbor.tv.Addon
@@ -271,7 +272,10 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         all.way.launches = { sources.launch(it, all.way) }
         titles.looksAhead = sources::lookAhead
         titles.reads = sources::keep
-        PhoneDownloads.get(all.context).play = sources.host::play
+        PhoneDownloads.get(all.context).run {
+            play = sources.host::play
+            leftAt = { films.placeOf(SourceOpener.saved(it, center.offlineMeta(it))) }
+        }
     }
 
     val provides: Array<ProvidedValue<*>> get() = arrayOf(

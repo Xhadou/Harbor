@@ -1,5 +1,10 @@
 package app.harbor.phone.pages.player
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -92,6 +97,16 @@ internal fun WordsButton(text: String, modifier: Modifier = Modifier, white: Boo
     val ink = if (white) Color.Black else Color.White
     if (icon != null) Icon(icon, null, Modifier.size(20.dp), ink)
     Text(text, style = words(16, FontWeight.SemiBold), color = ink, textAlign = TextAlign.Center)
+}
+
+/** Where the controls at the foot stand, for what makes room for them: the subtitles, and the button that skips. In pixels. */
+internal class BarsFoot {
+    /** The buttons beside the film's name. */
+    var tools by mutableStateOf(Rect.Zero)
+    /** From the row's upper edge to the screen's lower one. */
+    var height by mutableFloatStateOf(0f)
+    /** How wide the skip button in the row is; 0 without one. */
+    var skip by mutableIntStateOf(0)
 }
 
 @Composable

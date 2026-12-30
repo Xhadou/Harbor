@@ -24,8 +24,11 @@ import androidx.compose.ui.unit.dp
 /** Colours and measures, the iPhone's number for number. Text sizes are in [Type]. */
 object Theme {
     val canvas = Color.Black
-    val surface = Color(0.11f, 0.11f, 0.11f)
-    val elevated = Color(0.16f, 0.16f, 0.16f)
+    /** What lies on the page: a sheet, a card. */
+    val ground = Color(0.11f, 0.11f, 0.11f)
+    /** A card on the page; on a sheet, which is as light as that itself, one step more. */
+    val surface: Color @Composable @ReadOnlyComposable get() = if (LocalOnSheet.current) Color(0.172f, 0.172f, 0.176f) else ground
+    val elevated: Color @Composable @ReadOnlyComposable get() = if (LocalOnSheet.current) Color(0.24f, 0.24f, 0.245f) else Color(0.16f, 0.16f, 0.16f)
     val ink = Color.White
     val inkMuted = Color.White.copy(alpha = 0.64f)
     val inkSubtle = Color.White.copy(alpha = 0.42f)
@@ -82,3 +85,6 @@ private object NoIndication : IndicationNodeFactory {
     override fun equals(other: Any?) = other === this
     override fun hashCode() = 7
 }
+
+/** What is drawn stands on a sheet, not on the page. */
+val LocalOnSheet = compositionLocalOf { false }

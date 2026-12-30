@@ -395,6 +395,7 @@ class CatalogueDesk(
     }
 
     fun pin(c: AddonCatalogue) = write(PINNED, flip(settings(PINNED), c.key))
+    fun isHidden(c: AddonCatalogue): Boolean = c.key in settings(HIDDEN)
     fun hide(c: AddonCatalogue) = write(HIDDEN, flip(settings(HIDDEN), c.key))
 
     /** Past the next one there is to see: a pinned one of an addon that has gone keeps its place unseen. */

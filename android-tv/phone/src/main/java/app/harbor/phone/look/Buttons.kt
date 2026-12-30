@@ -121,10 +121,14 @@ fun WordButton(words: String, modifier: Modifier = Modifier, strong: Boolean = f
 /** Under a title's Play: a picture over its word. Give it `Modifier.weight(1f)`. */
 @Composable
 fun ActLabel(symbol: String, words: String, modifier: Modifier = Modifier, busy: Boolean = false, enabled: Boolean = true, go: () -> Unit) {
-    Column(modifier.press(enabled, go = go).heightIn(min = 56.dp).alpha(if (enabled) 1f else 0.45f), Arrangement.spacedBy(7.dp), Alignment.CenterHorizontally) {
-        Box(Modifier.size(26.dp), Alignment.Center) { if (busy) Working() else SymbolSwap(symbol, 25.dp) }
-        Fit(words, Type.caption, color = Theme.inkMuted, least = 0.75f, align = TextAlign.Center)
-    }
+    ActFace(symbol, words, modifier.press(enabled, go = go).alpha(if (enabled) 1f else 0.45f), busy)
+}
+
+/** An action as it looks, where the press is another's. */
+@Composable
+fun ActFace(symbol: String, words: String, modifier: Modifier = Modifier, busy: Boolean = false) = Column(modifier.heightIn(min = 56.dp), Arrangement.spacedBy(7.dp), Alignment.CenterHorizontally) {
+    Box(Modifier.size(26.dp), Alignment.Center) { if (busy) Working() else SymbolSwap(symbol, 25.dp) }
+    Fit(words, Type.caption, color = Theme.inkMuted, least = 0.75f, align = TextAlign.Center)
 }
 
 /** A switch without an accent. */

@@ -65,6 +65,7 @@ import app.harbor.phone.look.holdMenu
 import app.harbor.phone.look.press
 import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.player.clockText
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
 import kotlinx.coroutines.launch
@@ -97,6 +98,8 @@ fun DownloadsPage() {
     val waits = DownloadNet.wait(network, downloads.usesMobileData)
     if (empty && picked != null) picked = null
 
+    fun size(n: Long): String = Formatter.formatShortFileSize(context, n)
+
     fun menu(): List<MenuItem> = buildList {
         if (!empty) add(MenuItem.Deed(tr("Select"), "checkmark.circle") { picked = emptySet() })
         add(MenuItem.Deed(tr("Use mobile data"), "antenna.radiowaves.left.and.right", on = downloads.usesMobileData) { downloads.setMobileData(!downloads.usesMobileData) })
@@ -106,6 +109,8 @@ fun DownloadsPage() {
         val video = d.season?.let { Video(id = d.videoId, title = d.episodeName, season = it, episode = d.episode ?: 0, thumbnail = d.thumbnail) }
         way.sources = SourcesRequest(center.offlineMeta(d), d.videoId, video, download = true)
     }
+
+    fun open(d: DownloadItem) = way.open(Page.Title(Meta(id = d.titleId, type = d.type, name = d.name, poster = d.poster, background = d.background, logo = d.logo, releaseInfo = d.releaseInfo)), null)
 
     fun delete(ids: List<String>) {
         downloads.scope.launch {
@@ -120,25 +125,30 @@ fun DownloadsPage() {
         val saved = d.status == DownloadItem.Status.done
         val quiet = d.id in silent
         val stuck = quiet || d.status == DownloadItem.Status.error || d.status == DownloadItem.Status.interrupted
+        // Looked up again when the player has closed.
+        val left = remember(d, way.film == null) { if (saved) downloads.leftAt(d) else 0 }
         val choosing = picked
         fun deeds(): List<MenuItem> = buildList {
             if (choosing != null) return@buildList
-            if (can.play) add(MenuItem.Deed(tr("Play"), "play.fill") { downloads.play?.invoke(d) })
+            if (can.play) {
+                add(MenuItem.Deed(tr("Play"), "play") { downloads.play?.invoke(d, false) })
+                add(MenuItem.Deed(tr("Play from beginning"), "arrow.counterclockwise") { downloads.play?.invoke(d, true) })
+            }
             if (can.pause) add(MenuItem.Deed(tr("Pause"), "pause") { center.pause(d.id) })
             if (can.resume) add(MenuItem.Deed(tr("Resume"), "arrow.down") { center.resume(d.id) })
             if (stuck && can.retry) add(MenuItem.Deed(tr("Try again"), "arrow.clockwise") { center.retry(d.id) })
-            if (stuck) add(MenuItem.Deed(tr("Choose another source"), "arrow.down.circle") { source(d) })
-            add(MenuItem.Deed(tr("Details"), "doc") { way.open(Page.Title(Meta(id = d.titleId, type = d.type, name = d.name, poster = d.poster, background = d.background, logo = d.logo, releaseInfo = d.releaseInfo)), null) })
+            if (stuck) add(MenuItem.Deed(tr("Choose another source"), "list.bullet") { source(d) })
+            add(MenuItem.Deed(tr("Details"), "info.circle") { open(d) })
             if (can.delete) add(MenuItem.Deed(tr("Delete"), "trash", danger = true) { delete(listOf(d.id)) })
         }
         Row(
             Modifier.fillMaxWidth().alpha(if (d.id in removing) 0.4f else 1f)
                 .holdMenu(label = d.name, items = ::deeds) {
                     if (choosing != null) picked = if (d.id in choosing) choosing - d.id else choosing + d.id
-                    else if (saved) downloads.play?.invoke(d)
+                    else if (saved) downloads.play?.invoke(d, false)
                 }
                 .padding(horizontal = Theme.inset),
-            Arrangement.spacedBy(12.dp), if (stuck) Alignment.Top else Alignment.CenterVertically,
+            Arrangement.spacedBy(14.dp), if (stuck) Alignment.Top else Alignment.CenterVertically,
         ) {
             if (choosing != null) Symbol(if (d.id in choosing) "checkmark.circle.fill" else "checkmark.circle", size = 24.dp, tint = if (d.id in choosing) Theme.ink else Theme.inkSubtle)
             Art(d.thumbnail ?: d.background, 104.dp, Modifier.size(104.dp, 58.dp).clip(RoundedCornerShape(10.dp)), or = d.poster)
@@ -146,7 +156,7 @@ fun DownloadsPage() {
                 Text(DownloadWords.name(d, alone = !saved), style = Type.headline, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val episode = DownloadWords.episode(d)
                 if (!saved && episode != null) Text(DownloadWords.joined(listOf(episode, d.episodeName)), color = Theme.inkMuted, style = Type.subheadline, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(DownloadWords.line(d, speeds[d.id] ?: 0.0, waits != null, quiet), color = if (d.status == DownloadItem.Status.error) Theme.danger else Theme.inkMuted, style = Type.footnote)
+                Text(DownloadWords.line(d, speeds[d.id] ?: 0.0, waits != null, quiet, resume = left.takeIf { it > 0 }?.let(::clockText), size = ::size), color = if (d.status == DownloadItem.Status.error) Theme.danger else Theme.inkMuted, style = Type.footnote)
                 if (stuck && choosing == null) Column {
                     if (can.retry) WordButton(tr("Try again"), strong = true) { center.retry(d.id) }
                     WordButton(tr("Choose another source"), strong = true) { source(d) }
@@ -169,7 +179,7 @@ fun DownloadsPage() {
     PageFrame(tr("Downloads"), spacing = 14.dp, end = {
         val choosing = picked
         if (choosing != null) WordButton(tr("Done"), strong = true) { picked = null }
-        else BarGroup { MenuButton(::menu, tr("More"), Modifier.size(50.dp, 48.dp)) { Symbol("ellipsis", Modifier.align(Alignment.Center)) } }
+        else BarGroup { MenuButton({ menu() }, tr("More"), Modifier.size(50.dp, 48.dp)) { Symbol("ellipsis", Modifier.align(Alignment.Center)) } }
     }) {
         val note = when {
             waits == DownloadNet.Wait.offline -> tr("You're offline. Your downloads still play.")
@@ -207,7 +217,7 @@ fun DownloadsPage() {
             items(films, key = { it.id }) { row(it) }
         }
         for (show in shows) {
-            item("show:" + show.id) { Head(show.items[0].name) }
+            item("show:" + show.id) { Head(show.items[0].name) { open(show.items[0]) } }
             items(show.items, key = { it.id }) { row(it) }
         }
         // What an unreadable list left behind: all that is known of it is its name, so the primary alone sees it.
@@ -226,7 +236,7 @@ fun DownloadsPage() {
                 Swiped(true, ::remove) { Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(file.name, style = Type.headline, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(Formatter.formatShortFileSize(context, file.bytes), color = Theme.inkMuted, style = Type.footnote)
+                        Text(size(file.bytes), color = Theme.inkMuted, style = Type.footnote)
                     }
                     WordButton(tr("Delete"), danger = true) { remove() }
                 } }
@@ -234,7 +244,7 @@ fun DownloadsPage() {
         }
         if (!empty) item("room") {
             Text(
-                tr("{used} used, {free} free", "used" to Formatter.formatShortFileSize(context, center.bytes), "free" to Formatter.formatShortFileSize(context, free)),
+                tr("{used} used, {free} free", "used" to size(downloads.used), "free" to size(free)),
                 Modifier.fillMaxWidth().padding(vertical = 12.dp), Theme.inkMuted, style = Type.footnote, textAlign = TextAlign.Center,
             )
         }
@@ -264,4 +274,10 @@ private fun Swiped(enabled: Boolean, delete: () -> Unit, content: @Composable ()
 }
 
 @Composable
-private fun Head(name: String) = Text(name, Modifier.padding(horizontal = Theme.inset).heightIn(min = 32.dp).semantics { heading() }, style = Type.headline)
+private fun Head(name: String, open: (() -> Unit)? = null) = Row(
+    (if (open != null) Modifier.press(go = open) else Modifier).padding(horizontal = Theme.inset).heightIn(min = 44.dp).semantics { heading() },
+    Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+) {
+    Text(name, style = Type.title3)
+    if (open != null) Symbol("chevron.forward", size = 18.dp, tint = Theme.inkMuted)
+}
