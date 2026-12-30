@@ -16,6 +16,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -35,6 +36,7 @@ import app.harbor.phone.base.PhoneTab
 import app.harbor.phone.base.SettingsOpening
 import app.harbor.phone.base.Step
 import app.harbor.phone.base.Way
+import app.harbor.phone.base.followLocks
 import app.harbor.phone.look.Behind
 import app.harbor.phone.look.Detents
 import app.harbor.phone.look.Face
@@ -84,7 +86,8 @@ internal fun openTabs(held: (String) -> Boolean): Set<PhoneTab> = PhoneTab.entri
 
 /** The tabs, each with its own way, and what lies over them: sources, Settings, a collection being changed, the film. */
 @Composable
-fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entries.toSet()) {
+fun MainTabs(modifier: Modifier = Modifier, held: (String) -> Boolean = { false }) {
+    val tabs = openTabs(held)
     val way = LocalWay.current
     val bar = LocalBarDesk.current
     val me = LocalMe.current
@@ -96,6 +99,8 @@ fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entri
     LaunchedEffect(ids) { stores.keep(first + ids).forEach(kept::removeState) }
     LaunchedEffect(way.tab) { bar.opens() }
     LaunchedEffect(way.tab, tabs) { if (way.tab !in tabs) way.turn(PhoneTab.Home) }
+    val holds by rememberUpdatedState(held)
+    LaunchedEffect(way) { followLocks(way) { holds(it) } }
     BackHandler(way.canGoBack) { way.back() }
 
     val foot = BarSize.foot()

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
@@ -60,15 +59,16 @@ fun <T> Shelf(
     title: String, items: List<T>, key: (T) -> Any, modifier: Modifier = Modifier, note: String? = null, gap: Dp = Theme.gap, state: LazyListState = rememberLazyListState(),
     more: (() -> Unit)? = null, goesOn: (() -> Unit)? = null, card: @Composable (Int, T) -> Unit,
 ) {
+    val each = items.distinctBy(key)
     // Asks for what comes after, as the row's end comes near; also where that card is on screen already.
-    val last = if (items.size > 5) items.size - 6 else items.lastIndex
+    val last = if (each.size > 5) each.size - 6 else each.lastIndex
     Column(modifier, Arrangement.spacedBy(12.dp)) {
         ShelfHead(title, note = note, more = more)
         LazyRow(
             state = state, contentPadding = PaddingValues(horizontal = Theme.inset), horizontalArrangement = Arrangement.spacedBy(gap),
             flingBehavior = rememberSnapFlingBehavior(state, SnapPosition.Start),
         ) {
-            itemsIndexed(items, { _, t -> key(t) }) { i, t ->
+            itemsIndexed(each, { _, t -> key(t) }) { i, t ->
                 card(i, t)
                 if (i == last && goesOn != null) LaunchedEffect(items.size) { goesOn() }
             }
@@ -95,7 +95,7 @@ fun LazyListScope.titleWall(
     id: String, items: List<Meta>, across: Int, going: Boolean = false, stuck: Boolean = false, notes: Map<String, String> = emptyMap(),
     more: (Meta) -> List<MenuItem> = { emptyList() }, goesOn: (() -> Unit)? = null,
 ) {
-    val lines = items.chunked(across)
+    val lines = items.distinctBy { it.id }.chunked(across)
     val last = (lines.size - 4).coerceAtLeast(0)
     val waiting = if (going && !stuck) (if (items.isEmpty()) across * 4 else across) else 0
     items(lines.size, { "$id|${lines[it].first().id}" }, { "wall" }) { n ->

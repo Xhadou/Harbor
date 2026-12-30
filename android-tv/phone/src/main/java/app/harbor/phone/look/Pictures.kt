@@ -41,7 +41,10 @@ object Pictures {
 
     private val black = LruCache<String, Boolean>(200)
 
-    /** Lettering drawn in black, for a white page. */
+    /** As [isBlack] found it; null where nobody looked yet. */
+    fun knownBlack(url: String): Boolean? = black.get(url)
+
+    /** Lettering drawn in black, for a white page. It reads the picture: not for the main thread. */
     fun isBlack(bitmap: Bitmap, url: String): Boolean = black.get(url) ?: run {
         val px = small(bitmap, 32, 32)
         val seen = px.filter { (it ushr 24) > 128 }

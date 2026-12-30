@@ -1,5 +1,6 @@
 package app.harbor.core.titles
 
+import app.harbor.core.home.quietly
 import app.harbor.tv.isoMs
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -99,7 +100,7 @@ class EpisodeReviews(
             traktNext = null
             return emptyList()
         }
-        val got = runCatching { trakt!!.list(order.trakt, page, SIZE) }.getOrNull() ?: return null
+        val got = quietly { trakt!!.list(order.trakt, page, SIZE) } ?: return null
         traktNext = if (got.size < SIZE) null else page + 1
         return got.map { c ->
             EpisodeReview("trakt:${c.id}", EpisodeReview.Source.trakt, c.name, c.picture, c.stars, c.at, c.likes, text = c.text, spoiler = c.spoiler, link = "https://trakt.tv/comments/${c.id}")

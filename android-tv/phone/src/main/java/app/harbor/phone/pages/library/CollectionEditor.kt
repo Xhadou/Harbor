@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,6 +55,7 @@ import app.harbor.phone.look.Failure
 import app.harbor.phone.look.Field
 import app.harbor.phone.look.GlassButton
 import app.harbor.phone.look.InkSwitch
+import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LineLook
 import app.harbor.phone.look.LineSize
 import app.harbor.phone.look.LineWaiting
@@ -209,7 +209,7 @@ private fun DraggedRow(item: TitleCollection.Item, at: Int, count: Int, move: (I
             },
         Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
     ) {
-        Box(Modifier.press(to = 0.9f, go = remove).size(40.dp, 48.dp).semantics { contentDescription = "${tr("Remove")}, ${item.name}" }, Alignment.Center) {
+        Box(Modifier.press(to = 0.9f, go = remove).size(48.dp).semantics { contentDescription = "${tr("Remove")}, ${item.name}" }, Alignment.Center) {
             Symbol("minus.circle", tint = Theme.danger)
         }
         Box(Modifier.size(44.dp, 66.dp).clip(RoundedCornerShape(6.dp))) { Art(item.poster, 66.dp, Modifier.size(44.dp, 66.dp), without = item.name) }

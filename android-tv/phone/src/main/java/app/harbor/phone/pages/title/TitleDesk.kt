@@ -65,6 +65,8 @@ open class TitleDesk {
 
     open fun person(scope: CoroutineScope, id: Int): PersonModel? = null
     open fun people(scope: CoroutineScope): PeopleModel? = null
+    /** A PIN holds the films, and with them the film series. */
+    open val holdsFilms: Boolean get() = false
     open suspend fun saga(id: Long): TmdbCollection? = null
     /** A collection of this name is there already, or the profile can make none. */
     open fun hasCollection(name: String): Boolean = true
@@ -74,7 +76,7 @@ open class TitleDesk {
     /** A name under Details was pressed: the titles of that network, studio, genre or person. */
     open fun openFact(link: app.harbor.core.titles.FactLink) {}
     open fun openAward(award: TitleAward) {}
-    /** The reminder and the trackers, at the end of More. */
+    /** The trackers, at the end of More. */
     open fun more(state: TitleState): List<MenuItem> = emptyList()
     /** Empty where the profile can't download. */
     open fun downloads(title: Meta, video: Video?): List<MenuItem> = emptyList()

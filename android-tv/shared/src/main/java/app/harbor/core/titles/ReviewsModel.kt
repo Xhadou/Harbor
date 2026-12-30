@@ -25,7 +25,7 @@ class ReviewsModel(scope: CoroutineScope, private val reviews: EpisodeReviews) :
         val p = attempt { reviews.next() }
         set {
             copy(
-                page = if (p == null) had else EpisodeReviews.Page(order.sorted(had.reviews + p.reviews), p.failed, p.more),
+                page = if (p == null) had else EpisodeReviews.Page(order.sorted((had.reviews + p.reviews).distinctBy { it.id }), p.failed, p.more),
                 fetching = false,
             )
         }

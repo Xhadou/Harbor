@@ -60,6 +60,7 @@ class MainActivity : HarborActivity() {
     override fun onResume() {
         super.onResume()
         model.onForeground()
+        kept.parts.mine?.library?.returned()
         model.backFromInstallPage()
     }
 

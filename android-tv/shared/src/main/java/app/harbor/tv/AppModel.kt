@@ -723,6 +723,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     fun signInHarbor(username: String, password: String) {
         if (busy) return
+        if (username.isBlank() || password.isEmpty()) { error = tr("Enter your username and password."); return }
         busy = true
         error = null
         viewModelScope.launch {
@@ -2385,6 +2386,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     suspend fun titleMeta(addons: List<Addon>, type: String, id: String, name: String): Meta =
         Stremio.meta(addons, type, id, name, settingOn("addonOnlyMetadata", false), settingOn("cinemetaEnabled", true))
 
+    /** The same for what Home asks by itself, in the installed addons' own order. */
+    private suspend fun detailsOf(type: String, id: String, name: String): Meta =
+        Stremio.meta(addons, type, id, name, settingOn("addonOnlyMetadata", false), false.takeUnless { settingOn("cinemetaEnabled", true) })
+
     fun settingOn(field: String, default: Boolean): Boolean =
         (setting(field) as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: default
 
@@ -2993,7 +2998,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (publicMeta.session(owner) != null && caughtUp.add(owner)) GlobalScope.launch { publicMeta.catchUp(owner) }
     }
 
-    private val showPages = ShowPages(viewModelScope) { Stremio.meta(addons, "series", it._id, it.name) }
+    private val showPages = ShowPages(viewModelScope) { detailsOf("series", it._id, it.name) }
 
     // A show taken off the row between two episodes has no place that could be forgotten, in Stremio
     // or anywhere: this TV remembers it, until the show is played again.
@@ -3038,7 +3043,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     private suspend fun artOf(type: String, id: String, name: String): Art? {
         tmdbKey()?.let { key -> runCatching { Tmdb.imdbId(key, id) }.getOrNull()?.let { return Art(it, null, null) } }
-        val m = runCatching { Stremio.meta(addons, type, id, name) }.getOrNull() ?: return null
+        val m = runCatching { detailsOf(type, id, name) }.getOrNull() ?: return null
         val tt = m.imdb_id?.takeIf { it.startsWith("tt") } ?: m.id.substringBefore(':').takeIf { it.startsWith("tt") }
         return Art(tt, m.background, m.logo).takeIf { tt != null || m.background != null }
     }
@@ -3066,11 +3071,17 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     var menu by mutableStateOf<OpenMenu?>(null)
 
     /** Whether a film counts as watched for this profile: its own mark, else Stremio's (as [refreshWatched]). */
-    fun filmWatched(id: String): Boolean {
-        if (active?.let { id in vault.watchedMarks(it.syncId).movies } == true) return true
-        if (pastPoint(lastPlace("movie", id)?.state, watchedPoint(id))) return true
-        if (privateWatching) return false
-        return library.firstOrNull { it._id == id }?.state?.let { it.flaggedWatched > 0 || it.timesWatched > 0 } ?: false
+    fun filmWatched(id: String): Boolean = filmsWatched()(id)
+
+    /** [filmWatched] for many films, with the profile's marks and places opened once for all of them. */
+    fun filmsWatched(): (String) -> Boolean {
+        val me = active?.syncId
+        val marks by lazy { me?.let { vault.watchedMarks(it).movies }.orEmpty() }
+        val places by lazy { me?.let(vault::privatePlaces).orEmpty() }
+        return { id ->
+            id in marks || pastPoint((libraryItem("movie", id) ?: findItem(places, "movie", listOf(id)))?.state, watchedPoint(id)) ||
+                !privateWatching && library.firstOrNull { it._id == id }?.state?.let { it.flaggedWatched > 0 || it.timesWatched > 0 } ?: false
+        }
     }
 
     /**
@@ -3087,6 +3098,53 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     suspend fun leaveContinue(by: TvProfile, ids: Set<String>): Boolean {
         if (active?.syncId != by.syncId) return false
         return continueWatching.filter { it._id in ids }.map(::leaving).map { it() }.all { it }
+    }
+
+    /** Whether the active profile's history is kept in Stremio; otherwise it is its own record. */
+    val hasStremioLogin: Boolean get() = active != null && !privateWatching
+
+    /**
+     * Takes a title out of the active profile's history, with every place in it: from Stremio where the history is
+     * kept there, from the account and from Continue Watching. `ids`: the others it is known by. False where it
+     * couldn't be. On the main thread.
+     */
+    suspend fun forgetHistory(title: Meta, ids: List<String>): Boolean {
+        val profile = active ?: return false
+        val key = activeKey.takeIf { hasStremioLogin }
+        val every = idForms((listOf(title.id) + ids + listOfNotNull(title.imdb_id, metaFor(title.id)?.imdb_id)).distinct())
+        fun same(i: LibItem) = i._id in every && (i.type == "movie") == (title.type == "movie")
+        val cards = continueWatching.filter(::same)
+        val rules = ContinueRules.of(macSettings(), apart = settingOn("cwPerProfile", false))
+        // One not sent yet would put the place back.
+        val unsent = waiting.take(profile.syncId, key?.let { sourceOf(profile) }) { it.id in every && it.series == (title.type != "movie") }
+        if (unsent.isNotEmpty()) saveSeq++
+        var done = false
+        holdingContinue(profile.syncId) {
+            done = try {
+                // It may be there under its other number too.
+                if (key != null) for (id in listOf(title.id) + library.filter { it._id != title.id && same(it) && it.state != null }.map { it._id })
+                    stremioWrites.withLock { changingLibrary { Stremio.clearHistory(key, id) } }
+                // Places in anime and in episodes are on the account whichever way the history is kept.
+                val sealed = try {
+                    vaultWrites.withLock { vault.recordCleared(profile.syncId, every) }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { false }
+                sealed || key != null
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                waiting.putBack(unsent)
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("HarborTV", "history not cleared: ${e.javaClass.simpleName}")
+                false
+            }
+            if (!done) {
+                waiting.putBack(unsent)
+                return@holdingContinue
+            }
+            cards.forEach { forgetAtTrackers(profile, it, rules) }
+            if (active?.syncId == profile.syncId) continueWatching = continueWatching.filterNot(::same)
+            if (key != null && activeKey == key) readLibrary()
+        }
+        return done
     }
 
     private fun leaving(item: LibItem): suspend () -> Boolean {
@@ -3118,7 +3176,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             leaveContinue(owner, item)
         } else if (key != null) {
             profile?.let { waiting.drop(null, sourceOf(it), item._id) }
-            changingLibrary { Stremio.clearProgress(key, item._id) }
+            stremioWrites.withLock { changingLibrary { Stremio.clearProgress(key, item._id) } }
             if (activeKey == key) readLibrary()
         }
         return true
@@ -3188,7 +3246,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                     if (cloud) {
                         changingLibrary {
                             if (episodes.isEmpty()) Stremio.setMovieWatched(key!!, id, m.name, m.poster, on)
-                            else Stremio.setEpisodesWatched(key!!, id, m.name, m.poster, m.videos.ifEmpty { Stremio.meta(addons, m.type, id, m.name).videos }, episodes, on)
+                            else Stremio.setEpisodesWatched(key!!, id, m.name, m.poster, m.videos.ifEmpty { detailsOf(m.type, id, m.name).videos }, episodes, on)
                         }
                         took = true
                         if (activeKey == key) readLibrary()

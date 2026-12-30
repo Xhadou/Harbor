@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
+import app.harbor.phone.look.LazyRow
 import app.harbor.phone.player.FilmModel
 import app.harbor.phone.player.Panel
 import app.harbor.phone.player.PlayerPrompt
@@ -110,7 +110,7 @@ private fun Failure(film: FilmModel, bad: SourceError) = Column(
     FlowRow(Modifier.padding(top = 10.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(10.dp)) {
         if (film.request.hasOthers) WordsButton(tr("Choose another source"), white = true) { choose(film) }
         if (bad.wantsService) WordsButton(tr("Open settings")) { film.close(); film.host.openDebridSettings() }
-        else WordsButton(tr("Retry"), white = !film.request.hasOthers) { film.retry() }
+        else if (bad.retries || !film.request.hasOthers) WordsButton(tr("Retry"), white = !film.request.hasOthers) { film.retry() }
     }
 }
 

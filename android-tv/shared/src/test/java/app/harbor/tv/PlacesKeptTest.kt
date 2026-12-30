@@ -30,6 +30,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -77,6 +78,8 @@ class PlacesKeptTest {
         }
     }
 
+    private val usual = Net.client
+
     @Before fun begin() {
         Dispatchers.setMain(main)
         docs["account:profiles"] = 1L to Parser.parseToJsonElement("""{"profiles":[{"syncId":"a","name":"A","isPrimary":true}]}""").jsonObject
@@ -91,6 +94,7 @@ class PlacesKeptTest {
     @After fun end() {
         Net.client = OkHttpClient.Builder().addInterceptor { throw java.io.IOException("the test is over") }.build()
         runBlocking { withTimeout(10_000) { models.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() } } }
+        Net.client = usual
         Dispatchers.resetMain()
     }
 
@@ -191,6 +195,21 @@ class PlacesKeptTest {
         down = false
         sync(m)
         assertNull(library["tt1"])
+    }
+
+    private fun clears(m: AppModel) = runBlocking { m.forgetHistory(Meta(id = "tt1", type = "movie", name = "A"), emptyList()) }
+
+    @Test fun clearedFromTheHistoryItDoesNotComeBackEither() {
+        val m = starts(stremio = true)
+        down = true
+        m.saveProgress(film(), 30 * minute, 120 * minute)
+        assertFalse(clears(m))
+        assertEquals("what couldn't be cleared is still known", 30 * minute, m.placeIn(film()))
+        down = false
+        assertTrue(clears(m))
+        sync(m)
+        assertNull(library["tt1"])
+        assertTrue(waits.isEmpty())
     }
 
     @Test fun whereAFilmOnThisDeviceWasLeftElsewhereIsKnownWithoutAConnection() {

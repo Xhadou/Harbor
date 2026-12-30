@@ -2,6 +2,7 @@ package app.harbor.core.tracking
 
 import android.content.SharedPreferences
 import app.harbor.core.base.trKey
+import app.harbor.core.home.quietly
 import app.harbor.core.streams.array
 import app.harbor.core.streams.bool
 import app.harbor.core.streams.content
@@ -142,6 +143,33 @@ class TrackerLists(
         return sent
     }
 
+    // ------------------------------------------------------------ saving
+
+    /**
+     * Puts a title on Trakt's watchlist or Simkl's plan to watch, or takes it off. One that Simkl has further
+     * along stays as it is there: taking it off would forget what was watched of it.
+     */
+    suspend fun save(ids: TrackedIds, t: Tracker, on: Boolean) {
+        if (!connected(t)) return
+        val there = (if (t == Tracker.Trakt) ids.trakt else if (t == Tracker.Simkl) ids.simkl else null) ?: return
+        val one = JsonArray(listOf(buildJsonObject { put("ids", there) }))
+        val bucket = if (ids.isMovie) "movies" else "shows"
+        try {
+            if (t == Tracker.Trakt) {
+                ask(t, "POST", if (on) "/sync/watchlist" else "/sync/watchlist/remove", buildJsonObject { put(bucket, one) })
+                return
+            }
+            val status = simklItems().status(ids)
+            if (on && status == null) ask(t, "POST", "/sync/add-to-list", buildJsonObject {
+                put("to", "plantowatch")
+                put(bucket, JsonArray(listOf(buildJsonObject { put("to", "plantowatch"); put("ids", there) })))
+            }) else if (!on && status == TrackedStatus.Planned) ask(t, "POST", "/sync/history/remove", buildJsonObject { put(bucket, one) })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
+    }
+
     // ------------------------------------------------------------ Simkl
 
     /** What Simkl's list held when last read, for the page to open with. */
@@ -162,7 +190,7 @@ class TrackerLists(
         for (some in groups.take(50).mapNotNull { it.firstOrNull() }.filter { it.first !in before }.chunked(10)) {
             coroutineScope {
                 some.map { (id, item) ->
-                    async { related[id] = SimklCache.related(runCatching { ask(Tracker.Simkl, "GET", "/${if (item.isMovie) "movies" else "anime"}/$id") }.getOrNull()) }
+                    async { related[id] = SimklCache.related(quietly { ask(Tracker.Simkl, "GET", "/${if (item.isMovie) "movies" else "anime"}/$id") }) }
                 }.awaitAll()
             }
         }

@@ -160,7 +160,7 @@ class EpisodesModel(
         val q = now.query.trim().lowercase()
         if (q.isNotEmpty()) return t.meta.videos.map(::item).filter { (v) ->
             v.season > 0 && (q in v.label.lowercase() || q in v.overview.orEmpty().lowercase() || q in "${v.episode}" || q in "s${v.season}e${v.episode}")
-        }.sortedWith(compareBy({ it.video.season }, { it.video.episode }))
+        }.distinctBy { it.video.id }.sortedWith(compareBy({ it.video.season }, { it.video.episode }))
         val listed by lazy { t.meta.videos.associateBy { it.key } }
         fun video(season: Int, episode: Int) = listed["$season:$episode"] ?: Video(id = "${imdb ?: t.meta.id}:$season:$episode", season = season, episode = episode)
         val arc = now.arcNow

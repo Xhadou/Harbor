@@ -91,7 +91,10 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
         model.watchedASecond()
         return model.timeUp().also { if (it) way?.film = null }
     }
-    override fun animeProgress(r: PlaybackRequest, ready: Boolean) = model.animeProgress(screen(r), ready)
+    override fun animeProgress(r: PlaybackRequest, ready: Boolean) {
+        val told = telling?.playback(r.title, r.videoId) ?: return model.animeProgress(screen(r), ready)
+        told.anime(ready)
+    }
     override fun watchedPoint(r: PlaybackRequest): Double? = model.watchedPoint(r.playId)
 
     override fun trackDefaults() = model.trackDefaults()

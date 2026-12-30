@@ -7,7 +7,9 @@ import app.harbor.tv.Stremio
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -357,11 +359,31 @@ class TmdbBrowse(
 }
 
 /** Cinemeta's own top lists, for a profile without a TMDB key. */
-class CinemetaBrowse(private val fetch: Fetch = NetFetch) {
+class CinemetaBrowse(private val fetch: Fetch = NetFetch, private val now: () -> Long = System::currentTimeMillis) {
+    private class Asked { val turn = Mutex(); @Volatile var at = Long.MIN_VALUE; var said: Result<List<Meta>>? = null }
+    private val asked = HashMap<String, Asked>()
+
     /** `type` is "movie" or "series". */
     suspend fun top(type: String, genre: String? = null, skip: Int = 0): List<Meta> {
         val extra = listOfNotNull(genre?.let { "genre=${pathEncoded(it)}" }, skip.takeIf { it > 0 }?.let { "skip=$it" }).joinToString("&")
-        return catalog(type, if (extra.isEmpty()) "top" else "top/$extra")
+        return once(type, if (extra.isEmpty()) "top" else "top/$extra")
+    }
+
+    /** Home's rows and its big picture take the same lists as they load: each is asked for once, and what came of it is shared. */
+    private suspend fun once(type: String, id: String): List<Meta> {
+        val from = now()
+        val a = synchronized(asked) {
+            asked.values.removeAll { !it.turn.isLocked && it.at != Long.MIN_VALUE && from - it.at >= FRESH }
+            asked.getOrPut("$type/$id") { Asked() }
+        }
+        return a.turn.withLock {
+            val said = a.said?.takeIf { a.at >= from || it.isSuccess && from - a.at < FRESH } ?: try {
+                Result.success(catalog(type, id))
+            } catch (e: BrowseFailure) {
+                Result.failure(e)
+            }.also { a.said = it; a.at = now() }
+            said.getOrThrow()
+        }
     }
 
     suspend fun search(type: String, query: String): List<Meta> = catalog(type, "top/search=" + pathEncoded(query))
@@ -380,4 +402,6 @@ class CinemetaBrowse(private val fetch: Fetch = NetFetch) {
         val metas = answer.json?.obj()?.arr("metas") ?: throw BrowseFailure.Unreachable
         return metas.mapNotNull(::metaOf).filter { it.id.isNotEmpty() }
     }
+
+    private companion object { const val FRESH = 30_000L }
 }

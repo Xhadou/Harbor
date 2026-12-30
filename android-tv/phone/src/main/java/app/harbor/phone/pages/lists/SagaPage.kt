@@ -44,6 +44,7 @@ import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.title.LocalTitles
 import app.harbor.phone.pages.title.StoryPart
 import app.harbor.tv.TmdbCollection
+import kotlinx.coroutines.CancellationException
 
 /** A film series: its films in their order, and the next one not yet seen under the name. */
 @Composable
@@ -54,11 +55,17 @@ fun SagaPage(saga: SagaRef) {
     var found by remember(saga.id) { mutableStateOf<TmdbCollection?>(null) }
     var done by remember(saga.id) { mutableStateOf(false) }
     var failed by remember(saga.id) { mutableStateOf(false) }
+    if (desk.holdsFilms) return PageFrame(saga.name) { item("locked") { Nothing("lock", tr("Locked by this profile's PIN")) } }
     LaunchedEffect(saga.id, asked) {
         failed = false
-        val c = runCatching { desk.saga(saga.id) }
-        failed = c.isFailure
-        found = c.getOrNull()
+        found = try {
+            desk.saga(saga.id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            failed = true
+            null
+        }
         done = true
     }
     val films = found?.parts.orEmpty()

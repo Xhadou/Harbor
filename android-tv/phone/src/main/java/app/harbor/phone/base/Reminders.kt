@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import app.harbor.core.library.ReminderDesk
 import app.harbor.phone.R
 import app.harbor.phone.look.Art
 import app.harbor.phone.look.GlassButton
+import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.MenuButton
 import app.harbor.phone.look.MenuItem
 import app.harbor.phone.look.Nothing
@@ -141,6 +141,9 @@ interface NoticeBox {
  */
 class RemindersAhead(private val scope: CoroutineScope, private val box: NoticeBox, private val find: suspend (Reminder) -> List<Video>?) {
     private var planning: Job? = null
+    private var planned = 0L
+    /** New dates may be known by now, and more than the nearest could be planned. */
+    val stale: Boolean get() = System.currentTimeMillis() - planned > 6 * 3_600_000L
     private val known = HashMap<String, List<Video>>()
 
     /** [age]: a child's, whose [find] gives only what it may see. */
@@ -163,6 +166,7 @@ class RemindersAhead(private val scope: CoroutineScope, private val box: NoticeB
                 if (videos != null) out += ReminderPlan.notices(r, videos) else silent += r.id
             }
             box.put(ReminderPlan.nearest(out), who, silent, age)
+            planned = System.currentTimeMillis()
         }.also { planning = it }
     }
 }
@@ -286,7 +290,7 @@ class AlarmNotices(private val context: Context) : NoticeBox {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun boot(on: Boolean) = context.packageManager.setComponentEnabledSetting(
+    private fun boot(on: Boolean) = context.packageManager?.setComponentEnabledSetting(
         ComponentName(context, ReminderBoot::class.java),
         if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP,
     )
@@ -316,7 +320,12 @@ class ReminderBoot : BroadcastReceiver() {
 }
 
 /** "Remind me" in a show's menu, wherever the show stands. */
-class ReminderMenu(private val desk: ReminderDesk, private val ask: (then: () -> Unit) -> Unit) {
+class ReminderMenu(
+    private val desk: ReminderDesk,
+    /** Android says no, whatever is planned. */
+    private val refused: () -> Boolean = { false }, private val settings: () -> Unit = {},
+    private val ask: (then: () -> Unit) -> Unit,
+) {
     /** Also where it was set under the show's other number. */
     fun known(t: Meta): Reminder? = desk.state.value.all.let { it[t.id] ?: t.imdb_id?.let(it::get) }
     fun isOn(t: Meta): Boolean = known(t) != null
@@ -330,7 +339,8 @@ class ReminderMenu(private val desk: ReminderDesk, private val ask: (then: () ->
             Says.say(tr("Reminder removed"), "alarm")
         } else ask {
             desk.set(Reminder(t.imdb_id ?: t.id, t.name, t.poster))
-            Says.say(tr("Reminder set"), "alarm")
+            if (refused()) Says.offer(tr("Notifications are off for Harbor"), "bell.slash", tr("Open Settings"), settings)
+            else Says.say(tr("Reminder set"), "alarm")
         }
     }
 }
@@ -342,7 +352,7 @@ fun rememberReminderMenu(desk: ReminderDesk): ReminderMenu {
     val waiting = remember { arrayOfNulls<() -> Unit>(1) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { waiting[0]?.invoke(); waiting[0] = null }
     return remember(desk, launcher) {
-        ReminderMenu(desk) { then ->
+        ReminderMenu(desk, { !AlarmNotices.allowed(context) }, { AlarmNotices.openSettings(context) }) { then ->
             if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 waiting[0] = then
                 launcher.launch(Manifest.permission.POST_NOTIFICATIONS)

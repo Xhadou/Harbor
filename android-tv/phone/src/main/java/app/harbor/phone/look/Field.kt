@@ -50,7 +50,7 @@ fun Field(
                 keyboardActions = KeyboardActions(onSearch = { keys.clearFocus(); done() }, onDone = { keys.clearFocus(); done() }),
             )
         }
-        if (text.isNotEmpty()) Box(Modifier.press { change("") }.size(46.dp, 48.dp).semantics { contentDescription = tr("Clear") }, Alignment.Center) {
+        if (text.isNotEmpty()) Box(Modifier.press { change("") }.size(48.dp).semantics { contentDescription = tr("Clear") }, Alignment.Center) {
             Symbol("xmark.circle.fill", size = 19.dp, tint = Theme.inkMuted)
         }
     }

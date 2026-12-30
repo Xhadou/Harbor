@@ -1,12 +1,24 @@
 package app.harbor.phone
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
+import app.harbor.phone.base.Feed
+import app.harbor.phone.base.ListPage
 import app.harbor.phone.base.Page
 import app.harbor.phone.base.PhoneTab
+import app.harbor.phone.base.SagaRef
 import app.harbor.phone.base.SearchPress
 import app.harbor.phone.base.SettingsOpening
 import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.base.Way
+import app.harbor.phone.base.followLocks
 import app.harbor.tv.Meta
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -72,6 +84,31 @@ class WayTest {
         way.back()
         way.startOver()
         assertEquals(listOf(PhoneTab.Home to 1, PhoneTab.Library to 1, PhoneTab.Library to 0, PhoneTab.Home to 0), told)
+    }
+
+    @Test fun `what a PIN holds from now on closes, with all that was opened from there`() = runBlocking {
+        var held by mutableStateOf(emptySet<String>())
+        val follows = launch(Dispatchers.Unconfined) { followLocks(way) { it in held } }
+        suspend fun lock(vararg keys: String) { held = keys.toSet(); Snapshot.sendApplyNotifications(); yield() }
+        way.press(PhoneTab.Discover)
+        way.open(Page.OfFeed(Feed.Movies)); way.open(film, null); way.open(Page.People)
+        way.press(PhoneTab.Library)
+        way.open(Page.Calendar)
+        way.press(PhoneTab.Home)
+        way.open(film, null); way.open(Page.Saga(SagaRef(1, "Series")))
+        lock("shows")
+        assertEquals(listOf(2, 3, 1), listOf(PhoneTab.Home, PhoneTab.Discover, PhoneTab.Library).map { way.way(it).size })
+        lock("shows", "movies")
+        assertEquals(listOf(Page.Title(film)), way.way(PhoneTab.Home).map { it.page })
+        assertTrue(way.way(PhoneTab.Discover).isEmpty())
+        assertEquals(1, way.way(PhoneTab.Library).size)
+        lock("calendar")
+        assertTrue(way.way(PhoneTab.Library).isEmpty())
+        // Opened with the PIN, and locked again as Settings closes.
+        lock(); way.open(Page.Grid(ListPage.Row(Feed.Anime, "k", "Row"))); way.open(Page.Catalogues)
+        lock("catalogs"); assertEquals(2, way.way(PhoneTab.Home).size)
+        lock("anime"); assertEquals(1, way.way(PhoneTab.Home).size)
+        follows.cancel()
     }
 
     @Test fun `a page is only turned or left where it is in front`() {

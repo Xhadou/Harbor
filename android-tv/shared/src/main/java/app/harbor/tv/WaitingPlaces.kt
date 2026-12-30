@@ -81,6 +81,15 @@ internal class WaitingPlaces(private val prefs: SharedPreferences) {
         if (profile != null) write(VAULT + profile) { l -> l.filterNot { it.id == id } }
         if (login != null) write(STREMIO + login) { l -> l.filterNot { it.id == id } }
     }
+    /** Takes out what fits, for something that may fail: then [putBack], where nothing newer came meanwhile. */
+    fun take(profile: String, login: String?, which: (WaitingPlace) -> Boolean): List<WaitingPlace> {
+        val out = ofProfile(profile).filter(which) + login?.let(::ofLogin).orEmpty().filter(which)
+        for ((key, places) in out.groupBy(::keyOf)) write(key) { it - places.toSet() }
+        return out
+    }
+    fun putBack(places: List<WaitingPlace>) {
+        for ((key, those) in places.groupBy(::keyOf)) write(key) { now -> those.filter { w -> now.none { it.id == w.id && (it.videoId == w.videoId || !w.watched) } } + now }
+    }
     fun forgetLogin(id: String) { for (k in listOf(STREMIO, HELD)) write(k + id) { emptyList() } }
 
     /** What the login's library said of the titles this device holds itself: a start without a connection knows no more. */

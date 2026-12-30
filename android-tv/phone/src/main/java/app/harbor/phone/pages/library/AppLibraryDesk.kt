@@ -21,6 +21,7 @@ import app.harbor.core.library.LibraryEntry
 import app.harbor.core.library.LibraryLine
 import app.harbor.core.library.LibraryMarks
 import app.harbor.core.library.LibraryModel
+import app.harbor.core.library.LibraryReads
 import app.harbor.core.library.LibraryShare
 import app.harbor.core.library.ProfileLibrary
 import app.harbor.core.library.ReleaseCalendar
@@ -65,6 +66,8 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
     private var gate = KidsGate(app.keyInUse("tmdbKey"), viewer)
     private fun tmdb() = TmdbBrowse(app.keyInUse("tmdbKey"), BrowseOptions.from(settings))
 
+    private val reads = LibraryReads { key, seen -> Stremio.library(key, seen) }
+
     private val account = object : LibraryAccount {
         override suspend fun stremioKey(): String? = app.vault.stremioKey(app.loginOf(who))
         override suspend fun share(): LibraryShare? = LibraryShare.of(who, app.profiles, app.settingsNow)
@@ -74,10 +77,12 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
         override suspend fun titles() = app.vault.keptTitles(who)
         override suspend fun recordTitle(meta: Meta, forms: List<String>, on: Boolean) = app.vault.recordTitle(who, meta, forms, on)
         override suspend fun recordOwnership(profile: String, ids: List<String>, on: Boolean, t: Long) = app.vault.recordOwnership(profile, ids, on, t)
-        override suspend fun library(key: String) = Stremio.library(key)
-        override suspend fun setInLibrary(key: String, id: String, type: String, name: String, poster: String?, on: Boolean) =
+        override suspend fun library(key: String) = reads.items(key)
+        override suspend fun setInLibrary(key: String, id: String, type: String, name: String, poster: String?, on: Boolean) = try {
             Stremio.setInLibrary(key, id, type, name, poster, on)
-        override suspend fun clearHistory(key: String, id: String) { Stremio.clearProgress(key, id) }
+        } finally {
+            reads.changed()
+        }
     }
 
     private val titles = TitleLibrary(
@@ -114,6 +119,13 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
         changed = { plan() },
     )
 
+    /** Harbor is in front again. */
+    fun returned() {
+        if (reminders.state.value.all.isEmpty() || !ahead.stale) return
+        plan()
+        mine.scope.launch { reminders.look() }
+    }
+
     /** A show's episodes, for a child only those of a show its age may see; null where they can't be had. */
     private suspend fun episodes(type: String, id: String, name: String): List<Video>? = episodesFor(gate, id, type) {
         try {
@@ -143,7 +155,10 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
         )
     }
 
-    override val calendar = CalendarModel(mine.scope, releases(), library = { titles.load() }, source = CalendarSource.from(app.settingsNow))
+    /** For the calendar, where one month is turned after another: a change made here is always in it. */
+    private suspend fun recent() = account.stremioKey()?.let { reads.items(it, within = 60_000) }
+
+    override val calendar = CalendarModel(mine.scope, releases(), library = { titles.load(recent()) }, source = CalendarSource.from(app.settingsNow))
 
     /** Told of each change, after the Library's own pages have it. */
     var follows: (Set<LibraryInputs.Change>) -> Unit = {}
@@ -165,6 +180,7 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
     private suspend fun titlesChanged() {
         for (wait in listOf(300L, 3_000L)) {
             delay(wait)
+            reads.changed()
             model.reload()
             calendar.libraryChanged()
         }
@@ -199,8 +215,17 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
     override fun openSettings(page: String) { mine.all.way.settings = SettingsOpening(page) }
     override val hasTrakt: Boolean get() = session(Tracker.Trakt) != null
 
-    override fun canRemove(entry: LibraryEntry, library: ProfileLibrary): Boolean = true
-    override fun removeHistory(entry: LibraryEntry) { model.clearHistory(entry.id) }
+    private fun place(entry: LibraryEntry, library: ProfileLibrary) = HistoryPlace.of(entry, library.history, app.hasStremioLogin)
+    override fun canRemove(entry: LibraryEntry, library: ProfileLibrary): Boolean = place(entry, library) != null
+    override fun removeHistory(entry: LibraryEntry) {
+        val place = place(entry, model.state.value.library) ?: return
+        val ids = entry.ids + listOfNotNull(mine.browse.ids.of(entry.id))
+        askToForget(entry, place, here = { app.active?.syncId == who }, forget = { app.forgetHistory(entry.title, ids) }) {
+            mine.cards.marked()
+            reads.changed()
+            model.load().join()
+        }
+    }
 
     private val sources = TitleSources({ mine.all.addons }, { app.keyInUse("tmdbKey") }, { app.shown(Place.Anime) }) { app.settingOn("searchTmdbTopMatch", true) }
 

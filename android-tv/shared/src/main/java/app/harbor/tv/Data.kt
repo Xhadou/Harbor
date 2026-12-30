@@ -497,6 +497,9 @@ internal fun addonBase(transportUrl: String): String {
     return front + url.drop(path.length)
 }
 
+/** Far more than any addon says at once, and far less than would fill the memory. */
+private const val ADDON_MOST = 32L * 1024 * 1024
+
 /** One of the paths of the addon at `base`, before its query. */
 internal fun addonUrl(base: String, path: String): String {
     val front = base.substringBefore('?')
@@ -703,6 +706,26 @@ object Stremio {
     suspend fun clearProgress(authKey: String, id: String) =
         editState(authKey, id, "", "", null, create = false) { mapOf("timeOffset" to JsonPrimitive(0)) }
 
+    /** Forgets what was watched of a title, and leaves it in the library or out of it as it was (stremio-history.ts). */
+    suspend fun clearHistory(authKey: String, id: String) {
+        val item = call("datastoreGet", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("ids", JsonArray(listOf(JsonPrimitive(id))))
+            put("all", false)
+        }).jsonArray.firstOrNull()?.jsonObject ?: return
+        val state = item["state"] as? JsonObject ?: return
+        val none = listOf("timeOffset", "timeWatched", "overallTimeWatched", "flaggedWatched", "timesWatched").associateWith { JsonPrimitive(0) }
+        val cleared = JsonObject(state - setOf("lastWatched", "video_id", "season", "episode") + none + mapOf("watched" to JsonPrimitive("")))
+        call("datastorePut", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("changes", JsonArray(listOf(JsonObject(item + mapOf(
+                "state" to cleared, "manualWatched" to JsonPrimitive(false), "_mtime" to JsonPrimitive(java.time.Instant.now().toString()),
+            )))))
+        })
+    }
+
     /**
      * A film watched or not (markMovieWatchedStremio). Marked watched, its place is forgotten
      * too: a card built from saved progress alone would otherwise stay on Continue Watching.
@@ -817,7 +840,7 @@ object Stremio {
     }
 
     suspend fun catalog(base: String, type: String, id: String): List<Meta> = withContext(Dispatchers.Default) {
-        (Parser.parseToJsonElement(Net.get(addonUrl(base, "catalog/$type/$id.json"))).jsonObject["metas"] as? JsonArray).orEmpty().mapNotNull(::metaOf)
+        (Parser.parseToJsonElement(Net.get(addonUrl(base, "catalog/$type/$id.json"), ADDON_MOST)).jsonObject["metas"] as? JsonArray).orEmpty().mapNotNull(::metaOf)
             .map { if (it.type.isEmpty()) it.copy(type = type) else it }
     }
 
@@ -829,7 +852,7 @@ object Stremio {
         for (base in bases) {
             try {
                 // Some addons answer an empty page for a title they don't know: the next one may.
-                val m = metaOf(Parser.parseToJsonElement(Net.get(addonUrl(base, "meta/$type/$id.json"))).jsonObject["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
+                val m = metaOf(Parser.parseToJsonElement(Net.get(addonUrl(base, "meta/$type/$id.json"), ADDON_MOST)).jsonObject["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
                     ?: throw NoDetails()
                 return@withContext m.copy(id = m.id.ifEmpty { id }, type = m.type.ifEmpty { type })
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { if (!saysNo(e)) unreached = e }
@@ -867,7 +890,7 @@ object Stremio {
         addons.filter { it.serves("stream", type, id) }.map { addon ->
             async {
                 runCatching {
-                    Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "stream/$type/$id.json")))
+                    Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "stream/$type/$id.json"), ADDON_MOST))
                         .jsonObject["streams"]!!.jsonArray.mapNotNull { it as? JsonObject }.map { o ->
                             Stream(
                                 name = (o.text("name") ?: addon.name).replace("\n", " "),
@@ -889,7 +912,7 @@ object Stremio {
         addons.filter { it.serves("subtitles", type, id) }.map { addon ->
             async {
                 runCatching {
-                    subtitlesIn(Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "subtitles/$type/$id.json"))).jsonObject["subtitles"], addon.name)
+                    subtitlesIn(Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "subtitles/$type/$id.json"), ADDON_MOST)).jsonObject["subtitles"], addon.name)
                 }.onFailure { android.util.Log.w("HarborTV", "subtitles from ${addon.name}: $it") }.getOrDefault(emptyList())
             }
         }.awaitAll().flatten().distinctBy { it.url }

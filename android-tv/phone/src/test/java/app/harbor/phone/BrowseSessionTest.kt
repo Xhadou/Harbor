@@ -122,10 +122,10 @@ class BrowseSessionTest {
         keeper.take(inputs())
         runCurrent()
         assertTrue(keeper.session!!.home.state.value.settled)
-        // One load. Four of the lists are asked for a second time within it, for the big picture (HeroLists without a key).
+        // One load, and the big picture takes the lists its rows ask for (HeroLists without a key).
         assertEquals(1, asked.count { "genre=Action" in it })
         assertEquals(1, asked.count { "genre=Animation" in it })
-        assertEquals(4, asked.size - asked.distinct().size)
+        assertEquals(asked.distinct(), asked)
     }
 
     @Test fun aChangeAsksForNoMoreThanItNeeds() = runTest(UnconfinedTestDispatcher()) {

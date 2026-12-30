@@ -4,11 +4,14 @@ import androidx.compose.runtime.mutableStateMapOf
 import app.harbor.core.library.LocalStore
 import app.harbor.core.titles.Textless
 import app.harbor.phone.base.HeroPicture
+import app.harbor.phone.pages.title.quietly
 import app.harbor.tv.Meta
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
@@ -41,6 +44,7 @@ class Portraits(
     private val unsure = kept.filter { it.tall.isEmpty() && it.wide.isEmpty() }.mapTo(HashSet()) { it.id }
     /** Came when the usual picture stood there already. */
     private val later = HashMap<String, Textless>()
+    private var saving: Job? = null
 
     /** Null until it is known which of the two it is: one doesn't turn into the other before anybody's eyes. */
     fun picture(t: Meta): HeroPicture? {
@@ -62,7 +66,7 @@ class Portraits(
         val wait = asked[id] ?: CompletableDeferred<Unit>().also { done ->
             asked[id] = done
             scope.launch {
-                val art = runCatching { ask(t) }.getOrNull()
+                val art = quietly { ask(t) }
                 take(id, art)
                 asked.remove(id)
                 done.complete(Unit)
@@ -93,7 +97,14 @@ class Portraits(
         save()
     }
 
-    private fun save() = store.set(Json.encodeToString(serializer, kept), KEY)
+    /** All of a second's pictures in one writing. */
+    private fun save() {
+        if (saving?.isActive == true) return
+        saving = scope.launch {
+            delay(1.seconds)
+            store.set(Json.encodeToString(serializer, kept), KEY)
+        }
+    }
 
     private companion object { const val KEY = "portraits" }
 }

@@ -3,6 +3,11 @@ package app.harbor.core.library
 import app.harbor.tv.LibItem
 import app.harbor.tv.Meta
 import app.harbor.tv.isoMs
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.JsonObject
 
 /** A profile's library as last read. */
@@ -22,7 +27,8 @@ data class ProfileLibrary(
     }
 }
 
-private fun ownAnimeId(id: String) = listOf("kitsu:", "mal:", "anilist:", "anidb:").any { id.startsWith(it) }
+/** An anime addon's own number: Stremio's account has no history of it. */
+fun ownAnimeId(id: String) = listOf("kitsu:", "mal:", "anilist:", "anidb:").any { id.startsWith(it) }
 
 /** The change isn't in the account: this device can't write there now. */
 class LibraryLocked : IllegalStateException("library locked")
@@ -49,7 +55,6 @@ interface LibraryAccount {
 
     suspend fun library(key: String): List<LibItem>
     suspend fun setInLibrary(key: String, id: String, type: String, name: String, poster: String?, on: Boolean)
-    suspend fun clearHistory(key: String, id: String)
 }
 
 /**
@@ -117,10 +122,16 @@ class TitleLibrary(
         }.sortedByDescending { it.date ?: 0L }
 
         if (isKid) {
-            saved = saved.filter { allowed(it.id, it.item.type) }
-            history = history.filter { allowed(it.id, it.item.type) }
+            saved = fit(saved)
+            history = fit(history)
         }
         return ProfileLibrary(saved, history)
+    }
+
+    /** Those a child may see, a few asked about at a time. */
+    private suspend fun fit(entries: List<LibraryEntry>): List<LibraryEntry> = coroutineScope {
+        val turns = Semaphore(6)
+        entries.map { async { turns.withPermit { allowed(it.id, it.item.type) } } }.awaitAll().let { may -> entries.filterIndexed { i, _ -> may[i] } }
     }
 
     private fun date(iso: String): Long? = isoInstant(iso) ?: isoMs(iso).takeIf { it > 0 }
@@ -182,13 +193,5 @@ class TitleLibrary(
         }
         if (added == 0) first?.let { throw it }
         return added
-    }
-
-    /** False where the history isn't Stremio's to clear: an anime id, or a profile whose watching is its own record. */
-    suspend fun clearHistory(id: String): Boolean {
-        val key = account.stremioKey() ?: return false
-        if (account.watchesApart() || ownAnimeId(id)) return false
-        account.clearHistory(key, id)
-        return true
     }
 }
