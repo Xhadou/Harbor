@@ -20,6 +20,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
@@ -2653,7 +2654,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                 again = true
                 waiting.ofProfile(profile.syncId).filter { it.id == w.id && it.t < w.t }.sortedBy { it.t }.all { sendToVault(it, again = true) } && sendToVault(w, again = !first)
             }
-            if (kept) followContinue()
+            // The model may be gone by the last try.
+            if (kept && viewModelScope.isActive) followContinue()
         }
     }
 

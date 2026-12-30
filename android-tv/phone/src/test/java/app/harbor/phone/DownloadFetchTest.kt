@@ -29,9 +29,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.mockwebserver.Dispatcher
@@ -140,6 +142,8 @@ class DownloadFetchTest {
         begins(part(Serves(film, length = false), Brought(here)))
     }
 
+    private val made = mutableListOf<PhoneDownloads>()
+
     /** Android ended the process, or the phone was started again, and nobody has opened Harbor since. */
     private fun restarted(link: String?): PhoneDownloads {
         val files = tmp.newFolder()
@@ -153,7 +157,7 @@ class DownloadFetchTest {
         return PhoneDownloads(object : ContextWrapper(null) {
             override fun getSharedPreferences(name: String?, mode: Int) = prefs
             override fun getFilesDir() = files
-        }).apply { way.value = DownloadNet.Way.wifi }
+        }).apply { way.value = DownloadNet.Way.wifi; made += this }
     }
 
     @Test fun aServicesDownloadGoesOnByItselfAfterARestart() = main {
@@ -199,7 +203,11 @@ class DownloadFetchTest {
     private fun main(work: suspend CoroutineScope.() -> Unit) {
         val one = Executors.newSingleThreadExecutor()
         Dispatchers.setMain(one.asCoroutineDispatcher())
-        try { runBlocking(Dispatchers.Main, work) } finally { Dispatchers.resetMain(); one.shutdownNow() }
+        try { runBlocking(Dispatchers.Main, work) } finally {
+            runBlocking { withTimeout(10_000) { made.forEach { it.scope.coroutineContext.job.cancelAndJoin() } } }
+            Dispatchers.resetMain()
+            one.shutdownNow()
+        }
     }
 
     @Test fun aFilmThatCameWholeIsNotFetchedAgain() {
