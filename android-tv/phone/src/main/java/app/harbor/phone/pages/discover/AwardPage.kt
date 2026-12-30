@@ -18,7 +18,11 @@ import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.pages.PageFrame
-import app.harbor.phone.pages.lists.shown
+import app.harbor.phone.pages.lists.FilterButton
+import app.harbor.phone.pages.lists.FilterPart
+import app.harbor.phone.pages.lists.FilterSheet
+import app.harbor.phone.pages.lists.decadeShown
+import kotlinx.serialization.json.JsonObject
 import app.harbor.tv.Meta
 
 /** A prize: the films that won it, or everyone year by year. */
@@ -31,19 +35,31 @@ fun AwardPage(award: Award) {
     var tab by remember(award) { mutableStateOf(if (award.isAnime) 1 else 0) }
     var whole by remember(award) { mutableStateOf(false) }
     var decade by remember(award) { mutableStateOf<Int?>(null) }
-    LaunchedEffect(desk, award) {
+    var asks by remember { mutableStateOf(false) }
+    var people by remember(award) { mutableStateOf(emptyList<AwardWinner>()) }
+    var found by remember(award, desk) { mutableStateOf(emptyMap<String, JsonObject?>()) }
+    // Titles a PIN holds are in neither of its lists.
+    val held = desk.held
+    LaunchedEffect(desk, award, held) {
         val awards = desk.extras?.history ?: return@LaunchedEffect
-        films = awards.summary(award).first
-        history = awards.history(award).filter { it.winners.isNotEmpty() }
+        val all = awards.summary(award)
+        films = all.first.filter { !it.heldBy(held) }
+        people = all.second
+        history = awards.history(award).filter { g ->
+            val series = if (award.isAnime) !g.isFilm else g.isSeries
+            g.winners.isNotEmpty() && !(award.isAnime && "anime" in held) && (if (series) "shows" else "movies") !in held
+        }
+    }
+    LaunchedEffect(people, desk) {
+        val tmdb = desk.browsing?.takeUnless { it.isKid }?.tmdb?.takeIf { it.hasKey } ?: return@LaunchedEffect
+        learnFaces(people, { Awards.person(tmdb, it.name, it.role) }) { found = it }
     }
     val across = wallAcross()
     val few = across * 4
     val decades = history.orEmpty().flatMap { it.winners }.map { it.year / 10 * 10 }.distinct().sortedDescending()
     val title = Words.current.text(award.title)
     PageFrame(title, art = true, until = 200.dp, end = {
-        if (tab == 1 && decades.size > 1) MenuButton({
-            listOf(MenuItem.Deed(tr("All years"), on = decade == null) { decade = null }) + decades.map { d -> MenuItem.Deed("${d}s", on = decade == d) { decade = d } }
-        }, tr("Decade"), Modifier.size(48.dp)) { Symbol("line.3.horizontal.decrease", Modifier.align(Alignment.Center)) }
+        if (tab == 1 && decades.size > 1) FilterButton(decade != null) { asks = true }
     }) {
         item("head") {
             PageHead(films?.firstOrNull(), if (award.isAnime) tr("Anime award") else award.shorthand, title, Words.current.text(award.sub), tr("Founded {year}", "year" to award.founded.toString()))
@@ -52,12 +68,20 @@ fun AwardPage(award: Award) {
         val none = tr("No winners are catalogued for this award yet.")
         if (tab == 0) {
             val all = films
-            if (all != null && all.isEmpty()) item("none") { Nothing("laurel.leading", none) }
+            if (all != null && all.isEmpty()) item("none") {
+                if (held.isEmpty()) Nothing("laurel.leading", none) else Nothing("lock", tr("Locked by this profile's PIN"))
+            }
             else {
                 item("won") { ShelfHead(tr("Winning films & shows"), more = if (whole || all != null && all.size <= few) null else { { whole = true } }) }
                 titleWall("films", if (whole) all.orEmpty() else all.orEmpty().take(few), across, going = all == null)
                 if (!whole && all != null && all.size > few) item("all") {
                     Box(Modifier.fillMaxWidth(), Alignment.Center) { GlassButton(tr("View all {n} winners", "n" to all.size)) { whole = true } }
+                }
+                listOf(AwardWinner.Role.actor to tr("Celebrated actors"), AwardWinner.Role.director to tr("Acclaimed directors"), AwardWinner.Role.writer to tr("Honored writers")).forEach { (role, heading) ->
+                    val faces = awardFaces(people, role, found).map {
+                        PersonRef(it.number.toLong(), it.name, it.photo, if (it.wins > 1) tr("{n} wins", "n" to it.wins) else it.work.takeIf { held.isEmpty() })
+                    }
+                    if (faces.isNotEmpty()) item(role.name) { Shelf(heading, faces, { it.number }) { _, p -> DiscoverFace(p, role.name) } }
                 }
             }
         } else {
@@ -86,4 +110,6 @@ fun AwardPage(award: Award) {
             }
         }
     }
+    FilterSheet(asks, { asks = false }, listOf(FilterPart(tr("Decade"), tr("All years"), decades.map { "$it" to decadeShown(it) }, decade?.toString()) { decade = it?.toInt() }),
+        if (decade == null) null else ({ decade = null }))
 }
