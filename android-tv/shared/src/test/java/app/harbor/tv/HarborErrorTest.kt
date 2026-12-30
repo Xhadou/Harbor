@@ -31,6 +31,16 @@ class HarborErrorTest {
         assertEquals(listOf(false), sent)
     }
 
+    @Test fun aRefusalSaysWhichAnswerItIsAbout() {
+        fun about(code: String, reason: String? = null) = apiFailure(400, """{"error":"$code"${reason?.let { ",\"message\":\"$it\"" }.orEmpty()}}""").about
+        for (reason in listOf("too-short", "invalid", "reserved", "taken", "profanity", "max-length")) assertEquals(reason, TypedPart.Name, about("validation", reason))
+        assertEquals(TypedPart.Name, about("username_taken")); assertEquals(TypedPart.Name, about("blocked_text"))
+        assertEquals(TypedPart.Password, about("password_too_short")); assertEquals(TypedPart.Password, about("validation", "password_too_short"))
+        assertEquals(TypedPart.Key, about("recovery_invalid"))
+        for (none in listOf("bad_credentials", "rate_limited", "validation", "mystery_code")) assertNull(none, about(none))
+        assertNull(networkFailure().about)
+    }
+
     @Test fun neverShowsTheStatusNumber() {
         for ((status, body) in listOf(429 to "", 500 to "oops", 401 to "{}", 418 to """{"error":"mystery_code"}""")) {
             val m = apiFailure(status, body).message!!
