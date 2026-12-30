@@ -17,11 +17,12 @@ import {
   type LibraryEntry,
 } from "./types";
 
-const BASE = "https://api.alldebrid.com/v4";
+const BASE = "https://api.alldebrid.com";
 const AGENT = "Harbor";
 const VIDEO_EXTS = [".mkv", ".mp4", ".avi", ".m4v", ".webm", ".ts", ".mov", ".wmv"];
 const POLL_DELAY_MS = 1500;
 const POLL_MAX_ATTEMPTS = 12;
+const FILES_BATCH = 100;
 const LIBRARY_TTL_MS = 5 * 60_000;
 const LIBRARY_CACHE = createLibraryCache(LIBRARY_TTL_MS);
 
@@ -34,9 +35,9 @@ export function createAllDebrid(apiKey: string): DebridStore {
     Accept: "application/json",
     ...extra,
   });
-  const withAgent = (path: string): string => {
+  const withAgent = (path: string, version = "v4"): string => {
     const sep = path.includes("?") ? "&" : "?";
-    return `${BASE}${path}${sep}agent=${AGENT}`;
+    return `${BASE}/${version}${path}${sep}agent=${AGENT}`;
   };
 
   async function get<T>(path: string, signal: AbortSignal): Promise<DebridResult<T>> {
@@ -47,6 +48,7 @@ export function createAllDebrid(apiKey: string): DebridStore {
     path: string,
     body: Record<string, string | string[]>,
     signal: AbortSignal,
+    version?: string,
   ): Promise<DebridResult<T>> {
     const form = new URLSearchParams();
     for (const [k, v] of Object.entries(body)) {
@@ -54,13 +56,53 @@ export function createAllDebrid(apiKey: string): DebridStore {
       else form.append(k, v);
     }
     return wrap<T>(() =>
-      fetch(withAgent(path), {
+      fetch(withAgent(path, version), {
         method: "POST",
         headers: headers({ "Content-Type": "application/x-www-form-urlencoded" }),
         body: form.toString(),
         signal,
       }),
     );
+  }
+
+  /** How the account's torrents stand, or one of them. One or a list, by the account's age. */
+  async function status(
+    id: number | null,
+    signal: AbortSignal,
+  ): Promise<DebridResult<AdMagnetStatus[]>> {
+    const body: Record<string, string> = id == null ? {} : { id: String(id) };
+    const r = await postForm<{ magnets?: AdMagnetStatus | AdMagnetStatus[] }>(
+      "/magnet/status",
+      body,
+      signal,
+      "v4.1",
+    );
+    if (!r.ok) return r;
+    const found = r.data.magnets;
+    return { ok: true, data: Array.isArray(found) ? found : found ? [found] : [] };
+  }
+
+  /** What each of these torrents holds, by its id: the list of all of them doesn't say. */
+  async function filesOf(
+    ids: string[],
+    signal: AbortSignal,
+  ): Promise<DebridResult<Map<string, AdMagnetLink[]>>> {
+    const out = new Map<string, AdMagnetLink[]>();
+    for (let i = 0; i < ids.length; i += FILES_BATCH) {
+      const r = await postForm<{ magnets?: AdMagnetFiles[] }>(
+        "/magnet/files",
+        { "id[]": ids.slice(i, i + FILES_BATCH) },
+        signal,
+      );
+      if (!r.ok) return r;
+      for (const m of r.data.magnets ?? []) {
+        if (m.error && ids.length === 1) {
+          return { ok: false, code: m.error.code ?? "magnet-error", status: 0, raw: m.error };
+        }
+        out.set(String(m.id), flatFiles(m.files));
+      }
+    }
+    return { ok: true, data: out };
   }
 
   async function account(signal: AbortSignal): Promise<DebridResult<Account>> {
@@ -145,20 +187,22 @@ export function createAllDebrid(apiKey: string): DebridStore {
 
     for (let attempt = 0; attempt < POLL_MAX_ATTEMPTS; attempt++) {
       if (signal.aborted) return { ok: false, code: "aborted", status: 0 };
-      const s = await get<{ magnets: AdMagnetStatus | AdMagnetStatus[] }>(
-        `/magnet/status?id=${id}`,
-        signal,
-      );
+      const s = await status(id, signal);
       if (!s.ok) return s;
-      // Accept both response shapes and never resolve a different magnet.
-      const magnets = Array.isArray(s.data.magnets) ? s.data.magnets : [s.data.magnets];
-      const entry = magnets.find((magnet) => magnet && String(magnet.id) === String(id));
+      // Never resolve a different magnet.
+      const entry = s.data.find((magnet) => magnet && String(magnet.id) === String(id));
       if (!entry) {
         await sleep(POLL_DELAY_MS, signal);
         continue;
       }
       if (entry.statusCode === READY_STATUS_CODE) {
-        const pick = pickAdLink(entry.links ?? [], fileIdx, hint);
+        let files = entry.files ? flatFiles(entry.files) : null;
+        if (!files) {
+          const held = await filesOf([String(id)], signal);
+          if (!held.ok) return held;
+          files = held.data.get(String(id)) ?? [];
+        }
+        const pick = pickAdLink(files, fileIdx, hint);
         if (!pick.ok) return { ok: false, code: pick.code, status: 0 };
         chosenLink = pick.file;
         break;
@@ -220,23 +264,26 @@ export function createAllDebrid(apiKey: string): DebridStore {
   async function listLibrary(signal: AbortSignal): Promise<DebridResult<LibraryEntry[]>> {
     const cached = LIBRARY_CACHE.get(apiKey);
     if (cached) return { ok: true, data: cached };
-    const r = await get<{ magnets: AdMagnetStatus[] }>("/magnet/status", signal);
+    const r = await status(null, signal);
     if (!r.ok) return r;
-    const list = r.data.magnets ?? [];
-    const data: LibraryEntry[] = list
-      .filter((m) => m.statusCode === READY_STATUS_CODE)
-      .map((m) => ({
-        slug: "ad" as const,
-        id: String(m.id),
-        hash: (m.hash ?? "").toLowerCase(),
-        name: m.filename ?? m.filename_original ?? "",
-        size: m.size,
-        files: (m.links ?? []).map((l) => ({
-          id: l.link,
-          name: l.filename,
-          size: l.size ?? 0,
-        })),
-      }));
+    const ready = r.data.filter((m) => m.statusCode === READY_STATUS_CODE);
+    const held = await filesOf(
+      ready.map((m) => String(m.id)),
+      signal,
+    );
+    if (!held.ok) return held;
+    const data: LibraryEntry[] = ready.map((m) => ({
+      slug: "ad" as const,
+      id: String(m.id),
+      hash: (m.hash ?? "").toLowerCase(),
+      name: m.filename ?? m.filename_original ?? "",
+      size: m.size,
+      files: (held.data.get(String(m.id)) ?? []).map((l) => ({
+        id: l.link,
+        name: l.filename,
+        size: l.size ?? 0,
+      })),
+    }));
     LIBRARY_CACHE.set(apiKey, data);
     return { ok: true, data };
   }
@@ -284,6 +331,14 @@ async function wrap<T>(call: () => Promise<Response>): Promise<DebridResult<T>> 
     };
   }
   return { ok: true, data: body.data as T };
+}
+
+/** The files of a torrent's folders, in their order. */
+function flatFiles(tree: AdFileNode[] | undefined): AdMagnetLink[] {
+  return (tree ?? []).flatMap((node) => {
+    if (node.e) return flatFiles(node.e);
+    return node.l ? [{ link: node.l, filename: node.n ?? "", size: node.s }] : [];
+  });
 }
 
 function pickAdLink(
@@ -354,7 +409,16 @@ type AdMagnetStatus = {
   filename_original?: string;
   statusCode: number;
   size?: number;
-  links?: AdMagnetLink[];
+  files?: AdFileNode[];
+};
+
+/** `n` name, `s` size, `l` link, `e` what a folder holds. */
+type AdFileNode = { n?: string; s?: number; l?: string; e?: AdFileNode[] };
+
+type AdMagnetFiles = {
+  id: number | string;
+  files?: AdFileNode[];
+  error?: { code?: string; message?: string };
 };
 
 type AdUnlock = {
