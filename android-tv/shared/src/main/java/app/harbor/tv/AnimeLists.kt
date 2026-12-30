@@ -1,11 +1,8 @@
 package app.harbor.tv
 
 import android.content.SharedPreferences
-import app.harbor.shared.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -165,7 +162,6 @@ class AnimeLists(private val prefs: SharedPreferences, private val trackers: Tra
     private val inflight = ConcurrentHashMap.newKeySet<String>()
     /** A finish counted in this run, movies included (the Mac's rewatchCompleted). */
     private val finishedNow = ConcurrentHashMap<String, Int>()
-    private val refreshing = Mutex()
 
     /**
      * Tells the profile's list about this episode: `ready` once watched to 70%, else only that
@@ -240,34 +236,11 @@ class AnimeLists(private val prefs: SharedPreferences, private val trackers: Tra
     private suspend fun mal(profile: String, method: String, path: String, body: RequestBody?): Pair<Int, String>? {
         val owner = trackers.serving(profile, Tracker.Mal)
         var s = trackers.session(profile, Tracker.Mal) ?: return null
-        if (s.expiresAt <= System.currentTimeMillis()) s = refreshMal(owner, s) ?: return null
+        if (s.expiresAt <= System.currentTimeMillis()) s = trackers.renew(owner, Tracker.Mal, s) ?: return null
         val first = http(method, "$MAL_API$path", body, s.access)
         if (first.first != 401) return first
-        val next = refreshMal(owner, s) ?: return null
+        val next = trackers.renew(owner, Tracker.Mal, s) ?: return null
         return http(method, "$MAL_API$path", body, next.access)
-    }
-
-    /** A new MyAnimeList token for the old (both rotate), saved for the profile's vault; a refused one is cleared here only. */
-    private suspend fun refreshMal(owner: String, old: TrackerSession): TrackerSession? = refreshing.withLock { refreshMalLocked(owner, old) }
-
-    private suspend fun refreshMalLocked(owner: String, old: TrackerSession): TrackerSession? {
-        val cur = trackers.session(owner, Tracker.Mal) ?: return null
-        // Another push refreshed it while this one waited.
-        if (cur.access != old.access && cur.expiresAt > System.currentTimeMillis()) return cur
-        val refresh = cur.refresh ?: return null
-        if (BuildConfig.MAL_CLIENT_ID.isEmpty()) return null
-        val (code, body) = http("POST", MAL_TOKEN, malRefreshForm(BuildConfig.MAL_CLIENT_ID, refresh), null)
-        if (code == 400 || code == 401) {
-            android.util.Log.w("HarborTV", "MyAnimeList refresh refused: HTTP $code")
-            trackers.save(owner, Tracker.Mal, null, quiet = true)
-            return null
-        }
-        if (code != 200) { android.util.Log.w("HarborTV", "MyAnimeList refresh: HTTP $code"); return null }
-        val o = Parser.parseToJsonElement(body).jsonObject
-        val access = o.str("access_token") ?: return null
-        val next = TrackerSession(access, o.str("refresh_token") ?: refresh, System.currentTimeMillis() + (o.num("expires_in") ?: 0) * 1000, cur.username)
-        trackers.save(owner, Tracker.Mal, next)
-        return next
     }
 
     // ------------------------------------------------------------ AniList
@@ -422,7 +395,6 @@ class AnimeLists(private val prefs: SharedPreferences, private val trackers: Tra
     companion object {
         private const val FINISHED = "animeLists.finished.v1"
         private const val MAL_API = "https://api.myanimelist.net/v2"
-        private const val MAL_TOKEN = "https://myanimelist.net/v1/oauth2/token"
         private const val ANILIST = "https://graphql.anilist.co"
         private val JSON = "application/json".toMediaType()
 
