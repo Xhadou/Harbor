@@ -3,6 +3,11 @@ package app.harbor.core.library
 import app.harbor.tv.LibItem
 import app.harbor.tv.Meta
 import app.harbor.tv.isoMs
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.JsonObject
 
 /** A profile's library as last read. */
@@ -117,10 +122,16 @@ class TitleLibrary(
         }.sortedByDescending { it.date ?: 0L }
 
         if (isKid) {
-            saved = saved.filter { allowed(it.id, it.item.type) }
-            history = history.filter { allowed(it.id, it.item.type) }
+            saved = fit(saved)
+            history = fit(history)
         }
         return ProfileLibrary(saved, history)
+    }
+
+    /** Those a child may see, a few asked about at a time. */
+    private suspend fun fit(entries: List<LibraryEntry>): List<LibraryEntry> = coroutineScope {
+        val turns = Semaphore(6)
+        entries.map { async { turns.withPermit { allowed(it.id, it.item.type) } } }.awaitAll().let { may -> entries.filterIndexed { i, _ -> may[i] } }
     }
 
     private fun date(iso: String): Long? = isoInstant(iso) ?: isoMs(iso).takeIf { it > 0 }

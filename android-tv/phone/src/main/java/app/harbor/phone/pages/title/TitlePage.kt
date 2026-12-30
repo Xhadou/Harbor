@@ -14,6 +14,8 @@ import app.harbor.phone.look.semibold
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -118,7 +120,11 @@ fun TitlePage(title: Meta, resume: String?) {
         },
     ) {
         if (state.refused) {
-            item("refused") { Nothing("eye.slash", tr("Couldn't load this title."), Modifier.padding(top = 120.dp)) }
+            item("refused") {
+                // Its age couldn't be asked: worth another try.
+                if (state.failed) Nothing("wifi.exclamationmark", tr("Couldn't load this title."), Modifier.padding(top = 120.dp), action = tr("Try again")) { model?.start() }
+                else Nothing("eye.slash", tr("Couldn't load this title."), Modifier.padding(top = 120.dp))
+            }
             return@PageFrame
         }
         item("top") {
@@ -246,9 +252,10 @@ internal fun StoryPart(words: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ScoreLine(scores: List<TitleScore>) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(18.dp)) {
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(18.dp), Arrangement.spacedBy(6.dp)) {
         scores.forEachIndexed { i, s ->
             val name = shown(s.source)
             Row(Modifier.clearAndSetSemantics { contentDescription = "$name ${s.text}" }, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
