@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.harbor.phone.base.ReminderTap
 import app.harbor.phone.base.PhoneHost
 import app.harbor.phone.base.PhoneParts
 import app.harbor.phone.base.Standins
@@ -71,6 +72,8 @@ class MainActivity : HarborActivity() {
 
     /** `harbor://detail/movie/tt1`, as "Share" gives it out. */
     private fun link(intent: Intent?): TitleLink? {
+        // A reminder that was tapped: the same way in as a link, past the profile's PIN and a child's rules.
+        intent?.getStringExtra(ReminderTap.SHOW)?.let { return TitleLink("series", it, "", null) }
         val to = intent?.data?.takeIf { it.scheme == "harbor" && it.host == "detail" } ?: return null
         val (type, id) = to.pathSegments.takeIf { it.size >= 2 } ?: return null
         return TitleLink(type, id, "", null)

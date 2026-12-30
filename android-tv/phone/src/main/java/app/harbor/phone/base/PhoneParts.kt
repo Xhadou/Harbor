@@ -17,6 +17,10 @@ import app.harbor.core.debrid.StatusAddon
 import app.harbor.core.streams.AddonDescriptor
 import app.harbor.core.streams.AddonRanking
 import app.harbor.core.subtitles.SubtitleSearching
+import app.harbor.phone.pages.library.AppLibraryDesk
+import app.harbor.phone.pages.library.LocalLibraryDesk
+import app.harbor.phone.pages.search.AppSearchDesk
+import app.harbor.phone.pages.search.LocalSearchDesk
 import app.harbor.phone.pages.start.Gate
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.tv.Addon
@@ -87,6 +91,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         mine?.close()
         collection = emptyList(); health = null
         mine = profile?.let { ProfileParts(this, it) }
+        if (mine == null) AlarmNotices(context).empty()
     }
 
     /** Reads the profile's addons again, and what its status addon says. */
@@ -151,6 +156,8 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     // Discover:
     // Titles:
     // Search and Library:
+    val library = AppLibraryDesk(this)
+    val search = AppSearchDesk(this, library)
     // Sources:
     // Player:
     // Downloads:
@@ -166,6 +173,8 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         // Home and Discover:
         // Titles:
         // Search and Library:
+        LocalLibraryDesk provides library,
+        LocalSearchDesk provides search,
         // Sources:
         // Player:
         // Downloads:
