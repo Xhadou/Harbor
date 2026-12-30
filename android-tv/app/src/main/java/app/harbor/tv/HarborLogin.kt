@@ -85,7 +85,7 @@ private fun AskStep(gate: SignInGate, place: Place, here: Boolean, note: String?
     val name = kept(here, desk.name)
     val first = place == desk.start
     val go = { if (here) desk.next() }
-    StepHead(title(place)) { text(place, note, name.takeIf { first })?.let { StepText(it) } ?: StepName(name) { if (here) desk.rename() } }
+    StepHead(title(place)) { text(place, note, name.takeIf { first })?.let { StepText(it, if (place == Place(Form.Reset, Ask.Name)) TwoLines else Modifier) } ?: StepName(name) { if (here) desk.rename() } }
     if (place.ask == Ask.Agree) {
         StepText("We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.", Modifier.padding(top = 10.dp).stepPart(2))
         StepWord("By creating an account you agree to the Terms of Use and the Privacy Policy,\nat github.com/Xhadou/Harbor.", null, Modifier.stepPart(2))
@@ -115,6 +115,9 @@ private fun AskStep(gate: SignInGate, place: Place, here: Boolean, note: String?
         if (place.form == Form.SignIn && (place.ask == Ask.Name || first)) StepLink("Use your phone") { if (here) gate.toPhone() }
     }
 }
+
+/** Words of two lines fill the room under the question; this keeps them as far from it as one line is. */
+private val TwoLines = Modifier.padding(top = 7.dp)
 
 private fun title(p: Place): String = when (p.ask) {
     Ask.Name -> if (p.form == Form.Create) "Choose a username" else "What's your username?"
@@ -146,7 +149,7 @@ private fun KeyStep(code: String, saved: Boolean, here: Boolean, save: (Boolean)
     val on = remember { FocusRequester() }
     // Said to be saved, it is one more press on.
     LaunchedEffect(saved) { if (saved) on.take() }
-    StepHead("Save your recovery code") { StepText("This is the only time you'll see it. If you ever forget your password, this code is the only way back into your account. Store it somewhere safe.") }
+    StepHead("Save your recovery code") { StepText("This is the only time you'll see it. If you ever forget your password, this code is the only way back into your account. Store it somewhere safe.", TwoLines) }
     StepCode(code, Modifier.padding(top = 26.dp).stepPart(2))
     StepTick("I've saved my recovery code somewhere safe.", saved, Modifier.padding(top = 22.dp).stepPart(3).focusRequester(first)) { if (here) save(!saved) }
     StepButton("Continue", Modifier.padding(top = 14.dp).stepPart(4).focusRequester(on), enabled = saved) { if (here) go() }
