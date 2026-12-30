@@ -20,6 +20,7 @@ object Symbols {
     private val M = Icons.AutoMirrored.Rounded
 
     private val table: Map<String, () -> ImageVector> = mapOf(
+        "alarm" to { R.Alarm },
         "antenna.radiowaves.left.and.right" to { R.SettingsInputAntenna },
         "arrow.clockwise" to { R.Refresh },
         "arrow.counterclockwise" to { R.Replay },

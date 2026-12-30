@@ -6,7 +6,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -260,19 +259,15 @@ class AlarmNotices(private val context: Context) : NoticeBox {
         book.all.forEach { alarms?.cancel(pending(it.id)) }
         book.keep(emptyList())
         context.getSystemService(NotificationManager::class.java)?.let { m -> m.activeNotifications.filter { it.tag == TAG }.forEach { m.cancel(TAG, it.id) } }
-        boot(false)
     }
 
     /** Sets the alarms of what is written down; also after a restart, which forgets them. */
-    fun schedule(list: List<PlannedNotice> = book.all) {
+    fun schedule(list: List<PlannedNotice> = book.all) =
         list.forEach { alarms?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, it.at, pending(it.id)) }
-        boot(list.isNotEmpty())
-    }
 
     /** An alarm went off. */
     fun give(id: String) {
         val n = book.take(id) ?: return
-        if (book.all.isEmpty()) boot(false)
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(NotificationChannel(TAG, tr("Reminders"), NotificationManager.IMPORTANCE_DEFAULT))
         val opens = context.packageManager.getLaunchIntentForPackage(context.packageName)
@@ -288,11 +283,6 @@ class AlarmNotices(private val context: Context) : NoticeBox {
     private fun pending(id: String): PendingIntent = PendingIntent.getBroadcast(
         context, 0, Intent(context, ReminderAlarm::class.java).setData(Uri.fromParts("harbor-reminder", id, null)),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
-
-    private fun boot(on: Boolean) = context.packageManager?.setComponentEnabledSetting(
-        ComponentName(context, ReminderBoot::class.java),
-        if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP,
     )
 
     companion object {

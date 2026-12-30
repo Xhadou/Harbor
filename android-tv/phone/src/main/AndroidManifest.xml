@@ -48,8 +48,8 @@
             </intent-filter>
         </activity>
         <receiver android:name=".base.ReminderAlarm" android:exported="false" />
-        <!-- Switched on only while something is planned. -->
-        <receiver android:name=".base.ReminderBoot" android:enabled="false" android:exported="false">
+        <!-- Always on: Android writes a switch down only seconds later, and a restart before that would lose the reminders. -->
+        <receiver android:name=".base.ReminderBoot" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
