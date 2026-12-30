@@ -19,9 +19,9 @@ struct PlayerOverlays: View {
             ClipChooser(model: model)
             GifPill(model: model).padding(.top, 96).frame(maxHeight: .infinity, alignment: .top)
             ZStack { if tools.delayShown, model.extras.delayCard { delay } }
-                .padding(.horizontal, 32).padding(.top, delayUnderCard ? 110 : 96).padding(.bottom, model.controlsShown ? 200 : 128)
+                .padding(.horizontal, 32).padding(.top, delayUnderCard ? 110 : 96).padding(.bottom, model.controlsShown ? max(200, model.bars.left + 14) : 128)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: delayAlignment)
-            if tools.stats { StatsView(model: model).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(.leading, 28).padding(.top, 110).transition(.opacity) }
+            if tools.stats { StatsView(model: model).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(.leading, 28).padding(.top, 72).transition(.opacity) }
             if tools.console { ConsoleView(model: model).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(28).padding(.top, 70).transition(rise(.topTrailing)) }
             VStack {
                 if tools.bar == .look { SubtitleLookBar(model: model).transition(rise(.top)) }
@@ -140,7 +140,7 @@ private struct LockedView: View {
             if near {
                 Button { model.setLocked(false) } label: {
                     Label(tr("Unlock controls") + "  " + Keymap.display(model.hotkeys.binding(.lock)), systemImage: "lock.fill")
-                        .font(.system(size: 14, weight: .semibold)).padding(.horizontal, 20).frame(height: 44)
+                        .font(.system(size: 14, weight: .semibold)).padding(.horizontal, 20).frame(height: 44).contentShape(Capsule())
                 }
                 .buttonStyle(.plain).foregroundStyle(.white)
                 .glassEffect(.regular.interactive(), in: .capsule)

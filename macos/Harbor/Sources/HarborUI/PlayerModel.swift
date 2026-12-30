@@ -812,6 +812,9 @@ final class PlayerModel {
     /// How much of the window, from the bottom, the controls cover; the player's view measures it.
     @ObservationIgnored var coverShare = 0.0 { didSet { if coverShare != oldValue { placeSubtitles() } } }
 
+    /// How high they reach at either side, for what stands over them there.
+    var bars = BarHeights()
+
     /// The same for a card that stands without them (the phone's Up Next).
     @ObservationIgnored var cardShare = 0.0 { didSet { if cardShare != oldValue { placeSubtitles() } } }
 
@@ -994,12 +997,11 @@ final class PlayerModel {
         home = nil
     }
 
-    /// "4K", "HDR", "Dolby Digital+ 5.1", when the profile wants them under the title.
-    var badges: [String] {
+    /// What the picture and the sound are, when the profile wants it under the title.
+    var badges: [QualityMark] {
         guard cameUp, app?.flag("showQualityInfo") == true else { return [] }
         let sound = state.audioTracks.first(where: \.selected)
-        return [PictureLabel.resolution(width: state.videoWidth ?? 0, height: state.videoHeight ?? 0),
-                PictureLabel.hdr(gamma: state.gamma, format: request.hdr), PictureLabel.audio(codec: sound?.codec, channels: sound?.channels)].compactMap { $0 }
+        return QualityMark.playing(width: state.videoWidth ?? 0, height: state.videoHeight ?? 0, gamma: state.gamma, codec: sound?.codec, channels: sound?.channels, source: request.source)
     }
 
     // MARK: Tracks
@@ -1177,8 +1179,7 @@ final class PlayerModel {
     func sayVolume() { if extras.volumeCard { tools.sayVolume() } }
 
     func togglePause() {
-        let on = !resting
-        if on ? rest() : run() { tools.say(on ? "pause.fill" : "play.fill", tr("Playback"), on ? tr("Paused") : tr("Resumed")) }
+        _ = resting ? run() : rest()
     }
 
     func save(closing: Bool = false) {
@@ -1238,4 +1239,9 @@ enum PlayerPrompt: Equatable {
     /// Where the video was left, in milliseconds.
     case resume(Int)
     case stillWatching(until: Date)
+}
+
+/// How far up the player's lower bars reach: the title stands at the left, the marks at the right.
+struct BarHeights: Equatable {
+    var left: CGFloat = 0, right: CGFloat = 0
 }

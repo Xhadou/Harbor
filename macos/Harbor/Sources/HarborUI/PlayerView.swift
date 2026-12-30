@@ -119,7 +119,7 @@ struct PlayerScreen: View {
         if let swarm = model.swarm, !model.awaitingFrame, model.controlsShown, app.playerExtras.peerChip {
             SwarmChip(swarm: swarm)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .padding(.leading, 78).padding(.top, 104)
+                .padding(.leading, 28).padding(.top, 64)
                 .allowsHitTesting(false)
                 .transition(.opacity)
         }
@@ -157,7 +157,7 @@ struct PlayerScreen: View {
                 Button { model.undoSkip() } label: {
                     Label(tr("Undo skip"), systemImage: "arrow.uturn.backward")
                         .font(.system(size: 13, weight: .semibold))
-                        .padding(.horizontal, 16).frame(height: 36)
+                        .padding(.horizontal, 16).frame(height: 36).contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .capsule)
@@ -170,12 +170,13 @@ struct PlayerScreen: View {
             }
         }
         .padding(.trailing, 28)
-        .padding(.bottom, model.controlsShown ? 150 : 48)
+        .padding(.bottom, model.controlsShown ? max(150, model.bars.right + 14) : 48)
         .frame(maxWidth: .infinity, alignment: .trailing)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.activeSkip)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.undo)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.upNextLeftMs == nil)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.controlsShown)
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.bars)
     }
 
 }

@@ -60,7 +60,7 @@ struct RoomLayer: View {
             let low = model.controlsShown && !model.inLobby && !model.tools.drawing
             content
                 .padding(.horizontal, 28)
-                .padding(place.isTop ? .top : .bottom, place.isTop ? (PlayerModel.isFullScreen ? 78 : 62) + (place.isLeft ? 34 : 0) : low ? 176 : 56)
+                .padding(place.isTop ? .top : .bottom, place.isTop ? (PlayerModel.isFullScreen ? 78 : 62) : low ? max(176, (place.isLeft ? model.bars.left : model.bars.right) + 14) : 56)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: place.alignment)
                 .animation(Motion.quick, value: low)
         }

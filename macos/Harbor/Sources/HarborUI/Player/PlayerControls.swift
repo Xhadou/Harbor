@@ -10,6 +10,12 @@ struct ControlPlaces: PreferenceKey {
     }
 }
 
+extension VerticalAlignment {
+    private enum TopLine: AlignmentID { static func defaultValue(in d: ViewDimensions) -> CGFloat { min(d[VerticalAlignment.center], 22) } }
+    /// The window's own buttons stand on it: what is taller than one of the bar's grows downwards from there.
+    static let topLine = VerticalAlignment(TopLine.self)
+}
+
 extension EnvironmentValues {
     /// The bars stand closer together: a narrow window.
     @Entry var barTight = false
@@ -48,6 +54,10 @@ struct ControlsOverlay: View {
     @State private var height: CGFloat = 0
     @State private var bottomHeight: CGFloat = 0
     @State private var width: CGFloat = 1280
+    @State private var lineHeight: CGFloat = 0
+    /// The film's picture stands over the line, where the title is.
+    @State private var looking = false
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         VStack(spacing: 0) {
@@ -62,29 +72,70 @@ struct ControlsOverlay: View {
     }
 
     /// What subtitles have to stay above while the controls are up.
-    private func measure() { if height > 0 { model.coverShare = (bottomHeight + 20) / height } }
+    private func measure() {
+        if height > 0 { model.coverShare = (bottomHeight + 20) / height }
+        let low = lineHeight + 20, marks = marks.isEmpty ? low : low + 8 + marksHeight
+        let now = BarHeights(left: bottomHeight + 20, right: model.layout.titleOverLine ? marks : max(marks, low))
+        if now != model.bars { model.bars = now }
+    }
+
+    private var marks: [QualityMark] { model.layout.slot(of: .title) == nil ? [] : QualityMark.brief(model.badges) }
+    private var marksHeight: CGFloat { 15 * (model.app?.scale("playerTitleScale") ?? 1) }
 
     private func slot(_ s: PlayerLayout.Slot, spacing: CGFloat = 4) -> some View {
         SlotRow(model: model, slot: s, spacing: spacing, width: width)
     }
 
     private var top: some View {
-        HStack(alignment: .center, spacing: 14) {
+        // On the line of the window's own buttons and after them; in full screen those are away.
+        let after = FullScreen.shared.isReal ? 12 : Chrome.afterLights - 4, turned = direction == .rightToLeft
+        return HStack(alignment: .topLine, spacing: 14) {
             slot(.topLeft, spacing: 10)
             Spacer(minLength: 20)
             slot(.topRight, spacing: 10)
         }
-        // Clear of the window's own buttons.
-        .padding(.leading, 20).padding(.trailing, 28)
-        .padding(.top, 38).padding(.bottom, 48)
+        .padding(.leading, turned ? 12 : after).padding(.trailing, turned ? after : 28)
+        .padding(.top, 8 + Chrome.shared.bar).padding(.bottom, 48)
         .background(LinearGradient(colors: [.black.opacity(0.6), .black.opacity(0.2), .clear], startPoint: .top, endPoint: .bottom))
     }
 
     private var bottom: some View {
         VStack(spacing: 8) {
+            name
+            line.onGeometryChange(for: CGFloat.self, of: \.size.height) { lineHeight = $0; measure() }
+        }
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { bottomHeight = $0; measure() }
+        .onChange(of: marks.isEmpty) { measure() }
+        .padding(.horizontal, 28)
+        .padding(.top, 60).padding(.bottom, 20)
+        .background(LinearGradient(colors: [.clear, .black.opacity(0.25), .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+    }
+
+    /// The title at the left and what the picture and the sound are at the right, just over the line.
+    private var name: some View {
+        let titled = model.layout.titleOverLine
+        return ZStack {
+            if titled || !marks.isEmpty {
+                HStack(alignment: .bottom, spacing: 24) {
+                    if titled { SlotRow(model: model, slot: .topLeft, spacing: 0, width: width, title: true).environment(\.layoutDirection, direction) }
+                    Spacer(minLength: 0)
+                    if !marks.isEmpty {
+                        QualityMarks(marks: marks, height: marksHeight).opacity(0.8).shadow(color: .black.opacity(0.4), radius: 6, y: 1).transition(.opacity)
+                    }
+                }
+                .padding(.bottom, 2)
+            }
+        }
+        .opacity(looking ? 0 : 1).allowsHitTesting(!looking)
+        .animation(Motion.quick, value: looking)
+        .animation(Motion.quick, value: marks)
+    }
+
+    private var line: some View {
+        VStack(spacing: 8) {
             HStack(spacing: 12) {
                 slot(.seekLeading, spacing: 8)
-                if model.tools.editing, model.tools.scene == .live { PosedLiveBar() } else if let live = model.live, model.request.isLive { LiveBar(model: model, seat: live) } else if model.request.isLive { Spacer() } else { SeekBar(model: model).allowsHitTesting(!model.tools.editing) }
+                if model.tools.editing, model.tools.scene == .live { PosedLiveBar() } else if let live = model.live, model.request.isLive { LiveBar(model: model, seat: live) } else if model.request.isLive { Spacer() } else { SeekBar(model: model, looking: $looking).allowsHitTesting(!model.tools.editing) }
                 if let live = model.live, !model.tools.editing { LiveButtons(model: model, seat: live) }
                 slot(.seekTrailing, spacing: 8)
             }
@@ -95,10 +146,6 @@ struct ControlsOverlay: View {
                 ScrollView(.horizontal) { buttons(tight: true) }.scrollIndicators(.never).scrollClipDisabled()
             }
         }
-        .onGeometryChange(for: CGFloat.self, of: \.size.height) { bottomHeight = $0; measure() }
-        .padding(.horizontal, 28)
-        .padding(.top, 60).padding(.bottom, 20)
-        .background(LinearGradient(colors: [.clear, .black.opacity(0.25), .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
     }
 
     private func buttons(tight: Bool) -> some View {
@@ -121,11 +168,14 @@ private struct SlotRow: View {
     let slot: PlayerLayout.Slot
     let spacing: CGFloat
     let width: CGFloat
+    /// The title alone, which is kept in the top left place but stands over the line.
+    var title = false
     @State private var aimed = false
+    private var level: VerticalAlignment { slot == .topLeft || slot == .topRight ? .topLine : .center }
 
     var body: some View {
-        let list = model.layout[slot].filter { model.tools.editing ? $0.stands(in: model.tools.scene) : shows($0) }
-        HStack(spacing: spacing) {
+        let list = model.layout[slot].filter { slot != .topLeft || ($0 == .title) == title }.filter { model.tools.editing ? $0.stands(in: model.tools.scene) : shows($0) }
+        HStack(alignment: level, spacing: spacing) {
             ForEach(list, id: \.self) { c in
                 if model.tools.editing { EditableControl(model: model, control: c, slot: slot, width: width) } else { ControlView(model: model, control: c, width: width) }
             }
@@ -137,6 +187,7 @@ private struct SlotRow: View {
         .background { if model.tools.editing { RoundedRectangle(cornerRadius: 14).fill(.white.opacity(aimed ? 0.24 : 0.08)) } }
         .dropDestination(for: String.self) { items, _ in
             guard model.tools.editing, let c = items.first.flatMap(PlayerLayout.Control.init(rawValue:)) else { return false }
+            guard !title || c == .title else { return false }
             withAnimation(Motion.quick) { model.layout.move(c, to: slot) }
             return true
         } isTargeted: { aimed = $0 && model.tools.editing }
@@ -369,6 +420,8 @@ private struct TimeText: View {
 /// film's own picture over the pointer. Drag to scrub.
 struct SeekBar: View {
     let model: PlayerModel
+    /// The card with the film's picture is up, over what stands above the line.
+    var looking: Binding<Bool> = .constant(false)
     @State private var hover: CGFloat?
     @State private var scrub: CGFloat?
     private var state: PlayerState { model.state }
@@ -421,6 +474,7 @@ struct SeekBar: View {
         .onChange(of: model.stepping) { _, to in
             if let to { model.seekPictures.look(to) } else if hover == nil { model.seekPictures.rest() }
         }
+        .onChange(of: state.duration ?? 0 > 0 && (scrub != nil || hover != nil || model.stepping != nil)) { _, on in looking.wrappedValue = on }
     }
 
     /// Jumps show their place as the pointer does.

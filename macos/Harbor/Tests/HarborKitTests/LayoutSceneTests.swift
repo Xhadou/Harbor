@@ -70,4 +70,19 @@ struct LayoutSceneTests {
             for slot in PlayerLayout.Slot.allCases { #expect(PlayerLayout.standard(style)[slot].count <= slot.room, "\(style) \(slot)") }
         }
     }
+
+    /// What is kept says "top-left", which the React edition reads too; seen it stands over the line until it is moved.
+    @Test func theTitleStandsOverTheLineUntilItIsMoved() {
+        for style in PlayerLayout.Style.allCases {
+            var l = PlayerLayout.standard(style)
+            #expect(l.titleOverLine && l.slot(of: .title) == .topLeft && l.place(of: .title) == .seekLeading)
+            #expect(l.place(of: .back) == .topLeft)
+            l.move(.title, to: .topRight)
+            #expect(!l.titleOverLine && l.place(of: .title) == .topRight)
+            l.move(.title, to: nil)
+            #expect(!l.titleOverLine && l.place(of: .title) == nil)
+            l.reset(.title)
+            #expect(l.titleOverLine)
+        }
+    }
 }

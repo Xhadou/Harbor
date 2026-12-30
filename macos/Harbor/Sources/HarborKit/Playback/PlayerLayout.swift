@@ -187,6 +187,12 @@ public struct PlayerLayout: Hashable, Sendable {
     public func isBeside(_ c: Control) -> Bool { [.seekLeading, .seekTrailing].contains(slot(of: c)) }
     public func slot(of c: Control) -> Slot? { slots.first { $0.value.contains(c) }?.key }
 
+    /// The title at its usual place is drawn over the timeline, clear of the window's own buttons; what is kept says
+    /// "top-left", which the React edition reads too. Moved anywhere else it stands there.
+    public var titleOverLine: Bool { self[.topLeft].contains(.title) }
+    /// Where a control is seen to stand.
+    public func place(of c: Control) -> Slot? { c == .title && titleOverLine ? .seekLeading : slot(of: c) }
+
     /// Puts a control into a place, before another or at its end; nil hides it.
     public mutating func move(_ c: Control, to slot: Slot?, before: Control? = nil) {
         if slot == nil, !c.canHide { return }

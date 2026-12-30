@@ -3,7 +3,8 @@ import SwiftUI
 
 // What the player shows because the profile's settings ask for it: its title, the badges, and the questions.
 
-/// The title at the top of the player, in the order and size picked in Settings › Appearance.
+/// The title over the timeline, in the order and size picked in Settings › Appearance: which episode, and under that the
+/// film's own lettering, or its name.
 struct PlayerTitle: View {
     let model: PlayerModel
     let app: AppModel
@@ -12,37 +13,38 @@ struct PlayerTitle: View {
     private var logoURL: String? { app.flag("playerTitleLogo") && model.live == nil ? model.request.title.logoArt ?? model.request.meta?.logo : nil }
 
     var body: some View {
-        let lines = model.tools.editing && model.tools.scene == .live ? (tr("Live TV"), tr("Live now")) : lines, scale = app.scale("playerTitleScale"), under = logo == nil ? lines.1 : beside
-        HStack(alignment: .center, spacing: 14) {
-            Button { model.openAbout() } label: {
-                VStack(alignment: .leading, spacing: logo == nil ? 2 : 6) {
-                    if let logo {
-                        Image(decorative: logo, scale: 2).resizable().aspectRatio(contentMode: .fit).frame(maxWidth: 220 * scale, maxHeight: 44 * scale, alignment: .leading)
-                            .accessibilityHidden(false).accessibilityLabel(model.request.title.name).transition(.opacity)
-                    } else {
-                        Text(lines.0).font(.system(size: 18 * scale, weight: .semibold)).lineLimit(1)
-                    }
-                    if let under { Text(under).font(.system(size: 13 * scale)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
+        let lines = model.tools.editing && model.tools.scene == .live ? (tr("Live TV"), tr("Live now")) : lines, scale = app.scale("playerTitleScale"), over = logo == nil ? lines.1 : beside
+        Button { model.openAbout() } label: {
+            VStack(alignment: .leading, spacing: logo == nil ? 2 : 8) {
+                if let over { Text(over).font(.system(size: 14 * scale, weight: .medium)).foregroundStyle(.white.opacity(0.8)).lineLimit(1) }
+                if let logo {
+                    let size = LogoCut.size(logo, area: 7_400 * scale * scale, within: CGSize(width: 220 * scale, height: 58 * scale))
+                    Image(decorative: logo, scale: 1).resizable().interpolation(.high)
+                        .renderingMode(LogoTone.isBlack(logo, at: logoURL ?? "") ? .template : .original).foregroundStyle(.white)
+                        .frame(width: size.width, height: size.height)
+                        .accessibilityHidden(false).accessibilityLabel(model.request.title.name).transition(.opacity)
+                } else {
+                    Text(lines.0).font(.system(size: 24 * scale, weight: .bold)).lineLimit(1).transition(.opacity)
                 }
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .allowsHitTesting(model.hasAbout && !model.tools.editing)
-            .help(model.hasAbout ? tr("About this title") : "")
-            .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
-            QualityBadges(labels: model.badges, bar: app.setting("qualityBadgeStyle") != "chips")
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .allowsHitTesting(model.hasAbout && !model.tools.editing)
+        .help(model.hasAbout ? tr("About this title") : "")
+        .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
         .task(id: logoURL) {
-            let found = if let logoURL { await ImageCache.shared.image(logoURL, pixels: ImageCache.bucket(440)) } else { CGImage?.none }
-            if !Task.isCancelled { withAnimation(Motion.quick) { logo = found } }
+            let found = if let logoURL { await ImageCache.shared.image(logoURL, pixels: ImageCache.bucket(720)) } else { CGImage?.none }
+            let cut = found.map { i in LogoCut.cut(i, at: logoURL ?? "") }
+            if !Task.isCancelled { withAnimation(Motion.quick) { logo = cut } }
         }
     }
 
-    /// What stands under the artwork, which already says the name.
+    /// What stands over the artwork, which already says the name: "S3 E2 · It's All Good".
     private var beside: String? {
-        let l = lines, name = model.request.title.name
-        if l.0 == name { return l.1 }
-        return ([l.0] + (l.1.map { [$0.hasPrefix(name + " · ") ? String($0.dropFirst(name.count + 3)) : $0] } ?? [])).joined(separator: " · ")
+        let r = model.request
+        guard model.live == nil, let n = r.numbers else { return lines.1 }
+        return ([tr("S{s} E{e}", ["s": n.season, "e": n.episode]), r.episode?.label].compactMap(\.self) + (r.home.map { [$0.line].compactMap(\.self) } ?? [])).joined(separator: " · ")
     }
 
     private var lines: (String, String?) {
@@ -56,46 +58,6 @@ struct PlayerTitle: View {
         let source = quality.map { " · \($0)" } ?? ""
         guard let name, !app.flag("playerTitleSeriesFirst") else { return (r.title.name, place + (name.map { " · \($0)" } ?? "") + source) }
         return (name, "\(r.title.name) · \(place)\(source)")
-    }
-}
-
-/// The picture and sound as they really are (quality-badge.tsx).
-struct QualityBadges: View {
-    let labels: [String]
-    let bar: Bool
-    private static let gold = Color(hex: 0xFCD34D)
-
-    private func isHDR(_ l: String) -> Bool { ["HDR", "HDR10+", "DV"].contains(l) }
-
-    var body: some View {
-        Group {
-            if labels.isEmpty {
-                EmptyView()
-            } else if bar {
-                HStack(spacing: 10) {
-                    Capsule().fill(Theme.accent).frame(width: 2.5)
-                    VStack(alignment: .leading, spacing: 5) {
-                        ForEach(labels, id: \.self) { l in
-                            Text(l).font(.system(size: 12, weight: .semibold)).tracking(0.8)
-                                .foregroundStyle(isHDR(l) ? Self.gold : .white.opacity(0.9))
-                        }
-                    }
-                }
-                .fixedSize()
-            } else {
-                HStack(spacing: 6) {
-                    ForEach(labels, id: \.self) { l in
-                        Text(l).font(.system(size: 10.5, weight: .bold)).tracking(0.6)
-                            .padding(.horizontal, 7).padding(.vertical, 4)
-                            .foregroundStyle(isHDR(l) ? Self.gold : .white.opacity(0.9))
-                            .background((isHDR(l) ? Self.gold : .white).opacity(0.12), in: .rect(cornerRadius: 6))
-                    }
-                }
-            }
-        }
-        .environment(\.layoutDirection, .leftToRight)
-        .transition(.opacity)
-        .animation(Motion.quick, value: labels)
     }
 }
 
@@ -205,6 +167,6 @@ private struct PromptButton: ButtonStyle {
             .foregroundStyle(primary ? .black : Theme.ink)
             .background(primary ? AnyShapeStyle(.white) : AnyShapeStyle(Theme.fill), in: .capsule)
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .lift(lit, width: 180)
+            .buttonLift(lit)
     }
 }
