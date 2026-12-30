@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.SystemClock
 import android.util.Log
 import android.util.LruCache
 import androidx.compose.runtime.getValue
@@ -25,8 +26,11 @@ import kotlinx.coroutines.withContext
 import java.io.FileInputStream
 import kotlin.math.roundToInt
 
-/** What the film underneath is doing, as its pictures ask: they must never cost it its network. Times in seconds. */
-class FilmPace(val at: Double, val length: Double, val ahead: Double, val moves: Boolean, val seen: Boolean)
+/**
+ * What the film underneath is doing, as its pictures ask: they must never cost it its network, nor a frame. Times in
+ * seconds; [dropped]: frames that came too late, in all.
+ */
+class FilmPace(val at: Double, val length: Double, val ahead: Double, val moves: Boolean, val seen: Boolean, val dropped: Int = 0)
 
 /**
  * The film's pictures for over the line (HarborUI/Player/SeekPictures.swift), taken only while the film itself is
@@ -93,11 +97,20 @@ class SeekPictures(private val context: Context, private val scope: CoroutineSco
     private fun well(p: FilmPace) = !p.moves && p.length > 0 && (local || p.ahead >= 5 || p.at + p.ahead >= p.length - 1)
 
     private suspend fun warm(camera: FilmCamera) {
-        var going = false
+        var going = false; var dropped = pace?.dropped ?: 0; var quiet = 0L
         while (true) {
             val p = pace ?: return
             going = well(p)
             val missing = PicturePlaces.near(looking ?: p.at, looking != null, 0.0..p.length).filter { val b = place(it); b !in kept && b !in none }
+            // The phone has its hands full with the film: for a while only what a finger waits for.
+            val now = SystemClock.elapsedRealtime()
+            if (p.dropped - dropped > 4) quiet = now + 10_000
+            dropped = p.dropped
+            if (going && now < quiet) {
+                camera.prefetch(if (looking == null) emptyList() else missing.take(1).ifEmpty { listOf(p.at) }, looking != null, null, 0)
+                delay(500)
+                continue
+            }
             // An empty list means stop: a place it has is as good as none.
             camera.prefetch(if (!going) emptyList() else missing.ifEmpty { listOf(p.at) }, looking != null, p.length.takeIf { going }, if (local) 1 else if (p.ahead >= 15) 4 else 1)
             delay(if (!going) 300 else if (looking == null) 2_000 else 500)

@@ -208,6 +208,7 @@ class FilmIndexTest {
         val deep = ByteBuffer.allocateDirect(16); for (x in 0 until 8) { deep.put(x * 2, 0x40); deep.put(x * 2 + 1, x.toByte()) }
         assertArrayEquals(IntArray(8) { (it shl 8 or 0x40) shr 6 }, PicturePlane(deep, 16, 2, true).small(0, 0, 8, 1, 8, 1, 3))
         assertTrue(KeyColours.dark(IntArray(480 * 200) { -0x1000000 + 0x101010 }, 480, 200))
+        assertFalse(KeyColours.dark(IntArray(480 * 200) { -0x1000000 + 200 }, 480, 200))
         assertFalse(KeyColours.dark(IntArray(480 * 200) { if (it % 480 < 30 && it < 480 * 20) -1 else -0x1000000 }, 480, 200))
     }
 }

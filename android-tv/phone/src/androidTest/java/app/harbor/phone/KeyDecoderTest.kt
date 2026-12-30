@@ -27,7 +27,7 @@ class KeyDecoderTest {
         override suspend fun read(from: Long, count: Int): ByteArray = if (from !in all.indices) ByteArray(0) else all.copyOfRange(from.toInt(), min(all.size.toLong(), from + count).toInt())
     }
 
-    private fun shows(name: String, mime: String, deep: Boolean) = runBlocking {
+    private fun shows(name: String, mime: String, deep: Boolean): Unit = runBlocking {
         val file = Whole(assets.open(name).use { it.readBytes() }); val index = FilmIndex.read(file)
         val used = ArrayList<String>()
         val can = KeyDecoder.decoders(mime, deep, index.width, index.height)
@@ -58,12 +58,13 @@ class KeyDecoderTest {
     @Test fun hevc() = shows("hevc.mp4", MediaFormat.MIMETYPE_VIDEO_HEVC, false)
     @Test fun hevcTenBits() = shows("high.mkv", MediaFormat.MIMETYPE_VIDEO_HEVC, true)
     @Test fun hevcHighRange() = shows("pq.mkv", MediaFormat.MIMETYPE_VIDEO_HEVC, true)
+    @Test fun av1HighRange() = shows("pq-av1.mkv", MediaFormat.MIMETYPE_VIDEO_AV1, true)
     @Test fun av1() = shows("av1-10.mkv", MediaFormat.MIMETYPE_VIDEO_AV1, true)
     @Test fun vp9() = shows("vp9.mkv", MediaFormat.MIMETYPE_VIDEO_VP9, false)
     @Test fun vp9TenBits() = shows("vp9-10.mp4", MediaFormat.MIMETYPE_VIDEO_VP9, true)
 
     /** A shape the file tells as "12 by 5" is one, and not twelve dots. */
-    @Test fun shape() = runBlocking {
+    @Test fun shape(): Unit = runBlocking {
         val file = Whole(assets.open("shape.mkv").use { it.readBytes() }); val index = FilmIndex.read(file); val decoder = KeyDecoder(index)
         val p = decoder.picture(index.picture(0, file, 4096), true); decoder.close()
         BitmapFactory.decodeByteArray(p.jpeg, 0, p.jpeg.size).let { assertEquals(480 to 200, it.width to it.height) }

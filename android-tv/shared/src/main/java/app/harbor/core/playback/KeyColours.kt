@@ -132,9 +132,10 @@ class KeyColours(primaries: Int, transfer: Int, matrix: Int, private val full: B
                 var sum = 0L; var count = 0
                 for (y in r * h / down until (r + 1) * h / down) for (x in c * w / across until (c + 1) * w / across) {
                     val d = dots[y * w + x]
-                    sum += (d shr 16 and 0xFF) * 54 + (d shr 8 and 0xFF) * 183 + (d and 0xFF) * 19; count++
+                    // By its strongest colour: deep blue weighs next to nothing, and is no black.
+                    sum += max(d shr 16 and 0xFF, max(d shr 8 and 0xFF, d and 0xFF)); count++
                 }
-                if (sum / 256 / count >= 20) return false
+                if (sum / count >= 20) return false
             }
             return true
         }

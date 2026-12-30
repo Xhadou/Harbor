@@ -43,7 +43,7 @@ class KeyDecoder(private val index: FilmIndex, private val wide: Int = 480, priv
     private val turns = AtomicLong()
     private val thread = ThreadPoolExecutor(1, 1, 5, TimeUnit.SECONDS, PriorityBlockingQueue()) { run ->
         // Its end is the decoder's: five seconds without a picture.
-        Thread({ Process.setThreadPriority(4); try { run.run() } finally { free() } }, "key-pictures").apply { isDaemon = true }
+        Thread({ try { run.run() } finally { free() } }, "key-pictures").apply { isDaemon = true }
     }.apply { allowCoreThreadTimeOut(true) }
 
     // Below is the thread's alone.
@@ -57,6 +57,8 @@ class KeyDecoder(private val index: FilmIndex, private val wide: Int = 480, priv
 
     override suspend fun picture(data: ByteArray, first: Boolean): KeyDecoding.Picture = suspendCancellableCoroutine { c ->
         val job = Job(first, turns.getAndIncrement()) {
+            // One nobody waits for only takes what the film leaves over.
+            Process.setThreadPriority(if (first) 0 else 9)
             if (c.isActive) try { c.resume(make(data) { !c.isActive }) } catch (e: Throwable) { c.resumeWithException(if (e is IllegalStateException) Trouble("the decoder gave up") else e) }
         }
         try { thread.execute(job) } catch (e: java.util.concurrent.RejectedExecutionException) { c.resumeWithException(Trouble("closed")) }
@@ -190,8 +192,8 @@ class KeyDecoder(private val index: FilmIndex, private val wide: Int = 480, priv
             if (across < 2 || high < 2) throw Trouble("a picture without a size")
             val (w, h) = KeyColours.small(index, across, high, wide)
             val luma = planes[0].small(x, y, across, high, w, h, 3)
-            val blue = planes[1].small(x / 2, y / 2, across / 2, high / 2, w, h, 2)
-            val red = planes[2].small(x / 2, y / 2, across / 2, high / 2, w, h, 2)
+            val blue = planes[1].small(x / 2, y / 2, across / 2, high / 2, w, h, 1)
+            val red = planes[2].small(x / 2, y / 2, across / 2, high / 2, w, h, 1)
             // What the film's own data says of its colours goes before the file's word for it.
             val primaries = when (said(MediaFormat.KEY_COLOR_STANDARD)) { 1 -> 1; 2 -> 5; 4 -> 6; 6 -> 9; else -> KeyColours.known(index.primaries, across, high) }
             val transfer = when (said(MediaFormat.KEY_COLOR_TRANSFER)) { 3 -> 1; 6 -> KeyColours.PQ; 7 -> KeyColours.HLG; else -> KeyColours.known(index.transfer, across, high) }
