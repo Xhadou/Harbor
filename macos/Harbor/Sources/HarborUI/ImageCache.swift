@@ -164,7 +164,7 @@ public final class ImageCache: @unchecked Sendable {
                 let status = (response as? HTTPURLResponse)?.statusCode ?? 200
                 if (200...299).contains(status) { fetched = body } else if status == 404 || status == 410 { lost.withLock { _ = $0.insert(url) } }
             }
-            if fetched == nil, let spare = TitleService.art(for: url).flatMap(URL.init), let (body, response) = try? await session.data(from: spare), (response as? HTTPURLResponse)?.statusCode == 200 {
+            if fetched == nil, let spare = TitleService.shared.art(for: url).flatMap(URL.init), let (body, response) = try? await session.data(from: spare), (response as? HTTPURLResponse)?.statusCode == 200 {
                 fetched = body
                 lost.withLock { _ = $0.remove(url) }
             }

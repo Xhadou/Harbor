@@ -3,6 +3,8 @@ import Synchronization
 
 /// The fork's service: Harbor accounts, the vault's sync sections, and the phone handover.
 public let harborService = "https://harbor-service.foreverwillin1.workers.dev"
+/// The same service's films and shows, kept near whoever asks (service/pages).
+public let harborTitles = "https://harbor-titles.pages.dev"
 
 /// The session a renewal answered with.
 public struct Renewed: Sendable, Equatable {
