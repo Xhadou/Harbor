@@ -294,7 +294,6 @@ class PhoneSettings(
     }
     val libraryBookmarkedOnly = Flag("libraryBookmarkedOnly")
     val feedLocaleBias = Flag("feedLocaleBias")
-    val posterQuality = Choice("posterQuality", listOf("balanced", "high", "max"))
     /** Turned on only after the age questions. */
     val showAdultAddons = Flag("showAdultAddons")
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 
+
 /** How high a sheet stands: at half height first and pulled up to nearly all of it, all of it at once, or only as high as what is on it. */
 enum class Detents { Half, Large, Fits }
 
@@ -62,7 +64,8 @@ fun <T : Any> HarborSheet(item: T?, onClose: () -> Unit, detents: Detents = Dete
         val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         CompositionLocalProvider(LocalOnSheet provides true, LocalBehind provides null, LocalBarRoom provides foot + 16.dp) {
             MenuStage((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().fillMaxHeight(0.94f)).imePadding()) {
-                Column(Modifier.fillMaxWidth()) { content(shown) }
+                // The ground belongs to what a menu's glass blurs, else the words behind are seen through it.
+                Column((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxSize()).background(Theme.ground)) { content(shown) }
                 SaysLayer(Modifier.align(Alignment.BottomCenter).padding(bottom = foot + 12.dp))
             }
         }

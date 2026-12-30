@@ -71,7 +71,7 @@ private fun Meta.typed(type: String) = if (this.type.isEmpty()) copy(type = type
  * later is added to it, at the rows' ends, so nothing moves under the focus.
  */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-internal suspend fun search(scope: CoroutineScope, sources: List<SearchSource>, patienceMs: Long = PATIENCE_MS, sayMs: Long = SAY_SO_MS, giveUpMs: Long = GIVE_UP_MS, show: (Found) -> Unit) {
+internal suspend fun search(scope: CoroutineScope, sources: List<SearchSource>, patienceMs: Long = PATIENCE_MS, sayMs: Long = SAY_SO_MS, giveUpMs: Long = GIVE_UP_MS, tmdbFirst: Boolean = true, show: (Found) -> Unit) {
     // In the caller's scope and only waited for so long: a request under way can't be cut short.
     val start = System.nanoTime()
     val asked = sources.map { s -> scope.async(Dispatchers.Default) { runCatching { s.ask() } } }
@@ -89,7 +89,7 @@ internal suspend fun search(scope: CoroutineScope, sources: List<SearchSource>, 
                 val waiting = asked.count { it.isActive }
                 if (waiting != heard) {
                     heard = waiting
-                    val rows = searchRows(sources, asked.answers())
+                    val rows = searchRows(sources, asked.answers(), tmdbFirst)
                     val shown = found
                     if (shown != null) shown.rows = extended(shown.rows, rows)
                     else if (rows.isNotEmpty()) Found(rows).let { found = it; show(it) }
@@ -126,15 +126,17 @@ private fun same(a: Meta, b: Meta): Boolean {
  * every addon knows. An anime that is among the films or series already isn't listed again.
  * Series come before films when TMDB's best match is one.
  */
-internal fun searchRows(sources: List<SearchSource>, answers: List<List<Meta>>): List<Row> {
+internal fun searchRows(sources: List<SearchSource>, answers: List<List<Meta>>, tmdbFirst: Boolean = true): List<Row> {
     fun of(kind: SearchSource.Kind) = sources.indices.filter { sources[it].kind == kind }.map { answers[it] }
     val addons = of(SearchSource.Kind.ADDON)
     // One of each addon's at a time, so the last addon's aren't pushed out by the first one's.
     val inTurn = (0 until (addons.maxOfOrNull { it.size } ?: 0)).flatMap { i -> addons.mapNotNull { it.getOrNull(i) } }
-    val all = (of(SearchSource.Kind.TMDB).flatten() + inTurn + of(SearchSource.Kind.CINEMETA).flatten()).filter { it.id.isNotEmpty() && it.name.isNotBlank() }
+    val tmdb = of(SearchSource.Kind.TMDB).flatten()
+    val all = ((if (tmdbFirst) tmdb + inTurn else inTurn + tmdb) + of(SearchSource.Kind.CINEMETA).flatten()).filter { it.id.isNotEmpty() && it.name.isNotBlank() }
     val films = once(all.filter { it.type == "movie" })
     val series = once(all.filter { it.type == "series" })
-    val seriesFirst = of(SearchSource.Kind.TMDB).firstOrNull()?.firstOrNull()?.type == "series"
+    val leading = if (tmdbFirst) tmdb.firstOrNull() else inTurn.firstOrNull() ?: tmdb.firstOrNull()
+    val seriesFirst = leading?.type == "series"
     val rest = all.filter { it.type != "movie" && it.type != "series" && it.type.lowercase() !in NOT_TITLES }
     val anime = once((of(SearchSource.Kind.ANIME).flatten() + rest).filter { a -> a.id.isNotEmpty() && a.name.isNotBlank() && (films + series).none { same(it, a) } })
     val both = listOf(Row("Films", films), Row("Series", series))

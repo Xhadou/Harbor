@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.base.folder
 import app.harbor.core.base.tr
 import app.harbor.core.data.BundledFiles
@@ -17,9 +18,13 @@ import app.harbor.core.debrid.DebridCenter
 import app.harbor.core.debrid.DebridHttp
 import app.harbor.core.debrid.ServiceHealth
 import app.harbor.core.debrid.StatusAddon
+import app.harbor.core.picker.OkHttpHTTP
+import app.harbor.core.picker.PlayableHere
 import app.harbor.core.streams.AddonDescriptor
 import app.harbor.core.streams.AddonRanking
 import app.harbor.core.subtitles.SubtitleSearching
+import app.harbor.phone.downloads.PhoneDownloads
+import app.harbor.phone.pages.player.LocalFilmHost
 import app.harbor.phone.look.Says
 import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.phone.pages.home.AppBrowse
@@ -37,6 +42,12 @@ import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.phone.player.AppFilmHost
 import app.harbor.phone.player.KeptSubtitles
 import app.harbor.phone.player.SubtitleSources
+import app.harbor.phone.sources.AppSourceHost
+import app.harbor.phone.sources.LocalSources
+import app.harbor.phone.sources.PreferencesStore
+import app.harbor.phone.sources.SourceCenter
+import app.harbor.phone.sources.SourceFilmHost
+import app.harbor.phone.sources.SourceSaves
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
 import app.harbor.tv.AppModel
@@ -182,6 +193,15 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
             snapshotFlow { Triple(app.profiles, app.profiles.map { finger.stamp(it) }, app.stack.firstOrNull() == Screen.HarborLogin) }
                 .collect { (profiles, _, out) -> finger.settle(profiles, app.harbor.signedIn, out) }
         }
+        val downloads = PhoneDownloads.get(context)
+        val saves = SourceSaves { owner -> mine?.takeIf { it.profile.syncId == owner }?.sources }
+        scope.launch {
+            snapshotFlow { Triple(app.stack.firstOrNull() != Screen.HarborLogin, app.active?.let { it.syncId to it.kid }, app.profiles.mapTo(HashSet()) { it.syncId }) }.collect { (signedIn, who, roster) ->
+                // While it is asked who is watching, the last one's go on.
+                if (!signedIn || who != null) downloads.follow(saves, who?.first?.takeIf { !who.second }, signedIn, roster)
+            }
+        }
+        scope.launch { snapshotFlow { way.film == null }.collect { if (it) downloads.playing = null } }
         scope.launch { snapshotFlow { app.accountEdits.recoveryLost }.collect { if (it) lostRecovery.happened() } }
         scope.launch { snapshotFlow { app.accountEdits.recovery }.collect { if (!it.isNullOrEmpty()) lostRecovery.shows() } }
         // A child has no settings: whatever leads there, they close before they are up.
@@ -223,8 +243,11 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     val library = AppLibraryDesk(this)
     val search = AppSearchDesk(this, library)
     // Sources:
+    val sources = SourceCenter(
+        AppSourceHost(this), all.scope, OkHttpHTTP(all.net), PreferencesStore(all.context.getSharedPreferences("sources", Context.MODE_PRIVATE)), all.context.filesDir.resolve("anime"),
+    ) { PlayableHere.fromDevice() }
     // Player:
-    val films: AppFilmHost = AppFilmHost(app, all.way, SubtitleSources(all.subtitles, KeptSubtitles(all.context, profile.syncId)))
+    val films: AppFilmHost = SourceFilmHost(app, sources, all.way, SubtitleSources(all.subtitles, KeptSubtitles(all.context, profile.syncId)))
     // Downloads:
     // Settings:
     val directory = DirectoryDesk(app.addonDirectory, scope) { app.phoneSettings.showAdultAddons.value }
@@ -233,9 +256,16 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     }
 
     init {
+        // Playback goes to the trackers with their retry, and only those the profile says to tell.
+        films.telling = all.telling
+        // Continue Watching's Downloads source is what this phone holds.
+        app.downloadedTitle = { id -> PhoneDownloads.get(all.context).center.items().any { it.titleId == id && it.status == DownloadItem.Status.done } }
         // A change made in Settings is in use at once.
         scope.launch { snapshotFlow { app.addonCollection.list }.collectLatest { all.readAddons(); addonsRead = true } }
         scope.launch { snapshotFlow { app.addonDesk.account to app.addonDesk.off }.drop(1).collectLatest { all.readHealth() } }
+        all.way.launches = { sources.launch(it, all.way) }
+        titles.looksAhead = sources::lookAhead
+        PhoneDownloads.get(all.context).play = sources.host::play
     }
 
     val provides: Array<ProvidedValue<*>> get() = arrayOf(
@@ -248,6 +278,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         LocalLibraryDesk provides library,
         LocalSearchDesk provides search,
         // Sources:
+        LocalSources provides sources,
         // Player:
         LocalFilmHost provides films,
         // Downloads:

@@ -1,7 +1,7 @@
 package app.harbor.core.streams
 
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.AtomicReferenceArray
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
@@ -68,8 +68,8 @@ internal class Rx(val source: String, flags: String = "") {
     /** One of these is in every text that matches. */
     private val required: List<String>?
     private val starts: Starts?
-    /** Making a matcher is most of the work on a phone, so the last one is kept. */
-    private val spare = AtomicReference<Matcher?>()
+    /** Making a matcher is most of the work on a phone, so the last ones are kept, apart for threads that read side by side. */
+    private val spare = AtomicReferenceArray<Matcher?>(SPARE)
 
     init {
         val writer = RxWriter(source, flags)
@@ -81,11 +81,12 @@ internal class Rx(val source: String, flags: String = "") {
     val java: String get() = pattern.pattern()
 
     private inline fun <T> matching(text: String, work: (Matcher) -> T): T {
-        val m = spare.getAndSet(null)?.reset(text) ?: pattern.matcher(text)
+        val at = (Thread.currentThread().id and (SPARE - 1L)).toInt()
+        val m = spare.getAndSet(at, null)?.reset(text) ?: pattern.matcher(text)
         try {
             return work(m)
         } finally {
-            spare.set(m)
+            spare.set(at, m)
         }
     }
 
@@ -153,6 +154,7 @@ internal class Rx(val source: String, flags: String = "") {
     }
 
     companion object {
+        private const val SPARE = 8
         private val made = ConcurrentHashMap<String, Rx>()
 
         /** For a pattern with a number of the moment in it, as an episode's: made once while it is in use. */

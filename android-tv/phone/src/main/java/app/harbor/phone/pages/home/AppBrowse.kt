@@ -21,7 +21,6 @@ import app.harbor.core.library.OtherIds
 import app.harbor.core.library.TitleCollection
 import app.harbor.core.library.Viewer
 import app.harbor.core.titles.releasedEpisodes
-import app.harbor.phone.base.AutoPick
 import app.harbor.phone.base.CollectionMark
 import app.harbor.phone.base.Feed
 import app.harbor.phone.base.Page
@@ -147,7 +146,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
     }
 
     override fun going(feed: Feed?): List<PlayShown> = System.currentTimeMillis().let { now -> items(feed).map { ContinueCards.shown(it, app.continuePicture(it), now, episodes[it._id]) } }
-    override fun newEpisodes(): List<PlayShown> = if (here && !app.kid) app.newEpisodes.map(ContinueCards::shown) else emptyList()
+    override fun newEpisodes(): List<PlayShown> = if (here && !app.kid && app.settingOn("homeNewEpisodes", false)) app.newEpisodes.map(ContinueCards::shown) else emptyList()
 
     private fun item(p: PlayShown): LibItem? = if (here) app.continueWatching.firstOrNull { ContinueCards.source(it) == p.source } else null
     private fun episode(p: PlayShown): NewEpisode? = if (here) app.newEpisodes.firstOrNull { ContinueCards.source(it) == p.source } else null
@@ -159,17 +158,17 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
     private val deeds = object : ContinueCards.Deeds {
         override fun mayPlay(item: LibItem) = app.mayPlay(item)
 
-        private fun request(item: LibItem, auto: AutoPick? = null) =
-            SourcesRequest(ContinueCards.title(item), ContinueCards.videoId(item), ContinueCards.episode(item), ContinueCards.startMs(item, app.settingOn("resumePlayback", true)), auto)
+        private fun request(item: LibItem) =
+            SourcesRequest(ContinueCards.title(item), ContinueCards.videoId(item), ContinueCards.episode(item), ContinueCards.startMs(item, app.settingOn("resumePlayback", true)))
 
         /** What waits for its day opens its page. */
-        override fun resume(item: LibItem) { if (mayPlay(item)) way.sources = request(item, app.autoPick) else open(item) }
+        override fun resume(item: LibItem) { if (mayPlay(item)) way.launch(request(item)) else open(item) }
         override fun sources(item: LibItem) { way.sources = request(item) }
         override fun open(item: LibItem) = way.open(Page.Title(ContinueCards.title(item), ContinueCards.videoId(item).takeIf { it != item._id }), ContinueCards.source(item))
         override fun remove(item: LibItem) { if (here) app.removeFromContinue(item) }
 
         override fun play(e: NewEpisode) {
-            way.sources = SourcesRequest(ContinueCards.title(e), e.videoId, Video(id = e.videoId, title = e.title, season = e.season, episode = e.episode, thumbnail = e.still), auto = app.autoPick)
+            way.launch(SourcesRequest(ContinueCards.title(e), e.videoId, Video(id = e.videoId, title = e.title, season = e.season, episode = e.episode, thumbnail = e.still)))
         }
         override fun open(e: NewEpisode) = way.open(Page.Title(ContinueCards.title(e), e.videoId), ContinueCards.source(e))
         override fun dismiss(all: List<NewEpisode>) { if (here) all.toList().forEach(app::dismissNewEpisode) }
@@ -198,7 +197,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 
     private fun names(t: Meta) = listOfNotNull(t.id, t.imdb_id, ids.of(t.id)).distinct()
 
-    private suspend fun whole(t: Meta): Meta = ids.resolved(t).let { Stremio.meta(mine.all.addons, it.type, it.id, it.name) }
+    private suspend fun whole(t: Meta): Meta = ids.resolved(t).let { app.titleMeta(mine.all.addons, it.type, it.id, it.name) }
 
     /** Goes on when another profile comes in meanwhile: it is written for this one, and only said while this one is on. */
     private fun markShow(t: Meta, on: Boolean) {
@@ -292,7 +291,3 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 
     private companion object { const val TMDB = "tmdbKey" }
 }
-
-/** What a press of Play may start without asking, as the profile's settings say; null: the list. */
-val AppModel.autoPick: AutoPick?
-    get() = AutoPick(last = settingOn("rememberLastStream", true), best = settingOn("instantPlay", true)).takeIf { it.last || it.best }

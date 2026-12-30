@@ -76,7 +76,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         private set
     var settings by mutableStateOf(host.settings(first))
         private set
-    val player = FilmPlayer(context)
+    val player = FilmPlayer(context, downmix = settings.downmix)
     internal val exo = player.exo
     private val scope = MainScope()
     private val audience = FilmAudience()
@@ -169,6 +169,9 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private var unattended = Unattended(settings.stillWatchingAfter)
     private var scrobbler: Scrobbler? = null
     private var anime: AnimeWatch? = null
+    private var places: app.harbor.tv.PlaceKeeper? = null
+    /** When the last second of a child's day was counted. */
+    private var counted = 0L
     private var segments: List<SkipSegment> = emptyList()
     private var skipped = SkippedSegments()
     private var offered: String? = null
@@ -241,6 +244,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         val point = host.watchedPoint(r)
         scrobbler = Scrobbler(point) { action, percent -> host.scrobble(r, action, percent) }
         anime = AnimeWatch(point) { ready -> host.animeProgress(r, ready) }
+        places = host.places(r)
         position = 0; duration = 0; buffered = 0
         segments = emptyList(); skipped = SkippedSegments(); offered = null; activeSkip = null; undo = null
         looksUpSkips = false
@@ -301,6 +305,8 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             plan = trackPlan(host.trackDefaults(), show, r.anime),
             addonsFirst = show?.text != null && show.text != OFF_KEY,
             remember = { change -> if (!quiet) host.rememberTracks(r, change) },
+            blocked = settings.blockedWords,
+            forcedWithNativeAudio = settings.forcedWithNativeAudio && show?.text == null,
         ).also { p -> seed?.let(p::seed) }
         exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon().clearOverrides().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build()
         val item = MediaItem.Builder().setMediaId(r.videoId).setUri(film.url).setMediaMetadata(said(r))
@@ -327,7 +333,12 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         val at = if (cameUp && position > 5_000) position else askedFrom
         // The link may only have run out, or the line broken once.
         if (!brokeDown && why == null && !cantDecode) { brokeDown = true; mended = true; return open(at, again = true) }
-        if (!cameUp && request.auto) gave.next(request)?.let { Log.i(LOG, "source gave way to the next"); return load(it, at) }
+        if (!cameUp && request.auto) {
+            // A debrid service that has no link says nothing against the source.
+            if (why == null) host.passedOver(request, "load-failed")
+            gave.next(request)?.let { Log.i(LOG, "source gave way to the next"); return load(it, at) }
+        }
+        host.broke(request)
         askedFrom = at
         exo.stop()
         failure = why?.words?.let { SourceError(tr("Harbor couldn't play this source"), it, why.wantsService) } ?: SourceError.of(status, exhausted = gave.times > 0 && !cameUp)
@@ -357,7 +368,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             cameUp = true; pill = null; failure = null
             host.started(request)
             // It may have come from another source than the one the search began with.
-            if (desk != null && desk.finder.playing?.url != host.subtitleFilm(request).url) { seekSubtitles(); desk.ready() }
+            if (desk != null && desk.finder.playing?.url != host.subtitleFilm(request).url) { seekSubtitles(); desk.onlyForced(picker?.native == true); desk.ready() }
             effects.apply(host.soundProfile(), host.evenLoudness())
             if (!asked && !host.kid && !request.saved) { asked = true; checkUntil = now() + 1_500 }
         }
@@ -375,7 +386,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             picker?.onTracks(tracks)
             // The desk asks the addons itself.
             picker?.carry(if (desk == null) addonSubtitles else emptyList())
-            if (tracks.groups.isNotEmpty()) desk?.ready()
+            if (tracks.groups.isNotEmpty()) { desk?.onlyForced(picker?.native == true); desk?.ready() }
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -391,11 +402,16 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private fun tick() {
         if (closed) return
         val now = now()
+        // A child's day is counted while the film is on screen or heard.
+        if (host.kid && (!audience.unseen || !resting) && now - counted >= 1_000) {
+            counted = now
+            if (host.watchedASecond()) return close()
+        }
         if (awaiting && failure == null) {
             val waited = now - askedAt
             pill = StreamPill.at(waited, brokeDown)
             val limit = settings.giveWayAfterSec
-            if (limit != null && request.auto && waited > limit * 1_000L) gave.next(request)?.let { return load(it, askedFrom) }
+            if (limit != null && request.auto && waited > limit * 1_000L) gave.next(request)?.let { host.passedOver(request, "load-failed"); return load(it, askedFrom) }
             if (waited > SILENT && !request.saved) failure = SourceError.of(0, exhausted = false).copy(silent = true)
         }
         if (toast == null && checkUntil in 1..now) {
@@ -410,6 +426,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         if (!clipChecked && request.auto && dur > 0) {
             clipChecked = true
             if (PlaceholderClip.standsIn(dur, minutes(request.title.runtime), request.anime)) {
+                host.passedOver(request, "stub_${dur / 1_000}s", clip = true)
                 val other = gave.next(request)
                 if (other != null) { say(tr("Last source wasn't actually cached on your debrid yet. Trying another.")); return load(other, askedFrom) }
                 exo.stop()
@@ -425,7 +442,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         skips(pos, dur)
         upNext(pos, dur)
         if (place.tick(resting, now)) save()
-        if (resting) scrobbler?.paused(pos, dur) else { scrobbler?.playing(pos, dur); anime?.at(pos, dur) }
+        if (resting) { scrobbler?.paused(pos, dur); places?.paused(pos, dur) } else { scrobbler?.playing(pos, dur); anime?.at(pos, dur); places?.playing(pos, dur) }
         if (!stays) end(pos, dur)
         if (closed) return
 
@@ -705,7 +722,10 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     /** Going on from the credits, or running out, sees an episode off: a point past them would never be reached. */
     private fun reached(): Long = if (ended || (starting != null && plan?.let { position >= it.showAtMs } == true)) duration else scrubbing ?: position
 
-    private fun finishTelling() { if (duration > 0) scrobbler?.finished(reached(), duration); scrobbler = null; anime = null }
+    private fun finishTelling() {
+        if (duration > 0) { scrobbler?.finished(reached(), duration); places?.finished(reached(), duration) }
+        scrobbler = null; anime = null; places = null
+    }
 
     fun close() {
         if (closed) return

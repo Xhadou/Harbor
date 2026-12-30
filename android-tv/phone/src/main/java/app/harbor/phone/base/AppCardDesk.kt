@@ -3,6 +3,7 @@ package app.harbor.phone.base
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.mutableStateMapOf
+import app.harbor.core.titles.PosterService
 import app.harbor.core.base.tr
 import app.harbor.phone.look.Says
 import app.harbor.phone.look.backdrop
@@ -14,6 +15,8 @@ import app.harbor.tv.Stremio
 import app.harbor.tv.Trailers
 import app.harbor.tv.Video
 import app.harbor.tv.openingEpisode
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.coroutines.launch
 
 /** Cards and menus joined to the model, for the profile that is on. */
@@ -50,13 +53,13 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
         val who = mine.profile.syncId
         mine.scope.launch {
             val request = if (title.isMovie) request(title, null) else {
-                val m = runCatching { Stremio.meta(mine.all.addons, title.type, title.id, title.name) }.getOrNull()
+                val m = runCatching { mine.all.app.titleMeta(mine.all.addons, title.type, title.id, title.name) }.getOrNull()
                 val episodes = m?.videos.orEmpty().filter { it.season > 0 }.sortedWith(compareBy(Video::season, Video::episode))
                 val seen = app.active?.let { app.vault.watchedMarks(it.syncId) }?.episodes.orEmpty().let { all -> names(title).flatMap { id -> all.filter { it.startsWith("$id|") }.map { it.removePrefix("$id|").replace('|', ':') } } }.toSet()
                 openingEpisode(episodes, seen, null, app.partWay(title), app.lastPlace(title.type, title.id, title.imdb_id ?: m?.imdb_id), System.currentTimeMillis())?.episode?.let { request(title, it) }
             }
             if (app.active?.syncId != who || way.covered) return@launch
-            if (request == null) way.open(title, null) else way.sources = request
+            if (request == null) way.open(title, null) else way.launch(request)
         }
     }
 
@@ -108,7 +111,16 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
     }
     override fun playTrailer(title: Meta) { playsTrailer?.invoke(title) }
 
-    override fun poster(title: Meta): String? = pictures?.poster(title)
+    override fun poster(title: Meta): String? = rated(title) ?: pictures?.poster(title)
+
+    /** The profile's RPDB key, or its own poster service, draws the posters; the card keeps its own behind it. */
+    private fun rated(title: Meta): String? {
+        val settings = app.settingsNow
+        fun said(k: String) = (settings?.get(k) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
+        val language = (said("tmdbLanguage") ?: said("uiLanguage"))?.substringBefore('-')?.lowercase().orEmpty()
+        val service = PosterService.of(app.keyInUse("rpdbKey"), said("posterBaseUrl"), language) ?: return null
+        return service.poster(PosterService.Ids(title.id, !title.isMovie, title.imdb_id))
+    }
     /** Without a book of pictures the title's own backdrop is what there is, at once. */
     override fun portrait(title: Meta): HeroPicture? = pictures.let { if (it == null) HeroPicture(title.backdrop, tall = false) else it.portrait(title) }
     override fun wide(title: Meta): String? = pictures.let { if (it == null) title.backdrop else it.wide(title) }

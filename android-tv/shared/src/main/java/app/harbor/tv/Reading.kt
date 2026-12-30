@@ -49,7 +49,7 @@ internal fun metaOf(e: JsonElement?): Meta? {
         releaseInfo = o.text("releaseInfo"), imdbRating = o.text("imdbRating"), runtime = o.text("runtime"), imdb_id = o.text("imdb_id"),
         genres = o.texts("genres"), videos = o.objects("videos").map(::videoOf),
         trailerStreams = o.objects("trailerStreams").map { TrailerStream(it.text("ytId").orEmpty(), it.text("title")) }, cast = o.texts("cast"),
-        released = o.text("released"),
+        released = o.text("released"), defaultVideo = (o["behaviorHints"] as? JsonObject)?.text("defaultVideoId"),
     )
 }
 

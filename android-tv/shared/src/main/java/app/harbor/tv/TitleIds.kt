@@ -56,5 +56,5 @@ private fun episodeNumbers(videoId: String): Pair<Int, Int>? {
  * The id a title is played, and its place kept, under. A TMDB id gives way to the IMDb one once
  * that is known: kept under both, one title would be two in Continue Watching.
  */
-internal fun playId(opened: String, imdb: String?): String =
+fun playId(opened: String, imdb: String?): String =
     if (opened.startsWith("tmdb:") && imdb?.startsWith("tt") == true) imdb.substringBefore(':') else opened
