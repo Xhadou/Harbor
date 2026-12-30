@@ -15,7 +15,9 @@ data class PeopleState(
 
 /** The People page: who is ranked where. */
 class PeopleModel(scope: CoroutineScope, private val people: People) : PageModel<PeopleState>(scope, PeopleState()) {
-    fun load() = scope.launch {
+    /** [trade]: whose hundred the page was opened for. */
+    fun load(trade: PeopleDepartment? = null) = scope.launch {
+        if (trade != null && now.list == null) set { copy(department = trade) }
         val all = attempt { people.sources() }.orEmpty()
         set { copy(sources = all, source = source ?: all.firstOrNull()) }
         attempt { people.countries() }?.let { c -> set { copy(countries = c) } }

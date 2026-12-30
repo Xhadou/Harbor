@@ -33,12 +33,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
-import androidx.compose.runtime.LaunchedEffect
 import app.harbor.core.base.tr
 import app.harbor.core.downloads.DownloadCenter
 import app.harbor.core.downloads.DownloadGroup
@@ -175,7 +169,7 @@ fun DownloadsPage() {
     }
 
     @Composable
-    fun row(d: DownloadItem) = Swiped(picked == null, { delete(listOf(d.id)) }) { line(d) }
+    fun row(d: DownloadItem) = Swipe(null, if (picked == null) Aside(tr("Delete"), true) { delete(listOf(d.id)) } else null) { line(d) }
 
     PageFrame(tr("Downloads"), spacing = 14.dp, end = {
         val choosing = picked
@@ -234,7 +228,7 @@ fun DownloadsPage() {
                         picked = null
                     }
                 }
-                Swiped(true, ::remove) { Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Swipe(null, Aside(tr("Delete"), true, ::remove)) { Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(file.name, style = Type.headline, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(size(file.bytes), color = Theme.inkMuted, style = Type.footnote)
@@ -250,28 +244,6 @@ fun DownloadsPage() {
             )
         }
     }
-}
-
-/** A swipe to the start deletes; under the row stands what it will do. */
-@Composable
-private fun Swiped(enabled: Boolean, delete: () -> Unit, content: @Composable () -> Unit) {
-    val state = rememberSwipeToDismissBoxState()
-    LaunchedEffect(state.currentValue) {
-        if (state.currentValue == SwipeToDismissBoxValue.EndToStart) {
-            delete()
-            state.reset()
-        }
-    }
-    SwipeToDismissBox(
-        state,
-        backgroundContent = {
-            if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) Box(Modifier.fillMaxSize().background(Theme.danger).padding(horizontal = Theme.inset), Alignment.CenterEnd) {
-                Text(tr("Delete"), color = Color.White, style = Type.headline)
-            }
-        },
-        enableDismissFromStartToEnd = false,
-        gesturesEnabled = enabled,
-    ) { Box(Modifier.fillMaxWidth().background(Color.Black)) { content() } }
 }
 
 @Composable

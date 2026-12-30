@@ -2,6 +2,7 @@ package app.harbor.phone.base
 
 import app.harbor.core.data.Award
 import app.harbor.core.data.Brand
+import app.harbor.core.library.PeopleDepartment
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
 import java.util.UUID
@@ -55,7 +56,8 @@ sealed interface Page {
     data class Episode(val title: Meta, val video: Video, val meta: Meta? = null) : Page
     data class Grid(val list: ListPage) : Page
     data class Person(val person: PersonRef) : Page
-    data object People : Page
+    /** The most popular, of one trade or of actors. */
+    data class People(val trade: PeopleDepartment? = null) : Page
     data class Saga(val saga: SagaRef) : Page
     data class Collection(val id: String) : Page
     /** One of an addon's own. */

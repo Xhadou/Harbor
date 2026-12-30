@@ -31,7 +31,7 @@ fun StepPage(page: Page) = when (page) {
     is Page.Episode -> EpisodePage(page.title, page.video, page.meta)
     is Page.Grid -> GridPage(page.list)
     is Page.Person -> PersonPage(page.person)
-    Page.People -> PeoplePage()
+    is Page.People -> PeoplePage(page.trade)
     is Page.Saga -> SagaPage(page.saga)
     is Page.Collection -> CollectionPage(page.id)
     is Page.AddonCollection -> AddonCollectionPage(page.title)

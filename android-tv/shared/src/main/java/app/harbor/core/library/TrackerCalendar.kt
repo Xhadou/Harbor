@@ -1,6 +1,7 @@
 package app.harbor.core.library
 
 import app.harbor.core.base.readJson
+import app.harbor.tv.HttpError
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
 import app.harbor.tv.TrackerSession
@@ -22,7 +23,7 @@ private suspend fun withHeaders(url: String, headers: Map<String, String>): Stri
     val b = Request.Builder().url(url)
     headers.forEach { b.header(it.key, it.value) }
     Net.client.newCall(b.build()).execute().use {
-        check(it.isSuccessful) { "HTTP ${it.code}" }
+        if (!it.isSuccessful) throw HttpError(it.code)
         it.body!!.string()
     }
 }
@@ -44,7 +45,7 @@ class TrackerCalendar(
 
     private suspend fun askTrakt(path: String, signedIn: Boolean = true): List<JsonElement> {
         val headers = mutableMapOf("Content-Type" to "application/json", "trakt-api-version" to "2", "trakt-api-key" to CALENDAR_TRAKT_ID)
-        if (signedIn) headers["Authorization"] = "Bearer ${checkNotNull(trakt) { "HTTP 401" }.access}"
+        if (signedIn) headers["Authorization"] = "Bearer ${(trakt ?: throw HttpError(401)).access}"
         return json("https://api.trakt.tv$path", headers).jList()
     }
 
@@ -73,7 +74,7 @@ class TrackerCalendar(
 
     /** The viewer's own shows and films. Trakt looks ahead only, and no further than half a year. */
     suspend fun traktCalendar(year: Int, month: Int): List<Release> {
-        check(hasTrakt) { "HTTP 401" }
+        if (!hasTrakt) throw HttpError(401)
         val now = clock.wall()
         val ahead = (year - now.year) * 12 + month - now.month
         if (ahead !in 0..6) return emptyList()
@@ -141,7 +142,7 @@ class TrackerCalendar(
 
     /** What is being watched and planned, for its dates to be looked up. */
     suspend fun simklLists(): List<ReleaseCalendar.Saved> {
-        val session = checkNotNull(simkl) { "HTTP 401" }
+        val session = simkl ?: throw HttpError(401)
         val headers = mapOf("simkl-api-key" to CALENDAR_SIMKL_ID, "User-Agent" to "Harbor/$version", "Authorization" to "Bearer ${session.access}")
         fun list(status: String): suspend () -> List<ReleaseCalendar.Saved> = {
             // An empty list comes as `null`.

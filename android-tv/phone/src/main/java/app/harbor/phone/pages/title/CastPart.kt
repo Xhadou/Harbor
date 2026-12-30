@@ -1,6 +1,5 @@
 package app.harbor.phone.pages.title
 
-import app.harbor.phone.look.semibold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,7 +31,9 @@ import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.bigText
+import app.harbor.phone.look.growsPage
 import app.harbor.phone.look.press
+import app.harbor.phone.look.semibold
 import app.harbor.tv.CastMember
 
 internal fun refs(cast: List<CastMember>) = cast.map { PersonRef(it.id ?: 0, it.name, it.photo, it.character.takeIf { c -> c.isNotBlank() }) }
@@ -56,7 +58,7 @@ internal fun PeopleShelf(title: String, people: List<PersonRef>, row: String) {
         Box(
             Modifier.press(enabled = p.number != 0L) { way.open(Page.Person(p), "$row|${p.number}") }
                 .clearAndSetSemantics { contentDescription = TitleLine.joined(p.name, p.note) },
-        ) { Portrait(p.name, p.note, p.photo) }
+        ) { Portrait(p.name, p.note, p.photo, grows = "$row|${p.number}") }
     }
 }
 
@@ -69,9 +71,11 @@ internal fun PortraitArt(name: String, photo: String?, width: Dp, modifier: Modi
 }
 
 @Composable
-internal fun Portrait(name: String, note: String?, photo: String?, width: Dp = 104.dp) {
+internal fun Portrait(name: String, note: String?, photo: String?, grows: String? = null) {
+    // It goes with the words under it, up to a point.
+    val width = (104 * LocalDensity.current.fontScale).coerceIn(104f, 150f).dp
     Column(Modifier.width(width), Arrangement.spacedBy(6.dp)) {
-        PortraitArt(name, photo, width)
+        PortraitArt(name, photo, width, if (grows != null) Modifier.growsPage(grows) else Modifier)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             val lines = if (bigText) 2 else 1
             Text(name, style = Type.footnote.semibold, maxLines = lines, overflow = TextOverflow.Ellipsis)

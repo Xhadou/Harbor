@@ -17,16 +17,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -116,6 +121,24 @@ fun WordButton(words: String, modifier: Modifier = Modifier, strong: Boolean = f
     Box(modifier.press(enabled, go = go).defaultMinSize(48.dp, 48.dp).alpha(if (enabled) 1f else 0.45f).padding(horizontal = 4.dp), Alignment.Center) {
         Text(words, color = if (danger) Theme.danger else Theme.ink, style = if (strong) Type.headline else Type.body, textAlign = TextAlign.Center)
     }
+}
+
+/** A slider without an accent, with a round thumb on a thin line. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun InkSlider(value: Float, change: (Float) -> Unit, modifier: Modifier = Modifier, range: ClosedFloatingPointRange<Float>) {
+    val state = rememberSliderState(value, trackRange = range)
+    SideEffect { state.value = value }
+    Slider(
+        state, change, modifier,
+        thumb = { Box(Modifier.size(26.dp).background(Color.White, CircleShape)) },
+        track = { s ->
+            val gone = ((s.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+            Box(Modifier.fillMaxWidth().height(5.dp).clip(pill).background(Color.White.copy(alpha = 0.16f))) {
+                Box(Modifier.fillMaxWidth(gone).height(5.dp).background(Color.White))
+            }
+        },
+    )
 }
 
 /** Under a title's Play: a picture over its word. Give it `Modifier.weight(1f)`. */

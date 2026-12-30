@@ -2,6 +2,7 @@ package app.harbor.phone.pages.discover
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,10 +14,10 @@ import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.browse.*
 import app.harbor.core.data.*
-import androidx.compose.foundation.lazy.items
 import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
+import app.harbor.phone.look.hasSettings
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.lists.FilterButton
 import app.harbor.phone.pages.lists.FilterPart
@@ -44,7 +45,7 @@ fun CataloguesPage() {
     }) {
         if (all.isNotEmpty()) item("search") { SearchLine(filter.query, tr("Search catalogs")) { filter = filter.copy(query = it) } }
         if (all.isEmpty()) item("none") {
-            Nothing("square.grid.2x2", tr("Nothing to show yet"), text = tr("Install an addon with catalogs, or add a TMDB key in Settings."), action = tr("nav.addons")) { way.settings = SettingsOpening("addons") }
+            Nothing("square.grid.2x2", tr("Nothing to show yet"), text = tr("Install an addon with catalogs, or add a TMDB key in Settings."), action = if (hasSettings()) tr("nav.addons") else null) { way.settings = SettingsOpening("addons") }
         } else {
             val shown = list!!.pinned + list.shown.flatMap { it.catalogues }
             if (shown.isEmpty()) item("nomatch") { Nothing("magnifyingglass", tr("Nothing here yet."), text = tr("Nothing matches. Try something else.")) }
