@@ -122,7 +122,7 @@ class FilmSubtitlesTest {
         main { film.subtitles.choose(film.subtitles.tracks.single { it.lang == "ru" }.number) }
         until("the line as it is written") { lines() == listOf("[дверь] Кто там?") }
         main { film.desk!!.load("mine.ass", File(app.cacheDir, "mine.ass").apply { writeText(OWN) }.readBytes()) }
-        until("the line of a file") { lines()?.singleOrNull() == "Yes" }
+        until("the line of a file") { lines() == listOf("Yes", "Come in") }
     }
 
     @Test fun plainLinesStandWhereTheProfileWantsThem() {
@@ -138,7 +138,9 @@ class FilmSubtitlesTest {
     }
 
     private companion object {
+        /** Two lines: a file with one is taken for no subtitle. */
         const val OWN = "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,20\n\n[Events]\n" +
-            "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,[sighs] Yes\n"
+            "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,[sighs] Yes\n" +
+            "Dialogue: 0,0:00:05.00,0:00:06.00,Default,,0,0,0,,Come in\n"
     }
 }

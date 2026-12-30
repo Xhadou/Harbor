@@ -34,7 +34,7 @@ class SkipFinderTest {
     private fun video(id: String, episode: Int, aired: Pair<Int, Int>? = null, season: Int = 1) =
         Video(id = id, season = season, episode = episode, imdbSeason = aired?.first, imdbEpisode = aired?.second)
 
-    @Test fun `an entry whose addon doesn't say where it aired is looked up once for all its episodes`() {
+    @Test fun anEntryWhoseAddonDoesntSayWhereItAiredIsLookedUpOnceForAllItsEpisodes() {
         val m = show("kitsu:42", video("kitsu:42:3", 3), video("kitsu:42:4", 4))
         assertEquals(SkipKnown(SkipPlace("tt9", null, 2, 3), SkipEntry(42, 3)), find(m, "kitsu:42:3"))
         assertEquals(1, http.sent.size)
@@ -42,18 +42,18 @@ class SkipFinderTest {
         assertEquals(1, http.sent.size)
     }
 
-    @Test fun `what the addon says needs no lookup`() {
+    @Test fun whatTheAddonSaysNeedsNoLookup() {
         val m = show("kitsu:42", video("kitsu:42:3", 3, 2 to 3), imdb = "tt9")
         assertEquals(SkipKnown(SkipPlace("tt9", null, 2, 3), SkipEntry(42, 3)), find(m, "kitsu:42:3"))
         assertEquals(0, http.sent.size)
     }
 
-    @Test fun `an entry of another listing leads to Kitsu's`() {
+    @Test fun anEntryOfAnotherListingLeadsToKitsus() {
         val m = show("mal:7", video("mal:7:3", 3))
         assertEquals(SkipKnown(SkipPlace("tt9", null, 2, 3), SkipEntry(42, 3)), find(m, "mal:7:3"))
     }
 
-    @Test fun `two answers that don't agree are none`() {
+    @Test fun twoAnswersThatDontAgreeAreNone() {
         assertNull(find(show("kitsu:42", video("kitsu:42:3", 3), imdb = "tt1"), "kitsu:42:3").place)
         assertNull(find(show("kitsu:42", video("kitsu:42:3", 3, 2 to 9)), "kitsu:42:3").place)
         // The show's page has it as 1x05 and the addon says it aired as 1x06: two episodes of the entry.
@@ -62,7 +62,7 @@ class SkipFinderTest {
         assertNull(find(show("kitsu:42", video("kitsu:42:8", 8)), "kitsu:42:8").place)
     }
 
-    @Test fun `an anime opened by its IMDb number has its entry, once for the title`() {
+    @Test fun anAnimeOpenedByItsIMDbNumberHasItsEntryOnceForTheTitle() {
         val m = show("tt9", video("tt9:1:5", 5), video("tt9:1:6", 6))
         assertEquals(SkipKnown(SkipPlace("tt9", null, 1, 5), SkipEntry(41, 5)), find(m, "tt9:1:5"))
         val asked = http.sent.size
@@ -72,7 +72,7 @@ class SkipFinderTest {
         assertEquals(SkipEntry(41, 5), find(show("tmdb:tv:3", video("tmdb:tv:3:1:5", 5), imdb = "tt9"), "tmdb:tv:3:1:5", playId = "tt9").entry)
     }
 
-    @Test fun `nobody is asked about what is no anime, a special or an addon's own title`() {
+    @Test fun nobodyIsAskedAboutWhatIsNoAnimeASpecialOrAnAddonsOwnTitle() {
         find(show("tt9", video("tt9:1:5", 5), genres = listOf("Drama")), "tt9:1:5")
         find(show("tt9", video("tt9:0:5", 5, season = 0)), "tt9:0:5")
         find(show("tmdb:tv:3", video("tmdb:tv:3:1:5", 5)), "tmdb:tv:3:1:5")
@@ -81,12 +81,12 @@ class SkipFinderTest {
         assertEquals(0, http.sent.size)
     }
 
-    @Test fun `a film's page is taken, not that of the show it belongs to`() {
+    @Test fun aFilmsPageIsTakenNotThatOfTheShowItBelongsTo() {
         assertEquals(SkipKnown(SkipPlace("tt8")), find(Meta(id = "kitsu:43", type = "movie", name = "F"), "kitsu:43"))
         assertNull(find(Meta(id = "kitsu:44", type = "movie", name = "F"), "kitsu:44").place)
     }
 
-    @Test fun `an answer that didn't come is asked for again`() {
+    @Test fun anAnswerThatDidntComeIsAskedForAgain() {
         val m = show("kitsu:45", video("kitsu:45:1", 1))
         assertFalse(find(m, "kitsu:45:1").whole)
         find(m, "kitsu:45:1")
