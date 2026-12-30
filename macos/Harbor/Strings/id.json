@@ -2730,6 +2730,7 @@
  "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.": "Profil ini mengelola profil lain dan tidak dapat dihapus. Alihkan status utama ke profil lain untuk menghapus profil ini.",
  "It pauses until you reactivate": "Layanan dijeda sampai Anda mengaktifkannya kembali",
  "It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.": "TV akan masuk ke Harbor sebagai {username} dan mendapatkan profil serta login tersimpan Anda. Kata sandi Anda tetap di ponsel ini.",
+ "It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.": "TV akan masuk ke Harbor sebagai {username} dan mendapatkan profil Anda. Kata sandi Anda tetap di ponsel ini.",
  "It's broadly in line with the market": "Secara umum sejalan dengan pasar",
  "It's commission-only": "Hanya berbasis komisi",
  "Italian": "Bahasa Italia",

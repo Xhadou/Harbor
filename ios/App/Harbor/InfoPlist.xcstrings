@@ -1,6 +1,107 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor needs the camera to scan the code on your TV."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتاج Harbor إلى الكاميرا لمسح الرمز الظاهر على تلفزيونك."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor 需要使用摄像头来扫描电视上的二维码。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor a besoin de la caméra pour scanner le code sur votre TV."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor benötigt die Kamera, um den Code auf deinem Fernseher zu scannen."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीवी पर दिख रहा कोड स्कैन करने के लिए Harbor को कैमरा चाहिए।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor memerlukan kamera untuk memindai kode di TV Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor ha bisogno della fotocamera per scansionare il codice sulla TV."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テレビのコードをスキャンするには、Harborがカメラを使う必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV의 코드를 스캔하려면 Harbor에 카메라가 필요합니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor potrzebuje aparatu, aby zeskanować kod na telewizorze."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Harbor precisa da câmera para escanear o código na sua TV."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor нужна камера, чтобы отсканировать код на телевизоре."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor necesita la cámara para escanear el código de tu televisor."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor'ın TV'ndeki kodu taraması için kameraya ihtiyacı var."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor cần camera để quét mã trên TV của bạn."
+          }
+        }
+      }
+    },
     "NSFaceIDUsageDescription": {
       "extractionState": "manual",
       "localizations": {

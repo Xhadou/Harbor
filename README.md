@@ -175,8 +175,9 @@ It then offers updates from inside the app. Harbor TV does not play torrents.
 
 1. **Make a Harbor account** when the app opens, or sign in to the one you have. Write down the
    recovery code: it is shown once.
-2. **Add your sources.** Sign in to your Stremio account to bring your library and add-ons across,
-   or install add-ons one by one.
+2. **Add your sources.** Harbor offers some add-ons to start with, and you can search for others or
+   paste an add-on's link. No Stremio account is needed. If you have one, you can bring its library
+   and add-ons across in Settings.
 3. **Add a free [TMDB key](https://www.themoviedb.org/settings/api)** in Settings. This is the one
    step that makes the biggest difference: trending rows, trailers, cast and streaming availability.
 4. **Connect what you use:** a tracker, a home server or a debrid service. All optional.

@@ -204,9 +204,12 @@ async function details(env: Env, kind: Kind, tt: string, until: number): Promise
   const d = await tmdb<Details>(env, `/${at}/${id}`, params, until, 6 * HOUR);
   if (!d || imdbOf(d) !== tt) return json({ meta: null });
   if (kind === "movie") return json({ meta: page(kind, d, rating, []) });
-  const videos = await episodesOf(env, tt, d.external_ids?.tvdb_id ?? null, until);
+  const { airs, videos } = await episodesOf(env, tt, d.external_ids?.tvdb_id ?? null, until);
   // Without its episodes a show can't be watched: Cinemeta may know them.
-  return json({ meta: videos.length ? page(kind, d, rating, videos) : null });
+  const meta = videos.length ? page(kind, d, rating, videos) : null;
+  // TMDB often knows the last episode's length alone, and that one tends to be long.
+  if (meta && airs.averageRuntime) meta.runtime = `${airs.averageRuntime} min`;
+  return json({ meta });
 }
 
 async function episodesOf(
@@ -214,8 +217,8 @@ async function episodesOf(
   tt: string,
   tvdbId: number | null,
   until: number,
-): Promise<Array<Record<string, unknown>>> {
-  if (!tvdbId) return [];
+): Promise<{ airs: Airs; videos: Array<Record<string, unknown>> }> {
+  if (!tvdbId) return { airs: {}, videos: [] };
   type Page = { data?: { episodes?: Aired[] }; links?: { next?: string | number | null } };
   const list = (n: number) =>
     tvdb<Page>(env, `/series/${tvdbId}/episodes/default/eng?page=${n}`, until);
@@ -226,12 +229,13 @@ async function episodesOf(
   const all = [...(first?.data?.episodes ?? [])];
   let more = first?.links?.next != null;
   for (let n = 1; more; n += 1) {
-    if (n === EPISODE_PAGES) return [];
+    if (n === EPISODE_PAGES) return { airs: {}, videos: [] };
     const next = await list(n);
     all.push(...(next?.data?.episodes ?? []));
     more = next?.links?.next != null;
   }
-  return episodes(tt, all, show?.data ?? {});
+  const airs = show?.data ?? {};
+  return { airs, videos: episodes(tt, all, airs) };
 }
 
 /** Sends the app on to TMDB's picture. */

@@ -57,7 +57,7 @@ enum EntryLight { nonisolated static func prepare() {} }
 /// "person/6384/Keanu Reeves", "saga/2344/The Matrix", "calendar", "collections", "downloads", "history", "watchlist", "settings/addons"),
 /// `HARBOR_DEV_MOVES` scrolls ("9:y160 11:y0 13:x200": seconds after the start, and how far down, or aside, the page's first row then is),
 /// `HARBOR_DEV_PLAY` plays there and then, from addresses or torrent hashes set apart by commas, each giving way to the
-/// next ("movie/tt0133093/tt0133093 http://127.0.0.1:8977/plain/show.mkv"), from the second in `HARBOR_DEV_AT`, and `HARBOR_DEV_LANGUAGE` sets the language.
+/// next ("movie/tt0133093/tt0133093 http://127.0.0.1:8977/plain/show.mkv"), from the second in `HARBOR_DEV_AT`, `HARBOR_DEV_LANGUAGE` sets the language, and `HARBOR_DEV_SCAN` is what the camera sees (TvSetup/CodeCamera).
 @MainActor
 enum DevRun {
     static func begin(_ app: AppModel) {

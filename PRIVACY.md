@@ -69,6 +69,14 @@ between a Mac, an iPhone, an Android phone, a PC and a TV. The account service i
   any error. We do not write your username, your internet address or anything you sent into it.
   Failed sign-in attempts are counted for a short time to slow down guessing.
 
+**Setting up a TV from your phone.** The TV shows a code, and the phone's camera reads it. The apps use
+the camera only while that page is open; the picture is read on the phone and isn't kept or sent. What
+the phone then sends (a sign-in for the TV, and the key to your synced sign-ins if the phone has it; or
+your password, if you type it on our web page instead of in the app) is sealed on the phone so that only
+the TV showing that code can open it. Our service passes it on without being able to read it. A code works
+for ten minutes; the request, with the TV's name, is deleted once the TV has its answer, or else within
+about a day.
+
 **Public profile, status and friends (with a Harbor account).** Every Harbor account has a profile
 page, and its address is the account's username, so **a username is public**: anyone can open the
 page, and anyone signed in can find the username by searching (a private profile is found only by its
@@ -110,9 +118,15 @@ does not store what passes through it and it does not carry video: each person s
 copy. The people in a room see the names and pictures you chose for it. You can use your own relay
 instead.
 
-**Catalogues, artwork and ratings.** To show titles, Harbor asks services such as Cinemeta, TMDB,
-OMDb, MDBList, TVDB and Kitsu about the titles you browse. If you enter your own key for one of
-them, it is sent to that service only.
+**Catalogues, artwork and ratings.** Harbor's own service answers most questions about films and
+shows: the lists on Home, what you search for, and the titles you open. It takes them from TMDB and
+TheTVDB. These requests carry no account. The service sees your internet address, as every server
+does, but does not write down what was asked. Harbor also asks services such as Cinemeta, Metahub,
+TMDB, OMDb, MDBList, TVDB and Kitsu about the titles you browse, and they see your internet address.
+If you enter your own key for one of them, it is sent to that service only.
+
+**Subtitles.** To find subtitles, Harbor asks OpenSubtitles, or Podnapisi and Gestdown when it
+doesn't answer, about the title you play. They see your internet address.
 
 **Add-ons and streaming sources you choose.** Add-ons are run by third parties. They see the
 titles you open and your internet address. Debrid or similar services you configure see what you

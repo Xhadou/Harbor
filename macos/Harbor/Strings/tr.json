@@ -2718,6 +2718,7 @@
  "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.": "Bu profil, profilleri yönetir ve silinemez. Bunu silmek için birincil profil yetkisini başka bir profile aktarın.",
  "It pauses until you reactivate": "Siz yeniden etkinleştirene kadar duraklatılır",
  "It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.": "TV, Harbor'da {username} olarak oturum açar ve profillerini ve kayıtlı oturumlarını alır. Parolan bu telefonda kalır.",
+ "It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.": "TV, Harbor'da {username} olarak oturum açar ve profillerini alır. Parolan bu telefonda kalır.",
  "It's broadly in line with the market": "Genel olarak piyasa koşullarıyla uyumlu olduğunu",
  "It's commission-only": "Yalnızca komisyona dayalı olduğunu",
  "Italian": "İtalyanca",

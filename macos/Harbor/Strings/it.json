@@ -2734,6 +2734,7 @@
  "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.": "Gestisce i profili e non può essere eliminato. Assegna il ruolo principale a un altro profilo per eliminare questo.",
  "It pauses until you reactivate": "Resta sospeso finché non lo riattivi",
  "It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.": "Accede a Harbor come {username} e riceve i tuoi profili e gli accessi salvati. La password resta su questo telefono.",
+ "It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.": "Accede a Harbor come {username} e riceve i tuoi profili. La password resta su questo telefono.",
  "It's broadly in line with the market": "È sostanzialmente in linea con i livelli di mercato",
  "It's commission-only": "È composta esclusivamente da provvigioni",
  "Italian": "Italiano",

@@ -359,6 +359,20 @@ public actor HarborAccount: SyncDocs {
         }
     }
 
+    /// A new session on this account, for a device its owner signs in from here (service/src/auth.ts `sessionForDevice`).
+    /// The token alone isn't enough: this device's refresh secret goes along. Its own session stays as it is.
+    public func sessionForDevice() async throws -> SignedSession {
+        guard let name = username, session.withLock({ $0.refresh }) != nil else { throw apiFailure(401, "") }
+        // Read anew for a second try: a renewal in between replaced it.
+        let r = try await signed { bearer in
+            let refresh = session.withLock { $0.refresh } ?? ""
+            return .json("POST", "\(api)/identity/api/session", ["refresh": .string(refresh)], headers: ["User-Agent": Self.userAgent, "Authorization": bearer])
+        }
+        guard r.ok else { throw apiFailure(r.status, r.text) }
+        guard let d = r.json?.object, let token = d["token"]?.text, let refresh = d["refresh"]?.text, let id = d["user"]?["id"]?.text else { throw unexpectedAnswer() }
+        return SignedSession(token: token, refresh: refresh, id: id, username: d["user"]?["username"]?.text ?? name)
+    }
+
     /// Every document on the account: the roster from Harbor, the vault's from the own service.
     /// Both or neither: half a state would read as "the account has no vault".
     public func state() async throws -> [JSON] {

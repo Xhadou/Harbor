@@ -2730,6 +2730,7 @@
  "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.": "이 프로필은 다른 프로필을 관리하며 삭제할 수 없습니다. 이 프로필을 삭제하려면 기본 프로필 권한을 다른 프로필로 이전하세요.",
  "It pauses until you reactivate": "다시 활성화할 때까지 일시 중지된다",
  "It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.": "TV가 {username}(으)로 Harbor에 로그인하여 프로필과 저장된 로그인 정보를 가져옵니다. 비밀번호는 이 휴대전화에만 남습니다.",
+ "It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.": "TV가 {username}(으)로 Harbor에 로그인하여 프로필을 가져옵니다. 비밀번호는 이 휴대전화에만 남습니다.",
  "It's broadly in line with the market": "대체로 시장 수준에 부합한다",
  "It's commission-only": "성과급으로만 지급된다",
  "Italian": "이탈리아어",

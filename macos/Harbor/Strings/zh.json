@@ -2730,6 +2730,7 @@
  "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.": "它用于管理其他个人资料，且无法删除。将主身份交给其他个人资料后，才能删除此个人资料。",
  "It pauses until you reactivate": "订阅会暂停，直到你重新启用",
  "It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.": "电视将以 {username} 的身份登录 Harbor，并获取你的个人资料和已保存的服务登录信息。你的密码只保留在这部手机上。",
+ "It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.": "电视将以 {username} 的身份登录 Harbor，并获取你的个人资料。你的密码只保留在这部手机上。",
  "It's broadly in line with the market": "薪酬总体与市场水平相符",
  "It's commission-only": "只有佣金，没有底薪",
  "Italian": "意大利语",
