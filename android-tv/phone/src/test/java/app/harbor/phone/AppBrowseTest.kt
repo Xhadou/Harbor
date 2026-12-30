@@ -150,8 +150,8 @@ class AppBrowseTest {
         app.active = null
         // As the account's deletion ends: nobody is in, and nobody else comes.
         app.forgetProfiles(setOf("a"))
-        until { !File(gone.path).exists() }
-        assertEquals(listOf("2"), PhoneDownloads.get(phone).center.all.value.map { it.id })
+        // The file goes first, its line in the list a moment later.
+        until { !File(gone.path).exists() && PhoneDownloads.get(phone).center.all.value.map { it.id } == listOf("2") }
         assertTrue(File(stays.path).exists())
     }
 
