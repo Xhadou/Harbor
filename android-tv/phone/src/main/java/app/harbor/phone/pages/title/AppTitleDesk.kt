@@ -44,8 +44,10 @@ import app.harbor.core.titles.Tvdb
 import app.harbor.core.titles.TvdbOrder
 import app.harbor.core.titles.WikidataAwards
 import app.harbor.core.titles.animeDetails
+import app.harbor.core.titles.animeIds
 import app.harbor.core.titles.netSend
 import app.harbor.core.titles.releasedEpisodes
+import app.harbor.core.titles.trackedIds
 import app.harbor.core.titles.simklRating
 import app.harbor.phone.base.AutoPick
 import app.harbor.phone.base.ListPage
@@ -54,7 +56,6 @@ import app.harbor.phone.base.PhoneStore
 import app.harbor.phone.base.ProfileParts
 import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.base.Way
-import app.harbor.phone.base.keyInUse
 import app.harbor.phone.base.settingsNow
 import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.look.MenuItem
@@ -125,6 +126,10 @@ class AppTitleDesk(
     ) {
         marked = { mine.cards.marked() }
         collections = mine.browse.sagas
+        trakt = mine.trackers.lists.traktSend
+        opened = mine.trackers::follow
+        elsewhere = mine.trackers::items
+        talks = mine.trackers::talk
     }
 
     // Filled in by whoever has them.
@@ -134,6 +139,10 @@ class AppTitleDesk(
     var looksAhead: ((SourcesRequest) -> Unit)? = null
     /** The trackers, at the end of More. */
     var elsewhere: (TitleState) -> List<MenuItem> = { emptyList() }
+    /** A title's page was opened, and lasts as long as the scope. */
+    var opened: (CoroutineScope, TitleModel, suspend (Meta) -> TrackedIds) -> Unit = { _, _, _ -> }
+    /** What AniList and Letterboxd have to say of a title. */
+    var talks: (CoroutineScope, TrackedIds) -> List<ElsewhereTalk> = { _, _ -> emptyList() }
     /** Asks Trakt as the profile, for the comments. */
     var trakt: TraktSend? = null
     var collections: SagaKeeper? = null
@@ -241,6 +250,7 @@ class AppTitleDesk(
         val page = within(scope)
         return TitleModel(page, title, source, books.gate, videoId).also { model ->
             // The library is read as the app starts, and changes under an open page.
+            if (!kid) opened(page, model, ::tracked)
             page.launch { snapshotFlow { app.libraryState to app.continueWatching }.drop(1).collect { if (model.state.value.loaded) model.refresh() } }
         }
     }
@@ -326,6 +336,23 @@ class AppTitleDesk(
         if (imdb(m) == null && number == null) return null
         val ids = TrackedIds(imdb = imdb(m), tmdb = number, isMovie = m.type == "movie", isAnime = false)
         return TraktComments(send, ids, episode?.let { SeasonEpisode(it.season, it.episode) }, app.trackers.session(profile.syncId, Tracker.Trakt)?.username)
+    }
+
+    /** The numbers a title goes by at the trackers. TMDB is asked first whether it is an anime. */
+    private suspend fun tracked(m: Meta): TrackedIds {
+        facts(m)
+        return mine { trackedIds(m, animeIds(m, knownAnime(m), web.fetch)) }
+    }
+
+    override suspend fun talkElsewhere(scope: CoroutineScope, title: Meta): List<ElsewhereTalk> = when {
+        kid -> emptyList()
+        else -> try {
+            talks(within(scope), tracked(title))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyList()
+        }
     }
 
     override fun comments(scope: CoroutineScope, title: Meta, episode: Video?): CommentsModel? =

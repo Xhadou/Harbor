@@ -1444,6 +1444,27 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             .map { Meta(id = it._id, type = it.type, name = it.name, poster = it.poster) }
     }
 
+    /** Adds titles to a profile's watchlist, one after another; how many it didn't have. One that can't be saved doesn't stop the rest. */
+    suspend fun addToWatchlist(by: TvProfile, all: List<Meta>, step: (done: Int) -> Unit): Int {
+        val settings = settingsOf(by.syncId)
+        val list = ProfileWatchlist(vault, profiles, by, librariesSeparate(settings), pointsOf(settings))
+        var added = 0
+        var failed: Exception? = null
+        changingLibrary {
+            val there = list.saved().flatMapTo(HashSet()) { it.ids }
+            all.forEachIndexed { i, m ->
+                if (m.id !in there && m.imdb_id !in there) try {
+                    list.set(m, true)
+                    added++
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { failed = e }
+                step(i + 1)
+            }
+        }
+        if (active?.syncId == by.syncId) { readLibrary(); refreshSaved() }
+        if (added == 0) failed?.let { throw it }
+        return added
+    }
+
     private fun refreshSaved() {
         saved = savedTitles()
         refreshInLibrary()
@@ -2934,6 +2955,17 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
      * dismissal in its vault; otherwise the cloud item forgets its place and keeps its history.
      */
     fun removeFromContinue(item: LibItem) {
+        val write = leaving(item)
+        viewModelScope.launch { write() }
+    }
+
+    /** [removeFromContinue] for a show by any of its ids; false when it couldn't be kept, or another profile is on. */
+    suspend fun leaveContinue(by: TvProfile, ids: Set<String>): Boolean {
+        if (active?.syncId != by.syncId) return false
+        return continueWatching.filter { it._id in ids }.map(::leaving).map { it() }.all { it }
+    }
+
+    private fun leaving(item: LibItem): suspend () -> Boolean {
         continueWatching = continueWatching.filter { it._id != item._id }
         // Who and what this is for are fixed now: the write suspends, and the profile may be switched meanwhile.
         val profile = active
@@ -2941,27 +2973,30 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val apart = privateWatching
         val owner = trackOwner
         val rules = ContinueRules.of(macSettings(), apart = settingOn("cwPerProfile", false))
-        viewModelScope.launch {
+        return {
+            var kept = false
             holdingContinue(profile?.syncId) {
                 if (profile != null) forgetAtTrackers(profile, item, rules)
-                runCatching { dropFromContinue(item, profile, key, apart, owner) }
+                runCatching { kept = dropFromContinue(item, profile, key, apart, owner) }
                     .onFailure { android.util.Log.w("HarborTV", "continue watching removal failed: $it") }
             }
+            kept
         }
     }
 
     /** The write behind [removeFromContinue]: the vault's dismissal or the cloud item forgetting its place. */
-    private suspend fun dropFromContinue(item: LibItem, profile: TvProfile?, key: String?, privateWatching: Boolean, owner: String) {
+    private suspend fun dropFromContinue(item: LibItem, profile: TvProfile?, key: String?, privateWatching: Boolean, owner: String): Boolean {
         val offCloud = !item._id.startsWith("tt") && !item._id.startsWith("tmdb:")
         if (profile != null && (privateWatching || offCloud)) {
             unsent.remove(profile.syncId to item._id)
-            if (!vault.recordDismissed(profile.syncId, listOf(item._id), item.state?.video_id)) android.util.Log.w("HarborTV", "dismissal not sealed")
+            return vault.recordDismissed(profile.syncId, listOf(item._id), item.state?.video_id).also { if (!it) android.util.Log.w("HarborTV", "dismissal not sealed") }
         } else if (item.upNext || item.airs != null) {
             leaveContinue(owner, item)
         } else if (key != null) {
             changingLibrary { Stremio.clearProgress(key, item._id) }
             if (activeKey == key) readLibrary()
         }
+        return true
     }
 
     /**

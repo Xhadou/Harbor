@@ -1,0 +1,161 @@
+package app.harbor.phone
+
+import android.app.Application
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.lifecycle.viewModelScope
+import app.harbor.core.titles.HttpReply
+import app.harbor.core.titles.TrackedIds
+import app.harbor.phone.base.AppTrackers
+import app.harbor.phone.base.LibraryTab
+import app.harbor.phone.base.PhoneStore
+import app.harbor.phone.base.Telling
+import app.harbor.phone.base.Way
+import app.harbor.phone.look.MenuItem
+import app.harbor.phone.pages.title.AppTitleDesk
+import app.harbor.phone.pages.title.TitleWeb
+import app.harbor.tv.AppHost
+import app.harbor.tv.AppModel
+import app.harbor.tv.LibItem
+import app.harbor.tv.Meta
+import app.harbor.tv.Net
+import app.harbor.tv.ReleaseChannel
+import app.harbor.tv.SecretStore
+import app.harbor.tv.SigninEntry
+import app.harbor.tv.Tracker
+import app.harbor.tv.TvProfile
+import java.nio.file.Files
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/** The profile's trackers joined to its pages, against services that are only here. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class TrackersTest {
+    private class Host : AppHost {
+        override val appName = "Harbor Test"
+        override val deviceName = "Test"
+        override val thisDevice = "this device"
+        override val releases: ReleaseChannel? = null
+        override val hasIntro = false
+        override val storage = SecretStore { MemoryNotes() }
+        override fun publishContinue(items: List<LibItem>) {}
+    }
+
+    private val asked = CopyOnWriteArrayList<String>()
+    private val me = TvProfile("a", "A", null, "#888888", isPrimary = true)
+    private lateinit var app: AppModel
+    private lateinit var telling: Telling
+    private val scopes = mutableListOf<CoroutineScope>()
+    @Volatile private var refuses = false
+    private fun scope() = CoroutineScope(SupervisorJob() + Dispatchers.Main).also { scopes += it }
+
+    private fun answer(url: String): Pair<Int, String> = when {
+        "relations.yuna.moe" in url -> 200 to """{"kitsu":42,"anilist":5,"myanimelist":7}"""
+        "graphql.anilist.co" in url -> if (refuses) 401 to """{"errors":[{"message":"Invalid token","status":401}]}""" else 200 to """{"data":{"Media":{"episodes":12,"mediaListEntry":null}}}"""
+        "/meta/series/kitsu:42" in url || "/meta/series/kitsu%3A42" in url -> 200 to """{"meta":{"id":"kitsu:42","type":"series","name":"Anime"}}"""
+        else -> 404 to "{}"
+    }
+
+    @Before fun begin() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        Net.client = OkHttpClient.Builder().addInterceptor { chain ->
+            val url = chain.request().url.toString()
+            asked += url
+            val (code, said) = answer(url)
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("").body(said.toResponseBody("application/json".toMediaType())).build()
+        }.build()
+        app = AppModel(Application(), Host())
+        app.active = me
+        telling = Telling(app, MemoryNotes(), life = scope())
+    }
+
+    @After fun end() {
+        Net.client = OkHttpClient.Builder().addInterceptor { throw java.io.IOException("the test is over") }.build()
+        runBlocking { withTimeout(10_000) { (scopes + app.viewModelScope).forEach { it.coroutineContext.job.cancelAndJoin() } } }
+        Dispatchers.resetMain()
+    }
+
+    private fun until(what: () -> Boolean) = runBlocking { withTimeout(10_000) { while (!what()) { Snapshot.sendApplyNotifications(); delay(10) } } }
+
+    private fun signIn(name: String, token: String = "t", at: Long = System.currentTimeMillis()) {
+        app.trackers.merge("a", mapOf(Tracker.AniList.key to SigninEntry(at, """{"accessToken":"$token","createdAt":1,"expiresAt":${at + 90L * 86_400_000},"userId":3,"userName":"$name"}""")), emptyMap())
+        // A sign-in from the vault is seen with the next change of one here.
+        app.trackers.setSource("a", Tracker.AniList.key, "own")
+    }
+
+    private fun trackers() = AppTrackers(app, me, scope(), telling, MemoryNotes())
+
+    @Test fun `a title's menu ends with the trackers that are connected`() {
+        val mine = trackers()
+        val desk = AppTitleDesk(
+            app, me, scope(), scope(), Way(), PhoneStore(Files.createTempDirectory("titles").toFile()), null, { emptyList() }, TitleWeb(Net::get) { HttpReply(404, "") },
+        ).apply { opened = mine::follow; elsewhere = mine::items }
+        val model = desk.title(scope(), Meta(id = "kitsu:42", type = "series", name = "Anime"), null)
+        runBlocking { model.load() }
+        assertTrue(desk.more(model.state.value).isEmpty())
+        signIn("ann")
+        until { desk.more(model.state.value).isNotEmpty() }
+        assertEquals(listOf("Add to AniList"), desk.more(model.state.value).map { (it as MenuItem.Deed).words })
+        app.trackers.disconnect("a", Tracker.AniList)
+        until { desk.more(model.state.value).isEmpty() }
+    }
+
+    @Test fun `each tracker has its list, and another account another one`() {
+        val mine = trackers()
+        assertNull(mine.list(LibraryTab.Saved))
+        assertNull(mine.list(LibraryTab.History))
+        val none = mine.list(LibraryTab.AniList)!!
+        assertTrue(!none.connected)
+        signIn("ann")
+        val anns = mine.list(LibraryTab.AniList)!!
+        assertTrue(anns.connected)
+        assertNotSame(none, anns)
+        assertSame(anns, mine.list(LibraryTab.AniList))
+        signIn("ben", "u", System.currentTimeMillis() + 5)
+        assertNotSame(anns, mine.list(LibraryTab.AniList))
+    }
+
+    @Test fun `nothing is said of a film or an anime where neither was asked for`() {
+        val mine = trackers()
+        assertTrue(mine.talk(scope(), TrackedIds(imdb = "tt1", isMovie = true, isAnime = false)).isEmpty())
+        assertTrue(mine.talk(scope(), TrackedIds(aniList = 5, isMovie = false, isAnime = true)).isEmpty())
+    }
+
+    @Test fun `an episode watched while the sign-in was refused goes out with the next one`() {
+        signIn("ann")
+        val mine = trackers()
+        refuses = true
+        telling.playback(Meta(id = "kitsu:42", type = "series", name = "Anime"), "kitsu:42:3")!!.anime(ready = true)
+        until { telling.waiting.any("a") }
+        assertNull(app.trackers.session("a", Tracker.AniList))
+        assertTrue(!mine.list(LibraryTab.AniList)!!.connected)
+        refuses = false
+        asked.clear()
+        signIn("ann", "u", System.currentTimeMillis() + 5)
+        until { !telling.waiting.any("a") }
+        assertTrue(asked.any { "graphql.anilist.co" in it })
+    }
+}

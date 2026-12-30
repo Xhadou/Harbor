@@ -56,6 +56,8 @@ internal fun DetailsPart(state: TitleState) {
     val anime = rememberAnime(state)
     val places = rememberPlaces(state)
     val animeAwards = rememberAnimeAwards(state, anime)
+    val elsewhere by produceState(emptyList<ElsewhereTalk>(), state.meta.id, state.loaded) { if (state.loaded && !desk.kid) value = desk.talkElsewhere(scope, state.meta) }
+    var other by remember { mutableStateOf<ElsewhereTalk?>(null) }
     var talking by remember { mutableStateOf<CommentsModel?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(Theme.rows)) {
@@ -70,9 +72,12 @@ internal fun DetailsPart(state: TitleState) {
             }
             PlaceRows(places)
         }
-        if (comments != null) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (comments != null || elsewhere.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ShelfHead(tr("Comments"))
-            MoreRow(tr("Trakt Comments"), null, Modifier.padding(horizontal = Theme.inset)) { talking = comments }
+            if (comments != null) MoreRow(tr("Trakt Comments"), null, Modifier.padding(horizontal = Theme.inset)) { talking = comments }
+            elsewhere.forEach { t ->
+                MoreRow(if (t is ElsewhereTalk.Threads) tr("AniList Comments") else tr("Letterboxd Reviews"), null, Modifier.padding(horizontal = Theme.inset)) { other = t }
+            }
         }
         val f = facts
         val names = anime?.names(state.meta.name).orEmpty()
@@ -82,6 +87,7 @@ internal fun DetailsPart(state: TitleState) {
         }
     }
     CommentsSheet(talking) { talking = null }
+    ElsewhereTalkSheet(other, desk.flag("blurComments"), desk.flag("anilistBlurComments")) { other = null }
 }
 
 private fun count(n: Int, one: String, many: String) = if (n == 0) null else "$n ${Words.current.text(if (n == 1) one else many)}"

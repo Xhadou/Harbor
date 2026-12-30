@@ -41,6 +41,7 @@ class MainActivity : HarborActivity() {
         Device.init(this)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         if (savedInstanceState == null) model.openLink(link(intent))
+        signedIn(intent)
         whileInFront(1_000) { if (model.screen is Screen.Play) model.watchedASecond() }
         whileInFront(30_000) { model.lookAgain() }
         val parts = kept.parts
@@ -55,6 +56,7 @@ class MainActivity : HarborActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         model.openLink(link(intent))
+        signedIn(intent)
     }
 
     override fun onResume() {
@@ -67,6 +69,12 @@ class MainActivity : HarborActivity() {
         // "Are you still watching?" counts from the last touch.
         if (event.action == MotionEvent.ACTION_DOWN) model.lastPressAt = SystemClock.uptimeMillis()
         return super.dispatchTouchEvent(event)
+    }
+
+    /** MyAnimeList's page is through and hands its code back. */
+    private fun signedIn(intent: Intent?) {
+        val to = intent?.data?.takeIf { it.scheme == "harbor-mac" && it.host == "mal" } ?: return
+        kept.parts.mine?.trackers?.settings?.malCame(to.toString())
     }
 
     /** `harbor://detail/movie/tt1`, as "Share" gives it out. */

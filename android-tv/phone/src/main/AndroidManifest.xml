@@ -36,6 +36,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="harbor" android:host="detail" />
             </intent-filter>
+            <!-- Where MyAnimeList sends a sign-in: the one address its app for Harbor has. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="harbor-mac" android:host="mal" />
+            </intent-filter>
         </activity>
         <service
             android:name=".downloads.DownloadJob"

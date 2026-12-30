@@ -69,6 +69,8 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     /** The profile's addons that are on, this phone's own among them, manifests and all; empty until they are read. */
     val collection: List<JsonObject> get() = app.addonDesk.run { all.filter { isOn(AddonManager.urlOf(it).orEmpty()) } }
     val addons: List<Addon> get() = collection.mapNotNull(Stremio::addonOf)
+    /** What is watched here told to the trackers. */
+    val telling = Telling(app, Secrets.preferences(app.getApplication()))
     val subtitles = SubtitleSearching({ app.settingsNow ?: JsonObject(emptyMap()) }, app::keyInUse, { addons })
 
     /** What belongs to the profile that is on; null while nobody is in. */
@@ -174,6 +176,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     // Discover:
     val browse = AppBrowse(this)
     // Titles:
+    val trackers = AppTrackers(this)
     val titles = AppTitleDesk(this)
     // Search and Library:
     // Sources:

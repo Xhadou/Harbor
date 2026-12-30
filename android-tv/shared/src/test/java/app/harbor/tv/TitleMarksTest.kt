@@ -133,6 +133,27 @@ class TitleMarksTest {
         assertEquals(listOf("a" to listOf(1, 2).map { ScrobbleTarget("tt9", null, movie = false, season = 1, episode = it) }), told.toList())
     }
 
+    @Test fun aDroppedShowLeavesContinueWatchingAndSaysWhetherThatWasKept() = runBlocking {
+        val item = LibItem(_id = "kitsu:42", type = "series", name = "Anime")
+        model.continueWatching = listOf(item, LibItem(_id = "tt9", type = "series", name = "Show"))
+        assertTrue(model.leaveContinue(a, setOf("kitsu:42", "mal:7")))
+        assertTrue(model.continueWatching.none { it._id == "kitsu:42" })
+        assertTrue("nothing there to take off", model.leaveContinue(a, setOf("tt404")))
+        down = true
+        model.continueWatching = listOf(item)
+        assertFalse(model.leaveContinue(a, setOf("kitsu:42")))
+        assertFalse("somebody else is on", model.leaveContinue(b, setOf("kitsu:42")))
+    }
+
+    @Test fun titlesBroughtFromATrackerAreAddedOnce() = runBlocking {
+        val films = (1..3).map { Meta(id = "tt10$it", type = "movie", name = "Film $it") }
+        val steps = mutableListOf<Int>()
+        assertEquals(3, model.addToWatchlist(a, films) { steps += it })
+        assertEquals(listOf(1, 2, 3), steps)
+        assertEquals(films.map { it.id }.toSet(), model.saved.map { it.id }.toSet())
+        assertEquals(0, model.addToWatchlist(a, films) {})
+    }
+
     @Test fun aMarkGoesToWhoeverMadeIt() = runBlocking {
         model.active = b
         assertTrue(model.keepWatched(a, show, listOf(1 to 1, 1 to 2), true))

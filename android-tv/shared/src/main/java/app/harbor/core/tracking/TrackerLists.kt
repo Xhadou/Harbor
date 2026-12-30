@@ -312,10 +312,11 @@ class TrackerLists(
         if (ask(Tracker.AniList, "POST", "", body).path("data", "DeleteMediaListEntry", "deleted").bool != true) throw Unreachable()
     }
 
-    /** Trakt asked as this profile, signed in where it is, for [app.harbor.core.titles.TraktComments]. */
+    /** Trakt asked as this profile, signed in where it is (what is only read takes no sign-in), for [app.harbor.core.titles.TraktComments]. */
     val traktSend: TraktSend = { method, path, body ->
         try {
-            calls.reply(profile, Tracker.Trakt, method, path, json = body?.let(Parser::parseToJsonElement)).let { HttpReply(it.status, it.body) }
+            val r = if (method == "GET") calls.traktReading(profile, path) else calls.reply(profile, Tracker.Trakt, method, path, json = body?.let(Parser::parseToJsonElement))
+            HttpReply(r.status, r.body)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

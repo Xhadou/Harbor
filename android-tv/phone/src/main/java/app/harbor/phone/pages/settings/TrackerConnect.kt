@@ -423,7 +423,7 @@ private fun Whose(model: TrackersModel, key: String, title: String) {
 
 @Composable
 private fun Part(content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp), content = content)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), content = content)
 
 @Composable
 private fun Card(content: @Composable ColumnScope.() -> Unit) =

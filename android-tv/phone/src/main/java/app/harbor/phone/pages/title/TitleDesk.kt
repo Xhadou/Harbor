@@ -59,6 +59,8 @@ open class TitleDesk {
     open fun scores(state: TitleState): List<TitleScore> = emptyList()
     open suspend fun episodePage(title: Meta, video: Video): EpisodeExtra? = null
     open fun comments(scope: CoroutineScope, title: Meta, episode: Video?): CommentsModel? = null
+    /** AniList's threads on an anime, Letterboxd's reviews of a film. */
+    open suspend fun talkElsewhere(scope: CoroutineScope, title: Meta): List<ElsewhereTalk> = emptyList()
     open fun reviews(scope: CoroutineScope, title: Meta, video: Video): ReviewsModel? = null
 
     open fun person(scope: CoroutineScope, id: Int): PersonModel? = null
