@@ -28,6 +28,9 @@ internal fun findItem(items: List<LibItem>, type: String, ids: List<String>): Li
 /** An anime entry numbers its own episodes, so another catalog's season and episode say nothing about it. */
 private fun sharesNumbers(id: String) = id.startsWith("tt") || id.startsWith("tmdb:")
 
+/** Whether Stremio's library may hold a title by this id: anime entries and local titles are the profile's alone. */
+internal fun inCloud(id: String) = sharesNumbers(id)
+
 /** Whether the place an item holds is in this video: a film has one, an episode goes by its id or its number. */
 fun holdsPlaceIn(item: LibItem, title: String, videoId: String): Boolean {
     if (item.type == "movie") return true

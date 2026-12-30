@@ -146,7 +146,7 @@ data class Meta(
     val trailerStreams: List<TrailerStream> = emptyList(),
     /** The cast by name, as Cinemeta lists it: what the page shows when TMDB can't be asked. */
     val cast: List<String> = emptyList(),
-    /** The day it came out, as its page says. */
+    /** The day it came or comes out ("2026-12-30" or a full instant), where its list says. */
     val released: String? = null,
     /** The video a title without a list of them is played as (behaviorHints.defaultVideoId). */
     val defaultVideo: String? = null,
@@ -508,7 +508,7 @@ object Stremio {
         val obj = Parser.parseToJsonElement(text).jsonObject
         val error = obj["error"]
         if (error != null && error !is JsonNull) {
-            throw IllegalStateException(error.jsonObject["message"]?.jsonPrimitive?.contentOrNull ?: "Request failed")
+            throw StremioRefused(((error as? JsonObject)?.get("message") as? JsonPrimitive)?.contentOrNull.orEmpty())
         }
         obj["result"] ?: JsonNull
     }

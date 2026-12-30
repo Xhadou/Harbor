@@ -43,22 +43,26 @@ import app.harbor.phone.look.*
 import app.harbor.phone.pages.BarAct
 import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.BarSize
+import app.harbor.phone.pages.CardPlaces
 import app.harbor.phone.pages.Harbor
 import app.harbor.phone.pages.LocalMe
+import app.harbor.phone.pages.LocalStep
 import app.harbor.phone.pages.MainTabs
 import app.harbor.phone.pages.Me
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.PhoneBar
+import app.harbor.phone.pages.Steps
 import app.harbor.phone.sources.LocalSources
 import app.harbor.tv.Meta
 import app.harbor.tv.TvProfile
 import java.io.File
 
-/** The look without an account: `adb shell am start -n app.harbor.phone/.GalleryActivity --es page hero`, or title, rows, controls, tabs, sources (MadeSources); `--es lang ar`. */
+/** The look without an account: `adb shell am start -n app.harbor.phone/.GalleryActivity --es page hero`, or title, rows, controls, tabs, grows (cards that open a page), sources (MadeSources); `--es lang ar`. */
 class GalleryActivity : HarborActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
+        pace = intent.getFloatExtra("pace", 1f)
         Words.language = intent.getStringExtra("lang") ?: "en"
         Words.source = assets.folder("Strings")
         val page = intent.getStringExtra("page") ?: "hero"
@@ -70,8 +74,19 @@ class GalleryActivity : HarborActivity() {
             val center = remember { sources?.center(lifecycleScope) }
             LaunchedEffect(Unit) { way.sources = sources?.request(made.titles[0]) }
             CompositionLocalProvider(LocalSources provides center, LocalMe provides Me(TvProfile("a", "Mira", null, "#7a5cd6", true)) {}, LocalCardDesk provides desk) {
-                Harbor(way) { if (page == "tabs" || sources != null) MainTabs() else Gallery(page, made) }
+                Harbor(way) { if (page == "tabs" || sources != null) MainTabs() else if (page == "grows") Grown(way, made) else Gallery(page, made) }
             }
+        }
+    }
+}
+
+@Composable
+private fun Grown(way: Way, made: Made) {
+    val places = remember { CardPlaces() }
+    val steps = way.way(PhoneTab.Home)
+    CompositionLocalProvider(LocalGrows provides places) {
+        Steps(steps, places, true, { way.back() }) { step ->
+            CompositionLocalProvider(LocalStep provides step, LocalInFront provides (step?.id == steps.lastOrNull()?.id)) { Gallery(if (step == null) "hero" else "title", made) }
         }
     }
 }

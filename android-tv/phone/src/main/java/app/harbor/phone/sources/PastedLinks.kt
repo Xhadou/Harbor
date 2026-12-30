@@ -13,6 +13,9 @@ import app.harbor.core.streams.AddonStream
 import app.harbor.core.streams.ParsedStream
 import app.harbor.core.streams.StreamParser
 import app.harbor.phone.base.SourcesRequest
+import app.harbor.phone.pages.search.LinkDesk
+import app.harbor.phone.pages.search.LinkDesk.Phase
+import app.harbor.phone.pages.search.LinkMatch
 import app.harbor.tv.Meta
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -22,28 +25,19 @@ import kotlinx.coroutines.launch
  * A link pasted into the search field: what it is, and playing it (magnet-card.tsx, url-card.tsx). A torrent goes
  * to a debrid service, which finds the file itself.
  */
-class PastedLinks(private val center: SourceCenter) {
-    sealed interface Phase {
-        data object Idle : Phase
-        data object Starting : Phase
-        data class Failed(val words: String) : Phase
-    }
-
-    /** The title a torrent's name was read as. */
-    data class Match(val title: Meta, val season: Int? = null, val episode: Int? = null, val episodeName: String? = null)
-
-    var link by mutableStateOf<PastedLink?>(null)
+class PastedLinks(private val center: SourceCenter) : LinkDesk {
+    override var link by mutableStateOf<PastedLink?>(null)
         private set
-    var phase by mutableStateOf<Phase>(Phase.Idle)
+    override var phase by mutableStateOf<Phase>(Phase.Idle)
         private set
-    var match by mutableStateOf<Match?>(null)
+    override var match by mutableStateOf<LinkMatch?>(null)
         private set
     private var naming: Job? = null
     private var starting: Job? = null
     private val names = MagnetSearch<Meta>({ center.host.search("movie", it) }, { center.host.search("series", it) }, { it.name }, { it.releaseInfo })
 
     /** The field's words, at every change. */
-    fun typed(text: String) {
+    override fun typed(text: String) {
         val new = PastedLink.of(text)
         if (new == link) return
         naming?.cancel(); starting?.cancel()
@@ -52,7 +46,7 @@ class PastedLinks(private val center: SourceCenter) {
         naming = center.scope.launch {
             delay(150)
             val hit = names.title(m) ?: return@launch
-            match = Match(hit.meta, hit.season, hit.episode)
+            match = LinkMatch(hit.meta, hit.season, hit.episode)
             val s = hit.season ?: return@launch
             val e = hit.episode ?: return@launch
             val name = center.meta(hit.meta)?.videos?.firstOrNull { it.season == s && it.episode == e }?.let { it.title ?: it.name }
@@ -60,9 +54,9 @@ class PastedLinks(private val center: SourceCenter) {
         }
     }
 
-    fun cancel() { starting?.cancel(); phase = Phase.Idle }
+    override fun cancel() { starting?.cancel(); phase = Phase.Idle }
 
-    fun play() {
+    override fun play() {
         when (val l = link) {
             is PastedLink.Video -> {
                 val file = PastedLink.fileName(l.address)
@@ -75,7 +69,7 @@ class PastedLinks(private val center: SourceCenter) {
     }
 
     /** One file of the torrent, where somebody lists them. */
-    fun play(file: TorrentSource.File) { (link as? PastedLink.Magnet)?.link?.let { play(it, file) } }
+    override fun play(file: TorrentSource.File) { (link as? PastedLink.Magnet)?.link?.let { play(it, file) } }
 
     private fun play(m: MagnetLink, file: TorrentSource.File?) {
         if (phase == Phase.Starting) return

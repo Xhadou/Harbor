@@ -1,0 +1,194 @@
+package app.harbor.tv
+
+import android.app.Application
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.job
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.net.ServerSocket
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+
+/**
+ * Whose place counts, and what is told to whom, by the settings as they are at that moment. Every
+ * address the model asks for ends at a server here that notes it and never answers.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class AppModelWatchingTest {
+    private class Settings(var doc: JsonObject) : ProfileSettingsStore {
+        override fun read(syncId: String): JsonObject = doc
+        override suspend fun write(syncId: String, changes: Map<String, JsonElement?>): Boolean = true
+    }
+
+    private val main = StandardTestDispatcher()
+    private val prefs = FakePrefs()
+    private val silent = ServerSocket(0)
+    private val lines = java.util.concurrent.CopyOnWriteArrayList<java.net.Socket>()
+    private val asked = LinkedBlockingQueue<String>()
+    private val before = PROXY.associateWith { System.getProperty(it) }
+    private val settings = Settings(together())
+    private val roster = parseRoster(Parser.parseToJsonElement(
+        """{"profiles":[{"syncId":"m","name":"M","isPrimary":true},{"syncId":"s","name":"S","shareStremioWith":"m"}]}""",
+    ))
+
+    @Before fun begin() {
+        Dispatchers.setMain(main)
+        System.setProperty(PROXY[0], "127.0.0.1")
+        System.setProperty(PROXY[1], silent.localPort.toString())
+        thread(isDaemon = true) {
+            runCatching { while (true) silent.accept().let { s -> lines += s; thread(isDaemon = true) { runCatching { asked += s.getInputStream().bufferedReader().readLine() } } } }
+        }
+    }
+
+    private lateinit var model: AppModel
+
+    private fun open(stremio: Boolean = true) {
+        if (stremio) prefs.map["authKey"] = "key"
+        model = AppModel(Application(), FakeHost(prefs = prefs))
+        model.profiles = roster
+        model.profileSettings = settings
+    }
+
+    @After fun end() {
+        val job = model.viewModelScope.coroutineContext.job
+        job.cancel()
+        silent.close()
+        // What was still on its way ends before the main thread is taken away.
+        val until = System.nanoTime() + 10_000_000_000
+        do { lines.forEach { it.close() }; main.scheduler.runCurrent(); Thread.sleep(20) } while (!job.isCompleted && System.nanoTime() < until)
+        Thread.sleep(100)
+        Dispatchers.resetMain()
+        before.forEach { (k, v) -> if (v == null) System.clearProperty(k) else System.setProperty(k, v) }
+    }
+
+    /** One library for both, and nothing kept apart. */
+    private fun together(vararg more: Pair<String, JsonElement>) =
+        JsonObject(mapOf("_libraryPerProfileV1" to JsonPrimitive(true), "libraryPerProfile" to JsonPrimitive(false)) + more)
+
+    private fun play(id: String, type: String = "movie", video: String = id) = Screen.Play("https://x/a.mp4", "A", type, id, "A", null, video)
+    private val hour = 3_600_000L
+
+    // ---- whose place it is
+
+    @Test fun keepingApartCountsFromTheMomentItIsSet() {
+        open()
+        model.enter(roster[1])
+        model.saveProgress(play("tt1"), hour / 2, hour)
+        assertTrue("in the shared library", model.continueWatching.isEmpty())
+        // Another device set it, or a change here didn't save.
+        settings.doc = together("cwPerProfile" to JsonPrimitive(true))
+        model.saveProgress(play("tt1"), hour / 2, hour)
+        assertEquals("the profile's own", listOf("tt1"), model.continueWatching.map { it._id })
+    }
+
+    @Test fun theProfileBeforeSaysNothingAboutThisOne() {
+        open()
+        settings.doc = JsonObject(emptyMap())
+        model.enter(roster[0])
+        // Shares the login and keeps to itself; its Home isn't loaded yet.
+        model.enter(roster[1])
+        model.saveProgress(play("tt1"), hour / 2, hour)
+        assertEquals(listOf("tt1"), model.continueWatching.map { it._id })
+    }
+
+    // ---- the place to the second
+
+    private fun elsewhere(id: String, video: String, type: String, at: Long) =
+        LibItem(id, "A", type, _mtime = isoOf(System.currentTimeMillis() + 60_000), state = LibState(timeOffset = at, duration = hour, video_id = video), from = "trakt")
+
+    @Test fun ourOwnPlaceComesBeforeATrackersShareOfAGuess() {
+        open(stremio = false)
+        model.active = roster[0]
+        model.saveProgress(play("tt1"), 1_234_567, hour)
+        model.continueWatching = listOf(elsewhere("tt1", "tt1", "movie", 2_000_000))
+        assertEquals(1_234_567, model.placeIn(play("tt1")))
+        assertEquals(1_234_567L, model.libraryItem("movie", "tt1")?.state?.timeOffset)
+    }
+
+    @Test fun eachEpisodeHasThePlaceItWasLeftAt() {
+        open(stremio = false)
+        model.active = roster[0]
+        model.saveProgress(play("tt2", "series", "tt2:1:3"), 1_234_567, hour)
+        model.continueWatching = listOf(elsewhere("tt2", "tt2:1:4", "series", 600_000))
+        assertEquals("left here", 1_234_567, model.placeIn(play("tt2", "series", "tt2:1:3")))
+        assertEquals("left there", 600_000, model.placeIn(play("tt2", "series", "tt2:1:4")))
+        assertEquals("the show goes on with the later one", "tt2:1:4", model.libraryItem("series", "tt2")?.state?.video_id)
+    }
+
+    @Test fun aPlaceSeenToItsEndGivesWay() {
+        open(stremio = false)
+        model.active = roster[0]
+        model.saveProgress(play("tt1"), hour * 95 / 100, hour)
+        model.continueWatching = listOf(elsewhere("tt1", "tt1", "movie", 600_000))
+        assertEquals(600_000, model.placeIn(play("tt1")))
+    }
+
+    // ---- told elsewhere
+
+    private fun signedIn(key: String, value: String) {
+        prefs.map["signins.v2"] = buildJsonObject { putJsonObject("m") { putJsonObject(key) { put("t", 1); put("v", value) } } }.toString()
+    }
+
+    @Test fun aSlowTrackerDoesNotHoldUpTheProfilesOwnRemoval() {
+        signedIn(Tracker.Trakt.key, MacSession.encode(Tracker.Trakt, TrackerSession("a", "r", System.currentTimeMillis() + 30 * 86_400_000L)))
+        open()
+        settings.doc = together("cwSources" to Parser.parseToJsonElement("""{"trakt":true}""").jsonObject, "cwClearProviderProgress" to JsonPrimitive(true))
+        model.active = roster[0]
+        val card = elsewhere("tt2", "tt2:1:4", "series", 0).copy(upNext = true)
+        model.keptPlaces["m" to "trakt"] = listOf(TrackerPlace(card, Tracker.Trakt, "77"))
+        model.removeFromContinue(card)
+        main.scheduler.runCurrent()
+        assertNotNull("taken off here", prefs.map["continueGone.m"])
+        assertTrue("and the tracker is told beside it", asks("api.trakt.tv"))
+    }
+
+    @Test fun aMarkMadeByHandIsSentWhateverPlaybackSends() {
+        signedIn(PublicMetaDb.KEY, """{"apiKey":"k","validatedAt":1}""")
+        open()
+        settings.doc = together("publicmetadbScrobbleEnabled" to JsonPrimitive(false))
+        model.active = roster[0]
+        assertNull("nothing while playing", model.placeKeeper(play("tmdb:movie:5")))
+        model.setWatched("movie", "tmdb:movie:5", "A", null, null, null, true)
+        assertTrue(asks("publicmetadb.com"))
+    }
+
+    /** Whether `host` was asked within a few seconds. */
+    private fun asks(host: String): Boolean {
+        val until = System.nanoTime() + 4_000_000_000
+        while (true) {
+            val line = asked.poll(until - System.nanoTime(), TimeUnit.NANOSECONDS) ?: return false
+            if (host in line) return true
+        }
+    }
+
+    // ---- the card's picture
+
+    @Test fun aCardForTheNextEpisodeShowsItsStill() {
+        open()
+        model.active = roster[0]
+        val card = LibItem("tt2", type = "series", still = "s", upNext = true)
+        assertEquals("s", model.continuePicture(card))
+        assertNull("one not out yet has none", model.continuePicture(card.copy(airs = "2099-01-01T00:00:00.000Z")))
+        assertNull(model.continuePicture(card.copy(upNext = false)))
+    }
+
+    private companion object { val PROXY = listOf("https.proxyHost", "https.proxyPort") }
+}

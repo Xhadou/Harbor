@@ -20,6 +20,7 @@ import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.base.Way
 import app.harbor.phone.player.OpenFailure
 import app.harbor.phone.player.PlaybackRequest
+import app.harbor.phone.pages.search.LinkDesk
 import app.harbor.phone.sources.PastedLinks
 import app.harbor.phone.sources.SourceCenter
 import app.harbor.phone.sources.SourceDesk
@@ -356,11 +357,11 @@ class SourcesTest {
         until { l.match != null }
         assertEquals("tt1", l.match?.title?.id)
         l.play()
-        until { l.phase is PastedLinks.Phase.Failed }
-        assertEquals("Add a debrid provider in Settings first.", (l.phase as PastedLinks.Phase.Failed).words)
+        until { l.phase is LinkDesk.Phase.Failed }
+        assertEquals("Add a debrid provider in Settings first.", (l.phase as LinkDesk.Phase.Failed).words)
         l.typed("dune")
         assertNull(l.link)
         assertNull(l.match)
-        assertEquals(PastedLinks.Phase.Idle, l.phase)
+        assertEquals(LinkDesk.Phase.Idle, l.phase)
     }
 }

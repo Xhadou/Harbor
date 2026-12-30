@@ -173,8 +173,12 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     val hasStremio: Boolean get() = activeKey != null
     /** True when that login came from the vault, so this TV has nothing of its own to sign out of. */
     var vaultLogin by mutableStateOf(false)
-    /** The active profile shares a Stremio library and keeps its own Continue Watching apart from it. */
-    private var privateWatching = false
+    /**
+     * The active profile keeps its places to itself: apart from the Stremio login it shares, or without
+     * one. Asked each time: the settings it hangs on change here and on other devices.
+     */
+    private val privateWatching: Boolean
+        get() = active?.let { activeKey == null || watchesApart(it, profiles, settingsOf(it.syncId)) } == true
 
     // Who's watching comes first on every launch; without a Harbor account there is only its sign-in.
     val stack = mutableStateListOf<Screen>(if (harbor.signedIn && !harbor.ended) Screen.Who else Screen.HarborLogin)
@@ -232,6 +236,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** The profile that is on has places locked. The PIN that opened the profile doesn't open them:
      *  a grown-up types it and hands over the remote. Without a PIN there is nothing to lock with. */
     private val locked: Boolean get() = active?.let { it.lockedTabs.isNotEmpty() && pins.has(it.syncId) && unlockedFor != it.syncId } == true
+
+    /** For a way into Settings other than the sidebar's: whether the PIN is still to be asked, and that it was given. */
+    val settingsLocked: Boolean get() = locked
+    fun unlockSettings() { unlockedFor = active?.syncId }
 
     /** Whether the sidebar offers the place. */
     fun shown(p: Place): Boolean = !(locked && p.lockKey in active?.lockedTabs.orEmpty())
@@ -464,7 +472,11 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (addonShelf()?.id != from.id) return
         if (read != null) {
             addonDesk.took(from, read)
-            useAddons(from, read)
+            val turn = ++addonsTurn
+            val used = addonDesk.inUse(from, read)
+            val parsed = withContext(Dispatchers.Default) { used.mapNotNull(Stremio::addonOf) }
+            // A change made meanwhile, or another profile, has put its own list in use.
+            if (turn == addonsTurn && addonShelf()?.id == from.id) takeAddons(from.id, parsed)
         } else {
             // Those on this device alone don't need the account to answer.
             if (addonsOf == null) addons = addonDesk.inUse(from, null).mapNotNull(Stremio::addonOf)
@@ -473,11 +485,15 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     /** `list` is what the profile's shelf holds: used without what is switched off here, and with what is on this device alone. */
-    private fun useAddons(from: AddonShelf, list: List<kotlinx.serialization.json.JsonObject>) =
+    private fun useAddons(from: AddonShelf, list: List<kotlinx.serialization.json.JsonObject>) {
+        addonsTurn++
         takeAddons(from.id, addonDesk.inUse(from, list).mapNotNull(Stremio::addonOf))
+    }
+    private var addonsTurn = 0
 
     /** Another profile, or another login: the last one's addons and their rows are not this one's. */
     private fun forgetAddons() {
+        addonsTurn++
         addons = emptyList()
         addonsOf = null
         addonsLate = false
@@ -957,6 +973,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val into = sourceOf(p)
         viewModelScope.launch {
             val user = Stremio.user(key) ?: return@launch
+            // Signed out while Stremio was asked.
+            if (authKey != key) return@launch
             val sealed = runCatching { vault.adoptStremio(into, key, user) }.getOrDefault(false)
             if (sealed && active?.syncId == p.syncId) vaultLogin = true
         }
@@ -1092,7 +1110,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                     loadHome()
                     if (kept && into != null) loginPassedOn(into, login.authKey, overNewer = false)
                 }
-                .onFailure { error = it.message ?: "Could not sign in" }
+                .onFailure { error = stremioProblem(it) }
             busy = false
         }
     }
@@ -1300,8 +1318,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun loadHome() {
         val key = activeKey
         if (key == null && active == null) return
-        val shelf = shelfFor(active)
-        privateWatching = shelf?.privateWatching == true
         catchUpPlaces()
         // The profile was signed in to another Stremio account, here or on another device.
         if (addonsOf != null && addonsOf != addonShelf()?.id) { forgetAddons(); load(place) }
@@ -1534,7 +1550,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         }
     }
 
-    val trackers by lazy { Trackers(prefs, version, { primarySyncId }) { profile -> sendSignins(profile) } }
+    val trackers by lazy { Trackers(prefs, version, { primarySyncId }, kept = if (host.keepsEverySignin) signinItems else usedSignins) { profile -> sendSignins(profile) } }
 
     private val primarySyncId get() = profiles.firstOrNull { it.isPrimary }?.syncId
 
@@ -1633,7 +1649,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            return e.message ?: tr("That Stremio sign-in did not go through. Try again.")
+            return stremioProblem(e)
         }
         return keepStremio(p, login.authKey, login.user)
     }
@@ -1643,9 +1659,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     private suspend fun keepStremio(p: TvProfile, key: String, known: kotlinx.serialization.json.JsonObject?): String? {
         val user = known ?: Stremio.user(key) ?: return tr("That Stremio sign-in did not go through. Try again.")
-        if (vault.status() == VaultStatus.Locked) return tr("This device needs your key")
         val had = vault.stremioKey(sourceOf(p)) != null
-        if (!quietly { vault.writeStremio(p.syncId, key, user) }) return tr("Couldn't reach Harbor. Check your connection and try again.")
+        vaultProblem { vault.writeStremio(p.syncId, key, user) }?.let { return it }
         // Signed in: now it stops using another profile's login.
         val now = profiles.firstOrNull { it.syncId == p.syncId } ?: p
         if (now.shareWith != null) shareStremio(now, null)?.let { return it }
@@ -1655,12 +1670,22 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return null
     }
 
-    /** Takes `p`'s own Stremio login out of its vault, on every device; whoever shares it is without one too. Null once it is out. */
+    /** Takes `p`'s own Stremio login out of its vault, on every device, and the one typed here where it is that login; whoever shares it is without one too. Null once it is out. */
     suspend fun signOutStremio(p: TvProfile): String? {
-        val key = vault.stremioKey(p.syncId) ?: return null
-        if (!quietly { vault.clearStremio(p.syncId, key) }) return tr("Couldn't reach Harbor. Check your connection and try again.")
+        if (vault.status() == VaultStatus.Locked) return tr("This device needs your key")
+        val key = vault.stremioKey(p.syncId)
+        if (key != null) vaultProblem { vault.clearStremio(p.syncId, key) }?.let { return it }
+        val typed = authKey
+        val goes = typedLoginGoes(typed, key, p.syncId, sourceOf(p), primaryLogin)
+        if (key == null && !goes) return null
+        val inUse = active?.let(::sourceOf) == p.syncId || (goes && activeKey == typed)
+        if (goes) {
+            authKey = null
+            prefs.edit().remove(DeviceOwner.STREMIO).apply()
+            if (activeKey == typed) activeKey = null
+        }
         prefs.edit().putBoolean(NO_STREMIO + p.syncId, true).apply()
-        if (active?.let(::sourceOf) == p.syncId) refreshLogin()
+        if (inUse) refreshLogin()
         return null
     }
 
@@ -2185,7 +2210,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     private fun settingsOf(syncId: String): kotlinx.serialization.json.JsonObject =
-        settingsDesk.over(syncId, profileSettings.read(syncId) ?: primarySyncId?.let { profileSettings.read(it) } ?: tvDefaults)
+        settingsDesk.over(syncId, vault.withServices(syncId, primarySyncId, profileSettings.read(syncId) ?: primarySyncId?.let { profileSettings.read(it) } ?: tvDefaults))
 
     /** This TV's language by the Mac's names, then English: what a profile starts with here. */
     private fun tvLanguages(): List<String> =
@@ -2211,7 +2236,11 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private val settingsWriter by lazy { SettingsWriter(vault, { profileSettings }, deviceSettings, tvSettings) }
     private val settingsDesk = SettingsDesk(viewModelScope) { profile, changes ->
         val saved = settingsWriter.write(changes, profile, profiles)
-        if (!saved && active?.syncId == profile) settingsNote = tr("Couldn't save the change. Try again.")
+        if (!saved && active?.syncId == profile) {
+            settingsNote = tr("Couldn't save the change. Try again.")
+            // Dispatched, so it runs once the desk has let go of the change.
+            viewModelScope.launch(Dispatchers.Main) { followUnsaved(changes.keys) }
+        }
     }
 
     /** Every setting the phone's pages show, of the profile that is on. */
@@ -2296,6 +2325,11 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         }
     }
 
+    /** A change that wasn't saved: what holds again decides whose places and titles these are. */
+    private suspend fun followUnsaved(changed: Set<String>) {
+        if (changed.any { it in CONTINUE_FIELDS }) { followContinue(); refreshSaved(); refreshWatched() }
+    }
+
     /** Saves synced settings (the Mac's field names) to the profile in use, letting go of this TV's own choice for each. */
     fun setSetting(vararg changes: Pair<String, kotlinx.serialization.json.JsonElement?>) {
         settingsNote = null
@@ -2304,6 +2338,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         viewModelScope.launch {
             launch { followSettings(changes.map { it.first }.toSet()) }
             if (!saveSetting(profileSettings, tvSettings, owner, changes.toMap(), sharers)) settingsNote = "Couldn't save that. Check the connection, then try again."
+            if (settingsNote != null) followUnsaved(changes.map { it.first }.toSet())
         }
     }
 
@@ -2686,7 +2721,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val p = active
         val settings = macSettings()
         val rules = ContinueRules.of(settings, apart = settingOn("cwPerProfile", false))
-        val elsewhere = if (kid || p == null) emptyList() else trackerPlaces(p, rules)
+        val theirs = if (kid || p == null) emptyList() else trackerPlaces(p, rules)
         val apart = privateWatching
         val from = library
         val shown = continueWatching
@@ -2697,8 +2732,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             val now = System.currentTimeMillis()
             val pointOf = pointsOf(settings)
             val shelf = shelfFor(p)
-            fun offCloud(id: String) = apart || (!id.startsWith("tt") && !id.startsWith("tmdb:"))
-            fun going(i: LibItem) = if (offCloud(i._id)) i.type == "movie" || !episodeDoneWith(i.state?.timeOffset ?: 0, i.state?.duration ?: 0, pointOf(i._id)) else i.inProgress(pointOf(i._id))
+            fun offCloud(id: String) = apart || !inCloud(id)
+            fun going(i: LibItem) = stillGoing(i, inCloud = !offCloud(i._id), pointOf(i._id))
             val waiting = if (apart && p != null) unsent.entries.filter { it.key.first == p.syncId }.map { it.value } else emptyList()
             val own = p?.let { withPlaces(vault.privateContinue(it.syncId, finished = ahead, point = pointOf), waiting, ahead, pointOf) }.orEmpty().filter { offCloud(it._id) }
             val cloud = if (apart) emptyList() else from.filter { i ->
@@ -2708,7 +2743,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             val places = if (apart) waiting + p?.let { vault.privatePlaces(it.syncId) }.orEmpty() else from
             val here = oneOfEach((cloud + own).sortedByDescending { it.mtimeMs }.distinctBy { it._id }, places) { imdbOf(it) ?: it }
                 .filter { rules.library || (rules.downloads && downloaded(it._id)) }
-            val all = if (elsewhere.isEmpty()) here else TrackerPlaces.merged(here, elsewhere, TrackerDismissals(prefs, p!!.syncId).all) { !going(it) }
+            val all = if (theirs.isEmpty()) here else TrackerPlaces.merged(here, theirs, TrackerDismissals(prefs, p!!.syncId).all) { !going(it) }
             val marks by lazy { p?.let { vault.watchedMarks(it.syncId) } ?: WatchedMarks(emptySet(), emptySet(), emptySet()) }
             val late = ArrayList<LibItem>()
             val until = now + PAGES_WAIT_MS
@@ -2738,8 +2773,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return continueWatching.filter { it.anime == (kind == ContinueKind.Anime) }
     }
 
-    /** The episode's own picture for a card, where the profile prefers it (cwPreferEpisodeStill). One not out yet has none. */
-    fun continuePicture(item: LibItem): String? = item.still?.takeIf { item.airs == null && settingOn("cwPreferEpisodeStill", false) }
+    /** The episode's own picture for a card: the next episode's always, another's where the profile prefers it (cwPreferEpisodeStill). One not out yet has none. */
+    fun continuePicture(item: LibItem): String? = item.still?.takeIf { item.airs == null && (item.upNext || settingOn("cwPreferEpisodeStill", false)) }
 
     /** False for an episode that isn't out yet, where the profile waits for it (cwPlayUnreleased). */
     fun mayPlay(item: LibItem): Boolean {
@@ -2754,33 +2789,27 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         PublicMetaDb(trackers, prefs, oneSeason = { show -> tmdbKey()?.let { Tmdb.oneSeason(it, show) } })
     }
 
-    /** What each tracker last said, by profile and tracker: it stands in while one can't be asked. */
-    private val keptPlaces = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, List<TrackerPlace>>()
+    /** What each tracker last said, by profile and tracker ([PlacesElsewhere]). */
+    internal val keptPlaces = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, List<TrackerPlace>>()
 
     /** When each was last asked: the row is put together after every save, and the trackers needn't hear of each. */
     private val placesAskedAt = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, Long>()
-    private var askingPlaces: kotlinx.coroutines.Job? = null
-
-    /** What is known of the profile's places elsewhere. What is due is asked for beside it, so a slow tracker never holds the row up. */
-    private fun trackerPlaces(p: TvProfile, rules: ContinueRules): List<TrackerPlace> {
-        val wanted = rules.trackers.map { it.name.lowercase() to it } + if (rules.publicMeta && publicMeta.session(p.syncId) != null) listOf(TrackerPlace.PUBLIC_META to null) else emptyList()
-        val now = System.currentTimeMillis()
-        val due = wanted.filter { (name, _) -> now - (placesAskedAt[p.syncId to name] ?: 0L) >= PLACES_LAST_MS }
-        if (due.isNotEmpty() && askingPlaces?.isActive != true) askingPlaces = viewModelScope.launch {
-            var changed = false
-            for ((name, t) in due) {
-                val key = p.syncId to name
-                placesAskedAt[key] = now
-                // Not answered: what it last said stands in.
-                val found = withContext(Dispatchers.Default) {
-                    if (t != null) trackers.places(p.syncId, t)
-                    else try { publicMetaPlaces(publicMeta.places(p.syncId)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
-                } ?: continue
-                if (keptPlaces.put(key, found).orEmpty() != found) changed = true
+    private val elsewhere = PlacesElsewhere(
+        viewModelScope, keptPlaces, placesAskedAt,
+        ask = { profile, name ->
+            withContext(Dispatchers.Default) {
+                val t = Tracker.entries.firstOrNull { it.name.lowercase() == name }
+                if (t != null) trackers.places(profile, t)
+                else try { publicMetaPlaces(publicMeta.places(profile)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
             }
-            if (changed && active?.syncId == p.syncId) followContinue()
-        }
-        return wanted.flatMap { (name, _) -> keptPlaces[p.syncId to name].orEmpty() }
+        },
+        news = { profile -> if (active?.syncId == profile) followContinue() },
+    )
+
+    /** What is known of the profile's places elsewhere. */
+    private fun trackerPlaces(p: TvProfile, rules: ContinueRules): List<TrackerPlace> {
+        val site = rules.publicMeta && publicMeta.session(p.syncId) != null
+        return elsewhere.of(p.syncId, rules.trackers.map { it.name.lowercase() } + if (site) listOf(TrackerPlace.PUBLIC_META) else emptyList())
     }
 
     /** PublicMetaDB's places under the ids titles go by here, where TMDB can tell. */
@@ -2796,16 +2825,18 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return TrackerPlaces.publicMeta(found) { names[it] ?: imdbOf(it) }
     }
 
-    /** The trackers' part of taking a title off the row: its places stay away, and are forgotten there too where the profile wants that. */
-    private suspend fun forgetAtTrackers(p: TvProfile, item: LibItem, rules: ContinueRules) {
+    /**
+     * The trackers' part of taking a title off the row: its places stay away, and are forgotten there too
+     * where the profile wants that. Nothing waits for a tracker to answer.
+     */
+    @OptIn(DelicateCoroutinesApi::class)
+    private fun forgetAtTrackers(p: TvProfile, item: LibItem, rules: ContinueRules) {
         if (rules.trackers.isEmpty() && !rules.publicMeta) return
         val held = keptPlaces.entries.filter { it.key.first == p.syncId }.flatMap { it.value }.filter { it.item._id == item._id || item._id in it.alternates }
         TrackerDismissals(prefs, p.syncId).add(listOf(item._id) + held.flatMap { listOf(it.item._id) + it.alternates }, System.currentTimeMillis())
-        if (!rules.clearsTrackers) return
-        for (h in held) {
-            if (h.tracker != null) trackers.forget(p.syncId, h) else h.place?.let { publicMeta.dismiss(p.syncId, it) }
-            keptPlaces.entries.filter { it.key.first == p.syncId }.forEach { e -> keptPlaces[e.key] = e.value - h }
-        }
+        if (!rules.clearsTrackers || held.isEmpty()) return
+        keptPlaces.entries.filter { it.key.first == p.syncId }.forEach { e -> keptPlaces[e.key] = e.value - held.toSet() }
+        GlobalScope.launch { for (h in held) if (h.tracker != null) trackers.forget(p.syncId, h) else h.place?.let { publicMeta.dismiss(p.syncId, it) } }
     }
 
     /** Tells PublicMetaDB how far this playback is, when the profile is connected there and has that on; null otherwise. */
@@ -2969,7 +3000,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val owner = trackOwner
         val cloud = !apart && id.startsWith("tt") && key != null
         val rules = ContinueRules.of(macSettings(), apart = settingOn("cwPerProfile", false))
-        if (profile != null && publicMeta.session(profile.syncId) != null && settingOn("publicmetadbScrobbleEnabled", true)) {
+        // Made by hand, a mark is told whenever the profile is connected; the switch is about playback.
+        if (profile != null && publicMeta.session(profile.syncId) != null) {
             val tt = open?.imdb_id
             @OptIn(DelicateCoroutinesApi::class)
             GlobalScope.launch { publicMeta.mark(profile.syncId, id, type, tt, if (episodic) listOf(season!! to episode!!) else emptyList(), on) }
@@ -3006,10 +3038,29 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** Where playback resumes from: the profile's own progress when it keeps it apart. */
     fun libraryItem(type: String, vararg ids: String?): LibItem? {
         val known = ids.filterNotNull().distinct()
-        // A tracker's place is on the row only where it is newer than the one here.
-        findItem(continueWatching.filter { it.from != null && !it.upNext && it.airs == null }, type, known)?.let { return it }
-        return (if (privateWatching) null else findItem(library, type, known)) ?: findItem(continueWatching.filterNot { it.upNext || it.airs != null }, type, known)
+        val own = ownPlace(type, known)
+        // A tracker's place is on the row only where it is newer; in the same video ours is still the one to the second.
+        val there = trackerPlace(type, known) ?: return own
+        return own?.takeIf { goesOn(it) && holdsPlaceIn(it, there._id, there.state?.video_id ?: there._id) } ?: there
     }
+
+    private fun trackerPlace(type: String, known: List<String>): LibItem? =
+        findItem(continueWatching.filter { it.from != null && !it.upNext && it.airs == null }, type, known)
+
+    /** Where this profile left a title here or on another Harbor. A tracker knows only a share, of a length that is guessed. */
+    private fun ownPlace(type: String, known: List<String>): LibItem? {
+        val apart = privateWatching
+        (if (apart) null else findItem(library, type, known))?.let { return it }
+        findItem(continueWatching.filter { it.from == null && !it.upNext && it.airs == null }, type, known)?.let { return it }
+        // Off the row for a tracker's newer one, it is still where it was kept.
+        val p = active?.syncId ?: return null
+        if (trackerPlace(type, known) == null) return null
+        val kept = unsent.entries.filter { it.key.first == p }.map { it.value } + vault.privateContinue(p) { watchedPoint(it) }
+        return findItem(kept.filter { apart || !inCloud(it._id) }, type, known)
+    }
+
+    private fun goesOn(i: LibItem): Boolean =
+        (i.state?.timeOffset ?: 0) > 0 && !positionFinished(i.state?.timeOffset ?: 0, i.state?.duration ?: 0, watchedPoint(i._id))
 
     /** Where the profile last was in a title, finished or not: past the end of Continue Watching too. */
     fun lastPlace(type: String, vararg ids: String?): LibItem? = libraryItem(type, *ids)
@@ -3021,7 +3072,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** The saved place in the video about to play, by any id its title goes by; 0 without one, or when that is past the chosen point. */
     fun placeIn(p: Screen.Play): Long {
         val m = metaFor(p.id)
-        val item = libraryItem(p.type, p.id, m?.id, m?.imdb_id) ?: return 0L
+        val known = listOfNotNull(p.id, m?.id, m?.imdb_id).distinct()
+        val own = ownPlace(p.type, known)
+        val there = trackerPlace(p.type, known)
+        val item = listOfNotNull(own, there).firstOrNull { goesOn(it) && holdsPlaceIn(it, p.id, p.videoId) } ?: own ?: there ?: return 0L
         if (pastPoint(item.state, watchedPoint(item._id))) return 0L
         return item.state?.timeOffset?.takeIf { it > 0 && holdsPlaceIn(item, p.id, p.videoId) } ?: 0L
     }
@@ -3064,9 +3118,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             viewModelFactory { initializer { AppModel(app, host()) } }
     }
 }
-
-/** How long a tracker's answer serves the row. */
-private const val PLACES_LAST_MS = 5 * 60_000L
 
 /** The settings Continue Watching is put together by. */
 private val CONTINUE_FIELDS = setOf(

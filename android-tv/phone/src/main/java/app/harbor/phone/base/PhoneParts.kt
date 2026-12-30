@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.harbor.core.base.folder
+import app.harbor.core.base.tr
 import app.harbor.core.data.BundledFiles
 import app.harbor.core.data.BundledLists
 import app.harbor.core.debrid.DebridCenter
@@ -21,6 +22,15 @@ import app.harbor.core.streams.AddonRanking
 import app.harbor.core.subtitles.SubtitleSearching
 import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.pages.player.LocalFilmHost
+import app.harbor.phone.look.Says
+import app.harbor.phone.pages.discover.LocalBrowseDesk
+import app.harbor.phone.pages.home.AppBrowse
+import app.harbor.phone.pages.library.AppLibraryDesk
+import app.harbor.phone.pages.library.LocalLibraryDesk
+import app.harbor.phone.pages.search.AppSearchDesk
+import app.harbor.phone.pages.search.LocalSearchDesk
+import app.harbor.phone.pages.settings.DirectoryDesk
+import app.harbor.phone.pages.settings.OrderDesk
 import app.harbor.phone.pages.start.Gate
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.phone.player.AppFilmHost
@@ -31,13 +41,12 @@ import app.harbor.phone.sources.SourceCenter
 import app.harbor.phone.sources.SourceFilmHost
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
-import app.harbor.tv.AddonShelf
 import app.harbor.tv.AppModel
-import app.harbor.tv.HarborShelf
+import app.harbor.tv.Meta
 import app.harbor.tv.Net
+import app.harbor.tv.PinAsk
 import app.harbor.tv.Screen
 import app.harbor.tv.Stremio
-import app.harbor.tv.StremioShelf
 import app.harbor.tv.TvProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,8 +54,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -66,23 +75,35 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
 
     private val debridHttp = DebridHttp(Net.client)
     /** The profile's debrid services. */
-    val debrid = DebridCenter(scope, { app.active?.syncId }, { app.keyInUse(it) }, debridHttp)
+    val debrid = DebridCenter(scope, { app.active?.syncId }, app::keyInUse, debridHttp)
     /** How long the subscriptions run, by the profile's status addon; null without one or before it was asked. */
     var health by mutableStateOf<ServiceHealth?>(null)
         private set
 
-    /** The profile's addons as its collection holds them, manifests and all; empty until they are read. */
-    var collection by mutableStateOf<List<JsonObject>>(emptyList())
-        private set
-    /** They were asked for, whether they came or not. */
-    var addonsRead by mutableStateOf(false)
-        private set
+    /** The profile's addons that are on, this phone's own among them, manifests and all; empty until they are read. */
+    val collection: List<JsonObject> get() = app.addonDesk.run { all.filter { isOn(AddonManager.urlOf(it).orEmpty()) } }
     val addons: List<Addon> get() = collection.mapNotNull(Stremio::addonOf)
-    val subtitles = SubtitleSearching({ app.settingsNow ?: JsonObject(emptyMap()) }, { app.keyInUse(it) }, { addons })
+    val subtitles = SubtitleSearching({ app.settingsNow ?: JsonObject(emptyMap()) }, app::keyInUse, { addons })
 
     /** What belongs to the profile that is on; null while nobody is in. */
     var mine by mutableStateOf<ProfileParts?>(null)
         private set
+
+    /** A finger in place of a PIN on the way into a profile. */
+    val finger = FingerDoor(FingerKeystore(context.getSharedPreferences("finger", Context.MODE_PRIVATE)), object : DoorPins {
+        // Asked whether there is one first: a page that shows the answer hears of a change by that.
+        override fun entry(id: String) = if (app.pins.has(id)) app.pins.entry(id) else null
+        override fun waitMs(id: String) = app.pinGuard.waitMs(id, parent = false)
+        override fun forgetTries(id: String) = app.pinGuard.forget(id, parent = false)
+    }, context.getSharedPreferences("finger", Context.MODE_PRIVATE))
+
+    /** A new recovery key, till someone says it is saved. In memory alone, and not on a page that can go before that. */
+    var recovery by mutableStateOf<String?>(null)
+    /** Whether the account is without one that anybody knows. */
+    val lostRecovery = LostRecovery(context.getSharedPreferences("recovery", Context.MODE_PRIVATE)) { app.harbor.username }
+
+    /** The new key is saved somewhere. */
+    fun recoverySaved() { recovery = null; lostRecovery.settled() }
 
     /** Signing in here, so that the account's key is asked for once if this phone hasn't got it. */
     var signsIn by mutableStateOf(false)
@@ -94,22 +115,35 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
 
     fun close() = scope.cancel()
 
+    /** A tapped reminder's way in. */
+    val reminderDoor = ReminderDoor(
+        scope, locked = { app.pins.has(it) },
+        over = { show -> mine?.let { it.profile.kid && !it.library.mayReach(show, "series") } ?: true },
+        ask = { who, then -> app.profiles.firstOrNull { it.syncId == who }?.let { p -> app.push(Screen.Pin(p, PinAsk.Own(then))) } },
+        open = { show ->
+            val name = mine?.library?.reminders?.state?.value?.all?.get(show)?.name.orEmpty()
+            // A film that is playing is left alone.
+            if (!way.covered) way.open(Meta(id = show, type = "series", name = name), null)
+        },
+    )
+
+    /** The profile that is in, on its pages. */
+    val on: String? get() = app.active?.syncId?.takeIf { app.onTabs }
+
     /** Joins the profile that came in, puts away what was the last one's. */
     fun enter(profile: TvProfile?) {
-        if (mine?.profile?.syncId == profile?.syncId) return
+        // One made a child, or given another age, is joined anew: other titles may be seen.
+        if (mine?.profile.let { listOf(it?.syncId, it?.kid, it?.age) } == listOf(profile?.syncId, profile?.kid, profile?.age)) return
         mine?.close()
-        collection = emptyList(); addonsRead = false; health = null
+        health = null
         mine = profile?.let { ProfileParts(this, it) }
+        if (mine == null) AlarmNotices(context).empty()
     }
 
     /** Reads the profile's addons again, and what its status addon says. */
     suspend fun readAddons() {
-        val who = app.active?.syncId ?: return
-        val read = withContext(Dispatchers.Default) { runCatching { shelf(who).read() }.getOrNull() }
-        if (app.active?.syncId != who) return
-        if (read != null) collection = read
-        addonsRead = true
-        if (read == null) return
+        if (app.active == null) return
+        app.addonDesk.read()
         readHealth()
     }
 
@@ -120,25 +154,27 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         if (app.active?.syncId == who) health = read
     }
 
-    /** Where the profile's addons are kept: with its Stremio login, or with Harbor. */
-    private fun shelf(who: String): AddonShelf {
-        val holder = app.loginOf(who)
-        return app.vault.stremioKey(holder)?.let { StremioShelf(it) } ?: HarborShelf(app.vault, holder)
-    }
-
     // Last: from here on everything above is there.
     init {
         scope.launch {
-            snapshotFlow { Triple(app.active?.syncId, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) }.collect { (_, on, out) ->
+            snapshotFlow { Triple(app.active?.let { listOf(it.syncId, it.kid, it.age) }, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) }.collect { (_, on, out) ->
                 if (out) { signsIn = true; fresh = true }
                 else gate = null
                 if (on) { signsIn = false; fresh = false }
                 enter(app.active)
                 // What one had open is never another's, and whoever comes back starts at Home.
                 if (!on) way.startOver() else TrailerStage.forget()
+                reminderDoor.came(this@PhoneParts.on)
             }
         }
         scope.launch { snapshotFlow { app.active?.let { app.settingsNow }?.said("uiLanguage") }.collect { if (it != null) Speech.speak(it) } }
+        scope.launch {
+            snapshotFlow { Triple(app.profiles, app.profiles.map { finger.stamp(it) }, app.stack.firstOrNull() == Screen.HarborLogin) }
+                .collect { (profiles, _, _) -> finger.settle(profiles, app.harbor.signedIn) }
+        }
+        scope.launch { snapshotFlow { app.accountEdits.recoveryLost }.collect { if (it) lostRecovery.happened() } }
+        // A child has no settings: whatever leads there, they close before they are up.
+        scope.launch { snapshotFlow { way.settings != null && SettingsDoor.of(app.active, false) == SettingsDoor.Shut }.collect { if (it) way.settings = null } }
         // Stremio is an offer in Settings here, not a page on the way in.
         scope.launch { snapshotFlow { app.stack.firstOrNull() == Screen.Login }.collect { if (it) app.continueWithoutStremio() } }
     }
@@ -162,22 +198,34 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     val scope = CoroutineScope(SupervisorJob(all.scope.coroutineContext[Job]) + Dispatchers.Main.immediate)
     val cards = AppCardDesk(this)
 
+    /** The addons were asked for, whatever came of it: until then "none" isn't known to be so. */
+    var addonsRead by mutableStateOf(false)
+        private set
+
     // Home:
     // Discover:
+    val browse = AppBrowse(this)
     // Titles:
     // Search and Library:
+    val library = AppLibraryDesk(this)
+    val search = AppSearchDesk(this, library)
     // Sources:
     val sources = SourceCenter(
-        AppSourceHost(all), all.scope, OkHttpHTTP(all.net), PreferencesStore(all.context.getSharedPreferences("sources", Context.MODE_PRIVATE)), all.context.filesDir.resolve("anime"),
+        AppSourceHost(this), all.scope, OkHttpHTTP(all.net), PreferencesStore(all.context.getSharedPreferences("sources", Context.MODE_PRIVATE)), all.context.filesDir.resolve("anime"),
     ) { PlayableHere.fromDevice() }
     // Player:
     val films: AppFilmHost = SourceFilmHost(app, sources, all.way)
     // Downloads:
     // Settings:
+    val directory = DirectoryDesk(app.addonDirectory, scope) { app.phoneSettings.showAdultAddons.value }
+    val addonOrder = OrderDesk(scope, { app.addonDesk.account }, { from, to -> app.addonDesk.saveOrder(from, to) }) {
+        Says.say(tr("Couldn't save the change. Try again."), "exclamationmark.triangle")
+    }
 
     init {
         // A change made in Settings is in use at once.
-        scope.launch { snapshotFlow { app.addonCollection.list }.collectLatest { all.readAddons() } }
+        scope.launch { snapshotFlow { app.addonCollection.list }.collectLatest { all.readAddons(); addonsRead = true } }
+        scope.launch { snapshotFlow { app.addonDesk.account to app.addonDesk.off }.drop(1).collectLatest { all.readHealth() } }
         all.way.launches = { sources.launch(it, all.way) }
         PhoneDownloads.get(all.context).play = sources.host::play
     }
@@ -185,8 +233,11 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     val provides: Array<ProvidedValue<*>> get() = arrayOf(
         LocalCardDesk provides cards,
         // Home and Discover:
+        LocalBrowseDesk provides browse.desk,
         // Titles:
         // Search and Library:
+        LocalLibraryDesk provides library,
+        LocalSearchDesk provides search,
         // Sources:
         LocalSources provides sources,
         // Player:
@@ -195,7 +246,10 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         // Settings:
     )
 
-    internal fun close() = scope.cancel()
+    internal fun close() {
+        browse.close()
+        scope.cancel()
+    }
 }
 
 /** Null only in the gallery. */
@@ -210,15 +264,6 @@ private fun JsonObject.described(): AddonDescriptor? {
         (m?.get("resources") as? JsonArray).orEmpty().mapNotNull { r -> (r as? JsonPrimitive)?.contentOrNull ?: (r as? JsonObject)?.said("name") },
         AddonManager.urlOf(this) ?: return null,
     )
-}
-
-/** The key or sign-in the profile that is on uses, by the setting it is in: its own, or the primary's where it takes that. */
-fun AppModel.keyInUse(field: String): String? {
-    // Read so that a page showing it follows a change.
-    hasKey(field)
-    val main = profiles.firstOrNull { it.isPrimary }?.syncId ?: return profiles.firstNotNullOfOrNull { vault.sealedSetting(it.syncId, field) }
-    val on = active?.syncId
-    return vault.sealedSetting(if (on == null || trackers.source(on, field) == "primary") main else on, field)
 }
 
 /** The settings of the profile that is on, or the primary's where it has none of its own yet. */

@@ -2,6 +2,8 @@ package app.harbor.core.library
 
 import app.harbor.tv.Meta
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 data class LibraryState(
@@ -22,11 +24,22 @@ class LibraryModel(
     private val source: TitleLibrary,
     view: LibraryView = LibraryView(),
 ) : PageModel<LibraryState>(scope, LibraryState(view = view)) {
-    fun load() = scope.launch {
-        set { copy(failed = false, loading = true) }
-        val l = attempt { source.load() }
-        set { copy(library = l ?: library, loading = false, failed = l == null) }
+    private var asking: Job? = null
+
+    /** An asking still on its way is dropped: its answer would be of how things were. */
+    fun load(): Job {
+        asking?.cancel()
+        return scope.launch {
+            set { copy(failed = false, loading = true) }
+            val l = attempt { source.load() }
+            // An answer that came all the same, after a newer asking began.
+            ensureActive()
+            set { copy(library = l ?: library, loading = false, failed = l == null) }
+        }.also { asking = it }
     }
+
+    /** Something the library hangs on changed: read again, if it was ever asked for. */
+    fun reload() { if (asking != null) load() }
 
     fun show(view: LibraryView) = set { copy(view = view) }
 

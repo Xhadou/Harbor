@@ -30,6 +30,7 @@ class WatchingDesk(private val writer: WatchedWriter, private val now: () -> Lon
         m, m.videos.filter { out(it) && (it.season to it.episode).let { (s, e) -> if (v.season == 0) s == 0 && e <= v.episode else s > 0 && (s < v.season || s == v.season && e <= v.episode) } }, true,
     )
     suspend fun allReleased(m: Meta) = write(m, m.videos.filter { it.season > 0 && out(it) }, true)
+    suspend fun noneReleased(m: Meta) = write(m, m.videos.filter { it.season > 0 && out(it) }, false)
     suspend fun film(m: Meta, on: Boolean): Boolean = writer.film(m, on)
 }
 

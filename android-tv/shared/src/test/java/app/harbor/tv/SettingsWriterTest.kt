@@ -48,6 +48,29 @@ class SettingsWriterTest {
         assertFalse("no key lies open anywhere", service.docs.values.any { it.second.toString().contains("made-up-key") })
     }
 
+    @Test fun whatCantBeSavedForItsOwnProfileStaysOffTheOthers() = runBlocking {
+        val tried = ArrayList<String>()
+        val failing = object : ProfileSettingsStore {
+            override fun read(syncId: String): JsonObject? = null
+            override suspend fun write(syncId: String, changes: Map<String, JsonElement?>): Boolean { tried += syncId; return false }
+        }
+        assertFalse(SettingsWriter(vault, { failing }, device).write(mapOf("subFontSize" to JsonPrimitive(40)), "other", list))
+        assertEquals(listOf("other", "other"), tried)
+    }
+
+    @Test fun theStreamingServicesGoToTheirOwnSection() = runBlocking {
+        start("main" to """{"theme":"sea"}""", "other" to """{"theme":"sea"}""", "alone" to """{"theme":"sea"}""")
+        service.docs["main:services"] = 1L to doc("""{"netflix":true,"later":{"x":[1]}}""")
+        assertTrue(writer.write(mapOf("streaming" to doc("""{"netflix":false,"tubi":true}""")), "other", list))
+        assertEquals(doc("""{"netflix":false,"tubi":true}"""), service.docs["other:services"]?.second)
+        assertEquals("the others on the shared settings too", doc("""{"netflix":false,"later":{"x":[1]},"tubi":true}"""), service.docs["main:services"]?.second)
+        assertNull(service.docs["alone:services"])
+        vault.ingest(service.state())
+        assertEquals("they are read as the settings' own field", service.docs["other:services"]?.second, vault.withServices("other", "main", kept("other"))["streaming"])
+        assertEquals("the primary's until it has its own", service.docs["main:services"]?.second, vault.withServices("alone", "main", kept("alone"))["streaming"])
+        assertEquals("the settings themselves stay as they were", doc("""{"theme":"sea"}"""), kept("other"))
+    }
+
     @Test fun oneOnItsOwnKeepsItsOwnDeviceSettings() = runBlocking {
         start("main" to """{"subFontSize":32}""", "other" to """{"subFontSize":32}""", "alone" to """{"subFontSize":60}""")
         assertTrue(writer.write(mapOf("pipOnLeave" to JsonPrimitive(false)), "other", list))

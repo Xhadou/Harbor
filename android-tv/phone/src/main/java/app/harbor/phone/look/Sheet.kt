@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.asPaddingValues
@@ -60,7 +61,7 @@ fun <T : Any> HarborSheet(item: T?, onClose: () -> Unit, detents: Detents = Dete
     ) {
         val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         CompositionLocalProvider(LocalBehind provides null, LocalBarRoom provides foot + 16.dp) {
-            MenuStage(if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().fillMaxHeight(0.94f)) {
+            MenuStage((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().fillMaxHeight(0.94f)).imePadding()) {
                 Column(Modifier.fillMaxWidth()) { content(shown) }
                 SaysLayer(Modifier.align(Alignment.BottomCenter).padding(bottom = foot + 12.dp))
             }
@@ -81,7 +82,7 @@ fun SheetHead(title: String, onClose: (() -> Unit)? = null, modifier: Modifier =
                 Modifier.press(to = 0.92f, go = onClose).size(48.dp).semantics { contentDescription = if (symbol == "xmark") tr("Close") else tr("Back") }, Alignment.Center,
             ) { Box(Modifier.size(44.dp).background(Color.White.copy(alpha = 0.13f), pill), Alignment.Center) { Symbol(symbol, size = 21.dp) } }
         }
-        Text(title, Modifier.weight(2f, fill = false).semantics { heading() }, style = Type.headline, textAlign = TextAlign.Center, maxLines = 2)
+        Text(title, Modifier.weight(2f).semantics { heading() }, style = Type.headline, textAlign = TextAlign.Center, maxLines = 2)
         Row(Modifier.weight(1f), Arrangement.End, Alignment.CenterVertically, content = end)
     }
 }

@@ -95,7 +95,8 @@ fun BrowseScreen(model: AppModel) {
     val ready = when (model.place) {
         Place.Home -> model.rows.isNotEmpty() || model.continueWatching.isNotEmpty()
         Place.Movies, Place.Shows, Place.Discover, Place.Anime -> !model.placeRows[model.place].isNullOrEmpty() ||
-            (model.placeNote[model.place] != null && model.canTryAgain(model.place))
+            (model.placeNote[model.place] != null && model.canTryAgain(model.place)) ||
+            (model.place == Place.Anime && model.continueWatching(ContinueKind.Anime).isNotEmpty())
         Place.Library -> model.saved.isNotEmpty() || model.continueWatching.isNotEmpty()
         Place.Settings -> true
         Place.Search -> true
@@ -592,7 +593,9 @@ private var pickedChip: String? = null
 private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: FocusRequester) {
     val width = cardWidth()
     val note = model.placeNote[place].takeIf { rows.isEmpty() }
-    if (rows.isEmpty()) {
+    // What was left part-way of anime, where the profile keeps it off Home. It doesn't wait for the page's own rows.
+    val going = if (place == Place.Anime) model.continueWatching(ContinueKind.Anime) else emptyList()
+    if (rows.isEmpty() && going.isEmpty()) {
         StageOf(null)
         if (note != null) PlaceNote(model, place, note, first)
         else Column(Modifier.padding(top = 120.dp), verticalArrangement = Arrangement.spacedBy(40.dp)) { repeat(2) { ShimmerRow(width) } }
@@ -603,16 +606,18 @@ private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: Foc
     val genres = remember(place, model.genresFor(place)) { model.genresFor(place).takeIf { it.isNotEmpty() }?.let { listOf(ALL) + it }.orEmpty() }
     val picked = genre?.let { model.genreTitles["${place.name}/$it"] }
     if (genre != null) return GenreGrid(model, place, genres, genre, picked, first)
-    // What was left part-way of anime, where the profile keeps it off Home.
-    val going = if (place == Place.Anime) model.continueWatching(ContinueKind.Anime) else emptyList()
     // Anime has no carousel: MyAnimeList has posters only, and its ids open through Kitsu.
     val slides = remember(rows) { if (place == Place.Anime) emptyList() else heroSlides(rows.first().items) }
     val keys = listOfNotNull(HERO.takeIf { slides.isNotEmpty() }) + genres.map { "$FILTER/$it" } +
         going.map { "$CONTINUE/${it._id}" } + rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } } + (if (place == Place.Discover) collectionRowKeys else emptyList())
     val spot = Spot(model, place, keys, LocalSpotRequesters.current)
     val filters: (@Composable () -> Unit)? = if (genres.isEmpty()) null else ({ FilterRow(model, place, genres, null, spot, first) })
+    val again = remember { FocusRequester() }
     FeaturePage(model, place, slides, spot, first, top = filters, rankRows = rows.take(1)) { onSpot ->
         if (going.isNotEmpty()) item(key = "continue") { Box(Modifier.fadeAbove()) { ContinueSection(model, going, spot, first, PageEdge, onSpot) } }
+        if (rows.isEmpty()) item(key = "rest") {
+            if (note != null) Box(Modifier.padding(top = 24.dp)) { PlaceNote(model, place, note, again) } else ShimmerRow(width, Modifier.padding(top = 12.dp))
+        }
         if (place == Place.Discover) {
             // Discover has the curated collections after its first rows, as the Mac's has.
             metaRows(model, rows.take(3), spot, first, width, onSpot)
