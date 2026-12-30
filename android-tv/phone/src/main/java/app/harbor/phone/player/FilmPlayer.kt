@@ -84,10 +84,10 @@ class FilmPlayer(context: Context, val styled: Styled = Styled(context)) {
 
     fun release() { exo.release(); styled.release() }
 
-    private companion object {
+    internal companion object {
         /** What hosts see: some answer browsers and players differently. */
         const val AGENT = "VLC/3.0.20 LibVLC/3.0.20"
-        val client: OkHttpClient by lazy { OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build() }
+        private val client: OkHttpClient by lazy { OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build() }
     }
 }
 

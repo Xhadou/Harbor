@@ -2,6 +2,7 @@ package app.harbor.phone
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -25,6 +26,7 @@ import app.harbor.core.subtitles.SubtitleSearching
 import app.harbor.core.subtitles.SubtitleStore
 import app.harbor.phone.pages.player.PlayerPage
 import app.harbor.phone.player.FilmHost
+import app.harbor.phone.player.FilmKeeper
 import app.harbor.phone.player.FilmSettings
 import app.harbor.phone.player.FilmSource
 import app.harbor.phone.player.OpenedFilm
@@ -36,10 +38,12 @@ import app.harbor.tv.Meta
 import app.harbor.tv.SkipKind
 import app.harbor.tv.SkipSegment
 import app.harbor.tv.Video
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
@@ -47,7 +51,8 @@ import kotlinx.serialization.json.JsonObject
  * The player by itself, in debug builds only. Extras: url; show (true: three episodes of it); broken
  * (so many sources before it that fail); slow (seconds a link takes); at (seconds it was left at); ask
  * (the resume question); name; background; skip (an intro from 5 to 15 s); subs (the address of a
- * stand-in for every place subtitles come from); second (the language of the other line).
+ * stand-in for every place subtitles come from); second (the language of the other line); measure (true:
+ * how the film runs and how long the timeline's pictures take, into the log).
  */
 class TryPlayer : ComponentActivity() {
     private var request by mutableStateOf<PlaybackRequest?>(null)
@@ -57,10 +62,31 @@ class TryPlayer : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) take(intent) else host = TryHost(intent)
+        if (intent.getStringExtra("measure") == "true") lifecycleScope.launch { measure() }
         setContent {
             Box(Modifier.fillMaxSize().background(Color(0xFF202020)), Alignment.Center) {
                 Text("Closed. Tap to play again.", Modifier.clickable { take(intent) }.padding(40.dp), color = Color.White)
                 request?.let { r -> PlayerPage(r, host) { if (request?.id == r.id) request = null } }
+            }
+        }
+    }
+
+    /** From the finger's first touch, and from each place it rests at, to the picture of that very place. */
+    private suspend fun measure() {
+        var line: Long? = null; var place = -1L; var down = 0L; var rests = 0L; var said = true; var second = 0L
+        while (true) {
+            delay(8)
+            val film = FilmKeeper.film ?: continue
+            val now = SystemClock.elapsedRealtime(); val at = film.scrubbing
+            if (at != null && line == null) { down = now; Log.i("Measure", "finger down") }
+            if (at == null && line != null) Log.i("Measure", "finger up")
+            if (at != null && at != place) { rests = now; said = false }
+            if (at != null && !said && film.pictures.has(at)) { said = true; Log.i("Measure", "the picture of ${at / 1000} s: ${now - rests} ms after coming to rest there, ${now - down} ms after the finger came down") }
+            line = at; if (at != null) place = at
+            if (now - second >= 1_000) {
+                second = now
+                val c = film.exo.videoDecoderCounters
+                Log.i("Measure", "film at ${film.position / 1000} s, ${(film.buffered - film.position) / 1000} s ahead, ${if (film.buffering) "WAITS" else "runs"}, dropped ${c?.droppedBufferCount} of ${c?.renderedOutputBufferCount}, ${film.exo.videoFormat?.width}x${film.exo.videoFormat?.height}")
             }
         }
     }

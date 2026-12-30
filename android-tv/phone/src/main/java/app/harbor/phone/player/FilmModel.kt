@@ -420,7 +420,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         if (nearEnd == null && dur > 0) nearEnd = pos.toDouble() / dur >= maxOf(0.8, host.watchedPoint(request) ?: 0.0)
         if (sleep.due()) { rest(); say(tr("Sleep timer") + " · " + tr("Paused")) }
         if (!looksUpSkips && dur > 0) lookUpSkips(dur)
-        if (settings.seekPictures && buffered - pos > 5_000) opened?.let { pictures.open(it, dur) }
+        if (settings.seekPictures) opened?.let { pictures.follow(it, request, FilmPace(pos / 1e3, dur / 1e3, (buffered - pos) / 1e3, moves = buffering || (scrubbing != null && holds == 0), seen = !audience.unseen && !inWindow)) }
 
         skips(pos, dur)
         upNext(pos, dur)

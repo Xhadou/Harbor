@@ -14,7 +14,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -52,7 +51,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -180,9 +178,9 @@ private fun Timeline(film: FilmModel, sliding: (Boolean) -> Unit) {
                 }
                 .pointerInput(film) {
                     var place = 0f
-                    fun done(goes: Boolean) { held = false; sliding(false); film.hold(false); if (goes) film.scrubbing?.let(film::settle) else film.scrubbing = null }
+                    fun done(goes: Boolean) { held = false; sliding(false); film.hold(false); film.pictures.rest(goes); if (goes) film.scrubbing?.let(film::settle) else film.scrubbing = null }
                     detectHorizontalDragGestures(
-                        onDragStart = { if (film.duration > 0) { place = (film.scrubbing ?: film.position).toFloat(); film.scrubbing = place.toLong(); held = true; sliding(true); film.hold(true) } },
+                        onDragStart = { if (film.duration > 0) { place = (film.scrubbing ?: film.position).toFloat(); film.scrubbing = place.toLong(); held = true; sliding(true); film.hold(true); film.pictures.look(place.toLong()) } },
                         onDragEnd = { if (held) done(true) }, onDragCancel = { if (held) done(false) },
                     ) { c, by ->
                         if (!held) return@detectHorizontalDragGestures
@@ -214,12 +212,7 @@ private fun Modifier.wrapped() = layout { m, _ -> val p = m.measure(Constraints(
 
 @Composable
 private fun Bubble(film: FilmModel, at: Long) = Column(Modifier.padding(bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-    if (film.pictures.shows) {
-        val near = film.pictures.near(at)
-        Box(Modifier.size(196.dp, 110.dp).clip(RoundedCornerShape(12.dp)).background(Color(0.11f, 0.11f, 0.11f)), Alignment.Center) {
-            if (near != null) Image(near.first.asImageBitmap(), null, Modifier.fillMaxSize().graphicsLayer { alpha = if (near.second) 0.45f else 1f }, contentScale = ContentScale.Fit)
-        }
-    }
+    if (film.pictures.shows) LinePicture(film, at)
     val chapter = film.chapters.lastOrNull { it.startMs <= at }?.title
     Glass {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {

@@ -2,83 +2,151 @@ package app.harbor.phone.player
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.media.MediaMetadataRetriever
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Log
 import android.util.LruCache
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.harbor.core.playback.FilmCamera
+import app.harbor.core.playback.FilmFile
+import app.harbor.core.playback.FilmReach
+import app.harbor.core.playback.KeyCamera
+import app.harbor.core.playback.PicturePlaces
+import app.harbor.core.playback.PictureShelf
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.Executors
-import kotlin.math.abs
+import java.io.FileInputStream
+import kotlin.math.roundToInt
+
+/** What the film underneath is doing, as its pictures ask: they must never cost it its network. Times in seconds. */
+class FilmPace(val at: Double, val length: Double, val ahead: Double, val moves: Boolean, val seen: Boolean)
 
 /**
- * The film where the finger is, for over the line: a second, quiet reader of it, opened by the first
- * finger on the line and closed with the film. A film Android's reader doesn't know has none.
+ * The film's pictures for over the line (HarborUI/Player/SeekPictures.swift), taken only while the film itself is
+ * well ahead: round the finger, then along the whole film.
  */
 class SeekPictures(private val context: Context, private val scope: CoroutineScope) {
-    /** Pictures are there to be shown, or may still come. */
+    /** This film has pictures, or will. */
     var shows by mutableStateOf(false)
         private set
-    private var film: OpenedFilm? = null
-    private var length = 0L
-    private var reader: MediaMetadataRetriever? = null
-    private val kept = LruCache<Long, Bitmap>(80)
+    /** Goes up with every picture. */
     private var count by mutableIntStateOf(0)
-    private var asked: Long? = null
-    private var work: Job? = null
-    private var misses = 0
-    private val thread = Executors.newSingleThreadExecutor { Thread(it, "seek-pictures").apply { priority = Thread.MIN_PRIORITY; isDaemon = true } }.asCoroutineDispatcher()
+    private val kept = HashMap<Int, ByteArray>()
+    private val none = HashSet<Int>()
+    /** Unpacked, those shown last: all of them would take fifty megabytes. */
+    private val ready = object : LruCache<Int, Bitmap>(16 shl 20) { override fun sizeOf(key: Int, value: Bitmap) = value.byteCount }
+    private var camera: FilmCamera? = null
+    private var pace: FilmPace? = null
+    private var local = false
+    private var name: String? = null
+    private var looking: Double? = null
+    private val work = ArrayList<Job>()
+    private var asking: Job? = null
 
-    fun open(f: OpenedFilm, durationMs: Long) {
-        if (film != null || durationMs <= 0 || f.url.contains(".m3u8")) return
-        film = f; length = durationMs; shows = true
-    }
-
-    /** One picture for so much of the film: some 200 in all. */
-    private val step: Long get() = (length / 200).coerceIn(5_000, 60_000)
-
-    /** The finger is at [ms]: only where it is now is fetched, not where it was on the way. */
-    fun look(ms: Long) {
-        val f = film ?: return
-        asked = ms / step * step
-        if (work?.isActive == true || !shows) return
-        work = scope.launch {
-            while (true) {
-                val at = asked ?: break
-                asked = null
-                if (kept.get(at) != null) continue
-                val b = withContext(thread) { runCatching { picture(f, at) }.getOrNull() }
-                if (film !== f) break
-                if (b == null) { if (++misses >= 3) { shows = false; break } } else { misses = 0; kept.put(at, b); count++ }
+    /** Four times a second; the pictures begin once the film has a lead. */
+    fun follow(f: OpenedFilm, r: PlaybackRequest, now: FilmPace) {
+        pace = now
+        if (camera != null || now.length <= 0 || !well(now) || f.url.contains(".m3u8")) return
+        local = !f.url.startsWith("http")
+        val taker = PhoneCamera(camera(f), local) { PhoneCamera.now(context, it, pace?.seen == true) }
+        camera = taker; shows = true
+        val film = PictureShelf.name(r.title.id, r.videoId, now.length)
+        name = film
+        work += scope.launch {
+            val before = withContext(Dispatchers.IO) { shelf(context).pictures(film) }
+            before.forEach { (at, jpeg) -> kept.putIfAbsent(at, jpeg) }
+            count++
+            taker.know(before.keys)
+            taker.open(); taker.prepare()
+            work += scope.launch { warm(taker) }
+            taker.taken.collect { p ->
+                val b = bucket(p.seconds); val jpeg = p.jpeg
+                if (jpeg == null) { none += b; return@collect }
+                kept[b] = jpeg; ready.remove(b); count++
+                scope.launch(Dispatchers.IO) { shelf(context).keep(jpeg, b, film) }
             }
         }
     }
 
-    private fun picture(f: OpenedFilm, at: Long): Bitmap? {
-        val r = reader ?: MediaMetadataRetriever().also {
-            if (f.url.startsWith("http")) it.setDataSource(f.url, f.headers) else it.setDataSource(context, Uri.parse(f.url))
-            reader = it
-        }
-        return r.getScaledFrameAtTime(at * 1_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 392, 220)
+    private fun camera(f: OpenedFilm): FilmCamera {
+        val say = { words: String -> Log.i("HarborPlayer", words); Unit }
+        return KeyCamera(
+            PhoneCamera.limits, say,
+            reach = { if (local) runCatching { FilmFile(open(f.url)) }.getOrNull() else FilmReach.of(f.url, f.headers, FilmPlayer.AGENT, PhoneCamera.limits.together + 2) },
+            decoder = { KeyDecoder(it, log = say) },
+            otherwise = { RetrieverCamera(context, f) },
+        )
     }
 
-    /** The nearest there is, and whether it is another scene's. */
-    fun near(ms: Long): Pair<Bitmap, Boolean>? {
-        if (count == 0) return null
-        val best = kept.snapshot().minByOrNull { abs(it.key - ms) } ?: return null
-        return best.value to (abs(best.key - ms) > step * 3 / 2)
+    private fun open(url: String) = Uri.parse(url).let { u ->
+        if (u.scheme == "content") context.contentResolver.openAssetFileDescriptor(u, "r")!!.createInputStream().channel else FileInputStream(u.path ?: url).channel
     }
+
+    /** Read ahead by five seconds, or to the end. */
+    private fun well(p: FilmPace) = !p.moves && p.length > 0 && (local || p.ahead >= 5 || p.at + p.ahead >= p.length - 1)
+
+    private suspend fun warm(camera: FilmCamera) {
+        var going = false
+        while (true) {
+            val p = pace ?: return
+            going = well(p)
+            val missing = PicturePlaces.near(looking ?: p.at, looking != null, 0.0..p.length).filter { val b = place(it); b !in kept && b !in none }
+            // An empty list means stop: a place it has is as good as none.
+            camera.prefetch(if (!going) emptyList() else missing.ifEmpty { listOf(p.at) }, looking != null, p.length.takeIf { going }, if (local) 1 else if (p.ahead >= 15) 4 else 1)
+            delay(if (!going) 300 else if (looking == null) 2_000 else 500)
+        }
+    }
+
+    /** The finger is at [ms]: asked for once it settles, so a sweep over the line asks for little. */
+    fun look(ms: Long) {
+        val at = ms / 1_000.0
+        val camera = camera ?: return
+        looking = at
+        val b = place(at)
+        if (b in kept || b in none) return
+        asking?.cancel()
+        asking = scope.launch { delay(25); if (pace?.let(::well) == true) camera.picture(at) }
+    }
+
+    /** The finger is gone. [moved]: the film goes where it was, and needs all of its network for that. */
+    fun rest(moved: Boolean) {
+        looking = null
+        asking?.cancel()
+        val camera = camera ?: return
+        if (moved && !local) scope.launch { camera.prefetch(emptyList(), false, null, 0) }
+    }
+
+    /** The picture for a time, or the nearest there is while that one is on its way. */
+    fun near(ms: Long): Bitmap? {
+        if (count == 0) return null
+        val b = place(ms / 1_000.0)
+        val best = (if (b in kept) b else PicturePlaces.nearest(b, kept.keys)) ?: return null
+        return ready.get(best) ?: kept[best]?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }?.also { ready.put(best, it) }
+    }
+
+    /** The very picture for a time is there, and not just one near it. */
+    fun has(ms: Long): Boolean = count > 0 && place(ms / 1_000.0) in kept
 
     fun close() {
-        work?.cancel(); film = null; shows = false; asked = null; count = 0; misses = 0
-        kept.evictAll()
-        val old = reader; reader = null
-        if (old != null) thread.executor.execute { runCatching { old.release() } }
+        work.forEach { it.cancel() }; work.clear(); asking?.cancel()
+        camera?.stop(); camera = null
+        shows = false; pace = null; looking = null; name = null; count = 0
+        kept.clear(); none.clear(); ready.evictAll()
+    }
+
+    private fun bucket(s: Double) = (s / 2).roundToInt()
+    /** The place whose picture stands for a time. */
+    private fun place(s: Double) = bucket(camera?.place(s) ?: s)
+
+    private companion object {
+        private var shelf: PictureShelf? = null
+        fun shelf(context: Context): PictureShelf = synchronized(this) { shelf ?: PictureShelf(context.cacheDir.resolve("film-pictures")).also { shelf = it } }
     }
 }
