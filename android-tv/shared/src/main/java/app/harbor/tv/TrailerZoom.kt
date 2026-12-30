@@ -1,6 +1,9 @@
 package app.harbor.tv
 
 import android.graphics.BitmapFactory
+import app.harbor.core.usage.Meter
+import app.harbor.core.usage.UsageBook
+import app.harbor.core.usage.labelled
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -65,7 +68,7 @@ internal suspend fun measureBar(levels: List<Frameset>): Float? = withContext(Di
     runCatching {
         val level = levels.filter { it.frameHeight in 1..90 }.maxByOrNull { it.frameHeight } ?: return@runCatching null
         val sheets = level.urls.let { u -> if (u.size <= 3) u else listOf(u.first(), u[u.size / 2], u[u.size - 2]) }
-        val client = Net.client.newBuilder().callTimeout(2, TimeUnit.SECONDS).build()
+        val client = Net.client.newBuilder().callTimeout(2, TimeUnit.SECONDS).build().labelled(Meter.Label(UsageBook.Kind.trailer))
         val bars = sheets.flatMap { url ->
             val bytes = client.newCall(Request.Builder().url(url).build()).execute().use { r -> r.body?.bytes().takeIf { r.isSuccessful } }
             val sheet = bytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } ?: return@flatMap emptyList<Float>()

@@ -286,6 +286,24 @@ class AddonDirectory(
     }
 }
 
+/** What [AddonDirectory] keeps of the directory's pages on this device: copies, all of it fetched again when it is needed. */
+object DirectoryCopies {
+    /** The stars noted on earlier days are no copy: nobody could tell them again. */
+    private fun copies(store: SharedPreferences) = store.all.filterKeys { it != StarHistory.KEY }
+
+    /** What they take in the store's file, which writes a quotation mark as six letters. */
+    fun size(store: SharedPreferences): Long = copies(store).entries.sumOf { (k, v) ->
+        val s = v.toString()
+        0L + k.length + LINE + s.toByteArray().size + s.count { it == '"' } * 5 + s.count { it == '&' } * 4 + s.count { it == '<' || it == '>' } * 3
+    }
+
+    /** False where it couldn't be written. */
+    fun clear(store: SharedPreferences): Boolean = store.edit().apply { copies(store).keys.forEach { remove(it) } }.commit()
+
+    /** `    <string name=""></string>` and its end. */
+    private const val LINE = 31
+}
+
 /**
  * Which addons gained stars between this device's visits, for the days the directory has no rising list
  * (stremio-addons-velocity.ts).
@@ -293,7 +311,7 @@ class AddonDirectory(
 object StarHistory {
     class Mover(val addon: DirectoryAddon, val gained: Int, val days: Int)
 
-    private const val KEY = "stars"
+    internal const val KEY = "stars"
 
     /** Notes today's stars, twice a day at most, and tells who rose since the first of the last 14 notes. [now] is in milliseconds. */
     fun movers(all: Map<String, DirectoryAddon>, store: SharedPreferences, now: Long, limit: Int = 80): List<Mover> {

@@ -1,4 +1,4 @@
-package app.harbor.phone.usage
+package app.harbor.core.usage
 
 import android.content.Context
 import android.content.res.Configuration
@@ -10,8 +10,8 @@ import android.text.format.Formatter
 import app.harbor.core.base.Words
 import java.util.Locale
 
-/** Sizes as Android writes them, in the app's language: the phone may be set to another. */
-internal object Sizes {
+/** Sizes as Android writes them, in the app's language: the device may be set to another. */
+object Sizes {
     private val language get() = Locale.forLanguageTag(Words.current.language)
 
     fun of(context: Context): (Long) -> String {

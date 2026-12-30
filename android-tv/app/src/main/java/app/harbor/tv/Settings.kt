@@ -2,6 +2,7 @@ package app.harbor.tv
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -80,22 +81,29 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
     // takes the focus on the way in, and the row a page was opened from takes it on the way back.
     val pages = remember { HashMap<String, LinkedHashMap<String, FocusRequester>>() }
     val spots = LocalSpotRequesters.current
+    // How far each page is scrolled: one opened anew starts at its top, those above it are found as they were left.
+    val scrolls = remember { HashMap<String, ScrollState>() }
+    LaunchedEffect(nav.pageId()) { val at = nav.pageId(); scrolls.keys.retainAll { at == it || at.startsWith("$it/") } }
 
     // When the layer or the side changes, the focus is placed once the page it belongs to is on
     // screen: until then the request has nothing to land on. Not on the way in to Settings, which
     // the page around it places (the topic, or the row left), and which mustn't take the rail's.
     var placed by remember { mutableStateOf(nav.pageId() to nav.inPage) }
+    // Until then the system may put it on a topic, as the row that had it goes: nobody chose that one.
+    var placing by remember { mutableStateOf(false) }
     LaunchedEffect(nav.pageId(), nav.inPage) {
         val now = nav.pageId() to nav.inPage
         if (now == placed) return@LaunchedEffect
         placed = now
+        placing = true
         repeat(30) {
             val targets = if (!nav.inPage) listOfNotNull(topicSpots[nav.topic])
             else pages[nav.pageId()]?.let { rows -> listOfNotNull(nav.returnKey()?.let { rows[it] }) + rows.values }.orEmpty()
             // A row that has gone (shown only sometimes) leaves its requester behind: it refuses, and the next is tried.
-            if (targets.any { runCatching { it.requestFocus() }.isSuccess }) return@LaunchedEffect
+            if (targets.any { runCatching { it.requestFocus() }.isSuccess }) { placing = false; return@LaunchedEffect }
             kotlinx.coroutines.delay(60)
         }
+        placing = false
     }
 
     BackHandler(enabled = nav.inPage && !offstage) { nav.up() }
@@ -117,7 +125,7 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
                     t, chosen = nav.inPage && nav.topic == t,
                     modifier = (if (t == nav.topic) Modifier.focusRequester(first) else Modifier)
                         .focusRequester(r).also { spots["topic:${t.name}"] = r },
-                    onFocus = { nav.choose(t); model.returnTo[Place.Settings] = "topic:${t.name}" },
+                    onFocus = { if (!placing) { nav.choose(t); model.returnTo[Place.Settings] = "topic:${t.name}" } },
                 ) { nav.choose(t); nav.enter() }
             }
         }
@@ -142,7 +150,7 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
                 LocalSettingsLeaving provides (view.id != PageView(nav.topic, nav.path).id),
                 LocalSettingsRows provides SettingsRows(pageId, rows, spots, model.returnTo),
             ) {
-                SettingsScroll {
+                SettingsScroll(remember(pageId) { scrolls.getOrPut(pageId) { ScrollState(0) } }) {
                     if (view.path.isNotEmpty()) Crumb(view)
                     else Text(view.topic.note, style = H.body.copy(color = H.faint), modifier = Modifier.padding(start = 20.dp, bottom = 10.dp))
                     when (view.topic) {
@@ -224,7 +232,7 @@ private fun Crumb(view: PageView) {
  * nothing is ever cut by the edge.
  */
 @Composable
-private fun SettingsScroll(content: @Composable () -> Unit) {
+private fun SettingsScroll(scroll: ScrollState, content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxSize()
             .drawWithContent {
@@ -236,7 +244,7 @@ private fun SettingsScroll(content: @Composable () -> Unit) {
                     topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - band), size = androidx.compose.ui.geometry.Size(size.width, band),
                 )
             }
-            .verticalScroll(androidx.compose.foundation.rememberScrollState())
+            .verticalScroll(scroll)
             .padding(top = 58.dp, end = Gutter, bottom = 56.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) { content() }
