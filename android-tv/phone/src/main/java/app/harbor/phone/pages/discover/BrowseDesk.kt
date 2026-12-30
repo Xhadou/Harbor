@@ -15,6 +15,7 @@ import app.harbor.core.home.HomeModel
 import app.harbor.core.data.BundledLists
 import app.harbor.phone.base.Feed
 import app.harbor.phone.base.PersonRef
+import app.harbor.phone.look.MenuItem
 import app.harbor.phone.look.PlayShown
 import app.harbor.tv.Meta
 import kotlinx.coroutines.CoroutineScope
@@ -39,6 +40,10 @@ open class BrowseDesk {
     open suspend fun reloadHome() {}
     open fun continueWatching(): List<PlayShown> = emptyList()
     open fun resume(item: PlayShown) {}
+    /** What can be done with such a card: another source, its page, off the row. */
+    open fun menu(item: PlayShown): List<MenuItem> = emptyList()
+    /** A lying picture of a film series, for its tile on Home. */
+    open suspend fun sagaPicture(id: Long): String? = null
     open fun newEpisodes(): List<PlayShown> = emptyList()
     /** Discover's own rows of the day; null until a profile is in. */
     open fun discover(): FeedModel? = null

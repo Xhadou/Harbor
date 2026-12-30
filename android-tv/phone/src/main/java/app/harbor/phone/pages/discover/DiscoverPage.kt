@@ -118,8 +118,8 @@ private fun PlaceTiles() {
     // The first film series of Harbor's own choice is pictured on Collections; with Movies held there is none.
     var series by remember(desk) { mutableStateOf<String?>(null) }
     LaunchedEffect(desk, desk.held) {
-        val tmdb = desk.browsing?.tmdb?.takeIf { it.hasKey && "movies" !in desk.held } ?: return@LaunchedEffect
-        series = runCatching { Sagas(tmdb, false) { it }.facts(COLLECTIONS_CATALOG.first().id.toInt()).backdrop }.getOrNull()
+        if ("movies" in desk.held) return@LaunchedEffect
+        series = desk.sagaPicture(COLLECTIONS_CATALOG.first().id)
     }
     val taken = HashSet<String>()
     val art = faces.map { s ->

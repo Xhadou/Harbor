@@ -24,6 +24,13 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
     // Filled in by whoever has them; until then the title's page is opened, or nothing is offered.
     var marksShow: ((title: Meta, seen: Boolean) -> Unit)? = null
     var showSeen: (Meta) -> Boolean = { false }
+    /** The model's own answer, which it works out anew each time, until something remembers it. */
+    var filmSeen: (id: String) -> Boolean = { mine.app.filmWatched(it) }
+    /** The id a title is saved and watched under, where its card has another: known already, and asked for. */
+    var otherId: (String) -> String? = { null }
+    var resolved: suspend (Meta) -> Meta = { it }
+    var saved: (Meta) -> Unit = {}
+    var marked: () -> Unit = {}
     var marks: (Meta) -> List<CollectionMark> = { emptyList() }
     var puts: (title: Meta, collection: String, on: Boolean) -> Unit = { _, _, _ -> }
     var playsTrailer: ((Meta) -> Unit)? = { TrailerPlayer.press(it, app.kid) }
@@ -31,12 +38,12 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
 
     override val kid: Boolean get() = app.kid
     override val tellsWatched: Boolean get() = app.settingOn("showWatchedBadge", true)
-    override fun isWatched(title: Meta): Boolean = title.isMovie && names(title).any(app::filmWatched)
+    override fun isWatched(title: Meta): Boolean = title.isMovie && names(title).any(filmSeen)
     override fun isSaved(title: Meta): Boolean = names(title).any(app::inWatchlist)
     override fun isShowSeen(title: Meta): Boolean = showSeen(title)
     override fun playWord(title: Meta): String = if (app.settingOn("resumePlayback", true) && app.partWay(title) != null) tr("Resume") else tr("Play")
 
-    private fun names(t: Meta) = listOfNotNull(t.id, t.imdb_id).distinct()
+    private fun names(t: Meta) = listOfNotNull(t.id, t.imdb_id, otherId(t.id)).distinct()
 
     /** Straight to its sources: a film's, or those of the episode the show is at. A show nobody has details of opens its page. */
     override fun play(title: Meta) {
@@ -59,14 +66,22 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
         return SourcesRequest(title, id, v, at.takeIf { app.settingOn("resumePlayback", true) })
     }
 
-    override fun save(title: Meta, on: Boolean) {
-        app.setLibrary(title, on)
+    /** With the id the addons know, as the other devices keep it. The scope ends with the profile, so nothing lands in another's. */
+    private fun named(title: Meta, then: (Meta) -> Unit) {
+        mine.scope.launch { resolved(title).let { if (app.active?.syncId == mine.profile.syncId) then(it) } }
+    }
+
+    override fun save(title: Meta, on: Boolean) = named(title) { t ->
+        app.setLibrary(t, on)
+        if (on) saved(title)
         Says.say(if (on) tr("Added to watchlist") else tr("Removed from watchlist"), if (on) "bookmark.fill" else "bookmark")
     }
 
     override fun mark(title: Meta, seen: Boolean) {
-        if (title.isMovie) app.setWatched(title.type, title.imdb_id ?: title.id, title.name, title.poster, null, null, seen)
-        else marksShow?.invoke(title, seen) ?: way.open(title, null)
+        if (title.isMovie) named(title) { t ->
+            app.setWatched(t.type, t.imdb_id ?: t.id, t.name, t.poster, null, null, seen)
+            marked()
+        } else marksShow?.invoke(title, seen) ?: way.open(title, null)
     }
 
     override fun collections(title: Meta): List<CollectionMark> = marks(title)
@@ -75,7 +90,8 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
 
     override fun share(title: Meta) {
         // Harbor's own address of a title, as the iPhone shares it.
-        val link = "harbor://detail/${title.type}/${Uri.encode(title.id)}"
+        val id = otherId(title.id) ?: title.id
+        val link = "harbor://detail/${title.type}/${Uri.encode(id)}"
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)
         mine.all.context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }

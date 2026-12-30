@@ -17,6 +17,8 @@ import app.harbor.core.debrid.StatusAddon
 import app.harbor.core.streams.AddonDescriptor
 import app.harbor.core.streams.AddonRanking
 import app.harbor.core.subtitles.SubtitleSearching
+import app.harbor.phone.pages.discover.LocalBrowseDesk
+import app.harbor.phone.pages.home.AppBrowse
 import app.harbor.phone.pages.start.Gate
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.tv.Addon
@@ -147,8 +149,13 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     val scope = CoroutineScope(SupervisorJob(all.scope.coroutineContext[Job]) + Dispatchers.Main.immediate)
     val cards = AppCardDesk(this)
 
+    /** The addons were asked for, whatever came of it: until then "none" isn't known to be so. */
+    var addonsRead by mutableStateOf(false)
+        private set
+
     // Home:
     // Discover:
+    val browse = AppBrowse(this)
     // Titles:
     // Search and Library:
     // Sources:
@@ -158,12 +165,13 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
 
     init {
         // A change made in Settings is in use at once.
-        scope.launch { snapshotFlow { app.addonCollection.list }.collectLatest { all.readAddons() } }
+        scope.launch { snapshotFlow { app.addonCollection.list }.collectLatest { all.readAddons(); addonsRead = true } }
     }
 
     val provides: Array<ProvidedValue<*>> get() = arrayOf(
         LocalCardDesk provides cards,
         // Home and Discover:
+        LocalBrowseDesk provides browse.desk,
         // Titles:
         // Search and Library:
         // Sources:
@@ -172,7 +180,10 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         // Settings:
     )
 
-    internal fun close() = scope.cancel()
+    internal fun close() {
+        browse.close()
+        scope.cancel()
+    }
 }
 
 /** Null only in the gallery. */

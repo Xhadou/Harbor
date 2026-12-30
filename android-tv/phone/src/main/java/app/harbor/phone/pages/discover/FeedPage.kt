@@ -70,7 +70,7 @@ fun FeedPage(feed: Feed) {
             if (going.isNotEmpty()) item("continue") {
                 val width = CardSize.continues(LocalPageWidth.current)
                 Shelf(if (feed == Feed.Shows) tr("Pick up where you left off") else tr("Continue Watching"), going, { it.source }) { _, p ->
-                    ContinueCard(p, width, menu = { emptyList() }) { desk.resume(p) }
+                    ContinueCard(p, width, menu = { desk.menu(p) }) { desk.resume(p) }
                 }
             }
             if (picks.isNotEmpty()) item("picks") { TitleShelf("topPicks", tr("Top Picks for You"), picks) }
