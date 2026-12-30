@@ -33,6 +33,8 @@ jobs:
       # Nothing listens there: no test may reach the deployed service or relay.
       HARBOR_SERVICE_URL: http://127.0.0.1:9
       HARBOR_RELAY_URL: ws://127.0.0.1:9
+      # More side by side, and tests that watch the clock miss their moment.
+      SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH: "4"
     steps:
       - name: Checkout
         uses: actions/checkout@v6
