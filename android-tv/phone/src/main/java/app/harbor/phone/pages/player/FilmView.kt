@@ -57,6 +57,9 @@ internal fun List<Cue>.laid(look: SubtitleLook, room: Float): List<Cue> {
     return placed + cue.build()
 }
 
+/** At the left the film's name is in the way too, not only the line. */
+private const val OVER_NAME = 0.44
+
 /** From the screen's side, past the camera. */
 private const val EDGE = 0.06f
 
@@ -133,7 +136,7 @@ internal fun FilmView(film: FilmModel, lifted: Boolean, modifier: Modifier = Mod
     val view = remember(film) { FilmScreen(context, film).also { it.moved = moved } }
     DisposableEffect(film) { onDispose { view.leave() } }
     val look = film.settings.look
-    val raise by animateFloatAsState((1 - look.position(if (lifted) 0.3 else 0.0, null, styled = false) / 100).toFloat(), move(QUICK), label = "raise")
+    val raise by animateFloatAsState((1 - look.position(if (!lifted) 0.0 else if (look.alignX == "left") OVER_NAME else 0.3, null, styled = false) / 100).toFloat(), move(QUICK), label = "raise")
     // A film that is prepared anew has another renderer for its styled subtitles.
     val tracks = film.picker?.tracks
     val shown = !film.inWindow || film.settings.windowShowsSubtitles
