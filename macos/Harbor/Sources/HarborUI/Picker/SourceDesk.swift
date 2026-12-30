@@ -57,7 +57,8 @@ final class SourceDesk {
     func leaveToViewer() {
         guard !gaveUp else { return }
         withAnimation(Motion.quick) { gaveUp = true; awaited = nil }
-        look?()
+        // Every addon has answered and only the services are waited for: what there is shows at once.
+        if let look { look() } else if !done { Task { await rank() } }
     }
 
     /// Runs until every addon has answered. `partial`: whether the list is drawn on the way there.
@@ -143,7 +144,7 @@ final class SourceDesk {
         let (events, out) = AsyncStream<Event>.makeStream()
         let feed = Task { for await a in answers { out.yield(.answer(a)) }; out.finish() }
         var drawn = ContinuousClock.now - .seconds(1), late: Task<Void, Never>?, checked: Task<Void, Never>?
-        var auto = auto, answered: [String] = [], first: ContinuousClock.Instant?, looked = 0, wake: Task<Void, Never>?, patience = began
+        var auto = auto, answered: [String] = [], first: ContinuousClock.Instant?, looked = 0, slow = false, wake: Task<Void, Never>?, patience = began
         func look(in seconds: Double) {
             wake?.cancel()
             wake = Task { try? await Task.sleep(for: .seconds(seconds)); if !Task.isCancelled { out.yield(.look) } }
@@ -179,8 +180,9 @@ final class SourceDesk {
                         looked = torrents
                         checked?.cancel()
                         let ask = Task { [all, held] in await desk.holdings(of: all, held ?? .init()) }
-                        // A service that takes long says it later, and holds nothing up.
-                        if let now = await ask.value(within: 2) { services.holdings = now } else {
+                        // A service that takes long says it later, and holds nothing up but once.
+                        if let now = await ask.value(within: slow ? 0 : 2) { services.holdings = now } else {
+                            slow = true
                             checked = Task { let h = await ask.value; if !Task.isCancelled { services.holdings = h; out.yield(.look) } }
                         }
                         if Task.isCancelled { return false }

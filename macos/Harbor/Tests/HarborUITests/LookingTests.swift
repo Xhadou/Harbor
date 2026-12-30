@@ -52,6 +52,38 @@ struct LookingTests {
         _ = _web
     }
 
+    /// Every addon has answered, and a debrid service that says nothing is all that is waited for.
+    private func beforeASlowService(_ house: Household, _ work: (AppModel) async throws -> Void) async throws {
+        house.cloud.withLock { $0.also = { r in if r.path.contains("api.torbox.app/") { sleep(12); return .text("{}") } else { return nil } } }
+        let web = try await house.serve(), set = try await house.tv(web)
+        #expect(try await set.vault.writeSealedSetting(house.me.syncId, "tbKey", "sam"))
+        let addon = try await Loopback { _ in .text(#"{"streams":[\#(Self.stream("⚡ Severance.S02E03.1080p.WEB-DL.H264-NTb"))]}"#, type: "application/json") }
+        let app = try await house.app(web, on: house.me)
+        for (k, v) in [("instantPlay", true), ("rememberLastStream", true)] { app.change(k, .bool(v)) }
+        app.addons = [Addon(base: "\(addon.origin)/quick", name: "quick", resources: [.init(name: "stream", types: nil, prefixes: nil)], id: "quick")]
+        #expect(await app.extras.debrids.current().slugs == [.tb])
+        try await work(app)
+        withExtendedLifetime((web, addon)) {}
+    }
+
+    @Test func aSlowServiceDoesNotHoldUpWhatCanStart() async throws {
+        try await beforeASlowService(Household()) { app in
+            let (took, from) = await look(app)
+            #expect(from == "quick" && took < 6, "\(took) s")
+        }
+    }
+
+    @Test func theListShowsAtOnceWhileAServiceIsSlow() async throws {
+        try await beforeASlowService(Household()) { app in
+            let desk = SourceDesk(), run = Task { await desk.run(Self.episode, model: app, partial: false, auto: Self.episode.auto) }
+            try await Task.sleep(for: .seconds(1.2))
+            desk.leaveToViewer()
+            try await Task.sleep(for: .seconds(1.5))
+            #expect(desk.found.raw == 1 && desk.gaveUp)
+            run.cancel()
+        }
+    }
+
     /// Not a check: how evenly the page moves in a window while many sources come in.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["HARBOR_MEASURE"] != nil)) func measure() async throws {
         let (app, _web) = try await app((0..<6).map { "a\($0)" } + ["last"]) { name in
