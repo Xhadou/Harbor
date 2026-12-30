@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -65,9 +66,8 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -164,41 +164,41 @@ private fun NoEye(way: String, go: () -> Unit) = Box(Modifier.fillMaxSize().safe
 /** The camera's picture, with the light left on where the code goes. */
 @Composable
 private fun Looking(tvs: TvDesk, broken: () -> Unit) {
-    var hole by remember { mutableStateOf(Rect.Zero) }
     CameraPicture(tvs::scanned, broken)
-    Box(
-        Modifier.fillMaxSize().drawBehind {
-            if (hole.isEmpty) return@drawBehind
-            val corner = CornerRadius(28.dp.toPx())
-            val around = Path().apply {
-                fillType = PathFillType.EvenOdd
-                addRect(Rect(Offset.Zero, size))
-                addRoundRect(RoundRect(hole, corner))
-            }
-            drawPath(around, Color.Black.copy(alpha = 0.6f))
-            drawRoundRect(Color.White.copy(alpha = 0.9f), hole.topLeft, hole.size, corner, style = Stroke(3.dp.toPx()))
-        },
-    ) {
+    Box(Modifier.fillMaxSize().clipToBounds()) {
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
             val wide = maxWidth > maxHeight
             val side = minOf(if (wide) maxWidth * 0.45f else maxWidth * 0.84f, if (wide) maxHeight * 0.9f else maxHeight * 0.45f, 340.dp)
-            val frame = @Composable {
-                Box(Modifier.size(side).onGloballyPositioned { hole = it.boundsInRoot() }, Alignment.Center) {
+            val eye = @Composable {
+                Box(Modifier.size(side).drawBehind { frame() }, Alignment.Center) {
                     val spec = Motion.quick.here<Float>()
                     AnimatedVisibility(tvs.looking, enter = fadeIn(spec), exit = fadeOut(spec)) {
                         Box(Modifier.background(Color.Black.copy(alpha = 0.6f), Theme.cardShape).padding(18.dp)) { Working(size = 28.dp) }
                     }
                 }
             }
-            if (wide) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { frame(); Guide(tvs, Modifier.widthIn(max = 320.dp)) }
+            if (wide) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { eye(); Guide(tvs, Modifier.widthIn(max = 320.dp)) }
             // Shares of the height, not the middle: the frame stays where it is, whatever is said under it.
             else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.weight(0.7f))
-                frame()
+                eye()
                 Guide(tvs, Modifier.weight(1f).padding(top = 28.dp).widthIn(max = 420.dp))
             }
         }
     }
+}
+
+/** The edge round where the code goes, and the dark around it as far as any screen reaches: one with the frame while the page moves. */
+private fun DrawScope.frame() {
+    val corner = CornerRadius(28.dp.toPx())
+    val far = size.maxDimension * 10
+    val around = Path().apply {
+        fillType = PathFillType.EvenOdd
+        addRect(Rect(-far, -far, far, far))
+        addRoundRect(RoundRect(Rect(Offset.Zero, size), corner))
+    }
+    drawPath(around, Color.Black.copy(alpha = 0.68f))
+    drawRoundRect(Color.White.copy(alpha = 0.9f), cornerRadius = corner, style = Stroke(3.dp.toPx()))
 }
 
 /** What to do, or that this code is none of ours. */

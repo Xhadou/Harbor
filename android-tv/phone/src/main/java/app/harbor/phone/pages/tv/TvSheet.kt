@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -48,7 +50,7 @@ import app.harbor.phone.look.Line
 import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.MainButton
 import app.harbor.phone.look.Motion
-import app.harbor.phone.look.SheetHead
+import app.harbor.phone.look.SheetTop
 import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Text
 import app.harbor.phone.look.Theme
@@ -87,8 +89,11 @@ private fun Sheet(parts: PhoneParts, s: TvSheet) {
     HoldsSheet(sends) {}
     val opens = Motion.open.here<Float>(); val quick = Motion.quick.here<Float>()
     AnimatedContent(s.at, Modifier.fillMaxWidth(), { fadeIn(opens) togetherWith fadeOut(quick) using SizeTransform { _, _ -> Motion.open.spec() } }, Alignment.TopCenter, "tv") { at ->
-        Column(Modifier.fillMaxWidth()) {
-            SheetHead(if (at == TvStep.Asking) tr("Set up this TV?") else tr("Set up a TV"), if (at == TvStep.Sending) null else tvs::close)
+        // With large letters it is as tall as the tallest sheet, and scrolls.
+        Column(Modifier.fillMaxWidth().heightIn(max = LocalWindowInfo.current.containerDpSize.height * 0.9f)) {
+            SheetTop(if (at == TvStep.Sending) null else tvs::close) {
+                Fit(if (at == TvStep.Asking) tr("Set up this TV?") else tr("Set up a TV"), Type.headline, Modifier.semantics { heading() }, lines = 2, least = 0.5f, align = TextAlign.Center)
+            }
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
                 when (at) {
                     TvStep.Asking -> Asking(parts, s)
