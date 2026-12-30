@@ -55,6 +55,7 @@ import app.harbor.phone.pages.library.LibraryPage
 import app.harbor.phone.pages.player.PlayerPage
 import app.harbor.phone.pages.search.SearchPage
 import app.harbor.phone.pages.settings.SettingsSheet
+import app.harbor.phone.pages.sources.SeasonSheet
 import app.harbor.phone.pages.sources.SourcesSheet
 import app.harbor.phone.pages.trailers.TrailerPlayerLayer
 import app.harbor.tv.TvProfile
@@ -108,7 +109,9 @@ fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entri
     }
 
     // It stands over the player as well, so it goes while a film is up and is there again after it.
-    HarborSheet(way.sources.takeIf { way.film == null }, { way.sources = null }) { SourcesSheet(it) }
+    val sources = way.sources.takeIf { way.film == null }
+    HarborSheet(sources?.takeIf { it.season.isEmpty() }, { way.sources = null }) { SourcesSheet(it) }
+    HarborSheet(sources?.takeIf { it.season.isNotEmpty() }, { way.sources = null }, Detents.Fits) { SeasonSheet(it) }
     HarborSheet(way.settings, { way.settings = null }, Detents.Large) { SettingsSheet(it) }
     HarborSheet(way.editing, { way.editing = null }, Detents.Large) { CollectionEditor(it) }
     way.film?.let { film -> PlayerPage(film) { if (way.film?.id == film.id) way.film = null } }

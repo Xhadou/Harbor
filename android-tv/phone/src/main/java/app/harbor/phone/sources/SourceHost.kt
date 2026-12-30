@@ -45,6 +45,10 @@ open class SourceHost {
     open val addonsRefused: String? get() = null
     open fun switchProfile() {}
 
+    /** The saved film that is up, whose file may not go. */
+    open var playing: String?
+        get() = null
+        set(_) {}
     /** The player, over whatever is open. */
     open fun play(r: PlaybackRequest) {}
     /** A finished download, from its file. */

@@ -1,5 +1,8 @@
 package app.harbor.phone.pages.sources
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
@@ -19,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextAlign
@@ -26,9 +30,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
+import app.harbor.core.downloads.SeasonDownload
 import app.harbor.core.streams.ScoredStream
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.SourcesRequest
+import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.look.GlassButton
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.SheetHead
@@ -36,9 +42,11 @@ import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.Working
 import app.harbor.phone.look.here
+import app.harbor.phone.pages.title.SeasonDownloads
 import app.harbor.phone.sources.LocalSources
 import app.harbor.phone.sources.SourceDesk
 import app.harbor.phone.sources.SourceFinder
+import app.harbor.phone.sources.SourceSeason
 import app.harbor.phone.sources.episodeLine
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
@@ -51,6 +59,8 @@ import kotlinx.coroutines.flow.drop
 fun SourcesSheet(request: SourcesRequest) {
     val way = LocalWay.current
     val center = LocalSources.current ?: return SheetHead(request.title.name, { way.sources = null })
+    val context = LocalContext.current
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val finder = remember(request, center) { SourceFinder(request, center) }
     Searches(finder) { pick, others ->
         // It may have been closed at the last moment, and be on its way down.
@@ -61,7 +71,11 @@ fun SourcesSheet(request: SourcesRequest) {
     }
 
     fun pick(s: ScoredStream) {
-        if (request.download) { if (finder.saves(s)) way.sources = null } else {
+        if (request.download) {
+            if (!finder.saves(s)) return
+            way.sources = null
+            PhoneDownloads.get(context).ask { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        } else {
             center.play(s, finder.filled, finder.meta)
             // The film goes over the list, which is there again after it, and starts nothing by itself then.
             way.sources = request.copy(auto = null, startMs = null)
@@ -77,6 +91,16 @@ fun SourcesSheet(request: SourcesRequest) {
             SourceRows(finder, ::pick)
         }
     }
+}
+
+/** A season to save. What is begun there goes on with the sheet gone. */
+@Composable
+fun SeasonSheet(request: SourcesRequest) {
+    val way = LocalWay.current
+    val center = LocalSources.current ?: return
+    val downloads = center.host.downloads ?: return
+    val season = remember(request, center) { SeasonDownload(SourceSeason(center, request), downloads, request.title, request.season, center.scope) }
+    SeasonDownloads(request, season) { way.sources = null }
 }
 
 /** Runs the finder's search, again whenever it is turned, and shows what comes in. */

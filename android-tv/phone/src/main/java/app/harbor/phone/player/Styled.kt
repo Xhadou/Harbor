@@ -9,6 +9,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import io.github.peerless2012.ass.AssRender
 import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.AssHandlerConfig
 import io.github.peerless2012.ass.media.type.AssRenderType
@@ -27,6 +28,14 @@ class Styled(private val context: Context) {
     fun start(player: ExoPlayer) = handler.init(player)
     fun view(): View = AssSubtitleView(context, handler)
     fun release() = handler.release()
+
+    private var scaled: Pair<AssRender, Float>? = null
+    /** How large the file's own words are drawn. A film that begins has a renderer of its own. */
+    fun scale(by: Float) {
+        val r = handler.render ?: return
+        if (scaled == r to by) return
+        r.setFontScale(by); scaled = r to by
+    }
 
     companion object {
         fun isStyled(mime: String?) = mime == MimeTypes.TEXT_SSA

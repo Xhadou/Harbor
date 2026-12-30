@@ -25,6 +25,10 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.session.MediaSession
 import app.harbor.core.base.tr
+import app.harbor.core.subtitles.SubLang
+import app.harbor.core.subtitles.SubtitleDesk
+import app.harbor.core.subtitles.SubtitleFinder
+import app.harbor.core.subtitles.SubtitleMemory
 import app.harbor.phone.player.FilmAudience.Event
 import app.harbor.phone.player.FilmAudience.Order
 import app.harbor.tv.*
@@ -34,6 +38,8 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonElement
+import java.io.File
 
 /** What the player asks over the picture before it goes on. */
 sealed interface PlayerPrompt {
@@ -77,6 +83,14 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private val ears = FilmEars(context, ::hear)
     private val effects = SoundEffects(player.session)
     val pictures = SeekPictures(context, scope)
+    val subtitles = FilmSubtitles(this)
+    /** Picks and fetches subtitles; null where the host has no search for them. */
+    val desk: SubtitleDesk? = host.subtitleSearch?.let { s ->
+        val folder = File(context.cacheDir, "subtitles")
+        SubtitleDesk(SubtitleFinder(s.sources, scope, folder), subtitles, SubtitleMemory(s.kept), scope, folder)
+    }
+    /** The desk's or the profile's pick is no choice of the show's. */
+    private var quiet = false
     var session: MediaSession? = null
         private set
 
@@ -188,6 +202,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private var jumpWork: Job? = null
     private var toastWork: Job? = null
     private var filmWork: Job? = null
+    private var begun = false
 
     private fun now() = SystemClock.elapsedRealtime()
 
@@ -205,7 +220,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     }
 
     private fun load(r: PlaybackRequest, from: Long, again: Boolean = false) {
-        val another = r.videoId != request.videoId || r.playId != request.playId || filmWork == null
+        val another = r.videoId != request.videoId || r.playId != request.playId || !begun
         gave.begin(r)
         request = r
         gaveWay = gave.times
@@ -218,6 +233,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
 
     /** All that belongs to the film and not to the source it comes from. */
     private fun beginFilm() {
+        begun = true
         val r = request
         settings = host.settings(r)
         filmWork?.cancel(); skipWork?.cancel()
@@ -236,7 +252,18 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         speed = host.speedFor(r)
         exo.setPlaybackSpeed(speed)
         addonSubtitles = null
+        cues = emptyList()
+        if (desk != null) return seekSubtitles()
         filmWork = scope.launch { addonSubtitles = (r.source.subtitles + host.subtitles(r)).distinctBy { it.url }; picker?.carry(addonSubtitles) }
+    }
+
+    /** Subtitles for this film, by the file it comes from. */
+    private fun seekSubtitles() {
+        val r = request
+        val plan = trackPlan(host.trackDefaults(), host.showTracks(r), r.anime)
+        val named = host.subtitleSearch?.sources?.langs.orEmpty()
+        val langs = plan.text.flatMap { key -> named.filter { langKey(it) == key }.ifEmpty { listOf(SubLang.normalize(key)) } }.distinct()
+        desk?.begin(host.subtitleFilm(r), langs, settings.subtitles.copy(textOff = plan.textOff))
     }
 
     // ---- Opening the source
@@ -265,7 +292,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         opened = film
         val r = request
         // Another source of the same video keeps the addon's subtitle, in its first prepare.
-        val seed = FilmKeeper.prefs.textSub?.takeIf { FilmKeeper.prefs.textVideo == r.videoId }
+        val seed = FilmKeeper.prefs.textSub?.takeIf { FilmKeeper.prefs.textVideo == r.videoId && Uri.parse(it.url).let { u -> u.scheme != "file" || File(u.path.orEmpty()).exists() } }
         player.headers = film.headers
         player.foreign = setOfNotNull(seed?.let { Uri.parse(it.url) })
         val show = host.showTracks(r)
@@ -273,7 +300,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             exo, FilmKeeper.prefs, r.videoId,
             plan = trackPlan(host.trackDefaults(), show, r.anime),
             addonsFirst = show?.text != null && show.text != OFF_KEY,
-            remember = { change -> host.rememberTracks(r, change) },
+            remember = { change -> if (!quiet) host.rememberTracks(r, change) },
         ).also { p -> seed?.let(p::seed) }
         exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon().clearOverrides().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build()
         val item = MediaItem.Builder().setMediaId(r.videoId).setUri(film.url).setMediaMetadata(said(r))
@@ -334,12 +361,14 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             if (opened == null || cameUp) return
             cameUp = true; pill = null; failure = null
             host.started(request)
+            // It may have come from another source than the one the search began with.
+            if (desk != null && desk.finder.playing?.url != host.subtitleFilm(request).url) { seekSubtitles(); desk.ready() }
             effects.apply(host.soundProfile(), host.evenLoudness())
             if (!asked && !host.kid && !request.saved) { asked = true; checkUntil = now() + 1_500 }
         }
 
         override fun onVideoSizeChanged(videoSize: VideoSize) { size = videoSize }
-        override fun onCues(cueGroup: CueGroup) { cues = cueGroup.cues }
+        override fun onCues(cueGroup: CueGroup) { cues = cueGroup.cues; cuesFrom = cueGroup.presentationTimeUs / 1_000 }
 
         override fun onTracksChanged(tracks: Tracks) {
             if (opened == null) return
@@ -349,7 +378,9 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             // The sound of a film without one.
             if (picture.isEmpty() && !tracks.isEmpty) cameUp = true
             picker?.onTracks(tracks)
-            picker?.carry(addonSubtitles)
+            // The desk asks the addons itself.
+            picker?.carry(if (desk == null) addonSubtitles else emptyList())
+            if (tracks.groups.isNotEmpty()) desk?.ready()
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -556,11 +587,22 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
 
     fun fill(on: Boolean) { if (on != fills) { fills = on; host.fills = on } }
 
-    fun shiftSubtitles(ms: Long) { player.subtitles.ms = ms; subtitleShift = player.subtitles.ms }
+    fun shiftSubtitles(ms: Long) {
+        player.subtitles.ms = ms; subtitleShift = player.subtitles.ms
+        // Moved later than now, the lines on screen haven't come yet; the player brings them again.
+        if (cues.isNotEmpty() && exo.currentPosition - subtitleShift < cuesFrom) cues = emptyList()
+    }
+    private var cuesFrom = 0L
     fun shiftSound(ms: Long) { player.sound.ms = ms; soundShift = player.sound.ms }
 
     /** A subtitle from outside of the film, put on now and kept for the video. */
     fun use(s: AddonSubtitle) { player.foreign += Uri.parse(s.url); picker?.pick(s) }
+
+    internal fun put(s: AddonSubtitle) = quietly { use(s) }
+    internal fun quietly(pick: TrackPicker.() -> Unit) { quiet = true; try { picker?.pick() } finally { quiet = false } }
+
+    /** Settings changed over the film, in use at once. */
+    fun change(to: Map<String, JsonElement?>) { host.change(to); settings = host.settings(request) }
 
     fun say(words: String) {
         toast = words

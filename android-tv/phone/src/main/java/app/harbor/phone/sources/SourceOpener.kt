@@ -17,6 +17,7 @@ import app.harbor.phone.player.FilmSource
 import app.harbor.phone.player.OpenFailure
 import app.harbor.phone.player.OpenedFilm
 import app.harbor.phone.player.PlaybackRequest
+import app.harbor.phone.player.SubtitleSources
 import app.harbor.tv.AppModel
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
@@ -69,6 +70,7 @@ class SourceOpener(private val center: SourceCenter) {
     /** Its first picture is there. */
     fun plays(r: PlaybackRequest) {
         trouble(r).plays()
+        center.host.playing = (r.source.raw as? DownloadItem)?.path
         center.noteHistory(r)
         (r.source.raw as? ParsedStream)?.let { center.failed.remove(it.stream); center.dead.clear(it.stream) }
     }
@@ -109,7 +111,7 @@ class SourceOpener(private val center: SourceCenter) {
 }
 
 /** The player's host with the profile's own sources: addons, debrid services and downloads. `way`: the pages the player leads to. */
-open class SourceFilmHost(model: AppModel, protected val center: SourceCenter, private val way: Way? = null) : AppFilmHost(model, way) {
+open class SourceFilmHost(model: AppModel, protected val center: SourceCenter, private val way: Way? = null, subtitles: SubtitleSources? = null) : AppFilmHost(model, way, subtitles) {
     protected val opener = SourceOpener(center)
 
     /** A pasted link nobody knows the title of: nothing of it is kept or sent anywhere. */

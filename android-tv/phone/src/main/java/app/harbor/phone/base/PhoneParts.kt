@@ -27,6 +27,7 @@ import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.phone.pages.home.AppBrowse
 import app.harbor.phone.pages.library.AppLibraryDesk
 import app.harbor.phone.pages.library.LocalLibraryDesk
+import app.harbor.phone.pages.player.LocalFilmHost
 import app.harbor.phone.pages.search.AppSearchDesk
 import app.harbor.phone.pages.search.LocalSearchDesk
 import app.harbor.phone.pages.settings.DirectoryDesk
@@ -34,11 +35,14 @@ import app.harbor.phone.pages.settings.OrderDesk
 import app.harbor.phone.pages.start.Gate
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.phone.player.AppFilmHost
+import app.harbor.phone.player.KeptSubtitles
+import app.harbor.phone.player.SubtitleSources
 import app.harbor.phone.sources.AppSourceHost
 import app.harbor.phone.sources.LocalSources
 import app.harbor.phone.sources.PreferencesStore
 import app.harbor.phone.sources.SourceCenter
 import app.harbor.phone.sources.SourceFilmHost
+import app.harbor.phone.sources.SourceSaves
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
 import app.harbor.tv.AppModel
@@ -172,6 +176,15 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
             snapshotFlow { Triple(app.profiles, app.profiles.map { finger.stamp(it) }, app.stack.firstOrNull() == Screen.HarborLogin) }
                 .collect { (profiles, _, _) -> finger.settle(profiles, app.harbor.signedIn) }
         }
+        val downloads = PhoneDownloads.get(context)
+        val saves = SourceSaves { owner -> mine?.takeIf { it.profile.syncId == owner }?.sources }
+        scope.launch {
+            snapshotFlow { Triple(app.stack.firstOrNull() != Screen.HarborLogin, app.active?.let { it.syncId to it.kid }, app.profiles.mapTo(HashSet()) { it.syncId }) }.collect { (signedIn, who, roster) ->
+                // While it is asked who is watching, the last one's go on.
+                if (!signedIn || who != null) downloads.follow(saves, who?.first?.takeIf { !who.second }, signedIn, roster)
+            }
+        }
+        scope.launch { snapshotFlow { way.film == null }.collect { if (it) downloads.playing = null } }
         scope.launch { snapshotFlow { app.accountEdits.recoveryLost }.collect { if (it) lostRecovery.happened() } }
         // A child has no settings: whatever leads there, they close before they are up.
         scope.launch { snapshotFlow { way.settings != null && SettingsDoor.of(app.active, false) == SettingsDoor.Shut }.collect { if (it) way.settings = null } }
@@ -214,7 +227,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         AppSourceHost(this), all.scope, OkHttpHTTP(all.net), PreferencesStore(all.context.getSharedPreferences("sources", Context.MODE_PRIVATE)), all.context.filesDir.resolve("anime"),
     ) { PlayableHere.fromDevice() }
     // Player:
-    val films: AppFilmHost = SourceFilmHost(app, sources, all.way)
+    val films: AppFilmHost = SourceFilmHost(app, sources, all.way, SubtitleSources(all.subtitles, KeptSubtitles(all.context, profile.syncId)))
     // Downloads:
     // Settings:
     val directory = DirectoryDesk(app.addonDirectory, scope) { app.phoneSettings.showAdultAddons.value }

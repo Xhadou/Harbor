@@ -92,7 +92,12 @@ internal fun BoxScope.Panels(film: FilmModel, slots: PlayerSlots, edges: Edges) 
         Box(Modifier.width(380.dp).fillMaxHeight().clip(RoundedCornerShape(30.dp)).background(Color(0.09f, 0.09f, 0.1f, 0.9f)).wall(film::touch)) {
             AnimatedContent(shown, transitionSpec = { fadeIn(quick) togetherWith fadeOut(quick) }, label = "panel") { p ->
                 when (p) {
-                    Panel.Subtitles -> Listing(film, tr("Subtitles")) { Subtitles(film, slots) }
+                    Panel.Subtitles -> {
+                        val desk = film.desk
+                        if (slots.subtitles != null) slots.subtitles.invoke(film)
+                        else if (desk != null) SubtitlePanel(desk, film.subtitles, film.host.kid, film::closePanels)
+                        else Listing(film, tr("Subtitles")) { Subtitles(film) }
+                    }
                     Panel.Audio -> Listing(film, tr("Audio")) { Audio(film) }
                     Panel.Episodes -> Episodes(film)
                     Panel.Sources -> if (slots.sources != null) Column { Head(film, tr("Switch stream"), if (film.host.kid) null else Panel.More); slots.sources.invoke(film) } else Sources(film)
@@ -172,7 +177,7 @@ private fun nameOf(f: Format, n: Int): String {
 
 @OptIn(UnstableApi::class)
 @Composable
-private fun Subtitles(film: FilmModel, slots: PlayerSlots) {
+private fun Subtitles(film: FilmModel) {
     val picker = film.picker ?: return Note(tr("Connecting"))
     Line(tr("Off"), on = picker.textOff) { picker.off() }
     var n = 0
@@ -198,7 +203,6 @@ private fun Subtitles(film: FilmModel, slots: PlayerSlots) {
         }
         if (n == 0 && found.isEmpty()) Note(tr("No subtitles"))
     }
-    slots.onlineSubtitles?.invoke(film)
     if (!picker.textOff) ShiftLine(film.subtitleShift, film::shiftSubtitles)
 }
 

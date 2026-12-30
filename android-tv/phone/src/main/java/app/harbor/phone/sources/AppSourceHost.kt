@@ -66,6 +66,9 @@ class AppSourceHost(private val mine: ProfileParts) : SourceHost() {
         return Added(true, if (gives) null else tr("{name} was added, but it does not find streams. Add one that does.", "name" to AddonManager.nameOf(found)))
     }
 
+    override var playing: String?
+        get() = PhoneDownloads.get(all.context).playing
+        set(path) { PhoneDownloads.get(all.context).playing = path }
     override fun switchProfile() { all.way.startOver(); model.switchProfile() }
     override fun play(r: PlaybackRequest) { all.way.film = r }
     override fun play(saved: DownloadItem) = play(SourceOpener.saved(saved, downloads.offlineMeta(saved)))

@@ -2,8 +2,13 @@ package app.harbor.phone.pages.player
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.text.Layout
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.LineHeightSpan
 import android.view.Gravity
 import android.view.SurfaceView
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -26,6 +31,45 @@ import androidx.media3.ui.SubtitleView
 import app.harbor.core.subtitles.SubtitleLook
 import app.harbor.phone.R
 import app.harbor.phone.player.FilmModel
+import kotlin.math.roundToInt
+
+/** The Mac's measures are of so many lines, and small on a phone. */
+private const val LINES = 720
+private const val PHONE = 1.35
+
+/**
+ * Plain lines as the profile has them: at its side, with its room between them. Two that are said at once
+ * would be written over each other, so they become one. Those with a place of their own stay there.
+ */
+@OptIn(UnstableApi::class)
+internal fun List<Cue>.laid(look: SubtitleLook, room: Float): List<Cue> {
+    // WebVTT says of a line at the bottom that it is at the bottom.
+    val (plain, placed) = partition { it.text != null && (it.line == Cue.DIMEN_UNSET || (it.lineType == Cue.LINE_TYPE_NUMBER && it.line == -1f)) && (it.position == Cue.DIMEN_UNSET || it.position == 0.5f) }
+    if (plain.isEmpty()) return this
+    val words = SpannableStringBuilder()
+    plain.forEach { if (words.isNotEmpty()) words.append('\n'); words.append(it.text) }
+    if (room != 0f) words.setSpan(Room(room.roundToInt()), 0, words.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    val cue = Cue.Builder().setText(words)
+    when (look.alignX) {
+        "left" -> cue.setPosition(EDGE).setPositionAnchor(Cue.ANCHOR_TYPE_START).setTextAlignment(Layout.Alignment.ALIGN_NORMAL)
+        "right" -> cue.setPosition(1 - EDGE).setPositionAnchor(Cue.ANCHOR_TYPE_END).setTextAlignment(Layout.Alignment.ALIGN_OPPOSITE)
+    }
+    return placed + cue.build()
+}
+
+/** At the left the film's name is in the way too, not only the line. */
+private const val OVER_NAME = 0.44
+
+/** From the screen's side, past the camera. */
+private const val EDGE = 0.06f
+
+/** More room, or less, under every line but the last. */
+private class Room(private val px: Int) : LineHeightSpan {
+    override fun chooseHeight(text: CharSequence, start: Int, end: Int, from: Int, height: Int, metrics: Paint.FontMetricsInt) {
+        if (end >= text.length) return
+        metrics.descent += px; metrics.bottom += px
+    }
+}
 
 /**
  * The picture on a surface of its own, so that HDR reaches the screen as it is; styled and drawn
@@ -59,7 +103,11 @@ internal class FilmScreen(context: Context, private val film: FilmModel) : Frame
     }
 
     fun look(l: SubtitleLook) {
-        val face = runCatching { ResourcesCompat.getFont(context, if (l.bold) R.font.inter_bold else R.font.inter_semibold) }.getOrNull() ?: Typeface.DEFAULT
+        val face = when (l.font) {
+            "system" -> Typeface.create(Typeface.SANS_SERIF, if (l.bold) Typeface.BOLD else Typeface.NORMAL)
+            "serif" -> Typeface.create(Typeface.SERIF, if (l.bold) Typeface.BOLD else Typeface.NORMAL)
+            else -> runCatching { ResourcesCompat.getFont(context, if (l.bold) R.font.inter_bold else R.font.inter_semibold) }.getOrNull() ?: Typeface.DEFAULT
+        }
         val box = l.style == "box"
         written.setStyle(CaptionStyleCompat(
             SubtitleLook.color(l.color, l.opacity), if (box) SubtitleLook.color(l.boxColor, l.boxOpacity) else Color.TRANSPARENT, Color.TRANSPARENT,
@@ -68,15 +116,16 @@ internal class FilmScreen(context: Context, private val film: FilmModel) : Frame
         ))
         written.setApplyEmbeddedFontSizes(false)
         // The Mac's sizes are of 720 lines; on a phone that is small, so half as much again.
-        written.setFractionalTextSize((l.scale(32.0) / 720 * 1.35).toFloat(), true)
+        written.setFractionalTextSize((l.scale(32.0) / LINES * PHONE).toFloat(), true)
+        film.player.styled.scale(if (l.keepsOwnSize) 1f else l.scale(1.0).toFloat())
     }
 
     /** [raise]: how far the words stand over the lower edge, in shares of the height. */
-    fun cues(list: List<Cue>, raise: Float, shown: Boolean) {
+    fun cues(list: List<Cue>, look: SubtitleLook, raise: Float, shown: Boolean) {
         val (pictures, texts) = list.partition { it.bitmap != null }
         drawn.setCues(if (shown) pictures else emptyList())
         written.setBottomPaddingFraction(raise)
-        written.setCues(if (shown) texts else emptyList())
+        written.setCues(if (shown) texts.laid(look, (look.spacing / LINES * PHONE * height).toFloat()) else emptyList())
     }
 }
 
@@ -87,11 +136,13 @@ internal fun FilmView(film: FilmModel, lifted: Boolean, modifier: Modifier = Mod
     val view = remember(film) { FilmScreen(context, film).also { it.moved = moved } }
     DisposableEffect(film) { onDispose { view.leave() } }
     val look = film.settings.look
-    val raise by animateFloatAsState((1 - look.position(if (lifted) 0.3 else 0.0, null, styled = false) / 100).toFloat(), move(QUICK), label = "raise")
+    val raise by animateFloatAsState((1 - look.position(if (!lifted) 0.0 else if (look.alignX == "left") OVER_NAME else 0.3, null, styled = false) / 100).toFloat(), move(QUICK), label = "raise")
+    // A film that is prepared anew has another renderer for its styled subtitles.
+    val tracks = film.picker?.tracks
     val shown = !film.inWindow || film.settings.windowShowsSubtitles
     AndroidView({ view }, modifier) {
         it.shape(film.size.width, film.size.height, film.size.pixelWidthHeightRatio, film.fills && !film.inWindow)
-        it.look(look)
-        it.cues(film.cues, raise, shown)
+        if (tracks != null) it.look(look)
+        it.cues(film.cues, look, raise, shown)
     }
 }
