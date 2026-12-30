@@ -198,10 +198,16 @@ struct LibraryCalendarTests {
     }
 
     @Test func whatWasFoundIsShownBeforeTheSlowest() async throws {
-        let open = Locked<[CheckedContinuation<Void, Never>]>([])
+        // Whether the rest was shown, and who waits for that: either may come first.
+        let gate = Locked<(open: Bool, waiting: [CheckedContinuation<Void, Never>])>((false, []))
         let http = StubHTTP { r in
             let a = WebAsk(r.url)
-            if a.path.contains("tt99") { await withCheckedContinuation { c in open.withLock { $0.append(c) } } }
+            if a.path.contains("tt99") {
+                await withCheckedContinuation { c in
+                    let open = gate.withLock { g in if !g.open { g.waiting.append(c) }; return g.open }
+                    if open { c.resume() }
+                }
+            }
             let id = a.path.split(separator: "/").last!.replacingOccurrences(of: ".json", with: "")
             return HTTPResponse(200, #"{"meta":{"id":"\#(id)","name":"\#(id)","videos":[{"season":1,"episode":1,"released":"2026-12-05T02:00:00.000Z"}]}}"#)
         }
@@ -209,7 +215,7 @@ struct LibraryCalendarTests {
         let partial = Locked<[Int]>([])
         let all = try await ReleaseCalendar(browsing: browsing(http, key: nil), settings: nil).month(2026, 12, from: .library, library: l) { list in
             partial.withLock { $0.append(list.count) }
-            let waiting = open.withLock { w in defer { w = [] }; return w }
+            let waiting = gate.withLock { g in defer { g = (true, []) }; return g.waiting }
             waiting.forEach { $0.resume() }
         }
         #expect(partial.withLock { $0 } == [6])
