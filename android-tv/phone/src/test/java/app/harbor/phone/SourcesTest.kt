@@ -1,10 +1,20 @@
 package app.harbor.phone
 
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
+import app.harbor.core.debrid.DebridCenter
+import app.harbor.core.debrid.DebridDesk
+import app.harbor.core.debrid.DebridEntry
+import app.harbor.core.debrid.DebridFailure
+import app.harbor.core.debrid.DebridService
+import app.harbor.core.streams.EpisodeHint
+import app.harbor.core.debrid.keyField
 import app.harbor.core.picker.Addon
 import app.harbor.core.picker.HTTPClient
 import app.harbor.core.picker.HTTPRequest
 import app.harbor.core.picker.HTTPResponse
 import app.harbor.core.picker.PickDebrid
+import app.harbor.core.picker.PlayableHere
 import app.harbor.core.picker.SourceTable
 import app.harbor.core.picker.TableSource
 import app.harbor.core.picker.Unreachable
@@ -20,6 +30,7 @@ import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.base.Way
 import app.harbor.phone.player.OpenFailure
 import app.harbor.phone.player.PlaybackRequest
+import app.harbor.phone.pages.PageRests
 import app.harbor.phone.pages.search.LinkDesk
 import app.harbor.phone.sources.PastedLinks
 import app.harbor.phone.sources.SourceCenter
@@ -39,14 +50,19 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.util.concurrent.CountDownLatch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -118,7 +134,7 @@ class SourcesTest {
     private val film = SourcesRequest(Meta(id = "local:1", type = "movie", name = "Film"), "local:1")
     private val looking = film.copy(auto = AutoPick(best = true))
 
-    private class Host(override val addons: List<Addon>, override var settings: JsonObject? = null, override val kid: Boolean = false) : SourceHost() {
+    private open class Host(override val addons: List<Addon>, override var settings: JsonObject? = null, override val kid: Boolean = false) : SourceHost() {
         override val profile = "me"
         val played = mutableListOf<PlaybackRequest>()
         override fun play(r: PlaybackRequest) { played += r }
@@ -231,6 +247,145 @@ class SourcesTest {
         f.change(asked = false)
         assertEquals("https://example.com/2.mkv", f.rows[0].source.stream.url)
         assertEquals(f.rows[0].id, f.best)
+    }
+
+    /** Every number of rows the page is drawn with, as Android tells the page of a change. */
+    private fun CoroutineScope.drawn(f: SourceFinder): List<Int> {
+        val sizes = mutableListOf<Int>()
+        val told = Snapshot.registerGlobalWriteObserver { launch { Snapshot.sendApplyNotifications() } }
+        launch { try { snapshotFlow { f.rows.size }.collect { sizes += it } } finally { told.dispose() } }
+        return sizes
+    }
+
+    private val kinds = listOf("2160p REMUX DV HDR TrueHD Atmos", "2160p WEB-DL HDR10 DDP5.1", "1080p BluRay x265 DTS", "1080p WEB-DL x264 AAC", "720p HDTV x264")
+    private fun many(addon: Int) = (0 until 150).joinToString(",") { file(addon * 1000 + it, "${kinds[it % kinds.size]}-G$it") }
+
+    private fun CoroutineScope.ten(here: () -> PlayableHere? = { null }): Pair<SourceFinder, List<CompletableDeferred<Unit>>> {
+        val gates = List(10) { CompletableDeferred<Unit>() }
+        val web = Web { name -> name.drop(1).toInt().let { gates[it].await(); """{"streams":[${many(it)}]}""" } }
+        val host = Host(List(10) { Addon("https://a$it.example", "a$it", listOf(Addon.Resource("stream", null, null)), "a$it") })
+        return SourceFinder(film, SourceCenter(host, this, web, here = here)) to gates
+    }
+
+    @Test fun fifteenHundredSourcesAreListedOnceForEveryAddonThatAnswers() = run {
+        val (f, gates) = ten()
+        val sizes = drawn(f)
+        val lists = mutableSetOf<List<TableSource>>()
+        val search = launch { f.search() }
+        until { f.desk.pending.size == 10 }
+        for ((n, gate) in gates.withIndex()) {
+            gate.complete(Unit)
+            // The first show at once, and each one's before the next has answered.
+            until { f.rows.size == (n + 1) * 150 }
+            lists += f.state.all
+        }
+        search.join()
+        delay(50)
+        lists += f.state.all
+        assertEquals(List(11) { it * 150 }, sizes)
+        // The end, with nothing new, makes no list.
+        assertEquals(10, lists.size)
+        assertTrue(f.over && f.state.all.all { it.playable.plays })
+    }
+
+    /** Reading a long list takes longer than the next addon needs to answer. */
+    @Test fun aListThatIsBeingReadIsShownThoughMoreComes() = run {
+        val slow = CountDownLatch(1)
+        val (f, gates) = ten { slow.await(); null }
+        val sizes = drawn(f)
+        val search = launch { f.search() }
+        until { f.desk.pending.size == 10 }
+        gates[0].complete(Unit)
+        until { f.desk.found.raw == 150 }
+        delay(50)
+        gates[1].complete(Unit)
+        until { f.desk.found.raw == 300 }
+        assertEquals(0, f.rows.size)
+        slow.countDown()
+        until { f.rows.size == 300 }
+        delay(20)
+        assertEquals(listOf(0, 150, 300), sizes)
+        search.cancel()
+    }
+
+    @Test fun answersInARushAreListedTogether() = run {
+        val (f, gates) = ten()
+        val sizes = drawn(f)
+        val search = launch { f.search() }
+        until { f.desk.pending.size == 10 }
+        gates.forEach { it.complete(Unit) }
+        search.join()
+        delay(50)
+        assertEquals(1500, sizes.last())
+        assertTrue("drawn ${sizes.size - 1} times", sizes.size in 2..6)
+    }
+
+    /** One service that lists what it holds only after `slow`. */
+    private fun slowDebrid(slow: CompletableDeferred<Unit>): DebridCenter {
+        val service = object : DebridService {
+            override val slug = DebridSlug.tb
+            override suspend fun account() = throw DebridFailure("x")
+            override suspend fun cached(hashes: List<String>) = emptySet<String>()
+            override suspend fun library(): List<DebridEntry> { slow.await(); return emptyList() }
+            override suspend fun link(hash: String, fileIdx: Int?, episode: EpisodeHint?) = throw DebridFailure("x")
+        }
+        return DebridCenter(CoroutineScope(SupervisorJob() + Dispatchers.Default), { "me" }, { if (it == DebridSlug.tb.keyField) "made up" else null }) { DebridDesk(listOf(service)) }
+    }
+
+    /** What the services hold may take its time: the last addon's sources don't. */
+    @Test fun theLastAnswerDoesNotWaitForTheServices() = run {
+        val slow = CompletableDeferred<Unit>()
+        val web = Web { name -> if (name == "b") delay(60); """{"streams":[${file(if (name == "b") 2 else 1)}]}""" }
+        val host = object : Host(listOf("a", "b").map { Addon("https://$it.example", it, listOf(Addon.Resource("stream", null, null)), it) }) {
+            override val debrids = slowDebrid(slow)
+        }
+        val f = SourceFinder(film, SourceCenter(host, this, web))
+        val search = launch { f.search() }
+        until { f.rows.size == 2 }
+        assertFalse(f.desk.done)
+        slow.complete(Unit)
+        search.join()
+        assertEquals(2, f.rows.size)
+    }
+
+    @Test fun sourcesThatComeWithTheDetailsAreListedAndNoAddonIsAsked() = run {
+        val own = Addon("https://own.example", "Own", listOf(Addon.Resource("stream", null, null)), "org.own")
+        val stream = AddonStream("", "", name = "HD", url = "https://example.com/own.mkv")
+        val listed = Meta(id = "own:9", type = "movie", name = "Something else", released = "2020-01-01", origin = own.origin)
+        val details = listed.copy(videos = listOf(Video(id = "own:9", streams = listOf(stream))))
+        val web = Web { """{"streams":[${file(1)}]}""" }
+        val host = object : Host(listOf(own)) { override suspend fun meta(title: Meta): Meta? = details }
+        val c = SourceCenter(host, this, web)
+        val f = SourceFinder(SourcesRequest(listed, listed.id), c)
+        f.search()
+        assertEquals(listOf("https://example.com/own.mkv" to "Own"), f.rows.map { it.source.stream.url to it.addonName })
+        assertEquals(emptyList<String>(), web.sent.filter { "/stream/" in it })
+        // An episode is found by its own id, and without any the addons are asked.
+        val show = Meta(id = "own:s", type = "series", name = "Own show", origin = own.origin, videos = listOf(
+            Video(id = "own:s:1", season = 1, episode = 1, streams = listOf(stream)), Video(id = "own:s:2", season = 1, episode = 2)))
+        for ((v, url) in show.videos.zip(listOf("https://example.com/own.mkv", "https://example.com/1.mkv"))) {
+            val e = SourceFinder(SourcesRequest(show, v.id, v), c)
+            e.search()
+            assertEquals(listOf(url), e.rows.map { it.source.stream.url })
+        }
+    }
+
+    /** Straight after a film its page still goes: a sheet that came up then filled the screen. */
+    @Test fun afterAFilmTheSheetWaitsForThePage() = runTest {
+        val page = PageRests()
+        page.follow(film = false)
+        assertTrue(page.rests)
+        page.follow(film = true)
+        assertFalse(page.rests)
+        // Another film before the moment is over.
+        val soon = launch { page.follow(film = false) }
+        delay(200)
+        soon.cancelAndJoin()
+        delay(1_000)
+        assertFalse(page.rests)
+        val began = testScheduler.currentTime
+        page.follow(film = false)
+        assertTrue(page.rests && testScheduler.currentTime - began >= 400)
     }
 
     @Test fun anOrderIsUsedAtOnceAndKeptWithTheProfile() = run {

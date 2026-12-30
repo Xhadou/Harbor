@@ -19,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,8 +47,6 @@ import app.harbor.phone.sources.SourceDesk
 import app.harbor.phone.sources.SourceFinder
 import app.harbor.phone.sources.SourceSeason
 import app.harbor.phone.sources.episodeLine
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.drop
 
 /**
  * Where a video's sources are found and picked, half over the page it was asked from. While Play looks for one by
@@ -103,12 +100,9 @@ fun SeasonSheet(request: SourcesRequest) {
     SeasonDownloads(request, season) { way.sources = null }
 }
 
-/** Runs the finder's search, again whenever it is turned, and shows what comes in. */
+/** Runs the finder's search, again whenever it is turned. */
 @Composable
-internal fun Searches(finder: SourceFinder, plays: (ScoredStream, List<ScoredStream>) -> Unit = { _, _ -> }) {
-    LaunchedEffect(finder, finder.turn) { finder.search(plays) }
-    LaunchedEffect(finder) { snapshotFlow { finder.desk.found }.drop(1).collectLatest { finder.take() } }
-}
+internal fun Searches(finder: SourceFinder, plays: (ScoredStream, List<ScoredStream>) -> Unit = { _, _ -> }) = LaunchedEffect(finder, finder.turn) { finder.search(plays) }
 
 /** The part of a sheet that shows while it stands at half height, under its handle. */
 @Composable

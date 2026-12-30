@@ -12,6 +12,7 @@ import app.harbor.core.streams.ScoredStream
 import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.look.Says
 import app.harbor.tv.Meta
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -58,17 +59,27 @@ class SourceFinder(val request: SourcesRequest, private val center: SourceCenter
         over = false
         if (again) stage = Stage.List
         desk.onGaveUp = { change(asked = true); stage = Stage.List }
+        // One list after another, each to its end and then the newest there is: begun anew with every answer, none
+        // would be shown before the answers stop coming.
+        val news = Channel<Unit>(Channel.CONFLATED)
+        desk.onFound = { news.trySend(Unit) }
+        val shows = launch { for (n in news) take() }
         val details = launch { center.meta(request.title)?.let { meta = it } }
         desk.run(request, partial = auto == null, again = again, auto = auto)
         // The player takes the episodes from there; a title nobody describes isn't waited for long.
         withTimeoutOrNull(4_000) { details.join() }
         details.cancel()
-        if (auto != null && !desk.gaveUp) center.starting(desk.order)?.let { (pick, others) -> plays(pick, others); return@coroutineScope }
+        if (auto != null && !desk.gaveUp) center.starting(desk.order)?.let { (pick, others) ->
+            shows.cancel()
+            plays(pick, others)
+            return@coroutineScope
+        }
         // It was to start and nothing could: the list then, whole.
         if (!desk.done) desk.run(request, partial = true)
         if (!again && !request.download) prepare()
-        state.read(desk, filled)
-        change(asked = false)
+        news.close()
+        shows.join()
+        take()
         over = true
         val saved = center.host.downloads?.saved(request.title.id, request.videoId) != null
         stage = ends(desk.found.raw, saved, center.findsNothing, center.mayAddAddons)
@@ -89,9 +100,9 @@ class SourceFinder(val request: SourcesRequest, private val center: SourceCenter
 
     /** `asked`: by the viewer, so rows that were held give way. */
     fun change(asked: Boolean) {
-        state.refresh(filled, asked)
+        state.refresh(asked)
         // While somebody is among them the first one stays the first.
-        val top = (if (state.holding && !asked) state.rows.firstOrNull { it.id == best }?.source else null) ?: match
+        val top = (if (state.holding && !asked) state.rows.firstOrNull { it.id == best }?.source else null) ?: state.match
         val now = SourceOrder.bestFirst(state.rows, top, state.sort)
         rows = now.rows
         best = now.best
@@ -99,13 +110,6 @@ class SourceFinder(val request: SourcesRequest, private val center: SourceCenter
 
     /** What was found has changed: read off the main thread, then shown. */
     suspend fun take() { state.read(desk, filled); change(asked = false) }
-
-    /** The best match is one this phone can show, where there is one. */
-    private val match: ScoredStream? get() {
-        val first = desk.found.primary ?: return null
-        val here = center.here ?: return first
-        return if (here.check(first.parsed).plays) first else desk.found.all.firstOrNull { here.check(it.parsed).plays } ?: first
-    }
 
     fun loosen(to: StreamChoices.Safety) { center.scope.launch { desk.loosen(to); state.read(desk, filled); change(asked = true) } }
 

@@ -68,6 +68,8 @@ class SourceDesk(private val center: SourceCenter) {
     /** What the services hold in their own lists, once they said so. */
     private var held: DebridDesk.Libraries? = null
     private var look: (() -> Unit)? = null
+    /** Answers came that the list doesn't show yet. */
+    private var owes = false
 
     /** Nothing starts by itself any more: the list as it is by now, and what still comes. */
     fun leaveToViewer() {
@@ -85,7 +87,7 @@ class SourceDesk(private val center: SourceCenter) {
      */
     suspend fun run(request: SourcesRequest, partial: Boolean, balanced: Boolean = false, again: Boolean = false, auto: AutoPick? = null): Unit = coroutineScope {
         this@SourceDesk.request = request
-        streams = sortedMapOf(); failures = emptyList(); order = emptyList(); askedIds = emptyList(); pending = emptyList(); awaited = null; held = null
+        streams = sortedMapOf(); failures = emptyList(); order = emptyList(); owes = false; askedIds = emptyList(); pending = emptyList(); awaited = null; held = null
         done = false; gaveUp = false
         // Whoever saves a file picks it by eye, or wants a whole season's: nothing is held back.
         val saving = request.download || request.season.isNotEmpty()
@@ -117,6 +119,8 @@ class SourceDesk(private val center: SourceCenter) {
             askedIds = search.asked
             pending = search.asked
             if (listen(search.answers, desk, began, partial, auto)) { libraries.cancel(); return@coroutineScope }
+            // The last answers don't wait for what the services hold.
+            if (owes && !libraries.isCompleted) rank()
         } else streams[0] = own
         val held = libraries.await()
         val query = DebridLibrary.Query.asked(asked.type, asked.id, asked.name, asked.year, asked.season, asked.episode)
@@ -138,6 +142,8 @@ class SourceDesk(private val center: SourceCenter) {
         val r = request
         val b = brief
         if (r == null || b == null) return AutoChoice() to emptyList()
+        // What the phone can show is asked of Android the first time, which takes a moment.
+        withContext(Dispatchers.Default) { center.here }
         val choice = center.choice(r, auto, center.asked(b).facts, b.names)
         return choice to withContext(Dispatchers.Default) { choice.candidates(found.playable, raw = found.unfiltered.filter { !it.stream.opensPage }) }
     }
@@ -208,6 +214,7 @@ class SourceDesk(private val center: SourceCenter) {
                     } else if (next != null) look(next)
                 } else if (partial || gaveUp) {
                     late?.cancel()
+                    owes = true
                     if (now() - drawn > 0.25) { rank(); drawn = now() } else late = launch { delay(250); rank() }
                 }
             }
@@ -224,7 +231,7 @@ class SourceDesk(private val center: SourceCenter) {
     private val everything: List<AddonStream> get() = streams.values.flatten()
 
     private suspend fun rank() = take(ranked())
-    private fun take(next: FoundSources) { found = next; onFound(next) }
+    private fun take(next: FoundSources) { owes = false; found = next; onFound(next) }
 
     private suspend fun ranked(): FoundSources {
         val r = request ?: return found
