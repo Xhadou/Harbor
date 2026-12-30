@@ -81,6 +81,17 @@
   }
 }
 
+/* The rows run from edge to edge, close together: they are one list with the ring. */
+.hset-panel {
+  overflow: clip;
+  padding-block: 6px;
+  border-radius: var(--mac-radius-panel, 16px);
+  background: var(--mac-fill-well, var(--color-elevated));
+}
+/* Inside a section's own card the rows bring their padding along, as its other rows do. */
+.hset-list {
+  margin-inline: calc(-1 * var(--hset-row-pad-inline));
+}
 .hset-swatch {
   width: 11px;
   height: 11px;

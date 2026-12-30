@@ -47,6 +47,13 @@ export type UsageSource = {
 /** What still comes in right after the player closed was for what it played. */
 const TAIL_MS = 60_000;
 
+/** What a request itself weighs belongs to what it fetched: "sent" is what peers were given. */
+const whole = <T extends WindowUse>(use: T): T => ({
+  ...use,
+  received: use.received + use.sent,
+  sent: 0,
+});
+
 /** Puts what was counted into the book: which title, whose, on which day. */
 export class UsageMeter {
   private source: UsageSource;
@@ -125,12 +132,13 @@ export class UsageMeter {
           whose?.named,
         );
       };
-      for (const use of native) {
+      for (const all of native) {
+        const use = whole(all);
         if (use.kind === "film") add(use, owner);
         else if (use.kind === "download" && use.of) add(use, this.source.download(use.of));
         else add(use, null);
       }
-      for (const use of this.source.window()) add(use, use.kind === "film" ? owner : null);
+      for (const use of this.source.window()) add(whole(use), use.kind === "film" ? owner : null);
       for (const use of this.fresh(torrents)) add(use, this.torrentOwner(use.infoHash, owner));
       if (owner && seconds > 0) {
         next = addUse(

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { DownloadItem } from "@/lib/download/downloads-store";
 import { useT } from "@/lib/i18n";
-import { useSize } from "@/lib/usage/size";
+import { apart, useSize } from "@/lib/usage/size";
 import { savedTitles, type SavedFilm, type SavedTitle } from "@/lib/usage/storage-rules";
 import { ChevronDown, Trash2 } from "../icons";
 import { ROW_ACTION_DANGER } from "../kit";
@@ -22,7 +22,7 @@ export function DownloadsList({
   const titles = useMemo(() => savedTitles(films), [films]);
   const rows = useLeaving(titles, (title) => title.id);
   return (
-    <div className="harbor-settings-group">
+    <div className="hset-list">
       {rows.map(({ id, row, gone }) => (
         <Fold key={id} open={!gone}>
           <TitleRow
@@ -56,10 +56,15 @@ function TitleRow({
   const [open, setOpen] = useState(false);
   const first = items.get(title.items[0]);
   const show = first?.season != null;
-  const episodes = useLeaving(films, (film) => film.id);
+  const place = ({ id }: SavedFilm) =>
+    (items.get(id)?.season ?? 0) * 1e5 + (items.get(id)?.episode ?? 0);
+  const episodes = useLeaving(
+    [...films].sort((a, b) => place(a) - place(b)),
+    (film) => film.id,
+  );
   const poster = title.items.map((id) => items.get(id)?.poster).find(Boolean);
   const under = [
-    show ? t("{n} episodes", { n: title.count }) : (first?.subtitle ?? ""),
+    show && title.count > 1 ? t("{n} episodes", { n: title.count }) : (first?.subtitle ?? ""),
     title.watched === 0
       ? ""
       : title.watched === title.count
@@ -67,6 +72,7 @@ function TitleRow({
         : t("{n} watched", { n: title.watched }),
   ]
     .filter(Boolean)
+    .map(apart)
     .join(" · ");
   return (
     <div>
@@ -76,18 +82,20 @@ function TitleRow({
         ) : (
           <span aria-hidden className="hset-title-poster" />
         )}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-[16.5px] font-medium text-ink" dir="auto">
+        <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+          <span className="max-w-full truncate text-[16.5px] font-medium text-ink" dir="auto">
             {title.name}
           </span>
-          {under && <span className="truncate text-[14.5px] text-ink-subtle">{under}</span>}
+          {under && (
+            <span className="max-w-full truncate text-[14.5px] text-ink-subtle">{under}</span>
+          )}
         </span>
         <span className="hset-part-size">{size(title.bytes)}</span>
         {show && (
           <button
             type="button"
             aria-expanded={open}
-            aria-label={`${title.name}, ${t("{n} episodes", { n: title.count })}`}
+            aria-label={`${title.name}, ${under}`}
             onClick={() => setOpen((value) => !value)}
             className="hset-title-open harbor-press-pop grid h-11 w-11 shrink-0 place-items-center rounded-[8px] text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
           >
@@ -111,8 +119,8 @@ function TitleRow({
             {episodes.map(({ id, row, gone }) => (
               <Fold key={id} open={!gone}>
                 <div className="flex min-h-[52px] items-center gap-3.5 pe-4">
-                  <span className="min-w-0 flex-1 truncate text-[15.5px] text-ink-muted" dir="auto">
-                    {items.get(id)?.subtitle ?? row.name}
+                  <span className="min-w-0 flex-1 truncate text-[15.5px] text-ink-muted">
+                    <bdi>{items.get(id)?.subtitle ?? row.name}</bdi>
                   </span>
                   {row.watchedAt != null && (
                     <span className="shrink-0 text-[14.5px] text-ink-subtle">{t("Watched")}</span>

@@ -26,6 +26,9 @@ export function useSize(): (bytes: number) => string {
   return (bytes) => formatSize(bytes, language);
 }
 
+/** Kept to itself on a line of several: beside "4K", Arabic would take the "8.4" of "8.4 GB" away. */
+export const apart = (part: string): string => `\u2068${part}\u2069`;
+
 /** "2026-12-30" in the viewer's words. */
 export function formatDay(day: string, language = "en"): string {
   const [year, month, date] = day.split("-").map(Number);

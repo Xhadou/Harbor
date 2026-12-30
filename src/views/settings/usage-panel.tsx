@@ -14,7 +14,7 @@ import {
   type UsagePeriod,
 } from "@/lib/usage/book";
 import { refreshUsage, resetUsage, useUsageBook } from "@/lib/usage/desk";
-import { formatDay, useSize } from "@/lib/usage/size";
+import { apart, formatDay, useSize } from "@/lib/usage/size";
 import { OptionScale, ModalButton, ROW_ACTION, ROW_DESC, SettingsModal } from "./kit";
 import { Section } from "./shared";
 import { Ring, SHADES, Swatch } from "./storage/ring";
@@ -84,7 +84,7 @@ function Usage() {
             size={size}
             under={empty ? t("Nothing counted yet") : undefined}
           />
-          <div className="harbor-settings-group">
+          <div className="hset-panel">
             {USAGE_KINDS.map((kind) => (
               <div key={kind} className="hset-part">
                 <Swatch shade={KINDS[kind].shade} />
@@ -97,9 +97,11 @@ function Usage() {
               </div>
             ))}
             {sum !== null && sum.sent > 0 && (
-              <div className="hset-part text-ink-subtle">
+              <div className="hset-part">
                 <span aria-hidden className="w-[11px] shrink-0" />
-                {t("{size} sent to other peers", { size: size(sum.sent) })}
+                <span className="text-ink-subtle">
+                  {t("{size} sent to other peers", { size: size(sum.sent) })}
+                </span>
               </div>
             )}
           </div>
@@ -108,7 +110,7 @@ function Usage() {
 
       {titles.length > 0 && (
         <Section title={t("What used the most")}>
-          <SoftSwap swapKey={period} className="harbor-settings-group">
+          <SoftSwap swapKey={period} className="hset-list">
             {titles.slice(0, TITLES).map((title) => (
               <TitleLine key={title.id} title={title} />
             ))}
@@ -171,6 +173,7 @@ function TitleLine({ title }: { title: TitleUse }) {
     title.perHour === null ? "" : t("{size} an hour", { size: size(title.perHour) }),
   ]
     .filter(Boolean)
+    .map(apart)
     .join(" · ");
   return (
     <div className="hset-title-row">
@@ -179,11 +182,13 @@ function TitleLine({ title }: { title: TitleUse }) {
       ) : (
         <span aria-hidden className="hset-title-poster" />
       )}
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[16.5px] font-medium text-ink" dir="auto">
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+        <span className="max-w-full truncate text-[16.5px] font-medium text-ink" dir="auto">
           {title.name}
         </span>
-        {under && <span className="truncate text-[14.5px] text-ink-subtle">{under}</span>}
+        {under && (
+          <span className="max-w-full truncate text-[14.5px] text-ink-subtle">{under}</span>
+        )}
       </span>
       <span className="hset-part-size">{size(title.total)}</span>
     </div>

@@ -274,6 +274,16 @@ test("the page's own loads count where they give a size, and never twice", () =>
   assert.deepEqual(takeWindowUses(), []);
 });
 
+test("what a request weighs is part of what it fetched, not sent to peers", async () => {
+  const { desk, meter } = stand();
+  takeWindowUses();
+  noteUse("other", "https://a.example/ask", 700, 300);
+  desk.native.push({ kind: "other", of: null, received: 50, sent: 20 });
+  await meter.settle();
+  const sum = sumOf(meter.book!, "today", TODAY);
+  assert.deepEqual([sum.received, sum.sent, sum.kinds.other], [1070, 0, 1070]);
+});
+
 test("an answer is passed on as it was, and tells how much of it was read", async () => {
   const plain = new Response("twelve bytes", { status: 201, headers: { "x-a": "1" } });
   Object.defineProperty(plain, "url", { value: "https://a.example/x" });

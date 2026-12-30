@@ -19,13 +19,14 @@ import {
 import { useT } from "@/lib/i18n";
 import { useActiveKid } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
-import { useSize } from "@/lib/usage/size";
+import { apart, useSize } from "@/lib/usage/size";
 import { DELETE_WATCHED, dueFilms, type DeleteWatched } from "@/lib/usage/storage-rules";
 import { useView } from "@/lib/view";
 import { Check, Loader2, Trash2 } from "./icons";
 import {
   ModalButton,
   ROW_ACTION_DANGER,
+  ROW_ACTION_PRIMARY,
   ROW_DESC,
   SettingGroup,
   SettingRow,
@@ -169,12 +170,22 @@ function Storage() {
       if (ticked.has("downloads")) await remove(clearable.map((item) => item.id));
     });
 
-  const askToDelete = (ids: string[], bytes: number, yes: () => void, sub?: string) =>
-    setQuestion({
-      title: t("Delete {n} downloads, {size}?", { n: ids.length, size: size(bytes) }),
-      sub,
-      yes,
-    });
+  const askToDelete = (ids: string[], bytes: number, yes: () => void, sub?: string) => {
+    const only = ids.length === 1 ? items.get(ids[0]) : undefined;
+    setQuestion(
+      only
+        ? {
+            title: t("Delete {name}", { name: only.title }),
+            sub: [only.subtitle, size(bytes)].filter(Boolean).map(String).map(apart).join(" · "),
+            yes,
+          }
+        : {
+            title: t("Delete {n} downloads, {size}?", { n: ids.length, size: size(bytes) }),
+            sub,
+            yes,
+          },
+    );
+  };
 
   const pickRule = (next: DeleteWatched) => {
     const profile = activeScopedProfileId();
@@ -215,7 +226,7 @@ function Storage() {
             }
           />
           <div className="flex flex-col gap-3">
-            <div className="harbor-settings-group" role="group" aria-label={t("Clear")}>
+            <div className="hset-panel" role="group" aria-label={t("Clear")}>
               {PARTS.map((part) => (
                 <button
                   key={part.id}
@@ -257,7 +268,7 @@ function Storage() {
                     () => void clear(),
                   );
               }}
-              className={`${ROW_ACTION_DANGER} w-full justify-center`}
+              className={`${ROW_ACTION_PRIMARY} w-full justify-center`}
             >
               {busy ? (
                 <Loader2 size={18} className="animate-spin" />
