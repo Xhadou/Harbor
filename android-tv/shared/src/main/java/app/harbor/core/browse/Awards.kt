@@ -7,6 +7,8 @@ import app.harbor.core.data.BundledLists
 import app.harbor.core.data.CuratedList
 import app.harbor.tv.Anime
 import app.harbor.tv.Meta
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 import java.lang.ref.SoftReference
 import java.text.Normalizer
@@ -91,8 +93,11 @@ class Awards(private val lists: BundledLists) {
     /** The best win of each franchise: grand, year, prestige. */
     @Volatile private var bests: Map<String, Triple<Int, Int, Int>> = emptyMap()
 
+    /** Read once though a row of tiles asks at the same time: the file is four megabytes. */
+    private val reading = Mutex()
+
     private suspend fun all(): Map<String, Map<String, AwardBucket>> =
-        data.get() ?: lists.awardHistory().also { data = SoftReference(it) }
+        data.get() ?: reading.withLock { data.get() ?: lists.awardHistory().also { data = SoftReference(it) } }
 
     private suspend fun buckets(award: Award): Map<String, AwardBucket> {
         val file = award.file ?: return all()[award.type].orEmpty()
