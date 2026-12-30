@@ -18,6 +18,7 @@ import contextActionsFallback from "./context-actions-fallback";
 import settingsRefinements from "./zh/settings-refinements";
 import watching from "./zh/watching";
 import ownGround from "./zh/own-ground";
+import signIn from "./zh/sign-in";
 import genreRails from "./zh/genre-rails";
 import coverage from "./zh/coverage";
 import subtitles from "./zh/subtitles";
@@ -102,6 +103,7 @@ const zh: Record<string, string> = {
   ...liveWeb,
   ...watching,
   ...ownGround,
+  ...signIn,
   ...genreRails,
 };
 

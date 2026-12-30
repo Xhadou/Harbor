@@ -18,6 +18,7 @@ import contextActionsFallback from "./context-actions-fallback";
 import settingsRefinements from "./ja/settings-refinements";
 import watching from "./ja/watching";
 import ownGround from "./ja/own-ground";
+import signIn from "./ja/sign-in";
 import genreRails from "./ja/genre-rails";
 import addons from "./ja/addons";
 import appFill from "./ja/app-fill";
@@ -135,6 +136,7 @@ const ja: Record<string, string> = {
   ...liveWeb,
   ...watching,
   ...ownGround,
+  ...signIn,
   ...genreRails,
 };
 

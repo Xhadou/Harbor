@@ -18,6 +18,7 @@ import contextActionsFallback from "./context-actions-fallback";
 import settingsRefinements from "./tr/settings-refinements";
 import watching from "./tr/watching";
 import ownGround from "./tr/own-ground";
+import signIn from "./tr/sign-in";
 import genreRails from "./tr/genre-rails";
 import miscA from "./tr/misc-a";
 import miscB from "./tr/misc-b";
@@ -99,6 +100,7 @@ const tr: Record<string, string> = {
   ...newStrings,
   ...watching,
   ...ownGround,
+  ...signIn,
   ...genreRails,
 };
 

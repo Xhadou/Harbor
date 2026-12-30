@@ -18,6 +18,7 @@ import contextActionsFallback from "./context-actions-fallback";
 import settingsRefinements from "./es/settings-refinements";
 import watching from "./es/watching";
 import ownGround from "./es/own-ground";
+import signIn from "./es/sign-in";
 import genreRails from "./es/genre-rails";
 import sweep from "./es/sweep";
 import used from "./es/used";
@@ -127,6 +128,7 @@ const es: Record<string, string> = {
   ...liveWeb,
   ...watching,
   ...ownGround,
+  ...signIn,
   ...genreRails,
 };
 

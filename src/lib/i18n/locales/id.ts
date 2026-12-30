@@ -18,6 +18,7 @@ import contextActionsFallback from "./context-actions-fallback";
 import settingsRefinements from "./id/settings-refinements";
 import watching from "./id/watching";
 import ownGround from "./id/own-ground";
+import signIn from "./id/sign-in";
 import genreRails from "./id/genre-rails";
 import coverage from "./id/coverage";
 import subtitles from "./id/subtitles";
@@ -100,6 +101,7 @@ const id: Record<string, string> = {
   ...newStrings,
   ...watching,
   ...ownGround,
+  ...signIn,
   ...genreRails,
 };
 
