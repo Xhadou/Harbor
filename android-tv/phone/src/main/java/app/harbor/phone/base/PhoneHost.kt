@@ -23,4 +23,5 @@ class PhoneHost(context: Context) : AppHost {
     override val hasIntro = false
     override fun publishContinue(items: List<LibItem>) {}
     override val storage = Secrets
+    override val keepsEverySignin = true
 }
