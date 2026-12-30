@@ -8,6 +8,7 @@ import app.harbor.core.base.tr
 import app.harbor.phone.look.Says
 import app.harbor.phone.look.backdrop
 import app.harbor.phone.look.isMovie
+import app.harbor.phone.pages.title.quietly
 import app.harbor.phone.pages.trailers.TrailerPlayer
 import app.harbor.tv.AppModel
 import app.harbor.tv.Meta
@@ -53,7 +54,7 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
         val who = mine.profile.syncId
         mine.scope.launch {
             val request = if (title.isMovie) request(title, null) else {
-                val m = runCatching { mine.all.app.titleMeta(mine.all.addons, title.type, title.id, title.name) }.getOrNull()
+                val m = quietly { mine.all.app.titleMeta(mine.all.addons, title.type, title.id, title.name) }
                 val episodes = m?.videos.orEmpty().filter { it.season > 0 }.sortedWith(compareBy(Video::season, Video::episode))
                 val seen = app.active?.let { app.vault.watchedMarks(it.syncId) }?.episodes.orEmpty().let { all -> names(title).flatMap { id -> all.filter { it.startsWith("$id|") }.map { it.removePrefix("$id|").replace('|', ':') } } }.toSet()
                 openingEpisode(episodes, seen, null, app.partWay(title), app.lastPlace(title.type, title.id, title.imdb_id ?: m?.imdb_id), System.currentTimeMillis())?.episode?.let { request(title, it) }
@@ -106,7 +107,7 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
     override fun trailers(title: Meta): List<String>? {
         if (playsTrailer == null) return emptyList()
         found[title.id]?.let { return it }
-        if (asked.add(title.id)) mine.scope.launch { found[title.id] = runCatching { Trailers.idsFor(title) }.getOrDefault(emptyList()) }
+        if (asked.add(title.id)) mine.scope.launch { found[title.id] = quietly { Trailers.idsFor(title) }.orEmpty() }
         return null
     }
     override fun playTrailer(title: Meta) { playsTrailer?.invoke(title) }

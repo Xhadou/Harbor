@@ -2,6 +2,7 @@ package app.harbor.core.tracking
 
 import android.content.SharedPreferences
 import app.harbor.core.base.trKey
+import app.harbor.core.home.quietly
 import app.harbor.core.streams.array
 import app.harbor.core.streams.bool
 import app.harbor.core.streams.content
@@ -162,7 +163,7 @@ class TrackerLists(
         for (some in groups.take(50).mapNotNull { it.firstOrNull() }.filter { it.first !in before }.chunked(10)) {
             coroutineScope {
                 some.map { (id, item) ->
-                    async { related[id] = SimklCache.related(runCatching { ask(Tracker.Simkl, "GET", "/${if (item.isMovie) "movies" else "anime"}/$id") }.getOrNull()) }
+                    async { related[id] = SimklCache.related(quietly { ask(Tracker.Simkl, "GET", "/${if (item.isMovie) "movies" else "anime"}/$id") }) }
                 }.awaitAll()
             }
         }

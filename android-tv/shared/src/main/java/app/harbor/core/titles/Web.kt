@@ -1,5 +1,6 @@
 package app.harbor.core.titles
 
+import app.harbor.core.home.quietly
 import app.harbor.tv.Net
 import app.harbor.tv.Parser
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +55,7 @@ internal fun parsed(text: String?): JsonElement? = text?.let { runCatching { Par
 
 /** Null when it didn't answer with JSON. */
 internal suspend fun getJson(fetch: suspend (String) -> String, url: String): JsonElement? =
-    runCatching { Parser.parseToJsonElement(fetch(url)) }.getOrNull()
+    quietly { Parser.parseToJsonElement(fetch(url)) }
 
 internal fun encoded(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 

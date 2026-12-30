@@ -245,7 +245,7 @@ class AppTitleDesk(
                 val cast = imdb(m)?.takeIf { free }?.let { tt -> mine { ImdbFree.cast(web.fetch, tt) } }.orEmpty()
                 return if (cast.isEmpty()) named else TitleExtras(cast, emptyList())
             }
-            return mine { runCatching { Tmdb.extras(key, m, b.options.region.ifEmpty { "US" }, if (b.viewer.isKid) today() else null) }.getOrNull() ?: named }
+            return mine { quietly { Tmdb.extras(key, m, b.options.region.ifEmpty { "US" }, if (b.viewer.isKid) today() else null) } ?: named }
         }
 
         override suspend fun ratings(m: Meta): TitleRatings? {
