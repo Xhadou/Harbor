@@ -172,10 +172,10 @@ public struct OnlineSubtitles: Sendable {
         for id in tries.prefix(3) where found.isEmpty && end > .now && !Task.isCancelled {
             let left = end.timeIntervalSinceNow, path = "subtitles/\(q.type)/\(id)"
             if !extra.isEmpty {
-                found = await rows(a.resource("\(path)/\(extra.joined(separator: "&")).json"), timeout: min(4, max(1.5, left / 3)), local: local)
+                found = await rows(addonURL(a.base, "\(path)/\(extra.joined(separator: "&")).json"), timeout: min(4, max(1.5, left / 3)), local: local)
             }
             // The film's details confuse some servers; without them they answer.
-            if found.isEmpty { found = await rows(a.resource("\(path).json"), timeout: max(1, end.timeIntervalSinceNow), local: local) }
+            if found.isEmpty { found = await rows(addonURL(a.base, "\(path).json"), timeout: max(1, end.timeIntervalSinceNow), local: local) }
         }
         let slug = a.name.lowercased().replacing(/[^a-z0-9]/, with: "-"), shown = q.shownTitle
         return found.enumerated().compactMap { i, o in
@@ -214,14 +214,6 @@ public struct OnlineSubtitles: Sendable {
     static func fps(_ v: JSON?, _ label: String?) -> Double? {
         if let n = v?.looseDouble, (10...120).contains(n) { return n }
         return label.flatMap { named.groups($0)?[1] }.flatMap { Double($0) }.flatMap { (10...120).contains($0) ? $0 : nil }
-    }
-}
-
-private extension Addon {
-    /// Its address for a path; some carry a query after the manifest's.
-    func resource(_ path: String) -> String {
-        guard let q = base.firstIndex(of: "?") else { return "\(base)/\(path)" }
-        return "\(base[..<q])/\(path)\(base[q...])"
     }
 }
 

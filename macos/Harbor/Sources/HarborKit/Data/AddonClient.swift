@@ -10,7 +10,7 @@ public struct AddonClient: Sendable {
     public init(http: HTTPClient = URLSessionHTTP()) { self.http = http }
 
     public func catalog(_ base: String, type: String, id: String, name: String? = nil) async throws -> [Meta] {
-        let o = try await http.getObject("\(base)/catalog/\(type)/\(id).json")
+        let o = try await http.getObject(addonURL(base, "catalog/\(type)/\(id).json"))
         return (o["metas"]?.array ?? []).compactMap(Meta.init(json:)).from(base).collections(AddonCollections.isOne(type: type, id: id, name: name))
     }
 
@@ -44,7 +44,7 @@ public struct AddonClient: Sendable {
 
     /// What one addon says of a title.
     func meta(at base: String, type: String, id: String) async throws -> Meta? {
-        guard var m = try await http.getObject("\(base)/meta/\(type)/\(id).json")["meta"].flatMap(Meta.init(json:)) else { return nil }
+        guard var m = try await http.getObject(addonURL(base, "meta/\(type)/\(id).json"))["meta"].flatMap(Meta.init(json:)) else { return nil }
         m.origin = Addon.origin(base)
         return m
     }
@@ -53,14 +53,14 @@ public struct AddonClient: Sendable {
     /// addons' order. One that fails gives none.
     public func streams(_ addons: [Addon], type: String, id: String) async -> [Stream] {
         await fromEach(addons.filter { $0.serves("stream", type: type, id: id) }) { addon in
-            Stream.list(in: .object(try await http.getObject("\(addon.base)/stream/\(type)/\(id).json")), addon: addon.name)
+            Stream.list(in: .object(try await http.getObject(addonURL(addon.base, "stream/\(type)/\(id).json"))), addon: addon.name)
         }
     }
 
     /// Subtitles from every installed addon that serves them for this title or episode, once per file.
     public func subtitles(_ addons: [Addon], type: String, id: String) async -> [AddonSubtitle] {
         let all = await fromEach(addons.filter { $0.serves("subtitles", type: type, id: id) }) { addon in
-            AddonSubtitle.list(in: try await http.getObject("\(addon.base)/subtitles/\(type)/\(id).json")["subtitles"], addon: addon.name)
+            AddonSubtitle.list(in: try await http.getObject(addonURL(addon.base, "subtitles/\(type)/\(id).json"))["subtitles"], addon: addon.name)
         }
         var seen = Set<String>()
         return all.filter { seen.insert($0.url).inserted }

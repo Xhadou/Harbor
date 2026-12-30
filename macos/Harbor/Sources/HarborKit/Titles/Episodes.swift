@@ -85,12 +85,21 @@ public enum EpisodeDates {
     /// Out for three days at most.
     public static func isNew(_ s: String?, _ clock: BrowseClock) -> Bool { away(s, clock).map { (-3...0).contains($0) } ?? false }
 
-    /// How long until it is out (episode-release-countdown.ts). Midnight UTC stands for a day alone, and
-    /// a time without its zone for nothing more than that.
+    /// Midnight UTC stands for a day alone, and a time without its zone for nothing more than that.
+    private static func isExact(_ s: String) -> Bool {
+        s.firstMatch(of: /(?i)T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/) != nil && s.firstMatch(of: /(?i)T00:00(:00(\.0+)?)?Z$/) == nil
+    }
+
+    /// The moment it is out, 0 where none is known. A day alone begins at midnight here.
+    public static func out(_ s: String, _ clock: BrowseClock) -> Int {
+        guard !isExact(s), let d = day(s) else { return isoMs(s) }
+        return clock.start(year: d.year, month: d.month, day: d.day)
+    }
+
+    /// How long until it is out (episode-release-countdown.ts).
     public static func countdown(_ s: String?, _ clock: BrowseClock) -> Countdown? {
         guard let s, day(s) != nil else { return nil }
-        let exact = s.firstMatch(of: /(?i)T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/) != nil && s.firstMatch(of: /(?i)T00:00(:00(\.0+)?)?Z$/) == nil
-        if exact {
+        if isExact(s) {
             // A time without seconds is one all the same.
             let whole = s.replacing(/T(\d{2}:\d{2})(?=Z|[+-])/) { "T\($0.1):00" }
             guard let at = ISODate.instantMs(whole), at > clock.now() else { return nil }

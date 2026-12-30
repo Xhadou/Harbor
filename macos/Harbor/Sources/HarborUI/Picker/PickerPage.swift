@@ -284,7 +284,7 @@ struct PickerPage: View {
             return model.asking(s.source.parsed) { model.play(s.source, for: filled, meta: meta) }
         }
         switch PickAction.of(s, model) {
-        case .page: if let url = s.source.parsed.stream.externalUrl.flatMap(URL.init), ["http", "https"].contains(url.scheme?.lowercased() ?? "") { NSWorkspace.shared.open(url) }
+        case .page: if let page = model.page(of: s) { System.open(page) }
         case .play:
             model.failedSources.remove(s.source.parsed.stream)
             model.asking(s.source.parsed) { model.play(s.source, for: filled, meta: meta) }

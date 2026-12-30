@@ -33,7 +33,7 @@ final class FeedModel {
             key = r.key
             // A collection's and an addon's row keep the name their owner gave them.
             title = r.key.hasPrefix("collection-") || r.key.hasPrefix("addon:") ? r.title : RowNames.person(r) ?? RowNames.shown(r.title)
-            kicker = r.kicker.map(RowNames.shown)
+            kicker = r.kicker.map { RowNames.shown($0) }
             addon = r.addon
             items = r.items.map(TitleRef.init)
             ranked = r.ranked

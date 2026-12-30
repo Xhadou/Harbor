@@ -1,3 +1,5 @@
+import CryptoKit
+import Foundation
 import Testing
 @testable import HarborKit
 
@@ -145,5 +147,39 @@ struct AddonModelTests {
         func addon(_ id: String, _ name: String) -> Addon { Addon(base: "https://a.example", name: name, resources: [], id: id) }
         #expect(addon("com.aio.metadata", "AIOMetadata").bringsTmdb && addon("com.stremio.streaming-catalogs", "Streaming Catalogs").bringsTmdb && addon("x", "The TMDB Addon").bringsTmdb)
         #expect(!addon("com.linvo.cinemeta", "Cinemeta").bringsTmdb && !addon("", "Sources").bringsTmdb)
+    }
+
+    /// What follows the "?" can be the addon's sign-in: it stays at the end of whatever it is asked.
+    @Test func aSignInAfterTheManifestGoesWithEveryRequest() async throws {
+        let a = try #require(try read(#"{"transportUrl":"https://a.test/cfg/manifest.json?token=x","manifest":{"id":"a","types":["movie"],"resources":["stream","meta","subtitles"]}}"#))
+        #expect(a.base == "https://a.test/cfg?token=x")
+        let http = StubHTTP { _ in HTTPResponse(200, "{}") }, client = AddonClient(http: http)
+        func asked(_ work: () async -> Void) async -> Set<String> {
+            let before = http.sent.count
+            await work()
+            return Set(http.sent.dropFirst(before).map(\.url))
+        }
+        let sources: Set = ["https://a.test/cfg/stream/movie/tt1.json?token=x"]
+        #expect(await asked { for await _ in client.answers([a], SourceQuestion(type: "movie", ids: ["tt1"]), choices: StreamChoices()).answers {} } == sources)
+        #expect(await asked { _ = await client.streams([a], type: "movie", id: "tt1") } == sources)
+        #expect(await asked { _ = await client.addonStreams([a], type: "movie", id: "tt1") } == sources)
+        #expect(await asked { _ = await client.subtitles([a], type: "movie", id: "tt1") } == ["https://a.test/cfg/subtitles/movie/tt1.json?token=x"])
+        #expect(await asked { _ = try? await client.meta([a], type: "movie", id: "tt1", name: "", strict: true) } == ["https://a.test/cfg/meta/movie/tt1.json?token=x"])
+        #expect(await asked { _ = try? await client.catalog(a.base, type: "movie", id: "top") } == ["https://a.test/cfg/catalog/movie/top.json?token=x"])
+        #expect(await asked { _ = await ServiceHealth.read([Addon(base: a.base, name: "AIOStatus", resources: [])], http: http) } == [
+            "https://a.test/cfg/catalog/other/debridstatus_catalog.json?token=x",
+            "https://a.test/cfg/stream/movie/tt0111161.json?token=x", "https://a.test/cfg/stream/series/tt0944947.json?token=x",
+        ])
+    }
+
+    /// The places given to the sources of a title's words are saved under the digest of the addon's address, which the web app makes the same way.
+    @Test func anAddonKeepsTheNameItIsSavedUnder() throws {
+        func sha(_ s: String) -> String { SHA256.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined() }
+        let plain = try #require(try read(#"{"transportUrl":"https://a.test/cfg/manifest.json","manifest":{"resources":["meta"]}}"#))
+        #expect(plain.base == "https://a.test/cfg" && MetaSources.key(plain) == sha("https://a.test/cfg") && plain.origin == PlayedSource.digest("https://a.test/cfg"))
+        let signed = try #require(try read(#"{"transportUrl":"https://a.test/cfg/manifest.json?token=x","manifest":{"resources":["meta"]}}"#))
+        #expect(MetaSources.key(signed) == sha("https://a.test/cfg/manifest.json?token=x"))
+        // Its own lists' titles are known to be its own.
+        #expect(signed.origin == Addon.origin(addonBase("https://a.test/cfg/manifest.json?token=x")))
     }
 }

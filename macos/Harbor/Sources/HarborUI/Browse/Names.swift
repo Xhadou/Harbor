@@ -4,28 +4,48 @@ import HarborKit
 /// The names HarborKit gives rows and lists, in the person's language. They come as English text,
 /// so every one that has a translation is named here for `scripts/native-strings.mjs` to find.
 enum RowNames {
-    static func shown(_ name: String) -> String {
-        let whole = tr2(name)
-        if whole != name || Words.current.language == "en" { return whole }
+    static func shown(_ name: String, _ words: Words = .current) -> String {
+        let whole = words.text(name)
+        if whole != name || words.language == "en" { return whole }
+        for (head, tail, what) in parts where name.hasPrefix(head) && name.hasSuffix(tail) && name.count > head.count + tail.count {
+            return part(words.text(what), String(name.dropFirst(head.count).dropLast(tail.count)), words)
+        }
         for (head, tail, key) in patterns where name.hasPrefix(head) && name.hasSuffix(tail) && name.count > head.count + tail.count {
             let inner = String(name.dropFirst(head.count).dropLast(tail.count))
-            let word = GenreNames.shown(inner)
-            return Words.current.text(key, ["name": word, "genre": word, "decade": word, "service": word])
+            let word = words.text(inner)
+            return words.text(key, ["name": word, "genre": word, "decade": word, "service": word])
         }
         let two = name.components(separatedBy: " + ")
-        if two.count == 2 { return tr("{genreA} + {genreB}", ["genreA": GenreNames.shown(two[0]), "genreB": GenreNames.shown(two[1])]) }
-        if name.hasSuffix(" Films"), let code = Genres.country(of: String(name.dropLast(6))), let land = Locale(identifier: Words.current.language).localizedString(forRegionCode: code) {
-            return tr("{country} Films", ["country": land])
+        if two.count == 2 { return words.text(trKey("{genreA} + {genreB}"), ["genreA": words.text(two[0]), "genreB": words.text(two[1])]) }
+        if name.hasSuffix(" Films"), let land = land(String(name.dropLast(6)), words) { return words.text(trKey("{country} Films"), ["country": land]) }
+        if let gap = name.firstIndex(of: " ") {
+            let genre = String(name[name.index(after: gap)...])
+            if GenreNames.keys.contains(genre), let land = land(String(name[..<gap]), words) { return part(land, genre, words) }
         }
         return name
+    }
+
+    private static func part(_ what: String, _ genre: String, _ words: Words) -> String { words.text(trKey("{what}: {name}"), ["what": what, "name": words.text(genre)]) }
+
+    /// The country of "Korean", by its own name.
+    private static func land(_ adjective: String, _ words: Words) -> String? {
+        Genres.country(of: adjective).flatMap { Locale(identifier: words.language).localizedString(forRegionCode: $0) }
     }
 
     /// "Clint Eastwood's Westerns", of a genre's page.
     static func person(_ r: BrowseRow) -> String? {
         guard r.key.hasPrefix(GenrePerson.row) else { return nil }
         let name = String(r.key.dropFirst(GenrePerson.row.count))
-        return tr("{name}'s {sub}", ["name": name, "sub": tr2(String(r.title.dropFirst(name.count + 3)))])
+        return tr("{name}'s {sub}", ["name": name, "sub": Words.current.text(String(r.title.dropFirst(name.count + 3)))])
     }
+
+    /// A genre page's own rows, said as "From the 90s: Horror": no language has to bend the genre for it.
+    private static let parts: [(String, String, String)] = [
+        ("Trending ", " Series", trKey("Trending Series")), ("Trending ", " Movies", trKey("Trending movies")), ("", " Documentaries", trKey("Documentaries")),
+        ("International ", "", trKey("International")), ("The 2010s in ", "", trKey("From the 2010s")), ("2000s ", "", trKey("From the 2000s")), ("90s ", "", trKey("From the 90s")),
+        ("80s ", "", trKey("From the 80s")), ("70s ", "", trKey("From the 70s")), ("60s ", "", trKey("From the 60s")), ("Best of the 50s ", "", trKey("From the 50s")),
+        ("Pre-1950 ", "", trKey("Before 1950")),
+    ]
 
     /// The longest first: "Top Rated Comedy Series" is not "Top" something.
     private static let patterns: [(String, String, String)] = [
@@ -35,10 +55,9 @@ enum RowNames {
         ("Hidden Gems from the ", "", trKey("Hidden Gems from the {decade}")), ("Hidden ", " Gems", trKey("Hidden Gems: {name}")), ("Best of the ", "", trKey("Best of the {decade}")),
         ("More from ", "", trKey("More from {name}")), ("Starring ", "", trKey("Starring {name}")), ("Quietly great, ", "", trKey("Quietly great, {decade}")),
         ("A Short Tonight: ", " Under 90", trKey("A Short Tonight: {genre} Under 90")), ("On ", ", picked for you", trKey("On {service}, picked for you")),
+        ("Recent ", " Series", trKey("New {genre} Series")), ("Recent ", " Movies", trKey("New Movies: {name}")), ("Recent ", "", trKey("New in {genre}")),
         ("Trending in ", "", trKey("Trending in {name}")), ("Top ", "", trKey("Top {name}")),
     ]
-
-    private static func tr2(_ s: String) -> String { Words.current.text(s) }
 
     static let keys = [
         trKey("Trending This Week"), trKey("In Theaters Now"), trKey("Critics' Picks"), trKey("All-Time Greats"), trKey("Hidden Gems"), trKey("Quick Watches Under 90"),
@@ -57,6 +76,7 @@ enum RowNames {
         trKey("More stories like these"), trKey("Themes you keep returning to"), trKey("Recently Released"), trKey("Last 90 days"),
         trKey("Documentaries Worth Your Night"), trKey("Highly rated, real life"),
         trKey("Spotlight"), trKey("Hidden gems"), trKey("Most popular"), trKey("Highest rated"), trKey("Recent releases"), trKey("Currently airing"),
+        trKey("Recent picks"), trKey("All-time classics"),
     ]
 }
 
@@ -66,5 +86,6 @@ enum GenreNames {
         trKey("Action"), trKey("Adventure"), trKey("Animation"), trKey("Comedy"), trKey("Crime"), trKey("Documentary"), trKey("Drama"), trKey("Family"), trKey("Fantasy"),
         trKey("History"), trKey("Horror"), trKey("Music"), trKey("Mystery"), trKey("Romance"), trKey("Sci-Fi"), trKey("Thriller"), trKey("War"), trKey("Western"),
         trKey("Action & Adventure"), trKey("Sci-Fi & Fantasy"),
+        trKey("Science Fiction"), trKey("War & Politics"), trKey("TV Movie"), trKey("Kids"), trKey("News"), trKey("Reality"), trKey("Soap"), trKey("Talk"),
     ]
 }
