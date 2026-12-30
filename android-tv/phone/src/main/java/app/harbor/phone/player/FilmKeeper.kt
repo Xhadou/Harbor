@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.harbor.tv.GuessedStart
 import app.harbor.tv.SleepTimer
 import app.harbor.tv.TrackPrefs
 
@@ -26,7 +27,7 @@ object FilmKeeper {
     fun film(context: Context, r: PlaybackRequest, host: FilmHost): FilmModel {
         film?.let { if (asked == r.id && !it.closed) return it; it.close() }
         asked = r.id
-        return FilmModel(context.applicationContext, r, host).also { film = it; it.start() }
+        return FilmModel(context.applicationContext, r, host).also { film = it; it.exo.addListener(GuessedStart(it.exo) { host.guessedPlace(it.request) }); it.start() }
     }
 
     internal fun ended(m: FilmModel) { if (film === m) { film = null; asked = null } }

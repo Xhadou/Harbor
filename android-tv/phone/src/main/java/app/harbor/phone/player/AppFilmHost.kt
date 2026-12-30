@@ -80,6 +80,7 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
         (s.raw as? Stream)?.url?.let { OpenedFilm(it) } ?: throw OpenFailure()
 
     override fun placeOf(r: PlaybackRequest): Long = model.placeIn(screen(r))
+    override fun guessedPlace(r: PlaybackRequest) = model.guessedPlace(screen(r))
     override fun started(r: PlaybackRequest) = model.rememberSource(screen(r))
     override fun save(r: PlaybackRequest, positionMs: Long, durationMs: Long) = model.saveProgress(screen(r), positionMs, durationMs)
     override fun scrobble(r: PlaybackRequest, action: String, percent: Double) {

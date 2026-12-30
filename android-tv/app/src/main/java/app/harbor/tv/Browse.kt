@@ -93,7 +93,7 @@ fun BrowseScreen(model: AppModel) {
     var railAsked by remember { mutableStateOf(false) }
     val openRail = { railAsked = true; runCatching { railEntry.requestFocus() }; railAsked = false }
     val ready = when (model.place) {
-        Place.Home -> model.rows.isNotEmpty() || model.continueWatching.isNotEmpty()
+        Place.Home -> !model.homeBare
         Place.Movies, Place.Shows, Place.Discover, Place.Anime -> !model.placeRows[model.place].isNullOrEmpty() ||
             (model.placeNote[model.place] != null && model.canTryAgain(model.place)) ||
             (model.place == Place.Anime && model.continueWatching(ContinueKind.Anime).isNotEmpty())
@@ -490,7 +490,7 @@ private fun HomePage(model: AppModel, first: FocusRequester) {
             if (model.newEpisodes.isNotEmpty()) item(key = "new") { Box(Modifier.fadeAbove()) { NewEpisodesSection(model, spot, first, onSpot) } }
             if (model.comingSoon.isNotEmpty()) item(key = "soon") { Box(Modifier.fadeAbove()) { ComingSoonSection(model, spot, first, onSpot) } }
         }
-        if (model.homeShort && model.rows.isEmpty() && model.continueWatching.isEmpty()) item(key = "short") {
+        if (model.homeShort && model.homeBare) item(key = "short") {
             EmptyNote(androidx.compose.material.icons.Icons.Outlined.SearchOff, "Nothing to show", "Check that this TV is online. Harbor keeps trying.")
         }
         metaRows(model, model.rows, spot, first, width, onSpot)
