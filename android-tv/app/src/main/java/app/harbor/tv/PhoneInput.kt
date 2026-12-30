@@ -107,6 +107,8 @@ fun AskPage(model: AppModel, ask: Ask, again: Int = 0, onAnswer: (Map<String, St
                     }
                 }
             }
+            // The sign-in page's own (PhoneSignIn.kt).
+            is SetupAsk -> Unit
         }
     }
 }

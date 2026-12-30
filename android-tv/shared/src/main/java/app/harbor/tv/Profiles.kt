@@ -187,15 +187,20 @@ class HarborAccount(private val prefs: SharedPreferences, private val api: Strin
     private fun keepSession(code: Int, text: String, username: String): JsonObject {
         val d = runCatching { Parser.parseToJsonElement(text).jsonObject }.getOrNull()
         val t = d?.get("token")?.jsonPrimitive?.contentOrNull ?: throw apiFailure(code, text)
+        val user = d["user"]?.jsonObject
+        adopt(t, d["refresh"]?.jsonPrimitive?.contentOrNull, user?.get("id")?.jsonPrimitive?.contentOrNull, user?.get("username")?.jsonPrimitive?.contentOrNull ?: username)
+        return d
+    }
+
+    /** Goes by this session from now on: a sign-in's, or one a phone had made for this TV. */
+    fun adopt(token: String, refresh: String?, id: String?, username: String) {
         // Reset first: a renewal still on its way for the earlier session must not store over this one.
         renewals.reset()
-        token = t
-        refresh = d["refresh"]?.jsonPrimitive?.contentOrNull
+        this.token = token
+        this.refresh = refresh
         setEnded(false)
-        prefs.edit().putString("harborToken", t).putString("harborRefresh", refresh)
-            .putString("harborUser", d["user"]?.jsonObject?.get("username")?.jsonPrimitive?.contentOrNull ?: username)
-            .putString("harborUserId", d["user"]?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull).apply()
-        return d
+        prefs.edit().putString("harborToken", token).putString("harborRefresh", refresh)
+            .putString("harborUser", username).putString("harborUserId", id).apply()
     }
 
     // ------------------------------------------------------------ made and changed on the TV (SettingsAccount.kt)

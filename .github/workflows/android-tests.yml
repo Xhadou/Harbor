@@ -8,6 +8,7 @@ on:
       - "android-tv/**"
       # Files the tests and the build read where they are kept.
       - "service/src/handover-page.ts"
+      - "service/test/tv-setup-vector.json"
       - "src/lib/profile-sync/vault-crypto.ts"
       - "src/assets/licenses/**"
       # The same, for the phone app's modules (words, shared).

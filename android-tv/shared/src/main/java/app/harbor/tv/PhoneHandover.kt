@@ -171,6 +171,12 @@ internal object HandoverCrypto {
                 put("hint", ask.hint)
                 put("service", ask.service)
             }
+            is SetupAsk -> {
+                put("kind", "setup")
+                put("title", ask.title)
+                put("hint", ask.hint)
+                put("device", ask.device)
+            }
         }
     }.toString()
 
