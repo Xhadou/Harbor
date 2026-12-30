@@ -55,3 +55,10 @@ simple = { limit = 240, period = 60 }
 name = "RANK_LIMIT"
 namespace_id = "7304"
 simple = { limit = 60, period = 60 }
+
+# Home without a TMDB key asks for about 25 lists, a page of the grid or a search for two, a title
+# for one. The pictures behind it are for the ones metahub lacks.
+[[ratelimits]]
+name = "TITLE_LIMIT"
+namespace_id = "7305"
+simple = { limit = 300, period = 60 }

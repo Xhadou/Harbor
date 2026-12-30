@@ -26,21 +26,27 @@ function shard(env: Env, key: string): Promise<Record<string, unknown> | null> {
   return body;
 }
 
+/** IMDb's score of a title, when it has one. */
+export async function ratingOf(env: Env, tt: string): Promise<number | null> {
+  const n = Number(tt.slice(2));
+  const rating = (await shard(env, `r/${n % RATING_SHARDS}`))?.[n];
+  return typeof rating === "number" ? rating : null;
+}
+
 const day = { "Cache-Control": "public, max-age=86400" };
 
 export async function imdb(env: Env, path: string): Promise<Response> {
   const [, , , kind, tt = ""] = path.split("/");
   if (kind === "status") {
-    const row = await env.DB.prepare("SELECT body FROM imdb_shards WHERE key = 'updated'").first<{ body: string }>();
+    const row = await env.DB.prepare("SELECT body FROM imdb_shards WHERE key = 'updated'").first<{
+      body: string;
+    }>();
     return json({ updated: row?.body ?? null });
   }
   const id = /^tt(\d{1,10})$/.exec(tt)?.[1];
   if (!id) return json({ error: "validation" }, 400);
   const n = Number(id);
-  if (kind === "title") {
-    const rating = (await shard(env, `r/${n % RATING_SHARDS}`))?.[n];
-    return json({ rating: typeof rating === "number" ? rating : null }, 200, day);
-  }
+  if (kind === "title") return json({ rating: await ratingOf(env, tt) }, 200, day);
   if (kind === "episodes") {
     const ratings = (await shard(env, `e/${n % EPISODE_SHARDS}`))?.[n];
     return json({ ratings: ratings ?? {} }, 200, day);
@@ -53,14 +59,22 @@ export async function imdb(env: Env, path: string): Promise<Response> {
 /** The weekly job sends the pieces here, a few dozen at a time. */
 export async function uploadImdb(request: Request, env: Env): Promise<Response> {
   const given = (request.headers.get("Authorization") ?? "").replace(/^Bearer /, "");
-  if (!env.ADMIN_KEY || !(await sameText(given, env.ADMIN_KEY))) throw new HttpError(401, "unauthorized");
-  const body = (await request.json().catch(() => null)) as { shards?: Record<string, string> } | null;
+  if (!env.ADMIN_KEY || !(await sameText(given, env.ADMIN_KEY)))
+    throw new HttpError(401, "unauthorized");
+  const body = (await request.json().catch(() => null)) as {
+    shards?: Record<string, string>;
+  } | null;
   const entries = Object.entries(body?.shards ?? {});
-  if (entries.length === 0 || entries.length > MAX_UPLOAD_SHARDS) throw new HttpError(400, "validation");
-  for (const [key] of entries) if (!/^(r|e)\/\d{1,4}$|^updated$/.test(key)) throw new HttpError(400, "validation");
+  if (entries.length === 0 || entries.length > MAX_UPLOAD_SHARDS)
+    throw new HttpError(400, "validation");
+  for (const [key] of entries)
+    if (!/^(r|e)\/\d{1,4}$|^updated$/.test(key)) throw new HttpError(400, "validation");
   await env.DB.batch(
     entries.map(([key, text]) =>
-      env.DB.prepare("INSERT OR REPLACE INTO imdb_shards (key, body) VALUES (?, ?)").bind(key, String(text)),
+      env.DB.prepare("INSERT OR REPLACE INTO imdb_shards (key, body) VALUES (?, ?)").bind(
+        key,
+        String(text),
+      ),
     ),
   );
   for (const [key] of entries) loaded.delete(key);
