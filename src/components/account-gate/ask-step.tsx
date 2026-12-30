@@ -78,7 +78,8 @@ export function AskStep({
   const text = () => {
     if (place.form === gate.start.form && place.ask === gate.start.ask) {
       if (gate.ended) {
-        return `${t("You've been signed out.")} ${t("Nothing on this Mac is syncing. Sign in again and it carries on.")}`;
+        const why = t("Nothing on this Mac is syncing. Sign in again and it carries on.");
+        return `${t("You've been signed out.")} ${why}`;
       }
       if (gate.fromBefore) {
         return t(
