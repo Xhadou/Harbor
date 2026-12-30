@@ -242,6 +242,12 @@ class Vault(
         return editSealed(syncId, "sealed.watching") { next -> editDismissed(next, ids, videoId, t) }
     }
 
+    /** Takes a title, by all its ids, out of the profile's own history: every place in it goes. */
+    suspend fun recordCleared(syncId: String, ids: Collection<String>): Boolean {
+        val t = System.currentTimeMillis()
+        return editSealedIf(syncId, "sealed.watching") { next -> editCleared(next, ids, t) }
+    }
+
     /**
      * Puts titles in or out of the profile's share of a library it shares with others
      * (profile-library.ts `recordLibraryOwnership`): one `{ on, t }` per id in the sealed

@@ -66,6 +66,7 @@ import app.harbor.phone.look.sinks
 import app.harbor.phone.look.titleMenu
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.library.titleCount
+import app.harbor.phone.pages.title.quietly
 import app.harbor.tv.Meta
 import kotlinx.coroutines.delay
 
@@ -95,7 +96,7 @@ fun SearchPage() {
     LaunchedEffect(q) {
         if (q.length < 2 || !desk.hasKey || desk.kid || !desk.collections || PastedLink.of(q) != null) { sagas = emptyList(); return@LaunchedEffect }
         delay(300)
-        sagas = runCatching { desk.sagas(q) }.getOrDefault(emptyList())
+        sagas = quietly { desk.sagas(q) }.orEmpty()
     }
     val scopes = SearchScope.offered(desk.movies, desk.shows, desk.kid, desk.hasKey)
     val remember = { if (desk.keepsSearches) desk.model.remember() }

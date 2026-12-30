@@ -94,7 +94,7 @@ data class HomeContent(
 
         fun read(text: String?): HomeContent? {
             val o = text?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() } as? JsonObject ?: return null
-            fun titles(e: JsonElement?) = (e as? JsonArray).orEmpty().mapNotNull(::metaOf)
+            fun titles(e: JsonElement?) = (e as? JsonArray).orEmpty().mapNotNull(::metaOf).distinctBy { it.id }
             fun flag(r: JsonObject, k: String) = (r[k] as? JsonPrimitive)?.booleanOrNull ?: false
             return HomeContent(
                 titles(o["hero"]),
@@ -362,7 +362,8 @@ class HomeModel(
             look.renamed[key]?.let { row = row.copy(title = it) }
             if (!look.addonNames && row.addon != tr("Pinned")) row = row.copy(addon = null)
             if (row.isFolders) return@mapNotNull row
-            val items = row.items.filter(fits)
+            // Trackers list a show once for each of its parts.
+            val items = row.items.filter(fits).distinctBy { it.id }
             if (items.isEmpty()) null else row.copy(items = items, ranked = (key in look.numerals || row.ranked && key.startsWith("collection-")) && items.size >= 10)
         }
         return finished(i, rows, look).map { r ->

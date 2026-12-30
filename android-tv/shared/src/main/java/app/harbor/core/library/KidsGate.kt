@@ -82,6 +82,9 @@ class KidsGate(
     private val known = ConcurrentHashMap<String, Known>()
     private val turns = Semaphore(6)
 
+    /** Without a key no rating can ever be asked for. */
+    val asks: Boolean get() = !tmdbKey.isNullOrBlank()
+
     suspend fun allowed(metas: List<Meta>): List<Meta> = filter(metas) { it.id to it.type }
 
     suspend fun allowedItems(items: List<LibItem>): List<LibItem> = filter(items) { it._id to it.type }
@@ -124,7 +127,7 @@ class KidsGate(
     private fun JsonObject.list(k: String) = (this[k] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
 
     private suspend fun ask(id: String, kind: String): KidFacts? {
-        check(!tmdbKey.isNullOrBlank()) { "no TMDB key" }
+        check(asks) { "no TMDB key" }
         val typed = Regex("^tmdb:(movie|tv):(\\d+)$").find(id)
         val number = when {
             typed != null -> typed.groupValues[2].takeIf { typed.groupValues[1] == kind }

@@ -4,6 +4,7 @@ import app.harbor.core.data.Award
 import app.harbor.core.data.Brand
 import app.harbor.core.data.BundledLists
 import app.harbor.core.data.CuratedList
+import app.harbor.core.home.quietly
 import app.harbor.tv.Meta
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -365,7 +366,7 @@ class HeroDesk(
     /** A child is shown no scores, as on a title's page. */
     suspend fun learn(title: Meta, isKid: Boolean) {
         if (title.id in shown.value) return
-        val m = runCatching { meta(title) }.getOrNull() ?: return
+        val m = quietly { meta(title) } ?: return
         val score = m.imdbRating?.takeIf { !isKid && (it.toDoubleOrNull() ?: 0.0) > 0 }
         shown.value = shown.value + (title.id to Facts(m.runtime, m.genres, m.releaseInfo, score))
     }

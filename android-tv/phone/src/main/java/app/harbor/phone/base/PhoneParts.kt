@@ -38,6 +38,7 @@ import app.harbor.phone.pages.settings.OrderDesk
 import app.harbor.phone.pages.start.Gate
 import app.harbor.phone.pages.title.AppTitleDesk
 import app.harbor.phone.pages.title.LocalTitles
+import app.harbor.phone.pages.title.quietly
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.phone.player.AppFilmHost
 import app.harbor.phone.player.KeptSubtitles
@@ -175,7 +176,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     suspend fun readHealth() {
         val who = app.active?.syncId
         val found = collection.firstNotNullOfOrNull { a -> a.described()?.takeIf(AddonRanking::isStatusOnly)?.let { statusAddon(a, it) } }
-        val read = runCatching { ServiceHealth.read(found, debridHttp) }.getOrNull()
+        val read = quietly { ServiceHealth.read(found, debridHttp) }
         if (app.active?.syncId == who) health = read
     }
 

@@ -22,10 +22,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -64,6 +62,8 @@ import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.phone.look.LazyColumn
+import app.harbor.phone.look.LazyRow
 import app.harbor.phone.player.FilmModel
 import app.harbor.phone.player.FilmSource
 import app.harbor.phone.player.Panel

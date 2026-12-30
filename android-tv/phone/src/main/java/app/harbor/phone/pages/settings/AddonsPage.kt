@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -91,6 +90,7 @@ import app.harbor.phone.look.Detents
 import app.harbor.phone.look.FieldLine
 import app.harbor.phone.look.HarborSheet
 import app.harbor.phone.look.InkSwitch
+import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LeadsOn
 import app.harbor.phone.look.Line
 import app.harbor.phone.look.LineWords

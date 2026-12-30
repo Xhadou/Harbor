@@ -57,7 +57,7 @@ fun CataloguesPage() {
     ), if (filter.type == null && filter.addon == null) null else ({ filter = filter.copy(type = null, addon = null) }))
     HarborSheet(arranges, { arranges = false }, Detents.Large) {
         SheetHead(tr("Customize"), { arranges = false }) { WordButton(tr("Done"), strong = true) { arranges = false } }
-        if (kept != null && list != null) androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth()) {
+        if (kept != null && list != null) LazyColumn(Modifier.fillMaxWidth()) {
             fun line(c: AddonCatalogue) = item(c.key) {
                 val pinned = list.pinned.any { it.key == c.key }
                 val hidden = kept.isHidden(c)

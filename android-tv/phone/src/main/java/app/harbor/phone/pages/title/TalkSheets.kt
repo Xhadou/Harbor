@@ -1,12 +1,13 @@
 package app.harbor.phone.pages.title
 
+import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.semibold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,7 +80,7 @@ internal fun CommentsSheet(model: CommentsModel?, close: () -> Unit) {
         val s = m.state.collectAsState().value
         LaunchedEffect(m) { if (s.list == null) m.load() }
         SheetHead(tr("Trakt Comments"), close) {
-            MenuButton({ CommentOrder.entries.map { o -> MenuItem.Deed(orderName(o), on = o == s.order) { m.order(o) } } }, tr("Sort"), Modifier.padding(8.dp)) { Symbol("list.bullet") }
+            MenuButton({ CommentOrder.entries.map { o -> MenuItem.Deed(orderName(o), on = o == s.order) { m.order(o) } } }, tr("Sort"), Modifier.size(48.dp)) { Symbol("list.bullet") }
         }
         val desk = LocalTitles.current
         var revealed by remember(m) { mutableStateOf(false) }
@@ -131,7 +132,7 @@ internal fun ReviewsSheet(shown: Pair<ReviewsModel, String>?, close: () -> Unit)
         val s = m.state.collectAsState().value
         LaunchedEffect(m) { m.load() }
         SheetHead(name, close) {
-            MenuButton({ ReviewOrder.entries.map { o -> MenuItem.Deed(orderName(o), on = o == s.order) { m.load(o) } } }, tr("Sort"), Modifier.padding(8.dp)) { Symbol("list.bullet") }
+            MenuButton({ ReviewOrder.entries.map { o -> MenuItem.Deed(orderName(o), on = o == s.order) { m.load(o) } } }, tr("Sort"), Modifier.size(48.dp)) { Symbol("list.bullet") }
         }
         val desk = LocalTitles.current
         var lifted by remember(m) { mutableStateOf(false) }

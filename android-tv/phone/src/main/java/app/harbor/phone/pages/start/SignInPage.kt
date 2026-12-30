@@ -104,6 +104,7 @@ import app.harbor.phone.look.Working
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.here
 import app.harbor.phone.look.semibold
+import app.harbor.phone.pages.title.quietly
 import app.harbor.tv.AppModel
 import app.harbor.tv.Vault
 import java.util.WeakHashMap
@@ -381,12 +382,12 @@ fun KeyStep(app: AppModel, skips: Boolean = true, leave: (() -> Unit)? = null, d
 
     LaunchedEffect(at) {
         if (at != "linking") return@LaunchedEffect
-        val shown = runCatching { app.vault.requestLink(app.host.deviceName) }.getOrNull() ?: return@LaunchedEffect turn("ask", tr("Couldn't reach Harbor. Check your connection and try again."))
+        val shown = quietly { app.vault.requestLink(app.host.deviceName) } ?: return@LaunchedEffect turn("ask", tr("Couldn't reach Harbor. Check your connection and try again."))
         code = shown.chunked(4).joinToString("-")
         val until = System.currentTimeMillis() + Vault.CODE_LIFETIME_MS
         while (System.currentTimeMillis() < until) {
             delay(2_000)
-            if (runCatching { app.vault.checkLink() }.getOrDefault(false)) { app.vaultUnlocked(); done(); return@LaunchedEffect }
+            if (quietly { app.vault.checkLink() } == true) { app.vaultUnlocked(); done(); return@LaunchedEffect }
         }
         turn("ask")
     }

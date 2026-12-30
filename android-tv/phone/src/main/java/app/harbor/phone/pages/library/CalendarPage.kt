@@ -61,6 +61,7 @@ import app.harbor.phone.base.rememberReminderMenu
 import app.harbor.phone.look.Failed
 import app.harbor.phone.look.Failure
 import app.harbor.phone.look.HarborSheet
+import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LineWaiting
 import app.harbor.phone.look.ListHead
 import app.harbor.phone.look.MenuButton
@@ -272,7 +273,7 @@ private fun Choices(desk: LibraryDesk, done: () -> Unit) {
     val names = mapOf(CalendarChoices.Group.genres to tr("Genres"), CalendarChoices.Group.services to tr("Services"), CalendarChoices.Group.countries to tr("Countries"))
     val g = group
     SheetHead(g?.let { names[it] } ?: tr("Filters"), if (g != null) ({ group = null }) else done, symbol = if (g != null) "chevron.backward" else "xmark")
-    androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth()) {
+    LazyColumn(Modifier.fillMaxWidth()) {
         when (g) {
             null -> {
                 item { ListHead(tr("Type")) }

@@ -14,6 +14,9 @@ import app.harbor.phone.base.Way
 import app.harbor.phone.look.MenuItem
 import app.harbor.phone.pages.title.AppTitleDesk
 import app.harbor.phone.pages.title.TitleWeb
+import app.harbor.phone.player.AppFilmHost
+import app.harbor.phone.player.FilmSource
+import app.harbor.phone.player.PlaybackRequest
 import app.harbor.tv.AppHost
 import app.harbor.tv.AppModel
 import app.harbor.tv.LibItem
@@ -77,8 +80,11 @@ class TrackersTest {
     private fun scope() = CoroutineScope(SupervisorJob() + Dispatchers.Main).also { scopes += it }
 
     private fun answer(url: String): Pair<Int, String> = when {
+        "api.ani.zip" in url && "imdb_id=tt7" in url -> 200 to """{"mappings":{"anilist_id":4,"mal_id":6,"type":"TV"},"episodes":{"1":{"seasonNumber":1,"episodeNumber":1}}}"""
+        "api.ani.zip" in url && "anilist_id=5" in url -> 200 to """{"mappings":{"anilist_id":5,"mal_id":7,"type":"TV"},"episodes":{"1":{"seasonNumber":2,"episodeNumber":1},"2":{"seasonNumber":2,"episodeNumber":2}}}"""
+        "api.ani.zip" in url && "imdb_id=tt8" in url -> 200 to """{"mappings":{"anilist_id":5,"mal_id":7,"type":"MOVIE"},"episodes":{"1":{"seasonNumber":0,"episodeNumber":3}}}"""
         "relations.yuna.moe" in url -> 200 to """{"kitsu":42,"anilist":5,"myanimelist":7}"""
-        "graphql.anilist.co" in url -> if (refuses) 401 to """{"errors":[{"message":"Invalid token","status":401}]}""" else 200 to """{"data":{"Media":{"id":5,"episodes":12,"mediaListEntry":null}}}"""
+        "graphql.anilist.co" in url -> if (refuses) 401 to """{"errors":[{"message":"Invalid token","status":401}]}""" else 200 to """{"data":{"Media":{"id":5,"episodes":12,"mediaListEntry":null,"relations":{"edges":[{"relationType":"SEQUEL","node":{"id":5,"format":"TV","seasonYear":2024}}]}}}}"""
         "/meta/series/kitsu:42" in url || "/meta/series/kitsu%3A42" in url -> 200 to """{"meta":{"id":"kitsu:42","type":"series","name":"Anime"}}"""
         else -> 404 to "{}"
     }
@@ -196,5 +202,33 @@ class TrackersTest {
             listOf("today", "1 day ago", "29 days ago", "1 month ago", "3 months ago"),
             listOf(0L, 1L, 29L, 59L, 95L).map { trackerAge(0, it * day) },
         )
+    }
+
+    /** As the player tells it: through its host. */
+    private fun plays(title: Meta, videoId: String) =
+        AppFilmHost(app).apply { telling = this@TrackersTest.telling }.animeProgress(PlaybackRequest(title, title.id, videoId, FilmSource("s", "S")), ready = true)
+
+    @Test fun `an episode played under IMDb's or TMDB's number moves the entry of its season`() {
+        signIn("ann")
+        plays(Meta(id = "tmdb:tv:70", type = "series", name = "Anime", imdb_id = "tt7"), "tmdb:tv:70:2:2")
+        until { told.any { "SaveMediaListEntry" in it } }
+        assertTrue(told.any { "\"progress\":2" in it && "\"mediaId\":5" in it })
+    }
+
+    @Test fun `a film of the series played moves its own entry`() {
+        signIn("ann")
+        plays(Meta(id = "tt8", type = "movie", name = "Film"), "tt8")
+        until { told.any { "SaveMediaListEntry" in it } }
+        assertTrue(told.any { "\"progress\":1" in it && "\"mediaId\":5" in it })
+    }
+
+    @Test fun `without an anime list nobody is asked what was played`() {
+        plays(Meta(id = "tt7", type = "series", name = "Anime"), "tt7:2:2")
+        signIn("ann")
+        plays(Meta(id = "tt7", type = "series", name = "Anime"), "tt7:1:9")
+        until { asked.any { "imdb_id=tt7" in it } }
+        runBlocking { delay(200) }
+        assertEquals(1, asked.count { "imdb_id=tt7" in it })
+        assertTrue(told.none { "SaveMediaListEntry" in it })
     }
 }

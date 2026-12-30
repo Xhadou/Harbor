@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,6 +28,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.core.base.trKey
 import app.harbor.core.titles.CommentsModel
 import app.harbor.core.titles.EpisodeText
 import app.harbor.core.titles.FactLink
@@ -141,7 +144,7 @@ private fun Facts(f: TitleFacts?, names: List<Pair<String, String>>) {
                     links.forEachIndexed { i, link ->
                         Word(shown(link) + if (i < links.lastIndex) ", " else "", if (desk.kid) null else ({ desk.openFact(link) }))
                     }
-                } else said(l.value)?.let { words -> Fact(Words.current.text(l.label)) { Word(words, null) } }
+                } else said(l.value)?.let { words -> Fact(Words.current.text(l.label)) { Word(if (l.label == "Status" && words in statuses) Words.current.text(words) else words, null) } }
             }
             names.forEach { (label, words) -> Fact(Words.current.text(label)) { Word(words, null) } }
         }
@@ -153,13 +156,19 @@ private fun Facts(f: TitleFacts?, names: List<Pair<String, String>>) {
 private fun Fact(label: String, words: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(2.dp)) {
         Text(label, color = Theme.inkMuted, style = Type.footnote)
-        FlowRow { words() }
+        FlowRow(itemVerticalAlignment = Alignment.CenterVertically) { words() }
     }
 }
 
 @Composable
 private fun Word(words: String, open: (() -> Unit)?) =
-    Text(words, if (open == null) Modifier else Modifier.press(to = 0.98f, go = open), style = Type.body)
+    Text(words, if (open == null) Modifier else Modifier.press(to = 0.98f, go = open).sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentHeight(), style = Type.body)
+
+/** What TMDB says of how far a title is; any other word stays as it came. */
+private val statuses = setOf(
+    trKey("Returning Series"), trKey("Released"), trKey("Planned"), trKey("In Production"), trKey("Post Production"), trKey("Pilot"), trKey("Rumored"),
+    trKey("Ended"), trKey("Canceled"),
+)
 
 private val language get() = Locale.forLanguageTag(Words.current.language)
 

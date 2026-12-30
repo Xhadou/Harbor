@@ -16,7 +16,8 @@ data class PersonState(
     /** Films and shows seen, of how many. */
     val seen: Pair<Int, Int>? = null,
 ) {
-    val filmography: Filmography? get() = page?.filmography(sort, minRating)
+    /** Sorted once for all who ask this state. */
+    val filmography: Filmography? by lazy { page?.filmography(sort, minRating) }
 }
 
 /** A person's page. A child is given none: `People` answers nothing for it. */

@@ -32,7 +32,7 @@ sealed interface ListPage {
 }
 
 /** Discover's pages for one kind of title. */
-enum class Feed { Movies, Shows, Anime, Kids }
+enum class Feed(/** What a PIN holds it under (lockable-tabs.ts). */ val lockKey: String? = null) { Movies("movies"), Shows("shows"), Anime("anime"), Kids }
 
 /** My Library's own lists, and those of the profile's trackers. */
 enum class LibraryTab { Saved, History, Trakt, AniList, Mal, Simkl, PublicMeta, Letterboxd }

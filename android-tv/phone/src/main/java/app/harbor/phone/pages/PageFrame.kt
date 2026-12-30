@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -69,6 +68,7 @@ import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.PhoneTab
 import app.harbor.phone.base.Step
 import app.harbor.phone.look.Behind
+import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.LocalInFront
 import app.harbor.phone.look.LocalPageMoves

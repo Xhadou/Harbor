@@ -54,6 +54,8 @@ android {
     packaging { jniLibs { useLegacyPackaging = true } }
     // As in :shared: the model is made in tests, on an Android that does nothing.
     testOptions { unitTests.isReturnDefaultValues = true }
+    // The Mac's little films, for the pictures over the timeline.
+    sourceSets.getByName("androidTest").assets.srcDir("../../macos/Harbor/Tests/HarborKitTests/Fixtures/Films")
 }
 
 dependencies {

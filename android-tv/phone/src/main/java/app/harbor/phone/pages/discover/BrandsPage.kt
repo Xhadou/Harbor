@@ -25,6 +25,9 @@ import app.harbor.phone.pages.lists.shown
 import app.harbor.tv.Region
 import app.harbor.tv.Meta
 
+/** In the app's language, which needn't be the phone's. */
+internal fun countryName(code: String): String = Region.name(code, Words.current.language)
+
 /** Every studio or network there is. */
 @Composable
 fun BrandsPage(kind: Brand.Kind) {
@@ -40,7 +43,6 @@ fun BrandsPage(kind: Brand.Kind) {
     fun sortName(s: Brand.Sort) = when (s) {
         Brand.Sort.Popular -> tr("Most popular"); Brand.Sort.Titles -> tr("Most titles"); Brand.Sort.Rated -> tr("Highest rated"); Brand.Sort.Alpha -> tr("A to Z")
     }
-    fun countryName(c: String) = Region.name(c, Words.current.language)
     val across = if (bigText) 1 else 2
     PageFrame(if (of == Brand.Kind.Studio) tr("All studios") else tr("All networks"), spacing = Theme.gap, end = {
         FilterButton(sort != Brand.Sort.Popular || country != null) { asks = true }

@@ -52,10 +52,10 @@ import app.harbor.phone.look.Type
 import app.harbor.phone.look.press
 import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.discover.countryName
 import app.harbor.phone.pages.title.Field
 import app.harbor.phone.pages.title.LocalTitles
 import app.harbor.phone.pages.title.PortraitArt
-import java.util.Locale
 
 @Composable
 fun PeoplePage() {
@@ -121,10 +121,7 @@ fun PeoplePage() {
     }
 }
 
-private fun countryShown(c: PeopleManifest.Country): String {
-    val language = Locale.forLanguageTag(Words.current.language)
-    return Locale("", c.id).getDisplayCountry(language).ifBlank { c.name }
-}
+private fun countryShown(c: PeopleManifest.Country): String = countryName(c.id).takeIf { it != c.id } ?: c.name
 
 @Composable
 private fun Line(p: RankedPerson, open: () -> Unit) {
