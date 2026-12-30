@@ -1,7 +1,6 @@
 package app.harbor.phone.pages.tv
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -128,11 +127,15 @@ private fun ColumnScope.Asking(parts: PhoneParts, s: TvSheet) {
     Text(tr("Only go on if your TV shows this code."), style = Type.headline, textAlign = TextAlign.Center)
     // Which way a name is written is its own: it doesn't turn an Arabic sentence round.
     val name = "\u2068${app.harbor.username.orEmpty()}\u2069"
-    Text(tr("It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.", "username" to name), color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.Center)
     val spec = Motion.quick.here<Float>()
     // The key may come with a pull while this is read.
-    AnimatedVisibility(app.vaultStatus != VaultStatus.Ready, enter = fadeIn(spec), exit = fadeOut(spec)) {
-        Text(tr("Your saved sign-ins aren't unlocked on this phone, so your TV will ask for them."), color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.Center)
+    AnimatedContent(app.vaultStatus == VaultStatus.Ready, Modifier.fillMaxWidth(), { fadeIn(spec) togetherWith fadeOut(spec) using SizeTransform { _, _ -> Motion.quick.spec() } }, Alignment.TopCenter, "brings") { signIns ->
+        Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
+            val said = if (signIns) tr("It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.", "username" to name)
+                else tr("It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.", "username" to name)
+            Text(said, color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.Center)
+            if (!signIns) Text(tr("Your saved sign-ins aren't unlocked on this phone, so your TV will ask for them."), color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.Center)
+        }
     }
     Column(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.spacedBy(10.dp)) {
         MainButton(tr("Set up"), go = parts.tvs::send)
