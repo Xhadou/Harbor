@@ -24,7 +24,7 @@ struct HarborPage: View {
         .task(id: app.username) { await read() }
         .refreshable { await read() }
         .asks(for: $ask)
-        .sheet(isPresented: $unlocks) { PadPage { KeyStep(skips: false) { unlocks = false } }.environment(app).presentationDragIndicator(.visible) }
+        .sheet(isPresented: $unlocks) { KeySheet { unlocks = false }.environment(app).presentationDragIndicator(.visible) }
     }
 
     // MARK: Its key
