@@ -8,6 +8,7 @@ import { TvIcon } from "@/components/icons/tv-icon";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useGamepads } from "@/lib/gamepad/store";
 import { useParental, type HiddenTabs, type LockableTab } from "@/lib/parental";
+import { useActiveKid } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import {
   getSportsConsentServerSnapshot,
@@ -104,6 +105,7 @@ export type BpTabGate = {
 // The tab strip and the shoulder cycle both read this, so a tab can never be
 // hidden from one and reachable through the other.
 export function useBpTabGate(): BpTabGate {
+  const kid = useActiveKid() !== null;
   const { settings } = useSettings();
   const { locked, hiddenTabs } = useParental();
   const animeHidden = Boolean(settings.hideContent.anime);
@@ -112,7 +114,7 @@ export function useBpTabGate(): BpTabGate {
     getSportsConsentSnapshot,
     getSportsConsentServerSnapshot,
   );
-  const sportsDeclined = consent.status === "declined";
+  const sportsDeclined = consent.status === "declined" || kid;
   return useMemo(
     () => ({ animeHidden, sportsDeclined, locked, hiddenTabs }),
     [animeHidden, sportsDeclined, locked, hiddenTabs],

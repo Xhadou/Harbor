@@ -1,4 +1,5 @@
 import { usePlaylists, type StoredPlaylist } from "@/lib/iptv/playlists-store";
+import { useActiveKid } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { useSyncExternalStore } from "react";
 import {
@@ -19,7 +20,9 @@ export function hasSportsSource(sources: readonly StoredPlaylist[]) {
       ),
   );
 }
+/** Children have no Sports, as on the Mac: its pages are full of links to websites. */
 export function useSportsEnabled() {
+  const kid = useActiveKid();
   const sources = usePlaylists();
   const { settings } = useSettings();
   const consent = useSyncExternalStore(
@@ -28,5 +31,5 @@ export function useSportsEnabled() {
     getSportsConsentServerSnapshot,
   );
   const reachable = hasSportsSource(sources) || settings.sportsWithoutProvider === true;
-  return reachable && consent.status !== "declined";
+  return kid === null && reachable && consent.status !== "declined";
 }
