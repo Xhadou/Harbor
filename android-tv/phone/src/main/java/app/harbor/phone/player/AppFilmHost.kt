@@ -55,12 +55,9 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
         ),
     )
 
-    /** What the shared model knows a running film as. */
-    protected fun screen(r: PlaybackRequest) = Screen.Play(
-        (r.source.raw as? Stream)?.url ?: r.source.key, r.title.name, r.title.type, r.playId, r.title.name, r.title.poster, r.videoId, r.source.addon, r.source.bingeGroup, r.startMs,
-    )
+    protected fun screen(r: PlaybackRequest) = r.screen
 
-    /** A film as the pages ask for it, with the sources that were just listed behind the one chosen. */
+    /** A film the model began by itself, with the sources that were just listed behind the one chosen. */
     fun request(p: Screen.Play, auto: Boolean = false): PlaybackRequest {
         val listed = model.streams.orEmpty().takeIf { model.streamsFor == p.videoId }.orEmpty().filter { it.playable }
         val chosen = listed.firstOrNull { it.url == p.url } ?: Stream(p.title, "", p.url, null, p.addon.orEmpty(), p.bingeGroup)
@@ -129,3 +126,10 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
         fun source(s: Stream) = FilmSource("${s.addon}|${s.url ?: s.infoHash}|${s.name}", s.name, s.detail, s.addon, s.bingeGroup, s.subtitles, s)
     }
 }
+
+/** What the shared model knows a running film as. */
+val PlaybackRequest.screen: Screen.Play
+    get() = Screen.Play(
+        (source.raw as? Stream)?.url ?: (source.raw as? ParsedStream)?.stream?.url ?: source.key,
+        title.name, title.type, playId, title.name, title.poster, videoId, source.addon, source.bingeGroup, startMs,
+    )

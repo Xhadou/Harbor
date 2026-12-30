@@ -14,8 +14,6 @@ import app.harbor.core.titles.textless
 import app.harbor.core.browse.BrowseOptions
 import app.harbor.core.browse.TmdbBrowse
 import app.harbor.core.data.Award
-import app.harbor.core.debrid.PastedLink
-import app.harbor.core.debrid.TorrentSource
 import app.harbor.core.library.KidsGate
 import app.harbor.core.library.PeopleStore
 import app.harbor.core.library.RecentSearches
@@ -31,6 +29,7 @@ import app.harbor.phone.base.SagaRef
 import app.harbor.phone.base.settingsNow
 import app.harbor.phone.pages.library.AppLibraryDesk
 import app.harbor.phone.pages.library.LibraryInputs
+import app.harbor.phone.sources.PastedLinks
 import app.harbor.tv.Meta
 import app.harbor.tv.Place
 import app.harbor.tv.TitleSources
@@ -77,16 +76,7 @@ class AppSearchDesk(private val parts: ProfileParts, private val library: AppLib
         model = make(asking).also { it.type(words) }
     }
 
-    /** A pasted link is taken up by whoever opens sources; till then it is searched for as words. */
-    override val links: LinkDesk = object : LinkDesk {
-        override fun typed(text: String) {}
-        override val link: PastedLink? get() = null
-        override val phase: LinkDesk.Phase get() = LinkDesk.Phase.Idle
-        override val match: LinkMatch? get() = null
-        override fun play() {}
-        override fun play(file: TorrentSource.File) {}
-        override fun cancel() {}
-    }
+    override val links: LinkDesk by lazy { PastedLinks(parts.sources) }
 
     override val kid: Boolean get() = parts.profile.kid
     override val hasKey: Boolean get() = key != null

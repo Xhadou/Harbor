@@ -148,6 +148,8 @@ data class Meta(
     val cast: List<String> = emptyList(),
     /** The day it came or comes out ("2026-12-30" or a full instant), where its list says. */
     val released: String? = null,
+    /** The video a title without a list of them is played as (behaviorHints.defaultVideoId). */
+    val defaultVideo: String? = null,
 )
 
 /** A TMDB collection: a saga's films, oldest first. */

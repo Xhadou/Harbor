@@ -21,7 +21,6 @@ import app.harbor.core.library.OtherIds
 import app.harbor.core.library.TitleCollection
 import app.harbor.core.library.Viewer
 import app.harbor.core.titles.releasedEpisodes
-import app.harbor.phone.base.AutoPick
 import app.harbor.phone.base.CollectionMark
 import app.harbor.phone.base.Feed
 import app.harbor.phone.base.Page
@@ -159,17 +158,17 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
     private val deeds = object : ContinueCards.Deeds {
         override fun mayPlay(item: LibItem) = app.mayPlay(item)
 
-        private fun request(item: LibItem, auto: AutoPick? = null) =
-            SourcesRequest(ContinueCards.title(item), ContinueCards.videoId(item), ContinueCards.episode(item), ContinueCards.startMs(item, app.settingOn("resumePlayback", true)), auto)
+        private fun request(item: LibItem) =
+            SourcesRequest(ContinueCards.title(item), ContinueCards.videoId(item), ContinueCards.episode(item), ContinueCards.startMs(item, app.settingOn("resumePlayback", true)))
 
         /** What waits for its day opens its page. */
-        override fun resume(item: LibItem) { if (mayPlay(item)) way.sources = request(item, app.autoPick) else open(item) }
+        override fun resume(item: LibItem) { if (mayPlay(item)) way.launch(request(item)) else open(item) }
         override fun sources(item: LibItem) { way.sources = request(item) }
         override fun open(item: LibItem) = way.open(Page.Title(ContinueCards.title(item), ContinueCards.videoId(item).takeIf { it != item._id }), ContinueCards.source(item))
         override fun remove(item: LibItem) { if (here) app.removeFromContinue(item) }
 
         override fun play(e: NewEpisode) {
-            way.sources = SourcesRequest(ContinueCards.title(e), e.videoId, Video(id = e.videoId, title = e.title, season = e.season, episode = e.episode, thumbnail = e.still), auto = app.autoPick)
+            way.launch(SourcesRequest(ContinueCards.title(e), e.videoId, Video(id = e.videoId, title = e.title, season = e.season, episode = e.episode, thumbnail = e.still)))
         }
         override fun open(e: NewEpisode) = way.open(Page.Title(ContinueCards.title(e), e.videoId), ContinueCards.source(e))
         override fun dismiss(all: List<NewEpisode>) { if (here) all.toList().forEach(app::dismissNewEpisode) }
@@ -291,7 +290,3 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 
     private companion object { const val TMDB = "tmdbKey" }
 }
-
-/** What a press of Play may start without asking, as the profile's settings say; null: the list. */
-val AppModel.autoPick: AutoPick?
-    get() = AutoPick(last = settingOn("rememberLastStream", true), best = settingOn("instantPlay", true)).takeIf { it.last || it.best }

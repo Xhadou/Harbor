@@ -87,7 +87,7 @@ object StreamIds {
         }
 
         // The provider's number may differ from the entry's own, so it is asked last.
-        if (animeMeta && mapped != null && mappedSeason != null && mappedEpisode != null && episode != null) {
+        if (animeMeta && mapped != null && mappedSeason != null && mappedEpisode != null) {
             val sameSeason = mappedSeason >= 2 && episode.season == mappedSeason && episode.kitsuStreamId == null
             if (episode.episode < mappedEpisode || mappedSeason == 0 || sameSeason || (mappedSeason >= 1 && mappedEpisode >= 1)) push(mapped)
         }

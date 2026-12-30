@@ -105,6 +105,10 @@ interface FilmHost {
     /** The link to a source, a debrid service asked where it takes one. [again]: the last link broke, a fresh one. */
     suspend fun open(s: FilmSource, r: PlaybackRequest, again: Boolean): OpenedFilm
     fun placeOf(r: PlaybackRequest): Long = 0
+    /** Harbor picked the source itself and passes it over for a while; [clip]: a clip stood in the film's place. */
+    fun passedOver(r: PlaybackRequest, why: String, clip: Boolean = false) {}
+    /** It can't be played: the lists of sources say so. */
+    fun broke(r: PlaybackRequest) {}
     /** Its first picture is there. */
     fun started(r: PlaybackRequest) {}
     fun save(r: PlaybackRequest, positionMs: Long, durationMs: Long) {}

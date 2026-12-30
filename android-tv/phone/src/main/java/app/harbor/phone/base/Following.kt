@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
+import app.harbor.phone.player.AppFilmHost
+import app.harbor.phone.player.screen
 import app.harbor.tv.AppModel
 import app.harbor.tv.Meta
 import app.harbor.tv.Screen
@@ -41,16 +43,16 @@ object Following {
 /** The tabs are what the model shows, not the sign-in or who is watching. */
 val AppModel.onTabs: Boolean get() = stack.firstOrNull() == Screen.Home
 
-/** Keeps the two the same, whoever moved: the film too, which is the model's last screen while it is up. */
+/** Keeps the two the same, whoever moved: the film too, which is the model's last screen while it is up. [films] asks for one the model began. */
 @Composable
-fun Follows(app: AppModel, way: Way) {
+fun Follows(app: AppModel, way: Way, films: () -> AppFilmHost?) {
     DisposableEffect(app, way) {
         way.follows = { _, steps -> if (app.onTabs) app.showStack(Following.screens(steps)) }
         onDispose { way.follows = null }
     }
     LaunchedEffect(app, way) {
         launch {
-            snapshotFlow { way.film }.collect { film ->
+            snapshotFlow { way.film?.screen }.collect { film ->
                 val up = app.screen as? Screen.Play
                 when {
                     film == null -> if (up != null) app.back()
@@ -63,9 +65,9 @@ fun Follows(app: AppModel, way: Way) {
             var was: Screen.Play? = null
             snapshotFlow { app.stack.toList() }.collect {
                 val top = app.screen
-                if (top is Screen.Play) way.film = top
+                if (top is Screen.Play) { if (way.film?.screen != top) films()?.let { way.film = it.request(top) } }
                 // Only a film the model had is one it can end; one just asked for isn't there yet.
-                else if (was != null && way.film == was) way.film = null
+                else if (was != null && way.film?.screen == was) way.film = null
                 was = top as? Screen.Play
                 val opened = Following.page(top)
                 if (opened != null && app.onTabs && Following.screens(way.way(way.tab)).last() != top) way.open(opened, null)

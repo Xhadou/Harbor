@@ -117,7 +117,7 @@ private fun Inside(parts: PhoneParts, over: Boolean) {
     val on = app.active?.takeIf { it.syncId == mine.profile.syncId } ?: mine.profile
     key(mine) {
         CompositionLocalProvider(*mine.provides, LocalMe provides Me(on) { app.switchProfile() }) { MainTabs() }
-        if (app.onTabs) Follows(app, parts.way)
+        if (app.onTabs) Follows(app, parts.way) { mine.films }
         Asked(app)
     }
 }

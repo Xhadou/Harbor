@@ -56,7 +56,7 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
                 openingEpisode(episodes, seen, null, app.partWay(title), app.lastPlace(title.type, title.id, title.imdb_id ?: m?.imdb_id), System.currentTimeMillis())?.episode?.let { request(title, it) }
             }
             if (app.active?.syncId != who || way.covered) return@launch
-            if (request == null) way.open(title, null) else way.sources = request
+            if (request == null) way.open(title, null) else way.launch(request)
         }
     }
 

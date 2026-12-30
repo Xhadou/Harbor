@@ -19,6 +19,7 @@ import app.harbor.core.downloads.DownloadPlace
 import app.harbor.core.downloads.DownloadProgress
 import app.harbor.core.streams.AddonStream
 import app.harbor.core.streams.ParsedStream
+import app.harbor.phone.player.OpenFailure
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
 import kotlinx.coroutines.CancellationException
@@ -81,6 +82,8 @@ class PhoneDownloads private constructor(private val context: Context) : Downloa
     }
 
     override suspend fun sources(item: DownloadItem): List<AddonStream> = (account ?: throw CancellationException()).sources(item)
+
+    override fun words(error: Throwable): String = (error as? OpenFailure)?.words ?: super.words(error)
 
     override fun show(progress: DownloadProgress?) = DownloadNotice.update(context)
 

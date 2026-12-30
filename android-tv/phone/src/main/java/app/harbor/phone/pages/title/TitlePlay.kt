@@ -14,7 +14,7 @@ internal fun request(s: TitleState, desk: TitleDesk, v: Video?): SourcesRequest 
 /** `list`: to pick from, whatever the settings say of Play. */
 internal fun Way.play(s: TitleState, desk: TitleDesk, v: Video?, list: Boolean = false) {
     val r = request(s, desk, v)
-    sources = if (list) r else r.copy(auto = desk.plays(r))
+    if (list) sources = r else if (launches != null) launch(r) else sources = r.copy(auto = desk.plays(r))
 }
 
 /** Where the film or this episode was left, when it isn't finished and the profile goes on from there. */
