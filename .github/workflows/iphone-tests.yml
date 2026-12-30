@@ -1,0 +1,74 @@
+name: iPhone tests
+
+on:
+  push:
+    branches:
+      - mac-native
+    paths: &paths
+      - "ios/**"
+      # The app is built from these too (ios/shared.txt, and the project's copy step).
+      - "macos/Harbor/Sources/**"
+      - "macos/Harbor/Strings/**"
+      - "macos/Harbor/Lists/**"
+      - "public/avatars/**"
+      - "public/kids/avatars/**"
+      - "public/services/**"
+      - "src/data/**"
+      - "src/lib/providers/tmdb/brand-index*.json"
+      - ".github/workflows/iphone-tests.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Simulator
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      # The newest on the runner that comes with a plain iPhone; its default Xcode has none.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Cache MPVKit
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/packages
+          key: iphone-packages-${{ hashFiles('ios/HarborPhone.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      # The simulator takes an app nobody signed, so no Apple ID is needed. TEST_RUNNER_ is how
+      # xcodebuild hands the tests a variable.
+      - name: Test
+        env:
+          # Nothing listens there: no test may reach the deployed service or relay.
+          TEST_RUNNER_HARBOR_SERVICE_URL: http://127.0.0.1:9
+          TEST_RUNNER_HARBOR_RELAY_URL: ws://127.0.0.1:9
+          # More side by side, and tests that watch the clock miss their moment.
+          TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH: "4"
+        run: |
+          xcodebuild test \
+            -project ios/HarborPhone.xcodeproj \
+            -scheme Harbor \
+            -destination "platform=iOS Simulator,name=iPhone 17,OS=27.2" \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/packages" \
+            -resultBundlePath "$RUNNER_TEMP/iphone.xcresult" \
+            -disableAutomaticPackageResolution
+
+      - name: Keep the results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-tests
+          path: ${{ runner.temp }}/iphone.xcresult
+          retention-days: 7
+          if-no-files-found: ignore

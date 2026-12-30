@@ -136,7 +136,7 @@ export function TasteStep({
                     }`}
                   >
                     <img
-                      src="/thumbsup.png"
+                      src="/thumbsup.webp"
                       alt=""
                       draggable={false}
                       className={`h-[40%] w-[40%] object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] transition-transform duration-200 ease-out ${

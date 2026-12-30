@@ -49,15 +49,14 @@ function servePublicMediapipe() {
   };
 }
 
-// Files under public/ that only those sections load, plus four nothing loads at all
+// Files under public/ that only those sections load, plus three nothing loads at all
 // (pdfjs/ is copied there by scripts/pdfjs-assets.mjs for a reader that is gone; ort/ is a
-// second copy of what lib/face bundles itself; nosources.png and chest-open.png have no
+// second copy of what lib/face bundles itself; chest-open.png has no
 // reference left). The no-SIMD MediaPipe build is for engines older than any these editions
 // run on.
 const PUBLIC_LEFT_OUT_OF_DESKTOP_EDITIONS = [
   "pdfjs",
   "ort",
-  "nosources.png",
   "chest-open.png",
   "mp-wasm/vision_wasm_nosimd_internal.js",
   "mp-wasm/vision_wasm_nosimd_internal.wasm",

@@ -1,5 +1,6 @@
 import { checkRate, clientAddress, noteFailure } from "./auth";
 import { page } from "./handover-page";
+import { ask, parsed } from "./outbound";
 import { type Env, HttpError, json, randomToken, readJson, sha256, str } from "./util";
 
 /**
@@ -16,6 +17,13 @@ const SERVICES = new Set(["mal", "anilist"]);
 
 const MAL_AUTHORIZE_URL = "https://myanimelist.net/v1/oauth2/authorize";
 const MAL_TOKEN_URL = "https://myanimelist.net/v1/oauth2/token";
+const MAL_ME_URL = "https://api.myanimelist.net/v2/users/@me";
+/**
+ * The code works once, so giving up early throws away a sign-in that was about to succeed. A phone
+ * waits on this page for a minute or so; both together stay well under that.
+ */
+const MAL_TOKEN_MS = 20_000;
+const MAL_ME_MS = 8_000;
 const ANILIST_AUTHORIZE_URL = "https://anilist.co/api/v2/oauth/authorize";
 /** This fork's AniList app (src/lib/anilist/config.ts); `ANILIST_CLIENT_ID` can name another. */
 const ANILIST_CLIENT_ID = "59748";
@@ -220,38 +228,47 @@ async function malBack(request: Request, env: Env): Promise<Response> {
   if (!code) return html({ id: found.id, error: "denied" });
   const clientId = env.MAL_CLIENT_ID?.trim() ?? "";
   try {
-    const res = await fetch(MAL_TOKEN_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: clientId,
-        grant_type: "authorization_code",
-        code,
-        code_verifier: found.verifier,
-        redirect_uri: callbackUrl(request, "mal"),
-      }),
-    });
-    if (!res.ok) return html({ id: found.id, error: "refused" });
-    const t = (await res.json()) as {
-      access_token?: string;
-      refresh_token?: string;
-      expires_in?: number;
-    };
-    if (!t.access_token) return html({ id: found.id, error: "refused" });
-    const me = await fetch("https://api.myanimelist.net/v2/users/@me", {
-      headers: { Authorization: `Bearer ${t.access_token}` },
-    });
-    const name = me.ok ? ((await me.json()) as { name?: string }).name : undefined;
+    const res = await ask(
+      env,
+      MAL_TOKEN_URL,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: clientId,
+          grant_type: "authorization_code",
+          code,
+          code_verifier: found.verifier,
+          redirect_uri: callbackUrl(request, "mal"),
+        }),
+      },
+      MAL_TOKEN_MS,
+    );
+    const t = res.ok
+      ? parsed<{ access_token?: string; refresh_token?: string; expires_in?: number }>(res)
+      : null;
+    if (!t?.access_token) return html({ id: found.id, error: "refused" });
     // Not kept: the tokens go to the phone, which seals them for the TV.
     return html({
       id: found.id,
       access_token: t.access_token,
       refresh_token: t.refresh_token ?? "",
       expires_at: String(Date.now() + (t.expires_in ?? 0) * 1000),
-      username: name ?? "unknown",
+      username: (await malName(env, t.access_token)) ?? "unknown",
     });
   } catch {
     return html({ id: found.id, error: "refused" });
+  }
+}
+
+/** The name is only shown: the sign-in is good without it, and its code can't be used again. */
+async function malName(env: Env, token: string): Promise<string | undefined> {
+  try {
+    const headers = { Authorization: `Bearer ${token}` };
+    const me = await ask(env, MAL_ME_URL, { headers }, MAL_ME_MS);
+    return me.ok ? parsed<{ name?: string }>(me)?.name : undefined;
+  } catch {
+    return undefined;
   }
 }
 

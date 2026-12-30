@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- A template: backup-schedule.sh fills in the paths and puts it in ~/Library/LaunchAgents. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>app.harbor.service-backup</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <!-- launchd says nothing when a program is gone (a Node update, another branch checked out). -->
+    <string>if [ -x "$1" ] &amp;&amp; [ -f "$2" ]; then exec "$1" "$2" --scheduled; fi
+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) FAILED Node or backup.mjs is not where it was"
+"${HARBOR_BACKUP_OSASCRIPT:-/usr/bin/osascript}" -e 'display notification "Node or backup.mjs is not where it was. Run backup-schedule.sh install again." with title "Harbor backup failed"'
+exit 1</string>
+    <string>harbor-backup</string>
+    <string>NODE</string>
+    <string>SCRIPT</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <!-- Every day at 05:15, or when the Mac next wakes. launchd forgets a time that passed while the
+       Mac was off, so it also runs at login; the script skips it if there is a recent copy. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>5</integer>
+    <key>Minute</key>
+    <integer>15</integer>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>StandardOutPath</key>
+  <string>LOG</string>
+  <key>StandardErrorPath</key>
+  <string>LOG</string>
+</dict>
+</plist>

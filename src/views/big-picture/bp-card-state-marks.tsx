@@ -169,7 +169,7 @@ export function BpCardStateMarks({
   // tab on a poster does not need a shadow to separate.
   const topTen = state.top10 ? (
     <img
-      src={topTenSide === "left" ? "/toptabl.png" : "/toptabr.png"}
+      src={topTenSide === "left" ? "/toptabl.webp" : "/toptabr.webp"}
       alt=""
       draggable={false}
       className={`pointer-events-none absolute top-0 z-20 w-[27%] min-w-[34px] max-w-[72px] select-none ${
