@@ -52,9 +52,10 @@ private struct Coming: View {
                 .frame(minHeight: 44)
                 if slow { Button(tr("Choose another source")) { model.pickAnother() }.buttonStyle(.glass).controlSize(.large).transition(.opacity) }
             }
-            .animation(Motion.quick, value: slow)
+            // Nothing is on its way while it is asked for mobile data.
+            .opacity(model.prompt == .mobile ? 0 : 1).animation(Motion.quick, value: slow).animation(Motion.quick, value: model.prompt)
         }
-        .accessibilityElement(children: .contain)
+        .accessibilityElement(children: .contain).accessibilityHidden(model.prompt == .mobile)
     }
 }
 
@@ -221,7 +222,7 @@ struct PlayerWords: View {
 
 // MARK: Questions and the end
 
-/// Go on where it was left, or still there?
+/// Go on where it was left, still there, or over the mobile network all the same?
 struct PlayerAsk: View {
     let model: PlayerModel
     let prompt: PlayerPrompt
@@ -231,7 +232,7 @@ struct PlayerAsk: View {
         ZStack {
             Color.black.opacity(0.7).contentShape(.rect)
             VStack(spacing: 8) {
-                Text(asks ? tr("Still watching?") : tr("Pick up where you left off")).font(.title2.bold())
+                Text(prompt == .mobile ? tr("Your mobile data limit is reached") : asks ? tr("Still watching?") : tr("Pick up where you left off")).font(.title2.bold())
                 Text(asks ? r.title.name + (model.upcoming?.video.map { " · " + tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) } ?? "") : r.title.name).font(.body).foregroundStyle(Theme.inkMuted).lineLimit(2)
                 HStack(spacing: 12) {
                     TimelineView(.periodic(from: .now, by: 1)) { t in Button(other(t.date)) { model.answer(false) }.buttonStyle(.glass).monospacedDigit() }
@@ -246,8 +247,16 @@ struct PlayerAsk: View {
     }
 
     private var asks: Bool { if case .stillWatching = prompt { true } else { false } }
-    private var first: String { if case .resume(let ms) = prompt { model.resumeWords(ms) } else { tr("Keep watching") } }
-    private func other(_ now: Date) -> String { if case .stillWatching(let until) = prompt { tr("Stop ({n})", ["n": max(0, Int(until.timeIntervalSince(now).rounded(.up)))]) } else { tr("Start Over") } }
+    private var first: String {
+        switch prompt { case .resume(let ms): model.resumeWords(ms); case .stillWatching: tr("Keep watching"); case .mobile: tr("Play anyway") }
+    }
+    private func other(_ now: Date) -> String {
+        switch prompt {
+        case .resume: tr("Start Over")
+        case .stillWatching(let until): tr("Stop ({n})", ["n": max(0, Int(until.timeIntervalSince(now).rounded(.up)))])
+        case .mobile: tr("common.cancel")
+        }
+    }
 }
 
 /// "More like this", once nothing follows by itself.
