@@ -19,9 +19,8 @@ struct RoundMenu: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(Theme.ink)
-        .glassEffect(.regular.interactive(), in: .circle)
+        .onArt(nav.lit(id).on, in: Circle())
         .background(MenuAnchor(opener: opener))
-        .lift(nav.lit(id).on, width: 80)
         .onHover { nav.hover(id, $0) }
         .help(label).accessibilityLabel(label)
         .id(id.key)
@@ -68,10 +67,8 @@ struct MalButton: View {
             }
             .padding(.horizontal, compact ? CGFloat(11).fitted : 0)
         }
-        .buttonStyle(OnArtButton())
+        .buttonStyle(OnArtButton(lit: nav.lit(id).on))
         .background(MenuAnchor(opener: opener))
-        .compositingGroup()
-        .lift(nav.lit(id).on, width: 160)
         .onHover { nav.hover(id, $0) }
         .animation(Motion.quick, value: status)
         .help(status == nil ? tr("Add {title} to MyAnimeList", ["title": title.ref.name]) : "MyAnimeList")

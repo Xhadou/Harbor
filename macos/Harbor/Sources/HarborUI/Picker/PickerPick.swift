@@ -61,7 +61,7 @@ struct PickButton: View {
                 .contentTransition(.opacity)
         }
         .buttonStyle(.plain).fixedSize().disabled(dead).opacity(dead ? 0.6 : 1)
-        .spot("pick", on: !dead, press: { press(p) }) { v, lit in v.lift(lit, width: 160) }
+        .spot("pick", on: !dead, press: { press(p) }) { v, lit in v.buttonLift(lit) }
     }
 }
 
