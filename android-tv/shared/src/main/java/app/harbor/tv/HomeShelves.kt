@@ -8,7 +8,7 @@ const val POPULAR_SHOWS = "Popular series"
  * the ones Home `had` stay then.
  */
 internal fun homeRows(because: Row?, saved: List<Meta>, films: List<Meta>?, shows: List<Meta>?, had: List<Row>): List<Row> {
-    fun popular(title: String, items: List<Meta>?) = if (items != null) Row(title, items, CINEMETA_NAME) else had.firstOrNull { it.title == title }
+    fun popular(title: String, items: List<Meta>?) = if (items != null) Row(title, items) else had.firstOrNull { it.title == title }
     return listOfNotNull(because, Row("Your library", saved), popular(POPULAR_FILMS, films), popular(POPULAR_SHOWS, shows)).filter { it.items.isNotEmpty() }
 }
 

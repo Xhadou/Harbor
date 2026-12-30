@@ -282,7 +282,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     private val shelfRows = listOf(Place.Movies, Place.Shows).associateWith { p ->
-        PlaceRows(viewModelScope, ask = { Stremio.catalog(it.base, typeOf(p)!!, it.id) }) { rows, busy, failed ->
+        PlaceRows(viewModelScope, ask = { if (it.base == Stremio.CINEMETA) Stremio.titles(typeOf(p)!!, it.id) else Stremio.catalog(it.base, typeOf(p)!!, it.id) }) { rows, busy, failed ->
             placeRows = placeRows + (p to rows)
             if (rows.isNotEmpty()) landed(p)
             else if (!busy) landed(p, if (failed) "Couldn't load the titles. Check that ${host.thisDevice} is online, then try again." else "There is nothing here right now.")
@@ -297,9 +297,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** The rows of Movies or Shows in the page's order. Until the addons are read, the ones above theirs. */
     private fun rowsOf(p: Place): List<CatalogRow> {
-        val top = listOf("Popular" to "top", "Top rated" to "imdbRating").map { (t, id) -> CatalogRow(t, Stremio.CINEMETA, id, CINEMETA_NAME) }
+        // By rating is a list only Cinemeta has.
+        val top = listOf(CatalogRow("Popular", Stremio.CINEMETA, "top", null), CatalogRow("Top rated", Stremio.CINEMETA, "imdbRating", CINEMETA_NAME))
         if (addonsOf == null && !addonsLate) return top
-        val genres = PLACE_GENRES.map { CatalogRow(it, Stremio.CINEMETA, Stremio.catalogPath("top", it), CINEMETA_NAME) }
+        val genres = PLACE_GENRES.map { CatalogRow(it, Stremio.CINEMETA, Stremio.catalogPath("top", it), null) }
         return top + addonRows(addons, typeOf(p)!!, taken = (top + genres).map { it.title }) + genres
     }
 
@@ -440,7 +441,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         genreFailed = genreFailed - key
         viewModelScope.launch {
             val page = withContext(Dispatchers.Default) {
-                runCatching { Stremio.catalog(Stremio.CINEMETA, type, Stremio.catalogPath("top", genre, have.size)) }.getOrNull()
+                runCatching { Stremio.titles(type, Stremio.catalogPath("top", genre, have.size)) }.getOrNull()
             }
             genreLoading.remove(key)
             if (page == null) { if (have.isEmpty()) genreFailed = genreFailed + key; return@launch }
@@ -663,7 +664,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** Cinemeta's top lists need no sign-in, so the opening has posters for next launch either way. */
     private fun poolForAnyone() = viewModelScope.launch {
-        runCatching { withContext(Dispatchers.Default) { Stremio.catalog(Stremio.CINEMETA, "movie", "top") } }
+        runCatching { withContext(Dispatchers.Default) { Stremio.titles("movie", "top") } }
             .onSuccess(::saveIntroPool)
     }
 
@@ -1376,8 +1377,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             val of = libraryOwner()
             val lib = async { readLibrary() }
             val add = launch { readAddons() }
-            val films = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", "top") }.getOrNull() }
-            val shows = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "series", "top") }.getOrNull() }
+            val films = async(Dispatchers.Default) { runCatching { Stremio.titles("movie", "top") }.getOrNull() }
+            val shows = async(Dispatchers.Default) { runCatching { Stremio.titles("series", "top") }.getOrNull() }
             val read = lib.await()
             add.join()
             // Another profile or login by now: that one has a load of its own.
@@ -1442,7 +1443,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         } else {
             val year = day.take(4).toInt()
             val (animation, family) = listOf("Animation", "Family").map { genre ->
-                async { kidCinemeta(runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", Stremio.catalogPath("top", genre)) }.getOrDefault(emptyList()), year) }
+                async { kidCinemeta(runCatching { Stremio.titles("movie", Stremio.catalogPath("top", genre)) }.getOrDefault(emptyList()), year) }
             }.awaitAll()
             // Nothing here says what a title is rated, so the big picture keeps to ones people know.
             val hero = animation.filter { it.background != null && (it.imdbRating?.toFloatOrNull() ?: 0f) >= 6f }.take(5)
@@ -1468,7 +1469,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             ?.takeIf { it.size >= 4 }
             ?: runCatching {
                 val genre = Stremio.meta(emptyList(), type, seed._id, seed.name).genres.firstOrNull() ?: return@runCatching emptyList()
-                Stremio.catalog(Stremio.CINEMETA, type, Stremio.catalogPath("top", genre))
+                Stremio.titles(type, Stremio.catalogPath("top", genre))
             }.getOrElse { return@withContext had }
         val items = like.filter { it.id !in have && it.imdb_id !in have }.take(20)
         android.util.Log.i("HarborTV", "because you watched: ${items.size} titles (${if (key != null) "tmdb" else "cinemeta"})")

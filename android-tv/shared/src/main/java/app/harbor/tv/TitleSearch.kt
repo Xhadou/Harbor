@@ -48,7 +48,7 @@ private val NOT_TITLES = setOf("tv", "channel", "events", "addon_catalog")
 internal fun searchSources(query: String, addons: List<Addon>, tmdbKey: String?, anime: Boolean): List<SearchSource> {
     val term = urlPart(query)
     val cinemeta = listOf("movie", "series").map { type ->
-        SearchSource(SearchSource.Kind.CINEMETA) { Stremio.catalog(Stremio.CINEMETA, type, "top/search=$term").map { it.typed(type) } }
+        SearchSource(SearchSource.Kind.CINEMETA) { Stremio.titles(type, "top/search=$term").map { it.typed(type) } }
     }
     val own = addons.filterNot { "cinemeta" in it.base }.flatMap { a ->
         a.catalogs.filter { it.searchable && it.type.lowercase() !in NOT_TITLES }.take(PER_ADDON).map { c ->

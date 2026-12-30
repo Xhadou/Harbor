@@ -848,13 +848,22 @@ object Stremio {
     }
 
     suspend fun catalog(base: String, type: String, id: String): List<Meta> = withContext(Dispatchers.Default) {
-        (Parser.parseToJsonElement(Net.get(addonUrl(base, "catalog/$type/$id.json"), ADDON_MOST)).jsonObject["metas"] as? JsonArray).orEmpty().mapNotNull(::metaOf)
-            .let { all -> val origin = originOf(base); all.map { it.copy(type = it.type.ifEmpty { type }, origin = origin) } }
+        metasOf(document(addonUrl(base, "catalog/$type/$id.json")), type, originOf(base))
     }
+
+    /** One of the lists Harbor asks for by itself ("top", "top/genre=Drama&skip=50"): its own service's, else Cinemeta's. */
+    suspend fun titles(type: String, id: String): List<Meta> = withContext(Dispatchers.Default) {
+        metasOf(TitleService.shared.ask("catalog/$type/$id.json", ::document), type, null)
+    }
+
+    private suspend fun document(url: String): JsonObject = Parser.parseToJsonElement(Net.get(url, ADDON_MOST)).jsonObject
+
+    private fun metasOf(said: JsonObject, type: String, origin: String?): List<Meta> =
+        (said["metas"] as? JsonArray).orEmpty().mapNotNull(::metaOf).map { it.copy(type = it.type.ifEmpty { type }, origin = origin) }
 
     private fun originOf(base: String): String? = app.harbor.core.picker.Addon.origin(base)
 
-    /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. Throws [NoDetails] when all answered and none has it. */
+    /** Meta from the addons that serve this id (TMDB-style library ids), then Harbor's own ([TitleService]). Throws [NoDetails] when all answered and none has it. */
     // A long series' page is hundreds of episodes: never decoded on the thread that draws.
     suspend fun meta(addons: List<Addon>, type: String, id: String, name: String, strict: Boolean = false, cinemeta: Boolean? = null): Meta = withContext(Dispatchers.Default) {
         val bases = metaBases(addons, type, id, strict, cinemeta)
@@ -862,15 +871,17 @@ object Stremio {
         for (base in bases) {
             try {
                 // Some addons answer an empty page for a title they don't know: the next one may.
-                val m = metaOf(Parser.parseToJsonElement(Net.get(addonUrl(base, "meta/$type/$id.json"), ADDON_MOST)).jsonObject["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
+                val path = "meta/$type/$id.json"
+                val said = if (base == CINEMETA && !strict) TitleService.shared.ask(path, ::document) else document(addonUrl(base, path))
+                val m = metaOf(said["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
                     ?: throw NoDetails()
                 return@withContext m.copy(id = m.id.ifEmpty { id }, type = m.type.ifEmpty { type }, origin = originOf(base))
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { if (!saysNo(e)) unreached = e }
         }
-        // Library ids like tmdb:movie:123 that no addon serves: find the same title in Cinemeta by name.
+        // Library ids like tmdb:movie:123 that no addon serves: find the same title by name.
         if (!strict && id.startsWith("tmdb:") && name.isNotBlank()) {
             val q = java.net.URLEncoder.encode(name, "UTF-8").replace("+", "%20")
-            val hit = runCatching { catalog(CINEMETA, type, "top/search=$q") }.getOrElse { if (!saysNo(it)) unreached = it; emptyList() }.firstOrNull { it.name.equals(name, ignoreCase = true) }
+            val hit = runCatching { titles(type, "top/search=$q") }.getOrElse { if (!saysNo(it)) unreached = it; emptyList() }.firstOrNull { it.name.equals(name, ignoreCase = true) }
             if (hit != null) return@withContext meta(emptyList(), type, hit.id, "")
         }
         throw unreached ?: NoDetails()

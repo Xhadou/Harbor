@@ -48,7 +48,7 @@ class AppSourceHost(private val mine: ProfileParts) : SourceHost() {
 
     override suspend fun meta(title: Meta): Meta? = model.titleMeta(all.addons, title.type, title.id, title.name)
     override suspend fun search(type: String, words: String): List<Meta> =
-        Stremio.catalog(Stremio.CINEMETA, type, "top/search=" + URLEncoder.encode(words, "UTF-8").replace("+", "%20"))
+        Stremio.titles(type, "top/search=" + URLEncoder.encode(words, "UTF-8").replace("+", "%20"))
 
     override fun change(field: String, value: JsonElement) = model.setSetting(field to value)
 

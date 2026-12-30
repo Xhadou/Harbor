@@ -3,7 +3,7 @@ package app.harbor.core.browse
 import app.harbor.tv.metaOf
 import app.harbor.tv.Meta
 import app.harbor.tv.Parser
-import app.harbor.tv.Stremio
+import app.harbor.tv.TitleService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
@@ -358,8 +358,10 @@ class TmdbBrowse(
     }
 }
 
-/** Cinemeta's own top lists, for a profile without a TMDB key. */
-class CinemetaBrowse(private val fetch: Fetch = NetFetch, private val now: () -> Long = System::currentTimeMillis) {
+/** Harbor's own top lists and Cinemeta's behind them, for a profile without a TMDB key. */
+class CinemetaBrowse(
+    private val fetch: Fetch = NetFetch, private val titles: TitleService = TitleService.over(fetch), private val now: () -> Long = System::currentTimeMillis,
+) {
     private class Asked { val turn = Mutex(); @Volatile var at = Long.MIN_VALUE; var said: Result<List<Meta>>? = null }
     private val asked = HashMap<String, Asked>()
 
@@ -391,15 +393,18 @@ class CinemetaBrowse(private val fetch: Fetch = NetFetch, private val now: () ->
     private fun pathEncoded(s: String) = formEncoded(s).replace("+", "%20")
 
     private suspend fun catalog(type: String, id: String): List<Meta> {
-        val answer = try {
-            fetch.get("${Stremio.CINEMETA}/catalog/$type/$id.json")
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            throw BrowseFailure.Unreachable
+        val said = titles.ask("catalog/$type/$id.json") { url ->
+            val answer = try {
+                fetch.get(url)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                throw BrowseFailure.Unreachable
+            }
+            if (!answer.ok) throw BrowseFailure.Refused(answer.status)
+            answer.json?.obj() ?: throw BrowseFailure.Unreachable
         }
-        if (!answer.ok) throw BrowseFailure.Refused(answer.status)
-        val metas = answer.json?.obj()?.arr("metas") ?: throw BrowseFailure.Unreachable
+        val metas = said.arr("metas") ?: throw BrowseFailure.Unreachable
         return metas.mapNotNull(::metaOf).filter { it.id.isNotEmpty() }
     }
 
