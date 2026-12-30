@@ -64,6 +64,7 @@ struct LookingTests {
         NSApp.setActivationPolicy(.accessory)
         var r = Self.episode
         r.title.background = Self.picture()
+        if ProcessInfo.processInfo.environment["HARBOR_LOGO"] != nil { r.title.logo = Self.picture() }
         let desk = SourceDesk(), window = NSWindow(contentRect: NSRect(x: 60, y: 60, width: 1512, height: 860), styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(rootView: LookingPage(request: r, desk: desk, cancel: {}))
