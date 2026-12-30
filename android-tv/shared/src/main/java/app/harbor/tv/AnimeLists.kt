@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -29,6 +30,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 
 /** The anime playing, as the lists know it: a Kitsu entry and the episode within it. */
+@Serializable
 data class AnimeTarget(val kitsu: Long, val episode: Int) {
     companion object {
         /** From the video's id: `kitsu:42:8` is episode 8, `kitsu:42` (a film) episode 1. Anything else isn't matched. */

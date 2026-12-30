@@ -123,6 +123,16 @@ class TitleMarksTest {
         until { !model.watchedOf(film).second }
     }
 
+    @Test fun onlyATickIsToldToTheHistories() = runBlocking {
+        val told = CopyOnWriteArrayList<Pair<String, List<ScrobbleTarget>>>()
+        model.tellMarks = { who, all -> told += who to all }
+        assertTrue(model.keepWatched(a, show, listOf(1 to 1, 1 to 2), true))
+        until { told.isNotEmpty() }
+        assertTrue(model.keepWatched(a, show, listOf(1 to 1), false))
+        delay(100)
+        assertEquals(listOf("a" to listOf(1, 2).map { ScrobbleTarget("tt9", null, movie = false, season = 1, episode = it) }), told.toList())
+    }
+
     @Test fun aMarkGoesToWhoeverMadeIt() = runBlocking {
         model.active = b
         assertTrue(model.keepWatched(a, show, listOf(1 to 1, 1 to 2), true))

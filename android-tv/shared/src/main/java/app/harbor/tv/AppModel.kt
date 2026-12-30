@@ -1900,7 +1900,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         }
     }
 
-    private val animeLists by lazy { AnimeLists(prefs, trackers) }
+    /** How ticks made by hand reach the profile's Trakt and Simkl. */
+    var tellMarks: suspend (profile: String, all: List<ScrobbleTarget>) -> Unit = trackers::addWatched
+
+    val animeLists by lazy { AnimeLists(prefs, trackers) }
 
     /**
      * Tells the profile's MyAnimeList and AniList about this anime episode: being watched, or
@@ -3005,6 +3008,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (profile != null && publicMeta.session(profile.syncId) != null) {
             @OptIn(DelicateCoroutinesApi::class)
             GlobalScope.launch { publicMeta.mark(profile.syncId, id, m.type, m.imdb_id, episodes, on) }
+        }
+        if (on && profile != null) ScrobbleTarget.marked(m, episodes).takeIf { it.isNotEmpty() }?.let { all ->
+            @OptIn(DelicateCoroutinesApi::class)
+            GlobalScope.launch { tellMarks(profile.syncId, all) }
         }
         return {
             var took = false
