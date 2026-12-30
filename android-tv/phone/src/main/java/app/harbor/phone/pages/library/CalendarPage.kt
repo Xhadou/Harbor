@@ -201,7 +201,7 @@ private fun MonthHead(desk: LibraryDesk, state: CalendarState) {
     val arrows = @Composable {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (state.year != now.year || state.month != now.monthValue) WordButton(tr("Today"), strong = true) { calendar.today() }
-            Arrow("chevron.backward", tr("Previous month")) { calendar.go(-1) }
+            Arrow("chevron.before", tr("Previous month")) { calendar.go(-1) }
             Arrow("chevron.forward", tr("Next month")) { calendar.go(1) }
         }
     }
@@ -212,7 +212,7 @@ private fun MonthHead(desk: LibraryDesk, state: CalendarState) {
 
 @Composable
 private fun Arrow(symbol: String, label: String, go: () -> Unit) =
-    Box(Modifier.press(to = 0.9f, go = go).size(48.dp).semantics { contentDescription = label }, Alignment.Center) { Symbol(symbol) }
+    Box(Modifier.press(to = 0.9f, go = go).size(48.dp).semantics { contentDescription = label }, Alignment.Center) { Symbol(symbol, size = 28.dp) }
 
 @Composable
 private fun Weeks(month: ReleaseMonth, monday: Boolean, day: String?, go: (Int) -> Unit, press: (String) -> Unit) {

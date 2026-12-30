@@ -21,6 +21,7 @@ import app.harbor.phone.look.*
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.look.here
+import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.lists.shown
 import app.harbor.tv.Meta
@@ -56,10 +57,10 @@ fun CuratedPage(name: String) {
     }
     val context = androidx.compose.ui.platform.LocalUriHandler.current
     PageFrame(l.title, art = true, until = 200.dp, end = {
-        MenuButton({
+        BarGroup { MenuButton({
             listOf(order to CuratedList.Sort.Order, tr("A-Z") to CuratedList.Sort.Title, tr("Newest") to CuratedList.Sort.Newest, tr("Oldest") to CuratedList.Sort.Oldest)
                 .map { (words, s) -> MenuItem.Deed(words, on = sort == s) { sort = s } }
-        }, tr("Sort"), Modifier.size(48.dp)) { Symbol("arrow.up.arrow.down", Modifier.align(Alignment.Center)) }
+        }, tr("Sort"), Modifier.size(50.dp, 48.dp)) { Symbol("arrow.up.arrow.down", Modifier.align(Alignment.Center)) } }
     }) {
         item("head") {
             val facts = listOfNotNull(l.published?.toString(), tr("{n} titles", "n" to java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag(Words.current.language)).format(l.count))).joinToString(" · ")

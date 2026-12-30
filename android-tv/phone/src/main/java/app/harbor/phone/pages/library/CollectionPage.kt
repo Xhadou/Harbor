@@ -1,5 +1,6 @@
 package app.harbor.phone.pages.library
 
+import app.harbor.phone.look.follows
 import app.harbor.phone.look.wideArt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -103,7 +104,7 @@ fun CollectionPage(id: String) {
         items(titles.size, { "title ${titles[it].id}" }) { i ->
             val t = titles[i]
             TitleRow(
-                t, "collection", line = listOfNotNull(LineWords.of(t), if (cards.isWatched(t)) tr("Watched") else null).joinToString(" · "),
+                t, "collection", Modifier.follows(6.dp), line = listOfNotNull(LineWords.of(t), if (cards.isWatched(t)) tr("Watched") else null).joinToString(" · "),
                 number = if (c.numbered) numbers[t.id] else null,
             ) { listOf(MenuItem.Deed(tr("Take out of this collection"), "minus.circle", danger = true) { takeOut(t.id) }) }
         }

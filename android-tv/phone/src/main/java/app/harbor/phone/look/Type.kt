@@ -4,17 +4,21 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.harbor.phone.R
@@ -53,6 +57,18 @@ object Type {
 val TextStyle.medium: TextStyle get() = copy(fontWeight = FontWeight.Medium)
 val TextStyle.semibold: TextStyle get() = copy(fontWeight = FontWeight.SemiBold)
 val TextStyle.bold: TextStyle get() = copy(fontWeight = FontWeight.Bold)
+
+/** Smaller where the longest word of [text] is wider than [room], which would break it in two. */
+@Composable
+fun TextStyle.whole(text: String, room: Dp): TextStyle {
+    val measure = rememberTextMeasurer()
+    val px = with(LocalDensity.current) { room.toPx() }
+    val fits = remember(text, this, px, measure) {
+        val widest = text.split(' ', '\n').maxOfOrNull { measure.measure(it, this, softWrap = false).size.width } ?: 0
+        if (widest > px) (px / widest * 0.98f).coerceAtLeast(0.5f) else 1f
+    }
+    return if (fits == 1f) this else copy(fontSize = fontSize * fits, lineHeight = lineHeight * fits)
+}
 
 /** Words that are set a little smaller before they are cut, down to `least` of their size. */
 @Composable

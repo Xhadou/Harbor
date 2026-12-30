@@ -1,5 +1,6 @@
 package app.harbor.phone.look
 
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -35,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +54,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -60,6 +63,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.zIndex
 import app.harbor.core.base.tr
 
@@ -123,6 +127,7 @@ fun <T : Any> HarborSheet(item: T?, onClose: () -> Unit, detents: Detents = Dete
             Box(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp), Alignment.Center) { Box(Modifier.size(36.dp, 5.dp).background(Color.White.copy(alpha = 0.3f), pill)) }
         },
     ) {
+        PlainBars()
         val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         CompositionLocalProvider(LocalSheetHold provides hold, LocalOnSheet provides true, LocalBehind provides null, LocalBarRoom provides foot + 16.dp) {
             MenuStage((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().fillMaxHeight(0.94f)).buttonsShade(state, foot).imePadding(), over = HANDLE) {
@@ -137,6 +142,17 @@ fun <T : Any> HarborSheet(item: T?, onClose: () -> Unit, detents: Detents = Dete
 @Composable
 fun HarborSheet(open: Boolean, onClose: () -> Unit, detents: Detents = Detents.Half, content: @Composable ColumnScope.() -> Unit) =
     HarborSheet(if (open) Unit else null, onClose, detents) { content() }
+
+/** For a window of its own: Android lays no grey band of its own behind the clock and the buttons; Harbor's shades are there. */
+@Composable
+fun PlainBars() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect {
+        if (window == null || Build.VERSION.SDK_INT < 29) return@SideEffect
+        window.isNavigationBarContrastEnforced = false
+        window.isStatusBarContrastEnforced = false
+    }
+}
 
 /** The sheet's own colour behind Android's three buttons, at the screen's edge however far the sheet is pulled up. */
 @OptIn(ExperimentalMaterial3Api::class)
