@@ -49,8 +49,8 @@ public enum VaultCrypto {
     }
 
     /// WebCrypto puts the tag after the ciphertext.
-    static func aesSeal(_ key: Data, _ plain: Data, aad: String) -> Sealed {
-        let box = try! AES.GCM.seal(plain, using: SymmetricKey(data: key), authenticating: Data(aad.utf8))
+    static func aesSeal(_ key: Data, _ plain: Data, aad: String, iv: AES.GCM.Nonce = .init()) -> Sealed {
+        let box = try! AES.GCM.seal(plain, using: SymmetricKey(data: key), nonce: iv, authenticating: Data(aad.utf8))
         return Sealed(iv: Data(box.nonce).base64EncodedString(), ct: (box.ciphertext + box.tag).base64EncodedString())
     }
 
