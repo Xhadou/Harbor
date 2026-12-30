@@ -35,7 +35,7 @@ internal fun AddonsPage(model: AppModel, at: SettingsStep?, nav: SettingsNav) {
 @Composable
 private fun AddonsTop(model: AppModel, nav: SettingsNav) {
     val addons = model.addonCollection
-    PageRow("Installed", "Their order, their options, and removing one", addons.list?.size?.toString(), nav, SettingsStep("installed", "Installed"))
+    PageRow("Installed", "Their order, their options, and removing one", addons.all?.size?.toString(), nav, SettingsStep("installed", "Installed"))
     PageRow("Add an addon", "From Stremio's catalogue, or by its address", null, nav, SettingsStep("add", "Add an addon"))
     PageRow("Sources", "Which come first, and which are left out", model.tvSettings.sources.quality.label, nav, SettingsStep("sources", "Sources"))
     ToggleRow("Addon names", "Beside a row of titles: which addon it comes from", model.addonNames) { model.setAddonNames(it) }
@@ -87,12 +87,12 @@ private fun InstalledPage(addons: AddonCollection, nav: SettingsNav) {
                     HandFocus(WAIT)
                 }
                 else -> {
-                    val shown = addons.list.orEmpty()
+                    val shown = addons.all.orEmpty()
                     SettingsNote(if (shown.isEmpty()) "None yet. Addons bring sources, subtitles and more titles." else "Harbor asks them in this order, and their sources and rows follow it.")
                     shown.forEach { a ->
                         val url = AddonManager.urlOf(a) ?: return@forEach
                         val name = AddonManager.nameOf(a)
-                        PageRow(name, AddonManager.gives(a), null, nav, SettingsStep("addon:$url", name), key = "addon:$url")
+                        PageRow(name, if (a in addons.here) "On this TV only" else AddonManager.gives(a), null, nav, SettingsStep("addon:$url", name), key = "addon:$url")
                     }
                     // Something to stand on: without it the remote would fall out of the page.
                     if (shown.isEmpty()) PageRow("Add an addon", "From Stremio's catalogue, or by its address", null, nav, SettingsStep("add", "Add an addon"), key = "add")
@@ -106,25 +106,29 @@ private fun InstalledPage(addons: AddonCollection, nav: SettingsNav) {
 
 @Composable
 private fun AddonPage(addons: AddonCollection, url: String, nav: SettingsNav) {
-    val list = addons.list ?: return Waiting("Reading your addons…")
+    val list = addons.all ?: return Waiting("Reading your addons…")
     val i = list.indexOfFirst { AddonManager.urlOf(it) == url }
     if (i < 0) {
         // Removed, here or on another device: back to the list.
         if (addons.working == null) GonePage(nav)
         return
     }
-    HandFocus("up")
     val a = list[i]
+    val here = a in addons.here
+    HandFocus(if (!here) "up" else if (AddonManager.configurable(a)) "configure" else "remove")
     val name = AddonManager.nameOf(a)
     val twice = rememberTwice()
-    SoftSwap("${i + 1} of ${list.size}") { SettingsNote("$it in the order Harbor asks addons") }
-    SettingRow("Move up", "Asked sooner, its sources higher in the list", null, key = "up") { addons.move(url, -1) }
-    SettingRow("Move down", "Asked later, its sources lower in the list", null, key = "down") { addons.move(url, 1) }
+    if (here) SettingsNote("Only on this TV for now. It goes to your Harbor account as soon as that can be saved.")
+    else {
+        SoftSwap("${i + 1} of ${list.size}") { SettingsNote("$it in the order Harbor asks addons") }
+        SettingRow("Move up", "Asked sooner, its sources higher in the list", null, key = "up") { addons.move(url, -1) }
+        SettingRow("Move down", "Asked later, its sources lower in the list", null, key = "down") { addons.move(url, 1) }
+    }
     if (AddonManager.configurable(a)) {
         PageRow("Set up its options", "On the addon's own page, with your phone", null, nav, SettingsStep("configure:$url", "Options"), key = "configure")
     }
     if (addons.stremio && AddonManager.isProtected(a)) SettingRow("Remove", "Stremio keeps this addon", null, key = "remove", onClick = null)
-    else SettingRow(twice.label("remove", "Remove"), if (addons.stremio) "From this Stremio account, on every device" else "From this profile, on every device", null, key = "remove") {
+    else SettingRow(twice.label("remove", "Remove"), if (here) "From this TV" else if (addons.stremio) "From this Stremio account, on every device" else "From this profile, on every device", null, key = "remove") {
         twice.press("remove") { addons.remove(url, name) }
     }
     Notice(addons)
@@ -141,7 +145,7 @@ private fun optionsAsk(title: String, hint: String, url: String) = TextAsk(
 @Composable
 private fun ConfigurePage(model: AppModel, url: String, nav: SettingsNav) {
     val addons = model.addonCollection
-    val a = addons.list?.firstOrNull { AddonManager.urlOf(it) == url } ?: return GonePage(nav)
+    val a = addons.all?.firstOrNull { AddonManager.urlOf(it) == url } ?: return GonePage(nav)
     val name = AddonManager.nameOf(a)
     val ask = remember(url) {
         optionsAsk("Set up $name", "Open its options page on your phone, choose them, then send the address it gives you. $name stays in its place.", url)
@@ -176,7 +180,7 @@ private fun CataloguePage(addons: AddonCollection, nav: SettingsNav) {
                 }
                 else -> {
                     val now = addons.catalog as? CatalogResult.Loaded ?: return@Column
-                    val installed = addons.list.orEmpty()
+                    val installed = addons.all.orEmpty()
                     val installedIds = installed.mapNotNull(AddonManager::idOf).toSet()
                     // The rows come six a frame: 130 at once held the Hisense's first frame for most of a second.
                     var shown by remember(now) { mutableStateOf(12) }

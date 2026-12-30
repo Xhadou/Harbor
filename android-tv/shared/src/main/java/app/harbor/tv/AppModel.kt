@@ -593,14 +593,15 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         activeKey?.let { StremioShelf(it) } ?: active?.let { HarborShelf(vault, sourceOf(it)) }
 
     /** The active profile's addon collection, as Settings changes it; a change is in use at once. */
-    val addonCollection = AddonCollection(viewModelScope, host.thisDevice, shelf = ::addonShelf) { changed ->
+    val addonCollection = AddonCollection(viewModelScope, host.thisDevice, shelf = ::addonShelf, desk = { addonDesk }) { changed ->
         addonShelf()?.let { addonDesk.took(it, changed); useAddons(it, changed) }
+        viewModelScope.launch { addonDesk.settle() }
     }
 
     /** The profile's addons as the phone's pages show them: in order, on or off, on this device alone. */
     val addonDesk: AddonDesk by lazy {
         AddonDesk(prefs, { active?.syncId }, ::addonShelf, { phoneSettings.showAdultAddons.value }, { url -> AddonManager.descriptor(url, withContext(Dispatchers.IO) { Parser.parseToJsonElement(Net.get(url, most = 5_000_000)) } as kotlinx.serialization.json.JsonObject) }) { shelf, account ->
-            addonShelf()?.takeIf { it.id == shelf && account != null }?.let { useAddons(it, account.orEmpty()) }
+            addonShelf()?.takeIf { it.id == shelf && account != null }?.let { useAddons(it, account.orEmpty()); addonCollection.took(shelf, account.orEmpty()) }
         }
     }
 
@@ -791,7 +792,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         forgetProfiles(harbor.removed(docs))
         // Signed out from another device that was on the account first.
         if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
-        else { accountSync.reached(); sendPlacesSoon() }
+        else { accountSync.reached(); sendPlacesSoon(); viewModelScope.launch { addonDesk.settle() } }
     }
 
     /**
