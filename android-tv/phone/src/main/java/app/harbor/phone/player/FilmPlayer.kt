@@ -28,6 +28,10 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.SampleStream
 import androidx.media3.exoplayer.text.TextOutput
+import app.harbor.core.usage.Meter
+import app.harbor.core.usage.UsageBook
+import app.harbor.core.usage.counted
+import app.harbor.core.usage.labelled
 import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.render.AssRenderer
 import java.util.concurrent.TimeUnit
@@ -54,6 +58,8 @@ class FilmPlayer(context: Context, val styled: Styled = Styled(context), downmix
     /** What the film's server wants to be told, and the addresses that are other people's. */
     @Volatile var headers: Map<String, String> = emptyMap()
     @Volatile var foreign: Set<Uri> = emptySet()
+    /** What is played, for the book of what was used. */
+    @Volatile var label = Meter.Label(UsageBook.Kind.film)
 
     val exo: ExoPlayer
 
@@ -63,7 +69,7 @@ class FilmPlayer(context: Context, val styled: Styled = Styled(context), downmix
             .setBufferDurationsMs(30_000, 60_000, 1_000, 2_500)
             .setTargetBufferBytes(readAheadBytes(memory))
             .build()
-        val web = OkHttpDataSource.Factory(client).setUserAgent(AGENT)
+        val web = OkHttpDataSource.Factory { client.labelled(label).newCall(it) }.setUserAgent(AGENT)
         // A film's sign-in is for its own server, never for who serves the subtitles.
         val told = ResolvingDataSource.Factory(web) { spec ->
             val more = headers
@@ -85,7 +91,7 @@ class FilmPlayer(context: Context, val styled: Styled = Styled(context), downmix
     internal companion object {
         /** What hosts see: some answer browsers and players differently. */
         const val AGENT = "VLC/3.0.20 LibVLC/3.0.20"
-        private val client: OkHttpClient by lazy { OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build() }
+        private val client: OkHttpClient by lazy { OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).counted(UsageBook.Kind.film).build() }
     }
 }
 

@@ -110,6 +110,10 @@ private struct AccountForm: View {
         let creating = gate.form == .create, resets = gate.form == .reset
         VStack(spacing: 28) {
             GateHead(title: title, text: text)
+            if TvDesk.shared.held?.known == true {
+                Label(tr("Sign in, and your TV is set up with the same account."), systemImage: "tv").font(.subheadline).labelIconToTitleSpacing(12).frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 18).padding(.vertical, 14).background(Theme.surface, in: .rect(cornerRadius: 16)).transition(.opacity.combined(with: .scale(scale: 0.96)))
+            }
             VStack(spacing: 12) {
                 GateBox(wrong: !gate.name.isEmpty && creating && !gate.nameIsRight ? tr("3 to 24 letters, numbers, or underscores.") : nil) {
                     TextField(tr("Username"), text: $gate.username).textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -136,6 +140,7 @@ private struct AccountForm: View {
             VStack(spacing: 4) {
                 if gate.form == .signIn { Button(tr("Forgot password?")) { turn(.reset) } }
                 Button(gate.form == .signIn ? tr("Create account") : tr("Sign in")) { turn(gate.form == .signIn ? .create : .signIn) }
+                Button { field = nil; TvDesk.shared.scan() } label: { Label(tr("Set up a TV"), systemImage: "tv").labelIconToTitleSpacing(8) }
                 Menu {
                     Picker(tr("Display language"), selection: Binding { app.language } set: { app.speak($0) }) { ForEach(Words.languages, id: \.code) { Text($0.nativeLabel).tag($0.code) } }
                 } label: { Label(Words.languages.first { $0.code == app.language }?.nativeLabel ?? "", systemImage: "globe").font(.body).foregroundStyle(Theme.inkMuted).frame(minHeight: 44) }

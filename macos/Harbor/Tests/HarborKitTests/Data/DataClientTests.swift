@@ -198,7 +198,9 @@ struct AddonClientTests {
         }
         let meta = try await c.meta([one, two], type: "movie", id: "tmdb:movie:5", name: "The Film")
         #expect(meta.id == "tt5")
-        #expect(http.sent.count == 4)
+        // Harbor's own service is asked first, and left alone once it failed.
+        #expect(http.sent.map(\.url).filter { $0.hasPrefix("https://harbor.invalid/") } == ["https://harbor.invalid/titles/catalog/movie/top/search=The%20Film.json"])
+        #expect(http.sent.count == 5)
         await #expect(throws: (any Error).self) { try await c.meta([], type: "movie", id: "tt404", name: "") }
     }
 }

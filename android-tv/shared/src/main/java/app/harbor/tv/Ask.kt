@@ -15,6 +15,9 @@ data class TextAsk(override val title: String, override val hint: String, val fi
 /** A sign-in only a browser can do ("mal" or "anilist"): the answer carries the service's tokens. */
 data class SignInAsk(override val title: String, override val hint: String, val service: String) : Ask
 
+/** Signing this TV in to Harbor. `device` is what the phone calls it, for whoever holds it to compare. */
+data class SetupAsk(override val title: String, override val hint: String, val device: String) : Ask
+
 /** How a phone answers an [Ask]. */
 interface Handover {
     /** Opens a session for [ask] on Harbor's service, or null when it can't be reached. */

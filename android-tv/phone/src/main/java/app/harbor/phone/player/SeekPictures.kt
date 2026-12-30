@@ -17,6 +17,7 @@ import app.harbor.core.playback.FilmReach
 import app.harbor.core.playback.KeyCamera
 import app.harbor.core.playback.PicturePlaces
 import app.harbor.core.playback.PictureShelf
+import app.harbor.core.usage.Meter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -51,6 +52,8 @@ class SeekPictures(private val context: Context, private val scope: CoroutineSco
     private var local = false
     private var name: String? = null
     private var looking: Double? = null
+    /** What its bytes are counted as. */
+    var label: Meter.Label? = null
     private val work = ArrayList<Job>()
     private var asking: Job? = null
 
@@ -83,9 +86,9 @@ class SeekPictures(private val context: Context, private val scope: CoroutineSco
         val say = { words: String -> Log.i("HarborPlayer", words); Unit }
         return KeyCamera(
             PhoneCamera.limits, say,
-            reach = { if (local) runCatching { FilmFile(open(f.url)) }.getOrNull() else FilmReach.of(f.url, f.headers, FilmPlayer.AGENT, PhoneCamera.limits.together + 2) },
+            reach = { if (local) runCatching { FilmFile(open(f.url)) }.getOrNull() else FilmReach.of(f.url, f.headers, FilmPlayer.AGENT, PhoneCamera.limits.together + 2, label) },
             decoder = { KeyDecoder(it, log = say) },
-            otherwise = { RetrieverCamera(context, f) },
+            otherwise = { RetrieverCamera(context, f, label) },
         )
     }
 

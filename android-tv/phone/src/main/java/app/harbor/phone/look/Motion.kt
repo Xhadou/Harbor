@@ -24,6 +24,7 @@ object Motion {
     val sources = Move(0.34f)
     val film = Move(0.36f)
     val screen = Move(0.5f)
+    val step = Move(0.6f)
     val quick = Move(0.26f)
     val press = Move(0.22f)
     /** How long a PIN's last dot is looked at before the page answers. */

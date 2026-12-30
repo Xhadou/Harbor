@@ -61,6 +61,9 @@ final class StorageDesk {
 
     // MARK: Sizes
 
+    /// Where the torrents' pieces lie unless a folder was chosen for them.
+    nonisolated static var streams: URL { AppPaths.caches.appending(path: "engine/engine", directoryHint: .isDirectory) }
+
     /// Looks at the files, and at what of the downloads was watched.
     func measure() async {
         async let marks: Void = look()
@@ -70,12 +73,14 @@ final class StorageDesk {
         let (found, room) = await Task.detached(priority: .userInitiated) {
             func size(_ places: [URL]) -> Int64 { Int64(KeptCache.size(of: KeptCache.files(in: places)).bytes) }
             func size(of files: [URL]) -> Int64 { Int64(KeptCache.size(of: files).bytes) }
-            let support = AppPaths.support, streams = [AppPaths.caches.appending(path: "engine", directoryHint: .isDirectory)] + (own.map { [$0] } ?? [])
+            let support = AppPaths.support, streams = [Self.streams] + (own.map { [$0] } ?? [])
+            // Beside the torrents' pieces the engine keeps its own things, which nothing here takes away.
+            let engine = max(0, size([AppPaths.caches.appending(path: "engine", directoryHint: .isDirectory)]) - size([Self.streams]))
             // On a phone they lie among the app's other things.
             let within = folder.path.hasPrefix(support.path + "/")
             // Among them the app's own list of them, which stays.
             let films = within ? size([folder]) - size(of: [folder.appending(path: "list.json", directoryHint: .notDirectory)]) : 0
-            let settings = size([support]) - films + size([URL.libraryDirectory.appending(path: "Preferences/\(AppPaths.bundleId).plist", directoryHint: .notDirectory)])
+            let settings = size([support]) - films + size([URL.libraryDirectory.appending(path: "Preferences/\(AppPaths.bundleId).plist", directoryHint: .notDirectory)]) + engine
             let pictures = Int64(KeptCache.pictures.size().bytes), lists = Int64(KeptCache.lists.reduce(0) { $0 + $1.size().bytes } + URLCache.shared.currentDiskUsage), stream = size(streams)
             let parts = [
                 Part(id: .downloads, bytes: max(films, size(of: saved)), goes: size(of: mine)),
@@ -85,10 +90,11 @@ final class StorageDesk {
             let free = (try? support.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage) ?? 0
             return (parts, free)
         }.value
-        await marks
         let next = found.filter { $0.bytes > 0 || $0.id == .settings }.sorted { ($1.bytes, $0.id.rawValue) < ($0.bytes, $1.id.rawValue) }
         if next != parts { parts = next }
         if room != free { free = room }
+        // Which episodes a show has may have to be asked for: nobody waits for that to see the sizes.
+        await marks
     }
 
     /// Removes these parts and looks again. False: something of them is still there and shouldn't be. Downloads go for
@@ -107,6 +113,9 @@ final class StorageDesk {
         await measure()
         return ok
     }
+
+    /// The player or a download reads from the stream cache: what they need of it stays.
+    var streamsInUse: Bool { app.extras.opener.holdsAny || downloads.all.contains { $0.active && app.extras.keepsTorrent($0.source.infoHash ?? "") } }
 
     // MARK: Downloads by title
 
@@ -148,7 +157,7 @@ final class StorageDesk {
 
     /// Of what `deleteWatched` deletes: watched by the open profile and not in the player. What another profile saved
     /// is left; what nobody is known to have saved (from before that was written down) goes, as this is asked first.
-    private var seen: [DownloadItem] { finished.filter { isWatched($0) && !plays($0) && ($0.saver == nil || $0.saver == app.active?.syncId) } }
+    var seen: [DownloadItem] { finished.filter { isWatched($0) && !plays($0) && ($0.saver == nil || $0.saver == app.active?.syncId) } }
     var watchedAmount: Amount { amount(seen) }
     private func amount(_ all: [DownloadItem]) -> Amount { Amount(count: all.count, bytes: all.reduce(0) { $0 + $1.bytes }) }
 

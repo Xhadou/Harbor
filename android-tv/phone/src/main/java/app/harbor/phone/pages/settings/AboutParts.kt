@@ -1,7 +1,5 @@
 package app.harbor.phone.pages.settings
 
-import android.content.Context
-import android.text.format.Formatter
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
@@ -11,68 +9,12 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.phone.BuildConfig
 import app.harbor.phone.base.LocalApp
-import app.harbor.phone.base.LocalWay
-import app.harbor.phone.base.Page
-import app.harbor.phone.base.PhoneTab
-import app.harbor.phone.base.lastingScope
-import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.look.*
 import app.harbor.tv.UpdateStatus
-import coil.imageLoader
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 private const val REPO = "https://github.com/Xhadou/Harbor"
-
-/** What was made on the way, besides the pictures and an update's download. */
-private fun temporary(context: Context): List<File> = context.cacheDir.listFiles().orEmpty().filter { it.name != "pictures" && it.name != "updates" }
-
-private fun bytes(files: List<File>): Long = files.sumOf { f -> f.walkBottomUp().filter { it.isFile }.sumOf { it.length() } }
-
-/** What is kept on this phone: downloads have their own page, the rest is made again as it is needed. */
-@Composable
-internal fun StoragePage() {
-    val context = LocalContext.current
-    val way = LocalWay.current
-    val scope = lastingScope()
-    val downloads = remember { PhoneDownloads.get(context) }
-    val all by downloads.center.all.collectAsState()
-    var sizes by remember { mutableStateOf<Pair<Long, Long>?>(null) }
-    suspend fun measure() { sizes = withContext(Dispatchers.IO) { (context.imageLoader.diskCache?.size ?: 0L) to bytes(temporary(context)) } }
-    LaunchedEffect(Unit) { measure() }
-    fun size(n: Long) = Formatter.formatShortFileSize(context, n)
-
-    SetPage(tr("Downloads and storage")) {
-        SetGroup {
-            SetLine(tr("Downloads"), now = remember(all) { size(downloads.used) }, opens = true) { way.turn(PhoneTab.Library, Page.Downloads) }
-            SetBetween()
-            SetSwitch(tr("Use mobile data"), downloads.usesMobileData) { downloads.setMobileData(it) }
-        }
-        SetGroup(tr("Cache")) {
-            SetLine(tr("Poster thumbnails"), now = sizes?.let { size(it.first) })
-            SetBetween()
-            SetLine(tr("Temporary files"), now = sizes?.let { size(it.second) })
-        }
-        SetGroup(foot = tr("Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.")) {
-            SetLine(tr("Clear cache"), danger = true, enabled = sizes != Pair(0L, 0L)) {
-                Says.ask(Question(tr("Clear cache"), tr("Posters and lists are fetched again as you browse."), tr("Clear"), danger = true) {
-                    // On its own: leaving the page must not stop it half way.
-                    scope.launch {
-                        val ok = withContext(Dispatchers.IO) {
-                            context.imageLoader.diskCache?.clear()
-                            temporary(context).map { it.deleteRecursively() }.all { it }
-                        }
-                        context.imageLoader.memoryCache?.clear()
-                        measure()
-                        if (ok) Says.say(tr("Cleared"), "checkmark") else Says.say(tr("Could not clear this cache. Try again."), "exclamationmark.triangle")
-                    }
-                })
-            }
-        }
-    }
-}
 
 @Composable
 internal fun AboutPage() {

@@ -29,8 +29,9 @@ extension Meter {
             guard takes(t.request.url) else { continue }
             // A name at home (a NAS, say) is only known by where it led to; behind a proxy that is the proxy.
             if !home, !t.isProxyConnection, let a = t.remoteAddress, Self.isHome(a) { continue }
-            add(kind, received: t.countOfResponseHeaderBytesReceived + t.countOfResponseBodyBytesReceived,
-                sent: t.countOfRequestHeaderBytesSent + t.countOfRequestBodyBytesSent, mobile: t.isCellular, for: what)
+            // What the request itself weighs belongs to what it fetched.
+            add(kind, received: t.countOfResponseHeaderBytesReceived + t.countOfResponseBodyBytesReceived + t.countOfRequestHeaderBytesSent + t.countOfRequestBodyBytesSent,
+                mobile: t.isCellular, for: what)
         }
     }
 }

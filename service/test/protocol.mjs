@@ -402,6 +402,38 @@ ok(
   d,
 );
 const recovered = d;
+{
+  const device = (refresh, token) => call("/identity/api/session", { refresh }, token);
+  const mine = recovered;
+  [s, d] = await device(mine.refresh, mine.token);
+  ok(
+    "a signed-in device gets a session for another one",
+    s === 201 && d.token && d.refresh && d.refresh !== mine.refresh && d.user.id === first.user.id,
+    d,
+  );
+  const other = d;
+  [s, d] = await call("/identity/api/me", null, other.token);
+  ok("it is signed in to the same account", s === 200 && d.user.id === first.user.id, d);
+  [s, d] = await device(mine.refresh, null);
+  ok("not without an access token", s === 401 && d.error === "auth_required", d);
+  [s, d] = await device("", mine.token);
+  ok("nor with the access token alone", s === 401 && d.error === "refresh_invalid", d);
+  [s, d] = await device(`${mine.refresh}x`, mine.token);
+  ok("nor with a wrong refresh secret", s === 401 && d.error === "refresh_invalid", d);
+  [s, d] = await call("/identity/api/token/refresh", { refresh: other.refresh });
+  ok("the new session renews by itself", s === 200, d);
+  const renewed = d;
+  [s, d] = await device(other.refresh, renewed.token);
+  ok("the secret just replaced still counts", s === 201, d);
+  [s, d] = await call("/auth/logout", {}, renewed.token);
+  [s, d] = await call("/identity/api/token/refresh", { refresh: renewed.refresh });
+  ok("signing the new one out ends it", s === 401, d);
+  [s, d] = await device(mine.refresh, mine.token);
+  ok("and leaves the one that made it", s === 201, d);
+  let last;
+  for (let i = 0; i < 8; i += 1) last = await device(mine.refresh, mine.token);
+  ok("ten an hour for an account", last[0] === 429 && last[1].error === "rate_limited", last);
+}
 [s, d] = await call("/themes/api/identity/api/token/refresh", { refresh: rotated.refresh });
 ok("recovery signs the other devices out", s === 401 && d.error === "refresh_invalid", d);
 [s, d] = await call("/themes/api/identity/api/login", {

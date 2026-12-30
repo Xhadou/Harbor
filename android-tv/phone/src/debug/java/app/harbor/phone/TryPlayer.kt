@@ -1,6 +1,7 @@
 package app.harbor.phone
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
@@ -23,6 +24,8 @@ import app.harbor.core.subtitles.SubtitleLook
 import app.harbor.core.subtitles.SubtitlePrefs
 import app.harbor.core.subtitles.SubtitleSearching
 import app.harbor.core.subtitles.SubtitleStore
+import app.harbor.core.usage.Meter
+import app.harbor.phone.base.Standins
 import app.harbor.phone.look.Text
 import app.harbor.phone.pages.player.PlayerPage
 import app.harbor.phone.player.FilmHost
@@ -33,6 +36,7 @@ import app.harbor.phone.player.OpenedFilm
 import app.harbor.phone.player.PlaybackRequest
 import app.harbor.phone.player.SubtitleSources
 import app.harbor.phone.player.sameRelease
+import app.harbor.phone.usage.Networks
 import app.harbor.tv.Addon
 import app.harbor.tv.Meta
 import app.harbor.tv.SkipKind
@@ -52,7 +56,7 @@ import kotlinx.serialization.json.JsonObject
  * (so many sources before it that fail); slow (seconds a link takes); at (seconds it was left at); ask
  * (the resume question); name; background; skip (an intro from 5 to 15 s); subs (the address of a
  * stand-in for every place subtitles come from); second (the language of the other line); measure (true:
- * how the film runs and how long the timeline's pictures take, into the log).
+ * how the film runs and how long the timeline's pictures take, into the log); count (true: see Standins).
  */
 class TryPlayer : ComponentActivity() {
     private var request by mutableStateOf<PlaybackRequest?>(null)
@@ -96,6 +100,9 @@ class TryPlayer : ComponentActivity() {
     private fun take(i: Intent) {
         host = TryHost(i)
         val url = i.getStringExtra("url") ?: return
+        // It stands for the internet, and counts as it does.
+        Uri.parse(url).host?.let { Meter.shared.near = setOf(it) }
+        if (i.getStringExtra("count") == "true") Standins.compare(application)
         val show = i.getStringExtra("show") == "true"
         val name = i.getStringExtra("name") ?: "A film to try"
         val videos = if (show) (1..2).flatMap { s -> (1..6).map { Video("try:$s:$it", if (it == 2) "An episode with a name that goes on for much longer than there is room" else "Part $it", season = s, episode = it) } } else emptyList()
@@ -128,6 +135,8 @@ private class TryHost(private val i: Intent) : FilmHost {
         delay((i.getStringExtra("slow")?.toLong() ?: 0) * 1_000)
         return OpenedFilm(s.raw as String)
     }
+    override fun use(r: PlaybackRequest) = Meter.Use(r.title.id, r.title.name, null, "try", "1080p")
+    override val onMobile get() = Networks.mobile.value
     override fun placeOf(r: PlaybackRequest) = place
     override fun save(r: PlaybackRequest, positionMs: Long, durationMs: Long) { place = positionMs; Log.i("TryPlayer", "saved ${r.videoId} at $positionMs of $durationMs") }
     override fun scrobble(r: PlaybackRequest, action: String, percent: Double) { Log.i("TryPlayer", "scrobble $action %.1f".format(percent)) }

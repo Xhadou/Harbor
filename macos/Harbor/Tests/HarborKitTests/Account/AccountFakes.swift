@@ -51,6 +51,7 @@ final class LosesTheAnswer: SyncDocs {
 
 /// Canned answers by request; every request is kept to look at.
 final class StubHTTP: HTTPClient {
+    let titleService = TitleService(base: "https://harbor.invalid", near: nil)
     private let sent_ = Mutex<[HTTPRequest]>([])
     private let answer: @Sendable (HTTPRequest) async throws -> HTTPResponse
 

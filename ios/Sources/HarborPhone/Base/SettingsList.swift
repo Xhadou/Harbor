@@ -8,7 +8,7 @@ enum SettingsCatalog {
     static let pages: [SettingsPage] = [
         one("root", trKey("nav.settings"), "gearshape", []),
         one("profiles", trKey("Profiles"), "person.2", [places("profiles", [trKey("Add profile"), trKey("Kids profile"), trKey("Parent PIN"), trKey("Daily watch time"), trKey("Privileges for secondary profiles")])]),
-        one("harbor", trKey("Harbor account"), "person.crop.circle", [places("harbor", [trKey("Active sessions"), trKey("Add a device"), trKey("Recovery key"), trKey("Sign out"), trKey("Delete Harbor account")])]),
+        one("harbor", trKey("Harbor account"), "person.crop.circle", [places("harbor", [trKey("Active sessions"), trKey("Add a device"), trKey("Set up a TV"), trKey("Recovery key"), trKey("Sign out"), trKey("Delete Harbor account")])]),
         one("stremio", trKey("Import from Stremio"), "square.and.arrow.down", [places("stremio", [trKey("Stremio account")])]),
         one("addons", trKey("Addons"), "puzzlepiece.extension", [places("addons", [trKey("Installed addons"), trKey("Add from URL")])]),
         sources, metadata,

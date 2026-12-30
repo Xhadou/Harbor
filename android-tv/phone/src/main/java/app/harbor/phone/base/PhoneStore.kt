@@ -22,7 +22,12 @@ class PhoneStore(private val folder: File) : KeyStore {
     override fun string(key: String): String? =
         held.getOrPut(key) { Held(file(key).takeIf { it.isFile }?.let { f -> runCatching { f.readText() }.getOrNull() }) }.text
 
+    /** What was only remembered is gone from the folder: it is written again as it comes. */
+    private fun follow() { if (seen != cleared) { seen = cleared; held.keys.removeAll(::isCopy) } }
+    @Volatile private var seen = cleared
+
     override fun set(key: String, value: String?) {
+        follow()
         if (held.put(key, Held(value))?.text == value && value != null) return
         writer.execute {
             // Only the last of several is written.
@@ -54,6 +59,16 @@ class PhoneStore(private val folder: File) : KeyStore {
 
         /** Letters and numbers as they are, anything else by its code: no key leads out of the folder. */
         private fun name(key: String) = key.map { c -> if (c in 'a'..'z' || c in '0'..'9' || c == '.' || c == '-') "$c" else "_%04x".format(c.code) }.joinToString("")
+
+        /** Copies of what services said, had again for the asking; all else a person made here. */
+        private val COPIES = listOf("home.", "people.", "tvdb.", "awards.", "ids.known", "portraits")
+        private fun isCopy(key: String) = COPIES.any(key::startsWith)
+        @Volatile private var cleared = 0
+
+        fun copies(folder: File): List<File> = folder.listFiles().orEmpty().filter { isCopy(it.name) }
+
+        /** Removes them after whatever was still being written; true where all are gone. */
+        fun clearCopies(folders: List<File>): Boolean = writer.submit<Boolean> { folders.flatMap(::copies).map { it.delete() }.all { it }.also { cleared++ } }.get()
 
         /** Removes what a folder keeps for these profiles, after whatever was still being written. */
         fun forget(folder: File, profiles: Set<String>) {

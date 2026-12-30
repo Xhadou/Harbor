@@ -51,6 +51,8 @@ import app.harbor.phone.sources.SourceCenter
 import app.harbor.phone.sources.SourceOpener
 import app.harbor.phone.sources.SourceFilmHost
 import app.harbor.phone.sources.SourceSaves
+import app.harbor.phone.usage.StorageDesk
+import app.harbor.phone.usage.UsageDesk
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
 import app.harbor.tv.AppModel
@@ -60,6 +62,7 @@ import app.harbor.tv.PinAsk
 import app.harbor.tv.Screen
 import app.harbor.tv.Stremio
 import app.harbor.tv.TvProfile
+import app.harbor.tv.VaultStatus
 import app.harbor.tv.addonBase
 import app.harbor.tv.recoverySeal
 import kotlinx.coroutines.CoroutineScope
@@ -67,6 +70,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -120,12 +124,16 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     /** Recovery keys nobody has saved. The vault isn't watched; a pull is. */
     val lostRecovery = LostRecovery(context.getSharedPreferences("recovery", Context.MODE_PRIVATE), { app.harbor.username }) { app.rosterLoading; app.vault.recoverySeal }
     val recoveryKeys = RecoveryKeys(scope, lostRecovery)
+    /** What lies on this phone, and what of it goes by itself. */
+    val storage = StorageDesk(this)
 
     /** Signing in here, so that the account's key is asked for once if this phone hasn't got it. */
     var signsIn by mutableStateOf(false)
     private var gate: Gate? = null
+    /** Signed in, but what opens the account's sign-ins is still to come. */
+    val asksKey: Boolean get() = signsIn && app.stack.firstOrNull() == Screen.Who && app.vaultStatus == VaultStatus.Locked
     /** What the sign-in page is at, till somebody is in. A phone that had an account is asked for that one. */
-    fun gate(): Gate = gate ?: Gate(app, app.harbor.username != null, lostRecovery::settled).also { gate = it }
+    fun gate(): Gate = gate?.takeIf { !app.harborEnded || it.ended } ?: Gate(app, app.harbor.username != null, lostRecovery::settled).also { gate = it }
     /** Nobody has gone in since the start or the sign-in: with one profile without a PIN there is nobody to ask for. */
     var fresh by mutableStateOf(true)
 
@@ -162,9 +170,11 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     /** A removed profile leaves nothing here, once it is out: its Home, collections, searches, reminders and downloads. */
     private fun forget(ids: Set<String>) {
         PhoneDownloads.get(context).willForget(ids)
+        UsageDesk.get(context).forget(ids)
         scope.launch {
             snapshotFlow { mine?.profile?.syncId }.first { it !in ids }
             for (folder in listOf("kept", "titles")) PhoneStore.forget(File(context.filesDir, folder), ids)
+            storage.forget(ids)
             for (name in listOf("library", "search")) PrefsStore(context, name).forget(ids)
             AlarmNotices(context).let { if (it.whose()?.first in ids) it.empty() }
             // One that is playing can't be deleted.
@@ -192,9 +202,10 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         way.filmGone = FilmKeeper::close
         app.forgotten = ::forget
         scope.launch {
-            snapshotFlow { Triple(app.active?.let { listOf(it.syncId, it.kid, it.age) }, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) }.collect { (_, on, out) ->
+            snapshotFlow { Triple(app.active?.let { listOf(it.syncId, it.kid, it.age) }, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) to asksKey }.collect { (now, asksKey) ->
+                val (_, on, out) = now
                 if (out) { signsIn = true; fresh = true }
-                else gate = null
+                else if (!asksKey) gate = null
                 if (on) { signsIn = false; fresh = false }
                 enter(app.active)
                 // What one had open is never another's, and whoever comes back starts at Home.
@@ -216,6 +227,8 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
             }
         }
         scope.launch { snapshotFlow { way.film == null }.collect { if (it) downloads.playing = null } }
+        // On the way in, after a film, and now and then: a day or a week may be over.
+        scope.launch { snapshotFlow { mine to (way.film == null) }.collectLatest { (_, none) -> while (none) { delay(5_000); storage.sweep(); delay(SWEEP_MS) } } }
         scope.launch { snapshotFlow { app.accountEdits.recoveryLost }.collect { if (it) lostRecovery.happened() } }
         scope.launch { snapshotFlow { app.accountEdits.recovery }.collect { if (!it.isNullOrEmpty()) lostRecovery.shows() } }
         // A child has no settings: whatever leads there, they close before they are up.
@@ -270,6 +283,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     init {
         // Playback goes to the trackers with their retry, and only those the profile says to tell.
         films.telling = all.telling
+        films.usage = UsageDesk.get(all.context)
         // Continue Watching's Downloads source is what this phone holds.
         app.downloadedTitle = { id -> PhoneDownloads.get(all.context).center.items().any { it.titleId == id && it.status == DownloadItem.Status.done } }
         // Where those were left is kept beside them, for a start without a connection.
@@ -310,6 +324,8 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         scope.cancel()
     }
 }
+
+private const val SWEEP_MS = 30 * 60_000L
 
 /** Null only in the gallery. */
 val LocalApp = staticCompositionLocalOf<PhoneParts?> { null }

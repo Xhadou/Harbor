@@ -398,7 +398,7 @@ class S(BaseHTTPRequestHandler):
             if not t: return self.out(dict(Response="False"))
             return self.out(dict(Response="True",imdbRating=str(t['vote']),imdbVotes="24,113",Metascore="78",Ratings=[dict(Source="Rotten Tomatoes",Value=f"{60+t['i']%39}%")]))
         if h=='api.mdblist.com': return self.out(dict(ratings=[dict(source="popcorn",value=88,score=88),dict(source="letterboxd",value=3.9,score=78),dict(source="metacritic",value=78,score=78),dict(source="trakt",value=82,score=82)],score=81)) if '/imdb' in p else self.out([])
-        if h.startswith('harbor-service'):
+        if h.startswith(('harbor-service','harbor-titles')):
             if p=='/sync/v1/state':
                 w=self.who(); return self.out(dict(rev=1,serverTime=day(0)+"T00:00:00Z",docs=list(docs[w].values()))) if w else self.out(dict(error="auth_required"),401)
             if p.startswith('/api/imdb/episodes/'):

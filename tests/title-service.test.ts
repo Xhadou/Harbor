@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test, { mock } from "node:test";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
+import { HARBOR_API_BASE, HARBOR_TITLES_BASE } from "@/lib/config/endpoints";
 import { directHostFor } from "@/lib/direct-host-policy";
 
-const SERVICE = `${HARBOR_API_BASE}/titles`;
+/** Where it is asked first, and where when that door is shut. */
+const SERVICE = `${HARBOR_TITLES_BASE}/titles`;
+const BASE = `${HARBOR_API_BASE}/titles`;
 const CINEMETA = "https://v3-cinemeta.strem.io";
 const film = (id: string) => ({ id, type: "movie", name: id });
 const json =
@@ -14,9 +16,12 @@ const json =
 Object.assign(globalThis, { window: { location: { hostname: "localhost" } } });
 
 let asked: string[] = [];
-let answers: { own: () => Promise<Response>; cinemeta: () => Promise<Response> };
+type Answer = () => Promise<Response>;
+/** `base`: what the service's own address says, when that isn't the same. */
+let answers: { own: Answer; cinemeta: Answer; base?: Answer };
 globalThis.fetch = ((url: string) => {
   asked.push(url);
+  if (url.startsWith(BASE)) return (answers.base ?? answers.own)();
   return url.startsWith(SERVICE) ? answers.own() : answers.cinemeta();
 }) as typeof fetch;
 
@@ -112,7 +117,7 @@ test("a service that can't be reached or doesn't answer in JSON counts as failed
   }
 });
 
-test("five seconds without an answer is a failure, also when only the body is missing", async () => {
+test("a door that says nothing in time is a failure, also when only the body is missing", async () => {
   const stuck = () =>
     Promise.resolve({ status: 200, ok: true, json: () => new Promise(() => {}) } as Response);
   for (const own of [() => new Promise<Response>(() => {}), stuck]) {
@@ -121,10 +126,16 @@ test("five seconds without an answer is a failure, also when only the body is mi
       const s = await fresh(own);
       const list = s.titleList("movie");
       await new Promise((r) => setImmediate(r));
-      mock.timers.tick(4_999);
-      await new Promise((r) => setImmediate(r));
-      assert.equal(asked.length, 1);
-      mock.timers.tick(1);
+      for (const [wait, doors] of [
+        [3_000, 1],
+        [5_000, 2],
+      ] as const) {
+        mock.timers.tick(wait - 1);
+        await new Promise((r) => setImmediate(r));
+        assert.equal(asked.length, doors);
+        mock.timers.tick(1);
+        await new Promise((r) => setImmediate(r));
+      }
       assert.equal((await list)[0]?.id, "tt2");
     } finally {
       mock.timers.reset();
@@ -156,7 +167,46 @@ test("only a real answer about a title may be remembered", async () => {
   assert.equal((await s.titleMeta("movie", "tt9")).settled, true);
 });
 
+const own = json({ metas: [film("own")] });
+const doorsAsked = () => asked.map((u) => (u.startsWith(BASE) ? "own" : "near"));
+
+test("a shut near door is passed by for ten minutes", async () => {
+  mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
+  try {
+    for (const shut of [
+      () => Promise.reject(new TypeError("away")),
+      () => Promise.resolve(new Response("The service can't be reached", { status: 503 })),
+      () => Promise.resolve(new Response("<html>")),
+    ]) {
+      const s = await fresh(shut);
+      assert.equal(s.titlesDoor(), SERVICE);
+      answers.base = own;
+      assert.equal((await s.titleList("movie"))[0]?.id, "own");
+      assert.deepEqual(doorsAsked(), ["near", "own"]);
+      assert.equal(s.titlesDoor(), BASE);
+      await s.titleList("movie");
+      assert.deepEqual(doorsAsked(), ["near", "own", "own"]);
+      mock.timers.tick(10 * 60_000);
+      await s.titleList("movie");
+      assert.deepEqual(doorsAsked().slice(3), ["near", "own"]);
+    }
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test("the service's own word isn't asked for twice", async () => {
+  for (const word of [json({ error: "titles_unavailable" }, 502), json({ metas: [] })]) {
+    const s = await fresh(word);
+    answers.base = own;
+    assert.equal((await s.titleList("movie"))[0]?.id, "tt2");
+    assert.equal(asked.filter((u) => u.startsWith(BASE)).length, 0);
+  }
+});
+
 test("only the service's titles are fetched by the page itself", () => {
+  assert.ok(directHostFor(`${BASE}/catalog/movie/top.json`));
+  assert.equal(directHostFor(`${HARBOR_TITLES_BASE}/anything`), null);
   assert.ok(directHostFor(`${SERVICE}/catalog/movie/top.json`));
   assert.equal(directHostFor(`${HARBOR_API_BASE}/themes/api/me`), null);
 });

@@ -27,6 +27,8 @@ class MainActivity : ComponentActivity() {
         android.util.Log.i("HarborTV", Device.profile?.describe().orEmpty())
         // Opened from the launcher's Play Next row.
         if (savedInstanceState == null) model.openLink(PlayNext.parse(intent?.data))
+        // A removed profile's titles leave the count too.
+        model.forgotten = (application as TvApp).usage::forget
         watchFrames()
         countWatching()
         keepLooking()

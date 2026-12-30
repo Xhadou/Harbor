@@ -20,7 +20,10 @@ import app.harbor.core.downloads.DownloadPlace
 import app.harbor.core.downloads.DownloadProgress
 import app.harbor.core.streams.AddonStream
 import app.harbor.core.streams.ParsedStream
+import app.harbor.core.usage.StorageRules
 import app.harbor.phone.player.OpenFailure
+import app.harbor.phone.usage.Networks
+import app.harbor.phone.usage.UsageDesk
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
 import kotlinx.coroutines.CoroutineScope
@@ -89,6 +92,7 @@ class GoneOwners(private val prefs: SharedPreferences) {
  */
 class PhoneDownloads internal constructor(private val context: Context) : DownloadHost {
     private val prefs = context.getSharedPreferences("downloads", Context.MODE_PRIVATE)
+    private val device = context.getSharedPreferences("device", Context.MODE_PRIVATE)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /** Null until somebody is signed in and the app has been opened since it started. */
@@ -111,7 +115,24 @@ class PhoneDownloads internal constructor(private val context: Context) : Downlo
         private set
     @Volatile private var mobile = usesMobileData
 
-    override val fetcher = OkHttpFetcher({ way.value }, { mobile }, { it.usableSpace })
+    override val fetcher = OkHttpFetcher({ way.value }, { mobile }, { it.usableSpace }, spares = { it.auto && spares })
+
+    /** The month's limit for mobile data is reached: what began by itself waits for Wi-Fi. */
+    private val spares: Boolean get() = usage.holdsDownloads && Networks.mobile.value
+    private val usage by lazy { UsageDesk.get(context) }
+    fun limitTurned() = DownloadRunner.restart(context, this)
+
+    /** For all downloads of this phone, in gigabytes; null: none. */
+    var limitGigabytes by mutableStateOf(device.getInt(LIMIT, 0).takeIf { it > 0 })
+        private set
+    override fun fits(item: DownloadItem, used: Long) = StorageRules.fits(item.room, used, limitGigabytes)
+
+    fun limit(gigabytes: Int?) {
+        limitGigabytes = gigabytes
+        device.edit().putInt(LIMIT, gigabytes ?: 0).apply()
+        // Those that waited in a process that has ended are begun again.
+        scope.launch { goOn() }
+    }
 
     override fun free(): Long = place.folder.apply { mkdirs() }.usableSpace
 
@@ -143,11 +164,17 @@ class PhoneDownloads internal constructor(private val context: Context) : Downlo
         watchNetwork()
         if (gone.all.isNotEmpty()) scope.launch { gone.forget(center) }
         // Whatever begins one, the process is to be kept running for it.
-        scope.launch { combine(center.all, center.waiting, way) { _, _, _ -> standing }.distinctUntilChanged().collect { if (it.busy) wake() } }
+        scope.launch { combine(center.all, center.waiting, center.held, way, Networks.mobile) { _, _, _, _, _ -> standing }.distinctUntilChanged().collect { if (it.busy) wake() } }
     }
 
     /** How the downloads of whoever is on stand. */
-    val standing: Standing get() = Standing.of(center.all.value.filter { it.owner == owner }, center.waiting.value, DownloadNet.wait(way.value, mobile))
+    val standing: Standing get() = center.all.value.filter { it.owner == owner && it.id !in center.held.value }.let { Standing.of(it, center.waiting.value, waits(it)) }
+
+    /** What keeps these from coming. */
+    fun waits(items: List<DownloadItem>): DownloadNet.Wait? =
+        DownloadNet.wait(way.value, mobile && !(spares && items.filter { it.status == DownloadItem.Status.downloading }.let { l -> l.isNotEmpty() && l.all { it.auto } }))
+    /** The runner is to begin on the mobile network too. */
+    val runsOnMobile: Boolean get() = mobile && !(usage.holdsDownloads && center.all.value.filter { it.owner == owner && it.status == DownloadItem.Status.downloading }.all { it.auto })
 
     /** Said at the start and whenever the account or profile changes. `owner` is null for a child. */
     suspend fun follow(account: DownloadAccount?, owner: String?, signedIn: Boolean, roster: Set<String>) {
@@ -218,6 +245,7 @@ class PhoneDownloads internal constructor(private val context: Context) : Downlo
 
     companion object {
         private const val OWNER = "owner"
+        private const val LIMIT = "storage.downloadsLimitGb"
         private const val ASKED = "askedNotifications"
 
         // The application's context, which lives as long as the process.

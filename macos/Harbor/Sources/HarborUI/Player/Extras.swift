@@ -159,7 +159,12 @@ final class Extras {
     /// What is kept of torrents, but for those the player or a download reads from. False: something of it couldn't go.
     func clearStreams() async -> Bool {
         guard let engine = try? await torrents(evenIfOff: true), let all = try? await engine.list() else { return false }
-        guard all.contains(where: { opener.holds($0.infoHash) || keepsTorrent($0.infoHash) }) else { return (try? await engine.reset()) != nil }
+        guard all.contains(where: { opener.holds($0.infoHash) || keepsTorrent($0.infoHash) }) else {
+            guard (try? await engine.reset()) != nil else { return false }
+            // What came before another folder was chosen.
+            if TorrentStore(settings: app.settings).folder != nil { try? FileManager.default.removeItem(at: StorageDesk.streams) }
+            return true
+        }
         var ok = true
         for t in all where !opener.holds(t.infoHash) && !keepsTorrent(t.infoHash) { do { try await engine.remove(t.infoHash, deleteFiles: true) } catch { ok = false } }
         return ok

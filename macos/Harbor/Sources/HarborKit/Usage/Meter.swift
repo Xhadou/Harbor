@@ -64,7 +64,7 @@ public final class Meter: Sendable {
         set { state.withLock { $0.mobile = newValue } }
     }
 
-    /// Without `mobile` it counts for the network of this moment.
+    /// Without `mobile` it counts for the network of this moment. `sent` is what peers were given, and nothing else.
     public func add(_ kind: UsageBook.Kind, received: Int64, sent: Int64 = 0, seconds: Double = 0, mobile: Bool? = nil, for what: Use? = nil) {
         guard received > 0 || sent > 0 || seconds > 0 else { return }
         let date = now()

@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,14 +20,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.google.zxing.qrcode.encoder.Encoder
 import kotlin.math.floor
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /*
  * Long text on a TV: a key, an addon's address, a new account, a sign-in that needs a browser.
@@ -44,25 +52,9 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun AskPage(model: AppModel, ask: Ask, again: Int = 0, onAnswer: (Map<String, String>) -> Unit) {
-    var session by remember(ask, again) { mutableStateOf<HandoverSession?>(null) }
-    var answered by remember(ask, again) { mutableStateOf(false) }
-    // Set once the service has failed to answer, not while it is still being asked.
-    var unreachable by remember(ask, again) { mutableStateOf(false) }
-    var attempt by remember(ask, again) { mutableStateOf(0) }
-    fun answer(a: Map<String, String>) { if (!answered) { answered = true; onAnswer(a) } }
-    LaunchedEffect(ask, again, attempt) {
-        while (!answered) {
-            val began = System.currentTimeMillis()
-            val s = model.handover.open(ask)
-            session = s
-            if (s == null) { unreachable = true; break }
-            s.await()?.let { answer(it); return@LaunchedEffect }
-            // Ten minutes are up: a fresh code. One that ended early waits first, so it can't spin.
-            if (System.currentTimeMillis() - began < 60_000) delay(5_000)
-        }
-    }
-    // Leaving the page ends the session, so a late answer from the phone lands nowhere.
-    DisposableEffect(ask, again) { onDispose { session?.let(::cancelLater) } }
+    val line = phoneLine(model, ask, again, onAnswer = onAnswer)
+    val session = line.session
+    val unreachable = line.unreachable
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(ask.hint, style = H.body.copy(color = H.dim), modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp))
@@ -87,7 +79,7 @@ fun AskPage(model: AppModel, ask: Ask, again: Int = 0, onAnswer: (Map<String, St
                 val full = ask.fields.all { !values[it.key].isNullOrBlank() }
                 SettingRow(ask.done, if (full) "" else "Fill in every field first", null, key = "ask-done") {
                     // A password keeps its spaces: the Mac takes it as typed, and the two must match.
-                    if (full) answer(ask.fields.associate { it.key to values[it.key].orEmpty().let { v -> if (it.secret) v else v.trim() } })
+                    if (full) line.answer(ask.fields.associate { it.key to values[it.key].orEmpty().let { v -> if (it.secret) v else v.trim() } })
                 }
                 ask.help?.let { SettingsNote(it) }
             }
@@ -102,12 +94,67 @@ fun AskPage(model: AppModel, ask: Ask, again: Int = 0, onAnswer: (Map<String, St
                 }
                 SettingRow(title, detail, value, key = "ask-phone") {
                     when {
-                        unreachable -> { unreachable = false; attempt++ }
+                        unreachable -> line.retry()
                         s != null -> model.settingsNav.up()
                     }
                 }
             }
+            // The sign-in page's own (PhoneSignIn.kt).
+            is SetupAsk -> Unit
         }
+    }
+}
+
+/** A page's line to a phone: the code to show for it, and the first answer, whoever gives it. */
+@Stable
+internal class PhoneLine(private val onAnswer: (Map<String, String>) -> Unit) {
+    var session by mutableStateOf<HandoverSession?>(null)
+    /** Set once the service has failed to answer, not while it is still being asked. */
+    var unreachable by mutableStateOf(false)
+    var attempt by mutableStateOf(0)
+        private set
+    var answered = false
+        private set
+
+    fun answer(a: Map<String, String>) { if (!answered) { answered = true; onAnswer(a) } }
+    fun retry() { unreachable = false; attempt++ }
+}
+
+/**
+ * Keeps a session open for `ask` (none while it is null), a fresh one whenever its ten minutes are up, until
+ * someone answers. Raising `again` starts over. A code that takes longer than `patienceMs` counts as out of
+ * reach. `inFront`: only while the app is on screen, with a new code when it is back.
+ */
+@Composable
+internal fun phoneLine(model: AppModel, ask: Ask?, again: Int, patienceMs: Long = Long.MAX_VALUE, inFront: Boolean = false, onAnswer: (Map<String, String>) -> Unit): PhoneLine {
+    val line = remember(ask, again) { PhoneLine(onAnswer) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(line, line.attempt) {
+        if (ask == null) return@LaunchedEffect
+        // Not by recomposing: a page that is off the screen isn't composed again until it is back.
+        if (inFront) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { line.keepOpen(model.handover, ask, patienceMs) }
+        else line.keepOpen(model.handover, ask, patienceMs)
+    }
+    return line
+}
+
+private suspend fun PhoneLine.keepOpen(handover: Handover, ask: Ask, patienceMs: Long) = coroutineScope {
+    while (!answered) {
+        val began = System.currentTimeMillis()
+        // Beside the wait: a request already on its way can't be stopped, only no longer waited for.
+        val opening = async { handover.open(ask) }
+        val s = withTimeoutOrNull(patienceMs) { opening.await() }
+        session = s
+        if (s == null) { opening.cancel(); unreachable = true; break }
+        val a = try { s.await() } catch (e: CancellationException) {
+            // Leaving the page ends the session, so a late answer from the phone lands nowhere.
+            session = null
+            cancelLater(s)
+            throw e
+        }
+        if (a != null) { answer(a); break }
+        // Ten minutes are up: a fresh code. One that ended early waits first, so it can't spin.
+        if (System.currentTimeMillis() - began < 60_000) delay(5_000)
     }
 }
 
@@ -125,7 +172,7 @@ private fun PhoneArea(s: HandoverSession, note: String) {
         horizontalArrangement = Arrangement.spacedBy(24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        QrCode(s.url, Modifier.size(150.dp))
+        QrCode(s.url, Modifier.size(150.dp), 10.dp)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Scan this with your phone, or open", style = H.body.copy(color = H.dim))
             Text(shownAddress(s.url), style = H.label)
@@ -136,7 +183,7 @@ private fun PhoneArea(s: HandoverSession, note: String) {
 }
 
 /** The address without its scheme or code: the code is shown on its own, and the page asks for it. */
-private fun shownAddress(url: String) = url.substringAfter("://").substringBeforeLast('.')
+internal fun shownAddress(url: String) = url.substringAfter("://").substringBeforeLast('.')
 
 /**
  * [text] as a QR code: dark modules on a light tile, the way every phone camera reads one (a
@@ -144,14 +191,14 @@ private fun shownAddress(url: String) = url.substringAfter("://").substringBefor
  * Each run of modules in a row is one rectangle, on whole pixels so no seams show between rows.
  */
 @Composable
-private fun QrCode(text: String, modifier: Modifier) {
+internal fun QrCode(text: String, modifier: Modifier, corner: Dp) {
     val runs = remember(text) { qrRuns(text) }
     Canvas(modifier) {
         val (count, rows) = runs ?: return@Canvas
         val quiet = 4
         val cell = floor(size.minDimension / (count + quiet * 2))
         val origin = (size.minDimension - cell * count) / 2
-        drawRoundRect(H.light, cornerRadius = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx()))
+        drawRoundRect(H.light, cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner.toPx()))
         for ((y, row) in rows.withIndex()) {
             for (run in row) {
                 drawRect(

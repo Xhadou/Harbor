@@ -211,7 +211,7 @@ extension Households {
             center.take([a, plays])
             app.playback = PlaybackRequest(download: plays, meta: nil, startMs: nil)
             let caches = AppPaths.caches
-            for (f, n) in [("images/x", 300_000), ("guides/y", 100_000), ("subtitles/z", 60_000), ("tvdb/w", 50_000)] {
+            for (f, n) in [("images/x", 300_000), ("guides/y", 100_000), ("subtitles/z", 60_000), ("tvdb/w", 50_000), ("engine/engine/film", 80_000), ("engine/music/helper", 70_000)] {
                 let file = caches.appending(path: f)
                 try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try Data(count: n).write(to: file)
@@ -223,6 +223,8 @@ extension Households {
             #expect(saved.bytes >= 600_000 && saved.goes >= 400_000 && saved.goes < 600_000 && !saved.isCache)
             #expect(lists.bytes >= 210_000 && lists.isCache && (part(.pictures)?.bytes ?? 0) >= 300_000)
             #expect(!settings.canGo && settings.goes == 0)
+            // The engine's helpers are no streams: clearing leaves them.
+            #expect((80_000..<150_000).contains(part(.streams)?.bytes ?? 0) && settings.bytes >= 70_000)
             #expect(desk.parts.map(\.bytes) == desk.parts.map(\.bytes).sorted(by: >))
 
             #expect(await desk.clear([.pictures, .lists]))

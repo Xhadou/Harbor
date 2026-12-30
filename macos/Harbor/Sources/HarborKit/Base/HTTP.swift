@@ -56,6 +56,12 @@ public struct Unreachable: Error, Sendable {
 /// status is an answer; only a server that could not be reached throws, as `Unreachable`.
 public protocol HTTPClient: Sendable {
     func send(_ request: HTTPRequest) async throws -> HTTPResponse
+    /// What it remembers of Harbor's title service. A stand-in for the network has one of its own.
+    var titleService: TitleService { get }
+}
+
+extension HTTPClient {
+    public var titleService: TitleService { .shared }
 }
 
 /// The real network, with the TV app's timeouts (10 s to connect, 25 s to read).

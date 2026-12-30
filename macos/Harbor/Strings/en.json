@@ -30,7 +30,6 @@
  "AniList Comments": "AniList Comments",
  "Animation": "Animation",
  "Anime Shaders": "Anime Shaders",
- "App data cache": "App data cache",
  "Appears in the release notes. Use whatever name you want credit under.": "Appears in the release notes. Use whatever name you want credit under.",
  "Apply audio-based corrections automatically": "Apply audio-based corrections automatically",
  "Apply timing corrections estimated from the audio automatically. Leave off to review these suggestions yourself. Verified exact matches still apply automatically.": "Apply timing corrections estimated from the audio automatically. Leave off to review these suggestions yourself. Verified exact matches still apply automatically.",
@@ -370,7 +369,6 @@
  "Reveal comments": "Reveal comments",
  "Reveal episode artwork": "Reveal episode artwork",
  "Review error messages": "Review error messages",
- "Review local app data and caches. Cached pages rebuild as you browse; temporary video files are managed separately.": "Review local app data and caches. Cached pages rebuild as you browse; temporary video files are managed separately.",
  "Ribbon, award and bookmark preview": "Ribbon, award and bookmark preview",
  "Rule name": "Rule name",
  "Same source": "Same source",
@@ -633,6 +631,5 @@
  "{n} titles": "{n} titles",
  "{n} versions on home servers": "{n} versions on home servers",
  "{seconds} seconds": "{seconds} seconds",
- "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.": "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.",
  "{visible} visible of {all} downloads": "{visible} visible of {all} downloads"
 }

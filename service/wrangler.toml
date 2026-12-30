@@ -2,6 +2,12 @@ name = "harbor-service"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+# Cloudflare keeps answers by their Cache-Control, also on workers.dev, where the Cache API does
+# nothing. So every answer has to have one: "no-store" (json() in src/util.ts) unless it is the same
+# for everybody.
+[cache]
+enabled = true
+
 # Kept seven days, only what src/log.ts writes. Invocation logs stay off: they hold each request's
 # address, with the usernames and ids in it, and the sender's IP address. Traces hold it too.
 [observability]
@@ -26,6 +32,11 @@ SIMKL_CLIENT_ID = "ab7b56df643be93916033e3d14b8a18ef4a1615fbce7d6fa114382536e462
 binding = "DB"
 database_name = "harbor-service"
 database_id = "50fda432-be01-4e2c-8798-6096a83755d7"
+
+# Title lookups, run beside TMDB (near/wrangler.toml), which has to be deployed first.
+[[services]]
+binding = "NEAR"
+service = "harbor-near"
 
 # Requests a minute per address for the lookups that need no sign-in (src/limits.ts). One address is
 # often a whole home, so each allows several devices at their busiest. `period` can only be 10 or 60

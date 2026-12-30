@@ -1,0 +1,27 @@
+{
+  "note": "Throwaway keys, made for the tests of service, android-tv and macos. Keys are JWK parts (base64url).",
+  "id": "ABCDEFGH23",
+  "code": "K7QX4MD2",
+  "url": "https://harbor.example/tv#ABCDEFGH23.K7QX4MD2",
+  "link": "harbor://tv/ABCDEFGH23.K7QX4MD2",
+  "tvPub": "BCl+jghX19yNeyI1Wmx2E4PFFw7dg9H7jHmQPbiXTBnnKCS1IvwFlx1gMDCDzhoF0sWwX+urH5RM79vQx9SMF6Q=",
+  "tvKey": {
+    "x": "KX6OCFfX3I17IjVabHYTg8UXDt2D0fuMeZA9uJdMGec",
+    "y": "KCS1IvwFlx1gMDCDzhoF0sWwX-urH5RM79vQx9SMF6Q",
+    "d": "CUX7gu-4yWgJgUQXZJQLFlWTkwcVGFbHAGzi2o5W8kk"
+  },
+  "phonePub": "BHeXkhlkLeNPNVewfLcnLxbOu/il7Hha43mgHMpDkXK1tMM45kZ6n/X2gDG+7Vd//7/MFWojuMPQ0uCYSsCaDf0=",
+  "phoneKey": {
+    "x": "d5eSGWQt4081V7B8tycvFs67-KXseFrjeaAcykORcrU",
+    "y": "tMM45kZ6n_X2gDG-7Vd__7_MFWojuMPQ0uCYSsCaDf0",
+    "d": "AkRy9YnACxH_dOHk1DFHxTNbD8eq_NwZSrFklazPJlo"
+  },
+  "ask": "{\"kind\":\"setup\",\"title\":\"Set up your TV\",\"hint\":\"Scan this with your phone.\",\"device\":\"Living room TV\"}",
+  "mac": "ZPu9oGhkGOcdg11dVVNiYfzB8K5prKsNAvMLUiWt0ks=",
+  "answer": "{\"kind\":\"session\",\"token\":\"test-token\",\"refresh\":\"test-sid.test-secret\",\"id\":\"test-account\",\"username\":\"tester\",\"vault\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\"}",
+  "sealed": {
+    "pub": "BHeXkhlkLeNPNVewfLcnLxbOu/il7Hha43mgHMpDkXK1tMM45kZ6n/X2gDG+7Vd//7/MFWojuMPQ0uCYSsCaDf0=",
+    "iv": "S91PMFhNoLha/aW1",
+    "ct": "/OCdbXaDl+Elg/V+MQfTzJ0uZb4Dm3EurNbCIEoFoOaC+y+zr4j32b6VNLe03ADp+dGd/7tGtgdFponYVC3quXJN27MAfq9KkILsilZ3HBLhVJvuHuhnDDJn00yaV6Z0UY0SqUVCtBxRxadAryqzfoeFjN8Tr50PN7I+CaTpeazhZklgaOzbT8JRFETDVx3IM6GOWEOK4wuWogLrv+8Cdvf2gt1JQWOvY/cdBEjlDGWrSVyWtxXv"
+  }
+}

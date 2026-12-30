@@ -3,6 +3,7 @@ package app.harbor.tv
 import java.io.IOException
 import java.security.PrivateKey
 import java.security.interfaces.ECPublicKey
+import java.util.concurrent.TimeUnit
 import javax.crypto.KeyAgreement
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -38,6 +39,8 @@ class HarborHandover(
     private val pollMs: Long = 2_000,
 ) : Handover {
     private val json = "application/json".toMediaType()
+    /** Someone is watching an empty place for the code: a service this slow is as good as gone. */
+    private val asking = http.newBuilder().callTimeout(6, TimeUnit.SECONDS).build()
 
     override suspend fun open(ask: Ask): HandoverSession? = withContext(Dispatchers.IO) {
         val code = VaultCrypto.randomCode(HandoverCrypto.CODE_LENGTH)
@@ -52,7 +55,7 @@ class HarborHandover(
         val req = Request.Builder().url("$base/tv/handover").post(body.toRequestBody(json)).build()
         val made = (
             try {
-                http.newCall(req).execute().use { r -> if (r.isSuccessful) Json.parseToJsonElement(r.body!!.string()).jsonObject else null }
+                asking.newCall(req).execute().use { r -> if (r.isSuccessful) Json.parseToJsonElement(r.body!!.string()).jsonObject else null }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -170,6 +173,12 @@ internal object HandoverCrypto {
                 put("title", ask.title)
                 put("hint", ask.hint)
                 put("service", ask.service)
+            }
+            is SetupAsk -> {
+                put("kind", "setup")
+                put("title", ask.title)
+                put("hint", ask.hint)
+                put("device", ask.device)
             }
         }
     }.toString()

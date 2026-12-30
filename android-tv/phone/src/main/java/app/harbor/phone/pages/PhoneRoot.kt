@@ -62,7 +62,7 @@ private enum class Part { SignIn, Who, Main }
 
 private fun part(parts: PhoneParts): Part = when (parts.app.stack.firstOrNull()) {
     Screen.HarborLogin -> Part.SignIn
-    Screen.Who -> if (parts.signsIn && parts.app.vaultStatus == VaultStatus.Locked) Part.SignIn else Part.Who
+    Screen.Who -> if (parts.asksKey) Part.SignIn else Part.Who
     // Left again at once (PhoneParts).
     Screen.Login -> Part.Who
     else -> Part.Main
@@ -100,11 +100,8 @@ fun PhoneRoot(parts: PhoneParts) {
             if (key != null) RecoveryKeyPage(key, parts.recoveryKeys::saved)
             else if (parts.lostRecovery.told && now != Part.SignIn && app.vaultStatus == VaultStatus.Ready) LostRecoveryPage(parts)
             val spec = Motion.open.here<Float>()
-            val gate = if (now != Part.SignIn) null else app.stack.firstOrNull() == Screen.HarborLogin
-            AnimatedContent(gate, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "sign-in") { signsIn ->
-                if (signsIn != null) Box(Modifier.fillMaxSize().background(Theme.canvas).pointerInput(Unit) { detectTapGestures { } }) {
-                    if (signsIn) SignInPage(remember { parts.gate() }) else KeyStep(app) { parts.signsIn = false }
-                }
+            AnimatedContent(now == Part.SignIn, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "sign-in") { signsIn ->
+                if (signsIn) Box(Modifier.fillMaxSize().background(Theme.canvas).pointerInput(Unit) { detectTapGestures { } }) { SignInPage(parts, remember { parts.gate() }) }
             }
         }
     }

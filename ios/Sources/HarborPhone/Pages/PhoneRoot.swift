@@ -115,11 +115,12 @@ public struct PhoneRoot: View {
         }
         .preferredColorScheme(.dark)
         .onReceive(NotificationCenter.default.publisher(for: .harborAfresh)) { _ in Running.shared.afresh() }
-        .onOpenURL { Running.shared.open($0) }
+        .onOpenURL { if $0.scheme?.lowercased() == "harbor" { TvDesk.shared.open($0) } else { Running.shared.open($0) } }
     }
 
     private func stage(_ app: AppModel, _ count: CurfewCount) -> some View {
         AppStage(app: app, count: count).modifier(Returns(app: app))
+        .modifier(TvLayer.Goes(app: app)).modifier(TvLayer(app: app, when: SettingsWay.front(app) == nil))
         .id(ObjectIdentifier(app))
         .environment(app)
         .environment(\.cardLook, app.cardLook)

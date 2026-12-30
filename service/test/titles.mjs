@@ -151,7 +151,7 @@ const episode = (s, n, aired) => ({
 function tvdb(path, q) {
   if (path === "/login") return [200, { data: { token: "t" } }];
   if (path.includes("/extended"))
-    return [200, { data: { airsTime: "21:00", originalCountry: "usa" } }];
+    return [200, { data: { airsTime: "21:00", originalCountry: "usa", averageRuntime: 47 } }];
   if (path.startsWith("/series/108/"))
     return q.get("page") === "1"
       ? [500, {}]
@@ -365,7 +365,7 @@ const s = r.body?.meta ?? {};
 ok(
   "a show's page",
   s.releaseInfo === "2008–2013" &&
-    s.runtime === "49 min" &&
+    s.runtime === "47 min" &&
     same(s.genres, ["Sci-Fi", "Fantasy"]) &&
     same(s.writer, ["Vince"]),
   r,
@@ -435,6 +435,14 @@ for (const path of [
   r = await get(path);
   ok(`${path} is nothing`, r.status === 404, r.status);
 }
+// Without the Worker beside TMDB (src/near.ts) the service looks titles up itself.
+const alone = await fetch(`${process.env.BASE_ALONE}/titles/meta/series/tt2000005.json`);
+ok(
+  "the same page without the Worker near TMDB",
+  same(await alone.json(), (await get("/titles/meta/series/tt2000005.json")).body),
+  alone.status,
+);
+
 ok(
   "no answer holds the key",
   !(await (await fetch(`${B}/titles/meta/movie/tt1000004.json`)).text()).includes("secret-key"),

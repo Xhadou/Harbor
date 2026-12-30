@@ -168,14 +168,15 @@ class AccountEdits internal constructor(private val model: AppModel, private val
 
     // ------------------------------------------------------------ a new Harbor account
 
-    fun createAccount(username: String, password: String, again: String) {
-        if (working) return
+    fun createAccount(username: String, password: String, again: String, answer: (GateAnswer) -> Unit = {}) {
+        if (working) return answer(GateAnswer.Ignored)
         val name = username.trim()
         lastUsername = name
-        signupProblem(name, password, again)?.let { note = it; attempt++; return }
+        signupProblem(name, password, again)?.let { note = it.why; attempt++; return answer(it) }
         working = true
         note = null
         model.viewModelScope.launch {
+            var came: GateAnswer = GateAnswer.SignedIn
             try {
                 model.finishLeaving()
                 val made = model.harbor.register(name, password)
@@ -200,8 +201,10 @@ class AccountEdits internal constructor(private val model: AppModel, private val
             } catch (e: Throwable) {
                 note = (e as? HarborException)?.message ?: tr("Couldn't make the account. Try again.")
                 attempt++
+                came = GateAnswer.Refused(note.orEmpty(), (e as? HarborException)?.about)
             }
             working = false
+            answer(came)
         }
     }
 
@@ -213,14 +216,15 @@ class AccountEdits internal constructor(private val model: AppModel, private val
      * A new password for an account whose old one is forgotten, proved by its recovery key, and in with
      * it. The account's next recovery key is then in [recovery], as after making one.
      */
-    fun recover(username: String, key: String, password: String, again: String) {
-        if (working) return
+    fun recover(username: String, key: String, password: String, again: String, answer: (GateAnswer) -> Unit = {}) {
+        if (working) return answer(GateAnswer.Ignored)
         val name = username.trim()
         lastUsername = name
-        signupProblem(name, password, again)?.let { note = it; attempt++; return }
+        signupProblem(name, password, again)?.let { note = it.why; attempt++; return answer(it) }
         working = true
         note = null
         model.viewModelScope.launch {
+            var came: GateAnswer = GateAnswer.SignedIn
             try {
                 model.finishLeaving()
                 val made = model.harbor.recover(name, key, password)
@@ -235,8 +239,10 @@ class AccountEdits internal constructor(private val model: AppModel, private val
             } catch (e: Throwable) {
                 note = (e as? HarborException)?.message ?: tr("Something went wrong. Try again.")
                 attempt++
+                came = GateAnswer.Refused(note.orEmpty(), (e as? HarborException)?.about)
             }
             working = false
+            answer(came)
         }
     }
 

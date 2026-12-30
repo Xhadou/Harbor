@@ -13,7 +13,6 @@ import okhttp3.Response
  */
 class ArtFallback(
     private val titles: TitleService = TitleService.shared,
-    private val base: String = "$HARBOR_SERVICE/titles",
 ) : Interceptor {
     /** What the service has no picture for either: not asked again until the app starts anew. */
     private val none = ConcurrentHashMap.newKeySet<String>()
@@ -29,7 +28,7 @@ class ArtFallback(
         }
         if (first != null && (first.isSuccessful || !wanted(art))) return first
         first?.close()
-        return chain.proceed(asked.newBuilder().url("$base/art/$art".toHttpUrl()).build()).also { if (it.code == 404) none += art }
+        return chain.proceed(asked.newBuilder().url("${titles.door}/art/$art".toHttpUrl()).build()).also { if (it.code == 404) none += art }
     }
 
     private fun wanted(art: String) = art !in none && !titles.resting
