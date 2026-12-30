@@ -28,12 +28,10 @@ import app.harbor.phone.base.loginOf
 import app.harbor.phone.look.*
 import app.harbor.phone.pages.start.PinPad
 import app.harbor.tv.AppModel
-import app.harbor.tv.Capability
-import app.harbor.tv.Permissions
 import app.harbor.tv.PinAsk
 import app.harbor.tv.Region
 import app.harbor.tv.Screen
-import app.harbor.tv.SecondaryPrivileges
+import app.harbor.tv.SettingsTopic
 import app.harbor.tv.Stremio
 import app.harbor.tv.Tracker
 import kotlinx.coroutines.delay
@@ -60,10 +58,8 @@ private class AppFacts(private val parts: PhoneParts) : SettingsFacts {
 /** What the profile may not see of Settings, by page. */
 private fun refused(app: AppModel): Set<String> = if (seesStremio(app)) emptySet() else setOf("addons")
 
-private fun seesStremio(app: AppModel): Boolean {
-    val main = app.profiles.firstOrNull { it.isPrimary }?.let { app.profileSettings.read(it.syncId) }
-    return Permissions.allows(app.active, SecondaryPrivileges.from(main), Capability.StremioAccount)
-}
+/** A profile with a Stremio login of its own does; one on the primary's only where the primary lets it. */
+private fun seesStremio(app: AppModel): Boolean = app.accountEdits.topicShown(SettingsTopic.Addons)
 
 /** What stands in the sheet; the sheet itself is `MainTabs`'. */
 @Composable

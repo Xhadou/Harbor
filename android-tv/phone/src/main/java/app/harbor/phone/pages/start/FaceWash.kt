@@ -31,10 +31,13 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import app.harbor.phone.base.LocalApp
 import app.harbor.phone.look.Pictures
 import app.harbor.phone.look.cssColor
 import app.harbor.phone.look.inlinePicture
+import app.harbor.phone.look.ownPicture
 import app.harbor.tv.TvProfile
+import java.io.File
 import kotlin.math.floor
 import kotlin.math.pow
 import kotlinx.coroutines.Dispatchers
@@ -47,9 +50,10 @@ import kotlinx.coroutines.withContext
 @Composable
 fun FaceWash(profile: TvProfile) {
     val context = LocalContext.current
-    val key = Wash.key(profile)
+    val own = LocalApp.current?.app?.pictures?.file(profile.syncId)
+    val key = Wash.key(profile, own)
     var wash by remember { mutableStateOf(Wash.kept[key]) }
-    LaunchedEffect(key) { Wash.make(context, profile)?.let { wash = it } }
+    LaunchedEffect(key) { Wash.make(context, profile, own)?.let { wash = it } }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         // The one before stays whole under the one that comes: no black between two.
         AnimatedContent(wash, Modifier.fillMaxSize(), { fadeIn(tween(500)) togetherWith fadeOut(tween(1, 500)) }, label = "wash") {
@@ -64,24 +68,26 @@ private val fall = Array(9) { i -> (i / 8f).let { t -> t to Color.Black.copy(alp
 
 object Wash {
     internal val kept = HashMap<String, Bitmap>()
-    internal fun key(p: TvProfile) = "${p.syncId}|${p.color}|${p.avatar.hashCode()}"
+    /** `own`: a picture from the phone's photos, and when it was put there. */
+    internal fun key(p: TvProfile, own: Pair<File, Long>? = null) = "${p.syncId}|${p.color}|${p.avatar.hashCode()}|${own?.second}"
 
     /** Made once for each picture; ahead for whoever may be pressed. On the main thread, worked out beside it. */
-    suspend fun make(context: Context, p: TvProfile): Bitmap? {
-        kept[key(p)]?.let { return it }
+    suspend fun make(context: Context, p: TvProfile, own: Pair<File, Long>? = null): Bitmap? {
+        val key = key(p, own)
+        kept[key]?.let { return it }
         val avatar = p.avatar
         val url = p.avatarUri ?: avatar?.takeIf { it.startsWith("http") }
         val wash = withContext(Dispatchers.Default) {
-            val face = avatar?.let(::inlinePicture) ?: url?.let { Pictures.get(context, it, 192) }
+            val face = own?.let { ownPicture(it.first) } ?: avatar?.let(::inlinePicture) ?: url?.let { Pictures.get(context, it, 192) }
             large(colours(face, cssColor(p.color).toArgb())) to (face != null || url == null)
         }
         // One whose picture didn't come is asked for again the next time.
-        if (wash.second) kept[key(p)] = wash.first
+        if (wash.second) kept[key] = wash.first
         return wash.first
     }
 
     /** The one it comes back to stands there from the first moment; the rest goes with the page. */
-    fun keepOnly(p: TvProfile?) { val key = p?.let(::key); kept.keys.retainAll { it == key } }
+    fun keepOnly(p: TvProfile?) { val id = p?.syncId; kept.keys.retainAll { it.substringBefore('|') == id } }
 
     private const val N = 24
     /** How light it may be anywhere, as WCAG measures it: white words have 8 to 1 on it, greyer ones more than 4.5. */
