@@ -125,13 +125,16 @@ class SettingsReadersTest {
         put("#Parent PIN", model("pins.has("))
         put("#Privileges for secondary profiles", at("$tv/tv/Permissions.kt", "privileges[\"canAddProfiles\"]"))
         put("#Use mobile data", at("$ph/downloads/PhoneDownloads.kt", "{ mobile }"))
+        put("#Delete by itself after watching", at("$ph/usage/StorageDesk.kt", "rule(me), me,"))
+        put("#Limit for all downloads", at("$ph/downloads/PhoneDownloads.kt", "used, limitGigabytes)"))
+        put("#Mobile data limit", at("$ph/usage/UsageDesk.kt", "limit.state("))
         put("#Hide row", home("look.hidden"))
     }
 
     /** Rows that do something without a field to read: they sign in, lead somewhere, or show what is. */
     private val noField = setOf(
         "#Add profile", "#Active sessions", "#Add a device", "#Recovery key", "#Sign out", "#Delete Harbor account", "#Stremio account",
-        "#Installed addons", "#Add from URL", "look#preview", "#Downloads", "#Poster thumbnails", "#Temporary files",
+        "#Installed addons", "#Add from URL", "look#preview", "#Downloads", "#Pictures", "#Lists and pages", "#Temporary files", "#Delete what I've watched", "#Mobile data", "#Wi-Fi",
         "#Version", "#Terms of Use", "#Privacy Policy", "#Acknowledgements",
         "trakt#", "trakt#export", "trakt#import", "simkl#", "anilist#", "mal#", "letterboxd#", "publicmetadb#",
     )

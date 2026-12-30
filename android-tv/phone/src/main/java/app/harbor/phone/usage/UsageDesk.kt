@@ -6,7 +6,6 @@ import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
-import android.text.format.Formatter
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -156,7 +155,7 @@ class UsageDesk internal constructor(
         fun get(context: Context): UsageDesk = one ?: context.applicationContext.let { app ->
             UsageDesk(
                 UsageFile(File(app.filesDir, "usage.json"), Executors.newSingleThreadExecutor { r -> Thread(r, "usage").apply { isDaemon = true } }),
-                app.getSharedPreferences("device", Context.MODE_PRIVATE), Meter.shared, { Networks.mobile.value }, { Formatter.formatShortFileSize(app, it) },
+                app.getSharedPreferences("device", Context.MODE_PRIVATE), Meter.shared, { Networks.mobile.value }, { Sizes.of(app)(it) },
             ).also { one = it }
         }
 

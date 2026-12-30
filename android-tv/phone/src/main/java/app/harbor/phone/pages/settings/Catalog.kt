@@ -532,7 +532,8 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
             sources, metadata,
             CatalogPage("trackers", trKey("Trackers"), "arrow.triangle.2.circlepath", listOf(Section(places = trackers.map { Row("go.${it.id}", it.label, Control.Lead(Stop.Page(it.id))) }))),
             playback, subtitles, subtitleSources, subtitleLook, languages, home, homeRows, homeServices, homeContinue, titles, scores,
-            own("storage", trKey("Downloads and storage"), "arrow.down.circle", trKey("Downloads"), trKey("Use mobile data"), trKey("Poster thumbnails"), trKey("Temporary files")),
+            own("storage", trKey("Storage"), "internaldrive", trKey("Downloads"), trKey("Delete what I've watched"), trKey("Delete by itself after watching"), trKey("Limit for all downloads"), trKey("Use mobile data"), trKey("Pictures"), trKey("Lists and pages"), trKey("Temporary files")),
+            own("usage", trKey("Data usage"), "chart.pie", trKey("Mobile data limit"), trKey("Mobile data"), trKey("Wi-Fi")),
             advanced,
             own("about", trKey("About"), "info.circle", trKey("Version"), trKey("Terms of Use"), trKey("Privacy Policy"), trKey("Acknowledgements")),
         ) + trackers

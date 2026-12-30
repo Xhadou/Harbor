@@ -7,6 +7,7 @@ import app.harbor.phone.usage.StorageFolders
 import app.harbor.phone.usage.StoragePart
 import app.harbor.phone.usage.savedFilms
 import java.io.File
+import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -18,7 +19,7 @@ import org.junit.rules.TemporaryFolder
 
 class StorageFoldersTest {
     @get:Rule val tmp = TemporaryFolder()
-    private val data get() = tmp.root
+    private val data by lazy { tmp.newFolder("data") }
     private val folders by lazy { StorageFolders(data, File(data, "files"), File(data, "cache")) }
 
     private fun put(path: String, bytes: Int) = File(data, path).apply { parentFile!!.mkdirs(); writeBytes(ByteArray(bytes)) }
@@ -37,6 +38,10 @@ class StorageFoldersTest {
         put("cache/something", 9)
         put("cache/updates/new.apk", 5_000)
         put("code_cache/x", 5_000)
+        // The system's fonts are linked to, not kept.
+        val font = File(tmp.newFolder("system"), "font.ttf").apply { writeBytes(ByteArray(7_000)) }
+        Files.createSymbolicLink(File(data, "shared_prefs/font.ttf").toPath(), font.toPath())
+        Files.createSymbolicLink(File(data, "shared_prefs/fonts").toPath(), font.parentFile!!.toPath())
     }
 
     @Test fun eachFileIsInOnePart() {

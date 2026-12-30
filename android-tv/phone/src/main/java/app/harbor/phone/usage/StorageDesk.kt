@@ -17,21 +17,22 @@ import app.harbor.phone.pages.title.quietly
 import app.harbor.tv.Meta
 import coil.imageLoader
 import java.io.File
+import java.nio.file.Files
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** What of the phone's room can be told apart. Settings are always kept. */
 enum class StoragePart { downloads, pictures, lists, temporary, settings }
 
-/** What lies in the folders, apart from the downloads. */
-data class StorageSizes(val of: Map<StoragePart, Long>, val free: Long)
+/** What lies in the folders, apart from the profile's own downloads. [others]: what other profiles saved, and files nothing is known of. */
+data class StorageSizes(val of: Map<StoragePart, Long>, val others: Long, val free: Long)
 
 /** The downloads as the storage rules see them. */
 fun savedFilms(all: List<DownloadItem>): List<SavedFilm> =
     all.filter { it.status == DownloadItem.Status.done }.map { SavedFilm(it.id, it.titleId, it.name, it.bytes, it.owner, it.watchedAt) }
 
-/** One whole file or folder. */
-private fun bytes(f: File): Long = f.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
+/** One whole file or folder. What is only linked to, as the system's fonts are, takes no room here. */
+private fun bytes(f: File): Long = f.walkTopDown().onEnter { !Files.isSymbolicLink(it.toPath()) }.filter { !Files.isSymbolicLink(it.toPath()) && it.isFile }.sumOf { it.length() }
 
 /** Harbor's folders by what is in them. An update on its way is neither told nor cleared. */
 class StorageFolders(private val data: File, private val files: File, private val cache: File) {
@@ -64,7 +65,7 @@ class StorageFolders(private val data: File, private val files: File, private va
 class StorageDesk(private val parts: PhoneParts) {
     private val context get() = parts.context
     private val prefs = context.getSharedPreferences("device", Context.MODE_PRIVATE)
-    private val folders = StorageFolders(context)
+    private val folders by lazy { StorageFolders(context) }
     private val downloads by lazy { PhoneDownloads.get(context) }
     private val center: DownloadCenter get() = downloads.center
 
@@ -73,7 +74,13 @@ class StorageDesk(private val parts: PhoneParts) {
         private set
 
     suspend fun measure() {
-        sizes = withContext(Dispatchers.IO) { StorageSizes(StoragePart.entries.filter { it != StoragePart.downloads }.associateWith(folders::size), context.filesDir.usableSpace) }
+        val all = center.all.value; val me = downloads.owner
+        sizes = withContext(Dispatchers.IO) {
+            StorageSizes(
+                StoragePart.entries.filter { it != StoragePart.downloads }.associateWith(folders::size),
+                all.filter { it.owner != me }.sumOf { it.here } + downloads.place.left(all).sumOf { it.bytes }, context.filesDir.usableSpace,
+            )
+        }
     }
 
     /** All but the downloads, which are deleted one by one. False where something is left. */
