@@ -39,8 +39,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
@@ -384,8 +383,6 @@ fun HarborLoginScreen(model: AppModel) {
     var chosen by remember { mutableStateOf(false) }
     val page = when { edits.recovery != null -> SignIn.Created; creating -> SignIn.Create; typing -> SignIn.Remote; else -> SignIn.Phone }
 
-    // Nobody can scan a code while the app is away, and one signing in at a time is enough.
-    val here = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.STARTED)
     val working = when {
         edits.working -> "Making your account…"
         model.busy || model.screen != Screen.HarborLogin -> "Signing in…"
@@ -394,7 +391,7 @@ fun HarborLoginScreen(model: AppModel) {
     val ask = remember { SetupAsk("Set up your TV", "Signs this TV in to your Harbor account.", model.host.deviceName) }
     var tries by remember { mutableStateOf(0) }
     // Read only while the code is on screen: an answer never lands on a form someone is typing in.
-    val line = phoneLine(model, ask.takeIf { page == SignIn.Phone && here && working == null }, tries, CODE_PATIENCE_MS) { model.setUpFromPhone(it); tries++ }
+    val line = phoneLine(model, ask.takeIf { page == SignIn.Phone && working == null }, tries, CODE_PATIENCE_MS, inFront = true) { model.setUpFromPhone(it); tries++ }
     // After standby a TV is often back before its network is: where a code was shown, a few more tries.
     var spare by remember { mutableStateOf(0) }
     LaunchedEffect(line.session) { if (line.session != null) spare = 3 }
@@ -408,6 +405,9 @@ fun HarborLoginScreen(model: AppModel) {
 
     // Kept as it was while someone is signed in: the reason goes with the first step of it, and the page would jump.
     val note = remember { arrayOf(signInNote(model)) }.also { if (working == null) it[0] = signInNote(model) }[0]
+
+    // Back in the app, the service may be within reach again.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { if (!chosen) typing = false }
 
     fun toPhone() { model.error = null; chosen = true; typing = false }
     // From the recovery key, on to the new account's profiles.
@@ -425,8 +425,12 @@ fun HarborLoginScreen(model: AppModel) {
     }
 }
 
-/** How long the service may take over a code before the form is there instead. */
-private const val CODE_PATIENCE_MS = 6_000L
+/**
+ * How long a code may take before the form is there instead. The request has its own, shorter limit
+ * (PhoneHandover.kt); this is for what that can't stop, a name server that doesn't answer, with room
+ * for a slow TV to work the code out.
+ */
+private const val CODE_PATIENCE_MS = 20_000L
 
 /** Why this TV asks for a sign-in, where there is more to say than that it needs one. */
 private fun signInNote(model: AppModel): String? = when {

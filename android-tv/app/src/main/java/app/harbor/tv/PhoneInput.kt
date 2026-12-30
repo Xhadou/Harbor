@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -23,12 +22,17 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.google.zxing.qrcode.encoder.Encoder
 import kotlin.math.floor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -118,29 +122,40 @@ internal class PhoneLine(private val onAnswer: (Map<String, String>) -> Unit) {
 
 /**
  * Keeps a session open for `ask` (none while it is null), a fresh one whenever its ten minutes are up, until
- * someone answers. Raising `again` starts over. A service that takes longer than `patienceMs` to give a code
- * counts as unreachable.
+ * someone answers. Raising `again` starts over. A code that takes longer than `patienceMs` counts as out of
+ * reach. `inFront`: only while the app is on screen, with a new code when it is back.
  */
 @Composable
-internal fun phoneLine(model: AppModel, ask: Ask?, again: Int, patienceMs: Long = Long.MAX_VALUE, onAnswer: (Map<String, String>) -> Unit): PhoneLine {
+internal fun phoneLine(model: AppModel, ask: Ask?, again: Int, patienceMs: Long = Long.MAX_VALUE, inFront: Boolean = false, onAnswer: (Map<String, String>) -> Unit): PhoneLine {
     val line = remember(ask, again) { PhoneLine(onAnswer) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(line, line.attempt) {
         if (ask == null) return@LaunchedEffect
-        while (!line.answered) {
-            val began = System.currentTimeMillis()
-            // Beside the wait: a request already on its way can't be stopped, only no longer waited for.
-            val opening = async { model.handover.open(ask) }
-            val s = withTimeoutOrNull(patienceMs) { opening.await() }
-            line.session = s
-            if (s == null) { opening.cancel(); line.unreachable = true; break }
-            s.await()?.let { line.answer(it); return@LaunchedEffect }
-            // Ten minutes are up: a fresh code. One that ended early waits first, so it can't spin.
-            if (System.currentTimeMillis() - began < 60_000) delay(5_000)
-        }
+        // Not by recomposing: a page that is off the screen isn't composed again until it is back.
+        if (inFront) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { line.keepOpen(model.handover, ask, patienceMs) }
+        else line.keepOpen(model.handover, ask, patienceMs)
     }
-    // Leaving the page ends the session, so a late answer from the phone lands nowhere.
-    DisposableEffect(line) { onDispose { line.session?.let(::cancelLater) } }
     return line
+}
+
+private suspend fun PhoneLine.keepOpen(handover: Handover, ask: Ask, patienceMs: Long) = coroutineScope {
+    while (!answered) {
+        val began = System.currentTimeMillis()
+        // Beside the wait: a request already on its way can't be stopped, only no longer waited for.
+        val opening = async { handover.open(ask) }
+        val s = withTimeoutOrNull(patienceMs) { opening.await() }
+        session = s
+        if (s == null) { opening.cancel(); unreachable = true; break }
+        val a = try { s.await() } catch (e: CancellationException) {
+            // Leaving the page ends the session, so a late answer from the phone lands nowhere.
+            session = null
+            cancelLater(s)
+            throw e
+        }
+        if (a != null) { answer(a); break }
+        // Ten minutes are up: a fresh code. One that ended early waits first, so it can't spin.
+        if (System.currentTimeMillis() - began < 60_000) delay(5_000)
+    }
 }
 
 /** What happens to the phone's answer on its way here. */
