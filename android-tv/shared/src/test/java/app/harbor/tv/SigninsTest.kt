@@ -194,6 +194,17 @@ class SigninsTest {
         assertTrue(s.expiresAt > System.currentTimeMillis() + 6 * DAY)
     }
 
+    @Test fun anAnswerThatSaysNothingIsNoAnswer() = runTest {
+        for (t in listOf(Tracker.Trakt, Tracker.Simkl)) for (body in listOf("", " ", "<html>Sign in to this network</html>", "{\"error\":\"busy\"}", "[{")) {
+            val tr = Trackers(Prefs(), "test", { "me" }, { 200 to body })
+            tr.save("me", t, TrackerSession("a", "r", expiresAt = System.currentTimeMillis() + 30 * DAY))
+            assertNull("${t.label}: $body", tr.places("me", t))
+        }
+        val tr = Trackers(Prefs(), "test", { "me" }, { 200 to "[]" })
+        tr.save("me", Tracker.Trakt, TrackerSession("a", "r", expiresAt = System.currentTimeMillis() + 30 * DAY))
+        assertEquals(emptyList<TrackerPlace>(), tr.places("me", Tracker.Trakt))
+    }
+
     @Test fun simklRefusesAReadOnlyGrant() = runTest {
         val tr = simklTrackers { tokens("access-1", scope = "media:read") }
         val why = tr.await("me", DeviceCode(Tracker.Simkl, "ABCD-EFGH", "simkl.com/pin", "device", 1, System.currentTimeMillis() + 60_000))
