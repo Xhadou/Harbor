@@ -61,6 +61,9 @@ final class StorageDesk {
 
     // MARK: Sizes
 
+    /// Where the torrents' pieces lie unless a folder was chosen for them.
+    nonisolated static var streams: URL { AppPaths.caches.appending(path: "engine/engine", directoryHint: .isDirectory) }
+
     /// Looks at the files, and at what of the downloads was watched.
     func measure() async {
         async let marks: Void = look()
@@ -70,10 +73,12 @@ final class StorageDesk {
         let (found, room) = await Task.detached(priority: .userInitiated) {
             func size(_ places: [URL]) -> Int64 { Int64(KeptCache.size(of: KeptCache.files(in: places)).bytes) }
             func size(of files: [URL]) -> Int64 { Int64(KeptCache.size(of: files).bytes) }
-            let support = AppPaths.support, streams = [AppPaths.caches.appending(path: "engine", directoryHint: .isDirectory)] + (own.map { [$0] } ?? [])
+            let support = AppPaths.support, streams = [Self.streams] + (own.map { [$0] } ?? [])
+            // Beside the torrents' pieces the engine keeps its own things, which nothing here takes away.
+            let engine = max(0, size([AppPaths.caches.appending(path: "engine", directoryHint: .isDirectory)]) - size([Self.streams]))
             // On a phone they lie among the app's other things.
             let within = folder.path.hasPrefix(support.path + "/")
-            let settings = size([support]) - (within ? size([folder]) : 0) + size([URL.libraryDirectory.appending(path: "Preferences/\(AppPaths.bundleId).plist", directoryHint: .notDirectory)])
+            let settings = size([support]) - (within ? size([folder]) : 0) + size([URL.libraryDirectory.appending(path: "Preferences/\(AppPaths.bundleId).plist", directoryHint: .notDirectory)]) + engine
             let pictures = Int64(KeptCache.pictures.size().bytes), lists = Int64(KeptCache.lists.reduce(0) { $0 + $1.size().bytes } + URLCache.shared.currentDiskUsage), stream = size(streams)
             let parts = [
                 Part(id: .downloads, bytes: within ? max(size([folder]), size(of: saved)) : size(of: saved), goes: size(of: mine)),
