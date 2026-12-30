@@ -15,7 +15,9 @@ const VOTES = { movie: 100, series: 30 };
 /** More for the list of every show, which daily dramas known in one country would lead. */
 const VOTES_ON_TOP = 100;
 /** Talk shows, news, soaps and reality lead TMDB's popularity among shows, and drown the rest. */
-const NOT_ON_TOP = "10763,10764,10766,10767";
+const NOT_ON_TOP = [10763, 10764, 10766, 10767];
+/** Pages of the week's shows that lead that list. By popularity alone it opens with old long-runners. */
+const WEEK_PAGES = 10;
 const today = new Date().toISOString().slice(0, 10);
 
 let running = 0;
@@ -64,7 +66,7 @@ async function numbers(kind, rule) {
     if (!id) return [];
     by.with_keywords = String(id);
   }
-  if (!rule && !film) by.without_genres = NOT_ON_TOP;
+  if (!rule && !film) by.without_genres = NOT_ON_TOP.join(",");
   const params = {
     ...by,
     include_adult: "false",
@@ -72,12 +74,31 @@ async function numbers(kind, rule) {
     "vote_count.gte": String(rule ? VOTES[kind] : VOTES_ON_TOP),
     [film ? "primary_release_date.lte" : "first_air_date.lte"]: today,
   };
+  const week = rule || film ? [] : await weeksShows();
   const found = await Promise.all(
     Array.from({ length: (PAGES * PAGE) / 20 }, (_, i) =>
       ask(film ? "/discover/movie" : "/discover/tv", { ...params, page: String(i + 1) }),
     ),
   );
-  return [...new Set(found.flatMap((p) => p?.results ?? []).map((t) => t.id))];
+  const ids = found.flatMap((p) => p?.results ?? []).map((t) => t.id);
+  return [...new Set([...week, ...ids])].slice(0, PAGES * PAGE);
+}
+
+/** TMDB's numbers of the shows people look at this week, by the same rules as the list they lead. */
+async function weeksShows() {
+  const found = await Promise.all(
+    Array.from({ length: WEEK_PAGES }, (_, i) => ask("/trending/tv/week", { page: String(i + 1) })),
+  );
+  return found
+    .flatMap((p) => p?.results ?? [])
+    .filter(
+      (t) =>
+        t.vote_count >= VOTES_ON_TOP &&
+        t.first_air_date &&
+        t.first_air_date <= today &&
+        !(t.genre_ids ?? []).some((g) => NOT_ON_TOP.includes(g)),
+    )
+    .map((t) => t.id);
 }
 
 const known = new Map();

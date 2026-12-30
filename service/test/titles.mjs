@@ -114,6 +114,23 @@ function tmdb(path, q) {
               ],
       },
     ];
+  if (path === "/trending/tv/week") {
+    const of = (id, more) => ({
+      id,
+      vote_count: 500,
+      first_air_date: "2020-01-01",
+      genre_ids: [18],
+      ...more,
+    });
+    const week = [
+      of(77),
+      of(78, { vote_count: 5 }),
+      of(79, { genre_ids: [10767] }),
+      of(80, { first_air_date: "2999-01-01" }),
+      of(3),
+    ];
+    return [200, { results: q.get("page") === "1" ? week : [] }];
+  }
   if (path === "/discover/movie" || path === "/discover/tv") {
     const at = (Number(q.get("page")) - 1) * 20;
     // 130 titles in every list.
@@ -242,6 +259,15 @@ ok(
     m.releaseInfo === "2020" &&
     same(m.genres, ["Sci-Fi", "Family", "Biography"]),
   m,
+);
+r = await get("/titles/catalog/series/top.json");
+ok(
+  "the week's shows come first, but for little known, talk and coming ones, and none twice",
+  same(
+    r.body?.metas?.slice(0, 5).map((x) => x.id),
+    [77, 3, 1, 2, 4].map((n) => `tt${2_000_000 + n}`),
+  ) && new Set(r.body.metas.map((x) => x.id)).size === 100,
+  r.body?.metas?.slice(0, 5).map((x) => x.id),
 );
 r = await get("/titles/catalog/movie/top/skip=100.json");
 ok(
