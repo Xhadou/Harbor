@@ -74,7 +74,7 @@ struct PlayerPromptView: View {
             VStack(spacing: 10) {
                 Text(heading).font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.ink)
                 Text(words).font(Typeface.body).foregroundStyle(Theme.inkMuted)
-                if case .resume(let ms) = prompt, let of = model.lengthMs(from: ms) { SeenSoFar(at: ms, of: of).transition(.opacity) }
+                if case .resume(let ms) = prompt, let at = model.resumeMs(ms), let of = model.lengthMs(from: at) { SeenSoFar(at: at, of: of).transition(.opacity) }
                 HStack(spacing: 12) {
                     TimelineView(.periodic(from: .now, by: 1)) { t in
                         Button(other(t.date)) { model.answer(false) }.buttonStyle(PromptButton(primary: false, lit: second))
@@ -116,7 +116,7 @@ struct PlayerPromptView: View {
 
     private var first: String {
         switch prompt {
-        case .resume(let ms): tr("Resume from {time}", ["time": clockText(Double(ms) / 1000)])
+        case .resume(let ms): model.resumeWords(ms)
         case .stillWatching: tr("Keep watching")
         }
     }
