@@ -80,7 +80,7 @@ object Updates {
     }
 
     /** The same of a list already fetched, where the other apps' releases stand between ours. */
-    internal fun newest(channel: ReleaseChannel, current: String, body: String): TvRelease? {
+    fun newest(channel: ReleaseChannel, current: String, body: String): TvRelease? {
         val now = parts(current) ?: return null
         return Parser.parseToJsonElement(body).jsonArray.mapNotNull { el ->
             val o = el.jsonObject
@@ -176,6 +176,7 @@ object Updates {
     fun install(context: Context, channel: ReleaseChannel, apk: File) {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+        if (channel.ownPackageOnly) params.setAppPackageName(context.packageName)
         val id = installer.createSession(params)
         installer.openSession(id).use { session ->
             fun write(name: String, size: Long, input: InputStream) = input.use {

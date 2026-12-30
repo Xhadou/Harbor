@@ -1,5 +1,13 @@
 package app.harbor.phone.pages.title
 
+import java.util.UUID
+import app.harbor.phone.pages.trailers.TrailerSpot
+import app.harbor.phone.pages.trailers.TrailerSign
+import app.harbor.phone.pages.trailers.PlaysTrailer
+import app.harbor.phone.look.LocalPageMoves
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.layout.offset
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.medium
 import app.harbor.phone.look.semibold
@@ -149,7 +157,14 @@ private fun Hero(state: TitleState, art: String?, tall: androidx.compose.ui.unit
     val desk = LocalTitles.current
     val way = LocalWay.current
     val m = state.meta
-    Banner(art, tall) {
+    val place = remember { UUID.randomUUID().toString() }
+    val spot = TrailerSpot(place, m.id)
+    // Its trailer takes the picture's place while the picture is still seen.
+    val moves = LocalPageMoves.current
+    val seen by with(LocalDensity.current) { remember(tall) { derivedStateOf { moves.down() < tall.toPx() * 0.7f } } }
+    PlaysTrailer(m.takeIf { state.arrived }, spot, 1_500, seen && !failed && LocalWay.current.editing == null)
+    Banner(art, tall, trailer = spot) {
+        TrailerSign(spot, Modifier.align(Alignment.TopEnd).offset(y = (-48).dp).padding(end = 10.dp))
         Column(
             Modifier.align(Alignment.BottomCenter).padding(horizontal = Theme.inset).widthIn(max = 520.dp),
             Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally,
