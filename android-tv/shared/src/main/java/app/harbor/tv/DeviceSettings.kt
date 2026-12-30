@@ -65,7 +65,8 @@ class SettingsWriter internal constructor(
     /**
      * Saves `changes` made in `id`'s Settings: this device's fields here, keys sealed in that
      * profile's own vault, and the rest in its settings document and in those of the profiles it
-     * shares settings with. Another section's fields and an old build's are never touched here.
+     * shares settings with, the streaming services in their own section. The other sections' fields
+     * and an old build's are never touched here.
      * False when a part couldn't be saved for the profile that made it.
      */
     suspend fun write(changes: Map<String, JsonElement?>, id: String, among: List<TvProfile>): Boolean {
@@ -76,8 +77,12 @@ class SettingsWriter internal constructor(
             val text = (value as? JsonPrimitive)?.contentOrNull
             ok = quietly { vault.writeSealedSetting(id, field, text) } && ok
         }
-        val plain = parts[SettingScope.Synced] ?: return ok
         val sharers = settingsSharers(among, id)
+        (changes["streaming"] as? JsonObject)?.let { ticked ->
+            val left = sharers.filterNot { to -> quietly { vault.writeServices(to, ticked) } }.filterNot { to -> quietly { vault.writeServices(to, ticked) } }
+            ok = ok && id !in left
+        }
+        val plain = parts[SettingScope.Synced] ?: return ok
         sharers.forEach { to -> plain.keys.forEach { tv?.followProfile(to, it) } }
         return saveForAll(settings(), sharers, plain) && ok
     }
@@ -103,6 +108,10 @@ class SettingsWriter internal constructor(
         return settings().write(to, changes + theirs)
     }
 }
+
+/** `doc` with the streaming services the profile ticked, or the primary's until it has ticked its own; they lie beside the settings. */
+internal fun Vault.withServices(syncId: String, primary: String?, doc: JsonObject): JsonObject =
+    (services(syncId) ?: primary?.let(::services))?.let { JsonObject(doc + ("streaming" to it)) } ?: doc
 
 /** Whether `write` went through; what stops it is not a failure of the write. */
 internal suspend fun quietly(write: suspend () -> Boolean): Boolean = try {

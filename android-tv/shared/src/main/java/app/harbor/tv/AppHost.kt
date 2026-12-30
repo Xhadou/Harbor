@@ -18,6 +18,11 @@ interface AppHost {
     /** Continue Watching where the device's own home screen shows it; empty takes it off. */
     fun publishContinue(items: List<LibItem>)
     val storage: SecretStore
+    /**
+     * Keeps every sign-in on the account here, also those the app has no use for, so that they go along
+     * with the primary role. Only for an app whose [storage] is encrypted.
+     */
+    val keepsEverySignin: Boolean get() = false
 }
 
 /** Where the account, its keys and the choices made on the device are kept. */

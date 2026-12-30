@@ -353,6 +353,9 @@ class Vault(
     /** How the profile's Home is arranged on its Mac (the `home` section, its homeRows). */
     fun home(syncId: String): JsonObject? = docs["$syncId:home"] as? JsonObject
 
+    /** The streaming services the profile ticked (the `services` section, the `streaming` field of its settings). */
+    fun services(syncId: String): JsonObject? = docs["$syncId:services"] as? JsonObject
+
     /** A sealed setting of the profile, such as the TMDB key its Mac holds (vault-section.ts). */
     fun sealedSetting(syncId: String, field: String): String? =
         ((open(syncId, "vault") as? JsonObject)?.get("settings") as? JsonObject)?.get(field)
@@ -414,6 +417,10 @@ class Vault(
     /** The same for the profile's `home` document. */
     suspend fun writeHome(syncId: String, change: (JsonObject) -> JsonObject): Boolean =
         writePlain("$syncId:home", { HOME_ROWS }, change)
+
+    /** Which streaming services the profile ticked; what isn't known among them stays. */
+    suspend fun writeServices(syncId: String, ticked: JsonObject): Boolean =
+        writePlain("$syncId:services", { JsonObject(emptyMap()) }) { JsonObject(it + ticked) }
 
     internal suspend fun writePlain(key: String, seed: () -> JsonObject, change: (JsonObject) -> JsonObject): Boolean {
         if (harbor.accountId == null) return false
@@ -528,7 +535,7 @@ class Vault(
         internal const val KEYS = "account:vaultkeys"
         private const val LINK = "account:vaultlink"
         private const val LINK_TTL_MS = 15 * 60_000L
-        private val SECTIONS = listOf("vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home")
+        private val SECTIONS = listOf("vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home", "services")
         /** How long a shown code stays good; a new one is asked for a little before. */
         const val CODE_LIFETIME_MS = LINK_TTL_MS - 60_000L
     }
