@@ -170,8 +170,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private var scrobbler: Scrobbler? = null
     private var anime: AnimeWatch? = null
     private var places: app.harbor.tv.PlaceKeeper? = null
-    /** When the last second of a child's day was counted. */
-    private var counted = 0L
+    private val childs = SecondsSeen()
     private var segments: List<SkipSegment> = emptyList()
     private var skipped = SkippedSegments()
     private var offered: String? = null
@@ -187,11 +186,15 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private var nearEnd: Boolean? = null
     private var mended = false
     private var brokeDown = false
+    private val steady = SteadyRun()
     private var clipChecked = false
     private var looksUpSkips = false
     private var opened: OpenedFilm? = null
-    /** Where it was to begin: a try that shows nothing leaves that as the place. */
-    private var askedFrom = 0L
+    private val opening = Opening(scope, ::hand) { e ->
+        if (e !is OpenFailure) Log.w(LOG, "no link: ${e.javaClass.simpleName}")
+        if (e is OpenFailure) failed(null, e) else failed(0)
+    }
+    private var askedFrom: Long by opening::from
     private var askedAt = 0L
     private var lastTouch = now()
     private var checkUntil = 0L
@@ -199,7 +202,6 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private var holds = 0
     private var speedBefore: Float? = null
 
-    private var opening: Job? = null
     private var skipWork: Job? = null
     private var startWork: Job? = null
     private var jumpWork: Job? = null
@@ -215,7 +217,6 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         session = MediaSession.Builder(context, FilmRemote(this, exo)).setId(request.id).apply {
             if (open != null) setSessionActivity(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         }.build()
-        runCatching { context.startService(Intent(context, FilmService::class.java)) }
         val from = request.startMs ?: host.placeOf(request)
         if (from > 30_000 && settings.asksToResume) prompt = PlayerPrompt.Resume(from)
         load(request, from)
@@ -273,23 +274,11 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     // ---- Opening the source
 
     private fun open(from: Long, again: Boolean) {
-        askedFrom = from; askedAt = now(); opened = null
-        opening?.cancel()
+        askedAt = now(); opened = null
         // The film before must not play on under the loader.
         exo.stop()
         val r = request
-        opening = scope.launch {
-            try {
-                hand(host.open(r.source, r, again), from)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: OpenFailure) {
-                failed(null, e)
-            } catch (e: Exception) {
-                Log.w(LOG, "no link: ${e.javaClass.simpleName}")
-                failed(0)
-            }
-        }
+        opening.begin(from) { host.open(r.source, r, again) }
     }
 
     private fun hand(film: OpenedFilm, from: Long) {
@@ -326,6 +315,8 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private fun ready() {
         val on = wanted && prompt == null && (!audience.unseen || audience.soundAlone)
         if (on && !ears.ask()) { wanted = false; exo.playWhenReady = false; return }
+        // Android may have ended it during a long pause, and the lock screen's control with it.
+        if (on) runCatching { context.startService(Intent(context, FilmService::class.java)) }
         exo.playWhenReady = on
     }
 
@@ -403,10 +394,9 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         if (closed) return
         val now = now()
         // A child's day is counted while the film is on screen or heard.
-        if (host.kid && (!audience.unseen || !resting) && now - counted >= 1_000) {
-            counted = now
-            if (host.watchedASecond()) return close()
-        }
+        if (host.kid && childs.due(!audience.unseen || !resting, now) && host.watchedASecond()) return close()
+        // Out of sight no picture can come, so nothing is said against its source.
+        if (audience.unseen) askedAt = now
         if (awaiting && failure == null) {
             val waited = now - askedAt
             pill = StreamPill.at(waited, brokeDown)
@@ -422,6 +412,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         if (exo.duration > 0) duration = exo.duration
         if (!cameUp) return
         val pos = position; val dur = duration
+        if (steady.look(exo.isPlaying, now)) { mended = false; brokeDown = false }
 
         if (!clipChecked && request.auto && dur > 0) {
             clipChecked = true
@@ -702,7 +693,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         prompt = null; touch()
         when (asked) {
             is PlayerPrompt.Resume -> { if (!yes) { askedFrom = 0; if (opened != null) exo.seekTo(0) }; run() }
-            is PlayerPrompt.StillWatching -> if (yes) { next?.let(::start); run() } else close()
+            is PlayerPrompt.StillWatching -> if (yes) { next?.let(::start); if (!ended) run() } else close()
         }
     }
 

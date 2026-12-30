@@ -47,7 +47,7 @@ class FilmAudience {
             else { if (goesOn) heldByCall = true; goesOn = false; emptyList() }
         }
         Event.WindowOpens -> { windowOn = true; emptyList() }
-        Event.WindowClosed -> { windowOn = false; goesOn = false; heldByCall = false; rest(playing) }
+        Event.WindowClosed -> { windowOn = false; unseen = true; soundAlone = false; goesOn = false; heldByCall = false; rest(playing) }
 
         Event.Play -> {
             // Whoever plays has done with the call.

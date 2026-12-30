@@ -98,7 +98,34 @@ class PlaceKeeper(private var saved: Long) {
     companion object { const val EVERY = 30_000L }
 }
 
-/** Sources of one video that didn't come up. Each gives way to the next, three times at most. */
+/** The seconds of a child's day: one for each that the film is on screen or heard, however often it is looked at. */
+class SecondsSeen {
+    private var from: Long? = null
+
+    fun due(seen: Boolean, now: Long): Boolean {
+        val since = from
+        if (!seen) { from = null; return false }
+        if (since == null) { from = now; return false }
+        if (now - since < 1_000) return false
+        // What is left over counts for the next one; a phone that slept in between owes nothing.
+        from = if (now - since < 2_000) since + 1_000 else now
+        return true
+    }
+}
+
+/** A film that has run for a minute is mended: the next break is a new one, not the same source failing again. */
+class SteadyRun {
+    private var from: Long? = null
+
+    fun look(runs: Boolean, now: Long): Boolean {
+        if (!runs) { from = null; return false }
+        return now - (from ?: now.also { from = it }) >= WELL
+    }
+
+    companion object { const val WELL = 60_000L }
+}
+
+/** Sources of one video that didn't come up. Each gives way to the next, five times at most. */
 class GiveWay {
     var times = 0
         private set
@@ -124,7 +151,7 @@ class GiveWay {
 
     fun hasFailed(s: FilmSource) = s.key in failed
 
-    companion object { const val MOST = 3 }
+    companion object { const val MOST = 5 }
 }
 
 /** The next episode keeps to the release that plays now: the same group, else the same addon, else the best. */

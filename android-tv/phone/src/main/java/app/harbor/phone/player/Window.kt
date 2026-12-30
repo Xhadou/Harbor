@@ -56,7 +56,8 @@ class Window(private val activity: ComponentActivity, private val film: FilmMode
         if (has(activity) && Build.VERSION.SDK_INT >= 31) runCatching { activity.setPictureInPictureParams(PictureInPictureParams.Builder().setAutoEnterEnabled(false).build()) }
     }
 
-    override fun onStop(owner: LifecycleOwner) { if (!activity.isInPictureInPictureMode && !activity.isChangingConfigurations) film.hear(FilmAudience.Event.Gone) }
+    // In the small window too: Android stops that only when the screen goes off or it is closed.
+    override fun onStop(owner: LifecycleOwner) { if (!activity.isChangingConfigurations) film.hear(FilmAudience.Event.Gone) }
     override fun onStart(owner: LifecycleOwner) = film.hear(FilmAudience.Event.Back)
 
     fun open(): Boolean = has(activity) && runCatching { activity.enterPictureInPictureMode(params()) }.getOrDefault(false)

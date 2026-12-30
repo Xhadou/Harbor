@@ -40,6 +40,7 @@ import app.harbor.phone.pages.title.AppTitleDesk
 import app.harbor.phone.pages.title.LocalTitles
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.phone.player.AppFilmHost
+import app.harbor.phone.player.FilmKeeper
 import app.harbor.phone.player.KeptSubtitles
 import app.harbor.phone.player.SubtitleSources
 import app.harbor.phone.sources.AppSourceHost
@@ -123,7 +124,10 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     /** Nobody has gone in since the start or the sign-in: with one profile without a PIN there is nobody to ask for. */
     var fresh by mutableStateOf(true)
 
-    fun close() = scope.cancel()
+    /** What is opened from outside while a film is up. */
+    val afterFilm = AfterFilm(scope) { way.film != null || app.screen is Screen.Play }
+
+    fun close() { way.film = null; scope.cancel() }
 
     /** A tapped reminder's way in. */
     val reminderDoor = ReminderDoor(
@@ -176,6 +180,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
 
     // Last: from here on everything above is there.
     init {
+        way.filmGone = FilmKeeper::close
         app.forgotten = ::forget
         scope.launch {
             snapshotFlow { Triple(app.active?.let { listOf(it.syncId, it.kid, it.age) }, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) }.collect { (_, on, out) ->

@@ -35,8 +35,13 @@ class Way {
     /** The sources of a video, over whatever is open. */
     var sources by mutableStateOf<SourcesRequest?>(null)
     var editing by mutableStateOf<CollectionDraft?>(null)
-    /** The film whose page is up. */
-    var film by mutableStateOf<PlaybackRequest?>(null)
+    private var up by mutableStateOf<PlaybackRequest?>(null)
+    /** The film whose page is up. Whoever takes the page away ends the film with it. */
+    var film: PlaybackRequest?
+        get() = up
+        set(next) { val was = up; up = next; if (was != null && next == null) filmGone?.invoke(was) }
+    /** Ends the film of a page that has gone: it would go on sounding with nothing to stop it by. */
+    var filmGone: ((PlaybackRequest) -> Unit)? = null
 
     /** Begins a video as the profile's settings say (`SourceCenter.launch`); without it its sources are listed. */
     var launches: ((SourcesRequest) -> Unit)? = null
