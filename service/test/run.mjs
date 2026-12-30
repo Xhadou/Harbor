@@ -59,6 +59,8 @@ const SUITES = {
     more: { BASE_NO_LIMITS: { withoutConfig: ["ratelimits"] } },
     minutes: 20,
   },
+  // These two start their own.
+  "log.mjs": { server: false, ports: ["PORT", "INSPECTOR_PORT"] },
   "backup.mjs": { server: false },
 };
 
@@ -168,8 +170,18 @@ const serve = async (work, name, vars, args) => {
   const child = start(
     WRANGLER,
     [
-      ...["dev", "--local", "--ip", "127.0.0.1", "--port", String(port), "--inspector-port", "0"],
-      ...["--persist-to", join(work, "db"), "--env-file", join(work, "empty.env")],
+      "dev",
+      "--local",
+      "--ip",
+      "127.0.0.1",
+      "--port",
+      String(port),
+      "--inspector-port",
+      "0",
+      "--persist-to",
+      join(work, "db"),
+      "--env-file",
+      join(work, "empty.env"),
       ...Object.entries(vars).flatMap(([k, v]) => ["--var", `${k}:${v}`]),
       ...args,
     ],
@@ -221,8 +233,15 @@ const run = async (file) => {
       const schema = start(
         WRANGLER,
         [
-          ...["d1", "execute", "harbor-service", "--local", "--persist-to", join(work, "db")],
-          ...["--file", "schema.sql", "--yes"],
+          "d1",
+          "execute",
+          "harbor-service",
+          "--local",
+          "--persist-to",
+          join(work, "db"),
+          "--file",
+          "schema.sql",
+          "--yes",
         ],
         ["ignore", "ignore", "pipe"],
       );
