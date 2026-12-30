@@ -1,5 +1,13 @@
 package app.harbor.phone.pages.title
 
+import java.util.UUID
+import app.harbor.phone.pages.trailers.TrailerSpot
+import app.harbor.phone.pages.trailers.TrailerSign
+import app.harbor.phone.pages.trailers.PlaysTrailer
+import app.harbor.phone.look.LocalPageMoves
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.layout.offset
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.medium
 import app.harbor.phone.look.semibold
@@ -82,6 +90,7 @@ fun TitlePage(title: Meta, resume: String?) {
     val shown = state.meta
     val failed = state.failed && !state.arrived
     val width = LocalPageWidth.current
+    val anime = rememberAnime(state)
     val art = shown.backdrop ?: title.backdrop
     val tall = if (failed) 320.dp else if (art == null && state.arrived) 440.dp else min(600.dp, width * 1.32f)
     PageFrame(
@@ -110,6 +119,7 @@ fun TitlePage(title: Meta, resume: String?) {
         item("story") { Story(state) }
         if (model != null && !state.isMovie) item("episodes") { EpisodesPart(model, state) }
         item("cast") { CastPart(state) }
+        animeCharacters(anime)
         state.series?.let { series ->
             item("series") {
                 Shelf(
@@ -122,6 +132,7 @@ fun TitlePage(title: Meta, resume: String?) {
         if (related.isNotEmpty()) item("related") {
             Shelf(if (desk.kid) tr("More to explore") else tr("More like this"), related, { it.id }) { _, m -> PosterCard(m, "like ${shown.id}", width = CardSize.poster(LocalPageWidth.current)) }
         }
+        animeRelated(anime, shown.id)
         item("details") { DetailsPart(state) }
     }
 }
@@ -131,7 +142,14 @@ private fun Hero(state: TitleState, art: String?, tall: androidx.compose.ui.unit
     val desk = LocalTitles.current
     val way = LocalWay.current
     val m = state.meta
-    Banner(art, tall) {
+    val place = remember { UUID.randomUUID().toString() }
+    val spot = TrailerSpot(place, m.id)
+    // Its trailer takes the picture's place while the picture is still seen.
+    val moves = LocalPageMoves.current
+    val seen by with(LocalDensity.current) { remember(tall) { derivedStateOf { moves.down() < tall.toPx() * 0.7f } } }
+    PlaysTrailer(m.takeIf { state.arrived }, spot, 1_500, seen && !failed && LocalWay.current.editing == null)
+    Banner(art, tall, trailer = spot) {
+        TrailerSign(spot, Modifier.align(Alignment.TopEnd).offset(y = (-48).dp).padding(end = 10.dp))
         Column(
             Modifier.align(Alignment.BottomCenter).padding(horizontal = Theme.inset).widthIn(max = 520.dp),
             Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally,

@@ -20,13 +20,20 @@ import kotlinx.serialization.json.put
  * one (the order this TV first saw sessions in what the server sent), an inactivity end only
  * when this TV really was idle that long; anything else is refused and marked so.
  */
-class Sessions(private val prefs: SharedPreferences, private val harbor: HarborAccount, private val app: String, private val device: String) {
+class Sessions(
+    private val prefs: SharedPreferences,
+    internal val harbor: HarborAccount,
+    private val app: String,
+    internal val device: String,
+    internal val sync: SyncDocs = HarborSyncDocs(harbor),
+    internal val now: () -> Long = System::currentTimeMillis,
+) {
     private fun ownKey(account: String) = "session.$account"
     private fun orderKey(account: String) = "sessionOrder.$account"
 
-    private class Own(val id: String, val signedInAt: Long, val lastActive: Long)
+    internal class Own(val id: String, val signedInAt: Long, val lastActive: Long)
 
-    private fun readOwn(account: String): Own? = runCatching {
+    internal fun readOwn(account: String): Own? = runCatching {
         val o = Parser.parseToJsonElement(prefs.getString(ownKey(account), null) ?: return null).jsonObject
         Own(o.str("id")!!, o.num("signedInAt")!!, o.num("lastActive") ?: 0L)
     }.getOrNull()
@@ -39,12 +46,12 @@ class Sessions(private val prefs: SharedPreferences, private val harbor: HarborA
     }
 
     /** Session id → the place it first appeared in; sessions seen in the same pull share one. */
-    private fun readOrder(account: String): MutableMap<String, Long> = runCatching {
+    internal fun readOrder(account: String): MutableMap<String, Long> = runCatching {
         Parser.parseToJsonElement(prefs.getString(orderKey(account), null) ?: "{}").jsonObject
             .mapValues { (_, v) -> v.jsonPrimitive.longOrNull ?: 0L }.toMutableMap()
     }.getOrDefault(mutableMapOf())
 
-    private fun observe(account: String, sessions: Map<String, JsonObject>): Map<String, Long> {
+    internal fun observe(account: String, sessions: Map<String, JsonObject>): Map<String, Long> {
         val order = readOrder(account)
         val fresh = sessions.keys.filter { it !in order }
         if (fresh.isNotEmpty()) {
@@ -55,14 +62,18 @@ class Sessions(private val prefs: SharedPreferences, private val harbor: HarborA
         return order
     }
 
-    private fun isOlder(order: Map<String, Long>, older: String?, newer: String): Boolean {
+    internal fun isOlder(order: Map<String, Long>, older: String?, newer: String): Boolean {
         val a = order[older ?: return false] ?: return false
         val b = order[newer] ?: return false
         return a < b
     }
 
-    private fun sessionsOf(value: JsonElement?): Map<String, JsonObject> =
+    internal fun sessionsOf(value: JsonElement?): Map<String, JsonObject> =
         ((value as? JsonObject)?.get("sessions") as? JsonObject)?.mapNotNull { (k, v) -> (v as? JsonObject)?.let { k to it } }?.toMap().orEmpty()
+
+    /** `sessions` over what `value` had, so an entry this version can't make out is written back too. */
+    internal fun written(value: JsonObject?, sessions: Map<String, JsonObject>): JsonObject =
+        JsonObject((value?.get("sessions") as? JsonObject).orEmpty() + sessions)
 
     /**
      * After every pull. Returns true when another session signed this TV out: the caller
@@ -70,7 +81,7 @@ class Sessions(private val prefs: SharedPreferences, private val harbor: HarborA
      */
     suspend fun settle(state: JsonArray): Boolean {
         val account = harbor.accountId ?: return false
-        val now = System.currentTimeMillis()
+        val now = now()
         val prior = readOwn(account)
         val own = Own(prior?.id ?: java.util.UUID.randomUUID().toString(), prior?.signedInAt ?: now, now)
         writeOwn(account, own)
@@ -99,8 +110,8 @@ class Sessions(private val prefs: SharedPreferences, private val harbor: HarborA
                 next = entry(own, mine, refused = null)
             }
             sessions[own.id] = next
-            val doc = JsonObject((value ?: JsonObject(emptyMap())) + ("sessions" to JsonObject(sessions)))
-            current = harbor.push(KEY, rev, doc) ?: return false
+            val doc = JsonObject((value ?: JsonObject(emptyMap())) + ("sessions" to written(value, sessions)))
+            current = sync.push(KEY, rev, doc) ?: return false
             observe(account, sessionsOf(current.get("value")))
         }
         return false
@@ -112,24 +123,25 @@ class Sessions(private val prefs: SharedPreferences, private val harbor: HarborA
         val own = readOwn(account) ?: return
         writeOwn(account, null)
         runCatching {
-            val current = harbor.state().firstOrNull { it.jsonObject.str("key") == KEY }?.jsonObject ?: return
+            val current = sync.state().firstOrNull { it.jsonObject.str("key") == KEY }?.jsonObject ?: return
             val value = current["value"] as? JsonObject ?: return
             val sessions = sessionsOf(value).toMutableMap()
             val mine = sessions[own.id] ?: return
-            val now = System.currentTimeMillis()
+            val now = now()
             sessions[own.id] = JsonObject(mine + mapOf(
                 "endedBy" to JsonPrimitive(own.id), "endedAt" to JsonPrimitive(now),
                 "endReason" to JsonPrimitive("signed-out"), "updatedAt" to JsonPrimitive(now),
             ))
-            harbor.push(KEY, current.num("rev") ?: 0L, JsonObject(value + ("sessions" to JsonObject(sessions))))
+            sync.push(KEY, current.num("rev") ?: 0L, JsonObject(value + ("sessions" to written(value, sessions))))
         }
     }
 
     private val os get() = "Android ${android.os.Build.VERSION.RELEASE}"
 
+    /** Written over what was there, so what a newer app added to it stays. */
     private fun entry(own: Own, previous: JsonObject?, refused: Long?): JsonObject {
-        val now = System.currentTimeMillis()
-        return buildJsonObject {
+        val now = now()
+        return JsonObject(previous.orEmpty() + buildJsonObject {
             put("id", own.id)
             // A name given on another device (Rename on the Mac lists only its own) is kept.
             put("name", previous?.str("name")?.takeIf { it.isNotBlank() } ?: device)
@@ -138,10 +150,10 @@ class Sessions(private val prefs: SharedPreferences, private val harbor: HarborA
             put("endedBy", JsonNull); put("endedAt", JsonNull); put("endReason", JsonNull)
             val r = refused ?: previous?.num("endRefusedAt")
             if (r != null) put("endRefusedAt", r) else put("endRefusedAt", JsonNull)
-        }
+        })
     }
 
-    private companion object {
+    internal companion object {
         const val KEY = "account:devices"
         const val HEARTBEAT_MS = 10 * 60_000L
         const val DAY_MS = 24 * 3600_000L
