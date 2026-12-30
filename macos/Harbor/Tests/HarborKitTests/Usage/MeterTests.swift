@@ -84,8 +84,9 @@ struct CountedSessionTests {
             still = new.isEmpty && got > 0 ? still + 1 : 0
         }
         let real = Double(s.sent), asked = Double(s.received)
-        #expect(abs(Double(got) - real) <= real * within, "\(got) of \(s.sent)", sourceLocation: sourceLocation)
-        #expect(abs(Double(sent) - asked) <= max(asked * 0.02, 10), "\(sent) of \(s.received)", sourceLocation: sourceLocation)
+        // What was asked is part of what it cost; "sent" is what peers were given.
+        #expect(abs(Double(got) - real - asked) <= real * within + max(asked * 0.02, 10), "\(got) of \(s.sent) and \(s.received)", sourceLocation: sourceLocation)
+        #expect(sent == 0, sourceLocation: sourceLocation)
     }
 
     private final class Own: NSObject, URLSessionDataDelegate {
@@ -151,7 +152,7 @@ struct CountedSessionTests {
         try await Task.sleep(for: .milliseconds(300))
         let all = m.take().map(\.use)
         #expect(all.allSatisfy { $0.kind == .film && $0.title == "tt1" })
-        #expect(all.reduce(0) { $0 + $1.received } == Int64(s.sent))
+        #expect(abs(all.reduce(0) { $0 + $1.received } - Int64(s.sent + s.received)) <= 10)
     }
 
     @Test(arguments: ["cancel", "invalidate", "bytes"]) func oneThatIsStopped(_ how: String) async throws {

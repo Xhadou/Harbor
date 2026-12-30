@@ -651,7 +651,7 @@ public final class URLRoomSocket: NSObject, RoomSocket {
         sending = Task.detached {
             for await text in lines {
                 try? await task.send(.string(text))
-                if counts { Meter.shared.add(.other, received: 0, sent: Int64(text.utf8.count)) }
+                if counts { Meter.shared.add(.other, received: Int64(text.utf8.count)) }
             }
             task.cancel(with: .normalClosure, reason: nil)
         }

@@ -305,7 +305,7 @@ private final class Wire: Sendable {
     }
 
     func send(_ data: Data) async throws {
-        if counts { Meter.shared.add(.other, received: 0, sent: Int64(data.count)) }
+        if counts { Meter.shared.add(.other, received: Int64(data.count)) }
         try await waiting { (k: CheckedContinuation<Void, Error>) in
             c.send(content: data, completion: .contentProcessed { e in e == nil ? k.resume() : k.resume(throwing: FencedHTTP.Failure(description: "could not send")) })
         }
