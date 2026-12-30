@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -101,7 +102,7 @@ internal fun SetLine(
     ) {
         if (leading != null) Symbol(leading, size = 22.dp)
         SetWords(title, words, Modifier.weight(1f), danger)
-        if (now != null && !bigText) Text(now, Modifier.widthIn(max = 160.dp), Theme.inkMuted, style = Type.body, maxLines = 1, textAlign = TextAlign.End)
+        if (now != null && !bigText) Text(now, Modifier.widthIn(max = 180.dp), Theme.inkMuted, style = Type.body, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End)
         if (busy) Working()
         if (checked != null) Symbol("checkmark", size = 20.dp, tint = if (checked) Theme.ink else Color.Transparent)
         if (symbol != null) Symbol(symbol, size = 16.dp, tint = Theme.inkSubtle)

@@ -268,7 +268,7 @@ class SourceCenter(
             prefers1080 = host.kid, prefersPacks = flag("seasonSourceLock") && !r.title.isFilm,
             played = if (auto.last && flag("rememberLastStream")) playedSource(r) else null,
             series = kept ?: if (auto.best && flag("keepSourceNextEpisode") && !r.title.isFilm && me != null) history.last(me, r.title.id) else null,
-            locked = kept != null, knownOnly = !auto.best, dead = dead.list, failed = failed.keys, here = here,
+            locked = kept != null, knownOnly = !auto.best, dead = dead.list, failed = failed.keys, here = here, smaller = host.sparesData,
         ).taking(host.addons)
     }
 

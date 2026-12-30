@@ -32,6 +32,8 @@ import app.harbor.core.subtitles.SubLang
 import app.harbor.core.subtitles.SubtitleDesk
 import app.harbor.core.subtitles.SubtitleFinder
 import app.harbor.core.subtitles.SubtitleMemory
+import app.harbor.core.usage.Meter
+import app.harbor.core.usage.UsageBook
 import app.harbor.phone.player.FilmAudience.Event
 import app.harbor.phone.player.FilmAudience.Order
 import app.harbor.tv.*
@@ -43,12 +45,15 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** What the player asks over the picture before it goes on. */
 sealed interface PlayerPrompt {
     /** Where the video was left, in milliseconds; null where only a share of it is known, and its time not yet. */
     data class Resume(val at: Long?) : PlayerPrompt
     data class StillWatching(val until: Long) : PlayerPrompt
+    /** The month's limit for mobile data is reached. Nothing is fetched before the answer. */
+    data object Mobile : PlayerPrompt
 }
 
 /** The one panel that is open. */
@@ -204,6 +209,15 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         if (e is OpenFailure) failed(null, e) else failed(0)
     }
     private var askedFrom: Long by opening::from
+    /** The viewer said yes to mobile data over the limit, for as long as the player is open. */
+    private var mayMobile = false
+    /** The film was on the mobile network already when the limit was reached: it is seen to its end. */
+    private var seenOut = false
+    private var wasMobile = host.onMobile
+    /** What was to be asked besides. */
+    private var askedNext: PlayerPrompt? = null
+    private var label = Meter.Label(UsageBook.Kind.film)
+    private var played = 0L
     private var askedAt = 0L
     private var lastTouch = now()
     /** What holds the controls: a finger on the line, for one. */
@@ -245,7 +259,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
 
     /** All that belongs to the film and not to the source it comes from. */
     private fun beginFilm() {
-        begun = true
+        begun = true; seenOut = false
         val r = request
         settings = host.settings(r)
         filmWork?.cancel(); skipWork?.cancel()
@@ -286,7 +300,38 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         // The film before must not play on under the loader.
         exo.stop()
         val r = request
+        if (!r.saved && host.asksOnMobile && !mayMobile && !seenOut) return askMobile(from)
         opening.begin(from) { host.open(r.source, r, again) }
+    }
+
+    private fun askMobile(from: Long) {
+        opening.stop()
+        askedFrom = from
+        prompt.takeIf { it != null && it !is PlayerPrompt.Mobile }?.let { askedNext = it }
+        prompt = PlayerPrompt.Mobile
+    }
+
+    /** From Wi-Fi to the mobile network in the middle of it: asked as at the beginning. */
+    private fun watchMobile() {
+        val mobile = host.onMobile
+        val came = mobile && !wasMobile
+        wasMobile = mobile
+        if (!mobile || mayMobile || seenOut || request.saved || prompt != null || opened == null || !host.asksOnMobile) return
+        if (!came) { seenOut = true; return }
+        val at = if (cameUp) position else askedFrom
+        save()
+        cameUp = false; opened = null
+        exo.stop()
+        askMobile(at)
+    }
+
+    /** How long of it was played, for what an hour of it costs. */
+    private fun countTime(now: Long) {
+        val before = played
+        played = if (exo.isPlaying) now else 0
+        val url = opened?.url?.toHttpUrlOrNull() ?: return
+        if (before == 0L || played == 0L || !Meter.shared.counts(url.host)) return
+        Meter.shared.add(label, seconds = (now - before) / 1e3 * exo.playbackParameters.speed, mobile = host.onMobile)
     }
 
     private fun hand(film: OpenedFilm, from: Long) {
@@ -295,6 +340,10 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         // Another source of the same video keeps the addon's subtitle, in its first prepare.
         val seed = FilmKeeper.prefs.textSub?.takeIf { FilmKeeper.prefs.textVideo == r.videoId && Uri.parse(it.url).let { u -> u.scheme != "file" || File(u.path.orEmpty()).exists() } }
         player.headers = film.headers
+        label = Meter.Label(UsageBook.Kind.film, host.use(r))
+        player.label = label
+        // Beside the film, not of it: they would make an hour of it look dearer.
+        pictures.label = label.copy(kind = UsageBook.Kind.other)
         val look = settings.look
         player.styled.bare = { look.hidesNotes(it.language, forced = it.selectionFlags and C.SELECTION_FLAG_FORCED != 0) }
         player.foreign = setOfNotNull(seed?.let { Uri.parse(it.url) })
@@ -404,7 +453,9 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         // A child's day is counted while the film is on screen or heard.
         if (host.kid && childs.due(!audience.unseen || !resting, now) && host.watchedASecond()) return close()
         // Out of sight no picture can come, so nothing is said against its source.
-        if (audience.unseen) askedAt = now
+        if (audience.unseen || prompt is PlayerPrompt.Mobile) askedAt = now
+        watchMobile()
+        countTime(now)
         if (awaiting && failure == null) {
             val waited = now - askedAt
             pill = StreamPill.at(waited, brokeDown)
@@ -703,6 +754,12 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         when (asked) {
             is PlayerPrompt.Resume -> { if (!yes) { askedFrom = 0; if (opened != null) exo.seekTo(0) }; run() }
             is PlayerPrompt.StillWatching -> if (yes) { next?.let(::start); if (!ended) run() } else close()
+            is PlayerPrompt.Mobile -> {
+                if (!yes) return close()
+                mayMobile = true
+                prompt = askedNext; askedNext = null
+                open(askedFrom, again = false)
+            }
         }
     }
 

@@ -139,7 +139,7 @@ private fun RootPage(catalog: SettingsCatalog, app: AppModel) {
         group("addons", "sources", "metadata", "trackers")
         group("playback", "subtitles", "languages", "home", "titles")
         ReminderLines()
-        group("storage", "advanced", "about")
+        group("storage", "usage", "advanced", "about")
     }
 }
 
@@ -175,6 +175,7 @@ private fun StopPage(catalog: SettingsCatalog, app: AppModel, stop: Stop) {
             "addons" -> AddonsPage()
             "trackers" -> TrackersPage()
             "storage" -> StoragePage()
+            "usage" -> UsagePage()
             "about" -> AboutPage()
             "home.rows" -> HomeRowsPage()
             else -> catalog.page(stop.id)?.let { CatalogPageView(it) }

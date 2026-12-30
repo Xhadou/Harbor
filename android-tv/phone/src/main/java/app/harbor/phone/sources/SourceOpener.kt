@@ -121,6 +121,7 @@ open class SourceFilmHost(model: AppModel, protected val center: SourceCenter, p
     private fun own(r: PlaybackRequest) = PastedLink.isOwnId(r.title.id)
 
     override suspend fun open(s: FilmSource, r: PlaybackRequest, again: Boolean): OpenedFilm = opener.open(s, r, again)
+    override fun use(r: PlaybackRequest) = if (own(r)) null else super.use(r)
     override fun placeOf(r: PlaybackRequest): Long = if (center.flag("resumePlayback") && !own(r)) super.placeOf(r) else 0
     override fun started(r: PlaybackRequest) { if (!own(r)) super.started(r); opener.plays(r) }
     override fun save(r: PlaybackRequest, positionMs: Long, durationMs: Long) { if (!own(r)) super.save(r, positionMs, durationMs) }

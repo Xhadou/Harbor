@@ -28,4 +28,6 @@ class Opening(private val scope: CoroutineScope, private val hand: (OpenedFilm, 
             }
         }
     }
+
+    fun stop() { work?.cancel(); work = null }
 }

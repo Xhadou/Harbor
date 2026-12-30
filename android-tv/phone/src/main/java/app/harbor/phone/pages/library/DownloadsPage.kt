@@ -1,6 +1,5 @@
 package app.harbor.phone.pages.library
 
-import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +59,7 @@ import app.harbor.phone.look.holdMenu
 import app.harbor.phone.look.press
 import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.settings.sizes
 import app.harbor.phone.player.clockText
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
@@ -90,10 +90,11 @@ fun DownloadsPage() {
     val shows = here.filter { it.show }
     val empty = coming.isEmpty() && here.isEmpty()
     val free = remember(items.count { it.status == DownloadItem.Status.done }, removing) { downloads.free() }
-    val waits = DownloadNet.wait(network, downloads.usesMobileData)
+    val waits = remember(network, items, downloads.usesMobileData) { downloads.waits(items) }
+    val roomless by center.held.collectAsState()
     if (empty && picked != null) picked = null
 
-    fun size(n: Long): String = Formatter.formatShortFileSize(context, n)
+    val size = sizes()
 
     fun menu(): List<MenuItem> = buildList {
         if (!empty) add(MenuItem.Deed(tr("Select"), "checkmark.circle") { picked = emptySet() })
@@ -151,7 +152,7 @@ fun DownloadsPage() {
                 Text(DownloadWords.name(d, alone = !saved), style = Type.headline, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val episode = DownloadWords.episode(d)
                 if (!saved && episode != null) Text(DownloadWords.joined(listOf(episode, d.episodeName)), color = Theme.inkMuted, style = Type.subheadline, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(DownloadWords.line(d, speeds[d.id] ?: 0.0, waits != null, quiet, resume = left.takeIf { it > 0 }?.let(::clockText), size = ::size), color = if (d.status == DownloadItem.Status.error) Theme.danger else Theme.inkMuted, style = Type.footnote)
+                Text(DownloadWords.line(d, speeds[d.id] ?: 0.0, waits != null, quiet, resume = left.takeIf { it > 0 }?.let(::clockText), size = size), color = if (d.status == DownloadItem.Status.error) Theme.danger else Theme.inkMuted, style = Type.footnote)
                 if (stuck && choosing == null) Column {
                     if (can.retry) WordButton(tr("Try again"), strong = true) { center.retry(d.id) }
                     WordButton(tr("Choose another source"), strong = true) { source(d) }
@@ -179,13 +180,14 @@ fun DownloadsPage() {
         val note = when {
             waits == DownloadNet.Wait.offline -> tr("You're offline. Your downloads still play.")
             waits == DownloadNet.Wait.wifi && coming.isNotEmpty() -> tr("Waiting for Wi-Fi")
+            coming.any { it.id in roomless } -> tr("Automatic downloads wait: the limit for downloads is reached.")
             free < DownloadRoom.RESERVE -> tr("This device is almost full. Delete something to make room.")
             else -> null
         }
         if (note != null && !empty) item("note") {
             Column(Modifier.padding(horizontal = Theme.inset)) {
                 Text(note, color = Theme.inkMuted, style = Type.subheadline)
-                if (waits == DownloadNet.Wait.wifi) WordButton(tr("Use mobile data"), Modifier.offset(x = (-4).dp), strong = true) { downloads.setMobileData(true) }
+                if (waits == DownloadNet.Wait.wifi && !downloads.usesMobileData) WordButton(tr("Use mobile data"), Modifier.offset(x = (-4).dp), strong = true) { downloads.setMobileData(true) }
             }
         }
         picked?.let { choosing ->

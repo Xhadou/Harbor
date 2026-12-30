@@ -1,6 +1,7 @@
 package app.harbor.core.downloads
 
 import app.harbor.core.base.tr
+import app.harbor.core.usage.Meter
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,8 +18,8 @@ sealed interface FetchStep {
     data class Cancelled(val got: Long) : FetchStep
 }
 
-/** One file to bring. `before`: what the earlier try came from. The address can hold a key: never printed. */
-class FetchRequest(val id: String, val url: String, val destination: String, val headers: Map<String, String> = emptyMap(), val before: Brought? = null) {
+/** One file to bring. `before`: what the earlier try came from; `use`: what of, for the book of what was used. `auto`: as the download's. The address can hold a key: never printed. */
+class FetchRequest(val id: String, val url: String, val destination: String, val headers: Map<String, String> = emptyMap(), val before: Brought? = null, val use: Meter.Use? = null, val auto: Boolean = false) {
     override fun toString() = "FetchRequest($id)"
 }
 

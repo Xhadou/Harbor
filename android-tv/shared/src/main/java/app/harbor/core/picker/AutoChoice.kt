@@ -54,6 +54,8 @@ data class AutoChoice(
     val failed: Set<String> = emptySet(),
     /** What this phone can show. What it can't is tried after everything it can. */
     val here: PlayableHere? = null,
+    /** Mobile data is to be spared: 720p at most, or the smallest there is. */
+    val smaller: Boolean = false,
 ) {
     fun taking(list: List<Addon>): AutoChoice = copy(addons = list.map { it.id }, strong = list.any { finders.test(it.name) })
 
@@ -152,8 +154,15 @@ data class AutoChoice(
             val p = StreamParser.parse(theirs)
             return listOf(ScoredStream(p, 0.0, emptyList(), StreamScoring.tier(p)))
         }
-        return out.values.partition { shows(it.parsed) }.let { it.first + it.second }
+        val best = if (smaller) out.values.sortedWith(compareBy<ScoredStream> { spared(it.parsed) }.thenBy { if (spared(it.parsed) == 0) 0.0 else it.parsed.size ?: Double.MAX_VALUE }) else out.values
+        return best.partition { shows(it.parsed) }.let { it.first + it.second }
     }
+
+    /** How well a source spares mobile data: 0 for 720p and less, 1 where none was named, 2 for more. */
+    private fun spared(p: ParsedStream): Int = when (p.resolution) { Resolution.p720, Resolution.p480 -> 0; Resolution.sd -> 1; else -> 2 }
+
+    /** Nothing smaller needs to be waited for. */
+    internal fun isSmall(p: ParsedStream): Boolean = !smaller || spared(p) == 0
 
     // What was played last
 
@@ -273,6 +282,7 @@ class AutoSettle {
         if (now.answered.size >= now.asked.size) return Verdict(true)
         val top = order.firstOrNull() ?: return Verdict(false)
         if (now.sinceFirst == null || !choice.starts(top.parsed)) return Verdict(false)
+        if (!choice.isSmall(top.parsed) && now.sinceStart < cap) return Verdict(false, cap - now.sinceStart)
         if (awaitsLast(now, choice, order)) return Verdict(false, restForLast(now, choice, order))
         val first = now.sinceFirst
         val p = top.parsed

@@ -5,6 +5,7 @@ import app.harbor.core.subtitles.SubtitlePrefs
 import app.harbor.core.subtitles.SubtitleSearching
 import app.harbor.core.subtitles.SubtitleStore
 import app.harbor.core.subtitles.SyncFilm
+import app.harbor.core.usage.Meter
 import app.harbor.tv.AddonSubtitle
 import app.harbor.tv.Meta
 import app.harbor.tv.ShowTracks
@@ -113,6 +114,14 @@ class SubtitleSources(val sources: SubtitleSearching, val kept: SubtitleStore)
 interface FilmHost {
     val kid: Boolean get() = false
     fun settings(r: PlaybackRequest): FilmSettings = FilmSettings()
+
+    // ---- What it costs
+    /** Whose watching of what a film's bytes are counted for; null: for none in particular. */
+    fun use(r: PlaybackRequest): Meter.Use? = null
+    /** What is asked for now comes over the mobile network. */
+    val onMobile: Boolean get() = false
+    /** The month's limit for it is reached, and the viewer wants to be asked. */
+    val asksOnMobile: Boolean get() = false
 
     // ---- The film
     /** The link to a source, a debrid service asked where it takes one. [again]: the last link broke, a fresh one. */
