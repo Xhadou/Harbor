@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -88,7 +89,6 @@ import kotlin.math.PI
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -195,23 +195,14 @@ fun PinPad(app: AppModel, s: Screen.Pin, way: PadWay = PadWay(), faces: Boolean 
     val activity = LocalActivity.current as? FragmentActivity
     val opens = faces && !parent && parts != null && activity != null
     val finger = opens && parts.finger.isOn(s.profile) && remember { FingerDoor.ready(activity) }
-    fun done() {
-        // Another question may come in its place at once.
-        if (app.screen == s) app.back()
-        when (val ask = s.ask) { is PinAsk.Own -> ask.then(); is PinAsk.Parent -> ask.then(); PinAsk.Set -> Unit }
-    }
-    var looks by remember { mutableStateOf(false) }
-    fun look() {
-        if (looks || !finger) return
-        looks = true
-        scope.launch { try { if (parts.finger.opens(s.profile) { FingerDoor.look(activity, it) } && app.screen == s) done() } finally { looks = false } }
-    }
+    val flow = remember(s) { PinFlow(s.ask, { app.screen == s }) { app.back() } }
+    fun look() { if (finger) scope.launch { flow.look { parts.finger.opens(s.profile) { FingerDoor.look(activity, it) } } } }
     LaunchedEffect(finger) { look() }
     if (s.ask == PinAsk.Set) return NewPin(tr("Set a PIN"), tr("Pick a 4-digit PIN. You'll be asked for it before this profile opens."), cancel) { app.setPin(s.profile, it); if (app.screen == s) app.back() }
     val spec = Motion.quick.here<Float>()
     AnimatedContent(forgot, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "pad") { off ->
         GatePage {
-            if (off) ForgotPin(app, s, { forgot = false }, ::done) else {
+            if (off) ForgotPin(app, s, { forgot = false }, flow::done) else {
                 Column(verticalArrangement = Arrangement.spacedBy(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     DigitPad(
                         if (parent) tr("Grown-ups only") else tr("Enter {name}'s PIN", "name" to s.profile.name),
@@ -221,7 +212,7 @@ fun PinPad(app: AppModel, s: Screen.Pin, way: PadWay = PadWay(), faces: Boolean 
                     ) { typed ->
                         // Taken as it is now: another device may set a new one while this is still being asked.
                         val stamp = if (opens) parts.finger.stamp(s.profile) else null
-                        app.pinRight(s, typed).also { right -> if (right) { done(); if (opens) offerFinger(parts, activity, s.profile, stamp) } }
+                        app.pinRight(s, typed).also { right -> if (right) { flow.done(); if (opens) offerFinger(parts, activity, s.profile, stamp) } }
                     }
                     Row(Modifier.widthIn(max = 320.dp).fillMaxWidth().rises(way, 0.6f), Arrangement.SpaceBetween) {
                         QuietWords(tr("common.cancel"), go = cancel)
@@ -272,31 +263,21 @@ fun ProvePin(app: AppModel, p: TvProfile, title: String, text: String, cancel: (
 /** The account's Harbor password takes a forgotten PIN off everywhere. */
 @Composable
 private fun ForgotPin(app: AppModel, s: Screen.Pin, back: () -> Unit, done: () -> Unit) {
-    var password by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    val page = rememberCoroutineScope()
+    val flow = remember { ForgotFlow({ app.forgetPin(s, it) }, ::unsaid, done) }
+    DisposableEffect(flow) { onDispose { flow.away = true } }
     val scope = lastingScope()
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { field.requestFocus() }
-    BackHandler(onBack = back)
-    fun send() {
-        if (busy || password.isEmpty()) return
-        busy = true; error = null
-        scope.launch {
-            val why = app.forgetPin(s, password)
-            busy = false; error = why
-            // Put away meanwhile, it opens nothing any more.
-            if (!page.isActive) why?.let(::unsaid) else if (why == null) { password = ""; done() }
-        }
-    }
+    fun leave() { flow.away = true; back() }
+    BackHandler(onBack = ::leave)
+    fun send() { scope.launch { flow.send() } }
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
         Text(tr("Forgot PIN?"), Modifier.semantics { heading() }, style = Type.title2.bold)
         Text(tr("Type the Harbor password for {name}. It takes this PIN off on all your devices.", "name" to app.harbor.username.orEmpty()), color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.Center)
-        GateField(password, tr("Your password"), secret = true, kind = ContentType.Password, focus = field, next = ImeAction.Go, enter = ::send) { password = it }
-        said(error)?.let { GateWhy(it) }
-        MainButton(tr("Take the PIN off"), busy = busy, enabled = password.isNotEmpty(), go = ::send)
-        QuietWords(tr("Back"), go = back)
+        GateField(flow.password, tr("Your password"), secret = true, kind = ContentType.Password, focus = field, next = ImeAction.Go, enter = ::send) { flow.password = it }
+        said(flow.error)?.let { GateWhy(it) }
+        MainButton(tr("Take the PIN off"), busy = flow.busy, enabled = flow.password.isNotEmpty(), go = ::send)
+        QuietWords(tr("Back"), go = ::leave)
     }
 }
 
