@@ -12,6 +12,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -541,11 +544,15 @@ class Trackers(
     internal suspend fun places(profile: String, t: Tracker): List<TrackerPlace>? {
         if (session(profile, t) == null) return emptyList()
         return when (t) {
-            Tracker.Trakt -> ask(profile, t, "GET", "/sync/playback?limit=40")?.let { TrackerPlaces.trakt(Parser.parseToJsonElement(it)) }
-            Tracker.Simkl -> ask(profile, t, "GET", "/sync/playback?hide_watched=true&limit=40")?.let { TrackerPlaces.simkl(Parser.parseToJsonElement(it)) }
+            Tracker.Trakt -> askList(profile, t, "/sync/playback?limit=40")?.let(TrackerPlaces::trakt)
+            Tracker.Simkl -> askList(profile, t, "/sync/playback?hide_watched=true&limit=40")?.let(TrackerPlaces::simkl)
             Tracker.Mal, Tracker.AniList -> emptyList()
         }
     }
+
+    /** A list as the tracker answered it, null for one that is empty of any; an answer that isn't one (a network's sign-in page) is none. */
+    private suspend fun askList(profile: String, t: Tracker, path: String): JsonElement? =
+        ask(profile, t, "GET", path)?.let { runCatching { Parser.parseToJsonElement(it) }.getOrNull() }?.takeIf { it is JsonArray || it is JsonNull }
 
     /** Forgets one place. History, ratings and lists stay as they are. */
     internal suspend fun forget(profile: String, place: TrackerPlace) {

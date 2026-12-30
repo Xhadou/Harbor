@@ -27,11 +27,16 @@ internal const val GONE_MAX = 5000
 
 private fun JsonElement?.millis(): Long? = (this as? JsonPrimitive)?.let { it.longOrNull ?: it.doubleOrNull?.toLong() }
 
+/** `new` in the place of `old`, whose fields this app doesn't write stay as they are; `known` go with the old one. */
+internal fun over(old: JsonElement?, new: JsonElement, known: Set<String> = emptySet()): JsonElement =
+    if (old is JsonObject && new is JsonObject) JsonObject(old - known + new) else new
+
 /**
  * One keyed store with `key` written at `t`, or removed at `t` when `value` is null. A set's
- * entries carry only their time (keyed-merge.ts trackStore).
+ * entries carry only their time (keyed-merge.ts trackStore). What a newer Harbor put in the store, the
+ * entry or its value stays, but for the fields named in `known`, which are this value's to give or leave out.
  */
-internal fun keyedWith(store: JsonElement?, key: String, t: Long, value: JsonElement?, set: Boolean = false): JsonObject {
+internal fun keyedWith(store: JsonElement?, key: String, t: Long, value: JsonElement?, set: Boolean = false, known: Set<String> = emptySet()): JsonObject {
     val o = store as? JsonObject
     val items = ((o?.get("items") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
     val gone = ((o?.get("gone") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
@@ -39,10 +44,11 @@ internal fun keyedWith(store: JsonElement?, key: String, t: Long, value: JsonEle
         items.remove(key)
         gone[key] = JsonPrimitive(t)
     } else {
-        items[key] = buildJsonObject { put("t", t); if (!set) put("v", value) }
+        val old = items[key] as? JsonObject
+        items[key] = over(old, buildJsonObject { put("t", t); if (!set) put("v", over(old?.get("v"), value, known)) })
         gone.remove(key)
     }
-    return buildJsonObject { put("items", JsonObject(items)); put("gone", JsonObject(gone)) }
+    return JsonObject(o.orEmpty() + mapOf("items" to JsonObject(items), "gone" to JsonObject(gone)))
 }
 
 /**
@@ -67,9 +73,12 @@ internal fun pruneRemovals(payload: JsonObject, now: Long): JsonObject = JsonObj
 internal fun fitForSend(payload: JsonObject, now: Long, budget: Int, sizeOf: (JsonObject) -> Int): Trimmed? =
     trimToBudget(pruneRemovals(payload, now), budget, sizeOf)
 
+/** What a LocalCwEntry says of one playback (local-cw.ts), beside what it says of the title. */
+private val PLAYBACK = setOf("source", "external", "season", "episode", "videoId", "positionMs", "durationMs", "t", "serverWatchedAt")
+
 /** One playback into the profile's Continue Watching and resume point; a finished film leaves both. */
 internal fun editWatching(next: MutableMap<String, JsonElement>, id: String, cw: JsonObject, resumeKey: String, resume: JsonObject, finishedMovie: Boolean, t: Long) {
-    next["cw"] = keyedWith(next["cw"], id, t, if (finishedMovie) null else cw)
+    next["cw"] = keyedWith(next["cw"], id, t, if (finishedMovie) null else cw, known = PLAYBACK)
     next["resume"] = keyedWith(next["resume"], resumeKey, t, if (finishedMovie) null else resume)
 }
 
@@ -105,7 +114,7 @@ internal fun editUnwatched(next: MutableMap<String, JsonElement>, id: String, se
 /** A dismissal at `t` for each id: it hides every entry not newer than it. */
 internal fun editDismissed(next: MutableMap<String, JsonElement>, ids: Collection<String>, videoId: String?, t: Long) {
     var store = next["dismissed"]
-    for (id in ids) store = keyedWith(store, id, t, buildJsonObject { put("t", t); videoId?.let { put("v", it) } })
+    for (id in ids) store = keyedWith(store, id, t, buildJsonObject { put("t", t); videoId?.let { put("v", it) } }, known = setOf("v"))
     next["dismissed"] = store ?: JsonObject(emptyMap())
 }
 
