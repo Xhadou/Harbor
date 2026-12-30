@@ -210,11 +210,11 @@ fun AddonsPage(parts: PhoneParts, way: AccountWay) {
     LaunchedEffect(app.active?.syncId) { desk.read() }
     val all = desk.installed
     LinesPage(tr("Addons"), way.back) {
-        if (!app.accountEdits.topicShown(SettingsTopic.Addons)) return@LinesPage Restricted(app, tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile."))
+        if (!app.accountEdits.topicShown(SettingsTopic.Addons)) return@LinesPage Restricted(app, tr("Addons and their install links are restricted to the primary profile."))
         if (desk.unreadable) Lines { WorkLine(tr("Try again"), tr("Couldn't reach Harbor. Check your connection and try again.")) { desk.read() } }
         else if (desk.account == null) Lines { Box(Modifier.fillMaxWidth().padding(18.dp), Alignment.Center) { Working() } }
         val sharing = app.active?.shareWith?.let { id -> app.profiles.firstOrNull { it.syncId == id } }
-        if (all.isNotEmpty()) Lines(head = tr("Installed addons"), foot = sharing?.let { tr("Using {name}'s Stremio account.", "name" to it.name) }) {
+        if (all.isNotEmpty()) Lines(head = tr("Installed addons"), foot = sharing?.let { tr("Using {name}'s addons.", "name" to it.name) }) {
             for (a in all) key(AddonManager.urlOf(a)) { InstalledLine(desk, a) { way.go(AccountStop.OneAddon(a)) } }
         }
         Lines(foot = tr("No addons installed yet").takeIf { desk.account != null && all.isEmpty() }) {

@@ -977,10 +977,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         search.reset()
         aside.clear()
         stack.clear()
-        // Stremio is offered once to a profile without it; a child isn't asked for a sign-in.
-        val asks = activeKey == null && !p.kid && !withoutStremio(p)
-        stack.add(if (asks) Screen.Login else if (timeUp(p)) Screen.TimeUp else Screen.Home)
-        if (asks) return
+        stack.add(if (timeUp(p)) Screen.TimeUp else Screen.Home)
         takeLink()
         // The vault from launch can be hours old: what this profile watched elsewhere since
         // is only in a fresh pull. The Stremio key is read before it, so a failed pull costs nothing.
@@ -991,18 +988,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                 loadHome()
             }
         }
-    }
-
-    /** Whether the profile uses Harbor without a Stremio login: chosen on this TV, or seen from what it keeps. */
-    private fun withoutStremio(p: TvProfile): Boolean =
-        prefs.getBoolean(NO_STREMIO + sourceOf(p), false) || vault.addons(sourceOf(p)).isNotEmpty() || vault.titles(p.syncId).isNotEmpty()
-
-    /** From the sign-in page: Home without a Stremio login. Settings offers signing in later. */
-    fun continueWithoutStremio() {
-        val p = active ?: return
-        error = null
-        prefs.edit().putBoolean(NO_STREMIO + sourceOf(p), true).apply()
-        enter(p)
     }
 
     /** After a pull: the login another device signed in to since this profile was opened, or signed out of. */
@@ -1165,23 +1150,12 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         }
     }
 
+    /** Out of the Stremio login made on this device; the profile goes on with what Harbor keeps for it. */
     fun signOut() {
         authKey = null
         activeKey = null
         prefs.edit().remove("authKey").apply()
-        continueWatching = emptyList()
-        followed = emptyList()
-        newEpisodes = emptyList()
-        newEpisodesFound = emptyList()
-        comingSoon = emptyList()
-        rows = emptyList()
-        saved = emptyList()
-        forgetLibrary()
-        forgetAddons()
-        place = Place.Home
-        search.reset()
-        stack.clear()
-        stack.add(Screen.Login)
+        active?.let(::enter) ?: switchProfile()
     }
 
     private fun checkForUpdate() {
@@ -1735,7 +1709,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         // Signed in: now it stops using another profile's login.
         val now = profiles.firstOrNull { it.syncId == p.syncId } ?: p
         if (now.shareWith != null) shareStremio(now, null)?.let { return it }
-        prefs.edit().remove(NO_STREMIO + p.syncId).apply()
         if (active?.syncId == p.syncId) refreshLogin()
         if (!had) loginPassedOn(p.syncId, key, overNewer = false)
         return null
@@ -1756,7 +1729,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             prefs.edit().remove(DeviceOwner.STREMIO).apply()
             if (activeKey == typed) activeKey = null
         }
-        prefs.edit().putBoolean(NO_STREMIO + p.syncId, true).apply()
         if (inUse) refreshLogin()
         return null
     }
@@ -1804,6 +1776,13 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** The name of the profile whose Stremio login the active one uses. */
     fun stremioHolder(): String? = active?.let { p -> profiles.firstOrNull { it.syncId == sourceOf(p) }?.name }
+
+    /** Stops sharing: what the profile has of its own is in use again. */
+    fun useOwnAddons() {
+        val p = active ?: return
+        shareNote = null
+        changeShare(p, null)
+    }
 
     /** Its own Stremio login: the one sealed in its vault, else signed in here first. */
     fun useOwnStremio() {
@@ -3381,9 +3360,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 private val CONTINUE_FIELDS = setOf(
     "cwSources", "cwAdvanceNext", "cwHideCaughtUp", "animeCwEnd", "cwPerProfile", "libraryPerProfile",
 )
-
-/** Before a login holder's id in the preferences: Stremio was offered there, and left out. */
-private const val NO_STREMIO = "noStremio."
 
 /** Episodes in a row, with no press of the remote, before the player asks whether anyone is still watching. */
 const val STILL_WATCHING_AFTER = 3

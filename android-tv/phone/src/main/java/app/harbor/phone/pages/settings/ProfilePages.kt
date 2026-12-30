@@ -163,7 +163,7 @@ fun ProfilePage(parts: PhoneParts, id: String, way: AccountWay) {
                 if (p.kid) KidRows(p.age ?: KID_AGES[2], p.curfewMinutes, setAge = { a -> change { v, now -> setKidAge(v, id, a, now) } }, setMinutes = { m -> change { v, now -> setDailyLimit(v, id, m, now) } })
             }
             app.primary?.let { main ->
-                ShareLines(app, p, main, if (p.shareWith == null) tr("Sign in from Settings on this profile. Library and addons stay separate.") else tr("Use the primary profile's Stremio library, watchlist, and addons."), {
+                ShareLines(app, p, main, if (p.shareWith == null) tr("This profile's addons are set up by themselves.") else tr("The same addons as the primary profile, and its Stremio account if it has one."), {
                     if (!p.kid && p.shareWith == null) LeadsOn(tr("Import data from {name}", "name" to main.name)) { way.go(AccountStop.Bring(id)) }
                 })
             }

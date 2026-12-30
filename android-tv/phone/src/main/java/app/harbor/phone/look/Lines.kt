@@ -191,13 +191,6 @@ fun WorkLine(title: String, text: String? = null, danger: Boolean = false, enabl
     Line(title, text, danger = danger, enabled = enabled, busy = busy) { busy = true; scope.launch { try { go() } finally { busy = false } } }
 }
 
-/** A page on the web, outside Harbor. */
-@Composable
-fun WebLine(title: String, text: String? = null, page: String) {
-    val open = webOpener()
-    Line(title, text, end = { Symbol("arrow.up.forward", size = 18.dp, tint = Theme.inkSubtle) }) { open(page) }
-}
-
 /** Opens a page in the phone's browser; false where there is none. */
 @Composable
 fun webOpener(): (String) -> Boolean {

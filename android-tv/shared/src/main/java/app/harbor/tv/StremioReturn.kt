@@ -22,8 +22,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * the browser back with (stremio-auth.ts, stremio_auth.rs).
  */
 object StremioReturn {
-    const val REGISTER = "https://www.stremio.com/register"
-
     fun page(port: Int): String = "https://www.stremio.com/login".toHttpUrl().newBuilder()
         .addQueryParameter("appName", "Harbor").addQueryParameter("appCallback", "http://127.0.0.1:$port/cb").build().toString()
 

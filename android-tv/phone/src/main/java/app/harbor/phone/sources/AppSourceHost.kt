@@ -53,7 +53,7 @@ class AppSourceHost(private val mine: ProfileParts) : SourceHost() {
     override fun change(field: String, value: JsonElement) = model.setSetting(field to value)
 
     override val addonsRefused: String? get() =
-        if (model.active?.shareWith == null) null else tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile.")
+        if (model.active?.shareWith == null) null else tr("Addons and their install links are restricted to the primary profile.")
 
     override suspend fun addSource(link: String): Added {
         val url = AddonManager.normalise(link) ?: return Added(false, tr("Paste a stremio:// link or an https://…/manifest.json URL."))

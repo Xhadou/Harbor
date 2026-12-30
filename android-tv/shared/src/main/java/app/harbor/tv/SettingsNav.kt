@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 enum class SettingsTopic(val label: String, val note: String) {
-    Account("Account & profiles", "Profiles, your Harbor account and the Stremio login each profile uses"),
+    Account("Account & profiles", "Profiles, your Harbor account, and importing from Stremio"),
     Playback("Playback", "What plays next, skipping, and how the picture and sound start"),
     Languages("Languages & subtitles", "The languages Harbor looks for, and how subtitles look"),
     Addons("Addons & sources", "Where titles and sources come from, and which sources come first"),

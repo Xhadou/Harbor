@@ -71,30 +71,32 @@ private fun AccountTop(model: AppModel, nav: SettingsNav) {
         "Harbor account", "Signed in as ${model.harbor.username.orEmpty()}. Profiles, library and progress, kept in step on every device",
         twice.label("harbor", "Sign out of Harbor"),
     ) { twice.press("harbor") { model.signOutHarbor() } }
-    // A profile other than the primary uses the primary's Stremio login or its own, as on the Mac.
-    val stremioChoice = model.stremioSource()
+    // A profile other than the primary uses the primary's addons or its own, as on the Mac.
+    val addonsOf = model.stremioSource()
     val mainName = model.otherThanPrimary()
-    if (stremioChoice == "primary" || stremioChoice == "other") {
-        val holder = model.stremioHolder() ?: mainName
-        SettingRow(
-            "Stremio", model.shareNote ?: if (model.hasStremio) "Using $holder's account" else "Not signed in. Harbor keeps this profile's watchlist",
-            if (model.hasStremio) "Use my own" else "Sign in",
-        ) { model.useOwnStremio() }
-    } else {
-        if (!model.hasStremio && model.active?.kid != true) SettingRow("Stremio", "Not signed in. Harbor keeps your watchlist, addons and progress", "Sign in") { model.signInStremio() }
-        if (model.hasStremio && !model.vaultLogin && edits.allows(Capability.SignOutStremio)) SettingRow("Stremio", "Signed in on this TV", twice.label("stremio", "Sign out")) { twice.press("stremio") { model.signOut() } }
-        // Sharing hides this profile's own library and addons until it switches back: asked twice.
-        if (stremioChoice == "own") SettingRow(
-            if (model.hasStremio && model.vaultLogin) "Stremio" else "", model.shareNote ?: "Or use $mainName's. This profile's own library stays, hidden",
-            twice.label("share", "Use $mainName's"), key = "stremio-share",
-        ) { twice.press("share") { model.usePrimaryStremio() } }
-    }
+    val sharing = addonsOf == "primary" || addonsOf == "other"
+    // Either way hides what the profile had until it switches back: asked twice.
+    if (sharing) SettingRow(
+        "Addons", model.shareNote ?: "Using ${model.stremioHolder() ?: mainName}'s addons",
+        twice.label("share", "Use its own addons"), key = "share",
+    ) { twice.press("share") { model.useOwnAddons() } }
+    else if (addonsOf == "own") SettingRow(
+        "Addons", model.shareNote ?: "This profile's addons are set up by themselves. Shared, its own library stays, hidden",
+        twice.label("share", "Share with $mainName"), key = "share",
+    ) { twice.press("share") { model.usePrimaryStremio() } }
     if (model.harbor.signedIn && model.active != null && edits.allows(Capability.Permissions)) {
         val on = SecondaryPrivileges.FIELDS.count { edits.privileges()[it] }
         PageRow(
             "What other profiles may do", "Beyond their own profile and preferences", if (on == 0) "Nothing more" else "$on allowed",
             nav, SettingsStep("permissions", "What other profiles may do"),
         )
+    }
+    val import = "Import from Stremio"
+    if (sharing) SettingRow(import, "Optional. Signs this profile in to a Stremio account of its own, and stops sharing", "Sign in", key = "stremio") { model.useOwnStremio() }
+    else if (!model.hasStremio && model.active?.kid != true) {
+        SettingRow(import, "Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio", "Sign in", key = "stremio") { model.signInStremio() }
+    } else if (model.hasStremio && !model.vaultLogin && edits.allows(Capability.SignOutStremio)) {
+        SettingRow(import, "Signed in on this TV", twice.label("stremio", "Sign out"), key = "stremio") { twice.press("stremio") { model.signOut() } }
     }
     // Last, away from what is pressed every day.
     if (model.harbor.signedIn && !model.harborEnded && edits.allows(Capability.DeleteAccount)) {
@@ -299,7 +301,7 @@ private fun PermissionsPage(model: AppModel, nav: SettingsNav) {
     SettingsHeading("On every device")
     Allow("canAddProfiles", "Add profiles", "From Settings and Who's watching")
     Allow("canViewHarborAccount", "Harbor account", "See the account, and sign in or out of it")
-    Allow("canViewProviderAccount", "$main's Stremio account", "Its login and its addons")
+    Allow("canViewProviderAccount", "$main's addons", "And its Stremio login, where it has one")
     Allow("canSignOutRoot", "Sign out of Stremio", "Sign this device out of its Stremio account")
     SettingsHeading("Only on the Mac app")
     Allow("canManageStartup", "Who's watching", "When Harbor asks who is watching, and its sound")
