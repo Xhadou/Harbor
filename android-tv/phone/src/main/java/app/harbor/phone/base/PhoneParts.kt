@@ -157,7 +157,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         scope.launch { snapshotFlow { app.active?.let { app.settingsNow }?.said("uiLanguage") }.collect { if (it != null) Speech.speak(it) } }
         scope.launch {
             snapshotFlow { Triple(app.profiles, app.profiles.map { finger.stamp(it) }, app.stack.firstOrNull() == Screen.HarborLogin) }
-                .collect { (profiles, _, _) -> finger.settle(profiles, app.harbor.signedIn) }
+                .collect { (profiles, _, out) -> finger.settle(profiles, app.harbor.signedIn, out) }
         }
         scope.launch { snapshotFlow { app.accountEdits.recoveryLost }.collect { if (it) lostRecovery.happened() } }
         scope.launch { snapshotFlow { app.accountEdits.recovery }.collect { if (!it.isNullOrEmpty()) lostRecovery.shows() } }
