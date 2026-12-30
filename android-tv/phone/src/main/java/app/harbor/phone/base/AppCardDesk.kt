@@ -7,6 +7,7 @@ import app.harbor.core.base.tr
 import app.harbor.phone.look.Says
 import app.harbor.phone.look.backdrop
 import app.harbor.phone.look.isMovie
+import app.harbor.phone.pages.trailers.TrailerPlayer
 import app.harbor.tv.AppModel
 import app.harbor.tv.Meta
 import app.harbor.tv.Stremio
@@ -25,7 +26,7 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
     var showSeen: (Meta) -> Boolean = { false }
     var marks: (Meta) -> List<CollectionMark> = { emptyList() }
     var puts: (title: Meta, collection: String, on: Boolean) -> Unit = { _, _, _ -> }
-    var playsTrailer: ((Meta) -> Unit)? = null
+    var playsTrailer: ((Meta) -> Unit)? = { TrailerPlayer.press(it, app.kid) }
     var pictures: HeroPictures? = null
 
     override val kid: Boolean get() = app.kid
