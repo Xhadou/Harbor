@@ -80,9 +80,8 @@ struct FilmStage<Words: View>: View {
         ZStack {
             FilmBackdrop(art: art)
             VStack(spacing: 28) {
-                TitleArt(title: title, height: 150, font: .system(size: 56, weight: .bold))
-                    .frame(maxWidth: 640, maxHeight: 176)
-                    .modifier(Pulse(on: !reduceMotion && alive))
+                Breathing(on: !reduceMotion && alive) { TitleArt(title: title, height: 150, font: .system(size: 56, weight: .bold)).foregroundStyle(.white) }
+                    .frame(maxWidth: 640).frame(height: 176)
                 if let line { Text(line).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center) }
                 words
             }
@@ -186,25 +185,10 @@ struct TitleArt: View {
     }
 }
 
-/// A breath in and out while something is on its way.
-private struct Pulse: ViewModifier {
-    let on: Bool
-    @State private var low = false
-
-    func body(content: Content) -> some View {
-        content.opacity(on && low ? 0.55 : 1)
-            .onAppear {
-                guard on else { return }
-                withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { low = true }
-            }
-    }
-}
-
 /// Fills as the source comes; runs back and forth where there is nothing to count.
 struct LoadingBar: View {
     /// Nil or 0: not known.
     let share: Double?
-    @State private var there = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -216,12 +200,7 @@ struct LoadingBar: View {
                         .animation(.linear(duration: 1), value: share)
                         .transition(.opacity)
                 } else {
-                    Capsule().fill(.white.opacity(0.75)).frame(width: g.size.width * 0.3)
-                        .offset(x: there ? g.size.width * 0.7 : 0)
-                        .onAppear {
-                            guard !reduceMotion else { return }
-                            withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { there = true }
-                        }
+                    RunningPart(on: !reduceMotion)
                         .transition(.opacity)
                 }
             }

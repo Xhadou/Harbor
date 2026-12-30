@@ -310,10 +310,10 @@ final class Party {
         async let warm: Void = app.askNow(request)
         let host = await hostSource(film, promised: (i.proto ?? 0) >= RoomProtocol.version)
         guard !Task.isCancelled, joined else { return }
-        let ranked = await app.automatic(request, host: host)
+        let found = await app.automatic(request, host: host)
         await warm
         guard !Task.isCancelled, joined else { return }
-        guard let pick = ranked.first?.parsed else {
+        guard let pick = found.list.first?.parsed else {
             if let saved = app.extras.downloads.saved(title: title.id, video: videoId) {
                 var r = await app.extras.downloads.request(saved, meta: meta)
                 r.roomId = film.id
@@ -323,6 +323,7 @@ final class Party {
         }
         var next = PlaybackRequest(title: title, meta: meta, videoId: videoId, source: pick, startMs: nil)
         next.roomId = film.id
+        next.standsIn = found.standsIn
         // Asked before another viewer's computer is a source, here as everywhere.
         app.asking(pick) { [weak self] in self?.play(next) }
     }

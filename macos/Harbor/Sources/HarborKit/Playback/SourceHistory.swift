@@ -192,10 +192,12 @@ public struct SourceHistory: Sendable {
         return JSON.Object(all.map { ($0.key, $0.value) }.sorted { $0.1["savedAt"]?.looseInt ?? 0 > $1.1["savedAt"]?.looseInt ?? 0 }.prefix(most).map { $0 })
     }
 
-    /// `locks`: the profile keeps a season to its source.
-    public func note(_ source: PlayedSource, profile: String, title: String, season: Int?, episode: Int?, locks: Bool) {
+    /// `locks`: the profile keeps a season to its source. `standsIn`: its addon was only late, and is asked for the
+    /// next episode as before.
+    public func note(_ source: PlayedSource, profile: String, title: String, season: Int?, episode: Int?, locks: Bool, standsIn: Bool = false) {
         guard !title.isEmpty, !["local:", "iptv:"].contains(where: title.hasPrefix), source.isOnline || source.link != nil else { return }
         put(source, at: Self.key(title, season, episode), in: Self.played(profile), days: 30, most: 200)
+        if standsIn { return }
         if source.isOnline { put(source, at: title, in: Self.series(profile), days: 30, most: 200) }
         if locks, episode != nil {
             let own = Self.isAnimeListing(title) ? nil : season

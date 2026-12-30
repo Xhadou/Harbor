@@ -1315,10 +1315,11 @@ public final class AppModel {
     }
 
     /// `others`: what to try when `s` was started by itself and doesn't come up.
-    public func play(_ s: ScoredStream, for request: SourcesRequest, meta: Meta?, others: [ScoredStream]? = nil) {
+    public func play(_ s: ScoredStream, for request: SourcesRequest, meta: Meta?, others: [ScoredStream]? = nil, standsIn: Bool = false) {
         let startMs = request.startMs ?? resumeMs(request.title, videoId: request.videoId)
         var next = PlaybackRequest(title: request.title, meta: meta, videoId: request.videoId, source: s.parsed, startMs: startMs, others: others)
         next.roomId = request.roomId
+        next.standsIn = standsIn
         if asksSubtitles(next) { chooseSubtitles(for: next) } else { start(next) }
     }
 

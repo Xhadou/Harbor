@@ -75,4 +75,12 @@ import Testing
         shelf.drop("1")
         #expect(shelf.get("1", terms) == nil)
     }
+
+    @Test func aStandInLeavesTheShowItsSource() {
+        let h = SourceHistory(MemoryStore()), mine = PlayedSource(parsed("Show S01E01 [1080p]", group: "mine")), other = PlayedSource(parsed("Show S01E02 [1080p]", group: "other"))
+        h.note(mine, profile: "p", title: "tt1", season: 1, episode: 1, locks: true)
+        h.note(other, profile: "p", title: "tt1", season: 1, episode: 2, locks: true, standsIn: true)
+        #expect(h.played(profile: "p", title: "tt1", season: 1, episode: 2)?.bingeGroup == "other")
+        #expect(h.last(profile: "p", title: "tt1")?.bingeGroup == "mine" && h.season(title: "tt1", 1)?.bingeGroup == "mine")
+    }
 }
