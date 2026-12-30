@@ -5,16 +5,16 @@ import "./storage.css";
 
 /** One calm shade per part, the same on both pages. */
 export const SHADES = {
-  downloads: "#7199c4",
-  film: "#c9a06c",
-  stream: "#c9a06c",
-  pictures: "#87ab82",
-  other: "#87ab82",
-  lists: "#a08dbd",
-  trailer: "#c08a92",
-  live: "#6fa9a6",
-  temp: "#8d939c",
-  settings: "#666c76",
+  downloads: "#c66f43",
+  film: "#5488ca",
+  stream: "#5488ca",
+  pictures: "#4cb091",
+  other: "#4cb091",
+  lists: "#a85ea2",
+  trailer: "#b9a3db",
+  live: "#a8465f",
+  temp: "#ac9f3c",
+  settings: "#6a6a6e",
 } as const;
 
 export type RingPart = {
