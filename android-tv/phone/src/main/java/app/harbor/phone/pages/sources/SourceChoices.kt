@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -61,6 +62,7 @@ import app.harbor.phone.look.Working
 import app.harbor.phone.look.bigText
 import app.harbor.phone.look.here
 import app.harbor.phone.look.holdMenu
+import app.harbor.phone.look.sheetGround
 import app.harbor.phone.look.press
 import app.harbor.phone.look.semibold
 import app.harbor.phone.look.waits
@@ -81,6 +83,8 @@ fun SourceList(request: SourcesRequest, onPick: (ScoredStream) -> Unit) {
 }
 
 internal val groupTint = Color.White.copy(alpha = 0.07f)
+/** A row is lifted when held: seen through, its words would stand there twice. */
+private val rowGround = groupTint.compositeOver(sheetGround)
 private val round = 22.dp
 
 /** A row of a group: the first and the last of them have the group's corners. */
@@ -202,7 +206,7 @@ private fun SavedRow(go: () -> Unit) = Row(
 private fun SourceRow(words: SourceWords, note: String?, failed: Boolean, shows: Boolean, first: Boolean, last: Boolean, modifier: Modifier, items: () -> List<MenuItem>, go: () -> Unit) {
     val ink = if (failed) Theme.inkMuted else Theme.ink
     Column(modifier.padding(horizontal = Theme.inset)) {
-        val at = Modifier.fillMaxWidth().holdMenu(items = items, go = go).clip(groupShape(first, last)).background(groupTint).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 11.dp)
+        val at = Modifier.fillMaxWidth().holdMenu(items = items, go = go).clip(groupShape(first, last)).background(rowGround).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 11.dp)
         // Side by side, or under each other where the text is large.
         if (bigText) Column(at.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) {
             Text(words.quality, color = ink, style = Type.headline)
