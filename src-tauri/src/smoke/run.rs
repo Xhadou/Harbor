@@ -169,9 +169,11 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
     hands.rest_on(Button::Maximise).await?;
     save(&photo(&window)?, &request.out.join("maximise-hover.png"))?;
 
-    // Too low for the whole page, so it scrolls. Whether the bars look right is for the eye.
+    // The page is made too tall for the window, so that it scrolls: by itself the sign-in page fits
+    // the smallest one. Whether the bars look right is for the eye.
     let smallest = tauri::LogicalSize::new(960.0, 600.0);
     window.set_size(smallest).map_err(text)?;
+    hands.asks(MAKE_TALL).await?;
     tokio::time::sleep(SETTLE).await;
     hands.scroll().await?;
     save(&photo(&window)?, &request.out.join("scrolling.png"))?;
@@ -183,6 +185,16 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
     tokio::time::sleep(SETTLE).await;
     hands::try_window(&hands, &mut take.report.checks).await
 }
+
+/// Lies in what the page itself scrolls in, and moves nothing that is there.
+const MAKE_TALL: &str = r#"(() => {
+  const page = document.querySelector(".account-gate") ?? document.body;
+  const tall = document.createElement("div");
+  tall.dataset.smoke = "";
+  tall.style.cssText = "position:absolute;top:0;left:0;width:1px;height:160vh;pointer-events:none";
+  page.append(tall);
+  return page.scrollHeight > page.clientHeight;
+})()"#;
 
 /// Puts the app back that `control_page` hid. The shell measures its buttons on a resize.
 const SHOW_APP: &str = r#"(() => {
