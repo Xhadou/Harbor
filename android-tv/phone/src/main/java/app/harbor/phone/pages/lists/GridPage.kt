@@ -148,7 +148,7 @@ private fun HomeList(list: ListPage.Home) {
             val items = if (list.id == "new-episodes") desk.newEpisodes() else desk.continueWatching()
             PageFrame(list.title, spacing = 16.dp) {
                 if (items.isEmpty()) item("none") { Nothing("play.circle", tr("Nothing here yet."), text = tr("Nothing in progress yet. Press Play on something.")) }
-                items(items, { it.source }) { p -> ContinueCard(p, wide, Modifier.padding(horizontal = Theme.inset), menu = { emptyList() }) { desk.resume(p) } }
+                items(items, { it.source }) { p -> ContinueCard(p, wide, Modifier.padding(horizontal = Theme.inset), menu = { desk.menu(p) }) { desk.resume(p) } }
             }
         }
         else -> {

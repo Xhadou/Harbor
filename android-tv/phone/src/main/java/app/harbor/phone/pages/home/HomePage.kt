@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
+import app.harbor.core.browse.AddonCatalogue
 import app.harbor.core.home.HomeArrangement
 import app.harbor.core.home.HomeModel
 import app.harbor.core.home.ShelfRow
@@ -21,6 +22,7 @@ import app.harbor.phone.look.Nothing
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.discover.FeedPage
 import app.harbor.phone.pages.discover.LocalBrowseDesk
+import app.harbor.tv.COLLECTIONS_CATALOG
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,10 +35,12 @@ sealed class HomePart(val id: String) {
     data object Episodes : HomePart("episodes")
     data class Titles(val row: ShelfRow) : HomePart(row.id)
     data class Folders(val row: ShelfRow) : HomePart(row.id)
+    /** The best known film series. */
+    data object Series : HomePart("series")
 }
 
 /** The model has the rows in the profile's order already, without the hidden ones; the rest finds its place here. */
-fun homeParts(rows: List<ShelfRow>, hero: Boolean, going: Boolean, episodes: Boolean, look: HomeArrangement): List<HomePart> {
+fun homeParts(rows: List<ShelfRow>, hero: Boolean, going: Boolean, episodes: Boolean, look: HomeArrangement, series: Boolean = false): List<HomePart> {
     val again = listOfNotNull(
         HomePart.Again.takeIf { going && look.shows(HomeArrangement.Part.AGAIN) },
         HomePart.Episodes.takeIf { episodes && look.shows(HomeArrangement.Part.NEW_EPISODES) },
@@ -46,7 +50,10 @@ fun homeParts(rows: List<ShelfRow>, hero: Boolean, going: Boolean, episodes: Boo
         if (r.isFolders) HomePart.Folders(r).takeIf { r.folders.isNotEmpty() }
         else HomePart.Titles(r).takeIf { r.items.isNotEmpty() }
     }
-    return (if (look.continueFirst) again + top else top + again) + list
+    // The film series come after the Top 10, or first where there is none.
+    val after = list.indexOfFirst { it is HomePart.Titles && it.row.ranked && it.id !in look.numerals } + 1
+    val rest = if (series && look.shows(HomeArrangement.Part.COLLECTIONS)) list.take(after) + HomePart.Series + list.drop(after) else list
+    return (if (look.continueFirst) again + top else top + again) + rest
 }
 
 /** A child's Home is the page made for its age. */
@@ -67,7 +74,8 @@ private fun OwnHome() {
     val going = desk.continueWatching()
     val episodes = desk.newEpisodes()
     val look = model?.arrangement ?: HomeArrangement()
-    val parts = homeParts(state.content.rows, state.content.hero.isNotEmpty(), going.isNotEmpty(), episodes.isNotEmpty(), look)
+    val series = desk.browsing?.tmdb?.hasKey == true && model?.curates == true
+    val parts = homeParts(state.content.rows, state.content.hero.isNotEmpty(), going.isNotEmpty(), episodes.isNotEmpty(), look, series)
     val art = parts.firstOrNull() == HomePart.Hero
     val bare = parts.none { it is HomePart.Titles || it is HomePart.Folders }
     val page = LocalConfiguration.current.screenHeightDp.dp
@@ -93,19 +101,20 @@ private fun OwnHome() {
                 HomePart.Again -> {
                     val title = tr("Continue Watching")
                     Shelf(title, going, { it.source }, more = if (going.size > 3) ({ way.open(Page.Grid(ListPage.Home("continue-titles", title))) }) else null) { _, p ->
-                        ContinueCard(p, CardSize.continues(width), menu = { emptyList() }) { desk.resume(p) }
+                        ContinueCard(p, CardSize.continues(width), menu = { desk.menu(p) }) { desk.resume(p) }
                     }
                 }
                 HomePart.Episodes -> {
                     val title = tr("New Episodes")
                     Shelf(title, episodes, { it.source }, more = if (episodes.size > 3) ({ way.open(Page.Grid(ListPage.Home("new-episodes", title))) }) else null) { _, p ->
-                        ContinueCard(p, CardSize.continues(width), menu = { emptyList() }) { desk.resume(p) }
+                        ContinueCard(p, CardSize.continues(width), menu = { desk.menu(p) }) { desk.resume(p) }
                     }
                 }
                 is HomePart.Titles -> {
                     val r = part.row
-                    TitleShelf(r.id, r.title, r.items, note = r.addon, ranked = r.ranked, more = { way.open(Page.Grid(ListPage.Home(r.id, r.title))) })
+                    TitleShelf(r.id, r.title, r.items, note = r.addon, ranked = r.ranked, more = { way.open(allOf(r, desk.addons)) }, goesOn = { model?.more(r.id) })
                 }
+                HomePart.Series -> Sagas()
                 is HomePart.Folders -> Folders(part.row, look)
             }
         }
@@ -119,6 +128,26 @@ private fun OwnHome() {
                 } else Nothing("wifi.exclamationmark", tr("Couldn't load this page"), box, tr("Check your connection and try again."), tr("Try again"), again)
             }
         }
+    }
+}
+
+/** Where a row is in full: a collection's page, an addon's catalogue with its genres, else the row itself. */
+internal fun allOf(r: ShelfRow, addons: List<kotlinx.serialization.json.JsonObject>): Page {
+    if (r.id.startsWith("collection-")) return Page.Collection(r.id.removePrefix("collection-"))
+    val c = AddonCatalogue.of(addons).firstOrNull { it.key == r.id } ?: return Page.Grid(ListPage.Home(r.id, r.title))
+    return Page.Grid(ListPage.Catalogue(c.base, c.type, c.catalogId, c.name))
+}
+
+@Composable
+private fun Sagas() {
+    val desk = LocalBrowseDesk.current
+    val way = LocalWay.current
+    val width = CardSize.wide(LocalPageWidth.current) * 0.82f
+    Shelf(tr("Collections"), remember { COLLECTIONS_CATALOG.take(30) }, { it.id }, more = { way.open(Page.Collections) }) { _, s ->
+        val from = "series|${s.id}"
+        // Asked for once the card is there to be seen.
+        val picture by produceState<String?>(null, desk, s.id) { value = desk.sagaPicture(s.id) }
+        NameTile(s.name, picture, from, width = width) { way.open(Page.Saga(SagaRef(s.id, s.name, picture)), from) }
     }
 }
 
