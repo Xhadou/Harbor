@@ -11,19 +11,20 @@ import {
 import { isCwDismissed } from "@/lib/cw-dismiss";
 import { privateCwProfileId } from "@/lib/cw-profile";
 import { isFurther, itemIds, recordKey, sameRecord, titleKeys } from "@/lib/cw-dedupe";
+import { releaseInstant } from "@/lib/episode-release-countdown";
 
 const ANIME_ID = /^(kitsu|mal|anilist|anidb):/;
 
 export type AnimeMode = "all" | "exclude" | "only";
 
 export function isNextAired(isAnime: boolean, airDate: string | undefined): boolean {
-  const t = airDate ? Date.parse(airDate) : NaN;
+  const t = releaseInstant(airDate);
   if (isAnime) return Number.isFinite(t) && t <= Date.now();
   return !airDate || !Number.isFinite(t) || t <= Date.now();
 }
 
 function resurfaceAired(airDate: string | undefined): boolean {
-  const t = airDate ? Date.parse(airDate) : NaN;
+  const t = releaseInstant(airDate);
   return Number.isFinite(t) && t <= Date.now();
 }
 
@@ -224,7 +225,7 @@ export async function resurfaceCandidates(
         } else {
           nx = null;
         }
-        const airTime = adj.next?.airDate ? Date.parse(adj.next.airDate) : NaN;
+        const airTime = releaseInstant(adj.next?.airDate);
         const cacheTtl =
           Number.isFinite(airTime) && airTime > now
             ? Math.max(1000, Math.min(RESURFACE_TTL, airTime - now + 1000))

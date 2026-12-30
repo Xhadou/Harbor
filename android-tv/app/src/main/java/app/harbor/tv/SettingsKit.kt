@@ -84,7 +84,7 @@ fun SettingRow(title: String, detail: String = "", value: String? = null, key: S
                     .onFocusChanged { focused = it.isFocused }
                     .graphicsLayer { scaleX = lift; scaleY = lift }
                     .roundFill(fill, 14.dp)
-                    .clickable(interactionSource = null, indication = null) { onClick?.invoke() }
+                    .clickable(interactionSource = null, indication = null) { onClick() }
                 else Modifier,
             )
             .padding(horizontal = 20.dp, vertical = 13.dp),

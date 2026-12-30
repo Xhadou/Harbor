@@ -82,7 +82,7 @@ extension AppModel {
                 guard let meta = metas[item.id] else { continue }
                 if isAnime(id: meta.id, genres: meta.genres) { c.anime = true }
                 let seen = await watched(meta, place: item).episodes
-                switch rules.after(item, episodes: meta.videos, watched: seen, hidden: hides?.of(meta.id) ?? [], now: nowMs(), anime: c.anime == true) {
+                switch rules.after(item, episodes: meta.videos, watched: seen, hidden: hides?.of(meta.id) ?? [], clock: BrowseClock(), anime: c.anime == true) {
                 case .leaves: continue
                 case .stays: if item.finishedLately(now: nowMs(), point: point(item.id)) { continue }
                 case .moves(let v): if rules.advances { c.move(to: v) }
@@ -131,7 +131,7 @@ extension AppModel {
     /// Not out yet, and Settings say to wait for it.
     func mayPlay(_ item: ContinueItem) -> Bool {
         guard let airs = item.airs, !continueRules.playsUnreleased else { return true }
-        let at = isoMs(airs)
+        let at = EpisodeDates.out(airs, BrowseClock())
         return at > 0 && at <= nowMs()
     }
 
@@ -169,9 +169,9 @@ extension ContinueItem {
     }
 
     /// "in 2d 4h" until the episode is out.
-    func countdown(now: Date) -> String? {
+    func countdown(now: Date, zone: TimeZone = .current) -> String? {
         guard let airs else { return nil }
-        let at = isoMs(airs)
+        let at = EpisodeDates.out(airs, BrowseClock(zone: zone))
         guard at > 0 else { return tr("Airing soon") }
         let minutes = Int((Double(at) - now.timeIntervalSince1970 * 1000) / 60_000)
         if minutes <= 0 { return tr("Airing now") }

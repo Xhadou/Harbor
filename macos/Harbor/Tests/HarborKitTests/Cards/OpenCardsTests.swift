@@ -31,12 +31,12 @@ struct OpenCardsTests {
         let now = isoMs("2026-12-20T12:00:00.000Z")
         func v(_ day: String?) -> Video { Video(id: "x", season: 1, episode: 1, released: day.map { $0 + "T00:00:00.000Z" }) }
         let item = LibItem(id: "tt1", name: "S", type: "series", poster: nil, mtime: "2026-01-01T00:00:00.000Z", state: LibState(lastWatched: "2026-12-10T00:00:00.000Z"))
-        #expect(NewEpisodes.fresh(item, [v("2026-12-09"), v("2026-12-11"), v("2026-12-18"), v("2026-12-25"), v(nil)], now: now) == 2)
+        #expect(NewEpisodes.fresh(item, [v("2026-12-09"), v("2026-12-11"), v("2026-12-18"), v("2026-12-25"), v(nil)], now: now, zone: .gmt) == 2)
         var old = item
         old.state = nil // never played here: from when it was last touched, but never further back than 45 days
-        #expect(NewEpisodes.fresh(old, [v("2026-02-01"), v("2026-11-20")], now: now) == 1)
+        #expect(NewEpisodes.fresh(old, [v("2026-02-01"), v("2026-11-20")], now: now, zone: .gmt) == 1)
         old.type = "movie"
-        #expect(NewEpisodes.fresh(old, [v("2026-12-18")], now: now) == 0)
+        #expect(NewEpisodes.fresh(old, [v("2026-12-18")], now: now, zone: .gmt) == 0)
     }
 
     @Test func whoWatchedATitleLast() {

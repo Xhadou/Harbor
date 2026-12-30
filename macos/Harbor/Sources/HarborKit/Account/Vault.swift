@@ -71,7 +71,7 @@ public actor Vault {
     static let keys = "account:vaultkeys"
     private static let link = "account:vaultlink"
     private static let linkTtlMs = 15 * 60_000
-    private static let sections = ["vault", "sealed.library", "sealed.watching", "sealed.watched", "sealed.watchedby", "settings", "home", "anime"]
+    private static let sections = ["vault", "sealed.library", "sealed.watching", "sealed.watched", "sealed.watchedby", "settings", "home", "anime", "services"]
     /// How long a shown code stays good; a new one is asked for a little before.
     public static let codeLifetimeMs = linkTtlMs - 60_000
 
@@ -457,6 +457,15 @@ public actor Vault {
     /// How its Anime page is arranged (the `anime` section, its animeRows).
     public func anime(_ syncId: String) -> JSON.Object? { docs["\(syncId):anime"]?.object }
 
+    /// The streaming services the profile ticked (the `services` section, the `streaming` field of its settings).
+    public func services(_ syncId: String) -> JSON.Object? { docs["\(syncId):services"]?.object }
+
+    /// `doc` with those beside the settings: the primary's until the profile has ticked its own.
+    public func withServices(_ syncId: String, primary: String?, _ doc: JSON.Object) -> JSON.Object {
+        guard let ticked = services(syncId) ?? primary.flatMap(services) else { return doc }
+        return doc.setting([("streaming", .object(ticked))])
+    }
+
     /// A sealed setting of the profile, such as its TMDB key (vault-section.ts).
     public func sealedSetting(_ syncId: String, _ field: String) -> String? {
         open(syncId, "vault")?["settings"]?.object?[field]?.content
@@ -537,6 +546,11 @@ public actor Vault {
 
     public func writeAnime(_ syncId: String, change: @Sendable (JSON.Object) -> JSON.Object) async throws -> Bool {
         try await writePlain("\(syncId):anime", { JSON.Object() }, change)
+    }
+
+    /// Which streaming services the profile ticked; what isn't known among them stays.
+    public func writeServices(_ syncId: String, _ ticked: JSON.Object) async throws -> Bool {
+        try await writePlain("\(syncId):services", { JSON.Object() }) { $0.merging(ticked) }
     }
 
     func writePlain(_ key: String, _ seed: () -> JSON.Object, _ change: (JSON.Object) -> JSON.Object) async throws -> Bool {

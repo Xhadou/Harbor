@@ -143,3 +143,4 @@ src/assets/licenses/mac-app.txt
 
 # Written by scripts/windows-third-party.py from what the installer ships
 src/assets/licenses/windows-app.txt
+.kotlin/

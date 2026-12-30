@@ -35,6 +35,8 @@ final class SourceDesk {
     private(set) var awaited: String?
     /// What may start by itself, best first, once it is time to.
     private(set) var order: [ScoredStream] = []
+    /// `order` is in place of the source of last time, whose addon hasn't answered.
+    private(set) var standsIn = false
     /// It took too long to start anything by itself: the list is the viewer's, and goes on growing.
     private(set) var gaveUp = false
     private(set) var done = false
@@ -55,7 +57,8 @@ final class SourceDesk {
     func leaveToViewer() {
         guard !gaveUp else { return }
         withAnimation(Motion.quick) { gaveUp = true; awaited = nil }
-        look?()
+        // Every addon has answered and only the services are waited for: what there is shows at once.
+        if let look { look() } else if !done { Task { await rank() } }
     }
 
     /// Runs until every addon has answered. `partial`: whether the list is drawn on the way there.
@@ -64,7 +67,7 @@ final class SourceDesk {
     func run(_ request: SourcesRequest, model: AppModel, partial: Bool, balanced: Bool = false, again: Bool = false, auto: AutoPick? = nil,
              host: @escaping @MainActor () -> RoomSource? = { nil }) async {
         self.request = request; self.model = model
-        streams = [:]; failures = []; order = []; askedIds = []; pending = []; awaited = nil; held = nil
+        streams = [:]; failures = []; order = []; askedIds = []; pending = []; awaited = nil; held = nil; standsIn = false
         done = false; gaveUp = false
         // Whoever saves a file picks it by eye, or wants a whole season's: nothing is held back.
         let saving = request.download || !request.season.isEmpty
@@ -95,11 +98,23 @@ final class SourceDesk {
             if await listen(search.answers, desk: desk, began: began, partial: partial, auto: auto, host: host) { return }
         } else { streams[0] = own }
         guard !Task.isCancelled else { return }
-        let held = await libraries.value
-        services.library = desk.slugs.flatMap { DebridLibrary.streams(held.entries[$0] ?? [], for: wanted) }
-        services.holdings = await desk.holdings(of: services.library + self.all, held)
-        center.note(held.troubles, of: desk)
+        let mine = Task {
+            let held = await libraries.value, library = desk.slugs.flatMap { DebridLibrary.streams(held.entries[$0] ?? [], for: wanted) }
+            return (held, library, await desk.holdings(of: library + self.all, held))
+        }
+        defer { mine.cancel() }
+        if let auto, !gaveUp, !desk.slugs.isEmpty {
+            let (choice, list) = await candidates(await ranked(), auto, host())
+            if let rest = AutoSettle().restForServices(choice, list), model.starting(list, host: host()) != nil, await mine.value(within: rest) == nil {
+                if !Task.isCancelled, !gaveUp { order = list }
+                return
+            }
+        }
+        let (held, library, holdings) = await mine.value
         guard !Task.isCancelled else { return }
+        services.library = library
+        services.holdings = holdings
+        center.note(held.troubles, of: desk)
         if own.isEmpty { mind.shelf.put(.init(streams: streams, services: services, failures: failures, asked: askedIds), for: video, terms) }
         await finish(auto, host)
     }
@@ -108,14 +123,18 @@ final class SourceDesk {
         await rank()
         guard !Task.isCancelled else { return }
         awaited = nil
-        if let auto, !gaveUp { order = candidates(found, auto, host()).list }
+        if let auto, !gaveUp { order = await candidates(found, auto, host()).list }
+        guard !Task.isCancelled else { return }
         done = true
     }
 
-    private func candidates(_ found: FoundSources, _ auto: AutoPick, _ host: RoomSource?) -> (choice: AutoChoice, list: [ScoredStream]) {
+    /// Weighed beside the main thread: thousands of sources are, with every addon that answers.
+    private func candidates(_ found: FoundSources, _ auto: AutoPick, _ host: RoomSource?) async -> (choice: AutoChoice, list: [ScoredStream]) {
         guard let model, let request, let brief else { return (AutoChoice(), []) }
         let choice = model.choice(request, auto, model.asked(brief).facts, names: brief.names, host: host)
-        return (choice, choice.candidates(found.playable, raw: found.unfiltered.filter { !$0.parsed.stream.opensPage }))
+        return (choice, await Task.detached(priority: .userInitiated) {
+            choice.candidates(found.playable, raw: found.unfiltered.filter { !$0.parsed.stream.opensPage })
+        }.value)
     }
 
     private enum Event { case answer(AddonAnswer), look }
@@ -124,15 +143,15 @@ final class SourceDesk {
     private func listen(_ answers: AsyncStream<AddonAnswer>, desk: DebridDesk, began: ContinuousClock.Instant, partial: Bool, auto: AutoPick?, host: @MainActor () -> RoomSource?) async -> Bool {
         let (events, out) = AsyncStream<Event>.makeStream()
         let feed = Task { for await a in answers { out.yield(.answer(a)) }; out.finish() }
-        var drawn = ContinuousClock.now - .seconds(1), late: Task<Void, Never>?
-        var auto = auto, answered: [String] = [], first: ContinuousClock.Instant?, looked = 0, wake: Task<Void, Never>?, patience = began
+        var drawn = ContinuousClock.now - .seconds(1), late: Task<Void, Never>?, checked: Task<Void, Never>?
+        var auto = auto, answered: [String] = [], first: ContinuousClock.Instant?, looked = 0, slow = false, wake: Task<Void, Never>?, patience = began
         func look(in seconds: Double) {
             wake?.cancel()
             wake = Task { try? await Task.sleep(for: .seconds(seconds)); if !Task.isCancelled { out.yield(.look) } }
         }
         let limit = auto.map { _ in Task { while !Task.isCancelled { try? await Task.sleep(for: .seconds(AutoSettle.most)); out.yield(.look) } } }
         self.look = { out.yield(.look) }
-        defer { feed.cancel(); late?.cancel(); wake?.cancel(); limit?.cancel(); self.look = nil }
+        defer { feed.cancel(); late?.cancel(); checked?.cancel(); wake?.cancel(); limit?.cancel(); self.look = nil }
         // Whether one of them is waited for is known before any has answered.
         if auto?.last == true || auto?.season == true { out.yield(.look) }
 
@@ -150,21 +169,35 @@ final class SourceDesk {
             }
             if let wish = auto {
                 // The last answer: everything is weighed together then.
-                guard answered.count < askedIds.count else { continue }
+                guard answered.count < askedIds.count else {
+                    if awaited != nil { withAnimation(Motion.quick) { awaited = nil } }
+                    continue
+                }
                 let since = first.map { $0.duration(to: .now).seconds }
                 if let since, !services.slugs.isEmpty {
                     let torrents = all.count { TorrentSource($0) != nil }
                     if since < AutoSettle.least { look(in: AutoSettle.least - since) } else if torrents != looked {
                         looked = torrents
-                        services.holdings = await desk.holdings(of: all, held ?? .init())
+                        checked?.cancel()
+                        let ask = Task { [all, held] in await desk.holdings(of: all, held ?? .init()) }
+                        // A service that takes long says it later, and holds nothing up but once.
+                        if let now = await ask.value(within: slow ? 0 : 2) { services.holdings = now } else {
+                            slow = true
+                            checked = Task { let h = await ask.value; if !Task.isCancelled { services.holdings = h; out.yield(.look) } }
+                        }
                         if Task.isCancelled { return false }
                     }
                 }
-                let now = await ranked(), (choice, list) = candidates(now, wish, host()), settle = AutoSettle()
+                let now = await ranked(), (choice, list) = await candidates(now, wish, host()), settle = AutoSettle()
                 if Task.isCancelled { return false }
+                if gaveUp { out.yield(.look); continue }
                 let at = AutoSettle.Now(sinceStart: began.duration(to: .now).seconds, sinceFirst: first.map { $0.duration(to: .now).seconds }, asked: askedIds, answered: answered, resumes: wish.last)
                 let (go, again) = settle.ready(at, choice, list)
-                if go, model?.starting(list, host: host()) != nil { order = list; return true }
+                if go, model?.starting(list, host: host()) != nil {
+                    order = list
+                    standsIn = settle.lacksLast(at, choice, list)
+                    return true
+                }
                 let waits = settle.awaitsLast(at, choice, list)
                 if waits { patience = .now }
                 let name = waits ? choice.last?.addonId.flatMap { id in model?.addon(like: id)?.name } : nil
@@ -211,6 +244,18 @@ final class SourceDesk {
         return await Task.detached(priority: .userInitiated) {
             RankedSources.found(all, for: asked, choices: choice, torrents: torrents, services: services, mode: mode, clock: clock)
         }.value
+    }
+}
+
+private extension Task where Failure == Never {
+    /// Nil once it takes longer than that; it goes on all the same.
+    func value(within seconds: Double) async -> Success? {
+        let (first, out) = AsyncStream<Success?>.makeStream()
+        let work = Task<Void, Never> { out.yield(await value); out.finish() }
+        let limit = Task<Void, Never> { try? await Task<Never, Never>.sleep(for: .seconds(seconds)); out.yield(nil); out.finish() }
+        defer { work.cancel(); limit.cancel() }
+        for await v in first { return v }
+        return nil
     }
 }
 

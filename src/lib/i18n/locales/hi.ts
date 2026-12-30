@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./hi/settings-refinements";
 import watching from "./hi/watching";
+import genreRails from "./hi/genre-rails";
 import catalogSymbols from "./hi/catalog-symbols";
 import catalogAC from "./hi/catalog-a-c";
 import catalogDF from "./hi/catalog-d-f";
@@ -85,6 +86,7 @@ const hi: Record<string, string> = {
   ...liveWeb,
   ...newStrings,
   ...watching,
+  ...genreRails,
 };
 
 export default hi;

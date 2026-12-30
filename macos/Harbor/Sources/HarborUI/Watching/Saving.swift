@@ -151,9 +151,21 @@ extension AppModel {
         let ids = names(title.id) + (imdb.map { [$0] } ?? [])
         if let p = watching.left(ids, title.isMovie ? nil : seasonEpisode(title.id, videoId)), p.ms > 5_000, !positionFinished(timeOffset: p.ms, duration: p.duration, point: point(title.id)) { return p.ms }
         // Left there on a tracker.
-        guard let item = home.continueWatching.first(where: { ids.contains($0.title.id) && $0.title.isMovie == title.isMovie && $0.videoId == videoId && $0.from != nil }), item.offsetMs > 5_000,
+        guard let item = trackerPlace(ids, title, videoId: videoId), item.offsetMs > 5_000,
               !positionFinished(timeOffset: item.offsetMs, duration: item.durationMs, point: point(title.id)) else { return nil }
         return item.offsetMs
+    }
+
+    private func trackerPlace(_ ids: [String], _ title: TitleRef, videoId: String) -> ContinueItem? {
+        home.continueWatching.first { ids.contains($0.title.id) && $0.title.isMovie == title.isMovie && $0.videoId == videoId && $0.from != nil }
+    }
+
+    /// Trakt and Simkl know a place only as a part of the video, and `ms` is that part of a length that was guessed
+    /// (`TrackerPlaces`): the part itself, so that playback begins there. Nil where the time is known.
+    func guessedShare(_ r: PlaybackRequest, at ms: Int) -> Double? {
+        guard let item = trackerPlace(names(r.title.id) + (r.meta?.imdbId.map { [$0] } ?? []), r.title, videoId: r.videoId), item.from.flatMap(Tracker.init) != nil,
+              item.offsetMs == ms, item.durationMs > 0 else { return nil }
+        return item.progress
     }
 
     // MARK: Marks

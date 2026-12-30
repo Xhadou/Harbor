@@ -2,16 +2,18 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { PickCard } from "@/components/pick-card";
 import { Row, usePosterRow } from "@/components/row";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, useUiLanguage } from "@/lib/i18n";
 import { useClaimSeenIds, useDedupOnSeenIds } from "@/lib/feed/seen-ids";
 import { tmdbDiscover } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import type { MetaFilter } from "@/lib/view";
+import { genreRailTitle } from "./rail-title";
 import type { StandardRail } from "./rails-config";
 import { MAX_PAGES, MIN_INITIAL_FILL, SpotlightGateContext } from "./spotlight-gate";
 
 export function RailSection({ filter, rail }: { filter: MetaFilter; rail: StandardRail }) {
   const t = useT();
+  const lang = useUiLanguage();
   const posterRow = usePosterRow();
   const { settings } = useSettings();
   const gate = useContext(SpotlightGateContext);
@@ -104,9 +106,11 @@ export function RailSection({ filter, rail }: { filter: MetaFilter; rail: Standa
   const visible = items ? uniqueById(items) : null;
   if (visible && visible.length === 0) return null;
 
+  const heading =
+    filter.kind === "genre" ? genreRailTitle(rail, filter.name, t, lang) : t(rail.title);
   const title = (
     <span className="flex flex-col">
-      <span className="text-[20px] font-medium tracking-tight text-ink">{t(rail.title)}</span>
+      <span className="text-[20px] font-medium tracking-tight text-ink">{heading}</span>
       <span className="text-[12px] font-medium uppercase tracking-[0.18em] text-ink-subtle">
         {t(rail.kicker)}
       </span>

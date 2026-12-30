@@ -3,41 +3,49 @@ import Testing
 @testable import HarborKit
 
 struct ContinueNextTests {
-    private let now = isoMs("2026-12-20T12:00:00.000Z")
+    private func clock(_ zone: String = "UTC", _ at: Int = isoMs("2026-12-20T12:00:00.000Z")) -> BrowseClock { BrowseClock(now: { at }, zone: TimeZone(identifier: zone)!) }
     private func video(_ s: Int, _ e: Int, _ day: String? = "2026-01-01") -> Video { Video(id: "tt1:\(s):\(e)", season: s, episode: e, released: day.map { "\($0)T00:00:00.000Z" }) }
     private func at(_ s: Int, _ e: Int) -> LibItem { LibItem(id: "tt1", name: "Show", type: "series", state: LibState(timeOffset: 99, duration: 100, videoId: "tt1:\(s):\(e)", season: s, episode: e)) }
     private func rules(_ s: JSON.Object = [:]) -> ContinueRules { ContinueRules(settings: s, apart: false) }
 
     @Test func theCardMovesOnToTheNextEpisodeNotWatchedOrHidden() {
         let list = [video(1, 1), video(1, 2), video(1, 3), video(1, 4)]
-        #expect(rules().after(at(1, 1), episodes: list, watched: ["1:1"], now: now, anime: false) == .moves(list[1]))
-        #expect(rules().after(at(1, 1), episodes: list, watched: ["1:1", "1:2"], hidden: ["1:3"], now: now, anime: false) == .moves(list[3]))
+        #expect(rules().after(at(1, 1), episodes: list, watched: ["1:1"], clock: clock(), anime: false) == .moves(list[1]))
+        #expect(rules().after(at(1, 1), episodes: list, watched: ["1:1", "1:2"], hidden: ["1:3"], clock: clock(), anime: false) == .moves(list[3]))
     }
 
     @Test func stremiosZerosDontLookForTheNextAmongTheSpecials() throws {
         let item = try #require(LibItem(json: try JSON(parsing: #"{"_id":"tt1","type":"series","state":{"timeOffset":99,"duration":100,"video_id":"tt1:1:1","season":0,"episode":0}}"#)))
         let list = [video(0, 1), video(0, 2), video(1, 1), video(1, 2)]
-        #expect(rules().after(item, episodes: list, watched: ["1:1"], now: now, anime: false) == .moves(list[3]))
+        #expect(rules().after(item, episodes: list, watched: ["1:1"], clock: clock(), anime: false) == .moves(list[3]))
     }
 
     @Test func caughtUpItLeavesOrCountsDown() {
         let list = [video(1, 1), video(1, 2, "2026-12-25")]
-        #expect(rules().after(at(1, 1), episodes: list, watched: ["1:1"], now: now, anime: false) == .leaves)
-        #expect(rules(["animeCwEnd": "timer"]).after(at(1, 1), episodes: list, watched: ["1:1"], now: now, anime: false) == .waits(list[1]))
-        #expect(rules(["cwHideCaughtUp": false]).after(at(1, 1), episodes: list, watched: ["1:1"], now: now, anime: false) == .stays)
-        #expect(rules().after(at(1, 2), episodes: list, watched: ["1:1", "1:2"], now: now, anime: false) == .leaves)
-        #expect(rules(["animeCwEnd": "timer", "cwHideCaughtUp": false]).after(at(1, 2), episodes: list, watched: ["1:1", "1:2"], now: now, anime: false) == .waits(nil))
+        #expect(rules().after(at(1, 1), episodes: list, watched: ["1:1"], clock: clock(), anime: false) == .leaves)
+        #expect(rules(["animeCwEnd": "timer"]).after(at(1, 1), episodes: list, watched: ["1:1"], clock: clock(), anime: false) == .waits(list[1]))
+        #expect(rules(["cwHideCaughtUp": false]).after(at(1, 1), episodes: list, watched: ["1:1"], clock: clock(), anime: false) == .stays)
+        #expect(rules().after(at(1, 2), episodes: list, watched: ["1:1", "1:2"], clock: clock(), anime: false) == .leaves)
+        #expect(rules(["animeCwEnd": "timer", "cwHideCaughtUp": false]).after(at(1, 2), episodes: list, watched: ["1:1", "1:2"], clock: clock(), anime: false) == .waits(nil))
+    }
+
+    @Test func aDateAloneIsTheDayHere() {
+        // 25 December begins in New York at five in the morning UTC, and in Tokyo at three the afternoon before.
+        let list = [video(1, 1), video(1, 2, "2026-12-25")]
+        func next(_ now: String, _ zone: String) -> AfterEpisode { rules().after(at(1, 1), episodes: list, watched: ["1:1"], clock: clock(zone, isoMs(now)), anime: false) }
+        #expect(next("2026-12-25T04:59:00.000Z", "America/New_York") == .leaves && next("2026-12-25T05:00:00.000Z", "America/New_York") == .moves(list[1]))
+        #expect(next("2026-12-24T14:59:00.000Z", "Asia/Tokyo") == .leaves && next("2026-12-24T15:00:00.000Z", "Asia/Tokyo") == .moves(list[1]))
     }
 
     @Test func aSeasonWithoutADateIsNoNextEpisode() {
         let list = [video(1, 1), video(2, 1, nil)]
-        #expect(rules(["animeCwEnd": "timer"]).after(at(1, 1), episodes: list, watched: ["1:1"], now: now, anime: false) == .leaves)
+        #expect(rules(["animeCwEnd": "timer"]).after(at(1, 1), episodes: list, watched: ["1:1"], clock: clock(), anime: false) == .leaves)
     }
 
     @Test func anAnimeEpisodeWithoutADateIsOutWhereALaterOneIs() {
         let list = [video(1, 1), video(1, 2, nil), video(1, 3)]
-        #expect(rules().after(at(1, 1), episodes: list, watched: ["1:1"], now: now, anime: true) == .moves(list[1]))
-        #expect(rules().after(at(1, 1), episodes: [list[0], list[1]], watched: ["1:1"], now: now, anime: true) == .leaves)
+        #expect(rules().after(at(1, 1), episodes: list, watched: ["1:1"], clock: clock(), anime: true) == .moves(list[1]))
+        #expect(rules().after(at(1, 1), episodes: [list[0], list[1]], watched: ["1:1"], clock: clock(), anime: true) == .leaves)
     }
 
     @Test func nothingSharedFeedsAPrivateRow() {

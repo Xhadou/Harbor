@@ -280,9 +280,10 @@ extension AppModel {
     /// The profile's settings with this Mac's beside them, and what hasn't been sent yet over both.
     func readSettings(_ syncId: String) async -> JSON.Object {
         // Without a document of its own a profile uses the primary's, which its first change starts from.
+        let main = profiles.first(where: \.isPrimary)?.syncId
         var doc = await profileSettings.read(syncId)
-        if doc == nil, let main = profiles.first(where: \.isPrimary)?.syncId, main != syncId { doc = await profileSettings.read(main) }
-        var stored = effectiveSettings(profile: doc, device: device.document(deviceSettingsOwner(profiles, of: syncId)))
+        if doc == nil, let main, main != syncId { doc = await profileSettings.read(main) }
+        var stored = await vault.withServices(syncId, primary: main, effectiveSettings(profile: doc, device: device.document(deviceSettingsOwner(profiles, of: syncId))))
         // The one sealed field the screens read as a setting: where the profile's watch parties meet.
         stored["togetherRelayUrl"] = await vault.sealedSetting(syncId, "togetherRelayUrl").map(JSON.string)
         return center.waitingFor == syncId ? applied(stored, center.waiting) : stored

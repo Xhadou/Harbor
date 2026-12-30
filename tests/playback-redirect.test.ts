@@ -109,6 +109,7 @@ function pickerHarness(
     "@/lib/dead-streams": { markStreamDead() {}, recordStubEvent() {} },
     "@/lib/torrent/stremio-stream": { engineP2pEligible: () => false },
     "@/lib/streams/cached": { hasUncachedMarker: () => false },
+    "@/lib/streams/web-page": { opensPage: () => false },
     "@/lib/streams/preflight": {
       preflightCheck: () => {
         throw new Error("unexpected preflight");

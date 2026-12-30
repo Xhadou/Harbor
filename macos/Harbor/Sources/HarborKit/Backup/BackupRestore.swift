@@ -183,7 +183,7 @@ func putBack(_ next: inout JSON.Object, _ name: String, set: Bool, _ entries: [(
 }
 
 extension Vault {
-    /// The sealed documents and settings of a profile, for a back-up. The arranged ones are asked for: this app keeps only Home's.
+    /// The sealed documents and settings of a profile, for a back-up. The arranged ones are asked for: this app doesn't keep them all.
     public func parts(_ syncId: String) async -> (sealed: JSON.Object, arranged: JSON.Object, library: JSON?, watching: JSON?, watched: JSON?) {
         var arranged = JSON.Object()
         let state = (try? await sync.state()) ?? []

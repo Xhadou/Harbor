@@ -12,9 +12,7 @@ import {
 } from "./github-release-format";
 
 const LINE: ReleaseLine = isWindowsDesktop() ? "windows" : "mac";
-// The list also holds the Mac's and the TV's releases, which come out more often than Windows's.
-const PER_PAGE = LINE === "windows" ? 100 : 30;
-const API_URL = `https://api.github.com/repos/Xhadou/Harbor/releases?per_page=${PER_PAGE}`;
+const API_URL = "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=100";
 const CACHE_KEY = "harbor.github.releases.v1";
 const FRESH_MS = 30 * 60 * 1000;
 

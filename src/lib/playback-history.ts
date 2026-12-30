@@ -471,10 +471,11 @@ export function playbackHistoryRawKeys(): string[] {
 
 export function savePlayback(
   metaId: string,
-  entry: Omit<PlaybackEntry, "savedAt">,
+  { standsIn, ...entry }: Omit<PlaybackEntry, "savedAt"> & { standsIn?: boolean },
   season?: number,
   episode?: number,
 ): void {
+  const kept = standsIn ? readLastSeriesPlayback(metaId) : null;
   const all = readAll();
   const key = entryKey(metaId, season, episode);
   const prev = all[key];
@@ -496,7 +497,10 @@ export function savePlayback(
           savedAt: Date.now(),
         };
   writeAll(all);
-  if (usableOnlineSource(metaId, entry)) saveOnlineSource(metaId, all[key]);
+  // The addon of the show's own source was only late, and is asked for the next episode as before.
+  if (standsIn) {
+    if (kept) saveOnlineSource(metaId, kept);
+  } else if (usableOnlineSource(metaId, entry)) saveOnlineSource(metaId, all[key]);
 }
 
 export function recordActualPlayback(playback: ActualPlayback): boolean {

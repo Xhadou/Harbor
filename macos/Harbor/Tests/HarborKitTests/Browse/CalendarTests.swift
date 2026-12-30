@@ -150,6 +150,19 @@ struct LibraryCalendarTests {
         #expect(out[0].title.poster == "https://image.tmdb.org/t/p/w342/b.jpg")
     }
 
+    /// A day alone comes as midnight in Greenwich, and is that day everywhere.
+    @Test(arguments: ["America/New_York", "Asia/Tokyo"])
+    func anEpisodesDayIsTheSameWestOfGreenwichAsOnItsPage(zone: String) async throws {
+        let http = web { a in
+            guard a.path == "/meta/series/tt100.json" else { return nil }
+            return ["meta": ["id": "tt100", "name": "Series", "videos": [["season": 1, "episode": 1, "released": "2026-12-27T00:00:00.000Z"], ["season": 1, "episode": 2, "released": "2026-12-28T02:30:00.000Z"]]]]
+        }
+        let out = try await ask(http, library([LibItem(id: "tt100", type: "series")]), key: nil, clock: clock(zone: zone))
+        // One with its time of day falls on its day here.
+        #expect(out.map(\.date) == ["2026-12-27", zone == "Asia/Tokyo" ? "2026-12-28" : "2026-12-27"])
+        #expect(out.map { $0.at == nil } == [true, false])
+    }
+
     @Test func showsAndFilmsFromCinemetaWithoutAKey() async throws {
         let http = web { a in
             switch (a.host, a.path) {

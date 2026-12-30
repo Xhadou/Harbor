@@ -121,6 +121,8 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     /// Started by itself: a source that doesn't come up gives way to the next of `others`.
     public var auto = false
     public var others: [ScoredStream] = []
+    /// Started in place of the source the show is watched from, whose addon hadn't answered yet.
+    var standsIn = false
     /// The id a watch party knows the title by, where it isn't the title's own.
     var roomId: String?
     /// The subtitle settled before it began; nil where the player is to choose.

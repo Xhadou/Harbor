@@ -31,6 +31,7 @@ public struct Addon: Hashable, Sendable {
         }
     }
 
+    /// Its address without the manifest; what follows a "?" stays (`addonBase`), so a path is put to it with `addonURL`.
     public let base: String
     public let name: String
     let resources: [Resource]
@@ -132,7 +133,7 @@ public enum Stremio {
         }
         let catalogs = try (m["catalogs"]?.list() ?? []).compactMap { c in try? readCatalog(c) }
         return Addon(
-            base: url.removeSuffix("/manifest.json"),
+            base: addonBase(url),
             name: try m["name"]?.primitiveContentOrNull() ?? "Addon",
             resources: resources,
             catalogs: catalogs,

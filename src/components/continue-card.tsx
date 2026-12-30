@@ -85,6 +85,7 @@ import { localCwEntry } from "@/lib/local-cw";
 import { isManualWatchedDismissed } from "@/lib/manual-watched";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
 import { registerDockCard } from "@/lib/dock-menu";
+import { releaseInstant } from "@/lib/episode-release-countdown";
 
 // Bleach: Thousand-Year Blood War is split across four cours that carry their
 // own arc name appended to the title (e.g. "... - The Separation"). Keep the
@@ -176,7 +177,7 @@ export const ContinueCard = memo(function ContinueCard({
     : undefined;
   const [now, setNow] = useState(Date.now());
   const [epAirDate, setEpAirDate] = useState<string | null>(null);
-  const isUnairedDate = epAirDate ? Date.parse(epAirDate) > now : false;
+  const isUnairedDate = releaseInstant(epAirDate) > now;
   const isWaiting = waitingForAir || (isUnairedDate && (settings.animeCwEnd === "timer" || upNext));
   // The countdown stays even when the user allows playback; it just stops blocking the controls.
   const playbackBlocked = isWaiting && !settings.cwPlayUnreleased;
@@ -191,7 +192,7 @@ export const ContinueCard = memo(function ContinueCard({
     if (!effectiveAirDate) {
       return isWaiting ? t("Airing soon") : "";
     }
-    const diff = Date.parse(effectiveAirDate) - now;
+    const diff = releaseInstant(effectiveAirDate) - now;
     if (diff <= 0) return t("Airing now");
     const days = Math.floor(diff / 86400000);
     const hours = Math.floor((diff % 86400000) / 3600000);

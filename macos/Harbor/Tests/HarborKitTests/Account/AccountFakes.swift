@@ -34,6 +34,21 @@ final class FakeService: SyncDocs {
     }
 }
 
+/// `FakeService` where the answer to the first write is lost on its way; what was written is there, or never came through.
+final class LosesTheAnswer: SyncDocs {
+    let inner: FakeService
+    private let lands: Bool, left: Mutex<Int>, before: @Sendable (JSON?) -> Void
+    init(_ inner: FakeService, lands: Bool = true, times: Int = 1, before: @escaping @Sendable (JSON?) -> Void = { _ in }) { self.inner = inner; self.lands = lands; left = Mutex(times); self.before = before }
+    func state() async throws -> [JSON] { try await inner.state() }
+    func push(_ key: String, baseRev: Int, value: JSON?) async throws -> JSON.Object? {
+        before(value)
+        let lost = left.withLock { n in defer { n -= 1 }; return n > 0 }
+        if !lost { return try await inner.push(key, baseRev: baseRev, value: value) }
+        if lands { _ = try await inner.push(key, baseRev: baseRev, value: value) }
+        throw HarborError(status: 0, code: "network", message: "x")
+    }
+}
+
 /// Canned answers by request; every request is kept to look at.
 final class StubHTTP: HTTPClient {
     private let sent_ = Mutex<[HTTPRequest]>([])

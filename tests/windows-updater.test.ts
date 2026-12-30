@@ -169,7 +169,7 @@ test("the Mac never lists a Windows release or the Windows feed", async () => {
     ["1.1.0", "1.0.54"],
   );
   assert.ok(list.every((entry) => versions.installerUrl(entry)?.endsWith(".dmg")));
-  assert.match(urls[0], /per_page=30$/);
+  assert.match(urls[0], /per_page=100$/);
 });
 
 test("release notes come from this computer's release when both share a number", async () => {

@@ -171,7 +171,7 @@ fun CollectionScreen(model: AppModel, s: Screen.Collection) {
             if (!c?.parts.isNullOrEmpty()) {
                 Spacer(Modifier.height(10.dp))
                 Stop(page, top = true) {
-                    val start = c!!.parts.indexOfFirst { it.id == model.collectionReturn[s.id] }
+                    val start = c.parts.indexOfFirst { it.id == model.collectionReturn[s.id] }
                     TitleRow("Films", startIndex = start) {
                         items(c.parts, key = { it.id }) { m ->
                             val me = requesters.getOrPut(m.id) { FocusRequester() }

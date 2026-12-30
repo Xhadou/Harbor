@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ru/settings-refinements";
 import watching from "./ru/watching";
+import genreRails from "./ru/genre-rails";
 import gap from "./ru/gap";
 import updateChannel from "./ru/update-channel";
 import coverage from "./ru/coverage";
@@ -149,6 +150,7 @@ const ru: Record<string, string> = {
   ...windowsWords,
   ...liveWeb,
   ...watching,
+  ...genreRails,
 };
 
 export default ru;

@@ -1,4 +1,5 @@
 import type { PlayEpisode } from "@/lib/view";
+import { releaseInstant } from "@/lib/episode-release-countdown";
 
 type EpisodePoint = Pick<PlayEpisode, "season" | "episode">;
 
@@ -35,7 +36,7 @@ export function selectQueueEpisode({
 
   for (let index = startIndex; index < ordered.length; index++) {
     const episode = ordered[index];
-    const airedAt = episode.airDate ? Date.parse(episode.airDate) : NaN;
+    const airedAt = releaseInstant(episode.airDate);
 
     if (Number.isFinite(airedAt) && airedAt > now) continue;
     if (isWatched(episode.season, episode.episode)) continue;

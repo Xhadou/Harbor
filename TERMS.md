@@ -1,7 +1,7 @@
 # Terms of Use
 
-Effective 26 December 2026. These terms cover **Harbor** for the Mac (the Swift and the React edition), the iPhone, Windows and
-Android TV, the apps published at <https://github.com/Xhadou/Harbor>, and the Harbor account that goes with them. By creating a Harbor
+Effective 30 December 2026. These terms cover **Harbor** for the Mac, the iPhone, Android
+phones, Windows and Android TV, the apps published at <https://github.com/Xhadou/Harbor>, and the Harbor account that goes with them. By creating a Harbor
 account or using the apps, you agree to them. If you don't agree, don't use Harbor.
 
 "We" is the individual developer behind that page. The apps are
@@ -84,8 +84,8 @@ Nothing here takes away rights that the law says can't be taken away.
 
 Harbor's own code is published under the licence in [LICENSE](LICENSE). Parts of the apps come under
 their own licences, listed in the app and the repository. The Mac and Windows apps are each, as a whole,
-distributed under the GNU GPL, version 3 or later, and the iPhone app includes software under the GNU
-LGPL, version 3 or later. Where these terms and one of those licences disagree about the
+distributed under the GNU GPL, version 3 or later, the Android TV and Android phone apps under the GNU GPL,
+version 3, and the iPhone app includes software under the GNU LGPL, version 3 or later. Where these terms and one of those licences disagree about the
 software, the licence wins: nothing here limits what it lets you do.
 
 ## Changes

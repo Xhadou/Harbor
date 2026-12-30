@@ -315,7 +315,7 @@ import Testing
         func video(_ e: Int, _ released: String?) -> Video { Video(id: "tt7:1:\(e)", season: 1, episode: e, released: released) }
         // The day it was chosen counts where only a day is known; an hour before it doesn't.
         let all = [video(4, "1970-02-01"), video(3, "1970-01-11"), video(1, "1970-01-10"), video(2, "1970-01-11T00:00:00.000Z"), video(5, nil), Video(id: "s", season: 0, episode: 1, released: "1970-01-12"), video(3, "1970-01-11")]
-        let new = WatchQueue.new(all, since: 10 * day + 500, now: 20 * day)
+        let new = WatchQueue.new(all, since: 10 * day + 500, now: 20 * day, zone: .gmt)
         #expect(new.map(\.episode) == [3])
         q.bring([(video(3, nil), false), (video(6, nil), true)], of: "tmdb:tv:7", now: 20 * day)
         #expect(q.items.map(\.id) == ["tt7:1:3"] && q.items[0].name == "Show" && !q.state.shows[0].due(20 * day + 60_000))

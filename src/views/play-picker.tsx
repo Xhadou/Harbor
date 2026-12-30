@@ -92,7 +92,7 @@ import { isHarborDesktop } from "@/lib/platform";
 import { useActiveKid } from "@/lib/profiles";
 import { expandOriginalAudioLang } from "@/lib/player/audio-language";
 import { useAutoCandidates } from "./play-picker/use-auto-candidates";
-import { useAutoFire } from "./play-picker/use-auto-fire";
+import { useAutoFire, usePreferredSourceWait } from "./play-picker/use-auto-fire";
 import { useRoomInvite } from "./play-picker/use-room-invite";
 import { useAddons } from "./play-picker/use-addons";
 import { useAnimeAltTitles } from "./play-picker/use-anime-alt-titles";
@@ -572,13 +572,6 @@ export function PlayPicker({
     !isDownload &&
     !roomGuestPick &&
     !filteredPicker?.noneCached;
-  useEffect(() => {
-    if (!autoActive) return;
-    if (preferredSourceAddonPending(preferredSourceEntry, false, pipelineDone, addonQuorum)) return;
-    const t = window.setTimeout(() => setAutoCancelled(true), 45_000);
-    return () => window.clearTimeout(t);
-  }, [autoActive, preferredSourceEntry, pipelineDone, addonQuorum]);
-
   const setMainRef = useCallback(
     (node: HTMLElement | null) => {
       mainRef.current = node;
@@ -772,6 +765,7 @@ export function PlayPicker({
     continuation,
     debrids,
     isCached,
+    isKid: kidProfile !== null,
     seasonLock,
     p2pAutoConsent,
     streamMode: settings.streamMode,
@@ -815,6 +809,12 @@ export function PlayPicker({
 
   const rememberedInstant =
     !!previousMatch && (isCached(previousMatch) || !!previousMatch.url || p2pAutoConsent);
+  const waitingForRemembered = usePreferredSourceWait({
+    pending: rememberedAddonPending,
+    canStart: rememberedInstant,
+    locked: false,
+    firstResultAt,
+  });
   const rememberedFiredRef = useRef(false);
   const rememberedHandledFirst =
     !autoCancelled &&
@@ -825,15 +825,26 @@ export function PlayPicker({
     !isDownload &&
     !roomGuestPick &&
     !inSession &&
-    !rememberedAddonPending &&
+    !waitingForRemembered &&
     !filteredPicker?.noneCached &&
     rememberedInstant &&
     (attempt ?? 0) === 0;
   useEffect(() => {
     if (rememberedFiredRef.current || !rememberedHandledFirst || !previousMatch) return;
+    // Another one already stands in for it.
+    if (autoFiredRef.current || autoAttemptIdx > 0) return;
     rememberedFiredRef.current = true;
-    onPlay(previousMatch, true, false, true);
-  }, [rememberedHandledFirst, previousMatch, onPlay]);
+    const standsIn =
+      rememberedAddonPending && !streamOfferedByAddon(previousMatch, previousPlayback?.addonId);
+    onPlay(previousMatch, true, false, true, standsIn);
+  }, [
+    rememberedHandledFirst,
+    previousMatch,
+    previousPlayback,
+    onPlay,
+    autoAttemptIdx,
+    rememberedAddonPending,
+  ]);
 
   const downloadFiredRef = useRef(false);
   useEffect(() => {
@@ -886,6 +897,7 @@ export function PlayPicker({
     expectHostSource,
     hostSource: hostSourceForMedia,
     preferredSourceEntry,
+    preferredSourceLocked: seasonLockEntry != null,
     preferredSourceMatched: (() => {
       if (!preferredSourceEntry || !autoCandidates[0]) return false;
       const remembered = preferredSourceEntry === previousPlayback ? previousPlayback : null;
@@ -909,6 +921,11 @@ export function PlayPicker({
     setAutoCancelled,
     onPlay,
   });
+  useEffect(() => {
+    if (!autoActive || waitingForPreferredSource) return;
+    const t = window.setTimeout(() => setAutoCancelled(true), 45_000);
+    return () => window.clearTimeout(t);
+  }, [autoActive, waitingForPreferredSource]);
   const preferredAddonName = useMemo(() => {
     if (!waitingForPreferredSource) return null;
     const id = preferredSourceEntry?.addonId;

@@ -177,7 +177,7 @@ async function cinemetaSeriesUpcoming(
   if (!m?.videos) return null;
   const episodes: ResolvedEpisode[] = [];
   for (const v of m.videos) {
-    const { date, time, atMs } = localDateTimeFromIso(v.released ?? v.firstAired);
+    const { date, time, atMs } = localDateTimeFromIso(v.released ?? v.firstAired, true);
     if (!date || !inWindow(date)) continue;
     const number = v.episode ?? v.number;
     if (number == null) continue;

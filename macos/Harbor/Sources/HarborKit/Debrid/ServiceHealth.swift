@@ -27,7 +27,7 @@ public struct ServiceHealth: Hashable, Sendable {
         let catalogs = addon.catalogs.isEmpty ? [(type: "other", id: "debridstatus_catalog")] : addon.catalogs.filter(\.browsable).map { (type: $0.type, id: $0.id) }
         var found: [(id: String, name: String?, type: String)] = []
         for c in catalogs {
-            guard let body = try? await http.getObject("\(addon.base)/catalog/\(c.type.queryEncoded)/\(c.id.queryEncoded).json") else { continue }
+            guard let body = try? await http.getObject(addonURL(addon.base, "catalog/\(c.type.queryEncoded)/\(c.id.queryEncoded).json")) else { continue }
             for m in body["metas"]?.array ?? [] {
                 guard let id = m["id"].text, !id.isEmpty, !found.contains(where: { $0.id == id }) else { continue }
                 found.append((id, m["name"].text?.trimmed, c.type))
@@ -37,7 +37,7 @@ public struct ServiceHealth: Hashable, Sendable {
         var services = await withTaskGroup(of: Service?.self) { group in
             for m in asked {
                 group.addTask {
-                    guard let body = try? await http.getObject("\(addon.base)/stream/\(m.type.queryEncoded)/\(m.id.queryEncoded).json"),
+                    guard let body = try? await http.getObject(addonURL(addon.base, "stream/\(m.type.queryEncoded)/\(m.id.queryEncoded).json")),
                           let stream = body["streams"]?.array?.first else { return nil }
                     var s = parse(stream, id: m.id)
                     s.name = m.name.flatMap { $0.isEmpty ? nil : $0 } ?? m.id.replacing(/^[A-Za-z]+:/, with: "")
@@ -51,7 +51,7 @@ public struct ServiceHealth: Hashable, Sendable {
         if !services.contains(where: { $0.slug != nil }) {
             // Some say it as sources of any title at all.
             for path in ["movie/tt0111161", "series/tt0944947"] {
-                let streams = (try? await http.getObject("\(addon.base)/stream/\(path).json"))?["streams"]?.array ?? []
+                let streams = (try? await http.getObject(addonURL(addon.base, "stream/\(path).json")))?["streams"]?.array ?? []
                 var any = false
                 for stream in streams {
                     guard let slug = named(in: text(stream)), !services.contains(where: { $0.slug == slug }) else { continue }

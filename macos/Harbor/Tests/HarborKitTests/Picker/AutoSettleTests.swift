@@ -43,10 +43,38 @@ import Testing
     @Test func waitsForTheAddonOfLastTime() {
         var c = show
         c.played = PlayedSource(source("Severance.S02E03.1080p.WEB-DL.H264-FLUX", "e", group: "g").parsed)
-        let other = source("Severance.S02E03.1080p.WEB-DL.H264-NTb"), mine = source("Severance.S02E03.1080p.WEB-DL.H264-FLUX", "e", group: "g")
-        #expect(!ready(8, [other], c, start: 12))
-        #expect(ready(8, [other], c, start: 12, answered: ["a", "e"]))
+        let other = source("Severance.S02E03.1080p.WEB-DL.H264-NTb", url: "https://x.test/2"), mine = source("Severance.S02E03.1080p.WEB-DL.H264-FLUX", "e", group: "g")
+        #expect(!ready(4.9, [other], c, start: 5) && !ready(4.9, [other], c, start: 12))
+        #expect(ready(2, [other], c, start: 3, answered: ["a", "e"]))
         #expect(ready(0, [mine], c, answered: ["e"], resumes: true) && !ready(0, [mine], c, answered: ["e"]))
+    }
+
+    @Test func waitsForTheAddonOfLastTimeOnlySoLong() {
+        var c = show
+        c.played = PlayedSource(source("Severance.S02E03.1080p.WEB-DL.H264-FLUX", "e", group: "g").parsed)
+        let other = source("Severance.S02E03.1080p.WEB-DL.H264-NTb", url: "https://x.test/2"), dead = source("Severance.S02E03.1080p.WEB-DL", url: nil, hash: String(repeating: "a", count: 40))
+        func now(_ first: Double, _ answered: [String] = ["a"]) -> AutoSettle.Now { .init(sinceStart: first + 1, sinceFirst: first, asked: ["a", "b", "c", "e"], answered: answered) }
+        let s = AutoSettle()
+        #expect(s.awaitsLast(now(4.9), c, [other]) && !s.awaitsLast(now(5), c, [other]) && s.ready(now(5), c, [other]).go)
+        #expect(s.ready(now(2), c, [other]).again.map { abs($0 - 3) < 0.001 } == true)
+        // Started without it, and it is known that it was.
+        #expect(s.lacksLast(now(5), c, [other]) && !s.lacksLast(now(5, ["a", "e"]), c, [other]))
+        // Nothing else could start: then it is waited for as long as it takes.
+        #expect(s.awaitsLast(now(20), c, [dead]) && s.awaitsLast(now(20), c, []))
+        // The same release from another addon is as good.
+        let same = source("⚡ Severance.S02E03.1080p.WEB-DL.H264-FLUX", "a")
+        #expect(!s.awaitsLast(now(0.5), c, [same]) && s.ready(now(1.6), c, [same]).go)
+        // A season that keeps to its source is given longer.
+        c.series = c.played; c.locked = true
+        #expect(s.awaitsLast(now(9.9), c, [other]) && !s.awaitsLast(now(10), c, [other]))
+    }
+
+    @Test func waitsForWhatTheServicesHoldOnlyWhereItIsNeeded() {
+        var c = show
+        c.played = PlayedSource(source("Severance.S02E03.1080p.WEB-DL.H264-FLUX", "e").parsed)
+        let s = AutoSettle(), other = source("Severance.S02E03.1080p.WEB-DL.H264-NTb", url: "https://x.test/2"), mine = source("Severance.S02E03.1080p.WEB-DL.H264-FLUX", "e")
+        #expect(s.restForServices(c, [mine]) == 0 && s.restForServices(c, [other]) == AutoSettle.servicesGrace)
+        #expect(s.restForServices(c, []) == nil && s.restForServices(c, [source("Severance 1080p WEB-DL")]) == nil)
     }
 
     @Test func onlyWhatIsKnownWhereTheRestIsPickedByHand() {

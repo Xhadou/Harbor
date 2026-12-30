@@ -17,9 +17,6 @@ import kotlinx.coroutines.withContext
  * the title's page in Harbor, once a profile is picked.
  */
 
-/** A title the launcher asked to open. */
-data class TitleLink(val type: String, val id: String, val name: String, val videoId: String?)
-
 object PlayNext {
     private const val SCHEME = "harbor-tv"
     private const val MAX = 10

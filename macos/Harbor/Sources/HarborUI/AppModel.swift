@@ -237,7 +237,7 @@ public final class AppModel {
         if service != harborService { log.notice("using the Harbor service at \(service, privacy: .public)") }
         Task {
             await harbor.finishSignOut()
-            vaultStatus = await vault.status()
+            await readVault()
             if harbor.signedIn { await refreshAccount() }
             if gate?.step == .checking { return gate?.proceed() ?? () }
             // The session it was thought to have lost still holds.
@@ -262,6 +262,12 @@ public final class AppModel {
 
     // MARK: Account
 
+    /// How this Mac stands with the vault, after anything that may have changed it.
+    func readVault() async {
+        vaultStatus = await vault.status()
+        extras.recoveryKeys.seal = await vault.recoverySeal
+    }
+
     /// Profiles and the vault's sealed documents, from one pull.
     func pullAccount() async throws {
         let account = harbor.accountId, asked = await vault.asks()
@@ -272,7 +278,7 @@ public final class AppModel {
         if let a = active { active = profiles.first { $0.syncId == a.syncId } ?? a }
         await vault.ingest(docs, asked: asked)
         do { try await vault.settlePassword(docs) } catch { log.warning("vault key not locked with the password: \(String(describing: error), privacy: .public)") }
-        vaultStatus = await vault.status()
+        await readVault()
         for p in profiles {
             if let shared = await vault.pin(p.syncId) { pins.take(p.syncId, shared) }
             if let shared = await vault.sharedParentPin(p.syncId) { pins.take(PinStore.parent(p.syncId), shared) }
@@ -402,7 +408,7 @@ public final class AppModel {
         // A sign-in the service ended leaves the key where it is: after a reset password it is what
         // locks the vault with the new one.
         if why != .ended { await vault.forget() }
-        vaultStatus = await vault.status()
+        await readVault()
         gate = GateDesk(app: self)
         settingUp = false
         homeTask?.cancel()
@@ -561,6 +567,7 @@ public final class AppModel {
         newEpisodes = []
         arranging = false
         center.arranging = nil
+        extras.debrids.turn()
         extras.reminders.turn(to: p)
         extras.social.turn(to: p)
         extras.lineup.turn(to: p)
@@ -1315,10 +1322,11 @@ public final class AppModel {
     }
 
     /// `others`: what to try when `s` was started by itself and doesn't come up.
-    public func play(_ s: ScoredStream, for request: SourcesRequest, meta: Meta?, others: [ScoredStream]? = nil) {
+    public func play(_ s: ScoredStream, for request: SourcesRequest, meta: Meta?, others: [ScoredStream]? = nil, standsIn: Bool = false) {
         let startMs = request.startMs ?? resumeMs(request.title, videoId: request.videoId)
         var next = PlaybackRequest(title: request.title, meta: meta, videoId: request.videoId, source: s.parsed, startMs: startMs, others: others)
         next.roomId = request.roomId
+        next.standsIn = standsIn
         if asksSubtitles(next) { chooseSubtitles(for: next) } else { start(next) }
     }
 

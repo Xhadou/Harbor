@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ja/settings-refinements";
 import watching from "./ja/watching";
+import genreRails from "./ja/genre-rails";
 import addons from "./ja/addons";
 import appFill from "./ja/app-fill";
 import awards from "./ja/awards";
@@ -132,6 +133,7 @@ const ja: Record<string, string> = {
   ...windowsWords,
   ...liveWeb,
   ...watching,
+  ...genreRails,
 };
 
 export default ja;

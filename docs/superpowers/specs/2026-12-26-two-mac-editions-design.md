@@ -1,5 +1,9 @@
 # Two Mac editions, one Harbor (1.1.0), and the iPhone app in public
 
+> **Ended on 2026-12-30.** The owner discontinued the React edition for the Mac: 1.1.4 was its last
+> version. From 1.1.5 a Mac release holds one app, and `latest.json` brings the React apps to it
+> (`scripts/mac-update-artifacts.sh`). `src/` and `src-tauri/` go on as the Windows app.
+
 Decided by the owner on 2026-12-26: a switch inside the app, existing users keep React, new downloads
 get Swift, the iPhone file is public on GitHub, and everything is called just "Harbor", a name set in
 as few places as possible.

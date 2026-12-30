@@ -7,6 +7,7 @@ import * as React from "react";
 import * as jsx from "react/jsx-runtime";
 import * as icons from "lucide-react";
 import { createRoot } from "react-dom/client";
+import * as releases from "../src/lib/episode-release-countdown.ts";
 
 function harness(
   actual: unknown = null,
@@ -58,6 +59,7 @@ function harness(
       continuationFor: (target: { id: string }) => ({ id: target.id }),
       canReuseRecentRemotePlayback: () => false,
     },
+    "@/lib/episode-release-countdown": releases,
     "@/lib/resume": { readResumeEntry: () => null },
     "@/lib/providers/anime-kitsu-addon": { animeKitsuMeta: async () => null },
     "@/lib/providers/anime-franchise-root": { isSplitFranchiseKitsu: () => false },

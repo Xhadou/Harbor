@@ -1,16 +1,15 @@
 #!/bin/sh
-# Packs one edition of the app into the disk image of a GitHub release.
+# Packs the app into the disk image of a GitHub release.
 #
-#   sh scripts/mac-dmg.sh swift|react
+#   sh scripts/mac-dmg.sh
 #
-# swift is what macos/scripts/package-app.sh built, react what scripts/mac-build.sh did; the names
-# are in mac-edition.sh. Inside, the app lies under its plain name beside a link to /Applications.
+# The app is what macos/scripts/package-app.sh built; the names are in mac-edition.sh. Inside, it
+# lies under its plain name beside a link to /Applications.
 # The window's layout is in mac-dmg/settings.py and its picture in mac-dmg/background.swift.
 #
 # Prints the path of the image. Set APPLE_SIGNING_IDENTITY to sign it as well.
 set -eu
 cd "$(dirname "$0")/.."
-EDITION="${1:-}"
 . scripts/mac-edition.sh
 DMG="$OUT/$IMAGE"
 

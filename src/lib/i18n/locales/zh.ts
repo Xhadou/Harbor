@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./zh/settings-refinements";
 import watching from "./zh/watching";
+import genreRails from "./zh/genre-rails";
 import coverage from "./zh/coverage";
 import subtitles from "./zh/subtitles";
 import sweepA from "./zh/sweep-a";
@@ -99,6 +100,7 @@ const zh: Record<string, string> = {
   ...windowsWords,
   ...liveWeb,
   ...watching,
+  ...genreRails,
 };
 
 export default zh;

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
 import { isNaturalEnd } from "../src/lib/player/playback-end.ts";
+import { releaseInstant } from "../src/lib/episode-release-countdown.ts";
 import type { Meta } from "../src/lib/cinemeta.ts";
 import type { PlayEpisode } from "../src/lib/view.tsx";
 
@@ -45,7 +46,7 @@ function pureFunction(path: string, name: string): any {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
   }).outputText;
   const exports: Record<string, any> = {};
-  new Function("exports", compiled)(exports);
+  new Function("exports", "releaseInstant", compiled)(exports, releaseInstant);
   return exports[name];
 }
 

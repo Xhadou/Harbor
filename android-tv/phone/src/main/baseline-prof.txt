@@ -1,0 +1,10 @@
+# Compile Harbor's own code and what draws it ahead of time. An app installed outside the Play Store has no usage
+# profile, so Android would translate its code while it runs: felt as a slow start and uneven first scrolling.
+HSPLapp/harbor/**->**(**)**
+Lapp/harbor/**;
+HSPLandroidx/compose/**->**(**)**
+Landroidx/compose/**;
+HSPLkotlinx/coroutines/**->**(**)**
+HSPLkotlinx/serialization/**->**(**)**
+HSPLcoil/**->**(**)**
+HSPLdev/chrisbanes/haze/**->**(**)**

@@ -343,45 +343,18 @@ private fun StreamRow(s: Stream, marks: List<String>, modifier: Modifier, onClic
 }
 
 /**
- * What was found for a title the library keeps by another catalog's id (`tmdb:…`, `kitsu:…`):
- * its IMDb id where it has one, else its own wide picture and logo. Without it such a title has
- * no backdrop behind the rows and no logo on its card.
- */
-internal data class Art(val imdb: String?, val background: String?, val logo: String?)
-internal val Arts = androidx.compose.runtime.mutableStateMapOf<String, Art>()
-
-/** The id metahub draws backdrops and logos for (IMDb's): the id itself, or the one found for it. */
-internal fun imdbOf(id: String): String? = id.substringBefore(':').takeIf { it.startsWith("tt") } ?: Arts[id]?.imdb
-
-/** "1 h 12 min left" for a film part-way through. */
-internal fun timeLeft(item: LibItem): String? {
-    val st = item.state ?: return null
-    if (st.duration <= 0 || st.timeOffset <= 0) return null
-    val min = ((st.duration - st.timeOffset) / 60_000).toInt().coerceAtLeast(1)
-    return if (min >= 60) "${min / 60} h ${min % 60} min left" else "$min min left"
-}
-
-/** "S2 · E8" for an episode in progress, from its video id ("tt…:2:8"). */
-internal fun episodeLabel(item: LibItem): String? {
-    val parts = item.state?.video_id?.split(':') ?: return null
-    val s = parts.getOrNull(parts.size - 2)?.toIntOrNull() ?: return null
-    val e = parts.lastOrNull()?.toIntOrNull() ?: return null
-    return if (item.type == "series") "S$s · E$e" else null
-}
-
-/**
  * Continue Watching's card as the Mac draws it: the wide picture with the title's logo on it and
  * the progress line along its foot, the episode under it. It lifts on focus like the posters.
  * `newCount`: episodes out since the show was last watched, counted in the corner as on the Mac.
  */
 @Composable
-internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, newCount: Int = 0, onClick: () -> Unit) {
+internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, newCount: Int = 0, still: String? = null, due: String? = null, onClick: () -> Unit) {
     val tt = imdbOf(item._id)
     WideTile(
-        picture = tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: Arts[item._id]?.background ?: item.poster,
+        picture = still ?: tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: Arts[item._id]?.background ?: item.poster,
         logo = logoOf(item._id),
         name = item.name, label = episodeLabel(item) ?: timeLeft(item), progress = item.progress,
-        badge = newCount.takeIf { it > 0 }?.let { "+$it" },
+        badge = due ?: newCount.takeIf { it > 0 }?.let { "+$it" },
         width = width, modifier = modifier, onFocus = onFocus, onClick = onClick,
     )
 }

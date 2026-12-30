@@ -91,7 +91,7 @@ private struct SourceRows: View {
 
     private func press(_ s: TableSource) {
         if s.opensPage {
-            if let url = s.source.parsed.stream.externalUrl.flatMap(URL.init), ["http", "https"].contains(url.scheme?.lowercased() ?? "") { System.open(url) }
+            if let page = app.page(of: s) { System.open(page) }
             return
         }
         guard finder.allows(s, app) else { return }

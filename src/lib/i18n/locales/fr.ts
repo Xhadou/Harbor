@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./fr/settings-refinements";
 import watching from "./fr/watching";
+import genreRails from "./fr/genre-rails";
 import inventory from "./fr/inventory";
 import wired from "./fr/wired";
 import sweep from "./fr/sweep";
@@ -130,6 +131,7 @@ const fr: Record<string, string> = {
   ...windowsWords,
   ...liveWeb,
   ...watching,
+  ...genreRails,
 };
 
 export default fr;
