@@ -1,5 +1,14 @@
 package app.harbor.phone.pages.title
 
+import app.harbor.phone.look.sinks
+import app.harbor.phone.look.growsPage
+import app.harbor.phone.look.holdMenu
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.gestures.snapping.SnapPosition
 import app.harbor.core.titles.episodeStill
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.semibold
@@ -141,16 +150,19 @@ internal fun EpisodesPart(title: TitleModel, list: EpisodesModel, state: TitleSt
     ReviewsSheet(reviews, { reviews = null })
 }
 
+/** The card an episode's page grows out of. */
+private fun grows(v: Video) = "episode|${v.id}"
+
 /** One that isn't out has nothing to play: its own page says when it comes. */
 private fun press(way: Way, desk: TitleDesk, state: TitleState, v: Video) {
     val ahead = (ReleaseDates.days(v.released, desk.today()) ?: 0) > 0
-    if (ahead && !desk.kid) way.open(Page.Episode(state.meta, v, state.meta), null) else way.play(state, desk, v)
+    if (ahead && !desk.kid) way.open(Page.Episode(state.meta, v, state.meta), grows(v)) else way.play(state, desk, v)
 }
 
 private fun deeds(state: TitleState, list: EpisodesModel, desk: TitleDesk, way: Way, v: Video, show: (ReviewsModel) -> Unit): List<MenuItem> = buildList {
     add(MenuItem.Deed(tr("Sources"), "list.bullet") { way.play(state, desk, v, list = true) })
     if (desk.kid) return@buildList
-    add(MenuItem.Deed(tr("Episode details"), "info.circle") { way.open(Page.Episode(state.meta, v, state.meta), null) })
+    add(MenuItem.Deed(tr("Episode details"), "info.circle") { way.open(Page.Episode(state.meta, v, state.meta), grows(v)) })
     val imdb = state.meta.imdb_id ?: state.meta.id
     if (imdb.startsWith("tt")) add(MenuItem.Deed(tr("Episode reviews"), "text.bubble") {
         desk.reviews(list.pageScope, state.meta, v)?.let(show)
@@ -226,13 +238,18 @@ private fun Strip(state: TitleState, group: Any, items: List<EpisodeItem>, open:
     }
     val scroll = remember(group, state.arrived) { androidx.compose.foundation.lazy.LazyListState(at) }
     val next = next(items, state)
-    LazyRow(state = scroll, contentPadding = PaddingValues(horizontal = Theme.inset), horizontalArrangement = Arrangement.spacedBy(Theme.gap)) {
+    LazyRow(
+        state = scroll, contentPadding = PaddingValues(horizontal = Theme.inset), horizontalArrangement = Arrangement.spacedBy(Theme.gap),
+        flingBehavior = rememberSnapFlingBehavior(scroll, SnapPosition.Start),
+    ) {
         items(items, { it.video.id }) { e ->
             val facts = facts(state, e, e.video.id == next, desk)
             // Another order has episodes of several seasons beside each other.
             LaunchedEffect(e.video.season) { need(e.video.season) }
             Column(Modifier.width(width), Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.press { open(e.video) }) { Still(facts, width) }
+                val source = remember { MutableInteractionSource() }
+                Still(facts, width, Modifier.sinks(source).semantics { contentDescription = facts.name; stateDescription = facts.line }
+                    .holdMenu(source, tr("Play Episode"), items = { deeds(e.video) }) { open(e.video) }.growsPage(grows(e.video), Theme.card))
                 Row {
                     Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
                         Text(facts.name, style = Type.subheadline.semibold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -268,10 +285,10 @@ private fun facts(state: TitleState, e: EpisodeItem, next: Boolean, desk: TitleD
 }
 
 @Composable
-private fun Still(f: EpisodeFacts, width: Dp) {
+private fun Still(f: EpisodeFacts, width: Dp, modifier: Modifier = Modifier) {
     // Without a blur the picture that would give it away isn't loaded at all.
     val url = if (f.veiled && Build.VERSION.SDK_INT < 31) null else f.still
-    Box(Modifier.size(width, width * 9f / 16f).clip(RoundedCornerShape(if (width < 200.dp) 10.dp else Theme.card)).background(Theme.elevated)) {
+    Box(modifier.size(width, width * 9f / 16f).clip(RoundedCornerShape(if (width < 200.dp) 10.dp else Theme.card)).background(Theme.elevated)) {
         if (url != null) Art(url, width, Modifier.fillMaxSize().then(if (f.veiled) Modifier.blur(22.dp) else Modifier))
         else Symbol("play.rectangle", Modifier.align(Alignment.Center), 26.dp, Theme.inkSubtle)
         f.part?.let { p ->

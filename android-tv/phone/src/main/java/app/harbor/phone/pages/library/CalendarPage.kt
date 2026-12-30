@@ -1,5 +1,15 @@
 package app.harbor.phone.pages.library
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.platform.LocalDensity
+import app.harbor.phone.look.Motion
+import app.harbor.phone.look.here
+import app.harbor.phone.look.LocalReduced
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -129,7 +139,15 @@ fun CalendarPage() {
         }
     }) {
         item("head") { MonthHead(desk, state) }
-        if (grid) item("weeks") { Weeks(month, monday, day, { calendar.go(it) }) { day = if (day == it) null else it } }
+        if (grid) item("weeks") {
+            val spec = Motion.open.here<Float>()
+            val turns = (if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1) * with(LocalDensity.current) { if (LocalReduced.current) 0 else 60.dp.roundToPx() }
+            // The next month comes in from its own side.
+            AnimatedContent(month, contentKey = { it.year to it.month }, transitionSpec = {
+                val by = if (targetState.year * 12 + targetState.month > initialState.year * 12 + initialState.month) turns else -turns
+                (fadeIn(spec) + slideInHorizontally(Motion.open.spec()) { by }) togetherWith (fadeOut(spec) + slideOutHorizontally(Motion.open.spec()) { -by })
+            }, label = "month") { m -> Weeks(m, monday, day, { calendar.go(it) }) { day = if (day == it) null else it } }
+        }
         if (!Reach.on && state.releases.isNotEmpty()) item("offline") { QuietLine("wifi.slash", tr("You're offline")) }
         when {
             state.failed && state.releases.isEmpty() -> item("failed") { Failed(Failure.Unreachable) { calendar.load(again = true) } }

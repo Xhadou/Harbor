@@ -111,12 +111,16 @@ fun CollectionsPage() {
     val films = Held.movies !in desk.held
     var category by rememberSaveable { mutableStateOf<String?>(null) }
     val asked = if (q.length > 1) q else ""
-    val sagas = remember(desk, asked, category) { Sagas { desk.series(asked, category.takeIf { asked.isEmpty() }, it) } }
+    val next = remember(desk, asked, category) { Sagas { desk.series(asked, category.takeIf { asked.isEmpty() }, it) } }
+    // What stood there stays until the next is known.
+    var sagas by remember(desk) { mutableStateOf(next) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(sagas, films, desk.hasKey) {
+    LaunchedEffect(next, films, desk.hasKey) {
         if (!films || !desk.hasKey) return@LaunchedEffect
+        launch { delay(3_000); sagas = next }
         if (asked.isNotEmpty()) delay(300)
-        sagas.more()
+        next.more()
+        sagas = next
     }
 
     PageFrame(tr("Collections"), end = { if (!desk.kid) RoundButton("plus", tr("New collection"), size = 48.dp) { way.editing = CollectionDraft() } }) {
