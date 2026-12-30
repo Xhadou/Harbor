@@ -60,6 +60,26 @@ struct SettingsStorageTests {
         #expect(await vault.sealedSetting("other", "rdKey") == nil)
     }
 
+    @Test func theStreamingServicesGoToTheirOwnSection() async throws {
+        let (store, secrets, service, _) = unlockedVault()
+        let list = [profile("main", primary: true), profile("other"), profile("alone", linked: false)]
+        for p in list { service.put("\(p.syncId):settings", rev: 1, ["theme": "sea"]) }
+        service.put("main:services", rev: 1, ["netflix": true, "later": ["x": [1]]])
+        // The first write doesn't come through.
+        let harbor = HarborAccount(store: store, secrets: secrets, http: StubHTTP { _ in throw Unreachable() }, api: "https://harbor.test")
+        let vault = Vault(store: store, secrets: secrets, harbor: harbor, sync: LosesTheAnswer(service, lands: false))
+        await vault.ingest(try await service.state())
+        #expect(await writer(store, vault, primary: "main").write(["streaming": ["netflix": false, "tubi": true]], for: "other", among: list))
+        #expect(service.value("other:services") == ["netflix": false, "tubi": true])
+        #expect(service.value("main:services") == ["netflix": false, "later": ["x": [1]], "tubi": true], "the others on the shared settings too")
+        #expect(service.value("alone:services") == nil)
+        for p in list { #expect(service.value("\(p.syncId):settings") == ["theme": "sea"]) }
+        // Read as the settings' own field, from the account too: the primary's until the profile has its own.
+        await vault.ingest(try await service.state())
+        #expect(await vault.withServices("other", primary: "main", ["theme": "sea"]) == ["theme": "sea", "streaming": ["netflix": false, "tubi": true]])
+        #expect(await vault.withServices("alone", primary: "main", [:])["streaming"] == service.value("main:services"))
+    }
+
     @Test func theSettingsFromBeforeAProfileHadItsOwnComeBack() async throws {
         let (store, _, service, vault) = unlockedVault()
         let list = [profile("main", primary: true), profile("other"), profile("alone", linked: false)]
