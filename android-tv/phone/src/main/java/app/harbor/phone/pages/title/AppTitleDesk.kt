@@ -171,6 +171,7 @@ class AppTitleDesk(
     }
 
     override val kid: Boolean get() = profile.kid || app.kid
+    override val hasKey get() = !books.tmdbKey.isNullOrEmpty()
     override fun flag(key: String): Boolean = app.flag(key)
 
     // What is asked with the profile's keys and languages, made anew when one of them changes.

@@ -149,7 +149,7 @@ fun TitleMark(
             if (here != null) Image(here.image, null, Modifier.widthIn(max = width).height(height), side, ContentScale.Fit, colorFilter = if (here.black) ColorFilter.tint(Theme.ink) else null)
         }
         AnimatedVisibility(here == null && type, enter = fadeIn(Motion.quick.here()), exit = fadeOut(Motion.quick.here())) {
-            Fit(name, font.copy(shadow = shadow), lines = 3, least = 0.6f, align = TextAlign.Center, color = Theme.ink)
+            Fit(name, font.whole(name, width).copy(shadow = shadow), lines = 3, least = 0.6f, align = TextAlign.Center, color = Theme.ink)
         }
     }
 }

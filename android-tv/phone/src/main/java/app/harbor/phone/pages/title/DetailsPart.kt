@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
@@ -88,7 +89,7 @@ internal fun DetailsPart(state: TitleState) {
         val f = facts
         val names = anime?.names(state.meta.name).orEmpty()
         if (f != null && (f.credits.isNotEmpty() || f.lines.isNotEmpty()) || names.isNotEmpty()) Box(Modifier.arrives()) { Facts(f, names) }
-        if (!desk.kid && f == null && state.loaded && state.extras?.cast.orEmpty().all { it.id == null }) {
+        if (!desk.kid && !desk.hasKey && f == null && state.loaded && state.extras?.cast.orEmpty().all { it.id == null }) {
             Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one."), Modifier.padding(horizontal = Theme.inset), Theme.inkSubtle, style = Type.footnote)
         }
     }
@@ -163,9 +164,24 @@ private fun Fact(label: String, words: @Composable () -> Unit) {
     }
 }
 
+/** Pressed over 48 dp, a link takes no more room among the lines than its words. */
 @Composable
-private fun Word(words: String, open: (() -> Unit)?) =
-    Text(words, if (open == null) Modifier else Modifier.press(to = 0.98f, go = open).sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentHeight(), style = Type.body)
+private fun Word(words: String, open: (() -> Unit)?) {
+    if (open == null) return Text(words, style = Type.body)
+    val high = remember { intArrayOf(0) }
+    Text(
+        words,
+        Modifier.layout { part, room ->
+            val p = part.measure(room)
+            layout(p.width, high[0]) { p.place(0, (high[0] - p.height) / 2) }
+        }.press(to = 0.98f, go = open).sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentHeight().layout { part, room ->
+            val p = part.measure(room)
+            high[0] = p.height
+            layout(p.width, p.height) { p.place(0, 0) }
+        },
+        style = Type.body,
+    )
+}
 
 /** What TMDB says of how far a title is; any other word stays as it came. */
 private val statuses = setOf(

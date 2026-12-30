@@ -157,7 +157,7 @@ fun TrackerPart(model: TrackersModel, t: Tracker) {
             if (connected) {
                 val since = model.since(t)
                 Line(
-                    model.name(t)?.let { "@$it" } ?: tr("Connected"),
+                    model.name(t)?.let { "\u200E@$it" } ?: tr("Connected"),
                     under = since?.let { tr("Authorized {when}", "when" to trackerAge(it)) },
                 )
                 model.name(t)?.let { name -> Line(tr("Open profile"), symbol = "arrow.up.forward") { open(context, t.page(name)) } }

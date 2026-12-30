@@ -42,6 +42,7 @@ import app.harbor.phone.look.LocalPageWidth
 import app.harbor.phone.look.LocalReduced
 import app.harbor.phone.look.MenuStage
 import app.harbor.phone.look.Motion
+import app.harbor.phone.look.PlainBars
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.here
 import app.harbor.phone.pages.settings.LostRecoveryPage
@@ -130,6 +131,7 @@ private fun Asked(app: AppModel) {
     val s = app.screen
     if (!app.onTabs || (s !is Screen.Pin && s != Screen.Unlock)) return
     Dialog({ app.back() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        PlainBars()
         Box(Modifier.fillMaxSize().background(Theme.canvas)) {
             if (s is Screen.Pin) key(s) { PinPad(app, s) { app.back() } } else KeyStep(app) { if (app.screen == Screen.Unlock) app.back() }
         }

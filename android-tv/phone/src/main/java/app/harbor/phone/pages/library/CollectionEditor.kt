@@ -355,7 +355,7 @@ private fun AddTitles(desk: LibraryDesk, items: List<TitleCollection.Item>, chan
     val count = items.count { it.isOpen(desk.held) }
 
     SheetHead(tr("Add titles"), back, symbol = "chevron.backward")
-    Field(text, { text = it }, tr("Search"), Modifier.padding(horizontal = Theme.inset))
+    Field(text, { text = it }, tr("Search"), Modifier.padding(horizontal = Theme.inset).padding(top = 12.dp))
     Text(titleCount(count), Modifier.padding(horizontal = Theme.inset, vertical = 8.dp), Theme.inkMuted, style = Type.footnote)
 
     @Composable

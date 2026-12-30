@@ -67,6 +67,29 @@ class CalendarRulesTest {
         }
     }
 
+    @Test fun aLibraryThatCouldntBeAskedIsNoEmptyMonth() = runTest {
+        var on = false
+        val calendar = ReleaseCalendar(
+            CalendarOptions(), CustomCalendar(), TrackerCalendar(null, null), clock("UTC"),
+            fetch = { if (on) """{"meta":{"id":"tt1","type":"series","name":"Show","videos":[]}}""" else throw java.io.IOException("not here") },
+            post = { _, _ -> throw java.io.IOException("not here") },
+        )
+        val saved = listOf(LibraryEntry(app.harbor.tv.LibItem(_id = "tt1", name = "Show", type = "series"), date = null, point = null))
+        val model = CalendarModel(this, calendar, { ProfileLibrary(saved = saved) }, CalendarSource.library, clock("UTC"))
+        model.load()
+        testScheduler.advanceUntilIdle()
+        assertEquals(true, model.state.value.failed)
+        on = true
+        model.load()
+        testScheduler.advanceUntilIdle()
+        assertEquals(false, model.state.value.failed)
+
+        val unread = CalendarModel(this, calendar, { throw java.io.IOException("not here") }, CalendarSource.library, clock("UTC"))
+        unread.load()
+        testScheduler.advanceUntilIdle()
+        assertEquals(true, unread.state.value.failed)
+    }
+
     @Test fun labels() {
         val release = Release(Meta(id = "tt1", type = "series", name = "Show"), SeasonNumber(2, 3), "Its name", "2026-12-05")
         assertEquals("Show S02E03: Its name", release.label)

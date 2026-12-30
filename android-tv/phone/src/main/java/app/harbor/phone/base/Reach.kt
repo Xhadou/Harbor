@@ -6,10 +6,15 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 
 /** Whether there is a network at all: what a page that couldn't be had says of it, and when it is asked for again. */
 object Reach {
@@ -36,5 +41,19 @@ object Reach {
             override fun onCapabilitiesChanged(network: Network, c: NetworkCapabilities) { take(c) }
             override fun onLost(network: Network) { take(null) }
         })
+    }
+}
+
+/** Asks again for what failed when the network is back. The first moments of one often lead nowhere yet: up to three times. */
+@Composable
+fun AsksAgain(failed: Boolean, ask: () -> Unit) {
+    val first = remember { Reach.returns }
+    var asked by remember(Reach.returns) { mutableIntStateOf(0) }
+    val again by rememberUpdatedState(ask)
+    LaunchedEffect(failed, Reach.returns) {
+        if (!failed || !Reach.on || Reach.returns == first || asked == 3) return@LaunchedEffect
+        delay(asked * 3_000L)
+        asked++
+        again()
     }
 }

@@ -1,6 +1,7 @@
 package app.harbor.phone
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.graphics.Color
 import android.os.Bundle
 import android.os.SystemClock
@@ -15,9 +16,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import app.harbor.phone.base.ReminderTap
 import app.harbor.phone.base.PhoneHost
 import app.harbor.phone.base.PhoneParts
+import app.harbor.phone.base.ReminderTap
 import app.harbor.phone.base.Standins
 import app.harbor.phone.base.Way
 import app.harbor.phone.pages.PhoneRoot
@@ -41,6 +42,8 @@ class MainActivity : HarborActivity() {
         // What the phone can decode decides which sources it is offered.
         Device.init(this)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
+        // As on the iPhone the pages stand upright on a phone; a film and a trailer turn.
+        if (resources.configuration.smallestScreenWidthDp < 600) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         whileInFront(30_000) { model.lookAgain() }
         val parts = kept.parts
         if (savedInstanceState == null) take(intent)

@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import app.harbor.core.base.tr
 import app.harbor.phone.base.PhoneParts
 import app.harbor.phone.look.Art
@@ -175,7 +176,7 @@ private fun FormFace(form: ProfileForm, go: () -> Unit) {
             when {
                 own != null -> Image(remember(own) { own.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 draft.avatar != null -> Art("file:///android_asset${draft.avatar}", 104.dp, Modifier.fillMaxSize())
-                draft.ready -> BasicText(draft.name.trim().take(1).uppercase(), style = Type.title.semibold.copy(color = Color.White, fontSize = with(LocalDensity.current) { 44.dp.toSp() }))
+                draft.ready -> BasicText(draft.name.trim().take(1).uppercase(), style = Type.title.semibold.copy(color = Color.White, fontSize = with(LocalDensity.current) { 44.dp.toSp() }, lineHeight = 1.2.em))
                 else -> Symbol("person.fill", size = 52.dp, tint = Color.White)
             }
         }

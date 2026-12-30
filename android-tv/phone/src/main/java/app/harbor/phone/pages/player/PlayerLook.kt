@@ -41,8 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import app.harbor.phone.look.Type
 import app.harbor.phone.look.Inter
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Move
@@ -57,7 +57,7 @@ internal val GlassFill = Color(0.13f, 0.13f, 0.14f, 0.72f)
 internal val Pill = RoundedCornerShape(50)
 
 internal fun words(size: Int, weight: FontWeight = FontWeight.Normal) = TextStyle(
-    color = Color.White, fontFamily = Inter, fontWeight = weight, fontSize = size.sp, lineHeight = (size * 1.3f).sp, letterSpacing = (-0.011f).em,
+    color = Color.White, fontFamily = Inter, fontWeight = weight, fontSize = size.sp, lineHeight = (size * 1.3f).sp, letterSpacing = Type.between(-0.011f),
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
 

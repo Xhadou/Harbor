@@ -52,6 +52,7 @@ import app.harbor.core.library.Days
 import app.harbor.core.library.Release
 import app.harbor.core.library.ReleaseFilter
 import app.harbor.core.library.ReleaseMonth
+import app.harbor.phone.base.AsksAgain
 import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.Reach
 import app.harbor.phone.base.RemindersSheet
@@ -131,6 +132,7 @@ fun CalendarPage() {
     var listing by remember { mutableStateOf(false) }
     val monday = (desk.settings?.get("weekStartsMonday") as? JsonPrimitive)?.content == "true"
     LaunchedEffect(calendar) { calendar.load() }
+    AsksAgain(state.failed) { calendar.load(again = true) }
     LaunchedEffect(desk.reminders, reminders.unseen.isNotEmpty()) { desk.reminders.clearUnseen() }
     LaunchedEffect(state.year, state.month, state.source) { day = null }
     val month = remember(state.year, state.month, state.shown, monday) { ReleaseMonth(state.year, state.month, state.shown, monday) }
@@ -201,7 +203,7 @@ private fun MonthHead(desk: LibraryDesk, state: CalendarState) {
     val arrows = @Composable {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (state.year != now.year || state.month != now.monthValue) WordButton(tr("Today"), strong = true) { calendar.today() }
-            Arrow("chevron.backward", tr("Previous month")) { calendar.go(-1) }
+            Arrow("chevron.before", tr("Previous month")) { calendar.go(-1) }
             Arrow("chevron.forward", tr("Next month")) { calendar.go(1) }
         }
     }
@@ -212,7 +214,7 @@ private fun MonthHead(desk: LibraryDesk, state: CalendarState) {
 
 @Composable
 private fun Arrow(symbol: String, label: String, go: () -> Unit) =
-    Box(Modifier.press(to = 0.9f, go = go).size(48.dp).semantics { contentDescription = label }, Alignment.Center) { Symbol(symbol) }
+    Box(Modifier.press(to = 0.9f, go = go).size(48.dp).semantics { contentDescription = label }, Alignment.Center) { Symbol(symbol, size = 28.dp) }
 
 @Composable
 private fun Weeks(month: ReleaseMonth, monday: Boolean, day: String?, go: (Int) -> Unit, press: (String) -> Unit) {

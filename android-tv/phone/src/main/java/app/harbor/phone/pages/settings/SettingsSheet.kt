@@ -127,7 +127,7 @@ private fun RootPage(catalog: SettingsCatalog, app: AppModel) {
         SetGroup {
             Row(Modifier.fillMaxWidth().press(to = 0.98f) { nav.push(Stop.Profile(me.syncId)) }.padding(16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                 Face(me, size = 58.dp)
-                SetWords(me.name, app.harbor.username?.let { "@" + it.lowercase() }, Modifier.weight(1f))
+                SetWords(me.name, app.harbor.username?.let { "\u200E@" + it.lowercase() }, Modifier.weight(1f))
                 Symbol("chevron.forward", size = 18.dp, tint = Theme.inkSubtle)
             }
             SetBetween(icons = true)

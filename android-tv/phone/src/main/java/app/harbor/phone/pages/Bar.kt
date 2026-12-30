@@ -35,8 +35,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.lerp
-import androidx.compose.ui.unit.sp
 import app.harbor.core.base.tr
 import app.harbor.phone.base.BarDesk
 import app.harbor.phone.base.PhoneTab
@@ -113,14 +113,14 @@ fun PhoneBar(tab: PhoneTab, desk: BarDesk, modifier: Modifier = Modifier, tabs: 
 private fun TabButton(tab: PhoneTab, on: Boolean, named: Float, modifier: Modifier, go: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     // As on the iPhone the bar's own words don't grow with the font size: there is no room for them to. TalkBack has them.
-    val words = with(LocalDensity.current) { (11.sp.value / fontScale.coerceAtLeast(1f) * fontScale.coerceAtMost(1.2f)).sp }
+    val words = with(LocalDensity.current) { (11.dp * fontScale.coerceIn(0.85f, 1.2f)).toSp() }
     Column(
         modifier.fillMaxHeight().sinks(source, 0.94f).selectable(on, source, null, role = Role.Tab, onClick = go).semantics { contentDescription = tab.words },
         Arrangement.Center, Alignment.CenterHorizontally,
     ) {
         Symbol(tab.symbol, size = 27.dp)
         if (named > 0.02f) Box(Modifier.height(15.dp * named).alpha(named).clearAndSetSemantics { }) {
-            BasicText(tab.words, style = Type.caption2.semibold.copy(color = Theme.ink, fontSize = words), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            BasicText(tab.words, style = Type.caption2.semibold.copy(color = Theme.ink, fontSize = words, lineHeight = 1.2.em), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

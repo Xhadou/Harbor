@@ -28,11 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import app.harbor.core.base.Words
@@ -42,6 +45,7 @@ import app.harbor.core.titles.ReleaseDates
 import app.harbor.core.titles.TitleModel
 import app.harbor.core.titles.TitleScore
 import app.harbor.core.titles.TitleState
+import app.harbor.phone.base.AsksAgain
 import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
@@ -96,6 +100,8 @@ fun TitlePage(title: Meta, resume: String?) {
         if (model == null || covered) return@LaunchedEffect
         if (model.state.value.loaded) model.refresh() else model.load()
     }
+
+    AsksAgain(state.failed) { model?.start() }
 
     val episodes = remember(model) { model?.takeIf { title.type != "movie" }?.let { desk.episodes(scope, it) } }
     LaunchedEffect(episodes) { if (!desk.kid) episodes?.open() }
@@ -246,7 +252,9 @@ internal fun StoryPart(words: String) {
         Modifier.fillMaxWidth().press(enabled = cut || whole, to = 0.99f) { whole = !whole }.padding(horizontal = Theme.inset).animateContentSize(),
         Arrangement.spacedBy(6.dp),
     ) {
-        Text(words, color = Theme.ink.copy(alpha = 0.86f), style = Type.body, maxLines = if (whole) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis, onTextLayout = { if (!whole) cut = it.hasVisualOverflow })
+        // A description in another hand than the page's keeps its own order, at the page's edge.
+        val edge = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left
+        Text(words, color = Theme.ink.copy(alpha = 0.86f), style = Type.body.copy(textDirection = TextDirection.Content, textAlign = edge), maxLines = if (whole) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis, onTextLayout = { if (!whole) cut = it.hasVisualOverflow })
         if (cut || whole) Text(if (whole) tr("Show less") else tr("Show more"), color = Theme.inkMuted, style = Type.subheadline.semibold)
     }
 }

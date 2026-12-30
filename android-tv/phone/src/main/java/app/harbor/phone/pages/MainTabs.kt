@@ -82,18 +82,19 @@ class Stores : ViewModel() {
     override fun onCleared() { owners.values.forEach { it.viewModelStore.clear() }; owners.clear() }
 }
 
-/** The tabs there are for whoever is on: a locked one isn't offered. */
-internal fun openTabs(held: (String) -> Boolean): Set<PhoneTab> = PhoneTab.entries.filter {
-    !(it == PhoneTab.Discover && held("discover") || it == PhoneTab.Library && held("library"))
+/** The tabs there are for whoever is on: a locked one isn't offered, and a child has its own page and the search. */
+internal fun openTabs(kid: Boolean = false, held: (String) -> Boolean): Set<PhoneTab> = PhoneTab.entries.filter {
+    if (kid) it == PhoneTab.Home || it == PhoneTab.Search
+    else !(it == PhoneTab.Discover && held("discover") || it == PhoneTab.Library && held("library"))
 }.toSet()
 
 /** The tabs, each with its own way, and what lies over them: sources, Settings, a collection being changed, the film. */
 @Composable
 fun MainTabs(modifier: Modifier = Modifier, held: (String) -> Boolean = { false }) {
-    val tabs = openTabs(held)
     val way = LocalWay.current
     val bar = LocalBarDesk.current
     val me = LocalMe.current
+    val tabs = openTabs(me?.profile?.kid == true, held)
     // One profile's pages are never another's.
     val stores = viewModel<Stores>(key = "pages ${me?.profile?.syncId}")
     val kept = rememberSaveableStateHolder()

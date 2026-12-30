@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import app.harbor.phone.base.LocalApp
 import app.harbor.tv.TvProfile
 import java.io.File
@@ -38,7 +39,7 @@ fun Face(profile: TvProfile, modifier: Modifier = Modifier, size: Dp = 96.dp) {
             inline != null -> Image(remember(inline) { inline.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             url != null -> Art(url, size, Modifier.fillMaxSize())
             // As large as the face, whatever the phone's font size is.
-            else -> BasicText(profile.name.take(1).uppercase(), style = Type.title.semibold.copy(color = Color.White, fontSize = with(LocalDensity.current) { (size * 0.42f).toSp() }))
+            else -> BasicText(profile.name.take(1).uppercase(), style = Type.title.semibold.copy(color = Color.White, fontSize = with(LocalDensity.current) { (size * 0.42f).toSp() }, lineHeight = 1.2.em))
         }
     }
 }

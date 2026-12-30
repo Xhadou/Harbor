@@ -53,6 +53,7 @@ import app.harbor.phone.look.TitleRow
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.WaitingPage
 import app.harbor.phone.look.medium
+import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.PageFrame
 import java.time.Instant
 import java.time.ZoneId
@@ -143,7 +144,7 @@ fun EntryList(tab: LibraryTab) {
         Says.offer(tr("Removed from your watchlist"), "bookmark.slash") { desk.model.save(m, true) }
     }
 
-    PageFrame(name, spacing = 0.dp, again = { desk.model.load().join() }, end = { if (all.isNotEmpty()) EntryChoices(desk, state, history) }) {
+    PageFrame(name, spacing = 0.dp, again = { desk.model.load().join() }, end = { if (all.isNotEmpty()) BarGroup { EntryChoices(desk, state, history) } }) {
         item("field") { Field(text, { text = it }, if (history) tr("Search history") else tr("Search your library"), Modifier.padding(horizontal = Theme.inset).padding(bottom = 8.dp)) }
         if (state.failed && all.isNotEmpty()) item("kept") { KeptLine { desk.model.load() } }
         if (state.unsaved) item("unsaved") { app.harbor.phone.look.QuietLine("exclamationmark.triangle", tr("Could not save. Try again.")) }
