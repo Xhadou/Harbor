@@ -5,8 +5,8 @@ object PartRing {
     /** Told apart also by eyes that see fewer colours. */
     const val FILM = 0xFF5488CA
     const val DOWNLOAD = 0xFFC66F43
-    const val TRAILER = 0xFF8C6EBD
-    const val LIVE = 0xFFC9657F
+    const val TRAILER = 0xFFB9A3DB
+    const val LIVE = 0xFFA8465F
     const val PICTURES = 0xFF4CB091
     const val LISTS = 0xFFA85EA2
     const val TEMPORARY = 0xFFAC9F3C
