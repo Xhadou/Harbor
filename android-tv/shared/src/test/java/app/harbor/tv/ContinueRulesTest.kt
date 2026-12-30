@@ -51,7 +51,7 @@ class ContinueRulesTest {
     }
 
     @Test fun theCardFollowsTheRules() {
-        val waiting = rules("""{"animeCwEnd":"timer"}""").card(at(1, 1), AfterEpisode.Waits(video(1, 2, "2026-12-22")), now, null)!!
+        val waiting = rules("""{"animeCwEnd":"timer"}""").card(at(1, 1), AfterEpisode.Waits(video(1, 2).copy(released = "2026-12-22T00:00:00.500Z")), now, null)!!
         assertEquals("tt1:1:2", waiting.state!!.video_id)
         assertEquals("in 1d 12h", countdown(waiting, now))
         assertEquals("Airing soon", countdown(at(1, 1).copy(airs = ""), now))

@@ -16,6 +16,19 @@ class OpeningEpisodeTest {
     private fun open(watched: Set<String> = emptySet(), asked: String? = null, place: LibItem? = null, last: LibItem? = place, list: List<Video> = show) =
         openingEpisode(list, watched, asked, place, last, now)?.let { "${it.episode.key}${if (it.resume) " resume" else ""}" }
 
+    /** Addons tell a day alone as midnight UTC: in New York that is the evening before. */
+    @Test fun aDayAloneBeginsAtMidnightHere() {
+        val york = java.time.ZoneId.of("America/New_York")
+        val tokyo = java.time.ZoneId.of("Asia/Tokyo")
+        for (day in listOf("2026-12-25", "2026-12-25T00:00:00.000Z", "2026-12-25T00:00Z")) {
+            assertEquals(isoMs("2026-12-25T05:00:00Z"), ep(1, 1, day).outAt(york))
+            assertEquals(isoMs("2026-12-24T15:00:00Z"), ep(1, 1, day).outAt(tokyo))
+        }
+        assertEquals(isoMs("2026-12-25T02:30:00Z"), ep(1, 1, "2026-12-25T02:30:00.000Z").outAt(york))
+        assertEquals(0L, ep(1, 1, null).outAt(york))
+        assertEquals(0L, ep(1, 1, "soon").outAt(york))
+    }
+
     @Test fun aNewShowOpensAtItsStart() = assertEquals("1:1", open())
 
     @Test fun theOnePartWayIsCarriedOnWith() {

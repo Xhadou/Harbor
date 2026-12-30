@@ -4,7 +4,7 @@ import app.harbor.core.base.tr
 import app.harbor.core.library.PageModel
 import app.harbor.core.library.WatchingDesk
 import app.harbor.tv.Video
-import app.harbor.tv.isoMs
+import app.harbor.tv.outAt
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -267,7 +267,7 @@ class EpisodesModel(
     fun markUpTo(v: Video) = write(true) { desk.upTo(meta, v) }
     fun markAllReleased(on: Boolean = true) = write(on) { desk.allReleased(meta, on) }
 
-    fun isUpcoming(v: Video): Boolean = v.released?.let(::isoMs)?.let { it > System.currentTimeMillis() } == true
+    fun isUpcoming(v: Video): Boolean = v.outAt > System.currentTimeMillis()
 }
 
 private val stands = Regex("(?i)(tba|tbd|tbc|n/?a|unknown|to be announced|to be determined)\\b")

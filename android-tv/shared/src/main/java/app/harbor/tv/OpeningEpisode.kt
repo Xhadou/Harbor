@@ -1,15 +1,21 @@
 package app.harbor.tv
 
+import java.time.LocalDate
+import java.time.ZoneId
+
 /** Where a show's page opens: the episode, and whether it is one to carry on with rather than start. */
 data class Opening(val episode: Video, val resume: Boolean)
 
-/** When it came or comes out, by its time or its day alone; 0 where nobody has said. */
-internal val Video.outAt: Long
-    get() {
-        val r = released ?: return 0L
-        return isoMs(r).takeIf { it > 0 }
-            ?: runCatching { java.time.LocalDate.parse(r.take(10)).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() }.getOrDefault(0L)
-    }
+private val justADay = Regex("""\d{4}-\d{2}-\d{2}(T00:00(:00(\.0+)?)?(Z|\+00:00)?)?""")
+
+/** When it came or comes out; 0 where nobody has said. A day alone, which addons tell as midnight UTC, begins at midnight here. */
+internal val Video.outAt: Long get() = outAt(ZoneId.systemDefault())
+
+internal fun Video.outAt(zone: ZoneId): Long {
+    val r = released ?: return 0L
+    val exact = if (justADay.matches(r)) 0L else isoMs(r)
+    return exact.takeIf { it > 0 } ?: runCatching { LocalDate.parse(r.take(10)).atStartOfDay(zone).toInstant().toEpochMilli() }.getOrDefault(0L)
+}
 
 /** Out by now; an episode without a date counts as out. */
 private fun Video.out(now: Long): Boolean = outAt <= now

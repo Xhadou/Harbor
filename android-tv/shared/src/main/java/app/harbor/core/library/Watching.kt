@@ -2,7 +2,7 @@ package app.harbor.core.library
 
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
-import app.harbor.tv.isoMs
+import app.harbor.tv.outAt
 
 /** Where a profile's marks are written: Stremio's library, its own record in the vault, or both. */
 interface WatchedWriter {
@@ -15,7 +15,7 @@ interface WatchedWriter {
 
 /** Marking watched: a season, "up to here" and everything released each go as one write. */
 class WatchingDesk(private val writer: WatchedWriter, private val now: () -> Long = System::currentTimeMillis) {
-    private fun out(v: Video) = v.released?.let(::isoMs)?.let { it <= now() } ?: true
+    private fun out(v: Video) = v.outAt <= now()
 
     private suspend fun write(m: Meta, list: List<Video>, on: Boolean): Set<String>? {
         if (list.isEmpty()) return emptySet()

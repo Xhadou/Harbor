@@ -1,7 +1,7 @@
 package app.harbor.core.titles
 
 import app.harbor.tv.Video
-import app.harbor.tv.isoMs
+import app.harbor.tv.outAt
 
 data class SeasonEpisode(val season: Int, val episode: Int)
 
@@ -28,7 +28,7 @@ private val entries = listOf("kitsu:", "mal:", "anilist:")
  */
 fun releasedEpisodes(videos: List<Video>, now: Long): List<SeasonEpisode> {
     val all = videos.filter { it.season >= 1 && it.episode >= 1 }.sortedWith(compareBy({ it.season }, { it.episode }))
-    val dates = all.map { v -> v.released?.let(::isoMs)?.takeIf { it > 0 } }
+    val dates = all.map { v -> v.outAt.takeIf { it > 0 } }
     val last = dates.indexOfLast { it != null && it <= now }
     val none = dates.all { it == null }
     return all.indices.filter { i -> none || (dates[i]?.let { it <= now } ?: (i <= last)) }

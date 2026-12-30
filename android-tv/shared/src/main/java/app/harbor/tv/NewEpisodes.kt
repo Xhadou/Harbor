@@ -56,7 +56,7 @@ class NewEpisodes(private val prefs: SharedPreferences) {
                 val since = lastWatchedMs(item) ?: return@flatMap emptyList()
                 val page = pages[item._id] ?: return@flatMap emptyList()
                 val out = page.videos.mapNotNull { v ->
-                    val rel = v.released?.let(::isoMs)?.takeIf { it > 0 } ?: return@mapNotNull null
+                    val rel = v.outAt.takeIf { it > 0 } ?: return@mapNotNull null
                     if (rel > now || rel <= since || now - rel >= RECENT_MS || (v.season == 0 && v.episode == 0)) null else v to rel
                 }
                 if (out.isEmpty()) return@flatMap emptyList()
@@ -72,7 +72,7 @@ class NewEpisodes(private val prefs: SharedPreferences) {
             shows.distinctBy { it._id }.mapNotNull { item ->
                 val page = pages[item._id] ?: return@mapNotNull null
                 page.videos.filter { it.season > 0 }
-                    .mapNotNull { v -> v.released?.let(::isoMs)?.takeIf { it > now && it - now < SOON_MS }?.let { v to it } }
+                    .mapNotNull { v -> v.outAt.takeIf { it > now && it - now < SOON_MS }?.let { v to it } }
                     .minByOrNull { it.second }?.let { (v, rel) -> episode(item, page, v, rel) }
             }.sortedBy { it.released }
 

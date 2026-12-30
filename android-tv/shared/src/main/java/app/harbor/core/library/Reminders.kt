@@ -2,7 +2,7 @@ package app.harbor.core.library
 
 import app.harbor.tv.Parser
 import app.harbor.tv.Video
-import app.harbor.tv.isoMs
+import app.harbor.tv.outAt
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -33,7 +33,7 @@ data class Reminder(
 
     /** Takes in what is out now, and says what there is to tell (reminders-runner.tsx). */
     fun look(videos: List<Video>, now: Long = System.currentTimeMillis()): Pair<Reminder, News?> {
-        val out = videos.mapNotNull { v -> v.released?.let(::isoMs)?.takeIf { it in 1..now }?.let { v to it } }.sortedBy { it.second }
+        val out = videos.mapNotNull { v -> v.outAt.takeIf { it in 1..now }?.let { v to it } }.sortedBy { it.second }
         if (out.isEmpty()) return this to null
         fun key(v: Video) = "${v.season}x${v.episode}"
         val before = seenKeys ?: return copy(lastNotifiedAt = now, seenKeys = out.map { key(it.first) }.takeLast(kept)) to null
