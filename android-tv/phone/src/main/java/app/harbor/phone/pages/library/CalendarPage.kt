@@ -6,10 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.ui.platform.LocalDensity
-import app.harbor.phone.look.Motion
-import app.harbor.phone.look.here
-import app.harbor.phone.look.LocalReduced
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -55,20 +54,22 @@ import app.harbor.core.library.ReleaseFilter
 import app.harbor.core.library.ReleaseMonth
 import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.Reach
-import app.harbor.phone.base.ReminderMenu
 import app.harbor.phone.base.RemindersSheet
 import app.harbor.phone.base.rememberReminderMenu
 import app.harbor.phone.look.Failed
 import app.harbor.phone.look.Failure
 import app.harbor.phone.look.HarborSheet
-import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LineWaiting
 import app.harbor.phone.look.ListHead
+import app.harbor.phone.look.LocalBarRoom
+import app.harbor.phone.look.LocalReduced
 import app.harbor.phone.look.MenuButton
 import app.harbor.phone.look.MenuItem
+import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.look.QuietLine
 import app.harbor.phone.look.SheetHead
+import app.harbor.phone.look.SheetSteps
 import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.TitleRow
@@ -77,19 +78,23 @@ import app.harbor.phone.look.WaitingPage
 import app.harbor.phone.look.WordButton
 import app.harbor.phone.look.bigText
 import app.harbor.phone.look.bold
+import app.harbor.phone.look.here
 import app.harbor.phone.look.medium
 import app.harbor.phone.look.press
 import app.harbor.phone.pages.BarAct
 import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.discover.countryName
 import app.harbor.phone.pages.search.Held
+import app.harbor.phone.pages.settings.SetBetween
+import app.harbor.phone.pages.settings.SetGroup
+import app.harbor.phone.pages.settings.SetLine
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import kotlin.math.abs
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 object CalendarDays {
@@ -151,6 +156,12 @@ fun CalendarPage() {
         }
         if (!Reach.on && state.releases.isNotEmpty()) item("offline") { QuietLine("wifi.slash", tr("You're offline")) }
         when {
+            state.signIn && state.releases.isEmpty() -> item("sign in") {
+                Nothing(
+                    "person.crop.circle.badge.questionmark", tr("Sign in first"), text = tr("This list comes from an account you haven't connected. Connect it in Settings."),
+                    action = if (desk.canOpenSettings) tr("Open Settings") else null,
+                ) { desk.openSettings("trackers") }
+            }
             state.failed && state.releases.isEmpty() -> item("failed") { Failed(Failure.Unreachable) { calendar.load(again = true) } }
             days.isEmpty() && state.loading -> items(4, { "waiting$it" }) { LineWaiting() }
             days.isEmpty() -> item("quiet") {
@@ -268,46 +279,46 @@ private fun Options(desk: LibraryDesk, state: CalendarState, monday: Boolean, ch
 @Composable
 private fun Choices(desk: LibraryDesk, done: () -> Unit) {
     val choices = CalendarChoices.from(desk.settings)
-    var group by remember { mutableStateOf<CalendarChoices.Group?>(null) }
+    var group by rememberSaveable { mutableStateOf<CalendarChoices.Group?>(null) }
     fun take(next: CalendarChoices) = desk.change("customCalendar", next.json)
     val names = mapOf(CalendarChoices.Group.genres to tr("Genres"), CalendarChoices.Group.services to tr("Services"), CalendarChoices.Group.countries to tr("Countries"))
-    val g = group
-    SheetHead(g?.let { names[it] } ?: tr("Filters"), if (g != null) ({ group = null }) else done, symbol = if (g != null) "chevron.backward" else "xmark")
-    LazyColumn(Modifier.fillMaxWidth()) {
-        when (g) {
-            null -> {
-                item { ListHead(tr("Type")) }
-                item { Line(tr("Movies"), choices.shows(CalendarChoices.Kind.movie)) { take(choices.toggle(CalendarChoices.Kind.movie)) } }
-                item { Line(tr("Shows"), choices.shows(CalendarChoices.Kind.tv)) { take(choices.toggle(CalendarChoices.Kind.tv)) } }
-                if (Held.anime !in desk.held) item { Line(tr("Anime"), choices.shows(CalendarChoices.Kind.anime)) { take(choices.toggle(CalendarChoices.Kind.anime)) } }
-                item { Box(Modifier.heightIn(min = 16.dp)) }
-                for ((key, words) in names) item {
-                    val n = choices.count(key)
-                    Row(Modifier.fillMaxWidth().press(to = 0.98f) { group = key }.heightIn(min = 48.dp).padding(horizontal = Theme.inset), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                        Text(words, Modifier.weight(1f))
-                        Text(if (n == 0) tr("All") else "$n", color = Theme.inkMuted)
-                        Symbol("chevron.forward", size = 18.dp, tint = Theme.inkSubtle)
+
+    @Composable
+    fun <T> lines(all: List<T>, name: (T) -> String, on: (T) -> Boolean, turn: (T) -> CalendarChoices) = all.forEachIndexed { i, x ->
+        if (i > 0) SetBetween()
+        SetLine(name(x), checked = on(x)) { take(turn(x)) }
+    }
+
+    SheetSteps(group, if (group == null) 0 else 1, { group = null }) { g ->
+        SheetHead(g?.let { names[it] } ?: tr("Filters"), if (g != null) ({ group = null }) else done, symbol = if (g != null) "chevron.backward" else "xmark")
+        Column(
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = LocalBarRoom.current + 24.dp),
+            Arrangement.spacedBy(24.dp),
+        ) {
+            when (g) {
+                null -> {
+                    SetGroup(tr("Type")) {
+                        val kinds = listOfNotNull(
+                            CalendarChoices.Kind.movie to tr("Movies"), CalendarChoices.Kind.tv to tr("Shows"),
+                            (CalendarChoices.Kind.anime to tr("Anime")).takeIf { Held.anime !in desk.held },
+                        )
+                        lines(kinds, { it.second }, { choices.shows(it.first) }) { choices.toggle(it.first) }
+                    }
+                    SetGroup {
+                        names.entries.forEachIndexed { i, (key, words) ->
+                            if (i > 0) SetBetween()
+                            val n = choices.count(key)
+                            SetLine(words, now = if (n == 0) tr("All") else "$n", opens = true) { group = key }
+                        }
+                    }
+                    if (desk.hasTrakt) SetGroup("Trakt") {
+                        lines(listOf(CalendarChoices.Trakt.anticipated to Words.current.text(CalendarSource.anticipated.label), CalendarChoices.Trakt.watchlist to tr("Watchlist")), { it.second }, { choices.has(it.first) }) { choices.toggle(it.first) }
                     }
                 }
-                if (desk.hasTrakt) {
-                    item { ListHead("Trakt") }
-                    item { Line(Words.current.text(CalendarSource.anticipated.label), choices.has(CalendarChoices.Trakt.anticipated)) { take(choices.toggle(CalendarChoices.Trakt.anticipated)) } }
-                    item { Line(tr("Watchlist"), choices.has(CalendarChoices.Trakt.watchlist)) { take(choices.toggle(CalendarChoices.Trakt.watchlist)) } }
-                }
+                CalendarChoices.Group.genres -> SetGroup { lines(CalendarChoices.genres, { Words.current.text(it.name) }, { choices.has(it) }) { choices.toggle(it) } }
+                CalendarChoices.Group.services -> SetGroup { lines(CalendarChoices.services, { it.name }, { choices.hasService(it.number) }) { choices.toggleService(it) } }
+                else -> SetGroup { lines(CalendarChoices.countries, { countryName(it.id) }, { choices.hasCountry(it.id) }) { choices.toggleCountry(it.id) } }
             }
-            CalendarChoices.Group.genres -> items(CalendarChoices.genres.size) { i -> val x = CalendarChoices.genres[i]; Line(Words.current.text(x.name), choices.has(x)) { take(choices.toggle(x)) } }
-            CalendarChoices.Group.services -> items(CalendarChoices.services.size) { i -> val x = CalendarChoices.services[i]; Line(x.name, choices.hasService(x.number)) { take(choices.toggleService(x)) } }
-            else -> items(CalendarChoices.countries.size) { i -> val x = CalendarChoices.countries[i]; Line(Words.current.text(x.name), choices.hasCountry(x.id)) { take(choices.toggleCountry(x.id)) } }
         }
-        item { Box(Modifier.heightIn(min = 40.dp)) }
     }
-}
-
-@Composable
-private fun Line(words: String, on: Boolean, go: () -> Unit) = Row(
-    Modifier.fillMaxWidth().press(to = 0.98f, go = go).heightIn(min = 48.dp).padding(horizontal = Theme.inset).semantics { selected = on },
-    Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
-) {
-    Text(words, Modifier.weight(1f))
-    if (on) Symbol("checkmark", size = 20.dp)
 }

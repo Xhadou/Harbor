@@ -41,7 +41,7 @@ class WayTest {
     }
 
     @Test fun `a second press goes to the first page, then to its top`() {
-        way.open(film, null); way.open(Page.People)
+        way.open(film, null); way.open(Page.People())
         way.press(PhoneTab.Home)
         assertNull(way.front)
         assertNull(way.tops[PhoneTab.Home])
@@ -91,7 +91,7 @@ class WayTest {
         val follows = launch(Dispatchers.Unconfined) { followLocks(way) { it in held } }
         suspend fun lock(vararg keys: String) { held = keys.toSet(); Snapshot.sendApplyNotifications(); yield() }
         way.press(PhoneTab.Discover)
-        way.open(Page.OfFeed(Feed.Movies)); way.open(film, null); way.open(Page.People)
+        way.open(Page.OfFeed(Feed.Movies)); way.open(film, null); way.open(Page.People())
         way.press(PhoneTab.Library)
         way.open(Page.Calendar)
         way.press(PhoneTab.Home)
@@ -113,7 +113,7 @@ class WayTest {
 
     @Test fun `a page is only turned or left where it is in front`() {
         way.open(Page.Collection("a"))
-        assertFalse(way.turn(Page.People, Page.Calendar))
+        assertFalse(way.turn(Page.People(), Page.Calendar))
         assertTrue(way.turn(Page.Collection("a"), Page.Collection("b")))
         way.leave(Page.Collection("a"))
         assertEquals(Page.Collection("b"), way.front?.page)

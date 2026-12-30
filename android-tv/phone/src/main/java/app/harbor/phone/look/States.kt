@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
+import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Reach
 import app.harbor.phone.base.SettingsOpening
@@ -51,13 +52,18 @@ sealed interface Failure {
     data object Unreachable : Failure
 }
 
+/** A child's profile has no Settings to be led to. */
+@Composable
+fun hasSettings(): Boolean = LocalApp.current?.app?.active?.kid != true
+
 /** Why a page has nothing on it, and the way on from there. */
 @Composable
 fun Failed(why: Failure, modifier: Modifier = Modifier, retry: () -> Unit) {
     val way = LocalWay.current
+    val settings = hasSettings()
     when {
-        why == Failure.NoKey -> Nothing("key", tr("This page needs a TMDB key"), modifier, tr("It is free. Add one in Settings."), tr("Open Settings")) { way.settings = SettingsOpening("advanced") }
-        why == Failure.Refused(401) -> Nothing("key.slash", tr("TMDB didn't accept the key"), modifier, tr("Check it in Settings."), tr("Open Settings")) { way.settings = SettingsOpening("advanced") }
+        why == Failure.NoKey -> Nothing("key", tr("This page needs a TMDB key"), modifier, tr("It is free. Add one in Settings."), if (settings) tr("Open Settings") else null) { way.settings = SettingsOpening("advanced") }
+        why == Failure.Refused(401) && settings -> Nothing("key.slash", tr("TMDB didn't accept the key"), modifier, tr("Check it in Settings."), tr("Open Settings")) { way.settings = SettingsOpening("advanced") }
         !Reach.on -> Nothing("wifi.slash", tr("You're offline"), modifier, tr("Check your connection and try again."), tr("Try again"), retry)
         else -> Nothing("wifi.exclamationmark", tr("Couldn't load this page"), modifier, tr("Check your connection and try again."), tr("Try again"), retry)
     }

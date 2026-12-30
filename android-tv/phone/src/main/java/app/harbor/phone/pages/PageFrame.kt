@@ -1,6 +1,5 @@
 package app.harbor.phone.pages
 
-import app.harbor.phone.look.Middled
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -72,6 +71,7 @@ import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.LocalInFront
 import app.harbor.phone.look.LocalPageMoves
+import app.harbor.phone.look.Middled
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.PageMoves
 import app.harbor.phone.look.RoundButton
@@ -85,6 +85,8 @@ import app.harbor.phone.look.glass
 import app.harbor.phone.look.here
 import app.harbor.phone.look.pill
 import app.harbor.phone.look.press
+import app.harbor.phone.look.softMoves
+import app.harbor.phone.look.softly
 import kotlinx.coroutines.launch
 
 /** The step whose page this is; null on a tab's first page, which has no way back but its profile's face. */
@@ -141,6 +143,7 @@ fun PageFrame(
     val tops = way.tops[tab] ?: 0
     LaunchedEffect(tops) { if (tops > 0 && step == null) { state.animateScrollToItem(0); gone = 0f; tell() } }
 
+    val soft = softMoves()
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
     val pull = rememberPullToRefreshState()
@@ -156,15 +159,17 @@ fun PageFrame(
             LazyColumn(
                 Modifier.fillMaxSize().then(if (again != null) Modifier.pullToRefresh(asking, pull, threshold = 90.dp) { asking = true; scope.launch { try { again() } finally { asking = false } } } else Modifier)
                     .nestedScroll(moves).imePadding().graphicsLayer { translationY = pulled() },
-                state, PaddingValues(top = if (art) 0.dp else top, bottom = LocalBarRoom.current + 40.dp), verticalArrangement = Arrangement.spacedBy(spacing),
+                state, PaddingValues(top = if (art) 0.dp else top, bottom = LocalBarRoom.current + (40.dp - spacing).coerceAtLeast(0.dp)),
             ) {
-                if (!art) item("name") {
-                    Column(Modifier.fillMaxWidth().padding(start = Theme.inset, end = Theme.inset, bottom = if (spacing < 12.dp) 12.dp - spacing else 0.dp), Arrangement.spacedBy(2.dp)) {
-                        Text(title, Modifier.semantics { heading() }, style = Type.largeTitle, maxLines = if (bigText) 4 else 2, overflow = TextOverflow.Ellipsis)
-                        if (note != null) Text(note, color = Theme.inkMuted, style = Type.subheadline)
+                softly(soft, spacing) {
+                    if (!art) item("name") {
+                        Column(Modifier.fillMaxWidth().padding(start = Theme.inset, end = Theme.inset, bottom = if (spacing < 12.dp) 12.dp - spacing else 0.dp), Arrangement.spacedBy(2.dp)) {
+                            Text(title, Modifier.semantics { heading() }, style = Type.largeTitle, maxLines = if (bigText) 4 else 2, overflow = TextOverflow.Ellipsis)
+                            if (note != null) Text(note, color = Theme.inkMuted, style = Type.subheadline)
+                        }
                     }
+                    content()
                 }
-                content()
             }
         }
     }) {

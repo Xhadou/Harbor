@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.core.tracking.Letterboxd
 import app.harbor.core.tracking.LetterboxdChoice
@@ -108,7 +109,7 @@ fun TrackerListPage(model: TrackerListModel) {
     val way = LocalWay.current
     LaunchedEffect(model) { model.load() }
     val sections = model.sections
-    PageFrame(model.name, again = { model.load() }) {
+    PageFrame(model.name, spacing = 0.dp, again = { model.load() }) {
         when {
             !model.connected -> item(key = "none") {
                 Nothing("person.badge.key", tr("Not connected"), action = tr("Connect {service}", "service" to model.name)) { way.settings = SettingsOpening("trackers") }

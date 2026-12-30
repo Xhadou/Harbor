@@ -1,46 +1,42 @@
 package app.harbor.phone.pages.library
 
-import app.harbor.phone.look.pictured
-import app.harbor.phone.look.wideArt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.key
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import app.harbor.core.base.Words
-import app.harbor.core.base.trKey
-import app.harbor.phone.base.SagaRef
-import app.harbor.phone.look.Chip
-import app.harbor.phone.look.Failed
-import app.harbor.phone.look.Failure
-import app.harbor.phone.look.Missing
-import app.harbor.phone.look.waits
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.core.base.trKey
 import app.harbor.core.library.CollectionRows
 import app.harbor.core.library.CollectionWords
 import app.harbor.core.library.TitleCollection
 import app.harbor.phone.base.CollectionDraft
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
+import app.harbor.phone.base.SagaRef
+import app.harbor.phone.look.Chip
+import app.harbor.phone.look.Failed
+import app.harbor.phone.look.Failure
+import app.harbor.phone.look.Field
 import app.harbor.phone.look.MenuItem
+import app.harbor.phone.look.Missing
 import app.harbor.phone.look.NameTile
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.look.RoundButton
@@ -48,12 +44,17 @@ import app.harbor.phone.look.Says
 import app.harbor.phone.look.ShelfHead
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.WaitingPage
-import app.harbor.phone.look.Field
 import app.harbor.phone.look.bigText
+import app.harbor.phone.look.follows
+import app.harbor.phone.look.pictured
+import app.harbor.phone.look.waits
+import app.harbor.phone.look.wideArt
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.phone.pages.search.Held
 import app.harbor.phone.pages.search.open
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 fun pageName(p: CollectionRows.Page): String = when (p) {
     CollectionRows.Page.home -> tr("Home")
@@ -128,13 +129,13 @@ fun CollectionsPage() {
     PageFrame(tr("Collections"), end = { if (!desk.kid) RoundButton("plus", tr("New collection"), size = 48.dp) { way.editing = CollectionDraft() } }) {
         item("field") { Field(text, { text = it }, tr("Search collections"), Modifier.padding(horizontal = Theme.inset)) }
         if (q.isEmpty() || own.isNotEmpty()) {
-            item("mine") { ShelfHead(tr("Your collections")) }
+            item("mine") { ShelfHead(tr("Your collections"), Modifier.follows(12.dp)) }
             if (own.isEmpty()) item("none") {
                 Nothing("rectangle.stack", tr("Make your first collection"), text = tr("Films and shows that belong together, in your order."), action = tr("New collection")) { way.editing = CollectionDraft() }
             }
             val lines = own.chunked(across)
             items(lines.size, { "own " + lines[it].first().id }) { n ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(Theme.gap)) {
+                Row((if (n < lines.lastIndex) Modifier.follows(Theme.gap) else Modifier).fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(Theme.gap)) {
                     repeat(across) { i -> Box(Modifier.weight(1f)) { lines[n].getOrNull(i)?.let { OwnTile(desk, it) } } }
                 }
             }
@@ -144,7 +145,7 @@ fun CollectionsPage() {
             if (own.isEmpty() && q.isNotEmpty()) item("nothing") { Nothing("magnifyingglass", nothing) }
             return@PageFrame
         }
-        item("series") { ShelfHead(tr("Film series")) }
+        item("series") { ShelfHead(tr("Film series"), Modifier.follows(12.dp)) }
         if (!desk.hasKey) {
             item("key") {
                 Nothing("key", tr("Film series need a TMDB key"), text = tr("It is free. Add one in Settings."), action = if (desk.canOpenSettings) tr("Open Settings") else null) { desk.openSettings("advanced") }
@@ -152,7 +153,7 @@ fun CollectionsPage() {
             return@PageFrame
         }
         if (q.length < 2) item("categories") {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.follows(12.dp).fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp)) {
                 Chip(tr("All"), category == null) { category = null }
                 for (c in categories) Chip(Words.current.text(c), category == c) { category = c }
             }
@@ -164,7 +165,7 @@ fun CollectionsPage() {
             else -> {
                 val lines = items.chunked(across)
                 items(lines.size, { "saga " + lines[it].first().key }) { n ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(Theme.gap)) {
+                    Row(Modifier.follows(Theme.gap).fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(Theme.gap)) {
                         repeat(across) { i ->
                             Box(Modifier.weight(1f)) {
                                 lines[n].getOrNull(i)?.let { s ->
@@ -177,7 +178,7 @@ fun CollectionsPage() {
                     if (n == lines.lastIndex) LaunchedEffect(items.size) { scope.launch { sagas.more() } }
                 }
                 if (sagas.going) items(2, { "waiting$it" }) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).waits(), Arrangement.spacedBy(Theme.gap)) {
+                    Row(Modifier.follows(Theme.gap).fillMaxWidth().padding(horizontal = Theme.inset).waits(), Arrangement.spacedBy(Theme.gap)) {
                         repeat(across) { Box(Modifier.weight(1f).aspectRatio(16f / 9f).background(Theme.surface, Theme.cardShape)) }
                     }
                 }

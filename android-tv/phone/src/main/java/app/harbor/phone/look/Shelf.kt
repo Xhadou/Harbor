@@ -62,15 +62,18 @@ fun <T> Shelf(
     val each = items.distinctBy(key)
     // Asks for what comes after, as the row's end comes near; also where that card is on screen already.
     val last = if (each.size > 5) each.size - 6 else each.lastIndex
+    val soft = softMoves()
     Column(modifier, Arrangement.spacedBy(12.dp)) {
         ShelfHead(title, note = note, more = more)
         LazyRow(
             state = state, contentPadding = PaddingValues(horizontal = Theme.inset), horizontalArrangement = Arrangement.spacedBy(gap),
             flingBehavior = rememberSnapFlingBehavior(state, SnapPosition.Start),
         ) {
-            itemsIndexed(each, { _, t -> key(t) }) { i, t ->
-                card(i, t)
-                if (i == last && goesOn != null) LaunchedEffect(items.size) { goesOn() }
+            softly(soft, across = true) {
+                itemsIndexed(each, { _, t -> key(t) }) { i, t ->
+                    card(i, t)
+                    if (i == last && goesOn != null) LaunchedEffect(items.size) { goesOn() }
+                }
             }
         }
     }
@@ -99,11 +102,11 @@ fun LazyListScope.titleWall(
     val last = (lines.size - 4).coerceAtLeast(0)
     val waiting = if (going && !stuck) (if (items.isEmpty()) across * 4 else across) else 0
     items(lines.size, { "$id|${lines[it].first().id}" }, { "wall" }) { n ->
-        WallLine(across, Modifier.padding(bottom = 18.dp)) { i -> lines[n].getOrNull(i)?.let { t -> PosterCard(t, id, note = notes[t.id], more = { more(t) }) } }
+        WallLine(across, if (n == lines.lastIndex && waiting == 0) Modifier else Modifier.follows(18.dp)) { i -> lines[n].getOrNull(i)?.let { t -> PosterCard(t, id, note = notes[t.id], more = { more(t) }) } }
         if (n == last && goesOn != null) LaunchedEffect(items.size) { goesOn() }
     }
     items(waiting / across, { "$id|waiting$it" }, { "wait" }) {
-        WallLine(across, Modifier.padding(bottom = 18.dp).waits()) { Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(Theme.surface, Theme.posterShape)) }
+        WallLine(across, Modifier.follows(18.dp).waits()) { Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(Theme.surface, Theme.posterShape)) }
     }
     if (stuck) item("$id|stuck") { Missing(tr("Couldn't load more."), Modifier.padding(top = 12.dp)) { goesOn?.invoke() } }
 }

@@ -1,10 +1,6 @@
 package app.harbor.phone.pages.start
 
 import android.graphics.BitmapFactory
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -43,14 +39,13 @@ import app.harbor.phone.look.Line
 import app.harbor.phone.look.Lines
 import app.harbor.phone.look.LinesPage
 import app.harbor.phone.look.MainButton
-import app.harbor.phone.look.Motion
 import app.harbor.phone.look.OverPage
 import app.harbor.phone.look.PickLine
+import app.harbor.phone.look.SheetSteps
 import app.harbor.phone.look.SwitchLine
 import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.cssColor
-import app.harbor.phone.look.here
 import app.harbor.phone.look.press
 import app.harbor.phone.look.semibold
 import app.harbor.phone.pages.settings.Avatars
@@ -113,8 +108,7 @@ fun NewProfileSheet(parts: PhoneParts, open: Boolean, close: () -> Unit, made: (
     HarborSheet(open, close, Detents.Large) {
         val f = form ?: return@HarborSheet
         var pictures by remember { mutableStateOf(false) }
-        val spec = Motion.quick.here<Float>()
-        AnimatedContent(pictures, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "form") { chooses ->
+        SheetSteps(pictures, if (pictures) 1 else 0, { pictures = false }) { chooses ->
             if (chooses) PicturePage(f.draft.kid != null, f.draft.colour, f.draft.avatar, f.picture != null, { pictures = false }, f::wear)
             else Form(app, f, { form = null; close() }, { pictures = true }) {
                 if (!f.ready) return@Form

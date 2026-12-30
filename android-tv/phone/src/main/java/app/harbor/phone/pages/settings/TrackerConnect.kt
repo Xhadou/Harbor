@@ -3,6 +3,11 @@ package app.harbor.phone.pages.settings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Size
@@ -53,6 +59,7 @@ import app.harbor.phone.look.Detents
 import app.harbor.phone.look.HarborSheet
 import app.harbor.phone.look.InkSwitch
 import app.harbor.phone.look.MainButton
+import app.harbor.phone.look.Motion
 import app.harbor.phone.look.SheetHead
 import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
@@ -60,8 +67,10 @@ import app.harbor.phone.look.Type
 import app.harbor.phone.look.WordButton
 import app.harbor.phone.look.Working
 import app.harbor.phone.look.bold
+import app.harbor.phone.look.here
 import app.harbor.phone.look.press
 import app.harbor.phone.look.semibold
+import app.harbor.phone.pages.start.GateCodeBox
 import app.harbor.phone.pages.title.open
 import app.harbor.tv.PublicMetaDb
 import app.harbor.tv.Tracker
@@ -212,22 +221,29 @@ private fun ColumnScope.ByCode(model: TrackersModel, t: Tracker, onClose: () -> 
             onClose()
         }
     }
-    when (val step = model.code) {
-        CodeStep.Asking -> Waiting(if (trakt) tr("Requesting code from Trakt…") else tr("Requesting code from Simkl…"))
-        is CodeStep.Waiting -> {
-            Gate("iphone", if (trakt) tr("Authorize Harbor on Trakt") else tr("Authorize Harbor on Simkl"), tr("Open {site} and enter this code there.", "site" to step.code.url))
-            Text(step.code.userCode, Modifier.background(Theme.elevated, RoundedCornerShape(Theme.card)).padding(horizontal = 28.dp, vertical = 16.dp), style = Type.largeTitle.bold, textAlign = TextAlign.Center)
-            WordButton(tr("Copy")) { copy(context, step.code.userCode) }
-            MainButton(tr("Open {site}", "site" to if (trakt) "trakt.tv" else "simkl.com")) {
-                copy(context, step.code.userCode)
-                open(context, "https://" + step.code.url)
+    val quick = Motion.quick.here<Float>(); val size = Motion.quick.here<IntSize>()
+    AnimatedContent(model.code, Modifier.fillMaxWidth(), { fadeIn(quick) togetherWith fadeOut(quick) using SizeTransform(false) { _, _ -> size } }, label = "step", contentKey = { it::class }) { step ->
+        Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(22.dp), Alignment.CenterHorizontally) {
+            when (step) {
+                CodeStep.Asking -> Waiting(if (trakt) tr("Requesting code from Trakt…") else tr("Requesting code from Simkl…"))
+                is CodeStep.Waiting -> {
+                    Gate("iphone", if (trakt) tr("Authorize Harbor on Trakt") else tr("Authorize Harbor on Simkl"), tr("Open {site} and enter this code there.", "site" to step.code.url))
+                    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+                        GateCodeBox(step.code.userCode)
+                        WordButton(tr("Copy")) { copy(context, step.code.userCode) }
+                    }
+                    MainButton(tr("Open {site}", "site" to if (trakt) "trakt.tv" else "simkl.com")) {
+                        copy(context, step.code.userCode)
+                        open(context, "https://" + step.code.url)
+                    }
+                    Waiting(if (trakt) tr("Waiting for you to authorize on trakt.tv…") else tr("Waiting for you to authorize on simkl.com…"))
+                }
+                is CodeStep.Connected -> Gate("checkmark", tr("Connected"), step.words)
+                is CodeStep.Stopped -> {
+                    Gate("exclamationmark.triangle", step.name, step.why)
+                    MainButton(tr("Try again")) { turn++ }
+                }
             }
-            Waiting(if (trakt) tr("Waiting for you to authorize on trakt.tv…") else tr("Waiting for you to authorize on simkl.com…"))
-        }
-        is CodeStep.Connected -> Gate("checkmark", tr("Connected"), step.words)
-        is CodeStep.Stopped -> {
-            Gate("exclamationmark.triangle", step.name, step.why)
-            MainButton(tr("Try again")) { turn++ }
         }
     }
 }
