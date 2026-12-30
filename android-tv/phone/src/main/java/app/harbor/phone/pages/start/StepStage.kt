@@ -8,15 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,42 +28,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.harbor.phone.look.LocalReduced
 import app.harbor.phone.look.Motion
+import app.harbor.tv.Steps
+import app.harbor.tv.UpStep
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-
-/** A step that is up, or on its way there or away. */
-@Stable
-class UpStep internal constructor(val page: Any, internal val from: Float, private val among: Steps) {
-    /** 0 is in place, 1 still to come, -1 passed. */
-    internal var at by mutableFloatStateOf(0f)
-    /** Another step than the first has been here. */
-    internal val moved: Boolean get() = among.moved
-}
-
-/** Which steps are up. */
-@Stable
-internal class Steps(private var page: Any, private var depth: Int) {
-    var up by mutableStateOf(listOf(UpStep(page, 0f, this)))
-        private set
-    var moved = false
-        private set
-
-    fun turn(to: Any, deep: Int) {
-        if (to != page) {
-            val side = if (deep >= depth) 1f else -1f
-            up.firstOrNull { it.page == page }?.at = -side
-            // One called back while it still leaves turns round where it is.
-            up.firstOrNull { it.page == to }?.let { it.at = 0f } ?: run { up = up + UpStep(to, side, this) }
-            page = to
-            moved = true
-        }
-        depth = deep
-    }
-
-    fun settle() { up = up.filter { it.page == page } }
-}
 
 internal val LocalUpStep = compositionLocalOf<UpStep?> { null }
 
