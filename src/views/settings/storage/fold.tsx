@@ -24,7 +24,8 @@ export function Fold({ open, children }: { open: boolean; children: ReactNode })
   );
 }
 
-/** The rows, and for a moment those that were just taken away, in their old places. */
+/** The rows, and for a moment those that were just taken away, in their old places. `rows` may be made
+ * anew on every draw: what is held only changes with what is in it, or it would draw without end. */
 export function useLeaving<T>(rows: readonly T[], idOf: (row: T) => string) {
   const [held, setHeld] = useState(() => rows.map((row) => ({ id: idOf(row), row, gone: false })));
   useEffect(() => {
@@ -34,10 +35,16 @@ export function useLeaving<T>(rows: readonly T[], idOf: (row: T) => string) {
       before.forEach((entry, at) => {
         if (!kept.has(entry.id)) next.splice(at, 0, { ...entry, gone: true });
       });
-      return next;
+      const same =
+        next.length === before.length &&
+        next.every((entry, at) => entry.row === before[at].row && entry.gone === before[at].gone);
+      return same ? before : next;
     });
     const settled = window.setTimeout(
-      () => setHeld((now) => now.filter((entry) => !entry.gone)),
+      () =>
+        setHeld((now) =>
+          now.some((entry) => entry.gone) ? now.filter((entry) => !entry.gone) : now,
+        ),
       LEAVE_MS,
     );
     return () => window.clearTimeout(settled);
