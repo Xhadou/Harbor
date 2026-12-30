@@ -77,8 +77,10 @@ struct HarborAccountPart: View {
                     }
                     .task { await desk.count() }
                     SettingLine(id: "harbor.add", title: tr("Add a device"), desc: tr("Type the code the new device shows."), press: addDevice) { Chevron() }
-                    SettingLine(id: "harbor.newkey", title: tr("New recovery key"),
-                                desc: tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."),
+                    let unsaved = model.extras.recoveryKeys.unsaved
+                    SettingLine(id: "harbor.newkey", title: unsaved ? tr("Make a new recovery key") : tr("New recovery key"),
+                                desc: unsaved ? tr(RecoveryKeys.lost)
+                                    : tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."),
                                 press: newKey) { Chevron() }
                 }
             }
@@ -87,25 +89,12 @@ struct HarborAccountPart: View {
 
     private func turnOn() {
         let model = model
-        Task {
-            do {
-                if let code = try await model.vault.setUp() { Self.show(code, model) }
-                await model.refreshAccount()
-            } catch { Self.unreachable(model) }
-        }
+        Task { await model.turnVaultOn() }
     }
 
     private func newKey() {
         let model = model
-        Task {
-            do {
-                if let code = try await model.vault.newRecoveryKey() { Self.show(code, model) }
-            } catch { Self.unreachable(model) }
-        }
-    }
-
-    private static func show(_ code: String, _ model: AppModel) {
-        model.center.ask(letsGo: false) { close in RecoveryKeyDialog(code: code, close: close) }
+        Task { await model.newRecoveryKey() }
     }
 
     private static func unreachable(_ model: AppModel) {
@@ -325,6 +314,21 @@ struct CodeDialog: View {
             error = await go(draft)
             busy = false
             if error == nil { close() }
+        }
+    }
+}
+
+/// The new recovery key over whatever is open, and again after what took its place, until it is said to be saved.
+struct ShowsRecoveryKey: ViewModifier {
+    let model: AppModel
+
+    func body(content: Content) -> some View {
+        let keys = model.extras.recoveryKeys, due = keys.fresh != nil && model.center.dialog == nil && model.desk.dialog == nil && !model.playerCovers
+        content.onChange(of: due, initial: true) { _, due in
+            guard due, let code = keys.fresh else { return }
+            if model.center.isOpen { model.center.ask(letsGo: false) { close in RecoveryKeyDialog(code: code) { keys.saved(); close() } } } else {
+                model.desk.ask(letsGo: false) { close in RecoveryKeyDialog(code: code) { keys.saved(); close() } }
+            }
         }
     }
 }

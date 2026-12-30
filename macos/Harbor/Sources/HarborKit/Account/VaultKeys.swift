@@ -11,8 +11,8 @@ extension Vault {
     }
 
     /// The first device on the account: a new key, and the recovery key to show once. Nil when the
-    /// account has a key already, which this Mac then has to be given.
-    public func setUp() async throws -> String? {
+    /// account has a key already, which this Mac then has to be given. `sends`: as for `newRecoveryKey`.
+    public func setUp(sends: @Sendable (_ seal: String) async -> Void = { _ in }) async throws -> String? {
         guard let account = harbor.accountId else { return nil }
         let raw = VaultCrypto.newVaultKey()
         let code = VaultCrypto.randomCode(VaultCrypto.recoveryCodeLength)
@@ -22,27 +22,50 @@ extension Vault {
         } else {
             doc = Self.recoveryWrap(raw, code: code, account: account, over: JSON.Object())
         }
-        guard try await sync.push(Self.keys, baseRev: 0, value: .object(doc)) == nil else { return nil }
-        wrote(Self.keys, .object(doc), over: 0)
-        storeKey(raw)
+        if let seal = Self.sealOf(.object(doc)) { await sends(seal) }
+        guard harbor.accountId == account, try await putKeys(doc, over: 0) == nil else { return nil }
+        // Someone else may have signed in meanwhile: nothing of this account is kept for them.
+        if harbor.accountId == account {
+            wrote(Self.keys, .object(doc), over: 0)
+            storeKey(raw)
+        }
         return code
     }
 
+    /// The lock of the recovery key the account goes by, as far as this Mac knows.
+    public var recoverySeal: String? { Self.sealOf(docs[Self.keys]) }
+
+    /// What the recovery key locks, as the account has it: another one with every new recovery key, and no secret.
+    private static func sealOf(_ keys: JSON?) -> String? { keys?["recovery"]?["ct"]?.text }
+
+    /// Sends the account's keys: nil once they are there, else what another device put there. Where the
+    /// answer was lost they may have arrived all the same, and with them a recovery key nobody has seen.
+    private func putKeys(_ doc: JSON.Object, over rev: Int) async throws -> JSON.Object? {
+        do { return try await sync.push(Self.keys, baseRev: rev, value: .object(doc)) } catch {
+            guard mayPassLater(error), let state = try? await sync.state(), let there = Self.sealOf(state.first { Self.keyOf($0) == Self.keys }?["value"]),
+                  there == Self.sealOf(.object(doc)) else { throw error }
+            return nil
+        }
+    }
+
     /// A new recovery key for the same vault key; the old one stops working. Nil when this Mac doesn't hold the key.
-    public func newRecoveryKey() async throws -> String? {
+    /// `sends` is told the new one's lock before it goes out: from then on it may be the account's, whatever comes back.
+    public func newRecoveryKey(sends: @Sendable (_ seal: String) async -> Void = { _ in }) async throws -> String? {
         guard let account = harbor.accountId, let raw = usableKey() else { return nil }
         let code = VaultCrypto.randomCode(VaultCrypto.recoveryCodeLength)
         var current = try await sync.state().first { Self.keyOf($0) == Self.keys }?.object
         for _ in 0..<4 {
-            let next = Self.recoveryWrap(raw, code: code, account: account, over: current?["value"]?.object ?? JSON.Object())
-            let rev = current?["rev"]?.looseInt ?? 0
-            current = try await sync.push(Self.keys, baseRev: rev, value: .object(next))
+            let there = current?["value"]?.object
+            // Another device put a different key in meanwhile: this one is no longer the account's.
+            if let there, there["kid"]?.text != VaultCrypto.keyId(of: raw) { return nil }
+            let next = Self.recoveryWrap(raw, code: code, account: account, over: there ?? JSON.Object()), rev = current?["rev"]?.looseInt ?? 0
+            if let seal = Self.sealOf(.object(next)) { await sends(seal) }
+            guard harbor.accountId == account else { return nil }
+            current = try await putKeys(next, over: rev)
             if current == nil {
-                wrote(Self.keys, .object(next), over: rev)
+                if harbor.accountId == account { wrote(Self.keys, .object(next), over: rev) }
                 return code
             }
-            // Another device put a different key in meanwhile: this one is no longer the account's.
-            if current?["value"]?["kid"]?.text != VaultCrypto.keyId(of: raw) { return nil }
         }
         return nil
     }

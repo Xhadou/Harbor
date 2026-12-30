@@ -45,7 +45,7 @@ struct MainView: View {
         .ignoresSafeArea()
         .overlay { PartyPointers(model: model) }
         .modifier(SearchFollows(model: model))
-        .modifier(CollectionSheets(model: model)).modifier(AddonSheets(model: model))
+        .modifier(CollectionSheets(model: model)).modifier(AddonSheets(model: model)).modifier(ShowsRecoveryKey(model: model))
         .onChange(of: windowWidth < 840, initial: true) { _, narrow in Chrome.shared.narrow = narrow }
         .onChange(of: model.place) { Chrome.shared.peeks = false }
         .onChange(of: Reach(shows: shows, width: windowWidth < 1000 ? 208 : 240), initial: true) { old, now in

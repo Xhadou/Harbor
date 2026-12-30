@@ -121,14 +121,48 @@ struct DebridServiceTests {
     @Test func allDebridNeverTakesAnotherTorrentsLink() async throws {
         let http = Talk([
             "POST /v4/magnet/upload": #"{"status":"success","data":{"magnets":[{"id":5}]}}"#,
-            "GET /v4/magnet/status": #"{"status":"success","data":{"magnets":[{"id":4,"statusCode":4,"links":[{"link":"https://ad/bad","filename":"b.mkv"}]},{"id":5,"statusCode":4,"links":[{"link":"https://ad/good","filename":"g.mkv","size":9}]}]}}"#,
+            "POST /v4.1/magnet/status": #"{"status":"success","data":{"magnets":[{"id":4,"statusCode":4,"files":[{"n":"b.mkv","s":9,"l":"https://ad/bad"}]},{"id":5,"statusCode":4,"files":[{"n":"g.mkv","s":9,"l":"https://ad/good"}]}]}}"#,
             "GET /v4/link/unlock": #"{"status":"success","data":{"link":"https://dl.test/g","filename":"g.mkv","filesize":9}}"#,
         ])
         let link = try await AllDebrid(key: "k", http: http, pause: quick).link(hash: hash, fileIdx: nil, episode: nil)
         #expect(link.url == "https://dl.test/g")
         #expect(http.sent.last?.url == "https://api.alldebrid.com/v4/link/unlock?link=https%3A%2F%2Fad%2Fgood&agent=Harbor")
+        #expect(http.sent[1].bodyText == "id=5" && http.paths.count == 3)
         let bad = Talk(["GET /v4/user": #"{"status":"error","error":{"code":"AUTH_BAD_APIKEY"}}"#])
         #expect(await code { try await AllDebrid(key: "k", http: bad, pause: quick).account() } == "AUTH_BAD_APIKEY")
+    }
+
+    /// A season in folders, and its files asked for apart where the torrent itself came without them.
+    @Test func allDebridFindsTheEpisodeInTheFolders() async throws {
+        let http = Talk([
+            "POST /v4/magnet/upload": #"{"status":"success","data":{"magnets":[{"id":5}]}}"#,
+            "POST /v4.1/magnet/status": #"{"status":"success","data":{"magnets":{"id":5,"statusCode":4}}}"#,
+            "POST /v4/magnet/files": #"{"status":"success","data":{"magnets":[{"id":"4","files":[{"n":"Show.S01E02.mkv","s":9,"l":"https://ad/bad"}]},{"id":"5","files":[{"n":"Show","e":[{"n":"Show.S01E01.mkv","s":7,"l":"https://ad/1"},{"n":"More","e":[{"n":"Show.S01E02.mkv","s":8,"l":"https://ad/2"}]}]},{"n":"a.txt","s":1,"l":"https://ad/t"}]}]}}"#,
+            "GET /v4/link/unlock": #"{"status":"success","data":{"link":"https://dl.test/2","filename":"2.mkv","filesize":8}}"#,
+        ])
+        let link = try await AllDebrid(key: "k", http: http, pause: quick).link(hash: hash, fileIdx: nil, episode: EpisodeHint(season: 1, episode: 2))
+        #expect(link.url == "https://dl.test/2")
+        #expect(http.sent.last?.url.contains("link=https%3A%2F%2Fad%2F2&") == true)
+        #expect(http.sent.first { $0.url.contains("/magnet/files") }?.bodyText.removingPercentEncoding == "id[]=5")
+        let gone = Talk([
+            "POST /v4/magnet/upload": #"{"status":"success","data":{"magnets":[{"id":5}]}}"#, "POST /v4.1/magnet/status": #"{"status":"success","data":{"magnets":[{"id":5,"statusCode":4}]}}"#,
+            "POST /v4/magnet/files": #"{"status":"success","data":{"magnets":[{"id":"5","error":{"code":"MAGNET_INVALID_ID","message":"x"}}]}}"#,
+        ])
+        #expect(await code { try await AllDebrid(key: "k", http: gone, pause: quick).link(hash: hash, fileIdx: nil, episode: nil) } == "MAGNET_INVALID_ID")
+    }
+
+    @Test func allDebridsLibraryKnowsTheFilesOfWhatIsReady() async throws {
+        let http = Talk([
+            "POST /v4.1/magnet/status": #"{"status":"success","data":{"magnets":[{"id":1,"filename":"Film","size":9,"hash":"ABCD","statusCode":4},{"id":2,"filename":"Coming","statusCode":1},{"id":3,"filename":"Show","size":15,"statusCode":4}]}}"#,
+            "POST /v4/magnet/files": #"{"status":"success","data":{"magnets":[{"id":"3","files":[{"n":"Show","e":[{"n":"1.mkv","s":7,"l":"l1"},{"n":"2.mkv","s":8,"l":"l2"}]}]},{"id":"1","files":[{"n":"film.mkv","s":9,"l":"l0"}]}]}}"#,
+        ])
+        let list = try await AllDebrid(key: "library-key", http: http, pause: quick).library()
+        #expect(list == [DebridEntry(slug: .ad, id: "1", hash: "abcd", name: "Film", size: 9, files: [.init(id: "l0", name: "film.mkv", size: 9)]),
+                         DebridEntry(slug: .ad, id: "3", hash: "", name: "Show", size: 15, files: [.init(id: "l1", name: "1.mkv", size: 7), .init(id: "l2", name: "2.mkv", size: 8)])])
+        #expect(http.sent.last?.bodyText.removingPercentEncoding == "id[]=1&id[]=3")
+        // Nothing there is nothing to ask the files of.
+        let none = Talk(["POST /v4.1/magnet/status": #"{"status":"success","data":{"magnets":[]}}"#])
+        #expect(try await AllDebrid(key: "another-library-key", http: none, pause: quick).library().isEmpty && none.paths.count == 1)
     }
 
     @Test func premiumizePlaysItsOwnCopyWhenThatIsReady() async throws {

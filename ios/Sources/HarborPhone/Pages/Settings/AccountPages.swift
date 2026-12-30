@@ -8,9 +8,6 @@ struct HarborPage: View {
     @State private var lost = false
     @State private var ask: Ask?
     @State private var unlocks = false
-    @State private var code: Shown?
-
-    private struct Shown: Identifiable { let code: String; var id: String { code } }
 
     var body: some View {
         List {
@@ -28,17 +25,6 @@ struct HarborPage: View {
         .refreshable { await read() }
         .asks(for: $ask)
         .sheet(isPresented: $unlocks) { PadPage { KeyStep(skips: false) { unlocks = false } }.environment(app).presentationDragIndicator(.visible) }
-        .sheet(item: $code) { c in
-            PadPage {
-                VStack(spacing: 24) {
-                    GateHead(symbol: "key.fill", title: tr("Your recovery key"), text: tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."))
-                    GateCodeBox(code: c.code, secret: true)
-                    CopyButton(text: c.code, secret: true).buttonStyle(QuietWords())
-                    MainButton(tr("I've saved it")) { code = nil }
-                }
-            }
-            .hiddenAway().interactiveDismissDisabled()
-        }
     }
 
     // MARK: Its key
@@ -46,7 +32,7 @@ struct HarborPage: View {
     @ViewBuilder private var key: some View {
         switch app.vaultStatus {
         case .off:
-            Section { WorkRow(title: tr("Turn on")) { await make { try await app.vault.setUp() }; await app.refreshAccount() } } header: { Text(tr("Bring your sign-ins to your other devices")) } footer: {
+            Section { WorkRow(title: tr("Turn on")) { await app.turnVaultOn() } } header: { Text(tr("Bring your sign-ins to your other devices")) } footer: {
                 Foot(tr("Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them."))
             }
         case .locked:
@@ -58,16 +44,14 @@ struct HarborPage: View {
                 } label: { Line(tr("Use your Harbor password")) }
             } header: { Text(tr("This device needs your key")) } footer: { Foot(tr("Approve it from a device that already has your sign-ins, or use your recovery key.")) }
         case .ready:
+            let unsaved = app.extras.recoveryKeys.unsaved
+            if unsaved { Section { WorkRow(title: tr("Make a new recovery key")) { await app.newRecoveryKey() } } footer: { Foot(tr(RecoveryKeys.lost)) } }
             Section {
                 WorkRow(title: tr("Sync now"), text: app.watching.standing) { await app.watching.syncNow() }.task { await app.watching.count() }
                 Button(action: add) { Line(tr("Add a device"), tr("Type the code the new device shows.")) }
-                WorkRow(title: tr("New recovery key")) { await make { try await app.vault.newRecoveryKey() } }
+                if !unsaved { WorkRow(title: tr("New recovery key")) { await app.newRecoveryKey() } }
             }
         }
-    }
-
-    private func make(_ work: () async throws -> String?) async {
-        do { if let c = try await work() { code = Shown(code: c) } } catch { app.unreachable() }
     }
 
     private func add() {
@@ -147,6 +131,29 @@ struct HarborPage: View {
         ask = Ask(title: tr("Delete Harbor account"),
                   text: tr("This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this device, and your other devices are signed out. Stremio and your other services keep what they have.", ["username": app.username ?? ""]),
                   hint: tr("Password"), secure: true, action: tr("Delete"), danger: true) { await app.deleteAccount(password: $0) }
+    }
+}
+
+/// A new recovery key over whatever is open, till it is said to be saved: over Settings, or the tabs once that is closed.
+struct ShowsRecoveryKey: ViewModifier {
+    let app: AppModel
+    var when = true
+
+    private struct Shown: Identifiable { let code: String; var id: String { code } }
+
+    func body(content: Content) -> some View {
+        let keys = app.extras.recoveryKeys
+        content.sheet(item: Binding { when ? keys.fresh.map(Shown.init) : nil } set: { _ in }) { c in
+            PadPage {
+                VStack(spacing: 24) {
+                    GateHead(symbol: "key.fill", title: tr("Your recovery key"), text: tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."))
+                    GateCodeBox(code: c.code, secret: true)
+                    CopyButton(text: c.code, secret: true).buttonStyle(QuietWords())
+                    MainButton(tr("I've saved it")) { keys.saved() }
+                }
+            }
+            .hiddenAway().interactiveDismissDisabled()
+        }
     }
 }
 

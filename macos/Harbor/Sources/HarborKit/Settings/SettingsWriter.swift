@@ -33,7 +33,8 @@ public struct SettingsWriter: Sendable {
 
     /// Saves `changes` made in `id`'s Settings: this Mac's fields here, keys sealed in that
     /// profile's own vault, and the rest in its settings document and in those of the profiles it
-    /// shares settings with. Another section's fields and an old build's are never touched here.
+    /// shares settings with, the streaming services in their own section. The other sections' fields
+    /// and an old build's are never touched here.
     /// False when a part couldn't be saved.
     public func write(_ changes: [String: JSON?], for id: String, among list: [Profile]) async -> Bool {
         var parts: [SettingScope: [String: JSON?]] = [:]
@@ -42,6 +43,15 @@ public struct SettingsWriter: Sendable {
         var ok = true
         for (field, value) in parts[.sealed] ?? [:] {
             ok = ((try? await vault.writeSealedSetting(id, field, value?.text)) ?? false) && ok
+        }
+        if let ticked = changes["streaming"]??.object {
+            func left(_ ids: [String]) async -> [String] {
+                var out: [String] = []
+                for to in ids where !((try? await vault.writeServices(to, ticked)) ?? false) { out.append(to) }
+                return out
+            }
+            // What didn't get through is tried once more.
+            ok = await !left(left(settingsSharers(list, of: id))).contains(id) && ok
         }
         if let plain = parts[.synced] {
             for (i, to) in settingsSharers(list, of: id).enumerated() {

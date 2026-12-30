@@ -3,6 +3,7 @@ Account/FaceDoor.swift
 Account/GateDesk.swift
 Account/Handover.swift
 Account/ProfileActions.swift
+Account/RecoveryKeys.swift
 Addons/AddonDesk.swift
 Addons/AddonsHere.swift
 Alerts/AlertDesk.swift
