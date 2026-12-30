@@ -82,7 +82,7 @@ class PickerState(private val center: SourceCenter) {
     }
 
     private fun rows(found: FoundSources, r: SourcesRequest, dub: Boolean): List<TableSource> {
-        val list = if (r.download || center.host.kid) found.playable else found.all
+        val list = if (r.download || !center.opensPages) found.playable else found.all
         val anime = listOf("kitsu:", "mal:", "anilist:", "anidb:", "simkl:").any(r.title.id::startsWith)
         return SourceTable.readList(list, isEpisode = !r.title.isFilm, isAnime = anime, marksDub = dub, here = center.here)
     }

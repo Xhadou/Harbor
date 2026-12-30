@@ -125,6 +125,8 @@ class SourceCenter(
     val findsNothing: Boolean get() = host.addons.none { it.givesStreams } && host.debrids.desk.isEmpty
     val canOpenSettings: Boolean get() = !host.kid
     val mayAddAddons: Boolean get() = canOpenSettings && host.addonsRefused == null
+    /** A source that is only a web page leads anywhere: not for a child. */
+    val opensPages: Boolean get() = !host.kid
     val canDownload: Boolean get() = !host.kid && host.downloads != null
 
     /** The addon as installed, by its own id or by one it goes by. */

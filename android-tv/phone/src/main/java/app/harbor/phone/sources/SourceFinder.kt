@@ -119,6 +119,10 @@ class SourceFinder(val request: SourcesRequest, private val center: SourceCenter
         change(asked = true)
     }
 
+    /** The web page that is all there is of `s`, where the profile may open one. */
+    fun page(s: TableSource): String? =
+        s.source.stream.externalUrl?.takeIf { center.opensPages && s.opensPage && it.substringBefore("://", "").lowercase() in setOf("http", "https") }
+
     /** Whether it may be opened; what is wrong with it stands over the list otherwise. */
     fun allows(s: TableSource): Boolean {
         val code = PickTrouble.code(s.source.stream, services = !center.host.debrids.desk.isEmpty, peers = false)

@@ -130,7 +130,7 @@ internal fun SourceRows(finder: SourceFinder, onPick: (ScoredStream) -> Unit) {
 
     fun press(s: TableSource) {
         if (s.opensPage) {
-            s.source.stream.externalUrl?.let(Uri::parse)?.takeIf { it.scheme?.lowercase() in setOf("http", "https") }?.let { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, it)) } }
+            finder.page(s)?.let { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } }
             return
         }
         if (!finder.allows(s)) return

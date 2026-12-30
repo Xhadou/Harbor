@@ -557,6 +557,20 @@ class SourcesTest {
         }
     }
 
+    /** A web page leads anywhere: a child is offered none, and none opens. */
+    @Test fun aChildIsOfferedNoWebPage() = run {
+        for (kid in listOf(false, true)) {
+            val host = Host(listOf(Addon("https://a.example", "a", listOf(Addon.Resource("stream", null, null)), "a")), kid = kid)
+            suspend fun found(streams: String) = SourceFinder(film, SourceCenter(host, this, Web { """{"streams":[$streams]}""" })).also { it.search() }
+            val f = found(page(1) + "," + file(2))
+            assertEquals(if (kid) listOf(false) else listOf(false, true), f.rows.map { it.opensPage }.sorted())
+            assertEquals(kid, found(page(1)).none)
+            val pressed = rows(listOf(ScoredStream(StreamParser.parse(AddonStream("a", "A", externalUrl = "HTTPS://example.com/1")), 0.0, emptyList(), Tier.rough)))[0]
+            assertEquals(if (kid) null else "HTTPS://example.com/1", f.page(pressed))
+            assertNull(f.page(rows(listOf(ScoredStream(StreamParser.parse(AddonStream("a", "A", externalUrl = "intent://x")), 0.0, emptyList(), Tier.rough)))[0]))
+        }
+    }
+
     // Playing
 
     @Test fun playLooksForItselfOnlyWhereTheSettingsLetIt() = run {
