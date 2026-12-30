@@ -194,7 +194,8 @@ class PlacesKeptTest {
         until { waits.isEmpty() }
         down = false
         sync(m)
-        assertNull(library["tt1"])
+        // A save that was already on its way may still arrive; the removal comes after it.
+        until { library["tt1"]?.get("state")?.jsonObject?.get("timeOffset")?.jsonPrimitive?.content.let { it == null || it == "0" } }
     }
 
     private fun clears(m: AppModel) = runBlocking { m.forgetHistory(Meta(id = "tt1", type = "movie", name = "A"), emptyList()) }

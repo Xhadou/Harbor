@@ -46,6 +46,7 @@ import app.harbor.phone.look.Type
 import app.harbor.phone.look.Inter
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Move
+import kotlin.math.roundToInt
 
 /*
  * The player's own surfaces. The film lies on a surface of its own, which no blur can see: glass over
@@ -105,9 +106,23 @@ internal class BarsFoot {
     var tools by mutableStateOf(Rect.Zero)
     /** From the row's upper edge to the screen's lower one. */
     var height by mutableFloatStateOf(0f)
+    /** The same from the row's lower edge, over the timeline. */
+    var low by mutableFloatStateOf(0f)
     /** How wide the skip button in the row is; 0 without one. */
     var skip by mutableIntStateOf(0)
+    /** Where the film's name and its marks end, towards the buttons. */
+    var name by mutableFloatStateOf(0f)
+
+    /** The room between the name and the buttons, which is free down to the timeline; none where it is narrow. */
+    fun between(gap: Float, wide: Int, mirrored: Boolean): Between? {
+        val left = (if (mirrored) tools.right + skip else name) + gap
+        val right = (if (mirrored) name else tools.left - skip) - gap
+        return if (right - left < wide * 0.3f) null else Between(left.roundToInt(), (wide - right).roundToInt(), low)
+    }
 }
+
+/** Room for words: what is kept free at its [left], at its [right] and under it, in pixels. */
+internal data class Between(val left: Int, val right: Int, val under: Float)
 
 @Composable
 internal fun Glass(modifier: Modifier = Modifier, shape: RoundedCornerShape = Pill, content: @Composable BoxScope.() -> Unit) =

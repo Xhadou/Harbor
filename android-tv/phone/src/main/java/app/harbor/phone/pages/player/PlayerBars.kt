@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -130,8 +131,8 @@ internal fun Bars(film: FilmModel, edges: Edges, foot: BarsFoot, small: () -> Un
 
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = edges.side).padding(bottom = edges.bottom), Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth().onGloballyPositioned { whole = it.findRootCoordinates().size.height.toFloat(); foot.height = whole - it.positionInRoot().y }.graphicsLayer { alpha = rest }, Arrangement.spacedBy(16.dp), Alignment.Bottom) {
-            NowPlaying(film, Modifier.weight(1f).padding(end = with(LocalDensity.current) { foot.skip.toDp() }, bottom = 4.dp))
-            Glass(Modifier.onGloballyPositioned { foot.tools = it.boundsInRoot() }.graphicsLayer { alpha = panel }, RoundedCornerShape(25.dp)) {
+            NowPlaying(film, foot, Modifier.weight(1f).padding(end = with(LocalDensity.current) { foot.skip.toDp() }, bottom = 4.dp))
+            Glass(Modifier.onGloballyPositioned { foot.tools = it.boundsInRoot(); foot.low = it.findRootCoordinates().size.height - foot.tools.bottom }.graphicsLayer { alpha = panel }, RoundedCornerShape(25.dp)) {
                 Row {
                     Tool(Icons.Rounded.ClosedCaption, tr("Subtitles")) { film.open(Panel.Subtitles) }
                     Tool(Icons.Rounded.GraphicEq, tr("Audio")) { film.open(Panel.Audio) }
@@ -147,7 +148,7 @@ internal fun Bars(film: FilmModel, edges: Edges, foot: BarsFoot, small: () -> Un
 
 /** "S2 E4 · Woe's Hollow", and under it the film's own lettering or its name; beside that, where there is room, what the picture and the sound are. */
 @Composable
-private fun NowPlaying(film: FilmModel, modifier: Modifier) {
+private fun NowPlaying(film: FilmModel, foot: BarsFoot, modifier: Modifier) {
     val r = film.request
     val context = LocalContext.current
     val address = if (film.settings.showsLogo) r.title.logoArt else null
@@ -157,8 +158,13 @@ private fun NowPlaying(film: FilmModel, modifier: Modifier) {
     }
     val marks = QualityMark.brief(film.badges)
     val quick = move<Float>(QUICK)
-    Column(modifier, Arrangement.spacedBy(if (logo == null) 3.dp else 8.dp)) {
-        r.episode?.let { Text(numbered(it) + " · " + it.label, style = words(15, FontWeight.Medium), color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    var from by remember { mutableFloatStateOf(0f) }
+    var line by remember { mutableIntStateOf(0) }
+    var under by remember { mutableIntStateOf(0) }
+    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+    LaunchedEffect(from, line, under, mirrored) { foot.name = maxOf(line, under).let { if (mirrored) from - it else from + it } }
+    Column(modifier.onGloballyPositioned { from = it.positionInRoot().x + if (mirrored) it.size.width else 0 }, Arrangement.spacedBy(if (logo == null) 3.dp else 8.dp)) {
+        r.episode?.let { Text(numbered(it) + " · " + it.label, Modifier.onSizeChanged { s -> line = s.width }, style = words(15, FontWeight.Medium), color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         Layout({
             AnimatedContent(logo, transitionSpec = { fadeIn(quick) togetherWith fadeOut(quick) }, contentAlignment = Alignment.BottomStart, label = "name") { l ->
                 if (l == null) Text(r.title.name, style = words(22, FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -175,6 +181,7 @@ private fun NowPlaying(film: FilmModel, modifier: Modifier) {
             val gap = 18.dp.roundToPx()
             val fits = beside.width > 0 && name.width + gap + beside.width <= c.maxWidth
             val high = maxOf(name.height, if (fits) beside.height else 0)
+            under = name.width + if (fits) gap + beside.width else 0
             layout(c.maxWidth, high) {
                 name.placeRelative(0, high - name.height)
                 if (fits) beside.placeRelative(name.width + gap, high - beside.height)

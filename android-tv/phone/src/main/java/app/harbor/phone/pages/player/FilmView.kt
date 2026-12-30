@@ -1,8 +1,5 @@
 package app.harbor.phone.pages.player
 
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableIntStateOf
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
@@ -21,9 +18,13 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
 import androidx.media3.common.C
@@ -136,33 +137,38 @@ internal class FilmScreen(context: Context, private val film: FilmModel) : Frame
     }
 
     /** [raise]: how far the words stand over the lower edge, in shares of the height. */
-    fun cues(list: List<Cue>, look: SubtitleLook, raise: Float, shown: Boolean, bare: Boolean = false) {
+    fun cues(list: List<Cue>, look: SubtitleLook, raise: Float, shown: Boolean, bare: Boolean = false, left: Int = 0, right: Int = 0) {
         val (pictures, texts) = list.partition { it.bitmap != null }
         drawn.setCues(if (shown) pictures else emptyList())
+        written.setPadding(left, 0, right, 0)
         written.setBottomPaddingFraction(raise)
         written.setCues(if (shown) texts.let { if (bare) it.bare() else it }.laid(look, (look.spacing / LINES * PHONE * height).toFloat()) else emptyList())
     }
 }
 
-/** [covered]: how many pixels at the foot are under the controls. */
+/**
+ * [covered]: how many pixels at the foot are under the controls. [between]: the room among them, for a screen that wide,
+ * where the words are clear of the buttons in the middle too; without it they stand over all of them.
+ */
 @OptIn(UnstableApi::class)
 @Composable
-internal fun FilmView(film: FilmModel, covered: Float, modifier: Modifier = Modifier, moved: (Rect) -> Unit) {
+internal fun FilmView(film: FilmModel, covered: Float, between: (Int) -> Between?, modifier: Modifier = Modifier, moved: (Rect) -> Unit) {
     val context = LocalContext.current
     val view = remember(film) { FilmScreen(context, film).also { it.moved = moved } }
     DisposableEffect(film) { onDispose { view.leave() } }
     val look = film.settings.look
-    var tall by remember { mutableIntStateOf(0) }
-    val raise by animateFloatAsState(look.raise(if (tall > 0) covered / tall else 0f), move(QUICK), label = "raise")
+    var place by remember { mutableStateOf(IntSize.Zero) }
+    val beside = between(place.width).takeIf { look.liftsAboveControls }
+    val raise by animateFloatAsState(look.raise(if (place.height > 0) (beside?.under ?: covered) / place.height else 0f), move(QUICK), label = "raise")
     // A film that is prepared anew has another renderer for its styled subtitles.
     val tracks = film.picker?.tracks
     val shown = !film.inWindow || film.settings.windowShowsSubtitles
-    AndroidView({ view }, modifier.onSizeChanged { tall = it.height }) {
+    AndroidView({ view }, modifier.onSizeChanged { place = it }) {
         it.shape(film.size.width, film.size.height, film.size.pixelWidthHeightRatio, film.fills && !film.inWindow)
         if (tracks != null) it.look(look)
         // Notes for the hard of hearing go from the words of the track that is up, where they can be told apart.
         val track = film.picker?.text?.let { (g, i) -> g.getTrackFormat(i) }
         val bare = look.hidesNotes(track?.language, forced = track != null && track.selectionFlags and C.SELECTION_FLAG_FORCED != 0)
-        it.cues(film.cues, look, raise, shown, bare)
+        it.cues(film.cues, look, raise, shown, bare, beside?.left ?: 0, beside?.right ?: 0)
     }
 }
