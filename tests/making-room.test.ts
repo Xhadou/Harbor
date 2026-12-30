@@ -98,6 +98,17 @@ const item = (id: string, over: Partial<Item> = {}): Item => ({
 
 const mine = (...ids: string[]) => ids.map((id) => `p1|${id}|movie`);
 
+test("what another profile saved is known as theirs, what nobody is known to have saved isn't", () => {
+  const { state, room } = desk(
+    [item("mine"), item("theirs", { savedBy: "p2" }), item("older", { savedBy: undefined })],
+    [],
+  );
+  assert.equal(room.savedByOthers(["mine", "older"]), false);
+  assert.equal(room.savedByOthers(["mine", "theirs"]), true);
+  state.profile = "p2";
+  assert.equal(room.savedByOthers(["theirs"]), false);
+});
+
 test("only watched downloads of the open profile go by themselves, never one that plays", async () => {
   const { state, room } = desk(
     [

@@ -7,6 +7,7 @@ import {
   noteWatched,
   playingIds,
   removeDownloads,
+  savedByOthers,
   savedFilms,
   watchedToDelete,
 } from "@/lib/download/making-room";
@@ -25,8 +26,8 @@ import { useView } from "@/lib/view";
 import { Check, Loader2, Trash2 } from "./icons";
 import {
   ModalButton,
+  ROW_ACTION,
   ROW_ACTION_DANGER,
-  ROW_ACTION_PRIMARY,
   ROW_DESC,
   SettingGroup,
   SettingRow,
@@ -56,7 +57,7 @@ const RULES: Record<DeleteWatched, string> = {
 const LIMITS_GB = [25, 50, 100, 200, 500, 1000];
 
 /** Something that waits for a yes. */
-type Question = { title: string; sub?: string; yes: () => void };
+type Question = { title: string; sub?: string; others?: boolean; yes: () => void };
 
 /** A child's profile is led elsewhere; until then it is shown nothing. */
 export function StoragePanel() {
@@ -172,16 +173,19 @@ function Storage() {
 
   const askToDelete = (ids: string[], bytes: number, yes: () => void, sub?: string) => {
     const only = ids.length === 1 ? items.get(ids[0]) : undefined;
+    const others = savedByOthers(ids);
     setQuestion(
       only
         ? {
             title: t("Delete {name}", { name: only.title }),
             sub: [only.subtitle, size(bytes)].filter(Boolean).map(String).map(apart).join(" · "),
+            others,
             yes,
           }
         : {
             title: t("Delete {n} downloads, {size}?", { n: ids.length, size: size(bytes) }),
             sub,
+            others,
             yes,
           },
     );
@@ -268,7 +272,7 @@ function Storage() {
                     () => void clear(),
                   );
               }}
-              className={`${ROW_ACTION_PRIMARY} w-full justify-center`}
+              className={`${ROW_ACTION} hset-ready w-full justify-center`}
             >
               {busy ? (
                 <Loader2 size={18} className="animate-spin" />
@@ -314,22 +318,22 @@ function Storage() {
 
       <Section title={t("Downloads")}>
         <SettingGroup>
-          {watched.length > 0 && (
-            <SettingRow label={t("Delete what I've watched")}>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  const ids = watched.map((film) => film.id);
-                  askToDelete(ids, watchedBytes, () => void work(() => remove(ids)));
-                }}
-                className={ROW_ACTION_DANGER}
-              >
-                <Trash2 size={18} strokeWidth={1.9} />
-                {size(watchedBytes)}
-              </button>
-            </SettingRow>
-          )}
+          <SettingRow label={t("Delete what I've watched")}>
+            <button
+              type="button"
+              disabled={busy || watched.length === 0}
+              onClick={() => {
+                const ids = watched.map((film) => film.id);
+                askToDelete(ids, watchedBytes, () => void work(() => remove(ids)));
+              }}
+              className={`${ROW_ACTION_DANGER} hset-ready`}
+            >
+              <Trash2 size={18} strokeWidth={1.9} />
+              <span className="hset-swap">
+                <SoftSwap swapKey={size(watchedBytes)}>{size(watchedBytes)}</SoftSwap>
+              </span>
+            </button>
+          </SettingRow>
           <SettingRow
             label={t("Delete by itself after watching")}
             desc={t("Only downloads this profile saved go by themselves.")}
@@ -373,14 +377,16 @@ function Storage() {
             <ModalButton ghost onClick={() => setQuestion(null)}>
               {t("Cancel")}
             </ModalButton>
-            <ModalButton
+            <button
+              type="button"
               onClick={() => {
                 question?.yes();
                 setQuestion(null);
               }}
+              className={ROW_ACTION_DANGER}
             >
               {t("Delete")}
-            </ModalButton>
+            </button>
           </>
         }
       >
@@ -388,6 +394,9 @@ function Storage() {
           <p className={ROW_DESC} dir="auto">
             {question.sub}
           </p>
+        ) : null}
+        {question?.others ? (
+          <p className={ROW_DESC}>{t("Some of these were saved by other profiles.")}</p>
         ) : null}
       </SettingsModal>
     </div>

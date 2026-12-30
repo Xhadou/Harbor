@@ -92,6 +92,10 @@
 .hset-list {
   margin-inline: calc(-1 * var(--hset-row-pad-inline));
 }
+/* A button that can be pressed has the ink of the page; only one that is off is dim. */
+.hset-ready.hset-btn:where(:not(:disabled)) {
+  color: var(--color-ink);
+}
 .hset-swatch {
   width: 11px;
   height: 11px;

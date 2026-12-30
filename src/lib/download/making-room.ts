@@ -121,3 +121,11 @@ export function automaticDownloadFits(bytes: number | null | undefined): boolean
 }
 
 export const LIMIT_REACHED = "Automatic downloads wait: the limit for downloads is reached.";
+
+/** Whether somebody else is known to have saved one of these. */
+export function savedByOthers(ids: readonly string[]): boolean {
+  const profile = activeScopedProfileId();
+  return downloadsSnapshot().some(
+    (item) => ids.includes(item.id) && item.savedBy != null && item.savedBy !== profile,
+  );
+}

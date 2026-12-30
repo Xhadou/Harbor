@@ -157,7 +157,7 @@ function DeleteButton({
       disabled={disabled}
       aria-label={t("Delete {name}", { name })}
       onClick={onClick}
-      className={`${ROW_ACTION_DANGER} !w-11 justify-center !px-0`}
+      className={`${ROW_ACTION_DANGER} hset-ready !w-11 justify-center !px-0`}
     >
       <Trash2 size={18} strokeWidth={1.9} />
     </button>

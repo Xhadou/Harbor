@@ -15,7 +15,14 @@ import {
 } from "@/lib/usage/book";
 import { refreshUsage, resetUsage, useUsageBook } from "@/lib/usage/desk";
 import { apart, formatDay, useSize } from "@/lib/usage/size";
-import { OptionScale, ModalButton, ROW_ACTION, ROW_DESC, SettingsModal } from "./kit";
+import {
+  OptionScale,
+  ModalButton,
+  ROW_ACTION,
+  ROW_ACTION_DANGER,
+  ROW_DESC,
+  SettingsModal,
+} from "./kit";
 import { Section } from "./shared";
 import { Ring, SHADES, Swatch } from "./storage/ring";
 
@@ -132,7 +139,7 @@ function Usage() {
           type="button"
           disabled={!book || book.lines.length === 0}
           onClick={() => setAsking(true)}
-          className={ROW_ACTION}
+          className={`${ROW_ACTION} hset-ready`}
         >
           {t("Reset")}
         </button>
@@ -148,14 +155,16 @@ function Usage() {
             <ModalButton ghost onClick={() => setAsking(false)}>
               {t("Cancel")}
             </ModalButton>
-            <ModalButton
+            <button
+              type="button"
               onClick={() => {
                 setAsking(false);
                 void resetUsage().catch(() => {});
               }}
+              className={ROW_ACTION_DANGER}
             >
               {t("Reset")}
-            </ModalButton>
+            </button>
           </>
         }
       >
