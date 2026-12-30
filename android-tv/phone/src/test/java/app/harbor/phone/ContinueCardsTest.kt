@@ -2,12 +2,10 @@ package app.harbor.phone
 
 import app.harbor.phone.look.MenuItem
 import app.harbor.phone.pages.home.ContinueCards
-import app.harbor.phone.pages.home.releasedEpisodes
 import app.harbor.tv.LibItem
 import app.harbor.tv.LibState
 import app.harbor.tv.Meta
 import app.harbor.tv.NewEpisode
-import app.harbor.tv.Video
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -68,13 +66,5 @@ class ContinueCardsTest {
         val menu = ContinueCards.menu(new(1), listOf(new(1), new(2)), d).filterIsInstance<MenuItem.Deed>()
         menu.takeLast(2).forEach { it.go() }
         assertEquals(listOf("dismiss tt2:1:1", "dismiss tt2:1:1, tt2:1:2"), d.done)
-    }
-
-    @Test fun onlyWhatIsOutCounts() {
-        val videos = listOf(
-            Video(id = "0", season = 0, episode = 1), Video(id = "1", season = 1, episode = 1, released = "2020-01-01T00:00:00.000Z"),
-            Video(id = "2", season = 1, episode = 2), Video(id = "3", season = 1, episode = 3, released = "2999-01-01T00:00:00.000Z"),
-        )
-        assertEquals(listOf("1", "2"), releasedEpisodes(videos, System.currentTimeMillis()).map { it.id })
     }
 }

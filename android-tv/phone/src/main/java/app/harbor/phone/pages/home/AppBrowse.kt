@@ -21,6 +21,7 @@ import app.harbor.core.library.OtherIds
 import app.harbor.core.library.TitleCollection
 import app.harbor.core.library.Viewer
 import app.harbor.core.library.WatchingDesk
+import app.harbor.core.titles.releasedEpisodes
 import app.harbor.phone.base.AutoPick
 import app.harbor.phone.base.CollectionMark
 import app.harbor.phone.base.Feed
@@ -224,7 +225,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
                 val m = whole(t)
                 val out = releasedEpisodes(m.videos, now)
                 val seen = app.seenEpisodes(m)
-                out.isNotEmpty() && out.all { it.key in seen }
+                out.isNotEmpty() && out.all { "${it.season}:${it.episode}" in seen }
             } ?: return@launch
             if (here) shows[t.id] = all
         }
@@ -285,7 +286,3 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 /** What a press of Play may start without asking, as the profile's settings say; null: the list. */
 val AppModel.autoPick: AutoPick?
     get() = AutoPick(last = settingOn("rememberLastStream", true), best = settingOn("instantPlay", true)).takeIf { it.last || it.best }
-
-/** The episodes that are out, specials left alone; one without a date counts as out. */
-fun releasedEpisodes(videos: List<Video>, now: Long): List<Video> =
-    videos.filter { v -> v.season > 0 && (v.released?.let { app.harbor.tv.isoMs(it) }?.let { it <= now } ?: true) }
