@@ -19,6 +19,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.coroutines.EmptyCoroutineContext
 
 /** A show's list in other orders, with hidden episodes and marks. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -52,7 +53,7 @@ class EpisodesModelTest {
         }
         if (data == null) HttpReply(404, "") else HttpReply(200, """{"data":$data}""")
     }
-    private val asks = Tvdb(null, "https://service.test", memory, send, pause = {})
+    private val asks = Tvdb(null, "https://service.test", memory, send, pause = {}, work = EmptyCoroutineContext)
 
     private inner class Choices(var kind: TvdbOrder.Kind?) : EpisodeChoices() {
         val kept = HiddenEpisodes(memory, "p")

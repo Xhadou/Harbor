@@ -18,9 +18,11 @@ import app.harbor.tv.Parser
 import app.harbor.tv.Tracker
 import app.harbor.tv.isoMs
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonArray
@@ -316,7 +318,7 @@ class TrackerLists(
     val traktSend: TraktSend = { method, path, body ->
         try {
             val r = if (method == "GET") calls.traktReading(profile, path) else calls.reply(profile, Tracker.Trakt, method, path, json = body?.let(Parser::parseToJsonElement))
-            HttpReply(r.status, r.body)
+            HttpReply(r.status, r.body).also { withContext(Dispatchers.Default) { it.json } }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

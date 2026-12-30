@@ -1,9 +1,9 @@
 package app.harbor.phone.pages.title
 
+import app.harbor.core.base.readJson
 import app.harbor.tv.CastMember
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,7 +20,7 @@ internal object ImdbFree {
     suspend fun cast(fetch: suspend (String) -> String, imdb: String): List<CastMember> {
         if (!imdbId.matches(imdb)) return emptyList()
         val credits = withTimeoutOrNull(8_000) {
-            try { Json.parseToJsonElement(fetch("$BASE/$imdb/credits")) as? JsonObject }
+            try { readJson(fetch("$BASE/$imdb/credits")) as? JsonObject }
             catch (e: CancellationException) { throw e }
             catch (_: Exception) { null }
         }
