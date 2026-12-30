@@ -15,7 +15,7 @@ internal object StreamLanguages {
         "Spanish (Latin America)" to "LAT LATINO LATAM",
         "Korean" to "KOR KOREAN",
         "Japanese" to "JPN JAPANESE JAP",
-        "Chinese" to "CHN CHI CHINESE ZHO MAN MANDARIN CANTONESE",
+        "Chinese" to "CHN CHI CHINESE ZHO MANDARIN CANTONESE",
         "Portuguese" to "POR PORTUGUESE PTBR DUBLADO",
         "German" to "GER GERMAN DEU",
         "French" to "FRA FRENCH FRE VFF VFQ VOSTFR",
@@ -106,7 +106,7 @@ internal object StreamLanguages {
     )
 
     private val languageWords = Rx(
-        """\b(ENG(?:LISH)?|ITA(?:LIAN)?|RUS(?:SIAN)?|HIN(?:DI)?|ESP|SPA(?:NISH)?|LAT(?:INO|AM)?|CASTELLANO|KOR(?:EAN)?|JPN|JAPANESE|JAP|CHN|CHI(?:NESE)?|ZHO|MAN(?:DARIN)?|CANTONESE|POR(?:TUGUESE)?|PTBR|DUBLADO|GER(?:MAN)?|DEU|FRA|FRENCH|FRE|VFF|VFQ|VOSTFR|TUR(?:KISH)?|ARA(?:BIC)?|TAM(?:IL)?|TEL(?:UGU)?|CES|CZECH|CZE|DAN(?:ISH)?|FIN(?:NISH)?|HEB(?:REW)?|HUN(?:GARIAN)?|NLD|DUTCH|DUT|NOR(?:WEGIAN)?|POL(?:ISH)?|RON|ROM|ROMANIAN|SWE(?:DISH)?|THA|THAI|UKR(?:AINIAN)?|VIE(?:TNAMESE)?|MULTI|DUAL)\b""",
+        """\b(ENG(?:LISH)?|ITA(?:LIAN)?|RUS(?:SIAN)?|HIN(?:DI)?|ESP|SPA(?:NISH)?|LAT(?:INO|AM)?|CASTELLANO|KOR(?:EAN)?|JPN|JAPANESE|JAP|CHN|CHI(?:NESE)?|ZHO|MANDARIN|CANTONESE|POR(?:TUGUESE)?|PTBR|DUBLADO|GER(?:MAN)?|DEU|FRA|FRENCH|FRE|VFF|VFQ|VOSTFR|TUR(?:KISH)?|ARA(?:BIC)?|TAM(?:IL)?|TEL(?:UGU)?|CES|CZECH|CZE|DAN(?:ISH)?|FIN(?:NISH)?|HEB(?:REW)?|HUN(?:GARIAN)?|NLD|DUTCH|DUT|NOR(?:WEGIAN)?|POL(?:ISH)?|RON|ROM|ROMANIAN|SWE(?:DISH)?|THA|THAI|UKR(?:AINIAN)?|VIE(?:TNAMESE)?|MULTI|DUAL)\b""",
         "i",
     )
     private val flagPair = Rx("""[\u{1F1E6}-\u{1F1FF}][\u{1F1E6}-\u{1F1FF}]""", "u")
