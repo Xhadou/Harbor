@@ -50,6 +50,7 @@ import { cwAnimeIdentityKey, dedupeAnimeCw, warmCwAnimeIdentities } from "@/lib/
 import { dedupeCwItems } from "@/lib/cw-dedupe";
 import { cwNextDisplayCoords } from "@/lib/cw-next-display";
 import { seasonIndex } from "@/lib/season-index";
+import { releaseInstant } from "@/lib/episode-release-countdown";
 
 const ANIME_ID = /^(kitsu|mal|anilist|anidb):/;
 
@@ -238,7 +239,7 @@ function nextEpAired(
   let boundary = -1;
   for (let k = 0; k < list.length; k++) {
     const raw = list[k].airDate;
-    const t = raw ? Date.parse(raw) : NaN;
+    const t = releaseInstant(raw);
     if (Number.isFinite(t) && t <= now) boundary = k;
   }
   if (boundary < 0) return false;
@@ -995,7 +996,7 @@ export function useCwAdvance(
         for (const it of [...next.values(), ...extraItems]) {
           const air = (it as Record<string, unknown>).nextAirDate;
           if (typeof air !== "string") continue;
-          const at = Date.parse(air);
+          const at = releaseInstant(air);
           if (Number.isFinite(at) && at > Date.now() && at < soonest) soonest = at;
         }
         if (airTimerRef.current !== null) window.clearTimeout(airTimerRef.current);

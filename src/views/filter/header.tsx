@@ -225,7 +225,7 @@ function describe(
     title: f.name,
     subtitle: t(
       "The best {genre} {media}, layered by mood. Browse trending, dive into a director's run, sort by decade, find quiet gems.",
-      { genre: f.name.toLowerCase(), media: mediaWord.toLowerCase() },
+      { genre: t(f.name).toLowerCase(), media: mediaWord.toLowerCase() },
     ),
     Icon: Tag,
   };

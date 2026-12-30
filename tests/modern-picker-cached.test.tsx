@@ -143,7 +143,7 @@ function byItself(sent: ScoredStream[], asked: Partial<Asked>, last: ScoredStrea
     autoPlay: false,
     autoCancelled: false,
     autoExhausted: false,
-    rememberedAddonPending: false,
+    waitingForRemembered: false,
     p2pAutoConsent: true,
     resume: true,
     wasInvitedTo: () => false,

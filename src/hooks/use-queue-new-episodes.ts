@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
+import { isExactRelease, releaseInstant } from "@/lib/episode-release-countdown";
 import { localWatched, readContextWatchedSnapshot } from "@/lib/context-watched-state";
 import { hidesSharedCw, useProfiles } from "@/lib/profiles";
 import { applyQueueShowEpisodes, getQueueShows, queueScope, type QueueShow } from "@/lib/queue";
@@ -11,7 +12,6 @@ import type { PlayEpisode } from "@/lib/view";
 const FIRST_LOOK_MS = 10_000;
 const LOOK_EVERY_MS = 5 * 60_000;
 const SHOW_EVERY_MS = 30 * 60_000;
-const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 const PROFILE_EVENTS = [
   "harbor:active-profile-changed",
@@ -25,19 +25,19 @@ export function newEpisodesOf(
   enabledAt: number,
   now: number,
 ): PlayEpisode[] {
-  const enabledOn = Date.parse(new Date(enabledAt).toISOString().slice(0, 10));
+  const enabledOn = new Date(enabledAt).setHours(0, 0, 0, 0);
   const unique = new Map<string, PlayEpisode>();
   for (const episode of episodes) {
     const airDate = episode.airDate ?? "";
-    const released = Date.parse(airDate);
+    const released = releaseInstant(airDate);
     // A date without a time says nothing about the hour, so the day itself counts.
-    const isNew = DAY_ONLY.test(airDate) ? released >= enabledOn : released > enabledAt;
+    const isNew = isExactRelease(airDate) ? released > enabledAt : released >= enabledOn;
     if (!isNew || released > now || episode.season < 1 || episode.episode < 1) continue;
     unique.set(`${episode.season}:${episode.episode}`, episode);
   }
   return [...unique.values()].sort(
     (a, b) =>
-      Date.parse(a.airDate!) - Date.parse(b.airDate!) ||
+      releaseInstant(a.airDate) - releaseInstant(b.airDate) ||
       a.season - b.season ||
       a.episode - b.episode,
   );

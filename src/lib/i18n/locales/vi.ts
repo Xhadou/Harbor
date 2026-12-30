@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./vi/settings-refinements";
 import watching from "./vi/watching";
+import genreRails from "./vi/genre-rails";
 import coverage from "./vi/coverage";
 import subtitles from "./vi/subtitles";
 import gap from "./vi/gap";
@@ -134,6 +135,7 @@ const vi: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...watching,
+  ...genreRails,
 };
 
 export default vi;

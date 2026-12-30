@@ -1,11 +1,13 @@
 import { hasUncachedMarker } from "@/lib/streams/cached";
 import type { ModernSort, ModernSortKey } from "@/lib/streams/modern-sort";
 import { extractFilenameLine } from "@/lib/streams/parser/parser-filename";
+import { opensPage } from "@/lib/streams/web-page";
 import type { DebridSlug, HdrFormat, Resolution, ScoredStream } from "@/lib/streams/types";
 import { anyStreamCached } from "../picker-utils";
 import { FACET_DIMS } from "../stream-facets";
 
 export type { ModernSort, ModernSortKey };
+export { opensPage };
 
 const SORT_KEYS: readonly ModernSortKey[] = ["name", "resolution", "seeders", "size"];
 
@@ -24,11 +26,6 @@ function firstLine(text: string | undefined): string | undefined {
     ?.split("\n")
     .map((line) => line.trim())
     .find((line) => VISIBLE.test(line));
-}
-
-/** An entry that only opens a web page has no file behind it, whatever its text says of one. */
-export function opensPage(s: Pick<ScoredStream, "url" | "infoHash" | "externalUrl">): boolean {
-  return !s.url && !s.infoHash && !!s.externalUrl;
 }
 
 /** A link that its add-on does not call uncached. */

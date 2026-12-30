@@ -21,6 +21,7 @@ import type { Meta } from "@/lib/cinemeta";
 import type { PlayEpisode, PlayerStreamRef } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { useActiveKid } from "@/lib/profiles";
+import { opensPage } from "@/lib/streams/web-page";
 import { FiltersMenu, type SwitcherFilters } from "./stream-switcher/filters-menu";
 import { sourceGroup } from "@/views/play-picker/quality-filter";
 import { KidsStreamSwitcher } from "./stream-switcher/kids-switcher";
@@ -181,17 +182,19 @@ export function StreamSwitcher({
 
   const keptStreams = useMemo<ScoredStream[]>(() => {
     const all = cache?.result.picker.all ?? [];
-    return filterStreamsByMode(all, settings.streamMode);
-  }, [cache, settings.streamMode]);
+    return filterStreamsByMode(kid ? all.filter((s) => !opensPage(s)) : all, settings.streamMode);
+  }, [cache, settings.streamMode, kid]);
   const rejectedStreams = useMemo<ScoredStream[]>(
     () =>
-      (cache?.result.rejected ?? []).map((r) => ({
-        ...r.stream,
-        score: 0,
-        reasons: [{ signal: `filtered:${r.reason}`, delta: 0 }],
-        tier: "ROUGH" as const,
-      })),
-    [cache],
+      (cache?.result.rejected ?? [])
+        .filter((r) => !kid || !opensPage(r.stream))
+        .map((r) => ({
+          ...r.stream,
+          score: 0,
+          reasons: [{ signal: `filtered:${r.reason}`, delta: 0 }],
+          tier: "ROUGH" as const,
+        })),
+    [cache, kid],
   );
   const [showFiltered, setShowFiltered] = useState(false);
   const allStreams = useMemo<ScoredStream[]>(

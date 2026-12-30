@@ -7,6 +7,7 @@ import * as React from "react";
 import * as jsx from "react/jsx-runtime";
 import * as icons from "lucide-react";
 import { createRoot } from "react-dom/client";
+import * as releases from "../src/lib/episode-release-countdown.ts";
 
 function harness(presentation: "baseline" | "popout") {
   const dom = new JSDOM(
@@ -31,6 +32,7 @@ function harness(presentation: "baseline" | "popout") {
     react: React,
     "react/jsx-runtime": jsx,
     "lucide-react": icons,
+    "@/lib/episode-release-countdown": releases,
     "@/lib/i18n": { useT: () => (key: string) => key },
     "@/lib/manual-watched": {
       manualWatchedState: () => false,

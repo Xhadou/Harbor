@@ -235,7 +235,7 @@ test("ContinueCard captures episode airDate and displays timer countdown when un
   );
   assert.match(
     continueCardSrc,
-    /const isUnairedDate = epAirDate \? Date\.parse\(epAirDate\) > now : false;/,
+    /const isUnairedDate = releaseInstant\(epAirDate\) > now;/,
     "ContinueCard must detect future airDate",
   );
   assert.match(

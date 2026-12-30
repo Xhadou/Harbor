@@ -6,7 +6,12 @@ import { hasInstantMarker, streamMatchesLangs, torrentFilename } from "./picker-
 import { episodeVariantMatch } from "@/lib/streams/episode-file";
 import { episodeSpanContains } from "@/lib/episode-span";
 import type { AddonProgress } from "@/lib/streams/addons";
-import { preferredSourceAddonPending, type PlaybackEntry } from "@/lib/playback-history";
+import {
+  preferredSourceAddonPending,
+  streamMatchesRememberedSource,
+  streamMatchesSource,
+  type PlaybackEntry,
+} from "@/lib/playback-history";
 
 const AUTO_SETTLE_MS = 1500;
 const AUTO_SETTLE_PACK_MS = 4000;
@@ -14,6 +19,39 @@ const HIGH_CONFIDENCE_GRACE_MS = 350;
 const HOST_SOURCE_WAIT_MS = 12_000;
 const QUORUM_RATIO = 0.8;
 const QUORUM_CAP_MS = 10_000;
+/** How long the addon of last time is waited for while another source could start. */
+const LAST_GRACE_MS = 5_000;
+/** The same where a season is to keep to its source. */
+const LOCKED_GRACE_MS = 10_000;
+
+/**
+ * Whether the addon of last time is still waited for. It may take a minute to answer, so not
+ * without end where something else can start; where nothing can, for as long as it takes.
+ */
+export function usePreferredSourceWait({
+  pending,
+  canStart,
+  locked,
+  firstResultAt,
+}: {
+  pending: boolean;
+  /** Another source could start now. */
+  canStart: boolean;
+  locked: boolean;
+  /** When the first source came; the seconds are counted from there. */
+  firstResultAt: number | null;
+}): boolean {
+  const grace = locked ? LOCKED_GRACE_MS : LAST_GRACE_MS;
+  const [waitedOutFor, setWaitedOutFor] = useState<number | null>(null);
+  const waits = pending && !(canStart && firstResultAt != null && waitedOutFor === firstResultAt);
+  useEffect(() => {
+    if (!waits || !canStart || firstResultAt == null) return;
+    const rest = Math.max(0, firstResultAt + grace - performance.now());
+    const timer = window.setTimeout(() => setWaitedOutFor(firstResultAt), rest);
+    return () => window.clearTimeout(timer);
+  }, [waits, canStart, firstResultAt, grace]);
+  return waits;
+}
 
 export function useAutoFire(args: {
   autoActive: boolean;
@@ -34,6 +72,8 @@ export function useAutoFire(args: {
   hostSource?: SourceDescriptor | null;
   preferredSourceEntry?: PlaybackEntry | null;
   preferredSourceMatched?: boolean;
+  /** The preferred source is the one a season is to keep to. */
+  preferredSourceLocked?: boolean;
   season?: number | null;
   episode?: number | null;
   addonQuorum: AddonProgress;
@@ -41,7 +81,13 @@ export function useAutoFire(args: {
   autoFiredRef: React.MutableRefObject<boolean>;
   setAutoSettleReady: (v: boolean) => void;
   setAutoCancelled: (v: boolean) => void;
-  onPlay: (s: ScoredStream, committed: boolean, skipP2pConfirm?: boolean, auto?: boolean) => void;
+  onPlay: (
+    s: ScoredStream,
+    committed: boolean,
+    skipP2pConfirm?: boolean,
+    auto?: boolean,
+    standsIn?: boolean,
+  ) => void;
 }): { waitingForPreferredSource: boolean } {
   const {
     autoActive,
@@ -62,6 +108,7 @@ export function useAutoFire(args: {
     hostSource,
     preferredSourceEntry,
     preferredSourceMatched,
+    preferredSourceLocked = false,
     season,
     episode,
     addonQuorum,
@@ -106,11 +153,25 @@ export function useAutoFire(args: {
     pipelineDone,
     addonQuorum,
   );
-  // Wait for the remembered source's own addon to answer instead of giving up
-  // after a fixed budget. A slow aggregator (AIOStreams) is allowed to take its
-  // full request timeout. Settlement is published with processed candidates by
-  // the pipeline; Cancel remains available throughout the wait.
-  const waitingForPreferredSource = preferredAddonPending;
+  // Settlement is published with processed candidates by the pipeline; Cancel
+  // remains available throughout the wait.
+  const top = autoCandidates[0];
+  const waitsForAddon = usePreferredSourceWait({
+    pending: preferredAddonPending,
+    canStart: top != null && topInstantPlayable(top),
+    locked: preferredSourceLocked,
+    firstResultAt,
+  });
+  // The same release from another addon is as good where it starts at once.
+  const anyAddons = preferredSourceEntry && { ...preferredSourceEntry, addonId: null };
+  const topIsAsGood =
+    top != null &&
+    anyAddons != null &&
+    (isCached(top) || !!top.url) &&
+    (preferredSourceLocked
+      ? streamMatchesSource(top, anyAddons)
+      : streamMatchesRememberedSource(top, anyAddons));
+  const waitingForPreferredSource = waitsForAddon && !topIsAsGood;
   const protectingPreferredSource = !!preferredSourceEntry && !preferredSourceMatched;
 
   useEffect(() => {
@@ -239,7 +300,7 @@ export function useAutoFire(args: {
     autoFiredRef.current = true;
     const p2pConsentPick =
       !isCached(pick) && !pick.url && p2pAutoConsent && engineP2pEligible(pick);
-    onPlay(pick, p2pConsentPick, p2pConsentPick, true);
+    onPlay(pick, p2pConsentPick, p2pConsentPick, true, preferredAddonPending);
   }, [
     autoActive,
     rememberedHandledFirst,
@@ -260,6 +321,7 @@ export function useAutoFire(args: {
     waitingForHostSource,
     waitingForPreferredSource,
     protectingPreferredSource,
+    preferredAddonPending,
   ]);
 
   return { waitingForPreferredSource };

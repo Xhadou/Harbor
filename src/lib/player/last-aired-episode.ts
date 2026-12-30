@@ -1,4 +1,5 @@
 import type { PlayEpisode } from "@/lib/view";
+import { releaseInstant } from "@/lib/episode-release-countdown";
 
 /** True when the target is the newest episode that has already aired. */
 export function isLastAiredEpisode(
@@ -8,7 +9,7 @@ export function isLastAiredEpisode(
 ): boolean {
   let latest: PlayEpisode | null = null;
   for (const episode of episodes) {
-    const aired = Date.parse(episode.airDate ?? "");
+    const aired = releaseInstant(episode.airDate);
     if (!Number.isFinite(aired) || aired > now) continue;
     if (
       !latest ||

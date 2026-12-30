@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
+import { isExactRelease, releaseInstant } from "../src/lib/episode-release-countdown.ts";
 const output = ts.transpileModule(
   readFileSync(new URL("../src/hooks/use-queue-new-episodes.ts", import.meta.url), "utf8"),
   { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } },
@@ -34,6 +35,7 @@ function fixture() {
       },
     },
     "@/lib/settings": { useSettings: () => ({ settings: { cwPerProfile: true, tmdbKey: "" } }) },
+    "@/lib/episode-release-countdown": { isExactRelease, releaseInstant },
     "@/lib/auth": { useAuth: () => ({ authKey: null }) },
     "@/lib/profiles": {
       useProfiles: () => ({ activeProfile: {}, profiles: [] }),
