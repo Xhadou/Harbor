@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import app.harbor.core.library.ReminderDesk
 import app.harbor.phone.R
 import app.harbor.phone.look.Art
 import app.harbor.phone.look.GlassButton
+import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.MenuButton
 import app.harbor.phone.look.MenuItem
 import app.harbor.phone.look.Nothing

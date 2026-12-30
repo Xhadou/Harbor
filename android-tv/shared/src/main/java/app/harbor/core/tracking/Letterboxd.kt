@@ -474,7 +474,7 @@ class Letterboxd(
             val seen = out.map { it.id }.toSet()
             film?.let { f -> out += reviews(f, base).filter { it.id !in seen } }
         }
-        var list = whole(out)
+        var list = whole(out.distinctBy { it.id })
         list = when {
             sort == LetterboxdReviews.Sort.longest -> list.sortedByDescending { it.text.length }
             // One without stars goes last either way.
@@ -490,7 +490,7 @@ class Letterboxd(
         if (!memberName.matches(username)) return emptyList()
         val slug = slugs[imdb] ?: slug(imdb, html(Letterboxd.page(imdb))) ?: return emptyList()
         val url = "https://letterboxd.com/$username/friends/film/$slug/reviews/"
-        return html(url)?.let { reviews(it, url) }.orEmpty()
+        return html(url)?.let { reviews(it, url) }.orEmpty().distinctBy { it.id }
     }
 
     /** Lists cut a long review short; the rest stands on a page of its own. */

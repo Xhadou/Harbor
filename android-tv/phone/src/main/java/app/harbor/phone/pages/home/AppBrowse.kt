@@ -109,9 +109,19 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         return SeenTitles(marks.movies + marks.episodes.map { it.substringBefore('|') } + places.map { it._id }, places.map { it.name }.filterTo(HashSet()) { it.isNotBlank() })
     }
 
-    /** The model reads and opens the profile's marks each time it is asked; what it said holds until something changes. */
-    private val films by derivedStateOf { app.active; app.continueWatching; app.saved; app.addonNames; marked; app.settingsNow; HashMap<String, Boolean>() }
-    fun filmSeen(id: String): Boolean = here && films.getOrPut(id) { app.filmWatched(id) }
+    /** The model opens the profile's marks to answer: once for all films asked about together. What it said holds until something changes. */
+    private inner class Films {
+        private val said = HashMap<String, Boolean>()
+        private var asks: (String) -> Boolean = { false }
+        private var since = 0L
+        fun seen(id: String): Boolean = said.getOrPut(id) {
+            val now = System.nanoTime()
+            if (since == 0L || now - since > 2_000_000_000) { asks = app.filmsWatched(); since = now }
+            asks(id)
+        }
+    }
+    private val films by derivedStateOf { app.active; app.continueWatching; app.saved; app.addonNames; marked; app.settingsNow; Films() }
+    fun filmSeen(id: String): Boolean = here && films.seen(id)
     override fun watched(m: Meta): Boolean = m.isMovie && listOfNotNull(m.id, m.imdb_id, ids.of(m.id)).distinct().any(::filmSeen)
 
     override val held: Set<String> get() = listOf(Place.Movies, Place.Shows, Place.Anime).filter { !app.shown(it) }.mapNotNullTo(HashSet()) { it.lockKey }

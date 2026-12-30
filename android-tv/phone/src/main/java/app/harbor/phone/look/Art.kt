@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -120,6 +121,8 @@ fun Art(
 
 private val shadow = Shadow(Color.Black.copy(alpha = 0.35f), androidx.compose.ui.geometry.Offset(0f, 8f), 26f)
 
+private class Lettering(val image: ImageBitmap, val black: Boolean)
+
 /** A title in its own lettering, or in type where it has none. Black lettering is drawn white: the page is dark. */
 @Composable
 fun TitleMark(
@@ -128,25 +131,22 @@ fun TitleMark(
 ) {
     val context = LocalContext.current
     val px = Pictures.bucket(with(LocalDensity.current) { width.toPx() })
-    var got by remember(name, logo) { mutableStateOf(logo?.let { l -> Pictures.held(context, l, px)?.let { Got(l, it) } }) }
+    var got by remember(name, logo) { mutableStateOf(logo?.let { l -> Pictures.knownBlack(l)?.let { black -> Pictures.held(context, l, px)?.let { Lettering(it.asImageBitmap(), black) } } }) }
     // The name is never waited for longer than a blink.
     var type by remember(name, logo) { mutableStateOf(logo == null) }
     var lost by remember(name, logo) { mutableStateOf(false) }
     LaunchedEffect(name, logo, if (lost) Reach.returns else 0) {
         if (logo == null || got != null) return@LaunchedEffect
         val late = launch { delay(150); type = true }
-        val b = Pictures.get(context, logo, px)
+        val b = Pictures.get(context, logo, px)?.let { withContext(Dispatchers.Default) { Lettering(it.asImageBitmap(), Pictures.isBlack(it, logo)) } }
         late.cancel()
-        if (b != null) { got = Got(logo, b); type = false; lost = false } else { type = true; lost = true }
+        if (b != null) { got = b; type = false; lost = false } else { type = true; lost = true }
     }
     // Words that stand in for the lettering may be higher than it is, where they are set large.
     Box(modifier.widthIn(max = width).then(if (got != null) Modifier.height(height) else Modifier.heightIn(min = height)).clearAndSetSemantics { contentDescription = name; heading() }, side) {
         val here = got
         AnimatedVisibility(here != null, enter = fadeIn(Motion.quick.here()), exit = fadeOut(Motion.quick.here())) {
-            if (here != null) {
-                val black = remember(here) { Pictures.isBlack(here.image, here.url) }
-                Image(remember(here) { here.image.asImageBitmap() }, null, Modifier.widthIn(max = width).height(height), side, ContentScale.Fit, colorFilter = if (black) ColorFilter.tint(Theme.ink) else null)
-            }
+            if (here != null) Image(here.image, null, Modifier.widthIn(max = width).height(height), side, ContentScale.Fit, colorFilter = if (here.black) ColorFilter.tint(Theme.ink) else null)
         }
         AnimatedVisibility(here == null && type, enter = fadeIn(Motion.quick.here()), exit = fadeOut(Motion.quick.here())) {
             Fit(name, font.copy(shadow = shadow), lines = 3, least = 0.6f, align = TextAlign.Center, color = Theme.ink)

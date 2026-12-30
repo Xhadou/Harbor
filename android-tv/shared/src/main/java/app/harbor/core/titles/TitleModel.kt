@@ -10,6 +10,7 @@ import app.harbor.tv.TitleRatings
 import app.harbor.tv.TmdbCollection
 import app.harbor.tv.Video
 import app.harbor.tv.openingEpisode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -28,7 +29,7 @@ interface TitleSource {
 data class TitleState(
     val meta: Meta,
     val failed: Boolean = false,
-    /** A child's profile, and the title is over its age: nothing of it is shown. */
+    /** A child's profile, and the title is over its age, or nobody could say (then [failed] too): nothing of it is shown. */
     val refused: Boolean = false,
     /** The page has its episodes and what was watched of them. */
     val arrived: Boolean = false,
@@ -73,10 +74,16 @@ class TitleModel(
 
     suspend fun load() {
         set { copy(failed = false) }
-        if (gate.viewer.isKid && !gate.allows(asked.imdb_id ?: asked.id, asked.type)) {
-            set { copy(refused = true) }
+        val may = try {
+            gate.knows(asked.imdb_id ?: asked.id, asked.type)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            set { copy(refused = true, failed = gate.asks) }
             return
         }
+        set { copy(refused = !may) }
+        if (!may) return
         val m = attempt { source.meta(asked) }
         if (m == null) set { copy(failed = true) } else set { copy(meta = merged(m)) }
         refresh()

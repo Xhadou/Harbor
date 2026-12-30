@@ -118,10 +118,10 @@ fun TrackerListPage(model: TrackerListModel) {
             else -> {
                 if (model.failed) item(key = "old") { Again(model) }
                 if (sections.isEmpty()) item(key = "empty") { Nothing("bookmark", tr("Nothing here yet.")) }
-                for (section in sections) {
-                    item(key = "head-${section.name}") { ListHead(section.name) }
-                    itemsIndexed(section.rows, key = { i, r -> "${section.name}-$i-${r.meta.id}" }) { _, r ->
-                        TitleRow(r.meta, "tracker-${model.tab}-${section.name}", line = LineWords.of(r.meta), trailing = r.trailing)
+                sections.forEachIndexed { n, section ->
+                    item(key = "head-$n") { ListHead(section.name) }
+                    itemsIndexed(section.rows, key = { i, r -> "$n-$i-${r.meta.id}" }) { _, r ->
+                        TitleRow(r.meta, "tracker-${model.tab}-$n", line = LineWords.of(r.meta), trailing = r.trailing)
                     }
                 }
             }

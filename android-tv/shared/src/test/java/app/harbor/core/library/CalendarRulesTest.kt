@@ -2,6 +2,7 @@ package app.harbor.core.library
 
 import app.harbor.tv.Meta
 import java.time.ZoneId
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
@@ -35,6 +36,22 @@ class CalendarRulesTest {
         assertEquals(JsonPrimitive(1), choices.json["other"])
         assertEquals(false, choices.shows(CalendarChoices.Kind.anime))
         assertEquals(true, choices.shows(CalendarChoices.Kind.movie))
+    }
+
+    @Test fun anEpisodesDayIsTheSameWestOfGreenwichAsOnItsPage() = runTest {
+        val show = """{"meta":{"id":"tt1","type":"series","name":"Show","videos":[
+            {"id":"tt1:1:1","season":1,"episode":1,"released":"2025-12-28T00:00:00.000Z"},{"id":"tt1:1:2","season":1,"episode":2,"released":"2025-12-29T02:30:00.000Z"}]}}"""
+        val saved = listOf(LibraryEntry(app.harbor.tv.LibItem(_id = "tt1", name = "Show", type = "series"), date = null, point = null))
+        for (zone in listOf("America/New_York", "Asia/Tokyo")) {
+            val calendar = ReleaseCalendar(
+                CalendarOptions(), CustomCalendar(), TrackerCalendar(null, null), clock(zone),
+                fetch = { if ("/meta/series/tt1" in it) show else throw java.io.IOException("not here") }, post = { _, _ -> throw java.io.IOException("not here") },
+            )
+            val days = calendar.month(2025, 12, CalendarSource.library, saved).associate { it.number to it.date }
+            assertEquals(zone, "2025-12-28", days["S01E01"])
+            // One with its time of day falls on its day here.
+            assertEquals(zone, if (zone == "Asia/Tokyo") "2025-12-29" else "2025-12-28", days["S01E02"])
+        }
     }
 
     @Test fun labels() {

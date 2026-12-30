@@ -50,8 +50,4 @@ class LibraryModel(
         val l = attempt { source.set(m, on) }
         set { copy(library = l ?: library, unsaved = l == null) }
     }
-
-    fun clearHistory(id: String) = scope.launch {
-        if (attempt { source.clearHistory(id) } == true) load()
-    }
 }

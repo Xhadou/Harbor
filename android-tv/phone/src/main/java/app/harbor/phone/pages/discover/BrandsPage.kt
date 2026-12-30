@@ -20,6 +20,10 @@ import app.harbor.phone.look.Nothing
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.lists.shown
 import app.harbor.tv.Meta
+import java.util.Locale
+
+/** In the app's language, which needn't be the phone's. */
+internal fun countryName(code: String): String = Locale("", code).getDisplayCountry(Locale.forLanguageTag(Words.current.language))
 
 /** Every studio or network there is. */
 @Composable
@@ -35,7 +39,6 @@ fun BrandsPage(kind: Brand.Kind) {
     fun sortName(s: Brand.Sort) = when (s) {
         Brand.Sort.Popular -> tr("Most popular"); Brand.Sort.Titles -> tr("Most titles"); Brand.Sort.Rated -> tr("Highest rated"); Brand.Sort.Alpha -> tr("A to Z")
     }
-    fun countryName(c: String) = java.util.Locale("", c).displayCountry
     val across = if (bigText) 1 else 2
     PageFrame(if (of == Brand.Kind.Studio) tr("All studios") else tr("All networks"), spacing = Theme.gap, end = {
         MenuButton({

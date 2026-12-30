@@ -46,7 +46,6 @@ class LibraryFollowsTest {
         override suspend fun recordOwnership(profile: String, ids: List<String>, on: Boolean, t: Long) = true
         override suspend fun library(key: String) = answers.removeFirst()()
         override suspend fun setInLibrary(key: String, id: String, type: String, name: String, poster: String?, on: Boolean) {}
-        override suspend fun clearHistory(key: String, id: String) {}
     }
 
     private fun item(id: String, temp: Boolean = false) = LibItem(_id = id, name = id, type = "movie", temp = temp)
