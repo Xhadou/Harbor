@@ -95,7 +95,7 @@ internal fun BoxScope.Cover(film: FilmModel, edges: Edges) {
             }
         }
     }
-    if (film.failure != null || !film.controlsShown) Tool(Icons.Rounded.Close, tr("Close"), Modifier.align(Alignment.TopStart).padding(start = edges.side, top = edges.top), glass = true, drawn = 26.dp) { film.close() }
+    Tool(Icons.Rounded.Close, tr("Close"), Modifier.align(Alignment.TopStart).padding(start = edges.side, top = edges.top), glass = true, drawn = 26.dp) { film.close() }
 }
 
 private fun choose(film: FilmModel) { val r = film.request; film.close(); film.host.chooseSource(r) }

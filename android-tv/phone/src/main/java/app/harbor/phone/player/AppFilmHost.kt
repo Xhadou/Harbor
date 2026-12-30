@@ -1,6 +1,7 @@
 package app.harbor.phone.player
 
 import app.harbor.core.subtitles.SubtitleLook
+import app.harbor.phone.base.Way
 import app.harbor.tv.AddonSubtitle
 import app.harbor.tv.AppModel
 import app.harbor.tv.Fit
@@ -20,7 +21,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 
 /** The app's own answers. Links that a debrid service makes are for whoever has those: this one plays addresses. */
-open class AppFilmHost(protected val model: AppModel) : FilmHost {
+open class AppFilmHost(protected val model: AppModel, private val way: Way? = null) : FilmHost {
     override val kid: Boolean get() = model.kid
 
     private fun number(k: String) = (model.setting(k) as? JsonPrimitive)?.doubleOrNull
@@ -92,6 +93,8 @@ open class AppFilmHost(protected val model: AppModel) : FilmHost {
     }
 
     override fun watched(r: PlaybackRequest): Set<String> = model.watchedEpisodes
+    override suspend fun moreLike(r: PlaybackRequest): List<Meta> = model.titlesLike(r.title)
+    override fun openTitle(m: Meta) { way?.run { film = null; open(m, null) } }
 
     companion object {
         private val LOOK = listOf(

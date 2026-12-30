@@ -40,7 +40,7 @@ class Window(private val activity: ComponentActivity, private val film: FilmMode
         else if (activity.lifecycle.currentState == Lifecycle.State.CREATED) film.windowClosed()
         else film.windowChanged(false)
     }
-    private val goes: Boolean get() = !film.closed && film.cameUp && !film.resting
+    private val goes: Boolean get() = !film.closed && film.cameUp && film.failure == null && !film.resting
 
     fun attach() {
         activity.addOnUserLeaveHintListener(leaves)
