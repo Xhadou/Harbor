@@ -60,6 +60,7 @@ class FilmSubtitles(private val film: FilmModel) : SubtitlePlayer {
     override fun shift(to: Double) = film.shiftSubtitles(Math.round(to * 1_000))
     override val look: SubtitleLook get() = film.settings.look
     override fun change(settings: Map<String, JsonElement?>) = film.change(settings)
+    override fun aside(on: Boolean) = film.aside(on)
 
     private companion object {
         const val ADDED = 1_000

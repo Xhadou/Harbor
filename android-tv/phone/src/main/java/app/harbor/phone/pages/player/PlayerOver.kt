@@ -110,7 +110,7 @@ private fun Failure(film: FilmModel, bad: SourceError) = Column(
     FlowRow(Modifier.padding(top = 10.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(10.dp)) {
         if (film.request.hasOthers) WordsButton(tr("Choose another source"), white = true) { choose(film) }
         if (bad.wantsService) WordsButton(tr("Open settings")) { film.close(); film.host.openDebridSettings() }
-        else WordsButton(tr("Retry"), white = !film.request.hasOthers) { film.retry() }
+        else if (bad.retries || !film.request.hasOthers) WordsButton(tr("Retry"), white = !film.request.hasOthers) { film.retry() }
     }
 }
 
