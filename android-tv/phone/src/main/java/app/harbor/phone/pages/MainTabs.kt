@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.harbor.core.base.tr
 import app.harbor.phone.base.LocalBarDesk
+import app.harbor.phone.base.LocalFilmHost
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.PhoneTab
 import app.harbor.phone.base.SettingsOpening
@@ -108,10 +109,12 @@ fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entri
         SaysLayer(Modifier.align(Alignment.BottomCenter).padding(bottom = foot + BarSize.high + 12.dp))
     }
 
-    HarborSheet(way.sources, { way.sources = null }) { SourcesSheet(it) }
+    // It stands over the player as well, so it goes while a film is up and is there again after it.
+    HarborSheet(way.sources.takeIf { way.film == null }, { way.sources = null }) { SourcesSheet(it) }
     HarborSheet(way.settings, { way.settings = null }, Detents.Large) { SettingsSheet(it) }
     HarborSheet(way.editing, { way.editing = null }, Detents.Large) { CollectionEditor(it) }
-    way.film?.let { PlayerPage(it) { way.film = null } }
+    val host = LocalFilmHost.current
+    way.film?.let { film -> if (host != null) PlayerPage(film, host) { if (way.film?.id == film.id) way.film = null } }
 }
 
 /** A tab's first page and what was opened from there. */

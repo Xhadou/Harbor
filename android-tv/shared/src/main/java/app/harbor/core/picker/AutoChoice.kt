@@ -1,5 +1,6 @@
 package app.harbor.core.picker
 
+import app.harbor.core.debrid.TorrentRules
 import app.harbor.core.streams.AddonStream
 import app.harbor.core.streams.EpisodeFile
 import app.harbor.core.streams.JS

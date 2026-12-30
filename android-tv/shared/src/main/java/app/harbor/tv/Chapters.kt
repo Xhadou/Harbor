@@ -42,6 +42,15 @@ object Chapters {
         return ChapterSkips(SourceAnswer(titled), SourceAnswer(shaped))
     }
 
+    /** The file's own chapters, for a list of them; none where they can't be read. */
+    suspend fun of(url: String): List<Chapter> = try {
+        if (url.startsWith("http")) withTimeoutOrNull(TIME_BOX_MS) { readFile(url) }.orEmpty() else emptyList()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        emptyList()
+    }
+
     private const val HEAD = 256 * 1024
     private const val EBML = 0x1A45DFA3L
     private const val SEGMENT = 0x18538067L

@@ -6,5 +6,13 @@
             android:name=".GalleryActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"
             android:exported="true" />
+        <!-- Plays a file or an address: adb shell am start -n app.harbor.phone/.TryPlayer -e url file:///data/local/tmp/film.mkv -->
+        <activity
+            android:name=".TryPlayer"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:supportsPictureInPicture="true"
+            android:theme="@style/Theme.Harbor" />
     </application>
 </manifest>
