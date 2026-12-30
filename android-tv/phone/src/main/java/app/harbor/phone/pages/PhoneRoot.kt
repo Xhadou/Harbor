@@ -43,6 +43,7 @@ import app.harbor.phone.look.MenuStage
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.here
+import app.harbor.phone.pages.settings.RecoveryKeyPage
 import app.harbor.phone.pages.start.CurfewPage
 import app.harbor.phone.pages.start.KeyStep
 import app.harbor.phone.pages.start.PinPad
@@ -91,6 +92,7 @@ fun PhoneRoot(parts: PhoneParts) {
         CompositionLocalProvider(LocalApp provides parts) {
             if (now == Part.Main || door) Inside(parts, app.stack.firstOrNull() == Screen.TimeUp)
             if (now == Part.Who || door) WhoPage(app, now == Part.Who) { open.value }
+            parts.recovery?.let { RecoveryKeyPage(it) { parts.recovery = null } }
             val spec = Motion.open.here<Float>()
             val gate = if (now != Part.SignIn) null else app.stack.firstOrNull() == Screen.HarborLogin
             AnimatedContent(gate, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "sign-in") { signsIn ->

@@ -1,0 +1,172 @@
+package app.harbor.phone
+
+import app.harbor.phone.look.Ask
+import app.harbor.phone.look.Says
+import app.harbor.phone.pages.settings.Avatars
+import app.harbor.phone.pages.settings.approve
+import app.harbor.phone.pages.settings.askToCrown
+import app.harbor.phone.pages.settings.askToDelete
+import app.harbor.phone.pages.settings.askToEnd
+import app.harbor.phone.pages.settings.askToLeaveStremio
+import app.harbor.phone.pages.settings.askToRemove
+import app.harbor.phone.pages.settings.askToShare
+import app.harbor.phone.pages.settings.askToSignOut
+import app.harbor.phone.pages.settings.deletion
+import app.harbor.phone.pages.settings.kept
+import app.harbor.phone.pages.settings.maskedAddress
+import app.harbor.phone.pages.settings.recoloured
+import app.harbor.phone.pages.settings.small
+import app.harbor.phone.pages.start.ProfileForm
+import app.harbor.tv.PROFILE_COLOURS
+import app.harbor.tv.ProfileActions
+import app.harbor.tv.TvProfile
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AccountTest {
+    @After fun quiet() = Says.close()
+
+    @Test fun `what can't be taken back asks first, and does nothing when it is put away`() {
+        var done = 0
+        val deeds = mapOf<String, () -> Unit>(
+            "delete" to { askToDelete("Ann") { done++ } }, "sign out" to { askToSignOut { done++ } }, "end one" to { askToEnd("Pixel") { done++ } },
+            "end others" to { askToEnd(null) { done++ } }, "stremio" to { askToLeaveStremio { done++ } }, "addon" to { askToRemove("Cinemeta") { done++; true } },
+            "crown" to { askToCrown { done++ } }, "share" to { askToShare("Ann") { done++ } },
+        )
+        for ((name, ask) in deeds) {
+            done = 0; ask()
+            val q = Says.question
+            assertNotNull(name, q)
+            assertEquals(name, name != "crown" && name != "share", q!!.danger)
+            assertNotNull(name, q.action)
+            Says.close()
+            assertEquals(name, 0, done)
+            ask(); runBlocking { Says.question!!.go() }
+            assertEquals(name, 1, done)
+            Says.close()
+        }
+    }
+
+    @Test fun `the account goes only with its password, and stays with a wrong one`() = runBlocking {
+        val sent = mutableListOf<String>()
+        val ask = deletion("ann") { sent += it; if (it == "right") null else "Wrong password." }
+        assertTrue(ask.danger && ask.secret)
+        assertFalse(ask.ready); assertFalse(ask.send())
+        assertTrue(sent.isEmpty())
+        ask.type("wrong")
+        assertFalse(ask.send())
+        assertEquals("Wrong password.", ask.wrong)
+        assertFalse(ask.busy)
+        ask.type("right")
+        assertNull(ask.wrong)
+        assertTrue(ask.send())
+        assertEquals(listOf("wrong", "right"), sent)
+        // Nothing of it is left behind.
+        assertEquals("", ask.typed)
+    }
+
+    @Test fun `what is typed is sent once`() = runBlocking {
+        lateinit var ask: Ask
+        var times = 0
+        ask = Ask("t", null, "h", "name") { times++; assertFalse(ask.send()); null }
+        assertTrue(ask.send())
+        assertEquals(1, times)
+    }
+
+    @Test fun `a change that couldn't be saved isn't shown as made`() = runBlocking {
+        assertEquals("new", kept("new", "old") { true })
+        assertNull(Says.now)
+        assertEquals("old", kept("new", "old") { false })
+        assertNotNull(Says.now)
+        Says.close()
+        assertEquals("old", kept("new", "old") { throw IOException() })
+        assertNotNull(Says.now)
+    }
+
+    @Test fun `an addon that couldn't be removed isn't said to be`() = runBlocking {
+        askToRemove("Cinemeta") { false }
+        Says.question!!.go()
+        assertEquals("exclamationmark.triangle", Says.now!!.symbol)
+    }
+
+    @Test fun `a device's code is looked for a few times`() = runBlocking {
+        var looks = 0; var pauses = 0
+        assertNull(approve("ABCD", { pauses++ }) { if (++looks < 3) null else "Pixel" })
+        assertEquals(3, looks); assertEquals(2, pauses)
+        looks = 0
+        assertNotNull(approve("ABCD", {}) { looks++; null })
+        assertEquals(4, looks)
+        assertNotNull(approve("ABCD", {}) { throw IOException() })
+    }
+
+    @Test fun `an address is shown so its owner knows it`() {
+        assertEquals("a•••••@example.org", maskedAddress("ann.other@example.org"))
+        assertEquals("•••", maskedAddress("facebook-login"))
+        assertEquals("•••", maskedAddress("@example.org"))
+    }
+
+    // -------------------------------------------------------- profiles
+
+    @Test fun `another colour leaves the picture and what this app doesn't know`() {
+        val value = Json.parseToJsonElement(
+            """{"v":1,"new":{"x":1},"profiles":[{"syncId":"a","name":"Ann","color":"#111111","avatar":"https://example.org/a.png","odd":[1]},{"syncId":"b","name":"Ben","color":"#222222","avatar":null}]}""",
+        ).jsonObject
+        val next = recoloured(value, TvProfile("a", "Ann", null, "#111111", true), "#333333", 5)!!
+        val (ann, ben) = next["profiles"]!!.jsonArray.map { it.jsonObject }
+        assertEquals("\"#333333\"", ann["color"].toString())
+        assertEquals("\"https://example.org/a.png\"", ann["avatar"].toString())
+        assertEquals("[1]", ann["odd"].toString())
+        assertEquals("\"#222222\"", ben["color"].toString())
+        assertEquals("{\"x\":1}", next["new"].toString())
+    }
+
+    @Test fun `the form for a child is a child's`() {
+        val first = PROFILE_COLOURS[0].first; val second = PROFILE_COLOURS[1].first
+        val form = ProfileForm(listOf(first.lowercase()))
+        assertEquals(second, form.draft.colour)
+        assertFalse(form.ready)
+        form.wear(ProfileActions.Picture.Bundled(Avatars.groups[0].items[0].first))
+        form.pin = "1234"
+        form.turnKid(true)
+        assertNotNull(form.draft.kid)
+        assertEquals(Avatars.kids.first(), form.draft.avatar)
+        assertNull(form.pin)
+        form.pin = "4321"; form.opens = false
+        form.turnKid(true)
+        assertEquals("4321", form.pin)
+        form.turnKid(false)
+        assertNull(form.draft.kid); assertNull(form.draft.avatar); assertNull(form.pin); assertTrue(form.opens)
+        form.draft = form.draft.copy(name = "Kim")
+        assertTrue(form.ready)
+        form.busy = true
+        assertFalse(form.ready)
+    }
+
+    @Test fun `every picture that is offered comes with the app`() {
+        val assets = File("../shared/src/main/assets")
+        val all = Avatars.groups.flatMap { it.items }.map { it.first } + Avatars.kids
+        assertTrue(all.size > 50)
+        for (a in all) assertTrue(a, File(assets, a).isFile)
+        assertEquals(all.size, all.toSet().size)
+    }
+
+    @Test fun `a picture is read only as large as it is shown`() {
+        assertEquals(427 to 320, small(8000, 6000, 320))
+        assertEquals(320 to 569, small(1080, 1920, 320))
+        assertEquals(320 to 320, small(40, 40, 320))
+        // A strip would be read as large as it is long.
+        assertThrows(IllegalArgumentException::class.java) { small(10_000, 100, 320) }
+    }
+}
