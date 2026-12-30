@@ -2373,6 +2373,7 @@
  "Harbor would pull this source directly from peers. It can take a moment to start and may buffer when few people share it.": "Harbor sẽ lấy nguồn này trực tiếp từ những người khác. Có thể mất một lúc để bắt đầu và bị giật khi ít người chia sẻ.",
  "Harbor {version} available": "Đã có Harbor {version}",
  "Harbor {version} downloaded but did not install on its own.": "Harbor {version} đã được tải xuống nhưng không tự cài đặt.",
+ "Harbor {version} is the newest": "Harbor {version} là bản mới nhất",
  "Harbor {version} needs macOS {system} or newer.": "Harbor {version} cần macOS {system} trở lên.",
  "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.": "Tính năng chuyển đổi HDR sang SDR tích hợp của Harbor đang bật. Hãy tắt tính năng này trong phần Tinh chỉnh video để dùng tùy chọn này. Bật cả hai sẽ khiến hình ảnh bị xử lý hai lần.",
  "Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.": "Tính năng tìm kiếm OpenSubtitles tích hợp của Harbor, được bật theo mặc định. Nếu bạn cài đặt tiện ích bổ sung OpenSubtitles, tính năng này sẽ tự động nhường chỗ để kết quả không bao giờ bị trùng lặp.",

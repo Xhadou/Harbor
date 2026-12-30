@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -81,8 +80,8 @@ fun LinesPage(title: String, back: (() -> Unit)?, modifier: Modifier = Modifier,
     Column(modifier.fillMaxSize()) {
         SheetHead(title, back, symbol = symbol, end = end)
         Column(
-            Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(start = Theme.inset, end = Theme.inset, top = 12.dp, bottom = 16.dp + LocalBarRoom.current),
-            Arrangement.spacedBy(26.dp), content = content,
+            Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp + LocalBarRoom.current),
+            Arrangement.spacedBy(24.dp), content = content,
         )
     }
 }
@@ -91,12 +90,12 @@ fun LinesPage(title: String, back: (() -> Unit)?, modifier: Modifier = Modifier,
 @Composable
 fun Lines(modifier: Modifier = Modifier, head: String? = null, about: String? = null, foot: String? = null, wrong: String? = null, content: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-        if (head != null) Text(head, Modifier.padding(horizontal = 18.dp).semantics { heading() }, Theme.inkMuted, style = Type.subheadline.semibold)
-        if (about != null) Text(about, Modifier.padding(start = 18.dp, end = 18.dp, bottom = 2.dp), Theme.inkMuted, style = Type.footnote)
+        if (head != null) Text(head, Modifier.padding(horizontal = 16.dp).semantics { heading() }, Theme.inkMuted, style = Type.footnote.semibold)
+        if (about != null) Text(about, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 2.dp), Theme.inkMuted, style = Type.footnote)
         Parted(content)
         val said = wrong ?: foot
         if (!said.isNullOrEmpty()) Text(
-            said, Modifier.padding(horizontal = 18.dp).then(if (wrong != null) Modifier.semantics { liveRegion = LiveRegionMode.Assertive } else Modifier),
+            said, Modifier.padding(horizontal = 16.dp).then(if (wrong != null) Modifier.semantics { liveRegion = LiveRegionMode.Assertive } else Modifier),
             if (wrong != null) Theme.danger else Theme.inkMuted, style = Type.footnote,
         )
     }
@@ -108,8 +107,8 @@ private fun Parted(content: @Composable () -> Unit) {
     val ends = remember { mutableStateOf(emptyList<Int>()) }
     Layout(
         content,
-        Modifier.fillMaxWidth().animateContentSize(Motion.quick.here()).clip(RoundedCornerShape(24.dp)).background(Theme.elevated).drawBehind {
-            val from = 18.dp.toPx(); val rtl = layoutDirection == LayoutDirection.Rtl
+        Modifier.fillMaxWidth().animateContentSize(Motion.quick.here()).clip(Theme.cardShape).background(Theme.surface).drawBehind {
+            val from = 16.dp.toPx(); val rtl = layoutDirection == LayoutDirection.Rtl
             for (y in ends.value) drawLine(Color.White.copy(alpha = 0.09f), Offset(if (rtl) 0f else from, y.toFloat()), Offset(if (rtl) size.width - from else size.width, y.toFloat()), 1f)
         },
     ) { parts, room ->
@@ -137,7 +136,7 @@ fun Line(
 ) {
     Row(
         modifier.fillMaxWidth().then(if (go != null) Modifier.clickable(enabled && !busy, role = role, onClick = go) else Modifier).heightIn(min = 52.dp).alpha(if (enabled) 1f else 0.45f)
-            .padding(horizontal = 18.dp, vertical = 11.dp),
+            .padding(horizontal = 16.dp, vertical = 11.dp),
         Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
     ) {
         start?.invoke()
@@ -161,7 +160,7 @@ fun LeadsOn(title: String, now: String? = null, modifier: Modifier = Modifier, t
 @Composable
 fun SwitchLine(title: String, on: Boolean, modifier: Modifier = Modifier, text: String? = null, enabled: Boolean = true, change: (Boolean) -> Unit) {
     Row(
-        modifier.fillMaxWidth().toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = change).heightIn(min = 52.dp).alpha(if (enabled) 1f else 0.45f).padding(horizontal = 18.dp, vertical = 6.dp),
+        modifier.fillMaxWidth().toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = change).heightIn(min = 52.dp).alpha(if (enabled) 1f else 0.45f).padding(horizontal = 16.dp, vertical = 6.dp),
         Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
     ) {
         LineWords(title, text, Modifier.weight(1f))
@@ -228,7 +227,7 @@ fun FieldLine(
             ),
             keyboardActions = KeyboardActions { enter() }, visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
             decorationBox = { field ->
-                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 8.dp), Alignment.CenterStart) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp), Alignment.CenterStart) {
                     if (value.isEmpty()) Text(hint, color = Theme.inkSubtle, style = Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     field()
                 }
@@ -269,12 +268,12 @@ fun AskSheet(ask: Ask?, close: () -> Unit) = HarborSheet(ask, { if (ask?.busy !=
     fun send() { scope.launch { if (a.send()) close() } }
     Column(Modifier.imePadding()) {
         SheetHead(a.title, { if (!a.busy) close() })
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Theme.inset, vertical = 12.dp), Arrangement.spacedBy(18.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(18.dp)) {
             Lines(foot = a.text, wrong = a.wrong) {
                 FieldLine(a.typed, a.hint, secret = a.secret, code = a.code, kind = if (a.secret) ContentType.Password else null, enabled = !a.busy, focus = field, enter = ::send, change = a::type)
             }
             // What was wrong takes the words' place; a warning stays there to be read.
-            if (a.danger && a.wrong != null && a.text != null) Text(a.text, Modifier.padding(horizontal = 18.dp), Theme.inkMuted, style = Type.footnote)
+            if (a.danger && a.wrong != null && a.text != null) Text(a.text, Modifier.padding(horizontal = 16.dp), Theme.inkMuted, style = Type.footnote)
             if (a.danger) GlassButton(a.action, Modifier.fillMaxWidth(), danger = true, enabled = a.ready || a.busy, busy = a.busy, go = ::send)
             else MainButton(a.action, busy = a.busy, enabled = a.ready || a.busy, go = ::send)
             Spacer(Modifier.height(LocalBarRoom.current))

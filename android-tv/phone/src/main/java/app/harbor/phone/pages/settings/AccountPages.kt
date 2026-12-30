@@ -218,7 +218,7 @@ private fun SessionLine(s: SessionInfo, end: (String) -> Unit, rename: () -> Uni
     val act: (@Composable () -> Unit)? = if (s.current) ({ WordButton(tr("Rename"), go = rename) }) else if (s.endable) ({ WordButton(tr("Sign out")) { end("$name · $about") } }) else null
     Column {
         Line(name, about, start = { Symbol(s.kind.symbol, size = 26.dp, tint = Theme.inkMuted) }, end = act.takeIf { !big })
-        if (big && act != null) Box(Modifier.padding(start = 54.dp, end = 18.dp, bottom = 6.dp)) { act() }
+        if (big && act != null) Box(Modifier.padding(start = 56.dp, end = 16.dp, bottom = 6.dp)) { act() }
     }
 }
 

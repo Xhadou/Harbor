@@ -2373,6 +2373,7 @@
  "Harbor would pull this source directly from peers. It can take a moment to start and may buffer when few people share it.": "Harborはこのソースを他のユーザーから直接取得します。開始に少し時間がかかり、共有者が少ないと途切れることがあります。",
  "Harbor {version} available": "Harbor {version}を利用できます",
  "Harbor {version} downloaded but did not install on its own.": "Harbor {version}はダウンロードされましたが、自動ではインストールされませんでした。",
+ "Harbor {version} is the newest": "Harbor {version} は最新です",
  "Harbor {version} needs macOS {system} or newer.": "Harbor {version}にはmacOS {system}以降が必要です。",
  "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.": "Harbor内蔵のHDRからSDRへの変換がオンです。こちらを使用するには、「映像調整」でオフにしてください。両方を有効にすると、映像が二重に処理されます。",
  "Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.": "Harbor内蔵のOpenSubtitles検索です。デフォルトでオンになっています。OpenSubtitlesアドオンをインストールすると、結果が重複しないよう内蔵検索は自動的に無効になります。",

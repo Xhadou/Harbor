@@ -2380,6 +2380,7 @@
  "Harbor would pull this source directly from peers. It can take a moment to start and may buffer when few people share it.": "O Harbor buscaria esta fonte diretamente de outros usuários. Pode demorar um pouco para começar e travar quando poucas pessoas a compartilham.",
  "Harbor {version} available": "Harbor {version} disponível",
  "Harbor {version} downloaded but did not install on its own.": "O Harbor {version} foi baixado, mas não foi instalado automaticamente.",
+ "Harbor {version} is the newest": "Harbor {version} é a versão mais recente",
  "Harbor {version} needs macOS {system} or newer.": "O Harbor {version} precisa do macOS {system} ou mais recente.",
  "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.": "A conversão de HDR para SDR embutida do Harbor está ativada. Desative-a em Ajuste de vídeo para usar esta opção. Usar as duas processa a imagem duas vezes.",
  "Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.": "A busca de OpenSubtitles integrada ao Harbor, ativada por padrão. Se você instalar um addon do OpenSubtitles, ela se desativa automaticamente para que seus resultados nunca sejam duplicados.",
