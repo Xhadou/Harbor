@@ -221,8 +221,14 @@ def addon(m,p):
         if i.startswith('kitsu:'): t=TV.get(int(i.split(':')[1])-9000+2000)
         return dict(meta=meta(t,True,i if i.startswith('kitsu') else None)) if t else dict(meta={})
     if a[0]=='stream':
-        r=lambda n,ti,sz:dict(name=n,title=ti+f"\n💾 {sz}",url="http://10.0.2.2:%d/film.mkv"%PORT,behaviorHints=dict(filename=ti,bingeGroup=n))
-        return dict(streams=[r("Lantern\n4K","The.Glass.Harbour.2024.2160p.WEB-DL.DV.HDR.H.265.DDP5.1.Atmos-MADEUP.mkv","18.4 GB"),r("Lantern\n1080p","The.Glass.Harbour.2024.1080p.BluRay.x264.DTS-HD.MA.5.1-MADEUP.mkv","11.2 GB"),r("Lantern\n1080p","The.Glass.Harbour.2024.1080p.WEB-DL.H.264.AAC-MADEUP.mkv","4.1 GB"),r("Lantern\n720p","The.Glass.Harbour.2024.720p.WEB.x264-MADEUP.mkv","1.6 GB")])
+        # The Glass Harbour's neighbours have no sources (3), an addon that fails (4) and one that takes its time (5).
+        i=unquote(a[2][:-5]); of=i.split(':'); t=by_tt(of[0]) or MOVIES[1]; k=[0]
+        if t['i']==3: return dict(streams=[])
+        if t['i']==4: raise ValueError('made to fail')
+        if t['i']==5: time.sleep(25)
+        said=t['name'].replace(' ','.').replace("'",'')+('.S%02dE%02d'%(int(of[1]),int(of[2])) if len(of)>2 else '.'+t['date'][:4])
+        def r(n,q,sz,g): k[0]+=1; ti=f"{said}.{q}-{g}.mkv"; return dict(name="Lantern\n"+n,title=ti+f"\n💾 {sz}",url="http://10.0.2.2:%d/film.mkv?n=%d&of=%s"%(PORT,k[0],i),behaviorHints=dict(filename=ti,bingeGroup="lantern|"+n+g))
+        return dict(streams=[r("4K","2160p.BluRay.REMUX.DV.HDR.HEVC.TrueHD.7.1.Atmos","61.7 GB","TIDELINE"),r("4K","2160p.WEB-DL.DV.HDR.H.265.DDP5.1.Atmos","18.4 GB","QUAY"),r("4K","2160p.WEB-DL.HDR10.H.265.DDP5.1","14.9 GB","LOWLAMP"),r("1080p","1080p.BluRay.x264.DTS-HD.MA.5.1","11.2 GB","TIDELINE"),r("1080p","1080p.WEB-DL.H.264.DDP5.1","6.3 GB","QUAY"),r("1080p","1080p.WEB-DL.H.264.AAC2.0","4.1 GB","LOWLAMP"),r("1080p","1080p.WEBRip.x265.AAC","2.2 GB","SMALL"),r("720p","720p.WEB.x264.AAC","1.6 GB","SMALL"),r("480p","480p.WEBRip.x264","620 MB","SMALL")])
     if a[0]=='addon_catalog': return dict(addons=addons)
     return dict(subtitles=[])
 # ---- Stremio
