@@ -59,6 +59,7 @@ function harness() {
     {
       "./cinemeta": {},
       "./auth": { readActiveStremioAuthKey: () => null },
+      "./watchlist": { noteSavedToCloud: () => {} },
       "./stremio": { ANIME_CLOUD_ID: /^(kitsu|mal|anilist|anidb):/ },
       "./stremio-item-lock": {},
       "./profile-library": { recordLibraryOwnership: () => {}, libraryHeldByOthers: () => false },

@@ -176,6 +176,12 @@ export function ownsLibraryItem(ids: Iterable<string | null | undefined>): boole
   return profileOwns(scope.profileId, group, scope.holderId, cleanIds(ids));
 }
 
+/** What the active profile's own record says of a title; null without one, or without separation. */
+export function ownLibraryRecord(ids: Iterable<string | null | undefined>): LibOwnerEntry | null {
+  const scope = separateLibraryScope();
+  return scope ? entryFor(readLibOwners(scope.profileId), cleanIds(ids)) : null;
+}
+
 /**
  * Whether a profile other than the active one still has this title. The cloud copy is
  * shared, so removing it from the cloud would take it out of that profile's library too.

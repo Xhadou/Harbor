@@ -554,24 +554,25 @@ export function cloudWriteId(
   return CLOUD_OK.test(metaId) ? metaId : null;
 }
 
+/** Whether it is in the library now. */
 export async function saveStremioBookmark(
   authKey: string,
   id: string,
   input: { type?: string; name?: string; poster?: string },
   strict = false,
-): Promise<void> {
-  if (isNuvioProviderActive()) return;
+): Promise<boolean> {
+  if (isNuvioProviderActive()) return false;
   const now = new Date().toISOString();
   let existing: LibraryItem | null;
   try {
     existing = await libraryGetOneStrict(authKey, id);
   } catch (error) {
     if (strict) throw error;
-    return;
+    return false;
   }
   if (existing) {
     await libraryPut(authKey, { ...existing, removed: false, temp: false, _mtime: now });
-    return;
+    return true;
   }
   const type =
     input.type === "series" || input.type === "tv" || input.type === "channel" ? "series" : "movie";
@@ -601,6 +602,7 @@ export async function saveStremioBookmark(
     behaviorHints: { defaultVideoId: null, featuredVideoId: null, hasScheduledVideos: false },
   };
   await libraryPut(authKey, item as unknown as LibraryItem);
+  return true;
 }
 
 export async function removeStremioBookmark(

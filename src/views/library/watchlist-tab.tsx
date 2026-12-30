@@ -19,6 +19,7 @@ import {
   readLocalEntries,
   removeFromWatchlist,
   removeFromWatchlistEntry,
+  settleWithCloud,
   subscribeWatchlist,
   type LocalEntry,
 } from "@/lib/watchlist";
@@ -179,6 +180,7 @@ export function WatchlistTab({ scrollRef }: { scrollRef?: React.RefObject<HTMLEl
           setRawCount(items.filter((i) => !i.removed).length);
           setStremio(items);
           setStremioAggregate(items.filter((i) => !i.removed && !i.temp).map((i) => i._id));
+          settleWithCloud(items);
         })
         .catch(() => {});
     };

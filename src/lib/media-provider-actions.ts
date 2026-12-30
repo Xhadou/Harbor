@@ -1,5 +1,5 @@
 import { meta as fetchMeta, type Meta } from "./cinemeta";
-import type { WatchlistInput } from "./watchlist";
+import { noteSavedToCloud, type WatchlistInput } from "./watchlist";
 import { libraryHeldByOthers, recordLibraryOwnership } from "./profile-library";
 import type { WatchedEpisode } from "./media-context-actions";
 import { readActiveStremioAuthKey } from "./auth";
@@ -484,8 +484,10 @@ export function watchlistProviderWrites(input: WatchlistInput, on: boolean): Pro
           await withItemLock(id, async () => {
             assertCurrent();
             if (readActiveStremioAuthKey() !== authKey) throw new Error("Stremio account changed.");
-            if (on) await saveStremioBookmark(authKey, id, input, true);
-            else await removeStremioBookmark(authKey, id, true);
+            if (on) {
+              await saveStremioBookmark(authKey, id, input, true);
+              noteSavedToCloud(input.id, id);
+            } else await removeStremioBookmark(authKey, id, true);
           });
       },
     });

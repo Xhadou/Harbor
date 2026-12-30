@@ -11,11 +11,13 @@ function load(path, mocks = {}, storage = undefined) {
     "@/lib/cw-profile": { separateLibraryScope: () => null },
     "@/lib/profile-library": {
       libraryHeldByOthers: () => false,
+      ownLibraryRecord: () => null,
       ownsLibraryItem: () => true,
       recordLibraryOwnership: () => {},
       setLibraryCloudProbe: () => {},
       subscribeLibOwners: () => () => {},
     },
+    "@/lib/watchlist-cloud-id": { knownImdbId: () => null },
     "@/lib/nuvio/nuvio-sync": {
       isNuvioProviderActive: () => false,
       resolveNuvioProfileIndex: () => 1,
@@ -155,7 +157,7 @@ test("a late identity bridge collapses both pre-existing ID forms", () => {
   assert.equal(result[0].localId, "tmdb:movie:1");
 });
 
-function watchlist() {
+function watchlist(mocks = {}) {
   const data = new Map();
   const storage = {
     getItem: (key) => data.get(key) ?? null,
@@ -178,6 +180,7 @@ function watchlist() {
       "@/lib/auth": { readActiveStremioAuthKey: () => null },
       "@/lib/trakt/ids": { stremioIdToTraktTarget: () => ({ ok: false }) },
       "@/lib/simkl/session": { isAuthenticated: () => false },
+      ...mocks,
     },
     storage,
   );
@@ -241,6 +244,7 @@ test("invalidated refreshes cannot publish or retain stale membership", async ()
     "@/lib/watchlist": {
       setWatchlistAggregate: (ids) => published.push(ids),
       setWatchlistCloudIds: () => {},
+      settleWithCloud: () => {},
     },
   });
   const pending = api.refreshWatchlistAggregates("test-auth", true, false, () => current);
@@ -262,6 +266,7 @@ test("current refreshes combine all connected providers and exclude temporary it
     "@/lib/watchlist": {
       setWatchlistAggregate: (ids) => published.push(ids),
       setWatchlistCloudIds: () => {},
+      settleWithCloud: () => {},
     },
   });
   const items = await api.refreshWatchlistAggregates("test-auth", true, true);
@@ -318,6 +323,7 @@ test("a late Nuvio snapshot cannot clear the next account's watchlist membership
       "@/lib/watchlist": {
       setWatchlistAggregate: (ids) => published.push([...ids]),
       setWatchlistCloudIds: () => {},
+      settleWithCloud: () => {},
     },
     });
 
@@ -335,4 +341,112 @@ test("a late Nuvio snapshot cannot clear the next account's watchlist membership
     globalThis.window = previousWindow;
     globalThis.document = previousDocument;
   }
+});
+
+// ------------------------------------------------ removed on another device
+
+const LATER = "2099-01-01T00:00:00Z";
+/** How Harbor's apps leave a removed title at Stremio: the same as one watched without saving it. */
+const removedAt = (id, at = LATER) => ({ ...cloud(id), removed: true, temp: true, _mtime: at });
+const here = (id) => ({ ...cloud(id), temp: false, _mtime: LATER });
+const ids = (api) => api.readLocalEntries().map((e) => e.id);
+
+test("a title another device removed from the Stremio library leaves this device's list", () => {
+  const api = watchlist();
+  api.addToWatchlist(local("tt1"));
+  api.addToWatchlist(local("tmdb:movie:2", "tt2"));
+  api.addToWatchlist(local("tt3"));
+  api.settleWithCloud([here("tt1"), here("tt2"), here("tt3")]);
+  assert.deepEqual(ids(api), ["tt1", "tmdb:movie:2", "tt3"]);
+  let told = 0;
+  api.subscribeWatchlist(() => told++);
+  api.settleWithCloud([removedAt("tt1"), removedAt("tt2"), here("tt3")]);
+  assert.deepEqual(ids(api), ["tt3"]);
+  assert.equal(api.watchlistHas("tt1"), false);
+  assert.equal(told, 1);
+  api.settleWithCloud([removedAt("tt1"), removedAt("tt2"), here("tt3")]);
+  assert.equal(told, 1, "an unchanged library tells nobody, or the list would ask for it again");
+});
+
+test("a title that never reached Stremio stays, also once it was watched", () => {
+  const api = watchlist();
+  api.addToWatchlist(local("tt1"));
+  api.addToWatchlist(local("kitsu:5"));
+  api.settleWithCloud([]);
+  api.settleWithCloud([removedAt("tt1")]);
+  assert.deepEqual(ids(api), ["tt1", "kitsu:5"]);
+  // Stremio itself leaves no doubt.
+  api.settleWithCloud([{ ...removedAt("tt1"), temp: false }]);
+  assert.deepEqual(ids(api), ["kitsu:5"]);
+});
+
+test("a library that didn't come, or a title missing from it, removes nothing", () => {
+  const api = watchlist();
+  api.addToWatchlist(local("tt1"));
+  api.settleWithCloud([here("tt1")]);
+  api.settleWithCloud([]);
+  assert.deepEqual(ids(api), ["tt1"]);
+});
+
+test("a title put back here after it was removed elsewhere stays", () => {
+  const api = watchlist();
+  api.addToWatchlist(local("tt1"));
+  api.settleWithCloud([here("tt1")]);
+  const old = removedAt("tt1", "2020-01-01T00:00:00Z");
+  api.addToWatchlist(local("tt1"));
+  api.settleWithCloud([old]);
+  assert.deepEqual(ids(api), ["tt1"]);
+});
+
+test("a title counts as saved from the moment Stremio took it", async () => {
+  let taken = true;
+  const api = watchlist({
+    "@/lib/auth": { readActiveStremioAuthKey: () => "test-auth" },
+    "@/lib/watchlist-cloud-id": {
+      knownImdbId: () => null,
+      watchlistImdbId: async (id) => `tt${id.split(":")[2]}`,
+    },
+    "@/lib/stremio": {
+      ANIME_CLOUD_ID: /^kitsu:/,
+      cloudWriteId: (_id, imdb) => imdb,
+      saveStremioBookmark: async () => taken,
+    },
+  });
+  const add = async (id) => {
+    api.toggleWatchlist({ id, type: "movie", name: "Aladdin" });
+    await new Promise((done) => setTimeout(done, 0));
+  };
+  await add("tmdb:movie:1");
+  taken = false;
+  await add("tmdb:movie:2");
+  api.settleWithCloud([removedAt("tt1"), removedAt("tt2")]);
+  assert.deepEqual(ids(api), ["tmdb:movie:2"]);
+});
+
+test("with separate libraries a profile's own removal counts, though another still has it", () => {
+  let record = null;
+  let owns = true;
+  let ownersChanged;
+  const api = watchlist({
+    "@/lib/profile-library": {
+      ownLibraryRecord: () => record,
+      ownsLibraryItem: () => owns,
+      setLibraryCloudProbe: () => {},
+      subscribeLibOwners: (fn) => (ownersChanged = fn),
+    },
+  });
+  // Another profile's of the same name: this one's never got to Stremio.
+  owns = false;
+  api.addToWatchlist(local("tt1"));
+  record = { on: false, t: Date.now() + 1000 };
+  api.settleWithCloud([here("tt1")]);
+  api.settleWithCloud([here("tt1")]);
+  assert.deepEqual(ids(api), ["tt1"]);
+  owns = true;
+  record = { on: true, t: 1 };
+  api.settleWithCloud([here("tt1")]);
+  record = { on: false, t: Date.now() + 1000 };
+  api.settleWithCloud([here("tt1")]);
+  assert.deepEqual(ids(api), []);
+  assert.equal(ownersChanged, undefined, "without a window nothing is subscribed");
 });

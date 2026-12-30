@@ -18,7 +18,7 @@ import {
   removeStremioBookmark,
 } from "@/lib/stremio";
 import { readActiveStremioAuthKey } from "@/lib/auth";
-import { cloudReachOf, watchlistImdbId } from "@/lib/watchlist-cloud-id";
+import { cloudReachOf, knownImdbId, watchlistImdbId } from "@/lib/watchlist-cloud-id";
 import { persistableAddonOrigin, persistableVideos, type Meta } from "@/lib/cinemeta";
 import { isNuvioProviderActive, resolveNuvioProfileIndex } from "@/lib/nuvio/nuvio-sync";
 import {
@@ -31,6 +31,7 @@ import {
 import { separateLibraryScope } from "@/lib/cw-profile";
 import {
   libraryHeldByOthers,
+  ownLibraryRecord,
   ownsLibraryItem,
   recordLibraryOwnership,
   setLibraryCloudProbe,
@@ -55,6 +56,8 @@ export type LocalEntry = {
   imdbId?: string | null;
   addonOrigin?: Meta["addonOrigin"];
   videos?: Meta["videos"];
+  /** It was in the Stremio library as this profile's: gone from there, it was removed elsewhere. */
+  inCloud?: true;
 };
 
 export type WatchlistInput = {
@@ -225,6 +228,7 @@ function readSnapshot(): Map<string, LocalEntry> {
           imdbId?: unknown;
           addonOrigin?: unknown;
           videos?: unknown;
+          inCloud?: unknown;
         };
         map.set(e.id, {
           id: e.id,
@@ -235,6 +239,7 @@ function readSnapshot(): Map<string, LocalEntry> {
           imdbId: validTt(e.imdbId),
           addonOrigin: persistableAddonOrigin(e.addonOrigin),
           videos: persistableVideos(e.videos),
+          ...(e.inCloud === true ? { inCloud: true } : {}),
         });
       }
     }
@@ -426,6 +431,48 @@ export function noteLocalImdbId(id: string, imdbId: string | null | undefined): 
   write(map);
 }
 
+/** The Stremio library has this entry now, as `cloudId`. */
+export function noteSavedToCloud(id: string, cloudId: string): void {
+  const map = read();
+  const e = map.get(id);
+  if (!e) return;
+  const imdbId = e.imdbId ?? (cloudId === id ? null : validTt(cloudId));
+  if (e.inCloud && e.imdbId === imdbId) return;
+  map.set(id, { ...e, imdbId, inCloud: true });
+  write(map);
+}
+
+type CloudTitle = { _id: string; removed: boolean; temp: boolean; _mtime: string };
+
+/**
+ * This device keeps a list of its own beside the Stremio library. What another device or Stremio
+ * itself took out of the library goes out of it here. A title merely missing there stays: it may
+ * never have got that far (no connection, or no IMDb id), and one that was only watched looks
+ * just like a removed one, which is what `inCloud` tells apart.
+ */
+export function settleWithCloud(items: readonly CloudTitle[]): void {
+  if (isNuvioProviderActive()) return;
+  const cloud = new Map(items.map((i) => [i._id, i]));
+  const map = read();
+  let changed = false;
+  for (const [key, e] of map) {
+    const ids = [e.id, e.imdbId, knownImdbId(e.id)].filter((id): id is string => !!id);
+    // Another device of this profile removed it, and somebody sharing the login still has it.
+    const own = e.inCloud ? ownLibraryRecord(ids) : null;
+    const there = ids.map((id) => cloud.get(id)).filter((i): i is CloudTitle => !!i);
+    const gone =
+      (own && !own.on && own.t > e.addedAt) ||
+      (!there.some((i) => !i.removed) &&
+        there.some((i) => (e.inCloud || !i.temp) && Date.parse(i._mtime) > e.addedAt));
+    if (gone) map.delete(key);
+    else if (!e.inCloud && there.some((i) => !i.removed && !i.temp) && ownsLibraryItem(ids))
+      map.set(key, { ...e, inCloud: true });
+    else continue;
+    changed = true;
+  }
+  if (changed) write(map);
+}
+
 export function evictWatchlistAggregate(ids: Iterable<string>): void {
   let changed = false;
   for (const id of ids) {
@@ -590,7 +637,7 @@ async function syncWithStremio(input: string | WatchlistInput, added: boolean): 
           ? {}
           : { type: input.type, name: input.name, poster: input.poster };
       recordLibraryOwnership([writeId], true);
-      await saveStremioBookmark(authKey, writeId, meta);
+      if (await saveStremioBookmark(authKey, writeId, meta)) noteSavedToCloud(id, writeId);
       // The server id often differs from the local key (tt… vs tmdb:…);
       // without this the badge/button checks never see the added title.
       aggregateIds.add(writeId);
@@ -728,6 +775,7 @@ if (typeof window !== "undefined") {
     for (const s of subs) s();
   };
   subscribeLibOwners(() => {
+    settleWithCloud([]);
     for (const s of subs) s();
   });
   // Another device's changes to the watchlist were merged into storage by the sync layer.

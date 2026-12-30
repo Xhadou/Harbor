@@ -12,6 +12,11 @@ function tmdbKey(): string {
   }
 }
 
+/** The IMDb id of a TMDB title, where it was looked up before. */
+export function knownImdbId(id: string): string | null {
+  return id.startsWith("tmdb:") ? (tmdbImdbCached(id) ?? null) : null;
+}
+
 export async function watchlistImdbId(id: string, hint?: string | null): Promise<string | null> {
   if (id.startsWith("tt")) return id;
   if (hint && hint.startsWith("tt")) return hint;

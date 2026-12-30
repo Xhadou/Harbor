@@ -44,6 +44,7 @@ function harness() {
   const mocks: Record<string, unknown> = {
     "./cinemeta": { meta: async () => null },
     "./auth": { readActiveStremioAuthKey: () => null },
+    "./watchlist": { noteSavedToCloud: () => {} },
     "./stremio": { ANIME_CLOUD_ID: /^(kitsu|mal|anilist|anidb):/ },
     "./stremio-item-lock": {},
     "./profile-library": { recordLibraryOwnership: () => {}, libraryHeldByOthers: () => false },
