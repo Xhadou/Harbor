@@ -3,6 +3,7 @@ package app.harbor.phone.downloads
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
@@ -39,6 +40,24 @@ interface DownloadAccount {
     suspend fun forgetLink(item: DownloadItem)
     /** The title's sources asked afresh with the profile's addons and services. */
     suspend fun sources(item: DownloadItem): List<AddonStream>
+}
+
+/** Whose downloads are to go. Noted until the last file is deleted: with an account gone there may be no other profile whose coming in would find them. */
+class GoneOwners(private val prefs: SharedPreferences) {
+    val all: Set<String> get() = prefs.getString(KEY, null)?.split('\n')?.toSet().orEmpty()
+
+    fun add(profiles: Set<String>) = note(all + profiles)
+
+    suspend fun forget(center: DownloadCenter) {
+        val who = all
+        center.forget(who)
+        // What can't be read now is looked through at the next start.
+        if (!center.shut) note(all - who + center.all.value.mapNotNullTo(HashSet()) { d -> d.owner?.takeIf { it in who } })
+    }
+
+    private fun note(who: Set<String>) = prefs.edit().apply { if (who.isEmpty()) remove(KEY) else putString(KEY, who.joinToString("\n")) }.apply()
+
+    private companion object { const val KEY = "gone" }
 }
 
 /**
@@ -90,6 +109,7 @@ class PhoneDownloads private constructor(private val context: Context) : Downloa
     override fun show(progress: DownloadProgress?) = DownloadNotice.update(context)
 
     val center = DownloadCenter(this, scope)
+    private val gone = GoneOwners(prefs)
 
     /** What lies here, whole or in part, with what an unreadable list left behind. */
     val used: Long
@@ -98,6 +118,7 @@ class PhoneDownloads private constructor(private val context: Context) : Downloa
     init {
         watchNetwork()
         // Whatever begins one, the process is to be kept running for it.
+        if (gone.all.isNotEmpty()) scope.launch { gone.forget(center) }
         scope.launch { center.all.map { busy }.distinctUntilChanged().collect { if (it) wake() } }
     }
 
@@ -113,6 +134,10 @@ class PhoneDownloads private constructor(private val context: Context) : Downloa
         center.follow(signedIn, roster)
         wake()
     }
+
+    /** Removed profiles, or a deleted account's: what they saved goes with them, though Harbor is ended on the way. */
+    fun willForget(profiles: Set<String>) = gone.add(profiles)
+    suspend fun forgetGone() = gone.forget(center)
 
     /** By the job or service: goes on with what waits, with or without the app open. */
     suspend fun goOn() {

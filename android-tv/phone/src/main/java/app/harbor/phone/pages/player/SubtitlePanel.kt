@@ -104,10 +104,14 @@ private fun ColumnScope.Tracks(desk: SubtitleDesk, player: SubtitlePlayer, kid: 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+        if (uri == null) return@rememberLauncherForActivityResult player.aside(false)
         scope.launch {
-            val file = withContext(Dispatchers.IO) { readDocument(context, uri) }
-            if (file == null) player.say(tr("Couldn't load that subtitle file. Try another.")) else desk.load(file.first, file.second)
+            try {
+                val file = withContext(Dispatchers.IO) { readDocument(context, uri) }
+                if (file == null) player.say(tr("Couldn't load that subtitle file. Try another.")) else desk.load(file.first, file.second)
+            } finally {
+                player.aside(false)
+            }
         }
     }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 10.dp)) {
@@ -155,7 +159,7 @@ private fun ColumnScope.Tracks(desk: SubtitleDesk, player: SubtitlePlayer, kid: 
             if (!state.searching) PanelMore(tr("Search all sources again")) { finder.again() }
             state.note?.let { PanelWords(it) }
             PanelMore(tr("Find more subtitles")) { open(SubtitlePane.Search) }
-            PanelMore(tr("Load file")) { pick.launch(arrayOf("*/*")) }
+            PanelMore(tr("Load file")) { player.aside(true); runCatching { pick.launch(arrayOf("*/*")) }.onFailure { player.aside(false) } }
             PanelMore(tr("Second subtitle language")) { open(SubtitlePane.Second) }
             PanelMore(tr("Subtitle appearance")) { open(SubtitlePane.Look) }
         }

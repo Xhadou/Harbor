@@ -45,6 +45,7 @@ import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.downloads.DownloadNet
 import app.harbor.core.downloads.DownloadRoom
 import app.harbor.core.downloads.DownloadWords
+import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
 import app.harbor.phone.base.PhoneTab
@@ -85,6 +86,7 @@ fun DownloadsPage() {
     // Null unless several are being picked.
     var picked by remember { mutableStateOf<Set<String>?>(null) }
 
+    val primary = LocalApp.current?.app?.active?.let { it.isPrimary && !it.kid } == true
     val items = remember(all, downloads.owner) { center.items() }
     val coming = items.filter { it.status != DownloadItem.Status.done && it.status != DownloadItem.Status.canceled }
         .sortedWith(compareBy({ it.startedAt }, { it.season ?: 0 }, { it.episode ?: 0 }))
@@ -218,8 +220,8 @@ fun DownloadsPage() {
             item("show:" + show.id) { Head(show.items[0].name) { open(show.items[0]) } }
             items(show.items, key = { it.id }) { row(it) }
         }
-        // What an unreadable list left behind: all that is known of it is its name.
-        val left = downloads.place.left(center.all.value)
+        // What an unreadable list left behind: all that is known of it is its name, so the primary alone sees it.
+        val left = if (primary) downloads.place.left(center.all.value) else emptyList()
         if (left.isNotEmpty() && picked == null) {
             item("left") { Head(tr("Other files")) }
             items(left, key = { "left:" + it.name }) { file ->

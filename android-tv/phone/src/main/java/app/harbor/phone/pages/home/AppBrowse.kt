@@ -187,7 +187,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         cards.filmSeen = ::filmSeen
         cards.otherId = { ids.of(it) }
         cards.resolved = { ids.resolved(it) }
-        cards.saved = { taste.note(it, TasteBook.Kind.WATCHLIST) }
+        cards.saved = { t, on -> if (on) taste.note(t, TasteBook.Kind.WATCHLIST) }
         cards.marked = { marked++ }
         cards.marksShow = ::markShow
         cards.showSeen = { t -> askSeen(t); shows[t.id] == true }

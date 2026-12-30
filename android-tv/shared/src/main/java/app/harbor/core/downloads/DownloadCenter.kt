@@ -106,7 +106,8 @@ class DownloadCenter(
     private val headers = HashMap<String, Map<String, String>>()
     private var keeping: Job? = null
     /** The list couldn't be read yet: nothing is written over it. */
-    private var shut = false
+    var shut = false
+        private set
     /** The app is quitting, or nobody is signed in: nothing may begin. */
     var resting = false
 

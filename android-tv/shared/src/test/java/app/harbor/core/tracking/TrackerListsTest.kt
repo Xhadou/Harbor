@@ -48,6 +48,24 @@ class TrackerListsTest {
         assertEquals(1, sent.size)
     }
 
+    @Test fun aTitleSavedHereGoesOnTraktsWatchlistAndSimklsPlan() = runBlocking {
+        connect(Tracker.Trakt, Tracker.Simkl)
+        var status = ""
+        answer = { r -> 200 to if (r.url.encodedPath.endsWith("/movies/") && status.isNotEmpty()) """{"movies":[{"status":"$status","movie":{"title":"A","ids":{"simkl":1,"imdb":"tt1"}}}]}""" else "{}" }
+        val film = TrackedIds("tt1", null, null, null, null, true, false)
+        suspend fun told(t: Tracker, on: Boolean): List<String> { sent.clear(); TrackerLists(calls, "me", FakePrefs()).save(film, t, on); return sent.filter { it.startsWith("POST") } }
+        assertEquals(listOf("""POST /sync/watchlist {"movies":[{"ids":{"imdb":"tt1"}}]}"""), told(Tracker.Trakt, true))
+        assertEquals(listOf("""POST /sync/watchlist/remove {"movies":[{"ids":{"imdb":"tt1"}}]}"""), told(Tracker.Trakt, false))
+        assertTrue(told(Tracker.Simkl, true).single().startsWith("POST /sync/add-to-list"))
+        assertEquals("nothing there to take off", emptyList<String>(), told(Tracker.Simkl, false))
+        status = "plantowatch"
+        assertEquals(emptyList<String>(), told(Tracker.Simkl, true))
+        assertTrue(told(Tracker.Simkl, false).single().startsWith("POST /sync/history/remove"))
+        // What was watched of it there is never forgotten by a bookmark.
+        status = "completed"
+        assertEquals(emptyList<String>(), told(Tracker.Simkl, true) + told(Tracker.Simkl, false))
+    }
+
     @Test fun simklIsReadOnceAndThenByWhatChanged() = runBlocking {
         connect(Tracker.Simkl)
         var all = "1"

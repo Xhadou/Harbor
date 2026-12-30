@@ -32,7 +32,7 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
     /** The id a title is saved and watched under, where its card has another: known already, and asked for. */
     var otherId: (String) -> String? = { null }
     var resolved: suspend (Meta) -> Meta = { it }
-    var saved: (Meta) -> Unit = {}
+    var saved: (title: Meta, on: Boolean) -> Unit = { _, _ -> }
     var marked: () -> Unit = {}
     var marks: (Meta) -> List<CollectionMark> = { emptyList() }
     var puts: (title: Meta, collection: String, on: Boolean) -> Unit = { _, _, _ -> }
@@ -76,7 +76,8 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
 
     override fun save(title: Meta, on: Boolean) = named(title) { t ->
         app.setLibrary(t, on)
-        if (on) saved(title)
+        saved(title, on)
+        mine.trackers.saved(t, (names(t) + names(title)).distinct(), on)
         Says.say(if (on) tr("Added to watchlist") else tr("Removed from watchlist"), if (on) "bookmark.fill" else "bookmark")
     }
 

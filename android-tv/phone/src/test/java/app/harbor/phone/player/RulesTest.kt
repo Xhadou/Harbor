@@ -142,6 +142,39 @@ class RulesTest {
         assertFalse(a.soundAlone)
     }
 
+    @Test fun choosingAFileRestsTheFilmAndItGoesOn() {
+        val a = FilmAudience()
+        assertEquals(listOf(Order.Pause, Order.Save), a.hear(Event.Aside, true))
+        assertEquals(listOf(Order.Save), a.hear(Event.Gone, false))
+        assertEquals(emptyList<Order>(), a.hear(Event.Back, false))
+        assertEquals(listOf(Order.Play), a.hear(Event.Returned, false))
+        // Android may bring the answer before the page is seen again.
+        a.hear(Event.Aside, true); a.hear(Event.Gone, false)
+        assertEquals(emptyList<Order>(), a.hear(Event.Returned, false))
+        assertEquals(listOf(Order.Play), a.hear(Event.Back, false))
+    }
+
+    @Test fun afterChoosingAFileItGoesOnOnlyWhereItRan() {
+        val a = FilmAudience()
+        a.hear(Event.Aside, false)
+        assertEquals(emptyList<Order>(), a.hear(Event.Returned, false))
+        a.hear(Event.Aside, true); a.hear(Event.HeadphonesOut, false)
+        assertEquals(emptyList<Order>(), a.hear(Event.Returned, false))
+        // A call that came meanwhile ends first.
+        a.hear(Event.Aside, true); a.hear(Event.CallBegan, false)
+        assertEquals(emptyList<Order>(), a.hear(Event.Returned, false))
+        assertEquals(listOf(Order.Play), a.hear(Event.CallEnded, false))
+    }
+
+    @Test fun aFormatThePhoneCantPlayHasItsOwnWords() {
+        val e = SourceError.of(null, exhausted = false, unplayable = true)
+        assertEquals("Can't play on this phone", e.title)
+        assertFalse(e.retries)
+        // After several sources it isn't about this one any more.
+        assertEquals("Harbor couldn't start any source", SourceError.of(null, exhausted = true, unplayable = true).title)
+        assertTrue(SourceError.of(null, exhausted = false).retries)
+    }
+
     @Test fun closingTheWindowPausesAndKeepsThePlace() {
         val a = FilmAudience()
         a.hear(Event.WindowOpens, true)

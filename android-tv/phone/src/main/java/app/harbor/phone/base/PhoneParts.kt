@@ -151,13 +151,17 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         if (mine == null) AlarmNotices(context).empty()
     }
 
-    /** A removed profile leaves nothing here, once it is out: its Home, collections, searches and reminders. */
+    /** A removed profile leaves nothing here, once it is out: its Home, collections, searches, reminders and downloads. */
     private fun forget(ids: Set<String>) {
+        PhoneDownloads.get(context).willForget(ids)
         scope.launch {
             snapshotFlow { mine?.profile?.syncId }.first { it !in ids }
             for (folder in listOf("kept", "titles")) PhoneStore.forget(File(context.filesDir, folder), ids)
             for (name in listOf("library", "search")) PrefsStore(context, name).forget(ids)
             AlarmNotices(context).let { if (it.whose()?.first in ids) it.empty() }
+            // One that is playing can't be deleted.
+            snapshotFlow { way.film == null }.first { it }
+            PhoneDownloads.get(context).run { playing = null; forgetGone() }
         }
     }
 
@@ -314,8 +318,11 @@ private fun JsonObject.described(): AddonDescriptor? {
 }
 
 /** The settings of the profile that is on, or the primary's where it has none of its own yet. */
-val AppModel.settingsNow: JsonObject?
-    get() = active?.let { profileSettings.read(it.syncId) } ?: profiles.firstOrNull { it.isPrimary }?.let { profileSettings.read(it.syncId) }
+val AppModel.settingsNow: JsonObject? get() = settingsOf(active?.syncId)
+
+/** The same of a profile that need not be the one that is on any more. */
+fun AppModel.settingsOf(profile: String?): JsonObject? =
+    profile?.let { profileSettings.read(it) } ?: profiles.firstOrNull { it.isPrimary }?.let { profileSettings.read(it.syncId) }
 
 /** The profile whose Stremio login this one uses: its own, or the one its link leads to (`loginHolder` in Profiles.kt). */
 fun AppModel.loginOf(id: String): String {
