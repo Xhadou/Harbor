@@ -117,7 +117,7 @@ private fun AskStep(gate: SignInGate, place: Place, here: Boolean, note: String?
 }
 
 /** Words of two lines fill the room under the question; this keeps them as far from it as one line is. */
-private val TwoLines = Modifier.padding(top = 7.dp)
+internal val TwoLines = Modifier.padding(top = 7.dp)
 
 private fun title(p: Place): String = when (p.ask) {
     Ask.Name -> if (p.form == Form.Create) "Choose a username" else "What's your username?"

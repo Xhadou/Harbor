@@ -114,7 +114,7 @@ fun LoginScreen(model: AppModel) {
         StepColumn {
             if (!second) {
                 StepHead(if (forProfile != null) "$forProfile's Stremio account" else "Import from Stremio") {
-                    StepText(if (forProfile != null) "Its library and addons stay with $forProfile." else "Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio.")
+                    StepText(if (forProfile != null) "Its library and addons stay with $forProfile." else "Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio.", if (forProfile == null) TwoLines else Modifier)
                 }
                 val ok = email.isNotBlank()
                 StepField(email, "Email", here, ok, Modifier.padding(top = 6.dp).stepPart(2), mail = true, go = { if (ok) { model.error = null; named = true } }) { if (here) { email = it; model.error = null } }
