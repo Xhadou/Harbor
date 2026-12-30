@@ -2,6 +2,26 @@ export type EpisodeReleaseCountdown =
   | { kind: "days"; days: number }
   | { kind: "time"; days: number; hours: number; minutes: number };
 
+/**
+ * Providers often write a day alone as midnight UTC. Neither that placeholder nor a time without
+ * its zone says more than the day.
+ */
+export function isExactRelease(value: string): boolean {
+  return (
+    /T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value) &&
+    !/T00:00(?::00(?:\.0+)?)?Z$/i.test(value)
+  );
+}
+
+/** The moment it is out, NaN where none is known. A day alone begins at midnight here. */
+export function releaseInstant(value: string | null | undefined): number {
+  if (!value) return NaN;
+  const at = Date.parse(value);
+  const day = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(value);
+  if (!Number.isFinite(at) || !day || isExactRelease(value)) return at;
+  return new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])).getTime();
+}
+
 export function episodeReleaseCountdown(
   value: string | null | undefined,
   now = Date.now(),
@@ -20,12 +40,7 @@ export function episodeReleaseCountdown(
   )
     return null;
 
-  // Providers often encode a date-only release as midnight UTC. Do not turn
-  // that placeholder (or a time without a timezone) into an exact countdown.
-  const exact =
-    /T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value) &&
-    !/T00:00(?::00(?:\.0+)?)?Z$/i.test(value);
-  if (exact) {
+  if (isExactRelease(value)) {
     const remaining = Date.parse(value) - now;
     if (!Number.isFinite(remaining) || remaining <= 0) return null;
     const totalMinutes = Math.ceil(remaining / 60000);

@@ -23,6 +23,7 @@ import { saveAutoDownloadChange } from "@/views/downloads/auto-download-feedback
 import { useDownloadEpisodes } from "./use-download-episodes";
 import { useDownloadTitle } from "./use-download-title";
 import "./manual-download-picker.css";
+import { releaseInstant } from "@/lib/episode-release-countdown";
 
 export function ManualDownloadPicker({
   meta,
@@ -169,9 +170,7 @@ export function ManualDownloadPicker({
       setAutoSaving(false);
     }
   };
-  const available = data.episodes.filter(
-    (ep) => !ep.airDate || !(Date.parse(ep.airDate) > Date.now()),
-  );
+  const available = data.episodes.filter((ep) => !(releaseInstant(ep.airDate) > Date.now()));
   const missingCompleted = new Set(
     verifiedKey === completedKey
       ? completed
@@ -364,7 +363,7 @@ export function ManualDownloadPicker({
           ) : (
             data.episodes.map((ep) => {
               const task = contextDownloadTask(downloads, ep.sourceMetaId ?? meta.id, ep);
-              const notReleased = !!ep.airDate && Date.parse(ep.airDate) > Date.now();
+              const notReleased = releaseInstant(ep.airDate) > Date.now();
               const offline = saved.has(`${ep.sourceMetaId ?? meta.id}:${ep.season}:${ep.episode}`);
               const checkingFile = task?.status === "done" && verifiedKey !== completedKey;
               const busy =

@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import test from "node:test";
 import ts from "typescript";
 import * as cwDedupe from "../src/lib/cw-dedupe.ts";
+import * as releases from "../src/lib/episode-release-countdown.ts";
 
 function harness(
   opts: {
@@ -69,6 +70,7 @@ function harness(
           return { privateCwProfileId: () => "profile-1" };
         }
         if (name.endsWith("/cw-dedupe")) return cwDedupe;
+        if (name.endsWith("/episode-release-countdown")) return releases;
         return {};
       },
       exports,

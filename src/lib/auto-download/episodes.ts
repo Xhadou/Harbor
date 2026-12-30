@@ -2,6 +2,7 @@ import type { AutoDlSeries } from "@/lib/auto-download";
 import type { Meta } from "@/lib/cinemeta";
 import { activeDownloadFor } from "@/lib/download/downloads-store";
 import type { PlayEpisode } from "@/lib/view";
+import { releaseInstant } from "@/lib/episode-release-countdown";
 
 type AiredEpisode = {
   season: number;
@@ -24,7 +25,7 @@ function airedEpisodes(meta: Meta): AiredEpisode[] {
     if (typeof season !== "number" || typeof episode !== "number") continue;
     if (season < 1) continue;
     const raw = v.released ?? v.firstAired;
-    const rel = raw ? Date.parse(raw) : NaN;
+    const rel = releaseInstant(raw);
     if (!Number.isFinite(rel) || rel > now) continue;
     out.push({ season, episode, rel, videoId: v.id, name: v.name ?? v.title });
   }
@@ -40,7 +41,7 @@ export function nextUnairedDate(meta: Meta): number | null {
     if (typeof season !== "number" || season < 1) continue;
     if (typeof episode !== "number") continue;
     const raw = v.released ?? v.firstAired;
-    const rel = raw ? Date.parse(raw) : NaN;
+    const rel = releaseInstant(raw);
     if (!Number.isFinite(rel) || rel <= now) continue;
     if (soonest == null || rel < soonest) soonest = rel;
   }

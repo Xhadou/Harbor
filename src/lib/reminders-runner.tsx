@@ -11,6 +11,7 @@ import {
   type ReminderEntry,
 } from "@/lib/reminders";
 import type { Meta } from "@/lib/cinemeta";
+import { releaseInstant } from "@/lib/episode-release-countdown";
 
 const FIRST_CHECK_MS = 25_000;
 const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
@@ -34,7 +35,7 @@ async function checkOne(entry: ReminderEntry, tmdbKey: string, t: Tfn): Promise<
   if (!eps.length) return;
   const now = Date.now();
   const aired = eps
-    .map((e) => ({ ...e, at: e.airDate ? Date.parse(e.airDate) : NaN }))
+    .map((e) => ({ ...e, at: releaseInstant(e.airDate) }))
     .filter((e) => Number.isFinite(e.at) && e.at <= now)
     .sort((a, b) => a.at - b.at);
   const keyOf = (e: { season: number; episode: number }) => `${e.season}x${e.episode}`;

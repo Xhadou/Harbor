@@ -18,13 +18,17 @@ export function toLocalTimeLabel(d: Date): string {
   return `${hour12}:${pad(d.getMinutes())} ${period}`;
 }
 
-export function localDateTimeFromIso(iso: string | null | undefined): {
+/** `days`: whoever wrote it puts a day down as midnight UTC, and it is that day everywhere. */
+export function localDateTimeFromIso(
+  iso: string | null | undefined,
+  days = false,
+): {
   date: string;
   time?: string;
   atMs?: number;
 } {
   if (!iso) return { date: "" };
-  if (!iso.includes("T")) return { date: iso.slice(0, 10) };
+  if (!iso.includes("T") || (days && iso.includes("T00:00:00"))) return { date: iso.slice(0, 10) };
   const d = new Date(iso);
   const date = toLocalDateISO(d);
   if (!date) return { date: iso.slice(0, 10) };

@@ -24,6 +24,7 @@ import type { Meta } from "@/lib/cinemeta";
 import type { PlayEpisode } from "@/lib/view";
 import { queueAdd, queueIndexOf, useQueue } from "@/lib/queue";
 import { useQueueSurface } from "@/hooks/use-queue-surface";
+import { releaseInstant } from "@/lib/episode-release-countdown";
 
 export type WatchedMenuTarget = {
   x: number;
@@ -48,7 +49,7 @@ export type EpisodeUpToScope = {
 
 function airedByNow(released?: string | null): boolean {
   if (!released) return true;
-  const date = Date.parse(released);
+  const date = releaseInstant(released);
   return !Number.isFinite(date) || date <= Date.now();
 }
 

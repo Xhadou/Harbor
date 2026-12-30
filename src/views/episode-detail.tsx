@@ -6,6 +6,7 @@ import type { EpisodeDetail } from "@/lib/providers/tmdb/tmdb-episode-types";
 import type { CastEntry } from "@/lib/providers/tmdb";
 import { fetchEpisodeData } from "@/lib/episode-data-fetcher";
 import { meta as fetchCinemetaMeta } from "@/lib/cinemeta";
+import { releaseInstant } from "@/lib/episode-release-countdown";
 import { useSettings, type Settings } from "@/lib/settings";
 import { useScrollMemory, useView, type EpisodeDetailPlayback, type PlayEpisode } from "@/lib/view";
 import { useT } from "@/lib/i18n";
@@ -278,7 +279,7 @@ export function EpisodeDetailView({
                 {episodeData.airDate && (
                   <Pill>
                     {t("Aired {date}", {
-                      date: new Date(episodeData.airDate).toLocaleDateString(),
+                      date: new Date(releaseInstant(episodeData.airDate)).toLocaleDateString(),
                     })}
                   </Pill>
                 )}

@@ -1,4 +1,5 @@
 import type { Meta } from "@/lib/cinemeta";
+import { releaseInstant } from "@/lib/episode-release-countdown";
 
 export type KidsEpisode = { season: number; episode: number; name: string; still: string | null };
 
@@ -8,7 +9,7 @@ export function episodesFromMeta(meta: Meta | null, now = Date.now()): KidsEpiso
   for (const v of meta?.videos ?? []) {
     const episode = v.episode ?? v.number;
     if (!v.season || !episode) continue;
-    const released = Date.parse(v.released ?? v.firstAired ?? "");
+    const released = releaseInstant(v.released ?? v.firstAired);
     if (released > now) continue;
     out.push({
       season: v.season,

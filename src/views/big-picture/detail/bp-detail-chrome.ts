@@ -1,3 +1,5 @@
+import { releaseInstant } from "@/lib/episode-release-countdown";
+
 // The horizontal track every detail rail uses. The tall top padding and the
 // negative bottom margin are what stop the focus-scaled card being clipped by
 // the row above and below it.
@@ -34,7 +36,7 @@ export const BP_METRIC_CHIP =
 
 export function bpShortDate(iso: string | undefined): string {
   if (!iso) return "";
-  const d = new Date(iso);
+  const d = new Date(releaseInstant(iso));
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }

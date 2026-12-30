@@ -1,3 +1,4 @@
+import { releaseInstant } from "@/lib/episode-release-countdown";
 import { BpWatchedMark } from "./bp-card-state-marks";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { Clock } from "lucide-react";
@@ -120,7 +121,7 @@ function useCwWatcher(mediaId: string): Profile | null {
 function useAirCountdown(at: string | undefined): string {
   const t = useBpT();
   if (!at) return "";
-  const diff = Date.parse(at) - Date.now();
+  const diff = releaseInstant(at) - Date.now();
   if (!Number.isFinite(diff)) return "";
   if (diff <= 0) return t("Airing now");
   const days = Math.floor(diff / 86400000);
