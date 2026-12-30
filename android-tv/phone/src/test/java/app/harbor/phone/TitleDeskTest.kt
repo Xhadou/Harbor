@@ -221,6 +221,17 @@ class TitleDeskTest {
         assertTrue(outside().isEmpty())
     }
 
+    @Test fun `with Movies locked a film series is held, and nothing of it is asked for`() = runBlocking {
+        val desk = desk()
+        assertFalse(desk.holdsFilms)
+        app.pins.set("a", "1234")
+        app.active = a.copy(lockedTabs = setOf("movies"))
+        assertTrue(desk.holdsFilms)
+        asked.clear()
+        assertNull(desk.saga(10))
+        assertTrue(asked.isEmpty())
+    }
+
     @Test fun `the season's source counts for an episode only`() {
         val desk = desk()
         desk.history = object : PlayedSources {

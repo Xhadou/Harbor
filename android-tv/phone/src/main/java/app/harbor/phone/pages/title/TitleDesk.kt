@@ -65,6 +65,8 @@ open class TitleDesk {
 
     open fun person(scope: CoroutineScope, id: Int): PersonModel? = null
     open fun people(scope: CoroutineScope): PeopleModel? = null
+    /** A PIN holds the films, and with them the film series. */
+    open val holdsFilms: Boolean get() = false
     open suspend fun saga(id: Long): TmdbCollection? = null
     /** A collection of this name is there already, or the profile can make none. */
     open fun hasCollection(name: String): Boolean = true

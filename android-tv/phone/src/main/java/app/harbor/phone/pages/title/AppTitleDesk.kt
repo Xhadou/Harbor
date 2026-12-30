@@ -68,6 +68,7 @@ import app.harbor.tv.CastMember
 import app.harbor.tv.LibItem
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
+import app.harbor.tv.Place
 import app.harbor.tv.Ratings
 import app.harbor.tv.Stremio
 import app.harbor.tv.TitleExtras
@@ -127,6 +128,7 @@ class AppTitleDesk(
         downloads = { PhoneDownloads.get(mine.all.context).let { d -> if (d.owner == mine.profile.syncId) Saves(d.center) { d.play?.invoke(it) } else null } },
     ) {
         marked = { mine.cards.marked() }
+        watched = { mine.cards.isWatched(it) }
         collections = mine.browse.sagas
         trakt = mine.trackers.lists.traktSend
         opened = mine.trackers::follow
@@ -150,6 +152,8 @@ class AppTitleDesk(
     var collections: SagaKeeper? = null
     /** The cards look again at what was watched. */
     private var marked: () -> Unit = {}
+    /** As the cards say it: by every id known of the film, and remembered. */
+    internal var watched: (Meta) -> Boolean = { m -> listOfNotNull(m.id, m.imdb_id).any(app::filmWatched) }
     /** Told of every mark made by hand, for the trackers' histories. */
     var ticked: ((title: Meta, episodes: List<Pair<Int, Int>>, on: Boolean) -> Unit)? = null
 
@@ -404,11 +408,14 @@ class AppTitleDesk(
     // People and film series
 
     override fun person(scope: CoroutineScope, id: Int): PersonModel? =
-        if (kid) null else PersonModel(within(scope), id, books.people) { m -> listOfNotNull(m.id, m.imdb_id).any(app::filmWatched) }
+        if (kid) null else PersonModel(within(scope), id, books.people) { watched(it) }
 
     override fun people(scope: CoroutineScope): PeopleModel? = if (kid) null else PeopleModel(within(scope), books.people)
 
+    override val holdsFilms: Boolean get() = !app.shown(Place.Movies)
+
     override suspend fun saga(id: Long): TmdbCollection? {
+        if (holdsFilms) return null
         val b = books
         val c = Tmdb.collection(b.tmdbKey ?: return null, id) ?: return null
         return mine { TmdbCollection(c.id, c.name, c.overview, c.poster, c.backdrop, b.gate.allowed(c.parts)) }
