@@ -1,6 +1,6 @@
 # Storage and Data usage
 
-Status: draft, waiting for approval. 2026-12-30.
+Status: approved 2026-12-30, with Windows included.
 
 Two pages in Settings, after Telegram's Storage Usage and Network Usage, made for an app that plays films.
 
@@ -68,9 +68,8 @@ older than a year fold into months.
 
 ## Where
 
-1. Mac, iPhone and Android phone, in one release.
+1. Mac, iPhone, Android phone and Windows: both pages. Windows has no mobile limit, like the Mac.
 2. TV: Storage without the title list, Data usage without mobile. Afterwards.
-3. Windows: afterwards, if it is wanted; it is a second making of everything, in React.
 
 ## Left out
 
