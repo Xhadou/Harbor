@@ -243,7 +243,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun unlockSettings() { unlockedFor = active?.syncId }
 
     /** Whether the sidebar offers the place. */
-    fun shown(p: Place): Boolean = !(locked && p.lockKey in active?.lockedTabs.orEmpty())
+    fun shown(p: Place): Boolean = !holds(p.lockKey)
+
+    /** A locked tab by the Mac's name for it; the calendar is one too, without a place of its own. */
+    fun holds(lockKey: String?): Boolean = locked && lockKey in active?.lockedTabs.orEmpty()
 
     /** Opens a rail place; Movies, Shows and Discover fetch their rows once. */
     fun go(p: Place) {
@@ -2373,6 +2376,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** A synced setting of the profile in use (the Mac's field name). */
     fun setting(field: String): kotlinx.serialization.json.JsonElement? = macSettings()?.get(field)
+
+    /** [Stremio.meta] as the profile's metadata settings have it (`addonOnlyMetadata`, `cinemetaEnabled`). */
+    suspend fun titleMeta(addons: List<Addon>, type: String, id: String, name: String): Meta =
+        Stremio.meta(addons, type, id, name, settingOn("addonOnlyMetadata", false), settingOn("cinemetaEnabled", true))
 
     fun settingOn(field: String, default: Boolean): Boolean =
         (setting(field) as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: default

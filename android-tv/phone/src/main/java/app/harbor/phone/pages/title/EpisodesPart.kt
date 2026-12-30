@@ -1,5 +1,6 @@
 package app.harbor.phone.pages.title
 
+import app.harbor.core.titles.episodeStill
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.semibold
 import android.os.Build
@@ -258,7 +259,7 @@ private fun facts(state: TitleState, e: EpisodeItem, next: Boolean, desk: TitleD
     val score = e.score?.takeIf { desk.flag("showEpisodeRating") }?.let { "★ " + String.format(java.util.Locale.US, "%.1f", it) }
     val said = EpisodeWords.line(seen, EpisodeText.left(e.runtime, share), EpisodeWords.ahead(v.released, desk.today()), e.runtime?.let { tr("{n} min", "n" to it) }, EpisodeText.date(v.released))
     return EpisodeFacts(
-        still = v.thumbnail ?: e.note?.still ?: state.meta.backdrop,
+        still = episodeStill(v.thumbnail ?: e.note?.still, desk.flag("hdEpisodeImages")) ?: state.meta.backdrop,
         name = if (mask.title) tr("Episode {n}", "n" to e.number) else EpisodeWords.named(v, e.number),
         line = TitleLine.joined(if (e.filler) tr("Filler") else null, said, score),
         story = if (mask.words || !desk.flag("showEpisodeDescription")) null else (e.note?.overview ?: v.overview)?.takeIf { it.isNotBlank() },

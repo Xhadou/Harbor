@@ -85,6 +85,9 @@ class SubtitleDesk(
         }
     }
 
+    /** The film turned out to be heard in a language subtitles are wanted in: none are looked for. */
+    fun onlyForced(on: Boolean) { prefs = prefs.copy(onlyForced = on) }
+
     /** The film's tracks are there, and the profile's own pick among them is made. */
     fun ready() {
         if (known) return

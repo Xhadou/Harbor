@@ -55,6 +55,7 @@ import app.harbor.phone.pages.library.LibraryPage
 import app.harbor.phone.pages.player.PlayerPage
 import app.harbor.phone.pages.search.SearchPage
 import app.harbor.phone.pages.settings.SettingsSheet
+import app.harbor.phone.pages.sources.SeasonSheet
 import app.harbor.phone.pages.sources.SourcesSheet
 import app.harbor.phone.pages.trailers.TrailerPlayerLayer
 import app.harbor.tv.TvProfile
@@ -76,6 +77,11 @@ class Stores : ViewModel() {
     override fun onCleared() { owners.values.forEach { it.viewModelStore.clear() }; owners.clear() }
 }
 
+/** The tabs there are for whoever is on: a locked one isn't offered. */
+internal fun openTabs(held: (String) -> Boolean): Set<PhoneTab> = PhoneTab.entries.filter {
+    !(it == PhoneTab.Discover && held("discover") || it == PhoneTab.Library && held("library"))
+}.toSet()
+
 /** The tabs, each with its own way, and what lies over them: sources, Settings, a collection being changed, the film. */
 @Composable
 fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entries.toSet()) {
@@ -89,7 +95,7 @@ fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entri
     val ids = way.steps.values.flatten().map { it.id }.toSet()
     LaunchedEffect(ids) { stores.keep(first + ids).forEach(kept::removeState) }
     LaunchedEffect(way.tab) { bar.opens() }
-    LaunchedEffect(tabs) { if (way.tab !in tabs) way.turn(PhoneTab.Home) }
+    LaunchedEffect(way.tab, tabs) { if (way.tab !in tabs) way.turn(PhoneTab.Home) }
     BackHandler(way.canGoBack) { way.back() }
 
     val foot = BarSize.foot()
@@ -107,10 +113,13 @@ fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entri
         SaysLayer(Modifier.align(Alignment.BottomCenter).padding(bottom = foot + BarSize.high + 12.dp))
     }
 
-    HarborSheet(way.sources, { way.sources = null }) { SourcesSheet(it) }
+    // It stands over the player as well, so it goes while a film is up and is there again after it.
+    val sources = way.sources.takeIf { way.film == null }
+    HarborSheet(sources?.takeIf { it.season.isEmpty() }, { way.sources = null }) { SourcesSheet(it) }
+    HarborSheet(sources?.takeIf { it.season.isNotEmpty() }, { way.sources = null }, Detents.Fits) { SeasonSheet(it) }
     HarborSheet(way.settings, { way.settings = null }, Detents.Large) { SettingsSheet(it) }
     HarborSheet(way.editing, { way.editing = null }, Detents.Large) { CollectionEditor(it) }
-    way.film?.let { PlayerPage(it) { way.film = null } }
+    way.film?.let { film -> PlayerPage(film) { if (way.film?.id == film.id) way.film = null } }
     TrailerPlayerLayer()
 }
 

@@ -17,6 +17,8 @@ import app.harbor.core.library.PeopleOptions
 import app.harbor.core.library.PersonModel
 import app.harbor.core.library.Viewer
 import app.harbor.core.library.WatchingDesk
+import app.harbor.core.titles.Fanart
+import app.harbor.core.titles.fanartOf
 import app.harbor.core.titles.AnimeDetails
 import app.harbor.core.titles.CommentsModel
 import app.harbor.core.titles.EpisodeBook
@@ -164,8 +166,9 @@ class AppTitleDesk(
 
     // What is asked with the profile's keys and languages, made anew when one of them changes.
 
-    private inner class Books(val tmdbKey: String?, val tvdbKey: String?, val options: BrowseOptions, val viewer: Viewer) {
-        private val tmdb = TmdbAsk(tmdbKey.orEmpty(), web.fetch)
+    private inner class Books(val tmdbKey: String?, val tvdbKey: String?, val fanartKey: String?, val options: BrowseOptions, val viewer: Viewer) {
+        val tmdb = TmdbAsk(tmdbKey.orEmpty(), web.fetch)
+        val fanart = fanartKey?.let { Fanart(it, web.send) }
         val gate = KidsGate(tmdbKey, viewer, fetch = web.fetch)
         val ids = OtherIds(tmdbKey, web.fetch)
         val titles = TitleBook(tmdb, options.language, options.region.ifEmpty { "US" })
@@ -179,11 +182,12 @@ class AppTitleDesk(
         get() {
             val tmdb = app.keyInUse("tmdbKey")
             val tvdb = app.keyInUse("tvdbKey")
+            val fanart = app.keyInUse("fanartKey")
             val options = BrowseOptions.from(app.settingsNow)
             // The roster may have a child's new age already.
             val viewer = Viewer.of(app.profiles.firstOrNull { it.syncId == profile.syncId } ?: profile)
-            return made?.takeIf { it.tmdbKey == tmdb && it.tvdbKey == tvdb && it.options == options && it.viewer == viewer }
-                ?: Books(tmdb, tvdb, options, viewer).also { made = it }
+            return made?.takeIf { it.tmdbKey == tmdb && it.tvdbKey == tvdb && it.fanartKey == fanart && it.options == options && it.viewer == viewer }
+                ?: Books(tmdb, tvdb, fanart, options, viewer).also { made = it }
         }
 
     private fun kept(name: String) = object : TitleStore {
@@ -199,18 +203,29 @@ class AppTitleDesk(
     private val details = ConcurrentHashMap<String, Pair<Long, Meta>>()
 
     private suspend fun meta(m: Meta): Meta {
-        val had = details[m.id]
+        // Another metadata setting is another answer.
+        val key = "${flag("addonOnlyMetadata")} ${flag("cinemetaEnabled")} ${books.fanartKey.hashCode()} ${m.id}"
+        val had = details[key]
         if (had != null && System.currentTimeMillis() - had.first < DETAILS_MS) return had.second
         return try {
             val id = if (m.id.startsWith("tt")) m.id else books.ids.addonId(m.id) ?: m.id
             // Opened as the app starts, a title only an addon knows waits for the addons to be read.
             if (!id.startsWith("tt") && addons().isEmpty()) withTimeoutOrNull(ADDONS_MS) { snapshotFlow { addons().isNotEmpty() }.first { it } }
-            mine { Stremio.meta(addons(), m.type, id, m.name) }.also { details[m.id] = System.currentTimeMillis() to it }
+            mine { pictured(app.titleMeta(addons(), m.type, id, m.name)) }.also { details[key] = System.currentTimeMillis() to it }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             had?.second ?: app.metaFor(m.id)?.takeIf { here() } ?: throw e
         }
+    }
+
+    /** fanart.tv's logo and picture, where nobody else had one. */
+    private suspend fun pictured(m: Meta): Meta {
+        val b = books
+        val fanart = b.fanart ?: return m
+        if (flag("addonOnlyMetadata") || m.logo != null && m.background != null) return m
+        val art = try { fanartOf(m, null, fanart, b.tmdb, web.fetch) } catch (e: CancellationException) { throw e } catch (_: Exception) { null } ?: return m
+        return m.copy(logo = m.logo ?: art.logo, background = m.background ?: art.backdrop)
     }
 
     private val source = object : TitleSource {
@@ -221,7 +236,11 @@ class AppTitleDesk(
         override suspend fun extras(m: Meta): TitleExtras? {
             val b = books
             val named = TitleExtras(m.cast.map { CastMember(it, "", null) }, emptyList())
-            val key = b.tmdbKey ?: return named
+            val key = b.tmdbKey ?: run {
+                val free = !b.viewer.isKid && !m.id.startsWith("kitsu:") && flag("imdbApiFallback") && !flag("addonOnlyMetadata")
+                val cast = imdb(m)?.takeIf { free }?.let { tt -> mine { ImdbFree.cast(web.fetch, tt) } }.orEmpty()
+                return if (cast.isEmpty()) named else TitleExtras(cast, emptyList())
+            }
             return mine { runCatching { Tmdb.extras(key, m, b.options.region.ifEmpty { "US" }, if (b.viewer.isKid) today() else null) }.getOrNull() ?: named }
         }
 

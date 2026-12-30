@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
  * (SeasonDownloadSheet.swift). `season` is kept by the caller, so that what it does goes on with the sheet gone.
  */
 @Composable
-fun SeasonDownloadSheet(request: SourcesRequest, season: SeasonDownload, onClose: () -> Unit) = HarborSheet(true, onClose, Detents.Fits) {
+fun SeasonDownloads(request: SourcesRequest, season: SeasonDownload, onClose: () -> Unit) {
     val context = LocalContext.current
     val downloads = remember { PhoneDownloads.get(context) }
     val state by season.shown.collectAsState()

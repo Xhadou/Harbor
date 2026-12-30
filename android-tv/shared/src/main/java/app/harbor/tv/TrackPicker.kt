@@ -39,7 +39,14 @@ class TrackPicker(
     val plan: TrackPlan,
     private val addonsFirst: Boolean,
     private val remember: ((ShowTracks) -> ShowTracks) -> Unit,
+    /** Words that keep a track from being picked by itself (`trackBlockWords`), in small letters. */
+    private val blocked: List<String> = emptyList(),
+    /** With the sound in one of the subtitle languages: a forced track, or none (`forcedSubsWhenNativeAudio`). */
+    private val forcedWithNativeAudio: Boolean = false,
 ) {
+    /** The film is heard in a language subtitles are wanted in, and only forced ones are to show. */
+    var native = false
+        private set
     var tracks by mutableStateOf(player.currentTracks)
         private set
     private val added = mutableListOf<AddonSubtitle>()
@@ -108,10 +115,20 @@ class TrackPicker(
         if (tracks.groups.isEmpty()) return
         if (!audioCarried) {
             audioCarried = true
-            plan.audio.firstNotNullOfOrNull { lang -> firstOf(C.TRACK_TYPE_AUDIO) { langKey(it.language) == lang } }?.let { (g, i) -> take(g, i) }
+            val sound = plan.audio.firstNotNullOfOrNull { lang -> firstOf(C.TRACK_TYPE_AUDIO) { langKey(it.language) == lang } }
+            sound?.let { (g, i) -> take(g, i) }
+            val heard = sound?.let { (g, i) -> g.getTrackFormat(i) } ?: tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
+                .firstNotNullOfOrNull { g -> (0 until g.length).firstOrNull(g::isTrackSelected)?.let(g::getTrackFormat) }
+            native = forcedWithNativeAudio && heard != null && langKey(heard.language) in plan.text
         }
         if (textCarried) return
         if (plan.textOff) { textCarried = true; textNone(); return }
+        if (native) {
+            textCarried = true
+            val forced = plan.text.firstNotNullOfOrNull { lang -> firstOf(C.TRACK_TYPE_TEXT) { langKey(it.language) == lang && it.selectionFlags and C.SELECTION_FLAG_FORCED != 0 } }
+            if (forced != null) take(forced.first, forced.second) else textNone()
+            return
+        }
         plan.text.forEachIndexed { n, lang ->
             firstOf(C.TRACK_TYPE_TEXT) { langKey(it.language) == lang && it.selectionFlags and C.SELECTION_FLAG_FORCED == 0 }
                 ?.let { (g, i) -> textCarried = true; take(g, i); return }
@@ -124,12 +141,10 @@ class TrackPicker(
         textNone()
     }
 
+    /** The first of the tracks that may be picked: without the blocked ones, or of all of them when every one is. */
     private fun firstOf(type: Int, match: (androidx.media3.common.Format) -> Boolean): Pair<Tracks.Group, Int>? {
-        for (g in tracks.groups) {
-            if (g.type != type) continue
-            for (i in 0 until g.length) if (g.isTrackSupported(i) && match(g.getTrackFormat(i))) return g to i
-        }
-        return null
+        val all = tracks.groups.filter { it.type == type }.flatMap { g -> (0 until g.length).filter(g::isTrackSupported).map { g to it } }
+        return allowed(all, blocked) { (g, i) -> g.getTrackFormat(i).label }.firstOrNull { (g, i) -> match(g.getTrackFormat(i)) }
     }
 
     /** The track an addon's subtitle became, once the player has loaded it. */
@@ -194,6 +209,10 @@ class TrackPicker(
     }
 
 }
+
+/** [tracks] without those whose name holds one of the [blocked] words, or all of them when every one does (TrackRules.swift). */
+fun <T> allowed(tracks: List<T>, blocked: List<String>, name: (T) -> String?): List<T> =
+    tracks.filter { t -> val n = name(t)?.lowercase().orEmpty(); blocked.none { it in n } }.ifEmpty { tracks }
 
 /** Most addons serve SubRip without a file name to go by, OpenSubtitles' among them. */
 private fun mimeOf(url: String): String {

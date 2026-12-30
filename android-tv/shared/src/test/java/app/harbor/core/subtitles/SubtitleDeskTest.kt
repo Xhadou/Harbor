@@ -80,6 +80,14 @@ class SubtitleDeskTest {
 
     private suspend fun until(done: () -> Boolean) = withTimeout(30_000) { while (!done()) delay(10) }
 
+    @Test fun aFilmHeardInAWantedLanguageHasNoneLookedFor() = run { desk ->
+        desk.begin(film, listOf("en"), SubtitlePrefs())
+        desk.onlyForced(true)
+        desk.ready()
+        delay(300)
+        assertTrue(deck.added.isEmpty())
+    }
+
     @Test fun picksTheWantedLanguageAndTheSecondOne() = run { desk ->
         desk.begin(film, listOf("en"), SubtitlePrefs(secondLanguage = "fr"))
         desk.ready()
