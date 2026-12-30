@@ -1,0 +1,90 @@
+name: Android tests
+
+on:
+  push:
+    branches:
+      - mac-native
+    paths: &paths
+      - "android-tv/**"
+      # Files the tests and the build read where they are kept.
+      - "service/src/handover-page.ts"
+      - "src/lib/profile-sync/vault-crypto.ts"
+      - "src/assets/licenses/**"
+      # The same, for the phone app's modules (words, shared).
+      - "macos/Harbor/Lists/**"
+      - "macos/Harbor/Strings/**"
+      - "macos/Harbor/Tests/HarborKitTests/Fixtures/**"
+      - "public/services/**"
+      - "src/data/**"
+      - "src/lib/providers/tmdb/brand-index*.json"
+      - ".github/workflows/android-tests.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: android-tv
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # Gradle 8.14 does not run on the newest Java.
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: |
+            android-tv/**/*.gradle.kts
+            android-tv/gradle.properties
+            android-tv/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Test
+        env:
+          # app/build.gradle.kts stops every task, tests too, when no key is named. This one does
+          # not exist: nothing here is packaged or signed.
+          ORG_GRADLE_PROJECT_HARBOR_TV_KEYSTORE: no-key-in-ci
+          ORG_GRADLE_PROJECT_HARBOR_TV_KEYSTORE_PASSWORD: none
+          ORG_GRADLE_PROJECT_HARBOR_TV_KEY_ALIAS: none
+        run: |
+          set -euo pipefail
+          declare -A task=(
+            [app]=testReleaseUnitTest
+            [shared]=testReleaseUnitTest
+            [phone]=testDebugUnitTest
+          )
+          tasks=()
+          for module in $(grep '^include(' settings.gradle.kts | grep -o '":[^"]*"' | tr -d '":'); do
+            [[ -d "$module/src/test" || -d "$module/src/bothTest" ]] || continue
+            if [[ -z "${task[$module]:-}" ]]; then
+              echo "::error::$module has unit tests, but android-tests.yml does not say how to run them"
+              exit 1
+            fi
+            tasks+=(":$module:${task[$module]}")
+          done
+          (( ${#tasks[@]} )) || { echo "::error::no module with unit tests found"; exit 1; }
+          echo "${tasks[@]}"
+          ./gradlew --no-daemon --console=plain --continue "${tasks[@]}"
+
+      - name: Keep the reports of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-tests
+          path: android-tv/*/build/reports/tests
+          retention-days: 7
+          if-no-files-found: ignore
