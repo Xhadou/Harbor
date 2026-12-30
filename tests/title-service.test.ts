@@ -71,6 +71,34 @@ test("after a failure the service is left alone for ten minutes", async () => {
   }
 });
 
+test("a device without a connection doesn't leave the service alone", async () => {
+  const offline = () => Promise.reject(new TypeError("offline"));
+  const s = await fresh(offline, offline);
+  await assert.rejects(s.titleList("movie"));
+  await assert.rejects(s.titleMeta("movie", "tt1"));
+  // Nor does a service that fails while Cinemeta fails too.
+  answers = { own: json({}, 503), cinemeta: json({}, 503) };
+  assert.deepEqual(await s.titleList("movie"), []);
+  await s.titleMeta("movie", "tt1");
+  answers.own = json({ metas: [film("tt1")] });
+  assert.equal((await s.titleList("movie"))[0]?.id, "tt1");
+  assert.equal(asked.filter((u) => u.startsWith(SERVICE)).length, 5);
+});
+
+test("a card's question goes to Cinemeta, and to the service only when that fails", async () => {
+  const s = await fresh(json({ meta: film("tt1") }), json({ meta: film("tt2") }));
+  assert.equal((await s.titleMetaForCard("movie", "tt2")).meta?.id, "tt2");
+  answers.cinemeta = json({ meta: null });
+  assert.equal((await s.titleMetaForCard("movie", "tt2")).meta, null);
+  assert.equal(asked.filter((u) => u.startsWith(SERVICE)).length, 0);
+  for (const failed of [json({}, 500), () => Promise.reject(new TypeError("offline"))]) {
+    answers.cinemeta = failed;
+    assert.equal((await s.titleMetaForCard("movie", "tt1")).meta?.id, "tt1");
+  }
+  answers.own = json({}, 500);
+  assert.equal((await s.titleMetaForCard("movie", "tt1")).settled, false);
+});
+
 test("a service that can't be reached or doesn't answer in JSON counts as failed", async () => {
   for (const own of [
     () => Promise.reject(new TypeError("offline")),
@@ -116,16 +144,16 @@ test("an empty first page asks Cinemeta, an empty later one is the end", async (
 
 test("a title the service doesn't know is asked of Cinemeta, and that isn't a failure", async () => {
   const s = await fresh(json({ meta: null }), json({ meta: film("tt9") }));
-  assert.deepEqual(await s.titleMeta("movie", "tt9"), { meta: film("tt9"), settled: true });
+  assert.deepEqual((await s.titleMeta("movie", "tt9")).meta, film("tt9"));
   await s.titleMeta("movie", "tt9");
   assert.equal(asked.filter((u) => u.startsWith(SERVICE)).length, 2);
 });
 
 test("only a real answer about a title may be remembered", async () => {
   const s = await fresh(json({}, 500), json({}, 502));
-  assert.deepEqual(await s.titleMeta("movie", "tt9"), { meta: null, settled: false });
+  assert.equal((await s.titleMeta("movie", "tt9")).settled, false);
   answers.cinemeta = json({}, 404);
-  assert.deepEqual(await s.titleMeta("movie", "tt9"), { meta: null, settled: true });
+  assert.equal((await s.titleMeta("movie", "tt9")).settled, true);
 });
 
 test("only the service's titles are fetched by the page itself", () => {

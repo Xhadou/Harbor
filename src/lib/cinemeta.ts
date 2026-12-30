@@ -1,6 +1,6 @@
 import { withMetaCache } from "@/lib/cinemeta-cache";
 import { addonOnlyMetadata } from "./metadata-policy";
-import { titleList, titleMeta } from "@/lib/title-service";
+import { titleList, titleMeta, titleMetaForCard } from "@/lib/title-service";
 export { persistableAddonOrigin } from "./addon-configuration-key";
 
 export type MetaType = "movie" | "series" | "channel" | "tv" | "anime" | "other" | "manga";
@@ -170,12 +170,17 @@ export async function meta(
   type: "movie" | "series",
   id: string,
   force = false,
+  ask = titleMeta,
 ): Promise<Meta | null> {
   if (addonOnlyMetadata() || (!force && !cinemetaEnabled())) return null;
   const cleanId = id.replace(/^(series|movie):/, "");
   if (!cleanId.startsWith("tt")) return null;
   return withMetaCache(type, cleanId, async () => {
-    const { meta: value, settled } = await titleMeta(type, cleanId);
+    const { meta: value, settled } = await ask(type, cleanId);
     return { value, cacheable: settled };
   });
 }
+
+/** The same, for a question every card of a page asks. */
+export const metaForCard = (type: "movie" | "series", id: string) =>
+  meta(type, id, false, titleMetaForCard);

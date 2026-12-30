@@ -23,9 +23,10 @@ async function read<T>(url: string, signal: AbortSignal): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** Null when it has no answer; then it is left alone for ten minutes. */
-async function askService<T>(path: string): Promise<T | null> {
-  if (Date.now() < pausedUntil) return null;
+type Heard<T> = { answer: T | null; failed: boolean };
+
+async function askService<T>(path: string): Promise<Heard<T>> {
+  if (Date.now() < pausedUntil) return { answer: null, failed: false };
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<never>((_, reject) => {
@@ -35,13 +36,21 @@ async function askService<T>(path: string): Promise<T | null> {
     }, WAIT_MS);
   });
   try {
-    return await Promise.race([read<T>(`${SERVICE}${path}`, controller.signal), late]);
+    const answer = await Promise.race([read<T>(`${SERVICE}${path}`, controller.signal), late]);
+    return { answer, failed: false };
   } catch {
-    pausedUntil = Date.now() + PAUSE_MS;
-    return null;
+    return { answer: null, failed: true };
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Called once Cinemeta has answered what the service failed at. With both silent it is this
+ * device's connection, and says nothing of the service.
+ */
+function leaveAlone(own: Heard<unknown>): void {
+  if (own.failed) pausedUntil = Date.now() + PAUSE_MS;
 }
 
 function listPath(type: TitleKind, { genre, skip = 0, search }: ListQuery): string {
@@ -56,28 +65,51 @@ function listPath(type: TitleKind, { genre, skip = 0, search }: ListQuery): stri
 export async function titleList(type: TitleKind, query: ListQuery = {}): Promise<Meta[]> {
   const path = listPath(type, query);
   const own = await askService<{ metas?: Meta[] }>(path);
+  const metas = own.answer?.metas;
   // An empty later page is the end of the list; an empty first one may only mean it has no such list.
-  if (Array.isArray(own?.metas) && (own.metas.length > 0 || (query.skip ?? 0) > 0)) {
-    return own.metas;
-  }
+  if (Array.isArray(metas) && (metas.length > 0 || (query.skip ?? 0) > 0)) return metas;
   const res = await safeFetch(`${CINEMETA}${path}`);
   if (!res.ok) return [];
   const json = (await res.json()) as { metas?: Meta[] };
+  leaveAlone(own);
   return Array.isArray(json?.metas) ? json.metas : [];
 }
 
 /** `settled` is false when there was no real answer, so nothing may be remembered of it. */
-export async function titleMeta(
-  type: TitleKind,
-  id: string,
-): Promise<{ meta: Meta | null; settled: boolean }> {
-  const path = `/meta/${type}/${id}.json`;
+type TitleAnswer = { meta: Meta | null; settled: boolean };
+
+export async function titleMeta(type: TitleKind, id: string): Promise<TitleAnswer> {
+  const path = metaPath(type, id);
   const own = await askService<{ meta?: Meta | null }>(path);
-  if (own?.meta) return { meta: own.meta, settled: true };
+  if (own.answer?.meta) return { meta: own.answer.meta, settled: true };
+  const theirs = await cinemetaMeta(path);
+  if (theirs.answered) leaveAlone(own);
+  return theirs;
+}
+
+/**
+ * For what every card of a page asks on its own: Cinemeta first. The service signs people in
+ * too, and shares its free requests with that, so it is left for when Cinemeta fails.
+ */
+export async function titleMetaForCard(type: TitleKind, id: string): Promise<TitleAnswer> {
+  const path = metaPath(type, id);
+  const theirs = await cinemetaMeta(path).catch(() => null);
+  if (theirs?.answered) return theirs;
+  const own = await askService<{ meta?: Meta | null }>(path);
+  if (own.answer?.meta) return { meta: own.answer.meta, settled: true };
+  return theirs ?? { meta: null, settled: false };
+}
+
+function metaPath(type: TitleKind, id: string): string {
+  return `/meta/${type}/${id}.json`;
+}
+
+async function cinemetaMeta(path: string): Promise<TitleAnswer & { answered: boolean }> {
   const res = await safeFetch(`${CINEMETA}${path}`);
   if (!res.ok) {
-    return { meta: null, settled: res.status >= 400 && res.status < 500 && res.status !== 429 };
+    const settled = res.status >= 400 && res.status < 500 && res.status !== 429;
+    return { meta: null, settled, answered: false };
   }
   const json = (await res.json()) as { meta?: Meta | null };
-  return { meta: json?.meta ?? null, settled: true };
+  return { meta: json?.meta ?? null, settled: true, answered: true };
 }
