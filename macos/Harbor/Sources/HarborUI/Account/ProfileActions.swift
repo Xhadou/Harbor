@@ -260,7 +260,7 @@ extension AppModel {
     /// The picture the person has at a tracker, as one of the profile's own.
     func trackerPicture(_ t: Tracker) async -> TrackerPicture {
         guard let p = active, let address = await trackers.face(p.syncId, t) else { return .none }
-        guard let url = URL(string: address), let (data, answer) = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 20)),
+        guard let url = URL(string: address), let (data, answer) = try? await CountedSession.shared.data(for: URLRequest(url: url, timeoutInterval: 20)),
               (answer as? HTTPURLResponse)?.statusCode == 200, let small = Pictures.avatar(data) else { return .failed }
         return .picture(small)
     }

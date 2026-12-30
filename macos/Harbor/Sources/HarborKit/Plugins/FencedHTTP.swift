@@ -250,10 +250,13 @@ private final class Wire: Sendable {
     /// The other side closed. That can come along with the last bytes, and is only said once.
     private let over = Locked(false)
     private let late: Duration?
+    /// TLS adds a little that isn't seen here.
+    private let counts: Bool
     private static let queue = DispatchQueue(label: "app.harbor.fenced")
 
     init(_ address: NetAddress, port: UInt16, name: String?, anchor: Data?, late: Duration?) {
         self.late = late
+        counts = !Meter.isHome(address.text)
         let tcp = NWProtocolTCP.Options()
         tcp.connectionTimeout = 10
         var tls: NWProtocolTLS.Options?
@@ -302,6 +305,7 @@ private final class Wire: Sendable {
     }
 
     func send(_ data: Data) async throws {
+        if counts { Meter.shared.add(.other, received: 0, sent: Int64(data.count)) }
         try await waiting { (k: CheckedContinuation<Void, Error>) in
             c.send(content: data, completion: .contentProcessed { e in e == nil ? k.resume() : k.resume(throwing: FencedHTTP.Failure(description: "could not send")) })
         }
@@ -311,9 +315,10 @@ private final class Wire: Sendable {
     func more() async throws -> Data? {
         if over.withLock({ $0 }) { return nil }
         if let late { try await Task.sleep(for: late) }
-        return try await waiting { [over] k in
+        return try await waiting { [over, counts] k in
             c.receive(minimumIncompleteLength: 1, maximumLength: 256 * 1024) { data, _, ended, error in
                 if ended { over.withLock { $0 = true } }
+                if counts, let n = data?.count { Meter.shared.add(.other, received: Int64(n)) }
                 if let data, !data.isEmpty { k.resume(returning: data) } else if ended { k.resume(returning: nil) } else if error != nil {
                     k.resume(throwing: FencedHTTP.Failure(description: "the connection broke"))
                 } else { k.resume(returning: Data()) }

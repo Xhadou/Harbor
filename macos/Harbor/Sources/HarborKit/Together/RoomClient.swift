@@ -647,16 +647,21 @@ public final class URLRoomSocket: NSObject, RoomSocket {
         self.task = task
         task.resume()
         session.finishTasksAndInvalidate()
-        let lines = out.stream
+        let lines = out.stream, counts = Meter.shared.takes(url)
         sending = Task.detached {
-            for await text in lines { try? await task.send(.string(text)) }
+            for await text in lines {
+                try? await task.send(.string(text))
+                if counts { Meter.shared.add(.other, received: 0, sent: Int64(text.utf8.count)) }
+            }
             task.cancel(with: .normalClosure, reason: nil)
         }
         Task { [weak self] in
             while let m = try? await task.receive() {
                 guard let self, self.closed != nil else { return }
                 switch m {
-                case .string(let s): heard(s)
+                case .string(let s):
+                    if counts { Meter.shared.add(.other, received: Int64(s.utf8.count)) }
+                    heard(s)
                 case .data(let d): heard(String(decoding: d, as: UTF8.self))
                 @unknown default: break
                 }

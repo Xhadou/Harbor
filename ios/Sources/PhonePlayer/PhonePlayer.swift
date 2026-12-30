@@ -117,6 +117,9 @@ public final class PhonePlayer {
 
     // MARK: Playback
 
+    /// What the files opened from here on cost is counted as this (HarborKit's `Meter`); nil, as at first, counts nothing.
+    public func count(as label: Meter.Label?) { core.count(as: label) }
+
     /// Replaces whatever is playing. `start` is in seconds from the beginning.
     /// `share`: where only the part of the whole is known, 0...1; it goes before `start`.
     public func load(_ url: String, start: Double? = nil, share: Double? = nil, paused: Bool = false) {

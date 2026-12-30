@@ -132,7 +132,7 @@ final class Updater {
     private static func length(_ url: URL) async -> Int64? {
         var ask = URLRequest(url: url, timeoutInterval: 15)
         ask.httpMethod = "HEAD"
-        guard let answer = try? await URLSession.shared.data(for: ask).1, answer.expectedContentLength > 0 else { return nil }
+        guard let answer = try? await CountedSession.shared.data(for: ask).1, answer.expectedContentLength > 0 else { return nil }
         return answer.expectedContentLength
     }
 
