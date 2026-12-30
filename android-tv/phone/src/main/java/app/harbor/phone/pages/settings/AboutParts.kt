@@ -12,11 +12,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.phone.BuildConfig
+import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
 import app.harbor.phone.base.PhoneTab
 import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.look.*
+import app.harbor.tv.UpdateStatus
 import coil.imageLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -76,8 +78,19 @@ internal fun StoragePage() {
 @Composable
 internal fun AboutPage() {
     val nav = LocalSettingsNav.current
+    val app = LocalApp.current?.app
     SetPage(tr("About")) {
-        SetGroup { SetLine(tr("Version"), now = BuildConfig.VERSION_NAME) }
+        UpdateLine()
+        SetGroup {
+            SetLine(tr("Version"), now = BuildConfig.VERSION_NAME)
+            if (app != null) {
+                SetBetween()
+                val says = if (app.updateChecking) tr("Checking…")
+                else if (app.updateChecked) tr("Harbor {version} is the newest", "version" to app.version)
+                else (app.updateStatus as? UpdateStatus.Failed)?.takeIf { app.update == null }?.let { tr(it.message) }
+                SetLine(tr("Check for updates"), says, busy = app.updateChecking) { app.checkUpdateNow() }
+            }
+        }
         SetGroup {
             SetWeb(tr("Terms of Use"), "$REPO/blob/HEAD/TERMS.md")
             SetBetween()
