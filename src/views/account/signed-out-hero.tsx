@@ -1,5 +1,5 @@
 import stremioLogo from "@/assets/stremio.png";
-import nuvioLogo from "@/assets/nuvio.png";
+import nuvioLogo from "@/assets/nuvio.webp";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";

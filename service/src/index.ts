@@ -17,11 +17,15 @@ import { bugReport, feedback } from "./reports";
 import { rankFile, uploadRankings } from "./rankings";
 import { ratings } from "./simkl";
 import { imdb, uploadImdb } from "./imdb";
+import { limitLookups } from "./limits";
+import { log, logError, logRequest } from "./log";
 import { setBlocked } from "./moderation";
 import { social } from "./social";
 import { push, state } from "./sync";
 import { artwork, images, passthrough } from "./tvdb";
 import { CORS, type Env, HttpError, countQueries, json } from "./util";
+
+export { LogSink } from "./log";
 
 /**
  * Harbor's own service: accounts, the sync documents, and what the apps ask a server for.
@@ -30,9 +34,11 @@ import { CORS, type Env, HttpError, countQueries, json } from "./util";
  */
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (env.COUNT_QUERIES !== "1") return handle(request, env);
-    const counted = countQueries(env);
-    const res = await handle(request, counted.env);
+    const started = Date.now();
+    const counted = env.COUNT_QUERIES === "1" ? countQueries(env) : null;
+    const res = await handle(request, counted?.env ?? env);
+    logRequest(request, res, started);
+    if (!counted) return res;
     const out = new Response(res.body, res);
     out.headers.set("X-Harbor-Queries", String(counted.count()));
     return out;
@@ -40,7 +46,13 @@ export default {
   /** Runs daily (see wrangler.toml): old profile reports and spent rate-limit counters go. */
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(
-      cleanup(env).then((r) => console.log("harbor-service cleanup", JSON.stringify(r))),
+      cleanup(env).then(
+        (r) => log("info", { event: "cleanup", ...r }),
+        (e) => {
+          logError(e, "cleanup");
+          throw e;
+        },
+      ),
     );
   },
 } satisfies ExportedHandler<Env>;
@@ -52,6 +64,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const post = request.method === "POST";
   try {
     if (path === "/health") return json({ ok: true });
+    await limitLookups(request, env, path);
     const file = request.method === "GET" ? content(path) : null;
     if (file) return file;
     if (request.method === "GET" && path.startsWith("/api/tvdb/v4/"))
@@ -96,7 +109,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return json({ error: "not_found" }, 404);
   } catch (e) {
     if (e instanceof HttpError) return e.toResponse();
-    console.error("harbor-service", e);
+    logError(e, request);
     return json({ error: "server_error" }, 500);
   }
 }

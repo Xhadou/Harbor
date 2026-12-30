@@ -63,6 +63,12 @@ const main = document.getElementById("main");
 let id = "";
 let code = "";
 
+// Not AbortSignal.timeout: phones from before 2022 don't have it. It covers the body too.
+function giveUp() {
+  const stop = new AbortController();
+  setTimeout(() => stop.abort(), 15000);
+  return stop.signal;
+}
 function el(tag, props, ...kids) {
   const n = document.createElement(tag);
   Object.assign(n, props || {});
@@ -158,7 +164,7 @@ function askCode(next, note) {
 async function session(retry) {
   let s;
   try {
-    const r = await fetch("/tv/handover/" + encodeURIComponent(id), { cache: "no-store" });
+    const r = await fetch("/tv/handover/" + encodeURIComponent(id), { cache: "no-store", signal: giveUp() });
     if (r.status === 404) return ended();
     if (!r.ok) throw new Error(String(r.status));
     s = await r.json();
@@ -182,6 +188,7 @@ async function send(s, answer) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(sealed),
+      signal: giveUp(),
     });
     if (r.status === 404) return ended();
     if (!r.ok) throw new Error(String(r.status));
@@ -278,6 +285,7 @@ async function anilistBack() {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify({ query: "query { Viewer { id name } }" }),
+      signal: giveUp(),
     });
     viewer = (await r.json()).data.Viewer;
   } catch (e) {
