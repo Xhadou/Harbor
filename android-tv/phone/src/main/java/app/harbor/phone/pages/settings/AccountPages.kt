@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -57,6 +58,8 @@ import app.harbor.phone.pages.start.KeyStep
 import app.harbor.phone.pages.start.QuietWords
 import app.harbor.phone.pages.start.said
 import app.harbor.phone.pages.title.ago
+import app.harbor.phone.pages.tv.TvLine
+import app.harbor.phone.pages.tv.hasCamera
 import app.harbor.tv.AccountSync
 import app.harbor.tv.AppModel
 import app.harbor.tv.Capability
@@ -94,6 +97,7 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
     var ask by remember { mutableStateOf<Ask?>(null) }
     var unlocks by remember { mutableStateOf(false) }
     val may = app.accountEdits.allows(Capability.HarborAccount)
+    val scans = LocalContext.current.hasCamera()
 
     suspend fun read(): Boolean {
         if (!may) return false
@@ -132,9 +136,12 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
                 Line(tr("Add a device"), tr("Type the code the new device shows.")) {
                     ask = Ask(tr("Add a device"), tr("Type the code the new device shows."), tr("Code"), code = true, action = tr("Confirm")) { typed -> approve(typed) { app.vault.approveLink(it) } }
                 }
+                if (scans) TvLine(parts.tvs)
                 if (!unsaved) WorkLine(tr("New recovery key")) { newKey() }
             }
         }
+
+        if (scans && app.vaultStatus != VaultStatus.Ready) Lines { TvLine(parts.tvs) }
 
         fun end(ids: Set<String>, one: String?) = askToEnd(one) {
             try { app.sessions.end(ids); read() } catch (e: CancellationException) { throw e } catch (e: Exception) { unreachable() }

@@ -79,7 +79,7 @@ class MainActivity : HarborActivity() {
     }
 
     private fun take(intent: Intent?) {
-        if (signedIn(intent)) return
+        if (signedIn(intent) || tv(intent)) return
         val show = intent?.getStringExtra(ReminderTap.SHOW)
         val profile = intent?.getStringExtra(ReminderTap.PROFILE)
         // A tapped reminder is its profile's alone, and goes by its PIN and a child's age.
@@ -91,6 +91,13 @@ class MainActivity : HarborActivity() {
     private fun signedIn(intent: Intent?): Boolean {
         val to = intent?.data?.takeIf { it.scheme == "harbor-mac" && it.host == "mal" } ?: return false
         kept.parts.mine?.trackers?.settings?.malCame(to.toString())
+        return true
+    }
+
+    /** A TV to be set up. Out of the list of open apps Android hands over a link once more, long after it was pressed. */
+    private fun tv(intent: Intent?): Boolean {
+        val link = intent?.data?.takeIf { it.scheme == "harbor" && it.host == "tv" } ?: return false
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) kept.parts.let { it.afterFilm.go { it.tvs.came(link.toString()) } }
         return true
     }
 
