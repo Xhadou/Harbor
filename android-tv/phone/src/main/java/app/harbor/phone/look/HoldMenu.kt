@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -202,7 +201,7 @@ private fun MenuRow(words: String, symbol: String?, danger: Boolean = false, ena
         Modifier.fillMaxWidth().press(enabled, to = 0.98f, go = go).heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.4f).padding(horizontal = 18.dp, vertical = 8.dp),
         Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
     ) {
-        if (symbol != null) Symbol(symbol, size = 21.dp, tint = ink) else if (on) Box(Modifier.size(21.dp))
+        if (symbol != null) Symbol(symbol, size = 21.dp, tint = ink)
         Text(words, Modifier.weight(1f), ink, style = Type.body)
         if (on) Symbol("checkmark", size = 18.dp, label = tr("On"))
         if (leads) Symbol("chevron.forward", size = 20.dp, tint = Theme.inkSubtle)

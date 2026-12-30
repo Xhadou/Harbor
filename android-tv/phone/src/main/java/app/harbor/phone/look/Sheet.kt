@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.asPaddingValues
@@ -60,7 +61,7 @@ fun <T : Any> HarborSheet(item: T?, onClose: () -> Unit, detents: Detents = Dete
     ) {
         val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         CompositionLocalProvider(LocalBehind provides null, LocalBarRoom provides foot + 16.dp) {
-            MenuStage(if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().fillMaxHeight(0.94f)) {
+            MenuStage((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().fillMaxHeight(0.94f)).imePadding()) {
                 Column(Modifier.fillMaxWidth()) { content(shown) }
                 SaysLayer(Modifier.align(Alignment.BottomCenter).padding(bottom = foot + 12.dp))
             }
