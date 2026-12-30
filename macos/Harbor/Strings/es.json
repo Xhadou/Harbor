@@ -5303,6 +5303,7 @@
  "Some events use saved schedules. Check event details for the latest status.": "Algunos eventos usan calendarios guardados. Consulta los detalles para conocer su estado actual.",
  "Some feeds did not respond. Available events are still shown.": "Algunas fuentes no respondieron. Los eventos disponibles siguen visibles.",
  "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this computer.": "Parte del historial o de los ajustes es demasiado grande para sincronizarse. Lo que cabe se sigue sincronizando; el resto queda guardado en este equipo.",
+ "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this device.": "Parte del historial o de los ajustes es demasiado grande para sincronizarse. Lo que cabe se sigue sincronizando; el resto queda guardado en este dispositivo.",
  "Some league details are unavailable right now.": "Algunos detalles de la liga no están disponibles ahora.",
  "Some live scores are unavailable.": "Algunos marcadores en directo no están disponibles.",
  "Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription.": "Es posible que falten algunas de tus fuentes en caché en esta lista. Se trata de un problema del servicio de debrid, no de tu suscripción.",

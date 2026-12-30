@@ -5293,6 +5293,7 @@
  "Some events use saved schedules. Check event details for the latest status.": "部分赛事使用已保存的赛程。请查看赛事详情以了解最新状态。",
  "Some feeds did not respond. Available events are still shown.": "部分数据源未响应，仍会显示可用赛事。",
  "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this computer.": "部分历史记录或设置过大，无法同步。能容纳的部分仍会同步；其余内容保留在这台电脑上。",
+ "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this device.": "部分历史记录或设置过大，无法同步。能容纳的部分仍会同步；其余内容保留在此设备上。",
  "Some league details are unavailable right now.": "部分联赛详情暂时不可用。",
  "Some live scores are unavailable.": "部分实时比分暂不可用。",
  "Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription.": "列表中可能缺少部分已缓存的播放源。这是 Debrid 端的问题，并非你的订阅有问题。",

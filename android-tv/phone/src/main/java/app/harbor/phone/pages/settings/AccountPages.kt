@@ -57,6 +57,8 @@ import app.harbor.phone.pages.start.GateWhy
 import app.harbor.phone.pages.start.KeyStep
 import app.harbor.phone.pages.start.QuietWords
 import app.harbor.phone.pages.start.said
+import app.harbor.phone.pages.title.ago
+import app.harbor.tv.AccountSync
 import app.harbor.tv.AppModel
 import app.harbor.tv.Capability
 import app.harbor.tv.SessionInfo
@@ -104,7 +106,7 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
     }
     suspend fun newKey() = parts.recoveryKeys.make(tr("Something went wrong. Try again.")) { app.vault.newRecoveryKey(it) }
 
-    LaunchedEffect(app.harbor.username, may) { read() }
+    LaunchedEffect(app.harbor.username, may) { app.accountSync.count(); read() }
 
     LinesPage(tr("Harbor account"), back) {
         if (!may) return@LinesPage Restricted(app, tr("Harbor master cloud account management is restricted to the primary profile."))
@@ -125,11 +127,9 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
                 }
             }
             VaultStatus.Ready -> Lines {
-                WorkLine(tr("Sync now")) {
-                    if (!read()) return@WorkLine unreachable()
-                    app.refreshRoster()
-                    snapshotFlow { app.rosterLoading }.first { !it }
-                    Says.say(tr("Up to date"), "checkmark")
+                WorkLine(tr("Sync now"), words(app.accountSync.standing)) {
+                    app.accountSync.now { parts.telling.send(app.profiles.map { it.syncId }) }
+                    read()
                 }
                 Line(tr("Add a device"), tr("Type the code the new device shows.")) {
                     ask = Ask(tr("Add a device"), tr("Type the code the new device shows."), tr("Code"), code = true, action = tr("Confirm")) { typed -> approve(typed) { app.vault.approveLink(it) } }
@@ -168,6 +168,15 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
 
     AskSheet(ask) { ask = null }
     if (unlocks) OverPage({ unlocks = false }, secret = true) { KeyStep(app, skips = false, leave = { unlocks = false }) { unlocks = false } }
+}
+
+/** How the account's copy stands. */
+internal fun words(s: AccountSync.Standing): String = when (s) {
+    AccountSync.Standing.Stuck -> tr("Cloud sync couldn't finish. Your changes are saved here; try syncing again.")
+    AccountSync.Standing.TooLarge -> tr("Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this device.")
+    is AccountSync.Standing.Waiting -> if (s.changes == 1) tr("1 change waiting to sync.") else tr("{n} changes waiting to sync.", "n" to s.changes)
+    is AccountSync.Standing.Sent -> tr("Sent to your account {when}.", "when" to ago(s.at))
+    AccountSync.Standing.Automatic -> tr("Changes sync automatically through your Harbor account.")
 }
 
 /** A new recovery key over the app, till it is said to be saved. */

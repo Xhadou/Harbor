@@ -109,6 +109,21 @@ class AppModelWatchingTest {
         assertEquals(listOf("tt1"), model.continueWatching.map { it._id })
     }
 
+    @Test fun aPlaceTheAccountHasNotGotIsCounted() {
+        open()
+        settings.doc = together("cwPerProfile" to JsonPrimitive(true))
+        model.active = roster[1]
+        model.accountSync.count()
+        assertEquals(AccountSync.Standing.Automatic, model.accountSync.standing)
+        model.saveProgress(play("tt1"), hour / 2, hour)
+        model.accountSync.count()
+        assertEquals(AccountSync.Standing.Waiting(1), model.accountSync.standing)
+        // Another account's profiles: none of it is theirs.
+        model.profiles = emptyList()
+        model.accountSync.count()
+        assertEquals(AccountSync.Standing.Automatic, model.accountSync.standing)
+    }
+
     // ---- the way into Settings
 
     @Test fun lockedTabsHoldSettingsTillThePinIsTyped() {

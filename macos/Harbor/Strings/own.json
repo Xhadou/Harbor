@@ -13448,5 +13448,22 @@
     "es": "Se creó una nueva clave de recuperación en este dispositivo y no se guardó. La anterior ya no funciona.",
     "tr": "Bu cihazda yeni bir kurtarma anahtarı oluşturuldu ve kaydedilmedi. Eskisi artık çalışmıyor.",
     "vi": "Một khóa khôi phục mới đã được tạo trên thiết bị này và chưa được lưu. Khóa cũ không còn dùng được."
+  },
+  "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this device.": {
+    "ar": "بعض السجل أو الإعدادات أكبر من أن يُزامَن. ما يتسع له المكان يستمر في المزامنة، ويبقى الباقي محفوظًا على هذا الجهاز.",
+    "zh": "部分历史记录或设置过大，无法同步。能容纳的部分仍会同步；其余内容保留在此设备上。",
+    "fr": "Certains historiques ou réglages sont trop volumineux pour être synchronisés. Ce qui tient est toujours synchronisé ; le reste reste enregistré sur cet appareil.",
+    "de": "Einige Verläufe oder Einstellungen sind zu groß für die Synchronisierung. Was passt, wird weiterhin synchronisiert; der Rest bleibt auf diesem Gerät gespeichert.",
+    "hi": "कुछ हिस्ट्री या सेटिंग्स सिंक होने के लिए बहुत बड़ी हैं। जितना समाता है उतना सिंक होता है; बाकी इस डिवाइस पर सहेजा रहता है।",
+    "id": "Sebagian riwayat atau pengaturan terlalu besar untuk disinkronkan. Yang muat tetap disinkronkan; sisanya tetap tersimpan di perangkat ini.",
+    "it": "Alcuni dati della cronologia o delle impostazioni sono troppo grandi per la sincronizzazione. Ciò che ci sta continua a sincronizzarsi; il resto resta salvato su questo dispositivo.",
+    "ja": "一部の履歴または設定が大きすぎて同期できません。収まるものは同期され、残りはこのデバイスに保存されたままです。",
+    "ko": "일부 기록 또는 설정이 너무 커서 동기화할 수 없습니다. 크기에 맞는 항목은 계속 동기화되고 나머지는 이 기기에 저장된 상태로 유지됩니다.",
+    "pl": "Część historii lub ustawień jest za duża do synchronizacji. To, co się mieści, nadal się synchronizuje; reszta pozostaje zapisana na tym urządzeniu.",
+    "pt": "Parte do histórico ou das configurações é grande demais para sincronizar. O que cabe continua sincronizando; o resto fica salvo neste dispositivo.",
+    "ru": "Часть истории или настроек слишком велика для синхронизации. То, что помещается, по-прежнему синхронизируется; остальное хранится на этом устройстве.",
+    "es": "Parte del historial o de los ajustes es demasiado grande para sincronizarse. Lo que cabe se sigue sincronizando; el resto queda guardado en este dispositivo.",
+    "tr": "Bazı geçmiş veya ayarlar senkronize edilemeyecek kadar büyük. Sığanlar senkronize edilmeye devam eder; geri kalanı bu cihazda kayıtlı kalır.",
+    "vi": "Một số lịch sử hoặc cài đặt quá lớn để đồng bộ. Phần vừa được vẫn đồng bộ; phần còn lại vẫn được lưu trên thiết bị này."
   }
 }

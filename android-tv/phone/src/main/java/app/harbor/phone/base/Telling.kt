@@ -52,6 +52,9 @@ class Telling(
         }
     }
 
+    /** What waits for these profiles, asked for by hand; true when nothing of it is left. */
+    suspend fun send(profiles: List<String>): Boolean = withContext(Dispatchers.Default) { profiles.filter(waiting::any).onEach { waiting.send(it) }.none(waiting::any) }
+
     /** For one playback, as it begins: the profile that is on then, and what its settings say then. Null while nobody is on. */
     fun playback(title: Meta, videoId: String): Playback? {
         val who = app.active?.syncId ?: return null

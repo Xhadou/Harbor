@@ -5293,6 +5293,7 @@
  "Some events use saved schedules. Check event details for the latest status.": "保存済みの日程を使用しているイベントがあります。最新の状況はイベント詳細でご確認ください。",
  "Some feeds did not respond. Available events are still shown.": "一部のデータ元が応答しません。取得できたイベントは表示しています。",
  "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this computer.": "一部の履歴または設定が大きすぎて同期できません。収まるものは同期され、残りはこのコンピューターに保存されたままです。",
+ "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this device.": "一部の履歴または設定が大きすぎて同期できません。収まるものは同期され、残りはこのデバイスに保存されたままです。",
  "Some league details are unavailable right now.": "リーグの一部の詳細は現在利用できません。",
  "Some live scores are unavailable.": "一部のライブスコアは利用できません。",
  "Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription.": "キャッシュ済みソースの一部がこの一覧に表示されていない可能性があります。これはデブリッド側の問題であり、サブスクリプションの問題ではありません。",
