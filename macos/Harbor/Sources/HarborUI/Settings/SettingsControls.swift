@@ -68,6 +68,10 @@ struct SettingLine<Lead: View, Control: View>: View {
     let title: String
     var desc: String?
     var danger = false
+    /// One of the lines under another.
+    var quiet = false
+    /// The least the words keep beside the control, where not what every row does.
+    var words: CGFloat?
     var press: (() -> Void)?
     var step: ((Int) -> Void)?
     @ViewBuilder var lead: Lead
@@ -81,11 +85,11 @@ struct SettingLine<Lead: View, Control: View>: View {
     var body: some View {
         let lit = keys?.lit == id
         let _ = keys?.refresh(id, press: press, step: step)
-        LineLayout(words: Lead.self == EmptyView.self ? 190 : 250) {
+        LineLayout(words: words ?? (Lead.self == EmptyView.self ? 190 : 250)) {
             HStack(spacing: 14) {
                 lead
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(danger ? Theme.danger : Theme.ink)
+                    Text(title).font(.system(size: quiet ? 14 : 15, weight: quiet ? .regular : .medium)).foregroundStyle(danger ? Theme.danger : quiet ? Theme.inkMuted : Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     if let desc, !desc.isEmpty {
                         Text(desc).font(.system(size: 13)).foregroundStyle(Theme.inkMuted).lineSpacing(2)
@@ -259,6 +263,7 @@ struct Segments<Value: Hashable>: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
         .padding(3)
@@ -272,6 +277,8 @@ struct Segments<Value: Hashable>: View {
 struct SettingButtonStyle: ButtonStyle {
     var main = false
     var danger = false
+    /// As wide as its place.
+    var wide = false
     @Environment(\.isEnabled) private var enabled
     @Environment(\.keyLit) private var lit
     @State private var over = false
@@ -282,10 +289,10 @@ struct SettingButtonStyle: ButtonStyle {
             .font(.system(size: 13, weight: .semibold))
             .lineLimit(1)
             .foregroundStyle(main ? Theme.canvas : danger ? Theme.danger : Theme.ink)
-            .padding(.horizontal, 16).frame(height: 34)
+            .padding(.horizontal, 16).frame(maxWidth: wide ? .infinity : nil).frame(height: 34)
             .background(main ? Theme.ink.opacity(hovered ? 0.88 : 1) : Theme.ink.opacity(hovered ? 0.13 : 0.08), in: .rect(cornerRadius: 10))
             .opacity(enabled ? configuration.isPressed ? 0.75 : 1 : 0.45)
-            .fixedSize()
+            .fixedSize(horizontal: !wide, vertical: true)
             .contentShape(Rectangle())
             .onHover { over = $0 }
             .animation(.easeOut(duration: 0.15), value: hovered)
