@@ -39,6 +39,12 @@ class HttpError(val code: Int) : IllegalStateException("HTTP $code")
 /** Nobody asked has details for the title; anything else means that somebody couldn't be reached. */
 class NoDetails : IllegalStateException("no details")
 
+/** An answer's words; one longer than `most` counts as none, and no more than that is read of it. */
+internal fun okhttp3.ResponseBody.text(most: Long?): String {
+    if (most != null && source().request(most + 1)) throw java.io.IOException("too long")
+    return string()
+}
+
 object Net {
     /** What everything asks with. Another one only where a build for trying things out puts its own services in. */
     @Volatile var client: OkHttpClient = OkHttpClient.Builder()
@@ -46,10 +52,11 @@ object Net {
         .readTimeout(25, TimeUnit.SECONDS)
         .build()
 
-    suspend fun get(url: String): String = withContext(Dispatchers.IO) {
+    /** `most`: the most bytes taken of an answer, for an address anybody may have typed. A longer one counts as none. */
+    suspend fun get(url: String, most: Long? = null): String = withContext(Dispatchers.IO) {
         client.newCall(Request.Builder().url(url).build()).execute().use {
             if (!it.isSuccessful) throw HttpError(it.code)
-            it.body!!.string()
+            it.body!!.text(most)
         }
     }
 
@@ -708,27 +715,10 @@ object Stremio {
         }
 
     /**
-     * One episode ticked or unticked in the series' watched field (setEpisodesWatchedStremio).
+     * Episodes ticked or unticked in the series' watched field (setEpisodesWatchedStremio), in one write.
      * The tick is not written when the stored field can't be lined up with `videos`. Ticked, an
      * episode the saved place belongs to forgets it, so its card leaves Continue Watching.
      */
-    suspend fun setEpisodeWatched(authKey: String, id: String, name: String, poster: String?, videos: List<Video>, season: Int, episode: Int, on: Boolean) =
-        editState(authKey, id, "series", name, poster, create = on) { old ->
-            val set = mutableMapOf<String, JsonElement>()
-            val field = (old["watched"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
-            WatchedBits.decode(field, videos, strict = true)?.toMutableSet()?.let { keys ->
-                val k = "$season:$episode"
-                val changed = if (on) keys.add(k) else keys.remove(k)
-                if (changed) WatchedBits.encode(keys, videos)?.let { set["watched"] = JsonPrimitive(it) }
-            }
-            val savedVideo = (old["video_id"] as? JsonPrimitive)?.contentOrNull
-            if (on && seasonEpisode(id, savedVideo) == season to episode &&
-                ((old["timeOffset"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0) > 0
-            ) set["timeOffset"] = JsonPrimitive(0)
-            set.takeIf { it.isNotEmpty() }
-        }
-
-    /** [setEpisodeWatched] for a season, or everything up to an episode, in one write. */
     suspend fun setEpisodesWatched(authKey: String, id: String, name: String, poster: String?, videos: List<Video>, episodes: Collection<Pair<Int, Int>>, on: Boolean) =
         editState(authKey, id, "series", name, poster, create = on) { old ->
             val set = mutableMapOf<String, JsonElement>()

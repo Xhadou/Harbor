@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.harbor.core.base.tr
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -81,10 +82,9 @@ fun SaysLayer(modifier: Modifier = Modifier) {
     }
 }
 
-/** Draws the question there is; put once, around the app. */
+/** Draws the question there is; put once, around the app. `scope`: for what is done on a yes, which goes on when the window is made anew. */
 @Composable
-fun AskLayer() {
-    val scope = rememberCoroutineScope()
+fun AskLayer(scope: CoroutineScope = rememberCoroutineScope()) {
     val q = Says.question ?: return
     fun done() { if (Says.question === q) Says.question = null }
     Dialog(::done) {

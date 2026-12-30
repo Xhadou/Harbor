@@ -52,6 +52,8 @@ android {
         buildConfig = true
     }
     packaging { jniLibs { useLegacyPackaging = true } }
+    // As in :shared: the model is made in tests, on an Android that does nothing.
+    testOptions { unitTests.isReturnDefaultValues = true }
 }
 
 dependencies {

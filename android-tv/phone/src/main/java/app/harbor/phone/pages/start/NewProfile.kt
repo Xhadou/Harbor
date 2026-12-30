@@ -58,6 +58,7 @@ import app.harbor.phone.pages.settings.BringRows
 import app.harbor.phone.pages.settings.ColourRow
 import app.harbor.phone.pages.settings.KidRows
 import app.harbor.phone.pages.settings.PicturePage
+import app.harbor.phone.pages.settings.inTurn
 import app.harbor.tv.AppModel
 import app.harbor.tv.Capability
 import app.harbor.tv.PROFILE_COLOURS
@@ -120,7 +121,7 @@ fun NewProfileSheet(parts: PhoneParts, open: Boolean, close: () -> Unit, made: (
                 f.busy = true
                 // Goes on to its end when the sheet is put away: a profile isn't left half made.
                 parts.scope.launch {
-                    val p = try { app.profileActions.create(f.draft, f.picture, f.pin, f.opens, f.bring) } finally { f.busy = false }
+                    val p = try { app.inTurn { app.profileActions.create(f.draft, f.picture, f.pin, f.opens, f.bring) } } finally { f.busy = false }
                     if (p == null) { if (app.profileActions.note == null) app.profileActions.note = tr("Couldn't save the change. Try again.") }
                     else { if (form === f) form = null; close(); made(p) }
                 }

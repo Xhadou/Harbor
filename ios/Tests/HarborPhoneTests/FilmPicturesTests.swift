@@ -84,11 +84,12 @@ struct FilmPicturesTests {
 
     private final class Asked: FilmCamera, @unchecked Sendable {
         let taken = AsyncStream<FilmPicture> { $0.finish() }
-        var prepared = false, places: [Double] = []
+        var prepared = false, places: [Double] = [], duration: Double?
         func open() async -> Bool { true }
         func prepare() async { prepared = true }
         func picture(at seconds: Double) async -> Data? { nil }
-        func prefetch(_ places: [Double], pointed: Bool, duration: Double?, helpers: Int) async { self.places = places }
+        func prefetch(_ places: [Double], pointed: Bool, duration: Double?, helpers: Int) async { (self.places, self.duration) = (places, duration) }
+        func place(for seconds: Double) -> Double { seconds + 1 }
         func stop() {}
     }
 
@@ -97,8 +98,8 @@ struct FilmPicturesTests {
         await camera.prepare()
         #expect(asked.prepared)
         await camera.prefetch([5, 15], pointed: false, duration: 7200, helpers: 2)
-        #expect(asked.places.prefix(3) == [5, 15, 3600])
-        #expect(asked.places.count == 2 + PhoneCamera.most)
+        #expect(asked.places == [5, 15] && asked.duration == 7200)
+        #expect(camera.place(for: 5) == 6)
     }
 
     @Test func onMobileDataOnlyTheFingerCounts() async {
@@ -108,7 +109,7 @@ struct FilmPicturesTests {
         await camera.prefetch([5, 15, 25], pointed: false, duration: 7200, helpers: 2)
         #expect(asked.places.isEmpty)
         await camera.prefetch([5, 15, 25], pointed: true, duration: 7200, helpers: 2)
-        #expect(asked.places == [5, 15])
+        #expect(asked.places == [5, 15] && asked.duration == nil)
     }
 
     @Test func theyLieEvenlyHoweverFew() {

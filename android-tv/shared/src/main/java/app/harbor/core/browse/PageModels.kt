@@ -51,12 +51,52 @@ class FeedModel(
     private var following: Job? = null
     private var loading: Job? = null
     private var patient = false
+    private var leading = emptyList<Row>()
+
+    /** Rows from elsewhere, over the page's own; those given before give way to them. */
+    fun lead(rows: List<BrowseRow>) {
+        val gone = leading.mapTo(HashSet()) { it.key }
+        leading = rows.map(::Row)
+        val s = shown.value
+        if (s.state == BrowsePage.State.Loading) return
+        val next = leading + s.rows.filter { it.key !in gone }
+        shown.value = s.copy(state = if (next.isEmpty()) s.state else BrowsePage.State.Ready, rows = next)
+    }
+
+    /** A row made of what the page's others hold, after the last of those whose name begins with [after]. */
+    class Made(val row: BrowseRow, val after: String, val from: suspend (RowsLoader) -> List<Meta>)
+
+    var made: Made? = null
+    private var madeOf = 0
+    private var madeWhole = false
+
+    /** Until the page is whole the row is made anew as others come; then new titles go to its end. */
+    private suspend fun make(from: RowsLoader, page: BrowsePage) {
+        val made = made ?: return
+        val whole = page.state != BrowsePage.State.Loading
+        val count = page.rows.sumOf { it.items.size }
+        if (shown.value.state != BrowsePage.State.Ready || count == madeOf && (madeWhole || !whole)) return
+        madeOf = count
+        val found = made.from(from)
+        if (found.isEmpty()) return
+        val rows = shown.value.rows
+        val old = rows.firstOrNull { it.key == made.row.key }
+        if (old != null) {
+            val had = old.row.items.mapTo(HashSet()) { it.id }
+            val items = if (madeWhole) old.row.items + found.filter { it.id !in had } else found
+            change(old.key) { it.copy(row = it.row.copy(items = items)) }
+        } else {
+            val at = rows.indexOfLast { it.key.startsWith(made.after) }.let { if (it >= 0) it + 1 else minOf(leading.size, rows.size) }
+            shown.value = shown.value.copy(rows = rows.take(at) + Row(made.row.copy(items = found)) + rows.drop(at))
+        }
+        madeWhole = whole
+    }
 
     fun start() {
         if (following != null) return
         patient = true
         val from = loader
-        following = scope.launch { from.page.collect { take(it) } }
+        following = scope.launch { from.page.collect { take(it); make(from, it) } }
         loading = scope.launch { from.load() }
         scope.launch {
             delay(patience)
@@ -93,9 +133,11 @@ class FeedModel(
         loading?.cancel()
         loader = next
         patient = false
+        madeOf = 0
+        madeWhole = false
         shown.value = State()
         take(page)
-        following = scope.launch { next.page.collect { take(it) } }
+        following = scope.launch { next.page.collect { take(it); make(next, it) } }
         return true
     }
 
@@ -137,7 +179,7 @@ class FeedModel(
                 val ids = old.row.items.mapTo(HashSet()) { it.id }
                 new.copy(row = new.row.copy(items = old.row.items + new.row.items.filter { it.id !in ids }))
             } + next.filter { it.key !in had }
-        }
+        } else next = leading + next
         val to = when (page.state) {
             BrowsePage.State.Ready -> BrowsePage.State.Ready
             else -> if (next.isEmpty()) page.state else BrowsePage.State.Ready

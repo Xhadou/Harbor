@@ -58,6 +58,8 @@ class EpisodeBook(
     private val listed = java.util.concurrent.ConcurrentHashMap<String, List<TmdbSeason>>()
     private val pages = java.util.concurrent.ConcurrentHashMap<String, EpisodePage>()
 
+    val hasKey: Boolean get() = tmdb.hasKey
+
     private fun spoken(l: String) = if (l.isEmpty()) emptyMap() else mapOf("language" to l)
 
     private suspend fun read(show: String, season: Int, l: String): Map<Int, EpisodeNote>? {

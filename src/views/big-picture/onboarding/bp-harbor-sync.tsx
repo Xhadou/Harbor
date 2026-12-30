@@ -1,4 +1,4 @@
-import devices from "@/assets/harbor-devices.png";
+import devices from "@/assets/harbor-devices.webp";
 import { BpOnboardAside } from "./bp-onboard-aside";
 
 export function BpHarborSync() {

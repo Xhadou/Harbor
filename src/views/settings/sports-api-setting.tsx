@@ -10,7 +10,7 @@ import {
 import { getLeagueLabel } from "@/lib/sports/espn-leagues";
 import { ExtLink, KeyField, Section } from "./shared";
 import { ROW_ACTION } from "./kit";
-import apiSportsLogo from "@/assets/service-logos/apisports.png";
+import apiSportsLogo from "@/assets/service-logos/apisports.webp";
 
 const ACCOUNT_NOTICES: Record<string, string> = {
   "invalid-key": "API-Sports rejected this key. Check it in your API-Sports dashboard.",

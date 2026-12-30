@@ -10,7 +10,7 @@ import app.harbor.tv.AppModel
  * What the sign-in page is at. Kept outside the page, which is drawn anew in another language, so that nothing
  * typed is lost.
  */
-class Gate(private val app: AppModel, known: Boolean) {
+class Gate(private val app: AppModel, known: Boolean, private val keySaved: () -> Unit) {
     enum class Form { SignIn, Create, Reset }
 
     var form by mutableStateOf(if (known) Form.SignIn else Form.Create)
@@ -65,7 +65,7 @@ class Gate(private val app: AppModel, known: Boolean) {
         }
     }
 
-    fun saved() { password = ""; again = ""; key = ""; app.accountEdits.finishSignup() }
+    fun saved() { password = ""; again = ""; key = ""; if (!code.isNullOrEmpty()) keySaved(); app.accountEdits.finishSignup() }
 
     companion object {
         internal fun letters(s: String) = s.uppercase(java.util.Locale.ROOT).filter { it in 'A'..'Z' || it in '0'..'9' }

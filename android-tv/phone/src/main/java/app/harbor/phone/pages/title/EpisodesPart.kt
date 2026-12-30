@@ -30,7 +30,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,11 +43,13 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.core.titles.EpisodeItem
 import app.harbor.core.titles.EpisodeText
+import app.harbor.core.titles.EpisodesState
 import app.harbor.core.titles.EpisodesModel
 import app.harbor.core.titles.ReleaseDates
 import app.harbor.core.titles.ReviewsModel
 import app.harbor.core.titles.TitleModel
 import app.harbor.core.titles.TitleState
+import app.harbor.core.titles.TvdbOrder
 import app.harbor.core.titles.releasedEpisodes
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
@@ -75,20 +76,15 @@ import app.harbor.tv.landingIn
 /** How much of this episode was watched, where it was begun. */
 internal fun part(state: TitleState, v: Video): Double? {
     val s = state.place?.state ?: return null
-    if (s.video_id != v.id || s.duration <= 0 || v.key in state.watched) return null
+    if (s.video_id != v.id || s.duration <= 0 || s.timeOffset <= 0 || v.key in state.watched) return null
     return (s.timeOffset.toDouble() / s.duration).coerceIn(0.0, 1.0)
 }
 
-private fun seasonName(season: Int, names: Map<Int, String>) =
-    names[season] ?: if (season == 0) tr("Specials") else tr("Season {n}", "n" to season)
-
 /** A show's season as a row of cards, with the season, the search and the marks over it. */
 @Composable
-internal fun EpisodesPart(title: TitleModel, state: TitleState) {
+internal fun EpisodesPart(title: TitleModel, list: EpisodesModel, state: TitleState) {
     val desk = LocalTitles.current
     val way = LocalWay.current
-    val scope = rememberCoroutineScope()
-    val list = remember(title) { desk.episodes(scope, title) } ?: return
     val own = list.state.collectAsState().value
     var searching by remember { mutableStateOf(false) }
     var reviews by remember { mutableStateOf<Pair<ReviewsModel, String>?>(null) }
@@ -104,21 +100,23 @@ internal fun EpisodesPart(title: TitleModel, state: TitleState) {
     val deeds: (Video) -> List<MenuItem> = { v ->
         deeds(state, list, desk, way, v) { model -> searching = false; reviews = model to "${EpisodeWords.number(v)} · ${v.label}" }
     }
+    val groups = list.groups()
+    val group = list.group()
+    val name = groups.firstOrNull { it.key == group }?.name ?: tr("Episodes")
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = Theme.inset, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            SeasonMenu(state, title, list, own.names)
+            SeasonMenu(state, list, own, name)
             Spacer(Modifier.weight(1f))
             if (own.saving) Working()
             Box(Modifier.press(label = tr("Search episodes")) { searching = true }.size(48.dp), Alignment.Center) { Symbol("magnifyingglass", size = 22.dp, label = tr("Search episodes")) }
         }
         NextAiring(state)
-        if (own.unsaved) Text(tr("Couldn't save the change. Try again."), Modifier.padding(horizontal = Theme.inset), Theme.danger, style = Type.footnote)
         if (items.isEmpty()) Text(tr("No episodes found for this season."), Modifier.padding(horizontal = Theme.inset), Theme.inkMuted, style = Type.subheadline)
-        Strip(state, items, open, deeds)
+        Strip(state, group, items, open, deeds) { if (!desk.kid) list.need(it) }
     }
 
     HarborSheet(searching, { searching = false; list.search("") }, Detents.Large) {
-        SheetHead(seasonName(state.season, own.names), { searching = false; list.search("") })
+        SheetHead(name, { searching = false; list.search("") })
         Field(own.query, tr("Search episodes"), list::search)
         val found = list.items()
         if (found.isEmpty()) Nothing("magnifyingglass", if (own.query.isBlank()) tr("No episodes found for this season.") else tr("No episodes match \"{q}\"", "q" to own.query))
@@ -166,25 +164,51 @@ private fun deeds(state: TitleState, list: EpisodesModel, desk: TitleDesk, way: 
         // One only begun starts from the beginning again.
         if (part(state, v) != null) add(MenuItem.Deed(tr("Mark episode as unwatched"), "eye.slash") { list.mark(v, false) })
     }
+    if (list.hides) {
+        val hidden = v.key in list.state.value.hidden
+        add(MenuItem.Deed(if (hidden) tr("Show episode") else tr("Hide episode"), if (hidden) "eye" else "eye.slash") { list.hide(v, !hidden) })
+    }
+}
+
+private fun name(k: TvdbOrder.Kind) = when (k) {
+    TvdbOrder.Kind.aired -> tr("Aired Order")
+    TvdbOrder.Kind.dvd -> tr("DVD Order")
+    TvdbOrder.Kind.absolute -> tr("Absolute Order")
+    TvdbOrder.Kind.tvdbabsolute -> tr("TVDB Absolute Order")
+    TvdbOrder.Kind.alternate -> tr("Alternate Order")
+    TvdbOrder.Kind.regional -> tr("Regional Order")
+}
+
+/** The seasons, other orders of the same episodes, and what is done with a whole season. */
+internal fun seasonItems(state: TitleState, list: EpisodesModel, own: EpisodesState, desk: TitleDesk): List<MenuItem> = buildList {
+    val group = list.group()
+    list.groups().forEach { g ->
+        val more = TitleLine.joined(g.tag, g.pill, g.note)
+        add(MenuItem.Deed(if (more.isEmpty()) g.name else "${g.name}\n$more", on = g.key == group) { list.pick(g.key) })
+    }
+    if (desk.kid) return@buildList
+    val rest = buildList {
+        if (own.arcs.isNotEmpty()) add(MenuItem.Deed(tr("Arcs"), on = own.byArc) { list.byArc(!own.byArc) })
+        if (own.kinds.isNotEmpty() && !own.byArc) add(MenuItem.Sub(tr("Episode order"), items = buildList {
+            own.kinds.forEach { k -> add(MenuItem.Deed(name(k), on = k == own.kind) { list.choose(k) }) }
+            if (list.hasBook) add(MenuItem.Deed("TMDB", on = own.kind == null) { list.choose(null) })
+        }))
+        val out = releasedEpisodes(state.meta.videos, System.currentTimeMillis()).filter { it.season == state.season }
+        if (out.isNotEmpty() && !own.isReordered) {
+            val seen = out.all { "${it.season}:${it.episode}" in state.watched }
+            add(MenuItem.Deed(if (seen) tr("Mark season as unwatched") else tr("Mark season as watched"), if (seen) "eye.slash" else "eye") { list.markSeason(!seen) })
+        }
+        if (own.hidden.isNotEmpty()) add(MenuItem.Deed(if (own.showsHidden) tr("Hide hidden episodes") else tr("Show hidden episodes"), if (own.showsHidden) "eye.slash" else "eye") { list.showHidden(!own.showsHidden) })
+    }
+    if (rest.isNotEmpty()) { add(MenuItem.Line); addAll(rest) }
 }
 
 @Composable
-private fun SeasonMenu(state: TitleState, title: TitleModel, list: EpisodesModel, names: Map<Int, String>) {
+private fun SeasonMenu(state: TitleState, list: EpisodesModel, own: EpisodesState, name: String) {
     val desk = LocalTitles.current
-    val items = {
-        buildList {
-            state.seasons.forEach { n -> add(MenuItem.Deed(seasonName(n, names), on = n == state.season) { title.pick(n) }) }
-            val out = releasedEpisodes(state.meta.videos, System.currentTimeMillis()).filter { it.season == state.season }
-            if (!desk.kid && out.isNotEmpty()) {
-                val seen = out.all { "${it.season}:${it.episode}" in state.watched }
-                add(MenuItem.Line)
-                add(MenuItem.Deed(if (seen) tr("Mark season as unwatched") else tr("Mark season as watched"), if (seen) "eye.slash" else "eye") { list.markSeason(!seen) })
-            }
-        }
-    }
-    MenuButton(items, seasonName(state.season, names), Modifier.heightIn(min = 48.dp)) {
+    MenuButton({ seasonItems(state, list, own, desk) }, name, Modifier.heightIn(min = 48.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(seasonName(state.season, names), style = Type.title3.bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, style = Type.title3.bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Symbol("chevron.up.chevron.down", size = 16.dp, tint = Theme.inkMuted)
         }
     }
@@ -193,17 +217,19 @@ private fun SeasonMenu(state: TitleState, title: TitleModel, list: EpisodesModel
 private fun next(items: List<EpisodeItem>, state: TitleState) = items.firstOrNull { it.video.key !in state.watched }?.video?.id
 
 @Composable
-private fun Strip(state: TitleState, items: List<EpisodeItem>, open: (Video) -> Unit, deeds: (Video) -> List<MenuItem>) {
+private fun Strip(state: TitleState, group: Any, items: List<EpisodeItem>, open: (Video) -> Unit, deeds: (Video) -> List<MenuItem>, need: (season: Int) -> Unit) {
     val desk = LocalTitles.current
     val width = CardSize.wide(LocalPageWidth.current)
-    val at = remember(state.season, state.arrived) {
+    val at = remember(group, state.arrived) {
         landingIn(items.map { it.video }, state.opening?.episode, state.watched, System.currentTimeMillis()).coerceAtLeast(0)
     }
-    val scroll = remember(state.season, state.arrived) { androidx.compose.foundation.lazy.LazyListState(at) }
+    val scroll = remember(group, state.arrived) { androidx.compose.foundation.lazy.LazyListState(at) }
     val next = next(items, state)
     LazyRow(state = scroll, contentPadding = PaddingValues(horizontal = Theme.inset), horizontalArrangement = Arrangement.spacedBy(Theme.gap)) {
         items(items, { it.video.id }) { e ->
             val facts = facts(state, e, e.video.id == next, desk)
+            // Another order has episodes of several seasons beside each other.
+            LaunchedEffect(e.video.season) { need(e.video.season) }
             Column(Modifier.width(width), Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.press { open(e.video) }) { Still(facts, width) }
                 Row {
@@ -233,7 +259,7 @@ private fun facts(state: TitleState, e: EpisodeItem, next: Boolean, desk: TitleD
     val said = EpisodeWords.line(seen, EpisodeText.left(e.runtime, share), EpisodeWords.ahead(v.released, desk.today()), e.runtime?.let { tr("{n} min", "n" to it) }, EpisodeText.date(v.released))
     return EpisodeFacts(
         still = v.thumbnail ?: e.note?.still ?: state.meta.backdrop,
-        name = if (mask.title) tr("Episode {n}", "n" to v.episode) else EpisodeWords.named(v),
+        name = if (mask.title) tr("Episode {n}", "n" to e.number) else EpisodeWords.named(v, e.number),
         line = TitleLine.joined(if (e.filler) tr("Filler") else null, said, score),
         story = if (mask.words || !desk.flag("showEpisodeDescription")) null else (e.note?.overview ?: v.overview)?.takeIf { it.isNotBlank() },
         part = share, veiled = mask.still,

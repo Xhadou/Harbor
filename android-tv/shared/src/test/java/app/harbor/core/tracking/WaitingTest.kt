@@ -82,4 +82,21 @@ class WaitingTest {
         assertEquals(listOf(3 to false), anime)
         assertFalse(waiting.any("me"))
     }
+
+    @Test fun aHandMadeMarkGoesToTheHistoryAndWaitsOnlyForARefusedSignIn() = runBlocking {
+        val marks = listOf(film, ScrobbleTarget("tt2", null, movie = false, season = 1, episode = 1))
+        signIn("ann")
+        status = 503
+        waiting.addWatched("me", marks)
+        assertFalse("nothing waits for a tracker that is down", waiting.any("me"))
+        refuse()
+        waiting.addWatched("me", marks)
+        assertEquals(listOf("/sync/history"), sent)
+        assertTrue(waiting.any("me"))
+        signIn("ann", "b")
+        status = 201
+        waiting.send("me")
+        assertEquals(listOf("/sync/history", "/scrobble/stop", "/scrobble/stop"), sent)
+        assertFalse(waiting.any("me"))
+    }
 }

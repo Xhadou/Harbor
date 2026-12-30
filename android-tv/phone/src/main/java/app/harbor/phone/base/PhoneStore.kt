@@ -3,6 +3,7 @@ package app.harbor.phone.base
 import app.harbor.core.browse.KeyStore
 import app.harbor.core.library.LocalStore
 import app.harbor.core.library.PeopleStore
+import app.harbor.tv.keptFor
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -16,8 +17,7 @@ class PhoneStore(private val folder: File) : KeyStore {
 
     private val held = ConcurrentHashMap<String, Held>()
 
-    /** Letters and numbers as they are, anything else by its code: no key leads out of the folder. */
-    private fun file(key: String) = File(folder, key.map { c -> if (c in 'a'..'z' || c in '0'..'9' || c == '.' || c == '-') "$c" else "_%04x".format(c.code) }.joinToString("") + ".txt")
+    private fun file(key: String) = File(folder, name(key) + ".txt")
 
     override fun string(key: String): String? =
         held.getOrPut(key) { Held(file(key).takeIf { it.isFile }?.let { f -> runCatching { f.readText() }.getOrNull() }) }.text
@@ -49,5 +49,16 @@ class PhoneStore(private val folder: File) : KeyStore {
         override fun set(value: String, key: String) = this@PhoneStore.set("people.$key", value)
     }
 
-    private companion object { val writer = Executors.newSingleThreadExecutor { r -> Thread(r, "kept").apply { isDaemon = true } } }
+    companion object {
+        private val writer = Executors.newSingleThreadExecutor { r -> Thread(r, "kept").apply { isDaemon = true } }
+
+        /** Letters and numbers as they are, anything else by its code: no key leads out of the folder. */
+        private fun name(key: String) = key.map { c -> if (c in 'a'..'z' || c in '0'..'9' || c == '.' || c == '-') "$c" else "_%04x".format(c.code) }.joinToString("")
+
+        /** Removes what a folder keeps for these profiles, after whatever was still being written. */
+        fun forget(folder: File, profiles: Set<String>) {
+            val names = profiles.mapTo(HashSet(), ::name)
+            writer.execute { folder.listFiles()?.filter { keptFor(it.name.removeSuffix(".new").removeSuffix(".txt").replace(name("/"), "/"), names) }?.forEach { it.delete() } }
+        }
+    }
 }

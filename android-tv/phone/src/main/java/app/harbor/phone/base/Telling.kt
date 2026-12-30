@@ -1,0 +1,81 @@
+package app.harbor.phone.base
+
+import android.content.SharedPreferences
+import androidx.compose.runtime.snapshotFlow
+import app.harbor.core.tracking.Send
+import app.harbor.core.tracking.TrackerCalls
+import app.harbor.core.tracking.Waiting
+import app.harbor.core.tracking.overNetwork
+import app.harbor.phone.BuildConfig
+import app.harbor.tv.AnimeTarget
+import app.harbor.tv.AppModel
+import app.harbor.tv.Meta
+import app.harbor.tv.ScrobbleTarget
+import app.harbor.tv.Tracker
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * What is watched on this phone, told to the profile's Trakt, Simkl, MyAnimeList and AniList. What a refused
+ * sign-in kept from them waits, over a restart too, and goes out when that account is signed in again. One for
+ * the app: a playback's end is told though the profile was left. (PublicMetaDB has [AppModel.placeKeeper].)
+ */
+class Telling(
+    private val app: AppModel, kept: SharedPreferences, send: Send = overNetwork,
+    @OptIn(DelicateCoroutinesApi::class) private val life: CoroutineScope = GlobalScope,
+) {
+    val calls = TrackerCalls(app.trackers, BuildConfig.VERSION_NAME, send)
+    val waiting = Waiting(calls, app.animeLists, kept)
+    private val lines = Tracker.entries.associateWith { Mutex() }
+
+    init { app.tellMarks = waiting::addWatched }
+
+    /** One after another for each tracker, in the order they were said. */
+    private fun tell(t: Tracker, what: suspend () -> Unit) {
+        life.launch(start = CoroutineStart.UNDISPATCHED) { lines.getValue(t).withLock { withContext(Dispatchers.Default) { what() } } }
+    }
+
+    /** What waits for the profile goes out as it comes in, after a sign-in, and when the network is back. */
+    fun follow(profile: String, scope: CoroutineScope) = scope.launch {
+        snapshotFlow { Reach.returns to Tracker.entries.map { app.trackers.session(profile, it)?.access } }.collect {
+            withContext(Dispatchers.Default) {
+                waiting.seen(profile)
+                if (waiting.any(profile)) waiting.send(profile)
+            }
+        }
+    }
+
+    /** What waits for these profiles, asked for by hand; true when nothing of it is left. */
+    suspend fun send(profiles: List<String>): Boolean = withContext(Dispatchers.Default) { profiles.filter(waiting::any).onEach { waiting.send(it) }.none(waiting::any) }
+
+    /** For one playback, as it begins: the profile that is on then, and what its settings say then. Null while nobody is on. */
+    fun playback(title: Meta, videoId: String): Playback? {
+        val who = app.active?.syncId ?: return null
+        return Playback(who, ScrobbleTarget.named(title.type, title.id, videoId, title.imdb_id), AnimeTarget.of(videoId))
+    }
+
+    inner class Playback internal constructor(private val who: String, private val target: ScrobbleTarget?, private val anime: AnimeTarget?) {
+        private val scrobbled = listOf(Tracker.Trakt, Tracker.Simkl).filter { it != Tracker.Simkl || app.settingOn("simklScrobbleEnabled", true) }
+        private val lists = listOf(Tracker.Mal, Tracker.AniList).filter { app.settingOn("${it.name.lowercase()}AutoSync", true) }
+            .associateWith { app.settingOn("${it.name.lowercase()}CountRewatches", true) }
+
+        /** What a `Scrobbler` says: "start", "pause" or "stop", at so many percent. */
+        fun scrobble(action: String, progress: Double) {
+            val target = target ?: return
+            for (t in scrobbled) tell(t) { waiting.scrobble(who, t, action, target, progress) }
+        }
+
+        /** What an `AnimeWatch` says: an episode being watched, or `ready` to count as watched. */
+        fun anime(ready: Boolean) {
+            val anime = anime ?: return
+            for ((t, rewatches) in lists) tell(t) { waiting.watched(who, t, anime, ready, rewatches) }
+        }
+    }
+}

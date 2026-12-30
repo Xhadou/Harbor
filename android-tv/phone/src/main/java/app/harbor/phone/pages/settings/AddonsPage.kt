@@ -204,7 +204,6 @@ internal fun askToRemove(name: String, remove: suspend () -> Boolean) = Says.ask
 fun AddonsPage(parts: PhoneParts, way: AccountWay) {
     val app = parts.app
     val desk = app.addonDesk
-    val scope = rememberCoroutineScope()
     var link by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(app.active?.syncId) { desk.read() }
     val all = desk.installed
@@ -214,7 +213,7 @@ fun AddonsPage(parts: PhoneParts, way: AccountWay) {
         else if (desk.account == null) Lines { Box(Modifier.fillMaxWidth().padding(18.dp), Alignment.Center) { Working() } }
         val sharing = app.active?.shareWith?.let { id -> app.profiles.firstOrNull { it.syncId == id } }
         if (all.isNotEmpty()) Lines(head = tr("Installed addons"), foot = sharing?.let { tr("Using {name}'s Stremio account.", "name" to it.name) }) {
-            for (a in all) key(AddonManager.urlOf(a)) { InstalledLine(desk, a, { scope.launch { it() } }) { way.go(AccountStop.OneAddon(a)) } }
+            for (a in all) key(AddonManager.urlOf(a)) { InstalledLine(desk, a) { way.go(AccountStop.OneAddon(a)) } }
         }
         Lines(foot = tr("No addons installed yet").takeIf { desk.account != null && all.isEmpty() }) {
             Line(tr("Add from URL"), start = { Symbol("plus") }) { link = "" }
@@ -226,7 +225,7 @@ fun AddonsPage(parts: PhoneParts, way: AccountWay) {
 }
 
 @Composable
-private fun InstalledLine(desk: AddonDesk, a: JsonObject, run: (suspend () -> Unit) -> Unit, open: () -> Unit) {
+private fun InstalledLine(desk: AddonDesk, a: JsonObject, open: () -> Unit) {
     val url = AddonManager.urlOf(a).orEmpty()
     val name = AddonManager.nameOf(a)
     val on = desk.isOn(url)
@@ -375,11 +374,8 @@ fun AddonPage(parts: PhoneParts, addon: JsonObject, back: () -> Unit) {
             if (own != null) SwitchLine(tr("On"), desk.isOn(url)) { desk.turn(url, it) }
             if (options) Line(if (own == null) tr("Configure & install") else tr("Reconfigure"), enabled = !busy) { setup = Setup(url, name, own?.let(AddonManager::urlOf)) }
             if (own == null && !AddonManager.needsSetup(a)) Line(if (options) tr("Install default") else tr("Install"), busy = busy) {
-                parts.scope.launch {
-                    // The directory's copy can be old: what is installed is what the addon says now.
-                    val found = desk.look(from) ?: addon
-                    sayKept(desk.install(found), AddonManager.nameOf(found))
-                }
+                // The directory's copy can be old: what is installed is what the addon says now.
+                parts.scope.launch { desk.add(from, known = addon)?.let { sayKept(it.kept, AddonManager.nameOf(it.found ?: addon)) } }
             }
             if (own != null && !AddonManager.isProtected(own)) Line(tr("common.remove"), danger = true, enabled = !busy) { askToRemove(name) { desk.remove(own).also { if (it) back() } } }
         }
@@ -589,11 +585,10 @@ private fun SetupPage(parts: PhoneParts, setup: Setup, close: () -> Unit) {
         busy = true
         parts.scope.launch {
             try {
-                if (desk.account == null) desk.read()
-                val a = desk.look(url) ?: return@launch Says.say(tr("Couldn't read that addon URL."), "exclamationmark.triangle")
-                val kept = desk.install(a, setup.managed)
-                sayKept(kept, AddonManager.nameOf(a), tr("Updated").takeIf { setup.managed != null })
-                if (kept != null) close()
+                val added = desk.add(url, managed = setup.managed) ?: return@launch
+                val a = added.found ?: return@launch Says.say(tr("Couldn't read that addon URL."), "exclamationmark.triangle")
+                sayKept(added.kept, AddonManager.nameOf(a), tr("Updated").takeIf { setup.managed != null })
+                if (added.kept != null) close()
             } finally { busy = false }
         }
     }

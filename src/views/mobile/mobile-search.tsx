@@ -381,7 +381,7 @@ function Landing({
               }`}
             >
               <img
-                src={`/explore-icons/${e.img}.png`}
+                src={`/explore-icons/${e.img}.webp`}
                 alt=""
                 aria-hidden
                 draggable={false}

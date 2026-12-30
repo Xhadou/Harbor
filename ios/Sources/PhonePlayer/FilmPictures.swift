@@ -8,12 +8,14 @@ import UniformTypeIdentifiers
 
 /// Pictures of a film for its line, from a second mpv that shows nothing and plays nothing: it opens the film
 /// beside the player, goes to the nearest key picture and copies that one out. It all happens on a thread of its
-/// own, which ends with `stop`.
+/// own, which ends with `stop`. For films `KeyCamera` can't read itself.
 public final class FilmPictures: FilmCamera, @unchecked Sendable {
     public let taken: AsyncStream<FilmPicture>
     private let done: AsyncStream<FilmPicture>.Continuation
     private let url: String, headers: [String: String]
     static let spacing = 2.0, wide = 400
+    /// As many as this over a film, and no closer than this, in seconds.
+    static let most = 63, apart = 30.0
 
     /// What is still to do. The place somebody looks at goes before all else.
     struct Work: Equatable {
@@ -71,7 +73,8 @@ public final class FilmPictures: FilmCamera, @unchecked Sendable {
 
     public func prefetch(_ places: [Double], pointed: Bool, duration: Double?, helpers: Int) async {
         if !places.isEmpty { begin() }
-        lock.withLock { work.places = places; lock.signal() }
+        let all = places + (places.isEmpty ? [] : duration.map { PicturePlaces.spread(over: $0, most: Self.most, apart: Self.apart) } ?? [])
+        lock.withLock { work.places = all; lock.signal() }
     }
 
     public func know(_ places: Set<Int>) { lock.withLock { work.seen.formUnion(places) } }

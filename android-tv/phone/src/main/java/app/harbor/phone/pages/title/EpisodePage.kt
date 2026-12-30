@@ -96,7 +96,7 @@ fun EpisodePage(title: Meta, video: Video, meta: Meta?) {
                             val act = MainAct.of(false, video, begun = false, upcoming = true, soon = EpisodeWords.ahead(video.released, desk.today()))
                             MainButton(act.words, Modifier.weight(1f), symbol = act.symbol) { way.play(state, desk, video, list = true) }
                         } else {
-                            MainButton(if (state.resumeMs(video.id) != null) tr("Resume") else tr("Play Episode"), Modifier.weight(1f), symbol = "play.fill") { way.play(state, desk, video) }
+                            MainButton(if (desk.resumeMs(state, video.id) != null) tr("Resume") else tr("Play Episode"), Modifier.weight(1f), symbol = "play.fill") { way.play(state, desk, video) }
                             // There are none yet of one that isn't out.
                             RoundButton("list.bullet", tr("Sources")) { way.play(state, desk, video, list = true) }
                         }

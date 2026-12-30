@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import app.harbor.phone.base.LocalApp
 import app.harbor.phone.look.UpdateCard
 import app.harbor.phone.pages.trailers.TrailerSettings
+import app.harbor.tv.Tracker
 
 // Pages of Settings other parts of the app make. Each is one line here: put the part's page in, or
 // take the line out where the part brings a function of the same name.
@@ -13,7 +14,8 @@ import app.harbor.phone.pages.trailers.TrailerSettings
 private fun Account(stop: AccountStop) {
     val nav = LocalSettingsNav.current
     val parts = LocalApp.current ?: return
-    AccountStopPage(parts, stop, AccountWay(nav::back, { s -> nav.push(Stop.Own { Account(s) }) }, { nav.go(emptyList()) }))
+    val here = LocalStop.current
+    AccountStopPage(parts, stop, AccountWay({ nav.back(here) }, { s -> nav.push(Stop.Own { Account(s) }) }, { nav.go(emptyList()) }))
 }
 
 @Composable internal fun ProfilesPage() = Account(AccountStop.Profiles)
@@ -23,7 +25,15 @@ private fun Account(stop: AccountStop) {
 @Composable internal fun AddonsPage() = Account(AccountStop.Addons)
 
 /** Over one tracker's settings: whose sign-in, and the way to connect (`TrackerPart`, `LetterboxdPart`, `PublicMetaPart` of TrackerConnect.kt). */
-@Composable internal fun TrackerTop(id: String) {}
+@Composable
+internal fun TrackerTop(id: String) {
+    val model = LocalApp.current?.mine?.trackers?.settings ?: return
+    when (id) {
+        "letterboxd" -> LetterboxdPart(model)
+        "publicmeta" -> PublicMetaPart(model)
+        else -> Tracker.entries.firstOrNull { it.name.lowercase() == id }?.let { TrackerPart(model, it) }
+    }
+}
 
 /** Planned notices of reminders, where they have a line of their own; the iPhone's Settings has none. */
 @Composable internal fun ReminderLines() {}

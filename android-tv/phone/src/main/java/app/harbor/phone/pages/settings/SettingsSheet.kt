@@ -47,6 +47,7 @@ private class AppFacts(private val parts: PhoneParts) : SettingsFacts {
     override val hasStremioLogin: Boolean get() = me?.let { app.vault.stremioKey(app.loginOf(it)) } != null
     override val hasMetaAddon: Boolean get() = parts.addons.any { it.base != Stremio.CINEMETA && it.has("meta") }
     override fun connected(t: Tracker): Boolean = app.trackerSession(t) != null
+    override fun offers(t: Tracker): Boolean = parts.mine?.trackers?.settings?.offers(t) ?: true
     override val publicMetaConnected: Boolean get() = me?.let { app.publicMeta.session(it) } != null
     override fun speak(code: String) = Speech.speak(code)
     override fun offerLanguages(languages: Region.Languages, native: String) = Says.ask(
@@ -98,8 +99,10 @@ fun SettingsSheet(opening: SettingsOpening) {
                 (fadeIn(spec) + slideInHorizontally(Motion.quick.spec()) { way2 * it / 6 }) togetherWith (fadeOut(spec) + slideOutHorizontally(Motion.quick.spec()) { -way2 * it / 6 })
             }, label = "settings",
         ) { (depth, stop) ->
-            kept.SaveableStateProvider("$depth ${(stop as? Stop.Page)?.id ?: stop?.javaClass?.simpleName}") {
-                Box(Modifier.fillMaxSize()) { if (stop == null) RootPage(catalog, app) else StopPage(catalog, app, stop) }
+            kept.SaveableStateProvider("$depth ${stop?.key}") {
+                CompositionLocalProvider(LocalStop provides stop) {
+                    Box(Modifier.fillMaxSize()) { if (stop == null) RootPage(catalog, app) else StopPage(catalog, app, stop) }
+                }
             }
         }
     }

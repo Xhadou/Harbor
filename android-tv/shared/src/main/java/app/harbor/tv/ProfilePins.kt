@@ -83,12 +83,18 @@ class ProfilePins internal constructor(private val store: PinStore, private val 
 
     private fun adopt(id: String) { vault.sharedParentPin(id)?.let { store.take(PinStore.parent(id), it) } }
 
+    private fun own(p: TvProfile) = store.entry(p.syncId)?.takeIf { it.newerThan(vault.pin(p.syncId)) }
+    private fun parent(p: TvProfile) = store.entry(PinStore.parent(p.syncId))?.takeIf { it.newerThan(vault.sharedParentPin(p.syncId)) }
+
+    /** The profiles with a PIN changed here that hasn't reached their vault. */
+    fun waiting(profiles: List<TvProfile>): List<TvProfile> = profiles.filter { own(it) != null || parent(it) != null }
+
     /** Sends what was changed here and hasn't reached the vaults. True when nothing is left. */
     suspend fun send(profiles: List<TvProfile>): Boolean {
         var through = true
         for (p in profiles) {
-            val own = store.entry(p.syncId)?.takeIf { it.newerThan(vault.pin(p.syncId)) }
-            val parent = store.entry(PinStore.parent(p.syncId))?.takeIf { it.newerThan(vault.sharedParentPin(p.syncId)) }
+            val own = own(p)
+            val parent = parent(p)
             if (own == null && parent == null) continue
             through = quietly { vault.writeKidPins(p.syncId, parent, own) } && through
         }

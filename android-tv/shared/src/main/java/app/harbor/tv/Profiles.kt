@@ -454,7 +454,7 @@ internal fun removedProfiles(v: kotlinx.serialization.json.JsonElement?): Set<St
     }.toSet()
 
 /** Whether a preference is kept for one of `profiles`: its id is a part of the key ("curfew.<id>", "speed.<id>.<show>"). */
-internal fun keptFor(key: String, profiles: Set<String>): Boolean = key.split('.', '/').any { it in profiles }
+fun keptFor(key: String, profiles: Set<String>): Boolean = key.split('.', '/').any { it in profiles }
 
 internal fun encodeRoster(list: List<TvProfile>): String = buildJsonArray {
     list.forEach { p ->

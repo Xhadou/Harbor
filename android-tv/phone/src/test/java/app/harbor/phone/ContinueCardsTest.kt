@@ -36,6 +36,10 @@ class ContinueCardsTest {
         assertEquals("S2 E4 · Up Next", ContinueCards.line(show.copy(upNext = true), 0))
         // A tracker says how far, not how long.
         assertEquals("S2 E4", ContinueCards.line(show.copy(from = "trakt"), 0))
+        // The episode's name is read out.
+        val shown = ContinueCards.shown(show, null, 0, "The Bells")
+        assertEquals("S2 E4 · 12m left", shown.line)
+        assertEquals("S2 E4 · The Bells · 12m left", shown.said)
     }
 
     @Test fun whereItBegins() {
