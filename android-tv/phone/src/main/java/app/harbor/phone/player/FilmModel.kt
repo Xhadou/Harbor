@@ -43,8 +43,7 @@ import java.io.File
 
 /** What the player asks over the picture before it goes on. */
 sealed interface PlayerPrompt {
-    /** Where the video was left, in milliseconds. */
-    /** [at]: null where only a share of the film is known, and its time not yet. */
+    /** Where the video was left, in milliseconds; null where only a share of it is known, and its time not yet. */
     data class Resume(val at: Long?) : PlayerPrompt
     data class StillWatching(val until: Long) : PlayerPrompt
 }
