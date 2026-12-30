@@ -1,6 +1,8 @@
 //! The seeding half of the torrent tests, for HarborEngineTests: prints what it seeds as one line
 //! of JSON and runs until its standard input closes. `loopback_seed <empty directory>`
 
+// The tests use more of it than this does.
+#[allow(dead_code)]
 #[path = "../tests/support/seed.rs"]
 mod seed;
 

@@ -62,6 +62,7 @@ mod read_buf;
 mod session;
 mod session_persistence;
 pub mod session_stats;
+pub mod traffic;
 mod spawn_utils;
 pub mod storage;
 mod stream_connect;
