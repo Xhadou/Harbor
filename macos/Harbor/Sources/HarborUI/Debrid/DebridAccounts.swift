@@ -21,6 +21,13 @@ final class DebridCenter {
 
     init(app: AppModel, desk: DebridDesk = DebridDesk()) { self.app = app; self.desk = desk }
 
+    /// Somebody else is on: what the last one's services were is nobody's now, for those too who read `desk` as it is.
+    func turn() {
+        (desk, keys) = (DebridDesk(), [:])
+        (troubles, queued, failures) = ([], [], 0)
+        Task { _ = await current() }
+    }
+
     func current() async -> DebridDesk {
         guard let profile = app.active?.syncId else { return DebridDesk() }
         var now: [DebridSlug: String] = [:]

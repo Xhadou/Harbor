@@ -567,6 +567,7 @@ public final class AppModel {
         newEpisodes = []
         arranging = false
         center.arranging = nil
+        extras.debrids.turn()
         extras.reminders.turn(to: p)
         extras.social.turn(to: p)
         extras.lineup.turn(to: p)

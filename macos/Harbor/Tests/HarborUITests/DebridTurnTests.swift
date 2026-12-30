@@ -59,6 +59,15 @@ extension Households {
             withExtendedLifetime(web) {}
         }
 
+        /// What reads the services without asking anew: whether a source may start, a pasted link, the list's marks.
+        @Test func theLastOnesServicesAreGoneAtOnce() async throws {
+            let (app, web, _) = try await afterTheSwitch()
+            #expect(app.extras.debrids.desk.services.isEmpty)
+            // Nobody asks: they are there by themselves.
+            try await house.until { app.extras.debrids.desk.slugs == [.tb] }
+            withExtendedLifetime(web) {}
+        }
+
         /// Left again before the keys were read: it was hers to ask, and nobody else's account is told.
         @Test func aPressIsNobodyElses() async throws {
             let (app, web, asked) = try await afterTheSwitch()
