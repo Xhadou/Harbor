@@ -41,7 +41,7 @@ def main() -> None:
         wrong.append("the licence notices are missing")
     if wrong:
         sys.exit("[check] not for release:\n  " + "\n  ".join(wrong))
-    print(f"[check] Harbor {info['CFBundleShortVersionString']} ({info['CFBundleVersion']}): {len(files)} files, {sum(p.stat().st_size for p in files) / 1e6:.0f} MB, unsigned")
+    print(f"[check] Harbor {info['CFBundleShortVersionString']} ({info['CFBundleVersion']}): {len(files)} files, {sum(p.stat().st_size for p in files) / 1e6:.0f} MB, unsigned, {'with' if info.get('HarborMalClientId') else 'WITHOUT'} MyAnimeList")
 
 
 if __name__ == "__main__":
