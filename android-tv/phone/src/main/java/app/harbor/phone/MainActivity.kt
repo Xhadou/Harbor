@@ -24,7 +24,6 @@ import app.harbor.phone.pages.PhoneRoot
 import app.harbor.phone.pages.start.takeSecretBack
 import app.harbor.tv.AppModel
 import app.harbor.tv.Device
-import app.harbor.tv.Screen
 import app.harbor.tv.TitleLink
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -42,7 +41,6 @@ class MainActivity : HarborActivity() {
         // What the phone can decode decides which sources it is offered.
         Device.init(this)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
-        whileInFront(1_000) { if (model.screen is Screen.Play) model.watchedASecond() }
         whileInFront(30_000) { model.lookAgain() }
         val parts = kept.parts
         if (savedInstanceState == null) take(intent)
@@ -82,8 +80,8 @@ class MainActivity : HarborActivity() {
         val show = intent?.getStringExtra(ReminderTap.SHOW)
         val profile = intent?.getStringExtra(ReminderTap.PROFILE)
         // A tapped reminder is its profile's alone, and goes by its PIN and a child's age.
-        if (show != null && profile != null) kept.parts.let { it.reminderDoor.tapped(show, profile, it.on) }
-        else model.openLink(link(intent))
+        if (show != null && profile != null) kept.parts.let { it.afterFilm.go { it.reminderDoor.tapped(show, profile, it.on) } }
+        else link(intent)?.let { to -> kept.parts.afterFilm.go { model.openLink(to) } }
     }
 
     /** MyAnimeList's page is through and hands its code back. */

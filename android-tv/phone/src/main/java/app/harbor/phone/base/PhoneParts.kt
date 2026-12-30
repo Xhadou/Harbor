@@ -41,6 +41,7 @@ import app.harbor.phone.pages.title.LocalTitles
 import app.harbor.phone.pages.title.quietly
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.phone.player.AppFilmHost
+import app.harbor.phone.player.FilmKeeper
 import app.harbor.phone.player.KeptSubtitles
 import app.harbor.phone.player.SubtitleSources
 import app.harbor.phone.sources.AppSourceHost
@@ -66,8 +67,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -125,7 +128,10 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     /** Nobody has gone in since the start or the sign-in: with one profile without a PIN there is nobody to ask for. */
     var fresh by mutableStateOf(true)
 
-    fun close() = scope.cancel()
+    /** What is opened from outside while a film is up. */
+    val afterFilm = AfterFilm(scope) { way.film != null || app.screen is Screen.Play }
+
+    fun close() { way.film = null; scope.cancel() }
 
     /** A tapped reminder's way in. */
     val reminderDoor = ReminderDoor(
@@ -182,6 +188,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
 
     // Last: from here on everything above is there.
     init {
+        way.filmGone = FilmKeeper::close
         app.forgotten = ::forget
         scope.launch {
             snapshotFlow { Triple(app.active?.let { listOf(it.syncId, it.kid, it.age) }, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) }.collect { (_, on, out) ->
@@ -266,6 +273,10 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         films.telling = all.telling
         // Continue Watching's Downloads source is what this phone holds.
         app.downloadedTitle = { id -> PhoneDownloads.get(all.context).center.items().any { it.titleId == id && it.status == DownloadItem.Status.done } }
+        // Where those were left is kept beside them, for a start without a connection.
+        scope.launch {
+            PhoneDownloads.get(all.context).center.all.map { l -> l.filter { it.status == DownloadItem.Status.done }.mapTo(HashSet()) { it.titleId } }.distinctUntilChanged().collect { app.keepPlacesHere() }
+        }
         // A change made in Settings is in use at once.
         scope.launch { snapshotFlow { app.addonCollection.list }.collectLatest { all.readAddons(); addonsRead = true } }
         scope.launch { snapshotFlow { app.addonDesk.account to app.addonDesk.off }.drop(1).collectLatest { all.readHealth() } }
@@ -274,7 +285,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         titles.reads = sources::keep
         PhoneDownloads.get(all.context).run {
             play = sources.host::play
-            leftAt = { films.placeOf(SourceOpener.saved(it, center.offlineMeta(it))) }
+            leftAt = { d -> SourceOpener.saved(d, center.offlineMeta(d)).let { films.toldPlace(it, films.placeOf(it)) ?: 0 } }
         }
     }
 

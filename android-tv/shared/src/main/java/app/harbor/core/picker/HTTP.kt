@@ -1,6 +1,7 @@
 package app.harbor.core.picker
 
 import app.harbor.core.streams.obj
+import app.harbor.tv.text
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -45,7 +46,7 @@ internal suspend fun HTTPClient.getObject(url: String, patience: Double? = null)
     return r.json.obj ?: throw HTTPStatus(200)
 }
 
-/** The real network: 10 s to connect and 25 s to read, or as long as the request says. Stops when the caller does. */
+/** The real network: 10 s to connect and 25 s to read, or as long as the request says. Stops when the caller does. An answer over `MOST` bytes is none. */
 class OkHttpHTTP(client: OkHttpClient) : HTTPClient {
     private val usual = client.newBuilder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(25, TimeUnit.SECONDS).callTimeout(60, TimeUnit.SECONDS).build()
 
@@ -61,10 +62,15 @@ class OkHttpHTTP(client: OkHttpClient) : HTTPClient {
                 override fun onFailure(call: Call, e: IOException) = waiting.resumeWithException(Unreachable())
 
                 override fun onResponse(call: Call, response: Response) {
-                    val answer = try { response.use { HTTPResponse(it.code, it.body!!.string()) } } catch (_: IOException) { null }
+                    val answer = try { response.use { HTTPResponse(it.code, it.body!!.text(MOST)) } } catch (_: IOException) { null } catch (_: OutOfMemoryError) { null }
                     if (answer != null) waiting.resume(answer) else waiting.resumeWithException(Unreachable())
                 }
             })
         }
+    }
+
+    internal companion object {
+        /** Any addon may answer here; the longest lists of sources stay under a megabyte. */
+        const val MOST = 8L * 1024 * 1024
     }
 }

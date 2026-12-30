@@ -42,11 +42,11 @@ import app.harbor.phone.sources.SourceOrder
 import app.harbor.phone.sources.SourceSaves
 import app.harbor.phone.sources.SourceSeason
 import app.harbor.phone.sources.SourceWords
+import app.harbor.core.downloads.DownloadCenter
 import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.downloads.DownloadSource
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -534,7 +534,7 @@ class SourcesTest {
         val saves = SourceSaves { if (it == "me") c else null }
         assertEquals(listOf("https://example.com/1.mkv"), saves.sources(kept("me")).map { it.url })
         val asked = web.sent.size
-        assertTrue(runCatching { saves.sources(kept("another")) }.exceptionOrNull() is CancellationException)
+        assertTrue(runCatching { saves.sources(kept("another")) }.exceptionOrNull() is DownloadCenter.NeedsApp)
         assertEquals(asked, web.sent.size)
     }
 

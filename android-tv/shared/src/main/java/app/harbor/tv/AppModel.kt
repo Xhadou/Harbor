@@ -20,6 +20,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
@@ -142,6 +143,9 @@ internal suspend fun retrySave(waitsMs: LongArray, stillWanted: () -> Boolean, a
 @OptIn(DelicateCoroutinesApi::class)
 class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private val prefs = host.storage.preferences(app)
+    /** Places that haven't reached Stremio or the vault yet, on this device till they have. */
+    private val waiting = WaitingPlaces(prefs)
+    private val changesToShare = ChangesToShare(prefs)
     val harbor = HarborAccount(prefs).also { it.finishSignOut() }
     private val owner = DeviceOwner(prefs).also { it.settle(harbor.accountId.takeIf { _ -> harbor.signedIn }) }
     /** The Stremio login typed on this TV and not sealed with a profile. */
@@ -563,6 +567,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         libraryOf = of
         libraryMark = fresh.mark
         libraryState = LibraryState.Read
+        if (key != null) { keepPlacesHere(); sendPlacesSoon() }
         return true
     }
 
@@ -785,7 +790,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         forgetProfiles(harbor.removed(docs))
         // Signed out from another device that was on the account first.
         if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
-        else accountSync.reached()
+        else { accountSync.reached(); sendPlacesSoon() }
     }
 
     /**
@@ -1742,6 +1747,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val typed = authKey
         val goes = typedLoginGoes(typed, key, p.syncId, sourceOf(p), primaryLogin)
         if (key == null && !goes) return null
+        waiting.forgetLogin(p.syncId)
         val inUse = active?.let(::sourceOf) == p.syncId || (goes && activeKey == typed)
         if (goes) {
             authKey = null
@@ -2312,8 +2318,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         }
     }
 
-    private val changesToShare = ChangesToShare(prefs)
-
     /** `fields` were saved for `owner`; those it shares its settings with may not all be known. */
     private suspend fun shareLater(owner: String, fields: Set<String>, among: List<TvProfile>) {
         changesToShare.add(owner, fields, among)
@@ -2573,31 +2577,63 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             return
         }
         val key = activeKey ?: return
-        val videos = meta?.takeIf { it.id == p.id || it.imdb_id == p.id }?.videos
+        val login = profile?.let(::sourceOf)
         val point = watchedPoint(p.id)
+        val series = meta?.takeIf { p.type != "movie" && p.id.startsWith("tt") && countsAsWatched(offsetMs, durationMs, point) && (it.id == p.id || it.imdb_id == p.id) }
+        val place = WaitingPlace(
+            profile?.syncId.orEmpty(), login.orEmpty(), p.id, p.type, p.name, p.poster, p.videoId, offsetMs, durationMs, System.currentTimeMillis(), point,
+            series?.videos?.map { WaitingPlace.Episode(it.id, it.season, it.episode, it.released) },
+        )
+        if (login != null) waiting.note(place)
         GlobalScope.launch(Dispatchers.Main) {
+            var again = false
             val saved = retrying(seq) {
-                changingLibrary { withContext(Dispatchers.Default) { runCatching { Stremio.saveProgress(key, p.type, p.id, p.name, p.poster, p.videoId, offsetMs, durationMs, videos, point) } } }
-                    .onFailure { android.util.Log.w("HarborTV", "progress save failed: $it") }.isSuccess
+                val first = !again
+                again = true
+                // An episode seen to its end before this one goes first: after it, it would count as old.
+                val before = login?.let(waiting::ofLogin).orEmpty().filter { it.id == place.id && it.t < place.t }.sortedBy { it.t }
+                before.all { sendToStremio(it, key, again = true) } && sendToStremio(place, key, again = !first, kept = login != null)
             }
-            if (saved && activeKey == key && readLibrary()) { followContinue(); refreshWatched() }
+            if (activeKey != key) return@launch
+            if (saved) { if (readLibrary()) { followContinue(); refreshWatched() } }
+            else if (seq == saveSeq) { followContinue(); refreshWatched() }
         }
     }
 
-    /** Places the vault doesn't hold yet, by profile and title. */
-    private val unsent = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, LibItem>()
+    private fun waitingPlaces(): List<WaitingPlace> = profiles.flatMap { waiting.ofProfile(it.syncId) + waiting.ofLogin(it.syncId) }.sortedBy { it.t }
 
-    /** The write of each of them, for when its own tries are over: sent again, it gives way to a newer place. */
-    private val unsentWrites = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, suspend (again: Boolean) -> Boolean>()
-
-    private fun waitingPlaces() = unsent.keys.filter { (who, _) -> profiles.any { it.syncId == who } }
-
+    /** What no try at the time got through. True when nothing is left. */
     private suspend fun sendPlaces(): Boolean {
-        for (k in waitingPlaces()) unsentWrites[k]?.invoke(true)
+        var told = false
+        for ((_, places) in waitingPlaces().groupBy { it.login to it.profile.takeIf { _ -> it.login == null } }) for (w in places) {
+            val login = w.login
+            // What stops one stops the others that go there too.
+            if (login == null) { if (!sendToVault(w, again = true)) break }
+            else if (!sendToStremio(w, vault.stremioKey(login) ?: authKey ?: break, again = true)) break
+            else told = true
+        }
+        if (told && activeKey != null && readLibrary()) { followContinue(); refreshWatched() }
         return waitingPlaces().isEmpty()
     }
 
+    private fun sendPlacesSoon() {
+        if (waitingPlaces().isNotEmpty()) viewModelScope.launch { sendPlaces(); accountSync.count() }
+    }
+
+    /** The login's library with what it hasn't got yet; what was kept of it here where it couldn't be read. */
+    private fun libraryNow(): List<LibItem> {
+        val login = active?.takeIf { activeKey != null }?.let(::sourceOf) ?: return library
+        return WaitingPlaces.over(if (libraryOf == libraryOwner()) library else waiting.held(login), waiting.ofLogin(login))
+    }
+
+    /** Keeps the places of the titles this device holds itself; also when it comes to hold others. */
+    fun keepPlacesHere() {
+        val login = active?.takeIf { activeKey != null && libraryOf == libraryOwner() }?.let(::sourceOf) ?: return
+        waiting.hold(login, library.filter { (it.state?.timeOffset ?: 0) > 0 && downloadedTitle(it._id) })
+    }
+
     private val vaultWrites = kotlinx.coroutines.sync.Mutex()
+    private val stremioWrites = kotlinx.coroutines.sync.Mutex()
 
     /** Counts saves asked for; a retry gives way once a newer one exists, since that carries the newer position. */
     @Volatile private var saveSeq = 0L
@@ -2605,67 +2641,72 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private suspend fun retrying(seq: Long, attempt: suspend () -> Boolean): Boolean =
         retrySave(SAVE_RETRY_WAITS_MS, stillWanted = { seq == saveSeq }, attempt = attempt)
 
+    /** True once there is nothing more to do for it. `kept`: it waits here till then, unless it was taken back. On the main thread. */
+    private suspend fun sendToStremio(w: WaitingPlace, key: String, again: Boolean, kept: Boolean = true): Boolean = stremioWrites.withLock {
+        if (kept && w !in waiting) return@withLock true
+        changingLibrary {
+            withContext(Dispatchers.Default) { runCatching { Stremio.saveProgress(key, w.type, w.id, w.name, w.poster, w.videoId, w.offsetMs, w.durationMs, w.videos, w.point, w.t, again) } }
+        }.onFailure { android.util.Log.w("HarborTV", "progress save failed: ${it.javaClass.simpleName}") }.isSuccess.also { if (it) waiting.settle(w) }
+    }
+
     /** A LocalCwEntry and resume point (local-cw.ts, resume.ts) for the profile's own stores. */
     private fun savePrivateProgress(profile: TvProfile, p: Screen.Play, offsetMs: Long, durationMs: Long, seq: Long) {
-        val now = System.currentTimeMillis()
-        val series = p.type != "movie"
-        // videoId is the title id plus ":season:episode" (or ":episode" for anime ids).
-        val rest = p.videoId.removePrefix(p.id).removePrefix(":").split(':').mapNotNull { it.toIntOrNull() }
-        val (season, episode) = when {
-            !series -> null to null
-            rest.size >= 2 -> rest[rest.size - 2] to rest.last()
-            rest.size == 1 -> 1 to rest[0]
-            else -> null to null
-        }
-        val cw = kotlinx.serialization.json.buildJsonObject {
-            put("id", p.id); put("type", if (series) "series" else "movie"); put("name", p.name)
-            p.poster?.let { put("poster", it) }
-            put("source", "library")
-            season?.let { put("season", it) }; episode?.let { put("episode", it) }
-            if (series) put("videoId", p.videoId)
-            put("positionMs", offsetMs); put("durationMs", durationMs); put("t", now)
-        }
-        val resumeKey = if (season != null && episode != null) "${p.id}|s${season}e$episode" else p.id
-        val resume = kotlinx.serialization.json.buildJsonObject { put("ms", offsetMs); put("t", now) }
-        val point = watchedPoint(p.id)
-        val finishedMovie = !series && positionFinished(offsetMs, durationMs, point)
-        val done = finishedMovie || (point != null && positionFinished(offsetMs, durationMs, point))
+        val w = WaitingPlace(profile.syncId, null, p.id, p.type, p.name, p.poster, p.videoId, offsetMs, durationMs, System.currentTimeMillis(), watchedPoint(p.id))
+        val (season, episode) = w.numbers
+        val done = (!w.series && w.finished) || (w.point != null && w.finished)
         // Shown here at once; the vault write follows and can take a moment.
-        val place = LibItem(_id = p.id, name = p.name, type = if (series) "series" else "movie", poster = p.poster, _mtime = isoOf(now),
-            state = LibState(timeOffset = offsetMs, duration = durationMs, video_id = p.videoId))
-        unsent[profile.syncId to p.id] = place
-        if (active == profile) continueWatching = (if (done) emptyList() else listOf(place)) + continueWatching.filter { it._id != p.id }
-        // Past 70%, or the point the profile chose, it counts as watched (manual-watched.ts / movie-watched.ts on its Mac).
-        val watched = countsAsWatched(offsetMs, durationMs, point) && (!series || (season != null && episode != null))
-        if (watched && active == profile && meta?.id == p.id) {
-            if (series) watchedEpisodes = watchedEpisodes + "$season:$episode" else movieWatched = true
+        waiting.note(w)
+        if (active == profile) continueWatching = (if (done) emptyList() else listOf(w.item)) + continueWatching.filter { it._id != p.id }
+        if (w.marks && active == profile && meta?.id == p.id) {
+            if (w.series) watchedEpisodes = watchedEpisodes + "$season:$episode" else movieWatched = true
         }
-        val write: suspend (Boolean) -> Boolean = { again ->
-            vaultWrites.withLock {
-                var settled = true
-                val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie, again) }
-                    .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
-                android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
-                if (settled && watched && !alreadyWatched(profile, p.id, season, episode)) {
-                    val sent = runCatching { vault.recordWatched(profile.syncId, p.id, season, episode) }
-                        .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
-                    android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
-                }
-                if (ok) unsent.remove(profile.syncId to p.id, place)
-                settled
-            }
-        }
-        unsentWrites[profile.syncId to p.id] = write
         // Only a network failure is tried again; a locked vault or a refusal would only fail again.
         GlobalScope.launch {
-            val kept = retrying(seq) { write(false) }
-            if (kept) followContinue()
+            var again = false
+            val kept = retrying(seq) {
+                val first = !again
+                again = true
+                waiting.ofProfile(profile.syncId).filter { it.id == w.id && it.t < w.t }.sortedBy { it.t }.all { sendToVault(it, again = true) } && sendToVault(w, again = !first)
+            }
+            // The model may be gone by the last try.
+            if (kept && viewModelScope.isActive) followContinue()
         }
     }
 
+    /** Past 70%, or the point the profile chose, it counts as watched (manual-watched.ts / movie-watched.ts on its Mac). */
+    private val WaitingPlace.marks: Boolean get() = watched && (!series || numbers.let { it.first != null && it.second != null })
+
+    /** True when another try would bring nothing: it is there, or can't be now. Sent `again`, it gives way to what is newer. */
+    private suspend fun sendToVault(w: WaitingPlace, again: Boolean): Boolean = vaultWrites.withLock {
+        if (w !in waiting) return@withLock true
+        val (season, episode) = w.numbers
+        val finishedMovie = !w.series && w.finished
+        val cw = kotlinx.serialization.json.buildJsonObject {
+            put("id", w.id); put("type", if (w.series) "series" else "movie"); put("name", w.name)
+            w.poster?.let { put("poster", it) }
+            put("source", "library")
+            season?.let { put("season", it) }; episode?.let { put("episode", it) }
+            if (w.series) put("videoId", w.videoId)
+            put("positionMs", w.offsetMs); put("durationMs", w.durationMs); put("t", w.t)
+        }
+        val resumeKey = if (season != null && episode != null) "${w.id}|s${season}e$episode" else w.id
+        val resume = kotlinx.serialization.json.buildJsonObject { put("ms", w.offsetMs); put("t", w.t) }
+        var settled = true
+        val ok = runCatching { vault.recordWatching(w.profile, cw, resumeKey, resume, finishedMovie, again) }
+            .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
+        android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
+        if (settled && w.marks && !alreadyWatched(w.profile, w.id, season, episode)) {
+            val sent = runCatching { vault.recordWatched(w.profile, w.id, season, episode, w.t, again) }
+                .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
+            android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
+        }
+        if (ok && settled) waiting.settle(w)
+        settled
+    }
+
     /** Whether the profile's own marks already hold this; spares a vault write every minute of the credits. */
-    private fun alreadyWatched(profile: TvProfile, id: String, season: Int?, episode: Int?): Boolean {
-        val marks = vault.watchedMarks(profile.syncId)
+    private fun alreadyWatched(profile: String, id: String, season: Int?, episode: Int?): Boolean {
+        val marks = vault.watchedMarks(profile)
         return if (season != null && episode != null) "$id|$season|$episode" in marks.episodes else id in marks.movies
     }
 
@@ -2823,7 +2864,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val rules = ContinueRules.of(settings, apart = settingOn("cwPerProfile", false))
         val theirs = if (kid || p == null) emptyList() else trackerPlaces(p, rules)
         val apart = privateWatching
-        val from = library
+        val from = libraryNow()
         val shown = continueWatching
         val gone = goneFromContinue(trackOwner)
         val ahead = !kid && rules.looksAhead
@@ -2834,7 +2875,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             val shelf = shelfFor(p)
             fun offCloud(id: String) = apart || !inCloud(id)
             fun going(i: LibItem) = stillGoing(i, inCloud = !offCloud(i._id), pointOf(i._id))
-            val waiting = if (apart && p != null) unsent.entries.filter { it.key.first == p.syncId }.map { it.value } else emptyList()
+            val waiting = if (apart && p != null) WaitingPlaces.last(this@AppModel.waiting.ofProfile(p.syncId)).map { it.item } else emptyList()
             val own = p?.let { withPlaces(vault.privateContinue(it.syncId, finished = ahead, point = pointOf), waiting, ahead, pointOf) }.orEmpty().filter { offCloud(it._id) }
             val cloud = if (apart) emptyList() else from.filter { i ->
                 shelf?.owns(i._id) != false && (going(i) || (ahead && i.type != "movie" && (!i.removed || i.temp) &&
@@ -3093,28 +3134,29 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         fun same(i: LibItem) = i._id in every && (i.type == "movie") == (title.type == "movie")
         val cards = continueWatching.filter(::same)
         val rules = ContinueRules.of(macSettings(), apart = settingOn("cwPerProfile", false))
-        // One still being saved would put the place back.
-        val saving = every.map { profile.syncId to it }.mapNotNull { k -> unsent.remove(k)?.let { Triple(k, it, unsentWrites.remove(k)) } }
-        if (saving.isNotEmpty()) saveSeq++
+        // One not sent yet would put the place back.
+        val unsent = waiting.take(profile.syncId, key?.let { sourceOf(profile) }) { it.id in every && it.series == (title.type != "movie") }
+        if (unsent.isNotEmpty()) saveSeq++
         var done = false
         holdingContinue(profile.syncId) {
             done = try {
                 // It may be there under its other number too.
                 if (key != null) for (id in listOf(title.id) + library.filter { it._id != title.id && same(it) && it.state != null }.map { it._id })
-                    changingLibrary { Stremio.clearHistory(key, id) }
+                    stremioWrites.withLock { changingLibrary { Stremio.clearHistory(key, id) } }
                 // Places in anime and in episodes are on the account whichever way the history is kept.
                 val sealed = try {
                     vaultWrites.withLock { vault.recordCleared(profile.syncId, every) }
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { false }
                 sealed || key != null
             } catch (e: kotlinx.coroutines.CancellationException) {
+                waiting.putBack(unsent)
                 throw e
             } catch (e: Exception) {
                 android.util.Log.w("HarborTV", "history not cleared: ${e.javaClass.simpleName}")
                 false
             }
             if (!done) {
-                for ((k, place, write) in saving) if (unsent.putIfAbsent(k, place) == null && write != null) unsentWrites[k] = write
+                waiting.putBack(unsent)
                 return@holdingContinue
             }
             cards.forEach { forgetAtTrackers(profile, it, rules) }
@@ -3147,12 +3189,13 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private suspend fun dropFromContinue(item: LibItem, profile: TvProfile?, key: String?, privateWatching: Boolean, owner: String): Boolean {
         val offCloud = !item._id.startsWith("tt") && !item._id.startsWith("tmdb:")
         if (profile != null && (privateWatching || offCloud)) {
-            unsent.remove(profile.syncId to item._id)
+            waiting.drop(profile.syncId, null, item._id)
             return vault.recordDismissed(profile.syncId, listOf(item._id), item.state?.video_id).also { if (!it) android.util.Log.w("HarborTV", "dismissal not sealed") }
         } else if (item.upNext || item.airs != null) {
             leaveContinue(owner, item)
         } else if (key != null) {
-            changingLibrary { Stremio.clearProgress(key, item._id) }
+            profile?.let { waiting.drop(null, sourceOf(it), item._id) }
+            stremioWrites.withLock { changingLibrary { Stremio.clearProgress(key, item._id) } }
             if (activeKey == key) readLibrary()
         }
         return true
@@ -3253,12 +3296,14 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** Where this profile left a title here or on another Harbor. A tracker knows only a share, of a length that is guessed. */
     private fun ownPlace(type: String, known: List<String>): LibItem? {
         val apart = privateWatching
-        (if (apart) null else findItem(library, type, known))?.let { return it }
+        (if (apart) null else findItem(libraryNow(), type, known))?.let { return it }
         findItem(continueWatching.filter { it.from == null && !it.upNext && it.airs == null }, type, known)?.let { return it }
         // Off the row for a tracker's newer one, it is still where it was kept.
         val p = active?.syncId ?: return null
+        // After a start without a connection the row isn't there yet.
+        if (apart) findItem(WaitingPlaces.last(waiting.ofProfile(p)).map { it.item }, type, known)?.let { return it }
         if (trackerPlace(type, known) == null) return null
-        val kept = unsent.entries.filter { it.key.first == p }.map { it.value } + vault.privateContinue(p) { watchedPoint(it) }
+        val kept = WaitingPlaces.last(waiting.ofProfile(p)).map { it.item } + vault.privateContinue(p) { watchedPoint(it) }
         return findItem(kept.filter { apart || !inCloud(it._id) }, type, known)
     }
 

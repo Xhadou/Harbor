@@ -129,7 +129,7 @@ internal fun BoxScope.Question(film: FilmModel) {
                 FlowRow(Modifier.padding(top = 12.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(10.dp)) {
                     when (asked) {
                         is PlayerPrompt.Resume -> {
-                            WordsButton(tr("Resume from {time}", "time" to clockText(asked.at)), white = true) { film.answer(true) }
+                            WordsButton(asked.at?.let { tr("Resume from {time}", "time" to clockText(it)) } ?: tr("Resume"), white = true) { film.answer(true) }
                             WordsButton(tr("Start Over")) { film.answer(false) }
                         }
                         is PlayerPrompt.StillWatching -> {

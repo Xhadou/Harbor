@@ -9,16 +9,16 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** What a fetch says as it goes. */
 sealed interface FetchStep {
-    /** `resumed`: what was there already. */
-    data class Started(val resumed: Long, val total: Long?) : FetchStep
+    /** `resumed`: what was there already. `tag`: what the server names this very file by, if it does. */
+    data class Started(val resumed: Long, val total: Long?, val tag: String? = null) : FetchStep
     data class Received(val got: Long, val total: Long?) : FetchStep
     data class Finished(val got: Long) : FetchStep
     /** Stopped by `pause` or `cancel`; what is there of it. */
     data class Cancelled(val got: Long) : FetchStep
 }
 
-/** One file to bring. The address can hold a key: never printed. */
-class FetchRequest(val id: String, val url: String, val destination: String, val headers: Map<String, String> = emptyMap()) {
+/** One file to bring. `before`: what the earlier try came from. The address can hold a key: never printed. */
+class FetchRequest(val id: String, val url: String, val destination: String, val headers: Map<String, String> = emptyMap(), val before: Brought? = null) {
     override fun toString() = "FetchRequest($id)"
 }
 

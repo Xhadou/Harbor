@@ -80,4 +80,13 @@ class AccountSyncTest {
         assertTrue(record(now, 1_000_000, again = true))
         assertEquals(writes, service.writes.size)
     }
+
+    @Test fun aWatchedMarkSentAgainGivesWayToOneTakenBack() = runBlocking {
+        val now = System.currentTimeMillis()
+        vault.recordUnwatched("g", "tt9", 1, 1)
+        assertTrue(vault.recordWatched("g", "tt9", 1, 1, now - 60_000, again = true))
+        assertTrue(vault.watchedMarks("g").episodes.isEmpty())
+        assertTrue(vault.recordWatched("g", "tt9", 1, 1, now + 60_000, again = true))
+        assertEquals(setOf("tt9|1|1"), vault.watchedMarks("g").episodes)
+    }
 }

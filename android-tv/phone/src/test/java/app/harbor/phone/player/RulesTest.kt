@@ -73,12 +73,12 @@ class RulesTest {
         assertTrue(k.tick(resting = false, now = 120_250))
     }
 
-    @Test fun aSourceThatFailsGivesWayThreeTimes() {
+    @Test fun aSourceThatFailsGivesWayFiveTimes() {
         val g = GiveWay()
-        var r = film("a", "b", "c", "d", "e")
-        for (key in listOf("b", "c", "d")) { r = g.next(r)!!; assertEquals(key, r.source.key) }
+        var r = film("a", "b", "c", "d", "e", "f", "g")
+        for (key in listOf("b", "c", "d", "e", "f")) { r = g.next(r)!!; assertEquals(key, r.source.key) }
         assertNull(g.next(r))
-        assertEquals(3, g.times)
+        assertEquals(5, g.times)
     }
 
     @Test fun oneThatFailedIsNotTriedAgain() {
@@ -179,7 +179,18 @@ class RulesTest {
         val a = FilmAudience()
         a.hear(Event.WindowOpens, true)
         assertEquals(listOf(Order.Pause, Order.Save), a.hear(Event.WindowClosed, true))
-        a.hear(Event.Gone, false)
+        // Nobody sees it: a child's day doesn't go on.
+        assertTrue(a.unseen)
+        assertEquals(emptyList<Order>(), a.hear(Event.Back, false))
+    }
+
+    /** Android stops the small window when the phone is locked, and before it says that it was closed. */
+    @Test fun lockedInTheSmallWindowItRests() {
+        val a = FilmAudience()
+        a.hear(Event.WindowOpens, true)
+        assertEquals(listOf(Order.Pause, Order.Save), a.hear(Event.Gone, true))
+        assertEquals(listOf(Order.Play), a.hear(Event.Back, false))
+        a.hear(Event.Gone, true); a.hear(Event.WindowClosed, false)
         assertEquals(emptyList<Order>(), a.hear(Event.Back, false))
     }
 

@@ -577,15 +577,18 @@ object Stremio {
      * episode list. Edits the stored library item when there is one, so fields this app does
      * not model survive, and keeps its library membership: playing a title never adds it.
      * With a watched `point` chosen, that is the one mark for both watched and finished.
+     * `t` is when it stopped; sent `again`, it gives way to what the item has been given since,
+     * and to itself, where the first try got there and only its answer was lost.
      */
-    suspend fun saveProgress(authKey: String, type: String, id: String, name: String, poster: String?, videoId: String, offsetMs: Long, durationMs: Long, videos: List<Video>?, point: Double?) {
-        val now = java.time.Instant.now().toString()
+    suspend fun saveProgress(authKey: String, type: String, id: String, name: String, poster: String?, videoId: String, offsetMs: Long, durationMs: Long, videos: List<Video>?, point: Double?, t: Long = System.currentTimeMillis(), again: Boolean = false) {
+        val now = isoOf(t)
         val existing = call("datastoreGet", buildJsonObject {
             put("authKey", authKey)
             put("collection", "libraryItem")
             put("ids", JsonArray(listOf(JsonPrimitive(id))))
             put("all", false)
         }).jsonArray.firstOrNull()?.jsonObject
+        if (again && isoMs((existing?.get("_mtime") as? JsonPrimitive)?.contentOrNull.orEmpty()) / 1_000 >= t / 1_000) return
         val old = existing?.get("state") as? JsonObject ?: JsonObject(emptyMap())
         fun num(k: String) = (old[k] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.toLong() ?: 0L
         val ratio = if (durationMs > 0) offsetMs.toDouble() / durationMs else 0.0

@@ -124,6 +124,12 @@ class DownloadTest {
         first.coroutineContext[kotlinx.coroutines.Job]!!.cancel()
     }
 
+    @Test fun whatAHeaderCantHoldIsLeftOut() {
+        val hints = kotlinx.serialization.json.Json.parseToJsonElement("""{"request":{"Referer":"https://a.example/","X-Bad":"a\r\nHost: b","":"x","X-ü":"y"}}""")
+        val s = AddonStream("x", "Addon", url = "https://h.example/f.mkv", behaviorHints = AddonStream.BehaviorHints(proxyHeaders = hints as kotlinx.serialization.json.JsonObject))
+        assertEquals(mapOf("Referer" to "https://a.example/"), DownloadSource.headers(s))
+    }
+
     @Test fun mobileDataIsOffAtFirstAndThreeGoPerServer() = runTest {
         assertEquals(DownloadNet.Wait.wifi, DownloadNet.wait(DownloadNet.Way.mobile, DownloadNet.mayUseMobileData(null)))
         assertNull(DownloadNet.wait(DownloadNet.Way.mobile, DownloadNet.mayUseMobileData("true")))

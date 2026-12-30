@@ -4,6 +4,7 @@ import app.harbor.core.debrid.DebridDesk
 import app.harbor.core.debrid.SourceRoute
 import app.harbor.core.debrid.TorrentSource
 import app.harbor.core.downloads.BestDownload
+import app.harbor.core.downloads.DownloadCenter
 import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.downloads.SeasonHost
 import app.harbor.core.streams.AddonStream
@@ -16,11 +17,10 @@ import app.harbor.phone.downloads.DownloadAccount
 import app.harbor.phone.player.OpenFailure
 import app.harbor.tv.Meta
 import app.harbor.tv.Video
-import kotlinx.coroutines.CancellationException
 
 /** What the downloads ask of the profile that is on: another one's rest until it is back. */
 class SourceSaves(private val center: (owner: String?) -> SourceCenter?) : DownloadAccount {
-    private fun of(d: DownloadItem) = center(d.owner) ?: throw CancellationException("another profile")
+    private fun of(d: DownloadItem) = center(d.owner) ?: throw DownloadCenter.NeedsApp()
     private fun numbers(d: DownloadItem) = d.season?.let { s -> d.episode?.let { EpisodeHint(s, it) } }
 
     override suspend fun link(item: DownloadItem): String? = try {

@@ -30,5 +30,8 @@ object FilmKeeper {
         return FilmModel(context.applicationContext, r, host).also { film = it; it.exo.addListener(GuessedStart(it.exo) { host.guessedPlace(it.request) }); it.start() }
     }
 
+    /** The page of [r] has gone, whichever way: its film goes with it, and no other. */
+    fun close(r: PlaybackRequest) { if (asked == r.id) film?.close() }
+
     internal fun ended(m: FilmModel) { if (film === m) { film = null; asked = null } }
 }

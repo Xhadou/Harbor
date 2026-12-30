@@ -9,9 +9,9 @@ import java.nio.file.StandardCopyOption
 /**
  * Where this phone keeps its saved films and the list of them: a folder of the app's own, which the app keeps out of
  * every backup. It goes with the account's other things when somebody else signs in, and with the account when that is
- * deleted.
+ * deleted. `write`: where the list is written, one after the other; it comes with every change of a download.
  */
-class DownloadPlace(val folder: File) {
+class DownloadPlace(val folder: File, private val write: (() -> Unit) -> Unit = { it() }) {
     private val list = File(folder, "list.json")
     /** A list that made no sense, kept for whoever can read it. */
     private val aside = File(folder, "list-unread.json")
@@ -32,10 +32,17 @@ class DownloadPlace(val folder: File) {
         // One of nobody's could be neither seen nor deleted.
         val all = read.filter { it.owner != null }
         sweep(all + now)
-        return all.map { it.copy(path = File(folder, it.path).path) }
+        return all.map { finished(it.copy(path = File(folder, it.path).path)) }
     }
 
-    fun keep(all: List<DownloadItem>) {
+    /** Its file came whole, and Harbor ended before that was written down: a file has its name only once it is whole. */
+    private fun finished(d: DownloadItem): DownloadItem {
+        val file = File(d.path)
+        if (!d.active || !file.isFile || File(d.partPath).exists() || (d.total != null && d.total != file.length())) return d
+        return d.copy(status = DownloadItem.Status.done, received = file.length(), total = file.length(), error = null, brought = null)
+    }
+
+    fun keep(all: List<DownloadItem>) = write {
         folder.mkdirs()
         val short = all.map { it.copy(path = File(it.path).name) }
         val next = File(folder, "list.json.next")
