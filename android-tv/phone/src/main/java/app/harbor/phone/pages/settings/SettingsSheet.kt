@@ -122,7 +122,7 @@ private fun RootPage(catalog: SettingsCatalog, app: AppModel) {
             val p = catalog.page(id) ?: return
             SetLine(tr(p.label), leading = p.symbol, opens = true) { nav.push(Stop.Page(id)) }
         }
-        @Composable fun group(vararg ids: String) = SetGroup { ids.forEachIndexed { i, id -> if (i > 0) SetBetween(); page(id) } }
+        @Composable fun group(vararg ids: String) = SetGroup { ids.forEachIndexed { i, id -> if (i > 0) SetBetween(icons = true); page(id) } }
 
         SetGroup {
             Row(Modifier.fillMaxWidth().press(to = 0.98f) { nav.push(Stop.Profile(me.syncId)) }.padding(16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
@@ -130,9 +130,9 @@ private fun RootPage(catalog: SettingsCatalog, app: AppModel) {
                 SetWords(me.name, app.harbor.username?.let { "@" + it.lowercase() }, Modifier.weight(1f))
                 Symbol("chevron.forward", size = 18.dp, tint = Theme.inkSubtle)
             }
-            SetBetween()
+            SetBetween(icons = true)
             SetLine(tr("Switch profile"), leading = "arrow.left.arrow.right") { way.settings = null; app.switchProfile() }
-            SetBetween()
+            SetBetween(icons = true)
             page("profiles")
         }
         UpdateLine()

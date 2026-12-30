@@ -1,5 +1,6 @@
 package app.harbor.phone.look
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -60,7 +61,11 @@ object CardSize {
 
 /** The poster in the language Settings ask artwork in, or the title's own. */
 @Composable
-fun PosterArt(title: Meta, side: Dp, modifier: Modifier = Modifier) = Art(LocalCardDesk.current.poster(title) ?: title.poster, side, modifier, or = title.poster, without = title.name)
+fun PosterArt(title: Meta, side: Dp, modifier: Modifier = Modifier) {
+    val desk = LocalCardDesk.current
+    LaunchedEffect(title.id, desk) { desk.seekPoster(title) }
+    Art(desk.poster(title) ?: title.poster, side, modifier, or = title.poster, without = title.name)
+}
 
 /**
  * A title's poster, which opens its page; held, it has what can be done with the title. [row]: the row it
@@ -150,6 +155,7 @@ data class PlayShown(
     val title: Meta,
     /** "S2 E5 · 24 min left" */
     val line: String,
+    /** Its very own picture; null for the title's. */
     val url: String?,
     val or: String? = null,
     val logo: String? = null,
@@ -177,7 +183,7 @@ fun ContinueCard(item: PlayShown, width: Dp, modifier: Modifier = Modifier, menu
                 Modifier.size(width, (width.value * CardSize.CONTINUES_HEIGHT).roundToInt().dp).semantics(mergeDescendants = true) { contentDescription = item.title.name; stateDescription = item.said }
                     .holdMenu(press, items = menu, go = go).growsPage(item.source).clip(shape).border(0.5.dp, Color.White.copy(alpha = 0.15f), shape),
             ) {
-                Art(item.url, width, Modifier.fillMaxSize(), or = item.or, melts = true)
+                Art(item.url ?: wideArt(item.title), width, Modifier.fillMaxSize(), or = item.or, melts = true)
                 TitleMark(item.title, Modifier.align(Alignment.BottomCenter).padding(bottom = width * 0.17f).clearAndSetSemantics { }, item.logo, width * 0.62f, width * 0.24f, Type.title3.bold)
                 if (!big) Box(Modifier.align(Alignment.BottomStart).heightIn(min = 36.dp).padding(start = 13.dp, end = 44.dp).clearAndSetSemantics { }, Alignment.CenterStart) { BandLine(item.symbol, item.line, item.progress) }
             }

@@ -1,5 +1,9 @@
 package app.harbor.phone.pages.search
 
+import app.harbor.phone.look.semibold
+import app.harbor.phone.look.bold
+import app.harbor.phone.look.TitleMark
+import app.harbor.phone.look.wideArt
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -196,14 +200,10 @@ private fun Best(item: Found, opens: () -> Unit) {
     val line = listOfNotNull(LineWords.of(t), if (cards.isWatched(t)) tr("Watched") else null).joinToString(" · ")
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(horizontal = Theme.inset, vertical = 4.dp)) {
         WideCard(
-            t.backdrop, maxWidth, from,
-            Modifier.sinks(press).holdMenu(press, t.name, items = { titleMenu(t, cards) }) { opens(); way.open(t, from) },
-        ) {
-            androidx.compose.foundation.layout.Column {
-                Text(t.name, style = Type.title3.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), maxLines = 2)
-                Text(line, style = Type.footnote)
-            }
-        }
+            wideArt(t), maxWidth, from,
+            Modifier.sinks(press).holdMenu(press, t.name, items = { titleMenu(t, cards) }) { opens(); way.open(t, from) }, or = t.backdrop,
+            mark = { TitleMark(t, Modifier, t.logo, maxWidth * 0.6f, 84.dp, Type.title.bold, Alignment.Center) },
+        ) { Text(line, style = Type.footnote.semibold) }
     }
 }
 

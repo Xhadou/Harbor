@@ -93,6 +93,7 @@ internal fun PageHead(of: Meta?, kicker: String, title: String, text: String?, f
             extra()
         }
     }
+    val art = wideArt(of)
     // Very large words need more room than a picture has.
-    if (bigText) Column { Banner(of?.backdrop, 260.dp) {}; words() } else Banner(of?.backdrop, 430.dp) { words() }
+    if (bigText) Column { Banner(art, 260.dp, or = of?.backdrop.takeIf { art != null }) {}; words() } else Banner(art, 430.dp, or = of?.backdrop.takeIf { art != null }) { words() }
 }

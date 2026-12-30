@@ -30,6 +30,7 @@ object Symbols {
         "arrow.down.circle.fill" to { R.ArrowCircleDown },
         "arrow.down.to.line" to { R.VerticalAlignBottom },
         "arrow.left.arrow.right" to { R.SwapHoriz },
+        "arrow.triangle.2.circlepath" to { R.Sync },
         "arrow.trianglehead.swap" to { R.SwapHoriz },
         "arrow.up.arrow.down" to { R.SwapVert },
         "arrow.up.forward" to { R.ArrowOutward },

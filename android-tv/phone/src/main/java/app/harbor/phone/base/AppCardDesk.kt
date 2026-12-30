@@ -111,6 +111,9 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
     override fun poster(title: Meta): String? = pictures?.poster(title)
     /** Without a book of pictures the title's own backdrop is what there is, at once. */
     override fun portrait(title: Meta): HeroPicture? = pictures.let { if (it == null) HeroPicture(title.backdrop, tall = false) else it.portrait(title) }
+    override fun wide(title: Meta): String? = pictures.let { if (it == null) title.backdrop else it.wide(title) }
+    override suspend fun seek(title: Meta) { pictures?.seek(title) }
+    override fun seekPoster(title: Meta) { pictures?.seekPoster(title) }
     override fun known(title: Meta): HeroKnown? = pictures?.known(title)
     override suspend fun learn(title: Meta, next: Boolean) { pictures?.learn(title, next) }
 }
@@ -118,7 +121,10 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
 /** The pictures and facts of titles beyond what a card brings along (`TitleLooks` on the iPhone). */
 interface HeroPictures {
     fun poster(title: Meta): String?
+    fun seekPoster(title: Meta)
     fun portrait(title: Meta): HeroPicture?
+    fun wide(title: Meta): String?
+    suspend fun seek(title: Meta)
     fun known(title: Meta): HeroKnown?
     suspend fun learn(title: Meta, next: Boolean)
 }

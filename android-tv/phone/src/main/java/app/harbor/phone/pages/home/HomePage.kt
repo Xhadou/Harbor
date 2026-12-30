@@ -83,7 +83,7 @@ private fun OwnHome() {
     val width = LocalPageWidth.current
     val scope = rememberCoroutineScope()
     val again: () -> Unit = { scope.launch { desk.reloadHome() } }
-    PageFrame(tr("nav.home"), art = art, until = height / 2, again = {
+    PageFrame(tr("nav.home"), art = art, until = height - 230.dp, again = {
         desk.browsing?.tmdb?.forget()
         desk.reloadHome()
         // Over when Home stands anew.
@@ -145,8 +145,11 @@ private fun Sagas() {
     val width = CardSize.wide(LocalPageWidth.current) * 0.82f
     Shelf(tr("Collections"), remember { COLLECTIONS_CATALOG.take(30) }, { it.id }, more = { way.open(Page.Collections) }) { _, s ->
         val from = "series|${s.id}"
-        // Asked for once the card is there to be seen.
-        val picture by produceState<String?>(null, desk, s.id) { value = desk.sagaPicture(s.id) }
+        // Asked for once the card is there to be seen; by its films where TMDB has no picture under this number.
+        val cards = LocalCardDesk.current
+        val saga = SagaRef(s.id, s.name).pictured()
+        val usual by produceState<String?>(null, desk, cards, s.id) { cards.seek(saga); if (cards.wide(saga) == null) value = desk.sagaPicture(s.id) }
+        val picture = cards.wide(saga) ?: usual
         NameTile(s.name, picture, from, width = width) { way.open(Page.Saga(SagaRef(s.id, s.name, picture)), from) }
     }
 }

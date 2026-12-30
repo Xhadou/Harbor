@@ -2,6 +2,7 @@ package app.harbor.phone.base
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.harbor.core.base.tr
+import app.harbor.phone.look.backdrop
 import app.harbor.tv.Meta
 
 /** A picture without lettering, for where the title's name stands on it: a standing one, or a lying one. */
@@ -40,8 +41,14 @@ open class CardDesk {
     open fun playTrailer(title: Meta) {}
     /** The poster in the language Settings ask artwork in; null for the title's own. */
     open fun poster(title: Meta): String? = null
+    /** Asks for what [poster] says. */
+    open fun seekPoster(title: Meta) {}
     /** Null until it is known which it is: one doesn't turn into the other before anybody's eyes. */
     open fun portrait(title: Meta): HeroPicture? = null
+    /** A lying picture without lettering; null until it is known. */
+    open fun wide(title: Meta): String? = title.backdrop
+    /** Asks for what [wide] says, and is back when it is known. */
+    open suspend fun seek(title: Meta) {}
     open fun known(title: Meta): HeroKnown? = null
     /** Asks for what [portrait] and [known] say; `next`: it isn't on screen yet. */
     open suspend fun learn(title: Meta, next: Boolean = false) {}

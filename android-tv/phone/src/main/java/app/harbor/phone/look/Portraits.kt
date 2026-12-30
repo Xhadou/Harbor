@@ -1,9 +1,13 @@
 package app.harbor.phone.look
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import app.harbor.core.library.LocalStore
 import app.harbor.core.titles.Textless
 import app.harbor.phone.base.HeroPicture
+import app.harbor.phone.base.LocalCardDesk
+import app.harbor.phone.base.SagaRef
 import app.harbor.tv.Meta
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -96,4 +100,17 @@ class Portraits(
     private fun save() = store.set(Json.encodeToString(serializer, kept), KEY)
 
     private companion object { const val KEY = "portraits" }
+}
+
+const val SAGA = "saga"
+
+/** A film series, pictured as a title is. */
+fun SagaRef.pictured() = Meta("$SAGA:$id", SAGA, name, background = backdrop)
+
+/** The lying picture without lettering of what is shown here, found out as it comes; null until it is known. */
+@Composable
+fun wideArt(title: Meta?): String? {
+    val desk = LocalCardDesk.current
+    LaunchedEffect(title?.id, desk) { title?.let { desk.seek(it) } }
+    return title?.let(desk::wide)
 }

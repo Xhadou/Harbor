@@ -163,7 +163,7 @@ private fun Hero(state: TitleState, art: String?, tall: androidx.compose.ui.unit
     val moves = LocalPageMoves.current
     val seen by with(LocalDensity.current) { remember(tall) { derivedStateOf { moves.down() < tall.toPx() * 0.7f } } }
     PlaysTrailer(m.takeIf { state.arrived }, spot, 1_500, seen && !failed && LocalWay.current.editing == null)
-    Banner(art, tall, trailer = spot) {
+    Banner(art, tall, before = LocalCardDesk.current.wide(m), trailer = spot) {
         TrailerSign(spot, Modifier.align(Alignment.TopEnd).offset(y = (-48).dp).padding(end = 10.dp))
         Column(
             Modifier.align(Alignment.BottomCenter).padding(horizontal = Theme.inset).widthIn(max = 520.dp),

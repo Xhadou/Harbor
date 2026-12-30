@@ -1,5 +1,7 @@
 package app.harbor.phone.pages.library
 
+import app.harbor.phone.look.pictured
+import app.harbor.phone.look.wideArt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.aspectRatio
@@ -161,7 +163,7 @@ fun CollectionsPage() {
                             Box(Modifier.weight(1f)) {
                                 lines[n].getOrNull(i)?.let { s ->
                                     val from = "sagas|${s.id}"
-                                    NameTile(s.name, s.backdrop, from) { way.open(Page.Saga(s), from) }
+                                    NameTile(s.name, wideArt(s.pictured()), from, or = s.backdrop) { way.open(Page.Saga(s), from) }
                                 }
                             }
                         }
@@ -188,7 +190,7 @@ fun OwnTile(desk: LibraryDesk, c: TitleCollection) {
     val open = c.open(desk.held)
     val first = open.items.firstOrNull()?.meta
     NameTile(
-        c.name, c.coverImage ?: c.bgImage ?: first?.poster, from, note = collectionNote(c, desk.held),
+        c.name, c.coverImage ?: c.bgImage ?: wideArt(first), from, or = first?.poster, note = collectionNote(c, desk.held),
         more = { collectionMenu(desk, c, edit = { way.editing = CollectionDraft(c.id) }) },
     ) { way.open(Page.Collection(c.id), from) }
 }

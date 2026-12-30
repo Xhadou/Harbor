@@ -70,7 +70,7 @@ fun DiscoverPage() {
                 "special:awards" -> Shelf(renamed ?: tr("Browse by Award"), more.awards, { it.type }) { _, a -> AwardTile(a, extras.history, width) }
                 "special:canon" -> Shelf(renamed ?: tr("The canon"), more.shelf, { it.id }) { _, l ->
                     val from = "canon|${l.id}"
-                    NameTile(l.title, l.backdrops.firstOrNull(), from, note = Words.current.text(l.curator), width = width * 1.3f) { way.open(Page.Curated(l.id), from) }
+                    NameTile(l.title, wideArt(l.head.firstOrNull()?.let { l.card(it) }), from, or = l.backdrops.firstOrNull(), note = Words.current.text(l.curator), width = width * 1.3f) { way.open(Page.Curated(l.id), from) }
                 }
                 "special:studios" -> BrandShelf(renamed ?: tr("Top studios"), more.studios, Brand.Kind.Studio)
                 "special:networks" -> BrandShelf(renamed ?: tr("Top networks"), more.networks, Brand.Kind.Network)
@@ -124,14 +124,14 @@ private fun PlaceTiles() {
     val taken = HashSet<String>()
     val art = faces.map { s ->
         val t = (s?.rows?.firstOrNull()?.row?.items ?: s?.hero).orEmpty().firstOrNull { it.background != null && it.name !in taken }
-        t?.also { taken.add(it.name) }?.backdrop
+        t?.also { taken.add(it.name) }
     }
     Column(Modifier.padding(horizontal = Theme.inset), Arrangement.spacedBy(Theme.gap)) {
         places.indices.chunked(if (bigText) 1 else 2).forEach { line ->
             Row(horizontalArrangement = Arrangement.spacedBy(Theme.gap)) {
                 line.forEach { i ->
                     val (key, title, page) = places[i]
-                    NameTile(title, art[i] ?: series.takeIf { page == Page.Collections }, "place|$key", Modifier.weight(1f), font = Type.title3.bold) { way.open(page, "place|$key") }
+                    NameTile(title, wideArt(art[i]) ?: series.takeIf { page == Page.Collections }, "place|$key", Modifier.weight(1f), or = art[i]?.backdrop, font = Type.title3.bold) { way.open(page, "place|$key") }
                 }
             }
         }
@@ -163,10 +163,10 @@ private fun AwardTile(a: Award, awards: Awards, width: Dp) {
     val desk = LocalBrowseDesk.current
     val way = LocalWay.current
     val held = desk.held
-    var art by remember(a, held) { mutableStateOf<String?>(null) }
-    LaunchedEffect(a, held) { art = awards.summary(a).first.firstOrNull { !it.heldBy(held) }?.background }
+    var film by remember(a, held) { mutableStateOf<Meta?>(null) }
+    LaunchedEffect(a, held) { film = awards.summary(a).first.firstOrNull { !it.heldBy(held) } }
     val from = "award|${a.type}"
-    NameTile(Words.current.text(a.name), art, from, width = width) { way.open(Page.Prize(a), from) }
+    NameTile(Words.current.text(a.name), wideArt(film), from, or = film?.backdrop, width = width) { way.open(Page.Prize(a), from) }
 }
 
 @Composable
