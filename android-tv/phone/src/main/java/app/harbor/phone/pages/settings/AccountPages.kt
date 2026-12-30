@@ -26,6 +26,7 @@ import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.base.trKey
 import app.harbor.phone.base.PhoneParts
+import app.harbor.phone.base.lastingScope
 import app.harbor.phone.base.loginOf
 import app.harbor.phone.look.Ask
 import app.harbor.phone.look.AskSheet
@@ -78,6 +79,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -86,7 +88,7 @@ import kotlinx.serialization.json.contentOrNull
 @Composable
 fun HarborPage(parts: PhoneParts, back: () -> Unit) {
     val app = parts.app
-    val scope = rememberCoroutineScope()
+    val scope = lastingScope()
     var sessions by remember { mutableStateOf<SessionList?>(null) }
     var lost by remember { mutableStateOf(false) }
     var ask by remember { mutableStateOf<Ask?>(null) }
@@ -252,11 +254,15 @@ internal fun deletion(username: String, delete: suspend (String) -> String?) = A
     tr("Password"), secret = true, action = tr("Delete"), danger = true, go = delete,
 )
 
-private suspend fun AppModel.deleteAccount(password: String): String? {
+private suspend fun AppModel.deleteAccount(password: String): String? = inTurn {
+    accountEdits.note = null
     accountEdits.deleteAccount(password)
     accountEdits.settled()
-    return said(accountEdits.note)
+    stillThere(harbor.signedIn, accountEdits.note)
 }
+
+/** Why the account wasn't deleted; null only once it is gone, whatever else was or wasn't said. */
+internal fun stillThere(signedIn: Boolean, note: String?): String? = if (!signedIn) null else said(note) ?: tr("Couldn't delete the account. Try again.")
 
 // ------------------------------------------------------------ Stremio
 
@@ -300,7 +306,7 @@ internal fun askToLeaveStremio(go: suspend () -> Unit) =
 /** Whose Stremio library a profile watches from. Nothing is lost by it, so only the way into sharing is asked about. */
 @Composable
 internal fun ShareLines(app: AppModel, p: TvProfile, main: TvProfile, foot: String?, more: @Composable () -> Unit = {}, changed: () -> Unit = {}) {
-    val scope = rememberCoroutineScope()
+    val scope = lastingScope()
     suspend fun share(with: String?) { app.shareStremio(p, with)?.let(::unsaid); changed() }
     Lines(foot = foot) {
         PickLine(tr("Stremio account"), listOf(true to tr("Use {name}'s", "name" to main.name), false to tr("Use my own")), p.shareWith != null) { shares ->
@@ -324,7 +330,9 @@ internal fun maskedAddress(address: String): String {
 /** Signing in to Stremio: on its own page in the browser, which also takes Facebook and Apple accounts, or with an address here. */
 @Composable
 fun ColumnScope.StremioSheet(app: AppModel, p: TvProfile, done: () -> Unit) {
-    val scope = rememberCoroutineScope()
+    // Waiting for the browser ends with the page; a login that has come is kept whatever becomes of it.
+    val page = rememberCoroutineScope()
+    val scope = lastingScope()
     val focus = LocalFocusManager.current
     val open = webOpener()
     var email by remember { mutableStateOf("") }
@@ -334,7 +342,7 @@ fun ColumnScope.StremioSheet(app: AppModel, p: TvProfile, done: () -> Unit) {
     var wrong by remember { mutableStateOf<String?>(null) }
     val word = remember { FocusRequester() }
 
-    fun finish(why: String?) { busy = false; wrong = said(why); if (why == null) { password = ""; done() } }
+    fun finish(why: String?) { busy = false; wrong = said(why); if (why == null) { password = ""; done() } else if (!page.isActive) unsaid(why) }
     fun send() {
         if (busy || email.isBlank() || password.isEmpty()) return
         browsing?.cancel(); browsing = null
@@ -345,12 +353,12 @@ fun ColumnScope.StremioSheet(app: AppModel, p: TvProfile, done: () -> Unit) {
     fun browse() {
         wrong = null
         browsing?.cancel()
-        browsing = scope.launch {
+        browsing = page.launch {
             val mine = coroutineContext[Job]
             try {
                 val key = StremioBrowser.key { if (!open(it)) throw IOException("no browser") }
                 busy = true
-                finish(app.signInStremio(p, key))
+                scope.launch { finish(app.signInStremio(p, key)) }.join()
             } catch (e: CancellationException) { throw e }
             catch (e: StremioBrowser.Failed) { wrong = if (e.tookTooLong) tr("Timed out waiting for the browser. Try again.") else tr("Something went wrong. Try again.") }
             catch (e: Exception) { wrong = tr("Something went wrong. Try again.") }

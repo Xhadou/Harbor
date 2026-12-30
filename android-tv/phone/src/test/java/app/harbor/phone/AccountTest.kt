@@ -1,10 +1,16 @@
 package app.harbor.phone
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import app.harbor.phone.base.LostRecovery
 import app.harbor.phone.base.RecoveryKeys
 import app.harbor.phone.look.Ask
 import app.harbor.phone.look.Says
 import app.harbor.phone.pages.settings.Avatars
+import app.harbor.phone.pages.settings.Turned
+import app.harbor.phone.pages.settings.Turns
 import app.harbor.phone.pages.settings.approve
 import app.harbor.phone.pages.settings.askToCrown
 import app.harbor.phone.pages.settings.askToDelete
@@ -14,10 +20,10 @@ import app.harbor.phone.pages.settings.askToRemove
 import app.harbor.phone.pages.settings.askToShare
 import app.harbor.phone.pages.settings.askToSignOut
 import app.harbor.phone.pages.settings.deletion
-import app.harbor.phone.pages.settings.kept
 import app.harbor.phone.pages.settings.maskedAddress
 import app.harbor.phone.pages.settings.recoloured
 import app.harbor.phone.pages.settings.small
+import app.harbor.phone.pages.settings.stillThere
 import app.harbor.phone.pages.start.ProfileForm
 import app.harbor.tv.PROFILE_COLOURS
 import app.harbor.tv.ProfileActions
@@ -26,12 +32,15 @@ import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -94,14 +103,66 @@ class AccountTest {
         assertEquals(1, times)
     }
 
-    @Test fun `a change that couldn't be saved isn't shown as made`() = runBlocking {
-        assertEquals("new", kept("new", "old") { true })
+    @Test fun `a switch stands as it was turned until its change is through, and goes back where it wasn't`() = runBlocking {
+        val turned = Turned()
+        turned.turn("a", true) { assertEquals(true, turned["a"]); true }
+        assertNull(turned["a"])
         assertNull(Says.now)
-        assertEquals("old", kept("new", "old") { false })
-        assertNotNull(Says.now)
-        Says.close()
-        assertEquals("old", kept("new", "old") { throw IOException() })
-        assertNotNull(Says.now)
+        for (fails in listOf<suspend () -> Boolean>({ false }, { throw IOException() })) {
+            turned.turn("a", true, fails)
+            assertNull(turned["a"])
+            assertNotNull(Says.now)
+            Says.close()
+        }
+    }
+
+    @Test fun `one switch that couldn't be saved leaves the others as they were turned`() = runBlocking {
+        val turned = Turned()
+        val first = CompletableDeferred<Boolean>()
+        val a = launch(start = CoroutineStart.UNDISPATCHED) { turned.turn("a", true) { first.await() } }
+        val other = CompletableDeferred<Boolean>()
+        val b = launch(start = CoroutineStart.UNDISPATCHED) { turned.turn("b", true) { other.await() } }
+        first.complete(false); a.join()
+        assertNull(turned["a"])
+        assertEquals(true, turned["b"])
+        // Turned back before the first was through: the last word stands.
+        val back = CompletableDeferred<Boolean>()
+        val c = launch(start = CoroutineStart.UNDISPATCHED) { turned.turn("b", false) { back.await() } }
+        other.complete(true); b.join()
+        assertEquals(false, turned["b"])
+        back.complete(true); c.join()
+        assertNull(turned["b"])
+    }
+
+    @Test fun `a second change waits for the first, and none is dropped`() = runBlocking {
+        val turns = Turns()
+        var working by mutableStateOf(true)
+        val order = mutableListOf<String>()
+        val gate = CompletableDeferred<Unit>()
+        val first = launch(start = CoroutineStart.UNDISPATCHED) { turns.take({ working }) { order += "a"; gate.await(); order += "a done" } }
+        val second = launch(start = CoroutineStart.UNDISPATCHED) { turns.take({ working }) { order += "b" } }
+        // The model is still at something that was begun elsewhere.
+        yield()
+        assertEquals(emptyList<String>(), order)
+        working = false
+        Snapshot.sendApplyNotifications()
+        withTimeout(5_000) { while (order.isEmpty()) yield() }
+        yield()
+        assertEquals(listOf("a"), order)
+        gate.complete(Unit); first.join(); second.join()
+        assertEquals(listOf("a", "a done", "b"), order)
+    }
+
+    @Test fun `a change that fails doesn't hold up the next`() = runBlocking {
+        val turns = Turns()
+        assertThrows(IOException::class.java) { runBlocking { turns.take<Unit>({ false }) { throw IOException() } } }
+        assertEquals(1, withTimeout(5_000) { turns.take({ false }) { 1 } })
+    }
+
+    @Test fun `an account that is still there is never said to be deleted`() {
+        assertNull(stillThere(signedIn = false, note = null))
+        assertNotNull(stillThere(signedIn = true, note = null))
+        assertNotNull(stillThere(signedIn = true, note = "why"))
     }
 
     @Test fun `an addon that couldn't be removed isn't said to be`() = runBlocking {

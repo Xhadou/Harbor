@@ -20,8 +20,13 @@ class SettingsNav {
 
     fun push(stop: Stop) { forward = true; path = path + stop }
     fun back() { if (path.isNotEmpty()) { forward = false; path = path.dropLast(1) } }
+    /** Back from `page`, as when what was asked for on it is done. Left already, nothing else is closed in its place. */
+    fun back(page: Stop?) { if (path.lastOrNull() == page) back() }
     fun go(way: List<Stop>) { forward = true; path = way }
 }
 
 /** How a page inside Settings, another part's too, opens the next and goes back. */
 val LocalSettingsNav = staticCompositionLocalOf { SettingsNav() }
+
+/** The page that is drawn, which while pages slide isn't always the one `nav` is at. */
+val LocalStop = staticCompositionLocalOf<Stop?> { null }

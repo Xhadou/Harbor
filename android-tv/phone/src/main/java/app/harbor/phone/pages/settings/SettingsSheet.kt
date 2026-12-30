@@ -99,7 +99,9 @@ fun SettingsSheet(opening: SettingsOpening) {
             }, label = "settings",
         ) { (depth, stop) ->
             kept.SaveableStateProvider("$depth ${stop?.key}") {
-                Box(Modifier.fillMaxSize()) { if (stop == null) RootPage(catalog, app) else StopPage(catalog, app, stop) }
+                CompositionLocalProvider(LocalStop provides stop) {
+                    Box(Modifier.fillMaxSize()) { if (stop == null) RootPage(catalog, app) else StopPage(catalog, app, stop) }
+                }
             }
         }
     }

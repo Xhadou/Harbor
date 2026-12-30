@@ -1,9 +1,11 @@
 package app.harbor.phone.base
 
 import android.content.Context
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -234,6 +236,10 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
 
 /** Null only in the gallery. */
 val LocalApp = staticCompositionLocalOf<PhoneParts?> { null }
+
+/** For what is to be done whatever becomes of the page it was asked for on: a page's own scope ends with it. */
+@Composable
+fun lastingScope(): CoroutineScope { val page = rememberCoroutineScope(); return LocalApp.current?.scope ?: page }
 
 private fun JsonObject.said(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull
 

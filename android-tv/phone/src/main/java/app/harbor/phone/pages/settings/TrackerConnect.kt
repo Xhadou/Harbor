@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.core.tracking.LetterboxdChoice
+import app.harbor.phone.base.lastingScope
 import app.harbor.phone.look.Detents
 import app.harbor.phone.look.HarborSheet
 import app.harbor.phone.look.InkSwitch
@@ -57,6 +58,7 @@ import app.harbor.phone.pages.title.open
 import app.harbor.tv.PublicMetaDb
 import app.harbor.tv.Tracker
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
@@ -391,7 +393,8 @@ private class Ask(val title: String, val text: String, val hint: String, val act
 @Composable
 private fun AskSheet(ask: Ask?, onClose: () -> Unit) {
     HarborSheet(ask, onClose, Detents.Large) { a ->
-        val scope = rememberCoroutineScope()
+        val scope = lastingScope()
+        val page = rememberCoroutineScope()
         var typed by remember(a) { mutableStateOf(a.start) }
         var why by remember(a) { mutableStateOf<String?>(null) }
         var busy by remember(a) { mutableStateOf(false) }
@@ -405,7 +408,7 @@ private fun AskSheet(ask: Ask?, onClose: () -> Unit) {
                 scope.launch {
                     why = a.go(typed)
                     busy = false
-                    if (why == null) onClose()
+                    if (!page.isActive) why?.let(::unsaid) else if (why == null) onClose()
                 }
             }
         }
