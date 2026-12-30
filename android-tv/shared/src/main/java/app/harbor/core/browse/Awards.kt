@@ -7,10 +7,9 @@ import app.harbor.core.data.BundledLists
 import app.harbor.core.data.CuratedList
 import app.harbor.tv.Anime
 import app.harbor.tv.Meta
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
-import java.lang.ref.SoftReference
 import java.text.Normalizer
 
 /** What a title won and was up for, of one prize (awards-block.tsx). */
@@ -85,22 +84,14 @@ data class PersonAward(val award: Award, val entries: List<Entry>) {
 
 /** The history of eighteen prizes (awards-history.ts, award-page.ts), from a file of four megabytes. */
 class Awards(private val lists: BundledLists) {
-    private var data = SoftReference<Map<String, Map<String, AwardBucket>>>(null)
-
     /** An anime's prizes by the name of its franchise. */
     @Volatile private var anime: Map<String, List<Pair<Award, TitleAward.Entry>>>? = null
 
     /** The best win of each franchise: grand, year, prestige. */
     @Volatile private var bests: Map<String, Triple<Int, Int, Int>> = emptyMap()
 
-    /** Read once though a row of tiles asks at the same time: the file is four megabytes. */
-    private val reading = Mutex()
-
-    private suspend fun all(): Map<String, Map<String, AwardBucket>> =
-        data.get() ?: reading.withLock { data.get() ?: lists.awardHistory().also { data = SoftReference(it) } }
-
     private suspend fun buckets(award: Award): Map<String, AwardBucket> {
-        val file = award.file ?: return all()[award.type].orEmpty()
+        val file = award.file ?: return lists.awardHistory()[award.type].orEmpty()
         val ids = lists.animeAwardIds()
         return lists.animeWinners(file).mapValues { (_, c: AnimeCategory) ->
             AwardBucket(c.name, c.winners.sortedByDescending { it.year }.map { AwardBucket.Entry(year = it.year, title = it.title, imdb = ids[plain(it.title)]) })
@@ -110,30 +101,16 @@ class Awards(private val lists: BundledLists) {
     suspend fun catalogue(): List<Award> = lists.awards()
 
     /** The prizes the app's own file has for a title: by its name, within a year of when it came out. */
-    suspend fun bundled(title: String, year: Int?): Map<String, List<TitleAward.Entry>> {
-        val want = plain(title)
-        if (want.isEmpty()) return emptyMap()
-        val out = LinkedHashMap<String, List<TitleAward.Entry>>()
-        for ((prize, buckets) in all()) {
-            val found = buckets.toSortedMap().values.flatMap { b ->
-                b.entries.filter { e ->
-                    val t = e.title ?: return@filter false
-                    (year == null || Math.abs(e.year - year) <= 1) && plain(t) == want
-                }.map { TitleAward.Entry(b.name, it.year, it.won != false, it.recipients.orEmpty()) }
-            }
-            if (found.isNotEmpty()) out[prize] = found
-        }
-        return out
-    }
+    suspend fun bundled(title: String, year: Int?): Map<String, List<TitleAward.Entry>> = lists.prizes().of(title, year)
 
     /** What an anime won, by any of its names; nothing where it came out after all of those prizes. */
-    suspend fun ofAnime(names: List<String>, year: Int?): List<TitleAward> {
+    suspend fun ofAnime(names: List<String>, year: Int?): List<TitleAward> = withContext(Dispatchers.Default) {
         val prizes = readAnime()
         val won = names.map { franchise(it) }.filter { it.isNotEmpty() }.distinct().flatMap { k ->
             val found = anime?.get(k).orEmpty()
             if (year == null || found.any { (it.second.year ?: 0) >= year - 1 }) found else emptyList()
         }
-        return prizes.mapNotNull { p ->
+        prizes.mapNotNull { p ->
             val mine = won.filter { it.first.type == p.type }.map { it.second }
             if (mine.isEmpty()) null else TitleAward(p, mine)
         }
@@ -166,10 +143,10 @@ class Awards(private val lists: BundledLists) {
     }
 
     /** Those of a list that won something, each show once, by the year of its best win. */
-    suspend fun winners(among: List<Meta>): List<Meta> {
+    suspend fun winners(among: List<Meta>): List<Meta> = withContext(Dispatchers.Default) {
         readAnime()
         val had = HashSet<String>()
-        return among.mapNotNull { m ->
+        among.mapNotNull { m ->
             val f = franchise(m.name)
             val win = bests[f]
             if (win == null || !had.add(f)) null else m.copy(name = withoutNumber(animeFranchiseName(m.name))) to win.second
@@ -177,9 +154,9 @@ class Awards(private val lists: BundledLists) {
     }
 
     /** awards-history.ts `readAwardHistory`. */
-    suspend fun history(award: Award): List<AwardHistory> {
+    suspend fun history(award: Award): List<AwardHistory> = withContext(Dispatchers.Default) {
         val buckets = buckets(award)
-        return award.categories.mapNotNull { c ->
+        award.categories.mapNotNull { c ->
             val raw = buckets[c.key]?.entries ?: return@mapNotNull null
             val nominees = HashMap<Int, MutableList<AwardHistory.Work>>()
             for (e in raw) {
@@ -197,7 +174,7 @@ class Awards(private val lists: BundledLists) {
     }
 
     /** The titles that won its main prizes or were up for them, newest first, and the people who won most. */
-    suspend fun summary(award: Award): Pair<List<Meta>, List<AwardWinner>> {
+    suspend fun summary(award: Award): Pair<List<Meta>, List<AwardWinner>> = withContext(Dispatchers.Default) {
         class Film(val title: String, val year: Int, val series: Boolean, val imdb: String?)
         val films = LinkedHashMap<String, Film>()
         val people = HashMap<AwardWinner.Role, LinkedHashMap<String, AwardWinner>>()
@@ -241,17 +218,17 @@ class Awards(private val lists: BundledLists) {
             )
         }
         val most = listOf(AwardWinner.Role.actor to 18, AwardWinner.Role.director to 14, AwardWinner.Role.writer to 14)
-        return shown to most.flatMap { (role, n) ->
+        shown to most.flatMap { (role, n) ->
             people[role]?.values?.toList().orEmpty().sortedWith(compareByDescending<AwardWinner> { it.wins }.thenByDescending { it.year }).take(n)
         }
     }
 
     /** Everything a person won or was up for, by prize, the one with most wins first. */
-    suspend fun of(person: String): List<PersonAward> {
+    suspend fun of(person: String): List<PersonAward> = withContext(Dispatchers.Default) {
         val want = plain(person)
-        if (want.isEmpty()) return emptyList()
-        val data = all()
-        return lists.awards().mapNotNull { award ->
+        if (want.isEmpty()) return@withContext emptyList()
+        val data = lists.awardHistory()
+        lists.awards().mapNotNull { award ->
             val best = LinkedHashMap<String, PersonAward.Entry>()
             for (bucket in data[award.type].orEmpty().toSortedMap().values) {
                 for (e in bucket.entries) {
@@ -267,11 +244,11 @@ class Awards(private val lists: BundledLists) {
     }
 
     /** What each of these people won a prize for, by the work's [key]: of its prizes the most renowned. */
-    suspend fun won(by: List<String>): Map<String, Map<String, Award>> {
+    suspend fun won(by: List<String>): Map<String, Map<String, Award>> = withContext(Dispatchers.Default) {
         val wanted = HashMap<String, String>()
         for (n in by) wanted.putIfAbsent(plain(n), n)
         val exact = by.toSet()
-        val data = all()
+        val data = lists.awardHistory()
         val out = HashMap<String, HashMap<String, Award>>()
         for (award in lists.awards()) {
             for (bucket in data[award.type].orEmpty().values) {
@@ -287,7 +264,7 @@ class Awards(private val lists: BundledLists) {
                 }
             }
         }
-        return out
+        out
     }
 
     companion object {

@@ -1,6 +1,7 @@
 package app.harbor.tv
 
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
@@ -14,10 +15,12 @@ data class TitleRatings(
     val letterboxd: Double? = null,
     val metacritic: Int? = null,
     val trakt: Int? = null,
+    /** MDBList's own, out of 100. */
+    val mdblist: Double? = null,
     /** IMDb's score as OMDb has it: the one shown, when there is a key. */
     val imdb: String? = null,
 ) {
-    val isEmpty get() = rtCritics == null && rtAudience == null && letterboxd == null && metacritic == null && trakt == null && imdb == null
+    val isEmpty get() = rtCritics == null && rtAudience == null && letterboxd == null && metacritic == null && trakt == null && mdblist == null && imdb == null
 }
 
 /** An anime's own two numbers: MyAnimeList's score, and IMDb's (OMDb's, else the backup's). */
@@ -78,6 +81,7 @@ object Ratings {
             letterboxd = mdbScore("letterboxd"),
             metacritic = mdbScore("metacritic")?.let { Math.round(it).toInt() } ?: metascore,
             trakt = mdbScore("trakt")?.let { Math.round(it).toInt() },
+            mdblist = listOf("score_average", "scoreaverage", "score").firstNotNullOfOrNull { k -> (mdb?.get(k) as? JsonPrimitive)?.doubleOrNull?.takeIf { it > 0 } },
             imdb = omdb?.get("imdbRating")?.jsonPrimitive?.contentOrNull?.takeIf { it.toDoubleOrNull() != null },
         )
     }

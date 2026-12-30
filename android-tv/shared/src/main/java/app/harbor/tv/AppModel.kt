@@ -779,6 +779,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         // The profile that is on takes the changes too (a new daily limit).
         active = active?.let { a -> profiles.firstOrNull { it.syncId == a.syncId } ?: a }
         if (vault.ingest(docs)) homeRev++
+        viewModelScope.launch { shareChanges() }
         // After a new password by recovery key: the vault opens with it on the next device too.
         runCatching { vault.settlePassword(docs) }.onFailure { android.util.Log.w("HarborTV", "vault not locked with the password: ${it.javaClass.simpleName}") }
         vaultStatus = vault.status()
@@ -2306,13 +2307,26 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     val deviceSettings = DeviceSettings(prefs)
     private val settingsWriter by lazy { SettingsWriter(vault, { profileSettings }, deviceSettings, tvSettings) }
     private val settingsDesk = SettingsDesk(viewModelScope) { profile, changes ->
-        val saved = settingsWriter.write(changes, profile, profiles)
-        if (!saved && active?.syncId == profile) {
+        val among = profiles
+        val saved = settingsWriter.write(changes, profile, among)
+        if (saved) shareLater(profile, changes.keys, among)
+        else if (active?.syncId == profile) {
             settingsNote = tr("Couldn't save the change. Try again.")
             // Dispatched, so it runs once the desk has let go of the change.
             viewModelScope.launch(Dispatchers.Main) { followUnsaved(changes.keys) }
         }
     }
+
+    private val changesToShare = ChangesToShare(prefs)
+
+    /** `fields` were saved for `owner`; those it shares its settings with may not all be known. */
+    private suspend fun shareLater(owner: String, fields: Set<String>, among: List<TvProfile>) {
+        changesToShare.add(owner, fields, among)
+        shareChanges()
+    }
+
+    /** What was changed while it wasn't known who shares settings goes to the others, now that it is. */
+    internal suspend fun shareChanges() = changesToShare.spread(profileSettings, tvSettings, profiles)
 
     /** Every setting the phone's pages show, of the profile that is on. */
     val phoneSettings by lazy {
@@ -2416,7 +2430,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val sharers = profiles
         viewModelScope.launch {
             launch { followSettings(changes.map { it.first }.toSet()) }
-            if (!saveSetting(profileSettings, tvSettings, owner, changes.toMap(), sharers)) settingsNote = "Couldn't save that. Check the connection, then try again."
+            if (saveSetting(profileSettings, tvSettings, owner, changes.toMap(), sharers)) shareLater(owner, changes.toMap().keys, sharers)
+            else settingsNote = "Couldn't save that. Check the connection, then try again."
             if (settingsNote != null) followUnsaved(changes.map { it.first }.toSet())
         }
     }
@@ -2900,6 +2915,9 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return continueWatching.filter { it.anime == (kind == ContinueKind.Anime) }
     }
 
+    /** Home has neither rows nor anything to go on with; anime under way may stand on its own page. */
+    val homeBare: Boolean get() = rows.isEmpty() && continueWatching(ContinueKind.Titles).isEmpty()
+
     /** What the episodes on these cards are called, by the show's id, where its page says. */
     suspend fun episodeNames(items: List<LibItem>): Map<String, String> {
         val shows = items.filter { it.type != "movie" }
@@ -3021,7 +3039,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             kotlinx.coroutines.delay(1_500)
             if (!continueReady) return@collectLatest
             val locked = kid || pinned
-            host.publishContinue(if (locked) emptyList() else list)
+            host.publishContinue(if (locked) emptyList() else list.outBy(System.currentTimeMillis()))
         }
     }
 
@@ -3309,6 +3327,13 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val item = listOfNotNull(own, there).firstOrNull { goesOn(it) && holdsPlaceIn(it, p.id, p.videoId) } ?: own ?: there ?: return 0L
         if (pastPoint(item.state, watchedPoint(item._id))) return 0L
         return item.state?.timeOffset?.takeIf { it > 0 && holdsPlaceIn(item, p.id, p.videoId) } ?: 0L
+    }
+
+    /** The tracker's place in the video about to play, where it told only a share of it; playback begun there is put right by [GuessedStart]. */
+    fun guessedPlace(p: Screen.Play): GuessedPlace? {
+        val m = metaFor(p.id)
+        val item = trackerPlace(p.type, listOfNotNull(p.id, m?.id, m?.imdb_id).distinct())?.takeIf { goesOn(it) && holdsPlaceIn(it, p.id, p.videoId) }
+        return item?.let(GuessedPlace::of)
     }
 
     /** The id what plays from a title's page is kept under ([playId]). */

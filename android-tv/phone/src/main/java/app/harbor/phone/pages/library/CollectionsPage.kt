@@ -7,6 +7,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import app.harbor.core.base.Words
@@ -17,7 +19,6 @@ import app.harbor.phone.look.Failed
 import app.harbor.phone.look.Failure
 import app.harbor.phone.look.Missing
 import app.harbor.phone.look.waits
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.core.library.CollectionRows
 import app.harbor.core.library.CollectionWords
-import app.harbor.core.library.LibraryLine
 import app.harbor.core.library.TitleCollection
 import app.harbor.phone.base.CollectionDraft
 import app.harbor.phone.base.LocalWay
@@ -51,6 +51,7 @@ import app.harbor.phone.look.WaitingPage
 import app.harbor.phone.look.Field
 import app.harbor.phone.look.bigText
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.phone.pages.search.Held
 import app.harbor.phone.pages.search.open
 
@@ -111,10 +112,11 @@ fun CollectionsPage() {
     val films = Held.movies !in desk.held
     var category by rememberSaveable { mutableStateOf<String?>(null) }
     val asked = if (q.length > 1) q else ""
-    val next = remember(desk, asked, category) { Sagas { desk.series(asked, category.takeIf { asked.isEmpty() }, it) } }
+    val next = remember(desk, asked, category) { SagaList(desk.series(asked, category.takeIf { asked.isEmpty() })) }
     // What stood there stays until the next is known.
     var sagas by remember(desk) { mutableStateOf(next) }
-    val scope = rememberCoroutineScope()
+    // The list's, so that a line scrolled away doesn't break off what it asked for.
+    val scope = key(sagas) { rememberCoroutineScope() }
     LaunchedEffect(next, films, desk.hasKey) {
         if (!films || !desk.hasKey) return@LaunchedEffect
         launch { delay(3_000); sagas = next }
@@ -158,21 +160,21 @@ fun CollectionsPage() {
         val items = sagas.items
         when {
             items.isEmpty() && sagas.stuck -> item("failed") { Failed(Failure.Unreachable) { scope.launch { sagas.more() } } }
-            items.isEmpty() && sagas.done -> item("none found") { Nothing("magnifyingglass", nothing) }
+            items.isEmpty() && sagas.done -> item("none found") { Nothing("magnifyingglass", if (q.isEmpty()) tr("Nothing here yet.") else nothing) }
             else -> {
                 val lines = items.chunked(across)
-                items(lines.size, { "saga " + lines[it].first().id }) { n ->
+                items(lines.size, { "saga " + lines[it].first().key }) { n ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(Theme.gap)) {
                         repeat(across) { i ->
                             Box(Modifier.weight(1f)) {
                                 lines[n].getOrNull(i)?.let { s ->
-                                    val from = "sagas|${s.id}"
-                                    NameTile(s.name, wideArt(s.pictured()), from, or = s.backdrop) { way.open(Page.Saga(s), from) }
+                                    val from = "sagas|${s.key}"
+                                    NameTile(s.name, wideArt(s.pictured()), from, or = art(s)) { way.open(Page.Saga(s), from) }
                                 }
                             }
                         }
                     }
-                    if (n == lines.lastIndex) LaunchedEffect(items.size) { sagas.more() }
+                    if (n == lines.lastIndex) LaunchedEffect(items.size) { scope.launch { sagas.more() } }
                 }
                 if (sagas.going) items(2, { "waiting$it" }) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).waits(), Arrangement.spacedBy(Theme.gap)) {
@@ -183,6 +185,13 @@ fun CollectionsPage() {
             }
         }
     }
+}
+
+/** Harbor's own choice comes without a picture, which is asked for once the card is there to be seen. */
+@Composable
+private fun art(s: SagaRef): String? {
+    val desk = LocalBrowseDesk.current
+    return produceState(s.backdrop, desk, s.key) { if (value == null) value = desk.sagaPicture(s.id, s.name) }.value
 }
 
 /** One of the profile's own, as a picture with its name on it. */
@@ -203,29 +212,3 @@ private val categories = listOf(
     trKey("Sagas"), trKey("Superheroes"), trKey("Action"), trKey("Adventure"), trKey("Sci-Fi"),
     trKey("Fantasy"), trKey("Animation"), trKey("Horror"), trKey("Comedy"), trKey("Crime"),
 )
-
-/** The film series, page after page. */
-private class Sagas(private val ask: suspend (Int) -> List<SagaRef>) {
-    var items by mutableStateOf<List<SagaRef>>(emptyList())
-    var going by mutableStateOf(false)
-    var stuck by mutableStateOf(false)
-    var done by mutableStateOf(false)
-    private var next = 0
-
-    suspend fun more() {
-        if (going || done) return
-        going = true; stuck = false
-        try {
-            val new = ask(next).filter { f -> items.none { it.id == f.id } }
-            items = items + new
-            next++
-            done = new.isEmpty()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            stuck = true
-        } finally {
-            going = false
-        }
-    }
-}

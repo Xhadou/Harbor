@@ -56,4 +56,5 @@ internal fun metaOf(e: JsonElement?): Meta? {
 private fun videoOf(o: JsonObject) = Video(
     id = o.text("id").orEmpty(), title = o.text("title"), name = o.text("name"), season = o.int("season") ?: 0, episode = o.int("episode") ?: 0,
     thumbnail = o.text("thumbnail"), overview = o.text("overview"), released = o.text("released"),
+    imdbSeason = o.int("imdbSeason"), imdbEpisode = o.int("imdbEpisode"),
 )

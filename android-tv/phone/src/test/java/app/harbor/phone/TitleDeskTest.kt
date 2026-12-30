@@ -60,7 +60,7 @@ import org.junit.Test
 /** The title pages' desk on a real model; nothing leaves the computer. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TitleDeskTest {
-    private class Prefs : SharedPreferences {
+    internal class Prefs : SharedPreferences {
         val map = HashMap<String, Any?>()
         override fun getAll(): Map<String, *> = map
         override fun getString(k: String, d: String?) = map[k] as? String ?: d

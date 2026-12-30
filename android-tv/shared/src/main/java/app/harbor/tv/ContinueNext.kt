@@ -115,6 +115,9 @@ internal fun ContinueRules.card(item: LibItem, after: AfterEpisode, now: Long, p
 /** When the episode a card waits for comes; 0 where nobody says, null for a card that waits for none. */
 internal fun airsAt(item: LibItem): Long? = item.airs?.let { Video(released = it).outAt }
 
+/** The row as the device's own home screen shows it: a card there plays, so none that still waits for its episode. */
+internal fun List<LibItem>.outBy(now: Long): List<LibItem> = filter { i -> airsAt(i)?.let { it in 1..now } ?: true }
+
 /** "in 2d 4h" until the episode of a card that waits for one is out; null for any other card. */
 fun countdown(item: LibItem, now: Long): String? {
     val at = airsAt(item) ?: return null

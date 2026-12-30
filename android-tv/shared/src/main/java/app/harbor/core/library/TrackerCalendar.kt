@@ -1,8 +1,8 @@
 package app.harbor.core.library
 
+import app.harbor.core.base.readJson
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
-import app.harbor.tv.Parser
 import app.harbor.tv.TrackerSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +40,7 @@ class TrackerCalendar(
 ) {
     val hasTrakt: Boolean get() = trakt != null
 
-    private suspend fun json(url: String, headers: Map<String, String> = emptyMap()): JsonElement = Parser.parseToJsonElement(get(url, headers))
+    private suspend fun json(url: String, headers: Map<String, String> = emptyMap()): JsonElement = readJson(get(url, headers))
 
     private suspend fun askTrakt(path: String, signedIn: Boolean = true): List<JsonElement> {
         val headers = mutableMapOf("Content-Type" to "application/json", "trakt-api-version" to "2", "trakt-api-key" to CALENDAR_TRAKT_ID)

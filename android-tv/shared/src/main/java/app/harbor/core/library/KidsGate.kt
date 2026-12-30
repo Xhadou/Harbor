@@ -1,10 +1,10 @@
 package app.harbor.core.library
 
+import app.harbor.core.base.readJson
 import app.harbor.tv.HttpError
 import app.harbor.tv.LibItem
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
-import app.harbor.tv.Parser
 import app.harbor.tv.TvProfile
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
@@ -121,7 +121,7 @@ class KidsGate(
     }
 
     private suspend fun json(path: String, query: String = ""): JsonObject =
-        Parser.parseToJsonElement(fetch("https://api.themoviedb.org/3/$path?api_key=$tmdbKey$query")) as JsonObject
+        readJson(fetch("https://api.themoviedb.org/3/$path?api_key=$tmdbKey$query")) as JsonObject
 
     private fun JsonObject.text(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
     private fun JsonObject.list(k: String) = (this[k] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }

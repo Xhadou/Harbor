@@ -269,37 +269,6 @@ class DiscoverModel(private val lists: BundledLists, private val scope: Coroutin
 }
 
 /**
- * "Top Picks for You" on Anime: others on each visit. What the next visit shows is made during this
- * one, so the row stands at once and doesn't change under who is looking at it.
- */
-class AnimePicksModel(
-    private val picker: AnimePicker,
-    private val store: KeyStore,
-    private val profile: String,
-    private val scope: CoroutineScope,
-) {
-    private val shown = MutableStateFlow(emptyList<Meta>())
-    val items: StateFlow<List<Meta>> = shown.asStateFlow()
-    private var task: Job? = null
-    private var visits = ShownPicks()
-
-    fun load(
-        tuning: AnimeTuning, watching: List<Meta>, finished: List<Meta>, hero: List<Meta>, seen: (Meta) -> Boolean,
-    ) {
-        if (task != null) return
-        task = scope.launch {
-            val taken = (hero + watching).mapTo(HashSet()) { it.id }
-            val found = picker.picks(tuning, watching, finished, hero, seen = seen, shown = visits)
-                .filter { it.id !in taken }
-            if (found.isNotEmpty()) {
-                shown.value = found
-                visits = visits.show(found.map { it.name })
-            }
-        }
-    }
-}
-
-/**
  * Notes what the profile does with titles, which its Discover is made from: each profile's apart,
  * kids' too, on this device alone.
  */

@@ -1,9 +1,9 @@
 package app.harbor.core.library
 
+import app.harbor.core.base.readJson
 import app.harbor.tv.HttpError
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
-import app.harbor.tv.Parser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -133,7 +133,7 @@ class People(
         val key = checkNotNull(options.tmdbKey) { "no TMDB key" }
         val query = params.entries.joinToString("") { "&${it.key}=${queryPart(it.value)}" }
         val language = if ("language" in params) "" else "&language=${options.language.ifBlank { "en" }}"
-        return Parser.parseToJsonElement(fetch("https://api.themoviedb.org/3/$path?api_key=$key$language$query"))
+        return readJson(fetch("https://api.themoviedb.org/3/$path?api_key=$key$language$query"))
     }
 
     private suspend fun <T> quietly(ask: suspend () -> T): T? =
@@ -249,7 +249,7 @@ class People(
             }
         }
         lists[key]?.let { return PeopleList(it.second, PeopleList.Origin.kept) }
-        val o = saved?.string(key)?.let { runCatching { Parser.parseToJsonElement(it) }.getOrNull() } ?: return null
+        val o = saved?.string(key)?.let { quietly { readJson(it) } } ?: return null
         val at = o.jAt("at").jLong() ?: return null
         if (now - at >= KEEP) return null
         return read(o.jAt("data"))?.let { PeopleList(it, PeopleList.Origin.kept) }
@@ -263,7 +263,7 @@ class People(
         return found
     }
 
-    private suspend fun ask(file: String): JsonElement? = quietly { Parser.parseToJsonElement(fetch("$service/rank/$file")) }
+    private suspend fun ask(file: String): JsonElement? = quietly { readJson(fetch("$service/rank/$file")) }
 
     /** TMDB's popular people (rankings.tsx), five pages of them, in the hundred first of each department. */
     private suspend fun popular(): List<RankedPerson> {

@@ -165,11 +165,11 @@ class SagaFacts(val saga: TmdbCollection, val genres: Map<Int, Int>) {
 class Sagas(val tmdb: TmdbBrowse, private val isKid: Boolean, private val gate: suspend (List<Meta>) -> List<Meta>) {
     fun feed(catalog: List<PickedSaga>, view: SagaView = SagaView.All): SagaFeed = SagaFeed(this, view, catalog, isKid)
 
-    /** A collection's films, oldest first. [name] finds the one a card means when TMDB moved it to another number. */
+    /** A collection's films, oldest first. [name] finds the one a card means when TMDB moved it to another number, or none (0) is known. */
     suspend fun saga(id: Int, name: String? = null): TmdbCollection? {
         var found: TmdbCollection? = null
         try {
-            found = facts(id).saga
+            if (id > 0) found = facts(id).saga
         } catch (e: BrowseFailure.Refused) {
             if (e.status != 404) throw e
         }

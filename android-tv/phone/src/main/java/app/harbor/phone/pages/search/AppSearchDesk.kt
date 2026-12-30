@@ -4,10 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import app.harbor.core.base.Words
 import app.harbor.core.browse.AnimeCatalogs
 import app.harbor.core.browse.Awards
 import app.harbor.core.browse.KindFaces
+import app.harbor.core.browse.RowNames
+import app.harbor.core.browse.Saga
 import app.harbor.core.browse.TitleKind
 import app.harbor.core.titles.TmdbAsk
 import app.harbor.core.titles.textless
@@ -28,6 +29,7 @@ import app.harbor.phone.base.ProfileParts
 import app.harbor.phone.base.SagaRef
 import app.harbor.phone.base.settingsNow
 import app.harbor.phone.pages.library.AppLibraryDesk
+import app.harbor.phone.pages.library.ref
 import app.harbor.phone.pages.library.LibraryInputs
 import app.harbor.phone.sources.PastedLinks
 import app.harbor.tv.Meta
@@ -94,7 +96,9 @@ class AppSearchDesk(private val parts: ProfileParts, private val library: AppLib
     override val mine: List<TitleCollection> get() { library.collectionsVersion; return library.collections.all }
     override suspend fun sagas(query: String): List<SagaRef> {
         if (kid || key == null || query.trim().length < 2) return emptyList()
-        return library.series(query, null, 0)
+        val shown = library.series(query, null).more()
+        shown.failure?.let { if (shown.found.isEmpty()) throw it }
+        return shown.found.map(Saga::ref)
     }
     private var made: KindPictures? = null
     /** Kept by what may be seen, so another age, key or lock has pictures of its own. */
@@ -164,7 +168,7 @@ class AppSearchDesk(private val parts: ProfileParts, private val library: AppLib
             snapshotFlow { parts.browse.desk }.collectLatest { desk ->
                 val feed = desk.feed(Feed.Kids) ?: return@collectLatest
                 feed.start()
-                feed.state.collect { s -> kidShelves = s.rows.map { it.key to Words.current.text(it.row.title) } }
+                feed.state.collect { s -> kidShelves = s.rows.map { it.key to RowNames.title(it.row) } }
             }
         }
     }
