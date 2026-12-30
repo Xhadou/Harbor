@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -65,13 +66,10 @@ fun TvLine(tvs: TvDesk) = Line(tr("Set up a TV"), tr("Open Harbor on your TV, th
 
 /** A TV's code was scanned before anybody signed in. */
 @Composable
-internal fun TvWaits() = Row(
-    Modifier.padding(vertical = 4.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-    Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
-) {
-    Symbol("tv", size = 22.dp)
-    Text(tr("Sign in, and your TV is set up with the same account."), Modifier.weight(1f, fill = false), style = Type.subheadline)
-}
+internal fun TvWaits() = Text(
+    tr("Sign in, and your TV is set up with the same account."), Modifier.padding(vertical = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+    style = Type.subheadline.copy(lineBreak = LineBreak.Heading), textAlign = TextAlign.Center,
+)
 
 /** Setting up a TV, over whatever is open: its scanner, and the question about it. */
 @Composable
