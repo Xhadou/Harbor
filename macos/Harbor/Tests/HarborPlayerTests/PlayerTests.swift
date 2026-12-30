@@ -239,7 +239,7 @@ private func loaded(paused: Bool = true, start: Double? = nil) async throws -> P
         try await until("mpv to be freed") { core == nil }
     }
 
-    @Test func thePictureSideIsFreedWithMpv() async throws {
+    @Test(.enabled(if: hasGraphics, "no graphics hardware")) func thePictureSideIsFreedWithMpv() async throws {
         // A GL context and render context with no window: freed before mpv, and nothing kept.
         weak var renderer: VideoRenderer?
         weak var core: MPVCore?

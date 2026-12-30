@@ -1,9 +1,21 @@
+import OpenGL
 import QuartzCore
 import Testing
 @testable import HarborPlayer
 
+/// Whether macOS draws OpenGL on graphics hardware here; a virtual Mac, as GitHub's, has none and
+/// the player then has no picture. Asked without the player's own code, so that a fault there fails.
+let hasGraphics: Bool = {
+    var attributes = [kCGLPFAAccelerated, CGLPixelFormatAttribute(0)]
+    var format: CGLPixelFormatObj?
+    var count: GLint = 0
+    CGLChoosePixelFormat(&attributes, &format, &count)
+    if let format { CGLReleasePixelFormat(format) }
+    return format != nil
+}()
+
 @MainActor struct HDRTests {
-    @Test func onlyAnHDRFilmGetsAFloatSurface() async {
+    @Test(.enabled(if: hasGraphics, "no graphics hardware")) func onlyAnHDRFilmGetsAFloatSurface() async {
         let player = Player()
         #expect(player.hdr == nil)
         let plain = player.videoLayer

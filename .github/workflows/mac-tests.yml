@@ -48,4 +48,7 @@ jobs:
       # Without macos/scripts/build-engine.sh the tests of the Rust helpers are skipped.
       - name: Harbor
         if: ${{ !cancelled() }}
-        run: swift test --package-path macos/Harbor
+        # SwiftPM's own package lookup drops mpv when one of the packages mpv names can't be found.
+        run: |
+          mpv="$(brew --prefix mpv)"
+          swift test --package-path macos/Harbor -Xcc "-I$mpv/include" -Xlinker "-L$mpv/lib"
