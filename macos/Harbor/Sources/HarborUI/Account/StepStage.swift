@@ -31,7 +31,6 @@ struct StepStage<Page: Hashable, Step: View>: View {
                 step(u.id)
                     .environment(\.stepAt, u.at)
                     .disabled(u.id != page).allowsHitTesting(u.id == page).accessibilityHidden(u.id != page)
-                    .onAppear { place(u.id, 0) }
                     .transition(.identity)
             }
         }
@@ -39,8 +38,13 @@ struct StepStage<Page: Hashable, Step: View>: View {
         .onChange(of: Moment(page: page, depth: depth)) { old, new in
             guard old.page != new.page else { return }
             let side: Double = new.depth >= old.depth ? 1 : -1
-            place(old.page, -side)
-            if up.contains(where: { $0.id == new.page }) { place(new.page, 0) } else { up.append(Up(id: new.page, at: side)) }
+            if !up.contains(where: { $0.id == new.page }) { up.append(Up(id: new.page, at: side)) }
+            // Making a step and handing it the keyboard takes longer than a frame: they move once it stands there.
+            Task {
+                try? await Task.sleep(for: .milliseconds(30))
+                place(old.page, -side)
+                place(new.page, 0)
+            }
         }
         .task(id: page) {
             guard up.count > 1, (try? await Task.sleep(for: .seconds(1))) != nil else { return }
