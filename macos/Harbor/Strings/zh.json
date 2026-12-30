@@ -2370,6 +2370,7 @@
  "Harbor would pull this source directly from peers. It can take a moment to start and may buffer when few people share it.": "Harbor 会直接从其他用户处获取此片源。启动可能需要片刻，分享的人少时可能会缓冲。",
  "Harbor {version} available": "Harbor {version} 现已可用",
  "Harbor {version} downloaded but did not install on its own.": "Harbor {version} 已下载，但未能自动安装。",
+ "Harbor {version} is the newest": "Harbor {version} 已是最新版本",
  "Harbor {version} needs macOS {system} or newer.": "Harbor {version} 需要 macOS {system} 或更高版本。",
  "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.": "Harbor 的内置 HDR 转 SDR 转换已开启。请在视频调校中将其关闭后再使用此功能。同时运行会让画面被处理两次。",
  "Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.": "Harbor 内置的 OpenSubtitles 搜索，默认开启。如果你安装了 OpenSubtitles 插件，此功能会自动停用，避免结果重复。",
