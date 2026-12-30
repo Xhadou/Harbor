@@ -38,6 +38,8 @@
   --font-display: "Sentient", "Iowan Old Style", "Georgia", serif;
   --font-sans: "Switzer", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* A code or a key to read off and type. Chromium on Windows does not know ui-monospace. */
+  --font-code: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
   --font-channel: "General Sans", "Switzer", "Inter", system-ui, sans-serif;
   --font-anime: "Oswald", "Arial Narrow", "Helvetica Neue", sans-serif;
   --font-book: "Sentient", "Georgia", serif;
@@ -8975,7 +8977,7 @@ html[data-look="harbor"] :is(.mac-field, .mac-field-box > input)::placeholder {
 }
 /* An address or a key is set in the fixed-width face, one size down. */
 html[data-look="harbor"] .mac-field.font-mono {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--font-code);
   font-size: var(--mac-text-small);
 }
 html[data-look="harbor"] .mac-field:disabled {

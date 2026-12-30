@@ -131,7 +131,7 @@ export function StepField({
         autoCapitalize="off"
         spellCheck={false}
         dir={code ? "ltr" : undefined}
-        className={code ? "font-mono text-[16px]" : "text-[17px]"}
+        className={code ? "font-code text-[16px]" : "text-[17px]"}
       />
       {secret && (
         <button
@@ -270,7 +270,7 @@ export function StepCode({ children }: { children: string }) {
     <p
       dir="ltr"
       data-selects
-      className="pointer-events-auto select-all break-words text-center font-mono text-[22px] font-semibold leading-[30px] tracking-[1.4px] text-ink"
+      className="pointer-events-auto select-all break-words text-center font-code text-[22px] font-semibold leading-[30px] tracking-[1.4px] text-ink"
     >
       {children}
     </p>
