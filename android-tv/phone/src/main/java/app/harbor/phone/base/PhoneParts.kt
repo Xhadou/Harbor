@@ -284,7 +284,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         titles.looksAhead = sources::lookAhead
         PhoneDownloads.get(all.context).run {
             play = sources.host::play
-            leftAt = { films.placeOf(SourceOpener.saved(it, center.offlineMeta(it))) }
+            leftAt = { d -> SourceOpener.saved(d, center.offlineMeta(d)).let { films.toldPlace(it, films.placeOf(it)) ?: 0 } }
         }
     }
 

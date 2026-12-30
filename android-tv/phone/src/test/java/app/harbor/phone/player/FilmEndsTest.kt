@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import app.harbor.phone.base.AfterFilm
 import app.harbor.phone.base.Way
+import app.harbor.tv.GuessedPlace
 import app.harbor.tv.Meta
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
@@ -15,6 +16,7 @@ import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -68,6 +70,17 @@ class FilmEndsTest {
         opening.from = 0
         link.complete(OpenedFilm("https://film.test/a.mkv"))
         assertEquals(listOf(0L), begun)
+    }
+
+    @Test fun aGuessedTimeIsNotTold() {
+        val host = object : FilmHost {
+            override var fills = false
+            override suspend fun open(s: FilmSource, r: PlaybackRequest, again: Boolean) = OpenedFilm("")
+            override fun guessedPlace(r: PlaybackRequest) = GuessedPlace(1_320_000, 0.5).takeIf { r.auto }
+        }
+        assertNull(host.toldPlace(request, 1_320_000))
+        assertEquals("known here", 900_000L, host.toldPlace(request, 900_000))
+        assertEquals(1_320_000L, host.toldPlace(request.copy(auto = false), 1_320_000))
     }
 
     @Test fun whatIsOpenedAnewCallsOffTheOneBefore() {

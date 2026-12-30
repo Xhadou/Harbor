@@ -145,6 +145,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private val prefs = host.storage.preferences(app)
     /** Places that haven't reached Stremio or the vault yet, on this device till they have. */
     private val waiting = WaitingPlaces(prefs)
+    private val changesToShare = ChangesToShare(prefs)
     val harbor = HarborAccount(prefs).also { it.finishSignOut() }
     private val owner = DeviceOwner(prefs).also { it.settle(harbor.accountId.takeIf { _ -> harbor.signedIn }) }
     /** The Stremio login typed on this TV and not sealed with a profile. */
@@ -2316,8 +2317,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             viewModelScope.launch(Dispatchers.Main) { followUnsaved(changes.keys) }
         }
     }
-
-    private val changesToShare = ChangesToShare(prefs)
 
     /** `fields` were saved for `owner`; those it shares its settings with may not all be known. */
     private suspend fun shareLater(owner: String, fields: Set<String>, among: List<TvProfile>) {

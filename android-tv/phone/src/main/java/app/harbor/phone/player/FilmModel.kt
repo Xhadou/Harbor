@@ -44,7 +44,8 @@ import java.io.File
 /** What the player asks over the picture before it goes on. */
 sealed interface PlayerPrompt {
     /** Where the video was left, in milliseconds. */
-    data class Resume(val at: Long) : PlayerPrompt
+    /** [at]: null where only a share of the film is known, and its time not yet. */
+    data class Resume(val at: Long?) : PlayerPrompt
     data class StillWatching(val until: Long) : PlayerPrompt
 }
 
@@ -219,7 +220,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             if (open != null) setSessionActivity(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         }.build()
         val from = request.startMs ?: host.placeOf(request)
-        if (from > 30_000 && settings.asksToResume) prompt = PlayerPrompt.Resume(from)
+        if (from > 30_000 && settings.asksToResume) prompt = PlayerPrompt.Resume(host.toldPlace(request, from))
         load(request, from)
         scope.launch { while (true) { delay(250); tick() } }
     }
