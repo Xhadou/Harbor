@@ -16,6 +16,8 @@ class FilmAudience {
         /** Another app plays for good. */
         SoundLost,
         HeadphonesOut,
+        /** Harbor itself opens a page of Android's over the film, to choose a file, and is done with it. */
+        Aside, Returned,
     }
 
     enum class Order { Play, Pause, Save }
@@ -29,6 +31,8 @@ class FilmAudience {
         private set
     /** It ran as it went out of sight: it goes on when somebody sees it again. */
     private var goesOn = false
+    /** It ran as Harbor put that page over it. */
+    private var aside = false
     private var inCall = false
     private var heldByCall = false
 
@@ -47,15 +51,15 @@ class FilmAudience {
             else { if (goesOn) heldByCall = true; goesOn = false; emptyList() }
         }
         Event.WindowOpens -> { windowOn = true; emptyList() }
-        Event.WindowClosed -> { windowOn = false; goesOn = false; heldByCall = false; rest(playing) }
+        Event.WindowClosed -> { windowOn = false; goesOn = false; heldByCall = false; aside = false; rest(playing) }
 
         Event.Play -> {
             // Whoever plays has done with the call.
-            inCall = false; heldByCall = false; goesOn = false
+            inCall = false; heldByCall = false; goesOn = false; aside = false
             if (unseen) soundAlone = true
             listOf(Order.Play)
         }
-        Event.Pause -> { heldByCall = false; goesOn = false; if (playing) listOf(Order.Pause, Order.Save) else emptyList() }
+        Event.Pause -> { heldByCall = false; goesOn = false; aside = false; if (playing) listOf(Order.Pause, Order.Save) else emptyList() }
 
         Event.CallBegan -> {
             inCall = true
@@ -71,8 +75,19 @@ class FilmAudience {
             else listOf(Order.Play)
         }
         Event.SoundLost, Event.HeadphonesOut -> {
-            goesOn = false; heldByCall = false
+            goesOn = false; heldByCall = false; aside = false
             if (playing) listOf(Order.Pause, Order.Save) else emptyList()
+        }
+        Event.Aside -> { aside = playing; if (playing) listOf(Order.Pause, Order.Save) else emptyList() }
+        Event.Returned -> {
+            val goes = aside
+            aside = false
+            when {
+                !goes -> emptyList()
+                inCall -> { heldByCall = true; emptyList() }
+                unseen -> { goesOn = true; emptyList() }
+                else -> listOf(Order.Play)
+            }
         }
     }
 

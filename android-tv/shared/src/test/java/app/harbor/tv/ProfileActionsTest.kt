@@ -253,6 +253,28 @@ class AddonDeskTest {
         assertEquals(0, other.writes)
     }
 
+    /** An address can hold its owner's keys. */
+    @Test fun anAddressStillBeingReadIsNotInstalledForTheNextProfile() = runBlocking {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val other = FakeShelf("others", listOf(a), stremio = true)
+        val url = AddonManager.urlOf(d)!!
+        var reads = 0
+        val slow = AddonDesk(prefs, { who }, { on }, { false }, { reads++; gate.await(); addon(it, "D", "D") }) { _, _ -> }
+        val first = async { slow.add(url) }
+        kotlinx.coroutines.yield()
+        assertTrue("it can't be pressed again meanwhile", url in slow.busy)
+        assertNull(slow.add(url))
+        who = "other"; on = other
+        gate.complete(Unit)
+        assertNull(first.await())
+        assertEquals(1, reads)
+        assertEquals(listOf("A"), names(other.list)); assertEquals(listOf("A", "B"), names(shelf.list))
+        assertTrue(kept("other").isEmpty()); assertTrue(slow.busy.isEmpty())
+        who = "me"; on = shelf
+        assertEquals(AddonDesk.Kept.Shelf, slow.add(url)!!.kept)
+        assertEquals(listOf("A", "B", "D"), names(shelf.list))
+    }
+
     @Test fun aRemovalThatWaitsTakesNothingFromTheNextProfile() {
         val other = FakeShelf("others", listOf(a, b), stremio = true)
         AddonSwitches.set("https://a.example/manifest.json", false, prefs, "me")

@@ -16,4 +16,6 @@ interface SubtitlePlayer : SubtitleDeck {
     val look: SubtitleLook
     /** Writes profile settings and draws by them at once; a null value puts that one back to its default. */
     fun change(settings: Map<String, JsonElement?>)
+    /** The film rests while a page of Android's stands over it, and goes on after. */
+    fun aside(on: Boolean)
 }

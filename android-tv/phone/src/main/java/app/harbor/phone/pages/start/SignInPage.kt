@@ -5,6 +5,7 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.PersistableBundle
+import android.view.Window
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -60,6 +61,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -88,8 +90,8 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.phone.R
-import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.Speech
+import app.harbor.phone.base.lastingScope
 import app.harbor.phone.look.InkSwitch
 import app.harbor.phone.look.MainButton
 import app.harbor.phone.look.MenuButton
@@ -102,8 +104,10 @@ import app.harbor.phone.look.Working
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.here
 import app.harbor.phone.look.semibold
+import app.harbor.phone.pages.title.quietly
 import app.harbor.tv.AppModel
 import app.harbor.tv.Vault
+import java.util.WeakHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -215,9 +219,10 @@ internal fun GateCodeBox(code: String) = CompositionLocalProvider(LocalLayoutDir
 @Composable
 internal fun CopySecret(text: String) {
     val context = LocalContext.current
-    val own = rememberCoroutineScope()
     // It is taken back also when this page is long gone.
-    val scope = LocalApp.current?.scope ?: own
+    val scope = lastingScope()
+    val front = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(front) { if (front) takeSecretBack(context) }
     var copied by remember { mutableStateOf(0) }
     LaunchedEffect(copied) { if (copied > 0) { delay(1_500); copied = 0 } }
     QuietWords(if (copied > 0) tr("Copied") else tr("Copy code"), symbol = if (copied > 0) "checkmark" else "doc.on.doc") {
@@ -229,18 +234,39 @@ internal fun CopySecret(text: String) {
 internal fun copySecret(context: Context, text: String, scope: CoroutineScope) {
     val board = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     board.setPrimaryClip(ClipData.newPlainText(SECRET, text).apply { description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) } })
-    scope.launch { delay(120_000); if (board.primaryClipDescription?.label == SECRET) board.clearPrimaryClip() }
+    scope.launch { delay(SECRET_MS + 500); takeSecretBack(context) }
 }
-private const val SECRET = "Harbor key"
+
+/** Only an app in front may look at the clipboard or empty it, so this is asked again whenever this one comes back there. */
+internal fun takeSecretBack(context: Context) {
+    val board = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    val clip = board.primaryClipDescription ?: return
+    if (secretIsOver(clip.label, clip.timestamp, System.currentTimeMillis())) board.clearPrimaryClip()
+}
+
+/** Whether what is on the clipboard is a key of ours that has been there long enough. One from a later time is, too: the clock was set back. */
+internal fun secretIsOver(label: CharSequence?, copied: Long, now: Long): Boolean = label?.toString() == SECRET && now - copied !in 0 until SECRET_MS
+internal const val SECRET = "Harbor key"
+internal const val SECRET_MS = 120_000L
 
 /** Neither the list of open apps nor a screenshot shows what is on the page. */
 @Composable
 internal fun HiddenAway() {
     val window = LocalActivity.current?.window ?: return
     DisposableEffect(window) {
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        if (hiding.take(window)) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { if (hiding.drop(window)) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
+}
+private val hiding = Holders<Window>()
+
+/** Who holds on to something: while one page fades out for the next, both do. */
+internal class Holders<K : Any> {
+    private val held = WeakHashMap<K, Int>()
+    /** Whether this is the first to. */
+    fun take(of: K): Boolean { val n = held[of] ?: 0; held[of] = n + 1; return n == 0 }
+    /** Whether this was the last. */
+    fun drop(of: K): Boolean { val n = (held[of] ?: return false) - 1; if (n > 0) held[of] = n else held.remove(of); return n <= 0 }
 }
 
 // ------------------------------------------------------------ the account
@@ -252,6 +278,8 @@ private fun AccountForm(gate: Gate) {
     val creating = gate.form == Gate.Form.Create
     val resets = gate.form == Gate.Form.Reset
     fun go() { if (gate.ready) { focus.clearFocus(); gate.send() } }
+    // The key is typed in the clear.
+    if (resets) HiddenAway()
     BackHandler(gate.form == Gate.Form.Reset) { gate.turn(Gate.Form.SignIn) }
 
     GateHead(
@@ -354,12 +382,12 @@ fun KeyStep(app: AppModel, skips: Boolean = true, leave: (() -> Unit)? = null, d
 
     LaunchedEffect(at) {
         if (at != "linking") return@LaunchedEffect
-        val shown = runCatching { app.vault.requestLink(app.host.deviceName) }.getOrNull() ?: return@LaunchedEffect turn("ask", tr("Couldn't reach Harbor. Check your connection and try again."))
+        val shown = quietly { app.vault.requestLink(app.host.deviceName) } ?: return@LaunchedEffect turn("ask", tr("Couldn't reach Harbor. Check your connection and try again."))
         code = shown.chunked(4).joinToString("-")
         val until = System.currentTimeMillis() + Vault.CODE_LIFETIME_MS
         while (System.currentTimeMillis() < until) {
             delay(2_000)
-            if (runCatching { app.vault.checkLink() }.getOrDefault(false)) { app.vaultUnlocked(); done(); return@LaunchedEffect }
+            if (quietly { app.vault.checkLink() } == true) { app.vaultUnlocked(); done(); return@LaunchedEffect }
         }
         turn("ask")
     }
@@ -377,6 +405,7 @@ fun KeyStep(app: AppModel, skips: Boolean = true, leave: (() -> Unit)? = null, d
                     QuietWords(tr("common.cancel")) { turn("ask") }
                 }
                 "typing" -> {
+                    HiddenAway()
                     val field = remember { FocusRequester() }
                     LaunchedEffect(Unit) { field.requestFocus() }
                     GateHead(tr("Use recovery key"), tr("The 20-character key from when you created your account. Paste it or type each block."), "key.fill")

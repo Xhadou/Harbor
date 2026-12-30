@@ -4,6 +4,7 @@ import app.harbor.core.streams.ParsedStream
 import app.harbor.core.subtitles.SubtitleLook
 import app.harbor.core.subtitles.SubtitlePrefs
 import app.harbor.core.subtitles.SyncFilm
+import app.harbor.phone.base.Telling
 import app.harbor.phone.base.Way
 import app.harbor.tv.AddonSubtitle
 import app.harbor.tv.AppModel
@@ -29,6 +30,11 @@ import kotlinx.serialization.json.doubleOrNull
 open class AppFilmHost(protected val model: AppModel, private val way: Way? = null, override val subtitleSearch: SubtitleSources? = null) : FilmHost {
     override val kid: Boolean get() = model.kid
 
+    /** Trackers, with what a refused sign-in keeps from them waiting; null: told straight. */
+    var telling: Telling? = null
+
+    /** As the profile has it, else as every Harbor app begins. */
+    private fun told(k: String) = model.setting(k) ?: model.phoneSettings.raw(k)
     private fun number(k: String) = (model.setting(k) as? JsonPrimitive)?.doubleOrNull
     private fun numbers(k: String) = (model.setting(k) as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }
 
@@ -40,7 +46,7 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
         skips = model.skipSettings(),
         asksToResume = model.settingOn("resumePrompt", false),
         stillWatchingAfter = if (model.settingOn("stillWatching", false)) (number("stillWatchingAfter") ?: 3.0).toInt().coerceAtLeast(1) else 0,
-        giveWayAfterSec = if (model.settingOn("autoNextStreamOnStall", true)) (number("autoNextStreamOnStallSec") ?: 10.0).toInt().coerceIn(5, 120) else null,
+        giveWayAfterSec = if (model.settingOn("autoNextStreamOnStall", false)) (number("autoNextStreamOnStallSec") ?: 10.0).toInt().coerceIn(5, 120) else null,
         endScreen = (number("endScreenLeadSec") ?: -1.0) != 0.0,
         endCountdownSec = (number("endScreenCountdownSec") ?: 15.0).toInt().coerceAtLeast(0),
         seekPictures = model.settingOn("seekPreviewEnabled", true),
@@ -49,18 +55,20 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
         moreSleepMinutes = numbers("customSleepMinutes").map { it.toInt() }.filter { it in 1..1440 },
         look = SubtitleLook.of(JsonObject(LOOK.mapNotNull { k -> model.setting(k)?.let { k to it } }.toMap())),
         windowShowsSubtitles = model.settingOn("subShowInPip", true),
+        blockedWords = (told("trackBlockWords") as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.lowercase()?.takeIf(String::isNotEmpty) },
+        forcedWithNativeAudio = model.settingOn("forcedSubsWhenNativeAudio", false),
+        secondOnTop = (told("subSecondaryPlacement") as? JsonPrimitive)?.contentOrNull != "bottom",
+        secondScale = ((told("subSecondaryScale") as? JsonPrimitive)?.doubleOrNull ?: 0.85).toFloat().coerceIn(0.4f, 1.4f),
+        downmix = model.settingOn("mpvDownmixStereo", false),
         subtitles = SubtitlePrefs(
             betterLater = model.settingOn("subtitleAutoUpgrade", false), embeddedFirst = model.settingOn("preferEmbeddedSubs", false),
             secondLanguage = (model.setting("secondarySubLang") as? JsonPrimitive)?.contentOrNull,
         ),
     )
 
-    /** What the shared model knows a running film as. */
-    protected fun screen(r: PlaybackRequest) = Screen.Play(
-        (r.source.raw as? Stream)?.url ?: r.source.key, r.title.name, r.title.type, r.playId, r.title.name, r.title.poster, r.videoId, r.source.addon, r.source.bingeGroup, r.startMs,
-    )
+    protected fun screen(r: PlaybackRequest) = r.screen
 
-    /** A film as the pages ask for it, with the sources that were just listed behind the one chosen. */
+    /** A film the model began by itself, with the sources that were just listed behind the one chosen. */
     fun request(p: Screen.Play, auto: Boolean = false): PlaybackRequest {
         val listed = model.streams.orEmpty().takeIf { model.streamsFor == p.videoId }.orEmpty().filter { it.playable }
         val chosen = listed.firstOrNull { it.url == p.url } ?: Stream(p.title, "", p.url, null, p.addon.orEmpty(), p.bingeGroup)
@@ -74,8 +82,19 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
     override fun placeOf(r: PlaybackRequest): Long = model.placeIn(screen(r))
     override fun started(r: PlaybackRequest) = model.rememberSource(screen(r))
     override fun save(r: PlaybackRequest, positionMs: Long, durationMs: Long) = model.saveProgress(screen(r), positionMs, durationMs)
-    override fun scrobble(r: PlaybackRequest, action: String, percent: Double) = model.scrobble(screen(r), action, percent)
-    override fun animeProgress(r: PlaybackRequest, ready: Boolean) = model.animeProgress(screen(r), ready)
+    override fun scrobble(r: PlaybackRequest, action: String, percent: Double) {
+        val told = telling?.playback(r.title, r.videoId) ?: return model.scrobble(screen(r), action, percent)
+        told.scrobble(action, percent)
+    }
+    override fun places(r: PlaybackRequest) = model.placeKeeper(screen(r))
+    override fun watchedASecond(): Boolean {
+        model.watchedASecond()
+        return model.timeUp().also { if (it) way?.film = null }
+    }
+    override fun animeProgress(r: PlaybackRequest, ready: Boolean) {
+        val told = telling?.playback(r.title, r.videoId) ?: return model.animeProgress(screen(r), ready)
+        told.anime(ready)
+    }
     override fun watchedPoint(r: PlaybackRequest): Double? = model.watchedPoint(r.playId)
 
     override fun trackDefaults() = model.trackDefaults()
@@ -129,3 +148,10 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
         fun source(s: Stream) = FilmSource("${s.addon}|${s.url ?: s.infoHash}|${s.name}", s.name, s.detail, s.addon, s.bingeGroup, s.subtitles, s)
     }
 }
+
+/** What the shared model knows a running film as. */
+val PlaybackRequest.screen: Screen.Play
+    get() = Screen.Play(
+        (source.raw as? Stream)?.url ?: (source.raw as? ParsedStream)?.stream?.url ?: source.key,
+        title.name, title.type, playId, title.name, title.poster, videoId, source.addon, source.bingeGroup, startMs,
+    )

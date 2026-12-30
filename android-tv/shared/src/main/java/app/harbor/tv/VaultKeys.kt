@@ -24,13 +24,14 @@ val Vault.knowsPassword: Boolean get() = harbor.accountId?.let(::passwordKey) !=
 
 /**
  * The first device on the account: a new key, and the recovery key to show once. Null when the
- * account has a key already, which this device then has to be given.
+ * account has a key already, which this device then has to be given. `sends`: as for [newRecoveryKey].
  */
-suspend fun Vault.setUp(): String? {
+suspend fun Vault.setUp(sends: (seal: String) -> Unit = {}): String? {
     val account = harbor.accountId ?: return null
     val raw = VaultCrypto.newVaultKey()
     val code = VaultCrypto.randomCode(VaultCrypto.RECOVERY_CODE_LENGTH)
     val doc = passwordKey(account)?.let { vaultKeysDoc(raw, it, account, code) } ?: recoveryWrap(raw, code, account, JsonObject(emptyMap()))
+    sealOf(doc)?.let(sends)
     if (putKeys(0L, doc) != null) return null
     // Someone else may have signed in meanwhile: nothing of this account is kept for them.
     if (harbor.accountId == account) {
@@ -40,6 +41,12 @@ suspend fun Vault.setUp(): String? {
     return code
 }
 
+/** What the recovery key locks, as the account has it: another one with every new recovery key, and no secret. */
+private fun sealOf(keys: JsonElement?): String? = ((keys as? JsonObject)?.get("recovery") as? JsonObject)?.get("ct").text()
+
+/** The lock of the recovery key the account goes by, as far as this device knows. */
+val Vault.recoverySeal: String? get() = sealOf(keysHere)
+
 /**
  * Sends the account's keys: null once they are there, else what another device put there. Where the
  * answer was lost they may have arrived all the same, and with them a recovery key nobody has seen.
@@ -48,7 +55,6 @@ private suspend fun Vault.putKeys(rev: Long, doc: JsonObject): JsonObject? = try
     sync.push(Vault.KEYS, rev, doc)
 } catch (e: HarborException) {
     if (!e.retryable) throw e
-    fun sealed(d: JsonElement?) = ((d as? JsonObject)?.get("recovery") as? JsonObject)?.get("ct").text()
     val there = try {
         keysOf(sync.state())
     } catch (stopped: kotlinx.coroutines.CancellationException) {
@@ -56,12 +62,15 @@ private suspend fun Vault.putKeys(rev: Long, doc: JsonObject): JsonObject? = try
     } catch (_: Exception) {
         throw e
     }
-    if (sealed(there?.get("value")) != sealed(doc)) throw e
+    if (sealOf(there?.get("value")) != sealOf(doc)) throw e
     null
 }
 
-/** A new recovery key for the same vault key; the old one stops working. Null when this device doesn't hold the key. */
-suspend fun Vault.newRecoveryKey(): String? {
+/**
+ * A new recovery key for the same vault key; the old one stops working. Null when this device doesn't hold the key.
+ * `sends` is told the new one's lock before it goes out: from then on it may be the account's, whatever comes back.
+ */
+suspend fun Vault.newRecoveryKey(sends: (seal: String) -> Unit = {}): String? {
     val account = harbor.accountId ?: return null
     val raw = usableKey() ?: return null
     val code = VaultCrypto.randomCode(VaultCrypto.RECOVERY_CODE_LENGTH)
@@ -72,6 +81,7 @@ suspend fun Vault.newRecoveryKey(): String? {
         // Another device put a different key in meanwhile: this one is no longer the account's.
         if (value != null && value["kid"].text() != VaultCrypto.keyIdOf(raw)) return null
         val next = recoveryWrap(raw, code, account, value ?: JsonObject(emptyMap()))
+        sealOf(next)?.let(sends)
         current = putKeys(current?.get("rev").long() ?: 0L, next) ?: run {
             if (harbor.accountId == account) wrote(Vault.KEYS, next)
             return code

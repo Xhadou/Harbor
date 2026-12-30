@@ -3,13 +3,20 @@ package app.harbor.phone
 import android.app.Application
 import android.content.SharedPreferences
 import androidx.lifecycle.viewModelScope
+import app.harbor.core.library.ReminderDesk
+import app.harbor.core.library.ReminderStore
 import app.harbor.core.titles.HttpReply
+import app.harbor.phone.base.CardDesk
 import app.harbor.phone.base.PhoneStore
+import app.harbor.phone.base.ReminderMenu
 import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.base.Way
+import app.harbor.phone.look.MenuItem
+import app.harbor.phone.look.Says
 import app.harbor.phone.pages.title.AppTitleDesk
 import app.harbor.phone.pages.title.PlayedSources
 import app.harbor.phone.pages.title.TitleWeb
+import app.harbor.phone.pages.title.moreItems
 import app.harbor.tv.AppHost
 import app.harbor.tv.AppModel
 import app.harbor.tv.LibItem
@@ -162,6 +169,33 @@ class TitleDeskTest {
         assertFalse(model.state.value.arrived)
     }
 
+    @Test fun `a show's menu reminds of what isn't out yet, a film's doesn't`() {
+        var refused = false
+        var asks = 0
+        val reminders = ReminderDesk(scope(), ReminderStore(Memory()), { null }, { _, _ -> }).apply { turn("a") }
+        val remind = ReminderMenu(reminders, { refused }) { then -> asks++; then() }
+        fun words(m: Meta): List<String> {
+            val model = desk().title(scope(), m, null)
+            return moreItems(model.state.value, model, null, desk(), CardDesk(), way, scope(), remind).filterIsInstance<MenuItem.Deed>().map { it.words }
+        }
+        assertTrue("Remind me" in words(card))
+        assertFalse(words(Meta(id = "tt2", type = "movie", name = "Film")).any { "emind" in it })
+        assertEquals("Android is asked with the first one, not before", 0, asks)
+        remind.press(card)
+        assertEquals(1, asks)
+        assertEquals("Reminder set", Says.now?.words)
+        assertTrue("Reminder on" in words(card))
+        remind.press(card)
+        assertEquals("taking it off asks nothing", 1, asks)
+        assertFalse(remind.isOn(card))
+        // Refused, it is kept all the same, and said so.
+        refused = true
+        remind.press(card)
+        assertTrue(remind.isOn(card))
+        assertEquals("Notifications are off for Harbor", Says.now?.words)
+        Says.close()
+    }
+
     @Test fun `without a TMDB key a show has its episodes, names and marks`() = runBlocking {
         val desk = desk()
         val model = desk.title(scope(), card, null)
@@ -219,6 +253,17 @@ class TitleDeskTest {
         app.active = child
         assertNull(desk(child).anime(anime, null))
         assertTrue(outside().isEmpty())
+    }
+
+    @Test fun `with Movies locked a film series is held, and nothing of it is asked for`() = runBlocking {
+        val desk = desk()
+        assertFalse(desk.holdsFilms)
+        app.pins.set("a", "1234")
+        app.active = a.copy(lockedTabs = setOf("movies"))
+        assertTrue(desk.holdsFilms)
+        asked.clear()
+        assertNull(desk.saga(10))
+        assertTrue(asked.isEmpty())
     }
 
     @Test fun `the season's source counts for an episode only`() {

@@ -4,9 +4,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.harbor.phone.player.PlaybackRequest
 import app.harbor.tv.Meta
-import app.harbor.tv.Screen
 
 /** What a press on Search in the bar does: its page as it was left, or its field with the keyboard up. */
 enum class SearchPress {
@@ -36,7 +37,11 @@ class Way {
     var sources by mutableStateOf<SourcesRequest?>(null)
     var editing by mutableStateOf<CollectionDraft?>(null)
     /** The film whose page is up. */
-    var film by mutableStateOf<Screen.Play?>(null)
+    var film by mutableStateOf<PlaybackRequest?>(null)
+
+    /** Begins a video as the profile's settings say (`SourceCenter.launch`); without it its sources are listed. */
+    var launches: ((SourcesRequest) -> Unit)? = null
+    fun launch(request: SourcesRequest) { launches?.invoke(request) ?: run { sources = request } }
 
     /** Told of a tab's history whenever another one is in use: `AppModel.showStack` keeps the same. */
     var follows: ((PhoneTab, List<Step>) -> Unit)? = null
@@ -127,5 +132,22 @@ class Way {
 
     private fun told() { follows?.invoke(tab, way(tab)) }
 }
+
+/** What a PIN can hold a page under (lockable-tabs.ts); null for one that is no place of its own. A film series is films. */
+internal val Page.lockKey: String?
+    get() = when (this) {
+        is Page.OfFeed -> feed.lockKey
+        is Page.Grid -> (list as? ListPage.Row)?.feed?.lockKey
+        is Page.Saga -> Feed.Movies.lockKey
+        Page.Catalogues -> "catalogs"
+        Page.Calendar -> "calendar"
+        else -> null
+    }
+
+private val PAGE_LOCKS = Feed.entries.mapNotNull { it.lockKey } + listOf("catalogs", "calendar")
+
+/** Leaves the pages a PIN holds from now on, as long as it runs. */
+internal suspend fun followLocks(way: Way, held: (String) -> Boolean) =
+    snapshotFlow { PAGE_LOCKS.filterTo(HashSet(), held) }.collect { now -> if (now.isNotEmpty()) way.leave { it.lockKey in now } }
 
 val LocalWay = staticCompositionLocalOf { Way() }

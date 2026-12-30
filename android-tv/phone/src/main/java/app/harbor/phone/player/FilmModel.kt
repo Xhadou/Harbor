@@ -52,11 +52,12 @@ sealed interface PlayerPrompt {
 enum class Panel { Subtitles, Audio, Episodes, Sources, More, Speed, Sleep, Chapters }
 
 /** Why the film can't be seen. */
-data class SourceError(val title: String, val detail: String, val wantsService: Boolean = false, val silent: Boolean = false) {
+data class SourceError(val title: String, val detail: String, val wantsService: Boolean = false, val silent: Boolean = false, val retries: Boolean = true) {
     companion object {
         /** [status]: the server's answer, 0 where there was none, null where it answered and the film still didn't open. */
-        fun of(status: Int?, exhausted: Boolean) = when {
+        fun of(status: Int?, exhausted: Boolean, unplayable: Boolean = false) = when {
             exhausted -> SourceError(tr("Harbor couldn't start any source"), tr("Every source Harbor tried failed to start. Pick a different one, or try again in a moment."))
+            unplayable -> SourceError(tr("Can't play on this phone"), tr("The file is in a format this phone can't play. Pick another source."), retries = false)
             status == 0 -> SourceError(tr("This source didn't respond"), tr("The provider's server could not be reached. It may be offline, or you have no connection."))
             status != null && status >= 500 -> SourceError(tr("This source is down"), tr("The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source."))
             status != null && status >= 400 -> SourceError(tr("This source rejected the stream"), tr("The provider refused the request. The link is likely expired, region locked, or out of quota."))
@@ -76,7 +77,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         private set
     var settings by mutableStateOf(host.settings(first))
         private set
-    val player = FilmPlayer(context)
+    val player = FilmPlayer(context, downmix = settings.downmix)
     internal val exo = player.exo
     private val scope = MainScope()
     private val audience = FilmAudience()
@@ -169,6 +170,9 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private var unattended = Unattended(settings.stillWatchingAfter)
     private var scrobbler: Scrobbler? = null
     private var anime: AnimeWatch? = null
+    private var places: app.harbor.tv.PlaceKeeper? = null
+    /** When the last second of a child's day was counted. */
+    private var counted = 0L
     private var segments: List<SkipSegment> = emptyList()
     private var skipped = SkippedSegments()
     private var offered: String? = null
@@ -241,6 +245,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         val point = host.watchedPoint(r)
         scrobbler = Scrobbler(point) { action, percent -> host.scrobble(r, action, percent) }
         anime = AnimeWatch(point) { ready -> host.animeProgress(r, ready) }
+        places = host.places(r)
         position = 0; duration = 0; buffered = 0
         segments = emptyList(); skipped = SkippedSegments(); offered = null; activeSkip = null; undo = null
         looksUpSkips = false
@@ -294,6 +299,8 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         // Another source of the same video keeps the addon's subtitle, in its first prepare.
         val seed = FilmKeeper.prefs.textSub?.takeIf { FilmKeeper.prefs.textVideo == r.videoId && Uri.parse(it.url).let { u -> u.scheme != "file" || File(u.path.orEmpty()).exists() } }
         player.headers = film.headers
+        val look = settings.look
+        player.styled.bare = { look.hidesNotes(it.language, forced = it.selectionFlags and C.SELECTION_FLAG_FORCED != 0) }
         player.foreign = setOfNotNull(seed?.let { Uri.parse(it.url) })
         val show = host.showTracks(r)
         picker = TrackPicker(
@@ -301,6 +308,8 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             plan = trackPlan(host.trackDefaults(), show, r.anime),
             addonsFirst = show?.text != null && show.text != OFF_KEY,
             remember = { change -> if (!quiet) host.rememberTracks(r, change) },
+            blocked = settings.blockedWords,
+            forcedWithNativeAudio = settings.forcedWithNativeAudio && show?.text == null,
         ).also { p -> seed?.let(p::seed) }
         exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon().clearOverrides().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build()
         val item = MediaItem.Builder().setMediaId(r.videoId).setUri(film.url).setMediaMetadata(said(r))
@@ -323,14 +332,19 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         exo.playWhenReady = on
     }
 
-    private fun failed(status: Int?, why: OpenFailure? = null, cantDecode: Boolean = false) {
+    private fun failed(status: Int?, why: OpenFailure? = null, cantDecode: Boolean = false, unplayable: Boolean = false) {
         val at = if (cameUp && position > 5_000) position else askedFrom
         // The link may only have run out, or the line broken once.
         if (!brokeDown && why == null && !cantDecode) { brokeDown = true; mended = true; return open(at, again = true) }
-        if (!cameUp && request.auto) gave.next(request)?.let { Log.i(LOG, "source gave way to the next"); return load(it, at) }
+        if (!cameUp && request.auto) {
+            // A debrid service that has no link says nothing against the source.
+            if (why == null) host.passedOver(request, "load-failed")
+            gave.next(request)?.let { Log.i(LOG, "source gave way to the next"); return load(it, at) }
+        }
+        host.broke(request)
         askedFrom = at
         exo.stop()
-        failure = why?.words?.let { SourceError(tr("Harbor couldn't play this source"), it, why.wantsService) } ?: SourceError.of(status, exhausted = gave.times > 0 && !cameUp)
+        failure = why?.words?.let { SourceError(tr("Harbor couldn't play this source"), it, why.wantsService) } ?: SourceError.of(status, exhausted = gave.times > 0 && !cameUp, unplayable)
         controlsShown = true
     }
 
@@ -357,7 +371,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             cameUp = true; pill = null; failure = null
             host.started(request)
             // It may have come from another source than the one the search began with.
-            if (desk != null && desk.finder.playing?.url != host.subtitleFilm(request).url) { seekSubtitles(); desk.ready() }
+            if (desk != null && desk.finder.playing?.url != host.subtitleFilm(request).url) { seekSubtitles(); desk.onlyForced(picker?.native == true); desk.ready() }
             effects.apply(host.soundProfile(), host.evenLoudness())
             if (!asked && !host.kid && !request.saved) { asked = true; checkUntil = now() + 1_500 }
         }
@@ -369,20 +383,20 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             if (opened == null) return
             val picture = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
             // Media3 would play the sound of a picture this phone can't decode.
-            if (picture.isNotEmpty() && picture.none { it.isSupported }) return failed(null, cantDecode = true)
+            if (picture.isNotEmpty() && picture.none { it.isSupported }) return failed(null, cantDecode = true, unplayable = true)
             // The sound of a film without one.
             if (picture.isEmpty() && !tracks.isEmpty) cameUp = true
             picker?.onTracks(tracks)
             // The desk asks the addons itself.
             picker?.carry(if (desk == null) addonSubtitles else emptyList())
-            if (tracks.groups.isNotEmpty()) desk?.ready()
+            if (tracks.groups.isNotEmpty()) { desk?.onlyForced(picker?.native == true); desk?.ready() }
         }
 
         override fun onPlayerError(error: PlaybackException) {
             Log.w(LOG, "playback failed: ${error.errorCodeName}")
             val http = generateSequence<Throwable>(error) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()
             val network = error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED || error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
-            failed(http?.responseCode ?: if (network) 0 else null, cantDecode = error.errorCode in 4000..4999)
+            failed(http?.responseCode ?: if (network) 0 else null, cantDecode = error.errorCode in 4000..4999, unplayable = error.errorCode in BEYOND)
         }
     }
 
@@ -391,11 +405,16 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private fun tick() {
         if (closed) return
         val now = now()
+        // A child's day is counted while the film is on screen or heard.
+        if (host.kid && (!audience.unseen || !resting) && now - counted >= 1_000) {
+            counted = now
+            if (host.watchedASecond()) return close()
+        }
         if (awaiting && failure == null) {
             val waited = now - askedAt
             pill = StreamPill.at(waited, brokeDown)
             val limit = settings.giveWayAfterSec
-            if (limit != null && request.auto && waited > limit * 1_000L) gave.next(request)?.let { return load(it, askedFrom) }
+            if (limit != null && request.auto && waited > limit * 1_000L) gave.next(request)?.let { host.passedOver(request, "load-failed"); return load(it, askedFrom) }
             if (waited > SILENT && !request.saved) failure = SourceError.of(0, exhausted = false).copy(silent = true)
         }
         if (toast == null && checkUntil in 1..now) {
@@ -410,6 +429,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         if (!clipChecked && request.auto && dur > 0) {
             clipChecked = true
             if (PlaceholderClip.standsIn(dur, minutes(request.title.runtime), request.anime)) {
+                host.passedOver(request, "stub_${dur / 1_000}s", clip = true)
                 val other = gave.next(request)
                 if (other != null) { say(tr("Last source wasn't actually cached on your debrid yet. Trying another.")); return load(other, askedFrom) }
                 exo.stop()
@@ -425,7 +445,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         skips(pos, dur)
         upNext(pos, dur)
         if (place.tick(resting, now)) save()
-        if (resting) scrobbler?.paused(pos, dur) else { scrobbler?.playing(pos, dur); anime?.at(pos, dur) }
+        if (resting) { scrobbler?.paused(pos, dur); places?.paused(pos, dur) } else { scrobbler?.playing(pos, dur); anime?.at(pos, dur); places?.playing(pos, dur) }
         if (!stays) end(pos, dur)
         if (closed) return
 
@@ -529,6 +549,12 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             Order.Save -> save()
         }
     }
+
+    /** The small window's part, told at once where a frame would be too late. */
+    internal var window: Window? = null
+
+    /** While a file is chosen the film rests, and doesn't go into the small window; then it goes on. */
+    fun aside(on: Boolean) { hear(if (on) Event.Aside else Event.Returned); if (on) window?.tell() }
 
     fun windowChanged(on: Boolean) {
         inWindow = on
@@ -705,7 +731,10 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     /** Going on from the credits, or running out, sees an episode off: a point past them would never be reached. */
     private fun reached(): Long = if (ended || (starting != null && plan?.let { position >= it.showAtMs } == true)) duration else scrubbing ?: position
 
-    private fun finishTelling() { if (duration > 0) scrobbler?.finished(reached(), duration); scrobbler = null; anime = null }
+    private fun finishTelling() {
+        if (duration > 0) { scrobbler?.finished(reached(), duration); places?.finished(reached(), duration) }
+        scrobbler = null; anime = null; places = null
+    }
 
     fun close() {
         if (closed) return
@@ -726,6 +755,8 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
 
     private companion object {
         const val LOG = "HarborPlayer"
+        /** More than the phone's decoders do, whatever the file holds. */
+        val BEYOND = setOf(PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES, PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED)
         /** The controls after the last thing done with them. */
         const val STAYS = 4_000L
         /** Without a word from the source for this long: said, though it goes on trying under the card. */

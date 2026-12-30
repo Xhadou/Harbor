@@ -3,10 +3,12 @@ package app.harbor.phone.base
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.mutableStateMapOf
+import app.harbor.core.titles.PosterService
 import app.harbor.core.base.tr
 import app.harbor.phone.look.Says
 import app.harbor.phone.look.backdrop
 import app.harbor.phone.look.isMovie
+import app.harbor.phone.pages.title.quietly
 import app.harbor.phone.pages.trailers.TrailerPlayer
 import app.harbor.tv.AppModel
 import app.harbor.tv.Meta
@@ -14,6 +16,8 @@ import app.harbor.tv.Stremio
 import app.harbor.tv.Trailers
 import app.harbor.tv.Video
 import app.harbor.tv.openingEpisode
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.coroutines.launch
 
 /** Cards and menus joined to the model, for the profile that is on. */
@@ -29,7 +33,7 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
     /** The id a title is saved and watched under, where its card has another: known already, and asked for. */
     var otherId: (String) -> String? = { null }
     var resolved: suspend (Meta) -> Meta = { it }
-    var saved: (Meta) -> Unit = {}
+    var saved: (title: Meta, on: Boolean) -> Unit = { _, _ -> }
     var marked: () -> Unit = {}
     var marks: (Meta) -> List<CollectionMark> = { emptyList() }
     var puts: (title: Meta, collection: String, on: Boolean) -> Unit = { _, _, _ -> }
@@ -50,13 +54,13 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
         val who = mine.profile.syncId
         mine.scope.launch {
             val request = if (title.isMovie) request(title, null) else {
-                val m = runCatching { Stremio.meta(mine.all.addons, title.type, title.id, title.name) }.getOrNull()
+                val m = quietly { mine.all.app.titleMeta(mine.all.addons, title.type, title.id, title.name) }
                 val episodes = m?.videos.orEmpty().filter { it.season > 0 }.sortedWith(compareBy(Video::season, Video::episode))
                 val seen = app.active?.let { app.vault.watchedMarks(it.syncId) }?.episodes.orEmpty().let { all -> names(title).flatMap { id -> all.filter { it.startsWith("$id|") }.map { it.removePrefix("$id|").replace('|', ':') } } }.toSet()
                 openingEpisode(episodes, seen, null, app.partWay(title), app.lastPlace(title.type, title.id, title.imdb_id ?: m?.imdb_id), System.currentTimeMillis())?.episode?.let { request(title, it) }
             }
             if (app.active?.syncId != who || way.covered) return@launch
-            if (request == null) way.open(title, null) else way.sources = request
+            if (request == null) way.open(title, null) else way.launch(request)
         }
     }
 
@@ -73,7 +77,8 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
 
     override fun save(title: Meta, on: Boolean) = named(title) { t ->
         app.setLibrary(t, on)
-        if (on) saved(title)
+        saved(title, on)
+        mine.trackers.saved(t, (names(t) + names(title)).distinct(), on)
         Says.say(if (on) tr("Added to watchlist") else tr("Removed from watchlist"), if (on) "bookmark.fill" else "bookmark")
     }
 
@@ -103,12 +108,21 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
     override fun trailers(title: Meta): List<String>? {
         if (playsTrailer == null) return emptyList()
         found[title.id]?.let { return it }
-        if (asked.add(title.id)) mine.scope.launch { found[title.id] = runCatching { Trailers.idsFor(title) }.getOrDefault(emptyList()) }
+        if (asked.add(title.id)) mine.scope.launch { found[title.id] = quietly { Trailers.idsFor(title) }.orEmpty() }
         return null
     }
     override fun playTrailer(title: Meta) { playsTrailer?.invoke(title) }
 
-    override fun poster(title: Meta): String? = pictures?.poster(title)
+    override fun poster(title: Meta): String? = pictures?.poster(title) ?: rated(title)
+
+    /** The profile's RPDB key, or its own poster service, draws the posters; the card keeps its own behind it. */
+    private fun rated(title: Meta): String? {
+        val settings = app.settingsNow
+        fun said(k: String) = (settings?.get(k) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
+        val language = (said("tmdbLanguage") ?: said("uiLanguage"))?.substringBefore('-')?.lowercase().orEmpty()
+        val service = PosterService.of(app.keyInUse("rpdbKey"), said("posterBaseUrl"), language) ?: return null
+        return service.poster(PosterService.Ids(title.id, !title.isMovie, title.imdb_id))
+    }
     /** Without a book of pictures the title's own backdrop is what there is, at once. */
     override fun portrait(title: Meta): HeroPicture? = pictures.let { if (it == null) HeroPicture(title.backdrop, tall = false) else it.portrait(title) }
     override fun known(title: Meta): HeroKnown? = pictures?.known(title)

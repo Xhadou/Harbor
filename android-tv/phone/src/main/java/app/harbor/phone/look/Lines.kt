@@ -33,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +68,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import app.harbor.core.base.tr
+import app.harbor.phone.base.lastingScope
 import kotlinx.coroutines.launch
 
 // The lines pages of settings are made of: groups of them, what each can be, and one thing to type.
@@ -183,11 +183,11 @@ fun <T> PickLine(title: String, picks: List<Pair<T, String>>, now: T, modifier: 
     }
 }
 
-/** A line whose deed takes a while; it can't be pressed again meanwhile. */
+/** A line whose deed takes a while; it can't be pressed again meanwhile, and goes on when the page is left. */
 @Composable
 fun WorkLine(title: String, text: String? = null, danger: Boolean = false, enabled: Boolean = true, go: suspend () -> Unit) {
     var busy by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+    val scope = lastingScope()
     Line(title, text, danger = danger, enabled = enabled, busy = busy) { busy = true; scope.launch { try { go() } finally { busy = false } } }
 }
 
@@ -262,7 +262,7 @@ class Ask(
 
 @Composable
 fun AskSheet(ask: Ask?, close: () -> Unit) = HarborSheet(ask, { if (ask?.busy != true) close() }, Detents.Fits) { a ->
-    val scope = rememberCoroutineScope()
+    val scope = lastingScope()
     val field = remember(a) { FocusRequester() }
     LaunchedEffect(a) { field.requestFocus() }
     fun send() { scope.launch { if (a.send()) close() } }

@@ -1,6 +1,9 @@
 package app.harbor.tv
 
 import android.content.SharedPreferences
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
@@ -96,8 +99,18 @@ class Vault(
         return VaultCrypto.unwrapWithPassword(f("kid") ?: return null, f("iv") ?: return null, f("ct") ?: return null, wrapKey, account)
     }
 
+    /** How much of each document was too large to send, since the start. */
+    internal var leftBehind by mutableStateOf<Map<String, Int>>(emptyMap())
+        private set
+    /** When the account last took something from here, since the start. */
+    internal var sentAt by mutableStateOf<Long?>(null)
+        private set
+
+    @Synchronized private fun leaves(key: String, dropped: Int) { leftBehind = if (dropped > 0) leftBehind + (key to dropped) else leftBehind - key }
+
     /** `doc` was taken by the service: it is what this device goes by until the next pull. */
     internal fun wrote(key: String, doc: JsonObject) {
+        sentAt = now()
         docs = docs + (key to doc)
         prefs.edit().putString(DOCS, JsonObject(docs).toString()).apply()
     }
@@ -106,6 +119,8 @@ class Vault(
         val account = harbor.accountId ?: return null
         return prefs.getString(keyName(account), null)?.let { runCatching { VaultCrypto.fromBase64(it) }.getOrNull() }?.takeIf { it.size == 32 }
     }
+
+    internal val keysHere: JsonElement? get() = docs[KEYS]
 
     private fun accountKid(): String? = docs[KEYS]?.let { (it as? JsonObject)?.get("kid")?.jsonPrimitive?.contentOrNull }
 
@@ -134,6 +149,8 @@ class Vault(
         e.apply()
         docs = emptyMap()
         pending = null
+        leftBehind = emptyMap()
+        sentAt = null
     }
 
     // ------------------------------------------------------------ opening
@@ -165,11 +182,14 @@ class Vault(
      * A finished film leaves Continue Watching as a removal, as it does on the Mac.
      * False when this TV can't seal for the account (vault locked); a failure to send throws a [HarborException].
      */
-    suspend fun recordWatching(syncId: String, cw: JsonObject, resumeKey: String, resume: JsonObject, finishedMovie: Boolean): Boolean {
+    suspend fun recordWatching(syncId: String, cw: JsonObject, resumeKey: String, resume: JsonObject, finishedMovie: Boolean, again: Boolean = false): Boolean {
         val id = cw["id"]?.jsonPrimitive?.contentOrNull ?: return false
         val t = cw["t"]?.jsonPrimitive?.longOrNull ?: System.currentTimeMillis()
-        return editSealed(syncId, "sealed.watching") { next ->
+        return editSealedIf(syncId, "sealed.watching") { next ->
+            // Hours may have gone by, and another device may have it further on or off the list.
+            if (again && (keyedSince(next["cw"], id) ?: 0) > t) return@editSealedIf false
             editWatching(next, id, cw, resumeKey, resume, finishedMovie, t)
+            true
         }
     }
 
@@ -222,6 +242,12 @@ class Vault(
         return editSealed(syncId, "sealed.watching") { next -> editDismissed(next, ids, videoId, t) }
     }
 
+    /** Takes a title, by all its ids, out of the profile's own history: every place in it goes. */
+    suspend fun recordCleared(syncId: String, ids: Collection<String>): Boolean {
+        val t = System.currentTimeMillis()
+        return editSealedIf(syncId, "sealed.watching") { next -> editCleared(next, ids, t) }
+    }
+
     /**
      * Puts titles in or out of the profile's share of a library it shares with others
      * (profile-library.ts `recordLibraryOwnership`): one `{ on, t }` per id in the sealed
@@ -266,7 +292,8 @@ class Vault(
             // The oldest history goes next if it still does not fit; what is refused outright is not sent in vain.
             // As on the Mac, what is left out here is only left out of the cloud copy: no removal
             // record is written for it, which would delete the entry on every other device.
-            val fit = fitForSend(JsonObject(next), System.currentTimeMillis(), budget) { bytes(seal(it)) } ?: throw tooLarge()
+            val fit = fitForSend(JsonObject(next), System.currentTimeMillis(), budget) { bytes(seal(it)) } ?: run { leaves(key, 1); throw tooLarge() }
+            leaves(key, fit.dropped)
             if (fit.dropped > 0) android.util.Log.w("HarborTV", "$key over its size limit: ${fit.dropped} oldest entries left out")
             val doc = seal(fit.payload)
             current = sync.push(key, rev, doc) ?: run { wrote(key, doc); return true }
@@ -438,7 +465,8 @@ class Vault(
         repeat(4) {
             val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
             val next = change(current?.get("value") as? JsonObject ?: seed())
-            if (next.toString().toByteArray().size > SyncLimits.limit(key)) throw tooLarge()
+            if (next.toString().toByteArray().size > SyncLimits.limit(key)) { leaves(key, 1); throw tooLarge() }
+            leaves(key, 0)
             current = sync.push(key, rev, next) ?: run { wrote(key, next); return true }
         }
         throw keptRefusing()

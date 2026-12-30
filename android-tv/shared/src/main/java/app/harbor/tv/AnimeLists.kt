@@ -29,9 +29,9 @@ import java.util.concurrent.ConcurrentHashMap
  * MyAnimeList's token. Anime is matched by its Kitsu id.
  */
 
-/** The anime playing, as the lists know it: a Kitsu entry and the episode within it. */
+/** The anime playing, as the lists know it: a Kitsu entry and the episode within it. `mal`, `aniList`: the lists' own numbers, where they are known already (`kitsu` may be 0 then). */
 @Serializable
-data class AnimeTarget(val kitsu: Long, val episode: Int) {
+data class AnimeTarget(val kitsu: Long, val episode: Int, val mal: Long? = null, val aniList: Long? = null) {
     companion object {
         /** From the video's id: `kitsu:42:8` is episode 8, `kitsu:42` (a film) episode 1. Anything else isn't matched. */
         fun of(videoId: String): AnimeTarget? {
@@ -171,10 +171,10 @@ class AnimeLists(private val prefs: SharedPreferences, private val trackers: Tra
      */
     suspend fun push(profile: String, t: Tracker, target: AnimeTarget, ready: Boolean, countRewatches: Boolean) {
         if (!t.anime) return
-        val flight = "$profile|${t.name}|${target.kitsu}|${target.episode}|$ready"
+        val flight = "$profile|${t.name}|$target|$ready"
         if (!inflight.add(flight)) return
         try {
-            val (mal, anilist) = ids(target.kitsu)
+            val (mal, anilist) = if (target.mal != null || target.aniList != null) target.mal to target.aniList else ids(target.kitsu)
             val media = (if (t == Tracker.Mal) mal else anilist)
             if (media == null) { android.util.Log.i("HarborTV", "${t.label}: no entry for this anime"); return }
             if (t == Tracker.Mal) pushMal(profile, media, target, ready, countRewatches)
@@ -351,7 +351,8 @@ class AnimeLists(private val prefs: SharedPreferences, private val trackers: Tra
         return (mal to anilist).also { if (mal != null || anilist != null) ids[kitsu] = it }
     }
 
-    private fun finishKey(profile: String, t: Tracker, target: AnimeTarget) = "$profile|${t.name}|kitsu:${target.kitsu}"
+    private fun finishKey(profile: String, t: Tracker, target: AnimeTarget) =
+        "$profile|${t.name}|" + if (target.kitsu > 0) "kitsu:${target.kitsu}" else "${t.key}:${if (t == Tracker.Mal) target.mal else target.aniList}"
 
     private fun finishedAt(key: String): Int? = finishedNow[key] ?: stored()[key]
 

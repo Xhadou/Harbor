@@ -27,6 +27,7 @@ class EpisodesModelTest {
         id = "tt1", type = "series", name = "Show",
         videos = (1..2).flatMap { s -> (1..2).map { Video(id = "tt1:$s:$it", season = s, episode = it, released = "2020-0$s-0${it}T00:00:00.000Z") } },
     )
+    private var listed = show
     private val memory = object : LocalStore, TitleStore {
         val all = HashMap<String, String>()
         override fun string(key: String) = all[key]
@@ -75,7 +76,7 @@ class EpisodesModelTest {
 
     private suspend fun TestScope.title(seen: Set<String> = emptySet()): TitleModel {
         val source = object : TitleSource {
-            override suspend fun meta(m: Meta) = show
+            override suspend fun meta(m: Meta) = listed
             override suspend fun place(m: Meta): LibItem? = null
             override suspend fun watched(m: Meta, place: LibItem?) = seen to false
         }
@@ -147,5 +148,15 @@ class EpisodesModelTest {
         runCurrent()
         assertEquals(4, t.state.value.watched.size)
         assertFalse(list.state.value.unsaved)
+    }
+
+    @Test fun `a search finds an episode once, though the addon lists it twice or gives no ids`() = runTest {
+        listed = show.copy(videos = show.videos + show.videos[0] + listOf(1, 2).map { Video(id = "", season = 3, episode = it) })
+        val list = EpisodesModel(backgroundScope, title(), desk, choices = Choices(null)).also { it.open() }
+        runCurrent()
+        list.search("s1e1")
+        assertEquals(listOf("tt1:1:1"), list.ids())
+        list.search("s")
+        assertEquals(list.ids().distinct(), list.ids())
     }
 }

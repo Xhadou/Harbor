@@ -108,10 +108,13 @@ class ReleaseMonth(year: Int, month: Int, releases: List<Release>, mondayFirst: 
     }
 }
 
-/** The day a release falls on here, and its moment where the time of day is known (calendar-time.ts). */
-fun BrowseClock.release(text: String?): Pair<String, Long?>? {
+/**
+ * The day a release falls on here, and its moment where the time of day is known (calendar-time.ts).
+ * `days`: whoever wrote it puts a day down as midnight in Greenwich, which is the same day everywhere.
+ */
+fun BrowseClock.release(text: String?, days: Boolean = false): Pair<String, Long?>? {
     val t = text?.takeIf { it.isNotBlank() } ?: return null
-    if ('T' in t) isoInstant(t)?.let { return wall(it).date to it }
+    if ('T' in t && !(days && "T00:00:00" in t)) isoInstant(t)?.let { return wall(it).date to it }
     val date = t.take(10)
     return if (isDay(date)) date to null else null
 }
@@ -317,7 +320,7 @@ class ReleaseCalendar(
     private suspend fun cinemetaShow(imdb: String): Show? {
         val m = whole("series", imdb) ?: return null
         val episodes = m["videos"].jList().mapNotNull { v ->
-            val whenOut = clock.release(v.jAt("released").jFull() ?: v.jAt("firstAired").jFull()) ?: return@mapNotNull null
+            val whenOut = clock.release(v.jAt("released").jFull() ?: v.jAt("firstAired").jFull(), days = true) ?: return@mapNotNull null
             val n = v.jAt("episode").jInt() ?: v.jAt("number").jInt() ?: return@mapNotNull null
             if (!near(whenOut.first)) return@mapNotNull null
             Show.Episode(SeasonNumber(v.jAt("season").jInt() ?: 0, n), v.jAt("name").jFull() ?: v.jAt("title").jFull(), whenOut.first, whenOut.second, v.jAt("thumbnail").jFull(), v.jAt("overview").jFull())

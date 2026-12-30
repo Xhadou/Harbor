@@ -1,0 +1,394 @@
+package app.harbor.phone
+
+import app.harbor.core.picker.Addon
+import app.harbor.core.picker.HTTPClient
+import app.harbor.core.picker.HTTPRequest
+import app.harbor.core.picker.HTTPResponse
+import app.harbor.core.picker.PickDebrid
+import app.harbor.core.picker.SourceTable
+import app.harbor.core.picker.TableSource
+import app.harbor.core.picker.Unreachable
+import app.harbor.core.streams.AddonStream
+import app.harbor.core.streams.DebridSlug
+import app.harbor.core.streams.ParsedStream
+import app.harbor.core.streams.ScoredStream
+import app.harbor.core.streams.SourceSort
+import app.harbor.core.streams.StreamParser
+import app.harbor.core.streams.Tier
+import app.harbor.phone.base.AutoPick
+import app.harbor.phone.base.SourcesRequest
+import app.harbor.phone.base.Way
+import app.harbor.phone.player.OpenFailure
+import app.harbor.phone.player.PlaybackRequest
+import app.harbor.phone.pages.search.LinkDesk
+import app.harbor.phone.sources.PastedLinks
+import app.harbor.phone.sources.SourceCenter
+import app.harbor.phone.sources.SourceDesk
+import app.harbor.phone.sources.SourceFinder
+import app.harbor.phone.sources.SourceHost
+import app.harbor.phone.sources.SourceOpener
+import app.harbor.phone.sources.SourceOrder
+import app.harbor.phone.sources.SourceSaves
+import app.harbor.phone.sources.SourceSeason
+import app.harbor.phone.sources.SourceWords
+import app.harbor.core.downloads.DownloadItem
+import app.harbor.core.downloads.DownloadSource
+import app.harbor.tv.Meta
+import app.harbor.tv.Video
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The iPhone's SourcesTests, and what the phone's own opener does with a source. */
+class SourcesTest {
+    private fun source(words: String, addon: String = "Ember", torrent: Boolean = false, held: Boolean = false): ScoredStream {
+        val s = AddonStream(
+            addon.lowercase(), addon, name = words, title = words, addonUrl = "https://${addon.lowercase()}.example",
+            infoHash = if (torrent) "a".repeat(40) else null, url = if (torrent) null else "https://example.com/${words.hashCode()}.mkv",
+        )
+        val p = StreamParser.parse(s)
+        return ScoredStream(if (held) p.copy(cached = p.cached + (DebridSlug.tb to true)) else p, 0.0, emptyList(), Tier.rough)
+    }
+    private fun rows(s: List<ScoredStream>): List<TableSource> = SourceTable.readList(s, isEpisode = false, isAnime = false)
+    private val torbox = PickDebrid(DebridSlug.tb, "TorBox", true)
+
+    // A row's words
+
+    @Test fun aRowSaysQualityPictureAndSoundSizeAndOrigin() {
+        val w = SourceWords.of(rows(listOf(source("Film.2024.2160p.REMUX.DV.Atmos 18.4 GB", torrent = true, held = true)))[0], listOf(torbox))
+        assertEquals("4K", w.quality)
+        assertTrue(w.picture, w.picture.startsWith("Dolby Vision · ") && "Atmos" in w.picture)
+        assertEquals("18.4 GB · Remux · TorBox", w.origin)
+    }
+
+    @Test fun aRowThatSaysNothingIsStillARow() {
+        val w = SourceWords.of(rows(listOf(source("Something")))[0], emptyList())
+        assertEquals(SourceWords("Unknown quality", "", "Ember"), w)
+    }
+
+    @Test fun whatAServiceHasToFetchFirstSaysSo() {
+        val w = SourceWords.of(rows(listOf(source("Film 1080p WEB-DL 4.1 GB", torrent = true)))[0], listOf(torbox))
+        assertEquals("4.1 GB · WEB-DL · Ember · Not cached yet", w.origin)
+    }
+
+    // The order
+
+    @Test fun theBestMatchIsOnTopOfTheRest() {
+        val all = listOf(source("A 720p"), source("B 1080p"), source("C 2160p"))
+        val list = rows(all)
+        val now = SourceOrder.bestFirst(list, all[2], SourceSort.default)
+        assertEquals(listOf(all[2], all[0], all[1]), now.rows.map { it.source })
+        assertEquals(list[2].id, now.best)
+    }
+
+    @Test fun anOrderSomebodyChoseIsLeftAlone() {
+        val all = listOf(source("A 720p"), source("C 2160p"))
+        val list = rows(all)
+        val now = SourceOrder.bestFirst(list, all[1], SourceSort.sizeDesc)
+        assertEquals(list, now.rows)
+        assertNull(now.best)
+        assertEquals(list, SourceOrder.bestFirst(list, null, SourceSort.default).rows)
+    }
+
+    @Test fun aFilterKeepsWhatFitsAndLetsGoOfTheBestThatDoesNot() {
+        val all = listOf(source("A 720p"), source("B 1080p"), source("C 2160p"))
+        val list = rows(all)
+        val fits = SourceTable.listed(list, mapOf(SourceTable.Dim.resolution to "1080p"), SourceSort.default, null, ranked = true, rank = emptyMap())
+        assertEquals(listOf(all[1]), fits.map { it.source })
+        assertNull(SourceOrder.bestFirst(fits, all[2], SourceSort.default).best)
+        assertEquals(listOf("4K", "1080p", "720p"), SourceTable.menus(list, emptyMap()).first { it.key == SourceTable.Dim.resolution }.options.map { it.value })
+    }
+
+    // A search
+
+    private val film = SourcesRequest(Meta(id = "local:1", type = "movie", name = "Film"), "local:1")
+    private val looking = film.copy(auto = AutoPick(best = true))
+
+    private class Host(override val addons: List<Addon>, override var settings: JsonObject? = null, override val kid: Boolean = false) : SourceHost() {
+        override val profile = "me"
+        val played = mutableListOf<PlaybackRequest>()
+        override fun play(r: PlaybackRequest) { played += r }
+        override fun change(field: String, value: JsonElement) { settings = JsonObject(settings.orEmpty() + (field to value)) }
+        override suspend fun search(type: String, words: String) = if (type == "movie") listOf(Meta(id = "tt1", type = "movie", name = "Dune", releaseInfo = "2021")) else emptyList()
+    }
+
+    private class Web(private val answer: suspend (String) -> String?) : HTTPClient {
+        val sent = mutableListOf<String>()
+        override suspend fun send(request: HTTPRequest): HTTPResponse {
+            sent += request.url
+            return HTTPResponse(200, answer(request.url.substringAfter("https://").substringBefore('.')) ?: throw Unreachable())
+        }
+    }
+
+    private fun CoroutineScope.center(addons: Map<String, String?>, gate: CompletableDeferred<Unit>? = null, settings: JsonObject? = null): Pair<SourceCenter, Web> {
+        val web = Web { name -> if (name == "slow") gate?.await(); addons[name]?.let { """{"streams":[$it]}""" } }
+        val host = Host(addons.keys.sorted().map { Addon("https://$it.example", it, listOf(Addon.Resource("stream", null, null)), it) }, settings)
+        return SourceCenter(host, this, web) to web
+    }
+
+    /** It opens in a browser, so it can't start by itself. */
+    private fun page(n: Int) = """{"name":"Film 1080p","title":"Film 2024 1080p WEB-DL","externalUrl":"https://example.com/$n"}"""
+    private fun file(n: Int, words: String = "1080p") = """{"name":"Film $words","title":"Film 2024 $words WEB-DL","url":"https://example.com/$n.mkv"}"""
+
+    /** The profile's own order is by addon, as on the Mac. */
+    private val byQuality = JsonObject(mapOf("streamSort" to JsonPrimitive("quality")))
+
+    private suspend fun until(so: () -> Boolean) = withTimeout(20_000) { while (!so()) delay(10) }
+    private fun run(block: suspend CoroutineScope.() -> Unit) = runBlocking { block(); coroutineContext.cancelChildren() }
+
+    @Test fun nothingToPickByItselfOpensTheList() = run {
+        for ((found, count) in listOf(page(1) to 1, "" to 0)) {
+            val (c, web) = center(mapOf("fast" to found))
+            val f = SourceFinder(looking, c)
+            assertEquals(SourceFinder.Stage.Looking, f.stage)
+            var played = false
+            f.search { _, _ -> played = true }
+            assertEquals(SourceFinder.Stage.List, f.stage)
+            assertFalse(played)
+            assertEquals(count, f.rows.size)
+            assertTrue(web.sent.any { "/stream/" in it })
+        }
+    }
+
+    @Test fun theBestStartsByItselfWithTheOthersBehindIt() = run {
+        val (c, _) = center(mapOf("fast" to file(1) + "," + file(2, "2160p")), settings = byQuality)
+        val f = SourceFinder(looking, c)
+        var said: Pair<ScoredStream, List<ScoredStream>>? = null
+        f.search { pick, others -> said = pick to others }
+        assertEquals("https://example.com/2.mkv", said?.first?.stream?.url)
+        assertEquals(1, said?.second?.size)
+        assertEquals(SourceFinder.Stage.Looking, f.stage)
+    }
+
+    @Test fun aSearchThatGivesUpShowsTheListWhileTheRestStillComes() = run {
+        val gate = CompletableDeferred<Unit>()
+        val (c, _) = center(mapOf("fast" to page(1), "slow" to page(2)), gate)
+        val f = SourceFinder(looking, c)
+        val search = launch { f.search() }
+        until { f.desk.pending == listOf("slow") }
+        assertEquals(SourceFinder.Stage.Looking, f.stage)
+        f.leaveToViewer()
+        until { f.stage == SourceFinder.Stage.List }
+        assertFalse(f.desk.done)
+        gate.complete(Unit)
+        search.join()
+        assertEquals(SourceFinder.Stage.List, f.stage)
+        assertEquals(2, f.rows.size)
+    }
+
+    /** "No sources found" is said once everybody has answered, not before and not while they are asked anew. */
+    @Test fun thereAreNoneOnlyOnceAllHaveAnswered() = run {
+        val gate = CompletableDeferred<Unit>()
+        val (c, _) = center(mapOf("fast" to "", "slow" to ""), gate)
+        val f = SourceFinder(film, c)
+        val search = launch { f.search() }
+        until { f.desk.pending == listOf("slow") }
+        assertTrue(f.stage == SourceFinder.Stage.List && f.rows.isEmpty() && !f.none)
+        gate.complete(Unit)
+        search.join()
+        assertTrue(f.none)
+        f.turn += 1
+        val again = launch(start = CoroutineStart.UNDISPATCHED) { f.search() }
+        assertFalse(f.none)
+        again.join()
+        assertTrue(f.none)
+    }
+
+    @Test fun anAddonThatDoesNotAnswerIsNamed() = run {
+        val (c, _) = center(mapOf("fast" to file(1), "gone" to null))
+        val f = SourceFinder(film, c)
+        f.search()
+        assertEquals(listOf("gone"), f.desk.failures.map { it.name })
+        assertEquals(1, f.rows.size)
+    }
+
+    @Test fun rowsAreHeldWhileSomebodyReadsFurtherDown() = run {
+        val gate = CompletableDeferred<Unit>()
+        val (c, _) = center(mapOf("fast" to file(1), "slow" to file(2, "2160p")), gate, byQuality)
+        val f = SourceFinder(film, c)
+        val search = launch { f.search() }
+        until { f.desk.found.raw == 1 }
+        f.take()
+        f.state.holding = true
+        gate.complete(Unit)
+        search.join()
+        assertEquals(listOf("https://example.com/1.mkv", "https://example.com/2.mkv"), f.rows.map { it.source.stream.url })
+        f.state.holding = false
+        f.change(asked = false)
+        assertEquals("https://example.com/2.mkv", f.rows[0].source.stream.url)
+        assertEquals(f.rows[0].id, f.best)
+    }
+
+    @Test fun anOrderIsUsedAtOnceAndKeptWithTheProfile() = run {
+        val (c, _) = center(mapOf("fast" to file(1)))
+        val f = SourceFinder(film, c)
+        f.search()
+        f.state.sort(SourceSort.sizeDesc)
+        assertEquals(SourceSort.sizeDesc, f.state.sort)
+        assertEquals(JsonPrimitive(SourceSort.sizeDesc.text), c.host.settings?.get("sourceSort"))
+        assertTrue(f.state.narrows)
+    }
+
+    @Test fun whoHasNobodyToAskIsLedToAddons() {
+        assertEquals(SourceFinder.Stage.Nobody, SourceFinder.ends(0, saved = false, findsNothing = true, mayAdd = true))
+        // A child can't add one, and what is saved plays without.
+        assertEquals(SourceFinder.Stage.List, SourceFinder.ends(0, saved = false, findsNothing = true, mayAdd = false))
+        assertEquals(SourceFinder.Stage.List, SourceFinder.ends(0, saved = true, findsNothing = true, mayAdd = true))
+    }
+
+    @Test fun aProfileWithoutAddonsAndAChildWithoutThem() = run {
+        for (kid in listOf(false, true)) {
+            val f = SourceFinder(film, SourceCenter(Host(emptyList(), kid = kid), this, Web { null }))
+            f.search()
+            assertEquals(if (kid) SourceFinder.Stage.List else SourceFinder.Stage.Nobody, f.stage)
+        }
+    }
+
+    // Playing
+
+    @Test fun playLooksForItselfOnlyWhereTheSettingsLetIt() = run {
+        for (quick in listOf(true, false)) {
+            val (c, _) = center(emptyMap(), settings = JsonObject(mapOf("instantPlay" to JsonPrimitive(quick))))
+            val way = Way()
+            c.launch(film, way)
+            assertEquals(if (quick) SourceFinder.Stage.Looking else SourceFinder.Stage.List, SourceFinder(way.sources!!, c).stage)
+        }
+    }
+
+    @Test fun aTorrentWithoutAServiceIsNotOpened() = run {
+        val (c, _) = center(emptyMap())
+        val f = SourceFinder(film, c)
+        assertFalse(f.allows(rows(listOf(source("Film 1080p", torrent = true)))[0]))
+        assertEquals("direct-torrent-disabled", f.trouble)
+        assertTrue(f.allows(rows(listOf(source("Film 1080p")))[0]))
+        assertNull(f.trouble)
+    }
+
+    private val four = Video(id = "tt9:2:4", title = "Four", season = 2, episode = 4)
+    private val show = Meta(id = "tt9", type = "series", name = "Show")
+
+    @Test fun theChosenSourceIsWhatIsPlayedFromWhereItWasLeft() = run {
+        val (c, _) = center(emptyMap())
+        val all = listOf(source("Show S02E04 1080p"), source("Show S02E04 2160p", addon = "Lantern"))
+        c.play(all[1], SourcesRequest(show, four.id, four, startMs = 90_000), null, all)
+        val now = (c.host as Host).played.single()
+        assertEquals("tt9" to "tt9:2:4", now.title.id to now.videoId)
+        assertEquals(all[1].parsed, now.source.raw)
+        assertEquals("Lantern", now.source.addon)
+        assertEquals(90_000L, now.startMs)
+        assertEquals(four, now.episode)
+        assertTrue(now.auto)
+        assertEquals(2, now.others.size)
+    }
+
+    @Test fun aLinkIsOpenedWithWhatItsServerWantsToBeTold() = run {
+        val (c, _) = center(emptyMap())
+        val asks = JsonObject(mapOf("request" to JsonObject(mapOf("Referer" to JsonPrimitive("https://a.example/"), "X-Bad" to JsonPrimitive("a\r\nb: c")))))
+        val s = StreamParser.parse(AddonStream("a", "A", url = "https://example.com/f.mkv", behaviorHints = AddonStream.BehaviorHints(proxyHeaders = asks)))
+        val r = c.request(s, film, null)
+        val now = SourceOpener(c).open(r.source, r, false)
+        assertEquals("https://example.com/f.mkv", now.url)
+        assertEquals(setOf("Referer", "User-Agent"), now.headers.keys)
+    }
+
+    @Test fun whatCanNotBeOpenedSaysWhy() = run {
+        val (c, _) = center(emptyMap())
+        suspend fun why(s: AddonStream): OpenFailure {
+            val r = c.request(StreamParser.parse(s), film, null)
+            return try { SourceOpener(c).open(r.source, r, false); throw AssertionError("opened") } catch (e: OpenFailure) { e }
+        }
+        assertTrue(why(AddonStream("a", "A", infoHash = "b".repeat(40))).wantsService)
+        assertEquals("This is a YouTube link, not a video file. Open it in a browser instead.", why(AddonStream("a", "A", ytId = "x")).words)
+        assertEquals("This addon isn't fully configured. Open its setup page and finish the wizard.", why(AddonStream("a", "A", url = "#")).words)
+        assertEquals("This stream has no playable source.", why(AddonStream("a", "A")).words)
+    }
+
+    @Test fun whatWasPassedOverOrBrokeIsRemembered() = run {
+        val (c, _) = center(emptyMap())
+        val s = source("Film 1080p")
+        val known = SourcesRequest(Meta(id = "tt5", type = "movie", name = "Film"), "tt5")
+        val r = c.request(s.parsed, known, null)
+        val o = SourceOpener(c)
+        o.broke(r)
+        assertTrue(c.failed.has(s.stream))
+        o.plays(r)
+        assertFalse(c.failed.has(s.stream))
+        assertTrue(c.playedSource(known) != null)
+        o.passedOver(r, "placeholder", clip = true)
+        assertTrue(c.dead.list.has(s.stream))
+        assertNull(c.playedSource(known))
+    }
+
+    @Test fun thePlayersListGrowsAndNamesNoAddress() = run {
+        val (c, _) = center(mapOf("fast" to file(1) + "," + page(3)))
+        val r = c.request(source("Film 720p").parsed, film, null)
+        val lists = mutableListOf<List<app.harbor.phone.player.FilmSource>>()
+        SourceOpener(c).sources(r).collect { lists += it }
+        assertEquals(1, lists.last().size)
+        assertEquals("fast", lists.last()[0].addon)
+        assertFalse("example.com" in lists.last()[0].title + lists.last()[0].detail)
+    }
+
+    // Pasted links
+
+    @Test fun aPastedVideoPlaysUnderItsFilesName() = run {
+        val (c, _) = center(emptyMap())
+        val l = PastedLinks(c)
+        l.typed("https://user:word@files.example/The%20Film.mkv?k=1")
+        l.play()
+        val now = (c.host as Host).played.single()
+        assertEquals("The Film.mkv", now.title.name)
+        assertFalse("word" in now.title.id + now.videoId + now.source.title + now.source.detail)
+    }
+
+    @Test fun aPastedTorrentIsNamedAndNeedsAService() = run {
+        val (c, _) = center(emptyMap())
+        val l = PastedLinks(c)
+        l.typed("magnet:?xt=urn:btih:${"c".repeat(40)}&dn=Dune.2021.1080p.WEB-DL")
+        until { l.match != null }
+        assertEquals("tt1", l.match?.title?.id)
+        l.play()
+        until { l.phase is LinkDesk.Phase.Failed }
+        assertEquals("Add a debrid provider in Settings first.", (l.phase as LinkDesk.Phase.Failed).words)
+        l.typed("dune")
+        assertNull(l.link)
+        assertNull(l.match)
+        assertEquals(LinkDesk.Phase.Idle, l.phase)
+    }
+
+    // What is saved
+
+    private fun kept(owner: String) = DownloadItem("d", "local:1", "movie", "Film", "local:1", DownloadSource(url = "https://example.com/old.mkv", addon = "a"), "/none", 0, owner = owner)
+
+    @Test fun aDownloadIsAskedForWithItsOwnersSourcesAlone() = run {
+        val (c, web) = center(mapOf("a" to file(1)))
+        val saves = SourceSaves { if (it == "me") c else null }
+        assertEquals(listOf("https://example.com/1.mkv"), saves.sources(kept("me")).map { it.url })
+        val asked = web.sent.size
+        assertTrue(runCatching { saves.sources(kept("another")) }.exceptionOrNull() is CancellationException)
+        assertEquals(asked, web.sent.size)
+    }
+
+    @Test fun anEpisodeOfASeasonIsSavedFromAFileThatCanBeHad() = run {
+        val one = Video(id = "local:9:1:1", season = 1, episode = 1)
+        val words = "Show S01E01 1080p WEB-DL"
+        val (c, _) = center(mapOf("a" to """{"name":"$words","title":"$words","externalUrl":"https://example.com/page"},{"name":"$words","title":"$words","url":"https://example.com/e1.mkv"}"""))
+        val season = SourceSeason(c, SourcesRequest(Meta(id = "local:9", type = "series", name = "Show"), one.id, one, download = true, season = listOf(one)))
+        assertEquals("https://example.com/e1.mkv", season.bestSource(one)?.parsed?.stream?.url)
+        assertFalse(season.hasServices())
+    }
+}

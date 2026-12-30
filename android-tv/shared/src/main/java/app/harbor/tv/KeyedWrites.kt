@@ -51,6 +51,12 @@ internal fun keyedWith(store: JsonElement?, key: String, t: Long, value: JsonEle
     return JsonObject(o.orEmpty() + mapOf("items" to JsonObject(items), "gone" to JsonObject(gone)))
 }
 
+/** When `key` was last written or removed in a keyed store; null where it never was. */
+internal fun keyedSince(store: JsonElement?, key: String): Long? {
+    val o = store as? JsonObject
+    return listOfNotNull(((o?.get("items") as? JsonObject)?.get(key) as? JsonObject)?.get("t").millis(), (o?.get("gone") as? JsonObject)?.get(key).millis()).maxOrNull()
+}
+
 /**
  * The payload with every store's removal records aged as the Mac ages them (pruneGone in
  * keyed-merge.ts): none older than 90 days at `now`, and the newest 5000 at most. Records
@@ -116,6 +122,24 @@ internal fun editDismissed(next: MutableMap<String, JsonElement>, ids: Collectio
     var store = next["dismissed"]
     for (id in ids) store = keyedWith(store, id, t, buildJsonObject { put("t", t); videoId?.let { put("v", it) } }, known = setOf("v"))
     next["dismissed"] = store ?: JsonObject(emptyMap())
+}
+
+/**
+ * A title taken out of the history: its card, and its place in the film or in every episode. One that another
+ * device wrote since stays. False where there was nothing of it.
+ */
+internal fun editCleared(next: MutableMap<String, JsonElement>, ids: Collection<String>, t: Long): Boolean {
+    var some = false
+    fun clear(store: String, key: String) {
+        if ((keyedSince(next[store], key) ?: 0) > t) return
+        next[store] = keyedWith(next[store], key, t, null)
+        some = true
+    }
+    for (id in ids) {
+        if (id in storeItems(JsonObject(next), "cw")) clear("cw", id)
+        for (key in storeItems(JsonObject(next), "resume").keys) if (key == id || key.startsWith("$id|")) clear("resume", key)
+    }
+    return some
 }
 
 /** Titles put in or out of the profile's share of a shared library: one `{ on, t }` per id. */

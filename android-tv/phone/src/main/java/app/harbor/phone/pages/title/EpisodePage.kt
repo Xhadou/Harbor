@@ -1,5 +1,6 @@
 package app.harbor.phone.pages.title
 
+import app.harbor.core.titles.episodeStill
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.medium
 import app.harbor.phone.look.semibold
@@ -77,7 +78,7 @@ fun EpisodePage(title: Meta, video: Video, meta: Meta?) {
     val tall = min(520.dp, width * 1.1f)
     val name = extra?.note?.name?.takeIf { it.isNotBlank() } ?: video.label
     val ahead = (ReleaseDates.days(video.released, desk.today()) ?: 0) > 0
-    val art = if (veiled) title.backdrop else extra?.note?.still ?: video.thumbnail ?: title.backdrop
+    val art = if (veiled) title.backdrop else episodeStill(extra?.note?.still ?: video.thumbnail, desk.flag("hdEpisodeImages")) ?: title.backdrop
 
     PageFrame(name, art = true, until = tall - 210.dp) {
         item("hero") {

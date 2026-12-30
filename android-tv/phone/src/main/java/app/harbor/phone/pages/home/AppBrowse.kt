@@ -21,7 +21,6 @@ import app.harbor.core.library.OtherIds
 import app.harbor.core.library.TitleCollection
 import app.harbor.core.library.Viewer
 import app.harbor.core.titles.releasedEpisodes
-import app.harbor.phone.base.AutoPick
 import app.harbor.phone.base.CollectionMark
 import app.harbor.phone.base.Feed
 import app.harbor.phone.base.Page
@@ -110,9 +109,19 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         return SeenTitles(marks.movies + marks.episodes.map { it.substringBefore('|') } + places.map { it._id }, places.map { it.name }.filterTo(HashSet()) { it.isNotBlank() })
     }
 
-    /** The model reads and opens the profile's marks each time it is asked; what it said holds until something changes. */
-    private val films by derivedStateOf { app.active; app.continueWatching; app.saved; app.addonNames; marked; app.settingsNow; HashMap<String, Boolean>() }
-    fun filmSeen(id: String): Boolean = here && films.getOrPut(id) { app.filmWatched(id) }
+    /** The model opens the profile's marks to answer: once for all films asked about together. What it said holds until something changes. */
+    private inner class Films {
+        private val said = HashMap<String, Boolean>()
+        private var asks: (String) -> Boolean = { false }
+        private var since = 0L
+        fun seen(id: String): Boolean = said.getOrPut(id) {
+            val now = System.nanoTime()
+            if (since == 0L || now - since > 2_000_000_000) { asks = app.filmsWatched(); since = now }
+            asks(id)
+        }
+    }
+    private val films by derivedStateOf { app.active; app.continueWatching; app.saved; app.addonNames; marked; app.settingsNow; Films() }
+    fun filmSeen(id: String): Boolean = here && films.seen(id)
     override fun watched(m: Meta): Boolean = m.isMovie && listOfNotNull(m.id, m.imdb_id, ids.of(m.id)).distinct().any(::filmSeen)
 
     override val held: Set<String> get() = listOf(Place.Movies, Place.Shows, Place.Anime).filter { !app.shown(it) }.mapNotNullTo(HashSet()) { it.lockKey }
@@ -147,7 +156,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
     }
 
     override fun going(feed: Feed?): List<PlayShown> = System.currentTimeMillis().let { now -> items(feed).map { ContinueCards.shown(it, app.continuePicture(it), now, episodes[it._id]) } }
-    override fun newEpisodes(): List<PlayShown> = if (here && !app.kid) app.newEpisodes.map(ContinueCards::shown) else emptyList()
+    override fun newEpisodes(): List<PlayShown> = if (here && !app.kid && app.settingOn("homeNewEpisodes", false)) app.newEpisodes.map(ContinueCards::shown) else emptyList()
 
     private fun item(p: PlayShown): LibItem? = if (here) app.continueWatching.firstOrNull { ContinueCards.source(it) == p.source } else null
     private fun episode(p: PlayShown): NewEpisode? = if (here) app.newEpisodes.firstOrNull { ContinueCards.source(it) == p.source } else null
@@ -159,17 +168,17 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
     private val deeds = object : ContinueCards.Deeds {
         override fun mayPlay(item: LibItem) = app.mayPlay(item)
 
-        private fun request(item: LibItem, auto: AutoPick? = null) =
-            SourcesRequest(ContinueCards.title(item), ContinueCards.videoId(item), ContinueCards.episode(item), ContinueCards.startMs(item, app.settingOn("resumePlayback", true)), auto)
+        private fun request(item: LibItem) =
+            SourcesRequest(ContinueCards.title(item), ContinueCards.videoId(item), ContinueCards.episode(item), ContinueCards.startMs(item, app.settingOn("resumePlayback", true)))
 
         /** What waits for its day opens its page. */
-        override fun resume(item: LibItem) { if (mayPlay(item)) way.sources = request(item, app.autoPick) else open(item) }
+        override fun resume(item: LibItem) { if (mayPlay(item)) way.launch(request(item)) else open(item) }
         override fun sources(item: LibItem) { way.sources = request(item) }
         override fun open(item: LibItem) = way.open(Page.Title(ContinueCards.title(item), ContinueCards.videoId(item).takeIf { it != item._id }), ContinueCards.source(item))
         override fun remove(item: LibItem) { if (here) app.removeFromContinue(item) }
 
         override fun play(e: NewEpisode) {
-            way.sources = SourcesRequest(ContinueCards.title(e), e.videoId, Video(id = e.videoId, title = e.title, season = e.season, episode = e.episode, thumbnail = e.still), auto = app.autoPick)
+            way.launch(SourcesRequest(ContinueCards.title(e), e.videoId, Video(id = e.videoId, title = e.title, season = e.season, episode = e.episode, thumbnail = e.still)))
         }
         override fun open(e: NewEpisode) = way.open(Page.Title(ContinueCards.title(e), e.videoId), ContinueCards.source(e))
         override fun dismiss(all: List<NewEpisode>) { if (here) all.toList().forEach(app::dismissNewEpisode) }
@@ -187,7 +196,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         cards.filmSeen = ::filmSeen
         cards.otherId = { ids.of(it) }
         cards.resolved = { ids.resolved(it) }
-        cards.saved = { taste.note(it, TasteBook.Kind.WATCHLIST) }
+        cards.saved = { t, on -> if (on) taste.note(t, TasteBook.Kind.WATCHLIST) }
         cards.marked = { marked++ }
         cards.marksShow = ::markShow
         cards.showSeen = { t -> askSeen(t); shows[t.id] == true }
@@ -197,7 +206,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 
     private fun names(t: Meta) = listOfNotNull(t.id, t.imdb_id, ids.of(t.id)).distinct()
 
-    private suspend fun whole(t: Meta): Meta = ids.resolved(t).let { Stremio.meta(mine.all.addons, it.type, it.id, it.name) }
+    private suspend fun whole(t: Meta): Meta = ids.resolved(t).let { app.titleMeta(mine.all.addons, it.type, it.id, it.name) }
 
     /** Goes on when another profile comes in meanwhile: it is written for this one, and only said while this one is on. */
     private fun markShow(t: Meta, on: Boolean) {
@@ -291,7 +300,3 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 
     private companion object { const val TMDB = "tmdbKey" }
 }
-
-/** What a press of Play may start without asking, as the profile's settings say; null: the list. */
-val AppModel.autoPick: AutoPick?
-    get() = AutoPick(last = settingOn("rememberLastStream", true), best = settingOn("instantPlay", true)).takeIf { it.last || it.best }

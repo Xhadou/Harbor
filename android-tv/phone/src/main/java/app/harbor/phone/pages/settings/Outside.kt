@@ -14,7 +14,8 @@ import app.harbor.tv.Tracker
 private fun Account(stop: AccountStop) {
     val nav = LocalSettingsNav.current
     val parts = LocalApp.current ?: return
-    AccountStopPage(parts, stop, AccountWay(nav::back, { s -> nav.push(Stop.Own { Account(s) }) }, { nav.go(emptyList()) }))
+    val here = LocalStop.current
+    AccountStopPage(parts, stop, AccountWay({ nav.back(here) }, { s -> nav.push(Stop.Own { Account(s) }) }, { nav.go(emptyList()) }))
 }
 
 @Composable internal fun ProfilesPage() = Account(AccountStop.Profiles)

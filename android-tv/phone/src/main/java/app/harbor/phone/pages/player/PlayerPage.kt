@@ -150,7 +150,7 @@ private fun Stage(film: FilmModel) {
 @Composable
 private fun SecondLanguage(film: FilmModel, desk: SubtitleDesk, bars: Boolean) {
     val top by animateDpAsState(if (bars) 56.dp else 0.dp, move(QUICK), label = "second")
-    Box(Modifier.fillMaxSize().padding(top = top)) { SecondLine(desk, film.position / 1_000.0) }
+    Box(Modifier.fillMaxSize().padding(top = top)) { SecondLine(desk, film.position / 1_000.0, film.settings) }
 }
 
 private class SkipSign(val side: TapSkips.Side, val seconds: Long)

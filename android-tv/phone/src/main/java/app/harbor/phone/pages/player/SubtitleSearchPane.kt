@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
@@ -47,6 +46,7 @@ import app.harbor.core.subtitles.SubLang
 import app.harbor.core.subtitles.SubtitleDesk
 import app.harbor.core.subtitles.SubtitleFinder
 import app.harbor.core.subtitles.SubtitleSearch
+import app.harbor.phone.look.LazyColumn
 import coil.compose.AsyncImage
 import java.util.Locale
 

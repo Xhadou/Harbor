@@ -39,6 +39,12 @@ class HttpError(val code: Int) : IllegalStateException("HTTP $code")
 /** Nobody asked has details for the title; anything else means that somebody couldn't be reached. */
 class NoDetails : IllegalStateException("no details")
 
+/** An answer's words; one longer than `most` counts as none, and no more than that is read of it. */
+internal fun okhttp3.ResponseBody.text(most: Long?): String {
+    if (most != null && source().request(most + 1)) throw java.io.IOException("too long")
+    return string()
+}
+
 object Net {
     /** What everything asks with. Another one only where a build for trying things out puts its own services in. */
     @Volatile var client: OkHttpClient = OkHttpClient.Builder()
@@ -46,10 +52,11 @@ object Net {
         .readTimeout(25, TimeUnit.SECONDS)
         .build()
 
-    suspend fun get(url: String): String = withContext(Dispatchers.IO) {
+    /** `most`: the most bytes taken of an answer, for an address anybody may have typed. A longer one counts as none. */
+    suspend fun get(url: String, most: Long? = null): String = withContext(Dispatchers.IO) {
         client.newCall(Request.Builder().url(url).build()).execute().use {
             if (!it.isSuccessful) throw HttpError(it.code)
-            it.body!!.string()
+            it.body!!.text(most)
         }
     }
 
@@ -148,6 +155,8 @@ data class Meta(
     val cast: List<String> = emptyList(),
     /** The day it came or comes out ("2026-12-30" or a full instant), where its list says. */
     val released: String? = null,
+    /** The video a title without a list of them is played as (behaviorHints.defaultVideoId). */
+    val defaultVideo: String? = null,
 )
 
 /** A TMDB collection: a saga's films, oldest first. */
@@ -488,6 +497,9 @@ internal fun addonBase(transportUrl: String): String {
     return front + url.drop(path.length)
 }
 
+/** Far more than any addon says at once, and far less than would fill the memory. */
+private const val ADDON_MOST = 32L * 1024 * 1024
+
 /** One of the paths of the addon at `base`, before its query. */
 internal fun addonUrl(base: String, path: String): String {
     val front = base.substringBefore('?')
@@ -691,6 +703,26 @@ object Stremio {
     suspend fun clearProgress(authKey: String, id: String) =
         editState(authKey, id, "", "", null, create = false) { mapOf("timeOffset" to JsonPrimitive(0)) }
 
+    /** Forgets what was watched of a title, and leaves it in the library or out of it as it was (stremio-history.ts). */
+    suspend fun clearHistory(authKey: String, id: String) {
+        val item = call("datastoreGet", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("ids", JsonArray(listOf(JsonPrimitive(id))))
+            put("all", false)
+        }).jsonArray.firstOrNull()?.jsonObject ?: return
+        val state = item["state"] as? JsonObject ?: return
+        val none = listOf("timeOffset", "timeWatched", "overallTimeWatched", "flaggedWatched", "timesWatched").associateWith { JsonPrimitive(0) }
+        val cleared = JsonObject(state - setOf("lastWatched", "video_id", "season", "episode") + none + mapOf("watched" to JsonPrimitive("")))
+        call("datastorePut", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("changes", JsonArray(listOf(JsonObject(item + mapOf(
+                "state" to cleared, "manualWatched" to JsonPrimitive(false), "_mtime" to JsonPrimitive(java.time.Instant.now().toString()),
+            )))))
+        })
+    }
+
     /**
      * A film watched or not (markMovieWatchedStremio). Marked watched, its place is forgotten
      * too: a card built from saved progress alone would otherwise stay on Continue Watching.
@@ -805,32 +837,45 @@ object Stremio {
     }
 
     suspend fun catalog(base: String, type: String, id: String): List<Meta> = withContext(Dispatchers.Default) {
-        (Parser.parseToJsonElement(Net.get(addonUrl(base, "catalog/$type/$id.json"))).jsonObject["metas"] as? JsonArray).orEmpty().mapNotNull(::metaOf)
+        (Parser.parseToJsonElement(Net.get(addonUrl(base, "catalog/$type/$id.json"), ADDON_MOST)).jsonObject["metas"] as? JsonArray).orEmpty().mapNotNull(::metaOf)
             .map { if (it.type.isEmpty()) it.copy(type = type) else it }
     }
 
     /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. Throws [NoDetails] when all answered and none has it. */
     // A long series' page is hundreds of episodes: never decoded on the thread that draws.
-    suspend fun meta(addons: List<Addon>, type: String, id: String, name: String): Meta = withContext(Dispatchers.Default) {
-        // A Kitsu id with no anime addon installed still has its page: anime-kitsu serves it.
-        val bases = addons.filter { it.serves("meta", type, id) }.map { it.base } +
-            listOfNotNull(Anime.KITSU_META.takeIf { id.startsWith("kitsu:") }) + CINEMETA
+    suspend fun meta(addons: List<Addon>, type: String, id: String, name: String, strict: Boolean = false, cinemeta: Boolean? = null): Meta = withContext(Dispatchers.Default) {
+        val bases = metaBases(addons, type, id, strict, cinemeta)
         var unreached: Throwable? = null
         for (base in bases) {
             try {
                 // Some addons answer an empty page for a title they don't know: the next one may.
-                val m = metaOf(Parser.parseToJsonElement(Net.get(addonUrl(base, "meta/$type/$id.json"))).jsonObject["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
+                val m = metaOf(Parser.parseToJsonElement(Net.get(addonUrl(base, "meta/$type/$id.json"), ADDON_MOST)).jsonObject["meta"])?.takeIf { it.id.isNotEmpty() || it.name.isNotEmpty() }
                     ?: throw NoDetails()
                 return@withContext m.copy(id = m.id.ifEmpty { id }, type = m.type.ifEmpty { type })
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { if (!saysNo(e)) unreached = e }
         }
         // Library ids like tmdb:movie:123 that no addon serves: find the same title in Cinemeta by name.
-        if (id.startsWith("tmdb:") && name.isNotBlank()) {
+        if (!strict && id.startsWith("tmdb:") && name.isNotBlank()) {
             val q = java.net.URLEncoder.encode(name, "UTF-8").replace("+", "%20")
             val hit = runCatching { catalog(CINEMETA, type, "top/search=$q") }.getOrElse { if (!saysNo(it)) unreached = it; emptyList() }.firstOrNull { it.name.equals(name, ignoreCase = true) }
             if (hit != null) return@withContext meta(emptyList(), type, hit.id, "")
         }
         throw unreached ?: NoDetails()
+    }
+
+    /**
+     * Who is asked about a title, in order. [strict] is only what is installed. [cinemeta] is where the
+     * profile wants that one asked (`cinemetaEnabled`): ahead of the others, or after them all.
+     */
+    internal fun metaBases(addons: List<Addon>, type: String, id: String, strict: Boolean = false, cinemeta: Boolean? = null): List<String> {
+        val installed = addons.filter { it.serves("meta", type, id) }.map { it.base }
+        if (cinemeta != null && !strict && id.startsWith("tt")) {
+            val others = installed.filter { it != CINEMETA }
+            return if (cinemeta) listOf(CINEMETA) + others else others + CINEMETA
+        }
+        if (strict) return installed
+        // A Kitsu id with no anime addon installed still has its page: anime-kitsu serves it.
+        return installed + listOfNotNull(Anime.KITSU_META.takeIf { id.startsWith("kitsu:") }) + CINEMETA
     }
 
     /** An answer that the title isn't there, rather than none. */
@@ -842,7 +887,7 @@ object Stremio {
         addons.filter { it.serves("stream", type, id) }.map { addon ->
             async {
                 runCatching {
-                    Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "stream/$type/$id.json")))
+                    Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "stream/$type/$id.json"), ADDON_MOST))
                         .jsonObject["streams"]!!.jsonArray.mapNotNull { it as? JsonObject }.map { o ->
                             Stream(
                                 name = (o.text("name") ?: addon.name).replace("\n", " "),
@@ -864,7 +909,7 @@ object Stremio {
         addons.filter { it.serves("subtitles", type, id) }.map { addon ->
             async {
                 runCatching {
-                    subtitlesIn(Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "subtitles/$type/$id.json"))).jsonObject["subtitles"], addon.name)
+                    subtitlesIn(Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "subtitles/$type/$id.json"), ADDON_MOST)).jsonObject["subtitles"], addon.name)
                 }.onFailure { android.util.Log.w("HarborTV", "subtitles from ${addon.name}: $it") }.getOrDefault(emptyList())
             }
         }.awaitAll().flatten().distinctBy { it.url }

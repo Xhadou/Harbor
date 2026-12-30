@@ -243,7 +243,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun unlockSettings() { unlockedFor = active?.syncId }
 
     /** Whether the sidebar offers the place. */
-    fun shown(p: Place): Boolean = !(locked && p.lockKey in active?.lockedTabs.orEmpty())
+    fun shown(p: Place): Boolean = !holds(p.lockKey)
+
+    /** A locked tab by the Mac's name for it; the calendar is one too, without a place of its own. */
+    fun holds(lockKey: String?): Boolean = locked && lockKey in active?.lockedTabs.orEmpty()
 
     /** Opens a rail place; Movies, Shows and Discover fetch their rows once. */
     fun go(p: Place) {
@@ -590,7 +593,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** The profile's addons as the phone's pages show them: in order, on or off, on this device alone. */
     val addonDesk: AddonDesk by lazy {
-        AddonDesk(prefs, { active?.syncId }, ::addonShelf, { phoneSettings.showAdultAddons.value }, { url -> AddonManager.descriptor(url, withContext(Dispatchers.IO) { Parser.parseToJsonElement(Net.get(url)) } as kotlinx.serialization.json.JsonObject) }) { shelf, account ->
+        AddonDesk(prefs, { active?.syncId }, ::addonShelf, { phoneSettings.showAdultAddons.value }, { url -> AddonManager.descriptor(url, withContext(Dispatchers.IO) { Parser.parseToJsonElement(Net.get(url, most = 5_000_000)) } as kotlinx.serialization.json.JsonObject) }) { shelf, account ->
             addonShelf()?.takeIf { it.id == shelf && account != null }?.let { useAddons(it, account.orEmpty()) }
         }
     }
@@ -685,11 +688,31 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     fun refreshRoster() {
         rosterLoading = true
-        viewModelScope.launch {
-            runCatching { pullAccount() }
-                .onFailure { android.util.Log.w("HarborTV", "roster failed: $it") }
+        viewModelScope.launch { readAccount() }
+    }
+
+    /** False when it couldn't be reached. */
+    private suspend fun readAccount(): Boolean {
+        rosterLoading = true
+        return try {
+            pullAccount()
+            true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("HarborTV", "roster failed: $e")
+            false
+        } finally {
             rosterLoading = false
         }
+    }
+
+    /** What the account hasn't got of this device's changes, and sending it by hand. */
+    val accountSync by lazy {
+        AccountSync(
+            vault, waiting = { profilePins.waiting(profiles).size + waitingPlaces().size },
+            send = { profilePins.send(profiles) and sendPlaces() }, pull = ::readAccount,
+        )
     }
 
     /** Profiles, what other profiles may do, and a Harbor account made here (SettingsAccount.kt). */
@@ -697,6 +720,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     fun signInHarbor(username: String, password: String) {
         if (busy) return
+        if (username.isBlank() || password.isEmpty()) { error = tr("Enter your username and password."); return }
         busy = true
         error = null
         viewModelScope.launch {
@@ -760,6 +784,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         forgetProfiles(harbor.removed(docs))
         // Signed out from another device that was on the account first.
         if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
+        else accountSync.reached()
     }
 
     /**
@@ -776,6 +801,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             }
         } else harbor.signOut()
         vault.forget()
+        accountSync.forget()
         vaultStatus = vault.status()
         owner.leave(erase)
         authKey = null
@@ -2352,6 +2378,14 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** A synced setting of the profile in use (the Mac's field name). */
     fun setting(field: String): kotlinx.serialization.json.JsonElement? = macSettings()?.get(field)
 
+    /** [Stremio.meta] as the profile's metadata settings have it (`addonOnlyMetadata`, `cinemetaEnabled`). */
+    suspend fun titleMeta(addons: List<Addon>, type: String, id: String, name: String): Meta =
+        Stremio.meta(addons, type, id, name, settingOn("addonOnlyMetadata", false), settingOn("cinemetaEnabled", true))
+
+    /** The same for what Home asks by itself, in the installed addons' own order. */
+    private suspend fun detailsOf(type: String, id: String, name: String): Meta =
+        Stremio.meta(addons, type, id, name, settingOn("addonOnlyMetadata", false), false.takeUnless { settingOn("cinemetaEnabled", true) })
+
     fun settingOn(field: String, default: Boolean): Boolean =
         (setting(field) as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: default
 
@@ -2538,6 +2572,16 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** Places the vault doesn't hold yet, by profile and title. */
     private val unsent = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, LibItem>()
 
+    /** The write of each of them, for when its own tries are over: sent again, it gives way to a newer place. */
+    private val unsentWrites = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, suspend (again: Boolean) -> Boolean>()
+
+    private fun waitingPlaces() = unsent.keys.filter { (who, _) -> profiles.any { it.syncId == who } }
+
+    private suspend fun sendPlaces(): Boolean {
+        for (k in waitingPlaces()) unsentWrites[k]?.invoke(true)
+        return waitingPlaces().isEmpty()
+    }
+
     private val vaultWrites = kotlinx.coroutines.sync.Mutex()
 
     /** Counts saves asked for; a retry gives way once a newer one exists, since that carries the newer position. */
@@ -2581,23 +2625,25 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (watched && active == profile && meta?.id == p.id) {
             if (series) watchedEpisodes = watchedEpisodes + "$season:$episode" else movieWatched = true
         }
+        val write: suspend (Boolean) -> Boolean = { again ->
+            vaultWrites.withLock {
+                var settled = true
+                val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie, again) }
+                    .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
+                android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
+                if (settled && watched && !alreadyWatched(profile, p.id, season, episode)) {
+                    val sent = runCatching { vault.recordWatched(profile.syncId, p.id, season, episode) }
+                        .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
+                    android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
+                }
+                if (ok) unsent.remove(profile.syncId to p.id, place)
+                settled
+            }
+        }
+        unsentWrites[profile.syncId to p.id] = write
         // Only a network failure is tried again; a locked vault or a refusal would only fail again.
         GlobalScope.launch {
-            val kept = retrying(seq) {
-                vaultWrites.withLock {
-                    var settled = true
-                    val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie) }
-                        .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
-                    android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
-                    if (settled && watched && !alreadyWatched(profile, p.id, season, episode)) {
-                        val sent = runCatching { vault.recordWatched(profile.syncId, p.id, season, episode) }
-                            .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
-                        android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
-                    }
-                    if (ok) unsent.remove(profile.syncId to p.id, place)
-                    settled
-                }
-            }
+            val kept = retrying(seq) { write(false) }
             if (kept) followContinue()
         }
     }
@@ -2912,7 +2958,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (publicMeta.session(owner) != null && caughtUp.add(owner)) GlobalScope.launch { publicMeta.catchUp(owner) }
     }
 
-    private val showPages = ShowPages(viewModelScope) { Stremio.meta(addons, "series", it._id, it.name) }
+    private val showPages = ShowPages(viewModelScope) { detailsOf("series", it._id, it.name) }
 
     // A show taken off the row between two episodes has no place that could be forgotten, in Stremio
     // or anywhere: this TV remembers it, until the show is played again.
@@ -2957,7 +3003,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     private suspend fun artOf(type: String, id: String, name: String): Art? {
         tmdbKey()?.let { key -> runCatching { Tmdb.imdbId(key, id) }.getOrNull()?.let { return Art(it, null, null) } }
-        val m = runCatching { Stremio.meta(addons, type, id, name) }.getOrNull() ?: return null
+        val m = runCatching { detailsOf(type, id, name) }.getOrNull() ?: return null
         val tt = m.imdb_id?.takeIf { it.startsWith("tt") } ?: m.id.substringBefore(':').takeIf { it.startsWith("tt") }
         return Art(tt, m.background, m.logo).takeIf { tt != null || m.background != null }
     }
@@ -2985,11 +3031,17 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     var menu by mutableStateOf<OpenMenu?>(null)
 
     /** Whether a film counts as watched for this profile: its own mark, else Stremio's (as [refreshWatched]). */
-    fun filmWatched(id: String): Boolean {
-        if (active?.let { id in vault.watchedMarks(it.syncId).movies } == true) return true
-        if (pastPoint(lastPlace("movie", id)?.state, watchedPoint(id))) return true
-        if (privateWatching) return false
-        return library.firstOrNull { it._id == id }?.state?.let { it.flaggedWatched > 0 || it.timesWatched > 0 } ?: false
+    fun filmWatched(id: String): Boolean = filmsWatched()(id)
+
+    /** [filmWatched] for many films, with the profile's marks and places opened once for all of them. */
+    fun filmsWatched(): (String) -> Boolean {
+        val me = active?.syncId
+        val marks by lazy { me?.let { vault.watchedMarks(it).movies }.orEmpty() }
+        val places by lazy { me?.let(vault::privatePlaces).orEmpty() }
+        return { id ->
+            id in marks || pastPoint((libraryItem("movie", id) ?: findItem(places, "movie", listOf(id)))?.state, watchedPoint(id)) ||
+                !privateWatching && library.firstOrNull { it._id == id }?.state?.let { it.flaggedWatched > 0 || it.timesWatched > 0 } ?: false
+        }
     }
 
     /**
@@ -3006,6 +3058,52 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     suspend fun leaveContinue(by: TvProfile, ids: Set<String>): Boolean {
         if (active?.syncId != by.syncId) return false
         return continueWatching.filter { it._id in ids }.map(::leaving).map { it() }.all { it }
+    }
+
+    /** Whether the active profile's history is kept in Stremio; otherwise it is its own record. */
+    val hasStremioLogin: Boolean get() = active != null && !privateWatching
+
+    /**
+     * Takes a title out of the active profile's history, with every place in it: from Stremio where the history is
+     * kept there, from the account and from Continue Watching. `ids`: the others it is known by. False where it
+     * couldn't be. On the main thread.
+     */
+    suspend fun forgetHistory(title: Meta, ids: List<String>): Boolean {
+        val profile = active ?: return false
+        val key = activeKey.takeIf { hasStremioLogin }
+        val every = idForms((listOf(title.id) + ids + listOfNotNull(title.imdb_id, metaFor(title.id)?.imdb_id)).distinct())
+        fun same(i: LibItem) = i._id in every && (i.type == "movie") == (title.type == "movie")
+        val cards = continueWatching.filter(::same)
+        val rules = ContinueRules.of(macSettings(), apart = settingOn("cwPerProfile", false))
+        // One still being saved would put the place back.
+        val saving = every.map { profile.syncId to it }.mapNotNull { k -> unsent.remove(k)?.let { Triple(k, it, unsentWrites.remove(k)) } }
+        if (saving.isNotEmpty()) saveSeq++
+        var done = false
+        holdingContinue(profile.syncId) {
+            done = try {
+                // It may be there under its other number too.
+                if (key != null) for (id in listOf(title.id) + library.filter { it._id != title.id && same(it) && it.state != null }.map { it._id })
+                    changingLibrary { Stremio.clearHistory(key, id) }
+                // Places in anime and in episodes are on the account whichever way the history is kept.
+                val sealed = try {
+                    vaultWrites.withLock { vault.recordCleared(profile.syncId, every) }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { false }
+                sealed || key != null
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("HarborTV", "history not cleared: ${e.javaClass.simpleName}")
+                false
+            }
+            if (!done) {
+                for ((k, place, write) in saving) if (unsent.putIfAbsent(k, place) == null && write != null) unsentWrites[k] = write
+                return@holdingContinue
+            }
+            cards.forEach { forgetAtTrackers(profile, it, rules) }
+            if (active?.syncId == profile.syncId) continueWatching = continueWatching.filterNot(::same)
+            if (key != null && activeKey == key) readLibrary()
+        }
+        return done
     }
 
     private fun leaving(item: LibItem): suspend () -> Boolean {
@@ -3106,7 +3204,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                     if (cloud) {
                         changingLibrary {
                             if (episodes.isEmpty()) Stremio.setMovieWatched(key!!, id, m.name, m.poster, on)
-                            else Stremio.setEpisodesWatched(key!!, id, m.name, m.poster, m.videos.ifEmpty { Stremio.meta(addons, m.type, id, m.name).videos }, episodes, on)
+                            else Stremio.setEpisodesWatched(key!!, id, m.name, m.poster, m.videos.ifEmpty { detailsOf(m.type, id, m.name).videos }, episodes, on)
                         }
                         took = true
                         if (activeKey == key) readLibrary()

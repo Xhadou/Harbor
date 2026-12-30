@@ -14,6 +14,8 @@ import app.harbor.phone.look.semibold
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -69,15 +71,18 @@ import app.harbor.phone.look.Type
 import app.harbor.phone.look.backdrop
 import app.harbor.phone.look.logoArt
 import app.harbor.phone.look.press
+import app.harbor.phone.base.rememberReminderMenu
 import app.harbor.phone.pages.BarAct
 import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.library.LocalLibraryDesk
 import app.harbor.tv.Meta
 import kotlinx.coroutines.delay
 
 @Composable
 fun TitlePage(title: Meta, resume: String?) {
     val desk = LocalTitles.current
+    val remind = LocalLibraryDesk.current?.let { rememberReminderMenu(it.reminders) }
     val way = LocalWay.current
     val cards = LocalCardDesk.current
     val scope = rememberCoroutineScope()
@@ -113,12 +118,16 @@ fun TitlePage(title: Meta, resume: String?) {
         end = {
             if (!desk.kid && !failed && model != null) BarGroup {
                 BarAct("square.and.arrow.up", tr("Share")) { cards.share(shown) }
-                MenuButton({ moreItems(state, model, episodes, desk, cards, way, scope) }, tr("More"), Modifier.size(50.dp, 48.dp)) { Symbol("ellipsis", size = 23.dp) }
+                MenuButton({ moreItems(state, model, episodes, desk, cards, way, scope, remind) }, tr("More"), Modifier.size(50.dp, 48.dp)) { Symbol("ellipsis", size = 23.dp) }
             }
         },
     ) {
         if (state.refused) {
-            item("refused") { Nothing("eye.slash", tr("Couldn't load this title."), Modifier.padding(top = 120.dp)) }
+            item("refused") {
+                // Its age couldn't be asked: worth another try.
+                if (state.failed) Nothing("wifi.exclamationmark", tr("Couldn't load this title."), Modifier.padding(top = 120.dp), action = tr("Try again")) { model?.start() }
+                else Nothing("eye.slash", tr("Couldn't load this title."), Modifier.padding(top = 120.dp))
+            }
             return@PageFrame
         }
         item("top") {
@@ -246,9 +255,10 @@ internal fun StoryPart(words: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ScoreLine(scores: List<TitleScore>) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(18.dp)) {
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(18.dp), Arrangement.spacedBy(6.dp)) {
         scores.forEachIndexed { i, s ->
             val name = shown(s.source)
             Row(Modifier.clearAndSetSemantics { contentDescription = "$name ${s.text}" }, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {

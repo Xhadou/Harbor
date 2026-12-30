@@ -46,6 +46,7 @@ class Window(private val activity: ComponentActivity, private val film: FilmMode
         activity.addOnUserLeaveHintListener(leaves)
         activity.addOnPictureInPictureModeChangedListener(mode)
         activity.lifecycle.addObserver(this)
+        film.window = this
         tell()
     }
 
@@ -53,6 +54,7 @@ class Window(private val activity: ComponentActivity, private val film: FilmMode
         activity.removeOnUserLeaveHintListener(leaves)
         activity.removeOnPictureInPictureModeChangedListener(mode)
         activity.lifecycle.removeObserver(this)
+        if (film.window === this) film.window = null
         if (has(activity) && Build.VERSION.SDK_INT >= 31) runCatching { activity.setPictureInPictureParams(PictureInPictureParams.Builder().setAutoEnterEnabled(false).build()) }
     }
 

@@ -3,7 +3,6 @@ package app.harbor.phone.pages.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -166,6 +165,7 @@ internal fun HomeRowsPage() {
 internal fun KeyPage(row: KeyRow) {
     val app = LocalApp.current?.app ?: return
     val nav = LocalSettingsNav.current
+    val here = LocalStop.current
     val me = app.active ?: return
     val main = app.profiles.firstOrNull { it.isPrimary }
     nav.turn
@@ -179,7 +179,7 @@ internal fun KeyPage(row: KeyRow) {
     val help = KeyHelp.of(row.field)
     fun save() { if (ready) { sent = typed; app.setKey(row.field, typed) } }
     // Kept, the page is left.
-    LaunchedEffect(sent, state.value) { if (sent != null && state.value == sent) { sent = null; nav.back() } }
+    LaunchedEffect(sent, state.value) { if (sent != null && state.value == sent) { sent = null; nav.back(here) } }
 
     SetPage(tr(row.label), end = { if (state.own) WordButton(tr("common.save"), strong = true, enabled = ready) { save() } }) {
         if (main != null && !me.isPrimary) SetGroup {

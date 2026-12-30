@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.phone.base.FingerDoor
 import app.harbor.phone.base.PhoneParts
+import app.harbor.phone.base.lastingScope
 import app.harbor.phone.look.Ask
 import app.harbor.phone.look.AskSheet
 import app.harbor.phone.look.Face
@@ -57,7 +57,6 @@ import app.harbor.tv.setKid
 import app.harbor.tv.setKidAge
 import app.harbor.tv.setProfileColour
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -72,10 +71,9 @@ private val AppModel.primary: TvProfile? get() = profiles.firstOrNull { it.isPri
 @Composable
 fun ProfilesPage(parts: PhoneParts, way: AccountWay) {
     val app = parts.app
-    val scope = rememberCoroutineScope()
+    val scope = lastingScope()
     var adds by remember { mutableStateOf(false) }
-    // What was turned here and is on its way; the account's own where nothing is.
-    var turned by remember { mutableStateOf<SecondaryPrivileges?>(null) }
+    val turned = remember { Turned() }
     LinesPage(tr("Profiles"), way.back) {
         Lines(foot = if (app.isMain) null else tr("Only the primary profile can edit other profiles.")) {
             for (p in app.profiles) key(p.syncId) {
@@ -91,13 +89,9 @@ fun ProfilesPage(parts: PhoneParts, way: AccountWay) {
         }
         if (app.accountEdits.allows(Capability.AddProfiles)) Lines { Line(tr("Add profile"), start = { Symbol("plus") }) { adds = true } }
         if (app.accountEdits.allows(Capability.Permissions) && app.profiles.size > 1) {
-            val now = turned ?: app.accountEdits.privileges()
+            val now = app.accountEdits.privileges()
             @Composable
-            fun grant(field: String, label: String) = SwitchLine(label, now[field]) { on ->
-                val before = app.accountEdits.privileges()
-                turned = now.with(field, on)
-                scope.launch { turned = kept(now.with(field, on), before) { app.keep(it) } }
-            }
+            fun grant(field: String, label: String) = SwitchLine(label, turned[field] ?: now[field]) { on -> scope.launch { turned.turn(field, on) { app.allow(field, on) } } }
             Lines(
                 head = tr("Privileges for secondary profiles"),
                 about = tr("By default, secondary profiles can only customize their own profile and preferences. You can grant secondary profiles permission to perform administrative actions below."),
@@ -111,18 +105,25 @@ fun ProfilesPage(parts: PhoneParts, way: AccountWay) {
     NewProfileSheet(parts, adds, { adds = false }) { adds = false }
 }
 
-/** `next` where it could be written, else what was there `before`, and that it couldn't. */
-internal suspend fun <T> kept(next: T, before: T, write: suspend (T) -> Boolean): T {
-    val ok = try { write(next) } catch (e: CancellationException) { throw e } catch (e: Exception) { false }
-    if (!ok) unsaid(null)
-    return if (ok) next else before
+/** Switches turned here whose change is still on its way: they stand as they were turned, and as the account has them once it is through or isn't. */
+class Turned {
+    private var on by mutableStateOf(emptyMap<String, Boolean>())
+    operator fun get(what: String): Boolean? = on[what]
+
+    suspend fun turn(what: String, to: Boolean, write: suspend () -> Boolean) {
+        on = on + (what to to)
+        val ok = try { write() } catch (e: CancellationException) { throw e } catch (e: Exception) { false }
+        if (!ok) unsaid(null)
+        // Turned again meanwhile, that one's answer is still to come.
+        if (on[what] == to) on = on - what
+    }
 }
 
 /** What the others may do, into the primary's settings: only what stands there counts on every device. */
-private suspend fun AppModel.keep(p: SecondaryPrivileges): Boolean {
-    val main = primary ?: return false
+private suspend fun AppModel.allow(what: String, on: Boolean): Boolean = inTurn {
+    val main = primary ?: return@inTurn false
     val stored = profileSettings.read(main.syncId)?.get(SecondaryPrivileges.SETTING) as? JsonObject
-    return profileSettings.write(main.syncId, mapOf(SecondaryPrivileges.SETTING to p.toJson(stored)))
+    profileSettings.write(main.syncId, mapOf(SecondaryPrivileges.SETTING to accountEdits.privileges().with(what, on).toJson(stored)))
 }
 
 /** What the PIN's page is up for. */
@@ -132,13 +133,13 @@ private enum class PinDeed { Set, Remove, Delete, Finger }
 @Composable
 fun ProfilePage(parts: PhoneParts, id: String, way: AccountWay) {
     val app = parts.app
-    val scope = rememberCoroutineScope()
+    val scope = lastingScope()
     var ask by remember { mutableStateOf<Ask?>(null) }
     var deed by remember { mutableStateOf<PinDeed?>(null) }
     // Gone at once when it is deleted, before the page itself is; and nobody's but its own or the primary's.
     val p = app.profiles.firstOrNull { it.syncId == id }?.takeIf { app.isMain || id == app.active?.syncId } ?: return LinesPage("", way.back) { }
     fun change(edit: (JsonObject, Long) -> JsonObject?) { scope.launch { app.edit(edit) } }
-    fun act(go: suspend ProfileActions.() -> Boolean) { scope.launch { if (!app.profileActions.working && !app.profileActions.go()) unsaid(app.profileActions.note) } }
+    fun act(go: suspend ProfileActions.(TvProfile) -> Boolean) { scope.launch { app.act(id, go) } }
 
     LinesPage(p.name, way.back) {
         // Its look
@@ -148,9 +149,12 @@ fun ProfilePage(parts: PhoneParts, id: String, way: AccountWay) {
                 ask = Ask(tr("Display name"), null, tr("Display name"), start = p.name) { typed -> if (app.edit { v, now -> renameProfile(v, id, typed, now) }) null else tr("Couldn't save the change. Try again.") }
             }
             ColourRow(p.color) { hex -> if (!hex.equals(p.color, ignoreCase = true)) change { v, now -> recoloured(v, p, hex, now) } }
+            if (id == app.active?.syncId) for ((t, words) in PICTURED) if (app.trackerSession(t) != null && !app.wears(t)) key(t) {
+                WorkLine(words()) { app.wear(id, t, true, parts.telling.calls) }
+            }
         }
         if (!p.isPrimary && !p.kid) Lines(foot = if (p.settingsLinked) tr("One set of preferences everyone on this Harbor uses.") else tr("This profile keeps its own preferences, separate from everyone else.")) {
-            PickLine(tr("Settings for this profile"), listOf(true to tr("Shared"), false to tr("Independent")), p.settingsLinked) { on -> act { linkSettings(p, on) } }
+            PickLine(tr("Settings for this profile"), listOf(true to tr("Shared"), false to tr("Independent")), p.settingsLinked) { on -> act { it.settingsLinked == on || linkSettings(it, on) } }
         }
         // What the primary decides
         if (app.isMain && !p.isPrimary) {
@@ -166,7 +170,7 @@ fun ProfilePage(parts: PhoneParts, id: String, way: AccountWay) {
         }
         Security(parts, p) { deed = it }
         if (!p.kid) Lines(head = tr("Locked tabs"), foot = if (app.profilePins.hasAny(p)) tr("Typing the PIN for Settings opens them until the profile is switched.") else tr("Locks only activate once a PIN is set.")) {
-            for ((tab, name) in PHONE_TABS) SwitchLine(tr(name), tab in p.lockedTabs) { on -> act { lockTabs(p, if (on) p.lockedTabs + tab else p.lockedTabs - tab) } }
+            for ((tab, name) in PHONE_TABS) SwitchLine(tr(name), tab in p.lockedTabs) { on -> act { lockTabs(it, if (on) it.lockedTabs + tab else it.lockedTabs - tab) } }
         }
         // Its end
         if (app.isMain && p.isPrimary) Lines(head = tr("profile.primary"), foot = tr("It manages profiles and can't be deleted. Hand primary to another profile to delete this one.")) {
@@ -251,17 +255,17 @@ private fun PinPage(parts: PhoneParts, p: TvProfile, deed: PinDeed, close: () ->
 
 internal fun askToDelete(name: String, go: suspend () -> Unit) = Says.ask(Question(tr("Delete this profile?"), name, tr("Delete"), danger = true, go = go))
 
-private suspend fun AppModel.takeOut(p: TvProfile): Boolean {
+private suspend fun AppModel.takeOut(p: TvProfile): Boolean = inTurn {
     var gone = false
     accountEdits.note = null
     accountEdits.remove(p) { gone = true }
     accountEdits.settled()
     if (!gone) unsaid(accountEdits.note)
-    return gone
+    gone
 }
 
 /** The page is the new primary's to use from then on. */
-private fun crown(app: AppModel, p: TvProfile, top: () -> Unit) = askToCrown { if (app.profileActions.makePrimary(p)) top() else unsaid(app.profileActions.note) }
+private fun crown(app: AppModel, p: TvProfile, top: () -> Unit) = askToCrown { if (app.act(p.syncId) { makePrimary(it) }) top() }
 
 internal fun askToCrown(go: suspend () -> Unit) =
     Says.ask(Question(tr("Make this the primary profile"), tr("The primary manages profiles and can't be deleted. Transfer it here to delete the old one."), tr("Set as primary"), go = go))
@@ -273,7 +277,7 @@ fun ProfilePicturePage(parts: PhoneParts, id: String, back: () -> Unit) {
     val app = parts.app
     val p = app.profiles.firstOrNull { it.syncId == id } ?: return LinesPage(tr("Choose an avatar"), back) { }
     // The change outlasts the page, which goes at once.
-    PicturePage(p.kid, p.color, p.avatar, app.pictures.file(id) != null, back) { pick -> parts.scope.launch { if (!app.profileActions.wear(p, pick)) unsaid(app.profileActions.note) } }
+    PicturePage(p.kid, p.color, p.avatar, app.pictures.file(id) != null, back) { pick -> parts.scope.launch { app.wear(id, pick) } }
 }
 
 /** What the primary has, brought into a profile that stands on its own. */
@@ -288,10 +292,8 @@ fun BringPage(parts: PhoneParts, id: String, back: () -> Unit) {
         Lines(foot = tr("Copied once. Afterwards this profile keeps its own copy.")) { BringRows(bring, source) { bring = it } }
         Lines {
             WorkLine(tr("Import"), enabled = !bring.isEmpty && source != null) {
-                val to = app.profiles.firstOrNull { it.syncId == id } ?: return@WorkLine back()
-                // Not cut off half way when the page is left.
-                val ok = parts.scope.async { app.profileActions.bring(bring, from, to) }.await()
-                if (ok) { Says.say(tr("Imported"), "checkmark"); back() } else unsaid(app.profileActions.note)
+                val brings = bring
+                if (app.act(id) { bring(brings, from, it) }) { Says.say(tr("Imported"), "checkmark"); back() }
             }
         }
     }

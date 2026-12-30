@@ -9,6 +9,8 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Format
+import androidx.media3.common.audio.ChannelMixingAudioProcessor
+import androidx.media3.common.audio.ChannelMixingMatrix
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.ResolvingDataSource
@@ -20,15 +22,13 @@ import androidx.media3.exoplayer.ForwardingRenderer
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.RendererConfiguration
 import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.SampleStream
 import androidx.media3.exoplayer.text.TextOutput
-import androidx.media3.extractor.DefaultExtractorsFactory
 import io.github.peerless2012.ass.media.AssHandler
-import io.github.peerless2012.ass.media.kt.withAssMkvSupport
-import io.github.peerless2012.ass.media.parser.AssSubtitleParserFactory
 import io.github.peerless2012.ass.media.render.AssRenderer
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
@@ -46,7 +46,7 @@ class Shift(private val most: Long) {
  * It outlives the page and is used again for the next source and the next episode.
  */
 @OptIn(UnstableApi::class)
-class FilmPlayer(context: Context, val styled: Styled = Styled(context)) {
+class FilmPlayer(context: Context, val styled: Styled = Styled(context), downmix: Boolean = false) {
     val subtitles = Shift(60_000)
     val sound = Shift(60_000)
     val session: Int = (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).generateAudioSessionId()
@@ -69,10 +69,8 @@ class FilmPlayer(context: Context, val styled: Styled = Styled(context)) {
             val more = headers
             if (more.isEmpty() || spec.uri in foreign) spec else spec.withAdditionalHeaders(more)
         }
-        val parsers = AssSubtitleParserFactory(styled.handler)
-        val files = DefaultExtractorsFactory().withAssMkvSupport(parsers, styled.handler)
-        exo = ExoPlayer.Builder(context, FilmRenderers(context, styled.handler, subtitles, sound))
-            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, told), files).setSubtitleParserFactory(parsers))
+        exo = ExoPlayer.Builder(context, FilmRenderers(context, styled.handler, subtitles, sound, downmix))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, told), styled.files).setSubtitleParserFactory(styled.beside))
             .setLoadControl(load)
             // Calls and headphones are FilmEars': what it was doing before decides what follows.
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), false)
@@ -93,7 +91,9 @@ class FilmPlayer(context: Context, val styled: Styled = Styled(context)) {
 
 /** Media3's renderers with FFmpeg after the phone's decoders, libass's clock, and both kinds of [Shift]. */
 @OptIn(UnstableApi::class)
-class FilmRenderers(context: Context, private val ass: AssHandler, private val text: Shift, private val sound: Shift) : DefaultRenderersFactory(context) {
+class FilmRenderers(
+    context: Context, private val ass: AssHandler, private val text: Shift, private val sound: Shift, private val downmix: Boolean = false,
+) : DefaultRenderersFactory(context) {
     init {
         // ON, not PREFER: the phone's own decoder, or a receiver on the other end, still comes first.
         setExtensionRendererMode(EXTENSION_RENDERER_MODE_ON)
@@ -108,7 +108,34 @@ class FilmRenderers(context: Context, private val ass: AssHandler, private val t
     }
 
     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): AudioSink? =
-        super.buildAudioSink(context, enableFloatOutput, enableAudioOutputPlaybackParams)?.let { ShiftedSound(it, sound) }
+        (if (downmix) stereo() else super.buildAudioSink(context, enableFloatOutput, enableAudioOutputPlaybackParams))?.let { ShiftedSound(it, sound) }
+
+    /** Decoded on the phone, never handed on whole to a receiver, so that every channel can be mixed into two. */
+    private fun stereo(): AudioSink {
+        val mix = ChannelMixingAudioProcessor()
+        for (channels in 1..8) mix.putChannelMixingMatrix(ChannelMixingMatrix(channels, 2, twoOf(channels)))
+        return DefaultAudioSink.Builder().setAudioProcessors(arrayOf(mix)).build()
+    }
+}
+
+/**
+ * How much of each of [channels] (front left, right, centre, bass, then the surrounds) goes into the left and the right
+ * of two, row by channel. The bass channel is left out; a row never adds up to more than the whole, so nothing clips.
+ */
+internal fun twoOf(channels: Int): FloatArray {
+    val half = 0.7071f
+    val (l, r) = when (channels) {
+        1 -> listOf(1f) to listOf(1f)
+        2 -> listOf(1f, 0f) to listOf(0f, 1f)
+        3 -> listOf(1f, 0f, half) to listOf(0f, 1f, half)
+        4 -> listOf(1f, 0f, half, 0f) to listOf(0f, 1f, 0f, half)
+        5 -> listOf(1f, 0f, half, half, 0f) to listOf(0f, 1f, half, 0f, half)
+        6 -> listOf(1f, 0f, half, 0f, half, 0f) to listOf(0f, 1f, half, 0f, 0f, half)
+        7 -> listOf(1f, 0f, half, 0f, half, 0f, half) to listOf(0f, 1f, half, 0f, 0f, half, half)
+        else -> listOf(1f, 0f, half, 0f, half, 0f, half, 0f) to listOf(0f, 1f, half, 0f, 0f, half, 0f, half)
+    }
+    val most = maxOf(l.sum(), r.sum()).coerceAtLeast(1f)
+    return FloatArray(channels * 2) { i -> (if (i % 2 == 0) l else r)[i / 2] / most }
 }
 
 /** Runs a renderer on the film's clock moved by [by]. */

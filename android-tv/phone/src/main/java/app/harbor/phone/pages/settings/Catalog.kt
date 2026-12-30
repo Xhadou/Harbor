@@ -30,7 +30,14 @@ sealed interface Stop {
     data object Credits : Stop
     data class Licence(val file: String) : Stop
     /** Another part's own page inside one of the above. */
-    class Own(val content: @androidx.compose.runtime.Composable () -> Unit) : Stop
+    class Own(val content: @androidx.compose.runtime.Composable () -> Unit) : Stop {
+        private val id = made++
+        override val key get() = "Own $id"
+        private companion object { var made = 0 }
+    }
+
+    /** What its scroll and fields are kept under: while one page slides out for another of its kind, both are there. */
+    val key: String get() = toString()
 }
 
 /** What the catalogue asks of the app. */
@@ -473,7 +480,6 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
         ), trKey("Library")),
         Section(listOf(toggle(s.feedLocaleBias, trKey("Favour titles from where you are"))), trKey("Discover"), shown = hasTmdb),
         Section(listOf(
-            menu(s.posterQuality, trKey("Picture quality"), options = listOf("balanced" to trKey("Balanced"), "high" to trKey("High"), "max" to trKey("Maximum"))),
             Row("showAdultAddons", trKey("Show adult addons"), Control.Adult),
         )),
     ))

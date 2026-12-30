@@ -194,4 +194,16 @@ class TitleMarksTest {
         assertFalse(model.keepWatched(a, show, listOf(1 to 1, 1 to 2), true))
         assertTrue(model.watchedOf(show).first.isEmpty())
     }
+
+    /** A person's page asks about a hundred at once. */
+    @Test fun aHundredFilmsAreAskedAboutWithOneOpeningOfTheMarks() = runBlocking {
+        for (n in listOf(1, 50)) assertTrue(model.keepWatched(a, Meta(id = "tt$n", type = "movie", name = "Film"), emptyList(), true))
+        delay(100)
+        prefs.reads.clear()
+        val seen = model.filmsWatched()
+        assertEquals(listOf("tt1", "tt50"), (1..100).map { "tt$it" }.filter(seen))
+        // Marks and places are opened with the key, which is read twice for each.
+        assertTrue("${prefs.reads["vaultKey.acct"]}", prefs.reads.getOrDefault("vaultKey.acct", 0) <= 4)
+        assertTrue(model.filmWatched("tt50"))
+    }
 }

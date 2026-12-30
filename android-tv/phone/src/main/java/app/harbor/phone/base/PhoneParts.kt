@@ -1,12 +1,15 @@
 package app.harbor.phone.base
 
 import android.content.Context
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.base.folder
 import app.harbor.core.base.tr
 import app.harbor.core.data.BundledFiles
@@ -15,9 +18,13 @@ import app.harbor.core.debrid.DebridCenter
 import app.harbor.core.debrid.DebridHttp
 import app.harbor.core.debrid.ServiceHealth
 import app.harbor.core.debrid.StatusAddon
+import app.harbor.core.picker.OkHttpHTTP
+import app.harbor.core.picker.PlayableHere
 import app.harbor.core.streams.AddonDescriptor
 import app.harbor.core.streams.AddonRanking
 import app.harbor.core.subtitles.SubtitleSearching
+import app.harbor.phone.downloads.PhoneDownloads
+import app.harbor.phone.pages.player.LocalFilmHost
 import app.harbor.phone.look.Says
 import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.phone.pages.home.AppBrowse
@@ -31,10 +38,17 @@ import app.harbor.phone.pages.settings.OrderDesk
 import app.harbor.phone.pages.start.Gate
 import app.harbor.phone.pages.title.AppTitleDesk
 import app.harbor.phone.pages.title.LocalTitles
+import app.harbor.phone.pages.title.quietly
 import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.phone.player.AppFilmHost
 import app.harbor.phone.player.KeptSubtitles
 import app.harbor.phone.player.SubtitleSources
+import app.harbor.phone.sources.AppSourceHost
+import app.harbor.phone.sources.LocalSources
+import app.harbor.phone.sources.PreferencesStore
+import app.harbor.phone.sources.SourceCenter
+import app.harbor.phone.sources.SourceFilmHost
+import app.harbor.phone.sources.SourceSaves
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
 import app.harbor.tv.AppModel
@@ -44,6 +58,7 @@ import app.harbor.tv.PinAsk
 import app.harbor.tv.Screen
 import app.harbor.tv.Stremio
 import app.harbor.tv.TvProfile
+import app.harbor.tv.recoverySeal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -97,19 +112,15 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         override fun forgetTries(id: String) = app.pinGuard.forget(id, parent = false)
     }, context.getSharedPreferences("finger", Context.MODE_PRIVATE))
 
-    /** A new recovery key, till someone says it is saved. In memory alone, and not on a page that can go before that. */
-    var recovery by mutableStateOf<String?>(null)
-    /** Whether the account is without one that anybody knows. */
-    val lostRecovery = LostRecovery(context.getSharedPreferences("recovery", Context.MODE_PRIVATE)) { app.harbor.username }
-
-    /** The new key is saved somewhere. */
-    fun recoverySaved() { recovery = null; lostRecovery.settled() }
+    /** Recovery keys nobody has saved. The vault isn't watched; a pull is. */
+    val lostRecovery = LostRecovery(context.getSharedPreferences("recovery", Context.MODE_PRIVATE), { app.harbor.username }) { app.rosterLoading; app.vault.recoverySeal }
+    val recoveryKeys = RecoveryKeys(scope, lostRecovery)
 
     /** Signing in here, so that the account's key is asked for once if this phone hasn't got it. */
     var signsIn by mutableStateOf(false)
     private var gate: Gate? = null
     /** What the sign-in page is at, till somebody is in. A phone that had an account is asked for that one. */
-    fun gate(): Gate = gate ?: Gate(app, app.harbor.username != null).also { gate = it }
+    fun gate(): Gate = gate ?: Gate(app, app.harbor.username != null, lostRecovery::settled).also { gate = it }
     /** Nobody has gone in since the start or the sign-in: with one profile without a PIN there is nobody to ask for. */
     var fresh by mutableStateOf(true)
 
@@ -140,13 +151,17 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         if (mine == null) AlarmNotices(context).empty()
     }
 
-    /** A removed profile leaves nothing here, once it is out: its Home, collections, searches and reminders. */
+    /** A removed profile leaves nothing here, once it is out: its Home, collections, searches, reminders and downloads. */
     private fun forget(ids: Set<String>) {
+        PhoneDownloads.get(context).willForget(ids)
         scope.launch {
             snapshotFlow { mine?.profile?.syncId }.first { it !in ids }
             for (folder in listOf("kept", "titles")) PhoneStore.forget(File(context.filesDir, folder), ids)
             for (name in listOf("library", "search")) PrefsStore(context, name).forget(ids)
             AlarmNotices(context).let { if (it.whose()?.first in ids) it.empty() }
+            // One that is playing can't be deleted.
+            snapshotFlow { way.film == null }.first { it }
+            PhoneDownloads.get(context).run { playing = null; forgetGone() }
         }
     }
 
@@ -160,7 +175,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     suspend fun readHealth() {
         val who = app.active?.syncId
         val found = collection.firstNotNullOfOrNull { a -> a.described()?.takeIf(AddonRanking::isStatusOnly)?.let { statusAddon(a, it) } }
-        val read = runCatching { ServiceHealth.read(found, debridHttp) }.getOrNull()
+        val read = quietly { ServiceHealth.read(found, debridHttp) }
         if (app.active?.syncId == who) health = read
     }
 
@@ -181,11 +196,21 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         scope.launch { snapshotFlow { app.active?.let { app.settingsNow }?.said("uiLanguage") }.collect { if (it != null) Speech.speak(it) } }
         scope.launch {
             snapshotFlow { Triple(app.profiles, app.profiles.map { finger.stamp(it) }, app.stack.firstOrNull() == Screen.HarborLogin) }
-                .collect { (profiles, _, _) -> finger.settle(profiles, app.harbor.signedIn) }
+                .collect { (profiles, _, out) -> finger.settle(profiles, app.harbor.signedIn, out) }
         }
+        val downloads = PhoneDownloads.get(context)
+        val saves = SourceSaves { owner -> mine?.takeIf { it.profile.syncId == owner }?.sources }
+        scope.launch {
+            snapshotFlow { Triple(app.stack.firstOrNull() != Screen.HarborLogin, app.active?.let { it.syncId to it.kid }, app.profiles.mapTo(HashSet()) { it.syncId }) }.collect { (signedIn, who, roster) ->
+                // While it is asked who is watching, the last one's go on.
+                if (!signedIn || who != null) downloads.follow(saves, who?.first?.takeIf { !who.second }, signedIn, roster)
+            }
+        }
+        scope.launch { snapshotFlow { way.film == null }.collect { if (it) downloads.playing = null } }
         scope.launch { snapshotFlow { app.accountEdits.recoveryLost }.collect { if (it) lostRecovery.happened() } }
+        scope.launch { snapshotFlow { app.accountEdits.recovery }.collect { if (!it.isNullOrEmpty()) lostRecovery.shows() } }
         // A child has no settings: whatever leads there, they close before they are up.
-        scope.launch { snapshotFlow { way.settings != null && SettingsDoor.of(app.active, false) == SettingsDoor.Shut }.collect { if (it) way.settings = null } }
+        scope.launch { snapshotFlow { way.settings != null && !app.active.hasSettings }.collect { if (it) way.settings = null } }
         // Stremio is an offer in Settings here, not a page on the way in.
         scope.launch { snapshotFlow { app.stack.firstOrNull() == Screen.Login }.collect { if (it) app.continueWithoutStremio() } }
     }
@@ -223,8 +248,11 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     val library = AppLibraryDesk(this)
     val search = AppSearchDesk(this, library)
     // Sources:
+    val sources = SourceCenter(
+        AppSourceHost(this), all.scope, OkHttpHTTP(all.net), PreferencesStore(all.context.getSharedPreferences("sources", Context.MODE_PRIVATE)), all.context.filesDir.resolve("anime"),
+    ) { PlayableHere.fromDevice() }
     // Player:
-    val films: AppFilmHost = AppFilmHost(app, all.way, SubtitleSources(all.subtitles, KeptSubtitles(all.context, profile.syncId)))
+    val films: AppFilmHost = SourceFilmHost(app, sources, all.way, SubtitleSources(all.subtitles, KeptSubtitles(all.context, profile.syncId)))
     // Downloads:
     // Settings:
     val directory = DirectoryDesk(app.addonDirectory, scope) { app.phoneSettings.showAdultAddons.value }
@@ -233,9 +261,16 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     }
 
     init {
+        // Playback goes to the trackers with their retry, and only those the profile says to tell.
+        films.telling = all.telling
+        // Continue Watching's Downloads source is what this phone holds.
+        app.downloadedTitle = { id -> PhoneDownloads.get(all.context).center.items().any { it.titleId == id && it.status == DownloadItem.Status.done } }
         // A change made in Settings is in use at once.
         scope.launch { snapshotFlow { app.addonCollection.list }.collectLatest { all.readAddons(); addonsRead = true } }
         scope.launch { snapshotFlow { app.addonDesk.account to app.addonDesk.off }.drop(1).collectLatest { all.readHealth() } }
+        all.way.launches = { sources.launch(it, all.way) }
+        titles.looksAhead = sources::lookAhead
+        PhoneDownloads.get(all.context).play = sources.host::play
     }
 
     val provides: Array<ProvidedValue<*>> get() = arrayOf(
@@ -248,6 +283,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         LocalLibraryDesk provides library,
         LocalSearchDesk provides search,
         // Sources:
+        LocalSources provides sources,
         // Player:
         LocalFilmHost provides films,
         // Downloads:
@@ -263,6 +299,10 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
 /** Null only in the gallery. */
 val LocalApp = staticCompositionLocalOf<PhoneParts?> { null }
 
+/** For what is to be done whatever becomes of the page it was asked for on: a page's own scope ends with it. */
+@Composable
+fun lastingScope(): CoroutineScope { val page = rememberCoroutineScope(); return LocalApp.current?.scope ?: page }
+
 private fun JsonObject.said(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull
 
 private fun JsonObject.described(): AddonDescriptor? {
@@ -275,8 +315,11 @@ private fun JsonObject.described(): AddonDescriptor? {
 }
 
 /** The settings of the profile that is on, or the primary's where it has none of its own yet. */
-val AppModel.settingsNow: JsonObject?
-    get() = active?.let { profileSettings.read(it.syncId) } ?: profiles.firstOrNull { it.isPrimary }?.let { profileSettings.read(it.syncId) }
+val AppModel.settingsNow: JsonObject? get() = settingsOf(active?.syncId)
+
+/** The same of a profile that need not be the one that is on any more. */
+fun AppModel.settingsOf(profile: String?): JsonObject? =
+    profile?.let { profileSettings.read(it) } ?: profiles.firstOrNull { it.isPrimary }?.let { profileSettings.read(it.syncId) }
 
 /** The profile whose Stremio login this one uses: its own, or the one its link leads to (`loginHolder` in Profiles.kt). */
 fun AppModel.loginOf(id: String): String {

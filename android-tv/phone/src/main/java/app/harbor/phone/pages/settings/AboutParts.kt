@@ -3,7 +3,6 @@ package app.harbor.phone.pages.settings
 import android.content.Context
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -16,6 +15,7 @@ import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
 import app.harbor.phone.base.PhoneTab
+import app.harbor.phone.base.lastingScope
 import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.look.*
 import app.harbor.tv.UpdateStatus
@@ -37,7 +37,7 @@ private fun bytes(files: List<File>): Long = files.sumOf { f -> f.walkBottomUp()
 internal fun StoragePage() {
     val context = LocalContext.current
     val way = LocalWay.current
-    val scope = rememberCoroutineScope()
+    val scope = lastingScope()
     val downloads = remember { PhoneDownloads.get(context) }
     val all by downloads.center.all.collectAsState()
     var sizes by remember { mutableStateOf<Pair<Long, Long>?>(null) }

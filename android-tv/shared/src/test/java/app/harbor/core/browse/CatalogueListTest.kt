@@ -27,4 +27,9 @@ class CatalogueListTest {
         assertEquals(listOf("a", "c", "b"), CatalogueList.move(listOf("a", "b", "c"), "b", 1))
         assertEquals(listOf("a"), CatalogueList.flip(listOf("a", "b"), "b"))
     }
+
+    @Test fun anAddonInstalledTwiceOrACatalogueNamedTwiceStandsOnce() {
+        val twice = addon("a", "Alpha", Triple("movie", "top", "Popular"), Triple("movie", "top", "Popular again"), Triple("series", "top", "Popular"))
+        assertEquals(listOf("a-movie-top" to "Popular", "a-series-top" to "Popular"), AddonCatalogue.of(listOf(twice, twice)).map { it.key to it.name })
+    }
 }

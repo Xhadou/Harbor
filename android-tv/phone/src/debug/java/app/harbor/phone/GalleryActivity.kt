@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import app.harbor.core.base.Words
 import app.harbor.core.base.folder
 import app.harbor.phone.base.CardDesk
@@ -50,11 +52,12 @@ import app.harbor.phone.pages.Me
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.PhoneBar
 import app.harbor.phone.pages.Steps
+import app.harbor.phone.sources.LocalSources
 import app.harbor.tv.Meta
 import app.harbor.tv.TvProfile
 import java.io.File
 
-/** The look without an account: `adb shell am start -n app.harbor.phone/.GalleryActivity --es page hero`, or title, rows, controls, tabs, grows (cards that open a page); `--es lang ar`. */
+/** The look without an account: `adb shell am start -n app.harbor.phone/.GalleryActivity --es page hero`, or title, rows, controls, tabs, grows (cards that open a page), sources (MadeSources); `--es lang ar`. */
 class GalleryActivity : HarborActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,8 +70,11 @@ class GalleryActivity : HarborActivity() {
         setContent(harborComposition()) {
             val way = remember { Way() }
             val desk = remember { GalleryDesk() }
-            CompositionLocalProvider(LocalMe provides Me(TvProfile("a", "Mira", null, "#7a5cd6", true)) {}, LocalCardDesk provides desk) {
-                Harbor(way) { if (page == "tabs") MainTabs() else if (page == "grows") Grown(way, made) else Gallery(page, made) }
+            val sources = remember { if (page.startsWith("sources")) MadeSources(page) else null }
+            val center = remember { sources?.center(lifecycleScope) }
+            LaunchedEffect(Unit) { way.sources = sources?.request(made.titles[0]) }
+            CompositionLocalProvider(LocalSources provides center, LocalMe provides Me(TvProfile("a", "Mira", null, "#7a5cd6", true)) {}, LocalCardDesk provides desk) {
+                Harbor(way) { if (page == "tabs" || sources != null) MainTabs() else if (page == "grows") Grown(way, made) else Gallery(page, made) }
             }
         }
     }

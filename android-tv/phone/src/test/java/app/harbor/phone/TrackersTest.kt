@@ -13,6 +13,9 @@ import app.harbor.phone.base.Way
 import app.harbor.phone.look.MenuItem
 import app.harbor.phone.pages.title.AppTitleDesk
 import app.harbor.phone.pages.title.TitleWeb
+import app.harbor.phone.player.AppFilmHost
+import app.harbor.phone.player.FilmSource
+import app.harbor.phone.player.PlaybackRequest
 import app.harbor.tv.AppHost
 import app.harbor.tv.AppModel
 import app.harbor.tv.LibItem
@@ -23,6 +26,7 @@ import app.harbor.tv.SecretStore
 import app.harbor.tv.SigninEntry
 import app.harbor.tv.Tracker
 import app.harbor.tv.TvProfile
+import app.harbor.tv.Video
 import java.nio.file.Files
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +41,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -65,6 +70,7 @@ class TrackersTest {
     }
 
     private val asked = CopyOnWriteArrayList<String>()
+    private val told = CopyOnWriteArrayList<String>()
     private val me = TvProfile("a", "A", null, "#888888", isPrimary = true)
     private lateinit var app: AppModel
     private lateinit var telling: Telling
@@ -73,8 +79,11 @@ class TrackersTest {
     private fun scope() = CoroutineScope(SupervisorJob() + Dispatchers.Main).also { scopes += it }
 
     private fun answer(url: String): Pair<Int, String> = when {
+        "api.ani.zip" in url && "imdb_id=tt7" in url -> 200 to """{"mappings":{"anilist_id":4,"mal_id":6,"type":"TV"},"episodes":{"1":{"seasonNumber":1,"episodeNumber":1}}}"""
+        "api.ani.zip" in url && "anilist_id=5" in url -> 200 to """{"mappings":{"anilist_id":5,"mal_id":7,"type":"TV"},"episodes":{"1":{"seasonNumber":2,"episodeNumber":1},"2":{"seasonNumber":2,"episodeNumber":2}}}"""
+        "api.ani.zip" in url && "imdb_id=tt8" in url -> 200 to """{"mappings":{"anilist_id":5,"mal_id":7,"type":"MOVIE"},"episodes":{"1":{"seasonNumber":0,"episodeNumber":3}}}"""
         "relations.yuna.moe" in url -> 200 to """{"kitsu":42,"anilist":5,"myanimelist":7}"""
-        "graphql.anilist.co" in url -> if (refuses) 401 to """{"errors":[{"message":"Invalid token","status":401}]}""" else 200 to """{"data":{"Media":{"episodes":12,"mediaListEntry":null}}}"""
+        "graphql.anilist.co" in url -> if (refuses) 401 to """{"errors":[{"message":"Invalid token","status":401}]}""" else 200 to """{"data":{"Media":{"id":5,"episodes":12,"mediaListEntry":null,"relations":{"edges":[{"relationType":"SEQUEL","node":{"id":5,"format":"TV","seasonYear":2024}}]}}}}"""
         "/meta/series/kitsu:42" in url || "/meta/series/kitsu%3A42" in url -> 200 to """{"meta":{"id":"kitsu:42","type":"series","name":"Anime"}}"""
         else -> 404 to "{}"
     }
@@ -84,6 +93,7 @@ class TrackersTest {
         Net.client = OkHttpClient.Builder().addInterceptor { chain ->
             val url = chain.request().url.toString()
             asked += url
+            chain.request().body?.let { b -> told += okio.Buffer().also(b::writeTo).readUtf8() }
             val (code, said) = answer(url)
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("").body(said.toResponseBody("application/json".toMediaType())).build()
         }.build()
@@ -98,7 +108,9 @@ class TrackersTest {
         Dispatchers.resetMain()
     }
 
-    private fun until(what: () -> Boolean) = runBlocking { withTimeout(10_000) { while (!what()) { Snapshot.sendApplyNotifications(); delay(10) } } }
+    private fun until(what: () -> Boolean) = runBlocking {
+        checkNotNull(withTimeoutOrNull(10_000) { while (!what()) { Snapshot.sendApplyNotifications(); delay(10) }; true }) { "asked $asked, told $told" }
+    }
 
     private fun signIn(name: String, token: String = "t", at: Long = System.currentTimeMillis()) {
         app.trackers.merge("a", mapOf(Tracker.AniList.key to SigninEntry(at, """{"accessToken":"$token","createdAt":1,"expiresAt":${at + 90L * 86_400_000},"userId":3,"userName":"$name"}""")), emptyMap())
@@ -121,6 +133,30 @@ class TrackersTest {
         assertEquals(listOf("Add to AniList"), desk.more(model.state.value).map { (it as MenuItem.Deed).words })
         app.trackers.disconnect("a", Tracker.AniList)
         until { desk.more(model.state.value).isEmpty() }
+    }
+
+    private val show = Meta(id = "kitsu:42", type = "series", name = "Anime", videos = (1..3).map { Video(id = "kitsu:42:$it", season = 1, episode = it, released = "2020-01-0${it}T00:00:00.000Z") })
+
+    @Test fun `episodes ticked by hand move the anime list to the furthest`() {
+        signIn("ann")
+        val mine = trackers()
+        mine.ticked(show, listOf(1 to 1), on = false)
+        mine.ticked(show, listOf(1 to 1, 1 to 2), on = true)
+        until { told.any { "SaveMediaListEntry" in it } }
+        assertTrue(told.none { "\"progress\":1" in it })
+        assertTrue(told.any { "\"progress\":2" in it && "\"mediaId\":5" in it })
+    }
+
+    @Test fun `a bookmark reaches the trackers that keep one, and no anime list`() {
+        signIn("ann")
+        // A sign-in made with another Trakt app is none.
+        val ours = Class.forName("app.harbor.tv.TrackersKt").getDeclaredField("TRAKT_CLIENT_ID").apply { isAccessible = true }.get(null)
+        app.trackers.merge("a", mapOf(Tracker.Trakt.key to SigninEntry(System.currentTimeMillis(), """{"app":"$ours","accessToken":"t","refreshToken":"r","createdAt":${System.currentTimeMillis() / 1_000},"expiresIn":7000000,"username":"ann"}""")), emptyMap())
+        app.trackers.setSource("a", Tracker.Trakt.key, "own")
+        trackers().saved(Meta(id = "tmdb:movie:5", type = "movie", name = "Film"), listOf("tt1", "tmdb:movie:5"), on = true)
+        until { asked.any { "/sync/watchlist" in it } }
+        assertTrue(told.any { "\"imdb\":\"tt1\"" in it })
+        assertTrue(asked.none { "graphql.anilist.co" in it })
     }
 
     @Test fun `each tracker has its list, and another account another one`() {
@@ -157,5 +193,33 @@ class TrackersTest {
         signIn("ann", "u", System.currentTimeMillis() + 5)
         until { !telling.waiting.any("a") }
         assertTrue(asked.any { "graphql.anilist.co" in it })
+    }
+
+    /** As the player tells it: through its host. */
+    private fun plays(title: Meta, videoId: String) =
+        AppFilmHost(app).apply { telling = this@TrackersTest.telling }.animeProgress(PlaybackRequest(title, title.id, videoId, FilmSource("s", "S")), ready = true)
+
+    @Test fun `an episode played under IMDb's or TMDB's number moves the entry of its season`() {
+        signIn("ann")
+        plays(Meta(id = "tmdb:tv:70", type = "series", name = "Anime", imdb_id = "tt7"), "tmdb:tv:70:2:2")
+        until { told.any { "SaveMediaListEntry" in it } }
+        assertTrue(told.any { "\"progress\":2" in it && "\"mediaId\":5" in it })
+    }
+
+    @Test fun `a film of the series played moves its own entry`() {
+        signIn("ann")
+        plays(Meta(id = "tt8", type = "movie", name = "Film"), "tt8")
+        until { told.any { "SaveMediaListEntry" in it } }
+        assertTrue(told.any { "\"progress\":1" in it && "\"mediaId\":5" in it })
+    }
+
+    @Test fun `without an anime list nobody is asked what was played`() {
+        plays(Meta(id = "tt7", type = "series", name = "Anime"), "tt7:2:2")
+        signIn("ann")
+        plays(Meta(id = "tt7", type = "series", name = "Anime"), "tt7:1:9")
+        until { asked.any { "imdb_id=tt7" in it } }
+        runBlocking { delay(200) }
+        assertEquals(1, asked.count { "imdb_id=tt7" in it })
+        assertTrue(told.none { "SaveMediaListEntry" in it })
     }
 }

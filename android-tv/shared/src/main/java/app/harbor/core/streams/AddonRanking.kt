@@ -38,6 +38,20 @@ object AddonRanking {
     fun isRetiredTorbox(a: AddonDescriptor): Boolean =
         JS.lowercased(a.manifestId ?: "") == "app.torbox.stremio" || "stremio.torbox.app" in JS.lowercased(a.transportUrl)
 
+    /** They answer with status cards, live in Stremio's own app, or were taken down. */
+    fun isSilent(a: AddonDescriptor): Boolean = isStatusOnly(a) || isStremioLocal(a) || isRetiredTorbox(a)
+
+    private val slow = Rx("mediafusion|comet|torrentio|knightcrawler|aiostreams|jackettio|torbox", "i")
+
+    /** How long the addon may take, in seconds: the setting, or more for those that ask many others. */
+    internal fun wait(a: AddonDescriptor, setting: Double): Double = when {
+        // The setting starts at 8.
+        setting < 8 -> setting
+        family(a) == AddonFamily.aiostreams -> maxOf(60.0, setting)
+        listOf(a.manifestName, a.manifestId, a.transportUrl).any { slow.test(it ?: "") } -> maxOf(22.0, setting)
+        else -> setting
+    }
+
     fun declaresStream(a: AddonDescriptor): Boolean = "stream" in a.resourceNames
 
     fun key(a: AddonDescriptor): String = JS.lowercased(JS.trim(a.manifestId ?: "")).ifEmpty { "host:${hostOf(a.transportUrl)}" }

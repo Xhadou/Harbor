@@ -125,3 +125,10 @@ data class SubtitleLook(
         }
     }
 }
+
+internal val bracketed = Regex("""\[[^\[\]]*]|\([^()a-z\p{Ll}]*\p{Lu}[^()a-z\p{Ll}]*\)""")
+internal val speaker = Regex("""(?m)^(\s*(?:-\s*)?)\p{Lu}[\p{Lu}\d .'#&]+:[ \t]*""")
+
+/** A line without its notes for the hard of hearing, by mpv's rules (`sub-filter-sdh`): brackets, capitals in round ones and who speaks. */
+fun withoutNotes(text: String): String =
+    text.replace(bracketed, "").replace(speaker, "$1").lines().map { it.trim() }.filter { l -> l.any { it != '-' && !it.isWhitespace() } }.joinToString("\n")
