@@ -113,7 +113,7 @@ internal suspend fun saveSetting(store: ProfileSettingsStore, tv: TvSettings, pr
  * from those files with pickKnownSettings(DEFAULT, DEFAULT, isPlainSyncedSetting); to be made
  * again when the Mac adds a setting.
  */
-internal object MacDefaults {
+object MacDefaults {
     val settings: JsonObject by lazy { Parser.parseToJsonElement(JSON).jsonObject }
 
     private const val JSON = """{

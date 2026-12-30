@@ -2031,7 +2031,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
      * Mac's defaults where neither has any, with this TV's language where the Mac would have its
      * own. Without a Harbor account, the ones kept on this TV.
      */
-    private fun macSettings(): kotlinx.serialization.json.JsonObject? {
+    fun macSettings(): kotlinx.serialization.json.JsonObject? {
         val p = active ?: profiles.firstOrNull { it.isPrimary } ?: return profileSettings.read(DEVICE_PROFILE)
         return settingsOf(p.syncId)
     }
