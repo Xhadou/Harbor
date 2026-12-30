@@ -273,6 +273,24 @@ class HarborAccount(private val prefs: SharedPreferences, private val api: Strin
         }
     }
 
+    /** A session for a device that is set up from this one. */
+    class DeviceSession(val token: String, val refresh: String, val id: String, val username: String)
+
+    /** A session of its own for another device on this account; the one here stays as it is. */
+    suspend fun sessionForDevice(): DeviceSession {
+        // Renewed on the way, this secret is the one before: the service takes that too.
+        val d = Parser.parseToJsonElement(authed("$api/identity/api/session", buildJsonObject { put("refresh", refresh.orEmpty()) }.toString())) as? JsonObject
+        val user = d?.get("user") as? JsonObject
+        fun JsonObject?.said(k: String) = (this?.get(k) as? JsonPrimitive)?.contentOrNull?.ifEmpty { null } ?: throw unexpectedAnswer()
+        return DeviceSession(d.said("token"), d.said("refresh"), user.said("id"), user.said("username"))
+    }
+
+    /** Ends a session made for another device, which only its own token can. */
+    suspend fun endDeviceSession(session: DeviceSession) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val req = Request.Builder().url("$api/auth/logout").header("Authorization", "Bearer ${session.token}").post("{}".toRequestBody("application/json".toMediaType())).build()
+        try { Net.client.newCall(req).execute().close() } catch (_: java.io.IOException) { }
+    }
+
     private val VAULT_KEYS = "account:vaultkeys"
 
     /** A sign-out has begun that still tells the account's other devices; [signOut] completes it. */
