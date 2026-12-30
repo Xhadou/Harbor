@@ -22,7 +22,8 @@ data class ProfileLibrary(
     }
 }
 
-private fun ownAnimeId(id: String) = listOf("kitsu:", "mal:", "anilist:", "anidb:").any { id.startsWith(it) }
+/** An anime addon's own number: Stremio's account has no history of it. */
+fun ownAnimeId(id: String) = listOf("kitsu:", "mal:", "anilist:", "anidb:").any { id.startsWith(it) }
 
 /** The change isn't in the account: this device can't write there now. */
 class LibraryLocked : IllegalStateException("library locked")
@@ -49,7 +50,6 @@ interface LibraryAccount {
 
     suspend fun library(key: String): List<LibItem>
     suspend fun setInLibrary(key: String, id: String, type: String, name: String, poster: String?, on: Boolean)
-    suspend fun clearHistory(key: String, id: String)
 }
 
 /**
@@ -182,13 +182,5 @@ class TitleLibrary(
         }
         if (added == 0) first?.let { throw it }
         return added
-    }
-
-    /** False where the history isn't Stremio's to clear: an anime id, or a profile whose watching is its own record. */
-    suspend fun clearHistory(id: String): Boolean {
-        val key = account.stremioKey() ?: return false
-        if (account.watchesApart() || ownAnimeId(id)) return false
-        account.clearHistory(key, id)
-        return true
     }
 }

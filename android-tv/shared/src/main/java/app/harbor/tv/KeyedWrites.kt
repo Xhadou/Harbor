@@ -124,6 +124,24 @@ internal fun editDismissed(next: MutableMap<String, JsonElement>, ids: Collectio
     next["dismissed"] = store ?: JsonObject(emptyMap())
 }
 
+/**
+ * A title taken out of the history: its card, and its place in the film or in every episode. One that another
+ * device wrote since stays. False where there was nothing of it.
+ */
+internal fun editCleared(next: MutableMap<String, JsonElement>, ids: Collection<String>, t: Long): Boolean {
+    var some = false
+    fun clear(store: String, key: String) {
+        if ((keyedSince(next[store], key) ?: 0) > t) return
+        next[store] = keyedWith(next[store], key, t, null)
+        some = true
+    }
+    for (id in ids) {
+        if (id in storeItems(JsonObject(next), "cw")) clear("cw", id)
+        for (key in storeItems(JsonObject(next), "resume").keys) if (key == id || key.startsWith("$id|")) clear("resume", key)
+    }
+    return some
+}
+
 /** Titles put in or out of the profile's share of a shared library: one `{ on, t }` per id. */
 internal fun editOwnership(next: MutableMap<String, JsonElement>, ids: Collection<String>, on: Boolean, t: Long) {
     var owners = next["owners"]

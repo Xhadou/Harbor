@@ -700,6 +700,26 @@ object Stremio {
     suspend fun clearProgress(authKey: String, id: String) =
         editState(authKey, id, "", "", null, create = false) { mapOf("timeOffset" to JsonPrimitive(0)) }
 
+    /** Forgets what was watched of a title, and leaves it in the library or out of it as it was (stremio-history.ts). */
+    suspend fun clearHistory(authKey: String, id: String) {
+        val item = call("datastoreGet", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("ids", JsonArray(listOf(JsonPrimitive(id))))
+            put("all", false)
+        }).jsonArray.firstOrNull()?.jsonObject ?: return
+        val state = item["state"] as? JsonObject ?: return
+        val none = listOf("timeOffset", "timeWatched", "overallTimeWatched", "flaggedWatched", "timesWatched").associateWith { JsonPrimitive(0) }
+        val cleared = JsonObject(state - setOf("lastWatched", "video_id", "season", "episode") + none + mapOf("watched" to JsonPrimitive("")))
+        call("datastorePut", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("changes", JsonArray(listOf(JsonObject(item + mapOf(
+                "state" to cleared, "manualWatched" to JsonPrimitive(false), "_mtime" to JsonPrimitive(java.time.Instant.now().toString()),
+            )))))
+        })
+    }
+
     /**
      * A film watched or not (markMovieWatchedStremio). Marked watched, its place is forgotten
      * too: a card built from saved progress alone would otherwise stay on Continue Watching.

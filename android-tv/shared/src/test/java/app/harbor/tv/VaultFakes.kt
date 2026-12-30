@@ -13,7 +13,9 @@ import kotlinx.serialization.json.put
 internal class FakePrefs : SharedPreferences {
     val map = mutableMapOf<String, Any>()
     override fun getAll(): Map<String, *> = map.toMap()
-    override fun getString(key: String, defValue: String?) = map[key] as? String ?: defValue
+    /** How often each was read. */
+    val reads = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    override fun getString(key: String, defValue: String?): String? { reads.merge(key, 1, Int::plus); return map[key] as? String ?: defValue }
     override fun getStringSet(key: String, defValues: MutableSet<String>?) = defValues
     override fun getInt(key: String, defValue: Int) = defValue
     override fun getLong(key: String, defValue: Long) = defValue

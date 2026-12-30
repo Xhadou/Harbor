@@ -77,7 +77,6 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
         override suspend fun library(key: String) = Stremio.library(key)
         override suspend fun setInLibrary(key: String, id: String, type: String, name: String, poster: String?, on: Boolean) =
             Stremio.setInLibrary(key, id, type, name, poster, on)
-        override suspend fun clearHistory(key: String, id: String) { Stremio.clearProgress(key, id) }
     }
 
     private val titles = TitleLibrary(
@@ -199,8 +198,16 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
     override fun openSettings(page: String) { mine.all.way.settings = SettingsOpening(page) }
     override val hasTrakt: Boolean get() = session(Tracker.Trakt) != null
 
-    override fun canRemove(entry: LibraryEntry, library: ProfileLibrary): Boolean = true
-    override fun removeHistory(entry: LibraryEntry) { model.clearHistory(entry.id) }
+    private fun place(entry: LibraryEntry, library: ProfileLibrary) = HistoryPlace.of(entry, library.history, app.hasStremioLogin)
+    override fun canRemove(entry: LibraryEntry, library: ProfileLibrary): Boolean = place(entry, library) != null
+    override fun removeHistory(entry: LibraryEntry) {
+        val place = place(entry, model.state.value.library) ?: return
+        val ids = entry.ids + listOfNotNull(mine.browse.ids.of(entry.id))
+        askToForget(entry, place, here = { app.active?.syncId == who }, forget = { app.forgetHistory(entry.title, ids) }) {
+            mine.cards.marked()
+            model.load().join()
+        }
+    }
 
     private val sources = TitleSources({ mine.all.addons }, { app.keyInUse("tmdbKey") }, { app.shown(Place.Anime) }) { app.settingOn("searchTmdbTopMatch", true) }
 

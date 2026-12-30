@@ -3026,11 +3026,17 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     var menu by mutableStateOf<OpenMenu?>(null)
 
     /** Whether a film counts as watched for this profile: its own mark, else Stremio's (as [refreshWatched]). */
-    fun filmWatched(id: String): Boolean {
-        if (active?.let { id in vault.watchedMarks(it.syncId).movies } == true) return true
-        if (pastPoint(lastPlace("movie", id)?.state, watchedPoint(id))) return true
-        if (privateWatching) return false
-        return library.firstOrNull { it._id == id }?.state?.let { it.flaggedWatched > 0 || it.timesWatched > 0 } ?: false
+    fun filmWatched(id: String): Boolean = filmsWatched()(id)
+
+    /** [filmWatched] for many films, with the profile's marks and places opened once for all of them. */
+    fun filmsWatched(): (String) -> Boolean {
+        val me = active?.syncId
+        val marks by lazy { me?.let { vault.watchedMarks(it).movies }.orEmpty() }
+        val places by lazy { me?.let(vault::privatePlaces).orEmpty() }
+        return { id ->
+            id in marks || pastPoint((libraryItem("movie", id) ?: findItem(places, "movie", listOf(id)))?.state, watchedPoint(id)) ||
+                !privateWatching && library.firstOrNull { it._id == id }?.state?.let { it.flaggedWatched > 0 || it.timesWatched > 0 } ?: false
+        }
     }
 
     /**
@@ -3047,6 +3053,52 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     suspend fun leaveContinue(by: TvProfile, ids: Set<String>): Boolean {
         if (active?.syncId != by.syncId) return false
         return continueWatching.filter { it._id in ids }.map(::leaving).map { it() }.all { it }
+    }
+
+    /** Whether the active profile's history is kept in Stremio; otherwise it is its own record. */
+    val hasStremioLogin: Boolean get() = active != null && !privateWatching
+
+    /**
+     * Takes a title out of the active profile's history, with every place in it: from Stremio where the history is
+     * kept there, from the account and from Continue Watching. `ids`: the others it is known by. False where it
+     * couldn't be. On the main thread.
+     */
+    suspend fun forgetHistory(title: Meta, ids: List<String>): Boolean {
+        val profile = active ?: return false
+        val key = activeKey.takeIf { hasStremioLogin }
+        val every = idForms((listOf(title.id) + ids + listOfNotNull(title.imdb_id, metaFor(title.id)?.imdb_id)).distinct())
+        fun same(i: LibItem) = i._id in every && (i.type == "movie") == (title.type == "movie")
+        val cards = continueWatching.filter(::same)
+        val rules = ContinueRules.of(macSettings(), apart = settingOn("cwPerProfile", false))
+        // One still being saved would put the place back.
+        val saving = every.map { profile.syncId to it }.mapNotNull { k -> unsent.remove(k)?.let { Triple(k, it, unsentWrites.remove(k)) } }
+        if (saving.isNotEmpty()) saveSeq++
+        var done = false
+        holdingContinue(profile.syncId) {
+            done = try {
+                // It may be there under its other number too.
+                if (key != null) for (id in listOf(title.id) + library.filter { it._id != title.id && same(it) && it.state != null }.map { it._id })
+                    changingLibrary { Stremio.clearHistory(key, id) }
+                // Places in anime and in episodes are on the account whichever way the history is kept.
+                val sealed = try {
+                    vaultWrites.withLock { vault.recordCleared(profile.syncId, every) }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { false }
+                sealed || key != null
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("HarborTV", "history not cleared: ${e.javaClass.simpleName}")
+                false
+            }
+            if (!done) {
+                for ((k, place, write) in saving) if (unsent.putIfAbsent(k, place) == null && write != null) unsentWrites[k] = write
+                return@holdingContinue
+            }
+            cards.forEach { forgetAtTrackers(profile, it, rules) }
+            if (active?.syncId == profile.syncId) continueWatching = continueWatching.filterNot(::same)
+            if (key != null && activeKey == key) readLibrary()
+        }
+        return done
     }
 
     private fun leaving(item: LibItem): suspend () -> Boolean {
