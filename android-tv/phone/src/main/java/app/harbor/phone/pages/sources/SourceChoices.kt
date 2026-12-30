@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,6 +49,7 @@ import app.harbor.core.picker.TableSource
 import app.harbor.core.streams.ParsedStream
 import app.harbor.core.streams.ScoredStream
 import app.harbor.phone.base.SourcesRequest
+import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.LocalReduced
 import app.harbor.phone.look.MenuItem

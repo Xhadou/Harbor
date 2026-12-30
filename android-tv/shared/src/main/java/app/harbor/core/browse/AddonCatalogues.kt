@@ -56,7 +56,7 @@ data class AddonCatalogue(
     }
 
     companion object {
-        /** Every catalogue of these addons (their descriptors) that opens without being searched, in their order. */
+        /** Every catalogue of these addons (their descriptors) that opens without being searched, in their order; of an addon installed twice, the first's. */
         fun of(addons: List<JsonObject>): List<AddonCatalogue> = addons.flatMap { a ->
             val url = a.content("transportUrl")
             val m = a.obj("manifest")
@@ -83,7 +83,7 @@ data class AddonCatalogue(
                     genre?.strings("options").orEmpty().filter { it.isNotEmpty() }, genre?.content("name") ?: "genre", required,
                 )
             }
-        }
+        }.distinctBy { it.key }
 
         /** "Popular Movies" and "popular" are one row. */
         fun plainName(name: String): String = name.lowercase().replace(Regex("[^a-z0-9]+"), " ").split(' ')

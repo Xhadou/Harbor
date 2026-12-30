@@ -129,4 +129,21 @@ class HomeModelTest {
         model.arrange(null, HomeFilters(setOf(one.id), watched = { it.id == two.id }))
         assertTrue(model.state.value.content.rows.flatMap { it.items }.none { it.id == one.id || it.id == two.id })
     }
+
+    /** Simkl has an entry for each part of an anime, all with the show's number. */
+    @Test
+    fun `a title a tracker lists twice stands once, also in what was kept before`() = runTest(UnconfinedTestDispatcher()) {
+        val jojo = listOf("tt1", "tt1", "tt2").map { app.harbor.tv.Meta(it, "series", it) }
+        val row = ShelfRow("simkl-watching", "Watching", type = "series", items = jojo, whole = true)
+        val store = MemoryStore(mapOf(HomeContent.key("p") to HomeContent(hero = jojo, rows = listOf(row)).text()))
+        val model = HomeModel(this, store, trackerRows = { listOf(row) })
+        down = true
+        model.load(HomeInputs("p", Browsing.of(null, null, null, fetch)))
+        assertEquals(listOf("tt1", "tt2"), model.state.value.content.rows.first { it.id == row.id }.items.map { it.id })
+        advanceUntilIdle()
+        assertEquals(listOf("tt1", "tt2"), model.state.value.content.rows.first { it.id == row.id }.items.map { it.id })
+        val kept = HomeContent.read(HomeContent(hero = jojo, rows = listOf(row)).text())!!
+        assertEquals(listOf("tt1", "tt2"), kept.rows.single().items.map { it.id })
+        assertEquals(listOf("tt1", "tt2"), kept.hero.map { it.id })
+    }
 }

@@ -154,6 +154,8 @@ class LetterboxdTest {
                 "/imdb/" in url -> 200 to "<a href=\"https://letterboxd.com/film/heat/\">x</a>$review"
                 "full-text" in url -> 200 to "<p>One</p><p>Whole</p>"
                 "by/added" in url -> 403 to ""
+                // One written meanwhile moves the last of a page to the next.
+                "page/2" in url -> 200 to review
                 "page/" in url -> 200 to "<p>none</p>"
                 else -> 200 to review
             }

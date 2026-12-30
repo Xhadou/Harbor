@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,6 +55,7 @@ import app.harbor.phone.look.Failure
 import app.harbor.phone.look.Field
 import app.harbor.phone.look.GlassButton
 import app.harbor.phone.look.InkSwitch
+import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LineLook
 import app.harbor.phone.look.LineSize
 import app.harbor.phone.look.LineWaiting
