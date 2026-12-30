@@ -41,7 +41,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -111,6 +110,7 @@ import app.harbor.phone.look.SaysLayer
 import app.harbor.phone.look.SheetHead
 import app.harbor.phone.look.SwitchLine
 import app.harbor.phone.look.Symbol
+import app.harbor.phone.look.Text
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.WorkLine

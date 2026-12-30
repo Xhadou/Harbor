@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +25,7 @@ import app.harbor.phone.look.LineSize
 import app.harbor.phone.look.MainButton
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.look.Symbol
+import app.harbor.phone.look.Text
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.press

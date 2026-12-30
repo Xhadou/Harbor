@@ -14,7 +14,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +43,7 @@ import app.harbor.phone.look.GlassButton
 import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.MainButton
 import app.harbor.phone.look.Nothing
+import app.harbor.phone.look.Text
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.WordButton

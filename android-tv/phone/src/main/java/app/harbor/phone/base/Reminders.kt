@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,6 +51,7 @@ import app.harbor.phone.look.Nothing
 import app.harbor.phone.look.Says
 import app.harbor.phone.look.SheetHead
 import app.harbor.phone.look.Symbol
+import app.harbor.phone.look.Text
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.tv.Meta

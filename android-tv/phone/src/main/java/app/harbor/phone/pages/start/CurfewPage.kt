@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.phone.look.MainButton
 import app.harbor.phone.look.Motion
+import app.harbor.phone.look.Text
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.here

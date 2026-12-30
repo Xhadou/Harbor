@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
 import app.harbor.phone.look.PosterArt
+import app.harbor.phone.look.Text
 import app.harbor.phone.look.bigText
 import app.harbor.phone.look.growsPage
 import app.harbor.phone.look.holdMenu
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue

@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -53,6 +52,7 @@ import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.subtitles.SubtitleDesk
 import app.harbor.core.subtitles.SubtitleLine
+import app.harbor.phone.look.Text
 import app.harbor.phone.player.delayText
 import app.harbor.tv.langKey
 import kotlinx.coroutines.Dispatchers

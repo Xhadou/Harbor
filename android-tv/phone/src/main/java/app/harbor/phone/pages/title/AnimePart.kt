@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -21,6 +20,7 @@ import app.harbor.phone.look.CardSize
 import app.harbor.phone.look.LocalPageWidth
 import app.harbor.phone.look.PosterCard
 import app.harbor.phone.look.Shelf
+import app.harbor.phone.look.Text
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import java.text.SimpleDateFormat

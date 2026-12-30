@@ -29,7 +29,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.phone.look.LazyRow
+import app.harbor.phone.look.Text
 import app.harbor.phone.player.FilmModel
 import app.harbor.phone.player.Panel
 import app.harbor.phone.player.PlayerPrompt

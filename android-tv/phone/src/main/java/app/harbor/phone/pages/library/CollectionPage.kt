@@ -1,5 +1,6 @@
 package app.harbor.phone.pages.library
 
+import app.harbor.phone.look.Text
 import app.harbor.phone.look.follows
 import app.harbor.phone.look.wideArt
 import androidx.compose.foundation.layout.Arrangement
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

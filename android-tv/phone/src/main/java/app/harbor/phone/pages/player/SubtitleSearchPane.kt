@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,6 +46,7 @@ import app.harbor.core.subtitles.SubtitleDesk
 import app.harbor.core.subtitles.SubtitleFinder
 import app.harbor.core.subtitles.SubtitleSearch
 import app.harbor.phone.look.LazyColumn
+import app.harbor.phone.look.Text
 import coil.compose.AsyncImage
 import java.util.Locale
 

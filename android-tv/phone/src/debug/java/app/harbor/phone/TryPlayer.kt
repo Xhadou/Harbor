@@ -12,7 +12,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,6 +23,7 @@ import app.harbor.core.subtitles.SubtitleLook
 import app.harbor.core.subtitles.SubtitlePrefs
 import app.harbor.core.subtitles.SubtitleSearching
 import app.harbor.core.subtitles.SubtitleStore
+import app.harbor.phone.look.Text
 import app.harbor.phone.pages.player.PlayerPage
 import app.harbor.phone.player.FilmHost
 import app.harbor.phone.player.FilmKeeper

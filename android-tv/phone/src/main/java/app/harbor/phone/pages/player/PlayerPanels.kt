@@ -34,7 +34,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,6 +63,7 @@ import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LazyRow
+import app.harbor.phone.look.Text
 import app.harbor.phone.player.FilmModel
 import app.harbor.phone.player.FilmSource
 import app.harbor.phone.player.Panel

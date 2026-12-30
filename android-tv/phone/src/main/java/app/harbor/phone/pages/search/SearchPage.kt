@@ -1,5 +1,6 @@
 package app.harbor.phone.pages.search
 
+import app.harbor.phone.look.Text
 import app.harbor.phone.look.semibold
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.TitleMark
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState

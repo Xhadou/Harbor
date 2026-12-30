@@ -3,13 +3,19 @@ package app.harbor.phone.look
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -95,6 +101,31 @@ fun TextStyle.whole(text: String, room: Dp): TextStyle {
     return if (fits == 1f) this else copy(fontSize = fontSize * fits, lineHeight = lineHeight * fits)
 }
 
+/**
+ * Words, as Material has them. Where they are cut they lose the space between letters: Android draws a cut line wider
+ * than it measures it with that space, and the last dot of "…" was missing.
+ */
+@Composable
+fun Text(
+    text: AnnotatedString, modifier: Modifier = Modifier, color: Color = Color.Unspecified, style: TextStyle = LocalTextStyle.current,
+    textAlign: TextAlign? = null, overflow: TextOverflow = TextOverflow.Clip, softWrap: Boolean = true, maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1, onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+) {
+    var cut by remember(text, style, maxLines) { mutableStateOf(false) }
+    androidx.compose.material3.Text(
+        text, modifier, color, style = if (cut) style.copy(letterSpacing = 0.em) else style, textAlign = textAlign, overflow = overflow, softWrap = softWrap,
+        maxLines = maxLines, minLines = minLines,
+        onTextLayout = { if (overflow == TextOverflow.Ellipsis && it.hasVisualOverflow) cut = true; onTextLayout?.invoke(it) },
+    )
+}
+
+@Composable
+fun Text(
+    text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, style: TextStyle = LocalTextStyle.current,
+    textAlign: TextAlign? = null, overflow: TextOverflow = TextOverflow.Clip, softWrap: Boolean = true, maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1, onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+) = Text(remember(text) { AnnotatedString(text) }, modifier, color, style, textAlign, overflow, softWrap, maxLines, minLines, onTextLayout)
+
 /** Words that are set a little smaller before they are cut, down to `least` of their size. */
 @Composable
 fun Fit(
@@ -102,9 +133,10 @@ fun Fit(
     lines: Int = 1, least: Float = 0.7f, align: TextAlign? = null,
 ) {
     val ink = color.takeOrElse { LocalContentColor.current }
+    var cut by remember(text, style, lines) { mutableStateOf(false) }
     BasicText(
-        text, modifier, style.copy(color = ink, textAlign = align ?: style.textAlign, lineHeight = (style.lineHeight.value / style.fontSize.value).em),
-        maxLines = lines, overflow = TextOverflow.Ellipsis,
+        text, modifier, style.copy(color = ink, letterSpacing = if (cut) 0.em else style.letterSpacing, textAlign = align ?: style.textAlign, lineHeight = (style.lineHeight.value / style.fontSize.value).em),
+        maxLines = lines, overflow = TextOverflow.Ellipsis, onTextLayout = { if (it.hasVisualOverflow) cut = true },
         autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * least, maxFontSize = style.fontSize, stepSize = 0.5.sp),
     )
 }
