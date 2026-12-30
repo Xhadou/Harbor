@@ -57,8 +57,8 @@ class PickerState(private val center: SourceCenter) {
         val list: List<ScoredStream> = if (r.download || center.host.kid) found.playable else found.all
         val anime = listOf("kitsu:", "mal:", "anilist:", "anidb:", "simkl:").any(r.title.id::startsWith)
         val dub = center.flag("showDubBadge")
-        val here = center.here
-        return { Read(found, SourceTable.readList(list, isEpisode = !r.title.isFilm, isAnime = anime, marksDub = dub, here = here)) }
+        // What the phone can show is asked of Android the first time, which takes a moment.
+        return { Read(found, SourceTable.readList(list, isEpisode = !r.title.isFilm, isAnime = anime, marksDub = dub, here = center.here)) }
     }
 
     /** Reads what was found, off the main thread; `refresh` then only lays it out. */
@@ -67,10 +67,9 @@ class PickerState(private val center: SourceCenter) {
         if (read?.of !== found) reader(found, r).let { work -> read = withContext(Dispatchers.Default) { work() } }
     }
 
-    /** `asked`: by the viewer, so held rows give way. */
-    fun refresh(desk: SourceDesk, r: SourcesRequest, asked: Boolean) {
-        val now = read?.takeIf { it.of === desk.found } ?: reader(desk.found, r)().also { read = it }
-        all = now.rows
+    /** `asked`: by the viewer, so held rows give way. What was found since the last `read` follows with the next. */
+    fun refresh(r: SourcesRequest, asked: Boolean) {
+        all = read?.rows.orEmpty()
         addon?.let { a -> if (all.isNotEmpty() && all.none { it.addonKey == a }) addon = null }
         val rank = center.host.addons.withIndex().reversed().associate { (i, a) -> a.base to i }
         val here = addon?.let { a -> all.filter { it.addonKey == a } } ?: all

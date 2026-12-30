@@ -89,7 +89,7 @@ class SourceFinder(val request: SourcesRequest, private val center: SourceCenter
 
     /** `asked`: by the viewer, so rows that were held give way. */
     fun change(asked: Boolean) {
-        state.refresh(desk, filled, asked)
+        state.refresh(filled, asked)
         // While somebody is among them the first one stays the first.
         val top = (if (state.holding && !asked) state.rows.firstOrNull { it.id == best }?.source else null) ?: match
         val now = SourceOrder.bestFirst(state.rows, top, state.sort)

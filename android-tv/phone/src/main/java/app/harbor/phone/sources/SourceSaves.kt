@@ -14,6 +14,7 @@ import app.harbor.core.streams.StreamParser
 import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.downloads.DownloadAccount
 import app.harbor.phone.player.OpenFailure
+import app.harbor.tv.Meta
 import app.harbor.tv.Video
 import kotlinx.coroutines.CancellationException
 
@@ -31,7 +32,7 @@ class SourceSaves(private val center: (owner: String?) -> SourceCenter?) : Downl
 
     override suspend fun sources(item: DownloadItem): List<AddonStream> {
         val c = of(item)
-        val title = c.host.downloads?.offlineMeta(item) ?: return emptyList()
+        val title = c.host.downloads?.offlineMeta(item) ?: Meta(id = item.titleId, type = item.type, name = item.name)
         val video = numbers(item)?.let { Video(id = item.videoId, title = item.episodeName, season = it.season ?: 0, episode = it.episode ?: 0) }
         return SourceDesk(c).apply { run(SourcesRequest(title, item.videoId, video), partial = false, again = true) }.found.playable.map { it.parsed.stream }
     }
