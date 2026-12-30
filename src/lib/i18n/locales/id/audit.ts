@@ -423,11 +423,11 @@ const audit: Record<string, string> = {
   Health: "Kondisi",
   "Health check returns 5xx": "Pemeriksaan kondisi mengembalikan 5xx",
   "Health for {n} service": "Kondisi {n} layanan",
-  "Health for {n} service#few": "Kondisi {n} layanan#few",
-  "Health for {n} service#one": "Kondisi {n} layanan#one",
+  "Health for {n} service#few": "Kondisi {n} layanan",
+  "Health for {n} service#one": "Kondisi {n} layanan",
   "Health for {n} services": "Kondisi {n} layanan",
-  "Health for {n} services#few": "Kondisi {n} layanan#few",
-  "Health for {n} services#one": "Kondisi {n} layanan#one",
+  "Health for {n} services#few": "Kondisi {n} layanan",
+  "Health for {n} services#one": "Kondisi {n} layanan",
   "Hello World": "Hello World",
   "Hide subtitles when the player shrinks into the floating PiP window.":
     "Sembunyikan subtitle saat pemutar mengecil ke jendela PiP mengambang.",
@@ -672,9 +672,9 @@ const audit: Record<string, string> = {
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "Tidak ada yang bisa dikirim. Semua {n} item daftar tontonan adalah anime, yang tidak dapat dilacak oleh Trakt.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#few":
-    "Tidak ada yang bisa dikirim. Semua {n} item daftar tontonan adalah anime, yang tidak dapat dilacak oleh Trakt.#few",
+    "Tidak ada yang bisa dikirim. Semua {n} item daftar tontonan adalah anime, yang tidak dapat dilacak oleh Trakt.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#one":
-    "Tidak ada yang bisa dikirim. Semua {n} item daftar tontonan adalah anime, yang tidak dapat dilacak oleh Trakt.#one",
+    "Tidak ada yang bisa dikirim. Semua {n} item daftar tontonan adalah anime, yang tidak dapat dilacak oleh Trakt.",
   "Nothing until next year begins": "Tidak ada apa pun hingga tahun depan dimulai",
   "Now playing touchpad. Swipe to move focus on the display, tap to select.":
     "Touchpad Sedang Diputar. Geser untuk memindahkan fokus di layar, ketuk untuk memilih.",
@@ -904,12 +904,12 @@ const audit: Record<string, string> = {
   'Search for "Media Assistant" (channel ID 782875, free).':
     'Cari "Media Assistant" (ID saluran 782875, gratis).',
   "Search {n} EPG channels": "Cari {n} saluran EPG",
-  "Search {n} EPG channels#few": "Cari {n} saluran EPG#few",
-  "Search {n} EPG channels#one": "Cari {n} saluran EPG#one",
+  "Search {n} EPG channels#few": "Cari {n} saluran EPG",
+  "Search {n} EPG channels#one": "Cari {n} saluran EPG",
   "Search {n} channel": "Cari {n} saluran",
   "Search {n} channels": "Cari {n} saluran",
-  "Search {n} channels#few": "Cari {n} saluran#few",
-  "Search {n} channels#one": "Cari {n} saluran#one",
+  "Search {n} channels#few": "Cari {n} saluran",
+  "Search {n} channels#one": "Cari {n} saluran",
   "Searches and streams directly off Easynews. No debrid needed. Just your Easynews login.":
     "Mencari dan melakukan stream langsung dari Easynews. Tidak perlu debrid. Cukup gunakan informasi login Easynews Anda.",
   "Second anchor": "Titik jangkar kedua",
@@ -1357,8 +1357,8 @@ const audit: Record<string, string> = {
   "{code} with a WebSocket upgrade: opens a Watch Together room. State is held in a Durable Object, no persistence beyond the active session.":
     "{code} dengan peningkatan WebSocket: membuka ruang Watch Together. Status disimpan dalam Durable Object, tanpa persistensi setelah sesi aktif berakhir.",
   "{count} friends in common": "{count} teman bersama",
-  "{count} friends in common#few": "{count} teman bersama#few",
-  "{count} friends in common#one": "{count} teman bersama#one",
+  "{count} friends in common#few": "{count} teman bersama",
+  "{count} friends in common#one": "{count} teman bersama",
   "{count} picks ready": "{count} pilihan sudah siap",
   "{media} from {name}: popular, acclaimed, and hidden alike.":
     "{media} dari {name}: yang populer, menuai pujian, maupun kurang dikenal.",
