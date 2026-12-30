@@ -69,15 +69,18 @@ import app.harbor.phone.look.Type
 import app.harbor.phone.look.backdrop
 import app.harbor.phone.look.logoArt
 import app.harbor.phone.look.press
+import app.harbor.phone.base.rememberReminderMenu
 import app.harbor.phone.pages.BarAct
 import app.harbor.phone.pages.BarGroup
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.library.LocalLibraryDesk
 import app.harbor.tv.Meta
 import kotlinx.coroutines.delay
 
 @Composable
 fun TitlePage(title: Meta, resume: String?) {
     val desk = LocalTitles.current
+    val remind = LocalLibraryDesk.current?.let { rememberReminderMenu(it.reminders) }
     val way = LocalWay.current
     val cards = LocalCardDesk.current
     val scope = rememberCoroutineScope()
@@ -113,7 +116,7 @@ fun TitlePage(title: Meta, resume: String?) {
         end = {
             if (!desk.kid && !failed && model != null) BarGroup {
                 BarAct("square.and.arrow.up", tr("Share")) { cards.share(shown) }
-                MenuButton({ moreItems(state, model, episodes, desk, cards, way, scope) }, tr("More"), Modifier.size(50.dp, 48.dp)) { Symbol("ellipsis", size = 23.dp) }
+                MenuButton({ moreItems(state, model, episodes, desk, cards, way, scope, remind) }, tr("More"), Modifier.size(50.dp, 48.dp)) { Symbol("ellipsis", size = 23.dp) }
             }
         },
     ) {

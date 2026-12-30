@@ -52,11 +52,12 @@ sealed interface PlayerPrompt {
 enum class Panel { Subtitles, Audio, Episodes, Sources, More, Speed, Sleep, Chapters }
 
 /** Why the film can't be seen. */
-data class SourceError(val title: String, val detail: String, val wantsService: Boolean = false, val silent: Boolean = false) {
+data class SourceError(val title: String, val detail: String, val wantsService: Boolean = false, val silent: Boolean = false, val retries: Boolean = true) {
     companion object {
         /** [status]: the server's answer, 0 where there was none, null where it answered and the film still didn't open. */
-        fun of(status: Int?, exhausted: Boolean) = when {
+        fun of(status: Int?, exhausted: Boolean, unplayable: Boolean = false) = when {
             exhausted -> SourceError(tr("Harbor couldn't start any source"), tr("Every source Harbor tried failed to start. Pick a different one, or try again in a moment."))
+            unplayable -> SourceError(tr("Can't play on this phone"), tr("The file is in a format this phone can't play. Pick another source."), retries = false)
             status == 0 -> SourceError(tr("This source didn't respond"), tr("The provider's server could not be reached. It may be offline, or you have no connection."))
             status != null && status >= 500 -> SourceError(tr("This source is down"), tr("The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source."))
             status != null && status >= 400 -> SourceError(tr("This source rejected the stream"), tr("The provider refused the request. The link is likely expired, region locked, or out of quota."))
@@ -298,6 +299,8 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         // Another source of the same video keeps the addon's subtitle, in its first prepare.
         val seed = FilmKeeper.prefs.textSub?.takeIf { FilmKeeper.prefs.textVideo == r.videoId && Uri.parse(it.url).let { u -> u.scheme != "file" || File(u.path.orEmpty()).exists() } }
         player.headers = film.headers
+        val look = settings.look
+        player.styled.bare = { look.hidesNotes(it.language, forced = it.selectionFlags and C.SELECTION_FLAG_FORCED != 0) }
         player.foreign = setOfNotNull(seed?.let { Uri.parse(it.url) })
         val show = host.showTracks(r)
         picker = TrackPicker(
@@ -329,7 +332,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         exo.playWhenReady = on
     }
 
-    private fun failed(status: Int?, why: OpenFailure? = null, cantDecode: Boolean = false) {
+    private fun failed(status: Int?, why: OpenFailure? = null, cantDecode: Boolean = false, unplayable: Boolean = false) {
         val at = if (cameUp && position > 5_000) position else askedFrom
         // The link may only have run out, or the line broken once.
         if (!brokeDown && why == null && !cantDecode) { brokeDown = true; mended = true; return open(at, again = true) }
@@ -341,7 +344,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         host.broke(request)
         askedFrom = at
         exo.stop()
-        failure = why?.words?.let { SourceError(tr("Harbor couldn't play this source"), it, why.wantsService) } ?: SourceError.of(status, exhausted = gave.times > 0 && !cameUp)
+        failure = why?.words?.let { SourceError(tr("Harbor couldn't play this source"), it, why.wantsService) } ?: SourceError.of(status, exhausted = gave.times > 0 && !cameUp, unplayable)
         controlsShown = true
     }
 
@@ -380,7 +383,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             if (opened == null) return
             val picture = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
             // Media3 would play the sound of a picture this phone can't decode.
-            if (picture.isNotEmpty() && picture.none { it.isSupported }) return failed(null, cantDecode = true)
+            if (picture.isNotEmpty() && picture.none { it.isSupported }) return failed(null, cantDecode = true, unplayable = true)
             // The sound of a film without one.
             if (picture.isEmpty() && !tracks.isEmpty) cameUp = true
             picker?.onTracks(tracks)
@@ -393,7 +396,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             Log.w(LOG, "playback failed: ${error.errorCodeName}")
             val http = generateSequence<Throwable>(error) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()
             val network = error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED || error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
-            failed(http?.responseCode ?: if (network) 0 else null, cantDecode = error.errorCode in 4000..4999)
+            failed(http?.responseCode ?: if (network) 0 else null, cantDecode = error.errorCode in 4000..4999, unplayable = error.errorCode in BEYOND)
         }
     }
 
@@ -546,6 +549,12 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             Order.Save -> save()
         }
     }
+
+    /** The small window's part, told at once where a frame would be too late. */
+    internal var window: Window? = null
+
+    /** While a file is chosen the film rests, and doesn't go into the small window; then it goes on. */
+    fun aside(on: Boolean) { hear(if (on) Event.Aside else Event.Returned); if (on) window?.tell() }
 
     fun windowChanged(on: Boolean) {
         inWindow = on
@@ -746,6 +755,8 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
 
     private companion object {
         const val LOG = "HarborPlayer"
+        /** More than the phone's decoders do, whatever the file holds. */
+        val BEYOND = setOf(PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES, PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED)
         /** The controls after the last thing done with them. */
         const val STAYS = 4_000L
         /** Without a word from the source for this long: said, though it goes on trying under the card. */

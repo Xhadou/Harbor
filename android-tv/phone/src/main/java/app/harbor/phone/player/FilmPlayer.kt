@@ -28,10 +28,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.SampleStream
 import androidx.media3.exoplayer.text.TextOutput
-import androidx.media3.extractor.DefaultExtractorsFactory
 import io.github.peerless2012.ass.media.AssHandler
-import io.github.peerless2012.ass.media.kt.withAssMkvSupport
-import io.github.peerless2012.ass.media.parser.AssSubtitleParserFactory
 import io.github.peerless2012.ass.media.render.AssRenderer
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
@@ -72,10 +69,8 @@ class FilmPlayer(context: Context, val styled: Styled = Styled(context), downmix
             val more = headers
             if (more.isEmpty() || spec.uri in foreign) spec else spec.withAdditionalHeaders(more)
         }
-        val parsers = AssSubtitleParserFactory(styled.handler)
-        val files = DefaultExtractorsFactory().withAssMkvSupport(parsers, styled.handler)
         exo = ExoPlayer.Builder(context, FilmRenderers(context, styled.handler, subtitles, sound, downmix))
-            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, told), files).setSubtitleParserFactory(parsers))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, told), styled.files).setSubtitleParserFactory(styled.beside))
             .setLoadControl(load)
             // Calls and headphones are FilmEars': what it was doing before decides what follows.
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), false)

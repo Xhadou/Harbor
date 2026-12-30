@@ -74,7 +74,7 @@ open class TitleDesk {
     /** A name under Details was pressed: the titles of that network, studio, genre or person. */
     open fun openFact(link: app.harbor.core.titles.FactLink) {}
     open fun openAward(award: TitleAward) {}
-    /** The reminder and the trackers, at the end of More. */
+    /** The trackers, at the end of More. */
     open fun more(state: TitleState): List<MenuItem> = emptyList()
     /** Empty where the profile can't download. */
     open fun downloads(title: Meta, video: Video?): List<MenuItem> = emptyList()

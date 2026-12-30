@@ -7,6 +7,8 @@ import app.harbor.core.browse.BrowseOptions
 import app.harbor.core.titles.TitleModel
 import app.harbor.core.titles.TitleState
 import app.harbor.core.titles.TrackedIds
+import app.harbor.core.titles.animeIds
+import app.harbor.core.titles.trackedIds
 import app.harbor.core.tracking.Letterboxd
 import app.harbor.core.tracking.LetterboxdChoice
 import app.harbor.core.tracking.LetterboxdRow
@@ -103,6 +105,21 @@ class AppTrackers(
             TrackerListModel(tab, who, lists, publicMeta.takeIf { app.publicMeta.session(who) != null }, letterboxd, ::choice)
         }
     }
+
+    /** Saved or taken out here. `forms`: every id the title goes by. */
+    fun saved(title: Meta, forms: List<String>, on: Boolean) = telling.saved(lists, on) {
+        fun number(scheme: String) = forms.firstNotNullOfOrNull { f -> f.takeIf { it.startsWith("$scheme:") }?.substringAfterLast(':')?.toIntOrNull() }
+        val mal = number("mal")
+        val kitsu = number("kitsu")
+        val known = TrackedIds(
+            forms.firstOrNull { it.startsWith("tt") }?.substringBefore(':'), number("tmdb"), mal, null, kitsu, title.type == "movie", mal != null || kitsu != null,
+        )
+        // Simkl has an anime by MyAnimeList's number.
+        if (known.trakt == null && known.simkl == null) trackedIds(title, animeIds(title, false)) else known
+    }
+
+    /** Ticked by hand here, or taken back. */
+    fun ticked(title: Meta, episodes: List<Pair<Int, Int>>, on: Boolean) = telling.ticked(who, title, episodes, on)
 
     private fun account(t: Tracker): Pair<Boolean, String?> = app.trackers.session(who, t).let { (it != null) to it?.username }
 

@@ -132,10 +132,10 @@ class AppTitleDesk(
         opened = mine.trackers::follow
         elsewhere = mine.trackers::items
         talks = mine.trackers::talk
+        ticked = mine.trackers::ticked
     }
 
     // Filled in by whoever has them.
-    var reminders: TitleReminders = TitleReminders()
     var history: PlayedSources? = null
     /** Looks for the sources of what Play would start. */
     var looksAhead: ((SourcesRequest) -> Unit)? = null
@@ -438,16 +438,7 @@ class AppTitleDesk(
 
     // Menus
 
-    override fun more(state: TitleState): List<MenuItem> = buildList {
-        if (!state.isMovie && reminders.offered) {
-            val m = state.meta
-            val under = reminders.known(listOfNotNull(m.id, m.imdb_id))
-            add(MenuItem.Deed(if (under != null) tr("Reminder on") else tr("Remind me"), if (under != null) "bell.fill" else "bell", on = under != null) {
-                if (under != null) reminders.remove(under) else reminders.set(m)
-            })
-        }
-        addAll(elsewhere(state))
-    }
+    override fun more(state: TitleState): List<MenuItem> = elsewhere(state)
 
     override fun downloads(title: Meta, video: Video?): List<MenuItem> {
         val saves = downloads()?.takeUnless { kid } ?: return emptyList()

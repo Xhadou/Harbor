@@ -104,6 +104,27 @@ class FilmSubtitlesTest {
         assertEquals(0.0, main { film.subtitles.delay }, 0.0)
     }
 
+    @Test fun styledLinesLoseTheirNotesWhereTheProfileWantsThat() {
+        val app = instrumentation.targetContext
+        val file = File(app.cacheDir, "notes.mkv")
+        instrumentation.context.assets.open("notes.mkv").use { from -> file.outputStream().use { from.copyTo(it) } }
+        main {
+            val host = Host(Uri.fromFile(file).toString()).apply { set = JsonObject(mapOf("subHideSdh" to JsonPrimitive(true))) }
+            film = FilmModel(app, PlaybackRequest(Meta("notes", "movie", "A film"), "notes", "notes", FilmSource("one", "One"), startMs = 0), host)
+            film.player.exo.setVideoSurface(nowhere.surface)
+            film.start(); film.rest()
+        }
+        until("the first picture") { film.cameUp }
+        fun lines() = film.player.styled.handler.track?.getEvents()?.map { it.text }
+        main { film.subtitles.choose(film.subtitles.tracks.single { it.lang == "en" }.number) }
+        until("the line without its note") { lines()?.singleOrNull()?.let { "Who is there?" in it && "creaks" !in it } == true }
+        // In other letters than Latin ones real words would go too.
+        main { film.subtitles.choose(film.subtitles.tracks.single { it.lang == "ru" }.number) }
+        until("the line as it is written") { lines() == listOf("[дверь] Кто там?") }
+        main { film.desk!!.load("mine.ass", File(app.cacheDir, "mine.ass").apply { writeText(OWN) }.readBytes()) }
+        until("the line of a file") { lines()?.singleOrNull() == "Yes" }
+    }
+
     @Test fun plainLinesStandWhereTheProfileWantsThem() {
         main { film = FilmModel(instrumentation.targetContext, PlaybackRequest(Meta("try", "movie", "A film"), "try", "try", FilmSource("one")), Host("")) }
         fun plain(s: String) = Cue.Builder().setText(s).build()
@@ -114,5 +135,10 @@ class FilmSubtitlesTest {
         assertEquals(Cue.ANCHOR_TYPE_END, listOf(plain("One")).laid(SubtitleLook(alignX = "right"), 0f)[0].positionAnchor)
         assertEquals(Cue.DIMEN_UNSET, listOf(plain("One")).laid(SubtitleLook(), 4f)[0].position)
         assertEquals(listOf(placed), listOf(placed).laid(SubtitleLook(alignX = "left"), 4f))
+    }
+
+    private companion object {
+        const val OWN = "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,20\n\n[Events]\n" +
+            "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,[sighs] Yes\n"
     }
 }
