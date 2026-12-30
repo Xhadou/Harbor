@@ -147,7 +147,7 @@ fun Harbor(way: Way, lasts: CoroutineScope = rememberCoroutineScope(), content: 
                 LocalWay provides way, LocalBarDesk provides remember { BarDesk() }, LocalPageWidth provides maxWidth, LocalReduced provides remember { Motion.reduced(context) },
             ) {
                 // The words are read as they are drawn: in another language everything is drawn anew.
-                key(words) { MenuStage(Modifier.fillMaxSize(), content) }
+                key(words) { MenuStage(Modifier.fillMaxSize(), content = content) }
                 AskLayer(lasts)
             }
         }

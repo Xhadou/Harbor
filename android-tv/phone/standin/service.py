@@ -208,6 +208,23 @@ OS=dict(id="org.madeup.words",name="Tide Subtitles",version="2.0.1",description=
 ADD=dict(harbourlist=HL,lanternstreams=LS,words=OS); HOSTS={"harbourlist.example.org":HL,"lantern.example.org":LS,"words.example.org":OS}
 desc=lambda m,u,f=None:dict(transportUrl=u,transportName="",manifest=m,flags=f or {})
 addons=[desc(CINE,"https://v3-cinemeta.strem.io/manifest.json",dict(official=True,protected=True))]+[desc(m,f"https://{h}/manifest.json") for h,m in HOSTS.items()]
+# The community's directory: a dozen made-up addons, two pages of the ordinary kind.
+DIRN=["Anchor Lists","Breakwater Streams","Cartographer","Driftwood Catalogue","Evening Subtitles","Foghorn","Gullwing Anime","High Tide Awards","Ink and Paper","Jetty Kids","Keel","Low Water Classics","Moorings with a name much longer than any row has room for"]
+CATS=[("Catalogs","catalogs"),("Streams","streams"),("Subtitles","subtitles"),("Anime","anime")]
+DIRA=[]
+for i,n in enumerate(DIRN):
+    k=n.split()[0].lower(); h=f"{k}.example.org"; c=CATS[2] if 'Subt' in n else CATS[1] if 'Streams' in n else CATS[3] if 'Anime' in n else CATS[0]
+    m=dict(id=f"org.madeup.{k}",name=n,version=f"1.{i}.0",description=["Lists kept by hand, a new one every week.","Finds what others leave out, quickly and without noise.","Nothing but old films, told in the order they were made."][i%3],logo=f"https://image.tmdb.org/t/p/w185/m{i+4}.png",resources=["catalog"] if c[1]!='subtitles' else ["subtitles"],types=["movie","series"],catalogs=[],idPrefixes=["tt"],behaviorHints=dict(configurable=i%4==0,configurationRequired=i==5))
+    HOSTS[h]=m
+    DIRA.append(dict(uuid=f"made-{i}",slug=k,manifestUrl=f"https://{h}/manifest.json",manifest=m,stars=940-61*i,recentStars=12-i if i<10 else 0,categories=[dict(name=c[0],slug=c[1])],createdAt="2026-12-24T10:00:00Z" if i%5==1 else "2025-03-02T10:00:00Z",documentation=f"https://{h}/readme"))
+def directory(p,q):
+    if p.endswith('/categories'): return dict(categories=[dict(name=a,slug=b) for a,b in CATS])
+    for a in DIRA:
+        if p.endswith('/addons/'+a['slug']): return a
+    if p.endswith('/addons'):
+        L=[a for a in DIRA if not q.get('category') or a['categories'][0]['slug']==q['category']]
+        if q.get('search'): L=[a for a in L if q['search'].lower() in a['manifest']['name'].lower()]
+        return dict(addons=L if q.get('page','1')=='1' else [],pagination=dict(page=1,pages=1,total=len(L)))
 def addon(m,p):
     a=unquote(p).strip('/').split('/')
     if a[0]=='manifest.json': return m
@@ -318,7 +335,7 @@ class S(BaseHTTPRequestHandler):
             elif k=='s': w=min(wide,780); a=art.get('scene',n*37+int(m[4])*13+int(m[5]),'',w,w*9//16)
             elif k=='f': w=min(wide,420); a=art.get('face',n,'',w,w*3//2)
             elif k=='l': a=art.get('logo',n,t['name'],min(wide,780),0)
-            else: a=art.get('mark',n,{8:'Ne',9:'Pr'}.get(n,'Ha'),min(wide,300),min(wide,300))
+            else: a=art.get('mark',n,{8:'Ne',9:'Pr',1:'Ci',2:'Ha',3:'La'}.get(n) or (DIRN[n-4][:2] if 4<=n<4+len(DIRN) else 'Ha'),min(wide,300),min(wide,300))
             return self.out(a[0],t=a[1])
         if h=='images.metahub.space':
             m=re.match(r'/(\w+)/(\w+)/(tt\d+)',p); t=by_tt(m[3]); n=t['i'] if t else H(m[3])%5000
@@ -329,6 +346,8 @@ class S(BaseHTTPRequestHandler):
             else: a=art.get('scene',n,'',1280 if m[2]=='large' else 800,720 if m[2]=='large' else 450)
             return self.out(a[0],t=a[1])
         if h=='api.themoviedb.org': x=tmdb(p[2:],q); return self.out(x) if x is not None else self.none()
+        if h=='stremio-addons.net':
+            d=directory(p,q); return self.out(d) if d else self.out({},404)
         if h=='v3-cinemeta.strem.io': return self.out(addon(CINE,p))
         if h=='anime-kitsu.strem.fun': return self.out(addon({},p))
         if h in HOSTS: return self.out(addon(HOSTS[h],p))

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -190,7 +191,7 @@ fun DownloadsPage() {
         if (note != null && !empty) item("note") {
             Column(Modifier.padding(horizontal = Theme.inset)) {
                 Text(note, color = Theme.inkMuted, style = Type.subheadline)
-                if (waits == DownloadNet.Wait.wifi) WordButton(tr("Use mobile data"), strong = true) { downloads.setMobileData(true) }
+                if (waits == DownloadNet.Wait.wifi) WordButton(tr("Use mobile data"), Modifier.offset(x = (-4).dp), strong = true) { downloads.setMobileData(true) }
             }
         }
         picked?.let { choosing ->

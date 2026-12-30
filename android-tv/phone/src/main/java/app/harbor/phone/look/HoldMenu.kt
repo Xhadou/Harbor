@@ -39,7 +39,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.translate
@@ -59,6 +61,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import dev.chrisbanes.haze.hazeSource
@@ -129,9 +132,9 @@ fun MenuButton(items: () -> List<MenuItem>, label: String?, modifier: Modifier =
     )
 }
 
-/** Where menus come up: around the app, and around what stands in a sheet. */
+/** Where menus come up: around the app, and around what stands in a sheet. `over`: what the shade also covers above it. */
 @Composable
-fun MenuStage(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+fun MenuStage(modifier: Modifier = Modifier, over: Dp = 0.dp, content: @Composable BoxScope.() -> Unit) {
     val desk = remember { MenuDesk() }
     val behind = rememberHazeState()
     val out = remember { Animatable(0f) }
@@ -143,24 +146,24 @@ fun MenuStage(modifier: Modifier = Modifier, content: @Composable BoxScope.() ->
     Box(modifier.onGloballyPositioned { desk.stage = it }) {
         // Only while a menu is there: what glass shows costs a second drawing.
         Box(if (desk.shown != null) Modifier.hazeSource(behind) else Modifier) { CompositionLocalProvider(LocalMenus provides desk) { content() } }
-        desk.shown?.let { s -> CompositionLocalProvider(LocalBehind provides behind) { MenuLayer(s, { out.value }, desk::close) } }
+        desk.shown?.let { s -> CompositionLocalProvider(LocalBehind provides behind) { MenuLayer(s, over, { out.value }, desk::close) } }
     }
     // Only there while it is open, so that it comes before the handlers of pages opened since.
     if (open != null) BackHandler { desk.close() }
 }
 
 @Composable
-private fun BoxScope.MenuLayer(open: MenuDesk.Open, out: () -> Float, close: () -> Unit) {
+private fun BoxScope.MenuLayer(open: MenuDesk.Open, over: Dp, out: () -> Float, close: () -> Unit) {
     val reduced = LocalReduced.current
     val room = WindowInsets.safeDrawing
     val density = LocalDensity.current
     Box(
         Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { close() } }.drawBehind {
-            drawRect(Color.Black, alpha = 0.45f * out())
+            drawRect(Color.Black, Offset(0f, -over.toPx()), Size(size.width, size.height + over.toPx()), alpha = 0.45f * out())
             val p = open.picture ?: return@drawBehind
             if (p.isReleased) return@drawBehind
             val by = 1 + (if (reduced) 0f else 0.05f) * out()
-            withTransform({ translate(open.at.left, open.at.top); scale(by, by, androidx.compose.ui.geometry.Offset(open.at.width / 2, open.at.height / 2)) }) { drawLayer(p) }
+            withTransform({ translate(open.at.left, open.at.top); scale(by, by, Offset(open.at.width / 2, open.at.height / 2)) }) { drawLayer(p) }
         },
     )
     var path by remember(open) { mutableStateOf(listOf(open.items)) }

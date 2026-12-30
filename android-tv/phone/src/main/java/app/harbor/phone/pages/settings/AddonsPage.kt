@@ -119,6 +119,7 @@ import app.harbor.phone.look.bold
 import app.harbor.phone.look.here
 import app.harbor.phone.look.holdMenu
 import app.harbor.phone.look.press
+import app.harbor.phone.look.softEdge
 import app.harbor.phone.look.webOpener
 import app.harbor.phone.pages.start.copySecret
 import app.harbor.tv.AddonDesk
@@ -232,7 +233,7 @@ private fun InstalledLine(desk: AddonDesk, a: JsonObject, open: () -> Unit) {
     val remove = if (AddonManager.isProtected(a)) null else ({ askToRemove(name) { desk.remove(a) } })
     val seen by animateFloatAsState(if (url in desk.busy) 0.5f else if (on) 1f else 0.6f, Motion.quick.here(), label = "seen")
     Row(
-        Modifier.fillMaxWidth().holdMenu(items = { listOfNotNull(remove?.let { MenuItem.Deed(tr("common.remove"), "trash", danger = true, go = it) }) }, go = open).heightIn(min = 60.dp).padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().holdMenu(items = { listOfNotNull(remove?.let { MenuItem.Deed(tr("common.remove"), "trash", danger = true, go = it) }) }, go = open).heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
         Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
     ) {
         AddonMark(a, modifier = Modifier.graphicsLayer { alpha = seen })
@@ -462,7 +463,7 @@ fun DirectoryPage(parts: PhoneParts, way: AccountWay) {
                 listOf(MenuItem.Deed(tr("All"), on = desk.category == null) { desk.choose(null) }) + desk.categories.map { c -> MenuItem.Deed(tr(c.name), on = c.slug == desk.category) { desk.choose(c.slug) } }
             }, tr("Category"), Modifier.size(48.dp)) { Symbol("line.3.horizontal.decrease") }
         }
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().background(Theme.surface, RoundedCornerShape(50)).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.softEdge().padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().background(Theme.surface, RoundedCornerShape(50)).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Symbol("magnifyingglass", tint = Theme.inkMuted)
             FieldLine(desk.query, tr("Search"), Modifier.weight(1f), next = ImeAction.Search, enter = { focus.clearFocus() }, change = desk::search)
             if (desk.query.isNotEmpty()) Box(Modifier.press { desk.search("") }.size(48.dp).semantics { contentDescription = tr("Clear") }, Alignment.Center) { Symbol("xmark.circle.fill", size = 20.dp, tint = Theme.inkMuted) }
