@@ -88,7 +88,7 @@ data class HomeContent(
             listOfNotNull(
                 "id" to m.id, "type" to m.type, "name" to m.name, m.poster?.let { "poster" to it }, m.background?.let { "background" to it },
                 m.logo?.let { "logo" to it }, m.description?.let { "description" to it }, m.releaseInfo?.let { "releaseInfo" to it },
-                m.imdbRating?.let { "imdbRating" to it },
+                m.imdbRating?.let { "imdbRating" to it }, m.released?.let { "released" to it },
             ).associate { it.first to JsonPrimitive(it.second) },
         )
 
@@ -346,7 +346,7 @@ class HomeModel(
         val now = i.browsing.clock.now()
         val hides = i.settings.flag("hideWatchedInCatalogs")
         return { t ->
-            !(hides && filters.hides(t) || released && comesLater(null, t.releaseInfo, now)) &&
+            !(hides && filters.hides(t) || released && comesLater(t.released, t.releaseInfo, now)) &&
                 (languages.isEmpty() || filters.language(t.id)?.let { it in languages } != false)
         }
     }
@@ -395,7 +395,7 @@ class HomeModel(
         val released = i.settings.flag("hideUnreleased")
         val now = i.browsing.clock.now()
         fun pick(lists: List<List<Meta>>) = heroTurns(lists, id = { it.id }) { m ->
-            (m.background != null || m.id.startsWith("tt")) && !(hides && filters.hides(m)) && !(released && comesLater(null, m.releaseInfo, now))
+            (m.background != null || m.id.startsWith("tt")) && !(hides && filters.hides(m)) && !(released && comesLater(m.released, m.releaseInfo, now))
         }
         // A row picked on Home itself, before what Settings say.
         val own = look.heroSource?.let { key -> (mine + all).firstOrNull { it.id == key } }?.let { pick(listOf(it.items)) }
