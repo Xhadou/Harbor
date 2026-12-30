@@ -25,6 +25,7 @@ struct MainTabs: View {
         .sensoryFeedback(.impact(weight: .light), trigger: app.extras.downloads.asked)
         .sheet(item: sources) { r in SourcesSheet(request: r.request).environment(app).says(app) }
         .modifier(SettingsLayer(app: app))
+        .modifier(ShowsRecoveryKey(app: app, when: SettingsWay.front(app) == nil && film == nil && app.pages.last?.isSources != true))
         .sheet(item: $way.editing) { CollectionEditor(draft: $0).environment(app).says(app) }
         .fullScreenCover(isPresented: Binding { film != nil } set: { _ in }) {
             if let film { PlayerPage(request: film, leaves: !app.playerCovers) { still { self.film = nil } }.environment(app) }

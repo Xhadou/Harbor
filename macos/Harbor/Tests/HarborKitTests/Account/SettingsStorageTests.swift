@@ -204,6 +204,78 @@ struct SettingsStorageTests {
         #expect(await other.status() == .ready)
     }
 
+    /// A device of the account over `sync`: with its key, or as one that has yet to be given it.
+    private func device(_ sync: any SyncDocs, holdsKey: Bool = true) async throws -> Vault {
+        let (store, secrets, _, _) = unlockedVault()
+        if !holdsKey { secrets.remove("vaultKey.acct") }
+        let v = Vault(store: store, secrets: secrets, harbor: HarborAccount(store: store, secrets: secrets, http: StubHTTP { _ in throw Unreachable() }, api: "https://harbor.test"), sync: sync)
+        await v.ingest(try await sync.state())
+        return v
+    }
+
+    private func accountKeys(_ code: String, raw: Data = testVaultKey) -> JSON {
+        .object(vaultKeysDoc(raw: raw, wrapKey: Data(repeating: 1, count: 32), accountId: "acct", recoveryCode: code))
+    }
+
+    @Test func aRecoveryKeyThatLandedIsShownThoughTheAnswerWasLost() async throws {
+        let service = FakeService()
+        service.put("account:vaultkeys", rev: 3, accountKeys(VaultCrypto.randomCode(24)))
+        let code = try #require(try await device(LosesTheAnswer(service)).newRecoveryKey())
+        #expect(try await device(service, holdsKey: false).unlockWithRecovery(code))
+        // One that never got there is a failure like any other, and the key there still opens it.
+        let away = try await device(LosesTheAnswer(service, lands: false))
+        await #expect(throws: HarborError.self) { try await away.newRecoveryKey() }
+        #expect(try await device(service, holdsKey: false).unlockWithRecovery(code))
+    }
+
+    @Test func aNewRecoveryKeysLockIsToldBeforeItGoesOut() async throws {
+        let service = FakeService(), told = Locked<[String]>([])
+        let tell: @Sendable (String) async -> Void = { seal in told.withLock { $0.append(seal) } }
+        let checks: @Sendable (JSON?) -> Void = { doc in #expect(doc?["recovery"]?["ct"]?.text == told.withLock { $0.last }) }
+        service.put("account:vaultkeys", rev: 3, accountKeys(VaultCrypto.randomCode(24)))
+        let holder = try await device(LosesTheAnswer(service, lands: false, before: checks)), before = await holder.recoverySeal
+        #expect(before != nil && before == service.value("account:vaultkeys")?["recovery"]?["ct"]?.text)
+        await #expect(throws: HarborError.self) { try await holder.newRecoveryKey(sends: tell) }
+        #expect(await holder.recoverySeal == before, "it never got there")
+        _ = try await holder.newRecoveryKey(sends: tell)
+        #expect(await holder.recoverySeal == told.withLock { $0.last } && told.withLock { $0.count } == 2)
+        let new = FakeService(), first = try await device(LosesTheAnswer(new, times: 0, before: checks), holdsKey: false)
+        _ = try await first.setUp(sends: tell)
+        #expect(await first.recoverySeal == told.withLock { $0.last } && told.withLock { $0.count } == 3)
+    }
+
+    @Test func aVaultThatWasSetUpIsKeptThoughTheAnswerWasLost() async throws {
+        let service = FakeService(), first = try await device(LosesTheAnswer(service), holdsKey: false)
+        let code = try #require(try await first.setUp())
+        #expect(await first.status() == .ready)
+        #expect(try await device(service, holdsKey: false).unlockWithRecovery(code))
+    }
+
+    @Test func aKeyThatIsNoLongerTheAccountsMakesNoRecoveryKey() async throws {
+        let service = FakeService(), theirs = accountKeys(VaultCrypto.randomCode(24), raw: Data(repeating: 9, count: 32))
+        service.put("account:vaultkeys", rev: 3, accountKeys(VaultCrypto.randomCode(24)))
+        let holder = try await device(service)
+        service.put("account:vaultkeys", rev: 4, theirs)
+        #expect(try await holder.newRecoveryKey() == nil)
+        #expect(service.value("account:vaultkeys") == theirs)
+    }
+
+    /// Another account signs in while the key is on its way.
+    @Test func aKeyIsNeverKeptForAnotherAccount() async throws {
+        let service = FakeService(), (store, secrets, _, _) = unlockedVault()
+        service.put("account:vaultkeys", rev: 3, accountKeys(VaultCrypto.randomCode(24)))
+        let harbor = HarborAccount(store: store, secrets: secrets, http: StubHTTP { _ in throw Unreachable() }, api: "https://harbor.test")
+        let vault = Vault(store: store, secrets: secrets, harbor: harbor, sync: LosesTheAnswer(service, times: 0) { _ in store.set("next", for: "harborUserId") })
+        await vault.ingest(try await service.state())
+        let before = store.string("vaultDocs")
+        _ = try await vault.newRecoveryKey()
+        #expect(store.string("vaultDocs") == before)
+        service.put("account:vaultkeys", rev: 0, .null)
+        store.set("acct", for: "harborUserId")
+        _ = try await vault.setUp()
+        #expect(!secrets.keys.contains("vaultKey.next"))
+    }
+
     @Test func aNewDeviceIsHandedTheKey() async throws {
         let (store, _, service, vault) = unlockedVault()
         let harbor = HarborAccount(store: store, secrets: MemoryStore(), http: StubHTTP { _ in throw Unreachable() }, api: "https://harbor.test")

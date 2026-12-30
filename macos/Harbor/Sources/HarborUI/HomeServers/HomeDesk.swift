@@ -11,16 +11,19 @@ final class HomeDesk {
     /// It grows out of the window's lower corner, where it was asked for.
     private(set) var corner = false
 
-    func ask<V: View>(corner: Bool = false, @ViewBuilder _ content: (_ close: @escaping () -> Void) -> V) {
+    /// `letsGo`: Escape or a click outside puts it away.
+    func ask<V: View>(corner: Bool = false, letsGo: Bool = true, @ViewBuilder _ content: (_ close: @escaping () -> Void) -> V) {
         let view = AnyView(content { [weak self] in self?.close() })
         // A page keeps the keys even while it is disabled, and Return would press what is behind the question.
         NSApp.keyWindow?.makeFirstResponder(nil)
         self.corner = corner
-        withAnimation(corner ? Motion.open : Motion.quick) { dialog = SettingsDialog(content: view) }
+        withAnimation(corner ? Motion.open : Motion.quick) { dialog = SettingsDialog(content: view, letsGo: letsGo) }
     }
 
     /// A word on something, with nothing to choose.
     func tell(_ title: String, _ text: String) { ask { close in ToldDialog(title: title, text: text, close: close) } }
+
+    func waveAway() { if dialog?.letsGo == true { close() } }
 
     func close() { withAnimation(corner ? Motion.close : Motion.quick) { dialog = nil } }
 
@@ -47,7 +50,7 @@ struct DeskLayer: View {
     var body: some View {
         ZStack {
             if let d = desk.dialog {
-                Rectangle().fill(.black.opacity(0.55)).ignoresSafeArea().onTapGesture { desk.close() }.transition(.opacity)
+                Rectangle().fill(.black.opacity(0.55)).ignoresSafeArea().onTapGesture { desk.waveAway() }.transition(.opacity)
                 d.content
                     .padding(24)
                     .background(Theme.surface, in: .rect(cornerRadius: 22))
@@ -55,7 +58,7 @@ struct DeskLayer: View {
                     .id(d.id)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: desk.corner ? .scale(scale: 0.3, anchor: .bottomTrailing) : .scale(scale: 0.95)))
                     .sounds(.open)
-                    .background { Button("", action: desk.close).keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
+                    .background { Button("", action: desk.waveAway).keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
                     .padding(desk.corner ? 24 : 16)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: desk.corner ? .bottomTrailing : .center)
                     .overlay(alignment: .bottom) { if let saying { SayingView(saying: saying).id(saying.id) } }
