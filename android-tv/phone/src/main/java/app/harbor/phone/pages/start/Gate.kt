@@ -61,16 +61,13 @@ class Gate(private val app: AppModel, known: Boolean) {
         when (form) {
             Form.SignIn -> app.signInHarbor(name, password)
             Form.Create -> app.accountEdits.createAccount(name, password, again)
-            Form.Reset -> recovers?.invoke(app, name, letters(key), password, again)
+            Form.Reset -> app.accountEdits.recover(name, letters(key), password, again)
         }
     }
 
     fun saved() { password = ""; again = ""; app.accountEdits.finishSignup() }
 
     companion object {
-        /** A new password for the recovery key (`AccountEdits.recover`); the page offers it once this is set. */
-        var recovers: ((app: AppModel, username: String, key: String, password: String, again: String) -> Unit)? = null
-
         internal fun letters(s: String) = s.uppercase(java.util.Locale.ROOT).filter { it in 'A'..'Z' || it in '0'..'9' }
     }
 }

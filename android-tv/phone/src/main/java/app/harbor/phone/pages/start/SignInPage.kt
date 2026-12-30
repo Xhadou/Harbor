@@ -1,6 +1,5 @@
 package app.harbor.phone.pages.start
 
-import android.app.Activity
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -218,7 +217,7 @@ private const val SECRET = "Harbor key"
 /** Neither the list of open apps nor a screenshot shows what is on the page. */
 @Composable
 internal fun HiddenAway() {
-    val window = (LocalActivity.current as Activity?)?.window ?: return
+    val window = LocalActivity.current?.window ?: return
     DisposableEffect(window) {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
@@ -269,7 +268,7 @@ private fun AccountForm(gate: Gate) {
         MainButton(if (resets) tr("Reset password") else if (creating) tr("Create account") else tr("Sign in"), Modifier.padding(top = 8.dp), busy = gate.busy, enabled = gate.ready, go = ::go)
     }
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
-        if (gate.form == Gate.Form.SignIn && Gate.recovers != null) QuietWords(tr("Forgot password?")) { focus.clearFocus(); gate.turn(Gate.Form.Reset) }
+        if (gate.form == Gate.Form.SignIn) QuietWords(tr("Forgot password?")) { focus.clearFocus(); gate.turn(Gate.Form.Reset) }
         QuietWords(if (gate.form == Gate.Form.SignIn) tr("Create account") else tr("Sign in")) { focus.clearFocus(); gate.turn(if (gate.form == Gate.Form.SignIn) Gate.Form.Create else Gate.Form.SignIn) }
         val here = Words.current.language
         MenuButton({ Words.languages.map { l -> MenuItem.Deed(l.nativeLabel, on = l.code == here) { Speech.speak(l.code) } } }, tr("Display language")) {
