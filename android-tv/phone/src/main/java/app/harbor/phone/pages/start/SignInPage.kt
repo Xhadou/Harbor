@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentDataType
@@ -21,6 +24,7 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.autofill.FillableData
 import androidx.compose.ui.autofill.createFromText
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.graphicsLayer
@@ -124,8 +128,10 @@ private fun AskStep(gate: Gate, place: Place, here: Boolean) = Column(Modifier.f
     if (place.ask == Ask.Agree) {
         StepText(tr("We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password."), Modifier.padding(top = 4.dp).stepPart(2))
         Text(agreed(), Modifier.padding(top = 8.dp).stepPart(2), Theme.inkSubtle, style = Type.footnote, textAlign = TextAlign.Center)
-        // Where there are keys to press, theirs is this one and not the way back.
-        StepButton(tr("Create my account"), Modifier.padding(top = 24.dp).stepPart(3).focusRequester(stepFocus(here)), busy, go = go)
+        // Where there are keys to press, theirs is this one and not the way back, once the field before has let go.
+        val button = remember { FocusRequester() }
+        LaunchedEffect(here) { if (here) { withFrameNanos { }; button.requestFocus() } }
+        StepButton(tr("Create my account"), Modifier.padding(top = 24.dp).stepPart(3).focusRequester(button), busy, go = go)
         StepWord(null, trouble, Modifier.padding(top = 10.dp).stepPart(3))
         return@Column
     }
