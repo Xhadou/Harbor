@@ -40,12 +40,12 @@ internal class PlacesElsewhere(
         var found = ask(key.first, key.second)
         // One that never answered leaves the row short, and nothing else may ask again for a long time.
         for (wait in ASK_AGAIN_MS) {
-            if (found != null || key in kept) break
+            if (found != null || kept.containsKey(key)) break
             delay(wait)
             found = ask(key.first, key.second)
         }
         if (found == null) {
-            if (key !in kept) askedAt.remove(key)
+            if (!kept.containsKey(key)) askedAt.remove(key)
             return
         }
         if (kept.put(key, found).orEmpty() != found) news(key.first)
