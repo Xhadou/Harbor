@@ -17,6 +17,7 @@ import app.harbor.core.picker.HTTPRequest
 import app.harbor.core.picker.HTTPResponse
 import app.harbor.core.picker.PickDebrid
 import app.harbor.core.picker.PlayableHere
+import app.harbor.core.picker.PlayedSource
 import app.harbor.core.picker.SourceTable
 import app.harbor.core.picker.TableSource
 import app.harbor.core.picker.Unreachable
@@ -56,6 +57,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
@@ -344,12 +346,12 @@ class SourcesTest {
         assertTrue("drawn ${sizes.size - 1} times", sizes.size in 2..6)
     }
 
-    /** One service that lists what it holds only after `slow`. */
-    private fun slowDebrid(slow: CompletableDeferred<Unit>): DebridCenter {
+    /** One service that lists what it holds only after `slow`; what it is asked for it has once `said` is. */
+    private fun slowDebrid(slow: CompletableDeferred<Unit>, said: CompletableDeferred<Unit>? = null): DebridCenter {
         val service = object : DebridService {
             override val slug = DebridSlug.tb
             override suspend fun account() = throw DebridFailure("x")
-            override suspend fun cached(hashes: List<String>) = emptySet<String>()
+            override suspend fun cached(hashes: List<String>) = if (said == null) emptySet() else { said.await(); hashes.toSet() }
             override suspend fun library(): List<DebridEntry> { slow.await(); return emptyList() }
             override suspend fun link(hash: String, fileIdx: Int?, episode: EpisodeHint?) = throw DebridFailure("x")
         }
@@ -370,6 +372,93 @@ class SourcesTest {
         slow.complete(Unit)
         search.join()
         assertEquals(2, f.rows.size)
+    }
+
+    // Play and the addon of last time
+
+    private val known = SourcesRequest(Meta(id = "tt5", type = "movie", name = "Film"), "tt5", auto = AutoPick(last = true, best = true))
+
+    /** These addons, asked for `known`, and the source it was last played from. */
+    private fun CoroutineScope.lastFrom(addon: String, words: String, names: List<String>, debrids: DebridCenter? = null, answer: suspend (String) -> String): SourceCenter {
+        val host = object : Host(names.map { Addon("https://$it.example", it, listOf(Addon.Resource("stream", null, null)), it) }) {
+            override val debrids = debrids ?: super.debrids
+        }
+        val c = SourceCenter(host, this, Web { """{"streams":[${answer(it)}]}""" })
+        c.history.note(PlayedSource.of(source(words, addon).parsed), "me", "tt5", null, null, locks = false)
+        return c
+    }
+
+    private suspend fun plays(f: SourceFinder): Pair<ScoredStream?, Double> {
+        val began = System.nanoTime()
+        var pick: ScoredStream? = null
+        withTimeout(20_000) { f.search { s, _ -> pick = s } }
+        return pick to (System.nanoTime() - began) / 1e9
+    }
+
+    @Test fun theAddonOfLastTimeIsNotWaitedForWithoutEnd() = run {
+        val c = lastFrom("last", "Film 2024 2160p WEB-DL", listOf("last", "quick")) { if (it == "last") awaitCancellation() else file(1) }
+        val f = SourceFinder(known, c)
+        val watch = launch { until { f.desk.awaited == "last" } }
+        val (pick, took) = plays(f)
+        assertTrue(watch.isCompleted)
+        assertEquals("https://example.com/1.mkv", pick?.stream?.url)
+        assertTrue("$took s", took in 4.5..7.0)
+        // It is what this video was played from, and the title keeps its own source.
+        c.play(pick!!, known, null, emptyList(), f.desk.standsIn)
+        SourceOpener(c).plays((c.host as Host).played.single())
+        assertEquals("quick" to "last", c.playedSource(known)?.addonId to c.history.last("me", "tt5")?.addonId)
+    }
+
+    /** What the services hold: waited for a little, and not at all where the source of last time is there. */
+    @Test fun aSlowServiceDoesNotHoldUpWhatCanStart() = run {
+        for ((last, most) in listOf("Film 2024 1080p WEB-DL" to 1.5, "Film 2024 2160p WEB-DL" to 4.0)) {
+            val c = lastFrom("quick", last, listOf("quick"), slowDebrid(CompletableDeferred())) { file(1) }
+            val (pick, took) = plays(SourceFinder(known, c))
+            assertEquals("https://example.com/1.mkv", pick?.stream?.url)
+            assertTrue("$took s", took < most)
+        }
+    }
+
+    @Test fun aServiceThatTakesLongToSayWhatItHoldsDoesNotHoldUpTheSearch() = run {
+        val torrent = """{"name":"Film 2160p","title":"Film 2024 2160p WEB-DL","infoHash":"${"a".repeat(40)}"}"""
+        val c = lastFrom("gone", "Film 720p", listOf("quick", "never"), slowDebrid(CompletableDeferred(), CompletableDeferred())) { if (it == "never") awaitCancellation() else file(1) + "," + torrent }
+        val (pick, took) = plays(SourceFinder(known, c))
+        assertEquals("https://example.com/1.mkv", pick?.stream?.url)
+        assertTrue("$took s", took < 5.5)
+        // Nothing but what the service holds can start: its answer counts when it comes.
+        val said = CompletableDeferred<Unit>()
+        val d = lastFrom("gone", "Film 720p", listOf("quick", "never"), slowDebrid(CompletableDeferred(), said)) { if (it == "never") awaitCancellation() else torrent }
+        launch { delay(4_500); said.complete(Unit) }
+        val (late, after) = plays(SourceFinder(known, d))
+        assertEquals("a".repeat(40), late?.stream?.infoHash)
+        assertTrue("$after s", after in 4.0..7.0)
+    }
+
+    @Test fun whoAsksForTheListWhileTheServicesTakeLongSeesIt() = run {
+        val slow = CompletableDeferred<Unit>()
+        val torrent = """{"name":"Film 2160p","title":"Film 2024 2160p WEB-DL","infoHash":"${"a".repeat(40)}"}"""
+        val f = SourceFinder(known, lastFrom("gone", "Film 720p", listOf("quick"), slowDebrid(slow)) { torrent })
+        val search = launch { f.search() }
+        until { f.desk.asked == 1 && f.desk.pending.isEmpty() }
+        delay(100)
+        f.leaveToViewer()
+        until { f.rows.size == 1 }
+        assertFalse(f.desk.done)
+        slow.complete(Unit)
+        search.join()
+        assertTrue(f.over && f.rows.size == 1)
+    }
+
+    @Test fun nobodyIsSaidToBeWaitedForOnceTheyHaveAnswered() = run {
+        val gate = CompletableDeferred<Unit>()
+        val c = lastFrom("last", "Film 2024 2160p WEB-DL", listOf("last", "never")) { if (it == "last") gate.await() else awaitCancellation(); "" }
+        val f = SourceFinder(known, c)
+        val search = launch { f.search() }
+        until { f.desk.awaited == "last" }
+        gate.complete(Unit)
+        until { f.desk.pending == listOf("never") }
+        assertNull(f.desk.awaited)
+        search.cancel()
     }
 
     @Test fun sourcesThatComeWithTheDetailsAreListedAndNoAddonIsAsked() = run {

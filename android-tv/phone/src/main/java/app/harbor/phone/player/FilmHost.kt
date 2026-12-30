@@ -45,6 +45,8 @@ data class PlaybackRequest(
     /** A saved file: there is no other source. */
     val saved: Boolean = false,
     val id: String = UUID.randomUUID().toString(),
+    /** Started in place of the source the show is watched from, whose addon hadn't answered yet. */
+    val standsIn: Boolean = false,
 ) {
     val isMovie: Boolean get() = title.type == "movie"
     val episode: Video? get() = if (isMovie) null else title.videos.firstOrNull { it.id == videoId }

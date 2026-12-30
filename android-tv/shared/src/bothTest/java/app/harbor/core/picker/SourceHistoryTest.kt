@@ -69,6 +69,17 @@ class SourceHistoryTest {
         assertNull(store.string("sources.series.p"))
     }
 
+    @Test fun aStandInLeavesTheShowItsSource() {
+        val h = SourceHistory(MemoryStore())
+        val mine = PlayedSource.of(parsed("Show S01E01 [1080p]", group = "mine"))
+        val other = PlayedSource.of(parsed("Show S01E02 [1080p]", group = "other"))
+        h.note(mine, "p", "tt1", 1, 1, locks = true)
+        h.note(other, "p", "tt1", 1, 2, locks = true, standsIn = true)
+        assertEquals("other", h.played("p", "tt1", 1, 2)?.bingeGroup)
+        assertEquals("mine", h.last("p", "tt1")?.bingeGroup)
+        assertEquals("mine", h.season("tt1", 1)?.bingeGroup)
+    }
+
     @Test fun keepsTheNewestTwoHundred() {
         val clock = TestClock()
         val h = SourceHistory(MemoryStore(), clock.read)

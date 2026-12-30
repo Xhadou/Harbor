@@ -3,6 +3,7 @@ package app.harbor.core.picker
 import app.harbor.core.Fixtures
 import app.harbor.core.debrid.TorrentRules
 import app.harbor.core.streams.AddonStream
+import app.harbor.core.streams.Codec
 import app.harbor.core.streams.DebridSlug
 import app.harbor.core.streams.Differences
 import app.harbor.core.streams.ScoredStream
@@ -106,12 +107,51 @@ class AutoSettleTest {
 
     @Test fun waitsForTheAddonOfLastTime() {
         val mine = source("Severance.S02E03.1080p.WEB-DL.H264-FLUX", "e", group = "g")
-        val other = source("Severance.S02E03.1080p.WEB-DL.H264-NTb")
+        val other = source("Severance.S02E03.1080p.WEB-DL.H264-NTb", url = "https://x.test/2")
         val c = show.copy(played = PlayedSource.of(mine.parsed))
-        assertFalse(ready(8.0, listOf(other), c, start = 12.0))
-        assertTrue(ready(8.0, listOf(other), c, start = 12.0, answered = "ae"))
+        assertFalse(ready(4.9, listOf(other), c, start = 5.0))
+        assertFalse(ready(4.9, listOf(other), c, start = 12.0))
+        assertTrue(ready(5.0, listOf(other), c, start = 6.0))
+        assertTrue(ready(2.0, listOf(other), c, start = 3.0, answered = "ae"))
         assertTrue(ready(0.0, listOf(mine), c, answered = "e", resumes = true))
         assertFalse(ready(0.0, listOf(mine), c, answered = "e"))
+    }
+
+    @Test fun waitsForTheAddonOfLastTimeOnlySoLong() {
+        val last = PlayedSource.of(source("Severance.S02E03.1080p.WEB-DL.H264-FLUX", "e", group = "g").parsed)
+        val c = show.copy(played = last)
+        val other = listOf(source("Severance.S02E03.1080p.WEB-DL.H264-NTb", url = "https://x.test/2"))
+        val dead = listOf(source("Severance.S02E03.1080p.WEB-DL", url = null, hash = "a".repeat(40)))
+        fun now(first: Double, vararg answered: String = arrayOf("a")) = AutoSettle.Now(first + 1, first, listOf("a", "b", "c", "e"), answered.toList())
+        val s = AutoSettle()
+        assertTrue(s.awaitsLast(now(4.9), c, other))
+        assertFalse(s.awaitsLast(now(5.0), c, other))
+        assertTrue(s.ready(now(5.0), c, other).go)
+        assertEquals(3.0, s.ready(now(2.0), c, other).again!!, 0.001)
+        // Started without it, and it is known that it was.
+        assertTrue(s.lacksLast(now(5.0), c, other))
+        assertFalse(s.lacksLast(now(5.0, "a", "e"), c, other))
+        // Nothing else could start, or be shown here: then it is waited for as long as it takes.
+        assertTrue(s.awaitsLast(now(20.0), c, dead) && s.awaitsLast(now(20.0), c, emptyList()))
+        assertTrue(s.awaitsLast(now(20.0), c.copy(here = PlayableHere(listOf(VideoDecoder(Codec.hevc, 8, 1920, 1080)))), other))
+        // The same release from another addon is as good.
+        val same = listOf(source("⚡ Severance.S02E03.1080p.WEB-DL.H264-FLUX"))
+        assertFalse(s.awaitsLast(now(0.5), c, same))
+        assertTrue(s.ready(now(1.6), c, same).go)
+        // A season that keeps to its source is given longer.
+        val locked = c.copy(series = last, locked = true)
+        assertTrue(s.awaitsLast(now(9.9), locked, other))
+        assertFalse(s.awaitsLast(now(10.0), locked, other))
+    }
+
+    @Test fun waitsForWhatTheServicesHoldOnlyWhereItIsNeeded() {
+        val mine = source("Severance.S02E03.1080p.WEB-DL.H264-FLUX", "e")
+        val c = show.copy(played = PlayedSource.of(mine.parsed))
+        val s = AutoSettle()
+        assertEquals(0.0, s.restForServices(c, listOf(mine))!!, 0.0)
+        assertEquals(AutoSettle.servicesGrace, s.restForServices(c, listOf(source("Severance.S02E03.1080p.WEB-DL.H264-NTb", url = "https://x.test/2")))!!, 0.0)
+        assertEquals(null, s.restForServices(c, emptyList()))
+        assertEquals(null, s.restForServices(c, listOf(source("Severance 1080p WEB-DL"))))
     }
 
     @Test fun onlyWhatIsKnownWhereTheRestIsPickedByHand() {

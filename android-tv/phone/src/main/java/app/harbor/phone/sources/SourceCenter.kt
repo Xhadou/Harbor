@@ -280,9 +280,9 @@ class SourceCenter(
     /** The first of `list` that needs no question, with those to try after it. */
     fun starting(list: List<ScoredStream>): Pair<ScoredStream, List<ScoredStream>>? = list.filter { mayStart(it.parsed) }.let { able -> able.firstOrNull()?.let { it to able.drop(1) } }
 
-    /** The sources to start `r` with, best first: found as Play finds them. */
-    suspend fun automatic(r: SourcesRequest, auto: AutoPick = AutoPick(last = true, season = true, best = true)): List<ScoredStream> =
-        SourceDesk(this).also { it.run(r, partial = false, auto = auto) }.order
+    /** The search for what to start `r` with, ended: found as Play finds it. */
+    suspend fun automatic(r: SourcesRequest, auto: AutoPick = AutoPick(last = true, season = true, best = true)): SourceDesk =
+        SourceDesk(this).also { it.run(r, partial = false, auto = auto) }
 
     // Playing
 
@@ -294,17 +294,18 @@ class SourceCenter(
     }
 
     /** `others`: what to try when `s` was started by itself and doesn't come up. */
-    fun play(s: ScoredStream, r: SourcesRequest, meta: Meta?, others: List<ScoredStream>? = null) = host.play(request(s.parsed, r, meta, others))
+    fun play(s: ScoredStream, r: SourcesRequest, meta: Meta?, others: List<ScoredStream>? = null, standsIn: Boolean = false) =
+        host.play(request(s.parsed, r, meta, others, standsIn))
 
     /** The player's request. Its title is the page's own with all that is known of it: the episodes come from there. */
-    fun request(s: ParsedStream, r: SourcesRequest, meta: Meta?, others: List<ScoredStream>? = null): PlaybackRequest {
+    fun request(s: ParsedStream, r: SourcesRequest, meta: Meta?, others: List<ScoredStream>? = null, standsIn: Boolean = false): PlaybackRequest {
         val m = meta ?: known(r.title)
         val title = m?.copy(
             id = r.title.id, type = r.title.type, name = r.title.name.ifEmpty { m.name }, poster = r.title.poster ?: m.poster, background = m.background ?: r.title.background,
             videos = m.videos.ifEmpty { listOfNotNull(r.episode) },
         ) ?: r.title.copy(videos = r.title.videos.ifEmpty { listOfNotNull(r.episode) })
         val imdb = listOf(m?.imdb_id, m?.id).firstOrNull { it?.startsWith("tt") == true } ?: r.videoId
-        return PlaybackRequest(title, playId(r.title.id, imdb), r.videoId, filmSource(s), others.orEmpty().map { filmSource(it.parsed) }, auto = others != null, startMs = r.startMs)
+        return PlaybackRequest(title, playId(r.title.id, imdb), r.videoId, filmSource(s), others.orEmpty().map { filmSource(it.parsed) }, auto = others != null, standsIn = standsIn, startMs = r.startMs)
     }
 
     fun filmSource(s: ParsedStream) = filmSource(s, pickDebrids)
@@ -319,7 +320,7 @@ class SourceCenter(
         val me = host.profile ?: return
         if (PastedLink.isOwnId(r.title.id)) return
         val at = hint(r)
-        history.note(PlayedSource.of(s), me, r.title.id, at?.season, at?.episode, locks = flag("seasonSourceLock"))
+        history.note(PlayedSource.of(s), me, r.title.id, at?.season, at?.episode, locks = flag("seasonSourceLock"), standsIn = r.standsIn)
     }
 
     /** It was a clip in place of the film. */

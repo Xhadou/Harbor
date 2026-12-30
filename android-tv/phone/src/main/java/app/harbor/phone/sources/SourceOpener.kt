@@ -99,8 +99,9 @@ class SourceOpener(private val center: SourceCenter) {
     suspend fun find(v: Video, like: PlaybackRequest): PlaybackRequest? {
         center.host.downloads?.saved(like.title.id, v.id)?.let { return saved(it, like.title) }
         val r = SourcesRequest(like.title, v.id, v)
-        val (pick, others) = center.starting(center.automatic(r)) ?: return null
-        return center.request(pick.parsed, r, like.title, others)
+        val found = center.automatic(r)
+        val (pick, others) = center.starting(found.order) ?: return null
+        return center.request(pick.parsed, r, like.title, others, found.standsIn)
     }
 
     companion object {

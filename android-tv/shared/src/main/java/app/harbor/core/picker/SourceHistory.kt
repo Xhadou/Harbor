@@ -165,10 +165,14 @@ class SourceHistory(private val store: Store, private val now: () -> Long = Syst
     private fun newest(all: Map<String, JsonElement>, most: Int): Map<String, JsonElement> =
         if (all.size <= most) all else all.entries.sortedByDescending { it.value.at("savedAt").looseDouble ?: 0.0 }.take(most).associate { it.toPair() }
 
-    /** `locks`: the profile keeps a season to its source. */
-    @Synchronized fun note(source: PlayedSource, profile: String, title: String, season: Int?, episode: Int?, locks: Boolean) {
+    /**
+     * `locks`: the profile keeps a season to its source. `standsIn`: its addon was only late, and is asked for the
+     * next episode as before.
+     */
+    @Synchronized fun note(source: PlayedSource, profile: String, title: String, season: Int?, episode: Int?, locks: Boolean, standsIn: Boolean = false) {
         if (title.isEmpty() || title.startsWith("local:") || title.startsWith("iptv:") || (!source.isOnline && source.link == null)) return
         put(source, key(title, season, episode), playedKey(profile), days = 30, most = 200)
+        if (standsIn) return
         if (source.isOnline) put(source, title, seriesKey(profile), days = 30, most = 200)
         if (locks && episode != null) put(source, seasonKey(title, season), seasons, days = 120, most = 300)
     }

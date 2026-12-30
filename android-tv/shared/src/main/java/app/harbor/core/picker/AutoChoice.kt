@@ -163,9 +163,17 @@ data class AutoChoice(
     internal fun isLast(s: ScoredStream?): Boolean {
         val last = last ?: return false
         val p = s?.parsed ?: return false
-        val same = if (locked) last.isSource(p) else last.isRelease(p) || (played != null && last.isFile(p))
-        return same && (last.addonId == null || last.isOffered(p.stream))
+        return isLastRelease(p) && (last.addonId == null || last.isOffered(p.stream))
     }
+
+    /** The same, whichever addon has it. */
+    private fun isLastRelease(p: ParsedStream): Boolean {
+        val last = last ?: return false
+        return if (locked) last.isSource(p) else last.isRelease(p) || (played != null && last.isFile(p))
+    }
+
+    /** It starts at once and is what was watched, so there is nothing to wait for. */
+    internal fun isAsLast(s: ScoredStream?): Boolean = s != null && isReady(s.parsed) && shows(s.parsed) && isLastRelease(s.parsed)
 
     companion object {
         private val finders = Rx("mediafusion|comet", "i")
@@ -235,16 +243,37 @@ class AutoSettle {
     data class Verdict(val go: Boolean, val again: Double? = null)
 
     /** Whether the source of last time can still come, from an addon that hasn't answered. */
-    fun awaitsLast(now: Now, choice: AutoChoice, order: List<ScoredStream>): Boolean {
+    fun lacksLast(now: Now, choice: AutoChoice, order: List<ScoredStream>): Boolean {
         val addon = choice.last?.addonId ?: return false
         if (now.asked.none { PlayedSource.identity(it) == addon }) return false
         return now.answered.none { PlayedSource.identity(it) == addon } && !choice.isLast(order.firstOrNull())
     }
 
+    /** Whether it is waited for: an addon may take a minute, so not without end where something else can start. */
+    fun awaitsLast(now: Now, choice: AutoChoice, order: List<ScoredStream>): Boolean =
+        lacksLast(now, choice, order) && !choice.isAsLast(order.firstOrNull()) && restForLast(now, choice, order) != 0.0
+
+    /** The seconds left of that; null while nothing else can start that this phone shows. */
+    private fun restForLast(now: Now, choice: AutoChoice, order: List<ScoredStream>): Double? {
+        val first = now.sinceFirst ?: return null
+        val top = order.firstOrNull()?.parsed ?: return null
+        if (!choice.starts(top) || !choice.shows(top)) return null
+        return ((if (choice.locked) lockedGrace else lastGrace) - first).coerceAtLeast(0.0)
+    }
+
+    /** Every addon has answered: how long what the services hold may still take. Null: it is needed. */
+    fun restForServices(choice: AutoChoice, order: List<ScoredStream>): Double? {
+        val top = order.firstOrNull() ?: return null
+        val p = top.parsed
+        if (!AutoChoice.isReady(p) || !choice.isNamed(p) || !qualifies(p, choice) || !choice.shows(p)) return null
+        return if (choice.isLast(top)) 0.0 else servicesGrace
+    }
+
     fun ready(now: Now, choice: AutoChoice, order: List<ScoredStream>): Verdict {
         if (now.answered.size >= now.asked.size) return Verdict(true)
         val top = order.firstOrNull() ?: return Verdict(false)
-        if (now.sinceFirst == null || !choice.starts(top.parsed) || awaitsLast(now, choice, order)) return Verdict(false)
+        if (now.sinceFirst == null || !choice.starts(top.parsed)) return Verdict(false)
+        if (awaitsLast(now, choice, order)) return Verdict(false, restForLast(now, choice, order))
         val first = now.sinceFirst
         val p = top.parsed
         val isLast = choice.isLast(top)
@@ -278,5 +307,10 @@ class AutoSettle {
         private const val cap = 10.0
         private const val grace = 0.35
         private const val share = 0.8
+        /** How long the addon of last time is waited for while another source could start; longer where a season keeps to its source. */
+        private const val lastGrace = 5.0
+        private const val lockedGrace = 10.0
+        /** How long what the services hold is waited for, likewise. */
+        internal const val servicesGrace = 2.5
     }
 }

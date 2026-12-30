@@ -11,6 +11,7 @@ import app.harbor.core.picker.AddonAnswer
 import app.harbor.core.picker.AutoChoice
 import app.harbor.core.picker.AutoSettle
 import app.harbor.core.picker.FoundSources
+import app.harbor.core.picker.PlayedSource
 import app.harbor.core.picker.RankedSources
 import app.harbor.core.picker.SourceShelf
 import app.harbor.core.picker.StreamChoices
@@ -29,6 +30,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** One search for a video's sources: the addons as they answer, what the profile's services add, and the list they make. */
 class SourceDesk(private val center: SourceCenter) {
@@ -46,6 +48,9 @@ class SourceDesk(private val center: SourceCenter) {
         private set
     /** What may start by itself, best first, once it is time to. */
     var order: List<ScoredStream> = emptyList()
+        private set
+    /** `order` is in place of the source of last time, whose addon hasn't answered. */
+    var standsIn = false
         private set
     /** It took too long to start anything by itself: the list is the viewer's, and goes on growing. */
     var gaveUp by mutableStateOf(false)
@@ -87,7 +92,7 @@ class SourceDesk(private val center: SourceCenter) {
      */
     suspend fun run(request: SourcesRequest, partial: Boolean, balanced: Boolean = false, again: Boolean = false, auto: AutoPick? = null): Unit = coroutineScope {
         this@SourceDesk.request = request
-        streams = sortedMapOf(); failures = emptyList(); order = emptyList(); owes = false; askedIds = emptyList(); pending = emptyList(); awaited = null; held = null
+        streams = sortedMapOf(); failures = emptyList(); order = emptyList(); owes = false; askedIds = emptyList(); pending = emptyList(); awaited = null; held = null; standsIn = false
         done = false; gaveUp = false
         // Whoever saves a file picks it by eye, or wants a whole season's: nothing is held back.
         val saving = request.download || request.season.isNotEmpty()
@@ -122,10 +127,30 @@ class SourceDesk(private val center: SourceCenter) {
             // The last answers don't wait for what the services hold.
             if (owes && !libraries.isCompleted) rank()
         } else streams[0] = own
-        val held = libraries.await()
-        val query = DebridLibrary.Query.asked(asked.type, asked.id, asked.name, asked.year, asked.season, asked.episode)
-        val library = desk.slugs.flatMap { DebridLibrary.streams(held.entries[it].orEmpty(), query) }
-        services = services.copy(library = library, holdings = desk.holdings(library + everything, held))
+        val sources = everything
+        var shown: Job? = null
+        val mine = async(Dispatchers.Default) {
+            val held = libraries.await()
+            val query = DebridLibrary.Query.asked(asked.type, asked.id, asked.name, asked.year, asked.season, asked.episode)
+            val library = desk.slugs.flatMap { DebridLibrary.streams(held.entries[it].orEmpty(), query) }
+            Triple(held, library, desk.holdings(library + sources, held))
+        }
+        if (auto != null && !gaveUp && desk.slugs.isNotEmpty()) {
+            // Asked for the list meanwhile, the viewer gets what there is.
+            look = { shown = launch { rank() } }
+            val (choice, list) = candidates(ranked(), auto)
+            val rest = AutoSettle().restForServices(choice, list)
+            if (rest != null && center.starting(list) != null && withTimeoutOrNull((rest * 1000).toLong()) { mine.await() } == null && !gaveUp) {
+                order = list
+                look = null
+                mine.cancel(); libraries.cancel()
+                return@coroutineScope
+            }
+        }
+        val (held, library, holdings) = mine.await()
+        look = null
+        shown?.join()
+        services = services.copy(library = library, holdings = holdings)
         debrids.note(held.troubles, desk)
         if (own.isEmpty()) center.shelf.put(SourceShelf.Kept(streams.toMap(), services, failures, askedIds), video, terms)
         finish(auto)
@@ -161,6 +186,9 @@ class SourceDesk(private val center: SourceCenter) {
         var looked = 0
         var wake: Job? = null
         var patience = began
+        var awaitedId: String? = null
+        // The services still say what they hold, which takes long.
+        var checking: Job? = null
         fun look(seconds: Double) {
             wake?.cancel()
             wake = launch { delay((seconds * 1000).toLong()); events.trySend(null) }
@@ -175,6 +203,7 @@ class SourceDesk(private val center: SourceCenter) {
                 if (answer != null) {
                     answered += answer.id
                     pending = pending - answer.id
+                    if (awaitedId?.let { PlayedSource.identity(it) == PlayedSource.identity(answer.id) } == true) awaited = null
                     if (answer.failure == null) streams[answer.place] = answer.streams else failures = failures + answer
                     if (answer.streams.isEmpty() && !(gaveUp && auto != null)) { if (auto == null || first == null) continue } else if (first == null) first = now()
                 }
@@ -190,9 +219,16 @@ class SourceDesk(private val center: SourceCenter) {
                     val since = first?.let { now() - it }
                     if (since != null && services.slugs.isNotEmpty()) {
                         val torrents = everything.count { TorrentSource.of(it) != null }
-                        if (since < AutoSettle.least) look(AutoSettle.least - since) else if (torrents != looked) {
+                        if (since < AutoSettle.least) look(AutoSettle.least - since) else if (torrents != looked && checking == null) {
                             looked = torrents
-                            services = services.copy(holdings = desk.holdings(everything, held ?: DebridDesk.Libraries()))
+                            val asks = async { desk.holdings(everything, held ?: DebridDesk.Libraries()) }
+                            val said = withTimeoutOrNull(2_000) { asks.await() }
+                            // A service that takes long says it later, and holds nothing up.
+                            if (said != null) services = services.copy(holdings = said) else checking = launch {
+                                services = services.copy(holdings = asks.await())
+                                checking = null
+                                events.trySend(null)
+                            }
                         }
                     }
                     val now = ranked()
@@ -202,10 +238,15 @@ class SourceDesk(private val center: SourceCenter) {
                     val settle = AutoSettle()
                     val at = AutoSettle.Now(now() - began, first?.let { now() - it }, askedIds, answered.toList(), resumes = pick.last)
                     val verdict = settle.ready(at, choice, list)
-                    if (verdict.go && center.starting(list) != null) { order = list; return@coroutineScope true }
+                    if (verdict.go && center.starting(list) != null) {
+                        order = list
+                        standsIn = settle.lacksLast(at, choice, list)
+                        return@coroutineScope true
+                    }
                     val waits = settle.awaitsLast(at, choice, list)
                     if (waits) patience = now()
-                    awaited = if (waits) choice.last?.addonId?.let { center.addon(it)?.name } else null
+                    awaitedId = if (waits) choice.last?.addonId else null
+                    awaited = awaitedId?.let { center.addon(it)?.name }
                     val next = verdict.again
                     if (now() - patience >= AutoSettle.most) {
                         auto = null

@@ -62,7 +62,7 @@ fun SourcesSheet(request: SourcesRequest) {
     Searches(finder) { pick, others ->
         // It may have been closed at the last moment, and be on its way down.
         if (way.sources === request) {
-            center.play(pick, finder.filled, finder.meta, others)
+            center.play(pick, finder.filled, finder.meta, others, finder.desk.standsIn)
             way.sources = null
         }
     }

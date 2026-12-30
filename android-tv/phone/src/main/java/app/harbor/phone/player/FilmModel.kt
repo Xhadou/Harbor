@@ -354,7 +354,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         panel = null
         val at = if (cameUp && position > 5_000) position else askedFrom
         save()
-        load(request.copy(source = s, others = emptyList(), auto = false), at)
+        load(request.copy(source = s, others = emptyList(), auto = false, standsIn = false), at)
     }
 
     private val listener = object : Player.Listener {
