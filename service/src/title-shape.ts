@@ -232,13 +232,8 @@ function trailers(d: Details): Clip[] {
     .slice(0, 5);
 }
 
-export function page(
-  kind: Kind,
-  d: Details,
-  rating: number | null,
-  videos: Array<Record<string, unknown>>,
-): Title | null {
-  const c = card(kind, d, rating);
+export function page(kind: Kind, d: Details, videos: Array<Record<string, unknown>>): Title | null {
+  const c = card(kind, d);
   if (!c) return null;
   const crew = d.credits?.crew ?? [];
   const director = names(
@@ -269,9 +264,6 @@ export function page(
     trailers: clips.map((v) => ({ source: v.key, type: "Trailer" })),
     trailerStreams: clips.map((v) => ({ title: v.name || c.name, ytId: v.key })),
     links: [
-      ...(c.imdbRating
-        ? [{ name: c.imdbRating, category: "imdb", url: `https://imdb.com/title/${c.id}` }]
-        : []),
       ...cast.map(link("Cast")),
       ...writer.map(link("Writers")),
       ...director.map(link("Directors")),
@@ -282,6 +274,14 @@ export function page(
       hasScheduledVideos: kind === "series" && !OVER.has(d.status ?? ""),
     },
   };
+}
+
+/** A title's page with IMDb's rating, which isn't TMDB's to give. */
+export function rated(meta: Title, rating: number | null): Title {
+  if (!rating) return meta;
+  const imdbRating = rating.toFixed(1);
+  const imdb = { name: imdbRating, category: "imdb", url: `https://imdb.com/title/${meta.id}` };
+  return { ...meta, imdbRating, links: [imdb, ...((meta.links as unknown[]) ?? [])] };
 }
 
 // ------------------------------------------------------------------ lists
