@@ -136,7 +136,9 @@ const de: Record<string, string> = {
   ...liveWeb,
   ...watching,
   ...genreRails,
+  ...usage,
 };
 
 export default de;
 import videoCast from "./de/video-cast";
+import usage from "./de/usage";

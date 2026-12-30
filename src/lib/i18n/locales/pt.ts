@@ -139,7 +139,9 @@ const pt: Record<string, string> = {
   ...liveWeb,
   ...watching,
   ...genreRails,
+  ...usage,
 };
 
 export default pt;
 import videoCast from "./pt/video-cast";
+import usage from "./pt/usage";

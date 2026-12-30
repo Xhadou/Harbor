@@ -130,7 +130,9 @@ const fr: Record<string, string> = {
   ...liveWeb,
   ...watching,
   ...genreRails,
+  ...usage,
 };
 
 export default fr;
 import videoCast from "./fr/video-cast";
+import usage from "./fr/usage";

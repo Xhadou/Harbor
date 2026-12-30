@@ -1,0 +1,49 @@
+const usage: Record<string, string> = {
+  "Data usage": "データ使用量",
+  "{size} still free": "空き容量 {size}",
+  "Clear {size}": "{size} を消去",
+  "Lists and pages": "リストとページ",
+  Pictures: "画像",
+  "Settings are always kept": "設定は常に保持されます",
+  "Downloads, biggest first": "ダウンロード（容量の大きい順）",
+  "{n} watched": "{n}件視聴済み",
+  "Delete what I've watched": "視聴済みを削除",
+  "Delete {n} downloads, {size}?": "ダウンロード{n}件（{size}）を削除しますか？",
+  "Delete by itself after watching": "視聴後に自動で削除",
+  "At once": "すぐに",
+  "After a day": "1日後",
+  "After a week": "1週間後",
+  "Only downloads this profile saved go by themselves.":
+    "自動で削除されるのは、このプロフィールが保存したダウンロードだけです。",
+  "{size} you have already watched goes now.": "視聴済みの{size}を今すぐ削除します。",
+  "Limit for all downloads": "ダウンロード全体の上限",
+  "Automatic downloads wait: the limit for downloads is reached.":
+    "自動ダウンロードは待機中です。ダウンロードの上限に達しました。",
+  "All time": "全期間",
+  "Wi-Fi": "Wi-Fi",
+  "Mobile data": "モバイルデータ通信",
+  "Films and episodes": "映画とエピソード",
+  "Pictures and lists": "画像とリスト",
+  "What used the most": "使用量の多いもの",
+  "{size} an hour": "1時間あたり{size}",
+  "Counting since {date}": "{date}から計測",
+  "Nothing counted yet": "まだ計測データはありません",
+  "{size} sent to other peers": "他のピアに{size}送信",
+  "Reset data usage?": "データ使用量をリセットしますか？",
+  "All numbers start again from zero.": "すべての数値がゼロから再開されます。",
+  "Your home network and this device don't count.":
+    "ホームネットワークとこのデバイス内の通信は含まれません。",
+  "Mobile data limit": "モバイルデータの上限",
+  "{size} a month": "月{size}",
+  "At the limit": "上限に達したとき",
+  "Ask before playing": "再生前に確認する",
+  "Pick smaller sources": "容量の小さいソースを選ぶ",
+  "You have used {used} of {limit} mobile data this month.":
+    "今月のモバイルデータ使用量は{limit}中{used}です。",
+  "Your mobile data limit is reached": "モバイルデータの上限に達しました",
+  "Play anyway": "このまま再生",
+  "Harbor picks smaller sources until next month.":
+    "Harborは来月まで容量の小さいソースを選びます。",
+};
+
+export default usage;
