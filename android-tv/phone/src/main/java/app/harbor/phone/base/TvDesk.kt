@@ -43,6 +43,8 @@ class TvDesk(
     private val page: (String) -> Unit,
     /** Says that the profile that is open can't, and why. */
     private val refuse: (TvPlace) -> Unit,
+    /** Closes what is open, for a link that comes into the middle of it. */
+    private val aside: () -> Unit,
     private val now: () -> Long,
 ) {
     /** `signs`: for whoever signs in now, and then asked at once; otherwise a profile has to be open. */
@@ -88,7 +90,7 @@ class TvDesk(
             at == TvPlace.SignedOut || !signedIn() -> if (!w.signs) waiting = Waiting(w.code, w.tv, true, w.until)
             at == TvPlace.Busy || at == TvPlace.Who && !w.signs -> {}
             (at == TvPlace.Child || at == TvPlace.Barred) && !w.signs -> { waiting = null; refuse(at) }
-            else -> { waiting = null; begin(w.code, w.tv) }
+            else -> { waiting = null; aside(); begin(w.code, w.tv) }
         }
     }
 

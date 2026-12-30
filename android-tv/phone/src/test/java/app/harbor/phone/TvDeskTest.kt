@@ -50,9 +50,10 @@ class TvDeskTest {
         var hold: CompletableDeferred<Unit>? = null
         val looked = mutableListOf<TvCode>()
         val pages = mutableListOf<String>()
+        var asides = 0
         val refusals = mutableListOf<TvPlace>()
         val refused get() = refusals.size
-        val desk = TvDesk(scope.backgroundScope, { looked += it; hold?.await(); found }, { place }, { signedIn }, { pages += it }, { refusals += it }, { scope.currentTime })
+        val desk = TvDesk(scope.backgroundScope, { looked += it; hold?.await(); found }, { place }, { signedIn }, { pages += it }, { refusals += it }, { asides++ }, { scope.currentTime })
         fun goes(to: TvPlace) { place = to; settle() }
         fun came(l: String = link) { desk.came(l); settle() }
         fun scans(text: String) { desk.scan(); desk.scanned(text); settle() }
@@ -105,8 +106,13 @@ class TvDeskTest {
         r.came()
         assertNull(r.desk.sheet)
         assertFalse(r.desk.waitsForSignIn)
+        assertEquals(0, r.asides)
         r.goes(TvPlace.In)
         assertEquals(TvStep.Asking, r.at)
+        assertEquals("Settings give way to it", 1, r.asides)
+        r.desk.close()
+        r.scans(other)
+        assertEquals("but not to a code scanned from there", 1, r.asides)
     }
 
     @Test fun `a child's profile can't, and the link is dropped`() = tried { r ->
