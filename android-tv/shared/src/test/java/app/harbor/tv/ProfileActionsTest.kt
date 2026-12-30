@@ -1,5 +1,7 @@
 package app.harbor.tv
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
@@ -15,9 +17,12 @@ private fun addon(url: String, name: String, id: String = name) =
 private class FakeShelf(override val id: String, var list: List<JsonObject>, override val stremio: Boolean = false) : AddonShelf {
     var away = false
     var refuses = false
+    /** Held, so that a write waits for it. */
+    var gate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
     var writes = 0
     override suspend fun read(): List<JsonObject> { if (away) throw java.io.IOException("away"); return list }
     override suspend fun write(before: List<JsonObject>, next: List<JsonObject>) {
+        gate?.await()
         if (away || refuses) throw java.io.IOException("refused")
         writes++
         list = next
@@ -172,7 +177,8 @@ class AddonDeskTest {
     private var on: FakeShelf = shelf
     private var used: List<JsonObject> = emptyList()
     private var adult = false
-    private val desk: AddonDesk = AddonDesk(prefs, { "me" }, { on }, { adult }, { url -> addon(url, "Asked", "C") }) { _, account -> used = inUse(account) }
+    private var who = "me"
+    private val desk: AddonDesk = AddonDesk(prefs, { who }, { on }, { adult }, { url -> addon(url, "Asked", "Asked") }) { _, account -> used = inUse(account) }
     private fun inUse(account: List<JsonObject>?) = desk.inUse(on, account)
     private fun names(l: List<JsonObject>) = l.map(AddonManager::nameOf)
 
@@ -205,6 +211,68 @@ class AddonDeskTest {
         val writes = shelf.writes
         assertEquals(AddonDesk.Kept.Shelf, desk.install(c))
         assertEquals(writes, shelf.writes)
+    }
+
+    private val c = addon("https://c.example/manifest.json", "C")
+    private val d = addon("https://d.example/manifest.json", "D")
+    private fun kept(profile: String) = names(DeviceAddons.list(prefs, profile))
+
+    /** Two changes for `me`, the second behind the first; `then` happens while both wait. */
+    private fun whileOneWaits(second: suspend () -> Any?, then: () -> Unit): Any? = runBlocking {
+        assertTrue(desk.read())
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        shelf.gate = gate
+        val first = launch { desk.install(c) }
+        val next = async { second() }
+        kotlinx.coroutines.yield()
+        then()
+        desk.forget()
+        gate.complete(Unit)
+        first.join()
+        next.await()
+    }
+
+    @Test fun aChangeThatWaitsStaysWithTheProfileThatAskedForIt() {
+        val other = FakeShelf("others", listOf(a, b), stremio = true)
+        assertEquals(AddonDesk.Kept.Shelf, whileOneWaits({ desk.install(d) }) { who = "other"; on = other })
+        assertEquals(listOf("A", "B", "C", "D"), names(shelf.list))
+        assertEquals("the profile that is on by then isn't touched", listOf("A", "B"), names(other.list))
+        assertEquals(0, other.writes)
+    }
+
+    @Test fun aRemovalThatWaitsTakesNothingFromTheNextProfile() {
+        val other = FakeShelf("others", listOf(a, b), stremio = true)
+        AddonSwitches.set("https://a.example/manifest.json", false, prefs, "me")
+        AddonSwitches.set("https://a.example/manifest.json", false, prefs, "other")
+        assertEquals(true, whileOneWaits({ desk.remove(a) }) { who = "other"; on = other })
+        assertEquals(listOf("B", "C"), names(shelf.list))
+        assertEquals(listOf("A", "B"), names(other.list))
+        assertEquals(emptySet<String>(), AddonSwitches.off(prefs, "me"))
+        assertEquals(setOf("https://a.example/manifest.json"), AddonSwitches.off(prefs, "other"))
+    }
+
+    @Test fun onASharedLoginWhatStaysOnThisDeviceIsTheAskersToo() {
+        DeviceAddons.set(listOf(d), prefs, "other")
+        assertEquals(AddonDesk.Kept.Here, whileOneWaits({ desk.install(addon("https://e.example/manifest.json", "E")) }) { shelf.refuses = true; who = "other" })
+        assertEquals(listOf("C", "E"), kept("me"))
+        assertEquals(listOf("D"), kept("other"))
+    }
+
+    @Test fun anOrderAndAMoveThatWaitStayWithTheirProfile() {
+        val other = FakeShelf("others", listOf(a, b, c), stremio = true)
+        whileOneWaits({ desk.saveOrder(listOf(a, b, c), listOf(c, b, a)) }) { who = "other"; on = other }
+        assertEquals(listOf("C", "B", "A"), names(shelf.list))
+        assertEquals(listOf("A", "B", "C"), names(other.list))
+        assertEquals(1, AddonOrder.backups(prefs, "me").size)
+        who = "me"; on = shelf; shelf.gate = null
+        shelf.list = listOf(a, b)
+        DeviceAddons.set(listOf(d), prefs, "me")
+        DeviceAddons.set(listOf(d), prefs, "other")
+        whileOneWaits({ desk.moveToAccount() }) { who = "other"; on = other }
+        assertEquals(4, shelf.list.size)
+        assertEquals(listOf("A", "B", "C"), names(other.list))
+        assertTrue(kept("me").isEmpty())
+        assertEquals(listOf("D"), kept("other"))
     }
 
     @Test fun newOptionsTakeTheOldOnesPlace() = runBlocking {
