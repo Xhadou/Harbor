@@ -1,6 +1,5 @@
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
+import { isTitleService, titlesDoor } from "@/lib/title-service";
 
-const ART = `${HARBOR_API_BASE}/titles/art/`;
 const METAHUB =
   /^https?:\/\/(?:images|live)\.metahub\.space\/(poster|background|logo)\/\w+\/(tt\d+)\/img/i;
 
@@ -10,15 +9,15 @@ const nowhere = new Set<string>();
 export function titleArtAfter(url: string): string | null {
   const [, kind, id] = METAHUB.exec(url) ?? [];
   if (!kind) return null;
-  const art = `${ART}${kind.toLowerCase()}/${id}`;
-  return nowhere.has(art) ? null : art;
+  const art = `${kind.toLowerCase()}/${id}`;
+  return nowhere.has(art) ? null : `${titlesDoor()}/art/${art}`;
 }
 
 function onPictureFailed(event: Event): void {
   const img = event.target;
   if (!(img instanceof HTMLImageElement)) return;
-  if (img.src.startsWith(ART)) {
-    nowhere.add(img.src);
+  if (isTitleService(img.src)) {
+    nowhere.add(img.src.split("/").slice(-2).join("/"));
     return;
   }
   const next = titleArtAfter(img.src);

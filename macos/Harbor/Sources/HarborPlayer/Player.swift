@@ -15,10 +15,10 @@ public final class Player {
     let core: MPVCore
     var smoothing: Smoothing?
 
-    public init(_ configuration: PlayerConfiguration = PlayerConfiguration()) {
+    public init(_ configuration: PlayerConfiguration = PlayerConfiguration(), meter: Meter = .shared) {
         let state = PlayerState()
         self.state = state
-        core = MPVCore(configuration) { [weak state] events in
+        core = MPVCore(configuration, meter: meter) { [weak state] events in
             // mpv's state reaches the UI in batches, in the order mpv sent it.
             DispatchQueue.main.async {
                 MainActor.assumeIsolated { state?.apply(events) }
@@ -54,6 +54,9 @@ public final class Player {
         core.command(args)
         if !paused { core.set("pause", "no") }
     }
+
+    /// What the files opened from here on cost is counted as this (HarborKit's `Meter`); nil, as at first, counts nothing.
+    public func count(as label: Meter.Label?) { core.count(as: label) }
 
     public func play() { core.set("pause", "no") }
     public func pause() { core.set("pause", "yes") }

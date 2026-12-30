@@ -9,8 +9,10 @@ public enum HarborEnvironment {
     public static let current: [String: String] = {
         let all = ProcessInfo.processInfo.environment
         #if DEBUG || HARBOR_DEV
+        // Nothing listens there: a test that names no service must not reach the deployed one.
+        let closed = NSClassFromString("XCTestCase") == nil ? [:] : [serviceVariable: "http://127.0.0.1:9", relayVariable: "ws://127.0.0.1:9"]
         // The name is how check-package.py recognises a build that still has the switches.
-        return all.merging(["HARBOR_DEVELOPMENT_BUILD": "1"]) { $1 }
+        return closed.merging(all) { $1 }.merging(["HARBOR_DEVELOPMENT_BUILD": "1"]) { $1 }
         #else
         return withoutSwitches(all)
         #endif
@@ -30,6 +32,14 @@ public enum HarborEnvironment {
         var s = raw
         while s.hasSuffix("/") { s.removeLast() }
         return s
+    }
+
+    public static let titlesVariable = "HARBOR_TITLES_URL"
+
+    /// Where films and shows are asked for first; nil when a test's service stands in and has no such door.
+    public static func titlesURL(_ environment: [String: String] = HarborEnvironment.current) -> String? {
+        if let own = environment[titlesVariable], !own.isEmpty { return own }
+        return serviceURL(environment) == harborService ? harborTitles : nil
     }
 
     public static let relayVariable = "HARBOR_RELAY_URL"

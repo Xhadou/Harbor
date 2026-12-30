@@ -20,6 +20,7 @@ extension Households {
                 if let code { return .text(#"{"error":"\#(code)"}"#, status: status) }
                 return .text(#"{"token":"t","refresh":"r","user":{"id":"u1","username":"sam"},"recoveryCode":"AAAAA-BBBBB-CCCCC-DDDDD"}"#)
             }
+            Household.ownFolder()
             let app = AppModel(environment: ["HARBOR_SERVICE_URL": web.origin, "HARBOR_DEV_OUTSIDE": web.origin, "HARBOR_DEV_LANGUAGE": "en"], store: MemoryStore(stored), secrets: MemoryStore())
             Self.kept.append((app, web))
             return try #require(app.gate)

@@ -14,10 +14,10 @@ import kotlinx.serialization.json.put
 private val USERNAME = Regex("^[a-zA-Z0-9_]{3,24}$")
 
 /** What is wrong with a new account's details, in the words to show; null when nothing is. */
-internal fun signupProblem(username: String, password: String, again: String): String? = when {
-    !USERNAME.matches(username) -> "A username is 3 to 24 letters, numbers or underscores."
-    password.length < 8 -> "Your password needs to be at least 8 characters."
-    password != again -> "The two passwords don't match."
+internal fun signupProblem(username: String, password: String, again: String): GateAnswer.Refused? = when {
+    !USERNAME.matches(username) -> GateAnswer.Refused("A username is 3 to 24 letters, numbers or underscores.", TypedPart.Name)
+    password.length < 8 -> GateAnswer.Refused("Your password needs to be at least 8 characters.", TypedPart.Password)
+    password != again -> GateAnswer.Refused("The two passwords don't match.", TypedPart.Again)
     else -> null
 }
 

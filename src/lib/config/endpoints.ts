@@ -9,6 +9,12 @@ export const HARBOR_API_BASE = resolveBase(
   "https://harbor-service.foreverwillin1.workers.dev",
 );
 
+/** The same service's films and shows, kept near whoever asks (service/pages). */
+export const HARBOR_TITLES_BASE = resolveBase(
+  import.meta.env.VITE_HARBOR_TITLES_BASE,
+  import.meta.env.VITE_HARBOR_API_BASE ? HARBOR_API_BASE : "https://harbor-titles.pages.dev",
+);
+
 export const HARBOR_TVDB_BASE = resolveBase(import.meta.env.VITE_HARBOR_TVDB_BASE, HARBOR_API_BASE);
 
 export const HARBOR_BUGS_BASE = resolveBase(import.meta.env.VITE_HARBOR_BUGS_BASE, HARBOR_API_BASE);

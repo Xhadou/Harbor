@@ -15,7 +15,7 @@ struct TitleServiceTests {
         }
     }
 
-    private func service(_ clock: @escaping @Sendable () -> Int = { 1 }, seconds: Double = 5) -> TitleService { TitleService(base: "https://own.example", seconds: seconds, clock: clock) }
+    private func service(_ clock: @escaping @Sendable () -> Int = { 1 }, seconds: Double = 5) -> TitleService { TitleService(base: "https://own.example", near: nil, seconds: seconds, clock: clock) }
     private let film = "meta/movie/tt1234567.json", top = "catalog/movie/top.json"
 
     @Test func itsOwnAnswerIsEnough() async throws {
@@ -73,8 +73,71 @@ struct TitleServiceTests {
     }
 
     @Test func aPictureMetahubLacks() {
-        #expect(TitleService.art(for: "https://images.metahub.space/poster/small/tt1234567/img", base: "https://own.example") == "https://own.example/titles/art/poster/tt1234567")
-        #expect(TitleService.art(for: "https://images.metahub.space/logo/medium/tt1234567/img", base: "https://own.example") == "https://own.example/titles/art/logo/tt1234567")
-        for url in ["https://image.tmdb.org/t/p/w500/x.jpg", "https://images.metahub.space/poster/small/kitsu:1/img", "https://episodes.metahub.space/tt1234567/1/1/w300.jpg"] { #expect(TitleService.art(for: url) == nil) }
+        #expect(service().art(for: "https://images.metahub.space/poster/small/tt1234567/img") == "https://own.example/titles/art/poster/tt1234567")
+        #expect(service().art(for: "https://images.metahub.space/logo/medium/tt1234567/img") == "https://own.example/titles/art/logo/tt1234567")
+        for url in ["https://image.tmdb.org/t/p/w500/x.jpg", "https://images.metahub.space/poster/small/kitsu:1/img", "https://episodes.metahub.space/tt1234567/1/1/w300.jpg"] { #expect(service().art(for: url) == nil) }
+    }
+
+    // MARK: The door nearby
+
+    /// Which of the two doors were asked, and Cinemeta.
+    private final class Doors: HTTPClient {
+        let asked = Locked<[String]>([]), near: Locked<HTTPResponse?>, own: Locked<HTTPResponse?>
+        init(near: HTTPResponse?, own: HTTPResponse? = HTTPResponse(200, #"{"meta":{"name":"own"}}"#)) { self.near = Locked(near); self.own = Locked(own) }
+        func send(_ r: HTTPRequest) async throws -> HTTPResponse {
+            let who = r.url.hasPrefix("https://near.example/titles/") ? "near" : r.url.hasPrefix("https://own.example/titles/") ? "own" : "cinemeta"
+            asked.withLock { $0.append(who) }
+            if who == "cinemeta" { return HTTPResponse(200, #"{"meta":{"name":"theirs"}}"#) }
+            let door = who == "near" ? near : own
+            guard let answer = door.withLock({ $0 }) else { throw Unreachable() }
+            return answer
+        }
+        func took() -> [String] { asked.withLock { let a = $0; $0 = []; return a } }
+    }
+
+    private func doored(_ clock: @escaping @Sendable () -> Int = { 1 }) -> TitleService { TitleService(base: "https://own.example", near: "https://near.example", clock: clock) }
+
+    @Test func theNearDoorIsEnough() async throws {
+        let http = Doors(near: HTTPResponse(200, #"{"meta":{"name":"near"}}"#)), s = doored()
+        #expect(try await s.ask(film, http)["meta"]?["name"]?.string == "near")
+        #expect(http.took() == ["near"])
+        #expect(s.art(for: "https://images.metahub.space/poster/small/tt1234567/img") == "https://near.example/titles/art/poster/tt1234567")
+    }
+
+    @Test(arguments: [nil, HTTPResponse(503, "The service can't be reached"), HTTPResponse(200, "<html>")])
+    func aShutNearDoorIsPassedByForTenMinutes(_ shut: HTTPResponse?) async throws {
+        let now = Locked(1000), http = Doors(near: shut), s = doored { now.withLock { $0 } }
+        #expect(try await s.ask(film, http)["meta"]?["name"]?.string == "own")
+        #expect(http.took() == ["near", "own"])
+        #expect(s.art(for: "https://images.metahub.space/poster/small/tt1234567/img") == "https://own.example/titles/art/poster/tt1234567")
+        _ = try await s.ask(film, http)
+        #expect(http.took() == ["own"])
+        now.withLock { $0 += TitleService.rest }
+        _ = try await s.ask(film, http)
+        #expect(http.took() == ["near", "own"])
+    }
+
+    @Test func theServicesOwnWordIsntAskedForTwice() async throws {
+        let http = Doors(near: HTTPResponse(502, #"{"error":"titles_unavailable"}"#)), s = doored()
+        #expect(try await s.ask(film, http)["meta"]?["name"]?.string == "theirs")
+        #expect(http.took() == ["near", "cinemeta"])
+        http.near.withLock { $0 = HTTPResponse(200, #"{"meta":null}"#) }
+        #expect(try await doored().ask(film, http)["meta"]?["name"]?.string == "theirs")
+        #expect(http.took() == ["near", "cinemeta"])
+    }
+
+    @Test func withBothDoorsShutTheNearOneIsntBlamed() async throws {
+        let http = Doors(near: nil, own: nil), now = Locked(1000), s = doored { now.withLock { $0 } }
+        _ = try await s.ask(film, http)
+        #expect(http.took() == ["near", "own", "cinemeta"])
+        now.withLock { $0 += TitleService.rest }
+        _ = try await s.ask(film, http)
+        #expect(http.took() == ["near", "own", "cinemeta"])
+    }
+
+    @Test func aTestsServiceHasNoNearDoor() {
+        #expect(HarborEnvironment.titlesURL([:]) == harborTitles)
+        #expect(HarborEnvironment.titlesURL(["HARBOR_SERVICE_URL": "http://127.0.0.1:1"]) == nil)
+        #expect(HarborEnvironment.titlesURL(["HARBOR_SERVICE_URL": "http://127.0.0.1:1", "HARBOR_TITLES_URL": "http://127.0.0.1:2"]) == "http://127.0.0.1:2")
     }
 }

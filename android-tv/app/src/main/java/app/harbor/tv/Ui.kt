@@ -129,6 +129,17 @@ internal fun SignOutButton(model: AppModel, modifier: Modifier = Modifier) {
 /** The light behind the sign-in pages: Who's watching's glow, before there is a profile to colour it. */
 private val SignInGlow = Color(0xFF4A78C8)
 
+/** What the sign-in pages stand in: the light, and Harbor's name at the top left. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+internal fun SignInRoom() {
+    ProfileGlow(SignInGlow)
+    Text(
+        "Harbor", style = H.headline.copy(color = H.text.copy(alpha = 0.55f), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        modifier = Modifier.padding(start = PageEdge, top = 36.dp).arrive(Unit, 0),
+    )
+}
+
 /**
  * A sign-in page, laid out as Who's watching is: the room lit by a soft glow, Harbor's name at
  * the top left, and in the middle what it is for, then its fields and buttons in one narrow
@@ -137,11 +148,7 @@ private val SignInGlow = Color(0xFF4A78C8)
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun SignInPage(title: String, note: String, model: AppModel, first: FocusRequester, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    ProfileGlow(SignInGlow)
-    Text(
-        "Harbor", style = H.headline.copy(color = H.text.copy(alpha = 0.55f), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        modifier = Modifier.padding(start = PageEdge, top = 36.dp).arrive(Unit, 0),
-    )
+    SignInRoom()
     Column(Modifier.fillMaxSize().padding(horizontal = 96.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(title, style = H.display.copy(fontSize = 40.sp_()), textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.arrive(Unit, 0))
         Spacer(Modifier.height(10.dp))

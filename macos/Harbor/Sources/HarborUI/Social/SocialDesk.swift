@@ -206,7 +206,7 @@ final class SocialDesk {
     }
 
     private static func picture(_ address: String) async -> Data? {
-        let from: SystemPicture? = if let b = BundledAvatars.image(address) { b } else if address.hasPrefix("https://"), let u = URL(string: address), let (d, _) = try? await URLSession.shared.data(from: u) { SystemPicture(data: d) } else { nil }
+        let from: SystemPicture? = if let b = BundledAvatars.image(address) { b } else if address.hasPrefix("https://"), let u = URL(string: address), let (d, _) = try? await CountedSession.shared.data(from: u) { SystemPicture(data: d) } else { nil }
         guard let image = from?.pixels, image.width > 0, image.height > 0,
               let c = CGContext(data: nil, width: 256, height: 256, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
         c.interpolationQuality = .high

@@ -118,7 +118,7 @@ class SeasonDownload(
                 } catch (_: Exception) {
                     return@inPairs
                 }
-                if (isStill(who) && SeasonPack.matches(name, v) && center.add(title, v, v.id, pack) != null) queued++
+                if (isStill(who) && SeasonPack.matches(name, v) && center.add(title, v, v.id, pack, auto = true) != null) queued++
             }
         }
         return SeasonResult(episodes.size, queued, episodes.size - queued)
@@ -137,7 +137,7 @@ class SeasonDownload(
             inPairs(episodes) { v ->
                 if (!isStill(who)) return@inPairs
                 val s = host.bestSource(v)
-                if (s != null && isStill(who) && center.add(title, v, v.id, s.parsed, BestDownload.label(s.parsed)) != null) queued++
+                if (s != null && isStill(who) && center.add(title, v, v.id, s.parsed, BestDownload.label(s.parsed), auto = true) != null) queued++
                 done++
                 if (isStill(who)) state.update { it.copy(note = tr("Checked {done} of {total} episodes.", "done" to done, "total" to episodes.size)) }
             }

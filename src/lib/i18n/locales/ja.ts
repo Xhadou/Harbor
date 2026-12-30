@@ -134,7 +134,9 @@ const ja: Record<string, string> = {
   ...watching,
   ...ownGround,
   ...genreRails,
+  ...usage,
 };
 
 export default ja;
 import videoCast from "./ja/video-cast";
+import usage from "./ja/usage";

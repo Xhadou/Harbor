@@ -1,5 +1,6 @@
 package app.harbor.phone.pages.settings
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -96,14 +97,21 @@ private fun Segments(title: String, under: String?, c: Control.Menu) {
     val at = c.get()
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp)) {
         SetWords(title, under)
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f)).padding(3.dp), Arrangement.spacedBy(3.dp)) {
-            for (o in c.options()) {
-                val on = o.value == at
-                Box(
-                    Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp).clip(RoundedCornerShape(11.dp)).background(if (on) Color.White.copy(alpha = 0.2f) else Color.Transparent)
-                        .clickable(role = Role.RadioButton) { if (!on) c.set(o.value) }.semantics { selected = on }.padding(6.dp), Alignment.Center,
-                ) { Text(o.words(), style = Type.subheadline.medium, textAlign = TextAlign.Center) }
-            }
+        SetSegments(c.options().map { it.words() to it.value }, at, Modifier.fillMaxWidth(), c.set)
+    }
+}
+
+/** The choices themselves: each one's words and what it stands for. */
+@Composable
+internal fun <T> SetSegments(all: List<Pair<String, T>>, at: T, modifier: Modifier = Modifier, pick: (T) -> Unit) {
+    Row(modifier.height(IntrinsicSize.Min).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f)).padding(3.dp), Arrangement.spacedBy(3.dp)) {
+        for ((words, value) in all) {
+            val on = value == at
+            val lit by animateFloatAsState(if (on) 0.2f else 0f, Motion.quick.here(), label = "segment")
+            Box(
+                Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp).clip(RoundedCornerShape(11.dp)).background(Color.White.copy(alpha = lit))
+                    .clickable(role = Role.RadioButton) { if (!on) pick(value) }.semantics { selected = on }.padding(6.dp), Alignment.Center,
+            ) { Text(words, style = Type.subheadline.medium, textAlign = TextAlign.Center) }
         }
     }
 }

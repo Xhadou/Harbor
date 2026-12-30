@@ -67,7 +67,7 @@ public final class ServerNetwork: NSObject, HTTPClient, URLSessionTaskDelegate, 
         c.connectionProxyDictionary = [:]
         c.httpShouldSetCookies = false
         c.urlCache = nil
-        session = URLSession(configuration: c)
+        session = .counted(c)
     }
 
     deinit { session.finishTasksAndInvalidate() }

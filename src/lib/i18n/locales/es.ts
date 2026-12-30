@@ -126,7 +126,9 @@ const es: Record<string, string> = {
   ...watching,
   ...ownGround,
   ...genreRails,
+  ...usage,
 };
 
 export default es;
 import videoCast from "./es/video-cast";
+import usage from "./es/usage";

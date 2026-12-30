@@ -9,6 +9,9 @@ import app.harbor.core.downloads.FetchTries
 import app.harbor.core.downloads.FetchTrouble
 import app.harbor.core.downloads.FetchesFiles
 import app.harbor.core.downloads.FileInfo
+import app.harbor.core.usage.Meter
+import app.harbor.core.usage.UsageBook
+import app.harbor.core.usage.counted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -39,8 +42,11 @@ class OkHttpFetcher(
     private val mobile: () -> Boolean,
     private val free: (File) -> Long,
     private val client: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS).readTimeout(FetchesFiles.SILENCE_SECONDS.toLong(), TimeUnit.SECONDS).build(),
+        .connectTimeout(30, TimeUnit.SECONDS).readTimeout(FetchesFiles.SILENCE_SECONDS.toLong(), TimeUnit.SECONDS)
+        .counted(UsageBook.Kind.download).build(),
     private val rest: suspend (Long) -> Unit = { delay(it) },
+    /** What may use mobile data waits for Wi-Fi all the same. */
+    private val spares: (FetchRequest) -> Boolean = { false },
 ) : FetchesFiles {
     private class Handle {
         @Volatile var stopped = false
@@ -50,7 +56,7 @@ class OkHttpFetcher(
     private val handles = ConcurrentHashMap<String, Handle>()
     private val hosts = ConcurrentHashMap<String, Semaphore>()
 
-    private fun held() = DownloadNet.wait(way(), mobile()) != null
+    private fun held(r: FetchRequest) = DownloadNet.wait(way(), mobile() && !spares(r)) != null
 
     override fun start(request: FetchRequest): Flow<FetchStep> {
         val h = Handle()
@@ -70,7 +76,7 @@ class OkHttpFetcher(
         var tries = FetchTries()
         var before = request.before
         while (true) {
-            while (!h.stopped && held()) rest(500)
+            while (!h.stopped && held(request)) rest(500)
             var slot = false
             while (!h.stopped && !slot) {
                 slot = host.tryAcquire()
@@ -93,7 +99,7 @@ class OkHttpFetcher(
             } catch (e: IOException) {
                 if (h.stopped) break
                 // Gone over to the mobile network: no fault of the source.
-                if (held()) continue
+                if (held(request)) continue
                 tries = tries.got(part.length())
                 when (val next = tries.broke(heard, ranged)) {
                     is FetchTries.Next.GiveUp -> throw next.why
@@ -137,6 +143,7 @@ class OkHttpFetcher(
         if (have > 0) asked.header("Range", "bytes=$from-")
         // A tag is one address's own. A server that has another file there by now sends all of that.
         if (have > 0 && before?.link == request.url) before.tag?.let { asked.header("If-Range", it) }
+        asked.tag(Meter.Label::class.java, Meter.Label(UsageBook.Kind.download, request.use))
         val call = client.newCall(asked.build())
         h.call = call
         if (h.stopped) call.cancel()
@@ -179,7 +186,7 @@ class OkHttpFetcher(
                 while (true) {
                     val n = source.read(buffer)
                     if (n < 0) break
-                    if (h.stopped || held()) throw IOException("stopped")
+                    if (h.stopped || held(request)) throw IOException("stopped")
                     try {
                         out.write(buffer, 0, n)
                     } catch (_: IOException) {

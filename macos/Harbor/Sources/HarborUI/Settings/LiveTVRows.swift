@@ -7,8 +7,8 @@ extension SettingsCatalog {
                trKey("Adds a Playlists item to the navigation for browsing movies and shows from your M3U or Xtream playlists (the same ones you add for Live TV). Off by default to keep the nav tidy.")),
     ], shown: { $0.active?.kid != true })
 
-    static let liveCaches = SettingsSection(rows: [
+    static let liveCaches = [
         SettingsRow(id: "live.clear", label: trKey("Live TV caches"), desc: trKey("Parsed playlists, program guide, and series info. Re-downloads on next open."),
                     control: .button(trKey("Clear")) { model in Task { await model.extras.liveDesk.clearCaches(); model.center.say(tr("Cleared")) } }),
-    ], shown: { $0.active?.kid != true })
+    ]
 }

@@ -794,6 +794,7 @@ pub fn run() {
             torrent_engine::torrent_engine_select,
             torrent_engine::torrent_engine_select_set,
             torrent_engine::torrent_engine_stats,
+            torrent_engine::torrent_engine_traffic,
             torrent_engine::torrent_engine_list,
             torrent_engine::torrent_engine_pause,
             torrent_engine::torrent_engine_resume,

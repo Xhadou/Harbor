@@ -2,6 +2,8 @@ package app.harbor.tv
 
 import app.harbor.core.streams.AddonStream
 import java.util.concurrent.TimeUnit
+import app.harbor.core.usage.UsageBook
+import app.harbor.core.usage.counted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -51,6 +53,7 @@ object Net {
     @Volatile var client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
+        .counted(UsageBook.Kind.other)
         .build()
 
     /** `most`: the most bytes taken of an answer, for an address anybody may have typed. A longer one counts as none. */

@@ -21,6 +21,8 @@ final class DownloadCenter {
     @ObservationIgnored private var running: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var headers: [String: [String: String]] = [:]
     @ObservationIgnored private var torrents: [String: OpenTorrent] = [:]
+    /// How much of each that runs is in the usage book.
+    @ObservationIgnored private var counted: [String: Int64] = [:]
     @ObservationIgnored private var keeping: Task<Void, Never>?
     /// The film that was asked for last, on its way to the player.
     @ObservationIgnored private(set) var opening: Task<Void, Never>?
@@ -90,6 +92,7 @@ final class DownloadCenter {
         d.label = label
         d.release = ReleaseMark(source)
         d.owner = host.owner
+        d.savedBy = extras.app.active?.syncId
         if from.needsHeaders { headers[d.id] = StreamSetup.headers(of: source.stream) }
         all.insert(d, at: 0)
         keep()
@@ -148,6 +151,10 @@ final class DownloadCenter {
         // Whoever came in meanwhile has other services: what those say is no word on this one.
         do { from = try await address(id, d) } catch { if goes(id) { throw error }; return }
         guard goes(id) else { return }
+        // A torrent's bytes are the engine's to tell.
+        if let t = torrents[id] { extras.usage.saves(t.infoHash, for: d) }
+        let home = torrents[id] != nil || !extras.usage.meter.takes(URL(string: from.link))
+        change(id) { $0.atHome = home }
         try await follow(id, fetcher.start(.init(id: id, url: from.link, destination: d.file, headers: from.headers)))
     }
 
@@ -177,9 +184,13 @@ final class DownloadCenter {
         for try await step in steps {
             switch step {
             case .started(let resumed, let total):
+                // Less than there was: it is fetched from its beginning again. More: that came while nobody looked.
+                counted[id] = min(resumed, counted[id] ?? self[id]?.received ?? 0)
+                count(id, upTo: resumed)
                 mark = (resumed, .now)
                 change(id) { $0.received = resumed; $0.total = total ?? $0.total }
             case .received(let got, let total):
+                count(id, upTo: got)
                 let now = ContinuousClock.now
                 guard now - shown >= .milliseconds(250) else { continue }
                 shown = now
@@ -190,13 +201,24 @@ final class DownloadCenter {
                 }
                 change(id, soon: true) { $0.received = got; $0.total = total ?? $0.total }
             case .finished(let got):
+                count(id, upTo: got)
+                counted[id] = nil
                 change(id) { $0.status = .done; $0.received = got; $0.total = got; $0.error = nil }
                 headers[id] = nil
             case .cancelled(let got):
+                count(id, upTo: got)
                 change(id) { $0.received = got; if $0.status == .downloading { $0.status = host.stopped } }
             case .failed: break
             }
         }
+    }
+
+    private func count(_ id: String, upTo got: Int64) {
+        guard let d = self[id] else { return }
+        let had = counted[id] ?? d.received
+        guard got > had else { return }
+        counted[id] = got
+        if d.atHome != true { extras.usage.meter.add(.download, received: got - had, for: extras.usage.label(d).use) }
     }
 
     private func failed(_ id: String, _ error: any Error) {
@@ -283,7 +305,7 @@ final class DownloadCenter {
                 try await fetcher.delete(file, playing: playing, inUse: others, expected: info)
             }
         }
-        headers[id] = nil
+        headers[id] = nil; counted[id] = nil
         withAnimation(Motion.pick(Motion.quick, reduce: extras.app.reduceMotion)) { all.removeAll { $0.id == id } }
         keep()
     }
@@ -366,7 +388,7 @@ final class DownloadCenter {
         keep()
     }
 
-    private func change(_ id: String, soon: Bool = false, _ edit: (inout DownloadItem) -> Void) {
+    func change(_ id: String, soon: Bool = false, _ edit: (inout DownloadItem) -> Void) {
         guard let i = all.firstIndex(where: { $0.id == id }) else { return }
         var d = all[i]
         edit(&d)

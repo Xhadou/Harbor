@@ -21,6 +21,8 @@ final class ParkedAccountsTests {
         try put("downloads.json", "ann's downloads")
         try put("LiveTV/playlists", "ann's channels")
         try put("engine/state", "engine")
+        try put("usage.json", "this Mac's data")
+        store.set("20", for: "usage.mobileLimitGb")
         try put("settings.json", "the app before")
     }
 
@@ -60,6 +62,7 @@ final class ParkedAccountsTests {
     }
 
     func whatIsTheMacs() {
+        #expect(text("usage.json") == "this Mac's data" && store.string("usage.mobileLimitGb") == "20")
         #expect(store.string(UpdateChannel.key) == "beta")
         #expect(text("engine/state") == "engine")
         #expect(text("settings.json") == "the app before")

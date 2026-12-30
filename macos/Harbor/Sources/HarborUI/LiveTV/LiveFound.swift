@@ -84,6 +84,7 @@ final class ChannelPreview {
             ]))
             for (k, v) in StreamSetup.options(StreamOpening(url: ch.url, headers: ch.headers, live: true, networkOnly: true)) { p.set(k, v) }
             SoundOutputs.shared.lead(p)
+            p.count(as: .init(.live))
             p.load(ch.url)
             player = p
             let began = Date()

@@ -4,7 +4,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -34,9 +33,9 @@ class HarborSignupTest {
 
     @Test fun checksWhatTheMacChecks() {
         assertNull(signupProblem("sam_1", "longenough", "longenough"))
-        assertNotNull(signupProblem("sa", "longenough", "longenough"))
-        assertNotNull(signupProblem("sam smith", "longenough", "longenough"))
-        assertNotNull(signupProblem("sam", "short", "short"))
-        assertNotNull(signupProblem("sam", "longenough", "longenougH"))
+        assertEquals(TypedPart.Name, signupProblem("sa", "longenough", "longenough")?.about)
+        assertEquals(TypedPart.Name, signupProblem("sam smith", "longenough", "longenough")?.about)
+        assertEquals(TypedPart.Password, signupProblem("sam", "short", "short")?.about)
+        assertEquals(TypedPart.Again, signupProblem("sam", "longenough", "longenougH")?.about)
     }
 }

@@ -127,7 +127,7 @@ class SettingsRowsTest {
             val to = (row.control as? Control.Lead)?.to
             if (to is Stop.Page) assertNotNull(row.id, catalog.page(to.id))
         }
-        for (id in listOf("profiles", "harbor", "stremio", "addons", "sources", "metadata", "trackers", "playback", "subtitles", "languages", "home", "titles", "storage", "advanced", "about"))
+        for (id in listOf("profiles", "harbor", "stremio", "addons", "sources", "metadata", "trackers", "playback", "subtitles", "languages", "home", "titles", "storage", "usage", "advanced", "about"))
             assertNotNull(id, catalog.page(id))
         val ids = rows.map { it.id }.filterNot { it.startsWith("#") }
         assertEquals(ids.size, ids.toSet().size)
@@ -137,6 +137,8 @@ class SettingsRowsTest {
         val hits = catalog.search(catalog.hits(), "skip intro")
         assertTrue(hits.any { it.row.id == "autoSkipIntro" && it.page.id == "playback" })
         assertTrue(catalog.hits(setOf("addons")).none { it.page.id == "addons" })
+        for (words in listOf("data usage", "mobile data", "bandwidth", "wi-fi")) assertTrue(words, catalog.search(catalog.hits(), words).any { it.page.id == "usage" })
+        for (words in listOf("storage", "cache", "disk space", "delete watched")) assertTrue(words, catalog.search(catalog.hits(), words).any { it.page.id == "storage" })
     }
 
     /** One page slides out while the next slides in, and two that are kept under one name can't both be there. */

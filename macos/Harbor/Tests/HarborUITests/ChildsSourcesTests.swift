@@ -15,6 +15,7 @@ struct ChildsSourcesTests {
         let web = try await Loopback { _ in
             .text(#"{"streams":[{"name":"Film 1080p","title":"Film 2024 1080p WEB-DL","externalUrl":"https://example.com/1"},{"name":"Film 1080p","title":"Film 2024 1080p WEB-DL","url":"https://example.com/film.mkv"}]}"#, type: "application/json")
         }
+        Household.ownFolder()
         let app = AppModel(environment: ["HARBOR_SERVICE_URL": web.origin, "HARBOR_DEV_OUTSIDE": web.origin, "HARBOR_DEV_LANGUAGE": "en"], store: MemoryStore(), secrets: MemoryStore())
         app.settings = ["pickerLayout": .string(layout)]
         app.addons = [Addon(base: web.origin, name: "A", resources: [.init(name: "stream", types: nil, prefixes: nil)], id: "a")]

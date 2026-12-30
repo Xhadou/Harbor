@@ -230,12 +230,13 @@ extension SettingsCatalog {
     // MARK: Storage
 
     static let storage = SettingsPage(id: "storage", label: trKey("Storage"), symbol: "internaldrive", more: true, tabs: [
-        SettingsTab(id: "overview", label: trKey("Overview"), sections: [
-            SettingsSection(title: trKey("Storage overview"),
-                            subtitle: trKey("Review local app data and caches. Cached pages rebuild as you browse; temporary video files are managed separately."),
-                            rows: [toggle("storage.used", trKey("Space in use"))], view: .made { AnyView(StorageOverviewPart(model: $0)) }),
-        ]),
-        SettingsTab(id: "video", label: trKey("Video files"), sections: [
+        SettingsTab(id: "storage", label: trKey("Storage"), sections: [
+            // Search looks in the descriptions too; these are for that alone.
+            SettingsSection(rows: [
+                toggle("storage.streams", trKey("Stream cache"), "clear cache"), toggle("storage.pictures", trKey("Pictures"), "poster thumbnails image cache"),
+                toggle("storage.lists", trKey("Lists and pages"), "app data cache temporary files guide"),
+                toggle("storage.titles", trKey("Downloads, biggest first"), "free up space storage full"), toggle("storage.watched", trKey("Delete what I've watched"), "clean up downloads"),
+            ] + downloadRules, view: .made { AnyView(StoragePart(model: $0)) }),
             SettingsSection(
                 title: trKey("Stream cache"),
                 subtitle: trKey("Downloaded peer-to-peer stream files are kept on disk so reopening a title resumes instantly instead of starting over. Control how long they stay and where they live.")),
@@ -254,18 +255,19 @@ extension SettingsCatalog {
             SettingsSection(group: trKey("Where files live"), rows: [
                 SettingsRow(id: "streamCacheDir", label: trKey("Cache location"), desc: trKey("Pick a drive with room to spare. Files already cached stay where they are."),
                             control: .folder { AppPaths.caches.appending(path: "engine").path(percentEncoded: false) }),
-                SettingsRow(id: "streamCache.clear", label: trKey("Clear cache now"), desc: trKey("Deletes every cached stream file and restarts the engine."),
-                            control: .button(trKey("Clear cache now"), danger: true) { $0.clearStreamCache() }),
             ]),
-            liveCaches,
-        ]),
-        SettingsTab(id: "caches", label: trKey("Caches"), sections: [
             SettingsSection(title: trKey("Caches"), subtitle: trKey("Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins."),
-                            rows: [toggle("cache.pages", trKey("App data cache")), toggle("cache.pictures", trKey("Poster thumbnails"))], view: .caches([.pages, .pictures])),
-            SettingsSection(rows: [toggle("cache.sources", trKey("Stream picker cache")), toggle("cache.dead", trKey("Dead stream marks")), toggle("cache.continue", trKey("Continue Watching suggestions cache"))],
-                            view: .made { AnyView(RememberedPart(model: $0)) }),
-            SettingsSection(title: trKey("Temporary files"), rows: [toggle("cache.temporary", trKey("Clear temporary files"))], view: .caches([.temporary])),
-            SettingsSection(view: .note(trKey("Video downloads are managed on the Downloads page."))),
+                            rows: [toggle("cache.sources", trKey("Stream picker cache")), toggle("cache.dead", trKey("Dead stream marks")), toggle("cache.continue", trKey("Continue Watching suggestions cache"))]
+                                + liveCaches, view: .made { AnyView(RememberedPart(model: $0)) }),
+        ]),
+    ])
+
+    static let usage = SettingsPage(id: "usage", label: trKey("Data usage"), symbol: "chart.pie", more: true, tabs: [
+        SettingsTab(id: "usage", label: trKey("Data usage"), sections: [
+            SettingsSection(rows: [
+                toggle("usage.period", trKey("Data usage"), "network internet bandwidth traffic metered gigabytes uploaded seeding data cap"), toggle("usage.titles", trKey("What used the most"), "data per hour"),
+                toggle("usage.reset", trKey("Reset data usage?")),
+            ], view: .made { AnyView(UsagePart(model: $0)) }),
         ]),
     ])
 
@@ -327,11 +329,5 @@ extension SettingsCatalog {
 extension AppModel {
     func fetchAnime4K(again: Bool = false) {
         Task { if let folder = await extras.shaders.fetch("anime4k", again: again) { change("playerAnime4kFolder", .string(folder)) } }
-    }
-
-    func clearStreamCache() {
-        center.confirm(tr("Clear cache now"), tr("Everything cached is removed. Anything you reopen downloads again from scratch."), tr("Clear cache now")) { [self] in
-            do { _ = try await extras.torrents(evenIfOff: true).reset() } catch { center.say(tr("Could not clear this cache. Try again."), bad: true) }
-        }
     }
 }

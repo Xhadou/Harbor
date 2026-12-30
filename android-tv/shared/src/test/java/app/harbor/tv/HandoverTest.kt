@@ -1,7 +1,10 @@
 package app.harbor.tv
 
 import java.io.File
+import java.math.BigInteger
+import java.security.KeyFactory
 import java.security.interfaces.ECPublicKey
+import java.security.spec.ECPrivateKeySpec
 import java.util.concurrent.TimeUnit
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
@@ -81,6 +84,7 @@ class HandoverTest {
         }
     }
 
+    private val vector = Json.parseToJsonElement(File("../../service/test/tv-setup-vector.json").readText()).jsonObject
     private val ask = TextAsk("Add by address", "Paste the addon's address.", listOf(AskField("url", "Address")))
 
     private fun setup(ttlMs: Long = 600_000): Pair<FakeService, HarborHandover> {
@@ -118,6 +122,28 @@ class HandoverTest {
         fake.answer(id, phoneSeal(id, row.pub, codeOf(s), answer), row.pub)
         assertEquals(answer, s.await())
         assertEquals(listOf(id to "Bearer owner-$id"), fake.deletes)
+    }
+
+    @Test fun aTvAsksToBeSetUp() = runBlocking {
+        val (fake, h) = setup()
+        val s = h.open(SetupAsk("Set up your TV", "Scan this with your phone.", "Living room TV"))!!
+        val row = fake.rows.getValue(idOf(s))
+        assertEquals(vector.s("ask"), row.ask)
+        assertTrue(HandoverCrypto.askMatches(row.pub, row.ask, row.mac, codeOf(s)))
+        val answer = mapOf("kind" to "session", "token" to "t", "refresh" to "s.r", "id" to "ann", "username" to "Ann", "vault" to "")
+        fake.answer(idOf(s), phoneSeal(idOf(s), row.pub, codeOf(s), answer), row.pub)
+        assertEquals(answer, s.await())
+    }
+
+    /** What the service's own tests check too, so the phones, the page and this TV agree on every byte. */
+    @Test fun theSharedVectorOpens() {
+        val (id, code, pub) = listOf("id", "code", "tvPub").map { vector.s(it) }
+        val part = vector["tvKey"]!!.jsonObject.s("d").replace('-', '+').replace('_', '/')
+        val key = KeyFactory.getInstance("EC").generatePrivate(ECPrivateKeySpec(BigInteger(1, VaultCrypto.fromBase64(part)), (VaultCrypto.importPub(pub) as ECPublicKey).params))
+        assertEquals(vector.s("mac"), HandoverCrypto.askMac(pub, vector.s("ask"), code))
+        val opened = HandoverCrypto.open(key, pub, code, id, vector["sealed"]!!.jsonObject)
+        assertEquals(Json.parseToJsonElement(vector.s("answer")).jsonObject.mapValues { it.value.jsonPrimitive.content }, opened)
+        assertNull(HandoverCrypto.open(key, pub, "K7QX4MD3", id, vector["sealed"]!!.jsonObject))
     }
 
     @Test fun wrongCodeRejected() = runBlocking {

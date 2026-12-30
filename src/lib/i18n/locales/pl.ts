@@ -104,7 +104,9 @@ const pl: Record<string, string> = {
   ...watching,
   ...ownGround,
   ...genreRails,
+  ...usage,
 };
 
 export default pl;
 import videoCast from "./pl/video-cast";
+import usage from "./pl/usage";

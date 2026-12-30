@@ -167,3 +167,5 @@ Browse/ListWords.swift
 Browse/CalendarWords.swift
 Browse/CoverFile.swift
 Badges/QualityMarks.swift
+Usage/StorageDesk.swift
+Usage/UsageDesk.swift

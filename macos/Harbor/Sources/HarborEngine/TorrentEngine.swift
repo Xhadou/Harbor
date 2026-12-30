@@ -60,6 +60,13 @@ public struct TorrentEngine: Sendable {
         public var id: String { infoHash }
     }
 
+    /// What one torrent took and gave since the program started. The numbers never go down.
+    public struct Traffic: Decodable, Equatable, Sendable {
+        public let infoHash: String
+        public let received: Int64
+        public let sent: Int64
+    }
+
     public struct Options: Encodable, Equatable, Sendable {
         /// Where the pieces are kept; nil for the cache directory.
         public var directory: String?
@@ -131,6 +138,8 @@ public struct TorrentEngine: Sendable {
     }
 
     public func list() async throws -> [Item] { try await engine.call("torrent_engine_list") }
+
+    public func traffic() async throws -> [Traffic] { try await engine.call("torrent_engine_traffic") }
 
     public func pause(_ infoHash: String) async throws {
         try await engine.run("torrent_engine_pause", One(infoHash: infoHash))

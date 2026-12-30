@@ -33,7 +33,7 @@ class TitleServiceTest {
     private val own = mutableListOf<String>()
     private val cinemeta = mutableListOf<String>()
     private var answer: suspend () -> Answer = { Answer(200, """{"metas":[{"id":"tt1"}]}""") }
-    private val titles = TitleService(Fetch { url, _, _ -> own += url; answer() }, { clock }, "https://own.example/titles")
+    private val titles = TitleService(Fetch { url, _, _ -> own += url; answer() }, { clock }, "https://own.example/titles", near = null)
     private val fromCinemeta = JsonObject(mapOf("from" to JsonPrimitive("cinemeta")))
 
     /** Whether Harbor's own answered. */
@@ -125,6 +125,54 @@ class TitleServiceTest {
         assertFalse(titles.resting)
     }
 
+    // ------------------------------------------------------------ the door nearby
+
+    private val near = "https://near.example/titles"
+    private val base = "https://own.example/titles"
+    private val doors = mutableListOf<String>()
+    private var nearSays: suspend () -> Answer = { Answer(200, """{"meta":{"id":"near"}}""") }
+    private val doored = TitleService(
+        { url, _, _ -> if (url.startsWith(near)) { doors += "near"; nearSays() } else { doors += "own"; answer() } }, { clock }, base, near,
+    )
+
+    private suspend fun knocks(): List<String> {
+        doors.clear()
+        doored.ask("meta/movie/tt1.json") { doors += "cinemeta"; fromCinemeta }
+        return doors.toList()
+    }
+
+    @Test fun theNearDoorIsEnough() = runTest {
+        assertEquals(listOf("near"), knocks())
+        assertEquals(near, doored.door)
+    }
+
+    @Test fun aShutNearDoorIsPassedByForTenMinutes() = runTest {
+        answer = { Answer(200, """{"meta":{"id":"own"}}""") }
+        for (shut in listOf<suspend () -> Answer>({ throw IOException("away") }, { Answer(503, "The service can't be reached") }, { Answer(200, "<html>") }, { CompletableDeferred<Answer>().await() })) {
+            nearSays = shut
+            assertEquals(listOf("near", "own"), knocks())
+            assertEquals(base, doored.door)
+            assertEquals(listOf("own"), knocks())
+            clock += 10 * 60_000L
+            assertEquals(near, doored.door)
+        }
+    }
+
+    @Test fun theServicesOwnWordIsntAskedForTwice() = runTest {
+        nearSays = { Answer(200, """{"meta":null}""") }
+        assertEquals(listOf("near", "cinemeta"), knocks())
+        nearSays = { Answer(502, """{"error":"titles_unavailable"}""") }
+        assertEquals(listOf("near", "cinemeta"), knocks())
+        assertTrue(doored.resting)
+    }
+
+    @Test fun withBothDoorsShutTheNearOneIsntBlamed() = runTest {
+        nearSays = { throw IOException("offline") }
+        answer = nearSays
+        assertEquals(listOf("near", "own", "cinemeta"), knocks())
+        assertEquals(near, doored.door)
+    }
+
     @Test fun pictures(): Unit = runBlocking {
         val asked = mutableListOf<String>()
         val server = MockWebServer()
@@ -140,9 +188,10 @@ class TitleServiceTest {
             }
         }
         server.start()
+        val titles = TitleService(Fetch { _, _, _ -> answer() }, { clock }, server.url("/titles").toString(), near = null)
         try {
             val client = OkHttpClient.Builder()
-                .addInterceptor(ArtFallback(titles, server.url("/titles").toString()))
+                .addInterceptor(ArtFallback(titles))
                 .addInterceptor { c ->
                     val at = c.request().url
                     if ("tt4" in at.encodedPath && at.host.endsWith("metahub.space")) throw IOException("away")
@@ -158,7 +207,7 @@ class TitleServiceTest {
             assertTrue("/titles/art/background/tt4" in asked && asked.none { it == "/titles/art/poster/tt5" })
 
             answer = { Answer(503, "") }
-            asks("catalog/movie/top.json")
+            titles.ask("catalog/movie/top.json") { fromCinemeta }
             assertEquals("it is left alone", 404, load("https://images.metahub.space/poster/small/tt6/img").first)
             assertTrue(asked.none { it == "/titles/art/poster/tt6" })
         } finally {

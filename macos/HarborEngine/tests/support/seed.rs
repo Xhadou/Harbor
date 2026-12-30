@@ -1,8 +1,9 @@
 //! A torrent made here and seeded by a librqbit session of its own, with a tracker on loopback
-//! that knows only that session. No public tracker, no DHT, no port mapping.
+//! that knows only that session and the ones that join it. No public tracker, no DHT, no port
+//! mapping.
 
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use librqbit::{AddTorrent, AddTorrentOptions, CreateTorrentOptions, Session, SessionOptions};
@@ -17,6 +18,9 @@ pub struct Swarm {
     pub tracker: String,
     pub files: Vec<SeededFile>,
     session: Arc<Session>,
+    torrent: Vec<u8>,
+    /// Whom the tracker names.
+    peers: Arc<Mutex<Vec<u16>>>,
 }
 
 impl Swarm {
@@ -27,6 +31,48 @@ impl Swarm {
     pub async fn stop(&self) {
         self.session.stop().await;
     }
+
+    /// A second session that knows nobody: it gets the chosen file from whoever the tracker
+    /// sends to it, and returns once it has all of it. The tracker names it from the moment
+    /// `ask` is called, which makes somebody ask the tracker.
+    pub async fn leech(&self, dir: &Path, file: usize, ask: impl FnOnce()) {
+        let session = session(dir).await;
+        let handle = session
+            .add_torrent(
+                AddTorrent::from_bytes(self.torrent.clone()),
+                Some(AddTorrentOptions {
+                    only_files: Some(vec![file]),
+                    ..Default::default()
+                }),
+            )
+            .await
+            .unwrap()
+            .into_handle()
+            .unwrap();
+        *self.peers.lock().unwrap() = vec![session.tcp_listen_port().unwrap()];
+        ask();
+        tokio::time::timeout(Duration::from_secs(30), handle.wait_until_completed())
+            .await
+            .expect("the second session gets the file")
+            .unwrap();
+        session.stop().await;
+    }
+}
+
+async fn session(dir: &Path) -> Arc<Session> {
+    Session::new_with_opts(
+        dir.to_path_buf(),
+        SessionOptions {
+            disable_dht: true,
+            disable_dht_persistence: true,
+            persistence: None,
+            listen_port_range: Some(26881..26981),
+            enable_upnp_port_forwarding: false,
+            ..Default::default()
+        },
+    )
+    .await
+    .unwrap()
 }
 
 /// Bytes nothing can compress or guess, the same on every run.
@@ -74,19 +120,7 @@ pub async fn start(dir: &Path) -> Swarm {
     .unwrap();
     let info_hash = format!("{:?}", torrent.info_hash());
 
-    let session = Session::new_with_opts(
-        dir.to_path_buf(),
-        SessionOptions {
-            disable_dht: true,
-            disable_dht_persistence: true,
-            persistence: None,
-            listen_port_range: Some(26881..26981),
-            enable_upnp_port_forwarding: false,
-            ..Default::default()
-        },
-    )
-    .await
-    .unwrap();
+    let session = session(dir).await;
     let handle = session
         .add_torrent(
             AddTorrent::from_bytes(torrent.as_bytes().unwrap()),
@@ -105,14 +139,22 @@ pub async fn start(dir: &Path) -> Swarm {
         .expect("the seeding session checks its own files")
         .unwrap();
 
-    let port = session.tcp_listen_port().unwrap();
-    let mut answer = b"d8:completei1e10:incompletei0e8:intervali60e5:peers6:\x7f\0\0\x01".to_vec();
-    answer.extend_from_slice(&port.to_be_bytes());
-    answer.push(b'e');
+    let peers = Arc::new(Mutex::new(vec![session.tcp_listen_port().unwrap()]));
+    let named = peers.clone();
     let router = axum::Router::new().route(
         "/announce",
         axum::routing::get(move || {
-            let answer = answer.clone();
+            let ports = named.lock().unwrap().clone();
+            let mut answer = format!(
+                "d8:completei1e10:incompletei0e8:intervali60e5:peers{}:",
+                ports.len() * 6
+            )
+            .into_bytes();
+            for port in ports {
+                answer.extend_from_slice(&[127, 0, 0, 1]);
+                answer.extend_from_slice(&port.to_be_bytes());
+            }
+            answer.push(b'e');
             async move { answer }
         }),
     );
@@ -124,5 +166,7 @@ pub async fn start(dir: &Path) -> Swarm {
         tracker,
         files,
         session,
+        torrent: torrent.as_bytes().unwrap().to_vec(),
+        peers,
     }
 }

@@ -138,7 +138,9 @@ const de: Record<string, string> = {
   ...watching,
   ...ownGround,
   ...genreRails,
+  ...usage,
 };
 
 export default de;
 import videoCast from "./de/video-cast";
+import usage from "./de/usage";

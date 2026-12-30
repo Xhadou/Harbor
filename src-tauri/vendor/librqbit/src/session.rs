@@ -133,6 +133,7 @@ pub struct Session {
 
     // Monitoring / tracing / logging
     pub(crate) stats: SessionStats,
+    pub(crate) traffic: Option<Arc<crate::traffic::TrafficBook>>,
     root_span: Option<Span>,
 
     // Feature flags
@@ -380,6 +381,9 @@ impl SessionPersistenceConfig {
 
 #[derive(Default)]
 pub struct SessionOptions {
+    /// Harbor: where each torrent's bytes are counted; see [`crate::traffic`].
+    pub traffic: Option<Arc<crate::traffic::TrafficBook>>,
+
     /// Turn on to disable DHT.
     pub disable_dht: bool,
     /// Turn on to disable DHT persistence. By default it will re-use stored DHT
@@ -655,6 +659,7 @@ impl Session {
                 connector: stream_connector,
                 root_span: opts.root_span,
                 stats: SessionStats::new(),
+                traffic: opts.traffic,
                 concurrent_initialize_semaphore: Arc::new(tokio::sync::Semaphore::new(
                     opts.concurrent_init_limit.unwrap_or(3),
                 )),

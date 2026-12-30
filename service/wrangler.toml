@@ -33,6 +33,11 @@ binding = "DB"
 database_name = "harbor-service"
 database_id = "50fda432-be01-4e2c-8798-6096a83755d7"
 
+# Title lookups, run beside TMDB (near/wrangler.toml), which has to be deployed first.
+[[services]]
+binding = "NEAR"
+service = "harbor-near"
+
 # Requests a minute per address for the lookups that need no sign-in (src/limits.ts). One address is
 # often a whole home, so each allows several devices at their busiest. `period` can only be 10 or 60
 # (limits.ts counts on 60), and each namespace_id must be unique in the account.

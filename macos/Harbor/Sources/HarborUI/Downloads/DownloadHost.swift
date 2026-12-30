@@ -19,9 +19,11 @@ final class DownloadHost {
     var folder: URL { settings.folder.map { URL(filePath: $0, directoryHint: .isDirectory) } ?? AppPaths.downloads }
     var folderPerTitle: Bool { settings.folderPerTitle }
 
-    var fetcher: (any FetchesFiles)? { extras.engine().map(EngineFetcher.init) }
+    /// In the engine's place, for tests.
+    var stand: (any FetchesFiles)?
+    var fetcher: (any FetchesFiles)? { stand ?? extras.engine().map(EngineFetcher.init) }
     /// Without starting an engine for it.
-    var running: (any FetchesFiles)? { Engine.shared.isRunning ? EngineFetcher(engine: .shared) : nil }
+    var running: (any FetchesFiles)? { stand ?? (Engine.shared.isRunning ? EngineFetcher(engine: .shared) : nil) }
     /// What becomes of one that nobody here stopped: it has to be asked for again.
     let stopped = DownloadItem.Status.interrupted
 

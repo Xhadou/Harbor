@@ -256,6 +256,30 @@ The first run after a deploy is by hand:
 
 A run that finds too little stops without replacing anything.
 
+Two more Workers make it quick:
+
+- **`near/`** (`harbor-near`) makes the calls to TMDB and TheTVDB. A title takes several, each waiting
+  for the one before, so it is placed beside those servers (`src/near.ts`): from Delhi a call takes a
+  second, from there 25 ms. Only the service's binding reaches it, and it holds no keys. Without it
+  the service makes the calls itself.
+- **`pages/`** (`harbor-titles.pages.dev`) is where the apps ask first. Cloudflare answers pages.dev
+  near the person, while our workers.dev address is answered from Marseille even in Delhi. It passes
+  on `/titles/*` alone and keeps what is the same for everybody; an answer past its time is still
+  given for three days while a new one is fetched behind it. When it can't be reached the apps ask
+  the service's own address, and Cinemeta after that. Its requests count towards the same daily limit.
+
+Deploy them in this order, since each needs the one before:
+
+    npx wrangler deploy -c near/wrangler.toml
+    npx wrangler deploy
+    cd pages && npx wrangler pages deploy --branch main
+
+The Pages project is made once, with
+`npx wrangler pages project create harbor-titles --production-branch main --force` (without `--force`
+wrangler makes a Worker of it, which is a workers.dev address again). If the name turns out to be
+taken, the apps' address has to change too: `harborTitles` (Swift), `HARBOR_TITLES` (Kotlin) and
+`HARBOR_TITLES_BASE` (TypeScript).
+
 ## Sending a collection to a friend
 
 `POST /social/collections/send {handle, collection}` (friends only, 30 a day, 10 a day per friend,

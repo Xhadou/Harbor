@@ -20,12 +20,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Text in memory, standing in for the app's own notes. */
+/** Text and numbers in memory, standing in for the app's own notes. */
 class MemoryNotes(val held: MutableMap<String, Any?> = linkedMapOf()) : SharedPreferences {
     override fun getAll(): MutableMap<String, *> = held.toMutableMap()
     override fun getString(key: String?, defValue: String?) = held[key] as String? ?: defValue
     override fun getStringSet(key: String?, defValues: MutableSet<String>?) = defValues
-    override fun getInt(key: String?, defValue: Int) = defValue
+    override fun getInt(key: String?, defValue: Int) = held[key] as Int? ?: defValue
     override fun getLong(key: String?, defValue: Long) = defValue
     override fun getFloat(key: String?, defValue: Float) = defValue
     override fun getBoolean(key: String?, defValue: Boolean) = defValue
@@ -36,7 +36,7 @@ class MemoryNotes(val held: MutableMap<String, Any?> = linkedMapOf()) : SharedPr
         private val todo = mutableListOf<() -> Unit>()
         override fun putString(key: String?, value: String?) = apply { todo += { held[key!!] = value } }
         override fun putStringSet(key: String?, values: MutableSet<String>?) = error("text only")
-        override fun putInt(key: String?, value: Int) = error("text only")
+        override fun putInt(key: String?, value: Int) = apply { todo += { held[key!!] = value } }
         override fun putLong(key: String?, value: Long) = error("text only")
         override fun putFloat(key: String?, value: Float) = error("text only")
         override fun putBoolean(key: String?, value: Boolean) = error("text only")
