@@ -21,6 +21,7 @@ import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.lists.DISCOVER_ROW
 import app.harbor.phone.pages.lists.shown
 import app.harbor.tv.Meta
+import app.harbor.tv.COLLECTIONS_CATALOG
 
 /** Kinds of title, the services, rows by taste, and what others chose. */
 @Composable
@@ -114,6 +115,12 @@ private fun PlaceTiles() {
         LaunchedEffect(model) { model?.start() }
         model?.state?.collectAsState()?.value
     }
+    // The first film series of Harbor's own choice is pictured on Collections; with Movies held there is none.
+    var series by remember(desk) { mutableStateOf<String?>(null) }
+    LaunchedEffect(desk, desk.held) {
+        val tmdb = desk.browsing?.tmdb?.takeIf { it.hasKey && "movies" !in desk.held } ?: return@LaunchedEffect
+        series = runCatching { Sagas(tmdb, false) { it }.facts(COLLECTIONS_CATALOG.first().id.toInt()).backdrop }.getOrNull()
+    }
     val taken = HashSet<String>()
     val art = faces.map { s ->
         val t = (s?.rows?.firstOrNull()?.row?.items ?: s?.hero).orEmpty().firstOrNull { it.background != null && it.name !in taken }
@@ -124,7 +131,7 @@ private fun PlaceTiles() {
             Row(horizontalArrangement = Arrangement.spacedBy(Theme.gap)) {
                 line.forEach { i ->
                     val (key, title, page) = places[i]
-                    NameTile(title, art[i], "place|$key", Modifier.weight(1f), font = Type.title3.bold) { way.open(page, "place|$key") }
+                    NameTile(title, art[i] ?: series.takeIf { page == Page.Collections }, "place|$key", Modifier.weight(1f), font = Type.title3.bold) { way.open(page, "place|$key") }
                 }
             }
         }
