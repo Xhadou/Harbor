@@ -12,6 +12,7 @@ import app.harbor.core.streams.looseInt
 import app.harbor.core.streams.obj
 import app.harbor.core.streams.string
 import app.harbor.core.streams.text
+import app.harbor.tv.Anime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -130,18 +131,21 @@ class AnimeSourceNames(
 
     /** Null: there is no such thing there. */
     private suspend fun get(url: String, within: Long = 8): JsonElement? {
-        val r = gate.withPermit { withTimeoutOrNull(within * 1000) { http.send(HTTPRequest(url)) } } ?: throw Unreachable()
+        val r = send(HTTPRequest(url), within)
         if (r.status == 404) return null
         if (!r.ok) throw HTTPStatus(r.status)
         return r.json
     }
 
-    private suspend fun remembered(url: String, within: Long = 8): JsonElement? {
-        synchronized(pages) { pages[url] }?.takeIf { now() - it.first < 6 * HOUR }?.let { return it.second }
-        val said = get(url, within)
+    private suspend fun send(r: HTTPRequest, within: Long = 8): HTTPResponse =
+        gate.withPermit { withTimeoutOrNull(within * 1000) { http.send(r) } } ?: throw Unreachable()
+
+    private suspend fun remembered(key: String, ask: suspend () -> JsonElement?): JsonElement? {
+        synchronized(pages) { pages[key] }?.takeIf { now() - it.first < 6 * HOUR }?.let { return it.second }
+        val said = ask()
         synchronized(pages) {
-            pages.remove(url)
-            pages[url] = now() to said
+            pages.remove(key)
+            pages[key] = now() to said
             while (pages.size > 40) pages.remove(pages.keys.first())
         }
         return said
@@ -151,8 +155,14 @@ class AnimeSourceNames(
         try { work() } catch (e: CancellationException) { throw e } catch (_: IOException) { null }
 
     private fun listing(prefix: String): String = if (prefix == "mal") "myanimelist" else prefix
-    private suspend fun mapping(query: String): JsonElement? = remembered("https://api.ani.zip/mappings?$query", within = 4)
-    private suspend fun relation(source: String, n: Int, to: String = "kitsu"): Int? = remembered("https://relations.yuna.moe/api/ids?source=$source&id=$n").at(to).looseInt
+    private suspend fun mapping(query: String): JsonElement? = remembered(query) { get("https://api.ani.zip/mappings?$query", within = 4) }
+    private suspend fun relation(source: String, n: Int, to: String = "kitsu"): Int? = remembered("$source:$n") {
+        Anime.arm(source, n.toLong()) { url, body ->
+            val r = send(HTTPRequest(url, post = body))
+            if (!r.ok) throw HTTPStatus(r.status)
+            r.text
+        }
+    }.at(to).looseInt
 
     private suspend fun place(id: String, imdb: String?, pairs: List<Pair<Double, Double>>, known: Boolean): Found = try {
         var map: JsonElement? = null
@@ -240,7 +250,7 @@ class AnimeSourceNames(
     }
 
     companion object {
-        private const val KEPT = "anime.entries"
+        private const val KEPT = "anime.entries.v2"
         private const val HOUR = 60 * 60 * 1000L
 
         /** Whether the episode has to be looked for at all. */

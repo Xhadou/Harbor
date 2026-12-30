@@ -1,6 +1,7 @@
 package app.harbor.tv
 
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
@@ -9,6 +10,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
+import java.io.IOException
 
 /**
  * Anime, as the Mac's Anime page has it (jikan.ts, anime-rows.tsx): MyAnimeList's lists from a
@@ -119,15 +121,20 @@ object Anime {
 
     /**
      * An entry's numbers on the other listings, from ARM; null where it knows none. Posted because
-     * its cache has served one show's answer to every GET.
+     * its cache has served one show's answer to every GET. `post`: the address and a JSON body.
      */
-    suspend fun arm(source: String, id: Long): JsonObject? =
-        armAnswer(Net.post("https://relations.yuna.moe/api/ids", """{"$source":$id}"""), source, id)
+    suspend fun arm(source: String, id: Long, post: suspend (String, String) -> String): JsonObject? =
+        armAnswer(post("https://relations.yuna.moe/api/ids", """{"$source":$id}"""), source, id)
+
+    /** Not a default above: the compiler fails on a suspend one. */
+    suspend fun arm(source: String, id: Long): JsonObject? = arm(source, id, Net::post)
 
     /** An answer about another show is refused: it would put progress on the wrong entry. */
     internal fun armAnswer(body: String, source: String, id: Long): JsonObject? {
-        val o = Parser.parseToJsonElement(body) as? JsonObject ?: return null
-        check(o.num(source) == id) { "ARM answered for another entry" }
+        val said = runCatching { Parser.parseToJsonElement(body) }.getOrNull()
+        if (said is JsonNull) return null
+        val o = said as? JsonObject
+        if (o?.num(source) != id) throw IOException("ARM answered for another entry, or not at all")
         return o
     }
 

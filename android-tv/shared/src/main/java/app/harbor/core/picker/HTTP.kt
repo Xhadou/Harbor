@@ -7,16 +7,21 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** `patience`: seconds the server may take, where that is more than usual. The address can hold a key, so it is never logged. */
-class HTTPRequest(val url: String, val patience: Double? = null)
+/**
+ * `patience`: seconds the server may take, where that is more than usual. `post`: a JSON body, for what isn't simply
+ * fetched. The address can hold a key, so it is never logged.
+ */
+class HTTPRequest(val url: String, val patience: Double? = null, val post: String? = null)
 
 class HTTPResponse(val status: Int, val text: String) {
     val ok: Boolean get() = status in 200..299
@@ -55,7 +60,7 @@ class OkHttpHTTP(client: OkHttpClient) : HTTPClient {
             val ms = (p * 1000).toLong()
             usual.newBuilder().readTimeout(ms, TimeUnit.MILLISECONDS).callTimeout(ms, TimeUnit.MILLISECONDS).build()
         } ?: usual
-        val call = try { http.newCall(Request.Builder().url(request.url).build()) } catch (_: IllegalArgumentException) { throw Unreachable() }
+        val call = try { http.newCall(Request.Builder().url(request.url).apply { request.post?.let { post(it.toRequestBody("application/json".toMediaType())) } }.build()) } catch (_: IllegalArgumentException) { throw Unreachable() }
         return suspendCancellableCoroutine { waiting ->
             waiting.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {

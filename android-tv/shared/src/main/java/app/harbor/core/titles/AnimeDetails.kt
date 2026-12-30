@@ -1,6 +1,8 @@
 package app.harbor.core.titles
 
 import app.harbor.core.base.trKey
+import app.harbor.core.home.quietly
+import app.harbor.tv.Anime
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
 import kotlinx.coroutines.async
@@ -14,12 +16,12 @@ import kotlin.math.floor
 data class AnimeIds(val kitsu: Int?, val aniList: Int?, val mal: Int?)
 
 /** A title that goes by its IMDb or TMDB id is one where `isAnime` says TMDB has it as Japanese animation. */
-suspend fun animeIds(m: Meta, isAnime: Boolean, fetch: suspend (String) -> String = Net::get): AnimeIds? {
+suspend fun animeIds(m: Meta, isAnime: Boolean, fetch: suspend (String) -> String = Net::get, send: Send = netSend): AnimeIds? {
     suspend fun ask(url: String) = getJson(fetch, url).obj
     for ((prefix, source) in listOf("kitsu:" to "kitsu", "mal:" to "myanimelist", "anilist:" to "anilist")) {
         if (!m.id.startsWith(prefix)) continue
         val n = m.id.removePrefix(prefix).takeWhile { it.isDigit() }.toIntOrNull() ?: continue
-        val known = ask("https://relations.yuna.moe/api/ids?source=$source&id=$n")
+        val known = quietly { Anime.arm(source, n.toLong(), send::post) }
         var ids = AnimeIds(
             if (source == "kitsu") n else known?.get("kitsu").int,
             if (source == "anilist") n else known?.get("anilist").int,
@@ -43,7 +45,7 @@ suspend fun animeDetails(
     m: Meta, isAnime: Boolean, kid: Boolean, naming: String = "english", fetch: suspend (String) -> String = Net::get, send: Send = netSend,
 ): AnimeDetails? {
     if (kid) return null
-    return AnimeDetails.of(animeIds(m, isAnime, fetch) ?: return null, naming, send)
+    return AnimeDetails.of(animeIds(m, isAnime, fetch, send) ?: return null, naming, send)
 }
 
 /** What AniList and Kitsu add to an anime's page (anilist/media-details.ts, anime-characters.ts, kitsu.ts). */

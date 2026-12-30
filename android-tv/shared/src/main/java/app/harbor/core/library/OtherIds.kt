@@ -1,6 +1,11 @@
 package app.harbor.core.library
 
 import app.harbor.core.base.readJson
+import app.harbor.core.home.quietly
+import app.harbor.core.titles.Send
+import app.harbor.core.titles.netSend
+import app.harbor.core.titles.post
+import app.harbor.tv.Anime
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
 import app.harbor.tv.Tmdb
@@ -9,7 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonElement
 
 /** The ids a card's title goes by elsewhere. */
-class OtherIds(private val tmdbKey: String?, private val fetch: suspend (String) -> String = Net::get) {
+class OtherIds(private val tmdbKey: String?, private val fetch: suspend (String) -> String = Net::get, private val send: Send = netSend) {
     private suspend fun json(url: String): JsonElement? =
         try { readJson(fetch(url)) } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
 
@@ -26,8 +31,8 @@ class OtherIds(private val tmdbKey: String?, private val fetch: suspend (String)
         parts(id)?.let { (kind, n) -> return tmdb("$kind/$n/external_ids").jAt("imdb_id").jText()?.takeIf { it.startsWith("tt") } }
         for ((prefix, source) in listOf("mal:" to "myanimelist", "anilist:" to "anilist")) {
             if (!id.startsWith(prefix)) continue
-            val n = id.removePrefix(prefix).toIntOrNull() ?: return null
-            return json("https://relations.yuna.moe/api/ids?source=$source&id=$n").jAt("kitsu").jInt()?.let { "kitsu:$it" }
+            val n = id.removePrefix(prefix).toLongOrNull() ?: return null
+            return quietly { Anime.arm(source, n, send::post) }.jAt("kitsu").jInt()?.let { "kitsu:$it" }
         }
         return null
     }
