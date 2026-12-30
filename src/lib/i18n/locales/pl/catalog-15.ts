@@ -317,8 +317,6 @@ const catalog15: Record<string, string> = {
   "Your AniList: {name}": "Twój AniList: {name}",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Twoje pozycje z sekcji „Oglądaj dalej”, lista do obejrzenia i dodatki na tym telewizorze.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "Twoje pozycje z sekcji „Oglądaj dalej”, lista do obejrzenia i dodatki.",
   "Your Discovery Queue": "Twoja kolejka odkryć",
   "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
     "Twój kod HTML i CSS jest renderowany w izolowanej ramce, całkowicie oddzielonej od reszty Harbor. Twórz go jak małą, samodzielną stronę. Czcionka i tło strony mają osobne ustawienia powyżej, stosowane do całego profilu.",
@@ -339,11 +337,6 @@ const catalog15: Record<string, string> = {
   "Your Streaming": "Twoje serwisy streamingowe",
   "Your Stremio account": "Twoje konto Stremio",
   "Your Stremio library": "Twoja biblioteka Stremio",
-  "Your Stremio library + addons sync in untouched.":
-    "Twoja biblioteka Stremio i dodatki zostaną zsynchronizowane bez żadnych zmian.",
-  "Your Stremio password": "Twoje hasło Stremio",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "Dane logowania do Stremio. Stąd synchronizowane są biblioteka, postęp oglądania i dodatki.",
   "Your TV": "Twoja telewizja",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "Telewizor nie mógł tego użyć. Być może odrzucił to po swojej stronie.",

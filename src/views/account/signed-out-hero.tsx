@@ -1,4 +1,3 @@
-import stremioLogo from "@/assets/stremio.png";
 import nuvioLogo from "@/assets/nuvio.webp";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -47,30 +46,26 @@ export function SignedOutHero({ onSignIn }: { onSignIn: (mode: "register" | "sig
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-edge-soft py-6">
-        <img
-          src={isNuvio ? nuvioLogo : stremioLogo}
-          alt=""
-          className="h-8 w-8 shrink-0 object-contain rounded-md"
-        />
-        <div className="min-w-[220px] flex-1">
-          <p className="text-[15.5px] font-medium leading-[23px] text-ink">
-            {isNuvio ? t("Bringing your Nuvio library?") : t("Bringing your Stremio library?")}
-          </p>
-          <p className="mt-1 text-[15px] leading-[22px] text-ink-muted">
-            {isNuvio
-              ? t("Connect Nuvio to sync your profiles, watchlist, and addons.")
-              : t("Connect Stremio to bring in your library and addons.")}
-          </p>
+      {isNuvio && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-edge-soft py-6">
+          <img src={nuvioLogo} alt="" className="h-8 w-8 shrink-0 object-contain rounded-md" />
+          <div className="min-w-[220px] flex-1">
+            <p className="text-[15.5px] font-medium leading-[23px] text-ink">
+              {t("Bringing your Nuvio library?")}
+            </p>
+            <p className="mt-1 text-[15px] leading-[22px] text-ink-muted">
+              {t("Connect Nuvio to sync your profiles, watchlist, and addons.")}
+            </p>
+          </div>
+          <button
+            type="button"
+            className={ROW_ACTION}
+            onClick={() => setActive("account", settingsAnchor("Nuvio"))}
+          >
+            {t("Open Nuvio settings")}
+          </button>
         </div>
-        <button
-          type="button"
-          className={ROW_ACTION}
-          onClick={() => setActive("account", settingsAnchor(isNuvio ? "Nuvio" : "Stremio"))}
-        >
-          {isNuvio ? t("Open Nuvio settings") : t("Open Stremio settings")}
-        </button>
-      </div>
+      )}
     </Section>
   );
 }

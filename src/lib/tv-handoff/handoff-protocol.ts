@@ -24,7 +24,10 @@ export const HANDOFF_PARAM = "setup";
 
 export type HandoffStepId = "tmdb" | "stremio" | "harbor";
 
-export const HANDOFF_STEPS: readonly HandoffStepId[] = ["tmdb", "stremio", "harbor"];
+export const HANDOFF_STEPS: readonly HandoffStepId[] = ["tmdb", "harbor", "stremio"];
+
+/** What the first setup asks for. Stremio is brought in from Settings, by whoever has it. */
+export const HANDOFF_SETUP_STEPS = ["tmdb", "harbor"] as const satisfies readonly HandoffStepId[];
 
 /**
  * Phone to TV only. These carry credentials and must never appear in an

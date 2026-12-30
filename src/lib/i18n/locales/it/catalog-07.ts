@@ -899,8 +899,6 @@ const catalog07: Record<string, string> = {
   "Sign in to": "Accedi a",
   "Sign in to Harbor": "Accedi a Harbor",
   "Sign in to Stremio": "Accedi a Stremio",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "Accedi prima a Stremio, così Harbor saprà quale Lista sincronizzare.",
   "Sign in to Stremio first.": "Accedi prima a Stremio.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "Accedi prima a Stremio. La riparazione analizza solo la Libreria del profilo attivo.",
@@ -908,19 +906,7 @@ const catalog07: Record<string, string> = {
     "Accedi prima a Stremio. Verrà analizzata la Libreria del profilo attivo.",
   "Sign in to Stremio first. Your installed addons sync from there.":
     "Accedi prima a Stremio. Gli Add-on installati vengono sincronizzati da lì.",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "Accedi a Stremio o collega Trakt nelle Impostazioni per vedere cosa hai guardato.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "Accedi a Stremio o collega Trakt nelle Impostazioni per vedere qui la tua Libreria.",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "Accedi a Stremio o collega Trakt per vedere qui cosa hai guardato.",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "Accedi a Stremio per organizzare gli Add-on sincronizzati con il tuo account.",
-  "Sign in to filter by your library": "Accedi per filtrare in base alla tua Libreria",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "Accedi per replicare Continua a guardare, la tua Lista e gli Add-on che hai già selezionato. È facoltativo: Harbor funziona appieno anche senza accedere.",
   "Sign in to pick up where you left off.": "Accedi per riprendere da dove avevi interrotto.",
-  "Sign in to see your library calendar": "Accedi per vedere il calendario della tua Libreria",
   "Sign in to sync your addons across devices":
     "Accedi per sincronizzare gli Add-on tra i dispositivi",
   "Sign in to sync your library, watch progress, and addons.":

@@ -239,7 +239,6 @@ const catalog10: Record<string, string> = {
   "profile.fallback": "Profilo",
   "profile.new": "Nuovo profilo",
   "profile.primary": "Principale",
-  "profile.signIn": "Accedi a Stremio",
   "profile.signOut": "Esci da Stremio",
   "profile.signedIn": "Accesso a Stremio effettuato",
   "Signed in to Harbor": "Accesso a Harbor effettuato",

@@ -431,8 +431,6 @@ const sweepC: Record<string, string> = {
   "Harbor identity": "Harbor 身份",
   "Harbor in a browser": "浏览器中的 Harbor",
   "Harbor in your browser": "在浏览器中使用 Harbor",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor 是独立客户端，与 Stremio 无关联，也未获其认可。",
   "Harbor is having trouble, try again in a moment": "Harbor 暂时出现问题，请稍后再试",
   "Harbor is open source. PRs that reference a bug get reviewed within 48h and ship with credit in the release notes.":
     "Harbor 是开源软件。引用错误报告的 PR 会在 48 小时内得到审核，发布时还会在发行说明中注明贡献。",

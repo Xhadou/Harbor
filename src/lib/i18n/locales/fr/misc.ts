@@ -4,8 +4,6 @@ const misc: Record<string, string> = {
     "Page de configuration dans le navigateur intégré de Harbor. Choisissez vos options. Lorsque vous cliquez sur Installer sur cette page, Harbor récupère automatiquement le lien et met à jour l’extension.",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     "Page de configuration. Choisissez vos options, puis copiez le lien d’installation fourni et collez-le ci-dessous pour mettre à jour l’extension.",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Un client pour le protocole Stremio. Deux minutes suffisent pour le configurer, et presque tout est facultatif. Vous gardez le contrôle de chaque clé.",
   "About the same": "À peu près identique",
   "Above bar · left": "Au-dessus de la barre · à gauche",
   "Academy Awards": "Oscars",
@@ -29,8 +27,6 @@ const misc: Record<string, string> = {
   Alignment: "Alignement",
   AMC: "AMC",
   "AniList Comments": "Commentaires AniList",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "Les sources d’anime sont généralement plus nombreuses avec la configuration anime de Torrentio ou AIOStreams. Vérifiez que l’un des deux est installé dans Stremio.",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Toute personne disposant du lien pourra ouvrir cette collection dès que votre serveur Harbor sera en ligne.",
   Australia: "Australie",
@@ -48,7 +44,6 @@ const misc: Record<string, string> = {
   "Bottom · left": "Bas · gauche",
   "Bottom · right": "Bas · droite",
   Brazil: "Brésil",
-  "Bring in your library": "Importer votre bibliothèque",
   "Brings in your library, watchlist, and installed addons.":
     "Importe votre bibliothèque, votre liste de suivi et vos extensions installées.",
   Browse: "Parcourir",
@@ -139,7 +134,6 @@ const misc: Record<string, string> = {
   "Does Harbor {version} feel better or worse than the version you had before?":
     "Harbor {version} vous semble-t-il meilleur ou moins bon que la version précédente ?",
   "Don't have an account?": "Vous n’avez pas de compte ?",
-  "Don't have an account? Create one →": "Vous n’avez pas de compte ? Créez-en un →",
   Done: "Terminé",
   "Done editing": "Terminer la modification",
   Drama: "Drame",
@@ -191,8 +185,6 @@ const misc: Record<string, string> = {
   "Golden Lion": "Lion d’or",
   "Grid view": "Vue en grille",
   "Hang tight, won't be a sec.": "Un instant, ce sera vite fait.",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.":
-    "Harbor n’a pas trouvé d’identifiant exploitable pour ce titre. Ajoutez une clé TMDB dans les paramètres de la bibliothèque ou connectez-vous à Stremio pour étendre la couverture.",
   "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
     "Harbor récupère les titres actuellement les plus populaires de chaque service. Désactivez ceux auxquels vous n’êtes pas abonné.",
   "Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.":
@@ -398,8 +390,6 @@ const misc: Record<string, string> = {
   "Show password": "Afficher le mot de passe",
   Showtime: "Showtime",
   Side: "Côté",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "Connectez-vous pour retrouver votre liste Continuer à regarder, votre liste à voir et toutes les extensions que vous avez déjà sélectionnées. Cette étape est facultative, Harbor fonctionne parfaitement sans connexion.",
   "Sign in to Stremio": "Se connecter à Stremio",
   "Sign in to sync your addons across devices":
     "Connectez-vous pour synchroniser vos extensions sur tous vos appareils",
@@ -429,9 +419,6 @@ const misc: Record<string, string> = {
   "Start Watching": "Commencer à regarder",
   "Stays signed in on this device only.": "La connexion reste active uniquement sur cet appareil.",
   "Step 1 · Metadata": "Étape 1 · Métadonnées",
-  "Step 2 · Stremio": "Étape 2 · Stremio",
-  "Step 3 · Streaming": "Étape 3 · Streaming",
-  "Step 4 · Subtitles": "Étape 4 · Sous-titres",
   "Streams from peers": "Flux provenant de pairs",
   Stremio: "Stremio",
   "stremio:// link": "lien stremio://",
@@ -566,8 +553,6 @@ const misc: Record<string, string> = {
   "You're set.": "Tout est prêt.",
   "You've reached the end · {n} addons": "Vous avez atteint la fin · {n} extensions",
   "Your Discovery Queue": "Votre file de découverte",
-  "Your Stremio library + addons sync in untouched.":
-    "Votre médiathèque Stremio et vos extensions sont synchronisés à l’identique.",
   "{count} picks ready": "{count} choix prêts",
   "{name}'s {sub}": "{sub} de {name}",
   "{subtitle} · ranked by current popularity": "{subtitle} · classé selon la popularité actuelle",

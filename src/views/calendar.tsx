@@ -20,17 +20,17 @@ import { buildActiveCount } from "./calendar/config/rail-sources";
 import { useCalendarData } from "./calendar/use-calendar-data";
 import { useAuth } from "@/lib/auth";
 import { library, type LibraryItem } from "@/lib/stremio";
+import { readLocalEntries, subscribeWatchlist } from "@/lib/watchlist";
 import { useSettings } from "@/lib/settings";
 import { useTrakt } from "@/lib/trakt/provider";
 import { useSimkl } from "@/lib/simkl/provider";
 import { useScrollMemory, useView } from "@/lib/view";
 import { useSessionState } from "@/lib/session-state";
 import { useT } from "@/lib/i18n";
-import { AuthModal } from "@/components/auth-modal";
 import { RemindersManagerButton } from "@/components/reminders-manager";
 import { clearUnseenReminders } from "@/lib/reminders";
 import { DayModal } from "./calendar/day-modal";
-import { EmptyState, ErrorState, NoKeyState, NotSignedInState } from "./calendar/empty-states";
+import { EmptyState, ErrorState, NoKeyState } from "./calendar/empty-states";
 import { MonthGrid } from "./calendar/month-grid";
 import { SourceSwitcher } from "./calendar/source-switcher";
 import {
@@ -48,7 +48,6 @@ export function CalendarView({ active = true }: { active?: boolean }) {
   const t = useT();
   const { settings, update } = useSettings();
   const { authKey } = useAuth();
-  const [showAuth, setShowAuth] = useState(false);
   const { openSettings, openMeta } = useView();
   const today = useMemo(() => new Date(), []);
   const [year, setYear] = useSessionState("calendar.year", today.getFullYear());
@@ -126,7 +125,18 @@ export function CalendarView({ active = true }: { active?: boolean }) {
     };
   }, [authKey, source]);
 
-  const libraryNames = useMemo(() => buildLibraryNameSet(libraryItems), [libraryItems]);
+  // What is saved in Harbor itself: all there is for a profile without a Stremio login.
+  const [savedHere, setSavedHere] = useState(readLocalEntries);
+  useEffect(() => {
+    const read = () => setSavedHere(readLocalEntries());
+    read();
+    return subscribeWatchlist(read);
+  }, []);
+
+  const libraryNames = useMemo(
+    () => buildLibraryNameSet(libraryItems, savedHere),
+    [libraryItems, savedHere],
+  );
 
   const filtered = useMemo(() => {
     const hideAnime = (list: CalendarItem[]) =>
@@ -192,9 +202,7 @@ export function CalendarView({ active = true }: { active?: boolean }) {
       : FILTERS;
 
   let body: React.ReactNode;
-  if (source === "library" && !authKey) {
-    body = <NotSignedInState onSignIn={() => setShowAuth(true)} />;
-  } else if (source === "all" && !settings.tmdbKey) {
+  if (source === "all" && !settings.tmdbKey) {
     body = <NoKeyState onSetup={() => openSettings("library")} />;
   } else if (error) {
     body = <ErrorState message={error} />;
@@ -380,10 +388,8 @@ export function CalendarView({ active = true }: { active?: boolean }) {
                   );
                 })}
                 <button
-                  onClick={() => authKey && setWatchlistOnly((v) => !v)}
-                  disabled={!authKey}
-                  title={!authKey ? t("Sign in to filter by your library") : undefined}
-                  className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                  onClick={() => setWatchlistOnly((v) => !v)}
+                  className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors ${
                     watchlistOnly
                       ? "bg-ink text-canvas"
                       : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
@@ -468,8 +474,6 @@ export function CalendarView({ active = true }: { active?: boolean }) {
           hideTypeTag={hideTypeTag}
         />
       )}
-
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
     </main>
   );
 }

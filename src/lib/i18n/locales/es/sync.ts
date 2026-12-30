@@ -78,10 +78,6 @@ const sync: Record<string, string> = {
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
     "Mostrar tus listas de AniList como filas en la página Anime, mantener sincronizado tu progreso de visualización al terminar episodios y usar tu avatar de AniList como foto de Harbor. Gratis en anilist.co.",
   "Sign in to": "Iniciar sesión en",
-  "Sign in to filter by your library": "Inicia sesión para filtrar por tu biblioteca",
-  "Sign in to see your library calendar": "Inicia sesión para ver el calendario de tu biblioteca",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "Inicia sesión en Stremio o conecta Trakt para ver aquí lo que has estado viendo.",
   "Simkl error (HTTP {status})": "Error de Simkl (HTTP {status})",
   "Simkl lists no new shows or anime premiering this month. Try a different month.":
     "Simkl no incluye nuevos programas ni animes que se estrenen este mes. Prueba otro mes.",

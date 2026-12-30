@@ -96,7 +96,6 @@ const chrome: Record<string, string> = {
   "Signed in to Harbor": "Sesión iniciada en Harbor",
   "Signed out of Harbor": "Sesión cerrada en Harbor",
   "Sign out of Harbor": "Cerrar sesión en Harbor",
-  "profile.signIn": "Iniciar sesión en Stremio",
   "profile.signOut": "Cerrar sesión en Stremio",
   "profile.switch": "Cambiar de perfil",
   "profile.whoWatching": "¿Quién está viendo?",

@@ -665,8 +665,6 @@ const extra: Record<string, string> = {
     "Hiển thị điểm đánh giá của từng tập. Thêm khóa OMDb API miễn phí để xem điểm IMDb thực; nếu không, điểm sẽ dùng TMDB thay thế.",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "Hiển thị tóm tắt nội dung tập trên thẻ. Tắt để ẩn.",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "Trước tiên, hãy đăng nhập Stremio để Harbor biết cần đồng bộ danh sách xem nào.",
   "Sign in to Stremio first. This scans the active profile's library.":
     "Trước tiên, hãy đăng nhập Stremio. Thao tác này sẽ quét thư viện của hồ sơ đang hoạt động.",
   "Sign in with email": "Đăng nhập bằng email",

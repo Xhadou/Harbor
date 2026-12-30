@@ -8,7 +8,6 @@ export type BpOnboardFacts = {
   uiLanguage: string;
   tmdbKey: string;
   stremioName: string | null;
-  stremioEmail: string | null;
   harborName: string | null;
   homeMode: "harbor" | "classic";
   servicesOn: number;
@@ -31,7 +30,6 @@ export function useBpOnboardFacts(): BpOnboardFacts {
     uiLanguage: settings.uiLanguage,
     tmdbKey: settings.tmdbKey,
     stremioName: user ? user.fullname || user.email || null : null,
-    stremioEmail: user ? user.email || null : null,
     harborName: author ? author.handle || author.username : null,
     homeMode: settings.homeMode,
     servicesOn: Object.values(settings.streaming).filter(Boolean).length,

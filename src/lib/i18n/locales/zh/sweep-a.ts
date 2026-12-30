@@ -465,8 +465,6 @@ const sweepA: Record<string, string> = {
     "已在浏览器标签页中打开 MyAnimeList。请在那里授权 Harbor，然后复制代码或页面 URL 并粘贴到下方。",
   'A charge on your bank app sits as "pending" for a day. The merchant is:':
     "你银行 App 中的一笔扣款显示“待处理”一天。这表示商家正在：",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Stremio 协议客户端。两分钟即可完成设置，其中大部分为可选项。所有密钥均由你掌控。",
   "A compact upright slider that boosts past 100 percent.":
     "一款紧凑的竖向滑块，可提升至 100% 以上。",
   "A complaint to HR": "向人力资源部提出的投诉",

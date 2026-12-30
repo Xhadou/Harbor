@@ -66,7 +66,6 @@ const coverage: Record<string, string> = {
   "profile.editThis": "Edytuj ten profil",
   "profile.new": "Nowy profil",
   "profile.signOut": "Wyloguj się ze Stremio",
-  "profile.signIn": "Zaloguj się do Stremio",
   "profile.switch": "Przełącz profil",
   "profile.primary": "Główny",
   "profile.signedIn": "Zalogowano do Stremio",

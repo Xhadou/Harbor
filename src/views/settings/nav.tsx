@@ -3248,7 +3248,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Sign in to Stremio",
+    label: "Import from Stremio",
     section: "basics",
     keywords: ["sign in", "login", "stremio account", "sync", "manage account", "email", "log in"],
   },

@@ -35,7 +35,7 @@ export const MAC_PAGES: readonly MacPage[] = [
       { label: "You", section: "account", tab: "you" },
       { label: "Profiles", section: "account", tab: "profiles" },
       { label: "Harbor account", section: "account", tab: "harbor" },
-      { label: "Stremio", section: "account", tab: ["stremio", "nuvio"] },
+      { label: "Import from Stremio", section: "account", tab: ["stremio", "nuvio"] },
     ],
   },
   {

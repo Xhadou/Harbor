@@ -359,9 +359,7 @@ function EmptyState({ onOpenAddons }: { onOpenAddons: () => void }) {
       <div className="flex flex-col gap-1">
         <h2 className="text-[17px] font-semibold text-ink">{t("No catalogs yet")}</h2>
         <p className="max-w-md text-[13px] leading-relaxed text-ink-muted">
-          {t(
-            "Install a Stremio addon and its catalogs show up here as poster rails, ready to browse.",
-          )}
+          {t("Install an addon and its catalogs show up here as poster rails, ready to browse.")}
         </p>
       </div>
       <button

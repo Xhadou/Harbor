@@ -61,8 +61,6 @@ const catalog08: Record<string, string> = {
   "Mute · M": "Wycisz · M",
   Muted: "Wyciszono",
   "My Library": "Moja biblioteka",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "Moja biblioteka pokazuje nadchodzące odcinki seriali zapisanych w Stremio. Zaloguj się, aby ją połączyć.",
   "My List": "Moja lista",
   "My Lists": "Moje listy",
   "My Simkl": "Mój Simkl",
@@ -447,8 +445,6 @@ const catalog08: Record<string, string> = {
   "Not running": "Nie działa",
   "Not set": "Nie ustawiono",
   "Not signed in": "Nie zalogowano",
-  "Not signed in to Stremio. Your library stays local.":
-    "Nie zalogowano się do Stremio. Twoja biblioteka pozostanie lokalna.",
   "Not sure which? Load page 2 of the site in a browser and watch what changes in the address bar.":
     "Nie wiesz, który wybrać? Wczytaj drugą stronę witryny w przeglądarce i sprawdź, co zmienia się w pasku adresu.",
   "Not the one? Search every source again": "To nie te? Przeszukaj ponownie wszystkie źródła",

@@ -766,8 +766,6 @@ const extra: Record<string, string> = {
     "各エピソードの評価を表示します。実際のIMDbスコアを表示するには、無料のOMDb APIキーを追加してください。未設定の場合はTMDBの評価が使用されます。",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "カードにエピソードのあらすじを表示します。非表示にするにはオフにしてください。",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "最初にStremioへサインインして、Harborが同期するウォッチリストを特定できるようにしてください。",
   "Sign in to Stremio first. This scans the active profile's library.":
     "最初にStremioへサインインしてください。現在のプロフィールのライブラリをスキャンします。",
   "Sign in with email": "メールアドレスでサインイン",

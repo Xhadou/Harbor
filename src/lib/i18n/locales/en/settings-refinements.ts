@@ -69,7 +69,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "Between episodes on the TV",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.",
-  "Bringing your Stremio library?": "Bringing your Stremio library?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.",
   "Browse pages": "Browse pages",
@@ -154,8 +153,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "Colors your name, your cursor in Watch Together, and the ring around your avatar.",
   "Confirm clearing {name}": "Confirm clearing {name}",
-  "Connect Stremio to bring in your library and addons.":
-    "Connect Stremio to bring in your library and addons.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "Connect your MyAnimeList account to sync your watch progress and browse your list.",
   "Connect {service}": "Connect {service}",
@@ -376,7 +373,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "On your local network",
   "On-screen controls": "On-screen controls",
   "Open Harbor account": "Open Harbor account",
-  "Open Stremio settings": "Open Stremio settings",
   "Open on YouTube": "Open on YouTube",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.",

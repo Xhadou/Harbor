@@ -11,8 +11,6 @@ const catalog: Record<string, string> = {
   "Your AniList: {name}": "AniList Anda: {name}",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Lanjutkan Menonton, daftar tontonan, dan addon Anda di TV ini.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "Lanjutkan Menonton, daftar tontonan, dan addon Anda.",
   "Your Discovery Queue": "Antrean Penemuan Anda",
   "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
     "HTML dan CSS Anda dirender di dalam bingkai sandbox, sepenuhnya terisolasi dari bagian Harbor lainnya. Tulis seperti halaman kecil yang mandiri. Font dan latar belakang halaman dikontrol secara terpisah di atas dan diterapkan ke seluruh profil.",
@@ -33,11 +31,6 @@ const catalog: Record<string, string> = {
   "Your Streaming": "Streaming Anda",
   "Your Stremio account": "Akun Stremio Anda",
   "Your Stremio library": "Perpustakaan Stremio Anda",
-  "Your Stremio library + addons sync in untouched.":
-    "Perpustakaan Stremio + addon Anda disinkronkan tanpa perubahan.",
-  "Your Stremio password": "Kata sandi Stremio Anda",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "Login Stremio Anda. Perpustakaan, progres tontonan, dan addon disinkronkan dari sini.",
   "Your TV": "TV Anda",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "TV Anda tidak dapat menggunakannya. Mungkin ditolak oleh TV.",
@@ -390,7 +383,6 @@ const catalog: Record<string, string> = {
   "profile.fallback": "Profil",
   "profile.new": "Profil baru",
   "profile.primary": "Utama",
-  "profile.signIn": "Masuk ke Stremio",
   "profile.signOut": "Keluar dari Stremio",
   "profile.signedIn": "Sudah masuk ke Stremio",
   "Signed in to Harbor": "Sudah masuk ke Harbor",

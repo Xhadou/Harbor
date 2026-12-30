@@ -482,11 +482,7 @@ export function OrganizeAddonsPage({
                     )}
                   </>
                 ) : (
-                  <SectionCard
-                    title={t("On this device")}
-                    sub={t("Sign in to Stremio to organize the addons synced to your account.")}
-                    count={workingDevice.length}
-                  >
+                  <SectionCard title={t("On this device")} count={workingDevice.length}>
                     {phase.kind === "loading" ? (
                       <SkeletonRows />
                     ) : (
@@ -527,11 +523,13 @@ export function OrganizeAddonsPage({
                         "The Backups button at the top keeps your last five orders. One click restores any of them.",
                       )}
                     </li>
-                    <li>
-                      {t(
-                        "Harbor double-checks with Stremio after saving, so a half-written order can't slip through.",
-                      )}
-                    </li>
+                    {authKey && (
+                      <li>
+                        {t(
+                          "Harbor double-checks with Stremio after saving, so a half-written order can't slip through.",
+                        )}
+                      </li>
+                    )}
                   </ul>
                 </section>
               </div>

@@ -4,7 +4,6 @@ export type SetupStepId =
   | "welcome"
   | "layout"
   | "tmdb"
-  | "stremio"
   | "streaming"
   | "subtitles"
   | "taste"
@@ -17,23 +16,21 @@ const FULL_STEPS: SetupStepId[] = [
   "welcome",
   "layout",
   "tmdb",
-  "stremio",
   "streaming",
   "subtitles",
   "taste",
   "done",
 ];
 
-// macOS asks only for what a first run needs: a language, an account, and
-// something to play from. Everything else the full setup asks is in Settings.
-const MAC_STEPS: SetupStepId[] = ["language", "stremio", "source", "done"];
+// macOS asks only for what a first run needs: a language and something to play
+// from. Everything else the full setup asks is in Settings.
+const MAC_STEPS: SetupStepId[] = ["language", "source", "done"];
 
 export function setupSteps(mac: boolean): SetupStepId[] {
   return mac ? MAC_STEPS : FULL_STEPS;
 }
 
 export type SetupProgress = {
-  signedIn: boolean;
   /** Streaming sources found so far; null while they are still being read. */
   sourceCount: number | null;
 };
@@ -46,7 +43,6 @@ export type SetupForward = "continue" | "skip" | "finish";
  */
 export function setupForward(step: SetupStepId, progress: SetupProgress): SetupForward {
   if (step === "done") return "finish";
-  if (step === "stremio") return progress.signedIn ? "continue" : "skip";
   if (step === "source") return (progress.sourceCount ?? 0) > 0 ? "continue" : "skip";
   return "continue";
 }

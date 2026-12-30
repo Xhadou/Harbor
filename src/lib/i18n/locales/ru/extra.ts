@@ -771,8 +771,6 @@ const extra: Record<string, string> = {
     "Показывает оценку каждой серии. Добавьте бесплатный API-ключ OMDb для настоящих оценок IMDb; без него используются оценки TMDB.",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "Показывает краткое содержание серии на карточках. Отключите, чтобы скрыть.",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "Сначала войдите в Stremio, чтобы Harbor знал, какой список к просмотру синхронизировать.",
   "Sign in to Stremio first. This scans the active profile's library.":
     "Сначала войдите в Stremio. Сканируется библиотека активного профиля.",
   "Sign in with email": "Войти по email",

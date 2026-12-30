@@ -1,8 +1,6 @@
 import { useRef, useState } from "react";
 import { LogIn } from "lucide-react";
-import stremioWordmark from "@/assets/stremio-wordmark.png";
 import nuvioLogo from "@/assets/nuvio.webp";
-import { AuthModal } from "@/components/auth-modal";
 import { NuvioAuthModal } from "@/components/nuvio-auth-modal";
 import { activateNuvioAccountProvider } from "@/lib/nuvio/nuvio-auth";
 import { ContinueCard } from "@/components/continue-card";
@@ -34,23 +32,21 @@ export function CWSection({ signedIn, isNuvio, items, watchedSet, onDismiss, loa
   const rowRef = useRef<HTMLDivElement>(null);
   const entries = useLeavingList(items, (item) => item._id, rowRef);
 
-  const signInButton = signedIn ? null : (
+  // Only a Nuvio profile lives in an account that isn't Harbor's; the others need no sign-in here.
+  const nuvioSignedOut = !!isNuvio && !signedIn;
+  const signInButton = nuvioSignedOut ? (
     <button
       type="button"
       onClick={() => setShowAuth(true)}
       className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-edge-soft px-3 py-1 text-[12.5px] font-medium text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
     >
       <LogIn size={13} strokeWidth={2.2} />
-      {t("profile.signIn")}
+      {t("Sign in to Nuvio")}
     </button>
-  );
+  ) : null;
 
   const authModal = showAuth ? (
-    isNuvio ? (
-      <NuvioAuthModal onClose={() => setShowAuth(false)} onSuccess={activateNuvioAccountProvider} />
-    ) : (
-      <AuthModal onClose={() => setShowAuth(false)} />
-    )
+    <NuvioAuthModal onClose={() => setShowAuth(false)} onSuccess={activateNuvioAccountProvider} />
   ) : null;
 
   if (loading && items.length === 0) {
@@ -110,11 +106,7 @@ export function CWSection({ signedIn, isNuvio, items, watchedSet, onDismiss, loa
         {t("Continue Watching")}
       </h3>
       <div className="flex items-center justify-center rounded-2xl border border-dashed border-edge px-6 py-14 text-center">
-        {signedIn ? (
-          <p className="text-[15.5px] leading-relaxed text-ink-muted">
-            {t("Nothing in progress yet. Press Play on something.")}
-          </p>
-        ) : isNuvio ? (
+        {nuvioSignedOut ? (
           <div className="flex flex-col items-center gap-3">
             <p className="text-[15.5px] leading-relaxed text-ink-muted">
               {t("Sign in to your Nuvio account to sync continue watching and watch history.")}
@@ -129,22 +121,8 @@ export function CWSection({ signedIn, isNuvio, items, watchedSet, onDismiss, loa
             </button>
           </div>
         ) : (
-          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[15.5px] leading-relaxed text-ink-muted">
-            <span>{t("Sign in to")}</span>
-            <button
-              type="button"
-              onClick={() => setShowAuth(true)}
-              className="rounded-md transition-opacity hover:opacity-80"
-              aria-label={t("profile.signIn")}
-            >
-              <img
-                src={stremioWordmark}
-                alt="Stremio"
-                className="relative top-0.5 h-7 w-auto select-none grayscale invert"
-                draggable={false}
-              />
-            </button>
-            <span>{t("to bring in your library.")}</span>
+          <p className="text-[15.5px] leading-relaxed text-ink-muted">
+            {t("Nothing in progress yet. Press Play on something.")}
           </p>
         )}
       </div>

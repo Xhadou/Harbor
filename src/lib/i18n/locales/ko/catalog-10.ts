@@ -434,8 +434,6 @@ const catalog10: Record<string, string> = {
   "The most-watched movies and series on {service} right now.":
     "현재 {service}에서 가장 많이 시청 중인 영화와 시리즈입니다.",
   "The myth, reconsidered": "다시 바라본 신화",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "다음 세 화면에서는 입력이 필요합니다. 이 코드를 스캔하면 휴대폰에서 대신 입력할 수 있습니다.",
   "The one you are about to watch stays readable.": "곧 시청할 항목은 계속 잘 보입니다.",
   "The operating system draws native window controls, so Harbor cannot change their appearance.":
     "운영체제에서 네이티브 창 컨트롤을 표시하므로 Harbor에서 모양을 변경할 수 없습니다.",

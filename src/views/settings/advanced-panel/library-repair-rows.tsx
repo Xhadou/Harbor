@@ -37,12 +37,7 @@ export function LibraryRepairRow() {
   };
 
   if (!authKey) {
-    return (
-      <ActionRow
-        label={t("Repair library")}
-        sub={t("Sign in to Stremio first. The repair scans only the active profile's library.")}
-      />
-    );
+    return <ActionRow label={t("Repair library")} sub={t("Not signed in")} />;
   }
 
   const statusLine = (() => {
@@ -139,12 +134,7 @@ export function AnimeRepairRow() {
   };
 
   if (!authKey) {
-    return (
-      <ActionRow
-        label={t("Repair anime library")}
-        sub={t("Sign in to Stremio first. This scans the active profile's library.")}
-      />
-    );
+    return <ActionRow label={t("Repair anime library")} sub={t("Not signed in")} />;
   }
 
   const names =

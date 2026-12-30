@@ -29,9 +29,6 @@ const library: Record<string, string> = {
   "Loading favorites…": "جارٍ تحميل المفضّلة…",
   "Loading favorites from other providers…": "جارٍ تحميل المفضّلة من مزوّدين آخرين…",
 
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "تعرض مكتبتي الحلقات القادمة من المسلسلات التي حفظتها على Stremio. سجّل الدخول لربطها.",
-
   "Open in Movies": "فتح في الأفلام",
   "Open in TV Shows": "فتح في المسلسلات",
   "Open in Anime": "فتح في الأنمي",

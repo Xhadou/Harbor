@@ -72,7 +72,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "Antar episode di TV",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "Tampilkan daftar anime Anda di Harbor dan perbarui jumlah episode saat menonton. Progres yang sudah ada tetap tersimpan.",
-  "Bringing your Stremio library?": "Ingin membawa pustaka Stremio Anda?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "Jelajahi berdasarkan alur cerita pada acara yang didukung, seperti One Piece. Memerlukan kunci TMDB.",
   "Browse pages": "Jelajahi halaman",
@@ -158,8 +157,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "Mewarnai nama, kursor di Nonton Bersama, dan lingkaran di sekeliling avatar Anda.",
   "Confirm clearing {name}": "Konfirmasi pembersihan {name}",
-  "Connect Stremio to bring in your library and addons.":
-    "Hubungkan Stremio untuk membawa pustaka dan addon Anda.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "Hubungkan akun MyAnimeList untuk menyinkronkan progres tontonan dan menjelajahi daftar Anda.",
   "Connect {service}": "Hubungkan {service}",
@@ -381,7 +378,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "Di jaringan lokal Anda",
   "On-screen controls": "Kontrol di layar",
   "Open Harbor account": "Buka akun Harbor",
-  "Open Stremio settings": "Buka pengaturan Stremio",
   "Open on YouTube": "Buka di YouTube",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "Buka daftar pemeran saat menonton, lalu ketuk siapa saja untuk melihat biografi dan karya lainnya. Anda juga dapat mengaktifkan pencocokan wajah di perangkat untuk menampilkan siapa yang ada di layar. Nonaktif secara default.",
