@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
+import { HARBOR_TITLES_BASE } from "@/lib/config/endpoints";
 import { startTitleArt, titleArtAfter } from "@/lib/title-art";
 
-const ART = `${HARBOR_API_BASE}/titles/art`;
+const ART = `${HARBOR_TITLES_BASE}/titles/art`;
 const dom = new JSDOM("<!doctype html><body></body>");
 Object.assign(globalThis, {
   window: dom.window,
