@@ -158,6 +158,8 @@ class Trackers(
     private val version: String,
     private val primary: () -> String? = { null },
     private val send: (Request) -> Pair<Int, String> = ::overNetwork,
+    /** The sign-ins taken from a profile's vault; any other stays there as it is. */
+    private val kept: List<String> = usedSignins,
     private val changed: (profile: String) -> Unit = {},
 ) {
     /** Bumped on every change, so Settings redraws. */
@@ -234,7 +236,7 @@ class Trackers(
             val theirs = all[old].orEmpty().toMutableMap()
             val given = all[next].orEmpty().toMutableMap()
             val choice = chosen[old].orEmpty().toMutableMap()
-            for (item in signinItems) {
+            for (item in kept) {
                 val borrowed = chosen[next]?.get(item)?.v != "own"
                 choice[item] = SigninEntry(t, if (borrowed) "primary" else "own")
                 if (!borrowed) continue
@@ -282,7 +284,7 @@ class Trackers(
             return mine.any { (k, e) -> (only == null || k in only) && e.t > (theirs[k]?.t ?: -1) }
         }
         adoptEarlier()
-        val signinsNewer = one(SIGNINS, incoming, signinItems.toSet())
+        val signinsNewer = one(SIGNINS, incoming, kept.toSet())
         val choicesNewer = one(SOURCES, incomingChoices, null)
         return signinsNewer || choicesNewer
     }

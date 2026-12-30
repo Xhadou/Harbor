@@ -464,7 +464,11 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (addonShelf()?.id != from.id) return
         if (read != null) {
             addonDesk.took(from, read)
-            useAddons(from, read)
+            val turn = ++addonsTurn
+            val used = addonDesk.inUse(from, read)
+            val parsed = withContext(Dispatchers.Default) { used.mapNotNull(Stremio::addonOf) }
+            // A change made meanwhile, or another profile, has put its own list in use.
+            if (turn == addonsTurn && addonShelf()?.id == from.id) takeAddons(from.id, parsed)
         } else {
             // Those on this device alone don't need the account to answer.
             if (addonsOf == null) addons = addonDesk.inUse(from, null).mapNotNull(Stremio::addonOf)
@@ -473,11 +477,15 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     /** `list` is what the profile's shelf holds: used without what is switched off here, and with what is on this device alone. */
-    private fun useAddons(from: AddonShelf, list: List<kotlinx.serialization.json.JsonObject>) =
+    private fun useAddons(from: AddonShelf, list: List<kotlinx.serialization.json.JsonObject>) {
+        addonsTurn++
         takeAddons(from.id, addonDesk.inUse(from, list).mapNotNull(Stremio::addonOf))
+    }
+    private var addonsTurn = 0
 
     /** Another profile, or another login: the last one's addons and their rows are not this one's. */
     private fun forgetAddons() {
+        addonsTurn++
         addons = emptyList()
         addonsOf = null
         addonsLate = false
@@ -957,6 +965,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val into = sourceOf(p)
         viewModelScope.launch {
             val user = Stremio.user(key) ?: return@launch
+            // Signed out while Stremio was asked.
+            if (authKey != key) return@launch
             val sealed = runCatching { vault.adoptStremio(into, key, user) }.getOrDefault(false)
             if (sealed && active?.syncId == p.syncId) vaultLogin = true
         }
@@ -1092,7 +1102,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                     loadHome()
                     if (kept && into != null) loginPassedOn(into, login.authKey, overNewer = false)
                 }
-                .onFailure { error = it.message ?: "Could not sign in" }
+                .onFailure { error = stremioProblem(it) }
             busy = false
         }
     }
@@ -1534,7 +1544,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         }
     }
 
-    val trackers by lazy { Trackers(prefs, version, { primarySyncId }) { profile -> sendSignins(profile) } }
+    val trackers by lazy { Trackers(prefs, version, { primarySyncId }, kept = if (host.keepsEverySignin) signinItems else usedSignins) { profile -> sendSignins(profile) } }
 
     private val primarySyncId get() = profiles.firstOrNull { it.isPrimary }?.syncId
 
@@ -1633,7 +1643,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            return e.message ?: tr("That Stremio sign-in did not go through. Try again.")
+            return stremioProblem(e)
         }
         return keepStremio(p, login.authKey, login.user)
     }
@@ -1643,9 +1653,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     private suspend fun keepStremio(p: TvProfile, key: String, known: kotlinx.serialization.json.JsonObject?): String? {
         val user = known ?: Stremio.user(key) ?: return tr("That Stremio sign-in did not go through. Try again.")
-        if (vault.status() == VaultStatus.Locked) return tr("This device needs your key")
         val had = vault.stremioKey(sourceOf(p)) != null
-        if (!quietly { vault.writeStremio(p.syncId, key, user) }) return tr("Couldn't reach Harbor. Check your connection and try again.")
+        vaultProblem { vault.writeStremio(p.syncId, key, user) }?.let { return it }
         // Signed in: now it stops using another profile's login.
         val now = profiles.firstOrNull { it.syncId == p.syncId } ?: p
         if (now.shareWith != null) shareStremio(now, null)?.let { return it }
@@ -1655,12 +1664,22 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return null
     }
 
-    /** Takes `p`'s own Stremio login out of its vault, on every device; whoever shares it is without one too. Null once it is out. */
+    /** Takes `p`'s own Stremio login out of its vault, on every device, and the one typed here where it is that login; whoever shares it is without one too. Null once it is out. */
     suspend fun signOutStremio(p: TvProfile): String? {
-        val key = vault.stremioKey(p.syncId) ?: return null
-        if (!quietly { vault.clearStremio(p.syncId, key) }) return tr("Couldn't reach Harbor. Check your connection and try again.")
+        if (vault.status() == VaultStatus.Locked) return tr("This device needs your key")
+        val key = vault.stremioKey(p.syncId)
+        if (key != null) vaultProblem { vault.clearStremio(p.syncId, key) }?.let { return it }
+        val typed = authKey
+        val goes = typedLoginGoes(typed, key, p.syncId, sourceOf(p), primaryLogin)
+        if (key == null && !goes) return null
+        val inUse = active?.let(::sourceOf) == p.syncId || (goes && activeKey == typed)
+        if (goes) {
+            authKey = null
+            prefs.edit().remove(DeviceOwner.STREMIO).apply()
+            if (activeKey == typed) activeKey = null
+        }
         prefs.edit().putBoolean(NO_STREMIO + p.syncId, true).apply()
-        if (active?.let(::sourceOf) == p.syncId) refreshLogin()
+        if (inUse) refreshLogin()
         return null
     }
 
@@ -2185,7 +2204,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     private fun settingsOf(syncId: String): kotlinx.serialization.json.JsonObject =
-        settingsDesk.over(syncId, profileSettings.read(syncId) ?: primarySyncId?.let { profileSettings.read(it) } ?: tvDefaults)
+        settingsDesk.over(syncId, vault.withServices(syncId, primarySyncId, profileSettings.read(syncId) ?: primarySyncId?.let { profileSettings.read(it) } ?: tvDefaults))
 
     /** This TV's language by the Mac's names, then English: what a profile starts with here. */
     private fun tvLanguages(): List<String> =

@@ -504,7 +504,7 @@ object Stremio {
         val obj = Parser.parseToJsonElement(text).jsonObject
         val error = obj["error"]
         if (error != null && error !is JsonNull) {
-            throw IllegalStateException(error.jsonObject["message"]?.jsonPrimitive?.contentOrNull ?: "Request failed")
+            throw StremioRefused(((error as? JsonObject)?.get("message") as? JsonPrimitive)?.contentOrNull.orEmpty())
         }
         obj["result"] ?: JsonNull
     }
