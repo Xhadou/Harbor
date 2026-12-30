@@ -83,10 +83,11 @@ final class StorageDesk {
             let free = (try? support.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage) ?? 0
             return (parts, free)
         }.value
-        await marks
         let next = found.filter { $0.bytes > 0 || $0.id == .settings }.sorted { ($1.bytes, $0.id.rawValue) < ($0.bytes, $1.id.rawValue) }
         if next != parts { parts = next }
         if room != free { free = room }
+        // Which episodes a show has may have to be asked for: nobody waits for that to see the sizes.
+        await marks
     }
 
     /// Removes these parts and looks again. False: something of them is still there and shouldn't be. Downloads go for
@@ -105,6 +106,9 @@ final class StorageDesk {
         await measure()
         return ok
     }
+
+    /// The player or a download reads from the stream cache: what they need of it stays.
+    var streamsInUse: Bool { app.extras.opener.holdsAny || downloads.all.contains { $0.active && app.extras.keepsTorrent($0.source.infoHash ?? "") } }
 
     // MARK: Downloads by title
 
@@ -146,7 +150,7 @@ final class StorageDesk {
 
     /// Of what `deleteWatched` deletes: watched by the open profile and not in the player. What another profile saved
     /// is left; what nobody is known to have saved (from before that was written down) goes, as this is asked first.
-    private var seen: [DownloadItem] { finished.filter { isWatched($0) && !plays($0) && ($0.saver == nil || $0.saver == app.active?.syncId) } }
+    var seen: [DownloadItem] { finished.filter { isWatched($0) && !plays($0) && ($0.saver == nil || $0.saver == app.active?.syncId) } }
     var watchedAmount: Amount { amount(seen) }
     private func amount(_ all: [DownloadItem]) -> Amount { Amount(count: all.count, bytes: all.reduce(0) { $0 + $1.bytes }) }
 
