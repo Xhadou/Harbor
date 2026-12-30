@@ -1,17 +1,20 @@
 package app.harbor.core.titles
 
+import app.harbor.tv.Ratings
 import app.harbor.tv.TitleRatings
 import app.harbor.tv.Video
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class TitleRulesTest {
-    private val all = TitleRatings(rtCritics = 59, rtAudience = 84, letterboxd = 3.44, metacritic = 40, trakt = 81)
+    private val all = TitleRatings(rtCritics = 59, rtAudience = 84, letterboxd = 3.44, metacritic = 40, trakt = 81, mdblist = 73.6)
     private fun line(settings: JsonObject?, movie: Boolean = true, anime: Boolean = false) =
-        TitleScore.line("8.5", "7.3", 59, all, 8.25, 73.6, 7.04, "tt1", movie, anime, settings).map { it.id }
+        TitleScore.line("8.5", "7.3", 59, all, 8.25, 7.04, "tt1", movie, anime, settings).map { it.id }
 
     @Test fun twoScoresAndThreeForAnime() {
         assertEquals(listOf("imdb", "rt"), line(null))
@@ -19,6 +22,14 @@ class TitleRulesTest {
         val off = JsonObject(mapOf("showImdbDetail" to JsonPrimitive(false), "showRtDetail" to JsonPrimitive(false)))
         assertEquals(listOf("letterboxd", "metacritic"), line(off))
         assertEquals(listOf("tmdb", "trakt"), line(off, movie = false))
+    }
+
+    @Test fun mdblistsOwnScoreHasASwitchLikeTheOthers() {
+        val others = listOf("Imdb", "Rt", "Letterboxd", "Metacritic", "Tmdb", "Trakt", "RtAudience", "Simkl").associate { "show${it}Detail" to JsonPrimitive(false) }
+        val got = Ratings.parse(null, Json.parseToJsonElement("""{"score_average":0,"score":74,"ratings":[]}""").jsonObject)
+        fun line(settings: Map<String, JsonPrimitive>) = TitleScore.line(null, "7.3", null, got, imdb = "tt1", movie = true, anime = false, settings = JsonObject(settings))
+        assertEquals(listOf("mdblist" to "74"), line(others).map { it.id to it.text })
+        assertEquals(emptyList<String>(), line(others + ("showMdblistDetail" to JsonPrimitive(false))).map { it.id })
     }
 
     @Test fun onlyWhatIsOutCounts() {

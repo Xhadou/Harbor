@@ -2,10 +2,14 @@ package app.harbor.core.titles
 
 import app.harbor.tv.Video
 import app.harbor.tv.isoMs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -14,6 +18,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlin.coroutines.CoroutineContext
 
 /**
  * The order TheTVDB lists a show's episodes in (tvdb-order.ts): as aired, as on the discs, by one count
@@ -58,14 +63,14 @@ data class TvdbOrder(
      * their own numbers. Null where it has none.
      */
     fun of(videos: List<Video>, rest: String): TvdbOrder? {
-        val places = videos.map { SeasonEpisode(it.season, it.episode) }.toSet()
+        val places = videos.mapNotNull { it.place }.toSet()
         val has = mutableSetOf<SeasonEpisode>()
         var out = seasons.mapNotNull { s ->
             val own = s.episodes.filter { e -> SeasonEpisode(e.season, e.episode).let { at -> (at in places).also { if (it) has.add(at) } } }
             if (own.isEmpty()) null else s.copy(episodes = own)
         }
         if (out.isEmpty()) return null
-        val left = videos.filter { SeasonEpisode(it.season, it.episode) !in has }
+        val left = videos.filter { v -> v.place.let { it == null || it !in has } }
         if (left.isNotEmpty()) out = out + Season(REST, rest, left.map { Episode(0, it.season, it.episode, EpisodeNote(aired = it.released?.take(10))) })
         return copy(seasons = out)
     }
@@ -84,11 +89,16 @@ class Tvdb(
     private val send: Send = netSend,
     private val clock: () -> Long = System::currentTimeMillis,
     private val pause: suspend () -> Unit = { delay(350) },
+    /** Where the long lists are gone through. */
+    private val work: CoroutineContext = Dispatchers.Default,
 ) {
     private val key = key?.trim()?.ifEmpty { null }
     val hasKey: Boolean get() = key != null
     private val base = if (this.key != null) "https://api4.thetvdb.com/v4" else "$service/api/tvdb/v4"
     @Volatile private var token: Pair<String, Long>? = null
+    private val signingIn = Mutex()
+    /** How often it was tried, so that those who waited for one that failed don't each try again. */
+    @Volatile private var tries = 0
     private val answers = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, JsonElement>>()
 
     @Serializable
@@ -96,8 +106,15 @@ class Tvdb(
 
     private data class Row(val id: Int, val number: Int, val season: Int, val absolute: Int?, val note: EpisodeNote)
 
+    private fun held(): String? = token?.takeIf { clock() - it.second < 23 * 3_600_000 }?.first
+
     private suspend fun enter(key: String): String? {
-        token?.let { if (clock() - it.second < 23 * 3_600_000) return it.first }
+        held()?.let { return it }
+        val before = tries
+        return signingIn.withLock { held() ?: if (tries != before) null else signIn(key).also { tries++ } }
+    }
+
+    private suspend fun signIn(key: String): String? {
         val r = send(HttpAsk("POST", "$base/login", mapOf("Content-Type" to "application/json", "Accept" to "application/json"), buildJsonObject { put("apikey", key) }.toString()))
         val t = r?.takeIf { it.ok }?.json["data"]["token"].content ?: return null
         token = t to clock()
@@ -142,20 +159,20 @@ class Tvdb(
     private suspend fun about(series: Int): List<JsonObject> = get("/series/$series/extended?short=true").objects("seasons")
 
     /** The orders it has the show in, under its own names for them. */
-    suspend fun kinds(remote: String): List<Pair<TvdbOrder.Kind, String>> {
-        val id = series(remote) ?: return emptyList()
+    suspend fun kinds(remote: String): List<Pair<TvdbOrder.Kind, String>> = withContext(work) {
+        val id = series(remote) ?: return@withContext emptyList()
         val names = mutableMapOf<TvdbOrder.Kind, String>()
         for (s in about(id)) {
             val k = s["type"]["type"].content?.let { TvdbOrder.Kind.setting(it) } ?: continue
             names.putIfAbsent(k, s["type"]["name"].content ?: k.usualName)
         }
         if (TvdbOrder.Kind.absolute in names) names[TvdbOrder.Kind.tvdbabsolute] = TvdbOrder.Kind.tvdbabsolute.usualName
-        return TvdbOrder.Kind.entries.mapNotNull { k -> names[k]?.let { k to it } }
+        TvdbOrder.Kind.entries.mapNotNull { k -> names[k]?.let { k to it } }
     }
 
     /** The seasons' posters and wide pictures, all from the show's one list of artwork. */
-    suspend fun looks(remote: String, kind: TvdbOrder.Kind, language: String): Map<Int, SeasonLook> {
-        val show = series(remote)?.let { get("/series/$it/extended") } ?: return emptyMap()
+    suspend fun looks(remote: String, kind: TvdbOrder.Kind, language: String): Map<Int, SeasonLook> = withContext(work) {
+        val show = series(remote)?.let { get("/series/$it/extended") } ?: return@withContext emptyMap()
         val art = show.objects("artworks")
         val out = mutableMapOf<Int, SeasonLook>()
         for (s in show.objects("seasons")) {
@@ -165,7 +182,7 @@ class Tvdb(
             val own = art.filter { it["seasonId"].int == id }
             out[n] = SeasonLook(poster(own, s["image"], language), backdrop(own))
         }
-        return out
+        out
     }
 
     /** What it says of a season, in the language or in English. */
@@ -209,18 +226,18 @@ class Tvdb(
     }
 
     /** The show in an order, from what is kept or asked for anew; null where TheTVDB hasn't got it so. */
-    suspend fun order(remote: String, kind: TvdbOrder.Kind, language: String): TvdbOrder? {
-        val id = series(remote) ?: return null
+    suspend fun order(remote: String, kind: TvdbOrder.Kind, language: String): TvdbOrder? = withContext(work) {
+        val id = series(remote) ?: return@withContext null
         val place = "$id.${kind.name}.$language"
         kept.get(place)?.let { runCatching { Json.decodeFromString<Stored>(it) }.getOrNull() }
-            ?.let { if (clock() < it.until && it.at <= clock()) return it.order }
-        return build(id, kind, language)?.also { keep(it, place) }
+            ?.let { if (clock() < it.until && it.at <= clock()) return@withContext it.order }
+        build(id, kind, language)?.also { keep(it, place) }
     }
 
     /** The same with the seasons' names in English, which take a request each. */
-    suspend fun named(order: TvdbOrder, remote: String, language: String): TvdbOrder {
-        if (order.named) return order
-        val id = series(remote) ?: return order
+    suspend fun named(order: TvdbOrder, remote: String, language: String): TvdbOrder = withContext(work) {
+        if (order.named) return@withContext order
+        val id = series(remote) ?: return@withContext order
         val all = about(id).filter { it["type"]["type"].content == order.kind.slug && (it["number"].int ?: -1) >= 0 }
         val names = all.chunked(4).flatMap { part ->
             coroutineScope {
@@ -235,7 +252,7 @@ class Tvdb(
         }.filterNotNull().toMap()
         val out = order.copy(named = true, seasons = order.seasons.map { s -> names[s.number]?.takeUnless { isGenericSeason(it, s.number) }?.let { s.copy(name = it) } ?: s })
         keep(out, "$id.${order.kind.name}.$language")
-        return out
+        out
     }
 
     /** Three days, or six hours while an episode that is out has no name yet, or one is about to be. */
@@ -268,7 +285,7 @@ class Tvdb(
         val inMine = mine.await().orEmpty().associate { it.id to it.note }
         // An episode is played by where it aired, whatever place it has in this order.
         val place = aired.filter { it.season >= 1 }.associate { it.id to (it.season to it.number) }
-        val groups = LinkedHashMap<Int, List<Pair<TvdbOrder.Episode, Pair<Int, Int>>>>()
+        val groups = LinkedHashMap<Int, MutableList<Pair<TvdbOrder.Episode, Pair<Int, Int>>>>()
         for (r in listed.distinctBy { it.id }) {
             val at = place[r.id] ?: (r.season to r.number)
             if (kind == TvdbOrder.Kind.absolute && at.first < 1) continue
@@ -277,16 +294,16 @@ class Tvdb(
                 overview = firstWords(listOf(inMine[r.id]?.overview, inEnglish[r.id]?.overview, r.note.overview)),
             )
             val g = if (one) 1 else r.season
-            groups[g] = groups[g].orEmpty() + (TvdbOrder.Episode(r.id, at.first, at.second, note, r.absolute) to (r.season to r.number))
+            groups.getOrPut(g) { mutableListOf() }.add(TvdbOrder.Episode(r.id, at.first, at.second, note, r.absolute) to (r.season to r.number))
         }
         if (groups.isEmpty()) return@coroutineScope null
         // Where two would be the same episode, as in a part shown twice, they go by their place here.
-        for ((g, all) in groups.entries.toList()) {
+        for (all in groups.values) {
             if (all.map { it.first.season to it.first.episode }.toSet().size < all.size && all.map { it.second }.toSet().size == all.size) {
-                groups[g] = all.map { it.first.copy(season = it.second.first, episode = it.second.second) to it.second }
+                all.replaceAll { it.first.copy(season = it.second.first, episode = it.second.second) to it.second }
             }
         }
-        if (kind == TvdbOrder.Kind.absolute) groups[1]?.let { g -> groups[1] = g.sortedWith(compareBy({ it.first.season }, { it.first.episode })) }
+        if (kind == TvdbOrder.Kind.absolute) groups[1]?.sortWith(compareBy({ it.first.season }, { it.first.episode }))
         val names = mutableMapOf<Int, String>()
         for (s in infos.await()) {
             if (s["type"]["type"].content != kind.slug) continue

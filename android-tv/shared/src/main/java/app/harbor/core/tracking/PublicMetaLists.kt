@@ -1,6 +1,7 @@
 package app.harbor.core.tracking
 
 import android.content.SharedPreferences
+import app.harbor.core.base.readJson
 import app.harbor.core.base.trKey
 import app.harbor.core.streams.array
 import app.harbor.core.streams.at
@@ -11,7 +12,6 @@ import app.harbor.core.streams.looseInt
 import app.harbor.core.streams.obj
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
-import app.harbor.tv.Parser
 import app.harbor.tv.PmdbTarget
 import app.harbor.tv.PublicMetaDb
 import app.harbor.tv.Trackers
@@ -143,7 +143,7 @@ class PublicMetaLists(
             // Refused: gone here only, so a newer key from another device takes its place.
             if (r.status == 401) trackers.expire(profile, PublicMetaDb.KEY)
             if (r.status !in 200..299) throw Refused(r.status)
-            r.body.takeIf { it.isNotBlank() }?.let { runCatching { Parser.parseToJsonElement(it) }.getOrNull() }
+            r.body.takeIf { it.isNotBlank() }?.let { try { readJson(it) } catch (e: CancellationException) { throw e } catch (_: Exception) { null } }
         }
     }
 

@@ -105,9 +105,15 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
     /** What was watched or begun, here or in the Stremio account, by every id known. */
     private fun whatWasSeen(): SeenTitles {
         val marks = app.vault.watchedMarks(profile)
-        val places = app.vault.privatePlaces(profile) + app.continueWatching + app.accountHistory
-        return SeenTitles(marks.movies + marks.episodes.map { it.substringBefore('|') } + places.map { it._id }, places.map { it.name }.filterTo(HashSet()) { it.isNotBlank() })
+        val kept = app.vault.privatePlaces(profile) + app.accountHistory
+        val places = kept + app.continueWatching
+        finished = finishedOf(kept, app::watchedPoint)
+        val all = marks.movies + marks.episodes.map { it.substringBefore('|') } + places.map { it._id }
+        return SeenTitles(all + ids.others(all), places.map { it.name }.filterTo(HashSet()) { it.isNotBlank() })
     }
+
+    @Volatile private var finished = emptyList<Meta>()
+    override fun finished(): List<Meta> = if (here) finished else emptyList()
 
     /** The model opens the profile's marks to answer: once for all films asked about together. What it said holds until something changes. */
     private inner class Films {
@@ -301,3 +307,10 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 
     private companion object { const val TMDB = "tmdbKey" }
 }
+
+/** What was seen to its end, the newest first. */
+internal fun finishedOf(places: List<LibItem>, point: (String) -> Double?): List<Meta> =
+    places.distinctBy { it._id }.filter { i ->
+        val s = i.state ?: return@filter false
+        s.flaggedWatched > 0 || s.timesWatched > 0 || s.duration > 0 && s.timeOffset.toDouble() / s.duration >= (point(i._id) ?: 0.9)
+    }.sortedByDescending { it.state?.lastWatched?.ifBlank { null } ?: it._mtime }.map { Meta(id = it._id, type = it.type, name = it.name) }

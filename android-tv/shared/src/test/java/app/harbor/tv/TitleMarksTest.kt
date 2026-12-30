@@ -72,6 +72,8 @@ class TitleMarksTest {
         else -> null
     }
 
+    private val usual = Net.client
+
     @Before fun begin() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val roster = """{"profiles":[{"syncId":"a","name":"A","isPrimary":true},{"syncId":"b","name":"B"}]}"""
@@ -94,6 +96,7 @@ class TitleMarksTest {
     @After fun end() {
         Net.client = OkHttpClient.Builder().addInterceptor { throw java.io.IOException("the test is over") }.build()
         runBlocking { withTimeout(10_000) { model.viewModelScope.coroutineContext.job.cancelAndJoin() } }
+        Net.client = usual
         Dispatchers.resetMain()
     }
 

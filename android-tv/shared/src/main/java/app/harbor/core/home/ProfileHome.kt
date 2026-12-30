@@ -1,5 +1,6 @@
 package app.harbor.core.home
 
+import app.harbor.core.base.readJson
 import app.harbor.core.base.tr
 import app.harbor.core.browse.Browsing
 import app.harbor.core.browse.Fetch
@@ -38,7 +39,7 @@ import kotlinx.serialization.json.JsonPrimitive
 class ProfileTrackers(private val trackers: Trackers, private val profile: String) : TrackerAccess {
     override suspend fun ask(t: Tracker, method: String, path: String, json: JsonObject?, form: List<Pair<String, String>>?): JsonElement? {
         check((t == Tracker.Trakt || t == Tracker.Simkl) && json == null && form == null && trackers.session(profile, t) != null) { "not signed in" }
-        return Parser.parseToJsonElement(checkNotNull(trackers.ask(profile, t, method, path)) { "unreachable" })
+        return readJson(checkNotNull(trackers.ask(profile, t, method, path)) { "unreachable" })
     }
 
     override fun username(t: Tracker): String? = trackers.session(profile, t)?.let { it.username.orEmpty() }
@@ -175,6 +176,9 @@ class KnownIds(private val store: KeyStore, private val ids: OtherIds) {
 
     /** Without asking anybody. */
     fun of(id: String): String? = synchronized(known) { known[id] }
+
+    /** The other names known of these: a row may have a title by TMDB's number that was watched under IMDb's. */
+    fun others(ids: Set<String>): Set<String> = synchronized(known) { known.entries.filter { it.value in ids }.mapTo(HashSet()) { it.key } }
 
     fun learn(id: String, other: String?) {
         if (other == null || other == id || !needs(id)) return

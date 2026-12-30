@@ -129,6 +129,9 @@ data class Video(
     val thumbnail: String? = null,
     val overview: String? = null,
     val released: String? = null,
+    /** Where it aired in the show IMDb knows: an anime addon counts each entry from 1, though it may be the show's fourth season. */
+    val imdbSeason: Int? = null,
+    val imdbEpisode: Int? = null,
 ) {
     val label: String get() = title ?: name ?: "Episode $episode"
     /** How watched episodes are listed. */

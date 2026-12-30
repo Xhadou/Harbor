@@ -86,6 +86,8 @@ interface BrowseHost {
     /** The sign-in at MyAnimeList or AniList, good to ask with. */
     suspend fun animeSession(t: Tracker): TrackerSession? = null
     fun going(feed: Feed?): List<PlayShown> = emptyList()
+    /** What was seen to its end, the newest first, with its name. */
+    fun finished(): List<Meta> = emptyList()
     fun newEpisodes(): List<PlayShown> = emptyList()
     fun resume(item: PlayShown) {}
     fun menu(item: PlayShown): List<MenuItem> = emptyList()
@@ -148,6 +150,7 @@ class BrowseSession(
             }
         }
         if (next.anime != was.anime) feeds[Feed.Anime]?.let(::leadAnime)
+        if (AnimeTuning.from(next.settings) != AnimeTuning.from(was.settings)) opened?.let { (visit, hero) -> loadPicks(visit, hero) }
         if (was.addons != null && next.addons != was.addons) feeds[Feed.Anime]?.let { f -> f.follow(loader(Feed.Anime)) }
     }
 
@@ -317,20 +320,22 @@ class BrowseSession(
 
     override suspend fun traktPage(path: String): List<Meta> = traktTitles(path, host.access, browsing)
 
-    private val pictures = HashMap<Long, String?>()
-    override suspend fun sagaPicture(id: Long): String? {
-        pictures[id]?.let { return it }
-        val s = quietly { sagas.saga(id.toInt()) } ?: return null
-        return (s.backdrop ?: s.parts.firstNotNullOfOrNull { it.background }).also { pictures[id] = it }
+    private val pictures = HashMap<Any, String?>()
+    override suspend fun sagaPicture(id: Long, name: String?): String? {
+        val key: Any = if (id > 0) id else name ?: return null
+        pictures[key]?.let { return it }
+        val s = quietly { sagas.saga(id.toInt(), name) } ?: return null
+        return (s.backdrop ?: s.parts.firstNotNullOfOrNull { it.background }).also { pictures[key] = it }
     }
 
-    private val chosen by lazy { AnimePicksModel(AnimePicker(options, catalogs, aniList, clock, fetch), store, profile, scope) }
+    private val chosen by lazy { AnimePicksModel(AnimePicker(options, catalogs, aniList, clock, fetch), store, profile, scope, clock.now, host::watched) }
     override val picks: StateFlow<List<Meta>>? get() = if (kid) null else chosen.items
-    override fun loadPicks(hero: List<Meta>) {
+    private var opened: Pair<String, List<Meta>>? = null
+    override fun loadPicks(visit: String, hero: List<Meta>) {
         if (kid) return
-        val watching = host.going(Feed.Anime).map { it.title }
+        opened = visit to hero
         val seen = inputs.seen
-        chosen.load(AnimeTuning.from(inputs.settings), watching, emptyList(), hero) { seen.has(it) }
+        chosen.load(AnimeTuning.from(inputs.settings), visit, host.going(Feed.Anime).map { it.title }, host.finished(), hero) { seen.has(it) }
     }
 
     private suspend fun <T> quietly(block: suspend () -> T): T? = try {
