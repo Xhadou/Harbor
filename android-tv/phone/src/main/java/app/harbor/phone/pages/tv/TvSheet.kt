@@ -65,12 +65,12 @@ fun TvLine(tvs: TvDesk) = Line(tr("Set up a TV"), tr("Open Harbor on your TV, th
 
 /** A TV's code was scanned before anybody signed in. */
 @Composable
-internal fun TvWaits(modifier: Modifier = Modifier) = Row(
-    modifier.fillMaxWidth().background(Theme.elevated, RoundedCornerShape(16.dp)).padding(horizontal = 18.dp, vertical = 14.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-    Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+internal fun TvWaits() = Row(
+    Modifier.padding(vertical = 4.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+    Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
 ) {
-    Symbol("tv", size = 24.dp)
-    Text(tr("Sign in, and your TV is set up with the same account."), Modifier.weight(1f), style = Type.subheadline)
+    Symbol("tv", size = 22.dp)
+    Text(tr("Sign in, and your TV is set up with the same account."), Modifier.weight(1f, fill = false), style = Type.subheadline)
 }
 
 /** Setting up a TV, over whatever is open: its scanner, and the question about it. */
