@@ -142,6 +142,7 @@ final class TrailerStage {
         TrailerSound.take(self.loud == true ? .asked : .aside)
         let p = AVPlayer(playerItem: item)
         p.isMuted = Quiet.on || !loud
+        TrailerCount.follow(p)
         p.allowsExternalPlayback = false
         // A page left lying goes dark as any other.
         p.preventsDisplaySleepDuringVideoPlayback = false

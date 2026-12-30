@@ -46,6 +46,7 @@ public final class TrailerPlayer: NSObject, UIGestureRecognizerDelegate {
         TrailerSound.take(.asked)
         let p = AVPlayer(playerItem: AVPlayerItem(url: a.url)), c = AVPlayerViewController()
         p.isMuted = Quiet.on
+        TrailerCount.follow(p)
         c.player = p
         c.allowsPictureInPicturePlayback = false
         // The lock screen is the film's.
