@@ -316,7 +316,8 @@ final class PhoneFetcherTests {
         let asked = ContinuousClock.now
         try await Task.sleep(for: .milliseconds(500))
         if .now - asked < .milliseconds(900) { #expect(silent.isEmpty) }
-        for _ in 0..<1200 where silent.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+        // Each has a clock of its own, so they are noticed one after another.
+        for _ in 0..<1200 where silent.count < 3 { try await Task.sleep(for: .milliseconds(25)) }
         #expect(silent == ["1", "2", "3"])
         film.change { $0.mute = false }
         for s in all { #expect(try await finish(s) == 4 << 20) }
