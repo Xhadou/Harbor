@@ -212,12 +212,26 @@ class HarborAccount(private val prefs: SharedPreferences, private val api: Strin
 
     /**
      * A new password for an account whose old one is forgotten, proved by the recovery key given at
-     * sign-up. Signs in here and out everywhere else; the key is used up and a new one comes back.
+     * sign-up. Signs in here and out everywhere else; the key is used up and a new one comes back: none
+     * where the server took the password and its answer was lost, which the sign-in after it tells.
      */
     suspend fun recover(username: String, recoveryKey: String, password: String): Registered {
-        val (d, wrapKey) = prove("/identity/api/recover", username, password, mapOf("recoveryCode" to recoveryKey))
-        return Registered(wrapKey, d["recoveryCode"]?.jsonPrimitive?.contentOrNull)
+        try {
+            val (d, wrapKey) = prove("/identity/api/recover", username, password, mapOf("recoveryCode" to recoveryKey))
+            unanswered = null
+            return Registered(wrapKey, d["recoveryCode"]?.jsonPrimitive?.contentOrNull)
+        } catch (e: HarborException) {
+            val lost = e.status == 0 || e.status >= 500
+            if (!lost && !(e.code == "recovery_invalid" && unanswered == username)) throw e
+            if (lost) unanswered = username
+            val wrapKey = try { signIn(username, password) } catch (_: HarborException) { throw e }
+            unanswered = null
+            return Registered(wrapKey, null)
+        }
     }
+
+    /** Whose reset was sent and never answered: its recovery key may be used up. */
+    @Volatile private var unanswered: String? = null
 
     /** Sends the account's first `vaultkeys` document; false when the account already has one. */
     suspend fun createVaultKeys(doc: JsonObject): Boolean = push(VAULT_KEYS, 0L, doc) == null

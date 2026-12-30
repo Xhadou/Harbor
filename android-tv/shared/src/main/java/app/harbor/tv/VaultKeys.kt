@@ -31,10 +31,33 @@ suspend fun Vault.setUp(): String? {
     val raw = VaultCrypto.newVaultKey()
     val code = VaultCrypto.randomCode(VaultCrypto.RECOVERY_CODE_LENGTH)
     val doc = passwordKey(account)?.let { vaultKeysDoc(raw, it, account, code) } ?: recoveryWrap(raw, code, account, JsonObject(emptyMap()))
-    if (sync.push(Vault.KEYS, 0L, doc) != null) return null
-    wrote(Vault.KEYS, doc)
-    store(raw)
+    if (putKeys(0L, doc) != null) return null
+    // Someone else may have signed in meanwhile: nothing of this account is kept for them.
+    if (harbor.accountId == account) {
+        wrote(Vault.KEYS, doc)
+        store(raw)
+    }
     return code
+}
+
+/**
+ * Sends the account's keys: null once they are there, else what another device put there. Where the
+ * answer was lost they may have arrived all the same, and with them a recovery key nobody has seen.
+ */
+private suspend fun Vault.putKeys(rev: Long, doc: JsonObject): JsonObject? = try {
+    sync.push(Vault.KEYS, rev, doc)
+} catch (e: HarborException) {
+    if (!e.retryable) throw e
+    fun sealed(d: JsonElement?) = ((d as? JsonObject)?.get("recovery") as? JsonObject)?.get("ct").text()
+    val there = try {
+        keysOf(sync.state())
+    } catch (stopped: kotlinx.coroutines.CancellationException) {
+        throw stopped
+    } catch (_: Exception) {
+        throw e
+    }
+    if (sealed(there?.get("value")) != sealed(doc)) throw e
+    null
 }
 
 /** A new recovery key for the same vault key; the old one stops working. Null when this device doesn't hold the key. */
@@ -44,11 +67,15 @@ suspend fun Vault.newRecoveryKey(): String? {
     val code = VaultCrypto.randomCode(VaultCrypto.RECOVERY_CODE_LENGTH)
     var current = keysOf(sync.state())
     repeat(4) {
+        if (harbor.accountId != account) return null
         val value = current?.get("value") as? JsonObject
         // Another device put a different key in meanwhile: this one is no longer the account's.
         if (value != null && value["kid"].text() != VaultCrypto.keyIdOf(raw)) return null
         val next = recoveryWrap(raw, code, account, value ?: JsonObject(emptyMap()))
-        current = sync.push(Vault.KEYS, current?.get("rev").long() ?: 0L, next) ?: run { wrote(Vault.KEYS, next); return code }
+        current = putKeys(current?.get("rev").long() ?: 0L, next) ?: run {
+            if (harbor.accountId == account) wrote(Vault.KEYS, next)
+            return code
+        }
     }
     return null
 }
