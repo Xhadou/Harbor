@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -44,16 +45,19 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -121,7 +125,7 @@ fun <T : Any> HarborSheet(item: T?, onClose: () -> Unit, detents: Detents = Dete
     ) {
         val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         CompositionLocalProvider(LocalSheetHold provides hold, LocalOnSheet provides true, LocalBehind provides null, LocalBarRoom provides foot + 16.dp) {
-            MenuStage((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().fillMaxHeight(0.94f)).imePadding(), over = HANDLE) {
+            MenuStage((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().fillMaxHeight(0.94f)).buttonsShade(state, foot).imePadding(), over = HANDLE) {
                 // The ground belongs to what a menu's glass blurs, else the words behind are seen through it.
                 Column((if (detents == Detents.Fits) Modifier.fillMaxWidth() else Modifier.fillMaxSize()).background(Theme.ground)) { content(shown) }
                 SaysLayer(Modifier.align(Alignment.BottomCenter).padding(bottom = foot + 12.dp))
@@ -133,6 +137,21 @@ fun <T : Any> HarborSheet(item: T?, onClose: () -> Unit, detents: Detents = Dete
 @Composable
 fun HarborSheet(open: Boolean, onClose: () -> Unit, detents: Detents = Detents.Half, content: @Composable ColumnScope.() -> Unit) =
     HarborSheet(if (open) Unit else null, onClose, detents) { content() }
+
+/** The sheet's own colour behind Android's three buttons, at the screen's edge however far the sheet is pulled up. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Modifier.buttonsShade(state: SheetState, foot: Dp): Modifier {
+    if (foot <= 30.dp) return this
+    val screen = LocalWindowInfo.current.containerSize.height
+    val ground = Theme.ground
+    return drawWithContent {
+        drawContent()
+        val low = screen - HANDLE.toPx() - (runCatching { state.requireOffset() }.getOrNull() ?: return@drawWithContent)
+        val high = (foot + 20.dp).toPx()
+        drawRect(Brush.verticalGradient(0f to ground.copy(alpha = 0f), 0.4f to ground.copy(alpha = 0.88f), 1f to ground, startY = low - high, endY = low), Offset(0f, low - high), Size(size.width, high))
+    }
+}
 
 /** What scrolls goes away softly under it, not along a line. */
 @Composable

@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -68,6 +69,13 @@ object BarSize {
     /** From the screen's lower edge to the bar: over Android's own buttons, or beside its line. */
     @Composable
     fun foot(): Dp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().let { if (it > 30.dp) it + 6.dp else maxOf(it, 21.dp) }
+}
+
+/** Dark behind Android's own three buttons, which would stand in the page's words. The line of the gestures needs none. */
+@Composable
+fun ButtonsShade(modifier: Modifier = Modifier) {
+    val high = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    if (high > 30.dp) Box(modifier.fillMaxWidth().height(high + 28.dp).background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.82f), 1f to Color.Black.copy(alpha = 0.94f))))
 }
 
 /** The floating bar: the tabs in one piece of glass and Search in its own. Shrunk, only the open tab's symbol and Search's are there. */

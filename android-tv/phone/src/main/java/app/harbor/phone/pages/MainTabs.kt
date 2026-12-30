@@ -113,6 +113,7 @@ fun MainTabs(modifier: Modifier = Modifier, held: (String) -> Boolean = { false 
             CompositionLocalProvider(LocalBarRoom provides foot + BarSize.high) { TabPage(tab, way, stores, kept, inFront = tab == way.tab && !way.covered) }
         }
     }) {
+        ButtonsShade(Modifier.align(Alignment.BottomCenter))
         PhoneBar(way.tab, bar, Modifier.align(Alignment.BottomCenter).padding(bottom = foot), tabs) { t, shrunk ->
             // Shrunk, the open tab's symbol only draws the bar out again.
             if (!shrunk || t == PhoneTab.Search || t != way.tab) way.press(t, shrunk)
