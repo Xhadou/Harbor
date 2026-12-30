@@ -1,17 +1,78 @@
 package app.harbor.phone
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.os.SystemClock
+import android.view.MotionEvent
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import app.harbor.phone.base.PhoneHost
+import app.harbor.phone.base.PhoneParts
+import app.harbor.phone.base.Standins
+import app.harbor.phone.base.Way
 import app.harbor.phone.pages.PhoneRoot
+import app.harbor.tv.AppModel
+import app.harbor.tv.Device
+import app.harbor.tv.Screen
+import app.harbor.tv.TitleLink
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : HarborActivity() {
+    private val model: AppModel by viewModels { application.let { app -> AppModel.factory(app) { PhoneHost(app) } } }
+    private val kept: Kept by viewModels { viewModelFactory { initializer { Kept(PhoneParts(model, Way(), application)) } } }
+
+    /** Outlasts the activity, which Android may make anew. */
+    class Kept(val parts: PhoneParts) : ViewModel() { override fun onCleared() = parts.close() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Standins.take(intent)
+        // What the phone can decode decides which sources it is offered.
+        Device.init(this)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
-        setContent(harborComposition()) { PhoneRoot() }
+        if (savedInstanceState == null) model.openLink(link(intent))
+        whileInFront(1_000) { if (model.screen is Screen.Play) model.watchedASecond() }
+        whileInFront(30_000) { model.lookAgain() }
+        val parts = kept.parts
+        setContent(harborComposition()) { PhoneRoot(parts) }
+    }
+
+    private fun whileInFront(every: Long, look: () -> Unit) {
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { while (true) { delay(every); look() } } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        model.openLink(link(intent))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        model.onForeground()
+        model.backFromInstallPage()
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        // "Are you still watching?" counts from the last touch.
+        if (event.action == MotionEvent.ACTION_DOWN) model.lastPressAt = SystemClock.uptimeMillis()
+        return super.dispatchTouchEvent(event)
+    }
+
+    /** `harbor://detail/movie/tt1`, as "Share" gives it out. */
+    private fun link(intent: Intent?): TitleLink? {
+        val to = intent?.data?.takeIf { it.scheme == "harbor" && it.host == "detail" } ?: return null
+        val (type, id) = to.pathSegments.takeIf { it.size >= 2 } ?: return null
+        return TitleLink(type, id, "", null)
     }
 }

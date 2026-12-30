@@ -1,6 +1,11 @@
 package app.harbor.tv
 
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
+import kotlinx.serialization.json.longOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -36,7 +41,7 @@ class SkipTest {
         assertEquals(listOf(seg(SkipKind.Recap, 0, 40), seg(SkipKind.Intro, 100, 190), seg(SkipKind.Outro, 2550, 2700)), got)
     }
 
-    @Test fun chaptersGuessedByShapeComeLast() {
+    @Test fun aChapterAsLongAsAThemeGivesTheFilesOwnTimes() {
         val got = mergeSources(
             mapOf(
                 SkipSource.ChapterShapes to SourceAnswer(listOf(seg(SkipKind.Intro, 120, 209))),
@@ -44,7 +49,11 @@ class SkipTest {
             ),
             episode,
         )
-        assertEquals(listOf(seg(SkipKind.Intro, 118, 205)), got)
+        assertEquals(listOf(seg(SkipKind.Intro, 120, 209)), got)
+        // One of any other length is only a guess: a service goes before it.
+        val short = SkipSource.ChapterShapes to SourceAnswer(listOf(seg(SkipKind.Intro, 0, 45)))
+        assertEquals(listOf(seg(SkipKind.Intro, 118, 205)), mergeSources(mapOf(short, SkipSource.IntroDbApp to SourceAnswer(listOf(seg(SkipKind.Intro, 118, 205)))), episode))
+        assertEquals(listOf(seg(SkipKind.Intro, 0, 45)), mergeSources(mapOf(short), episode))
     }
 
     @Test fun oneSegmentPerKindNeverUnioned() {
@@ -94,17 +103,17 @@ class SkipTest {
         assertEquals(listOf(seg(SkipKind.Intro, 75, 165)), withChapters)
     }
 
-    @Test fun blindSourcesWaitForSkipDb() {
+    @Test fun whatIsNotCheckedWaitsForSkipDb() {
         val answers = mapOf(
             SkipSource.AniSkip to SourceAnswer(listOf(seg(SkipKind.Recap, 0, 40))),
             SkipSource.TheIntroDb to SourceAnswer(listOf(seg(SkipKind.Intro, 45, 135))),
         )
-        assertEquals(listOf(seg(SkipKind.Recap, 0, 40)), mergeSources(answers, episode, pending = setOf(SkipSource.SkipDb)))
+        assertEquals(emptyList<SkipSegment>(), mergeSources(answers, episode, pending = setOf(SkipSource.SkipDb)))
         assertEquals(listOf(seg(SkipKind.Recap, 0, 40), seg(SkipKind.Intro, 45, 135)), mergeSources(answers + (SkipSource.SkipDb to SourceAnswer()), episode))
         assertEquals(listOf(seg(SkipKind.Recap, 0, 40)), mergeSources(answers + (SkipSource.SkipDb to SourceAnswer(outOfRange = setOf(SkipKind.Intro))), episode))
     }
 
-    @Test fun nothingBelowAPendingSourceIsTaken() {
+    @Test fun onlyWhatCanNoLongerBeBeatenIsTakenEarly() {
         // SkipDB has answered, but the file's own chapters haven't: skipping SkipDB's intro now
         // would skip it again when the chapters came with other times.
         val answers = mapOf(SkipSource.SkipDb to SourceAnswer(listOf(seg(SkipKind.Intro, 55, 140))))
@@ -113,6 +122,133 @@ class SkipTest {
         assertEquals(listOf(seg(SkipKind.Intro, 55, 140)), mergeSources(answers, episode, pending = setOf(SkipSource.TheIntroDb)))
         val chapters = answers + (SkipSource.Chapters to SourceAnswer(listOf(seg(SkipKind.Intro, 60, 150))))
         assertEquals(listOf(seg(SkipKind.Intro, 60, 150)), mergeSources(chapters, episode))
+        // Two that agree: the other two together have less. One that disagrees with SkipDB leaves it open.
+        val blind = setOf(SkipSource.TheIntroDb, SkipSource.IntroDbApp)
+        val both = answers + (SkipSource.AniSkip to SourceAnswer(listOf(seg(SkipKind.Intro, 57, 143))))
+        assertEquals(listOf(seg(SkipKind.Intro, 57, 143)), mergeSources(both, episode, blind))
+        val apart = answers + (SkipSource.AniSkip to SourceAnswer(listOf(seg(SkipKind.Intro, 200, 290))))
+        assertEquals(emptyList<SkipSegment>(), mergeSources(apart, episode, blind))
+        // Nothing is weightier than what the file says itself.
+        assertEquals(listOf(seg(SkipKind.Intro, 60, 150)), mergeSources(chapters, episode, blind + SkipSource.AniSkip))
+    }
+
+    private fun json(text: String) = Parser.parseToJsonElement(text)
+
+    @Test fun introsBeginInTheFirstHalfAndCreditsInTheLastThird() {
+        val d = 1_440_000L
+        val swapped = listOf(seg(SkipKind.Intro, 1310, 1400), seg(SkipKind.Outro, 76, 166), seg(SkipKind.Recap, 500, 560), seg(SkipKind.Outro, 904, 994))
+        assertEquals(emptyList<SkipSegment>(), usableSegments(swapped, d))
+        val right = listOf(seg(SkipKind.Intro, 700, 790), seg(SkipKind.Recap, 300, 330), seg(SkipKind.Outro, 1000, 1090))
+        assertEquals(right, usableSegments(right, d))
+    }
+
+    @Test fun aLoneTimingForAnotherLengthIsNotShown() {
+        val d = 1_440_000L
+        fun answer(length: Double) = SkipSource.AniSkip to SkipTimes.aniSkipAnswer(json("""{"found":true,"results":[{"interval":{"startTime":60,"endTime":150},"skipType":"op","episodeLength":$length}]}"""), durationMs = d)
+        val shown = listOf(seg(SkipKind.Intro, 60, 150))
+        assertEquals(shown, mergeSources(mapOf(answer(1441.5)), d))
+        assertEquals(shown, mergeSources(mapOf(answer(1446.0)), d))
+        assertEquals(emptyList<SkipSegment>(), mergeSources(mapOf(answer(1452.0)), d))
+        // The nearer its length, the more it takes to outweigh it.
+        val other = SkipSource.IntroDbApp to SourceAnswer(listOf(seg(SkipKind.Intro, 90, 180)))
+        assertEquals(shown, mergeSources(mapOf(other, answer(1441.5)), d))
+        assertEquals(listOf(seg(SkipKind.Intro, 90, 180)), mergeSources(mapOf(other, answer(1452.0)), d))
+    }
+
+    @Test fun aRecapThatCrossesIntoTheIntroByAMomentStays() {
+        val got = mergeSources(mapOf(SkipSource.SkipDb to SourceAnswer(listOf(SkipSegment(SkipKind.Recap, 0, 60_100), seg(SkipKind.Intro, 60, 152)))), 1_448_000)
+        assertEquals(2, got.size)
+        assertTrue(got[0].kind == SkipKind.Recap && got[1].endMs == 152_000L && got[0].endMs <= got[1].startMs)
+    }
+
+    /** What the services said of real episodes, and where the opening and the ending are. */
+    @Test fun realAnswersGiveTheRightTimes() {
+        val cases = app.harbor.core.Fixtures.json("skip-answers").jsonArray
+        assertTrue(cases.size > 10)
+        for (e in cases) {
+            val c = e.jsonObject
+            val d = c["length"]!!.jsonPrimitive.long
+            val got = mergeSources(
+                mapOf(
+                    SkipSource.AniSkip to SkipTimes.aniSkipAnswer(c["aniSkip"], c["aniSkipAny"], d), SkipSource.SkipDb to SkipTimes.skipDbAnswer(c["skipDb"]),
+                    SkipSource.TheIntroDb to SkipTimes.theIntroDbAnswer(c["theIntroDb"], d), SkipSource.IntroDbApp to SkipTimes.introDbAppAnswer(c["introDbApp"]),
+                ),
+                d,
+            )
+            for ((field, kind) in listOf("intro" to SkipKind.Intro, "outro" to SkipKind.Outro)) {
+                // Not in the file: nobody knows.
+                val wanted = c[field] ?: continue
+                val start = got.firstOrNull { it.kind == kind && !it.preview }?.startMs
+                val at = (wanted as? JsonPrimitive)?.longOrNull
+                val right = if (at != null) start != null && kotlin.math.abs(start - at * 1000) <= 5_000 else start == null
+                assertTrue("${c["what"]}, ${d / 1000} s, $field: $start", right)
+            }
+        }
+    }
+
+    @Test fun creditsThatNearlyAgreeOutweighOneSevenMinutesEarly() {
+        val d = 2_885_000L
+        val answers = mapOf(
+            SkipSource.SkipDb to SourceAnswer(claims = listOf(SkipClaim(seg(SkipKind.Outro, 2434, 2500), 0.6, checked = false))),
+            SkipSource.TheIntroDb to SourceAnswer(listOf(seg(SkipKind.Outro, 2842, 2885))), SkipSource.IntroDbApp to SourceAnswer(listOf(seg(SkipKind.Outro, 2849, 2885))),
+        )
+        assertEquals(listOf(seg(SkipKind.Outro, 2842, 2885)), mergeSources(answers, d))
+        // Openings are told to the second: these two are different ones.
+        val openings = mapOf(SkipSource.TheIntroDb to SourceAnswer(listOf(seg(SkipKind.Intro, 60, 150))), SkipSource.IntroDbApp to SourceAnswer(listOf(seg(SkipKind.Intro, 72, 162))))
+        assertEquals(listOf(seg(SkipKind.Intro, 60, 150)), mergeSources(openings, d))
+    }
+
+    @Test fun timesOfAnotherReleaseAreLeftOut() {
+        val d = 1_452_000L
+        val shorter = json("""{"found":true,"results":[{"interval":{"startTime":81,"endTime":171},"skipType":"op","episodeLength":1430}]}""")
+        val known = SkipTimes.aniSkipAnswer(null, shorter, d)
+        assertEquals(emptyList<SkipSegment>(), known.segments)
+        assertEquals(listOf(seg(SkipKind.Intro, 81, 171)), known.elsewhere)
+        // TheIntroDB tells that release's opening, so its ending is that one's too; IntroDB.app tells something else.
+        val answers = mapOf(
+            SkipSource.AniSkip to known,
+            SkipSource.TheIntroDb to SourceAnswer(listOf(seg(SkipKind.Intro, 80, 170), seg(SkipKind.Outro, 1310, 1400))),
+            SkipSource.IntroDbApp to SourceAnswer(listOf(seg(SkipKind.Intro, 109, 199))),
+        )
+        assertEquals(listOf(seg(SkipKind.Intro, 109, 199)), mergeSources(answers, d))
+        // SkipDB held its times against the length: with it behind them they are this one's too.
+        val backed = answers + (SkipSource.SkipDb to SourceAnswer(listOf(seg(SkipKind.Intro, 81, 171))))
+        assertEquals(listOf(seg(SkipKind.Intro, 81, 171), seg(SkipKind.Outro, 1310, 1400)), mergeSources(backed, d))
+        // For a length AniSkip itself takes, they stand.
+        assertEquals(emptyList<SkipSegment>(), SkipTimes.aniSkipAnswer(shorter, shorter, 1_440_000).elsewhere)
+    }
+
+    @Test fun anOpeningInTheMiddleOfASureRecapIsAnotherReleases() {
+        val d = 1_464_000L
+        // The longer release has a card of 16 s before all else.
+        val recap = SkipTimes.aniSkipAnswer(json("""{"found":true,"results":[{"interval":{"startTime":17,"endTime":66},"skipType":"recap","episodeLength":1463.5}]}"""), durationMs = d)
+        val blind = mapOf(SkipSource.TheIntroDb to SourceAnswer(listOf(seg(SkipKind.Intro, 49, 141))), SkipSource.IntroDbApp to SourceAnswer(listOf(seg(SkipKind.Intro, 49, 141))))
+        assertEquals(listOf(seg(SkipKind.Intro, 49, 141)), mergeSources(blind, d))
+        assertEquals(listOf(seg(SkipKind.Recap, 17, 66)), mergeSources(blind + (SkipSource.AniSkip to recap), d))
+    }
+
+    @Test fun aSkipIsNotOfferedWithOnlyAMomentLeft() {
+        val intro = seg(SkipKind.Intro, 60, 150)
+        assertTrue(worthSkipping(intro, 60_000, offered = false) && worthSkipping(intro, 145_000, offered = false))
+        assertFalse(worthSkipping(intro, 145_100, offered = false))
+        // The button that is up stays to the end.
+        assertTrue(worthSkipping(intro, 149_000, offered = true))
+        // A short card: its first half.
+        val card = seg(SkipKind.Intro, 60, 66)
+        assertTrue(worthSkipping(card, 62_900, offered = false))
+        assertFalse(worthSkipping(card, 63_100, offered = false))
+        assertTrue(worthSkipping(seg(SkipKind.Outro, 1300, 1400), 1_399_000, offered = false))
+    }
+
+    @Test fun whatTheViewerMetKeepsItsTimes() {
+        val met = seg(SkipKind.Intro, 60, 150)
+        val recap = seg(SkipKind.Recap, 0, 40)
+        val outro = seg(SkipKind.Outro, 1300, 1390)
+        assertEquals(listOf(recap, met), keeping(emptyList(), listOf(recap, met)))
+        // A late answer moves the opening: not the one that was offered.
+        assertEquals(listOf(recap, met, outro), keeping(listOf(met), listOf(recap, seg(SkipKind.Intro, 82, 172), outro)))
+        // Nor does it go, or get company it overlaps.
+        assertEquals(listOf(met), keeping(listOf(met), listOf(seg(SkipKind.Recap, 0, 70))))
     }
 
     @Test fun previewsNeverStandInForCredits() {
