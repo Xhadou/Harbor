@@ -25,6 +25,8 @@ open class SourceHost {
     open val kid: Boolean get() = false
     /** In the profile's order. */
     open val addons: List<Addon> get() = emptyList()
+    /** What starts by itself is to spare mobile data. */
+    open val sparesData: Boolean get() = false
     /** Returns once the profile's addons are known, or can't be. */
     open suspend fun addonsKnown() {}
     open val debrids: DebridCenter by lazy { DebridCenter(CoroutineScope(SupervisorJob()), { null }, { null }, DebridHttp(OkHttpClient())) }

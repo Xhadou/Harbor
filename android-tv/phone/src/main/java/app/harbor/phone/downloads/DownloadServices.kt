@@ -56,7 +56,7 @@ object DownloadRunner {
     /** Before Android 14: begins once there is a network the downloads may use, also after a restart of the phone. */
     fun later(context: Context, downloads: PhoneDownloads) {
         val jobs = context.getSystemService(JobScheduler::class.java) ?: return
-        val network = if (downloads.usesMobileData) JobInfo.NETWORK_TYPE_ANY else JobInfo.NETWORK_TYPE_UNMETERED
+        val network = if (downloads.runsOnMobile) JobInfo.NETWORK_TYPE_ANY else JobInfo.NETWORK_TYPE_UNMETERED
         if (jobs.getPendingJob(JOB)?.networkType == network) return
         runCatching {
             jobs.schedule(
@@ -78,7 +78,7 @@ object DownloadRunner {
         val jobs = context.getSystemService(JobScheduler::class.java) ?: return
         if (jobs.getPendingJob(JOB) != null) return
         val network = NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-        if (!downloads.usesMobileData) network.addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+        if (!downloads.runsOnMobile) network.addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
         jobs.schedule(
             JobInfo.Builder(JOB, ComponentName(context, DownloadJob::class.java))
                 .setUserInitiated(true)

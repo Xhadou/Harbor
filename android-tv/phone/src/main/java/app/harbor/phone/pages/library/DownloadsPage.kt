@@ -90,7 +90,8 @@ fun DownloadsPage() {
     val shows = here.filter { it.show }
     val empty = coming.isEmpty() && here.isEmpty()
     val free = remember(items.count { it.status == DownloadItem.Status.done }, removing) { downloads.free() }
-    val waits = DownloadNet.wait(network, downloads.usesMobileData)
+    val waits = remember(network, items, downloads.usesMobileData) { downloads.waits(items) }
+    val roomless by center.held.collectAsState()
     if (empty && picked != null) picked = null
 
     fun size(n: Long): String = Formatter.formatShortFileSize(context, n)
@@ -179,13 +180,14 @@ fun DownloadsPage() {
         val note = when {
             waits == DownloadNet.Wait.offline -> tr("You're offline. Your downloads still play.")
             waits == DownloadNet.Wait.wifi && coming.isNotEmpty() -> tr("Waiting for Wi-Fi")
+            coming.any { it.id in roomless } -> tr("Automatic downloads wait: the limit for downloads is reached.")
             free < DownloadRoom.RESERVE -> tr("This device is almost full. Delete something to make room.")
             else -> null
         }
         if (note != null && !empty) item("note") {
             Column(Modifier.padding(horizontal = Theme.inset)) {
                 Text(note, color = Theme.inkMuted, style = Type.subheadline)
-                if (waits == DownloadNet.Wait.wifi) WordButton(tr("Use mobile data"), Modifier.offset(x = (-4).dp), strong = true) { downloads.setMobileData(true) }
+                if (waits == DownloadNet.Wait.wifi && !downloads.usesMobileData) WordButton(tr("Use mobile data"), Modifier.offset(x = (-4).dp), strong = true) { downloads.setMobileData(true) }
             }
         }
         picked?.let { choosing ->

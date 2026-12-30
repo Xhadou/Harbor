@@ -250,6 +250,18 @@ class DownloadFetchTest {
         assertEquals(3, most.get())
     }
 
+    @Test fun atTheMobileLimitWhatBeganByItselfWaitsForWifi() = runBlocking {
+        server.dispatcher = Serves(film)
+        var way = DownloadNet.Way.mobile
+        val fetch = OkHttpFetcher({ way }, { true }, { 10_000_000_000 }, rest = { delay(5) }, spares = { it.auto && way == DownloadNet.Way.mobile })
+        val auto = async { fetch.start(FetchRequest("a", here, File(tmp.root, "a.mkv").path, auto = true)).toList().last() }
+        assertEquals(FetchStep.Finished(200_000), withTimeout(20_000) { fetch.start(request("b")).toList().last() })
+        delay(100)
+        assertEquals(1, server.requestCount)
+        way = DownloadNet.Way.wifi
+        assertEquals(FetchStep.Finished(200_000), withTimeout(20_000) { auto.await() })
+    }
+
     @Test fun anExpiredLinkIsAskedForAgain() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(410))
         server.enqueue(whole())

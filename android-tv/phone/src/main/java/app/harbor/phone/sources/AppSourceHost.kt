@@ -12,6 +12,7 @@ import app.harbor.phone.base.ProfileParts
 import app.harbor.phone.base.settingsNow
 import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.player.PlaybackRequest
+import app.harbor.phone.usage.UsageDesk
 import app.harbor.tv.AddonManager
 import app.harbor.tv.Meta
 import app.harbor.tv.Stremio
@@ -29,6 +30,7 @@ class AppSourceHost(private val mine: ProfileParts) : SourceHost() {
     override val settings: JsonObject? get() = model.settingsNow
     override val profile: String? get() = model.active?.syncId
     override val kid: Boolean get() = model.kid
+    override val sparesData: Boolean get() = UsageDesk.get(all.context).spares
     override val downloads: DownloadCenter get() = PhoneDownloads.get(all.context).center
 
     private var read: Pair<List<JsonObject>, List<Addon>>? = null

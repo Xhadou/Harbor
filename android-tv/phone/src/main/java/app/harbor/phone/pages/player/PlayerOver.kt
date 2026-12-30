@@ -123,7 +123,12 @@ internal fun BoxScope.Question(film: FilmModel) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.7f)).wall(), Alignment.Center) {
             Column(Modifier.widthIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
                 val r = film.request
-                Text((asked as? PlayerPrompt.Resume)?.let { tr("Pick up where you left off") } ?: tr("Still watching?"), style = words(26, FontWeight.Bold), textAlign = TextAlign.Center)
+                Text(
+                    when (asked) {
+                        is PlayerPrompt.Resume -> tr("Pick up where you left off")
+                        PlayerPrompt.Mobile -> tr("Your mobile data limit is reached")
+                        else -> tr("Still watching?")
+                    }, style = words(26, FontWeight.Bold), textAlign = TextAlign.Center)
                 Text(r.episode?.let { r.title.name + " · " + numbered(it) } ?: r.title.name, style = words(16), color = Muted, textAlign = TextAlign.Center)
                 FlowRow(Modifier.padding(top = 12.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(10.dp)) {
                     when (asked) {
@@ -136,6 +141,10 @@ internal fun BoxScope.Question(film: FilmModel) {
                             LaunchedEffect(asked) { while (true) { left = ((asked.until - System.currentTimeMillis() + 999) / 1_000).coerceAtLeast(0); delay(250) } }
                             WordsButton(tr("Keep watching"), white = true) { film.answer(true) }
                             WordsButton(tr("Stop ({n})", "n" to left)) { film.answer(false) }
+                        }
+                        PlayerPrompt.Mobile -> {
+                            WordsButton(tr("Play anyway"), white = true) { film.answer(true) }
+                            WordsButton(tr("common.cancel")) { film.answer(false) }
                         }
                         null -> {}
                     }
