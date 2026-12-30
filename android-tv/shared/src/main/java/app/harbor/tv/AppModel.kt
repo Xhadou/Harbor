@@ -578,7 +578,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** The profile's addons as the phone's pages show them: in order, on or off, on this device alone. */
     val addonDesk: AddonDesk by lazy {
-        AddonDesk(prefs, { active?.syncId }, ::addonShelf, { phoneSettings.showAdultAddons.value }, { url -> AddonManager.descriptor(url, withContext(Dispatchers.IO) { Parser.parseToJsonElement(Net.get(url)) } as kotlinx.serialization.json.JsonObject) }) { shelf, account ->
+        AddonDesk(prefs, { active?.syncId }, ::addonShelf, { phoneSettings.showAdultAddons.value }, { url -> AddonManager.descriptor(url, withContext(Dispatchers.IO) { Parser.parseToJsonElement(Net.get(url, most = 5_000_000)) } as kotlinx.serialization.json.JsonObject) }) { shelf, account ->
             addonShelf()?.takeIf { it.id == shelf && account != null }?.let { useAddons(it, account.orEmpty()) }
         }
     }
