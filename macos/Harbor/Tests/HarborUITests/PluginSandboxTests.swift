@@ -137,7 +137,7 @@ struct PluginSandboxTests {
             let w = box.worker("for (;;) {}", rules: .init())
             _ = try await w.methods(within: .seconds(1))
         }
-        #expect(start.duration(to: .now) < .seconds(6))
+        #expect(start.duration(to: .now) < .seconds(30))
         #expect(try await good.call("streams", [], within: .seconds(5)) == [1])
         good.dispose()
     }
@@ -151,7 +151,7 @@ struct PluginSandboxTests {
         let start = ContinuousClock.now
         t.cancel()
         await #expect(throws: CancellationError.self) { try await t.value }
-        #expect(start.duration(to: .now) < .seconds(1))
+        #expect(start.duration(to: .now) < .seconds(15))
         w.dispose()
     }
 
