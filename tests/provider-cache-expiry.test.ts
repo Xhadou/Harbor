@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 // @ts-expect-error Node test types are outside the browser tsconfig.
 import test from "node:test";
 import ts from "typescript";
+import { armIds } from "../src/lib/providers/arm.ts";
 import { createRequestScheduler } from "../src/lib/request-scheduler.ts";
 
 function load(path: string, mocks: Record<string, unknown>) {
@@ -157,6 +158,7 @@ test("an explicit refresh bypasses a persisted AniZip 404", async () => {
 test("animeMappingByKitsu forwards an explicit refresh to its mapping lookups", async () => {
   const calls: Array<[string, number | undefined]> = [];
   const api = load("src/lib/providers/anime-mapping.ts", {
+    "./arm": { armIds },
     "@/lib/providers/anizip": {
       aniZipByAnidb: async () => null,
       aniZipByAnilist: async (_id: number, maxAge?: number) => {
@@ -277,6 +279,7 @@ test("cold concurrent AniDB XML lookups share hydration and return the fetched m
   let reads = 0;
   let fetches = 0;
   const api = load("src/lib/providers/anime-mapping.ts", {
+    "./arm": { armIds },
     "@/lib/providers/anizip": {},
     "@/lib/providers/kitsu": {},
     "@/lib/streams/anime-identity-core": { selectSiblingWindows: () => [] },

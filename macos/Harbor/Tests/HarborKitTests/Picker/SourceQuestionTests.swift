@@ -75,7 +75,7 @@ import Testing
             func ok(_ s: String) -> HTTPResponse { HTTPResponse(status: 200, body: Data(s.utf8)) }
             if r.url.contains("imdb_id=tt1") { return ok(#"{"mappings":{"kitsu_id":10,"anidb_id":100,"thetvdb_id":500,"imdb_id":"tt1"},"episodes":{"1":{"seasonNumber":1,"episodeNumber":1}}}"#) }
             if r.url.contains("kitsu_id=20") { return ok(#"{"mappings":{"kitsu_id":20},"episodes":{"1":{"seasonNumber":2,"episodeNumber":1},"2":{"seasonNumber":2,"episodeNumber":2}}}"#) }
-            if r.url.contains("source=anidb&id=200") { return ok(#"{"kitsu":20}"#) }
+            if r.url.contains("relations.yuna.moe") { return ok(#"{"kitsu":20,"anidb":200}"#) }
             if r.url.hasSuffix(".xml") { return ok(#"<anime anidbid="100" tvdbid="500" defaulttvdbseason="1" imdbid="tt1"><name>a</name></anime><anime anidbid="200" tvdbid="500" defaulttvdbseason="2" imdbid=""></anime>"#) }
             if r.url.contains("imdb_id=tt9") { throw Unreachable() }
             return HTTPResponse(status: 404, body: Data())

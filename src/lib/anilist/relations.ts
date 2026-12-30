@@ -207,3 +207,26 @@ export async function animeRelations(anilistId: number): Promise<AnimeRelation[]
   });
   return out;
 }
+
+/**
+ * The seasons after an entry in the order they came out, without films, OVAs and
+ * specials. One without a year is not out yet and comes last. `whole` is false
+ * when part of the franchise could not be read.
+ */
+export async function animeSequels(
+  anilistId: number,
+): Promise<{ entries: Array<{ id: number }>; whole: boolean }> {
+  const relations = await animeRelations(anilistId);
+  const failed = (id: number) =>
+    Date.now() - (edgeFailures.get(id) ?? -Infinity) < EDGE_FAILURE_TTL_MS;
+  return {
+    entries: relations
+      .filter((r) => r.kind === "sequel" && r.format !== "OVA" && r.format !== "SPECIAL")
+      .sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999))
+      .map((r) => ({ id: r.id })),
+    whole:
+      relations.length < MAX_RELATIONS &&
+      !failed(anilistId) &&
+      !relations.some((r) => failed(r.id)),
+  };
+}

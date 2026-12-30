@@ -186,7 +186,7 @@ struct ControlInspector: View {
                 Spacer(minLength: 8)
                 if let slot {
                     IconChip(icon: "chevron.backward", label: tr("Move to previous slot")) { change { $0.carry(control, by: -1) } }
-                    Text(tr(slot.label)).font(.system(size: 12, weight: .medium)).lineLimit(1).fixedSize()
+                    Text(tr((model.layout.place(of: control) ?? slot).label)).font(.system(size: 12, weight: .medium)).lineLimit(1).fixedSize()
                     IconChip(icon: "chevron.forward", label: tr("Move to next slot")) { change { $0.carry(control, by: 1) } }
                     Rectangle().fill(.white.opacity(0.12)).frame(width: 1, height: 20)
                     HStack(spacing: 8) {

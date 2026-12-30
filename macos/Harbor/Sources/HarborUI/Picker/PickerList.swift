@@ -45,17 +45,16 @@ private struct PickerListRow: View {
     }
 
     private func row(lit: Bool) -> some View {
-        let s = source.source, facts = SourceDescription.facts(s.parsed), failed = model.failedSources.has(s.parsed.stream)
-        let line = (facts.facts + sourceNotes(s.parsed, model.extras.debrids) + [s.parsed.stream.addonName]).filter { !$0.isEmpty }.joined(separator: " · ")
+        let s = source.source, failed = model.failedSources.has(s.parsed.stream)
         return HStack(spacing: 20) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 8) {
                 Flow(spacing: 8) {
-                    Text(facts.quality).font(.system(size: 14, weight: .semibold)).foregroundStyle(failed ? Theme.inkMuted : Theme.ink)
+                    SourceMarks(source: s.parsed, drawn: model.flag("showQualityBadge"), height: 17)
                     if state.last == source.id { PlayedLast() }
                     HostMatch(match: match, long: true)
                     StreamBadgeChips(desk: model.streamBadges, source: s, art: model.flag("showQualityBadge"))
                 }
-                Text(line).font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1)
+                SourceNumbers(source: s.parsed, center: model.extras.debrids, addon: s.parsed.stream.addonName, font: 13)
                 if failed { Text(tr("Unavailable, try another.")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.danger).transition(.opacity) }
                 if let words = description(s), !words.isEmpty {
                     Text(words).font(Typeface.caption).foregroundStyle(Theme.inkSubtle).multilineTextAlignment(.leading)

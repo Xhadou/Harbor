@@ -49,13 +49,9 @@ struct SeasonDownloadSheet: View {
     }
 
     private func row(_ s: ParsedStream) -> some View {
-        let facts = SourceDescription.facts(s)
-        return Button { go { $0.take(s) } } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(facts.quality).font(.headline).foregroundStyle(Theme.ink)
-                Text(TitleLine.joined(facts.facts + sourceNotes(s, app.extras.debrids) + [s.stream.addonName])).font(.footnote).foregroundStyle(Theme.inkMuted)
-            }
-            .multilineTextAlignment(.leading).padding(.horizontal, 16).padding(.vertical, 10).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+        Button { go { $0.take(s) } } label: {
+            SourceLines(source: s)
+                .padding(.horizontal, 16).padding(.vertical, 10).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
         }
         .buttonStyle(.plain)
     }

@@ -48,9 +48,35 @@ const pages = {
     episodes: { ...run(1, 13, 12), x: { seasonNumber: 1, episodeNumber: 30 } },
   },
   30: { mappings: { kitsu_id: 30, anilist_id: 130, mal_id: 230 }, episodes: {} },
+  // Attack on Titan: the third and the fourth season are two entries each. 46 isn't listed yet.
+  40: { mappings: { kitsu_id: 40, anilist_id: 140, mal_id: 240 }, episodes: run(1, 1, 25) },
+  41: { mappings: { kitsu_id: 41, anilist_id: 141, mal_id: 241 }, episodes: run(2, 1, 12) },
+  42: { mappings: { kitsu_id: 42, anilist_id: 142, mal_id: 242 }, episodes: run(3, 1, 12) },
+  43: { mappings: { kitsu_id: 43, anilist_id: 143, mal_id: 243 }, episodes: run(3, 13, 10) },
+  44: { mappings: { kitsu_id: 44, anilist_id: 144, mal_id: 244 }, episodes: run(4, 1, 16) },
+  45: { mappings: { kitsu_id: 45, anilist_id: 145, mal_id: 245 }, episodes: run(4, 17, 12) },
+  // Spy x Family: the first season is two entries.
+  50: { mappings: { kitsu_id: 50, anilist_id: 150, mal_id: 250 }, episodes: run(1, 1, 12) },
+  51: { mappings: { kitsu_id: 51, anilist_id: 151, mal_id: 251 }, episodes: run(1, 13, 13) },
+  52: { mappings: { kitsu_id: 52, anilist_id: 152, mal_id: 252 }, episodes: run(2, 1, 12) },
 };
-const sequels = { 101: [102, 103], 130: [131] };
-const kitsuOf = { 102: 2, 103: 3 };
+const sequels = {
+  101: [102, 103],
+  130: [131],
+  140: [141, 142, 143, 144, 145, 146],
+  150: [151, 152],
+};
+const kitsuOf = {
+  102: 2,
+  103: 3,
+  141: 41,
+  142: 42,
+  143: 43,
+  144: 44,
+  145: 45,
+  151: 51,
+  152: 52,
+};
 
 const asks = [
   [1, 1, 5],
@@ -75,6 +101,18 @@ const asks = [
   [30, 3, 4],
   [3, 1, 2],
   [3, 2, 2],
+  [40, 2, 3],
+  [40, 3, 5],
+  [40, 3, 13],
+  [40, 4, 1],
+  [40, 4, 17],
+  // Just out, before the list knows it.
+  [40, 4, 30],
+  [40, 5, 1],
+  [40, 6, 1],
+  [40, 7, 1, 4, 20],
+  [50, 1, 14],
+  [50, 2, 1],
 ];
 const out = [];
 for (const [base, season, episode, imdbSeason, imdbEpisode] of asks) {
@@ -82,8 +120,9 @@ for (const [base, season, episode, imdbSeason, imdbEpisode] of asks) {
   const got = await resolveTrackerAnimeEntry("tt1", coords, {
     baseKitsuId: async () => base,
     azByKitsu: async (k) => pages[k] ?? null,
+    azByAnilist: async (a) => pages[kitsuOf[a]] ?? null,
     anilistOfKitsu: async (k) => pages[k]?.mappings.anilist_id ?? null,
-    sequels: async (a) => (sequels[a] ?? []).map((id) => ({ id })),
+    sequels: async (a) => ({ entries: (sequels[a] ?? []).map((id) => ({ id })), whole: true }),
     kitsuOfAnilist: async (a) => kitsuOf[a] ?? null,
   });
   out.push({

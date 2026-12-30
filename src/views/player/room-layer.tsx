@@ -105,7 +105,7 @@ export const RoomLayer = memo(function RoomLayer({
   syncNotice: RoomSyncPillNotice | null;
   onKeepWatching?: () => void;
   activityNotice: RoomActivityNoticeInfo | null;
-  /** The "Does this stream look right?" prompt holds the top centre; sit under it. */
+  /** The "Stream is taking a while" pill holds the top centre; sit under it. */
   belowStreamCheck?: boolean;
   autoStartAt: number | null;
   onCancelAutoStart: () => void;

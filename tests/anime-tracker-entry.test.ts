@@ -28,7 +28,11 @@ function load(mocks: Record<string, unknown>) {
 }
 
 const base = {
-  "@/lib/providers/anizip": { aniZipByKitsu: async () => null, aniZipByAnilist: async () => null },
+  "@/lib/providers/anizip": {
+    aniZipByKitsu: async () => null,
+    aniZipByAnilist: async () => null,
+    aniZipUnreachable: () => false,
+  },
   "@/lib/providers/anime-entry": { resolveExternalKitsuId: async () => null },
   "@/lib/providers/anime-mapping": {
     animeMappingByKitsu: async () => null,
@@ -66,7 +70,7 @@ test("an existing season is resolved by the base entry, not the franchise walk",
       anilistOfKitsu: async () => {
         throw new Error("must not walk the franchise for a covered season");
       },
-      sequels: async () => [],
+      sequels: async () => ({ entries: [], whole: true }),
       kitsuOfAnilist: async () => null,
     },
   );
@@ -82,7 +86,7 @@ test("a newly aired sequel resolves to its own Kitsu entry when that entry is ma
       baseKitsuId: async () => 49147,
       azByKitsu: async (id: number) => (id === 49147 ? BASE_S1 : SEQUEL_FLAT),
       anilistOfKitsu: async () => 180523,
-      sequels: async () => [{ id: 204389 }],
+      sequels: async () => ({ entries: [{ id: 204389 }], whole: true }),
       kitsuOfAnilist: async () => 50404,
     },
   );
@@ -98,7 +102,7 @@ test("an AniList-only sequel is named by its AniList id when no Kitsu entry is l
       baseKitsuId: async () => 48834,
       azByKitsu: async () => BASE_S1,
       anilistOfKitsu: async () => 177474,
-      sequels: async () => [{ id: 204650 }],
+      sequels: async () => ({ entries: [{ id: 204650 }], whole: true }),
       kitsuOfAnilist: async () => null,
     },
   );
@@ -122,7 +126,7 @@ test("a season the mapped entry already covers never hops to a sequel", async ()
       anilistOfKitsu: async () => {
         throw new Error("must not hop past a covered season");
       },
-      sequels: async () => [],
+      sequels: async () => ({ entries: [], whole: true }),
       kitsuOfAnilist: async () => null,
     },
   );
@@ -138,7 +142,7 @@ test("a row whose ids never reach an anime entry resolves to nothing", async () 
       baseKitsuId: async () => null,
       azByKitsu: async () => null,
       anilistOfKitsu: async () => null,
-      sequels: async () => [],
+      sequels: async () => ({ entries: [], whole: true }),
       kitsuOfAnilist: async () => null,
     },
   );
@@ -156,9 +160,65 @@ test("no coordinates means no resolution", async () => {
       },
       azByKitsu: async () => null,
       anilistOfKitsu: async () => null,
-      sequels: async () => [],
+      sequels: async () => ({ entries: [], whole: true }),
       kitsuOfAnilist: async () => null,
     },
   );
   assert.equal(entry, null);
+});
+
+// Attack on Titan: the third and the fourth season are two entries each.
+const run = (season: number, from: number, count: number) => ({
+  episodes: Object.fromEntries(
+    Array.from({ length: count }, (_, i) => [
+      String(i + 1),
+      { seasonNumber: season, episodeNumber: from + i },
+    ]),
+  ),
+});
+const SPLIT: Record<number, unknown> = {
+  2: run(2, 1, 12),
+  3: run(3, 1, 12),
+  4: run(3, 13, 10),
+  5: run(4, 1, 16),
+  6: run(4, 17, 12),
+};
+
+async function split(season: number, episode: number, options: { down?: number; whole?: boolean }) {
+  const entry = await load(base).resolveTrackerAnimeEntry(
+    "tt2560140",
+    { season, episode },
+    {
+      baseKitsuId: async () => 1,
+      azByKitsu: async () => run(1, 1, 25),
+      azByAnilist: async (id: number) => {
+        if (id === options.down) throw new Error("unreachable");
+        return SPLIT[id] ?? null;
+      },
+      anilistOfKitsu: async () => 1,
+      sequels: async () => ({
+        entries: [2, 3, 4, 5, 6, 7].map((id) => ({ id })),
+        whole: options.whole ?? true,
+      }),
+      kitsuOfAnilist: async () => null,
+    },
+  );
+  return entry && [entry.id, entry.episode];
+}
+
+test("a season after a split one is found by its episodes, not by counting", async () => {
+  assert.deepEqual(await split(3, 13, {}), ["anilist:4", 1]);
+  assert.deepEqual(await split(4, 1, {}), ["anilist:5", 1]);
+  assert.deepEqual(await split(4, 17, {}), ["anilist:6", 1]);
+  assert.deepEqual(await split(4, 30, {}), ["anilist:6", 14]);
+  assert.deepEqual(await split(5, 1, {}), ["anilist:7", 1]);
+  assert.equal(await split(6, 1, {}), null);
+});
+
+test("what could not be read is no reason to guess", async () => {
+  assert.equal(await split(4, 1, { down: 5 }), null);
+  assert.equal(await split(5, 1, { down: 5 }), null);
+  assert.deepEqual(await split(4, 17, { down: 5 }), ["anilist:6", 1]);
+  assert.equal(await split(5, 1, { whole: false }), null);
+  assert.deepEqual(await split(4, 1, { whole: false }), ["anilist:5", 1]);
 });

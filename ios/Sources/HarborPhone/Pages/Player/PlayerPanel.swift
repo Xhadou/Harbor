@@ -342,12 +342,19 @@ private struct SourceRows: View {
     private func arrange(_ asked: Bool) { withAnimation(Motion.quick) { model.sourceList.arrange(playing: model.request.url, host: nil, asked: asked) } }
 
     private func row(_ r: SourceSwitch.Row) -> some View {
-        let p = r.source.parsed, facts = SourceDescription.facts(p), opening = model.connecting.now?.key == r.id
-        let words = ([p.stream.addonName] + model.notes(p)).filter { !$0.isEmpty }.joined(separator: " · ")
-        return PanelLine(title: ([facts.quality] + facts.facts).joined(separator: " · "), detail: words, on: r.isPlaying, lines: 2) {
+        let opening = model.connecting.now?.key == r.id
+        return Button {
             guard !r.isPlaying, !opening else { return }
             model.swap(to: r.source, key: r.id)
-        } more: { if opening { ProgressView().tint(.white) } }
+        } label: {
+            HStack(spacing: 10) {
+                SourceLines(source: r.source.parsed, note: r.isPlaying ? tr("Now Playing") : nil)
+                if opening { Spacer(minLength: 0); ProgressView().tint(.white) }
+            }
+            .padding(.horizontal, 12).padding(.vertical, 11).frame(maxWidth: .infinity, alignment: .leading)
+            .background(.white.opacity(r.isPlaying ? 0.13 : 0), in: .rect(cornerRadius: 14)).contentShape(.rect).padding(.horizontal, 8)
+        }
+        .buttonStyle(.plain).accessibilityAddTraits(r.isPlaying ? .isSelected : [])
         .disabled(model.connecting.now != nil && !opening)
     }
 }

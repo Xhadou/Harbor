@@ -53,7 +53,7 @@ public struct FilmIndex: Sendable, Equatable {
             else { throw Failure.unknown }
         index.keys.sort { $0.seconds < $1.seconds }
         if index.shownWidth <= 0 || index.shownHeight <= 0 || !(0.2...6).contains(Double(index.shownWidth) / Double(index.shownHeight)) { (index.shownWidth, index.shownHeight) = (index.width, index.height) }
-        guard !index.keys.isEmpty, !index.setup.isEmpty, index.width > 0, index.height > 0 else { throw Failure.unsupported("no index") }
+        guard !index.keys.isEmpty, !index.setup.isEmpty, (1...1 << 16).contains(index.width), (1...1 << 16).contains(index.height) else { throw Failure.unsupported("no index") }
         return index
     }
 
@@ -61,6 +61,7 @@ public struct FilmIndex: Sendable, Equatable {
     public func picture(_ i: Int, of file: some FilmBytes, guess: Int) async throws -> [UInt8] {
         let key = keys[i]
         if let size = key.size {
+            guard size < Self.largest else { throw Failure.damaged }
             let data = try await file.read(key.at, size)
             guard data.count == size else { throw Failure.damaged }
             return data
@@ -68,7 +69,13 @@ public struct FilmIndex: Sendable, Equatable {
         return try await Matroska.picture(key, track: track, prefix: prefix, of: file, guess: guess)
     }
 
-    static func number(_ b: some Collection<UInt8>) -> Int { b.reduce(0) { $0 << 8 | Int($1) } }
+    /// No picture is as long as this.
+    static let largest = 48 << 20
+    /// Far past any place or time of a film, and far enough from the end of `Int` that a few of them can be added.
+    static let most = 1 << 52
+
+    /// What a file says is not to be trusted: a larger number is `most`.
+    static func number(_ b: some Collection<UInt8>) -> Int { b.reduce(0) { min(most, $0 << 8 | Int($1)) } }
     static func word(_ b: [UInt8], _ at: Int) -> String { at + 4 <= b.count ? String(decoding: b[at..<at + 4], as: Unicode.ASCII.self) : "" }
 }
 
@@ -225,7 +232,7 @@ private enum Matroska {
     private static func block(_ b: [UInt8], _ e: Element, _ end: Int, track: Int) -> (Range<Int>, time: Int, key: Bool)? {
         guard e.from < b.count, b[e.from] != 0 else { return nil }
         let n = b[e.from].leadingZeroBitCount + 1
-        guard e.from + n + 3 <= b.count else { return nil }
+        guard e.from + n + 3 <= min(end, b.count) else { return nil }
         let number = b[e.from + 1..<e.from + n].reduce(Int(b[e.from]) & (0xFF >> n)) { $0 << 8 | Int($1) }
         let flags = b[e.from + n + 2]
         guard number == track, flags & 0x06 == 0 else { return nil }
@@ -233,7 +240,7 @@ private enum Matroska {
     }
 
     private static func whole(_ range: Range<Int>, _ b: [UInt8], from: Int, prefix: [UInt8], _ file: some FilmBytes) async throws -> [UInt8] {
-        guard range.count < 48 << 20 else { throw FilmIndex.Failure.damaged }
+        guard range.count < FilmIndex.largest else { throw FilmIndex.Failure.damaged }
         var data = prefix + b[min(range.lowerBound, b.count)..<min(range.upperBound, b.count)]
         if range.upperBound > b.count { data += try await file.read(from + b.count, range.upperBound - b.count) }
         guard data.count == prefix.count + range.count else { throw FilmIndex.Failure.damaged }
@@ -362,7 +369,7 @@ private enum MP4 {
 
     /// How far into its track the film begins.
     private static func late(_ b: [UInt8], _ trak: [Box]) -> Int {
-        guard let edts = trak.first(where: { $0.name == "edts" }), let elst = boxes(b, edts.from, edts.to).first(where: { $0.name == "elst" }) else { return 0 }
+        guard let edts = trak.first(where: { $0.name == "edts" }), let elst = boxes(b, edts.from, edts.to).first(where: { $0.name == "elst" }), elst.from < elst.to else { return 0 }
         let wide = b[elst.from] == 1, (count, at) = rows(b, elst, width: wide ? 20 : 12)
         for i in 0..<count {
             let from = wide ? FilmIndex.number(b[at + i * 20 + 8..<at + i * 20 + 16].drop { $0 == 0xFF }) : n32(b, at + i * 12 + 4)
@@ -378,6 +385,7 @@ private enum MP4 {
             throw FilmIndex.Failure.unsupported("no tables")
         }
         let same = n32(b, stsz.from + 4)
+        guard same < FilmIndex.largest else { throw FilmIndex.Failure.damaged }
         let (listed, sizes) = same == 0 ? rows(b, stsz, skip: 4, width: 4) : (n32(b, stsz.from + 8), 0)
         // In pieces: this holds nothing of it.
         guard listed > 0 else { throw FilmIndex.Failure.unsupported("in pieces") }
@@ -396,8 +404,10 @@ private enum MP4 {
             var first = 0, time = 0, w = 0
             for i in 0..<n {
                 let count = n32(b, at + i * 8), each = n32(b, at + i * 8 + 4)
+                let (span, over) = count.multipliedReportingOverflow(by: each)
+                guard !over, span <= FilmIndex.most - time else { throw FilmIndex.Failure.damaged }
                 while w < wanted.count, wanted[w] < first + count { times.append(time + (wanted[w] - first) * each); w += 1 }
-                first += count; time += count * each
+                first += count; time += span
             }
         }
         guard times.count == wanted.count else { throw FilmIndex.Failure.damaged }
@@ -419,9 +429,10 @@ private enum MP4 {
             let last = r + 1 < runs ? min(n32(b, runAt + (r + 1) * 12) - 1, chunkCount) : chunkCount
             guard first >= 0, per > 0, first <= last else { throw FilmIndex.Failure.damaged }
             for c in first..<last {
+                var place = long ? FilmIndex.number(b[chunkAt + c * 8..<chunkAt + c * 8 + 8]) : n32(b, chunkAt + c * 4), before = sample
                 while w < wanted.count, wanted[w] < sample + per {
-                    var place = long ? FilmIndex.number(b[chunkAt + c * 8..<chunkAt + c * 8 + 8]) : n32(b, chunkAt + c * 4)
-                    for s in sample..<wanted[w] { place += size(s) }
+                    if same > 0 { place += (wanted[w] - before) * same } else { for s in before..<wanted[w] { place += size(s) } }
+                    before = wanted[w]
                     out.append(.init(seconds: max(0, Double(times[w] - late) / scale), at: place, size: size(wanted[w]), inside: nil, ticks: 0))
                     w += 1
                 }

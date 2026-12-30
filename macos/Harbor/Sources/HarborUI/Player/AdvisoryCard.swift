@@ -31,7 +31,7 @@ struct AdvisoryLayer: View {
             if !over, hovered { hold = 2.5 }
             hovered = over
         }
-        .padding(.horizontal, 28).padding(.top, underChip ? 156 : 110)
+        .padding(.horizontal, 28).padding(.top, underChip ? 116 : 72)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: place)
         .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: underChip)
         .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: place)

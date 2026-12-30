@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 // @ts-expect-error Node test types are outside the browser tsconfig.
 import test from "node:test";
 import ts from "typescript";
+import { armIds } from "../src/lib/providers/arm.ts";
 
 function load(path: string, mocks: Record<string, unknown>): any {
   const source = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -182,10 +183,11 @@ test("a cached miss is retried after the short negative TTL", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async () => {
     fetches += 1;
-    return { ok: true, json: async () => ({ kitsu: 51018 }) } as Response;
+    return { ok: true, json: async () => ({ kitsu: 51018, myanimelist: 63181 }) } as Response;
   }) as typeof fetch;
   try {
     const module = load("src/lib/providers/anime-mapping.ts", {
+      "./arm": { armIds },
       "./kitsu-mapping": { kitsuExternalIds: async () => null },
       "@/lib/providers/anizip": {
         aniZipByAnidb: async () => null,
@@ -205,7 +207,7 @@ test("a cached miss is retried after the short negative TTL", async () => {
       "./mapping-store": {
         mappingStore: (key: string) => ({
           ready: Promise.resolve(),
-          get: () => (key === "harbor.extkitsucache.v2" ? stored : undefined),
+          get: () => (key === "harbor.extkitsucache.v3" ? stored : undefined),
           set: (_key: string, value: { kitsu: number | null; t: number }) => {
             stored = value;
           },

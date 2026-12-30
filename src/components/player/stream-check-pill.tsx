@@ -1,16 +1,14 @@
 import { SoftDiv } from "@/components/soft-swap";
-import { Check, AlertCircle } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { AlertCircle } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { isMacDesktop } from "@/lib/platform";
 import { useActiveKid } from "@/lib/profiles";
 
-/** How long the "does this look right" question stays when nobody answers it. */
-export const STREAM_CHECK_MS = 5500;
 /** The pill's leaving transition (index.css, .mac-stream-check). */
 const LEAVE_MS = 220;
 
-type Variant = "check" | "stalled" | "failed";
+type Variant = "stalled" | "failed";
 
 export function StreamCheckPill({
   variant,
@@ -41,46 +39,32 @@ export function StreamCheckPill({
   if (!visible || kid) return null;
 
   const copy = live
-    ? variant === "check"
+    ? variant === "stalled"
       ? {
-          title: t("Is the channel playing right?"),
-          sub: t("Wrong channel or source?"),
-          icon: Check,
-          accent: "rgba(255,255,255,0.85)",
+          title: t("Channel is taking a while"),
+          sub: t("This source is slow. Try another."),
+          icon: AlertCircle,
+          accent: "#f59e0b",
         }
-      : variant === "stalled"
-        ? {
-            title: t("Channel is taking a while"),
-            sub: t("This source is slow. Try another."),
-            icon: AlertCircle,
-            accent: "#f59e0b",
-          }
-        : {
-            title: t("Channel won't load"),
-            sub: t("Try another source."),
-            icon: AlertCircle,
-            accent: "#ef4444",
-          }
-    : variant === "check"
+      : {
+          title: t("Channel won't load"),
+          sub: t("Try another source."),
+          icon: AlertCircle,
+          accent: "#ef4444",
+        }
+    : variant === "stalled"
       ? {
-          title: t("Does this stream look right?"),
-          sub: t("Wrong episode or quality?"),
-          icon: Check,
-          accent: "rgba(255,255,255,0.85)",
+          title: t("Stream is taking a while"),
+          sub: t("Probably not cached. Pick another?"),
+          icon: AlertCircle,
+          accent: "#f59e0b",
         }
-      : variant === "stalled"
-        ? {
-            title: t("Stream is taking a while"),
-            sub: t("Probably not cached. Pick another?"),
-            icon: AlertCircle,
-            accent: "#f59e0b",
-          }
-        : {
-            title: t("Stream failed to load"),
-            sub: t("Try a different source."),
-            icon: AlertCircle,
-            accent: "#ef4444",
-          };
+      : {
+          title: t("Stream failed to load"),
+          sub: t("Try a different source."),
+          icon: AlertCircle,
+          accent: "#ef4444",
+        };
 
   const Icon = copy.icon;
 
@@ -91,7 +75,7 @@ export function StreamCheckPill({
     >
       <span
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
-        style={{ background: variant === "check" ? "rgba(255,255,255,0.08)" : `${copy.accent}26` }}
+        style={{ background: `${copy.accent}26` }}
       >
         <Icon size={14} strokeWidth={2.4} style={{ color: copy.accent }} />
       </span>
@@ -105,7 +89,7 @@ export function StreamCheckPill({
           className="flex h-7 items-center gap-1 rounded-full px-3 text-[11.5px] font-semibold text-white/75 transition-colors hover:bg-white/8 hover:text-white"
           aria-label={t("Dismiss")}
         >
-          {variant === "check" ? t("Looks good") : t("Dismiss")}
+          {t("Dismiss")}
         </button>
         <button
           onClick={onPickAnother}
@@ -118,15 +102,9 @@ export function StreamCheckPill({
   );
 }
 
-type Copy = { title: string; accent: string; icon: typeof Check };
+type Copy = { title: string; accent: string; icon: typeof AlertCircle };
 
 function copyFor(t: (key: string) => string, variant: Variant, live?: boolean): Copy {
-  if (variant === "check")
-    return {
-      title: live ? t("Is the channel playing right?") : t("Does this stream look right?"),
-      accent: "#fff",
-      icon: Check,
-    };
   if (variant === "stalled")
     return {
       title: live ? t("Channel is taking a while") : t("Stream is taking a while"),
@@ -142,9 +120,7 @@ function copyFor(t: (key: string) => string, variant: Variant, live?: boolean): 
 
 /**
  * macOS: one line in a frosted pill, the family of the volume pop-up. It comes and
- * goes the same way, and the question closes itself after a while: a line drains to
- * say when, and it waits while the pointer is on it (someone reaching for Pick
- * another should not have it leave under the pointer).
+ * goes the same way.
  */
 function MacStreamCheck({
   variant,
@@ -163,9 +139,6 @@ function MacStreamCheck({
   // Kept through the leaving transition, then unmounted.
   const [shown, setShown] = useState<Variant | null>(visible ? variant : null);
   const [on, setOn] = useState(false);
-  const [held, setHeld] = useState(false);
-  const dismiss = useRef(onDismiss);
-  dismiss.current = onDismiss;
 
   useEffect(() => {
     if (visible) {
@@ -178,13 +151,6 @@ function MacStreamCheck({
     return () => window.clearTimeout(timer);
   }, [visible, variant]);
 
-  const timed = shown === "check";
-  useEffect(() => {
-    if (!timed || !on || held) return;
-    const timer = window.setTimeout(() => dismiss.current(), STREAM_CHECK_MS);
-    return () => window.clearTimeout(timer);
-  }, [timed, on, held]);
-
   if (!shown) return null;
   const copy = copyFor(t, shown, live);
   const Icon = copy.icon;
@@ -193,26 +159,16 @@ function MacStreamCheck({
       role="status"
       className="mac-stream-check"
       data-visible={on ? "" : undefined}
-      data-held={held ? "" : undefined}
-      onPointerEnter={() => setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
       style={{ "--mac-stream-check-accent": copy.accent } as React.CSSProperties}
     >
       <Icon size={15} strokeWidth={2.4} className="mac-stream-check-icon" aria-hidden />
       <span className="mac-stream-check-title">{copy.title}</span>
       <button type="button" className="mac-stream-check-quiet" onClick={onDismiss}>
-        {shown === "check" ? t("Looks good") : t("Dismiss")}
+        {t("Dismiss")}
       </button>
       <button type="button" className="mac-stream-check-main" onClick={onPickAnother}>
         {live ? t("Other sources") : t("Pick another")}
       </button>
-      {timed && (
-        <span
-          className="mac-stream-check-timer"
-          aria-hidden
-          style={{ animationDuration: `${STREAM_CHECK_MS}ms` }}
-        />
-      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { PlayerSnapshot } from "@/lib/player/bridge";
 
-export type StreamPillVariant = "check" | "stalled" | "failed";
+export type StreamPillVariant = "stalled" | "failed";
 
 export function resolveStreamPillVariant(input: {
   snap: PlayerSnapshot;
@@ -12,23 +12,13 @@ export function resolveStreamPillVariant(input: {
   isLocalSrc: boolean;
   slowLoad: boolean;
   inRoom: boolean;
-  streamCheckOpen: boolean;
 }): StreamPillVariant | null {
-  const {
-    snap,
-    dismissed,
-    pillSuppressed,
-    pipMode,
-    showWaiting,
-    isLocalSrc,
-    slowLoad,
-    inRoom,
-    streamCheckOpen,
-  } = input;
+  const { snap, dismissed, pillSuppressed, pipMode, showWaiting, isLocalSrc, slowLoad, inRoom } =
+    input;
   if (dismissed || pipMode || showWaiting || snap.status === "ended" || isLocalSrc) return null;
   if (snap.errorCode != null && snap.status === "error" && !pillSuppressed) return "failed";
   if (slowLoad && !inRoom && !snap.firstFrameReady) return "stalled";
-  return streamCheckOpen ? "check" : null;
+  return null;
 }
 
 export function useStreamPill(params: {
@@ -39,10 +29,8 @@ export function useStreamPill(params: {
   isLocalSrc: boolean;
   slowLoad: boolean;
   inRoom: boolean;
-  streamCheckOpen: boolean;
 }): { variant: StreamPillVariant | null; dismiss: () => void } {
-  const { srcUrl, snap, pipMode, showWaiting, isLocalSrc, slowLoad, inRoom, streamCheckOpen } =
-    params;
+  const { srcUrl, snap, pipMode, showWaiting, isLocalSrc, slowLoad, inRoom } = params;
   const [pillSuppressed, setPillSuppressed] = useState(true);
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
@@ -62,7 +50,6 @@ export function useStreamPill(params: {
     isLocalSrc,
     slowLoad,
     inRoom,
-    streamCheckOpen,
   });
   return { variant, dismiss };
 }

@@ -115,6 +115,17 @@ public enum Anime {
     /// The Kitsu entry in ARM's answer for a MyAnimeList id; nil when it has none.
     public static func kitsuOf(_ arm: JSON.Object) -> Int? { num(arm, "kitsu") }
 
+    /// An entry's numbers on the other listings, from ARM; nil where it knows none. Posted because its cache has
+    /// served one show's answer to every GET, and an answer about another show is refused: it would put progress
+    /// on the wrong entry.
+    static func arm(_ source: String, _ id: Int, _ http: HTTPClient) async throws -> JSON.Object? {
+        let r = try await http.send(.json("POST", "https://relations.yuna.moe/api/ids", .object([source: JSON(id)])))
+        guard r.ok else { throw HTTPStatus(status: r.status) }
+        guard let o = r.json?.object else { return nil }
+        guard num(o, source) == id else { throw HTTPStatus(status: 200) }
+        return o
+    }
+
     /// The MyAnimeList id in ARM's answer for a Kitsu entry.
     public static func malOfKitsu(_ arm: JSON.Object) -> Int? { num(arm, "myanimelist") }
 

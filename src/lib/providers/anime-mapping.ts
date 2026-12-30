@@ -17,6 +17,7 @@ import {
 import { selectSiblingWindows, type AnimeListWindow } from "@/lib/streams/anime-identity-core";
 import { mappingStore } from "./mapping-store";
 import { animeDbReadProvider, animeDbWriteProvider } from "@/lib/anime-identity-db";
+import { armIds, type ArmSource } from "./arm";
 import { kitsuExternalIds, kitsuFromExternal } from "./kitsu-mapping";
 
 const SIDE_ENTRY_TYPES = new Set(["ova", "ona", "special", "music"]);
@@ -33,11 +34,10 @@ async function preferMainTv(kitsuId: number, type?: string): Promise<number> {
   return kitsuId;
 }
 
-const ARM = "https://relations.yuna.moe/api/ids";
 const ANIME_LIST_URL =
   "https://raw.githubusercontent.com/Anime-Lists/anime-lists/master/anime-list-master.xml";
 
-const ARM_KITSU_KEY = "harbor.armkitsucache.v3";
+const ARM_KITSU_KEY = "harbor.armkitsucache.v4";
 const ANIDB_TVDB_KEY = "harbor.anidbtvdbcache.v2";
 const ARM_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 // A missing mapping is common right after a new cour is announced: the external
@@ -77,15 +77,11 @@ async function armFromKitsu(kitsuId: number): Promise<ArmKitsuEntry | null> {
   if (existing) return existing;
   const p = (async () => {
     try {
-      const r = await fetch(`${ARM}?source=kitsu&id=${kitsuId}`, {
-        signal: AbortSignal.timeout(8_000),
-      });
-      if (!r.ok) return null;
-      const j = (await r.json()) as { mal?: number; anidb?: number; anilist?: number };
+      const j = await armIds("kitsu", kitsuId, AbortSignal.timeout(8_000));
       const entry: ArmKitsuEntry = {
-        mal: j?.mal,
-        anidb: j?.anidb,
-        anilist: j?.anilist,
+        mal: j?.myanimelist ?? undefined,
+        anidb: j?.anidb ?? undefined,
+        anilist: j?.anilist ?? undefined,
         t: Date.now(),
       };
       armKitsuCache.set(String(kitsuId), entry);
@@ -100,7 +96,7 @@ async function armFromKitsu(kitsuId: number): Promise<ArmKitsuEntry | null> {
   return p;
 }
 
-const EXT_KITSU_KEY = "harbor.extkitsucache.v2";
+const EXT_KITSU_KEY = "harbor.extkitsucache.v3";
 const inflightExt = new Map<string, Promise<number | null>>();
 const extKitsuCache = mappingStore<{ kitsu: number | null; t: number }>(EXT_KITSU_KEY);
 
@@ -118,11 +114,7 @@ export async function externalToKitsu(
   if (existing) return existing;
   const p = (async () => {
     try {
-      const r = await fetch(`${ARM}?source=${source}&id=${id}`, {
-        signal: AbortSignal.timeout(8_000),
-      });
-      if (!r.ok) return null;
-      const j = (await r.json()) as { kitsu?: number };
+      const j = await armIds(source as ArmSource, id, AbortSignal.timeout(8_000));
       const kitsu = typeof j?.kitsu === "number" ? j.kitsu : null;
       extKitsuCache.set(key, { kitsu, t: Date.now() });
       return kitsu;
@@ -430,7 +422,7 @@ export async function kitsuToMal(kitsuId: number, maxAge?: number): Promise<numb
   return anilistToMal(anilistId).catch(() => null);
 }
 
-const ARM_SRC_KEY = "harbor.armsrcmalcache.v2";
+const ARM_SRC_KEY = "harbor.armsrcmalcache.v3";
 const inflightArmSrc = new Map<string, Promise<number | null>>();
 const armSrcCache = mappingStore<{ mal: number | null; t: number }>(ARM_SRC_KEY);
 
@@ -443,12 +435,8 @@ async function armSourceToMal(source: "anilist" | "anidb", id: number): Promise<
   if (existing) return existing;
   const p = (async () => {
     try {
-      const r = await fetch(`${ARM}?source=${source}&id=${id}`, {
-        signal: AbortSignal.timeout(8_000),
-      });
-      if (!r.ok) return null;
-      const j = (await r.json()) as { mal?: number };
-      const mal = j?.mal ?? null;
+      const j = await armIds(source as ArmSource, id, AbortSignal.timeout(8_000));
+      const mal = j?.myanimelist ?? null;
       if (mal != null) armSrcCache.set(key, { mal, t: Date.now() });
       return mal;
     } catch {

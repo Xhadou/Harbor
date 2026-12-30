@@ -14,7 +14,7 @@ struct KidsControls: View {
         VStack(spacing: 0) {
             HStack {
                 Button { model.askToLeave() } label: {
-                    Label(tr("common.back"), systemImage: "arrow.backward").font(.system(size: 15, weight: .semibold)).padding(.horizontal, 18).frame(height: 44)
+                    Label(tr("common.back"), systemImage: "arrow.backward").font(.system(size: 15, weight: .semibold)).padding(.horizontal, 18).frame(height: 44).contentShape(Capsule())
                 }
                 .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .capsule)
                 Spacer()

@@ -190,7 +190,7 @@ struct EndScreen: View {
 
     private func button(_ label: String, _ n: Int, _ press: @escaping () -> Void) -> some View {
         let lit = end.zone == .buttons && end.button == n
-        return Button(label, action: press).buttonStyle(PillButton(large: true, lit: lit)).lift(lit, width: 220)
+        return Button(label, action: press).buttonStyle(PillButton(large: true, lit: lit)).buttonLift(lit)
             .onContinuousHover { if case .active = $0 { end.point(.buttons, n) } }
     }
 }
@@ -222,9 +222,9 @@ private struct EndWords: View {
                     .font(.system(size: large ? 14 : 12.5)).foregroundStyle(said.isEmpty ? Theme.inkSubtle : Theme.ink.opacity(0.85)).lineSpacing(2).lineLimit(2)
             }
             HStack(spacing: 10) {
-                Button { end.play(card, model) } label: { Label(tr("Play"), systemImage: "play.fill") }.buttonStyle(OnArtButton(primary: true)).lift(lit(0), width: 140)
+                Button { end.play(card, model) } label: { Label(tr("Play"), systemImage: "play.fill") }.buttonStyle(OnArtButton(primary: true, lit: lit(0)))
                     .onContinuousHover { if case .active = $0 { end.point(.words, 0) } }
-                Button { end.info(card, model) } label: { Label(tr("More info"), systemImage: "info.circle") }.buttonStyle(OnArtButton()).lift(lit(1), width: 160)
+                Button { end.info(card, model) } label: { Label(tr("More info"), systemImage: "info.circle") }.buttonStyle(OnArtButton(lit: lit(1)))
                     .onContinuousHover { if case .active = $0 { end.point(.words, 1) } }
             }
             .padding(.top, large ? 8 : 4)

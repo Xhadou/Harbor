@@ -101,7 +101,7 @@ struct ExhaustedPage: View {
 
 private struct KeysHere: ViewModifier {
     let on: Bool
-    func body(content: Content) -> some View { content.lift(on, width: 160) }
+    func body(content: Content) -> some View { content.buttonLift(on) }
 }
 
 /// The first Play with nowhere to look: it asks for an addon and then carries on.

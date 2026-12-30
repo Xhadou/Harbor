@@ -11,7 +11,7 @@ struct AnimeEntriesTests {
         for a in f["asks"]!.array! {
             let base = a["base"].looseInt!, listed = pair(a["listed"])!, aired = pair(a["aired"])
             let http = StubHTTP { r in
-                let q = URLComponents(string: r.url)!.queryItems!.first!
+                guard let q = URLComponents(string: r.url)?.queryItems?.first else { return HTTPResponse(404, "{}") }
                 let key = switch q.name {
                 case "imdb_id": String(base)
                 case "anilist_id": pages.first { $0.value["mappings"]?["anilist_id"]?.looseInt == Int(q.value!) }?.key
@@ -19,7 +19,7 @@ struct AnimeEntriesTests {
                 }
                 return key.flatMap { pages[$0] }.map { HTTPResponse(200, $0.serialized) } ?? HTTPResponse(404, "{}")
             }
-            let entries = AnimeEntries(http: http) { n in chains["\(n)"]?.array?.compactMap(\.looseInt) ?? [] }
+            let entries = AnimeEntries(http: http) { n in AnimeChain(chains["\(n)"]?.array?.compactMap(\.looseInt) ?? []) }
             let pairs = AniZip.pairs(listed: listed, aired: aired)
             #expect(pairs == a["pairs"]!.array!.compactMap { pair($0) })
             #expect(AniZip(pages["\(base)"]!.object!).number(pairs) == a["number"].looseInt)
@@ -31,20 +31,64 @@ struct AnimeEntriesTests {
     }
 
     @Test func aTitleOfTheAnimeSitesIsItsOwnEntry() async {
-        let http = StubHTTP { r in r.url.contains("kitsu_id=7") ? HTTPResponse(200, #"{"mappings":{"kitsu_id":7,"mal_id":70}}"#) : r.url.contains("source=kitsu&id=7") ? HTTPResponse(200, #"{"anilist":77,"myanimelist":71}"#) : HTTPResponse(404, "{}") }
-        let e = AnimeEntries(http: http) { _ in [] }
+        let http = StubHTTP { r in r.url.contains("kitsu_id=7") ? HTTPResponse(200, #"{"mappings":{"kitsu_id":7,"mal_id":70}}"#) : r.url.contains("relations.yuna.moe") ? HTTPResponse(200, #"{"kitsu":7,"anilist":77,"myanimelist":71}"#) : HTTPResponse(404, "{}") }
+        let e = AnimeEntries(http: http) { _ in AnimeChain([]) }
         #expect(await e.at(["kitsu:7"], videoId: "kitsu:7:5", listed: SeasonEpisode(season: 1, episode: 5), aired: nil) == AnimeAt(ids: AnimeEntryIds(kitsu: 7, aniList: 77, mal: 70), episode: 5))
         #expect(await e.at(["tt9"], videoId: "tt9", listed: nil, aired: nil) == nil)
+        // Another show's numbers are not this one's.
+        let wrong = AnimeEntries(http: StubHTTP { r in r.url.contains("relations.yuna.moe") ? HTTPResponse(200, #"{"kitsu":11200,"anilist":21264,"myanimelist":31223}"#) : HTTPResponse(404, "{}") }) { _ in AnimeChain([]) }
+        #expect(await wrong.at(["kitsu:7"], videoId: "kitsu:7:5", listed: nil, aired: nil)?.ids == AnimeEntryIds(kitsu: 7))
     }
 
     @Test func aHandfulOfTicksMovesEachEntryToItsFurthest() async throws {
         let pages = try fixture("anime-entries")["pages"]!.object!
-        let e = AnimeEntries(http: StubHTTP { r in HTTPResponse(200, pages[r.url.contains("anilist_id=102") ? "2" : "1"]!.serialized) }) { _ in [102, 103] }
+        let e = AnimeEntries(http: StubHTTP { r in HTTPResponse(200, pages[r.url.contains("anilist_id=102") ? "2" : "1"]!.serialized) }) { _ in AnimeChain([102, 103]) }
         let videos = [(1, 11), (1, 12), (2, 1), (2, 2), (0, 1)].map { Video(id: "tt1:\($0.0):\($0.1)", season: $0.0, episode: $0.1) }
         let all = await e.furthest(["tt1"], videos)
         #expect(all.map(\.ids.mal) == [201, 202] && all.map(\.episode) == [12, 2])
         let part = await e.part(Meta(id: "tt1", type: "series", name: "", videos: videos), season: 2)
         #expect(part?.ids.aniList == 102 && part?.videos.map(\.key) == ["2:1", "2:2"])
+    }
+}
+
+/// What the walk through a show's entries does when it can't see all of them.
+struct AnimeChainTests {
+    private func entries(down: Set<Int> = [], whole: Bool = true) throws -> AnimeEntries {
+        let pages = try fixture("anime-entries")["pages"]!.object!
+        return AnimeEntries(http: StubHTTP { r in
+            let n = Int(r.url.split(separator: "=").last ?? "") ?? 40
+            if down.contains(n) { return HTTPResponse(503, "") }
+            return pages[r.url.contains("imdb_id") ? "40" : "\(n - 100)"].map { HTTPResponse(200, $0.serialized) } ?? HTTPResponse(404, "{}")
+        }) { _ in AnimeChain([141, 142, 143, 144, 145, 146], whole: whole) }
+    }
+    private func at(_ e: AnimeEntries, _ s: Int, _ n: Int) async -> AnimeAt? { await e.at(["tt1"], videoId: "tt1:\(s):\(n)", listed: .init(season: s, episode: n), aired: nil) }
+
+    @Test func aPageOutOfReachIsNoReasonToGuess() async throws {
+        let e = try entries(down: [144])
+        #expect(await at(e, 4, 1) == nil)
+        #expect(await at(e, 5, 1) == nil)
+        // What is found is certain all the same.
+        #expect(await at(e, 4, 17)?.ids.mal == 245)
+    }
+
+    @Test func aChainWithGapsOnlyFinds() async throws {
+        let e = try entries(whole: false)
+        #expect(await at(e, 4, 1)?.ids.mal == 244)
+        #expect(await at(e, 5, 1) == nil)
+    }
+
+    @Test func aSeasonOfTwoEntriesIsTickedByEach() async throws {
+        let videos = [(3, 12), (3, 13), (4, 1)].map { Video(id: "tt1:\($0.0):\($0.1)", season: $0.0, episode: $0.1) }
+        let all = try await entries().furthest(["tt1"], videos)
+        #expect(all.map(\.ids.mal) == [242, 243, 244] && all.map(\.episode) == [12, 1, 1])
+    }
+
+    @Test func whatHasNoYearYetComesLast() async {
+        func node(_ id: Int, _ year: String) -> String { #"{"relationType":"SEQUEL","node":{"id":\#(id),"format":"TV","seasonYear":\#(year)}}"# }
+        let edges = [1: node(5, "null") + "," + node(2, "2020"), 2: node(3, "2021")]
+        func ask(_ id: Int) -> JSON.Object? { try? JSON(parsing: #"{"relations":{"edges":[\#(edges[id] ?? "")]}}"#).object }
+        #expect(await AnimeSequels.after(1, ask: ask) == AnimeChain([2, 3, 5]))
+        #expect(await AnimeSequels.after(1) { $0 == 2 ? nil : ask($0) } == AnimeChain([2, 5], whole: false))
     }
 }
 

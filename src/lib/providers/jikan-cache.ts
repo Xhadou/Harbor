@@ -1,10 +1,9 @@
 import { evictLocalPrefix, idbCacheGet, idbCacheSet } from "@/lib/idb-cache";
 import type { Meta } from "@/lib/cinemeta";
 import { registerEvictable } from "@/lib/maintenance";
+import { armIds } from "./arm";
 
-const ARM = "https://relations.yuna.moe/api/ids";
-
-const ARM_KEY = "harbor.armcache";
+const ARM_KEY = "harbor.armcache.v2";
 // 30 days, and it must stay there. A warm armcache is what keeps a full page of
 // per-card relations.yuna.moe lookups off every profile that is not brand new.
 const ARM_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -53,13 +52,12 @@ async function armLookup(malId: number): Promise<ArmEntry | null> {
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), ARM_TIMEOUT_MS);
     try {
-      const r = await fetch(`${ARM}?source=myanimelist&id=${malId}`, { signal: ac.signal });
-      if (!r.ok) {
-        armRemember(malId, { t: Date.now(), neg: true });
-        return null;
-      }
-      const j = await r.json();
-      const entry: ArmEntry = { kitsu: j?.kitsu, anilist: j?.anilist, t: Date.now() };
+      const j = await armIds("myanimelist", malId, ac.signal);
+      const entry: ArmEntry = {
+        kitsu: j?.kitsu ?? undefined,
+        anilist: j?.anilist ?? undefined,
+        t: Date.now(),
+      };
       armRemember(malId, entry);
       return entry;
     } catch {
