@@ -82,7 +82,7 @@ data class AddonStream(
 
     companion object {
         /** What an addon says of a stream is read with expressions whose time grows with the square of its length: no real one comes near this. */
-        internal const val LONGEST = 2_000
+        internal const val LONGEST = 4_000
         private val JsonElement?.words: String?
             get() = string?.let { s -> if (s.length <= LONGEST) s else s.substring(0, if (s[LONGEST - 1].isHighSurrogate()) LONGEST - 1 else LONGEST) }
 
