@@ -1,5 +1,7 @@
 package app.harbor.phone.pages.lists
 
+import app.harbor.phone.look.Fit
+import app.harbor.phone.look.growsPage
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.semibold
 import androidx.compose.foundation.background
@@ -127,8 +129,8 @@ private fun countryShown(c: PeopleManifest.Country): String {
 @Composable
 private fun Line(p: RankedPerson, open: () -> Unit) {
     Row(Modifier.fillMaxWidth().press(to = 0.98f, go = open).padding(horizontal = Theme.inset, vertical = 6.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-        Text("${p.rank}", Modifier.width(34.dp), Theme.inkMuted, style = Type.headline)
-        PortraitArt(p.name, p.photo, 60.dp)
+        Fit("${p.rank}", Type.title3.bold, Modifier.width(34.dp), if (p.rank <= 3) Theme.ink else Theme.inkMuted)
+        PortraitArt(p.name, p.photo, 60.dp, Modifier.growsPage("ranks|${p.id}"))
         Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
             val moved = (p.movement as? RankedPerson.Movement.Moved)?.by?.takeIf { it != 0 }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -139,7 +141,7 @@ private fun Line(p: RankedPerson, open: () -> Unit) {
                     Text("${kotlin.math.abs(moved)}", color = Theme.inkMuted, style = Type.caption.semibold)
                 }
             }
-            Text(if (p.knownFor.isEmpty()) p.department.one else p.knownFor.take(3).joinToString(", ") { it.name }, color = Theme.inkMuted, style = Type.subheadline, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(if (p.knownFor.isEmpty()) Words.current.text(p.department.one) else p.knownFor.take(3).joinToString(", ") { it.name }, color = Theme.inkMuted, style = Type.subheadline, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

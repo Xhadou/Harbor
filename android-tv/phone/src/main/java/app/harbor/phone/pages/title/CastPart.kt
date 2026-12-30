@@ -61,8 +61,8 @@ internal fun PeopleShelf(title: String, people: List<PersonRef>, row: String) {
 }
 
 @Composable
-internal fun PortraitArt(name: String, photo: String?, width: Dp) {
-    Box(Modifier.size(width, width * 1.5f).clip(Theme.posterShape).background(Theme.surface), Alignment.Center) {
+internal fun PortraitArt(name: String, photo: String?, width: Dp, modifier: Modifier = Modifier) {
+    Box(modifier.size(width, width * 1.5f).clip(Theme.posterShape).background(Theme.surface), Alignment.Center) {
         if (photo == null) Symbol("person.fill", size = width * 0.34f, tint = Theme.inkSubtle)
         else Art(photo, width * 1.5f, Modifier.fillMaxSize(), keeps = Alignment.TopCenter, without = name)
     }
