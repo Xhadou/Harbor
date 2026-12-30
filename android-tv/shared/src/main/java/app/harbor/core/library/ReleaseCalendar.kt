@@ -3,9 +3,11 @@ package app.harbor.core.library
 import app.harbor.core.base.readJson
 import app.harbor.core.base.tr
 import app.harbor.core.base.trKey
+import app.harbor.tv.HttpError
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
-import app.harbor.tv.HttpError
+import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -230,16 +232,19 @@ class ReleaseCalendar(
         val sorted = by.values.sortedWith(compareBy<Saved> { it.temp }.thenByDescending { it.mtime })
         val shows = sorted.filter { !it.movie }.take(MOST)
         val movies = sorted.filter { it.movie }.take(MOST)
+        val missed = AtomicInteger()
         val foundShows = arrayOfNulls<Show>(shows.size)
         val foundFilms = arrayOfNulls<Release>(movies.size)
-        val asks: List<suspend () -> Unit> = shows.indices.map { i -> suspend { foundShows[i] = show(shows[i].id) } } +
-            movies.indices.map { i -> suspend { foundFilms[i] = film(movies[i]) } }
+        val asks: List<suspend () -> Unit> = shows.indices.map { i -> suspend { foundShows[i] = show(shows[i].id) { missed.incrementAndGet() } } } +
+            movies.indices.map { i -> suspend { foundFilms[i] = film(movies[i]) { missed.incrementAndGet() } } }
         var landed = 0
         for (batch in asks.chunked(6)) {
             coroutineScope { batch.map { async { it() } }.awaitAll() }
             landed += batch.size
             if (landed < asks.size) progress(releases(shows.zip(foundShows.toList()), foundFilms.toList(), prefix))
         }
+        // Not one could be asked: that isn't a month without releases.
+        if (asks.isNotEmpty() && missed.get() == asks.size) throw IOException("no title could be read")
         return releases(shows.zip(foundShows.toList()), foundFilms.toList(), prefix)
     }
 
@@ -249,9 +254,9 @@ class ReleaseCalendar(
         return isDay(d) && d >= clock.utcDate(-31) && d <= clock.utcDate(400)
     }
 
-    private suspend fun show(id: String): Show? {
+    private suspend fun show(id: String, missed: () -> Unit): Show? {
         series[id]?.let { if (clock.now() - it.first < KEPT_FOR) return it.second }
-        return attempt { gate.withPermit { lookUp(id) } }?.also { series[id] = clock.now() to it.value }?.value
+        return attempt { gate.withPermit { lookUp(id) } }.also { if (it == null) missed() }?.also { series[id] = clock.now() to it.value }?.value
     }
 
     private class Answer<T>(val value: T)
@@ -373,9 +378,9 @@ class ReleaseCalendar(
         return Show(show["name"].jFull().orEmpty(), image(show), (show["genres"].jStrings() ?: emptyList()).any { it.lowercase() == "anime" }, episodes)
     }
 
-    private suspend fun film(s: Saved): Release? {
+    private suspend fun film(s: Saved, missed: () -> Unit): Release? {
         films[s.id]?.let { if (clock.now() - it.first < KEPT_FOR) return it.second }
-        return attempt { gate.withPermit { lookUpFilm(s) } }?.also { films[s.id] = clock.now() to it.value }?.value
+        return attempt { gate.withPermit { lookUpFilm(s) } }.also { if (it == null) missed() }?.also { films[s.id] = clock.now() to it.value }?.value
     }
 
     private suspend fun lookUpFilm(s: Saved): Release? {

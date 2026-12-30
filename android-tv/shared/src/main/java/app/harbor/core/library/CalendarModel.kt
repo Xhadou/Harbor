@@ -1,6 +1,7 @@
 package app.harbor.core.library
 
 import app.harbor.tv.HttpError
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -49,11 +50,14 @@ class CalendarModel(
         set { copy(releases = had.orEmpty(), loading = had == null, failed = false, signIn = false) }
         if (had != null && !again) return
         asking = scope.launch {
-            val mine = attempt { library() } ?: ProfileLibrary()
+            val read = attempt { library() }
+            val mine = read ?: ProfileLibrary()
             set { copy(saved = mine.saved) }
             val asked = now
             var signIn = false
             val list = attempt {
+                // A library that couldn't be read isn't an empty one.
+                if (read == null && asked.source == CalendarSource.library) throw IOException("library not read")
                 try {
                     calendar.month(asked.year, asked.month, asked.source, mine.saved, mine.history, asked.dubbed) { part ->
                         if (part.isNotEmpty()) set { if (loading) copy(releases = part) else this }

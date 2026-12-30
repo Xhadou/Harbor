@@ -52,6 +52,7 @@ import app.harbor.core.library.Days
 import app.harbor.core.library.Release
 import app.harbor.core.library.ReleaseFilter
 import app.harbor.core.library.ReleaseMonth
+import app.harbor.phone.base.AsksAgain
 import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.Reach
 import app.harbor.phone.base.RemindersSheet
@@ -131,6 +132,7 @@ fun CalendarPage() {
     var listing by remember { mutableStateOf(false) }
     val monday = (desk.settings?.get("weekStartsMonday") as? JsonPrimitive)?.content == "true"
     LaunchedEffect(calendar) { calendar.load() }
+    AsksAgain(state.failed) { calendar.load(again = true) }
     LaunchedEffect(desk.reminders, reminders.unseen.isNotEmpty()) { desk.reminders.clearUnseen() }
     LaunchedEffect(state.year, state.month, state.source) { day = null }
     val month = remember(state.year, state.month, state.shown, monday) { ReleaseMonth(state.year, state.month, state.shown, monday) }
