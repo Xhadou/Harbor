@@ -7,7 +7,6 @@ import app.harbor.core.debrid.TorrentSource
 import app.harbor.core.library.SearchIntent
 import app.harbor.core.library.SearchModel
 import app.harbor.core.library.TitleCollection
-import app.harbor.phone.base.KindList
 import app.harbor.phone.base.SagaRef
 import app.harbor.tv.Meta
 
@@ -63,8 +62,6 @@ interface SearchDesk {
     suspend fun sagas(query: String): List<SagaRef>
     /** Null where nothing may be pictured (no key and no picture of the title's own). */
     val pictures: KindPictures?
-    /** A page of a cinema's or ten years' titles, [page] from 0; empty past the end. Throws where it can't be had. */
-    suspend fun kindTitles(list: KindList, page: Int): List<Meta>
     /** Each prize with the first twenty of its titles that aren't held. Throws where it can't be had. */
     suspend fun prizes(): List<Pair<Award, List<Meta>>>
 }

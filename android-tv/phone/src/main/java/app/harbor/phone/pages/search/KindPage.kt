@@ -1,14 +1,18 @@
 package app.harbor.phone.pages.search
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.core.browse.TitleFilter
+import app.harbor.core.browse.TitleWish
+import app.harbor.core.browse.grid
 import app.harbor.core.data.Award
 import app.harbor.phone.base.KindList
 import app.harbor.phone.base.LocalWay
@@ -19,12 +23,18 @@ import app.harbor.phone.look.Nothing
 import app.harbor.phone.look.ShelfWaiting
 import app.harbor.phone.look.TitleShelf
 import app.harbor.phone.look.WaitingPage
-import app.harbor.phone.look.titleWall
 import app.harbor.phone.look.wallAcross
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.discover.LocalBrowseDesk
+import app.harbor.phone.pages.lists.FilterButton
+import app.harbor.phone.pages.lists.FilterOffer
+import app.harbor.phone.pages.lists.FilterSheet
+import app.harbor.phone.pages.lists.FilterState
+import app.harbor.phone.pages.lists.filterParts
+import app.harbor.phone.pages.lists.gridItems
+import app.harbor.phone.pages.lists.settled
 import app.harbor.tv.Meta
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 
 /** All of a cinema or of ten years, or the films and shows of each prize. */
 @Composable
@@ -33,45 +43,37 @@ fun KindPage(list: KindList) {
     if (list == KindList.Awards) Prizes(desk) else KindGrid(desk, list)
 }
 
-/** Page after page; a page that didn't come is asked for again. */
-private class Pages(private val ask: suspend (Int) -> List<Meta>) {
-    var items by mutableStateOf<List<Meta>>(emptyList())
-    var going by mutableStateOf(false)
-    var stuck by mutableStateOf(false)
-    var done by mutableStateOf(false)
-    private var next = 0
-
-    suspend fun more() {
-        if (going || done) return
-        going = true; stuck = false
-        try {
-            val found = ask(next)
-            val new = found.filter { f -> items.none { it.id == f.id } }
-            items = items + new
-            next++
-            done = new.isEmpty()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            stuck = true
-        } finally {
-            going = false
-        }
-    }
+/** A cinema's list is of one language; ten years and prizes of none. */
+val KindList.filter: TitleFilter? get() = when (this) {
+    KindList.Bollywood -> TitleFilter.Language("hi", "Hindi")
+    KindList.RegionalIndian -> TitleFilter.Language(regionalLanguages, "Regional Indian")
+    else -> null
 }
+
+/** What is asked for: ten years stay the page's own, whatever else it is narrowed to. */
+fun KindList.wish(s: FilterState, held: Set<Held> = emptySet()): TitleWish =
+    s.wish(kinds(held)).let { if (this is KindList.Decade) it.copy(decade = from) else it }
 
 @Composable
 private fun KindGrid(desk: SearchDesk, list: KindList) {
-    val pages = remember(desk, list, desk.held) { Pages { desk.kindTitles(list, it) } }
-    val scope = rememberCoroutineScope()
-    androidx.compose.runtime.LaunchedEffect(pages) { pages.more() }
+    val browse = LocalBrowseDesk.current
+    val held = desk.held
+    var state by remember(list) { mutableStateOf(FilterState()) }
+    var asks by remember { mutableStateOf(false) }
+    val kinds = list.kinds(held)
+    val offer = FilterOffer(kinds, FilterOffer.genres(kinds), years = list.filter != null, services = browse.services)
+    val applied = settled(state)
+    val browsing = browse.browsing?.let { if (Held.anime in held) it.withoutAnime else it }
+    val key = "kind|$list|$held|$applied"
+    val grid = remember(browse, key, browsing != null) { browse.grid(key) { browsing?.grid(list.wish(applied, held), list.filter) } }
+    val shown = grid?.state?.collectAsState()?.value
+    LaunchedEffect(grid) { grid?.more() }
     val across = wallAcross()
-    PageFrame(list.title, spacing = 0.dp) {
-        val items = pages.items
-        if (items.isEmpty() && pages.stuck) item("failed") { Failed(Failure.Unreachable) { scope.launch { pages.more() } } }
-        else if (items.isEmpty() && pages.done) item("empty") { Nothing("film.stack", tr("Nothing here yet.")) }
-        else titleWall("grid", items, across, going = pages.going || (items.isEmpty() && !pages.done), stuck = pages.stuck, goesOn = { scope.launch { pages.more() } })
+    PageFrame(list.title, note = state.words().takeIf { it.isNotEmpty() }, end = { if (desk.hasKey) FilterButton(!state.isClear) { asks = true } }) {
+        val waits = !state.isClear && applied != state
+        gridItems(key, grid.takeUnless { waits }, shown.takeUnless { waits }, across)
     }
+    FilterSheet(asks, { asks = false }, filterParts(state, offer) { state = it }, if (state.isClear) null else ({ state = FilterState() }))
 }
 
 @Composable

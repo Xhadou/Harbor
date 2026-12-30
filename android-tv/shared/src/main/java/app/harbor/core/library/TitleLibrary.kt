@@ -58,7 +58,8 @@ interface LibraryAccount {
  */
 class TitleLibrary(
     private val account: LibraryAccount,
-    private val settings: JsonObject?,
+    /** Read at each load, so that a change made in Settings counts at once. */
+    private val settings: () -> JsonObject?,
     private val isKid: Boolean = false,
     private val allowed: suspend (id: String, type: String) -> Boolean = { _, _ -> true },
     /** The watched point the profile chose for a title, if it did. */
@@ -90,7 +91,7 @@ class TitleLibrary(
 
         var saved = if (cloud != null) {
             val share = account.share()
-            val bookmarked = settings?.get("libraryBookmarkedOnly").jBool() ?: true
+            val bookmarked = settings()?.get("libraryBookmarkedOnly").jBool() ?: true
             cloud.filter { !it.removed && !(bookmarked && it.temp) && share?.owns(listOf(it._id)) != false }.map { i ->
                 if (!apart) LibraryEntry(i, date = date(i._mtime), point = point(i._id)) else {
                     // On a login it shares, the cloud's place in a title is somebody else's.

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.harbor.core.base.tr
+import app.harbor.core.library.KidsGate
 import app.harbor.core.library.LocalStore
 import app.harbor.core.library.Reminder
 import app.harbor.core.library.ReminderDesk
@@ -58,8 +59,10 @@ import app.harbor.tv.Video
 import app.harbor.tv.isoMs
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -67,7 +70,7 @@ import kotlinx.serialization.json.Json
 
 /** One notice the phone is to give: an episode or a season that comes out later. */
 @Serializable
-data class PlannedNotice(val id: String, val show: String, val title: String, val words: String, val at: Long, val sounds: Boolean, val profile: String = "")
+data class PlannedNotice(val id: String, val show: String, val title: String, val words: String, val at: Long, val sounds: Boolean, val profile: String = "", val age: Int? = null)
 
 object ReminderPlan {
     /** So many are planned; the rest once some of these have been given. */
@@ -111,9 +114,9 @@ class NoticeBook(private val store: LocalStore) {
     fun keep(list: List<PlannedNotice>) = if (list.isEmpty()) store.remove(KEY) else store.set(Json.encodeToString(serializer, list), KEY)
 
     /** [next] in place of those that wait, but for the shows in [keeping], of which nothing could be learned just now. */
-    fun replace(next: List<PlannedNotice>, profile: String, keeping: Set<String>): List<PlannedNotice> {
-        val stay = all.filter { it.profile == profile && it.show in keeping }
-        return ReminderPlan.nearest(next.map { it.copy(profile = profile) } + stay).also(::keep)
+    fun replace(next: List<PlannedNotice>, profile: String, keeping: Set<String>, age: Int? = null): List<PlannedNotice> {
+        val stay = all.filter { it.profile == profile && it.age == age && it.show in keeping }
+        return ReminderPlan.nearest(next.map { it.copy(profile = profile, age = age) } + stay).also(::keep)
     }
 
     /** The one that is due, taken out. */
@@ -124,9 +127,9 @@ class NoticeBook(private val store: LocalStore) {
 
 /** Where notices are handed over; the phone's alarms, but in tests. */
 interface NoticeBox {
-    /** The profile whose notices wait there, also from before the app was last closed. */
-    fun whose(): String?
-    fun put(all: List<PlannedNotice>, profile: String, keeping: Set<String>)
+    /** The profile whose notices wait there and the age they were planned for, also from before the app was last closed. */
+    fun whose(): Pair<String, Int?>?
+    fun put(all: List<PlannedNotice>, profile: String, keeping: Set<String>, age: Int?)
     /** Planned and given ones alike. */
     fun empty()
 }
@@ -139,23 +142,26 @@ class RemindersAhead(private val scope: CoroutineScope, private val box: NoticeB
     private var planning: Job? = null
     private val known = HashMap<String, List<Video>>()
 
-    /** [quiet]: a child's profile, or one locked by a PIN: nothing of it is planned. */
-    fun plan(who: String?, quiet: Boolean, all: List<Reminder>): Job {
+    /** [age]: a child's, whose [find] gives only what it may see. */
+    fun plan(who: String?, age: Int?, all: List<Reminder>): Job {
         val before = planning
         before?.cancel()
         return scope.launch {
             before?.join()
-            if (who == null || quiet || all.isEmpty()) return@launch box.empty()
+            if (who == null || all.isEmpty()) return@launch box.empty()
             // Another's go at once; one's own stay until the next are known.
-            if (box.whose()?.let { it != who } == true) box.empty()
+            if (box.whose()?.let { it != who to age } == true) box.empty()
             val out = ArrayList<PlannedNotice>()
             val silent = HashSet<String>()
             for (r in all) {
-                find(r)?.let { known[r.id] = it }
+                val found = find(r)
+                // Another came in while it was asked: nothing of this one is planned any more.
+                ensureActive()
+                found?.let { known[r.id] = it }
                 val videos = known[r.id]
                 if (videos != null) out += ReminderPlan.notices(r, videos) else silent += r.id
             }
-            box.put(ReminderPlan.nearest(out), who, silent)
+            box.put(ReminderPlan.nearest(out), who, silent, age)
         }.also { planning = it }
     }
 }
@@ -177,6 +183,52 @@ enum class ReminderTap {
     }
 }
 
+/** A show's episodes as [gate]'s viewer may hear of them: none of a show over the age, null where that can't be told. */
+suspend fun episodesFor(gate: KidsGate, id: String, type: String, videos: suspend () -> List<Video>?): List<Video>? {
+    val may = try {
+        gate.knows(id, type)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        return null
+    }
+    return if (may) videos() else emptyList()
+}
+
+/**
+ * A tapped reminder, held until its profile is in; whoever else comes in finds only Harbor open. One that was in
+ * already is asked for its PIN, where it has one; one that comes in has just typed it.
+ */
+class ReminderDoor(
+    private val scope: CoroutineScope,
+    private val locked: (String) -> Boolean,
+    private val over: suspend (show: String) -> Boolean,
+    private val ask: (profile: String, then: () -> Unit) -> Unit,
+    private val open: (show: String) -> Unit,
+) {
+    private var waiting: Pair<String, String>? = null
+
+    /** [on]: the profile that is in, null while nobody is. */
+    fun tapped(show: String, profile: String, on: String?) {
+        waiting = show to profile
+        came(on, wasIn = true)
+    }
+
+    fun came(on: String?, wasIn: Boolean = false) {
+        val (show, profile) = waiting ?: return
+        if (on == null) return
+        waiting = null
+        if (on != profile) return
+        scope.launch {
+            when (ReminderTap.of(there = true, locked = wasIn && locked(profile), over = over(show))) {
+                ReminderTap.open -> open(show)
+                ReminderTap.askPin -> ask(profile) { open(show) }
+                ReminderTap.nothing -> {}
+            }
+        }
+    }
+}
+
 /** What stays on the phone, in one file of preferences. */
 class PrefsStore(context: Context, name: String) : LocalStore {
     private val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
@@ -190,11 +242,11 @@ class AlarmNotices(private val context: Context) : NoticeBox {
     private val book = NoticeBook(PrefsStore(context, "notices"))
     private val alarms get() = context.getSystemService(AlarmManager::class.java)
 
-    override fun whose(): String? = book.all.firstOrNull()?.profile
+    override fun whose(): Pair<String, Int?>? = book.all.firstOrNull()?.let { it.profile to it.age }
 
-    override fun put(all: List<PlannedNotice>, profile: String, keeping: Set<String>) {
+    override fun put(all: List<PlannedNotice>, profile: String, keeping: Set<String>, age: Int?) {
         book.all.forEach { alarms?.cancel(pending(it.id)) }
-        schedule(book.replace(all, profile, keeping))
+        schedule(book.replace(all, profile, keeping, age))
     }
 
     override fun empty() {

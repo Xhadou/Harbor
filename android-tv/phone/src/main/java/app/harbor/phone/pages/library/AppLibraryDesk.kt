@@ -3,16 +3,17 @@ package app.harbor.phone.pages.library
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import app.harbor.core.browse.AddonCollections
 import app.harbor.core.browse.BrowseOptions
 import app.harbor.core.browse.SagaFeed
 import app.harbor.core.browse.SagaView
 import app.harbor.core.browse.Sagas
 import app.harbor.core.browse.TmdbBrowse
+import app.harbor.core.home.ProfileTrackers
 import app.harbor.core.library.CalendarModel
 import app.harbor.core.library.CalendarOptions
 import app.harbor.core.library.CalendarSource
-import app.harbor.core.library.CollectionRows
 import app.harbor.core.library.CustomCalendar
 import app.harbor.core.library.KidsGate
 import app.harbor.core.library.LibraryAccount
@@ -21,7 +22,6 @@ import app.harbor.core.library.LibraryLine
 import app.harbor.core.library.LibraryMarks
 import app.harbor.core.library.LibraryModel
 import app.harbor.core.library.LibraryShare
-import app.harbor.core.library.MyCollections
 import app.harbor.core.library.ProfileLibrary
 import app.harbor.core.library.ReleaseCalendar
 import app.harbor.core.library.ReminderDesk
@@ -35,8 +35,10 @@ import app.harbor.phone.base.ProfileParts
 import app.harbor.phone.base.RemindersAhead
 import app.harbor.phone.base.SagaRef
 import app.harbor.phone.base.SettingsOpening
+import app.harbor.phone.base.episodesFor
 import app.harbor.phone.base.loginOf
 import app.harbor.phone.base.settingsNow
+import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.look.Says
 import app.harbor.phone.pages.search.Held
 import app.harbor.tv.Meta
@@ -46,6 +48,9 @@ import app.harbor.tv.TitleSources
 import app.harbor.tv.Tracker
 import app.harbor.tv.Video
 import app.harbor.tv.keptTitles
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -56,7 +61,8 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
     private val who = mine.profile.syncId
     private val store = PrefsStore(mine.all.context, "library")
 
-    private val gate = KidsGate(app.keyInUse("tmdbKey"), if (mine.profile.kid) Viewer.Kid(mine.profile.age ?: 10) else Viewer.Everyone)
+    private val viewer = Viewer.of(mine.profile)
+    private var gate = KidsGate(app.keyInUse("tmdbKey"), viewer)
     private fun tmdb() = TmdbBrowse(app.keyInUse("tmdbKey"), BrowseOptions.from(settings))
 
     private val account = object : LibraryAccount {
@@ -75,7 +81,7 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
     }
 
     private val titles = TitleLibrary(
-        account, app.settingsNow, mine.profile.kid,
+        account, { app.settingsNow }, mine.profile.kid,
         allowed = { id, type -> gate.allows(id, type) }, point = { app.watchedPoint(it) },
     )
     override val model = LibraryModel(mine.scope, titles)
@@ -90,18 +96,16 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
         get() = if (kid) setOf(LibraryLine.Part.watchlist, LibraryLine.Part.history) else LibraryLine.Part.entries.toSet()
     override val kid: Boolean get() = mine.profile.kid
     override val hasKey: Boolean get() = app.keyInUse("tmdbKey") != null
-    override val downloads: Int get() = 0
-
-    override val collections = MyCollections(store, who)
-    override val collectionRows = CollectionRows(store)
-    override var collectionsVersion by mutableIntStateOf(0)
+    override var downloads by mutableIntStateOf(0)
         private set
-    override fun collectionsChanged() { collectionsVersion++ }
+
+    override val collections get() = mine.browse.kept.collections
+    override val collectionRows get() = mine.browse.kept.rows
+    override val collectionsVersion: Int get() = mine.browse.kept.version
+    override fun collectionsChanged() = mine.browse.kept.changed()
 
     private val ahead = RemindersAhead(mine.scope, AlarmNotices(mine.all.context)) { episodes(it.type, it.id, it.name) }
-    private fun plan() {
-        ahead.plan(who, kid || mine.profile.lockedTabs.isNotEmpty(), reminders.state.value.all.values.toList())
-    }
+    private fun plan() = ahead.plan(who, viewer.kidAge, reminders.state.value.all.values.toList()).let {}
     override val reminders: ReminderDesk = ReminderDesk(
         mine.scope, ReminderStore(store),
         meta = { r -> Meta(id = r.id, type = r.type, name = r.name, videos = episodes(r.type, r.id, r.name).orEmpty()) },
@@ -109,25 +113,82 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
         changed = { plan() },
     )
 
-    private suspend fun episodes(type: String, id: String, name: String): List<Video>? =
-        runCatching { Stremio.meta(mine.all.addons, type, id, name)?.videos }.getOrNull()
+    /** A show's episodes, for a child only those of a show its age may see; null where they can't be had. */
+    private suspend fun episodes(type: String, id: String, name: String): List<Video>? = episodesFor(gate, id, type) {
+        try {
+            Stremio.meta(mine.all.addons, type, id, name).videos
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Whether this profile's age may see the title. */
+    suspend fun mayReach(id: String, type: String): Boolean = gate.allows(id, type)
 
     init {
         reminders.turn(who)
         mine.scope.launch { reminders.look() }
     }
 
-    override val calendar = CalendarModel(
-        mine.scope,
-        ReleaseCalendar(
-            CalendarOptions(app.keyInUse("tmdbKey"), BrowseOptions.from(app.settingsNow).region, BrowseOptions.from(app.settingsNow).language.ifEmpty { "en" }, BrowseOptions.from(app.settingsNow).hideAnime),
+    private fun releases(): ReleaseCalendar {
+        val o = BrowseOptions.from(app.settingsNow)
+        return ReleaseCalendar(
+            CalendarOptions(app.keyInUse("tmdbKey"), o.region, o.language.ifEmpty { "en" }, o.hideAnime),
             CustomCalendar.from(app.settingsNow),
             TrackerCalendar(session(Tracker.Trakt), session(Tracker.Simkl)),
-            allowed = { id, type -> !mine.profile.kid || gate.allows(id, type) },
-        ),
-        library = { titles.load() },
-        source = CalendarSource.from(app.settingsNow),
+            allowed = { id, type -> !kid || gate.allows(id, type) },
+        )
+    }
+
+    override val calendar = CalendarModel(mine.scope, releases(), library = { titles.load() }, source = CalendarSource.from(app.settingsNow))
+
+    /** Told of each change, after the Library's own pages have it. */
+    var follows: (Set<LibraryInputs.Change>) -> Unit = {}
+
+    private fun read() = LibraryInputs(
+        app.keyInUse("tmdbKey"), app.settingsNow, ProfileTrackers(app.trackers, who).let { t -> listOf(t.username(Tracker.Trakt), t.username(Tracker.Simkl)) },
+        mine.all.collection, listOf(app.saved, app.continueWatching, mine.browse.marked),
     )
+
+    private fun take(changes: Set<LibraryInputs.Change>, now: LibraryInputs) {
+        if (LibraryInputs.Change.rules in changes) gate = KidsGate(now.key, viewer)
+        if (LibraryInputs.Change.calendar in changes) calendar.chosen(releases())
+        if (LibraryInputs.Change.source in changes) calendar.pick(CalendarSource.from(now.settings))
+        if (LibraryInputs.Change.rules in changes || LibraryInputs.Change.addons in changes) plan()
+        follows(changes)
+    }
+
+    /** The titles are read once more a little later: a change shows here before the account has it. */
+    private suspend fun titlesChanged() {
+        for (wait in listOf(300L, 3_000L)) {
+            delay(wait)
+            model.reload()
+            calendar.libraryChanged()
+        }
+    }
+
+    // Last: its collector begins at once, and needs everything above.
+    init {
+        val downloading = PhoneDownloads.get(mine.all.context).center.all
+        mine.scope.launch { downloading.collect { all -> downloads = all.count { it.owner == who } } }
+        var was = read()
+        var reading: Job? = null
+        mine.scope.launch {
+            // Another's is on: nothing of that one is taken for this one.
+            snapshotFlow { if (app.active?.syncId == who) read() else null }.collect { now ->
+                if (now == null) return@collect
+                val changes = now.since(was)
+                was = now
+                take(changes, now)
+                if (LibraryInputs.Change.titles in changes || LibraryInputs.Change.rules in changes) {
+                    reading?.cancel()
+                    reading = launch { titlesChanged() }
+                }
+            }
+        }
+    }
 
     private fun session(t: Tracker) = if (mine.profile.kid) null else app.trackers.session(who, t)
 
