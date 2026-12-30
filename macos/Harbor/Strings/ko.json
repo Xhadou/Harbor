@@ -626,6 +626,7 @@
  "Automatic (Silero → Moonshine)": "자동(Silero → Moonshine)",
  "Automatic (audio track)": "자동(오디오 트랙)",
  "Automatic downloads enabled": "자동 다운로드 켜짐",
+ "Automatic downloads wait: the limit for downloads is reached.": "자동 다운로드 대기 중: 다운로드 한도에 도달했습니다.",
  "Automatic next-episode downloads turned off": "다음 에피소드 자동 다운로드를 껐습니다",
  "Automatic next-episode downloads turned on": "다음 에피소드 자동 다운로드를 켰습니다",
  "Automatic step-down": "자동 단계 낮춤",

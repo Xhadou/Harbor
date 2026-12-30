@@ -620,6 +620,7 @@
  "Automatic (Silero → Moonshine)": "Otomatik (Silero → Moonshine)",
  "Automatic (audio track)": "Otomatik (ses parçası)",
  "Automatic downloads enabled": "Otomatik indirmeler açık",
+ "Automatic downloads wait: the limit for downloads is reached.": "Otomatik indirmeler bekliyor: indirme sınırına ulaşıldı.",
  "Automatic next-episode downloads turned off": "Otomatik sonraki bölüm indirmeleri kapatıldı",
  "Automatic next-episode downloads turned on": "Otomatik sonraki bölüm indirmeleri açıldı",
  "Automatic step-down": "Otomatik hafifletme",

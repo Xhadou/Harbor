@@ -626,6 +626,7 @@
  "Automatic (Silero → Moonshine)": "自动 (Silero → Moonshine)",
  "Automatic (audio track)": "自动（音轨）",
  "Automatic downloads enabled": "已启用自动下载",
+ "Automatic downloads wait: the limit for downloads is reached.": "自动下载正在等待：已达到下载上限。",
  "Automatic next-episode downloads turned off": "已关闭自动下载下一集",
  "Automatic next-episode downloads turned on": "已开启自动下载下一集",
  "Automatic step-down": "自动降级",

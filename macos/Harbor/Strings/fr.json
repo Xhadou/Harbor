@@ -628,6 +628,7 @@
  "Automatic (Silero → Moonshine)": "Automatique (Silero → Moonshine)",
  "Automatic (audio track)": "Automatique (piste audio)",
  "Automatic downloads enabled": "Téléchargements automatiques activés",
+ "Automatic downloads wait: the limit for downloads is reached.": "Les téléchargements automatiques patientent : la limite de téléchargement est atteinte.",
  "Automatic next-episode downloads turned off": "Téléchargements automatiques de l’épisode suivant désactivés",
  "Automatic next-episode downloads turned on": "Téléchargements automatiques de l’épisode suivant activés",
  "Automatic step-down": "Réduction automatique",

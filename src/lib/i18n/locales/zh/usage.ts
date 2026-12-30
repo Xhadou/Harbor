@@ -41,6 +41,11 @@ const usage: Record<string, string> = {
   "Your mobile data limit is reached": "已达到移动数据上限",
   "Play anyway": "仍要播放",
   "Harbor picks smaller sources until next month.": "下个月之前，Harbor 会选择更小的片源。",
+  "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
+    "部分图片以及为其他屏幕转换的影片不会报告大小，因此未计入此处。",
+  "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
+    "播放缓存正在使用中。请停止播放，并等待种子下载完成。",
+  "Some of these were saved by other profiles.": "其中一些是由其他个人资料保存的。",
 };
 
 export default usage;
