@@ -110,8 +110,7 @@ internal suspend fun <T> withPasswordUpgrade(post: suspend (sendPassword: Boolea
 internal const val HARBOR_SERVICE = "https://harbor-service.foreverwillin1.workers.dev"
 
 /** Harbor's account server: the same sign-in and `profiles` roster the Mac app uses. */
-class HarborAccount(private val prefs: SharedPreferences) {
-    private val api = HARBOR_SERVICE
+class HarborAccount(private val prefs: SharedPreferences, private val api: String = HARBOR_SERVICE) {
     /**
      * The fork's own sync service (service/): the sections upstream's server won't store,
      * the same protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
@@ -151,17 +150,21 @@ class HarborAccount(private val prefs: SharedPreferences) {
     /** The account's id: the vault binds everything it seals to it. */
     val accountId: String? get() = prefs.getString("harborUserId", null)
 
-    /** Returns what the password unlocks the vault with; the password itself stays here. */
-    suspend fun signIn(username: String, password: String): ByteArray {
+    /**
+     * Signs in, up or anew at `path` with what the password proves, `more` beside it. The password itself
+     * is sent only for an account made before passwords stayed on the device, once, to move it over.
+     */
+    private suspend fun prove(path: String, username: String, password: String, more: Map<String, String> = emptyMap()): Pair<JsonObject, ByteArray> {
         val keys = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { passwordKeys(username, password) }
-        suspend fun post(sendPassword: Boolean): Pair<Int, String> {
+        val answer = withPasswordUpgrade { sendPassword ->
             val body = buildJsonObject {
+                more.forEach { (k, v) -> put(k, v) }
                 put("username", username)
                 put("authKey", keys.authKey)
                 if (sendPassword) put("password", password)
             }.toString()
-            return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                val req = Request.Builder().url("$api/identity/api/login")
+            val (code, text) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val req = Request.Builder().url("$api$path")
                     .header("User-Agent", "Mozilla/5.0 (Linux; Android 9) Harbor")
                     .post(body.toRequestBody("application/json".toMediaType())).build()
                 try {
@@ -170,17 +173,13 @@ class HarborAccount(private val prefs: SharedPreferences) {
                     throw networkFailure()
                 }
             }
+            keepSession(code, text, username)
         }
-        var (code, text) = post(false)
-        // An account made before passwords stayed on the device: sent once, to move it over.
-        if (code != 200 && apiFailure(code, text).code == "password_upgrade") {
-            val again = post(true)
-            code = again.first
-            text = again.second
-        }
-        keepSession(code, text, username)
-        return keys.wrapKey
+        return answer to keys.wrapKey
     }
+
+    /** Returns what the password unlocks the vault with; the password itself stays here. */
+    suspend fun signIn(username: String, password: String): ByteArray = prove("/identity/api/login", username, password).second
 
     /** The session a sign-in or sign-up answered with; returns the answer, or throws its failure. */
     private fun keepSession(code: Int, text: String, username: String): JsonObject {
@@ -207,20 +206,17 @@ class HarborAccount(private val prefs: SharedPreferences) {
      * sent what the password proves, never the password.
      */
     suspend fun register(username: String, password: String): Registered {
-        val keys = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { passwordKeys(username, password) }
-        val body = buildJsonObject { put("username", username); put("authKey", keys.authKey) }.toString()
-        val (code, text) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val req = Request.Builder().url("$api/identity/api/register")
-                .header("User-Agent", "Mozilla/5.0 (Linux; Android 9) Harbor")
-                .post(body.toRequestBody("application/json".toMediaType())).build()
-            try {
-                Net.client.newCall(req).execute().use { it.code to it.body!!.string() }
-            } catch (e: java.io.IOException) {
-                throw networkFailure()
-            }
-        }
-        val d = keepSession(code, text, username)
-        return Registered(keys.wrapKey, d["recoveryCode"]?.jsonPrimitive?.contentOrNull)
+        val (d, wrapKey) = prove("/identity/api/register", username, password)
+        return Registered(wrapKey, d["recoveryCode"]?.jsonPrimitive?.contentOrNull)
+    }
+
+    /**
+     * A new password for an account whose old one is forgotten, proved by the recovery key given at
+     * sign-up. Signs in here and out everywhere else; the key is used up and a new one comes back.
+     */
+    suspend fun recover(username: String, recoveryKey: String, password: String): Registered {
+        val (d, wrapKey) = prove("/identity/api/recover", username, password, mapOf("recoveryCode" to recoveryKey))
+        return Registered(wrapKey, d["recoveryCode"]?.jsonPrimitive?.contentOrNull)
     }
 
     /** Sends the account's first `vaultkeys` document; false when the account already has one. */

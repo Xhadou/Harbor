@@ -206,6 +206,53 @@ class Trackers(
         changed(profile)
     }
 
+    /** Whether `profile` takes `item` from the primary, as far as it is known; also while the role changes hands. */
+    fun borrows(profile: String, item: String): Boolean = choicesOf(profile)[item]?.v != "own"
+
+    /**
+     * A profile made here starts on sign-ins and keys of its own; a child on the household's keys. As
+     * the oldest possible choice, so one made on another device wins.
+     */
+    @Synchronized fun startFresh(profile: String, kid: Boolean) {
+        if (profile == primary()) return
+        val all = choices().toMutableMap()
+        val own = all[profile].orEmpty()
+        all[profile] = (signinItems + if (kid) emptyList() else keyFields).associateWith { SigninEntry(2, "own") } + own
+        writeMap(SOURCES, all)
+        changed(profile)
+    }
+
+    /**
+     * The role went from `old` to `next`. A connection is moved, never copied: a token renewed by one
+     * copy ends the other. What `next` had of its own it keeps, and so does `old`. `differ`: [KeyHandover]'s.
+     */
+    fun handOver(old: String, next: String, differ: Set<String>) {
+        synchronized(this) {
+            val all = signins().toMutableMap()
+            val chosen = choices().toMutableMap()
+            val t = System.currentTimeMillis()
+            val theirs = all[old].orEmpty().toMutableMap()
+            val given = all[next].orEmpty().toMutableMap()
+            val choice = chosen[old].orEmpty().toMutableMap()
+            for (item in signinItems) {
+                val borrowed = chosen[next]?.get(item)?.v != "own"
+                choice[item] = SigninEntry(t, if (borrowed) "primary" else "own")
+                if (!borrowed) continue
+                val v = theirs[item]?.v
+                if (v != null || given[item]?.v != null) given[item] = SigninEntry(t, v)
+                if (v != null) theirs[item] = SigninEntry(t, null)
+            }
+            for (f in keyFields) choice[f] = SigninEntry(t, if (f in differ) "own" else "primary")
+            all[old] = theirs
+            all[next] = given
+            chosen[old] = choice
+            writeMap(SIGNINS, all)
+            writeMap(SOURCES, chosen)
+        }
+        changed(old)
+        changed(next)
+    }
+
     /** Whose copy `profile` uses. */
     internal fun serving(profile: String, t: Tracker): String =
         if (source(profile, t.key) == "primary") primary() ?: profile else profile
@@ -235,7 +282,7 @@ class Trackers(
             return mine.any { (k, e) -> (only == null || k in only) && e.t > (theirs[k]?.t ?: -1) }
         }
         adoptEarlier()
-        val signinsNewer = one(SIGNINS, incoming, KEPT)
+        val signinsNewer = one(SIGNINS, incoming, signinItems.toSet())
         val choicesNewer = one(SOURCES, incomingChoices, null)
         return signinsNewer || choicesNewer
     }
@@ -616,8 +663,6 @@ class Trackers(
     companion object {
         private const val SIGNINS = "signins.v2"
         private const val SOURCES = "signinSources"
-        /** The sign-ins taken from a profile's vault; any other stays there as it is. */
-        private val KEPT = Tracker.entries.map { it.key }.toSet() + PublicMetaDb.KEY
         /** Today's first build kept one copy for the account (Trakt and Simkl only). */
         private const val ACCOUNT_WIDE = "signins"
         private const val TRAKT_API = "https://api.trakt.tv"

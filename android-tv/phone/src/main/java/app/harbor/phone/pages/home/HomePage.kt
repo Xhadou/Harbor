@@ -1,5 +1,10 @@
 package app.harbor.phone.pages.home
 
+import app.harbor.phone.look.UpdateCard
+import app.harbor.phone.look.Theme
+import app.harbor.phone.base.LocalApp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
@@ -62,6 +67,7 @@ fun HomePage() {
 private fun OwnHome() {
     val desk = LocalBrowseDesk.current
     val way = LocalWay.current
+    val phone = LocalApp.current
     val model = desk.home
     val none = remember { MutableStateFlow(HomeModel.State()) }
     val state by (model?.state ?: none).collectAsState()
@@ -84,9 +90,14 @@ private fun OwnHome() {
         delay(300)
         model?.state?.first { !it.loading }
     }) {
+        // Under the big picture where there is one, at the top where there is none.
+        if (!art && phone?.app?.update != null) item("update") { UpdateCard(phone.app) }
         items(parts, { it.id }) { part ->
             when (part) {
-                HomePart.Hero -> HeroPager(state.content.hero, height, trailers = true)
+                HomePart.Hero -> Column {
+                    HeroPager(state.content.hero, height, trailers = true)
+                    phone?.let { UpdateCard(it.app, Modifier.padding(top = Theme.rows)) }
+                }
                 HomePart.Again -> {
                     val title = tr("Continue Watching")
                     Shelf(title, going, { it.source }, more = if (going.size > 3) ({ way.open(Page.Grid(ListPage.Home("continue-titles", title))) }) else null) { _, p ->
