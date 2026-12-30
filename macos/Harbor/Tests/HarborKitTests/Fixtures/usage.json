@@ -1,0 +1,38 @@
+{
+  "today": "2026-12-30",
+  "since": "2025-12-01",
+  "profile": "p1",
+  "adds": [
+    { "day": "2025-12-05", "network": "wifi", "kind": "film", "title": "tt1", "profile": "p1", "quality": "1080p", "received": 1000, "sent": 0, "seconds": 0, "name": "Film A" },
+    { "day": "2025-12-06", "network": "wifi", "kind": "film", "title": "tt1", "profile": "p1", "quality": "1080p", "received": 500, "sent": 0, "seconds": 0, "name": "Film A" },
+    { "day": "2025-12-30", "network": "wifi", "kind": "other", "received": 7, "sent": 0, "seconds": 0 },
+    { "day": "2026-12-01", "network": "mobile", "kind": "film", "title": "tt2", "profile": "p1", "quality": "2160p", "received": 9000, "sent": 100, "seconds": 600, "name": "Show B" },
+    { "day": "2026-12-30", "network": "wifi", "kind": "film", "title": "tt2", "profile": "p1", "quality": "1080p", "received": 3000, "sent": 0, "seconds": 600, "name": "Show B" },
+    { "day": "2026-12-30", "network": "wifi", "kind": "film", "title": "tt2", "profile": "p1", "quality": "1080p", "received": 3000, "sent": 0, "seconds": 0, "name": "Show B" },
+    { "day": "2026-12-30", "network": "wifi", "kind": "download", "title": "tt3", "profile": "p1", "received": 12100, "sent": 0, "seconds": 0, "name": "Film C" },
+    { "day": "2026-12-30", "network": "wifi", "kind": "film", "title": "tt4", "profile": "p2", "received": 50000, "sent": 0, "seconds": 0, "name": "Not p1's" },
+    { "day": "2026-12-30", "network": "mobile", "kind": "trailer", "received": 40, "sent": 0, "seconds": 0 },
+    { "day": "2026-12-30", "network": "mobile", "kind": "other", "received": 0, "sent": 0, "seconds": 0 }
+  ],
+  "foldedDays": ["2025-12", "2025-12-30", "2026-12-01", "2026-12-30", "2026-12-30", "2026-12-30", "2026-12-30"],
+  "sums": {
+    "today": { "received": 68140, "sent": 0, "wifi": 68100, "mobile": 40, "kinds": { "film": 56000, "download": 12100, "trailer": 40 } },
+    "month": { "received": 77140, "sent": 100, "wifi": 68100, "mobile": 9140, "kinds": { "film": 65100, "download": 12100, "trailer": 40 } },
+    "all": { "received": 78647, "sent": 100, "wifi": 69607, "mobile": 9140, "kinds": { "film": 66600, "download": 12100, "trailer": 40, "other": 7 } }
+  },
+  "titles": {
+    "today": [["tt3", null, 12100, null], ["tt2", "1080p", 6000, 36000]],
+    "all": [["tt2", "2160p", 15100, 45000], ["tt3", null, 12100, null], ["tt1", "1080p", 1500, null]]
+  },
+  "limits": [[null, 5, "off"], [0, 5, "off"], [10, 7999999999, "fine"], [10, 8000000000, "near"], [10, 9999999999, "near"], [10, 10000000000, "over"]],
+  "saved": [
+    { "id": "a", "title": "tt1", "name": "Film A", "bytes": 31, "savedBy": "p1", "watchedAt": 1000 },
+    { "id": "b", "title": "tt2", "name": "Show B", "bytes": 20, "savedBy": "p1", "watchedAt": 86400000 },
+    { "id": "c", "title": "tt2", "name": "Show B", "bytes": 21, "savedBy": "p1" },
+    { "id": "d", "title": "tt3", "name": "Film C", "bytes": 5, "savedBy": "p2", "watchedAt": 1000 },
+    { "id": "e", "title": "tt4", "name": "Film D", "bytes": 5, "watchedAt": 1000 }
+  ],
+  "savedTitles": [["tt2", 41, 2, 1], ["tt1", 31, 1, 1], ["tt3", 5, 1, 1], ["tt4", 5, 1, 1]],
+  "due": [["never", 999999999999, [], []], ["now", 86400000, [], ["a", "b"]], ["now", 86400000, ["a"], ["b"]], ["day", 86401000, [], ["a"]], ["week", 604801000, [], ["a"]], ["week", 604800999, [], []]],
+  "fits": [[5, 5, null, true], [1000000000, 9000000000, 10, true], [1000000001, 9000000000, 10, false]]
+}
