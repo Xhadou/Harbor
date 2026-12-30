@@ -2,7 +2,9 @@ package app.harbor.core.browse
 
 import app.harbor.core.base.Words
 import app.harbor.tv.Meta
+import app.harbor.tv.Parser
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,6 +52,44 @@ class RowNamesTest {
                 assertTrue("$l: $now", "Xx" in now && '{' !in now && now != name)
             }
             assertTrue(l, RowNames.shown("Korean Films").let { it != "Korean Films" && '{' !in it })
+        }
+    }
+
+    /** Every heading a genre's page can have, films or shows, is said in every language. */
+    @Test fun aGenresPageHasNoEnglishHeading() {
+        val fetch = Fetch { _, _, _ -> Answer(404, "") }
+        val browsing = Browsing.of(null, null, fetch = fetch)
+        val tmdb = TmdbBrowse("k", sleep = {}, fetch = fetch)
+        fun rows(f: TitleFilter, kind: String) = filterRows(f, kind, tmdb, topics = browsing::topicRows)
+        val pages = Genres.movie.flatMap { g -> val f = TitleFilter.Genre(g.id, g.name); rows(f, "movie") + rows(f, "tv") } +
+            Genres.tv.flatMap { rows(TitleFilter.Genre(it.id, it.name), "tv") } +
+            rows(TitleFilter.Studio(1, "A"), "movie") + rows(TitleFilter.Network(1, "A"), "tv") + rows(TitleFilter.Runtime(90), "movie") +
+            rows(TitleFilter.Year(1999), "movie") + rows(TitleFilter.Country("JP", "Japan"), "movie")
+        // "Popular" is Spanish too, and "True Crime" is what German calls it.
+        val titles = pages.map { it.title }.distinct() - setOf("Popular", "True Crime")
+        assertTrue("${titles.size}", titles.size > 300)
+        val english = Regex("\\b(Trending|Recent|Highest|Before|Pre|Best|Hidden|Rated|Currently|From|The)\\b")
+        for (l in Words.languages.map { it.code }.filter { it != "en" }) {
+            speak(l)
+            for (t in titles) {
+                val now = RowNames.shown(t)
+                assertTrue("$l: $t is $now", now != t && '{' !in now && !english.containsMatchIn(now))
+            }
+        }
+        speak("de")
+        assertEquals("Aus den 90ern: Komödie", RowNames.shown("90s Comedy"))
+        assertEquals("Vor 1950: Komödie", RowNames.shown("Pre-1950 Comedy"))
+        assertEquals("Japan: Komödie", RowNames.shown("Japanese Comedy"))
+        assertEquals("the kinds of films TMDB names differently", "Aus den 50ern: Science-Fiction", RowNames.shown("Best of the 50s Science Fiction"))
+        assertEquals("a heading that is in the table stays whole", Words.current.text("Music Documentaries"), RowNames.shown("Music Documentaries"))
+    }
+
+    /** What the people a genre is known for did: a word may stay as it is, but none is missing. */
+    @Test fun whatPeopleDidIsInTheTables() {
+        val told = GenreBook.people.values.flatten().map { GenrePerson.parse(it).what } + "Spotlight"
+        for (l in Words.languages.map { it.code }.filter { it != "en" }) {
+            val table = Parser.parseToJsonElement(File("../../macos/Harbor/Strings/$l.json").readText()).jsonObject
+            assertEquals(l, emptyList<String>(), told.filter { it !in table })
         }
     }
 

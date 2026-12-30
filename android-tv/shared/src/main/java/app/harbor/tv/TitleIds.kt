@@ -1,5 +1,7 @@
 package app.harbor.tv
 
+import app.harbor.core.titles.aired
+
 /*
  * One title goes by several ids: a row may open it by its TMDB id while the library keeps it by
  * its IMDb one. These find it by any of them, so a title left part-way resumes from wherever it
@@ -41,9 +43,17 @@ fun holdsPlaceIn(item: LibItem, title: String, videoId: String): Boolean {
     return at != null && at == episodeNumbers(videoId)
 }
 
+/** The same for an episode of a list: a place kept under the show's own number is in an anime entry's episode that aired there. */
+fun holdsPlaceIn(item: LibItem, title: String, v: Video): Boolean {
+    if (holdsPlaceIn(item, title, v.id)) return true
+    val aired = v.aired ?: return false
+    if (sharesNumbers(title) || !sharesNumbers(item._id)) return false
+    return seasonEpisode(item._id, item.state?.video_id) == aired.season to aired.episode
+}
+
 /** The episode an item's saved place is in, of a show's list. */
 internal fun episodeOf(item: LibItem, videos: List<Video>): Video? =
-    videos.firstOrNull { it.id == item.state?.video_id } ?: videos.firstOrNull { holdsPlaceIn(item, it.id, it.id) }
+    videos.firstOrNull { it.id == item.state?.video_id } ?: videos.firstOrNull { holdsPlaceIn(item, it.id, it) }
 
 /** Season and episode off the end of a video id, whichever id of the title it starts with. */
 private fun episodeNumbers(videoId: String): Pair<Int, Int>? {

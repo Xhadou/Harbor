@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import app.harbor.core.titles.aired
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonElement
@@ -25,8 +26,19 @@ data class SkipPlace(
             val at = aired ?: numbers
             return SkipPlace(tt, tmdb, at?.first, at?.second)
         }
+
+        /** For what plays, by its title's details. [playId]: what it is kept under. Nobody knows an addon's own title. */
+        fun of(m: Meta, playId: String, videoId: String): SkipPlace? {
+            if (!playId.startsWith("tt") && !playId.startsWith("tmdb:") && !animeId(playId)) return null
+            if (m.type == "movie") return of(playId, null, null, m.imdb_id)
+            val v = m.videos.firstOrNull { it.id == videoId }
+            return of(playId, v?.let { it.season to it.episode } ?: seasonEpisode(playId, videoId), v?.aired?.let { it.season to it.episode }, m.imdb_id)
+        }
     }
 }
+
+/** How IMDb and Kitsu know what plays, as far as it is certain. [whole] false: what was looked up wasn't all found, and may be later. */
+data class SkipKnown(val place: SkipPlace? = null, val entry: SkipEntry? = null, val whole: Boolean = true)
 
 /** An episode of an anime as Kitsu counts it, which leads to AniSkip. */
 data class SkipEntry(val kitsu: Long, val episode: Int) {

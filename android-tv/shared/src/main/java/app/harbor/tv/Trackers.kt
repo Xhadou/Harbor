@@ -4,6 +4,8 @@ import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import app.harbor.core.titles.SeasonEpisode
+import app.harbor.core.titles.aired
 import app.harbor.shared.BuildConfig
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -152,7 +154,7 @@ data class AnimeEntry(val scheme: String, val id: Long, val episode: Int? = null
 
 /**
  * What's watched, as the trackers name it: a film, or an episode of a show, by IMDb or TMDB id. An anime
- * counted by its entry has that instead, which only Simkl knows.
+ * counted by its entry has that too: Trakt only knows it by where it aired, Simkl by the entry.
  */
 @Serializable
 data class ScrobbleTarget(
@@ -187,12 +189,17 @@ data class ScrobbleTarget(
             return ScrobbleTarget(imdb, tmdb, movie = false, season = season, episode = episode)
         }
 
-        /** [of], with an anime counted by its entry named by that. `imdb`: how IMDb knows the title. */
-        fun named(type: String, id: String, videoId: String, imdb: String? = null): ScrobbleTarget? {
+        /**
+         * [of], with an anime counted by its entry named by that. `imdb` and `aired`: how IMDb knows the title, and
+         * where the episode aired there.
+         */
+        fun named(type: String, id: String, videoId: String, imdb: String? = null, aired: SeasonEpisode? = null): ScrobbleTarget? {
             val film = type == "movie"
             val entry = AnimeEntry.of(videoId) ?: if (film) AnimeEntry.of(id) else null
             if (entry != null && (film || entry.episode != null)) {
-                return ScrobbleTarget(null, null, film, anime = if (film) entry.copy(episode = null) else entry)
+                if (film) return ScrobbleTarget(null, null, movie = true, anime = entry.copy(episode = null))
+                val show = listOf(id, videoId, imdb).firstOrNull { it?.startsWith("tt") == true }?.substringBefore(':')
+                return ScrobbleTarget(show.takeIf { aired != null }, null, movie = false, aired?.season, aired?.episode, entry)
             }
             return of(type, id.takeUnless { AnimeEntry.of(it) != null } ?: imdb ?: id, videoId)?.let { if (it.imdb == null && imdb?.startsWith("tt") == true) it.copy(imdb = imdb) else it }
         }
@@ -201,8 +208,8 @@ data class ScrobbleTarget(
         fun marked(m: Meta, episodes: List<Pair<Int, Int>>): List<ScrobbleTarget> =
             if (episodes.isEmpty()) listOfNotNull(named(m.type, m.id, m.id, m.imdb_id))
             else episodes.mapNotNull { (s, e) ->
-                val video = m.videos.firstOrNull { it.season == s && it.episode == e }?.id ?: "${m.id}:$s:$e"
-                named("series", if (AnimeEntry.of(m.id) != null) m.id else m.imdb_id ?: m.id, video, m.imdb_id)
+                val video = m.videos.firstOrNull { it.season == s && it.episode == e }
+                named("series", if (AnimeEntry.of(m.id) != null) m.id else m.imdb_id ?: m.id, video?.id ?: "${m.id}:$s:$e", m.imdb_id, video?.aired)
             }
 
         /** The body for `/sync/history`: every film and episode, the episodes under their show and season. */

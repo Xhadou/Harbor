@@ -160,4 +160,41 @@ class EpisodesModelTest {
         list.search("s")
         assertEquals(list.ids().distinct(), list.ids())
     }
+
+    /** The show's second season as an anime addon lists it, and an episode it doesn't say the place of. */
+    private val entry = Meta(
+        id = "kitsu:7", imdb_id = "tt1", type = "series", name = "Entry",
+        videos = (1..3).map { Video(id = "kitsu:7:$it", season = 1, episode = it, imdbSeason = if (it < 3) 2 else null, imdbEpisode = if (it < 3) it else null) },
+    )
+
+    @Test fun `an anime addon's entry has TheTVDB's seasons, and only those it is of`() = runTest {
+        listed = entry
+        val t = title()
+        val list = EpisodesModel(backgroundScope, t, desk, choices = Choices(TvdbOrder.Kind.aired)).also { it.open() }
+        runCurrent()
+        assertEquals(listOf(2, TvdbOrder.REST), list.groups().map { (it.key as EpisodeGroup.Key.Ordered).number })
+        assertEquals("Extras", list.groups()[1].name)
+        assertEquals("an episode keeps its own id, by which sources are asked for", listOf("kitsu:7:1", "kitsu:7:2"), list.ids())
+        assertEquals(listOf("Name 13", "Name 14"), list.items().map { it.video.label })
+
+        list.mark(list.items()[1].video, true)
+        runCurrent()
+        assertEquals("and its own number, by which it is marked", listOf(listOf(1 to 2)), written)
+        list.pick(EpisodeGroup.Key.Ordered(TvdbOrder.REST))
+        assertEquals(listOf("kitsu:7:3"), list.ids())
+        list.pick(EpisodeGroup.Key.Ordered(2))
+        assertEquals("the addon's own season stays", 1, t.state.value.season)
+
+        list.choose(TvdbOrder.Kind.dvd)
+        runCurrent()
+        assertEquals(listOf("kitsu:7:2", "kitsu:7:1"), list.ids())
+    }
+
+    @Test fun `an entry whose addon doesn't say where it aired keeps the addon's list`() = runTest {
+        listed = entry.copy(videos = entry.videos.map { it.copy(imdbSeason = null, imdbEpisode = null) })
+        val list = EpisodesModel(backgroundScope, title(), desk, choices = Choices(TvdbOrder.Kind.aired)).also { it.open() }
+        runCurrent()
+        assertNull(list.state.value.order)
+        assertEquals(listOf("kitsu:7:1", "kitsu:7:2", "kitsu:7:3"), list.ids())
+    }
 }

@@ -1,6 +1,7 @@
 package app.harbor.core.debrid
 
 import app.harbor.core.streams.DebridSlug
+import app.harbor.tv.addonUrl
 import java.text.Collator
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -45,7 +46,7 @@ data class ServiceHealth(val addon: String, val services: List<Service>) {
             val catalogs = if (addon.catalogs.isEmpty()) listOf(StatusAddon.Catalog("other", "debridstatus_catalog")) else addon.catalogs.filter { it.browsable }
             val found = mutableListOf<Found>()
             for (c in catalogs) {
-                val body = http.getObject("${addon.base}/catalog/${c.type.queryEncoded}/${c.id.queryEncoded}.json") ?: continue
+                val body = http.getObject(addonUrl(addon.base, "catalog/${c.type.queryEncoded}/${c.id.queryEncoded}.json")) ?: continue
                 for (m in body["metas"].list.orEmpty()) {
                     val id = m["id"].text
                     if (!id.isNullOrEmpty() && found.none { it.id == id }) found += Found(id, m["name"].text?.trim(), c.type)
@@ -54,7 +55,7 @@ data class ServiceHealth(val addon: String, val services: List<Service>) {
             val services = coroutineScope {
                 found.map { m ->
                     async {
-                        http.getObject("${addon.base}/stream/${m.type.queryEncoded}/${m.id.queryEncoded}.json")?.get("streams")[0]?.let {
+                        http.getObject(addonUrl(addon.base, "stream/${m.type.queryEncoded}/${m.id.queryEncoded}.json"))?.get("streams")[0]?.let {
                             parse(it, m.id).copy(name = m.name?.ifEmpty { null } ?: m.id.replace(prefix, ""), slug = slugOf(m.id))
                         }
                     }
@@ -64,7 +65,7 @@ data class ServiceHealth(val addon: String, val services: List<Service>) {
                 // Some say it as sources of any title at all.
                 for (path in listOf("movie/tt0111161", "series/tt0944947")) {
                     var any = false
-                    for (stream in http.getObject("${addon.base}/stream/$path.json")?.get("streams").list.orEmpty()) {
+                    for (stream in http.getObject(addonUrl(addon.base, "stream/$path.json"))?.get("streams").list.orEmpty()) {
                         val slug = named(textOf(stream))
                         if (slug == null || services.any { it.slug == slug }) continue
                         services += parse(stream, "ds:${slug.name}").copy(name = slug.serviceName, slug = slug)

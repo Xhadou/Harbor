@@ -3318,20 +3318,21 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun partWay(m: Meta): LibItem? = libraryItem(m.type, m.id, m.imdb_id)?.takeIf { it.inProgress(watchedPoint(it._id)) }
 
     /** The saved place in the video about to play, by any id its title goes by; 0 without one, or when that is past the chosen point. */
-    fun placeIn(p: Screen.Play): Long {
-        val m = metaFor(p.id)
+    fun placeIn(p: Screen.Play, m: Meta? = metaFor(p.id)): Long {
         val known = listOfNotNull(p.id, m?.id, m?.imdb_id).distinct()
         val own = ownPlace(p.type, known)
         val there = trackerPlace(p.type, known)
-        val item = listOfNotNull(own, there).firstOrNull { goesOn(it) && holdsPlaceIn(it, p.id, p.videoId) } ?: own ?: there ?: return 0L
+        val item = listOfNotNull(own, there).firstOrNull { goesOn(it) && holdsPlace(it, p, m) } ?: own ?: there ?: return 0L
         if (pastPoint(item.state, watchedPoint(item._id))) return 0L
-        return item.state?.timeOffset?.takeIf { it > 0 && holdsPlaceIn(item, p.id, p.videoId) } ?: 0L
+        return item.state?.timeOffset?.takeIf { it > 0 && holdsPlace(item, p, m) } ?: 0L
     }
 
+    private fun holdsPlace(item: LibItem, p: Screen.Play, m: Meta?): Boolean =
+        m?.videos?.firstOrNull { it.id == p.videoId }?.let { holdsPlaceIn(item, p.id, it) } ?: holdsPlaceIn(item, p.id, p.videoId)
+
     /** The tracker's place in the video about to play, where it told only a share of it; playback begun there is put right by [GuessedStart]. */
-    fun guessedPlace(p: Screen.Play): GuessedPlace? {
-        val m = metaFor(p.id)
-        val item = trackerPlace(p.type, listOfNotNull(p.id, m?.id, m?.imdb_id).distinct())?.takeIf { goesOn(it) && holdsPlaceIn(it, p.id, p.videoId) }
+    fun guessedPlace(p: Screen.Play, m: Meta? = metaFor(p.id)): GuessedPlace? {
+        val item = trackerPlace(p.type, listOfNotNull(p.id, m?.id, m?.imdb_id).distinct())?.takeIf { goesOn(it) && holdsPlace(it, p, m) }
         return item?.let(GuessedPlace::of)
     }
 

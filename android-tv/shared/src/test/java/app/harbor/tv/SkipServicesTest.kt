@@ -29,6 +29,19 @@ class SkipServicesTest {
         assertNull(SkipEntry.of("mal:1:3"))
     }
 
+    @Test fun whatPlaysIsAskedForByItsTitlesDetails() {
+        fun entry(id: String, imdb: String?, vararg v: Video) = Meta(id = id, type = "series", imdb_id = imdb, videos = v.toList())
+        val placed = Video(id = "kitsu:9:3", season = 1, episode = 3, imdbSeason = 2, imdbEpisode = 5)
+        val there = SkipPlace("tt1", season = 2, episode = 5)
+        assertEquals(there, SkipPlace.of(entry("kitsu:9", "tt1", placed), "kitsu:9", "kitsu:9:3"))
+        assertEquals(there, SkipPlace.of(entry("tt1", null, placed), "tt1", "kitsu:9:3"))
+        assertNull("the addon doesn't say", SkipPlace.of(entry("kitsu:9", "tt1", placed.copy(imdbSeason = null)), "kitsu:9", "kitsu:9:3"))
+        // Without details an IMDb id says it by itself.
+        assertEquals(there, SkipPlace.of(entry("tt1", null), "tt1", "tt1:2:5"))
+        assertNull("an addon's own title", SkipPlace.of(entry("own:1", "tt1", placed), "own:1", "kitsu:9:3"))
+        assertEquals(SkipPlace("tt1"), SkipPlace.of(Meta(id = "kitsu:9", type = "movie", imdb_id = "tt1"), "kitsu:9", "kitsu:9"))
+    }
+
     @Test fun aniSkipIsAskedAgainForAnotherLength() = runTest {
         val sent = mutableListOf<String>()
         val services = SkipServices({ url, _ ->

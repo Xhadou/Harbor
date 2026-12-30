@@ -21,6 +21,7 @@ import app.harbor.core.picker.PickDebrid
 import app.harbor.core.picker.PlayableHere
 import app.harbor.core.picker.PlayedSource
 import app.harbor.core.picker.SeasonEpisode
+import app.harbor.core.picker.SkipFinder
 import app.harbor.core.picker.SourceHistory
 import app.harbor.core.picker.SourceQuestion
 import app.harbor.core.picker.SourceShelf
@@ -34,6 +35,7 @@ import app.harbor.core.streams.ParsedStream
 import app.harbor.core.streams.ScoredStream
 import app.harbor.core.streams.SourceSort
 import app.harbor.core.streams.StreamEpisode
+import app.harbor.core.titles.aired
 import app.harbor.phone.base.AutoPick
 import app.harbor.phone.base.SourcesRequest
 import app.harbor.phone.base.Way
@@ -104,6 +106,7 @@ class SourceCenter(
     val dead = DeadSources(store)
     val history = SourceHistory(store)
     private val anime = AnimeSourceNames(http, store, folder)
+    val skipFinder = SkipFinder(anime)
 
     /** The last titles whose pages were read, the oldest first. */
     private val titles = LinkedHashMap<String, Meta>()
@@ -153,7 +156,8 @@ class SourceCenter(
         if (r.title.isFilm) return null
         val v = r.episode ?: m?.videos?.firstOrNull { it.id == r.videoId }
         val (season, episode) = v?.let { it.season to it.episode } ?: seasonEpisode(r.title.id, r.videoId) ?: return null
-        return StreamEpisode(season, episode, kitsuStreamId = r.videoId.takeIf(kitsu::matches), videoId = r.videoId)
+        val aired = v?.aired
+        return StreamEpisode(season, episode, imdbSeason = aired?.season, imdbEpisode = aired?.episode, kitsuStreamId = r.videoId.takeIf(kitsu::matches), videoId = r.videoId)
     }
 
     private fun facts(b: SourceBrief, m: Meta?): AskedFacts {

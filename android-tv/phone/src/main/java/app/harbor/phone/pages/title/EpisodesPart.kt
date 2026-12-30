@@ -55,6 +55,7 @@ import app.harbor.core.titles.TitleModel
 import app.harbor.core.titles.TitleState
 import app.harbor.core.titles.TvdbOrder
 import app.harbor.core.titles.episodeStill
+import app.harbor.core.titles.place
 import app.harbor.core.titles.releasedEpisodes
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
@@ -88,12 +89,14 @@ import app.harbor.phone.look.press
 import app.harbor.phone.look.semibold
 import app.harbor.phone.look.sinks
 import app.harbor.tv.Video
+import app.harbor.tv.holdsPlaceIn
 import app.harbor.tv.landingIn
 
 /** How much of this episode was watched, where it was begun. */
 internal fun part(state: TitleState, v: Video): Double? {
-    val s = state.place?.state ?: return null
-    if (s.video_id != v.id || s.duration <= 0 || s.timeOffset <= 0 || v.key in state.watched) return null
+    val place = state.place?.takeIf { holdsPlaceIn(it, state.meta.id, v) } ?: return null
+    val s = place.state ?: return null
+    if (s.duration <= 0 || s.timeOffset <= 0 || v.key in state.watched) return null
     return (s.timeOffset.toDouble() / s.duration).coerceIn(0.0, 1.0)
 }
 
@@ -248,7 +251,7 @@ private fun SeasonMenu(state: TitleState, list: EpisodesModel, own: EpisodesStat
 private fun next(items: List<EpisodeItem>, state: TitleState) = items.firstOrNull { it.video.key !in state.watched }?.video?.id
 
 @Composable
-private fun Strip(state: TitleState, group: Any, items: List<EpisodeItem>, open: (Video) -> Unit, deeds: (Video) -> List<MenuItem>, need: (season: Int) -> Unit) {
+private fun Strip(state: TitleState, group: Any, items: List<EpisodeItem>, open: (Video) -> Unit, deeds: (Video) -> List<MenuItem>, need: (Video) -> Unit) {
     val desk = LocalTitles.current
     val width = CardSize.wide(LocalPageWidth.current)
     val at = remember(group, state.arrived) {
@@ -263,7 +266,7 @@ private fun Strip(state: TitleState, group: Any, items: List<EpisodeItem>, open:
         items(items, { it.video.id }) { e ->
             val facts = facts(state, e, e.video.id == next, desk)
             // Another order has episodes of several seasons beside each other.
-            LaunchedEffect(e.video.season) { need(e.video.season) }
+            LaunchedEffect(e.video.place?.season) { need(e.video) }
             Column(Modifier.width(width), Arrangement.spacedBy(8.dp)) {
                 val source = remember { MutableInteractionSource() }
                 Still(facts, width, Modifier.sinks(source).semantics { contentDescription = facts.name; stateDescription = facts.line }

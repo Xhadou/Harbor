@@ -32,7 +32,6 @@ import app.harbor.core.titles.EpisodesModel
 import app.harbor.core.titles.FactLink
 import app.harbor.core.titles.HiddenEpisodes
 import app.harbor.core.titles.ReviewsModel
-import app.harbor.core.titles.SeasonEpisode
 import app.harbor.core.titles.Send
 import app.harbor.core.titles.TitleAward
 import app.harbor.core.titles.TitleBook
@@ -52,6 +51,7 @@ import app.harbor.core.titles.WikidataAwards
 import app.harbor.core.titles.animeDetails
 import app.harbor.core.titles.animeIds
 import app.harbor.core.titles.netSend
+import app.harbor.core.titles.place
 import app.harbor.core.titles.releasedEpisodes
 import app.harbor.core.titles.trackedIds
 import app.harbor.core.titles.simklRating
@@ -351,20 +351,22 @@ class AppTitleDesk(
 
     override suspend fun episodePage(title: Meta, video: Video): EpisodeExtra? {
         if (kid) return null
+        // An anime's whose addon doesn't say where it aired is no other episode's either.
+        val at = video.place ?: return EpisodeExtra(null, null, emptyList(), emptyList())
         val b = books
-        val score = b.episodes.scores(imdb(title), video.season, app.keyInUse("omdbKey"))[video.key]
-        val page = b.titles.number(title)?.let { b.episodes.page(it.second, SeasonEpisode(video.season, video.episode)) }
+        val score = b.episodes.scores(imdb(title), at.season, app.keyInUse("omdbKey"))["${at.season}:${at.episode}"]
+        val page = b.titles.number(title)?.let { b.episodes.page(it.second, at) }
         return mine { EpisodeExtra(page?.note, score, page?.people.orEmpty(), page?.stills.orEmpty()) }
     }
 
     private fun talk(m: Meta, episode: Video?): TraktComments? {
         val send = trakt ?: return null
         // Trakt files an anime's entries differently.
-        if (kid || knownAnime(m)) return null
+        if (kid || knownAnime(m) || episode != null && episode.place == null) return null
         val number = m.id.takeIf { it.startsWith("tmdb:") }?.substringAfterLast(':')?.toIntOrNull()
         if (imdb(m) == null && number == null) return null
         val ids = TrackedIds(imdb = imdb(m), tmdb = number, isMovie = m.type == "movie", isAnime = false)
-        return TraktComments(send, ids, episode?.let { SeasonEpisode(it.season, it.episode) }, app.trackers.session(profile.syncId, Tracker.Trakt)?.username)
+        return TraktComments(send, ids, episode?.place, app.trackers.session(profile.syncId, Tracker.Trakt)?.username)
     }
 
     /** The numbers a title goes by at the trackers. TMDB is asked first whether it is an anime. */
@@ -389,7 +391,7 @@ class AppTitleDesk(
 
     override fun reviews(scope: CoroutineScope, title: Meta, video: Video): ReviewsModel? {
         val show = imdb(title)?.takeUnless { kid } ?: return null
-        val all = EpisodeReviews(show, SeasonEpisode(video.season, video.episode), talk(title, video), send = web.send)
+        val all = EpisodeReviews(show, video.place ?: return null, talk(title, video), send = web.send)
         return if (all.usable) ReviewsModel(within(scope), all) else null
     }
 
