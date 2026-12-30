@@ -14,7 +14,8 @@ enum SettingsCatalog {
         sources, metadata,
         one("trackers", trKey("Trackers"), "arrow.triangle.2.circlepath", says: { $0.trackersConnected }, [SettingsSection(rows: trackerTabs.map { lead("trackers.\($0.id)", $0.label) })]),
         playback, subtitles, subtitleSources, subtitleLook, languages, home, homeRows, homeServices, homeContinue, titles, scores,
-        one("storage", trKey("Downloads and storage"), "arrow.down.circle", [places("storage", [trKey("Downloads"), trKey("Use mobile data"), trKey("App data cache"), trKey("Poster thumbnails")])]),
+        one("storage", trKey("Storage"), "internaldrive", [places("storage", [trKey("Downloads"), trKey("Delete what I've watched"), trKey("Delete by itself after watching"), trKey("Limit for all downloads"), trKey("Use mobile data"), trKey("Pictures"), trKey("Lists and pages")])]),
+        one("usage", trKey("Data usage"), "chart.pie", [places("usage", [trKey("Mobile data limit"), trKey("Mobile data"), trKey("Wi-Fi")])]),
         advanced,
         one("about", trKey("About"), "info.circle", [places("about", [trKey("Version"), trKey("Terms of Use"), trKey("Privacy Policy"), trKey("Acknowledgements")])]),
     ] + trackerTabs.map { SettingsPage(id: "trackers.\($0.id)", label: $0.label, symbol: "", tabs: [$0]) }
@@ -30,6 +31,10 @@ enum SettingsCatalog {
     /// A page drawn by a view of its own: only what search finds there.
     private static func places(_ id: String, _ words: [String]) -> SettingsSection {
         SettingsSection(rows: words.enumerated().map { SettingsRow(id: "\(id)#\($0)", label: $1) })
+    }
+
+    static func place(_ page: String, _ label: String) -> String {
+        Self.page(page)?.tabs.flatMap(\.sections).flatMap(\.rows).first { $0.label == label }?.id ?? "\(page)#\(label)"
     }
 
     /// The way to another page.
@@ -410,7 +415,7 @@ enum SettingsCatalog {
     }
 
     static func hits(_ m: AppModel) -> [Hit] {
-        pages.filter { Stop.page($0.id).refused(m) == nil }.flatMap { p in p.tabs.filter { $0.shown(m) }.flatMap(\.sections).filter { $0.shown(m) }.flatMap(\.rows).filter { $0.shown(m) }.map { Hit(page: p, row: $0) } }
+        pages.filter { Stop.page($0.id).refused(m) == nil && !Stop.page($0.id).hidden(m) }.flatMap { p in p.tabs.filter { $0.shown(m) }.flatMap(\.sections).filter { $0.shown(m) }.flatMap(\.rows).filter { $0.shown(m) }.map { Hit(page: p, row: $0) } }
     }
 
     /// By their names and the words the Mac has for them, in the picked language and in English.
@@ -456,6 +461,8 @@ enum Stop: Hashable {
     case key(String), guide(String)
     case addon(JSON.Object), listed(DirectoryAddon), addonOrder, directory
     case bring(String), heir, credits, licence(String)
+    /// Every download by title, one title's, and every title that cost data.
+    case savedAll, saved(String), usedMost(UsageBook.Period)
 
     /// Why the profile may not see it, in the released app's words: the addons it watches from are the primary's, their
     /// addresses with them.
@@ -463,6 +470,14 @@ enum Stop: Hashable {
         switch self {
         case .page("addons"), .addon, .listed, .addonOrder, .directory: m.addonsRefused
         default: nil
+        }
+    }
+
+    /// Not there at all: a child is neither told what takes room nor what was fetched.
+    @MainActor func hidden(_ m: AppModel) -> Bool {
+        switch self {
+        case .page("storage"), .page("usage"), .savedAll, .saved, .usedMost: !m.extras.usage.mayBeSeen
+        default: false
         }
     }
 }

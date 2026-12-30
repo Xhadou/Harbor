@@ -53,7 +53,8 @@ private struct RootPage: View {
         Section { page("harbor"); if app.seesStremio || app.active?.shareWith != nil { page("stremio") } }
         Section { page("addons"); page("sources"); page("metadata"); page("trackers") }
         Section { page("playback"); page("subtitles"); page("languages"); page("home"); page("titles") }
-        Section { page("storage"); page("advanced"); page("about") }
+        if app.extras.usage.mayBeSeen { Section { page("storage"); page("usage") } }
+        Section { page("advanced"); page("about") }
     }
 
     @ViewBuilder private func page(_ id: String) -> some View {
@@ -96,7 +97,7 @@ struct StopPage: View {
     let stop: Stop
     @Environment(AppModel.self) private var app
 
-    var body: some View { if let why = stop.refused(app) { RestrictedPage(title: tr("Addons"), text: why) } else { page } }
+    var body: some View { if let why = stop.refused(app) { RestrictedPage(title: tr("Addons"), text: why) } else if !stop.hidden(app) { page } }
 
     @ViewBuilder private var page: some View {
         switch stop {
@@ -106,6 +107,10 @@ struct StopPage: View {
         case .page("addons"): AddonsPage()
         case .page("trackers"): TrackersPage()
         case .page("storage"): StoragePage()
+        case .page("usage"): UsagePage()
+        case .savedAll: SavedPage()
+        case .saved(let id): SavedTitlePage(id: id)
+        case .usedMost(let period): UsedMostPage(period: period)
         case .page("about"): AboutHarbor()
         case .page("home.rows"): HomeRowsPage()
         case .page(let id): if let p = SettingsCatalog.page(id) { CatalogPage(page: p) }
