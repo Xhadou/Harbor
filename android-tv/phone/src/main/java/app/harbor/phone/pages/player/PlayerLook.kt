@@ -39,6 +39,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.harbor.phone.look.Text
@@ -110,14 +111,18 @@ internal class BarsFoot {
     var low by mutableFloatStateOf(0f)
     /** How wide the skip button in the row is; 0 without one. */
     var skip by mutableIntStateOf(0)
-    /** Where the film's name and its marks end, towards the buttons. */
+    /** Where the film's name and its marks end; the player runs from left to right in every language. */
     var name by mutableFloatStateOf(0f)
 
-    /** The room between the name and the buttons, which is free down to the timeline; none where it is narrow. */
-    fun between(gap: Float, wide: Int, mirrored: Boolean): Between? {
-        val left = (if (mirrored) tools.right + skip else name) + gap
-        val right = (if (mirrored) name else tools.left - skip) - gap
-        return if (right - left < wide * 0.3f) null else Between(left.roundToInt(), (wide - right).roundToInt(), low)
+    /**
+     * Room for the words on a screen that lies on its side, clear of the buttons in its middle: between the name and the
+     * buttons, down to the timeline. Where the skip button or a long name leaves too little, over the buttons beside the name.
+     */
+    fun between(gap: Float, screen: IntSize): Between? {
+        val wide = screen.width
+        if (wide <= screen.height) return null
+        fun room(a: Float, b: Float, share: Float, under: Float) = if (b - a < wide * share) null else Between(a.roundToInt(), (wide - b).roundToInt(), under)
+        return room(name + gap, tools.left - skip - gap, 0.3f, low) ?: room(name + gap, tools.right, 0.45f, low + tools.height)
     }
 }
 

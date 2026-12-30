@@ -147,18 +147,18 @@ internal class FilmScreen(context: Context, private val film: FilmModel) : Frame
 }
 
 /**
- * [covered]: how many pixels at the foot are under the controls. [between]: the room among them, for a screen that wide,
+ * [covered]: how many pixels at the foot are under the controls. [between]: the room among them, for a screen of that size,
  * where the words are clear of the buttons in the middle too; without it they stand over all of them.
  */
 @OptIn(UnstableApi::class)
 @Composable
-internal fun FilmView(film: FilmModel, covered: Float, between: (Int) -> Between?, modifier: Modifier = Modifier, moved: (Rect) -> Unit) {
+internal fun FilmView(film: FilmModel, covered: Float, between: (IntSize) -> Between?, modifier: Modifier = Modifier, moved: (Rect) -> Unit) {
     val context = LocalContext.current
     val view = remember(film) { FilmScreen(context, film).also { it.moved = moved } }
     DisposableEffect(film) { onDispose { view.leave() } }
     val look = film.settings.look
     var place by remember { mutableStateOf(IntSize.Zero) }
-    val beside = between(place.width).takeIf { look.liftsAboveControls }
+    val beside = between(place).takeIf { look.liftsAboveControls }
     val raise by animateFloatAsState(look.raise(if (place.height > 0) (beside?.under ?: covered) / place.height else 0f), move(QUICK), label = "raise")
     // A film that is prepared anew has another renderer for its styled subtitles.
     val tracks = film.picker?.tracks

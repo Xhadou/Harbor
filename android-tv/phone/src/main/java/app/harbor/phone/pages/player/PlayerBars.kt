@@ -161,9 +161,8 @@ private fun NowPlaying(film: FilmModel, foot: BarsFoot, modifier: Modifier) {
     var from by remember { mutableFloatStateOf(0f) }
     var line by remember { mutableIntStateOf(0) }
     var under by remember { mutableIntStateOf(0) }
-    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
-    LaunchedEffect(from, line, under, mirrored) { foot.name = maxOf(line, under).let { if (mirrored) from - it else from + it } }
-    Column(modifier.onGloballyPositioned { from = it.positionInRoot().x + if (mirrored) it.size.width else 0 }, Arrangement.spacedBy(if (logo == null) 3.dp else 8.dp)) {
+    LaunchedEffect(from, line, under) { foot.name = from + maxOf(line, under) }
+    Column(modifier.onGloballyPositioned { from = it.positionInRoot().x }, Arrangement.spacedBy(if (logo == null) 3.dp else 8.dp)) {
         r.episode?.let { Text(numbered(it) + " · " + it.label, Modifier.onSizeChanged { s -> line = s.width }, style = words(15, FontWeight.Medium), color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         Layout({
             AnimatedContent(logo, transitionSpec = { fadeIn(quick) togetherWith fadeOut(quick) }, contentAlignment = Alignment.BottomStart, label = "name") { l ->
@@ -333,7 +332,7 @@ internal fun BoxScope.Pills(film: FilmModel, edges: Edges, bars: Boolean, foot: 
     // Beside the buttons while the controls are up: over them the words of the film stand.
     val room = LocalDensity.current
     val left by animateDpAsState(if (bars) with(room) { foot.tools.width.toDp() } + 12.dp else 0.dp, move(QUICK), label = "left")
-    val up by animateDpAsState(if (bars) with(room) { (foot.height - foot.tools.height).toDp() } else 30.dp, move(QUICK), label = "up")
+    val up by animateDpAsState(if (bars) with(room) { foot.low.toDp() } else 30.dp, move(QUICK), label = "up")
     val skips = free && film.upNextLeft == null && (film.undo != null || film.activeSkip != null)
     if (!skips) LaunchedEffect(Unit) { foot.skip = 0 }
     val aside = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1 else -1

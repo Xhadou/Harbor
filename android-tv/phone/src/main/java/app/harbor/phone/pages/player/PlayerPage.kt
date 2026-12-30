@@ -196,8 +196,7 @@ private fun Room(film: FilmModel, slots: PlayerSlots, edges: Edges, small: () ->
         val card = if (film.upNextLeft != null) with(room) { (if (bars) 228.dp else 128.dp).toPx() } else 0f
         val covered = maxOf(if (bars) foot.height else 0f, card)
         val gap = with(room) { 14.dp.toPx() }
-        val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
-        FilmView(film, covered, { if (bars && card == 0f) foot.between(gap, it, mirrored) else null }, Modifier.fillMaxSize().graphicsLayer { val d = down.value / one; val s = 1 - d / 1_400f; scaleX = s; scaleY = s; translationY = down.value * 0.55f }, moved)
+        FilmView(film, covered, { if (bars && card == 0f) foot.between(gap, it) else null }, Modifier.fillMaxSize().graphicsLayer { val d = down.value / one; val s = 1 - d / 1_400f; scaleX = s; scaleY = s; translationY = down.value * 0.55f }, moved)
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = black() }.background(Color.Black))
         if (film.inWindow) return@Box
         film.desk?.let { SecondLanguage(film, it, bars, with(room) { covered.toDp() }) }
