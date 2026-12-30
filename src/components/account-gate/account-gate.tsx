@@ -123,7 +123,7 @@ export function AccountGate({ onReady, children }: { onReady?: () => void; child
       {phase !== "open" && (
         <SignInPage
           state={lifting ? "leaving" : atLaunch ? "shown" : "arriving"}
-          settling={arrived}
+          settling={arrived && signedIn}
           resting={restarting || ownerChange()?.to === null}
           onEnter={enter}
         />
