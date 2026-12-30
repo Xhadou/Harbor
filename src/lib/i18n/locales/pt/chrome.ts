@@ -36,7 +36,6 @@ const chrome: Record<string, string> = {
   "profile.editThis": "Editar este perfil",
   "profile.new": "Novo perfil",
   "profile.signOut": "Sair do Stremio",
-  "profile.signIn": "Entrar no Stremio",
   "profile.switch": "Alternar perfil",
   "profile.primary": "Principal",
   "profile.signedIn": "Conectado ao Stremio",

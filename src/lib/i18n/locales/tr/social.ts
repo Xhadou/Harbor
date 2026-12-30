@@ -93,10 +93,6 @@ const social: Record<string, string> = {
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
     "AniList listelerinizi Anime sayfasında şeritler hâlinde gösterin, bölümleri bitirdikçe izleme ilerlemenizi senkronize edin ve AniList avatarınızı Harbor profil fotoğrafınız olarak kullanın. anilist.co adresinde ücretsizdir.",
   "Sign in to": "Oturum açılacak hizmet",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "Burada izlediklerinizi görmek için Stremio'da oturum açın veya Trakt'ı bağlayın.",
-  "Sign in to filter by your library": "Kütüphanenize göre filtrelemek için oturum açın",
-  "Sign in to see your library calendar": "Kütüphane takviminizi görmek için oturum açın",
   "Simkl error (HTTP {status})": "Simkl hatası (HTTP {status})",
   "Simkl lists no new shows or anime premiering this month. Try a different month.":
     "Simkl'da bu ay prömiyer yapacak yeni dizi veya anime yok. Başka bir ay deneyin.",

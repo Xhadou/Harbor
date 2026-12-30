@@ -1,20 +1,20 @@
 import { Check, Loader2 } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { AddonLogo } from "@/components/addon-logo";
+import { SourceOffers, useSourceOffers } from "@/components/source-offers";
 import { installFromUrl } from "@/lib/addon-store";
 import type { Addon } from "@/lib/addons";
 import { useT } from "@/lib/i18n";
 import { declaresStream } from "@/lib/streams/addon-priority";
 
 /**
- * What a streaming source is, the ones already there, and a way to add one.
+ * What a streaming source is, the ones already there, and the ways to add one.
  * Setup shows it as a step; the first Play without a source shows it as a
  * dialog, so both say the same thing.
  */
 export function StreamSourceSetup({
   titleId,
   sources,
-  signedIn,
   playing,
   onBrowse,
   dialog = false,
@@ -23,7 +23,6 @@ export function StreamSourceSetup({
   titleId: string;
   /** Enabled addons that find streams; null while they are still being read. */
   sources: Addon[] | null;
-  signedIn: boolean;
   /** The title Play was pressed on, when that is what brought this up. */
   playing?: string;
   onBrowse: () => void;
@@ -35,21 +34,23 @@ export function StreamSourceSetup({
   const t = useT();
   const fieldId = useId();
   const [link, setLink] = useState("");
-  const [busy, setBusy] = useState(false);
+  /** The address being added: the field's, or one of the offers'. */
+  const [adding, setAdding] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const found = sources !== null && sources.length > 0;
+  const offers = useSourceOffers(sources !== null && !found);
+  const busy = adding !== null;
+  const typed = link.trim();
   const large = dialog ? "" : "mac-btn-lg";
 
-  const add = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const value = link.trim();
-    if (!value || busy) return;
-    setBusy(true);
+  const add = async (address: string) => {
+    if (!address || busy) return;
+    setAdding(address);
     setError(null);
     setNote(null);
     try {
-      const { addon } = await installFromUrl(value);
+      const { addon } = await installFromUrl(address);
       window.dispatchEvent(
         new CustomEvent("harbor:addons-changed", {
           detail: { id: addon.manifest.id, installed: true },
@@ -66,7 +67,7 @@ export function StreamSourceSetup({
     } catch (err) {
       setError(err instanceof Error ? err.message : t("Install failed."));
     } finally {
-      setBusy(false);
+      setAdding(null);
     }
   };
 
@@ -112,9 +113,19 @@ export function StreamSourceSetup({
           ))}
         </ul>
       ) : (
-        <form onSubmit={add} className="flex flex-col gap-2.5">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void add(typed);
+          }}
+          className="flex flex-col gap-2.5"
+        >
+          {/* It closes over the form's gap while it is empty. */}
+          <div className="-mb-2.5">
+            <SourceOffers offers={offers} adding={adding} onAdd={(url) => void add(url)} />
+          </div>
           <label htmlFor={fieldId} className="mac-label">
-            {t("Addon link")}
+            {offers.length > 0 ? t("Or paste an addon's link") : t("Addon link")}
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -131,20 +142,16 @@ export function StreamSourceSetup({
             />
             <button
               type="submit"
-              disabled={busy || !link.trim()}
+              disabled={busy || !typed}
               className={`mac-btn ${large} mac-btn-main flex shrink-0`}
             >
-              {busy ? t("Adding…") : t("Add")}
+              {busy && adding === typed ? t("Adding…") : t("Add")}
             </button>
           </div>
           {error && <p className="mac-type-small text-danger">{error}</p>}
           {note && <p className="mac-type-small text-ink-muted">{note}</p>}
           <p className="mac-type-small text-ink-subtle">
-            {signedIn
-              ? t(
-                  "Your Stremio account has no streaming source yet. Paste the link from an addon's page; a stremio:// link works too.",
-                )
-              : t("Paste the link from an addon's page; a stremio:// link works too.")}
+            {t("Paste the link from an addon's page; a stremio:// link works too.")}
           </p>
         </form>
       )}
@@ -163,6 +170,11 @@ export function StreamSourceSetup({
           )}
           {footer}
         </div>
+      )}
+      {!dialog && (
+        <p className="mac-type-small text-ink-subtle">
+          {t("Coming from Stremio? Bring your library and addons in from Settings.")}
+        </p>
       )}
     </div>
   );

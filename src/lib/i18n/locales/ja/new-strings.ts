@@ -578,8 +578,6 @@ const newStrings: Record<string, string> = {
     "バッファまたはダウンロード済みの先読み量を、薄い塗りで表示します。ストリームが完全にキャッシュされると（緑のドット）、自動的に非表示になります。",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "サイドバーのアイコンは、ホバーすると短いアニメーションを再生します。オフにすると、静止した通常のアイコンのままになります。",
-  "Sign in to sync your library, add-ons and watch history with Stremio.":
-    "サインインして、ライブラリ、アドオン、視聴履歴をStremioと同期します。",
   "Sign in with Full mode to use this catalog.":
     "このカタログを使うには、フルモードでサインインしてください。",
   "Sign out of Stremio": "Stremioからサインアウト",
@@ -1430,8 +1428,6 @@ const newStrings: Record<string, string> = {
   "Anime4K and shaders": "Anime4Kとシェーダー",
   "Unknown quality": "画質不明",
   "Signed in as {name}.": "{name}としてサインイン中です。",
-  "Not signed in. You can sign in from Settings.":
-    "サインインしていません。設定からサインインできます。",
   "No streaming source yet. Harbor will ask for one the first time you press Play.":
     "ストリーミングソースがまだありません。初めて再生を押したときに、Harborが確認します。",
   "One streaming source is ready.": "ストリーミングソースが1つ準備できています。",

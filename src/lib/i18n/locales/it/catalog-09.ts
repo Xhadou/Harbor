@@ -372,8 +372,8 @@ const catalog09: Record<string, string> = {
   "Up next from {name}": "A seguire da {name}",
   "Up next in {s}s": "A seguire tra {s} s",
   "Up {n} spots this week": "Sale di {n} posizioni questa settimana",
-  "Up {n} spots this week#few": "Sale di {n} posizioni questa settimana#few",
-  "Up {n} spots this week#one": "Sale di {n} posizione questa settimana#one",
+  "Up {n} spots this week#few": "Sale di {n} posizioni questa settimana",
+  "Up {n} spots this week#one": "Sale di {n} posizione questa settimana",
   "Up {n} this week": "Sale di {n} questa settimana",
   Upcoming: "In arrivo",
   "Upcoming Anime": "Anime in arrivo",
@@ -524,8 +524,8 @@ const catalog09: Record<string, string> = {
   "View Series": "Visualizza Serie",
   "View all": "Visualizza tutto",
   "View all {n} winners": "Visualizza tutti i {n} vincitori",
-  "View all {n} winners#few": "Visualizza tutti i {n} vincitori#few",
-  "View all {n} winners#one": "Visualizza il vincitore {n}#one",
+  "View all {n} winners#few": "Visualizza tutti i {n} vincitori",
+  "View all {n} winners#one": "Visualizza il vincitore {n}",
   "View badges": "Visualizza i badge",
   "View collection page": "Visualizza la pagina della raccolta",
   "View details": "Visualizza i dettagli",
@@ -946,11 +946,11 @@ const catalog09: Record<string, string> = {
   "You've hidden every catalog that matched.": "Hai nascosto tutti i cataloghi corrispondenti.",
   "You've hidden the one catalog that matched.": "Hai nascosto l'unico catalogo corrispondente.",
   "You've reached the end · {count} titles": "Hai raggiunto la fine · {count} titoli",
-  "You've reached the end · {count} titles#few": "Hai raggiunto la fine · {count} titoli#few",
-  "You've reached the end · {count} titles#one": "Hai raggiunto la fine · {count} titolo#one",
+  "You've reached the end · {count} titles#few": "Hai raggiunto la fine · {count} titoli",
+  "You've reached the end · {count} titles#one": "Hai raggiunto la fine · {count} titolo",
   "You've reached the end · {n} addons": "Hai raggiunto la fine · {n} Add-on",
-  "You've reached the end · {n} addons#few": "Hai raggiunto la fine · {n} Add-on#few",
-  "You've reached the end · {n} addons#one": "Hai raggiunto la fine · {n} Add-on#one",
+  "You've reached the end · {n} addons#few": "Hai raggiunto la fine · {n} Add-on",
+  "You've reached the end · {n} addons#one": "Hai raggiunto la fine · {n} Add-on",
   "You've sailed these waters dry.": "Hai esplorato ogni angolo di queste acque.",
   YouTube: "YouTube",
   "YouTube, SoundCloud or Spotify link": "Link YouTube, SoundCloud o Spotify",
@@ -959,8 +959,6 @@ const catalog09: Record<string, string> = {
   "Your AniList: {name}": "Il tuo AniList: {name}",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Continua a guardare, la tua Lista e i tuoi Add-on, su questa TV.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "Continua a guardare, la tua Lista e i tuoi Add-on.",
   "Your Discovery Queue": "La tua coda Scoperte",
   "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
     "Il tuo HTML e CSS vengono visualizzati in un frame in modalità sandbox, completamente isolato dal resto di Harbor. Scrivili come una piccola pagina autonoma. Il carattere e lo sfondo della pagina si impostano separatamente con i controlli qui sopra e si applicano all'intero profilo.",
@@ -982,11 +980,6 @@ const catalog09: Record<string, string> = {
   "Your Streaming": "Il tuo streaming",
   "Your Stremio account": "Il tuo account Stremio",
   "Your Stremio library": "La tua libreria Stremio",
-  "Your Stremio library + addons sync in untouched.":
-    "La tua libreria Stremio e i tuoi Add-on vengono sincronizzati senza modifiche.",
-  "Your Stremio password": "La tua password di Stremio",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "Il tuo accesso a Stremio. Da qui vengono sincronizzati libreria, avanzamento di visione e Add-on.",
   "Your TV": "La tua TV",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "La TV non è riuscita a usarlo. Potrebbe averlo rifiutato.",

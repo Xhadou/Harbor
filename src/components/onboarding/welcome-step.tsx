@@ -23,16 +23,16 @@ export function WelcomeStep() {
           </span>
         </div>
         <p className="text-[15.5px] leading-relaxed text-ink-muted">
-          {t(
-            "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.",
-          )}
+          {t("Two minutes to set up; most of it optional. You stay in control of every key.")}
         </p>
       </div>
       <div className="grid grid-cols-3 gap-3 pt-2">
         <Bullet title={t("Current")}>
           {t("Trending, in theaters, what's on every streamer.")}
         </Bullet>
-        <Bullet title={t("Yours")}>{t("Your Stremio library + addons sync in untouched.")}</Bullet>
+        <Bullet title={t("Yours")}>
+          {t("Your themes, lists, and profile follow you to any device.")}
+        </Bullet>
         <Bullet title={t("Quiet")}>
           {t("No ads, no tracking. Your data stays on your device unless you turn on sync.")}
         </Bullet>

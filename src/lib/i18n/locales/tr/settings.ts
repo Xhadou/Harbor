@@ -961,8 +961,6 @@ const settings: Record<string, string> = {
   "Harbor account": "Harbor hesabı",
   "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
     "Harbor stremio:// kurulum bağlantılarını yakalar, böylece yapılandırma ve kurulum akışı uygulama içinde kalır.",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "Harbor, stremio:// yükleme bağlantılarını yakalayarak yapılandırma ve yükleme sürecini uygulama içinde tutar. Her yükleme Stremio hesabınızla da eşzamanlanır; böylece resmî uygulama, kitaplığınızın ana merkezi olmaya devam eder.",
   "Harbor checks a few times a day while it's open and lets you know here.":
     "Harbor açıkken günde birkaç kez kontrol eder ve sizi burada bilgilendirir.",
   "Harbor checks automatically every few hours.":

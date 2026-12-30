@@ -166,7 +166,7 @@ private fun ColumnScope.Found(catalog: SettingsCatalog, app: AppModel, query: St
 /** The page a stop stands for. */
 @Composable
 private fun StopPage(catalog: SettingsCatalog, app: AppModel, stop: Stop) {
-    if (stop is Stop.Page && stop.id in refused(app)) return RestrictedPage(app, tr("Addons"), tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile."))
+    if (stop is Stop.Page && stop.id in refused(app)) return RestrictedPage(app, tr("Addons"), tr("Addons and their install links are restricted to the primary profile."))
     when (stop) {
         is Stop.Page -> when (stop.id) {
             "profiles" -> ProfilesPage()

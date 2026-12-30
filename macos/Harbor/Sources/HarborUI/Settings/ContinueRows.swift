@@ -16,7 +16,7 @@ extension SettingsCatalog {
         toggle("animeOnlyInAnimeRoom", trKey("Keep anime in the Anime room only"),
                trKey("Hides anime from the Home Continue Watching row. It still appears in the Anime tab's own Continue Watching.")),
         toggle("cwPerProfile", trKey("Keep Continue Watching private to each profile"),
-               trKey("Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.")),
+               trKey("Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this account.")),
     ])
 
     private static let alone: @MainActor (AppModel) -> Bool = { $0.flag("cwPerProfile") }

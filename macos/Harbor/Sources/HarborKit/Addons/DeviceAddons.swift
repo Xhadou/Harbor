@@ -1,7 +1,8 @@
 import Foundation
 
-/// Addons that are on this Mac alone: installed while the Stremio account couldn't be written. They are used
-/// after the account's own, and go over to it when asked (addon-store.ts, move-to-account.ts).
+/// Addons that are on this Mac alone: installed while the account they belong in couldn't be written. They are
+/// used after the account's own. A Stremio account gets them when asked (addon-store.ts, move-to-account.ts),
+/// Harbor's own as soon as it can be written.
 public enum DeviceAddons {
     /// Their addresses can hold keys, so they lie with the secrets.
     static func key(_ profile: String) -> String { "addonsHere.\(profile)" }
@@ -31,6 +32,18 @@ public enum DeviceAddons {
     public static func outside(_ account: [JSON.Object], _ here: [JSON.Object]) -> [JSON.Object] {
         let there = Set(account.compactMap(AddonManager.urlOf))
         return here.filter { AddonManager.urlOf($0).map { !there.contains($0) } ?? false }
+    }
+
+    /// Puts those kept here at the end of the Harbor account's own, once it can be written. Only what is
+    /// there afterwards is taken off this Mac.
+    public static func handOver(to shelf: AddonShelf, _ secrets: Store, _ profile: String) async {
+        let here = list(secrets, profile)
+        guard !shelf.stremio, !here.isEmpty, let before = try? await shelf.read() else { return }
+        let next = here.reduce(before) { AddonManager.add($0, $1) ?? $0 }
+        if next != before { guard (try? await shelf.write(before: before, next: next)) != nil else { return } }
+        guard let after = try? await shelf.read() else { return }
+        // Read again: one may have been installed meanwhile.
+        set(outside(after, list(secrets, profile)), secrets, profile)
     }
 
     /// The addon with what it says of itself: a picture written into the address would fill the store.

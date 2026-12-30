@@ -10,8 +10,9 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 
 /**
- * Addons that are on this device alone: installed while the Stremio account couldn't be written. They are used
- * after the account's own, and go over to it when asked (addon-store.ts, move-to-account.ts).
+ * Addons that are on this device alone: installed while the account couldn't be written. They are used after the
+ * account's own. To Stremio they go over when asked (addon-store.ts, move-to-account.ts), to Harbor by themselves
+ * ([AddonDesk.settle]).
  */
 object DeviceAddons {
     /** Their addresses can hold keys, so they lie with the secrets. */

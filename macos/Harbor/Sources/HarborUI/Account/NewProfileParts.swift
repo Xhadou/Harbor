@@ -206,7 +206,7 @@ private struct Choices<Value: Hashable>: View {
     }
 }
 
-/// On the primary's Stremio account, or on one of its own, with a copy of the primary's things to start from.
+/// With the primary's addons, or with its own and a copy of the primary's things to start from.
 struct ShareChoice: View {
     let model: AppModel
     let form: ProfileForm
@@ -214,9 +214,9 @@ struct ShareChoice: View {
     var body: some View {
         let name = model.primary?.name ?? ""
         VStack(alignment: .leading, spacing: 8) {
-            GateLabel(text: tr("Stremio account"))
-            option(true, "link", tr("Share with {name}", ["name": name]), tr("Use the primary profile's Stremio library, watchlist, and addons."))
-            option(false, "person", tr("Use a separate Stremio account"), tr("Sign in from the sidebar after saving. Library and addons stay separate."))
+            GateLabel(text: tr("Addons"))
+            option(true, "link", tr("Share with {name}", ["name": name]), tr("The same addons as the primary profile, and its Stremio account if it has one."))
+            option(false, "person", tr("Use its own addons"), tr("This profile's addons are set up by themselves."))
             if !form.draft.shares {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(tr("Start with data from {name}", ["name": name])).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)

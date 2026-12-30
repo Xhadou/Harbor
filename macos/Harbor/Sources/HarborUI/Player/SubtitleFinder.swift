@@ -143,8 +143,8 @@ final class SubtitleFinder {
     func titles(_ q: TitleQuery) async -> [TitleRef] {
         guard let app, q.canSearch else { return [] }
         let id = "top/search=" + (q.title.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
-        async let films = (try? await app.client.catalog(Stremio.cinemeta, type: "movie", id: id)) ?? []
-        async let shows = (try? await app.client.catalog(Stremio.cinemeta, type: "series", id: id)) ?? []
+        async let films = (try? await app.client.titles("movie", id)) ?? []
+        async let shows = (try? await app.client.titles("series", id)) ?? []
         let b = await shows, a = await films
         var seen = Set<String>()
         let all = (b.prefix(12) + a.prefix(12)).map(TitleRef.init).filter { $0.id.hasPrefix("tt") && seen.insert($0.id).inserted }

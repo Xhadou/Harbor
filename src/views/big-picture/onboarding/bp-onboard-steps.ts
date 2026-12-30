@@ -4,7 +4,6 @@ export type BpOnboardStepId =
   | "language"
   | "phone"
   | "tmdb"
-  | "stremio"
   | "harbor"
   | "layout"
   | "streaming"
@@ -34,7 +33,7 @@ export type BpOnboardStep = {
 };
 
 // Order is the product. Language first because it reframes every later screen.
-// The phone offer sits second so the three screens that need typing are
+// The phone offer sits second so the two screens that need typing are
 // adjacent and the user picks the phone up once. Splash and welcome are gone:
 // they wrote nothing, and Big Picture already owns its front door in BpIntro.
 export const BP_ONBOARD_STEPS: readonly BpOnboardStep[] = [
@@ -50,7 +49,7 @@ export const BP_ONBOARD_STEPS: readonly BpOnboardStep[] = [
     id: "phone",
     eyebrow: "Your phone",
     headline: "Finish setup on your phone",
-    body: "The next three screens need typing. Scan this and your phone does it for you.",
+    body: "The next two screens need typing. Scan this and your phone does it for you.",
     // One button, and it changes meaning when the phone lands. Parking the ring
     // on a decline is how the first OK press used to leave the one feature the
     // flow exists for.
@@ -67,15 +66,6 @@ export const BP_ONBOARD_STEPS: readonly BpOnboardStep[] = [
     focus: "decision",
     primary: "Continue",
     skip: "Use Cinemeta instead",
-  },
-  {
-    id: "stremio",
-    eyebrow: "Your library",
-    headline: "Bring in your library",
-    body: "Your Continue Watching, your watchlist and your addons.",
-    focus: "decision",
-    primary: "Continue",
-    skip: "Not now",
   },
   {
     id: "harbor",

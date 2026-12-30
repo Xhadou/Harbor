@@ -1,5 +1,10 @@
 package app.harbor.phone.pages.sources
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -36,24 +43,35 @@ import app.harbor.core.base.tr
 import app.harbor.core.debrid.DebridDesk
 import app.harbor.core.picker.SourcePick
 import app.harbor.core.picker.StreamChoices
+import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.SettingsOpening
 import app.harbor.phone.base.Way
 import app.harbor.phone.look.GlassButton
+import app.harbor.phone.look.Line
 import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.MainButton
+import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Nothing
+import app.harbor.phone.look.OverPage
 import app.harbor.phone.look.Text
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.WordButton
+import app.harbor.phone.look.bigText
 import app.harbor.phone.look.bold
+import app.harbor.phone.look.here
 import app.harbor.phone.look.semibold
+import app.harbor.phone.pages.settings.AddonMark
+import app.harbor.phone.pages.settings.Setup
+import app.harbor.phone.pages.settings.SetupPage
 import app.harbor.phone.sources.LocalSources
 import app.harbor.phone.sources.PickerWords
 import app.harbor.phone.sources.SourceCenter
 import app.harbor.phone.sources.SourceFinder
 import app.harbor.phone.sources.isFilm
+import app.harbor.tv.AddonManager
+import app.harbor.tv.DirectoryAddon
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -141,7 +159,7 @@ private fun daysOut(finder: SourceFinder): Double? {
     return (Instant.now().toEpochMilli() - day.toEpochMilli()) / 86_400_000.0
 }
 
-/** The first Play with nowhere to look: it asks for an addon and then carries on. */
+/** The first Play with nowhere to look: it offers addons that find sources, and then carries on. */
 @Composable
 internal fun AddSource(finder: SourceFinder) {
     val center = LocalSources.current ?: return
@@ -150,32 +168,49 @@ internal fun AddSource(finder: SourceFinder) {
     var link by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
+    val parts = LocalApp.current
+    var offers by remember { mutableStateOf(emptyList<DirectoryAddon>()) }
+    /** The address of the one of them being added. */
+    var adding by remember { mutableStateOf<String?>(null) }
+    var setup by remember { mutableStateOf<Setup?>(null) }
+    LaunchedEffect(center) { offers = center.host.offers() }
 
-    fun add() {
-        if (busy || link.isBlank()) return
-        busy = true; note = null
+    fun add(address: String, offered: Boolean) {
+        if (busy || address.isBlank()) return
+        busy = true; note = null; adding = address.takeIf { offered }
         scope.launch {
             try {
-                val (added, words) = center.host.addSource(link)
-                if (added) link = ""
+                val (added, words) = center.host.addSource(address)
+                if (added && !offered) link = ""
                 note = words
-            } finally { busy = false }
+            } finally { busy = false; adding = null }
         }
     }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(horizontal = Theme.inset).padding(top = 8.dp), Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(tr("Add a streaming source"), Modifier.semantics { heading() }, style = Type.title3.bold)
-            Text(
-                "${tr("Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.")} ${tr("You need one to play {title}.", "title" to finder.request.title.name)}",
-                color = Theme.inkMuted, style = Type.subheadline,
-            )
+            Text(tr("Harbor has no streaming source to ask yet. Add one to play this."), color = Theme.inkMuted, style = Type.subheadline)
         }
+        // They come in over the rest, which is there from the start and works without them.
+        val spec = Motion.quick.here<Float>()
+        AnimatedVisibility(offers.isNotEmpty(), enter = fadeIn(spec) + expandVertically(Motion.quick.here()), exit = fadeOut(spec) + shrinkVertically(Motion.quick.here())) {
+            Column(Modifier.clip(groupShape(true, true)).background(groupTint)) {
+                offers.forEach { a ->
+                    val options = AddonManager.configurable(a.descriptor) && parts != null
+                    Line(
+                        a.name, enabled = !busy || adding == a.url, busy = adding == a.url, lines = if (bigText) 3 else 1, start = { AddonMark(a.descriptor, 36.dp) },
+                        end = { Text(if (options) tr("Set up") else tr("Add"), color = Theme.inkMuted, style = Type.body) },
+                    ) { if (options) setup = Setup(a.url, a.name, null) else add(a.url, offered = true) }
+                }
+            }
+        }
+        Text(tr("Or paste an addon's link"), Modifier.semantics { heading() }, style = Type.headline)
         val label = tr("Addon link")
         BasicTextField(
             link, { link = it; note = null }, Modifier.fillMaxWidth().semantics { contentDescription = label }, enabled = !busy, singleLine = true,
             textStyle = Type.body.copy(color = Theme.ink), cursorBrush = SolidColor(Theme.ink),
-            keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done), keyboardActions = KeyboardActions { add() },
+            keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done), keyboardActions = KeyboardActions { add(link, offered = false) },
         ) { field ->
             Box(Modifier.background(groupTint, groupShape(true, true)).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 12.dp), Alignment.CenterStart) {
                 if (link.isEmpty()) Text("https://…/manifest.json", color = Theme.inkSubtle, style = Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -183,8 +218,10 @@ internal fun AddSource(finder: SourceFinder) {
             }
         }
         Text(note ?: tr("Paste the link from an addon's page; a stremio:// link works too."), color = if (note != null) Theme.danger else Theme.inkMuted, style = Type.footnote)
-        MainButton(if (busy) tr("Adding…") else tr("Add"), busy = busy, enabled = link.isNotBlank()) { add() }
+        val typed = busy && adding == null
+        MainButton(if (typed) tr("Adding…") else tr("Add"), busy = typed, enabled = link.isNotBlank() && adding == null) { add(link, offered = false) }
         GlassButton(tr("Browse addons"), Modifier.fillMaxWidth()) { center.leaveSources(way, "addons") }
         Box(Modifier.height(LocalBarRoom.current))
     }
+    if (parts != null) setup?.let { s -> OverPage({ setup = null }) { SetupPage(parts, s) { setup = null } } }
 }

@@ -33,7 +33,7 @@ struct HarborPage: View {
         switch app.vaultStatus {
         case .off:
             Section { WorkRow(title: tr("Turn on")) { await app.turnVaultOn() } } header: { Text(tr("Bring your sign-ins to your other devices")) } footer: {
-                Foot(tr("Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them."))
+                Foot(tr("Harbor locks your sign-ins and keys with a key only your devices hold, so Harbor's server can't read them."))
             }
         case .locked:
             Section {
@@ -167,7 +167,7 @@ extension AppModel {
 
 // MARK: Stremio
 
-/// Whose Stremio login the profile uses. It may do without: its library and addons then live in its Harbor account.
+/// What Stremio can bring in, and whose addons the profile uses. Without a login its library and addons live in its Harbor account.
 struct StremioPage: View {
     @Environment(AppModel.self) private var app
     @State private var signs = false
@@ -178,11 +178,11 @@ struct StremioPage: View {
                 let sharing = p.shareWith.flatMap { id in app.profiles.first { $0.syncId == id } }
                 if let main = app.primary, !p.isPrimary {
                     Section {
-                        Picker(tr("Stremio account"), selection: Binding { sharing != nil } set: { app.share(p, with: $0 ? main : nil) }) {
-                            Text(tr("Use {name}'s", ["name": main.name])).tag(true)
-                            Text(tr("Use my own")).tag(false)
+                        Picker(tr("Addons"), selection: Binding { sharing != nil } set: { app.share(p, with: $0 ? main : nil) }) {
+                            Text(tr("Share with {name}", ["name": main.name])).tag(true)
+                            Text(tr("Use its own addons")).tag(false)
                         }
-                    } footer: { if let sharing { Foot(tr("Using {name}'s Stremio account.", ["name": sharing.name])) } }
+                    } footer: { Foot(sharing == nil ? tr("This profile's addons are set up by themselves.") : tr("The same addons as the primary profile, and its Stremio account if it has one.")) }
                 }
                 if app.seesStremio {
                     if let user = app.center.stremioUser {
@@ -199,12 +199,12 @@ struct StremioPage: View {
                             } footer: { Foot(tr("Stops syncing on this device. Your library stays safe in your Stremio account.")) }
                         }
                     } else if let sharing { Section { Line(tr("Not signed in"), tr("{name} hasn't signed in to Stremio yet.", ["name": sharing.name])) } } else {
-                        Section { Button { signs = true } label: { Line(tr("Sign in with Stremio")) } } header: { Text(tr("Not signed in")) } footer: { Foot(tr("Sign in to sync your library, watch progress, and addons.")) }
+                        Section { Button { signs = true } label: { Line(tr("Sign in with Stremio")) } } footer: { Foot(tr("Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio.")) }
                     }
                 }
-            } else { Restricted(text: tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile.")) }
+            } else { Restricted(text: tr("Addons and their install links are restricted to the primary profile.")) }
         }
-        .settingsList().navigationTitle(tr("Stremio")).animation(Motion.quick, value: app.center.stremioUser)
+        .settingsList().navigationTitle(tr("Import from Stremio")).animation(Motion.quick, value: app.center.stremioUser)
         .sheet(isPresented: $signs) { if let p = app.active { StremioSheet(profile: p).environment(app) } }
     }
 
@@ -243,7 +243,6 @@ struct StremioSheet: View {
                     SecureField(tr("Password"), text: $password).fieldSide().textContentType(.password).submitLabel(.go).focused($at, equals: .password).onSubmit(send)
                     Button(action: send) { HStack { Line(tr("Sign in")); if busy { ProgressView() } } }.disabled(email.isEmpty || password.isEmpty || busy)
                 } header: { Text(tr("or use email")) } footer: { if let error { Text(error).foregroundStyle(Theme.danger) } }
-                Section { WebRow(title: tr("Don't have an account?"), text: tr("Create one"), page: StremioReturn.register.absoluteString) }
             }
             .settingsList().navigationTitle(tr("Sign in to Stremio"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } } }

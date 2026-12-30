@@ -138,12 +138,12 @@ struct ProfilePage: View {
     @ViewBuilder private func login(_ p: Profile) -> some View {
         if let main = app.primary {
             Section {
-                Picker(tr("Stremio account"), selection: Binding { p.shareWith != nil } set: { app.share(p, with: $0 ? main : nil) }) {
-                    Text(tr("Use {name}'s", ["name": main.name])).tag(true)
-                    Text(tr("Use my own")).tag(false)
+                Picker(tr("Addons"), selection: Binding { p.shareWith != nil } set: { app.share(p, with: $0 ? main : nil) }) {
+                    Text(tr("Share with {name}", ["name": main.name])).tag(true)
+                    Text(tr("Use its own addons")).tag(false)
                 }
                 if !p.kid, p.shareWith == nil { NavigationLink(value: Stop.bring(id)) { Text(tr("Import data from {name}", ["name": main.name])) } }
-            } footer: { Foot(p.shareWith == nil ? tr("Sign in from Settings on this profile. Library and addons stay separate.") : tr("Use the primary profile's Stremio library, watchlist, and addons.")) }
+            } footer: { Foot(p.shareWith == nil ? tr("This profile's addons are set up by themselves.") : tr("The same addons as the primary profile, and its Stremio account if it has one.")) }
         }
     }
 
@@ -210,7 +210,7 @@ extension AppModel {
         }
     }
 
-    /// Whose Stremio library a profile watches from. Nothing is lost by it, so only the way into sharing is asked about.
+    /// Whose addons a profile uses, and its Stremio library where it has one. Nothing is lost by it, so only the way into sharing is asked about.
     func share(_ p: Profile, with main: Profile?) {
         guard (main != nil) != (p.shareWith != nil) else { return }
         guard let main else { return _ = Task { await shareStremio(p, with: nil) } }

@@ -190,7 +190,7 @@ extension Browsing {
             m.releaseInfo = found.releaseInfo ?? m.releaseInfo
             return m
         }
-        if let imdb = t.imdb, let full = try? await AddonClient(http: http).meta(at: Stremio.cinemeta, type: m.type, id: imdb), full.poster != nil { return full }
+        if let imdb = t.imdb, let full = try? await AddonClient(http: http).title(m.type, imdb), full.poster != nil { return full }
         return m
     }
 }

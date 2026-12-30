@@ -59,7 +59,7 @@ test("addon seasons supply names, synopses, posters and backdrops", async () => 
     ],
   };
   const f = loadModule("providers/cinemeta-details.ts", {
-    "@/lib/safe-fetch": { safeFetch: async () => ({ ok: false }) },
+    "@/lib/title-service": { titleMeta: async () => ({ meta: null, settled: false }) },
     "@/lib/metadata-policy": { addonOnlyMetadata: () => true },
     "@/lib/meta-resource": { resolveMeta: async () => full },
     "@/lib/auth": { readActiveStremioAuthKey: () => null },

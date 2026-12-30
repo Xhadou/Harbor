@@ -568,12 +568,8 @@ const sweep: Record<string, string> = {
     "Harbor tạo một Cloudflare Worker trên tài khoản miễn phí của bạn và lưu URL.",
   "Harbor default": "Mặc định của Harbor",
   "Harbor identity (avatar / color)": "Danh tính Harbor (ảnh đại diện / màu)",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor là ứng dụng khách độc lập, không liên kết với Stremio và cũng không được Stremio chứng thực.",
   "Harbor leads with one big title. Classic leads with rows.":
     "Harbor ưu tiên một tiêu đề lớn. Cổ điển ưu tiên các hàng.",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "Harbor cần ít nhất một nguồn phát trực tuyến để phát {title}. Hãy cài đặt tiện ích bổ sung nguồn phát hoặc thêm khóa debrid trong Cài đặt.",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "Harbor phải đang hoạt động trên mạng của bạn thì điện thoại mới có thể truy cập.",
   "Harbor on other devices (web app)": "Harbor trên các thiết bị khác (ứng dụng web)",
@@ -840,8 +836,6 @@ const sweep: Record<string, string> = {
   "Not copied: {what}": "Chưa sao chép: {what}",
   "Not detected": "Không phát hiện thấy",
   "Not set": "Chưa đặt",
-  "Not signed in to Stremio. Your library stays local.":
-    "Chưa đăng nhập Stremio. Thư viện vẫn được lưu cục bộ.",
   "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
     "Không có thiết bị nào khác phản hồi. Harbor sẽ xuất hiện ở đây ngay sau khi khởi động trên mạng này.",
   "Nothing has connected yet. Your phone may be on a guest network, or this TV may be on a different network from your phone.":
@@ -1166,10 +1160,6 @@ const sweep: Record<string, string> = {
   "Shown at the same time as your main subtitle.": "Hiển thị cùng lúc với phụ đề chính.",
   Shrink: "Thu nhỏ",
   Shudder: "Shudder",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "Đăng nhập Stremio hoặc kết nối Trakt trong Cài đặt để xem nội dung bạn đã xem.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "Đăng nhập Stremio hoặc kết nối Trakt trong Cài đặt để xem thư viện tại đây.",
   "Sign in with a server, username and password":
     "Đăng nhập bằng máy chủ, tên người dùng và mật khẩu",
   "Signed in. Your library is on the TV.": "Đã đăng nhập. Thư viện của bạn đã có trên TV.",
@@ -1329,8 +1319,6 @@ const sweep: Record<string, string> = {
   "The language TMDB serves show and film text in. Separate from the interface language above.":
     "Ngôn ngữ TMDB dùng để hiển thị nội dung chữ của phim bộ và phim. Khác với ngôn ngữ giao diện ở trên.",
   "The link to your TV": "Liên kết với TV của bạn",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "Ba màn hình tiếp theo cần nhập liệu. Quét mã này để nhập bằng điện thoại.",
   "The one you are about to watch stays readable.": "Nội dung bạn sắp xem vẫn dễ đọc.",
   "The originals": "Nội dung nguyên bản",
   "The pairing code the TV shows so a phone or this computer can hand a title to it. It is generated on the TV.":
@@ -1580,12 +1568,9 @@ const sweep: Record<string, string> = {
   YouTube: "YouTube",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Xem tiếp, danh sách xem và các tiện ích bổ sung của bạn trên TV này.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "Xem tiếp, danh sách xem và các tiện ích bổ sung của bạn.",
   "Your Harbor account": "Tài khoản Harbor của bạn",
   "Your Harbor account is signed in on the TV.":
     "Tài khoản Harbor của bạn đã được đăng nhập trên TV.",
-  "Your Stremio password": "Mật khẩu Stremio của bạn",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "TV của bạn không thể sử dụng nội dung đó. Có thể TV đã từ chối.",
   "Your TV did not confirm that. Check it is still on the setup screen.":

@@ -132,8 +132,6 @@ const addons: Record<string, string> = {
   "Set up": "Configurar",
   "Show adult addons": "Mostrar complementos para adultos",
   "Show full documentation": "Mostrar documentación completa",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "Inicia sesión en Stremio para organizar los complementos sincronizados con tu cuenta.",
   "Sign in to sync your addons across devices":
     "Inicia sesión para sincronizar tus complementos entre dispositivos",
   "Six places to start. Tap one and we'll filter the catalog for you.":

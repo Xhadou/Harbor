@@ -1,3 +1,4 @@
+import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 import type { BridgeOutcome } from "./fetch-bridge-stats";
 
 const DIRECT_FAIL_LIMIT = 2;
@@ -11,6 +12,9 @@ const DIRECT_HOSTS = new Set([
   "api.themoviedb.org",
   "graphql.anilist.co",
 ]);
+
+// Only the titles of Harbor's service: its accounts and sync keep to the native bridge.
+const TITLES_BASE = `${HARBOR_API_BASE}/titles/`;
 
 const directFailures = new Map<string, { count: number; at: number }>();
 
@@ -45,7 +49,7 @@ export function clearDirectFailures(host: string): void {
 export function directHostFor(url: string, now = Date.now()): string | null {
   try {
     const host = new URL(url).hostname;
-    if (!DIRECT_HOSTS.has(host)) return null;
+    if (!DIRECT_HOSTS.has(host) && !url.startsWith(TITLES_BASE)) return null;
     if (isDirectHostDemoted(host, now)) return null;
     return host;
   } catch {

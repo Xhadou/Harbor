@@ -120,11 +120,11 @@ public actor Advisories {
         return found
     }
 
-    /// Its English name comes from Cinemeta: the one on screen may be in another language.
+    /// Its English name comes from Harbor's own details: the one on screen may be in another language.
     private func look(_ id: String) async -> ContentAdvisory? {
         let client = AddonClient(http: http)
         for type in ["series", "movie"] {
-            guard let meta = try? await client.meta(at: Stremio.cinemeta, type: type, id: id), !meta.name.isEmpty else { continue }
+            guard let meta = try? await client.title(type, id), !meta.name.isEmpty else { continue }
             let kinds = type == "movie" ? ["movie-reviews", "tv-reviews"] : ["tv-reviews", "movie-reviews"]
             for slug in ContentAdvisory.slugs(meta.name, year: meta.releaseInfo) {
                 for kind in kinds {

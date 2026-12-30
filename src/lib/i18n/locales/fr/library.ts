@@ -19,8 +19,6 @@ const library: Record<string, string> = {
   "Everything releasing this month from TMDB": "Toutes les sorties de ce mois sur TMDB",
   "Failed to load": "Échec du chargement",
   "In Watchlist": "Dans la liste à regarder",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "Ma bibliothèque affiche les prochains épisodes des séries que vous avez enregistrées sur Stremio. Connectez-vous pour l’activer.",
   "My Simkl": "Mon Simkl",
   "New shows and anime premiering this month, from Simkl":
     "Nouvelles séries et nouveaux animes lancés ce mois-ci, via Simkl",

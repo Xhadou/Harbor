@@ -66,9 +66,8 @@ class AddonDesk internal constructor(
     private fun mine(): Mine? = profile()?.let { me -> shelf()?.let { Mine(me, it) } }
 
     /** Those on this device alone; the ones the account holds by now are its own again and aren't kept twice. */
-    private fun outside(on: AddonShelf, list: List<JsonObject>?): List<JsonObject> {
+    private fun outside(list: List<JsonObject>?): List<JsonObject> {
         val me = profile() ?: return emptyList()
-        if (!on.stremio) return emptyList()
         val kept = DeviceAddons.list(secrets, me)
         if (kept.isEmpty() || list == null) return kept
         val left = DeviceAddons.outside(list, kept)
@@ -79,7 +78,7 @@ class AddonDesk internal constructor(
     /** What is asked for titles and sources: the account's and this device's, without those switched off. */
     internal fun inUse(on: AddonShelf, list: List<JsonObject>?): List<JsonObject> {
         val switchedOff = profile()?.let { AddonSwitches.off(secrets, it) }.orEmpty()
-        return (list.orEmpty() + outside(on, list)).filter { AddonManager.urlOf(it) !in switchedOff }
+        return (list.orEmpty() + outside(list)).filter { AddonManager.urlOf(it) !in switchedOff }
     }
 
     /** `list` is what `on` holds now; what is shown follows it while that shelf is still the profile's. */
@@ -87,7 +86,7 @@ class AddonDesk internal constructor(
         if (shelf()?.id != on.id) return
         of = on.id
         account = list
-        here = outside(on, list)
+        here = outside(list)
         off = profile()?.let { AddonSwitches.off(secrets, it) }.orEmpty()
         unreadable = false
     }
@@ -98,7 +97,8 @@ class AddonDesk internal constructor(
         if (of != on.id) forget()
         off = profile()?.let { AddonSwitches.off(secrets, it) }.orEmpty()
         val ok = quietly { took(on, on.read()); true }
-        if (!ok && shelf()?.id == on.id && account == null) { unreadable = true; here = outside(on, null) }
+        if (!ok && shelf()?.id == on.id && account == null) { unreadable = true; here = outside(null) }
+        if (ok) settle()
         return ok
     }
 
@@ -148,7 +148,7 @@ class AddonDesk internal constructor(
 
     /**
      * Installs `found`, or its new options; there already included. `managed`: the address whose options
-     * are set again. A new one the Stremio account wouldn't take stays on this device. Null: not installed.
+     * are set again. A new one the account wouldn't take stays on this device. Null: not installed.
      */
     suspend fun install(found: JsonObject, managed: String? = null): Kept? {
         val url = AddonManager.urlOf(found) ?: return null
@@ -165,10 +165,31 @@ class AddonDesk internal constructor(
                 AddonInstall.apply(found, m, list)
             }
             if (done || there) { dropHere(mine.profile, found, managed); return Kept.Shelf }
-            if (!mine.shelf.stremio || AddonInstall.match(found, known, managed) != AddonInstall.Match.New) return null
+            if (AddonInstall.match(found, known, managed) != AddonInstall.Match.New) return null
             writeHere(mine.profile) { DeviceAddons.put(found, it, managed) }
             return Kept.Here
         } finally { busy = busy - url }
+    }
+
+    /** `found` stays on this device: the account can't be written now. */
+    internal fun keep(found: JsonObject, managed: String? = null) {
+        profile()?.let { me -> writeHere(me) { DeviceAddons.put(found, it, managed) } }
+    }
+
+    /**
+     * What waits on this device goes into Harbor's own list, once that can be written, as if it were installed now:
+     * the same addon with other options is replaced, so none is there twice. A Stremio account's is left as it is.
+     */
+    suspend fun settle() {
+        val mine = mine()?.takeIf { !it.shelf.stremio } ?: return
+        if (DeviceAddons.list(secrets, mine.profile).isEmpty()) return
+        change(mine) { list ->
+            DeviceAddons.list(secrets, mine.profile).fold(list) { l, a ->
+                // Another addon from the same place stays: nobody said this one is instead of it.
+                val m = AddonInstall.match(a, l).let { if (it is AddonInstall.Match.Replace) AddonInstall.Match.New else it }
+                AddonInstall.apply(a, m, l) ?: l
+            }
+        }
     }
 
     /** What came of an address: `found` null when nothing there answers as an addon, `kept` null when it couldn't be installed. */

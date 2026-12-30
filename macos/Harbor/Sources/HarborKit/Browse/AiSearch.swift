@@ -294,13 +294,13 @@ public struct AiSearch: Sendable {
         async let films = titles("movie", n.title), shows = titles("series", n.title)
         guard let m = Self.best(await films + shows, n) else { return nil }
         guard m.type == "series", let e = n.episode else { return AiPick(meta: m) }
-        let full = (try? await catalogue.getObject("\(Stremio.cinemeta)/meta/series/\(m.id.queryEncoded).json"))?["meta"].flatMap { Meta(json: $0) }
+        let full = (try? await catalogue.title("series", m.id)).flatMap(Meta.init(json:))
         let real = full?.videos.first { $0.season == e.season && $0.episode == e.episode }?.name
         return AiPick(meta: m, episode: e, episodeTitle: real?.nonEmpty ?? n.episodeTitle)
     }
 
     private func titles(_ type: String, _ name: String) async -> [Meta] {
-        ((try? await catalogue.getObject("\(Stremio.cinemeta)/catalog/\(type)/top/search=\(name.queryEncoded).json"))?["metas"]?.array ?? []).compactMap { Meta(json: $0) }
+        (try? await catalogue.titles(type, named: name)) ?? []
     }
 
     static func best(_ pool: [Meta], _ n: Named) -> Meta? {

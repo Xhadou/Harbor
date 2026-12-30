@@ -646,12 +646,8 @@ const sweep: Record<string, string> = {
     "Harbor crée un Cloudflare Worker sur votre propre compte gratuit et enregistre l’URL.",
   "Harbor default": "Par défaut de Harbor",
   "Harbor identity (avatar / color)": "Identité Harbor (avatar / couleur)",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor est un client indépendant. Il n’est ni affilié à Stremio ni approuvé par celui-ci.",
   "Harbor leads with one big title. Classic leads with rows.":
     "Harbor met un grand titre en avant. Le mode Classique privilégie les rangées.",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "Harbor a besoin d’au moins une source de streaming avant de pouvoir lire {title}. Installez une extension de streaming ou ajoutez une clé de débridage dans les paramètres.",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "Harbor doit d’abord être accessible sur votre réseau pour qu’un téléphone puisse s’y connecter.",
   "Harbor on other devices (web app)": "Harbor sur d’autres appareils (application web)",
@@ -964,8 +960,6 @@ const sweep: Record<string, string> = {
   "Not copied: {what}": "Non copié : {what}",
   "Not detected": "Non détecté",
   "Not set": "Non défini",
-  "Not signed in to Stremio. Your library stays local.":
-    "Vous n’êtes pas connecté à Stremio. Votre médiathèque reste locale.",
   "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
     "Aucun autre appareil n’a répondu. Une instance de Harbor apparaît ici quelques instants après son démarrage sur ce réseau.",
   "Nothing has connected yet. Your phone may be on a guest network, or this TV may be on a different network from your phone.":
@@ -1340,10 +1334,6 @@ const sweep: Record<string, string> = {
   Shrink: "Réduire",
   Shudder: "Shudder",
   Sides: "Côtés",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "Connectez-vous à Stremio ou associez Trakt dans les paramètres pour voir ce que vous avez regardé.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "Connectez-vous à Stremio ou associez Trakt dans les paramètres pour afficher votre médiathèque ici.",
   "Sign in with a server, username and password":
     "Se connecter avec un serveur, un nom d’utilisateur et un mot de passe",
   "Signed in. Your library is on the TV.":
@@ -1519,8 +1509,6 @@ const sweep: Record<string, string> = {
   "The language TMDB serves show and film text in. Separate from the interface language above.":
     "La langue dans laquelle TMDB fournit les textes des films et des séries. Elle est distincte de la langue de l’interface ci-dessus.",
   "The link to your TV": "Le lien vers votre téléviseur",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "Vous devrez saisir du texte sur les trois prochains écrans. Scannez ceci pour le faire depuis votre téléphone.",
   "The one you are about to watch stays readable.":
     "Le contenu que vous êtes sur le point de regarder reste lisible.",
   "The originals": "Les créations originales",
@@ -1808,8 +1796,6 @@ const sweep: Record<string, string> = {
   "Your collection": "Votre collection",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Vos contenus à reprendre, votre liste à regarder et vos extensions, sur ce téléviseur.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "Vos contenus à reprendre, votre liste à regarder et vos extensions.",
   "Your debrid service can't process this right now.":
     "Votre service de débridage ne peut pas traiter cette demande pour le moment.",
   "Your Harbor account": "Votre compte Harbor",
@@ -1824,7 +1810,6 @@ const sweep: Record<string, string> = {
   "Your phone needs to be on the same Wi-Fi as this TV.":
     "Votre téléphone doit être connecté au même réseau Wi-Fi que ce téléviseur.",
   "Your streaming": "Votre streaming",
-  "Your Stremio password": "Votre mot de passe Stremio",
   "Your themes, lists, and profile follow you to any device.":
     "Vos thèmes, listes et votre profil vous suivent sur tous vos appareils.",
   "Your TV could not use that. It may have been rejected on the TV's side.":

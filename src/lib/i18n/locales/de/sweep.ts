@@ -580,12 +580,8 @@ const sweep: Record<string, string> = {
     "Harbor erstellt einen Cloudflare-Worker in deinem eigenen kostenlosen Konto und speichert die URL.",
   "Harbor default": "Harbor-Standard",
   "Harbor identity (avatar / color)": "Harbor-Identität (Avatar / Farbe)",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor ist ein unabhängiger Client. Es ist weder mit Stremio verbunden noch wird es von Stremio unterstützt.",
   "Harbor leads with one big title. Classic leads with rows.":
     "Bei Harbor steht ein großer Titel im Mittelpunkt. Klassisch setzt auf Reihen.",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "Harbor benötigt mindestens eine Streamingquelle, bevor {title} abgespielt werden kann. Installiere ein Stream-Add-on oder füge in den Einstellungen einen Debrid-Schlüssel hinzu.",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "Harbor muss in deinem Netzwerk erreichbar sein, bevor ein Smartphone darauf zugreifen kann.",
   "Harbor on other devices (web app)": "Harbor auf anderen Geräten (Web-App)",
@@ -854,8 +850,6 @@ const sweep: Record<string, string> = {
   "Not copied: {what}": "Nicht kopiert: {what}",
   "Not detected": "Nicht erkannt",
   "Not set": "Nicht festgelegt",
-  "Not signed in to Stremio. Your library stays local.":
-    "Nicht bei Stremio angemeldet. Deine Mediathek bleibt lokal.",
   "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
     "Sonst hat nichts geantwortet. Eine Harbor-Instanz erscheint hier kurz nach ihrem Start in diesem Netzwerk.",
   "Nothing has connected yet. Your phone may be on a guest network, or this TV may be on a different network from your phone.":
@@ -1188,10 +1182,6 @@ const sweep: Record<string, string> = {
     "Wird gleichzeitig mit deinem Hauptuntertitel angezeigt.",
   Shrink: "Verkleinern",
   Shudder: "Shudder",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "Melde dich bei Stremio an oder verbinde Trakt in den Einstellungen, um deine zuletzt angesehenen Inhalte zu sehen.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "Melde dich bei Stremio an oder verbinde Trakt in den Einstellungen, um hier deine Mediathek zu sehen.",
   "Sign in with a server, username and password": "Mit Server, Benutzername und Passwort anmelden",
   "Signed in. Your library is on the TV.":
     "Angemeldet. Deine Mediathek ist jetzt auf dem Fernseher verfügbar.",
@@ -1352,8 +1342,6 @@ const sweep: Record<string, string> = {
   "The language TMDB serves show and film text in. Separate from the interface language above.":
     "Die Sprache, in der TMDB Texte zu Serien und Filmen bereitstellt. Unabhängig von der Sprache der Benutzeroberfläche oben.",
   "The link to your TV": "Die Verbindung zu deinem Fernseher",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "Auf den nächsten drei Bildschirmen musst du Text eingeben. Scanne diesen Code, damit dein Smartphone die Eingabe übernimmt.",
   "The one you are about to watch stays readable.":
     "Das, was du gleich ansehen wirst, bleibt lesbar.",
   "The originals": "Die Originale",
@@ -1611,12 +1599,9 @@ const sweep: Record<string, string> = {
   YouTube: "YouTube",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Deine Weiterschauen-Liste, deine Merkliste und deine Add-ons auf diesem Fernseher.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "Deine Weiterschauen-Liste, deine Merkliste und deine Add-ons.",
   "Your Harbor account": "Dein Harbor-Konto",
   "Your Harbor account is signed in on the TV.":
     "Du bist auf dem Fernseher mit deinem Harbor-Konto angemeldet.",
-  "Your Stremio password": "Dein Stremio-Passwort",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "Dein Fernseher konnte das nicht verwenden. Möglicherweise wurde es dort abgelehnt.",
   "Your TV did not confirm that. Check it is still on the setup screen.":

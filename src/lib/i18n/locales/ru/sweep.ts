@@ -629,12 +629,8 @@ const sweep: Record<string, string> = {
     "Harbor создаёт Cloudflare Worker в вашем бесплатном аккаунте и сохраняет URL.",
   "Harbor default": "По умолчанию в Harbor",
   "Harbor identity (avatar / color)": "Образ в Harbor (аватар / цвет)",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor – независимый клиент. Он не связан со Stremio и не одобрен им.",
   "Harbor leads with one big title. Classic leads with rows.":
     "Harbor начинает с одного крупного названия. Classic – с рядов.",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "Harbor нужен хотя бы один источник, чтобы воспроизвести {title}. Установите Дополнение с потоками или добавьте ключ debrid в настройках.",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "Harbor должен работать в вашей сети, чтобы телефон его нашёл.",
   "Harbor on other devices (web app)": "Harbor на других устройствах (веб-приложение)",
@@ -928,8 +924,6 @@ const sweep: Record<string, string> = {
   "Not copied: {what}": "Не скопировано: {what}",
   "Not detected": "Не обнаружено",
   "Not set": "Не задано",
-  "Not signed in to Stremio. Your library stays local.":
-    "Вход в Stremio не выполнен. Библиотека остаётся локальной.",
   "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
     "Больше никто не ответил. Harbor появится здесь вскоре после запуска в этой сети.",
   "Nothing has connected yet. Your phone may be on a guest network, or this TV may be on a different network from your phone.":
@@ -1297,10 +1291,6 @@ const sweep: Record<string, string> = {
   Shrink: "Уменьшить",
   Shudder: "Shudder",
   Sides: "Стороны",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "Войдите в Stremio или подключите Trakt в настройках, чтобы увидеть, что вы смотрели.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "Войдите в Stremio или подключите Trakt в настройках, чтобы увидеть здесь свою библиотеку.",
   "Sign in with a server, username and password": "Вход по серверу, логину и паролю",
   "Signed in. Your library is on the TV.": "Вход выполнен. Библиотека на телевизоре.",
   "Signing in to your Harbor account. Your profiles will appear in a moment.":
@@ -1474,8 +1464,6 @@ const sweep: Record<string, string> = {
   "The language TMDB serves show and film text in. Separate from the interface language above.":
     "Язык, на котором TMDB выдаёт тексты о сериалах и фильмах. Не связан с языком интерфейса выше.",
   "The link to your TV": "Связь с телевизором",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "На следующих трёх экранах нужно вводить текст. Отсканируйте код – телефон сделает это за вас.",
   "The one you are about to watch stays readable.":
     "То, что вы собираетесь смотреть, остаётся читаемым.",
   "The originals": "Оригиналы",
@@ -1740,11 +1728,8 @@ const sweep: Record<string, string> = {
   YouTube: "YouTube",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Ваш раздел «Продолжить просмотр», список для просмотра и Дополнения – на этом телевизоре.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "Ваш раздел «Продолжить просмотр», список для просмотра и Дополнения.",
   "Your Harbor account": "Ваша учётная запись Harbor",
   "Your Harbor account is signed in on the TV.": "Вы вошли в учётную запись Harbor на телевизоре.",
-  "Your Stremio password": "Ваш пароль Stremio",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "Телевизор не смог это использовать. Возможно, он отклонил запрос на своей стороне.",
   "Your TV did not confirm that. Check it is still on the setup screen.":

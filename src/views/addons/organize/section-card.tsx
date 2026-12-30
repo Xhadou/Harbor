@@ -26,7 +26,7 @@ export function SectionCard({
   children,
 }: {
   title: string;
-  sub: string;
+  sub?: string;
   count: number;
   action?: ReactNode;
   flat?: boolean;
@@ -52,11 +52,13 @@ export function SectionCard({
           >
             {title}
           </h2>
-          <p
-            className={`text-[12.5px] leading-relaxed ${flat ? "max-w-[70ch] text-ink-subtle" : "text-ink-muted"}`}
-          >
-            {sub}
-          </p>
+          {sub && (
+            <p
+              className={`text-[12.5px] leading-relaxed ${flat ? "max-w-[70ch] text-ink-subtle" : "text-ink-muted"}`}
+            >
+              {sub}
+            </p>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-2.5">
           {action}

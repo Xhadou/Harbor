@@ -595,8 +595,6 @@ const newStrings: Record<string, string> = {
     "Affiche un remplissage plus clair pour la quantité mise en mémoire tampon ou téléchargée à l’avance. Il disparaît dès qu’un flux est entièrement en cache (point vert).",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "Les icônes de la barre latérale jouent une courte animation au survol. Désactivez cette option pour les garder statiques.",
-  "Sign in to sync your library, add-ons and watch history with Stremio.":
-    "Connectez-vous pour synchroniser votre bibliothèque, vos extensions et votre historique de visionnage avec Stremio.",
   "Sign in with Full mode to use this catalog.":
     "Connectez-vous en mode complet pour utiliser ce catalogue.",
   "Sign out of Stremio": "Se déconnecter de Stremio",
@@ -1474,8 +1472,6 @@ const newStrings: Record<string, string> = {
   "Anime4K and shaders": "Anime4K et shaders",
   "Unknown quality": "Qualité inconnue",
   "Signed in as {name}.": "Connecté en tant que {name}.",
-  "Not signed in. You can sign in from Settings.":
-    "Non connecté. Vous pouvez vous connecter depuis les réglages.",
   "No streaming source yet. Harbor will ask for one the first time you press Play.":
     "Aucune source de streaming pour le moment. Harbor en demandera une la première fois que vous appuierez sur Lecture.",
   "One streaming source is ready.": "Une source de streaming est prête.",

@@ -318,7 +318,6 @@ const settings: Record<string, string> = {
   "View profile": "查看个人资料",
   "Pick a home layout": "选择首页布局",
   "Don't have an account?": "还没有账号？",
-  "Don't have an account? Create one →": "还没有账号？创建账号 →",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
     "设置 TMDB 密钥后，这些内容栏便会启用。你随时可以在“设置”中返回这里。",
   "Running on Cinemeta for now. Add a TMDB key from Settings whenever you're ready.":
@@ -332,8 +331,6 @@ const settings: Record<string, string> = {
   "No addons are synced to this account yet.": "此账户尚未同步任何插件。",
   "These live in Harbor on this computer and never touch your account.":
     "这些插件仅保存在这台电脑上的 Harbor 中，绝不会同步到你的账户。",
-  "Sign in to Stremio to organize the addons synced to your account.":
-    "登录 Stremio 以整理同步到你账户的插件。",
   "AI Search · natural-language search": "AI 搜索 · 自然语言搜索",
   "Connect your MyAnimeList account": "连接你的 MyAnimeList 账号",
   "Custom style": "自定义样式",
@@ -493,8 +490,8 @@ const settings: Record<string, string> = {
     "这是创建账号时获得的 20 个字符密钥。请粘贴密钥或逐段输入。",
   "This font did not load. Remove it and upload it again.": "此字体加载失败。请移除后重新上传。",
   "Loading settings": "正在加载设置",
-  "{n} tabs require this profile's PIN.#one": "{n} 个标签页需要输入此个人资料的 PIN。#one",
-  "{n} tabs require this profile's PIN.#few": "{n} 个标签页需要输入此个人资料的 PIN。#few",
+  "{n} tabs require this profile's PIN.#one": "{n} 个标签页需要输入此个人资料的 PIN。",
+  "{n} tabs require this profile's PIN.#few": "{n} 个标签页需要输入此个人资料的 PIN。",
   'Your account goes "overdrawn". What happened?': "你的账户“透支”了。这意味着什么？",
   "Your bank locked the account": "银行锁定了你的账户",
   "Translate it into another language": "将其翻译成另一种语言",

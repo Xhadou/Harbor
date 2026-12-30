@@ -23,8 +23,6 @@ const library: Record<string, string> = {
     "Harborで作品を右クリックするか、詳細ページの「ウォッチリストに追加」を押すと、ここに保存できます。",
   "Loading favorites…": "お気に入りを読み込み中…",
   "Loading favorites from other providers…": "他のサービスからお気に入りを読み込んでいます…",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "マイライブラリには、Stremioに保存した作品の今後のエピソードが表示されます。連携するにはサインインしてください。",
   "Open in Movies": "映画で開く",
   "Open in TV Shows": "テレビ番組で開く",
   "Open in Anime": "アニメで開く",

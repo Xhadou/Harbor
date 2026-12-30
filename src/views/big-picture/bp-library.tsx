@@ -114,15 +114,13 @@ function emptyCopy(params: {
   }
   if (total > 0) return t("No matches for these filters.");
   if (tab === "library") {
-    return signedIn
-      ? t("Nothing saved yet. Add a title from any details page.")
-      : t("Sign in to Stremio or connect Trakt in Settings to see your library here.");
+    return t("Nothing saved yet. Add a title from any details page.");
   }
   if (tab === "watchlist") return t("Your watchlist is empty.");
   if (tab === "history") {
     return signedIn
       ? t("Nothing watched yet. Press play on something.")
-      : t("Sign in to Stremio or connect Trakt in Settings to see what you have been watching.");
+      : t("Connect Trakt in Settings to see what you have been watching.");
   }
   if (tab === "local") return t("No files from your computer yet. Add a folder in Settings.");
   if (tab === "lists") return t("You have no lists yet.");

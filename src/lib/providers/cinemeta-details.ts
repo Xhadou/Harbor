@@ -1,4 +1,4 @@
-import { safeFetch as fetch } from "@/lib/safe-fetch";
+import { titleMeta } from "@/lib/title-service";
 import { addonOnlyMetadata } from "@/lib/metadata-policy";
 import { resolveMeta, preferCustomMeta } from "@/lib/meta-resource";
 import { readActiveStremioAuthKey } from "@/lib/auth";
@@ -7,8 +7,6 @@ import { registerEvictable } from "@/lib/maintenance";
 import type { CastEntry, ExtraVideo, Season, TmdbDetail } from "./tmdb/tmdb-details";
 import type { PersonRef } from "./tmdb/tmdb-people";
 import { isGenericSeasonName } from "@/lib/season-name";
-
-const CINEMETA = "https://v3-cinemeta.strem.io";
 
 type CinemetaMeta = {
   id?: string;
@@ -307,13 +305,7 @@ export async function cinemetaDetails(meta: Meta): Promise<TmdbDetail | null> {
   const kind: "movie" | "tv" = meta.type === "series" ? "tv" : "movie";
   const typePath = kind === "tv" ? "series" : "movie";
   try {
-    const res = await fetch(`${CINEMETA}/meta/${typePath}/${imdbId}.json`);
-    if (!res.ok) {
-      detailCache.set(cacheKey, { v: null, t: Date.now() });
-      return null;
-    }
-    const json = (await res.json()) as { meta?: CinemetaMeta };
-    const m = json.meta;
+    const m = (await titleMeta(typePath, imdbId)).meta as CinemetaMeta | null;
     if (!m) {
       detailCache.set(cacheKey, { v: null, t: Date.now() });
       return null;

@@ -108,10 +108,10 @@ function series(videos: Meta["videos"]) {
         stale: 30 * 24 * 60 * 60_000,
       },
     },
-    "@/lib/safe-fetch": {
-      safeFetch: async () => {
+    "@/lib/title-service": {
+      titleMeta: async () => {
         requests++;
-        return { ok: true, json: async () => ({ meta: { videos } }) };
+        return { meta: { videos }, settled: true };
       },
     },
     "./meta-resource": {

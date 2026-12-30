@@ -91,8 +91,8 @@ const catalog04: Record<string, string> = {
     "소형 공개 테스트 파일을 P2P로 가져온 후 UDP 및 HTTPS 송신, DHT 부트스트랩, 트래커 연결 가능 여부를 단계별로 보고합니다.",
   "Fetching library index…": "라이브러리 색인 가져오는 중…",
   "Fetching {n} items…": "항목 {n}개 가져오는 중…",
-  "Fetching {n} items…#few": "항목 {n}개 가져오는 중…#few",
-  "Fetching {n} items…#one": "항목 {n}개 가져오는 중…#one",
+  "Fetching {n} items…#few": "항목 {n}개 가져오는 중…",
+  "Fetching {n} items…#one": "항목 {n}개 가져오는 중…",
   "Fetching…": "가져오는 중…",
   "Fewer episodes": "에피소드 줄이기",
   Fiction: "소설",
@@ -251,8 +251,8 @@ const catalog04: Record<string, string> = {
   "Forward 10s": "10초 앞으로",
   "Forward 30 seconds": "30초 앞으로",
   "Forward {n} seconds": "{n}초 앞으로",
-  "Forward {n} seconds#few": "{n}초 앞으로#few",
-  "Forward {n} seconds#one": "{n}초 앞으로#one",
+  "Forward {n} seconds#few": "{n}초 앞으로",
+  "Forward {n} seconds#one": "{n}초 앞으로",
   "Forward {n}s": "{n}초 앞으로",
   Fouls: "파울",
   Found: "찾음",
@@ -526,8 +526,6 @@ const catalog04: Record<string, string> = {
     "Harbor는 원활한 작동을 위해 재생목록을 80 MB로 제한합니다. 대부분의 제공업체는 채널 수가 적은 필터링된 URL을 제공합니다.",
   "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
     "Harbor가 stremio:// 설치 링크를 처리하여 구성 및 설치 과정이 앱 안에서 진행되게 합니다.",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "Harbor가 stremio:// 설치 링크를 처리하므로 구성 및 설치 과정이 앱 안에서 진행됩니다. 설치할 때마다 Stremio 계정에도 동기화되므로 공식 앱이 라이브러리의 기준으로 유지됩니다.",
   "Harbor checks a few times a day while it's open and lets you know here.":
     "Harbor가 열려 있는 동안 하루에 몇 차례 확인하여 이곳에서 알려드립니다.",
   "Harbor checks automatically every few hours.": "Harbor는 몇 시간마다 자동으로 확인합니다.",
@@ -553,8 +551,6 @@ const catalog04: Record<string, string> = {
     "Harbor가 카탈로그 서버에 연결할 수 없습니다. 연결을 확인하고 빅 픽처를 다시 여세요.",
   "Harbor couldn't reach the catalog servers. Check your connection and try again.":
     "Harbor에서 카탈로그 서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.":
-    "Harbor에서 이 작품에 사용할 수 있는 ID를 확인하지 못했습니다. 라이브러리 설정에 TMDB 키를 추가하거나 Stremio에 로그인하여 검색 범위를 넓히세요.",
   "Harbor couldn't start any source": "Harbor에서 어떤 소스도 시작할 수 없습니다",
   "Harbor creates a Cloudflare Worker on your own free account and saves the URL.":
     "Harbor가 사용자의 무료 계정에 Cloudflare Worker를 만들고 URL을 저장합니다.",
@@ -585,8 +581,6 @@ const catalog04: Record<string, string> = {
   "Harbor identity (avatar / color)": "Harbor 프로필(아바타 / 색상)",
   "Harbor in a browser": "브라우저의 Harbor",
   "Harbor in your browser": "브라우저에서 Harbor 사용",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor는 독립 클라이언트이며 Stremio와 제휴 관계가 없고 Stremio의 보증을 받지 않습니다.",
   "Harbor is having trouble, try again in a moment":
     "Harbor에 문제가 발생했습니다. 잠시 후 다시 시도하세요",
   "Harbor is open source. PRs that reference a bug get reviewed within 48h and ship with credit in the release notes.":
@@ -604,8 +598,6 @@ const catalog04: Record<string, string> = {
     "Harbor는 어디에도 로그인하지 않으며 비밀번호, 유료 장벽 또는 접근 제어를 우회하지 않고, 그러한 시도에 사용해서도 안 됩니다. 합법적으로 읽을 권한이 있는 콘텐츠에만 연결하고, 공식 또는 정식 라이선스 출판사 사이트에는 절대 연결하지 마세요. 연결 대상과 저작권 및 각 사이트의 이용 약관 준수에 대한 책임은 전적으로 사용자에게 있습니다. Harbor는 어떤 사이트도 포함하거나 보증하지 않습니다.",
   "Harbor needs a TMDB key for artwork, rows and collections. It is free.":
     "Harbor에서 아트워크, 행 및 컬렉션을 사용하려면 무료 TMDB 키가 필요합니다.",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "Harbor에서 {title}을(를) 재생하려면 스트리밍 소스가 하나 이상 필요합니다. 스트림 애드온을 설치하거나 설정에서 디브리드 키를 추가하세요.",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "휴대폰에서 접속하려면 먼저 Harbor가 네트워크에서 서비스 중이어야 합니다.",
   "Harbor never hosts your books or source files.":
@@ -736,11 +728,11 @@ const catalog04: Record<string, string> = {
   Health: "매우 굵게",
   "Health check returns 5xx": "상태 확인에서 5xx 반환",
   "Health for {n} service": "서비스 {n}개의 상태",
-  "Health for {n} service#few": "서비스 {n}개의 상태#few",
-  "Health for {n} service#one": "서비스 {n}개의 상태#one",
+  "Health for {n} service#few": "서비스 {n}개의 상태",
+  "Health for {n} service#one": "서비스 {n}개의 상태",
   "Health for {n} services": "서비스 {n}개의 상태",
-  "Health for {n} services#few": "서비스 {n}개의 상태#few",
-  "Health for {n} services#one": "서비스 {n}개의 상태#one",
+  "Health for {n} services#few": "서비스 {n}개의 상태",
+  "Health for {n} services#one": "서비스 {n}개의 상태",
   "Heartbreak Chronicles": "실연 연대기",
   Heartstrings: "감성",
   Heartwarming: "마음이 따뜻해지는",

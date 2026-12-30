@@ -577,8 +577,6 @@ const newStrings: Record<string, string> = {
     "버퍼링되었거나 미리 다운로드된 양을 더 연한 채우기로 표시합니다. 스트림이 완전히 캐시되면(녹색 점) 자동으로 숨겨집니다.",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "사이드바 아이콘은 마우스를 올리면 짧은 애니메이션을 재생합니다. 끄면 움직이지 않는 일반 아이콘으로 유지됩니다.",
-  "Sign in to sync your library, add-ons and watch history with Stremio.":
-    "로그인하여 라이브러리, 애드온, 시청 기록을 Stremio와 동기화하세요.",
   "Sign in with Full mode to use this catalog.":
     "이 카탈로그를 사용하려면 전체 모드로 로그인하세요.",
   "Sign out of Stremio": "Stremio에서 로그아웃",
@@ -1417,8 +1415,6 @@ const newStrings: Record<string, string> = {
   "Anime4K and shaders": "Anime4K 및 셰이더",
   "Unknown quality": "알 수 없는 화질",
   "Signed in as {name}.": "{name}(으)로 로그인했습니다.",
-  "Not signed in. You can sign in from Settings.":
-    "로그인하지 않았습니다. 설정에서 로그인할 수 있습니다.",
   "No streaming source yet. Harbor will ask for one the first time you press Play.":
     "스트리밍 소스가 아직 없습니다. 처음 재생을 누르면 Harbor가 요청합니다.",
   "One streaming source is ready.": "스트리밍 소스 1개가 준비되었습니다.",

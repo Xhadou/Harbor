@@ -73,7 +73,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "Entre episodios en la TV",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "Trae tu lista de anime a Harbor y actualiza los episodios vistos mientras miras. Se conserva tu progreso actual.",
-  "Bringing your Stremio library?": "¿Quieres traer tu biblioteca de Stremio?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "Navega por arco narrativo en series compatibles, como One Piece. Requiere una clave de TMDB.",
   "Browse pages": "Explorar páginas",
@@ -158,8 +157,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "Da color a tu nombre, al cursor en Ver juntos y al anillo alrededor de tu avatar.",
   "Confirm clearing {name}": "Confirmar borrado de {name}",
-  "Connect Stremio to bring in your library and addons.":
-    "Conecta Stremio para importar tu biblioteca y complementos.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "Conecta tu cuenta de MyAnimeList para sincronizar tu progreso y explorar tu lista.",
   "Connect {service}": "Conectar {service}",
@@ -381,7 +378,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "En tu red local",
   "On-screen controls": "Controles en pantalla",
   "Open Harbor account": "Abrir cuenta de Harbor",
-  "Open Stremio settings": "Abrir ajustes de Stremio",
   "Open on YouTube": "Abrir en YouTube",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "Abre el reparto mientras miras y toca a alguien para ver su biografía y otros títulos. También puedes activar la identificación facial en el dispositivo para saber quién aparece en pantalla. Desactivada por defecto.",

@@ -180,8 +180,6 @@ const coverage: Record<string, string> = {
     'Tagihan di aplikasi bank Anda berstatus "tertunda" selama sehari. Pedagang tersebut:',
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "Pengganda luma klasik berbasis jaringan neural yang diarahkan oleh tepi. Kualitas sangat tinggi, tetapi membebani GPU. Lebih banyak neuron berarti lebih tajam dan lebih lambat.",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Klien untuk protokol Stremio. Hanya perlu dua menit untuk disiapkan; sebagian besar bersifat opsional. Anda tetap memegang kendali atas setiap kunci.",
   "A compact upright slider that boosts past 100 percent.":
     "Slider tegak ringkas yang dapat menaikkan level hingga lebih dari 100 persen.",
   "A complaint to HR": "Keluhan kepada HR",
@@ -443,15 +441,15 @@ const coverage: Record<string, string> = {
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
     "Tambahkan {n} judul dari daftar tontonan Harbor Anda ke Trakt? Trakt akan melewati judul yang sudah ada.",
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "Tambahkan {n} judul dari daftar tontonan Harbor Anda ke Trakt? Trakt akan melewati judul yang sudah ada.#few",
+    "Tambahkan {n} judul dari daftar tontonan Harbor Anda ke Trakt? Trakt akan melewati judul yang sudah ada.",
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "Tambahkan {n} judul dari daftar tontonan Harbor Anda ke Trakt? Trakt akan melewati judul yang sudah ada.#one",
+    "Tambahkan {n} judul dari daftar tontonan Harbor Anda ke Trakt? Trakt akan melewati judul yang sudah ada.",
   "Add {n} titles from your Trakt watchlist to Harbor?":
     "Tambahkan {n} judul dari daftar tontonan Trakt Anda ke Harbor?",
   "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "Tambahkan {n} judul dari daftar tontonan Trakt Anda ke Harbor?#few",
+    "Tambahkan {n} judul dari daftar tontonan Trakt Anda ke Harbor?",
   "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "Tambahkan {n} judul dari daftar tontonan Trakt Anda ke Harbor?#one",
+    "Tambahkan {n} judul dari daftar tontonan Trakt Anda ke Harbor?",
   "Add {title} to AniList": "Tambahkan {title} ke AniList",
   "Add {title} to MyAnimeList": "Tambahkan {title} ke MyAnimeList",
   "Add {title} to Simkl": "Tambahkan {title} ke Simkl",
@@ -525,8 +523,8 @@ const coverage: Record<string, string> = {
   "After you stop watching, a stream file stays cached for this long so reopening resumes instead of re-downloading. Older files are cleaned up automatically. Off deletes the file as soon as you leave the player.":
     "Setelah Anda berhenti menonton, file stream akan tetap disimpan dalam cache selama waktu ini agar saat dibuka kembali dapat dilanjutkan tanpa mengunduh ulang. File lama dibersihkan secara otomatis. Jika dinonaktifkan, file akan langsung dihapus saat Anda keluar dari pemutar.",
   "After {n} episodes": "Setelah {n} episode",
-  "After {n} episodes#few": "Setelah {n} episode#few",
-  "After {n} episodes#one": "Setelah {n} episode#one",
+  "After {n} episodes#few": "Setelah {n} episode",
+  "After {n} episodes#one": "Setelah {n} episode",
   "After-hours picks": "Pilihan selepas jam kerja",
   "Afternoon Picks": "Pilihan Sore",
   "Afternoon Roll": "Tontonan Sore",
@@ -575,11 +573,11 @@ const coverage: Record<string, string> = {
   "All video": "Semua video",
   "All years": "Semua tahun",
   "All {n} channels loaded": "Semua {n} saluran dimuat",
-  "All {n} channels loaded#few": "Semua {n} saluran dimuat#few",
-  "All {n} channels loaded#one": "Semua {n} saluran dimuat#one",
+  "All {n} channels loaded#few": "Semua {n} saluran dimuat",
+  "All {n} channels loaded#one": "Semua {n} saluran dimuat",
   "All {total} channels loaded": "Semua {total} saluran dimuat",
-  "All {total} channels loaded#few": "Semua {total} saluran dimuat#few",
-  "All {total} channels loaded#one": "Semua {total} saluran dimuat#one",
+  "All {total} channels loaded#few": "Semua {total} saluran dimuat",
+  "All {total} channels loaded#one": "Semua {total} saluran dimuat",
   "All-Time Great Series": "Serial Terbaik Sepanjang Masa",
   "All-Time Greats": "Karya Terbaik Sepanjang Masa",
   "All-time bests": "Yang terbaik sepanjang masa",

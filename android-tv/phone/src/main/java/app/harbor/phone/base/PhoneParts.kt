@@ -220,8 +220,6 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         scope.launch { snapshotFlow { app.accountEdits.recovery }.collect { if (!it.isNullOrEmpty()) lostRecovery.shows() } }
         // A child has no settings: whatever leads there, they close before they are up.
         scope.launch { snapshotFlow { way.settings != null && !app.active.hasSettings }.collect { if (it) way.settings = null } }
-        // Stremio is an offer in Settings here, not a page on the way in.
-        scope.launch { snapshotFlow { app.stack.firstOrNull() == Screen.Login }.collect { if (it) app.continueWithoutStremio() } }
     }
 
     private fun statusAddon(a: JsonObject, d: AddonDescriptor) = StatusAddon(

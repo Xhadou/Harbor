@@ -4,6 +4,7 @@ import app.harbor.core.base.readJson
 import app.harbor.tv.HttpError
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
+import app.harbor.tv.TitleService
 import app.harbor.tv.TrackerSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,7 @@ class TrackerCalendar(
     private val version: String = "1",
     private val clock: BrowseClock = BrowseClock(),
     private val get: suspend (String, Map<String, String>) -> String = ::withHeaders,
+    private val titles: TitleService = TitleService.shared,
 ) {
     val hasTrakt: Boolean get() = trakt != null
 
@@ -114,14 +116,14 @@ class TrackerCalendar(
         return dressed(ReleaseCalendar.gathered(listOf(list("show", "first_aired"), list("movie", "released"))), anime = false)
     }
 
-    /** With the pictures and the words Cinemeta has: Trakt gives none. */
+    /** With the pictures and the words of its details: Trakt gives none. */
     private suspend fun dressed(list: List<Release>, anime: Boolean = true): List<Release> {
         val gate = Semaphore(6)
         val found = coroutineScope {
             list.map { it.title }.filter { it.id.startsWith("tt") }.distinctBy { it.id }.map { t ->
                 async {
                     gate.withPermit {
-                        t.id to try { json("https://v3-cinemeta.strem.io/meta/${t.type}/${t.id}.json").jAt("meta").jObj() } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+                        t.id to try { titles.ask("meta/${t.type}/${t.id}.json") { json(it).jObj() }.jAt("meta").jObj() } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
                     }
                 }
             }.awaitAll().toMap()

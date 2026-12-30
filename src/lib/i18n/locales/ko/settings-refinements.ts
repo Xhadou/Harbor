@@ -72,7 +72,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "TV에서 에피소드 사이",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "애니메이션 목록을 Harbor로 가져오고 시청하면서 시청한 화수를 업데이트합니다. 기존 진행 상황은 유지됩니다.",
-  "Bringing your Stremio library?": "Stremio 라이브러리를 가져오시나요?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "One Piece 등 지원되는 작품을 스토리 편별로 탐색합니다. TMDB 키가 필요합니다.",
   "Browse pages": "페이지 탐색",
@@ -157,8 +156,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "이름, 같이 보기의 커서, 아바타 주변 테두리에 색을 적용합니다.",
   "Confirm clearing {name}": "{name} 지우기 확인",
-  "Connect Stremio to bring in your library and addons.":
-    "Stremio를 연결해 라이브러리와 애드온을 가져오세요.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "MyAnimeList 계정을 연결해 시청 진행 상황을 동기화하고 목록을 둘러보세요.",
   "Connect {service}": "{service} 연결",
@@ -377,7 +374,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "내 로컬 네트워크에서",
   "On-screen controls": "화면 컨트롤",
   "Open Harbor account": "Harbor 계정 열기",
-  "Open Stremio settings": "Stremio 설정 열기",
   "Open on YouTube": "YouTube에서 열기",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "시청 중 출연진을 열고 배우를 눌러 약력과 다른 작품을 확인하세요. 기기 내 얼굴 매칭을 켜서 화면에 누가 나오는지도 표시할 수 있습니다. 기본값은 꺼짐입니다.",

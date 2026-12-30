@@ -1,14 +1,13 @@
 import { addonOnlyMetadata } from "@/lib/metadata-policy";
-import { safeFetch } from "@/lib/safe-fetch";
+import { titleList } from "@/lib/title-service";
 import { meta as fetchMeta, type Meta } from "@/lib/cinemeta";
 import { watchTitleKey } from "@/lib/playback-history";
 import type { VoyageTheme } from "./types";
 
-const BASE = "https://v3-cinemeta.strem.io/catalog";
 const POOL_MAX = 40;
 const LIVE_MIN = 6;
-const PAGE = 50;
-const MAX_PAGES = 16;
+const PAGE = 100;
+const MAX_PAGES = 8;
 const EMPTY_STOP = 2;
 
 export type PoolExclude = { ids?: Set<string>; titles?: Set<string> };
@@ -42,21 +41,10 @@ async function curatedPool(theme: VoyageTheme, exclude?: PoolExclude): Promise<M
   return got.filter((m): m is Meta => usable(m, exclude));
 }
 
-function pageUrl(theme: VoyageTheme, skip: number): string {
-  const parts: string[] = [];
-  if (theme.genre) parts.push(`genre=${encodeURIComponent(theme.genre)}`);
-  if (skip > 0) parts.push(`skip=${skip}`);
-  const tail = parts.length > 0 ? `/${parts.join("&")}` : "";
-  return `${BASE}/${theme.type}/top${tail}.json`;
-}
-
 async function livePage(theme: VoyageTheme, skip: number): Promise<Meta[]> {
   if (addonOnlyMetadata()) return [];
   try {
-    const res = await safeFetch(pageUrl(theme, skip));
-    if (!res.ok) return [];
-    const j = (await res.json()) as { metas?: Meta[] };
-    return Array.isArray(j.metas) ? j.metas : [];
+    return await titleList(theme.type, { genre: theme.genre, skip });
   } catch {
     return [];
   }

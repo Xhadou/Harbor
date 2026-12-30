@@ -24,8 +24,6 @@ const repairs: Record<string, string> = {
   "5s": "5 с",
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "Классический нейросетевой удвоитель яркости с учётом краёв. Очень высокое качество, тяжело для GPU. Больше нейронов – резче и медленнее.",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Клиент для протокола Stremio. Две минуты на настройку, и почти всё – по желанию. Все ключи остаются под вашим контролем.",
   "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.":
     "Ретранслятор – это крошечный Cloudflare Worker, который передаёт команды воспроизведения, паузы и перемотки между вами и друзьями. Видеоданные через него никогда не проходят. Разверните свой в один клик (бесплатного тарифа хватит с запасом) или вставьте ссылку-приглашение друга, чтобы использовать его ретранслятор.",
   "A trained luma doubler that is cheap enough to leave on. Excellent on anime and flat-shaded sources. Pick a radius, larger is sharper and heavier.":
@@ -94,12 +92,8 @@ const repairs: Record<string, string> = {
     "Соберите любимые фильмы и сериалы. Полка для пересмотра, подборка на выходные – что угодно, лишь бы они были под рукой.",
   "Harbor asks your addons for titles and descriptions in this language. The TV menus stay in English.":
     "Harbor запрашивает у ваших дополнений названия и описания на этом языке. Меню на ТВ остаются на английском.",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor – независимый клиент. Он не связан со Stremio и не одобрен им.",
   "Harbor leads with one big title. Classic leads with rows.":
     "Harbor начинает с одного крупного названия. Classic – с рядов.",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "Harbor нужен хотя бы один источник, чтобы воспроизвести {title}. Установите дополнение с потоками или добавьте ключ debrid в настройках.",
   "Harbor sends no telemetry. This also drops outbound ad, analytics, and tracker requests that addons or metadata providers try to make, before they leave your machine.":
     "Harbor не отправляет телеметрию. Также блокируются исходящие рекламные, аналитические и трекерные запросы дополнений и провайдеров метаданных ещё до выхода с вашего устройства.",
   "Harbor tried {n} sources for {title} and none of them played. Usually that means a debrid key has expired, no stream addon is installed yet, or nothing has this title cached.":
@@ -173,8 +167,6 @@ const repairs: Record<string, string> = {
     "Редактор – это рабочая копия плеера. Нажмите на любой элемент, чтобы переместить, изменить размер, оформление или скрыть его.",
   "The engine listens on a local port and joins the DHT to find peers. Active transfers are the streams it currently has open.":
     "Движок слушает локальный порт и подключается к DHT для поиска пиров. Активные передачи – это потоки, открытые сейчас.",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "На следующих трёх экранах нужно вводить текст. Отсканируйте код – телефон сделает это за вас.",
   "The settings page has a list down the left. Click API near the bottom.":
     "Слева на странице настроек есть список. Нажмите API ближе к его концу.",
   "The two clock labels are ordinary controls. Move or hide either of them in the layout editor.":
@@ -209,8 +201,6 @@ const repairs: Record<string, string> = {
   "Your account needs activating": "Аккаунт нужно активировать",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Ваш раздел «Продолжить просмотр», список к просмотру и дополнения на этом телевизоре.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "Ваш раздел «Продолжить просмотр», список к просмотру и дополнения.",
   "Deploy your relay": "Развернуть свой ретранслятор",
   "Which account should the relay live in?": "В каком аккаунте разместить ретранслятор?",
   "Relay is live": "Ретранслятор запущен",

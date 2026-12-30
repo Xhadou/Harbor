@@ -108,14 +108,15 @@ enum SettingsCatalog {
                 toggle("harbor", trKey("Sign out")), toggle("harbor", trKey("Delete Harbor account")),
             ], view: .harborAccount),
         ]),
-        SettingsTab(id: "stremio", label: trKey("Stremio"), sections: [
-            SettingsSection(title: trKey("Stremio account"), subtitle: trKey("Library, watch progress, and addon collection sync from this account."),
-                            rows: [toggle("stremio", trKey("Stremio account"))], view: .stremio),
+        SettingsTab(id: "addons", label: trKey("Addons"), sections: [
+            SettingsSection(title: trKey("Addons"), rows: [toggle("addons", trKey("Addons")), toggle("addons", trKey("Add from URL"))], view: .addons),
             SettingsSection(rows: [
                 toggle("stremioDeeplinkInstall", trKey("Catch stremio:// install links inside Harbor")),
             ], shown: { $0.seesStremio }),
-            SettingsSection(title: trKey("Addons"), rows: [toggle("addons", trKey("Addons")), toggle("addons", trKey("Add from URL"))], view: .addons,
-                            shown: { $0.seesStremio }),
+        ]),
+        SettingsTab(id: "stremio", label: trKey("Import from Stremio"), sections: [
+            SettingsSection(title: trKey("Import from Stremio"), subtitle: trKey("Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio."),
+                            rows: [toggle("stremio", trKey("Stremio account"))], view: .stremio),
         ]),
     ])
 
@@ -516,7 +517,7 @@ enum SettingsCatalog {
                 KeyRow(field: "mdblistKey", label: trKey("MDBList · Letterboxd and Trakt scores"), desc: trKey("Letterboxd, Trakt, Metacritic, and audience scores."), placeholder: trKey("mdblist api key")),
                 KeyRow(field: "fanartKey", label: trKey("Fanart.tv · logos and backdrops"), desc: trKey("Logos and backdrops where TMDB comes up empty."), placeholder: trKey("personal key")),
                 KeyRow(field: "rpdbKey", label: trKey("RPDB · scores baked into posters"), desc: trKey("Paid. Bakes scores into the poster image itself."), placeholder: trKey("rpdb key")),
-            ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.")),
+            ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. Harbor works without a key too.")),
             SettingsSection(rows: [
                 SettingsRow(id: "posterBaseUrl", label: trKey("Custom poster service"), desc: trKey("Swap in Better Posters, PostersPlus, or your own URL template."), control: .text("https://btttr.cc")),
             ]),

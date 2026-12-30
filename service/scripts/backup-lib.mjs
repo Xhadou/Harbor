@@ -34,7 +34,7 @@ export const KEEP = [
 /** Tables whose rows are left out, and why. Their empty structure is kept. */
 export const SKIP = {
   imdb_shards: "rebuilt by refresh-imdb.mjs",
-  rank_lists: "rebuilt by refresh-rankings.mjs",
+  rank_lists: "rebuilt by refresh-rankings.mjs and refresh-titles.mjs",
   simkl_ratings: "a cache, filled again as titles are looked up",
   attempts: "rate-limit counters",
   handovers: "gone after ten minutes",

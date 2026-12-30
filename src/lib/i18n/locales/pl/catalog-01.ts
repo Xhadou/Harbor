@@ -146,8 +146,6 @@ const catalog01: Record<string, string> = {
     "W przeglądarce otwarto kartę MyAnimeList. Zatwierdź tam Harbor, a następnie skopiuj kod lub adres URL strony i wklej go poniżej.",
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "Klasyczny neuronowy algorytm podwajania rozdzielczości luminancji, ukierunkowany na krawędzie. Bardzo wysoka jakość, duże obciążenie GPU. Więcej neuronów oznacza ostrzejszy obraz i wolniejsze działanie.",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Klient protokołu Stremio. Konfiguracja zajmuje dwie minuty, a większość jej elementów jest opcjonalna. Każdy klucz pozostaje pod Twoją kontrolą.",
   "A compact upright slider that boosts past 100 percent.":
     "Kompaktowy pionowy suwak umożliwiający zwiększenie powyżej 100 procent.",
   "A country releases something": "Pojawia się tytuł z określonego kraju",

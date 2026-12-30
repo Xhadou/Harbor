@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useSettings } from "@/lib/settings";
-import { HANDOFF_STEPS, type HandoffStepId } from "@/lib/tv-handoff/handoff-protocol";
+import { HANDOFF_SETUP_STEPS } from "@/lib/tv-handoff/handoff-protocol";
 import type { BpOnboardStepProps } from "../../bp-onboarding-frame";
 import { useBpT } from "../../bp-i18n";
 import { useBpHandoff } from "../bp-handoff-context";
@@ -24,14 +24,13 @@ export function BpStepPhone({ setSatisfied }: BpOnboardStepProps) {
     setSatisfied(complete);
   }, [complete, setSatisfied]);
 
-  const settled: Record<HandoffStepId, string | null> = {
+  type Step = (typeof HANDOFF_SETUP_STEPS)[number];
+  const settled: Record<Step, string | null> = {
     tmdb: facts.tmdbKey.trim() ? t("TMDB connected") : null,
-    stremio: facts.stremioName ? t("Signed in as {name}", { name: facts.stremioName }) : null,
     harbor: facts.harborName ? t("Signed in as {name}", { name: facts.harborName }) : null,
   };
-  const waiting: Record<HandoffStepId, string> = {
+  const waiting: Record<Step, string> = {
     tmdb: t("Artwork and rows"),
-    stremio: t("Your Stremio library"),
     harbor: t("A Harbor account"),
   };
 
@@ -46,7 +45,7 @@ export function BpStepPhone({ setSatisfied }: BpOnboardStepProps) {
         />
 
         <ul className="flex shrink-0 flex-wrap items-center gap-x-[clamp(14px,1.5vw,28px)] gap-y-[clamp(6px,0.8vh,12px)]">
-          {HANDOFF_STEPS.map((s) => (
+          {HANDOFF_SETUP_STEPS.map((s) => (
             <li
               key={s}
               className="flex items-center gap-[clamp(7px,0.7vw,13px)] text-[clamp(11px,1.5vh,17px)] font-semibold"
