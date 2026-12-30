@@ -4,9 +4,17 @@ import type { TmdbDetail } from "@/lib/providers/tmdb";
 import { useT } from "@/lib/i18n";
 import { Tooltip } from "./tooltip";
 
-export function UpcomingCta({ detail, onTry }: { detail: TmdbDetail | null; onTry: () => void }) {
+/** In place of Play for what isn't out: a title, or an episode with a `date` of its own. */
+export function UpcomingCta({
+  detail,
+  date = detail?.kind === "movie" ? detail.releaseDate : detail?.firstAirDate,
+  onTry,
+}: {
+  detail?: TmdbDetail | null;
+  date?: string | null;
+  onTry: () => void;
+}) {
   const t = useT();
-  const date = detail?.kind === "movie" ? detail?.releaseDate : detail?.firstAirDate;
   const friendly = upcomingDateLabel(t, date);
   return (
     <Tooltip

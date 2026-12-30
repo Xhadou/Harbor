@@ -321,10 +321,10 @@ test("a late Nuvio snapshot cannot clear the next account's watchlist membership
         pullNuvioLibrarySnapshot: () => (accountId === "user-a" ? pullA : pullB),
       },
       "@/lib/watchlist": {
-      setWatchlistAggregate: (ids) => published.push([...ids]),
-      setWatchlistCloudIds: () => {},
-      settleWithCloud: () => {},
-    },
+        setWatchlistAggregate: (ids) => published.push([...ids]),
+        setWatchlistCloudIds: () => {},
+        settleWithCloud: () => {},
+      },
     });
 
     api.WatchlistSync();

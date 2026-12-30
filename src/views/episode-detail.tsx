@@ -6,6 +6,7 @@ import type { EpisodeDetail } from "@/lib/providers/tmdb/tmdb-episode-types";
 import type { CastEntry } from "@/lib/providers/tmdb";
 import { fetchEpisodeData } from "@/lib/episode-data-fetcher";
 import { meta as fetchCinemetaMeta } from "@/lib/cinemeta";
+import { isUpcomingDate } from "@/lib/dates";
 import { releaseInstant } from "@/lib/episode-release-countdown";
 import { useSettings, type Settings } from "@/lib/settings";
 import { useScrollMemory, useView, type EpisodeDetailPlayback, type PlayEpisode } from "@/lib/view";
@@ -23,6 +24,7 @@ import { TitlePlate } from "@/views/detail/title-plate";
 import { Pill } from "@/views/detail/pill";
 import { PlayModeHint } from "@/views/detail/play-mode-hint";
 import { TraktComments } from "@/views/detail/trakt-comments";
+import { UpcomingCta } from "@/views/detail/upcoming-cta";
 import { stremioIdToTraktTarget } from "@/lib/trakt/ids";
 
 export interface EpisodeDetailViewProps {
@@ -178,6 +180,8 @@ export function EpisodeDetailView({
     (target as { ids?: { tmdb?: number; imdb?: string } }).ids = epIds;
   }
 
+  const upcoming = isUpcomingDate(episodeData?.airDate);
+  const airDay = new Date(releaseInstant(episodeData?.airDate)).toLocaleDateString();
   const handlePlay = useCallback(() => {
     if (!seriesMeta || !episodeData) return;
     const playEpisode: PlayEpisode = {
@@ -189,8 +193,10 @@ export function EpisodeDetailView({
       overview: episodeData.overview || undefined,
       ...playback?.episode,
     };
-    openPicker(playback?.meta ?? seriesMeta, playEpisode, { autoPlay: settings.instantPlay });
-  }, [seriesMeta, episodeData, playback, openPicker, settings.instantPlay]);
+    openPicker(playback?.meta ?? seriesMeta, playEpisode, {
+      autoPlay: settings.instantPlay && !upcoming,
+    });
+  }, [seriesMeta, episodeData, playback, openPicker, settings.instantPlay, upcoming]);
 
   const handleSeriesClick = useCallback(() => {
     if (seriesMeta) openMeta(seriesMeta);
@@ -277,11 +283,7 @@ export function EpisodeDetailView({
 
               <div className="mt-6 flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted">
                 {episodeData.airDate && (
-                  <Pill>
-                    {t("Aired {date}", {
-                      date: new Date(releaseInstant(episodeData.airDate)).toLocaleDateString(),
-                    })}
-                  </Pill>
+                  <Pill>{upcoming ? airDay : t("Aired {date}", { date: airDay })}</Pill>
                 )}
                 {episodeData.runtime && episodeData.runtime > 0 && (
                   <Pill>{t("{n} min", { n: episodeData.runtime })}</Pill>
@@ -298,15 +300,19 @@ export function EpisodeDetailView({
               </div>
 
               <div className="mt-9 flex flex-wrap items-center gap-3">
-                <PlayModeHint>
-                  <button
-                    onClick={handlePlay}
-                    className="flex h-12 items-center gap-2.5 rounded-full bg-ink px-7 text-[15px] font-semibold text-canvas transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
-                  >
-                    <Play size={18} fill="currentColor" />
-                    {t("Play Episode")}
-                  </button>
-                </PlayModeHint>
+                {upcoming ? (
+                  <UpcomingCta date={episodeData.airDate} onTry={handlePlay} />
+                ) : (
+                  <PlayModeHint>
+                    <button
+                      onClick={handlePlay}
+                      className="flex h-12 items-center gap-2.5 rounded-full bg-ink px-7 text-[15px] font-semibold text-canvas transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+                    >
+                      <Play size={18} fill="currentColor" />
+                      {t("Play Episode")}
+                    </button>
+                  </PlayModeHint>
+                )}
                 {artworkHidden && (
                   <button
                     type="button"

@@ -85,7 +85,7 @@ function fetcher({ tmdb = null, canonical = null, fail = false } = {}) {
 }
 
 // Exercise the actual detail page's Play handler, not a parallel implementation.
-function playFromDetail(seriesMeta, episodeData, playback) {
+function playFromDetail(seriesMeta, episodeData, playback, upcoming = false) {
   const source = ts.createSourceFile(
     "detail.tsx",
     readFileSync(new URL("../src/views/episode-detail.tsx", import.meta.url), "utf8"),
@@ -109,6 +109,7 @@ function playFromDetail(seriesMeta, episodeData, playback) {
     seriesMeta,
     episodeData,
     playback,
+    upcoming,
     settings: { instantPlay: true },
     useCallback: (fn) => fn,
     getImageUrl: (url) => url,
@@ -141,6 +142,12 @@ test("split-cour lookup uses canonical metadata but Play keeps every source iden
   assert.equal(meta, entry);
   assert.deepEqual(episode, animePlayEpisode(row));
   assert.deepEqual(options, { autoPlay: true });
+});
+
+test("an episode that isn't out opens its sources and starts none by itself", () => {
+  const data = { seasonNumber: 1, episodeNumber: 2, name: "To come" };
+  const [, , options] = playFromDetail(parent, data, undefined, true);
+  assert.deepEqual(options, { autoPlay: false });
 });
 
 test("TMDB enrichment uses mapped coordinates without changing long-running absolute playback", async () => {
