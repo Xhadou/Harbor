@@ -357,6 +357,7 @@ struct TrailerLeaveTests {
         }
         #expect(!TrailerLeave(mode: .off).given && !TrailerLeave(rests: false).given && !TrailerLeave(net: .none).given)
         #expect(!TrailerLeave(net: .mobile).given && TrailerLeave(net: .mobile, mobile: true).given)
+        #expect(!TrailerLeave(net: .mobile, mobile: true, spent: true).given && TrailerLeave(spent: true).given)
     }
 
     @Test func eachProfileHasItsOwnChoice() {
