@@ -2,6 +2,9 @@ package app.harbor.phone.look
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.*
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -18,18 +21,22 @@ import androidx.compose.ui.unit.dp
 object Symbols {
     private val R = Icons.Rounded
     private val M = Icons.AutoMirrored.Rounded
+    /** Drawn as lines, beside words that are quiet. */
+    private val L = Icons.Outlined
 
     private val table: Map<String, () -> ImageVector> = mapOf(
         "alarm" to { R.Alarm },
         "antenna.radiowaves.left.and.right" to { R.SettingsInputAntenna },
         "arrow.clockwise" to { R.Refresh },
         "arrow.counterclockwise" to { R.Replay },
+        "arrow.backward" to { M.ArrowBack },
         "arrow.down" to { R.ArrowDownward },
         "arrow.up" to { R.ArrowUpward },
         "arrow.down.circle" to { R.ArrowCircleDown },
         "arrow.down.circle.dotted" to { R.Downloading },
         "arrow.down.circle.fill" to { R.ArrowCircleDown },
         "arrow.down.to.line" to { R.VerticalAlignBottom },
+        "arrow.forward" to { M.ArrowForward },
         "arrow.left.arrow.right" to { R.SwapHoriz },
         "arrow.triangle.2.circlepath" to { R.Sync },
         "arrow.trianglehead.swap" to { R.SwapHoriz },
@@ -75,6 +82,8 @@ object Symbols {
         "exclamationmark.triangle" to { R.WarningAmber },
         "eye" to { R.Visibility },
         "eye.slash" to { R.VisibilityOff },
+        "eye.line" to { L.Visibility },
+        "eye.slash.line" to { L.VisibilityOff },
         "faceid" to { R.Fingerprint },
         "touchid" to { R.Fingerprint },
         "film" to { R.Movie },
@@ -115,6 +124,7 @@ object Symbols {
         "pause.fill" to { R.Pause },
         "pause.circle" to { R.PauseCircleOutline },
         "pencil" to { R.Edit },
+        "pencil.line" to { L.Edit },
         "person.2" to { R.Group },
         "person.badge.key" to { R.ManageAccounts },
         "person.badge.plus" to { R.PersonAdd },

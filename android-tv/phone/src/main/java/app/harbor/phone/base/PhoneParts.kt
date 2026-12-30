@@ -62,6 +62,7 @@ import app.harbor.tv.PinAsk
 import app.harbor.tv.Screen
 import app.harbor.tv.Stremio
 import app.harbor.tv.TvProfile
+import app.harbor.tv.VaultStatus
 import app.harbor.tv.addonBase
 import app.harbor.tv.recoverySeal
 import kotlinx.coroutines.CoroutineScope
@@ -129,8 +130,10 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     /** Signing in here, so that the account's key is asked for once if this phone hasn't got it. */
     var signsIn by mutableStateOf(false)
     private var gate: Gate? = null
+    /** Signed in, but what opens the account's sign-ins is still to come. */
+    val asksKey: Boolean get() = signsIn && app.stack.firstOrNull() == Screen.Who && app.vaultStatus == VaultStatus.Locked
     /** What the sign-in page is at, till somebody is in. A phone that had an account is asked for that one. */
-    fun gate(): Gate = gate ?: Gate(app, app.harbor.username != null, lostRecovery::settled).also { gate = it }
+    fun gate(): Gate = gate?.takeIf { !app.harborEnded || it.ended } ?: Gate(app, app.harbor.username != null, lostRecovery::settled).also { gate = it }
     /** Nobody has gone in since the start or the sign-in: with one profile without a PIN there is nobody to ask for. */
     var fresh by mutableStateOf(true)
 
@@ -199,9 +202,10 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         way.filmGone = FilmKeeper::close
         app.forgotten = ::forget
         scope.launch {
-            snapshotFlow { Triple(app.active?.let { listOf(it.syncId, it.kid, it.age) }, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) }.collect { (_, on, out) ->
+            snapshotFlow { Triple(app.active?.let { listOf(it.syncId, it.kid, it.age) }, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) to asksKey }.collect { (now, asksKey) ->
+                val (_, on, out) = now
                 if (out) { signsIn = true; fresh = true }
-                else gate = null
+                else if (!asksKey) gate = null
                 if (on) { signsIn = false; fresh = false }
                 enter(app.active)
                 // What one had open is never another's, and whoever comes back starts at Home.

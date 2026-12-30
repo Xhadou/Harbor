@@ -9,9 +9,10 @@ import kotlinx.coroutines.sync.withLock
 
 /**
  * A refusal or failure from Harbor's servers, with `message` already fit to show.
- * `status` is 0 when the servers were not reached at all.
+ * `status` is 0 when the servers were not reached at all; `about` which of the things typed it is about,
+ * where it is one of them alone.
  */
-class HarborException(val status: Int, val code: String?, message: String) : Exception(message) {
+class HarborException(val status: Int, val code: String?, message: String, val about: TypedPart? = null) : Exception(message) {
     /** Passing trouble (no connection, a busy or restarting server); the same request may get through later. */
     val retryable: Boolean get() = status == 0 || status == 408 || status == 409 || status == 429 || status >= 500
 }
@@ -69,6 +70,17 @@ private fun plainMessage(code: String?, reason: String?, status: Int): String {
     }
 }
 
+/** Which of the things somebody typed. */
+enum class TypedPart { Name, Password, Again, Key }
+
+/** What a refusal is about, for a page that asks for one thing at a time; found as [plainMessage] finds its words. */
+internal fun typedPart(code: String?, reason: String?): TypedPart? = when (if (code == "validation" || reason in BY_REASON) reason else code) {
+    "too-short", "invalid", "reserved", "taken", "profanity", "max-length", "username_taken", "blocked_text" -> TypedPart.Name
+    "password_too_short" -> TypedPart.Password
+    "recovery_invalid" -> TypedPart.Key
+    else -> null
+}
+
 /**
  * The failure behind a non-success answer. `body` is JSON `{error, message?}` from the service,
  * but may be anything: Cloudflare answers with an HTML page when it refuses or the service is down.
@@ -77,7 +89,7 @@ internal fun apiFailure(status: Int, body: String): HarborException {
     val o = runCatching { Parser.parseToJsonElement(body) }.getOrNull() as? JsonObject
     val code = (o?.get("error") as? JsonPrimitive)?.contentOrNull
     val reason = (o?.get("message") as? JsonPrimitive)?.contentOrNull
-    return HarborException(status, code, accountMessage(code, reason, status))
+    return HarborException(status, code, accountMessage(code, reason, status), typedPart(code, reason))
 }
 
 internal fun networkFailure() = HarborException(0, "network", tr(NETWORK))

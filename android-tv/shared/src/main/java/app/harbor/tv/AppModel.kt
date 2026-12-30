@@ -762,10 +762,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** Profiles, what other profiles may do, and a Harbor account made here (SettingsAccount.kt). */
     val accountEdits = AccountEdits(this, prefs)
 
-    fun signInHarbor(username: String, password: String) {
-        if (busy) return
-        if (username.isBlank() || password.isEmpty()) { error = tr("Enter your username and password."); return }
-        enterHarbor {
+    fun signInHarbor(username: String, password: String, answer: (GateAnswer) -> Unit = {}) {
+        if (busy) return answer(GateAnswer.Ignored)
+        if (username.isBlank() || password.isEmpty()) { error = tr("Enter your username and password."); return answer(GateAnswer.Refused(error.orEmpty())) }
+        enterHarbor(answer) {
             val key = harbor.signIn(username.trim(), password)
             arrived()
             vault.rememberPasswordKey(key)
@@ -796,7 +796,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     /** Into the account `signIn` brings, up to Who's watching, or why not. */
-    private fun enterHarbor(signIn: suspend () -> Unit) {
+    private fun enterHarbor(answer: (GateAnswer) -> Unit = {}, signIn: suspend () -> Unit) {
         busy = true
         error = null
         viewModelScope.launch {
@@ -807,7 +807,11 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             }
                 .onSuccess { stack.clear(); stack.add(Screen.Who) }
                 .onFailure { error = it.message ?: "Could not sign in to Harbor" }
-            busy = false
+                .let { answered ->
+                    busy = false
+                    val e = answered.exceptionOrNull()
+                    answer(if (e == null) GateAnswer.SignedIn else GateAnswer.Refused(error.orEmpty(), (e as? HarborException)?.about))
+                }
         }
     }
 
