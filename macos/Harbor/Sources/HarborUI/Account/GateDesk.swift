@@ -19,7 +19,7 @@ final class GateDesk {
     enum Form {
         case signIn, create, reset
 
-        /// What it asks for, one thing after another. The phone asks for all of it at once.
+        /// What it asks for, one thing after another.
         var asks: [Ask] {
             switch self {
             case .signIn: [.name, .password]

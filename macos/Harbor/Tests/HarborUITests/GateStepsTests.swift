@@ -1,8 +1,11 @@
-import AppKit
 import Foundation
 @testable import HarborKit
-@testable import HarborUI
 import Testing
+#if os(iOS)
+@testable import HarborPhone
+#else
+@testable import HarborUI
+#endif
 
 extension Households {
     /// The sign-in page's questions one after another: which follows, where back leads, and where a refusal is said.
@@ -174,6 +177,27 @@ extension Households {
             for _ in 0..<4 { d.next() }
             try await sent(d)
             #expect(d.step == .code("AAAAA-BBBBB-CCCCC-DDDDD") && !d.canGoBack && d.password.isEmpty && d.again.isEmpty)
+        }
+
+        @Test func theDotsCountTheKeyAtTheEndAndEachStepIsFurtherIn() async throws {
+            let d = try await gate(["harborKnown": "false"]), keys = KeyDesk()
+            fill(d)
+            var seen = [d.dots.at], deep = [d.depth(d.page(keys))]
+            #expect(d.dots.count == 5)
+            for _ in 0..<3 { d.next(); seen.append(d.dots.at); deep.append(d.depth(d.page(keys))) }
+            d.next()
+            try await sent(d)
+            #expect(seen + [d.dots.at] == [0, 1, 2, 3, 4])
+            deep.append(d.depth(d.page(keys)))
+            #expect(deep == deep.sorted() && Set(deep).count == 5)
+            #expect(try await gate().dots.count == 2, "signing in has no key to show")
+        }
+
+        @Test func aRecoveryKeyIsPutIntoItsBlocksWhileItGrows() {
+            #expect(RecoveryKeyBlocks.tidy("AAAAA", "AAAAAb") == "AAAAA-B")
+            #expect(RecoveryKeyBlocks.tidy("", "aaaaa bbbbb ccccc ddddd") == "AAAAA-BBBBB-CCCCC-DDDDD")
+            #expect(RecoveryKeyBlocks.tidy("AAAAA-B", "AAAAA-") == "AAAAA-", "taking a letter off leaves the rest alone")
+            #expect(RecoveryKeyBlocks.tidy("AAAAA-BB", "AAAA-BB") == "AAAA-BB")
         }
     }
 }

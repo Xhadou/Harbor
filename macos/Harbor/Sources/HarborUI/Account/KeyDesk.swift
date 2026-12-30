@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// After a sign-in where this Mac doesn't have the account's key yet: without it the sealed Stremio
+/// After a sign-in where this device doesn't have the account's key yet: without it the sealed Stremio
 /// sign-in stays shut, and Stremio would be asked for again (vault-key-panel.tsx).
 @MainActor
 @Observable
@@ -25,10 +25,10 @@ final class KeyDesk {
     /// Typing takes back what was said about it.
     func touched() { if note != nil { withAnimation(Motion.quick) { note = nil } } }
 
-    /// Waits for another device to hand the key over, for as long as its step is up.
-    func link(_ model: AppModel, done: () -> Void) async {
+    /// Waits for another device to hand the key over, for as long as its step is up. `name` is what they call this one.
+    func link(_ model: AppModel, name: String = "Mac", done: () -> Void) async {
         code = nil
-        switch await model.link(shown: { c in withAnimation(Motion.quick) { code = c } }) {
+        switch await model.link(name: name, shown: { c in withAnimation(Motion.quick) { code = c } }) {
         case .done: done()
         case .unreachable: turn(.ask, note: tr("Couldn't reach Harbor. Check your connection and try again."))
         case .expired: turn(.ask)
@@ -43,7 +43,7 @@ final class KeyDesk {
         Task {
             defer { busy = false }
             guard await model.vault.unlockWithRecovery(typed) else { return withAnimation(Motion.quick) { note = tr("That recovery key didn't work.") } }
-            await model.refreshAccount()
+            await model.unlocked()
             done()
         }
     }
