@@ -157,8 +157,8 @@ private struct JumpButton: View {
 
 /// "12 January 2027" for an episode that isn't out yet.
 enum ReleaseDay {
-    @MainActor static func coming(_ released: String?) -> String? {
-        guard let released, let day = try? Date(String(released.prefix(10)), strategy: .iso8601.year().month().day()), day > Date() else { return nil }
-        return day.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: Words.current.language)))
+    @MainActor static func coming(_ released: String?, _ clock: BrowseClock = BrowseClock()) -> String? {
+        guard let released, EpisodeDates.isUpcoming(released, clock), let day = try? Date(String(released.prefix(10)), strategy: .iso8601.year().month().day()) else { return nil }
+        return day.formatted(Date.FormatStyle(locale: Locale(identifier: Words.current.language), timeZone: .gmt).day().month(.wide).year())
     }
 }
