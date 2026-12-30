@@ -300,7 +300,12 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         val at = if (cameUp && position > 5_000) position else askedFrom
         // The link may only have run out, or the line broken once.
         if (!brokeDown && why == null && !cantDecode) { brokeDown = true; mended = true; return open(at, again = true) }
-        if (!cameUp && request.auto) gave.next(request)?.let { Log.i(LOG, "source gave way to the next"); return load(it, at) }
+        if (!cameUp && request.auto) {
+            // A debrid service that has no link says nothing against the source.
+            if (why == null) host.passedOver(request, "load-failed")
+            gave.next(request)?.let { Log.i(LOG, "source gave way to the next"); return load(it, at) }
+        }
+        host.broke(request)
         askedFrom = at
         exo.stop()
         failure = why?.words?.let { SourceError(tr("Harbor couldn't play this source"), it, why.wantsService) } ?: SourceError.of(status, exhausted = gave.times > 0 && !cameUp)
@@ -364,7 +369,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
             val waited = now - askedAt
             pill = StreamPill.at(waited, brokeDown)
             val limit = settings.giveWayAfterSec
-            if (limit != null && request.auto && waited > limit * 1_000L) gave.next(request)?.let { return load(it, askedFrom) }
+            if (limit != null && request.auto && waited > limit * 1_000L) gave.next(request)?.let { host.passedOver(request, "load-failed"); return load(it, askedFrom) }
             if (waited > SILENT && !request.saved) failure = SourceError.of(0, exhausted = false).copy(silent = true)
         }
         if (toast == null && checkUntil in 1..now) {
@@ -379,6 +384,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         if (!clipChecked && request.auto && dur > 0) {
             clipChecked = true
             if (PlaceholderClip.standsIn(dur, minutes(request.title.runtime), request.anime)) {
+                host.passedOver(request, "stub_${dur / 1_000}s", clip = true)
                 val other = gave.next(request)
                 if (other != null) { say(tr("Last source wasn't actually cached on your debrid yet. Trying another.")); return load(other, askedFrom) }
                 exo.stop()
