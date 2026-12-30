@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.browse.*
+import app.harbor.core.browse.RowNames
 import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
@@ -141,7 +142,7 @@ private fun FilteredPage(name: String, filter: TitleFilter, first: String) {
             BrowsePage.State.Empty -> item("empty") { Nothing("film.stack", tr("Nothing here yet.")) }
             // A film's genre has rows of shows too, and the other way round.
             BrowsePage.State.Ready -> items(rows.rows.filter { r -> r.shown.any { !it.heldBy(held) } }, { "row|" + it.key }) { r ->
-                TitleShelf(r.key, Words.current.text(r.row.title), r.shown.filter { !it.heldBy(held) }, ranked = r.isTen, goesOn = if (r.isTen) null else ({ model!!.more(r.key) }))
+                TitleShelf(r.key, RowNames.called(r, RowNames.title(r.row)), r.shown.filter { !it.heldBy(held) }, ranked = r.isTen, goesOn = if (r.isTen) null else ({ model!!.more(r.key) }))
             }
         }
     }
@@ -176,7 +177,7 @@ private fun RowList(model: FeedModel?, rowKey: String, title: String) {
     val state by model.state.collectAsState()
     val row = state.rows.firstOrNull { it.key == rowKey }?.row
     val across = wallAcross()
-    PageFrame(title, note = row?.kicker) {
+    PageFrame(title, note = row?.kicker?.let(RowNames::shown)) {
         if (row == null && state.state != BrowsePage.State.Loading) item("none") { Nothing("film.stack", tr("Nothing here yet.")) }
         else titleWall("row|$rowKey", row?.items.orEmpty(), across, going = row?.hasMore ?: true, goesOn = { model.more(rowKey) })
     }

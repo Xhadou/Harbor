@@ -9,9 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.browse.*
+import app.harbor.core.browse.RowNames
 import app.harbor.core.data.*
 import androidx.compose.foundation.lazy.items
 import app.harbor.phone.base.*
@@ -129,7 +129,7 @@ internal fun shownRows(all: List<FeedModel.Row>, look: PageRows): List<FeedModel
 @Composable
 internal fun FeedShelf(row: FeedModel.Row, name: String?, model: FeedModel, list: (title: String) -> ListPage) {
     val way = LocalWay.current
-    val title = name ?: Words.current.text(row.row.title)
+    val title = RowNames.called(row, name ?: RowNames.title(row.row))
     if (row.failed) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ShelfHead(title)
