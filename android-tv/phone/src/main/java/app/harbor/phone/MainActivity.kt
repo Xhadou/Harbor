@@ -36,7 +36,7 @@ class MainActivity : HarborActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Standins.take(intent)
+        Standins.take(application, intent)
         // What the phone can decode decides which sources it is offered.
         Device.init(this)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))

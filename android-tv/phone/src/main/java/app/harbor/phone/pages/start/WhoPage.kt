@@ -13,15 +13,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -29,8 +32,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
@@ -42,8 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -64,23 +65,18 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
+import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.Secrets
-import app.harbor.phone.look.Detents
 import app.harbor.phone.look.Face
-import app.harbor.phone.look.HarborSheet
-import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.LocalReduced
-import app.harbor.phone.look.MainButton
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Nothing
-import app.harbor.phone.look.SheetHead
 import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
@@ -114,6 +110,7 @@ private const val LAST = "lastProfile"
 @Composable
 fun WhoPage(app: AppModel, asks: Boolean, open: () -> Float) {
     val context = LocalContext.current
+    val parts = LocalApp.current
     val reduced = LocalReduced.current
     val scope = rememberCoroutineScope()
     fun last() = inFront(app.profiles, app.active?.syncId ?: Secrets.preferences(context.applicationContext as Application).getString(LAST, null))?.syncId
@@ -153,7 +150,7 @@ fun WhoPage(app: AppModel, asks: Boolean, open: () -> Float) {
     }
     LaunchedEffect(app.profiles) {
         if (app.profiles.none { it.syncId == front }) front = last()
-        app.profiles.forEach { Wash.make(context, it) }
+        app.profiles.forEach { Wash.make(context, it, app.pictures.file(it.syncId)) }
     }
     DisposableEffect(Unit) { onDispose { Wash.keepOnly(app.active) } }
 
@@ -191,7 +188,7 @@ fun WhoPage(app: AppModel, asks: Boolean, open: () -> Float) {
                 key(s) {
                     val far = { if (reduced) 0f else 1 - there.value }
                     Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (reduced) there.value else 1f }) {
-                        PinPad(app, s, PadWay(far, { spots[s.profile.syncId] }) { padAt = it }) { app.back() }
+                        PinPad(app, s, PadWay(far, { spots[s.profile.syncId] }) { padAt = it }, faces = asks) { app.back() }
                     }
                 }
             }
@@ -218,7 +215,7 @@ fun WhoPage(app: AppModel, asks: Boolean, open: () -> Float) {
         }
     }
 
-    HarborSheet(adds, { adds = false }, Detents.Fits) { NewProfile(app, { adds = false }) { p -> adds = false; press(p) } }
+    if (parts != null) NewProfileSheet(parts, adds, { adds = false }, ::press)
 }
 
 // ------------------------------------------------------------ the faces
@@ -274,7 +271,7 @@ private fun Faces(app: AppModel, first: TvProfile?, picked: String?, on: Boolean
         if (app.accountEdits.allows(Capability.AddProfiles) && app.heldBy() == null) QuietWords(tr("Add profile"), Modifier.graphicsLayer { alpha = words }, "plus", on, add)
     }
 
-    BoxWithConstraints(modifier.fillMaxSize().safeDrawingPadding()) {
+    BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime))) {
         val low = maxHeight < 620.dp
         when {
             // The largest words go beside the faces, one under the other.
@@ -311,35 +308,11 @@ private fun Roster(app: AppModel) {
     LaunchedEffect(Unit) { if (!app.rosterLoading) app.refreshRoster() }
     val spec = Motion.quick.here<Float>()
     AnimatedContent(app.rosterLoading, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, contentAlignment = Alignment.Center, label = "loading") { loading ->
-        Column(Modifier.fillMaxSize().safeDrawingPadding(), Arrangement.Center, Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime)), Arrangement.Center, Alignment.CenterHorizontally) {
             if (loading) Working(size = 34.dp) else {
                 Nothing("wifi.slash", tr("Couldn't load this page"), text = tr("Couldn't reach Harbor. Check your connection and try again."), action = tr("Try again")) { app.refreshRoster() }
                 QuietWords(tr("Sign out")) { app.signOutHarbor() }
             }
         }
-    }
-}
-
-// ------------------------------------------------------------ a new one
-
-/** "New profile". What else there is to choose about it is in its Settings. */
-@Composable
-private fun ColumnScope.NewProfile(app: AppModel, close: () -> Unit, made: (TvProfile) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    val field = remember { FocusRequester() }
-    val edits = app.accountEdits
-    LaunchedEffect(Unit) { edits.note = null; field.requestFocus() }
-    fun create() {
-        val word = name.trim()
-        if (word.isEmpty() || edits.working) return
-        val before = app.profiles.map { it.syncId }
-        edits.add(word) { app.profiles.firstOrNull { it.syncId !in before }?.let(made) ?: close() }
-    }
-    SheetHead(tr("profile.new"), close)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 16.dp), Arrangement.spacedBy(16.dp)) {
-        GateField(name, tr("Display name"), focus = field, next = ImeAction.Go, enter = ::create) { name = it.take(40); edits.note = null }
-        said(edits.note)?.let { GateWhy(it) }
-        MainButton(tr("Create profile"), busy = edits.working, enabled = name.isNotBlank(), go = ::create)
-        Spacer(Modifier.height(LocalBarRoom.current))
     }
 }

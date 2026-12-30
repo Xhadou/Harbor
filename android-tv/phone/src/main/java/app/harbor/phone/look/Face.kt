@@ -22,14 +22,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.harbor.phone.base.LocalApp
 import app.harbor.tv.TvProfile
+import java.io.File
 
 /** A profile's picture, or its letter on its colour. */
 @Composable
 fun Face(profile: TvProfile, modifier: Modifier = Modifier, size: Dp = 96.dp) {
     val avatar = profile.avatar
     val url = profile.avatarUri ?: avatar?.takeIf { it.startsWith("http") }
-    val inline = remember(avatar) { avatar?.let(::inlinePicture) }
+    val own = LocalApp.current?.app?.pictures?.file(profile.syncId)
+    val inline = remember(avatar, own) { own?.let { ownPicture(it.first) } ?: avatar?.let(::inlinePicture) }
     Box(modifier.size(size).clip(CircleShape).background(cssColor(profile.color)).clearAndSetSemantics { }, Alignment.Center) {
         when {
             inline != null -> Image(remember(inline) { inline.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -39,6 +42,9 @@ fun Face(profile: TvProfile, modifier: Modifier = Modifier, size: Dp = 96.dp) {
         }
     }
 }
+
+/** One from the phone's own photos, kept small beside the app ([app.harbor.tv.OwnPictures]). */
+internal fun ownPicture(file: File): Bitmap? = runCatching { BitmapFactory.decodeFile(file.path) }.getOrNull()
 
 /** A picture that is written out in the profile itself ("data:image/…;base64,"). */
 internal fun inlinePicture(avatar: String): Bitmap? = avatar.takeIf { it.startsWith("data:image/") }?.substringAfter("base64,", "")?.takeIf { it.isNotEmpty() }?.let { text ->
