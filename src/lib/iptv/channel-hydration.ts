@@ -1,10 +1,9 @@
 import { addonOnlyMetadata } from "@/lib/metadata-policy";
 import { lruSet } from "@/lib/cache";
-import { safeFetch as fetch } from "@/lib/safe-fetch";
+import { titleList, titleMeta } from "@/lib/title-service";
 import type { Meta } from "@/lib/cinemeta";
 import { extractTitleFromChannelName } from "./channel-title";
 
-const CINEMETA = "https://v3-cinemeta.strem.io";
 const STORAGE_KEY = "harbor.iptv.hydration.v2";
 const TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_CACHE = 5000;
@@ -100,7 +99,6 @@ async function doHydrate(
   query: string,
   preferType: "movie" | "series" | null,
 ): Promise<Meta | null> {
-  const encoded = encodeURIComponent(query);
   const types: Array<"series" | "movie"> =
     preferType === "series"
       ? ["series", "movie"]
@@ -109,10 +107,7 @@ async function doHydrate(
         : ["series", "movie"];
   for (const type of types) {
     try {
-      const res = await fetch(`${CINEMETA}/catalog/${type}/top/search=${encoded}.json`);
-      if (!res.ok) continue;
-      const json = (await res.json()) as { metas?: Meta[] };
-      const list = json.metas ?? [];
+      const list = await titleList(type, { search: query });
       const match = pickBestMatch(list, query);
       if (match) {
         const full = await fetchFullMeta(type, match.id);
@@ -125,10 +120,7 @@ async function doHydrate(
 
 async function fetchFullMeta(type: "movie" | "series", id: string): Promise<Meta | null> {
   try {
-    const res = await fetch(`${CINEMETA}/meta/${type}/${id}.json`);
-    if (!res.ok) return null;
-    const json = (await res.json()) as { meta?: Meta };
-    return json.meta ?? null;
+    return (await titleMeta(type, id)).meta;
   } catch {
     return null;
   }

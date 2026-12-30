@@ -60,7 +60,7 @@ export function BasicsPanel() {
     <>
       <Section title={t("Essentials")} subtitle={t("Four things worth checking once.")}>
         <SRow
-          title={t("Stremio account")}
+          title={user ? t("Stremio account") : t("Import from Stremio")}
           description={
             user
               ? t(
@@ -69,7 +69,9 @@ export function BasicsPanel() {
                     email: maskEmail(user.email, reveal),
                   },
                 )
-              : t("Sign in to sync your library, add-ons and watch history with Stremio.")
+              : t(
+                  "Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio.",
+                )
           }
           trailing={
             <>

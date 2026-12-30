@@ -23,13 +23,6 @@ export function BpStepDone() {
       text: t("{n} streaming services on", { n: facts.servicesOn }),
     },
     {
-      key: "stremio",
-      on: facts.stremioName !== null,
-      text: facts.stremioName
-        ? t("Signed in as {name}", { name: facts.stremioName })
-        : t("Not signed in to Stremio. Your library stays local."),
-    },
-    {
       key: "harbor",
       on: facts.harborName !== null,
       text: facts.harborName

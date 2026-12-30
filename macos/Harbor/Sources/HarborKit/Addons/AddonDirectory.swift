@@ -71,6 +71,16 @@ public struct DirectoryAddon: Hashable, Sendable, Identifiable {
             || (m?.strings("types") ?? []).contains(where: Self.adult.test) || Self.adult.test(name) || AddonManager.isAdult(descriptor)
     }
 
+    /// It finds streams for films or for shows, whether it says so for the one resource or for all of them.
+    public var findsFilms: Bool {
+        let m = descriptor.object("manifest"), all = m?.strings("types") ?? []
+        return (m?.array("resources") ?? []).contains { r in
+            guard r.string ?? r.object?.text("name") == "stream" else { return false }
+            let types = r.object?.strings("types") ?? []
+            return !Set(types.isEmpty ? all : types).isDisjoint(with: ["movie", "series"])
+        }
+    }
+
     public func says(_ words: String) -> Bool {
         let words = words.lowercased()
         return [name, description, slug ?? id].contains { $0.lowercased().contains(words) }
@@ -130,6 +140,11 @@ public actor AddonDirectory {
         let ids = Set(found.compactMap(\.manifestId))
         let rest = await stremios().filter { a in allowed(a) && !ids.contains(a.manifestId ?? "") && (search.isEmpty || a.says(search)) }
         return Page(addons: found.filter(allowed) + rest, more: false)
+    }
+
+    /// The best-starred that find films or shows, for whoever has none yet. Empty where nobody can say.
+    public func sources(besides own: Set<String>, most: Int = 6) async -> [DirectoryAddon] {
+        Array(await list(.top).addons.filter { $0.findsFilms && !$0.isAdult && !own.contains($0.manifestId ?? "") }.prefix(most))
     }
 
     public func rising(adult: Bool = false) async -> [DirectoryAddon] {

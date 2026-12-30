@@ -102,11 +102,11 @@ private struct NewProfileForm: View {
     @ViewBuilder private var login: some View {
         let name = app.primary?.name ?? ""
         Section {
-            Picker(tr("Stremio account"), selection: $form.draft.shares) {
-                Text(tr("Use {name}'s", ["name": name])).tag(true)
-                Text(tr("Use my own")).tag(false)
+            Picker(tr("Addons"), selection: $form.draft.shares) {
+                Text(tr("Share with {name}", ["name": name])).tag(true)
+                Text(tr("Use its own addons")).tag(false)
             }
-        } footer: { Foot(form.draft.shares ? tr("Use the primary profile's Stremio library, watchlist, and addons.") : tr("Library and addons stay separate. Stremio is optional: sign in later in Settings, or not at all.")) }
+        } footer: { Foot(form.draft.shares ? tr("The same addons as the primary profile, and its Stremio account if it has one.") : tr("This profile's addons are set up by themselves.")) }
         if !form.draft.shares {
             Section { BringRows(bring: $form.bring, source: form.source) } header: { Text(tr("Start with data from {name}", ["name": name])) } footer: { Foot(tr("Copied once. Afterwards this profile keeps its own copy.")) }
         }

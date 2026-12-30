@@ -12,6 +12,7 @@ function limiterOf(env: Env, path: string): RateLimit | undefined {
   if (path.startsWith("/api/imdb/")) return env.IMDB_LIMIT;
   if (path === "/api/simkl/ratings") return env.SIMKL_LIMIT;
   if (path.startsWith("/rank/")) return env.RANK_LIMIT;
+  if (path.startsWith("/titles/")) return env.TITLE_LIMIT;
   return undefined;
 }
 

@@ -15,7 +15,7 @@ import { cleanup, runCleanup } from "./cleanup";
 import { content } from "./content";
 import { handover } from "./handover";
 import { bugReport, feedback } from "./reports";
-import { rankFile, uploadRankings } from "./rankings";
+import { rankFile, uploadRankings, uploadTitles } from "./rankings";
 import { ratings } from "./simkl";
 import { imdb, uploadImdb } from "./imdb";
 import { limitLookups } from "./limits";
@@ -23,6 +23,7 @@ import { log, logError, logRequest } from "./log";
 import { setBlocked } from "./moderation";
 import { social } from "./social";
 import { push, state } from "./sync";
+import { titles } from "./titles";
 import { artwork, images, passthrough } from "./tvdb";
 import { CORS, type Env, HttpError, countQueries, json } from "./util";
 
@@ -73,6 +74,10 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (request.method === "PUT" && path === "/admin/imdb") return await uploadImdb(request, env);
     if (request.method === "PUT" && path === "/admin/rankings")
       return await uploadRankings(request, env);
+    if (request.method === "PUT" && path === "/admin/titles")
+      return await uploadTitles(request, env);
+    if (request.method === "GET" && path.startsWith("/titles/"))
+      return await titles(request, env, path);
     if (request.method === "GET" && path.startsWith("/rank/")) return await rankFile(env, path);
     if (request.method === "GET" && path === "/admin/reports")
       return await listReports(request, env);

@@ -248,6 +248,10 @@ function InstallerViewport({
 
   return createPortal(
     <SoftDiv
+      // A dialog, so one it was opened from leaves Escape and Tab to it.
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("Setup · {title}", { title })}
       data-arrives=""
       className="fixed inset-0 z-[240] flex flex-col bg-black/82 backdrop-blur-md"
     >

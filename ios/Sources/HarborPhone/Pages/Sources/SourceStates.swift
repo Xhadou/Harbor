@@ -106,13 +106,14 @@ struct AddSource: View {
     @State private var link = ""
     @State private var busy = false
     @State private var note: String?
+    @State private var setup: AddonDesk.Sheet?
 
     var body: some View {
+        let desk = app.extras.addons, offers = desk.offers
         Form {
             Section {
-                TextField(tr("Addon link"), text: $link, prompt: Text(verbatim: "https://…/manifest.json")).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.done).onSubmit(add)
-                Button(action: add) { HStack { Text(busy ? tr("Adding…") : tr("Add")); if busy { Spacer(); ProgressView() } } }
-                    .disabled(busy || link.trimmingCharacters(in: .whitespaces).isEmpty)
+                ForEach(offers) { a in SourceOffer(addon: a) { setup = .setup(a, managed: nil) } }
+                if desk.asksForOffers { ProgressView().frame(maxWidth: .infinity) }
             } header: {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(tr("Add a streaming source")).font(.title3.bold()).foregroundStyle(Theme.ink)
@@ -120,10 +121,18 @@ struct AddSource: View {
                         .font(.subheadline).foregroundStyle(Theme.inkMuted)
                 }
                 .textCase(nil).padding(.bottom, 10)
-            } footer: { if let note { Text(note).foregroundStyle(Theme.danger) } else { Foot(tr("Paste the link from an addon's page; a stremio:// link works too.")) } }
+            }
+            Section {
+                TextField(tr("Addon link"), text: $link, prompt: Text(verbatim: "https://…/manifest.json")).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.done).onSubmit(add)
+                Button(action: add) { HStack { Text(busy ? tr("Adding…") : tr("Add")); if busy { Spacer(); ProgressView() } } }
+                    .disabled(busy || link.trimmingCharacters(in: .whitespaces).isEmpty)
+            } header: { if !offers.isEmpty { Text(tr("Or paste an addon's link")).textCase(nil) } } footer: { if let note { Text(note).foregroundStyle(Theme.danger) } else { Foot(tr("Paste the link from an addon's page; a stremio:// link works too.")) } }
             Section { Button(tr("Browse addons")) { app.leaveSources(to: "addons") } }
         }
         .scrollContentBackground(.hidden).foregroundStyle(Theme.ink)
+        .animation(Motion.quick, value: offers.map(\.id)).animation(Motion.quick, value: desk.asksForOffers)
+        .task { await desk.offerSources() }
+        .sheet(item: $setup) { if case .setup(let a, let managed) = $0 { SetupSheet(addon: a, managed: managed).environment(app).says(app) } }
     }
 
     private func add() {
@@ -135,5 +144,25 @@ struct AddSource: View {
             if added { link = "" }
             withAnimation(Motion.quick) { note = words }
         }
+    }
+}
+
+/// One of the directory's best sources: "Set up" opens its options, one without any is added at once.
+private struct SourceOffer: View {
+    let addon: DirectoryAddon
+    let setUp: () -> Void
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let desk = app.extras.addons, options = AddonManager.configurable(addon.descriptor), busy = desk.busy.contains(addon.id)
+        Button { if options { setUp() } else { desk.installAsIs(addon) } } label: {
+            HStack(spacing: 14) {
+                AddonMark(addon: addon.descriptor)
+                Text(addon.name).foregroundStyle(Theme.ink).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                if busy { ProgressView() } else { Text(options ? tr("Set up") : tr("Add")).foregroundStyle(Theme.inkMuted) }
+            }
+            .contentShape(.rect)
+        }
+        .disabled(busy)
     }
 }

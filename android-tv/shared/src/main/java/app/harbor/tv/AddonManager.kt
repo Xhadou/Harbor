@@ -190,11 +190,16 @@ class AddonCollection(
     private val scope: CoroutineScope,
     private val thisDevice: String,
     private val shelf: () -> AddonShelf?,
+    private val desk: () -> AddonDesk,
     private val applied: (List<JsonObject>) -> Unit,
 ) {
     /** The collection in order; null until it is read for this profile. */
     var list by mutableStateOf<List<JsonObject>?>(null)
         private set
+    /** What is on this device alone, until Harbor's list can be written. */
+    val here: List<JsonObject> get() = desk().here
+    /** Both, as they are asked. */
+    val all: List<JsonObject>? get() = list?.let { it + here }
     /** True when the collection couldn't be read. */
     var unreadable by mutableStateOf(false)
         private set
@@ -231,6 +236,11 @@ class AddonCollection(
         noticeJob = scope.launch { kotlinx.coroutines.delay(8_000); if (notice == text) notice = null }
     }
 
+    /** The list was written from elsewhere in the app. */
+    internal fun took(shelf: String, now: List<JsonObject>) {
+        if (listFor == shelf && list != null && working == null) list = now
+    }
+
     /** Reads the collection, unless it was read for this profile already and [fresh] isn't asked. */
     fun load(fresh: Boolean = false) {
         val from = shelf() ?: return
@@ -255,16 +265,19 @@ class AddonCollection(
     /** A change that is refused, with the words that say why. */
     private class Refused(message: String) : Exception(message)
 
-    private fun change(at: String, done: (List<JsonObject>) -> String, edit: suspend (List<JsonObject>) -> List<JsonObject>) {
+    /** [keeps]: what [edit] put at the end stays on this device where Harbor's list can't be written. */
+    private fun change(at: String, done: (List<JsonObject>) -> String, keeps: Boolean = false, edit: suspend (List<JsonObject>) -> List<JsonObject>) {
         val on = shelf() ?: return
         val k = on.id
         if (working != null) return
         working = at
         failedAt = null
         scope.launch {
+            var edited: List<JsonObject>? = null
             val result = runCatching {
                 val now = on.read()
                 val next = edit(now)
+                edited = next
                 on.write(now, next)
                 next
             }
@@ -275,6 +288,11 @@ class AddonCollection(
                 applied(next)
                 say(done(next))
             }.onFailure {
+                val found = edited?.lastOrNull()
+                if (keeps && found != null && !on.stremio) {
+                    desk().keep(found)
+                    return@launch say("${AddonManager.nameOf(found)} is added, on $thisDevice only for now. It goes to your Harbor account as soon as that can be saved.")
+                }
                 failedAt = at
                 say((it as? Refused)?.message ?: if (on.stremio) "Stremio didn't take the change. Check the connection, then try again." else "Couldn't save the change. Check the connection, and that $thisDevice is unlocked in Settings › Connections & keys.")
             }
@@ -290,30 +308,50 @@ class AddonCollection(
         }
     }
 
-    fun remove(url: String, name: String) =
+    fun remove(url: String, name: String) {
+        here.firstOrNull { AddonManager.urlOf(it) == url }?.let { a ->
+            scope.launch { if (desk().remove(a)) say("$name is removed.") }
+            return
+        }
         change(url, { "$name is removed." }) { AddonManager.remove(it, url, keepProtected = stremio) ?: throw Refused("Stremio keeps this addon.") }
+    }
 
     /** Installs the addon at [address] (typed, pasted, or sent from a phone). */
     fun install(address: String) {
         val url = AddonManager.normalise(address) ?: return say(NOT_AN_ADDRESS)
-        change(url, { "${AddonManager.nameOf(it.last())} is added." }) { list ->
+        change(url, { "${AddonManager.nameOf(it.last())} is added." }, keeps = true) { list ->
             AddonManager.add(list, manifestAt(url)) ?: throw Refused("That addon is installed already.")
         }
     }
 
     /** Installs one from Stremio's catalogue, as it is listed there. */
     fun install(entry: CatalogAddon) =
-        change(entry.transportUrl, { "${entry.name} is added." }) { AddonManager.add(it, entry.descriptor) ?: throw Refused("${entry.name} is installed already.") }
+        change(entry.transportUrl, { "${entry.name} is added." }, keeps = true) { AddonManager.add(it, entry.descriptor) ?: throw Refused("${entry.name} is installed already.") }
 
     /** The addon at [url] with the options in [address], in the same place. */
     fun reconfigure(url: String, address: String) {
         val to = AddonManager.normalise(address) ?: return say(NOT_AN_ADDRESS)
+        here.firstOrNull { AddonManager.urlOf(it) == url }?.let { return reconfigureHere(it, url, to) }
         change(url, { moved[url] = to; "Its options are saved." }) { list ->
             val old = list.firstOrNull { AddonManager.urlOf(it) == url } ?: throw Refused("That addon has been removed.")
             val d = manifestAt(to)
             if (AddonManager.idOf(d) != AddonManager.idOf(old)) throw Refused("That address is for a different addon.")
             // The new address and manifest; Stremio's flags as they were.
             AddonManager.replace(list, url, JsonObject(old + d.filterKeys { it == "transportUrl" || it == "manifest" }))
+        }
+    }
+
+    private fun reconfigureHere(old: JsonObject, url: String, to: String) {
+        if (working != null) return
+        working = url
+        scope.launch {
+            val d = runCatching { manifestAt(to) }
+            working = null
+            val found = d.getOrElse { return@launch say(it.message.orEmpty()) }
+            if (AddonManager.idOf(found) != AddonManager.idOf(old)) return@launch say("That address is for a different addon.")
+            moved[url] = to
+            desk().keep(found, managed = url)
+            say("Its options are saved.")
         }
     }
 

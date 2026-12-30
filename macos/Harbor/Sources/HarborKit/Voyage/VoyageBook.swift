@@ -268,7 +268,7 @@ extension Browsing {
     private func seeds(_ theme: VoyageTheme, _ seen: SeenTitles) async -> [Meta] {
         let client = AddonClient(http: http)
         return await withTaskGroup(of: (Int, Meta?).self) { group in
-            for (i, id) in theme.seeds.enumerated() { group.addTask { (i, (try? await client.meta(at: Stremio.cinemeta, type: "movie", id: id)) ?? nil) } }
+            for (i, id) in theme.seeds.enumerated() { group.addTask { (i, (try? await client.title("movie", id)) ?? nil) } }
             var out = [Meta?](repeating: nil, count: theme.seeds.count)
             for await (i, m) in group { out[i] = m }
             return shown(out.compactMap { $0 }).filter { $0.sails(seen) }

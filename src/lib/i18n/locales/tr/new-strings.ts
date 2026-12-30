@@ -585,8 +585,6 @@ const newStrings: Record<string, string> = {
     "Önceden arabelleğe alınan veya indirilen kısım için daha açık bir dolgu gösterir. Yayın tamamen önbelleğe alınınca kendini gizler (yeşil nokta).",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "Üzerine geldiğinizde kenar çubuğu simgeleri kısa bir animasyon oynatır. Düz, sabit simgeler olarak tutmak için bunu kapatın.",
-  "Sign in to sync your library, add-ons and watch history with Stremio.":
-    "Kütüphanenizi, eklentilerinizi ve izleme geçmişinizi Stremio ile senkronize etmek için oturum açın.",
   "Sign in with Full mode to use this catalog.":
     "Bu kataloğu kullanmak için Tam mod ile oturum açın.",
   "Sign out of Stremio": "Stremio oturumunu kapat",
@@ -1430,8 +1428,6 @@ const newStrings: Record<string, string> = {
   "Anime4K and shaders": "Anime4K ve gölgelendiriciler",
   "Unknown quality": "Bilinmeyen kalite",
   "Signed in as {name}.": "{name} olarak oturum açıldı.",
-  "Not signed in. You can sign in from Settings.":
-    "Oturum açılmadı. Ayarlar'dan oturum açabilirsiniz.",
   "No streaming source yet. Harbor will ask for one the first time you press Play.":
     "Henüz yayın kaynağı yok. Harbor, Oynat'a ilk bastığınızda bir tane isteyecek.",
   "One streaming source is ready.": "Bir yayın kaynağı hazır.",

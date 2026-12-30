@@ -38,14 +38,15 @@ public actor CardAwards {
 }
 
 extension Browsing {
-    /// The score IMDb gives a title: OMDb's where there is a key, else Cinemeta's.
+    /// The score IMDb gives a title: OMDb's where there is a key, else Cinemeta's. A page of cards asks for a
+    /// great many: Harbor's own service, which signs people in too, is left for when that fails.
     public func imdbScore(_ imdb: String, movie: Bool, omdbKey: String?) async -> [CardScore] {
         if let k = omdbKey?.trimmed.nilIfBlank, let r = await Ratings.fetch(http, imdb: imdb, movie: movie, omdbKey: k, mdblistKey: nil, list: true) {
             let found = [r.imdb.flatMap(Double.init).map { CardScore(.imdb, $0) }, r.rtCritics.map { CardScore(.rt, Double($0)) }].compactMap { $0 }
             if !found.isEmpty { return found }
         }
-        guard let o = try? await http.getObject("\(Stremio.cinemeta)/meta/\(movie ? "movie" : "series")/\(imdb).json"),
-              let v = o.object("meta")?.content("imdbRating").flatMap(Double.init), v > 0 else { return [] }
+        guard let o = try? await http.title(movie ? "movie" : "series", imdb, first: .cinemeta),
+              let v = o.object?.content("imdbRating").flatMap(Double.init), v > 0 else { return [] }
         return [CardScore(.imdb, v)]
     }
 

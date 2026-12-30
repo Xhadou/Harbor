@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
                         Screen.Collections -> CollectionsScreen(model)
                         Screen.Licences -> LicencesScreen()
                         is Screen.Link -> LinkScreen(model, s)
+                        is Screen.AddSource -> AddSourceScreen(model, s)
                         // Keyed: the next episode replaces the screen, and must get its own player.
                         is Screen.Play -> key(s) { PlayerScreen(model, s) }
                     }

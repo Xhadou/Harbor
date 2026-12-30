@@ -43,7 +43,6 @@ import app.harbor.phone.look.Question
 import app.harbor.phone.look.Says
 import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
-import app.harbor.phone.look.WebLine
 import app.harbor.phone.look.WordButton
 import app.harbor.phone.look.WorkLine
 import app.harbor.phone.look.Working
@@ -65,7 +64,6 @@ import app.harbor.tv.SessionInfo
 import app.harbor.tv.SessionList
 import app.harbor.tv.SettingsTopic
 import app.harbor.tv.StremioBrowser
-import app.harbor.tv.StremioReturn
 import app.harbor.tv.TvProfile
 import app.harbor.tv.VaultStatus
 import app.harbor.tv.approveLink
@@ -117,7 +115,7 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
         if (unsaved) Lines(foot = tr(UNSAVED)) { WorkLine(tr("Make a new recovery key")) { newKey() } }
 
         when (app.vaultStatus) {
-            VaultStatus.Off -> Lines(head = tr("Bring your sign-ins to your other devices"), foot = tr("Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.")) {
+            VaultStatus.Off -> Lines(head = tr("Bring your sign-ins to your other devices"), foot = tr("Harbor locks your sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.")) {
                 WorkLine(tr("Turn on")) { parts.recoveryKeys.make(null) { sends -> app.vault.setUp(sends).also { app.refreshRoster() } } }
             }
             VaultStatus.Locked -> Lines(head = tr("This device needs your key"), foot = tr("Approve it from a device that already has your sign-ins, or use your recovery key.")) {
@@ -283,11 +281,11 @@ fun StremioPage(parts: PhoneParts, back: () -> Unit) {
     var signs by remember { mutableStateOf(false) }
     // The vault isn't watched: what was done here is counted.
     var turns by remember { mutableIntStateOf(0) }
-    LinesPage(tr("Stremio"), back) {
-        if (p == null || p.kid) return@LinesPage Restricted(app, tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile."))
+    LinesPage(tr("Import from Stremio"), back) {
+        if (p == null || p.kid) return@LinesPage Restricted(app, tr("Addons and their install links are restricted to the primary profile."))
         val main = app.profiles.firstOrNull { it.isPrimary }
         val sharing = p.shareWith?.let { id -> app.profiles.firstOrNull { it.syncId == id } }
-        if (main != null && !p.isPrimary) ShareLines(app, p, main, sharing?.let { tr("Using {name}'s Stremio account.", "name" to it.name) }) { turns++ }
+        if (main != null && !p.isPrimary) ShareLines(app, p, main, sharing?.let { tr("Using {name}'s addons.", "name" to it.name) }) { turns++ }
         if (!app.accountEdits.topicShown(SettingsTopic.Addons)) return@LinesPage
         val user = remember(turns, app.profiles, app.vaultStatus, app.rosterLoading, p) { app.vault.stremioLogin(app.loginOf(p.syncId))?.second }
         when {
@@ -303,7 +301,7 @@ fun StremioPage(parts: PhoneParts, back: () -> Unit) {
                 }
             }
             sharing != null -> Lines { Line(tr("Not signed in"), tr("{name} hasn't signed in to Stremio yet.", "name" to sharing.name)) }
-            else -> Lines(head = tr("Not signed in"), foot = tr("Sign in to sync your library, watch progress, and addons.")) { Line(tr("Sign in with Stremio")) { signs = true } }
+            else -> Lines(head = tr("Not signed in"), foot = tr("Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio.")) { Line(tr("Sign in with Stremio")) { signs = true } }
         }
     }
     if (p != null) HarborSheet(signs, { signs = false }, Detents.Large) { StremioSheet(app, p) { signs = false; turns++ } }
@@ -312,13 +310,13 @@ fun StremioPage(parts: PhoneParts, back: () -> Unit) {
 internal fun askToLeaveStremio(go: suspend () -> Unit) =
     Says.ask(Question(tr("Sign out of Stremio"), tr("Stops syncing on this device. Your library stays safe in your Stremio account."), tr("Sign out"), danger = true, go = go))
 
-/** Whose Stremio library a profile watches from. Nothing is lost by it, so only the way into sharing is asked about. */
+/** Whose addons and library a profile watches from. Nothing is lost by it, so only the way into sharing is asked about. */
 @Composable
 internal fun ShareLines(app: AppModel, p: TvProfile, main: TvProfile, foot: String?, more: @Composable () -> Unit = {}, changed: () -> Unit = {}) {
     val scope = lastingScope()
     suspend fun share(with: String?) { app.shareStremio(p, with)?.let(::unsaid); changed() }
     Lines(foot = foot) {
-        PickLine(tr("Stremio account"), listOf(true to tr("Use {name}'s", "name" to main.name), false to tr("Use my own")), p.shareWith != null) { shares ->
+        PickLine(tr("Addons"), listOf(true to tr("Share with {name}", "name" to main.name), false to tr("Use its own addons")), p.shareWith != null) { shares ->
             if (shares) askToShare(main.name) { share(main.syncId) } else scope.launch { share(null) }
         }
         more()
@@ -383,6 +381,5 @@ fun ColumnScope.StremioSheet(app: AppModel, p: TvProfile, done: () -> Unit) {
             FieldLine(password, tr("Password"), secret = true, kind = ContentType.Password, enabled = !busy, focus = word, next = ImeAction.Go, enter = ::send) { password = it; wrong = null }
             Line(tr("Sign in"), enabled = email.isNotBlank() && password.isNotEmpty(), busy = busy) { send() }
         }
-        Lines { WebLine(tr("Don't have an account?"), tr("Create one"), StremioReturn.REGISTER) }
     }
 }

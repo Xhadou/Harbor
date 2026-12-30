@@ -74,6 +74,7 @@ import app.harbor.tv.Meta
 import app.harbor.tv.Net
 import app.harbor.tv.Place
 import app.harbor.tv.Ratings
+import app.harbor.tv.Stremio
 import app.harbor.tv.TitleExtras
 import app.harbor.tv.TitleRatings
 import app.harbor.tv.Tmdb
@@ -419,10 +420,11 @@ class AppTitleDesk(
     override fun person(scope: CoroutineScope, id: Int): PersonModel? =
         if (kid) null else PersonModel(within(scope), id, books.people, ::imdbScore) { watched(it) }
 
-    /** Cinemeta's word for it. */
+    /** For one card on a person's page. */
     private suspend fun imdbScore(m: Meta): Double? {
+        if (app.settingOn("addonOnlyMetadata", false)) return null
         val tt = imdb(m) ?: books.ids.addonId(m.id)?.takeIf { it.startsWith("tt") } ?: return null
-        return mine { app.titleMeta(emptyList(), m.type, tt, m.name).imdbRating?.toDoubleOrNull()?.takeIf { it > 0 } }
+        return mine { Stremio.cardScore(m.type, tt) }
     }
 
     override fun people(scope: CoroutineScope): PeopleModel? = if (kid) null else PeopleModel(within(scope), books.people)

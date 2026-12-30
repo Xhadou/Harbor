@@ -83,7 +83,18 @@ public struct OnlineSubtitles: Sendable {
     private func jobs(_ q: SubtitleQuery, _ addons: [Addon], everywhere: Bool, again: Bool, byFile: Bool, timeout: Double) -> [Job] {
         let i = q.byImdb, p = SubtitleProviders(http: http, keys: prefs.keys, memory: memory)
         var out: [Job] = []
-        if prefs.openSubtitles, !byFile { out.append { await openSubtitles(i) } }
+        // Those that need no key are otherwise for a search by hand: they stand in while its address doesn't answer.
+        if prefs.openSubtitles, !byFile {
+            out.append {
+                if let found = await openSubtitles(i) { return found }
+                // Asked below as it is.
+                guard !everywhere, !prefs.extras else { return nil }
+                async let first = q.hash == nil ? kept(.podnapisi, i, again: again) { await p.podnapisi(i) } : nil
+                async let second = i.isSeries ? kept(.gestdown, i, again: again) { await p.gestdown(i) } : nil
+                let (a, b) = await (first, second)
+                return (a ?? []) + (b ?? [])
+            }
+        }
         // With no id to go by, Wyzie is the one that can look by name.
         if !byFile, prefs.wyzie || (everywhere && q.imdb == nil && q.title != nil) { out.append { await p.wyzie(i) } }
         if prefs.addons, !byFile { for a in addons { out.append { await addon(a, q, timeout: timeout) } } }
@@ -120,17 +131,18 @@ public struct OnlineSubtitles: Sendable {
 
     // MARK: OpenSubtitles and the add-ons
 
-    private func rows(_ url: String, timeout: Double, local: Bool = false) async -> [JSON.Object] {
-        guard let r = try? await http.get(HTTPRequest("GET", url, headers: ["Accept": "application/json"]), timeout: timeout, limit: 8 << 20, local: local), r.ok else { return [] }
+    private func rows(_ url: String, timeout: Double, local: Bool = false) async -> [JSON.Object]? {
+        guard let r = try? await http.get(HTTPRequest("GET", url, headers: ["Accept": "application/json"]), timeout: timeout, limit: 8 << 20, local: local), r.ok else { return nil }
         return (r.json?.object?["subtitles"]?.array ?? []).compactMap(\.object)
     }
 
-    private func openSubtitles(_ q: SubtitleQuery) async -> [OnlineSubtitle] {
+    /// Nil when it didn't answer.
+    private func openSubtitles(_ q: SubtitleQuery) async -> [OnlineSubtitle]? {
         guard let imdb = q.imdb, !imdb.isEmpty else { return [] }
         let tt = imdb.hasPrefix("tt") ? imdb : "tt" + imdb
         let path = q.episode.map { "series/\(tt):\(q.season ?? 1):\($0)" } ?? "\(q.type)/\(tt)"
         var seen = Set<String>(), count: [String: Int] = [:]
-        return await rows("\(Self.openSubtitles)/subtitles/\(path).json", timeout: 12).compactMap { o in
+        return await rows("\(Self.openSubtitles)/subtitles/\(path).json", timeout: 12)?.compactMap { o in
             guard let url = o["url"]?.string, !url.isEmpty, seen.insert("\(o["lang"]?.text ?? "")|\(url)").inserted else { return nil }
             let lang = SubLang.normalize(o["lang"]?.text), id = o["id"]?.text
             count[lang, default: 0] += 1
@@ -172,10 +184,10 @@ public struct OnlineSubtitles: Sendable {
         for id in tries.prefix(3) where found.isEmpty && end > .now && !Task.isCancelled {
             let left = end.timeIntervalSinceNow, path = "subtitles/\(q.type)/\(id)"
             if !extra.isEmpty {
-                found = await rows(addonURL(a.base, "\(path)/\(extra.joined(separator: "&")).json"), timeout: min(4, max(1.5, left / 3)), local: local)
+                found = await rows(addonURL(a.base, "\(path)/\(extra.joined(separator: "&")).json"), timeout: min(4, max(1.5, left / 3)), local: local) ?? []
             }
             // The film's details confuse some servers; without them they answer.
-            if found.isEmpty { found = await rows(addonURL(a.base, "\(path).json"), timeout: max(1, end.timeIntervalSinceNow), local: local) }
+            if found.isEmpty { found = await rows(addonURL(a.base, "\(path).json"), timeout: max(1, end.timeIntervalSinceNow), local: local) ?? [] }
         }
         let slug = a.name.lowercased().replacing(/[^a-z0-9]/, with: "-"), shown = q.shownTitle
         return found.enumerated().compactMap { i, o in

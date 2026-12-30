@@ -105,7 +105,6 @@ const catalog02: Record<string, string> = {
   "Bring friends here": "친구를 여기로 초대",
   "Bring friends to {label}": "친구 초대: {label}",
   "Bring in your Stremio library": "Stremio 라이브러리 가져오기",
-  "Bring in your library": "보관함 가져오기",
   "Bring the Tissues": "휴지를 준비하세요",
   "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
     "Stremboxd 브리지를 통해 Letterboxd 관심 목록, 다이어리, 좋아요 표시한 영화 및 리스트를 Harbor로 가져옵니다.",

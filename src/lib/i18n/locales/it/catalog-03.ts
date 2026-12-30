@@ -211,7 +211,6 @@ const catalog03: Record<string, string> = {
   "Don't ask again": "Non chiedermelo più",
   "Don't ask me again": "Non chiedermelo più",
   "Don't have an account?": "Non hai un account?",
-  "Don't have an account? Create one →": "Non hai un account? Creane uno →",
   "Donating to Harbor": "Donazioni a Harbor",
   Done: "Fatto",
   "Done editing": "Termina modifica",

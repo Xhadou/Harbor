@@ -231,7 +231,6 @@ const catalogDF: Record<string, string> = {
   "Don't ask again": "फिर न पूछें",
   "Don't ask me again": "मुझसे फिर न पूछें",
   "Don't have an account?": "अकाउंट नहीं है?",
-  "Don't have an account? Create one →": "अकाउंट नहीं है? बनाएँ →",
   "Donating to Harbor": "Harbor को दान देना",
   Done: "हो गया",
   "Done editing": "संपादन पूरा करें",

@@ -180,8 +180,6 @@ const coverage: Record<string, string> = {
     'Tagihan di aplikasi bank Anda berstatus "tertunda" selama sehari. Pedagang tersebut:',
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "Pengganda luma klasik berbasis jaringan neural yang diarahkan oleh tepi. Kualitas sangat tinggi, tetapi membebani GPU. Lebih banyak neuron berarti lebih tajam dan lebih lambat.",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Klien untuk protokol Stremio. Hanya perlu dua menit untuk disiapkan; sebagian besar bersifat opsional. Anda tetap memegang kendali atas setiap kunci.",
   "A compact upright slider that boosts past 100 percent.":
     "Slider tegak ringkas yang dapat menaikkan level hingga lebih dari 100 persen.",
   "A complaint to HR": "Keluhan kepada HR",

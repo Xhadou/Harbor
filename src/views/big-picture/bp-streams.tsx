@@ -538,7 +538,7 @@ export function BpStreams({
         <BpDebridDownDialog onTryAgain={play.dismissDebridDown} onBack={onClose} />
       )}
       {s.noSources && localFiles.length === 0 && homeServerCopies.length === 0 && (
-        <BpNoSourcesDialog title={meta.name} onClose={onClose} />
+        <BpNoSourcesDialog onClose={onClose} />
       )}
       {play.autoExhausted && !s.noSources && !play.debridDown && (
         <BpAutoExhaustedDialog

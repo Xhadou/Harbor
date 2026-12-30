@@ -489,8 +489,6 @@ const catalogVZ: Record<string, string> = {
   "Your AniList: {name}": "आपका AniList: {name}",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "इस TV पर आपका देखना जारी रखें सेक्शन, आपकी वॉचलिस्ट और आपके ऐडऑन।",
-  "Your Continue Watching, your watchlist and your addons.":
-    "आपका देखना जारी रखें सेक्शन, आपकी वॉचलिस्ट और आपके ऐडऑन।",
   "Your Discovery Queue": "आपकी डिस्कवरी क्यू",
   "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
     "आपके HTML और CSS एक सैंडबॉक्स किए गए फ़्रेम में रेंडर होते हैं और Harbor के बाकी हिस्सों से पूरी तरह अलग रहते हैं। इन्हें एक छोटे, अपने आप में पूरे पेज की तरह लिखें। फ़ॉन्ट और पेज बैकग्राउंड के लिए ऊपर अलग कंट्रोल हैं, जो पूरी प्रोफ़ाइल पर लागू होते हैं।",
@@ -511,11 +509,6 @@ const catalogVZ: Record<string, string> = {
   "Your Streaming": "आपकी स्ट्रीमिंग",
   "Your Stremio account": "आपका Stremio अकाउंट",
   "Your Stremio library": "आपकी Stremio लाइब्रेरी",
-  "Your Stremio library + addons sync in untouched.":
-    "आपकी Stremio लाइब्रेरी + ऐडऑन बिना किसी बदलाव के सिंक हो जाते हैं।",
-  "Your Stremio password": "आपका Stremio पासवर्ड",
-  "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
-    "आपका Stremio साइन-इन। लाइब्रेरी, देखने की प्रगति और ऐडऑन यहाँ से सिंक होते हैं।",
   "Your TV": "आपका TV",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "आपका TV इसका उपयोग नहीं कर सका। हो सकता है TV ने इसे अस्वीकार कर दिया हो।",

@@ -581,8 +581,6 @@ const miscB: Record<string, string> = {
   "Not rated": "Puanlanmamış",
   "Not set": "Ayarlanmadı",
   "Not share their confidential info": "Şirketin gizli bilgilerini paylaşmamayı",
-  "Not signed in to Stremio. Your library stays local.":
-    "Stremio'da oturum açılmadı. Kütüphaneniz yerel kalır.",
   "Not the one? Search every source again": "Bu değil mi? Tüm kaynaklarda yeniden ara",
   "Not valid JSON. The file may be corrupted.": "Geçerli bir JSON değil. Dosya bozulmuş olabilir.",
   Note: "Not",

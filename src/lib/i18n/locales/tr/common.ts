@@ -305,7 +305,6 @@ const common: Record<string, string> = {
   "profile.fallback": "Profil",
   "profile.new": "Yeni profil",
   "profile.primary": "Birincil",
-  "profile.signIn": "Stremio'da oturum aç",
   "profile.signOut": "Stremio oturumunu kapat",
   "profile.signedIn": "Stremio oturumu açık",
   "Signed in to Harbor": "Harbor oturumu açık",

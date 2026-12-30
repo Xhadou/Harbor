@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ru/settings-refinements";
 import watching from "./ru/watching";
+import ownGround from "./ru/own-ground";
 import genreRails from "./ru/genre-rails";
 import gap from "./ru/gap";
 import updateChannel from "./ru/update-channel";
@@ -148,6 +149,7 @@ const ru: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...watching,
+  ...ownGround,
   ...genreRails,
 };
 

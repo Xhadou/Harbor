@@ -202,6 +202,20 @@ final class AddonDesk {
         return mode == .rising ? movers.first { $0.addon.id == a.id }.map { "+\($0.gained) / \($0.days == 1 ? "24h" : "\($0.days)d")" } : nil
     }
 
+    // MARK: For who has no source yet
+
+    /// The directory's best that find films and shows, without those the profile has.
+    var offers: [DirectoryAddon] { best.filter { own($0.manifestId) == nil } }
+    private var best: [DirectoryAddon] = []
+    private(set) var asksForOffers = false
+
+    func offerSources() async {
+        guard best.isEmpty, !asksForOffers, app.active?.kid == false else { return }
+        asksForOffers = true
+        let found = await directory.sources(besides: Set(all.compactMap(AddonManager.idOf)))
+        withAnimation(Motion.pick(Motion.open, reduce: app.reduceMotion)) { (best, asksForOffers) = (found, false) }
+    }
+
     // MARK: Installing
 
     /// From a list: at once, or by its page of options when it has one.
@@ -232,18 +246,18 @@ final class AddonDesk {
 
     static func words(_ k: Kept) -> String { k == .shelf ? tr("Installed") : tr("Installed locally") }
 
-    /// Once the list holds it, there already included. A new one the Stremio account wouldn't take stays on this Mac.
+    /// Once the list holds it, there already included. A new one the account wouldn't take stays on this Mac.
     func apply(_ found: JSON.Object, managed: String?) async -> Kept? {
         var there = false
         let who = app.active?.syncId
-        let done = await app.changeAddons(quietly: app.activeKey != nil) { list in
+        let done = await app.changeAddons(quietly: true) { list in
             let m = AddonInstall.match(found, in: list, managed: managed)
             there = m == .there
             return AddonInstall.apply(found, m, to: list)
         }
         guard app.active?.syncId == who else { return done || there ? .shelf : nil }
         if done || there { app.dropHere(found, managed: managed); return .shelf }
-        guard app.activeKey != nil, AddonInstall.match(found, in: app.center.shelf ?? [], managed: managed) == .new else { return nil }
+        guard AddonInstall.match(found, in: app.center.shelf ?? [], managed: managed) == .new else { return nil }
         app.keepHere(found, managed: managed)
         return .here
     }

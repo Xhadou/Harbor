@@ -13,8 +13,6 @@ const catalog: Record<string, string> = {
   Muted: "Dibisukan",
   My: "Saya",
   "My Library": "Perpustakaan Saya",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "Perpustakaan Saya menampilkan episode mendatang dari acara yang Anda simpan di Stremio. Masuk untuk menghubungkannya.",
   "My List": "Daftar Saya",
   "My Lists": "Daftar Saya",
   "My Simkl": "Simkl Saya",
@@ -419,8 +417,6 @@ const catalog: Record<string, string> = {
   "Not set": "Belum diatur",
   "Not share their confidential info": "Tidak membagikan informasi rahasia mereka",
   "Not signed in": "Belum masuk",
-  "Not signed in to Stremio. Your library stays local.":
-    "Belum masuk ke Stremio. Perpustakaan Anda tetap tersimpan secara lokal.",
   "Not sure which? Load page 2 of the site in a browser and watch what changes in the address bar.":
     "Tidak yakin yang mana? Buka halaman 2 situs tersebut di browser dan perhatikan perubahan pada bilah alamat.",
   "Not the one? Search every source again": "Bukan yang ini? Cari lagi di semua sumber",

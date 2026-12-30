@@ -69,10 +69,8 @@ export function WatchlistSync() {
 
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
 
-  const signIn = isNuvio
-    ? t("Sign in to Nuvio first so Harbor knows which watchlist to sync.")
-    : t("Sign in to Stremio first so Harbor knows which watchlist to sync.");
-  const locked = isNuvio ? !isNuvioConnected : !authKey;
+  const signIn = t("Sign in to Nuvio first so Harbor knows which watchlist to sync.");
+  const locked = isNuvio && !isNuvioConnected;
   const busy = phase.kind !== "idle" && phase.kind !== "result";
 
   const startExport = async () => {
@@ -86,8 +84,8 @@ export function WatchlistSync() {
           ...nuvioLib.map((i) => ({ id: i.content_id, type: i.content_type })),
           ...readLocalEntries().map((e) => ({ id: e.id, type: e.type })),
         ];
-      } else if (authKey) {
-        const lib = await library(authKey);
+      } else {
+        const lib = authKey ? await library(authKey) : [];
         sources = [
           ...lib.map((i) => ({ id: i._id, type: i.type, removed: i.removed, temp: i.temp })),
           ...readLocalEntries().map((e) => ({ id: e.id, type: e.type })),
@@ -188,7 +186,7 @@ export function WatchlistSync() {
           tone: "ok",
           message: t("Added {n} to your Harbor watchlist", { n: added }),
         });
-      } else if (authKey) {
+      } else {
         const r = await runImport(authKey, items, (done, total) =>
           setPhase({ kind: "running", label: t("Importing {done} / {total}", { done, total }) }),
         );

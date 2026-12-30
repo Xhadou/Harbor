@@ -18,6 +18,7 @@
          allowBackup covers Android 11 and lower; Android 12+ also needs the rules, as some makers
          transfer between devices despite it. -->
     <application
+        android:name=".TvApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"

@@ -103,10 +103,6 @@ const sync: Record<string, string> = {
   "One list": "Một danh sách",
   "Every collection": "Mọi bộ sưu tập",
   "Sign in to": "Đăng nhập vào",
-  "Sign in to filter by your library": "Đăng nhập để lọc theo thư viện của bạn",
-  "Sign in to see your library calendar": "Đăng nhập để xem lịch thư viện của bạn",
-  "Sign in to Stremio or connect Trakt to see what you've been watching here.":
-    "Đăng nhập Stremio hoặc kết nối Trakt để xem nội dung bạn đã xem tại đây.",
   "Open Stremio registration": "Mở trang đăng ký Stremio",
   "to bring in your library.": "để nhập thư viện của bạn.",
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":

@@ -67,7 +67,6 @@ const catalog02: Record<string, string> = {
   "Brighten dark movies": "Schiarisci i film scuri",
   Brightness: "Luminosità",
   "Bring in your Stremio library": "Importa la tua raccolta Stremio",
-  "Bring in your library": "Importa la tua raccolta",
   "Bring the Tissues": "Fazzoletti alla mano",
   "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
     "Importa in Harbor la lista di visione, il diario, i film che ti piacciono e le liste di Letterboxd tramite il bridge Stremboxd.",

@@ -975,8 +975,6 @@ const audit: Record<string, string> = {
     "Menampilkan {n1} saluran pertama dari {n2} saluran. Gunakan pencarian atau kategori untuk mempersempit hasil.",
   "Showing first {shown} of {total} channels. Use search or a category to narrow down.":
     "Menampilkan {shown} saluran pertama dari {total} saluran. Gunakan pencarian atau kategori untuk mempersempit hasil.",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "Masuk untuk menyinkronkan Lanjutkan Menonton, daftar tontonan, dan addon yang telah Anda kurasi. Opsional; Harbor tetap berfungsi penuh tanpa masuk.",
   "Sketch Royalty": "Legenda Sketsa",
   "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
     "Lewati jika Anda lebih suka hanya menggunakan Cinemeta. Harbor tetap berfungsi, tetapi Anda hanya akan melihat lebih sedikit deretan.",
@@ -1095,8 +1093,6 @@ const audit: Record<string, string> = {
   "The cost of borrowing per year": "Biaya pinjaman per tahun",
   "The label looks high (1080p / 4K) but doesn't match expected file size or release window. Often a CAM or TS rebadged. Try a Theater Capture stream or check the source list before committing.":
     "Label menunjukkan resolusi tinggi (1080p / 4K), tetapi tidak sesuai dengan perkiraan ukuran file atau waktu rilis. Sering kali ini adalah CAM atau TS yang diberi label baru. Coba stream Theater Capture atau periksa daftar sumber sebelum memilih.",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "Pada tiga layar berikutnya, Anda perlu mengetik. Pindai ini agar ponsel Anda melakukannya.",
   "The operating system draws native window controls, so Harbor cannot change their appearance.":
     "Sistem operasi menampilkan kontrol jendela bawaan, jadi Harbor tidak dapat mengubah tampilannya.",
   "The price drops by half": "Harganya turun separuh",

@@ -103,7 +103,7 @@ struct DebridDownCard: View {
                 .foregroundStyle(Theme.danger).padding(.horizontal, 14).frame(height: 28).background(Theme.danger.opacity(0.18), in: .capsule)
             Text(tr("Your debrid service can't process this right now.")).font(.system(size: 40, weight: .bold)).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 680)
-            Text(tr("Stremio hits the same wall when this happens. Real-Debrid, TorBox, AllDebrid and Premiumize all have brief outages where they stop returning links. Wait a few minutes and try again, or check the service's status page."))
+            Text(tr("Real-Debrid, TorBox, AllDebrid and Premiumize all have brief outages where they stop returning links. Wait a few minutes and try again, or check the service's status page."))
                 .font(Typeface.lead).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center).lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 580)
             HStack(spacing: 12) {

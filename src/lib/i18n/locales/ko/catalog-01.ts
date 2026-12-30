@@ -480,8 +480,6 @@ const catalog01: Record<string, string> = {
   "Anime of the Year": "올해의 애니메이션",
   "Anime of the year": "올해의 애니메이션",
   "Anime only": "애니메이션만",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "애니메이션 소스는 보통 Torrentio의 애니메이션 설정이나 AIOStreams를 사용하면 더 다양합니다. Stremio에 둘 중 하나가 설치되어 있는지 확인하세요.",
   "Anime tab": "애니메이션 탭",
   "Anime titles": "애니메이션 작품",
   "Anime tweaks": "애니메이션 조정",

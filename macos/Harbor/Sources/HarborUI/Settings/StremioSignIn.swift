@@ -41,14 +41,6 @@ struct StremioSignIn: View {
                 VStack(alignment: .leading, spacing: 10) { fields(260, 260); send }
             }
             if let error { Text(error).font(.system(size: 13)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true).transition(.opacity) }
-            Button { NSWorkspace.shared.open(StremioReturn.register) } label: {
-                HStack(spacing: 5) {
-                    Text(tr("Don't have an account?"))
-                    Text(tr("Create one")).foregroundStyle(Theme.inkMuted)
-                    LineIcon.outside.image.resizable().frame(width: 11, height: 11)
-                }
-            }
-            .buttonStyle(GateLinkStyle()).padding(.leading, -4)
         }
         .animation(Motion.quick, value: error)
         .animation(Motion.quick, value: browsing != nil)

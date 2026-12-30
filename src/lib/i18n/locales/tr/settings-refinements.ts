@@ -72,7 +72,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "TV'de bölümler arasında",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "Anime listenizi Harbor'a getirin ve izlerken bölüm sayınızı güncelleyin. Mevcut ilerlemeniz korunur.",
-  "Bringing your Stremio library?": "Stremio kitaplığınızı mı getiriyorsunuz?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "One Piece gibi desteklenen dizilerde hikâye arklarına göre gezinin. TMDB anahtarı gerekir.",
   "Browse pages": "Sayfalara göz at",
@@ -159,8 +158,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "Adını, Birlikte İzle içindeki imlecini ve avatarının çevresindeki halkayı renklendirir.",
   "Confirm clearing {name}": "{name} temizleme işlemini onaylayın",
-  "Connect Stremio to bring in your library and addons.":
-    "Kitaplığınızı ve eklentilerinizi getirmek için Stremio'yu bağlayın.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "İzleme ilerlemenizi eşitlemek ve listenize göz atmak için MyAnimeList hesabınızı bağlayın.",
   "Connect {service}": "{service} bağla",
@@ -382,7 +379,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "Yerel ağınızda",
   "On-screen controls": "Ekran kontrolleri",
   "Open Harbor account": "Harbor hesabını aç",
-  "Open Stremio settings": "Stremio ayarlarını aç",
   "Open on YouTube": "YouTube'da aç",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "İzlerken oyuncu listesini açın; birinin biyografisini ve diğer yapımlarını görmek için ona dokunun. Ekranda kimin olduğunu göstermek için cihaz üzerinde yüz eşleştirmeyi de açabilirsiniz. Varsayılan olarak kapalıdır.",

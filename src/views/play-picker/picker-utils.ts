@@ -8,6 +8,7 @@ import {
 } from "@/components/format-badge";
 import type { Meta } from "@/lib/cinemeta";
 import { addonOnlyMetadata } from "@/lib/metadata-policy";
+import { titleList } from "@/lib/title-service";
 import type { Rejection } from "@/lib/streams/trust";
 import type { Addon } from "@/lib/addons";
 import type { DebridSlug, ScoredStream, Stream, Tier } from "@/lib/streams/types";
@@ -23,14 +24,8 @@ export async function cinemetaImdbFallback(
 ): Promise<string | null> {
   if (addonOnlyMetadata() || !name) return null;
   const targetYear = releaseInfo ? parseInt(releaseInfo, 10) : null;
-  const url = `https://v3-cinemeta.strem.io/catalog/${type}/top/search=${encodeURIComponent(name)}.json`;
   try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      metas?: Array<{ id: string; name: string; releaseInfo?: string }>;
-    };
-    const metas = Array.isArray(data?.metas) ? data.metas : [];
+    const metas = await titleList(type, { search: name });
     const wantNorm = name.trim().toLowerCase();
     for (const m of metas) {
       if (!m.id?.startsWith("tt")) continue;

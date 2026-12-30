@@ -357,8 +357,6 @@ const catalog05: Record<string, string> = {
   Muted: "Audio disattivato",
   My: "I miei",
   "My Library": "La mia raccolta",
-  "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
-    "La mia raccolta mostra i prossimi episodi delle serie che hai salvato su Stremio. Accedi per collegarla.",
   "My List": "La mia lista",
   "My Lists": "Le mie liste",
   "My Simkl": "Il mio Simkl",
@@ -740,8 +738,6 @@ const catalog05: Record<string, string> = {
   "Not set": "Non impostato",
   "Not share their confidential info": "Non divulgare le sue informazioni riservate",
   "Not signed in": "Accesso non effettuato",
-  "Not signed in to Stremio. Your library stays local.":
-    "Accesso a Stremio non effettuato. La tua raccolta resta sul dispositivo.",
   "Not sure which? Load page 2 of the site in a browser and watch what changes in the address bar.":
     "Non sai quale scegliere? Apri la pagina 2 del sito in un browser e osserva cosa cambia nella barra degli indirizzi.",
   "Not the one? Search every source again":

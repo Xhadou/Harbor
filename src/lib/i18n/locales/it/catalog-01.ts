@@ -147,8 +147,6 @@ const catalog01: Record<string, string> = {
     "Nell'app della banca, un addebito risulta «in sospeso» per un giorno. L'esercente sta:",
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "Un classico raddoppiatore neurale della luminanza orientato ai bordi. Qualità molto alta, ma impegnativo per la GPU. Più neuroni significano maggiore nitidezza e minore velocità.",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Un client per il protocollo Stremio. Bastano due minuti per configurarlo e quasi tutto è facoltativo. Mantieni il pieno controllo di ogni chiave.",
   "A compact upright slider that boosts past 100 percent.":
     "Un cursore verticale compatto che aumenta il volume oltre il 100%.",
   "A complaint to HR": "Un reclamo alle Risorse umane",
@@ -648,8 +646,6 @@ const catalog01: Record<string, string> = {
   "Anime of the Year": "Anime dell'anno",
   "Anime of the year": "Anime dell'anno",
   "Anime only": "Solo anime",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "Le fonti anime sono in genere più complete con la configurazione anime di Torrentio o con AIOStreams. Assicurati che uno dei due sia installato in Stremio.",
   "Anime tab": "Scheda Anime",
   "Anime titles": "Titoli anime",
   "Anime tweaks": "Ottimizzazioni per gli anime",

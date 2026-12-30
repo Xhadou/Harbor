@@ -34,12 +34,12 @@ struct SubtitleSourcesPart: View {
             }
             group(tr("From your addons")) {
                 provider("addons", tr("Subtitle addons"),
-                         addons.isEmpty ? tr("Any Stremio subtitle addons you have installed are searched here too.") : tr("{count} installed. Their results are merged in with everything else.", ["count": addons.count]),
+                         addons.isEmpty ? tr("Any subtitle addons you have installed are searched here too.") : tr("{count} installed. Their results are merged in with everything else.", ["count": addons.count]),
                          symbol: "puzzlepiece.extension")
                 SettingNest {
                     SettingLine(id: "subtitles.addons", title: tr("Installed addons"),
                                 desc: addons.isEmpty ? tr("No subtitle addons installed yet.") : addons.map(\.name).joined(separator: " · "),
-                                press: { model.center.show(page: "account", tab: "stremio") }) { SettingChevron() }
+                                press: { model.center.show(page: "account", tab: "addons") }) { SettingChevron() }
                 }
             }
             group(tr("Needs an API key")) {

@@ -16,8 +16,6 @@ const catalogAC: Record<string, string> = {
     'आपके बैंक ऐप में कोई शुल्क एक दिन तक "लंबित" दिखता है। इसका मतलब व्यापारी:',
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "एक क्लासिक न्यूरल, किनारों के अनुसार ल्यूमा दोगुना करने वाला अपस्केलर। बहुत उच्च गुणवत्ता, लेकिन GPU पर भारी। ज़्यादा न्यूरॉन से तस्वीर ज़्यादा शार्प होती है, लेकिन प्रोसेसिंग धीमी होती है।",
-  "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
-    "Stremio प्रोटोकॉल के लिए एक क्लाइंट। सेटअप में दो मिनट लगते हैं; ज़्यादातर चीज़ें वैकल्पिक हैं। हर कुंजी का नियंत्रण आपके पास रहता है।",
   "A compact upright slider that boosts past 100 percent.":
     "एक कॉम्पैक्ट वर्टिकल स्लाइडर, जो स्तर को 100 प्रतिशत से ऊपर तक बढ़ाता है।",
   "A complaint to HR": "HR से शिकायत",
@@ -534,8 +532,6 @@ const catalogAC: Record<string, string> = {
   "Anime of the Year": "वर्ष का ऐनिमे",
   "Anime of the year": "वर्ष का ऐनिमे",
   "Anime only": "केवल ऐनिमे",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "ऐनिमे के स्रोत आम तौर पर Torrentio के ऐनिमे कॉन्फ़िगरेशन या AIOStreams के ज़रिए बेहतर मिलते हैं। पक्का करें कि इनमें से कोई एक Stremio में इंस्टॉल है।",
   "Anime tab": "ऐनिमे टैब",
   "Anime titles": "ऐनिमे शीर्षक",
   "Anime tweaks": "ऐनिमे संबंधी बदलाव",
@@ -952,7 +948,6 @@ const catalogAC: Record<string, string> = {
   "Bring friends here": "दोस्तों को यहाँ लाएँ",
   "Bring friends to {label}": "दोस्तों को {label} पर लाएँ",
   "Bring in your Stremio library": "अपनी Stremio लाइब्रेरी लाएँ",
-  "Bring in your library": "अपनी लाइब्रेरी लाएँ",
   "Bring the Tissues": "रूमाल साथ रखें",
   "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
     "Stremboxd ब्रिज के ज़रिए अपनी Letterboxd वॉचलिस्ट, डायरी, पसंद की गई फ़िल्में और सूचियाँ Harbor में लाएँ।",

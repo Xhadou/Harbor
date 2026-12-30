@@ -591,8 +591,6 @@ const newStrings: Record<string, string> = {
     "Zeigt eine hellere Füllung dafür, wie viel gepuffert oder im Voraus heruntergeladen ist. Sie blendet sich aus, sobald ein Stream vollständig im Cache liegt (grüner Punkt).",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "Seitenleisten-Symbole spielen beim Darüberfahren eine kurze Animation ab. Schalte die Option aus, damit sie schlichte, statische Symbole bleiben.",
-  "Sign in to sync your library, add-ons and watch history with Stremio.":
-    "Melde dich an, um deine Mediathek, Add-ons und deinen Wiedergabeverlauf mit Stremio zu synchronisieren.",
   "Sign in with Full mode to use this catalog.":
     "Melde dich im Vollmodus an, um diesen Katalog zu nutzen.",
   "Sign out of Stremio": "Von Stremio abmelden",
@@ -1465,8 +1463,6 @@ const newStrings: Record<string, string> = {
   Chapters: "Kapitel",
   "Unknown quality": "Unbekannte Qualität",
   "Signed in as {name}.": "Angemeldet als {name}.",
-  "Not signed in. You can sign in from Settings.":
-    "Nicht angemeldet. Du kannst dich in den Einstellungen anmelden.",
   "No streaming source yet. Harbor will ask for one the first time you press Play.":
     "Noch keine Streaming-Quelle. Harbor fragt beim ersten Drücken auf „Abspielen“ danach.",
   "One streaming source is ready.": "Eine Streaming-Quelle ist bereit.",

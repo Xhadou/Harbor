@@ -149,16 +149,8 @@ const miscC: Record<string, string> = {
   Side: "Yan",
   Sidebar: "Kenar çubuğu",
   "Sign in to Stremio": "Stremio'ya giriş yap",
-  "Sign in to Stremio first so Harbor knows which watchlist to sync.":
-    "Harbor'ın hangi izleme listesini eşitleyeceğini bilmesi için önce Stremio'da oturum açın.",
   "Sign in to Stremio first. This scans the active profile's library.":
     "Önce Stremio'da oturum açın. Bu işlem etkin profilin kitaplığını tarar.",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "Neler izlediğinizi görmek için Stremio'da oturum açın veya Ayarlar'dan Trakt'ı bağlayın.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "Kütüphanenizi burada görmek için Stremio'da oturum açın veya Ayarlar'dan Trakt'ı bağlayın.",
-  "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "İzlemeye Devam Et listenizi, İzleme Listenizi ve daha önce düzenlediğiniz eklentileri eşitlemek için giriş yapın. Bu adım isteğe bağlıdır; Harbor, giriş yapmadan da tüm özellikleriyle çalışır.",
   "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
     "Önce Harbor hesabınızda oturum açın. İçe aktarılan puanlar profilinize kaydedilir.",
   "Sign in with": "Şununla giriş yap",
@@ -276,9 +268,6 @@ const miscC: Record<string, string> = {
   "Step 1 · Open Simkl": "1. Adım · Simkl'ı açın",
   "Step 1 · Open Trakt": "1. Adım · Trakt'ı açın",
   "Step 2 · Enter this code": "2. Adım · Bu kodu girin",
-  "Step 2 · Stremio": "2. Adım · Stremio",
-  "Step 3 · Streaming": "3. Adım · Yayın hizmetleri",
-  "Step 4 · Subtitles": "4. Adım · Altyazılar",
   "Still done on the TV": "Yine de TV'den yapılır",
   "Still loading?": "Hâlâ yükleniyor mu?",
   "Still looking. Some torrents take a minute to find their first peer.":
@@ -475,8 +464,6 @@ const miscC: Record<string, string> = {
   "The link to your TV": "TV'nizle bağlantı",
   "The most-watched movies and series on {name} right now in {region}.":
     "Şu anda {region} bölgesinde {name} platformunda en çok izlenen filmler ve diziler.",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "Sonraki üç ekranda yazı yazmanız gerekecek. Bunu tarayın, telefonunuz sizin yerinize yazsın.",
   "The one you are about to watch stays readable.":
     "İzlemek üzere olduğunuz içerik okunaklı kalır.",
   "The originals": "Orijinal yapımlar",
@@ -1027,8 +1014,6 @@ const miscC: Record<string, string> = {
   "YouTube, SoundCloud or Spotify link": "YouTube, SoundCloud veya Spotify bağlantısı",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "İzlemeye Devam Et listeniz, İzleme Listeniz ve eklentileriniz bu TV'de.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "İzlemeye Devam Et listeniz, İzleme Listeniz ve eklentileriniz.",
   "Your Discovery Queue": "Keşif Kuyruğunuz",
   "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
     "HTML ve CSS'niz, Harbor'ın geri kalanından tamamen yalıtılmış korumalı bir çerçevede işlenir. Küçük ve bağımsız bir sayfa gibi yazın. Yukarıdaki yazı tipi ve sayfa arka planı ayrı denetimlerdir ve profilin tamamına uygulanır.",
@@ -1040,9 +1025,6 @@ const miscC: Record<string, string> = {
   "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
     "Roku'nuz, ağınızdaki uygulamalardan gelen kontrol isteklerini engelleyecek şekilde ayarlandığından Harbor cihaza erişemiyor. Bu ayarı Roku'da yalnızca bir kez yapmanız gerekir.",
   "Your Streaming": "Yayınlarınız",
-  "Your Stremio library + addons sync in untouched.":
-    "Stremio kütüphaneniz ve eklentileriniz değişmeden eşitlenir.",
-  "Your Stremio password": "Stremio parolanız",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "TV'niz bunu kullanamadı. TV tarafından reddedilmiş olabilir.",
   "Your TV did not confirm that. Check it is still on the setup screen.":

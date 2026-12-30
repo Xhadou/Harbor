@@ -53,6 +53,18 @@ const SUITES = {
       COUNT_QUERIES: "1",
     },
   },
+  // Plays TMDB and TheTVDB itself, and runs the job that makes the lists.
+  "titles.mjs": {
+    ports: ["STUB_PORT"],
+    vars: {
+      TOKEN_KEY,
+      ADMIN_KEY: "local-admin-key",
+      TVDB_KEY: "test",
+      TMDB_KEY: "secret-key",
+      TEST_UPSTREAM: "http://127.0.0.1:{STUB_PORT}",
+    },
+    env: { ADMIN_KEY: "local-admin-key" },
+  },
   // Waits for new minutes of the clock.
   "limits.mjs": {
     vars: { TOKEN_KEY },

@@ -97,8 +97,6 @@ const coverage: Record<string, string> = {
   "AniList Comments": "Commenti AniList",
   Animation: "Animazione",
   "Anime Expo": "Anime Expo",
-  "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.":
-    "Le fonti anime sono in genere più complete con la configurazione anime di Torrentio o con AIOStreams. Assicurati che uno dei due sia installato in Stremio.",
   "Any model id from openrouter.ai/models works here, including :free variants.":
     "Qui funziona qualsiasi ID modello indicato su openrouter.ai/models, incluse le varianti :free.",
   "Apply and reload": "Applica e ricarica",
@@ -790,7 +788,6 @@ const coverage: Record<string, string> = {
   "profile.fallback": "Profilo",
   "profile.new": "Nuovo profilo",
   "profile.primary": "Principale",
-  "profile.signIn": "Accedi a Stremio",
   "profile.signOut": "Esci da Stremio",
   "profile.signedIn": "Accesso a Stremio effettuato",
   "profile.switch": "Cambia profilo",

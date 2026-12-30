@@ -877,6 +877,9 @@ private fun SourcesPanel(model: AppModel, d: Screen.Detail, visible: Boolean) {
     var held by remember { mutableStateOf(model.streams) }
     val open = androidx.compose.runtime.rememberUpdatedState(visible)
     if (visible) held = model.streams
+    // Nobody to ask: the sheet offers addons that find sources instead.
+    var offering by remember { mutableStateOf(false) }
+    if (visible) offering = held?.isEmpty() == true && model.nobodyToAsk && model.mayAddSources
     val dim = animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 160 else fx.fadeOutMs + 120), label = "sourcesDim")
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
         val dimmed by remember { androidx.compose.runtime.derivedStateOf { dim.value > 0f } }
@@ -897,11 +900,13 @@ private fun SourcesPanel(model: AppModel, d: Screen.Detail, visible: Boolean) {
                     .onPreviewKeyEvent { open.value && it.key == Key.DirectionLeft }
                     .padding(start = 26.dp, end = 26.dp, top = 28.dp, bottom = 12.dp),
             ) {
-                Eyebrow("Choose a source")
+                SoftSwap(offering) { Eyebrow(if (it) "Add a source" else "Choose a source") }
                 Spacer(Modifier.height(6.dp))
                 Text(sourceSubtitle(model, d), style = H.label.copy(fontSize = 21.sp_(), fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(18.dp))
-                StreamList(model, held, d.name, Modifier.fillMaxWidth())
+                SoftSwap(offering, Modifier.fillMaxWidth()) { offers ->
+                    if (offers) SourceOffer(model) else StreamList(model, held.takeUnless { offering }, d.name, Modifier.fillMaxWidth())
+                }
             }
         }
     }

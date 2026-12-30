@@ -16,7 +16,7 @@ export const SECTION_TABS: Partial<Record<SectionId, TabEntry[]>> = {
     { id: "profiles", label: "Profiles", icon: "Users" },
     { id: "harbor", label: "Harbor account", icon: "Harbor" },
     { id: "provider", label: "Account provider", icon: "RefreshCw" },
-    { id: "stremio", label: "Stremio", icon: "Play", img: stremioLogo },
+    { id: "stremio", label: "Import from Stremio", icon: "Play", img: stremioLogo },
     { id: "nuvio", label: "Nuvio", icon: "Play", img: nuvioLogo },
   ],
   player: [

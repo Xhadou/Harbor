@@ -72,7 +72,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "Между сериями на телевизоре",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "Добавьте свой список аниме в Harbor и обновляйте число просмотренных серий во время просмотра. Текущий прогресс сохранится.",
-  "Bringing your Stremio library?": "Хотите перенести библиотеку Stremio?",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "Просматривайте поддерживаемые сериалы, например One Piece, по сюжетным аркам. Требуется ключ TMDB.",
   "Browse pages": "Обзор страниц",
@@ -158,8 +157,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "Задаёт цвет имени, курсора в Совместном просмотре и кольца вокруг аватара.",
   "Confirm clearing {name}": "Подтвердить очистку: {name}",
-  "Connect Stremio to bring in your library and addons.":
-    "Подключите Stremio, чтобы перенести библиотеку и дополнения.",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "Подключите аккаунт MyAnimeList, чтобы синхронизировать прогресс просмотра и просматривать свой список.",
   "Connect {service}": "Подключить {service}",
@@ -381,7 +378,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "В вашей локальной сети",
   "On-screen controls": "Элементы управления на экране",
   "Open Harbor account": "Открыть аккаунт Harbor",
-  "Open Stremio settings": "Открыть настройки Stremio",
   "Open on YouTube": "Открыть на YouTube",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "Откройте список актёров во время просмотра и выберите человека, чтобы увидеть его биографию и другие работы. Можно также включить локальное сопоставление лиц, чтобы узнать, кто сейчас на экране. По умолчанию выключено.",

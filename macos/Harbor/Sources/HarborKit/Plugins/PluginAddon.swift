@@ -48,7 +48,7 @@ extension PluginRequest {
 
 extension AddonClient {
     func moviedbId(_ imdb: String, movie: Bool) async -> Int? {
-        let id = (try? await http.getObject("\(Stremio.cinemeta)/meta/\(movie ? "movie" : "series")/\(imdb).json"))?["meta"]?["moviedb_id"]?.int
+        let id = (try? await http.title(movie ? "movie" : "series", imdb))?["moviedb_id"]?.int
         return id.flatMap { $0 > 0 ? $0 : nil }
     }
 }

@@ -71,7 +71,6 @@ const settingsRefinements: Record<string, string> = {
   "Between episodes on the TV": "テレビでのエピソードの合間",
   "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
     "アニメのリストをHarborに取り込み、視聴に合わせて話数を更新します。これまでの進捗は保持されます。",
-  "Bringing your Stremio library?": "Stremioのライブラリを取り込みますか？",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "ONE PIECEなどの対応作品をストーリー編ごとに閲覧できます。TMDBキーが必要です。",
   "Browse pages": "ページを表示",
@@ -157,8 +156,6 @@ const settingsRefinements: Record<string, string> = {
   "Colors your name, your cursor in Watch Together, and the ring around your avatar.":
     "名前、同時視聴中のカーソル、アバターの周囲のリングの色を設定します。",
   "Confirm clearing {name}": "{name}の消去を確認",
-  "Connect Stremio to bring in your library and addons.":
-    "Stremio に接続してライブラリとアドオンを取り込みます。",
   "Connect your MyAnimeList account to sync your watch progress and browse your list.":
     "MyAnimeList アカウントに接続して視聴状況を同期し、リストを閲覧します。",
   "Connect {service}": "{service}に接続",
@@ -382,7 +379,6 @@ const settingsRefinements: Record<string, string> = {
   "On your local network": "ローカルネットワーク上",
   "On-screen controls": "画面上の操作",
   "Open Harbor account": "Harbor アカウントを開く",
-  "Open Stremio settings": "Stremio の設定を開く",
   "Open on YouTube": "YouTube で開く",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "視聴中にキャストを開き、出演者を選ぶと経歴や他の作品を確認できます。デバイス内の顔照合を有効にすると、画面に映っている人物を表示できます。既定ではオフです。",

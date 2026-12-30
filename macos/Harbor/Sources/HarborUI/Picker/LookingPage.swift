@@ -115,8 +115,12 @@ struct AddSourcePage: View {
     @State private var note: String?
     @FocusState private var page: Bool
     @FocusState private var field: Bool
+    /// The source the keys are on.
+    @State private var at: Int?
+    private var desk: AddonDesk { model.extras.addons }
 
     var body: some View {
+        let offers = desk.offers
         ZStack {
             FilmBackdrop(art: art)
             VStack(spacing: 26) {
@@ -127,15 +131,15 @@ struct AddSourcePage: View {
                         Text("\(tr("Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.")) \(tr("You need one to play {title}.", ["title": title.name]))")
                             .font(.system(size: 14)).foregroundStyle(Theme.inkMuted).lineSpacing(2)
                     }
+                    SourceOffers(desk: desk, lit: page ? at : nil)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(tr("Addon link")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted)
+                        Text(offers.isEmpty ? tr("Addon link") : tr("Or paste an addon's link")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted)
                         HStack(spacing: 10) {
-                            SettingField(placeholder: "https://…/manifest.json", text: $link, width: 400, focus: $field, submit: add)
+                            SettingField(placeholder: "https://…/manifest.json", text: $link, width: 532, focus: $field, submit: add)
                             Button(busy ? tr("Adding…") : tr("Add"), action: add).buttonStyle(.settingMain).disabled(busy || link.trimmingCharacters(in: .whitespaces).isEmpty)
                         }
                         if let note { Text(note).font(.system(size: 13)).foregroundStyle(Theme.danger).transition(.opacity) }
-                        Text(model.activeKey != nil ? tr("Your Stremio account has no streaming source yet. Paste the link from an addon's page; a stremio:// link works too.")
-                            : tr("Paste the link from an addon's page; a stremio:// link works too.")).font(.system(size: 12.5)).foregroundStyle(Theme.inkSubtle).lineSpacing(2)
+                        Text(tr("Paste the link from an addon's page; a stremio:// link works too.")).font(.system(size: 12.5)).foregroundStyle(Theme.inkSubtle).lineSpacing(2)
                     }
                     HStack {
                         Button(tr("Browse addons")) { model.goTo(.addons) }.buttonStyle(.setting)
@@ -144,7 +148,7 @@ struct AddSourcePage: View {
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(24).frame(width: 472)
+                .padding(24).frame(width: 580)
                 .background(Theme.surface, in: .rect(cornerRadius: 22))
                 .shadow(color: .black.opacity(0.5), radius: 40, y: 20)
             }
@@ -157,7 +161,29 @@ struct AddSourcePage: View {
         .focusable().focusEffectDisabled().focused($page)
         .onAppear { page = true }
         .onKeyPress(.escape) { back(); return .handled }
-        .onKeyPress(keys: [.return, .downArrow]) { _ in field = true; return .handled }
+        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { k in
+            guard page else { return .ignored }
+            let step = switch k.key { case .leftArrow: -1; case .rightArrow: 1; case .upArrow: -2; default: 2 }
+            guard let next = Self.next(at, by: step, of: offers.count) else { field = true; return .handled }
+            at = next
+            return .handled
+        }
+        .onKeyPress(.return) {
+            guard page else { return .ignored }
+            if let at, offers.indices.contains(at) { SourceOffers.press(offers[at], desk) } else { field = true }
+            return .handled
+        }
+    }
+
+    /// Where the keys go in two columns of `count`; nil is the field below them.
+    nonisolated static func next(_ at: Int?, by step: Int, of count: Int) -> Int? {
+        guard count > 0 else { return nil }
+        guard let at else { return 0 }
+        let to = at + step
+        if to < 0 { return at }
+        if to < count { return to }
+        // Down from the last row, or from beside a gap in it, is the field.
+        return step == 2 ? nil : at
     }
 
     private func add() {

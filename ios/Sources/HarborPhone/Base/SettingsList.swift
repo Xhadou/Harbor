@@ -9,7 +9,7 @@ enum SettingsCatalog {
         one("root", trKey("nav.settings"), "gearshape", []),
         one("profiles", trKey("Profiles"), "person.2", [places("profiles", [trKey("Add profile"), trKey("Kids profile"), trKey("Parent PIN"), trKey("Daily watch time"), trKey("Privileges for secondary profiles")])]),
         one("harbor", trKey("Harbor account"), "person.crop.circle", [places("harbor", [trKey("Active sessions"), trKey("Add a device"), trKey("Recovery key"), trKey("Sign out"), trKey("Delete Harbor account")])]),
-        one("stremio", trKey("Stremio"), "arrow.triangle.2.circlepath.circle", [places("stremio", [trKey("Stremio account")])]),
+        one("stremio", trKey("Import from Stremio"), "square.and.arrow.down", [places("stremio", [trKey("Stremio account")])]),
         one("addons", trKey("Addons"), "puzzlepiece.extension", [places("addons", [trKey("Installed addons"), trKey("Add from URL")])]),
         sources, metadata,
         one("trackers", trKey("Trackers"), "arrow.triangle.2.circlepath", says: { $0.trackersConnected }, [SettingsSection(rows: trackerTabs.map { lead("trackers.\($0.id)", $0.label) })]),
@@ -177,7 +177,7 @@ enum SettingsCatalog {
     private static let subtitleSources = one("subtitles.sources", trKey("Subtitle sources"), "", [
         SettingsSection(rows: [
             provider("opensubtitles", "OpenSubtitles"), provider("wyzie", "Wyzie", trKey("A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases.")),
-            provider("addons", trKey("Subtitle addons"), trKey("Any Stremio subtitle addons you have installed are searched here too.")),
+            provider("addons", trKey("Subtitle addons"), trKey("Any subtitle addons you have installed are searched here too.")),
         ]),
         SettingsSection(title: trKey("Needs an API key"), rows: [provider("subdl", "SUBDL"), provider("subsource", "Subsource")]),
         SettingsSection(rows: subtitleKeys.map { SettingsRow(id: $0.field, label: $0.label) }, view: .keys(subtitleKeys)),
@@ -428,6 +428,7 @@ enum SettingsCatalog {
         case ("streaming", _), ("streamFilters", _): "sources"
         case ("advanced", "metadata"): "metadata"
         case ("account", "stremio"): "stremio"
+        case ("account", "addons"): "addons"
         case ("account", "profiles"): "profiles"
         case ("account", _): "harbor"
         case ("appearance", "detail"): "titles"
@@ -442,7 +443,7 @@ enum SettingsCatalog {
 
 extension AppModel {
     /// Why the profile may neither see nor change the addons: they are the primary's, and it wasn't let.
-    var addonsRefused: String? { seesStremio ? nil : tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile.") }
+    var addonsRefused: String? { seesStremio ? nil : tr("Addons and their install links are restricted to the primary profile.") }
     /// Whether it may give the account an addon of its own accord, wherever that is offered.
     var mayAddAddons: Bool { canOpenSettings && addonsRefused == nil }
 }

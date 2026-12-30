@@ -41,8 +41,11 @@ function fixture({ only = true, addons = [], results = {}, order = [] } = {}) {
       "./addon-configuration-key": { persistableAddonOrigin: () => undefined },
       "@/lib/cinemeta-cache": { withMetaCache: async (_type, _id, work) => (await work()).value },
       "@/lib/addon-configuration-key": { addonConfigurationKey: () => undefined },
-      "@/lib/safe-fetch": {
-        safeFetch: async () => {
+      "@/lib/title-service": {
+        titleList: async () => {
+          throw new Error("Unexpected built-in request");
+        },
+        titleMeta: async () => {
           throw new Error("Unexpected built-in request");
         },
       },
@@ -210,6 +213,7 @@ test("search distinguishes addon-only mode from an actual TMDB outage with a sav
     "@/lib/iptv/rtl": {},
     "@/lib/settings/load": { loadStoredSettings: () => ({ translateTitles: false }) },
     "@/lib/safe-fetch": {},
+    "@/lib/title-service": {},
     "@/lib/anilist/browse": {},
   });
   const disabled = await search.searchAll("saved-key", "Batman");

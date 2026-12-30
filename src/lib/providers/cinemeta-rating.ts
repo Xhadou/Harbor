@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { meta as fetchMeta } from "@/lib/cinemeta";
+import { metaForCard } from "@/lib/cinemeta";
 
 type Kind = "movie" | "series";
 
@@ -14,7 +14,7 @@ export function cinemetaRatingCached(imdbId: string | undefined): string | undef
 
 export function cinemetaRatingPrefetch(imdbId: string, kind: Kind): void {
   if (!imdbId.startsWith("tt") || cache.has(imdbId) || inflight.has(imdbId)) return;
-  const p = fetchMeta(kind, imdbId)
+  const p = metaForCard(kind, imdbId)
     .then((m) => {
       cache.set(imdbId, m?.imdbRating ?? null);
     })

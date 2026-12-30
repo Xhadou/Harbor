@@ -238,6 +238,24 @@ A refresh that finds too little data stops without replacing anything. `/api/imd
 answers with no categories: IMDb publishes no parents' guide data, so the app uses Common Sense Media
 for it. Open question: IMDb's dataset terms allow personal, non-commercial use only.
 
+## Films and shows
+
+`/titles/*` answers in Cinemeta's format, so the apps read both with the same code: lists
+(`/titles/catalog/{movie|series}/top.json`, with `genre=`, `skip=` or `search=`), a title's page
+(`/titles/meta/{movie|series}/<tt>.json`) and its pictures (`/titles/art/{poster|background|logo}/<tt>`,
+a redirect to TMDB's). Lists come from the `rank_lists` table, search and details from TMDB, episodes
+from TheTVDB. The apps ask here first and Cinemeta when this doesn't answer, so anything that isn't
+whole is an error, and `{"meta":null}` means "ask Cinemeta".
+
+It needs the `TMDB_KEY` secret (`wrangler secret put TMDB_KEY`) beside `TVDB_KEY`; without it every
+answer is 503 and the apps go on with Cinemeta. `.github/workflows/titles-refresh.yml` rebuilds the
+lists every day with `scripts/refresh-titles.mjs` (secrets `SERVICE_ADMIN_KEY` and `TMDB_API_KEY`).
+The first run after a deploy is by hand:
+
+    BASE=https://<service> ADMIN_KEY=<key> TMDB_KEY=<key> node scripts/refresh-titles.mjs
+
+A run that finds too little stops without replacing anything.
+
 ## Sending a collection to a friend
 
 `POST /social/collections/send {handle, collection}` (friends only, 30 a day, 10 a day per friend,

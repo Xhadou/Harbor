@@ -194,8 +194,6 @@ const catalogGI: Record<string, string> = {
     "तेज़ी से काम करते रहने के लिए Harbor प्लेलिस्ट को 80 MB तक सीमित रखता है। अधिकतर प्रदाता कम चैनलों वाला फ़िल्टर किया हुआ URL देते हैं।",
   "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
     "Harbor stremio:// इंस्टॉल लिंक को सँभालता है, ताकि कॉन्फ़िगर और इंस्टॉल करने की प्रक्रिया ऐप के अंदर ही रहे।",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "Harbor stremio:// इंस्टॉल लिंक को सँभालता है, ताकि कॉन्फ़िगर और इंस्टॉल करने की प्रक्रिया ऐप के अंदर ही रहे। हर इंस्टॉल आपके Stremio अकाउंट से भी सिंक होता है, इसलिए आधिकारिक ऐप आपकी लाइब्रेरी की मुख्य आधिकारिक जगह बना रहता है।",
   "Harbor checks a few times a day while it's open and lets you know here.":
     "Harbor खुला रहने के दौरान दिन में कुछ बार जाँच करता है और आपको यहाँ सूचित करता है।",
   "Harbor checks automatically every few hours.": "Harbor हर कुछ घंटों में अपने आप जाँच करता है।",
@@ -221,8 +219,6 @@ const catalogGI: Record<string, string> = {
     "Harbor कैटलॉग सर्वर से कनेक्ट नहीं कर पाया। कनेक्शन जाँचें और Big Picture फिर से खोलें।",
   "Harbor couldn't reach the catalog servers. Check your connection and try again.":
     "Harbor कैटलॉग सर्वर से संपर्क नहीं कर सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.":
-    "Harbor इस शीर्षक के लिए उपयोग योग्य ID निर्धारित नहीं कर पाया। कवरेज बढ़ाने के लिए लाइब्रेरी सेटिंग्स में TMDB कुंजी जोड़ें या Stremio में साइन इन करें।",
   "Harbor couldn't start any source": "Harbor कोई भी स्रोत शुरू नहीं कर पाया",
   "Harbor creates a Cloudflare Worker on your own free account and saves the URL.":
     "Harbor आपके अपने मुफ़्त अकाउंट पर Cloudflare Worker बनाता है और URL सेव करता है।",
@@ -252,8 +248,6 @@ const catalogGI: Record<string, string> = {
   "Harbor identity (avatar / color)": "Harbor की पहचान (अवतार / रंग)",
   "Harbor in a browser": "ब्राउज़र में Harbor",
   "Harbor in your browser": "आपके ब्राउज़र में Harbor",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor एक स्वतंत्र क्लाइंट है। यह Stremio से संबद्ध नहीं है और न ही उसके द्वारा अनुमोदित है।",
   "Harbor is closing. Harbor Shipyard will finish and reopen it.":
     "Harbor बंद हो रहा है। Harbor Shipyard प्रक्रिया पूरी करके इसे फिर से खोलेगा।",
   "Harbor is having trouble, try again in a moment":
@@ -273,8 +267,6 @@ const catalogGI: Record<string, string> = {
     "Harbor किसी भी सेवा में लॉग इन नहीं करता और किसी पासवर्ड, पेवॉल या एक्सेस कंट्रोल को बायपास नहीं करता। ऐसा करने की कोशिश के लिए भी इसका इस्तेमाल नहीं किया जाना चाहिए। इसे केवल ऐसे कॉन्टेंट से जोड़ें जिसे पढ़ने की आपको कानूनी अनुमति है और कभी भी आधिकारिक या लाइसेंस प्राप्त प्रकाशकों की साइटों से न जोड़ें। आप इसे किससे कनेक्ट करते हैं और कॉपीराइट व हर साइट की शर्तों का पालन करते हैं या नहीं, इसकी ज़िम्मेदारी केवल आपकी है। Harbor न किसी साइट को साथ शामिल करता है, न उसका समर्थन करता है।",
   "Harbor needs a TMDB key for artwork, rows and collections. It is free.":
     "आर्टवर्क, पंक्तियों और संग्रहों के लिए Harbor को TMDB कुंजी चाहिए। यह मुफ़्त है।",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "{title} चलाने से पहले Harbor को कम से कम एक स्ट्रीमिंग स्रोत चाहिए। कोई स्ट्रीम ऐडऑन इंस्टॉल करें या सेटिंग्स में debrid कुंजी जोड़ें।",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "फ़ोन से Harbor तक पहुँचने के लिए Harbor का आपके नेटवर्क पर चालू होना ज़रूरी है।",
   "Harbor never hosts your books or source files.":

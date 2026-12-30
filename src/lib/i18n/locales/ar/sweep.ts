@@ -584,12 +584,8 @@ const sweep: Record<string, string> = {
     "ينشئ Harbor خدمة Cloudflare Worker في حسابك المجاني الخاص ويحفظ الـ URL.",
   "Harbor default": "الافتراضي في Harbor",
   "Harbor identity (avatar / color)": "هوية Harbor (الصورة الرمزية / اللون)",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "‏Harbor عميل مستقل. وهو غير تابع لـ Stremio ولا معتمد منه.",
   "Harbor leads with one big title. Classic leads with rows.":
     "يبدأ Harbor بعنوان كبير واحد. ويبدأ Classic بالصفوف.",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "يحتاج Harbor إلى مصدر بث واحد على الأقل لتشغيل {title}. ثبّت إضافة بث أو أضف مفتاح debrid في الإعدادات.",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "يجب أن يكون Harbor نشطًا على شبكتك حتى يتمكن الهاتف من الوصول إليه.",
   "Harbor on other devices (web app)": "‏Harbor على أجهزة أخرى (تطبيق الويب)",
@@ -867,8 +863,6 @@ const sweep: Record<string, string> = {
   "Not copied: {what}": "لم يُنسخ: {what}",
   "Not detected": "لم يُكتشف",
   "Not set": "غير محدد",
-  "Not signed in to Stremio. Your library stays local.":
-    "لم تسجّل الدخول إلى Stremio. تبقى مكتبتك محلية.",
   "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
     "لم يستجب شيء آخر. يظهر Harbor هنا بعد لحظات من تشغيله على هذه الشبكة.",
   "Nothing has connected yet. Your phone may be on a guest network, or this TV may be on a different network from your phone.":
@@ -1213,10 +1207,6 @@ const sweep: Record<string, string> = {
   Shrink: "تصغير",
   Shudder: "Shudder",
   Sides: "الجوانب",
-  "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
-    "سجّل الدخول إلى Stremio أو اربط Trakt من الإعدادات لعرض ما كنت تشاهده.",
-  "Sign in to Stremio or connect Trakt in Settings to see your library here.":
-    "سجّل الدخول إلى Stremio أو اربط Trakt من الإعدادات لعرض مكتبتك هنا.",
   "Sign in with a server, username and password": "تسجيل الدخول بخادم واسم مستخدم وكلمة مرور",
   "Signed in. Your library is on the TV.": "تم تسجيل الدخول. مكتبتك على التلفزيون.",
   "Signing in to your Harbor account. Your profiles will appear in a moment.":
@@ -1378,8 +1368,6 @@ const sweep: Record<string, string> = {
   "The language TMDB serves show and film text in. Separate from the interface language above.":
     "اللغة التي يقدّم بها TMDB نصوص المسلسلات والأفلام. منفصلة عن لغة الواجهة أعلاه.",
   "The link to your TV": "الاتصال بتلفزيونك",
-  "The next three screens need typing. Scan this and your phone does it for you.":
-    "الشاشات الثلاث التالية تتطلب كتابة. امسح هذا ليقوم هاتفك بذلك عنك.",
   "The one you are about to watch stays readable.": "ما أنت على وشك مشاهدته يبقى مقروءًا.",
   "The originals": "الأعمال الأصلية",
   "The pairing code the TV shows so a phone or this computer can hand a title to it. It is generated on the TV.":
@@ -1635,14 +1623,11 @@ const sweep: Record<string, string> = {
   YouTube: "YouTube",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "قائمة متابعة المشاهدة وقائمة المشاهدة والإضافات الخاصة بك، على هذا التلفزيون.",
-  "Your Continue Watching, your watchlist and your addons.":
-    "قائمة متابعة المشاهدة وقائمة المشاهدة والإضافات الخاصة بك.",
   "Your Harbor account": "حسابك في Harbor",
   "Your Harbor account is signed in on the TV.":
     "تم تسجيل الدخول إلى حسابك في Harbor على التلفزيون.",
   "Your Simkl plan-to-watch list has no episodes airing this month. Switch to All upcoming to browse everything.":
     "لا تحتوي قائمة «أخطط لمشاهدته» في Simkl على حلقات تُعرض هذا الشهر. بدّل إلى «كل القادم» لتصفح كل شيء.",
-  "Your Stremio password": "كلمة مرور Stremio الخاصة بك",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "لم يتمكن التلفزيون من استخدام ذلك. ربما تم رفضه من جهة التلفزيون.",
   "Your TV did not confirm that. Check it is still on the setup screen.":

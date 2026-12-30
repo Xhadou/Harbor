@@ -97,8 +97,6 @@ const catalog04: Record<string, string> = {
     "Per restare reattivo, Harbor limita le playlist a 80 MB. La maggior parte dei provider offre un URL filtrato con meno canali.",
   "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
     "Harbor intercetta i link di installazione stremio://, così la configurazione e l'installazione restano all'interno dell'app.",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
-    "Harbor intercetta i link di installazione stremio://, così la configurazione e l'installazione restano all'interno dell'app. Ogni installazione viene sincronizzata anche con il tuo account Stremio, quindi l'app ufficiale resta il riferimento principale per la tua libreria.",
   "Harbor checks a few times a day while it's open and lets you know here.":
     "Quando è aperto, Harbor controlla alcune volte al giorno e ti avvisa qui.",
   "Harbor checks automatically every few hours.":
@@ -121,8 +119,6 @@ const catalog04: Record<string, string> = {
     "Harbor non è riuscito a contattare i server dei cataloghi.",
   "Harbor couldn't reach the catalog servers. Check the connection and reopen Big Picture.":
     "Harbor non è riuscito a contattare i server dei cataloghi. Controlla la connessione e riapri Big Picture.",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.":
-    "Harbor non è riuscito a trovare un ID valido per questo titolo. Aggiungi una chiave TMDB nelle impostazioni della Libreria o accedi a Stremio per ampliare la copertura.",
   "Harbor couldn't start any source": "Harbor non è riuscito ad avviare nessuna sorgente",
   "Harbor creates a Cloudflare Worker on your own free account and saves the URL.":
     "Harbor crea un Cloudflare Worker sul tuo account gratuito e salva l'URL.",
@@ -149,8 +145,6 @@ const catalog04: Record<string, string> = {
   "Harbor identity (avatar / color)": "Identità Harbor (avatar / colore)",
   "Harbor in a browser": "Harbor in un browser",
   "Harbor in your browser": "Harbor nel tuo browser",
-  "Harbor is an independent client. It is not affiliated with or endorsed by Stremio.":
-    "Harbor è un client indipendente. Non è affiliato a Stremio né approvato da Stremio.",
   "Harbor is closing. Harbor Shipyard will finish and reopen it.":
     "Harbor si sta chiudendo. Il programma di installazione completerà l'operazione e riaprirà Harbor.",
   "Harbor is having trouble, try again in a moment":
@@ -170,8 +164,6 @@ const catalog04: Record<string, string> = {
     "Harbor non accede ad alcun servizio e non aggira password, paywall o controlli di accesso, né deve essere usato per tentare di farlo. Usalo solo con contenuti che sei legalmente autorizzato a leggere e mai con siti ufficiali o di editori autorizzati. Sei l'unico responsabile di ciò che colleghi, del rispetto del diritto d'autore e delle condizioni di ciascun sito. Harbor non include né promuove alcun sito.",
   "Harbor needs a TMDB key for artwork, rows and collections. It is free.":
     "Harbor richiede una chiave TMDB per immagini, righe e raccolte. È gratuita.",
-  "Harbor needs at least one streaming source before it can play {title}. Install a stream addon or add a debrid key in settings.":
-    "Harbor richiede almeno una sorgente streaming prima di poter riprodurre {title}. Installa un Add-on di streaming o aggiungi una chiave debrid nelle Impostazioni.",
   "Harbor needs to be serving on your network before a phone can reach it.":
     "Harbor deve essere attivo sulla rete prima che un telefono possa raggiungerlo.",
   "Harbor never hosts your books or source files.":
