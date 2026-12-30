@@ -435,6 +435,14 @@ for (const path of [
   r = await get(path);
   ok(`${path} is nothing`, r.status === 404, r.status);
 }
+// Without the Worker beside TMDB (src/near.ts) the service looks titles up itself.
+const alone = await fetch(`${process.env.BASE_ALONE}/titles/meta/series/tt2000005.json`);
+ok(
+  "the same page without the Worker near TMDB",
+  same(await alone.json(), (await get("/titles/meta/series/tt2000005.json")).body),
+  alone.status,
+);
+
 ok(
   "no answer holds the key",
   !(await (await fetch(`${B}/titles/meta/movie/tt1000004.json`)).text()).includes("secret-key"),

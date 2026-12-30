@@ -67,6 +67,8 @@ private final class SpeedCount: NSObject, URLSessionDataDelegate, @unchecked Sen
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) { lock.withLock { meter.add(data.count, at: at) } }
 
+    func urlSession(_ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) { Meter.shared.count(metrics, of: task, as: .other) }
+
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         let go = lock.withLock { () -> (@Sendable () -> Void)? in
             if error != nil { meter.refused(nil) }

@@ -10,12 +10,16 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import app.harbor.core.usage.Meter
+import app.harbor.core.usage.UsageBook
+import app.harbor.core.usage.labelled
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okhttp3.Call
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.schabi.newpipe.extractor.MediaFormat
 import org.schabi.newpipe.extractor.NewPipe
@@ -71,12 +75,15 @@ object Trailers {
         return measureBar(frames)?.also { bars[ytId] = it }
     }
 
+    /** Everything a trailer needs of the network, counted as one. */
+    private val asTrailer = Call.Factory { Net.client.labelled(Meter.Label(UsageBook.Kind.trailer)).newCall(it) }
+
     private object OkDownloader : Downloader() {
         override fun execute(request: Request): Response {
             val body = request.dataToSend()?.toRequestBody()
             val builder = okhttp3.Request.Builder().url(request.url()).method(request.httpMethod(), body)
             request.headers().forEach { (k, values) -> values.forEach { builder.addHeader(k, it) } }
-            Net.client.newCall(builder.build()).execute().use { r ->
+            asTrailer.newCall(builder.build()).execute().use { r ->
                 return Response(r.code, r.message, r.headers.toMultimap(), r.body?.string(), r.request.url.toString())
             }
         }
@@ -107,7 +114,7 @@ object Trailers {
     /** The picture, with the sound laid alongside where there is one. */
     @OptIn(UnstableApi::class)
     fun source(picked: Picked, withSound: Boolean): androidx.media3.exoplayer.source.MediaSource {
-        val sources = DefaultMediaSourceFactory(OkHttpDataSource.Factory(Net.client))
+        val sources = DefaultMediaSourceFactory(OkHttpDataSource.Factory(asTrailer))
         val video = sources.createMediaSource(MediaItem.fromUri(picked.video))
         val audio = picked.audio?.takeIf { withSound } ?: return video
         return androidx.media3.exoplayer.source.MergingMediaSource(video, sources.createMediaSource(MediaItem.fromUri(audio)))

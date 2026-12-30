@@ -1,0 +1,17 @@
+# The lookups at TMDB and TheTVDB, run beside them (src/near.ts). Deploy it before the service:
+#   npx wrangler deploy -c near/wrangler.toml
+name = "harbor-near"
+main = "../src/near.ts"
+compatibility_date = "2026-11-01"
+
+# Only the service's binding reaches it.
+workers_dev = false
+preview_urls = false
+
+# Where both servers are. Measured from Delhi: a second for each call, 25 ms from here.
+[placement]
+region = "aws:us-east-1"
+
+# A question holds what somebody searched for, so nothing is written down.
+[observability]
+enabled = false

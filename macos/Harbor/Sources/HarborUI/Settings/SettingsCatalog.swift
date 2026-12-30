@@ -10,7 +10,7 @@ enum SettingsCatalog {
 
     static let pages: [SettingsPage] = [
         general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced,
-        tuning, shaders, motion, torrents, streamFilters, plugins, storage, playerLayout, badges, awardIconPage, webhooks, relay, bugReport, licences,
+        tuning, shaders, motion, torrents, streamFilters, plugins, storage, usage, playerLayout, badges, awardIconPage, webhooks, relay, bugReport, licences,
     ]
 
     // MARK: General

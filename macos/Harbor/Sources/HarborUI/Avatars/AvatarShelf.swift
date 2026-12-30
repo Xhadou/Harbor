@@ -167,7 +167,7 @@ final class AvatarImport {
         if let text = item.data ?? item.url {
             if let here = AvatarPackFile.inline(text) { return here }
             guard let url = URL(string: text), ["http", "https"].contains(url.scheme?.lowercased()),
-                  let (data, answer) = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 20)),
+                  let (data, answer) = try? await CountedSession.shared.data(for: URLRequest(url: url, timeoutInterval: 20)),
                   (answer as? HTTPURLResponse)?.statusCode == 200, data.count < 20_000_000 else { return nil }
             return data
         }

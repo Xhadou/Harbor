@@ -389,6 +389,38 @@ export async function refresh(request: Request, env: Env): Promise<Response> {
   return json({ token, refresh: `${sid}.${fresh}`, user: publicUser(user) });
 }
 
+/**
+ * A session of its own for another device of this account: a phone signs a TV in without the
+ * password (src/handover-page.ts and the phone apps' TV setup). The access token alone is not
+ * enough: it lives for an hour, and with it a lasting session could be made from a leaked one.
+ */
+export async function sessionForDevice(request: Request, env: Env): Promise<Response> {
+  const account = await accountOf(request, env);
+  const body = await readJson(request);
+  const [sid, secret] = str(body.refresh, 200).split(".");
+  const row =
+    sid && secret
+      ? await env.DB.prepare("SELECT account, hash, prev_hash, expires FROM sessions WHERE sid = ?")
+          .bind(sid)
+          .first<{ account: string; hash: string; prev_hash: string | null; expires: number }>()
+      : null;
+  const given = await sha256(secret ?? "");
+  // The replaced secret counts too, as in a renewal: the token may just have been renewed.
+  const holds =
+    !!row &&
+    row.account === account &&
+    row.expires > Date.now() &&
+    (sameText(given, row.hash) || (!!row.prev_hash && sameText(given, row.prev_hash)));
+  if (!holds) throw new HttpError(401, "refresh_invalid");
+  const key = `device:${account}`;
+  await checkRate(env, key, 10);
+  const user = await userById(env, account);
+  if (!user) throw new HttpError(401, "auth_required");
+  const session = await openSession(env, account);
+  await noteFailure(env, key, 60 * 60 * 1000);
+  return json({ ...session, user: publicUser(user) }, 201);
+}
+
 export async function me(request: Request, env: Env): Promise<Response> {
   const user = await userById(env, await accountOf(request, env));
   if (!user) throw new HttpError(401, "auth_required");

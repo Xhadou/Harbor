@@ -128,6 +128,13 @@ struct EnvironmentTests {
         #expect(HarborEnvironment.serviceURL(["HARBOR_SERVICE_URL": "  "]) == harborService)
     }
 
+    /// Whatever the run was started with.
+    @Test func aTestNeverReachesTheDeployedService() {
+        #expect(HarborEnvironment.serviceURL() != harborService)
+        #expect(HarborEnvironment.titlesURL() != harborTitles)
+        #expect(HarborEnvironment.relayURL() != nil)
+    }
+
     @Test func aReleasedAppReadsNoSwitches() {
         let set = ["HARBOR_DEV_OUTSIDE": "http://x", "HARBOR_SERVICE_URL": "http://x", "HOME": "/Users/a"]
         #expect(HarborEnvironment.withoutSwitches(set) == ["HOME": "/Users/a"])

@@ -43,13 +43,18 @@ public final class MPVCore: @unchecked Sendable {
     /// The most the app itself wants to hear; the rest is for the log alone.
     private var wanted = "warn"
     private var kept: PlayerLog?
+    /// What the next files are counted as, and the one that is open, if it counts.
+    private var label: Meter.Label?
+    private var counting: (label: Meter.Label, bytes: Bool, read: ReadCount, at: Double)?
+    private var looks: (any DispatchSourceTimer)?
+    private let meter: Meter
     private let sink: @Sendable ([MPVEvent]) -> Void
     private let drainPending = OSAllocatedUnfairLock(initialState: false)
     private let rejected = OSAllocatedUnfairLock(initialState: [String]())
 
     /// Sets mpv up on its queue. `sink` is called on that queue with every batch of events.
-    public init(_ configuration: PlayerConfiguration, sink: @escaping @Sendable ([MPVEvent]) -> Void) {
-        self.sink = sink
+    public init(_ configuration: PlayerConfiguration, meter: Meter = .shared, sink: @escaping @Sendable ([MPVEvent]) -> Void) {
+        self.sink = sink; self.meter = meter
         let options = configuration.options, asks = configuration.asksForTracks
         queue.async { self.start(options, asks: asks) }
     }
@@ -120,6 +125,11 @@ public final class MPVCore: @unchecked Sendable {
                 // Never a film that doesn't start because the choice is late.
                 queue.asyncAfter(deadline: .now() + 2) { self.letGo(hook) }
             } else if let event = Self.translate(raw) {
+                switch event {
+                case .startFile: startCounting()
+                case .endFile, .shutdown: stopCounting()
+                default: break
+                }
                 if let kept, case .log(let level, let from, let text) = event {
                     kept.add(level: level, from: from, text)
                     if !PlayerLog.says(level, at: wanted) { continue }
@@ -200,6 +210,56 @@ public final class MPVCore: @unchecked Sendable {
         default: return nil
         }
     }
+
+    // MARK: Counting
+
+    /// What files opened from here on are counted as; nil counts nothing.
+    public func count(as label: Meter.Label?) { queue.async { self.label = label } }
+
+    private func startCounting() {
+        stopCounting()
+        guard let h = handle, let label else { return }
+        // A path without a scheme is a file on this device.
+        let outside = label.source == .proxy || (label.source == .address && node("path").string.map { meter.takes(URL(string: $0)) } ?? false)
+        guard outside || label.source == .engine else { return }
+        counting = (label, outside, ReadCount(), Self.clock(h))
+        let t = DispatchSource.makeTimerSource(queue: queue)
+        t.schedule(deadline: .now() + 0.05)
+        t.setEventHandler { [weak self, weak t] in
+            guard let self else { return }
+            look()
+            // Closer at first: what opening the film took is known by when mpv first says so.
+            let near = counting.map { $0.bytes && !$0.read.began } ?? false
+            t?.schedule(deadline: .now() + (near ? 0.05 : 0.25), leeway: .milliseconds(near ? 10 : 40))
+        }
+        looks = t
+        t.resume()
+    }
+
+    private func look() {
+        guard let h = handle, var c = counting else { return }
+        let at = Self.clock(h), plays = !(node("core-idle").bool ?? true)
+        var read: Int64 = 0
+        if c.bytes {
+            let s = node("demuxer-cache-state")
+            read = c.read.next(.init(time: at, rate: Int64(s["raw-input-rate"].double ?? 0), end: s["cache-end"].double, idle: s["idle"].bool ?? false))
+        }
+        // Longer than that, the app itself stood still.
+        let seconds = plays ? min(at - c.at, 1) * (node("speed").double ?? 1) : 0
+        c.at = at
+        counting = c
+        meter.add(c.label.kind, received: read, seconds: c.label.use == nil ? 0 : seconds, for: c.label.use)
+    }
+
+    private func stopCounting() {
+        guard let h = handle, var c = counting else { return }
+        looks?.cancel(); looks = nil
+        counting = nil
+        if c.bytes { meter.add(c.label.kind, received: c.read.finish(at: Self.clock(h)), for: c.label.use) }
+    }
+
+    /// mpv's own clock, by which it takes speeds.
+    private static func clock(_ h: OpaquePointer) -> Double { Double(mpv_get_time_ns(h)) / 1e9 }
 
     // MARK: Commands
 
@@ -307,6 +367,7 @@ public final class MPVCore: @unchecked Sendable {
     /// Frees the render context, then mpv. Safe to call more than once; `done` runs on the queue.
     public func shutdown(_ done: (@Sendable () -> Void)? = nil) {
         queue.async {
+            self.stopCounting()
             let handle = self.handle, renderer = self.renderer, wakeup = self.wakeup
             self.handle = nil
             self.renderer = nil

@@ -15,7 +15,7 @@
 //   args     more flags for `wrangler dev`, such as "--test-scheduled"
 //   more     more servers on the same database, by the environment variable that names each:
 //              withoutVars     vars this one starts without
-//              withoutConfig   [[blocks]] of wrangler.toml this one starts without
+//              withoutConfig   [[blocks]] of wrangler.toml this one starts without (and without args)
 //   server   false: the suite starts what it needs itself
 //   minutes  how long the suite may take (10)
 import { spawn } from "node:child_process";
@@ -56,6 +56,8 @@ const SUITES = {
   // Plays TMDB and TheTVDB itself, and runs the job that makes the lists.
   "titles.mjs": {
     ports: ["STUB_PORT"],
+    args: ["--config", "wrangler.toml", "--config", "near/wrangler.toml"],
+    more: { BASE_ALONE: { withoutConfig: ["services"] } },
     vars: {
       TOKEN_KEY,
       ADMIN_KEY: "local-admin-key",
@@ -74,6 +76,7 @@ const SUITES = {
   // These two start their own.
   "log.mjs": { server: false, ports: ["PORT", "INSPECTOR_PORT"] },
   "backup.mjs": { server: false },
+  "pages.mjs": { server: false },
 };
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
@@ -270,7 +273,7 @@ const run = async (file) => {
         const left = Object.entries(vars).filter(([k]) => !withoutVars.includes(k));
         const config = join(work, `${name}.toml`);
         if (withoutConfig.length) lesserConfig(config, withoutConfig);
-        const extra = withoutConfig.length ? [...args, "--config", config] : args;
+        const extra = withoutConfig.length ? ["--config", config] : args;
         const server = await serve(work, name, Object.fromEntries(left), extra);
         servers.push(server);
         env[name] = server.base;

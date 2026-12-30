@@ -1,11 +1,14 @@
 package app.harbor.phone.player
 
 import app.harbor.core.streams.ParsedStream
+import app.harbor.core.streams.Resolution
 import app.harbor.core.subtitles.SubtitleLook
 import app.harbor.core.subtitles.SubtitlePrefs
 import app.harbor.core.subtitles.SyncFilm
+import app.harbor.core.usage.Meter
 import app.harbor.phone.base.Telling
 import app.harbor.phone.base.Way
+import app.harbor.phone.usage.UsageDesk
 import app.harbor.tv.AddonSubtitle
 import app.harbor.tv.AppModel
 import app.harbor.tv.Fit
@@ -33,6 +36,13 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
 
     /** Trackers, with what a refused sign-in keeps from them waiting; null: told straight. */
     var telling: Telling? = null
+    /** The book of what is fetched, and the viewer's limit. */
+    var usage: UsageDesk? = null
+
+    override fun use(r: PlaybackRequest): Meter.Use? =
+        Meter.Use(r.title.id, r.title.name, r.title.poster, model.active?.syncId, (r.source.raw as? ParsedStream)?.resolution?.takeIf { it != Resolution.sd }?.text)
+    override val onMobile: Boolean get() = usage?.onMobile == true
+    override val asksOnMobile: Boolean get() = usage?.asks == true
 
     /** As the profile has it, else as every Harbor app begins. */
     private fun told(k: String) = model.setting(k) ?: model.phoneSettings.raw(k)

@@ -34,6 +34,7 @@ final class MultiTile: Identifiable {
         ]))
         for (k, v) in StreamSetup.options(StreamOpening(url: channel.url, headers: channel.headers, live: true, networkOnly: true)) { player.set(k, v) }
         SoundOutputs.shared.lead(player)
+        player.count(as: .init(.live))
         player.load(channel.url)
         self.player = player
         watch = Task { [weak self] in

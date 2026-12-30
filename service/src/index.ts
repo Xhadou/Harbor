@@ -8,6 +8,7 @@ import {
   recover,
   refresh,
   register,
+  sessionForDevice,
 } from "./auth";
 import { listReports, moderate } from "./admin";
 import { cleanup, runCleanup } from "./cleanup";
@@ -99,6 +100,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (post && (path === "/identity/api/recover" || path === "/auth/recover"))
       return await recover(request, env);
     if (post && path === "/identity/api/token/refresh") return await refresh(request, env);
+    if (post && path === "/identity/api/session") return await sessionForDevice(request, env);
     if (post && path === "/auth/logout") return await logout(request, env);
     if (post && path === "/auth/change-password") return await changePassword(request, env);
     if (post && path === "/auth/delete-account") return await deleteAccount(request, env);

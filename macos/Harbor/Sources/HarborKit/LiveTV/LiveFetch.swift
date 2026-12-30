@@ -90,6 +90,8 @@ public struct URLSessionLive: LiveTransport {
             do { try receive(data) } catch { failure = error; dataTask.cancel() }
         }
 
+        func urlSession(_ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) { Meter.shared.count(metrics, of: task, as: .live) }
+
         func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
             defer { done = nil }
             if let failure { done?.resume(throwing: failure); return }

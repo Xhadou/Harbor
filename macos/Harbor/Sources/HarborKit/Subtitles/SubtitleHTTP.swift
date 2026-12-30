@@ -48,7 +48,7 @@ public struct URLSessionSubtitleHTTP: SubtitleHTTP {
         let c = URLSessionConfiguration.ephemeral
         c.httpCookieStorage = nil
         c.urlCache = nil
-        return URLSession(configuration: c)
+        return .counted(c, as: .film)
     }()
 
     public init(standIn: String? = nil) { self.standIn = standIn }

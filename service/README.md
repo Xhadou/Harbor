@@ -59,6 +59,11 @@ npx wrangler d1 execute harbor-service --remote --file migrations/0001_notificat
 without reading the whole table. `0002` adds `handovers`, where a TV asks a phone for text or a
 sign-in (`/tv`, `src/handover.ts`).
 
+A TV is signed in to Harbor the same way (ask `setup`). The apps answer with a session of its own from
+`POST /identity/api/session`, which needs an access token and that session's refresh secret and gives
+at most ten an hour for an account; the page answers with the username and password, sealed to the TV.
+`test/tv-setup-vector.json` is one such answer with fixed throwaway keys, for the apps' tests.
+
 A handover's code is eight characters from the same 32 as every Harbor code (40 bits), shown as
 `XXXX-XXXX`, and travels only in the address's fragment. Anyone holding a session's id can read
 its ask and the mac over it, this service included, so the mac's key starts from the code
@@ -250,6 +255,30 @@ The first run after a deploy is by hand:
     BASE=https://<service> ADMIN_KEY=<key> TMDB_KEY=<key> node scripts/refresh-titles.mjs
 
 A run that finds too little stops without replacing anything.
+
+Two more Workers make it quick:
+
+- **`near/`** (`harbor-near`) makes the calls to TMDB and TheTVDB. A title takes several, each waiting
+  for the one before, so it is placed beside those servers (`src/near.ts`): from Delhi a call takes a
+  second, from there 25 ms. Only the service's binding reaches it, and it holds no keys. Without it
+  the service makes the calls itself.
+- **`pages/`** (`harbor-titles.pages.dev`) is where the apps ask first. Cloudflare answers pages.dev
+  near the person, while our workers.dev address is answered from Marseille even in Delhi. It passes
+  on `/titles/*` alone and keeps what is the same for everybody; an answer past its time is still
+  given for three days while a new one is fetched behind it. When it can't be reached the apps ask
+  the service's own address, and Cinemeta after that. Its requests count towards the same daily limit.
+
+Deploy them in this order, since each needs the one before:
+
+    npx wrangler deploy -c near/wrangler.toml
+    npx wrangler deploy
+    cd pages && npx wrangler pages deploy --branch main
+
+The Pages project is made once, with
+`npx wrangler pages project create harbor-titles --production-branch main --force` (without `--force`
+wrangler makes a Worker of it, which is a workers.dev address again). If the name turns out to be
+taken, the apps' address has to change too: `harborTitles` (Swift), `HARBOR_TITLES` (Kotlin) and
+`HARBOR_TITLES_BASE` (TypeScript).
 
 ## Sending a collection to a friend
 

@@ -104,7 +104,7 @@ private struct MovingCover: View {
             let c = URLSessionConfiguration.ephemeral
             c.urlCache = URLCache(memoryCapacity: 24 << 20, diskCapacity: 0)
             c.timeoutIntervalForRequest = 20
-            return URLSession(configuration: c)
+            return .counted(c)
         }()
         func data(_ u: URL) async -> Data? {
             guard let (d, r) = try? await session.data(from: u), (r as? HTTPURLResponse)?.statusCode == 200, d.count < 24 << 20 else { return nil }

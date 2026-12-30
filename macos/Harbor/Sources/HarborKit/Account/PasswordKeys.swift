@@ -14,16 +14,24 @@ public struct PasswordKeys: Sendable {
     public init(username: String, password: String) {
         let secret = Array(password.precomposedStringWithCanonicalMapping.utf8)
         let salt = Array("\(Self.label)|\(username.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())".utf8)
-        var master = [UInt8](repeating: 0, count: 32)
-        let done = secret.withUnsafeBytes { p in
-            CCKeyDerivationPBKDF(
-                CCPBKDFAlgorithm(kCCPBKDF2), p.baseAddress?.assumingMemoryBound(to: CChar.self), secret.count, salt, salt.count,
-                CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), Self.rounds, &master, master.count)
-        }
-        precondition(done == kCCSuccess, "PBKDF2 failed: \(done)")
-        func expand(_ info: String) -> Data { VaultCrypto.hkdf(Data(master), salt: Data(Self.label.utf8), info: info) }
+        let master = VaultCrypto.pbkdf2(secret, salt: salt, rounds: Self.rounds)
+        func expand(_ info: String) -> Data { VaultCrypto.hkdf(master, salt: Data(Self.label.utf8), info: info) }
         authKey = expand("harbor-auth-v1").base64EncodedString()
             .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
         wrapKey = expand("harbor-vault-password-v1")
+    }
+}
+
+extension VaultCrypto {
+    /// Slow by as many rounds, and 32 bytes.
+    static func pbkdf2(_ secret: [UInt8], salt: [UInt8], rounds: UInt32) -> Data {
+        var out = [UInt8](repeating: 0, count: 32)
+        let done = secret.withUnsafeBytes { p in
+            CCKeyDerivationPBKDF(
+                CCPBKDFAlgorithm(kCCPBKDF2), p.baseAddress?.assumingMemoryBound(to: CChar.self), secret.count, salt, salt.count,
+                CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), rounds, &out, out.count)
+        }
+        precondition(done == kCCSuccess, "PBKDF2 failed: \(done)")
+        return Data(out)
     }
 }

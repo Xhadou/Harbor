@@ -110,6 +110,8 @@ internal suspend fun <T> withPasswordUpgrade(post: suspend (sendPassword: Boolea
 
 /** The fork's service: Harbor accounts, the vault's sync sections, and the phone handover. */
 internal const val HARBOR_SERVICE = "https://harbor-service.foreverwillin1.workers.dev"
+/** The same service's films and shows, kept near whoever asks (service/pages). */
+internal const val HARBOR_TITLES = "https://harbor-titles.pages.dev"
 
 /** Harbor's account server: the same sign-in and `profiles` roster the Mac app uses. */
 class HarborAccount(private val prefs: SharedPreferences, private val api: String = HARBOR_SERVICE) {
