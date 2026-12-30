@@ -114,6 +114,13 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
         changed = { plan() },
     )
 
+    /** Harbor is in front again. */
+    fun returned() {
+        if (reminders.state.value.all.isEmpty() || !ahead.stale) return
+        plan()
+        mine.scope.launch { reminders.look() }
+    }
+
     /** A show's episodes, for a child only those of a show its age may see; null where they can't be had. */
     private suspend fun episodes(type: String, id: String, name: String): List<Video>? = episodesFor(gate, id, type) {
         try {

@@ -6,6 +6,7 @@ import app.harbor.core.titles.TitleModel
 import app.harbor.core.titles.TitleState
 import app.harbor.core.titles.releasedEpisodes
 import app.harbor.phone.base.CardDesk
+import app.harbor.phone.base.ReminderMenu
 import app.harbor.phone.base.Way
 import app.harbor.phone.look.MenuItem
 import app.harbor.phone.look.Says
@@ -16,7 +17,7 @@ internal fun unsaved() = Says.say(tr("Couldn't save the change. Try again."), "e
 
 /** The bar's More: marks, a random episode, collections, then the reminder and the trackers. */
 internal fun moreItems(
-    state: TitleState, model: TitleModel, episodes: EpisodesModel?, desk: TitleDesk, cards: CardDesk, way: Way, scope: CoroutineScope,
+    state: TitleState, model: TitleModel, episodes: EpisodesModel?, desk: TitleDesk, cards: CardDesk, way: Way, scope: CoroutineScope, remind: ReminderMenu?,
 ): List<MenuItem> = buildList {
     val m = state.meta
     if (state.isMovie) {
@@ -41,5 +42,7 @@ internal fun moreItems(
         add(MenuItem.Deed(tr("New collection"), "plus") { cards.newCollection(m) })
         cards.collections(m).forEach { c -> add(MenuItem.Deed(c.name, on = c.has) { cards.put(m, c.id, !c.has) }) }
     }))
+    // A film has nothing more to come.
+    if (!state.isMovie && remind != null) add(remind.item(m))
     addAll(desk.more(state))
 }
