@@ -407,7 +407,7 @@ fun HarborLoginScreen(model: AppModel) {
     val note = remember { arrayOf(signInNote(model)) }.also { if (working == null) it[0] = signInNote(model) }[0]
 
     // Back in the app, the service may be within reach again.
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { if (!chosen) typing = false }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { if (typing && !chosen) { model.error = null; typing = false } }
 
     fun toPhone() { model.error = null; chosen = true; typing = false }
     // From the recovery key, on to the new account's profiles.
