@@ -36,7 +36,7 @@ your library, your add-ons and your watch progress together.
 | :-------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------: |
 |                                                 Subtitles, set up your way                                                  |                                        Pick the icon you like                                         |
 
-<sub>Harbor on the Mac (Swift edition) with a demo list of public-domain films.</sub>
+<sub>Harbor on the Mac with a demo list of public-domain films.</sub>
 
 <p align="center">
   <img src="docs/media/screenshots/iphone-title.png" width="280" alt="The title page of The Mark of Zorro (1920) in Harbor on the iPhone">
@@ -56,11 +56,10 @@ This is an independent fork of [Harbor](https://github.com/Harborofficial/Harbor
 the screens you watch on.
 
 - **On the Mac, it is a Mac app.** Written in Swift, with the system's own sidebar, menus and
-  controls. Video plays through libmpv. The earlier edition, written in React, is still there, and
-  you can [switch between the two](#two-editions-on-the-mac).
+  controls. Video plays through libmpv.
 - **On the iPhone, it is made for one hand.** Four tabs, full-screen artwork, and films that go on
   in picture in picture.
-- **On Windows, it is the React edition.** The same pages, sidebar and player, with Windows' own
+- **On Windows, it is an app of its own.** Written in React and Rust, with Windows' own
   window buttons, taskbar menu and media keys.
 - **On the TV, it is written for a remote.** Harbor TV is a native Kotlin app, not the desktop
   interface squeezed onto a television.
@@ -120,15 +119,9 @@ Requires Apple silicon and **macOS 26 or later**.
 
 After that it updates itself from inside the app.
 
-#### Two editions on the Mac
-
-`Harbor.dmg` is the **Swift** edition. The **React** edition is the app Harbor has been on the Mac so
-far; it needs macOS 27 and lies on the same release as `harbor-react-v<version>-macos-arm64.dmg`. If
-you have it already, it stays and keeps getting updates.
-
-To change from one to the other, open **Settings** and look for **Edition**. Harbor downloads the
-other one, takes its place and opens again. You stay signed in, and your profiles, settings and
-progress come along with your Harbor account.
+**Coming from the earlier app?** Until 1.1.4 there was a second edition for the Mac, written in React.
+It has ended. Update from inside it, and it becomes the app described here: you stay signed in, and
+your settings, profiles and downloads come along.
 
 ### iPhone
 
@@ -191,7 +184,7 @@ Using Harbor or making an account means agreeing to the [terms of use](TERMS.md)
 
 You need Node.js 24, [pnpm](https://pnpm.io), [Rust](https://rustup.rs) and Xcode's tools.
 
-### Mac, Swift edition
+### Mac
 
 ```bash
 pnpm install
@@ -199,19 +192,6 @@ macos/scripts/package-app.sh
 ```
 
 It fetches and builds what the app runs on, and prints where the app is.
-
-### Mac, React edition
-
-```bash
-brew install mpv pkgconf
-pnpm install
-pnpm run setup
-sh scripts/mac-build.sh
-```
-
-The app appears under `src-tauri/target/<target>/release/bundle/macos/`. It links the mpv that
-Homebrew installed, so it is only promised to run on your macOS version or newer. For development,
-use `pnpm tauri dev`.
 
 ### Windows
 
@@ -248,11 +228,11 @@ cargo check --manifest-path src-tauri/Cargo.toml
 
 ```mermaid
 flowchart LR
-  subgraph Swift["Mac, Swift edition"]
+  subgraph Swift["Mac"]
     SwiftUI["SwiftUI + AppKit"] --> Engine["Rust helpers"]
     SwiftUI --> MPV1["libmpv"]
   end
-  subgraph React["Mac, React edition, and Windows"]
+  subgraph React["Windows"]
     UI["React + TypeScript"] --> Shell["Tauri 2 · Rust"]
     Shell --> MPV2["libmpv"]
   end
@@ -267,12 +247,12 @@ flowchart LR
 
 | Folder                | What is in it                                  |
 | --------------------- | ---------------------------------------------- |
-| `macos/Harbor/`       | The Mac app, Swift edition                     |
+| `macos/Harbor/`       | The Mac app                                    |
 | `macos/HarborEngine/` | Its Rust helpers                               |
 | `ios/`                | The iPhone app                                 |
-| `src/`                | The React edition's interface, Mac and Windows |
+| `src/`                | The Windows app's interface                    |
 | `src-tauri/`          | Its Rust shell, player and native commands     |
-| `macos/HarborNative/` | Its native Mac controls, in Swift              |
+| `macos/HarborNative/` | The earlier React app's Mac controls, in Swift |
 | `harbor-core/`        | Stream parsing and ranking, in Rust            |
 | `android-tv/`         | Harbor TV                                      |
 | `service/`            | Accounts and sync, if you want to run your own |

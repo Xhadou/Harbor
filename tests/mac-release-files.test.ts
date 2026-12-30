@@ -2,12 +2,13 @@
 import assert from "node:assert/strict";
 // @ts-expect-error Node test types are intentionally outside the browser-only tsconfig.
 import test from "node:test";
-import { releaseFiles } from "../scripts/mac-release-check.mjs";
+import { releaseFiles, releaseNames } from "../scripts/mac-release-check.mjs";
 import { discoverGithubUpdate } from "../src/lib/updater/github-update.ts";
 import { parseGithubRelease } from "../src/lib/updater/github-release-format.ts";
 
-// What the React apps already out make of a release that holds both editions: they read GitHub's
-// list with these same functions, so a Swift file they took would replace the app with the other.
+// What the React app, which ended with 1.1.4, makes of a release: it reads GitHub's list with these
+// same functions, and only when they find an update does it ask latest.json, which brings it to
+// the app that took its place.
 
 const files = (tag: string, names: string[]) => ({
   tag_name: tag,
@@ -18,11 +19,8 @@ const files = (tag: string, names: string[]) => ({
   })),
 });
 
-const { swift, react } = releaseFiles("1.1.0");
-const names = [swift, react]
-  .flatMap((edition) => [...Object.values(edition), `${edition.archive}.sig`])
-  .sort();
-const both = files("v1.1.0", names);
+const { archive } = releaseFiles("1.1.5");
+const release = files("v1.1.5", releaseNames("1.1.5").sort());
 const others = [
   files("ios-v9.0.0", ["harbor-ios-v9.0.0.ipa", "Harbor.ipa"]),
   files("win-v9.0.0", ["harbor-v9.0.0-windows-x64.exe", "harbor-v9.0.0-windows-x64.msi"]),
@@ -33,33 +31,29 @@ async function offered(releases: unknown[]) {
   const before = globalThis.fetch;
   globalThis.fetch = async () => new Response(JSON.stringify(releases));
   try {
-    return await discoverGithubUpdate("1.0.55", "darwin-aarch64");
+    return await discoverGithubUpdate("1.1.4", "darwin-aarch64");
   } finally {
     globalThis.fetch = before;
   }
 }
 
-test("an app already out takes React's image and the size of React's archive", async () => {
-  const sizeOf = (name: string) => both.assets.find((asset) => asset.name === name)!.size;
-  for (const assets of [both.assets, [...both.assets].reverse()]) {
-    const update = await offered([...others, { ...both, assets }]);
-    assert.equal(update?.version, "1.1.0");
-    assert.equal(update?.url.split("/").at(-1), react.image);
-    assert.equal(update?.size, sizeOf(react.archive));
-    assert.equal(
-      parseGithubRelease({ ...both, assets })
-        ?.mac?.split("/")
-        .at(-1),
-      react.image,
-    );
+test("the React app takes a release for its next version", async () => {
+  const size = release.assets.find((asset) => asset.name === archive)!.size;
+  for (const assets of [release.assets, [...release.assets].reverse()]) {
+    const update = await offered([...others, { ...release, assets }]);
+    assert.equal(update?.version, "1.1.5");
+    assert.equal(update?.size, size);
+    // Its other way out, by hand, is the release's page: the image is not one it knows.
+    assert.equal(update?.url, "https://github.com/Xhadou/Harbor/releases/tag/v1.1.5");
   }
 });
 
-test("a release with Swift's files alone is no update for it", async () => {
-  assert.equal(await offered([files("v1.1.0", Object.values(swift))]), null);
+test("its feed is on every release, beside this app's own", () => {
+  const names = releaseNames("1.1.5");
+  for (const feed of ["latest.json", "latest-swift.json"]) assert.ok(names.includes(feed));
 });
 
 test("releases of the iPhone, Windows and TV apps are not taken for the Mac's", async () => {
   assert.equal(await offered(others), null);
-  for (const release of others) assert.equal(parseGithubRelease(release), null);
+  for (const other of others) assert.equal(parseGithubRelease(other), null);
 });

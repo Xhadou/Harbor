@@ -41,9 +41,6 @@ final class Updater {
     @ObservationIgnored private var prepared: UpdateInstaller.Ready?
     @ObservationIgnored private var looking: Task<Void, Never>?
 
-    /// Whether the other edition is being fetched: nothing else is then.
-    @ObservationIgnored var held: () -> Bool = { EditionSwitch.shared.busy }
-
     /// False for a build no release stands for; then nothing is ever asked.
     var follows: Bool { source != nil }
     var version: String { installer.current }
@@ -105,7 +102,7 @@ final class Updater {
     // MARK: Looking
 
     func check(asked: Bool) async {
-        guard let source, !held() else { return }
+        guard let source else { return }
         switch phase {
         case .idle, .upToDate, .available, .failed: break
         default: return
@@ -125,7 +122,7 @@ final class Updater {
             if new != release { size = nil }
             release = new
             phase = .available
-            if !held(), asked || (new.version != dismissed && before != .available) { open = true; finished = nil }
+            if asked || (new.version != dismissed && before != .available) { open = true; finished = nil }
             if size == nil, let archive = new.archive { size = await Self.length(archive.url) }
         } catch {
             phase = asked || before != .available ? .failed(.offline, whileFetching: false) : before
@@ -149,23 +146,7 @@ final class Updater {
 
     /// Nothing is under way that a change of channel would pull from under.
     var settled: Bool {
-        if held() { return false }
         switch phase { case .checking, .downloading, .checkingDownload, .ready, .installing: return false; default: return true }
-    }
-
-    /// An update on its way or going in.
-    var busy: Bool {
-        switch phase { case .downloading, .checkingDownload, .installing: true; default: false }
-    }
-
-    /// The other edition comes in its place: one that only waited to go in is let go. False while an update is under way.
-    func makeWay() -> Bool {
-        if busy { return false }
-        if let prepared { try? FileManager.default.removeItem(at: prepared.folder) }
-        prepared = nil
-        if phase == .ready { phase = .available }
-        open = false
-        return true
     }
 
     func take(beta on: Bool) {
@@ -199,7 +180,7 @@ final class Updater {
     // MARK: Fetching
 
     func fetch() {
-        guard phase == .available, download == nil, !held(), let source, let release else { return }
+        guard phase == .available, download == nil, let source, let release else { return }
         guard let archive = release.archive else { return openPage() }
         do { try installer.checkPlace() } catch { phase = .failed(error, whileFetching: true); return }
         phase = .downloading(.init(received: 0, total: size))
@@ -234,7 +215,7 @@ final class Updater {
     // MARK: Changing over
 
     func install() {
-        guard phase == .ready, !held(), let prepared, let release else { return }
+        guard phase == .ready, let prepared, let release else { return }
         phase = .installing
         let note: JSON.Object = ["version": .string(release.version), "from": .string(version), "notes": JSON(release.notes), "at": JSON(nowMs()), "back": JSON(goingBack)]
         store.set(JSON.object(note).serialized, for: Self.pending)

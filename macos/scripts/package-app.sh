@@ -13,7 +13,7 @@
 #                       app.harbor.mac.
 #   HARBOR_VERSION      package.json's version
 #   HARBOR_UPDATE_URL, HARBOR_UPDATE_KEY, and for the Beta channel and earlier versions
-#   HARBOR_UPDATE_LIST, HARBOR_UPDATE_DOWNLOADS, and HARBOR_UPDATE_OTHER for the React edition
+#   HARBOR_UPDATE_LIST, HARBOR_UPDATE_DOWNLOADS
 #                       other update feeds and another public key, for testing updates
 #   HARBOR_TEST_PACKAGE=1
 #                       keeps the development switches (HARBOR_DEV_…, HARBOR_SERVICE_URL, HARBOR_DRIVE),
@@ -101,7 +101,7 @@ info |= {
     "CFBundleVersion": version,
     "LSMinimumSystemVersion": minimum,
     "LSApplicationCategoryType": "public.app-category.video",
-    # The other edition is the React app (src-tauri); each can put the other in its place.
+    # Harbor 1.1.0 to 1.1.4 only install an archive that says so.
     "HarborEdition": "swift",
     "NSDockTilePlugIn": "HarborDockTile.docktileplugin",
     # Addons may be on plain http, which macOS otherwise refuses an app for names on the internet.
@@ -125,8 +125,7 @@ info |= {
     }),
 }
 for key, variable in (("HarborUpdateFeed", "HARBOR_UPDATE_URL"), ("HarborUpdateKey", "HARBOR_UPDATE_KEY"),
-                      ("HarborUpdateList", "HARBOR_UPDATE_LIST"), ("HarborUpdateDownloads", "HARBOR_UPDATE_DOWNLOADS"),
-                      ("HarborUpdateOther", "HARBOR_UPDATE_OTHER")):
+                      ("HarborUpdateList", "HARBOR_UPDATE_LIST"), ("HarborUpdateDownloads", "HARBOR_UPDATE_DOWNLOADS")):
     if os.environ.get(variable):
         info[key] = os.environ[variable]
 file.write_bytes(plistlib.dumps(info))

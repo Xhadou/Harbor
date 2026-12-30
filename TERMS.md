@@ -1,6 +1,6 @@
 # Terms of Use
 
-Effective 26 December 2026. These terms cover **Harbor** for the Mac (the Swift and the React edition), the iPhone, Windows and
+Effective 26 December 2026. These terms cover **Harbor** for the Mac, the iPhone, Windows and
 Android TV, the apps published at <https://github.com/Xhadou/Harbor>, and the Harbor account that goes with them. By creating a Harbor
 account or using the apps, you agree to them. If you don't agree, don't use Harbor.
 
