@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,10 +35,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
@@ -153,6 +149,11 @@ fun WhoScreen(model: AppModel) {
                 PillButton(if (armed) "Press again to sign out" else "Sign out of Harbor", null, primary = false, Modifier) { if (armed) model.signOutHarbor() else armed = true }
             }
         }
+        // After a reset whose new key never arrived: the service makes one only then, so there is nothing to do but know it.
+        if (model.accountEdits.recoveryLost) Text(
+            "The recovery key for a forgotten password wasn't saved, and an older one no longer works. Keep your password safe: without it there is no way back into the account.",
+            style = H.body.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), modifier = Modifier.padding(top = 24.dp),
+        )
         VaultStrip(model, Modifier.padding(top = 24.dp))
         if (updateHere) UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(top = 24.dp))
     }
@@ -249,39 +250,34 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
 }
 
 /** In place of the keys: the Harbor password, which takes a PIN nobody remembers off on every device. */
-@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun ForgotPin(model: AppModel, s: Screen.Pin, onBack: () -> Unit, onOff: () -> Unit) {
     var pass by remember { mutableStateOf("") }
-    var show by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     // Back returns to the keys, not to what the PIN stands in front of.
     androidx.activity.compose.BackHandler(onBack = onBack)
-    SignInPage(
-        "Forgot PIN?",
-        "Type the Harbor password for ${model.harbor.username}. It takes " +
-            (if (s.ask is PinAsk.Parent) "the parent PIN" else "${s.profile.name}'s PIN") + " off on all your devices.",
-        model, first,
-    ) {
-        Field("Harbor password", pass, !show, ImeAction.Done, Modifier.focusRequester(first)) { pass = it; error = null }
-        SignInError(error)
-        FocusButton(if (busy) "Checking…" else "Take the PIN off", Modifier.fillMaxWidth(), primary = true) {
-            if (busy || pass.isEmpty()) return@FocusButton
-            busy = true
-            error = null
-            // Going back meanwhile ends it: whoever left changed their mind about going in.
-            scope.launch {
-                error = model.forgetPin(s, pass)
-                busy = false
-                if (error == null) onOff()
-            }
+    fun go() {
+        if (busy || pass.isEmpty()) return
+        busy = true
+        error = null
+        // Going back meanwhile ends it: whoever left changed their mind about going in.
+        scope.launch {
+            error = model.forgetPin(s, pass)
+            busy = false
+            if (error == null) onOff()
         }
-        FocusButton(if (show) "Hide password" else "Show password", Modifier.fillMaxWidth()) { show = !show }
-        FocusButton("Back to the PIN", Modifier.fillMaxWidth(), onClick = onBack)
+    }
+    StepFrame(model, Unit) {
+        StepColumn {
+            StepHead("Forgot PIN?") {
+                StepText("Type the Harbor password for ${model.harbor.username}. It takes " + (if (s.ask is PinAsk.Parent) "the parent PIN" else "${s.profile.name}'s PIN") + " off on all your devices.")
+            }
+            StepField(pass, "Harbor password", true, pass.isNotEmpty(), Modifier.padding(top = 6.dp).stepPart(2), busy, secret = true, last = true, go = ::go) { pass = it; error = null }
+            StepWord(null, error, Modifier.stepPart(3))
+            StepLink("Back to the PIN", Modifier.padding(top = 8.dp).asideWhileTyping().stepPart(4), go = onBack)
+        }
     }
 }
 
@@ -364,146 +360,5 @@ internal fun ProfileFace(p: TvProfile, size: androidx.compose.ui.unit.Dp, modifi
         else Box(Modifier.fillMaxSize().background(parseColor(p.color), CircleShape), contentAlignment = Alignment.Center) {
             Text(p.name.take(1).uppercase(), style = H.title)
         }
-    }
-}
-
-/** The sign-in screen's pages. */
-private enum class SignIn { Phone, Remote, Create, Created }
-
-/**
- * Signing in to Harbor: with a phone, or with the remote on a form, which is there at once when the
- * service has no code to give. Or making an account here; a new account's recovery key once it is made.
- */
-@Composable
-fun HarborLoginScreen(model: AppModel) {
-    val edits = model.accountEdits
-    var creating by remember { mutableStateOf(false) }
-    var typing by remember { mutableStateOf(false) }
-    // The form was asked for, so Back leads to the code. One that is there for want of a code has none behind it.
-    var chosen by remember { mutableStateOf(false) }
-    val page = when { edits.recovery != null -> SignIn.Created; creating -> SignIn.Create; typing -> SignIn.Remote; else -> SignIn.Phone }
-
-    val working = when {
-        edits.working -> "Making your account…"
-        model.busy || model.screen != Screen.HarborLogin -> "Signing in…"
-        else -> null
-    }
-    val ask = remember { SetupAsk("Set up your TV", "Signs this TV in to your Harbor account.", model.host.deviceName) }
-    var tries by remember { mutableStateOf(0) }
-    // Read only while the code is on screen: an answer never lands on a form someone is typing in.
-    val line = phoneLine(model, ask.takeIf { page == SignIn.Phone && working == null }, tries, CODE_PATIENCE_MS, inFront = true) { model.setUpFromPhone(it); tries++ }
-    // After standby a TV is often back before its network is: where a code was shown, a few more tries.
-    var spare by remember { mutableStateOf(0) }
-    LaunchedEffect(line.session) { if (line.session != null) spare = 3 }
-    LaunchedEffect(line, line.unreachable) {
-        if (!line.unreachable) return@LaunchedEffect
-        if (spare > 0) { spare--; kotlinx.coroutines.delay(3_000); line.retry(); return@LaunchedEffect }
-        if (chosen && model.error == null) model.error = "Couldn't get a code for your phone. Check the connection, or sign in here."
-        chosen = false
-        typing = true
-    }
-
-    // Kept as it was while someone is signed in: the reason goes with the first step of it, and the page would jump.
-    val note = remember { arrayOf(signInNote(model)) }.also { if (working == null) it[0] = signInNote(model) }[0]
-
-    // Back in the app, the service may be within reach again.
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { if (!chosen) typing = false }
-
-    fun toPhone() { model.error = null; chosen = true; typing = false }
-    // From the recovery key, on to the new account's profiles.
-    androidx.activity.compose.BackHandler(enabled = page == SignIn.Create || page == SignIn.Created || (page == SignIn.Remote && chosen)) {
-        when (page) { SignIn.Created -> edits.finishSignup(); SignIn.Create -> creating = false; else -> toPhone() }
-    }
-    fun create() { model.error = null; edits.note = null; creating = true }
-    SoftSwap(page) { p ->
-        when (p) {
-            SignIn.Phone -> PhoneSignIn(model, line.session, working, note, onType = { model.error = null; chosen = true; typing = true }, onCreate = ::create)
-            SignIn.Remote -> HarborSignIn(model, note, onPhone = ::toPhone, onCreate = ::create)
-            SignIn.Create -> HarborSignUp(model) { edits.note = null; creating = false }
-            SignIn.Created -> HarborSignedUp(model, edits.recovery.orEmpty())
-        }
-    }
-}
-
-/**
- * How long a code may take before the form is there instead. The request has its own, shorter limit
- * (PhoneHandover.kt); this is for what that can't stop, a name server that doesn't answer, with room
- * for a slow TV to work the code out.
- */
-private const val CODE_PATIENCE_MS = 20_000L
-
-/** Why this TV asks for a sign-in, where there is more to say than that it needs one. */
-private fun signInNote(model: AppModel): String? = when {
-    model.harborEnded && model.harbor.signedIn -> "Harbor signed this TV out. Sign in again to go on."
-    model.bringsAlong -> "Harbor now needs an account. What is on this TV moves into it."
-    else -> null
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun HarborSignIn(model: AppModel, note: String?, onPhone: () -> Unit, onCreate: () -> Unit) {
-    // Signed out by Harbor, it is the same account coming back: its name is already in.
-    val again = model.harborEnded && model.harbor.signedIn
-    var user by remember { mutableStateOf(if (again) model.harbor.username.orEmpty() else "") }
-    var pass by remember { mutableStateOf("") }
-    var show by remember { mutableStateOf(false) }
-    val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    SignInPage(
-        "Your Harbor account",
-        note ?: "Sign in with your Harbor username and password.",
-        model, first,
-    ) {
-        // With the name already in, only the password is left to type.
-        Field("Username", user, false, ImeAction.Next, if (again) Modifier else Modifier.focusRequester(first)) { user = it }
-        Field("Password", pass, !show, ImeAction.Done, if (again) Modifier.focusRequester(first) else Modifier) { pass = it }
-        SignInError(model.error)
-        FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth(), primary = true) { model.signInHarbor(user, pass) }
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            FocusButton(if (show) "Hide password" else "Show password", Modifier.weight(1f)) { show = !show }
-            FocusButton("Use your phone", Modifier.weight(1f), onClick = onPhone)
-        }
-        FocusButton("Create a Harbor account", Modifier.fillMaxWidth(), onClick = onCreate)
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun HarborSignUp(model: AppModel, onSignIn: () -> Unit) {
-    val edits = model.accountEdits
-    var user by remember { mutableStateOf(edits.lastUsername) }
-    var pass by remember { mutableStateOf("") }
-    var again by remember { mutableStateOf("") }
-    var show by remember { mutableStateOf(false) }
-    val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    SignInPage("Create a Harbor account", "By creating one you agree to the Terms of Use and Privacy Policy at github.com/Xhadou/Harbor.", model, first) {
-        Field("Username", user, false, ImeAction.Next, Modifier.focusRequester(first)) { user = it }
-        Field("Password, at least 8 characters", pass, !show, ImeAction.Next, Modifier) { pass = it }
-        Field("Password again", again, !show, ImeAction.Done, Modifier) { again = it }
-        SignInError(edits.note)
-        FocusButton(if (edits.working) "Making your account…" else "Create account", Modifier.fillMaxWidth(), primary = true) { edits.createAccount(user, pass, again) }
-        FocusButton(if (show) "Hide passwords" else "Show passwords", Modifier.fillMaxWidth()) { show = !show }
-        FocusButton("I have an account", Modifier.fillMaxWidth(), onClick = onSignIn)
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun HarborSignedUp(model: AppModel, code: String) {
-    val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    SignInPage(
-        "Your account is ready",
-        if (code.isEmpty()) "Your profiles, library and progress now follow you to every device."
-        else "If you ever forget the password, this recovery key resets it. Write it down: it is shown only once.",
-        model, first,
-    ) {
-        if (code.isNotEmpty()) Text(
-            // On one line whatever its letters: a key broken in two is copied wrong.
-            code, style = H.title.copy(fontSize = 24.sp_()), maxLines = 1, softWrap = false,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Visible, modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
-        FocusButton("Continue", Modifier.fillMaxWidth().focusRequester(first), primary = true) { model.accountEdits.finishSignup() }
     }
 }

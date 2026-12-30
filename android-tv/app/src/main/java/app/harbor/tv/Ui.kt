@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -99,23 +98,35 @@ internal fun Backdrop(url: String?) {
     }
 }
 
-@OptIn(ExperimentalTvMaterial3Api::class)
+/** Stremio's sign-in, which nobody needs: its email, then its password. */
 @Composable
 fun LoginScreen(model: AppModel) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    var named by remember { mutableStateOf(false) }
     val forProfile = model.ownLoginFor?.let { id -> model.profiles.firstOrNull { it.syncId == id }?.name }
-    SignInPage(
-        if (forProfile != null) "$forProfile's Stremio account" else "Import from Stremio",
-        if (forProfile != null) "Its library and addons stay with $forProfile." else "Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio.",
-        model, first,
-    ) {
-        Field("Email", email, false, ImeAction.Next, Modifier.focusRequester(first)) { email = it }
-        Field("Password", password, true, ImeAction.Done, Modifier) { password = it }
-        SignInError(model.error)
-        FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth(), primary = true) { model.signIn(email, password) }
+    val up = model.screen == Screen.Login
+    androidx.activity.compose.BackHandler(up && named) { if (!model.busy) { named = false; model.error = null } }
+    StepFrame(model, kept(up, named), if (named) 1 else 0) { second ->
+        val here = up && second == named
+        val trouble = model.error.takeIf { here }
+        val busy = kept(here, model.busy)
+        StepColumn {
+            if (!second) {
+                StepHead(if (forProfile != null) "$forProfile's Stremio account" else "Import from Stremio") {
+                    StepText(if (forProfile != null) "Its library and addons stay with $forProfile." else "Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio.")
+                }
+                val ok = email.isNotBlank()
+                StepField(email, "Email", here, ok, Modifier.padding(top = 6.dp).stepPart(2), mail = true, go = { if (ok) { model.error = null; named = true } }) { if (here) { email = it; model.error = null } }
+            } else {
+                StepHead("What's your Stremio password?") { StepName(email.trim()) { if (here && !busy) { named = false; model.error = null } } }
+                StepField(
+                    password, "Password", here, password.isNotEmpty(), Modifier.padding(top = 6.dp).stepPart(2), busy, secret = true, last = true,
+                    go = { if (password.isNotEmpty()) model.signIn(email, password) },
+                ) { if (here) { password = it; model.error = null } }
+            }
+            StepWord(null, trouble, Modifier.stepPart(3))
+        }
     }
 }
 
@@ -126,43 +137,7 @@ internal fun SignOutButton(model: AppModel, modifier: Modifier = Modifier) {
     FocusButton(twice.label("harbor", "Sign out of Harbor"), modifier) { twice.press("harbor") { model.signOutHarbor() } }
 }
 
-/** The light behind the sign-in pages: Who's watching's glow, before there is a profile to colour it. */
-private val SignInGlow = Color(0xFF4A78C8)
-
-/** What the sign-in pages stand in: the light, and Harbor's name at the top left. */
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-internal fun SignInRoom() {
-    ProfileGlow(SignInGlow)
-    Text(
-        "Harbor", style = H.headline.copy(color = H.text.copy(alpha = 0.55f), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        modifier = Modifier.padding(start = PageEdge, top = 36.dp).arrive(Unit, 0),
-    )
-}
-
-/**
- * A sign-in page, laid out as Who's watching is: the room lit by a soft glow, Harbor's name at
- * the top left, and in the middle what it is for, then its fields and buttons in one narrow
- * column, so the remote goes straight down them.
- */
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-internal fun SignInPage(title: String, note: String, model: AppModel, first: FocusRequester, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    SignInRoom()
-    Column(Modifier.fillMaxSize().padding(horizontal = 96.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(title, style = H.display.copy(fontSize = 40.sp_()), textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.arrive(Unit, 0))
-        Spacer(Modifier.height(10.dp))
-        Text(
-            note, style = H.body.copy(color = H.text.copy(alpha = 0.68f)), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.widthIn(max = 560.dp).arrive(Unit, 1),
-        )
-        Spacer(Modifier.height(34.dp))
-        Column(Modifier.width(420.dp).arrive(Unit, 2), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
-        UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(top = 32.dp))
-    }
-}
-
-/** What went wrong signing in, under the fields; nothing at all when nothing did. */
+/** What went wrong, under what was pressed; nothing at all when nothing did. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun SignInError(error: String?) {

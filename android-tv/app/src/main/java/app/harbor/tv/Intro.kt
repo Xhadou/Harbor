@@ -28,14 +28,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -166,6 +172,23 @@ private fun Mark(progress: List<Animatable<Float, *>>, modifier: Modifier) {
             }
         }
     }
+}
+
+/** The app's icon with the same mark, as it heads the sign-in pages. Drawn as shapes: the launcher's own picture is too small for it. */
+@Composable
+internal fun HarborMark(size: Dp, modifier: Modifier = Modifier) {
+    val paths = remember { MARK.map { PathParser().parsePathString(it).toPath() } }
+    Box(modifier.size(size).drawWithCache {
+        val tile = Brush.linearGradient(listOf(Color(0xFF1D2531), Color(0xFF0E131B)))
+        val round = CornerRadius(this.size.width * 0.224f)
+        val s = this.size.width * 0.47f / MARK_W
+        val at = Offset((this.size.width - MARK_W * s) / 2, (this.size.height + MARK_H * s) / 2)
+        onDrawBehind {
+            drawRoundRect(tile, cornerRadius = round)
+            drawRoundRect(H.text, cornerRadius = round, alpha = 0.09f, style = Stroke(1.dp.toPx()))
+            withTransform({ translate(at.x, at.y); scale(MARK_K * s, -MARK_K * s, pivot = Offset.Zero) }) { paths.forEach { drawPath(it, H.text) } }
+        }
+    })
 }
 
 private const val COLUMNS = 7
