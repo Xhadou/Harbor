@@ -305,6 +305,22 @@ final class PhoneFetcherTests {
         #expect(film.requests == [0, 0, 0, 0])
     }
 
+    /// Each time from the beginning again, so each time it came over the network.
+    @Test func whatComesAgainFromTheBeginningIsSaidToComeAgain() async throws {
+        let film = try await SlowFilm(.init(pause: .milliseconds(5), breaks: [1 << 20, 1 << 20], plain: true)), folder = place(), f = fetcher(folder)
+        // As the list of downloads counts it.
+        var had: Int64 = 0, sum: Int64 = 0
+        for try await step in f.start(.init(id: "1", url: film.address, destination: folder.appending(path: "film.mkv"))) {
+            switch step {
+            case .started(let resumed, _): had = resumed
+            case .received(let n, _), .finished(let n): sum += max(0, n - had); had = max(had, n)
+            default: break
+            }
+        }
+        #expect(film.requests == [0, 0, 0] && sum > 4 << 20 && sum <= 6 << 20)
+        #expect(f.cameOverMobile("1") == false)
+    }
+
     /// Four from one server, which is asked for three at a time: the fourth waits for its turn, the others for the server.
     @Test func aServerThatSaysNothingIsNoticed() async throws {
         let film = try await SlowFilm(.init(mute: true)), folder = place()

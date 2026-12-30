@@ -100,7 +100,10 @@ final class UsageDesk {
     var limitState: MobileLimit.State { limit.state(mobile) }
 
     /// What a film that is about to start meets: nil where it may play as ever, on Wi-Fi too.
-    var stops: MobileLimit.Then? { meter.mobile && limitState == .over ? limit.then : nil }
+    var stops: MobileLimit.Then? { waitsForWifi ? limit.then : nil }
+
+    /// At the limit, downloads that start by themselves do so on Wi-Fi.
+    var waitsForWifi: Bool { meter.mobile && limitState == .over }
 
     /// `.near` or `.over`, each once a month: the caller tells the viewer.
     func news() -> MobileLimit.State? {
@@ -206,6 +209,7 @@ final class UsageDesk {
 
     private func write() {
         guard book != written, !(written == nil && book.lines.isEmpty && book.toldNear == nil && book.toldOver == nil) else { return }
+        app.extras.downloads.keepCounted()
         let book = book, file = file
         written = book
         Self.writing.async {

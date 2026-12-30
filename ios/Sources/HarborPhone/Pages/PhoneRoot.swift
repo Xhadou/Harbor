@@ -129,7 +129,7 @@ public struct PhoneRoot: View {
         .environment(\.locale, Locale(identifier: app.language))
         .foregroundStyle(Theme.ink).tint(Theme.ink)
         .asks(Binding { app.desk.question } set: { app.desk.question = $0 })
-        .modifier(DoorsSettle(app: app))
+        .modifier(DoorsSettle(app: app)).modifier(TellsOfMobileData(app: app))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .environment(\.pageWidth, width)
         .onChange(of: app.profiles.map(\.syncId)) { app.extras.ahead.profilesChanged() }

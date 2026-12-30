@@ -37,7 +37,7 @@ actor YouTubeTrailers: TrailerSource {
     init(base: String = "https://www.youtube.com", now: @escaping @Sendable () -> Date = { .now }) {
         let c = URLSessionConfiguration.ephemeral
         c.httpCookieStorage = nil; c.httpShouldSetCookies = false; c.urlCache = nil; c.timeoutIntervalForRequest = 8
-        http = URLSession(configuration: c); self.base = base; self.now = now
+        http = URLSession.counted(c, as: .trailer); self.base = base; self.now = now
     }
 
     func address(of id: String) async throws -> TrailerAddress? {

@@ -43,6 +43,8 @@ struct TrailerLeave: Equatable {
     var net = DownloadNet.Way.wifi
     /// Mobile data may be used for it.
     var mobile = false
+    /// The month's limit for it is reached.
+    var spent = false
     /// Its picture is on screen, in front and left alone.
     var rests = true
     /// Reduce Motion.
@@ -56,7 +58,7 @@ struct TrailerLeave: Equatable {
     /// A film is open, on its page or in the small window.
     var film = false
 
-    var given: Bool { mode != .off && rests && !still && !spoken && !saving && !calling && !film && (net == .wifi || net == .mobile && mobile) }
+    var given: Bool { mode != .off && rests && !still && !spoken && !saving && !calling && !film && (net == .wifi || net == .mobile && mobile && !spent) }
 }
 
 /// What the phone itself is at that keeps trailers from starting.

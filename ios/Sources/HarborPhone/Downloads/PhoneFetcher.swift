@@ -45,6 +45,8 @@ final class PhoneFetcher: FetchesFiles {
     private var session: URLSession
     private var mobile: Bool
     private var running: [String: Running] = [:]
+    /// Whether a file's last bytes came over the mobile network, as the system tells once it is through.
+    private var overMobile: [String: Bool] = [:]
     /// How those ended that nobody was watching yet.
     private var ended: [String: any Error] = [:]
     private var found: Task<Void, Never>?
@@ -136,6 +138,7 @@ final class PhoneFetcher: FetchesFiles {
         running[id]?.task = task
         running[id]?.heard = false
         running[id]?.quiet = .zero
+        overMobile[id] = nil
         task.resume()
         listen()
     }
@@ -178,6 +181,9 @@ final class PhoneFetcher: FetchesFiles {
             }
         }
     }
+
+    /// Without leave for mobile data it was Wi-Fi, whatever the phone is on by now.
+    func cameOverMobile(_ id: String) -> Bool? { mobile ? overMobile[id] : false }
 
     func info(_ file: URL) async throws -> Downloads.FileInfo {
         var folder: ObjCBool = false
@@ -234,13 +240,18 @@ final class PhoneFetcher: FetchesFiles {
         // The system keeps to it with the app closed.
         if wait > 0 { task.earliestBeginDate = .now + wait }
         running[id]?.stage = .on
-        if note == nil { running[id]?.received = 0 }
+        if note == nil {
+            running[id]?.received = 0
+            r.line?.yield(.started(resumed: 0, total: nil))
+        }
         put(id, task)
     }
 
     // MARK: Heard
 
     private func hear(_ id: String, _ task: Int, _ news: Hands.News) {
+        // Of one before it under the same name it says nothing any more.
+        if case .came(let mobile) = news { if running[id].map({ $0.task?.taskIdentifier == task }) ?? true { overMobile[id] = mobile }; return }
         guard let r = running[id] else {
             if case .failed(let why) = news { ended[id] = why }
             return
@@ -258,9 +269,12 @@ final class PhoneFetcher: FetchesFiles {
                 running[id]?.breaks = 0
                 if r.breaks > 0, let task = r.task { Hands.mark(task, id, r.file, breaks: 0, starts: r.starts) }
             }
+            // The server didn't go on where it was.
+            if bytes < r.received { r.line?.yield(.started(resumed: 0, total: total)) }
             running[id]?.received = bytes
             running[id]?.heard = true
             r.line?.yield(.received(bytes, total: total))
+        case .came: break
         case .done(let bytes):
             running[id] = nil
             r.line?.yield(.finished(bytes))
@@ -321,6 +335,8 @@ final class PhoneFetcher: FetchesFiles {
 private final class Hands: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
     enum News: Sendable {
         case goesOn(Int64, Int64?), got(Int64, Int64?), done(Int64), failed(any Error)
+        /// Over the mobile network, or not.
+        case came(Bool)
         var isDone: Bool { if case .done = self { true } else { false } }
     }
 
@@ -376,6 +392,10 @@ private final class Hands: NSObject, URLSessionDownloadDelegate, @unchecked Send
             try FileManager.default.moveItem(at: here, to: to)
             results[t.taskIdentifier] = .success(bytes)
         } catch { results[t.taskIdentifier] = .failure(FetchTrouble.disk) }
+    }
+
+    func urlSession(_ s: URLSession, task t: URLSessionTask, didFinishCollecting m: URLSessionTaskMetrics) {
+        if let last = m.transactionMetrics.last { say(t, .came(last.isCellular)) }
     }
 
     func urlSession(_ s: URLSession, task t: URLSessionTask, didCompleteWithError error: (any Error)?) {

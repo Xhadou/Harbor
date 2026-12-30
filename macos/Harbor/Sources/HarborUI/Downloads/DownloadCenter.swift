@@ -218,7 +218,14 @@ final class DownloadCenter {
         let had = counted[id] ?? d.received
         guard got > had else { return }
         counted[id] = got
-        if d.atHome != true { extras.usage.meter.add(.download, received: got - had, for: extras.usage.label(d).use) }
+        if d.atHome != true { extras.usage.meter.add(.download, received: got - had, mobile: host.fetcher?.cameOverMobile(id), for: extras.usage.label(d).use) }
+    }
+
+    /// The list says what the usage book has counted before that is written: read again after a sudden end, neither
+    /// counts it once more.
+    func keepCounted() {
+        for (id, got) in counted where self[id]?.status == .downloading { change(id, soon: true) { $0.received = got } }
+        if keeping != nil { keep() }
     }
 
     private func failed(_ id: String, _ error: any Error) {

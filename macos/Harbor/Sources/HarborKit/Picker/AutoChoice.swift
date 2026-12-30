@@ -30,6 +30,8 @@ public struct AutoChoice: Sendable {
     public var torrents = TorrentRules(enabled: false)
     /// Torrents may start by themselves.
     public var peers = false
+    /// Mobile data is to be spared: 720p at most, or the smallest there is.
+    public var smaller = false
     /// What a party's host has on.
     public var host: RoomSource?
     public var dead = DeadSources.List()
@@ -179,8 +181,29 @@ public struct AutoChoice: Sendable {
             }
             return order.first(where: fits).map { [$0] } ?? []
         }
-        return out
+        return smaller && host == nil ? spared(out) : out
     }
+
+    /// The small ones first, and of the others the smallest. Before one that may not even be the film, or has to be
+    /// fetched first, a larger one still goes.
+    private func spared(_ all: [ScoredStream]) -> [ScoredStream] {
+        func keys(_ s: ScoredStream) -> [Double] {
+            let p = s.parsed, sure = (Self.isReady(p) || JS.truthy(p.stream.url)) && !Self.needsFetching(p.stream) && isNamed(p) && Self.speaks(p, languages), size = Self.reach(p)
+            return [sure ? 0 : 1, Double(size), size == 0 ? 0 : p.size ?? .infinity]
+        }
+        // Where the viewer picks by hand, one that isn't small is theirs to pick.
+        let rows = (knownOnly ? all.filter { isSmall($0.parsed) } : all).map { (s: $0, keys: keys($0)) }
+        return rows.enumerated().sorted { a, b in
+            for (x, y) in zip(a.element.keys, b.element.keys) where x != y { return x < y }
+            return a.offset < b.offset
+        }.map(\.element.s)
+    }
+
+    /// 0: 720p at most. 1: it doesn't say, so most likely no more than that. 2: more.
+    private static func reach(_ p: ParsedStream) -> Int { switch p.resolution { case .p720, .p480: 0; case .sd: 1; default: 2 } }
+
+    /// Nothing smaller has to be waited for.
+    func isSmall(_ p: ParsedStream) -> Bool { !smaller || host != nil || Self.reach(p) == 0 }
 
     // MARK: What was played last
 
@@ -257,6 +280,7 @@ public struct AutoSettle: Sendable {
     public func ready(_ now: Now, _ choice: AutoChoice, _ order: [ScoredStream]) -> (go: Bool, again: Double?) {
         if now.answered.count >= now.asked.count { return (true, nil) }
         guard let first = now.sinceFirst, let top = order.first, choice.starts(top.parsed) else { return (false, nil) }
+        if !choice.isSmall(top.parsed), now.sinceStart < Self.cap { return (false, Self.cap - now.sinceStart) }
         if awaitsLast(now, choice, order) { return (false, restForLast(now, choice, order)) }
         let p = top.parsed, isLast = choice.isLast(top)
         if now.resumes, choice.played != nil, isLast { return (true, nil) }

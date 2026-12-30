@@ -47,3 +47,63 @@ import Testing
         }
     }
 }
+
+/// At the month's limit for mobile data a smaller source is picked: 720p at most, or the smallest there is.
+@Suite struct SmallerSourcesTests {
+    private func source(_ words: String, _ gigabytes: Double?, name: String = "Harbour 2020") -> ScoredStream {
+        var s = AddonStream(addonId: "a", addonName: "a"), h = AddonStream.BehaviorHints()
+        s.title = "\(name) \(words)"; s.url = "https://h.test/\((name + words).replacing(" ", with: "-")).mkv"
+        h.videoSize = gigabytes.map { $0 * 1e9 }
+        s.behaviorHints = h
+        let p = StreamParser.parse(s)
+        return ScoredStream(parsed: p, score: 0, reasons: [], tier: StreamScoring.tier(of: p))
+    }
+
+    private var choice: AutoChoice {
+        var c = AutoChoice()
+        c.name = "Harbour"; c.smaller = true
+        return c
+    }
+
+    @Test func aSmallOneComesFirstAndThenTheSmallest() {
+        let big = source("2160p WEB", 20), large = source("1080p WEB", 8), lean = source("1080p x265", 2), vague = source("1080p BluRay", nil), small = source("720p WEB", 1.5)
+        #expect(choice.candidates([big, large, small, vague, lean]) == [small, lean, large, big, vague])
+        #expect(choice.candidates([big, large, lean]) == [lean, large, big])
+        var usual = choice
+        usual.smaller = false
+        #expect(usual.candidates([big, large, small, lean]).first == big)
+    }
+
+    @Test func aLargerOneStillGoesBeforeOneThatMayNotEvenBeTheFilm() {
+        let large = source("1080p WEB", 8), waits = source("720p WEB download", 1.5), other = source("720p WEB", 1, name: "Another 2020")
+        #expect(choice.candidates([waits, other, large]).first == large)
+        var german = choice
+        german.languages = ["German"]
+        let foreign = source("720p WEB Italian", 1.2)
+        #expect(german.candidates([foreign, large]).first == (foreign.parsed.audioLanguages.isEmpty ? foreign : large))
+    }
+
+    @Test func whoPicksByHandIsAskedWhereNoneIsSmall() {
+        let big = source("2160p WEB", 20), small = source("720p WEB", 1.5)
+        var c = choice
+        c.knownOnly = true
+        c.played = PlayedSource(big.parsed)
+        #expect(c.candidates([big, small]).isEmpty)
+        c.played = PlayedSource(small.parsed)
+        #expect(c.candidates([big, small]) == [small])
+        c.smaller = false
+        c.played = PlayedSource(big.parsed)
+        #expect(c.candidates([big, small]) == [big])
+    }
+
+    @Test func aSmallOneIsWaitedForButNotWithoutEnd() {
+        let big = source("2160p WEB", 20), small = source("720p WEB", 1.5)
+        func ready(_ c: AutoChoice, _ s: ScoredStream, _ at: Double) -> (go: Bool, again: Double?) {
+            AutoSettle().ready(.init(sinceStart: at, sinceFirst: at - 0.5, asked: ["a", "b", "c", "d"], answered: ["a"]), c, [s])
+        }
+        var usual = choice
+        usual.smaller = false
+        #expect(ready(usual, big, 5).go && ready(choice, small, 5).go)
+        #expect(!ready(choice, big, 5).go && ready(choice, big, 5).again == 5 && ready(choice, big, 10).go)
+    }
+}

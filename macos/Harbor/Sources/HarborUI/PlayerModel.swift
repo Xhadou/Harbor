@@ -190,7 +190,7 @@ final class PlayerModel {
     func load(_ req: PlaybackRequest, paused: Bool = false) {
         connecting.cancel(); dropAhead()
         let another = req.videoId != request.videoId || req.title.id != request.title.id
-        if another { watch.another(); gaveWay = 0; tried = 1 } else { watch.anotherSource() }
+        if another { watch.another(); gaveWay = 0; tried = 1; seenOut = false } else { watch.anotherSource() }
         clipChecked = false
         pillGone = false; brokeDown = false; slowPeers = false; reloading = false
         kept = nil
@@ -274,6 +274,13 @@ final class PlayerModel {
     @ObservationIgnored var cameBack = false
     @ObservationIgnored var askedAt = Date()
     @ObservationIgnored private var staysPaused = false
+    /// The viewer said yes to mobile data over the month's limit, for as long as the player is open.
+    @ObservationIgnored private var mayMobile = false
+    /// This film was on the mobile network already when the limit was reached: it is seen to its end.
+    @ObservationIgnored private var seenOut = false
+    @ObservationIgnored private var wasMobile = false
+    /// What was to be asked besides.
+    @ObservationIgnored private var askedNext: PlayerPrompt?
     /// Loaded once more because the viewer asked for it.
     @ObservationIgnored private var reloading = false
 
@@ -312,6 +319,14 @@ final class PlayerModel {
         opened = nil
         filesBefore = state.files
         guard let opener = app?.extras.opener else { return }
+        if asksForMobile {
+            // Nothing is fetched before the answer.
+            player.stop()
+            if let before { opener.release(before) }
+            if prompt != .mobile { askedNext = prompt; prompt = .mobile }
+            return
+        }
+        wasMobile = app?.extras.usage.meter.mobile == true
         if let now = connecting.take(request) ?? opener.immediate(request, attempt: attempt) {
             hand(now, startMs: startMs)
             if let before { opener.release(before) }
@@ -336,6 +351,33 @@ final class PlayerModel {
             }
             if let before { opener.release(before) }
         }
+    }
+
+    /// At the month's limit for mobile data the viewer is asked before a film comes over it.
+    private var asksForMobile: Bool {
+        guard !mayMobile, !seenOut, request.isRemote, let usage = app?.extras.usage, usage.stops == .ask else { return false }
+        // A torrent is only known by its hash.
+        guard let at = URL(string: request.url), at.host() != nil else { return true }
+        return usage.meter.takes(at)
+    }
+
+    /// The question about mobile data is answered, or Wi-Fi is back.
+    private func goOnAsked() {
+        prompt = askedNext; askedNext = nil
+        askedAt = Date()
+        open(attempt: attempt, startMs: askedFrom)
+    }
+
+    /// From Wi-Fi to the mobile network in the middle of a film: asked as at its beginning.
+    private func watchMobile() {
+        guard prompt == nil, opened != nil, failure == nil, let mobile = app?.extras.usage.meter.mobile else { return }
+        let came = mobile && !wasMobile
+        wasMobile = mobile
+        guard asksForMobile else { return }
+        guard came else { seenOut = true; return }
+        let place = state.position > 5 && current ? state.positionMs : askedFrom
+        if current { save() }
+        open(attempt: attempt, startMs: place)
     }
 
     private func awaitPeers(_ on: Bool) {
@@ -578,6 +620,12 @@ final class PlayerModel {
 
     private func tick() {
         guard !closed else { return }
+        if prompt == .mobile {
+            // However long the question stands, the source isn't slow for it.
+            askedAt = Date()
+            if !asksForMobile { goOnAsked() }
+        }
+        watchMobile()
         if watch.slept(now: now()) { woke() }
         seatInRoom()
         room?.look()
@@ -983,6 +1031,10 @@ final class PlayerModel {
             run()
         case .stillWatching:
             if yes { playNext(); run() } else { close() }
+        case .mobile:
+            guard yes else { return close() }
+            mayMobile = true
+            goOnAsked()
         }
     }
 
@@ -1248,6 +1300,8 @@ enum PlayerPrompt: Equatable {
     /// Where the video was left, in milliseconds.
     case resume(Int)
     case stillWatching(until: Date)
+    /// The month's limit for mobile data is reached.
+    case mobile
 }
 
 /// How far up the player's lower bars reach: the title stands at the left, the marks at the right.
