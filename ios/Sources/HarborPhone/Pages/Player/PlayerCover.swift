@@ -207,14 +207,6 @@ struct PlayerWords: View {
             if let t = model.tools.toast {
                 Text(t).font(.subheadline.weight(.medium)).multilineTextAlignment(.center).padding(.horizontal, 20).padding(.vertical, 12).frame(maxWidth: 520)
                     .fixedSize(horizontal: false, vertical: true).glassEffect(.regular.tint(.black.opacity(0.3)), in: .rect(cornerRadius: 22)).transition(.opacity)
-            } else if model.pill == .check {
-                HStack(spacing: 6) {
-                    Text(tr("Does this stream look right?")).font(.subheadline.weight(.medium)).padding(.leading, 18).padding(.vertical, 6)
-                    Button { model.pickAnotherHere() } label: { Text(tr("Pick another")).font(.subheadline.bold()).padding(.horizontal, 10).frame(minHeight: 48).contentShape(.rect) }.buttonStyle(.plain)
-                    Button { model.looksRight() } label: { Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(Theme.inkMuted).frame(width: 44, height: 48).contentShape(.rect) }
-                        .buttonStyle(.plain).accessibilityLabel(tr("Looks good"))
-                }
-                .glassEffect(.regular, in: .capsule).transition(.opacity)
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)

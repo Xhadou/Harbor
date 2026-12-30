@@ -192,7 +192,7 @@ final class PlayerModel {
         let another = req.videoId != request.videoId || req.title.id != request.title.id
         if another { watch.another(); gaveWay = 0; tried = 1 } else { watch.anotherSource() }
         clipChecked = false
-        pillGone = false; brokeDown = false; slowPeers = false; check = nil; reloading = false
+        pillGone = false; brokeDown = false; slowPeers = false; reloading = false
         kept = nil
         if another {
             for delay in ["sub-delay", "audio-delay"] { player.set(delay, "0") }
@@ -283,8 +283,6 @@ final class PlayerModel {
     /// Sources this film was opened from, the one now included.
     @ObservationIgnored private(set) var tried = 1
     var pill: StreamPill?
-    /// How long the question about this stream still stays.
-    var check: HideClock?
     /// The peers have given nothing for a while.
     var slowPeers = false
     @ObservationIgnored var pillGone = false

@@ -10114,10 +10114,8 @@ html[data-os="macos"] .mac-volume-hud-value {
   opacity: 0.92;
 }
 
-/* "Does this stream look right?" on macOS: one line in the volume pop-up's
-   frosted pill. Fades and settles in, and leaves the same way. The line along
-   its foot drains while the question waits for an answer, and stops while the
-   pointer is on the pill (it closes only when nobody is reaching for it). */
+/* "Stream is taking a while" on macOS: one line in the volume pop-up's frosted
+   pill. Fades and settles in, and leaves the same way. */
 html[data-os="macos"] .mac-stream-check {
   position: absolute;
   z-index: 40;
@@ -10182,28 +10180,6 @@ html[data-os="macos"] .mac-stream-check-main {
 }
 html[data-os="macos"] .mac-stream-check-main:hover {
   background: rgb(255 255 255 / 0.86);
-}
-html[data-os="macos"] .mac-stream-check-timer {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  block-size: 2px;
-  background: rgb(255 255 255 / 0.45);
-  transform-origin: left center;
-  animation-name: mac-stream-check-drain;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
-html[data-os="macos"] .mac-stream-check[data-held] .mac-stream-check-timer {
-  animation-play-state: paused;
-}
-@keyframes mac-stream-check-drain {
-  from {
-    scale: 1 1;
-  }
-  to {
-    scale: 0 1;
-  }
 }
 
 /* A list of choices (Stream safety filter, Picker layout) is rows of the panel it

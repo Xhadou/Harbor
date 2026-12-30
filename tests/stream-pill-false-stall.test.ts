@@ -18,7 +18,6 @@ const base = {
   isLocalSrc: false,
   slowLoad: false,
   inRoom: false,
-  streamCheckOpen: false,
 };
 
 const snapshot = (over: Partial<PlayerSnapshot>): PlayerSnapshot => ({ ...emptySnapshot, ...over });
@@ -45,6 +44,16 @@ test("a slow load with no frame still shows the stalled pill", () => {
   );
 });
 
+test("a film that plays asks nothing", () => {
+  assert.equal(
+    resolveStreamPillVariant({
+      ...base,
+      snap: snapshot({ status: "playing", firstFrameReady: true, durationSec: 7200 }),
+    }),
+    null,
+  );
+});
+
 test("a stream without a container duration is not treated as a stall", () => {
   const autoRetry = read("src/views/player/hooks/use-auto-retry.ts");
   assert.match(autoRetry, /const hasMeaningful = hasProgress \|\| snap\.firstFrameReady;/);
@@ -55,7 +64,6 @@ test("a stream without a container duration is not treated as a stall", () => {
 test("every stream pill variant can be dismissed", () => {
   const pill = read("src/components/player/stream-check-pill.tsx");
   assert.match(pill, /onDismiss: \(\) => void;/);
-  assert.doesNotMatch(pill, /variant === "check" && onDismiss/);
   assert.equal(
     resolveStreamPillVariant({
       ...base,
