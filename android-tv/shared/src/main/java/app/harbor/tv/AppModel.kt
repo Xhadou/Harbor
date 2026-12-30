@@ -2454,6 +2454,20 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         return true
     }
 
+    /** The sources the installed addons have for a video, best first, for who keeps a list of their own. */
+    suspend fun sourcesOf(type: String, videoId: String): List<Stream> {
+        val device = Device.profile ?: return emptyList()
+        return runCatching { Stremio.streams(addons, type, videoId, device, sourceChoice()) }.getOrDefault(emptyList())
+    }
+
+    /** Titles like this one, for a film's end; a child gets only what its age may see. */
+    suspend fun titlesLike(m: Meta): List<Meta> {
+        val key = withContext(Dispatchers.Default) { tmdbKey() } ?: return emptyList()
+        val viewer = app.harbor.core.library.Viewer.of(active)
+        val like = runCatching { Tmdb.extras(key, m, kidsOn = if (viewer.isKid) today() else null) }.getOrNull()?.related.orEmpty().take(20)
+        return app.harbor.core.library.KidsGate(key, viewer).allowed(like)
+    }
+
     /** Subtitles the installed addons offer for a title or an episode. */
     suspend fun subtitlesFor(type: String, videoId: String): List<AddonSubtitle> =
         runCatching { Stremio.subtitles(addons, type, videoId) }.getOrDefault(emptyList())

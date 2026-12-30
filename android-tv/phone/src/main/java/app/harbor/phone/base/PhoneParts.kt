@@ -23,12 +23,16 @@ import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.phone.pages.home.AppBrowse
 import app.harbor.phone.pages.library.AppLibraryDesk
 import app.harbor.phone.pages.library.LocalLibraryDesk
+import app.harbor.phone.pages.player.LocalFilmHost
 import app.harbor.phone.pages.search.AppSearchDesk
 import app.harbor.phone.pages.search.LocalSearchDesk
 import app.harbor.phone.pages.settings.DirectoryDesk
 import app.harbor.phone.pages.settings.OrderDesk
 import app.harbor.phone.pages.start.Gate
 import app.harbor.phone.pages.trailers.TrailerStage
+import app.harbor.phone.player.AppFilmHost
+import app.harbor.phone.player.KeptSubtitles
+import app.harbor.phone.player.SubtitleSources
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
 import app.harbor.tv.AppModel
@@ -201,6 +205,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
     val search = AppSearchDesk(this, library)
     // Sources:
     // Player:
+    val films: AppFilmHost = AppFilmHost(app, all.way, SubtitleSources(all.subtitles, KeptSubtitles(all.context, profile.syncId)))
     // Downloads:
     // Settings:
     val directory = DirectoryDesk(app.addonDirectory, scope) { app.phoneSettings.showAdultAddons.value }
@@ -224,6 +229,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         LocalSearchDesk provides search,
         // Sources:
         // Player:
+        LocalFilmHost provides films,
         // Downloads:
         // Settings:
     )

@@ -49,6 +49,14 @@ class TrackPicker(
 
     fun onTracks(t: Tracks) { tracks = t; reconcile() }
 
+    /** The subtitle to be shown, also while the player is still changing to it. */
+    val text: Pair<Tracks.Group, Int>?
+        get() = when (val w = wantText) {
+            null -> tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }.firstNotNullOfOrNull { g -> (0 until g.length).firstOrNull(g::isTrackSelected)?.let { g to it } }
+            OFF -> null
+            else -> find(C.TRACK_TYPE_TEXT, w)
+        }
+
     val textOff: Boolean get() = tracks.groups.none { it.type == C.TRACK_TYPE_TEXT && it.isSelected }
 
     fun pick(g: Tracks.Group, i: Int) {
@@ -128,7 +136,10 @@ class TrackPicker(
     fun trackOf(s: AddonSubtitle): Pair<Tracks.Group, Int>? = find(C.TRACK_TYPE_TEXT, idOf(s))
 
     /** Whether a text track is one of the addon subtitles put in, not one inside the file. */
-    fun isAdded(id: String?): Boolean = id != null && added.any { id.endsWith(idOf(it)) }
+    fun isAdded(id: String?): Boolean = addedAs(id) != null
+
+    /** The subtitle from outside that a text track was put in as. */
+    fun addedAs(id: String?): AddonSubtitle? = id?.let { added.firstOrNull { s -> id.endsWith(idOf(s)) } }
 
     /**
      * Another source of the same video, with an addon's subtitle in use: it goes into the first
