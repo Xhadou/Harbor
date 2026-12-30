@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { noteUse } from "@/lib/usage/counted";
 import { isContextReview } from "@/lib/context-review";
 import { t } from "@/lib/i18n";
 import {
@@ -324,6 +325,7 @@ export async function downloadUpdate(): Promise<void> {
           set({ totalBytes: total });
         } else if (e.event === "Progress") {
           got += e.data?.chunkLength ?? 0;
+          noteUse("other", "https://github.com/", e.data?.chunkLength ?? 0);
           set({ downloadedBytes: got, progress: total > 0 ? Math.min(1, got / total) : 0 });
         } else if (e.event === "Finished") {
           set({ progress: 1 });

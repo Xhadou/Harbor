@@ -16,6 +16,7 @@ import { isHostedTorrentServerUrl } from "@/lib/torrent/stremio-stream";
 import { localEngineStreamRef } from "@/lib/torrent/local-engine";
 import { isLocalUrl } from "@/lib/player/local-url";
 import { readLastSeriesPlayback } from "@/lib/playback-history";
+import { automaticDownloadFits, LIMIT_REACHED } from "@/lib/download/making-room";
 import {
   completedDownloadFor,
   downloadsSnapshot,
@@ -242,6 +243,10 @@ export function PreDownloadNextEpisode({
       );
       if (existing) {
         setPhase("queued");
+        return;
+      }
+      if (!automaticDownloadFits(stream.size)) {
+        fail(t(LIMIT_REACHED));
         return;
       }
       if (!stream.url && stream.externalUrl) {

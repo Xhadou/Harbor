@@ -1,5 +1,5 @@
 import { animeCatalogRequest } from "./providers/anime-catalog-client";
-import { fetch as tauriHttpFetch } from "@tauri-apps/plugin-http";
+import { fetch as tauriHttpFetch } from "@/lib/usage/plugin-fetch";
 
 const CACHE_KEY = "harbor.animefillercache.v2";
 const TTL_MS = 14 * 24 * 60 * 60 * 1000;

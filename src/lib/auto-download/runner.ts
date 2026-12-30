@@ -7,6 +7,7 @@ import {
   type AutoDlSeries,
 } from "@/lib/auto-download";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
+import { automaticDownloadFits, LIMIT_REACHED } from "@/lib/download/making-room";
 import { enqueueDownload } from "@/lib/download/downloads-store";
 import { resolveMeta } from "@/lib/meta-resource";
 import { tmdbImdbId } from "@/lib/providers/tmdb/tmdb-imdb-resolve";
@@ -137,6 +138,10 @@ async function processSeries(
   const fresh = autoDlList().find((s) => s.id === series.id) ?? series;
   const eps = eligibleEpisodes(fresh, m, grabbed);
   if (eps.length === 0) return;
+  if (!automaticDownloadFits(0)) {
+    updateAutoDownload(series.id, { lastError: LIMIT_REACHED });
+    return;
+  }
 
   let attempted = 0;
   let found = 0;
@@ -166,6 +171,10 @@ async function processSeries(
         if (hit) found += 1;
         if (!hit || signal.aborted || gen !== runGen) return;
         if (grabbed.has(key) || claimedKeys.has(key)) return;
+        if (!automaticDownloadFits(hit.size)) {
+          updateAutoDownload(series.id, { lastError: LIMIT_REACHED });
+          return;
+        }
         grabbed.add(key);
         claimedKeys.add(key);
         try {

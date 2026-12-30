@@ -1,4 +1,4 @@
-import { fetch as tauriHttpFetch } from "@tauri-apps/plugin-http";
+import { fetch as tauriHttpFetch } from "@/lib/usage/plugin-fetch";
 import {
   tmdbDetails,
   tmdbSeasonEpisodes,

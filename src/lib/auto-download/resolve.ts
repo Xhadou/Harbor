@@ -10,7 +10,13 @@ import type { Resolution, ScoredStream } from "@/lib/streams/types";
 import type { PlayEpisode } from "@/lib/view";
 import { readSettings } from "./context";
 
-export type DownloadPick = { url: string; headers?: Record<string, string>; label: string };
+export type DownloadPick = {
+  url: string;
+  headers?: Record<string, string>;
+  label: string;
+  /** In bytes, where the source says. */
+  size: number | null;
+};
 
 export type ResolveOptions = {
   allowP2p: boolean;
@@ -107,7 +113,7 @@ export async function resolveBestDownload(
       false,
     );
     if (r.ok && r.data.url)
-      return { url: r.data.url, headers: r.data.headers, label: labelFor(pick) };
+      return { url: r.data.url, headers: r.data.headers, label: labelFor(pick), size: pick.size ?? null };
   }
 
   if (!opts.allowP2p) return null;
@@ -119,7 +125,7 @@ export async function resolveBestDownload(
     if (opts.signal.aborted) return null;
     const r = await resolveStream(pick, opts.debrids, opts.signal, true, false, hint, true, false);
     if (r.ok && r.data.url)
-      return { url: r.data.url, headers: r.data.headers, label: labelFor(pick) };
+      return { url: r.data.url, headers: r.data.headers, label: labelFor(pick), size: pick.size ?? null };
   }
   return null;
 }

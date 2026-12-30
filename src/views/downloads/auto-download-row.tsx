@@ -33,7 +33,7 @@ export function AutoDownloadRow({ series }: { series: AutoDlSeries }) {
   const statusText = grabbed
     ? t("{count} grabbed", { count: series.grabbedCount })
     : series.lastError
-      ? series.lastError
+      ? t(series.lastError)
       : series.lastCheckedAt == null
         ? t("first check pending")
         : t("up to date");
@@ -59,7 +59,7 @@ export function AutoDownloadRow({ series }: { series: AutoDlSeries }) {
                 </span>
               )}
               {grabbed && series.lastError && (
-                <span className="text-ink-muted">· {series.lastError}</span>
+                <span className="text-ink-muted">· {t(series.lastError)}</span>
               )}
               {air && <span className="text-ink-muted">· {air}</span>}
               {checking ? (

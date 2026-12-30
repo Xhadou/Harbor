@@ -1,4 +1,4 @@
-import { fetch as tauriHttpFetch } from "@tauri-apps/plugin-http";
+import { fetch as tauriHttpFetch } from "@/lib/usage/plugin-fetch";
 import { safeFetch } from "@/lib/safe-fetch";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;

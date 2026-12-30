@@ -82,7 +82,7 @@ export function extractMalCode(input: string): string {
 
 async function tauriFetch(input: string, init?: RequestInit): Promise<Response> {
   if ("__TAURI_INTERNALS__" in window) {
-    const { fetch: tauriFetchFn } = await import("@tauri-apps/plugin-http");
+    const { fetch: tauriFetchFn } = await import("@/lib/usage/plugin-fetch");
     return tauriFetchFn(input, init as Record<string, unknown>) as unknown as Response;
   }
   return fetch(input, init);

@@ -5,7 +5,7 @@ import type { PlayerBridge } from "@/lib/player/bridge";
 import type { CastEntry } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { fetch as tauriHttpFetch } from "@tauri-apps/plugin-http";
+import { fetch as tauriHttpFetch } from "@/lib/usage/plugin-fetch";
 import { useFaceId } from "@/lib/face/use-face-id";
 import { useXrayCast } from "@/lib/xray/use-xray-cast";
 import { usePageVisible } from "@/lib/visibility";

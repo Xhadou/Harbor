@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { fetch as tauriFetchImpl } from "@tauri-apps/plugin-http";
+import { fetch as tauriFetchImpl } from "@/lib/usage/plugin-fetch";
 import { TrackerBlockedError, isBlockedUrl, noteBlocked } from "./privacy/blocklist";
 import { bridgeOutcome, recordBridge } from "./fetch-bridge-stats";
 import { expectPageFetch, recordRequest } from "./request-log";

@@ -240,6 +240,7 @@ function harness(
         return config.nativeMissing ? null : handle;
       },
     },
+    "@/lib/usage/counted": { noteUse: () => {} },
     "@tauri-apps/plugin-http": {
       async fetch(url: string) {
         calls.nativeFetchUrls.push(url);

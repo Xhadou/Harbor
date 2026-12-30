@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import Hls from "hls.js";
 import mpegts from "mpegts.js";
+import { claimUse } from "@/lib/usage/counted";
 
 // Long enough that an IPTV stream rebuffering on a busy line is never mistaken
 // for a dead one, short enough that a genuinely dead channel still reports.
@@ -136,6 +137,9 @@ export function MultiPlayer({
       });
       hls.loadSource(url);
       hls.attachMedia(video);
+      hls.on(Hls.Events.FRAG_LOADED, (_e, { frag, payload }) =>
+        claimUse("live", frag.url, payload.byteLength),
+      );
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         video.play().catch(() => {});
       });

@@ -22,6 +22,7 @@ function trailer(
           assert.deepEqual(options, {
             transcode: expected.transcode || undefined,
             fragmentedMp4: true,
+            usage: "trailer",
             ...(expected.audioUrl ? { audioUrl: expected.audioUrl } : {}),
           });
           return { url: "http://localhost/trailer", sessionId: "fixture" };
@@ -136,6 +137,7 @@ test("every other web view still gets the proxy's fragmented MP4 for the same st
           assert.deepEqual(options, {
             transcode: true,
             fragmentedMp4: true,
+            usage: "trailer",
             audioUrl: "https://media.example/audio/index.m3u8",
           });
           return { url: "http://localhost/trailer", sessionId: "fixture" };
