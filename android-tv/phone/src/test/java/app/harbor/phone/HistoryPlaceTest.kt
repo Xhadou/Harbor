@@ -11,10 +11,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class HistoryPlaceTest {
-    @After fun quiet() = Says.close()
+    @Before @After fun quiet() = Says.close()
 
     private fun entry(id: String) = LibraryEntry(LibItem(_id = id, name = "Film", type = "movie"), date = null, point = null)
 
