@@ -241,6 +241,29 @@ object VaultCrypto {
         return PendingLink(code, LinkRequest(id, pub, name, now, tag), pair.private)
     }
 
+    /** Whether the device showing `code` made this request, unaltered (vault-crypto.ts `linkRequestMatches`). */
+    fun matches(request: LinkRequest, code: String): Boolean = runCatching {
+        val said = mac(linkMacKey(code, request.id), listOf("req", request.id, request.pub, request.name, request.at.toString()))
+        MessageDigest.isEqual(said, fromBase64(request.mac))
+    }.getOrDefault(false)
+
+    /** What a device that asked is answered with. */
+    class LinkAnswer(val id: String, val pub: String, val iv: String, val ct: String, val mac: String, val at: Long)
+
+    /**
+     * The vault key for the device that asked, which only the one showing `code` can open
+     * (vault-crypto.ts `answerLinkRequest`). Null when the code isn't that request's.
+     */
+    fun answer(request: LinkRequest, code: String, raw: ByteArray, now: Long): LinkAnswer? {
+        if (!matches(request, code)) return null
+        val mine = newEcdh()
+        val pub = exportPub(mine.public as ECPublicKey)
+        val key = runCatching { transportKey(mine.private, request.pub, code, request.id) }.getOrNull() ?: return null
+        val sealed = aesSeal(key, raw, "harbor-vault-link|${request.id}|${request.pub}|$pub")
+        val tag = mac(linkMacKey(code, request.id), listOf("res", request.id, request.pub, pub, sealed.iv, sealed.ct, now.toString()))
+        return LinkAnswer(request.id, pub, sealed.iv, sealed.ct, toBase64(tag), now)
+    }
+
     /** The vault key, or null if this response is not from a device the user typed the code on. */
     fun openLinkResponse(
         pending: PendingLink,

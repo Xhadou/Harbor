@@ -40,7 +40,8 @@ class HttpError(val code: Int) : IllegalStateException("HTTP $code")
 class NoDetails : IllegalStateException("no details")
 
 object Net {
-    val client: OkHttpClient = OkHttpClient.Builder()
+    /** What everything asks with. Another one only where a build for trying things out puts its own services in. */
+    @Volatile var client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
         .build()
@@ -718,6 +719,23 @@ object Stremio {
             }
             val savedVideo = (old["video_id"] as? JsonPrimitive)?.contentOrNull
             if (on && seasonEpisode(id, savedVideo) == season to episode &&
+                ((old["timeOffset"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0) > 0
+            ) set["timeOffset"] = JsonPrimitive(0)
+            set.takeIf { it.isNotEmpty() }
+        }
+
+    /** [setEpisodeWatched] for a season, or everything up to an episode, in one write. */
+    suspend fun setEpisodesWatched(authKey: String, id: String, name: String, poster: String?, videos: List<Video>, episodes: Collection<Pair<Int, Int>>, on: Boolean) =
+        editState(authKey, id, "series", name, poster, create = on) { old ->
+            val set = mutableMapOf<String, JsonElement>()
+            val field = (old["watched"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
+            WatchedBits.decode(field, videos, strict = true)?.toMutableSet()?.let { keys ->
+                var changed = false
+                for ((s, e) in episodes) if (if (on) keys.add("$s:$e") else keys.remove("$s:$e")) changed = true
+                if (changed) WatchedBits.encode(keys, videos)?.let { set["watched"] = JsonPrimitive(it) }
+            }
+            val savedVideo = (old["video_id"] as? JsonPrimitive)?.contentOrNull
+            if (on && seasonEpisode(id, savedVideo) in episodes &&
                 ((old["timeOffset"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0) > 0
             ) set["timeOffset"] = JsonPrimitive(0)
             set.takeIf { it.isNotEmpty() }

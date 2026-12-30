@@ -80,9 +80,10 @@ class SigninsTest {
         assertEquals("acc", tr.session("me", Tracker.Trakt)?.access)
         tr.merge("me", mapOf(Tracker.Trakt.key to SigninEntry(200, null)), emptyMap())
         assertNull(tr.session("me", Tracker.Trakt))
-        // Keys the TV doesn't use are left alone.
-        tr.merge("me", mapOf("harbor.letterboxd.session.v1" to SigninEntry(300, "x")), emptyMap())
-        assertFalse(tr.entries("me").containsKey("harbor.letterboxd.session.v1"))
+        // One this app doesn't use is kept, to go with the primary role; what isn't a sign-in is left alone.
+        tr.merge("me", mapOf("harbor.letterboxd.session.v1" to SigninEntry(300, "x"), "harbor.other.v1" to SigninEntry(300, "y")), emptyMap())
+        assertEquals("x", tr.entries("me")["harbor.letterboxd.session.v1"]?.v)
+        assertFalse(tr.entries("me").containsKey("harbor.other.v1"))
     }
 
     @Test fun eachProfileUsesItsOwnOrThePrimarys() {

@@ -151,6 +151,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     init { harbor.onEndedChange = { e -> viewModelScope.launch { harborEnded = e } } }
     val pins = PinStore(prefs)
     val pinGuard = PinGuard(prefs)
+    /** The household's PINs as Settings sets them: a child's is the way out, and the way in where it was asked for. */
+    val profilePins by lazy { ProfilePins(pins, pinGuard, vault) }
     var profiles by mutableStateOf(harbor.cachedRoster())
     var active by mutableStateOf<TvProfile?>(null)
     var rosterLoading by mutableStateOf(false)
@@ -162,7 +164,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     val settingsNav = SettingsNav()
     /** How a phone answers what the TV asks for (a key, an address, a sign-in). */
     var handover: Handover = HarborHandover(Net.client, HARBOR_SERVICE)
-    private val sessions = Sessions(prefs, harbor, "${host.appName} ${Updates.currentVersion(app)}", host.deviceName)
+    /** The devices signed in to the account, this one among them. */
+    val sessions = Sessions(prefs, harbor, "${host.appName} ${Updates.currentVersion(app)}", host.deviceName)
     var vaultStatus by mutableStateOf(vault.status())
     /** The Stremio login Home uses: the profile's own from the vault, else the one typed on this TV. */
     private var activeKey by mutableStateOf(authKey)
@@ -460,11 +463,22 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** Reads the profile's addons. Ones that can't be read now stay as they were. */
     private suspend fun readAddons() {
         val from = addonShelf() ?: return
-        val read = withContext(Dispatchers.Default) { runCatching { from.read().mapNotNull(Stremio::addonOf) } }
+        val read = withContext(Dispatchers.Default) { runCatching { from.read() } }
             .onFailure { android.util.Log.w("HarborTV", "addons not read: ${it.javaClass.simpleName}") }.getOrNull()
         if (addonShelf()?.id != from.id) return
-        if (read != null) takeAddons(from.id, read) else goOnWithoutAddons()
+        if (read != null) {
+            addonDesk.took(from, read)
+            useAddons(from, read)
+        } else {
+            // Those on this device alone don't need the account to answer.
+            if (addonsOf == null) addons = addonDesk.inUse(from, null).mapNotNull(Stremio::addonOf)
+            goOnWithoutAddons()
+        }
     }
+
+    /** `list` is what the profile's shelf holds: used without what is switched off here, and with what is on this device alone. */
+    private fun useAddons(from: AddonShelf, list: List<kotlinx.serialization.json.JsonObject>) =
+        takeAddons(from.id, addonDesk.inUse(from, list).mapNotNull(Stremio::addonOf))
 
     /** Another profile, or another login: the last one's addons and their rows are not this one's. */
     private fun forgetAddons() {
@@ -476,6 +490,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         placeNote = emptyMap()
         placeTrying = emptySet()
         showPages.forget()
+        addonDesk.forget()
     }
     private var library: List<LibItem> = emptyList()
     /** Whose library that is ([libraryOwner]); null until this profile's is read. */
@@ -545,7 +560,19 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         activeKey?.let { StremioShelf(it) } ?: active?.let { HarborShelf(vault, sourceOf(it)) }
 
     /** The active profile's addon collection, as Settings changes it; a change is in use at once. */
-    val addonCollection = AddonCollection(viewModelScope, host.thisDevice, shelf = ::addonShelf) { changed -> addonShelf()?.let { takeAddons(it.id, changed) } }
+    val addonCollection = AddonCollection(viewModelScope, host.thisDevice, shelf = ::addonShelf) { changed ->
+        addonShelf()?.let { addonDesk.took(it, changed); useAddons(it, changed) }
+    }
+
+    /** The profile's addons as the phone's pages show them: in order, on or off, on this device alone. */
+    val addonDesk: AddonDesk by lazy {
+        AddonDesk(prefs, { active?.syncId }, ::addonShelf, { phoneSettings.showAdultAddons.value }, { url -> AddonManager.descriptor(url, withContext(Dispatchers.IO) { Parser.parseToJsonElement(Net.get(url)) } as kotlinx.serialization.json.JsonObject) }) { shelf, account ->
+            addonShelf()?.takeIf { it.id == shelf && account != null }?.let { useAddons(it, account.orEmpty()) }
+        }
+    }
+
+    /** The community's list of addons. */
+    val addonDirectory by lazy { AddonDirectory(getApplication<Application>().getSharedPreferences("addon-directory", android.content.Context.MODE_PRIVATE)) }
 
     /** Which sources come first and which are left out: this TV's choice. */
     private fun sourceChoice(): SourceChoice = tvSettings.sources.choice()
@@ -700,6 +727,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         // The profile that is on takes the changes too (a new daily limit).
         active = active?.let { a -> profiles.firstOrNull { it.syncId == a.syncId } ?: a }
         if (vault.ingest(docs)) homeRev++
+        // After a new password by recovery key: the vault opens with it on the next device too.
+        runCatching { vault.settlePassword(docs) }.onFailure { android.util.Log.w("HarborTV", "vault not locked with the password: ${it.javaClass.simpleName}") }
         vaultStatus = vault.status()
         giveChoices()
         mergeSignins()
@@ -745,13 +774,13 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** The kid profile a parent PIN keeps this TV on: the one that is on, or was last. */
     fun heldBy(): TvProfile? {
         val on = active ?: prefs.getString(DeviceOwner.LAST_PROFILE, null)?.let { id -> profiles.firstOrNull { it.syncId == id } }
-        return on?.takeIf { it.kid && vault.parentPin(it.syncId) != null }
+        return on?.takeIf { profilePins.parentHash(it) != null }
     }
 
     /** Picks a profile. Leaving a held kid profile asks for the parent PIN; then the profile's own, if it has one. */
     fun choose(p: TvProfile) {
         val held = heldBy()
-        if (held != null && needsParentPin(held, p, vault.parentPin(held.syncId))) push(Screen.Pin(held, PinAsk.Parent { open(p) }))
+        if (held != null && needsParentPin(held, p, profilePins.parentHash(held))) push(Screen.Pin(held, PinAsk.Parent { open(p) }))
         else open(p)
     }
 
@@ -769,7 +798,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun pinRight(s: Screen.Pin, pin: String): Boolean {
         val id = s.profile.syncId
         val parent = s.ask is PinAsk.Parent
-        return pinGuard.guard(id, parent) { if (parent) vault.parentPin(id) == pinHash(pin) else pins.check(id, pin) }
+        return pinGuard.guard(id, parent) { if (parent) profilePins.parentHash(s.profile) == pinHash(pin) else pins.check(id, pin) }
             .also { if (it) sendPins() }
     }
 
@@ -788,7 +817,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         try {
             vault.rememberPasswordKey(harbor.signIn(harbor.username.orEmpty(), password))
             // A parent PIN that also opens the profile is one PIN to them, so both go.
-            val both = s.profile.kid && pins.same(id, vault.parentPin(id))
+            val both = s.profile.kid && pins.same(id, profilePins.parentHash(s.profile))
             if (parent || both) { if (!vault.clearParentPin(id)) return "The PIN couldn't be taken off here. Take it off on your computer." }
             if (!parent || both) { pins.clear(id); sendPins() }
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -803,7 +832,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** Does `then` once the profile's PIN, or the parent PIN holding it, is typed; at once for a profile with neither. */
     fun withPin(p: TvProfile, then: () -> Unit) = when {
         pins.has(p.syncId) -> push(Screen.Pin(p, PinAsk.Own(then)))
-        p.kid && vault.parentPin(p.syncId) != null -> push(Screen.Pin(p, PinAsk.Parent(then)))
+        profilePins.parentHash(p) != null -> push(Screen.Pin(p, PinAsk.Parent(then)))
         else -> then()
     }
 
@@ -811,6 +840,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun forgetProfiles(ids: Set<String>) {
         if (ids.isEmpty()) return
         trackers.forget(ids)
+        pictures.forget(ids)
         val keys = prefs.all.keys.filter { keptFor(it, ids) }
         if (keys.isEmpty()) return
         val e = prefs.edit()
@@ -821,19 +851,14 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** After a pull: a PIN changed on another device counts here, one changed here goes to the account. */
     private fun mergePins() {
-        profiles.forEach { p -> vault.pin(p.syncId)?.let { pins.take(p.syncId, it) } }
+        profilePins.take(profiles)
         sendPins()
     }
 
     /** What doesn't get through now goes with the next pull. */
     private fun sendPins() = viewModelScope.launch {
         if (!harbor.signedIn) return@launch
-        profiles.forEach { p ->
-            val mine = pins.entry(p.syncId) ?: return@forEach
-            if (!mine.newerThan(vault.pin(p.syncId))) return@forEach
-            runCatching { vault.writePin(p.syncId, mine) }
-                .onFailure { android.util.Log.w("HarborTV", "PIN kept on this TV for now: ${it.javaClass.simpleName}") }
-        }
+        profilePins.send(profiles)
     }
 
     private fun today() = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
@@ -1536,6 +1561,125 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         }
     }
 
+    /** The pictures of profiles that are only on this device. */
+    val pictures = OwnPictures(java.io.File(app.filesDir, "profile-pictures"))
+
+    /** What the profile forms do: a new one, one's data to another, the primary role, pictures, locked tabs. */
+    val profileActions by lazy {
+        ProfileActions(AppHousehold(), vault, { trackers }, { profileSettings }, settingsWriter, profilePins, pictures, prefs)
+    }
+
+    private inner class AppHousehold : Household {
+        override val profiles get() = this@AppModel.profiles
+        override val active get() = this@AppModel.active
+        override fun allows(what: Capability) = accountEdits.allows(what)
+        override suspend fun settled() = settingsDesk.flush()
+
+        override suspend fun editRoster(edit: (kotlinx.serialization.json.JsonObject, Long) -> kotlinx.serialization.json.JsonObject?): Boolean {
+            adopt(harbor.editRoster { edit(it, System.currentTimeMillis()) } ?: return false)
+            return true
+        }
+
+        override fun shelf(holder: String): AddonShelf = vault.stremioKey(holder)?.let { StremioShelf(it) } ?: HarborShelf(vault, holder)
+
+        override fun watchlist(p: TvProfile): Watchlist =
+            ProfileWatchlist(vault, profiles, p, librariesSeparate(settingsOf(p.syncId)), pointsOf(settingsOf(p.syncId)))
+
+        override suspend fun inStremio(p: TvProfile, parts: Set<ProfileCopy.Part>): List<ProfileCopy.Edit> {
+            val key = vault.stremioKey(sourceOf(p)) ?: return emptyList()
+            // Kept apart from the login, what it watched is in its vault already.
+            val settings = settingsOf(p.syncId)
+            val apart = watchesApart(p, profiles, settings)
+            var wanted = parts.intersect(setOf(ProfileCopy.Part.Watched, ProfileCopy.Part.Places))
+            if (apart) wanted = wanted - ProfileCopy.Part.Places
+            if (apart && sourceOf(p) != p.syncId) wanted = wanted - ProfileCopy.Part.Watched
+            if (wanted.isEmpty()) return emptyList()
+            val library = Stremio.library(key)
+            val episodes = HashMap<String, List<Video>>()
+            // A few at a time: only so many pages are kept.
+            if (ProfileCopy.Part.Watched in wanted) for (some in ProfileCopy.ticked(library).chunked(40)) {
+                showPages.settle(some)
+                showPages.of(some, 0).forEach { (id, page) -> episodes[id] = page.videos }
+            }
+            return withContext(Dispatchers.Default) { ProfileCopy.history(library, wanted, episodes, pointsOf(settings)) }
+        }
+
+        override fun intoStremio(p: TvProfile) { vault.stremioKey(p.syncId)?.let { loginPassedOn(p.syncId, it, overNewer = false) } }
+
+        override fun changed(p: TvProfile) {
+            keysRev++
+            if (active?.syncId == p.syncId) refreshLogin()
+        }
+    }
+
+    private fun adopt(list: List<TvProfile>) {
+        profiles = list
+        active = active?.let { a -> list.firstOrNull { it.syncId == a.syncId } ?: a }
+    }
+
+    /** The profile that is on may use another login, or other addons and titles: all of it is read again. */
+    private fun refreshLogin() {
+        followLogin()
+        forgetAddons()
+        if (libraryOf != libraryOwner()) forgetLibrary() else libraryMark = null
+        homeRev++
+        loadHome()
+    }
+
+    // ------------------------------------------------------------ a profile's Stremio login, for pages that wait for the answer
+
+    /** Signs `p` in to a Stremio account of its own; null once it is kept with the profile, else why not. */
+    suspend fun signInStremio(p: TvProfile, email: String, password: String): String? {
+        val login = try {
+            Stremio.login(email.trim(), password)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return e.message ?: tr("That Stremio sign-in did not go through. Try again.")
+        }
+        return keepStremio(p, login.authKey, login.user)
+    }
+
+    /** The same with the key a sign-in through the browser came back with ([StremioBrowser]). */
+    suspend fun signInStremio(p: TvProfile, key: String): String? = keepStremio(p, key, null)
+
+    private suspend fun keepStremio(p: TvProfile, key: String, known: kotlinx.serialization.json.JsonObject?): String? {
+        val user = known ?: Stremio.user(key) ?: return tr("That Stremio sign-in did not go through. Try again.")
+        if (vault.status() == VaultStatus.Locked) return tr("This device needs your key")
+        val had = vault.stremioKey(sourceOf(p)) != null
+        if (!quietly { vault.writeStremio(p.syncId, key, user) }) return tr("Couldn't reach Harbor. Check your connection and try again.")
+        // Signed in: now it stops using another profile's login.
+        val now = profiles.firstOrNull { it.syncId == p.syncId } ?: p
+        if (now.shareWith != null) shareStremio(now, null)?.let { return it }
+        prefs.edit().remove(NO_STREMIO + p.syncId).apply()
+        if (active?.syncId == p.syncId) refreshLogin()
+        if (!had) loginPassedOn(p.syncId, key, overNewer = false)
+        return null
+    }
+
+    /** Takes `p`'s own Stremio login out of its vault, on every device; whoever shares it is without one too. Null once it is out. */
+    suspend fun signOutStremio(p: TvProfile): String? {
+        val key = vault.stremioKey(p.syncId) ?: return null
+        if (!quietly { vault.clearStremio(p.syncId, key) }) return tr("Couldn't reach Harbor. Check your connection and try again.")
+        prefs.edit().putBoolean(NO_STREMIO + p.syncId, true).apply()
+        if (active?.let(::sourceOf) == p.syncId) refreshLogin()
+        return null
+    }
+
+    /** `p` uses the login of `with` (a syncId), or its own when null. Null once it does, else why not. */
+    suspend fun shareStremio(p: TvProfile, with: String?): String? {
+        val list = try {
+            harbor.setShareWith(p.syncId, with)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return (e as? HarborException)?.message ?: tr("Couldn't save the change. Try again.")
+        }
+        adopt(list)
+        if (active?.syncId == p.syncId) refreshLogin()
+        return null
+    }
+
     /** For Settings: the primary profile's name, when the active profile isn't the primary (else null). */
     fun otherThanPrimary(): String? {
         val main = profiles.firstOrNull { it.isPrimary } ?: return null
@@ -1806,12 +1950,13 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
      * (profile-keys.ts). Before a profile is chosen, the primary's. Without a primary, any
      * profile's, as before profiles chose.
      */
-    private fun macKey(field: String): String? {
-        val main = primarySyncId ?: return profiles.firstNotNullOfOrNull { vault.sealedSetting(it.syncId, field) }
-        val p = active?.syncId
-        val from = if (p == null || trackers.source(p, field) == "primary") main else p
-        return vault.sealedSetting(from, field)
-    }
+    private fun macKey(field: String): String? = keyInUse(field)
+
+    /** The same for what is outside this class: debrid services, subtitles. Read each time, so a change counts at once. */
+    fun keyInUse(field: String): String? { keysRev; return keys.inUse(active?.syncId, field) }
+
+    /** Whose key a profile uses, and saving one. */
+    val keys by lazy { ProfileKeys(vault, { trackers }, { profiles }) }
 
     /** The Kitsu entry of each other list's asked for here; one that failed is asked again. */
     private val kitsuAsked = HashMap<Anime.Entry, kotlinx.coroutines.Deferred<Long?>>()
@@ -2042,7 +2187,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     private fun settingsOf(syncId: String): kotlinx.serialization.json.JsonObject =
-        profileSettings.read(syncId) ?: primarySyncId?.let { profileSettings.read(it) } ?: tvDefaults
+        settingsDesk.over(syncId, profileSettings.read(syncId) ?: primarySyncId?.let { profileSettings.read(it) } ?: tvDefaults)
 
     /** This TV's language by the Mac's names, then English: what a profile starts with here. */
     private fun tvLanguages(): List<String> =
@@ -2062,6 +2207,28 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun skipSettings(): SkipSettings = SkipSettings.from(macSettings())
 
     val tvSettings = TvSettings(prefs)
+
+    /** The settings that are this device's and never sent. */
+    val deviceSettings = DeviceSettings(prefs)
+    private val settingsWriter by lazy { SettingsWriter(vault, { profileSettings }, deviceSettings, tvSettings) }
+    private val settingsDesk = SettingsDesk(viewModelScope) { profile, changes ->
+        val saved = settingsWriter.write(changes, profile, profiles)
+        if (!saved && active?.syncId == profile) settingsNote = tr("Couldn't save the change. Try again.")
+    }
+
+    /** Every setting the phone's pages show, of the profile that is on. */
+    val phoneSettings by lazy {
+        PhoneSettings(
+            document = ::macSettings,
+            device = { active?.let { settingsDesk.over(it.syncId, deviceSettings.document(deviceSettingsOwner(profiles, it.syncId))) } ?: deviceSettings.document() },
+        ) { changes ->
+            active?.let { p ->
+                settingsNote = null
+                settingsDesk.change(p.syncId, changes)
+                viewModelScope.launch { followSettings(changes.keys) }
+            }
+        }
+    }
 
     /** Whether the next episode starts by itself: this TV's choice, else the profile's (autoPlayNextEpisode), else on. */
     fun autoPlayNext(): Boolean = tvSettings.autoPlay(trackOwner) ?: settingOn("autoPlayNextEpisode", true)
@@ -2121,20 +2288,23 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun settingOn(field: String, default: Boolean): Boolean =
         (setting(field) as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: default
 
+    /** What is on the pages follows a change made in Settings, which is read back at once. */
+    private suspend fun followSettings(changed: Set<String>) {
+        if (ANIME_WATCHED in changed || TITLES_WATCHED in changed) { followContinue(); refreshWatched() }
+        else if (changed.any { it in CONTINUE_FIELDS }) {
+            placesAskedAt.clear()
+            // Whose place counts may be another now: the whole of Home follows, not the row alone.
+            if ("cwPerProfile" in changed || "libraryPerProfile" in changed) loadHome() else followContinue()
+        }
+    }
+
     /** Saves synced settings (the Mac's field names) to the profile in use, letting go of this TV's own choice for each. */
     fun setSetting(vararg changes: Pair<String, kotlinx.serialization.json.JsonElement?>) {
         settingsNote = null
         val owner = trackOwner
         val sharers = profiles
-        val points = changes.any { it.first == ANIME_WATCHED || it.first == TITLES_WATCHED }
         viewModelScope.launch {
-            // The new point is read back at once; what is watched and what is left follow it.
-            if (points) launch { followContinue(); refreshWatched() }
-            else if (changes.any { it.first in CONTINUE_FIELDS }) launch {
-                placesAskedAt.clear()
-                // Whose place counts may be another now: the whole of Home follows, not the row alone.
-                if (changes.any { it.first == "cwPerProfile" || it.first == "libraryPerProfile" }) loadHome() else followContinue()
-            }
+            launch { followSettings(changes.map { it.first }.toSet()) }
             if (!saveSetting(profileSettings, tvSettings, owner, changes.toMap(), sharers)) settingsNote = "Couldn't save that. Check the connection, then try again."
             // Not saved: what holds again decides whose places and titles these are.
             if (settingsNote != null && changes.any { it.first in CONTINUE_FIELDS }) { followContinue(); refreshSaved(); refreshWatched() }
@@ -2200,18 +2370,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val p = active ?: return
         settingsNote = null
         viewModelScope.launch {
-            val ok = try {
-                vault.writeSealedSetting(p.syncId, field, value)
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                android.util.Log.w("HarborTV", "key not saved: ${e.javaClass.simpleName}")
-                false
-            }
-            if (ok) {
-                if (otherThanPrimary() != null) setSigninSource(field, "own")
-                keysRev++
-            } else settingsNote = "Couldn't save the key. Check the connection, then try again."
+            if (keys.save(p.syncId, field, value)) keysRev++
+            else settingsNote = "Couldn't save the key. Check the connection, then try again."
         }
     }
 

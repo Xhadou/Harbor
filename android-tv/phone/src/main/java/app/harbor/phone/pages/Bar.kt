@@ -57,6 +57,9 @@ private val PhoneTab.words: String get() = when (this) {
     PhoneTab.Home -> tr("nav.home"); PhoneTab.Discover -> tr("nav.discover"); PhoneTab.Library -> tr("Library"); PhoneTab.Search -> tr("Search")
 }
 
+/** Search stands apart in glass of its own; false: it is the last of the tabs, in their glass. */
+private const val SEARCH_APART = true
+
 object BarSize {
     val high = 62.dp
     val shrunk = 50.dp
@@ -71,15 +74,16 @@ object BarSize {
 @Composable
 fun PhoneBar(tab: PhoneTab, desk: BarDesk, modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entries.toSet(), press: (PhoneTab, Boolean) -> Unit) {
     val small by animateFloatAsState(if (desk.shrunk) 1f else 0f, Motion.open.here(), label = "bar")
-    val beside = tabs.filter { it != PhoneTab.Search }.sorted()
-    val whole = LocalPageWidth.current - Theme.inset * 2 - BarSize.high - BarSize.apart
+    val apart = SEARCH_APART && PhoneTab.Search in tabs
+    val beside = tabs.filter { !apart || it != PhoneTab.Search }.sorted()
+    val whole = LocalPageWidth.current - Theme.inset * 2 - if (apart) BarSize.high + BarSize.apart else 0.dp
     val high = lerp(BarSize.high, BarSize.shrunk, small)
     val wide = lerp(whole, BarSize.shrunk, small)
     val each = whole / beside.size
     // With Search open the tabs' glass keeps the first one's symbol when it is shrunk.
     val open = beside.indexOf(tab).coerceAtLeast(0)
     val lit by animateFloatAsState(open.toFloat(), Motion.quick.here(), label = "tab")
-    val litThere by animateFloatAsState(if (tab == PhoneTab.Search) 0f else 1f, Motion.quick.here(), label = "lit")
+    val litThere by animateFloatAsState(if (apart && tab == PhoneTab.Search) 0f else 1f, Motion.quick.here(), label = "lit")
     Box(modifier.fillMaxWidth().padding(horizontal = Theme.inset).height(high)) {
         Box(Modifier.size(wide, high).glass(pill).background(Color.Transparent, pill)) {
             // The lit field under the open tab.
@@ -89,7 +93,7 @@ fun PhoneBar(tab: PhoneTab, desk: BarDesk, modifier: Modifier = Modifier, tabs: 
                 if (stays || small < 1f) TabButton(t, t == tab, 1 - small, Modifier.offset(x = lerp(each * i, 0.dp, if (stays) small else 0f)).width(lerp(each, wide, if (stays) small else 0f)).alpha(if (stays) 1f else 1 - small)) { press(t, desk.shrunk) }
             }
         }
-        Box(Modifier.align(Alignment.CenterEnd).size(high).glass(pill)) {
+        if (apart) Box(Modifier.align(Alignment.CenterEnd).size(high).glass(pill)) {
             Box(Modifier.fillMaxSize().padding(4.dp).alpha(1 - litThere).background(Color.White.copy(alpha = 0.14f), pill))
             TabButton(PhoneTab.Search, tab == PhoneTab.Search, 0f, Modifier.fillMaxSize()) { press(PhoneTab.Search, desk.shrunk) }
         }
