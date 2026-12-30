@@ -91,6 +91,11 @@ dependencies {
     // Styled subtitles, drawn by libass.
     implementation("io.github.peerless2012:ass-media:0.5.1")
     implementation("io.github.peerless2012:ass-kt:0.5.1")
+    // The code on a TV: the camera's picture, and the reader, which needs nothing of Google's on the phone.
+    implementation("androidx.camera:camera-camera2:1.7.0")
+    implementation("androidx.camera:camera-lifecycle:1.7.0")
+    implementation("androidx.camera:camera-compose:1.7.0")
+    implementation("com.google.zxing:core:3.5.4")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("io.coil-kt:coil-svg:2.7.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
@@ -146,6 +151,9 @@ androidComponents.onVariants { variant ->
             |libunibreak - zlib License
             |libc++ (LLVM) - Apache License 2.0 with LLVM Exceptions
             |
+            |Compiled into CameraX's library, which turns the camera's pictures
+            |libyuv - BSD 3-Clause License
+            |
             |SIL Open Font License 1.1
             |Inter, the typeface
             """.trimMargin(),
@@ -159,7 +167,9 @@ androidComponents.onVariants { variant ->
                 "Mozilla Public License 2.0|MPL-2.0.txt",
                 "Harbor (MIT)|Harbor.txt",
                 "jsoup (MIT)|MIT-jsoup.txt",
+                "Checker Framework (MIT)|MIT-checker-framework.txt",
                 "Protocol Buffers (BSD)|BSD-3-protobuf.txt",
+                "libyuv (BSD)|BSD-3-libyuv.txt",
                 "Inter typeface (OFL)|LICENSE-OFL-Inter.txt",
                 "libass (ISC)|ISC-libass.txt",
                 "libass-android (MIT)|MIT-libass-android.txt",

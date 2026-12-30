@@ -52,6 +52,7 @@ import app.harbor.phone.pages.start.KeyStep
 import app.harbor.phone.pages.start.PinPad
 import app.harbor.phone.pages.start.SignInPage
 import app.harbor.phone.pages.start.WhoPage
+import app.harbor.phone.pages.tv.TvLayer
 import app.harbor.tv.AppModel
 import app.harbor.tv.Screen
 import app.harbor.tv.VaultStatus
@@ -106,6 +107,7 @@ fun PhoneRoot(parts: PhoneParts) {
                     if (signsIn) SignInPage(remember { parts.gate() }) else KeyStep(app) { parts.signsIn = false }
                 }
             }
+            TvLayer(parts)
         }
     }
 }
