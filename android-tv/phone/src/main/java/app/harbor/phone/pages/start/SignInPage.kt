@@ -11,8 +11,10 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -89,6 +91,7 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.phone.R
+import app.harbor.phone.base.LocalApp
 import app.harbor.phone.base.Speech
 import app.harbor.phone.base.lastingScope
 import app.harbor.phone.look.InkSwitch
@@ -105,6 +108,8 @@ import app.harbor.phone.look.bold
 import app.harbor.phone.look.here
 import app.harbor.phone.look.semibold
 import app.harbor.phone.pages.title.quietly
+import app.harbor.phone.pages.tv.TvWaits
+import app.harbor.phone.pages.tv.hasCamera
 import app.harbor.tv.AppModel
 import app.harbor.tv.Vault
 import java.util.WeakHashMap
@@ -282,6 +287,10 @@ private fun AccountForm(gate: Gate) {
     if (resets) HiddenAway()
     BackHandler(gate.form == Gate.Form.Reset) { gate.turn(Gate.Form.SignIn) }
 
+    val tvs = LocalApp.current?.tvs
+    val quick = Motion.quick.here<Float>()
+    val waits = tvs?.waitsForSignIn == true
+
     GateHead(
         when {
             resets -> tr("Reset your password")
@@ -297,6 +306,7 @@ private fun AccountForm(gate: Gate) {
         },
     )
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
+        AnimatedVisibility(waits, enter = fadeIn(quick) + expandVertically(Motion.quick.here()), exit = fadeOut(quick) + shrinkVertically(Motion.quick.here())) { TvWaits(Modifier.padding(bottom = 16.dp)) }
         GateField(
             gate.username, tr("Username"), wrong = nameRule.takeIf { creating && gate.name.isNotEmpty() && !gate.nameIsRight }, kind = if (creating) ContentType.NewUsername else ContentType.Username,
             enter = { (if (resets) keyField else word).requestFocus() },
@@ -317,6 +327,9 @@ private fun AccountForm(gate: Gate) {
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
         if (gate.form == Gate.Form.SignIn) QuietWords(tr("Forgot password?")) { focus.clearFocus(); gate.turn(Gate.Form.Reset) }
         QuietWords(if (gate.form == Gate.Form.SignIn) tr("Create account") else tr("Sign in")) { focus.clearFocus(); gate.turn(if (gate.form == Gate.Form.SignIn) Gate.Form.Create else Gate.Form.SignIn) }
+        if (tvs != null && !resets && LocalContext.current.hasCamera()) AnimatedVisibility(!waits, enter = fadeIn(quick) + expandVertically(Motion.quick.here()), exit = fadeOut(quick) + shrinkVertically(Motion.quick.here())) {
+            QuietWords(tr("Set up a TV"), symbol = "tv") { focus.clearFocus(); tvs.scan() }
+        }
         val here = Words.current.language
         MenuButton({ Words.languages.map { l -> MenuItem.Deed(l.nativeLabel, on = l.code == here) { Speech.speak(l.code) } } }, tr("Display language")) {
             Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
