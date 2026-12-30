@@ -14,8 +14,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Where the app is, as far as a TV waiting to be set up goes. `Busy`: signing in isn't through (its keys, the first pull). */
-enum class TvPlace { SignedOut, Busy, Who, In, Child }
+/**
+ * Where the app is, as far as a TV waiting to be set up goes. `Busy`: signing in isn't through (its keys, the first pull);
+ * `Child`, `Barred`: a profile is open that can't, the second because the account is the primary's to manage.
+ */
+enum class TvPlace { SignedOut, Busy, Who, In, Child, Barred }
 
 /** What the sheet about one TV is at. */
 enum class TvStep { Looking, Asking, Sending, Done, Ended, Foreign, Unreachable, Refused }
@@ -38,8 +41,8 @@ class TvDesk(
     private val signedIn: () -> Boolean,
     /** Opens what a TV asks for besides in the browser. */
     private val page: (String) -> Unit,
-    /** Says that a child's profile can't. */
-    private val refuse: () -> Unit,
+    /** Says that the profile that is open can't, and why. */
+    private val refuse: (TvPlace) -> Unit,
     private val now: () -> Long,
 ) {
     /** `signs`: for whoever signs in now, and then asked at once; otherwise a profile has to be open. */
@@ -84,7 +87,7 @@ class TvDesk(
             // Told before the page has changed.
             at == TvPlace.SignedOut || !signedIn() -> if (!w.signs) waiting = Waiting(w.code, w.tv, true, w.until)
             at == TvPlace.Busy || at == TvPlace.Who && !w.signs -> {}
-            at == TvPlace.Child && !w.signs -> { waiting = null; refuse() }
+            (at == TvPlace.Child || at == TvPlace.Barred) && !w.signs -> { waiting = null; refuse(at) }
             else -> { waiting = null; begin(w.code, w.tv) }
         }
     }

@@ -50,8 +50,9 @@ class TvDeskTest {
         var hold: CompletableDeferred<Unit>? = null
         val looked = mutableListOf<TvCode>()
         val pages = mutableListOf<String>()
-        var refused = 0
-        val desk = TvDesk(scope.backgroundScope, { looked += it; hold?.await(); found }, { place }, { signedIn }, { pages += it }, { refused++ }, { scope.currentTime })
+        val refusals = mutableListOf<TvPlace>()
+        val refused get() = refusals.size
+        val desk = TvDesk(scope.backgroundScope, { looked += it; hold?.await(); found }, { place }, { signedIn }, { pages += it }, { refusals += it }, { scope.currentTime })
         fun goes(to: TvPlace) { place = to; settle() }
         fun came(l: String = link) { desk.came(l); settle() }
         fun scans(text: String) { desk.scan(); desk.scanned(text); settle() }
@@ -119,6 +120,19 @@ class TvDeskTest {
         r.goes(TvPlace.Child)
         r.came()
         assertEquals(2, r.refused)
+    }
+
+    @Test fun `nor a profile that may not manage the account`() = tried { r ->
+        r.place = TvPlace.Barred
+        r.came()
+        assertEquals(listOf(TvPlace.Barred), r.refusals)
+        assertNull(r.desk.sheet)
+        assertEquals(0, r.looked.size)
+        // Unless the account's password has just been typed.
+        r.place = TvPlace.SignedOut
+        r.came()
+        r.goes(TvPlace.Barred)
+        assertEquals(TvStep.Asking, r.at)
     }
 
     @Test fun `a waiting code is dropped after ten minutes`() = tried { r ->

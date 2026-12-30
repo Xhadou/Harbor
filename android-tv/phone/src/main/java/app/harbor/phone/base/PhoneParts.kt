@@ -58,6 +58,7 @@ import app.harbor.phone.sources.SourceSaves
 import app.harbor.tv.Addon
 import app.harbor.tv.AddonManager
 import app.harbor.tv.AppModel
+import app.harbor.tv.Capability
 import app.harbor.tv.Meta
 import app.harbor.tv.Net
 import app.harbor.tv.PinAsk
@@ -142,7 +143,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     val tvs = TvDesk(
         scope, TvSetup(app.vault), ::tvPlace, { app.harbor.signedIn && !app.harbor.ended },
         page = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
-        refuse = { Says.ask(Question(tr("Set up a TV"), tr("A child's profile can't set up a TV."))) }, SystemClock::elapsedRealtime,
+        refuse = { Says.ask(Question(tr("Set up a TV"), if (it == TvPlace.Child) tr("A child's profile can't set up a TV.") else tr("Harbor master cloud account management is restricted to the primary profile."))) }, SystemClock::elapsedRealtime,
     )
 
     private fun tvPlace(): TvPlace {
@@ -152,6 +153,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
             keys || app.rosterLoading -> TvPlace.Busy
             !app.onTabs -> TvPlace.Who
             app.active?.kid == true -> TvPlace.Child
+            !app.accountEdits.allows(Capability.HarborAccount) -> TvPlace.Barred
             else -> TvPlace.In
         }
     }
