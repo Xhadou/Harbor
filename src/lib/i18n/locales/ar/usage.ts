@@ -46,6 +46,10 @@ const usage: Record<string, string> = {
   "{n} episodes": "{n} حلقة",
   "{n} episodes#one": "{n} حلقة",
   "{n} episodes#few": "{n} حلقات",
+  "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
+    "بعض الصور والأفلام المحوّلة لشاشة أخرى لا تذكر حجمها، ولذلك لا تظهر هنا.",
+  "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
+    "ذاكرة التخزين المؤقت للبث قيد الاستخدام. أوقف ما يُعرض ودع تنزيلات التورنت تنتهي.",
 };
 
 export default usage;

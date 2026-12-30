@@ -46,6 +46,10 @@ const usage: Record<string, string> = {
     "Harbor가 다음 달까지 더 작은 소스를 선택합니다.",
   "{n} episodes#one": "에피소드 {n}개",
   "{n} episodes#few": "에피소드 {n}개",
+  "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
+    "일부 이미지와 다른 화면용으로 변환한 영화는 크기를 알 수 없어 여기에 포함되지 않습니다.",
+  "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
+    "스트림 캐시를 사용 중입니다. 재생을 멈추고 토렌트 다운로드가 끝날 때까지 기다리세요.",
 };
 
 export default usage;

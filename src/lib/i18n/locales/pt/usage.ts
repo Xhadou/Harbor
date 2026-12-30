@@ -48,6 +48,10 @@ const usage: Record<string, string> = {
   "Delete {n} downloads, {size}?#one": "Excluir {n} download, {size}?",
   "{n} episodes": "{n} episódios",
   "{n} episodes#one": "{n} episódio",
+  "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
+    "Algumas imagens e os filmes convertidos para outra tela não informam o tamanho. Eles não aparecem aqui.",
+  "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
+    "O cache de stream está em uso. Pare a reprodução e deixe os downloads de torrent terminarem.",
 };
 
 export default usage;

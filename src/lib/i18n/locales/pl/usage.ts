@@ -48,6 +48,10 @@ const usage: Record<string, string> = {
   "{n} watched#few": "{n} obejrzane",
   "Delete {n} downloads, {size}?#one": "Usunąć {n} pobrany plik, {size}?",
   "Delete {n} downloads, {size}?#few": "Usunąć {n} pobrane pliki, {size}?",
+  "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
+    "Niektóre obrazy oraz filmy przekształcone na inny ekran nie podają swojego rozmiaru. Tutaj ich brakuje.",
+  "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
+    "Pamięć podręczna strumienia jest w użyciu. Zatrzymaj odtwarzanie i poczekaj na koniec pobierania torrentów.",
 };
 
 export default usage;

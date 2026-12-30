@@ -45,6 +45,10 @@ const usage: Record<string, string> = {
   "Play anyway": "Tetap putar",
   "Harbor picks smaller sources until next month.":
     "Harbor memilih sumber yang lebih kecil sampai bulan depan.",
+  "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
+    "Beberapa gambar, dan film yang dikonversi untuk layar lain, tidak menyebutkan ukurannya. Semua itu tidak tercatat di sini.",
+  "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
+    "Cache stream sedang dipakai. Hentikan pemutaran dan biarkan unduhan torrent selesai.",
 };
 
 export default usage;

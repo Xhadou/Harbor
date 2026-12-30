@@ -47,6 +47,10 @@ const usage: Record<string, string> = {
     "Harbor choisit des sources plus légères jusqu’au mois prochain.",
   "{n} watched#one": "{n} vu",
   "Delete {n} downloads, {size}?#one": "Supprimer {n} téléchargement, {size} ?",
+  "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
+    "Certaines images et les films convertis pour un autre écran n'indiquent pas leur taille. Ils manquent ici.",
+  "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
+    "Le cache des flux est utilisé. Arrêtez la lecture et laissez les téléchargements torrent se terminer.",
 };
 
 export default usage;

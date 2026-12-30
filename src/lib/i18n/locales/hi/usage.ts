@@ -43,6 +43,10 @@ const usage: Record<string, string> = {
   "Play anyway": "फिर भी चलाएँ",
   "Harbor picks smaller sources until next month.": "Harbor अगले महीने तक छोटे स्रोत चुनेगा।",
   "{n} watched#one": "{n} देखा गया",
+  "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
+    "कुछ तस्वीरें और दूसरी स्क्रीन के लिए बदली गई फ़िल्में अपना आकार नहीं बतातीं। वे यहाँ शामिल नहीं हैं।",
+  "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
+    "स्ट्रीम कैश इस्तेमाल में है। जो चल रहा है उसे रोकें और टॉरेंट डाउनलोड पूरे होने दें।",
 };
 
 export default usage;

@@ -46,6 +46,10 @@ const usage: Record<string, string> = {
     "Harbor sẽ chọn nguồn nhỏ hơn cho đến tháng sau.",
   "{n} episodes#one": "{n} tập",
   "{n} episodes#few": "{n} tập",
+  "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
+    "Một số hình ảnh và phim được chuyển đổi cho màn hình khác không cho biết dung lượng. Chúng không có ở đây.",
+  "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
+    "Bộ nhớ đệm luồng đang được dùng. Hãy dừng phát và để các lượt tải torrent hoàn tất.",
 };
 
 export default usage;

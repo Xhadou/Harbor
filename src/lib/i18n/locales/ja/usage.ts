@@ -44,6 +44,10 @@ const usage: Record<string, string> = {
   "Play anyway": "このまま再生",
   "Harbor picks smaller sources until next month.":
     "Harborは来月まで容量の小さいソースを選びます。",
+  "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
+    "一部の画像と、ほかの画面用に変換した映画はサイズがわからないため、ここには含まれません。",
+  "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
+    "ストリームキャッシュは使用中です。再生を止め、torrent のダウンロードが終わるまでお待ちください。",
 };
 
 export default usage;

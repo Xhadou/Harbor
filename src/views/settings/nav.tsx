@@ -9,6 +9,8 @@ import {
   setSettingsSearchVocabulary,
 } from "./search-match";
 import { settingsAnchor, type SectionId } from "./shared";
+import { useActiveKid } from "@/lib/profiles";
+import { openToKid } from "./kid-pages";
 import { TOP_GROUPS } from "./groups";
 import { markSectionSeen, useSettingsNew } from "./settings-new";
 import { useStreamPluginCount } from "@/lib/plugins";
@@ -88,6 +90,15 @@ function IconStorage(p: IconProps) {
       <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" />
       <path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13" />
       <path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8" />
+    </IconBase>
+  );
+}
+
+function IconUsage(p: IconProps) {
+  return (
+    <IconBase {...p}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 4v8l5.7 5.7" />
     </IconBase>
   );
 }
@@ -1088,6 +1099,30 @@ const NAV_GROUPS: Array<{ heading: string | null; items: NavItem[] }> = [
           "picker cache",
           "epg cache",
           "cleanup",
+          "temp files",
+          "old updates",
+          "installers",
+          "ssd filling up",
+          "dead streams",
+          "storage breakdown",
+        ],
+      },
+      {
+        id: "usage",
+        label: "Data usage",
+        Icon: IconUsage,
+        keywords: [
+          "data usage",
+          "network usage",
+          "traffic",
+          "bandwidth",
+          "internet",
+          "gigabytes",
+          "how much data",
+          "uploaded",
+          "seeding",
+          "metered",
+          "data cap",
         ],
       },
       {
@@ -2234,47 +2269,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "cast from phone",
       "pause from phone",
       "volume remote",
-    ],
-  },
-  {
-    label: "Temporary files",
-    section: "storage",
-    tab: "video",
-    anchorTitle: "Temporary files",
-    keywords: [
-      "temp",
-      "temp files",
-      "old updates",
-      "installers",
-      "appdata temp",
-      "disk space",
-      "ssd filling up",
-      "trailers cache",
-      "clear temp",
-    ],
-  },
-  {
-    label: "Storage overview",
-    section: "storage",
-    tab: "overview",
-    anchorTitle: "Storage overview",
-    keywords: ["storage", "usage", "quota", "space used", "disk", "how much space", "storage full"],
-  },
-  {
-    label: "Clear caches",
-    section: "storage",
-    tab: "caches",
-    anchorTitle: "Clear caches",
-    keywords: [
-      "clear cache",
-      "delete cache",
-      "free up space",
-      "picker cache",
-      "live tv cache",
-      "epg",
-      "dead streams",
-      "cleanup",
-      "purge",
     ],
   },
   {
@@ -9370,38 +9364,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Continue Watching suggestions cache",
-    section: "storage",
-    tab: "caches",
-    anchorTitle: "Clear caches",
-    keywords: [
-      "continue watching",
-      "resurface",
-      "suggestions cache",
-      "cw cache",
-      "home rail",
-      "rewatch picks",
-      "clear resurface",
-      "recommendations cache",
-    ],
-  },
-  {
-    label: "Settings storage breakdown",
-    section: "storage",
-    tab: "overview",
-    anchorTitle: "Settings storage breakdown",
-    keywords: [
-      "settings storage",
-      "localstorage",
-      "biggest keys",
-      "largest settings",
-      "what's using space",
-      "config size",
-      "space breakdown",
-      "storage usage",
-    ],
-  },
-  {
     label: "Fix corrupted anime",
     section: "advanced",
     tab: "repair",
@@ -9717,9 +9679,47 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["sync indicator", "subtitle offset display", "timing feedback", "offset readout"],
   },
   {
+    label: "Clear caches",
+    section: "storage",
+    keywords: [
+      "clear cache",
+      "delete cache",
+      "free up space",
+      "picker cache",
+      "live tv cache",
+      "epg",
+      "dead streams",
+      "clear temp",
+      "temporary files",
+    ],
+  },
+  {
+    label: "Limit for all downloads",
+    section: "storage",
+    anchorTitle: "Downloads",
+    keywords: ["download limit", "how much space", "storage full", "disk space", "quota"],
+  },
+  {
+    label: "Delete by itself after watching",
+    section: "storage",
+    anchorTitle: "Downloads",
+    keywords: [
+      "delete watched",
+      "delete what I've watched",
+      "auto delete",
+      "after watching",
+      "clean up downloads",
+    ],
+  },
+  {
+    label: "What used the most",
+    section: "usage",
+    anchorTitle: "What used the most",
+    keywords: ["data per hour", "gigabytes per hour", "most data", "data hog"],
+  },
+  {
     label: "Cache folder",
     section: "storage",
-    tab: "video",
     anchorTitle: "Stream cache",
     keywords: [
       "cache folder",
@@ -10107,12 +10107,14 @@ setSettingsSearchVocabulary([
 
 export function useNavSearch(trimmed: string) {
   const t = useT();
+  const kid = useActiveKid() !== null;
   const matches = useMemo<NavItem[] | null>(() => {
     if (!trimmed) return null;
     const out: NavItem[] = [];
     for (const group of NAV_GROUPS) {
       const groupHit = group.heading ? matchesSettingsSearch(trimmed, [group.heading], t) : false;
       for (const item of group.items) {
+        if (kid && !openToKid(item.id)) continue;
         const hit =
           groupHit || matchesSettingsSearch(trimmed, [item.label], t, item.keywords ?? []);
         if (hit) out.push(item);
@@ -10123,12 +10125,13 @@ export function useNavSearch(trimmed: string) {
         rankSettingsSearch(trimmed, a.label, a.keywords ?? []) -
         rankSettingsSearch(trimmed, b.label, b.keywords ?? []),
     );
-  }, [t, trimmed]);
+  }, [t, trimmed, kid]);
   const optionMatches = useMemo<SettingsOption[] | null>(() => {
     if (!trimmed) return null;
     const mac = isMacDesktop();
     return SETTINGS_OPTIONS.filter(
       (o) =>
+        !(kid && !openToKid(o.section)) &&
         !(mac ? MAC_ABSENT_SETTINGS : MAC_ONLY_SETTINGS).has(o.label) &&
         matchesSettingsSearch(
           trimmed,
@@ -10141,7 +10144,7 @@ export function useNavSearch(trimmed: string) {
         rankSettingsSearch(trimmed, a.label, a.keywords ?? []) -
         rankSettingsSearch(trimmed, b.label, b.keywords ?? []),
     );
-  }, [t, trimmed]);
+  }, [t, trimmed, kid]);
   return { matches, optionMatches };
 }
 
@@ -10430,6 +10433,7 @@ export function SettingsNav({
     badges: null,
     awardIcons: null,
     webhooks: webhookActive ? "live" : null,
+    usage: null,
     hotkeys: null,
     bug: null,
     support: null,

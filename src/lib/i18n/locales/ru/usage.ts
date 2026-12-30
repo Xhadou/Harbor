@@ -47,6 +47,10 @@ const usage: Record<string, string> = {
   "Delete {n} downloads, {size}?#one": "Удалить {n} загрузку, {size}?",
   "Delete {n} downloads, {size}?#few": "Удалить {n} загрузки, {size}?",
   "Poster thumbnails": "Миниатюры постеров",
+  "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
+    "Некоторые изображения и фильмы, преобразованные для другого экрана, не сообщают свой размер. Здесь их нет.",
+  "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
+    "Кэш потоков сейчас используется. Остановите воспроизведение и дождитесь окончания загрузки торрентов.",
 };
 
 export default usage;

@@ -57,6 +57,7 @@ export type SectionId =
   | "tv"
   | "bigPicture"
   | "storage"
+  | "usage"
   | "trackers"
   | "updates"
   | "advanced";

@@ -132,6 +132,7 @@ export const MAC_MORE_SECTIONS: readonly SectionId[] = [
   "p2p",
   "streamFilters",
   "storage",
+  "usage",
   "plugins",
   "playerLayout",
   "badges",
