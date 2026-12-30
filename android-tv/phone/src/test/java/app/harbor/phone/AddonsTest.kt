@@ -5,6 +5,7 @@ import app.harbor.phone.pages.settings.OrderDesk
 import app.harbor.phone.pages.settings.isAddonLink
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
@@ -18,6 +19,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AddonsTest {
     private fun addon(id: String): JsonObject = buildJsonObject {
         put("transportUrl", "https://$id.example.org/manifest.json")

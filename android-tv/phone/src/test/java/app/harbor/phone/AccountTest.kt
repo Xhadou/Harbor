@@ -1,5 +1,6 @@
 package app.harbor.phone
 
+import app.harbor.phone.base.LostRecovery
 import app.harbor.phone.look.Ask
 import app.harbor.phone.look.Says
 import app.harbor.phone.pages.settings.Avatars
@@ -14,6 +15,7 @@ import app.harbor.phone.pages.settings.askToSignOut
 import app.harbor.phone.pages.settings.deletion
 import app.harbor.phone.pages.settings.kept
 import app.harbor.phone.pages.settings.maskedAddress
+import app.harbor.phone.pages.settings.newKey
 import app.harbor.phone.pages.settings.recoloured
 import app.harbor.phone.pages.settings.small
 import app.harbor.phone.pages.start.ProfileForm
@@ -109,6 +111,34 @@ class AccountTest {
         assertNotNull(approve("ABCD", {}) { looks++; null })
         assertEquals(4, looks)
         assertNotNull(approve("ABCD", {}) { throw IOException() })
+    }
+
+    @Test fun `an account without a recovery key says so until a new one is saved`() = runBlocking {
+        val notes = MemoryNotes(); var who: String? = "Ann"
+        val gap = LostRecovery(notes) { who }
+        assertFalse(gap.lost)
+        gap.happened()
+        assertTrue(gap.told)
+        // Put off, it isn't forgotten, and a start doesn't make it so.
+        gap.later()
+        assertTrue(gap.lost); assertFalse(gap.told)
+        assertTrue(LostRecovery(notes) { "ann" }.lost)
+        // It is about that account alone.
+        who = "ben"
+        assertFalse(gap.lost)
+        who = "ann"
+        // One that couldn't be made changes nothing.
+        var shown: String? = null
+        assertEquals("none", newKey("none", { null }) { shown = it })
+        assertNotNull(newKey(null, { throw IOException() }) { shown = it })
+        assertNull(shown); assertTrue(gap.lost)
+        assertNull(newKey("none", { "KEY" }) { shown = it })
+        assertEquals("KEY", shown)
+        assertTrue(gap.lost)
+        gap.settled()
+        assertFalse(gap.lost)
+        assertFalse(LostRecovery(notes) { "ann" }.lost)
+        assertFalse(notes.held.values.any { "KEY" in it.toString() })
     }
 
     @Test fun `an address is shown so its owner knows it`() {

@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.core.base.trKey
 import app.harbor.phone.base.PhoneParts
 import app.harbor.phone.base.loginOf
 import app.harbor.phone.look.Ask
@@ -51,7 +52,9 @@ import app.harbor.phone.pages.start.CopySecret
 import app.harbor.phone.pages.start.GateCodeBox
 import app.harbor.phone.pages.start.GateHead
 import app.harbor.phone.pages.start.GatePage
+import app.harbor.phone.pages.start.GateWhy
 import app.harbor.phone.pages.start.KeyStep
+import app.harbor.phone.pages.start.QuietWords
 import app.harbor.phone.pages.start.said
 import app.harbor.tv.AppModel
 import app.harbor.tv.Capability
@@ -97,14 +100,19 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
         if (list != null) sessions = list
         return list != null
     }
-    /** A key that is made is the parts' to show: this page may go before it is written down. */
-    suspend fun make(work: suspend () -> String?) = try { work()?.let { parts.recovery = it } ?: Unit } catch (e: CancellationException) { throw e } catch (e: Exception) { unreachable() }
+    suspend fun make(none: String? = null, work: suspend () -> String?) { newKey(none, work, parts::showKey)?.let { Says.say(it, "exclamationmark.triangle") } }
 
     LaunchedEffect(app.harbor.username, may) { read() }
 
     LinesPage(tr("Harbor account"), back) {
         if (!may) return@LinesPage Restricted(app, tr("Harbor master cloud account management is restricted to the primary profile."))
         Lines { app.harbor.username.let { name -> if (name != null) Line("@" + name.lowercase(), tr("Harbor account")) else Line(tr("Harbor account")) } }
+
+        // The key itself can be made only where the sign-ins are open; the lines below say how they get there.
+        if (parts.lostRecovery.lost) Lines(head = tr("Recovery key"), foot = tr(LOST)) {
+            if (app.vaultStatus == VaultStatus.Ready) WorkLine(tr("Make a new recovery key")) { make(tr("Something went wrong. Try again.")) { app.vault.newRecoveryKey() } }
+            else Line(tr("Your account has no recovery key right now"))
+        }
 
         when (app.vaultStatus) {
             VaultStatus.Off -> Lines(head = tr("Bring your sign-ins to your other devices"), foot = tr("Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.")) {
@@ -126,7 +134,7 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
                 Line(tr("Add a device"), tr("Type the code the new device shows.")) {
                     ask = Ask(tr("Add a device"), tr("Type the code the new device shows."), tr("Code"), code = true, action = tr("Confirm")) { typed -> approve(typed) { app.vault.approveLink(it) } }
                 }
-                WorkLine(tr("New recovery key")) { make { app.vault.newRecoveryKey() } }
+                if (!parts.lostRecovery.lost) WorkLine(tr("New recovery key")) { make(tr("Something went wrong. Try again.")) { app.vault.newRecoveryKey() } }
             }
         }
 
@@ -169,6 +177,35 @@ fun RecoveryKeyPage(code: String, saved: () -> Unit) = OverPage({}, secret = tru
         GateHead(tr("Your recovery key"), tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."), "key.fill")
         Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) { GateCodeBox(code); CopySecret(code) }
         MainButton(tr("I've saved it"), go = saved)
+    }
+}
+
+internal val LOST = trKey("Your password was changed, but the new recovery key never reached this device. The old one no longer works.")
+
+/** Makes a key and hands it to `show`; null then, else what is wrong. `none`: what is said where there was none to make. */
+internal suspend fun newKey(none: String?, make: suspend () -> String?, show: (String) -> Unit): String? = try {
+    val key = make()
+    if (key != null) { show(key); null } else none
+} catch (e: CancellationException) { throw e } catch (e: Exception) { tr("Couldn't reach Harbor. Check your connection and try again.") }
+
+/** The parts hold it, not a page, which may go before it is written down. */
+private fun PhoneParts.showKey(key: String) { recovery = key }
+
+/** Right after a password was changed without a new recovery key arriving. Put off, the account's page goes on saying it. */
+@Composable
+fun LostRecoveryPage(parts: PhoneParts) = OverPage(parts.lostRecovery::later) {
+    var busy by remember { mutableStateOf(false) }
+    var wrong by remember { mutableStateOf<String?>(null) }
+    GatePage {
+        GateHead(tr("Your account has no recovery key right now"), tr(LOST), "key.fill")
+        Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+            wrong?.let { GateWhy(it) }
+            MainButton(tr("Make a new recovery key"), busy = busy) {
+                busy = true; wrong = null
+                parts.scope.launch { try { wrong = newKey(tr("Something went wrong. Try again."), { parts.app.vault.newRecoveryKey() }, parts::showKey) } finally { busy = false } }
+            }
+            QuietWords(tr("Not now"), go = parts.lostRecovery::later)
+        }
     }
 }
 

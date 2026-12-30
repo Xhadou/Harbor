@@ -81,6 +81,11 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
 
     /** A new recovery key, till someone says it is saved. In memory alone, and not on a page that can go before that. */
     var recovery by mutableStateOf<String?>(null)
+    /** Whether the account is without one that anybody knows. */
+    val lostRecovery = LostRecovery(context.getSharedPreferences("recovery", Context.MODE_PRIVATE)) { app.harbor.username }
+
+    /** The new key is saved somewhere. */
+    fun recoverySaved() { recovery = null; lostRecovery.settled() }
 
     /** Signing in here, so that the account's key is asked for once if this phone hasn't got it. */
     var signsIn by mutableStateOf(false)
@@ -131,6 +136,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
             snapshotFlow { Triple(app.profiles, app.profiles.map { finger.stamp(it) }, app.stack.firstOrNull() == Screen.HarborLogin) }
                 .collect { (profiles, _, _) -> finger.settle(profiles, app.harbor.signedIn) }
         }
+        scope.launch { snapshotFlow { app.accountEdits.recoveryLost }.collect { if (it) lostRecovery.happened() } }
         // A child has no settings: whatever leads there, they close before they are up.
         scope.launch { snapshotFlow { way.settings != null && SettingsDoor.of(app.active, false) == SettingsDoor.Shut }.collect { if (it) way.settings = null } }
         // Stremio is an offer in Settings here, not a page on the way in.

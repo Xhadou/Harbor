@@ -191,7 +191,7 @@ fun PinPad(app: AppModel, s: Screen.Pin, way: PadWay = PadWay(), faces: Boolean 
     val scope = rememberCoroutineScope()
     val activity = LocalActivity.current as? FragmentActivity
     val opens = faces && !parent && parts != null && activity != null
-    val finger = opens && parts!!.finger.isOn(s.profile) && remember { FingerDoor.ready(activity!!) }
+    val finger = opens && parts.finger.isOn(s.profile) && remember { FingerDoor.ready(activity) }
     fun done() {
         // Another question may come in its place at once.
         if (app.screen == s) app.back()
@@ -201,7 +201,7 @@ fun PinPad(app: AppModel, s: Screen.Pin, way: PadWay = PadWay(), faces: Boolean 
     fun look() {
         if (looks || !finger) return
         looks = true
-        scope.launch { try { if (parts!!.finger.opens(s.profile) { FingerDoor.look(activity!!, it) } && app.screen == s) done() } finally { looks = false } }
+        scope.launch { try { if (parts.finger.opens(s.profile) { FingerDoor.look(activity, it) } && app.screen == s) done() } finally { looks = false } }
     }
     LaunchedEffect(finger) { look() }
     if (s.ask == PinAsk.Set) return NewPin(tr("Set a PIN"), tr("Pick a 4-digit PIN. You'll be asked for it before this profile opens."), cancel) { app.setPin(s.profile, it); if (app.screen == s) app.back() }
@@ -217,8 +217,8 @@ fun PinPad(app: AppModel, s: Screen.Pin, way: PadWay = PadWay(), faces: Boolean 
                         if (finger) Triple("touchid", tr("Use fingerprint"), ::look) else null,
                     ) { typed ->
                         // Taken as it is now: another device may set a new one while this is still being asked.
-                        val stamp = if (opens) parts!!.finger.stamp(s.profile) else null
-                        app.pinRight(s, typed).also { right -> if (right) { done(); if (opens) offerFinger(parts!!, activity!!, s.profile, stamp) } }
+                        val stamp = if (opens) parts.finger.stamp(s.profile) else null
+                        app.pinRight(s, typed).also { right -> if (right) { done(); if (opens) offerFinger(parts, activity, s.profile, stamp) } }
                     }
                     Row(Modifier.widthIn(max = 320.dp).fillMaxWidth().rises(way, 0.6f), Arrangement.SpaceBetween) {
                         QuietWords(tr("common.cancel"), go = cancel)
