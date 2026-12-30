@@ -55,6 +55,7 @@ function fixture() {
           return request.promise;
         },
       },
+      "@/lib/title-service": {},
       "@/lib/providers/csm": {},
     },
     { Date: { now: () => now } },

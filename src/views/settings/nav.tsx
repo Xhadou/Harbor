@@ -9621,7 +9621,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["on disk", "local file badge", "downloaded badge", "have it locally"],
   },
   {
-    label: "Use Cinemeta for title metadata",
+    label: "Use Harbor for title details",
     section: "library",
     tab: "providers",
     anchorTitle: "Titles and descriptions",

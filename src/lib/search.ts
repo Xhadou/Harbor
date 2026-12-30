@@ -17,6 +17,7 @@ import type { StoredPlaylist } from "@/lib/iptv/playlists-store";
 import { arabicAwareMatch } from "@/lib/iptv/rtl";
 import { loadStoredSettings } from "@/lib/settings/load";
 import { safeFetch } from "@/lib/safe-fetch";
+import { titleList } from "@/lib/title-service";
 import { anilistAnimeSearch } from "@/lib/anilist/browse";
 import type { CharacterHit } from "@/lib/anilist/character";
 import type { SportsEventHit } from "@/lib/sports/search-events";
@@ -266,11 +267,8 @@ export async function searchCinemeta(query: string): Promise<{ movies: Meta[]; s
   const q = query.trim();
   if (q.length < 2) return { movies: [], series: [] };
   const fetchKind = async (type: "movie" | "series"): Promise<Meta[]> => {
-    const url = `https://v3-cinemeta.strem.io/catalog/${type}/top/search=${encodeURIComponent(q)}.json`;
-    const res = await safeFetch(url, { headers: { Accept: "application/json" } }).catch(() => null);
-    if (!res || !res.ok) return [];
-    const data = (await res.json().catch(() => null)) as { metas?: Meta[] } | null;
-    return (data?.metas ?? []).slice(0, 12);
+    const metas = await titleList(type, { search: q }).catch(() => [] as Meta[]);
+    return metas.slice(0, 12);
   };
   const [movies, series] = await Promise.all([fetchKind("movie"), fetchKind("series")]);
   return { movies, series };

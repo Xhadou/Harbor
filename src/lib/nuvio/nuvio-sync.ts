@@ -37,6 +37,7 @@ import {
 } from "./nuvio-playback";
 import { readCachedNuvioLibrary } from "./nuvio-library";
 import { meta as fetchMeta } from "@/lib/cinemeta";
+import { titleList } from "@/lib/title-service";
 import type { Addon } from "@/lib/addons";
 import { fetchManifestAt } from "@/lib/addon-store";
 import { recordNuvioAddons } from "./nuvio-addon-registry";
@@ -1736,18 +1737,8 @@ async function resolveNextEpisodeForSeries(
     }
     let m = await fetchMeta("series", lookupId).catch(() => null);
     if (!m && seriesTitle) {
-      const searchRes = await fetch(
-        `https://v3-cinemeta.strem.io/catalog/series/top/search=${encodeURIComponent(
-          seriesTitle,
-        )}.json`,
-      ).catch(() => null);
-      if (searchRes && searchRes.ok) {
-        const searchData = await searchRes.json().catch(() => null);
-        const firstHit = searchData?.metas?.[0];
-        if (firstHit?.id) {
-          m = await fetchMeta("series", firstHit.id).catch(() => null);
-        }
-      }
+      const [firstHit] = await titleList("series", { search: seriesTitle }).catch(() => []);
+      if (firstHit?.id) m = await fetchMeta("series", firstHit.id).catch(() => null);
     }
     if (!m && lookupId.startsWith("tmdb:")) {
       const tmdbNum = parseTmdbTvId(lookupId);
@@ -2260,12 +2251,7 @@ async function reconcileNuvioWatchedOnce(
               );
             }
             if (!m && title && title !== cleanShowId) {
-              const searchRes = await fetch(
-                `https://v3-cinemeta.strem.io/catalog/series/top/search=${encodeURIComponent(title)}.json`,
-              )
-                .then((r) => r.json())
-                .catch(() => null);
-              m = searchRes?.metas?.[0];
+              m = (await titleList("series", { search: title }).catch(() => []))[0];
             }
           }
           if (m) {

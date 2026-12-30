@@ -1,9 +1,7 @@
 import { withMetaCache } from "@/lib/cinemeta-cache";
 import { addonOnlyMetadata } from "./metadata-policy";
-import { safeFetch as fetch } from "@/lib/safe-fetch";
+import { titleList, titleMeta } from "@/lib/title-service";
 export { persistableAddonOrigin } from "./addon-configuration-key";
-
-const CINEMETA = "https://v3-cinemeta.strem.io";
 
 export type MetaType = "movie" | "series" | "channel" | "tv" | "anime" | "other" | "manga";
 
@@ -150,26 +148,13 @@ export function isAddonNativeMeta(meta: Meta): boolean {
   return !resolvable;
 }
 
-async function catalog(path: string): Promise<Meta[]> {
-  if (addonOnlyMetadata()) return [];
-  const res = await fetch(`${CINEMETA}/catalog/${path}.json`);
-  if (!res.ok) return [];
-  const json = await res.json();
-  return json.metas ?? [];
+async function top(type: "movie" | "series", genre?: string, skip = 0): Promise<Meta[]> {
+  return addonOnlyMetadata() ? [] : titleList(type, { genre, skip });
 }
 
-function cinemetaTopPath(type: "movie" | "series", genre?: string, skip = 0): string {
-  const parts = [`${type}/top`];
-  if (genre) parts.push(`genre=${encodeURIComponent(genre)}`);
-  if (skip > 0) parts.push(`skip=${skip}`);
-  return parts.join("/");
-}
+export const topMovies = (genre?: string, skip = 0) => top("movie", genre, skip);
 
-export const topMovies = (genre?: string, skip = 0) =>
-  catalog(cinemetaTopPath("movie", genre, skip));
-
-export const topSeries = (genre?: string, skip = 0) =>
-  catalog(cinemetaTopPath("series", genre, skip));
+export const topSeries = (genre?: string, skip = 0) => top("series", genre, skip);
 
 export function cinemetaEnabled(): boolean {
   if (addonOnlyMetadata()) return false;
@@ -190,12 +175,7 @@ export async function meta(
   const cleanId = id.replace(/^(series|movie):/, "");
   if (!cleanId.startsWith("tt")) return null;
   return withMetaCache(type, cleanId, async () => {
-    const res = await fetch(`${CINEMETA}/meta/${type}/${cleanId}.json`);
-    if (!res.ok) {
-      const definitive = res.status >= 400 && res.status < 500 && res.status !== 429;
-      return { value: null, cacheable: definitive };
-    }
-    const json = await res.json();
-    return { value: json.meta ?? null, cacheable: true };
+    const { meta: value, settled } = await titleMeta(type, cleanId);
+    return { value, cacheable: settled };
   });
 }

@@ -3,6 +3,7 @@ import { lruSet } from "@/lib/cache";
 import { registerEvictable } from "@/lib/maintenance";
 import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 import { safeFetch } from "@/lib/safe-fetch";
+import { titleMeta } from "@/lib/title-service";
 import { fetchCsmAdvisory } from "@/lib/providers/csm";
 
 const BASE = `${HARBOR_API_BASE}/api/imdb`;
@@ -128,18 +129,13 @@ async function resolveTitleForParental(
 ): Promise<{ name: string; year?: string | number; isMovie: boolean } | null> {
   for (const type of ["series", "movie"] as const) {
     try {
-      const res = await safeFetch(`https://v3-cinemeta.strem.io/meta/${type}/${tt}.json`);
-      if (res.ok) {
-        const j = (await res.json()) as {
-          meta?: { name?: string; type?: string; releaseInfo?: string; releaseDate?: string };
+      const { meta } = await titleMeta(type, tt);
+      if (meta?.name) {
+        return {
+          name: meta.name,
+          year: meta.releaseInfo ?? meta.releaseDate,
+          isMovie: type === "movie",
         };
-        if (j.meta?.name) {
-          return {
-            name: j.meta.name,
-            year: j.meta.releaseInfo ?? j.meta.releaseDate,
-            isMovie: type === "movie",
-          };
-        }
       }
     } catch {}
   }

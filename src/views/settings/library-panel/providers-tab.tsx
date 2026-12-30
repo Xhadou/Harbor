@@ -109,12 +109,12 @@ export function ProvidersTab(props: ProviderKeysArgs) {
             onChange={(v) => update({ searchTmdbTopMatch: v })}
           />
           <ToggleRow
-            label={t("Use Cinemeta for title metadata")}
+            label={t("Use Harbor for title details")}
             lockReason={
               settings.addonOnlyMetadata ? t("Controlled by disabled built-in metadata") : undefined
             }
             sub={t(
-              "Cinemeta supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.",
+              "Harbor supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.",
             )}
             value={settings.cinemetaEnabled}
             onChange={(v) => update({ cinemetaEnabled: v })}

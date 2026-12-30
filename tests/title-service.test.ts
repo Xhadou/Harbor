@@ -1,0 +1,134 @@
+import assert from "node:assert/strict";
+import test, { mock } from "node:test";
+import { HARBOR_API_BASE } from "@/lib/config/endpoints";
+import { directHostFor } from "@/lib/direct-host-policy";
+
+const SERVICE = `${HARBOR_API_BASE}/titles`;
+const CINEMETA = "https://v3-cinemeta.strem.io";
+const film = (id: string) => ({ id, type: "movie", name: id });
+const json =
+  (body: unknown, status = 200) =>
+  () =>
+    Promise.resolve(new Response(JSON.stringify(body), { status }));
+
+Object.assign(globalThis, { window: { location: { hostname: "localhost" } } });
+
+let asked: string[] = [];
+let answers: { own: () => Promise<Response>; cinemeta: () => Promise<Response> };
+globalThis.fetch = ((url: string) => {
+  asked.push(url);
+  return url.startsWith(SERVICE) ? answers.own() : answers.cinemeta();
+}) as typeof fetch;
+
+let run = 0;
+/** The pause lasts for the module's life, so every test gets a module of its own. */
+async function fresh(own: () => Promise<Response>, cinemeta = json({ metas: [film("tt2")] })) {
+  asked = [];
+  answers = { own, cinemeta };
+  return (await import(
+    `../src/lib/title-service.ts?run=${run++}`
+  )) as typeof import("@/lib/title-service");
+}
+
+test("the service's answer is taken and Cinemeta isn't asked", async () => {
+  const s = await fresh(json({ metas: [film("tt1")] }));
+  const list = await s.titleList("movie", { genre: "Sci-Fi & Fantasy", skip: 100 });
+  assert.deepEqual(
+    list.map((m) => m.id),
+    ["tt1"],
+  );
+  assert.deepEqual(asked, [
+    `${SERVICE}/catalog/movie/top/genre=Sci-Fi%20%26%20Fantasy&skip=100.json`,
+  ]);
+});
+
+test("the paths are the ones Cinemeta knows", async () => {
+  const s = await fresh(json({}, 503));
+  await s.titleList("series");
+  await s.titleList("series", { search: "the wire" });
+  await s.titleMeta("series", "tt0306414");
+  assert.deepEqual(asked, [
+    `${SERVICE}/catalog/series/top.json`,
+    `${CINEMETA}/catalog/series/top.json`,
+    `${CINEMETA}/catalog/series/top/search=the%20wire.json`,
+    `${CINEMETA}/meta/series/tt0306414.json`,
+  ]);
+});
+
+test("after a failure the service is left alone for ten minutes", async () => {
+  mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
+  try {
+    const s = await fresh(json({}, 404));
+    assert.equal((await s.titleList("movie"))[0]?.id, "tt2");
+    mock.timers.tick(10 * 60_000 - 1);
+    await s.titleList("movie");
+    assert.equal(asked.filter((u) => u.startsWith(SERVICE)).length, 1);
+    mock.timers.tick(1);
+    answers.own = json({ metas: [film("tt1")] });
+    assert.equal((await s.titleList("movie"))[0]?.id, "tt1");
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test("a service that can't be reached or doesn't answer in JSON counts as failed", async () => {
+  for (const own of [
+    () => Promise.reject(new TypeError("offline")),
+    () => Promise.resolve(new Response("<html>")),
+  ]) {
+    const s = await fresh(own);
+    await s.titleList("movie");
+    await s.titleList("movie");
+    assert.equal(asked.filter((u) => u.startsWith(SERVICE)).length, 1);
+    assert.equal(asked.filter((u) => u.startsWith(CINEMETA)).length, 2);
+  }
+});
+
+test("five seconds without an answer is a failure, also when only the body is missing", async () => {
+  const stuck = () =>
+    Promise.resolve({ status: 200, ok: true, json: () => new Promise(() => {}) } as Response);
+  for (const own of [() => new Promise<Response>(() => {}), stuck]) {
+    mock.timers.enable({ apis: ["setTimeout"] });
+    try {
+      const s = await fresh(own);
+      const list = s.titleList("movie");
+      await new Promise((r) => setImmediate(r));
+      mock.timers.tick(4_999);
+      await new Promise((r) => setImmediate(r));
+      assert.equal(asked.length, 1);
+      mock.timers.tick(1);
+      assert.equal((await list)[0]?.id, "tt2");
+    } finally {
+      mock.timers.reset();
+    }
+  }
+});
+
+test("an empty first page asks Cinemeta, an empty later one is the end", async () => {
+  const s = await fresh(json({ metas: [] }));
+  assert.equal((await s.titleList("movie", { genre: "Drama" }))[0]?.id, "tt2");
+  assert.deepEqual(await s.titleList("movie", { genre: "Drama", skip: 200 }), []);
+  assert.equal((await s.titleList("movie", { search: "x" }))[0]?.id, "tt2");
+  // None of it was a failure: the service was asked each time.
+  assert.equal(asked.filter((u) => u.startsWith(SERVICE)).length, 3);
+  assert.equal(asked.filter((u) => u.startsWith(CINEMETA)).length, 2);
+});
+
+test("a title the service doesn't know is asked of Cinemeta, and that isn't a failure", async () => {
+  const s = await fresh(json({ meta: null }), json({ meta: film("tt9") }));
+  assert.deepEqual(await s.titleMeta("movie", "tt9"), { meta: film("tt9"), settled: true });
+  await s.titleMeta("movie", "tt9");
+  assert.equal(asked.filter((u) => u.startsWith(SERVICE)).length, 2);
+});
+
+test("only a real answer about a title may be remembered", async () => {
+  const s = await fresh(json({}, 500), json({}, 502));
+  assert.deepEqual(await s.titleMeta("movie", "tt9"), { meta: null, settled: false });
+  answers.cinemeta = json({}, 404);
+  assert.deepEqual(await s.titleMeta("movie", "tt9"), { meta: null, settled: true });
+});
+
+test("only the service's titles are fetched by the page itself", () => {
+  assert.ok(directHostFor(`${SERVICE}/catalog/movie/top.json`));
+  assert.equal(directHostFor(`${HARBOR_API_BASE}/themes/api/me`), null);
+});
