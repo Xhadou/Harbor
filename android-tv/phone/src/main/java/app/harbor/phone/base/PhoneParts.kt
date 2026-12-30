@@ -60,6 +60,7 @@ import app.harbor.tv.PinAsk
 import app.harbor.tv.Screen
 import app.harbor.tv.Stremio
 import app.harbor.tv.TvProfile
+import app.harbor.tv.addonBase
 import app.harbor.tv.recoverySeal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -224,7 +225,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     }
 
     private fun statusAddon(a: JsonObject, d: AddonDescriptor) = StatusAddon(
-        d.manifestName ?: AddonManager.nameOf(a), d.transportUrl.removeSuffix("/manifest.json"),
+        d.manifestName ?: AddonManager.nameOf(a), addonBase(d.transportUrl),
         ((a["manifest"] as? JsonObject)?.get("catalogs") as? JsonArray).orEmpty().mapNotNull { c ->
             val o = c as? JsonObject ?: return@mapNotNull null
             StatusAddon.Catalog(o.said("type") ?: return@mapNotNull null, o.said("id") ?: return@mapNotNull null)

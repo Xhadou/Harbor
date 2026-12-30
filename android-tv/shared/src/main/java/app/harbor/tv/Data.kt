@@ -498,7 +498,7 @@ data class Addon(val base: String, val name: String, private val resources: List
 }
 
 /** An addon's address without its manifest. What follows a "?" stays: it can be the addon's sign-in. */
-internal fun addonBase(transportUrl: String): String {
+fun addonBase(transportUrl: String): String {
     val url = transportUrl.trim().substringBefore('#')
     val path = url.substringBefore('?')
     val front = path.trimEnd('/').let { if (it.endsWith("/manifest.json", ignoreCase = true)) it.dropLast("/manifest.json".length) else it }.trimEnd('/')

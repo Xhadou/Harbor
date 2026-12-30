@@ -15,6 +15,7 @@ import app.harbor.core.streams.StreamPipeline
 import app.harbor.core.streams.Tier
 import app.harbor.core.streams.array
 import app.harbor.core.streams.at
+import app.harbor.tv.addonUrl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -120,7 +121,7 @@ class AddonClient(private val http: HTTPClient) {
 
         // The connection is given a little longer, so that an addon too slow is said to be that and not unreachable.
         suspend fun ask(type: String, id: String): List<JsonElement> = withTimeoutOrNull((wait * 1000).toLong()) {
-            http.getObject("${addon.base}/stream/$type/$id.json", patience = wait + 1)["streams"].array.orEmpty()
+            http.getObject(addonUrl(addon.base, "stream/$type/$id.json"), patience = wait + 1)["streams"].array.orEmpty()
         } ?: throw TimedOut()
 
         suspend fun whole(a: SourceQuestion.Ask): List<JsonElement> {

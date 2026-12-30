@@ -116,6 +116,12 @@ class SourceQuestionTest {
         assertEquals(Addon("https://a.test", "Addon", listOf(Addon.Resource("stream", listOf("movie"), null))), a)
         assertTrue(a.serves("stream", "movie", "anything"))
         assertFalse(a.serves("stream", "series", "anything"))
+        // What follows a "?" can be the addon's sign-in.
+        val signed = Addon.of(json("""{"transportUrl":"https://a.test/manifest.json?token=x","manifest":{"types":["movie"],"resources":["stream"]}}"""))!!
+        assertEquals("https://a.test?token=x", signed.base)
+        val http = StubHTTP { HTTPResponse(200, """{"streams":[]}""") }
+        runBlocking { AddonClient(http).answers(listOf(signed), SourceQuestion("movie", listOf("tt1")), StreamChoices()).answers.collect() }
+        assertEquals(listOf("https://a.test/stream/movie/tt1.json?token=x"), http.sent.map { it.url })
         // The two Harbor asks by itself are nobody's own addon, and an address is only kept as its digest.
         assertNull(Addon.origin("https://v3-cinemeta.strem.io"))
         assertFalse(a.origin!!.contains("a.test"))

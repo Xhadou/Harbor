@@ -5,12 +5,14 @@ import app.harbor.core.streams.array
 import app.harbor.core.streams.at
 import app.harbor.core.streams.obj
 import app.harbor.core.streams.text
+import app.harbor.tv.addonBase
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 
 /** An installed addon, as far as asking it for sources goes. */
 data class Addon(
+    /** Its address without the manifest; what follows a "?" stays (`addonBase`). */
     val base: String,
     val name: String,
     val resources: List<Resource>,
@@ -52,7 +54,7 @@ data class Addon(
             val prefixes = strings(manifest["idPrefixes"])
             val resources = manifest["resources"].array ?: return null
             return Addon(
-                base = url.removeSuffix("/manifest.json"),
+                base = addonBase(url),
                 name = manifest["name"].text ?: "Addon",
                 resources = resources.map { r ->
                     val name = (if (r is JsonObject) r["name"] else r).text ?: return null
