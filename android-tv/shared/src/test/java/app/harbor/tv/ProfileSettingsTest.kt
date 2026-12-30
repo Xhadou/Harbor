@@ -1,6 +1,8 @@
 package app.harbor.tv
 
 import android.content.SharedPreferences
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -144,6 +146,44 @@ class ProfileSettingsTest {
         // One that can't be reached at all doesn't turn the change down for the profile that made it.
         assertTrue(saveSetting(Flaky(mapOf("shared" to 9)), tv, "main", change, household()))
         assertFalse(saveSetting(Flaky(mapOf("main" to 9)), tv, "main", change, household()))
+    }
+
+    @Test fun whatCantBeSavedForItsOwnProfileIsSaidAtOnce() = runTest {
+        val asked = ArrayList<String>()
+        val store = object : ProfileSettingsStore {
+            override fun read(syncId: String): JsonObject? = null
+            override suspend fun write(syncId: String, changes: Map<String, JsonElement?>): Boolean { asked += syncId; return syncId != "main" }
+        }
+        assertFalse(saveSetting(store, TvSettings(FakePrefs()), "main", mapOf("cropMode" to JsonPrimitive("fill")), household()))
+        assertEquals("the others aren't waited for, and stay as they are", listOf("main", "main"), asked)
+    }
+
+    @Test fun aRetryLeavesANewerChoiceAlone() = runTest {
+        for (failing in listOf("main:settings", "shared:settings")) {
+            val (prefs, service, _) = setup()
+            var failed = false
+            val slow = object : SyncDocs by service {
+                override suspend fun push(key: String, baseRev: Long, value: JsonElement?): JsonObject? {
+                    delay(10)
+                    if (key == failing && !failed) { failed = true; throw java.io.IOException("no line") }
+                    return service.push(key, baseRev, value)
+                }
+            }
+            val vault = Vault(prefs, HarborAccount(prefs), slow)
+            val list = household() + household()[1].copy(syncId = "third")
+            for (p in list) service.docs["${p.syncId}:settings"] = 1L to sized(32)
+            val store = VaultProfileSettings(vault, primary = { "main" })
+            val tv = TvSettings(prefs)
+            val first = launch { saveSetting(store, tv, "main", mapOf("subFontSize" to JsonPrimitive(40), "cropMode" to JsonPrimitive("fill")), list) }
+            delay(5)
+            val second = launch { saveSetting(store, tv, "main", mapOf("subFontSize" to JsonPrimitive(50)), list) }
+            first.join(); second.join()
+            for (id in listOf("main", "shared", "third")) {
+                val doc = service.docs["$id:settings"]!!.second.jsonObject
+                assertEquals("$failing failed: $id", JsonPrimitive(50), doc["subFontSize"])
+                assertEquals("the rest of the first change still arrives", JsonPrimitive("fill"), doc["cropMode"])
+            }
+        }
     }
 
     @Test fun aKeyStaysWithItsProfile() = runTest {
