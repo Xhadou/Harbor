@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 enum class SettingsTopic(val label: String, val note: String) {
-    Account("Account & profiles", "Profiles, your Harbor account and the Stremio login each profile uses"),
+    Account("Account & profiles", "Profiles, your Harbor account, and importing from Stremio"),
     Playback("Playback", "What plays next, skipping, and how the picture and sound start"),
     Languages("Languages & subtitles", "The languages Harbor looks for, and how subtitles look"),
     Addons("Addons & sources", "Where titles and sources come from, and which sources come first"),
@@ -48,6 +48,13 @@ class SettingsNav {
     fun open(step: SettingsStep, from: String? = null, on: String? = null) {
         steps.add(step); openers.add(from)
         inPage = true; lastReturn = on
+    }
+
+    /** Straight to a page from elsewhere in the app; [path] is what lies between, each opened from the row of its title. */
+    fun goTo(t: SettingsTopic, vararg path: SettingsStep) {
+        topic = t
+        steps.clear(); openers.clear()
+        path.forEach { open(it, from = it.title) }
     }
 
     /** Up one layer: a page to the one under it, the topic's page to the topics. False at the topics. */

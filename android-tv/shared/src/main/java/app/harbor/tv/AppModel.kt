@@ -50,6 +50,8 @@ sealed interface Screen {
     data object Licences : Screen
     /** Connecting Trakt or Simkl: a code to type on another device. */
     data class Link(val tracker: Tracker) : Screen
+    /** Adding a source from a title that has none: the options of the addon at [url], or null for any addon's link. */
+    data class AddSource(val url: String?, val name: String) : Screen
     /** A TMDB collection: a saga's films. */
     data class Collection(val id: Long, val name: String, val poster: String?) : Screen
     /** A playback, and the source it came from, so the next episode can keep to the same release. */
@@ -282,7 +284,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     private val shelfRows = listOf(Place.Movies, Place.Shows).associateWith { p ->
-        PlaceRows(viewModelScope, ask = { Stremio.catalog(it.base, typeOf(p)!!, it.id) }) { rows, busy, failed ->
+        PlaceRows(viewModelScope, ask = { if (it.base == Stremio.CINEMETA) Stremio.titles(typeOf(p)!!, it.id) else Stremio.catalog(it.base, typeOf(p)!!, it.id) }) { rows, busy, failed ->
             placeRows = placeRows + (p to rows)
             if (rows.isNotEmpty()) landed(p)
             else if (!busy) landed(p, if (failed) "Couldn't load the titles. Check that ${host.thisDevice} is online, then try again." else "There is nothing here right now.")
@@ -297,9 +299,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** The rows of Movies or Shows in the page's order. Until the addons are read, the ones above theirs. */
     private fun rowsOf(p: Place): List<CatalogRow> {
-        val top = listOf("Popular" to "top", "Top rated" to "imdbRating").map { (t, id) -> CatalogRow(t, Stremio.CINEMETA, id, CINEMETA_NAME) }
+        // By rating is a list only Cinemeta has.
+        val top = listOf(CatalogRow("Popular", Stremio.CINEMETA, "top", null), CatalogRow("Top rated", Stremio.CINEMETA, "imdbRating", CINEMETA_NAME))
         if (addonsOf == null && !addonsLate) return top
-        val genres = PLACE_GENRES.map { CatalogRow(it, Stremio.CINEMETA, Stremio.catalogPath("top", it), CINEMETA_NAME) }
+        val genres = PLACE_GENRES.map { CatalogRow(it, Stremio.CINEMETA, Stremio.catalogPath("top", it), null) }
         return top + addonRows(addons, typeOf(p)!!, taken = (top + genres).map { it.title }) + genres
     }
 
@@ -440,7 +443,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         genreFailed = genreFailed - key
         viewModelScope.launch {
             val page = withContext(Dispatchers.Default) {
-                runCatching { Stremio.catalog(Stremio.CINEMETA, type, Stremio.catalogPath("top", genre, have.size)) }.getOrNull()
+                runCatching { Stremio.titles(type, Stremio.catalogPath("top", genre, have.size)) }.getOrNull()
             }
             genreLoading.remove(key)
             if (page == null) { if (have.isEmpty()) genreFailed = genreFailed + key; return@launch }
@@ -450,6 +453,32 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     private var addons: List<Addon> = emptyList()
+        set(value) { field = value; sourceless = value.none { it.has("stream") } }
+    private var sourceless by mutableStateOf(true)
+    /** The profile's addons are read, and none of them finds streams: Play has nobody to ask. */
+    val nobodyToAsk: Boolean get() = sourceless && addonsOf != null
+    /** Whether the profile may do something about that: a child may not, nor one that takes the primary's addons as they are. */
+    val mayAddSources: Boolean get() = active != null && !kid && accountEdits.topicShown(SettingsTopic.Addons)
+
+    /** Does [then], which changes what Settings holds, from elsewhere in the app: behind the same PIN, where it asks for one. */
+    fun pastSettingsLock(then: () -> Unit) {
+        val me = active
+        if (locked && me != null) push(Screen.Pin(me, PinAsk.Own { unlockedFor = me.syncId; then() })) else then()
+    }
+
+    /** To the catalogue of addons in Settings, from a title's sources. */
+    fun browseAddons() = pastSettingsLock {
+        streams = null
+        streamsFor = null
+        settingsNav.goTo(SettingsTopic.Addons, SettingsStep("add", "Add an addon"), SettingsStep("catalogue", "Stremio's catalogue"))
+        // The focus starts on the page's first row, or the one that waits for it.
+        val first = (addonCollection.catalog as? CatalogResult.Loaded)?.addons?.firstOrNull()
+        returnTo[Place.Settings] = "${settingsNav.pageId()}|${first?.let { "cat:${it.transportUrl}" } ?: "wait"}"
+        stack.clear()
+        stack.add(Screen.Home)
+        go(Place.Settings)
+    }
+
     /** The shelf [addons] were read from ([AddonShelf.id]); null until this profile's are read. */
     private var addonsOf by mutableStateOf<String?>(null)
     /** The addons can't be read, or not soon: Movies and Shows go on without them. */
@@ -461,9 +490,15 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val changed = addonsOf != shelf || addons != read
         addonsOf = shelf
         if (!changed) return
+        val had = !sourceless
         addons = read
         showPages.forget()
         followAddons()
+        // A source was added for the title that had none: it is asked at once.
+        val video = streamsFor
+        if (!had && !sourceless && video != null && streams?.isEmpty() == true) {
+            (stack.lastOrNull { it is Screen.Detail } as? Screen.Detail)?.let { loadStreams(it.type, video) }
+        }
     }
 
     private fun goOnWithoutAddons() {
@@ -592,14 +627,15 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         activeKey?.let { StremioShelf(it) } ?: active?.let { HarborShelf(vault, sourceOf(it)) }
 
     /** The active profile's addon collection, as Settings changes it; a change is in use at once. */
-    val addonCollection = AddonCollection(viewModelScope, host.thisDevice, shelf = ::addonShelf) { changed ->
+    val addonCollection = AddonCollection(viewModelScope, host.thisDevice, shelf = ::addonShelf, desk = { addonDesk }) { changed ->
         addonShelf()?.let { addonDesk.took(it, changed); useAddons(it, changed) }
+        viewModelScope.launch { addonDesk.settle() }
     }
 
     /** The profile's addons as the phone's pages show them: in order, on or off, on this device alone. */
     val addonDesk: AddonDesk by lazy {
         AddonDesk(prefs, { active?.syncId }, ::addonShelf, { phoneSettings.showAdultAddons.value }, { url -> AddonManager.descriptor(url, withContext(Dispatchers.IO) { Parser.parseToJsonElement(Net.get(url, most = 5_000_000)) } as kotlinx.serialization.json.JsonObject) }) { shelf, account ->
-            addonShelf()?.takeIf { it.id == shelf && account != null }?.let { useAddons(it, account.orEmpty()) }
+            addonShelf()?.takeIf { it.id == shelf && account != null }?.let { useAddons(it, account.orEmpty()); addonCollection.took(shelf, account.orEmpty()) }
         }
     }
 
@@ -663,7 +699,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** Cinemeta's top lists need no sign-in, so the opening has posters for next launch either way. */
     private fun poolForAnyone() = viewModelScope.launch {
-        runCatching { withContext(Dispatchers.Default) { Stremio.catalog(Stremio.CINEMETA, "movie", "top") } }
+        runCatching { withContext(Dispatchers.Default) { Stremio.titles("movie", "top") } }
             .onSuccess(::saveIntroPool)
     }
 
@@ -790,7 +826,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         forgetProfiles(harbor.removed(docs))
         // Signed out from another device that was on the account first.
         if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
-        else { accountSync.reached(); sendPlacesSoon() }
+        else { accountSync.reached(); sendPlacesSoon(); viewModelScope.launch { addonDesk.settle() } }
     }
 
     /**
@@ -975,10 +1011,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         search.reset()
         aside.clear()
         stack.clear()
-        // Stremio is offered once to a profile without it; a child isn't asked for a sign-in.
-        val asks = activeKey == null && !p.kid && !withoutStremio(p)
-        stack.add(if (asks) Screen.Login else if (timeUp(p)) Screen.TimeUp else Screen.Home)
-        if (asks) return
+        stack.add(if (timeUp(p)) Screen.TimeUp else Screen.Home)
         takeLink()
         // The vault from launch can be hours old: what this profile watched elsewhere since
         // is only in a fresh pull. The Stremio key is read before it, so a failed pull costs nothing.
@@ -989,18 +1022,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                 loadHome()
             }
         }
-    }
-
-    /** Whether the profile uses Harbor without a Stremio login: chosen on this TV, or seen from what it keeps. */
-    private fun withoutStremio(p: TvProfile): Boolean =
-        prefs.getBoolean(NO_STREMIO + sourceOf(p), false) || vault.addons(sourceOf(p)).isNotEmpty() || vault.titles(p.syncId).isNotEmpty()
-
-    /** From the sign-in page: Home without a Stremio login. Settings offers signing in later. */
-    fun continueWithoutStremio() {
-        val p = active ?: return
-        error = null
-        prefs.edit().putBoolean(NO_STREMIO + sourceOf(p), true).apply()
-        enter(p)
     }
 
     /** After a pull: the login another device signed in to since this profile was opened, or signed out of. */
@@ -1163,23 +1184,12 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         }
     }
 
+    /** Out of the Stremio login made on this device; the profile goes on with what Harbor keeps for it. */
     fun signOut() {
         authKey = null
         activeKey = null
         prefs.edit().remove("authKey").apply()
-        continueWatching = emptyList()
-        followed = emptyList()
-        newEpisodes = emptyList()
-        newEpisodesFound = emptyList()
-        comingSoon = emptyList()
-        rows = emptyList()
-        saved = emptyList()
-        forgetLibrary()
-        forgetAddons()
-        place = Place.Home
-        search.reset()
-        stack.clear()
-        stack.add(Screen.Login)
+        active?.let(::enter) ?: switchProfile()
     }
 
     private fun checkForUpdate() {
@@ -1376,8 +1386,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             val of = libraryOwner()
             val lib = async { readLibrary() }
             val add = launch { readAddons() }
-            val films = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", "top") }.getOrNull() }
-            val shows = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "series", "top") }.getOrNull() }
+            val films = async(Dispatchers.Default) { runCatching { Stremio.titles("movie", "top") }.getOrNull() }
+            val shows = async(Dispatchers.Default) { runCatching { Stremio.titles("series", "top") }.getOrNull() }
             val read = lib.await()
             add.join()
             // Another profile or login by now: that one has a load of its own.
@@ -1442,7 +1452,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         } else {
             val year = day.take(4).toInt()
             val (animation, family) = listOf("Animation", "Family").map { genre ->
-                async { kidCinemeta(runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", Stremio.catalogPath("top", genre)) }.getOrDefault(emptyList()), year) }
+                async { kidCinemeta(runCatching { Stremio.titles("movie", Stremio.catalogPath("top", genre)) }.getOrDefault(emptyList()), year) }
             }.awaitAll()
             // Nothing here says what a title is rated, so the big picture keeps to ones people know.
             val hero = animation.filter { it.background != null && (it.imdbRating?.toFloatOrNull() ?: 0f) >= 6f }.take(5)
@@ -1468,7 +1478,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             ?.takeIf { it.size >= 4 }
             ?: runCatching {
                 val genre = Stremio.meta(emptyList(), type, seed._id, seed.name).genres.firstOrNull() ?: return@runCatching emptyList()
-                Stremio.catalog(Stremio.CINEMETA, type, Stremio.catalogPath("top", genre))
+                Stremio.titles(type, Stremio.catalogPath("top", genre))
             }.getOrElse { return@withContext had }
         val items = like.filter { it.id !in have && it.imdb_id !in have }.take(20)
         android.util.Log.i("HarborTV", "because you watched: ${items.size} titles (${if (key != null) "tmdb" else "cinemeta"})")
@@ -1733,7 +1743,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         // Signed in: now it stops using another profile's login.
         val now = profiles.firstOrNull { it.syncId == p.syncId } ?: p
         if (now.shareWith != null) shareStremio(now, null)?.let { return it }
-        prefs.edit().remove(NO_STREMIO + p.syncId).apply()
         if (active?.syncId == p.syncId) refreshLogin()
         if (!had) loginPassedOn(p.syncId, key, overNewer = false)
         return null
@@ -1754,7 +1763,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             prefs.edit().remove(DeviceOwner.STREMIO).apply()
             if (activeKey == typed) activeKey = null
         }
-        prefs.edit().putBoolean(NO_STREMIO + p.syncId, true).apply()
         if (inUse) refreshLogin()
         return null
     }
@@ -1802,6 +1810,13 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** The name of the profile whose Stremio login the active one uses. */
     fun stremioHolder(): String? = active?.let { p -> profiles.firstOrNull { it.syncId == sourceOf(p) }?.name }
+
+    /** Stops sharing: what the profile has of its own is in use again. */
+    fun useOwnAddons() {
+        val p = active ?: return
+        shareNote = null
+        changeShare(p, null)
+    }
 
     /** Its own Stremio login: the one sealed in its vault, else signed in here first. */
     fun useOwnStremio() {
@@ -3379,9 +3394,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 private val CONTINUE_FIELDS = setOf(
     "cwSources", "cwAdvanceNext", "cwHideCaughtUp", "animeCwEnd", "cwPerProfile", "libraryPerProfile",
 )
-
-/** Before a login holder's id in the preferences: Stremio was offered there, and left out. */
-private const val NO_STREMIO = "noStremio."
 
 /** Episodes in a row, with no press of the remote, before the player asks whether anyone is still watching. */
 const val STILL_WATCHING_AFTER = 3

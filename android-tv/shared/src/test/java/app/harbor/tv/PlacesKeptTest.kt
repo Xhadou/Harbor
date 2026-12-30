@@ -102,7 +102,7 @@ class PlacesKeptTest {
 
     /** Harbor as it starts, and the profile gone into. */
     private fun starts(stremio: Boolean, holds: Set<String> = emptySet()): AppModel {
-        if (stremio) prefs.map[DeviceOwner.STREMIO] = "key" else prefs.map["noStremio.a"] = true
+        if (stremio) prefs.map[DeviceOwner.STREMIO] = "key"
         val m = AppModel(Application(), FakeHost(prefs = prefs)).also { models += it }
         m.downloadedTitle = { it in holds }
         until { m.profiles.size == 1 && !m.rosterLoading }

@@ -203,6 +203,26 @@ class SubtitleTest {
         assertEquals(setOf("opensubtitles-v3.strem.io", "www.podnapisi.net", "api.gestdown.info"), hosts(null, SubtitleKeys(subdl = "k"), true))
     }
 
+    @Test fun whereOpenSubtitlesCantBeAskedOthersAre() = runBlocking {
+        fun episode(hash: String? = null) = SubtitleQuery("series", imdb = "tt1", id = "tt1:1:2", title = "Show", season = 1, episode = 2, langs = listOf("en"), hash = hash)
+        val show = episode()
+        suspend fun hosts(q: SubtitleQuery, prefs: SubtitleSourcePrefs = SubtitleSourcePrefs(), everywhere: Boolean = false, answer: () -> SubtitleAnswer): List<String> {
+            val stub = Stub { if ("opensubtitles" in it.url) answer() else body("{}") }
+            OnlineSubtitles(prefs, SubtitleProviderMemory(), stub).run(q, emptyList(), null, everywhere).toList()
+            return stub.asked.map { java.net.URI(it.url).host }.distinct().sorted()
+        }
+        val open = "opensubtitles-v3.strem.io"
+        val all = listOf("api.gestdown.info", open, "www.podnapisi.net")
+        assertEquals(all, hosts(show) { throw java.io.IOException("away") })
+        assertEquals(all, hosts(show) { SubtitleAnswer(503, body = ByteArray(0)) })
+        assertEquals(all, hosts(episode(hash = "abc")) { SubtitleAnswer(503, body = ByteArray(0)) })
+        assertEquals(listOf(open, "www.podnapisi.net"), hosts(SubtitleQuery("movie", imdb = "tt1", title = "F", langs = listOf("en"))) { SubtitleAnswer(503, body = ByteArray(0)) })
+        assertEquals(all, hosts(show, everywhere = true) { SubtitleAnswer(503, body = ByteArray(0)) })
+        // It answered, and has none.
+        assertEquals(listOf(open), hosts(show) { body("""{"subtitles":[]}""") })
+        assertEquals(emptyList<String>(), hosts(show, SubtitleSourcePrefs(openSubtitles = false)) { throw java.io.IOException("away") })
+    }
+
     @Test fun aProviderThatAsksForRestGetsIt() = runBlocking {
         val memory = SubtitleProviderMemory()
         val stub = Stub { if ("subdl.com" in it.url) SubtitleAnswer(429, mapOf("Retry-After" to "120"), ByteArray(0)) else body("{}") }

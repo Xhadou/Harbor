@@ -67,7 +67,7 @@ class SearchState internal constructor(
         loading = true
         job = scope.launch {
             search(scope, listOf("movie", "series").map { type ->
-                SearchSource(SearchSource.Kind.CINEMETA) { Stremio.catalog(Stremio.CINEMETA, type, "top/genre=$g") }
+                SearchSource(SearchSource.Kind.CINEMETA) { Stremio.titles(type, "top/genre=$g") }
             }) { f -> results = Found(f.rows.map { Row("$g ${it.title.lowercase()}", it.items) }, f.failed); loading = false }
         }
     }
