@@ -94,9 +94,12 @@ class FingerDoor(private val keys: FingerKeys, private val pins: DoorPins, priva
         return true
     }
 
-    /** Puts away what no longer stands for a PIN there is. */
-    fun settle(profiles: List<TvProfile>, signedIn: Boolean) {
-        if (!signedIn) {
+    /**
+     * Puts away what no longer stands for a PIN there is. `out`: the app is at its sign-in page, where nobody is signed in
+     * whatever the account still says: on the way out it stands a few seconds longer, to tell the other devices.
+     */
+    fun settle(profiles: List<TvProfile>, signedIn: Boolean, out: Boolean) {
+        if (!signedIn || out) {
             keys.clear(); kept = emptyMap()
             return asked.edit().remove(ASKED).apply()
         }

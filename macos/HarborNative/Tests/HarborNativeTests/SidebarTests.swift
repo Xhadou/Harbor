@@ -138,7 +138,11 @@ final class SidebarTests: XCTestCase {
                 items: [item("home", "browse", active: true), item("library", "library")]))
         window.makeFirstResponder(nil)
         controller.sidebar.model.select("library")
-        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        // The keyboard goes back on a later turn of the main queue; a busy Mac takes a while to get there.
+        let until = Date().addingTimeInterval(5)
+        while window.firstResponder !== webView, Date() < until {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        }
         XCTAssertTrue(window.firstResponder === webView)
     }
 

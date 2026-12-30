@@ -3,7 +3,7 @@ import { Fingerprint, LogOut, RefreshCw } from "../icons";
 import { SettingRow } from "../kit";
 import { SButton } from "../ui";
 import { useT } from "@/lib/i18n";
-import nuvioIcon from "@/assets/nuvio.png";
+import nuvioIcon from "@/assets/nuvio.webp";
 import { NuvioAuthModal } from "@/components/nuvio-auth-modal";
 import { activateNuvioAccountProvider } from "@/lib/nuvio/nuvio-auth";
 import { fetchNuvioProfiles, signOutNuvio } from "@/lib/nuvio/nuvio-auth";

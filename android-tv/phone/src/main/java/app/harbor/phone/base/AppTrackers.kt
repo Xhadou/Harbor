@@ -18,6 +18,9 @@ import app.harbor.phone.look.MenuItem
 import app.harbor.phone.pages.library.TrackerListModel
 import app.harbor.phone.pages.settings.TrackersModel
 import app.harbor.phone.pages.settings.Watchlist
+import app.harbor.phone.pages.settings.Wearing
+import app.harbor.phone.pages.settings.wear
+import app.harbor.phone.pages.settings.wears
 import app.harbor.phone.pages.title.ElsewhereTalk
 import app.harbor.phone.pages.title.LetterboxdTalkModel
 import app.harbor.phone.pages.title.ThreadsModel
@@ -41,8 +44,10 @@ class AppTrackers(
     scope: CoroutineScope,
     private val telling: Telling,
     kept: SharedPreferences,
+    /** Goes on when the profile is left: a picture isn't half put on. */
+    lasts: CoroutineScope = scope,
 ) {
-    constructor(mine: ProfileParts) : this(mine.app, mine.profile, mine.scope, mine.all.telling, Secrets.preferences(mine.app.getApplication()))
+    constructor(mine: ProfileParts) : this(mine.app, mine.profile, mine.scope, mine.all.telling, Secrets.preferences(mine.app.getApplication()), mine.all.scope)
 
     private val who = profile.syncId
     val lists = TrackerLists(telling.calls, who, kept) { english, romaji, native -> BrowseOptions.from(app.settingsNow).animeNaming.pick(english, romaji, native) }
@@ -62,7 +67,7 @@ class AppTrackers(
             read = { if (app.libraryState == AppModel.LibraryState.Read) app.saved.map { it.id to it.type } else null },
             add = { all, step -> app.addToWatchlist(profile, all) { step(it, all.size) } },
         ),
-        wearing = null,
+        wearing = Wearing(app::wears) { t, on -> lasts.launch { app.wear(who, t, on, telling.calls) } },
         cut = { telling.waiting.clear(who, it) },
         changed = {},
     )

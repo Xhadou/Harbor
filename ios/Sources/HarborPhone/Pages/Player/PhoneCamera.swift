@@ -7,8 +7,8 @@ final class PhoneCamera: FilmCamera {
     /// What the phone can spare for pictures nobody has asked for yet.
     enum Spare { case all, finger, none }
 
-    /// As many as this over a film, and no closer than this, in seconds.
-    static let most = 63, apart = 30.0
+    /// Over a whole film on Wi-Fi: as many as this, no closer than this in seconds, and no more than fifty megabytes.
+    static let limits = KeyCamera.Limits(most: 120, apart: 15, budget: 50 << 20, together: 4)
 
     private let pictures: any FilmCamera, local: Bool
     private let spare: @MainActor @Sendable (Bool) -> Spare
@@ -31,15 +31,15 @@ final class PhoneCamera: FilmCamera {
     func picture(at seconds: Double) async -> Data? { await pictures.picture(at: seconds) }
 
     func prefetch(_ places: [Double], pointed: Bool, duration: Double?, helpers: Int) async {
-        let wanted: [Double] = switch await spare(local) {
-        case .none: []
+        switch await spare(local) {
+        case .none: await pictures.prefetch([], pointed: pointed, duration: nil, helpers: 0)
         // The two nearest the finger, not a whole stretch of them.
-        case .finger: pointed ? Array(places.prefix(2)) : []
-        case .all: places + (duration.map { PicturePlaces.spread(over: $0, most: Self.most, apart: Self.apart) } ?? [])
+        case .finger: await pictures.prefetch(pointed ? Array(places.prefix(2)) : [], pointed: pointed, duration: nil, helpers: 0)
+        case .all: await pictures.prefetch(places, pointed: pointed, duration: duration, helpers: helpers)
         }
-        await pictures.prefetch(wanted, pointed: pointed, duration: nil, helpers: 0)
     }
 
+    func place(for seconds: Double) -> Double { pictures.place(for: seconds) }
     func know(_ places: Set<Int>) { pictures.know(places) }
     func stop() { pictures.stop() }
 }

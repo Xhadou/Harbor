@@ -139,6 +139,7 @@ Player/PlayerSubtitles.swift
 Player/SubtitleFinder.swift
 Player/SubtitleSearch.swift
 Player/SourceList.swift
+Player/FilmBox.swift
 Player/SeekPictures.swift
 Player/ConnectDesk.swift
 Player/PictureModel.swift

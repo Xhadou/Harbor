@@ -256,7 +256,7 @@ export function DpadRemote() {
             }}
           >
             <img
-              src="/remote-icons/up.png"
+              src="/remote-icons/up.webp"
               alt=""
               aria-hidden
               draggable={false}
@@ -483,7 +483,7 @@ function RemoteIcon({
 }) {
   return (
     <img
-      src={`/remote-icons/${name}.png`}
+      src={`/remote-icons/${name}.webp`}
       alt=""
       aria-hidden
       draggable={false}

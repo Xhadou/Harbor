@@ -1,9 +1,11 @@
 package app.harbor.phone.base
 
 import android.content.Context
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -55,6 +57,7 @@ import app.harbor.tv.PinAsk
 import app.harbor.tv.Screen
 import app.harbor.tv.Stremio
 import app.harbor.tv.TvProfile
+import app.harbor.tv.recoverySeal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -108,19 +111,15 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         override fun forgetTries(id: String) = app.pinGuard.forget(id, parent = false)
     }, context.getSharedPreferences("finger", Context.MODE_PRIVATE))
 
-    /** A new recovery key, till someone says it is saved. In memory alone, and not on a page that can go before that. */
-    var recovery by mutableStateOf<String?>(null)
-    /** Whether the account is without one that anybody knows. */
-    val lostRecovery = LostRecovery(context.getSharedPreferences("recovery", Context.MODE_PRIVATE)) { app.harbor.username }
-
-    /** The new key is saved somewhere. */
-    fun recoverySaved() { recovery = null; lostRecovery.settled() }
+    /** Recovery keys nobody has saved. The vault isn't watched; a pull is. */
+    val lostRecovery = LostRecovery(context.getSharedPreferences("recovery", Context.MODE_PRIVATE), { app.harbor.username }) { app.rosterLoading; app.vault.recoverySeal }
+    val recoveryKeys = RecoveryKeys(scope, lostRecovery)
 
     /** Signing in here, so that the account's key is asked for once if this phone hasn't got it. */
     var signsIn by mutableStateOf(false)
     private var gate: Gate? = null
     /** What the sign-in page is at, till somebody is in. A phone that had an account is asked for that one. */
-    fun gate(): Gate = gate ?: Gate(app, app.harbor.username != null).also { gate = it }
+    fun gate(): Gate = gate ?: Gate(app, app.harbor.username != null, lostRecovery::settled).also { gate = it }
     /** Nobody has gone in since the start or the sign-in: with one profile without a PIN there is nobody to ask for. */
     var fresh by mutableStateOf(true)
 
@@ -192,7 +191,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         scope.launch { snapshotFlow { app.active?.let { app.settingsNow }?.said("uiLanguage") }.collect { if (it != null) Speech.speak(it) } }
         scope.launch {
             snapshotFlow { Triple(app.profiles, app.profiles.map { finger.stamp(it) }, app.stack.firstOrNull() == Screen.HarborLogin) }
-                .collect { (profiles, _, _) -> finger.settle(profiles, app.harbor.signedIn) }
+                .collect { (profiles, _, out) -> finger.settle(profiles, app.harbor.signedIn, out) }
         }
         val downloads = PhoneDownloads.get(context)
         val saves = SourceSaves { owner -> mine?.takeIf { it.profile.syncId == owner }?.sources }
@@ -204,8 +203,9 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
         }
         scope.launch { snapshotFlow { way.film == null }.collect { if (it) downloads.playing = null } }
         scope.launch { snapshotFlow { app.accountEdits.recoveryLost }.collect { if (it) lostRecovery.happened() } }
+        scope.launch { snapshotFlow { app.accountEdits.recovery }.collect { if (!it.isNullOrEmpty()) lostRecovery.shows() } }
         // A child has no settings: whatever leads there, they close before they are up.
-        scope.launch { snapshotFlow { way.settings != null && SettingsDoor.of(app.active, false) == SettingsDoor.Shut }.collect { if (it) way.settings = null } }
+        scope.launch { snapshotFlow { way.settings != null && !app.active.hasSettings }.collect { if (it) way.settings = null } }
         // Stremio is an offer in Settings here, not a page on the way in.
         scope.launch { snapshotFlow { app.stack.firstOrNull() == Screen.Login }.collect { if (it) app.continueWithoutStremio() } }
     }
@@ -264,6 +264,7 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         scope.launch { snapshotFlow { app.addonCollection.list }.collectLatest { all.readAddons(); addonsRead = true } }
         scope.launch { snapshotFlow { app.addonDesk.account to app.addonDesk.off }.drop(1).collectLatest { all.readHealth() } }
         all.way.launches = { sources.launch(it, all.way) }
+        titles.looksAhead = sources::lookAhead
         PhoneDownloads.get(all.context).play = sources.host::play
     }
 
@@ -292,6 +293,10 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
 
 /** Null only in the gallery. */
 val LocalApp = staticCompositionLocalOf<PhoneParts?> { null }
+
+/** For what is to be done whatever becomes of the page it was asked for on: a page's own scope ends with it. */
+@Composable
+fun lastingScope(): CoroutineScope { val page = rememberCoroutineScope(); return LocalApp.current?.scope ?: page }
 
 private fun JsonObject.said(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull
 
