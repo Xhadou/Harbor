@@ -90,6 +90,9 @@ class DownloadCenter(
         val retry: Boolean = false, val delete: Boolean = false,
     )
 
+    /** Its link ran out or was never kept, and only the profile's addons and services can give another: it waits for the app to be opened. */
+    class NeedsApp : Exception("needsApp")
+
     enum class Act { pause, resume, cancel, retry, delete }
 
     private val list = MutableStateFlow(emptyList<DownloadItem>())
@@ -101,6 +104,10 @@ class DownloadCenter(
     private val going = MutableStateFlow(emptySet<String>())
     /** Being deleted: its buttons rest. */
     val removing: StateFlow<Set<String>> = going.asStateFlow()
+
+    private val left = MutableStateFlow(emptySet<String>())
+    /** Under way, but nothing comes until the app is opened (`NeedsApp`). */
+    val waiting: StateFlow<Set<String>> = left.asStateFlow()
 
     private val running = HashMap<String, Job>()
     private val headers = HashMap<String, Map<String, String>>()
@@ -215,6 +222,7 @@ class DownloadCenter(
 
     fun begin(id: String) {
         if (id in running || resting) return
+        left.update { it - id }
         change(id) { it.copy(status = DownloadItem.Status.downloading, error = null) }
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
@@ -265,6 +273,8 @@ class DownloadCenter(
             }
         } catch (e: CancellationException) {
             throw e
+        } catch (_: NeedsApp) {
+            left.update { it + id }
         } catch (e: Exception) {
             failed(id, e)
         }
@@ -289,10 +299,10 @@ class DownloadCenter(
             return
         }
         if (!goes(id)) return
-        follow(id, host.fetcher.start(FetchRequest(id, from.first, d.path, from.second)))
+        follow(id, host.fetcher.start(FetchRequest(id, from.first, d.path, from.second, d.brought)), from.first)
     }
 
-    private suspend fun follow(id: String, steps: Flow<FetchStep>) {
+    private suspend fun follow(id: String, steps: Flow<FetchStep>, link: String? = null) {
         var markBytes = get(id)?.received ?: 0
         var markAt = now()
         var shown = 0L
@@ -301,7 +311,8 @@ class DownloadCenter(
                 is FetchStep.Started -> {
                     markBytes = step.resumed
                     markAt = now()
-                    change(id) { it.copy(received = step.resumed, total = step.total ?: it.total) }
+                    // Written down before the first byte is: a part is never taken for another file's.
+                    change(id) { it.copy(received = step.resumed, total = step.total ?: it.total, brought = link?.let { l -> Brought(l, step.total, step.tag) } ?: it.brought) }
                 }
                 is FetchStep.Received -> {
                     val at = now()
@@ -315,7 +326,7 @@ class DownloadCenter(
                     change(id, soon = true) { it.copy(received = step.got, total = step.total ?: it.total) }
                 }
                 is FetchStep.Finished -> {
-                    change(id) { it.copy(status = DownloadItem.Status.done, received = step.got, total = step.got, error = null) }
+                    change(id) { it.copy(status = DownloadItem.Status.done, received = step.got, total = step.got, error = null, brought = null) }
                     headers.remove(id)
                 }
                 // One that nobody here stopped goes on by itself, at the next chance.
@@ -453,14 +464,15 @@ class DownloadCenter(
 
     /**
      * Said at the start and whenever it changes: goes on with what was under way, rests while nobody is signed in, and
-     * drops what belonged to a profile that is gone. `roster` is every profile's sync id.
+     * drops what belonged to a profile that is gone. `roster` is every profile's sync id. `opened`: the profile's addons
+     * and services are at hand, so those that waited for them go on.
      */
-    suspend fun follow(signedIn: Boolean, roster: Set<String>) {
+    suspend fun follow(signedIn: Boolean, roster: Set<String>, opened: Boolean = true) {
         if (!signedIn) return stopAll()
         if (shut) readAgain()
         resting = false
         if (roster.isNotEmpty()) forget(list.value.mapNotNull { it.owner }.toSet() - roster)
-        for (d in list.value) if (d.status == DownloadItem.Status.downloading && !isRunning(d.id)) begin(d.id)
+        for (d in list.value) if (d.status == DownloadItem.Status.downloading && !isRunning(d.id) && (opened || d.id !in left.value)) begin(d.id)
     }
 
     /** Before quitting or another account: what is there of each is kept for the next time. */

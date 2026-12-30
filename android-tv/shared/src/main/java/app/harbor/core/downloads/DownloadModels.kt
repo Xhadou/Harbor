@@ -63,9 +63,19 @@ data class DownloadSource(
         /** The headers its addon says the file is to be asked with (StreamSetup.headers). */
         fun headers(s: AddonStream): Map<String, String> {
             val from = (s.behaviorHints?.proxyHeaders?.get("request") as? JsonObject) ?: s.behaviorHints?.headers ?: return emptyMap()
-            return buildMap { for ((k, v) in from) v.text?.let { put(k, it) } }
+            // What can't stand in a header is left out, as it is for playing (`headersOf`): asking with it would fail.
+            return buildMap { for ((k, v) in from) v.text?.let { if (k.isNotBlank() && k.all { c -> c in '!'..'~' } && it.all { c -> c == '\t' || c in ' '..'~' }) put(k, it) } }
         }
     }
+}
+
+/**
+ * What the part that is there came from: the address, which can hold a key and is never printed, and by what the server
+ * tells that file from another. A later try goes on from the part only where it is the same one.
+ */
+@Serializable
+data class Brought(val link: String, val total: Long? = null, val tag: String? = null) {
+    override fun toString() = "Brought($total)"
 }
 
 /** The release a download is of, for the next episode's. */
@@ -115,6 +125,8 @@ data class DownloadItem(
     val release: ReleaseMark? = null,
     /** The profile that saved it. */
     val owner: String? = null,
+    /** Only while something is still to come. */
+    val brought: Brought? = null,
 ) {
     @Serializable
     enum class Status { downloading, paused, done, error, canceled, interrupted }

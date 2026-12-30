@@ -13465,5 +13465,22 @@
     "es": "Parte del historial o de los ajustes es demasiado grande para sincronizarse. Lo que cabe se sigue sincronizando; el resto queda guardado en este dispositivo.",
     "tr": "Bazı geçmiş veya ayarlar senkronize edilemeyecek kadar büyük. Sığanlar senkronize edilmeye devam eder; geri kalanı bu cihazda kayıtlı kalır.",
     "vi": "Một số lịch sử hoặc cài đặt quá lớn để đồng bộ. Phần vừa được vẫn đồng bộ; phần còn lại vẫn được lưu trên thiết bị này."
+  },
+  "Open Harbor to continue downloading.": {
+    "ar": "افتح Harbor لمتابعة التنزيل.",
+    "zh": "打开 Harbor 以继续下载。",
+    "fr": "Ouvrez Harbor pour poursuivre le téléchargement.",
+    "de": "Öffne Harbor, um den Download fortzusetzen.",
+    "hi": "डाउनलोड जारी रखने के लिए Harbor खोलें।",
+    "id": "Buka Harbor untuk melanjutkan unduhan.",
+    "it": "Apri Harbor per continuare il download.",
+    "ja": "ダウンロードを続けるには Harbor を開いてください。",
+    "ko": "다운로드를 계속하려면 Harbor를 여세요.",
+    "pl": "Otwórz Harbor, aby kontynuować pobieranie.",
+    "pt": "Abra o Harbor para continuar o download.",
+    "ru": "Откройте Harbor, чтобы продолжить загрузку.",
+    "es": "Abre Harbor para continuar la descarga.",
+    "tr": "İndirmeye devam etmek için Harbor'ı açın.",
+    "vi": "Mở Harbor để tiếp tục tải xuống."
   }
 }
