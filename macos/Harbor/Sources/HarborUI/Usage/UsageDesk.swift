@@ -137,7 +137,7 @@ final class UsageDesk {
         return l
     }
 
-    func label(_ d: DownloadItem) -> Meter.Label { Meter.Label(.download, use(TitleRef(d), d.release?.resolution, for: d.savedBy)) }
+    func label(_ d: DownloadItem) -> Meter.Label { Meter.Label(.download, use(TitleRef(d), d.release?.resolution, for: d.saver)) }
 
     /// A torrent that is saved. One that is watched as well counts as watched meanwhile.
     func saves(_ infoHash: String, for d: DownloadItem) { saves[infoHash.lowercased()] = label(d) }
