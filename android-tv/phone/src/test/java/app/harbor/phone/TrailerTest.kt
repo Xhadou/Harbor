@@ -18,9 +18,10 @@ class TrailerTest {
         listOf(
             TrailerLeave(mode = TrailerMode.Off), TrailerLeave(free = false), TrailerLeave(free = false, online = false, mobile = true),
             TrailerLeave(child = true), TrailerLeave(saving = true), TrailerLeave(calling = true), TrailerLeave(film = true),
-            TrailerLeave(rests = false), TrailerLeave(still = true), TrailerLeave(spoken = true),
+            TrailerLeave(free = false, mobile = true, spent = true), TrailerLeave(rests = false), TrailerLeave(still = true), TrailerLeave(spoken = true),
         ).forEach { assertFalse("$it", it.given) }
         assertTrue(TrailerLeave(free = false, mobile = true).given)
+        assertTrue(TrailerLeave(spent = true).given)
     }
 
     @Test fun aTrailerThatStandsStillIsWaitedForOnlySoLong() {

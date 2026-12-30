@@ -17,6 +17,8 @@ data class TrailerLeave(
     val online: Boolean = true,
     /** Mobile data may be used for it. */
     val mobile: Boolean = false,
+    /** The month's limit for it is reached. */
+    val spent: Boolean = false,
     /** Its picture is on screen, in front and left alone. */
     val rests: Boolean = true,
     /** Animations are off. */
@@ -32,7 +34,7 @@ data class TrailerLeave(
     val child: Boolean = false,
 ) {
     val given: Boolean
-        get() = mode != TrailerMode.Off && rests && !still && !spoken && !saving && !calling && !film && !child && (free || online && mobile)
+        get() = mode != TrailerMode.Off && rests && !still && !spoken && !saving && !calling && !film && !child && (free || online && mobile && !spent)
 }
 
 /** How long a trailer that was asked for may stand still: until its first picture, and once it has begun. */
