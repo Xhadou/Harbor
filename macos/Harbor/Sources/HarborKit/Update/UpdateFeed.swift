@@ -1,36 +1,27 @@
 import Foundation
 
-/// Harbor for the Mac comes as two apps in one place: this one, and the web view in a Tauri shell. `Info.plist` says
-/// which as `HarborEdition`.
-public enum HarborEdition: String, Sendable {
-    case swift, react
-
-    /// Its feed beside its archive, in every release that has it.
-    public var feed: String {
-        switch self { case .swift: "latest-swift.json"; case .react: "latest.json" }
-    }
-}
-
 /// Where this build's updates come from and whose signature they need.
 public struct UpdateSource: Sendable {
     public var feed: URL
-    /// The React edition's feed, signed with the same key.
-    public var other: URL?
     public var key: String
     /// Every release there is, as GitHub lists them; each has its own feed beside its archive.
     public var list: URL?
     public var downloads: URL?
 
-    /// The released app's; the key is the React edition's too (tauri.macos.conf.json).
+    /// The feed's name beside the archive in every release. `latest.json` was the React app's, which ended with 1.1.4;
+    /// it goes on saying the same, and brings those who still have that one here.
+    static let feedName = "latest-swift.json"
+
+    /// The released app's.
     public static let released = UpdateSource(
-        feed: latest.appending(path: HarborEdition.swift.feed), other: latest.appending(path: HarborEdition.react.feed),
+        feed: latest.appending(path: feedName),
         key: "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhGQjkzOTBBMjYxNUQ2OTUKUldTVjFoVW1Dam01ajJHVWZsMEVTdEQwbDZRY25MTzBtYXFnM056MHhCZi9KdVFXd3FOVS8vQkkK",
         list: URL(string: "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=100")!, downloads: URL(string: "https://github.com/Xhadou/Harbor/releases/download")!)
 
     private static let latest = URL(string: "https://github.com/Xhadou/Harbor/releases/latest/download")!
 
-    public init(feed: URL, other: URL? = nil, key: String, list: URL? = nil, downloads: URL? = nil) {
-        self.feed = feed; self.other = other; self.key = key; self.list = list; self.downloads = downloads
+    public init(feed: URL, key: String, list: URL? = nil, downloads: URL? = nil) {
+        self.feed = feed; self.key = key; self.list = list; self.downloads = downloads
     }
 
     /// Nil for a build that is not the released one: an update would put the release in its place.
@@ -38,7 +29,7 @@ public struct UpdateSource: Sendable {
     public init?(bundleId: String?, info: [String: Any]) {
         func url(_ k: String) -> URL? { (info[k] as? String).flatMap(URL.init(string:)) }
         if let feed = url("HarborUpdateFeed"), let key = info["HarborUpdateKey"] as? String {
-            self.init(feed: feed, other: url("HarborUpdateOther"), key: key, list: url("HarborUpdateList"), downloads: url("HarborUpdateDownloads"))
+            self.init(feed: feed, key: key, list: url("HarborUpdateList"), downloads: url("HarborUpdateDownloads"))
         } else if bundleId == "app.harbor.mac" {
             self = .released
         } else { return nil }
@@ -82,8 +73,8 @@ public struct UpdateRelease: Hashable, Sendable {
     }
 }
 
-/// A release in GitHub's list that holds this edition. The TV app's and the iPhone's are in it too, and those from before
-/// there were two editions.
+/// A release in GitHub's list that holds this app. The TV app's and the iPhone's are in it too, and those that held only the
+/// React app.
 public struct UpdateListed: Hashable, Sendable, Identifiable {
     public var version: String
     public var tag: String
@@ -95,7 +86,7 @@ public struct UpdateListed: Hashable, Sendable, Identifiable {
 
     public init?(_ j: JSON) {
         guard let o = j.object, o["draft"]?.bool != true, let tag = o["tag_name"]?.string, let m = tag.wholeMatch(of: /v?(\d+\.\d+\.\d+)(?:-(beta|stable))?/.ignoresCase()),
-              o["assets"]?.array?.contains(where: { $0["name"]?.string == HarborEdition.swift.feed }) == true else { return nil }
+              o["assets"]?.array?.contains(where: { $0["name"]?.string == UpdateSource.feedName }) == true else { return nil }
         self.tag = tag
         version = String(m.1)
         beta = o["prerelease"]?.bool == true || m.2?.lowercased() == "beta"
@@ -140,8 +131,6 @@ public enum UpdateFailure: Error, Equatable, Sendable {
     /// It needs a newer macOS than this Mac has.
     case system(String)
     case install(String)
-    /// The other edition is still at this version, older than the one that runs.
-    case older(String)
 }
 
 /// Asks the feed.
@@ -160,14 +149,6 @@ public struct UpdateFeed: Sendable {
         }
         let release = try await read(source.feed)
         guard let theirs = UpdateVersion(release.version), mine < theirs else { return nil }
-        return release
-    }
-
-    /// The React edition's newest release. One older than `current` is refused.
-    public func other(than current: String) async throws -> UpdateRelease {
-        guard let feed = source.other, let mine = UpdateVersion(current) else { throw UpdateFailure.offline }
-        let release = try await read(feed)
-        guard let theirs = UpdateVersion(release.version), mine <= theirs else { throw UpdateFailure.older(release.version) }
         return release
     }
 
@@ -196,7 +177,7 @@ public struct UpdateFeed: Sendable {
     public func release(_ l: UpdateListed) async throws -> UpdateRelease {
         guard let downloads = source.downloads else { throw UpdateFailure.offline }
         do {
-            let r = try await read(downloads.appending(path: l.tag).appending(path: HarborEdition.swift.feed))
+            let r = try await read(downloads.appending(path: l.tag).appending(path: UpdateSource.feedName))
             guard r.version == l.version else { throw UpdateFailure.notGenuine }
             return r
         } catch UpdateFailure.offline { return UpdateRelease(version: l.version, notes: l.notes, archive: nil) }

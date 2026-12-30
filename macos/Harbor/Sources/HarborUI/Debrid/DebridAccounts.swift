@@ -25,7 +25,11 @@ final class DebridCenter {
     func turn() {
         (desk, keys) = (DebridDesk(), [:])
         (troubles, queued, failures) = ([], [], 0)
-        Task { _ = await current() }
+        // Nobody waits for this one, so the app stays until it is through.
+        Task { [app] in
+            _ = await current()
+            withExtendedLifetime(app) {}
+        }
     }
 
     func current() async -> DebridDesk {

@@ -116,25 +116,8 @@ private enum Signed {
         #expect(UpdateSource(bundleId: "x", info: ["HarborUpdateFeed": "http://127.0.0.1/a", "HarborUpdateKey": "k"])?.key == "k")
     }
 
-    @Test func eachEditionHasItsFeed() {
+    @Test func theReleasedAppKeepsItsFeed() {
         #expect(UpdateSource.released.feed.absoluteString == "https://github.com/Xhadou/Harbor/releases/latest/download/latest-swift.json")
-        #expect(UpdateSource.released.other?.absoluteString == "https://github.com/Xhadou/Harbor/releases/latest/download/latest.json")
-        let own = ["HarborUpdateFeed": "http://127.0.0.1/a", "HarborUpdateKey": "k"]
-        #expect(UpdateSource(bundleId: "x", info: own)?.other == nil)
-        #expect(UpdateSource(bundleId: "x", info: own.merging(["HarborUpdateOther": "http://127.0.0.1/b"]) { $1 })?.other?.path == "/b")
-    }
-
-    @Test func theOtherEditionIsTheSameOrNewerNeverOlder() async throws {
-        let source = UpdateSource(feed: URL(string: "https://feed/latest-swift.json")!, other: URL(string: "https://feed/latest.json"), key: "")
-        func answer(_ version: String, over mine: String, _ source: UpdateSource, status: Int = 200) async throws -> String {
-            let http = StubHTTP { r in HTTPResponse(r.url.hasSuffix("/latest.json") ? status : 500, #"{"version":"\#(version)"}"#) }
-            return try await UpdateFeed(source, http: http).other(than: mine).version
-        }
-        #expect(try await answer("1.1.0", over: "1.1.0", source) == "1.1.0")
-        #expect(try await answer("1.1.1", over: "1.1.0", source) == "1.1.1")
-        await #expect(throws: UpdateFailure.older("1.0.55")) { _ = try await answer("1.0.55", over: "1.1.0", source) }
-        await #expect(throws: UpdateFailure.offline) { _ = try await answer("1.1.0", over: "1.1.0", source, status: 404) }
-        await #expect(throws: UpdateFailure.offline) { _ = try await answer("1.1.0", over: "1.1.0", UpdateSource(feed: source.feed, key: "")) }
     }
 
     @Test func theListHoldsOnlyReleasesOfThisEdition() async throws {
@@ -236,26 +219,6 @@ private struct Answer: HTTPClient {
         }
         await #expect(throws: UpdateFailure.notGenuine) { _ = try await bench.installer().prepare(bench.archive(version: "1.0.40"), version: "1.0.40") }
         #expect(version(bench.app) == "1.0.53")
-    }
-
-    @Test func changesToTheReactEditionOfTheSameVersionOrANewerOne() async throws {
-        let bench = Bench()
-        try bench.bundle(bench.app, version: "1.1.0")
-        let installer = bench.installer("1.1.0")
-        for version in ["1.1.0", "1.1.1"] {
-            let ready = try await installer.prepare(bench.archive(version: version, edition: "react"), version: version, for: .edition)
-            try FileManager.default.removeItem(at: ready.folder)
-        }
-        for (version, edition) in [("1.0.55", "react"), ("1.1.0", "swift"), ("1.1.1", nil)] {
-            await #expect(throws: UpdateFailure.notGenuine) { _ = try await installer.prepare(bench.archive(version: version, edition: edition), version: version, for: .edition) }
-        }
-        // Done twice, everything is where it was.
-        let ready = try await installer.prepare(bench.archive(version: "1.1.1", edition: "react"), version: "1.1.1", for: .edition)
-        try installer.install(ready)
-        #expect(version(bench.app) == "1.1.1")
-        try installer.install(ready)
-        #expect(version(bench.app) == "1.1.0")
-        try FileManager.default.removeItem(at: ready.folder)
     }
 
     @Test func goesBackOnlyToAnEarlierOneOfThisEdition() async throws {

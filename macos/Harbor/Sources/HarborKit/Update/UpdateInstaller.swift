@@ -12,13 +12,12 @@ public struct UpdateInstaller: Sendable {
 
     public init(app: URL, current: String, bundleId: String) { self.app = app; self.current = current; self.bundleId = bundleId }
 
-    /// What the archive is wanted for: the next version, an earlier one somebody chose, or the React edition.
+    /// What the archive is wanted for: the next version, or an earlier one somebody chose.
     public enum Aim: Sendable {
-        case update, back, edition
+        case update, back
 
-        var edition: HarborEdition { self == .edition ? .react : .swift }
         func takes(_ new: UpdateVersion, over mine: UpdateVersion) -> Bool {
-            switch self { case .update: mine < new; case .back: new < mine; case .edition: mine <= new }
+            switch self { case .update: mine < new; case .back: new < mine }
         }
     }
 
@@ -80,7 +79,7 @@ public struct UpdateInstaller: Sendable {
     private func check(_ bundle: URL, version: String, _ aim: Aim) throws {
         let plist = try? Data(contentsOf: bundle.appending(path: "Contents/Info.plist"))
         guard let info = plist.flatMap({ try? PropertyListSerialization.propertyList(from: $0, format: nil) }) as? [String: Any],
-              info["CFBundleIdentifier"] as? String == bundleId, info["HarborEdition"] as? String == aim.edition.rawValue,
+              info["CFBundleIdentifier"] as? String == bundleId, info["HarborEdition"] as? String == "swift",
               let theirs = info["CFBundleShortVersionString"] as? String, theirs == version,
               let new = UpdateVersion(theirs), let mine = UpdateVersion(current), aim.takes(new, over: mine) else { throw UpdateFailure.notGenuine }
         if let needs = info["LSMinimumSystemVersion"] as? String {

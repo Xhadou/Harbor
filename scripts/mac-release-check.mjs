@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Whether a folder holds a whole Mac release, both editions, ready to be uploaded.
+// Whether a folder holds a whole Mac release, ready to be uploaded.
 //
 //   node scripts/mac-release-check.mjs FOLDER
 //
@@ -26,29 +26,24 @@ const APP = "Harbor.app";
 const BUNDLE_ID = "app.harbor.mac";
 const DOWNLOADS = "https://github.com/Xhadou/Harbor/releases/download";
 
-// Names only a build with development switches has in its program: check-package.py's for Swift,
-// and one that src-tauri/src/secret_vault.rs reads in debug builds only.
-const DEVELOPMENT = {
-  swift: ["HARBOR_DEVELOPMENT_BUILD", "HARBOR_DEV_DRIVE"],
-  react: ["HARBOR_SECRETS"],
-};
+// Names only a build with development switches has in its program, as in check-package.py.
+const DEVELOPMENT = ["HARBOR_DEVELOPMENT_BUILD", "HARBOR_DEV_DRIVE"];
 
-/** What each edition's files are called on the release `version` (as mac-edition.sh has them). */
+/** What the files on the release `version` are called (as mac-edition.sh has them). */
 export function releaseFiles(version) {
   return {
-    swift: {
-      image: "Harbor.dmg",
-      archive: "Harbor.app.tar.gz",
-      feed: "latest-swift.json",
-      source: "Harbor-source.tar",
-    },
-    react: {
-      image: `harbor-react-v${version}-macos-arm64.dmg`,
-      archive: `harbor-react-v${version}-macos-arm64.app.tar.gz`,
-      feed: "latest.json",
-      source: `harbor-react-v${version}-macos-source.tar`,
-    },
+    image: "Harbor.dmg",
+    archive: `harbor-v${version}-macos-arm64.app.tar.gz`,
+    // This app's, and the one the React app reads, which it takes this app from.
+    feeds: ["latest-swift.json", "latest.json"],
+    source: "Harbor-source.tar",
   };
+}
+
+/** Every file of it. */
+export function releaseNames(version) {
+  const { image, archive, feeds, source } = releaseFiles(version);
+  return [image, archive, `${archive}.sig`, ...feeds, source];
 }
 
 const lines = (text) => Buffer.from(text.trim(), "base64").toString("utf8").split(/\r?\n/);
@@ -90,7 +85,7 @@ function signer(target) {
   return /^TeamIdentifier=(?!not set)(.+)$/m.exec(told)?.[1] ?? fail(`${target} is signed ad hoc`);
 }
 
-function checkApp(app, edition, version, source) {
+function checkApp(app, version, source) {
   const plist = path.join(app, "Contents/Info.plist");
   const info = JSON.parse(
     execFileSync("plutil", ["-convert", "json", "-o", "-", plist], { encoding: "utf8" }),
@@ -99,46 +94,48 @@ function checkApp(app, edition, version, source) {
     CFBundleIdentifier: BUNDLE_ID,
     CFBundleShortVersionString: version,
     CFBundleName: path.basename(APP, ".app"),
-    HarborEdition: edition,
+    HarborEdition: "swift",
   };
   for (const [key, value] of Object.entries(want))
-    if (info[key] !== value) fail(`the ${edition} app's ${key} is ${info[key]}, not ${value}`);
+    if (info[key] !== value) fail(`the app's ${key} is ${info[key]}, not ${value}`);
   const test = Object.keys(info).find((key) => key.startsWith("HarborUpdate"));
-  if (test) fail(`the ${edition} app follows a test feed (${test})`);
+  if (test) fail(`the app follows a test feed (${test})`);
 
   const programs = path.join(app, "Contents/MacOS");
   for (const name of readdirSync(programs)) {
     const program = readFileSync(path.join(programs, name));
-    const found = DEVELOPMENT[edition].find((word) => program.includes(word));
-    if (found) fail(`${name} in the ${edition} app reads development switches (${found})`);
+    const found = DEVELOPMENT.find((word) => program.includes(word));
+    if (found) fail(`${name} reads development switches (${found})`);
   }
   const notices = path.join(app, "Contents/Resources/licenses/THIRD-PARTY-NOTICES.txt");
   if (!existsSync(notices) || !readFileSync(notices, "utf8").includes(source))
-    fail(`the ${edition} app's notices don't name ${source}`);
+    fail(`the app's notices don't name ${source}`);
   return signer(app);
 }
 
-async function checkEdition(folder, work, edition, files, version, publicKey) {
+async function checkFiles(folder, work, files, version, publicKey) {
   const at = (name) => path.join(folder, name);
 
-  const feed = JSON.parse(readFileSync(at(files.feed), "utf8"));
-  if (feed.version !== version) fail(`${files.feed} is for ${feed.version}, not ${version}`);
   const signature = readFileSync(at(`${files.archive}.sig`), "utf8").trim();
-  for (const platform of ["darwin-aarch64-app", "darwin-aarch64"]) {
-    const entry = feed.platforms?.[platform];
-    if (entry?.url !== `${DOWNLOADS}/v${version}/${files.archive}`)
-      fail(`${files.feed} points to ${entry?.url}`);
-    if (entry.signature !== signature) fail(`${files.feed} has another signature than the archive`);
+  for (const name of files.feeds) {
+    const feed = JSON.parse(readFileSync(at(name), "utf8"));
+    if (feed.version !== version) fail(`${name} is for ${feed.version}, not ${version}`);
+    for (const platform of ["darwin-aarch64-app", "darwin-aarch64"]) {
+      const entry = feed.platforms?.[platform];
+      if (entry?.url !== `${DOWNLOADS}/v${version}/${files.archive}`)
+        fail(`${name} points to ${entry?.url}`);
+      if (entry.signature !== signature) fail(`${name} has another signature than the archive`);
+    }
   }
   if (!(await signatureIsGood(at(files.archive), signature, publicKey)))
     fail(`${files.archive} is not signed with the key the apps trust`);
 
-  const unpacked = path.join(work, `${edition}-archive`);
-  const mounted = path.join(work, `${edition}-image`);
+  const unpacked = path.join(work, "archive");
+  const mounted = path.join(work, "image");
   mkdirSync(unpacked);
   mkdirSync(mounted);
   execFileSync("tar", ["-xzf", at(files.archive), "-C", unpacked]);
-  const team = checkApp(path.join(unpacked, APP), edition, version, files.source);
+  const team = checkApp(path.join(unpacked, APP), version, files.source);
 
   if (signer(at(files.image)) !== team) fail(`${files.image} is signed by someone else`);
   const quiet = ["-readonly", "-nobrowse", "-noautoopen", "-quiet", "-mountpoint", mounted];
@@ -159,24 +156,16 @@ async function checkEdition(folder, work, edition, files, version, publicKey) {
     encoding: "utf8",
     maxBuffer: 1 << 26,
   }).split("\n");
-  const parts = ["README.txt", "rust/"];
-  parts.push(edition === "swift" ? `harbor/harbor-${version}.tar.gz` : "javascript/");
-  for (const part of parts)
+  for (const part of ["README.txt", "rust/", `harbor/harbor-${version}.tar.gz`])
     if (!inside.some((name) => name.startsWith(`${top}/${part}`)))
       fail(`${files.source} has no ${part}`);
-  return team;
 }
 
 export async function checkRelease(folder) {
   const read = (file) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
   const { version } = read("package.json");
   const publicKey = read("src-tauri/tauri.macos.conf.json").plugins.updater.pubkey;
-  const editions = releaseFiles(version);
-
-  const wanted = Object.values(editions).flatMap((files) => [
-    ...Object.values(files),
-    `${files.archive}.sig`,
-  ]);
+  const wanted = releaseNames(version);
   const there = readdirSync(folder).filter((name) => name !== ".DS_Store");
   const missing = wanted.filter((name) => !there.includes(name));
   const extra = there.filter((name) => !wanted.includes(name));
@@ -185,12 +174,8 @@ export async function checkRelease(folder) {
 
   const work = mkdtempSync(path.join(tmpdir(), "mac-release-"));
   try {
-    const teams = [];
-    for (const [edition, files] of Object.entries(editions)) {
-      teams.push(await checkEdition(folder, work, edition, files, version, publicKey));
-      console.log(`[release] ${edition} ${version}: files, signatures and feed are in order`);
-    }
-    if (teams[0] !== teams[1]) fail("the two editions are signed by different teams");
+    await checkFiles(folder, work, releaseFiles(version), version, publicKey);
+    console.log(`[release] ${version}: files, signatures and feeds are in order`);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

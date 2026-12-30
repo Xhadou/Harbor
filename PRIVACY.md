@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Effective 30 December 2026. This covers **Harbor** for the Mac (the Swift and the React edition), the
+Effective 30 December 2026. This covers **Harbor** for the Mac, the
 iPhone, Android phones, Windows and Android TV, the apps published at <https://github.com/Xhadou/Harbor>.
 
 ## The short version
@@ -121,10 +121,10 @@ people in the swarm can see your internet address. The TV, iPhone and Android ph
 
 **Trailers.** Trailers are played from YouTube, which can see your internet address.
 
-**Games.** The Play page of a kids profile in the Mac's React edition and on Windows shows small games made by people on Scratch.
+**Games.** The Play page of a kids profile on Windows shows small games made by people on Scratch.
 Opening the page loads their pictures from Scratch, and a game runs inside Scratch's own player. Scratch
 (scratch.mit.edu) can see your internet address and that the page or a game was opened. Harbor sends
-it nothing about the child or the profile. The Mac's Swift edition, the iPhone, Android phones and the TV have no games.
+it nothing about the child or the profile. The other apps have no games.
 
 **Updates.** The apps ask GitHub whether a newer release exists, so GitHub sees your internet
 address.
@@ -157,8 +157,8 @@ services you connect are meant for adults.
   profile page, status, activity and friends, collections sent or received that are still waiting,
   and reports about it. A report you sent about someone else is kept without your name until it is
   deleted as described above. The account's profiles are also removed from the device you delete it on;
-  videos you downloaded stay in their folder. If you have used both Mac editions on that Mac, the one you
-  didn't delete it in removes its copy the next time you open it. Your other devices are signed out.
+  videos you downloaded stay in their folder. If the earlier React app is
+  still on that Mac, it removes its copy the next time you open it. Your other devices are signed out.
   Cloudflare, which hosts the database, keeps its recent history for up to 30 days so it can be
   restored after a fault; what you deleted is gone from there too once that time is over.
   We also keep backup copies of the account database, without the list of signed-in devices, on an
