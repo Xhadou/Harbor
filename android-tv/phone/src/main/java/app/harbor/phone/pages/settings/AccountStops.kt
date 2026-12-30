@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshotFlow
 import app.harbor.core.base.tr
 import app.harbor.phone.base.PhoneParts
-import app.harbor.phone.base.SettingsDoor
+import app.harbor.phone.base.hasSettings
 import app.harbor.phone.look.Line
 import app.harbor.phone.look.Lines
 import app.harbor.phone.look.Says
@@ -40,7 +40,7 @@ class AccountWay(val back: () -> Unit, val go: (AccountStop) -> Unit, val top: (
 /** One of these pages. Nothing of any is drawn for a child, wherever the way to it came from. */
 @Composable
 fun AccountStopPage(parts: PhoneParts, stop: AccountStop, way: AccountWay) {
-    if (SettingsDoor.of(parts.app.active, held = false) == SettingsDoor.Shut) return
+    if (!parts.app.active.hasSettings) return
     when (stop) {
         AccountStop.Harbor -> HarborPage(parts, way.back)
         AccountStop.Stremio -> StremioPage(parts, way.back)

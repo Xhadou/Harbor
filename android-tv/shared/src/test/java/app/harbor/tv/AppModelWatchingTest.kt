@@ -109,6 +109,25 @@ class AppModelWatchingTest {
         assertEquals(listOf("tt1"), model.continueWatching.map { it._id })
     }
 
+    // ---- the way into Settings
+
+    @Test fun lockedTabsHoldSettingsTillThePinIsTyped() {
+        open(stremio = false)
+        val locks = roster[0].copy(lockedTabs = setOf("discover"))
+        model.active = locks
+        assertEquals("a lock without a PIN holds nothing", false, model.settingsLocked)
+        model.pins.set("m", "1234")
+        assertTrue(model.settingsLocked)
+        model.unlockSettings()
+        assertEquals(false, model.settingsLocked)
+        // Typed for one profile, it opens no other's.
+        model.pins.set("s", "4321")
+        model.active = roster[1].copy(lockedTabs = setOf("discover"))
+        assertTrue(model.settingsLocked)
+        model.active = roster[0]
+        assertEquals("a PIN without locked tabs", false, model.settingsLocked)
+    }
+
     // ---- the place to the second
 
     private fun elsewhere(id: String, video: String, type: String, at: Long) =

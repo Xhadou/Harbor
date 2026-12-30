@@ -167,7 +167,7 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
     }
 
     AskSheet(ask) { ask = null }
-    if (unlocks) OverPage({ unlocks = false }) { KeyStep(app, skips = false, leave = { unlocks = false }) { unlocks = false } }
+    if (unlocks) OverPage({ unlocks = false }, secret = true) { KeyStep(app, skips = false, leave = { unlocks = false }) { unlocks = false } }
 }
 
 /** A new recovery key over the app, till it is said to be saved. */

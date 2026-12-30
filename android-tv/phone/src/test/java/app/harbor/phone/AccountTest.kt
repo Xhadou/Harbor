@@ -24,7 +24,11 @@ import app.harbor.phone.pages.settings.maskedAddress
 import app.harbor.phone.pages.settings.recoloured
 import app.harbor.phone.pages.settings.small
 import app.harbor.phone.pages.settings.stillThere
+import app.harbor.phone.pages.start.Holders
 import app.harbor.phone.pages.start.ProfileForm
+import app.harbor.phone.pages.start.SECRET
+import app.harbor.phone.pages.start.SECRET_MS
+import app.harbor.phone.pages.start.secretIsOver
 import app.harbor.tv.PROFILE_COLOURS
 import app.harbor.tv.ProfileActions
 import app.harbor.tv.TvProfile
@@ -242,6 +246,21 @@ class AccountTest {
         keys.make(null) { who = "ben"; "KEY" }
         assertNull(keys.fresh)
         app.cancel()
+    }
+
+    @Test fun `a copied key is taken back once its time is over, and nothing else is`() {
+        assertFalse(secretIsOver(SECRET, 1_000, 1_000 + SECRET_MS - 1))
+        assertTrue(secretIsOver(SECRET, 1_000, 1_000 + SECRET_MS))
+        // Back in front hours later, or with the clock set back.
+        assertTrue(secretIsOver(SECRET, 1_000, 90_000_000)); assertTrue(secretIsOver(SECRET, 90_000_000, 1_000))
+        assertFalse(secretIsOver("a note", 1_000, 90_000_000)); assertFalse(secretIsOver(null, 1_000, 90_000_000))
+    }
+
+    @Test fun `a page stays hidden while the one before it fades out`() {
+        val hiding = Holders<String>()
+        assertTrue(hiding.take("window")); assertFalse(hiding.take("window"))
+        assertFalse(hiding.drop("window")); assertTrue(hiding.drop("window"))
+        assertFalse(hiding.drop("window")); assertTrue(hiding.take("window"))
     }
 
     @Test fun `an address is shown so its owner knows it`() {

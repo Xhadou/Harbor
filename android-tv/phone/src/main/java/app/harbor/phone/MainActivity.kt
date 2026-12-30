@@ -21,6 +21,7 @@ import app.harbor.phone.base.PhoneParts
 import app.harbor.phone.base.Standins
 import app.harbor.phone.base.Way
 import app.harbor.phone.pages.PhoneRoot
+import app.harbor.phone.pages.start.takeSecretBack
 import app.harbor.tv.AppModel
 import app.harbor.tv.Device
 import app.harbor.tv.Screen
@@ -62,6 +63,11 @@ class MainActivity : HarborActivity() {
         super.onResume()
         model.onForeground()
         model.backFromInstallPage()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) takeSecretBack(this)
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {

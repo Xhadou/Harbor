@@ -5,7 +5,7 @@ import app.harbor.phone.base.DoorPins
 import app.harbor.phone.base.FingerDoor
 import app.harbor.phone.base.FingerKeys
 import app.harbor.phone.base.FingerLock
-import app.harbor.phone.base.SettingsDoor
+import app.harbor.phone.base.hasSettings
 import app.harbor.tv.Capability
 import app.harbor.tv.Permissions
 import app.harbor.tv.PinGuard
@@ -171,9 +171,7 @@ class FingerDoorTest {
     }
 
     @Test fun `a child can't reach Settings`() {
-        assertEquals(SettingsDoor.Shut, SettingsDoor.of(kim, false)); assertEquals(SettingsDoor.Shut, SettingsDoor.of(kim, true))
-        assertEquals(SettingsDoor.Shut, SettingsDoor.of(null, false))
-        assertEquals(SettingsDoor.Pin, SettingsDoor.of(ann, true)); assertEquals(SettingsDoor.Open, SettingsDoor.of(ann, false))
+        assertFalse(kim.hasSettings); assertFalse(null.hasSettings); assertTrue(ann.hasSettings)
         val all = SecondaryPrivileges.from(null)
         for (c in Capability.entries) assertFalse(c.name, Permissions.allows(kim, all, c))
         for (t in SettingsTopic.entries) assertFalse(t.name, Permissions.topicShown(kim, all, t))
