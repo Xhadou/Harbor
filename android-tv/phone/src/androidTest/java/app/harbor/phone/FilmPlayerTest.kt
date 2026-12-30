@@ -1,7 +1,10 @@
 package app.harbor.phone
 
-import android.graphics.SurfaceTexture
+import android.graphics.ImageFormat
+import android.media.ImageReader
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.Surface
 import androidx.annotation.OptIn
@@ -24,6 +27,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+
+/** Takes a film's pictures and drops them, as the screen would show them. */
+internal class Nowhere {
+    private val reader = ImageReader.newInstance(320, 180, ImageFormat.PRIVATE, 3).apply { setOnImageAvailableListener({ it.acquireLatestImage()?.close() }, Handler(Looper.getMainLooper())) }
+    val surface: Surface get() = reader.surface
+    fun close() = reader.close()
+}
 
 /*
  * What films come with, through the phone's own player: the sound formats many phones have no
@@ -69,7 +79,7 @@ class FilmPlayerTest {
         instrumentation.context.assets.open(clip).use { from -> file.outputStream().use { from.copyTo(it) } }
         val run = Run()
         lateinit var player: FilmPlayer
-        val surface = Surface(SurfaceTexture(false))
+        val nowhere = Nowhere()
         instrumentation.runOnMainSync {
             player = FilmPlayer(app)
             player.exo.addAnalyticsListener(object : AnalyticsListener {
@@ -87,14 +97,14 @@ class FilmPlayerTest {
                 override fun onCues(cueGroup: CueGroup) { run.cues += cueGroup.cues }
             })
             // Without anywhere to draw, a film with a picture never comes to its end.
-            player.exo.setVideoSurface(surface)
+            player.exo.setVideoSurface(nowhere.surface)
             player.exo.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
             player.exo.prepare()
             player.exo.play()
         }
         val until = SystemClock.elapsedRealtime() + 60_000
         while (!run.ended && run.failure == null && SystemClock.elapsedRealtime() < until) SystemClock.sleep(50)
-        instrumentation.runOnMainSync { player.release() }
+        instrumentation.runOnMainSync { player.release(); nowhere.close() }
         return run
     }
 }

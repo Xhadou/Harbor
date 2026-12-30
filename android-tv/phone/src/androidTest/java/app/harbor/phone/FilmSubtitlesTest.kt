@@ -1,9 +1,7 @@
 package app.harbor.phone
 
-import android.graphics.SurfaceTexture
 import android.net.Uri
 import android.os.SystemClock
-import android.view.Surface
 import androidx.annotation.OptIn
 import androidx.media3.common.text.Cue
 import androidx.media3.common.util.UnstableApi
@@ -40,6 +38,7 @@ import org.junit.runner.RunWith
 class FilmSubtitlesTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private lateinit var film: FilmModel
+    private val nowhere = Nowhere()
 
     private inner class Host(private val url: String) : FilmHost {
         var set = JsonObject(emptyMap())
@@ -64,7 +63,7 @@ class FilmSubtitlesTest {
     }
     private fun said() = film.cues.mapNotNull { it.text?.toString() }
 
-    @After fun close() = main { film.close() }
+    @After fun close() = main { film.close() }.also { SystemClock.sleep(600); nowhere.close() }
 
     @Test fun itsDelayAndLookCountAtOnceAndItEndsWithItsFilm() {
         val app = instrumentation.targetContext
@@ -74,7 +73,7 @@ class FilmSubtitlesTest {
         main {
             val source = FilmSource("one", "One")
             film = FilmModel(app, PlaybackRequest(Meta("try", "series", "A show", videos = videos), "try", "try:1:1", source, startMs = 0), Host(Uri.fromFile(file).toString()))
-            film.player.exo.setVideoSurface(Surface(SurfaceTexture(false)))
+            film.player.exo.setVideoSurface(nowhere.surface)
             film.start(); film.rest()
         }
         until("the first picture") { film.cameUp }
