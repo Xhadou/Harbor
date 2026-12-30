@@ -2,7 +2,6 @@ package app.harbor.phone
 
 import app.harbor.phone.pages.start.Gate
 import app.harbor.phone.pages.start.KeyBlocks
-import app.harbor.phone.pages.start.Steps
 import app.harbor.tv.AppHost
 import app.harbor.tv.AppModel
 import app.harbor.tv.GateDesk.Ask
@@ -39,7 +38,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** The phone's sign-in page around the desk both apps share (GateDeskTest), and how one step gives way to the next. */
+/** The phone's sign-in page around the desk both apps share (GateDeskTest). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GateTest {
     private class Host : AppHost {
@@ -106,22 +105,5 @@ class GateTest {
         assertEquals(listOf(5, 5, 6), (5..7).map(map::transformedToOriginal))
         // Not a dash before there is a letter for the next block.
         assertEquals(listOf("", "HAXRB"), listOf("", "HAXRB").map { KeyBlocks(5).filter(AnnotatedString(it)).text.text })
-    }
-
-    @Test fun `a step leaves to the side it was read from, and turns round where it is`() {
-        val steps = Steps("name", 0)
-        assertFalse(steps.moved)
-        steps.turn("password", 1)
-        fun at() = steps.up.associate { it.page to it.at }
-        assertEquals(mapOf<Any, Float>("name" to -1f, "password" to 0f), at()); assertEquals(1f, steps.up.last().from); assertTrue(steps.moved)
-        // Back before it was through: the same one comes back, no second one.
-        steps.turn("name", 0)
-        assertEquals(mapOf<Any, Float>("name" to 0f, "password" to 1f), at())
-        steps.turn("name", 0)
-        steps.settle()
-        assertEquals(mapOf<Any, Float>("name" to 0f), at())
-        // A way back to one that is long gone comes from the other side.
-        steps.turn("key", 3); steps.settle(); steps.turn("password", 1)
-        assertEquals(-1f, steps.up.last().from); assertEquals(1f, at()["key"])
     }
 }

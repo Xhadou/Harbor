@@ -1,11 +1,12 @@
 package app.harbor.tv
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,12 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
@@ -70,15 +66,12 @@ fun VaultStrip(model: AppModel, modifier: Modifier = Modifier) {
  * Getting the account's vault key, as a new Mac does (vault-key-panel.tsx): this TV shows a
  * code that the user types on a device that has the key, or takes the recovery key.
  */
-@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun UnlockScreen(model: AppModel) {
     var recovery by remember { mutableStateOf(false) }
     var code by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var typed by remember { mutableStateOf("") }
-    val first = remember { FocusRequester() }
-    LaunchedEffect(recovery) { runCatching { first.requestFocus() } }
 
     // Ask, then look for the answer every few seconds; a code about to run out is replaced.
     LaunchedEffect(recovery) {
@@ -105,37 +98,39 @@ fun UnlockScreen(model: AppModel) {
     // Leaving withdraws the request, so no device can answer it later.
     DisposableEffect(Unit) { onDispose { model.cancelVaultLink() } }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 96.dp), verticalArrangement = Arrangement.Center) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Unlock this TV", style = H.title.copy(fontSize = 48.sp_()))
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    if (recovery) "Type the recovery key Harbor showed you when you set up your sign-ins. Spaces and dashes don't matter."
-                    else "On a computer that has your sign-ins, open Settings › Harbor account › Add a device and type this code.",
-                    style = H.body,
-                )
-            }
-            Column(Modifier.weight(1f).padding(start = 48.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                if (recovery) {
-                    Field("Recovery key", typed, false, ImeAction.Done, Modifier.focusRequester(first)) { typed = it; message = null }
-                    FocusButton("Confirm", Modifier.fillMaxWidth()) {
-                        if (model.vault.unlockWithRecovery(typed)) { model.vaultUnlocked(); model.back() }
-                        else message = "That recovery key didn't work."
-                    }
-                    FocusButton("Use a code instead", Modifier.fillMaxWidth()) { recovery = false; message = null }
-                } else {
-                    Text(
-                        code?.let(VaultCrypto::formatCode) ?: "…",
-                        style = H.title.copy(fontSize = 40.sp_(), fontFamily = FontFamily.Monospace),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().background(H.surface, RoundedCornerShape(16.dp)).padding(vertical = 22.dp),
-                    )
-                    Text(if (code == null) "Asking Harbor for a code…" else "Waiting for your other device…", style = H.body)
-                    FocusButton("Use recovery key instead", Modifier.fillMaxWidth().focusRequester(first)) { model.cancelVaultLink(); recovery = true; message = null }
+    fun turn(toKey: Boolean) {
+        if (toKey) model.cancelVaultLink()
+        recovery = toKey
+        message = null
+    }
+    val up = model.screen == Screen.Unlock
+    BackHandler(up && recovery) { turn(false) }
+    StepFrame(model, kept(up, recovery), if (recovery) 1 else 0) { key ->
+        val here = up && key == recovery
+        val trouble = kept(here, message)
+        StepColumn {
+            if (key) {
+                StepHead("What's your recovery key?") { StepText("The one Harbor showed you when you set up your sign-ins.") }
+                StepField(typed, "Recovery key", here, typed.isNotEmpty(), Modifier.padding(top = 6.dp).stepPart(2), blocks = 4, last = true, go = {
+                    if (model.vault.unlockWithRecovery(typed)) { model.vaultUnlocked(); model.back() }
+                    else if (typed.isNotEmpty()) message = "That recovery key didn't work."
+                }) { if (here) { typed = GateDesk.letters(it); message = null } }
+                StepWord(null, trouble, Modifier.stepPart(3))
+                Row(Modifier.padding(top = 8.dp).asideWhileTyping().stepPart(4), Arrangement.spacedBy(6.dp)) {
+                    StepLink("Use a code instead") { if (here) turn(false) }
+                    StepLink("Cancel") { if (here) model.back() }
                 }
-                message?.let { Text(it, style = H.body.copy(color = Color(0xFFFF8A80))) }
-                FocusButton("Cancel", Modifier.fillMaxWidth()) { model.back() }
+            } else {
+                val shown = kept(here, code)
+                StepHead("Approve from another device") { StepText("On a computer that has your sign-ins, open Settings › Harbor account › Add a device and type this code:") }
+                SoftSwap(shown, Modifier.padding(top = 26.dp).stepPart(2)) { c ->
+                    Box(Modifier.fillMaxWidth().height(44.dp), Alignment.Center) { if (c != null) StepCode(VaultCrypto.formatCode(c)) else Wheel(true, H.dim, 26.dp) }
+                }
+                StepWord(if (shown == null) "Asking Harbor for a code…" else "Waiting for your other device…", trouble, Modifier.stepPart(3))
+                Row(Modifier.padding(top = 14.dp).stepPart(4), Arrangement.spacedBy(6.dp)) {
+                    StepLink("Use recovery key", Modifier.focusRequester(stepFocus(here))) { if (here) turn(true) }
+                    StepLink("Cancel") { if (here) model.back() }
+                }
             }
         }
     }
