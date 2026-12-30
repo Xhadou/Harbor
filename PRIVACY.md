@@ -110,9 +110,15 @@ does not store what passes through it and it does not carry video: each person s
 copy. The people in a room see the names and pictures you chose for it. You can use your own relay
 instead.
 
-**Catalogues, artwork and ratings.** To show titles, Harbor asks services such as Cinemeta, TMDB,
-OMDb, MDBList, TVDB and Kitsu about the titles you browse. If you enter your own key for one of
-them, it is sent to that service only.
+**Catalogues, artwork and ratings.** Harbor's own service answers most questions about films and
+shows: the lists on Home, what you search for, and the titles you open. It takes them from TMDB and
+TheTVDB. These requests carry no account. The service sees your internet address, as every server
+does, but does not write down what was asked. Harbor also asks services such as Cinemeta, Metahub,
+TMDB, OMDb, MDBList, TVDB and Kitsu about the titles you browse, and they see your internet address.
+If you enter your own key for one of them, it is sent to that service only.
+
+**Subtitles.** To find subtitles, Harbor asks OpenSubtitles, or Podnapisi and Gestdown when it
+doesn't answer, about the title you play. They see your internet address.
 
 **Add-ons and streaming sources you choose.** Add-ons are run by third parties. They see the
 titles you open and your internet address. Debrid or similar services you configure see what you
