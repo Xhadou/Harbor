@@ -179,6 +179,7 @@ pub async fn shader_download(
                     continue;
                 }
             };
+            crate::usage::meter(crate::usage::Kind::Other, &url).got(bytes.len());
             if bytes.is_empty() {
                 last_err = "empty response".into();
                 continue;

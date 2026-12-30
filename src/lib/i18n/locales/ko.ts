@@ -102,7 +102,9 @@ const ko: Record<string, string> = {
   ...ownGround,
   ...signIn,
   ...genreRails,
+  ...usage,
 };
 
 export default ko;
 import videoCast from "./ko/video-cast";
+import usage from "./ko/usage";

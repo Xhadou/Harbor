@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetch as tauriFetchImpl } from "@tauri-apps/plugin-http";
+import { fetch as tauriFetchImpl } from "@/lib/usage/plugin-fetch";
 import { relayOutdated } from "@/lib/together/relay-version";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;

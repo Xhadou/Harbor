@@ -5,6 +5,7 @@ import type { RelayMode } from "./settings/relay-section";
 import type { DebridKey } from "./settings/streaming-sources-panel";
 import { SettingsTools } from "./settings/nav";
 import { groupForSection, TOP_GROUPS } from "./settings/groups";
+import { openToKid } from "./settings/kid-pages";
 import { requestTracker } from "./settings/tracker-request";
 import { SubTabsProvider, type SubTabReg } from "./settings/sub-tabs";
 import { SettingsSidebar } from "./settings/settings-sidebar";
@@ -31,6 +32,7 @@ import { LicensesPanel } from "./settings/licenses-panel";
 import { IconsPanel } from "./settings/icons-panel";
 import { BackToTop } from "@/components/back-to-top";
 import { resetOmdbBudget } from "@/lib/providers/omdb";
+import { useActiveKid } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { lazyView as lazy } from "@/lib/lazy-view";
 import { useView } from "@/lib/view";
@@ -115,6 +117,9 @@ const BigPicturePanel = lazy(() =>
 const StoragePanel = lazy(() =>
   import("./settings/storage-panel").then((m) => ({ default: m.StoragePanel })),
 );
+const UsagePanel = lazy(() =>
+  import("./settings/usage-panel").then((m) => ({ default: m.UsagePanel })),
+);
 const TrackersPanel = lazy(() =>
   import("./settings/trackers-panel").then((m) => ({ default: m.TrackersPanel })),
 );
@@ -155,6 +160,7 @@ const SECTION_PRELOAD: Partial<Record<SectionId, () => Promise<unknown>>> = {
   tv: TvPanel.preload,
   bigPicture: BigPicturePanel.preload,
   storage: StoragePanel.preload,
+  usage: UsagePanel.preload,
   trackers: TrackersPanel.preload,
   updates: UpdatesPanel.preload,
   advanced: AdvancedPanel.preload,
@@ -341,6 +347,10 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
     label: "Storage",
     sub: "See what Harbor stores on this computer and clear caches when you want the space back.",
   },
+  usage: {
+    label: "Data usage",
+    sub: "Your home network and this device don't count.",
+  },
   trackers: {
     label: "Trackers",
     sub: "Services that record what you watch. Connect the ones you use and tune what each one sends.",
@@ -403,6 +413,7 @@ export function Settings({ visible = true }: { visible?: boolean }) {
     }
     return id;
   };
+  const kid = useActiveKid() !== null;
   const [landing, setLanding] = useState<string | null>(null);
   const [active, setActive] = useState<SectionId>(resolveSection(settingsSectionRequest.section));
   const [relayMode, setRelayMode] = useState<RelayMode>("panel");
@@ -549,6 +560,12 @@ export function Settings({ visible = true }: { visible?: boolean }) {
       if (subReg.value !== want) subReg.onChange(want);
     }
   }, [subReg]);
+
+  // A link from elsewhere, or a profile chosen while the page was open.
+  useLayoutEffect(() => {
+    if (kid && !openToKid(active)) handleNav("account");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleNav is recreated each render
+  }, [active, kid]);
 
   // macOS lists only some pages and tabs (mac-pages.ts). Whatever opens one it does not list
   // (an old link, a tracker id) lands on the nearest one it does, before anything is painted.
@@ -824,6 +841,7 @@ export function Settings({ visible = true }: { visible?: boolean }) {
                       {active === "bigPicture" && <BigPicturePanel />}
 
                       {active === "storage" && <StoragePanel />}
+                      {active === "usage" && <UsagePanel />}
 
                       {active === "trackers" && <TrackersPanel />}
 

@@ -104,7 +104,7 @@ async function postJson<T>(path: string, body: unknown, auth?: string): Promise<
   try {
     res = await fetch(url, { method: "POST", headers, body: bodyStr });
   } catch {
-    const { fetch: tauriFetch } = await import("@tauri-apps/plugin-http");
+    const { fetch: tauriFetch } = await import("@/lib/usage/plugin-fetch");
     res = await tauriFetch(url, { method: "POST", headers, body: bodyStr });
   }
   return asJson<T>(res);
@@ -239,7 +239,7 @@ async function fetchWithCloudflareBypass(url: string): Promise<Response> {
   } catch (e) {
     console.warn("[Letterboxd] safeFetch failed, trying tauri plugin:", e);
     try {
-      const { fetch: tauriFetch } = await import("@tauri-apps/plugin-http");
+      const { fetch: tauriFetch } = await import("@/lib/usage/plugin-fetch");
       const res = await tauriFetch(url, { headers });
       return res;
     } catch (e2) {
@@ -670,7 +670,7 @@ export async function loginLetterboxd(
     // safeFetch in Tauri has no fallback for POST — retry with the plugin
     // directly if the Rust harbor_fetch command failed.
     try {
-      const { fetch: tauriFetch } = await import("@tauri-apps/plugin-http");
+      const { fetch: tauriFetch } = await import("@/lib/usage/plugin-fetch");
       res = await tauriFetch(url, { method: "POST", headers, body });
     } catch {
       throw new StremboxdLoginError(

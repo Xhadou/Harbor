@@ -39,6 +39,7 @@ export const SETTINGS_SYMBOLS: Record<string, string> = {
   tv: "tv",
   bigPicture: "rectangle.inset.filled",
   storage: "internaldrive",
+  usage: "chart.pie",
   webhooks: "bell.badge",
   advanced: "gearshape.2",
   bug: "ladybug",

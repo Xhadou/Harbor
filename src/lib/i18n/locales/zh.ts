@@ -105,7 +105,9 @@ const zh: Record<string, string> = {
   ...ownGround,
   ...signIn,
   ...genreRails,
+  ...usage,
 };
 
 export default zh;
 import videoCast from "./zh/video-cast";
+import usage from "./zh/usage";

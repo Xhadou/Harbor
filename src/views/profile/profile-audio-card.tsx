@@ -202,6 +202,7 @@ export function ProfileAudioCard({ audioUrl }: { audioUrl?: string }) {
         if (cancelled || request !== requestRef.current) return;
         const proxy = await registerStreamProxy(stream.url, stream.headers, {
           prebufferBytes: 256_000,
+          usage: "other",
         });
         if (cancelled || request !== requestRef.current) {
           releaseStreamProxy(proxy.sessionId);

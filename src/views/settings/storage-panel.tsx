@@ -1,450 +1,412 @@
-import { SoftDiv } from "@/components/soft-swap";
-import { useSubTabs } from "./sub-tabs";
-import { StreamCacheSection } from "./player-panel/p2p-advanced-section";
-import { Check, Database, HardDrive, Trash2 } from "./icons";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
+import { Dropdown } from "@/components/dropdown";
+import { SoftSwap } from "@/components/soft-swap";
+import { activeScopedProfileId } from "@/lib/active-profile-id";
+import { downloadCapabilities, useDownloads } from "@/lib/download/downloads-store";
+import {
+  noteWatched,
+  playingIds,
+  removeDownloads,
+  savedByOthers,
+  savedFilms,
+  watchedToDelete,
+} from "@/lib/download/making-room";
+import {
+  deleteWatchedRule,
+  downloadsLimitGb,
+  setDeleteWatchedRule,
+  setDownloadsLimitGb,
+} from "@/lib/download/storage-prefs";
 import { useT } from "@/lib/i18n";
-import { clearPickerCache, pickerCacheCount } from "@/lib/picker-cache";
-import { clearThumbCache, getThumbCacheSize, type ThumbCacheSize } from "@/lib/remote-image-proxy";
-import { clearMediaCache, mediaCacheStats, MEDIA_CACHE_DISK_BYTES } from "@/lib/media-cache";
-import { clearEpg } from "@/lib/iptv/epg-store";
-import { clearPlaylistCache } from "@/lib/iptv/store";
-import { clearSeriesInfoCache } from "@/lib/iptv/xtream-vod";
-import { clearDeadStreams } from "@/lib/dead-streams";
-import { clearResurfaceCache } from "@/lib/cw-resurface";
+import { useActiveKid } from "@/lib/profiles";
+import { useSettings } from "@/lib/settings";
+import { apart, useSize } from "@/lib/usage/size";
+import { DELETE_WATCHED, dueFilms, type DeleteWatched } from "@/lib/usage/storage-rules";
+import { useView } from "@/lib/view";
+import { Check, Loader2, Trash2 } from "./icons";
+import {
+  ModalButton,
+  ROW_ACTION,
+  ROW_ACTION_DANGER,
+  ROW_DESC,
+  SettingGroup,
+  SettingRow,
+  SettingsModal,
+} from "./kit";
+import { StreamCacheSection } from "./player-panel/p2p-advanced-section";
 import { Section } from "./shared";
-import { ROW_DESC, SettingGroup, SettingRow } from "./kit";
-import { TempFilesCard } from "./temp-files-card";
+import { DownloadsList } from "./storage/downloads-list";
+import { Ring, SHADES, Swatch, type RingPart } from "./storage/ring";
+import { CACHES, clearCache, useStorage, type PartId } from "./storage/use-storage";
 
-const CLEAR_BTN =
-  "harbor-press-pop flex h-11 shrink-0 items-center gap-2 rounded-[8px] border px-4 text-[15px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const PARTS: { id: PartId; label: string; shade: string }[] = [
+  { id: "downloads", label: "Downloads", shade: SHADES.downloads },
+  { id: "stream", label: "Stream cache", shade: SHADES.stream },
+  { id: "pictures", label: "Pictures", shade: SHADES.pictures },
+  { id: "lists", label: "Lists and pages", shade: SHADES.lists },
+  { id: "temp", label: "Temporary files", shade: SHADES.temp },
+];
 
-const CLEAR_IDLE = `${CLEAR_BTN} border-edge-soft bg-elevated text-ink-subtle hover:border-danger/40 hover:text-danger`;
-const CLEAR_ARMED = `${CLEAR_BTN} border-danger/40 bg-elevated text-danger`;
-const CLEAR_DONE = `${CLEAR_BTN} border-edge-soft bg-elevated text-success`;
-
-const READOUT = "shrink-0 text-[15.5px] tabular-nums text-ink-muted";
-
-function fmtBytes(n: number): string {
-  if (n >= 1024 * 1024 * 1024) return `${(n / (1024 * 1024 * 1024)).toFixed(1)} GB`;
-  if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
-  if (n >= 1024) return `${Math.round(n / 1024)} KB`;
-  return `${n} B`;
-}
-
-function fmtPercent(pct: number): string {
-  if (pct > 0 && pct < 0.1) return "<0.1%";
-  return pct >= 10 ? `${Math.round(pct)}%` : `${pct.toFixed(1)}%`;
-}
-
-/** One cache writes an entry per request, so families collapse into a single readable row. */
-const FAMILIES = ["harbor.cinemeta.", "harbor.awards.", "harbor.addon."];
-
-const FAMILY_NAMES: Record<string, string> = {
-  "harbor.cinemeta.": "Cinemeta meta",
-  "harbor.awards.": "Awards cache",
-  "harbor.addon.": "Addon data",
+const RULES: Record<DeleteWatched, string> = {
+  never: "Never",
+  now: "At once",
+  day: "After a day",
+  week: "After a week",
 };
 
-function localStorageBreakdown(): {
-  total: number;
-  top: { key: string; bytes: number; count: number }[];
-} {
-  let total = 0;
-  const rows: { key: string; bytes: number }[] = [];
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key) continue;
-      const bytes = (localStorage.getItem(key)?.length ?? 0) * 2 + key.length * 2;
-      total += bytes;
-      rows.push({ key, bytes });
-    }
-  } catch {
-    return { total: 0, top: [] };
-  }
-  const grouped = new Map<string, { key: string; bytes: number; count: number }>();
-  for (const row of rows) {
-    const family = FAMILIES.find((prefix) => row.key.startsWith(prefix)) ?? row.key;
-    const held = grouped.get(family);
-    if (held) {
-      held.bytes += row.bytes;
-      held.count += 1;
-    } else {
-      grouped.set(family, { key: family, bytes: row.bytes, count: 1 });
-    }
-  }
-  const top = [...grouped.values()].sort((a, b) => b.bytes - a.bytes).slice(0, 6);
-  return { total, top };
+const LIMITS_GB = [25, 50, 100, 200, 500, 1000];
+
+/** Something that waits for a yes. */
+type Question = { title: string; sub?: string; others?: boolean; yes: () => void };
+
+/** A child's profile is led elsewhere; until then it is shown nothing. */
+export function StoragePanel() {
+  return useActiveKid() ? null : <Storage />;
 }
 
-function friendlyKey(key: string): string {
-  if (FAMILY_NAMES[key]) return FAMILY_NAMES[key];
-  const known: Record<string, string> = {
-    "harbor.jikancatalog2": "Anime catalog cache",
-    "harbor.awards.wikidata": "Awards cache",
-    "harbor.heroPool": "Featured titles cache",
-    "harbor.settings.shared": "Shared preferences",
-    "harbor.settings": "Profile preferences",
-    "harbor.armcache.v2": "Anime title matching",
-  };
-  const base = key.replace(/\.v\d+$/, "");
-  if (known[base]) return known[base];
-  const words = key
-    .replace(/^harbor\./, "")
-    .replace(/\.v\d+$/, "")
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/[-_.]/g, " ")
-    .trim();
-  if (!words) return key;
-  const label = words.charAt(0).toUpperCase() + words.slice(1);
-  return label.length > 48 ? `${label.slice(0, 47)}…` : label;
-}
-
-function ClearRow({
-  title,
-  sub,
-  usage,
-  onClear,
-}: {
-  title: string;
-  sub: string;
-  usage?: ReactNode;
-  onClear: () => void | Promise<void>;
-}) {
+function Storage() {
   const t = useT();
-  const [armed, setArmed] = useState(false);
-  const [done, setDone] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const size = useSize();
+  const { settings } = useSettings();
+  const { player } = useView();
+  const playerUrl = player?.url;
+  const downloads = useDownloads();
+  const { sizes, refresh } = useStorage();
+  const [ticked, setTicked] = useState<ReadonlySet<PartId>>(() => new Set(CACHES));
   const [busy, setBusy] = useState(false);
+  const [trouble, setTrouble] = useState<string | null>(null);
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [rule, setRule] = useState(() => deleteWatchedRule(activeScopedProfileId()));
+  const [limit, setLimit] = useState(downloadsLimitGb);
 
-  useEffect(() => {
-    if (!armed) return;
-    const timer = window.setTimeout(() => setArmed(false), 3200);
-    return () => window.clearTimeout(timer);
-  }, [armed]);
+  const items = useMemo(() => new Map(downloads.map((item) => [item.id, item])), [downloads]);
+  const playing = useMemo(() => playingIds(playerUrl), [downloads, playerUrl]);
+  const finished = downloads
+    .filter((item) => item.status === "done")
+    .map((item) => `${item.id}:${item.watchedAt ?? ""}`)
+    .join();
+  const films = useMemo(
+    () => savedFilms().map((film) => ({ ...film, bytes: sizes?.files.get(film.id) ?? film.bytes })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a running download's progress is no change here
+    [finished, sizes],
+  );
+  const watched = watchedToDelete(films, playing);
+  const watchedBytes = watched.reduce((sum, film) => sum + film.bytes, 0);
 
-  useEffect(() => {
-    if (!done) return;
-    const timer = window.setTimeout(() => setDone(false), 2200);
-    return () => window.clearTimeout(timer);
-  }, [done]);
+  /** Everything that takes room and isn't on its way or being played. */
+  const clearable = downloads.filter(
+    (item) =>
+      sizes?.files.has(item.id) &&
+      !playing.has(item.id) &&
+      item.status !== "downloading" &&
+      item.status !== "paused" &&
+      downloadCapabilities(item.id)?.delete,
+  );
+  const clearableBytes = clearable.reduce((sum, item) => sum + (sizes?.files.get(item.id) ?? 0), 0);
 
-  const click = async () => {
-    if (done || busy) return;
-    if (!armed) {
-      setArmed(true);
-      return;
-    }
+  const parts: RingPart[] = [
+    ...PARTS.map((part) => ({
+      id: part.id,
+      label: t(part.label),
+      shade: part.shade,
+      bytes: sizes?.[part.id] ?? 0,
+      pale: !ticked.has(part.id),
+    })),
+    {
+      id: "settings",
+      label: t("Settings"),
+      shade: SHADES.settings,
+      bytes: sizes?.settings ?? 0,
+      pale: true,
+    },
+  ];
+  const total = parts.reduce((sum, part) => sum + part.bytes, 0);
+  const chosen = PARTS.filter((part) => ticked.has(part.id)).reduce(
+    (sum, part) => sum + (part.id === "downloads" ? clearableBytes : (sizes?.[part.id] ?? 0)),
+    0,
+  );
+
+  const tick = (id: PartId) =>
+    setTicked((before) => {
+      const next = new Set(before);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  const work = async (job: () => Promise<void>) => {
+    setBusy(true);
+    setTrouble(null);
     try {
-      setBusy(true);
-      await onClear();
-      setDone(true);
-      setFailed(false);
-    } catch {
-      setFailed(true);
+      await job();
     } finally {
+      await refresh().catch(() => {});
       setBusy(false);
     }
-    setArmed(false);
+  };
+
+  const remove = async (ids: string[]) => {
+    const { failed } = await removeDownloads(ids, () => playerUrl);
+    if (failed.length > 0) setTrouble(failed[0].error);
+  };
+
+  const clear = () =>
+    work(async () => {
+      const streams = downloads.some(
+        (item) => item.torrentInfoHash && ["downloading", "paused"].includes(item.status),
+      );
+      for (const id of CACHES) {
+        if (!ticked.has(id)) continue;
+        if (id === "stream" && (playerUrl || streams)) {
+          if ((sizes?.stream ?? 0) > 0) {
+            setTrouble(
+              "The stream cache is in use. Stop what plays, and let torrent downloads finish.",
+            );
+          }
+          continue;
+        }
+        await clearCache(id, settings.playerDiskCacheDir).catch(() =>
+          setTrouble("Could not clear this cache. Try again."),
+        );
+      }
+      if (ticked.has("downloads")) await remove(clearable.map((item) => item.id));
+    });
+
+  const askToDelete = (ids: string[], bytes: number, yes: () => void, sub?: string) => {
+    const only = ids.length === 1 ? items.get(ids[0]) : undefined;
+    const others = savedByOthers(ids);
+    setQuestion(
+      only
+        ? {
+            title: t("Delete {name}", { name: only.title }),
+            sub: [only.subtitle, size(bytes)].filter(Boolean).map(String).map(apart).join(" · "),
+            others,
+            yes,
+          }
+        : {
+            title: t("Delete {n} downloads, {size}?", { n: ids.length, size: size(bytes) }),
+            sub,
+            others,
+            yes,
+          },
+    );
+  };
+
+  const pickRule = (next: DeleteWatched) => {
+    const profile = activeScopedProfileId();
+    const apply = () => {
+      setDeleteWatchedRule(profile, next);
+      setRule(next);
+    };
+    noteWatched();
+    const due = dueFilms(savedFilms(), next, profile, Date.now(), playing);
+    if (due.length === 0) {
+      apply();
+      return;
+    }
+    const bytes = films
+      .filter((film) => due.includes(film.id))
+      .reduce((sum, film) => sum + film.bytes, 0);
+    setQuestion({
+      title: t("Delete by itself after watching"),
+      sub: t("{size} you have already watched goes now.", { size: size(bytes) }),
+      yes: () => {
+        apply();
+        void work(() => remove(due));
+      },
+    });
   };
 
   return (
-    <SettingRow
-      label={title}
-      desc={
-        <>
-          {sub}
-          {failed && (
-            <span role="alert" className="mt-1 block text-danger">
-              {t("Could not clear this cache. Try again.")}
-            </span>
-          )}
-          {usage && (
-            <span className="mt-1.5 block text-[12.5px] tabular-nums text-ink-subtle">{usage}</span>
-          )}
-        </>
-      }
-    >
-      <button
-        type="button"
-        disabled={busy}
-        onClick={click}
-        aria-label={
-          done
-            ? t("{name} cleared", { name: title })
-            : armed
-              ? t("Confirm clearing {name}", { name: title })
-              : t("Clear {name}", { name: title })
+    <div className="harbor-cascade flex flex-col gap-10">
+      <div className="hset-overview-frame">
+        <div className="hset-overview">
+          <Ring
+            parts={parts}
+            name={t("Storage")}
+            total={sizes ? size(total) : ""}
+            size={size}
+            under={
+              sizes?.free != null ? t("{size} still free", { size: size(sizes.free) }) : undefined
+            }
+          />
+          <div className="flex flex-col gap-3">
+            <div className="hset-panel" role="group" aria-label={t("Clear")}>
+              {PARTS.map((part) => (
+                <button
+                  key={part.id}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={ticked.has(part.id)}
+                  onClick={() => tick(part.id)}
+                  className="hset-part"
+                >
+                  <span
+                    aria-hidden
+                    className="hset-tick"
+                    data-on={ticked.has(part.id) ? "" : undefined}
+                    style={{ "--shade": part.shade } as React.CSSProperties}
+                  >
+                    <Check size={14} strokeWidth={3} />
+                  </span>
+                  <span className="min-w-0">{t(part.label)}</span>
+                  <PartSize text={sizes ? size(sizes[part.id]) : ""} />
+                </button>
+              ))}
+              <div className="hset-part">
+                <span aria-hidden className="grid w-[21px] shrink-0 place-items-center">
+                  <Swatch shade={SHADES.settings} />
+                </span>
+                <span className="min-w-0 text-ink-muted">{t("Settings are always kept")}</span>
+                <PartSize text={sizes ? size(sizes.settings) : ""} />
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={busy || chosen === 0}
+              onClick={() => {
+                if (!ticked.has("downloads") || clearable.length === 0) void clear();
+                else
+                  askToDelete(
+                    clearable.map((item) => item.id),
+                    clearableBytes,
+                    () => void clear(),
+                  );
+              }}
+              className={`${ROW_ACTION} hset-ready w-full justify-center`}
+            >
+              {busy ? (
+                <Loader2 size={18} className="animate-spin" />
+              ) : (
+                <Trash2 size={18} strokeWidth={1.9} />
+              )}
+              <span className="hset-swap">
+                <SoftSwap swapKey={size(chosen)}>
+                  {t("Clear {size}", { size: size(chosen) })}
+                </SoftSwap>
+              </span>
+            </button>
+            {trouble && (
+              <SoftSwap swapKey={trouble}>
+                <p role="alert" className="text-[15px] text-danger">
+                  {t(trouble)}
+                </p>
+              </SoftSwap>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {films.length > 0 && (
+        <Section title={t("Downloads, biggest first")}>
+          <DownloadsList
+            films={films}
+            items={items}
+            playing={playing}
+            onDelete={(ids, name) =>
+              askToDelete(
+                ids,
+                films
+                  .filter((film) => ids.includes(film.id))
+                  .reduce((sum, film) => sum + film.bytes, 0),
+                () => void work(() => remove(ids)),
+                name,
+              )
+            }
+          />
+        </Section>
+      )}
+
+      <Section title={t("Downloads")}>
+        <SettingGroup>
+          <SettingRow label={t("Delete what I've watched")}>
+            <button
+              type="button"
+              disabled={busy || watched.length === 0}
+              onClick={() => {
+                const ids = watched.map((film) => film.id);
+                askToDelete(ids, watchedBytes, () => void work(() => remove(ids)));
+              }}
+              className={`${ROW_ACTION_DANGER} hset-ready`}
+            >
+              <Trash2 size={18} strokeWidth={1.9} />
+              <span className="hset-swap">
+                <SoftSwap swapKey={size(watchedBytes)}>{size(watchedBytes)}</SoftSwap>
+              </span>
+            </button>
+          </SettingRow>
+          <SettingRow
+            label={t("Delete by itself after watching")}
+            desc={t("Only downloads this profile saved go by themselves.")}
+          >
+            <Dropdown
+              value={rule}
+              onChange={(next) => pickRule(next as DeleteWatched)}
+              ariaLabel={t("Delete by itself after watching")}
+              className="w-[220px] max-w-full"
+              options={DELETE_WATCHED.map((id) => ({ value: id, label: t(RULES[id]) }))}
+            />
+          </SettingRow>
+          <SettingRow label={t("Limit for all downloads")}>
+            <Dropdown
+              value={String(limit ?? 0)}
+              onChange={(next) => {
+                const picked = Number(next) || null;
+                setDownloadsLimitGb(picked);
+                setLimit(picked);
+              }}
+              ariaLabel={t("Limit for all downloads")}
+              className="w-[220px] max-w-full"
+              options={[
+                { value: "0", label: t("No limit") },
+                ...LIMITS_GB.map((gb) => ({ value: String(gb), label: size(gb * 1e9) })),
+              ]}
+            />
+          </SettingRow>
+        </SettingGroup>
+      </Section>
+
+      <StreamCacheSection />
+
+      <SettingsModal
+        open={question !== null}
+        onClose={() => setQuestion(null)}
+        title={question?.title ?? ""}
+        width={460}
+        actions={
+          <>
+            <ModalButton ghost onClick={() => setQuestion(null)}>
+              {t("Cancel")}
+            </ModalButton>
+            <button
+              type="button"
+              onClick={() => {
+                question?.yes();
+                setQuestion(null);
+              }}
+              className={ROW_ACTION_DANGER}
+            >
+              {t("Delete")}
+            </button>
+          </>
         }
-        className={done ? CLEAR_DONE : armed ? CLEAR_ARMED : CLEAR_IDLE}
       >
-        {done ? <Check size={18} strokeWidth={2.4} /> : <Trash2 size={18} strokeWidth={1.9} />}
-        {done ? t("Cleared") : armed ? t("Confirm clear") : t("Clear")}
-      </button>
-    </SettingRow>
+        {question?.sub ? (
+          <p className={ROW_DESC} dir="auto">
+            {question.sub}
+          </p>
+        ) : null}
+        {question?.others ? (
+          <p className={ROW_DESC}>{t("Some of these were saved by other profiles.")}</p>
+        ) : null}
+      </SettingsModal>
+    </div>
   );
 }
 
-type Tab = "overview" | "video" | "caches";
-
-export function StoragePanel() {
-  const t = useT();
-  const [tab, setTab] = useState<Tab>("overview");
-  const [tick, setTick] = useState(0);
-  const [estimate, setEstimate] = useState<{ usage: number; quota: number } | null>(null);
-
-  const refresh = () => setTick((v) => v + 1);
-
-  useEffect(() => {
-    let alive = true;
-    void navigator.storage
-      ?.estimate?.()
-      .then((e) => {
-        if (alive && e && typeof e.usage === "number" && typeof e.quota === "number") {
-          setEstimate({ usage: e.usage, quota: e.quota });
-        }
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [tick]);
-
-  const ls = useMemo(() => localStorageBreakdown(), [tick]);
-  const THUMB_CACHE_CAP_BYTES = 2 * 1024 * 1024 * 1024;
-  const [mediaSize, setMediaSize] = useState<Awaited<ReturnType<typeof mediaCacheStats>> | null>(
-    null,
-  );
-  useEffect(() => {
-    let alive = true;
-    void mediaCacheStats().then((size) => {
-      if (alive) setMediaSize(size);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [tick]);
-
-  const cacheUsage = useMemo(() => {
-    const bytesOfKey = (key: string) => {
-      try {
-        return (localStorage.getItem(key)?.length ?? 0) * 2 + key.length * 2;
-      } catch {
-        return 0;
-      }
-    };
-    return {
-      picker: pickerCacheCount(),
-      dead: bytesOfKey("harbor.dead-streams.v1"),
-    };
-  }, [tick]);
-
-  const [thumbSize, setThumbSize] = useState<ThumbCacheSize | null>(null);
-  useEffect(() => {
-    let alive = true;
-    void getThumbCacheSize().then((size) => {
-      if (alive) setThumbSize(size);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [tick]);
-  const pct =
-    estimate && estimate.quota > 0 ? Math.min(100, (estimate.usage / estimate.quota) * 100) : 0;
-
-  useSubTabs(
-    [
-      { id: "overview", label: t("Overview") },
-      { id: "video", label: t("Video files") },
-      { id: "caches", label: t("Caches") },
-    ],
-    tab,
-    (id) => setTab(id as Tab),
-  );
-
+function PartSize({ text }: { text: string }) {
   return (
-    <SoftDiv key={tab} className="harbor-cascade flex flex-col gap-10">
-      {tab === "overview" && (
-        <>
-          <Section
-            title={t("Storage overview")}
-            subtitle={t(
-              "Review local app data and caches. Cached pages rebuild as you browse; temporary video files are managed separately.",
-            )}
-          >
-            <SettingGroup>
-              {estimate && (
-                <SettingRow
-                  wide
-                  icon={<HardDrive size={18} strokeWidth={1.9} />}
-                  label={t("App data cache")}
-                  desc={t(
-                    "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.",
-                    {
-                      used: fmtBytes(estimate.usage),
-                      quota: fmtBytes(estimate.quota),
-                    },
-                  )}
-                >
-                  <div className="flex w-full max-w-[520px] items-center gap-4">
-                    <div
-                      role="meter"
-                      aria-label={t("App data cache usage")}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={pct}
-                      aria-valuetext={fmtPercent(pct)}
-                      className="h-2 min-w-0 flex-1 rounded-full bg-raised"
-                    >
-                      <div
-                        className="h-full rounded-full bg-accent transition-[width] duration-500"
-                        style={{ width: `${pct}%`, minWidth: pct > 0 ? 2 : 0 }}
-                      />
-                    </div>
-                    <span className={`w-[72px] text-end ${READOUT}`}>{fmtPercent(pct)}</span>
-                  </div>
-                </SettingRow>
-              )}
-
-              <SettingRow
-                icon={<Database size={18} strokeWidth={1.9} />}
-                label={t("Settings storage")}
-                desc={t(
-                  "Your preferences, layout state, and small lookup caches. Clearing caches shrinks this.",
-                )}
-              >
-                <span className={READOUT}>{fmtBytes(ls.total)}</span>
-              </SettingRow>
-            </SettingGroup>
-          </Section>
-
-          {ls.top.length > 0 && (
-            <Section
-              title={t("Settings storage breakdown")}
-              subtitle={t(
-                "The six largest local settings entries, including preferences and lookup data.",
-              )}
-            >
-              <SettingGroup>
-                {ls.top.map((row) => (
-                  <SettingRow
-                    key={row.key}
-                    label={t(friendlyKey(row.key))}
-                    desc={row.count > 1 ? t("{count} entries", { count: row.count }) : undefined}
-                  >
-                    <span className={READOUT}>{fmtBytes(row.bytes)}</span>
-                  </SettingRow>
-                ))}
-              </SettingGroup>
-            </Section>
-          )}
-        </>
-      )}
-      {tab === "video" && (
-        <>
-          <StreamCacheSection />
-          <TempFilesCard />
-        </>
-      )}
-      {tab === "caches" && (
-        <Section
-          title={t("Clear caches")}
-          subtitle={t(
-            "Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.",
-          )}
-        >
-          <SettingGroup>
-            <ClearRow
-              title={t("Episode and season metadata")}
-              sub={t(
-                "Cached episode lists, season details and artwork references. Rebuilds as you browse.",
-              )}
-              usage={
-                mediaSize
-                  ? `${fmtBytes(mediaSize.bytes)} / ${fmtBytes(MEDIA_CACHE_DISK_BYTES)} · ${t("{n} entries", { n: mediaSize.entries })} · ${t("{n} cache hits", { n: mediaSize.hits + mediaSize.staleHits })} · ${t("{n} cache misses", { n: mediaSize.misses })}`
-                  : undefined
-              }
-              onClear={async () => {
-                if (!(await clearMediaCache())) throw new Error("Cache clear failed");
-                refresh();
-              }}
-            />
-            <ClearRow
-              title={t("Stream picker cache")}
-              sub={t(
-                "Remembered source lists per title. Clears stale results after changing addons or debrid.",
-              )}
-              usage={t("{n} entries", { n: cacheUsage.picker })}
-              onClear={() => {
-                clearPickerCache();
-                refresh();
-              }}
-            />
-            <ClearRow
-              title={t("Poster thumbnails")}
-              sub={t(
-                "Episode thumbnails and posters, kept up to 30 days within a 2 GB limit. Rebuilds as you browse.",
-              )}
-              usage={
-                thumbSize == null ? undefined : (
-                  <>
-                    {t("{size} across {n} files", {
-                      size: fmtBytes(thumbSize.bytes),
-                      n: thumbSize.files,
-                    })}
-                    <span className="mt-1.5 block h-1.5 w-full max-w-[280px] overflow-hidden rounded-full bg-raised">
-                      <span
-                        className="block h-full rounded-full bg-accent"
-                        style={{
-                          width: `${Math.min(100, (thumbSize.bytes / THUMB_CACHE_CAP_BYTES) * 100)}%`,
-                        }}
-                      />
-                    </span>
-                  </>
-                )
-              }
-              onClear={async () => {
-                await clearThumbCache();
-                refresh();
-              }}
-            />
-            <ClearRow
-              title={t("Live TV caches")}
-              sub={t(
-                "Parsed playlists, program guide, and series info. Re-downloads on next open.",
-              )}
-              onClear={() => {
-                clearEpg();
-                clearPlaylistCache();
-                clearSeriesInfoCache();
-                refresh();
-              }}
-            />
-            <ClearRow
-              title={t("Dead stream marks")}
-              sub={t("Sources Harbor flagged as broken. Clear to give them another chance.")}
-              usage={fmtBytes(cacheUsage.dead)}
-              onClear={() => {
-                clearDeadStreams();
-                refresh();
-              }}
-            />
-            <ClearRow
-              title={t("Continue Watching suggestions cache")}
-              sub={t("Resurface picks for the home rail. Rebuilds overnight.")}
-              onClear={() => {
-                clearResurfaceCache();
-                refresh();
-              }}
-            />
-          </SettingGroup>
-
-          <p className={`max-w-[70ch] ${ROW_DESC}`}>
-            {t("Video downloads are managed on the Downloads page.")}
-          </p>
-        </Section>
-      )}
-    </SoftDiv>
+    <span className="hset-part-size hset-swap">
+      <SoftSwap swapKey={text}>{text}</SoftSwap>
+    </span>
   );
 }

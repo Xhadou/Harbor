@@ -1139,6 +1139,7 @@ fn spawn_event_loop(
     mac_edr: bool,
 ) {
     std::thread::spawn(move || {
+        let mut reading = crate::usage::Reading::default();
         let log = app.path().app_data_dir().ok().and_then(|dir| {
             std::fs::create_dir_all(&dir).ok()?;
             crate::log_privacy::start_log(&dir.join("harbor-mpv.log")).ok()
@@ -1159,6 +1160,10 @@ fn spawn_event_loop(
             }
             preload.expire(|id| unsafe {
                 libmpv2_sys::mpv_hook_continue(mpv_keepalive.ctx.as_ptr(), id);
+            });
+            reading.tick(|| {
+                let path = mpv_keepalive.get_property::<String>("path").ok()?;
+                Some((path, mpv_keepalive.get_property::<i64>("cache-speed").ok()?))
             });
             let res = ctx.wait_event(preload.poll_timeout(timeout));
             match res {
@@ -2598,6 +2603,8 @@ pub async fn sub_download(
         .send()
         .await
         .map_err(|e| format!("fetch: {}", e))?;
+    let used = crate::usage::meter(crate::usage::Kind::Film, res.url().as_str());
+    used.head(&res);
     if !res.status().is_success() {
         return Err(format!("status {}", res.status()));
     }
@@ -2614,6 +2621,7 @@ pub async fn sub_download(
         .map(|s| s.to_lowercase());
     let mut raw = Vec::new();
     while let Some(chunk) = res.chunk().await.map_err(|e| format!("read: {}", e))? {
+        used.got(chunk.len());
         if raw.len().saturating_add(chunk.len()) > SUBTITLE_NETWORK_LIMIT {
             return Err("subtitle download size limit exceeded".to_string());
         }

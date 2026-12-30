@@ -115,6 +115,7 @@ pub async fn anime4k_download(app: tauri::AppHandle, force: bool) -> Result<Stri
             .bytes()
             .await
             .map_err(|e| format!("read {}: {}", local, e))?;
+        crate::usage::meter(crate::usage::Kind::Other, &url).got(bytes.len());
         if bytes.is_empty() {
             return Err(format!("{} was empty", local));
         }

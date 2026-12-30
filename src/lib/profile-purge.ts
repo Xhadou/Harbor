@@ -1,6 +1,8 @@
 import { removeMediaServerConnections } from "./media-server/connections";
 import { forgetPinTries } from "./pin-guard";
 import { secretKeys, setSecret } from "./secret-store";
+import { setDeleteWatchedRule } from "./download/storage-prefs";
+import { forgetUsageOf } from "./usage/desk";
 
 /** Whether a key is this profile's: its id is one of the parts the key is made of. */
 function belongsTo(key: string, id: string): boolean {
@@ -14,6 +16,8 @@ function belongsTo(key: string, id: string): boolean {
  */
 export function purgeProfileStorage(id: string): void {
   if (!id) return;
+  forgetUsageOf(id);
+  setDeleteWatchedRule(id, "never");
   try {
     forgetPinTries(id);
     removeMediaServerConnections(id);

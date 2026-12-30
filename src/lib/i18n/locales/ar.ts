@@ -147,7 +147,9 @@ const ar: Record<string, string> = {
   ...ownGround,
   ...signIn,
   ...genreRails,
+  ...usage,
 };
 
 export default ar;
 import videoCast from "./ar/video-cast";
+import usage from "./ar/usage";

@@ -239,7 +239,7 @@ export async function fetchM3uText(url: string, signal?: AbortSignal): Promise<s
 
 async function iptvFetch(url: string, signal?: AbortSignal): Promise<Response> {
   if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
-    const { fetch: tauriFetch } = await import("@tauri-apps/plugin-http");
+    const { fetch: tauriFetch } = await import("@/lib/usage/plugin-fetch");
     try {
       return await tauriFetch(url, {
         method: "GET",

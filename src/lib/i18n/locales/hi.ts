@@ -91,8 +91,10 @@ const hi: Record<string, string> = {
   ...ownGround,
   ...signIn,
   ...genreRails,
+  ...usage,
 };
 
 export default hi;
 import videoCast from "./hi/video-cast";
 import newStrings from "./hi/new-strings";
+import usage from "./hi/usage";

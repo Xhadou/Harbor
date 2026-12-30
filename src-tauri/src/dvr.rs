@@ -177,8 +177,11 @@ pub async fn dvr_start(
     let channel_for_progress = args.channel_name.clone();
     let program_for_progress = args.program_title.clone();
     let planned_for_progress = args.duration_sec;
+    // The recorder writes what it receives as it is.
+    let used = crate::usage::meter(crate::usage::Kind::Live, &args.url);
 
     tokio::spawn(async move {
+        let mut counted = 0;
         loop {
             tokio::time::sleep(Duration::from_millis(PROGRESS_TICK_MS)).await;
             let still_active = {
@@ -192,6 +195,8 @@ pub async fn dvr_start(
                 .await
                 .map(|m| m.len())
                 .unwrap_or(0);
+            used.got(bytes.saturating_sub(counted) as usize);
+            counted = counted.max(bytes);
             let elapsed = started_at.elapsed().as_secs_f64();
             let payload = DvrSession {
                 id: id_for_progress.clone(),

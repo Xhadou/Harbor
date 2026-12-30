@@ -171,7 +171,7 @@ export function seekrTileAt(timeSec: number): SeekrTile | null {
 
 async function getFetch(): Promise<typeof fetch> {
   if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
-    const { fetch: tauriFetch } = await import("@tauri-apps/plugin-http");
+    const { fetch: tauriFetch } = await import("@/lib/usage/plugin-fetch");
     return tauriFetch as unknown as typeof fetch;
   }
   return fetch;

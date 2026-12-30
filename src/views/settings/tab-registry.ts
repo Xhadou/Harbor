@@ -105,11 +105,6 @@ export const SECTION_TABS: Partial<Record<SectionId, TabEntry[]>> = {
     { id: "watching", label: "Watching", icon: "TvPlayback" },
     { id: "content", label: "Content", icon: "Shield" },
   ],
-  storage: [
-    { id: "overview", label: "Overview", icon: "HardDrive" },
-    { id: "video", label: "Video files", icon: "FileVideo" },
-    { id: "caches", label: "Caches", icon: "Trash2" },
-  ],
   webhooks: [
     { id: "destinations", label: "Destinations", icon: "Send" },
     { id: "what", label: "Sources", icon: "Rss" },

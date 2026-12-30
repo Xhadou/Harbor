@@ -98,7 +98,9 @@ const it: Record<string, string> = {
   ...ownGround,
   ...signIn,
   ...genreRails,
+  ...usage,
 };
 
 export default it;
 import videoCast from "./it/video-cast";
+import usage from "./it/usage";

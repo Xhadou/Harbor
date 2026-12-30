@@ -40,6 +40,7 @@ mod settings_store;
 #[cfg(all(desktop, any(test, all(windows, feature = "smoke"))))]
 #[cfg_attr(not(all(windows, feature = "smoke")), allow(dead_code))]
 mod smoke;
+mod storage;
 mod stream_proxy;
 mod streams;
 mod stremio_auth;
@@ -48,6 +49,7 @@ mod temp_prune;
 mod thumb_cache;
 mod torrent_engine;
 mod transcode;
+mod usage;
 mod web_server;
 #[cfg(all(desktop, any(windows, test)))]
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -862,6 +864,10 @@ pub fn run() {
             dvr::dvr_list,
             dvr::dvr_default_dir,
             dvr::dvr_reveal,
+            usage::usage_take,
+            storage::storage_sizes,
+            storage::usage_read,
+            storage::usage_write,
             http_fetch::harbor_fetch,
             http_fetch::clear_thumb_cache,
             http_fetch::thumb_cache_size,
@@ -897,6 +903,7 @@ pub fn run() {
             torrent_engine::torrent_engine_select,
             torrent_engine::torrent_engine_select_set,
             torrent_engine::torrent_engine_stats,
+            torrent_engine::torrent_engine_traffic,
             torrent_engine::torrent_engine_list,
             torrent_engine::torrent_engine_pause,
             torrent_engine::torrent_engine_resume,

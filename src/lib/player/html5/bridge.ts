@@ -9,6 +9,7 @@ import {
   type TrackInfo,
 } from "../bridge";
 import { findActiveCue, parseSubtitle } from "@/lib/subtitles/parser";
+import { claimUse } from "@/lib/usage/counted";
 import { decodeSubtitleBytes } from "@/lib/subtitles/encoding";
 import {
   SubtitlePreparationError,
@@ -796,6 +797,9 @@ export function createHtml5Bridge(): PlayerBridge {
         );
         hls.loadSource(src.url);
         hls.attachMedia(video);
+        hls.on(Hls.Events.FRAG_LOADED, (_e, { frag, payload }) =>
+          claimUse("film", frag.url, payload.byteLength),
+        );
         hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, refreshSnapshot);
         hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, refreshSnapshot);
       } else if (isTs && mpegts.isSupported()) {

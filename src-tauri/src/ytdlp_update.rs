@@ -578,8 +578,10 @@ async fn fetch_limited(
     {
         return Err(());
     }
+    let used = crate::usage::meter(crate::usage::Kind::Other, url);
     let mut bytes = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(|_| ())? {
+        used.got(chunk.len());
         if chunk.len() > limit.saturating_sub(bytes.len()) {
             return Err(());
         }

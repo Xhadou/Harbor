@@ -21,6 +21,7 @@ import { readEditionNotice } from "@/lib/updater/edition-notice";
 import { proactiveStorageCleanup } from "@/lib/storage-recovery";
 import { startRequestLog } from "@/lib/request-log";
 import { startTitleArt } from "@/lib/title-art";
+import { startUsage } from "@/lib/usage/desk";
 
 // The small windows (captions, overlays, picture in picture) load this same page. Each is
 // fetched by the window that shows it, because between them they import the whole player
@@ -233,6 +234,7 @@ async function mount() {
   // the boot splash never clears. Cleaning up from inside a component is too late.
   if (!isAuxWindow) proactiveStorageCleanup();
   if (!isAuxWindow) startRequestLog();
+  if (!isAuxWindow) startUsage();
   await loadInstallFeatures();
   await Promise.all([awardsReady, loadSecrets(), ensureUiLocale(getUiLanguage())]);
   if (!isAuxWindow && !isRemote && (await settleOwnerChange().catch(() => false))) {

@@ -53,6 +53,7 @@ mod shared {
     pub mod torrent_engine;
     pub mod trailer;
     pub mod transcode;
+    pub mod usage;
     pub mod ytdlp_unpacked;
     pub mod ytdlp_update;
 }

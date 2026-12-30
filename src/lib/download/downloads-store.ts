@@ -4,6 +4,7 @@ import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useSyncExternalStore } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import type { PlayEpisode, PlayerStreamRef } from "@/lib/view";
+import { activeScopedProfileId } from "@/lib/active-profile-id";
 import { buildDefaultFilename, sanitizeName } from "./filename";
 import { startDownload, type DownloadHandle } from "./video-download";
 import {
@@ -39,6 +40,10 @@ export type DownloadItem = {
   bytesPerSec: number;
   error: string | null;
   startedAt: number;
+  /** The profile that saved it. Absent for one from before that was written down. */
+  savedBy?: string;
+  /** When that profile was first seen to have watched it. */
+  watchedAt?: number;
   /** Headers stay in memory; this flag prevents an incomplete restart after relaunch. */
   requiresHeaders?: boolean;
 };
@@ -318,6 +323,7 @@ export async function enqueueDownload(args: EnqueueArgs): Promise<string> {
     bytesPerSec: 0,
     error: null,
     startedAt: Date.now(),
+    savedBy: activeScopedProfileId(),
     requiresHeaders: !!headers && Object.keys(headers).length > 0,
   };
   items.set(id, item);
@@ -636,6 +642,18 @@ export async function runDownloadBatch(
     }
   }
   return result;
+}
+
+/** Whether the profile that saved them has watched them, and since when that is known. */
+export function markDownloadsWatched(marks: ReadonlyMap<string, number | undefined>): void {
+  let changed = false;
+  for (const [id, watchedAt] of marks) {
+    const item = items.get(id);
+    if (!item || item.watchedAt === watchedAt) continue;
+    items.set(id, { ...item, watchedAt });
+    changed = true;
+  }
+  if (changed) rebuild();
 }
 
 export function subscribeDownloads(listener: () => void): () => void {

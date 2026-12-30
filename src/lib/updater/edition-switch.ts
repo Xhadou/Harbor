@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { noteUse } from "@/lib/usage/counted";
 import { isMacDesktop } from "@/lib/platform";
 import { settleEditionNotice } from "./edition-notice";
 import { quietBeforeInstall, relaunchHarbor } from "./install-steps";
@@ -72,8 +73,10 @@ export async function switchToSwift(): Promise<void> {
     await found.download(
       (e) => {
         if (e.event === "Started") totalBytes = e.data.contentLength ?? 0;
-        else if (e.event === "Progress") downloadedBytes += e.data.chunkLength;
-        else return;
+        else if (e.event === "Progress") {
+          downloadedBytes += e.data.chunkLength;
+          noteUse("other", "https://github.com/", e.data.chunkLength);
+        } else return;
         set({ status: "downloading", downloadedBytes, totalBytes });
       },
       { timeout: DOWNLOAD_TIMEOUT_MS },

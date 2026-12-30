@@ -155,7 +155,9 @@ const ru: Record<string, string> = {
   ...ownGround,
   ...signIn,
   ...genreRails,
+  ...usage,
 };
 
 export default ru;
 import videoCast from "./ru/video-cast";
+import usage from "./ru/usage";

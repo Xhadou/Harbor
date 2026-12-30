@@ -124,6 +124,7 @@ function computer(os: "windows" | "macos", options: { releases?: Raw[]; installe
       react: { useSyncExternalStore: (_: unknown, snapshot: () => unknown) => snapshot() },
       "@/lib/context-review": { isContextReview: () => false },
       "@/lib/i18n": { t: (s: string) => s },
+      "@/lib/usage/counted": { noteUse: () => {} },
       "@/lib/window": { openUrl: (url: string) => void events.push(`open ${url}`) },
       "./channel": { selectedUpdateChannel: () => "stable", UPDATE_CHANNEL_KEY: "channel" },
       "./native-check": { check: async () => native },
@@ -253,12 +254,14 @@ test("saving before Harbor ends tells the page it is going, and waits for the se
   const events: string[] = [];
   let finish = () => {};
   let signInsSaved = false;
+  let usageSaved = false;
   const { saveBeforeExit } = load<typeof import("../src/lib/updater/save-before-exit")>(
     "save-before-exit",
     {
       "@/lib/secret-store": {
         flushSecrets: async () => void (signInsSaved = true),
       },
+      "@/lib/usage/desk": { flushUsage: async () => void (usageSaved = true) },
       "@/views/player/hooks/use-stremio-sync": {
         flushCloudSync: () => new Promise<void>((resolve) => (finish = resolve)),
       },
@@ -277,6 +280,7 @@ test("saving before Harbor ends tells the page it is going, and waits for the se
   // The resume point is written as the page goes, then sealed, then sent.
   assert.deepEqual(events, ["pagehide", "sealed", "sent"]);
   assert.ok(signInsSaved);
+  assert.ok(usageSaved);
   finish();
   await done;
   assert.equal(events.at(-1), "done");

@@ -14,6 +14,7 @@ import { pushNativeState } from "@/chrome/mac/native-events";
 import { findHotkeyMatch, shouldHandleGlobalKeyboardEvent } from "@/lib/hotkeys";
 import { useT } from "@/lib/i18n";
 import { isHarborDesktop } from "@/lib/platform";
+import { useActiveKid } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { BAND_LABELS, MAC_MAIN_BAND, macSettingsBands } from "./groups";
 import {
@@ -113,6 +114,7 @@ export function MacSettingsNav({
   const hotkeys = settings.hotkeys;
   const sidebarSearch = useMacSidebarSearch();
   const [showAll, setShowAll] = useState(readShowAll);
+  const kid = useActiveKid() !== null;
   const inMore = MAC_MORE_SECTIONS.includes(active);
   const all = showAll || inMore;
   const openPage = macOpenPage(active, activeTab);
@@ -229,7 +231,7 @@ export function MacSettingsNav({
               options: t("Settings"),
             })
           : withShowAllRow(
-              buildSettingsSidebar(macSettingsBands(all), openPage?.id ?? active, {
+              buildSettingsSidebar(macSettingsBands(all, kid), openPage?.id ?? active, {
                 band: (section) =>
                   section === MAC_MAIN_BAND ? null : t(BAND_LABELS[section] ?? section),
                 page: (id) => t(macPageById(id)?.label ?? meta[id as SectionId].label),

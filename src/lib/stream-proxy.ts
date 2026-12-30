@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { UsageKind } from "@/lib/usage/book";
 
 export type ProxyResult = {
   sessionId: string;
@@ -15,6 +16,8 @@ export async function registerStreamProxy(
     prebufferBytes?: number;
     fragmentedMp4?: boolean;
     audioUrl?: string;
+    /** What its data counts as; what the player reads when left out. */
+    usage?: UsageKind;
   },
 ): Promise<ProxyResult> {
   const args: Record<string, unknown> = { url, headers: headers ?? {} };
@@ -29,6 +32,7 @@ export async function registerStreamProxy(
   if (opts?.audioUrl) {
     args.audioUrl = opts.audioUrl;
   }
+  if (opts?.usage) args.usage = opts.usage;
   if (opts?.prebufferBytes && opts.prebufferBytes > 0) {
     args.prebufferBytes = opts.prebufferBytes;
   }

@@ -310,6 +310,8 @@ async fn range(client: &Client, url: &str, start: u64, len: usize) -> Option<Vec
         .send()
         .await
         .ok()?;
+    let used = crate::usage::meter(crate::usage::Kind::Film, response.url().as_str());
+    used.head(&response);
     if response.status() != StatusCode::PARTIAL_CONTENT {
         return None;
     }
@@ -325,6 +327,7 @@ async fn range(client: &Client, url: &str, start: u64, len: usize) -> Option<Vec
     let mut response = response;
     let mut out = Vec::with_capacity(len);
     while let Some(chunk) = response.chunk().await.ok()? {
+        used.got(chunk.len());
         if out.len().checked_add(chunk.len())? > len {
             return None;
         }

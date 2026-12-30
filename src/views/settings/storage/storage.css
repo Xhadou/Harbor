@@ -1,0 +1,212 @@
+/* The ring of the Storage and Data usage pages, and the rows beside it. */
+.hset-overview {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+@container (max-width: 620px) {
+  .hset-overview {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+}
+.hset-overview-frame {
+  container-type: inline-size;
+}
+.hset-overview > :last-child {
+  width: 100%;
+}
+.hset-ring {
+  position: relative;
+  width: 232px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  justify-self: center;
+}
+.hset-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.hset-ring circle {
+  fill: none;
+}
+.hset-ring-track {
+  stroke: color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+.hset-ring-part {
+  transition:
+    stroke-dasharray 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-dashoffset 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
+}
+.hset-ring-middle {
+  position: absolute;
+  inset: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.hset-ring-total {
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hset-ring-under {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-ink-subtle);
+  text-wrap: balance;
+}
+
+/* A number that is replaced: the old one fades over the new one in the same place. */
+.hset-swap {
+  display: inline-grid;
+}
+.hset-swap > * {
+  grid-area: 1 / 1;
+  animation: hset-swap-in 260ms ease both;
+}
+@keyframes hset-swap-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The rows run from edge to edge, close together: they are one list with the ring. */
+.hset-panel {
+  overflow: clip;
+  padding-block: 6px;
+  border-radius: var(--mac-radius-panel, 16px);
+  background: var(--mac-fill-well, var(--color-elevated));
+}
+/* Inside a section's own card the rows bring their padding along, as its other rows do. */
+.hset-list {
+  margin-inline: calc(-1 * var(--hset-row-pad-inline));
+}
+/* A button that can be pressed has the ink of the page; only one that is off is dim. */
+.hset-ready.hset-btn:where(:not(:disabled)) {
+  color: var(--color-ink);
+}
+.hset-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.hset-part {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  text-align: start;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-ink);
+  transition: background-color 160ms ease;
+}
+button.hset-part:hover {
+  background: var(--color-raised);
+}
+.hset-part:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+.hset-part-size {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+}
+.hset-tick {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 7px;
+  color: #fff;
+  background: color-mix(in srgb, var(--shade) var(--full, 0%), transparent);
+  box-shadow: inset 0 0 0 2px var(--shade);
+  transition: background-color 200ms ease;
+}
+.hset-tick[data-on] {
+  --full: 100%;
+}
+.hset-tick svg {
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 160ms ease,
+    transform 260ms cubic-bezier(0.2, 1.4, 0.3, 1);
+}
+.hset-tick[data-on] svg {
+  opacity: 1;
+  transform: none;
+}
+
+/* A row that comes, goes or opens takes its height with it. */
+.hset-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease;
+}
+.hset-fold[data-shut] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.hset-fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.hset-title-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  min-height: 72px;
+}
+.hset-title-poster {
+  width: 36px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--color-raised);
+}
+.hset-title-open svg {
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hset-title-open[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hset-ring-part {
+    transition: opacity 320ms ease;
+  }
+  .hset-fold {
+    transition: opacity 240ms ease;
+  }
+  .hset-tick svg {
+    transform: none;
+    transition: opacity 160ms ease;
+  }
+  .hset-title-open svg {
+    transition: none;
+  }
+}

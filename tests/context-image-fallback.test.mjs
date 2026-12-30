@@ -18,7 +18,7 @@ function setup(status) {
         return new Response(png, { headers: { "content-type": "image/png" } });
       },
     },
-    "@tauri-apps/plugin-http": {
+    "@/lib/usage/plugin-fetch": {
       fetch: async () => {
         calls.plugin++;
         return status === 200

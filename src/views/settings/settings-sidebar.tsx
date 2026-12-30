@@ -9,7 +9,7 @@ import { ProfileAvatar, SubtitleText } from "@/chrome/account-menu/account-menu-
 import { useAuth } from "@/lib/auth";
 import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
 import { useT } from "@/lib/i18n";
-import { useProfiles } from "@/lib/profiles";
+import { useActiveKid, useProfiles } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { BAND_LABELS, settingsBands, type SettingsBand } from "./groups";
 import { SECTION_ICONS } from "./section-icons";
@@ -227,7 +227,8 @@ export function SettingsSidebar({
   const trimmed = query.trim().toLowerCase();
   const { matches, optionMatches } = useNavSearch(trimmed);
   const searching = trimmed.length > 0;
-  const activeBand = bands().find((band) => band.sections.includes(active))?.section ?? "SETUP";
+  const kid = useActiveKid() !== null;
+  const activeBand = bands(kid).find((band) => band.sections.includes(active))?.section ?? "SETUP";
   const [openBands, setOpenBands] = useState(() => new Set([activeBand]));
   useEffect(() => {
     setOpenBands((current) =>
@@ -318,7 +319,7 @@ export function SettingsSidebar({
     >
       <RailAccount />
       <div className="hset-rail-nav" key="browse">
-        {bands().map((band) => {
+        {bands(kid).map((band) => {
           const flat = flatPage(band);
           if (flat) {
             const on = flat === active;

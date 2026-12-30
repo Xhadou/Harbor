@@ -67,6 +67,7 @@ pub async fn download_start(
         .insert(id.clone(), cancel.clone());
 
     let outcome = run_download(
+        &id,
         &url,
         &dest,
         &headers.unwrap_or_default(),
@@ -100,6 +101,7 @@ pub fn download_cancel(state: State<'_, DownloadState>, id: String) {
 }
 
 async fn run_download(
+    id: &str,
     url: &str,
     dest: &str,
     headers: &HashMap<String, String>,
@@ -149,6 +151,8 @@ async fn run_download(
         _ = wait_cancelled(cancel) => return Err(DownloadEnd::Canceled(start_byte)),
         r = req.send() => r.map_err(|e| DownloadEnd::Failed(format!("request: {}", e)))?,
     };
+    let used = crate::usage::meter_of(crate::usage::Kind::Download, Some(id), resp.url().as_str());
+    used.head(&resp);
     let status = resp.status();
     eprintln!(
         "[harbor::download] status={} content-length={:?}",
@@ -188,6 +192,7 @@ async fn run_download(
         || content_type.contains("xml");
     if non_video || (audio && (content_type.contains("mpegurl") || content_type.contains("dash+xml"))) || declared.map(|n| n < if audio { 1024 } else { 65_536 }).unwrap_or(false) {
         let body = resp.text().await.unwrap_or_default();
+        used.got(body.len());
         let snippet: String = body.chars().take(500).collect();
         eprintln!(
             "[harbor::download] NON-VIDEO response ({} bytes): {}",
@@ -243,6 +248,7 @@ async fn run_download(
         };
         let Some(chunk) = next else { break };
         let bytes = chunk.map_err(|e| DownloadEnd::Failed(format!("stream: {}", e)))?;
+        used.got(bytes.len());
         writer
             .write_all(&bytes)
             .await
@@ -294,5 +300,38 @@ fn log_host(url: &str) -> String {
     match url.split_once("://") {
         Some((scheme, rest)) => format!("{}://{}/…", scheme, rest.split('/').next().unwrap_or("")),
         None => url.chars().take(48).collect(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::usage::{tests as usage, Kind};
+
+    #[tokio::test]
+    #[allow(clippy::await_holding_lock)]
+    async fn a_download_counts_what_came_under_its_own_name() {
+        let _turn = usage::TURN.lock().unwrap_or_else(|e| e.into_inner());
+        crate::usage::take();
+        let dir = std::env::temp_dir().join(format!("harbor-download-{}", uuid::Uuid::new_v4()));
+        let dest = dir.join("film.mkv");
+        // It says 200 000 and hangs up after 90 000.
+        let mut answer = b"HTTP/1.1 200 OK\r\nContent-Type: video/x-matroska\r\nContent-Length: 200000\r\n\r\n".to_vec();
+        answer.extend(vec![7; 90_000]);
+        let url = usage::answers(answer);
+        let ended = run_download(
+            "d1",
+            &url,
+            dest.to_str().unwrap(),
+            &HashMap::new(),
+            &Default::default(),
+            &Channel::new(|_| Ok(())),
+            false,
+        )
+        .await;
+        assert!(ended.is_err());
+        let came = usage::received(Kind::Download, Some("d1"));
+        assert!((90_000..90_200).contains(&came), "{came}");
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

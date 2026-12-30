@@ -136,7 +136,9 @@ const fr: Record<string, string> = {
   ...ownGround,
   ...signIn,
   ...genreRails,
+  ...usage,
 };
 
 export default fr;
 import videoCast from "./fr/video-cast";
+import usage from "./fr/usage";

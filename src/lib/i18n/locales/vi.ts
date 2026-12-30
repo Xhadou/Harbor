@@ -142,7 +142,9 @@ const vi: Record<string, string> = {
   ...ownGround,
   ...signIn,
   ...genreRails,
+  ...usage,
 };
 
 export default vi;
 import videoCast from "./vi/video-cast";
+import usage from "./vi/usage";

@@ -142,7 +142,9 @@ const de: Record<string, string> = {
   ...ownGround,
   ...signIn,
   ...genreRails,
+  ...usage,
 };
 
 export default de;
 import videoCast from "./de/video-cast";
+import usage from "./de/usage";

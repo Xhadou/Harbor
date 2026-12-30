@@ -1,4 +1,5 @@
 import { MAC_MORE_SECTIONS, MAC_PAGES } from "./mac-pages";
+import { openToKid } from "./kid-pages";
 import type { SectionId } from "./shared";
 
 export type TopGroup = {
@@ -71,7 +72,7 @@ export const TOP_GROUPS: TopGroup[] = [
     section: "SYSTEM",
     label: "System",
     sub: "Storage, automation, and the settings most people never need.",
-    children: ["storage", "webhooks", "advanced"],
+    children: ["storage", "usage", "webhooks", "advanced"],
   },
   {
     id: "help",
@@ -97,7 +98,7 @@ export function groupForSection(id: SectionId): TopGroup | undefined {
 export type SettingsBand = { section: string; sections: SectionId[] };
 
 /** Groups that share a heading, merged in order: the Settings navigation's top level. */
-export function settingsBands(): SettingsBand[] {
+export function settingsBands(kid = false): SettingsBand[] {
   const out: SettingsBand[] = [];
   const bySection = new Map<string, SettingsBand>();
   for (const group of TOP_GROUPS) {
@@ -110,7 +111,8 @@ export function settingsBands(): SettingsBand[] {
     bySection.set(group.section, band);
     out.push(band);
   }
-  return out;
+  if (!kid) return out;
+  return out.map((band) => ({ ...band, sections: band.sections.filter(openToKid) }));
 }
 
 export const BAND_LABELS: Record<string, string> = {
@@ -137,7 +139,11 @@ export const MAC_MORE_BAND = "MORE";
  * The Settings navigation on macOS: the Mac pages (`MAC_PAGES`, ids that are not
  * all section ids), then, when shown, the pages kept behind "More settings".
  */
-export function macSettingsBands(showMore: boolean): { section: string; sections: string[] }[] {
+export function macSettingsBands(
+  showMore: boolean,
+  kid = false,
+): { section: string; sections: string[] }[] {
   const main = { section: MAC_MAIN_BAND, sections: MAC_PAGES.map((page) => page.id) };
-  return showMore ? [main, { section: MAC_MORE_BAND, sections: [...MAC_MORE_SECTIONS] }] : [main];
+  const more = MAC_MORE_SECTIONS.filter((section) => !kid || openToKid(section));
+  return showMore ? [main, { section: MAC_MORE_BAND, sections: more }] : [main];
 }

@@ -200,6 +200,7 @@ pub struct TorrentStateLive {
     cancellation_token: CancellationToken,
 
     session_stats: Arc<AtomicSessionStats>,
+    traffic: Arc<crate::traffic::TrafficCount>,
 
     pub(crate) streams: Arc<TorrentStreams>,
     have_broadcast_tx: tokio::sync::broadcast::Sender<ValidPieceIndex>,
@@ -224,6 +225,10 @@ impl TorrentStateLive {
             .upgrade()
             .context("session is dead, cannot start torrent")?;
         let session_stats = session.stats.atomic.clone();
+        let traffic = match &session.traffic {
+            Some(book) => book.count(paused.shared.info_hash),
+            None => Default::default(),
+        };
         let down_speed_estimator = SpeedEstimator::default();
         let up_speed_estimator = SpeedEstimator::default();
 
@@ -284,6 +289,7 @@ impl TorrentStateLive {
             cancellation_token,
             have_broadcast_tx,
             session_stats,
+            traffic,
             streams: paused.streams,
             per_piece_locks: (0..lengths.total_pieces())
                 .map(|_| RwLock::new(()))
@@ -1034,6 +1040,10 @@ impl PeerConnectionHandler for &PeerHandler {
 
     fn on_uploaded_bytes(&self, bytes: u32) {
         self.state
+            .traffic
+            .sent
+            .fetch_add(bytes as u64, Ordering::Relaxed);
+        self.state
             .stats
             .uploaded_bytes
             .fetch_add(bytes as u64, Ordering::Relaxed);
@@ -1604,6 +1614,11 @@ impl PeerHandler {
         };
 
         self.requests_sem.add_permits(1);
+
+        self.state
+            .traffic
+            .received
+            .fetch_add(piece.block.len() as u64, Ordering::Relaxed);
 
         // Peer chunk/byte counters.
         self.counters

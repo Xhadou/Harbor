@@ -87,6 +87,7 @@ function harness(initial: DownloadItem[] = []) {
       },
     },
     react: { useSyncExternalStore: () => [] },
+    "@/lib/active-profile-id": { activeScopedProfileId: () => "p1" },
     "./filename": { buildDefaultFilename: () => "fixture.mkv", sanitizeName: (s: string) => s },
     "./video-download": {
       startDownload: (id: string) => {

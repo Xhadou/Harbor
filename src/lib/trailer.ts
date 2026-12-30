@@ -137,7 +137,8 @@ export function fetchTrailer(
             size_bytes: 0,
           };
         }
-        const options: { transcode?: boolean; fragmentedMp4: boolean; audioUrl?: string } = {
+        const options: Parameters<typeof registerStreamProxy>[2] = {
+          usage: "trailer",
           transcode: stream.transcode,
           fragmentedMp4: true,
         };

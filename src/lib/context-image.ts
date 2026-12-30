@@ -109,7 +109,7 @@ export async function loadContextImage(
     let response =
       native && isRemote
         ? await (
-            await import("@tauri-apps/plugin-http")
+            await import("@/lib/usage/plugin-fetch")
           ).fetch(url.href, {
             signal: controller.signal,
             maxRedirections: 5,

@@ -2,6 +2,7 @@ import { sendQueued } from "@/lib/profile-sync/scheduler";
 import { sealWaiting } from "@/lib/profile-sync/sealed-section";
 import { flushSecrets } from "@/lib/secret-store";
 import { flushPendingTorrentRemovals } from "@/lib/torrent/local-engine";
+import { flushUsage } from "@/lib/usage/desk";
 import { flushCloudSync } from "@/views/player/hooks/use-stremio-sync";
 
 const LIMIT_MS = 3000;
@@ -19,6 +20,7 @@ export async function saveBeforeExit(): Promise<void> {
       flushCloudSync(),
       flushPendingTorrentRemovals(),
       flushSecrets(),
+      flushUsage(),
       sealWaiting().then(sendQueued),
     ]),
     new Promise((resolve) => setTimeout(resolve, LIMIT_MS)),

@@ -1,4 +1,4 @@
-import { fetch as nativeFetch } from "@tauri-apps/plugin-http";
+import { fetch as nativeFetch } from "@/lib/usage/plugin-fetch";
 import { readSportsApiKey } from "../api-credentials";
 export { readSportsApiKey } from "../api-credentials";
 import { createApiSportsTransport, ApiSportsError, type ApiSport } from "./api-sports-transport";

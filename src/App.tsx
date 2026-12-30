@@ -91,6 +91,7 @@ import { useActivitySync } from "@/lib/social/use-activity-sync";
 import { authToken, currentAuthor } from "@/lib/theme-auth";
 import { startSessionRefresh } from "@/lib/account/session-refresh-runner";
 import { useAutoDownloadRunner } from "@/lib/auto-download/runner";
+import { useMakingRoom } from "@/hooks/use-making-room";
 import { RemindersRunner } from "@/lib/reminders-runner";
 import { RemoteHostMount } from "@/lib/remote/host-mount";
 import { RemoteOpenBridge } from "@/lib/remote/remote-open-bridge";
@@ -129,6 +130,7 @@ import {
   torrentEngineSetOptions,
 } from "@/lib/torrent/local-engine";
 import { flushSecrets } from "@/lib/secret-store";
+import { flushUsage } from "@/lib/usage/desk";
 import { findHotkeyMatch, shouldHandleGlobalKeyboardEvent } from "@/lib/hotkeys";
 import { ViewProvider, useView, type Frame, type MetaFilter, type View } from "@/lib/view";
 import { requestOpenProfile, requestEditProfile } from "@/lib/social/open-profile";
@@ -511,6 +513,7 @@ export function App({ onReady }: { onReady?: () => void }) {
                                                   <MediaServerSyncRunner />
                                                   <NuvioMutationRetryRunner />
                                                   <AutoDownloadRunner />
+                                                  <MakingRoomRunner />
                                                   <RemindersRunner />
                                                 </AfterFirstPaint>
                                                 <PlayOnModal />
@@ -586,6 +589,12 @@ function TogetherFloater() {
       <TogetherCursors />
     </>
   );
+}
+
+function MakingRoomRunner() {
+  const { player } = useView();
+  useMakingRoom(player?.url ?? null);
+  return null;
 }
 
 function AutoDownloadRunner() {
@@ -1233,6 +1242,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
             flushCloudSync().catch(() => {}),
             flushPendingTorrentRemovals().catch(() => {}),
             flushSecrets().catch(() => {}),
+            flushUsage(),
           ]);
         }
         const { invoke } = await import("@tauri-apps/api/core");

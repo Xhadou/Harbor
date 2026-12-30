@@ -92,7 +92,7 @@ async function xtreamFetchText(url: string, parentSignal?: AbortSignal): Promise
   return fetchBoundedText(
     async (signal) => {
       if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
-        const { fetch: tauriFetch } = await import("@tauri-apps/plugin-http");
+        const { fetch: tauriFetch } = await import("@/lib/usage/plugin-fetch");
         let res: Response;
         try {
           res = await tauriFetch(url, {

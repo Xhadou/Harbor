@@ -103,8 +103,10 @@ const id: Record<string, string> = {
   ...ownGround,
   ...signIn,
   ...genreRails,
+  ...usage,
 };
 
 export default id;
 import videoCast from "./id/video-cast";
 import newStrings from "./id/new-strings";
+import usage from "./id/usage";

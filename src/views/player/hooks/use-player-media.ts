@@ -34,6 +34,7 @@ import { useExitSnapshot } from "./use-exit-snapshot";
 import { usePowerInhibit } from "./use-power-inhibit";
 import { useResumeAutosave } from "./use-resume-autosave";
 import { useActualPlayback } from "./use-actual-playback";
+import { useUsagePlaying } from "./use-usage-playing";
 import { useStremioSync } from "./use-stremio-sync";
 import { useSubDrop } from "./use-sub-drop";
 import { useSubStyleApply } from "./use-sub-style-apply";
@@ -402,6 +403,7 @@ export function usePlayerMedia(params: {
   ]);
 
   useActualPlayback(src, snap);
+  useUsagePlaying(src, snap, castActiveRef);
   useResumeAutosave({ src, snap, season, episode, resolvedImdbId, resolvedImdbVerified });
   useStremioSync({
     src,
