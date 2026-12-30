@@ -47,6 +47,7 @@ import app.harbor.phone.sources.AppSourceHost
 import app.harbor.phone.sources.LocalSources
 import app.harbor.phone.sources.PreferencesStore
 import app.harbor.phone.sources.SourceCenter
+import app.harbor.phone.sources.SourceOpener
 import app.harbor.phone.sources.SourceFilmHost
 import app.harbor.phone.sources.SourceSaves
 import app.harbor.tv.Addon
@@ -270,7 +271,10 @@ class ProfileParts(val all: PhoneParts, val profile: TvProfile) {
         scope.launch { snapshotFlow { app.addonDesk.account to app.addonDesk.off }.drop(1).collectLatest { all.readHealth() } }
         all.way.launches = { sources.launch(it, all.way) }
         titles.looksAhead = sources::lookAhead
-        PhoneDownloads.get(all.context).play = sources.host::play
+        PhoneDownloads.get(all.context).run {
+            play = sources.host::play
+            leftAt = { films.placeOf(SourceOpener.saved(it, center.offlineMeta(it))) }
+        }
     }
 
     val provides: Array<ProvidedValue<*>> get() = arrayOf(

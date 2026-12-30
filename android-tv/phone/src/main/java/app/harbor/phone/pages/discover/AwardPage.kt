@@ -99,8 +99,8 @@ fun AwardPage(award: Award) {
                         Modifier.fillMaxWidth().then(if (opens != null) Modifier.press { way.open(opens, null) } else Modifier).heightIn(min = 48.dp).padding(horizontal = Theme.inset),
                         Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
                     ) {
-                        Text(w.year.toString(), color = Theme.inkSubtle, style = Type.subheadline)
-                        Column(Modifier.weight(1f)) {
+                        Text(w.year.toString(), Modifier.alignByBaseline(), color = Theme.inkSubtle, style = Type.subheadline)
+                        Column(Modifier.weight(1f).alignByBaseline()) {
                             Text(w.work, style = Type.body.medium)
                             if (others.isNotEmpty()) Text(others.joinToString(", "), color = Theme.inkMuted, style = Type.footnote)
                         }

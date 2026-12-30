@@ -1,5 +1,6 @@
 package app.harbor.phone.pages.lists
 
+import app.harbor.tv.Meta
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
@@ -106,13 +107,13 @@ private fun FilteredPage(name: String, filter: TitleFilter, first: String) {
 
     // The head picture: a studio's or a network's own; with Anime held, one of the rows' own titles, as
     // whether the usual one is an anime isn't said.
-    var head by remember(key) { mutableStateOf<String?>(null) }
-    val pictured = if ("anime" in held && asked.hasFacts) rows?.rows?.firstNotNullOfOrNull { r -> r.shown.firstOrNull { it.background != null && !it.heldBy(held) }?.background } else null
+    var head by remember(key) { mutableStateOf<Meta?>(null) }
+    val pictured = if ("anime" in held && asked.hasFacts) rows?.rows?.firstNotNullOfOrNull { r -> r.shown.firstOrNull { it.background != null && !it.heldBy(held) } } else null
     LaunchedEffect(key, desk) {
         val b = desk.browsing
-        if (b != null && "anime" !in held && kinds.isNotEmpty()) head = BrandHead.of(b.tmdb, asked, kind)?.backdrop
+        if (b != null && "anime" !in held && kinds.isNotEmpty()) head = BrandHead.of(b.tmdb, asked, kind)?.let { h -> h.pictured?.let { Meta("tmdb:$kind:$it", kind, background = h.backdrop) } }
     }
-    val art = pictured ?: head
+    val art = wideArt(pictured ?: head)
     val across = wallAcross()
     PageFrame(name, art = true, until = 90.dp, end = {
         if (desk.browsing?.tmdb?.hasKey == true && kinds.isNotEmpty()) FilterButton(!state.isClear) { asks = true }

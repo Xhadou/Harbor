@@ -530,7 +530,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
             own("stremio", trKey("Stremio"), "arrow.clockwise", trKey("Stremio account")),
             own("addons", trKey("Addons"), "puzzlepiece.extension", trKey("Installed addons"), trKey("Add from URL")),
             sources, metadata,
-            CatalogPage("trackers", trKey("Trackers"), "arrow.left.arrow.right", listOf(Section(places = trackers.map { Row("go.${it.id}", it.label, Control.Lead(Stop.Page(it.id))) }))),
+            CatalogPage("trackers", trKey("Trackers"), "arrow.triangle.2.circlepath", listOf(Section(places = trackers.map { Row("go.${it.id}", it.label, Control.Lead(Stop.Page(it.id))) }))),
             playback, subtitles, subtitleSources, subtitleLook, languages, home, homeRows, homeServices, homeContinue, titles, scores,
             own("storage", trKey("Downloads and storage"), "arrow.down.circle", trKey("Downloads"), trKey("Use mobile data"), trKey("Poster thumbnails"), trKey("Temporary files")),
             advanced,

@@ -1,5 +1,7 @@
 package app.harbor.phone.pages.title
 
+import app.harbor.phone.look.ActFace
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -45,5 +47,5 @@ internal fun DownloadButton(all: StateFlow<List<DownloadItem>>, state: TitleStat
         else -> "arrow.down" to tr("Download")
     }
     val label = if (item?.status == DownloadItem.Status.downloading) tr("Downloading {pct}%", "pct" to pct) else words
-    MenuButton(items, label, modifier, enabled = state.isMovie || state.arrived) { ActFace(symbol, words, Modifier.clearAndSetSemantics { contentDescription = label }) }
+    MenuButton(items, label, modifier, enabled = state.isMovie || state.arrived) { ActFace(symbol, words, Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label }) }
 }

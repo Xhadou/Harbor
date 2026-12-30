@@ -1,5 +1,8 @@
 package app.harbor.phone.pages.player
 
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
@@ -66,8 +69,11 @@ internal fun List<Cue>.laid(look: SubtitleLook, room: Float): List<Cue> {
     return placed + cue.build()
 }
 
-/** At the left the film's name is in the way too, not only the line. */
-private const val OVER_NAME = 0.44
+/** How far the words stand over the lower edge, in shares of the height, where [covered] of it is under the controls. */
+internal fun SubtitleLook.raise(covered: Float): Float {
+    val own = (marginY / 100).toFloat()
+    return if (liftsAboveControls && covered > 0) maxOf(own, covered + 0.02f).coerceAtMost(0.9f) else own
+}
 
 /** From the screen's side, past the camera. */
 private const val EDGE = 0.06f
@@ -138,18 +144,20 @@ internal class FilmScreen(context: Context, private val film: FilmModel) : Frame
     }
 }
 
+/** [covered]: how many pixels at the foot are under the controls. */
 @OptIn(UnstableApi::class)
 @Composable
-internal fun FilmView(film: FilmModel, lifted: Boolean, modifier: Modifier = Modifier, moved: (Rect) -> Unit) {
+internal fun FilmView(film: FilmModel, covered: Float, modifier: Modifier = Modifier, moved: (Rect) -> Unit) {
     val context = LocalContext.current
     val view = remember(film) { FilmScreen(context, film).also { it.moved = moved } }
     DisposableEffect(film) { onDispose { view.leave() } }
     val look = film.settings.look
-    val raise by animateFloatAsState((1 - look.position(if (!lifted) 0.0 else if (look.alignX == "left") OVER_NAME else 0.3, null, styled = false) / 100).toFloat(), move(QUICK), label = "raise")
+    var tall by remember { mutableIntStateOf(0) }
+    val raise by animateFloatAsState(look.raise(if (tall > 0) covered / tall else 0f), move(QUICK), label = "raise")
     // A film that is prepared anew has another renderer for its styled subtitles.
     val tracks = film.picker?.tracks
     val shown = !film.inWindow || film.settings.windowShowsSubtitles
-    AndroidView({ view }, modifier) {
+    AndroidView({ view }, modifier.onSizeChanged { tall = it.height }) {
         it.shape(film.size.width, film.size.height, film.size.pixelWidthHeightRatio, film.fills && !film.inWindow)
         if (tracks != null) it.look(look)
         // Notes for the hard of hearing go from the words of the track that is up, where they can be told apart.

@@ -1,5 +1,7 @@
 package app.harbor.phone.pages.lists
 
+import app.harbor.phone.look.pictured
+import app.harbor.phone.look.wideArt
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.medium
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +79,8 @@ fun SagaPage(saga: SagaRef) {
         end = { if (!desk.kid && films.isNotEmpty() && !desk.hasCollection(saga.name)) BarGroup { BarAct("plus", tr("Add to my collections")) { desk.keepCollection(saga.name, films) } } },
     ) {
         item("head") {
-            Banner(saga.backdrop ?: found?.backdrop, tall) {
+            val usual = saga.backdrop ?: found?.backdrop
+            Banner(wideArt(saga.pictured()) ?: usual, tall, or = usual) {
                 Column(Modifier.align(Alignment.BottomCenter).padding(horizontal = Theme.inset).widthIn(max = 520.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
                     Text(saga.name, Modifier.semantics { heading() }, style = Type.largeTitle.bold, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     val count = films.size.takeIf { it > 0 } ?: saga.count

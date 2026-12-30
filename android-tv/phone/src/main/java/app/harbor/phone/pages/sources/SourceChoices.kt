@@ -62,7 +62,6 @@ import app.harbor.phone.look.Working
 import app.harbor.phone.look.bigText
 import app.harbor.phone.look.here
 import app.harbor.phone.look.holdMenu
-import app.harbor.phone.look.sheetGround
 import app.harbor.phone.look.press
 import app.harbor.phone.look.semibold
 import app.harbor.phone.look.waits
@@ -84,7 +83,7 @@ fun SourceList(request: SourcesRequest, onPick: (ScoredStream) -> Unit) {
 
 internal val groupTint = Color.White.copy(alpha = 0.07f)
 /** A row is lifted when held: seen through, its words would stand there twice. */
-private val rowGround = groupTint.compositeOver(sheetGround)
+private val rowGround = groupTint.compositeOver(Theme.ground)
 private val round = 22.dp
 
 /** A row of a group: the first and the last of them have the group's corners. */
