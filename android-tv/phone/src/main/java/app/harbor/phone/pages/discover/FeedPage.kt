@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,8 +55,9 @@ fun FeedPage(feed: Feed) {
     LaunchedEffect(grid) { grid?.more() }
     val waits = offers && !filter.isClear && applied != filter
     val wall = grid != null || waits
+    val visit = rememberSaveable { java.util.UUID.randomUUID().toString() }
     val picks = if (feed == Feed.Anime) desk.picks?.collectAsState()?.value.orEmpty() else emptyList()
-    LaunchedEffect(desk, state.state == BrowsePage.State.Ready) { if (feed == Feed.Anime && state.state == BrowsePage.State.Ready) desk.loadPicks(state.hero) }
+    LaunchedEffect(desk, state.state == BrowsePage.State.Ready) { if (feed == Feed.Anime && state.state == BrowsePage.State.Ready) desk.loadPicks(visit, state.hero) }
     val art = !wall && state.hero.isNotEmpty() && state.state == BrowsePage.State.Ready
     val height = heroHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp)
     val going = if (feed == Feed.Movies) emptyList() else desk.continueWatching(feed)

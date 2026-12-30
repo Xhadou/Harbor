@@ -177,6 +177,9 @@ class KnownIds(private val store: KeyStore, private val ids: OtherIds) {
     /** Without asking anybody. */
     fun of(id: String): String? = synchronized(known) { known[id] }
 
+    /** The other names known of these: a row may have a title by TMDB's number that was watched under IMDb's. */
+    fun others(ids: Set<String>): Set<String> = synchronized(known) { known.entries.filter { it.value in ids }.mapTo(HashSet()) { it.key } }
+
     fun learn(id: String, other: String?) {
         if (other == null || other == id || !needs(id)) return
         val text = synchronized(known) {
