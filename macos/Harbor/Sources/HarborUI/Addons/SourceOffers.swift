@@ -28,7 +28,13 @@ struct SourceOffers: View {
         let busy = desk.busy.contains(a.id)
         return HStack(spacing: 10) {
             AddonMark(addon: a.descriptor, size: 28)
-            Text(a.name).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).help(a.name)
+            // "Comet | ElfHosted" doesn't fit beside its button: who runs it goes below.
+            let parts = a.name.split(separator: " | ", maxSplits: 1)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(parts.first ?? "").font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.ink)
+                if parts.count > 1 { Text(parts[1]).font(.system(size: 11.5)).foregroundStyle(Theme.inkSubtle) }
+            }
+            .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).help(a.name).accessibilityElement(children: .ignore).accessibilityLabel(a.name)
             Button(busy ? tr("Adding…") : AddonManager.configurable(a.descriptor) ? tr("Set up") : tr("Add")) { Self.press(a, desk) }.buttonStyle(.setting).disabled(busy).fixedSize()
                 .accessibilityLabel("\(AddonManager.configurable(a.descriptor) ? tr("Set up") : tr("Add")) \(a.name)")
         }

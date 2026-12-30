@@ -124,7 +124,7 @@ struct SettingsTests {
 
     @Test(arguments: addonStops) func addonsAreClosedToWhoMayNotManageThem(stop: Stop) async {
         await enter(guest)
-        #expect(stop.refused(app) == tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile."))
+        #expect(stop.refused(app) == tr("Addons and their install links are restricted to the primary profile."))
         #expect(!SettingsCatalog.hits(app).contains { $0.page.id == "addons" })
         // By the model's own way there, too: a link, or a page that sends to Addons.
         door.asked(.init(page: "addons"), app, way)

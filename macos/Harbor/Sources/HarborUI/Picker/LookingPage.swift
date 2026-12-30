@@ -135,7 +135,7 @@ struct AddSourcePage: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(offers.isEmpty ? tr("Addon link") : tr("Or paste an addon's link")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted)
                         HStack(spacing: 10) {
-                            SettingField(placeholder: "https://…/manifest.json", text: $link, width: 432, focus: $field, submit: add)
+                            SettingField(placeholder: "https://…/manifest.json", text: $link, width: 532, focus: $field, submit: add)
                             Button(busy ? tr("Adding…") : tr("Add"), action: add).buttonStyle(.settingMain).disabled(busy || link.trimmingCharacters(in: .whitespaces).isEmpty)
                         }
                         if let note { Text(note).font(.system(size: 13)).foregroundStyle(Theme.danger).transition(.opacity) }

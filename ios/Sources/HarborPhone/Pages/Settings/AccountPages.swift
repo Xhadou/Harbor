@@ -243,7 +243,6 @@ struct StremioSheet: View {
                     SecureField(tr("Password"), text: $password).fieldSide().textContentType(.password).submitLabel(.go).focused($at, equals: .password).onSubmit(send)
                     Button(action: send) { HStack { Line(tr("Sign in")); if busy { ProgressView() } } }.disabled(email.isEmpty || password.isEmpty || busy)
                 } header: { Text(tr("or use email")) } footer: { if let error { Text(error).foregroundStyle(Theme.danger) } }
-                Section { WebRow(title: tr("Don't have an account?"), text: tr("Create one"), page: StremioReturn.register.absoluteString) }
             }
             .settingsList().navigationTitle(tr("Sign in to Stremio"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } } }

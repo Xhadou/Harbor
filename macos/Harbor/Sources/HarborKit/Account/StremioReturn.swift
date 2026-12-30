@@ -3,8 +3,6 @@ import Foundation
 /// Stremio's own sign-in page, for accounts made with Facebook or Apple, and the request it sends
 /// the browser back with (stremio-auth.ts, stremio_auth.rs).
 public enum StremioReturn {
-    public static let register = URL(string: "https://www.stremio.com/register")!
-
     public static func page(port: UInt16) -> URL {
         var c = URLComponents(string: "https://www.stremio.com/login")!
         c.queryItems = [.init(name: "appName", value: "Harbor"), .init(name: "appCallback", value: "http://127.0.0.1:\(port)/cb")]

@@ -517,7 +517,7 @@ enum SettingsCatalog {
                 KeyRow(field: "mdblistKey", label: trKey("MDBList · Letterboxd and Trakt scores"), desc: trKey("Letterboxd, Trakt, Metacritic, and audience scores."), placeholder: trKey("mdblist api key")),
                 KeyRow(field: "fanartKey", label: trKey("Fanart.tv · logos and backdrops"), desc: trKey("Logos and backdrops where TMDB comes up empty."), placeholder: trKey("personal key")),
                 KeyRow(field: "rpdbKey", label: trKey("RPDB · scores baked into posters"), desc: trKey("Paid. Bakes scores into the poster image itself."), placeholder: trKey("rpdb key")),
-            ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.")),
+            ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. Harbor works without a key too.")),
             SettingsSection(rows: [
                 SettingsRow(id: "posterBaseUrl", label: trKey("Custom poster service"), desc: trKey("Swap in Better Posters, PostersPlus, or your own URL template."), control: .text("https://btttr.cc")),
             ]),
