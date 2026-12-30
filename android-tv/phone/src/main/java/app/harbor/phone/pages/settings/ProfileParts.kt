@@ -28,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.core.base.trKey
+import app.harbor.phone.base.lastingScope
 import app.harbor.phone.look.Art
 import app.harbor.phone.look.Line
 import app.harbor.phone.look.Lines
@@ -113,7 +113,7 @@ internal fun small(width: Int, height: Int, side: Int): Pair<Int, Int> {
 @Composable
 fun PicturePage(kid: Boolean, colour: String, worn: String?, taken: Boolean, back: () -> Unit, pick: (ProfileActions.Picture?) -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val scope = lastingScope()
     var reads by remember { mutableStateOf(false) }
     fun choose(p: ProfileActions.Picture?) { pick(p); back() }
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->

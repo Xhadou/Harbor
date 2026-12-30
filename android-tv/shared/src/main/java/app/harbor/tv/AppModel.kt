@@ -590,7 +590,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** The profile's addons as the phone's pages show them: in order, on or off, on this device alone. */
     val addonDesk: AddonDesk by lazy {
-        AddonDesk(prefs, { active?.syncId }, ::addonShelf, { phoneSettings.showAdultAddons.value }, { url -> AddonManager.descriptor(url, withContext(Dispatchers.IO) { Parser.parseToJsonElement(Net.get(url)) } as kotlinx.serialization.json.JsonObject) }) { shelf, account ->
+        AddonDesk(prefs, { active?.syncId }, ::addonShelf, { phoneSettings.showAdultAddons.value }, { url -> AddonManager.descriptor(url, withContext(Dispatchers.IO) { Parser.parseToJsonElement(Net.get(url, most = 5_000_000)) } as kotlinx.serialization.json.JsonObject) }) { shelf, account ->
             addonShelf()?.takeIf { it.id == shelf && account != null }?.let { useAddons(it, account.orEmpty()) }
         }
     }
@@ -685,11 +685,31 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     fun refreshRoster() {
         rosterLoading = true
-        viewModelScope.launch {
-            runCatching { pullAccount() }
-                .onFailure { android.util.Log.w("HarborTV", "roster failed: $it") }
+        viewModelScope.launch { readAccount() }
+    }
+
+    /** False when it couldn't be reached. */
+    private suspend fun readAccount(): Boolean {
+        rosterLoading = true
+        return try {
+            pullAccount()
+            true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("HarborTV", "roster failed: $e")
+            false
+        } finally {
             rosterLoading = false
         }
+    }
+
+    /** What the account hasn't got of this device's changes, and sending it by hand. */
+    val accountSync by lazy {
+        AccountSync(
+            vault, waiting = { profilePins.waiting(profiles).size + waitingPlaces().size },
+            send = { profilePins.send(profiles) and sendPlaces() }, pull = ::readAccount,
+        )
     }
 
     /** Profiles, what other profiles may do, and a Harbor account made here (SettingsAccount.kt). */
@@ -760,6 +780,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         forgetProfiles(harbor.removed(docs))
         // Signed out from another device that was on the account first.
         if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
+        else accountSync.reached()
     }
 
     /**
@@ -776,6 +797,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             }
         } else harbor.signOut()
         vault.forget()
+        accountSync.forget()
         vaultStatus = vault.status()
         owner.leave(erase)
         authKey = null
@@ -2538,6 +2560,16 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** Places the vault doesn't hold yet, by profile and title. */
     private val unsent = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, LibItem>()
 
+    /** The write of each of them, for when its own tries are over: sent again, it gives way to a newer place. */
+    private val unsentWrites = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, suspend (again: Boolean) -> Boolean>()
+
+    private fun waitingPlaces() = unsent.keys.filter { (who, _) -> profiles.any { it.syncId == who } }
+
+    private suspend fun sendPlaces(): Boolean {
+        for (k in waitingPlaces()) unsentWrites[k]?.invoke(true)
+        return waitingPlaces().isEmpty()
+    }
+
     private val vaultWrites = kotlinx.coroutines.sync.Mutex()
 
     /** Counts saves asked for; a retry gives way once a newer one exists, since that carries the newer position. */
@@ -2581,23 +2613,25 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (watched && active == profile && meta?.id == p.id) {
             if (series) watchedEpisodes = watchedEpisodes + "$season:$episode" else movieWatched = true
         }
+        val write: suspend (Boolean) -> Boolean = { again ->
+            vaultWrites.withLock {
+                var settled = true
+                val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie, again) }
+                    .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
+                android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
+                if (settled && watched && !alreadyWatched(profile, p.id, season, episode)) {
+                    val sent = runCatching { vault.recordWatched(profile.syncId, p.id, season, episode) }
+                        .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
+                    android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
+                }
+                if (ok) unsent.remove(profile.syncId to p.id, place)
+                settled
+            }
+        }
+        unsentWrites[profile.syncId to p.id] = write
         // Only a network failure is tried again; a locked vault or a refusal would only fail again.
         GlobalScope.launch {
-            val kept = retrying(seq) {
-                vaultWrites.withLock {
-                    var settled = true
-                    val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie) }
-                        .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
-                    android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
-                    if (settled && watched && !alreadyWatched(profile, p.id, season, episode)) {
-                        val sent = runCatching { vault.recordWatched(profile.syncId, p.id, season, episode) }
-                            .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
-                        android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
-                    }
-                    if (ok) unsent.remove(profile.syncId to p.id, place)
-                    settled
-                }
-            }
+            val kept = retrying(seq) { write(false) }
             if (kept) followContinue()
         }
     }

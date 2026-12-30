@@ -4,6 +4,7 @@ import app.harbor.phone.pages.settings.Control
 import app.harbor.phone.pages.settings.Row
 import app.harbor.phone.pages.settings.SettingsCatalog
 import app.harbor.phone.pages.settings.SettingsFacts
+import app.harbor.phone.pages.settings.SettingsNav
 import app.harbor.phone.pages.settings.Stop
 import app.harbor.tv.PhoneSettings
 import app.harbor.tv.Tracker
@@ -136,5 +137,29 @@ class SettingsRowsTest {
         val hits = catalog.search(catalog.hits(), "skip intro")
         assertTrue(hits.any { it.row.id == "autoSkipIntro" && it.page.id == "playback" })
         assertTrue(catalog.hits(setOf("addons")).none { it.page.id == "addons" })
+    }
+
+    /** One page slides out while the next slides in, and two that are kept under one name can't both be there. */
+    @Test fun `a page that was left closes nothing else when its work is done`() {
+        val nav = SettingsNav()
+        val page = Stop.Own { }
+        nav.push(page)
+        nav.back()
+        val next = Stop.Own { }
+        nav.push(next)
+        nav.back(page)
+        assertEquals(listOf<Stop>(next), nav.path)
+        nav.back(next)
+        assertEquals(emptyList<Stop>(), nav.path)
+    }
+
+    @Test fun `no two pages are kept under one name`() {
+        val stops = listOf(
+            Stop.Own {}, Stop.Own {}, Stop.Profile("a"), Stop.Profile("b"), Stop.Page("a"), Stop.Page("b"), Stop.Pick("a"), Stop.Pick("b"),
+            Stop.Order("a"), Stop.Key("a"), Stop.Key("b"), Stop.Guide("a"), Stop.Licence("a"), Stop.Licence("b"), Stop.HomeLanguages, Stop.Adult, Stop.Credits,
+        )
+        assertEquals(stops.size, stops.map { it.key }.toSet().size)
+        for (s in stops) assertEquals(s.key, s.key)
+        assertEquals(Stop.Profile("a").key, Stop.Profile("a").key)
     }
 }

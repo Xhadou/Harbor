@@ -99,8 +99,10 @@ fun SettingsSheet(opening: SettingsOpening) {
                 (fadeIn(spec) + slideInHorizontally(Motion.quick.spec()) { way2 * it / 6 }) togetherWith (fadeOut(spec) + slideOutHorizontally(Motion.quick.spec()) { -way2 * it / 6 })
             }, label = "settings",
         ) { (depth, stop) ->
-            kept.SaveableStateProvider("$depth ${(stop as? Stop.Page)?.id ?: stop?.javaClass?.simpleName}") {
-                Box(Modifier.fillMaxSize()) { if (stop == null) RootPage(catalog, app) else StopPage(catalog, app, stop) }
+            kept.SaveableStateProvider("$depth ${stop?.key}") {
+                CompositionLocalProvider(LocalStop provides stop) {
+                    Box(Modifier.fillMaxSize()) { if (stop == null) RootPage(catalog, app) else StopPage(catalog, app, stop) }
+                }
             }
         }
     }

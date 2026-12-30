@@ -51,6 +51,12 @@ internal fun keyedWith(store: JsonElement?, key: String, t: Long, value: JsonEle
     return JsonObject(o.orEmpty() + mapOf("items" to JsonObject(items), "gone" to JsonObject(gone)))
 }
 
+/** When `key` was last written or removed in a keyed store; null where it never was. */
+internal fun keyedSince(store: JsonElement?, key: String): Long? {
+    val o = store as? JsonObject
+    return listOfNotNull(((o?.get("items") as? JsonObject)?.get(key) as? JsonObject)?.get("t").millis(), (o?.get("gone") as? JsonObject)?.get(key).millis()).maxOrNull()
+}
+
 /**
  * The payload with every store's removal records aged as the Mac ages them (pruneGone in
  * keyed-merge.ts): none older than 90 days at `now`, and the newest 5000 at most. Records

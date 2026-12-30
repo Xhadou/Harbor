@@ -1,9 +1,16 @@
 package app.harbor.phone
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import app.harbor.phone.base.LostRecovery
+import app.harbor.phone.base.RecoveryKeys
 import app.harbor.phone.look.Ask
 import app.harbor.phone.look.Says
 import app.harbor.phone.pages.settings.Avatars
+import app.harbor.phone.pages.settings.Turned
+import app.harbor.phone.pages.settings.Turns
 import app.harbor.phone.pages.settings.approve
 import app.harbor.phone.pages.settings.askToCrown
 import app.harbor.phone.pages.settings.askToDelete
@@ -13,18 +20,33 @@ import app.harbor.phone.pages.settings.askToRemove
 import app.harbor.phone.pages.settings.askToShare
 import app.harbor.phone.pages.settings.askToSignOut
 import app.harbor.phone.pages.settings.deletion
-import app.harbor.phone.pages.settings.kept
+import app.harbor.phone.pages.settings.following
 import app.harbor.phone.pages.settings.maskedAddress
-import app.harbor.phone.pages.settings.newKey
 import app.harbor.phone.pages.settings.recoloured
 import app.harbor.phone.pages.settings.small
+import app.harbor.phone.pages.settings.stillThere
+import app.harbor.phone.pages.start.Holders
 import app.harbor.phone.pages.start.ProfileForm
+import app.harbor.phone.pages.start.SECRET
+import app.harbor.phone.pages.start.SECRET_MS
+import app.harbor.phone.pages.start.secretIsOver
 import app.harbor.tv.PROFILE_COLOURS
 import app.harbor.tv.ProfileActions
+import app.harbor.tv.Tracker
 import app.harbor.tv.TvProfile
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -87,14 +109,66 @@ class AccountTest {
         assertEquals(1, times)
     }
 
-    @Test fun `a change that couldn't be saved isn't shown as made`() = runBlocking {
-        assertEquals("new", kept("new", "old") { true })
+    @Test fun `a switch stands as it was turned until its change is through, and goes back where it wasn't`() = runBlocking {
+        val turned = Turned()
+        turned.turn("a", true) { assertEquals(true, turned["a"]); true }
+        assertNull(turned["a"])
         assertNull(Says.now)
-        assertEquals("old", kept("new", "old") { false })
-        assertNotNull(Says.now)
-        Says.close()
-        assertEquals("old", kept("new", "old") { throw IOException() })
-        assertNotNull(Says.now)
+        for (fails in listOf<suspend () -> Boolean>({ false }, { throw IOException() })) {
+            turned.turn("a", true, fails)
+            assertNull(turned["a"])
+            assertNotNull(Says.now)
+            Says.close()
+        }
+    }
+
+    @Test fun `one switch that couldn't be saved leaves the others as they were turned`() = runBlocking {
+        val turned = Turned()
+        val first = CompletableDeferred<Boolean>()
+        val a = launch(start = CoroutineStart.UNDISPATCHED) { turned.turn("a", true) { first.await() } }
+        val other = CompletableDeferred<Boolean>()
+        val b = launch(start = CoroutineStart.UNDISPATCHED) { turned.turn("b", true) { other.await() } }
+        first.complete(false); a.join()
+        assertNull(turned["a"])
+        assertEquals(true, turned["b"])
+        // Turned back before the first was through: the last word stands.
+        val back = CompletableDeferred<Boolean>()
+        val c = launch(start = CoroutineStart.UNDISPATCHED) { turned.turn("b", false) { back.await() } }
+        other.complete(true); b.join()
+        assertEquals(false, turned["b"])
+        back.complete(true); c.join()
+        assertNull(turned["b"])
+    }
+
+    @Test fun `a second change waits for the first, and none is dropped`() = runBlocking {
+        val turns = Turns()
+        var working by mutableStateOf(true)
+        val order = mutableListOf<String>()
+        val gate = CompletableDeferred<Unit>()
+        val first = launch(start = CoroutineStart.UNDISPATCHED) { turns.take({ working }) { order += "a"; gate.await(); order += "a done" } }
+        val second = launch(start = CoroutineStart.UNDISPATCHED) { turns.take({ working }) { order += "b" } }
+        // The model is still at something that was begun elsewhere.
+        yield()
+        assertEquals(emptyList<String>(), order)
+        working = false
+        Snapshot.sendApplyNotifications()
+        withTimeout(5_000) { while (order.isEmpty()) yield() }
+        yield()
+        assertEquals(listOf("a"), order)
+        gate.complete(Unit); first.join(); second.join()
+        assertEquals(listOf("a", "a done", "b"), order)
+    }
+
+    @Test fun `a change that fails doesn't hold up the next`() = runBlocking {
+        val turns = Turns()
+        assertThrows(IOException::class.java) { runBlocking { turns.take<Unit>({ false }) { throw IOException() } } }
+        assertEquals(1, withTimeout(5_000) { turns.take({ false }) { 1 } })
+    }
+
+    @Test fun `an account that is still there is never said to be deleted`() {
+        assertNull(stillThere(signedIn = false, note = null))
+        assertNotNull(stillThere(signedIn = true, note = null))
+        assertNotNull(stillThere(signedIn = true, note = "why"))
     }
 
     @Test fun `an addon that couldn't be removed isn't said to be`() = runBlocking {
@@ -113,32 +187,94 @@ class AccountTest {
         assertNotNull(approve("ABCD", {}) { throw IOException() })
     }
 
-    @Test fun `an account without a recovery key says so until a new one is saved`() = runBlocking {
+    @Test fun `an account without a recovery key says so until the next one is saved`() {
         val notes = MemoryNotes(); var who: String? = "Ann"
-        val gap = LostRecovery(notes) { who }
+        val gap = LostRecovery(notes, { who }) { null }
         assertFalse(gap.lost)
         gap.happened()
         assertTrue(gap.told)
         // Put off, it isn't forgotten, and a start doesn't make it so.
         gap.later()
         assertTrue(gap.lost); assertFalse(gap.told)
-        assertTrue(LostRecovery(notes) { "ann" }.lost)
+        assertTrue(LostRecovery(notes, { "ann" }) { null }.lost)
         // It is about that account alone.
         who = "ben"
         assertFalse(gap.lost)
         who = "ann"
-        // One that couldn't be made changes nothing.
-        var shown: String? = null
-        assertEquals("none", newKey("none", { null }) { shown = it })
-        assertNotNull(newKey(null, { throw IOException() }) { shown = it })
-        assertNull(shown); assertTrue(gap.lost)
-        assertNull(newKey("none", { "KEY" }) { shown = it })
-        assertEquals("KEY", shown)
-        assertTrue(gap.lost)
+        // The next one is before them: it counts once it is saved, and the app may end before that.
+        gap.shows()
+        assertTrue(LostRecovery(notes, { "ann" }) { null }.lost)
         gap.settled()
         assertFalse(gap.lost)
-        assertFalse(LostRecovery(notes) { "ann" }.lost)
+        assertFalse(LostRecovery(notes, { "ann" }) { null }.lost)
+    }
+
+    @Test fun `a recovery key is shown though the page that asked for it is gone`() = runBlocking {
+        val app = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val notes = MemoryNotes(); var seal: String? = "old"
+        val gap = LostRecovery(notes, { "ann" }) { seal }
+        val keys = RecoveryKeys(app, gap)
+        val answer = CompletableDeferred<Unit>(); var made = 0
+        val work: suspend ((String) -> Unit) -> String? = { sends -> made++; sends("new"); answer.await(); seal = "new"; "KEY" }
+        val page = launch(Dispatchers.Unconfined) { keys.make("none", work) }
+        // Written down before the service has it: the app may end here.
+        assertTrue(LostRecovery(notes, { "ann" }) { "new" }.unsaved)
+        assertFalse("the old one still counts", gap.unsaved)
+        page.cancelAndJoin()
+        // Asked for again on the page opened anew, it is the same one.
+        val again = launch(Dispatchers.Unconfined) { keys.make("none", work) }
+        answer.complete(Unit)
+        again.join()
+        assertEquals("KEY", keys.fresh); assertEquals(1, made)
+        assertTrue(gap.unsaved)
         assertFalse(notes.held.values.any { "KEY" in it.toString() })
+        // One made on another device since is the good one, and nothing here talks anybody into replacing it.
+        assertFalse(LostRecovery(notes, { "ann" }) { "theirs" }.unsaved)
+        keys.saved()
+        assertNull(keys.fresh); assertFalse(gap.unsaved)
+        assertFalse(LostRecovery(notes, { "ann" }) { "new" }.unsaved)
+        app.cancel()
+    }
+
+    @Test fun `a recovery key that couldn't be made is said, and never shown to another account`() = runBlocking {
+        val app = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        var who = "ann"
+        val keys = RecoveryKeys(app, LostRecovery(MemoryNotes(), { who }) { "old" })
+        keys.make("none") { null }
+        assertEquals("none", Says.now!!.words)
+        Says.close()
+        keys.make(null) { throw IOException() }
+        assertNotNull(Says.now)
+        keys.make(null) { who = "ben"; "KEY" }
+        assertNull(keys.fresh)
+        app.cancel()
+    }
+
+    @Test fun `a copied key is taken back once its time is over, and nothing else is`() {
+        assertFalse(secretIsOver(SECRET, 1_000, 1_000 + SECRET_MS - 1))
+        assertTrue(secretIsOver(SECRET, 1_000, 1_000 + SECRET_MS))
+        // Back in front hours later, or with the clock set back.
+        assertTrue(secretIsOver(SECRET, 1_000, 90_000_000)); assertTrue(secretIsOver(SECRET, 90_000_000, 1_000))
+        assertFalse(secretIsOver("a note", 1_000, 90_000_000)); assertFalse(secretIsOver(null, 1_000, 90_000_000))
+    }
+
+    @Test fun `a page stays hidden while the one before it fades out`() {
+        val hiding = Holders<String>()
+        assertTrue(hiding.take("window")); assertFalse(hiding.take("window"))
+        assertFalse(hiding.drop("window")); assertTrue(hiding.drop("window"))
+        assertFalse(hiding.drop("window")); assertTrue(hiding.take("window"))
+    }
+
+    @Test fun `one tracker lends its picture at a time`() {
+        val on = mutableMapOf<String, Boolean>()
+        fun turn(t: Tracker?) = following(t) { on[it] == true }.also { all -> all.forEach { (k, v) -> on[k] = v.content.toBoolean() } }
+        assertEquals(setOf("useTraktAvatar"), turn(Tracker.Trakt).keys)
+        assertEquals(setOf("useTraktAvatar", "useAnilistAvatar"), turn(Tracker.AniList).keys)
+        assertEquals(listOf("useAnilistAvatar"), on.filterValues { it }.keys.toList())
+        assertTrue("nothing is written over what is so", turn(Tracker.AniList).isEmpty())
+        // Another picture is chosen: it follows none.
+        turn(null)
+        assertTrue(on.values.none { it })
     }
 
     @Test fun `an address is shown so its owner knows it`() {

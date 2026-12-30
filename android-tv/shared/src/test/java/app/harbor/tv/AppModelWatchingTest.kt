@@ -109,6 +109,40 @@ class AppModelWatchingTest {
         assertEquals(listOf("tt1"), model.continueWatching.map { it._id })
     }
 
+    @Test fun aPlaceTheAccountHasNotGotIsCounted() {
+        open()
+        settings.doc = together("cwPerProfile" to JsonPrimitive(true))
+        model.active = roster[1]
+        model.accountSync.count()
+        assertEquals(AccountSync.Standing.Automatic, model.accountSync.standing)
+        model.saveProgress(play("tt1"), hour / 2, hour)
+        model.accountSync.count()
+        assertEquals(AccountSync.Standing.Waiting(1), model.accountSync.standing)
+        // Another account's profiles: none of it is theirs.
+        model.profiles = emptyList()
+        model.accountSync.count()
+        assertEquals(AccountSync.Standing.Automatic, model.accountSync.standing)
+    }
+
+    // ---- the way into Settings
+
+    @Test fun lockedTabsHoldSettingsTillThePinIsTyped() {
+        open(stremio = false)
+        val locks = roster[0].copy(lockedTabs = setOf("discover"))
+        model.active = locks
+        assertEquals("a lock without a PIN holds nothing", false, model.settingsLocked)
+        model.pins.set("m", "1234")
+        assertTrue(model.settingsLocked)
+        model.unlockSettings()
+        assertEquals(false, model.settingsLocked)
+        // Typed for one profile, it opens no other's.
+        model.pins.set("s", "4321")
+        model.active = roster[1].copy(lockedTabs = setOf("discover"))
+        assertTrue(model.settingsLocked)
+        model.active = roster[0]
+        assertEquals("a PIN without locked tabs", false, model.settingsLocked)
+    }
+
     @Test fun whatTheAccountHasAsSeenIsKnownWhereWatchingIsShared() {
         open()
         model.active = roster[1]
