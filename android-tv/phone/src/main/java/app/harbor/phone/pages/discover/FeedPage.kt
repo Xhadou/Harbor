@@ -34,13 +34,13 @@ fun FeedPage(feed: Feed) {
     val look = if (feed == Feed.Kids) PageRows() else desk.pageRows(feed.name.lowercase())
     val art = state.hero.isNotEmpty() && state.state == BrowsePage.State.Ready
     val height = heroHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp)
-    val going = if (feed == Feed.Movies) emptyList() else desk.continueWatching()
+    val going = if (feed == Feed.Movies) emptyList() else desk.continueWatching(feed)
     PageFrame(name, art = art, until = height / 2) {
         if (art) item("hero") { HeroPager(state.hero, height) }
         if (going.isNotEmpty()) item("continue") {
             val width = CardSize.continues(LocalPageWidth.current)
             Shelf(if (feed == Feed.Shows) tr("Pick up where you left off") else tr("Continue Watching"), going, { it.source }) { _, p ->
-                ContinueCard(p, width, menu = { emptyList() }) { desk.resume(p) }
+                ContinueCard(p, width, menu = { desk.menu(p) }) { desk.resume(p) }
             }
         }
         if (state.state == BrowsePage.State.Ready) rowGaps(state.rows, model::retry)
