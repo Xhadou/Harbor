@@ -62,7 +62,7 @@ class AppSearchDesk(private val parts: ProfileParts, private val library: AppLib
     private var asking = child()
     private fun child() = CoroutineScope(parts.scope.coroutineContext + SupervisorJob(parts.scope.coroutineContext[Job]))
     private fun make(scope: CoroutineScope) = SearchModel(
-        scope, TitleSources({ parts.all.addons }, { key }, { anime }), KidsGate(key, viewer), RecentSearches(kept, parts.profile.syncId),
+        scope, TitleSources({ parts.all.addons }, { key }, { anime }) { app.settingOn("searchTmdbTopMatch", true) }, KidsGate(key, viewer), RecentSearches(kept, parts.profile.syncId),
     )
 
     override var model by mutableStateOf(make(asking))

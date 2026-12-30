@@ -813,10 +813,8 @@ object Stremio {
 
     /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. Throws [NoDetails] when all answered and none has it. */
     // A long series' page is hundreds of episodes: never decoded on the thread that draws.
-    suspend fun meta(addons: List<Addon>, type: String, id: String, name: String): Meta = withContext(Dispatchers.Default) {
-        // A Kitsu id with no anime addon installed still has its page: anime-kitsu serves it.
-        val bases = addons.filter { it.serves("meta", type, id) }.map { it.base } +
-            listOfNotNull(Anime.KITSU_META.takeIf { id.startsWith("kitsu:") }) + CINEMETA
+    suspend fun meta(addons: List<Addon>, type: String, id: String, name: String, strict: Boolean = false, cinemeta: Boolean? = null): Meta = withContext(Dispatchers.Default) {
+        val bases = metaBases(addons, type, id, strict, cinemeta)
         var unreached: Throwable? = null
         for (base in bases) {
             try {
@@ -827,12 +825,27 @@ object Stremio {
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { if (!saysNo(e)) unreached = e }
         }
         // Library ids like tmdb:movie:123 that no addon serves: find the same title in Cinemeta by name.
-        if (id.startsWith("tmdb:") && name.isNotBlank()) {
+        if (!strict && id.startsWith("tmdb:") && name.isNotBlank()) {
             val q = java.net.URLEncoder.encode(name, "UTF-8").replace("+", "%20")
             val hit = runCatching { catalog(CINEMETA, type, "top/search=$q") }.getOrElse { if (!saysNo(it)) unreached = it; emptyList() }.firstOrNull { it.name.equals(name, ignoreCase = true) }
             if (hit != null) return@withContext meta(emptyList(), type, hit.id, "")
         }
         throw unreached ?: NoDetails()
+    }
+
+    /**
+     * Who is asked about a title, in order. [strict] is only what is installed. [cinemeta] is where the
+     * profile wants that one asked (`cinemetaEnabled`): ahead of the others, or after them all.
+     */
+    internal fun metaBases(addons: List<Addon>, type: String, id: String, strict: Boolean = false, cinemeta: Boolean? = null): List<String> {
+        val installed = addons.filter { it.serves("meta", type, id) }.map { it.base }
+        if (cinemeta != null && !strict && id.startsWith("tt")) {
+            val others = installed.filter { it != CINEMETA }
+            return if (cinemeta) listOf(CINEMETA) + others else others + CINEMETA
+        }
+        if (strict) return installed
+        // A Kitsu id with no anime addon installed still has its page: anime-kitsu serves it.
+        return installed + listOfNotNull(Anime.KITSU_META.takeIf { id.startsWith("kitsu:") }) + CINEMETA
     }
 
     /** An answer that the title isn't there, rather than none. */

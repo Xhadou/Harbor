@@ -473,7 +473,6 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
         ), trKey("Library")),
         Section(listOf(toggle(s.feedLocaleBias, trKey("Favour titles from where you are"))), trKey("Discover"), shown = hasTmdb),
         Section(listOf(
-            menu(s.posterQuality, trKey("Picture quality"), options = listOf("balanced" to trKey("Balanced"), "high" to trKey("High"), "max" to trKey("Maximum"))),
             Row("showAdultAddons", trKey("Show adult addons"), Control.Adult),
         )),
     ))

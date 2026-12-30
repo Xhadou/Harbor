@@ -93,7 +93,8 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
             Held.anime.takeUnless { app.shown(Place.Anime) },
         )
     override val places: Set<LibraryLine.Part>
-        get() = if (kid) setOf(LibraryLine.Part.watchlist, LibraryLine.Part.history) else LibraryLine.Part.entries.toSet()
+        get() = if (kid) setOf(LibraryLine.Part.watchlist, LibraryLine.Part.history)
+        else LibraryLine.Part.entries.filter { it != LibraryLine.Part.calendar || !app.holds("calendar") }.toSet()
     override val kid: Boolean get() = mine.profile.kid
     override val hasKey: Boolean get() = app.keyInUse("tmdbKey") != null
     override var downloads by mutableIntStateOf(0)
@@ -116,7 +117,7 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
     /** A show's episodes, for a child only those of a show its age may see; null where they can't be had. */
     private suspend fun episodes(type: String, id: String, name: String): List<Video>? = episodesFor(gate, id, type) {
         try {
-            Stremio.meta(mine.all.addons, type, id, name).videos
+            app.titleMeta(mine.all.addons, type, id, name).videos
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -201,7 +202,7 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
     override fun canRemove(entry: LibraryEntry, library: ProfileLibrary): Boolean = true
     override fun removeHistory(entry: LibraryEntry) { model.clearHistory(entry.id) }
 
-    private val sources = TitleSources({ mine.all.addons }, { app.keyInUse("tmdbKey") }, { app.shown(Place.Anime) })
+    private val sources = TitleSources({ mine.all.addons }, { app.keyInUse("tmdbKey") }, { app.shown(Place.Anime) }) { app.settingOn("searchTmdbTopMatch", true) }
 
     override suspend fun find(query: String): List<Meta> {
         var found = emptyList<Meta>()

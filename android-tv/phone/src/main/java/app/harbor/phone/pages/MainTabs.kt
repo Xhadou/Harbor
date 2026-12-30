@@ -77,6 +77,11 @@ class Stores : ViewModel() {
     override fun onCleared() { owners.values.forEach { it.viewModelStore.clear() }; owners.clear() }
 }
 
+/** The tabs there are for whoever is on: a locked one isn't offered. */
+internal fun openTabs(held: (String) -> Boolean): Set<PhoneTab> = PhoneTab.entries.filter {
+    !(it == PhoneTab.Discover && held("discover") || it == PhoneTab.Library && held("library"))
+}.toSet()
+
 /** The tabs, each with its own way, and what lies over them: sources, Settings, a collection being changed, the film. */
 @Composable
 fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entries.toSet()) {
@@ -90,7 +95,7 @@ fun MainTabs(modifier: Modifier = Modifier, tabs: Set<PhoneTab> = PhoneTab.entri
     val ids = way.steps.values.flatten().map { it.id }.toSet()
     LaunchedEffect(ids) { stores.keep(first + ids).forEach(kept::removeState) }
     LaunchedEffect(way.tab) { bar.opens() }
-    LaunchedEffect(tabs) { if (way.tab !in tabs) way.turn(PhoneTab.Home) }
+    LaunchedEffect(way.tab, tabs) { if (way.tab !in tabs) way.turn(PhoneTab.Home) }
     BackHandler(way.canGoBack) { way.back() }
 
     val foot = BarSize.foot()

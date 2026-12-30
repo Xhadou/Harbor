@@ -14,4 +14,4 @@ enum class SettingsDoor {
 }
 
 /** The profile that is on has tabs locked, and nobody has typed its PIN for them yet. */
-val AppModel.tabsHeld: Boolean get() = app.harbor.tv.Place.entries.any { it.lockKey != null && !shown(it) }
+val AppModel.tabsHeld: Boolean get() = app.harbor.tv.Place.entries.any { it.lockKey != null && !shown(it) } || holds("calendar")

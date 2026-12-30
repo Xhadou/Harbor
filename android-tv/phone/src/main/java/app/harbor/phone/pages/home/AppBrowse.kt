@@ -146,7 +146,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
     }
 
     override fun going(feed: Feed?): List<PlayShown> = System.currentTimeMillis().let { now -> items(feed).map { ContinueCards.shown(it, app.continuePicture(it), now, episodes[it._id]) } }
-    override fun newEpisodes(): List<PlayShown> = if (here && !app.kid) app.newEpisodes.map(ContinueCards::shown) else emptyList()
+    override fun newEpisodes(): List<PlayShown> = if (here && !app.kid && app.settingOn("homeNewEpisodes", false)) app.newEpisodes.map(ContinueCards::shown) else emptyList()
 
     private fun item(p: PlayShown): LibItem? = if (here) app.continueWatching.firstOrNull { ContinueCards.source(it) == p.source } else null
     private fun episode(p: PlayShown): NewEpisode? = if (here) app.newEpisodes.firstOrNull { ContinueCards.source(it) == p.source } else null
@@ -196,7 +196,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
 
     private fun names(t: Meta) = listOfNotNull(t.id, t.imdb_id, ids.of(t.id)).distinct()
 
-    private suspend fun whole(t: Meta): Meta = ids.resolved(t).let { Stremio.meta(mine.all.addons, it.type, it.id, it.name) }
+    private suspend fun whole(t: Meta): Meta = ids.resolved(t).let { app.titleMeta(mine.all.addons, it.type, it.id, it.name) }
 
     /** Goes on when another profile comes in meanwhile: it is written for this one, and only said while this one is on. */
     private fun markShow(t: Meta, on: Boolean) {
