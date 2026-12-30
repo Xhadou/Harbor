@@ -12,7 +12,7 @@ import app.harbor.tv.Video
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,10 +38,11 @@ class EpisodesModelTest {
     /** TheTVDB: aired as the addon has them; on DVD all four are one season, the last first. */
     private val held = CompletableDeferred<Unit>()
     private var holdsDvd = false
+    private var waiting = false
     private fun row(id: Int, s: Int, e: Int) = """{"id":$id,"seasonNumber":$s,"number":$e,"name":"Name $id","aired":"2020-01-01"}"""
     private val send: Send = { ask ->
         val path = ask.url.substringAfter("/v4")
-        if (holdsDvd && "/episodes/dvd" in path) held.await()
+        if (holdsDvd && "/episodes/dvd" in path) { waiting = true; held.await() }
         val data = when {
             path.startsWith("/search/remoteid") -> """[{"series":{"id":7}}]"""
             path.startsWith("/series/7/extended") -> """{"seasons":[{"id":1,"number":1,"type":{"type":"official","name":"Aired Order"}},{"id":2,"number":1,"type":{"type":"dvd","name":"DVD Order"}}]}"""
@@ -87,18 +88,18 @@ class EpisodesModelTest {
     @Test fun `another order keeps each episode's place, mark and source`() = runTest {
         val t = title(seen = setOf("2:2"))
         val list = EpisodesModel(backgroundScope, t, desk, choices = Choices(TvdbOrder.Kind.dvd)).also { it.open() }
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(list.state.value.isReordered)
         assertEquals(listOf(TvdbOrder.Kind.aired, TvdbOrder.Kind.dvd), list.state.value.kinds)
         assertEquals(listOf("tt1:2:2", "tt1:2:1", "tt1:1:2", "tt1:1:1"), list.ids())
         assertEquals("the watched one is still that one", "tt1:2:2", list.items().first { it.video.key in t.state.value.watched }.video.id)
         list.mark(list.items()[1].video, true)
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(listOf(listOf(2 to 1)), written)
         assertEquals(setOf("2:2", "2:1"), t.state.value.watched)
 
         list.choose(null)
-        advanceUntilIdle()
+        runCurrent()
         assertNull(list.state.value.order)
         assertEquals(setOf("2:2", "2:1"), t.state.value.watched)
     }
@@ -106,11 +107,12 @@ class EpisodesModelTest {
     @Test fun `an order that comes after another was chosen is dropped`() = runTest {
         holdsDvd = true
         val list = EpisodesModel(backgroundScope, title(), desk, choices = Choices(TvdbOrder.Kind.dvd)).also { it.open() }
-        advanceUntilIdle()
+        runCurrent()
+        assertTrue(waiting)
         list.choose(null)
-        advanceUntilIdle()
+        runCurrent()
         held.complete(Unit)
-        advanceUntilIdle()
+        runCurrent()
         assertNull(list.state.value.order)
         assertEquals(listOf("tt1:1:1", "tt1:1:2"), list.ids())
     }
@@ -118,13 +120,13 @@ class EpisodesModelTest {
     @Test fun `a hidden episode is gone until it is asked for, and stays so`() = runTest {
         val t = title()
         val list = EpisodesModel(backgroundScope, t, desk, choices = Choices(null)).also { it.open() }
-        advanceUntilIdle()
+        runCurrent()
         list.hide(show.videos[0], true)
         assertEquals(listOf("tt1:1:2"), list.ids())
         list.showHidden(true)
         assertEquals(2, list.items().size)
         val again = EpisodesModel(backgroundScope, t, desk, choices = Choices(null)).also { it.open() }
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(listOf("tt1:1:2"), again.ids())
         again.hide(show.videos[0], false)
         assertEquals(2, again.items().size)
@@ -136,13 +138,13 @@ class EpisodesModelTest {
         val t = title()
         val list = EpisodesModel(backgroundScope, t, desk)
         list.markSeason(true)
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(list.state.value.unsaved)
         assertFalse(list.state.value.saving)
         assertTrue(t.state.value.watched.isEmpty())
         saves = true
         list.markAllReleased()
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(4, t.state.value.watched.size)
         assertFalse(list.state.value.unsaved)
     }

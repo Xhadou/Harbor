@@ -1,11 +1,14 @@
 package app.harbor.tv
 
 import android.app.Application
+import androidx.lifecycle.viewModelScope
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -40,7 +43,6 @@ class TitleMarksTest {
     private val writes = CopyOnWriteArrayList<String>()
     private val asked = CopyOnWriteArrayList<String>()
     @Volatile private var down = false
-    private val before = Net.client
 
     private val prefs = FakePrefs().apply {
         map["harborUserId"] = "acct"
@@ -83,7 +85,12 @@ class TitleMarksTest {
         model.active = a
     }
 
-    @After fun end() { Net.client = before; Dispatchers.resetMain() }
+    /** What the model still has under way ends first, and whatever is left of it finds no network: never the real service. */
+    @After fun end() {
+        Net.client = OkHttpClient.Builder().addInterceptor { throw java.io.IOException("the test is over") }.build()
+        runBlocking { withTimeout(10_000) { model.viewModelScope.coroutineContext.job.cancelAndJoin() } }
+        Dispatchers.resetMain()
+    }
 
     private fun until(what: () -> Boolean) = runBlocking { withTimeout(10_000) { while (!what()) delay(10) } }
     private val marked get() = writes.filter { it.endsWith(":sealed.watched") }

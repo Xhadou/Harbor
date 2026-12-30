@@ -2,6 +2,7 @@ package app.harbor.phone
 
 import android.app.Application
 import android.content.SharedPreferences
+import androidx.lifecycle.viewModelScope
 import app.harbor.core.titles.HttpReply
 import app.harbor.phone.base.PhoneStore
 import app.harbor.phone.base.SourcesRequest
@@ -26,7 +27,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -87,7 +90,6 @@ class TitleDeskTest {
         override fun publishContinue(items: List<LibItem>) {}
     }
 
-    private val before = Net.client
     private val asked = CopyOnWriteArrayList<String>()
     @Volatile private var down = false
     @Volatile private var gate: CountDownLatch? = null
@@ -119,9 +121,11 @@ class TitleDeskTest {
         app.active = a
     }
 
+    /** What is still under way ends first, and whatever is left of it finds no network: never a real service. */
     @After fun end() {
-        scopes.forEach { it.cancel() }
-        Net.client = before
+        Net.client = OkHttpClient.Builder().addInterceptor { throw java.io.IOException("the test is over") }.build()
+        gate?.countDown()
+        runBlocking { withTimeout(10_000) { (scopes + app.viewModelScope).forEach { it.coroutineContext.job.cancelAndJoin() } } }
         Dispatchers.resetMain()
     }
 
@@ -201,6 +205,20 @@ class TitleDeskTest {
         assertNull(desk.people(scope()))
         assertTrue(desk.downloads(card, null).isEmpty())
         assertTrue(desk.scores(model.state.value).isEmpty())
+    }
+
+    @Test fun `what AniList and Kitsu say is asked for an anime, and never for a child`() = runBlocking {
+        val anime = Meta(id = "kitsu:7", type = "series", name = "Anime")
+        fun outside() = asked.filter { "anilist" in it || "kitsu" in it }
+        val desk = desk()
+        assertNull(desk.anime(Meta(id = "tt5", type = "movie", name = "F"), null))
+        assertTrue(outside().isEmpty())
+        desk.anime(anime, null)
+        assertTrue(outside().isNotEmpty())
+        asked.clear()
+        app.active = child
+        assertNull(desk(child).anime(anime, null))
+        assertTrue(outside().isEmpty())
     }
 
     @Test fun `the season's source counts for an episode only`() {
