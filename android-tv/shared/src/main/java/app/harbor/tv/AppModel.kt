@@ -2381,6 +2381,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     suspend fun titleMeta(addons: List<Addon>, type: String, id: String, name: String): Meta =
         Stremio.meta(addons, type, id, name, settingOn("addonOnlyMetadata", false), settingOn("cinemetaEnabled", true))
 
+    /** The same for what Home asks by itself, in the installed addons' own order. */
+    private suspend fun detailsOf(type: String, id: String, name: String): Meta =
+        Stremio.meta(addons, type, id, name, settingOn("addonOnlyMetadata", false), false.takeUnless { settingOn("cinemetaEnabled", true) })
+
     fun settingOn(field: String, default: Boolean): Boolean =
         (setting(field) as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: default
 
@@ -2953,7 +2957,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (publicMeta.session(owner) != null && caughtUp.add(owner)) GlobalScope.launch { publicMeta.catchUp(owner) }
     }
 
-    private val showPages = ShowPages(viewModelScope) { Stremio.meta(addons, "series", it._id, it.name) }
+    private val showPages = ShowPages(viewModelScope) { detailsOf("series", it._id, it.name) }
 
     // A show taken off the row between two episodes has no place that could be forgotten, in Stremio
     // or anywhere: this TV remembers it, until the show is played again.
@@ -2998,7 +3002,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     private suspend fun artOf(type: String, id: String, name: String): Art? {
         tmdbKey()?.let { key -> runCatching { Tmdb.imdbId(key, id) }.getOrNull()?.let { return Art(it, null, null) } }
-        val m = runCatching { Stremio.meta(addons, type, id, name) }.getOrNull() ?: return null
+        val m = runCatching { detailsOf(type, id, name) }.getOrNull() ?: return null
         val tt = m.imdb_id?.takeIf { it.startsWith("tt") } ?: m.id.substringBefore(':').takeIf { it.startsWith("tt") }
         return Art(tt, m.background, m.logo).takeIf { tt != null || m.background != null }
     }
@@ -3147,7 +3151,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                     if (cloud) {
                         changingLibrary {
                             if (episodes.isEmpty()) Stremio.setMovieWatched(key!!, id, m.name, m.poster, on)
-                            else Stremio.setEpisodesWatched(key!!, id, m.name, m.poster, m.videos.ifEmpty { Stremio.meta(addons, m.type, id, m.name).videos }, episodes, on)
+                            else Stremio.setEpisodesWatched(key!!, id, m.name, m.poster, m.videos.ifEmpty { detailsOf(m.type, id, m.name).videos }, episodes, on)
                         }
                         took = true
                         if (activeKey == key) readLibrary()
