@@ -2,8 +2,11 @@ package app.harbor.phone.base
 
 import android.content.SharedPreferences
 import androidx.compose.runtime.snapshotFlow
+import app.harbor.core.titles.TrackedIds
+import app.harbor.core.tracking.AnimeEntries
 import app.harbor.core.tracking.Send
 import app.harbor.core.tracking.TrackerCalls
+import app.harbor.core.tracking.TrackerLists
 import app.harbor.core.tracking.Waiting
 import app.harbor.core.tracking.overNetwork
 import app.harbor.phone.BuildConfig
@@ -17,10 +20,13 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 
 /**
  * What is watched on this phone, told to the profile's Trakt, Simkl, MyAnimeList and AniList. What a refused
@@ -54,6 +60,33 @@ class Telling(
 
     /** What waits for these profiles, asked for by hand; true when nothing of it is left. */
     suspend fun send(profiles: List<String>): Boolean = withContext(Dispatchers.Default) { profiles.filter(waiting::any).onEach { waiting.send(it) }.none(waiting::any) }
+
+    private val entries = AnimeEntries(send)
+    private val looking = Mutex()
+
+    /** The anime lists `who` keeps at what is watched, and whether each counts what is watched again. */
+    private fun kept(who: String): Map<Tracker, Boolean> {
+        val s = app.settingsOf(who)
+        fun on(k: String) = (s?.get(k) as? JsonPrimitive)?.booleanOrNull ?: true
+        return listOf(Tracker.Mal, Tracker.AniList).filter { on("${it.name.lowercase()}AutoSync") }.associateWith { on("${it.name.lowercase()}CountRewatches") }
+    }
+
+    /** Episodes ticked by hand move the lists to the furthest one of each entry. A film doesn't, nor a tick taken back. */
+    fun ticked(who: String, title: Meta, episodes: List<Pair<Int, Int>>, on: Boolean) {
+        if (!on || episodes.isEmpty()) return
+        val lists = kept(who).filterKeys { waiting.listens(who, it) }.ifEmpty { return }
+        life.launch(Dispatchers.Default) {
+            val found = looking.withLock { entries.ticked(title, episodes) }
+            for ((t, rewatches) in lists) tell(t) { for (at in found) waiting.watched(who, t, at.target, true, rewatches) }
+        }
+    }
+
+    /** Trakt's watchlist and Simkl's plan to watch go along with the profile's own. */
+    fun saved(lists: TrackerLists, on: Boolean, ids: suspend () -> TrackedIds) {
+        val there = listOf(Tracker.Trakt, Tracker.Simkl).filter(lists::connected).ifEmpty { return }
+        val known = life.async(Dispatchers.Default, CoroutineStart.LAZY) { ids() }
+        for (t in there) tell(t) { lists.save(known.await(), t, on) }
+    }
 
     /** For one playback, as it begins: the profile that is on then, and what its settings say then. Null while nobody is on. */
     fun playback(title: Meta, videoId: String): Playback? {

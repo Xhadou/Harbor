@@ -86,6 +86,9 @@ class Waiting(
     /** A sign-out by hand: nothing of it waits on. */
     fun clear(profile: String, t: Tracker) = write { old -> old.filterNot { it.profile == profile && it.tracker == t } }
 
+    /** Somebody is signed in there, or was until the sign-in was refused: what is told is sent or waits. */
+    fun listens(profile: String, t: Tracker): Boolean = account(profile, t) != null
+
     fun any(profile: String): Boolean = all().any { it.profile == profile }
 
     /** Tells Trakt or Simkl how a playback goes. A stop from 70 percent is a watch, kept until the tracker has it. */

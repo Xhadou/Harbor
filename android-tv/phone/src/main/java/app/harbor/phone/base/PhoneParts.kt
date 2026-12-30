@@ -310,8 +310,11 @@ private fun JsonObject.described(): AddonDescriptor? {
 }
 
 /** The settings of the profile that is on, or the primary's where it has none of its own yet. */
-val AppModel.settingsNow: JsonObject?
-    get() = active?.let { profileSettings.read(it.syncId) } ?: profiles.firstOrNull { it.isPrimary }?.let { profileSettings.read(it.syncId) }
+val AppModel.settingsNow: JsonObject? get() = settingsOf(active?.syncId)
+
+/** The same of a profile that need not be the one that is on any more. */
+fun AppModel.settingsOf(profile: String?): JsonObject? =
+    profile?.let { profileSettings.read(it) } ?: profiles.firstOrNull { it.isPrimary }?.let { profileSettings.read(it.syncId) }
 
 /** The profile whose Stremio login this one uses: its own, or the one its link leads to (`loginHolder` in Profiles.kt). */
 fun AppModel.loginOf(id: String): String {
