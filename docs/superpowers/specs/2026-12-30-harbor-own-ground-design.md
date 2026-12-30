@@ -59,6 +59,8 @@ The apps ask it first and Cinemeta after it:
   page is the end of the list.
 - After an answer other than 200, or none in time, the service is left alone for ten minutes, for the
   app's run. A `null` or an empty list doesn't count as a failure.
+- One question goes the other way round, Cinemeta first and the service when it fails: the score on a
+  single card. A screen of cards asks one each, and the service's free requests are shared (see below).
 - One helper in each app does this; no call site has its own fallback.
 - `Cinemeta` as an id (what is protected, what is left out of a list of add-ons) stays what it is.
 - The setting `cinemetaEnabled` keeps its key and meaning; its label is "Use Harbor for title details".
