@@ -35,10 +35,10 @@ public final class KeyCamera: FilmCamera {
     }
     private let state = OSAllocatedUnfairLock(uncheckedState: State())
 
-    public init(_ url: String, headers: [String: String], limits: Limits = Limits(), otherwise: @escaping @Sendable () -> (any FilmCamera)?) {
+    public init(_ url: String, headers: [String: String], limits: Limits = Limits(), for use: Meter.Use? = nil, otherwise: @escaping @Sendable () -> (any FilmCamera)?) {
         (self.limits, self.otherwise) = (limits, otherwise)
         reach = {
-            if url.lowercased().hasPrefix("http") { return FilmReach(url, headers: headers, connections: limits.together + 2) }
+            if url.lowercased().hasPrefix("http") { return FilmReach(url, headers: headers, connections: limits.together + 2, for: use) }
             return FilmFile(url.hasPrefix("file:") ? URL(string: url)?.path ?? url : url)
         }
         (taken, done) = AsyncStream.makeStream()

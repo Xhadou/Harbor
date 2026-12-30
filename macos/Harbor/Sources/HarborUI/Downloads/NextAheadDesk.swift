@@ -78,13 +78,15 @@ final class NextAheadDesk {
         if peers, let playing = player.opened?.torrent, playing.infoHash.lowercased() == s.stream.infoHash?.lowercased() {
             return fail(tr("Pre-download skipped to protect the currently playing torrent."))
         }
+        guard app.extras.storage.fits(s) else { return fail(tr(StorageDesk.waits)) }
         set(.preparing)
         if TorrentSource(s.stream) != nil, !peers, (try? await desk.link(s, episode: EpisodeHint(season: v.season, episode: v.episode))) == nil {
             if !Task.isCancelled { fail(tr("Could not prepare the next-episode download.")) }
             return
         }
         guard !Task.isCancelled else { return }
-        guard app.extras.downloads.add(r.title, video: v, videoId: v.id, source: s) != nil else { return fail(tr("Could not start the next-episode download.")) }
+        guard let made = app.extras.downloads.add(r.title, video: v, videoId: v.id, source: s) else { return fail(tr("Could not start the next-episode download.")) }
+        app.extras.storage.began(made, s)
         ran = true
         set(.queued)
         tell(player, tr("Pre-downloading {episode}", ["episode": Self.name(v)]))

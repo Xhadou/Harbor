@@ -53,6 +53,8 @@ public final class UpdateDownload: NSObject, URLSessionDownloadDelegate, Sendabl
         state.withLock { $0.moved = result }
     }
 
+    public func urlSession(_ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) { Meter.shared.count(metrics, of: task, as: .other) }
+
     public func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
         let (waiting, moved) = state.withLock { s in defer { s.waiting = nil; s.task = nil }; return (s.waiting, s.moved) }
         if let error { waiting?.resume(throwing: (error as? URLError)?.code == .cancelled ? CancellationError() : UpdateFailure.offline) }

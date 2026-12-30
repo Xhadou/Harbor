@@ -34,10 +34,11 @@ public final class FilmReach: NSObject, FilmBytes, URLSessionDataDelegate, @unch
     private var length: Int?
     private var session: URLSession!
     private var over = false
+    private let use: Meter.Use?, meter: Meter
 
-    public init?(_ address: String, headers: [String: String], connections: Int = 6) {
+    public init?(_ address: String, headers: [String: String], connections: Int = 6, for use: Meter.Use? = nil, meter: Meter = .shared) {
         guard let url = URL(string: address), ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return nil }
-        self.url = url
+        self.url = url; self.use = use; self.meter = meter
         let (agent, _) = StreamSetup.http(headers)
         self.headers = headers.filter { !["user-agent", "range", "accept-encoding", "connection", "host"].contains($0.key.lowercased()) }
             .merging(["User-Agent": agent, "Accept-Encoding": "identity"]) { _, own in own }
@@ -102,6 +103,8 @@ public final class FilmReach: NSObject, FilmBytes, URLSessionDataDelegate, @unch
         }
         if full { finish(dataTask, nil); dataTask.cancel() }
     }
+
+    public func urlSession(_ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) { meter.count(metrics, of: task, as: .film, for: use) }
 
     public func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) { finish(task, error.map { .failure($0) }) }
 

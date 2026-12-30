@@ -5,17 +5,18 @@ import SwiftUI
 enum KeptCache: CaseIterable {
     case pages, pictures, temporary
 
-    private static let pageFolders = ["people", "ids", "anime-names", "addon-directory", "addon-stars", "lists", "library"]
+    private static let pageFolders = ["people", "ids", "anime-names", "addon-directory", "addon-stars", "lists", "library", "tvdb", "fillers", "awards", "adaptations", "anime-picks", "anime-entries",
+                                      "pmdb", "continue-facts", "card-scores", "portraits", "sports", "guides"]
 
     /// Left out: what the torrent engine keeps, which has its own button and its own limits.
     var places: [URL] {
         let all = AppPaths.caches
         switch self {
         case .pages:
-            let homes = ((try? FileManager.default.contentsOfDirectory(at: all, includingPropertiesForKeys: nil)) ?? []).filter { $0.lastPathComponent.hasPrefix("home-") && $0.pathExtension == "json" }
+            let homes = ((try? FileManager.default.contentsOfDirectory(at: all, includingPropertiesForKeys: nil)) ?? []).filter { ($0.lastPathComponent.hasPrefix("home-") || $0.lastPathComponent == "live-titles.json") && $0.pathExtension == "json" }
             return Self.pageFolders.map { all.appending(path: $0, directoryHint: .isDirectory) } + homes
         // The phone's Search has pictures of its own making, and beside them which is whose.
-        case .pictures: return ["images", "kind-pictures", "kinds"].map { all.appending(path: $0, directoryHint: .isDirectory) }
+        case .pictures: return ["images", "kind-pictures", "kinds", "FilmPictures"].map { all.appending(path: $0, directoryHint: .isDirectory) }
         case .temporary: return ["subtitles", "update", "mpv-cache"].map { all.appending(path: $0, directoryHint: .isDirectory) }
         }
     }

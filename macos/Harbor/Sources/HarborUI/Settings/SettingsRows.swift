@@ -54,7 +54,7 @@ enum SettingsPart {
     case shaderPacks([String]), anime4k, torrentEngine, relay
     /// A part drawn beside its rows' own file.
     case made(@MainActor (AppModel) -> AnyView)
-    case backup, repair, caches([KeptCache]), licences, credits, plugins, pluginRepos
+    case backup, repair, licences, credits, plugins, pluginRepos
     case debridKeys([KeyRow]), usenet, streamingCatalogs
     case player(PlayerPart)
 }

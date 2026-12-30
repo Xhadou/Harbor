@@ -54,6 +54,13 @@ final class Household {
         guest = Profile(syncId: "g_\(UUID().uuidString)", name: "Tom", color: "#888888", isPrimary: false, shareWith: me.syncId, kid: false)
         #if os(macOS)
         _ = NSApplication.shared
+        #endif
+        Self.ownFolder()
+    }
+
+    /// Before a test makes an app: on a Mac its files would lie among those of the installed one.
+    static func ownFolder() {
+        #if os(macOS)
         if AppPaths.testFolder == nil { AppPaths.testFolder = FileManager.default.temporaryDirectory.appending(path: "harbor-tests-\(UUID().uuidString)", directoryHint: .isDirectory) }
         #endif
     }

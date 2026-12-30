@@ -138,7 +138,9 @@ const vi: Record<string, string> = {
   ...watching,
   ...ownGround,
   ...genreRails,
+  ...usage,
 };
 
 export default vi;
 import videoCast from "./vi/video-cast";
+import usage from "./vi/usage";

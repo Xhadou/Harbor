@@ -103,16 +103,19 @@ final class AutoDownloadDesk {
         let due = now.due(meta.videos, now: nowMs()) { v in
             center.items.contains { [id, meta.id].contains($0.titleId) && $0.season == v.season && $0.episode == v.episode && $0.status != .canceled && $0.status != .error }
         }
-        var tried = 0, found = 0
+        var tried = 0, found = 0, waits = false
         await inPairs(due) { [self] v in
             guard let now = self[id], now.left != 0, !now.grabbedKeys.contains(now.key(v)) else { return }
             tried += 1
             guard let pick = await app.bestDownload(title, v, maxHeight: now.maxHeight, peers: now.allowP2p), !Task.isCancelled else { return }
             found += 1
+            guard app.extras.storage.fits(pick.parsed) else { waits = true; return }
             // Another was taken while this one was looked for, and that was the last.
-            guard self[id].map({ $0.left != 0 }) == true, center.add(title, video: v, videoId: v.id, source: pick.parsed, label: BestDownload.label(pick.parsed)) != nil else { return }
+            guard self[id].map({ $0.left != 0 }) == true, let made = center.add(title, video: v, videoId: v.id, source: pick.parsed, label: BestDownload.label(pick.parsed)) else { return }
+            app.extras.storage.began(made, pick.parsed)
             change(id) { $0.took(v) }
         }
+        if waits { change(id) { $0.lastError = StorageDesk.waits } }
         if tried > 0, found == 0, !Task.isCancelled { change(id) { $0.lastError = trKey("no sources found") } }
     }
 }

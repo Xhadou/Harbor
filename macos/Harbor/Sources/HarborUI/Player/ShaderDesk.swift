@@ -51,7 +51,7 @@ final class ShaderDesk {
         for file in files {
             let to = folder.appending(path: file.name)
             if !again, let size = try? to.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 0 { continue }
-            guard let url = URL(string: file.url), let (data, r) = try? await URLSession.shared.data(from: url),
+            guard let url = URL(string: file.url), let (data, r) = try? await CountedSession.shared.data(from: url),
                   (r as? HTTPURLResponse)?.statusCode == 200, !data.isEmpty, (try? data.write(to: to, options: .atomic)) != nil else { return nil }
         }
         return folder.path

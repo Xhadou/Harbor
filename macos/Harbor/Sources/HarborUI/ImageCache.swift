@@ -63,7 +63,7 @@ public final class ImageCache: @unchecked Sendable {
         config.urlCache = nil
         config.httpMaximumConnectionsPerHost = 6
         config.timeoutIntervalForRequest = 20
-        session = URLSession(configuration: config)
+        session = .counted(config)
     }
 
     /// `HARBOR_DEV_PICTURES` has a test ask a stand-in for pictures too, as `HARBOR_DEV_OUTSIDE` does for everything else.

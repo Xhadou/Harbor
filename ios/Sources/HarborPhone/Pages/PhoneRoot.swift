@@ -95,6 +95,8 @@ final class Running {
         Task {
             // Before what it holds is put away under its owner.
             await before.extras.downloads.leave()
+            before.extras.storage.leave()
+            before.extras.usage.leave()
             turns = true
             look()
         }

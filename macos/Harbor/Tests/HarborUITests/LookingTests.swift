@@ -22,6 +22,7 @@ struct LookingTests {
         let web = try await Loopback { q in
             .text(#"{"streams":[\#(answers(String(q.path.split(separator: "/")[0])).joined(separator: ","))]}"#, type: "application/json")
         }
+        Household.ownFolder()
         let app = AppModel(environment: ["HARBOR_SERVICE_URL": "http://127.0.0.1:9", "HARBOR_DEV_OUTSIDE": "http://127.0.0.1:9", "HARBOR_DEV_LANGUAGE": "en"], store: MemoryStore(), secrets: MemoryStore())
         app.active = Profile(syncId: "me", name: "Sam", color: "#888888", isPrimary: true, kid: false)
         app.settings = ["instantPlay": true, "rememberLastStream": true, "keepSourceNextEpisode": true]
