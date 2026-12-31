@@ -166,7 +166,9 @@ private fun Room(film: FilmModel, slots: PlayerSlots, edges: Edges, small: () ->
     var tapWork by remember { mutableStateOf<Job?>(null) }
     val back = move<Float>(FILM)
     val one = LocalDensity.current.density
-    val bars = film.controlsShown && !film.atEnd && !film.inWindow && film.prompt == null && film.failure == null && !film.awaiting && !film.closed
+    // The page the film is waited for on, until it has opened.
+    var opening by remember { mutableStateOf(film.awaiting) }
+    val bars = !opening && film.controlsShown && !film.atEnd && !film.inWindow && film.prompt == null && film.failure == null && !film.awaiting && !film.closed
 
     fun tap(x: Float, width: Float) {
         if (film.panel != null) return film.closePanels()
@@ -200,7 +202,6 @@ private fun Room(film: FilmModel, slots: PlayerSlots, edges: Edges, small: () ->
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = black() }.background(Color.Black))
         if (film.inWindow) return@Box
         film.desk?.let { SecondLanguage(film, it, bars, with(room) { covered.toDp() }) }
-        if (film.awaiting || film.failure != null) Cover(film, edges)
 
         Box(
             Modifier.fillMaxSize()
@@ -257,6 +258,9 @@ private fun Room(film: FilmModel, slots: PlayerSlots, edges: Edges, small: () ->
                     }
                 },
         )
+
+        // Over what takes the touches, or its buttons couldn't be pressed.
+        Cover(film, edges) { opening = it }
 
         val quick = move<Float>(QUICK)
         AnimatedVisibility(bars, Modifier.fillMaxSize(), fadeIn(quick), fadeOut(quick)) { Bars(film, edges, foot, small) }

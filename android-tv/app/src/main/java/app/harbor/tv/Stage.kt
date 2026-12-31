@@ -258,22 +258,6 @@ private fun stageRequest(context: android.content.Context, url: String, fx: Fx):
         .memoryCachePolicy(coil.request.CachePolicy.DISABLED).build()
 }
 
-/**
- * The stage's picture once more, over something that is not ready to be seen: the player keeps
- * the title's artwork up, darkened, until its first frame is on screen, then lets it go. The
- * stage's own picture, so it is ready made; one quad, its darkening a colour filter.
- */
-@Composable
-internal fun StageCurtain(image: String?, visible: Boolean) {
-    val fx = LocalFx.current
-    val context = LocalContext.current
-    val alpha by animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) 0 else fx.stageFadeMs + 240, easing = LinearEasing), label = "curtain")
-    if (image == null || alpha == 0f) return
-    val picture by androidx.compose.runtime.produceState(StagePictures.ready(image), image) { if (value == null) value = StagePictures.make(context, image, fx) }
-    val darker = remember { androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToScale(0.56f, 0.56f, 0.56f, 1f) }) }
-    picture?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = alpha, colorFilter = darker) }
-}
-
 /** The trailer shade's stops as position, strength pairs: across the picture, and down it. */
 private val ShadeAcross = floatArrayOf(0f, 0.86f, 0.36f, 0.6f, 0.72f, 0f)
 private val ShadeDown = floatArrayOf(0f, 0.4f, 0.2f, 0f, 0.32f, 0f, 0.58f, 0.42f, 0.84f, 0.86f, 1f, 1f)
@@ -408,7 +392,7 @@ private fun boxBlur(src: IntArray, dst: IntArray, w: Int, h: Int, r: Int, horizo
 }
 
 /** Marks a stage picture to be shown as a wash of its colours: a poster, where a title has no wide picture. */
-private const val AMBIENT = "ambient:"
+internal const val AMBIENT = "ambient:"
 
 /** A poster as the stage shows it: never stretched across the screen, only its colours, softly. */
 internal fun ambientOf(poster: String?): String? = poster?.takeIf { it.isNotBlank() }?.let { AMBIENT + it }

@@ -1,5 +1,7 @@
 package app.harbor.tv
 
+import app.loaf.cat.CoverMoves
+import app.loaf.cat.FilmCover
 import androidx.compose.runtime.snapshotFlow
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
@@ -615,13 +617,23 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             },
         )
 
-        // The title's artwork holds the screen until there is a picture to show, as Netflix opens a film.
-        val artwork = remember { model.metaFor(p.id)?.background ?: backdropOf(p.id) ?: Stage.image }
-        StageCurtain(artwork, visible = !clock.started)
+        // The cat holds the screen until there is a picture to show, and opens into it.
+        val art = remember(current?.id) { listOfNotNull(current?.thumbnail, model.metaFor(p.id)?.background, backdropOf(p.id), Stage.image?.takeUnless { it.startsWith(AMBIENT) }).distinct() }
+        var opening by remember { mutableStateOf(!clock.started) }
+        FilmCover(
+            waits = !clock.started, art = art, load = { farPicture(context, it) }, moves = CoverMoves(rate = if (fx.introWall) 60 else 30),
+            stuck = clock.failed, widest = 460.dp,
+            // The controls stay their full time from when they are seen.
+            there = { opening = it; if (!it) lastKey[0] = System.currentTimeMillis() },
+        ) {
+            Text("Loafing…", Modifier.align(Alignment.TopCenter).padding(top = 24.dp).graphicsLayer { alpha = if (clock.failed) 0f else 0.85f }, style = H.label.copy(fontSize = 18.sp_()))
+            if (!clock.failed) Identity(model, p, current, Modifier.align(Alignment.BottomStart).padding(start = PlayerEdge, bottom = 48.dp))
+        }
 
-        Spinner(visible = clock.buffering && !clock.failed && model.episodeLoading == null)
+        Spinner(visible = clock.started && clock.buffering && !clock.failed && model.episodeLoading == null)
 
-        val shown = phase != Phase.Down
+        // Until the page is gone it is alone; the controls are there, unseen, and come up over the film.
+        val shown = phase != Phase.Down && (!opening || clock.failed)
         // Read while drawing: read here, every frame of a fade or slide composed the whole player.
         val alpha = animateFloatAsState(
             if (shown) 1f else 0f,
@@ -670,7 +682,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 }
             }
         }
-        if (shown || chromeThere) {
+        if (phase != Phase.Down || chromeThere) {
             Chrome(
                 model, p, current, clock, scrub, up = phase == Phase.Up,
                 prev = prev, next = next,
@@ -1194,6 +1206,12 @@ private fun Notice(text: String?) {
                 .background(Color(0xE6141619), RoundedCornerShape(50)).padding(horizontal = 22.dp, vertical = 10.dp),
         )
     }
+}
+
+/** A picture small enough to be read, for the page the cat waits on. */
+private suspend fun farPicture(context: android.content.Context, url: String): android.graphics.Bitmap? {
+    val request = coil.request.ImageRequest.Builder(context).data(url).size(384, 216).allowHardware(false).memoryCachePolicy(coil.request.CachePolicy.DISABLED).build()
+    return ((coil.Coil.imageLoader(context).execute(request) as? coil.request.SuccessResult)?.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
 }
 
 private fun Double.sp_f() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)

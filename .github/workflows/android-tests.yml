@@ -67,6 +67,7 @@ jobs:
             [app]=testReleaseUnitTest
             [shared]=testReleaseUnitTest
             [phone]=testDebugUnitTest
+            [loaf]=testDebugUnitTest
           )
           tasks=()
           for module in $(grep '^include(' settings.gradle.kts | grep -o '":[^"]*"' | tr -d '":'); do
