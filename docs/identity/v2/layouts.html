@@ -186,8 +186,8 @@
 
     <h2>A. The title where the player has it</h2>
     <p>
-      The cat has the middle to itself. The title is small, bottom left, exactly where it stands over
-      the timeline once the film runs.
+      The cat has the middle to itself. The title is small, bottom left, exactly where it stands
+      over the timeline once the film runs.
     </p>
     <div class="screen" data-look="a"></div>
 
@@ -206,15 +206,33 @@
     <script>
       const ART = "../../../src/assets/settings-preview/";
       const FILMS = [
-        { name: "SILO", wide: true, line: "S3 E2 · It's All Good", hue: 210, k: 0.45, art: "sherlock-jr-theater.webp" },
+        {
+          name: "SILO",
+          wide: true,
+          line: "S3 E2 · It's All Good",
+          hue: 210,
+          k: 0.45,
+          art: "sherlock-jr-theater.webp",
+        },
         { name: "The General", line: "", hue: 32, k: 0.8, art: "the-general-still.webp" },
-        { name: "The Toll of the Sea", line: "", hue: 160, k: 0.6, art: "the-toll-of-the-sea.webp" },
+        {
+          name: "The Toll of the Sea",
+          line: "",
+          hue: 160,
+          k: 0.6,
+          art: "the-toll-of-the-sea.webp",
+        },
       ];
       // One line, always. It says more only when there is something to say.
       const MOMENTS = [
         { label: "Starting", say: "Loafing…", stop: "Cancel" },
         { label: "Filling up", say: "Loafing… 62%", share: 0.62, stop: "Cancel" },
-        { label: "Slow source", say: "This source is slow. 2 peers, 0.3 MB/s", share: 0.08, stop: "Choose another source" },
+        {
+          label: "Slow source",
+          say: "This source is slow. 2 peers, 0.3 MB/s",
+          share: 0.08,
+          stop: "Choose another source",
+        },
       ];
       const LOOKS = {
         a: { seam: 57, cat: 400, name: 30 },
@@ -250,8 +268,13 @@
           cats.push(el.querySelector(".cat"));
           bars.push(el.querySelector(".bar i"));
         }
-        for (const [id, on] of [["films", film], ["moments", moment]])
-          document.querySelectorAll(`#${id} button`).forEach((b, i) => b.setAttribute("aria-pressed", i === on));
+        for (const [id, on] of [
+          ["films", film],
+          ["moments", moment],
+        ])
+          document
+            .querySelectorAll(`#${id} button`)
+            .forEach((b, i) => b.setAttribute("aria-pressed", i === on));
       }
       function paint(t) {
         const at = still ? LoafScenes.scenes.loafing.still : t;
@@ -260,7 +283,9 @@
         for (const c of cats) c.innerHTML = svg;
         for (const b of bars) {
           b.style.width = `${(share ?? 0.3) * 100}%`;
-          b.style.transform = share ? "" : `translateX(${(0.5 - 0.5 * Math.cos((at * Math.PI) / 1.1)) * 233}%)`;
+          b.style.transform = share
+            ? ""
+            : `translateX(${(0.5 - 0.5 * Math.cos((at * Math.PI) / 1.1)) * 233}%)`;
         }
       }
       const add = (id, names, press) => {
@@ -272,7 +297,11 @@
         }
       };
       add("films", ["Silo", "The General", "The Toll of the Sea"], (i) => (film = i));
-      add("moments", MOMENTS.map((m) => m.label), (i) => (moment = i));
+      add(
+        "moments",
+        MOMENTS.map((m) => m.label),
+        (i) => (moment = i),
+      );
       build();
       requestAnimationFrame(function frame(t) {
         paint(t / 1000);
