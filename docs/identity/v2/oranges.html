@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loaf · Oranges in the app</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 32px;
+      max-width: 1640px;
+      background: #232326;
+      color: #f5f5f7;
+      font:
+        15px/1.45 -apple-system,
+        sans-serif;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+      gap: 36px 28px;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 640;
+      margin: 12px 0 2px;
+    }
+    p {
+      margin: 0;
+      color: #b4b4ba;
+      max-width: 60ch;
+    }
+    .win {
+      background: #0b0b0d;
+      border-radius: 14px;
+      aspect-ratio: 1400/875;
+      position: relative;
+      overflow: hidden;
+    }
+    .side {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 17.4%;
+      background: url(../../media/screenshots/mac-movies.png) 0 0 / auto 100%;
+    }
+    .row {
+      position: absolute;
+      left: 17.4%;
+      right: 0;
+      bottom: 0;
+      height: 23%;
+      background: url(../../media/screenshots/mac-movies.png) 100% 100% / 121.1% auto;
+    }
+    .mid {
+      position: absolute;
+      left: 17.4%;
+      right: 0;
+      top: 0;
+      bottom: 23%;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      text-align: center;
+    }
+    .cat {
+      width: 56%;
+    }
+    .cat svg {
+      display: block;
+      overflow: visible;
+    }
+    .mid b {
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .mid span {
+      color: #a1a1a6;
+      font-size: 13px;
+    }
+    .icon {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      box-shadow: 0 0 0 1px #ffffff1a;
+    }
+  </style>
+  <body>
+    <script src="marks.js"></script>
+    <script src="rig.js"></script>
+    <script src="scenes.js"></script>
+    <script>
+      const WAYS = [
+        ["Toast", "The first orange, for comparison.", {}],
+        [
+          "Apricot",
+          "Lighter and dustier. The gentlest one that is still orange.",
+          {
+            body: "#E6B48A",
+            bake: "#C98D60",
+            crust: "#96603A",
+            crumb: "#FBEEDD",
+            hole: "#E2C6A4",
+            ink: "#2C1A12",
+          },
+        ],
+        [
+          "Caramel",
+          "Browner and quieter. Closest to real bread.",
+          {
+            body: "#C78C5C",
+            bake: "#A06A3F",
+            crust: "#714625",
+            crumb: "#F5E4CB",
+            hole: "#D8BC95",
+            ink: "#24150D",
+          },
+        ],
+        [
+          "Terracotta",
+          "Towards red clay. Warm, a little more grown-up.",
+          {
+            body: "#C47656",
+            bake: "#9F573C",
+            crust: "#6E3825",
+            crumb: "#F6E2D2",
+            hole: "#DBB79F",
+            ink: "#26130D",
+          },
+        ],
+        [
+          "Burnt orange",
+          "Deep and rich, like an old film poster.",
+          {
+            body: "#B5622F",
+            bake: "#8B4520",
+            crust: "#5E2B12",
+            crumb: "#F5E0C4",
+            hole: "#D8B48A",
+            ink: "#1F0F08",
+          },
+        ],
+        [
+          "Honey",
+          "Golden. Handsome, but near the IMDb yellow.",
+          {
+            body: "#D3A055",
+            bake: "#AC7A37",
+            crust: "#7B5323",
+            crumb: "#F9EBCF",
+            hole: "#E0C798",
+            ink: "#261A0D",
+          },
+        ],
+        [
+          "Marmalade",
+          "Cream bread, orange crust. The orange is a detail, not the whole cat.",
+          {
+            body: "#F0E4D2",
+            bake: "#D2834A",
+            crust: "#9A5528",
+            crumb: "#FFF9EE",
+            hole: "#E4D0B2",
+            ink: "#2A1B13",
+          },
+        ],
+        [
+          "Ember",
+          "Dark crust, and the cuts glow orange like an oven.",
+          {
+            body: "#6E3A22",
+            bake: "#4E2716",
+            crust: "#32170C",
+            crumb: "#F3A863",
+            hole: "#CF8242",
+            ink: "#160905",
+            eye: "#F7C48E",
+            cut: "#F3A863",
+            shine: "#4E2716",
+          },
+        ],
+        [
+          "Smoked",
+          "The app’s charcoal, with orange only along the back.",
+          {
+            body: "#47413E",
+            bake: "#C0703C",
+            crust: "#7A4120",
+            crumb: "#F5E3CC",
+            hole: "#D6B892",
+            ink: "#15110F",
+            eye: "#F5E3CC",
+            cut: "#F5E3CC",
+            shine: "#47413E",
+          },
+        ],
+      ];
+      const GROUND = { shadeA: 0.08 };
+      // The icon takes the coat as its ground; the two-tone cats use their crust.
+      const ICON = {
+        Marmalade: ["#D2834A", "#2A1B13"],
+        Ember: ["#2A130A", "#F3A863"],
+        Smoked: ["#C0703C", "#15110F"],
+      };
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        WAYS.map(([name, text, tone]) => {
+          const [bg, body] = ICON[name] || [tone.body || "#F2A050", tone.ink || "#33190F"];
+          return `<section><div class="win"><div class="side"></div><div class="mid"><div class="cat"></div><b>Loafing…</b><span>Syncing your library, 214 of 380 titles</span></div><div class="row"></div><svg class="icon" viewBox="0 0 100 100" style="background:${bg}"><g transform="translate(12 12) scale(.76)">${LoafMarks.list[0].draw({ body, cut: bg, ink: bg })}</g></svg></div><h2>${name}</h2><p>${text}</p></section>`;
+        }).join(""),
+      );
+      const cats = [...document.querySelectorAll(".cat")];
+      const show = (t) =>
+        cats.forEach(
+          (el, i) =>
+            (el.innerHTML = `<svg viewBox="-10 60 500 190">${LoafScenes.draw("loafing", t, { shade: WAYS[i][2].body || "#F2A050", ...GROUND, ...WAYS[i][2] })}</svg>`),
+        );
+      const held = Number(location.hash.slice(1)) || 0;
+      show(held || 3.05);
+      if (!held && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        (function play(now) {
+          show(now / 1000);
+          requestAnimationFrame(play);
+        })(0);
+    </script>
+  </body>
+</html>
