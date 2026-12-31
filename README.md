@@ -53,8 +53,8 @@ your library, your add-ons and your watch progress together.
 
 ## Why Loaf
 
-Loaf was called Harbor until version 1.3.2. It is an independent fork of [Harbor](https://github.com/Harborofficial/Harbor), rebuilt around
-the screens you watch on.
+Loaf was called Harbor until the end of 2026. It began as an independent fork of the open-source Harbor
+app by [Harborofficial](https://github.com/Harborofficial), rebuilt around the screens you watch on.
 
 - **On the Mac, it is a Mac app.** Written in Swift, with the system's own sidebar, menus and
   controls. Video plays through libmpv.
@@ -105,9 +105,11 @@ out those and statistics, plugins and friends; and the TV leaves out torrents.
 
 ## Download
 
-Everything is on the [Releases page](https://github.com/Xhadou/Harbor/releases). The Mac and iPhone
-apps are out as Loaf. The Android, Windows and TV apps take the new name with their next version, and
-until then their releases are still called Harbor.
+Everything is on the [Releases page](https://github.com/Xhadou/Harbor/releases).
+
+**Coming from Harbor?** Loaf is the same app under a new name. Update from inside it, or install Loaf
+over it: you stay signed in, and your settings, profiles and downloads stay. The Android phone and
+Windows files are still named `harbor-…`, because that is the name the older versions look for.
 
 ### Mac
 
@@ -124,9 +126,6 @@ Requires Apple silicon and **macOS 26 or later**.
    ```
 
 After that it updates itself from inside the app.
-
-**Coming from Harbor?** Loaf is the same app under a new name. Update from inside it: you stay signed in, and
-your settings, profiles and downloads stay.
 
 **Coming from the earlier app?** Until 1.1.4 there was a second edition for the Mac, written in React.
 It has ended. Update from inside it, and it becomes the app described here: you stay signed in, and
@@ -170,7 +169,7 @@ range (SDR). Please [report](https://github.com/Xhadou/Harbor/issues) what doesn
 
 Requires **Android TV 9 or later**.
 
-1. Get `harbor-tv-v<version>.apk` from the newest **Loaf TV** release on the
+1. Get `loaf-tv-v<version>.apk` from the newest **Loaf TV** release on the
    [Releases page](https://github.com/Xhadou/Harbor/releases).
 2. Sideload it, for example with the Downloader app or `adb install`.
 
@@ -295,7 +294,7 @@ No. Both are optional, and torrents are off on a fresh install.
 Yes, see [Download](#download). It can be installed beside the original Harbor.
 
 **Is there a Linux version?**
-Not from this fork. See the [original project](https://github.com/Harborofficial/Harbor).
+No.
 
 **Something broke.**
 Use **Report a bug** in Settings, or open an
@@ -308,8 +307,8 @@ screenshots for anything visual. [AGENTS.md](AGENTS.md) describes the convention
 
 ## Credits
 
-Loaf is built on [Harbor](https://github.com/Harborofficial/Harbor) by its original contributors,
-and on [libmpv](https://mpv.io), [Tauri](https://tauri.app), [React](https://react.dev),
+Loaf is built on the original Harbor by [Harborofficial](https://github.com/Harborofficial) and its
+contributors, whose code is under the [MIT License](LICENSE), and on [libmpv](https://mpv.io), [Tauri](https://tauri.app), [React](https://react.dev),
 [Anime4K](https://github.com/bloc97/Anime4K) and many more, listed in the app under
 **Licenses & attribution**. Animation by
 [@stass_motion](https://pro.fiverr.com/freelancers/stass_motion).
