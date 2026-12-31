@@ -31,9 +31,9 @@ import Testing
     }
 
     @Test func cancelTakesAPressAnywhereOnIt() {
-        // It is some 110 wide and 40 tall.
-        let middle = 500 - FilmStage<EmptyView>.Places(500).foot - 20
-        let places = [CGPoint(x: 400, y: middle), CGPoint(x: 356, y: middle), CGPoint(x: 444, y: middle), CGPoint(x: 400, y: middle - 16), CGPoint(x: 400, y: middle + 16)]
+        // It is some 110 wide and 40 tall, in the corner.
+        let margin = FilmStage<EmptyView>.Places.margin, y = 500 - margin - 20, x = 800 - margin - 55
+        let places = [CGPoint(x: x, y: y), CGPoint(x: x - 42, y: y), CGPoint(x: x + 42, y: y), CGPoint(x: x, y: y - 16), CGPoint(x: x, y: y + 16)]
         let title = TitleRef(id: "tt1", type: "movie", name: "Film")
         for p in places {
             #expect(pressed([p]) { go in AnyView(FilmStage(title: title, art: nil, line: nil, alive: false, cancel: ("Cancel", go)) { EmptyView() }.frame(width: 800, height: 500)) } == 1, "at \(p)")

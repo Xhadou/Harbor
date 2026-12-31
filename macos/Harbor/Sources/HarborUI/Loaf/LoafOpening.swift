@@ -6,6 +6,8 @@ import SwiftUI
 
 enum LoafOpening {
     static let length = 1.65
+    /// The line at the edge of each half.
+    static let thin: CGFloat = 1
     /// The line is on its way out before it parts.
     fileprivate static let line = 0.42, parts = 0.2
 

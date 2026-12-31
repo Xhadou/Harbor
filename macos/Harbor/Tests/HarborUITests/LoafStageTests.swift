@@ -6,7 +6,7 @@ import Testing
 @testable import HarborUI
 
 /// The loader and its opening, looked at in a window: HARBOR_LOAF names the folder the pictures go to.
-/// HARBOR_LOAF_ART: the film's picture; HARBOR_LOAF_SIZE: "1200x720"; HARBOR_LOAF_KIND: film, episode, stuck or heavy.
+/// HARBOR_LOAF_FRONT: over the other windows, without which a covered one shows no opening. HARBOR_LOAF_ART: the film's picture; HARBOR_LOAF_SIZE: "1200x720"; HARBOR_LOAF_KIND: film, episode, stuck or heavy.
 @MainActor
 @Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["HARBOR_LOAF"] != nil))
 struct LoafStageTests {
@@ -32,13 +32,7 @@ struct LoafStageTests {
                                 HStack { FilmPill("Go back", prominent: false) {}; FilmPill("Try again", prominent: true) {} }.padding(.top, 8)
                             }
                         } else {
-                            LoafWords(facts: kind == "film" ? "Connecting" : "Buffering 62% · 14 peers · 6.4 MB/s") {
-                                if kind == "heavy" {
-                                    Text(tr("This source is slow. Try another.")).font(.system(size: 13)).foregroundStyle(.white.opacity(0.7))
-                                    Text(tr("Heads up: this is a large file for peer-to-peer streaming, so it can take a while to start. A 1080p source or a debrid service will load faster."))
-                                        .font(Typeface.small).foregroundStyle(Color(hex: 0xFCD34D).opacity(0.85)).lineSpacing(2).frame(maxWidth: 440).fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
+                            LoafWords(kind == "film" ? LoafWords.loafing : kind == "heavy" ? tr("Heads up: this is a large file for peer-to-peer streaming, so it can take a while to start. A 1080p source or a debrid service will load faster.") : LoafWords.loafing + " 62%")
                         }
                     }
                 }
@@ -54,7 +48,7 @@ struct LoafStageTests {
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(rootView: Page(now: now, art: art, kind: env["HARBOR_LOAF_KIND"] ?? "film").environment(\.colorScheme, .dark))
         // Covered windows are drawn less often, so its pace is only true in front.
-        if env["HARBOR_LOAF_PACE"] == nil { window.orderBack(nil) } else { window.orderFrontRegardless() }
+        if env["HARBOR_LOAF_PACE"] == nil, env["HARBOR_LOAF_FRONT"] == nil { window.orderBack(nil) } else { window.orderFrontRegardless() }
         defer { window.close() }
         try await Task.sleep(for: .milliseconds(400))
         let film = try await Frames(window)

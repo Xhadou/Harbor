@@ -2,12 +2,11 @@ import HarborKit
 import QuartzCore
 import SwiftUI
 
-/// Before the first frame (cinematic-player-loader.tsx): the title's picture out of focus, its logo,
-/// the episode, and how far the source has come.
+/// Before the first frame (cinematic-player-loader.tsx): the title's picture out of focus, the cat, and in one line
+/// how far the source has come.
 struct LoaderView: View {
     let request: PlaybackRequest
     let swarm: Swarm?
-    let buffering: Bool
     /// How many sources gave way to this one.
     let gaveWay: Int
     /// Its peers take long: another source is offered.
@@ -22,7 +21,7 @@ struct LoaderView: View {
         let stuck = swarm?.phase == Swarm.Phase.none
         FilmStage(title: request.title, art: request.episode?.thumbnail ?? request.title.backdrop, line: episodeLine, alive: !stuck, share: swarm.map(\.readiness), opens: opens,
                   cancel: stuck ? nil : (slow && request.hasOthers ? tr("Choose another source") : tr("Cancel"), cancel)) {
-            if stuck { nobody } else { progress }
+            if stuck { nobody } else { LoafWords(says) }
         }
     }
 
@@ -31,32 +30,18 @@ struct LoaderView: View {
         return tr("S{s} E{e}", ["s": n.season, "e": n.episode]) + (request.episode.map { " · \($0.label)" } ?? "")
     }
 
-    private var doing: String {
-        guard let swarm else { return !request.isRemote ? tr("Loading") : gaveWay > 0 ? tr("Trying source {n}", ["n": gaveWay + 1]) : tr("Connecting") }
-        let share = Int((swarm.readiness * 100).rounded())
-        return (buffering ? tr("Buffering") : tr("Preparing stream")) + (share > 0 ? " \(share)%" : "")
-    }
-
-    private var progress: some View {
-        LoafWords(facts: ([doing] + (swarm.map { $0.peers > 0 ? [$0.peersText, $0.speedText] : [tr("Looking for peers…")] } ?? [])).joined(separator: " · ")) {
-            if let swarm {
-                Group {
-                    if swarm.phase == .slow {
-                        Text(tr("Found peers but no data yet. The torrent may be slow.")).transition(.opacity)
-                    } else if slow {
-                        Text(tr("This source is slow. Try another.")).transition(.opacity)
-                    }
-                }
-                .font(.system(size: 13)).foregroundStyle(.white.opacity(0.7))
-                if !kid, SourceTrouble.isHeavy(bytes: request.source?.size ?? (swarm.length > 0 ? Double(swarm.length) : nil)) {
-                    Text(tr("Heads up: this is a large file for peer-to-peer streaming, so it can take a while to start. A 1080p source or a debrid service will load faster."))
-                        .font(Typeface.small).foregroundStyle(Color(hex: 0xFCD34D).opacity(0.85)).lineSpacing(2)
-                        .frame(maxWidth: 440).fixedSize(horizontal: false, vertical: true).transition(.opacity)
-                }
+    /// One line, always: that it is loafing, until there is something better to know.
+    private var says: String {
+        guard let swarm else { return request.isRemote && gaveWay > 0 ? tr("Trying source {n}", ["n": gaveWay + 1]) : LoafWords.loafing }
+        if swarm.phase == .slow || slow {
+            if !kid, SourceTrouble.isHeavy(bytes: request.source?.size ?? (swarm.length > 0 ? Double(swarm.length) : nil)) {
+                return tr("Heads up: this is a large file for peer-to-peer streaming, so it can take a while to start. A 1080p source or a debrid service will load faster.")
             }
+            if swarm.phase == .slow { return tr("Found peers but no data yet. The torrent may be slow.") }
+            return tr("This source is slow. Try another.") + (swarm.peers > 0 ? " (\(swarm.peersText), \(swarm.speedText))" : "")
         }
-        .animation(Motion.quick, value: slow)
-        .animation(Motion.quick, value: swarm?.phase)
+        let share = Int((swarm.readiness * 100).rounded())
+        return LoafWords.loafing + (share > 0 ? " \(share)%" : "")
     }
 
     private var nobody: some View {
@@ -74,28 +59,54 @@ struct LoaderView: View {
     }
 }
 
-/// What is said under the cat: that it is loafing, and what is really going on.
-struct LoafWords<More: View>: View {
-    let facts: String
-    @ViewBuilder let more: More
+/// The one line under the cat.
+struct LoafWords: View {
+    /// The app's own word, in every language.
+    static let loafing = "Loafing…"
+    let text: String
+
+    init(_ text: String) { self.text = text }
 
     var body: some View {
-        VStack(spacing: 10) {
-            VStack(spacing: 4) {
-                // The app's own word, in every language.
-                Text(verbatim: "Loafing…").font(.system(size: 17, weight: .semibold))
-                Text(facts).font(.system(size: 14).monospacedDigit()).foregroundStyle(.white.opacity(0.7))
-                    .contentTransition(.opacity).animation(Motion.quick, value: facts)
+        Text(text).font(.system(size: 16, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.85)).lineSpacing(3)
+            .frame(maxWidth: 440).fixedSize(horizontal: false, vertical: true)
+            .contentTransition(.opacity).animation(Motion.quick, value: text)
+    }
+}
+
+/// What is on its way, small and in the corner where the player has it over its timeline: the episode, and under it the
+/// film's own lettering, or its name.
+private struct CornerTitle: View {
+    let title: TitleRef
+    let line: String?
+    @State private var logo: CGImage?
+    @State private var asked = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: logo == nil ? 2 : 8) {
+            if let line { Text(line).font(.system(size: 14, weight: .medium)).foregroundStyle(.white.opacity(0.8)).lineLimit(1) }
+            if let logo {
+                let size = LogoCut.size(logo, area: 7_400, within: CGSize(width: 220, height: 58))
+                Image(decorative: logo, scale: 1).resizable().interpolation(.high)
+                    .renderingMode(LogoTone.isBlack(logo, at: title.logoArt ?? "") ? .template : .original)
+                    .frame(width: size.width, height: size.height)
+                    .accessibilityHidden(false).accessibilityLabel(title.name).transition(.opacity)
+            } else {
+                Text(title.name).font(.system(size: 24, weight: .bold)).lineLimit(1).opacity(asked ? 1 : 0)
             }
-            .accessibilityElement(children: .combine)
-            more
+        }
+        .task(id: title.id) {
+            let art = title.logoArt, pixels = ImageCache.bucket(720)
+            if let art, let here = ImageCache.shared.cached(art, pixels: pixels) { logo = LogoCut.cut(here, at: art); return }
+            let found = if let art { await ImageCache.shared.image(art, pixels: pixels) } else { CGImage?.none }
+            if !Task.isCancelled { withAnimation(Motion.quick) { logo = found.map { LogoCut.cut($0, at: art ?? "") }; asked = true } }
         }
     }
 }
 
 /// What stands on screen while a film is on its way, from the press of Play to its first frame: its picture out of
-/// focus, its logo, the episode, the cat on the progress bar, and under them what is going on. It is made of two
-/// halves that meet at the bar, and opens there into the film.
+/// focus, the cat on the progress bar with a line under it, and the title in the corner. It is made of two halves that
+/// meet at the bar, and opens there into the film.
 struct FilmStage<Words: View>: View {
     let title: TitleRef
     let art: String?
@@ -112,13 +123,13 @@ struct FilmStage<Words: View>: View {
 
     /// Where things are in a window of this height; the smallest there is is 480 high.
     struct Places {
-        let seam, cat, title, foot: CGFloat
+        /// From the window's edges, as in the player.
+        static var margin: CGFloat { 28 }
+        let seam, cat: CGFloat
 
         init(_ height: CGFloat) {
             seam = (height * 0.56).rounded()
-            cat = min(max(height * 0.444, 220), 380).rounded()
-            title = min(max(height * 0.17, 60), 150).rounded()
-            foot = min(max(height * 0.055, 20), 40).rounded()
+            cat = min(max(height * 0.5, 220), 420).rounded()
         }
     }
 
@@ -144,8 +155,6 @@ struct FilmStage<Words: View>: View {
     private func upper(_ at: Places, _ size: CGSize) -> some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
-            TitleArt(title: title, height: at.title, font: .system(size: at.title * 0.42, weight: .bold)).frame(maxWidth: 640)
-            if let line { Text(line).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.7)).lineLimit(1).padding(.top, 8) }
             LoafCat(coat: coat ?? FilmLight.coat(art) ?? .silver, moves: alive && !reduceMotion, opens: opens)
                 .frame(width: at.cat, height: at.cat / LoafCat.shape)
                 .accessibilityHidden(true)
@@ -154,10 +163,11 @@ struct FilmStage<Words: View>: View {
         // The cat's belly is on the bar, not on its middle.
         .padding(.bottom, 1)
         .frame(width: size.width, height: at.seam)
+        // Behind the cat, whose chin hangs over it.
+        .background(alignment: .bottom) { LoafEdge(bar: at.cat, opens: opens).frame(height: LoafOpening.thin) }
         .background { FilmBackdrop(art: art).frame(width: size.width, height: size.height).frame(height: at.seam, alignment: .top).clipped() }
-        .overlay(alignment: .bottom) { LoafEdge(bar: at.cat, opens: opens).frame(height: 2.5) }
         .overlay(alignment: .bottom) {
-            LoadingBar(share: share, runs: alive).frame(width: at.cat, height: 5).offset(y: 2.5)
+            LoadingBar(share: share, runs: alive).frame(width: at.cat, height: 3).offset(y: 1.5)
                 .opacity(opens == nil ? 1 : 0).animation(.easeOut(duration: 0.15), value: opens == nil)
         }
         .foregroundStyle(.white)
@@ -165,8 +175,16 @@ struct FilmStage<Words: View>: View {
 
     private func lower(_ at: Places, _ size: CGSize) -> some View {
         VStack(spacing: 0) {
-            words.multilineTextAlignment(.center).padding(.top, 20)
+            words.multilineTextAlignment(.center).padding(.top, 22)
             Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 40)
+        .frame(width: size.width, height: size.height - at.seam)
+        .overlay(alignment: .bottomLeading) {
+            // Where nothing plays there are buttons in the middle, which need the room in a small window.
+            if cancel != nil || size.height > 640 { CornerTitle(title: title, line: line).frame(maxWidth: size.width * 0.55, alignment: .leading).padding(Places.margin) }
+        }
+        .overlay(alignment: .bottomTrailing) {
             if let cancel {
                 Button(action: cancel.press) {
                     Label(cancel.label, systemImage: "xmark").font(.system(size: 13, weight: .medium)).contentTransition(.opacity)
@@ -176,15 +194,13 @@ struct FilmStage<Words: View>: View {
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .capsule)
-                .padding(.bottom, at.foot)
+                .padding(Places.margin)
                 .transition(.opacity)
             }
         }
         .animation(Motion.quick, value: cancel?.label)
-        .padding(.horizontal, 40)
-        .frame(width: size.width, height: size.height - at.seam)
         .background { FilmBackdrop(art: art).frame(width: size.width, height: size.height).frame(height: size.height - at.seam, alignment: .bottom).clipped() }
-        .overlay(alignment: .top) { LoafEdge(bar: at.cat, opens: opens).frame(height: 2.5) }
+        .overlay(alignment: .top) { LoafEdge(bar: at.cat, opens: opens).frame(height: LoafOpening.thin) }
         .foregroundStyle(.white)
     }
 }
@@ -224,7 +240,7 @@ struct LoaderCover: View {
         let failed = model.failure != nil || model.live?.dead == true, waits = model.awaitingFrame && !failed
         ZStack {
             if waits || (opening && !failed) {
-                LoaderView(request: model.request, swarm: model.swarm, buffering: model.state.buffering, gaveWay: model.gaveWay, slow: model.slowPeers, kid: model.kid, opens: opens, cancel: { model.cancelToList() }, retry: { model.retry() })
+                LoaderView(request: model.request, swarm: model.swarm, gaveWay: model.gaveWay, slow: model.slowPeers, kid: model.kid, opens: opens, cancel: { model.cancelToList() }, retry: { model.retry() })
                     .allowsHitTesting(waits)
                     .accessibilityHidden(!waits)
                     // Once it has opened there is nothing left of it to fade.
