@@ -42,7 +42,7 @@ const HOLD_BACK: &str = r#"(() => {
   return "ready";
 })()"#;
 const LOADER: &str = r#"(() => {
-  const loader = document.querySelector(".harbor-connecting");
+  const loader = document.querySelector(".film-cover");
   return loader && Number(getComputedStyle(loader).opacity);
 })()"#;
 
