@@ -112,6 +112,7 @@ export function playbackPersistenceHarness(kind: "local" | "cloud" = "local") {
     recordWatchedBy: noop,
     recordAnimeCwId: noop,
     resumeLibraryGetOne: async () => libraryItem,
+    resumeHeld: () => false,
     libraryGetOne: () => cloudRead(),
     libraryGetOneStrict: async () => libraryItem,
     isNuvioProviderActive: () => false,

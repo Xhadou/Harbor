@@ -299,6 +299,20 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
     let retryTimer: number | null = null;
     (async () => {
       const isClassic = settings.homeMode === "classic";
+      const dedupRows = isClassic ? false : !settings.homeShowAllAddonRows;
+      // Asked for beside the built-in rows, and shown after them so that none is pushed down.
+      let addonsFailed = false;
+      const addonRows = loadAddonRows(authKey, {
+        dedup: dedupRows,
+        onFailed: (n) => {
+          if (n > 0) addonsFailed = true;
+        },
+      })
+        .then((rows) => rows.filter((a) => !isHiddenHomeCatalog(a)))
+        .catch(() => {
+          addonsFailed = true;
+          return [] as AddonRow[];
+        });
 
       let built: { rows: HomeRow[]; hero: Meta[]; heroRows?: string[]; failed?: number } = {
         rows: [],
@@ -341,25 +355,17 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
       }
       setHeroReady(true);
       if (settings.heroFeed && settings.heroFeed !== "classic") {
-        const feed = await fetchHeroFeed(settings.heroFeed).catch(() => [] as Meta[]);
-        if (!cancelled && feed.length >= 4) {
-          setHeroPool(feed);
-          setHeroRows([]);
-        }
+        void fetchHeroFeed(settings.heroFeed)
+          .catch(() => [] as Meta[])
+          .then((feed) => {
+            if (cancelled || feed.length < 4) return;
+            setHeroPool(feed);
+            setHeroRows([]);
+          });
       }
 
-      const dedupRows = isClassic ? false : !settings.homeShowAllAddonRows;
-      const addons = await loadAddonRows(authKey, {
-        dedup: dedupRows,
-        onFailed: (n) => {
-          if (n > 0) degraded = true;
-        },
-      })
-        .then((rows) => rows.filter((a) => !isHiddenHomeCatalog(a)))
-        .catch(() => {
-          degraded = true;
-          return [] as AddonRow[];
-        });
+      const addons = await addonRows;
+      if (addonsFailed) degraded = true;
       if (cancelled) return;
       const classicSource = settings.classicCatalogSource;
       const classicFiltered =

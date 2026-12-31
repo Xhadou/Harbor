@@ -194,9 +194,7 @@ function useAnimeBackdrop(meta: Meta): string | undefined {
     url: isAnime ? peekStaticHeroArt(meta.id)?.bg : undefined,
   }));
   useEffect(() => {
-    if (!isAnime || (meta.background && meta.background !== meta.poster)) {
-      return;
-    }
+    if (!isAnime) return;
     let cancelled = false;
     const resolve = async () => {
       await ensureStaticHeroArt().catch(() => {});
@@ -206,6 +204,7 @@ function useAnimeBackdrop(meta: Meta): string | undefined {
         setBackdrop({ meta, url: staticBg });
         return;
       }
+      if (meta.background && meta.background !== meta.poster) return;
       const url = await prepareExpandingCardArtwork(meta, settings.tmdbKey).catch(() => undefined);
       if (!cancelled) setBackdrop({ meta, url: url && url !== meta.poster ? url : undefined });
     };

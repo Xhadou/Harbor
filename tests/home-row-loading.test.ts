@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mergeLoadedHomeRows } from "../src/views/home/merge-loaded-rows";
@@ -47,4 +48,13 @@ test("removed rows stay removed and unpaged sources do not retain stale cards", 
   assert.deepEqual(mergeLoadedHomeRows([loaded], []), []);
   const unpaged = { ...firstPage, fetcher: undefined };
   assert.equal(mergeLoadedHomeRows([{ ...loaded, fetcher: undefined }], [unpaged])[0], unpaged);
+});
+
+test("addon rows are asked for beside the built-in rows and shown after them", () => {
+  const home = readFileSync("src/views/home.tsx", "utf8");
+  const asked = home.indexOf("const addonRows = loadAddonRows(");
+  assert.ok(asked >= 0 && asked < home.indexOf("await buildTmdbRows("));
+  const builtShown = home.indexOf("commitRows(mergeRows(built.rows, []))");
+  assert.ok(home.indexOf("await addonRows") > builtShown);
+  assert.doesNotMatch(home, /await fetchHeroFeed/);
 });

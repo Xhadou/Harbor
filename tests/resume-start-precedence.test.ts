@@ -35,8 +35,9 @@ function harness(local: any, patch: any = {}, privateProfile: string | null = nu
       saveResumeBatch: (batch: any) => writes.push(...batch),
     },
     "@/lib/cw-profile": { privateCwProfileId: () => privateProfile },
+    "@/lib/player/resume-hold": { holdResume: () => () => {}, releaseResume: () => {} },
     "@/lib/stremio": {
-      libraryGetOne: async () => {
+      libraryGetOneStrict: async () => {
         reads++;
         return remote;
       },

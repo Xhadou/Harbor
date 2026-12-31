@@ -1,6 +1,7 @@
 import { readResumeEntry, saveResumeBatch } from "@/lib/resume";
 import { privateCwProfileId } from "@/lib/cw-profile";
-import { episodeFromVideoId, libraryGetOne, type LibraryItem } from "@/lib/stremio";
+import { holdResume, releaseResume } from "@/lib/player/resume-hold";
+import { episodeFromVideoId, libraryGetOneStrict, type LibraryItem } from "@/lib/stremio";
 
 // Same ratio that marks an episode watched (PLAYBACK_FINISH_RATIO), so anything still unwatched resumes.
 const RESTART_THRESHOLD = 0.85;
@@ -9,6 +10,8 @@ const MAX_CACHE_KEYS_PER_ACCOUNT = 24;
 // A stored local resume is enough to start playback. A cold Stremio lookup
 // should not hold the media open; a warm lookup still wins inside this budget.
 const LOCAL_RESUME_REMOTE_BUDGET_MS = 500;
+// With no place of its own the PC waits longer: starting a film over is worse than a short wait.
+const UNKNOWN_RESUME_REMOTE_BUDGET_MS = 4000;
 
 type ResumeIdentity = {
   metaId: string;
@@ -28,6 +31,7 @@ type RemoteEntry = {
   at: number;
   promise: Promise<LibraryItem | null>;
   settled: boolean;
+  failed: boolean;
 };
 
 const remoteByAccount = new Map<string, Map<string, RemoteEntry>>();
@@ -56,9 +60,13 @@ export function resumeLibraryGetOne(authKey: string, id: string): Promise<Librar
     at: now,
     promise: Promise.resolve(null),
     settled: false,
+    failed: false,
   };
-  entry.promise = libraryGetOne(authKey, id)
-    .catch(() => null)
+  entry.promise = libraryGetOneStrict(authKey, id)
+    .catch(() => {
+      entry.failed = true;
+      return null;
+    })
     .finally(() => {
       entry.settled = true;
     });
@@ -133,6 +141,7 @@ export async function resolveStartMs({
       : null;
   const localEntry = twin && (!own || twin.t > own.t) ? twin : own;
   const local = localEntry?.ms ?? 0;
+  releaseResume(metaId, season, episode);
   if (!authKey || privateCwProfileId()) return { ms: local, fromRemote: false, finished: false };
   const matchesEpisode = (item: LibraryItem | null) => {
     if (!item) return false;
@@ -144,13 +153,24 @@ export async function resolveStartMs({
     const ep = item.state?.episode ?? fromVid?.episode;
     return se === season && ep === episode;
   };
-  const remotes =
-    local > 0
-      ? await remoteItemsWithin(
-          remoteItems({ metaId, authKey, imdbId, imdbVerified }),
-          LOCAL_RESUME_REMOTE_BUDGET_MS,
-        )
-      : await remoteItems({ metaId, authKey, imdbId, imdbVerified });
+  const lookup = remoteItems({ metaId, authKey, imdbId, imdbVerified });
+  const remotes = await remoteItemsWithin(
+    lookup,
+    local > 0 ? LOCAL_RESUME_REMOTE_BUDGET_MS : UNKNOWN_RESUME_REMOTE_BUDGET_MS,
+  );
+  if (!remotes && local <= 0) {
+    const answer = holdResume(metaId, season, episode);
+    void lookup.then((items) => {
+      const account = remoteByAccount.get(authKey);
+      // A lookup that failed says nothing about the server's place, so the hold stays.
+      const ids = lookupIds({ metaId, authKey, imdbId, imdbVerified });
+      if (ids.some((id) => account?.get(id)?.failed)) return;
+      const item = items.find((entry) => entry && matchesEpisode(entry));
+      const ms = item?.state?.timeOffset ?? 0;
+      const duration = item?.state?.duration ?? 0;
+      answer(duration > 0 && ms / duration >= finishRatio ? 0 : ms);
+    });
+  }
   if (!remotes) {
     const pct = localEntry?.pct;
     return {

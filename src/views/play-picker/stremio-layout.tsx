@@ -15,6 +15,7 @@ import { sortStreams } from "@/lib/streams/source-sort";
 import { FacetMenuRow } from "./facet-menu-row";
 import { FilterBuilder } from "./filter-builder";
 import { PendingChip, Spinner, usePendingAddon } from "./pending-addon";
+import { useGrowingLimit } from "./use-growing-limit";
 
 export function StremioLayout({
   streams,
@@ -123,6 +124,7 @@ export function StremioLayout({
       return 0;
     });
   }, [addonFiltered, facet, filter, addonRank, preserveOrder, sourceSort]);
+  const { limit, endRef, onFocus } = useGrowingLimit(visibleStreams.length);
   const filterLabel =
     filter === "all" ? t("All") : (addonOptions.find((o) => o.id === filter)?.name ?? t("All"));
   const filterLogo = filter === "all" ? null : (addonLogoMap.get(filter) ?? null);
@@ -223,8 +225,8 @@ export function StremioLayout({
           onSourceSort={(v) => update({ sourceSort: v })}
         />
       )}
-      <div className="flex flex-col gap-2">
-        {visibleStreams.map((s, i) => (
+      <div className="flex flex-col gap-2" onFocus={onFocus}>
+        {visibleStreams.slice(0, limit).map((s, i) => (
           <StremioRow
             key={`${s.url ?? s.infoHash ?? s.title}-${i}`}
             stream={s}
@@ -239,6 +241,7 @@ export function StremioLayout({
           />
         ))}
       </div>
+      {endRef && <div ref={endRef} aria-hidden className="h-px" />}
       {streams.length > 0 && visibleStreams.length === 0 && (
         <div className="flex flex-col items-center gap-3 rounded-2xl bg-elevated/60 px-5 py-6 text-center ring-1 ring-edge-soft">
           <p className="text-[14px] text-ink-muted">

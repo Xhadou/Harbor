@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchInstalledAddons, fetchManifestAt, filterEnabled } from "@/lib/addon-store";
-import { userAddons, withDebridKeys, type Addon } from "@/lib/addons";
+import { getUserAddonsRaw, lastKnownUserAddons, withDebridKeys, type Addon } from "@/lib/addons";
 import { resolveEffectiveStremioAuthKey } from "@/lib/auth";
 import { isNuvioSignedIn, isNuvioProviderActive } from "@/lib/nuvio/nuvio-client";
 import { fetchNuvioAddons } from "@/lib/nuvio/nuvio-sync";
@@ -87,19 +87,15 @@ export function useAddons(
       pmKey: settings.pmKey,
       dlKey: settings.dlKey,
     };
-    (async () => {
-      const isNuvio = isNuvioProviderActive();
-      const nuvioAddonMode = settings.nuvioAddonMode ?? "separate";
-
-      const stremioKey = resolveEffectiveStremioAuthKey(authKey);
-      const stremioAddons =
-        (!isNuvio || nuvioAddonMode === "combined") && stremioKey
-          ? filterEnabled(await userAddons(stremioKey).catch(() => []))
-          : [];
-      const nuvioAddons =
-        (isNuvio || nuvioAddonMode === "combined") && isNuvioSignedIn()
-          ? filterEnabled(await fetchNuvioAddons().catch(() => []))
-          : [];
+    let shown: string | null = null;
+    const isNuvio = isNuvioProviderActive();
+    const nuvioAddonMode = settings.nuvioAddonMode ?? "separate";
+    const stremioKey =
+      !isNuvio || nuvioAddonMode === "combined" ? resolveEffectiveStremioAuthKey(authKey) : null;
+    const wantsNuvio = (isNuvio || nuvioAddonMode === "combined") && isNuvioSignedIn();
+    const publish = async (account: Addon[], nuvio: Addon[]) => {
+      const stremioAddons = filterEnabled(account);
+      const nuvioAddons = filterEnabled(nuvio);
       const installed = filterEnabled(await fetchInstalledAddons().catch(() => []));
       if (cancelled) return;
       if (!isNuvio || nuvioAddonMode === "combined") {
@@ -136,7 +132,6 @@ export function useAddons(
         merged.push(...ordered);
       }
       const userStreamCount = merged.filter(declaresStream).length;
-      setUserHasStreamAddons(userStreamCount > 0);
       const list = withDebridKeys(merged, debridKeys);
       console.info(
         `[picker] authKey=${authKey ? "yes" : "no"} tbKey=${settings.tbKey ? "set" : "EMPTY"} stremioAddons=${stremioAddons.length} installed=${installed.length} merged=${merged.length} userStreamCount=${userStreamCount}`,
@@ -163,7 +158,22 @@ export function useAddons(
       console.info(
         `[picker] final addon list (${list.length}): ${list.map((a) => a.manifest.name).join(", ")}`,
       );
+      // A new list starts the source search over, so an unchanged one is not handed out.
+      const signature = JSON.stringify(list.map((a) => [a.transportUrl, a.manifest]));
+      if (signature === shown) return;
+      shown = signature;
+      setUserHasStreamAddons(userStreamCount > 0);
       setAddons(list);
+    };
+    (async () => {
+      const fresh = stremioKey ? getUserAddonsRaw(stremioKey).catch(() => null) : null;
+      const known = stremioKey ? lastKnownUserAddons(stremioKey) : null;
+      if (known && !wantsNuvio) await publish(known, []);
+      const nuvio = wantsNuvio ? await fetchNuvioAddons().catch(() => []) : [];
+      // Read again: a removal made meanwhile has already left the last known list.
+      const account = stremioKey ? ((await fresh) ?? lastKnownUserAddons(stremioKey) ?? []) : [];
+      if (cancelled) return;
+      await publish(account, nuvio);
     })();
     return () => {
       cancelled = true;

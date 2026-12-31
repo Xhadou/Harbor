@@ -156,16 +156,35 @@ async function call<T>(path: string, body: object): Promise<T | null> {
   }
 }
 
+// Each login's account list as last read or written here, so Play need not wait for it again.
+const lastKnown = new Map<string, Addon[]>();
+let writes = 0;
+
+export function lastKnownUserAddons(authKey: string): Addon[] | null {
+  return lastKnown.get(authKey) ?? null;
+}
+
+export function dropLastKnownAddons(removed: (addon: Addon) => boolean): void {
+  writes += 1;
+  for (const [key, list] of lastKnown) {
+    lastKnown.set(
+      key,
+      list.filter((a) => !removed(a)),
+    );
+  }
+}
+
+function rememberWritten(authKey: string, addons: Addon[]): void {
+  writes += 1;
+  lastKnown.set(authKey, addons.slice());
+}
+
 export async function userAddons(authKey: string): Promise<Addon[]> {
-  const result = await call<{ addons: Addon[] }>("addonCollectionGet", {
-    authKey,
-    type: "user",
-    update: false,
-  });
-  return result?.addons ?? [];
+  return (await getUserAddonsRaw(authKey)) ?? [];
 }
 
 export async function setUserAddons(authKey: string, addons: Addon[]): Promise<boolean> {
+  rememberWritten(authKey, addons);
   const result = await call<{ success?: boolean }>("addonCollectionSet", {
     authKey,
     type: "user",
@@ -182,26 +201,32 @@ export async function setUserAddons(authKey: string, addons: Addon[]): Promise<b
       };
     }),
   });
+  if (result != null) rememberWritten(authKey, addons);
   return result != null;
 }
 
 export async function getUserAddonsRaw(authKey: string): Promise<Addon[] | null> {
+  const begun = writes;
   const result = await call<{ addons: Addon[] }>("addonCollectionGet", {
     authKey,
     type: "user",
     update: false,
   });
   if (!result || !Array.isArray(result.addons)) return null;
+  // A read begun before a write may still hold what that write took out.
+  if (begun === writes) lastKnown.set(authKey, result.addons.slice());
   return result.addons;
 }
 
 export async function setUserAddonsRaw(authKey: string, addons: Addon[]): Promise<boolean> {
   if (addons.length === 0) return false;
+  rememberWritten(authKey, addons);
   const result = await call<{ success?: boolean }>("addonCollectionSet", {
     authKey,
     type: "user",
     addons,
   });
+  if (result != null) rememberWritten(authKey, addons);
   return result != null;
 }
 

@@ -97,6 +97,7 @@ for (const membership of [
     const mocks = {
       "@/lib/stremio": { libraryGetOneStrict: async () => membership },
       "@/lib/stremio-item-lock": { withItemLock: async (id, fn) => fn() },
+      "@/lib/player/resume-hold": { resumeHeld: () => false },
       "@/lib/watched-threshold": {
         isAnimePlayback: () => false,
         watchedThresholdForId: () => 85,
@@ -142,6 +143,7 @@ test("an unreachable membership read still reaches the write so the queue can re
       },
     },
     "@/lib/stremio-item-lock": { withItemLock: async (id, fn) => fn() },
+    "@/lib/player/resume-hold": { resumeHeld: () => false },
     "@/lib/watched-threshold": {
       isAnimePlayback: () => false,
       watchedThresholdForId: () => 85,
@@ -188,6 +190,7 @@ test("automatic Stremio watched marking uses the configured anime or other thres
     const mocks = {
       "@/lib/stremio": { libraryGetOneStrict: async () => null },
       "@/lib/stremio-item-lock": { withItemLock: async (_id, fn) => fn() },
+      "@/lib/player/resume-hold": { resumeHeld: () => false },
       "@/lib/stremio-write-queue": {
         queuedWatched: () => undefined,
         cloudLibraryPut: async (_auth, item) => {

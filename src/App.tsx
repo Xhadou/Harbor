@@ -11,7 +11,6 @@ import { memo, Suspense, useCallback, useEffect, useRef, useState, type ReactNod
 import { lazyView as lazy } from "@/lib/lazy-view";
 import { startIdleAway } from "@/lib/social/idle-away";
 import { requestAppBack } from "@/lib/app-back";
-import { ensureStaticHeroArt } from "@/lib/providers/anime-hero-art-static";
 import { ensureCuratedLogos } from "@/lib/curated-logos";
 import { ensureAwardMaster } from "@/lib/anime-awards-source";
 import { Sidebar } from "@/chrome/sidebar";
@@ -904,7 +903,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
   useEffect(() => {
     void ensureCuratedLogos();
     const id = window.setTimeout(() => {
-      void ensureStaticHeroArt();
       void ensureAwardMaster();
     }, 1500);
     return () => window.clearTimeout(id);

@@ -21,6 +21,7 @@ import { isLocalUrl } from "@/lib/player/local-url";
 import { isManuallyWatched, recordManualWatchedMeta, setManualWatched } from "@/lib/manual-watched";
 import { savePlayback } from "@/lib/playback-history";
 import { clearResume, saveResumeMs } from "@/lib/resume";
+import { resumeHeld } from "@/lib/player/resume-hold";
 import { isMovieWatchedLocal, setMovieWatchedLocal } from "@/lib/movie-watched";
 import { setViewedSeason } from "@/lib/season-view-pref";
 import { animeTrackerTarget } from "@/lib/tracker-progress";
@@ -224,6 +225,8 @@ export function useResumeAutosave(params: ResumeAutosaveParams) {
     if (sn.durationSec > 0 && sn.durationSec < STUB_MAX_SEC) return;
     const pos = current.position;
     if (pos < MIN_POSITION_SEC) return;
+    // A local place saved now would be newer than the server's and hide it at the next Play.
+    if (resumeHeld(s.meta.id, se, ep, pos * 1000)) return;
     const seasonForeign = splitSeasonForeign(s, se);
     const cs = seasonForeign ? se : canonSeason(s, se);
     const pickedPct = configuredWatchedThreshold(settingsRef.current, isAnimePlayback(s));

@@ -1,7 +1,13 @@
 import { safeFetch as fetch, safeFetchLocal } from "@/lib/safe-fetch";
 import { isLocalNetworkUrl } from "@/lib/local-network";
 import { readActiveStremioAuthKey } from "./auth";
-import { getUserAddonsRaw, setUserAddons, userAddons, type Addon } from "./addons";
+import {
+  dropLastKnownAddons,
+  getUserAddonsRaw,
+  setUserAddons,
+  userAddons,
+  type Addon,
+} from "./addons";
 import {
   applyOrderToItems,
   loadDisplayOrder,
@@ -596,6 +602,9 @@ export async function uninstallAddon(id: string, transportUrl?: string): Promise
     ? loadInstalled().filter((a) => a.transportUrl !== transportUrl)
     : loadInstalled().filter((a) => a.id !== id);
   saveInstalled(next);
+  dropLastKnownAddons((a) =>
+    transportUrl ? a.transportUrl === transportUrl : a.manifest.id === id,
+  );
   if (removed.length > 0) {
     const disabled = loadDisabledAddons();
     let touched = false;

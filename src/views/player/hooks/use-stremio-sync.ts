@@ -12,6 +12,7 @@ import { recordWatchedBy } from "@/lib/watched-by";
 import { recordAnimePlayId } from "@/lib/anime-cw-ids";
 import type { PlayerSrc } from "@/lib/view";
 import { resumeLibraryGetOne } from "@/lib/player/resume-start";
+import { resumeHeld } from "@/lib/player/resume-hold";
 import { playerLoadIdentity } from "@/lib/player/load-identity";
 import { isAnimePlayback, watchedThresholdForId } from "@/lib/watched-threshold";
 
@@ -400,6 +401,8 @@ async function writeLibraryItem(
   vidOverride?: string,
 ): Promise<string | null> {
   if (snap.durationSec > 0 && snap.durationSec < STUB_MAX_SEC) return null;
+  if (resumeHeld(src.meta.id, src.episode?.season, src.episode?.episode, positionSec * 1000))
+    return null;
   if (!base) {
     try {
       base = await libraryGetOneStrict(authKey, canonicalId);
