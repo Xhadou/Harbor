@@ -75,7 +75,7 @@ struct CountedSessionTests {
     }()
 
     /// Metrics come a moment after the answer.
-    private func counted(_ m: Meter, _ s: CountingServer, within: Double = 0.02, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+    private func counted(_ m: Meter, _ s: CountingServer, within: Double = 0.02, onTheWay: Double = 0, sourceLocation: SourceLocation = #_sourceLocation) async throws {
         var got: Int64 = 0, sent: Int64 = 0, still = 0
         for _ in 0 ..< 100 where still < 8 {
             try await Task.sleep(for: .milliseconds(50))
@@ -85,7 +85,7 @@ struct CountedSessionTests {
         }
         let real = Double(s.sent), asked = Double(s.received)
         // What was asked is part of what it cost; "sent" is what peers were given.
-        #expect(abs(Double(got) - real - asked) <= real * within + max(asked * 0.02, 10), "\(got) of \(s.sent) and \(s.received)", sourceLocation: sourceLocation)
+        #expect(abs(Double(got) - real - asked) <= real * within + max(asked * 0.02, 10) + onTheWay, "\(got) of \(s.sent) and \(s.received)", sourceLocation: sourceLocation)
         #expect(sent == 0, sourceLocation: sourceLocation)
     }
 
@@ -167,7 +167,8 @@ struct CountedSessionTests {
             try await Task.sleep(for: .milliseconds(700))
             if how == "cancel" { t.cancel() } else { session.invalidateAndCancel() }
         }
-        try await counted(m, s, within: 0.1)
+        // The server's last packet may never have arrived: on a slow machine it is much of the whole.
+        try await counted(m, s, within: 0.1, onTheWay: 4000)
     }
 
     @Test func oneThatBreaksOff() async throws {
