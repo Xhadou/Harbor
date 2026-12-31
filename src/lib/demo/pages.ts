@@ -84,7 +84,7 @@ export const PAGES: Page[] = [
     press("toolbar-toggle-sidebar", {});
   }),
   { name: "onboarding", scene: "first-start", shows: words(/^Pick your language$/) },
-  { name: "sign-in", scene: "signed-out", shows: words(/^Welcome to Harbor$/) },
+  { name: "sign-in", scene: "signed-out", shows: words(/^Choose a username$/) },
   { name: "profiles", scene: "profiles", shows: words(/^Who's watching\?$/) },
 ];
 
