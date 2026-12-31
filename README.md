@@ -33,11 +33,15 @@ your library, your add-ons and your watch progress together.
   <img src="docs/media/screenshots/mac-movies.png" width="900" alt="The Movies page in Loaf on the Mac: a still from The Mark of Zorro behind its title, with a row of classic film posters below">
 </p>
 
-| <img src="docs/media/screenshots/mac-subtitles.png" alt="Subtitle style settings with a live preview in Loaf on the Mac"> | <img src="docs/media/screenshots/mac-appearance.png" alt="The app icon choices in Loaf on the Mac"> |
-| :-----------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: |
-|                                                Subtitles, set up your way                                                 |                                       Pick the icon you like                                        |
+| <img src="docs/media/screenshots/mac-loading.png" alt="The loading page in Loaf on the Mac: a sliced loaf that is also a cat stretches on a thin line, in the blue of the film's picture"> | <img src="docs/media/screenshots/mac-opening.png" alt="The loading page opening along the line the cat lies on, with the film behind it"> |
+| :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------: |
+|                                                                        While a film loads, the cat takes its colour                                                                        |                                                     Then the page opens into the film                                                     |
 
-<sub>Loaf on the Mac with a demo list of public-domain films.</sub>
+| <img src="docs/media/screenshots/mac-subtitles.png" alt="Subtitle style settings with a live preview in Loaf on the Mac"> | <img src="docs/media/screenshots/mac-appearance.png" alt="The app icon choices in Loaf on the Mac: thirteen cats"> |
+| :-----------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------: |
+|                                                Subtitles, set up your way                                                 |                                               Pick the cat you like                                                |
+
+<sub>Loaf on the Mac with a demo list of public-domain films. Pictures: The Mark of Zorro (1920), The Thief of Bagdad (1924), The General (1926).</sub>
 
 <p align="center">
   <img src="docs/media/screenshots/iphone-title.png" width="280" alt="The title page of The Mark of Zorro (1920) in Loaf on the iPhone">
