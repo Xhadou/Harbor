@@ -37,7 +37,6 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import coil.transform.RoundedCornersTransformation
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -131,17 +130,18 @@ private fun OpeningCard(meta: Meta, wideUrl: String, width: Dp, modifier: Modifi
     val openPx = with(density) { wide.roundToPx() }
     val widthNow = { closedPx + ((openPx - closedPx) * progress.value).roundToInt() }
 
-    val radius = with(density) { CardRadius.toPx() }
     val posterPx = with(density) { (width.toPx() * fx.imageScale * fx.lift).toInt() }
     val poster = remember(meta.poster, posterPx) {
         ImageRequest.Builder(context).data(meta.poster).size(posterPx, (posterPx * 1.5f).toInt())
-            .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
+            .allowHardware(true).crossfade(fx.crossfadeMs).build()
     }
     val widePx = with(density) { (wide.toPx() * fx.imageScale).toInt() }
     val picture = remember(wideUrl, widePx) {
         ImageRequest.Builder(context).data(wideUrl).size(widePx, widePx * 9 / 16)
-            .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
+            .allowHardware(true).crossfade(fx.crossfadeMs).build()
     }
+    val posterShape = remember(fx) { fx.pictureShape() }
+    val pictureShape = remember(fx) { fx.pictureShape(lifted = false) }
     var posterIn by remember(meta.poster) { mutableStateOf(false) }
 
     Box(Modifier.zIndex(if (focused) 1f else 0f)) {
@@ -172,13 +172,13 @@ private fun OpeningCard(meta: Meta, wideUrl: String, width: Dp, modifier: Modifi
             }
             if (!covered) AsyncImage(
                 poster, meta.name,
-                Modifier.fillMaxSize().graphicsLayer { alpha = 1f - progress.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
+                Modifier.fillMaxSize().graphicsLayer { shape = posterShape; clip = true; alpha = 1f - progress.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
                 contentScale = ContentScale.Crop, onSuccess = { posterIn = true }, onError = { posterIn = true },
             )
             // Fetched ahead of the opening; one that is late fades in rather than pops.
             if (wideWanted || shown) AsyncImage(
                 picture, null,
-                Modifier.fillMaxSize().graphicsLayer { alpha = progress.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
+                Modifier.fillMaxSize().graphicsLayer { shape = pictureShape; clip = true; alpha = progress.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
                 contentScale = ContentScale.Crop,
             )
             if (trailerLive) TrailerLayer(meta, waitMs = Previews.TRAILER_AFTER_MS, maxHeight = fx.trailerHeight, paused = !open, corner = CardRadius) { Previews.playing = it }

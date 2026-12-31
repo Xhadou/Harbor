@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -47,11 +48,16 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import coil.transform.RoundedCornersTransformation
 
 /** Cards' corners: the Apple TV app's are soft but not round. */
 internal val CardRadius = 12.dp
 private val CardShape = RoundedCornerShape(CardRadius)
+
+/**
+ * What cuts a card's picture to its corners as it is drawn. Cutting it on the processor first took a second full
+ * picture for each card, and the clean-ups after those held up scrolling. `lifted`: decoded for the size the card has in focus.
+ */
+internal fun Fx.pictureShape(lifted: Boolean = true) = RoundedCornerShape(CardRadius / (imageScale * if (lifted) lift else 1f))
 
 /** The space between cards in a row: tvOS's 40 pt. */
 internal val CardGap = 20.dp
@@ -166,10 +172,9 @@ internal fun PosterTile(
     val context = LocalContext.current
     val density = LocalDensity.current
     val widthPx = with(density) { (width.toPx() * fx.imageScale * fx.lift).toInt() }
-    val radius = with(density) { CardRadius.toPx() }
     val request = remember(poster, widthPx) {
         ImageRequest.Builder(context).data(poster).size(widthPx, (widthPx * 1.5f).toInt())
-            .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
+            .allowHardware(true).crossfade(fx.crossfadeMs).build()
     }
     var loaded by remember(poster) { mutableStateOf(false) }
     // No picture coming: the plain panel with the name, not a shimmer that never ends.
@@ -190,7 +195,7 @@ internal fun PosterTile(
             ) {
                 Text(name, style = H.label.copy(color = H.dim, fontSize = 14.sp_()), maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
-            if (poster != null) AsyncImage(request, name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { loaded = true }, onError = { missing = true })
+            if (poster != null) AsyncImage(request, name, Modifier.fillMaxSize().clip(fx.pictureShape()), contentScale = ContentScale.Crop, onSuccess = { loaded = true }, onError = { missing = true })
             if (progress > 0f) ProgressLine(progress, Modifier.align(Alignment.BottomStart).padding(10.dp))
             Sheen(focused)
         }
@@ -218,10 +223,9 @@ internal fun LandscapeTile(
     val context = LocalContext.current
     val density = LocalDensity.current
     val widthPx = with(density) { (width.toPx() * fx.imageScale * fx.lift).toInt() }
-    val radius = with(density) { CardRadius.toPx() }
     val request = remember(picture, widthPx) {
         ImageRequest.Builder(context).data(picture).size(widthPx, widthPx * 9 / 16)
-            .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
+            .allowHardware(true).crossfade(fx.crossfadeMs).build()
     }
     var logoFailed by remember(logo) { mutableStateOf(logo == null) }
     var pictureIn by remember(picture) { mutableStateOf(false) }
@@ -235,7 +239,7 @@ internal fun LandscapeTile(
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .clickable(interactionSource = null, indication = null, onClick = onClick),
         ) {
-            AsyncImage(request, name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { pictureIn = true }, onError = { pictureIn = true })
+            AsyncImage(request, name, Modifier.fillMaxSize().clip(fx.pictureShape()), contentScale = ContentScale.Crop, onSuccess = { pictureIn = true }, onError = { pictureIn = true })
             // The foot darkens under the logo so it reads on any picture; a small area, cheap on every tier.
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().fillMaxHeight(0.55f).background(Brush.verticalGradient(0f to Color.Transparent, 1f to Color(0xB3000000)), RoundedCornerShape(bottomStart = CardRadius, bottomEnd = CardRadius)))
             if (!logoFailed) {

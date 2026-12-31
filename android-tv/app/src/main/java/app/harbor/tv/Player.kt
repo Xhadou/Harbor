@@ -59,6 +59,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -100,6 +101,7 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -107,7 +109,6 @@ import androidx.tv.material3.Text
 import app.harbor.core.usage.labelled
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import coil.transform.RoundedCornersTransformation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -153,12 +154,17 @@ private class Clock {
     var started by mutableStateOf(false)
 }
 
+/** How far off a jump may land. */
+@UnstableApi
+private val NEARBY = SeekParameters(2_000_000, 2_000_000)
+
 /**
  * Left and Right on the seek bar, and on the remote while the chrome is away. A held button
  * repeats every few frames, and a seek per repeat stutters the decoder, so presses gather
  * into one seek. Held longer, each press goes further: 10 s, then 30 s after ten presses,
  * then 60 s after twenty-six.
  */
+@OptIn(UnstableApi::class)
 private class Scrub(private val scope: CoroutineScope, private val player: ExoPlayer) {
     var pending by mutableStateOf<Long?>(null)
         private set
@@ -177,7 +183,13 @@ private class Scrub(private val scope: CoroutineScope, private val player: ExoPl
 
     fun flush() {
         commit?.cancel()
-        pending?.let { player.seekTo(it) }
+        pending?.let {
+            // The nearest whole picture close by shows sooner than the exact spot, which is decoded up to first.
+            // For these jumps alone: a resume point, a skipped intro and its undo go where they say.
+            player.setSeekParameters(NEARBY)
+            player.seekTo(it)
+            player.setSeekParameters(SeekParameters.EXACT)
+        }
         pending = null
         run = 0
     }
@@ -201,7 +213,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     val player = remember {
         val http = OkHttpDataSource.Factory(Net.client.labelled(label))
         val load = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(15_000, 30_000, 1_500, 3_000)
+            .setBufferDurationsMs(15_000, 30_000, 1_000, 3_000)
             .setTargetBufferBytes(24 * 1024 * 1024)
             .build()
         ExoPlayer.Builder(context, playerRenderers(context, subDelay))
@@ -1042,12 +1054,11 @@ private fun UpNext(
             val still = ep.thumbnail ?: meta?.background
             if (still != null) {
                 val px = with(density) { stillW.toPx().toInt() }
-                val radius = with(density) { 10.dp.toPx() }
                 val request = remember(still) {
                     ImageRequest.Builder(context).data(still).size(px, px * 9 / 16)
-                        .transformations(RoundedCornersTransformation(radius)).allowHardware(true).build()
+                        .allowHardware(true).build()
                 }
-                AsyncImage(request, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                AsyncImage(request, null, Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
             }
         }
         Spacer(Modifier.width(18.dp))

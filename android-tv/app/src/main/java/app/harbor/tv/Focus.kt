@@ -249,6 +249,9 @@ private fun Modifier.offstage(off: Boolean): Modifier = this
     // Back still has to reach the screen on show.
     .onPreviewKeyEvent { off && it.key != Key.Back }
 
+/** The corners a card's picture has in focus, which is where it sets off and lands. */
+private val MorphShape = androidx.compose.foundation.shape.RoundedCornerShape(CardRadius)
+
 /**
  * The pressed card's picture, crossing between two screens over both of them: going in, it
  * grows out of the card and dissolves into the page; coming back, it gathers into the card.
@@ -284,6 +287,8 @@ fun MorphFlight() {
                         val landing = if (f.forward) 1f else (out / 0.12f).coerceIn(0f, 1f)
                         alpha = (1f - (out - 0.3f) / 0.6f).coerceIn(0f, 1f) * landing
                         compositingStrategy = CompositingStrategy.ModulateAlpha
+                        shape = MorphShape
+                        clip = true
                     },
                 contentScale = ContentScale.Crop,
             )

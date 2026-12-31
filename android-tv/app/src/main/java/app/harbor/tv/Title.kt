@@ -58,6 +58,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -83,7 +84,6 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import coil.transform.RoundedCornersTransformation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -796,7 +796,6 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, upNext: Boo
     val width = 260.dp
     val stillHeight = width * 9f / 16f
     val widthPx = with(density) { (width.toPx() * fx.imageScale).toInt() }
-    val radius = with(density) { CardRadius.toPx() }
     // An episode without a still of its own shows the series' picture, darkened, with its number
     // over it, so a new season is never a row of empty boxes.
     var stillFailed by remember(v.thumbnail) { mutableStateOf(v.thumbnail == null) }
@@ -804,7 +803,7 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, upNext: Boo
     val stand = stillFailed && art != null
     val still = remember(v.thumbnail, art, stand, widthPx) {
         ImageRequest.Builder(context).data(if (stand) art else v.thumbnail).size(widthPx, widthPx * 9 / 16)
-            .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
+            .allowHardware(true).crossfade(fx.crossfadeMs).build()
     }
     Column(Modifier.width(width)) {
         Box(
@@ -818,7 +817,7 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, upNext: Boo
         ) {
             if (!pictureIn && (!stillFailed || stand)) Box(Modifier.matchParentSize().shimmer())
             if (!stillFailed || stand) AsyncImage(
-                still, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                still, null, Modifier.fillMaxSize().clip(fx.pictureShape(lifted = false)), contentScale = ContentScale.Crop,
                 alpha = if (watched) 0.55f else 1f,
                 onSuccess = { pictureIn = true }, onError = { if (stand) pictureIn = true else stillFailed = true },
             )
