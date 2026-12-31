@@ -136,7 +136,7 @@ export function SeekBarPanel() {
           desc={
             isHarborDesktop()
               ? t("The filled part of the timeline. White unless you pick a color.")
-              : t("The filled part of the timeline. Default follows your Harbor accent.")
+              : t("The filled part of the timeline. Default follows your Loaf accent.")
           }
         >
           <div className="flex w-full flex-wrap items-center gap-2.5">

@@ -203,7 +203,7 @@ function AppIconPicker() {
 
       <SRow
         title={t("Or try one of ours")}
-        description={t("{n} Harbor icons", { n: APP_ICON_PRESETS.length })}
+        description={t("{n} Loaf icons", { n: APP_ICON_PRESETS.length })}
         onClick={() => setOpen((o) => !o)}
         trailing={
           <ChevronDown
@@ -309,7 +309,7 @@ export function LogoPicker() {
   const t = useT();
   return (
     <div className="flex flex-col gap-5">
-      {/* The logo and wordmark sit in Harbor's own sidebar; a Mac's is the native one, which
+      {/* The logo and wordmark sit in Loaf's own sidebar; a Mac's is the native one, which
           draws neither. */}
       {!isHarborDesktop() && (
         <div className="harbor-settings-group">

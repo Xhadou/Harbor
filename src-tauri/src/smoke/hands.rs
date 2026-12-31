@@ -423,12 +423,12 @@ pub(super) async fn try_window(hands: &Hands<'_>, checks: &mut Vec<Check>) -> Ou
     Ok(())
 }
 
-/// Presses Close and lets Harbor end by itself; that it has to be stopped is a failure.
+/// Presses Close and lets Loaf end by itself; that it has to be stopped is a failure.
 pub(super) async fn close(app: &AppHandle, hands: &Hands<'_>) {
     if let Err(error) = hands.press(Button::Close).await {
         eprintln!("[harbor::smoke] close: {error}");
     }
     tokio::time::sleep(Duration::from_secs(10)).await;
-    eprintln!("[harbor::smoke] Close did not end Harbor");
+    eprintln!("[harbor::smoke] Close did not end Loaf");
     app.exit(3);
 }

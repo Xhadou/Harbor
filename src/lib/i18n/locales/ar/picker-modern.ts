@@ -13,14 +13,13 @@ const pickerModern: Record<string, string> = {
   "No source matches these filters.": "لا يوجد مصدر يطابق هذه المرشّحات.",
   "None of the {n} sources match these filters.":
     "لا شيء من المصادر البالغ عددها {n} يطابق هذه المرشّحات.",
-  "Harbor's pick is {name} in {resolution}, {size}.":
-    "اختيار Harbor هو {name}، {resolution}، {size}.",
-  "With these filters, Harbor's pick is {name} in {resolution}, {size}.":
-    "مع هذه المرشّحات، اختيار Harbor هو {name}، {resolution}، {size}.",
-  "Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "اختيار Harbor يأتي من {addon}، {resolution}، {size}.",
-  "With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "مع هذه المرشّحات، اختيار Harbor يأتي من {addon}، {resolution}، {size}.",
+  "Loaf's pick is {name} in {resolution}, {size}.": "اختيار Loaf هو {name}، {resolution}، {size}.",
+  "With these filters, Loaf's pick is {name} in {resolution}, {size}.":
+    "مع هذه المرشّحات، اختيار Loaf هو {name}، {resolution}، {size}.",
+  "Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "اختيار Loaf يأتي من {addon}، {resolution}، {size}.",
+  "With these filters, Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "مع هذه المرشّحات، اختيار Loaf يأتي من {addon}، {resolution}، {size}.",
   "unknown quality": "جودة غير معروفة",
   "size unknown": "الحجم غير معروف",
   "Played last time.": "شُغِّل في المرة السابقة.",
@@ -36,7 +35,7 @@ const pickerModern: Record<string, string> = {
   "A batch.": "حزمة حلقات.",
   "With {first} and {second}.": "مع {first} و{second}.",
   "With {format}.": "مع {format}.",
-  "In Harbor ranking order.": "بترتيب Harbor.",
+  "In Loaf ranking order.": "بترتيب Loaf.",
   "In addon order.": "بترتيب الإضافات.",
   "In Watch Together order, the host's source first.": "بترتيب المشاهدة معاً، ومصدر المضيف أولًا.",
   "Click a heading to sort by it.": "انقر على عنوان عمود للترتيب حسبه.",
@@ -48,12 +47,12 @@ const pickerModern: Record<string, string> = {
   "Sorted by seeders, fewest first.": "مرتّبة حسب الموزّعين، الأقل أولًا.",
   "Sorted by size, largest first.": "مرتّبة حسب الحجم، الأكبر أولًا.",
   "Sorted by size, smallest first.": "مرتّبة حسب الحجم، الأصغر أولًا.",
-  "Back to Harbor ranking": "العودة إلى ترتيب Harbor",
+  "Back to Loaf ranking": "العودة إلى ترتيب Loaf",
   "Back to addon order": "العودة إلى ترتيب الإضافات",
   "Back to Watch Together order": "العودة إلى ترتيب المشاهدة معاً",
   "The list has changed.": "تغيّرت القائمة.",
   Seeders: "الموزّعون",
-  "Harbor's pick": "اختيار Harbor",
+  "Loaf's pick": "اختيار Loaf",
   Table: "جدول",
   "Table puts the picture and the filters at the side and every source in one list you sort by its headings.":
     "عرض «جدول» يضع الصورة والمرشّحات على الجانب وكل المصادر في قائمة واحدة ترتّبها من عناوين أعمدتها.",

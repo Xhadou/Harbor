@@ -16,7 +16,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Capture phase: Harbor's navigation layer takes Escape as Back before a
+  // Capture phase: Loaf's navigation layer takes Escape as Back before a
   // bubbling listener would ever see it.
   useEscape(onClose);
   const dialogRef = useRef<HTMLFormElement>(null);

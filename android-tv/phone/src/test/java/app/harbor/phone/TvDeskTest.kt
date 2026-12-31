@@ -267,7 +267,7 @@ class TvDeskTest {
         assertTrue(r.desk.scanning)
     }
 
-    @Test fun `signed out by Harbor while sending, it waits for the sign-in`() = tried { r ->
+    @Test fun `signed out by Loaf while sending, it waits for the sign-in`() = tried { r ->
         r.came()
         r.tv.answers += TvSent.Refused
         r.signedIn = false

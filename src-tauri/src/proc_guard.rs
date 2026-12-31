@@ -37,7 +37,7 @@ pub fn adopt_id(id: u32) {
     let _ = id;
 }
 
-/// `cmd.output()` for a helper that must not outlive Harbor: on Windows one that still runs
+/// `cmd.output()` for a helper that must not outlive Loaf: on Windows one that still runs
 /// keeps its .exe locked, and an update can't replace it.
 pub fn output(cmd: &mut Command) -> impl Future<Output = io::Result<Output>> {
     #[cfg(not(windows))]
@@ -51,7 +51,7 @@ pub fn output(cmd: &mut Command) -> impl Future<Output = io::Result<Output>> {
     }
 }
 
-/// `cmd.status()` for a helper that must not outlive Harbor.
+/// `cmd.status()` for a helper that must not outlive Loaf.
 pub fn status(cmd: &mut Command) -> impl Future<Output = io::Result<ExitStatus>> {
     #[cfg(not(windows))]
     return cmd.status();
@@ -95,7 +95,7 @@ mod win {
     use windows::Win32::System::Threading::{OpenProcess, PROCESS_SET_QUOTA, PROCESS_TERMINATE};
 
     /// Windows ends every process in the job when its last handle closes, which it does for us
-    /// however Harbor ends.
+    /// however Loaf ends.
     pub struct Job(HANDLE);
     unsafe impl Send for Job {}
     unsafe impl Sync for Job {}
@@ -132,7 +132,7 @@ mod win {
         pub fn assign(&self, raw: isize) {
             let process = HANDLE(raw as *mut core::ffi::c_void);
             if let Err(error) = unsafe { AssignProcessToJobObject(self.0, process) } {
-                eprintln!("[harbor::proc] a helper may outlive Harbor: {error}");
+                eprintln!("[harbor::proc] a helper may outlive Loaf: {error}");
             }
         }
 

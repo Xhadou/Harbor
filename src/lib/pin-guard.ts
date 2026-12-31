@@ -1,7 +1,7 @@
 /**
  * How often a PIN may be guessed. A PIN is four digits, so what keeps it is the waiting: five
  * wrong tries are free, then each one more costs a wait that doubles. Kept in storage, so
- * neither closing the prompt nor relaunching Harbor gives the tries back.
+ * neither closing the prompt nor relaunching Loaf gives the tries back.
  */
 const KEY = "harbor.pintries.v1";
 const FREE_TRIES = 5;

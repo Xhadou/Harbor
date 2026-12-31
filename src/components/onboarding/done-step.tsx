@@ -21,7 +21,7 @@ export function DoneStep({ mac }: { mac?: MacSetupSummary }) {
           <h1 className="mac-type-title text-ink">{t("You're set.")}</h1>
           <p className="mac-type-lead text-balance text-ink-muted">
             {mac.sourceCount === 0
-              ? t("No streaming source yet. Harbor will ask for one the first time you press Play.")
+              ? t("No streaming source yet. Loaf will ask for one the first time you press Play.")
               : mac.sourceCount === 1
                 ? t("One streaming source is ready.")
                 : t("{n} streaming sources are ready.", { n: mac.sourceCount })}

@@ -9,7 +9,7 @@ enum Theme {
     static let inkMuted = ink(0.64, 0.85)
     static let inkSubtle = ink(0.42, 0.7)
     static let danger = Color(hex: 0xFF6961)
-    /// A switch that is on: Harbor has no accent, and the knob is white.
+    /// A switch that is on: Loaf has no accent, and the knob is white.
     static let on = Color(white: 0.5)
 
     /// From the screen's edge to what is on a page.

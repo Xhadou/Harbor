@@ -13,8 +13,8 @@ import kotlinx.coroutines.withContext
 
 /*
  * The profile's Continue Watching on the TV's own home screen, in the launcher's Play Next
- * row (Android 8 and later), so a show resumes without opening Harbor first. A program opens
- * the title's page in Harbor, once a profile is picked.
+ * row (Android 8 and later), so a show resumes without opening Loaf first. A program opens
+ * the title's page in Loaf, once a profile is picked.
  */
 
 object PlayNext {
@@ -35,7 +35,7 @@ object PlayNext {
     }
 
     /**
-     * Makes Harbor's programs in the row match `items`, newest first: new ones added, the rest
+     * Makes Loaf's programs in the row match `items`, newest first: new ones added, the rest
      * updated, ones no longer there removed. One the viewer took off the row stays off until the
      * title is watched again. An empty list clears the row (a profile with a PIN, a sign-out).
      */

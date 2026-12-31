@@ -216,14 +216,14 @@ export function DisplaySection() {
 
       <Section
         title={t("Liquid Glass")}
-        subtitle={t("Frosted, refractive surfaces on Harbor's floating controls.")}
+        subtitle={t("Frosted, refractive surfaces on Loaf's floating controls.")}
       >
         <SettingGroup>
           <ToggleRow
             label={t("Use liquid glass")}
             newId="theme:liquid-glass"
             sub={t(
-              "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Harbor.",
+              "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Loaf.",
             )}
             value={settings.liquidGlass}
             onChange={(v) => update({ liquidGlass: v })}

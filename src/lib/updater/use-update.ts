@@ -140,7 +140,7 @@ export function setUpdateChannel(channel: UpdateChannel): boolean {
 export async function checkForUpdate(manual = false): Promise<void> {
   if (isContextReview()) return;
   if (!IS_TAURI) return;
-  // The downloaded update package always installs to the real Harbor install
+  // The downloaded update package always installs to the real Loaf install
   // location regardless of this build's identifier, so in dev it would silently
   // update and relaunch the user's separately installed release build instead
   // of this one. Never check for updates from a dev build.
@@ -453,7 +453,7 @@ async function detectFailedUpdate(): Promise<boolean> {
     installFailed: true,
     version: pending.version,
     channel: pending.channel ?? selectedUpdateChannel(),
-    error: t("Harbor {version} downloaded but did not install on its own.", {
+    error: t("Loaf {version} downloaded but did not install on its own.", {
       version: pending.version,
     }),
     panelOpen: true,

@@ -62,9 +62,9 @@ export function LanguageStep() {
         </h1>
         <p className="mac-type-lead text-[14px] leading-relaxed text-ink-muted">
           {mac
-            ? t("For Harbor's menus and labels. You can change it in Settings.")
+            ? t("For Loaf's menus and labels. You can change it in Settings.")
             : t(
-                "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.",
+                "Loaf's own menus and labels. Subtitle languages come later, and you can change both in Settings.",
               )}
         </p>
       </div>

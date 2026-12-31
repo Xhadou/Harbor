@@ -5,7 +5,7 @@ import { type Env, HttpError, json, randomToken, readJson, sha256, str } from ".
 
 /**
  * A TV asks a phone for what a remote can't type well (a key, an addon's address) or can't do at
- * all (a MyAnimeList or AniList sign-in), or to be signed in to Harbor ("setup"). The TV opens a session here with its public key and a
+ * all (a MyAnimeList or AniList sign-in), or to be signed in to Loaf ("setup"). The TV opens a session here with its public key and a
  * description signed with a short code it shows; the phone opens `/tv#<id>.<code>`, seals the
  * answer to the key and the code (handover-page.ts), and the TV polls for it. The code is only
  * ever in the fragment, so what is kept here can't be opened here. Sessions last ten minutes.

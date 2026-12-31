@@ -14,7 +14,7 @@ export function AddonTimeoutSetting() {
   const raw = settings.addonTimeoutSec ?? 30;
   const current = Number.isFinite(raw) ? Math.max(8, Math.min(120, raw)) : 30;
   const choices = [...new Set<number>([...CHOICES, current])].sort((a, b) => a - b);
-  const what = t("How long Harbor waits for each addon to return results.");
+  const what = t("How long Loaf waits for each addon to return results.");
   const note = t(
     "Results appear as they arrive. Increase the wait time if an addon often needs a refresh before its results appear.",
   );

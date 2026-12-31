@@ -35,12 +35,12 @@ export function AutoExhaustedModal({
         ? ` S${partSeason}E${String(episode.episode).padStart(2, "0")}`
         : ` S${episode.imdbSeason ?? episode.season}E${String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}`
     : "";
-  const subject = `Harbor: no working stream for ${title}${epSuffix}`;
+  const subject = `Loaf: no working stream for ${title}${epSuffix}`;
   const body =
     `Title: ${title}${epSuffix}\n` +
     `IMDb: ${meta.id ?? ""}\n` +
     `Streams tried: ${triedCount}\n` +
-    `\nWhat happened: Harbor could not find a working stream automatically.\n` +
+    `\nWhat happened: Loaf could not find a working stream automatically.\n` +
     `\n(Add any extra detail here)`;
   const reportUrl = `${ISSUES_URL}?title=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const screenRef = useRef<HTMLElement>(null);
@@ -53,13 +53,13 @@ export function AutoExhaustedModal({
     >
       <div className="w-full max-w-md rounded-2xl bg-elevated p-8 ring-1 ring-edge-soft">
         <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-ink-subtle">
-          Harbor
+          Loaf
         </p>
         <h2 className="mt-3 text-start text-[24px] font-semibold leading-tight text-ink" dir="auto">
           We could not find a working stream
         </h2>
         <p className="mt-3 text-start text-[14px] leading-relaxed text-ink-muted" dir="auto">
-          Harbor checked every available source for {title}
+          Loaf checked every available source for {title}
           {epSuffix} and none of them played. The most common reasons:
         </p>
         <ul

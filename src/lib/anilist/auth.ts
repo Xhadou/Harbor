@@ -7,7 +7,7 @@ import type { AnilistSession } from "./types";
 const DEFAULT_TOKEN_TTL_SEC = 31536000;
 
 /**
- * The implicit grant: AniList hands the token to the person's browser, so Harbor needs no
+ * The implicit grant: AniList hands the token to the person's browser, so Loaf needs no
  * secret and no server to exchange a code. They paste what it gave them back here.
  */
 export function buildAuthorizeUrl(): string {

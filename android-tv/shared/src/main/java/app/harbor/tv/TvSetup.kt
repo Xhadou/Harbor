@@ -41,7 +41,7 @@ data class TvCode(val id: String, val code: String) {
 sealed interface TvLook {
     /** A TV that asks to be set up. */
     class Ready(val tv: TvAsk) : TvLook
-    /** A Harbor TV that asks for something else, which the service's page answers. */
+    /** A Loaf TV that asks for something else, which the service's page answers. */
     data class Page(val url: String) : TvLook
     /** No TV signed this ask with this code. */
     data object Foreign : TvLook

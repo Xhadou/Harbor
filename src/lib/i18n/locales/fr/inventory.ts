@@ -25,8 +25,8 @@ const inventory: Record<string, string> = {
   Actor: "Acteur",
   "Already have a TMDB login? Sign in and skip ahead. Otherwise press Register and fill in a username, password and email.":
     "Vous avez déjà un compte TMDB ? Connectez-vous pour passer directement à la suite. Sinon, appuyez sur S’inscrire et saisissez un nom d’utilisateur, un mot de passe et une adresse e-mail.",
-  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own.":
-    "De retour sur la page de l’API, faites défiler jusqu’en bas. Copiez la valeur sous Clé API et collez-la dans Harbor. Harbor l’enregistre automatiquement.",
+  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Loaf. Loaf saves it on its own.":
+    "De retour sur la page de l’API, faites défiler jusqu’en bas. Copiez la valeur sous Clé API et collez-la dans Loaf. Loaf l’enregistre automatiquement.",
   "Back on TMDB, click your avatar in the top right and choose Settings from the menu.":
     "De retour sur TMDB, cliquez sur votre avatar en haut à droite, puis choisissez Paramètres dans le menu.",
   BL: "BL",
@@ -84,8 +84,8 @@ const inventory: Record<string, string> = {
   Score: "Note",
   service: "service",
   services: "services",
-  "Sets streaming availability and the Now Playing release window. Pick a country and Harbor offers to match the interface, metadata, subtitle, and audio languages to it.":
-    "Définit la disponibilité des contenus en streaming et la période de sortie dans En cours de lecture. Choisissez un pays et Harbor vous proposera d’adapter la langue de l’interface, des métadonnées, des sous-titres et de l’audio.",
+  "Sets streaming availability and the Now Playing release window. Pick a country and Loaf offers to match the interface, metadata, subtitle, and audio languages to it.":
+    "Définit la disponibilité des contenus en streaming et la période de sortie dans En cours de lecture. Choisissez un pays et Loaf vous proposera d’adapter la langue de l’interface, des métadonnées, des sous-titres et de l’audio.",
   Short: "Court",
   "Show a lock control in the player that blocks mouse, keyboard, remote, and media-key input until you unlock it.":
     "Afficher dans le lecteur une commande de verrouillage qui bloque la souris, le clavier, la télécommande et les touches multimédias jusqu’au déverrouillage.",

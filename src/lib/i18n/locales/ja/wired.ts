@@ -11,8 +11,8 @@ const wired: Record<string, string> = {
     "本のタイトル、表紙、著者、あらすじを取得するには、Google Books APIキーを追加してください。最終的なメタデータ取得先として、Wikidataが自動的に使用されます。",
   "Add a display name first. It is the name shown on your profile.":
     "まず表示名を追加してください。プロフィールに表示される名前です。",
-  "Add a series above and Harbor will grab each new episode as it airs, on your terms.":
-    "上でシリーズを追加すると、Harborが新しいエピソードの配信に合わせて、指定した条件で自動取得します。",
+  "Add a series above and Loaf will grab each new episode as it airs, on your terms.":
+    "上でシリーズを追加すると、Loafが新しいエピソードの配信に合わせて、指定した条件で自動取得します。",
   "Add a series to auto-download": "自動ダウンロードするシリーズを追加",
   "Add to your watchlist": "ウォッチリストに追加",
   "Addon setup": "アドオンの設定",
@@ -36,8 +36,8 @@ const wired: Record<string, string> = {
     "賞の種類は固定されていません。好きな名前と画像でカスタム賞を追加できます。追加した賞は、標準のトロフィーと一緒に表示されます。",
   "Back on TMDB, click your avatar in the top right and choose Settings from the menu.":
     "TMDBに戻り、右上のアバターをクリックして、メニューから「Settings」を選択します。",
-  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own.":
-    "APIページに戻り、一番下までスクロールします。「API Key」の値をコピーしてHarborに貼り付けてください。Harborが自動的に保存します。",
+  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Loaf. Loaf saves it on its own.":
+    "APIページに戻り、一番下までスクロールします。「API Key」の値をコピーしてLoafに貼り付けてください。Loafが自動的に保存します。",
   "Badge pack": "バッジパック",
   "Be the first to share a look. Publish a theme and it shows up here for everyone.":
     "最初のテーマを公開しましょう。公開すると、ここに表示され、誰でも利用できるようになります。",
@@ -48,8 +48,8 @@ const wired: Record<string, string> = {
   Buttons: "ボタン",
   "CSS, HTML and JS layered over the whole app. Optional for built-in layouts, required for custom chrome.":
     "アプリ全体に重ねて適用するCSS、HTML、JSです。組み込みレイアウトでは任意ですが、カスタムUIでは必須です。",
-  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
-    "onclickハンドラーまたはテーマのJSから呼び出してください。これらは安定性と安全性が確保され、いずれもHarborの実機能を操作します。Harborにメニュー項目が追加されても、カスタムUIが古くなることはありません。",
+  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Loaf feature, so your chrome never goes stale when Loaf adds menu items.":
+    "onclickハンドラーまたはテーマのJSから呼び出してください。これらは安定性と安全性が確保され、いずれもLoafの実機能を操作します。Loafにメニュー項目が追加されても、カスタムUIが古くなることはありません。",
   Cancelled: "打ち切り",
   Chapter: "章",
   "Chapter {chapter}": "第{chapter}章",
@@ -68,7 +68,7 @@ const wired: Record<string, string> = {
   "Close chapters": "章一覧を閉じる",
   "Close the cast menu and reopen it to rescan the network.":
     "ネットワークを再スキャンするには、キャストメニューを閉じてから開き直してください。",
-  "Come back to Harbor and try casting again.": "Harborに戻り、もう一度キャストしてください。",
+  "Come back to Loaf and try casting again.": "Loafに戻り、もう一度キャストしてください。",
   "Configure the addon above, then copy its manifest URL and paste it here. The web app can't catch the Install button automatically the way the desktop app does.":
     "上でアドオンを設定し、マニフェストURLをコピーしてここに貼り付けてください。Webアプリでは、デスクトップアプリのように「Install」ボタンを自動検出できません。",
   "Configuring {title}": "{title}を設定中",
@@ -76,8 +76,8 @@ const wired: Record<string, string> = {
     "個人利用であることをもう一度確認し、チェックボックスをオンにしてAPI利用規約に同意してください。",
   "Congrats! Tap to view your badges.": "おめでとうございます！タップしてバッジを確認しましょう。",
   "Connect a source": "ソースを接続",
-  "Connect books you own, trusted reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "所有している本、信頼できる読書ソース、メタデータサービスを接続できます。各ソースを自分で管理しながら、Harborが本棚を整理された状態に保ちます。",
+  "Connect books you own, trusted reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "所有している本、信頼できる読書ソース、メタデータサービスを接続できます。各ソースを自分で管理しながら、Loafが本棚を整理された状態に保ちます。",
   "Connect to your computer to manage your library.":
     "ライブラリを管理するには、パソコンに接続してください。",
   "Connecting...": "接続中...",
@@ -106,8 +106,8 @@ const wired: Record<string, string> = {
   "Custom url": "カスタムURL",
   "DTS audio unsupported": "DTS音声は非対応です",
   'Delete "{name}"? This can\'t be undone.': "「{name}」を削除しますか？この操作は取り消せません。",
-  "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
-    "windowに送出されます。テーマのJSでリッスンすると、Harborのライフサイクルに応答できます。",
+  "Dispatched on window. Listen from your theme JS to react to Loaf's lifecycle.":
+    "windowに送出されます。テーマのJSでリッスンすると、Loafのライフサイクルに応答できます。",
   "Display the artist and album under the title on the card.":
     "カードのタイトル下にアーティストとアルバムを表示します。",
   "Dolby Vision unsupported": "Dolby Visionは非対応です",
@@ -117,8 +117,8 @@ const wired: Record<string, string> = {
     "インストーラーをダウンロードして実行し、アップデートを完了してください。失敗が続く場合は、一度だけ管理者として実行してください。",
   "Download interrupted": "ダウンロードが中断されました",
   "Downloading shaders…": "シェーダーをダウンロード中…",
-  "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
-    "解像度を問わずアートワークをドロップしてください。大きすぎるものはHarborが自動でリサイズ・圧縮するため、サイズが原因でスキップされることはありません。背景が透明な正方形のPNGが最適です。",
+  "Drop in art at any resolution. Loaf resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
+    "解像度を問わずアートワークをドロップしてください。大きすぎるものはLoafが自動でリサイズ・圧縮するため、サイズが原因でスキップされることはありません。背景が透明な正方形のPNGが最適です。",
   "Drop many images, GIFs, or a .zip at once. Name each file after its slot ({example}) and we match them. Any size is fine, we resize big images and keep animated GIFs light.":
     "複数の画像、GIF、または.zipをまとめてドロップできます。各ファイルに対応するスロット名（{example}）を付けると、自動で照合されます。サイズは問いません。大きな画像はリサイズし、アニメーションGIFは軽量化します。",
   "Drop the About and Custom labels so an embed fills the card cleanly.":
@@ -138,10 +138,10 @@ const wired: Record<string, string> = {
   "External | {hostname}": "外部 | {hostname}",
   Fair: "まずまず",
   Fiction: "フィクション",
-  "File is not a Harbor layout profile.":
-    "このファイルはHarborのレイアウトプロフィールではありません。",
+  "File is not a Loaf layout profile.":
+    "このファイルはLoafのレイアウトプロフィールではありません。",
   "Fill in the details, then Subscribe": "詳細を入力してから購読してください",
-  "Finish updating Harbor": "Harborのアップデートを完了",
+  "Finish updating Loaf": "Loafのアップデートを完了",
   Folder: "フォルダー",
   "Follow them out?": "外部サイトへ移動しますか？",
   "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
@@ -154,8 +154,8 @@ const wired: Record<string, string> = {
   "Full screen": "全画面表示",
   "GIF export failed": "GIFのエクスポートに失敗しました",
   "GIF saved to {path}": "GIFを{path}に保存しました",
-  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
-    "再生中のアニメの線を鮮明にし、グラデーションを整えるGPUシェーダーです。モードを選ぶだけで、Harborがシェーダーを処理します。",
+  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Loaf handles the shaders.":
+    "再生中のアニメの線を鮮明にし、グラデーションを整えるGPUシェーダーです。モードを選ぶだけで、Loafがシェーダーを処理します。",
   "Get your free TMDB key": "無料のTMDBキーを取得",
   "Get your free TheTVDB key": "無料のTheTVDBキーを取得",
   "Go to page {page}": "ページ{page}へ移動",
@@ -165,22 +165,22 @@ const wired: Record<string, string> = {
   "HDR10 unsupported": "HDR10非対応",
   "HEVC unsupported": "HEVC非対応",
   "HTML and CSS are each capped at 16,384 characters.": "HTMLとCSSはそれぞれ16,384文字までです。",
-  "Harbor Reader": "Harbor Reader",
-  "Harbor Staff": "Harborスタッフ",
-  "Harbor eBook": "Harbor eBook",
-  "Harbor found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
+  "Loaf Reader": "Loaf Reader",
+  "Loaf Staff": "Loafスタッフ",
+  "Loaf eBook": "Loaf eBook",
+  "Loaf found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
     "このアドレスでRokuらしきデバイスが見つかりましたが、Rokuとして応答しませんでした。デバイスがオフラインか、別の製品が同じブロードキャストに反応した可能性があります。",
-  "Harbor never hosts your books or source files.":
-    "Harborがお客様の書籍やソースファイルをホストすることはありません。",
-  "Harbor never hosts your books.": "Harborがお客様の書籍をホストすることはありません。",
-  "Harbor reading room": "Harbor読書ルーム",
-  "Harbor snippet": "Harborスニペット",
-  "Harbor theme": "Harborテーマ",
-  "Harbor uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Harbor will pick it up automatically.":
-    "Harborはffmpegを使い、ストリームをテレビで再生できる形式に変換します。一度インストールすれば、Harborが自動的に検出します。",
-  "Harbor {version} downloaded but did not install on its own.":
-    "Harbor {version}はダウンロードされましたが、自動ではインストールされませんでした。",
-  "Harbor, from a public domain frame": "Harbor、パブリックドメインのフレームより",
+  "Loaf never hosts your books or source files.":
+    "Loafがお客様の書籍やソースファイルをホストすることはありません。",
+  "Loaf never hosts your books.": "Loafがお客様の書籍をホストすることはありません。",
+  "Loaf reading room": "Loaf読書ルーム",
+  "Loaf snippet": "Loafスニペット",
+  "Loaf theme": "Loafテーマ",
+  "Loaf uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Loaf will pick it up automatically.":
+    "Loafはffmpegを使い、ストリームをテレビで再生できる形式に変換します。一度インストールすれば、Loafが自動的に検出します。",
+  "Loaf {version} downloaded but did not install on its own.":
+    "Loaf {version}はダウンロードされましたが、自動ではインストールされませんでした。",
+  "Loaf, from a public domain frame": "Loaf、パブリックドメインのフレームより",
   "Help & feedback": "ヘルプとフィードバック",
   "Here for the late-night sci-fi": "深夜のSFを楽しみに来ました",
   "Hide episode": "エピソードを非表示",
@@ -231,8 +231,8 @@ const wired: Record<string, string> = {
     "お気に入りのデザインができましたか？数クリックでコミュニティに共有して、ダウンロード数が増えていく様子を楽しみましょう。",
   "Make sure the Roku is powered on and on the same Wi-Fi as your computer.":
     "Rokuの電源が入っていて、パソコンと同じWi-Fiに接続されていることを確認してください。",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "ディスク上でもWeb上でも、Harborが読み込めるすべての場所を管理します。",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "ディスク上でもWeb上でも、Loafが読み込めるすべての場所を管理します。",
   "Mark as unwatched": "未視聴にする",
   "Mark as watched": "視聴済みにする",
   "Marked as watched": "視聴済みにしました",
@@ -275,16 +275,16 @@ const wired: Record<string, string> = {
   "On your Roku remote, press Home.": "Rokuリモコンのホームボタンを押します。",
   "On your Roku, open Streaming Channels from the home screen.":
     "Rokuのホーム画面から「ストリーミングチャンネル」を開きます。",
-  "One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.":
-    "初回設定時にシェーダーパック（約1 MB）がHarbor内へダウンロードされます。ファイルを探す必要はありません。",
+  "One-time setup downloads the shader pack (about 1 MB) into Loaf. No files to hunt down.":
+    "初回設定時にシェーダーパック（約1 MB）がLoaf内へダウンロードされます。ファイルを探す必要はありません。",
   "Only you can see your friends, badges, activity, and comments. Your name and avatar stay visible.":
     "友達、バッジ、アクティビティ、コメントは自分だけに表示されます。名前とアバターは引き続き公開されます。",
   "Open Settings, then System, then Advanced system settings.":
     "「設定」、「システム」、「システムの詳細設定」の順に開きます。",
   "Open TheTVDB": "TheTVDBを開く",
   "Open a folder": "フォルダーを開く",
-  "Open a manga on Harbor to control the reader from here.":
-    "Harborでマンガを開くと、ここからリーダーを操作できます。",
+  "Open a manga on Loaf to control the reader from here.":
+    "Loafでマンガを開くと、ここからリーダーを操作できます。",
   "Open a terminal and run: brew install ffmpeg": "ターミナルを開いて実行: brew install ffmpeg",
   "Open a terminal and run: winget install Gyan.FFmpeg":
     "ターミナルを開いて実行: winget install Gyan.FFmpeg",
@@ -366,7 +366,7 @@ const wired: Record<string, string> = {
   "Reset icon": "アイコンをリセット",
   "Reskin the quality chips (4K, HDR, Dolby Vision, Atmos and more) that ride each stream in the play picker. Click any slot to drop in your own PNG or animated GIF, or import a whole set at once. You do not have to fill every slot.":
     "再生選択画面で各ストリームに表示される画質バッジ（4K、HDR、Dolby Vision、Atmosなど）の外観を変更できます。スロットをクリックして独自のPNGまたはアニメーションGIFを追加するか、セット全体を一括でインポートできます。すべてのスロットを埋める必要はありません。",
-  "Restart Harbor after the install completes.": "インストール完了後にHarborを再起動してください。",
+  "Restart Loaf after the install completes.": "インストール完了後にLoafを再起動してください。",
   "Restart game": "ゲームを再起動",
   "Restart to update": "再起動して更新",
   "Resume download": "ダウンロードを再開",
@@ -393,25 +393,25 @@ const wired: Record<string, string> = {
   Sections: "セクション",
   'Select "Control by mobile apps" and set Network access to "Default".':
     "「モバイルアプリでの操作」を選択し、ネットワークアクセスを「デフォルト」に設定してください。",
-  "Send this title to your Harbor app": "このタイトルをHarborアプリに送信",
+  "Send this title to your Loaf app": "このタイトルをLoafアプリに送信",
   "Sends only the chapter you open to DeepSeek. Volumes, chapters, and metadata stay unchanged.":
     "DeepSeekに送信されるのは、開いたチャプターだけです。巻、チャプター、メタデータは変更されません。",
-  "Set a Harbor profile picture first": "先にHarborのプロフィール画像を設定してください",
+  "Set a Loaf profile picture first": "先にLoafのプロフィール画像を設定してください",
   "Set on <html>. Use them to scope styles to a specific layout/card/button choice.":
     "<html>に設定します。特定のレイアウト、カード、ボタンの選択肢にスタイルの適用範囲を限定するために使用します。",
   "Set on the root. Override any to swap typography.":
     "ルートに設定します。任意の値を上書きして書体を変更できます。",
-  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Harbor open it.":
-    "まず、閲覧可能なeBookソースを1つ以上設定してください。メタデータは本の情報を記述できますが、Harborで本を開くにはフォルダー、拡張機能、またはカスタムソースが必要です。",
+  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Loaf open it.":
+    "まず、閲覧可能なeBookソースを1つ以上設定してください。メタデータは本の情報を記述できますが、Loafで本を開くにはフォルダー、拡張機能、またはカスタムソースが必要です。",
   "Set up eBooks": "eBookを設定",
   "Set your status": "ステータスを設定",
-  "Sets streaming availability and the Now Playing release window. Pick a country and Harbor offers to match the interface, metadata, subtitle, and audio languages to it.":
-    "ストリーミング配信状況と「上映中」の公開期間を設定します。国を選ぶと、Harborからインターフェース、メタデータ、字幕、音声の言語をその国に合わせるよう提案されます。",
+  "Sets streaming availability and the Now Playing release window. Pick a country and Loaf offers to match the interface, metadata, subtitle, and audio languages to it.":
+    "ストリーミング配信状況と「上映中」の公開期間を設定します。国を選ぶと、Loafからインターフェース、メタデータ、字幕、音声の言語をその国に合わせるよう提案されます。",
   "Setting up an addon": "アドオンを設定中",
   "Setup · {title}": "セットアップ · {title}",
   "Shaders installed": "シェーダーをインストールしました",
-  "Shape the metadata and reading language Harbor uses without changing your original files.":
-    "元のファイルを変更せずに、Harborで使用するメタデータと言語を調整できます。",
+  "Shape the metadata and reading language Loaf uses without changing your original files.":
+    "元のファイルを変更せずに、Loafで使用するメタデータと言語を調整できます。",
   "Share live watching status": "ライブ視聴状況を共有",
   "Share watch activity": "視聴アクティビティを共有",
   "Share what you think. [b]bold[/b], [img]https://...[/img], and links welcome.":
@@ -469,8 +469,8 @@ const wired: Record<string, string> = {
     "ここでつまずく方が多いですが、入力内容は確認されず、料金も請求されません。アプリ名とURLは任意のものを入力し、用途を選んで、概要を1文で記入してください。連絡先欄には、自然に見える実在の情報を入力できます。同意事項にチェックを入れ、「登録」を押してください。",
   "This layout shows icons only, so renaming is off here. Reorder and hide still apply.":
     "このレイアウトではアイコンのみ表示されるため、ここでは名前を変更できません。並べ替えと非表示の設定は引き続き適用されます。",
-  "This site may not support Harbor's temporary viewer. Retry the original link or open it in your browser.":
-    "このサイトはHarborの一時ビューアーに対応していない可能性があります。元のリンクを再試行するか、ブラウザで開いてください。",
+  "This site may not support Loaf's temporary viewer. Retry the original link or open it in your browser.":
+    "このサイトはLoafの一時ビューアーに対応していない可能性があります。元のリンクを再試行するか、ブラウザで開いてください。",
   "This source returned no chapters for this title.":
     "このソースでは、このタイトルのチャプターが見つかりませんでした。",
   "Title (optional)": "タイトル（任意）",
@@ -487,16 +487,16 @@ const wired: Record<string, string> = {
   "Unexpected file contents.": "ファイルの内容が正しくありません。",
   "Unlock controls": "操作のロックを解除",
   "Unlock player controls ({binding})": "プレイヤー操作のロックを解除（{binding}）",
-  "Unsupported profile version ({version}). Update Harbor or use an older profile.":
-    "プロファイルのバージョン（{version}）には対応していません。Harborを更新するか、古いプロファイルを使用してください。",
+  "Unsupported profile version ({version}). Update Loaf or use an older profile.":
+    "プロファイルのバージョン（{version}）には対応していません。Loafを更新するか、古いプロファイルを使用してください。",
   "Update ready": "更新の準備ができました",
   "Use the button below. If you are not signed in yet TMDB says you do not have permission, which is normal. Click the link in that message to sign in.":
     "下のボタンを使用してください。まだサインインしていない場合、TMDBに権限がないと表示されますが、これは正常です。そのメッセージ内のリンクをクリックしてサインインしてください。",
   "Use this icon for all states": "すべての状態でこのアイコンを使用",
   Video: "動画",
   Voice: "音声",
-  "Want a badge that moves? Drop in a GIF up to 8 MB. Harbor shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
-    "動くバッジにしたい場合は、8 MBまでのGIFを追加してください。Harborが縮小して軽量なアニメーション形式に変換するため、鮮明さを保ちながらすばやく読み込めます。小さく、ループする画像がおすすめです。",
+  "Want a badge that moves? Drop in a GIF up to 8 MB. Loaf shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
+    "動くバッジにしたい場合は、8 MBまでのGIFを追加してください。Loafが縮小して軽量なアニメーション形式に変換するため、鮮明さを保ちながらすばやく読み込めます。小さく、ループする画像がおすすめです。",
   "Watch Live TV?": "ライブTVを視聴しますか？",
   "Where the navigation lives. Pick one to see it live.":
     "ナビゲーションの表示位置です。選択すると、すぐにプレビューできます。",
@@ -510,10 +510,10 @@ const wired: Record<string, string> = {
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":
     "どちらを選んでもルームには残ります。ほかの人と視聴を続けるか、プレイヤーを閉じてください。",
   "YouTube, SoundCloud or Spotify link": "YouTube、SoundCloud、Spotifyのリンク",
-  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
-    "HTMLとCSSはサンドボックス化されたフレーム内でレンダリングされ、Harborのほかの部分から完全に分離されます。小さな自己完結型ページとして記述してください。フォントとページ背景は上の個別コントロールで設定でき、プロフィール全体に適用されます。",
-  "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
-    "Rokuがネットワーク上のアプリからの操作リクエストをブロックする設定になっているため、Harborから接続できません。Rokuで一度だけ設定を変更してください。",
+  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Loaf. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
+    "HTMLとCSSはサンドボックス化されたフレーム内でレンダリングされ、Loafのほかの部分から完全に分離されます。小さな自己完結型ページとして記述してください。フォントとページ背景は上の個別コントロールで設定でき、プロフィール全体に適用されます。",
+  "Your Roku is set to block control requests from apps on your network, so Loaf can't reach it. This is a one-time setting on the Roku.":
+    "Rokuがネットワーク上のアプリからの操作リクエストをブロックする設定になっているため、Loafから接続できません。Rokuで一度だけ設定を変更してください。",
   "Your account needs activating": "アカウントの有効化が必要です",
   "Your browser's storage is full. Remove custom icons or delete profiles to free up space, then try again.":
     "ブラウザのストレージがいっぱいです。カスタムアイコンまたはプロフィールを削除して空き容量を増やし、もう一度お試しください。",
@@ -528,8 +528,8 @@ const wired: Record<string, string> = {
   "checks in {count}m": "{count}分後にチェック",
   "checks periodically": "定期的にチェック",
   "download error": "ダウンロードエラー",
-  "eBook extensions use Harbor’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
-    "電子書籍拡張機能では、Harborの分離ワーカー、HTTPブリッジ、HTMLパーサーを使用します。これはマンガ拡張機能と同じサンドボックスです。信頼できるリポジトリのみ追加してください。",
+  "eBook extensions use Loaf’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
+    "電子書籍拡張機能では、Loafの分離ワーカー、HTTPブリッジ、HTMLパーサーを使用します。これはマンガ拡張機能と同じサンドボックスです。信頼できるリポジトリのみ追加してください。",
   episodes: "話",
   example: "例",
   "first check pending": "初回チェック待ち",
@@ -575,8 +575,8 @@ const wired: Record<string, string> = {
   "{count}s left": "残り{count}秒",
   "{count}w ago": "{count}週間前",
   "{count}y ago": "{count}年前",
-  "{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "{deviceLabel}はこのストリームを標準機能でデコードできません（{reasons}）。Harborはffmpegを使い、テレビで再生できる形式に変換します。",
+  "{deviceLabel} can't decode this stream natively ({reasons}). Loaf uses ffmpeg to convert it into a format your TV understands.":
+    "{deviceLabel}はこのストリームを標準機能でデコードできません（{reasons}）。Loafはffmpegを使い、テレビで再生できる形式に変換します。",
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
     "{deviceLabel}はこのストリームを再生できず（{reasons}）、利用可能な代替ストリーム{count}件にも対応するものがありません。",
   "{first} and {second}": "{first}と{second}",
@@ -586,7 +586,7 @@ const wired: Record<string, string> = {
   "{resolution}p above device max {maxResolution}p":
     "{resolution}pはデバイスの上限{maxResolution}pを超えています",
   "{title} trailer": "{title}の予告編",
-  "{title} won't load inside Harbor.": "{title}はHarbor内で読み込めません。",
+  "{title} won't load inside Loaf.": "{title}はLoaf内で読み込めません。",
   "≈{count}m left": "残り約{count}分",
   "≈{count}s left": "残り約{count}秒",
   "Chinese (Simplified)": "中国語（簡体字）",
@@ -636,7 +636,7 @@ const wired: Record<string, string> = {
   "Add preset": "プリセットを追加",
   "Add to My List": "マイリストに追加",
   "Add to tile {n}": "タイル{n}に追加",
-  "Added to Harbor": "Harborに追加済み",
+  "Added to Loaf": "Loafに追加済み",
   "Added to downloads": "ダウンロードに追加済み",
   "Adds Letterboxd and Trakt community ratings to detail pages, covering what OMDb misses.":
     "詳細ページにLetterboxdとTraktのコミュニティ評価を追加し、OMDbで不足している情報を補います。",
@@ -672,7 +672,7 @@ const wired: Record<string, string> = {
   "Close cell": "セルを閉じる",
   "Colors, layout, and fonts. No code.": "色、レイアウト、フォント。コードは不要です。",
   "Community index": "コミュニティインデックス",
-  "Continue in Harbor": "Harborで続ける",
+  "Continue in Loaf": "Loafで続ける",
   "Continue in browser": "ブラウザで続ける",
   "Copy to clipboard": "クリップボードにコピー",
   "Could not send: {message}": "送信できませんでした: {message}",
@@ -697,8 +697,8 @@ const wired: Record<string, string> = {
     "エピソードタイトル、別名、放送局情報、編/DVD/通算順に対応します。TMDBと組み合わせ、項目ごとに優れた情報源を採用します。個人利用は次で無料です:",
   "Every color token, stable selector, {api} call, live hook (bell, account menu, avatar, status dot, unread badge), and copy-paste recipe.":
     "すべてのカラートークン、安定したセレクター、{api}呼び出し、ライブフック（ベル、アカウントメニュー、アバター、ステータスドット、未読バッジ）、コピーして使えるレシピ。",
-  "Every theme you share gets a private owner token. On the device where you shared it, Harbor saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
-    "共有した各テーマには、非公開の所有者トークンが発行されます。共有に使ったデバイスではHarborが自動保存するため、ここからワンタップでテーマを取得できます。別のデバイスから取得するには、下にそのトークンを貼り付けてください。今後の新規共有はアカウントに直接紐づくため、この操作は不要です。",
+  "Every theme you share gets a private owner token. On the device where you shared it, Loaf saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
+    "共有した各テーマには、非公開の所有者トークンが発行されます。共有に使ったデバイスではLoafが自動保存するため、ここからワンタップでテーマを取得できます。別のデバイスから取得するには、下にそのトークンを貼り付けてください。今後の新規共有はアカウントに直接紐づくため、この操作は不要です。",
   "Explore, discover and earn stars": "探索して見つけ、スターを獲得",
   "File another": "別の問題を報告",
   "Fills in where TMDB comes up empty (anime, older catalog). Free at":
@@ -710,20 +710,20 @@ const wired: Record<string, string> = {
   "Get yours at": "次で入手:",
   "Go to host": "ホストを開く",
   HOME: "ホーム",
-  "Harbor couldn't reach MyAnimeList or AniList. Check your connection and try again.":
-    "HarborからMyAnimeListまたはAniListに接続できませんでした。接続を確認して、もう一度お試しください。",
-  "Harbor couldn't reach the catalog servers. Check your connection and try again.":
-    "Harborからカタログサーバーに接続できませんでした。接続を確認して、もう一度お試しください。",
-  "Harbor dropped {n} suspicious or mismatched result.":
-    "Harborは不審または不一致の検索結果を{n}件除外しました。",
-  "Harbor dropped {n} suspicious or mismatched results.":
-    "Harborは不審または不一致の検索結果を{n}件除外しました。",
-  "Harbor on the server display": "サーバーディスプレイ上のHarbor",
-  "Harbor opens 4 parallel requests to": "Harborは次のサービスに4件のリクエストを並列送信します:",
+  "Loaf couldn't reach MyAnimeList or AniList. Check your connection and try again.":
+    "LoafからMyAnimeListまたはAniListに接続できませんでした。接続を確認して、もう一度お試しください。",
+  "Loaf couldn't reach the catalog servers. Check your connection and try again.":
+    "Loafからカタログサーバーに接続できませんでした。接続を確認して、もう一度お試しください。",
+  "Loaf dropped {n} suspicious or mismatched result.":
+    "Loafは不審または不一致の検索結果を{n}件除外しました。",
+  "Loaf dropped {n} suspicious or mismatched results.":
+    "Loafは不審または不一致の検索結果を{n}件除外しました。",
+  "Loaf on the server display": "サーバーディスプレイ上のLoaf",
+  "Loaf opens 4 parallel requests to": "Loafは次のサービスに4件のリクエストを並列送信します:",
   "Have a token from another device?": "別のデバイスのトークンをお持ちですか？",
   "Hidden card": "非表示のカード",
-  "Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at":
-    "強く推奨します。人気、トレンド、劇場公開中、サービス別レールなど、Harborの全機能を利用するために必要です。次で無料です:",
+  "Highly recommended. This is what gives you the full Loaf experience: Popular, Trending, In Theaters, and per-service rails. Free at":
+    "強く推奨します。人気、トレンド、劇場公開中、サービス別レールなど、Loafの全機能を利用するために必要です。次で無料です:",
   "IPTV lists": "IPTVリスト",
   "If multiple streams are running, your IPTV provider may limit concurrent connections.":
     "複数のストリームを再生している場合、IPTVプロバイダーによって同時接続数が制限されることがあります。",
@@ -811,8 +811,8 @@ const wired: Record<string, string> = {
   "Seek back 10 seconds": "10秒戻る",
   "Seek forward 10 seconds": "10秒進む",
   "Select renderer": "レンダラーを選択",
-  "Sends the context above straight to the Harbor team. No keys or library data.":
-    "上記の情報をHarborチームに直接送信します。キーやライブラリデータは送信されません。",
+  "Sends the context above straight to the Loaf team. No keys or library data.":
+    "上記の情報をLoafチームに直接送信します。キーやライブラリデータは送信されません。",
   "Set as a backdrop": "背景に設定",
   "Sharing your diagnostics for issue #{ticket}. Your session tokens, API keys, and passwords are removed before anything leaves your device.":
     "問題#{ticket}の診断情報を共有します。デバイスからデータが送信される前に、セッショントークン、APIキー、パスワードは削除されます。",
@@ -824,8 +824,8 @@ const wired: Record<string, string> = {
     "スロットが混み合っています（{count}/{limit}）。画面幅が狭いと、はみ出す可能性があります。",
   "Something blew up while rendering. Reload to recover, or send us the technical detail.":
     "描画中に問題が発生しました。再読み込みして復旧するか、技術情報をお送りください。",
-  "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
-    "申し訳ありません。前回の実行中にHarborがクラッシュしました。詳細を確認し、レポートを送信するか選択できます。",
+  "Sorry, Loaf crashed the last time it was running. You can review the details and choose whether to send a report.":
+    "申し訳ありません。前回の実行中にLoafがクラッシュしました。詳細を確認し、レポートを送信するか選択できます。",
   "Stream offline": "配信オフライン",
   "S{season} · E{episode}": "S{season}・E{episode}",
   "TMDB key": "TMDBキー",
@@ -840,7 +840,7 @@ const wired: Record<string, string> = {
   "The token from when you shared it": "共有時のトークン",
   "They email an activation link the first time. Click it, then come back and save.":
     "初回はアクティベーションリンクがメールで届きます。リンクをクリックしてから、ここに戻って保存してください。",
-  "This Harbor": "このHarbor",
+  "This Loaf": "このLoaf",
   "This PC": "このPC",
   "This playlist hasn't been loaded yet, or it has no channels.":
     "このプレイリストはまだ読み込まれていないか、チャンネルがありません。",
@@ -857,8 +857,8 @@ const wired: Record<string, string> = {
     "プロジェクト用ではなく、「personal」キーを使用してください。",
   "Use the v3 key, not the read access token.":
     "読み取りアクセストークンではなく、v3キーを使用してください。",
-  "Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.":
-    "キャッシュの確認とリンクの制限解除に使用します。Harborがアカウントに独自に何かを追加または削除することはありません。",
+  "Used to check cache and unrestrict links. Loaf never adds or removes anything on your account on its own.":
+    "キャッシュの確認とリンクの制限解除に使用します。Loafがアカウントに独自に何かを追加または削除することはありません。",
   "Uses the directdl endpoint, which skips queueing for anything already cached.":
     "directdlエンドポイントを使用し、キャッシュ済みのものはキューをスキップします。",
   VS: "VS",
@@ -879,8 +879,8 @@ const wired: Record<string, string> = {
   "Works without a key at low volume; add a key for higher quotas.":
     "少量ならキーなしで利用できます。上限を増やすにはキーを追加してください。",
   "You found them all!": "全部見つけました！",
-  "Your library lives on Harbor. Connect to your computer and it shows up here.":
-    "ライブラリはHarborにあります。パソコンに接続すると、ここに表示されます。",
+  "Your library lives on Loaf. Connect to your computer and it shows up here.":
+    "ライブラリはLoafにあります。パソコンに接続すると、ここに表示されます。",
   "Your new version is in for a quick review. The live listing keeps working until this one is approved.":
     "新しいバージョンを簡易審査に提出しました。承認されるまでは、現在公開中のリストが引き続き利用されます。",
   "a bare RPDB-compatible server (your RPDB key is still sent), or a full URL template using":
@@ -963,8 +963,8 @@ const wired: Record<string, string> = {
   D: "D",
   Debrid: "デブリッド",
   Destination: "出力先",
-  "Direct torrent play needs the Harbor desktop app.":
-    "Torrentの直接再生にはHarborデスクトップアプリが必要です。",
+  "Direct torrent play needs the Loaf desktop app.":
+    "Torrentの直接再生にはLoafデスクトップアプリが必要です。",
   "Disc Source": "ディスクソース",
   "Double-click to unlink rows": "ダブルクリックで行の連結を解除",
   "Drag or use arrow keys to resize columns": "ドラッグまたは矢印キーで列幅を変更",
@@ -979,22 +979,22 @@ const wired: Record<string, string> = {
   "Great job!": "よくできました！",
   H: "H",
   "HTTP {status}: {body}": "HTTP {status}: {body}",
-  "Harbor Relay Documentation": "Harbor Relayドキュメント",
-  "Harbor Relay docs": "Harbor Relayドキュメント",
-  "Harbor blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight.":
-    "Harborは、疑わしいファイルや内容が一致しないリリースをデフォルトでブロックします。古い番組や珍しいタイトルでは、判定が厳しすぎる場合があります。",
-  "Harbor can open only HTTP or HTTPS destinations.":
-    "Harborで開けるリンク先はHTTPまたはHTTPSのみです。",
-  "Harbor cannot open links that include embedded credentials.":
-    "Harborでは、認証情報が埋め込まれたリンクは開けません。",
-  "Harbor could not verify this destination.": "Harborはこのリンク先を確認できませんでした。",
-  "Harbor queried 1 addon and got nothing back":
-    "Harborがアドオン1個に問い合わせましたが、応答はありませんでした",
-  "Harbor queried {n} addons and got nothing back":
-    "Harborがアドオン{n}個に問い合わせましたが、応答はありませんでした",
-  "Harbor test message ({service}). If you can read this, your webhook is wired up.":
-    "Harborのテストメッセージ（{service}）。これを読めれば、Webhookは正しく接続されています。",
-  "Harbor's temporary viewer requires HTTPS.": "Harborの一時ビューアーにはHTTPSが必要です。",
+  "Loaf Relay Documentation": "Loaf Relayドキュメント",
+  "Loaf Relay docs": "Loaf Relayドキュメント",
+  "Loaf blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight.":
+    "Loafは、疑わしいファイルや内容が一致しないリリースをデフォルトでブロックします。古い番組や珍しいタイトルでは、判定が厳しすぎる場合があります。",
+  "Loaf can open only HTTP or HTTPS destinations.":
+    "Loafで開けるリンク先はHTTPまたはHTTPSのみです。",
+  "Loaf cannot open links that include embedded credentials.":
+    "Loafでは、認証情報が埋め込まれたリンクは開けません。",
+  "Loaf could not verify this destination.": "Loafはこのリンク先を確認できませんでした。",
+  "Loaf queried 1 addon and got nothing back":
+    "Loafがアドオン1個に問い合わせましたが、応答はありませんでした",
+  "Loaf queried {n} addons and got nothing back":
+    "Loafがアドオン{n}個に問い合わせましたが、応答はありませんでした",
+  "Loaf test message ({service}). If you can read this, your webhook is wired up.":
+    "Loafのテストメッセージ（{service}）。これを読めれば、Webhookは正しく接続されています。",
+  "Loaf's temporary viewer requires HTTPS.": "Loafの一時ビューアーにはHTTPSが必要です。",
   "Hidden Gems from the {decade}": "{decade}年代の隠れた名作",
   "Hide all sources": "すべてのソースを非表示",
   "Hide controls": "コントロールを非表示",
@@ -1021,8 +1021,8 @@ const wired: Record<string, string> = {
   "New {genre} Series": "新作{genre}シリーズ",
   "Nice try!": "惜しい！",
   "No PiP session. Closing.": "PiPセッションがありません。閉じます。",
-  "No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise.":
-    "クリーンなリリースはまだ見つかっていません。公開直後の可能性があります。Harborのフィルターにより、別作品と思われる検索結果はすべて除外されました。",
+  "No clean release has surfaced yet. This may be too new. Loaf's filters dropped everything that came back as wrong-movie noise.":
+    "クリーンなリリースはまだ見つかっていません。公開直後の可能性があります。Loafのフィルターにより、別作品と思われる検索結果はすべて除外されました。",
   "No playable video file was found in this torrent.":
     "このtorrentには再生可能な動画ファイルがありません。",
   "Not cached": "未キャッシュ",
@@ -1078,8 +1078,8 @@ const wired: Record<string, string> = {
     "ストリーミングエンジンはまだ起動中です。少し待ってから、もう一度「再生」を押してください。",
   "Theatrical Capture": "劇場撮影版",
   "Theme is missing a name.": "テーマ名がありません。",
-  "This link goes to an external site that Harbor does not control or vouch for. Triple-check the address before you continue, and never enter your Harbor password anywhere but Harbor.":
-    "このリンクは、Harborが管理または安全性を保証していない外部サイトに移動します。続行する前にアドレスを十分に確認し、Harbor以外では決してHarborのパスワードを入力しないでください。",
+  "This link goes to an external site that Loaf does not control or vouch for. Triple-check the address before you continue, and never enter your Loaf password anywhere but Loaf.":
+    "このリンクは、Loafが管理または安全性を保証していない外部サイトに移動します。続行する前にアドレスを十分に確認し、Loaf以外では決してLoafのパスワードを入力しないでください。",
   "This theme file is missing a name.": "このテーマファイルには名前がありません。",
   "This theme file is missing its colors.": "このテーマファイルには配色がありません。",
   "This theme is missing a color ({color}).": "このテーマにはカラー（{color}）がありません。",
@@ -1101,7 +1101,7 @@ const wired: Record<string, string> = {
   Won: "受賞",
   Y: "Y",
   "You got {score} of {total} right!": "全{total}問中{score}問正解！",
-  "You're leaving Harbor": "Harborから移動します",
+  "You're leaving Loaf": "Loafから移動します",
   "Your remote streaming server is not reachable. Check its address in Settings.":
     "リモートストリーミングサーバーに接続できません。「設定」でアドレスを確認してください。",
   "a title": "作品",

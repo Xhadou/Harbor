@@ -318,7 +318,7 @@ export type Settings = {
   playerExternalMpvPath: string;
   /** Extra command line options for mpv. */
   playerExternalMpvArgs: string;
-  /** resize shrinks the Harbor window; native floats the video in its own window. */
+  /** resize shrinks the Loaf window; native floats the video in its own window. */
   pipBehavior: "resize" | "native";
   playerShellId: string;
   playerChromeTheme: "auto" | "default" | "stremio";
@@ -379,7 +379,7 @@ export type Settings = {
   playerAnime4kFolder: string;
   playerAnime4kOverride: string;
   playerShaders: Record<string, { enabled: boolean; variant?: string; dir?: string }>;
-  /** Harbor picks the shader chain per video; the manual Anime4K and shader choices rest. */
+  /** Loaf picks the shader chain per video; the manual Anime4K and shader choices rest. */
   playerSmartPicture: boolean;
   playerSmartLook: "faithful" | "stylized";
   playerSmartStrength: "light" | "balanced" | "max";

@@ -1,4 +1,4 @@
-//! What Harbor watches over while a film plays on Windows, fed from mpv's events: sound that
+//! What Loaf watches over while a film plays on Windows, fed from mpv's events: sound that
 //! stalls after a pause, a picture lost with the graphics driver, a video of another shape, and
 //! whether the PC has to stay awake. It lives on mpv's event thread, so nothing here waits:
 //! neither for mpv nor for the window thread.

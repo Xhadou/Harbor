@@ -17,8 +17,8 @@ const sync: Record<string, string> = {
     "Agrega anime a AniList y aparecerá aquí, agrupado por estado y listo para editar.",
   "Add to AniList": "Agregar a AniList",
   "Add to Simkl": "Agregar a Simkl",
-  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
-    "Quien abra este enlace en Harbor recibirá automáticamente la URL del relé y el código de la sala.",
+  "Anyone who opens this link in Loaf gets the relay URL and room code set automatically.":
+    "Quien abra este enlace en Loaf recibirá automáticamente la URL del relé y el código de la sala.",
   "Close invite link panel": "Cerrar panel del enlace de invitación",
   "Connect Trakt in settings first": "Primero conecta Trakt en Configuración",
   "Copy invite link": "Copiar enlace de invitación",
@@ -33,8 +33,8 @@ const sync: Record<string, string> = {
   "Chat history": "Historial del chat",
   "Keep chat history open": "Mantener abierto el historial del chat",
   "Shows earlier messages over the video": "Muestra los mensajes anteriores sobre el vídeo",
-  "Harbor's public relay has not rolled out the latest protocol yet.":
-    "El retransmisor público de Harbor aún no ha implementado el protocolo más reciente.",
+  "Loaf's public relay has not rolled out the latest protocol yet.":
+    "El retransmisor público de Loaf aún no ha implementado el protocolo más reciente.",
   "Invite link": "Enlace de invitación",
   "Invite via link": "Invitar mediante un enlace",
   "It updates automatically; nothing to do.":
@@ -63,8 +63,8 @@ const sync: Record<string, string> = {
   "Player not ready": "El reproductor no está listo",
   "Prompts guests to choose instead of auto-matching":
     "Pide a los invitados que elijan en lugar de asignarlos automáticamente",
-  "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
-    "Vuelve a implementarlo para obtener las correcciones más recientes de Ver juntos. El relé público de Harbor se actualiza automáticamente.",
+  "Redeploy it to get the latest Watch Together fixes. Loaf's public relay updates on its own.":
+    "Vuelve a implementarlo para obtener las correcciones más recientes de Ver juntos. El relé público de Loaf se actualiza automáticamente.",
   "Relay outdated. Your self-hosted relay is running an older version.":
     "El retransmisor está desactualizado. Tu retransmisor autoalojado ejecuta una versión anterior.",
   "Remove from AniList": "Quitar de AniList",
@@ -75,8 +75,8 @@ const sync: Record<string, string> = {
   "Say hi.": "Di hola.",
   "Second anchor": "Segundo anclaje",
   "Show cursors": "Mostrar cursores",
-  "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
-    "Mostrar tus listas de AniList como filas en la página Anime, mantener sincronizado tu progreso de visualización al terminar episodios y usar tu avatar de AniList como foto de Harbor. Gratis en anilist.co.",
+  "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Loaf photo. Free at anilist.co.":
+    "Mostrar tus listas de AniList como filas en la página Anime, mantener sincronizado tu progreso de visualización al terminar episodios y usar tu avatar de AniList como foto de Loaf. Gratis en anilist.co.",
   "Sign in to": "Iniciar sesión en",
   "Simkl error (HTTP {status})": "Error de Simkl (HTTP {status})",
   "Simkl lists no new shows or anime premiering this month. Try a different month.":
@@ -85,8 +85,8 @@ const sync: Record<string, string> = {
   "Start a new room": "Iniciar una nueva sala",
   "Start a room first.": "Primero inicia una sala.",
   "Starting…": "Iniciando…",
-  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
-    "Sincroniza y lleva un registro de películas, series y anime en todos tus dispositivos. Harbor marca en Simkl como visto lo que terminas y mantiene actualizada tu lista de pendientes. Gratis en simkl.com.",
+  "Sync and track movies, shows, and anime across everything you use. Loaf marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
+    "Sincroniza y lleva un registro de películas, series y anime en todos tus dispositivos. Loaf marca en Simkl como visto lo que terminas y mantiene actualizada tu lista de pendientes. Gratis en simkl.com.",
   "Sync unavailable": "Sincronización no disponible",
   "Synced to Trakt": "Sincronizado con Trakt",
   "Text-based sync": "Sincronización basada en texto",

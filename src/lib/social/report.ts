@@ -10,7 +10,7 @@ export const REPORT_REASONS = [
 ] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 
-/** Tell the service a profile breaks the rules; the person running Harbor reviews it. */
+/** Tell the service a profile breaks the rules; the person running Loaf reviews it. */
 export function reportProfile(
   handle: string,
   reason: ReportReason,

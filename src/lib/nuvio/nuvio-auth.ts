@@ -152,7 +152,7 @@ export async function startDeviceCodeSession(
     body: JSON.stringify({
       p_device_nonce: deviceNonce,
       p_redirect_base_url: NUVIO_DEFAULT_LINK_URL,
-      p_device_name: "Harbor Desktop",
+      p_device_name: "Loaf Desktop",
       p_device_type: "mobile",
     }),
   });
@@ -380,7 +380,7 @@ export async function signOutNuvio(): Promise<void> {
 
   try {
     const keysToRemove: string[] = [];
-    // Nuvio's own state and its Harbor account session are kept in the secret store.
+    // Nuvio's own state and its Loaf account session are kept in the secret store.
     const allKeys = secretKeys();
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);

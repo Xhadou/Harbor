@@ -2,17 +2,17 @@ package app.harbor.phone.pages.settings
 
 import app.harbor.core.base.trKey
 
-/** Whose data and services Harbor uses on a phone (Credits.swift). What the app carries of anybody's code is in its licences. */
+/** Whose data and services Loaf uses on a phone (Credits.swift). What the app carries of anybody's code is in its licences. */
 internal class Credit(val name: String, val page: String, val about: String?)
 
 internal class CreditShelf(val title: String, val about: String?, val all: List<Credit>)
 
 internal val creditShelves: List<CreditShelf> = listOf(
     CreditShelf(
-        trKey("Acknowledgements"), trKey("These organisations provide their services to Harbor at no cost."),
+        trKey("Acknowledgements"), trKey("These organisations provide their services to Loaf at no cost."),
         listOf(
             Credit("stremio-addons.net", "https://stremio-addons.net", trKey("The directory behind the Addons page.")),
-            Credit("Crowdin", "https://crowdin.com", trKey("Harbor is translated there, free of charge.")),
+            Credit("Crowdin", "https://crowdin.com", trKey("Loaf is translated there, free of charge.")),
         ),
     ),
     CreditShelf(
@@ -79,14 +79,14 @@ internal val creditShelves: List<CreditShelf> = listOf(
     CreditShelf(
         trKey("Addons"), null,
         listOf(
-            Credit("Stremio", "https://www.stremio.com", trKey("The open addon protocol Harbor speaks.")),
+            Credit("Stremio", "https://www.stremio.com", trKey("The open addon protocol Loaf speaks.")),
             Credit("AIOStreams", "https://github.com/Viren070/AIOStreams", trKey("Many sources in one addon.")),
         ),
     ),
     CreditShelf(
         trKey("Services"), null,
         listOf(
-            Credit("Cloudflare", "https://www.cloudflare.com", trKey("Carries traffic to services Harbor uses.")),
+            Credit("Cloudflare", "https://www.cloudflare.com", trKey("Carries traffic to services Loaf uses.")),
         ),
     ),
 )

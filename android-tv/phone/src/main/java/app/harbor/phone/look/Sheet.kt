@@ -142,7 +142,7 @@ fun <T : Any> HarborSheet(item: T?, onClose: () -> Unit, detents: Detents = Dete
 fun HarborSheet(open: Boolean, onClose: () -> Unit, detents: Detents = Detents.Half, content: @Composable ColumnScope.() -> Unit) =
     HarborSheet(if (open) Unit else null, onClose, detents) { content() }
 
-/** For a window of its own: Android lays no grey band of its own behind the clock and the buttons; Harbor's shades are there. */
+/** For a window of its own: Android lays no grey band of its own behind the clock and the buttons; Loaf's shades are there. */
 @Composable
 fun PlainBars() {
     val window = (LocalView.current.parent as? DialogWindowProvider)?.window

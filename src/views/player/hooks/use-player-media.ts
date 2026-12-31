@@ -236,7 +236,7 @@ export function usePlayerMedia(params: {
     prepareLiveSync,
   ]);
 
-  // Whether the video renders inside Harbor's webview, mirroring the `embedActive`
+  // Whether the video renders inside Loaf's webview, mirroring the `embedActive`
   // value the player bridge sends to mpv (use-player-bridge.ts).
   const subEmbed = engine === "mpv" && settings.playerMpvEmbed;
   const mpvNativeWindow = engine === "mpv" && !settings.playerMpvEmbed;
@@ -245,7 +245,7 @@ export function usePlayerMedia(params: {
   const selectedAssSub = isAssTrack(selectedSubTrack);
   const selectedImageSub = isImageSubTrack(selectedSubTrack);
   // Addon ASS subtitles render in mpv like embedded ones, so "Use my style" keeps signs in place.
-  // Harbor's HTML overlay only has their plain text and would move every sign to the bottom.
+  // Loaf's HTML overlay only has their plain text and would move every sign to the bottom.
   const subAssNative = subEmbed && selectedAssSub;
   // Advanced mpv.conf subtitle styling needs libmpv's native renderer:
   // the HTML cue overlay cannot interpret those options.

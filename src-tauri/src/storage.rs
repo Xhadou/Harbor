@@ -1,4 +1,4 @@
-//! What Harbor keeps on the disk, for the Storage page, and the file the Data usage page's book
+//! What Loaf keeps on the disk, for the Storage page, and the file the Data usage page's book
 //! is written to.
 
 use std::path::{Path, PathBuf};
@@ -82,7 +82,7 @@ fn free_space_of(dir: &Path) -> Option<u64> {
     done.then_some(free)
 }
 
-/// `stream_dir` and `playback_dir` are the folders chosen in Settings, empty for Harbor's own.
+/// `stream_dir` and `playback_dir` are the folders chosen in Settings, empty for Loaf's own.
 #[tauri::command]
 pub async fn storage_sizes(
     app: tauri::AppHandle,

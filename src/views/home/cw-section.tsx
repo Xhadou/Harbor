@@ -32,7 +32,7 @@ export function CWSection({ signedIn, isNuvio, items, watchedSet, onDismiss, loa
   const rowRef = useRef<HTMLDivElement>(null);
   const entries = useLeavingList(items, (item) => item._id, rowRef);
 
-  // Only a Nuvio profile lives in an account that isn't Harbor's; the others need no sign-in here.
+  // Only a Nuvio profile lives in an account that isn't Loaf's; the others need no sign-in here.
   const nuvioSignedOut = !!isNuvio && !signedIn;
   const signInButton = nuvioSignedOut ? (
     <button

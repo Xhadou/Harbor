@@ -24,7 +24,7 @@ import app.harbor.core.base.tr
 import app.harbor.phone.R
 
 /**
- * The film in the small window. Leaving Harbor while it plays opens it, by itself from Android 12 and
+ * The film in the small window. Leaving Loaf while it plays opens it, by itself from Android 12 and
  * by hand below; closing it pauses and keeps the place; coming back finds the film running.
  */
 @OptIn(UnstableApi::class)

@@ -79,7 +79,7 @@ export function saveNuvioState(state: NuvioAccountState, options?: { silent?: bo
 }
 
 /**
- * Maps a Harbor profile ID to a Nuvio profile index (1..6)
+ * Maps a Loaf profile ID to a Nuvio profile index (1..6)
  */
 export function getNuvioProfileIndexForHarborProfile(harborProfileId: string): number {
   try {
@@ -95,7 +95,7 @@ export function getNuvioProfileIndexForHarborProfile(harborProfileId: string): n
 }
 
 /**
- * Saves mapping from Harbor profile ID to Nuvio profile index (1..6)
+ * Saves mapping from Loaf profile ID to Nuvio profile index (1..6)
  */
 export function setNuvioProfileIndexForHarborProfile(harborProfileId: string, index: number): void {
   try {

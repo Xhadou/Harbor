@@ -373,7 +373,7 @@ export function EmptyWatchlist({
         {library
           ? t("Titles you save show up here. What you have watched is under History.")
           : t(
-              'Right-click any title in Harbor or hit "Add to Watchlist" on its detail page to save it here.',
+              'Right-click any title in Loaf or hit "Add to Watchlist" on its detail page to save it here.',
             )}
         {connected
           ? t(" Anything you save also syncs to your Trakt account.")

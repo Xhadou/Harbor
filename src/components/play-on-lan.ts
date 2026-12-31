@@ -43,12 +43,12 @@ const PLATFORM_LABEL: Record<string, string> = {
 };
 
 export function platformLabel(platform: string): string {
-  return PLATFORM_LABEL[platform] ?? (platform ? platform : "Harbor");
+  return PLATFORM_LABEL[platform] ?? (platform ? platform : "Loaf");
 }
 
 export function describeInstance(instance: HarborInstance): string {
   const bits = [platformLabel(instance.platform)];
-  if (instance.version) bits.push(`Harbor ${instance.version}`);
+  if (instance.version) bits.push(`Loaf ${instance.version}`);
   return bits.join(" / ");
 }
 

@@ -2,7 +2,7 @@ import HarborKit
 import UserNotifications
 
 /// Hears what is pressed among iOS's notices. It has to stand before the launch is over, or iOS never tells of the
-/// press that started Harbor: long before there is an app to open anything, which on a locked phone comes later still.
+/// press that started Loaf: long before there is an app to open anything, which on a locked phone comes later still.
 public final class NoticeDoor: NSObject, UNUserNotificationCenterDelegate, Sendable {
     public static let shared = NoticeDoor()
 

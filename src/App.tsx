@@ -452,7 +452,7 @@ export function App({ onReady }: { onReady?: () => void }) {
                                             <HarborErrorBoundary>
                                               <SettingsProfileBridge />
                                               <TrackerProfileBridge />
-                                              {/* Carries profiles, layouts and the rest over the Harbor
+                                              {/* Carries profiles, layouts and the rest over the Loaf
                                                   sign-in. It was only mounted in the TV app, so a desktop
                                                   sign-in restored nothing. */}
                                               <ProfileSyncRunner />

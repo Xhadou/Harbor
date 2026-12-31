@@ -7,9 +7,9 @@ import app.harbor.phone.BuildConfig
 import app.harbor.tv.AppHost
 import app.harbor.tv.LibItem
 
-/** Harbor on a phone. */
+/** Loaf on a phone. */
 class PhoneHost(context: Context) : AppHost {
-    override val appName = "Harbor"
+    override val appName = "Loaf"
     /** As the phone calls itself ("Galaxy S23"), or its maker's number for it. */
     override val deviceName: String =
         Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)?.trim()?.ifEmpty { null } ?: Build.MODEL ?: "Android"

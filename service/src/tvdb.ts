@@ -3,7 +3,7 @@ import { type Env, HttpError, json } from "./util";
 
 /**
  * TheTVDB for people who have no key of their own: the app asks here, and this service signs
- * in with Harbor's project key and caches the answers. Read-only, and only the paths the app uses.
+ * in with Loaf's project key and caches the answers. Read-only, and only the paths the app uses.
  */
 const API = "https://api4.thetvdb.com/v4";
 const TTL = 6 * 3600;

@@ -7,8 +7,8 @@ const settingsFill: Record<string, string> = {
   "5 min": "5 min",
   "A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases.":
     "Un index communautaire rapide de sous-titres. Désactivé par défaut, activez-le pour mieux couvrir les sorties récentes ou de niche.",
-  "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
-    "Une bonne correction ne doit être trouvée qu’une seule fois. Harbor peut partager les correctifs vérifiés afin que la prochaine personne utilisant le même fichier et les mêmes sous-titres obtienne un résultat instantané. Les enregistrements sont associés à des empreintes salées, jamais à vos fichiers ni à des données personnelles.",
+  "A good correction only has to be found once. Loaf can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
+    "Une bonne correction ne doit être trouvée qu’une seule fois. Loaf peut partager les correctifs vérifiés afin que la prochaine personne utilisant le même fichier et les mêmes sous-titres obtienne un résultat instantané. Les enregistrements sont associés à des empreintes salées, jamais à vos fichiers ni à des données personnelles.",
   "A richer glass treatment. May look better while using more graphics resources.":
     "Un effet de verre plus élaboré. Il peut offrir un meilleur rendu tout en utilisant davantage de ressources graphiques.",
   "A shorter jump on Shift plus the arrow keys, for nudging a few seconds at a time.":
@@ -36,8 +36,8 @@ const settingsFill: Record<string, string> = {
     "Après la lecture automatique de plusieurs épisodes d’affilée sans aucune interaction, mettre en pause et vérifier que vous êtes toujours là avant de continuer. Désactivé par défaut.",
   "Amazon-style X-Ray: open the cast while you watch and tap anyone for their bio and everything they have been in. On-device face matching to show who is on screen is coming next. Off by default.":
     "X-Ray façon Amazon : affichez la distribution pendant le visionnage et touchez une personne pour consulter sa biographie et toute sa filmographie. La reconnaissance faciale sur l’appareil, qui permettra d’indiquer qui est à l’écran, arrive prochainement. Désactivé par défaut.",
-  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Harbor only stores the URLs you install, never the images.":
-    "Un pack de récompenses se compose d’un seul fichier JSON et des images vers lesquelles il pointe. Hébergez les deux sur n’importe quel espace public (votre propre serveur, un dépôt GitHub, etc.) et partagez l’URL du fichier JSON. Harbor ne stocke que les URL que vous installez, jamais les images.",
+  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Loaf only stores the URLs you install, never the images.":
+    "Un pack de récompenses se compose d’un seul fichier JSON et des images vers lesquelles il pointe. Hébergez les deux sur n’importe quel espace public (votre propre serveur, un dépôt GitHub, etc.) et partagez l’URL du fichier JSON. Loaf ne stocke que les URL que vous installez, jamais les images.",
   "Any model id from console.groq.com/docs/models works here.":
     "Tout identifiant de modèle provenant de console.groq.com/docs/models fonctionne ici.",
   "Any model id from openrouter.ai/models works here, including :free variants.":
@@ -64,8 +64,8 @@ const settingsFill: Record<string, string> = {
     "Recherche et traitement du cancer pédiatrique. Les familles ne paient jamais les soins, les déplacements, l’hébergement ni les repas.",
   "Choose how Watch Together and the minimize, maximize, and close buttons look. Liquid glass replaces the clean transparent controls.":
     "Choisissez l’apparence de Regarder ensemble et des boutons Réduire, Agrandir et Fermer. L’effet verre liquide remplace les commandes transparentes épurées.",
-  "Choose where you can grab Harbor to drag it around your screen.":
-    "Choisissez les zones par lesquelles vous pouvez saisir Harbor pour le déplacer à l’écran.",
+  "Choose where you can grab Loaf to drag it around your screen.":
+    "Choisissez les zones par lesquelles vous pouvez saisir Loaf pour le déplacer à l’écran.",
   Classic: "Classique",
   "Clear caches": "Vider les caches",
   Cleared: "Effacé",
@@ -90,7 +90,7 @@ const settingsFill: Record<string, string> = {
     "Défend la vie privée, la liberté d’expression et l’internet ouvert, devant les tribunaux comme dans le code.",
   "Display the local time when the current video is expected to end.":
     "Afficher l’heure locale à laquelle la vidéo en cours devrait se terminer.",
-  "Donating to Harbor": "Faire un don à Harbor",
+  "Donating to Loaf": "Faire un don à Loaf",
   "Download the desktop app to use shaders.":
     "Téléchargez l’application de bureau pour utiliser les shaders.",
   "Downloaded from community": "Téléchargé depuis la communauté",
@@ -109,14 +109,14 @@ const settingsFill: Record<string, string> = {
     "Mettez en valeur la carte sélectionnée sur toute la page tout en assombrissant et en floutant légèrement les autres cartes.",
   "Enable X-Ray": "Activer X-Ray",
   "Enhanced liquid glass": "Verre liquide amélioré",
-  "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
-    "Tout ce que Harbor enregistre reste sur cet ordinateur. Si l’espace vient à manquer, videz un cache ci-dessous ; Harbor le reconstituera au fil de votre navigation.",
+  "Everything Loaf saves lives on this computer. If space runs low, clear a cache below; Loaf rebuilds them as you browse.":
+    "Tout ce que Loaf enregistre reste sur cet ordinateur. Si l’espace vient à manquer, videz un cache ci-dessous ; Loaf le reconstituera au fil de votre navigation.",
   "Expand poster cards during keyboard or remote navigation across poster rows, using preloaded wide artwork.":
     "Agrandir les cartes d’affiche lors de la navigation au clavier ou à la télécommande dans les rangées d’affiches, à l’aide d’illustrations larges préchargées.",
   "Expanding Cards": "Cartes extensibles",
   "Featured source": "Source à la une",
   Filled: "Rempli",
-  "Finish setting up Harbor": "Terminer la configuration de Harbor",
+  "Finish setting up Loaf": "Terminer la configuration de Loaf",
   "Flip the switch above and the phone remote and manga reader remote addresses appear here.":
     "Activez l’interrupteur ci-dessus pour afficher ici les adresses de la télécommande mobile et de celle du lecteur de mangas.",
   "Focused Card": "Carte sélectionnée",
@@ -124,8 +124,8 @@ const settingsFill: Record<string, string> = {
   "For donating to a charity.": "Pour un don à une association caritative.",
   "For giving more than $100 to charity.":
     "Pour un don de plus de 100 $ à une association caritative.",
-  "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
-    "Pour les fichiers les plus difficiles et le bouton Réessayer, Harbor transcrit un court extrait de dialogue sur votre appareil et synchronise les sous-titres avec les mots réellement prononcés. Nécessite une version compilée avec la fonctionnalité asr-whisper et télécharge un petit modèle lors de la première utilisation.",
+  "For the hardest files and the Try again button, Loaf transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
+    "Pour les fichiers les plus difficiles et le bouton Réessayer, Loaf transcrit un court extrait de dialogue sur votre appareil et synchronise les sous-titres avec les mots réellement prononcés. Nécessite une version compilée avec la fonctionnalité asr-whisper et télécharge un petit modèle lors de la première utilisation.",
   "Fullscreen clock": "Horloge en plein écran",
   "Funds research into less toxic, more targeted treatments for childhood cancer.":
     "Finance la recherche de traitements moins toxiques et plus ciblés contre les cancers pédiatriques.",
@@ -141,32 +141,32 @@ const settingsFill: Record<string, string> = {
   "Glass tint": "Teinte du verre",
   "Groq runs open-source models on its LPU hardware with a generous free tier; every model listed below runs on the free tier.":
     "Groq exécute des modèles open source sur son matériel LPU et propose une offre gratuite généreuse ; tous les modèles ci-dessous sont disponibles avec cette offre.",
-  Harbor: "Harbor",
-  "Harbor loads it automatically when a track in that language exists. You can also set or clear the second track for one video from the subtitle menu in the player.":
-    "Harbor le charge automatiquement lorsqu’une piste existe dans cette langue. Vous pouvez aussi définir ou supprimer la seconde piste pour une vidéo depuis le menu des sous-titres du lecteur.",
-  "Harbor needs a TMDB key for artwork, rows and collections. It is free.":
-    "Harbor a besoin d’une clé TMDB pour les illustrations, les rangées et les collections. Elle est gratuite.",
-  "Harbor normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
-    "En temps normal, Harbor démarre son moteur P2P au lancement pour accélérer la connexion au premier flux P2P. Un nœud DHT reste ainsi actif et communique avec le réseau même quand vous ne regardez rien. Activez cette option si votre connexion est facturée à l’usage ou limitée : le moteur ne démarrera alors que lorsque vous lancerez réellement un flux P2P. Prend effet au prochain lancement.",
-  "Harbor on other devices": "Harbor sur d’autres appareils",
-  "Harbor plays IPTV from your own provider. Add a playlist and the guide fills in.":
-    "Harbor lit l’IPTV de votre propre fournisseur. Ajoutez une playlist et le guide se remplira.",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Stream priority below decides which addon leads, in both modes.":
-    "Le classement Harbor place en tête les sources ayant le meilleur score. L’ordre des extensions conserve les résultats de chaque extension dans l’ordre où il les a renvoyés, comme dans les applications Stremio et Vidi. La priorité des flux ci-dessous détermine quel extension passe en premier dans les deux modes.",
-  "Harbor searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
-    "Harbor interroge simultanément toutes les sources activées, puis fusionne les résultats et supprime les doublons pour obtenir une seule liste claire. Désactivez une source pour ne plus l’interroger.",
-  "Harbor ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Harbor.":
-    "Harbor fournit un trophée neutre pour chaque récompense. Installez un pack d’icônes ou importez votre propre image pour chaque récompense afin de les personnaliser. Les packs sont hébergés par leurs créateurs : leurs illustrations leur appartiennent et ne sont pas intégrées à Harbor.",
-  "Harbor speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
-    "Harbor utilise le protocole d’extensions de Stremio, et tout l’écosystème d’extensions découle de leur travail. Stremio est financé par sa communauté, et les personnes qui contribuent bénéficient d’un accès anticipé aux fonctionnalités expérimentales. Si vous en avez les moyens, pensez aussi à les soutenir.",
-  "Harbor times out-of-sync subtitles to the audio for you, on any external subtitle. It works on the mpv player and leaves embedded tracks alone, since those are already in sync.":
-    "Harbor resynchronise les sous-titres décalés avec l’audio, pour tous les sous-titres externes. Cette fonction est compatible avec le lecteur mpv et ne modifie pas les pistes intégrées, puisqu’elles sont déjà synchronisées.",
-  "Harbor would not be possible without Stremio. It is the foundation everything here is built on.":
-    "Harbor n’existerait pas sans Stremio. C’est la base sur laquelle tout repose ici.",
-  "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
-    "L’infrastructure de Harbor est hébergée par ElfHosted. Leur équipe a pris cette initiative spontanément, et Harbor n’a jamais rien fait payer.",
-  "Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.":
-    "La recherche OpenSubtitles intégrée à Harbor est activée par défaut. Si vous installez une extension OpenSubtitles, elle se désactive automatiquement afin que vos résultats ne soient jamais en double.",
+  Loaf: "Loaf",
+  "Loaf loads it automatically when a track in that language exists. You can also set or clear the second track for one video from the subtitle menu in the player.":
+    "Loaf le charge automatiquement lorsqu’une piste existe dans cette langue. Vous pouvez aussi définir ou supprimer la seconde piste pour une vidéo depuis le menu des sous-titres du lecteur.",
+  "Loaf needs a TMDB key for artwork, rows and collections. It is free.":
+    "Loaf a besoin d’une clé TMDB pour les illustrations, les rangées et les collections. Elle est gratuite.",
+  "Loaf normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
+    "En temps normal, Loaf démarre son moteur P2P au lancement pour accélérer la connexion au premier flux P2P. Un nœud DHT reste ainsi actif et communique avec le réseau même quand vous ne regardez rien. Activez cette option si votre connexion est facturée à l’usage ou limitée : le moteur ne démarrera alors que lorsque vous lancerez réellement un flux P2P. Prend effet au prochain lancement.",
+  "Loaf on other devices": "Loaf sur d’autres appareils",
+  "Loaf plays IPTV from your own provider. Add a playlist and the guide fills in.":
+    "Loaf lit l’IPTV de votre propre fournisseur. Ajoutez une playlist et le guide se remplira.",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Stream priority below decides which addon leads, in both modes.":
+    "Le classement Loaf place en tête les sources ayant le meilleur score. L’ordre des extensions conserve les résultats de chaque extension dans l’ordre où il les a renvoyés, comme dans les applications Stremio et Vidi. La priorité des flux ci-dessous détermine quel extension passe en premier dans les deux modes.",
+  "Loaf searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
+    "Loaf interroge simultanément toutes les sources activées, puis fusionne les résultats et supprime les doublons pour obtenir une seule liste claire. Désactivez une source pour ne plus l’interroger.",
+  "Loaf ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Loaf.":
+    "Loaf fournit un trophée neutre pour chaque récompense. Installez un pack d’icônes ou importez votre propre image pour chaque récompense afin de les personnaliser. Les packs sont hébergés par leurs créateurs : leurs illustrations leur appartiennent et ne sont pas intégrées à Loaf.",
+  "Loaf speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
+    "Loaf utilise le protocole d’extensions de Stremio, et tout l’écosystème d’extensions découle de leur travail. Stremio est financé par sa communauté, et les personnes qui contribuent bénéficient d’un accès anticipé aux fonctionnalités expérimentales. Si vous en avez les moyens, pensez aussi à les soutenir.",
+  "Loaf times out-of-sync subtitles to the audio for you, on any external subtitle. It works on the mpv player and leaves embedded tracks alone, since those are already in sync.":
+    "Loaf resynchronise les sous-titres décalés avec l’audio, pour tous les sous-titres externes. Cette fonction est compatible avec le lecteur mpv et ne modifie pas les pistes intégrées, puisqu’elles sont déjà synchronisées.",
+  "Loaf would not be possible without Stremio. It is the foundation everything here is built on.":
+    "Loaf n’existerait pas sans Stremio. C’est la base sur laquelle tout repose ici.",
+  "Loaf's backend runs on ElfHosted. They took it on without being asked, and Loaf has never charged for anything.":
+    "L’infrastructure de Loaf est hébergée par ElfHosted. Leur équipe a pris cette initiative spontanément, et Loaf n’a jamais rien fait payer.",
+  "Loaf's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.":
+    "La recherche OpenSubtitles intégrée à Loaf est activée par défaut. Si vous installez une extension OpenSubtitles, elle se désactive automatiquement afin que vos résultats ne soient jamais en double.",
   "Hide and skip episodes": "Masquer et ignorer des épisodes",
   "High-contrast panel for busy scenes.": "Panneau très contrasté pour les scènes chargées.",
   "How a show or movie detail page behaves when you open it.":
@@ -181,8 +181,8 @@ const settingsFill: Record<string, string> = {
     "Les correspondances d’identité issues du hachage du contenu et de la base de données communautaire s’appliquent toujours automatiquement. La synchronisation calculée uniquement à partir de l’audio ne propose qu’une correction tant qu’elle n’est pas jugée fiable. Activez cette option pour appliquer aussi automatiquement ces corrections issues de l’audio.",
   "If a stream hasn't started playing in time (a dead source or an addon that's down), automatically try the next available stream. Off by default.":
     "Si la lecture d’un flux ne démarre pas à temps (source inactive ou extension indisponible), essayer automatiquement le prochain flux disponible. Désactivé par défaut.",
-  "If you want to put money somewhere and you use Harbor, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Harbor depends on stay paid for.":
-    "Si vous souhaitez faire un don et utilisez Harbor, un abonnement ElfHosted est la solution la plus utile. Vous bénéficiez d’une instance gérée et contribuez au financement des serveurs dont Harbor dépend.",
+  "If you want to put money somewhere and you use Loaf, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Loaf depends on stay paid for.":
+    "Si vous souhaitez faire un don et utilisez Loaf, un abonnement ElfHosted est la solution la plus utile. Vous bénéficiez d’une instance gérée et contribuez au financement des serveurs dont Loaf dépend.",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
     "Si vous comptiez faire un don, faites-le à ElfHosted ci-dessus pour contribuer au financement des serveurs, ou à l’une des associations caritatives ci-dessous. Dans les deux cas, votre argent sera plus utile.",
   "If you would rather give it away": "Si vous préférez en faire don",
@@ -214,12 +214,12 @@ const settingsFill: Record<string, string> = {
   "If inactive for": "Si inactive depuis",
   "1 month": "1 mois",
   "Your recovery key": "Votre clé de récupération",
-  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
-    "Enregistrez-la dans un gestionnaire de mots de passe ou notez-la. Harbor ne peut pas la réafficher, et c'est le moyen de revenir si aucun de vos appareils n'est disponible.",
+  "Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around.":
+    "Enregistrez-la dans un gestionnaire de mots de passe ou notez-la. Loaf ne peut pas la réafficher, et c'est le moyen de revenir si aucun de vos appareils n'est disponible.",
   "I've saved it": "Je l'ai enregistrée",
   "Approve from another device": "Approuver depuis un autre appareil",
-  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
-    "Sur un appareil qui a vos connexions, ouvrez Réglages › Compte Harbor › Ajouter un appareil et saisissez ce code :",
+  "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:":
+    "Sur un appareil qui a vos connexions, ouvrez Réglages › Compte Loaf › Ajouter un appareil et saisissez ce code :",
   "Waiting for your other device…": "En attente de votre autre appareil…",
   "That recovery key didn't work.": "Cette clé de récupération n'a pas fonctionné.",
   "No device is asking with that code yet. Check it and try again.":
@@ -229,8 +229,8 @@ const settingsFill: Record<string, string> = {
   "Type the code the new device shows.": "Saisissez le code affiché par le nouvel appareil.",
   Code: "Code",
   "Sent. The other device finishes on its own.": "Envoyé. L'autre appareil termine tout seul.",
-  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
-    "Harbor verrouille vos connexions Stremio et vos clés avec une clé que seuls vos appareils possèdent, donc le serveur de Harbor ne peut pas les lire.",
+  "Loaf locks your Stremio sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.":
+    "Loaf verrouille vos connexions Stremio et vos clés avec une clé que seuls vos appareils possèdent, donc le serveur de Loaf ne peut pas les lire.",
   "This device needs your key": "Cet appareil a besoin de votre clé",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Approuvez-le depuis un appareil qui a déjà vos connexions, ou utilisez votre clé de récupération.",
@@ -239,17 +239,17 @@ const settingsFill: Record<string, string> = {
   Done: "Terminé",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "Afficher votre heure locale pendant la lecture en plein écran et choisir son apparence.",
-  "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
-    "Maintenir l’infrastructure de Harbor en ligne coûte réellement de l’argent, et ElfHosted prend ces frais en charge pour éviter qu’ils ne reposent sur la communauté. Devenir abonné est le meilleur moyen de pérenniser ce fonctionnement, et ce n’est pas un don. Vous bénéficiez d’une véritable infrastructure pour votre propre installation, tout en contribuant au financement de Harbor.",
-  "Keeps the web's memory alive. Harbor would be poorer without it.":
-    "Préserve la mémoire du Web. Harbor serait bien plus pauvre sans elle.",
+  "Keeping Loaf's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Loaf stays funded at the same time.":
+    "Maintenir l’infrastructure de Loaf en ligne coûte réellement de l’argent, et ElfHosted prend ces frais en charge pour éviter qu’ils ne reposent sur la communauté. Devenir abonné est le meilleur moyen de pérenniser ce fonctionnement, et ce n’est pas un don. Vous bénéficiez d’une véritable infrastructure pour votre propre installation, tout en contribuant au financement de Loaf.",
+  "Keeps the web's memory alive. Loaf would be poorer without it.":
+    "Préserve la mémoire du Web. Loaf serait bien plus pauvre sans elle.",
   "Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through.":
     "Poursuit la surveillance pendant la lecture et réajuste doucement la synchronisation si les sous-titres se décalent en cours de route.",
   "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
     "Laissez vide pour le garder désactivé. Saisissez une URL pour utiliser un serveur que vous gérez. Le mode privé ci-dessous coupe tout contact dans les deux cas.",
   "Liquid Glass": "Verre liquide",
-  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
-    "L’analyse faciale en temps réel charge des modèles d’IA sur l’appareil et peut augmenter considérablement l’utilisation de la RAM, du CPU et du GPU pendant la lecture. Désactivez-la si Harbor ralentit ou si votre appareil chauffe.",
+  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Loaf slows down or your device gets hot.":
+    "L’analyse faciale en temps réel charge des modèles d’IA sur l’appareil et peut augmenter considérablement l’utilisation de la RAM, du CPU et du GPU pendant la lecture. Désactivez-la si Loaf ralentit ou si votre appareil chauffe.",
   "Live TV caches": "Caches de TV en direct",
   "Live TV playlists": "Playlists de TV en direct",
   "Manage subtitle addons in Streaming sources":
@@ -262,18 +262,18 @@ const settingsFill: Record<string, string> = {
   "Month to month, cancel anytime, and you can try the whole thing for $1 for a week.":
     "Abonnement mensuel, résiliable à tout moment, avec accès à l’intégralité du service pendant une semaine pour 1 $.",
   "More picture shaders": "Plus de shaders d’image",
-  "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
-    "Déplacez Harbor en faisant glisser n’importe quel espace vide d’une page, pas seulement la barre supérieure. Désactivez cette option pour éviter que les clics dans les pages ne déplacent légèrement la fenêtre.",
+  "Move Loaf by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
+    "Déplacez Loaf en faisant glisser n’importe quel espace vide d’une page, pas seulement la barre supérieure. Désactivez cette option pour éviter que les clics dans les pages ne déplacent légèrement la fenêtre.",
   "Moved {name} to position {n} of {total}": "{name} déplacé à la position {n} sur {total}",
   "Moving the window": "Déplacement de la fenêtre",
-  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
-    "Nommez chaque fichier image d’après l’identifiant de sa récompense et placez-les dans un fichier .zip, puis utilisez « Importer un pack .zip » ci-dessus. Aucun JSON ni hébergement n’est nécessaire. Harbor associe chaque fichier à sa récompense, le stocke localement, le redimensionne et ignore tout ce qu’il ne reconnaît pas.",
-  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "Outils neuronaux de mise à l’échelle, d’accentuation et de mappage tonal HDR adaptés à mpv. Chacun est hébergé par son auteur et non intégré à Harbor. Téléchargez ceux que vous souhaitez, Harbor les enchaîne dans le bon ordre et les applique dans le lecteur.",
+  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Loaf matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
+    "Nommez chaque fichier image d’après l’identifiant de sa récompense et placez-les dans un fichier .zip, puis utilisez « Importer un pack .zip » ci-dessus. Aucun JSON ni hébergement n’est nécessaire. Loaf associe chaque fichier à sa récompense, le stocke localement, le redimensionne et ignore tout ce qu’il ne reconnaît pas.",
+  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "Outils neuronaux de mise à l’échelle, d’accentuation et de mappage tonal HDR adaptés à mpv. Chacun est hébergé par son auteur et non intégré à Loaf. Téléchargez ceux que vous souhaitez, Loaf les enchaîne dans le bon ordre et les applique dans le lecteur.",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "Ne jamais communiquer avec le serveur communautaire, dans un sens comme dans l’autre. Aucune recherche n’est effectuée et aucune donnée n’est transmise depuis cet appareil.",
-  "No affiliation, no referral links, and Harbor gets nothing from these. They are just places where money goes further than it does here.":
-    "Aucune affiliation, aucun lien de parrainage, et Harbor n’en tire aucun bénéfice. Ce sont simplement des endroits où votre argent est plus utile qu’ici.",
+  "No affiliation, no referral links, and Loaf gets nothing from these. They are just places where money goes further than it does here.":
+    "Aucune affiliation, aucun lien de parrainage, et Loaf n’en tire aucun bénéfice. Ce sont simplement des endroits où votre argent est plus utile qu’ici.",
   "No cast photos are available for this title.":
     "Aucune photo de la distribution n’est disponible pour ce titre.",
   "Not installed": "Non installé",
@@ -302,14 +302,14 @@ const settingsFill: Record<string, string> = {
     "Compare périodiquement les visages de l’image actuelle à ceux de la distribution pour indiquer qui est à l’écran. Tout se fait sur l’appareil, aucune donnée ne quitte votre machine. Utilise un peu plus de CPU pendant la lecture.",
   "Phone remote": "Télécommande sur téléphone",
   "Phone setup is off": "La configuration par téléphone est désactivée",
-  "Picture shaders run on the bundled mpv engine in the Harbor desktop app. They have no effect in the browser.":
-    "Les shaders d’image fonctionnent avec le moteur mpv intégré à l’application de bureau Harbor. Ils n’ont aucun effet dans le navigateur.",
+  "Picture shaders run on the bundled mpv engine in the Loaf desktop app. They have no effect in the browser.":
+    "Les shaders d’image fonctionnent avec le moteur mpv intégré à l’application de bureau Loaf. Ils n’ont aucun effet dans le navigateur.",
   "Poster dock magnification": "Agrandissement des affiches du dock",
   "Poster shine on hover": "Reflet sur l’affiche au survol",
   'Posters, logos, and title art load in the first available language from this list, falling back down the order. "Original" uses the title\'s own language. Put your main language first. Needs a TMDB key.':
     "Les affiches, logos et visuels de titre sont chargés dans la première langue disponible de cette liste, en suivant l’ordre défini. « Original » utilise la langue d’origine du titre. Placez votre langue principale en premier. Nécessite une clé TMDB.",
-  "Press OK on a field to type, or use the Harbor remote on your phone.":
-    "Appuyez sur OK dans un champ pour saisir du texte, ou utilisez la télécommande Harbor sur votre téléphone.",
+  "Press OK on a field to type, or use the Loaf remote on your phone.":
+    "Appuyez sur OK dans un champ pour saisir du texte, ou utilisez la télécommande Loaf sur votre téléphone.",
   "Priority applies once you have two or more stream addons.":
     "La priorité s’applique dès que vous avez au moins deux extensions de streaming.",
   "Private mode": "Mode privé",
@@ -320,8 +320,8 @@ const settingsFill: Record<string, string> = {
     "Augmentez cette valeur uniquement si votre téléviseur rogne les bords de l’image.",
   "Remembered source lists per title. Clears stale results after changing addons or debrid.":
     "Listes de sources mémorisées pour chaque titre. Efface les résultats obsolètes après une modification des extensions ou du service de débridage.",
-  "Remotes are served by the desktop app. Open these settings on your computer's Harbor to get the links.":
-    "Les accès à distance sont fournis par l’application pour ordinateur. Ouvrez ces paramètres dans Harbor sur votre ordinateur pour obtenir les liens.",
+  "Remotes are served by the desktop app. Open these settings on your computer's Loaf to get the links.":
+    "Les accès à distance sont fournis par l’application pour ordinateur. Ouvrez ces paramètres dans Loaf sur votre ordinateur pour obtenir les liens.",
   "Remove pack": "Supprimer le pack",
   "Replace the saved key": "Remplacer la clé enregistrée",
   "Resolution posters are decoded at. High is sized to your screen with headroom and looks identical to full res while using far less memory; Balanced saves the most; Maximum keeps original resolution.":
@@ -339,16 +339,16 @@ const settingsFill: Record<string, string> = {
   Screen: "Écran",
   "Second line size": "Taille de la deuxième ligne",
   "Second subtitle language": "Deuxième langue des sous-titres",
-  "Serve Harbor on your network": "Diffuser Harbor sur votre réseau",
+  "Serve Loaf on your network": "Diffuser Loaf sur votre réseau",
   "Set up Live TV": "Configurer la TV en direct",
   "Settings storage": "Stockage des paramètres",
   Setup: "Configuration",
   "Setup QR code": "Code QR de configuration",
   "Short seek (Shift + arrows)": "Saut court (Shift + flèches)",
-  "Short version: don't. Harbor takes no donations and no cut of anything on this page.":
-    "En bref : ne le faites pas. Harbor n’accepte aucun don et ne prélève aucune commission sur ce qui figure sur cette page.",
-  "Short version: don't. Harbor takes no donations.":
-    "En bref : ne le faites pas. Harbor n’accepte aucun don.",
+  "Short version: don't. Loaf takes no donations and no cut of anything on this page.":
+    "En bref : ne le faites pas. Loaf n’accepte aucun don et ne prélève aucune commission sur ce qui figure sur cette page.",
+  "Short version: don't. Loaf takes no donations.":
+    "En bref : ne le faites pas. Loaf n’accepte aucun don.",
   "Show a second subtitle in another language at the same time. Handy when you are learning a language: keep the one you are learning as your main subtitle, and put your own language here.":
     "Afficher simultanément un second sous-titre dans une autre langue. Pratique pour apprendre une langue : gardez la langue que vous apprenez comme sous-titre principal et choisissez ici votre propre langue.",
   "Show estimated finish time": "Afficher l’heure de fin estimée",
@@ -360,17 +360,17 @@ const settingsFill: Record<string, string> = {
     "Les extensions lentes et les sources P2P ont souvent besoin de plus de 10 secondes pour démarrer. Augmentez ce délai si des flux sont ignorés avant d’avoir vraiment eu le temps de démarrer.",
   "Smart resync with speech recognition":
     "Resynchronisation intelligente par reconnaissance vocale",
-  "Smooth motion runs on the bundled mpv engine in the Harbor desktop app. It has no effect in the browser.":
-    "La fluidité des mouvements repose sur le moteur mpv intégré à l’application de bureau Harbor. Elle n’a aucun effet dans le navigateur.",
+  "Smooth motion runs on the bundled mpv engine in the Loaf desktop app. It has no effect in the browser.":
+    "La fluidité des mouvements repose sur le moteur mpv intégré à l’application de bureau Loaf. Elle n’a aucun effet dans le navigateur.",
   "Soft blur with a floating pill.": "Flou doux avec une pastille flottante.",
   Solid: "Uni",
-  "Sources Harbor flagged as broken. Clear to give them another chance.":
-    "Sources signalées comme défectueuses par Harbor. Effacez la liste pour leur donner une nouvelle chance.",
+  "Sources Loaf flagged as broken. Clear to give them another chance.":
+    "Sources signalées comme défectueuses par Loaf. Effacez la liste pour leur donner une nouvelle chance.",
   "Storage overview": "Vue d’ensemble du stockage",
   "Stream picker cache": "Cache du sélecteur de flux",
   "Stream priority": "Priorité des flux",
-  "Stremio Supporters get a special badge on their Harbor profile.":
-    "Les soutiens de Stremio reçoivent un badge spécial sur leur profil Harbor.",
+  "Stremio Supporters get a special badge on their Loaf profile.":
+    "Les soutiens de Stremio reçoivent un badge spécial sur leur profil Loaf.",
   SUBDL: "SUBDL",
   Subsource: "Sous-source",
   "Subtitle addons": "Extensions de sous-titres",
@@ -378,29 +378,29 @@ const settingsFill: Record<string, string> = {
   "Subtitle sources": "Sources de sous-titres",
   "Support ElfHosted or Stremio, or give to any charity below, and the badge lands on your profile.":
     "Soutenez ElfHosted ou Stremio, ou faites un don à l’une des associations ci-dessous, et le badge apparaîtra sur votre profil.",
-  "Support Harbor": "Soutenir Harbor",
+  "Support Loaf": "Soutenir Loaf",
   "Support Stremio": "Soutenir Stremio",
-  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Harbor.":
-    'Les fichiers de SVP sont présents, mais son moteur VapourSynth ne se charge pas ({err}). Cela indique généralement une entrée VapourSynth obsolète ou l’absence de l’environnement d’exécution Microsoft VC++. Réinstallez SVP ou installez la dernière version de "Visual C++ Redistributable (x64)" de Microsoft, puis rouvrez Harbor.',
+  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Loaf.":
+    'Les fichiers de SVP sont présents, mais son moteur VapourSynth ne se charge pas ({err}). Cela indique généralement une entrée VapourSynth obsolète ou l’absence de l’environnement d’exécution Microsoft VC++. Réinstallez SVP ou installez la dernière version de "Visual C++ Redistributable (x64)" de Microsoft, puis rouvrez Loaf.',
   "Sync, themes and friends": "Synchronisation, thèmes et amis",
   "The clock appears with the player controls.":
     "L’horloge s’affiche avec les commandes du lecteur.",
   "The languages above all obey your preferred subtitle language order, which lives in the Languages page.":
     "Toutes les langues ci-dessus respectent l’ordre de préférence de vos langues de sous-titres, défini sur la page Langues.",
-  "The operating system draws native window controls, so Harbor cannot change their appearance.":
-    "Le système d’exploitation affiche les commandes de fenêtre natives, Harbor ne peut donc pas modifier leur apparence.",
+  "The operating system draws native window controls, so Loaf cannot change their appearance.":
+    "Le système d’exploitation affiche les commandes de fenêtre natives, Loaf ne peut donc pas modifier leur apparence.",
   "Time only, with a subtle shadow.": "Heure uniquement, avec une ombre discrète.",
   "TMDB API key": "Clé API TMDB",
   "TMDB did not accept that key.": "TMDB n’a pas accepté cette clé.",
   "Top of the screen": "En haut de l’écran",
   "True fullscreen": "Plein écran réel",
-  "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
-    "Intégrez discrètement des boutons de fenêtre sobres et natifs dans le coin supérieur, avec des libellés au survol. Sur macOS, ils prennent la forme de pastilles tricolores. Ils se fondent dans Harbor tout en donnant l’impression d’appartenir à la barre de titre de votre système.",
-  "Turn off the native window title bar above to use Harbor's hybrid bar instead.":
-    "Désactivez la barre de titre native ci-dessus pour utiliser à la place la barre hybride de Harbor.",
+  "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Loaf while feeling like your system's own title bar.":
+    "Intégrez discrètement des boutons de fenêtre sobres et natifs dans le coin supérieur, avec des libellés au survol. Sur macOS, ils prennent la forme de pastilles tricolores. Ils se fondent dans Loaf tout en donnant l’impression d’appartenir à la barre de titre de votre système.",
+  "Turn off the native window title bar above to use Loaf's hybrid bar instead.":
+    "Désactivez la barre de titre native ci-dessus pour utiliser à la place la barre hybride de Loaf.",
   "Turn on phone setup": "Activer la configuration par téléphone",
-  "Turns the season button into a full panel: order tabs (Aired, DVD, Absolute, and any the show has) plus a season table with air-date ranges and episode counts. On by default for anime through Harbor's TVDB service, no key needed. Add your own TVDB key to use it for regular shows too.":
-    "Transforme le bouton de saison en panneau complet : onglets d’ordre (Diffusion, DVD, Absolu et tous ceux proposés par la série), ainsi qu’un tableau des saisons avec les plages de dates de diffusion et le nombre d’épisodes. Activé par défaut pour les anime via le service TVDB de Harbor, sans clé nécessaire. Ajoutez votre propre clé TVDB pour l’utiliser aussi avec les séries classiques.",
+  "Turns the season button into a full panel: order tabs (Aired, DVD, Absolute, and any the show has) plus a season table with air-date ranges and episode counts. On by default for anime through Loaf's TVDB service, no key needed. Add your own TVDB key to use it for regular shows too.":
+    "Transforme le bouton de saison en panneau complet : onglets d’ordre (Diffusion, DVD, Absolu et tous ceux proposés par la série), ainsi qu’un tableau des saisons avec les plages de dates de diffusion et le nombre d’épisodes. Activé par défaut pour les anime via le service TVDB de Loaf, sans clé nécessaire. Ajoutez votre propre clé TVDB pour l’utiliser aussi avec les séries classiques.",
   "Turns your phone into a remote for this computer: play, pause, seek, volume, and casting, all from the couch. Open the Wi-Fi address on your phone's browser.":
     "Transforme votre téléphone en télécommande pour cet ordinateur : lecture, pause, navigation, volume et diffusion, le tout depuis votre canapé. Ouvrez l’adresse Wi-Fi dans le navigateur de votre téléphone.",
   "Type a key on this TV": "Appuyez sur une touche de ce téléviseur",
@@ -410,27 +410,27 @@ const settingsFill: Record<string, string> = {
   "Use addon order": "Respecter l’ordre des extensions",
   "Use community corrections": "Utiliser les corrections de la communauté",
   "Use liquid glass": "Utiliser le verre liquide",
-  "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Harbor.":
-    "Utilisez le verre liquide pour la pastille de recherche et les flèches de défilement des lignes. Les réglages d’apparence ci-dessous s’appliquent à toutes les surfaces en verre de Harbor.",
+  "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Loaf.":
+    "Utilisez le verre liquide pour la pastille de recherche et les flèches de défilement des lignes. Les réglages d’apparence ci-dessous s’appliquent à toutes les surfaces en verre de Loaf.",
   "Use model": "Utiliser le modèle",
   "Uses your theme's accent color.": "Utilise la couleur d’accentuation de votre thème.",
   "Watched badge": "Badge Vu",
-  "What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows.":
-    "Ce qui remplit la bannière principale. Tendances affiche un classement récent de Harbor, actualisé tout au long de la journée. Classique utilise vos propres rangées de l’Accueil.",
+  "What fills the hero. Trending is a fresh top list from Loaf, refreshed through the day. Classic uses your own Home rows.":
+    "Ce qui remplit la bannière principale. Tendances affiche un classement récent de Loaf, actualisé tout au long de la journée. Classique utilise vos propres rangées de l’Accueil.",
   "What fullscreen does": "Action du mode plein écran",
-  "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default.":
-    "Lorsqu’un sous-titre est en avance ou en retard, Harbor analyse les dialogues et corrige automatiquement la synchronisation. Désactivé par défaut.",
+  "When a subtitle runs early or late, Loaf measures the speech and corrects the timing on its own. Off by default.":
+    "Lorsqu’un sous-titre est en avance ou en retard, Loaf analyse les dialogues et corrige automatiquement la synchronisation. Désactivé par défaut.",
   'When Esc would close the player, show a quick confirm first. You can tick "Don\'t ask me again" in that prompt to always leave on Esc.':
     "Lorsque la touche Esc doit fermer le lecteur, affiche d’abord une brève demande de confirmation. Vous pouvez cocher « Ne plus me demander » dans cette fenêtre pour toujours quitter avec Esc.",
-  "When Harbor sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
-    "Lorsque Harbor reste inactif au premier plan, il fait défiler des décors cinématographiques avec une horloge et les tendances du moment. Un mouvement ou l’appui sur une touche vous ramène à l’écran précédent. Désactivé par défaut.",
+  "When Loaf sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
+    "Lorsque Loaf reste inactif au premier plan, il fait défiler des décors cinématographiques avec une horloge et les tendances du moment. Un mouvement ou l’appui sur une touche vous ramène à l’écran précédent. Désactivé par défaut.",
   "When you reopen a show you were already browsing, jump straight back to your spot (usually the episode list) instead of starting at the top. The jump happens before the page shows, so there is no flash.":
     "Lorsque vous rouvrez une série que vous aviez déjà parcourue, revenez directement là où vous en étiez (généralement la liste des épisodes) au lieu de repartir du haut. Le repositionnement s’effectue avant l’affichage de la page, sans aucun clignotement.",
   "Where it shows": "Où cela s’affiche",
-  "While beta updates are on, Harbor offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one.":
-    "Tant que les mises à jour bêta sont activées, Harbor vous proposera à nouveau la version la plus récente lors de sa prochaine vérification. Désactivez les mises à jour bêta ci-dessus pour conserver une version antérieure.",
-  "Who keeps the lights on, what Harbor is built on, and where to put money if you want to.":
-    "Qui fait vivre Harbor, les technologies sur lesquelles il repose et où faire un don si vous le souhaitez.",
+  "While beta updates are on, Loaf offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one.":
+    "Tant que les mises à jour bêta sont activées, Loaf vous proposera à nouveau la version la plus récente lors de sa prochaine vérification. Désactivez les mises à jour bêta ci-dessus pour conserver une version antérieure.",
+  "Who keeps the lights on, what Loaf is built on, and where to put money if you want to.":
+    "Qui fait vivre Loaf, les technologies sur lesquelles il repose et où faire un don si vous le souhaitez.",
   "Who pays for the servers, and where to put money if you want to.":
     "Qui finance les serveurs et où faire un don si vous le souhaitez.",
   Wyzie: "Wyzie",
@@ -438,7 +438,7 @@ const settingsFill: Record<string, string> = {
   "X-Ray needs a TMDB key": "X-Ray nécessite une clé TMDB",
   "X-Ray reads the cast and their photos from TMDB. Without a TMDB key there is no cast to match against. Add your free key under Library & metadata.":
     "X-Ray récupère les membres de la distribution et leurs photos depuis TMDB. Sans clé TMDB, aucune distribution ne peut servir de référence. Ajoutez votre clé gratuite dans Bibliothèque et métadonnées.",
-  "Your avatar and name across Harbor.": "Votre avatar et votre nom dans tout Harbor.",
+  "Your avatar and name across Loaf.": "Votre avatar et votre nom dans tout Loaf.",
   "Your Stremio library": "Votre médiathèque Stremio",
   "{count} added": "{count} ajoutés",
   "{n} addons don't provide streams and aren't listed.":
@@ -449,7 +449,7 @@ const settingsFill: Record<string, string> = {
   "{n} sec": "{n} s",
   "Re-enter password": "Saisissez à nouveau le mot de passe",
   "Passwords don't match.": "Les mots de passe ne correspondent pas.",
-  "Use your Harbor password": "Utiliser votre mot de passe Harbor",
+  "Use your Loaf password": "Utiliser votre mot de passe Loaf",
   "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
     "Saisissez-le une fois et vos connexions vous suivent sur vos autres appareils. Le mot de passe n’est jamais envoyé.",
 };

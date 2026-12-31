@@ -8,9 +8,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import java.io.File
 
-/** Harbor on a TV. [publish] puts Continue Watching on the launcher's Play Next row ([PlayNext]). */
+/** Loaf on a TV. [publish] puts Continue Watching on the launcher's Play Next row ([PlayNext]). */
 class TvHost(private val publish: suspend (List<LibItem>) -> Unit) : AppHost {
-    override val appName = "Harbor TV"
+    override val appName = "Loaf TV"
     override val deviceName = "Android TV"
     override val thisDevice = "this TV"
     /**

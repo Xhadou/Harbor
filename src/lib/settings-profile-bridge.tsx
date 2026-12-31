@@ -8,7 +8,7 @@ export function SettingsProfileBridge() {
   const isNuvio = settings.accountProvider === "nuvio";
 
   useEffect(() => {
-    // In Nuvio mode, all profiles share the user's unified Harbor app settings.
+    // In Nuvio mode, all profiles share the user's unified Loaf app settings.
     // In Stremio mode, handle per-profile settings switching if active.
     if (!isNuvio && activeProfile) {
       switchProfile(activeProfile.id, activeProfile.settingsLinked !== false);

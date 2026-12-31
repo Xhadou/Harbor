@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Verify a Harbor macOS updater archive before it is published.
+// Verify a Loaf macOS updater archive before it is published.
 //
 // A release build must link the libmpv that ships inside Contents/Frameworks.
 // A Homebrew-linked build still launches on the machine that built it (the

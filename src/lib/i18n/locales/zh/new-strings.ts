@@ -1,16 +1,16 @@
 const newStrings: Record<string, string> = {
   "Choose what happens when you press Play on a title. Pick a source gives you full control over quality and source.":
     "选择在标题上点按“播放”时的行为。“选择来源”让你完全掌控画质和来源。",
-  "Harbor checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
-    "Harbor 会在 GitHub 上检查新版本。在你确认之前不会下载任何内容，已忽略的更新也不会再次打扰你。",
+  "Loaf checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
+    "Loaf 会在 GitHub 上检查新版本。在你确认之前不会下载任何内容，已忽略的更新也不会再次打扰你。",
   "Checking GitHub for a newer build.": "正在 GitHub 上检查更新的版本。",
   "Episode information is unavailable": "暂无剧集信息",
   "Use TMDB for Top Match in search": "搜索时使用 TMDB 获取最佳匹配",
   "Use your saved TMDB key for Top Match, even in addon-only mode. If unavailable or turned off, use your highest-priority metadata addon's search results.":
     "即使在仅插件模式下，也使用已保存的 TMDB 密钥获取最佳匹配。如果不可用或已关闭，则使用优先级最高的元数据插件的搜索结果。",
   "Disable built-in metadata": "停用内置元数据",
-  "Use installed addons and providers you configured. Disable Harbor's keyless built-in metadata and fallbacks. Restart Harbor after changing this option.":
-    "使用已安装的插件和你配置的提供商。停用 Harbor 无需密钥的内置元数据及备用来源。更改此选项后请重启 Harbor。",
+  "Use installed addons and providers you configured. Disable Loaf's keyless built-in metadata and fallbacks. Restart Loaf after changing this option.":
+    "使用已安装的插件和你配置的提供商。停用 Loaf 无需密钥的内置元数据及备用来源。更改此选项后请重启 Loaf。",
   "Metadata source priority": "元数据来源优先级",
   "Choose which addons and configured providers supply each section. The first source with a value wins.":
     "选择由哪些插件和已配置的提供商为各部分提供数据。第一个有值的来源优先。",
@@ -39,8 +39,8 @@ const newStrings: Record<string, string> = {
   "No unwatched titles available": "没有未看过的内容",
   "No titles available": "没有可用内容",
   "Season explorer": "季浏览",
-  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Harbor's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
-    "在剧集列表上方显示季栏，包含海报、名称和简介。动漫使用 Harbor 的 TVDB 服务，无需密钥。普通剧集在设置了 TVDB 密钥时使用该密钥，否则使用其 TMDB 元数据。关闭后将隐藏季栏并停止其元数据请求。",
+  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Loaf's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
+    "在剧集列表上方显示季栏，包含海报、名称和简介。动漫使用 Loaf 的 TVDB 服务，无需密钥。普通剧集在设置了 TVDB 密钥时使用该密钥，否则使用其 TMDB 元数据。关闭后将隐藏季栏并停止其元数据请求。",
   "Previous seasons": "上一季",
   "More seasons": "更多季",
   "No season synopsis available.": "暂无本季简介。",
@@ -83,7 +83,7 @@ const newStrings: Record<string, string> = {
   "Could not sync your display name. Check your connection and try again.":
     "无法同步你的显示名称。请检查网络连接后重试。",
   "Syncing display name…": "正在同步显示名称…",
-  "Display name saved to your Harbor account.": "显示名称已保存到你的 Harbor 账户。",
+  "Display name saved to your Loaf account.": "显示名称已保存到你的 Loaf 账户。",
   "Show ignore title button": "显示“忽略此内容”按钮",
   "Display a button on the content advisory card to permanently ignore the title.":
     "在内容警告卡片上显示一个按钮，用于永久忽略该内容。",
@@ -110,29 +110,29 @@ const newStrings: Record<string, string> = {
   "Everything from {name}": "来自 {name} 的全部内容",
   "Filter, sort and search the full catalogue": "筛选、排序和搜索完整目录",
   Launch: "启动",
-  "Start Harbor in the couch-friendly Big Picture layout whenever the app opens.":
-    "每次打开应用时，以适合沙发观看的大屏模式布局启动 Harbor。",
+  "Start Loaf in the couch-friendly Big Picture layout whenever the app opens.":
+    "每次打开应用时，以适合沙发观看的大屏模式布局启动 Loaf。",
   "Animate backdrop art on Big Picture screens.": "在大屏模式界面上为背景图添加动画。",
   "Press Esc to stop.": "按 Esc 停止。",
-  "Harbor and the installer": "Harbor 与安装程序",
-  "The Big Picture opener and the boat that builds itself while Harbor installs.":
-    "大屏模式的开场动画，以及 Harbor 安装时自行搭建的小船。",
+  "Loaf and the installer": "Loaf 与安装程序",
+  "The Big Picture opener and the boat that builds itself while Loaf installs.":
+    "大屏模式的开场动画，以及 Loaf 安装时自行搭建的小船。",
   "The General": "The General",
   "Anime upscalers": "动漫超分工具",
   "Desktop notifications": "桌面通知",
   "Get a system notification on this device when something you follow drops.":
     "你关注的内容上线时，在此设备上收到系统通知。",
-  "Notifications are blocked for Harbor. Enable them in your system settings, then turn this back on.":
-    "Harbor 的通知已被屏蔽。请在系统设置中启用，然后重新开启此项。",
+  "Notifications are blocked for Loaf. Enable them in your system settings, then turn this back on.":
+    "Loaf 的通知已被屏蔽。请在系统设置中启用，然后重新开启此项。",
   "Add a Discord or Telegram destination, or turn on Desktop notifications, first. Rules need somewhere to send their alerts.":
     "请先添加 Discord 或 Telegram 目标，或开启“桌面通知”。规则需要有地方发送提醒。",
   "Show a system notification on this device.": "在此设备上显示系统通知。",
   "Turn on Desktop notifications on the Destinations tab first.":
     "请先在“目标位置”标签页中开启“桌面通知”。",
-  "Harbor test message ({service}). If you can read this, it's wired up.":
-    "Harbor 测试消息（{service}）。如果你能看到这条消息，说明已连接成功。",
-  "Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
-    "连接 Discord 或 Telegram，或开启桌面通知，Harbor 会在你关注的内容即将上线时提醒你。先点按“发送测试”给自己发一条示例。",
+  "Loaf test message ({service}). If you can read this, it's wired up.":
+    "Loaf 测试消息（{service}）。如果你能看到这条消息，说明已连接成功。",
+  "Connect Discord or Telegram, or turn on desktop notifications, and Loaf alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
+    "连接 Discord 或 Telegram，或开启桌面通知，Loaf 会在你关注的内容即将上线时提醒你。先点按“发送测试”给自己发一条示例。",
   "Show cursor": "显示光标",
   "When off, the right stick no longer shows a cursor on screen. Focus navigation still works.":
     "关闭后，右摇杆不再在屏幕上显示光标。焦点导航仍可使用。",
@@ -159,10 +159,10 @@ const newStrings: Record<string, string> = {
   "A list by {owner}.": "{owner} 的列表。",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "图包文件会列出你的图片及其名称和分组。可以让条目指向 JSON 旁边的文件、http 链接，或以 data URI 内嵌。将鼠标悬停在已导入的分组上并点按“导出”即可写出一份。",
-  "A pack swaps Harbor's built-in badge art, or adds whole new badges of its own.":
-    "图包可替换 Harbor 内置的徽章图案，也可添加全新的徽章。",
-  "A regular expression Harbor tests against each stream title. Every stream that matches gets this badge.":
-    "Harbor 会用正则表达式测试每个播放源标题。每个匹配的播放源都会获得此徽章。",
+  "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
+    "图包可替换 Loaf 内置的徽章图案，也可添加全新的徽章。",
+  "A regular expression Loaf tests against each stream title. Every stream that matches gets this badge.":
+    "Loaf 会用正则表达式测试每个播放源标题。每个匹配的播放源都会获得此徽章。",
   "A short hand-picked list, plus a box for pasting any badges.json link you were sent.":
     "一份精选的简短列表，外加一个可粘贴他人发给你的 badges.json 链接的输入框。",
   "A stream row in the play picker": "播放选择器中的一行播放源",
@@ -188,13 +188,13 @@ const newStrings: Record<string, string> = {
   "Any badges.json address works: a raw gist, Pastebin, or a file in a repo. Broken JSON gets repaired automatically.":
     "任何 badges.json 地址都可以：原始 gist、Pastebin 或仓库中的文件。损坏的 JSON 会被自动修复。",
   "Attach a stream": "附加播放源",
-  "Auto uses mpv when Harbor can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
-    "自动模式会在 Harbor 能连接 mpv 时使用 mpv，否则退回内置播放器。如果播放异常，请自行选择。",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to Harbor's default.":
-    "你从社区商店安装的徽章图包。移除某个图包即可让其徽章恢复为 Harbor 默认样式。",
+  "Auto uses mpv when Loaf can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
+    "自动模式会在 Loaf 能连接 mpv 时使用 mpv，否则退回内置播放器。如果播放异常，请自行选择。",
+  "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
+    "你从社区商店安装的徽章图包。移除某个图包即可让其徽章恢复为 Loaf 默认样式。",
   "Badges you have changed": "你修改过的徽章",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge.":
-    "通过 Stremboxd 桥接，将你的 Letterboxd 想看清单、日记、喜欢的电影和列表带入 Harbor。",
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
+    "通过 Stremboxd 桥接，将你的 Letterboxd 想看清单、日记、喜欢的电影和列表带入 Loaf。",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "用其中一个工具制作图包，导出 JSON，托管为 gist，然后将原始链接粘贴到下方。",
   "Built on": "构建于",
@@ -207,8 +207,8 @@ const newStrings: Record<string, string> = {
   "Came on": "已开启",
   "Caps how many score chips a poster shows. Extras drop off the end of the chip. You have {n} turned on.":
     "限制海报上显示的评分标签数量。多余的会从末尾省略。你已开启 {n} 个。",
-  "Caps what Harbor asks {name} to send. Original streams the file exactly as it is stored.":
-    "限制 Harbor 请求 {name} 发送的内容。“原始”会原样串流文件。",
+  "Caps what Loaf asks {name} to send. Original streams the file exactly as it is stored.":
+    "限制 Loaf 请求 {name} 发送的内容。“原始”会原样串流文件。",
   "Change the ratio while watching": "观看时更改画面比例",
   "Change the shortcut for {name}": "更改 {name} 的快捷键",
   "Charity Navigator": "Charity Navigator",
@@ -218,8 +218,8 @@ const newStrings: Record<string, string> = {
   "Choose a file": "选择文件",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
     "选择“播放”是询问你、优先使用本设备、优先使用在线来源，还是直接使用你的某台家庭服务器。",
-  "Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
-    "选择哪些服务为“继续观看”行提供内容。可以开启任意数量，Harbor 会合并它们，并为每个标题保留最新进度。无论你在此选择什么，你观看的内容仍会同步播放记录到所有已连接的服务。",
+  "Choose which services feed your Continue Watching row. Turn on as many as you like and Loaf merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
+    "选择哪些服务为“继续观看”行提供内容。可以开启任意数量，Loaf 会合并它们，并为每个标题保留最新进度。无论你在此选择什么，你观看的内容仍会同步播放记录到所有已连接的服务。",
   "Clear home team": "清除主队",
   "Clearing these is always safe. Nothing you downloaded on purpose is removed.":
     "清除这些内容始终是安全的。你主动下载的内容不会被删除。",
@@ -235,8 +235,8 @@ const newStrings: Record<string, string> = {
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
     "将你的徽章图案和规则以 JSON 格式复制到剪贴板，可直接粘贴到 gist 中分享。",
   "Copy JSON": "复制 JSON",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor.":
-    "将你的 Harbor 想看清单复制到 Trakt，或将 Trakt 想看清单拉取到 Harbor。",
+  "Copy your Loaf watchlist over to Trakt, or pull your Trakt watchlist into Loaf.":
+    "将你的 Loaf 想看清单复制到 Trakt，或将 Trakt 想看清单拉取到 Loaf。",
   "Could not reach that page.": "无法访问该页面。",
   "Curated packs and link import": "精选图包和链接导入",
   "Decide whether the genres below apply to movies or to series.":
@@ -259,8 +259,8 @@ const newStrings: Record<string, string> = {
   Estimated: "估算",
   "Every change on this page shows up here first. The art you pick below rides on rows exactly like this one.":
     "此页面上的每项更改都会先显示在这里。你在下方选择的图案会应用到与此完全相同的行上。",
-  "Every format badge Harbor can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
-    "Harbor 可在播放源上显示的所有格式徽章。选择一个即可更换图案、隐藏或恢复。更改会应用到所有显示徽章的位置。",
+  "Every format badge Loaf can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
+    "Loaf 可在播放源上显示的所有格式徽章。选择一个即可更换图案、隐藏或恢复。更改会应用到所有显示徽章的位置。",
   "Every saved frame goes. Press again to confirm, or wait to cancel.":
     "所有已保存的画面都会被清除。再次点按以确认，或等待取消。",
   "Everything cached is removed. Anything you reopen downloads again from scratch.":
@@ -286,10 +286,10 @@ const newStrings: Record<string, string> = {
     "为列表中每个未看过的剧集的剧照添加磨砂效果。",
   "Full mode is active, so diary, friends activity and your ratings all work.":
     "完整模式已启用，因此日记、好友动态和你的评分都可使用。",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.":
-    "完整模式使用你的 Letterboxd 密码登录，因此日记、好友动态和个人评分也可使用。密码只会发送给 Stremboxd 以获取令牌，Harbor 绝不会保存它。",
-  "Full pack format reference: docs/avatar-packs.md in the Harbor repository.":
-    "完整的图包格式说明：Harbor 仓库中的 docs/avatar-packs.md。",
+  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
+    "完整模式使用你的 Letterboxd 密码登录，因此日记、好友动态和个人评分也可使用。密码只会发送给 Stremboxd 以获取令牌，Loaf 绝不会保存它。",
+  "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
+    "完整的图包格式说明：Loaf 仓库中的 docs/avatar-packs.md。",
   GB: "GB",
   GD: "GD",
   GP: "GP",
@@ -298,48 +298,46 @@ const newStrings: Record<string, string> = {
   Graphics: "图形",
   "Groups Refresh beside Back at the start of the picker header. Off keeps it at the far end, across from Back.":
     "将“刷新”与“返回”一起放在选择器标题栏的开头。关闭后，它会放在最末端，与“返回”相对。",
-  "Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
-    "Harbor 不托管任何媒体，也不为任何媒体建立索引。你可使用的来源和插件均由你自行选择配置，其使用须遵守你所在司法管辖区的法律以及相关服务的条款。",
-  "Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
-    "Harbor 是一个独立的客户端。它与 Stremio，或本应用中提及的任何公司、插件作者或商标持有人均无关联，也未获其认可或赞助。所有商标均归其各自所有者所有。",
-  "Harbor is free and open source software, released under the MIT License.":
-    "Harbor 是自由开源软件，基于 MIT 许可证发布。",
-  "Harbor library": "Harbor 媒体库",
-  "Harbor opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
-    "Harbor 会向 speed.cloudflare.com 同时发起 4 个请求，舍弃前 1.2 秒以免 TCP 慢启动拉低结果，然后持续测量，直到达到 150 MB 或 8 秒的稳定传输。",
-  "Harbor opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
-    "Harbor 只会打开你在此粘贴的地址，并列出在该页面自身源码中找到的媒体。它不会在其他地方搜索。",
-  "Harbor picks the best stream it can find and starts playing straight away.":
-    "Harbor 会挑选能找到的最佳播放源并立即开始播放。",
-  "Harbor picks the size your connection can keep up with.":
-    "Harbor 会选择你的网络能够承受的大小。",
-  "Harbor puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
-    "Harbor 会优先使用这些语言的播放源、音轨和字幕。留空则接受任何语言。",
-  "Harbor reads your display and lands between the two.":
-    "Harbor 会读取你的显示器并选取两者之间的值。",
-  "Harbor scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
-    "Harbor 会根据剧集时长调整提示时机，因此较短的剧集不会这么早就询问。进度条显示最后三分钟。",
-  "Harbor scrobbles your playback to Trakt and keeps your watchlist in sync.":
-    "Harbor 会将你的播放记录同步到 Trakt，并保持你的想看清单同步。",
-  "Harbor shows the full list of streams every time so you choose one yourself.":
-    "Harbor 每次都会显示完整的播放源列表，由你自己选择。",
-  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
-    "Harbor 会尝试 HTTP、HTTPS、反向代理以及提供商的默认端口。凭据单独存储。",
+  "Loaf hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
+    "Loaf 不托管任何媒体，也不为任何媒体建立索引。你可使用的来源和插件均由你自行选择配置，其使用须遵守你所在司法管辖区的法律以及相关服务的条款。",
+  "Loaf is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
+    "Loaf 是一个独立的客户端。它与 Stremio，或本应用中提及的任何公司、插件作者或商标持有人均无关联，也未获其认可或赞助。所有商标均归其各自所有者所有。",
+  "Loaf is free and open source software, released under the MIT License.":
+    "Loaf 是自由开源软件，基于 MIT 许可证发布。",
+  "Loaf library": "Loaf 媒体库",
+  "Loaf opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
+    "Loaf 会向 speed.cloudflare.com 同时发起 4 个请求，舍弃前 1.2 秒以免 TCP 慢启动拉低结果，然后持续测量，直到达到 150 MB 或 8 秒的稳定传输。",
+  "Loaf opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
+    "Loaf 只会打开你在此粘贴的地址，并列出在该页面自身源码中找到的媒体。它不会在其他地方搜索。",
+  "Loaf picks the best stream it can find and starts playing straight away.":
+    "Loaf 会挑选能找到的最佳播放源并立即开始播放。",
+  "Loaf picks the size your connection can keep up with.": "Loaf 会选择你的网络能够承受的大小。",
+  "Loaf puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
+    "Loaf 会优先使用这些语言的播放源、音轨和字幕。留空则接受任何语言。",
+  "Loaf reads your display and lands between the two.": "Loaf 会读取你的显示器并选取两者之间的值。",
+  "Loaf scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
+    "Loaf 会根据剧集时长调整提示时机，因此较短的剧集不会这么早就询问。进度条显示最后三分钟。",
+  "Loaf scrobbles your playback to Trakt and keeps your watchlist in sync.":
+    "Loaf 会将你的播放记录同步到 Trakt，并保持你的想看清单同步。",
+  "Loaf shows the full list of streams every time so you choose one yourself.":
+    "Loaf 每次都会显示完整的播放源列表，由你自己选择。",
+  "Loaf tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
+    "Loaf 会尝试 HTTP、HTTPS、反向代理以及提供商的默认端口。凭据单独存储。",
   "Heads-up time": "提前提醒时间",
   "Hide email address": "隐藏邮箱地址",
   "Hide the code editors": "隐藏代码编辑器",
   "Hides the episode name, which often gives the twist away on its own.":
     "隐藏剧集名称，因为名称本身往往就会剧透。",
   "Hides the synopsis text under each unwatched episode.": "隐藏每个未看过剧集下方的简介文字。",
-  "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly. This one cannot be changed.":
-    "按住 Ctrl 或 Cmd 并滚动，可平滑缩放 Harbor 界面。此项无法更改。",
+  "Hold Ctrl or Cmd and scroll to resize Loaf's interface smoothly. This one cannot be changed.":
+    "按住 Ctrl 或 Cmd 并滚动，可平滑缩放 Loaf 界面。此项无法更改。",
   "Home team": "主队",
   "How big the handle sits on the timeline while you scrub.":
     "拖动进度条时，滑块在时间轴上的大小。",
   "How dark the gradient behind the featured title on Home is. 100% is the classic look.":
     "首页焦点内容后方渐变的深浅。100% 为经典外观。",
-  "How far ahead of the start time Harbor pings you. It scans your playlist EPG every 30 minutes.":
-    "Harbor 在开始前多久提醒你。它每 30 分钟扫描一次你的播放列表 EPG。",
+  "How far ahead of the start time Loaf pings you. It scans your playlist EPG every 30 minutes.":
+    "Loaf 在开始前多久提醒你。它每 30 分钟扫描一次你的播放列表 EPG。",
   "How heavy the stroke around each letter is.": "每个字母描边的粗细。",
   "How large every poster card is drawn across Home and search.":
     "首页和搜索中每张海报卡片的大小。",
@@ -347,10 +345,10 @@ const newStrings: Record<string, string> = {
     "视频上字幕的大小，适用于任意窗口大小。",
   "How long a poster takes to grow and settle as the pointer passes it.":
     "指针经过时，海报放大并稳定下来所需的时间。",
-  "How many episodes auto-play back to back before Harbor pauses to ask.":
-    "Harbor 暂停询问之前，自动连续播放的集数。",
-  "How often Harbor re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
-    "Harbor 多久重新读取一次 {name} 的媒体库索引。“手动”仅在你点按“立即同步”时刷新。",
+  "How many episodes auto-play back to back before Loaf pauses to ask.":
+    "Loaf 暂停询问之前，自动连续播放的集数。",
+  "How often Loaf re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
+    "Loaf 多久重新读取一次 {name} 的媒体库索引。“手动”仅在你点按“立即同步”时刷新。",
   "How rounded the corners of every poster card are.": "每张海报卡片的圆角大小。",
   "How solid the panel behind the text looks over the video.": "视频上文字后方面板的不透明程度。",
   "How strongly the buffered part stands out against the rest of the bar.":
@@ -379,8 +377,8 @@ const newStrings: Record<string, string> = {
   "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
     "Letterboxd 要求进行第二步验证。请输入六位验证码，然后重新连接。",
   "Licence texts": "许可证文本",
-  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.":
-    "本应用包含 GPL 软件，因此依据 GNU GPL 第 3 版或更高版本分发，不提供任何担保。Harbor 自身的代码采用 MIT 许可证。",
+  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
+    "本应用包含 GPL 软件，因此依据 GNU GPL 第 3 版或更高版本分发，不提供任何担保。Loaf 自身的代码采用 MIT 许可证。",
   "Source code for this version": "此版本的源代码",
   "Lift subtitles clear of a letterbox bar or a burned-in logo.":
     "将字幕抬高，避开黑边或烧录的徽标。",
@@ -429,8 +427,8 @@ const newStrings: Record<string, string> = {
   "Only the card gets wider. The text stays the same size, so bigger cards mean bigger artwork and fewer of them on screen.":
     "只有卡片会变宽。文字大小不变，因此卡片越大，图片越大，屏幕上显示的卡片就越少。",
   "Opens Stremio's donation page in your browser.": "在浏览器中打开 Stremio 的捐赠页面。",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Harbor's behalf.":
-    "打开 stremboxd.com，这是代表 Harbor 读取 Letterboxd 的社区桥接服务。",
+  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
+    "打开 stremboxd.com，这是代表 Loaf 读取 Letterboxd 的社区桥接服务。",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "打开三个编辑器，分别用于 CSS、JavaScript 和 HTML 叠加层。更改会随输入实时生效。",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -441,8 +439,8 @@ const newStrings: Record<string, string> = {
   PTS: "PTS",
   "Page metadata": "页面元数据",
   "Page source": "页面源码",
-  "Paste a link to a png, webp, or svg. Harbor will use it for this badge everywhere streams show format chips.":
-    "粘贴 png、webp 或 svg 图片的链接。Harbor 会在所有显示格式标签的位置为此徽章使用该图片。",
+  "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
+    "粘贴 png、webp 或 svg 图片的链接。Loaf 会在所有显示格式标签的位置为此徽章使用该图片。",
   "Paste from clipboard": "从剪贴板粘贴",
   "Paste the address of any public Letterboxd list to add it as its own row.":
     "粘贴任意公开 Letterboxd 列表的地址，即可将其添加为单独的一行。",
@@ -453,8 +451,8 @@ const newStrings: Record<string, string> = {
     "选择已保存在这台电脑上的 badges.json。",
   "Pick as many as you like. With none picked, every genre counts.":
     "可任意多选。未选择时，所有类型都会计入。",
-  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Harbor stops offering you files you cannot actually play.":
-    "选择你的网络能够持续支撑的上限。需求高于此上限的播放源排名会降低，这样 Harbor 就不会向你推荐实际无法播放的文件。",
+  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Loaf stops offering you files you cannot actually play.":
+    "选择你的网络能够持续支撑的上限。需求高于此上限的播放源排名会降低，这样 Loaf 就不会向你推荐实际无法播放的文件。",
   "Pick the clubs you follow and their next fixture and last result stay pinned here.":
     "选择你关注的俱乐部，其下一场比赛和上一场结果会固定显示在这里。",
   "Pick the countries of origin you follow. With none picked, every country counts.":
@@ -462,8 +460,8 @@ const newStrings: Record<string, string> = {
   "Pick the services you care about. With none picked, every service counts.":
     "选择你关心的服务。未选择时，所有服务都会计入。",
   "Pick which corner of the poster the bookmark sits in.": "选择书签位于海报的哪个角。",
-  "Pick which languages Harbor looks for first, and which ones it falls back to.":
-    "选择 Harbor 优先查找哪些语言，以及退而求其次的语言。",
+  "Pick which languages Loaf looks for first, and which ones it falls back to.":
+    "选择 Loaf 优先查找哪些语言，以及退而求其次的语言。",
   "Pick who this rule watches. With nobody picked, everyone you track counts.":
     "选择此规则关注的人。未选择任何人时，你关注的所有人都会计入。",
   Picked: "已选",
@@ -472,16 +470,16 @@ const newStrings: Record<string, string> = {
     "“播放”会打开播放源列表，由你自己选择版本。",
   "Play starts the best-ranked stream straight away.": "“播放”会立即开始播放排名最高的播放源。",
   "Player config": "播放器配置",
-  "Point Harbor at a hosted pack link, upload your own images, or import a .zip. Harbor stores the link, so the artwork stays with whoever made it.":
-    "将 Harbor 指向托管的图包链接、上传你自己的图片，或导入 .zip。Harbor 只保存链接，因此图片仍归创作者所有。",
+  "Point Loaf at a hosted pack link, upload your own images, or import a .zip. Loaf stores the link, so the artwork stays with whoever made it.":
+    "将 Loaf 指向托管的图包链接、上传你自己的图片，或导入 .zip。Loaf 只保存链接，因此图片仍归创作者所有。",
   "Post the alert to the Discord channel set up on the Destinations tab.":
     "将提醒发布到“目标位置”标签页中设置的 Discord 频道。",
   "Prefer these sources": "优先使用这些来源",
   "Previous match": "上一场比赛",
   "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
     "公开模式只需用户名即可读取你的账户。你可以获得想看清单、喜欢的电影、本周热门和 Top 250，无需密码。",
-  "Pull every title on your Trakt watchlist into Harbor. Anything already saved is left alone.":
-    "将你 Trakt 想看清单中的所有标题拉取到 Harbor。已保存的内容保持不变。",
+  "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
+    "将你 Trakt 想看清单中的所有标题拉取到 Loaf。已保存的内容保持不变。",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
     "将你在 Simkl 上看到一半的内容拉取到该行，并标有 Simkl 标志。需要已连接的 Simkl 账户。",
   "Pulls what you have part-watched on Trakt into the row, marked with the Trakt logo. Requires a connected Trakt account.":
@@ -503,8 +501,8 @@ const newStrings: Record<string, string> = {
   "Relay update available": "有可用的中继更新",
   "Remove from your teams": "从你的战队中移除",
   Renderer: "渲染器",
-  "Renders mpv inline so playback lives in Harbor itself. Turn off to open it in a separate window instead.":
-    "内嵌渲染 mpv，让播放直接在 Harbor 内进行。关闭后将在单独窗口中打开。",
+  "Renders mpv inline so playback lives in Loaf itself. Turn off to open it in a separate window instead.":
+    "内嵌渲染 mpv，让播放直接在 Loaf 内进行。关闭后将在单独窗口中打开。",
   "Renders subtitles in a heavier weight. Turn off to use your font's normal weight.":
     "以更粗的字重渲染字幕。关闭后使用字体的常规字重。",
   "Reset size": "重置大小",
@@ -513,13 +511,13 @@ const newStrings: Record<string, string> = {
     "将光标停在海报上，无需打开即可预览评分、剧情和快捷操作。默认关闭。",
   Role: "角色",
   "Rule is active": "规则已启用",
-  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link imports here too.":
-    "规则集自带一整套徽章及其匹配规则。图案替换只会更换 Harbor 内置徽章的图片。以 badges.json 链接分享的内容也可在此导入。",
+  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Loaf's built-in badges. Anything shared as a badges.json link imports here too.":
+    "规则集自带一整套徽章及其匹配规则。图案替换只会更换 Loaf 内置徽章的图片。以 badges.json 链接分享的内容也可在此导入。",
   "Run your own relay": "运行你自己的中继",
   "Running version {version} of the Watch Together protocol.":
     "正在运行“一起看”协议版本 {version}。",
-  "Running version {version}. Harbor's public relay updates itself, so there is nothing for you to do.":
-    "正在运行版本 {version}。Harbor 的公共中继会自动更新，你无需任何操作。",
+  "Running version {version}. Loaf's public relay updates itself, so there is nothing for you to do.":
+    "正在运行版本 {version}。Loaf 的公共中继会自动更新，你无需任何操作。",
   "Running version {version}. Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "正在运行版本 {version}。请重新部署以获取最新的“一起看”修复。新版本上线后，应用内横幅会自动消失。",
   "Runs a short download test against Cloudflare and shows the result here, so you can pick a cap that matches your real line.":
@@ -531,17 +529,17 @@ const newStrings: Record<string, string> = {
   "Save the rule": "保存规则",
   "Search channels": "搜索频道",
   "Search rules": "搜索规则",
-  "Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own.":
-    "无需密钥也可搜索。添加密钥后，Harbor 可自行将字幕与音频对齐。",
+  "Searching works without a key. Adding one lets Loaf line subtitles up with the audio on its own.":
+    "无需密钥也可搜索。添加密钥后，Loaf 可自行将字幕与音频对齐。",
   "See which fixes are already in review before you start on one.":
     "开始处理前，先看看哪些修复已在审核中。",
   "Seek dot": "进度点",
-  "Send every title in your Harbor watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
-    "将 Harbor 想看清单中的所有标题发送到 Trakt。可放心重复运行，Trakt 会跳过已有的内容。",
+  "Send every title in your Loaf watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
+    "将 Loaf 想看清单中的所有标题发送到 Trakt。可放心重复运行，Trakt 会跳过已有的内容。",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "通过“目标位置”标签页中设置的 Telegram 机器人发送提醒。",
-  "Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it.":
-    "仅发送一次给 Stremboxd 以获取登录令牌。Harbor 绝不会保留它。",
+  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
+    "仅发送一次给 Stremboxd 以获取登录令牌。Loaf 绝不会保留它。",
   "Set as home team": "设为主队",
   "Shader files": "着色器文件",
   "Shadow strength": "阴影强度",
@@ -623,37 +621,36 @@ const newStrings: Record<string, string> = {
   "The darkest steps flatten together, which is how an LCD really behaves.":
     "最暗的几级会合并在一起，这正是 LCD 屏幕的真实表现。",
   "The fill color of the subtitle letters themselves.": "字幕文字本身的填充颜色。",
-  "The filled part of the timeline. Default follows your Harbor accent.":
-    "时间轴已填充的部分。默认跟随你的 Harbor 强调色。",
-  "The full text of every licence covering software distributed with Harbor. Select any entry to save a copy.":
-    "Harbor 随附的所有软件所适用的许可证全文。选择任意条目即可保存副本。",
+  "The filled part of the timeline. Default follows your Loaf accent.":
+    "时间轴已填充的部分。默认跟随你的 Loaf 强调色。",
+  "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
+    "Loaf 随附的所有软件所适用的许可证全文。选择任意条目即可保存副本。",
   "The handle in your profile address, letterboxd.com/your-name.":
     "你个人资料地址中的用户名，即 letterboxd.com/your-name。",
-  "The principal open source components Harbor is built from.": "构建 Harbor 所用的主要开源组件。",
-  "The release Harbor watches for. Everything else on this page narrows it down.":
-    "Harbor 关注的版本。此页面上的其他选项会进一步缩小范围。",
+  "The principal open source components Loaf is built from.": "构建 Loaf 所用的主要开源组件。",
+  "The release Loaf watches for. Everything else on this page narrows it down.":
+    "Loaf 关注的版本。此页面上的其他选项会进一步缩小范围。",
   "The shadow is what keeps the title and buttons readable. Drop it too far and the text starts fighting the artwork.":
     "阴影能让标题和按钮保持清晰可读。降得过低，文字就会和画面混在一起。",
   "The sidebar set. Click any one to save the SVG.": "侧边栏图标集。点按任意一个即可保存 SVG。",
   "The small on-screen readout that appears while you nudge subtitle timing with Z and X during playback. Automatic syncing lives in the Sync tab.":
     "播放时用 Z 和 X 微调字幕时间轴时出现的屏幕小提示。自动同步在“同步”标签页中。",
   "The stroke or halo drawn behind the letters.": "绘制在文字后方的描边或光晕。",
-  "The text Harbor prints on the badge, for example REMUX.":
-    "Harbor 在徽章上显示的文字，例如 REMUX。",
+  "The text Loaf prints on the badge, for example REMUX.": "Loaf 在徽章上显示的文字，例如 REMUX。",
   "This font is not available to styled (ASS) subtitles. Re-import it as a TTF or OTF file.":
     "此字体无法用于带样式的 (ASS) 字幕。请重新导入为 TTF 或 OTF 文件。",
   "The typeface subtitles are drawn in. Add your own TTF, OTF or WOFF file if none of these suit.":
     "字幕所用的字体。如果这些都不合适，可添加你自己的 TTF、OTF 或 WOFF 文件。",
   "The volume bar stops at 100 percent. No boost is available.": "音量条最高到 100%。没有增益。",
   "Then notify": "然后通知",
-  "These organisations provide their services to Harbor at no cost.":
-    "这些机构免费为 Harbor 提供服务。",
+  "These organisations provide their services to Loaf at no cost.":
+    "这些机构免费为 Loaf 提供服务。",
   "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
     "这些行已开启，但在你的首页中被隐藏。选择“显示”即可恢复某一行。",
   "This badge is hidden everywhere streams show format chips.":
     "此徽章在所有显示格式标签的位置都被隐藏。",
-  "This badge uses art you picked instead of Harbor's default.":
-    "此徽章使用你选择的图案，而不是 Harbor 的默认图案。",
+  "This badge uses art you picked instead of Loaf's default.":
+    "此徽章使用你选择的图案，而不是 Loaf 的默认图案。",
   "This cannot be undone. You would need to deploy a new relay.":
     "此操作无法撤销。你需要部署一个新的中继。",
   "This deletes those entries from your library. Playing them again re-adds them.":
@@ -668,12 +665,12 @@ const newStrings: Record<string, string> = {
   "Turn on AniList comments first.": "请先开启 AniList 评论。",
   "Turn this off to keep the rule but stop it sending anything for now.":
     "关闭后保留此规则，但暂时不再发送任何内容。",
-  "Turn this on and Harbor watches just the Live TV channels you starred. Off means every channel in your playlists.":
-    "开启后，Harbor 只关注你加星标的直播电视频道。关闭则关注播放列表中的所有频道。",
+  "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
+    "开启后，Loaf 只关注你加星标的直播电视频道。关闭则关注播放列表中的所有频道。",
   "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
     "开启后，会在首页添加你的 Letterboxd 目录，并在每个电影页面添加 Letterboxd 面板。",
-  "Type any release name here to see what Harbor would badge it with.":
-    "在此输入任意版本名称，查看 Harbor 会为其添加哪些徽章。",
+  "Type any release name here to see what Loaf would badge it with.":
+    "在此输入任意版本名称，查看 Loaf 会为其添加哪些徽章。",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
     "当“继续观看”对每个个人资料保持私密时不可用，因为 Simkl 进度由此账户下的所有个人资料共享。",
   "Unavailable while Continue Watching is kept private to each profile, because Trakt progress is shared across every profile on this account.":
@@ -690,8 +687,8 @@ const newStrings: Record<string, string> = {
   "Video element": "视频元素",
   "Warming up…": "正在预热…",
   "What the sidebar icons do when you land on them.": "切换到侧边栏图标时它们的表现。",
-  "What this rule is called in your list. Leave it empty and Harbor names it after the trigger.":
-    "此规则在列表中的名称。留空则 Harbor 会按触发条件命名。",
+  "What this rule is called in your list. Leave it empty and Loaf names it after the trigger.":
+    "此规则在列表中的名称。留空则 Loaf 会按触发条件命名。",
   "Where Play looks first": "“播放”优先查找的位置",
   "Where a subtitle line sits across the width of the video.": "字幕行在视频宽度方向上的位置。",
   "Where badges come from": "徽章的来源",
@@ -699,8 +696,8 @@ const newStrings: Record<string, string> = {
   "You have not added any favourites yet": "你还没有添加任何收藏",
   "Your AniList account": "你的 AniList 账户",
   "Your Trakt account": "你的 Trakt 账户",
-  "Your own Harbor account progress. The primary source for almost everyone.":
-    "你自己的 Harbor 账户进度。对几乎所有人来说都是主要来源。",
+  "Your own Loaf account progress. The primary source for almost everyone.":
+    "你自己的 Loaf 账户进度。对几乎所有人来说都是主要来源。",
   "Your preferences, layout state, and small lookup caches. Clearing caches shrinks this.":
     "你的偏好设置、布局状态和小型查询缓存。清除缓存会让它变小。",
   at: "于",
@@ -718,8 +715,8 @@ const newStrings: Record<string, string> = {
     "已安装 {count} 个。它们的结果会与其他所有内容合并。",
   "{ms} ms": "{ms} 毫秒",
   "{m} of {n} on": "已开启 {m}/{n}",
-  "{n} badges use art you picked instead of Harbor's default.":
-    "{n} 个徽章使用你选择的图案，而不是 Harbor 的默认图案。",
+  "{n} badges use art you picked instead of Loaf's default.":
+    "{n} 个徽章使用你选择的图案，而不是 Loaf 的默认图案。",
   "{n} badges, by {name}": "{n} 个徽章，作者 {name}",
   "{n} films.": "{n} 部电影。",
   "{n} followed": "已关注 {n} 个",
@@ -730,8 +727,8 @@ const newStrings: Record<string, string> = {
   "{trigger}. Sends to {channels}.": "{trigger}。发送到 {channels}。",
   "Player controls in Big Picture": "大屏模式中的播放器控制",
   Desktop: "桌面",
-  "Downloads the whole torrent into Harbor's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
-    "观看时在后台将整个种子下载到 Harbor 的播放源缓存中，即使暂停也会继续，因此大体积 remux 可以预加载。仅限 P2P：debrid 和其他 HTTPS 播放源保留在内存中，绝不会写入磁盘。会占用更多磁盘和带宽；切换或关闭时会清除。",
+  "Downloads the whole torrent into Loaf's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
+    "观看时在后台将整个种子下载到 Loaf 的播放源缓存中，即使暂停也会继续，因此大体积 remux 可以预加载。仅限 P2P：debrid 和其他 HTTPS 播放源保留在内存中，绝不会写入磁盘。会占用更多磁盘和带宽；切换或关闭时会清除。",
   "Sizes the cache from this computer's memory: about 1/16 of RAM, between 256 MB and 1 GB, split 75% ahead and 25% behind. Recommended for most connections.":
     "根据这台电脑的内存确定缓存大小：约为内存的 1/16，介于 256 MB 和 1 GB 之间，其中 75% 用于前向缓冲，25% 用于后向缓冲。推荐大多数网络使用。",
   "Maximum memory used for buffered video, ahead and behind.":
@@ -753,8 +750,8 @@ const newStrings: Record<string, string> = {
   "In {h}h {m}m": "{h} 小时 {m} 分钟后",
   "In {n} min": "{n} 分钟后",
   "My Groups": "我的分组",
-  "Approve Harbor in your browser, then return here. If Harbor does not open automatically, use Open Harbor on the confirmation page or paste the code below.":
-    "请在浏览器中批准 Harbor，然后返回此处。如果 Harbor 没有自动打开，请使用确认页面上的“打开 Harbor”，或粘贴下方的代码。",
+  "Approve Loaf in your browser, then return here. If Loaf does not open automatically, use Open Loaf on the confirmation page or paste the code below.":
+    "请在浏览器中批准 Loaf，然后返回此处。如果 Loaf 没有自动打开，请使用确认页面上的“打开 Loaf”，或粘贴下方的代码。",
   Nuvio: "Nuvio",
   "Waiting in browser...": "正在浏览器中等待…",
   "Sign in with Nuvio": "使用 Nuvio 登录",
@@ -776,8 +773,8 @@ const newStrings: Record<string, string> = {
   "Set up Live TV to watch these events.": "设置直播电视后才能观看这些赛事。",
   "mpv could not start": "mpv 无法启动",
   "Playing in your mpv": "正在你的 mpv 中播放",
-  "Harbor keeps your progress in sync while it plays. Close mpv to come back here.":
-    "Harbor 会在播放时保持你的进度同步。关闭 mpv 即可回到这里。",
+  "Loaf keeps your progress in sync while it plays. Close mpv to come back here.":
+    "Loaf 会在播放时保持你的进度同步。关闭 mpv 即可回到这里。",
   "Bringing your Nuvio library?": "要带上你的 Nuvio 媒体库吗？",
   "Connect Nuvio to sync your profiles, watchlist, and addons.":
     "连接 Nuvio 以同步你的个人资料、想看清单和插件。",
@@ -860,7 +857,7 @@ const newStrings: Record<string, string> = {
   "Group name": "分组名称",
   "Group artwork": "分组图片",
   "Group artwork preview": "分组图片预览",
-  "Leave the image empty to use the Harbor logo.": "图片留空则使用 Harbor 徽标。",
+  "Leave the image empty to use the Loaf logo.": "图片留空则使用 Loaf 徽标。",
   "Could not load this list.": "无法加载此列表。",
   "Back to group": "返回分组",
   "This list is empty.": "此列表为空。",
@@ -921,7 +918,7 @@ const newStrings: Record<string, string> = {
     "使用 Stremio 的云端后台。你的媒体库、已安装的流媒体插件和官方观看记录会与你的 Stremio 账户保持同步。",
   "Single cloud account": "单一云端账户",
   "Stremio Addon Protocol": "Stremio 插件协议",
-  "Harbor local profiles": "Harbor 本地个人资料",
+  "Loaf local profiles": "Loaf 本地个人资料",
   "Connect Stremio": "连接 Stremio",
   "Select Stremio": "选择 Stremio",
   "Use Nuvio's cloud backend. Sync up to 6 cloud profiles, server-side PIN locks, per-profile continue watching, and inherited primary addons.":
@@ -944,8 +941,8 @@ const newStrings: Record<string, string> = {
   "Unique identifier for your Nuvio cloud account.": "你的 Nuvio 云端账户的唯一标识符。",
   "Stops syncing with your Nuvio account on this device.": "在此设备上停止与你的 Nuvio 账户同步。",
   "Sync with Nuvio Profile": "与 Nuvio 个人资料同步",
-  "Link this Harbor profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
-    "将此 Harbor 个人资料（{name}）关联到某个 Nuvio 云端个人资料位。观看进度和继续观看将保持仅属于此个人资料。",
+  "Link this Loaf profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
+    "将此 Loaf 个人资料（{name}）关联到某个 Nuvio 云端个人资料位。观看进度和继续观看将保持仅属于此个人资料。",
   "Nuvio supports up to 6 cloud profiles with isolated continue watching, synced addons, and PIN locks.":
     "Nuvio 最多支持 6 个云端个人资料，具备独立的继续观看、同步插件和 PIN 锁。",
   "Connect Nuvio account": "连接 Nuvio 账户",
@@ -977,14 +974,14 @@ const newStrings: Record<string, string> = {
   'This file is in OneDrive. If "Files On-Demand" is on, the file is a cloud placeholder until it\'s downloaded. Control-click it in Finder and pick':
     "此文件位于 OneDrive 中。如果开启了“按需文件”，该文件在下载之前只是云端占位符。在访达中按住 Control 点按它，然后选择",
   "Allow configuring the profile prompt": "允许配置个人资料提示",
-  "Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.":
-    "允许次要个人资料更改 Harbor 何时询问谁在观看，以及是否播放个人资料提示音。",
+  "Allows secondary profiles to change when Loaf asks who is watching and whether the profile sound plays.":
+    "允许次要个人资料更改 Loaf 何时询问谁在观看，以及是否播放个人资料提示音。",
   "Allow switching account provider": "允许切换账户提供方",
   "Allows secondary profiles to access the Account Provider tab and switch between Stremio and Nuvio modes.":
     "允许次要个人资料访问“账户提供方”标签页，并在 Stremio 和 Nuvio 模式之间切换。",
-  "Allow managing Harbor account": "允许管理 Harbor 账户",
-  "Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.":
-    "允许次要个人资料访问 Harbor 账户标签页，查看同步状态并管理云端凭据。",
+  "Allow managing Loaf account": "允许管理 Loaf 账户",
+  "Allows secondary profiles to access the Loaf account tab to view sync status and manage cloud credentials.":
+    "允许次要个人资料访问 Loaf 账户标签页，查看同步状态并管理云端凭据。",
   "Allow managing Stremio & Nuvio account": "允许管理 Stremio 和 Nuvio 账户",
   "Allows secondary profiles to access the Stremio or Nuvio account tab to view credentials, profile mapping, install links, and synced addons.":
     "允许次要个人资料访问 Stremio 或 Nuvio 账户标签页，查看凭据、个人资料映射、安装链接和已同步的插件。",
@@ -995,8 +992,8 @@ const newStrings: Record<string, string> = {
   "Accessible for primary profile": "主个人资料可访问",
   "Account provider settings allow switching between Stremio and Nuvio. This action is restricted to the primary profile.":
     "账户提供方设置允许在 Stremio 和 Nuvio 之间切换。此操作仅限主个人资料使用。",
-  "Harbor master cloud account management is restricted to the primary profile.":
-    "Harbor 主云端账户管理仅限主个人资料使用。",
+  "Loaf master cloud account management is restricted to the primary profile.":
+    "Loaf 主云端账户管理仅限主个人资料使用。",
   "Nuvio account credentials, profile slot mapping, and cloud addons are restricted to the primary profile.":
     "Nuvio 账户凭据、个人资料位映射和云端插件仅限主个人资料使用。",
   "Stremio account credentials, install links, and synced addons are restricted to the primary profile.":
@@ -1005,8 +1002,8 @@ const newStrings: Record<string, string> = {
     "要访问管理类账户设置，请切换到主个人资料，或让主个人资料在“设置 > 个人资料 > 次要个人资料的权限”中启用权限。",
   "Connect your Nuvio account to sync watch progress, profile slots, and addons.":
     "连接你的 Nuvio 账户，以同步观看进度、个人资料位和插件。",
-  "Harbor pulls addons configured in your Nuvio profile.":
-    "Harbor 会拉取你 Nuvio 个人资料中配置的插件。",
+  "Loaf pulls addons configured in your Nuvio profile.":
+    "Loaf 会拉取你 Nuvio 个人资料中配置的插件。",
   "Smoothed frame rate": "平滑帧率",
   "Doubling is the cleanest: a 24fps film becomes an exact 48, so every frame is evenly spaced. Fixed 60 divides 24 unevenly and is the usual cause of shimmering or torn motion.":
     "倍增最为干净：24fps 的电影变为恰好 48，每一帧间隔均匀。固定 60 无法被 24 整除，是画面闪烁或运动撕裂的常见原因。",
@@ -1031,8 +1028,8 @@ const newStrings: Record<string, string> = {
   "mpv window": "mpv 窗口",
   "External player": "外部播放器",
   "Play in my own mpv": "使用我自己的 mpv 播放",
-  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Harbor follows it to save your progress and mark episodes watched.":
-    "使用你已安装的 mpv 打开视频，沿用你自己的 mpv.conf、脚本和按键。Harbor 会跟踪它以保存你的进度并将剧集标记为已看。",
+  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Loaf follows it to save your progress and mark episodes watched.":
+    "使用你已安装的 mpv 打开视频，沿用你自己的 mpv.conf、脚本和按键。Loaf 会跟踪它以保存你的进度并将剧集标记为已看。",
   "mpv location": "mpv 位置",
   "The mpv program to open. Leave empty to use mpv from your PATH.":
     "要打开的 mpv 程序。留空则使用 PATH 中的 mpv。",
@@ -1040,23 +1037,23 @@ const newStrings: Record<string, string> = {
   "Extra command line options passed to mpv. Optional.": "传递给 mpv 的额外命令行选项。可选。",
   "Picture in picture": "画中画",
   "Picture in picture style": "画中画样式",
-  "Resize shrinks the Harbor window itself, so the app goes with it. Detached moves the video into its own floating window and hands Harbor back to you, so you can keep browsing while it plays.":
-    "“调整大小”会缩小 Harbor 窗口本身，应用也随之缩小。“分离”会将视频移到独立的悬浮窗口并把 Harbor 还给你，这样播放时你仍可继续浏览。",
+  "Resize shrinks the Loaf window itself, so the app goes with it. Detached moves the video into its own floating window and hands Loaf back to you, so you can keep browsing while it plays.":
+    "“调整大小”会缩小 Loaf 窗口本身，应用也随之缩小。“分离”会将视频移到独立的悬浮窗口并把 Loaf 还给你，这样播放时你仍可继续浏览。",
   Resize: "调整大小",
   Detached: "分离",
-  "Harbor could not start the runtime that Android extensions need. Reinstall Harbor, or install Java 17 or newer, then try again.":
-    "Harbor 无法启动 Android 扩展所需的运行环境。请重新安装 Harbor，或安装 Java 17 或更高版本，然后重试。",
+  "Loaf could not start the runtime that Android extensions need. Reinstall Loaf, or install Java 17 or newer, then try again.":
+    "Loaf 无法启动 Android 扩展所需的运行环境。请重新安装 Loaf，或安装 Java 17 或更高版本，然后重试。",
   "Plugins are disabled for this installation.": "此安装已停用脚本插件。",
-  "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.":
-    "这看起来不是脚本插件仓库。Harbor 只读取自己的脚本插件清单、提供商脚本清单和 Android 扩展仓库。",
+  "This does not look like a plugin repository. Loaf reads its own plugin manifests, provider-script manifests and Android extension repositories.":
+    "这看起来不是脚本插件仓库。Loaf 只读取自己的脚本插件清单、提供商脚本清单和 Android 扩展仓库。",
   "That is an app link, not a web address. Open the repository in a browser and paste the https link to its JSON file.":
     "这是应用链接，不是网址。请在浏览器中打开该仓库，并粘贴其 JSON 文件的 https 链接。",
   "This kind of extension can only be installed in the desktop app.":
     "这类扩展只能在桌面应用中安装。",
   "Could not install: {error}": "无法安装：{error}",
   "Stopped after {n} failures.": "失败 {n} 次后已停止。",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "脚本插件会在 Harbor 不了解的网站上查找播放源。这里的一切都由你从自己选择的仓库安装。",
+  "Plugins look for streams on sites Loaf does not know about. Everything here was installed by you, from repositories you chose.":
+    "脚本插件会在 Loaf 不了解的网站上查找播放源。这里的一切都由你从自己选择的仓库安装。",
   "Pause or resume every plugin at once, without removing anything. The switch below decides where they are asked.":
     "一次性暂停或恢复所有脚本插件，不会移除任何内容。下方的开关决定在哪些位置询问它们。",
   "Use plugins outside the Plugins page": "在“脚本插件”页面之外使用脚本插件",
@@ -1065,17 +1062,17 @@ const newStrings: Record<string, string> = {
   "Let auto-download and the next-episode prefetch ask plugins too. Off keeps plugins out of background work.":
     "让自动下载和下一集预取也调用脚本插件。关闭后，脚本插件不参与后台任务。",
   "Show languages on plugin posters": "在脚本插件海报上显示语言",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "有些脚本插件会用其包含的全部内容来命名条目，因此语言信息就在标题里。Harbor 会将其读出并在海报上添加徽章。仅在脚本插件提供时显示。",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Loaf reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "有些脚本插件会用其包含的全部内容来命名条目，因此语言信息就在标题里。Loaf 会将其读出并在海报上添加徽章。仅在脚本插件提供时显示。",
   "Show quality on plugin posters": "在脚本插件海报上显示画质",
   "Badge the resolutions a plugin's listing names, best first, and count the rest. Shown only when the plugin provides it.":
     "为脚本插件条目名称中提到的分辨率添加徽章，最高的在前，并统计其余的数量。仅在脚本插件提供时显示。",
   "Refresh all": "全部刷新",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "运行 Harbor 已停用的所有脚本插件。有响应的会恢复，其他的仍保持暂停。",
+  "Runs every plugin Loaf stood down. One that answers comes back; the others stay paused.":
+    "运行 Loaf 已停用的所有脚本插件。有响应的会恢复，其他的仍保持暂停。",
   Android: "Android",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
-    "粘贴你信任的仓库的清单链接。Harbor 会原样读取自己的脚本插件仓库、提供商脚本仓库和 Android 扩展仓库，在你选择之前不会安装任何内容。",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
+    "粘贴你信任的仓库的清单链接。Loaf 会原样读取自己的脚本插件仓库、提供商脚本仓库和 Android 扩展仓库，在你选择之前不会安装任何内容。",
   "Reopen playing broadcasts after changing this setting.":
     "更改此设置后，请重新打开正在播放的直播。",
   "Please enter your PublicMetaDB API key": "请输入你的 PublicMetaDB API 密钥",
@@ -1092,15 +1089,15 @@ const newStrings: Record<string, string> = {
   "Show key": "显示密钥",
   "Connect PublicMetaDB": "连接 PublicMetaDB",
   "Get an API key": "获取 API 密钥",
-  "Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.":
-    "Harbor 会将你的播放进度同步到 PublicMetaDB，并同步观看记录。",
+  "Loaf will scrobble your playback progress and sync watch history with PublicMetaDB.":
+    "Loaf 会将你的播放进度同步到 PublicMetaDB，并同步观看记录。",
   "Tracking & Scrobble": "跟踪与播放记录同步",
   "Scrobble playback progress": "同步播放进度",
   "Automatically save resume points and mark completed items in PublicMetaDB as you watch.":
     "观看时自动保存续播点，并在 PublicMetaDB 中标记已看完的内容。",
   "Show in Continue Watching": "在“继续观看”中显示",
-  "Include PublicMetaDB resume points on Harbor's Home Continue Watching rail.":
-    "将 PublicMetaDB 的续播点加入 Harbor 首页的“继续观看”栏。",
+  "Include PublicMetaDB resume points on Loaf's Home Continue Watching rail.":
+    "将 PublicMetaDB 的续播点加入 Loaf 首页的“继续观看”栏。",
   "Account & Connection": "账户与连接",
   "PublicMetaDB username": "PublicMetaDB 用户名",
   "Profile linked to publicmetadb.com/u/{username}":
@@ -1129,8 +1126,7 @@ const newStrings: Record<string, string> = {
   "Act automatically if nothing is chosen before time runs out.":
     "如果在倒计时结束前没有做出选择，则自动执行。",
   "Countdown length": "倒计时时长",
-  "How long Harbor waits before acting on the countdown.":
-    "Harbor 在按倒计时执行操作之前等待多久。",
+  "How long Loaf waits before acting on the countdown.": "Loaf 在按倒计时执行操作之前等待多久。",
   "{n}s": "{n} 秒",
   "When the countdown ends": "倒计时结束时",
   "Close the player, or start whichever recommendation is focused.":
@@ -1146,7 +1142,7 @@ const newStrings: Record<string, string> = {
   "Episode thumbnails and posters, kept up to 30 days within a 2 GB limit. Rebuilds as you browse.":
     "剧集缩略图和海报，在 2 GB 上限内保留最多 30 天。会在你浏览时重建。",
   "{size} across {n} files": "{n} 个文件共 {size}",
-  "How often Harbor re-reads this library automatically.": "Harbor 自动重新读取此媒体库的频率。",
+  "How often Loaf re-reads this library automatically.": "Loaf 自动重新读取此媒体库的频率。",
   "If you were going to send something, send it to Stremio above, or to one of the charities below. They all do more good with it.":
     "如果你打算捐赠，请捐给上面的 Stremio，或下面的某个慈善机构。它们都能让这笔钱发挥更大的作用。",
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
@@ -1158,8 +1154,8 @@ const newStrings: Record<string, string> = {
   "Movie and TV show titles beneath poster cards.": "海报卡片下方的电影和电视剧标题。",
   "Card title preview": "卡片标题预览",
   "The Lord of the Rings: The Fellowship of the Ring": "指环王：护戒使者",
-  "Sign in to Nuvio first so Harbor knows which watchlist to sync.":
-    "请先登录 Nuvio，以便 Harbor 知道要同步哪个想看清单。",
+  "Sign in to Nuvio first so Loaf knows which watchlist to sync.":
+    "请先登录 Nuvio，以便 Loaf 知道要同步哪个想看清单。",
   "Prize pool": "奖金池",
   "Match list only; bracket structure is not available for this title.":
     "仅提供比赛列表；此标题没有对阵图结构。",
@@ -1334,8 +1330,8 @@ const newStrings: Record<string, string> = {
     "此种子正在播放。请选择其他来源，以免中断播放。",
   "to a template to switch between landscape and poster.": "到模板中，即可在横版和海报之间切换。",
   "Toggle off and on to retry": "关闭后再开启即可重试",
-  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Harbor uses an installed model matching your audio track and asks before downloading a missing one.":
-    "在你的设备上转写简短的语音样本，以同步较难的字幕。Harbor 会使用与你的音轨匹配的已安装模型，缺少时会先询问再下载。",
+  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Loaf uses an installed model matching your audio track and asks before downloading a missing one.":
+    "在你的设备上转写简短的语音样本，以同步较难的字幕。Loaf 会使用与你的音轨匹配的已安装模型，缺少时会先询问再下载。",
   "Transferring...": "正在转移…",
   "Turn off pre-download notifications": "关闭预下载通知",
   "Turn on pre-download notifications": "开启预下载通知",
@@ -1345,10 +1341,10 @@ const newStrings: Record<string, string> = {
   "Use title artwork in the player": "在播放器中使用标题图片",
   "Using remembered online source": "正在使用已记住的在线来源",
   "Video type": "视频类型",
-  "When the languages differ, Harbor can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
-    "当语言不同时，Harbor 可以将同一版本的字幕作为时间参考。启用语音识别并安装其模型后，“自动同步”和“从播放同步”还可以比较语音和停顿，给出供你查看的时间偏移建议。",
-  "Whisper is not included in this build. Install a Windows Harbor build with Whisper support.":
-    "此版本不含 Whisper。请安装支持 Whisper 的 Windows 版 Harbor。",
+  "When the languages differ, Loaf can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
+    "当语言不同时，Loaf 可以将同一版本的字幕作为时间参考。启用语音识别并安装其模型后，“自动同步”和“从播放同步”还可以比较语音和停顿，给出供你查看的时间偏移建议。",
+  "Whisper is not included in this build. Install a Windows Loaf build with Whisper support.":
+    "此版本不含 Whisper。请安装支持 Whisper 的 Windows 版 Loaf。",
   "Whisper model download progress": "Whisper 模型下载进度",
   "Whisper Tiny speech model": "Whisper Tiny 语音模型",
   "You can add up to {count} catalogs. Remove one first.":
@@ -1372,21 +1368,21 @@ const newStrings: Record<string, string> = {
   "Anime4K and shaders": "Anime4K 和着色器",
   "Unknown quality": "画质未知",
   "Signed in as {name}.": "已登录为 {name}。",
-  "No streaming source yet. Harbor will ask for one the first time you press Play.":
-    "还没有流媒体来源。你第一次点按“播放”时，Harbor 会询问。",
+  "No streaming source yet. Loaf will ask for one the first time you press Play.":
+    "还没有流媒体来源。你第一次点按“播放”时，Loaf 会询问。",
   "One streaming source is ready.": "已有一个流媒体来源就绪。",
   "{n} streaming sources are ready.": "已有 {n} 个流媒体来源就绪。",
   "Subtitle languages, streaming services and the TMDB key are in Settings.":
     "字幕语言、流媒体服务和 TMDB 密钥都在“设置”中。",
-  "For Harbor's menus and labels. You can change it in Settings.":
-    "用于 Harbor 的菜单和标签。你可以在“设置”中更改。",
+  "For Loaf's menus and labels. You can change it in Settings.":
+    "用于 Loaf 的菜单和标签。你可以在“设置”中更改。",
   "Brings your library, Continue Watching and addons with you. You can skip this and sign in later from Settings.":
     "带上你的媒体库、继续观看和插件。你可以跳过此步，稍后在“设置”中登录。",
   "{name} was added, but it does not find streams. Add one that does.":
     "已添加 {name}，但它找不到播放源。请再添加一个能找到播放源的插件。",
   "Add a streaming source": "添加流媒体来源",
-  "Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
-    "Harbor 会列出电影和剧集，但并不存放视频。流媒体来源是一个负责找到视频的插件。",
+  "Loaf lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
+    "Loaf 会列出电影和剧集，但并不存放视频。流媒体来源是一个负责找到视频的插件。",
   "These are ready:": "这些已就绪：",
   "You need one to play {title}.": "播放 {title} 需要一个。",
   "You need one to play anything.": "播放任何内容都需要一个。",
@@ -1407,8 +1403,8 @@ const newStrings: Record<string, string> = {
   "Show release filenames in the Condensed picker.": "在“精简”选择器中显示版本文件名。",
   "Show complete addon descriptions in the Stremio picker and downloads.":
     "在 Stremio 选择器和下载中显示完整的插件描述。",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
-    "Harbor 排序会把得分最高的来源排在前面。插件顺序则保持每个插件返回结果的原始顺序，与 Stremio 一致。下方的播放源优先级决定哪个插件排在最前，两种模式皆然。",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
+    "Loaf 排序会把得分最高的来源排在前面。插件顺序则保持每个插件返回结果的原始顺序，与 Stremio 一致。下方的播放源优先级决定哪个插件排在最前，两种模式皆然。",
   "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.":
     "按插件返回的顺序显示每个插件的结果，并按你的插件列表分组，与 Stremio 一致。",
   "Move focus with the arrow keys and Return.": "用方向键和 Return 键移动焦点。",
@@ -1437,12 +1433,12 @@ const newStrings: Record<string, string> = {
   "HTML5 plays everything the system's web view supports. mpv handles TrueHD, DTS-HD, AV1, weird containers, and HDR. Auto picks based on the source.":
     "HTML5 可播放系统 Web 视图支持的所有内容。mpv 负责 TrueHD、DTS-HD、AV1、特殊容器和 HDR。“自动”会根据来源选择。",
   "Video downloads are managed on the Downloads page.": "视频下载在“下载”页面中管理。",
-  "Stop playback when you minimize Harbor to the Dock.": "将 Harbor 最小化到程序坞时停止播放。",
+  "Stop playback when you minimize Loaf to the Dock.": "将 Loaf 最小化到程序坞时停止播放。",
   "API keys": "API 密钥",
   "The keys and tokens typed into Settings: TMDB, debrid services, subtitles and the rest.":
     "在“设置”中输入的密钥和令牌：TMDB、debrid 服务、字幕等。",
-  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Harbor account.":
-    "你保存的 Trakt、Simkl、MAL、AniList、Letterboxd、Nuvio、Last.fm 和媒体服务器登录信息，以及 Harbor 账户。",
+  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Loaf account.":
+    "你保存的 Trakt、Simkl、MAL、AniList、Letterboxd、Nuvio、Last.fm 和媒体服务器登录信息，以及 Loaf 账户。",
   "Sign-ins and keys are sealed in the file with a passphrase. Restoring them needs the same passphrase; nothing can recover it if it is lost.":
     "登录信息和密钥会用密码短语加密封存在文件中。恢复它们需要相同的密码短语；一旦丢失，任何方式都无法找回。",
   Passphrase: "密码短语",

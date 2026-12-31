@@ -69,7 +69,7 @@ struct NewInstallTests {
         #expect(install(store, secrets, disk: nil).settle() && secrets.string("harborToken") == "t")
     }
 
-    /// Another account's coming in puts the settings away, but not that Harbor is here.
+    /// Another account's coming in puts the settings away, but not that Loaf is here.
     @Test func whatSaysItStaysWithThePhone() { #expect(ParkedAccounts.deviceKeys.contains(NewInstall.key)) }
 
     @Test func theSettingsFile() throws {

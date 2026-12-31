@@ -43,8 +43,8 @@ const usage: Record<string, string> = {
     "Anda sudah memakai {used} dari {limit} data seluler bulan ini.",
   "Your mobile data limit is reached": "Batas data seluler Anda sudah tercapai",
   "Play anyway": "Tetap putar",
-  "Harbor picks smaller sources until next month.":
-    "Harbor memilih sumber yang lebih kecil sampai bulan depan.",
+  "Loaf picks smaller sources until next month.":
+    "Loaf memilih sumber yang lebih kecil sampai bulan depan.",
   "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
     "Beberapa gambar, dan film yang dikonversi untuk layar lain, tidak menyebutkan ukurannya. Semua itu tidak tercatat di sini.",
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":

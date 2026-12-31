@@ -52,7 +52,7 @@ fun VaultStrip(model: AppModel, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(4.dp))
             Text(
                 if (locked) "Approve it from another device, or use your recovery key, to bring each profile's sign-ins, library and addons here."
-                else "On your computer, open Settings › Harbor account and turn on \"Bring your sign-ins to your other devices\".",
+                else "On your computer, open Settings › Loaf account and turn on \"Bring your sign-ins to your other devices\".",
                 style = H.body,
                 maxLines = 2,
             )
@@ -79,8 +79,8 @@ fun UnlockScreen(model: AppModel) {
         while (true) {
             code = null
             message = null
-            val shown = runCatching { model.vault.requestLink("Harbor TV · ${android.os.Build.MODEL}") }
-                .onFailure { message = "Couldn't reach Harbor. Check the connection." }.getOrNull()
+            val shown = runCatching { model.vault.requestLink("Loaf TV · ${android.os.Build.MODEL}") }
+                .onFailure { message = "Couldn't reach Loaf. Check the connection." }.getOrNull()
             if (shown == null) { delay(5_000); continue }
             code = shown
             val until = System.currentTimeMillis() + Vault.CODE_LIFETIME_MS
@@ -110,7 +110,7 @@ fun UnlockScreen(model: AppModel) {
         val trouble = kept(here, message)
         StepColumn {
             if (key) {
-                StepHead("What's your recovery key?") { StepText("The one Harbor showed you when you set up your sign-ins.") }
+                StepHead("What's your recovery key?") { StepText("The one Loaf showed you when you set up your sign-ins.") }
                 StepField(typed, "Recovery key", here, typed.isNotEmpty(), Modifier.padding(top = 6.dp).stepPart(2), blocks = 4, last = true, go = {
                     if (model.vault.unlockWithRecovery(typed)) { model.vaultUnlocked(); model.back() }
                     else if (typed.isNotEmpty()) message = "That recovery key didn't work."
@@ -122,11 +122,11 @@ fun UnlockScreen(model: AppModel) {
                 }
             } else {
                 val shown = kept(here, code)
-                StepHead("Approve from another device") { StepText("On a device that has your sign-ins, open Settings\u00a0› Harbor\u00a0account\u00a0› Add\u00a0a\u00a0device and type this code:", TwoLines) }
+                StepHead("Approve from another device") { StepText("On a device that has your sign-ins, open Settings\u00a0› Loaf\u00a0account\u00a0› Add\u00a0a\u00a0device and type this code:", TwoLines) }
                 SoftSwap(shown, Modifier.padding(top = 26.dp).stepPart(2)) { c ->
                     Box(Modifier.fillMaxWidth().height(44.dp), Alignment.Center) { if (c != null) StepCode(VaultCrypto.formatCode(c)) else Wheel(true, H.dim, 26.dp) }
                 }
-                StepWord(if (shown == null) "Asking Harbor for a code…" else "Waiting for your other device…", trouble, Modifier.stepPart(3))
+                StepWord(if (shown == null) "Asking Loaf for a code…" else "Waiting for your other device…", trouble, Modifier.stepPart(3))
                 Row(Modifier.padding(top = 14.dp).stepPart(4), Arrangement.spacedBy(6.dp)) {
                     StepLink("Use recovery key", Modifier.focusRequester(stepFocus(here))) { if (here) turn(true) }
                     StepLink("Cancel") { if (here) model.back() }

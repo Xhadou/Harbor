@@ -14,14 +14,14 @@ const dynamic: Record<string, string> = {
   Actor: "Schauspieler",
   "Add a channel": "Kanal hinzufügen",
   "Add to tile {n}": "Zu Kachel {n} hinzufügen",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "{n} Titel aus deiner Harbor-Merkliste zu Trakt hinzufügen? Titel, die bereits vorhanden sind, werden von Trakt übersprungen.",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "{n} Titel aus deiner Harbor-Merkliste zu Trakt hinzufügen? Titel, die bereits vorhanden sind, werden von Trakt übersprungen.",
-  "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "{n} Titel aus deiner Trakt-Merkliste zu Harbor hinzufügen?",
-  "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "{n} Titel aus deiner Trakt-Merkliste zu Harbor hinzufügen?",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#few":
+    "{n} Titel aus deiner Loaf-Merkliste zu Trakt hinzufügen? Titel, die bereits vorhanden sind, werden von Trakt übersprungen.",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#one":
+    "{n} Titel aus deiner Loaf-Merkliste zu Trakt hinzufügen? Titel, die bereits vorhanden sind, werden von Trakt übersprungen.",
+  "Add {n} titles from your Trakt watchlist to Loaf?#few":
+    "{n} Titel aus deiner Trakt-Merkliste zu Loaf hinzufügen?",
+  "Add {n} titles from your Trakt watchlist to Loaf?#one":
+    "{n} Titel aus deiner Trakt-Merkliste zu Loaf hinzufügen?",
   "After {n} episodes#few": "Nach {n} Folgen",
   "After {n} episodes#one": "Nach {n} Folge",
   "All playlists": "Alle Playlists",
@@ -38,8 +38,8 @@ const dynamic: Record<string, string> = {
   "Back on TMDB, click your avatar in the top right and choose Settings from the menu.":
     "Zurück auf TMDB klickst du oben rechts auf deinen Avatar und wählst im Menü „Einstellungen“.",
   "Back on display": "Wieder anzeigen",
-  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own.":
-    "Scrolle auf der API-Seite ganz nach unten. Kopiere den Wert unter „API Key“ und füge ihn in Harbor ein. Harbor speichert ihn automatisch.",
+  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Loaf. Loaf saves it on its own.":
+    "Scrolle auf der API-Seite ganz nach unten. Kopiere den Wert unter „API Key“ und füge ihn in Loaf ein. Loaf speichert ihn automatisch.",
   "Back to home": "Zur Startseite",
   "Back {n} seconds#few": "{n} Sekunden zurück",
   "Back {n} seconds#one": "{n} Sekunde zurück",
@@ -63,11 +63,11 @@ const dynamic: Record<string, string> = {
   "Free forever for personal use. No payment, ever.":
     "Für die private Nutzung dauerhaft kostenlos. Du musst nie etwas bezahlen.",
   "Get your free TMDB key": "Kostenlosen TMDB-Schlüssel abrufen",
-  "Harbor dropped {n} suspicious or mismatched result.":
-    "Harbor hat {n} verdächtiges oder unpassendes Ergebnis verworfen.",
-  "Harbor dropped {n} suspicious or mismatched results.":
-    "Harbor hat {n} verdächtige oder unpassende Ergebnisse verworfen.",
-  "Harbor on the server display": "Harbor auf dem Serverbildschirm",
+  "Loaf dropped {n} suspicious or mismatched result.":
+    "Loaf hat {n} verdächtiges oder unpassendes Ergebnis verworfen.",
+  "Loaf dropped {n} suspicious or mismatched results.":
+    "Loaf hat {n} verdächtige oder unpassende Ergebnisse verworfen.",
+  "Loaf on the server display": "Loaf auf dem Serverbildschirm",
   "Health for {n} service#few": "Status von {n} Diensten",
   "Health for {n} service#one": "Status für {n} Dienst",
   "Health for {n} services#few": "Status von {n} Diensten",
@@ -135,8 +135,8 @@ const dynamic: Record<string, string> = {
   "Seek back 10 seconds": "10 Sekunden zurückspringen",
   "Seek forward 10 seconds": "10 Sekunden vorspulen",
   "Select renderer": "Renderer auswählen",
-  "Sets streaming availability and the Now Playing release window. Pick a country and Harbor offers to match the interface, metadata, subtitle, and audio languages to it.":
-    "Legt die Streaming-Verfügbarkeit und das Veröffentlichungsfenster für „Läuft jetzt“ fest. Wähle ein Land aus, und Harbor bietet an, die bevorzugten Sprachen für Oberfläche, Metadaten, Untertitel und Tonspuren daran anzupassen.",
+  "Sets streaming availability and the Now Playing release window. Pick a country and Loaf offers to match the interface, metadata, subtitle, and audio languages to it.":
+    "Legt die Streaming-Verfügbarkeit und das Veröffentlichungsfenster für „Läuft jetzt“ fest. Wähle ein Land aus, und Loaf bietet an, die bevorzugten Sprachen für Oberfläche, Metadaten, Untertitel und Tonspuren daran anzupassen.",
   "Show a lock control in the player that blocks mouse, keyboard, remote, and media-key input until you unlock it.":
     "Zeige im Player eine Sperrschaltfläche an, die Eingaben per Maus, Tastatur, Fernbedienung und Medientasten blockiert, bis du sie entsperrst.",
   "Show {n} more addons#few": "{n} weitere Add-ons anzeigen",

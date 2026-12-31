@@ -5,7 +5,7 @@ const videoCast: Record<string, string> = {
   "video.cast.speakerHelp":
     "音量はスピーカー側で調整してください。ネットワーク音声は映像より遅れる場合があります。",
   "video.cast.return": "音声をこのコンピューターに戻す",
-  "video.cast.airplay": "HarborはAirPlay 2の音声に対応していません。",
+  "video.cast.airplay": "LoafはAirPlay 2の音声に対応していません。",
   "video.cast.loading": "スピーカーに接続中…",
   "video.cast.stop": "キャストを停止",
   "video.cast.stopping": "スピーカーを停止中…",

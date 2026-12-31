@@ -8,8 +8,8 @@ const windows: Record<string, string> = {
   "Covers everything. The taskbar is hidden.": "Закрывает всё. Панель задач скрыта.",
   "Nothing on this PC is syncing. Sign in again and it carries on.":
     "На этом компьютере ничего не синхронизируется. Войдите снова, и синхронизация продолжится.",
-  "Harbor now needs an account. Your profiles and settings on this PC move into it.":
-    "Теперь для Harbor нужен аккаунт. Ваши профили и настройки на этом компьютере перейдут в него.",
+  "Loaf now needs an account. Your profiles and settings on this PC move into it.":
+    "Теперь для Loaf нужен аккаунт. Ваши профили и настройки на этом компьютере перейдут в него.",
   "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this PC, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
     "Будут удалены аккаунт {username}, его публичная страница, друзья и всё, что с ним синхронизировано. Это действие нельзя отменить. Его профили будут удалены с этого компьютера, а на других устройствах будет выполнен выход. Скачанные видео останутся в своей папке. Данные в Stremio и других сервисах сохранятся.",
   "The terms the Windows app is distributed under, as it includes mpv, FFmpeg and other GPL software.":
@@ -19,7 +19,7 @@ const windows: Record<string, string> = {
   "Hide sidebar": "Скрыть боковую панель",
   "Show or hide the sidebar": "Показать или скрыть боковую панель",
   "This one can't be changed.": "Это сочетание изменить нельзя.",
-  "Harbor links": "Ссылки Harbor",
+  "Loaf links": "Ссылки Loaf",
   "Open harbor:// links in this app": "Открывать ссылки harbor:// в этом приложении",
   "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
     "Эти ссылки используются в приглашениях и для общих названий и списков. Если выключить, их снова будет открывать приложение, которое открывало их раньше.",

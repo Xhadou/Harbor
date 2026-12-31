@@ -87,7 +87,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-/** The Harbor account: what it holds, the devices it is on, leaving it. */
+/** The Loaf account: what it holds, the devices it is on, leaving it. */
 @Composable
 fun HarborPage(parts: PhoneParts, back: () -> Unit) {
     val app = parts.app
@@ -110,22 +110,22 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
 
     LaunchedEffect(app.harbor.username, may) { app.accountSync.count(); read() }
 
-    LinesPage(tr("Harbor account"), back) {
-        if (!may) return@LinesPage Restricted(app, tr("Harbor master cloud account management is restricted to the primary profile."))
-        Lines { app.harbor.username.let { name -> if (name != null) Line("\u200E@" + name.lowercase(), tr("Harbor account")) else Line(tr("Harbor account")) } }
+    LinesPage(tr("Loaf account"), back) {
+        if (!may) return@LinesPage Restricted(app, tr("Loaf master cloud account management is restricted to the primary profile."))
+        Lines { app.harbor.username.let { name -> if (name != null) Line("\u200E@" + name.lowercase(), tr("Loaf account")) else Line(tr("Loaf account")) } }
 
         if (parts.lostRecovery.lost) Lines(head = tr("Recovery key"), foot = tr(LOST)) { Line(tr("Your account has no recovery key right now")) }
         val unsaved = parts.lostRecovery.unsaved && app.vaultStatus == VaultStatus.Ready
         if (unsaved) Lines(foot = tr(UNSAVED)) { WorkLine(tr("Make a new recovery key")) { newKey() } }
 
         when (app.vaultStatus) {
-            VaultStatus.Off -> Lines(head = tr("Bring your sign-ins to your other devices"), foot = tr("Harbor locks your sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.")) {
+            VaultStatus.Off -> Lines(head = tr("Bring your sign-ins to your other devices"), foot = tr("Loaf locks your sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.")) {
                 WorkLine(tr("Turn on")) { parts.recoveryKeys.make(null) { sends -> app.vault.setUp(sends).also { app.refreshRoster() } } }
             }
             VaultStatus.Locked -> Lines(head = tr("This device needs your key"), foot = tr("Approve it from a device that already has your sign-ins, or use your recovery key.")) {
                 Line(tr("Approve from another device")) { unlocks = true }
-                Line(tr("Use your Harbor password")) {
-                    ask = Ask(tr("Use your Harbor password"), tr("Type it once and your sign-ins follow you to your other devices. The password itself is never sent."), tr("Your password"), secret = true, action = tr("Confirm")) { app.unlockWith(it) }
+                Line(tr("Use your Loaf password")) {
+                    ask = Ask(tr("Use your Loaf password"), tr("Type it once and your sign-ins follow you to your other devices. The password itself is never sent."), tr("Your password"), secret = true, action = tr("Confirm")) { app.unlockWith(it) }
                 }
             }
             VaultStatus.Ready -> Lines {
@@ -151,7 +151,7 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
             if (list != null) {
                 for (s in list.sessions.sortedBy { !it.current }) SessionLine(s, { end(setOf(s.id), it) }) {
                     ask = Ask(tr("Device name"), null, tr("Device name"), start = s.name, blank = true) { typed ->
-                        try { app.sessions.rename(typed); read(); null } catch (e: CancellationException) { throw e } catch (e: Exception) { tr("Couldn't reach Harbor. Check your connection and try again.") }
+                        try { app.sessions.rename(typed); read(); null } catch (e: CancellationException) { throw e } catch (e: Exception) { tr("Couldn't reach Loaf. Check your connection and try again.") }
                     }
                 }
                 PickLine(tr("Automatically sign out old sessions"), SessionList.choices.map { it to spanWords(it) }, list.autoEndDays) { days ->
@@ -159,7 +159,7 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
                     // What the page says is what the account has: read again where it wasn't taken.
                     scope.launch { try { app.sessions.setAutoEnd(days) } catch (e: CancellationException) { throw e } catch (e: Exception) { sessions = list; unreachable(); read() } }
                 }
-            } else if (lost) Line(tr("Try again"), tr("Couldn't reach Harbor. Check your connection and try again.")) { lost = false; scope.launch { read() } }
+            } else if (lost) Line(tr("Try again"), tr("Couldn't reach Loaf. Check your connection and try again.")) { lost = false; scope.launch { read() } }
             else Box(Modifier.fillMaxWidth().padding(18.dp), Alignment.Center) { Working() }
         }
         val newer = sessions?.sessions?.filter { it.endable }?.map { it.id }?.toSet().orEmpty()
@@ -168,7 +168,7 @@ fun HarborPage(parts: PhoneParts, back: () -> Unit) {
         }
 
         Lines(foot = tr("Profiles and what they watched are hidden on this device until the same account signs in again.")) { Line(tr("Sign out"), danger = true) { askToSignOut { app.signOutHarbor() } } }
-        if (app.accountEdits.allows(Capability.DeleteAccount)) Lines { Line(tr("Delete Harbor account"), danger = true) { ask = deletion(app.harbor.username.orEmpty()) { app.deleteAccount(it) } } }
+        if (app.accountEdits.allows(Capability.DeleteAccount)) Lines { Line(tr("Delete Loaf account"), danger = true) { ask = deletion(app.harbor.username.orEmpty()) { app.deleteAccount(it) } } }
     }
 
     AskSheet(ask) { ask = null }
@@ -181,14 +181,14 @@ internal fun words(s: AccountSync.Standing): String = when (s) {
     AccountSync.Standing.TooLarge -> tr("Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this device.")
     is AccountSync.Standing.Waiting -> if (s.changes == 1) tr("1 change waiting to sync.") else tr("{n} changes waiting to sync.", "n" to s.changes)
     is AccountSync.Standing.Sent -> tr("Sent to your account {when}.", "when" to ago(s.at))
-    AccountSync.Standing.Automatic -> tr("Changes sync automatically through your Harbor account.")
+    AccountSync.Standing.Automatic -> tr("Changes sync automatically through your Loaf account.")
 }
 
 /** A new recovery key over the app, till it is said to be saved. */
 @Composable
 fun RecoveryKeyPage(code: String, saved: () -> Unit) = OverPage({}, secret = true) {
     GatePage {
-        GateHead(tr("Your recovery key"), tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."), "key.fill")
+        GateHead(tr("Your recovery key"), tr("Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around."), "key.fill")
         Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) { GateCodeBox(code); CopySecret(code) }
         MainButton(tr("I've saved it"), go = saved)
     }
@@ -241,7 +241,7 @@ internal suspend fun approve(typed: String, pause: suspend () -> Unit = { delay(
             if (attempt > 0) pause()
             if (look(typed) != null) { Says.say(tr("Sent. The other device finishes on its own."), "checkmark"); return null }
         }
-    } catch (e: CancellationException) { throw e } catch (e: Exception) { return tr("Couldn't reach Harbor. Check your connection and try again.") }
+    } catch (e: CancellationException) { throw e } catch (e: Exception) { return tr("Couldn't reach Loaf. Check your connection and try again.") }
     return tr("No device is asking with that code yet. Check it and try again.")
 }
 
@@ -263,7 +263,7 @@ internal fun askToEnd(one: String?, go: suspend () -> Unit) = Says.ask(Question(
 
 /** The account's end, which its password has to be typed for. */
 internal fun deletion(username: String, delete: suspend (String) -> String?) = Ask(
-    tr("Delete Harbor account"),
+    tr("Delete Loaf account"),
     tr("This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this device, and your other devices are signed out. Stremio and your other services keep what they have.", "username" to username),
     tr("Password"), secret = true, action = tr("Delete"), danger = true, go = delete,
 )
@@ -280,7 +280,7 @@ internal fun stillThere(signedIn: Boolean, note: String?): String? = if (!signed
 
 // ------------------------------------------------------------ Stremio
 
-/** Whose Stremio login the profile uses. It may do without: its library and addons then live in its Harbor account. */
+/** Whose Stremio login the profile uses. It may do without: its library and addons then live in its Loaf account. */
 @Composable
 fun StremioPage(parts: PhoneParts, back: () -> Unit) {
     val app = parts.app
@@ -363,7 +363,7 @@ fun ColumnScope.StremioSheet(app: AppModel, p: TvProfile, done: () -> Unit) {
         busy = true; wrong = null; focus.clearFocus()
         scope.launch { finish(app.signInStremio(p, email.trim(), password)) }
     }
-    /** Pressed again it begins anew: the page in the browser may have been closed, which nobody tells Harbor. */
+    /** Pressed again it begins anew: the page in the browser may have been closed, which nobody tells Loaf. */
     fun browse() {
         wrong = null
         browsing?.cancel()

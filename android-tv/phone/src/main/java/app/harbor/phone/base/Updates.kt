@@ -13,7 +13,7 @@ val phoneReleases = ReleaseChannel(
 )
 
 /**
- * The sentences the shared updater says, as it builds them for [PhoneHost]'s "this phone" and Harbor, so
+ * The sentences the shared updater says, as it builds them for [PhoneHost]'s "this phone" and Loaf, so
  * that each is in the tables: the card looks them up as they come.
  */
 val updateSentences = listOf(
@@ -21,8 +21,8 @@ val updateSentences = listOf(
     trKey("The update didn't download. Check the connection, then try again."),
     trKey("Android didn't install the update."),
     trKey("Android couldn't start the install. Try again."),
-    trKey("This phone doesn't let Harbor update itself. Get the new version in the phone's web browser and install it from there."),
-    trKey("In the phone's web browser, open github.com/Xhadou/Harbor/releases and install the newest Harbor .apk."),
+    trKey("This phone doesn't let Loaf update itself. Get the new version in the phone's web browser and install it from there."),
+    trKey("In the phone's web browser, open github.com/Xhadou/Harbor/releases and install the newest Loaf .apk."),
 )
 
 /** "24.3 MB", as a download's size is said. */

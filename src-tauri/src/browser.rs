@@ -65,7 +65,7 @@ pub async fn browser_open(app: AppHandle, url: String) -> Result<(), String> {
         );
         let builder =
             WebviewWindowBuilder::new(&app_for_window, BROWSER_LABEL, WebviewUrl::External(parsed))
-                .title("Harbor Browser")
+                .title("Loaf Browser")
                 .inner_size(target_w, target_h)
                 .position(target_x, target_y)
                 .resizable(true)

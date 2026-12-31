@@ -275,7 +275,7 @@ struct ProfileTests {
         })
     }
 
-    /// Harbor open on another day, but nothing playing: that day has no time used, and a grown-up's unlocking of the one before is over.
+    /// Loaf open on another day, but nothing playing: that day has no time used, and a grown-up's unlocking of the one before is over.
     @Test func aDaySeenWithNoFilmOpenCountsNothingAndEndsAnUnlocking() async {
         var kid = limited, now = "2026-12-25"
         kid.curfewMinutes = 1
@@ -387,7 +387,7 @@ struct ProfileTests {
         count.unlock(kid)
         goes("2026-12-25", 90)
         #expect(!count.over && count.record.seconds == 150)
-        // Also when Harbor is started again.
+        // Also when Loaf is started again.
         let again = CurfewCount(app) { "2026-12-25" }
         again.begin(kid)
         #expect(!again.over && again.record.unlocked && again.record.seconds == 150)
@@ -439,7 +439,7 @@ struct ProfileTests {
         #expect(count == nil)
     }
 
-    /// Nothing is drawn here, as with Harbor out of sight.
+    /// Nothing is drawn here, as with Loaf out of sight.
     enum Unseen: CaseIterable { case onItsPage, inTheWindow, heardOnly }
     @Test(arguments: Unseen.allCases) func theLimitEndsAFilmWhoseAppIsOutOfSight(how: Unseen) async throws {
         await isIn(app)

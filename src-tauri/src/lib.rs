@@ -205,7 +205,7 @@ mod p2p_android;
 
 #[cfg(desktop)]
 pub(crate) fn release_stremio_scheme(app: &tauri::AppHandle) {
-    // On Windows the switch in Settings holds while Harbor is closed too, and `unregister`
+    // On Windows the switch in Settings holds while Loaf is closed too, and `unregister`
     // would delete Stremio's own entry (windows_shell/links.rs).
     if cfg!(any(windows, feature = "context-review")) {
         return;
@@ -476,7 +476,7 @@ pub fn run() {
     mac_native::prefer_overlay_scrollers();
 
     let app_builder = tauri::Builder::default();
-    // Dev builds can run alongside installed Harbor and other dev instances.
+    // Dev builds can run alongside installed Loaf and other dev instances.
     #[cfg(not(debug_assertions))]
     let app_builder = app_builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
         use tauri::{Emitter, Manager};
@@ -512,7 +512,7 @@ pub fn run() {
         windows_shell::jump_list::report(app, &args);
     }));
     let app_builder = app_builder
-        // tauri-plugin-opener injects a page script that itself opens target="_blank" anchors, duplicating Harbor's own openUrl.
+        // tauri-plugin-opener injects a page script that itself opens target="_blank" anchors, duplicating Loaf's own openUrl.
         .plugin(
             tauri_plugin_opener::Builder::new()
                 .open_js_links_on_click(false)
@@ -572,7 +572,7 @@ pub fn run() {
         tauri::http::Response::builder()
             .status(200)
             .header("content-type", "text/html; charset=utf-8")
-            .body(b"<!doctype html><meta charset=\"utf-8\"><title>Harbor</title>".to_vec())
+            .body(b"<!doctype html><meta charset=\"utf-8\"><title>Loaf</title>".to_vec())
             .unwrap()
     });
 

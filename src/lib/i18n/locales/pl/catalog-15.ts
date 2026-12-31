@@ -22,10 +22,10 @@ const catalog15: Record<string, string> = {
     "Zapiszemy miejsce, w którym przerwano, aby można było wrócić dokładnie do tego momentu.",
   "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.":
     "Tuż po rejestracji wyświetlimy jednorazowy klucz odzyskiwania. Zapisz go: to jedyny sposób na odzyskanie dostępu, jeśli zapomnisz hasła.",
-  "Wear your Simkl profile picture across Harbor instead of the default.":
-    "Używaj w Harbor zdjęcia profilowego Simkl zamiast domyślnego awatara.",
-  "Wear your Trakt profile picture across Harbor instead of the default.":
-    "Używaj w Harbor zdjęcia profilowego Trakt zamiast domyślnego awatara.",
+  "Wear your Simkl profile picture across Loaf instead of the default.":
+    "Używaj w Loaf zdjęcia profilowego Simkl zamiast domyślnego awatara.",
+  "Wear your Trakt profile picture across Loaf instead of the default.":
+    "Używaj w Loaf zdjęcia profilowego Trakt zamiast domyślnego awatara.",
   Web: "Internet",
   "Web Release": "Wydanie internetowe",
   "Web build": "Wersja internetowa",
@@ -43,8 +43,8 @@ const catalog15: Record<string, string> = {
     "Co każdy dodatek faktycznie oferuje w tej chwili.",
   "What everyone has been quietly binging this week.":
     "To, co wszyscy po cichu pochłaniali w tym tygodniu.",
-  "What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows.":
-    "Określa zawartość głównej sekcji. Popularne to aktualna lista najpopularniejszych pozycji w Harbor, odświeżana w ciągu dnia. Klasyczne korzysta z własnych rzędów ekranu głównego.",
+  "What fills the hero. Trending is a fresh top list from Loaf, refreshed through the day. Classic uses your own Home rows.":
+    "Określa zawartość głównej sekcji. Popularne to aktualna lista najpopularniejszych pozycji w Loaf, odświeżana w ciągu dnia. Klasyczne korzysta z własnych rzędów ekranu głównego.",
   "What fullscreen does": "Działanie trybu pełnoekranowego",
   "What gets blurred": "Co jest rozmywane",
   "What gets sent": "Co zostanie wysłane",
@@ -73,37 +73,37 @@ const catalog15: Record<string, string> = {
   "What's on your mind?": "Co Ci chodzi po głowie?",
   'When Esc would close the player, show a quick confirm first. You can tick "Don\'t ask me again" in that prompt to always leave on Esc.':
     "Gdy klawisz Esc miałby zamknąć odtwarzacz, najpierw wyświetl krótką prośbę o potwierdzenie. Możesz w niej zaznaczyć „Nie pytaj ponownie”, aby klawisz Esc zawsze zamykał odtwarzacz.",
-  "When Harbor sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
-    "Gdy Harbor pozostaje bezczynny na pierwszym planie, wyświetla zmieniające się filmowe tła, zegar i popularne tytuły. Dowolny ruch lub naciśnięcie klawisza powoduje powrót. Domyślnie wyłączony.",
+  "When Loaf sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
+    "Gdy Loaf pozostaje bezczynny na pierwszym planie, wyświetla zmieniające się filmowe tła, zegar i popularne tytuły. Dowolny ruch lub naciśnięcie klawisza powoduje powrót. Domyślnie wyłączony.",
   "When a movie or episode starts, briefly show its IMDb parental guide (violence, profanity, substances, frightening scenes and more) with severity. Fades on its own.":
     "Po rozpoczęciu filmu lub odcinka wyświetl na krótko przewodnik rodzicielski IMDb (przemoc, wulgaryzmy, substancje, przerażające sceny i inne treści) wraz z poziomem ich nasilenia. Znika automatycznie.",
   "When a new episode airs": "Gdy pojawi się nowy odcinek",
   "When a new season premieres": "Gdy pojawi się nowy sezon",
-  "When a release ships multiple audio tracks, Harbor selects the first match from this list.":
-    "Jeśli wydanie zawiera wiele ścieżek dźwiękowych, Harbor wybiera pierwsze dopasowanie z tej listy.",
-  "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own.":
-    "Gdy napisy pojawiają się za wcześnie lub za późno, Harbor analizuje mowę i automatycznie koryguje ich synchronizację.",
-  "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default.":
-    "Gdy napisy pojawiają się za wcześnie lub za późno, Harbor analizuje mowę i samodzielnie koryguje ich czas. Funkcja jest domyślnie wyłączona.",
+  "When a release ships multiple audio tracks, Loaf selects the first match from this list.":
+    "Jeśli wydanie zawiera wiele ścieżek dźwiękowych, Loaf wybiera pierwsze dopasowanie z tej listy.",
+  "When a subtitle runs early or late, Loaf measures the speech and corrects the timing on its own.":
+    "Gdy napisy pojawiają się za wcześnie lub za późno, Loaf analizuje mowę i automatycznie koryguje ich synchronizację.",
+  "When a subtitle runs early or late, Loaf measures the speech and corrects the timing on its own. Off by default.":
+    "Gdy napisy pojawiają się za wcześnie lub za późno, Loaf analizuje mowę i samodzielnie koryguje ich czas. Funkcja jest domyślnie wyłączona.",
   "When a title is in your local library": "Gdy tytuł znajduje się w lokalnej bibliotece",
   "When an episode ends, automatically start the next one. Off lets the episode finish and stop.":
     "Po zakończeniu odcinka automatycznie rozpoczyna odtwarzanie następnego. Po wyłączeniu odcinek dobiegnie końca, a odtwarzanie zostanie zatrzymane.",
-  "When auto-playing the next episode, keep the same release/source you were just watching instead of Harbor's top-ranked stream. Falls back to the best stream if that source isn't available.":
-    "Podczas automatycznego odtwarzania następnego odcinka zachowaj to samo wydanie lub źródło, z którego właśnie korzystano, zamiast najwyżej ocenionego strumienia Harbor. Jeśli to źródło jest niedostępne, użyty zostanie najlepszy strumień.",
+  "When auto-playing the next episode, keep the same release/source you were just watching instead of Loaf's top-ranked stream. Falls back to the best stream if that source isn't available.":
+    "Podczas automatycznego odtwarzania następnego odcinka zachowaj to samo wydanie lub źródło, z którego właśnie korzystano, zamiast najwyżej ocenionego strumienia Loaf. Jeśli to źródło jest niedostępne, użyty zostanie najlepszy strumień.",
   "When in fullscreen, Esc leaves fullscreen instead of closing the player. Press Esc again to close. Turn off to make Esc always close.":
     "W trybie pełnoekranowym klawisz Esc wyłącza ten tryb zamiast zamykać odtwarzacz. Naciśnij Esc ponownie, aby go zamknąć. Wyłącz tę opcję, aby Esc zawsze zamykał odtwarzacz.",
   "When off, a P2P transfer stops the moment you close or switch the stream, so nothing keeps downloading in the background. Turn on to let it keep going after you leave; manage or pause those from the Downloads tab.":
     "Gdy ta opcja jest wyłączona, transfer P2P zatrzymuje się natychmiast po zamknięciu lub zmianie strumienia, więc pobieranie nie trwa w tle. Włącz ją, aby pobieranie trwało po opuszczeniu strumienia. Możesz nim zarządzać lub je wstrzymać na karcie Pobrane.",
-  "When on, a connected controller moves focus around Harbor and drives the player. Turn it off to ignore all controllers.":
-    "Po włączeniu tej opcji podłączony kontroler przenosi fokus w Harbor i steruje odtwarzaczem. Wyłącz ją, aby ignorować wszystkie kontrolery.",
+  "When on, a connected controller moves focus around Loaf and drives the player. Turn it off to ignore all controllers.":
+    "Po włączeniu tej opcji podłączony kontroler przenosi fokus w Loaf i steruje odtwarzaczem. Wyłącz ją, aby ignorować wszystkie kontrolery.",
   "When people share a collection it shows up here. Build one you love and share it, that is how it starts.":
     "Gdy ktoś udostępni kolekcję, pojawi się ona tutaj. Stwórz kolekcję, którą pokochasz, i ją udostępnij. Tak to się zaczyna.",
-  "When playback starts, Harbor automatically finds and loads a subtitle in one of these languages, so you never have to search by hand. The first available match wins, so put your main language first.":
-    "Po rozpoczęciu odtwarzania Harbor automatycznie wyszukuje i wczytuje napisy w jednym z tych języków, więc nie trzeba szukać ich ręcznie. Wybierane jest pierwsze dostępne dopasowanie, dlatego główny język należy umieścić na początku.",
-  "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
-    "Po rozpoczęciu odtwarzania Harbor automatycznie znajdzie i wczyta napisy w jednym z tych języków. Zostanie użyte pierwsze dostępne dopasowanie, dlatego ustaw swój główny język na początku.",
-  "When playback starts, Harbor finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
-    "Po rozpoczęciu odtwarzania Harbor wyszukuje i wczytuje napisy w jednym z tych języków. Wybierane jest pierwsze dostępne dopasowanie, więc umieść swój główny język na początku.",
+  "When playback starts, Loaf automatically finds and loads a subtitle in one of these languages, so you never have to search by hand. The first available match wins, so put your main language first.":
+    "Po rozpoczęciu odtwarzania Loaf automatycznie wyszukuje i wczytuje napisy w jednym z tych języków, więc nie trzeba szukać ich ręcznie. Wybierane jest pierwsze dostępne dopasowanie, dlatego główny język należy umieścić na początku.",
+  "When playback starts, Loaf finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
+    "Po rozpoczęciu odtwarzania Loaf automatycznie znajdzie i wczyta napisy w jednym z tych języków. Zostanie użyte pierwsze dostępne dopasowanie, dlatego ustaw swój główny język na początku.",
+  "When playback starts, Loaf finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
+    "Po rozpoczęciu odtwarzania Loaf wyszukuje i wczytuje napisy w jednym z tych języków. Wybierane jest pierwsze dostępne dopasowanie, więc umieść swój główny język na początku.",
   "When the Up Next pill appears before an episode ends. Auto scales to the episode length, so short episodes stop prompting so early. Off hides it.":
     "Określa, kiedy przed końcem odcinka pojawia się etykieta Następny odcinek. Opcja Automatycznie dopasowuje czas do długości odcinka, dzięki czemu w krótkich odcinkach monit nie pojawia się zbyt wcześnie. Opcja Wył. go ukrywa.",
   "When the audio already matches your subtitle language, pick a forced track (foreign dialogue and signs only) instead of full subtitles. If the file has no forced track, subtitles stay off.":
@@ -111,10 +111,10 @@ const catalog15: Record<string, string> = {
   "When the latest episode ends": "Po zakończeniu najnowszego odcinka",
   "When the latest episode ends (Hide / Timer)":
     "Po zakończeniu najnowszego odcinka (Ukryj / Minutnik)",
-  "When you back out of a title, Harbor saves a frame so the Continue Watching card looks like the spot you left.":
-    "Gdy cofniesz się z ekranu tytułu, Harbor zapisuje klatkę, aby karta „Oglądaj dalej” pokazywała moment, w którym przerwano oglądanie.",
-  "When you back out of a title, Harbor saves a frame so the Continue Watching card looks like the spot you left. Tune how long they stick around, or wipe them all.":
-    "Po wyjściu z ekranu tytułu Harbor zapisuje klatkę, dzięki czemu karta „Oglądaj dalej” pokazuje moment przerwania. Ustaw czas ich przechowywania lub usuń wszystkie.",
+  "When you back out of a title, Loaf saves a frame so the Continue Watching card looks like the spot you left.":
+    "Gdy cofniesz się z ekranu tytułu, Loaf zapisuje klatkę, aby karta „Oglądaj dalej” pokazywała moment, w którym przerwano oglądanie.",
+  "When you back out of a title, Loaf saves a frame so the Continue Watching card looks like the spot you left. Tune how long they stick around, or wipe them all.":
+    "Po wyjściu z ekranu tytułu Loaf zapisuje klatkę, dzięki czemu karta „Oglądaj dalej” pokazuje moment przerwania. Ustaw czas ich przechowywania lub usuń wszystkie.",
   "When you exit fullscreen, return the window to exactly where it was. Turn off to center it on screen instead.":
     "Po wyjściu z trybu pełnoekranowego przywróć dokładnie poprzednie położenie okna. Wyłącz tę opcję, aby zamiast tego wyśrodkować je na ekranie.",
   "When you exit playback, keep the window fullscreen instead of dropping back to a window. Turn off to leave fullscreen automatically whenever the player closes.":
@@ -157,17 +157,17 @@ const catalog15: Record<string, string> = {
   "Which line sits where while both are on screen.":
     "Położenie obu linii, gdy są jednocześnie widoczne na ekranie.",
   "Which order": "Kolejność",
-  "Which subtitle Harbor lands on when more than one is available.":
-    "Którą ścieżkę napisów wybiera Harbor, gdy dostępna jest więcej niż jedna.",
+  "Which subtitle Loaf lands on when more than one is available.":
+    "Którą ścieżkę napisów wybiera Loaf, gdy dostępna jest więcej niż jedna.",
   "Which subtitle languages, in order?": "Które języki napisów i w jakiej kolejności?",
   "While auto-sync is on": "Gdy automatyczna synchronizacja jest włączona",
-  "While beta updates are on, Harbor offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one.":
-    "Gdy aktualizacje beta są włączone, Harbor ponownie zaproponuje najnowszą kompilację przy następnym sprawdzeniu. Wyłącz powyżej aktualizacje beta, aby pozostać przy wcześniejszej wersji.",
+  "While beta updates are on, Loaf offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one.":
+    "Gdy aktualizacje beta są włączone, Loaf ponownie zaproponuje najnowszą kompilację przy następnym sprawdzeniu. Wyłącz powyżej aktualizacje beta, aby pozostać przy wcześniejszej wersji.",
   "While the world's asleep": "Gdy świat śpi",
   "While you watch": "Podczas oglądania",
   White: "Biały",
-  "Who keeps the lights on, what Harbor is built on, and where to put money if you want to.":
-    "Kto utrzymuje Harbor, na czym jest zbudowany i gdzie warto przekazać pieniądze.",
+  "Who keeps the lights on, what Loaf is built on, and where to put money if you want to.":
+    "Kto utrzymuje Loaf, na czym jest zbudowany i gdzie warto przekazać pieniądze.",
   "Who pays for the servers, and where to put money if you want to.":
     "Kto opłaca serwery i gdzie przekazać pieniądze, jeśli chcesz to zrobić.",
   "Who watches on the TV. The roster already syncs from your account, so add people here on the computer and they appear on the TV.":
@@ -266,8 +266,8 @@ const catalog15: Record<string, string> = {
   "You are not a member yet. Accept to join and take part.":
     "Nie należysz jeszcze do tej grupy. Zaakceptuj zaproszenie, aby dołączyć i uczestniczyć.",
   "You are set up": "Wszystko jest skonfigurowane",
-  "You are solely responsible for what you connect and for complying with copyright and each site's terms. Harbor bundles and endorses no sites; it only runs the config you supply.":
-    "Ponosisz wyłączną odpowiedzialność za podłączane zasoby oraz przestrzeganie praw autorskich i warunków każdej witryny. Harbor nie zawiera ani nie promuje żadnych witryn, tylko uruchamia dostarczoną konfigurację.",
+  "You are solely responsible for what you connect and for complying with copyright and each site's terms. Loaf bundles and endorses no sites; it only runs the config you supply.":
+    "Ponosisz wyłączną odpowiedzialność za podłączane zasoby oraz przestrzeganie praw autorskich i warunków każdej witryny. Loaf nie zawiera ani nie promuje żadnych witryn, tylko uruchamia dostarczoną konfigurację.",
   "You can switch later in Settings under Library & metadata.":
     "Możesz go później zmienić w Ustawieniach, w sekcji Biblioteka i metadane.",
   "You earned a new badge": "Zdobyto nową odznakę",
@@ -300,9 +300,9 @@ const catalog15: Record<string, string> = {
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":
     "Niezależnie od wyboru pozostaniesz w pokoju. Oglądaj dalej z innymi albo wyjdź z odtwarzacza.",
   "You're in": "Zalogowano",
-  "You're leaving Harbor": "Opuszczasz Harbor",
-  "You're modding your own client. Custom JS has full access to your Harbor session. Only paste code you wrote or fully trust.":
-    "Modyfikujesz własnego klienta. Własny JS ma pełny dostęp do Twojej sesji Harbor. Wklejaj tylko kod napisany przez siebie lub taki, któremu w pełni ufasz.",
+  "You're leaving Loaf": "Opuszczasz Loaf",
+  "You're modding your own client. Custom JS has full access to your Loaf session. Only paste code you wrote or fully trust.":
+    "Modyfikujesz własnego klienta. Własny JS ma pełny dostęp do Twojej sesji Loaf. Wklejaj tylko kod napisany przez siebie lub taki, któremu w pełni ufasz.",
   "You're on the latest build. Earlier builds show up here as new versions ship.":
     "Korzystasz z najnowszej kompilacji. W miarę wydawania nowych wersji wcześniejsze kompilacje będą pojawiać się tutaj.",
   "You're on the latest version.": "Masz najnowszą wersję.",
@@ -318,10 +318,10 @@ const catalog15: Record<string, string> = {
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Twoje pozycje z sekcji „Oglądaj dalej”, lista do obejrzenia i dodatki na tym telewizorze.",
   "Your Discovery Queue": "Twoja kolejka odkryć",
-  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
-    "Twój kod HTML i CSS jest renderowany w izolowanej ramce, całkowicie oddzielonej od reszty Harbor. Twórz go jak małą, samodzielną stronę. Czcionka i tło strony mają osobne ustawienia powyżej, stosowane do całego profilu.",
-  "Your Harbor account": "Twoje konto Harbor",
-  "Your Harbor account is signed in on the TV.": "Konto Harbor jest zalogowane na telewizorze.",
+  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Loaf. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
+    "Twój kod HTML i CSS jest renderowany w izolowanej ramce, całkowicie oddzielonej od reszty Loaf. Twórz go jak małą, samodzielną stronę. Czcionka i tło strony mają osobne ustawienia powyżej, stosowane do całego profilu.",
+  "Your Loaf account": "Twoje konto Loaf",
+  "Your Loaf account is signed in on the TV.": "Konto Loaf jest zalogowane na telewizorze.",
   "Your IP or device is blocked. Some providers geo restrict or limit how many devices can connect at once.":
     "Twój adres IP lub urządzenie jest zablokowane. Niektórzy dostawcy stosują ograniczenia geograficzne lub ograniczają liczbę urządzeń, które mogą łączyć się jednocześnie.",
   "Your Letterboxd password": "Twoje hasło do Letterboxd",
@@ -330,8 +330,8 @@ const catalog15: Record<string, string> = {
   "Your MAL Lists": "Twoje listy MAL",
   "Your MAL: {name}": "Twój MAL: {name}",
   "Your MyAnimeList is empty": "Twoja lista MyAnimeList jest pusta",
-  "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
-    "Urządzenie Roku blokuje żądania sterowania z aplikacji w Twojej sieci, dlatego Harbor nie może się z nim połączyć. To ustawienie trzeba zmienić na Roku tylko raz.",
+  "Your Roku is set to block control requests from apps on your network, so Loaf can't reach it. This is a one-time setting on the Roku.":
+    "Urządzenie Roku blokuje żądania sterowania z aplikacji w Twojej sieci, dlatego Loaf nie może się z nim połączyć. To ustawienie trzeba zmienić na Roku tylko raz.",
   "Your Simkl plan-to-watch list has no episodes airing this month. Switch to All upcoming to browse everything.":
     "Na Twojej liście Simkl „Do obejrzenia” nie ma odcinków emitowanych w tym miesiącu. Przełącz na „Wszystkie nadchodzące”, aby przejrzeć wszystkie.",
   "Your Streaming": "Twoje serwisy streamingowe",
@@ -360,7 +360,7 @@ const catalog15: Record<string, string> = {
     "Dodatki odpowiedziały na zapytanie „{q}”, ale żadnego wyniku nie można tutaj otworzyć.",
   "Your avatar, banner, and how the whole profile is styled.":
     "Twój awatar, baner i wygląd całego profilu.",
-  "Your avatar and name across Harbor.": "Twój awatar i nazwa w całym Harbor.",
+  "Your avatar and name across Loaf.": "Twój awatar i nazwa w całym Loaf.",
   "Your browser's storage is full. Remove custom icons or delete profiles to free up space, then try again.":
     "Pamięć przeglądarki jest pełna. Usuń niestandardowe ikony lub profile, aby zwolnić miejsce, a następnie spróbuj ponownie.",
   "Your canvas runs in a sandbox with no scripts, so use HTML and CSS for layout and art.":
@@ -380,14 +380,14 @@ const catalog15: Record<string, string> = {
     "Twoja twarz w pokojach wspólnego oglądania, sesjach i na czacie. Jest nakładana na konto Stremio.",
   "Your favorites": "Twoje ulubione",
   "Your folders": "Twoje foldery",
-  "Your handle across Harbor, and your verified status.":
-    "Twój identyfikator w Harbor i status weryfikacji.",
+  "Your handle across Loaf, and your verified status.":
+    "Twój identyfikator w Loaf i status weryfikacji.",
   "Your library": "Twoja biblioteka",
   "Your library and watch progress sync here.":
     "Tutaj synchronizowane są Twoja biblioteka i postęp oglądania.",
   "Your library is aboard.": "Twoja biblioteka jest już na pokładzie.",
-  "Your library lives on Harbor. Connect to your computer and it shows up here.":
-    "Twoja biblioteka znajduje się w Harbor. Połącz się z komputerem, aby wyświetlić ją tutaj.",
+  "Your library lives on Loaf. Connect to your computer and it shows up here.":
+    "Twoja biblioteka znajduje się w Loaf. Połącz się z komputerem, aby wyświetlić ją tutaj.",
   "Your links": "Twoje linki",
   "Your name": "Twoja nazwa",
   "Your name and the details shown at the top of your profile.":
@@ -478,7 +478,7 @@ const catalog15: Record<string, string> = {
   blocked: "zablokowane",
   "bot token": "token bota",
   "box above.": "powyżej.",
-  "by Harbor contributors": "przez współtwórców Harbor",
+  "by Loaf contributors": "przez współtwórców Loaf",
   "by {name}": "autor: {name}",
   "cam rips": "nagrania kinowe",
   categories: "kategorie",
@@ -505,8 +505,8 @@ const catalog15: Record<string, string> = {
   downloads: "pobrane",
   "e.g. 1.35": "np. 1,35",
   "e.g. 20": "np. 20",
-  "eBook extensions use Harbor’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
-    "Rozszerzenia e-booków korzystają z izolowanego procesu roboczego Harbor, mostu HTTP i parsera HTML, czyli tej samej piaskownicy co rozszerzenia mangi. Dodawaj tylko zaufane repozytoria.",
+  "eBook extensions use Loaf’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
+    "Rozszerzenia e-booków korzystają z izolowanego procesu roboczego Loaf, mostu HTTP i parsera HTML, czyli tej samej piaskownicy co rozszerzenia mangi. Dodawaj tylko zaufane repozytoria.",
   edited: "edytowano",
   end: "koniec",
   episodes: "odcinki",
@@ -523,7 +523,7 @@ const catalog15: Record<string, string> = {
     "aby uzyskać wyższe limity żądań. Pozostaw puste, aby korzystać z bezpłatnego poziomu anonimowego.",
   "for {count} more episodes": "jeszcze przez {count} odcinków",
   "found by": "znalezione przez",
-  "from the Harbor repo into a new directory as": "z repozytorium Harbor do nowego katalogu jako",
+  "from the Loaf repo into a new directory as": "z repozytorium Loaf do nowego katalogu jako",
   "from {source}": "z {source}",
   "grid view": "widok siatki",
   guest: "gość",
@@ -543,14 +543,14 @@ const catalog15: Record<string, string> = {
     "jeśli strona serii pokazuje tylko kilka najnowszych rozdziałów, a pełna lista znajduje się pod innym adresem URL, zmienia adres URL serii na ten adres.",
   "igv (gist)": "igv (gist)",
   "in 24h": "w ciągu 24 godz.",
-  "in Harbor settings.": "w ustawieniach Harbor.",
+  "in Loaf settings.": "w ustawieniach Loaf.",
   "in {d} days": "za {d} dni",
   "in {n}wks": "za {n} tyg.",
   "in {time}": "za {time}",
   into: "na",
   "is a page number. Add": "jest numerem strony. Dodaj",
-  "is how many items to skip, starting at 0. Harbor auto-detects the site's page size and walks it for you, so you never set a page size. Use this when the URL counts items.":
-    "określa liczbę elementów do pominięcia, zaczynając od 0. Harbor automatycznie wykrywa rozmiar strony witryny i przechodzi przez nią, więc nie trzeba ustawiać rozmiaru strony. Użyj tej opcji, gdy adres URL zlicza elementy.",
+  "is how many items to skip, starting at 0. Loaf auto-detects the site's page size and walks it for you, so you never set a page size. Use this when the URL counts items.":
+    "określa liczbę elementów do pominięcia, zaczynając od 0. Loaf automatycznie wykrywa rozmiar strony witryny i przechodzi przez nią, więc nie trzeba ustawiać rozmiaru strony. Użyj tej opcji, gdy adres URL zlicza elementy.",
   "is now using your new configuration.": "korzysta teraz z nowej konfiguracji.",
   "is ready. Open Discover or hit Play on a title to use it.":
     "jest gotowy. Aby go użyć, otwórz sekcję Odkrywaj lub wybierz Odtwórz przy danym tytule.",
@@ -566,8 +566,8 @@ const catalog15: Record<string, string> = {
   "lead or co-lead of {n} acclaimed titles": "główna lub równorzędna rola w {n} uznanych tytułach",
   left: "do lewej",
   "letterboxd.com/username/list/slug": "letterboxd.com/username/list/slug",
-  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Harbor.":
-    "Nie udało się wczytać libmpv, dlatego odtwarzanie przełączyło się na HTML5, a formaty takie jak MKV mogą nie działać. W systemie Linux zainstaluj pakiet libmpv swojej dystrybucji, a następnie uruchom ponownie Harbor.",
+  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Loaf.":
+    "Nie udało się wczytać libmpv, dlatego odtwarzanie przełączyło się na HTML5, a formaty takie jak MKV mogą nie działać. W systemie Linux zainstaluj pakiet libmpv swojej dystrybucji, a następnie uruchom ponownie Loaf.",
   like: "np.",
   "limit reached": "osiągnięto limit",
   lineups: "składy",

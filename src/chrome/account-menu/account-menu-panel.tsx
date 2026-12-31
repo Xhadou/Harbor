@@ -367,7 +367,7 @@ export function AccountMenuPanel({
               <div className={RULE} />
               <button onClick={signOutHarbor} className={ITEM} {...row()}>
                 <LogOut size={16} strokeWidth={2} className={ICON} />
-                {t("Sign out of Harbor")}
+                {t("Sign out of Loaf")}
               </button>
             </>
           ) : !isNuvio ? (
@@ -375,7 +375,7 @@ export function AccountMenuPanel({
               <div className={RULE} />
               <button onClick={openHarborAuth} className={ACTION} {...row()}>
                 <LogIn size={16} strokeWidth={2} />
-                {t("Sign in to Harbor")}
+                {t("Sign in to Loaf")}
               </button>
             </>
           ) : null}

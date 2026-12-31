@@ -89,7 +89,7 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     scope: "Global",
     group: "Navigation",
     label: "Open settings",
-    description: "Open Harbor's settings outside playback.",
+    description: "Open Loaf's settings outside playback.",
     defaultBinding: "ctrl+s",
   },
   {
@@ -97,7 +97,7 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     scope: "Global",
     group: "Interface",
     label: "Increase interface scale",
-    description: "Make Harbor's interface larger.",
+    description: "Make Loaf's interface larger.",
     defaultBinding: "ctrl+=",
   },
   {
@@ -105,7 +105,7 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     scope: "Global",
     group: "Interface",
     label: "Decrease interface scale",
-    description: "Make Harbor's interface smaller.",
+    description: "Make Loaf's interface smaller.",
     defaultBinding: "ctrl+-",
   },
   {
@@ -113,7 +113,7 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     scope: "Global",
     group: "Interface",
     label: "Reset interface scale",
-    description: "Restore Harbor's interface scale to 100%.",
+    description: "Restore Loaf's interface scale to 100%.",
     defaultBinding: "ctrl+0",
   },
 
@@ -218,7 +218,7 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     scope: "Player",
     group: "Playback",
     label: "Screenshot",
-    description: "Save the current frame (video only, no subtitles) as a PNG to Pictures/Harbor.",
+    description: "Save the current frame (video only, no subtitles) as a PNG to Pictures/Loaf.",
     defaultBinding: "p",
   },
   {
@@ -227,7 +227,7 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     group: "Playback",
     label: "Record GIF",
     description:
-      "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Harbor.",
+      "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Loaf.",
     defaultBinding: "o",
   },
   {
@@ -236,7 +236,7 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     group: "Playback",
     label: "Save video clip",
     description:
-      "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.",
+      "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Loaf.",
     defaultBinding: "c",
   },
   {
@@ -572,7 +572,7 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     group: "Recovery",
     label: "Restart streaming server",
     description:
-      "Restart Harbor's own streaming server, then reload the stream once it is back. Desktop only.",
+      "Restart Loaf's own streaming server, then reload the stream once it is back. Desktop only.",
     defaultBinding: "ctrl+alt+s",
   },
 ];

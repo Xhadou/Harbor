@@ -19,7 +19,7 @@ export function mb(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(0)} MB`;
 }
 
-/** The card's face. `done` is the one shown after Harbor has reopened on the new version. */
+/** The card's face. `done` is the one shown after Loaf has reopened on the new version. */
 export function UpdateCard({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] }) {
   const t = useT();
   const status = done ? "done" : u.status;
@@ -100,7 +100,7 @@ function Body({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] })
             ? t("update.downloading")
             : status === "error"
               ? u.installFailed
-                ? t("Finish updating Harbor")
+                ? t("Finish updating Loaf")
                 : t("update.failed")
               : t("update.available");
   return (

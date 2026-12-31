@@ -274,8 +274,8 @@ const player: Record<string, string> = {
     "Bản của bạn chạy {guest}, bản của chủ phòng chạy {host}. Đồng bộ có thể bị lệch.",
   "Zoom {pct}%": "Thu phóng {pct}%",
   "click to cancel": "nhấp để hủy",
-  "mpv is required for recording. Install mpv and restart Harbor.":
-    "Cần mpv để ghi hình. Hãy cài đặt mpv rồi khởi động lại Harbor.",
+  "mpv is required for recording. Install mpv and restart Loaf.":
+    "Cần mpv để ghi hình. Hãy cài đặt mpv rồi khởi động lại Loaf.",
   "to close": "để đóng",
   "unsaved changes": "thay đổi chưa lưu",
   "{start} to {end} · {dur}": "{start} đến {end} · {dur}",
@@ -345,8 +345,8 @@ const player: Record<string, string> = {
   "Reloading the stream…": "Đang tải lại luồng phát…",
   "Couldn't reload the stream. Try picking another source.":
     "Không thể tải lại luồng phát. Hãy thử chọn nguồn khác.",
-  "Harbor's streaming server only runs in the desktop app.":
-    "Máy chủ phát trực tuyến của Harbor chỉ chạy trong ứng dụng máy tính.",
+  "Loaf's streaming server only runs in the desktop app.":
+    "Máy chủ phát trực tuyến của Loaf chỉ chạy trong ứng dụng máy tính.",
   "Restarting the streaming server…": "Đang khởi động lại máy chủ phát trực tuyến…",
   "Couldn't restart the streaming server.": "Không thể khởi động lại máy chủ phát trực tuyến.",
   "The streaming server didn't come back up.": "Máy chủ phát trực tuyến không hoạt động trở lại.",

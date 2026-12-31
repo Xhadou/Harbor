@@ -36,13 +36,13 @@ function pickSentence(t: Translate, stream: ScoredStream, filtered: boolean): st
   if (title.kind === "group") {
     const vars = { name: bidiIsolate(title.text), resolution, size };
     return filtered
-      ? t("With these filters, Harbor's pick is {name} in {resolution}, {size}.", vars)
-      : t("Harbor's pick is {name} in {resolution}, {size}.", vars);
+      ? t("With these filters, Loaf's pick is {name} in {resolution}, {size}.", vars)
+      : t("Loaf's pick is {name} in {resolution}, {size}.", vars);
   }
   const vars = { addon: bidiIsolate(stream.addonName || t("Source")), resolution, size };
   return filtered
-    ? t("With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.", vars)
-    : t("Harbor's pick comes from {addon}, in {resolution}, {size}.", vars);
+    ? t("With these filters, Loaf's pick comes from {addon}, in {resolution}, {size}.", vars)
+    : t("Loaf's pick comes from {addon}, in {resolution}, {size}.", vars);
 }
 
 function reasonSentence(t: Translate, reason: ModernReason): string {

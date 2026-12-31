@@ -88,7 +88,7 @@ object Ratings {
 
     /**
      * The backup for IMDb's score, for an anime page OMDb gave none for. This is the TV's one
-     * read of Harbor's IMDb service.
+     * read of Loaf's IMDb service.
      */
     suspend fun backupImdb(tt: String): String? {
         val got = json("$HARBOR_SERVICE/api/imdb/title/$tt")["rating"]?.jsonPrimitive?.doubleOrNull

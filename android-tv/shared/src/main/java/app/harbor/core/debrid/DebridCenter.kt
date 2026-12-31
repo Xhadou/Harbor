@@ -119,7 +119,7 @@ class DebridCenter(
  */
 class ServiceTrouble(private val center: DebridCenter) {
     sealed interface Step {
-        /** Harbor chose the source, so it chooses another. */
+        /** Loaf chose the source, so it chooses another. */
         data object TryAnother : Step
         data class AskAgain(val afterMs: Long) : Step
         data class Say(val words: String, val down: Boolean) : Step

@@ -194,7 +194,7 @@ export function useBpDetailActions(params: {
           if (
             !result ||
             !result.outcomes.some(
-              (outcome) => outcome.provider === "Harbor" && outcome.status === "updated",
+              (outcome) => outcome.provider === "Loaf" && outcome.status === "updated",
             )
           )
             setWatchedOverride(null);

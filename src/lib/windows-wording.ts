@@ -15,8 +15,8 @@ export const WINDOWS_WORDING: Readonly<Record<string, string>> = {
     "Covers everything. The taskbar is hidden.",
   "Nothing on this Mac is syncing. Sign in again and it carries on.":
     "Nothing on this PC is syncing. Sign in again and it carries on.",
-  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
-    "Harbor now needs an account. Your profiles and settings on this PC move into it.",
+  "Loaf now needs an account. Your profiles and settings on this Mac move into it.":
+    "Loaf now needs an account. Your profiles and settings on this PC move into it.",
   "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
     "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this PC, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.",
   "The terms the Mac app is distributed under, as it includes mpv, FFmpeg and other GPL software.":

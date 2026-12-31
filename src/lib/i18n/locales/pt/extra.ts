@@ -3,8 +3,8 @@ const extra: Record<string, string> = {
   "{count} community ratings on stremio-addons.net":
     "{count} avaliações da comunidade no stremio-addons.net",
   "{count} selected": "{count} selecionados",
-  "{count} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "{count} solicitação de rastreador bloqueada nesta sessão. O próprio Harbor não envia nenhuma telemetria.",
+  "{count} tracker request blocked this session. Loaf itself sends zero telemetry.":
+    "{count} solicitação de rastreador bloqueada nesta sessão. O próprio Loaf não envia nenhuma telemetria.",
   "{d}d ago": "há {d}d",
   "{h}h ago": "há {h}h",
   "{langs} only": "apenas {langs}",
@@ -53,10 +53,10 @@ const extra: Record<string, string> = {
   "24/7": "24/7",
   "4 digits": "4 dígitos",
   "5s": "5s",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
-    "Uma aba do navegador abriu no AniList. Aprove o Harbor lá, depois copie o endereço no topo dessa aba (ou o token, se for mostrado) e cole abaixo.",
-  "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
-    "Uma aba do navegador foi aberta no MyAnimeList. Aprove o Harbor lá, depois copie o código ou a URL da página e cole abaixo.",
+  "A browser tab opened on AniList. Approve Loaf there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "Uma aba do navegador abriu no AniList. Aprove o Loaf lá, depois copie o endereço no topo dessa aba (ou o token, se for mostrado) e cole abaixo.",
+  "A browser tab opened on MyAnimeList. Approve Loaf there, then copy the code or the page URL and paste it below.":
+    "Uma aba do navegador foi aberta no MyAnimeList. Aprove o Loaf lá, depois copie o código ou a URL da página e cole abaixo.",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
     "Um espaço seguro e simples: títulos para crianças, arte grande, reprodução com um toque e limite de tempo de tela.",
   "A-Z": "A-Z",
@@ -66,10 +66,10 @@ const extra: Record<string, string> = {
   "Access denied": "Acesso negado",
   "Ad {n}": "Anúncio {n}",
   Add: "Adicionar",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
-    "Adicionar {n} títulos da sua watchlist do Harbor ao Trakt? O Trakt ignora os que já tiver.",
-  "Add {n} titles from your Trakt watchlist to Harbor?":
-    "Adicionar {n} títulos da sua watchlist do Trakt ao Harbor?",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.":
+    "Adicionar {n} títulos da sua watchlist do Loaf ao Trakt? O Trakt ignora os que já tiver.",
+  "Add {n} titles from your Trakt watchlist to Loaf?":
+    "Adicionar {n} títulos da sua watchlist do Trakt ao Loaf?",
   "Add {title} to MyAnimeList": "Adicionar {title} ao MyAnimeList",
   "Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.":
     "Adicione um perfil para outra pessoa e cada um mantém seu próprio Continuar Assistindo, histórico e progresso.",
@@ -82,7 +82,7 @@ const extra: Record<string, string> = {
   "Add to MAL": "Adicionar ao MAL",
   "Add to watchlist": "Adicionar à watchlist",
   added: "adicionado",
-  "Added {n} to your Harbor watchlist": "Adicionado {n} à sua watchlist do Harbor",
+  "Added {n} to your Loaf watchlist": "Adicionado {n} à sua watchlist do Loaf",
   "Added to stremio-addons.net in the last 14 days":
     "Adicionado ao stremio-addons.net nos últimos 14 dias",
   "Adds a Seasons/Arcs switch on shows that have a story-arc grouping (like One Piece), so you can browse by saga instead of scrolling seasons. Needs a TMDB key. Off by default.":
@@ -130,10 +130,10 @@ const extra: Record<string, string> = {
   "Ask a grown-up to switch profiles.": "Peça a um adulto para trocar de perfil.",
   "Ask before leaving": "Perguntar antes de sair",
   "at {time}": "às {time}",
-  "Authorize Harbor on AniList": "Autorizar o Harbor no AniList",
-  "Authorize Harbor on MyAnimeList": "Autorizar o Harbor no MyAnimeList",
-  "Authorize Harbor on Simkl": "Autorizar o Harbor no Simkl",
-  "Authorize Harbor on Trakt": "Autorizar o Harbor no Trakt",
+  "Authorize Loaf on AniList": "Autorizar o Loaf no AniList",
+  "Authorize Loaf on MyAnimeList": "Autorizar o Loaf no MyAnimeList",
+  "Authorize Loaf on Simkl": "Autorizar o Loaf no Simkl",
+  "Authorize Loaf on Trakt": "Autorizar o Loaf no Trakt",
   "Authorized {when}": "Autorizado {when}",
   "Auto is best for most people. mpv handles the trickiest 4K, HDR, and audio formats.":
     "Automático é o ideal para a maioria das pessoas. O mpv lida bem com os formatos mais complicados de 4K, HDR e áudio.",
@@ -182,8 +182,8 @@ const extra: Record<string, string> = {
   "Cache location": "Local do cache",
   Calendar: "Calendário",
   Canceled: "Cancelado",
-  "Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.":
-    "Limite quanto disco o cache pode usar. Quando ultrapassar, o Harbor apaga primeiro os arquivos mais antigos. Aplicado na inicialização e quando os streams são encerrados.",
+  "Cap how much disk the cache can use. When it goes over, Loaf deletes the oldest files first. Enforced on launch and as streams close.":
+    "Limite quanto disco o cache pode usar. Quando ultrapassar, o Loaf apaga primeiro os arquivos mais antigos. Aplicado na inicialização e quando os streams são encerrados.",
   Catalog: "Catálogo",
   categories: "categorias",
   category: "categoria",
@@ -320,8 +320,8 @@ const extra: Record<string, string> = {
   "Episode details": "Detalhes do episódio",
   "Episode ordering": "Ordenação de episódios",
   "Esc exits fullscreen first": "Esc sai da tela cheia primeiro",
-  "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
-    "Cada pessoa que usa este Harbor tem seu próprio histórico de exibição, avatar, cor e PIN opcional. Troque quando quiser.",
+  "Everyone who uses this Loaf gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
+    "Cada pessoa que usa este Loaf tem seu próprio histórico de exibição, avatar, cor e PIN opcional. Troque quando quiser.",
   Experimental: "Experimental",
   Expiring: "Expirando",
   Explore: "Explorar",
@@ -373,10 +373,10 @@ const extra: Record<string, string> = {
   "Group episodes by story arc": "Agrupar episódios por arco narrativo",
   Grouped: "Agrupado",
   "Grown-ups only": "Somente para adultos",
-  "Harbor keeps your MyAnimeList watch progress in sync.":
-    "O Harbor mantém seu progresso de visualização do MyAnimeList sincronizado.",
-  "Harbor ranking puts the best-scoring sources first. Addon order follows your addon priority (organize it in Addons, Installed tab, Reorder) and keeps each addon's results in the order it returned them, like the Stremio and Vidi apps.":
-    "A classificação do Harbor coloca as fontes com melhor pontuação primeiro. A ordem dos addons segue sua prioridade de addons (organize em Addons, aba Instalados, Reordenar) e mantém os resultados de cada addon na ordem em que foram retornados, como nos apps Stremio e Vidi.",
+  "Loaf keeps your MyAnimeList watch progress in sync.":
+    "O Loaf mantém seu progresso de visualização do MyAnimeList sincronizado.",
+  "Loaf ranking puts the best-scoring sources first. Addon order follows your addon priority (organize it in Addons, Installed tab, Reorder) and keeps each addon's results in the order it returned them, like the Stremio and Vidi apps.":
+    "A classificação do Loaf coloca as fontes com melhor pontuação primeiro. A ordem dos addons segue sua prioridade de addons (organize em Addons, aba Instalados, Reordenar) e mantém os resultados de cada addon na ordem em que foram retornados, como nos apps Stremio e Vidi.",
   HDR: "HDR",
   "HDR to SDR: Off": "HDR para SDR: Desativado",
   "HDR to SDR: On": "HDR para SDR: Ativado",
@@ -390,8 +390,8 @@ const extra: Record<string, string> = {
   "Hides the button on its own after a few seconds so a wrong one doesn't sit there the whole episode.":
     "Oculta o botão automaticamente após alguns segundos para que um botão errado não fique ali o episódio inteiro.",
   "High-quality episode images": "Imagens de episódio em alta qualidade",
-  "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly.":
-    "Segure Ctrl ou Cmd e role para redimensionar a interface do Harbor suavemente.",
+  "Hold Ctrl or Cmd and scroll to resize Loaf's interface smoothly.":
+    "Segure Ctrl ou Cmd e role para redimensionar a interface do Loaf suavemente.",
   "Home hero shadow": "Sombra do destaque da Início",
   "Home languages": "Idiomas da Início",
   "Home Rail Settings": "Configurações das Faixas da Início",
@@ -547,8 +547,8 @@ const extra: Record<string, string> = {
   "OpenRouter API key (sk-or-...)": "Chave de API do OpenRouter (sk-or-...)",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple accounts.":
     "Abre o Stremio no seu navegador. Funciona com contas de e-mail, Facebook e Apple.",
-  "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Harbor writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
-    "Opções para a aba Biblioteca → Local: pastas que você escaneia do seu próprio disco. Ao exportar metadados, o Harbor grava um .nfo estilo Kodi e baixa artes ao lado de cada arquivo nos tamanhos abaixo.",
+  "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Loaf writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
+    "Opções para a aba Biblioteca → Local: pastas que você escaneia do seu próprio disco. Ao exportar metadados, o Loaf grava um .nfo estilo Kodi e baixa artes ao lado de cada arquivo nos tamanhos abaixo.",
   "or use email": "ou use e-mail",
   "out of 5": "de 5",
   "Output device": "Dispositivo de saída",
@@ -564,19 +564,19 @@ const extra: Record<string, string> = {
   peers: "peers",
   "Peers, speed and progress while a torrent streams. Sits clear of the exit button, top left.":
     "Peers, velocidade e progresso enquanto um torrent transmite. Fica afastado do botão de saída, no canto superior esquerdo.",
-  "Pick a display and body pairing, or upload your own font to use across Harbor.":
-    "Escolha uma combinação de fonte de título e corpo de texto, ou envie sua própria fonte para usar em todo o Harbor.",
+  "Pick a display and body pairing, or upload your own font to use across Loaf.":
+    "Escolha uma combinação de fonte de título e corpo de texto, ou envie sua própria fonte para usar em todo o Loaf.",
   "Pick a look. Every color and surface updates instantly.":
     "Escolha uma aparência. Todas as cores e superfícies são atualizadas na hora.",
-  "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
-    "Escolha uma fonte uma vez e o Harbor continua reproduzindo o restante da temporada a partir do mesmo lançamento, sem precisar escolher de novo. Funciona melhor com um pacote de temporada via debrid. Ignorado para animes.",
+  "Pick a source once and Loaf keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
+    "Escolha uma fonte uma vez e o Loaf continua reproduzindo o restante da temporada a partir do mesmo lançamento, sem precisar escolher de novo. Funciona melhor com um pacote de temporada via debrid. Ignorado para animes.",
   "Pick a video": "Escolha um vídeo",
   "Pick a World": "Escolha um Mundo",
   "Pick an avatar": "Escolha um avatar",
   "Pick OLED for perfect-black panels to unlock shadow detail in tonemapped HDR.":
     "Escolha OLED para painéis com preto perfeito e revelar detalhes de sombra no HDR com tonemapping.",
-  "Pick which audio and subtitle languages Harbor reaches for first.":
-    "Escolha quais idiomas de áudio e legenda o Harbor prioriza primeiro.",
+  "Pick which audio and subtitle languages Loaf reaches for first.":
+    "Escolha quais idiomas de áudio e legenda o Loaf prioriza primeiro.",
   "Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet.":
     "Escolha qual nota os cards de anime mostram. O IMDb recorre ao MAL quando um título ainda não tem avaliação no IMDb.",
   "Pick your source": "Escolha sua fonte",
@@ -718,8 +718,8 @@ const extra: Record<string, string> = {
   "Service-specific browsing needs a TMDB key. Pick All / Movies / Shows to browse via Cinemeta.":
     "A navegação específica do serviço precisa de uma chave TMDB. Escolha Tudo / Filmes / Séries para navegar via Cinemeta.",
   "Set to where the video is right now": "Definir para onde o vídeo está agora",
-  "Set your MyAnimeList profile picture as your Harbor avatar.":
-    "Use a foto de perfil do seu MyAnimeList como seu avatar do Harbor.",
+  "Set your MyAnimeList profile picture as your Loaf avatar.":
+    "Use a foto de perfil do seu MyAnimeList como seu avatar do Loaf.",
   Shadow: "Sombra",
   Show: "Mostrar",
   "Show {n} more reviews": "Mostrar mais {n} avaliações",
@@ -729,8 +729,8 @@ const extra: Record<string, string> = {
     "Mostra uma sobreposição rápida de volume quando você muda o volume com os controles do player ocultos, para que mudanças pelo teclado e pela roda do mouse fiquem sempre visíveis.",
   "Show a Skip button when a known injected ad plays, and a small report button on new releases so you can mark ads for review.":
     "Mostra um botão Pular quando um anúncio injetado conhecido é reproduzido, e um pequeno botão de denúncia em lançamentos novos para você marcar anúncios para revisão.",
-  "Show a Skip Intro / Skip Credits button when Harbor detects one. Turn this off to never show it. You can also tap the X on the button to dismiss a wrong one for the rest of the episode.":
-    "Mostra um botão Pular Abertura / Pular Créditos quando o Harbor detecta um. Desative para nunca mostrar. Você também pode tocar no X do botão para dispensar um errado pelo resto do episódio.",
+  "Show a Skip Intro / Skip Credits button when Loaf detects one. Turn this off to never show it. You can also tap the X on the button to dismiss a wrong one for the rest of the episode.":
+    "Mostra um botão Pular Abertura / Pular Créditos quando o Loaf detecta um. Desative para nunca mostrar. Você também pode tocar no X do botão para dispensar um errado pelo resto do episódio.",
   "Show an “on disk” badge on cards": "Mostrar um selo de “no disco” nos cartões",
   "Show audience score on cards": "Mostrar nota do público nos cartões",
   "Show comments on detail pages": "Mostrar comentários nas páginas de detalhes",
@@ -762,8 +762,8 @@ const extra: Record<string, string> = {
   "Show release name": "Mostrar nome do release",
   "Show Trakt score on cards": "Mostrar nota do Trakt nos cards",
   "Show Up Next on Simkl rail": "Mostrar carrossel A Seguir do Simkl",
-  "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
-    "Mostra a barra de título nativa do seu sistema operacional, com os botões de minimizar, maximizar e fechar. Eles ficam acessíveis em qualquer lugar, inclusive durante a reprodução de um vídeo. Desative para usar os botões de janela integrados do Harbor.",
+  "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Loaf's built-in window buttons.":
+    "Mostra a barra de título nativa do seu sistema operacional, com os botões de minimizar, maximizar e fechar. Eles ficam acessíveis em qualquer lugar, inclusive durante a reprodução de um vídeo. Desative para usar os botões de janela integrados do Loaf.",
   Shows: "Séries",
   "Shows each episode's rating. Add your free OMDb API key for real IMDb scores; without it, ratings fall back to TMDB.":
     "Mostra a nota de cada episódio. Adicione sua chave de API gratuita do OMDb para notas reais do IMDb; sem ela, as notas usam o TMDB.",
@@ -777,8 +777,8 @@ const extra: Record<string, string> = {
   "Skip injected ad?": "Pular anúncio inserido?",
   "Skip injected ads automatically": "Pular anúncios inseridos automaticamente",
   "Skip intros & credits": "Pular introduções e créditos",
-  "Skip the 'stream over peer-to-peer?' prompt and start uncached torrents immediately. Harbor remembers your choice after the first confirmation anyway.":
-    'Pular o aviso "transmitir via peer-to-peer?" e iniciar torrents não armazenados em cache imediatamente. De qualquer forma, o Harbor lembra sua escolha após a primeira confirmação.',
+  "Skip the 'stream over peer-to-peer?' prompt and start uncached torrents immediately. Loaf remembers your choice after the first confirmation anyway.":
+    'Pular o aviso "transmitir via peer-to-peer?" e iniciar torrents não armazenados em cache imediatamente. De qualquer forma, o Loaf lembra sua escolha após a primeira confirmação.',
   "Skip Who's watching and always start as this profile. PIN-locked profiles can't be a default.":
     'Pular "Quem está assistindo" e sempre iniciar com este perfil. Perfis bloqueados por PIN não podem ser padrão.',
   "skipped {n} anime": "{n} anime ignorado",
@@ -808,8 +808,8 @@ const extra: Record<string, string> = {
   "Stream cache": "Cache de stream",
   "Stream descriptions": "Descrições de stream",
   "Stream quality in player": "Qualidade do stream no player",
-  "Stream torrents straight from Harbor's built-in engine when you have no debrid set up, or a torrent isn't cached. This connects to peers over your own connection. Turn off to only ever play debrid and direct links.":
-    "Transmita torrents diretamente pelo mecanismo integrado do Harbor quando você não tiver debrid configurado, ou quando um torrent não estiver em cache. Isso conecta a peers pela sua própria conexão. Desative para reproduzir apenas debrid e links diretos.",
+  "Stream torrents straight from Loaf's built-in engine when you have no debrid set up, or a torrent isn't cached. This connects to peers over your own connection. Turn off to only ever play debrid and direct links.":
+    "Transmita torrents diretamente pelo mecanismo integrado do Loaf quando você não tiver debrid configurado, ou quando um torrent não estiver em cache. Isso conecta a peers pela sua própria conexão. Desative para reproduzir apenas debrid e links diretos.",
   "Streaming quality": "Qualidade de streaming",
   Streams: "Streams",
   Studio: "Estúdio",
@@ -867,8 +867,8 @@ const extra: Record<string, string> = {
   "Top 10 Series on {name}": "Top 10 Séries na {name}",
   "Top left": "Superior esquerdo",
   "Top right": "Superior direito",
-  "Track everything you watch, see your watchlist, and get personalized recommendations on Harbor's home page. Free at trakt.tv.":
-    "Acompanhe tudo o que você assiste, veja sua watchlist e receba recomendações personalizadas na home do Harbor. Gratuito em trakt.tv.",
+  "Track everything you watch, see your watchlist, and get personalized recommendations on Loaf's home page. Free at trakt.tv.":
+    "Acompanhe tudo o que você assiste, veja sua watchlist e receba recomendações personalizadas na home do Loaf. Gratuito em trakt.tv.",
   "Track people": "Acompanhar pessoas",
   Trakt: "Trakt",
   "Trakt account limit reached. Upgrade to Trakt VIP or trim your watchlist.":
@@ -938,8 +938,8 @@ const extra: Record<string, string> = {
   "When a movie or episode starts, briefly show its IMDb parental guide (violence, profanity, substances, frightening scenes and more) with severity. Fades on its own.":
     "Quando um filme ou episódio começa, exibir brevemente seu guia parental do IMDb (violência, palavrões, substâncias, cenas assustadoras e mais) com o nível de gravidade. Desaparece sozinho.",
   "When a title is in your local library": "Quando um título está na sua biblioteca local",
-  "When auto-playing the next episode, keep the same release/source you were just watching instead of Harbor's top-ranked stream. Falls back to the best stream if that source isn't available.":
-    "Ao reproduzir automaticamente o próximo episódio, manter o mesmo release/fonte que você estava assistindo em vez do stream mais bem classificado pelo Harbor. Recorre ao melhor stream se essa fonte não estiver disponível.",
+  "When auto-playing the next episode, keep the same release/source you were just watching instead of Loaf's top-ranked stream. Falls back to the best stream if that source isn't available.":
+    "Ao reproduzir automaticamente o próximo episódio, manter o mesmo release/fonte que você estava assistindo em vez do stream mais bem classificado pelo Loaf. Recorre ao melhor stream se essa fonte não estiver disponível.",
   "When in fullscreen, Esc leaves fullscreen instead of closing the player. Press Esc again to close. Turn off to make Esc always close.":
     "Em tela cheia, Esc sai da tela cheia em vez de fechar o player. Pressione Esc novamente para fechar. Desative para que Esc sempre feche.",
   "When you exit fullscreen, return the window to exactly where it was. Turn off to center it on screen instead.":

@@ -11,7 +11,7 @@ import {
 } from "@/views/settings/kit";
 import { PasswordField } from "./fields";
 
-/** Deletes the Harbor account for good, once its password has been typed again. */
+/** Deletes the Loaf account for good, once its password has been typed again. */
 export function DeleteAccountRow({ username }: { username: string }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -42,7 +42,7 @@ export function DeleteAccountRow({ username }: { username: string }) {
   return (
     <SettingGroup>
       <SettingRow
-        label={t("Delete Harbor account")}
+        label={t("Delete Loaf account")}
         desc={t("Removes the account and everything stored with it.")}
       >
         <button type="button" onClick={() => setOpen(true)} className={ROW_ACTION_DANGER}>
@@ -54,7 +54,7 @@ export function DeleteAccountRow({ username }: { username: string }) {
         onClose={close}
         dismissible={!busy}
         width={480}
-        title={t("Delete Harbor account")}
+        title={t("Delete Loaf account")}
         sub={t(
           "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.",
           { username },

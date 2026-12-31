@@ -1,7 +1,7 @@
 import { DEMO_USER, SOURCES_ADDON, sourcesManifest } from "./answers";
 import { DEMO_NOW } from "./titles";
 
-/** What Harbor finds in its storage when it starts. */
+/** What Loaf finds in its storage when it starts. */
 export type Scene = "signed-in" | "first-start" | "signed-out" | "profiles";
 
 const PEOPLE = [

@@ -144,7 +144,7 @@ class DownloadFetchTest {
 
     private val made = mutableListOf<PhoneDownloads>()
 
-    /** Android ended the process, or the phone was started again, and nobody has opened Harbor since. */
+    /** Android ended the process, or the phone was started again, and nobody has opened Loaf since. */
     private fun restarted(link: String?): PhoneDownloads {
         val files = tmp.newFolder()
         val d = DownloadItem(

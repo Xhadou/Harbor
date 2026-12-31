@@ -408,7 +408,7 @@ class AddonDeskTest {
         shelf.list = emptyList()
         assertEquals("kept here instead", AddonDesk.Kept.Here, desk.install(a))
         assertEquals(0, shelf.writes)
-        // A profile Harbor keeps the addons of can have none.
+        // A profile Loaf keeps the addons of can have none.
         on = FakeShelf("harbor", emptyList())
         assertEquals(AddonDesk.Kept.Shelf, desk.install(a))
         assertEquals(listOf("A"), names(on.list))

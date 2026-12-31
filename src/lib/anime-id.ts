@@ -3,7 +3,7 @@ export function isAnimeMetaId(id: string | null | undefined): boolean {
 }
 
 /**
- * Harbor's TVDB proxy is for anime. Regular titles must bring their own key.
+ * Loaf's TVDB proxy is for anime. Regular titles must bring their own key.
  * Meta can identify an anime through its provider id, type, or format.
  */
 export function isAnimeMeta(

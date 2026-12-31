@@ -14,7 +14,7 @@ import kotlinx.serialization.json.JsonObject
 
 /**
  * What Account & profiles changes: the household's profiles on the roster, what other profiles
- * may do, and a Harbor account made on the TV. One change at a time; what went wrong is in [note].
+ * may do, and a Loaf account made on the TV. One change at a time; what went wrong is in [note].
  */
 class AccountEdits internal constructor(private val model: AppModel, private val prefs: SharedPreferences) {
     /** Why the last change didn't go through, in the words to show. */
@@ -129,7 +129,7 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         val login = model.vault.stremioLogin(p.syncId)
         if (working) return
         if (login == null) {
-            // No Stremio account: the addons the others use are the ones Harbor keeps with this profile.
+            // No Stremio account: the addons the others use are the ones Loaf keeps with this profile.
             val addons = model.vault.addons(p.syncId)
             if (addons.isEmpty()) return remove()
             working = true
@@ -166,7 +166,7 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         change({ v, now -> if (parseRoster(v).isNotEmpty()) v else addProfile(v, newSyncId(), name, freeColour(emptyList()), null, now) })
     }
 
-    // ------------------------------------------------------------ a new Harbor account
+    // ------------------------------------------------------------ a new Loaf account
 
     fun createAccount(username: String, password: String, again: String, answer: (GateAnswer) -> Unit = {}) {
         if (working) return answer(GateAnswer.Ignored)
@@ -246,7 +246,7 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         }
     }
 
-    /** Deletes the Harbor account for good, and with it what this TV keeps for its profiles. */
+    /** Deletes the Loaf account for good, and with it what this TV keeps for its profiles. */
     fun deleteAccount(password: String) {
         if (working || !allows(Capability.DeleteAccount)) return
         working = true

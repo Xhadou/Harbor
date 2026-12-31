@@ -3,8 +3,8 @@ const plugins: Record<string, string> = {
   Repositories: "Kho lưu trữ",
   "Installed plugins": "Plugin đã cài",
   "Plugin repositories": "Kho lưu trữ plugin",
-  "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
-    "Plugin chạy trong ứng dụng máy tính. Mở Harbor trên máy tính để thêm và quản lý.",
+  "Plugins run in the desktop app. Open Loaf on your computer to add and manage them.":
+    "Plugin chạy trong ứng dụng máy tính. Mở Loaf trên máy tính để thêm và quản lý.",
   "Use plugins": "Dùng plugin",
   "Group by repository": "Nhóm theo kho lưu trữ",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
@@ -28,7 +28,7 @@ const plugins: Record<string, string> = {
   Script: "Tập lệnh",
   Verified: "Đã xác minh",
   "v{version} available": "Có v{version}",
-  "Needs Harbor {version} or newer.": "Cần Harbor {version} trở lên.",
+  "Needs Loaf {version} or newer.": "Cần Loaf {version} trở lên.",
   "This file is not a stream plugin.": "Tệp này không phải plugin luồng phát.",
   "Turned off by its repository.": "Bị kho lưu trữ tắt.",
   "Plugin files changed on disk. Reinstall it from its repository.":
@@ -69,11 +69,11 @@ const plugins: Record<string, string> = {
   "Removed {name}.": "Đã gỡ {name}.",
   "Updated {name} to v{version}.": "Đã cập nhật {name} lên v{version}.",
   "Reverted {name} to v{version}.": "Đã đưa {name} về v{version}.",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
-    "Dán liên kết manifest của một kho lưu trữ bạn tin tưởng. Harbor đọc nguyên trạng cả kho plugin của Harbor lẫn kho tập lệnh nhà cung cấp, và không cài gì cho đến khi bạn chọn.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
+    "Dán liên kết manifest của một kho lưu trữ bạn tin tưởng. Loaf đọc nguyên trạng cả kho plugin của Loaf lẫn kho tập lệnh nhà cung cấp, và không cài gì cho đến khi bạn chọn.",
   "Repository link": "Liên kết kho lưu trữ",
-  "Any GitHub link works, raw or not. Harbor adds /manifest.json when it is missing. Paste several to add them all.":
-    "Mọi liên kết GitHub đều dùng được, raw hay không. Harbor tự thêm /manifest.json nếu thiếu. Dán nhiều liên kết để thêm tất cả.",
+  "Any GitHub link works, raw or not. Loaf adds /manifest.json when it is missing. Paste several to add them all.":
+    "Mọi liên kết GitHub đều dùng được, raw hay không. Loaf tự thêm /manifest.json nếu thiếu. Dán nhiều liên kết để thêm tất cả.",
   "Only https links are accepted.": "Chỉ chấp nhận liên kết https.",
   "That link did not answer.": "Liên kết đó không phản hồi.",
   "Already added.": "Đã thêm rồi.",
@@ -98,8 +98,8 @@ const plugins: Record<string, string> = {
   "Checksum did not match the manifest.": "Tổng kiểm tra không khớp với manifest.",
   "Checking for updates": "Kiểm tra cập nhật",
   "Check repositories daily": "Kiểm tra kho lưu trữ hằng ngày",
-  "Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.":
-    "Mỗi ngày một lần, tìm phiên bản mới hơn và hiện nút Cập nhật ở đây. Harbor không bao giờ tự cài bản cập nhật.",
+  "Once a day, look for newer versions and show an Update button here. Loaf never installs an update by itself.":
+    "Mỗi ngày một lần, tìm phiên bản mới hơn và hiện nút Cập nhật ở đây. Loaf không bao giờ tự cài bản cập nhật.",
   "Settings this plugin asked for. Stored on this computer only.":
     "Cài đặt mà plugin này yêu cầu. Chỉ lưu trên máy tính này.",
   "This plugin's settings form failed to load: {error}":
@@ -107,14 +107,14 @@ const plugins: Record<string, string> = {
   "{n} of {m} answered, {k} failed": "{n}/{m} đã phản hồi, {k} thất bại",
   "Install all": "Cài tất cả",
   "Installing {done} of {total}": "Đang cài {done}/{total}",
-  "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
-    "Những tập lệnh nhỏ tìm luồng phát, manga và sách trên các trang mà Harbor không biết, cài từ các kho lưu trữ bạn chọn.",
+  "Small scripts that find streams, manga and books on sites Loaf does not know about, installed from repositories you choose.":
+    "Những tập lệnh nhỏ tìm luồng phát, manga và sách trên các trang mà Loaf không biết, cài từ các kho lưu trữ bạn chọn.",
   "Remove all": "Gỡ tất cả",
   "This does not look like a plugin repository.": "Đây có vẻ không phải kho plugin.",
-  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
-    "Dán liên kết manifest của kho mà bạn tin cậy. Harbor không cài đặt gì cho đến khi bạn chọn.",
-  "This version of Harbor does not run Android extensions.":
-    "Phiên bản Harbor này không chạy tiện ích mở rộng Android.",
+  "Paste the manifest link of a repository you trust. Loaf installs nothing until you choose to.":
+    "Dán liên kết manifest của kho mà bạn tin cậy. Loaf không cài đặt gì cho đến khi bạn chọn.",
+  "This version of Loaf does not run Android extensions.":
+    "Phiên bản Loaf này không chạy tiện ích mở rộng Android.",
 };
 
 export default plugins;

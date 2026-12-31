@@ -37,7 +37,7 @@ import org.junit.Test
 class HandoverTest {
     private class Row(val pub: String, val ask: String, val mac: String, val key: String, var answer: JsonObject? = null)
 
-    /** Harbor's service, as far as the TV sees it. */
+    /** Loaf's service, as far as the TV sees it. */
     private class FakeService(val ttlMs: Long = 600_000) : Interceptor {
         val rows = mutableMapOf<String, Row>()
         val sent = mutableListOf<String>()

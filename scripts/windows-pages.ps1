@@ -1,6 +1,6 @@
 # windows-pages.ps1 -Exe <harbor.exe> -Out <folder>
 #
-# Photographs Harbor's real pages on Windows. The program must be a demo build
+# Photographs Loaf's real pages on Windows. The program must be a demo build
 # (VITE_HARBOR_DEMO=1 while the page is built, see src/lib/demo): it goes through its pages by
 # itself and says in the window's title when one stands still. It fails if a page never does, if
 # one was missed, or if a picture shows nothing.
@@ -63,7 +63,7 @@ public static class Pages {
 '@
 [void][Pages]::SetProcessDPIAware()
 
-# Harbor's own window: the largest one it shows. A debug build can have a console as well, which
+# Loaf's own window: the largest one it shows. A debug build can have a console as well, which
 # Windows counts as the program's.
 function Find-Window([int] $Process) {
   $best = [IntPtr]::Zero
@@ -141,9 +141,9 @@ try {
   while ($true) {
     Start-Sleep -Milliseconds 100
     $harbor.Refresh()
-    if ($harbor.HasExited) { throw "Harbor ended by itself with code $($harbor.ExitCode)" }
+    if ($harbor.HasExited) { throw "Loaf ended by itself with code $($harbor.ExitCode)" }
     if (((Get-Date) - $since).TotalSeconds -gt $patience) {
-      Write-Host "Harbor is $($harbor.Id), its window '$([Pages]::Title($window))'"
+      Write-Host "Loaf is $($harbor.Id), its window '$([Pages]::Title($window))'"
       try { Save-Scene } catch { Write-Host "no picture of the screen: $_" }
       throw "nothing new for $patience s after '$last'"
     }

@@ -21,7 +21,7 @@ private fun Account(stop: AccountStop) {
 
 @Composable internal fun ProfilesPage() = Account(AccountStop.Profiles)
 @Composable internal fun ProfilePage(id: String) = Account(AccountStop.Profile(id))
-@Composable internal fun HarborAccountPage() = Account(AccountStop.Harbor)
+@Composable internal fun HarborAccountPage() = Account(AccountStop.Loaf)
 @Composable internal fun StremioPage() = Account(AccountStop.Stremio)
 @Composable internal fun AddonsPage() = Account(AccountStop.Addons)
 

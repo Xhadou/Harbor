@@ -324,7 +324,7 @@ fn remove_other_releases(directory: &Path, version: &str) {
                 retire(&entry.path());
             }
         } else if name.ends_with(".part") && name.contains(FOLDER_SUFFIX) {
-            // Left by a Harbor that was ended while unpacking or clearing.
+            // Left by a Loaf that was ended while unpacking or clearing.
             let _ = std::fs::remove_dir_all(entry.path());
         } else if let Some(other) = name.strip_suffix(SEAL_SUFFIX) {
             if other != version {

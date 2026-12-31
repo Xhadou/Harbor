@@ -159,7 +159,7 @@ debug = "line-tables-only"
 # The harbor crate itself, not just its dependencies. It sat at 0 to keep
 # incremental rebuilds cheap, which is the right trade on a desktop dev loop and
 # the wrong one for Android: every measurement taken against an Android debug
-# build was measuring unoptimised Harbor code, so the numbers described a binary
+# build was measuring unoptimised Loaf code, so the numbers described a binary
 # nobody ships. Release is not an option for measuring either, because it turns
 # off the debuggable webview and with it every CDP probe in tools/tv-bench.mjs.
 # opt-level 2 rather than 3: 3 buys little here and costs noticeably more build

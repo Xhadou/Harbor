@@ -9,7 +9,7 @@ use tauri_plugin_updater::{Update, UpdaterExt};
 /// check before the next was tried.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(12);
 
-/// The other edition of Harbor for the Mac. Its feed lies beside this one's `latest.json`.
+/// The other edition of Loaf for the Mac. Its feed lies beside this one's `latest.json`.
 #[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Edition {
@@ -47,7 +47,7 @@ fn can_verify(config: &tauri::Config) -> bool {
         .is_some_and(|key| !key.trim().is_empty())
 }
 
-/// What Tauri tells the updater's installer, and a restart, to start Harbor with: nothing. They
+/// What Tauri tells the updater's installer, and a restart, to start Loaf with: nothing. They
 /// would repeat this start's arguments, and so resume the title or open the link it was for.
 #[cfg(windows)]
 pub(crate) fn no_launch_arguments() -> tauri::Env {
@@ -124,7 +124,7 @@ fn not_older<V: PartialOrd>(running: &V, found: &V) -> bool {
     found >= running
 }
 
-/// Ends Harbor and opens it again. On the Mac a small helper waits for this process to end and
+/// Ends Loaf and opens it again. On the Mac a small helper waits for this process to end and
 /// then opens whatever app lies in its place, which after a switch is the other edition.
 #[tauri::command]
 pub fn app_update_relaunch(app: tauri::AppHandle) -> Result<(), String> {
@@ -234,8 +234,8 @@ exec "$opener" "$@" "$app"
 
         #[test]
         fn any_other_name_stays() {
-            let (folder, app) = opened("Harbor Test.app", &[]);
-            assert_eq!(app, "Harbor Test.app");
+            let (folder, app) = opened("Loaf Test.app", &[]);
+            assert_eq!(app, "Loaf Test.app");
             std::fs::remove_dir_all(folder).unwrap();
         }
 

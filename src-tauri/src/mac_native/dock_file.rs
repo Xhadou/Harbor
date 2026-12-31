@@ -1,5 +1,5 @@
 //! The two files shared with the Dock tile plug-in (macos/HarborDockTile), which runs
-//! in a system process while Harbor is quit: the menu Harbor leaves for it, and the
+//! in a system process while Loaf is quit: the menu Loaf leaves for it, and the
 //! choice it leaves for the next launch.
 
 use std::path::Path;

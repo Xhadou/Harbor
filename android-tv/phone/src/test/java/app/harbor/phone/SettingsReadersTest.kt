@@ -133,7 +133,7 @@ class SettingsReadersTest {
 
     /** Rows that do something without a field to read: they sign in, lead somewhere, or show what is. */
     private val noField = setOf(
-        "#Add profile", "#Active sessions", "#Add a device", "#Recovery key", "#Sign out", "#Delete Harbor account", "#Stremio account",
+        "#Add profile", "#Active sessions", "#Add a device", "#Recovery key", "#Sign out", "#Delete Loaf account", "#Stremio account",
         "#Installed addons", "#Add from URL", "look#preview", "#Downloads", "#Pictures", "#Lists and pages", "#Temporary files", "#Delete what I've watched", "#Mobile data", "#Wi-Fi",
         "#Version", "#Terms of Use", "#Privacy Policy", "#Acknowledgements",
         "trakt#", "trakt#export", "trakt#import", "simkl#", "anilist#", "mal#", "letterboxd#", "publicmetadb#",

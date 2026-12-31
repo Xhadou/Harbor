@@ -39,7 +39,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /*
  * Long text on a TV: a key, an addon's address, a new account, a sign-in that needs a browser.
- * The TV asks; a phone answers through Harbor's service, sealed so only this TV can read it
+ * The TV asks; a phone answers through Loaf's service, sealed so only this TV can read it
  * (PhoneHandover.kt), and the remote can still type it where typing is possible.
  */
 
@@ -88,7 +88,7 @@ fun AskPage(model: AppModel, ask: Ask, again: Int = 0, onAnswer: (Map<String, St
             is SignInAsk -> {
                 val s = session
                 val (title, detail, value) = when {
-                    unreachable -> Triple("Try again", "This needs your phone, and Harbor's service couldn't be reached. Check the connection first.", null)
+                    unreachable -> Triple("Try again", "This needs your phone, and Loaf's service couldn't be reached. Check the connection first.", null)
                     s == null -> Triple("Getting a code for your phone…", "", null)
                     else -> Triple("Waiting for your phone", "Scan the code, or open the address and type the code in", "Cancel")
                 }
@@ -160,7 +160,7 @@ private suspend fun PhoneLine.keepOpen(handover: Handover, ask: Ask, patienceMs:
 
 /** What happens to the phone's answer on its way here. */
 private fun phoneNote(ask: Ask) =
-    if (ask is SignInAsk && ask.service == "mal") "MyAnimeList sends its sign-in through Harbor's service, which passes it to this TV and keeps nothing."
+    if (ask is SignInAsk && ask.service == "mal") "MyAnimeList sends its sign-in through Loaf's service, which passes it to this TV and keeps nothing."
     else "It's sent to this TV only, sealed."
 
 /** Where the phone comes in: a code to scan, or the address and the code to type there. */

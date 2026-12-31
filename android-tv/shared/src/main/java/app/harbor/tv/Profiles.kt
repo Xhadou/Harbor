@@ -19,7 +19,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
-/** A Harbor profile as the sync server carries it (the plain, readable `profiles` section). */
+/** A Loaf profile as the sync server carries it (the plain, readable `profiles` section). */
 data class TvProfile(
     val syncId: String,
     val name: String,
@@ -119,12 +119,12 @@ internal suspend fun <T> withPasswordUpgrade(post: suspend (sendPassword: Boolea
     post(true)
 }
 
-/** The fork's service: Harbor accounts, the vault's sync sections, and the phone handover. */
+/** The fork's service: Loaf accounts, the vault's sync sections, and the phone handover. */
 internal const val HARBOR_SERVICE = "https://harbor-service.foreverwillin1.workers.dev"
 /** The same service's films and shows, kept near whoever asks (service/pages). */
 internal const val HARBOR_TITLES = "https://harbor-titles.pages.dev"
 
-/** Harbor's account server: the same sign-in and `profiles` roster the Mac app uses. */
+/** Loaf's account server: the same sign-in and `profiles` roster the Mac app uses. */
 class HarborAccount(
     private val prefs: SharedPreferences,
     private val api: String = HARBOR_SERVICE,
@@ -132,7 +132,7 @@ class HarborAccount(
 ) {
     /**
      * The fork's own sync service (service/): the sections upstream's server won't store,
-     * the same protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
+     * the same protocol and the same Loaf sign-in. Mirrors own-backend.ts on the Mac.
      */
     private val ownSync = api
     private val ownSections = setOf(
@@ -149,7 +149,7 @@ class HarborAccount(
     val signedIn: Boolean get() = token != null
 
     /**
-     * Harbor refused this session and renewing it failed: what the TV shows is its last copy,
+     * Loaf refused this session and renewing it failed: what the TV shows is its last copy,
      * and nothing new comes in until someone signs in again. Kept across launches, so the next
      * launch says so before its first pull; a sign-in or sign-out clears it.
      */
@@ -400,7 +400,7 @@ class HarborAccount(
     }
 
     /**
-     * Every document on the account: the roster from Harbor, the vault's from the own service.
+     * Every document on the account: the roster from Loaf, the vault's from the own service.
      * Both or neither: half a state would read as "the account has no vault".
      */
     suspend fun state(): JsonArray = fetchState(api, ownSync, ::isOwn) { base ->

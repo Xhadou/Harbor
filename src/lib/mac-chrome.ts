@@ -48,14 +48,14 @@ export function desktopLayout<L extends string>(layout: L, os: OsClass): L | "si
   return hasHarborLook(os) ? "sidebar" : layout;
 }
 
-// Harbor's "borderless" fullscreen works by removing window decorations. On a Mac that
+// Loaf's "borderless" fullscreen works by removing window decorations. On a Mac that
 // would throw away the system frame, and the Windows window has none to remove: both have
 // real full screen instead.
 export function desktopFullscreenMode<M extends string>(mode: M, os: OsClass): M | "fullscreen" {
   return hasHarborLook(os) && mode === "borderless" ? "fullscreen" : mode;
 }
 
-// Harbor's shortcuts were written for Ctrl. The ones a Mac user reaches for
+// Loaf's shortcuts were written for Ctrl. The ones a Mac user reaches for
 // with Command get a Command default here; a shortcut the user rebound keeps
 // their choice. Player shortcuts on Ctrl+digit stay: Command+digit belongs to
 // the Go menu, and Command+H hides the app.
@@ -68,14 +68,14 @@ const WINDOWS_DEFAULT_BINDINGS: Readonly<Record<string, string>> = {
   globalSettingsOpen: "ctrl+,",
 };
 
-/** Shortcuts that do nothing in Harbor's look and are not listed: it has no interface zoom. */
+/** Shortcuts that do nothing in Loaf's look and are not listed: it has no interface zoom. */
 export const ABSENT_HOTKEYS: ReadonlySet<string> = new Set([
   "globalUiScaleUp",
   "globalUiScaleDown",
   "globalUiScaleReset",
 ]);
 
-/** Settings that Harbor's look has no use for: no interface zoom, and still sidebar icons. */
+/** Settings that Loaf's look has no use for: no interface zoom, and still sidebar icons. */
 const ABSENT_SETTINGS = [
   "Interface scale",
   "Interface scale (accessibility)",

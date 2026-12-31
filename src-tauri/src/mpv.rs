@@ -432,7 +432,7 @@ fn fallback_missing_audio_device(mpv: &Mpv) {
 }
 
 pub(crate) fn audio_client_name() -> &'static str {
-    "Harbor"
+    "Loaf"
 }
 
 fn apply_pre_init(
@@ -457,7 +457,7 @@ fn apply_pre_init(
         .map(split_extra_option_pairs)
         .unwrap_or_default();
     let joined_init_only = join_init_only_pairs(&init_only_pairs);
-    set("title", "Harbor");
+    set("title", "Loaf");
     set("audio-client-name", audio_client_name());
     set("terminal", "no");
     set("log-file", "");
@@ -499,7 +499,7 @@ fn apply_pre_init(
     set("input-cursor", "no");
     // `osc` is provided by mpv's optional on-screen-controller script. Some
     // libmpv builds do not ship that script, so its option is
-    // unavailable. Harbor supplies its own controls either way.
+    // unavailable. Loaf supplies its own controls either way.
     let _ = set("osc", "no");
     set("osd-level", "0");
     set("cursor-autohide", "200");
@@ -1013,7 +1013,7 @@ pub async fn mpv_start(
         );
     }
     // mpv may auto-select an embedded subtitle as soon as loadfile runs. Keep
-    // both subtitle slots empty until Harbor applies the user's language choice.
+    // both subtitle slots empty until Loaf applies the user's language choice.
     // Still discover sidecars beside local files so they are available in the
     // track picker even for libraries indexed before sidecars were persisted.
     let _ = mpv.set_property("sub-auto", "all");
@@ -1555,7 +1555,7 @@ pub async fn mpv_set_property(
         && mpv.get_property::<String>("aid").ok().as_deref() != Some(str_val.as_str());
     mpv.set_property(&name, str_val.as_str())
         .map_err(|e| format!("set {}: {}", name, e))?;
-    // With a large demuxer readahead (Harbor's steady-state buffer), mpv holds
+    // With a large demuxer readahead (Loaf's steady-state buffer), mpv holds
     // the newly selected audio until the cache drains when its refresh seek
     // cannot be issued (mpv-player/mpv#18371), leaving minutes of silence. The
     // same-position seek a viewer uses to recover restarts the demuxer at the
@@ -1688,7 +1688,7 @@ pub async fn mpv_set_geometry(
     geom: MpvGeometry,
 ) -> Result<(), String> {
     // The detached window owns the live surface and resizes it through its own
-    // fit command. Late geometry updates from Harbor must not move that surface.
+    // fit command. Late geometry updates from Loaf must not move that surface.
     if app
         .state::<crate::pip_window::PipWindowState>()
         .active
@@ -2037,7 +2037,7 @@ pub async fn mpv_gif_stop(out_path: String) -> Result<GifResult, String> {
     })
 }
 
-/// Quitting ends the encoder too where helpers are tied to Harbor (Windows): it would
+/// Quitting ends the encoder too where helpers are tied to Loaf (Windows): it would
 /// otherwise hold on to files that an update replaces.
 async fn run_to_end(mut cmd: tokio::process::Command) -> std::io::Result<std::process::ExitStatus> {
     let mut child = cmd.spawn()?;

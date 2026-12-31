@@ -18,8 +18,7 @@ const profileFill: Record<string, string> = {
   "Save review": "Lưu bài đánh giá",
   "Review saved": "Đã lưu bài đánh giá",
   "Pick a star rating first": "Trước tiên, hãy chọn số sao",
-  "Harbor is having trouble, try again in a moment":
-    "Harbor đang gặp sự cố, hãy thử lại sau giây lát",
+  "Loaf is having trouble, try again in a moment": "Loaf đang gặp sự cố, hãy thử lại sau giây lát",
   "Move or hide your cards": "Di chuyển hoặc ẩn các thẻ",
   "Watch time": "Thời gian xem",
   Lists: "Danh sách",
@@ -44,10 +43,10 @@ const profileFill: Record<string, string> = {
   "Create a group to watch and share together.": "Tạo nhóm để xem và chia sẻ cùng nhau.",
   "Unlike list": "Bỏ thích danh sách",
   "Like list": "Thích danh sách",
-  "Harbor list": "Danh sách Harbor",
+  "Loaf list": "Danh sách Loaf",
   "Share list": "Chia sẻ danh sách",
   "List link": "Liên kết danh sách",
-  "{title} on Harbor": "{title} trên Harbor",
+  "{title} on Loaf": "{title} trên Loaf",
   "No location": "Không có vị trí",
   "Could not save. Try again.": "Không thể lưu. Hãy thử lại.",
   "Pick up to {max} lists to show on your public profile.":
@@ -111,8 +110,8 @@ const profileFill: Record<string, string> = {
   "Change banner": "Đổi ảnh bìa",
   "Add banner": "Thêm ảnh bìa",
   "Could not load this profile": "Không thể tải hồ sơ này",
-  "Something went wrong reaching Harbor. Check your connection and try again.":
-    "Đã xảy ra lỗi khi kết nối với Harbor. Hãy kiểm tra kết nối và thử lại.",
+  "Something went wrong reaching Loaf. Check your connection and try again.":
+    "Đã xảy ra lỗi khi kết nối với Loaf. Hãy kiểm tra kết nối và thử lại.",
   "No such captain": "Không có thuyền trưởng này",
   "We could not find anyone at @{handle}. The handle may have changed or the profile was removed.":
     "Không tìm thấy ai tại @{handle}. Tên định danh có thể đã thay đổi hoặc hồ sơ đã bị xóa.",

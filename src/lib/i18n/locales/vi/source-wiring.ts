@@ -39,22 +39,22 @@ const sourceWiring: Record<string, string> = {
   "Open TheTVDB": "Mở TheTVDB",
   "Style {selector} and the posters on the right update live. Hit Insert starter for a head start.":
     "Tạo kiểu cho {selector} và các áp phích bên phải sẽ cập nhật trực tiếp. Nhấn Chèn mẫu khởi đầu để bắt đầu nhanh.",
-  "Harbor snippet": "Đoạn mã Harbor",
+  "Loaf snippet": "Đoạn mã Loaf",
   example: "ví dụ",
   Contents: "Nội dung",
   "Set on the root. Override any to swap typography.":
     "Đặt trên phần tử gốc. Ghi đè bất kỳ token nào để thay kiểu chữ.",
-  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
-    "Gọi các hàm này từ trình xử lý onclick hoặc JS của giao diện. Chúng ổn định và an toàn: mỗi hàm điều khiển trực tiếp một tính năng thực của Harbor, nên giao diện tùy chỉnh của bạn luôn được cập nhật khi Harbor thêm mục menu.",
+  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Loaf feature, so your chrome never goes stale when Loaf adds menu items.":
+    "Gọi các hàm này từ trình xử lý onclick hoặc JS của giao diện. Chúng ổn định và an toàn: mỗi hàm điều khiển trực tiếp một tính năng thực của Loaf, nên giao diện tùy chỉnh của bạn luôn được cập nhật khi Loaf thêm mục menu.",
   "Set on <html>. Use them to scope styles to a specific layout/card/button choice.":
     "Đặt trên <html>. Dùng chúng để giới hạn kiểu cho một lựa chọn bố cục/thẻ/nút cụ thể.",
   "The Tailwind classes that already exist on every component. Override one of these in CSS and you change everywhere it's used.":
     "Các lớp Tailwind đã có sẵn trên mọi thành phần. Ghi đè một lớp trong CSS để thay đổi ở mọi nơi sử dụng lớp đó.",
   "Class names and data attributes that won't change between releases. Safe to target from your CSS.":
     "Tên lớp và thuộc tính dữ liệu không thay đổi giữa các bản phát hành. Có thể dùng an toàn làm mục tiêu trong CSS.",
-  "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
-    "Được phát trên window. Lắng nghe từ JS của giao diện để phản hồi vòng đời của Harbor.",
-  "Harbor theme": "Giao diện Harbor",
+  "Dispatched on window. Listen from your theme JS to react to Loaf's lifecycle.":
+    "Được phát trên window. Lắng nghe từ JS của giao diện để phản hồi vòng đời của Loaf.",
+  "Loaf theme": "Giao diện Loaf",
   "Open code editor": "Mở trình chỉnh sửa mã",
   Sidebar: "Thanh bên",
   "Edit the HTML and CSS by hand": "Chỉnh sửa HTML và CSS bằng mã",
@@ -104,12 +104,12 @@ const sourceWiring: Record<string, string> = {
   "This is the only time you'll see it. If you ever forget your password, this code is the only way back into your account. Store it somewhere safe.":
     "Đây là lần duy nhất bạn nhìn thấy mã này. Nếu quên mật khẩu, mã này là cách duy nhất để bạn truy cập lại tài khoản. Hãy lưu mã ở nơi an toàn.",
   "I've saved my recovery code somewhere safe.": "Tôi đã lưu mã khôi phục ở nơi an toàn.",
-  "Set a Harbor profile picture first": "Trước tiên, hãy đặt ảnh hồ sơ Harbor",
-  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
-    "Shader GPU giúp làm sắc nét đường nét và làm mượt dải chuyển màu của anime khi phát. Chọn một chế độ, Harbor sẽ xử lý shader.",
-  "Harbor, from a public domain frame": "Harbor, từ một khung hình thuộc phạm vi công cộng",
-  "One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.":
-    "Trong lần thiết lập đầu tiên, gói shader (khoảng 1 MB) sẽ được tải xuống Harbor. Không cần tự tìm tệp.",
+  "Set a Loaf profile picture first": "Trước tiên, hãy đặt ảnh hồ sơ Loaf",
+  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Loaf handles the shaders.":
+    "Shader GPU giúp làm sắc nét đường nét và làm mượt dải chuyển màu của anime khi phát. Chọn một chế độ, Loaf sẽ xử lý shader.",
+  "Loaf, from a public domain frame": "Loaf, từ một khung hình thuộc phạm vi công cộng",
+  "One-time setup downloads the shader pack (about 1 MB) into Loaf. No files to hunt down.":
+    "Trong lần thiết lập đầu tiên, gói shader (khoảng 1 MB) sẽ được tải xuống Loaf. Không cần tự tìm tệp.",
   "Downloading shaders…": "Đang tải shader xuống…",
   Performance: "Hiệu năng",
   "Shaders installed": "Đã cài đặt shader",
@@ -178,8 +178,8 @@ const sourceWiring: Record<string, string> = {
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "Thể hiện cá tính. [b]in đậm[/b], [color=gold]màu sắc[/color], [youtube]liên kết[/youtube], [img]https://...[/img] và nhiều nội dung khác.",
   "Custom profile": "Hồ sơ tùy chỉnh",
-  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
-    "HTML và CSS của bạn được hiển thị trong một khung cách ly, hoàn toàn tách biệt với phần còn lại của Harbor. Hãy viết như một trang nhỏ độc lập. Phông chữ và nền trang là các tùy chọn riêng ở phía trên, được áp dụng cho toàn bộ hồ sơ.",
+  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Loaf. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
+    "HTML và CSS của bạn được hiển thị trong một khung cách ly, hoàn toàn tách biệt với phần còn lại của Loaf. Hãy viết như một trang nhỏ độc lập. Phông chữ và nền trang là các tùy chọn riêng ở phía trên, được áp dụng cho toàn bộ hồ sơ.",
   "HTML and CSS are each capped at 16,384 characters.":
     "HTML và CSS đều bị giới hạn ở 16.384 ký tự.",
   "Profile font": "Phông chữ hồ sơ",
@@ -205,9 +205,9 @@ const sourceWiring: Record<string, string> = {
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
     "{deviceLabel} không thể phát luồng này ({reasons}) và không có lựa chọn nào trong số {count} lựa chọn thay thế phù hợp với khả năng của thiết bị.",
   "Install ffmpeg": "Cài đặt ffmpeg",
-  "{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "{deviceLabel} không thể giải mã trực tiếp luồng này ({reasons}). Harbor dùng ffmpeg để chuyển đổi luồng sang định dạng mà TV của bạn hỗ trợ.",
-  "Restart Harbor after the install completes.": "Khởi động lại Harbor sau khi cài đặt xong.",
+  "{deviceLabel} can't decode this stream natively ({reasons}). Loaf uses ffmpeg to convert it into a format your TV understands.":
+    "{deviceLabel} không thể giải mã trực tiếp luồng này ({reasons}). Loaf dùng ffmpeg để chuyển đổi luồng sang định dạng mà TV của bạn hỗ trợ.",
+  "Restart Loaf after the install completes.": "Khởi động lại Loaf sau khi cài đặt xong.",
   "Open the cast menu and try this device again.": "Mở menu truyền và thử lại thiết bị này.",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
     '{deviceLabel} không thể phát luồng này ({reasons}). Trước tiên, hãy nhấp vào "Chọn nội dung khác" để tải các lựa chọn thay thế, sau đó thử truyền lại.',
@@ -215,15 +215,15 @@ const sourceWiring: Record<string, string> = {
   "Open a terminal and run: winget install Gyan.FFmpeg":
     "Mở terminal và chạy: winget install Gyan.FFmpeg",
   "Enable Roku Network Access": "Bật quyền truy cập mạng trên Roku",
-  "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
-    "Roku của bạn đang chặn yêu cầu điều khiển từ các ứng dụng trong mạng, nên Harbor không thể kết nối với thiết bị. Đây là cài đặt chỉ cần thực hiện một lần trên Roku.",
+  "Your Roku is set to block control requests from apps on your network, so Loaf can't reach it. This is a one-time setting on the Roku.":
+    "Roku của bạn đang chặn yêu cầu điều khiển từ các ứng dụng trong mạng, nên Loaf không thể kết nối với thiết bị. Đây là cài đặt chỉ cần thực hiện một lần trên Roku.",
   "On your Roku remote, press Home.": "Trên điều khiển Roku, nhấn Home.",
   "Open Settings, then System, then Advanced system settings.":
     "Mở Cài đặt, rồi chọn Hệ thống, sau đó chọn Cài đặt hệ thống nâng cao.",
-  "Come back to Harbor and try casting again.": "Quay lại Harbor và thử truyền lại.",
+  "Come back to Loaf and try casting again.": "Quay lại Loaf và thử truyền lại.",
   "Couldn't reach this Roku": "Không thể kết nối với Roku này",
-  "Harbor found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
-    "Harbor tìm thấy một thiết bị tại địa chỉ này có vẻ là Roku, nhưng thiết bị không phản hồi như Roku. Thiết bị có thể đang ngoại tuyến hoặc một sản phẩm khác đã nhận cùng tín hiệu quảng bá.",
+  "Loaf found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
+    "Loaf tìm thấy một thiết bị tại địa chỉ này có vẻ là Roku, nhưng thiết bị không phản hồi như Roku. Thiết bị có thể đang ngoại tuyến hoặc một sản phẩm khác đã nhận cùng tín hiệu quảng bá.",
   "Make sure the Roku is powered on and on the same Wi-Fi as your computer.":
     "Đảm bảo Roku đã bật và kết nối cùng mạng Wi-Fi với máy tính của bạn.",
   "Close the cast menu and reopen it to rescan the network.":
@@ -236,8 +236,8 @@ const sourceWiring: Record<string, string> = {
   "On your Roku, open Streaming Channels from the home screen.":
     "Trên Roku, mở Kênh truyền phát từ màn hình chính.",
   "Install it.": "Cài đặt ứng dụng.",
-  "Harbor uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Harbor will pick it up automatically.":
-    "Harbor dùng ffmpeg để chuyển đổi luồng sang định dạng TV có thể phát. Chỉ cần cài đặt một lần và Harbor sẽ tự động nhận diện.",
+  "Loaf uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Loaf will pick it up automatically.":
+    "Loaf dùng ffmpeg để chuyển đổi luồng sang định dạng TV có thể phát. Chỉ cần cài đặt một lần và Loaf sẽ tự động nhận diện.",
   "Could not cast to {deviceName}.": "Không thể truyền tới {deviceName}.",
   'Select "Control by mobile apps" and set Network access to "Default".':
     'Chọn "Điều khiển bằng ứng dụng di động" và đặt Quyền truy cập mạng thành "Mặc định".',
@@ -272,8 +272,8 @@ const sourceWiring: Record<string, string> = {
   "Page {page}": "Trang {page}",
   "Bookmark page {page}": "Đánh dấu trang {page}",
   "{chapter} · page {page}": "{chapter} · trang {page}",
-  "Open a manga on Harbor to control the reader from here.":
-    "Mở manga trên Harbor để điều khiển trình đọc từ đây.",
+  "Open a manga on Loaf to control the reader from here.":
+    "Mở manga trên Loaf để điều khiển trình đọc từ đây.",
   "Go to page {page}": "Đến trang {page}",
   "Zoom and pan joystick": "Cần điều khiển thu phóng và di chuyển",
   Prev: "Trước",
@@ -288,12 +288,12 @@ const sourceWiring: Record<string, string> = {
   "Read EPUB, text, Markdown, and HTML books already on this device.":
     "Đọc sách EPUB, văn bản, Markdown và HTML có sẵn trên thiết bị này.",
   "Connect a source": "Kết nối nguồn",
-  "Harbor reading room": "Phòng đọc Harbor",
-  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Harbor open it.":
-    "Hãy thiết lập ít nhất một nguồn eBook có thể đọc để bắt đầu. Siêu dữ liệu có thể mô tả sách, nhưng Harbor cần thư mục, tiện ích mở rộng hoặc nguồn tùy chỉnh để mở sách.",
+  "Loaf reading room": "Phòng đọc Loaf",
+  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Loaf open it.":
+    "Hãy thiết lập ít nhất một nguồn eBook có thể đọc để bắt đầu. Siêu dữ liệu có thể mô tả sách, nhưng Loaf cần thư mục, tiện ích mở rộng hoặc nguồn tùy chỉnh để mở sách.",
   "Set up eBooks": "Thiết lập eBook",
-  "Harbor never hosts your books or source files.":
-    "Harbor không bao giờ lưu trữ sách hoặc tệp nguồn của bạn.",
+  "Loaf never hosts your books or source files.":
+    "Loaf không bao giờ lưu trữ sách hoặc tệp nguồn của bạn.",
   "Add a Google Books API key for book titles, covers, authors, and descriptions. Wikidata works automatically as the final metadata fallback.":
     "Thêm khóa API Google Books để lấy tên sách, ảnh bìa, tác giả và mô tả. Wikidata tự động hoạt động như nguồn siêu dữ liệu dự phòng cuối cùng.",
   Translation: "Dịch thuật",
@@ -305,17 +305,17 @@ const sourceWiring: Record<string, string> = {
   Site: "Trang web",
   "Pick one library folder. Each subfolder is one eBook. Put its chapters inside as TXT, Markdown, HTML, or EPUB files and optionally add a cover image.":
     "Chọn một thư mục thư viện. Mỗi thư mục con là một eBook. Đặt các chương bên trong dưới dạng tệp TXT, Markdown, HTML hoặc EPUB và có thể thêm ảnh bìa.",
-  "eBook extensions use Harbor’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
-    "Tiện ích mở rộng eBook sử dụng worker biệt lập, cầu nối HTTP và trình phân tích HTML của Harbor, cùng một sandbox được tiện ích mở rộng Manga sử dụng. Chỉ thêm những kho bạn tin cậy.",
+  "eBook extensions use Loaf’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
+    "Tiện ích mở rộng eBook sử dụng worker biệt lập, cầu nối HTTP và trình phân tích HTML của Loaf, cùng một sandbox được tiện ích mở rộng Manga sử dụng. Chỉ thêm những kho bạn tin cậy.",
   Intelligence: "Trí tuệ",
-  "Connect books you own, trusted reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "Kết nối sách bạn sở hữu, các nguồn đọc đáng tin cậy và dịch vụ siêu dữ liệu. Harbor giữ giá sách nhất quán, đồng thời mọi nguồn vẫn do bạn kiểm soát.",
+  "Connect books you own, trusted reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "Kết nối sách bạn sở hữu, các nguồn đọc đáng tin cậy và dịch vụ siêu dữ liệu. Loaf giữ giá sách nhất quán, đồng thời mọi nguồn vẫn do bạn kiểm soát.",
   Repositories: "Kho lưu trữ",
-  "Harbor never hosts your books.": "Harbor không bao giờ lưu trữ sách của bạn.",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "Quản lý mọi nơi Harbor có thể đọc dữ liệu, dù nằm trên ổ đĩa hay trên web.",
-  "Shape the metadata and reading language Harbor uses without changing your original files.":
-    "Tùy chỉnh siêu dữ liệu và ngôn ngữ đọc mà Harbor sử dụng mà không thay đổi tệp gốc.",
+  "Loaf never hosts your books.": "Loaf không bao giờ lưu trữ sách của bạn.",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "Quản lý mọi nơi Loaf có thể đọc dữ liệu, dù nằm trên ổ đĩa hay trên web.",
+  "Shape the metadata and reading language Loaf uses without changing your original files.":
+    "Tùy chỉnh siêu dữ liệu và ngôn ngữ đọc mà Loaf sử dụng mà không thay đổi tệp gốc.",
   Bookmark: "Đánh dấu trang",
   "Open full details": "Mở chi tiết đầy đủ",
   "Progress, speed, remaining time, and cancellation are managed on Downloads.":
@@ -343,8 +343,8 @@ const sourceWiring: Record<string, string> = {
   "Auto-download": "Tự động tải xuống",
   "Episodes that air after you add a series grab themselves":
     "Các tập phát sóng sau khi bạn thêm phim bộ sẽ tự động được tải xuống",
-  "Add a series above and Harbor will grab each new episode as it airs, on your terms.":
-    "Thêm phim bộ ở trên và Harbor sẽ tải từng tập mới ngay khi phát sóng theo tùy chọn của bạn.",
+  "Add a series above and Loaf will grab each new episode as it airs, on your terms.":
+    "Thêm phim bộ ở trên và Loaf sẽ tải từng tập mới ngay khi phát sóng theo tùy chọn của bạn.",
   "Checking...": "Đang kiểm tra...",
   "Check now": "Kiểm tra ngay",
   "{count} grabbed": "Đã tải {count}",
@@ -373,23 +373,23 @@ const sourceWiring: Record<string, string> = {
   "Save failed for an unknown reason.": "Lưu không thành công vì lý do không xác định.",
   "My layout": "Bố cục của tôi",
   "Not valid JSON. The file may be corrupted.": "JSON không hợp lệ. Tệp có thể đã bị hỏng.",
-  "File is not a Harbor layout profile.": "Tệp này không phải là hồ sơ bố cục Harbor.",
-  "Unsupported profile version ({version}). Update Harbor or use an older profile.":
-    "Phiên bản hồ sơ ({version}) không được hỗ trợ. Hãy cập nhật Harbor hoặc dùng hồ sơ phiên bản cũ hơn.",
+  "File is not a Loaf layout profile.": "Tệp này không phải là hồ sơ bố cục Loaf.",
+  "Unsupported profile version ({version}). Update Loaf or use an older profile.":
+    "Phiên bản hồ sơ ({version}) không được hỗ trợ. Hãy cập nhật Loaf hoặc dùng hồ sơ phiên bản cũ hơn.",
   "Profile file has no chrome config.": "Tệp hồ sơ không có cấu hình chrome.",
   "New badge unlocked": "Đã mở khóa huy hiệu mới",
   "Congrats! Tap to view your badges.": "Chúc mừng! Nhấn để xem huy hiệu của bạn.",
-  "Harbor Staff": "Nhân viên Harbor",
+  "Loaf Staff": "Nhân viên Loaf",
   "Mute / Unmute": "Tắt tiếng / Bật tiếng",
-  "Harbor eBook": "eBook Harbor",
+  "Loaf eBook": "eBook Loaf",
   "Mark as unwatched": "Đánh dấu là chưa xem",
   "Mark as watched": "Đánh dấu là đã xem",
   "Show episode": "Hiện tập",
   "Hide episode": "Ẩn tập",
   "Loading {hostname}": "Đang tải {hostname}",
   "Still loading?": "Vẫn đang tải?",
-  "This site may not support Harbor's temporary viewer. Retry the original link or open it in your browser.":
-    "Trang web này có thể không hỗ trợ trình xem tạm thời của Harbor. Hãy thử lại liên kết gốc hoặc mở trong trình duyệt.",
+  "This site may not support Loaf's temporary viewer. Retry the original link or open it in your browser.":
+    "Trang web này có thể không hỗ trợ trình xem tạm thời của Loaf. Hãy thử lại liên kết gốc hoặc mở trong trình duyệt.",
   "External site: {hostname}": "Trang ngoài: {hostname}",
   "External | {hostname}": "Bên ngoài | {hostname}",
   "Reload original link": "Tải lại liên kết gốc",
@@ -405,7 +405,7 @@ const sourceWiring: Record<string, string> = {
     "Quyền truy cập bảng nhớ tạm đã bị chặn. Hãy dán liên kết theo cách thủ công.",
   "Setup · {title}": "Thiết lập · {title}",
   "Loading {title}": "Đang tải {title}",
-  "{title} won't load inside Harbor.": "Không thể tải {title} trong Harbor.",
+  "{title} won't load inside Loaf.": "Không thể tải {title} trong Loaf.",
   "Open it in a regular browser, set it up there, then come back and paste the install link below.":
     "Hãy mở trong trình duyệt thông thường, thiết lập tại đó, rồi quay lại và dán liên kết cài đặt bên dưới.",
   "Configure the addon above, then copy its manifest URL and paste it here. The web app can't catch the Install button automatically the way the desktop app does.":
@@ -454,10 +454,10 @@ const sourceWiring: Record<string, string> = {
     "Tên giải thưởng tùy chỉnh (ví dụ: Liên hoan phim của tôi)",
   "That is the whole trick. A file called {example} drops straight into the matching slot. The name before .png is all that matters, capitals and spaces are ignored.":
     "Chỉ cần vậy thôi. Tệp có tên {example} sẽ được đưa thẳng vào ô tương ứng. Chỉ phần tên trước .png là quan trọng, không phân biệt chữ hoa hay khoảng trắng.",
-  "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
-    "Thêm hình ở bất kỳ độ phân giải nào. Harbor sẽ đổi kích thước và nén mọi hình quá lớn, nên không có hình nào bị bỏ qua vì kích thước. PNG vuông có nền trong suốt sẽ đẹp nhất.",
-  "Want a badge that moves? Drop in a GIF up to 8 MB. Harbor shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
-    "Muốn huy hiệu chuyển động? Hãy thêm GIF tối đa 8 MB. Harbor sẽ thu nhỏ và chuyển đổi sang định dạng động nhẹ để hình ảnh luôn sắc nét và tải nhanh. Nên dùng GIF nhỏ và lặp liên tục.",
+  "Drop in art at any resolution. Loaf resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
+    "Thêm hình ở bất kỳ độ phân giải nào. Loaf sẽ đổi kích thước và nén mọi hình quá lớn, nên không có hình nào bị bỏ qua vì kích thước. PNG vuông có nền trong suốt sẽ đẹp nhất.",
+  "Want a badge that moves? Drop in a GIF up to 8 MB. Loaf shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
+    "Muốn huy hiệu chuyển động? Hãy thêm GIF tối đa 8 MB. Loaf sẽ thu nhỏ và chuyển đổi sang định dạng động nhẹ để hình ảnh luôn sắc nét và tải nhanh. Nên dùng GIF nhỏ và lặp liên tục.",
   "Awards are not a fixed list. Add a custom award type, name it anything, and give it its own art. It shows up alongside the built-in trophies.":
     "Danh sách giải thưởng không cố định. Hãy thêm loại giải thưởng tùy chỉnh, đặt tên tùy ý và dùng hình riêng. Giải thưởng đó sẽ xuất hiện cùng các cúp có sẵn.",
   "Not here? Add a custom award type on the previous screen and name its file anything you like.":
@@ -483,7 +483,7 @@ const sourceWiring: Record<string, string> = {
   "Syncs to your {services}": "Đồng bộ với {services} của bạn",
   "Play trailer": "Phát trailer",
   "Open on computer": "Mở trên máy tính",
-  "Send this title to your Harbor app": "Gửi phim này đến ứng dụng Harbor của bạn",
+  "Send this title to your Loaf app": "Gửi phim này đến ứng dụng Loaf của bạn",
   "Add to your watchlist": "Thêm vào danh sách xem",
   "Marked as watched": "Đã đánh dấu là đã xem",
   "Connect to your computer to manage your library.": "Kết nối với máy tính để quản lý thư viện.",
@@ -510,7 +510,7 @@ const sourceWiring: Record<string, string> = {
   Less: "Thu gọn",
   "Two pages": "Hai trang",
   "Notes and highlights": "Ghi chú và phần tô sáng",
-  "Harbor Reader": "Trình đọc Harbor",
+  "Loaf Reader": "Trình đọc Loaf",
   "Audio position": "Vị trí âm thanh",
   "Close chapters": "Đóng danh sách chương",
   "Notes & highlights": "Ghi chú & phần tô sáng",

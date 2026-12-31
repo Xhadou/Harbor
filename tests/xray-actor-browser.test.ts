@@ -116,7 +116,7 @@ test("X-Ray rail, scene and cast grid all forward actor activation", () => {
   assert.match(source("xray-overlay"), /initialPerson=\{person\}/);
 });
 
-test("the actor browser registers with Harbor's Back navigation", () => {
+test("the actor browser registers with Loaf's Back navigation", () => {
   const source = readFileSync(
     new URL("../src/components/player/cast-modal.tsx", import.meta.url),
     "utf8",

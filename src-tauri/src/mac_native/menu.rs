@@ -2,7 +2,7 @@
 //!
 //! Setting any menu replaces Tauri's default one, so the standard Edit items
 //! are rebuilt here: without them Cmd+C/V/X/A/Z stop working in web text fields.
-//! Harbor's own items are reported to the web app as `mac-native://menu`.
+//! Loaf's own items are reported to the web app as `mac-native://menu`.
 
 use serde_json::json;
 use tauri::menu::{
@@ -12,7 +12,7 @@ use tauri::{AppHandle, Emitter, Wry};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MenuEntry {
-    /// A Harbor command, handled by the web app.
+    /// A Loaf command, handled by the web app.
     Action {
         id: &'static str,
         label: &'static str,
@@ -56,7 +56,7 @@ pub fn menu_spec() -> Vec<(&'static str, Vec<MenuEntry>)> {
     use MenuEntry::{Predefined, Separator};
     vec![
         (
-            "Harbor",
+            "Loaf",
             vec![
                 Predefined("about"),
                 Separator,
@@ -125,7 +125,7 @@ pub fn menu_spec() -> Vec<(&'static str, Vec<MenuEntry>)> {
     ]
 }
 
-/// Ids of Harbor's own items. Menu events are app-wide (the tray menu's arrive
+/// Ids of Loaf's own items. Menu events are app-wide (the tray menu's arrive
 /// too), so only these are forwarded.
 fn action_ids() -> Vec<&'static str> {
     menu_spec()
@@ -141,7 +141,7 @@ fn action_ids() -> Vec<&'static str> {
 fn predefined(app: &AppHandle, kind: &str) -> tauri::Result<PredefinedMenuItem<Wry>> {
     match kind {
         "about" => {
-            PredefinedMenuItem::about(app, Some("About Harbor"), Some(AboutMetadata::default()))
+            PredefinedMenuItem::about(app, Some("About Loaf"), Some(AboutMetadata::default()))
         }
         "services" => PredefinedMenuItem::services(app, None),
         "hide" => PredefinedMenuItem::hide(app, None),

@@ -184,7 +184,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
             Triple("off", trKey("Off"), trKey("Show all results returned by addons, including releases that do not match or may be suspicious.")),
         ), trKey("Stream safety filter")),
         checks(s.streamSort, trKey("Result order"), listOf(
-            Triple("harbor", trKey("Harbor ranking"), trKey("Harbor parses and scores every source and surfaces the best quality first.")),
+            Triple("harbor", trKey("Loaf ranking"), trKey("Loaf parses and scores every source and surfaces the best quality first.")),
             Triple("addon", trKey("Addon order"), trKey("Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.")),
         ), trKey("Result order")),
         Section(listOf(order(s.preferredLanguages, trKey("Stream ranking")), toggle(s.requirePreferredLanguage, trKey("Only show streams in my languages"))),
@@ -192,7 +192,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
     ))
 
     private val metadata = CatalogPage("metadata", trKey("Metadata providers"), "key", listOf(
-        keys(metadataKeys, subtitle = trKey("A free TMDB key adds more catalogs and artwork. Harbor also works without any key.")),
+        keys(metadataKeys, subtitle = trKey("A free TMDB key adds more catalogs and artwork. Loaf also works without any key.")),
     ))
 
     // ------------------------------------------------------------ watching
@@ -326,7 +326,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
                 shown = { s.tmdbLanguage.value.isNotEmpty() }),
         ), trKey("Titles and descriptions"), trKey("The language TMDB serves show and film text in. Separate from the interface language above."), shown = hasTmdb),
         Section(listOf(menu(s.animeTitleLanguage, trKey("Anime Title Language"), options = listOf("english" to trKey("English"), "romaji" to trKey("Romaji"), "native" to trKey("Native/Japanese"))))),
-        Section(listOf(order(s.preferredAudioLangs, trKey("Audio languages"))), subtitle = trKey("When a release ships multiple audio tracks, Harbor selects the first match from this list.")),
+        Section(listOf(order(s.preferredAudioLangs, trKey("Audio languages"))), subtitle = trKey("When a release ships multiple audio tracks, Loaf selects the first match from this list.")),
         Section(listOf(order(s.tmdbImageLangs, trKey("Artwork"))),
             subtitle = trKey("Posters, logos, and title art load in the first available language from this list. \"Original\" uses the title's own language. Needs a TMDB key."), shown = hasTmdb),
     ))
@@ -361,7 +361,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
             toggle(s.hideWatchedInCatalogs, trKey("Hide watched titles in catalogs")), toggle(s.hideUnreleased, trKey("Hide unreleased titles")),
         ), trKey("Titles")),
         checks(s.homeMode, trKey("Home style"), listOf(
-            Triple("harbor", trKey("Harbor curated"), trKey("The big picture, Top 10, trending titles and a row for each service. Your addons' lists come below, without repeats.")),
+            Triple("harbor", trKey("Loaf curated"), trKey("The big picture, Top 10, trending titles and a row for each service. Your addons' lists come below, without repeats.")),
             Triple("classic", trKey("Classic Stremio"), trKey("Continue Watching, then your installed addons. Every catalog renders as its own row, install order, no dedup, no hero.")),
         ), trKey("Home style")),
     ))
@@ -397,14 +397,14 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
                 trKey("Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this account.")),
         ), trKey("Continue Watching")),
         Section(listOf(
-            source("library", trKey("Harbor library"), null, aloneWords),
+            source("library", trKey("Loaf library"), null, aloneWords),
             toggle(s.continueSource("local"), trKey("Downloads")),
             source("trakt", trKey("Trakt progress"), null, trKey("Unavailable while Continue Watching is kept private to each profile, because Trakt progress is shared across every profile on this account.")),
             source("simkl", trKey("Simkl progress"), null, trKey("Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.")),
             source("publicmetadb", trKey("PublicMetaDB progress"), null, aloneWords),
             locked(s.cwClearProviderProgress, trKey("Also clear provider playback progress"),
                 trKey("When you dismiss a Continue Watching card, also delete its saved playback position from every connected provider. Watch history, ratings, and watchlist statuses are unchanged."), aloneWords) { s.cwPerProfile.value },
-        ), trKey("Continue Watching sources"), trKey("Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.")),
+        ), trKey("Continue Watching sources"), trKey("Choose which services feed your Continue Watching row. Turn on as many as you like and Loaf merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.")),
         Section(listOf(toggle(s.cwPreferEpisodeStill, trKey("Prefer episode still artwork")))),
     ))
 
@@ -438,7 +438,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
     // ------------------------------------------------------------ advanced
 
     private val strict = { s.addonOnlyMetadata.value }
-    private val supplies = trKey("Harbor supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.")
+    private val supplies = trKey("Loaf supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.")
 
     private val advanced = CatalogPage("advanced", trKey("Advanced"), "slider.horizontal.3", listOf(
         Section(listOf(
@@ -460,17 +460,17 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
         Section(listOf(
             toggle(s.searchTmdbTopMatch, trKey("Use TMDB for Top Match in search"),
                 trKey("Use your saved TMDB key for Top Match, even in addon-only mode. If unavailable or turned off, use your highest-priority metadata addon's search results."), shown = hasTmdb),
-            toggle(s.cinemetaEnabled, trKey("Use Harbor for title details"), supplies, rests = strict, says = {
+            toggle(s.cinemetaEnabled, trKey("Use Loaf for title details"), supplies, rests = strict, says = {
                 when {
                     strict() -> tr("Controlled by disabled built-in metadata")
                     s.cinemetaEnabled.value || f.hasMetaAddon -> null
-                    else -> tr(supplies) + "\n" + tr("No metadata addon detected. Harbor supplies them anyway so titles still load, but turn this back on unless you are installing one.")
+                    else -> tr(supplies) + "\n" + tr("No metadata addon detected. Loaf supplies them anyway so titles still load, but turn this back on unless you are installing one.")
                 }
             }),
             toggle(s.imdbApiFallback, trKey("Use free IMDb data without a TMDB key"),
                 trKey("With no TMDB key, the About panel pulls cast, crew, and title info from a free IMDb source. TMDB is still used whenever a key is set."),
                 rests = strict, says = { if (strict()) tr("Controlled by disabled built-in metadata") else null }),
-            toggle(s.addonOnlyMetadata, trKey("Disable built-in metadata"), trKey("Use installed addons and providers you configured. Disable Harbor's keyless built-in metadata and fallbacks.")),
+            toggle(s.addonOnlyMetadata, trKey("Disable built-in metadata"), trKey("Use installed addons and providers you configured. Disable Loaf's keyless built-in metadata and fallbacks.")),
         ), trKey("Titles and descriptions")),
         Section(listOf(
             toggle(s.libraryPerProfile, trKey("Keep each profile's library separate"),
@@ -526,7 +526,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
     val pages: List<CatalogPage> by lazy {
         listOf(
             own("profiles", trKey("Profiles"), "person.2", trKey("Add profile"), trKey("Kids profile"), trKey("Parent PIN"), trKey("Daily watch time"), trKey("Privileges for secondary profiles")),
-            own("harbor", trKey("Harbor account"), "person.fill", trKey("Active sessions"), trKey("Add a device"), trKey("Recovery key"), trKey("Sign out"), trKey("Delete Harbor account")),
+            own("harbor", trKey("Loaf account"), "person.fill", trKey("Active sessions"), trKey("Add a device"), trKey("Recovery key"), trKey("Sign out"), trKey("Delete Loaf account")),
             own("stremio", trKey("Import from Stremio"), "arrow.clockwise", trKey("Stremio account")),
             own("addons", trKey("Addons"), "puzzlepiece.extension", trKey("Installed addons"), trKey("Add from URL")),
             sources, metadata,
@@ -571,7 +571,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
         )
         val skipKeys = listOf(KeyRow("theIntroDbKey", trKey("TheIntroDB · intro and credits timing"), "theintrodb.org", trKey("Paste your TheIntroDB API key")))
         val subtitleKeys = listOf(
-            KeyRow("opensubtitlesApiKey", trKey("OpenSubtitles API key"), trKey("Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own."), trKey("Paste your OpenSubtitles API key"),
+            KeyRow("opensubtitlesApiKey", trKey("OpenSubtitles API key"), trKey("Searching works without a key. Adding one lets Loaf line subtitles up with the audio on its own."), trKey("Paste your OpenSubtitles API key"),
                 trKey("Get a free key at opensubtitles.com") to "https://www.opensubtitles.com/consumers"),
             KeyRow("subdlApiKey", trKey("SUBDL API key"), trKey("SUBDL returns nothing until a key is saved here."), trKey("Paste your SUBDL API key"), trKey("Get a free key at subdl.com") to "https://subdl.com/panel/api"),
             KeyRow("subsourceApiKey", trKey("Subsource API key"), trKey("Subsource returns nothing until a key is saved here."), trKey("Paste your Subsource API key"), trKey("Get your key at subsource.net") to "https://subsource.net"),

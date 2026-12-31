@@ -163,7 +163,7 @@ export type Profile = {
   kid: KidConfig | null;
   settingsLinked?: boolean;
   createdAt: number;
-  /** A stand-in made when a Harbor sign-out left no profile; the next sign-in drops it. */
+  /** A stand-in made when a Loaf sign-out left no profile; the next sign-in drops it. */
   bootstrap?: boolean;
 };
 
@@ -541,7 +541,7 @@ function pickColor(existing: Profile[]): ProfileColor {
 }
 
 /**
- * Profiles a Harbor sign-out took off this device, up to 1.0.49. They belong to the account and come back
+ * Profiles a Loaf sign-out took off this device, up to 1.0.49. They belong to the account and come back
  * from it at the next sign-in; what they held only here (tracker sign-ins, a
  * password, a parent PIN) stays where it was, under the same id, and is theirs again then.
  */
@@ -615,7 +615,7 @@ export function CompanionProfilesProvider({ children }: { children: ReactNode })
   }, []);
   const value = useMemo<ProfilesValue>(() => {
     const mainWindowOnly = (): never => {
-      throw new Error("Profile changes must be made in the main Harbor window");
+      throw new Error("Profile changes must be made in the main Loaf window");
     };
     const isNuvio = isNuvioProviderActive();
     const nuvioState = isNuvio ? loadNuvioState() : null;

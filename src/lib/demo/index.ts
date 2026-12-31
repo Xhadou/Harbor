@@ -1,8 +1,8 @@
 /**
- * The demo build (`VITE_HARBOR_DEMO=1`): Harbor signed in to an account that doesn't exist,
+ * The demo build (`VITE_HARBOR_DEMO=1`): Loaf signed in to an account that doesn't exist,
  * with invented titles and no way to reach a service. It is there so that GitHub's Windows
  * machine can photograph the real pages. vite.config.ts puts this into the page as a script of
- * its own that runs before Harbor's; nothing in the app imports it, so other builds have none.
+ * its own that runs before Loaf's; nothing in the app imports it, so other builds have none.
  */
 import { setClock } from "./clock";
 import { stayOffline } from "./network";

@@ -4,12 +4,12 @@
 /* Windows' own font, asked for by weight. By its plain name it has no medium there: 500 is drawn
    as heavy as 600. Loaded like this its weights are continuous. Only src/lib/theme.ts names it. */
 @font-face {
-  font-family: "Harbor Segoe Text";
+  font-family: "Loaf Segoe Text";
   font-weight: 100 900;
   src: local("Segoe UI Variable Text");
 }
 @font-face {
-  font-family: "Harbor Segoe Display";
+  font-family: "Loaf Segoe Display";
   font-weight: 100 900;
   src: local("Segoe UI Variable Display");
 }
@@ -7351,7 +7351,7 @@ button.hset-rail-me:hover,
    window beside the glass. Controls follow the system's settings look: rows
    gathered into rounded cards with hairlines between them, a small heading
    above each card, compact controls, an accent-coloured switch.
-   Everything here is scoped to macOS; other platforms keep Harbor's own look.
+   Everything here is scoped to macOS; other platforms keep Loaf's own look.
    --------------------------------------------------------------------------- */
 html[data-look="harbor"] .harbor-settings-shell {
   /* The title sits under the floating window controls, not beside them. */
@@ -8572,7 +8572,7 @@ html[data-look="harbor"] .anime-tune-handle {
   opacity: 0.75;
 }
 
-/* Text fields on macOS. Harbor's remote-control navigation marks the wrapper
+/* Text fields on macOS. Loaf's remote-control navigation marks the wrapper
    of a field that is being typed in, and two rules above outline that wrapper,
    caption and all, even after a mouse click. A Mac shows focus on the field
    itself: a soft ring that follows its corners. The doubled attribute outranks

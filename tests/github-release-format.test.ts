@@ -66,6 +66,17 @@ test("turns release markdown into rich note sections", () => {
   ]);
 });
 
+test("a release under the new name loses its title line the same way", () => {
+  const note = parseReleaseBody(
+    BETA_BODY.replace("# Harbor v1.0.1", "# Loaf v1.4.0"),
+    "Loaf 1.4.0",
+  );
+  assert.equal(
+    note.intro,
+    "This release adds a redesigned Season Explorer with TVDB anime support.",
+  );
+});
+
 test("flattens nested bullets and removes inline markdown", () => {
   const note = parseReleaseBody(BETA_BODY, "Harbor v1.0.1 Beta");
   assert.deepEqual(note.sections?.[1].items, [

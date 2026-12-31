@@ -176,7 +176,7 @@ enum class HeroFeed {
 }
 
 /**
- * `addonOnlyMetadata` and `metadataSources`: with Harbor's built-in details switched off, which
+ * `addonOnlyMetadata` and `metadataSources`: with Loaf's built-in details switched off, which
  * installed addon, fanart.tv or TMDB says what on a title's page. The first with something to say wins.
  * `addons` are the installed ones that serve `meta`.
  */

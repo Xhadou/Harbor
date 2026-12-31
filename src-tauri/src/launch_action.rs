@@ -1,5 +1,5 @@
-//! What an entry of the taskbar menu asks for. Windows starts Harbor again with an argument
-//! for it; a Harbor that is already running gets the argument from the second one.
+//! What an entry of the taskbar menu asks for. Windows starts Loaf again with an argument
+//! for it; a Loaf that is already running gets the argument from the second one.
 
 use serde::{Deserialize, Serialize};
 

@@ -49,13 +49,13 @@ const used: Record<string, string> = {
     "Плавно увеличивать соседние постеры при движении по ряду.",
   "German Cinema": "Немецкое кино",
   "German Films": "Немецкие фильмы",
-  "Harbor Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
-    "Harbor Rank оценивает всю карьеру, а не один успех. На ранг влияют четыре вещи: насколько хороши работы в среднем, сколько из них получили широкое признание, какие крупные премии они взяли и как часто у человека была главная роль. Каждый показатель получает свой вес, всё складывается, а затем корректируется с учётом охвата и актуальности работ. Все числа, из которых складывается оценка, показаны на карточке, так что причину всегда видно.",
-  "Harbor could not find these": "Не удалось найти эти названия",
-  "Harbor loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
-    "Harbor загружает нативный фильтр svpflow через VapourSynth и запускает SVP Manager, если он доступен. Перезапустите воспроизведение, чтобы применить.",
-  "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
-    "Меню и подписи самого Harbor. Языки субтитров вы выберете позже, и оба параметра можно изменить в Настройках.",
+  "Loaf Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
+    "Loaf Rank оценивает всю карьеру, а не один успех. На ранг влияют четыре вещи: насколько хороши работы в среднем, сколько из них получили широкое признание, какие крупные премии они взяли и как часто у человека была главная роль. Каждый показатель получает свой вес, всё складывается, а затем корректируется с учётом охвата и актуальности работ. Все числа, из которых складывается оценка, показаны на карточке, так что причину всегда видно.",
+  "Loaf could not find these": "Не удалось найти эти названия",
+  "Loaf loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
+    "Loaf загружает нативный фильтр svpflow через VapourSynth и запускает SVP Manager, если он доступен. Перезапустите воспроизведение, чтобы применить.",
+  "Loaf's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
+    "Меню и подписи самого Loaf. Языки субтитров вы выберете позже, и оба параметра можно изменить в Настройках.",
   "Hide breakdown": "Скрыть разбор",
   "Hide card": "Скрыть карточку",
   "Hide until the next episode airs, or keep showing a countdown to when it drops.":
@@ -72,7 +72,7 @@ const used: Record<string, string> = {
   Insert: "Вставить",
   "Install more shaders in Settings, Shaders to switch between them here.":
     "Установите больше шейдеров в Настройках, раздел «Шейдеры», чтобы переключаться между ними здесь.",
-  "Installed and detected. Harbor found the native svpflow plugins and VapourSynth script library.":
+  "Installed and detected. Loaf found the native svpflow plugins and VapourSynth script library.":
     "Установлено и обнаружено. Найдены нативные плагины svpflow и библиотека скриптов VapourSynth.",
   "Installed packs": "Установленные наборы",
   "Installed shaders": "Установленные шейдеры",
@@ -81,8 +81,8 @@ const used: Record<string, string> = {
   "Japanese Films": "Японские фильмы",
   "Korean Films": "Корейские фильмы",
   "Last source tried": "Последний источник",
-  "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
-    "Оставшиеся установщики от прошлых обновлений, кэш трейлеров и временные файлы трансляции. При запуске Harbor удаляет старые, оставляя только самый свежий установщик.",
+  "Leftover installers from past updates, cached trailers, and casting scratch files. Loaf clears old ones on launch, keeping only the most recent installer.":
+    "Оставшиеся установщики от прошлых обновлений, кэш трейлеров и временные файлы трансляции. При запуске Loaf удаляет старые, оставляя только самый свежий установщик.",
   "Local storage is full, these ratings live on your account only.":
     "Локальное хранилище заполнено, эти оценки хранятся только в аккаунте.",
   "Mark all read": "Отметить все прочитанными",
@@ -120,11 +120,11 @@ const used: Record<string, string> = {
   "Russian Drama": "Российские драмы",
   "Russian Films": "Фильмы России",
   "Russian Movies": "Российские фильмы",
-  "SVP is not supported by this Harbor package.": "Эта сборка Harbor не поддерживает SVP.",
+  "SVP is not supported by this Loaf package.": "Эта сборка Loaf не поддерживает SVP.",
   Shaders: "Шейдеры",
   "Show card": "Показать карточку",
-  "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
-    "Сначала войдите в аккаунт Harbor. Импортированные оценки сохраняются в вашем профиле.",
+  "Sign in to your Loaf account first. Imported ratings are saved to your profile.":
+    "Сначала войдите в аккаунт Loaf. Импортированные оценки сохраняются в вашем профиле.",
   Sort: "Сортировка",
   "Soviet Classics": "Советская классика",
   "Spanish-Language": "На испанском",

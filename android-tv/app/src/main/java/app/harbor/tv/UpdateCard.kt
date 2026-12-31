@@ -53,7 +53,7 @@ fun UpdateCard(model: AppModel, leaveFocus: () -> Unit, modifier: Modifier = Mod
                         UpdateStatus.Installing -> "Installing update"
                         is UpdateStatus.Failed -> "Update didn't finish"
                         else -> "Update available"
-                    } + "  ·  Harbor for TV ${model.version} → ${r.version}",
+                    } + "  ·  Loaf for TV ${model.version} → ${r.version}",
                     style = H.label,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -93,8 +93,8 @@ fun UpdateCard(model: AppModel, leaveFocus: () -> Unit, modifier: Modifier = Mod
 
 /** On the way to being allowed to install, on the card and in Settings. */
 internal fun needsPermission(status: UpdateStatus.NeedsPermission) =
-    if (status.refused) "Harbor still isn't allowed to install apps. Press Update to go on: the TV may ask you about it."
-    else "Allow Harbor to install apps on the page that opened, then come back."
+    if (status.refused) "Loaf still isn't allowed to install apps. Press Update to go on: the TV may ask you about it."
+    else "Allow Loaf to install apps on the page that opened, then come back."
 
 private fun progress(done: Long, total: Long): String {
     fun mb(b: Long) = String.format(Locale.US, "%.1f", b / 1_048_576.0)

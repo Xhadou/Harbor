@@ -117,7 +117,7 @@ export const HARBOR_RANK_WEIGHTS: ScoreComponents = {
   roles: 0.12,
 };
 
-// Harbor's own service publishes the lists once a week (service/scripts/refresh-rankings.mjs).
+// Loaf's own service publishes the lists once a week (service/scripts/refresh-rankings.mjs).
 // A copy kept on this device is used when the service cannot be reached, for up to two weeks.
 const FEED_BASE = "/rank";
 const askFeed = (path: string) =>

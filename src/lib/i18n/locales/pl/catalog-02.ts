@@ -28,8 +28,8 @@ const catalog02: Record<string, string> = {
   "Anime titles": "Tytuły anime",
   "Anime tweaks": "Ulepszenia anime",
   Anime4K: "Anime4K",
-  "Anime4K and smooth-motion run on the bundled mpv engine in the Harbor desktop app. They have no effect in the browser.":
-    "Anime4K i wygładzanie ruchu działają przy użyciu dołączonego silnika mpv w aplikacji komputerowej Harbor. Nie mają wpływu na odtwarzanie w przeglądarce.",
+  "Anime4K and smooth-motion run on the bundled mpv engine in the Loaf desktop app. They have no effect in the browser.":
+    "Anime4K i wygładzanie ruchu działają przy użyciu dołączonego silnika mpv w aplikacji komputerowej Loaf. Nie mają wpływu na odtwarzanie w przeglądarce.",
   "Anime4K is tuned for drawn animation. Leave this on to skip live action, or turn it off to run it on everything you watch.":
     "Anime4K jest dostrojone do animacji rysunkowej. Pozostaw tę opcję włączoną, aby pomijać materiały aktorskie, lub wyłącz ją, aby używać Anime4K do wszystkiego, co oglądasz.",
   "Anime4K isn't set up yet. Turn it on in Settings under Anime.":
@@ -44,8 +44,8 @@ const catalog02: Record<string, string> = {
   "Annie Award": "Nagroda Annie",
   Anonymous: "Anonim",
   "Another phone is already setting this TV up.": "Inny telefon już konfiguruje ten telewizor.",
-  "Another program already holds this port, usually a Stremio server that is running on this machine. Harbor tried its spare ports too. Stop that server, or leave it running and point Harbor at it in Remote streaming server below.":
-    "Inny program korzysta już z tego portu, zwykle jest to serwer Stremio uruchomiony na tym komputerze. Harbor wypróbował również porty zapasowe. Zatrzymaj ten serwer albo pozostaw go uruchomionego i wskaż go w Harbor w sekcji „Zdalny serwer strumieniowania” poniżej.",
+  "Another program already holds this port, usually a Stremio server that is running on this machine. Loaf tried its spare ports too. Stop that server, or leave it running and point Loaf at it in Remote streaming server below.":
+    "Inny program korzysta już z tego portu, zwykle jest to serwer Stremio uruchomiony na tym komputerze. Loaf wypróbował również porty zapasowe. Zatrzymaj ten serwer albo pozostaw go uruchomionego i wskaż go w Loaf w sekcji „Zdalny serwer strumieniowania” poniżej.",
   "Anti-War": "Kino antywojenne",
   Anticipated: "Oczekiwane",
   Any: "Dowolne",
@@ -68,15 +68,15 @@ const catalog02: Record<string, string> = {
   "Any streamer": "Dowolny serwis streamingowy",
   "Anyone can find and join from search":
     "Każdy może znaleźć grupę i dołączyć do niej przez wyszukiwarkę",
-  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
-    "U każdej osoby, która otworzy ten link w Harbor, adres URL przekaźnika i kod pokoju zostaną ustawione automatycznie.",
-  "Anyone with the link can open this collection once your Harbor server is live.":
-    "Gdy Twój serwer Harbor będzie działać, każda osoba mająca link będzie mogła otworzyć tę kolekcję.",
+  "Anyone who opens this link in Loaf gets the relay URL and room code set automatically.":
+    "U każdej osoby, która otworzy ten link w Loaf, adres URL przekaźnika i kod pokoju zostaną ustawione automatycznie.",
+  "Anyone with the link can open this collection once your Loaf server is live.":
+    "Gdy Twój serwer Loaf będzie działać, każda osoba mająca link będzie mogła otworzyć tę kolekcję.",
   "Anything matching your Custom calendar: tracked people, genres, providers, countries.":
     "Wszystko, co pasuje do Twojego kalendarza niestandardowego: obserwowane osoby, gatunki, dostawcy i kraje.",
   "Anything you install here saves to your Stremio account, so your addons are ready when you open Stremio on your phone.":
     "Wszystko, co tutaj zainstalujesz, zostanie zapisane na Twoim koncie Stremio, dzięki czemu dodatki będą gotowe po otwarciu Stremio na telefonie.",
-  "Anywhere in Harbor.": "W dowolnym miejscu w Harbor.",
+  "Anywhere in Loaf.": "W dowolnym miejscu w Loaf.",
   App: "Aplikacja",
   "App icon": "Ikona aplikacji",
   "App logo": "Logo aplikacji",
@@ -122,7 +122,7 @@ const catalog02: Record<string, string> = {
   "Ask if you are still watching": "Pytaj, czy nadal oglądasz",
   "Ask if you're still watching": "Pytaj, czy nadal oglądasz",
   "Ask to resume or start over": "Pytaj, czy wznowić, czy zacząć od początku",
-  "Asking that Harbor to show a code": "Prośba do tego urządzenia Harbor o wyświetlenie kodu",
+  "Asking that Loaf to show a code": "Prośba do tego urządzenia Loaf o wyświetlenie kodu",
   "Asks first: carry on, or start over.": "Najpierw pyta: kontynuować czy zacząć od początku.",
   Aspect: "Proporcje obrazu",
   "Aspect ratio": "Proporcje obrazu",
@@ -148,10 +148,10 @@ const catalog02: Record<string, string> = {
   Aurora: "Tryb Aurora",
   Australia: "Australia",
   Author: "Autor",
-  "Authorize Harbor on AniList": "Autoryzuj Harbor w AniList",
-  "Authorize Harbor on MyAnimeList": "Autoryzuj Harbor w MyAnimeList",
-  "Authorize Harbor on Simkl": "Autoryzuj Harbor w Simkl",
-  "Authorize Harbor on Trakt": "Autoryzuj Harbor w Trakt",
+  "Authorize Loaf on AniList": "Autoryzuj Loaf w AniList",
+  "Authorize Loaf on MyAnimeList": "Autoryzuj Loaf w MyAnimeList",
+  "Authorize Loaf on Simkl": "Autoryzuj Loaf w Simkl",
+  "Authorize Loaf on Trakt": "Autoryzuj Loaf w Trakt",
   Authorized: "Autoryzowano",
   "Authorized {when}": "Autoryzowano {when}",
   Auto: "Automatycznie",
@@ -168,7 +168,7 @@ const catalog02: Record<string, string> = {
   "Auto-apply audio-derived sync fixes":
     "Automatycznie stosuj korekty synchronizacji wyznaczone na podstawie dźwięku",
   "Auto-confirm peer-to-peer streaming": "Automatycznie potwierdzaj strumieniowanie peer-to-peer",
-  "Auto-deploy from Harbor": "Automatyczne wdrażanie z Harbor",
+  "Auto-deploy from Loaf": "Automatyczne wdrażanie z Loaf",
   "Auto-download": "Automatyczne pobieranie",
   "Auto-hide the Skip button after": "Automatycznie ukryj przycisk Pomiń po",
   "Auto-loading the best stream": "Automatyczne wczytywanie najlepszego strumienia",
@@ -229,8 +229,8 @@ const catalog02: Record<string, string> = {
   "Back on TMDB, click your avatar in the top right and choose Settings from the menu.":
     "Wróć do TMDB, kliknij swój awatar w prawym górnym rogu i wybierz z menu Settings.",
   "Back on display": "Wstecz na ekranie",
-  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own.":
-    "Na stronie API przewiń na sam dół. Skopiuj wartość w polu API Key i wklej ją do Harbor. Harbor zapisze ją automatycznie.",
+  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Loaf. Loaf saves it on its own.":
+    "Na stronie API przewiń na sam dół. Skopiuj wartość w polu API Key i wklej ją do Loaf. Loaf zapisze ją automatycznie.",
   "Back out mid-episode and the card keeps the exact frame you stopped on, with your progress, so it looks like a pause instead of a thumbnail.":
     "Jeśli wyjdziesz w trakcie odcinka, karta zachowa dokładną klatkę, na której odtwarzanie zostało przerwane, wraz z postępem, dzięki czemu wygląda jak pauza, a nie miniatura.",
   "Back to Discover": "Wróć do odkrywania",
@@ -238,7 +238,7 @@ const catalog02: Record<string, string> = {
   "Back to collections": "Wróć do kolekcji",
   "Back to home": "Powrót do strony głównej",
   "Back to library": "Wróć do biblioteki",
-  "Back to relay": "Wróć do Harbor Relay",
+  "Back to relay": "Wróć do Loaf Relay",
   "Back to results": "Wróć do wyników",
   "Back to the window?": "Wrócić do okna?",
   "Back to what's playing": "Wróć do odtwarzanego materiału",
@@ -335,8 +335,8 @@ const catalog02: Record<string, string> = {
   "Between meetings": "Między spotkaniami",
   "Beyond Hollywood": "Poza Hollywood",
   "Beyond the kids' shelf": "Nie tylko dla dzieci",
-  "Big Picture closes. Harbor keeps running behind it.":
-    "Tryb Big Picture zostanie zamknięty. Harbor nadal będzie działać w tle.",
+  "Big Picture closes. Loaf keeps running behind it.":
+    "Tryb Big Picture zostanie zamknięty. Loaf nadal będzie działać w tle.",
   "Big Swings": "Odważne przedsięwzięcia",
   "Bigger buffer for slow connections": "Większy bufor przy wolnych połączeniach",
   Black: "Czarny",
@@ -386,8 +386,8 @@ const catalog02: Record<string, string> = {
   "Both Sides of the Law": "Po obu stronach prawa",
   "Both devices need to be on the same Wi-Fi network, and some guest networks block devices from seeing each other.":
     "Oba urządzenia muszą być połączone z tą samą siecią Wi-Fi. Niektóre sieci dla gości uniemożliwiają urządzeniom wzajemne wykrywanie.",
-  "Both go in the boxes above. Harbor builds the URL for you.":
-    "Obie wartości wpisz w polach powyżej. Harbor utworzy adres URL za Ciebie.",
+  "Both go in the boxes above. Loaf builds the URL for you.":
+    "Obie wartości wpisz w polach powyżej. Loaf utworzy adres URL za Ciebie.",
   "Both serif and body text should stay legible at this dim.":
     "Zarówno tekst szeryfowy, jak i tekst główny powinny pozostać czytelne przy takim przyciemnieniu.",
   Bottom: "Dół",
@@ -414,8 +414,8 @@ const catalog02: Record<string, string> = {
   Brightness: "Jasność",
   "Bring in your Stremio library": "Zaimportuj bibliotekę Stremio",
   "Bring the Tissues": "Przygotuj chusteczki",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
-    "Przenieś listę do obejrzenia, dziennik, polubione filmy i listy z Letterboxd do Harbor za pośrednictwem mostu Stremboxd.",
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
+    "Przenieś listę do obejrzenia, dziennik, polubione filmy i listy z Letterboxd do Loaf za pośrednictwem mostu Stremboxd.",
   "Bring your own avatars into the library.": "Dodaj własne awatary do biblioteki.",
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "Przywraca odrzucone drobne wskazówki w aplikacji bez ponownego uruchamiania ekranu powitalnego.",
@@ -473,7 +473,7 @@ const catalog02: Record<string, string> = {
   "Building tonight's queue…": "Tworzenie kolejki na dzisiejszy wieczór…",
   "Building your voyage": "Przygotowywanie rejsu",
   "Built for desktop resolutions": "Zaprojektowano dla rozdzielczości komputerowych",
-  "Built into Harbor": "Wbudowane w Harbor",
+  "Built into Loaf": "Wbudowane w Loaf",
   "Built on Stremio": "Oparte na Stremio",
   "Built-in peer-to-peer streaming, served from your own machine.":
     "Wbudowane strumieniowanie peer-to-peer obsługiwane z tego urządzenia.",
@@ -507,8 +507,8 @@ const catalog02: Record<string, string> = {
   "Cached only": "Tylko w pamięci podręcznej",
   Caches: "Pamięci podręczne",
   Calendar: "Kalendarz",
-  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
-    "Wywołuj je z procedur obsługi onclick lub kodu JS motywu. Są stabilne i bezpieczne: każda z nich steruje rzeczywistą funkcją Harbor, więc Twój interfejs pozostanie aktualny, gdy Harbor doda nowe elementy menu.",
+  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Loaf feature, so your chrome never goes stale when Loaf adds menu items.":
+    "Wywołuj je z procedur obsługi onclick lub kodu JS motywu. Są stabilne i bezpieczne: każda z nich steruje rzeczywistą funkcją Loaf, więc Twój interfejs pozostanie aktualny, gdy Loaf doda nowe elementy menu.",
   "Cam-quality picture with audio plugged into the projector or a separate recorder. Sound is clean, but the image is still a theater capture. Better than CAM, far below a real release.":
     "Obraz jakości CAM z dźwiękiem pozyskanym z projektora lub oddzielnego rejestratora. Dźwięk jest czysty, ale obraz nadal pochodzi z nagrania kinowego. Lepsza jakość niż CAM, lecz znacznie gorsza od oficjalnego wydania.",
   "Camcorder rip": "Rip z kamery",
@@ -527,8 +527,8 @@ const catalog02: Record<string, string> = {
   Cancelling: "Anulowanie",
   Cannes: "Cannes",
   "Canvas unavailable.": "Obszar roboczy jest niedostępny.",
-  "Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.":
-    "Ogranicz ilość miejsca na dysku, jaką może zajmować pamięć podręczna. Po przekroczeniu limitu Harbor najpierw usuwa najstarsze pliki. Limit jest egzekwowany przy uruchomieniu i zamykaniu strumieni.",
+  "Cap how much disk the cache can use. When it goes over, Loaf deletes the oldest files first. Enforced on launch and as streams close.":
+    "Ogranicz ilość miejsca na dysku, jaką może zajmować pamięć podręczna. Po przekroczeniu limitu Loaf najpierw usuwa najstarsze pliki. Limit jest egzekwowany przy uruchomieniu i zamykaniu strumieni.",
   "Captions in your language": "Napisy w wybranym języku",
   "Captured directly from a film reel via a telecine machine. Picture is solid but colors can drift, and these are rare. Treat it as a stand-in until the official release lands.":
     "Materiał przechwycony bezpośrednio z taśmy filmowej za pomocą telekina. Obraz jest stabilny, ale kolory mogą się zmieniać, a takie kopie są rzadkie. Traktuj go jako wersję zastępczą do czasu pojawienia się oficjalnego wydania.",
@@ -553,7 +553,7 @@ const catalog02: Record<string, string> = {
   Catalogs: "Katalogi",
   "Catalogs & metadata": "Katalogi i metadane",
   "Catalogs to show": "Katalogi do wyświetlenia",
-  "Catch stremio:// install links inside Harbor": "Obsługuj łącza instalacyjne stremio:// w Harbor",
+  "Catch stremio:// install links inside Loaf": "Obsługuj łącza instalacyjne stremio:// w Loaf",
   Cause: "Przyczyna",
   "Celebrated actors": "Nagradzani aktorzy",
   Center: "Do środka",

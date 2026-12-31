@@ -56,7 +56,7 @@ function stepOf(gate: Gate, key: VaultKeyStep): PageStep {
 }
 
 /**
- * The page Harbor shows when nobody is signed in: sign in, make an account or reset a forgotten
+ * The page Loaf shows when nobody is signed in: sign in, make an account or reset a forgotten
  * password, one question at a time (lib/account/gate-desk.ts). The dots and the language stay where
  * they are. `onEnter` is called once the account's profiles are here, or cannot be
  * waited for any longer.

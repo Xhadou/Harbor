@@ -1,5 +1,5 @@
 /*
- * Where IMDb scores come from: OMDb, with the user's own key, and Harbor's service only as
+ * Where IMDb scores come from: OMDb, with the user's own key, and Loaf's service only as
  * the backup. This is the one module that reads the service's scores, so the backup can be
  * taken out here without touching the screens.
  */

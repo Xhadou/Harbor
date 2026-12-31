@@ -25,7 +25,7 @@ export const sourcesManifest = {
   id: "invalid.demo.sources",
   version: "1.0.0",
   name: "Demo Sources",
-  description: "Invented sources for pictures of Harbor.",
+  description: "Invented sources for pictures of Loaf.",
   types: ["movie", "series"],
   resources: ["stream"],
   catalogs: [],

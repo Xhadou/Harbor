@@ -4,7 +4,7 @@
     "This catalog came back empty. Try another one from the strip above."
   ],
   "AddonChrome.kt": [
-    "Harbor plays what your addons find. Browse the public directory, add one by URL, sign in ",
+    "Loaf plays what your addons find. Browse the public directory, add one by URL, sign in ",
     "No addons yet"
   ],
   "AddonCollectionPage.kt": [
@@ -36,20 +36,20 @@
     "Reading the manifest"
   ],
   "AddonsBrowse.kt": [
-    "Harbor could not reach the addon directory. Check this TV's network, then press Retry.",
+    "Loaf could not reach the addon directory. Check this TV's network, then press Retry.",
     "Nothing in the directory matches that name.",
     "Nothing in this category right now. Try Everything.",
     "Reading the directory"
   ],
   "AddonsOrder.kt": [
     "Add an addon first and its place in the queue will show up here.",
-    "Harbor asks your addons for streams from the top down and ranks what comes back. ",
+    "Loaf asks your addons for streams from the top down and ranks what comes back. ",
     "Moving $held. Up and Down to place it, OK to drop it.",
     "Press OK to pick an addon up, Up and Down to place it, OK to drop it.",
     "The addon you trust most belongs first."
   ],
   "AddonsPage.kt": [
-    "Browse the public directory, add one by URL, set the order Harbor asks them in, ",
+    "Browse the public directory, add one by URL, set the order Loaf asks them in, ",
     "Checking your addons",
     "Sign in to Stremio in Settings to sync your addons.",
     "Still reading this addon's manifest",
@@ -63,11 +63,11 @@
   ],
   "AniListConfig.kt": [
     "AniList did not hand back a token. Try authorizing again.",
-    "AniList sent something Harbor could not read.",
+    "AniList sent something Loaf could not read.",
     "AniList took the code but would not say who you are.",
     "AniList would not take that code. Authorize again and use the newest one.",
     "Could not reach AniList.",
-    "Could not reach Harbor to finish the sign in.",
+    "Could not reach Loaf to finish the sign in.",
     "Paste the code from AniList to continue."
   ],
   "AnimeTrackerPanel.kt": [
@@ -88,7 +88,7 @@
     "This box has no decoder for it and your receiver did not offer to take it.",
     "Your receiver accepted the format then refused the stream, so check its surround input settings.",
     "Your receiver did not offer to take $codec, so this box decodes it to PCM.",
-    "Your receiver lists $codec but Harbor's audio engine was not cleared to send it. Check the surround sound setting in the system audio menu."
+    "Your receiver lists $codec but Loaf's audio engine was not cleared to send it. Check the surround sound setting in the system audio menu."
   ],
   "BpGuideBrowseRail.kt": [
     "Delete a letter to see channels again",
@@ -122,7 +122,7 @@
   ],
   "DetailChrome.kt": [
     "Couldn't load this title",
-    "Harbor could not reach the catalog servers. Check the connection and open it again."
+    "Loaf could not reach the catalog servers. Check the connection and open it again."
   ],
   "DetailCommentCompose.kt": [
     "Goes to Trakt under your name.",
@@ -214,7 +214,7 @@
     "Opened on ${peer.label}"
   ],
   "HarborLanTrustWire.kt": [
-    "An unnamed Harbor"
+    "An unnamed Loaf"
   ],
   "HeroExpand.kt": [
     "Directed by "
@@ -256,14 +256,14 @@
   ],
   "LiveShell.kt": [
     "Couldn't load this playlist",
-    "Harbor could not reach $provider.",
-    "Harbor could not reach the provider.",
-    "Harbor plays IPTV from your own provider. Add a playlist and the guide fills in.",
+    "Loaf could not reach $provider.",
+    "Loaf could not reach the provider.",
+    "Loaf plays IPTV from your own provider. Add a playlist and the guide fills in.",
     "No channels here",
     "This playlist came back without any live channels."
   ],
   "MainScaffold.kt": [
-    "This page is not built yet. Harbor shows ${tab.label} in a row on the Home page."
+    "This page is not built yet. Loaf shows ${tab.label} in a row on the Home page."
   ],
   "MalClient.kt": [
     "MyAnimeList is cooling down after a rate block.",
@@ -273,15 +273,15 @@
     "Signed in as $stremioName"
   ],
   "OnboardStepsAccount.kt": [
-    "An auth key from a Stremio session on another device. Harbor stores the key, ",
+    "An auth key from a Stremio session on another device. Loaf stores the key, ",
     "Could not reach TMDB from this TV. You can save the key without checking it.",
-    "Harbor is an independent client. It is not affiliated with or endorsed ",
+    "Loaf is an independent client. It is not affiliated with or endorsed ",
     "Publish a theme, share a list, keep both when you reinstall.",
     "Save it anyway",
     "See what the people you follow are watching right now.",
     "Signed in as ${who.orEmpty()}",
-    "Skip this and Harbor runs on Cinemeta. You just see fewer rows.",
-    "Skip this and Harbor still works. Your library just stays local.",
+    "Skip this and Loaf runs on Cinemeta. You just see fewer rows.",
+    "Skip this and Loaf still works. Your library just stays local.",
     "TMDB did not accept that key. Check you copied the v3 key, not the read access token.",
     "The key from another Stremio session",
     "The key is saved on this device only.",
@@ -292,7 +292,7 @@
     "Use email and password"
   ],
   "OnboardStepsTaste.kt": [
-    "Harbor account linked as $harborName",
+    "Loaf account linked as $harborName",
     "Signed in as $stremioName",
     "These rows need a TMDB key before they show anything."
   ],
@@ -311,16 +311,16 @@
   ],
   "PlayerAudio.kt": [
     "Audio output failed. Try Decode on device. ($text)",
-    "Every audio track here is a format your receiver claims, so Harbor cannot stop the bitstream on this file.",
+    "Every audio track here is a format your receiver claims, so Loaf cannot stop the bitstream on this file.",
     "Holding ${alt.plan.codec} so this stick decodes the audio instead of the receiver."
   ],
   "PlayerAudioPane.kt": [
     "Go back to the list. Nothing changes.",
-    "Harbor has not read an audio track from this stream yet.",
+    "Loaf has not read an audio track from this stream yet.",
     "Keep the current track",
     "No other track in this file plays on this setup.",
     "Sound is off so the picture keeps playing. Pick a track to try again.",
-    "This output takes plain PCM only, so Harbor decodes every track on this device."
+    "This output takes plain PCM only, so Loaf decodes every track on this device."
   ],
   "PlayerAudioRow.kt": [
     "Bluetooth cannot carry "
@@ -332,10 +332,10 @@
     "Dolby Digital Plus with Atmos, sent untouched.",
     "Hand the untouched stream to the receiver when it can.",
     "If your receiver reports a format it cannot really decode, you get silence instead of sound.",
-    "Low. Harbor still hands surround formats straight to your receiver, so a receiver that overstates what it decodes can still play silent.",
+    "Low. Loaf still hands surround formats straight to your receiver, so a receiver that overstates what it decodes can still play silent.",
     "Play the best track this HDMI chain can handle.",
     "TrueHD bitstream at ${channelName(outChannels)}. Atmos rides inside the stream, so only the receiver front panel can confirm it.",
-    "You lose surround and lossless audio. If every track in the file is a format your receiver claims, Harbor cannot stop the bitstream and will say so.",
+    "You lose surround and lossless audio. If every track in the file is a format your receiver claims, Loaf cannot stop the bitstream and will say so.",
     "Your receiver did not report Atmos in Dolby Digital Plus, so this sends plain Dolby Digital Plus.",
     "Your receiver did not report DTS-HD, so this drops to the ${encodingName(encoding)} encoding. Switch to Decode on device if it drops out.",
     "Your receiver did not report DTS:X, so this drops to the ${encodingName(encoding)} core. Switch to Decode on device if it drops out."
@@ -363,7 +363,7 @@
     "Asked for, but this stream did not take it",
     "H.264 base layer, shown as SDR",
     "HEVC base layer, shown as HDR10",
-    "Harbor turned it off after repeated bad samples.",
+    "Loaf turned it off after repeated bad samples.",
     "No decode path on this display",
     "None found in this file",
     "On, the decoder is holding picture and sound together",
@@ -380,7 +380,7 @@
     "Resuming in "
   ],
   "PlayerSideSubHost.kt": [
-    "Harbor could not read that file. Press OK to try again.",
+    "Loaf could not read that file. Press OK to try again.",
     "Reading the file"
   ],
   "PlayerSkip.kt": [
@@ -485,15 +485,15 @@
     "Image, VobSub, not decodable"
   ],
   "PlayerSubsModel.kt": [
-    "Harbor cannot decode this one",
-    "Harbor could not read that file. Press OK to try again.",
+    "Loaf cannot decode this one",
+    "Loaf could not read that file. Press OK to try again.",
     "In this file",
     "No subtitles on screen",
     "Reading the file",
     "Turn subtitles off"
   ],
   "PlayerSubsPane.kt": [
-    "Find one online and Harbor will play it alongside.",
+    "Find one online and Loaf will play it alongside.",
     "Find subtitles online",
     "Look and placement",
     "No subtitle addon installed",
@@ -518,7 +518,7 @@
   ],
   "PlayerSwapSources.kt": [
     "Asking your addons",
-    "Harbor could not reach your debrid service. Check the network and try again.",
+    "Loaf could not reach your debrid service. Check the network and try again.",
     "No debrid service is linked yet, so torrent sources cannot be opened.",
     "No debrid service is linked, so that torrent cannot open.",
     "Nothing matches these filters",
@@ -533,7 +533,7 @@
     "The source your debrid service opened has no video file inside it.",
     "Top $shown of $total sources",
     "Your debrid service has hit its traffic limit and will not hand out new links.",
-    "Your debrid service is asking Harbor to slow down. Wait a moment and try again.",
+    "Your debrid service is asking Loaf to slow down. Wait a moment and try again.",
     "Your debrid service is not answering right now. That is on their end, not yours.",
     "Your debrid service rejected the saved key. Link it again from Settings.",
     "Your debrid service returned no link for that source.",
@@ -545,7 +545,7 @@
     "This stream reports a single audio track."
   ],
   "PlayerUi.kt": [
-    "Harbor is still reading this stream. Details appear once the first ",
+    "Loaf is still reading this stream. Details appear once the first ",
     "Resuming from ${playerClockText(startPositionMs)}",
     "Try another source"
   ],
@@ -559,7 +559,7 @@
     "Display does not accept Dolby Vision, so the AV1 base layer plays as HDR10.",
     "Display does not accept Dolby Vision, so the H.264 base layer plays as SDR.",
     "Display does not accept Dolby Vision, so the HEVC base layer plays as HDR10.",
-    "Harbor could not read the Dolby Vision profile in this file, and this display does ",
+    "Loaf could not read the Dolby Vision profile in this file, and this display does ",
     "Measuring source frame rate.",
     "No display mode divides ${formatFps(fps)} evenly, so the cadence is uneven.",
     "One source frame per $ratio refreshes.",
@@ -638,7 +638,7 @@
     "Community release group and tracker badges, matched as text, no images loaded",
     "Confirm before leaving the player",
     "Fade between backdrops",
-    "Harbor asks your addons for titles and descriptions in this language. ",
+    "Loaf asks your addons for titles and descriptions in this language. ",
     "Hero trailer preview",
     "Hide skip button after",
     "Hide watched in catalogs",
@@ -667,14 +667,14 @@
   "SimklConfig.kt": [
     "Could not reach Simkl to start the sign in.",
     "Lost the connection while waiting for Simkl.",
-    "Simkl sent something Harbor could not read.",
+    "Simkl sent something Loaf could not read.",
     "Simkl would not start the sign in."
   ],
   "Spoilers.kt": [
     "Hidden so nothing is given away."
   ],
   "StreamBadgePackImport.kt": [
-    "All $unsafe patterns in that pack use regex Harbor will not run. Nothing was installed.",
+    "All $unsafe patterns in that pack use regex Loaf will not run. Nothing was installed.",
     "Could not reach that link. Check the URL and try again.",
     "None of the $unsafe patterns in that pack are safe to run on a TV, and $blank were empty.",
     "That link is not a badge pack. Expected JSON badge filters.",
@@ -685,12 +685,12 @@
   "StreamBadgePackPane.kt": [
     "Add badge pack",
     "Badge packs add release group and tracker badges to source rows. ",
-    "Harbor reads at most 96 KB and keeps at most 120 badges per pack.",
-    "Harbor runs pack patterns as literal text, never as regex, and never loads pack images.",
+    "Loaf reads at most 96 KB and keeps at most 120 badges per pack.",
+    "Loaf runs pack patterns as literal text, never as regex, and never loads pack images.",
     "Nothing on this TV's clipboard. Type the link instead.",
     "Paste the badge pack's JSON link. It must be https. ",
     "Reading the badge pack",
-    "Remove a pack first. Harbor keeps up to 3."
+    "Remove a pack first. Loaf keeps up to 3."
   ],
   "StreamBadgeSlots.kt": [
     "Cuts and repacks",
@@ -698,10 +698,10 @@
     "Dubbed and subbed"
   ],
   "StreamDialogs.kt": [
-    "Harbor could not get a working stream for $what.",
-    "Harbor could not reach your debrid service. Check the network and try again.",
-    "Harbor needs at least one streaming source before it can play $what. ",
-    "Harbor tried $triedCount sources for $what and none of them played.",
+    "Loaf could not get a working stream for $what.",
+    "Loaf could not reach your debrid service. Check the network and try again.",
+    "Loaf needs at least one streaming source before it can play $what. ",
+    "Loaf tried $triedCount sources for $what and none of them played.",
     "Install a stream addon or add a debrid key in settings.",
     "Leave Big Picture and open settings",
     "No debrid service is linked yet. Add one from Settings and this gets much faster.",
@@ -714,7 +714,7 @@
     "Usually that means a debrid key has expired, no stream addon is installed yet, ",
     "We could not find a working stream",
     "Your debrid service can't process this right now.",
-    "Your debrid service is asking Harbor to slow down. Wait a moment and try again.",
+    "Your debrid service is asking Loaf to slow down. Wait a moment and try again.",
     "Your debrid service is not answering right now. That is on their end, not yours.",
     "Your debrid service rejected the saved key. Link it again from Settings.",
     "Your debrid service took too long to hand back a link.",
@@ -726,7 +726,7 @@
     "Nothing here fits the filters you set. Press up to widen them."
   ],
   "SubLangList.kt": [
-    "That file is not a subtitle Harbor can read.",
+    "That file is not a subtitle Loaf can read.",
     "That subtitle would not download. Try another."
   ],
   "ThemePickerPreview.kt": [
@@ -773,18 +773,18 @@
     "A whole series cannot be scrobbled, only an episode.",
     "Anime tracking goes to Simkl and AniList, not Trakt.",
     "Could not reach Trakt. Check the connection.",
-    "Harbor has no id for this title that Trakt understands.",
+    "Loaf has no id for this title that Trakt understands.",
     "Trakt does not know that title.",
     "Trakt is having trouble right now.",
-    "Trakt is rate limiting Harbor. Try again shortly.",
+    "Trakt is rate limiting Loaf. Try again shortly.",
     "Trakt no longer accepts this sign in. Connect again.",
     "Trakt ratings need a TMDB id and this item has none.",
-    "Trakt sent a reply Harbor could not read.",
+    "Trakt sent a reply Loaf could not read.",
     "Trakt turned that request down.",
     "Write something before posting."
   ],
   "TraktCommentPost.kt": [
-    "Harbor has no id for this title that Trakt understands.",
+    "Loaf has no id for this title that Trakt understands.",
     "Hold OK to post.",
     "Trakt already has that comment from you.",
     "Trakt is holding you off. Try again in a minute.",
@@ -817,7 +817,7 @@
   "WrappedPanels.kt": [
     "Busiest day ",
     "Connect Trakt for the whole picture.",
-    "Counted from what this Harbor has played. ",
+    "Counted from what this Loaf has played. ",
     "Play something, or connect Trakt in Settings, and this page fills in."
   ],
   "XrayUiBand.kt": [

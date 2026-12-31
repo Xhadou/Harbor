@@ -122,7 +122,7 @@ class SourceQuestionTest {
         val http = StubHTTP { HTTPResponse(200, """{"streams":[]}""") }
         runBlocking { AddonClient(http).answers(listOf(signed), SourceQuestion("movie", listOf("tt1")), StreamChoices()).answers.collect() }
         assertEquals(listOf("https://a.test/stream/movie/tt1.json?token=x"), http.sent.map { it.url })
-        // The two Harbor asks by itself are nobody's own addon, and an address is only kept as its digest.
+        // The two Loaf asks by itself are nobody's own addon, and an address is only kept as its digest.
         assertNull(Addon.origin("https://v3-cinemeta.strem.io"))
         assertFalse(a.origin!!.contains("a.test"))
     }

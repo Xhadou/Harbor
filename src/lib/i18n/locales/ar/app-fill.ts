@@ -1,8 +1,8 @@
 const appFill: Record<string, string> = {
   "Only turn this off if you already have a metadata addon installed, such as AIOMetadata or AIOStreams. Without one, titles and collections can open completely blank. Cinemeta can go stale and show released episodes as TBA, which is the reason to replace it.":
     "\u0644\u0627 \u062a\u0639\u0637\u0644 \u0647\u0630\u0627 \u0627\u0644\u062e\u064a\u0627\u0631 \u0625\u0644\u0627 \u0625\u0630\u0627 \u0643\u0627\u0646 \u0644\u062f\u064a\u0643 \u0625\u0636\u0627\u0641\u0629 \u0628\u064a\u0627\u0646\u0627\u062a \u0648\u0635\u0641\u064a\u0629 \u0645\u062b\u0628\u062a\u0629 \u0628\u0627\u0644\u0641\u0639\u0644 \u0645\u062b\u0644 AIOMetadata \u0623\u0648 AIOStreams. \u0628\u062f\u0648\u0646\u0647\u0627 \u0642\u062f \u062a\u0641\u062a\u062d \u0627\u0644\u0639\u0646\u0627\u0648\u064a\u0646 \u0648\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0627\u062a \u0641\u0627\u0631\u063a\u0629 \u062a\u0645\u0627\u0645\u0627. \u0642\u062f \u062a\u062a\u0642\u0627\u062f\u0645 Cinemeta \u0648\u062a\u0639\u0631\u0636 \u0627\u0644\u062d\u0644\u0642\u0627\u062a \u0627\u0644\u0635\u0627\u062f\u0631\u0629 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 TBA\u060c \u0648\u0647\u0630\u0627 \u0633\u0628\u0628 \u0627\u0633\u062a\u0628\u062f\u0627\u0644\u0647\u0627.",
-  "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
-    "\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u0639\u062b\u0648\u0631 \u0639\u0644\u0649 \u0625\u0636\u0627\u0641\u0629 \u0628\u064a\u0627\u0646\u0627\u062a \u0648\u0635\u0641\u064a\u0629. \u064a\u0639\u0648\u062f Harbor \u0625\u0644\u0649 Cinemeta \u062d\u062a\u0649 \u062a\u0638\u0644 \u0627\u0644\u0639\u0646\u0627\u0648\u064a\u0646 \u062a\u064f\u062d\u0645\u0651\u0644\u060c \u0644\u0643\u0646 \u0623\u0639\u062f \u062a\u0641\u0639\u064a\u0644 \u0647\u0630\u0627 \u0627\u0644\u062e\u064a\u0627\u0631 \u0645\u0627 \u0644\u0645 \u062a\u0643\u0646 \u0628\u0635\u062f\u062f \u062a\u062b\u0628\u064a\u062a \u0625\u0636\u0627\u0641\u0629.",
+  "No metadata addon detected. Loaf is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
+    "\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u0639\u062b\u0648\u0631 \u0639\u0644\u0649 \u0625\u0636\u0627\u0641\u0629 \u0628\u064a\u0627\u0646\u0627\u062a \u0648\u0635\u0641\u064a\u0629. \u064a\u0639\u0648\u062f Loaf \u0625\u0644\u0649 Cinemeta \u062d\u062a\u0649 \u062a\u0638\u0644 \u0627\u0644\u0639\u0646\u0627\u0648\u064a\u0646 \u062a\u064f\u062d\u0645\u0651\u0644\u060c \u0644\u0643\u0646 \u0623\u0639\u062f \u062a\u0641\u0639\u064a\u0644 \u0647\u0630\u0627 \u0627\u0644\u062e\u064a\u0627\u0631 \u0645\u0627 \u0644\u0645 \u062a\u0643\u0646 \u0628\u0635\u062f\u062f \u062a\u062b\u0628\u064a\u062a \u0625\u0636\u0627\u0641\u0629.",
   "Ad {n}": "إعلان {n}",
   "Starts at": "يبدأ عند",
   "Ends at": "ينتهي عند",
@@ -72,10 +72,10 @@ const appFill: Record<string, string> = {
     "{count} تقييم من المجتمع على stremio-addons.net",
   "Added to stremio-addons.net in the last 14 days": "أُضيف إلى stremio-addons.net في آخر 14 يومًا",
   Verifying: "جارٍ التحقق",
-  "Authorize Harbor on AniList": "تفويض Harbor على AniList",
+  "Authorize Loaf on AniList": "تفويض Loaf على AniList",
   "Opening AniList...": "جارٍ فتح AniList...",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
-    "فُتحت علامة تبويب في المتصفح على AniList. وافق على Harbor هناك، ثم انسخ العنوان من أعلى تلك العلامة (أو الرمز المميز إن ظهر) والصقه أدناه.",
+  "A browser tab opened on AniList. Approve Loaf there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "فُتحت علامة تبويب في المتصفح على AniList. وافق على Loaf هناك، ثم انسخ العنوان من أعلى تلك العلامة (أو الرمز المميز إن ظهر) والصقه أدناه.",
   "Paste the address or token from AniList": "الصق العنوان أو الرمز المميز من AniList",
   "Open AniList again": "افتح AniList مرة أخرى",
   "Checking with AniList...": "جارٍ التحقق مع AniList...",
@@ -198,13 +198,13 @@ const appFill: Record<string, string> = {
   "Scroll cast left": "تمرير طاقم التمثيل إلى اليسار",
   "Scroll cast right": "تمرير طاقم التمثيل إلى اليمين",
   "Time's up!": "انتهى الوقت!",
-  "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.":
-    "السفينة تبحر مبتعدة. شكرًا لمشاهدتك مع Harbor، حان وقت الإصغاء إلى الكبار.",
+  "The ship is sailing away. Thanks for watching with Loaf, it's time to listen to your grown-ups.":
+    "السفينة تبحر مبتعدة. شكرًا لمشاهدتك مع Loaf، حان وقت الإصغاء إلى الكبار.",
   "Ask a grown-up to switch profiles.": "اطلب من شخص بالغ تبديل الملفات الشخصية.",
   "Switch profile": "تبديل الملف الشخصي",
-  "Use your Harbor color": "استخدم لون Harbor الخاص بك",
-  "These avatars are Harbor originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
-    "هذه الصور الرمزية من إبداع Harbor. تُخزَّن الحزم المستوردة على هذا الجهاز فقط: أنت من يختار ما يوضع فيها، وأنت المسؤول عن ذلك المحتوى.",
+  "Use your Loaf color": "استخدم لون Loaf الخاص بك",
+  "These avatars are Loaf originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
+    "هذه الصور الرمزية من إبداع Loaf. تُخزَّن الحزم المستوردة على هذا الجهاز فقط: أنت من يختار ما يوضع فيها، وأنت المسؤول عن ذلك المحتوى.",
   "Import images": "استيراد الصور",
   "Pick one or many images. They collect in an Uploads set in your library. PNG, JPG, WebP, and GIF all work.":
     "اختر صورة واحدة أو عدة صور. تُجمَع في مجموعة Uploads داخل مكتبتك. تعمل جميع صيغ PNG وJPG وWebP وGIF.",
@@ -215,8 +215,8 @@ const appFill: Record<string, string> = {
   "Avatars display as squares, so square images fill the tile cleanly. Others are center-cropped.":
     "تظهر الصور الرمزية على هيئة مربعات، لذا تملأ الصور المربعة الخانة بالكامل. أما الصور الأخرى فتُقتَص من المنتصف.",
   "You own the content": "المحتوى ملكك",
-  "Nothing is uploaded and nothing ships with Harbor. Everything stays on this device and you are responsible for the images you add.":
-    "لا يُرفَع أي شيء ولا يأتي أي شيء مضمَّنًا مع Harbor. يبقى كل شيء على هذا الجهاز، وأنت المسؤول عن الصور التي تضيفها.",
+  "Nothing is uploaded and nothing ships with Loaf. Everything stays on this device and you are responsible for the images you add.":
+    "لا يُرفَع أي شيء ولا يأتي أي شيء مضمَّنًا مع Loaf. يبقى كل شيء على هذا الجهاز، وأنت المسؤول عن الصور التي تضيفها.",
   "About avatar packs": "حول حزم الصور الرمزية",
   "Bring your own avatars into the library.": "أضِف صورك الرمزية الخاصة إلى المكتبة.",
   "Preparing your images": "جارٍ تحضير صورك",
@@ -279,7 +279,7 @@ const appFill: Record<string, string> = {
   'No matches for "{query}"': 'لا توجد نتائج لـ "{query}"',
   'Try a different spelling, a person\'s name, a year like "1972", or a genre like "Horror".':
     'جرّب تهجئة مختلفة، أو اسم شخص، أو سنة مثل "1972"، أو نوعًا مثل "رعب".',
-  "Authorize Harbor on Simkl": "تفويض Harbor على Simkl",
+  "Authorize Loaf on Simkl": "تفويض Loaf على Simkl",
   "Requesting code from Simkl…": "جارٍ طلب رمز من Simkl…",
   "Step 1 · Open Simkl": "الخطوة 1 · افتح Simkl",
   "Step 2 · Enter this code": "الخطوة 2 · أدخل هذا الرمز",
@@ -292,7 +292,7 @@ const appFill: Record<string, string> = {
   "Pick your source": "اختر مصدرك",
   "{name} started watching": "بدأ {name} المشاهدة",
   Choose: "اختر",
-  "Authorize Harbor on Trakt": "تفويض Harbor على Trakt",
+  "Authorize Loaf on Trakt": "تفويض Loaf على Trakt",
   "Requesting code from Trakt…": "جارٍ طلب رمز من Trakt…",
   "Step 1 · Open Trakt": "الخطوة 1 · افتح Trakt",
   "Waiting for you to authorize on trakt.tv…": "في انتظار تفويضك على trakt.tv…",
@@ -323,8 +323,8 @@ const appFill: Record<string, string> = {
   "Remind me about": "ذكّرني بشأن",
   Tone: "النغمة",
   "Set reminder": "ضبط التذكير",
-  "Harbor checks a few times a day while it's open and lets you know here.":
-    "يتحقق Harbor عدة مرات يوميًا ما دام مفتوحًا ويُعلمك هنا.",
+  "Loaf checks a few times a day while it's open and lets you know here.":
+    "يتحقق Loaf عدة مرات يوميًا ما دام مفتوحًا ويُعلمك هنا.",
   "Reminder on": "التذكير مُفعّل",
   "Remind me": "ذكّرني",
   "Edit reminder": "تعديل التذكير",
@@ -368,18 +368,18 @@ const appFill: Record<string, string> = {
     "لقد وصلت إلى {max} قائمة. احذف واحدة لإفساح المجال.",
   "Add {title} to MyAnimeList": "إضافة {title} إلى MyAnimeList",
   "Add to MAL": "إضافة إلى MAL",
-  "Authorize Harbor on MyAnimeList": "تفويض Harbor على MyAnimeList",
+  "Authorize Loaf on MyAnimeList": "تفويض Loaf على MyAnimeList",
   "Opening MyAnimeList...": "جارٍ فتح MyAnimeList...",
-  "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
-    "فُتحت علامة تبويب في المتصفح على MyAnimeList. وافق على Harbor هناك، ثم انسخ الرمز أو رابط URL الصفحة والصقه أدناه.",
+  "A browser tab opened on MyAnimeList. Approve Loaf there, then copy the code or the page URL and paste it below.":
+    "فُتحت علامة تبويب في المتصفح على MyAnimeList. وافق على Loaf هناك، ثم انسخ الرمز أو رابط URL الصفحة والصقه أدناه.",
   "Paste the code or page URL": "الصق الرمز أو رابط URL الصفحة",
   "Open MyAnimeList again": "افتح MyAnimeList مرة أخرى",
   "Checking with MyAnimeList...": "جارٍ التحقق مع MyAnimeList...",
   "Connected to MyAnimeList": "تم الاتصال بـ MyAnimeList",
   "Couldn't connect to MyAnimeList": "تعذّر الاتصال بـ MyAnimeList",
   "Pick a few you love": "اختر بعضًا مما تحب",
-  "Choose up to 5 movies or shows you already like. Harbor uses them to tune your featured picks and recommendations. Totally optional.":
-    "اختر حتى 5 أفلام أو مسلسلات تحبها بالفعل. يستخدمها Harbor لضبط مختاراتك المميزة وتوصياتك. اختياري تمامًا.",
+  "Choose up to 5 movies or shows you already like. Loaf uses them to tune your featured picks and recommendations. Totally optional.":
+    "اختر حتى 5 أفلام أو مسلسلات تحبها بالفعل. يستخدمها Loaf لضبط مختاراتك المميزة وتوصياتك. اختياري تمامًا.",
   Verify: "تحقّق",
   Quiet: "هادئ",
   "Grown-ups only": "للكبار فقط",
@@ -402,7 +402,7 @@ const appFill: Record<string, string> = {
     "أفاد Trakt بأنه تم رفض التفويض. حاول مرة أخرى إن لم يكن ذلك مقصودًا.",
   "Couldn't reach Trakt": "تعذّر الوصول إلى Trakt",
   "Open Voyages": "افتح الرحلات",
-  "Harbor Voyages": "رحلات Harbor",
+  "Loaf Voyages": "رحلات Loaf",
   "Set a course": "حدّد مسارًا",
   "A short run of films you'll actually finish. You pick every stop.":
     "سلسلة قصيرة من الأفلام ستنهيها فعلًا. أنت تختار كل محطة.",
@@ -563,7 +563,7 @@ const appFill: Record<string, string> = {
   "List renamed": "تمت إعادة تسمية القائمة",
   "View my profile": "عرض ملفي الشخصي",
   Reload: "إعادة تحميل",
-  "Quit Harbor": "إنهاء Harbor",
+  "Quit Loaf": "إنهاء Loaf",
   View: "عرض",
   Shows: "المسلسلات",
   Manga: "المانغا",
@@ -756,8 +756,8 @@ const appFill: Record<string, string> = {
   "This server needs a username and password": "يتطلب هذا الخادم اسم مستخدم وكلمة مرور",
   authenticated: "تمت المصادقة",
   "Connect a Suwayomi server": "ربط خادم Suwayomi",
-  "Point Harbor at your self-hosted library to browse and install sources":
-    "وجّه Harbor إلى مكتبتك المستضافة ذاتيًا لتصفّح المصادر وتثبيتها",
+  "Point Loaf at your self-hosted library to browse and install sources":
+    "وجّه Loaf إلى مكتبتك المستضافة ذاتيًا لتصفّح المصادر وتثبيتها",
   Servers: "الخوادم",
   "Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.":
     "اجمع الأفلام والمسلسلات التي تحبها. رفّ لإعادة المشاهدة، اختيارات نهاية الأسبوع، أي شيء يبقيها قريبة منك.",
@@ -806,8 +806,8 @@ const appFill: Record<string, string> = {
   '"{name}" and everything in it will be removed. This cannot be undone.':
     'سيتم إزالة "{name}" وكل ما بداخلها. لا يمكن التراجع عن هذا الإجراء.',
   "Your folders": "مجلداتك",
-  "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
-    "المجلدات التي استورد منها Harbor أفلامك ومسلسلاتك. أعد الفحص لاكتشاف الملفات الجديدة.",
+  "Folders Loaf imported your movies and shows from. Rescan to pick up new files.":
+    "المجلدات التي استورد منها Loaf أفلامك ومسلسلاتك. أعد الفحص لاكتشاف الملفات الجديدة.",
   "1 file": "ملف واحد",
   "{n} files": "{n} ملف",
   "Remove folder": "إزالة المجلد",
@@ -870,8 +870,8 @@ const appFill: Record<string, string> = {
   "Season {n} has started": "بدأ الموسم {n}",
   "S{s} E{e} is out now": "الموسم {s} الحلقة {e} متاحة الآن",
   "{n} new episodes are out": "{n} حلقات جديدة متاحة",
-  "Harbor account": "حساب Harbor",
-  "Your handle across Harbor, and your verified status.": "معرّفك عبر Harbor، وحالة توثيقك.",
+  "Loaf account": "حساب Loaf",
+  "Your handle across Loaf, and your verified status.": "معرّفك عبر Loaf، وحالة توثيقك.",
   Titles: "العناوين",
   "No titles found in this collection.": "لم يتم العثور على عناوين في هذه المجموعة.",
   ID: "ID",
@@ -884,8 +884,8 @@ const appFill: Record<string, string> = {
   "Two columns": "عمودان",
   "Stremio didn't confirm the move. Your collection may be unchanged. Reload to see the current state.":
     "لم يؤكّد Stremio النقل. قد تكون مجموعتك دون تغيير. أعد التحميل لعرض الحالة الحالية.",
-  "Moved, but Harbor couldn't confirm the result. Reload to see the current state.":
-    "تم النقل، لكن تعذّر على Harbor تأكيد النتيجة. أعد التحميل لعرض الحالة الحالية.",
+  "Moved, but Loaf couldn't confirm the result. Reload to see the current state.":
+    "تم النقل، لكن تعذّر على Loaf تأكيد النتيجة. أعد التحميل لعرض الحالة الحالية.",
   "Everything here is already in your account.": "كل شيء هنا موجود بالفعل في حسابك.",
   "Moved 1 addon to your Stremio account. It now syncs everywhere you sign in.":
     "تم نقل إضافة واحدة إلى حساب Stremio الخاص بك. وهي تتزامن الآن أينما سجّلت الدخول.",
@@ -904,25 +904,25 @@ const appFill: Record<string, string> = {
   Paid: "مدفوع",
   Configurable: "قابل للتهيئة",
   "Browse sources": "تصفح المصادر",
-  "Harbor does not host any manga or any sources. Connect a self-hosted server you run, install a source plugin from a repository you trust, or open a folder you already have.":
-    "لا يستضيف Harbor أي مانغا أو أي مصادر. اتصل بخادم ذاتي الاستضافة تُشغّله بنفسك، أو ثبّت مكوّنًا إضافيًا للمصدر من مستودع تثق به، أو افتح مجلدًا تملكه بالفعل.",
+  "Loaf does not host any manga or any sources. Connect a self-hosted server you run, install a source plugin from a repository you trust, or open a folder you already have.":
+    "لا يستضيف Loaf أي مانغا أو أي مصادر. اتصل بخادم ذاتي الاستضافة تُشغّله بنفسك، أو ثبّت مكوّنًا إضافيًا للمصدر من مستودع تثق به، أو افتح مجلدًا تملكه بالفعل.",
   "Set up a source": "إعداد مصدر",
-  "Harbor does not host any manga. Add a source plugin from a repository you trust, connect your own server, or open a local folder. You can turn this off anytime in Settings.":
-    "لا يستضيف Harbor أي مانغا. أضف مكوّنًا إضافيًا للمصدر من مستودع تثق به، أو اتصل بخادمك الخاص، أو افتح مجلدًا محليًا. يمكنك إيقاف هذا في أي وقت من الإعدادات.",
+  "Loaf does not host any manga. Add a source plugin from a repository you trust, connect your own server, or open a local folder. You can turn this off anytime in Settings.":
+    "لا يستضيف Loaf أي مانغا. أضف مكوّنًا إضافيًا للمصدر من مستودع تثق به، أو اتصل بخادمك الخاص، أو افتح مجلدًا محليًا. يمكنك إيقاف هذا في أي وقت من الإعدادات.",
   Directing: "الإخراج",
   Writing: "الكتابة",
   Producing: "الإنتاج",
   "Says “cached” but won’t play?": "يقول “مُخزّن مؤقتًا” لكنه لا يعمل؟",
-  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
-    "“مُخزّن مؤقتًا” تعني فقط أن الإضافة تعتقد أن هذا الملف محفوظ بالفعل على debrid لديك، وجاهز للتشغيل فورًا. هذه العلامة ليست صحيحة دائمًا: أحيانًا لا يكون الملف موجودًا فعليًا بعد. عندما يحدث ذلك لا يبدأ المصدر، أو يشغّل مقطعًا قصيرًا معطوبًا. هذه ليست مشكلة من Harbor: اختر مصدرًا آخر، أو امنحه دقيقة لإنهاء التخزين المؤقت ثم حاول مجددًا.",
+  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Loaf problem: pick another source, or give it a minute to finish caching and try again.":
+    "“مُخزّن مؤقتًا” تعني فقط أن الإضافة تعتقد أن هذا الملف محفوظ بالفعل على debrid لديك، وجاهز للتشغيل فورًا. هذه العلامة ليست صحيحة دائمًا: أحيانًا لا يكون الملف موجودًا فعليًا بعد. عندما يحدث ذلك لا يبدأ المصدر، أو يشغّل مقطعًا قصيرًا معطوبًا. هذه ليست مشكلة من Loaf: اختر مصدرًا آخر، أو امنحه دقيقة لإنهاء التخزين المؤقت ثم حاول مجددًا.",
   "On your disk": "على قرصك",
   "Choose subtitles": "اختيار الترجمة",
   "No subtitles": "بدون ترجمة",
   "Couldn't load subtitles. You can start anyway and add one later in the player.":
     "تعذّر تحميل الترجمة. يمكنك البدء على أي حال وإضافة واحدة لاحقًا في المشغّل.",
-  "No subtitles found. Start anyway, Harbor keeps looking while you watch.":
-    "لم يُعثر على ترجمة. ابدأ على أي حال، وسيواصل Harbor البحث أثناء المشاهدة.",
-  "Skip, let Harbor choose": "تخطّي، دع Harbor يختار",
+  "No subtitles found. Start anyway, Loaf keeps looking while you watch.":
+    "لم يُعثر على ترجمة. ابدأ على أي حال، وسيواصل Loaf البحث أثناء المشاهدة.",
+  "Skip, let Loaf choose": "تخطّي، دع Loaf يختار",
   "Start playback": "بدء التشغيل",
   "Best match": "أفضل تطابق",
   "Finding subtitles…": "جارٍ البحث عن الترجمة…",
@@ -962,12 +962,12 @@ const appFill: Record<string, string> = {
     "افتح هذا الرابط على هاتف متصل بنفس شبكة Wi-Fi لتقليب الصفحات والتكبير واختيار الفصول بالإيماءات. أبقِ هذا القارئ مفتوحًا.",
   "Chapter finished": "انتهى الفصل",
   "Imported {n} sources, {f} could not load": "تم استيراد {n} مصدر، وتعذّر تحميل {f}",
-  "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Harbor can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Harbor to it from the Servers section.":
-    "هذا مستودع Tachiyomi / Mihon. هذه إضافات Android (APK)، لذا لا يستطيع Harbor تشغيلها مباشرةً. لاستخدام هذه المصادر على سطح المكتب، شغّل خادم Suwayomi واربط Harbor به من قسم الخوادم.",
-  "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Harbor to it from the Servers section.":
-    "هذا مستودع Mangayomi. الاستيراد الأصلي غير مدعوم بعد. للحصول على أكبر كتالوج متاح اليوم، شغّل خادم Suwayomi واربط Harbor به من قسم الخوادم.",
-  "This is a Paperback (iOS) repo, which Harbor can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
-    "هذا مستودع Paperback (iOS)، وهو ما لا يستطيع Harbor استخدامه. للحصول على مصادر لسطح المكتب، اربط خادم Suwayomi من قسم الخوادم.",
+  "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Loaf can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Loaf to it from the Servers section.":
+    "هذا مستودع Tachiyomi / Mihon. هذه إضافات Android (APK)، لذا لا يستطيع Loaf تشغيلها مباشرةً. لاستخدام هذه المصادر على سطح المكتب، شغّل خادم Suwayomi واربط Loaf به من قسم الخوادم.",
+  "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Loaf to it from the Servers section.":
+    "هذا مستودع Mangayomi. الاستيراد الأصلي غير مدعوم بعد. للحصول على أكبر كتالوج متاح اليوم، شغّل خادم Suwayomi واربط Loaf به من قسم الخوادم.",
+  "This is a Paperback (iOS) repo, which Loaf can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
+    "هذا مستودع Paperback (iOS)، وهو ما لا يستطيع Loaf استخدامه. للحصول على مصادر لسطح المكتب، اربط خادم Suwayomi من قسم الخوادم.",
   "https:// API or site URL": "https:// عنوان URL لـ API أو موقع",
   "Search {name}": "البحث في {name}",
   Latest: "الأحدث",
@@ -1060,8 +1060,8 @@ const appFill: Record<string, string> = {
     "لا توجد ترجمات جديدة غير المدرجة بالفعل.",
   "{time} left": "متبقٍ {time}",
   "Loading your library…": "جارٍ تحميل مكتبتك…",
-  "Keep controlling Harbor in the background": "مواصلة التحكم في هاربر في الخلفية",
-  "Off by default, so your controller only drives Harbor while it is the focused window. Leave it off if you play games with the same controller.":
+  "Keep controlling Loaf in the background": "مواصلة التحكم في هاربر في الخلفية",
+  "Off by default, so your controller only drives Loaf while it is the focused window. Leave it off if you play games with the same controller.":
     "معطّل افتراضيًا، ليتحكم ذراع التحكم في هاربر فقط عندما تكون نافذته نشطة. اتركه معطّلًا إذا كنت تلعب بنفس ذراع التحكم.",
   "Use Cinemeta for title metadata": "استخدام Cinemeta لبيانات العناوين",
   "Turn this off to take Cinemeta out entirely and use only your own metadata addons, such as AIOMetadata or AIOStreams. Cinemeta can go stale and show already released episodes as TBA. Leave it on unless you have a metadata addon installed, or titles will have no details.":
@@ -1083,7 +1083,7 @@ const appFill: Record<string, string> = {
   "Recovery key": "مفتاح الاسترداد",
   Paste: "الصق",
   "Signed in as {username}": "تم تسجيل الدخول ك{username}",
-  "Signed in to your Harbor account": "تم تسجيل الدخول لحسابك في Harbor",
+  "Signed in to your Loaf account": "تم تسجيل الدخول لحسابك في Loaf",
   "Sync everywhere": "مزامنة في كل مكان",
   "Your themes, lists, and profile follow you to any device.":
     "تتم مزامنة السمات والقوائم وملفك الشخصي على جميع أجهزتك.",
@@ -1099,10 +1099,10 @@ const appFill: Record<string, string> = {
   Handle: "المعرّف",
   Verified: "موثّق",
   "Verifying...": "جارٍ التحقق...",
-  "Open Harbor on desktop to verify ownership in your browser.":
-    "افتح Harbor على سطح المكتب للتحقق من الملكية عبر المتصفح.",
-  "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
-    "يفتح Stremio في متصفحك. يدعم تسجيل الدخول بالبريد الإلكتروني وFacebook وApple. لا يرى Harbor كلمة مرورك أبدًا.",
+  "Open Loaf on desktop to verify ownership in your browser.":
+    "افتح Loaf على سطح المكتب للتحقق من الملكية عبر المتصفح.",
+  "Opens Stremio in your browser. Works with email, Facebook, and Apple. Loaf never sees your password.":
+    "يفتح Stremio في متصفحك. يدعم تسجيل الدخول بالبريد الإلكتروني وFacebook وApple. لا يرى Loaf كلمة مرورك أبدًا.",
   "Subtitles already aligned": "الترجمة متزامنة بالفعل",
   "Not enough dialogue to sync": "لا يوجد حوار كافٍ للمزامنة",
   "Variable timing corrected": "تم تصحيح التوقيت المتغيّر",
@@ -1110,30 +1110,30 @@ const appFill: Record<string, string> = {
   "Timing rate": "معدل التوقيت",
   "No timing change was needed. This subtitle already matches the audio.":
     "لم يلزم تغيير التوقيت. هذه الترجمة متوافقة مع الصوت بالفعل.",
-  "Harbor couldn't analyze the audio for this source. Try again or adjust it manually.":
-    "تعذّر على Harbor تحليل صوت هذا المصدر. حاول مجددًا أو اضبطه يدويًا.",
+  "Loaf couldn't analyze the audio for this source. Try again or adjust it manually.":
+    "تعذّر على Loaf تحليل صوت هذا المصدر. حاول مجددًا أو اضبطه يدويًا.",
   "There isn't enough readable dialogue in this subtitle to measure its timing.":
     "لا يوجد حوار مقروء كافٍ في هذه الترجمة لقياس توقيتها.",
   "This subtitle appears to be for a different cut. Try another match.":
     "يبدو أن هذه الترجمة تخص نسخة مختلفة. جرّب تطابقًا آخر.",
-  "The timing checks disagreed, so Harbor left the subtitle unchanged.":
-    "اختلفت نتائج فحوص التوقيت، لذلك ترك Harbor الترجمة دون تغيير.",
+  "The timing checks disagreed, so Loaf left the subtitle unchanged.":
+    "اختلفت نتائج فحوص التوقيت، لذلك ترك Loaf الترجمة دون تغيير.",
   "The timing difference was too large to correct safely. Try another subtitle.":
     "كان فرق التوقيت كبيرًا جدًا لتصحيحه بأمان. جرّب ترجمة أخرى.",
   "There wasn't enough matching dialogue to make a safe correction.":
     "لم يوجد حوار متطابق كافٍ لإجراء تصحيح آمن.",
-  "Harbor couldn't find a reliable timing correction for this subtitle.":
-    "لم يتمكن Harbor من إيجاد تصحيح توقيت موثوق لهذه الترجمة.",
-  "This one also replaces Harbor's bundled players and tools, so it installs through Harbor Shipyard. Harbor closes, the installer finishes, then Harbor reopens.":
-    "يستبدل هذا التحديث أيضًا المشغّلات والأدوات المضمّنة في Harbor، لذلك يُثبّت عبر Harbor Shipyard. سيُغلق Harbor، ويُنهي المثبّت عمله، ثم يُفتح Harbor من جديد.",
-  "This one installs through Harbor Shipyard, but the update manifest carries no signature for it. Harbor will not run an installer it cannot verify. Download it and run it yourself.":
-    "يُثبّت هذا التحديث عبر Harbor Shipyard، لكن بيان التحديث لا يحمل توقيعًا له. لن يشغّل Harbor مثبّتًا لا يستطيع التحقق منه. نزّله وشغّله بنفسك.",
+  "Loaf couldn't find a reliable timing correction for this subtitle.":
+    "لم يتمكن Loaf من إيجاد تصحيح توقيت موثوق لهذه الترجمة.",
+  "This one also replaces Loaf's bundled players and tools, so it installs through Loaf Shipyard. Loaf closes, the installer finishes, then Loaf reopens.":
+    "يستبدل هذا التحديث أيضًا المشغّلات والأدوات المضمّنة في Loaf، لذلك يُثبّت عبر Loaf Shipyard. سيُغلق Loaf، ويُنهي المثبّت عمله، ثم يُفتح Loaf من جديد.",
+  "This one installs through Loaf Shipyard, but the update manifest carries no signature for it. Loaf will not run an installer it cannot verify. Download it and run it yourself.":
+    "يُثبّت هذا التحديث عبر Loaf Shipyard، لكن بيان التحديث لا يحمل توقيعًا له. لن يشغّل Loaf مثبّتًا لا يستطيع التحقق منه. نزّله وشغّله بنفسك.",
   "Download installer": "تنزيل المثبّت",
   "Install and reopen": "التثبيت وإعادة الفتح",
-  "Harbor is closing. Harbor Shipyard will finish and reopen it.":
-    "يجري إغلاق Harbor. سيُنهي Harbor Shipyard التثبيت ثم يعيد فتحه.",
-  "Harbor Shipyard did not finish updating Harbor. Nothing was changed.":
-    "لم يُكمل Harbor Shipyard تحديث Harbor. لم يتغيّر شيء.",
+  "Loaf is closing. Loaf Shipyard will finish and reopen it.":
+    "يجري إغلاق Loaf. سيُنهي Loaf Shipyard التثبيت ثم يعيد فتحه.",
+  "Loaf Shipyard did not finish updating Loaf. Nothing was changed.":
+    "لم يُكمل Loaf Shipyard تحديث Loaf. لم يتغيّر شيء.",
   Dismiss: "تجاهل",
 };
 

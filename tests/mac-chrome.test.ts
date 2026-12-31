@@ -56,7 +56,7 @@ test("coerceDesktopSettings opens title pages at the top once, then respects the
   assert.equal("resumeDetailScroll" in coerceDesktopSettings(base, "macos"), false);
 });
 
-test("coerceDesktopSettings puts a saved interface zoom back to 100% in Harbor's look only", () => {
+test("coerceDesktopSettings puts a saved interface zoom back to 100% in Loaf's look only", () => {
   const zoomed = { uiScale: 0.8 };
   assert.equal(coerceDesktopSettings(zoomed, "macos").uiScale, 1);
   assert.equal(coerceDesktopSettings(zoomed, "linux"), zoomed);

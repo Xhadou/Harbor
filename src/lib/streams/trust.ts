@@ -293,7 +293,7 @@ function checkOne(
     if (!ok) return "anime-title-mismatch";
   }
 
-  // A native library row's fileIdx is Harbor's own guess, so its filename is still checked.
+  // A native library row's fileIdx is Loaf's own guess, so its filename is still checked.
   const hasFileIdx = s.fileIdx != null && !s.addonId?.endsWith("-library");
   if (
     strict &&
@@ -427,10 +427,7 @@ function sequelMarker(title: string): number | null {
 }
 
 function tokenize(text: string): string[] {
-  const lower = text
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "");
+  const lower = text.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
   // Keep Arabic, CJK and other scripts instead of silently discarding them.
   const words = lower.match(/[\p{L}\p{N}]+/gu) ?? [];
   return words.filter((w) => w.length >= 3 && !TITLE_STOPWORDS.has(w));

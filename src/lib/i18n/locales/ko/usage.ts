@@ -42,8 +42,7 @@ const usage: Record<string, string> = {
     "이번 달 모바일 데이터 {limit} 중 {used}를 사용했습니다.",
   "Your mobile data limit is reached": "모바일 데이터 한도에 도달했습니다",
   "Play anyway": "그래도 재생",
-  "Harbor picks smaller sources until next month.":
-    "Harbor가 다음 달까지 더 작은 소스를 선택합니다.",
+  "Loaf picks smaller sources until next month.": "Loaf가 다음 달까지 더 작은 소스를 선택합니다.",
   "{n} episodes#one": "에피소드 {n}개",
   "{n} episodes#few": "에피소드 {n}개",
   "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":

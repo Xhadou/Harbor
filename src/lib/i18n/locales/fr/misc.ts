@@ -1,7 +1,7 @@
 const misc: Record<string, string> = {
   "#{position} in {label} Today": "Nº {position} dans {label} aujourd’hui",
-  "'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    "Page de configuration dans le navigateur intégré de Harbor. Choisissez vos options. Lorsque vous cliquez sur Installer sur cette page, Harbor récupère automatiquement le lien et met à jour l’extension.",
+  "'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.":
+    "Page de configuration dans le navigateur intégré de Loaf. Choisissez vos options. Lorsque vous cliquez sur Installer sur cette page, Loaf récupère automatiquement le lien et met à jour l’extension.",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     "Page de configuration. Choisissez vos options, puis copiez le lien d’installation fourni et collez-le ci-dessous pour mettre à jour l’extension.",
   "About the same": "À peu près identique",
@@ -9,7 +9,7 @@ const misc: Record<string, string> = {
   "Academy Awards": "Oscars",
   Actions: "Actions",
   Active: "Actif",
-  "Add a TMDB key for the full Harbor": "Ajoutez une clé TMDB pour profiter de Harbor au complet",
+  "Add a TMDB key for the full Loaf": "Ajoutez une clé TMDB pour profiter de Loaf au complet",
   "Add a TMDB key in settings first": "Ajoutez d’abord une clé TMDB dans les paramètres",
   "Add a TMDB key in Settings to see cast, related titles, and trailers here.":
     "Ajoutez une clé TMDB dans les paramètres pour voir ici la distribution, les titres similaires et les bandes-annonces.",
@@ -27,8 +27,8 @@ const misc: Record<string, string> = {
   Alignment: "Alignement",
   AMC: "AMC",
   "AniList Comments": "Commentaires AniList",
-  "Anyone with the link can open this collection once your Harbor server is live.":
-    "Toute personne disposant du lien pourra ouvrir cette collection dès que votre serveur Harbor sera en ligne.",
+  "Anyone with the link can open this collection once your Loaf server is live.":
+    "Toute personne disposant du lien pourra ouvrir cette collection dès que votre serveur Loaf sera en ligne.",
   Australia: "Australie",
   Auto: "Automatique",
   "Back to collections": "Retour aux collections",
@@ -84,10 +84,10 @@ const misc: Record<string, string> = {
   "Collapse sidebar": "Réduire la barre latérale",
   "Comments are hidden": "Les commentaires sont masqués",
   "Hosted elsewhere": "Hébergé ailleurs",
-  "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
-    "Ces offres sont gérées par un tiers. Harbor n’y est pas affilié et ne reçoit rien pour une inscription. Les tarifs et conditions actuels sont sur leur site.",
-  "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
-    "Un tiers gère ce service. Harbor n’y est pas affilié, ne le revend pas et ne reçoit rien si vous vous inscrivez. Le prix et le contenu sont sur leur site.",
+  "A third party runs these plans. Loaf is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
+    "Ces offres sont gérées par un tiers. Loaf n’y est pas affilié et ne reçoit rien pour une inscription. Les tarifs et conditions actuels sont sur leur site.",
+  "A third party operates this. Loaf is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
+    "Un tiers gère ce service. Loaf n’y est pas affilié, ne le revend pas et ne reçoit rien si vous vous inscrivez. Le prix et le contenu sont sur leur site.",
   "Show comments": "Afficher les commentaires",
   "Hide comments": "Masquer les commentaires",
   "Comments may take a moment to appear on Trakt":
@@ -103,8 +103,8 @@ const misc: Record<string, string> = {
     "Connectez votre compte AniList pour voir les fils de discussion et les commentaires du forum.",
   Connected: "Connecté",
   "Contains spoiler": "Contient un spoiler",
-  "Continue Watching, then your addon catalogs in install order. No hero, no Harbor rails.":
-    "Reprendre la lecture, puis les catalogues de vos extensions dans l’ordre d’installation. Aucun visuel principal ni aucune rangée Harbor.",
+  "Continue Watching, then your addon catalogs in install order. No hero, no Loaf rails.":
+    "Reprendre la lecture, puis les catalogues de vos extensions dans l’ordre d’installation. Aucun visuel principal ni aucune rangée Loaf.",
   copied: "copié",
   Copy: "Copier",
   Corner: "Coin",
@@ -131,8 +131,8 @@ const misc: Record<string, string> = {
   Discover: "Découvrir",
   Documentary: "Documentaire",
   Documentation: "Documentation",
-  "Does Harbor {version} feel better or worse than the version you had before?":
-    "Harbor {version} vous semble-t-il meilleur ou moins bon que la version précédente ?",
+  "Does Loaf {version} feel better or worse than the version you had before?":
+    "Loaf {version} vous semble-t-il meilleur ou moins bon que la version précédente ?",
   "Don't have an account?": "Vous n’avez pas de compte ?",
   Done: "Terminé",
   "Done editing": "Terminer la modification",
@@ -144,7 +144,7 @@ const misc: Record<string, string> = {
   Emmys: "Emmys",
   Enabled: "Activé",
   English: "Anglais",
-  "Enter Harbor": "Accéder à Harbor",
+  "Enter Loaf": "Accéder à Loaf",
   "Enter your PIN": "Saisissez votre code PIN",
   Episode: "Épisode",
   Episodes: "Épisodes",
@@ -165,8 +165,8 @@ const misc: Record<string, string> = {
   Fix: "Corriger",
   "Focus PIN entry": "Focus sur la saisie du code PIN",
   Font: "Police",
-  "For now, please open this site on a desktop, or build Harbor from source.":
-    "Pour l’instant, veuillez ouvrir ce site sur un ordinateur ou compiler Harbor depuis le code source.",
+  "For now, please open this site on a desktop, or build Loaf from source.":
+    "Pour l’instant, veuillez ouvrir ce site sur un ordinateur ou compiler Loaf depuis le code source.",
   "Built for Adventure!": "Conçu pour l'aventure !",
   "found by": "trouvé par",
   France: "France",
@@ -185,8 +185,8 @@ const misc: Record<string, string> = {
   "Golden Lion": "Lion d’or",
   "Grid view": "Vue en grille",
   "Hang tight, won't be a sec.": "Un instant, ce sera vite fait.",
-  "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
-    "Harbor récupère les titres actuellement les plus populaires de chaque service. Désactivez ceux auxquels vous n’êtes pas abonné.",
+  "Loaf pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
+    "Loaf récupère les titres actuellement les plus populaires de chaque service. Désactivez ceux auxquels vous n’êtes pas abonné.",
   "Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.":
     "Rendez-vous dans Découvrir. Cinemeta et OpenSubtitles couvrent l’essentiel ; Torrentio avec une clé de débridage couvre presque tout le reste.",
   Hebrew: "Hébreu",
@@ -288,8 +288,8 @@ const misc: Record<string, string> = {
   Official: "Officiel",
   Oldest: "Les plus anciens",
   "On Stremio-Addons": "Sur Stremio-Addons",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
-    "Sur le Web, Harbor ne peut accéder qu’aux extensions qui autorisent l’accès depuis un navigateur (Torrentio, TorBox, Cinemeta). Pour les titres qui ne sont pas encore sortis, il n’existe généralement aucune source.",
+  "On the web, Loaf can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
+    "Sur le Web, Loaf ne peut accéder qu’aux extensions qui autorisent l’accès depuis un navigateur (Torrentio, TorBox, Cinemeta). Pour les titres qui ne sont pas encore sortis, il n’existe généralement aucune source.",
   "Only 1 source after filtering": "Une seule source après filtrage",
   "Only 2 sources after filtering": "Seulement 2 sources après filtrage",
   Opacity: "Opacité",
@@ -401,8 +401,8 @@ const misc: Record<string, string> = {
     "Six façons de commencer. Touchez-en une et nous filtrerons le catalogue pour vous.",
   Skip: "Passer",
   "Skip for now": "Ignorer pour l’instant",
-  "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
-    "Passez cette étape si vous préférez utiliser uniquement Cinemeta. Harbor fonctionnera quand même, mais vous verrez simplement moins de rangées.",
+  "Skip if you'd rather just use Cinemeta. Loaf still works, you'll just see fewer rails.":
+    "Passez cette étape si vous préférez utiliser uniquement Cinemeta. Loaf fonctionnera quand même, mais vous verrez simplement moins de rangées.",
   "Skip setup": "Ignorer la configuration",
   "Slide {n}": "Diapositive {n}",
   Slot: "Emplacement",
@@ -447,8 +447,8 @@ const misc: Record<string, string> = {
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
     "Ces rangées s’activent dès qu’une clé TMDB est définie. Vous pourrez y revenir à tout moment dans les Paramètres.",
   "This collection is no longer here.": "Cette collection n’existe plus.",
-  "This instance of Harbor is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
-    "Cette version de Harbor est conçue pour les ordinateurs. Nos applications iOS et Android autonomes seront bientôt disponibles, chacune avec une expérience sur mesure, pensée d’abord pour le mobile et conçue pour sa plateforme native.",
+  "This instance of Loaf is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
+    "Cette version de Loaf est conçue pour les ordinateurs. Nos applications iOS et Android autonomes seront bientôt disponibles, chacune avec une expérience sur mesure, pensée d’abord pour le mobile et conçue pour sa plateforme native.",
   "This source": "Cette source",
   "This thread is locked.": "Cette discussion est verrouillée.",
   "this title": "ce titre",
@@ -488,13 +488,13 @@ const misc: Record<string, string> = {
   Torrents: "Torrents",
   "Trakt Comments": "Commentaires Trakt",
   Transport: "Transport",
-  "Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here.":
-    "Les tendances mesurent la progression du nombre d’étoiles au fil de vos visites sur Harbor. Revenez demain sur la page des extensions pour voir apparaître ici les plus fortes progressions.",
+  "Trending tracks star growth across your Loaf visits. Open the addons page again tomorrow and the top risers will appear here.":
+    "Les tendances mesurent la progression du nombre d’étoiles au fil de vos visites sur Loaf. Revenez demain sur la page des extensions pour voir apparaître ici les plus fortes progressions.",
   "Trending, in theaters, what's on every streamer.":
     "Les tendances, les sorties au cinéma et les programmes de chaque plateforme.",
   Troubleshooting: "Dépannage",
-  "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
-    "Essayez de vous connecter à Stremio pour que Harbor puisse utiliser votre collection d’extensions. Pour les titres anciens ou étrangers, Torrentio et une extension de débridage sont souvent nécessaires pour trouver des sources.",
+  "Try signing in to Stremio so Loaf can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
+    "Essayez de vous connecter à Stremio pour que Loaf puisse utiliser votre collection d’extensions. Pour les titres anciens ou étrangers, Torrentio et une extension de débridage sont souvent nécessaires pour trouver des sources.",
   "Turn off": "Désactiver",
   "Turn on": "Activer",
   Types: "Types",
@@ -511,14 +511,14 @@ const misc: Record<string, string> = {
   "update.errorServer": "Une erreur s’est produite lors de la connexion au serveur de mise à jour.",
   "update.failed": "Échec de la mise à jour",
   "update.fetching": "Récupération de la dernière version",
-  "update.harborVersion": "Harbor {version}",
+  "update.harborVersion": "Loaf {version}",
   "update.installing": "Installation de la mise à jour",
   "update.installRestart": "Installer et redémarrer",
-  "update.keepUsing": "Continuer à utiliser Harbor pendant le téléchargement",
+  "update.keepUsing": "Continuer à utiliser Loaf pendant le téléchargement",
   "update.later": "Plus tard",
   "update.of": "{downloaded} sur {total}",
   "update.ready": "Mise à jour prête à être installée",
-  "update.restartAuto": "Harbor redémarrera automatiquement.",
+  "update.restartAuto": "Loaf redémarrera automatiquement.",
   Updated: "Mis à jour",
   "URLs can carry debrid keys or tokens; reveal when you need to copy":
     "Les URL peuvent contenir des clés ou des jetons de débridage ; affichez-les lorsque vous devez les copier",
@@ -537,8 +537,8 @@ const misc: Record<string, string> = {
   "We need to check your age before you sail ahead. Three quick questions a working adult would know in their sleep. Get them all right and the adult shelf opens.":
     "Nous devons vérifier votre âge avant de poursuivre la traversée. Trois petites questions auxquelles tout adulte qui travaille saurait répondre les yeux fermés. Répondez correctement aux trois pour accéder au rayon adulte.",
   Western: "Western",
-  "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
-    "Au démarrage de la lecture, Harbor recherche et charge automatiquement un sous-titre dans l’une de ces langues. La première correspondance disponible est utilisée, placez donc votre langue principale en premier.",
+  "When playback starts, Loaf finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
+    "Au démarrage de la lecture, Loaf recherche et charge automatiquement un sous-titre dans l’une de ces langues. La première correspondance disponible est utilisée, placez donc votre langue principale en premier.",
   "Where your video comes from": "D’où vient votre vidéo",
   "Wide search · still empty": "Recherche étendue · toujours vide",
   Windowed: "Fenêtré",
@@ -588,8 +588,8 @@ const misc: Record<string, string> = {
     "Vous avez envoyé beaucoup de collections aujourd'hui. Réessayez demain.",
   "This collection's name or description is not allowed.":
     "Le nom ou la description de cette collection n'est pas autorisé.",
-  "Sign in to Harbor to send collections to friends.":
-    "Connectez-vous à Harbor pour envoyer des collections à vos amis.",
+  "Sign in to Loaf to send collections to friends.":
+    "Connectez-vous à Loaf pour envoyer des collections à vos amis.",
   "Add a movie or show to this collection first.":
     "Ajoutez d'abord un film ou une série à cette collection.",
   "Could not load your friends.": "Impossible de charger vos amis.",

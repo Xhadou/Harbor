@@ -18,7 +18,7 @@ class SessionsTest {
     private var clock = 1_798_000_000_000L
     private val service = FakeService()
     private val prefs = FakePrefs().also { it.map["harborUserId"] = "acct" }
-    private val sessions = Sessions(prefs, HarborAccount(prefs, "http://127.0.0.1:9"), "Harbor 1.0.0", "Android phone", service) { clock }
+    private val sessions = Sessions(prefs, HarborAccount(prefs, "http://127.0.0.1:9"), "Loaf 1.0.0", "Android phone", service) { clock }
     private val key = Sessions.KEY
 
     private fun kept() = service.docs[key]!!.second.jsonObject
@@ -95,7 +95,7 @@ class SessionsTest {
     }
 
     @Test fun whenADeviceWasLastUsed() {
-        val info = SessionInfo("a", "TV", "Harbor", "Android 9", clock, current = false, endable = true)
+        val info = SessionInfo("a", "TV", "Loaf", "Android 9", clock, current = false, endable = true)
         val utc = TimeZone.getTimeZone("UTC")
         val day = 24 * 3_600_000L
         val today = info.seen(clock + 1_000, Locale.GERMANY, utc)

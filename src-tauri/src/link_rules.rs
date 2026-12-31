@@ -1,5 +1,5 @@
 //! Who opens links of a kind (`harbor://`, `stremio://`) on Windows, where another app may
-//! want the same ones: the other Harbor claims `harbor://` each time it starts, and Stremio
+//! want the same ones: the original Harbor claims `harbor://` each time it starts, and Stremio
 //! owns `stremio://`. Only decides; `windows_shell/links.rs` reads and writes the registry.
 
 use std::path::{Path, PathBuf};
@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 /// What the person said about a kind of link in Settings.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Choice {
-    /// Nothing: Harbor takes the links while no other app has them. Not said of Stremio's, which
-    /// Harbor only takes when asked to.
+    /// Nothing: Loaf takes the links while no other app has them. Not said of Stremio's, which
+    /// Loaf only takes when asked to.
     Unsaid,
     Take,
     Leave,
@@ -52,7 +52,7 @@ fn program(command: &str) -> Option<PathBuf> {
     (!path.is_empty()).then(|| PathBuf::from(path))
 }
 
-/// The other Harbor leaves its entry behind when it is uninstalled, so a handler whose program
+/// The original Harbor leaves its entry behind when it is uninstalled, so a handler whose program
 /// is gone holds nothing. `is_gone` must be sure: a drive that is not plugged in is not gone.
 pub(crate) fn holder(
     command: Option<&str>,

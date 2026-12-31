@@ -71,7 +71,7 @@ export function SecondaryPrivilegesCard() {
         leading={<Clock size={18} strokeWidth={2} />}
         label={t("Allow configuring the profile prompt")}
         sub={t(
-          "Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.",
+          "Allows secondary profiles to change when Loaf asks who is watching and whether the profile sound plays.",
         )}
         value={privs.canManageStartup}
         onChange={(v) => updatePriv("canManageStartup", v)}
@@ -88,12 +88,12 @@ export function SecondaryPrivilegesCard() {
         onChange={(v) => updatePriv("canViewAccountProvider", v)}
       />
 
-      {/* 4. Harbor Account tab */}
+      {/* 4. Loaf Account tab */}
       <ToggleRow
         leading={<Cloud size={18} strokeWidth={2} />}
-        label={t("Allow managing Harbor account")}
+        label={t("Allow managing Loaf account")}
         sub={t(
-          "Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.",
+          "Allows secondary profiles to access the Loaf account tab to view sync status and manage cloud credentials.",
         )}
         value={privs.canViewHarborAccount}
         onChange={(v) => updatePriv("canViewHarborAccount", v)}

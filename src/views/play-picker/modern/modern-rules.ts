@@ -34,7 +34,7 @@ function isReadyLink(s: ScoredStream): boolean {
 }
 
 /**
- * What this look calls cached, whoever says so: a debrid's library has it, Harbor's check of a
+ * What this look calls cached, whoever says so: a debrid's library has it, Loaf's check of a
  * debrid or the add-on calls it cached, or it is a link that its add-on does not call uncached. A
  * row names the debrid and not who says so. A web page is never cached, whatever signs it has.
  */
@@ -140,7 +140,7 @@ function ownText(s: TitleSource): string | undefined {
   return firstLine(s.title) ? s.title : s.description;
 }
 
-/** Harbor's own debrid library keeps the file's name where add-ons have their label. */
+/** Loaf's own debrid library keeps the file's name where add-ons have their label. */
 function fileInLabel(s: Pick<ScoredStream, "addonId" | "name">): string | undefined {
   return /^(?:rd|tb|ad|pm|dl)-library$/.test(s.addonId) ? firstLine(s.name) : undefined;
 }
@@ -267,7 +267,7 @@ const ABOVE_SD = mark(
   "(?:480|720|1080|1440|2160|4320)[pi]|(?<!\\d[.,])[48]k|[fqu]hd|(?<!(?:dts|true)[ .-])hd(?![ .-](?:ma|hra|audio|cam|ts|tc|tv|rip))",
 );
 const CALLED_SD = mark("sd|(?!480|720)\\d{3}[pi]");
-/** What a label can say, in the values Harbor has; it has none for the last. */
+/** What a label can say, in the values Loaf has; it has none for the last. */
 const LABELLED: readonly (readonly [RegExp, Resolution | null])[] = [
   [mark("2160[pi]|(?<!\\d[.,])4k|u(?:ltra[ -]?)?hd"), "4K"],
   [mark("1080[pi]|f(?:ull[ -]?)?hd"), "1080p"],
@@ -286,7 +286,7 @@ function textsOf(s: ScoredStream): string {
 /**
  * The parser answers "SD" when it read no resolution at all. Then the one that the add-on's label
  * says is it, outside of its own name and if no text says another number. Without one "SD" is no
- * answer with nothing else read either, which is where Harbor shows "No quality label"
+ * answer with nothing else read either, which is where Loaf shows "No quality label"
  * (qualityConfidence), nor where the add-on names a higher one.
  */
 export function knownResolution(s: ScoredStream): Resolution | null {
@@ -305,7 +305,7 @@ export function knownResolution(s: ScoredStream): Resolution | null {
 
 const ATMOS = mark("atmos");
 
-/** Harbor's parser keeps one codec of a sound, and Atmos comes on top of these two. */
+/** Loaf's parser keeps one codec of a sound, and Atmos comes on top of these two. */
 export function hasAtmos(s: ScoredStream): boolean {
   const { codec } = s.audio;
   const canHave = (codec === "DD+" || codec === "TrueHD") && !ATMOS.test(s.addonName);
@@ -418,7 +418,7 @@ const NOTHING: readonly string[] = [];
 
 const FACETS = new Map(FACET_DIMS.map((dim) => [dim.key, dim]));
 
-/** Harbor's own facets, so that this look does not decide them again. */
+/** Loaf's own facets, so that this look does not decide them again. */
 const FACET_KEYS: Partial<Record<ModernDimKey, string>> = {
   source: "source",
   codec: "codec",
@@ -461,7 +461,7 @@ function dimValue(
     case "addon":
       return ctx.addonOf(s).id;
     case "availability":
-      // Harbor's facet goes by debrids alone, and a row can say "Cached" without one.
+      // Loaf's facet goes by debrids alone, and a row can say "Cached" without one.
       return startsAtOnce(s) ? "Cached" : facetValue(s, key);
     default:
       return facetValue(s, key);

@@ -13,7 +13,7 @@ Homebrew one. A closure that raises the floor past HIGHEST_ALLOWED_MINIMUM_MAJOR
 fails the build instead, because that is Homebrew moving its bottle to a newer
 macOS and stranding every Mac below the new floor.
 
-The finalize command runs through Tauri's beforeBundleCommand after the Harbor
+The finalize command runs through Tauri's beforeBundleCommand after the Loaf
 binary has been linked. It rewrites the binary's Homebrew load commands, drops
 any repeated LC_RPATH, and runs verify-app's Mach-O and minimum-OS checks over
 the binary and the staged libraries against the floor prepare computed, so a
@@ -60,11 +60,11 @@ from macos_macho import (
 )
 
 
-# Where the thumbnail mpv goes, relative to Contents. Harbor looks for it there
+# Where the thumbnail mpv goes, relative to Contents. Loaf looks for it there
 # first (`locate_mpv` in src-tauri/src/thumbs.rs).
 HELPER_MPV = "Helpers/mpv"
 
-# The Dock menu while Harbor is quit. Info.plist names it (NSDockTilePlugIn).
+# The Dock menu while Loaf is quit. Info.plist names it (NSDockTilePlugIn).
 DOCK_PLUGIN = "PlugIns/HarborDockTile.docktileplugin"
 
 # A build meant only for the Mac it is made on can lift the ceiling with
@@ -238,7 +238,7 @@ def stage_mpv(source: Path, target: Path, libraries: dict[Path, Path], triple: s
     run("install_name_tool", "-add_rpath", "@executable_path/../Frameworks", str(target), capture=False)
 
 
-# Command-line tools Harbor ships beside its executable. CI fetches static builds; a
+# Command-line tools Loaf ships beside its executable. CI fetches static builds; a
 # local build may hold Homebrew's, which load Homebrew's libraries by absolute path
 # and so run only on a Mac with that exact Homebrew ffmpeg installed.
 LINKED_TOOLS = ("ffmpeg", "ffprobe")
@@ -297,7 +297,7 @@ def write_config(
                 # Not an externalBin: those land in Contents/MacOS, and macOS takes any
                 # executable there for the app itself. mpv starts as a regular app, so
                 # each launch (the --version probe, every thumbnail session) put another
-                # "Harbor" icon in the Dock. From Contents/Helpers it is just "mpv".
+                # "Loaf" icon in the Dock. From Contents/Helpers it is just "mpv".
                 "files": {
                     HELPER_MPV: str(staged_mpv.resolve()),
                     DOCK_PLUGIN: str(dock_plugin.resolve()),
@@ -331,7 +331,7 @@ def rewrite_executable(binary: Path, frameworks_dir: Path) -> None:
             continue
         name = Path(load).name
         if name not in available:
-            raise RuntimeError(f"Harbor requires {load}, but {name} was not bundled")
+            raise RuntimeError(f"Loaf requires {load}, but {name} was not bundled")
         replacement = f"@rpath/{name}"
         if load != replacement:
             run(
@@ -480,7 +480,7 @@ def verify_app(args: argparse.Namespace) -> None:
     executable = app / "Contents" / "MacOS" / "harbor"
     frameworks_dir = app / "Contents" / "Frameworks"
     if not executable.is_file():
-        raise RuntimeError(f"Harbor executable is missing from {app}")
+        raise RuntimeError(f"Loaf executable is missing from {app}")
     if not frameworks_dir.is_dir():
         raise RuntimeError(f"Frameworks directory is missing from {app}")
     if not any(frameworks_dir.glob("libmpv*.dylib")):

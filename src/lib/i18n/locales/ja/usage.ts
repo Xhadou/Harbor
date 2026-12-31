@@ -42,8 +42,7 @@ const usage: Record<string, string> = {
     "今月のモバイルデータ使用量は{limit}中{used}です。",
   "Your mobile data limit is reached": "モバイルデータの上限に達しました",
   "Play anyway": "このまま再生",
-  "Harbor picks smaller sources until next month.":
-    "Harborは来月まで容量の小さいソースを選びます。",
+  "Loaf picks smaller sources until next month.": "Loafは来月まで容量の小さいソースを選びます。",
   "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
     "一部の画像と、ほかの画面用に変換した映画はサイズがわからないため、ここには含まれません。",
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":

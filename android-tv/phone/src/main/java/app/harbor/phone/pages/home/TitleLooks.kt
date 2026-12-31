@@ -16,7 +16,7 @@ import app.harbor.tv.Meta
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** Half of Harbor's own film series have only a name here: there is no number to ask TMDB with. */
+/** Half of Loaf's own film series have only a name here: there is no number to ask TMDB with. */
 private val NAMED_ONLY = Textless("", "")
 
 /** What titles look like beyond what a card brings along, and what a hero says of them. Asked for once a title. */

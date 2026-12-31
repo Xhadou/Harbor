@@ -14,7 +14,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.longOrNull
 
-/** A device signed in to the Harbor account, as Settings lists it (sessions.ts `SessionView`). */
+/** A device signed in to the Loaf account, as Settings lists it (sessions.ts `SessionView`). */
 data class SessionInfo(
     val id: String, val name: String, val app: String, val os: String, val lastSeen: Long,
     val current: Boolean,

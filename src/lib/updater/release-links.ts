@@ -3,7 +3,7 @@ import { isWindowsDesktop } from "@/lib/platform";
 export const REPO_URL = "https://github.com/Xhadou/Harbor";
 
 /**
- * Where to get Harbor by hand. The repository's list also holds the Mac's and the TV's releases,
+ * Where to get Loaf by hand. The repository's list also holds the Mac's and the TV's releases,
  * so on Windows it is narrowed to those that say "Windows" in their title.
  */
 export function releasesUrl(windows: boolean): string {

@@ -44,7 +44,7 @@ fn open(bytes: &[u8]) -> Result<Vec<u8>, Unopened> {
     }
     let mut content = unseal(|| decrypt(bytes))?;
     if content.first() != Some(&VERSION) {
-        let words = "sign-ins were saved by another version of Harbor";
+        let words = "sign-ins were saved by another version of Loaf";
         return Err(Unopened::Lost(words.to_string()));
     }
     content.remove(0);
@@ -87,7 +87,7 @@ unsafe fn take(output: CRYPT_INTEGER_BLOB) -> Vec<u8> {
 }
 
 /// `None` where nothing is saved. A file that is there but can't be opened any more (damaged, or
-/// the Windows password was reset from outside) is put aside, so that Harbor starts signed out
+/// the Windows password was reset from outside) is put aside, so that Loaf starts signed out
 /// and what is signed in from then on is encrypted again. One that can't be read just now, as
 /// when a virus scanner holds it or Windows can't decrypt yet, stays where it is.
 pub(super) fn read(path: &Path) -> Result<Option<String>, String> {

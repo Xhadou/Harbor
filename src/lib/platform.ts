@@ -47,7 +47,7 @@ export function applyOsDataset(): void {
 }
 
 /**
- * Whether this system shows Harbor's own look: its pages, sidebar, motion and Settings.
+ * Whether this system shows Loaf's own look: its pages, sidebar, motion and Settings.
  * Kept apart from `isMacDesktop`, which is about the Mac itself (Command, the Dock, Finder,
  * AVFoundation, the Swift chrome).
  */

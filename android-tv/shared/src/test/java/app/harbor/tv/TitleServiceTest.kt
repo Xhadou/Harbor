@@ -26,7 +26,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Harbor's own titles first, Cinemeta where they have none. */
+/** Loaf's own titles first, Cinemeta where they have none. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TitleServiceTest {
     private var clock = 0L
@@ -36,7 +36,7 @@ class TitleServiceTest {
     private val titles = TitleService(Fetch { url, _, _ -> own += url; answer() }, { clock }, "https://own.example/titles", near = null)
     private val fromCinemeta = JsonObject(mapOf("from" to JsonPrimitive("cinemeta")))
 
-    /** Whether Harbor's own answered. */
+    /** Whether Loaf's own answered. */
     private suspend fun asks(path: String): Boolean = titles.ask(path) { cinemeta += it; fromCinemeta } != fromCinemeta
 
     @Test fun theServiceIsAskedFirst() = runTest {

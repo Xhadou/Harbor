@@ -1,4 +1,4 @@
-//! Where Harbor keeps sign-ins, tokens and API keys: one JSON document that only
+//! Where Loaf keeps sign-ins, tokens and API keys: one JSON document that only
 //! the web side reads and writes as a whole (`secrets_read` / `secrets_write`).
 //!
 //! A signed macOS build keeps it in the login keychain, as one item named after the

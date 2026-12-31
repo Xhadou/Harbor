@@ -121,16 +121,16 @@ const sourceCoverage: Record<string, string> = {
   "TMDB confirms the key is created. Follow the link it gives you to see your API key details.":
     "O TMDB confirma a criação da chave. Siga o link exibido para ver os detalhes da sua chave de API.",
   "Copy your API Key": "Copie sua chave de API",
-  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own.":
-    "De volta à página da API, role até o fim. Copie o valor em API Key e cole no Harbor. O Harbor salva automaticamente.",
+  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Loaf. Loaf saves it on its own.":
+    "De volta à página da API, role até o fim. Copie o valor em API Key e cole no Loaf. O Loaf salva automaticamente.",
   "Take the short API Key at the very bottom, not the long API Read Access Token above it.":
     "Use a chave curta no fim da página, não o longo API Read Access Token exibido acima.",
   "Get your free TMDB key": "Obtenha sua chave gratuita do TMDB",
   "Free forever for personal use. No payment, ever.":
     "Gratuita para sempre no uso pessoal. Nenhuma cobrança.",
   "Where you watch from": "De onde você assiste",
-  "Sets streaming availability and the Now Playing release window. Pick a country and Harbor offers to match the interface, metadata, subtitle, and audio languages to it.":
-    "Define a disponibilidade de streaming e a janela de lançamentos Em cartaz. Escolha um país e o Harbor poderá ajustar os idiomas da interface, dos metadados, das legendas e do áudio.",
+  "Sets streaming availability and the Now Playing release window. Pick a country and Loaf offers to match the interface, metadata, subtitle, and audio languages to it.":
+    "Define a disponibilidade de streaming e a janela de lançamentos Em cartaz. Escolha um país e o Loaf poderá ajustar os idiomas da interface, dos metadados, das legendas e do áudio.",
   "repo.json identifies and versions the plugin. Filtering, title cleanup, volumes, chapters, dates, and views are returned by example.plugin.js.":
     "O repo.json identifica e controla a versão do plugin. Filtros, limpeza de títulos, volumes, capítulos, datas e visualizações são retornados por example.plugin.js.",
   "70s": "Anos 70",
@@ -141,8 +141,8 @@ const sourceCoverage: Record<string, string> = {
 
   // Targeted terminology and variant repairs that must win over broad sweep layers.
   "No correction (default)": "Sem correção (padrão)",
-  "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
-    "Nenhum addon de metadados foi detectado. O Harbor está usando o Cinemeta para continuar carregando os títulos, mas reative esta opção a menos que esteja instalando outro addon.",
+  "No metadata addon detected. Loaf is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
+    "Nenhum addon de metadados foi detectado. O Loaf está usando o Cinemeta para continuar carregando os títulos, mas reative esta opção a menos que esteja instalando outro addon.",
   "Auto sync": "Sincronização automática",
   "Cancel sync": "Cancelar sincronização",
   "Choose where subtitle timing feedback appears and how large it is.":
@@ -327,13 +327,13 @@ const sourceCoverage: Record<string, string> = {
 };
 
 const pluralForms: Record<string, readonly [string, string]> = {
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.": [
-    "Adicionar {n} título da sua lista do Harbor ao Trakt? O Trakt ignora o que já tiver.",
-    "Adicionar {n} títulos da sua lista do Harbor ao Trakt? O Trakt ignora os que já tiver.",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.": [
+    "Adicionar {n} título da sua lista do Loaf ao Trakt? O Trakt ignora o que já tiver.",
+    "Adicionar {n} títulos da sua lista do Loaf ao Trakt? O Trakt ignora os que já tiver.",
   ],
-  "Add {n} titles from your Trakt watchlist to Harbor?": [
-    "Adicionar {n} título da sua lista do Trakt ao Harbor?",
-    "Adicionar {n} títulos da sua lista do Trakt ao Harbor?",
+  "Add {n} titles from your Trakt watchlist to Loaf?": [
+    "Adicionar {n} título da sua lista do Trakt ao Loaf?",
+    "Adicionar {n} títulos da sua lista do Trakt ao Loaf?",
   ],
   "After {n} episodes": ["Após {n} episódio", "Após {n} episódios"],
   "All {n} channels loaded": ["{n} canal carregado", "Todos os {n} canais carregados"],

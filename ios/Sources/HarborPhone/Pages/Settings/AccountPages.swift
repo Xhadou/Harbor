@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// The Harbor account: what it holds, the devices it is on, leaving it.
+/// The Loaf account: what it holds, the devices it is on, leaving it.
 struct HarborPage: View {
     @Environment(AppModel.self) private var app
     @State private var sessions: SessionList?
@@ -12,14 +12,14 @@ struct HarborPage: View {
     var body: some View {
         List {
             if app.allows(.harborAccount) {
-                Section { if let name = app.username { Line("@" + name.lowercased(), tr("Harbor account")) } else { Line(tr("Harbor account")) } }
+                Section { if let name = app.username { Line("@" + name.lowercased(), tr("Loaf account")) } else { Line(tr("Loaf account")) } }
                 key
                 devices
                 Section { WorkRow(title: tr("Sign out"), danger: true) { app.askToSignOut() } } footer: { Foot(tr("Profiles and what they watched are hidden on this device until the same account signs in again.")) }
-                if app.allows(.deleteAccount) { Section { Button(action: delete) { Line(tr("Delete Harbor account"), danger: true) } } }
-            } else { Restricted(text: tr("Harbor master cloud account management is restricted to the primary profile.")) }
+                if app.allows(.deleteAccount) { Section { Button(action: delete) { Line(tr("Delete Loaf account"), danger: true) } } }
+            } else { Restricted(text: tr("Loaf master cloud account management is restricted to the primary profile.")) }
         }
-        .settingsList().navigationTitle(tr("Harbor account"))
+        .settingsList().navigationTitle(tr("Loaf account"))
         .animation(Motion.quick, value: app.vaultStatus)
         .task(id: app.username) { await read() }
         .refreshable { await read() }
@@ -34,7 +34,7 @@ struct HarborPage: View {
         switch app.vaultStatus {
         case .off:
             Section { WorkRow(title: tr("Turn on")) { await app.turnVaultOn() } } header: { Text(tr("Bring your sign-ins to your other devices")) } footer: {
-                Foot(tr("Harbor locks your sign-ins and keys with a key only your devices hold, so Harbor's server can't read them."))
+                Foot(tr("Loaf locks your sign-ins and keys with a key only your devices hold, so Loaf's server can't read them."))
             }
             Section { tv }
         case .locked:
@@ -42,8 +42,8 @@ struct HarborPage: View {
                 Button { unlocks = true } label: { Line(tr("Approve from another device")) }
                 Button {
                     let app = app
-                    ask = Ask(title: tr("Use your Harbor password"), text: tr("Type it once and your sign-ins follow you to your other devices. The password itself is never sent."), hint: tr("Your password"), secure: true, action: tr("Confirm")) { await app.unlockWithPassword($0) }
-                } label: { Line(tr("Use your Harbor password")) }
+                    ask = Ask(title: tr("Use your Loaf password"), text: tr("Type it once and your sign-ins follow you to your other devices. The password itself is never sent."), hint: tr("Your password"), secure: true, action: tr("Confirm")) { await app.unlockWithPassword($0) }
+                } label: { Line(tr("Use your Loaf password")) }
             } header: { Text(tr("This device needs your key")) } footer: { Foot(tr("Approve it from a device that already has your sign-ins, or use your recovery key.")) }
             Section { tv }
         case .ready:
@@ -58,7 +58,7 @@ struct HarborPage: View {
         }
     }
 
-    private var tv: some View { Button { TvDesk.shared.scan() } label: { Line(tr("Set up a TV"), tr("Open Harbor on your TV, then scan the code it shows.")) } }
+    private var tv: some View { Button { TvDesk.shared.scan() } label: { Line(tr("Set up a TV"), tr("Open Loaf on your TV, then scan the code it shows.")) } }
 
     private func add() {
         let app = app
@@ -72,7 +72,7 @@ struct HarborPage: View {
                     return nil
                 }
                 return tr("No device is asking with that code yet. Check it and try again.")
-            } catch { return tr("Couldn't reach Harbor. Check your connection and try again.") }
+            } catch { return tr("Couldn't reach Loaf. Check your connection and try again.") }
         }
     }
 
@@ -91,7 +91,7 @@ struct HarborPage: View {
                     ForEach(Self.spans.contains { $0.days == s.autoEndDays } ? Self.spans : Self.spans + [(s.autoEndDays, "\(s.autoEndDays)")], id: \.days) { Text(tr($0.label)).tag($0.days) }
                 }
                 .beside(tr("Automatically sign out old sessions"))
-            } else if lost { Button { Task { await read() } } label: { Line(tr("Try again"), tr("Couldn't reach Harbor. Check your connection and try again.")) } } else { ProgressView().frame(maxWidth: .infinity) }
+            } else if lost { Button { Task { await read() } } label: { Line(tr("Try again"), tr("Couldn't reach Loaf. Check your connection and try again.")) } } else { ProgressView().frame(maxWidth: .infinity) }
         } header: { Text(tr("Active sessions")) }
         if let newer = sessions.map({ Set($0.sessions.filter(\.endable).map(\.id)) }), newer.count > 1 {
             Section { Button { end(newer, nil) } label: { Line(tr("Sign out all newer sessions"), danger: true) } } footer: { Foot(tr("Signs out every device that signed in after this one. Only a device that was here first can sign another out.")) }
@@ -108,7 +108,7 @@ struct HarborPage: View {
                 Button {
                     let app = app
                     ask = Ask(title: tr("Device name"), hint: tr("Device name"), start: s.name, blank: true) { typed in
-                        do { try await app.sessions.rename(typed); await read(); return nil } catch { return tr("Couldn't reach Harbor. Check your connection and try again.") }
+                        do { try await app.sessions.rename(typed); await read(); return nil } catch { return tr("Couldn't reach Loaf. Check your connection and try again.") }
                     }
                 } label: { word(tr("Rename")) }
             } else if s.endable { Button { end([s.id], "\(name) · \(about)") } label: { word(tr("Sign out")) } }
@@ -134,7 +134,7 @@ struct HarborPage: View {
 
     private func delete() {
         let app = app
-        ask = Ask(title: tr("Delete Harbor account"),
+        ask = Ask(title: tr("Delete Loaf account"),
                   text: tr("This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this device, and your other devices are signed out. Stremio and your other services keep what they have.", ["username": app.username ?? ""]),
                   hint: tr("Password"), secure: true, action: tr("Delete"), danger: true) { await app.deleteAccount(password: $0) }
     }
@@ -152,7 +152,7 @@ struct ShowsRecoveryKey: ViewModifier {
         content.sheet(item: Binding { when ? keys.fresh.map(Shown.init) : nil } set: { _ in }) { c in
             PadPage {
                 VStack(spacing: 24) {
-                    GateHead(symbol: "key.fill", title: tr("Your recovery key"), text: tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."))
+                    GateHead(symbol: "key.fill", title: tr("Your recovery key"), text: tr("Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around."))
                     GateCodeBox(code: c.code, secret: true)
                     CopyButton(text: c.code, secret: true).buttonStyle(QuietWords())
                     MainButton(tr("I've saved it")) { keys.saved() }
@@ -164,7 +164,7 @@ struct ShowsRecoveryKey: ViewModifier {
 }
 
 extension AppModel {
-    func unreachable() { center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true) }
+    func unreachable() { center.say(tr("Couldn't reach Loaf. Check your connection and try again."), bad: true) }
 
     func askToSignOut() {
         center.confirm(tr("Sign out"), tr("Profiles and what they watched are hidden on this device until the same account signs in again."), tr("Sign out")) { [self] in await signOut() }
@@ -173,7 +173,7 @@ extension AppModel {
 
 // MARK: Stremio
 
-/// What Stremio can bring in, and whose addons the profile uses. Without a login its library and addons live in its Harbor account.
+/// What Stremio can bring in, and whose addons the profile uses. Without a login its library and addons live in its Loaf account.
 struct StremioPage: View {
     @Environment(AppModel.self) private var app
     @State private var signs = false

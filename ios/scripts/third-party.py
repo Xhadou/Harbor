@@ -9,7 +9,7 @@ LICENCES stops it.
   notices             writes App/Harbor/Licences/Notices.txt, which the app shows; it is kept in the
                       repository, so that a build needs no network
   check               fails when that text is of another MPVKit than the build's
-  source --out FILE   Harbor-iPhone-source.tar, attached to a release: this repository as committed, and
+  source --out FILE   Loaf-iPhone-source.tar, attached to a release: this repository as committed, and
                       the source of everything above at the commit it was built from
 """
 
@@ -221,16 +221,16 @@ def crates(built: list[Source], file: tuple[str, str]) -> list[tuple[str, str, s
 # ---------------------------------------------------------------- the two files
 
 
-HEAD = """Harbor for iPhone: licence notices
+HEAD = """Loaf for iPhone: licence notices
 
-Harbor's own source code is under the MIT License. The app also contains the software named below, linked into it. mpv, FFmpeg and several of their libraries are under the GNU Lesser General Public License (LGPL). You may change them and build the app again with your own; everything needed for it is in the source download. Nothing in the app is under the GPL alone: that text is here because version 3 of the LGPL is written as an addition to it.
+Loaf's own source code is under the MIT License. The app also contains the software named below, linked into it. mpv, FFmpeg and several of their libraries are under the GNU Lesser General Public License (LGPL). You may change them and build the app again with your own; everything needed for it is in the source download. Nothing in the app is under the GPL alone: that text is here because version 3 of the LGPL is written as an addition to it.
 
 This software comes with no warranty, to the extent the law allows.
 
 SOURCE CODE
 The matching source is offered for download, at no charge, on the page the app itself is on. That page is named after the version you see under Settings, About:
 {repo}/releases (ios-v and the version)
-The file is Harbor-iPhone-source.tar. It holds Harbor and all libraries named here.
+The file is Loaf-iPhone-source.tar. It holds Loaf and all libraries named here.
 
 Portions of this software are copyright (C) The FreeType Project (www.freetype.org). All rights reserved.
 This software is based in part on the work of the Independent JPEG Group, as far as FFmpeg and mpv use it.
@@ -276,9 +276,9 @@ def check() -> None:
         fail(f"the licence notices don't name {', '.join(missing)}: run ios/scripts/third-party.py notices")
 
 
-README = """Source of Harbor for iPhone {version}.
+README = """Source of Loaf for iPhone {version}.
 
-harbor/      this version of Harbor, as committed ({commit})
+harbor/      this version of Loaf, as committed ({commit})
 libraries/   what is linked into the app, each at the commit it was built from
 mpvkit/      the scripts and patches of the MPVKit project, which built those libraries
 rust/        the Rust packages in libdovi, as published. The Rust standard library is its own, unchanged:
@@ -298,7 +298,7 @@ def write_source(out: Path) -> None:
     version = re.search(r"MARKETING_VERSION = ([\d.]+);", (ROOT / "ios/HarborPhone.xcodeproj/project.pbxproj").read_text())[1]
     commit = git(ROOT, "rev-parse", "HEAD").strip()
     scripts, built, dovi = builds()
-    root = "Harbor-iPhone-source"
+    root = "Loaf-iPhone-source"
     out.parent.mkdir(parents=True, exist_ok=True)
     CACHE.mkdir(parents=True, exist_ok=True)
     readme, own = CACHE / "README.txt", CACHE / f"harbor-{version}.tar.gz"
@@ -321,7 +321,7 @@ def write_source(out: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("what", choices=["notices", "check", "source"])
-    parser.add_argument("--out", type=Path, default=ROOT / "ios/build/Harbor-iPhone-source.tar")
+    parser.add_argument("--out", type=Path, default=ROOT / "ios/build/Loaf-iPhone-source.tar")
     args = parser.parse_args()
     {"notices": write_notices, "check": check, "source": lambda: write_source(args.out.resolve())}[args.what]()
 

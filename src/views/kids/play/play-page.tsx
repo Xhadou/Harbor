@@ -39,7 +39,7 @@ const ACTIVITIES: { id: Activity; name: string; blurb: string; pals: string[]; g
 
 type Opened = { kind: "activity"; id: Activity } | { kind: "game"; game: Game };
 
-/** A child's Play page: Harbor's own activities, then the games. Over the Kids page, not in its place. */
+/** A child's Play page: Loaf's own activities, then the games. Over the Kids page, not in its place. */
 export function KidsPlay({ active, onClose }: { active: boolean; onClose: () => void }) {
   const t = useT();
   const [opened, setOpened] = useState<Opened | null>(null);

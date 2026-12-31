@@ -7,13 +7,13 @@ import { updateNotes } from "../src/lib/updater/update-notes.ts";
 test("the card lists what changed and leaves out how to install it", () => {
   const body = [
     "### Changed",
-    "- **New installer window.** Drag **Harbor Mac** into Applications.",
+    "- **New installer window.** Drag **Loaf Mac** into Applications.",
     "",
     "**Download:** `harbor.dmg`. Open it.",
     "**Requirements:** Apple Silicon.",
     "SHA-256 `c0d0df8c`",
   ].join("\n");
-  assert.deepEqual(updateNotes(body), ["New installer window. Drag Harbor Mac into Applications."]);
+  assert.deepEqual(updateNotes(body), ["New installer window. Drag Loaf Mac into Applications."]);
 });
 
 test("notes without a list keep their sentences, still without the install lines", () => {

@@ -1235,7 +1235,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   const restartStreamServer = useCallback(() => {
     if (serverRestartBusyRef.current) return;
     if (isWeb()) {
-      showSyncToast("error", t("Harbor's streaming server only runs in the desktop app."));
+      showSyncToast("error", t("Loaf's streaming server only runs in the desktop app."));
       return;
     }
     serverRestartBusyRef.current = true;

@@ -59,7 +59,7 @@ pub(crate) fn video_children(parent: HWND) -> Vec<HWND> {
     found
 }
 
-/// In Harbor's window or in the small one.
+/// In Loaf's window or in the small one.
 pub(crate) fn has_video(app: &AppHandle) -> bool {
     ["main", crate::pip_window::PIP_LABEL].iter().any(|label| {
         crate::pip_window_win::handle(app, label).is_ok_and(|host| !video_children(host).is_empty())
@@ -82,7 +82,7 @@ pub(crate) fn remember(css: MpvGeometry) {
 /// Puts the video where the page wants it, below the web view.
 ///
 /// Like everything here that touches mpv's window, it waits for the thread mpv made that window
-/// on. That thread may at the same moment be closing the window, which waits for Harbor's
+/// on. That thread may at the same moment be closing the window, which waits for Loaf's
 /// window thread. So this runs on a worker and never on the window thread or mpv's event thread.
 pub(crate) fn place(app: &AppHandle, css: MpvGeometry) -> Result<(), String> {
     remember(css);
@@ -108,7 +108,7 @@ pub(crate) fn place(app: &AppHandle, css: MpvGeometry) -> Result<(), String> {
 /// Stretches the video over the whole of `host`, for picture in picture.
 pub(crate) fn fill(host: HWND) {
     let (width, height) = client_size(host);
-    // Coming back to a minimised Harbor, the video keeps its size until that is restored.
+    // Coming back to a minimised Loaf, the video keeps its size until that is restored.
     if surface_is_hidden(unsafe { IsIconic(host) }.as_bool(), width, height) {
         return;
     }
@@ -251,7 +251,7 @@ pub(crate) fn place_when_ready(app: &AppHandle) {
 pub(crate) fn place_again(app: &AppHandle) {
     if crate::pip_window::is_active(app) {
         let small = crate::pip_window::PIP_LABEL;
-        // mpv opens every new window in Harbor's own, so the next video's has to follow.
+        // mpv opens every new window in Loaf's own, so the next video's has to follow.
         let result = if main_window(app).is_ok_and(|main| !video_children(main).is_empty()) {
             let _ = install_size_guard(app);
             crate::pip_window_win::move_video(app, "main", small)
@@ -320,7 +320,7 @@ unsafe extern "system" fn guard_proc(
     };
     match msg {
         INSTALL_GUARD => return LRESULT(1),
-        // The controls in the web view get the pointer, and Harbor gets the media keys.
+        // The controls in the web view get the pointer, and Loaf gets the media keys.
         WM_NCHITTEST => return LRESULT(HTTRANSPARENT as isize),
         WM_APPCOMMAND => return LRESULT(1),
         // mpv follows its parent with SWP_NOSENDCHANGING, which bypasses
@@ -415,7 +415,7 @@ mod tests {
     }
 
     // Requires a Windows desktop and the bundled libmpv. Exercises mpv's own
-    // parent hook, not just Harbor's geometry predicate.
+    // parent hook, not just Loaf's geometry predicate.
     #[test]
     #[ignore = "opens a native window and plays a generated test pattern"]
     fn native_mpv_keeps_surface_through_minimize_and_restores() {
@@ -429,7 +429,7 @@ mod tests {
             let parent = CreateWindowExW(
                 Default::default(),
                 w!("STATIC"),
-                w!("Harbor mpv minimize regression"),
+                w!("Loaf mpv minimize regression"),
                 WS_OVERLAPPEDWINDOW,
                 100,
                 100,
@@ -543,7 +543,7 @@ mod tests {
             )
             .unwrap()
         };
-        /// On a worker, as Harbor does: mpv's thread and the window thread both take part.
+        /// On a worker, as Loaf does: mpv's thread and the window thread both take part.
         fn move_to(video: HWND, host: HWND) -> Result<(), String> {
             let (video, host) = (video.0 as isize, host.0 as isize);
             let moving = std::thread::spawn(move || {
@@ -561,8 +561,8 @@ mod tests {
             }
             Err("moving the video hangs".to_string())
         }
-        let main = open(w!("Harbor video test"), 100, 960, 600);
-        let small = open(w!("Harbor small window test"), 200, 480, 320);
+        let main = open(w!("Loaf video test"), 100, 960, 600);
+        let small = open(w!("Loaf small window test"), 200, 480, 320);
         let mpv = libmpv2::Mpv::with_initializer(|init| {
             init.set_property("wid", (main.0 as isize).to_string())?;
             init.set_property("vo", "gpu-next")?;

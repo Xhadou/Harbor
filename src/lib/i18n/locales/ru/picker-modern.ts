@@ -17,14 +17,13 @@ const pickerModern: Record<string, string> = {
     "Ни один из {n} источников не подходит под эти фильтры.",
   "None of the {n} sources match these filters.#one":
     "Ни один из {n} источника не подходит под эти фильтры.",
-  "Harbor's pick is {name} in {resolution}, {size}.":
-    "Выбор Harbor – {name} в {resolution}, {size}.",
-  "With these filters, Harbor's pick is {name} in {resolution}, {size}.":
-    "С этими фильтрами выбор Harbor – {name} в {resolution}, {size}.",
-  "Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "Выбор Harbor – источник из {addon}, в {resolution}, {size}.",
-  "With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "С этими фильтрами выбор Harbor – источник из {addon}, в {resolution}, {size}.",
+  "Loaf's pick is {name} in {resolution}, {size}.": "Выбор Loaf – {name} в {resolution}, {size}.",
+  "With these filters, Loaf's pick is {name} in {resolution}, {size}.":
+    "С этими фильтрами выбор Loaf – {name} в {resolution}, {size}.",
+  "Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "Выбор Loaf – источник из {addon}, в {resolution}, {size}.",
+  "With these filters, Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "С этими фильтрами выбор Loaf – источник из {addon}, в {resolution}, {size}.",
   "unknown quality": "неизвестном качестве",
   "size unknown": "размер неизвестен",
   "Played last time.": "Воспроизводился в прошлый раз.",
@@ -40,7 +39,7 @@ const pickerModern: Record<string, string> = {
   "A batch.": "Пакет серий.",
   "With {first} and {second}.": "С {first} и {second}.",
   "With {format}.": "С {format}.",
-  "In Harbor ranking order.": "В порядке ранжирования Harbor.",
+  "In Loaf ranking order.": "В порядке ранжирования Loaf.",
   "In addon order.": "В порядке дополнений.",
   "In Watch Together order, the host's source first.":
     "В порядке совместного просмотра, источник ведущего – первым.",
@@ -53,12 +52,12 @@ const pickerModern: Record<string, string> = {
   "Sorted by seeders, fewest first.": "Сортировка по сидерам, сначала меньше.",
   "Sorted by size, largest first.": "Сортировка по размеру, сначала крупные.",
   "Sorted by size, smallest first.": "Сортировка по размеру, сначала мелкие.",
-  "Back to Harbor ranking": "Вернуться к ранжированию Harbor",
+  "Back to Loaf ranking": "Вернуться к ранжированию Loaf",
   "Back to addon order": "Вернуться к порядку дополнений",
   "Back to Watch Together order": "Вернуться к порядку совместного просмотра",
   "The list has changed.": "Список изменился.",
   Seeders: "Сидеры",
-  "Harbor's pick": "Выбор Harbor",
+  "Loaf's pick": "Выбор Loaf",
   Table: "Таблица",
   "Table puts the picture and the filters at the side and every source in one list you sort by its headings.":
     "Вид «Таблица» размещает изображение и фильтры сбоку, а все источники – в одном списке, который сортируется по заголовкам столбцов.",

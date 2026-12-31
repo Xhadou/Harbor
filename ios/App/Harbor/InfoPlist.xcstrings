@@ -7,97 +7,97 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor needs the camera to scan the code on your TV."
+            "value": "Loaf needs the camera to scan the code on your TV."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يحتاج Harbor إلى الكاميرا لمسح الرمز الظاهر على تلفزيونك."
+            "value": "يحتاج Loaf إلى الكاميرا لمسح الرمز الظاهر على تلفزيونك."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor 需要使用摄像头来扫描电视上的二维码。"
+            "value": "Loaf 需要使用摄像头来扫描电视上的二维码。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor a besoin de la caméra pour scanner le code sur votre TV."
+            "value": "Loaf a besoin de la caméra pour scanner le code sur votre TV."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor benötigt die Kamera, um den Code auf deinem Fernseher zu scannen."
+            "value": "Loaf benötigt die Kamera, um den Code auf deinem Fernseher zu scannen."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "टीवी पर दिख रहा कोड स्कैन करने के लिए Harbor को कैमरा चाहिए।"
+            "value": "टीवी पर दिख रहा कोड स्कैन करने के लिए Loaf को कैमरा चाहिए।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor memerlukan kamera untuk memindai kode di TV Anda."
+            "value": "Loaf memerlukan kamera untuk memindai kode di TV Anda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor ha bisogno della fotocamera per scansionare il codice sulla TV."
+            "value": "Loaf ha bisogno della fotocamera per scansionare il codice sulla TV."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "テレビのコードをスキャンするには、Harborがカメラを使う必要があります。"
+            "value": "テレビのコードをスキャンするには、Loafがカメラを使う必要があります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV의 코드를 스캔하려면 Harbor에 카메라가 필요합니다."
+            "value": "TV의 코드를 스캔하려면 Loaf에 카메라가 필요합니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor potrzebuje aparatu, aby zeskanować kod na telewizorze."
+            "value": "Loaf potrzebuje aparatu, aby zeskanować kod na telewizorze."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Harbor precisa da câmera para escanear o código na sua TV."
+            "value": "O Loaf precisa da câmera para escanear o código na sua TV."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor нужна камера, чтобы отсканировать код на телевизоре."
+            "value": "Loaf нужна камера, чтобы отсканировать код на телевизоре."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor necesita la cámara para escanear el código de tu televisor."
+            "value": "Loaf necesita la cámara para escanear el código de tu televisor."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor'ın TV'ndeki kodu taraması için kameraya ihtiyacı var."
+            "value": "Loaf'un TV'ndeki kodu taraması için kameraya ihtiyacı var."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor cần camera để quét mã trên TV của bạn."
+            "value": "Loaf cần camera để quét mã trên TV của bạn."
           }
         }
       }
@@ -209,49 +209,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor uses this for addons and videos on your home network."
+            "value": "Loaf uses this for addons and videos on your home network."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستخدم Harbor هذا للإضافات ومقاطع الفيديو الموجودة على شبكتك المنزلية."
+            "value": "يستخدم Loaf هذا للإضافات ومقاطع الفيديو الموجودة على شبكتك المنزلية."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor 需要此权限来使用你家庭网络中的插件和视频。"
+            "value": "Loaf 需要此权限来使用你家庭网络中的插件和视频。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor s'en sert pour les extensions et les vidéos de votre réseau domestique."
+            "value": "Loaf s'en sert pour les extensions et les vidéos de votre réseau domestique."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor braucht das für Add-ons und Videos in deinem Heimnetz."
+            "value": "Loaf braucht das für Add-ons und Videos in deinem Heimnetz."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor इसका उपयोग आपके घर के नेटवर्क पर मौजूद ऐडऑन और वीडियो के लिए करता है।"
+            "value": "Loaf इसका उपयोग आपके घर के नेटवर्क पर मौजूद ऐडऑन और वीडियो के लिए करता है।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor memakai ini untuk addon dan video di jaringan rumah Anda."
+            "value": "Loaf memakai ini untuk addon dan video di jaringan rumah Anda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor lo usa per gli add-on e i video sulla tua rete domestica."
+            "value": "Loaf lo usa per gli add-on e i video sulla tua rete domestica."
           }
         },
         "ja": {
@@ -269,37 +269,37 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor używa tego do dodatków i filmów w Twojej sieci domowej."
+            "value": "Loaf używa tego do dodatków i filmów w Twojej sieci domowej."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Harbor usa isto para extensões e vídeos na sua rede doméstica."
+            "value": "O Loaf usa isto para extensões e vídeos na sua rede doméstica."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor использует это для дополнений и видео в вашей домашней сети."
+            "value": "Loaf использует это для дополнений и видео в вашей домашней сети."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor lo usa para los complementos y vídeos de tu red doméstica."
+            "value": "Loaf lo usa para los complementos y vídeos de tu red doméstica."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor bunu ev ağındaki eklentiler ve videolar için kullanır."
+            "value": "Loaf bunu ev ağındaki eklentiler ve videolar için kullanır."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor dùng quyền này cho tiện ích bổ sung và video trong mạng gia đình của bạn."
+            "value": "Loaf dùng quyền này cho tiện ích bổ sung và video trong mạng gia đình của bạn."
           }
         }
       }

@@ -16,12 +16,12 @@ export function setJumpList(menu: Partial<QuitMenu>): void {
   );
 }
 
-/** What Harbor was started with from that menu; given once. */
+/** What Loaf was started with from that menu; given once. */
 export const takeJumpListChoice = () => invoke<DockChoice | null>("windows_jump_list_take");
 
 type Chosen = NativeEventPayloads["dock"];
 
-/** Hands a choice made while Harbor is open to whoever listens for the Dock's. */
+/** Hands a choice made while Loaf is open to whoever listens for the Dock's. */
 export function startJumpList(): () => void {
   if (!hasJumpList()) return () => {};
   let gone = false;

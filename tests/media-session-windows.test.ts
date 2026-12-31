@@ -127,7 +127,7 @@ test("a playing video answers the media keys from behind, and stays on the card 
   );
 });
 
-test("the keys are not for Harbor while it has nothing on the card", async () => {
+test("the keys are not for Loaf while it has nothing on the card", async () => {
   const h = fixture();
   assert.equal(h.mediaKeyGate(), false);
   h.updateMediaControls(false, "Film", "", null, 90, 10);

@@ -25,7 +25,7 @@ const ROUTED_PREFIXES = [
   // Nuvio's account, with its tokens.
   "harbor.nuvio.state.v1",
   "harbor.nuvio.state",
-  // The Harbor account, one per profile.
+  // The Loaf account, one per profile.
   "harbor.theme-session",
   "harbor.letterboxd.session.v1",
   "harbor.tvdb.token.v1",

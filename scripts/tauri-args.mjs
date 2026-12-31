@@ -1,4 +1,4 @@
-// Shared argument policy for the Harbor Tauri launcher.
+// Shared argument policy for the Loaf Tauri launcher.
 
 // The Mac and Windows editions leave the optional parts out of the native side as well as
 // the frontend (vite.config.ts reads the same HARBOR_EDITION). Plugins stay, and Silero

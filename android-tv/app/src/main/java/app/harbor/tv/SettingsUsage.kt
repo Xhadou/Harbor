@@ -112,7 +112,7 @@ private fun watchedBook(): UsageKeeper {
     return keeper
 }
 
-/** What Harbor fetched on this TV: what for, and of which of the open profile's own titles. */
+/** What Loaf fetched on this TV: what for, and of which of the open profile's own titles. */
 @Composable
 internal fun UsagePage(model: AppModel, nav: SettingsNav) {
     val keeper = watchedBook()

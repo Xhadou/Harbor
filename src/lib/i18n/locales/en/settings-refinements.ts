@@ -14,8 +14,8 @@ const settingsRefinements: Record<string, string> = {
   "Activity from adult addons is never shown on Discord.":
     "Activity from adult addons is never shown on Discord.",
   "Ad skipping": "Ad skipping",
-  "Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.":
-    "Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.",
+  "Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Loaf with Cinemeta without adding a key.":
+    "Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Loaf with Cinemeta without adding a key.",
   "Add a timer beside Downloads. Pause playback after a set time or number of episodes.":
     "Add a timer beside Downloads. Pause playback after a set time or number of episodes.",
   "Add an API key to use this source.": "Add an API key to use this source.",
@@ -67,13 +67,13 @@ const settingsRefinements: Record<string, string> = {
     "Balance picture quality and performance. Changes apply to the next video you play.",
   "Between episodes": "Between episodes",
   "Between episodes on the TV": "Between episodes on the TV",
-  "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
-    "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.",
+  "Bring your anime list into Loaf and update your episode count as you watch. Your existing progress is kept.":
+    "Bring your anime list into Loaf and update your episode count as you watch. Your existing progress is kept.",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.",
   "Browse pages": "Browse pages",
-  "Browse your anime lists in Harbor and update your episode progress as you watch. Sign in to AniList to connect.":
-    "Browse your anime lists in Harbor and update your episode progress as you watch. Sign in to AniList to connect.",
+  "Browse your anime lists in Loaf and update your episode progress as you watch. Sign in to AniList to connect.":
+    "Browse your anime lists in Loaf and update your episode progress as you watch. Sign in to AniList to connect.",
   "Browser details": "Browser details",
   "Build a named filter once, then apply it in the source picker to trim a noisy stream list down to exactly what you want.":
     "Build a named filter once, then apply it in the source picker to trim a noisy stream list down to exactly what you want.",
@@ -94,8 +94,8 @@ const settingsRefinements: Record<string, string> = {
   "Check whether this device can reach the saved server address.":
     "Check whether this device can reach the saved server address.",
   "Checking SVP installation…": "Checking SVP installation…",
-  "Choose a Harbor backup and review what it contains before restoring. Your Stremio sign-in stays on this device.":
-    "Choose a Harbor backup and review what it contains before restoring. Your Stremio sign-in stays on this device.",
+  "Choose a Loaf backup and review what it contains before restoring. Your Stremio sign-in stays on this device.":
+    "Choose a Loaf backup and review what it contains before restoring. Your Stremio sign-in stays on this device.",
   "Choose a look or adjust each setting. Reset picture restores the original values.":
     "Choose a look or adjust each setting. Reset picture restores the original values.",
   "Choose a name, then select the resolutions, sources, codecs and audio you prefer.":
@@ -115,14 +115,14 @@ const settingsRefinements: Record<string, string> = {
   "Choose the services you want to see while browsing on your TV.":
     "Choose the services you want to see while browsing on your TV.",
   "Choose the streams you prefer.": "Choose the streams you prefer.",
-  "Choose what happens when you close, minimize, or switch away from Harbor.":
-    "Choose what happens when you close, minimize, or switch away from Harbor.",
-  "Choose when Harbor asks you to pick a profile. Timed prompts appear when you return to Harbor.":
-    "Choose when Harbor asks you to pick a profile. Timed prompts appear when you return to Harbor.",
-  "Choose when the next episode starts and when Harbor checks that you are still watching.":
-    "Choose when the next episode starts and when Harbor checks that you are still watching.",
-  "Choose where Harbor searches for subtitles. Results from enabled sources appear together, with duplicates removed.":
-    "Choose where Harbor searches for subtitles. Results from enabled sources appear together, with duplicates removed.",
+  "Choose what happens when you close, minimize, or switch away from Loaf.":
+    "Choose what happens when you close, minimize, or switch away from Loaf.",
+  "Choose when Loaf asks you to pick a profile. Timed prompts appear when you return to Loaf.":
+    "Choose when Loaf asks you to pick a profile. Timed prompts appear when you return to Loaf.",
+  "Choose when the next episode starts and when Loaf checks that you are still watching.":
+    "Choose when the next episode starts and when Loaf checks that you are still watching.",
+  "Choose where Loaf searches for subtitles. Results from enabled sources appear together, with duplicates removed.":
+    "Choose where Loaf searches for subtitles. Results from enabled sources appear together, with duplicates removed.",
   "Choose where videos and eBooks are saved, and how their folders are organized.":
     "Choose where videos and eBooks are saved, and how their folders are organized.",
   "Choose whether to block requests to known advertising, analytics, and tracking services.":
@@ -157,8 +157,8 @@ const settingsRefinements: Record<string, string> = {
     "Connect your MyAnimeList account to sync your watch progress and browse your list.",
   "Connect {service}": "Connect {service}",
   "Contact & credit": "Contact & credit",
-  "Control what appears on your Discord profile while you use Harbor.":
-    "Control what appears on your Discord profile while you use Harbor.",
+  "Control what appears on your Discord profile while you use Loaf.":
+    "Control what appears on your Discord profile while you use Loaf.",
   "Controls how bright highlights are reduced to fit your display. The diagrams illustrate each curve.":
     "Controls how bright highlights are reduced to fit your display. The diagrams illustrate each curve.",
   "Converts video to 8-bit color for compatibility with older graphics cards. This disables HDR.":
@@ -183,24 +183,24 @@ const settingsRefinements: Record<string, string> = {
     "Could not save {name}. Try again and choose a writable folder.",
   "Couldn't copy the address. Select it above and copy it manually.":
     "Couldn't copy the address. Select it above and copy it manually.",
-  "Couldn't reach Harbor. Check your connection and try again.":
-    "Couldn't reach Harbor. Check your connection and try again.",
+  "Couldn't reach Loaf. Check your connection and try again.":
+    "Couldn't reach Loaf. Check your connection and try again.",
   "Create a stream filter": "Create a stream filter",
   "Create my account": "Create my account",
-  "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
-    "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.",
-  "Create your Harbor account": "Create your Harbor account",
+  "Create profiles for the people who use Loaf. Each can have its own appearance, settings, and PIN.":
+    "Create profiles for the people who use Loaf. Each can have its own appearance, settings, and PIN.",
+  "Create your Loaf account": "Create your Loaf account",
   "Create your first filter with the stream quality you prefer.":
     "Create your first filter with the stream quality you prefer.",
   "Custom color": "Custom color",
-  "Customize Harbor with your own CSS, JavaScript, and HTML. Changes apply as you type.":
-    "Customize Harbor with your own CSS, JavaScript, and HTML. Changes apply as you type.",
+  "Customize Loaf with your own CSS, JavaScript, and HTML. Changes apply as you type.":
+    "Customize Loaf with your own CSS, JavaScript, and HTML. Changes apply as you type.",
   "Default Downloads folder": "Default Downloads folder",
   "Delete this rule?": "Delete this rule?",
   "Describe the problem in one sentence.": "Describe the problem in one sentence.",
   "Describe the result you were after.": "Describe the result you were after.",
-  "Describe what Harbor did instead, including any message on screen.":
-    "Describe what Harbor did instead, including any message on screen.",
+  "Describe what Loaf did instead, including any message on screen.":
+    "Describe what Loaf did instead, including any message on screen.",
   "Device compatibility": "Device compatibility",
   "Discovery languages": "Discovery languages",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
@@ -213,15 +213,15 @@ const settingsRefinements: Record<string, string> = {
   "Email address or Discord handle": "Email address or Discord handle",
   "Enable P2P streaming to run the local engine self-test.":
     "Enable P2P streaming to run the local engine self-test.",
-  "Enter a full http:// or https:// address, or leave blank to use Harbor's server.":
-    "Enter a full http:// or https:// address, or leave blank to use Harbor's server.",
+  "Enter a full http:// or https:// address, or leave blank to use Loaf's server.":
+    "Enter a full http:// or https:// address, or leave blank to use Loaf's server.",
   "Enter a size of 0 or more.": "Enter a size of 0 or more.",
   "Enter a whole number of 0 or more.": "Enter a whole number of 0 or more.",
   "Enter all 4 digits to save this PIN.": "Enter all 4 digits to save this PIN.",
   "Enter one mpv option per line, such as brightness=5. These override the video settings on other pages. Incorrect options can affect playback. Restart playback to apply changes.":
     "Enter one mpv option per line, such as brightness=5. These override the video settings on other pages. Incorrect options can affect playback. Restart playback to apply changes.",
-  "Every icon and animation drawn for Harbor, who drew them, and how to take one with you.":
-    "Every icon and animation drawn for Harbor, who drew them, and how to take one with you.",
+  "Every icon and animation drawn for Loaf, who drew them, and how to take one with you.":
+    "Every icon and animation drawn for Loaf, who drew them, and how to take one with you.",
   "Example scores with your settings.": "Example scores with your settings.",
   "Excludes streams with fewer seeders or no seeder count. Leave blank or enter 0 for any.":
     "Excludes streams with fewer seeders or no seeder count. Leave blank or enter 0 for any.",
@@ -241,8 +241,8 @@ const settingsRefinements: Record<string, string> = {
     "Finish setting up the SVP engine above before enabling it.",
   "Forget remote streaming server": "Forget remote streaming server",
   "Forgot password?": "Forgot password?",
-  "GPU shaders that reshape the picture as it plays: Anime4K upscaling, HDR tone-mapping, neural upscalers, and sharpeners. Download the ones you want and Harbor applies them in the mpv engine.":
-    "GPU shaders that reshape the picture as it plays: Anime4K upscaling, HDR tone-mapping, neural upscalers, and sharpeners. Download the ones you want and Harbor applies them in the mpv engine.",
+  "GPU shaders that reshape the picture as it plays: Anime4K upscaling, HDR tone-mapping, neural upscalers, and sharpeners. Download the ones you want and Loaf applies them in the mpv engine.":
+    "GPU shaders that reshape the picture as it plays: Anime4K upscaling, HDR tone-mapping, neural upscalers, and sharpeners. Download the ones you want and Loaf applies them in the mpv engine.",
   "Get SVP": "Get SVP",
   "Get release alerts in Discord or Telegram. Connect a destination, then choose the sources and rules for your alerts.":
     "Get release alerts in Discord or Telegram. Connect a destination, then choose the sources and rules for your alerts.",
@@ -251,36 +251,36 @@ const settingsRefinements: Record<string, string> = {
   "Handles can use letters, numbers, and single hyphens only.":
     "Handles can use letters, numbers, and single hyphens only.",
   "Handles need at least 3 characters.": "Handles need at least 3 characters.",
-  "Harbor Discover showing Steamboat Willie and The General":
-    "Harbor Discover showing Steamboat Willie and The General",
-  "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
-    "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.",
-  "Harbor could not apply the P2P setting. Reopen Harbor to try again.":
-    "Harbor could not apply the P2P setting. Reopen Harbor to try again.",
-  "Harbor couldn't check the SVP installation. Try again.":
-    "Harbor couldn't check the SVP installation. Try again.",
-  "Harbor looks for subtitles in this order. Put your preferred language first.":
-    "Harbor looks for subtitles in this order. Put your preferred language first.",
-  "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.":
-    "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.",
-  "Harbor profile showing watch statistics": "Harbor profile showing watch statistics",
+  "Loaf Discover showing Steamboat Willie and The General":
+    "Loaf Discover showing Steamboat Willie and The General",
+  "Loaf checks the receiving device and uses ffmpeg when the stream needs conversion.":
+    "Loaf checks the receiving device and uses ffmpeg when the stream needs conversion.",
+  "Loaf could not apply the P2P setting. Reopen Loaf to try again.":
+    "Loaf could not apply the P2P setting. Reopen Loaf to try again.",
+  "Loaf couldn't check the SVP installation. Try again.":
+    "Loaf couldn't check the SVP installation. Try again.",
+  "Loaf looks for subtitles in this order. Put your preferred language first.":
+    "Loaf looks for subtitles in this order. Put your preferred language first.",
+  "Loaf on your other devices: the web app, the phone remote, and the manga reader remote.":
+    "Loaf on your other devices: the web app, the phone remote, and the manga reader remote.",
+  "Loaf profile showing watch statistics": "Loaf profile showing watch statistics",
   "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
     "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.",
-  "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
-    "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.",
-  "Harbor's licence, the projects it is built on, and the people and services that make it possible.":
-    "Harbor's licence, the projects it is built on, and the people and services that make it possible.",
-  "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
-    "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.",
+  "Loaf's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
+    "Loaf's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.",
+  "Loaf's licence, the projects it is built on, and the people and services that make it possible.":
+    "Loaf's licence, the projects it is built on, and the people and services that make it possible.",
+  "Loaf's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
+    "Loaf's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.",
   "Help & about": "Help & about",
   "Hex color": "Hex color",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.",
-  "How long Harbor waits for each addon to return results.":
-    "How long Harbor waits for each addon to return results.",
-  "How much does this affect your use of Harbor?": "How much does this affect your use of Harbor?",
+  "How long Loaf waits for each addon to return results.":
+    "How long Loaf waits for each addon to return results.",
+  "How much does this affect your use of Loaf?": "How much does this affect your use of Loaf?",
   "How to connect Discord": "How to connect Discord",
   "How to connect Telegram": "How to connect Telegram",
   "How video plays, how it looks, and what happens between episodes.":
@@ -295,18 +295,18 @@ const settingsRefinements: Record<string, string> = {
     "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.",
   "Install SVP and check again before enabling it.":
     "Install SVP and check again before enabling it.",
-  "Install SVP with its VapourSynth components, then check again so Harbor can find them.":
-    "Install SVP with its VapourSynth components, then check again so Harbor can find them.",
-  "Install icon packs or upload your own image for every award. Packs are hosted by their makers, not bundled with Harbor.":
-    "Install icon packs or upload your own image for every award. Packs are hosted by their makers, not bundled with Harbor.",
+  "Install SVP with its VapourSynth components, then check again so Loaf can find them.":
+    "Install SVP with its VapourSynth components, then check again so Loaf can find them.",
+  "Install icon packs or upload your own image for every award. Packs are hosted by their makers, not bundled with Loaf.":
+    "Install icon packs or upload your own image for every award. Packs are hosted by their makers, not bundled with Loaf.",
   "Install updates, try beta builds, and keep a copy of your setup.":
     "Install updates, try beta builds, and keep a copy of your setup.",
   "Instant starts the best-ranked stream straight away. Pick a source opens the stream list every time, so you choose the release, quality and provider yourself.":
     "Instant starts the best-ranked stream straight away. Pick a source opens the stream list every time, so you choose the release, quality and provider yourself.",
   "Jump past openings automatically the moment one starts. Seeking back into an intro replays it without skipping again. The Skip button follows the setting above.":
     "Jump past openings automatically the moment one starts. Seeking back into an intro replays it without skipping again. The Skip button follows the setting above.",
-  "Keep Harbor fullscreen when you close the player.":
-    "Keep Harbor fullscreen when you close the player.",
+  "Keep Loaf fullscreen when you close the player.":
+    "Keep Loaf fullscreen when you close the player.",
   "Keep code": "Keep code",
   "Keep my shortcuts": "Keep my shortcuts",
   "Keep rule": "Keep rule",
@@ -326,15 +326,15 @@ const settingsRefinements: Record<string, string> = {
     "Keyboard, controller, remotes, and the big-screen build.",
   "Kids avatar {number}": "Kids avatar {number}",
   "Language preference order": "Language preference order",
-  "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
-    "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.",
-  "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":
-    "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.",
+  "Leave this on Automatic unless Loaf's interface flickers or stutters. This controls the app window, not video playback.":
+    "Leave this on Automatic unless Loaf's interface flickers or stutters. This controls the app window, not video playback.",
+  "Let Loaf stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":
+    "Let Loaf stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.",
   Licence: "Licence",
   "Licenses & attribution": "Licenses & attribution",
   "Lightens or darkens the whole picture.": "Lightens or darkens the whole picture.",
-  "List the steps that lead to the problem, starting from when you open Harbor.":
-    "List the steps that lead to the problem, starting from when you open Harbor.",
+  "List the steps that lead to the problem, starting from when you open Loaf.":
+    "List the steps that lead to the problem, starting from when you open Loaf.",
   "Load failed. Retry": "Load failed. Retry",
   "Loading {name}…": "Loading {name}…",
   "Local address for this computer. Connect to a local network to get an address for your other devices.":
@@ -357,8 +357,8 @@ const settingsRefinements: Record<string, string> = {
   "Move {language} earlier": "Move {language} earlier",
   "Move {name} down": "Move {name} down",
   "Move {name} up": "Move {name} up",
-  "No custom options. Harbor uses your video settings.":
-    "No custom options. Harbor uses your video settings.",
+  "No custom options. Loaf uses your video settings.":
+    "No custom options. Loaf uses your video settings.",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "No preferences selected. Edit this filter to choose the streams you prefer.",
   "No preferences selected. This filter matches every stream.":
@@ -372,15 +372,15 @@ const settingsRefinements: Record<string, string> = {
   "Notification sources": "Notification sources",
   "On your local network": "On your local network",
   "On-screen controls": "On-screen controls",
-  "Open Harbor account": "Open Harbor account",
+  "Open Loaf account": "Open Loaf account",
   "Open on YouTube": "Open on YouTube",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.",
   "Open this profile at launch. Timed prompts can still appear later. Profiles with a PIN cannot be a default.":
     "Open this profile at launch. Timed prompts can still appear later. Profiles with a PIN cannot be a default.",
   "Open {label} address": "Open {label} address",
-  "Optional video effects downloaded from their authors. Harbor applies enabled shaders in the order shown below.":
-    "Optional video effects downloaded from their authors. Harbor applies enabled shaders in the order shown below.",
+  "Optional video effects downloaded from their authors. Loaf applies enabled shaders in the order shown below.":
+    "Optional video effects downloaded from their authors. Loaf applies enabled shaders in the order shown below.",
   "Optional. Leave your contact details if we may follow up, and choose whether you want public credit.":
     "Optional. Leave your contact details if we may follow up, and choose whether you want public credit.",
   "Optional. Used to allow more watch time. Without a PIN, switch profiles when time is up.":
@@ -446,13 +446,13 @@ const settingsRefinements: Record<string, string> = {
     "Right in the middle of the picture, hard to miss.",
   "Rule name": "Rule name",
   "SVP interpolation": "SVP interpolation",
-  "SVP is handling motion smoothing. Turn it off on the SVP page to use Harbor's smoothing instead.":
-    "SVP is handling motion smoothing. Turn it off on the SVP page to use Harbor's smoothing instead.",
+  "SVP is handling motion smoothing. Turn it off on the SVP page to use Loaf's smoothing instead.":
+    "SVP is handling motion smoothing. Turn it off on the SVP page to use Loaf's smoothing instead.",
   "Same coverage, but still a window, so alt-tab stays instant.":
     "Same coverage, but still a window, so alt-tab stays instant.",
   "Saturation {s}%, brightness {v}%": "Saturation {s}%, brightness {v}%",
-  "Save the stream quality you prefer. Streams must match every category you set; leave a category blank to accept any value. If nothing matches, Harbor uses the next best available source.":
-    "Save the stream quality you prefer. Streams must match every category you set; leave a category blank to accept any value. If nothing matches, Harbor uses the next best available source.",
+  "Save the stream quality you prefer. Streams must match every category you set; leave a category blank to accept any value. If nothing matches, Loaf uses the next best available source.":
+    "Save the stream quality you prefer. Streams must match every category you set; leave a category blank to accept any value. If nothing matches, Loaf uses the next best available source.",
   "Save {name} as JSON": "Save {name} as JSON",
   "Save {name} as SVG": "Save {name} as SVG",
   "Saved {name}.": "Saved {name}.",
@@ -464,8 +464,8 @@ const settingsRefinements: Record<string, string> = {
     "Search the Subsource community database. Requires an API key.",
   "See the resolution, HDR format and audio while you watch.":
     "See the resolution, HDR format and audio while you watch.",
-  "See what Harbor stores on this computer and clear caches when you want the space back.":
-    "See what Harbor stores on this computer and clear caches when you want the space back.",
+  "See what Loaf stores on this computer and clear caches when you want the space back.":
+    "See what Loaf stores on this computer and clear caches when you want the space back.",
   "Send audio to specific speakers, headphones or a receiver. System default follows your system's audio output.":
     "Send audio to specific speakers, headphones or a receiver. System default follows your system's audio output.",
   "Services that record what you watch. Connect the ones you use and tune what each one sends.":
@@ -475,8 +475,8 @@ const settingsRefinements: Record<string, string> = {
   "Set up a destination": "Set up a destination",
   "Set up rating providers": "Set up rating providers",
   "Set up song identification": "Set up song identification",
-  "Set up your television from here. Everything on this page is written to your Harbor account and picked up by Big Picture on the TV, so you never have to type on a remote.":
-    "Set up your television from here. Everything on this page is written to your Harbor account and picked up by Big Picture on the TV, so you never have to type on a remote.",
+  "Set up your television from here. Everything on this page is written to your Loaf account and picked up by Big Picture on the TV, so you never have to type on a remote.":
+    "Set up your television from here. Everything on this page is written to your Loaf account and picked up by Big Picture on the TV, so you never have to type on a remote.",
   "Sets the age level for the kids space.": "Sets the age level for the kids space.",
   "Setting up SVP…": "Setting up SVP…",
   "Shared preferences": "Shared preferences",
@@ -514,8 +514,8 @@ const settingsRefinements: Record<string, string> = {
     "Small outlined pills that slide in under the title.",
   "Smooth motion and where SVP fits in. Frame interpolation for anime lives here; picture shaders moved to their own tab.":
     "Smooth motion and where SVP fits in. Frame interpolation for anime lives here; picture shaders moved to their own tab.",
-  "Smooths camera movement using Harbor's player. Works best when your screen refreshes faster than the video's frame rate.":
-    "Smooths camera movement using Harbor's player. Works best when your screen refreshes faster than the video's frame rate.",
+  "Smooths camera movement using Loaf's player. Works best when your screen refreshes faster than the video's frame rate.":
+    "Smooths camera movement using Loaf's player. Works best when your screen refreshes faster than the video's frame rate.",
   "Smooths motion using SVP. Restart playback to apply; turn this off if video will not play.":
     "Smooths motion using SVP. Restart playback to apply; turn this off if video will not play.",
   "Soften the artwork behind the stream picker.": "Soften the artwork behind the stream picker.",
@@ -523,8 +523,8 @@ const settingsRefinements: Record<string, string> = {
     "Some TV settings cannot sync in this build. Your changes remain saved on this computer.",
   "Someone released that handle recently. It frees up 14 days after they dropped it.":
     "Someone released that handle recently. It frees up 14 days after they dropped it.",
-  "Something behaves unexpectedly, but you can keep using Harbor.":
-    "Something behaves unexpectedly, but you can keep using Harbor.",
+  "Something behaves unexpectedly, but you can keep using Loaf.":
+    "Something behaves unexpectedly, but you can keep using Loaf.",
   "Something looks wrong, but the feature still works.":
     "Something looks wrong, but the feature still works.",
   "Something went wrong. Try again.": "Something went wrong. Try again.",
@@ -559,8 +559,8 @@ const settingsRefinements: Record<string, string> = {
   "Testing remote streaming server": "Testing remote streaming server",
   "Text is enlarged in this preview so you can judge the style.":
     "Text is enlarged in this preview so you can judge the style.",
-  "That Stremio account is already linked to a different Harbor account. Unlink it there first.":
-    "That Stremio account is already linked to a different Harbor account. Unlink it there first.",
+  "That Stremio account is already linked to a different Loaf account. Unlink it there first.":
+    "That Stremio account is already linked to a different Loaf account. Unlink it there first.",
   "That Stremio sign-in did not go through. Try again.":
     "That Stremio sign-in did not go through. Try again.",
   "That file could not be read as an image. Try a PNG, JPG, or WEBP.":
@@ -591,12 +591,12 @@ const settingsRefinements: Record<string, string> = {
   "The handful of settings most people set once.": "The handful of settings most people set once.",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
     "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.",
-  "The language of Harbor's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings.":
-    "The language of Harbor's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings.",
+  "The language of Loaf's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings.":
+    "The language of Loaf's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings.",
   "The same slow camera pan, with motion smoothing off and on.":
     "The same slow camera pan, with motion smoothing off and on.",
-  "The saved JavaScript will be removed. Restart Harbor to clear any effects from scripts that already ran.":
-    "The saved JavaScript will be removed. Restart Harbor to clear any effects from scripts that already ran.",
+  "The saved JavaScript will be removed. Restart Loaf to clear any effects from scripts that already ran.":
+    "The saved JavaScript will be removed. Restart Loaf to clear any effects from scripts that already ran.",
   "The saved {name} will be removed and its changes will stop applying.":
     "The saved {name} will be removed and its changes will stop applying.",
   "The server responded in {ms} ms.": "The server responded in {ms} ms.",
@@ -604,15 +604,15 @@ const settingsRefinements: Record<string, string> = {
     "The six largest local settings entries, including preferences and lookup data.",
   "{count} entries": "{count} entries",
   "The volume pop-up is hidden.": "The volume pop-up is hidden.",
-  "Theme, the player's own layout, artwork, and what Harbor shows on a card.":
-    "Theme, the player's own layout, artwork, and what Harbor shows on a card.",
+  "Theme, the player's own layout, artwork, and what Loaf shows on a card.":
+    "Theme, the player's own layout, artwork, and what Loaf shows on a card.",
   "This account has been suspended. Reach out to support if you think that's wrong.":
     "This account has been suspended. Reach out to support if you think that's wrong.",
   "This backup contained nothing restorable.": "This backup contained nothing restorable.",
   "This backup has no data in it.": "This backup has no data in it.",
   "This is how your subtitles": "This is how your subtitles",
   "This is how your subtitles will look.": "This is how your subtitles will look.",
-  "This is not a Harbor backup file.": "This is not a Harbor backup file.",
+  "This is not a Loaf backup file.": "This is not a Loaf backup file.",
   "To stream from this computer on another device, copy its local network address and enter it in Remote streaming server on that device.":
     "To stream from this computer on another device, copy its local network address and enter it in Remote streaming server on that device.",
   "Too many attempts in a row. Wait a minute, then try again.":
@@ -638,8 +638,8 @@ const settingsRefinements: Record<string, string> = {
   "Untranslated text stays in English. Choose a language, then select Apply and reload.":
     "Untranslated text stays in English. Choose a language, then select Apply and reload.",
   "Unwatched episodes": "Unwatched episodes",
-  "Upload a picture of your own, or pick one from the Harbor catalog.":
-    "Upload a picture of your own, or pick one from the Harbor catalog.",
+  "Upload a picture of your own, or pick one from the Loaf catalog.":
+    "Upload a picture of your own, or pick one from the Loaf catalog.",
   "Use letters, numbers, and single hyphens only.":
     "Use letters, numbers, and single hyphens only.",
   "Use no saved stream filter": "Use no saved stream filter",
@@ -648,8 +648,8 @@ const settingsRefinements: Record<string, string> = {
   "Use {name}": "Use {name}",
   "Used only if we need one more detail to reproduce the bug.":
     "Used only if we need one more detail to reproduce the bug.",
-  "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
-    "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.",
+  "Uses SVP to smooth motion inside Loaf's player. Install SVP once; Loaf uses its engine and opens SVP Manager when needed.":
+    "Uses SVP to smooth motion inside Loaf's player. Install SVP once; Loaf uses its engine and opens SVP Manager when needed.",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -663,10 +663,10 @@ const settingsRefinements: Record<string, string> = {
   "Volume pop-up": "Volume pop-up",
   "We tag this account on the issue so you see the fix land.":
     "We tag this account on the issue so you see the fix land.",
-  "What language Harbor speaks, and how subtitles behave.":
-    "What language Harbor speaks, and how subtitles behave.",
-  "What language Harbor speaks, and which audio tracks it reaches for first.":
-    "What language Harbor speaks, and which audio tracks it reaches for first.",
+  "What language Loaf speaks, and how subtitles behave.":
+    "What language Loaf speaks, and how subtitles behave.",
+  "What language Loaf speaks, and which audio tracks it reaches for first.":
+    "What language Loaf speaks, and which audio tracks it reaches for first.",
   "Where streams come from, how they are filtered, and the metadata behind them.":
     "Where streams come from, how they are filtered, and the metadata behind them.",
   "Where the laurel tab sits relative to the score chips on the poster.":
@@ -679,7 +679,7 @@ const settingsRefinements: Record<string, string> = {
   "Window behavior": "Window behavior",
   "You can also turn off Rule is active to pause it without deleting it.":
     "You can also turn off Rule is active to pause it without deleting it.",
-  "You cannot use Harbor.": "You cannot use Harbor.",
+  "You cannot use Loaf.": "You cannot use Loaf.",
   "You changed your handle recently. You can change it again after the cooldown.":
     "You changed your handle recently. You can change it again after the cooldown.",
   "You have unsaved changes that will be lost when switching player styles. Continue?":
@@ -773,29 +773,29 @@ const settingsRefinements: Record<string, string> = {
   Embedded: "Embedded",
   Unknown: "Unknown",
   "Checking GitHub for a newer build.": "Checking GitHub for a newer build.",
-  "Harbor couldn't find this episode's file in this source. Pick another source.":
-    "Harbor couldn't find this episode's file in this source. Pick another source.",
+  "Loaf couldn't find this episode's file in this source. Pick another source.":
+    "Loaf couldn't find this episode's file in this source. Pick another source.",
   "Your debrid couldn't serve the selected file from this source. Pick another source.":
     "Your debrid couldn't serve the selected file from this source. Pick another source.",
   "Disk cache": "Disk cache",
   "Buffer streams in a folder on disk instead of memory. Useful on low-memory computers or for big remuxes. Off keeps buffering in memory.":
     "Buffer streams in a folder on disk instead of memory. Useful on low-memory computers or for big remuxes. Off keeps buffering in memory.",
   "Cache streams on disk": "Cache streams on disk",
-  "mpv writes buffered video to the cache folder, up to the size limit. The folder is emptied when Harbor closes and removed when you turn this off. Applies when playback restarts.":
-    "mpv writes buffered video to the cache folder, up to the size limit. The folder is emptied when Harbor closes and removed when you turn this off. Applies when playback restarts.",
+  "mpv writes buffered video to the cache folder, up to the size limit. The folder is emptied when Loaf closes and removed when you turn this off. Applies when playback restarts.":
+    "mpv writes buffered video to the cache folder, up to the size limit. The folder is emptied when Loaf closes and removed when you turn this off. Applies when playback restarts.",
   "Cache size limit": "Cache size limit",
   "Maximum disk space used for one video's cache, ahead and behind.":
     "Maximum disk space used for one video's cache, ahead and behind.",
-  "Pick a drive with room to spare. Harbor only writes inside its own subfolder.":
-    "Pick a drive with room to spare. Harbor only writes inside its own subfolder.",
+  "Pick a drive with room to spare. Loaf only writes inside its own subfolder.":
+    "Pick a drive with room to spare. Loaf only writes inside its own subfolder.",
   "Disk cache folder": "Disk cache folder",
   "Local subtitles": "Local subtitles",
   "Choose a folder to automatically load matching subtitles for movies and episodes.":
     "Choose a folder to automatically load matching subtitles for movies and episodes.",
   "Subtitle folder": "Subtitle folder",
   "No folder selected": "No folder selected",
-  "Harbor can't read this folder, so no subtitles load from it. Choose it again or pick another folder.":
-    "Harbor can't read this folder, so no subtitles load from it. Choose it again or pick another folder.",
+  "Loaf can't read this folder, so no subtitles load from it. Choose it again or pick another folder.":
+    "Loaf can't read this folder, so no subtitles load from it. Choose it again or pick another folder.",
   "Save the last": "Save the last",
   Shorter: "Shorter",
   Longer: "Longer",
@@ -807,7 +807,7 @@ const settingsRefinements: Record<string, string> = {
   GIFs: "GIFs",
   "Video clips": "Video clips",
   "Player captures": "Player captures",
-  "Pictures/Harbor": "Pictures/Harbor",
+  "Pictures/Loaf": "Pictures/Loaf",
   "Save the current frame (video only, no subtitles) as a PNG to the Screenshots folder.":
     "Save the current frame (video only, no subtitles) as a PNG to the Screenshots folder.",
   "Start or stop recording a GIF of the video (no subtitles). Saves to the GIFs folder.":

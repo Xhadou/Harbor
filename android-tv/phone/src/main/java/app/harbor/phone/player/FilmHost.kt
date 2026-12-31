@@ -131,7 +131,7 @@ interface FilmHost {
     fun guessedPlace(r: PlaybackRequest): app.harbor.tv.GuessedPlace? = null
     /** [at] as it may be told; null where it is only a guess. */
     fun toldPlace(r: PlaybackRequest, at: Long): Long? = at.takeIf { guessedPlace(r)?.atMs != at }
-    /** Harbor picked the source itself and passes it over for a while; [clip]: a clip stood in the film's place. */
+    /** Loaf picked the source itself and passes it over for a while; [clip]: a clip stood in the film's place. */
     fun passedOver(r: PlaybackRequest, why: String, clip: Boolean = false) {}
     /** It can't be played: the lists of sources say so. */
     fun broke(r: PlaybackRequest) {}

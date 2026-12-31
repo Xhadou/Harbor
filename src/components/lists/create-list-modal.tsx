@@ -29,7 +29,7 @@ export function CreateListModal({
   const [description, setDescription] = useState("");
   const atMax = lists.length >= MAX_LISTS;
 
-  // Capture phase: Harbor's navigation layer takes Escape as Back before a
+  // Capture phase: Loaf's navigation layer takes Escape as Back before a
   // bubbling listener would ever see it. Opened from a context menu, the layer
   // below keeps Tab inside itself.
   useEscape(onClose);

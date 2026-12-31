@@ -6,7 +6,7 @@ import { getLeaveConfirm, subscribeLeaveConfirm } from "@/lib/player/leave-confi
  * While the player hides its controls, the window's buttons over it fade with them
  * (`shell.css`). Under "Leave the show?" the controls go, but the window can be closed.
  *
- * As the small picture-in-picture window, Harbor's has no buttons at all.
+ * As the small picture-in-picture window, Loaf's has no buttons at all.
  */
 export function usePlayerQuiet(quiet: boolean, small: boolean): void {
   const asking = useSyncExternalStore(subscribeLeaveConfirm, getLeaveConfirm).open;

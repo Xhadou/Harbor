@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Gathers the source of the libraries inside a Harbor Android APK, to attach to its release.
+"""Gathers the source of the libraries inside a Loaf Android APK, to attach to its release.
 
-The APK includes GPL code, so a release offers the matching source beside it. Harbor's own
+The APK includes GPL code, so a release offers the matching source beside it. Loaf's own
 source is the release's tag; this archive holds the rest, for the exact versions the build
 packs (read from the notices the build writes). Run from anywhere:
 
-    python3 scripts/tv-source.py              # Harbor TV
-    python3 scripts/tv-source.py --app phone  # Harbor for Android phones
+    python3 scripts/tv-source.py              # Loaf TV
+    python3 scripts/tv-source.py --app phone  # Loaf for Android phones
 
 It prints the archive to attach to the `tv-v<version>` or `android-v<version>` release next to the APK.
 """
@@ -52,7 +52,7 @@ LIBASS = {
 # These two are not on GitHub.
 FREEDESKTOP = {"freetype/freetype", "fontconfig/fontconfig"}
 # Each app: its Gradle module, what its release tags and files start with, and its name.
-APPS = {"tv": ("app", "tv", "harbor-tv", "Harbor TV"), "phone": ("phone", "android", "harbor-android", "Harbor for Android phones")}
+APPS = {"tv": ("app", "tv", "harbor-tv", "Loaf TV"), "phone": ("phone", "android", "harbor-android", "Loaf for Android phones")}
 
 
 def fetch(url: str, name: str) -> Path | None:
@@ -135,7 +135,7 @@ def native_sources(name: str, version: str) -> list[tuple[Path, str]]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Gathers the source of the libraries inside a Harbor Android APK.")
+    parser = argparse.ArgumentParser(description="Gathers the source of the libraries inside a Loaf Android APK.")
     parser.add_argument("--app", choices=APPS, default="tv")
     module, tag, files, name_of_app = APPS[parser.parse_args().app]
     version = re.search(r'versionName = "([^"]+)"', (TV / module / "build.gradle.kts").read_text()).group(1)
@@ -158,7 +158,7 @@ def main() -> None:
     readme = CACHE / "README.txt"
     readme.write_text(
         f"Source of the libraries in {name_of_app} {version}.\n"
-        f"Harbor's own source, with the build scripts, is the tag {tag}-v{version} of\n"
+        f"Loaf's own source, with the build scripts, is the tag {tag}-v{version} of\n"
         "https://github.com/Xhadou/Harbor\n\n"
         + "".join(f"{c}\n  {path.name}\n  {url}\n" for c, (path, url) in sorted(taken.items()))
         + ("\nPermissively licensed, with no separate source archive published:\n"

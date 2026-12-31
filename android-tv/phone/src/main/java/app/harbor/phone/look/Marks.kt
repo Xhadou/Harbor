@@ -44,7 +44,7 @@ import app.harbor.core.streams.QualityMark
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-// Harbor's own marks for picture, sound and release, drawn and not pictures: sharp at any size. No maker's logo.
+// Loaf's own marks for picture, sound and release, drawn and not pictures: sharp at any size. No maker's logo.
 
 /** A capital's height in Inter against the size of the type. */
 private const val CAPITAL = 0.727f

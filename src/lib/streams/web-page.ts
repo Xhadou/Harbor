@@ -6,7 +6,7 @@ export function opensPage(s: Pick<ScoredStream, "url" | "infoHash" | "externalUr
   return !s.url && !s.infoHash && !!s.externalUrl;
 }
 
-/** What a child is offered: nobody sends one out of Harbor to a page. */
+/** What a child is offered: nobody sends one out of Loaf to a page. */
 export function withoutPages(result: PipelineResult): PipelineResult {
   const { picker } = result;
   if (!picker.all.some(opensPage)) return result;

@@ -1,7 +1,7 @@
 # harbor-service
 
-Harbor's own account and sync service, a Cloudflare Worker with a D1 database. The Mac and TV
-apps use it for Harbor sign-in, profile sync, bug reports and a few launch-time files.
+Loaf's own account and sync service, a Cloudflare Worker with a D1 database. The Mac and TV
+apps use it for Loaf sign-in, profile sync, bug reports and a few launch-time files.
 
 - Accounts: username and password (the apps send a value derived from the password, never the
   password; PBKDF2 here), a recovery code shown once, short-lived signed
@@ -65,12 +65,12 @@ raises; **run it before the code that uses it goes online**, which writes to it 
 always otherwise. A new document's revision starts from the mark, so a document that was cleared and
 comes back never has a revision it had before.
 
-A TV is signed in to Harbor the same way (ask `setup`). The apps answer with a session of its own from
+A TV is signed in to Loaf the same way (ask `setup`). The apps answer with a session of its own from
 `POST /identity/api/session`, which needs an access token and that session's refresh secret and gives
 at most ten an hour for an account; the page answers with the username and password, sealed to the TV.
 `test/tv-setup-vector.json` is one such answer with fixed throwaway keys, for the apps' tests.
 
-A handover's code is eight characters from the same 32 as every Harbor code (40 bits), shown as
+A handover's code is eight characters from the same 32 as every Loaf code (40 bits), shown as
 `XXXX-XXXX`, and travels only in the address's fragment. Anyone holding a session's id can read
 its ask and the mac over it, this service included, so the mac's key starts from the code
 stretched with PBKDF2-HMAC-SHA256, 100,000 rounds, salted with the TV's public key for that

@@ -40,7 +40,7 @@ async function pollOnce(deviceCode: string): Promise<PollStep> {
     if (session && String(data.scope ?? "").includes("media:write")) {
       return { kind: "authorized", session };
     }
-    return { kind: "error", message: "Simkl did not allow Harbor to record what you watch." };
+    return { kind: "error", message: "Simkl did not allow Loaf to record what you watch." };
   }
   if (data.error === "expired_token") return { kind: "expired" };
   if (data.error === "invalid_client") {

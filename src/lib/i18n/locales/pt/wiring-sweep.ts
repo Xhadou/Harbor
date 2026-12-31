@@ -24,9 +24,9 @@ const wiringSweep: Record<string, string> = {
   "Open TheTVDB": "Abrir TheTVDB",
   "Style {selector} and the posters on the right update live. Hit Insert starter for a head start.":
     "Estilize {selector} e os pôsteres à direita serão atualizados em tempo real. Clique em Inserir modelo inicial para começar mais rápido.",
-  "Harbor snippet": "Trecho do Harbor",
+  "Loaf snippet": "Trecho do Loaf",
   example: "exemplo",
-  "Harbor theme": "Tema do Harbor",
+  "Loaf theme": "Tema do Loaf",
   "Open code editor": "Abrir editor de código",
   Sidebar: "Barra lateral",
   "Edit the HTML and CSS by hand": "Editar o HTML e o CSS manualmente",
@@ -54,12 +54,12 @@ const wiringSweep: Record<string, string> = {
     "Esta é a única vez que você verá este código. Se esquecer a senha, ele será a única forma de recuperar o acesso à sua conta. Guarde-o em um local seguro.",
   "I've saved my recovery code somewhere safe.":
     "Guardei meu código de recuperação em um local seguro.",
-  "Set a Harbor profile picture first": "Primeiro, defina uma foto de perfil do Harbor",
-  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
-    "Shaders de GPU que realçam as linhas e suavizam os gradientes dos animes durante a reprodução. Escolha um modo e o Harbor trata dos shaders.",
-  "Harbor, from a public domain frame": "Harbor, a partir de um fotograma em domínio público",
-  "One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.":
-    "A configuração inicial baixa o pacote de shaders (cerca de 1 MB) no Harbor. Não é preciso procurar arquivos.",
+  "Set a Loaf profile picture first": "Primeiro, defina uma foto de perfil do Loaf",
+  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Loaf handles the shaders.":
+    "Shaders de GPU que realçam as linhas e suavizam os gradientes dos animes durante a reprodução. Escolha um modo e o Loaf trata dos shaders.",
+  "Loaf, from a public domain frame": "Loaf, a partir de um fotograma em domínio público",
+  "One-time setup downloads the shader pack (about 1 MB) into Loaf. No files to hunt down.":
+    "A configuração inicial baixa o pacote de shaders (cerca de 1 MB) no Loaf. Não é preciso procurar arquivos.",
   "Downloading shaders…": "Baixando shaders…",
   Performance: "Desempenho",
   "Shaders installed": "Shaders instalados",
@@ -130,8 +130,8 @@ const wiringSweep: Record<string, string> = {
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "Mostre seu estilo. [b]negrito[/b], [color=gold]cor[/color], [youtube]link[/youtube], [img]https://...[/img] e muito mais.",
   "Custom profile": "Perfil personalizado",
-  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
-    "Seu HTML e CSS são renderizados em um quadro isolado, totalmente separado do restante do Harbor. Crie o conteúdo como uma pequena página autossuficiente. A fonte e o fundo da página têm controles separados acima e são aplicados ao perfil inteiro.",
+  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Loaf. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
+    "Seu HTML e CSS são renderizados em um quadro isolado, totalmente separado do restante do Loaf. Crie o conteúdo como uma pequena página autossuficiente. A fonte e o fundo da página têm controles separados acima e são aplicados ao perfil inteiro.",
   "HTML and CSS are each capped at 16,384 characters.":
     "O HTML e o CSS têm, cada um, o limite de 16.384 caracteres.",
   "Profile font": "Fonte do perfil",
@@ -170,8 +170,8 @@ const wiringSweep: Record<string, string> = {
   "Page {page}": "Página {page}",
   "Bookmark page {page}": "Marcar página {page}",
   "{chapter} · page {page}": "{chapter} · página {page}",
-  "Open a manga on Harbor to control the reader from here.":
-    "Abra um mangá no Harbor para controlar o leitor por aqui.",
+  "Open a manga on Loaf to control the reader from here.":
+    "Abra um mangá no Loaf para controlar o leitor por aqui.",
   "Your computer": "Seu computador",
   "Go to page {page}": "Ir para a página {page}",
   "Zoom and pan joystick": "Controle direcional de zoom e panorâmica",
@@ -190,18 +190,18 @@ const wiringSweep: Record<string, string> = {
   Site: "Site",
   "Pick one library folder. Each subfolder is one eBook. Put its chapters inside as TXT, Markdown, HTML, or EPUB files and optionally add a cover image.":
     "Selecione uma pasta da biblioteca. Cada subpasta corresponde a um eBook. Coloque os capítulos nela como arquivos TXT, Markdown, HTML ou EPUB e, se quiser, adicione uma imagem de capa.",
-  "eBook extensions use Harbor’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
-    "As extensões de eBook usam o processo isolado, a ponte HTTP e o analisador de HTML do Harbor, o mesmo ambiente restrito usado pelas extensões de mangá. Adicione apenas repositórios em que você confia.",
+  "eBook extensions use Loaf’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
+    "As extensões de eBook usam o processo isolado, a ponte HTTP e o analisador de HTML do Loaf, o mesmo ambiente restrito usado pelas extensões de mangá. Adicione apenas repositórios em que você confia.",
   Intelligence: "Inteligência",
-  "Connect books you own, trusted reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "Conecte livros que você possui, fontes de leitura confiáveis e serviços de metadados. O Harbor mantém a estante organizada, enquanto cada fonte permanece sob seu controle.",
+  "Connect books you own, trusted reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "Conecte livros que você possui, fontes de leitura confiáveis e serviços de metadados. O Loaf mantém a estante organizada, enquanto cada fonte permanece sob seu controle.",
   Repositories: "Repositórios",
   Contents: "Sumário",
-  "Harbor never hosts your books.": "O Harbor nunca hospeda seus livros.",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "Gerencie todos os locais dos quais o Harbor pode ler, estejam eles no disco ou na internet.",
-  "Shape the metadata and reading language Harbor uses without changing your original files.":
-    "Defina os metadados e o idioma de leitura usados pelo Harbor sem alterar seus arquivos originais.",
+  "Loaf never hosts your books.": "O Loaf nunca hospeda seus livros.",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "Gerencie todos os locais dos quais o Loaf pode ler, estejam eles no disco ou na internet.",
+  "Shape the metadata and reading language Loaf uses without changing your original files.":
+    "Defina os metadados e o idioma de leitura usados pelo Loaf sem alterar seus arquivos originais.",
   Bookmark: "Adicionar marcador",
   "Open full details": "Abrir todos os detalhes",
   "Progress, speed, remaining time, and cancellation are managed on Downloads.":
@@ -223,8 +223,8 @@ const wiringSweep: Record<string, string> = {
   "Auto-download": "Download automático",
   "Episodes that air after you add a series grab themselves":
     "Os episódios que forem ao ar depois que você adicionar uma série serão baixados automaticamente",
-  "Add a series above and Harbor will grab each new episode as it airs, on your terms.":
-    "Adicione uma série acima e o Harbor baixará cada novo episódio assim que for ao ar, de acordo com suas preferências.",
+  "Add a series above and Loaf will grab each new episode as it airs, on your terms.":
+    "Adicione uma série acima e o Loaf baixará cada novo episódio assim que for ao ar, de acordo com suas preferências.",
   "Checking...": "Verificando...",
   "Check now": "Verificar agora",
   "{count} grabbed": "Total baixado: {count}",
@@ -246,9 +246,9 @@ const wiringSweep: Record<string, string> = {
   "Save failed for an unknown reason.": "Não foi possível salvar por um motivo desconhecido.",
   "My layout": "Meu layout",
   "Not valid JSON. The file may be corrupted.": "JSON inválido. O arquivo pode estar corrompido.",
-  "File is not a Harbor layout profile.": "O arquivo não é um perfil de layout do Harbor.",
-  "Unsupported profile version ({version}). Update Harbor or use an older profile.":
-    "Versão de perfil incompatível ({version}). Atualize o Harbor ou use um perfil mais antigo.",
+  "File is not a Loaf layout profile.": "O arquivo não é um perfil de layout do Loaf.",
+  "Unsupported profile version ({version}). Update Loaf or use an older profile.":
+    "Versão de perfil incompatível ({version}). Atualize o Loaf ou use um perfil mais antigo.",
   "Profile file has no chrome config.":
     "O arquivo de perfil não contém a configuração dos elementos da interface.",
   "Mute / Unmute": "Silenciar / Ativar som",

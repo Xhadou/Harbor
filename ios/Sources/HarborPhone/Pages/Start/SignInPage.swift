@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// The page Harbor shows when nobody is signed in: sign in, make an account or reset a forgotten password,
+/// The page Loaf shows when nobody is signed in: sign in, make an account or reset a forgotten password,
 /// one question at a time (GateDesk). The dots and the language stay where they are.
 struct SignInPage: View {
     let gate: GateDesk
@@ -40,7 +40,7 @@ struct SignInPage: View {
         case .ask(let place): AskStep(desk: gate, place: place, typing: $typing)
         case .checking:
             VStack(spacing: 28) {
-                StepHead(title: tr("Signed in to Harbor")) { StepText(tr("Checking…")) }
+                StepHead(title: tr("Signed in to Loaf")) { StepText(tr("Checking…")) }
                 ProgressView().stepPart(2)
             }
         case .code(let code): CodeStep(code: code, done: gate.proceed)

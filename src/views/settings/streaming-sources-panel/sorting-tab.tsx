@@ -16,10 +16,10 @@ export function SortingTab() {
       subtitle={
         isHarborDesktop()
           ? t(
-              "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.",
+              "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.",
             )
           : t(
-              "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Stream priority below decides which addon leads, in both modes.",
+              "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Stream priority below decides which addon leads, in both modes.",
             )
       }
     >
@@ -31,7 +31,7 @@ export function SortingTab() {
           icon={<Info size={18} strokeWidth={2.2} className="text-ink-subtle" />}
           label={t("Aggregator addons")}
           desc={t(
-            "Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Harbor ever sees the results, then Harbor applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Harbor's stream filter to Balanced or Off.",
+            "Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Loaf ever sees the results, then Loaf applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Loaf's stream filter to Balanced or Off.",
           )}
         />
       )}
@@ -50,8 +50,8 @@ function StreamSortPicker({
   const options: Array<{ id: "harbor" | "addon"; label: string; sub: string }> = [
     {
       id: "harbor",
-      label: t("Harbor ranking"),
-      sub: t("Default. Harbor parses and scores every source and surfaces the best quality first."),
+      label: t("Loaf ranking"),
+      sub: t("Default. Loaf parses and scores every source and surfaces the best quality first."),
     },
     {
       id: "addon",

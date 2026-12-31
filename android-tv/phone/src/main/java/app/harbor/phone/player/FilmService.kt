@@ -9,7 +9,7 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 
 /**
- * The film outside of Harbor: the lock screen, headphones, a watch, and the notification with the
+ * The film outside of Loaf: the lock screen, headphones, a watch, and the notification with the
  * title's picture. It holds nothing itself; the film is the [FilmKeeper]'s.
  */
 @OptIn(UnstableApi::class)
@@ -24,7 +24,7 @@ class FilmService : MediaSessionService() {
         return START_NOT_STICKY
     }
 
-    /** Harbor was swiped away: the place is kept, and the film goes. */
+    /** Loaf was swiped away: the place is kept, and the film goes. */
     override fun onTaskRemoved(rootIntent: Intent?) {
         FilmKeeper.film?.close()
         stopSelf()

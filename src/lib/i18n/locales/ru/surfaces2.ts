@@ -16,10 +16,10 @@ const surfaces2: Record<string, string> = {
   you: "вы",
   "That is the whole trick. A file called {example} drops straight into the matching slot. The name before .png is all that matters, capitals and spaces are ignored.":
     "Вот и весь секрет. Файл с именем {example} сразу попадёт в соответствующую ячейку. Важно только имя перед .png, регистр и пробелы не учитываются.",
-  "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
-    "Добавляйте изображения в любом разрешении. Harbor автоматически уменьшает и сжимает слишком большие файлы, поэтому ни один из них не будет пропущен из-за размера. Лучше всего выглядят квадратные PNG с прозрачным фоном.",
-  "Want a badge that moves? Drop in a GIF up to 8 MB. Harbor shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
-    "Хотите анимированный значок? Добавьте GIF размером до 8 МБ. Harbor уменьшит его и преобразует в лёгкий анимированный формат, чтобы сохранить чёткость и ускорить загрузку. Лучше использовать короткую зацикленную анимацию.",
+  "Drop in art at any resolution. Loaf resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
+    "Добавляйте изображения в любом разрешении. Loaf автоматически уменьшает и сжимает слишком большие файлы, поэтому ни один из них не будет пропущен из-за размера. Лучше всего выглядят квадратные PNG с прозрачным фоном.",
+  "Want a badge that moves? Drop in a GIF up to 8 MB. Loaf shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
+    "Хотите анимированный значок? Добавьте GIF размером до 8 МБ. Loaf уменьшит его и преобразует в лёгкий анимированный формат, чтобы сохранить чёткость и ускорить загрузку. Лучше использовать короткую зацикленную анимацию.",
   "Awards are not a fixed list. Add a custom award type, name it anything, and give it its own art. It shows up alongside the built-in trophies.":
     "Список наград не ограничен. Добавьте собственный тип награды, дайте ему любое название и назначьте своё изображение. Он появится рядом со встроенными трофеями.",
   "Not here? Add a custom award type on the previous screen and name its file anything you like.":
@@ -74,7 +74,7 @@ const surfaces2: Record<string, string> = {
   "Translation failed": "Не удалось перевести",
   "Chapter {chapter}": "Глава {chapter}",
   "Notes and highlights": "Заметки и выделения",
-  "Harbor Reader": "Harbor Reader",
+  "Loaf Reader": "Loaf Reader",
   "Audio position": "Позиция аудио",
   "Close chapters": "Закрыть список глав",
   "Notes & highlights": "Заметки и выделения",
@@ -87,7 +87,7 @@ const surfaces2: Record<string, string> = {
   Literary: "Литературный",
   RTL: "RTL",
   "Save failed: {error}": "Не удалось сохранить: {error}",
-  "Harbor eBook": "Электронная книга Harbor",
+  "Loaf eBook": "Электронная книга Loaf",
   "{name} left the video": "{name} вышел из просмотра видео",
   "Follow them out?": "Выйти вслед за ним?",
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":

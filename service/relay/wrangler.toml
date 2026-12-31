@@ -1,4 +1,4 @@
-# Harbor's public Watch Together relay: the same Worker the app deploys for people who run their
+# Loaf's public Watch Together relay: the same Worker the app deploys for people who run their
 # own (src-tauri/relay/worker.js), with the search proxy switched off. Rooms only.
 name = "harbor-relay"
 main = "../../src-tauri/relay/worker.js"

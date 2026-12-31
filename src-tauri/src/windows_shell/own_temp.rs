@@ -1,4 +1,4 @@
-//! A temporary folder of this app's own. Harbor keeps trailers, subtitles, casts and updates in
+//! A temporary folder of this app's own. Loaf keeps trailers, subtitles, casts and updates in
 //! folders like `%TEMP%\harbor-trailers`, empties them, and removes old ones at every start.
 //! The other Harbor uses the very same names there.
 
@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 const NAME: &str = "Harbor for Windows";
 
-/// A Harbor started by another one, as after an update, has been given the folder already.
+/// A Loaf started by another one, as after an update, has been given the folder already.
 fn own_folder(temp: &Path) -> PathBuf {
     if temp.ends_with(NAME) {
         temp.to_path_buf()

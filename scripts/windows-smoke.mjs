@@ -24,7 +24,7 @@ const PLAYING = [
   "picture-in-picture",
   "leave-picture-in-picture",
 ];
-// What is tried with the pointer. Close comes last and has to end Harbor by itself.
+// What is tried with the pointer. Close comes last and has to end Loaf by itself.
 export const CHECKS = [
   "shell-over-video",
   "scroll-bar-drag",
@@ -72,7 +72,7 @@ export const FAULTS = {
 /** What is wrong with one step in which the video plays. */
 function problemsOf(step) {
   const problems = [];
-  if (!step.uncovered) problems.push("another window covers Harbor");
+  if (!step.uncovered) problems.push("another window covers Loaf");
   if (!["gpu", "gpu-next"].includes(step.vo)) problems.push(`video output is ${step.vo}`);
   if (step.frameMean < 20) problems.push("nothing but black in the middle");
   else if (step.frameSpread < 10) problems.push("one flat colour in the middle");
@@ -123,7 +123,7 @@ export function judge({ screen, steps, checks, error }) {
   const stop = named.get("stop");
   if (!stop) problems.push("stop: missing");
   else {
-    expect(stop.uncovered, "stop: another window covers Harbor");
+    expect(stop.uncovered, "stop: another window covers Loaf");
     expect(stop.frameMean < 5, "stop: the picture is still there");
     expect(stop.controlsVisible, "stop: the page is gone");
   }

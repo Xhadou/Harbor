@@ -346,7 +346,7 @@ test("a late Nuvio snapshot cannot clear the next account's watchlist membership
 // ------------------------------------------------ removed on another device
 
 const LATER = "2099-01-01T00:00:00Z";
-/** How Harbor's apps leave a removed title at Stremio: the same as one watched without saving it. */
+/** How Loaf's apps leave a removed title at Stremio: the same as one watched without saving it. */
 const removedAt = (id, at = LATER) => ({ ...cloud(id), removed: true, temp: true, _mtime: at });
 const here = (id) => ({ ...cloud(id), temp: false, _mtime: LATER });
 const ids = (api) => api.readLocalEntries().map((e) => e.id);

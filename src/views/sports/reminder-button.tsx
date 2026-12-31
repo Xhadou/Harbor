@@ -70,8 +70,7 @@ export function SportsReminderButton({ game }: { game: SportsGame }) {
           {existing.channels
             .map((channel) => (channel === "discord" ? "Discord" : "Telegram"))
             .join(" + ")}
-          {existing.failed.length > 0 &&
-            ` · ${t("Delivery failed. Retrying while Harbor is open.")}`}
+          {existing.failed.length > 0 && ` · ${t("Delivery failed. Retrying while Loaf is open.")}`}
         </small>
       )}
       {open && (
@@ -94,7 +93,7 @@ export function SportsReminderButton({ game }: { game: SportsGame }) {
                 {destinations
                   .map((channel) => (channel === "discord" ? "Discord" : "Telegram"))
                   .join(" + ")}{" "}
-                · {t("Keep Harbor open to deliver reminders.")}
+                · {t("Keep Loaf open to deliver reminders.")}
               </p>
               <button className="sh-button primary" onClick={save}>
                 {t("Save reminder")}

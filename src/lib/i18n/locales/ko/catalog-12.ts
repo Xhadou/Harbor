@@ -1,7 +1,7 @@
 const catalog12: Record<string, string> = {
   "Your MyAnimeList is empty": "MyAnimeList가 비어 있습니다",
-  "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
-    "Roku가 네트워크 내 앱의 제어 요청을 차단하도록 설정되어 있어 Harbor에서 연결할 수 없습니다. Roku에서 한 번만 설정하면 됩니다.",
+  "Your Roku is set to block control requests from apps on your network, so Loaf can't reach it. This is a one-time setting on the Roku.":
+    "Roku가 네트워크 내 앱의 제어 요청을 차단하도록 설정되어 있어 Loaf에서 연결할 수 없습니다. Roku에서 한 번만 설정하면 됩니다.",
   "Your Simkl plan-to-watch list has no episodes airing this month. Switch to All upcoming to browse everything.":
     "Simkl의 시청 예정 목록에 이번 달 방영 에피소드가 없습니다. 모든 공개 예정작을 보려면 전체 예정을 선택하세요.",
   "Your Streaming": "내 스트리밍",
@@ -29,7 +29,7 @@ const catalog12: Record<string, string> = {
     '애드온이 "{q}"에 응답했지만 여기서 열 수 있는 결과가 없습니다.',
   "Your avatar, banner, and how the whole profile is styled.":
     "아바타와 배너, 프로필 전체의 스타일입니다.",
-  "Your avatar and name across Harbor.": "Harbor 전체에서 사용하는 아바타와 이름입니다.",
+  "Your avatar and name across Loaf.": "Loaf 전체에서 사용하는 아바타와 이름입니다.",
   "Your browser's storage is full. Remove custom icons or delete profiles to free up space, then try again.":
     "브라우저 저장 공간이 가득 찼습니다. 사용자 지정 아이콘을 제거하거나 프로필을 삭제하여 공간을 확보한 후 다시 시도하세요.",
   "Your canvas runs in a sandbox with no scripts, so use HTML and CSS for layout and art.":
@@ -49,14 +49,14 @@ const catalog12: Record<string, string> = {
     "함께 보기 방, 세션, 채팅에 표시되는 프로필 사진입니다. Stremio 계정과 별도로 적용됩니다.",
   "Your favorites": "내 즐겨찾기",
   "Your folders": "내 폴더",
-  "Your handle across Harbor, and your verified status.":
-    "Harbor 전체에서 사용하는 핸들과 인증 상태입니다.",
+  "Your handle across Loaf, and your verified status.":
+    "Loaf 전체에서 사용하는 핸들과 인증 상태입니다.",
   "Your library": "내 라이브러리",
   "Your library and watch progress sync here.":
     "라이브러리와 시청 진행 상황이 여기에서 동기화됩니다.",
   "Your library is aboard.": "내 라이브러리가 준비되었습니다.",
-  "Your library lives on Harbor. Connect to your computer and it shows up here.":
-    "라이브러리는 Harbor에 있습니다. 컴퓨터에 연결하면 여기에 표시됩니다.",
+  "Your library lives on Loaf. Connect to your computer and it shows up here.":
+    "라이브러리는 Loaf에 있습니다. 컴퓨터에 연결하면 여기에 표시됩니다.",
   "Your links": "내 링크",
   "Your name": "내 이름",
   "Your name and the details shown at the top of your profile.":
@@ -145,7 +145,7 @@ const catalog12: Record<string, string> = {
   blocked: "차단됨",
   "bot token": "봇 토큰",
   "box above.": "입력란에 붙여 넣으세요.",
-  "by Harbor contributors": "Harbor 기여자 참여",
+  "by Loaf contributors": "Loaf 기여자 참여",
   "by {name}": "{name} 제작",
   categories: "카테고리",
   category: "카테고리",
@@ -173,8 +173,8 @@ const catalog12: Record<string, string> = {
   downloads: "다운로드",
   "e.g. 1.35": "예: 1.35",
   "e.g. 20": "예: 20",
-  "eBook extensions use Harbor’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
-    "eBook 확장 프로그램은 Manga 확장 프로그램과 동일한 샌드박스인 Harbor의 격리된 워커, HTTP 브리지 및 HTML 파서를 사용합니다. 신뢰하는 저장소만 추가하세요.",
+  "eBook extensions use Loaf’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
+    "eBook 확장 프로그램은 Manga 확장 프로그램과 동일한 샌드박스인 Loaf의 격리된 워커, HTTP 브리지 및 HTML 파서를 사용합니다. 신뢰하는 저장소만 추가하세요.",
   edited: "수정됨",
   end: "끝",
   episodes: "에피소드",
@@ -191,7 +191,7 @@ const catalog12: Record<string, string> = {
     "더 높은 요청 한도를 사용하려면 입력하세요. 무료 익명 요금제를 사용하려면 비워 두세요.",
   "for {count} more episodes": "에피소드 {count}개 더",
   "found by": "제공:",
-  "from the Harbor repo into a new directory as":
+  "from the Loaf repo into a new directory as":
     "을 새 디렉터리에 복사하고 이름을 다음과 같이 지정하세요:",
   "from {source}": "{source} 제공",
   "grid view": "그리드 보기",
@@ -212,14 +212,14 @@ const catalog12: Record<string, string> = {
     "시리즈 페이지에 최신 챕터 몇 개만 표시되고 전체 목록이 다른 URL에 있는 경우, 시리즈 URL을 해당 URL로 다시 작성합니다.",
   "igv (gist)": "igv (gist)",
   "in 24h": "24시간 동안",
-  "in Harbor settings.": "에 기록됩니다.",
+  "in Loaf settings.": "에 기록됩니다.",
   "in {d} days": "{d}일 후",
   "in {n}wks": "{n}주 후",
   "in {time}": "{time} 후",
   into: "다음으로",
   "is a page number. Add": "페이지 번호입니다. 다음을 추가합니다:",
-  "is how many items to skip, starting at 0. Harbor auto-detects the site's page size and walks it for you, so you never set a page size. Use this when the URL counts items.":
-    "0부터 세어 건너뛸 항목 수입니다. Harbor가 사이트의 페이지 크기를 자동으로 감지하고 순회하므로 페이지 크기를 설정할 필요가 없습니다. URL에서 항목 수를 세는 경우 사용합니다.",
+  "is how many items to skip, starting at 0. Loaf auto-detects the site's page size and walks it for you, so you never set a page size. Use this when the URL counts items.":
+    "0부터 세어 건너뛸 항목 수입니다. Loaf가 사이트의 페이지 크기를 자동으로 감지하고 순회하므로 페이지 크기를 설정할 필요가 없습니다. URL에서 항목 수를 세는 경우 사용합니다.",
   "is now using your new configuration.": "이제 새 설정을 사용합니다.",
   "is ready. Open Discover or hit Play on a title to use it.":
     "준비되었습니다. 탐색을 열거나 작품에서 재생을 눌러 사용하세요.",
@@ -234,8 +234,8 @@ const catalog12: Record<string, string> = {
   "lead or co-lead of {n} acclaimed titles": "호평받은 작품 {n}편의 주연 또는 공동 주연",
   left: "왼쪽",
   "letterboxd.com/username/list/slug": "letterboxd.com/username/list/slug",
-  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Harbor.":
-    "libmpv를 불러오지 못해 HTML5로 대체 재생되며 MKV 같은 형식은 재생되지 않을 수 있습니다. Linux에서는 배포판의 libmpv 패키지를 설치한 다음 Harbor를 다시 시작하세요.",
+  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Loaf.":
+    "libmpv를 불러오지 못해 HTML5로 대체 재생되며 MKV 같은 형식은 재생되지 않을 수 있습니다. Linux에서는 배포판의 libmpv 패키지를 설치한 다음 Loaf를 다시 시작하세요.",
   like: "예:",
   "limit reached": "한도 도달",
   lineups: "라인업",
@@ -251,12 +251,12 @@ const catalog12: Record<string, string> = {
   "more events": "개 이벤트 더 보기",
   movies: "영화",
   mpv: "mpv",
-  "mpv is required for recording. Install mpv and restart Harbor.":
-    "녹화하려면 mpv가 필요합니다. mpv를 설치하고 Harbor를 다시 시작하세요.",
+  "mpv is required for recording. Install mpv and restart Loaf.":
+    "녹화하려면 mpv가 필요합니다. mpv를 설치하고 Loaf를 다시 시작하세요.",
   "mpv on the desktop app, HTML5 in the browser. The right engine without thinking about it.":
     "데스크톱 앱에서는 mpv, 브라우저에서는 HTML5를 사용합니다. 따로 신경 쓰지 않아도 적합한 엔진이 선택됩니다.",
   "n/a": "해당 없음",
-  "name it Harbor, hit": "이름을 Harbor로 지정하고 누르기:",
+  "name it Loaf, hit": "이름을 Loaf로 지정하고 누르기:",
   "natural-harmonia-gropius/hdr-toys": "natural-harmonia-gropius/hdr-toys",
   new: "신규",
   "next airs in {count}d": "다음 방송까지 {count}일",
@@ -282,7 +282,7 @@ const catalog12: Record<string, string> = {
   "or join": "또는 참여",
   "or paste an invite link": "또는 초대 링크 붙여넣기",
   "or use email": "또는 이메일 사용",
-  "or use one of our avatars": "또는 Harbor 아바타 사용",
+  "or use one of our avatars": "또는 Loaf 아바타 사용",
   "out of 5": "5점 만점",
   packs: "팩",
   peer: "피어",
@@ -320,8 +320,8 @@ const catalog12: Record<string, string> = {
   stars: "별",
   stats: "통계",
   "stremio:// link": "stremio:// 링크",
-  "stremio:// links now open in the Stremio app. Harbor will only install when you trigger it from inside Harbor.":
-    "이제 stremio:// 링크가 Stremio 앱에서 열립니다. Harbor는 Harbor 안에서 설치를 실행한 경우에만 설치합니다.",
+  "stremio:// links now open in the Stremio app. Loaf will only install when you trigger it from inside Loaf.":
+    "이제 stremio:// 링크가 Stremio 앱에서 열립니다. Loaf는 Loaf 안에서 설치를 실행한 경우에만 설치합니다.",
   "stremio://… or https://…/manifest.json": "stremio://… 또는 https://…/manifest.json",
   "subdomain acts as the access token. There is no login.":
     "하위 도메인이 액세스 토큰 역할을 합니다. 로그인은 없습니다.",
@@ -363,8 +363,8 @@ const catalog12: Record<string, string> = {
   voices: "음성",
   "wants to connect": "연결을 요청함",
   watched: "시청함",
-  "will be removed from Harbor. Anything you've set to use it will fall back to Inter.":
-    "Harbor에서 삭제됩니다. 이 글꼴을 사용하도록 설정한 모든 항목은 Inter로 대체됩니다.",
+  "will be removed from Loaf. Anything you've set to use it will fall back to Inter.":
+    "Loaf에서 삭제됩니다. 이 글꼴을 사용하도록 설정한 모든 항목은 Inter로 대체됩니다.",
   "with a WebSocket upgrade: opens a Watch Together room. State is held in a Durable Object, no persistence beyond the active session.":
     "에 WebSocket 업그레이드를 사용하면 함께 보기 방이 열립니다. 상태는 Durable Object에 보관되며 활성 세션이 끝나면 유지되지 않습니다.",
   yes: "예",
@@ -436,8 +436,8 @@ const catalog12: Record<string, string> = {
     "작품 {count}개에 콘텐츠 주의 사항이 다시 표시되지 않습니다.",
   "{count} titles will never show the content advisory again.#one":
     "작품 {count}개에 콘텐츠 주의 사항이 다시 표시되지 않습니다.",
-  "{count} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "이번 세션에서 차단된 추적기 요청 {count}개. Harbor 자체는 원격 측정 데이터를 전혀 전송하지 않습니다.",
+  "{count} tracker request blocked this session. Loaf itself sends zero telemetry.":
+    "이번 세션에서 차단된 추적기 요청 {count}개. Loaf 자체는 원격 측정 데이터를 전혀 전송하지 않습니다.",
   "{count} win": "{count}회 수상",
   "{count} wins": "{count}회 수상",
   "{count}d ago": "{count}일 전",
@@ -449,8 +449,8 @@ const catalog12: Record<string, string> = {
   "{count}s left": "{count}초 남음",
   "{count}w ago": "{count}주 전",
   "{count}y ago": "{count}년 전",
-  "{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "{deviceLabel}에서 이 스트림을 기본적으로 디코딩할 수 없습니다({reasons}). Harbor는 ffmpeg를 사용해 TV에서 재생할 수 있는 형식으로 변환합니다.",
+  "{deviceLabel} can't decode this stream natively ({reasons}). Loaf uses ffmpeg to convert it into a format your TV understands.":
+    "{deviceLabel}에서 이 스트림을 기본적으로 디코딩할 수 없습니다({reasons}). Loaf는 ffmpeg를 사용해 TV에서 재생할 수 있는 형식으로 변환합니다.",
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
     "{deviceLabel}에서 이 스트림을 재생할 수 없으며({reasons}), 사용 가능한 대체 스트림 {count}개 중 기기 성능에 맞는 항목이 없습니다.",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
@@ -508,7 +508,7 @@ const catalog12: Record<string, string> = {
   "{n} / {max}": "{n} / {max}",
   "{n} / {max} titles": "제목 {n} / {max}",
   "{n} GB": "{n}GB",
-  "{n} Harbor icons": "Harbor 아이콘 {n}개",
+  "{n} Loaf icons": "Loaf 아이콘 {n}개",
   "{n} LIVE": "라이브 {n}개",
   "{n} active": "활성 {n}개",
   "{n} addon": "애드온 {n}개",
@@ -636,7 +636,7 @@ const catalog12: Record<string, string> = {
   "{n} options": "옵션 {n}개",
   "{n} options#few": "옵션 {n}개",
   "{n} options#one": "옵션 {n}개",
-  "{n} other Harbors": "다른 Harbor {n}개",
+  "{n} other Loafs": "다른 Loaf {n}개",
   "{n} pages": "{n}페이지",
   "{n} pages#few": "{n}페이지",
   "{n} pages#one": "{n}페이지",

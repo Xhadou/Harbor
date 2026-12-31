@@ -33,7 +33,7 @@ function isSeries(i: LibraryItem): boolean {
   return i.type === "series" || i.type === "tv" || i.type === "channel";
 }
 
-// Harbor's own progress writes right after a mark carry a later _mtime and may not flag the
+// Loaf's own progress writes right after a mark carry a later _mtime and may not flag the
 // film, so a record has to be this much newer than the mark to count as an unwatch elsewhere.
 export const UNWATCH_GRACE_MS = 5 * 60_000;
 

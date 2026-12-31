@@ -34,7 +34,7 @@ fun CurfewPage(app: AppModel) {
             PinPad(app, asked) { app.back() }
         } else GatePage {
             val held = app.heldBy()
-            GateHead(tr("Time's up!"), tr("The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups."))
+            GateHead(tr("Time's up!"), tr("The ship is sailing away. Thanks for watching with Loaf, it's time to listen to your grown-ups."))
             if (held == null) Text(tr("Ask a grown-up to switch profiles."), color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.Center)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (held != null) MainButton(tr("Keep watching")) { app.askToKeepWatching(held) }

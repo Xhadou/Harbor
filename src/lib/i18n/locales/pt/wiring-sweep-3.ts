@@ -6,7 +6,7 @@ const wiringSweep3: Record<string, string> = {
   "Select renderer": "Selecionar dispositivo de reprodução",
   "Scanning...": "Buscando...",
   "This PC": "Este PC",
-  "Harbor on the server display": "Harbor na tela do servidor",
+  "Loaf on the server display": "Loaf na tela do servidor",
   "Scanning your network...": "Buscando na sua rede...",
   "No Chromecast, DLNA, or Roku devices found. Make sure your TV is on, awake, and on the same Wi-Fi.":
     "Nenhum dispositivo Chromecast, DLNA ou Roku encontrado. Verifique se sua TV está ligada, ativa e conectada ao mesmo Wi-Fi.",
@@ -48,15 +48,15 @@ const wiringSweep3: Record<string, string> = {
     "Envie uma nova versão. Sua versão publicada continua no ar enquanto a atualização é analisada.",
   "Your new version is in for a quick review. The live listing keeps working until this one is approved.":
     "Sua nova versão foi enviada para uma revisão rápida. A página publicada continua no ar até esta versão ser aprovada.",
-  "Every theme you share gets a private owner token. On the device where you shared it, Harbor saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
-    "Cada tema que você compartilha recebe um token privado do proprietário. No dispositivo usado para compartilhá-lo, o Harbor salvou esse token automaticamente. Por isso, esses temas aparecem aqui para você vinculá-los com um toque. Para vincular um tema de outro dispositivo, cole o token abaixo. Agora, novos compartilhamentos são vinculados diretamente à sua conta, então você não precisará fazer isso novamente.",
+  "Every theme you share gets a private owner token. On the device where you shared it, Loaf saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
+    "Cada tema que você compartilha recebe um token privado do proprietário. No dispositivo usado para compartilhá-lo, o Loaf salvou esse token automaticamente. Por isso, esses temas aparecem aqui para você vinculá-los com um toque. Para vincular um tema de outro dispositivo, cole o token abaixo. Agora, novos compartilhamentos são vinculados diretamente à sua conta, então você não precisará fazer isso novamente.",
   "The token from when you shared it": "O token gerado quando você compartilhou o tema",
   "Have a token from another device?": "Tem um token de outro dispositivo?",
   "Update in review": "Atualização em análise",
   Versions: "Versões",
   "Get yours at": "Obtenha o seu em",
-  "Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.":
-    "Usado para verificar o cache e desbloquear links. O Harbor nunca adiciona nem remove nada da sua conta por conta própria.",
+  "Used to check cache and unrestrict links. Loaf never adds or removes anything on your account on its own.":
+    "Usado para verificar o cache e desbloquear links. O Loaf nunca adiciona nem remove nada da sua conta por conta própria.",
   "Same read-only usage as Real-Debrid. Also lets you queue uncached sources from the play picker.":
     "Mesmo uso somente leitura do Real-Debrid. Também permite colocar na fila fontes que não estão no cache pelo seletor de reprodução.",
   "AllDebrid deprecated their cache-check endpoint, so streams may show as unknown until you actually hit Play.":
@@ -71,13 +71,13 @@ const wiringSweep3: Record<string, string> = {
   "Applies to anime when you play it.": "Só se aplica a animes durante a reprodução.",
   "Applies when you play something. Only visibly changes the picture when the video is being scaled.":
     "Aplica-se durante a reprodução. A imagem só muda visivelmente quando o vídeo é redimensionado.",
-  "Harbor opens 4 parallel requests to": "O Harbor abre 4 solicitações paralelas para",
+  "Loaf opens 4 parallel requests to": "O Loaf abre 4 solicitações paralelas para",
   "Wait {seconds}s": "Aguarde {seconds} s",
   "Re-test": "Testar novamente",
   "Slot is getting crowded ({count}/{limit}). May overflow on narrow screens.":
     "O espaço está ficando lotado ({count}/{limit}). O conteúdo pode ultrapassar os limites em telas estreitas.",
-  "Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at":
-    "Altamente recomendado. É isso que oferece a experiência completa do Harbor: Populares, Em alta, Nos cinemas e seções de cada serviço. Grátis em",
+  "Highly recommended. This is what gives you the full Loaf experience: Popular, Trending, In Theaters, and per-service rails. Free at":
+    "Altamente recomendado. É isso que oferece a experiência completa do Loaf: Populares, Em alta, Nos cinemas e seções de cada serviço. Grátis em",
   "Use the v3 key, not the read access token.":
     "Use a chave da v3, não o token de acesso de leitura.",
   "Free at": "Grátis em",
@@ -138,10 +138,10 @@ const wiringSweep3: Record<string, string> = {
     "{names} e todos os demais nomes, logotipos e referências a marcas pertencem a seus respectivos proprietários e são usados aqui apenas para compatibilidade e identificação.",
   "{app} itself does not host, distribute, or index any media. All streams come from third-party addons, debrid services, or your own {service} account that you configure yourself. You are responsible for what you choose to play and for complying with the laws of your jurisdiction.":
     "O próprio {app} não hospeda, distribui nem indexa nenhuma mídia. Todas as transmissões vêm de complementos de terceiros, serviços de debrid ou da sua própria conta do {service}, configurada por você. Você é responsável pelo que escolhe reproduzir e por cumprir a legislação da sua jurisdição.",
-  "Harbor dropped {n} suspicious or mismatched result.":
-    "O Harbor descartou {n} resultado suspeito ou incompatível.",
-  "Harbor dropped {n} suspicious or mismatched results.":
-    "O Harbor descartou {n} resultados suspeitos ou incompatíveis.",
+  "Loaf dropped {n} suspicious or mismatched result.":
+    "O Loaf descartou {n} resultado suspeito ou incompatível.",
+  "Loaf dropped {n} suspicious or mismatched results.":
+    "O Loaf descartou {n} resultados suspeitos ou incompatíveis.",
   "plays via": "reproduz via",
   "{n} cached": "{n} em cache",
   "{total} found across 1 source": "{total} encontrados em 1 fonte",
@@ -178,16 +178,16 @@ const wiringSweep3: Record<string, string> = {
   "In My List": "Na Minha Lista",
   "Add to My List": "Adicionar à Minha Lista",
   "Slide {number}": "Slide {number}",
-  "Harbor couldn't reach MyAnimeList or AniList. Check your connection and try again.":
-    "O Harbor não conseguiu acessar o MyAnimeList nem o AniList. Verifique sua conexão e tente novamente.",
+  "Loaf couldn't reach MyAnimeList or AniList. Check your connection and try again.":
+    "O Loaf não conseguiu acessar o MyAnimeList nem o AniList. Verifique sua conexão e tente novamente.",
   "{name} · since {year}": "{name} · desde {year}",
   Winners: "Vencedores",
   "Add a TMDB key in Settings to unlock award winners.":
     "Adicione uma chave do TMDB em Configurações para acessar os vencedores de prêmios.",
   "View {title}": "Ver {title}",
   "Couldn't load this catalog": "Não foi possível carregar este catálogo",
-  "Harbor couldn't reach the catalog servers. Check your connection and try again.":
-    "O Harbor não conseguiu acessar os servidores do catálogo. Verifique sua conexão e tente novamente.",
+  "Loaf couldn't reach the catalog servers. Check your connection and try again.":
+    "O Loaf não conseguiu acessar os servidores do catálogo. Verifique sua conexão e tente novamente.",
   "Ep {episode}": "Ep. {episode}",
   "{hours}h {minutes}m left": "Restam {hours}h {minutes}min",
   "Couldn't load Discover": "Não foi possível carregar a seção Descobrir",
@@ -198,8 +198,8 @@ const wiringSweep3: Record<string, string> = {
   "Couldn't load your home": "Não foi possível carregar sua página inicial",
   "Top 10 Today": "10 mais vistos hoje",
   "Not connected to a computer": "Sem conexão com um computador",
-  "Your library lives on Harbor. Connect to your computer and it shows up here.":
-    "Sua biblioteca fica no Harbor. Conecte-se ao seu computador para vê-la aqui.",
+  "Your library lives on Loaf. Connect to your computer and it shows up here.":
+    "Sua biblioteca fica no Loaf. Conecte-se ao seu computador para vê-la aqui.",
   "The most-watched movies and series on {service} right now.":
     "Os filmes e as séries mais vistos no {service} agora.",
   "Nothing from {service} is available in your region right now. Try another genre or switch between Movies and Shows.":
@@ -209,7 +209,7 @@ const wiringSweep3: Record<string, string> = {
   "Couldn't load shows": "Não foi possível carregar as séries",
   "Typing on your computer": "Digitando no computador",
   "Type to search…": "Digite para pesquisar…",
-  "This Harbor": "Este Harbor",
+  "This Loaf": "Este Loaf",
   "Cast to": "Transmitir para",
   "No cast devices found on your network.":
     "Nenhum dispositivo de transmissão foi encontrado na sua rede.",
@@ -266,19 +266,19 @@ const wiringSweep3: Record<string, string> = {
     "Algo deu errado durante a renderização. Recarregue para restaurar ou envie os detalhes técnicos.",
   "We couldn't find what you were looking for. The wire got snipped: either the page moved, the addon's offline, or something glitched on our end.":
     "Não encontramos o que você procurava. O fio foi cortado: a página mudou de lugar, o complemento está offline ou ocorreu uma falha do nosso lado.",
-  "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
-    "Desculpe, o Harbor falhou na última execução. Você pode revisar os detalhes e decidir se deseja enviar um relatório.",
+  "Sorry, Loaf crashed the last time it was running. You can review the details and choose whether to send a report.":
+    "Desculpe, o Loaf falhou na última execução. Você pode revisar os detalhes e decidir se deseja enviar um relatório.",
   "Oops..": "Ops..",
   "Take me back": "Voltar",
   "Report sent": "Relatório enviado",
   "Thanks. Tracked as {id}.": "Obrigado. Registrado como {id}.",
   "Could not send: {message}": "Não foi possível enviar: {message}",
-  "Sends the context above straight to the Harbor team. No keys or library data.":
-    "Envia o contexto acima diretamente para a equipe do Harbor. Não inclui chaves nem dados da biblioteca.",
+  "Sends the context above straight to the Loaf team. No keys or library data.":
+    "Envia o contexto acima diretamente para a equipe do Loaf. Não inclui chaves nem dados da biblioteca.",
   "Technical detail": "Detalhes técnicos",
   "Copy to clipboard": "Copiar para a área de transferência",
   "Choose where to open this link": "Escolha onde abrir este link",
-  "Continue in Harbor": "Continuar no Harbor",
+  "Continue in Loaf": "Continuar no Loaf",
   "Continue in browser": "Continuar no navegador",
   "Choose another destination": "Escolha outro destino",
   "Alternate link destination": "Destino alternativo do link",
@@ -294,7 +294,7 @@ const wiringSweep3: Record<string, string> = {
   "Remove preset": "Remover preset",
   "Add preset": "Adicionar preset",
   "Resolving manifest": "Resolvendo o manifesto",
-  "Added to Harbor": "Adicionado ao Harbor",
+  "Added to Loaf": "Adicionado ao Loaf",
   "Saved to your library.": "Salvo na sua biblioteca.",
   "Sharing your diagnostics for issue #{ticket}. Your session tokens, API keys, and passwords are removed before anything leaves your device.":
     "Compartilhando seus dados de diagnóstico referentes à issue #{ticket}. Seus tokens de sessão, chaves de API e senhas são removidos antes que qualquer dado saia do seu dispositivo.",

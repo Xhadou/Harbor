@@ -1,4 +1,4 @@
-//! The video on Windows: mpv draws in a child window of Harbor's, below the see-through web
+//! The video on Windows: mpv draws in a child window of Loaf's, below the see-through web
 //! view. This places that window. The arithmetic is separate so it is tested on every system.
 
 use crate::mpv::{map_css_geometry, MpvGeometry};

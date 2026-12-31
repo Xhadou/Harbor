@@ -121,13 +121,13 @@ const contextActionsFallback: Record<string, string> = {
   "{watched} of {total} released episodes known watched":
     "{watched} of {total} released episodes known watched",
   "Could not check watched status: {providers}": "Could not check watched status: {providers}",
-  "Harbor will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.":
-    "Harbor will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.",
-  "Your Harbor account copy could not be checked. Nothing was deleted. You can retry, or delete only the local copy and leave any account copy unchanged.":
-    "Your Harbor account copy could not be checked. Nothing was deleted. You can retry, or delete only the local copy and leave any account copy unchanged.",
+  "Loaf will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.":
+    "Loaf will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.",
+  "Your Loaf account copy could not be checked. Nothing was deleted. You can retry, or delete only the local copy and leave any account copy unchanged.":
+    "Your Loaf account copy could not be checked. Nothing was deleted. You can retry, or delete only the local copy and leave any account copy unchanged.",
   "Updated: {providers}.": "Updated: {providers}.",
   "No changes were made.": "No changes were made.",
-  "Harbor watchlist cache": "Harbor watchlist cache",
+  "Loaf watchlist cache": "Loaf watchlist cache",
   "Stremio cleared this title's history for the previous account. The active profile or account changed; the current view was kept.":
     "Stremio cleared this title's history for the previous account. The active profile or account changed; the current view was kept.",
   "Simkl removal also deletes watched history. Manage this title in Simkl.":
@@ -172,8 +172,8 @@ const contextActionsFallback: Record<string, string> = {
     "The complete Trakt watched state could not be checked. No Trakt history was added.",
   "The server did not confirm your profile. Reload it before making changes.":
     "The server did not confirm your profile. Reload it before making changes.",
-  "The active profile or Harbor account changed. Reopen the collection action.":
-    "The active profile or Harbor account changed. Reopen the collection action.",
+  "The active profile or Loaf account changed. Reopen the collection action.":
+    "The active profile or Loaf account changed. Reopen the collection action.",
   "Files were deleted, but the download record could not be removed. Retry removal.":
     "Files were deleted, but the download record could not be removed. Retry removal.",
   "The download record could not be removed. Retry removal.":
@@ -335,9 +335,8 @@ const contextActionsFallback: Record<string, string> = {
   "Retry {count} downloads": "Retry {count} downloads",
   "Save image": "Save image",
   "Sign in and reopen the share dialog.": "Sign in and reopen the share dialog.",
-  "Sign in to Harbor to add items to your profile.":
-    "Sign in to Harbor to add items to your profile.",
-  "Sign in to Harbor to open your profile.": "Sign in to Harbor to open your profile.",
+  "Sign in to Loaf to add items to your profile.": "Sign in to Loaf to add items to your profile.",
+  "Sign in to Loaf to open your profile.": "Sign in to Loaf to open your profile.",
   "Simkl did not confirm plan-to-watch status.": "Simkl did not confirm plan-to-watch status.",
   "Simkl disconnected.": "Simkl disconnected.",
   source: "source",
@@ -361,8 +360,8 @@ const contextActionsFallback: Record<string, string> = {
     "The downloaded file is missing or no longer exists.",
   "The episode identity is invalid.": "The episode identity is invalid.",
   "The friend request is no longer available.": "The friend request is no longer available.",
-  "The Harbor account changed. Reopen the delete confirmation.":
-    "The Harbor account changed. Reopen the delete confirmation.",
+  "The Loaf account changed. Reopen the delete confirmation.":
+    "The Loaf account changed. Reopen the delete confirmation.",
   "The image content does not match its reported format.":
     "The image content does not match its reported format.",
   "The image is too large (maximum 32 MB).": "The image is too large (maximum 32 MB).",
@@ -450,8 +449,8 @@ const contextActionsFallback: Record<string, string> = {
   "This home-server copy is no longer available.": "This home-server copy is no longer available.",
   "Open the menu again to continue playback.": "Open the menu again to continue playback.",
   "Playback continuation is already opening.": "Playback continuation is already opening.",
-  "Local playback requires the Harbor desktop application.":
-    "Local playback requires the Harbor desktop application.",
+  "Local playback requires the Loaf desktop application.":
+    "Local playback requires the Loaf desktop application.",
   "The last video file could not be accessed.": "The last video file could not be accessed.",
   "Last playback changed. Open the menu again.": "Last playback changed. Open the menu again.",
   "This playback has finished. Choose Play from beginning to restart it.":

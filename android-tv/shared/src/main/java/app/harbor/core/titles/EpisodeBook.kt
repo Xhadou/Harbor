@@ -37,7 +37,7 @@ internal fun isGenericSeason(name: String, number: Int): Boolean {
 }
 
 /**
- * Asks TMDB, OMDb and Harbor's service about a show's episodes, and keeps what they said for the run.
+ * Asks TMDB, OMDb and Loaf's service about a show's episodes, and keeps what they said for the run.
  * `language` is the profile's ("de-DE"); `names` and `stories` are what each is asked in.
  */
 class EpisodeBook(
@@ -107,7 +107,7 @@ class EpisodeBook(
         return SeasonStory.best(ordered.map { SeasonStory.of(it["data"]["overview"].content, it["iso_639_1"].content?.lowercase() ?: "und") }, base)
     }
 
-    /** IMDb's by "2:4": OMDb's with the profile's key, over those of Harbor's service. */
+    /** IMDb's by "2:4": OMDb's with the profile's key, over those of Loaf's service. */
     suspend fun scores(imdb: String?, season: Int, omdbKey: String?): Map<String, Double> {
         if (imdb == null || !Regex("tt\\d+").matches(imdb)) return emptyMap()
         return coroutineScope {

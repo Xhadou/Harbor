@@ -31,8 +31,8 @@ const catalog: Record<string, string> = {
   "Add a channel": "Tambahkan saluran",
   "Add a display name first. It is the name shown on your profile.":
     "Tambahkan nama tampilan terlebih dahulu. Nama ini akan ditampilkan di profil Anda.",
-  "Add a series above and Harbor will grab each new episode as it airs, on your terms.":
-    "Tambahkan serial di atas dan Harbor akan mengambil setiap episode baru saat tayang, sesuai ketentuan Anda.",
+  "Add a series above and Loaf will grab each new episode as it airs, on your terms.":
+    "Tambahkan serial di atas dan Loaf akan mengambil setiap episode baru saat tayang, sesuai ketentuan Anda.",
   "Add a series to auto-download": "Tambahkan serial untuk diunduh otomatis",
   "Add an M3U or Xtream playlist in Settings → Live TV to use the guide.":
     "Tambahkan playlist M3U atau Xtream di Pengaturan → TV Langsung untuk menggunakan panduan.",
@@ -40,7 +40,7 @@ const catalog: Record<string, string> = {
   "Add to My List": "Tambahkan ke Daftar Saya",
   "Add to tile {n}": "Tambahkan ke ubin {n}",
   "Add to your watchlist": "Tambahkan ke daftar tontonan Anda",
-  "Added to Harbor": "Ditambahkan ke Harbor",
+  "Added to Loaf": "Ditambahkan ke Loaf",
   "Added to downloads": "Ditambahkan ke unduhan",
   "Addon setup": "Penyiapan addon",
   "Adds Letterboxd and Trakt community ratings to detail pages, covering what OMDb misses.":
@@ -110,8 +110,8 @@ const catalog: Record<string, string> = {
     "CSS, HTML, dan JS yang diterapkan di seluruh aplikasi. Opsional untuk tata letak bawaan, wajib untuk chrome khusus.",
   "Cache on {provider}": "Cache di {provider}",
   "Cached on {providers}": "Tersimpan di cache {providers}",
-  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
-    "Panggil ini dari pengendali onclick atau JS tema Anda. Semuanya stabil dan aman: masing-masing menjalankan fitur Harbor yang sebenarnya, sehingga chrome Anda tidak pernah kedaluwarsa saat Harbor menambahkan item menu.",
+  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Loaf feature, so your chrome never goes stale when Loaf adds menu items.":
+    "Panggil ini dari pengendali onclick atau JS tema Anda. Semuanya stabil dan aman: masing-masing menjalankan fitur Loaf yang sebenarnya, sehingga chrome Anda tidak pernah kedaluwarsa saat Loaf menambahkan item menu.",
   Cancelled: "Dibatalkan",
   "Cannes Film Festival": "Festival Film Cannes",
   Card: "Kartu",
@@ -140,22 +140,22 @@ const catalog: Record<string, string> = {
   "Close the cast menu and reopen it to rescan the network.":
     "Tutup menu pemeran, lalu buka kembali untuk memindai ulang jaringan.",
   "Colors, layout, and fonts. No code.": "Warna, tata letak, dan font. Tanpa kode.",
-  "Come back to Harbor and try casting again.": "Kembali ke Harbor dan coba casting lagi.",
+  "Come back to Loaf and try casting again.": "Kembali ke Loaf dan coba casting lagi.",
   "Community index": "Indeks komunitas",
   "Configure the addon above, then copy its manifest URL and paste it here. The web app can't catch the Install button automatically the way the desktop app does.":
     "Konfigurasikan addon di atas, lalu salin URL manifesnya dan tempel di sini. Aplikasi web tidak dapat mendeteksi tombol Instal secara otomatis seperti aplikasi desktop.",
   "Configuring {title}": "Mengonfigurasi {title}",
   "Congrats! Tap to view your badges.": "Selamat! Ketuk untuk melihat lencana Anda.",
   "Connect a source": "Hubungkan sumber",
-  "Connect books you own, trusted reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "Hubungkan buku milik Anda, sumber bacaan tepercaya, dan layanan metadata. Harbor menjaga rak tetap tertata sementara setiap sumber tetap dalam kendali Anda.",
+  "Connect books you own, trusted reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "Hubungkan buku milik Anda, sumber bacaan tepercaya, dan layanan metadata. Loaf menjaga rak tetap tertata sementara setiap sumber tetap dalam kendali Anda.",
   "Connect to your computer to manage your library.":
     "Hubungkan ke komputer untuk mengelola perpustakaan Anda.",
   "Connect to your computer to switch": "Hubungkan ke komputer untuk beralih",
   "Connecting to": "Menghubungkan ke",
   "Connecting...": "Menghubungkan...",
   Contents: "Daftar isi",
-  "Continue in Harbor": "Lanjutkan di Harbor",
+  "Continue in Loaf": "Lanjutkan di Loaf",
   "Continue in browser": "Lanjutkan di browser",
   "Copy to clipboard": "Salin ke papan klip",
   "Copy {label}": "Salin {label}",
@@ -203,12 +203,12 @@ const catalog: Record<string, string> = {
   "Didn't catch that": "Tidak terdengar jelas",
   "Direct link": "Tautan langsung",
   "Direct stream": "Stream langsung",
-  "Direct torrent play needs the Harbor desktop app.":
-    "Pemutaran torrent langsung memerlukan aplikasi desktop Harbor.",
+  "Direct torrent play needs the Loaf desktop app.":
+    "Pemutaran torrent langsung memerlukan aplikasi desktop Loaf.",
   "Disc Source": "Sumber Disk",
   Discard: "Buang",
-  "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
-    "Dikirim ke window. Dengarkan dari JS tema Anda untuk merespons siklus hidup Harbor.",
+  "Dispatched on window. Listen from your theme JS to react to Loaf's lifecycle.":
+    "Dikirim ke window. Dengarkan dari JS tema Anda untuk merespons siklus hidup Loaf.",
   "Display the artist and album under the title on the card.":
     "Tampilkan artis dan album di bawah judul pada kartu.",
   "Dolby Vision unsupported": "Dolby Vision tidak didukung",
@@ -225,8 +225,8 @@ const catalog: Record<string, string> = {
     "Seret atau gunakan tombol panah untuk mengubah ukuran baris",
   "Drag to resize all four panels · Double-click to align rows":
     "Seret untuk mengubah ukuran keempat panel · Klik dua kali untuk meratakan baris",
-  "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
-    "Masukkan gambar dengan resolusi apa pun. Harbor akan mengubah ukuran dan mengompresi gambar yang terlalu besar, sehingga tidak ada yang dilewati karena ukurannya. PNG persegi dengan latar belakang transparan memberikan hasil terbaik.",
+  "Drop in art at any resolution. Loaf resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
+    "Masukkan gambar dengan resolusi apa pun. Loaf akan mengubah ukuran dan mengompresi gambar yang terlalu besar, sehingga tidak ada yang dilewati karena ukurannya. PNG persegi dengan latar belakang transparan memberikan hasil terbaik.",
   "Drop many images, GIFs, or a .zip at once. Name each file after its slot ({example}) and we match them. Any size is fine, we resize big images and keep animated GIFs light.":
     "Letakkan banyak gambar, GIF, atau file .zip sekaligus. Beri nama setiap file sesuai slotnya ({example}), lalu kami akan mencocokkannya. Ukuran apa pun boleh, kami akan mengubah ukuran gambar besar dan menjaga agar GIF animasi tetap ringan.",
   "Drop the About and Custom labels so an embed fills the card cleanly.":
@@ -274,7 +274,7 @@ const catalog: Record<string, string> = {
   English: "Inggris",
   "English (default)": "Inggris (default)",
   "Enhanced liquid glass": "Efek kaca cair yang disempurnakan",
-  "Enter Harbor": "Masuk ke Harbor",
+  "Enter Loaf": "Masuk ke Loaf",
   "Enter URL": "Masukkan URL",
   "Enter a name and a valid https:// URL.": "Masukkan nama dan https:// URL yang valid.",
   "Enter an FPS from 1 to 240.": "Masukkan FPS antara 1 hingga 240.",
@@ -353,43 +353,43 @@ const catalog: Record<string, string> = {
   "Every saga in one place. Search anything: if it exists, it's here.":
     "Semua saga di satu tempat. Cari apa saja: jika ada, semuanya ada di sini.",
   "Every saga, in order": "Setiap saga, secara berurutan",
-  "Every shortcut Harbor responds to. Click a binding to rebind it.":
-    "Semua pintasan yang dikenali Harbor. Klik tombol pintasan untuk mengaturnya ulang.",
-  "Every source Harbor tried failed to start. Pick a different one, or try again in a moment.":
-    "Semua sumber yang dicoba Harbor gagal dimulai. Pilih sumber lain, atau coba lagi sebentar lagi.",
+  "Every shortcut Loaf responds to. Click a binding to rebind it.":
+    "Semua pintasan yang dikenali Loaf. Klik tombol pintasan untuk mengaturnya ulang.",
+  "Every source Loaf tried failed to start. Pick a different one, or try again in a moment.":
+    "Semua sumber yang dicoba Loaf gagal dimulai. Pilih sumber lain, atau coba lagi sebentar lagi.",
   "Every theme is sandboxed, scanned, and reviewed before it reaches the library, so you can try any look without a second thought.":
     "Setiap tema diisolasi, dipindai, dan ditinjau sebelum masuk ke perpustakaan, jadi Anda dapat mencoba tampilan apa pun tanpa khawatir.",
-  "Every theme you share gets a private owner token. On the device where you shared it, Harbor saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
-    "Setiap tema yang Anda bagikan mendapat token pemilik pribadi. Di perangkat tempat Anda membagikannya, Harbor menyimpannya secara otomatis, sehingga tema tersebut muncul di sini dan dapat diklaim dengan satu ketukan. Untuk mengklaim tema dari perangkat lain, tempel token tersebut di bawah. Bagikan tema baru kini langsung menautkannya ke akun Anda, jadi Anda tidak perlu melakukan ini lagi.",
-  "Every variable, selector, hook, and recipe for building custom Harbor themes.":
-    "Setiap variabel, pemilih, hook, dan resep untuk membuat tema Harbor kustom.",
-  "Every winner Harbor ships, browsable offline by year and category.":
-    "Semua pemenang yang disertakan Harbor, dapat ditelusuri secara offline berdasarkan tahun dan kategori.",
+  "Every theme you share gets a private owner token. On the device where you shared it, Loaf saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
+    "Setiap tema yang Anda bagikan mendapat token pemilik pribadi. Di perangkat tempat Anda membagikannya, Loaf menyimpannya secara otomatis, sehingga tema tersebut muncul di sini dan dapat diklaim dengan satu ketukan. Untuk mengklaim tema dari perangkat lain, tempel token tersebut di bawah. Bagikan tema baru kini langsung menautkannya ke akun Anda, jadi Anda tidak perlu melakukan ini lagi.",
+  "Every variable, selector, hook, and recipe for building custom Loaf themes.":
+    "Setiap variabel, pemilih, hook, dan resep untuk membuat tema Loaf kustom.",
+  "Every winner Loaf ships, browsable offline by year and category.":
+    "Semua pemenang yang disertakan Loaf, dapat ditelusuri secara offline berdasarkan tahun dan kategori.",
   Everyone: "Semua orang",
   "Everyone else": "Semua orang lainnya",
   "Everyone is loaded in. Press play to start watching.":
     "Semua orang sudah siap. Tekan putar untuk mulai menonton.",
-  "Everyone on this Harbor": "Semua orang di Harbor ini",
-  "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
-    "Setiap pengguna Harbor ini mendapatkan riwayat tontonan, avatar, warna, dan PIN opsional sendiri. Ganti kapan saja.",
+  "Everyone on this Loaf": "Semua orang di Loaf ini",
+  "Everyone who uses this Loaf gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
+    "Setiap pengguna Loaf ini mendapatkan riwayat tontonan, avatar, warna, dan PIN opsional sendiri. Ganti kapan saja.",
   Everything: "Semuanya",
-  "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
-    "Semua yang disimpan Harbor berada di komputer ini. Jika ruang hampir habis, bersihkan cache di bawah; Harbor akan membuatnya kembali saat Anda menjelajah.",
+  "Everything Loaf saves lives on this computer. If space runs low, clear a cache below; Loaf rebuilds them as you browse.":
+    "Semua yang disimpan Loaf berada di komputer ini. Jika ruang hampir habis, bersihkan cache di bawah; Loaf akan membuatnya kembali saat Anda menjelajah.",
   "Everything from {year}, sorted across trending, top rated, and hidden gems.":
     "Semua dari {year}, diurutkan berdasarkan yang sedang tren, berperingkat tertinggi, dan permata tersembunyi.",
   "Everything here is already in your account.": "Semua yang ada di sini sudah ada di akun Anda.",
   "Everything here took effect straight away, and it is saved on this device.":
     "Semua perubahan di sini langsung diterapkan dan disimpan di perangkat ini.",
-  "Everything on this page is written to your Harbor account. Your TV reads it on its next check-in, so you can set the whole thing up from here and never touch the remote.":
-    "Semua yang ada di halaman ini disimpan ke akun Harbor Anda. TV Anda akan membacanya saat pemeriksaan berikutnya, jadi Anda dapat mengatur semuanya dari sini tanpa perlu menyentuh remote.",
+  "Everything on this page is written to your Loaf account. Your TV reads it on its next check-in, so you can set the whole thing up from here and never touch the remote.":
+    "Semua yang ada di halaman ini disimpan ke akun Loaf Anda. TV Anda akan membacanya saat pemeriksaan berikutnya, jadi Anda dapat mengatur semuanya dari sini tanpa perlu menyentuh remote.",
   "Everything on this page of {genre} is hidden by your anime filter.":
     "Semua di halaman {genre} ini disembunyikan oleh filter anime Anda.",
   "Everything originally in {name}: movies and series across every genre, era, and hidden gems.":
     "Semua yang berasal dari {name}: film dan serial dari setiap genre, era, serta permata tersembunyi.",
   "Everything releasing in the current month from TMDB.": "Semua yang dirilis bulan ini dari TMDB.",
   "Everything releasing this month from TMDB": "Semua yang dirilis bulan ini dari TMDB",
-  "Everything you save here stays in this browser. Your Stremio login, API keys, watch progress, picker cache, dismissed tips. Harbor servers never see any of it. Clearing your browser data wipes it.":
-    "Semua yang Anda simpan di sini tetap berada di browser ini. Data masuk Stremio, kunci API, progres tontonan, cache pemilih, tips yang ditutup. Server Harbor tidak pernah melihat semua itu. Menghapus data browser akan menghapusnya.",
+  "Everything you save here stays in this browser. Your Stremio login, API keys, watch progress, picker cache, dismissed tips. Loaf servers never see any of it. Clearing your browser data wipes it.":
+    "Semua yang Anda simpan di sini tetap berada di browser ini. Data masuk Stremio, kunci API, progres tontonan, cache pemilih, tips yang ditutup. Server Loaf tidak pernah melihat semua itu. Menghapus data browser akan menghapusnya.",
   "Everything your addons offer, shown as posters. Scroll, search, or filter to what you want.":
     "Semua yang ditawarkan addon Anda, ditampilkan sebagai poster. Gulir, cari, atau filter untuk menemukan yang Anda inginkan.",
   Excellence: "Keunggulan",
@@ -433,10 +433,10 @@ const catalog: Record<string, string> = {
   "Export my setup": "Ekspor pengaturan saya",
   "Export player log": "Ekspor log pemutar",
   "Export to Trakt": "Ekspor ke Trakt",
-  "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup.":
-    "Ekspor seluruh pengaturan Harbor Anda ke satu file, lalu pulihkan di komputer baru atau simpan sebagai cadangan.",
-  "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup. Everything is included except your Stremio sign-in.":
-    "Ekspor seluruh pengaturan Harbor Anda ke satu file, lalu pulihkan di komputer baru atau simpan sebagai cadangan. Semuanya disertakan kecuali informasi masuk Stremio Anda.",
+  "Export your entire Loaf setup to a single file, then restore it on a new computer or keep it as a backup.":
+    "Ekspor seluruh pengaturan Loaf Anda ke satu file, lalu pulihkan di komputer baru atau simpan sebagai cadangan.",
+  "Export your entire Loaf setup to a single file, then restore it on a new computer or keep it as a backup. Everything is included except your Stremio sign-in.":
+    "Ekspor seluruh pengaturan Loaf Anda ke satu file, lalu pulihkan di komputer baru atau simpan sebagai cadangan. Semuanya disertakan kecuali informasi masuk Stremio Anda.",
   "Export your setup": "Ekspor pengaturan Anda",
   "Export {n} sections": "Ekspor {n} bagian",
   "Exported {n} titles": "{n} judul diekspor",
@@ -472,8 +472,8 @@ const catalog: Record<string, string> = {
   Family: "Keluarga",
   "Family Favorites": "Favorit Keluarga",
   "Family Heart": "Hati Keluarga",
-  "Fan-made avatars for personal use. Harbor claims no rights to these characters; they belong to their creators and studios, shown here under fair use. Every one is optimized down to a tiny WebP.":
-    "Avatar buatan penggemar untuk penggunaan pribadi. Harbor tidak mengklaim hak atas karakter ini; karakter tersebut adalah milik kreator dan studionya, dan ditampilkan di sini berdasarkan penggunaan wajar. Semuanya dioptimalkan menjadi WebP berukuran sangat kecil.",
+  "Fan-made avatars for personal use. Loaf claims no rights to these characters; they belong to their creators and studios, shown here under fair use. Every one is optimized down to a tiny WebP.":
+    "Avatar buatan penggemar untuk penggunaan pribadi. Loaf tidak mengklaim hak atas karakter ini; karakter tersebut adalah milik kreator dan studionya, dan ditampilkan di sini berdasarkan penggunaan wajar. Semuanya dioptimalkan menjadi WebP berukuran sangat kecil.",
   "Fanart.tv": "Fanart.tv",
   "Fanart.tv · logos and backdrops": "Fanart.tv · logo dan latar",
   Fantasy: "Fantasi",
@@ -517,7 +517,7 @@ const catalog: Record<string, string> = {
   Fight: "Pertarungan",
   File: "File",
   "File another": "Ajukan lagi",
-  "File is not a Harbor layout profile.": "File ini bukan profil tata letak Harbor.",
+  "File is not a Loaf layout profile.": "File ini bukan profil tata letak Loaf.",
   "File it with the government": "Daftarkan ke pemerintah",
   Filename: "Nama file",
   "Files smaller than this are skipped when scanning a folder, so clips and samples stay out. Set to 0 to include everything.":
@@ -580,9 +580,9 @@ const catalog: Record<string, string> = {
   "Finish an episode and the card jumps to the next one instead of sitting at 0m left.":
     "Setelah satu episode selesai, kartu akan beralih ke episode berikutnya, bukan tetap menampilkan sisa 0 mnt.",
   "Finish later": "Selesaikan nanti",
-  "Finish setting up Harbor": "Selesaikan penyiapan Harbor",
+  "Finish setting up Loaf": "Selesaikan penyiapan Loaf",
   "Finish setup on your phone": "Selesaikan penyiapan di ponsel Anda",
-  "Finish updating Harbor": "Selesaikan pembaruan Harbor",
+  "Finish updating Loaf": "Selesaikan pembaruan Loaf",
   Finished: "Selesai",
   "Finishing an anime episode updates your AniList progress. Forward only: it never lowers a count you already have.":
     "Menyelesaikan episode anime akan memperbarui progres AniList Anda. Hanya maju: jumlah yang sudah ada tidak akan pernah dikurangi.",
@@ -618,8 +618,8 @@ const catalog: Record<string, string> = {
   "Focused Card": "Kartu Terfokus",
   Folder: "Folder",
   Folders: "Folder",
-  "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
-    "Folder tempat Harbor mengimpor film dan acara Anda. Pindai ulang untuk menemukan file baru.",
+  "Folders Loaf imported your movies and shows from. Rescan to pick up new files.":
+    "Folder tempat Loaf mengimpor film dan acara Anda. Pindai ulang untuk menemukan file baru.",
   "Follow them out?": "Ikuti mereka keluar?",
   "Following addon order": "Mengikuti urutan addon",
   Font: "Font",
@@ -632,12 +632,12 @@ const catalog: Record<string, string> = {
   "For giving more than $100 to charity.": "Untuk menyumbang lebih dari $100 ke badan amal.",
   "For laptop speakers and headphones. Movies mixed for 5.1 or 7.1 surround can sound hollow or have quiet dialogue on two speakers. This folds them down properly.":
     "Untuk speaker laptop dan headphone. Film yang di-mix untuk surround 5.1 atau 7.1 dapat terdengar hampa atau dialognya terlalu pelan di dua speaker. Opsi ini menurunkan mix dengan benar.",
-  "For now, please open this site on a desktop, or build Harbor from source.":
-    "Untuk saat ini, buka situs ini di desktop, atau build Harbor dari kode sumber.",
+  "For now, please open this site on a desktop, or build Loaf from source.":
+    "Untuk saat ini, buka situs ini di desktop, atau build Loaf dari kode sumber.",
   "For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.":
     "Untuk serial dan anime, lanjutkan memutar sisa musim dari rilisan yang pertama kali Anda pilih. Berlaku baik saat Putar berlangsung instan maupun manual.",
-  "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
-    "Untuk file yang paling sulit dan tombol Coba lagi, Harbor mentranskripsikan sedikit ucapan di perangkat Anda lalu menyelaraskan subtitle dengan kata-kata yang sebenarnya. Memerlukan build dengan fitur asr-whisper dan akan mengunduh model kecil saat pertama kali digunakan.",
+  "For the hardest files and the Try again button, Loaf transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
+    "Untuk file yang paling sulit dan tombol Coba lagi, Loaf mentranskripsikan sedikit ucapan di perangkat Anda lalu menyelaraskan subtitle dengan kata-kata yang sebenarnya. Memerlukan build dengan fitur asr-whisper dan akan mengunduh model kecil saat pertama kali digunakan.",
   "For the manual path:": "Untuk cara manual:",
   "For the manual path: {code} 20+ and {code} CLI.":
     "Untuk cara manual: {code} 20+ dan CLI {code}.",

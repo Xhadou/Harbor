@@ -107,7 +107,7 @@ export const BACKUP_SECTIONS: readonly BackupSection[] = [
     key: "sessions",
     label: "Service sign-ins",
     description:
-      "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Harbor account.",
+      "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Loaf account.",
     warning: true,
     patterns: [
       "harbor.trakt.session.v1",
@@ -533,7 +533,7 @@ export async function downloadBackup(
   const backup = await sealBackupCredentials(await buildBackup(selected), passphrase);
   const text = JSON.stringify(backup, null, 2);
   const stamp = new Date().toISOString().slice(0, 10);
-  return downloadText(`harbor-backup-${stamp}.harbx`, text, ["harbx"], "Harbor backup");
+  return downloadText(`harbor-backup-${stamp}.harbx`, text, ["harbx"], "Loaf backup");
 }
 
 /**
@@ -547,7 +547,7 @@ export async function pickBackupFile(): Promise<string | null> {
   const path = await open({
     multiple: false,
     directory: false,
-    filters: [{ name: "Harbor backup", extensions: ["harbx", "json"] }],
+    filters: [{ name: "Loaf backup", extensions: ["harbx", "json"] }],
   });
   if (typeof path !== "string") return null;
   const { readTextFile } = await import("@tauri-apps/plugin-fs");
@@ -557,7 +557,7 @@ export async function pickBackupFile(): Promise<string | null> {
 export type BackupValidationError =
   | "That file is not valid JSON."
   | "Unrecognized file."
-  | "This is not a Harbor backup file."
+  | "This is not a Loaf backup file."
   | "This backup has no data in it."
   | "This backup contained nothing restorable.";
 
@@ -577,7 +577,7 @@ export function parseBackup(text: string): ParsedBackup {
   }
   const b = json as Partial<Backup>;
   if (b.format !== FORMAT) {
-    return { ok: false, error: "This is not a Harbor backup file." };
+    return { ok: false, error: "This is not a Loaf backup file." };
   }
   if (!b.data || typeof b.data !== "object") {
     return { ok: false, error: "This backup has no data in it." };

@@ -1,6 +1,6 @@
 /**
  * Up to 1.0.54 the TV Settings page took over the `settings` section seconds after launch. From
- * then on Harbor put what arrived in that page's own copy, and answered a change with that copy:
+ * then on Loaf put what arrived in that page's own copy, and answered a change with that copy:
  * no numbers and no groups of settings, and the switches as they were before the change. So a
  * device can hold changes the account never got, and the account a document that is cut short.
  *

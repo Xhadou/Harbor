@@ -5,7 +5,7 @@ import { formatCode } from "@/lib/profile-sync/vault-crypto";
 import { TextField } from "./fields";
 import { useVaultKey } from "./use-vault-key";
 
-/** The step after a Harbor sign-in that brings the account's key here, as a panel (use-vault-key.ts). */
+/** The step after a Loaf sign-in that brings the account's key here, as a panel (use-vault-key.ts). */
 export function VaultKeyPanel({ headingId, onDone }: { headingId: string; onDone: () => void }) {
   const t = useT();
   const { step, code, input, type, busy, error, link, typeKey, back, unlock } = useVaultKey(onDone);
@@ -31,7 +31,7 @@ export function VaultKeyPanel({ headingId, onDone }: { headingId: string; onDone
   );
 
   if (step === "checking") {
-    return <div className="flex flex-col">{header(t("Signed in to Harbor"), t("Checking…"))}</div>;
+    return <div className="flex flex-col">{header(t("Signed in to Loaf"), t("Checking…"))}</div>;
   }
 
   if (step === "linking") {
@@ -40,7 +40,7 @@ export function VaultKeyPanel({ headingId, onDone }: { headingId: string; onDone
         {header(
           t("Approve from another device"),
           t(
-            "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:",
+            "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:",
           ),
         )}
         <div className={PANEL_RULE} />

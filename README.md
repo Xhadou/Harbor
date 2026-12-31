@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/harbor-wordmark-dark.svg">
-  <img src="docs/media/harbor-wordmark-light.svg" width="300" alt="Harbor">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/loaf-wordmark-dark.svg">
+  <img src="docs/media/loaf-wordmark-light.svg" width="300" alt="Loaf">
 </picture>
 
 ### A media player for your Mac, iPhone, Android phone, PC and TV
@@ -25,35 +25,35 @@ your library, your add-ons and your watch progress together.
 ---
 
 > [!IMPORTANT]
-> Harbor is a player and a client for the open Stremio add-on protocol. It hosts, indexes and ships
+> Loaf is a player and a client for the open Stremio add-on protocol. It hosts, indexes and ships
 > no media, and it comes with no content add-ons. Use it with your own files and with sources you
 > are allowed to access.
 
 <p align="center">
-  <img src="docs/media/screenshots/mac-movies.png" width="900" alt="The Movies page in Harbor on the Mac: a still from The Mark of Zorro behind its title, with a row of classic film posters below">
+  <img src="docs/media/screenshots/mac-movies.png" width="900" alt="The Movies page in Loaf on the Mac: a still from The Mark of Zorro behind its title, with a row of classic film posters below">
 </p>
 
-| <img src="docs/media/screenshots/mac-subtitles.png" alt="Subtitle style settings with a live preview in Harbor on the Mac"> | <img src="docs/media/screenshots/mac-appearance.png" alt="The app icon choices in Harbor on the Mac"> |
-| :-------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------: |
-|                                                 Subtitles, set up your way                                                  |                                        Pick the icon you like                                         |
+| <img src="docs/media/screenshots/mac-subtitles.png" alt="Subtitle style settings with a live preview in Loaf on the Mac"> | <img src="docs/media/screenshots/mac-appearance.png" alt="The app icon choices in Loaf on the Mac"> |
+| :-----------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: |
+|                                                Subtitles, set up your way                                                 |                                       Pick the icon you like                                        |
 
-<sub>Harbor on the Mac with a demo list of public-domain films.</sub>
+<sub>Loaf on the Mac with a demo list of public-domain films.</sub>
 
 <p align="center">
-  <img src="docs/media/screenshots/iphone-title.png" width="280" alt="The title page of The Mark of Zorro (1920) in Harbor on the iPhone">
+  <img src="docs/media/screenshots/iphone-title.png" width="280" alt="The title page of The Mark of Zorro (1920) in Loaf on the iPhone">
 </p>
 
-<sub>Harbor on the iPhone.</sub>
+<sub>Loaf on the iPhone.</sub>
 
-| <img src="docs/media/screenshots/tv-title.png" alt="A title page for Nosferatu (1922) in Harbor TV"> | <img src="docs/media/screenshots/tv-settings.png" alt="Playback settings in Harbor TV"> |
-| :--------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------: |
-|                                    Made for the sofa and a remote                                    |                       Settings you can read from across the room                        |
+| <img src="docs/media/screenshots/tv-title.png" alt="A title page for Nosferatu (1922) in Loaf TV"> | <img src="docs/media/screenshots/tv-settings.png" alt="Playback settings in Loaf TV"> |
+| :------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------: |
+|                                   Made for the sofa and a remote                                   |                      Settings you can read from across the room                       |
 
-<sub>Harbor TV on the Android TV emulator.</sub>
+<sub>Loaf TV on the Android TV emulator.</sub>
 
-## Why this Harbor
+## Why Loaf
 
-This is an independent fork of [Harbor](https://github.com/Harborofficial/Harbor), rebuilt around
+Loaf was called Harbor until version 1.3.2. It is an independent fork of [Harbor](https://github.com/Harborofficial/Harbor), rebuilt around
 the screens you watch on.
 
 - **On the Mac, it is a Mac app.** Written in Swift, with the system's own sidebar, menus and
@@ -64,16 +64,16 @@ the screens you watch on.
   Android's own back gesture.
 - **On Windows, it is an app of its own.** Written in React and Rust, with Windows' own
   window buttons, taskbar menu and media keys.
-- **On the TV, it is written for a remote.** Harbor TV is a native Kotlin app, not the desktop
+- **On the TV, it is written for a remote.** Loaf TV is a native Kotlin app, not the desktop
   interface squeezed onto a television.
-- **Your profiles follow you.** A free Harbor account keeps profiles in step between them, with
+- **Your profiles follow you.** A free Loaf account keeps profiles in step between them, with
   your sign-ins, library and history sealed on your device before they leave it.
 - **It is lighter than what it came from.** Sections that did not earn their place were removed
   rather than hidden.
 
 ## What you get
 
-This is what Harbor does on the Mac. The other apps have most of it: the iPhone leaves out live TV,
+This is what Loaf does on the Mac. The other apps have most of it: the iPhone leaves out live TV,
 sports, watch parties, home servers, casting, Auto Sync and torrents; the Android phone app leaves
 out those and statistics, plugins and friends; and the TV leaves out torrents.
 
@@ -111,17 +111,20 @@ Everything is on the [Releases page](https://github.com/Xhadou/Harbor/releases).
 
 Requires Apple silicon and **macOS 26 or later**.
 
-1. Download [`Harbor.dmg`](https://github.com/Xhadou/Harbor/releases/latest/download/Harbor.dmg)
+1. Download [`Loaf.dmg`](https://github.com/Xhadou/Harbor/releases/latest/download/Loaf.dmg)
    from the [latest release](https://github.com/Xhadou/Harbor/releases/latest).
-2. Open it and drag **Harbor** into Applications.
+2. Open it and drag **Loaf** into Applications.
 3. Open it. The app is not notarized by Apple, so macOS may block it the first time. Go to
    **System Settings › Privacy & Security** and choose **Open Anyway**, or run:
 
    ```bash
-   xattr -dr com.apple.quarantine "/Applications/Harbor.app"
+   xattr -dr com.apple.quarantine "/Applications/Loaf.app"
    ```
 
 After that it updates itself from inside the app.
+
+**Coming from Harbor?** Loaf is the same app under a new name. Update from inside it: you stay signed in, and
+your settings, profiles and downloads stay.
 
 **Coming from the earlier app?** Until 1.1.4 there was a second edition for the Mac, written in React.
 It has ended. Update from inside it, and it becomes the app described here: you stay signed in, and
@@ -131,7 +134,7 @@ your settings, profiles and downloads come along.
 
 Requires **iOS 26 or later**.
 
-Harbor is not in the App Store. You put `Harbor-iPhone-<version>.ipa`, from the newest **Harbor for
+Loaf is not in the App Store. You put `Loaf-iPhone-<version>.ipa`, from the newest **Loaf for
 iPhone** release on the [Releases page](https://github.com/Xhadou/Harbor/releases?q=iphone&expanded=true),
 on your phone with a sideloading app that signs it with your own Apple ID. With a free Apple ID it
 stops opening after seven days unless you renew it. The [iPhone guide](docs/iphone.md) goes through it
@@ -141,7 +144,7 @@ step by step.
 
 Requires **Android 9 or later**.
 
-Harbor is not in Google Play. Download `harbor-android-v<version>.apk` from the newest **Harbor for
+Loaf is not in Google Play. Download `harbor-android-v<version>.apk` from the newest **Loaf for
 Android phones** release on the [Releases page](https://github.com/Xhadou/Harbor/releases?q=android-v&expanded=true)
 and open it on your phone. It then offers updates from inside the app. The
 [Android phone guide](docs/android-phone.md) goes through it step by step.
@@ -150,7 +153,7 @@ and open it on your phone. It then offers updates from inside the app. The
 
 Requires **Windows 11, or Windows 10 22H2**, on a 64-bit Intel or AMD PC.
 
-1. Download `harbor-v<version>-windows-x64.exe` from the newest **Harbor for Windows** release on
+1. Download `harbor-v<version>-windows-x64.exe` from the newest **Loaf for Windows** release on
    the [Releases page](https://github.com/Xhadou/Harbor/releases?q=windows&expanded=true).
 2. Open it. The app has no certificate from Microsoft's list, so Windows shows "Windows protected
    your PC" the first time. Choose **More info**, then **Run anyway**. Only do this with a file
@@ -165,34 +168,34 @@ range (SDR). Please [report](https://github.com/Xhadou/Harbor/issues) what doesn
 
 Requires **Android TV 9 or later**.
 
-1. Get `harbor-tv-v<version>.apk` from the newest **Harbor TV** release on the
+1. Get `harbor-tv-v<version>.apk` from the newest **Loaf TV** release on the
    [Releases page](https://github.com/Xhadou/Harbor/releases).
 2. Sideload it, for example with the Downloader app or `adb install`.
 
-It then offers updates from inside the app. Harbor TV does not play torrents.
+It then offers updates from inside the app. Loaf TV does not play torrents.
 
 ## First five minutes
 
-1. **Make a Harbor account** when the app opens, or sign in to the one you have. Write down the
+1. **Make a Loaf account** when the app opens, or sign in to the one you have. Write down the
    recovery code: it is shown once.
-2. **Add your sources.** Harbor offers some add-ons to start with, and you can search for others or
+2. **Add your sources.** Loaf offers some add-ons to start with, and you can search for others or
    paste an add-on's link. No Stremio account is needed. If you have one, you can bring its library
    and add-ons across in Settings.
 3. **Add a free [TMDB key](https://www.themoviedb.org/settings/api)** in Settings. This is the one
    step that makes the biggest difference: trending rows, trailers, cast and streaming availability.
 4. **Connect what you use:** a tracker, a home server or a debrid service. All optional.
-5. **Set up your other devices.** Sign in there with the same Harbor account.
+5. **Set up your other devices.** Sign in there with the same Loaf account.
 
 ## Privacy
 
 No ads, no analytics, no tracking. Your profiles, settings and history stay on your device unless
 you turn on a feature that needs to send something, such as a tracker or a public profile. Your
-Harbor account keeps your profiles in step between devices.
+Loaf account keeps your profiles in step between devices.
 
 The [privacy policy](PRIVACY.md) lists each of those, what is sent and who receives it. Note that a
-Harbor account **username is public**.
+Loaf account **username is public**.
 
-Using Harbor or making an account means agreeing to the [terms of use](TERMS.md).
+Using Loaf or making an account means agreeing to the [terms of use](TERMS.md).
 
 ## Build it yourself
 
@@ -254,7 +257,7 @@ flowchart LR
   Phone["iPhone · SwiftUI"]
   TV["Android TV · Kotlin"]
   Android["Android phone · Kotlin"]
-  Service["Harbor service<br/>Cloudflare Workers"]
+  Service["Loaf service<br/>Cloudflare Workers"]
   Swift <-. "sync" .-> Service
   React <-. "sync" .-> Service
   Phone <-. "sync" .-> Service
@@ -271,16 +274,16 @@ flowchart LR
 | `src-tauri/`          | Its Rust shell, player and native commands     |
 | `macos/HarborNative/` | The earlier React app's Mac controls, in Swift |
 | `harbor-core/`        | Stream parsing and ranking, in Rust            |
-| `android-tv/`         | Harbor TV and the Android phone app            |
+| `android-tv/`         | Loaf TV and the Android phone app              |
 | `service/`            | Accounts and sync, if you want to run your own |
 
 ## FAQ
 
-**Does Harbor provide anything to watch?**
+**Does Loaf provide anything to watch?**
 No. What you can play depends on your own files and on the add-ons and services you set up.
 
 **Do I need an account?**
-Yes, a Harbor account: a username and a password, no email address. It keeps your profiles in step
+Yes, a Loaf account: a username and a password, no email address. It keeps your profiles in step
 between devices. Signing out hides everything on that device until the same account signs in again.
 
 **Do I need debrid or torrents?**
@@ -303,7 +306,7 @@ screenshots for anything visual. [AGENTS.md](AGENTS.md) describes the convention
 
 ## Credits
 
-Harbor is built on [Harbor](https://github.com/Harborofficial/Harbor) by its original contributors,
+Loaf is built on [Harbor](https://github.com/Harborofficial/Harbor) by its original contributors,
 and on [libmpv](https://mpv.io), [Tauri](https://tauri.app), [React](https://react.dev),
 [Anime4K](https://github.com/bloc97/Anime4K) and many more, listed in the app under
 **Licenses & attribution**. Animation by
@@ -315,13 +318,13 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## License and disclaimer
 
-Harbor's own code is [MIT](LICENSE). The Mac, Windows, TV and Android phone downloads include GPL
+Loaf's own code is [MIT](LICENSE). The Mac, Windows, TV and Android phone downloads include GPL
 software, so the Mac and Windows builds are distributed under the **GNU GPL, version 3 or later** and
 the TV and Android phone builds under **version 3**. The iPhone app includes software under the **GNU
 LGPL, version 3 or later**. The matching source is on each release. The TV and Android phone apps
 decode Dolby and DTS sound with [FFmpeg](https://ffmpeg.org) (LGPL), built by the
 [Jellyfin project](https://github.com/jellyfin/jellyfin-androidx-media).
 
-Harbor comes with no warranty. It is not affiliated with or endorsed by Stremio, the original Harbor
+Loaf comes with no warranty. It is not affiliated with or endorsed by Stremio, the original Harbor
 project, or any service it connects to. You are responsible for what you add to it and for following
 the law where you live and the terms of the services you use.

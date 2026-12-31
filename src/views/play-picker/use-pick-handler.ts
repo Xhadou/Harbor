@@ -116,7 +116,7 @@ export function usePickHandler({
   continuation?: PlaybackContinuation;
   debrids: DebridStore[];
   isCached: (s: ScoredStream) => boolean;
-  /** A child isn't sent out of Harbor to a web page. */
+  /** A child isn't sent out of Loaf to a web page. */
   isKid: boolean;
   seasonLock: boolean;
   p2pAutoConsent: boolean;

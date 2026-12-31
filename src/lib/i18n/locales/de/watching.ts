@@ -15,8 +15,8 @@ const watching: Record<string, string> = {
   "Add new episodes to queue": "Neue Folgen in die Warteschlange",
   "Right-click a show and choose Add new episodes to queue.":
     "Klicke mit rechts auf eine Serie und wähle „Neue Folgen in die Warteschlange“.",
-  "New episodes of these shows are added while Harbor is open. Removing a show keeps the episodes already in your queue.":
-    "Neue Folgen dieser Serien kommen hinzu, solange Harbor geöffnet ist. Entfernst du eine Serie, bleiben ihre Folgen in der Warteschlange.",
+  "New episodes of these shows are added while Loaf is open. Removing a show keeps the episodes already in your queue.":
+    "Neue Folgen dieser Serien kommen hinzu, solange Loaf geöffnet ist. Entfernst du eine Serie, bleiben ihre Folgen in der Warteschlange.",
   "Your queue is empty.": "Die Warteschlange ist leer.",
   "Clear this list?": "Diese Liste leeren?",
   "Open your queue": "Warteschlange öffnen",

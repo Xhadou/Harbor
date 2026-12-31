@@ -14,8 +14,8 @@ const watching: Record<string, string> = {
   "Add new episodes to queue": "新しいエピソードをキューに追加",
   "Right-click a show and choose Add new episodes to queue.":
     "番組を右クリックして「新しいエピソードをキューに追加」を選びます。",
-  "New episodes of these shows are added while Harbor is open. Removing a show keeps the episodes already in your queue.":
-    "Harborを開いている間、これらの番組の新しいエピソードが追加されます。番組を外しても、キューにあるエピソードは残ります。",
+  "New episodes of these shows are added while Loaf is open. Removing a show keeps the episodes already in your queue.":
+    "Loafを開いている間、これらの番組の新しいエピソードが追加されます。番組を外しても、キューにあるエピソードは残ります。",
   "Your queue is empty.": "キューは空です。",
   "Clear this list?": "このリストを消去しますか？",
   "Open your queue": "キューを開く",

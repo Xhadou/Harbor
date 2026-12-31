@@ -39,9 +39,9 @@ const profileFill: Record<string, string> = {
   "Edit review": "Modifier l’avis",
   "Edit your review": "Modifier votre avis",
   "Enter to save": "Entrée pour enregistrer",
-  "Harbor is having trouble, try again in a moment":
-    "Harbor rencontre un problème, réessayez dans un instant",
-  "Harbor list": "Liste Harbor",
+  "Loaf is having trouble, try again in a moment":
+    "Loaf rencontre un problème, réessayez dans un instant",
+  "Loaf list": "Liste Loaf",
   "Hero stats": "Statistiques du bandeau principal",
   "Keep it under 280 characters": "Limitez-le à 280 caractères",
   "Like list": "Aimer la liste",
@@ -110,8 +110,8 @@ const profileFill: Record<string, string> = {
     "Afficher vos jeux, livres et morceaux de musique préférés sur votre profil",
   "Show {count} more": "Afficher {count} de plus",
   "Social links": "Liens vers les réseaux sociaux",
-  "Something went wrong reaching Harbor. Check your connection and try again.":
-    "Impossible de joindre Harbor. Vérifiez votre connexion et réessayez.",
+  "Something went wrong reaching Loaf. Check your connection and try again.":
+    "Impossible de joindre Loaf. Vérifiez votre connexion et réessayez.",
   "Start typing to find people.": "Commencez à saisir du texte pour trouver des personnes.",
   "Stored as a small optimized webp.": "Stocké sous forme de petit fichier webp optimisé.",
   "That image could not be read.": "Impossible de lire cette image.",
@@ -136,7 +136,7 @@ const profileFill: Record<string, string> = {
   "{count} aboard": "{count} à bord",
   "{count} friends in common": "{count} amis en commun",
   "{count} of {total} showing": "{count} sur {total} affichés",
-  "{title} on Harbor": "{title} sur Harbor",
+  "{title} on Loaf": "{title} sur Loaf",
 };
 
 export default profileFill;

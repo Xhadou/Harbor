@@ -47,7 +47,7 @@ const others = Array.from({ length: 98 }, (_, i) => ({
   assets: [],
 }));
 
-test("the Mac's releases are found under 98 of Harbor's other apps", async () => {
+test("the Mac's releases are found under 98 of Loaf's other apps", async () => {
   const { api, asked } = harness([
     ...others,
     { tag_name: "v1.1.2", body: "- newest", published_at: "2026-12-30T00:00:00Z" },

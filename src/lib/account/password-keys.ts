@@ -1,5 +1,5 @@
 /**
- * The Harbor password never leaves the device. Two unrelated values come out of it: one the
+ * The Loaf password never leaves the device. Two unrelated values come out of it: one the
  * server checks at sign-in, and one that locks the vault key (profile-sync/vault-crypto.ts),
  * which the server is never sent and cannot work out from the first.
  *

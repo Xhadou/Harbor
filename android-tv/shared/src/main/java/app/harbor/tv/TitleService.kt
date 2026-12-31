@@ -10,7 +10,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 
 /**
- * Titles, lists and details for the questions Harbor asks by itself: from Harbor's own service, which
+ * Titles, lists and details for the questions Loaf asks by itself: from Loaf's own service, which
  * speaks Cinemeta's format, and from Cinemeta where that has none. The rows of an installed Cinemeta
  * don't come through here: those are the addon's.
  * The service has two doors: [near] whoever asks, and its own address, [base], for when that one is shut.
@@ -33,7 +33,7 @@ class TitleService(
     val resting: Boolean get() = now() < restsUntil
 
     /** Who is asked first; the other one where that fails. */
-    enum class First { Harbor, Cinemeta }
+    enum class First { Loaf, Cinemeta }
 
     private sealed interface Heard {
         class Said(val document: JsonObject) : Heard
@@ -46,7 +46,7 @@ class TitleService(
      * same from the address it is given, and its failures are the caller's.
      */
     @Suppress("UNCHECKED_CAST")
-    suspend fun <T : JsonObject?> ask(path: String, first: First = First.Harbor, cinemeta: suspend (url: String) -> T): T {
+    suspend fun <T : JsonObject?> ask(path: String, first: First = First.Loaf, cinemeta: suspend (url: String) -> T): T {
         val theirs = "${Stremio.CINEMETA}/$path"
         if (resting || !SERVED.matches(path)) return cinemeta(theirs)
         if (first == First.Cinemeta) {

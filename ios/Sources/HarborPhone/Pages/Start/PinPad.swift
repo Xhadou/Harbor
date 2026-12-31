@@ -97,7 +97,7 @@ struct PadPage<Content: View>: View {
     }
 }
 
-/// Asks for `profile`'s PIN before something it guards: typed, a face in its place, or taken off with the Harbor password.
+/// Asks for `profile`'s PIN before something it guards: typed, a face in its place, or taken off with the Loaf password.
 struct PinPad: View {
     let profile: Profile
     let title: String
@@ -154,7 +154,7 @@ struct QuietWords: ButtonStyle {
     }
 }
 
-/// The account's Harbor password takes a forgotten PIN off everywhere.
+/// The account's Loaf password takes a forgotten PIN off everywhere.
 struct ForgotPin: View {
     let profile: Profile
     let back: () -> Void
@@ -169,7 +169,7 @@ struct ForgotPin: View {
         VStack(spacing: 16) {
             VStack(spacing: 8) {
                 Text(tr("Forgot PIN?")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                Text(tr("Type the Harbor password for {name}. It takes this PIN off on all your devices.", ["name": app.username ?? ""])).font(.subheadline).foregroundStyle(Theme.inkMuted)
+                Text(tr("Type the Loaf password for {name}. It takes this PIN off on all your devices.", ["name": app.username ?? ""])).font(.subheadline).foregroundStyle(Theme.inkMuted)
             }
             .multilineTextAlignment(.center).padding(.bottom, 6)
             GateBox { SecureField(tr("Your password"), text: $password).textContentType(.password).submitLabel(.go).focused($typing).onSubmit(send) }

@@ -23,10 +23,10 @@ const catalog: Record<string, string> = {
   "Install wrangler and authenticate:": "Instal wrangler dan lakukan autentikasi:",
   Installed: "Terinstal",
   "Installed addons": "Addon terinstal",
-  "Installed and detected. Harbor found its interpolation engine and will drive it directly.":
-    "Terinstal dan terdeteksi. Harbor menemukan mesin interpolasinya dan akan mengendalikannya secara langsung.",
-  "Installed and detected. Harbor found the native svpflow plugins and VapourSynth script library.":
-    "Terinstal dan terdeteksi. Harbor menemukan plugin svpflow native dan perpustakaan skrip VapourSynth.",
+  "Installed and detected. Loaf found its interpolation engine and will drive it directly.":
+    "Terinstal dan terdeteksi. Loaf menemukan mesin interpolasinya dan akan mengendalikannya secara langsung.",
+  "Installed and detected. Loaf found the native svpflow plugins and VapourSynth script library.":
+    "Terinstal dan terdeteksi. Loaf menemukan plugin svpflow native dan perpustakaan skrip VapourSynth.",
   "Installed locally": "Terinstal secara lokal",
   "Installed packs": "Paket terinstal",
   "Installed shaders": "Shader terinstal",
@@ -37,7 +37,7 @@ const catalog: Record<string, string> = {
     "Menginstal dan mengurutkan addon di TV. Daftar addon sudah ikut tersinkron dengan akun Anda, jadi instal di sini dan TV akan menerapkannya.",
   "Installing {name}": "Menginstal {name}",
   "Installing {title}": "Menginstal {title}",
-  "Installing. Harbor will restart.": "Sedang menginstal. Harbor akan dimulai ulang.",
+  "Installing. Loaf will restart.": "Sedang menginstal. Loaf akan dimulai ulang.",
   "Installing...": "Menginstal...",
   "Installing…": "Menginstal…",
   Instant: "Instan",
@@ -176,12 +176,12 @@ const catalog: Record<string, string> = {
   "If inactive for": "Jika tidak aktif selama",
   "1 month": "1 bulan",
   "Your recovery key": "Kunci pemulihan Anda",
-  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
-    "Simpan di pengelola kata sandi atau tuliskan. Harbor tidak bisa menampilkannya lagi, dan ini jalan kembali jika tidak ada perangkat Anda yang tersedia.",
+  "Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around.":
+    "Simpan di pengelola kata sandi atau tuliskan. Loaf tidak bisa menampilkannya lagi, dan ini jalan kembali jika tidak ada perangkat Anda yang tersedia.",
   "I've saved it": "Sudah saya simpan",
   "Approve from another device": "Setujui dari perangkat lain",
-  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
-    "Di perangkat yang memiliki info masuk Anda, buka Pengaturan › Akun Harbor › Tambah perangkat lalu ketik kode ini:",
+  "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:":
+    "Di perangkat yang memiliki info masuk Anda, buka Pengaturan › Akun Loaf › Tambah perangkat lalu ketik kode ini:",
   "Waiting for your other device…": "Menunggu perangkat Anda yang lain…",
   "That recovery key didn't work.": "Kunci pemulihan itu tidak berhasil.",
   "No device is asking with that code yet. Check it and try again.":
@@ -192,22 +192,22 @@ const catalog: Record<string, string> = {
   Code: "Kode",
   "Sent. The other device finishes on its own.":
     "Terkirim. Perangkat lain akan menyelesaikannya sendiri.",
-  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
-    "Harbor mengunci info masuk Stremio dan kunci Anda dengan kunci yang hanya dimiliki perangkat Anda, jadi server Harbor tidak bisa membacanya.",
+  "Loaf locks your Stremio sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.":
+    "Loaf mengunci info masuk Stremio dan kunci Anda dengan kunci yang hanya dimiliki perangkat Anda, jadi server Loaf tidak bisa membacanya.",
   "This device needs your key": "Perangkat ini memerlukan kunci Anda",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Setujui dari perangkat yang sudah memiliki info masuk Anda, atau gunakan kunci pemulihan.",
   "New recovery key": "Kunci pemulihan baru",
   Copy: "Salin",
   Done: "Selesai",
-  "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
-    "Agar Harbor selalu mudah diakses, tutup ke baki sistem alih-alih keluar, lalu kontrol dari menu baki. Pengaturan ini juga langsung dicerminkan di menu baki.",
+  "Keep Loaf a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
+    "Agar Loaf selalu mudah diakses, tutup ke baki sistem alih-alih keluar, lalu kontrol dari menu baki. Pengaturan ini juga langsung dicerminkan di menu baki.",
   "Keep Watching": "Lanjutkan Menonton",
   "Keep anime in the Anime room only": "Batasi anime hanya di ruang Anime",
   "Keep anyway": "Tetap pertahankan",
   "Keep at most": "Simpan paling banyak",
   "Keep cached files for": "Simpan file cache selama",
-  "Keep controlling Harbor in the background": "Tetap kontrol Harbor di latar belakang",
+  "Keep controlling Loaf in the background": "Tetap kontrol Loaf di latar belakang",
   "Keep downloading after you leave": "Lanjutkan mengunduh setelah Anda keluar",
   "Keep editing": "Lanjutkan mengedit",
   "Keep frames for": "Simpan frame selama",
@@ -217,8 +217,7 @@ const catalog: Record<string, string> = {
   "Keep picking": "Lanjutkan memilih",
   "Keep same source on next episode": "Gunakan sumber yang sama pada episode berikutnya",
   "Keep setting up": "Lanjutkan penyiapan",
-  "Keep the Harbor window above other windows.":
-    "Jaga agar jendela Harbor tetap di atas jendela lain.",
+  "Keep the Loaf window above other windows.": "Jaga agar jendela Loaf tetap di atas jendela lain.",
   "Keep the Library Watchlist tab limited to titles you added in Stremio. Turn this off to also include anything Stremio auto-added when you pressed play.":
     "Batasi tab Daftar Tontonan di Perpustakaan hanya untuk judul yang Anda tambahkan di Stremio. Nonaktifkan ini agar judul yang otomatis ditambahkan Stremio saat Anda menekan putar juga disertakan.",
   "Keep the clock on screen when the player is not fullscreen.":
@@ -232,14 +231,14 @@ const catalog: Record<string, string> = {
   "Keep watching": "Lanjutkan menonton",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "Tetap tampilkan waktu lokal Anda selama pemutaran layar penuh dan pilih tampilannya.",
-  "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
-    "Menjaga backend Harbor tetap online membutuhkan biaya nyata, dan ElfHosted menanggungnya agar komunitas tidak perlu membayar. Menjadi pelanggan adalah cara terbaik untuk mendukung keberlanjutannya, dan ini bukan donasi. Anda mendapatkan infrastruktur yang layak untuk penyiapan sendiri, sekaligus membantu Harbor tetap didanai.",
+  "Keeping Loaf's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Loaf stays funded at the same time.":
+    "Menjaga backend Loaf tetap online membutuhkan biaya nyata, dan ElfHosted menanggungnya agar komunitas tidak perlu membayar. Menjadi pelanggan adalah cara terbaik untuk mendukung keberlanjutannya, dan ini bukan donasi. Anda mendapatkan infrastruktur yang layak untuk penyiapan sendiri, sekaligus membantu Loaf tetap didanai.",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "Terus mengambil torrent lengkap di latar belakang, bahkan saat dijeda, sehingga Anda dapat melakukan pra-buffer pada remux besar dan menelusuri file yang sudah selesai tanpa mengunduh ulang. Menggunakan lebih banyak bandwidth dan ruang disk; dibersihkan seperti biasa saat Anda beralih atau menutup.",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "Tetap menjalankan pemeriksaan malware/tahun/ketidakcocokan episode, tetapi mengizinkan paket musim dan file berukuran sangat besar. Sama seperti menekan Cari lebih luas di pemilih.",
-  "Keeps the web's memory alive. Harbor would be poorer without it.":
-    "Menjaga ingatan web tetap hidup. Harbor akan lebih miskin tanpanya.",
+  "Keeps the web's memory alive. Loaf would be poorer without it.":
+    "Menjaga ingatan web tetap hidup. Loaf akan lebih miskin tanpanya.",
   "Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through.":
     "Terus memantau selama pemutaran dan menyesuaikan ulang waktu secara perlahan jika subtitle tidak sinkron di tengah jalan.",
   "Kept. Your TV gets your account when you continue.":
@@ -302,10 +301,10 @@ const catalog: Record<string, string> = {
   Later: "Nanti",
   Latest: "Terbaru",
   "Laugh Out Loud": "Tertawa Terbahak-bahak",
-  "Launch straight into Big Picture when Harbor starts":
-    "Langsung buka Big Picture saat Harbor dimulai",
-  "Launch straight into Big Picture when Harbor starts. Press Esc at any time to leave.":
-    "Langsung buka Big Picture saat Harbor dimulai. Tekan Esc kapan saja untuk keluar.",
+  "Launch straight into Big Picture when Loaf starts":
+    "Langsung buka Big Picture saat Loaf dimulai",
+  "Launch straight into Big Picture when Loaf starts. Press Esc at any time to leave.":
+    "Langsung buka Big Picture saat Loaf dimulai. Tekan Esc kapan saja untuk keluar.",
   "Layout editor": "Editor tata letak",
   "Layout name": "Nama tata letak",
   "Layout, time format and volume style apply when you save.":
@@ -342,8 +341,8 @@ const catalog: Record<string, string> = {
   "Leave without saving?": "Keluar tanpa menyimpan?",
   Left: "Kiri",
   "Left edge": "Tepi kiri",
-  "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
-    "Penginstal sisa pembaruan sebelumnya, trailer yang tersimpan di cache, dan file sementara casting. Harbor menghapus file lama saat dimulai dan hanya menyimpan penginstal terbaru.",
+  "Leftover installers from past updates, cached trailers, and casting scratch files. Loaf clears old ones on launch, keeping only the most recent installer.":
+    "Penginstal sisa pembaruan sebelumnya, trailer yang tersimpan di cache, dan file sementara casting. Loaf menghapus file lama saat dimulai dan hanya menyimpan penginstal terbaru.",
   Legal: "Hukum",
   "Legally enforce it": "Tegakkan secara hukum",
   Length: "Durasi",
@@ -352,8 +351,8 @@ const catalog: Record<string, string> = {
   "Less bass": "Bass lebih ringan",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar.":
     "Biarkan teman Discord Anda melihat apa yang sedang Anda tonton, lengkap dengan poster tayangan dan bilah progres langsung.",
-  "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Harbor server).":
-    "Biarkan teman Discord Anda melihat apa yang sedang Anda tonton, lengkap dengan poster tayangan dan bilah progres langsung. Khusus desktop, dan hanya melibatkan klien Discord Anda sendiri (tidak ada yang terhubung ke server Harbor).",
+  "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Loaf server).":
+    "Biarkan teman Discord Anda melihat apa yang sedang Anda tonton, lengkap dengan poster tayangan dan bilah progres langsung. Khusus desktop, dan hanya melibatkan klien Discord Anda sendiri (tidak ada yang terhubung ke server Loaf).",
   "Let your full page background show without the top cover.":
     "Tampilkan latar belakang halaman penuh tanpa sampul atas.",
   "Let your graphics card do the heavy lifting of decoding video. It saves battery and keeps the CPU cool. Auto is right for almost everyone; only switch if playback looks wrong or won't start.":
@@ -412,7 +411,7 @@ const catalog: Record<string, string> = {
   "List view": "Tampilan daftar",
   Listen: "Dengarkan",
   Listening: "Sedang mendengarkan",
-  "Listening for Harbors": "Mencari Harbor",
+  "Listening for Loafs": "Mencari Loaf",
   Lists: "Daftar",
   Literary: "Sastra",
   Live: "Langsung",
@@ -429,13 +428,13 @@ const catalog: Record<string, string> = {
   "Live action": "Aksi langsung",
   "Live channel": "Saluran langsung",
   "Live controller preview": "Pratinjau pengontrol langsung",
-  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
-    "Pemindaian wajah langsung memuat model AI di perangkat dan dapat meningkatkan penggunaan RAM, CPU, dan GPU secara signifikan selama pemutaran aktif. Nonaktifkan jika Harbor melambat atau perangkat Anda menjadi panas.",
+  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Loaf slows down or your device gets hot.":
+    "Pemindaian wajah langsung memuat model AI di perangkat dan dapat meningkatkan penggunaan RAM, CPU, dan GPU secara signifikan selama pemutaran aktif. Nonaktifkan jika Loaf melambat atau perangkat Anda menjadi panas.",
   "Live preview": "Pratinjau langsung",
   "Live preview is on. Done and Save both keep what you've picked as your Custom theme. Reset reverts the editor to the saved palette.":
     "Pratinjau langsung aktif. Selesai dan Simpan sama-sama mempertahankan pilihan Anda sebagai tema Kustom. Atur ulang mengembalikan editor ke palet tersimpan.",
-  "Live state of Harbor's own P2P engine on this machine.":
-    "Status langsung mesin P2P milik Harbor di perangkat ini.",
+  "Live state of Loaf's own P2P engine on this machine.":
+    "Status langsung mesin P2P milik Loaf di perangkat ini.",
   "Live sync": "Sinkronisasi langsung",
   "Live web": "Web langsung",
   "Live-injected into the document. Use it to retheme buttons, change spacing, recolor anything.":
@@ -591,10 +590,10 @@ const catalog: Record<string, string> = {
   "Main Char": "Karakter utama",
   "Main subtitle line": "Baris subtitle utama",
   Maintenance: "Pemeliharaan",
-  "Make Harbor yours: swap the sidebar logo and the window/taskbar icon.":
-    "Jadikan Harbor milik Anda: ganti logo bilah samping serta ikon jendela/bilah tugas.",
-  "Make Harbor's interface larger.": "Perbesar antarmuka Harbor.",
-  "Make Harbor's interface smaller.": "Perkecil antarmuka Harbor.",
+  "Make Loaf yours: swap the sidebar logo and the window/taskbar icon.":
+    "Jadikan Loaf milik Anda: ganti logo bilah samping serta ikon jendela/bilah tugas.",
+  "Make Loaf's interface larger.": "Perbesar antarmuka Loaf.",
+  "Make Loaf's interface smaller.": "Perkecil antarmuka Loaf.",
   "Make an award pack": "Buat paket penghargaan",
   "Make decisions on their behalf": "Ambil keputusan atas nama mereka",
   "Make everything bigger and easier to read: sidebar, menus, popups, every page.":
@@ -613,8 +612,8 @@ const catalog: Record<string, string> = {
   "Make your own": "Buat sendiri",
   Manage: "Kelola",
   "Manage addon": "Kelola addon",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "Kelola semua lokasi yang dapat dibaca Harbor, baik di disk maupun di web.",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "Kelola semua lokasi yang dapat dibaca Loaf, baik di disk maupun di web.",
   "Manage members and posts": "Kelola anggota dan postingan",
   "Manage recording": "Kelola rekaman",
   "Manage subtitle addons in Streaming sources": "Kelola addon subtitle di Sumber streaming",
@@ -770,8 +769,8 @@ const catalog: Record<string, string> = {
     "Rilisan mendatang yang paling dinantikan di Trakt",
   "Motion smoothing": "Penghalusan gerakan",
   Move: "Pindahkan",
-  "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
-    "Pindahkan Harbor dengan menyeret area kosong mana pun di halaman, bukan hanya bilah atas. Nonaktifkan ini agar klik di dalam halaman tidak menggeser jendela.",
+  "Move Loaf by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
+    "Pindahkan Loaf dengan menyeret area kosong mana pun di halaman, bukan hanya bilah atas. Nonaktifkan ini agar klik di dalam halaman tidak menggeser jendela.",
   "Move Refresh next to Back": "Pindahkan Segarkan ke sebelah Kembali",
   "Move all to account": "Pindahkan semua ke akun",
   "Move down": "Pindahkan ke bawah",
@@ -791,8 +790,8 @@ const catalog: Record<string, string> = {
   "Moved {name} to position {n} of {total}": "{name} dipindahkan ke posisi {n} dari {total}",
   "Moved {n} addons to your Stremio account. They now sync everywhere you sign in.":
     "{n} addon dipindahkan ke akun Stremio Anda. Sekarang addon tersebut disinkronkan di semua tempat Anda masuk.",
-  "Moved, but Harbor couldn't confirm the result. Reload to see the current state.":
-    "Berhasil dipindahkan, tetapi Harbor tidak dapat mengonfirmasi hasilnya. Muat ulang untuk melihat status saat ini.",
+  "Moved, but Loaf couldn't confirm the result. Reload to see the current state.":
+    "Berhasil dipindahkan, tetapi Loaf tidak dapat mengonfirmasi hasilnya. Muat ulang untuk melihat status saat ini.",
   "Moves: {moves}": "Langkah: {moves}",
   Movie: "Film",
   "Movie Magic": "Keajaiban Film",
@@ -818,7 +817,7 @@ const catalog: Record<string, string> = {
   "Music Documentaries": "Dokumenter Musik",
   "Re-enter password": "Masukkan ulang kata sandi",
   "Passwords don't match.": "Kata sandi tidak cocok.",
-  "Use your Harbor password": "Gunakan kata sandi Harbor Anda",
+  "Use your Loaf password": "Gunakan kata sandi Loaf Anda",
   "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
     "Ketik sekali dan info masuk Anda ikut ke perangkat lain. Kata sandi itu sendiri tidak pernah dikirim.",
 };

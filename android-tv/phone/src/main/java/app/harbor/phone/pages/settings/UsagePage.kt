@@ -30,7 +30,7 @@ import kotlinx.coroutines.delay
 
 private val limits = listOf(1, 2, 5, 10, 20, 50, 100)
 
-/** What Harbor fetched on this phone: over which network, what for, and of which of the profile's own titles. */
+/** What Loaf fetched on this phone: over which network, what for, and of which of the profile's own titles. */
 @Composable
 internal fun UsagePage() {
     val context = LocalContext.current

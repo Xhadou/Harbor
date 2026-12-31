@@ -1,7 +1,7 @@
 //! `harbor://` and `stremio://` in the Windows registry, by the rules in `link_rules.rs`. The
 //! installer registers only `harbor-mac://`, where MyAnimeList's sign-in returns, since it
 //! overwrites whatever is there. What another program had is kept beside our own settings and
-//! put back when the links are given back or Harbor is uninstalled (installer/hooks.nsh).
+//! put back when the links are given back or Loaf is uninstalled (installer/hooks.nsh).
 
 use std::path::{Path, PathBuf};
 
@@ -145,7 +145,7 @@ pub(crate) fn know_all_schemes(config: &mut tauri::Config) {
     }
 }
 
-/// Runs at every start, as the other Harbor may have come, gone or taken the links since.
+/// Runs at every start, as the original Harbor may have come, gone or taken the links since.
 pub(crate) fn settle() {
     // A build that isn't installed must not point the person's links at itself.
     if cfg!(any(debug_assertions, feature = "context-review")) {

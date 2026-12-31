@@ -46,13 +46,13 @@ const used: Record<string, string> = {
     "ポスターの列を移動すると、近くのポスターが滑らかに拡大します。",
   "German Cinema": "ドイツ映画",
   "German Films": "ドイツ映画作品",
-  "Harbor Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
-    "Harbor Rankは、1作のヒットではなくキャリア全体を評価します。順位を左右するのは、作品の平均的な質、広く高い評価を得た作品の割合、受賞した主要な賞、主演として作品を支えた頻度の4要素です。各指標を重み付けして合算し、作品歴の幅広さと新しさを加味して調整します。スコアの算出に使われた数値はすべてカードに表示されるため、理由をいつでも確認できます。",
-  "Harbor could not find these": "Harborで見つかりませんでした",
-  "Harbor loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
-    "HarborはVapourSynth経由でネイティブのsvpflowフィルターを読み込み、利用可能な場合はSVP Managerを起動します。適用するには再生をやり直してください。",
-  "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
-    "Harbor本体のメニューとラベルの言語です。字幕言語は後で選択でき、どちらも設定で変更できます。",
+  "Loaf Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
+    "Loaf Rankは、1作のヒットではなくキャリア全体を評価します。順位を左右するのは、作品の平均的な質、広く高い評価を得た作品の割合、受賞した主要な賞、主演として作品を支えた頻度の4要素です。各指標を重み付けして合算し、作品歴の幅広さと新しさを加味して調整します。スコアの算出に使われた数値はすべてカードに表示されるため、理由をいつでも確認できます。",
+  "Loaf could not find these": "Loafで見つかりませんでした",
+  "Loaf loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
+    "LoafはVapourSynth経由でネイティブのsvpflowフィルターを読み込み、利用可能な場合はSVP Managerを起動します。適用するには再生をやり直してください。",
+  "Loaf's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
+    "Loaf本体のメニューとラベルの言語です。字幕言語は後で選択でき、どちらも設定で変更できます。",
   "Hide breakdown": "内訳を隠す",
   "Hide card": "カードを隠す",
   "Hide until the next episode airs, or keep showing a countdown to when it drops.":
@@ -69,8 +69,8 @@ const used: Record<string, string> = {
   Insert: "Insert",
   "Install more shaders in Settings, Shaders to switch between them here.":
     "ここで切り替えるには、設定の「シェーダー」からシェーダーを追加してください。",
-  "Installed and detected. Harbor found the native svpflow plugins and VapourSynth script library.":
-    "インストールを確認しました。HarborがネイティブのsvpflowプラグインとVapourSynthスクリプトライブラリを検出しました。",
+  "Installed and detected. Loaf found the native svpflow plugins and VapourSynth script library.":
+    "インストールを確認しました。LoafがネイティブのsvpflowプラグインとVapourSynthスクリプトライブラリを検出しました。",
   "Installed packs": "インストール済みパック",
   "Installed shaders": "インストール済みシェーダー",
   "Italian Cinema": "イタリア映画",
@@ -78,8 +78,8 @@ const used: Record<string, string> = {
   "Japanese Films": "日本映画",
   "Korean Films": "韓国映画",
   "Last source tried": "最後に試した配信元",
-  "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
-    "過去のアップデートで残ったインストーラー、キャッシュ済みの予告編、キャスト用の一時ファイルです。Harborは起動時に古いものを削除し、最新のインストーラーだけを残します。",
+  "Leftover installers from past updates, cached trailers, and casting scratch files. Loaf clears old ones on launch, keeping only the most recent installer.":
+    "過去のアップデートで残ったインストーラー、キャッシュ済みの予告編、キャスト用の一時ファイルです。Loafは起動時に古いものを削除し、最新のインストーラーだけを残します。",
   "Local storage is full, these ratings live on your account only.":
     "ローカルストレージがいっぱいのため、これらの評価はアカウントにのみ保存されています。",
   "Mark all read": "すべて既読にする",
@@ -117,11 +117,11 @@ const used: Record<string, string> = {
   "Russian Drama": "ロシアのドラマ映画",
   "Russian Films": "ロシア映画",
   "Russian Movies": "ロシア映画",
-  "SVP is not supported by this Harbor package.": "このHarborパッケージはSVPに対応していません。",
+  "SVP is not supported by this Loaf package.": "このLoafパッケージはSVPに対応していません。",
   Shaders: "シェーダー",
   "Show card": "カードを表示",
-  "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
-    "まずHarborアカウントにログインしてください。インポートした評価はプロフィールに保存されます。",
+  "Sign in to your Loaf account first. Imported ratings are saved to your profile.":
+    "まずLoafアカウントにログインしてください。インポートした評価はプロフィールに保存されます。",
   Sort: "並べ替え",
   "Soviet Classics": "ソ連の名作",
   "Spanish-Language": "スペイン語作品",

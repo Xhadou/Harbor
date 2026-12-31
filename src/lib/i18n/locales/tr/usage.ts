@@ -41,8 +41,8 @@ const usage: Record<string, string> = {
     "Bu ay {limit} mobil verinin {used} kadarını kullandınız.",
   "Your mobile data limit is reached": "Mobil veri sınırınıza ulaştınız",
   "Play anyway": "Yine de oynat",
-  "Harbor picks smaller sources until next month.":
-    "Harbor gelecek aya kadar daha küçük kaynakları seçer.",
+  "Loaf picks smaller sources until next month.":
+    "Loaf gelecek aya kadar daha küçük kaynakları seçer.",
   "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
     "Bazı görseller ve başka bir ekran için dönüştürülen filmler boyutunu bildirmez. Bunlar burada yer almaz.",
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":

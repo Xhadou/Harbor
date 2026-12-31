@@ -232,7 +232,7 @@ test("getting it by hand on Windows leads to Windows releases only", async () =>
   assert.deepEqual(nothing.events, [`open ${BASE}?q=windows&expanded=true`]);
 });
 
-test("on Windows everything is saved before the installer ends Harbor", async () => {
+test("on Windows everything is saved before the installer ends Loaf", async () => {
   for (const os of ["windows", "macos"] as const) {
     const releases = [windows("1.2.0"), mac("1.2.0")];
     const { updater, events } = computer(os, { releases });
@@ -250,7 +250,7 @@ test("on Windows everything is saved before the installer ends Harbor", async ()
   }
 });
 
-test("saving before Harbor ends tells the page it is going, and waits for the servers", async () => {
+test("saving before Loaf ends tells the page it is going, and waits for the servers", async () => {
   const events: string[] = [];
   let finish = () => {};
   let signInsSaved = false;
@@ -286,7 +286,7 @@ test("saving before Harbor ends tells the page it is going, and waits for the se
   assert.equal(events.at(-1), "done");
 });
 
-test("closing Harbor on Windows saves as the installer does", () => {
+test("closing Loaf on Windows saves as the installer does", () => {
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
   const closing = app.slice(app.indexOf('listen("harbor://app-closing"'));
   assert.match(closing.slice(0, 500), /isWindowsDesktop\(\)[\s\S]*saveBeforeExit\(\)/);

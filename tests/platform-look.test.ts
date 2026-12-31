@@ -26,7 +26,7 @@ async function previewing(os: string) {
   return { platform, root };
 }
 
-test("Harbor's look is on the Mac and on Windows, and nowhere else", () => {
+test("Loaf's look is on the Mac and on Windows, and nowhere else", () => {
   assert.deepEqual(EVERY_OS.filter(hasHarborLook), ["macos", "windows"]);
 });
 

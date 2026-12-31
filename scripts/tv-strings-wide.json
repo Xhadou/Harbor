@@ -30,11 +30,11 @@
   ],
   "AniListConfig.kt": [
     "AniList did not hand back a token. Try authorizing again.",
-    "AniList sent something Harbor could not read.",
+    "AniList sent something Loaf could not read.",
     "AniList took the code but would not say who you are.",
     "AniList would not take that code. Authorize again and use the newest one.",
     "Could not reach AniList.",
-    "Could not reach Harbor to finish the sign in.",
+    "Could not reach Loaf to finish the sign in.",
     "Paste the code from AniList to continue."
   ],
   "AnimeAddonBridge.kt": [
@@ -313,10 +313,10 @@
     "Opened on ${peer.label}"
   ],
   "HarborLan.kt": [
-    "Harbor TV"
+    "Loaf TV"
   ],
   "HarborLanTrustWire.kt": [
-    "An unnamed Harbor"
+    "An unnamed Loaf"
   ],
   "Hero.kt": [
     "More Info"
@@ -496,7 +496,7 @@
     "Live TV"
   ],
   "MainScaffold.kt": [
-    "This page is not built yet. Harbor shows ${tab.label} in a row on the Home page."
+    "This page is not built yet. Loaf shows ${tab.label} in a row on the Home page."
   ],
   "MalClient.kt": [
     "Bearer $token",
@@ -642,7 +642,7 @@
   ],
   "PlayerSideSubHost.kt": [
     "Added subtitle",
-    "Harbor could not read that file. Press OK to try again.",
+    "Loaf could not read that file. Press OK to try again.",
     "Reading the file"
   ],
   "PlayerSideSubModel.kt": [
@@ -713,8 +713,8 @@
     "Subtitle sync"
   ],
   "PlayerSubsModel.kt": [
-    "Harbor cannot decode this one",
-    "Harbor could not read that file. Press OK to try again.",
+    "Loaf cannot decode this one",
+    "Loaf could not read that file. Press OK to try again.",
     "In this file",
     "No subtitles on screen",
     "Reading the file",
@@ -722,7 +722,7 @@
   ],
   "PlayerSubsPane.kt": [
     "Auto sync",
-    "Find one online and Harbor will play it alongside.",
+    "Find one online and Loaf will play it alongside.",
     "Find subtitles online",
     "Look and placement",
     "No subtitle addon installed",
@@ -914,7 +914,7 @@
   "SimklConfig.kt": [
     "Could not reach Simkl to start the sign in.",
     "Lost the connection while waiting for Simkl.",
-    "Simkl sent something Harbor could not read.",
+    "Simkl sent something Loaf could not read.",
     "Simkl would not start the sign in."
   ],
   "SimklCw.kt": [
@@ -926,7 +926,7 @@
     "Hidden so nothing is given away."
   ],
   "StreamBadgePackImport.kt": [
-    "All $unsafe patterns in that pack use regex Harbor will not run. Nothing was installed.",
+    "All $unsafe patterns in that pack use regex Loaf will not run. Nothing was installed.",
     "Could not reach that link. Check the URL and try again.",
     "None of the $unsafe patterns in that pack are safe to run on a TV, and $blank were empty.",
     "That link is not a badge pack. Expected JSON badge filters.",
@@ -936,12 +936,12 @@
   "StreamBadgePackPane.kt": [
     "Add badge pack",
     "Badge packs add release group and tracker badges to source rows. ",
-    "Harbor reads at most 96 KB and keeps at most 120 badges per pack.",
-    "Harbor runs pack patterns as literal text, never as regex, and never loads pack images.",
+    "Loaf reads at most 96 KB and keeps at most 120 badges per pack.",
+    "Loaf runs pack patterns as literal text, never as regex, and never loads pack images.",
     "Nothing on this TV's clipboard. Type the link instead.",
     "Paste the badge pack's JSON link. It must be https. ",
     "Reading the badge pack",
-    "Remove a pack first. Harbor keeps up to 3."
+    "Remove a pack first. Loaf keeps up to 3."
   ],
   "StreamBadgePackStore.kt": [
     "Badge pack"
@@ -1023,7 +1023,7 @@
     "Unknown language"
   ],
   "SubLangList.kt": [
-    "That file is not a subtitle Harbor can read.",
+    "That file is not a subtitle Loaf can read.",
     "That subtitle would not download. Try another."
   ],
   "SubLangModel.kt": [
@@ -1042,7 +1042,7 @@
   ],
   "ThemeSync.kt": [
     "Custom theme",
-    "Harbor default"
+    "Loaf default"
   ],
   "TitleExtras.kt": [
     "Behind the Scenes",
@@ -1107,18 +1107,18 @@
     "Bearer $token",
     "Connect Trakt first.",
     "Could not reach Trakt. Check the connection.",
-    "Harbor has no id for this title that Trakt understands.",
+    "Loaf has no id for this title that Trakt understands.",
     "Trakt does not know that title.",
     "Trakt is having trouble right now.",
-    "Trakt is rate limiting Harbor. Try again shortly.",
+    "Trakt is rate limiting Loaf. Try again shortly.",
     "Trakt no longer accepts this sign in. Connect again.",
     "Trakt ratings need a TMDB id and this item has none.",
-    "Trakt sent a reply Harbor could not read.",
+    "Trakt sent a reply Loaf could not read.",
     "Trakt turned that request down.",
     "Write something before posting."
   ],
   "TraktCommentPost.kt": [
-    "Harbor has no id for this title that Trakt understands.",
+    "Loaf has no id for this title that Trakt understands.",
     "Hold OK to post.",
     "Trakt already has that comment from you.",
     "Trakt is holding you off. Try again in a minute.",
@@ -1165,7 +1165,7 @@
   "WrappedPanels.kt": [
     "Busiest day ",
     "Connect Trakt for the whole picture.",
-    "Counted from what this Harbor has played. ",
+    "Counted from what this Loaf has played. ",
     "Play something, or connect Trakt in Settings, and this page fills in."
   ],
   "XrayModel.kt": [

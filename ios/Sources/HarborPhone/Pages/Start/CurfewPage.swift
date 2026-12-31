@@ -24,7 +24,7 @@ struct CurfewDoor<Tabs: View>: View {
 }
 
 /// Counts the seconds of a child's day and ends the film at the limit. `Running` holds it beside the model: no page has
-/// to be there or be drawn anew, and the film may be in the small window or only heard, with Harbor out of sight.
+/// to be there or be drawn anew, and the film may be in the small window or only heard, with Loaf out of sight.
 @MainActor
 final class Curfew {
     struct Limit: Equatable {
@@ -91,7 +91,7 @@ private struct CurfewPage: View {
             } else {
                 PadPage {
                     VStack(spacing: 32) {
-                        GateHead(title: tr("Time's up!"), text: tr("The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups."))
+                        GateHead(title: tr("Time's up!"), text: tr("The ship is sailing away. Thanks for watching with Loaf, it's time to listen to your grown-ups."))
                         if !guarded { Text(tr("Ask a grown-up to switch profiles.")).font(.subheadline).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center) }
                         VStack(spacing: 12) {
                             if guarded { MainButton(tr("Keep watching")) { set(.stay) } }

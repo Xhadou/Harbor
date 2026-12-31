@@ -296,7 +296,7 @@ test("deleting a collection that is gone, unsaveable, or for another profile cha
   storage.values.set(profilesKey, JSON.stringify({ ...profiles, activeId: "profile-b" }));
   assert.throws(
     () => collections.deleteCollectionOrThrow("c", profile),
-    /active profile or Harbor account changed/,
+    /active profile or Loaf account changed/,
   );
   assert.equal(storage.values.get(key), before);
 });

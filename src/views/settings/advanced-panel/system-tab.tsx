@@ -28,14 +28,14 @@ export function SystemTab() {
       {isTauri && (
         <Section
           title={t("Window behavior")}
-          subtitle={t("Choose what happens when you close, minimize, or switch away from Harbor.")}
+          subtitle={t("Choose what happens when you close, minimize, or switch away from Loaf.")}
         >
           <TrayRow />
         </Section>
       )}
 
       {isTauri && isWindowsDesktop() && (
-        <Section title={t("Harbor links")}>
+        <Section title={t("Loaf links")}>
           <HarborLinksRow />
         </Section>
       )}

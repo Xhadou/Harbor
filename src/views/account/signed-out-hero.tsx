@@ -13,7 +13,7 @@ export function SignedOutHero({ onSignIn }: { onSignIn: (mode: "register" | "sig
   const ended = sessionEnded();
   const isNuvio = settings.accountProvider === "nuvio" || isNuvioProviderActive();
   return (
-    <Section title={t("Harbor account")}>
+    <Section title={t("Loaf account")}>
       <div className="hset-account-welcome">
         <div className="flex min-w-0 flex-col items-start gap-6">
           <div className="flex flex-col gap-3">

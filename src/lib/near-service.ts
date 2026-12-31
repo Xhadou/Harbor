@@ -2,7 +2,7 @@ import { HARBOR_API_BASE, HARBOR_TITLES_BASE, HARBOR_TVDB_BASE } from "@/lib/con
 import { safeFetch } from "@/lib/safe-fetch";
 
 /**
- * What Harbor's service says to everybody alike has two doors: one near whoever asks
+ * What Loaf's service says to everybody alike has two doors: one near whoever asks
  * (service/pages), and the service's own address for when that one is shut. Only questions that
  * say nothing of who asks may go through here: no headers can be given.
  */
@@ -80,7 +80,7 @@ async function say(url: string, wait: number, send: Send): Promise<Answer & { is
 }
 
 /**
- * Asks Harbor's service for `path`, at the near door first where that passes it on. Whatever comes
+ * Asks Loaf's service for `path`, at the near door first where that passes it on. Whatever comes
  * from there in JSON, a "not found" too, is the service's own word and isn't asked for twice.
  * `wait` is for each door. Rejects when neither answers.
  */

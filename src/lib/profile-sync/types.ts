@@ -201,7 +201,7 @@ export type RosterStore = {
   apply: (plan: RosterApply) => void;
   /** Puts a PIN set on another device in force here (null takes it off). */
   setPins?: (profileId: string, pins: LocalPins) => void;
-  /** Profiles a Harbor sign-out took off this device, kept to be given back at the next sign-in. */
+  /** Profiles a Loaf sign-out took off this device, kept to be given back at the next sign-in. */
   stashed?: () => LocalProfileLike[];
 };
 

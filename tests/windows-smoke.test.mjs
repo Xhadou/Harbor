@@ -97,13 +97,13 @@ test("a frozen, flat, misplaced or unaccelerated picture fails", () => {
   }
 });
 
-test("a photograph with another window in it is not taken for Harbor's", () => {
+test("a photograph with another window in it is not taken for Loaf's", () => {
   const run = goodRun();
   run.steps.find((step) => step.step === "restore").uncovered = false;
   run.steps.at(-1).uncovered = false;
   assert.deepEqual(judge(run), [
-    "restore: another window covers Harbor",
-    "stop: another window covers Harbor",
+    "restore: another window covers Loaf",
+    "stop: another window covers Loaf",
   ]);
 });
 

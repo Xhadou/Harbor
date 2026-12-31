@@ -1,4 +1,4 @@
-/** What Harbor fetched and sent, by day, network, kind and title. It stays on this device. The
+/** What Loaf fetched and sent, by day, network, kind and title. It stays on this device. The
  * Swift and Android apps keep the same book (UsageBook.swift, UsageBook.kt) and answer the same
  * examples (macos/Harbor/Tests/HarborKitTests/Fixtures/usage.json). A book is never changed in
  * place: every function that writes gives a new one. */

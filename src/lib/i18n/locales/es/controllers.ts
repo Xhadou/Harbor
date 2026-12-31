@@ -7,16 +7,16 @@ const controllers: Record<string, string> = {
   "Controller support": "Compatibilidad con controles",
   Controllers: "Controles",
   "Controllers / gamepad": "Controles / gamepad",
-  "Controllers Harbor can see right now. Connect one over USB or Bluetooth and it shows up here.":
-    "Controles que Harbor puede detectar ahora. Conecta uno por USB o Bluetooth y aparecerá aquí.",
+  "Controllers Loaf can see right now. Connect one over USB or Bluetooth and it shows up here.":
+    "Controles que Loaf puede detectar ahora. Conecta uno por USB o Bluetooth y aparecerá aquí.",
   "D-pad": "Cruceta",
   Deadzone: "Zona muerta",
   "Enable controller": "Activar control",
   "Exit player": "Salir del reproductor",
   "Fine-tune how far you push the stick before it registers and how quickly held directions repeat.":
     "Ajusta cuánto debes mover la palanca para que responda y la velocidad con que se repiten las direcciones al mantenerlas presionadas.",
-  "How far you push the stick before Harbor reacts. Raise it if the focus drifts on its own.":
-    "Cuánto debes mover la palanca antes de que Harbor responda. Auméntalo si el foco se desplaza solo.",
+  "How far you push the stick before Loaf reacts. Raise it if the focus drifts on its own.":
+    "Cuánto debes mover la palanca antes de que Loaf responda. Auméntalo si el foco se desplaza solo.",
   "How fast a held direction keeps moving the focus.":
     "La rapidez con que el foco sigue avanzando al mantener una dirección.",
   "How long you hold a direction before it starts repeating.":
@@ -34,13 +34,13 @@ const controllers: Record<string, string> = {
   "Stats overlay": "Superposición de estadísticas",
   "Stick and timing": "Palanca y sincronización",
   Subtitles: "Subtítulos",
-  "Use a game controller to browse Harbor and control playback. Tune the sticks and see the button map.":
-    "Usa un control de videojuegos para navegar por Harbor y controlar la reproducción. Ajusta las palancas y consulta la asignación de botones.",
-  "Use a game controller to browse Harbor and control playback. Works with Xbox, PlayStation, and most USB or Bluetooth gamepads.":
-    "Usa un control de videojuegos para navegar por Harbor y controlar la reproducción. Funciona con Xbox, PlayStation y la mayoría de los controles USB o Bluetooth.",
+  "Use a game controller to browse Loaf and control playback. Tune the sticks and see the button map.":
+    "Usa un control de videojuegos para navegar por Loaf y controlar la reproducción. Ajusta las palancas y consulta la asignación de botones.",
+  "Use a game controller to browse Loaf and control playback. Works with Xbox, PlayStation, and most USB or Bluetooth gamepads.":
+    "Usa un control de videojuegos para navegar por Loaf y controlar la reproducción. Funciona con Xbox, PlayStation y la mayoría de los controles USB o Bluetooth.",
   "Volume up or down": "Subir o bajar el volumen",
-  "When on, a connected controller moves focus around Harbor and drives the player. Turn it off to ignore all controllers.":
-    "Si se activa, un control conectado desplaza el foco por Harbor y controla el reproductor. Desactívala para ignorar todos los controles.",
+  "When on, a connected controller moves focus around Loaf and drives the player. Turn it off to ignore all controllers.":
+    "Si se activa, un control conectado desplaza el foco por Loaf y controla el reproductor. Desactívala para ignorar todos los controles.",
 };
 
 export default controllers;

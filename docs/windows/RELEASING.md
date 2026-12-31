@@ -1,4 +1,4 @@
-# Releasing Harbor for Windows
+# Releasing Loaf for Windows
 
 The installer is built on GitHub's Windows machine, signed for updating on the owner's Mac, and
 published by hand. The Mac's and the TV's releases are not involved.
@@ -57,8 +57,8 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
 1. Raise the version as for the Mac (`package.json`, `src-tauri/tauri.conf.json`,
    `src-tauri/Cargo.toml` and `Cargo.lock`), commit, and push the Windows branch.
 2. Run the workflow `windows-build` by hand with **full optimisation**. Every job has to pass; the
-   installer job also tries it beside another Harbor, and the update job goes from one version to
-   the next. GitHub's page has no button for it while the file is not on the default branch, so:
+   installer job also tries it beside the original Harbor and over
+   the last version called Harbor, and the update job goes from one version to the next. GitHub's page has no button for it while the file is not on the default branch, so:
 
    ```sh
    gh workflow run windows-build.yml --repo Xhadou/Harbor --ref windows-app -f full-optimisation=true
@@ -101,12 +101,12 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
    F=src-tauri/target/windows-release
    # The first time only, before the release:
    gh release create win-feed --repo Xhadou/Harbor --latest=false \
-     --title "Windows update feed" --notes "Read by Harbor for Windows. Nothing to download here."
+     --title "Windows update feed" --notes "Read by Loaf for Windows. Nothing to download here."
    # Every time:
    gh release create "win-v$V" "$F/harbor-v$V-windows-x64.exe" "$F/harbor-v$V-windows-x64.exe.sig" \
      "/tmp/harbor-v$V-windows-source.tar" \
      --repo Xhadou/Harbor --target <commit> --latest=false \
-     --title "Harbor for Windows $V" --notes-file <notes.md>
+     --title "Loaf for Windows $V" --notes-file <notes.md>
    gh release upload win-feed "$F/latest.json" --clobber --repo Xhadou/Harbor
    cp "$F/latest.json" ~/Downloads/harbor-windows-feed-$V.json   # to take the next one back
    ```
@@ -149,24 +149,27 @@ the list, or has another name, add a line for the old one to `NSIS_HOOK_POSTINST
 `update-windows-pins.mjs` leaves yt-dlp alone: its version, checksum and sources are changed by
 hand in both files.
 
-## Beside another Harbor
+## Beside the original Harbor
 
-Another app called Harbor may be installed. Tauri's installer names things after `productName` and
-`mainBinaryName`, so ours are "Harbor for Windows" and `harbor-windows.exe`:
+The app was called "Harbor for Windows" up to 1.3.2, and the original Harbor may be installed too.
+Tauri's installer names things after `productName` and `mainBinaryName`. Ours is a copy of its
+template (`src-tauri/installer/installer.nsi`) that keeps the old name in the registry, because
+an update looks there for the installation it belongs to. After a newer `@tauri-apps/cli`, take
+that version's template and make the same change; `tests/windows-config.test.mjs` asks for it.
 
-|                            | The other one     | Ours                                       |
-| -------------------------- | ----------------- | ------------------------------------------ |
-| Folder in `%LOCALAPPDATA%` | `Harbor`          | `Harbor for Windows`                       |
-| Uninstall entry            | `Harbor`          | `Harbor for Windows`                       |
-| Data                       | `app.harbor`      | `app.harbor.windows`                       |
-| Start menu                 | `Harbor`          | `Harbor`, in a folder "Harbor for Windows" |
-| Desktop                    | `Harbor`          | `Harbor for Windows`                       |
-| Temporary files            | `%TEMP%\harbor-…` | `%TEMP%\Harbor for Windows\`               |
+|                            | The original      | Ours                                              |
+| -------------------------- | ----------------- | ------------------------------------------------- |
+| Folder in `%LOCALAPPDATA%` | `Harbor`          | `Loaf`, or `Harbor for Windows` since before Loaf |
+| Program                    | `harbor.exe`      | `harbor-windows.exe`                              |
+| Uninstall entry            | `Harbor`          | `Loaf`, under the key `Harbor for Windows`        |
+| Data                       | `app.harbor`      | `app.harbor.windows`                              |
+| Start menu, desktop        | `Harbor`          | `Loaf`                                            |
+| Temporary files            | `%TEMP%\harbor-…` | `%TEMP%\Harbor for Windows\`                      |
 
 Links: `harbor-mac://` is always ours. `harbor://` is taken at a start only while no other app has it,
 or when switched on in Settings, and `stremio://` only when switched on. Switching off or
 uninstalling gives them back.
-Videos list Harbor under "Open with" and it never becomes the default by itself.
+Videos list Loaf under "Open with" and it never becomes the default by itself.
 
-One thing can't be helped from here: installing, updating or removing the other Harbor ends every
+One thing can't be helped from here: installing, updating or removing the original Harbor ends every
 running `mpv.exe`, `ffmpeg.exe`, `ffprobe.exe` and `yt-dlp.exe`, also those ours started.

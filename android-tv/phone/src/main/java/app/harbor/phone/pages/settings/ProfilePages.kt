@@ -68,7 +68,7 @@ import kotlinx.serialization.json.contentOrNull
 private val AppModel.isMain: Boolean get() = active?.isPrimary != false
 private val AppModel.primary: TvProfile? get() = profiles.firstOrNull { it.isPrimary }
 
-/** Everyone on this Harbor. */
+/** Everyone on this Loaf. */
 @Composable
 fun ProfilesPage(parts: PhoneParts, way: AccountWay) {
     val app = parts.app
@@ -98,7 +98,7 @@ fun ProfilesPage(parts: PhoneParts, way: AccountWay) {
                 about = tr("By default, secondary profiles can only customize their own profile and preferences. You can grant secondary profiles permission to perform administrative actions below."),
             ) {
                 grant("canAddProfiles", tr("Allow adding new profiles"))
-                grant("canViewHarborAccount", tr("Allow managing Harbor account"))
+                grant("canViewHarborAccount", tr("Allow managing Loaf account"))
                 grant("canViewProviderAccount", tr("Allow managing Stremio account"))
             }
         }
@@ -155,7 +155,7 @@ fun ProfilePage(parts: PhoneParts, id: String, way: AccountWay) {
                 WorkLine(words()) { app.wear(id, t, true, parts.telling.calls) }
             }
         }
-        if (!p.isPrimary && !p.kid) Lines(foot = if (p.settingsLinked) tr("One set of preferences everyone on this Harbor uses.") else tr("This profile keeps its own preferences, separate from everyone else.")) {
+        if (!p.isPrimary && !p.kid) Lines(foot = if (p.settingsLinked) tr("One set of preferences everyone on this Loaf uses.") else tr("This profile keeps its own preferences, separate from everyone else.")) {
             PickLine(tr("Settings for this profile"), listOf(true to tr("Shared"), false to tr("Independent")), p.settingsLinked) { on -> act { it.settingsLinked == on || linkSettings(it, on) } }
         }
         // What the primary decides

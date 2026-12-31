@@ -6,7 +6,7 @@ import app.harbor.core.streams.Resolution
 import app.harbor.core.streams.ScoredStream
 import kotlin.math.max
 
-// Harbor's pick from a list of sources and why (play-picker/modern/modern-rules.ts), and what was left out.
+// Loaf's pick from a list of sources and why (play-picker/modern/modern-rules.ts), and what was left out.
 
 sealed interface PickReason {
     data object PlayedLast : PickReason

@@ -1,16 +1,16 @@
 const newStrings: Record<string, string> = {
   "Choose what happens when you press Play on a title. Pick a source gives you full control over quality and source.":
     "Scegli cosa succede quando premi Riproduci su un titolo. Scegli una fonte ti dà pieno controllo su qualità e fonte.",
-  "Harbor checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
-    "Harbor controlla le sue release su GitHub per trovare nuove versioni. Non scarica nulla finché non lo decidi tu, e un aggiornamento ignorato non ti disturba più.",
+  "Loaf checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
+    "Loaf controlla le sue release su GitHub per trovare nuove versioni. Non scarica nulla finché non lo decidi tu, e un aggiornamento ignorato non ti disturba più.",
   "Checking GitHub for a newer build.": "Controllo di GitHub per una build più recente.",
   "Episode information is unavailable": "Le informazioni sull’episodio non sono disponibili",
   "Use TMDB for Top Match in search": "Usa TMDB per la Migliore corrispondenza nella ricerca",
   "Use your saved TMDB key for Top Match, even in addon-only mode. If unavailable or turned off, use your highest-priority metadata addon's search results.":
     "Usa la tua chiave TMDB salvata per la Migliore corrispondenza, anche in modalità solo add-on. Se non è disponibile o è disattivata, usa i risultati di ricerca dell’add-on di metadati con la priorità più alta.",
   "Disable built-in metadata": "Disattiva i metadati integrati",
-  "Use installed addons and providers you configured. Disable Harbor's keyless built-in metadata and fallbacks. Restart Harbor after changing this option.":
-    "Usa gli add-on installati e i fornitori che hai configurato. Disattiva i metadati integrati senza chiave di Harbor e i relativi fallback. Riavvia Harbor dopo aver cambiato questa opzione.",
+  "Use installed addons and providers you configured. Disable Loaf's keyless built-in metadata and fallbacks. Restart Loaf after changing this option.":
+    "Usa gli add-on installati e i fornitori che hai configurato. Disattiva i metadati integrati senza chiave di Loaf e i relativi fallback. Riavvia Loaf dopo aver cambiato questa opzione.",
   "Metadata source priority": "Priorità delle fonti di metadati",
   "Choose which addons and configured providers supply each section. The first source with a value wins.":
     "Scegli quali add-on e fornitori configurati forniscono ogni sezione. Vince la prima fonte che ha un valore.",
@@ -40,8 +40,8 @@ const newStrings: Record<string, string> = {
   "No unwatched titles available": "Nessun titolo da guardare disponibile",
   "No titles available": "Nessun titolo disponibile",
   "Season explorer": "Esplora stagioni",
-  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Harbor's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
-    "Mostra un ripiano di stagioni con poster, nomi e sinossi sopra l’elenco degli episodi. Gli anime usano il servizio TVDB di Harbor senza chiave. Le serie normali usano la tua chiave TVDB se impostata, altrimenti i metadati TMDB. Disattiva per nascondere il ripiano e interrompere le sue richieste di metadati.",
+  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Loaf's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
+    "Mostra un ripiano di stagioni con poster, nomi e sinossi sopra l’elenco degli episodi. Gli anime usano il servizio TVDB di Loaf senza chiave. Le serie normali usano la tua chiave TVDB se impostata, altrimenti i metadati TMDB. Disattiva per nascondere il ripiano e interrompere le sue richieste di metadati.",
   "Previous seasons": "Stagioni precedenti",
   "More seasons": "Altre stagioni",
   "No season synopsis available.": "Nessuna sinossi della stagione disponibile.",
@@ -85,7 +85,7 @@ const newStrings: Record<string, string> = {
   "Could not sync your display name. Check your connection and try again.":
     "Impossibile sincronizzare il tuo nome visualizzato. Controlla la connessione e riprova.",
   "Syncing display name…": "Sincronizzazione del nome visualizzato…",
-  "Display name saved to your Harbor account.": "Nome visualizzato salvato nel tuo account Harbor.",
+  "Display name saved to your Loaf account.": "Nome visualizzato salvato nel tuo account Loaf.",
   "Show ignore title button": "Mostra il pulsante per ignorare il titolo",
   "Display a button on the content advisory card to permanently ignore the title.":
     "Mostra un pulsante nella scheda degli avvisi sui contenuti per ignorare il titolo in modo permanente.",
@@ -112,31 +112,31 @@ const newStrings: Record<string, string> = {
   "Everything from {name}": "Tutto da {name}",
   "Filter, sort and search the full catalogue": "Filtra, ordina e cerca nell’intero catalogo",
   Launch: "Avvia",
-  "Start Harbor in the couch-friendly Big Picture layout whenever the app opens.":
-    "Avvia Harbor nel layout Big Picture, pensato per il divano, ogni volta che si apre l’app.",
+  "Start Loaf in the couch-friendly Big Picture layout whenever the app opens.":
+    "Avvia Loaf nel layout Big Picture, pensato per il divano, ogni volta che si apre l’app.",
   "Animate backdrop art on Big Picture screens.":
     "Anima le immagini di sfondo nelle schermate Big Picture.",
   "Press Esc to stop.": "Premi Esc per fermare.",
-  "Harbor and the installer": "Harbor e il programma di installazione",
-  "The Big Picture opener and the boat that builds itself while Harbor installs.":
-    "L’apertura di Big Picture e la barca che si costruisce da sola mentre Harbor si installa.",
+  "Loaf and the installer": "Loaf e il programma di installazione",
+  "The Big Picture opener and the boat that builds itself while Loaf installs.":
+    "L’apertura di Big Picture e la barca che si costruisce da sola mentre Loaf si installa.",
   "The General": "Il Generale",
   "Anime upscalers": "Upscaler per anime",
   "Desktop notifications": "Notifiche desktop",
   "Get a system notification on this device when something you follow drops.":
     "Ricevi una notifica di sistema su questo dispositivo quando qualcosa che segui sta per uscire.",
-  "Notifications are blocked for Harbor. Enable them in your system settings, then turn this back on.":
-    "Le notifiche sono bloccate per Harbor. Attivale nelle impostazioni di sistema, poi riattiva questa opzione.",
+  "Notifications are blocked for Loaf. Enable them in your system settings, then turn this back on.":
+    "Le notifiche sono bloccate per Loaf. Attivale nelle impostazioni di sistema, poi riattiva questa opzione.",
   "Add a Discord or Telegram destination, or turn on Desktop notifications, first. Rules need somewhere to send their alerts.":
     "Aggiungi prima una destinazione Discord o Telegram, oppure attiva le notifiche desktop. Le regole hanno bisogno di un posto dove inviare i loro avvisi.",
   "Show a system notification on this device.":
     "Mostra una notifica di sistema su questo dispositivo.",
   "Turn on Desktop notifications on the Destinations tab first.":
     "Attiva prima le notifiche desktop nella scheda Destinazioni.",
-  "Harbor test message ({service}). If you can read this, it's wired up.":
-    "Messaggio di prova di Harbor ({service}). Se leggi questo, tutto funziona.",
-  "Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
-    "Collega Discord o Telegram, oppure attiva le notifiche desktop, e Harbor ti avvisa quando qualcosa che segui sta per uscire. Premi Invia prova per inviarti prima un esempio.",
+  "Loaf test message ({service}). If you can read this, it's wired up.":
+    "Messaggio di prova di Loaf ({service}). Se leggi questo, tutto funziona.",
+  "Connect Discord or Telegram, or turn on desktop notifications, and Loaf alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
+    "Collega Discord o Telegram, oppure attiva le notifiche desktop, e Loaf ti avvisa quando qualcosa che segui sta per uscire. Premi Invia prova per inviarti prima un esempio.",
   "Show cursor": "Mostra cursore",
   "When off, the right stick no longer shows a cursor on screen. Focus navigation still works.":
     "Quando è disattivato, la levetta destra non mostra più un cursore sullo schermo. La navigazione con il focus continua a funzionare.",
@@ -165,10 +165,10 @@ const newStrings: Record<string, string> = {
   "A list by {owner}.": "Una lista di {owner}.",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "Un file pacchetto elenca le tue immagini con nomi e set. Indica gli elementi come file accanto al JSON, come link http, oppure incorporali come data URI. Passa sopra un set importato e premi Esporta per scriverne uno.",
-  "A pack swaps Harbor's built-in badge art, or adds whole new badges of its own.":
-    "Un pacchetto sostituisce la grafica dei badge integrati di Harbor, oppure aggiunge badge completamente nuovi.",
-  "A regular expression Harbor tests against each stream title. Every stream that matches gets this badge.":
-    "Un’espressione regolare che Harbor verifica su ogni titolo di stream. Ogni stream che corrisponde riceve questo badge.",
+  "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
+    "Un pacchetto sostituisce la grafica dei badge integrati di Loaf, oppure aggiunge badge completamente nuovi.",
+  "A regular expression Loaf tests against each stream title. Every stream that matches gets this badge.":
+    "Un’espressione regolare che Loaf verifica su ogni titolo di stream. Ogni stream che corrisponde riceve questo badge.",
   "A short hand-picked list, plus a box for pasting any badges.json link you were sent.":
     "Una breve lista scelta a mano, più un campo per incollare qualsiasi link badges.json che ti hanno inviato.",
   "A stream row in the play picker": "Una riga di stream nel selettore di riproduzione",
@@ -195,13 +195,13 @@ const newStrings: Record<string, string> = {
   "Any badges.json address works: a raw gist, Pastebin, or a file in a repo. Broken JSON gets repaired automatically.":
     "Funziona qualsiasi indirizzo badges.json: un gist grezzo, Pastebin o un file in un repository. Il JSON non valido viene riparato automaticamente.",
   "Attach a stream": "Allega uno stream",
-  "Auto uses mpv when Harbor can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
-    "Auto usa mpv quando Harbor può raggiungerlo e passa al lettore integrato. Scegline uno tu se la riproduzione dà problemi.",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to Harbor's default.":
-    "Pacchetti di grafica dei badge installati dallo store della community. Rimuovine uno per ripristinare i suoi badge a quelli predefiniti di Harbor.",
+  "Auto uses mpv when Loaf can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
+    "Auto usa mpv quando Loaf può raggiungerlo e passa al lettore integrato. Scegline uno tu se la riproduzione dà problemi.",
+  "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
+    "Pacchetti di grafica dei badge installati dallo store della community. Rimuovine uno per ripristinare i suoi badge a quelli predefiniti di Loaf.",
   "Badges you have changed": "Badge che hai modificato",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge.":
-    "Porta la tua watchlist, il diario, i film che ti piacciono e le liste di Letterboxd in Harbor tramite il bridge Stremboxd.",
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
+    "Porta la tua watchlist, il diario, i film che ti piacciono e le liste di Letterboxd in Loaf tramite il bridge Stremboxd.",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "Crea un pacchetto con uno di questi strumenti, esporta il JSON, ospitalo come gist, poi incolla qui sotto il link raw.",
   "Built on": "Basato su",
@@ -215,8 +215,8 @@ const newStrings: Record<string, string> = {
   "Came on": "Entrato",
   "Caps how many score chips a poster shows. Extras drop off the end of the chip. You have {n} turned on.":
     "Limita quanti chip di punteggio mostra un poster. Quelli in più vengono tagliati in fondo. Ne hai {n} attivi.",
-  "Caps what Harbor asks {name} to send. Original streams the file exactly as it is stored.":
-    "Limita ciò che Harbor chiede a {name} di inviare. Originale trasmette il file esattamente com’è archiviato.",
+  "Caps what Loaf asks {name} to send. Original streams the file exactly as it is stored.":
+    "Limita ciò che Loaf chiede a {name} di inviare. Originale trasmette il file esattamente com’è archiviato.",
   "Change the ratio while watching": "Cambia il rapporto d’aspetto durante la visione",
   "Change the shortcut for {name}": "Cambia la scorciatoia per {name}",
   "Charity Navigator": "Charity Navigator",
@@ -226,8 +226,8 @@ const newStrings: Record<string, string> = {
   "Choose a file": "Scegli un file",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
     "Scegli se Riproduci ti chiede cosa fare, preferisce questo dispositivo, preferisce le fonti online o passa direttamente a uno dei tuoi server domestici.",
-  "Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
-    "Scegli quali servizi alimentano la riga Continua a guardare. Attivane quanti vuoi e Harbor li unisce, mantenendo il progresso più recente per ogni titolo. Ciò che guardi viene comunque registrato su ogni servizio collegato, indipendentemente da quello che scegli qui.",
+  "Choose which services feed your Continue Watching row. Turn on as many as you like and Loaf merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
+    "Scegli quali servizi alimentano la riga Continua a guardare. Attivane quanti vuoi e Loaf li unisce, mantenendo il progresso più recente per ogni titolo. Ciò che guardi viene comunque registrato su ogni servizio collegato, indipendentemente da quello che scegli qui.",
   "Clear home team": "Rimuovi squadra di casa",
   "Clearing these is always safe. Nothing you downloaded on purpose is removed.":
     "Eliminarli è sempre sicuro. Nulla di ciò che hai scaricato volontariamente viene rimosso.",
@@ -244,8 +244,8 @@ const newStrings: Record<string, string> = {
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
     "Copia negli appunti la grafica dei badge e le regole come JSON, pronti da incollare in un gist e condividere.",
   "Copy JSON": "Copia JSON",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor.":
-    "Copia la tua watchlist di Harbor su Trakt, oppure importa la tua watchlist di Trakt in Harbor.",
+  "Copy your Loaf watchlist over to Trakt, or pull your Trakt watchlist into Loaf.":
+    "Copia la tua watchlist di Loaf su Trakt, oppure importa la tua watchlist di Trakt in Loaf.",
   "Could not reach that page.": "Impossibile raggiungere quella pagina.",
   "Curated packs and link import": "Pacchetti selezionati e importazione da link",
   "Decide whether the genres below apply to movies or to series.":
@@ -269,8 +269,8 @@ const newStrings: Record<string, string> = {
   Estimated: "Stimato",
   "Every change on this page shows up here first. The art you pick below rides on rows exactly like this one.":
     "Ogni modifica in questa pagina compare prima qui. La grafica che scegli sotto appare su righe esattamente come questa.",
-  "Every format badge Harbor can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
-    "Ogni badge di formato che Harbor può mostrare sugli stream. Scegline uno per cambiarne la grafica, nasconderlo o ripristinarlo. Le modifiche valgono ovunque compaiano i badge.",
+  "Every format badge Loaf can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
+    "Ogni badge di formato che Loaf può mostrare sugli stream. Scegline uno per cambiarne la grafica, nasconderlo o ripristinarlo. Le modifiche valgono ovunque compaiano i badge.",
   "Every saved frame goes. Press again to confirm, or wait to cancel.":
     "Ogni fotogramma salvato verrà eliminato. Premi di nuovo per confermare, oppure attendi per annullare.",
   "Everything cached is removed. Anything you reopen downloads again from scratch.":
@@ -296,10 +296,10 @@ const newStrings: Record<string, string> = {
     "Sfoca l’immagine fissa di ogni episodio non ancora visto nell’elenco.",
   "Full mode is active, so diary, friends activity and your ratings all work.":
     "La modalità completa è attiva, quindi diario, attività degli amici e le tue valutazioni funzionano tutti.",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.":
-    "La modalità completa accede con la tua password Letterboxd, così funzionano anche diario, attività degli amici e valutazioni personali. La password va solo a Stremboxd per ottenere un token e Harbor non la memorizza mai.",
-  "Full pack format reference: docs/avatar-packs.md in the Harbor repository.":
-    "Riferimento completo del formato dei pacchetti: docs/avatar-packs.md nel repository di Harbor.",
+  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
+    "La modalità completa accede con la tua password Letterboxd, così funzionano anche diario, attività degli amici e valutazioni personali. La password va solo a Stremboxd per ottenere un token e Loaf non la memorizza mai.",
+  "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
+    "Riferimento completo del formato dei pacchetti: docs/avatar-packs.md nel repository di Loaf.",
   GB: "GB",
   GD: "DR",
   GP: "PG",
@@ -308,33 +308,33 @@ const newStrings: Record<string, string> = {
   Graphics: "Grafica",
   "Groups Refresh beside Back at the start of the picker header. Off keeps it at the far end, across from Back.":
     "Raggruppa Aggiorna accanto a Indietro all’inizio dell’intestazione del selettore. Se disattivato, resta all’estremità opposta, di fronte a Indietro.",
-  "Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
-    "Harbor non ospita né indicizza alcun contenuto multimediale. Le fonti e gli add-on a tua disposizione sono quelli che scegli di configurare e il loro uso è soggetto alle leggi della tua giurisdizione e ai termini dei servizi interessati.",
-  "Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
-    "Harbor è un client indipendente. Non è affiliato, approvato né sponsorizzato da Stremio, né da alcuna azienda, autore di add-on o titolare di marchio citato in questa applicazione. Tutti i marchi sono di proprietà dei rispettivi titolari.",
-  "Harbor is free and open source software, released under the MIT License.":
-    "Harbor è un software libero e open source, rilasciato con licenza MIT.",
-  "Harbor library": "Libreria di Harbor",
-  "Harbor opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
-    "Harbor apre 4 richieste parallele a speed.cloudflare.com, scarta i primi 1,2 secondi in modo che lo slow-start di TCP non falsi il risultato, poi misura finché non raggiunge 150 MB o 8 secondi di trasferimento stabile.",
-  "Harbor opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
-    "Harbor apre solo l’indirizzo che incolli qui ed elenca i contenuti multimediali trovati nel sorgente di quella pagina. Non cerca altrove.",
-  "Harbor picks the best stream it can find and starts playing straight away.":
-    "Harbor sceglie il miglior stream che trova e avvia subito la riproduzione.",
-  "Harbor picks the size your connection can keep up with.":
-    "Harbor sceglie la dimensione che la tua connessione riesce a sostenere.",
-  "Harbor puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
-    "Harbor mette per primi stream, tracce audio e sottotitoli in queste lingue. Lascia vuoto per accettare qualsiasi lingua.",
-  "Harbor reads your display and lands between the two.":
-    "Harbor legge il tuo schermo e si colloca a metà strada tra i due.",
-  "Harbor scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
-    "Harbor adatta il messaggio alla durata dell’episodio, quindi un episodio breve non lo chiede così presto. La barra mostra gli ultimi tre minuti.",
-  "Harbor scrobbles your playback to Trakt and keeps your watchlist in sync.":
-    "Harbor registra la tua riproduzione su Trakt e mantiene sincronizzata la tua watchlist.",
-  "Harbor shows the full list of streams every time so you choose one yourself.":
-    "Harbor mostra ogni volta l’elenco completo degli stream, così scegli tu.",
-  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
-    "Harbor prova HTTP, HTTPS, reverse proxy e la porta predefinita del fornitore. Le credenziali sono archiviate separatamente.",
+  "Loaf hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
+    "Loaf non ospita né indicizza alcun contenuto multimediale. Le fonti e gli add-on a tua disposizione sono quelli che scegli di configurare e il loro uso è soggetto alle leggi della tua giurisdizione e ai termini dei servizi interessati.",
+  "Loaf is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
+    "Loaf è un client indipendente. Non è affiliato, approvato né sponsorizzato da Stremio, né da alcuna azienda, autore di add-on o titolare di marchio citato in questa applicazione. Tutti i marchi sono di proprietà dei rispettivi titolari.",
+  "Loaf is free and open source software, released under the MIT License.":
+    "Loaf è un software libero e open source, rilasciato con licenza MIT.",
+  "Loaf library": "Libreria di Loaf",
+  "Loaf opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
+    "Loaf apre 4 richieste parallele a speed.cloudflare.com, scarta i primi 1,2 secondi in modo che lo slow-start di TCP non falsi il risultato, poi misura finché non raggiunge 150 MB o 8 secondi di trasferimento stabile.",
+  "Loaf opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
+    "Loaf apre solo l’indirizzo che incolli qui ed elenca i contenuti multimediali trovati nel sorgente di quella pagina. Non cerca altrove.",
+  "Loaf picks the best stream it can find and starts playing straight away.":
+    "Loaf sceglie il miglior stream che trova e avvia subito la riproduzione.",
+  "Loaf picks the size your connection can keep up with.":
+    "Loaf sceglie la dimensione che la tua connessione riesce a sostenere.",
+  "Loaf puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
+    "Loaf mette per primi stream, tracce audio e sottotitoli in queste lingue. Lascia vuoto per accettare qualsiasi lingua.",
+  "Loaf reads your display and lands between the two.":
+    "Loaf legge il tuo schermo e si colloca a metà strada tra i due.",
+  "Loaf scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
+    "Loaf adatta il messaggio alla durata dell’episodio, quindi un episodio breve non lo chiede così presto. La barra mostra gli ultimi tre minuti.",
+  "Loaf scrobbles your playback to Trakt and keeps your watchlist in sync.":
+    "Loaf registra la tua riproduzione su Trakt e mantiene sincronizzata la tua watchlist.",
+  "Loaf shows the full list of streams every time so you choose one yourself.":
+    "Loaf mostra ogni volta l’elenco completo degli stream, così scegli tu.",
+  "Loaf tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
+    "Loaf prova HTTP, HTTPS, reverse proxy e la porta predefinita del fornitore. Le credenziali sono archiviate separatamente.",
   "Heads-up time": "Anticipo dell’avviso",
   "Hide email address": "Nascondi indirizzo email",
   "Hide the code editors": "Nascondi gli editor di codice",
@@ -342,15 +342,15 @@ const newStrings: Record<string, string> = {
     "Nasconde il nome dell’episodio, che spesso da solo rivela il colpo di scena.",
   "Hides the synopsis text under each unwatched episode.":
     "Nasconde il testo della sinossi sotto ogni episodio non ancora visto.",
-  "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly. This one cannot be changed.":
-    "Tieni premuto Ctrl o Cmd e scorri per ridimensionare l’interfaccia di Harbor in modo fluido. Questa opzione non si può cambiare.",
+  "Hold Ctrl or Cmd and scroll to resize Loaf's interface smoothly. This one cannot be changed.":
+    "Tieni premuto Ctrl o Cmd e scorri per ridimensionare l’interfaccia di Loaf in modo fluido. Questa opzione non si può cambiare.",
   "Home team": "Squadra di casa",
   "How big the handle sits on the timeline while you scrub.":
     "Quanto è grande la maniglia sulla timeline mentre scorri.",
   "How dark the gradient behind the featured title on Home is. 100% is the classic look.":
     "Quanto è scuro il gradiente dietro il titolo in evidenza nella Home. 100% è l’aspetto classico.",
-  "How far ahead of the start time Harbor pings you. It scans your playlist EPG every 30 minutes.":
-    "Con quanto anticipo rispetto all’orario di inizio Harbor ti avvisa. Analizza la EPG della tua playlist ogni 30 minuti.",
+  "How far ahead of the start time Loaf pings you. It scans your playlist EPG every 30 minutes.":
+    "Con quanto anticipo rispetto all’orario di inizio Loaf ti avvisa. Analizza la EPG della tua playlist ogni 30 minuti.",
   "How heavy the stroke around each letter is.": "Quanto è spesso il contorno di ogni lettera.",
   "How large every poster card is drawn across Home and search.":
     "Quanto è grande ogni scheda poster nella Home e nella ricerca.",
@@ -358,10 +358,10 @@ const newStrings: Record<string, string> = {
     "Quanto sono grandi i sottotitoli sul video, a qualsiasi dimensione della finestra.",
   "How long a poster takes to grow and settle as the pointer passes it.":
     "Quanto tempo impiega un poster a ingrandirsi e assestarsi al passaggio del puntatore.",
-  "How many episodes auto-play back to back before Harbor pauses to ask.":
-    "Quanti episodi vengono riprodotti di fila automaticamente prima che Harbor si fermi a chiedere.",
-  "How often Harbor re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
-    "Ogni quanto Harbor rilegge l’indice della libreria da {name}. Manuale aggiorna solo quando premi Sincronizza ora.",
+  "How many episodes auto-play back to back before Loaf pauses to ask.":
+    "Quanti episodi vengono riprodotti di fila automaticamente prima che Loaf si fermi a chiedere.",
+  "How often Loaf re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
+    "Ogni quanto Loaf rilegge l’indice della libreria da {name}. Manuale aggiorna solo quando premi Sincronizza ora.",
   "How rounded the corners of every poster card are.":
     "Quanto sono arrotondati gli angoli di ogni scheda poster.",
   "How solid the panel behind the text looks over the video.":
@@ -393,8 +393,8 @@ const newStrings: Record<string, string> = {
   "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
     "Letterboxd ha richiesto un secondo passaggio. Inserisci il codice di sei cifre, poi collegati di nuovo.",
   "Licence texts": "Testi delle licenze",
-  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.":
-    "Questa app include software GPL, quindi è distribuita sotto GNU GPL, versione 3 o successiva, senza alcuna garanzia. Il codice di Harbor è sotto licenza MIT.",
+  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
+    "Questa app include software GPL, quindi è distribuita sotto GNU GPL, versione 3 o successiva, senza alcuna garanzia. Il codice di Loaf è sotto licenza MIT.",
   "Source code for this version": "Codice sorgente di questa versione",
   "Lift subtitles clear of a letterbox bar or a burned-in logo.":
     "Solleva i sottotitoli oltre una barra letterbox o un logo impresso nel video.",
@@ -451,8 +451,8 @@ const newStrings: Record<string, string> = {
     "Si allarga solo la scheda. Il testo mantiene la stessa dimensione, quindi schede più grandi significano immagini più grandi e meno schede sullo schermo.",
   "Opens Stremio's donation page in your browser.":
     "Apre nel browser la pagina delle donazioni di Stremio.",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Harbor's behalf.":
-    "Apre stremboxd.com, il bridge della community che legge Letterboxd per conto di Harbor.",
+  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
+    "Apre stremboxd.com, il bridge della community che legge Letterboxd per conto di Loaf.",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "Apre tre editor per CSS, JavaScript e una sovrimpressione HTML. Le modifiche si applicano mentre scrivi.",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -463,8 +463,8 @@ const newStrings: Record<string, string> = {
   PTS: "Pt",
   "Page metadata": "Metadati della pagina",
   "Page source": "Sorgente della pagina",
-  "Paste a link to a png, webp, or svg. Harbor will use it for this badge everywhere streams show format chips.":
-    "Incolla un link a un png, webp o svg. Harbor lo userà per questo badge ovunque gli stream mostrino i chip di formato.",
+  "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
+    "Incolla un link a un png, webp o svg. Loaf lo userà per questo badge ovunque gli stream mostrino i chip di formato.",
   "Paste from clipboard": "Incolla dagli appunti",
   "Paste the address of any public Letterboxd list to add it as its own row.":
     "Incolla l’indirizzo di una qualsiasi lista Letterboxd pubblica per aggiungerla come riga a sé.",
@@ -475,8 +475,8 @@ const newStrings: Record<string, string> = {
     "Scegli un file badges.json già salvato su questo computer.",
   "Pick as many as you like. With none picked, every genre counts.":
     "Scegline quanti vuoi. Se non ne scegli nessuno, contano tutti i generi.",
-  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Harbor stops offering you files you cannot actually play.":
-    "Scegli il limite che la tua connessione riesce a sostenere. Gli stream che richiedono di più si classificano più in basso, così Harbor smette di proporti file che non puoi davvero riprodurre.",
+  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Loaf stops offering you files you cannot actually play.":
+    "Scegli il limite che la tua connessione riesce a sostenere. Gli stream che richiedono di più si classificano più in basso, così Loaf smette di proporti file che non puoi davvero riprodurre.",
   "Pick the clubs you follow and their next fixture and last result stay pinned here.":
     "Scegli i club che segui e la loro prossima partita e l’ultimo risultato restano fissati qui.",
   "Pick the countries of origin you follow. With none picked, every country counts.":
@@ -485,8 +485,8 @@ const newStrings: Record<string, string> = {
     "Scegli i servizi che ti interessano. Se non ne scegli nessuno, contano tutti i servizi.",
   "Pick which corner of the poster the bookmark sits in.":
     "Scegli in quale angolo del poster si trova il segnalibro.",
-  "Pick which languages Harbor looks for first, and which ones it falls back to.":
-    "Scegli quali lingue Harbor cerca per prime e quali usa come alternativa.",
+  "Pick which languages Loaf looks for first, and which ones it falls back to.":
+    "Scegli quali lingue Loaf cerca per prime e quali usa come alternativa.",
   "Pick who this rule watches. With nobody picked, everyone you track counts.":
     "Scegli chi controlla questa regola. Se non scegli nessuno, contano tutte le persone che segui.",
   Picked: "Scelto",
@@ -496,16 +496,16 @@ const newStrings: Record<string, string> = {
   "Play starts the best-ranked stream straight away.":
     "Riproduci avvia subito lo stream meglio classificato.",
   "Player config": "Configurazione del lettore",
-  "Point Harbor at a hosted pack link, upload your own images, or import a .zip. Harbor stores the link, so the artwork stays with whoever made it.":
-    "Indirizza Harbor a un link di pacchetto ospitato, carica le tue immagini o importa un .zip. Harbor memorizza il link, quindi la grafica resta a chi l’ha creata.",
+  "Point Loaf at a hosted pack link, upload your own images, or import a .zip. Loaf stores the link, so the artwork stays with whoever made it.":
+    "Indirizza Loaf a un link di pacchetto ospitato, carica le tue immagini o importa un .zip. Loaf memorizza il link, quindi la grafica resta a chi l’ha creata.",
   "Post the alert to the Discord channel set up on the Destinations tab.":
     "Pubblica l’avviso nel canale Discord configurato nella scheda Destinazioni.",
   "Prefer these sources": "Preferisci queste fonti",
   "Previous match": "Partita precedente",
   "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
     "La modalità pubblica legge il tuo account usando solo il nome utente. Ottieni la watchlist, i film che ti sono piaciuti, i più popolari della settimana e la Top 250, senza bisogno di password.",
-  "Pull every title on your Trakt watchlist into Harbor. Anything already saved is left alone.":
-    "Importa in Harbor ogni titolo della tua watchlist di Trakt. Tutto ciò che è già salvato resta invariato.",
+  "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
+    "Importa in Loaf ogni titolo della tua watchlist di Trakt. Tutto ciò che è già salvato resta invariato.",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
     "Porta nella riga ciò che hai guardato in parte su Simkl, contrassegnato dal logo Simkl. Richiede un account Simkl collegato.",
   "Pulls what you have part-watched on Trakt into the row, marked with the Trakt logo. Requires a connected Trakt account.":
@@ -528,8 +528,8 @@ const newStrings: Record<string, string> = {
   "Relay update available": "Aggiornamento del relay disponibile",
   "Remove from your teams": "Rimuovi dalle tue squadre",
   Renderer: "Motore di rendering",
-  "Renders mpv inline so playback lives in Harbor itself. Turn off to open it in a separate window instead.":
-    "Esegue il rendering di mpv all’interno dell’app, così la riproduzione resta in Harbor. Disattiva per aprirlo in una finestra separata.",
+  "Renders mpv inline so playback lives in Loaf itself. Turn off to open it in a separate window instead.":
+    "Esegue il rendering di mpv all’interno dell’app, così la riproduzione resta in Loaf. Disattiva per aprirlo in una finestra separata.",
   "Renders subtitles in a heavier weight. Turn off to use your font's normal weight.":
     "Mostra i sottotitoli con un peso maggiore. Disattiva per usare il peso normale del tuo font.",
   "Reset size": "Reimposta dimensione",
@@ -538,13 +538,13 @@ const newStrings: Record<string, string> = {
     "Fermati con il cursore su un poster per vedere valutazione, trama e azioni rapide senza aprirlo. Disattivato per impostazione predefinita.",
   Role: "Ruolo",
   "Rule is active": "La regola è attiva",
-  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link imports here too.":
-    "I set di regole portano un intero set di badge con i propri criteri di corrispondenza. Le sostituzioni grafiche cambiano solo le immagini dei badge integrati di Harbor. Anche tutto ciò che viene condiviso come link badges.json si importa qui.",
+  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Loaf's built-in badges. Anything shared as a badges.json link imports here too.":
+    "I set di regole portano un intero set di badge con i propri criteri di corrispondenza. Le sostituzioni grafiche cambiano solo le immagini dei badge integrati di Loaf. Anche tutto ciò che viene condiviso come link badges.json si importa qui.",
   "Run your own relay": "Gestisci il tuo relay",
   "Running version {version} of the Watch Together protocol.":
     "Versione {version} del protocollo Guarda insieme in esecuzione.",
-  "Running version {version}. Harbor's public relay updates itself, so there is nothing for you to do.":
-    "Versione {version} in esecuzione. Il relay pubblico di Harbor si aggiorna da solo, quindi non devi fare nulla.",
+  "Running version {version}. Loaf's public relay updates itself, so there is nothing for you to do.":
+    "Versione {version} in esecuzione. Il relay pubblico di Loaf si aggiorna da solo, quindi non devi fare nulla.",
   "Running version {version}. Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "Versione {version} in esecuzione. Ridistribuisci per ottenere le ultime correzioni di Guarda insieme. Il banner nell’app scompare quando la nuova versione è attiva.",
   "Runs a short download test against Cloudflare and shows the result here, so you can pick a cap that matches your real line.":
@@ -557,17 +557,17 @@ const newStrings: Record<string, string> = {
   "Save the rule": "Salva la regola",
   "Search channels": "Cerca canali",
   "Search rules": "Cerca regole",
-  "Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own.":
-    "La ricerca funziona senza chiave. Aggiungerne una permette a Harbor di allineare da solo i sottotitoli all’audio.",
+  "Searching works without a key. Adding one lets Loaf line subtitles up with the audio on its own.":
+    "La ricerca funziona senza chiave. Aggiungerne una permette a Loaf di allineare da solo i sottotitoli all’audio.",
   "See which fixes are already in review before you start on one.":
     "Guarda quali correzioni sono già in revisione prima di iniziare a lavorare su una.",
   "Seek dot": "Punto di ricerca",
-  "Send every title in your Harbor watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
-    "Invia a Trakt ogni titolo della tua watchlist di Harbor. Puoi eseguirlo di nuovo senza rischi, Trakt ignora ciò che ha già.",
+  "Send every title in your Loaf watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
+    "Invia a Trakt ogni titolo della tua watchlist di Loaf. Puoi eseguirlo di nuovo senza rischi, Trakt ignora ciò che ha già.",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "Invia l’avviso tramite il bot Telegram configurato nella scheda Destinazioni.",
-  "Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it.":
-    "Inviato una sola volta a Stremboxd per ottenere un token di accesso. Harbor non lo conserva.",
+  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
+    "Inviato una sola volta a Stremboxd per ottenere un token di accesso. Loaf non lo conserva.",
   "Set as home team": "Imposta come squadra di casa",
   "Shader files": "File shader",
   "Shadow strength": "Intensità dell’ombra",
@@ -656,16 +656,16 @@ const newStrings: Record<string, string> = {
     "I passaggi più scuri si appiattiscono insieme, proprio come si comporta davvero un LCD.",
   "The fill color of the subtitle letters themselves.":
     "Il colore di riempimento delle lettere dei sottotitoli.",
-  "The filled part of the timeline. Default follows your Harbor accent.":
-    "La parte riempita della timeline. Per impostazione predefinita segue il colore d’accento di Harbor.",
-  "The full text of every licence covering software distributed with Harbor. Select any entry to save a copy.":
-    "Il testo completo di ogni licenza relativa al software distribuito con Harbor. Seleziona una voce per salvarne una copia.",
+  "The filled part of the timeline. Default follows your Loaf accent.":
+    "La parte riempita della timeline. Per impostazione predefinita segue il colore d’accento di Loaf.",
+  "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
+    "Il testo completo di ogni licenza relativa al software distribuito con Loaf. Seleziona una voce per salvarne una copia.",
   "The handle in your profile address, letterboxd.com/your-name.":
     "Il nome nel tuo indirizzo del profilo, letterboxd.com/tuo-nome.",
-  "The principal open source components Harbor is built from.":
-    "I principali componenti open source con cui è costruito Harbor.",
-  "The release Harbor watches for. Everything else on this page narrows it down.":
-    "La release che Harbor tiene d’occhio. Tutto il resto in questa pagina la restringe.",
+  "The principal open source components Loaf is built from.":
+    "I principali componenti open source con cui è costruito Loaf.",
+  "The release Loaf watches for. Everything else on this page narrows it down.":
+    "La release che Loaf tiene d’occhio. Tutto il resto in questa pagina la restringe.",
   "The shadow is what keeps the title and buttons readable. Drop it too far and the text starts fighting the artwork.":
     "L’ombra è ciò che mantiene leggibili titolo e pulsanti. Se la abbassi troppo, il testo inizia a scontrarsi con l’immagine.",
   "The sidebar set. Click any one to save the SVG.":
@@ -674,8 +674,8 @@ const newStrings: Record<string, string> = {
     "Il piccolo indicatore a schermo che appare mentre regoli la sincronizzazione dei sottotitoli con Z e X durante la riproduzione. La sincronizzazione automatica si trova nella scheda Sincronizza.",
   "The stroke or halo drawn behind the letters.":
     "Il contorno o l’alone disegnato dietro le lettere.",
-  "The text Harbor prints on the badge, for example REMUX.":
-    "Il testo che Harbor stampa sul badge, ad esempio REMUX.",
+  "The text Loaf prints on the badge, for example REMUX.":
+    "Il testo che Loaf stampa sul badge, ad esempio REMUX.",
   "This font is not available to styled (ASS) subtitles. Re-import it as a TTF or OTF file.":
     "Questo font non è disponibile per i sottotitoli con stile (ASS). Importalo di nuovo come file TTF o OTF.",
   "The typeface subtitles are drawn in. Add your own TTF, OTF or WOFF file if none of these suit.":
@@ -683,14 +683,14 @@ const newStrings: Record<string, string> = {
   "The volume bar stops at 100 percent. No boost is available.":
     "La barra del volume si ferma al 100 percento. Non è disponibile alcun potenziamento.",
   "Then notify": "Poi notifica",
-  "These organisations provide their services to Harbor at no cost.":
-    "Queste organizzazioni forniscono i loro servizi a Harbor senza alcun costo.",
+  "These organisations provide their services to Loaf at no cost.":
+    "Queste organizzazioni forniscono i loro servizi a Loaf senza alcun costo.",
   "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
     "Queste righe sono attive ma nascoste dalla tua home page. Scegli Mostra per ripristinarne una.",
   "This badge is hidden everywhere streams show format chips.":
     "Questo badge è nascosto ovunque gli stream mostrino i chip di formato.",
-  "This badge uses art you picked instead of Harbor's default.":
-    "Questo badge usa la grafica che hai scelto al posto di quella predefinita di Harbor.",
+  "This badge uses art you picked instead of Loaf's default.":
+    "Questo badge usa la grafica che hai scelto al posto di quella predefinita di Loaf.",
   "This cannot be undone. You would need to deploy a new relay.":
     "Questa azione non può essere annullata. Dovresti distribuire un nuovo relay.",
   "This deletes those entries from your library. Playing them again re-adds them.":
@@ -705,12 +705,12 @@ const newStrings: Record<string, string> = {
   "Turn on AniList comments first.": "Attiva prima i commenti di AniList.",
   "Turn this off to keep the rule but stop it sending anything for now.":
     "Disattiva per mantenere la regola ma non inviare nulla per ora.",
-  "Turn this on and Harbor watches just the Live TV channels you starred. Off means every channel in your playlists.":
-    "Attivalo e Harbor controlla solo i canali Live TV che hai contrassegnato con la stella. Disattivato significa ogni canale delle tue playlist.",
+  "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
+    "Attivalo e Loaf controlla solo i canali Live TV che hai contrassegnato con la stella. Disattivato significa ogni canale delle tue playlist.",
   "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
     "Attivandolo aggiungi i tuoi cataloghi Letterboxd alla home page e un pannello Letterboxd a ogni pagina di film.",
-  "Type any release name here to see what Harbor would badge it with.":
-    "Scrivi qui il nome di una release per vedere con quale badge Harbor la contrassegnerebbe.",
+  "Type any release name here to see what Loaf would badge it with.":
+    "Scrivi qui il nome di una release per vedere con quale badge Loaf la contrassegnerebbe.",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
     "Non disponibile finché Continua a guardare resta privato per ogni profilo, perché il progresso di Simkl è condiviso tra tutti i profili di questo account.",
   "Unavailable while Continue Watching is kept private to each profile, because Trakt progress is shared across every profile on this account.":
@@ -728,8 +728,8 @@ const newStrings: Record<string, string> = {
   "Warming up…": "Riscaldamento…",
   "What the sidebar icons do when you land on them.":
     "Cosa fanno le icone della barra laterale quando ci passi sopra.",
-  "What this rule is called in your list. Leave it empty and Harbor names it after the trigger.":
-    "Come si chiama questa regola nel tuo elenco. Lascia vuoto e Harbor la chiama come l’attivatore.",
+  "What this rule is called in your list. Leave it empty and Loaf names it after the trigger.":
+    "Come si chiama questa regola nel tuo elenco. Lascia vuoto e Loaf la chiama come l’attivatore.",
   "Where Play looks first": "Dove Riproduci cerca per prima cosa",
   "Where a subtitle line sits across the width of the video.":
     "Dove si colloca una riga di sottotitoli lungo la larghezza del video.",
@@ -738,8 +738,8 @@ const newStrings: Record<string, string> = {
   "You have not added any favourites yet": "Non hai ancora aggiunto nessun preferito",
   "Your AniList account": "Il tuo account AniList",
   "Your Trakt account": "Il tuo account Trakt",
-  "Your own Harbor account progress. The primary source for almost everyone.":
-    "Il progresso del tuo account Harbor. La fonte principale per quasi tutti.",
+  "Your own Loaf account progress. The primary source for almost everyone.":
+    "Il progresso del tuo account Loaf. La fonte principale per quasi tutti.",
   "Your preferences, layout state, and small lookup caches. Clearing caches shrinks this.":
     "Le tue preferenze, lo stato del layout e piccole cache di ricerca. Svuotare le cache riduce questo valore.",
   at: "alle",
@@ -757,8 +757,8 @@ const newStrings: Record<string, string> = {
     "{count} installati. I loro risultati vengono uniti a tutto il resto.",
   "{ms} ms": "{ms} ms",
   "{m} of {n} on": "{m} di {n} attive",
-  "{n} badges use art you picked instead of Harbor's default.":
-    "{n} badge usano la grafica che hai scelto al posto di quella predefinita di Harbor.",
+  "{n} badges use art you picked instead of Loaf's default.":
+    "{n} badge usano la grafica che hai scelto al posto di quella predefinita di Loaf.",
   "{n} badges, by {name}": "{n} badge, di {name}",
   "{n} films.": "{n} film.",
   "{n} followed": "{n} seguiti",
@@ -770,8 +770,8 @@ const newStrings: Record<string, string> = {
   "{trigger}. Sends to {channels}.": "{trigger}. Invia a {channels}.",
   "Player controls in Big Picture": "Controlli del lettore in Big Picture",
   Desktop: "Desktop",
-  "Downloads the whole torrent into Harbor's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
-    "Scarica in background l’intero torrent nella cache degli stream di Harbor mentre guardi, anche in pausa, così i remux grandi vengono precaricati. Solo P2P: debrid e altri stream HTTPS restano in memoria e non vengono mai scritti su disco. Usa più disco e banda; viene svuotato quando cambi o chiudi.",
+  "Downloads the whole torrent into Loaf's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
+    "Scarica in background l’intero torrent nella cache degli stream di Loaf mentre guardi, anche in pausa, così i remux grandi vengono precaricati. Solo P2P: debrid e altri stream HTTPS restano in memoria e non vengono mai scritti su disco. Usa più disco e banda; viene svuotato quando cambi o chiudi.",
   "Sizes the cache from this computer's memory: about 1/16 of RAM, between 256 MB and 1 GB, split 75% ahead and 25% behind. Recommended for most connections.":
     "Dimensiona la cache in base alla memoria di questo computer: circa 1/16 della RAM, tra 256 MB e 1 GB, divisa 75% in avanti e 25% indietro. Consigliato per la maggior parte delle connessioni.",
   "Maximum memory used for buffered video, ahead and behind.":
@@ -793,8 +793,8 @@ const newStrings: Record<string, string> = {
   "In {h}h {m}m": "Tra {h} h {m} min",
   "In {n} min": "Tra {n} min",
   "My Groups": "I miei gruppi",
-  "Approve Harbor in your browser, then return here. If Harbor does not open automatically, use Open Harbor on the confirmation page or paste the code below.":
-    "Approva Harbor nel browser, poi torna qui. Se Harbor non si apre automaticamente, usa Apri Harbor nella pagina di conferma oppure incolla qui sotto il codice.",
+  "Approve Loaf in your browser, then return here. If Loaf does not open automatically, use Open Loaf on the confirmation page or paste the code below.":
+    "Approva Loaf nel browser, poi torna qui. Se Loaf non si apre automaticamente, usa Apri Loaf nella pagina di conferma oppure incolla qui sotto il codice.",
   Nuvio: "Nuvio",
   "Waiting in browser...": "In attesa nel browser...",
   "Sign in with Nuvio": "Accedi con Nuvio",
@@ -819,8 +819,8 @@ const newStrings: Record<string, string> = {
   "Set up Live TV to watch these events.": "Configura Live TV per guardare questi eventi.",
   "mpv could not start": "mpv non è riuscito ad avviarsi",
   "Playing in your mpv": "In riproduzione nel tuo mpv",
-  "Harbor keeps your progress in sync while it plays. Close mpv to come back here.":
-    "Harbor mantiene sincronizzato il tuo progresso durante la riproduzione. Chiudi mpv per tornare qui.",
+  "Loaf keeps your progress in sync while it plays. Close mpv to come back here.":
+    "Loaf mantiene sincronizzato il tuo progresso durante la riproduzione. Chiudi mpv per tornare qui.",
   "Bringing your Nuvio library?": "Porti la tua libreria Nuvio?",
   "Connect Nuvio to sync your profiles, watchlist, and addons.":
     "Collega Nuvio per sincronizzare profili, watchlist e add-on.",
@@ -909,8 +909,8 @@ const newStrings: Record<string, string> = {
   "Group name": "Nome del gruppo",
   "Group artwork": "Grafica del gruppo",
   "Group artwork preview": "Anteprima della grafica del gruppo",
-  "Leave the image empty to use the Harbor logo.":
-    "Lascia vuota l’immagine per usare il logo di Harbor.",
+  "Leave the image empty to use the Loaf logo.":
+    "Lascia vuota l’immagine per usare il logo di Loaf.",
   "Could not load this list.": "Impossibile caricare questa lista.",
   "Back to group": "Torna al gruppo",
   "This list is empty.": "Questa lista è vuota.",
@@ -972,7 +972,7 @@ const newStrings: Record<string, string> = {
     "Usa il backend cloud di Stremio. La tua libreria, gli add-on di streaming installati e la cronologia di visione ufficiale restano sincronizzati con il tuo account Stremio.",
   "Single cloud account": "Account cloud unico",
   "Stremio Addon Protocol": "Protocollo add-on di Stremio",
-  "Harbor local profiles": "Profili locali di Harbor",
+  "Loaf local profiles": "Profili locali di Loaf",
   "Connect Stremio": "Collega Stremio",
   "Select Stremio": "Seleziona Stremio",
   "Use Nuvio's cloud backend. Sync up to 6 cloud profiles, server-side PIN locks, per-profile continue watching, and inherited primary addons.":
@@ -997,8 +997,8 @@ const newStrings: Record<string, string> = {
   "Stops syncing with your Nuvio account on this device.":
     "Interrompe la sincronizzazione con il tuo account Nuvio su questo dispositivo.",
   "Sync with Nuvio Profile": "Sincronizza con il profilo Nuvio",
-  "Link this Harbor profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
-    "Collega questo profilo Harbor ({name}) a uno specifico slot di profilo cloud Nuvio. I progressi di visione e Continua a guardare resteranno isolati a questo profilo.",
+  "Link this Loaf profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
+    "Collega questo profilo Loaf ({name}) a uno specifico slot di profilo cloud Nuvio. I progressi di visione e Continua a guardare resteranno isolati a questo profilo.",
   "Nuvio supports up to 6 cloud profiles with isolated continue watching, synced addons, and PIN locks.":
     "Nuvio supporta fino a 6 profili cloud con Continua a guardare isolato, add-on sincronizzati e blocchi PIN.",
   "Connect Nuvio account": "Collega l’account Nuvio",
@@ -1030,14 +1030,14 @@ const newStrings: Record<string, string> = {
   'This file is in OneDrive. If "Files On-Demand" is on, the file is a cloud placeholder until it\'s downloaded. Control-click it in Finder and pick':
     "Questo file è in OneDrive. Se “File su richiesta” è attivo, il file è un segnaposto nel cloud finché non viene scaricato. Fai clic con il tasto Ctrl su di esso nel Finder e scegli",
   "Allow configuring the profile prompt": "Consenti di configurare la richiesta del profilo",
-  "Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.":
-    "Permette ai profili secondari di cambiare quando Harbor chiede chi sta guardando e se il suono del profilo viene riprodotto.",
+  "Allows secondary profiles to change when Loaf asks who is watching and whether the profile sound plays.":
+    "Permette ai profili secondari di cambiare quando Loaf chiede chi sta guardando e se il suono del profilo viene riprodotto.",
   "Allow switching account provider": "Consenti di cambiare il fornitore dell’account",
   "Allows secondary profiles to access the Account Provider tab and switch between Stremio and Nuvio modes.":
     "Permette ai profili secondari di accedere alla scheda Fornitore dell’account e passare tra le modalità Stremio e Nuvio.",
-  "Allow managing Harbor account": "Consenti di gestire l’account Harbor",
-  "Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.":
-    "Permette ai profili secondari di accedere alla scheda dell’account Harbor per vedere lo stato di sincronizzazione e gestire le credenziali cloud.",
+  "Allow managing Loaf account": "Consenti di gestire l’account Loaf",
+  "Allows secondary profiles to access the Loaf account tab to view sync status and manage cloud credentials.":
+    "Permette ai profili secondari di accedere alla scheda dell’account Loaf per vedere lo stato di sincronizzazione e gestire le credenziali cloud.",
   "Allow managing Stremio & Nuvio account": "Consenti di gestire l’account Stremio e Nuvio",
   "Allows secondary profiles to access the Stremio or Nuvio account tab to view credentials, profile mapping, install links, and synced addons.":
     "Permette ai profili secondari di accedere alla scheda dell’account Stremio o Nuvio per vedere credenziali, mappatura dei profili, link di installazione e add-on sincronizzati.",
@@ -1049,8 +1049,8 @@ const newStrings: Record<string, string> = {
   "Accessible for primary profile": "Accessibile al profilo principale",
   "Account provider settings allow switching between Stremio and Nuvio. This action is restricted to the primary profile.":
     "Le impostazioni del fornitore dell’account permettono di passare da Stremio a Nuvio. Questa azione è riservata al profilo principale.",
-  "Harbor master cloud account management is restricted to the primary profile.":
-    "La gestione dell’account cloud principale di Harbor è riservata al profilo principale.",
+  "Loaf master cloud account management is restricted to the primary profile.":
+    "La gestione dell’account cloud principale di Loaf è riservata al profilo principale.",
   "Nuvio account credentials, profile slot mapping, and cloud addons are restricted to the primary profile.":
     "Le credenziali dell’account Nuvio, la mappatura degli slot di profilo e gli add-on cloud sono riservati al profilo principale.",
   "Stremio account credentials, install links, and synced addons are restricted to the primary profile.":
@@ -1059,8 +1059,8 @@ const newStrings: Record<string, string> = {
     "Per accedere alle impostazioni amministrative dell’account, passa al profilo principale oppure fai abilitare i permessi dal profilo principale in Impostazioni > Profili > Privilegi per i profili secondari.",
   "Connect your Nuvio account to sync watch progress, profile slots, and addons.":
     "Collega il tuo account Nuvio per sincronizzare progressi di visione, slot di profilo e add-on.",
-  "Harbor pulls addons configured in your Nuvio profile.":
-    "Harbor recupera gli add-on configurati nel tuo profilo Nuvio.",
+  "Loaf pulls addons configured in your Nuvio profile.":
+    "Loaf recupera gli add-on configurati nel tuo profilo Nuvio.",
   "Smoothed frame rate": "Frequenza fotogrammi fluida",
   "Doubling is the cleanest: a 24fps film becomes an exact 48, so every frame is evenly spaced. Fixed 60 divides 24 unevenly and is the usual cause of shimmering or torn motion.":
     "Il raddoppio è il più pulito: un film a 24 fps diventa esattamente 48, così ogni fotogramma è distanziato in modo uniforme. 60 fissi dividono 24 in modo irregolare e sono la causa abituale di scintillii o movimenti a scatti.",
@@ -1086,8 +1086,8 @@ const newStrings: Record<string, string> = {
   "mpv window": "Finestra mpv",
   "External player": "Lettore esterno",
   "Play in my own mpv": "Riproduci nel mio mpv",
-  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Harbor follows it to save your progress and mark episodes watched.":
-    "Apre i video nel tuo mpv installato con il tuo mpv.conf, gli script e i tasti. Harbor lo segue per salvare i progressi e segnare gli episodi come visti.",
+  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Loaf follows it to save your progress and mark episodes watched.":
+    "Apre i video nel tuo mpv installato con il tuo mpv.conf, gli script e i tasti. Loaf lo segue per salvare i progressi e segnare gli episodi come visti.",
   "mpv location": "Posizione di mpv",
   "The mpv program to open. Leave empty to use mpv from your PATH.":
     "Il programma mpv da aprire. Lascia vuoto per usare mpv dal tuo PATH.",
@@ -1096,24 +1096,24 @@ const newStrings: Record<string, string> = {
     "Opzioni extra della riga di comando passate a mpv. Facoltativo.",
   "Picture in picture": "Picture in picture",
   "Picture in picture style": "Stile del picture in picture",
-  "Resize shrinks the Harbor window itself, so the app goes with it. Detached moves the video into its own floating window and hands Harbor back to you, so you can keep browsing while it plays.":
-    "Ridimensiona rimpicciolisce la finestra di Harbor stessa, quindi l’app la segue. Staccato sposta il video in una finestra flottante tutta sua e ti restituisce Harbor, così puoi continuare a sfogliare mentre riproduce.",
+  "Resize shrinks the Loaf window itself, so the app goes with it. Detached moves the video into its own floating window and hands Loaf back to you, so you can keep browsing while it plays.":
+    "Ridimensiona rimpicciolisce la finestra di Loaf stessa, quindi l’app la segue. Staccato sposta il video in una finestra flottante tutta sua e ti restituisce Loaf, così puoi continuare a sfogliare mentre riproduce.",
   Resize: "Ridimensiona",
   Detached: "Staccato",
-  "Harbor could not start the runtime that Android extensions need. Reinstall Harbor, or install Java 17 or newer, then try again.":
-    "Harbor non è riuscito ad avviare il runtime richiesto dalle estensioni Android. Reinstalla Harbor oppure installa Java 17 o successivo, poi riprova.",
+  "Loaf could not start the runtime that Android extensions need. Reinstall Loaf, or install Java 17 or newer, then try again.":
+    "Loaf non è riuscito ad avviare il runtime richiesto dalle estensioni Android. Reinstalla Loaf oppure installa Java 17 o successivo, poi riprova.",
   "Plugins are disabled for this installation.":
     "I plugin sono disattivati per questa installazione.",
-  "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.":
-    "Questo non sembra un repository di plugin. Harbor legge i propri manifest di plugin, i manifest degli script dei fornitori e i repository di estensioni Android.",
+  "This does not look like a plugin repository. Loaf reads its own plugin manifests, provider-script manifests and Android extension repositories.":
+    "Questo non sembra un repository di plugin. Loaf legge i propri manifest di plugin, i manifest degli script dei fornitori e i repository di estensioni Android.",
   "That is an app link, not a web address. Open the repository in a browser and paste the https link to its JSON file.":
     "Questo è un link dell’app, non un indirizzo web. Apri il repository in un browser e incolla il link https del suo file JSON.",
   "This kind of extension can only be installed in the desktop app.":
     "Questo tipo di estensione può essere installato solo nell’app desktop.",
   "Could not install: {error}": "Impossibile installare: {error}",
   "Stopped after {n} failures.": "Interrotto dopo {n} errori.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "I plugin cercano stream su siti che Harbor non conosce. Tutto ciò che c’è qui è stato installato da te, da repository che hai scelto.",
+  "Plugins look for streams on sites Loaf does not know about. Everything here was installed by you, from repositories you chose.":
+    "I plugin cercano stream su siti che Loaf non conosce. Tutto ciò che c’è qui è stato installato da te, da repository che hai scelto.",
   "Pause or resume every plugin at once, without removing anything. The switch below decides where they are asked.":
     "Metti in pausa o riprendi tutti i plugin in una volta, senza rimuovere nulla. L’interruttore qui sotto decide dove vengono interpellati.",
   "Use plugins outside the Plugins page": "Usa i plugin fuori dalla pagina Plugin",
@@ -1122,17 +1122,17 @@ const newStrings: Record<string, string> = {
   "Let auto-download and the next-episode prefetch ask plugins too. Off keeps plugins out of background work.":
     "Permetti che anche il download automatico e il precaricamento dell’episodio successivo interpellino i plugin. Disattivato tiene i plugin fuori dalle attività in background.",
   "Show languages on plugin posters": "Mostra le lingue sui poster dei plugin",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "Alcuni plugin chiamano un elenco con tutto ciò che contiene, quindi le lingue sono nel titolo. Harbor le rilegge e contrassegna il poster con un badge. Mostrato solo quando il plugin le fornisce.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Loaf reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "Alcuni plugin chiamano un elenco con tutto ciò che contiene, quindi le lingue sono nel titolo. Loaf le rilegge e contrassegna il poster con un badge. Mostrato solo quando il plugin le fornisce.",
   "Show quality on plugin posters": "Mostra la qualità sui poster dei plugin",
   "Badge the resolutions a plugin's listing names, best first, and count the rest. Shown only when the plugin provides it.":
     "Contrassegna con un badge le risoluzioni citate dall’elenco di un plugin, dalla migliore, e conta le altre. Mostrato solo quando il plugin le fornisce.",
   "Refresh all": "Aggiorna tutto",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Esegue ogni plugin che Harbor ha messo da parte. Quelli che rispondono tornano attivi; gli altri restano in pausa.",
+  "Runs every plugin Loaf stood down. One that answers comes back; the others stay paused.":
+    "Esegue ogni plugin che Loaf ha messo da parte. Quelli che rispondono tornano attivi; gli altri restano in pausa.",
   Android: "Android",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
-    "Incolla il link del manifest di un repository di cui ti fidi. Harbor legge così come sono i propri repository di plugin, i repository di script dei fornitori e i repository di estensioni Android, e non installa nulla finché non lo decidi tu.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
+    "Incolla il link del manifest di un repository di cui ti fidi. Loaf legge così come sono i propri repository di plugin, i repository di script dei fornitori e i repository di estensioni Android, e non installa nulla finché non lo decidi tu.",
   "Reopen playing broadcasts after changing this setting.":
     "Riapri le trasmissioni in corso dopo aver cambiato questa impostazione.",
   "Please enter your PublicMetaDB API key": "Inserisci la tua chiave API PublicMetaDB",
@@ -1151,15 +1151,15 @@ const newStrings: Record<string, string> = {
   "Show key": "Mostra chiave",
   "Connect PublicMetaDB": "Collega PublicMetaDB",
   "Get an API key": "Ottieni una chiave API",
-  "Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.":
-    "Harbor registrerà i progressi di riproduzione e sincronizzerà la cronologia di visione con PublicMetaDB.",
+  "Loaf will scrobble your playback progress and sync watch history with PublicMetaDB.":
+    "Loaf registrerà i progressi di riproduzione e sincronizzerà la cronologia di visione con PublicMetaDB.",
   "Tracking & Scrobble": "Monitoraggio e scrobble",
   "Scrobble playback progress": "Registra i progressi di riproduzione",
   "Automatically save resume points and mark completed items in PublicMetaDB as you watch.":
     "Salva automaticamente i punti di ripresa e segna come completati gli elementi in PublicMetaDB mentre guardi.",
   "Show in Continue Watching": "Mostra in Continua a guardare",
-  "Include PublicMetaDB resume points on Harbor's Home Continue Watching rail.":
-    "Includi i punti di ripresa di PublicMetaDB nella riga Continua a guardare della Home di Harbor.",
+  "Include PublicMetaDB resume points on Loaf's Home Continue Watching rail.":
+    "Includi i punti di ripresa di PublicMetaDB nella riga Continua a guardare della Home di Loaf.",
   "Account & Connection": "Account e connessione",
   "PublicMetaDB username": "Nome utente PublicMetaDB",
   "Profile linked to publicmetadb.com/u/{username}":
@@ -1188,8 +1188,8 @@ const newStrings: Record<string, string> = {
   "Act automatically if nothing is chosen before time runs out.":
     "Agisci automaticamente se non viene scelto nulla prima che il tempo scada.",
   "Countdown length": "Durata del conto alla rovescia",
-  "How long Harbor waits before acting on the countdown.":
-    "Quanto aspetta Harbor prima di agire alla fine del conto alla rovescia.",
+  "How long Loaf waits before acting on the countdown.":
+    "Quanto aspetta Loaf prima di agire alla fine del conto alla rovescia.",
   "{n}s": "{n} s",
   "When the countdown ends": "Quando finisce il conto alla rovescia",
   "Close the player, or start whichever recommendation is focused.":
@@ -1205,8 +1205,8 @@ const newStrings: Record<string, string> = {
   "Episode thumbnails and posters, kept up to 30 days within a 2 GB limit. Rebuilds as you browse.":
     "Miniature degli episodi e poster, conservati fino a 30 giorni entro un limite di 2 GB. Si ricostruisce mentre sfogli.",
   "{size} across {n} files": "{size} in {n} file",
-  "How often Harbor re-reads this library automatically.":
-    "Ogni quanto Harbor rilegge automaticamente questa libreria.",
+  "How often Loaf re-reads this library automatically.":
+    "Ogni quanto Loaf rilegge automaticamente questa libreria.",
   "If you were going to send something, send it to Stremio above, or to one of the charities below. They all do more good with it.":
     "Se vuoi inviare qualcosa, invialo a Stremio qui sopra o a una delle organizzazioni benefiche qui sotto. Fanno tutte più bene con il tuo contributo.",
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
@@ -1220,8 +1220,8 @@ const newStrings: Record<string, string> = {
   "Card title preview": "Anteprima del titolo delle schede",
   "The Lord of the Rings: The Fellowship of the Ring":
     "Il Signore degli Anelli: La Compagnia dell’Anello",
-  "Sign in to Nuvio first so Harbor knows which watchlist to sync.":
-    "Accedi prima a Nuvio così Harbor sa quale watchlist sincronizzare.",
+  "Sign in to Nuvio first so Loaf knows which watchlist to sync.":
+    "Accedi prima a Nuvio così Loaf sa quale watchlist sincronizzare.",
   "Prize pool": "Montepremi",
   "Match list only; bracket structure is not available for this title.":
     "Solo elenco delle partite; la struttura del tabellone non è disponibile per questo titolo.",
@@ -1414,8 +1414,8 @@ const newStrings: Record<string, string> = {
   "to a template to switch between landscape and poster.":
     "a un modello per passare tra orizzontale e poster.",
   "Toggle off and on to retry": "Disattiva e riattiva per riprovare",
-  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Harbor uses an installed model matching your audio track and asks before downloading a missing one.":
-    "Trascrive brevi campioni vocali sul tuo dispositivo per sincronizzare i sottotitoli difficili. Harbor usa un modello installato che corrisponde alla tua traccia audio e chiede prima di scaricarne uno mancante.",
+  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Loaf uses an installed model matching your audio track and asks before downloading a missing one.":
+    "Trascrive brevi campioni vocali sul tuo dispositivo per sincronizzare i sottotitoli difficili. Loaf usa un modello installato che corrisponde alla tua traccia audio e chiede prima di scaricarne uno mancante.",
   "Transferring...": "Trasferimento...",
   "Turn off pre-download notifications": "Disattiva le notifiche di pre-download",
   "Turn on pre-download notifications": "Attiva le notifiche di pre-download",
@@ -1425,10 +1425,10 @@ const newStrings: Record<string, string> = {
   "Use title artwork in the player": "Usa la grafica del titolo nel lettore",
   "Using remembered online source": "Uso della fonte online ricordata",
   "Video type": "Tipo di video",
-  "When the languages differ, Harbor can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
-    "Quando le lingue differiscono, Harbor può usare un sottotitolo della stessa release come riferimento temporale. Con il riconoscimento vocale attivo e il relativo modello installato, Sincronizzazione automatica e Sincronizza dalla riproduzione possono anche confrontare parlato e pause per suggerire uno spostamento da rivedere.",
-  "Whisper is not included in this build. Install a Windows Harbor build with Whisper support.":
-    "Whisper non è incluso in questa build. Installa una build di Harbor per Windows con supporto Whisper.",
+  "When the languages differ, Loaf can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
+    "Quando le lingue differiscono, Loaf può usare un sottotitolo della stessa release come riferimento temporale. Con il riconoscimento vocale attivo e il relativo modello installato, Sincronizzazione automatica e Sincronizza dalla riproduzione possono anche confrontare parlato e pause per suggerire uno spostamento da rivedere.",
+  "Whisper is not included in this build. Install a Windows Loaf build with Whisper support.":
+    "Whisper non è incluso in questa build. Installa una build di Loaf per Windows con supporto Whisper.",
   "Whisper model download progress": "Avanzamento del download del modello Whisper",
   "Whisper Tiny speech model": "Modello vocale Whisper Tiny",
   "You can add up to {count} catalogs. Remove one first.":
@@ -1452,21 +1452,21 @@ const newStrings: Record<string, string> = {
   "Anime4K and shaders": "Anime4K e shader",
   "Unknown quality": "Qualità sconosciuta",
   "Signed in as {name}.": "Accesso effettuato come {name}.",
-  "No streaming source yet. Harbor will ask for one the first time you press Play.":
-    "Ancora nessuna fonte di streaming. Harbor te ne chiederà una la prima volta che premi Riproduci.",
+  "No streaming source yet. Loaf will ask for one the first time you press Play.":
+    "Ancora nessuna fonte di streaming. Loaf te ne chiederà una la prima volta che premi Riproduci.",
   "One streaming source is ready.": "Una fonte di streaming è pronta.",
   "{n} streaming sources are ready.": "{n} fonti di streaming sono pronte.",
   "Subtitle languages, streaming services and the TMDB key are in Settings.":
     "Le lingue dei sottotitoli, i servizi di streaming e la chiave TMDB sono nelle Impostazioni.",
-  "For Harbor's menus and labels. You can change it in Settings.":
-    "Per i menu e le etichette di Harbor. Puoi cambiarla nelle Impostazioni.",
+  "For Loaf's menus and labels. You can change it in Settings.":
+    "Per i menu e le etichette di Loaf. Puoi cambiarla nelle Impostazioni.",
   "Brings your library, Continue Watching and addons with you. You can skip this and sign in later from Settings.":
     "Porta con te libreria, Continua a guardare e add-on. Puoi saltare questo passaggio e accedere più tardi dalle Impostazioni.",
   "{name} was added, but it does not find streams. Add one that does.":
     "{name} è stato aggiunto, ma non trova stream. Aggiungine uno che li trova.",
   "Add a streaming source": "Aggiungi una fonte di streaming",
-  "Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
-    "Harbor elenca film e serie, ma non contiene il video. Una fonte di streaming è un add-on che lo trova.",
+  "Loaf lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
+    "Loaf elenca film e serie, ma non contiene il video. Una fonte di streaming è un add-on che lo trova.",
   "These are ready:": "Questi sono pronti:",
   "You need one to play {title}.": "Te ne serve una per riprodurre {title}.",
   "You need one to play anything.": "Te ne serve una per riprodurre qualsiasi cosa.",
@@ -1488,8 +1488,8 @@ const newStrings: Record<string, string> = {
     "Mostra i nomi dei file delle release nel selettore compatto.",
   "Show complete addon descriptions in the Stremio picker and downloads.":
     "Mostra le descrizioni complete degli add-on nel selettore Stremio e nei download.",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
-    "La classifica di Harbor mette per prime le fonti con il punteggio migliore. L’ordine degli add-on mantiene i risultati di ciascun add-on nell’ordine in cui li ha restituiti, come fa Stremio. La priorità degli stream qui sotto decide quale add-on viene per primo, in entrambe le modalità.",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
+    "La classifica di Loaf mette per prime le fonti con il punteggio migliore. L’ordine degli add-on mantiene i risultati di ciascun add-on nell’ordine in cui li ha restituiti, come fa Stremio. La priorità degli stream qui sotto decide quale add-on viene per primo, in entrambe le modalità.",
   "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.":
     "Mostra i risultati di ciascun add-on nell’ordine in cui li ha restituiti, raggruppati secondo il tuo elenco di add-on, come fa Stremio.",
   "Move focus with the arrow keys and Return.": "Sposta il focus con i tasti freccia e Invio.",
@@ -1520,13 +1520,13 @@ const newStrings: Record<string, string> = {
     "HTML5 riproduce tutto ciò che la web view del sistema supporta. mpv gestisce TrueHD, DTS-HD, AV1, container particolari e HDR. Auto sceglie in base alla fonte.",
   "Video downloads are managed on the Downloads page.":
     "I download dei video si gestiscono nella pagina Download.",
-  "Stop playback when you minimize Harbor to the Dock.":
-    "Interrompi la riproduzione quando riduci Harbor nel Dock.",
+  "Stop playback when you minimize Loaf to the Dock.":
+    "Interrompi la riproduzione quando riduci Loaf nel Dock.",
   "API keys": "Chiavi API",
   "The keys and tokens typed into Settings: TMDB, debrid services, subtitles and the rest.":
     "Le chiavi e i token inseriti nelle Impostazioni: TMDB, servizi debrid, sottotitoli e il resto.",
-  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Harbor account.":
-    "I tuoi accessi salvati a Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm e ai server multimediali, più l’account Harbor.",
+  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Loaf account.":
+    "I tuoi accessi salvati a Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm e ai server multimediali, più l’account Loaf.",
   "Sign-ins and keys are sealed in the file with a passphrase. Restoring them needs the same passphrase; nothing can recover it if it is lost.":
     "Accessi e chiavi sono sigillati nel file con una passphrase. Per ripristinarli serve la stessa passphrase; se la perdi, nulla può recuperarla.",
   Passphrase: "Passphrase",
@@ -1605,8 +1605,8 @@ const newStrings: Record<string, string> = {
   "Connected. {n} catalogs are available.#one": "Connesso. {n} catalogo è disponibile.",
   "{count} installed. Their results are merged in with everything else.#one":
     "{count} installato. I suoi risultati vengono uniti a tutto il resto.",
-  "{n} badges use art you picked instead of Harbor's default.#one":
-    "{n} badge usa la grafica che hai scelto al posto di quella predefinita di Harbor.",
+  "{n} badges use art you picked instead of Loaf's default.#one":
+    "{n} badge usa la grafica che hai scelto al posto di quella predefinita di Loaf.",
   "{n} followed#one": "{n} seguito",
   "{n} found#one": "{n} trovato",
   "{n} images in that pack could not be loaded.#one":

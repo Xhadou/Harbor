@@ -12,7 +12,7 @@ internal object StremioLibrary : CloudLibrary {
 }
 
 /**
- * The saved titles of any profile of the household, for copying them to another: kept by Harbor, or in
+ * The saved titles of any profile of the household, for copying them to another: kept by Loaf, or in
  * the Stremio login it uses. Profiles sharing one have records of whose each title is
  * (profile-library.ts), as [AppModel.setLibrary] writes them for the profile that is on.
  */

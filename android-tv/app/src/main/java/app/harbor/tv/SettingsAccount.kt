@@ -36,7 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Account & profiles: the profile, the household's profiles, the Harbor account, and the Stremio login each profile uses. */
+/** Account & profiles: the profile, the household's profiles, the Loaf account, and the Stremio login each profile uses. */
 @Composable
 internal fun AccountPage(model: AppModel, at: SettingsStep?, nav: SettingsNav) {
     val key = at?.key
@@ -68,8 +68,8 @@ private fun AccountTop(model: AppModel, nav: SettingsNav) {
         PageRow("Profiles", "Everyone on this account", if (n == 1) "1 profile" else "$n profiles", nav, SettingsStep("profiles", "Profiles"))
     }
     if (edits.allows(Capability.HarborAccount)) SettingRow(
-        "Harbor account", "Signed in as ${model.harbor.username.orEmpty()}. Profiles, library and progress, kept in step on every device",
-        twice.label("harbor", "Sign out of Harbor"),
+        "Loaf account", "Signed in as ${model.harbor.username.orEmpty()}. Profiles, library and progress, kept in step on every device",
+        twice.label("harbor", "Sign out of Loaf"),
     ) { twice.press("harbor") { model.signOutHarbor() } }
     // A profile other than the primary uses the primary's addons or its own, as on the Mac.
     val addonsOf = model.stremioSource()
@@ -100,7 +100,7 @@ private fun AccountTop(model: AppModel, nav: SettingsNav) {
     }
     // Last, away from what is pressed every day.
     if (model.harbor.signedIn && !model.harborEnded && edits.allows(Capability.DeleteAccount)) {
-        PageRow("Delete Harbor account", "The account and everything stored with it", null, nav, SettingsStep("harbor-delete", "Delete Harbor account"))
+        PageRow("Delete Loaf account", "The account and everything stored with it", null, nav, SettingsStep("harbor-delete", "Delete Loaf account"))
     }
 }
 
@@ -113,7 +113,7 @@ private fun DeleteAccountPage(model: AppModel, nav: SettingsNav) {
     AskPage(
         model,
         TextAsk(
-            "Delete Harbor account",
+            "Delete Loaf account",
             "This deletes ${model.harbor.username.orEmpty()}, its profiles, its public page and everything synced to it. It can't be undone.",
             listOf(AskField("password", "Password", secret = true)),
             help = "Your profiles leave this TV, and your other devices are signed out. Stremio and your other services keep what they have.",
@@ -300,12 +300,12 @@ private fun PermissionsPage(model: AppModel, nav: SettingsNav) {
     SettingsNote("Every profile changes its own name, picture, PIN and preferences. These let profiles other than $main do more.")
     SettingsHeading("On every device")
     Allow("canAddProfiles", "Add profiles", "From Settings and Who's watching")
-    Allow("canViewHarborAccount", "Harbor account", "See the account, and sign in or out of it")
+    Allow("canViewHarborAccount", "Loaf account", "See the account, and sign in or out of it")
     Allow("canViewProviderAccount", "$main's addons", "And its Stremio login, where it has one")
     Allow("canSignOutRoot", "Sign out of Stremio", "Sign this device out of its Stremio account")
     SettingsHeading("Only on the Mac app")
-    Allow("canManageStartup", "Who's watching", "When Harbor asks who is watching, and its sound")
-    Allow("canViewAccountProvider", "Stremio or Nuvio", "Switch the account Harbor uses")
+    Allow("canManageStartup", "Who's watching", "When Loaf asks who is watching, and its sound")
+    Allow("canViewAccountProvider", "Stremio or Nuvio", "Switch the account Loaf uses")
 }
 
 /** What went wrong with the last change, coming in and going out softly. */

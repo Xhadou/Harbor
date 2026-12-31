@@ -9,7 +9,7 @@ const MAX_RESULTS = 8;
 const MAX_SNIPPET_CHARS = 800;
 // The webview's CORS preflight only allows standard headers, so the app name
 // travels as a query parameter instead of the X-Keenable-Title header.
-const APP_TITLE = "Harbor";
+const APP_TITLE = "Loaf";
 
 type KeenableResult = {
   title?: string;

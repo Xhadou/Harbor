@@ -125,7 +125,7 @@ export function CalendarView({ active = true }: { active?: boolean }) {
     };
   }, [authKey, source]);
 
-  // What is saved in Harbor itself: all there is for a profile without a Stremio login.
+  // What is saved in Loaf itself: all there is for a profile without a Stremio login.
   const [savedHere, setSavedHere] = useState(readLocalEntries);
   useEffect(() => {
     const read = () => setSavedHere(readLocalEntries());

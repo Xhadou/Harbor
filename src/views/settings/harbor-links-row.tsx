@@ -3,7 +3,7 @@ import { useOpensLinks } from "@/lib/windows-links";
 import { SettingGroup } from "./kit";
 import { ToggleRow } from "./shared";
 
-/** Windows only: another Harbor may be installed, and only one app can open these links. */
+/** Windows only: the original Harbor may be installed, and only one app can open these links. */
 export function HarborLinksRow() {
   const t = useT();
   const [on, change] = useOpensLinks("harbor");

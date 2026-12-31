@@ -214,7 +214,7 @@ internal fun StepTick(words: String, on: Boolean, modifier: Modifier = Modifier,
 internal fun StepCode(code: String, modifier: Modifier = Modifier, size: Int = 32) =
     Text(code, modifier, style = H.title.copy(fontSize = size.sp, lineHeight = (size + 8).sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, letterSpacing = 1.4.sp), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
 
-/** Turning while Harbor is asked. */
+/** Turning while Loaf is asked. */
 @Composable
 internal fun Wheel(visible: Boolean, color: Color, size: Dp = 20.dp) {
     val shown = animateFloatAsState(if (visible) 1f else 0f, tween(LocalFx.current.fadeInMs), label = "wheel")

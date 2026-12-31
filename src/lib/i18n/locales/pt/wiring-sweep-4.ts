@@ -15,10 +15,10 @@ const wiringSweep4: Record<string, string> = {
   "No PiP session. Closing.": "Nenhuma sessão PiP. Fechando.",
   "Failed to read session: {message}": "Falha ao ler a sessão: {message}",
   "Subtitle {number}": "Legenda {number}",
-  "Harbor Relay Documentation": "Documentação do Harbor Relay",
-  "Harbor Relay docs": "Documentação do Harbor Relay",
-  "Harbor test message ({service}). If you can read this, your webhook is wired up.":
-    "Mensagem de teste do Harbor ({service}). Se você consegue ler isto, seu webhook está configurado.",
+  "Loaf Relay Documentation": "Documentação do Loaf Relay",
+  "Loaf Relay docs": "Documentação do Loaf Relay",
+  "Loaf test message ({service}). If you can read this, your webhook is wired up.":
+    "Mensagem de teste do Loaf ({service}). Se você consegue ler isto, seu webhook está configurado.",
   "Browsing the theme library": "Navegando pela biblioteca de temas",
   "This theme is missing a color ({color}).": "Falta uma cor neste tema ({color}).",
   "Theme is missing a name.": "Falta um nome para o tema.",
@@ -42,10 +42,10 @@ const wiringSweep4: Record<string, string> = {
   "+15s": "+15s",
   "Connecting to": "Conectando a",
   "Paused on": "Pausado em",
-  "Harbor queried 1 addon and got nothing back":
-    "O Harbor consultou 1 addon e não obteve nenhum resultado",
-  "Harbor queried {n} addons and got nothing back":
-    "O Harbor consultou {n} addons e não obteve nenhum resultado",
+  "Loaf queried 1 addon and got nothing back":
+    "O Loaf consultou 1 addon e não obteve nenhum resultado",
+  "Loaf queried {n} addons and got nothing back":
+    "O Loaf consultou {n} addons e não obteve nenhum resultado",
   "Tried IDs: {ids}": "IDs testados: {ids}",
   " · +{n} more": " · +{n} a mais",
   "sketchy files": "arquivos suspeitos",
@@ -63,10 +63,10 @@ const wiringSweep4: Record<string, string> = {
   "wrong movie": "filme incorreto",
   "1 source · 0 made it through": "1 fonte · 0 passou pelos filtros",
   "{n} sources · 0 made it through": "{n} fontes · 0 passaram pelos filtros",
-  "Harbor blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight.":
-    "Por padrão, o Harbor bloqueia arquivos suspeitos e lançamentos incompatíveis. Para séries antigas e títulos incomuns, às vezes esse filtro é rigoroso demais.",
-  "No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise.":
-    "Ainda não apareceu nenhum lançamento confiável. Talvez seja novo demais. Os filtros do Harbor descartaram todos os resultados por não corresponderem ao filme.",
+  "Loaf blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight.":
+    "Por padrão, o Loaf bloqueia arquivos suspeitos e lançamentos incompatíveis. Para séries antigas e títulos incomuns, às vezes esse filtro é rigoroso demais.",
+  "No clean release has surfaced yet. This may be too new. Loaf's filters dropped everything that came back as wrong-movie noise.":
+    "Ainda não apareceu nenhum lançamento confiável. Talvez seja novo demais. Os filtros do Loaf descartaram todos os resultados por não corresponderem ao filme.",
   "Create a custom filter": "Criar um filtro personalizado",
   Remux: "Remux",
   Debrid: "Debrid",
@@ -167,17 +167,16 @@ const wiringSweep4: Record<string, string> = {
     "{title} bloqueia a incorporação fora do próprio site.",
   "That's a normal security setting. Use the button below to open it in your browser instead.":
     "Isso é uma configuração de segurança normal. Use o botão abaixo para abrir no seu navegador.",
-  "You're leaving Harbor": "Você está saindo do Harbor",
-  "This link goes to an external site that Harbor does not control or vouch for. Triple-check the address before you continue, and never enter your Harbor password anywhere but Harbor.":
-    "Este link leva a um site externo que o Harbor não controla nem endossa. Confira o endereço três vezes antes de continuar e nunca digite sua senha do Harbor fora do Harbor.",
+  "You're leaving Loaf": "Você está saindo do Loaf",
+  "This link goes to an external site that Loaf does not control or vouch for. Triple-check the address before you continue, and never enter your Loaf password anywhere but Loaf.":
+    "Este link leva a um site externo que o Loaf não controla nem endossa. Confira o endereço três vezes antes de continuar e nunca digite sua senha do Loaf fora do Loaf.",
   Destination: "Destino",
   "Only continue if you fully trust this link": "Só continue se confiar plenamente neste link",
-  "Harbor can open only HTTP or HTTPS destinations.":
-    "O Harbor só pode abrir destinos HTTP ou HTTPS.",
-  "Harbor cannot open links that include embedded credentials.":
-    "O Harbor não pode abrir links com credenciais incorporadas.",
-  "Harbor could not verify this destination.": "O Harbor não conseguiu verificar este destino.",
-  "Harbor's temporary viewer requires HTTPS.": "O visualizador temporário do Harbor exige HTTPS.",
+  "Loaf can open only HTTP or HTTPS destinations.": "O Loaf só pode abrir destinos HTTP ou HTTPS.",
+  "Loaf cannot open links that include embedded credentials.":
+    "O Loaf não pode abrir links com credenciais incorporadas.",
+  "Loaf could not verify this destination.": "O Loaf não conseguiu verificar este destino.",
+  "Loaf's temporary viewer requires HTTPS.": "O visualizador temporário do Loaf exige HTTPS.",
   "Source mode": "Modo de fonte",
   "Use debrid/addon sources and fall back to peer-to-peer":
     "Usar fontes de debrid/complementos e recorrer a P2P se necessário",
@@ -191,8 +190,8 @@ const wiringSweep4: Record<string, string> = {
     "Seu servidor remoto de streaming não está acessível. Verifique o endereço nas Configurações.",
   "No playable video file was found in this torrent.":
     "Nenhum arquivo de vídeo reproduzível foi encontrado neste torrent.",
-  "Direct torrent play needs the Harbor desktop app.":
-    "A reprodução direta de torrents exige o aplicativo Harbor para desktop.",
+  "Direct torrent play needs the Loaf desktop app.":
+    "A reprodução direta de torrents exige o aplicativo Loaf para desktop.",
   "The streaming engine is still starting up. Give it a moment and press Play again.":
     "O mecanismo de streaming ainda está iniciando. Aguarde um momento e pressione Reproduzir novamente.",
   "Could not find any peers for this torrent yet. It may be dead or very low on seeders.":
@@ -223,17 +222,17 @@ const wiringSweep4: Record<string, string> = {
   "780px (large)": "780px (grande)",
   "780px (small)": "780px (pequeno)",
   "Also Known As": "Também conhecido como",
-  "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
-    "De volta ao Harbor, acesse Mangá > Configurar uma fonte > Seu servidor e cole o endereço do servidor (por exemplo, {localUrl}, ou o IP da rede local se ele estiver em outro dispositivo, como {lanUrl}).",
+  "Back in Loaf: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
+    "De volta ao Loaf, acesse Mangá > Configurar uma fonte > Seu servidor e cole o endereço do servidor (por exemplo, {localUrl}, ou o IP da rede local se ele estiver em outro dispositivo, como {lanUrl}).",
   "Controller preview": "Pré-visualização do controle",
   "Couldn't save that font. It may be invalid, or storage is full.":
     "Não foi possível salvar essa fonte. Ela pode ser inválida ou o armazenamento pode estar cheio.",
   "Download and run Suwayomi Server:": "Baixe e execute o Suwayomi Server:",
   "Expand {title} image": "Ampliar imagem de {title}",
-  "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
-    "O Harbor também tem um ambiente experimental para plugins. Se quiser criar um plugin de fonte, consulte {path} no repositório do Harbor. Instale apenas plugins de repositórios confiáveis.",
-  "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
-    "O Harbor não inclui mangás nem scrapers. Ele é um leitor. Você fornece as fontes, e o conteúdo delas pertence a quem as administra, não ao Harbor. Há duas formas de adicionar fontes.",
+  "Loaf also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Loaf repository. Only install plugins from repositories you trust.":
+    "O Loaf também tem um ambiente experimental para plugins. Se quiser criar um plugin de fonte, consulte {path} no repositório do Loaf. Instale apenas plugins de repositórios confiáveis.",
+  "Loaf ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Loaf. There are two ways to add sources.":
+    "O Loaf não inclui mangás nem scrapers. Ele é um leitor. Você fornece as fontes, e o conteúdo delas pertence a quem as administra, não ao Loaf. Há duas formas de adicionar fontes.",
   "Import failed": "Falha na importação",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "Mangá > Configurar uma fonte > Pasta local e escolha uma pasta de mangás que você já possui (arquivos CBZ ou pastas de imagens).",
@@ -261,8 +260,8 @@ const wiringSweep4: Record<string, string> = {
   "Unhandled promise rejection.": "Rejeição de promessa não tratada.",
   "User-Agent: {agent}": "User-Agent: {agent}",
   "Version: {version}": "Versão: {version}",
-  "Open the signed-in user's own Harbor profile immediately when its handle is loaded. Returns true when navigation starts and false otherwise.":
-    "Abra imediatamente o perfil do próprio usuário conectado no Harbor quando o identificador dele estiver carregado. Retorna verdadeiro quando a navegação começa e falso caso contrário.",
+  "Open the signed-in user's own Loaf profile immediately when its handle is loaded. Returns true when navigation starts and false otherwise.":
+    "Abra imediatamente o perfil do próprio usuário conectado no Loaf quando o identificador dele estiver carregado. Retorna verdadeiro quando a navegação começa e falso caso contrário.",
   "AI search failed.": "Falha na busca por IA.",
   "Add a debrid provider in Settings first.":
     "Primeiro, adicione um provedor de debrid nas Configurações.",
@@ -275,9 +274,9 @@ const wiringSweep4: Record<string, string> = {
     "Não foi possível preparar esta fonte P2P. Talvez não haja peers acessíveis. Tente novamente ou escolha outra fonte.",
   "Direct torrent streaming is turned off. Turn it on in Settings > P2P & servers to stream torrents without a debrid.":
     "A transmissão direta de torrents está desativada. Ative-a em Configurações > P2P e servidores para transmitir torrents sem debrid.",
-  "Harbor could not open your browser.": "O Harbor não conseguiu abrir o navegador.",
-  "Harbor's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.":
-    "O mecanismo peer-to-peer do Harbor está iniciando. Isso se resolve sozinho em alguns segundos; depois, a reprodução funcionará.",
+  "Loaf could not open your browser.": "O Loaf não conseguiu abrir o navegador.",
+  "Loaf's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.":
+    "O mecanismo peer-to-peer do Loaf está iniciando. Isso se resolve sozinho em alguns segundos; depois, a reprodução funcionará.",
   Minus: "Menos",
   "None of your debrid services could deliver a working file. Pick another stream.":
     "Nenhum dos seus serviços de debrid conseguiu fornecer um arquivo válido. Escolha outro stream.",
@@ -305,8 +304,8 @@ const wiringSweep4: Record<string, string> = {
     "Este é um arquivo NZB bruto. Ele precisa ser baixado primeiro com o SABnzbd ou o NZBGet para depois ser reproduzido.",
   "This source isn't ready on your debrid yet. Try it again in a moment or pick another.":
     "Esta fonte ainda não está pronta no seu serviço de debrid. Tente novamente em instantes ou escolha outra.",
-  "This source only opens in an external browser, not in Harbor's player.":
-    "Esta fonte só pode ser aberta em um navegador externo, não no player do Harbor.",
+  "This source only opens in an external browser, not in Loaf's player.":
+    "Esta fonte só pode ser aberta em um navegador externo, não no player do Loaf.",
   "This stream has no playable source.": "Este stream não tem uma fonte reproduzível.",
   "This stream isn't cached on your debrid yet. Try a different one from the list.":
     "Este stream ainda não está em cache no seu serviço de debrid. Tente outro da lista.",
@@ -321,16 +320,16 @@ const wiringSweep4: Record<string, string> = {
     "A chave do seu serviço de debrid foi rejeitada. Verifique-a nas Configurações.",
   "Your debrid served a placeholder/error video instead of the real file. Pick another stream.":
     "Seu serviço de debrid forneceu um vídeo de espaço reservado ou de erro em vez do arquivo real. Escolha outro stream.",
-  "Your debrid service doesn't support queueing torrents from Harbor yet.":
-    "Seu serviço de debrid ainda não permite enfileirar torrents pelo Harbor.",
+  "Your debrid service doesn't support queueing torrents from Loaf yet.":
+    "Seu serviço de debrid ainda não permite enfileirar torrents pelo Loaf.",
   "Your debrid subscription has expired.": "A assinatura do seu serviço de debrid expirou.",
   "Your debrid took too long to respond. Hit Play again, or try another stream.":
     "Seu serviço de debrid demorou demais para responder. Pressione Reproduzir novamente ou tente outro stream.",
   "Your {name} subscription looks expired.": "Sua assinatura do {name} parece ter expirado.",
   "{name} is over its traffic or fair-use limit right now.":
     "O {name} atingiu o limite de tráfego ou de uso justo no momento.",
-  "{name} is rate-limiting Harbor right now.":
-    "O {name} está limitando a frequência das solicitações do Harbor no momento.",
+  "{name} is rate-limiting Loaf right now.":
+    "O {name} está limitando a frequência das solicitações do Loaf no momento.",
   "{name} is temporarily unavailable (server error).":
     "O {name} está temporariamente indisponível (erro do servidor).",
   "{name} rejected your API key.": "O {name} rejeitou sua chave de API.",
@@ -353,8 +352,8 @@ const wiringSweep4: Record<string, string> = {
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
     "Conecte o Jellyfin, Emby ou Plex em Fontes de streaming.",
   "Connect and sync": "Conectar e sincronizar",
-  "Connect books you own, reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "Conecte livros que você possui, fontes de leitura e serviços de metadados. O Harbor mantém a estante organizada, enquanto cada fonte continua sob seu controle.",
+  "Connect books you own, reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "Conecte livros que você possui, fontes de leitura e serviços de metadados. O Loaf mantém a estante organizada, enquanto cada fonte continua sob seu controle.",
   "Connect home server": "Conectar servidor doméstico",
   "Connect now": "Conectar agora",
   "Connect server": "Conectar servidor",
@@ -366,12 +365,12 @@ const wiringSweep4: Record<string, string> = {
   "Download selected ({n})": "Baixar selecionados ({n})",
   "Edit home server": "Editar servidor doméstico",
   "Every…": "A cada…",
-  "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
-    "O Harbor não hospeda livros. Abra uma pasta neste dispositivo, instale uma extensão de fonte ou conecte seu próprio servidor. Os metadados podem descrever um livro, mas é a fonte que permite ao Harbor abri-lo.",
-  "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
-    "O Harbor abre o Plex no navegador. Sua senha do Plex nunca é inserida no Harbor.",
-  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider’s default port. Credentials are stored separately.":
-    "O Harbor tenta HTTP, HTTPS, proxies reversos e a porta padrão do provedor. As credenciais são armazenadas separadamente.",
+  "Loaf does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Loaf open it.":
+    "O Loaf não hospeda livros. Abra uma pasta neste dispositivo, instale uma extensão de fonte ou conecte seu próprio servidor. Os metadados podem descrever um livro, mas é a fonte que permite ao Loaf abri-lo.",
+  "Loaf opens Plex in your browser. Your Plex password is never entered in Loaf.":
+    "O Loaf abre o Plex no navegador. Sua senha do Plex nunca é inserida no Loaf.",
+  "Loaf tries HTTP, HTTPS, reverse proxies, and the provider’s default port. Credentials are stored separately.":
+    "O Loaf tenta HTTP, HTTPS, proxies reversos e a porta padrão do provedor. As credenciais são armazenadas separadamente.",
   "Home server": "Servidor doméstico",
   "Home server quality": "Qualidade do servidor doméstico",
   "Home servers": "Servidores domésticos",

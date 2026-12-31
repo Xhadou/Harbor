@@ -70,8 +70,8 @@ const coverage: Record<string, string> = {
   "Couldn't find a Simkl avatar on your account.": "未在你的 Simkl 账号中找到头像。",
   "Profile is locked. Enter the 4-digit PIN to continue.":
     "个人资料已锁定。请输入 4 位 PIN 以继续。",
-  "Watch Together rooms are routed through Harbor's hosted relay.":
-    "“共同观看”房间通过 Harbor 托管的中继连接。",
+  "Watch Together rooms are routed through Loaf's hosted relay.":
+    "“共同观看”房间通过 Loaf 托管的中继连接。",
   "No favorites yet. Star a channel to pin it here.": "暂无收藏。为频道加星即可将其固定在此处。",
   "Award Nominee": "提名者",
   "Failed: {message}": "失败：{message}",
@@ -102,8 +102,8 @@ const coverage: Record<string, string> = {
   "Use Simkl avatar": "使用 Simkl 头像",
   "Pick a 4-digit PIN. You'll be asked for it before this profile opens.":
     "选择一个 4 位 PIN。打开此个人资料前需要输入该 PIN。",
-  "The Harbor relay is a Cloudflare Worker that hosts WebSocket rooms for Watch Together. Each user runs their own. There is no central Harbor server.":
-    "Harbor Relay 是一个 Cloudflare Worker，为“一起看”功能托管 WebSocket 房间。每位用户都运行自己的实例，不存在中央 Harbor 服务器。",
+  "The Loaf relay is a Cloudflare Worker that hosts WebSocket rooms for Watch Together. Each user runs their own. There is no central Loaf server.":
+    "Loaf Relay 是一个 Cloudflare Worker，为“一起看”功能托管 WebSocket 房间。每位用户都运行自己的实例，不存在中央 Loaf 服务器。",
   "Wrong channel or source?": "频道或来源有误？",
   "Use live web context (Jina Reader)": "使用实时网页上下文（Jina Reader）",
   "Same file": "同一文件",
@@ -259,8 +259,8 @@ const coverage: Record<string, string> = {
     "以上是 Cinemeta 提供的全部 {genre} 内容。添加 TMDB 密钥可浏览更多内容栏。",
   "Saved to disk": "已保存到磁盘",
   "Account is not active": "账号未激活",
-  "Connect Discord or Telegram and Harbor posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
-    "连接 Discord 或 Telegram 后，你关注的内容即将上线时，Harbor 会发送消息。请先点击“测试”给自己发送一条示例消息。",
+  "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
+    "连接 Discord 或 Telegram 后，你关注的内容即将上线时，Loaf 会发送消息。请先点击“测试”给自己发送一条示例消息。",
   "Playlist contained no channels": "播放列表中没有频道",
   "Show DUB badge on anime cards": "在动漫卡片上显示 DUB 徽章",
   "Jina API key": "Jina API 密钥",
@@ -294,7 +294,7 @@ const coverage: Record<string, string> = {
   "Casting comes with the mpv backend": "投屏功能仅适用于 mpv 后端",
   "Title info": "标题信息",
   Sync: "同步",
-  "Create Harbor account": "创建 Harbor 账户",
+  "Create Loaf account": "创建 Loaf 账户",
   "with a WebSocket upgrade: opens a Watch Together room. State is held in a Durable Object, no persistence beyond the active session.":
     "通过 WebSocket 升级打开“一起看”房间。状态保存在 Durable Object 中，仅在活动会话期间保留。",
   "Could not load this playlist": "无法加载此播放列表",
@@ -304,7 +304,7 @@ const coverage: Record<string, string> = {
   "Play movie": "播放电影",
   "Your copy runs {guest}, host's runs {host}. Sync may drift.":
     "你的版本时长为 {guest}，房主的版本时长为 {host}。同步可能会逐渐偏移。",
-  "Sign out of Harbor account": "退出 Harbor 账户",
+  "Sign out of Loaf account": "退出 Loaf 账户",
   "Use community corrections": "使用社区修正",
   "Loading playlist...": "正在加载播放列表…",
   "Removes the Anime tab and any Trending/Popular/Upcoming/New anime rows from Home.":
@@ -323,7 +323,7 @@ const coverage: Record<string, string> = {
   "Groq API key (gsk-...)": "Groq API 密钥（gsk-...）",
   "Set PIN": "设置 PIN",
   "URL saved": "URL 已保存",
-  "Home style (Harbor curated / Classic Stremio)": "首页样式（Harbor 精选 / 经典 Stremio）",
+  "Home style (Loaf curated / Classic Stremio)": "首页样式（Loaf 精选 / 经典 Stremio）",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "绝不以任何方式连接社区服务器。此设备不会查询或贡献任何内容。",
   "Match EPG": "匹配 EPG",
@@ -363,8 +363,8 @@ const coverage: Record<string, string> = {
   "Browse provider": "浏览提供商",
   "Download relay documentation": "下载中继文档",
   "Test badge rules (Try it)": "测试徽章规则（试用）",
-  "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
-    "维持 Harbor 后端在线需要真金白银，而 ElfHosted 承担了这笔费用，社区无需付费。订阅 ElfHosted 是让这一切持续下去的最佳方式，而且这不是捐款。你自己的部署可以获得完善的基础设施，同时 Harbor 也能继续获得资金支持。",
+  "Keeping Loaf's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Loaf stays funded at the same time.":
+    "维持 Loaf 后端在线需要真金白银，而 ElfHosted 承担了这笔费用，社区无需付费。订阅 ElfHosted 是让这一切持续下去的最佳方式，而且这不是捐款。你自己的部署可以获得完善的基础设施，同时 Loaf 也能继续获得资金支持。",
   "Drag to resize the channel column": "拖动以调整频道栏宽度",
   "MyAnimeList scores for anime titles. RPDB doesn't cover anime, so this stays an opt-in.":
     "显示动漫作品的 MyAnimeList 评分。RPDB 不涵盖动漫，因此此项需手动开启。",
@@ -375,8 +375,8 @@ const coverage: Record<string, string> = {
   "Hide search": "隐藏搜索",
   "Community sync server URL": "社区同步服务器 URL",
   "Settings storage breakdown": "设置存储空间明细",
-  "Harbor speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
-    "Harbor 使用 Stremio 的插件协议，整个插件生态都源自他们的工作。Stremio 由社区资助，提供支持的用户可以抢先体验实验性功能。如果你有余力，也请支持他们。",
+  "Loaf speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
+    "Loaf 使用 Stremio 的插件协议，整个插件生态都源自他们的工作。Stremio 由社区资助，提供支持的用户可以抢先体验实验性功能。如果你有余力，也请支持他们。",
   "Connect a playlist to get started.": "连接播放列表即可开始使用。",
   "MyAnimeList scores for anime titles.": "动漫作品的 MyAnimeList 评分。",
   "Nothing usable in that file": "该文件中没有可用内容",
@@ -408,8 +408,8 @@ const coverage: Record<string, string> = {
   "Write a review": "撰写短评",
   "Direct .m3u or get.php URL with credentials baked in.":
     "直接使用 .m3u 或内含凭据的 get.php URL。",
-  "Harbor shows your AniList lists on the Anime page and keeps your progress in sync.":
-    "Harbor 会在动漫页面显示你的 AniList 列表，并持续同步观看进度。",
+  "Loaf shows your AniList lists on the Anime page and keeps your progress in sync.":
+    "Loaf 会在动漫页面显示你的 AniList 列表，并持续同步观看进度。",
   "That file isn't valid JSON": "该文件不是有效的 JSON",
   "Move down": "下移",
   "chrome.backToTop": "返回顶部",
@@ -474,8 +474,8 @@ const coverage: Record<string, string> = {
   "Sign out": "退出登录",
   "Local subtitle": "本地字幕",
   "Show downloaded file": "显示已下载的文件",
-  "Updating separated settings per profile, which may have reset your theme and keys. Harbor still has your old setup saved. Bring it back on this profile, then reload.":
-    "正在升级为按配置文件分别保存设置，这可能已重置你的主题和密钥。Harbor 仍保留着之前的设置。请将其恢复到此配置文件，然后重新加载。",
+  "Updating separated settings per profile, which may have reset your theme and keys. Loaf still has your old setup saved. Bring it back on this profile, then reload.":
+    "正在升级为按配置文件分别保存设置，这可能已重置你的主题和密钥。Loaf 仍保留着之前的设置。请将其恢复到此配置文件，然后重新加载。",
   "Restore previous settings": "恢复之前的设置",
   "Social links": "社交链接",
   "Xtream provider": "Xtream 提供商",
@@ -506,8 +506,8 @@ const coverage: Record<string, string> = {
     "布局所采用的按钮样式。每种样式的自定义设置会单独保留。",
   "EPG failed:": "EPG 加载失败：",
   "Download the desktop app to use anime enhancements.": "下载桌面应用以使用动漫增强功能。",
-  "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup.":
-    "将整个 Harbor 配置导出为单个文件，以便在新电脑上恢复或留作备份。",
+  "Export your entire Loaf setup to a single file, then restore it on a new computer or keep it as a backup.":
+    "将整个 Loaf 配置导出为单个文件，以便在新电脑上恢复或留作备份。",
   "Copy URL": "复制 URL",
   "profile.signOut": "退出 Stremio",
   "Subtitle track": "字幕轨道",
@@ -538,8 +538,8 @@ const coverage: Record<string, string> = {
     "在所有布局中，让推荐焦点横幅横向铺满并增加高度。",
   "Export as .m3u": "导出为 .m3u",
   anime: "动漫",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
-    "Harbor 会接管 stremio:// 安装链接，让配置和安装流程都在应用内完成。",
+  "Loaf catches stremio:// install links so the configure-and-install flow stays inside the app.":
+    "Loaf 会接管 stremio:// 安装链接，让配置和安装流程都在应用内完成。",
   "Searching…": "搜索中…",
   "profile.primary": "主个人资料",
   "Track switching isn't supported on the current engine. The file's default audio is playing.":
@@ -558,17 +558,17 @@ const coverage: Record<string, string> = {
   "780px (large)": "780px（大）",
   "780px (small)": "780px（小）",
   "Also Known As": "又名",
-  "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
-    "返回 Harbor：进入“漫画 > 设置来源 > 你的服务器”，然后粘贴服务器地址（例如 {localUrl}；如果服务器运行在另一台设备上，则粘贴局域网 IP，例如 {lanUrl}）。",
+  "Back in Loaf: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
+    "返回 Loaf：进入“漫画 > 设置来源 > 你的服务器”，然后粘贴服务器地址（例如 {localUrl}；如果服务器运行在另一台设备上，则粘贴局域网 IP，例如 {lanUrl}）。",
   "Controller preview": "手柄预览",
   "Couldn't save that font. It may be invalid, or storage is full.":
     "无法保存该字体。字体可能无效，或存储空间已满。",
   "Download and run Suwayomi Server:": "下载并运行 Suwayomi Server：",
   "Expand {title} image": "放大 {title} 图片",
-  "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
-    "Harbor 还提供实验性插件运行时。如果你想编写来源插件，请查看 Harbor 仓库中的 {path}。请仅安装来自可信仓库的插件。",
-  "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
-    "Harbor 不附带任何漫画或抓取器，它只是阅读器。你需要自行提供来源；这些来源包含的内容归运行来源的人员所有，与 Harbor 无关。添加来源有两种方式。",
+  "Loaf also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Loaf repository. Only install plugins from repositories you trust.":
+    "Loaf 还提供实验性插件运行时。如果你想编写来源插件，请查看 Loaf 仓库中的 {path}。请仅安装来自可信仓库的插件。",
+  "Loaf ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Loaf. There are two ways to add sources.":
+    "Loaf 不附带任何漫画或抓取器，它只是阅读器。你需要自行提供来源；这些来源包含的内容归运行来源的人员所有，与 Loaf 无关。添加来源有两种方式。",
   "Import failed": "导入失败",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "进入“漫画 > 设置来源 > 本地文件夹”，然后选择一个包含你已拥有漫画的文件夹（CBZ 文件或图片文件夹）。",
@@ -605,8 +605,8 @@ const coverage: Record<string, string> = {
   heard: "听到位置",
   of: "/",
   orig: "原始位置",
-  "Open the signed-in user's own Harbor profile immediately when its handle is loaded. Returns true when navigation starts and false otherwise.":
-    "当前登录用户的账号名加载完成后，立即打开其 Harbor 个人资料。开始导航时返回 true，否则返回 false。",
+  "Open the signed-in user's own Loaf profile immediately when its handle is loaded. Returns true when navigation starts and false otherwise.":
+    "当前登录用户的账号名加载完成后，立即打开其 Loaf 个人资料。开始导航时返回 true，否则返回 false。",
   "AI search failed.": "AI 搜索失败。",
   "Add a debrid provider in Settings first.": "请先在“设置”中添加 Debrid 提供商。",
   "Cancelled.": "已取消。",
@@ -618,9 +618,9 @@ const coverage: Record<string, string> = {
     "无法准备此 P2P 播放源。可能没有可连接的对等节点。请重试或选择其他播放源。",
   "Direct torrent streaming is turned off. Turn it on in Settings > P2P & servers to stream torrents without a debrid.":
     "直接种子流式播放已关闭。请在“设置 > P2P 和服务器”中开启，才能在不使用 Debrid 的情况下播放种子。",
-  "Harbor could not open your browser.": "Harbor 无法打开浏览器。",
-  "Harbor's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.":
-    "Harbor 的点对点引擎正在预热。几秒后会自动就绪，届时即可播放。",
+  "Loaf could not open your browser.": "Loaf 无法打开浏览器。",
+  "Loaf's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.":
+    "Loaf 的点对点引擎正在预热。几秒后会自动就绪，届时即可播放。",
   Minus: "减号",
   "None of your debrid services could deliver a working file. Pick another stream.":
     "你的所有 Debrid 服务都未能提供可用文件。请选择其他播放源。",
@@ -637,7 +637,7 @@ const coverage: Record<string, string> = {
   "Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription.":
     "列表中可能缺少部分已缓存的播放源。这是 Debrid 端的问题，并非你的订阅有问题。",
   "The debrid service is rate-limiting us. Try again in a moment.":
-    "Debrid 服务正在对 Harbor 限流。请稍后重试。",
+    "Debrid 服务正在对 Loaf 限流。请稍后重试。",
   "The debrid service returned a server error and is temporarily unavailable. Try again in a moment or pick another source.":
     "Debrid 服务返回服务器错误，暂时不可用。请稍后重试或选择其他播放源。",
   "This addon isn't fully configured. Open its setup page and finish the wizard.":
@@ -648,8 +648,8 @@ const coverage: Record<string, string> = {
     "这是原始 NZB 文件。需要先使用 SABnzbd 或 NZBGet 下载，之后才能播放。",
   "This source isn't ready on your debrid yet. Try it again in a moment or pick another.":
     "此播放源在你的 Debrid 服务中尚未就绪。请稍后重试或选择其他播放源。",
-  "This source only opens in an external browser, not in Harbor's player.":
-    "此播放源只能在外部浏览器中打开，无法在 Harbor 播放器中播放。",
+  "This source only opens in an external browser, not in Loaf's player.":
+    "此播放源只能在外部浏览器中打开，无法在 Loaf 播放器中播放。",
   "This stream has no playable source.": "此视频流没有可播放的来源。",
   "This stream isn't cached on your debrid yet. Try a different one from the list.":
     "此视频流尚未缓存到你的 Debrid 服务。请从列表中选择其他播放源。",
@@ -664,15 +664,15 @@ const coverage: Record<string, string> = {
     "你的 Debrid 密钥被拒绝。请在“设置”中检查。",
   "Your debrid served a placeholder/error video instead of the real file. Pick another stream.":
     "你的 Debrid 服务返回了占位或错误视频，而不是真实文件。请选择其他播放源。",
-  "Your debrid service doesn't support queueing torrents from Harbor yet.":
-    "你的 Debrid 服务暂不支持从 Harbor 将种子加入队列。",
+  "Your debrid service doesn't support queueing torrents from Loaf yet.":
+    "你的 Debrid 服务暂不支持从 Loaf 将种子加入队列。",
   "Your debrid subscription has expired.": "你的 Debrid 订阅已过期。",
   "Your debrid took too long to respond. Hit Play again, or try another stream.":
     "你的 Debrid 服务响应超时。请再次点击“播放”，或尝试其他播放源。",
   "Your {name} subscription looks expired.": "你的 {name} 订阅似乎已过期。",
   "{name} is over its traffic or fair-use limit right now.":
     "{name} 当前已超出流量或合理使用限额。",
-  "{name} is rate-limiting Harbor right now.": "{name} 当前正在对 Harbor 限流。",
+  "{name} is rate-limiting Loaf right now.": "{name} 当前正在对 Loaf 限流。",
   "{name} is temporarily unavailable (server error).": "{name} 暂时不可用（服务器错误）。",
   "{name} rejected your API key.": "{name} 拒绝了你的 API 密钥。",
   "{name} returned an error ({code}).": "{name} 返回错误（{code}）。",
@@ -694,8 +694,8 @@ const coverage: Record<string, string> = {
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
     "请在“流媒体来源”中连接 Jellyfin、Emby 或 Plex。",
   "Connect and sync": "连接并同步",
-  "Connect books you own, reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "连接你拥有的图书、阅读来源和元数据服务。Harbor 会保持书架井然有序，同时所有来源始终由你掌控。",
+  "Connect books you own, reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "连接你拥有的图书、阅读来源和元数据服务。Loaf 会保持书架井然有序，同时所有来源始终由你掌控。",
   "Connect home server": "连接家庭服务器",
   "Connect now": "立即连接",
   "Connect server": "连接服务器",
@@ -707,12 +707,12 @@ const coverage: Record<string, string> = {
   "Download selected ({n})": "下载所选内容（{n}）",
   "Edit home server": "编辑家庭服务器",
   "Every…": "每隔…",
-  "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
-    "Harbor 不托管任何图书。你可以打开此设备上的文件夹、安装来源扩展，或连接自己的服务器。元数据可以描述图书，但只有来源才能让 Harbor 打开图书。",
-  "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
-    "Harbor 会在浏览器中打开 Plex。你的 Plex 密码绝不会输入到 Harbor 中。",
-  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider’s default port. Credentials are stored separately.":
-    "Harbor 会尝试 HTTP、HTTPS、反向代理和提供商的默认端口。凭据会单独存储。",
+  "Loaf does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Loaf open it.":
+    "Loaf 不托管任何图书。你可以打开此设备上的文件夹、安装来源扩展，或连接自己的服务器。元数据可以描述图书，但只有来源才能让 Loaf 打开图书。",
+  "Loaf opens Plex in your browser. Your Plex password is never entered in Loaf.":
+    "Loaf 会在浏览器中打开 Plex。你的 Plex 密码绝不会输入到 Loaf 中。",
+  "Loaf tries HTTP, HTTPS, reverse proxies, and the provider’s default port. Credentials are stored separately.":
+    "Loaf 会尝试 HTTP、HTTPS、反向代理和提供商的默认端口。凭据会单独存储。",
   "Home server": "家庭服务器",
   "Home server quality": "家庭服务器画质",
   "Home servers": "家庭服务器",
@@ -776,11 +776,11 @@ const coverage: Record<string, string> = {
   "Machine-translated": "机器翻译",
   "Direct/debrid only": "仅直连/debrid",
   "Match subtitles across languages (experimental)": "跨语言匹配字幕（实验性）",
-  "When the audio and subtitle use different languages, Harbor compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
-    "当音频和字幕使用不同语言时，Harbor 会与音频语言中匹配同一发行版本的字幕进行比较。除非所有安全检查都已完成测量，否则只会提供修正建议。",
+  "When the audio and subtitle use different languages, Loaf compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
+    "当音频和字幕使用不同语言时，Loaf 会与音频语言中匹配同一发行版本的字幕进行比较。除非所有安全检查都已完成测量，否则只会提供修正建议。",
   "New York Times": "New York Times",
-  "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
-    "选择 Harbor 优先使用直连和 debrid 来源、点对点种子，或同时显示两者。",
+  "Choose whether Loaf prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
+    "选择 Loaf 优先使用直连和 debrid 来源、点对点种子，或同时显示两者。",
   "Largest first": "从大到小",
   "Smallest first": "从小到大",
   "Default order": "默认顺序",
@@ -809,14 +809,14 @@ const coverage: Record<string, string> = {
   "Search movies and shows to add": "搜索电影和剧集并添加",
   "Powers everything on this page: the web app and the phone remote.":
     "为本页的所有功能提供支持：Web 应用和手机遥控器。",
-  "Harbor on your other devices: the web app and the phone remote.":
-    "在其他设备上使用 Harbor：网页版和手机遥控器。",
-  "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
-    "想找浏览器版 Harbor 或手机遥控器？它们已移至“遥控器”页面。",
+  "Loaf on your other devices: the web app and the phone remote.":
+    "在其他设备上使用 Loaf：网页版和手机遥控器。",
+  "Looking for Loaf in your browser or the phone remote? They moved to the Remotes page.":
+    "想找浏览器版 Loaf 或手机遥控器？它们已移至“遥控器”页面。",
   "Download a movie or episode and it will appear here with its progress and offline status.":
     "下载电影或剧集后，它会显示在此处，并展示下载进度和离线状态。",
-  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
-    "在 Harbor 不了解的网站上查找播放源的小脚本，从你选择的仓库安装。",
+  "Small scripts that find streams on sites Loaf does not know about, installed from repositories you choose.":
+    "在 Loaf 不了解的网站上查找播放源的小脚本，从你选择的仓库安装。",
   "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
     "不知道片尾字幕的时间时，“即将播放”卡片在一集结束前多久出现。知道时间时，它会在片尾字幕开始时出现。",
   "Host options": "房主选项",

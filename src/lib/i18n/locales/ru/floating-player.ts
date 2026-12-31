@@ -1,6 +1,6 @@
 export default {
   "floatingPlayer.playbackSettings": "Настройки воспроизведения",
-  "floatingPlayer.restoreVideo": "Вернуться в Harbor",
+  "floatingPlayer.restoreVideo": "Вернуться в Loaf",
   "floatingPlayer.closeVideo": "Остановить и закрыть",
   "floatingPlayer.chapters": "Главы",
   "floatingPlayer.subtitleDelay": "Задержка субтитров",

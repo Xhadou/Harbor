@@ -422,7 +422,7 @@ function line(e: RequestEntry): string {
 export function formatRequestLog(input: RequestLogInput): string {
   const entries = input.app.concat(input.page).sort((a, b) => b.at - a.at);
   const out: string[] = [];
-  out.push("Harbor request log");
+  out.push("Loaf request log");
   out.push(`App: ${input.appVersion}`);
   out.push(`OS: ${input.os}`);
   out.push(`Time: ${new Date(input.now).toISOString()}`);

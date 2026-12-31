@@ -67,7 +67,7 @@ struct SettingsTests {
     @Test func whatAProfilesPageSetsIsReadOnAPhone() async throws {
         let text = try await Self.source()
         let acts = ["age": ".kid(age: profile.age", "daily limit": "curfewReached($0.curfewMinutes", "locked tabs": "profile?.lockedTabs.contains", "shared settings": "?.settingsLinked == false",
-                    "asks before opening": "pins.has(next.syncId)", "whose Stremio": "profile.shareWith == nil || allows", "adding profiles": "allows(.addProfiles)", "Harbor account": "allows(.harborAccount)", "Stremio account": "allows(profile, privileges, .stremioAccount)"]
+                    "asks before opening": "pins.has(next.syncId)", "whose Stremio": "profile.shareWith == nil || allows", "adding profiles": "allows(.addProfiles)", "Loaf account": "allows(.harborAccount)", "Stremio account": "allows(profile, privileges, .stremioAccount)"]
         #expect(acts.filter { text.range(of: Data($0.value.utf8)) == nil }.keys.sorted() == [])
         #expect(text.range(of: Data("private(set) var app: AppModel? { didSet { curfew = app.map { Curfew($0) }".utf8)) != nil)
     }

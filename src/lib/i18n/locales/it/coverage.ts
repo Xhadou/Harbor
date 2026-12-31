@@ -160,8 +160,8 @@ const coverage: Record<string, string> = {
   Compact: "Compatto",
   Completed: "Completato",
   "Connect AniList": "Collega AniList",
-  "Connect AniList in Harbor on your computer to see your lists here.":
-    "Collega AniList in Harbor sul computer per vedere qui le tue liste.",
+  "Connect AniList in Loaf on your computer to see your lists here.":
+    "Collega AniList in Loaf sul computer per vedere qui le tue liste.",
   "Connect your AniList account to see forum threads and comments.":
     "Collega il tuo account AniList per vedere discussioni e commenti del forum.",
   "Connected controllers": "Controller collegati",
@@ -174,8 +174,8 @@ const coverage: Record<string, string> = {
   "Corners keep it clear of subtitles along the bottom.":
     "Negli angoli non copre i sottotitoli in basso.",
   "Could not find this title on AniList.": "Impossibile trovare questo titolo su AniList.",
-  "Could not reach Harbor. Check your phone's connection and try again.":
-    "Impossibile raggiungere Harbor. Controlla la connessione del telefono e riprova.",
+  "Could not reach Loaf. Check your phone's connection and try again.":
+    "Impossibile raggiungere Loaf. Controlla la connessione del telefono e riprova.",
   "Could not reach the extension list. Check your server connection and try again.":
     "Impossibile raggiungere l'elenco degli Add-on. Controlla la connessione al server e riprova.",
   "Could not save. Try again.": "Impossibile salvare. Riprova.",
@@ -189,7 +189,7 @@ const coverage: Record<string, string> = {
   Country: "Paese",
   "Cover Image URL": "URL dell'immagine di copertina",
   "Cover for damage when you leave": "A coprire eventuali danni al termine della locazione",
-  "Create Harbor account": "Crea un account Harbor",
+  "Create Loaf account": "Crea un account Loaf",
   "Create thread": "Crea discussione",
   Crime: "Crime",
   "Critics + audiences": "Critica + pubblico",
@@ -210,8 +210,8 @@ const coverage: Record<string, string> = {
   Directors: "Registi",
   "Discord confirmed. Pick a username and password to finish.":
     "Discord confermato. Scegli un nome utente e una password per completare la procedura.",
-  "Discord posts a message to a channel whenever Harbor pings it. Takes about a minute to set up.":
-    "Discord pubblica un messaggio in un canale ogni volta che Harbor invia un ping. La configurazione richiede circa un minuto.",
+  "Discord posts a message to a channel whenever Loaf pings it. Takes about a minute to set up.":
+    "Discord pubblica un messaggio in un canale ogni volta che Loaf invia un ping. La configurazione richiede circa un minuto.",
   Dismiss: "Chiudi",
   "Do this later": "Fallo più tardi",
   Documentary: "Documentario",
@@ -224,8 +224,8 @@ const coverage: Record<string, string> = {
   "Download installer": "Scarica il programma di installazione",
   "Downloading to": "Download in corso in",
   Drama: "Dramma",
-  "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
-    "Trascina immagini a qualsiasi risoluzione. Harbor ridimensiona e comprime quelle troppo grandi, così nulla viene ignorato per le dimensioni. Le immagini PNG quadrate con sfondo trasparente danno i risultati migliori.",
+  "Drop in art at any resolution. Loaf resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
+    "Trascina immagini a qualsiasi risoluzione. Loaf ridimensiona e comprime quelle troppo grandi, così nulla viene ignorato per le dimensioni. Le immagini PNG quadrate con sfondo trasparente danno i risultati migliori.",
   Earlier: "Prima",
   "Edit Folder Images": "Modifica immagini delle cartelle",
   "Edit your review": "Modifica la tua recensione",
@@ -257,7 +257,7 @@ const coverage: Record<string, string> = {
   "Film & TV": "Film e TV",
   "Filter by name or title": "Filtra per nome o titolo",
   "Finding peers": "Ricerca dei peer",
-  "Finish updating Harbor": "Completa l'aggiornamento di Harbor",
+  "Finish updating Loaf": "Completa l'aggiornamento di Loaf",
   "Focus GIF URL": "URL della GIF attiva",
   "For giving more than $100 to charity.": "Per una donazione in beneficenza superiore a $100.",
   Forward: "Avanti",
@@ -282,23 +282,23 @@ const coverage: Record<string, string> = {
   "HTML5 plays everything WebView2 supports. mpv handles TrueHD, DTS-HD, AV1, weird containers, and HDR. Auto picks based on the source.":
     "HTML5 riproduce tutto ciò che supporta WebView2. mpv gestisce TrueHD, DTS-HD, AV1, contenitori insoliti e HDR. Auto sceglie in base alla sorgente.",
   "Hall of Fame": "Hall of Fame",
-  Harbor: "Harbor",
-  "Harbor Rank": "Harbor Rank",
-  "Harbor couldn't reach MyAnimeList or AniList. Check the connection and reopen Big Picture.":
-    "Harbor non è riuscito a contattare MyAnimeList o AniList. Controlla la connessione e riapri Big Picture.",
-  "Harbor is closing. Harbor Shipyard will finish and reopen it.":
-    "Harbor si sta chiudendo. Il programma di installazione completerà l'operazione e riaprirà Harbor.",
-  "Harbor never hosts your books or source files.":
-    "Harbor non ospita mai i tuoi libri né i file sorgente.",
-  "Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help, the source is open.":
-    "Harbor è stato sviluppato in inglese. Il supporto multilingue è parziale, quindi di solito gli Add-on trovano ciò che sfugge ai filtri interni di Harbor. Se parli un'altra lingua e vuoi contribuire, il codice sorgente è aperto.",
-  "Harbor {version} downloaded but did not install on its own.":
-    "Harbor {version} è stato scaricato, ma non si è installato automaticamente.",
+  Loaf: "Loaf",
+  "Loaf Rank": "Loaf Rank",
+  "Loaf couldn't reach MyAnimeList or AniList. Check the connection and reopen Big Picture.":
+    "Loaf non è riuscito a contattare MyAnimeList o AniList. Controlla la connessione e riapri Big Picture.",
+  "Loaf is closing. Loaf Shipyard will finish and reopen it.":
+    "Loaf si sta chiudendo. Il programma di installazione completerà l'operazione e riaprirà Loaf.",
+  "Loaf never hosts your books or source files.":
+    "Loaf non ospita mai i tuoi libri né i file sorgente.",
+  "Loaf was built in English. Multi-language support is partial, so your addons usually catch what Loaf's own filters miss. If you speak another language and want to help, the source is open.":
+    "Loaf è stato sviluppato in inglese. Il supporto multilingue è parziale, quindi di solito gli Add-on trovano ciò che sfugge ai filtri interni di Loaf. Se parli un'altra lingua e vuoi contribuire, il codice sorgente è aperto.",
+  "Loaf {version} downloaded but did not install on its own.":
+    "Loaf {version} è stato scaricato, ma non si è installato automaticamente.",
   "Harvey Award Winners": "Vincitori dell'Harvey Award",
   "Harvey Winner": "Vincitore dell'Harvey Award",
   "Have the policy cancelled automatically": "Farti annullare automaticamente la polizza",
-  "Heads up: Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help fill the gaps, the source is open.":
-    "Attenzione: Harbor è stato sviluppato in inglese. Il supporto multilingue è parziale, quindi di solito gli Add-on trovano ciò che sfugge ai filtri interni di Harbor. Se parli un'altra lingua e vuoi aiutarci a colmare le lacune, il codice sorgente è aperto.",
+  "Heads up: Loaf was built in English. Multi-language support is partial, so your addons usually catch what Loaf's own filters miss. If you speak another language and want to help fill the gaps, the source is open.":
+    "Attenzione: Loaf è stato sviluppato in inglese. Il supporto multilingue è parziale, quindi di solito gli Add-on trovano ciò che sfugge ai filtri interni di Loaf. Se parli un'altra lingua e vuoi aiutarci a colmare le lacune, il codice sorgente è aperto.",
   "Hero carousel, Top 10, Trending, In Theaters, per-service rails.":
     "Carosello Hero, Top 10, Di tendenza, Al cinema e righe per servizio.",
   "Hide entire categories. Toggling these also removes the matching sidebar entries and rails.":
@@ -310,7 +310,7 @@ const coverage: Record<string, string> = {
   Horror: "Horror",
   Hotkeys: "Tasti di scelta rapida",
   "Hours you worked this week": "Le ore lavorate durante la settimana",
-  "How Harbor Rank works": "Come funziona Harbor Rank",
+  "How Loaf Rank works": "Come funziona Loaf Rank",
   "How long to wait first": "Quanto attendere all'inizio",
   "How many months the loan lasts": "La durata del prestito in mesi",
   "How this is ranked": "Come viene stabilita questa posizione",
@@ -347,8 +347,8 @@ const coverage: Record<string, string> = {
   "JSON cannot be empty": "Il JSON non può essere vuoto",
   Japanese: "Giapponese",
   "Just the bonus portion": "La sola parte relativa ai premi",
-  "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
-    "Tieni Harbor a portata di clic. Quando lo chiudi, riducilo nell'area di notifica invece di uscire e controllalo dal relativo menu. Anche queste impostazioni vengono aggiornate in tempo reale nel menu dell'area di notifica.",
+  "Keep Loaf a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
+    "Tieni Loaf a portata di clic. Quando lo chiudi, riducilo nell'area di notifica invece di uscire e controllalo dal relativo menu. Anche queste impostazioni vengono aggiornate in tempo reale nel menu dell'area di notifica.",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "Mantiene i controlli relativi a malware, anno ed Episodio non corrispondente, ma consente pacchetti di Stagioni e file sovradimensionati. Equivale a premere Estendi ricerca nel selettore.",
   "Kids & Family": "Bambini e famiglia",
@@ -423,13 +423,13 @@ const coverage: Record<string, string> = {
   OK: "OK",
   Official: "Ufficiale",
   Oldest: "Meno recenti",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
-    "Sul web, Harbor può accedere solo agli Add-on che consentono l'accesso dal browser (Torrentio, TorBox, Cinemeta). Per i titoli non ancora usciti, di solito non esiste ancora alcuna fonte.",
+  "On the web, Loaf can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
+    "Sul web, Loaf può accedere solo agli Add-on che consentono l'accesso dal browser (Torrentio, TorBox, Cinemeta). Per i titoli non ancora usciti, di solito non esiste ancora alcuna fonte.",
   Ongoing: "In corso",
   "Only the cash you withdrew": "Il solo denaro che hai prelevato",
   "Only the original sum borrowed": "Il solo capitale iniziale",
   "Open Discord's webhook help": "Apri la guida di Discord ai webhook",
-  "Open Harbor on desktop to link Discord.": "Apri Harbor sul desktop per collegare Discord.",
+  "Open Loaf on desktop to link Discord.": "Apri Loaf sul desktop per collegare Discord.",
   "Open in Big Picture": "Apri in Big Picture",
   "Open on AniList": "Apri su AniList",
   "Open on Trakt": "Apri su Trakt",
@@ -463,8 +463,8 @@ const coverage: Record<string, string> = {
     "Scegli fino a {max} artisti da mostrare sul tuo profilo.",
   "Pick what to save, then everything you choose lands in one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
     "Scegli cosa salvare: tutto ciò che selezioni finirà in un unico file, inclusi tema, layout della home, impostazioni, Add-on, profili, lista, layout del player, avanzamento di visione e altro. L'accesso a Stremio viene escluso di proposito.",
-  "Picture shaders run on the bundled mpv engine in the Harbor desktop app. They have no effect in the browser.":
-    "Gli shader dell'immagine vengono eseguiti dal motore mpv incluso nell'app desktop Harbor. Non hanno effetto nel browser.",
+  "Picture shaders run on the bundled mpv engine in the Loaf desktop app. They have no effect in the browser.":
+    "Gli shader dell'immagine vengono eseguiti dal motore mpv incluso nell'app desktop Loaf. Non hanno effetto nel browser.",
   "Play Episode": "Riproduci episodio",
   "Play trailers in the hero": "Riproduci i trailer nella sezione hero",
   "Player screen lock": "Blocco schermo del player",
@@ -478,8 +478,8 @@ const coverage: Record<string, string> = {
   "Practise law in court for them": "Rappresentarlo in tribunale come avvocato",
   "Pre-paying the last month's rent": "A pagare in anticipo l'ultimo mese di affitto",
   "Premium movies": "Film premium",
-  "Press Play and Harbor picks the source itself instead of opening the list.":
-    "Premi Riproduci e Harbor sceglie automaticamente la fonte invece di aprire l'elenco.",
+  "Press Play and Loaf picks the source itself instead of opening the list.":
+    "Premi Riproduci e Loaf sceglie automaticamente la fonte invece di aprire l'elenco.",
   "Prices are rising overall": "I prezzi aumentano nel complesso",
   "Privacy & tracker blocking": "Privacy e blocco dei tracker",
   Producer: "Produttore",
@@ -522,12 +522,12 @@ const coverage: Record<string, string> = {
   Runtime: "Durata",
   Russian: "Russo",
   SCORE: "PUNTEGGIO",
-  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Harbor.":
-    'I file di SVP sono presenti, ma il motore VapourSynth non si carica ({err}). Di solito la causa è una voce VapourSynth obsoleta o l\'assenza del runtime Microsoft VC++. Reinstalla SVP oppure installa da Microsoft la versione più recente di "Visual C++ Redistributable (x64)", quindi riapri Harbor.',
+  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Loaf.":
+    'I file di SVP sono presenti, ma il motore VapourSynth non si carica ({err}). Di solito la causa è una voce VapourSynth obsoleta o l\'assenza del runtime Microsoft VC++. Reinstalla SVP oppure installa da Microsoft la versione più recente di "Visual C++ Redistributable (x64)", quindi riapri Loaf.',
   "Save dialog failed": "Impossibile aprire la finestra di salvataggio",
   "Save your recovery code": "Salva il codice di recupero",
-  "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
-    "Salvato {when} da Harbor {app}. Il tuo accesso a Stremio resta invariato.",
+  "Saved {when} from Loaf {app}. Your Stremio sign-in stays as is.":
+    "Salvato {when} da Loaf {app}. Il tuo accesso a Stremio resta invariato.",
   "Scanning your library…": "Scansione della raccolta…",
   "Sci-Fi": "Fantascienza",
   "Sci-Fi & Fantasy": "Fantascienza e fantasy",
@@ -707,8 +707,8 @@ const coverage: Record<string, string> = {
   "You hit the savings ceiling": "Hai raggiunto il limite massimo di risparmio",
   "You make an insurance claim. Before the insurer pays out, you usually:":
     "Presenti una richiesta di risarcimento. Prima che la compagnia assicurativa paghi, di solito devi:",
-  "You must install this addon in your Stremio account first so Harbor can fetch its works.":
-    "Devi prima installare questo Add-on nel tuo account Stremio, così Harbor potrà recuperarne i contenuti.",
+  "You must install this addon in your Stremio account first so Loaf can fetch its works.":
+    "Devi prima installare questo Add-on nel tuo account Stremio, così Loaf potrà recuperarne i contenuti.",
   "You only ever pay the minimum on a credit card each month. Over time you:":
     "Ogni mese versi soltanto l'importo minimo dovuto sulla carta di credito. Nel tempo:",
   'You sign an "NDA" with a company. You\'re agreeing to:':
@@ -758,10 +758,10 @@ const coverage: Record<string, string> = {
   "common.retry": "Riprova",
   "common.save": "Salva",
   "contains login credentials": "contiene credenziali di accesso",
-  "in Harbor settings.": "nelle Impostazioni di Harbor.",
+  "in Loaf settings.": "nelle Impostazioni di Loaf.",
   "lead roles": "ruoli da protagonista",
-  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Harbor.":
-    "libmpv non è stato caricato, quindi la riproduzione passa a HTML5 e formati come MKV potrebbero non essere riprodotti. Su Linux, installa il pacchetto libmpv della tua distribuzione, quindi riavvia Harbor.",
+  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Loaf.":
+    "libmpv non è stato caricato, quindi la riproduzione passa a HTML5 e formati come MKV potrebbero non essere riprodotti. Su Linux, installa il pacchetto libmpv della tua distribuzione, quindi riavvia Loaf.",
   "major awards": "premi importanti",
   min: "min",
   "nav.addons": "Add-on",
@@ -811,18 +811,18 @@ const coverage: Record<string, string> = {
   "update.errorServer": "Impossibile raggiungere il server degli aggiornamenti",
   "update.failed": "Aggiornamento non riuscito",
   "update.fetching": "Ricerca della versione più recente",
-  "update.harborVersion": "Harbor {version}",
+  "update.harborVersion": "Loaf {version}",
   "update.installRestart": "Installa e riavvia",
   "update.installing": "Installazione dell'aggiornamento",
-  "update.keepUsing": "Continua a usare Harbor durante il download",
+  "update.keepUsing": "Continua a usare Loaf durante il download",
   "update.later": "Più tardi",
   "update.of": "{downloaded} di {total}",
   "update.ready": "Aggiornamento pronto per l'installazione",
-  "update.restartAuto": "Harbor si riavvierà automaticamente.",
+  "update.restartAuto": "Loaf si riavvierà automaticamente.",
   "welcome.dismiss": "Inizia",
   "welcome.subtitle":
     "Ora l’interfaccia è in italiano. Puoi cambiare lingua in qualsiasi momento dalle Impostazioni.",
-  "welcome.title": "Benvenuto in Harbor",
+  "welcome.title": "Benvenuto in Loaf",
   "{avg} avg · {n} rated": "media {avg} · {n} valutati",
   "{count} friends in common#few": "{count} amici in comune",
   "{label} icon": "Icona {label}",
@@ -852,8 +852,8 @@ const coverage: Record<string, string> = {
   "780px (small)": "780 px (piccolo)",
   "Also Known As": "Conosciuto anche come",
   "An unexpected runtime error occurred.": "Si è verificato un errore di runtime imprevisto.",
-  "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
-    "Di nuovo in Harbor, vai a Manga > Configura una sorgente > Il tuo server e incolla l'indirizzo del server (per esempio {localUrl} oppure l'IP della rete locale se viene eseguito su un altro computer, per esempio {lanUrl}).",
+  "Back in Loaf: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
+    "Di nuovo in Loaf, vai a Manga > Configura una sorgente > Il tuo server e incolla l'indirizzo del server (per esempio {localUrl} oppure l'IP della rete locale se viene eseguito su un altro computer, per esempio {lanUrl}).",
   "Code: {code}": "Codice: {code}",
   "Controller preview": "Anteprima del controller",
   "Couldn't save that font. It may be invalid, or storage is full.":
@@ -861,10 +861,10 @@ const coverage: Record<string, string> = {
   "Detail:": "Dettagli:",
   "Download and run Suwayomi Server:": "Scarica e avvia Suwayomi Server:",
   "Expand {title} image": "Espandi l'immagine di {title}",
-  "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
-    "Harbor include anche un ambiente di esecuzione sperimentale per i plugin. Se vuoi scrivere un plugin per le sorgenti, consulta {path} nel repository di Harbor. Installa solo plugin provenienti da repository attendibili.",
-  "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
-    "Harbor non include manga né scraper. È un lettore. Le sorgenti le fornisci tu e ciò che contengono appartiene a chi le gestisce, non a Harbor. Esistono due modi per aggiungere sorgenti.",
+  "Loaf also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Loaf repository. Only install plugins from repositories you trust.":
+    "Loaf include anche un ambiente di esecuzione sperimentale per i plugin. Se vuoi scrivere un plugin per le sorgenti, consulta {path} nel repository di Loaf. Installa solo plugin provenienti da repository attendibili.",
+  "Loaf ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Loaf. There are two ways to add sources.":
+    "Loaf non include manga né scraper. È un lettore. Le sorgenti le fornisci tu e ciò che contengono appartiene a chi le gestisce, non a Loaf. Esistono due modi per aggiungere sorgenti.",
   "Import failed": "Importazione non riuscita",
   "Live channel: {group}": "Canale in diretta: {group}",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
@@ -895,8 +895,8 @@ const coverage: Record<string, string> = {
   heard: "sentito",
   of: "di",
   orig: "orig.",
-  "Open the signed-in user's own Harbor profile immediately when its handle is loaded. Returns true when navigation starts and false otherwise.":
-    "Apre immediatamente il profilo Harbor dell'utente connesso non appena viene caricato il relativo handle. Restituisce true quando inizia la navigazione e false in caso contrario.",
+  "Open the signed-in user's own Loaf profile immediately when its handle is loaded. Returns true when navigation starts and false otherwise.":
+    "Apre immediatamente il profilo Loaf dell'utente connesso non appena viene caricato il relativo handle. Restituisce true quando inizia la navigazione e false in caso contrario.",
   "AI search failed.": "Ricerca con l'IA non riuscita.",
   "Add a debrid provider in Settings first.":
     "Prima aggiungi un provider debrid nelle Impostazioni.",
@@ -909,9 +909,9 @@ const coverage: Record<string, string> = {
     "Impossibile preparare questa sorgente P2P. Potrebbe non avere peer raggiungibili. Riprova o scegli un'altra sorgente.",
   "Direct torrent streaming is turned off. Turn it on in Settings > P2P & servers to stream torrents without a debrid.":
     "Lo streaming diretto da torrent è disattivato. Attivalo in Impostazioni > P2P e server per riprodurre torrent senza un servizio debrid.",
-  "Harbor could not open your browser.": "Harbor non è riuscito ad aprire il browser.",
-  "Harbor's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.":
-    "Il motore peer-to-peer di Harbor si sta avviando. Sarà pronto automaticamente tra pochi secondi, dopodiché il pulsante Riproduci funzionerà.",
+  "Loaf could not open your browser.": "Loaf non è riuscito ad aprire il browser.",
+  "Loaf's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.":
+    "Il motore peer-to-peer di Loaf si sta avviando. Sarà pronto automaticamente tra pochi secondi, dopodiché il pulsante Riproduci funzionerà.",
   Minus: "Meno",
   "None of your debrid services could deliver a working file. Pick another stream.":
     "Nessuno dei tuoi servizi debrid è riuscito a fornire un file funzionante. Scegli un altro stream.",
@@ -939,8 +939,8 @@ const coverage: Record<string, string> = {
     "Questo è un file NZB non elaborato. Prima deve essere scaricato con SABnzbd o NZBGet, poi potrà essere riprodotto.",
   "This source isn't ready on your debrid yet. Try it again in a moment or pick another.":
     "Questa sorgente non è ancora pronta sul tuo servizio debrid. Riprova tra poco o scegline un'altra.",
-  "This source only opens in an external browser, not in Harbor's player.":
-    "Questa sorgente si apre solo in un browser esterno, non nel player di Harbor.",
+  "This source only opens in an external browser, not in Loaf's player.":
+    "Questa sorgente si apre solo in un browser esterno, non nel player di Loaf.",
   "This stream has no playable source.": "Questo stream non ha una sorgente riproducibile.",
   "This stream isn't cached on your debrid yet. Try a different one from the list.":
     "Questo stream non è ancora nella cache del tuo servizio debrid. Provane uno diverso dall'elenco.",
@@ -955,15 +955,15 @@ const coverage: Record<string, string> = {
     "La chiave del tuo servizio debrid è stata rifiutata. Controllala nelle Impostazioni.",
   "Your debrid served a placeholder/error video instead of the real file. Pick another stream.":
     "Il tuo servizio debrid ha restituito un video segnaposto o di errore invece del file reale. Scegli un altro stream.",
-  "Your debrid service doesn't support queueing torrents from Harbor yet.":
-    "Il tuo servizio debrid non supporta ancora l'accodamento dei torrent da Harbor.",
+  "Your debrid service doesn't support queueing torrents from Loaf yet.":
+    "Il tuo servizio debrid non supporta ancora l'accodamento dei torrent da Loaf.",
   "Your debrid subscription has expired.": "Il tuo abbonamento debrid è scaduto.",
   "Your debrid took too long to respond. Hit Play again, or try another stream.":
     "Il tuo servizio debrid ha impiegato troppo tempo a rispondere. Premi di nuovo Riproduci oppure prova un altro stream.",
   "Your {name} subscription looks expired.": "L'abbonamento a {name} sembra scaduto.",
   "{name} is over its traffic or fair-use limit right now.":
     "{name} ha raggiunto il limite di traffico o di utilizzo corretto.",
-  "{name} is rate-limiting Harbor right now.": "{name} sta limitando le richieste di Harbor.",
+  "{name} is rate-limiting Loaf right now.": "{name} sta limitando le richieste di Loaf.",
   "{name} is temporarily unavailable (server error).":
     "{name} è temporaneamente non disponibile a causa di un errore del server.",
   "{name} rejected your API key.": "{name} ha rifiutato la tua chiave API.",
@@ -986,8 +986,8 @@ const coverage: Record<string, string> = {
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
     "Connetti Jellyfin, Emby o Plex in Sorgenti di streaming.",
   "Connect and sync": "Connetti e sincronizza",
-  "Connect books you own, reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "Connetti i libri che possiedi, le sorgenti di lettura e i servizi di metadati. Harbor mantiene ordinato lo scaffale, mentre ogni sorgente resta sotto il tuo controllo.",
+  "Connect books you own, reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "Connetti i libri che possiedi, le sorgenti di lettura e i servizi di metadati. Loaf mantiene ordinato lo scaffale, mentre ogni sorgente resta sotto il tuo controllo.",
   "Connect home server": "Connetti un server domestico",
   "Connect now": "Connetti ora",
   "Connect server": "Connetti server",
@@ -999,12 +999,12 @@ const coverage: Record<string, string> = {
   "Download selected ({n})": "Scarica gli elementi selezionati ({n})",
   "Edit home server": "Modifica server domestico",
   "Every…": "Ogni…",
-  "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
-    "Harbor non ospita alcun libro. Apri una cartella su questo dispositivo, installa un'estensione per le sorgenti oppure connetti il tuo server. I metadati possono descrivere un libro, ma è la sorgente che consente a Harbor di aprirlo.",
-  "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
-    "Harbor apre Plex nel browser. La password di Plex non viene mai inserita in Harbor.",
-  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider’s default port. Credentials are stored separately.":
-    "Harbor prova HTTP, HTTPS, i proxy inversi e la porta predefinita del provider. Le credenziali vengono archiviate separatamente.",
+  "Loaf does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Loaf open it.":
+    "Loaf non ospita alcun libro. Apri una cartella su questo dispositivo, installa un'estensione per le sorgenti oppure connetti il tuo server. I metadati possono descrivere un libro, ma è la sorgente che consente a Loaf di aprirlo.",
+  "Loaf opens Plex in your browser. Your Plex password is never entered in Loaf.":
+    "Loaf apre Plex nel browser. La password di Plex non viene mai inserita in Loaf.",
+  "Loaf tries HTTP, HTTPS, reverse proxies, and the provider’s default port. Credentials are stored separately.":
+    "Loaf prova HTTP, HTTPS, i proxy inversi e la porta predefinita del provider. Le credenziali vengono archiviate separatamente.",
   "Home server": "Server domestico",
   "Home server quality": "Qualità del server domestico",
   "Home servers": "Server domestici",
@@ -1071,23 +1071,23 @@ const coverage: Record<string, string> = {
   "Direct/debrid only": "Solo diretto/debrid",
   "Match subtitles across languages (experimental)":
     "Abbina i sottotitoli tra lingue diverse (sperimentale)",
-  "When the audio and subtitle use different languages, Harbor compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
-    "Quando audio e sottotitoli usano lingue diverse, Harbor confronta un sottotitolo corrispondente alla versione nella lingua dell’audio. Offre soltanto una correzione finché ogni controllo di sicurezza non è stato misurato.",
+  "When the audio and subtitle use different languages, Loaf compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
+    "Quando audio e sottotitoli usano lingue diverse, Loaf confronta un sottotitolo corrispondente alla versione nella lingua dell’audio. Offre soltanto una correzione finché ogni controllo di sicurezza non è stato misurato.",
   "New York Times": "New York Times",
-  "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
-    "Scegli se Harbor deve preferire fonti dirette e debrid, torrent peer-to-peer oppure mostrarli entrambi.",
+  "Choose whether Loaf prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
+    "Scegli se Loaf deve preferire fonti dirette e debrid, torrent peer-to-peer oppure mostrarli entrambi.",
   Recovery: "Ripristino",
   "Reload source": "Ricarica la fonte",
   "Re-open the stream you are watching and pick it back up where you left off.":
     "Riapri lo stream che stai guardando e riprendi da dove eri rimasto.",
   "Restart streaming server": "Riavvia il server di streaming",
-  "Restart Harbor's own streaming server, then reload the stream once it is back. Desktop only.":
-    "Riavvia il server di streaming di Harbor, poi ricarica lo stream quando torna attivo. Solo desktop.",
+  "Restart Loaf's own streaming server, then reload the stream once it is back. Desktop only.":
+    "Riavvia il server di streaming di Loaf, poi ricarica lo stream quando torna attivo. Solo desktop.",
   "Reloading the stream…": "Ricaricamento dello stream…",
   "Couldn't reload the stream. Try picking another source.":
     "Impossibile ricaricare lo stream. Prova a scegliere un'altra fonte.",
-  "Harbor's streaming server only runs in the desktop app.":
-    "Il server di streaming di Harbor funziona solo nell'app desktop.",
+  "Loaf's streaming server only runs in the desktop app.":
+    "Il server di streaming di Loaf funziona solo nell'app desktop.",
   "Restarting the streaming server…": "Riavvio del server di streaming…",
   "Couldn't restart the streaming server.": "Impossibile riavviare il server di streaming.",
   "The streaming server didn't come back up.": "Il server di streaming non è tornato attivo.",
@@ -1101,8 +1101,8 @@ const coverage: Record<string, string> = {
   "Wait after a stall": "Attesa dopo un blocco",
   "Holds up to {size} in memory while a video plays.":
     "Tiene in memoria fino a {size} durante la riproduzione di un video.",
-  "Harbor sizes the head start for each title and grows it once playback settles. Right for almost everyone.":
-    "Harbor calcola il margine adatto a ogni titolo e lo aumenta quando la riproduzione si stabilizza. La scelta giusta per quasi tutti.",
+  "Loaf sizes the head start for each title and grows it once playback settles. Right for almost everyone.":
+    "Loaf calcola il margine adatto a ogni titolo e lo aumenta quando la riproduzione si stabilizza. La scelta giusta per quasi tutti.",
   "The quickest start and the least memory used. Good on a fast, steady connection, or on a machine that is short on memory.":
     "L'avvio più rapido e il minor consumo di memoria. Indicato con una connessione veloce e stabile, oppure su un computer con poca memoria.",
   "Ignore this title": "Ignora questo titolo",
@@ -1129,8 +1129,8 @@ const coverage: Record<string, string> = {
   "Paste your TheIntroDB API key": "Incolla la tua chiave API TheIntroDB",
   "Optional. TheIntroDB answers without a key, but a key raises your rate limit so timing keeps arriving when you binge. Get one at":
     "Facoltativo. TheIntroDB risponde anche senza chiave, ma una chiave aumenta il limite di richieste, così i tempi continuano ad arrivare durante le maratone. Ottienine una su",
-  "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
-    "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.",
+  "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.":
+    "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.",
   "Largest first": "Prima i più grandi",
   "Smallest first": "Prima i più piccoli",
   "Default order": "Ordine predefinito",
@@ -1161,14 +1161,14 @@ const coverage: Record<string, string> = {
   "Search movies and shows to add": "Cerca film e serie da aggiungere",
   "Powers everything on this page: the web app and the phone remote.":
     "Gestisce tutto ciò che trovi in questa pagina: l'app web e il telecomando sul telefono.",
-  "Harbor on your other devices: the web app and the phone remote.":
-    "Harbor sugli altri dispositivi: app web e telecomando sul telefono.",
-  "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
-    "Cerchi Harbor nel browser o il telecomando sul telefono? Ora sono nella pagina Telecomandi.",
+  "Loaf on your other devices: the web app and the phone remote.":
+    "Loaf sugli altri dispositivi: app web e telecomando sul telefono.",
+  "Looking for Loaf in your browser or the phone remote? They moved to the Remotes page.":
+    "Cerchi Loaf nel browser o il telecomando sul telefono? Ora sono nella pagina Telecomandi.",
   "Download a movie or episode and it will appear here with its progress and offline status.":
     "Scarica un film o un episodio e apparirà qui con l'avanzamento e lo stato offline.",
-  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
-    "Piccoli script che trovano stream su siti che Harbor non conosce, installati da repository che scegli tu.",
+  "Small scripts that find streams on sites Loaf does not know about, installed from repositories you choose.":
+    "Piccoli script che trovano stream su siti che Loaf non conosce, installati da repository che scegli tu.",
   "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
     "Quando compare la scheda «Prossimo» prima della fine di un episodio, se il momento dei titoli di coda non è noto. Se è noto, compare all'inizio dei titoli di coda.",
   "Host options": "Opzioni dell'host",

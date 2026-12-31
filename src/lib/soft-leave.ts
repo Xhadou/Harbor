@@ -35,7 +35,7 @@ const LEAVES_AT_ONCE = '[data-leave="at-once"]';
 const leftNow = new Map<HTMLElement, HTMLElement>();
 
 /**
- * Whether this is an app with Harbor's look (the Mac and Windows ones). An unmount can come where there is no app to ask
+ * Whether this is an app with Loaf's look (the Mac and Windows ones). An unmount can come where there is no app to ask
  * (a test's page, a window being torn down), and an exit must never throw.
  */
 function hasExits(): boolean {

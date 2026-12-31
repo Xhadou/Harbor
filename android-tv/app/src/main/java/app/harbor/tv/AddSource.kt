@@ -100,7 +100,7 @@ internal fun SourceOffer(model: AppModel) {
                 .onFocusChanged { if (it.isFocused) focused = key else if (focused == key) focused = null },
             onClick,
         )
-        Text("Harbor has no streaming source to ask yet. Add one to play this.", style = H.body.copy(color = H.dim), modifier = Modifier.arrive(Unit, 0))
+        Text("Loaf has no streaming source to ask yet. Add one to play this.", style = H.body.copy(color = H.dim), modifier = Modifier.arrive(Unit, 0))
         Spacer(Modifier.height(14.dp))
         AnimatedVisibility(
             offers.isNotEmpty(),

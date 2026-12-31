@@ -280,7 +280,7 @@ export async function toggleWindowFullscreen(): Promise<void> {
 }
 
 /**
- * Full screen on Windows always goes through Harbor's own commands: they put the window back
+ * Full screen on Windows always goes through Loaf's own commands: they put the window back
  * where it was, maximised or not, which the window's plain switch forgets.
  */
 export async function setWindowsFullscreen(on: boolean): Promise<void> {

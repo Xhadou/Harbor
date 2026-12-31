@@ -24,7 +24,7 @@ import {
 } from "./sidebar-items";
 
 /**
- * Drives the native macOS sidebar from Harbor's own navigation model and
+ * Drives the native macOS sidebar from Loaf's own navigation model and
  * routes its clicks back. It replaces the React sidebar on macOS.
  */
 export function NativeSidebarBridge({
@@ -106,7 +106,7 @@ export function NativeSidebarBridge({
   }, [visible, collapsed]);
   useEffect(() => () => setNativeSearchParts({ sidebarShown: false }), []);
 
-  // The account menu is Harbor's own; the native profile row only opens it.
+  // The account menu is Loaf's own; the native profile row only opens it.
   const accountAnchor = useRef<HTMLDivElement>(null);
 
   const { setOpen: setSearchOpen } = useSearchActions();

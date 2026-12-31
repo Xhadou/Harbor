@@ -26,7 +26,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 /**
- * The phone's way in to [AskPage], through Harbor's service (service/src/handover.ts). The TV keeps
+ * The phone's way in to [AskPage], through Loaf's service (service/src/handover.ts). The TV keeps
  * a P-256 key and shows a short code; the phone page (service/src/handover-page.ts) seals its
  * answer to both, as a Mac answers this TV's link request. The code travels only in the address's
  * fragment, which a browser never sends, so the service passes the answer on without reading it.

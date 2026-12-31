@@ -83,7 +83,7 @@ export function AccountStub() {
   const tabs = [
     { id: "you" as const, label: t("Your profile") },
     { id: "profiles" as const, label: t("Profiles") },
-    { id: "harbor" as const, label: t("Harbor account") },
+    { id: "harbor" as const, label: t("Loaf account") },
     { id: "provider" as const, label: t("Account provider") },
     ...(isNuvio
       ? [{ id: "nuvio" as const, label: t("Nuvio") }]
@@ -157,7 +157,7 @@ export function AccountStub() {
       setRestrictedModal({
         title: t("Accessible for primary profile"),
         description: t(
-          "Harbor master cloud account management is restricted to the primary profile.",
+          "Loaf master cloud account management is restricted to the primary profile.",
         ),
       });
       return;
@@ -251,7 +251,7 @@ function NuvioTab() {
       </Section>
       <Section
         title={t("Synced addons")}
-        subtitle={t("Harbor pulls addons configured in your Nuvio profile.")}
+        subtitle={t("Loaf pulls addons configured in your Nuvio profile.")}
       >
         <NuvioSyncedAddonsCard />
       </Section>
@@ -279,10 +279,10 @@ function ProfilesTab() {
     <Section
       title={t("Profiles")}
       subtitle={t(
-        "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.",
+        "Create profiles for the people who use Loaf. Each can have its own appearance, settings, and PIN.",
       )}
     >
-      <SettingGroup label={t("Everyone on this Harbor")}>
+      <SettingGroup label={t("Everyone on this Loaf")}>
         <p className={`max-w-[70ch] ${ROW_DESC}`}>
           {isPrimary
             ? t(
@@ -334,7 +334,7 @@ function StremioTab({ manage, own }: { manage: boolean; own: boolean }) {
         <Section
           title={t("Stremio install links")}
           subtitle={t(
-            "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.",
+            "Loaf catches stremio:// install links so the configure-and-install flow stays inside the app.",
           )}
         >
           <StremioDeeplinkRow />
@@ -344,7 +344,7 @@ function StremioTab({ manage, own }: { manage: boolean; own: boolean }) {
         <Section
           title={t("Synced addons")}
           subtitle={t(
-            "Harbor pulls your addon collection from Stremio. Manage individual addons in Streaming sources.",
+            "Loaf pulls your addon collection from Stremio. Manage individual addons in Streaming sources.",
           )}
         >
           <SyncedAddonsCard />
@@ -364,11 +364,11 @@ function StremioDeeplinkRow() {
   return (
     <SettingGroup>
       <ToggleRow
-        label={t("Catch stremio:// install links inside Harbor")}
+        label={t("Catch stremio:// install links inside Loaf")}
         sub={t(
           authKey
-            ? "Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop)."
-            : "Harbor's in-app installer animates the manifest install and keeps you in context. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).",
+            ? "Loaf's in-app installer animates the manifest install and keeps you in context. Anything Loaf installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Loaf still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop)."
+            : "Loaf's in-app installer animates the manifest install and keeps you in context. Turn this off and Stremio becomes the only handler for stremio:// links; Loaf still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).",
         )}
         leading={<Link2 size={18} strokeWidth={2} />}
         value={on}
@@ -383,10 +383,10 @@ function StremioDeeplinkRow() {
           <p className={`max-w-[66ch] ${ROW_DESC}`}>
             {on
               ? t(
-                  "Heads up: if Stremio is also installed, Windows may ask which app to use the first time a stremio:// link fires. Pick Harbor to make it stick.",
+                  "Heads up: if Stremio is also installed, Windows may ask which app to use the first time a stremio:// link fires. Pick Loaf to make it stick.",
                 )
               : t(
-                  "stremio:// links now open in the Stremio app. Harbor will only install when you trigger it from inside Harbor.",
+                  "stremio:// links now open in the Stremio app. Loaf will only install when you trigger it from inside Loaf.",
                 )}
           </p>
         </div>

@@ -43,12 +43,12 @@ const chrome: Record<string, string> = {
   "profile.switch": "تبديل الملف الشخصي",
   "profile.primary": "أساسي",
   "profile.signedIn": "تم تسجيل الدخول إلى Stremio",
-  "Signed in to Harbor": "تم تسجيل الدخول إلى Harbor",
-  "Signed out of Harbor": "تم تسجيل الخروج من Harbor",
-  "Sign out of Harbor": "تسجيل الخروج من Harbor",
+  "Signed in to Loaf": "تم تسجيل الدخول إلى Loaf",
+  "Signed out of Loaf": "تم تسجيل الخروج من Loaf",
+  "Sign out of Loaf": "تسجيل الخروج من Loaf",
   "profile.fallback": "ملف شخصي",
 
-  "welcome.title": "مرحبًا بك في Harbor",
+  "welcome.title": "مرحبًا بك في Loaf",
   "welcome.subtitle": "الواجهة الآن باللغة العربية. يمكنك التبديل في أي وقت من الإعدادات.",
   "welcome.dismiss": "ابدأ الآن",
 

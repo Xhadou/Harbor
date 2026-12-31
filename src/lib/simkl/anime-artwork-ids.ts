@@ -66,7 +66,7 @@ async function resolveSimklAnimeArtworkIds(simklId: number): Promise<SimklAnimeA
 }
 
 /**
- * Resolve the artwork ids Harbor needs from a Simkl anime id. The activity
+ * Resolve the artwork ids Loaf needs from a Simkl anime id. The activity
  * cache knows the mappings for titles the user has already synced; otherwise
  * Simkl's public anime endpoint fills in the rest. Results are cached because
  * a home rail can mount the same franchise in several places at once.

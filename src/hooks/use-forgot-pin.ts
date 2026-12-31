@@ -25,7 +25,7 @@ export type ForgotPin = {
   takeOff: () => void;
 };
 
-/** Taking off a PIN nobody remembers; null for one that is not Harbor's to reset. */
+/** Taking off a PIN nobody remembers; null for one that is not Loaf's to reset. */
 export function useForgotPin(lock: PinLock | null | undefined): ForgotPin | null {
   const t = useT();
   const { profiles, updateProfile } = useProfiles();
@@ -42,10 +42,10 @@ export function useForgotPin(lock: PinLock | null | undefined): ForgotPin | null
     proof,
     text: !proof
       ? t(
-          "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.",
+          "Your Loaf password takes a forgotten PIN off, but this device isn't signed in to Loaf. Sign in from Settings on another profile, then try again.",
         )
       : proof.by === "harbor"
-        ? t("Type the Harbor password for {name}. It takes this PIN off on all your devices.", {
+        ? t("Type the Loaf password for {name}. It takes this PIN off on all your devices.", {
             name: proof.name,
           })
         : t("Type the Stremio password for {name}. It takes this PIN off.", { name: proof.name }),

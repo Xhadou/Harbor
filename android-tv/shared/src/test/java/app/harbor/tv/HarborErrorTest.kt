@@ -53,8 +53,8 @@ class HarborErrorTest {
     @Test fun cloudflareHtmlPageIsNotParsedAsJson() {
         val html = "<!DOCTYPE html><html><head><title>Error 1015</title></head><body>You are being rate limited</body></html>"
         assertEquals(accountMessage("rate_limited", null, 429), apiFailure(429, html).message)
-        assertEquals("Harbor isn't answering right now. Try again in a moment.", apiFailure(502, html).message)
-        assertEquals("Harbor isn't answering right now. Try again in a moment.", apiFailure(522, html).message)
+        assertEquals("Loaf isn't answering right now. Try again in a moment.", apiFailure(502, html).message)
+        assertEquals("Loaf isn't answering right now. Try again in a moment.", apiFailure(522, html).message)
         assertEquals("Something went wrong. Try again.", apiFailure(403, html).message)
     }
 
@@ -85,7 +85,7 @@ class HarborErrorTest {
 
     @Test fun aPageAskingOnlyForThePasswordSpeaksOnlyOfThePassword() {
         assertEquals("That password isn't right. Try again.", passwordMessage(apiFailure(403, """{"error":"bad_credentials"}""")))
-        assertEquals("Couldn't reach Harbor. Check your connection and try again.", passwordMessage(networkFailure()))
+        assertEquals("Couldn't reach Loaf. Check your connection and try again.", passwordMessage(networkFailure()))
     }
 
     @Test fun anUnknownCodeFallsBackToTheStatus() {
@@ -102,7 +102,7 @@ class HarborErrorTest {
         assertFalse(apiFailure(422, "").retryable)
         assertFalse(apiFailure(401, "").retryable)
         assertNull(networkFailure().code.takeIf { it != "network" })
-        assertEquals("Couldn't reach Harbor. Check your connection and try again.", networkFailure().message)
+        assertEquals("Couldn't reach Loaf. Check your connection and try again.", networkFailure().message)
     }
 
     @Test fun theLogHearsOfTheKindAndNeverTheWords() {

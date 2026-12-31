@@ -9,8 +9,8 @@ const windows: Record<string, string> = {
   "Covers everything. The taskbar is hidden.": "Couvre tout. La barre des tâches est masquée.",
   "Nothing on this PC is syncing. Sign in again and it carries on.":
     "Rien n’est synchronisé sur ce PC. Reconnectez-vous et la synchronisation reprendra.",
-  "Harbor now needs an account. Your profiles and settings on this PC move into it.":
-    "Harbor nécessite désormais un compte. Vos profils et réglages sur ce PC y sont repris.",
+  "Loaf now needs an account. Your profiles and settings on this PC move into it.":
+    "Loaf nécessite désormais un compte. Vos profils et réglages sur ce PC y sont repris.",
   "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this PC, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
     "Cette action supprime {username}, sa page publique, ses amis et tout ce qui y est synchronisé. Elle est irréversible. Ses profils sont retirés de ce PC et vos autres appareils sont déconnectés. Les vidéos téléchargées restent dans leur dossier. Stremio et vos autres services gardent leurs données.",
   "The terms the Windows app is distributed under, as it includes mpv, FFmpeg and other GPL software.":
@@ -20,7 +20,7 @@ const windows: Record<string, string> = {
   "Hide sidebar": "Masquer la barre latérale",
   "Show or hide the sidebar": "Afficher ou masquer la barre latérale",
   "This one can't be changed.": "Ce raccourci ne peut pas être modifié.",
-  "Harbor links": "Liens Harbor",
+  "Loaf links": "Liens Loaf",
   "Open harbor:// links in this app": "Ouvrir les liens harbor:// dans cette application",
   "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
     "Les invitations ainsi que les titres et listes partagés utilisent ces liens. Si vous désactivez cette option, l'application qui les ouvrait auparavant les ouvrira de nouveau.",

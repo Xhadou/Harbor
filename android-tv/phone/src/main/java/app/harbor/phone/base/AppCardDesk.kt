@@ -95,7 +95,7 @@ class AppCardDesk(private val mine: ProfileParts) : CardDesk() {
     override fun newCollection(title: Meta) { way.editing = CollectionDraft(adding = title) }
 
     override fun share(title: Meta) {
-        // Harbor's own address of a title, as the iPhone shares it.
+        // Loaf's own address of a title, as the iPhone shares it.
         val id = otherId(title.id) ?: title.id
         val link = "harbor://detail/${title.type}/${Uri.encode(id)}"
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)

@@ -80,7 +80,7 @@ function notify(message) {
     "-e",
     "on run argv",
     "-e",
-    'display notification (item 1 of argv) with title "Harbor backup failed"',
+    'display notification (item 1 of argv) with title "Loaf backup failed"',
     "-e",
     "end run",
     message,

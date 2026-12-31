@@ -15,7 +15,7 @@
     {
       "file": "AddonChrome.kt",
       "line": 79,
-      "value": "Harbor plays what your addons find. Browse the public directory, add one by URL, sign in ",
+      "value": "Loaf plays what your addons find. Browse the public directory, add one by URL, sign in ",
       "why": "fallback lambda"
     },
     {
@@ -45,7 +45,7 @@
     {
       "file": "AddonsBrowse.kt",
       "line": 379,
-      "value": "Harbor could not reach the addon directory. Check this TV's network, then press Retry.",
+      "value": "Loaf could not reach the addon directory. Check this TV's network, then press Retry.",
       "why": "sibling argument"
     },
     {
@@ -57,7 +57,7 @@
     {
       "file": "AddonsOrder.kt",
       "line": 79,
-      "value": "Harbor asks your addons for streams from the top down and ranks what comes back. ",
+      "value": "Loaf asks your addons for streams from the top down and ranks what comes back. ",
       "why": "fallback lambda"
     },
     {
@@ -111,7 +111,7 @@
     {
       "file": "DetailChrome.kt",
       "line": 93,
-      "value": "Harbor could not reach the catalog servers. Check the connection and open it again.",
+      "value": "Loaf could not reach the catalog servers. Check the connection and open it again.",
       "why": "sibling argument"
     },
     {
@@ -183,13 +183,13 @@
     {
       "file": "LiveShell.kt",
       "line": 83,
-      "value": "Harbor could not reach $provider.",
+      "value": "Loaf could not reach $provider.",
       "why": "fallback lambda"
     },
     {
       "file": "LiveShell.kt",
       "line": 72,
-      "value": "Harbor plays IPTV from your own provider. Add a playlist and the guide fills in.",
+      "value": "Loaf plays IPTV from your own provider. Add a playlist and the guide fills in.",
       "why": "sibling argument"
     },
     {
@@ -207,7 +207,7 @@
     {
       "file": "PlayerUi.kt",
       "line": 698,
-      "value": "Harbor is still reading this stream. Details appear once the first ",
+      "value": "Loaf is still reading this stream. Details appear once the first ",
       "why": "fallback lambda"
     },
     {
@@ -243,7 +243,7 @@
     {
       "file": "StreamDialogs.kt",
       "line": 144,
-      "value": "Harbor tried $triedCount sources for $what and none of them played.",
+      "value": "Loaf tried $triedCount sources for $what and none of them played.",
       "why": "fallback lambda"
     }
   ],
@@ -419,7 +419,7 @@
     {
       "file": "LiveShell.kt",
       "line": 80,
-      "value": "Harbor could not reach the provider.",
+      "value": "Loaf could not reach the provider.",
       "why": "sibling argument"
     },
     {
@@ -461,13 +461,13 @@
     {
       "file": "OnboardStepsAccount.kt",
       "line": 529,
-      "value": "Skip this and Harbor runs on Cinemeta. You just see fewer rows.",
+      "value": "Skip this and Loaf runs on Cinemeta. You just see fewer rows.",
       "why": "fallback lambda"
     },
     {
       "file": "OnboardStepsAccount.kt",
       "line": 803,
-      "value": "Skip this and Harbor still works. Your library just stays local.",
+      "value": "Skip this and Loaf still works. Your library just stays local.",
       "why": "fallback lambda"
     },
     {
@@ -515,7 +515,7 @@
     {
       "file": "OnboardStepsTaste.kt",
       "line": 1480,
-      "value": "Harbor account linked as $harborName",
+      "value": "Loaf account linked as $harborName",
       "why": "fallback lambda"
     },
     {
@@ -863,7 +863,7 @@
     {
       "file": "PlayerSwapSources.kt",
       "line": 122,
-      "value": "Harbor could not reach your debrid service. Check the network and try again.",
+      "value": "Loaf could not reach your debrid service. Check the network and try again.",
       "why": "fallback lambda"
     },
     {
@@ -947,7 +947,7 @@
     {
       "file": "PlayerSwapSources.kt",
       "line": 118,
-      "value": "Your debrid service is asking Harbor to slow down. Wait a moment and try again.",
+      "value": "Your debrid service is asking Loaf to slow down. Wait a moment and try again.",
       "why": "fallback lambda"
     },
     {
@@ -1049,13 +1049,13 @@
     {
       "file": "StreamDialogs.kt",
       "line": 146,
-      "value": "Harbor could not get a working stream for $what.",
+      "value": "Loaf could not get a working stream for $what.",
       "why": "fallback lambda"
     },
     {
       "file": "StreamDialogs.kt",
       "line": 110,
-      "value": "Harbor could not reach your debrid service. Check the network and try again.",
+      "value": "Loaf could not reach your debrid service. Check the network and try again.",
       "why": "fallback lambda"
     },
     {
@@ -1103,7 +1103,7 @@
     {
       "file": "StreamDialogs.kt",
       "line": 106,
-      "value": "Your debrid service is asking Harbor to slow down. Wait a moment and try again.",
+      "value": "Your debrid service is asking Loaf to slow down. Wait a moment and try again.",
       "why": "fallback lambda"
     },
     {
@@ -1160,7 +1160,7 @@
     },
     {
       "file": "AddonsPage.kt",
-      "value": "Browse the public directory, add one by URL, set the order Harbor asks them in, ",
+      "value": "Browse the public directory, add one by URL, set the order Loaf asks them in, ",
       "why": "literal no longer in the file"
     },
     {
@@ -1205,17 +1205,17 @@
     },
     {
       "file": "AudioCaps.kt",
-      "value": "Your receiver lists $codec but Harbor's audio engine was not cleared to send it. Check the surround sound setting in the system audio menu.",
+      "value": "Your receiver lists $codec but Loaf's audio engine was not cleared to send it. Check the surround sound setting in the system audio menu.",
       "why": "literal no longer in the file"
     },
     {
       "file": "OnboardStepsAccount.kt",
-      "value": "An auth key from a Stremio session on another device. Harbor stores the key, ",
+      "value": "An auth key from a Stremio session on another device. Loaf stores the key, ",
       "why": "literal no longer in the file"
     },
     {
       "file": "OnboardStepsAccount.kt",
-      "value": "Harbor is an independent client. It is not affiliated with or endorsed ",
+      "value": "Loaf is an independent client. It is not affiliated with or endorsed ",
       "why": "literal no longer in the file"
     },
     {
@@ -1230,7 +1230,7 @@
     },
     {
       "file": "PlayerAudio.kt",
-      "value": "Every audio track here is a format your receiver claims, so Harbor cannot stop the bitstream on this file.",
+      "value": "Every audio track here is a format your receiver claims, so Loaf cannot stop the bitstream on this file.",
       "why": "literal no longer in the file"
     },
     {
@@ -1245,7 +1245,7 @@
     },
     {
       "file": "PlayerAudioPane.kt",
-      "value": "Harbor has not read an audio track from this stream yet.",
+      "value": "Loaf has not read an audio track from this stream yet.",
       "why": "literal no longer in the file"
     },
     {
@@ -1265,7 +1265,7 @@
     },
     {
       "file": "PlayerAudioPane.kt",
-      "value": "This output takes plain PCM only, so Harbor decodes every track on this device.",
+      "value": "This output takes plain PCM only, so Loaf decodes every track on this device.",
       "why": "literal no longer in the file"
     },
     {
@@ -1305,7 +1305,7 @@
     },
     {
       "file": "PlayerAudioTracks.kt",
-      "value": "Low. Harbor still hands surround formats straight to your receiver, so a receiver that overstates what it decodes can still play silent.",
+      "value": "Low. Loaf still hands surround formats straight to your receiver, so a receiver that overstates what it decodes can still play silent.",
       "why": "literal no longer in the file"
     },
     {
@@ -1320,7 +1320,7 @@
     },
     {
       "file": "PlayerAudioTracks.kt",
-      "value": "You lose surround and lossless audio. If every track in the file is a format your receiver claims, Harbor cannot stop the bitstream and will say so.",
+      "value": "You lose surround and lossless audio. If every track in the file is a format your receiver claims, Loaf cannot stop the bitstream and will say so.",
       "why": "literal no longer in the file"
     },
     {
@@ -1360,7 +1360,7 @@
     },
     {
       "file": "PlayerFacts.kt",
-      "value": "Harbor turned it off after repeated bad samples.",
+      "value": "Loaf turned it off after repeated bad samples.",
       "why": "literal no longer in the file"
     },
     {
@@ -1410,7 +1410,7 @@
     },
     {
       "file": "PlayerVideo.kt",
-      "value": "Harbor could not read the Dolby Vision profile in this file, and this display does ",
+      "value": "Loaf could not read the Dolby Vision profile in this file, and this display does ",
       "why": "literal no longer in the file"
     },
     {
@@ -1480,7 +1480,7 @@
     },
     {
       "file": "SettingsPage.kt",
-      "value": "Harbor asks your addons for titles and descriptions in this language. ",
+      "value": "Loaf asks your addons for titles and descriptions in this language. ",
       "why": "literal no longer in the file"
     },
     {
@@ -1590,7 +1590,7 @@
     },
     {
       "file": "StreamDialogs.kt",
-      "value": "Harbor needs at least one streaming source before it can play $what. ",
+      "value": "Loaf needs at least one streaming source before it can play $what. ",
       "why": "literal no longer in the file"
     },
     {
@@ -1843,7 +1843,7 @@
     {
       "file": "HarborLan.kt",
       "line": 250,
-      "value": "Harbor TV",
+      "value": "Loaf TV",
       "kind": "copy"
     },
     {
@@ -2893,7 +2893,7 @@
     {
       "file": "ThemeSync.kt",
       "line": 71,
-      "value": "Harbor default",
+      "value": "Loaf default",
       "kind": "copy"
     },
     {

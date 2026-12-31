@@ -852,7 +852,7 @@ export function clearCachedWatchProgress(): void {
 }
 
 /**
- * Pushes watch progress to Nuvio for the active Harbor profile.
+ * Pushes watch progress to Nuvio for the active Loaf profile.
  * Progress is saved in integer seconds.
  */
 export async function pushWatchProgressToNuvio(
@@ -2946,7 +2946,7 @@ function setCachedNuvioManifest(url: string, manifest: Addon["manifest"]): void 
 }
 
 /**
- * Resolves full Harbor Addon objects from Nuvio for the given profile.
+ * Resolves full Loaf Addon objects from Nuvio for the given profile.
  * Falls back to cache if network is unavailable or slow.
  */
 export function fetchNuvioAddons(harborProfileId?: string | number): Promise<Addon[]> {

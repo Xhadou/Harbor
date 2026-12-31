@@ -21,7 +21,7 @@ def resign(app: Path, entitlements: Path) -> None:
     frameworks = app / "Contents/Frameworks"
     libraries = sorted(frameworks.glob("*.dylib"))
     if not executable.is_file() or not any(path.name.startswith("libmpv.") for path in libraries):
-        raise RuntimeError("A complete Harbor executable and bundled libmpv are required before signing")
+        raise RuntimeError("A complete Loaf executable and bundled libmpv are required before signing")
     # No --deep signing: it can re-sign nested code with unintended entitlements.
     # Every command must succeed; never turn a codesign failure into a warning.
     for binary in [*libraries, *sidecars(executable)]:

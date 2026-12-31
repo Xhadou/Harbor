@@ -14,8 +14,8 @@ const watching: Record<string, string> = {
   "Add new episodes to queue": "إضافة الحلقات الجديدة إلى قائمة الانتظار",
   "Right-click a show and choose Add new episodes to queue.":
     "انقر بالزر الأيمن على مسلسل واختر إضافة الحلقات الجديدة إلى قائمة الانتظار.",
-  "New episodes of these shows are added while Harbor is open. Removing a show keeps the episodes already in your queue.":
-    "تُضاف الحلقات الجديدة من هذه المسلسلات أثناء تشغيل Harbor. إزالة مسلسل تُبقي الحلقات الموجودة في قائمة الانتظار.",
+  "New episodes of these shows are added while Loaf is open. Removing a show keeps the episodes already in your queue.":
+    "تُضاف الحلقات الجديدة من هذه المسلسلات أثناء تشغيل Loaf. إزالة مسلسل تُبقي الحلقات الموجودة في قائمة الانتظار.",
   "Your queue is empty.": "قائمة الانتظار فارغة.",
   "Clear this list?": "مسح هذه القائمة؟",
   "Open your queue": "فتح قائمة الانتظار",

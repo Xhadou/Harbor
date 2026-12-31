@@ -1,4 +1,4 @@
-//! Opening Harbor's window where it was closed, when that is a screen of another scale than the
+//! Opening Loaf's window where it was closed, when that is a screen of another scale than the
 //! one it is made on. Tao then multiplies the window's size by the difference (WM_DPICHANGED).
 //! Windows doesn't document whether a hidden window hears of the new scale when it is moved or
 //! only once it is shown, so the place is checked both times. Only the decisions, tested on

@@ -259,7 +259,7 @@ struct HandTests {
 }
 
 extension Households {
-    /// Harbor on the phone and on the TV, with one account between them and Stremio beside it.
+    /// Loaf on the phone and on the TV, with one account between them and Stremio beside it.
     @MainActor
     @Suite(.serialized, .timeLimit(.minutes(3)))
     struct OpenedAgainTests {
@@ -472,7 +472,7 @@ extension Households {
             #expect(app.setting("seekForwardStepSec") != 45)
         }
 
-        /// "Who's watching" every quarter of an hour: asked as Harbor is opened, and never over a film.
+        /// "Who's watching" every quarter of an hour: asked as Loaf is opened, and never over a film.
         @Test func whoIsWatchingIsAskedOnceItsTimeIsUp() async throws {
             let web = try await serve(), app = try await phone(web, on: me), deeds = Returning.Deeds.of(app)
             deeds.opened()
@@ -505,7 +505,7 @@ extension Households {
             #expect(app.center.asksParent)
         }
 
-        /// A held child's way out is its parent's PIN, however often Harbor is opened over the question.
+        /// A held child's way out is its parent's PIN, however often Loaf is opened over the question.
         @Test func aHeldChildStaysWhereItIs() async throws {
             let web = try await serve(), app = try await phone(web, on: child), deeds = Returning.Deeds.of(app)
             app.pins.set(PinStore.parent(child.syncId), "1234")

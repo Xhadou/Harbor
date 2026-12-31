@@ -67,7 +67,7 @@ class LostKey(cause: Throwable? = null) : Exception("the key for the kept values
 
 /**
  * Preferences whose values are sealed on the disk, names in the clear. They are opened once and then read from memory.
- * Where the key is lost nothing of them can be read again: they are emptied, and Harbor asks for a sign-in.
+ * Where the key is lost nothing of them can be read again: they are emptied, and Loaf asks for a sign-in.
  */
 class Sealed(private val file: SharedPreferences, private val keeper: KeyKeeper) : SharedPreferences {
     private val key: SecretKeySpec
@@ -78,7 +78,7 @@ class Sealed(private val file: SharedPreferences, private val keeper: KeyKeeper)
         val kept = file.getString(KEY, null)?.let { runCatching { keeper.open(decoded(it)) }.getOrNull()?.takeIf { k -> k.size == 32 } }
         if (kept == null) {
             val fresh = ByteArray(32).also(SecureRandom()::nextBytes)
-            // A phone whose Keystore doesn't work at all still runs Harbor; it asks for the sign-in at every start.
+            // A phone whose Keystore doesn't work at all still runs Loaf; it asks for the sign-in at every start.
             val shut = runCatching { encoded(keeper.seal(fresh)) }.getOrNull()
             file.edit().clear().apply { if (shut != null) putString(KEY, shut) }.commit()
             key = SecretKeySpec(fresh, "AES")

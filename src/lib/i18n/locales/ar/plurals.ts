@@ -1,12 +1,12 @@
 const plurals: Record<string, string> = {
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "إضافة {n} عنوان من قائمة مشاهدة Harbor إلى Trakt؟ يتخطّى Trakt أي عنوان موجود لديه بالفعل.",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "إضافة {n} عنوان من قائمة مشاهدة Harbor إلى Trakt؟ يتخطّى Trakt أي عنوان موجود لديه بالفعل.",
-  "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "إضافة {n} عنوان من قائمة مشاهدة Trakt إلى Harbor؟",
-  "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "إضافة {n} عنوان من قائمة مشاهدة Trakt إلى Harbor؟",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#few":
+    "إضافة {n} عنوان من قائمة مشاهدة Loaf إلى Trakt؟ يتخطّى Trakt أي عنوان موجود لديه بالفعل.",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#one":
+    "إضافة {n} عنوان من قائمة مشاهدة Loaf إلى Trakt؟ يتخطّى Trakt أي عنوان موجود لديه بالفعل.",
+  "Add {n} titles from your Trakt watchlist to Loaf?#few":
+    "إضافة {n} عنوان من قائمة مشاهدة Trakt إلى Loaf؟",
+  "Add {n} titles from your Trakt watchlist to Loaf?#one":
+    "إضافة {n} عنوان من قائمة مشاهدة Trakt إلى Loaf؟",
   "After {n} episodes#few": "بعد {n} حلقات",
   "After {n} episodes#one": "بعد {n} حلقات",
   "All {n} channels loaded#few": "تم تحميل جميع القنوات ({n})",

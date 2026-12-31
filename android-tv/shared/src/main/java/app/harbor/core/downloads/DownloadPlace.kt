@@ -35,7 +35,7 @@ class DownloadPlace(val folder: File, private val write: (() -> Unit) -> Unit = 
         return all.map { finished(it.copy(path = File(folder, it.path).path)) }
     }
 
-    /** Its file came whole, and Harbor ended before that was written down: a file has its name only once it is whole. */
+    /** Its file came whole, and Loaf ended before that was written down: a file has its name only once it is whole. */
     private fun finished(d: DownloadItem): DownloadItem {
         val file = File(d.path)
         if (!d.active || !file.isFile || File(d.partPath).exists() || (d.total != null && d.total != file.length())) return d

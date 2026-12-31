@@ -1,4 +1,4 @@
-//! Tells a click in Windows' media panel from a media key. Both reach Harbor as the same event.
+//! Tells a click in Windows' media panel from a media key. Both reach Loaf as the same event.
 
 /// The programs that show the panel: in the volume display, the quick settings and on the
 /// lock screen, by version of Windows.

@@ -15,7 +15,7 @@ export async function quietBeforeInstall(): Promise<void> {
   }
 }
 
-/** On the Mac Harbor's own command also sees to the app's file name. */
+/** On the Mac Loaf's own command also sees to the app's file name. */
 export async function relaunchHarbor(): Promise<void> {
   const { isMacDesktop } = await import("@/lib/platform");
   if (isMacDesktop()) {

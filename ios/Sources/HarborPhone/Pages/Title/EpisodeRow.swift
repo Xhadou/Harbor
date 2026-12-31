@@ -34,7 +34,7 @@ struct EpisodeFacts: Equatable {
                                                    minutes: e.runtime.map { tr("{n} min", ["n": $0]) }, date: EpisodeText.date(v.released)), score])
     }
 
-    /// "4. Cold Harbor", or "Episode 4" where it has no name.
+    /// "4. Cold Loaf", or "Episode 4" where it has no name.
     @MainActor private static func named(_ v: Video, _ n: Int) -> String {
         guard let t = v.title?.nilIfBlank, t != "Episode \(n)" else { return tr("Episode {n}", ["n": n]) }
         return "\(n). \(t)"

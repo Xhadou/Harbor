@@ -6,7 +6,7 @@ import androidx.compose.runtime.remember
 import app.harbor.shared.BuildConfig
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Connections & keys: the services that keep track of what you watch, and the keys Harbor uses. */
+/** Connections & keys: the services that keep track of what you watch, and the keys Loaf uses. */
 @Composable
 internal fun ConnectionsPage(model: AppModel, at: SettingsStep?, nav: SettingsNav) {
     val key = at?.key
@@ -75,9 +75,9 @@ private fun ConnectionsTop(model: AppModel, nav: SettingsNav) {
     }
     SettingsHeading("Keys and ratings")
     val set = KEYS.count { model.hasKey(it.field) }
-    // Keys live sealed in the Harbor account: until it is set up for them, the row says so and opens nothing.
+    // Keys live sealed in the Loaf account: until it is set up for them, the row says so and opens nothing.
     val keysNote = when (model.vaultStatus) {
-        VaultStatus.Off -> "Kept sealed with your Harbor account, which isn't set up for that yet"
+        VaultStatus.Off -> "Kept sealed with your Loaf account, which isn't set up for that yet"
         else -> null
     }
     SettingRow(
@@ -107,7 +107,7 @@ private fun AnimePage(model: AppModel, nav: SettingsNav, t: Tracker) {
     }
     val detail = when {
         usesPrimary -> if (s != null) "Using $primaryName's" + (s.username?.let { " ($it)" } ?: "") else "$primaryName hasn't connected it"
-        noApp -> "This version of Harbor TV can't connect to MyAnimeList"
+        noApp -> "This version of Loaf TV can't connect to MyAnimeList"
         s == null -> "Sign in on your phone"
         else -> "Connected" + (s.username?.let { " as $it" } ?: "")
     }
@@ -150,7 +150,7 @@ private fun AnimeSignIn(model: AppModel, nav: SettingsNav, t: Tracker) {
     }
 }
 
-/** A key Harbor uses: its sealed settings field (the Mac's name), its name, and what it brings. */
+/** A key Loaf uses: its sealed settings field (the Mac's name), its name, and what it brings. */
 private class KeyInfo(val field: String, val label: String, val detail: String, val site: String)
 
 private val KEYS = listOf(
@@ -179,16 +179,16 @@ private fun KeysPage(model: AppModel, nav: SettingsNav) {
     }
 }
 
-/** Keys travel sealed with the Harbor account: without its vault open here, there is nowhere to keep one. */
+/** Keys travel sealed with the Loaf account: without its vault open here, there is nowhere to keep one. */
 @Composable
 private fun keysReady(model: AppModel): Boolean {
     when (model.vaultStatus) {
         VaultStatus.Ready -> return true
         VaultStatus.Locked -> {
-            SettingsNote("Keys are kept sealed with your Harbor account. Unlock it on this TV to set them here.")
+            SettingsNote("Keys are kept sealed with your Loaf account. Unlock it on this TV to set them here.")
             SettingRow("Unlock", "With a code from another device, or your recovery key", "›") { model.push(Screen.Unlock) }
         }
-        VaultStatus.Off -> SettingsNote("Keys are kept sealed with your Harbor account, which isn't set up for that yet.")
+        VaultStatus.Off -> SettingsNote("Keys are kept sealed with your Loaf account, which isn't set up for that yet.")
     }
     return false
 }

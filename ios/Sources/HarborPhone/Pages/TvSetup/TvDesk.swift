@@ -110,7 +110,7 @@ final class TvDesk {
             guard (try? await Task.sleep(for: rest)) != nil, held?.id == h.id, stand(app) == stands else { return }
             guard stands == .free else {
                 drop()
-                return app.say(stands == .child ? tr("A child's profile can't set up a TV.") : tr("Harbor master cloud account management is restricted to the primary profile."), "tv")
+                return app.say(stands == .child ? tr("A child's profile can't set up a TV.") : tr("Loaf master cloud account management is restricted to the primary profile."), "tv")
             }
             await Way.shared.closeSheets()
             guard held?.id == h.id, stand(app) == .free else { return }
@@ -149,9 +149,9 @@ final class TvDesk {
 
     static func words(_ why: TvSetup.Failure) -> String {
         switch why {
-        case .foreign: tr("This code isn't from a Harbor TV.")
+        case .foreign: tr("This code isn't from a Loaf TV.")
         case .ended: tr("This code has ended. Scan the one your TV shows now.")
-        case .unreachable: tr("Couldn't reach Harbor. Check your connection and try again.")
+        case .unreachable: tr("Couldn't reach Loaf. Check your connection and try again.")
         case .unavailable: tr("This TV can't be set up right now. Try again in a while.")
         }
     }

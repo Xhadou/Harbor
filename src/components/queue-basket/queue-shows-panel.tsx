@@ -22,7 +22,7 @@ export function QueueShowsPanel({ buttonClass }: { buttonClass: string }) {
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
       <p className="px-2 pb-3 pt-1 text-xs leading-relaxed text-ink-subtle">
         {t(
-          "New episodes of these shows are added while Harbor is open. Removing a show keeps the episodes already in your queue.",
+          "New episodes of these shows are added while Loaf is open. Removing a show keeps the episodes already in your queue.",
         )}
       </p>
       <ul className="space-y-2">

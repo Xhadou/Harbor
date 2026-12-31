@@ -1,5 +1,5 @@
-//! The menu of Harbor's taskbar button: Continue Watching, Search and Settings, as the Dock
-//! icon's menu on a Mac. Windows keeps it while Harbor is quit, so the page only ever sends
+//! The menu of Loaf's taskbar button: Continue Watching, Search and Settings, as the Dock
+//! icon's menu on a Mac. Windows keeps it while Loaf is quit, so the page only ever sends
 //! what may be seen then (no titles for a profile with a PIN).
 
 use std::sync::Mutex;
@@ -103,7 +103,7 @@ fn shortened(text: &str) -> String {
     text.chars().take(TEXT_LIMIT - 1).chain(['…']).collect()
 }
 
-/// The name Windows knows Harbor's windows, shortcuts and taskbar menu by. Without it the
+/// The name Windows knows Loaf's windows, shortcuts and taskbar menu by. Without it the
 /// taskbar guesses one from the program's path and doesn't find the menu.
 pub(crate) fn name_process(identifier: &str) {
     // A debug build must not take over the installed app's menu.
@@ -116,7 +116,7 @@ pub(crate) fn name_process(identifier: &str) {
     }
 }
 
-/// Takes the payload of the Dock menu that shows while Harbor is quit (`createQuitMenu`).
+/// Takes the payload of the Dock menu that shows while Loaf is quit (`createQuitMenu`).
 #[tauri::command(async)]
 pub(crate) fn windows_jump_list_set(app: AppHandle, payload: String) -> Result<(), String> {
     let payload: Payload = serde_json::from_str(&payload).map_err(|e| e.to_string())?;
@@ -126,7 +126,7 @@ pub(crate) fn windows_jump_list_set(app: AppHandle, payload: String) -> Result<(
     commit(&app.config().identifier, plan(payload))
 }
 
-/// What this Harbor was started for from the taskbar menu. Gives it once, so that reloading
+/// What this Loaf was started for from the taskbar menu. Gives it once, so that reloading
 /// the page does not do it again.
 #[tauri::command]
 pub(crate) fn windows_jump_list_take() -> Option<LaunchAction> {
@@ -139,7 +139,7 @@ pub(crate) fn windows_jump_list_take() -> Option<LaunchAction> {
     LaunchAction::from_args(&args)
 }
 
-/// Hands on what a second Harbor was started for, under the name the Dock's choices have.
+/// Hands on what a second Loaf was started for, under the name the Dock's choices have.
 // Only the shipped app hands over to a running one (lib.rs).
 #[cfg_attr(debug_assertions, allow(dead_code))]
 pub(crate) fn report(app: &AppHandle, args: &[String]) {

@@ -210,7 +210,7 @@ export function AccountAuthForm({
     );
   }
 
-  const heading = mode === "register" ? t("Create your Harbor account") : t("Sign in to Harbor");
+  const heading = mode === "register" ? t("Create your Loaf account") : t("Sign in to Loaf");
   const subtitle =
     mode === "register"
       ? t("Keep your settings and profiles in sync across your devices.")

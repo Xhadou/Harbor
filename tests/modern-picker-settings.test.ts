@@ -71,7 +71,7 @@ test("the settings offer the modern look, say what it is and what its artwork do
   );
 });
 
-test("what Harbor says today and has translated is kept word for word", () => {
+test("what Loaf says today and has translated is kept word for word", () => {
   for (const words of [
     "Condensed shows a top pick, quality tiles, and a drawer. Stremio is a flat list grouped by addon, no scoring.",
     "Show release filenames in the Condensed picker and Big Picture.",

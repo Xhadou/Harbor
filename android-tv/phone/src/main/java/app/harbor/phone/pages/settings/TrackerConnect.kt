@@ -102,16 +102,16 @@ private val Tracker.about: String
     get() = when (this) {
         Tracker.Trakt -> tr("Track what you watch, bring in your watchlist, and see recommendations on Home. Connect with a short code at trakt.tv.")
         Tracker.Simkl -> tr("Keep your movie, show, and anime lists in sync. Connect with a short code to update Simkl as you watch.")
-        Tracker.Mal -> tr("Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.")
-        Tracker.AniList -> tr("Browse your anime lists in Harbor and update your episode progress as you watch. Sign in to AniList to connect.")
+        Tracker.Mal -> tr("Bring your anime list into Loaf and update your episode count as you watch. Your existing progress is kept.")
+        Tracker.AniList -> tr("Browse your anime lists in Loaf and update your episode progress as you watch. Sign in to AniList to connect.")
     }
 
 private val Tracker.works: String
     get() = when (this) {
-        Tracker.Trakt -> tr("Harbor scrobbles your playback to Trakt and keeps your watchlist in sync.")
-        Tracker.Simkl -> tr("Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.")
-        Tracker.Mal -> tr("Harbor keeps your MyAnimeList watch progress in sync.")
-        Tracker.AniList -> tr("Harbor shows your AniList lists on the Anime page and keeps your progress in sync.")
+        Tracker.Trakt -> tr("Loaf scrobbles your playback to Trakt and keeps your watchlist in sync.")
+        Tracker.Simkl -> tr("Loaf will mark what you finish as watched on Simkl and sync your plan-to-watch list.")
+        Tracker.Mal -> tr("Loaf keeps your MyAnimeList watch progress in sync.")
+        Tracker.AniList -> tr("Loaf shows your AniList lists on the Anime page and keeps your progress in sync.")
     }
 
 private val Tracker.leaving: String
@@ -124,10 +124,10 @@ private val Tracker.leaving: String
 
 private val Tracker.wearing: String
     get() = when (this) {
-        Tracker.Trakt -> tr("Use my Trakt avatar as my Harbor avatar")
-        Tracker.Simkl -> tr("Use my Simkl avatar as my Harbor avatar")
+        Tracker.Trakt -> tr("Use my Trakt avatar as my Loaf avatar")
+        Tracker.Simkl -> tr("Use my Simkl avatar as my Loaf avatar")
         Tracker.Mal -> tr("Use MyAnimeList avatar")
-        Tracker.AniList -> tr("Use my AniList avatar as my Harbor avatar")
+        Tracker.AniList -> tr("Use my AniList avatar as my Loaf avatar")
     }
 
 /** The services that keep what was watched; [open] is given "trackers.trakt" and the like. */
@@ -140,7 +140,7 @@ fun TrackersList(model: TrackersModel, open: (String) -> Unit) = Part {
         Line("Letterboxd", trailing = if (model.letterboxdConnected()) tr("Connected") else null, opens = true) { open("trackers.letterboxd") }
         Line("PublicMetaDB", trailing = if (model.metaConnected()) tr("Connected") else null, opens = true) { open("trackers.publicmeta") }
     }
-    Foot(tr("They keep what you watch, on every device and outside Harbor."))
+    Foot(tr("They keep what you watch, on every device and outside Loaf."))
 }
 
 /** One tracker's page: whose sign-in, who is signed in or the way to connect, and for Trakt the watchlist. */
@@ -187,7 +187,7 @@ private fun Mover(model: TrackersModel) {
             else -> {}
         }
     }
-    Foot(tr("Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor."))
+    Foot(tr("Copy your Loaf watchlist over to Trakt, or pull your Trakt watchlist into Loaf."))
 }
 
 // ---------------------------------------------------------------- connecting
@@ -227,7 +227,7 @@ private fun ColumnScope.ByCode(model: TrackersModel, t: Tracker, onClose: () -> 
             when (step) {
                 CodeStep.Asking -> Waiting(if (trakt) tr("Requesting code from Trakt…") else tr("Requesting code from Simkl…"))
                 is CodeStep.Waiting -> {
-                    Gate("iphone", if (trakt) tr("Authorize Harbor on Trakt") else tr("Authorize Harbor on Simkl"), tr("Open {site} and enter this code there.", "site" to step.code.url))
+                    Gate("iphone", if (trakt) tr("Authorize Loaf on Trakt") else tr("Authorize Loaf on Simkl"), tr("Open {site} and enter this code there.", "site" to step.code.url))
                     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
                         GateCodeBox(step.code.userCode)
                         WordButton(tr("Copy")) { copy(context, step.code.userCode) }
@@ -254,7 +254,7 @@ private fun ColumnScope.Mal(model: TrackersModel, onClose: () -> Unit) {
     var draft by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { model.beginBrowser() }
     LaunchedEffect(model.signedIn) { if (model.signedIn == Tracker.Mal) onClose() }
-    Gate("person.badge.key", tr("Authorize Harbor on MyAnimeList"), tr("Approve Harbor on its page. If it doesn't come back by itself, paste the code it shows below."))
+    Gate("person.badge.key", tr("Authorize Loaf on MyAnimeList"), tr("Approve Loaf on its page. If it doesn't come back by itself, paste the code it shows below."))
     MainButton(tr("Open {site}", "site" to "myanimelist.net")) { open(context, model.malPage()) }
     Field(draft, tr("Paste the code or page URL")) { draft = it }
     model.error?.let { Why(it) }
@@ -267,7 +267,7 @@ private fun ColumnScope.AniList(model: TrackersModel, onClose: () -> Unit) {
     var draft by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { model.beginBrowser() }
     LaunchedEffect(model.signedIn) { if (model.signedIn == Tracker.AniList) onClose() }
-    Gate("person.badge.key", tr("Authorize Harbor on AniList"), tr("Approve Harbor on AniList's page, copy the token it shows, or the page's address, and paste it below."))
+    Gate("person.badge.key", tr("Authorize Loaf on AniList"), tr("Approve Loaf on AniList's page, copy the token it shows, or the page's address, and paste it below."))
     MainButton(tr("Open {site}", "site" to "anilist.co")) { open(context, TrackersModel.ANILIST_PAGE) }
     Field(draft, tr("Paste the address or token from AniList"), secret = true) { draft = it }
     model.error?.let { Why(it) }
@@ -284,7 +284,7 @@ fun LetterboxdPart(model: TrackersModel) {
     val c = model.choice
     Part {
         Card { Switch(tr("Enable Letterboxd integration"), c.enabled) { on -> model.change { enabled = on } } }
-        Foot(tr("Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge."))
+        Foot(tr("Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge."))
         if (!c.enabled) return@Part
         val connected = model.letterboxdConnected()
         val own = model.own(app.harbor.core.tracking.Letterboxd.KEY)
@@ -312,7 +312,7 @@ fun LetterboxdPart(model: TrackersModel) {
             }
         }
         Foot(
-            if (c.full) tr("Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.")
+            if (c.full) tr("Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.")
             else tr("Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed."),
         )
         val full = c.full && connected
@@ -361,7 +361,7 @@ private fun LetterboxdSignIn(model: TrackersModel, onClose: () -> Unit) {
         model.error?.let { Why(it) }
         Foot(
             if (model.asksCode) tr("Letterboxd asked for a second step. Enter the six digit code, then connect again.")
-            else tr("Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it."),
+            else tr("Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it."),
         )
         MainButton(tr("Connect"), busy = model.busy, enabled = name.isNotBlank() && password.isNotEmpty(), go = send)
     }
@@ -393,7 +393,7 @@ fun PublicMetaPart(model: TrackersModel) {
             }
         }
         Foot(
-            if (connected) tr("Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.")
+            if (connected) tr("Loaf will scrobble your playback progress and sync watch history with PublicMetaDB.")
             else tr("Track your watch history and sync playback resume points with PublicMetaDB. Generate an API key from your PublicMetaDB profile settings to connect."),
         )
     }

@@ -1,6 +1,6 @@
 //! Windows 11 opens its snap layouts over a window's maximise button, once the window says
 //! where that is. The page draws the button and the web view takes every question about what
-//! is under the pointer, so an invisible window of Harbor's own lies over the button and
+//! is under the pointer, so an invisible window of Loaf's own lies over the button and
 //! answers. The page no longer hears of the pointer there and is told of it instead.
 
 use std::cell::Cell;

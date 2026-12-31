@@ -115,8 +115,8 @@ const player: Record<string, string> = {
   "Frame rate": "Velocidad de fotogramas",
   "Go to live": "Ir a TV en vivo",
   "Got it": "Entendido",
-  "Harbor's streaming server only runs in the desktop app.":
-    "El servidor de streaming de Harbor solo funciona en la aplicación de escritorio.",
+  "Loaf's streaming server only runs in the desktop app.":
+    "El servidor de streaming de Loaf solo funciona en la aplicación de escritorio.",
   "HI/SDH": "HI/SDH",
   "Hidden by filter: {reason}": "Oculto por el filtro: {reason}",
   "Hide details": "Ocultar detalles",
@@ -151,8 +151,8 @@ const player: Record<string, string> = {
     "Compara estos subtítulos con el diálogo y corrige tanto el retraso como la desincronización gradual.",
   "More subtitle options": "Más opciones de subtítulos",
   "Movie's too new": "La película es demasiado reciente",
-  "mpv is required for recording. Install mpv and restart Harbor.":
-    "Se requiere mpv para grabar. Instala mpv y reinicia Harbor.",
+  "mpv is required for recording. Install mpv and restart Loaf.":
+    "Se requiere mpv para grabar. Instala mpv y reinicia Loaf.",
   "Mute · M": "Silenciar · M",
   "Name your look": "Nombra tu estilo",
   "New look name": "Nombre del nuevo estilo",

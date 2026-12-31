@@ -1,4 +1,4 @@
-//! Harbor shared protocol core.
+//! Loaf shared protocol core.
 //!
 //! Hosts the pure-function pieces of the Stremio addon protocol pipeline so the same
 //! logic can run in the WebView via wasm-bindgen and in native shells via direct rlib

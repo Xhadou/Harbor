@@ -32,8 +32,8 @@ const wired: Record<string, string> = {
     "Ajoutez d’abord un nom d’affichage. C’est le nom affiché sur votre profil.",
   "Add a Google Books API key for book titles, covers, authors, and descriptions. Wikidata works automatically as the final metadata fallback.":
     "Ajoutez une clé API Google Books pour obtenir les titres, couvertures, auteurs et descriptions des livres. Wikidata fonctionne automatiquement comme dernière source de métadonnées de secours.",
-  "Add a series above and Harbor will grab each new episode as it airs, on your terms.":
-    "Ajoutez une série ci-dessus et Harbor récupérera chaque nouvel épisode dès sa diffusion, selon vos préférences.",
+  "Add a series above and Loaf will grab each new episode as it airs, on your terms.":
+    "Ajoutez une série ci-dessus et Loaf récupérera chaque nouvel épisode dès sa diffusion, selon vos préférences.",
   "Add a series to auto-download": "Ajouter une série au téléchargement automatique",
   "Add a TMDB key in Settings to browse service catalogs.":
     "Ajoutez une clé TMDB dans les paramètres pour parcourir les catalogues des services.",
@@ -46,7 +46,7 @@ const wired: Record<string, string> = {
   "Add to tile {n}": "Ajouter à la vignette {n}",
   "Add to your watchlist": "Ajouter à votre liste de suivi",
   "Added to downloads": "Ajouté aux téléchargements",
-  "Added to Harbor": "Ajouté à Harbor",
+  "Added to Loaf": "Ajouté à Loaf",
   "Addon setup": "Configuration de l’extension",
   "Adds an Identify-song button to the player that recognizes the current music via AudD and shows a Now Playing card. Off by default; needs an AudD key below.":
     "Ajoute au lecteur un bouton Identifier le morceau, qui reconnaît la musique en cours via AudD et affiche une fiche À l’écoute. Désactivé par défaut, nécessite une clé AudD ci-dessous.",
@@ -117,8 +117,8 @@ const wired: Record<string, string> = {
   Buttons: "Boutons",
   "Cache on {provider}": "Mise en cache sur {provider}",
   "Cached on {providers}": "En cache sur {providers}",
-  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
-    "Appelez-les depuis les gestionnaires onclick ou le JS de votre thème. Ces API sont stables et sûres : chacune pilote la fonctionnalité Harbor correspondante, votre interface reste donc toujours à jour lorsque Harbor ajoute des éléments de menu.",
+  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Loaf feature, so your chrome never goes stale when Loaf adds menu items.":
+    "Appelez-les depuis les gestionnaires onclick ou le JS de votre thème. Ces API sont stables et sûres : chacune pilote la fonctionnalité Loaf correspondante, votre interface reste donc toujours à jour lorsque Loaf ajoute des éléments de menu.",
   "cam rips": "copies filmées en salle",
   "Cannes Film Festival": "Festival de Cannes",
   Card: "Carte",
@@ -156,15 +156,15 @@ const wired: Record<string, string> = {
     "Fermez le menu de diffusion, puis rouvrez-le pour analyser de nouveau le réseau.",
   Colored: "En couleur",
   "Colors, layout, and fonts. No code.": "Couleurs, mise en page et polices. Aucun code.",
-  "Come back to Harbor and try casting again.": "Revenez dans Harbor et réessayez de diffuser.",
+  "Come back to Loaf and try casting again.": "Revenez dans Loaf et réessayez de diffuser.",
   "Community index": "Répertoire de la communauté",
   "Configure the addon above, then copy its manifest URL and paste it here. The web app can't catch the Install button automatically the way the desktop app does.":
     "Configurez l’extension ci-dessus, puis copiez l’URL de son manifeste et collez-la ici. Contrairement à l’application de bureau, l’application web ne peut pas détecter automatiquement le bouton Installer.",
   "Configuring {title}": "Configuration de {title}",
   "Congrats! Tap to view your badges.": "Félicitations ! Appuyez pour voir vos badges.",
   "Connect a source": "Connecter une source",
-  "Connect books you own, trusted reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "Connectez les livres que vous possédez, des sources de lecture fiables et des services de métadonnées. Harbor maintient la cohérence de votre bibliothèque tout en vous laissant le contrôle de chaque source.",
+  "Connect books you own, trusted reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "Connectez les livres que vous possédez, des sources de lecture fiables et des services de métadonnées. Loaf maintient la cohérence de votre bibliothèque tout en vous laissant le contrôle de chaque source.",
   "Connect to your computer to manage your library.":
     "Connectez-vous à votre ordinateur pour gérer votre bibliothèque.",
   "Connect to your computer to switch": "Connectez-vous à votre ordinateur pour changer",
@@ -172,7 +172,7 @@ const wired: Record<string, string> = {
   "Connecting...": "Connexion…",
   Contents: "Sommaire",
   "Continue in browser": "Continuer dans le navigateur",
-  "Continue in Harbor": "Continuer dans Harbor",
+  "Continue in Loaf": "Continuer dans Loaf",
   "Copy to clipboard": "Copier dans le presse-papiers",
   "Copy {label}": "Copier {label}",
   "Could not cast to {deviceName}.": "Impossible de diffuser sur {deviceName}.",
@@ -224,12 +224,12 @@ const wired: Record<string, string> = {
   "Didn't catch that": "Je n’ai pas compris",
   "Direct link": "Lien direct",
   "Direct stream": "Flux direct",
-  "Direct torrent play needs the Harbor desktop app.":
-    "La lecture directe des torrents nécessite l’application de bureau Harbor.",
+  "Direct torrent play needs the Loaf desktop app.":
+    "La lecture directe des torrents nécessite l’application de bureau Loaf.",
   "Disc Source": "Source du disque",
   Discard: "Abandonner",
-  "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
-    "Émis sur window. Écoutez-le depuis le JS de votre thème pour réagir au cycle de vie de Harbor.",
+  "Dispatched on window. Listen from your theme JS to react to Loaf's lifecycle.":
+    "Émis sur window. Écoutez-le depuis le JS de votre thème pour réagir au cycle de vie de Loaf.",
   "Display the artist and album under the title on the card.":
     "Afficher l’artiste et l’album sous le titre de la carte.",
   "Dolby Vision unsupported": "Dolby Vision non pris en charge",
@@ -247,16 +247,16 @@ const wired: Record<string, string> = {
     "Faites glisser ou utilisez les touches fléchées pour redimensionner les lignes",
   "Drag to resize all four panels · Double-click to align rows":
     "Faites glisser pour redimensionner les quatre panneaux · Double-cliquez pour aligner les lignes",
-  "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
-    "Déposez une illustration de n’importe quelle résolution. Harbor redimensionne et compresse automatiquement les fichiers trop volumineux, afin qu’aucun ne soit ignoré. Les PNG carrés avec un arrière-plan transparent offrent le meilleur rendu.",
+  "Drop in art at any resolution. Loaf resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
+    "Déposez une illustration de n’importe quelle résolution. Loaf redimensionne et compresse automatiquement les fichiers trop volumineux, afin qu’aucun ne soit ignoré. Les PNG carrés avec un arrière-plan transparent offrent le meilleur rendu.",
   "Drop many images, GIFs, or a .zip at once. Name each file after its slot ({example}) and we match them. Any size is fine, we resize big images and keep animated GIFs light.":
     "Déposez plusieurs images, GIF ou un fichier .zip à la fois. Nommez chaque fichier d’après son emplacement ({example}) et nous les associerons. Toutes les tailles sont acceptées : nous redimensionnons les grandes images et allégeons les GIF animés.",
   "Drop the About and Custom labels so an embed fills the card cleanly.":
     "Masquer les libellés À propos et Personnalisé pour que le contenu intégré occupe proprement toute la carte.",
   "DTS audio unsupported": "Audio DTS non pris en charge",
   "E-AC-3 unsupported": "E-AC-3 non pris en charge",
-  "eBook extensions use Harbor’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
-    "Les extensions d’eBooks utilisent le worker isolé, le pont HTTP et l’analyseur HTML de Harbor, soit le même bac à sable que les extensions de mangas. N’ajoutez que des dépôts auxquels vous faites confiance.",
+  "eBook extensions use Loaf’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
+    "Les extensions d’eBooks utilisent le worker isolé, le pont HTTP et l’analyseur HTML de Loaf, soit le même bac à sable que les extensions de mangas. N’ajoutez que des dépôts auxquels vous faites confiance.",
   "Edit the HTML and CSS by hand": "Modifier le HTML et le CSS manuellement",
   Enable: "Activer",
   "Enable Roku Network Access": "Activer l’accès réseau de Roku",
@@ -276,8 +276,8 @@ const wired: Record<string, string> = {
     "Chaque variable de couleur, sélecteur stable, appel {api}, point d’accroche dynamique (cloche, menu du compte, avatar, indicateur d’état, badge de messages non lus) et procédure prête à copier-coller.",
   "Every theme is sandboxed, scanned, and reviewed before it reaches the library, so you can try any look without a second thought.":
     "Chaque thème est isolé, analysé et vérifié avant d’intégrer la bibliothèque. Vous pouvez donc tous les essayer en toute sérénité.",
-  "Every theme you share gets a private owner token. On the device where you shared it, Harbor saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
-    "Chaque thème que vous partagez reçoit un jeton de propriétaire privé. Harbor l’enregistre automatiquement sur l’appareil utilisé pour le partage. Ces thèmes apparaissent donc ici et peuvent être récupérés d’un simple geste. Pour en récupérer un depuis un autre appareil, collez ce jeton ci-dessous. Les nouveaux partages sont désormais directement associés à votre compte. Vous n’aurez donc plus besoin de cette opération.",
+  "Every theme you share gets a private owner token. On the device where you shared it, Loaf saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
+    "Chaque thème que vous partagez reçoit un jeton de propriétaire privé. Loaf l’enregistre automatiquement sur l’appareil utilisé pour le partage. Ces thèmes apparaissent donc ici et peuvent être récupérés d’un simple geste. Pour en récupérer un depuis un autre appareil, collez ce jeton ci-dessous. Les nouveaux partages sont désormais directement associés à votre compte. Vous n’aurez donc plus besoin de cette opération.",
   example: "exemple",
   "Exit full screen": "Quitter le plein écran",
   "Explore {name}": "Explorer {name}",
@@ -288,7 +288,7 @@ const wired: Record<string, string> = {
   Fair: "Correct",
   Fiction: "Fiction",
   "File another": "En signaler un autre",
-  "File is not a Harbor layout profile.": "Ce fichier n’est pas un profil de mise en page Harbor.",
+  "File is not a Loaf layout profile.": "Ce fichier n’est pas un profil de mise en page Loaf.",
   "Fills in where TMDB comes up empty (anime, older catalog). Free at":
     "Complète les données manquantes de TMDB (anime, œuvres plus anciennes). Gratuit sur",
   "first check pending": "première vérification en attente",
@@ -315,54 +315,53 @@ const wired: Record<string, string> = {
   "Go to host": "Accéder à l’hébergeur",
   "Go to page {page}": "Aller à la page {page}",
   Good: "Bon",
-  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
-    "Des shaders GPU qui accentuent les contours et lissent les dégradés pendant la lecture d’un anime. Choisissez un mode, Harbor s’occupe des shaders.",
+  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Loaf handles the shaders.":
+    "Des shaders GPU qui accentuent les contours et lissent les dégradés pendant la lecture d’un anime. Choisissez un mode, Loaf s’occupe des shaders.",
   Grab: "Récupérer",
   "Great job!": "Bravo !",
   Guest: "Invité",
   guest: "invité",
   H: "H",
-  "Harbor blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight.":
-    "Harbor bloque par défaut les fichiers suspects et les versions qui ne correspondent pas. Pour les séries anciennes et les titres inhabituels, ce filtrage est parfois trop strict.",
-  "Harbor can open only HTTP or HTTPS destinations.":
-    "Harbor ne peut ouvrir que des destinations HTTP ou HTTPS.",
-  "Harbor cannot open links that include embedded credentials.":
-    "Harbor ne peut pas ouvrir les liens contenant des identifiants intégrés.",
-  "Harbor could not verify this destination.": "Harbor n’a pas pu vérifier cette destination.",
-  "Harbor couldn't reach MyAnimeList or AniList. Check your connection and try again.":
-    "Harbor n’a pas pu joindre MyAnimeList ni AniList. Vérifiez votre connexion et réessayez.",
-  "Harbor couldn't reach the catalog servers. Check your connection and try again.":
-    "Harbor n’a pas pu joindre les serveurs du catalogue. Vérifiez votre connexion et réessayez.",
-  "Harbor dropped {n} suspicious or mismatched result.":
-    "Harbor a écarté {n} résultat suspect ou non concordant.",
-  "Harbor dropped {n} suspicious or mismatched results.":
-    "Harbor a écarté {n} résultats suspects ou non concordants.",
-  "Harbor eBook": "eBook Harbor",
-  "Harbor found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
-    "Harbor a détecté à cette adresse un appareil qui semblait être un Roku, mais il n’a pas répondu comme tel. L’appareil est peut-être hors ligne, ou un autre produit a émis le même signal de diffusion.",
-  "Harbor never hosts your books or source files.":
-    "Harbor n’héberge jamais vos livres ni vos fichiers sources.",
-  "Harbor never hosts your books.": "Harbor n’héberge jamais vos livres.",
-  "Harbor on the server display": "Harbor sur l’écran du serveur",
-  "Harbor opens 4 parallel requests to": "Harbor envoie 4 requêtes en parallèle à",
-  "Harbor queried 1 addon and got nothing back":
-    "Harbor a interrogé 1 extension sans obtenir de réponse",
-  "Harbor queried {n} addons and got nothing back":
-    "Harbor a interrogé {n} extensions sans obtenir de réponse",
-  "Harbor Reader": "Lecteur Harbor",
-  "Harbor reading room": "Salon de lecture Harbor",
-  "Harbor Relay docs": "Documentation de Harbor Relay",
-  "Harbor Relay Documentation": "Documentation de Harbor Relay",
-  "Harbor snippet": "Extrait Harbor",
-  "Harbor Staff": "Équipe Harbor",
-  "Harbor test message ({service}). If you can read this, your webhook is wired up.":
-    "Message de test de Harbor ({service}). Si vous pouvez le lire, votre webhook est bien configuré.",
-  "Harbor theme": "Thème Harbor",
-  "Harbor uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Harbor will pick it up automatically.":
-    "Harbor utilise ffmpeg pour convertir les flux dans des formats compatibles avec les TV. L’installation ne se fait qu’une fois, puis Harbor le détecte automatiquement.",
-  "Harbor's temporary viewer requires HTTPS.":
-    "La visionneuse temporaire de Harbor nécessite HTTPS.",
-  "Harbor, from a public domain frame": "Harbor, d’après une image du domaine public",
+  "Loaf blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight.":
+    "Loaf bloque par défaut les fichiers suspects et les versions qui ne correspondent pas. Pour les séries anciennes et les titres inhabituels, ce filtrage est parfois trop strict.",
+  "Loaf can open only HTTP or HTTPS destinations.":
+    "Loaf ne peut ouvrir que des destinations HTTP ou HTTPS.",
+  "Loaf cannot open links that include embedded credentials.":
+    "Loaf ne peut pas ouvrir les liens contenant des identifiants intégrés.",
+  "Loaf could not verify this destination.": "Loaf n’a pas pu vérifier cette destination.",
+  "Loaf couldn't reach MyAnimeList or AniList. Check your connection and try again.":
+    "Loaf n’a pas pu joindre MyAnimeList ni AniList. Vérifiez votre connexion et réessayez.",
+  "Loaf couldn't reach the catalog servers. Check your connection and try again.":
+    "Loaf n’a pas pu joindre les serveurs du catalogue. Vérifiez votre connexion et réessayez.",
+  "Loaf dropped {n} suspicious or mismatched result.":
+    "Loaf a écarté {n} résultat suspect ou non concordant.",
+  "Loaf dropped {n} suspicious or mismatched results.":
+    "Loaf a écarté {n} résultats suspects ou non concordants.",
+  "Loaf eBook": "eBook Loaf",
+  "Loaf found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
+    "Loaf a détecté à cette adresse un appareil qui semblait être un Roku, mais il n’a pas répondu comme tel. L’appareil est peut-être hors ligne, ou un autre produit a émis le même signal de diffusion.",
+  "Loaf never hosts your books or source files.":
+    "Loaf n’héberge jamais vos livres ni vos fichiers sources.",
+  "Loaf never hosts your books.": "Loaf n’héberge jamais vos livres.",
+  "Loaf on the server display": "Loaf sur l’écran du serveur",
+  "Loaf opens 4 parallel requests to": "Loaf envoie 4 requêtes en parallèle à",
+  "Loaf queried 1 addon and got nothing back":
+    "Loaf a interrogé 1 extension sans obtenir de réponse",
+  "Loaf queried {n} addons and got nothing back":
+    "Loaf a interrogé {n} extensions sans obtenir de réponse",
+  "Loaf Reader": "Lecteur Loaf",
+  "Loaf reading room": "Salon de lecture Loaf",
+  "Loaf Relay docs": "Documentation de Loaf Relay",
+  "Loaf Relay Documentation": "Documentation de Loaf Relay",
+  "Loaf snippet": "Extrait Loaf",
+  "Loaf Staff": "Équipe Loaf",
+  "Loaf test message ({service}). If you can read this, your webhook is wired up.":
+    "Message de test de Loaf ({service}). Si vous pouvez le lire, votre webhook est bien configuré.",
+  "Loaf theme": "Thème Loaf",
+  "Loaf uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Loaf will pick it up automatically.":
+    "Loaf utilise ffmpeg pour convertir les flux dans des formats compatibles avec les TV. L’installation ne se fait qu’une fois, puis Loaf le détecte automatiquement.",
+  "Loaf's temporary viewer requires HTTPS.": "La visionneuse temporaire de Loaf nécessite HTTPS.",
+  "Loaf, from a public domain frame": "Loaf, d’après une image du domaine public",
   "Have a token from another device?": "Vous avez un jeton provenant d’un autre appareil ?",
   "HDR10 unsupported": "HDR10 non pris en charge",
   "Help & feedback": "Aide et commentaires",
@@ -375,8 +374,8 @@ const wired: Record<string, string> = {
   "Hide controls, full grid": "Masquer les commandes, grille complète",
   "Hide episode": "Masquer l’épisode",
   Highlight: "Surlignage",
-  "Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at":
-    "Fortement recommandé. C’est ce qui vous permet de profiter pleinement de Harbor : Populaires, Tendances, Au cinéma et rangées par service. Gratuit sur",
+  "Highly recommended. This is what gives you the full Loaf experience: Popular, Trending, In Theaters, and per-service rails. Free at":
+    "Fortement recommandé. C’est ce qui vous permet de profiter pleinement de Loaf : Populaires, Tendances, Au cinéma et rangées par service. Gratuit sur",
   HOME: "ACCUEIL",
   "HTML and CSS are each capped at 16,384 characters.":
     "Le HTML et le CSS sont chacun limités à 16 384 caractères.",
@@ -467,8 +466,8 @@ const wired: Record<string, string> = {
   "Make sure the Roku is powered on and on the same Wi-Fi as your computer.":
     "Vérifiez que le Roku est allumé et connecté au même réseau Wi-Fi que votre ordinateur.",
   "MAL Score": "Score MAL",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "Gérez tous les emplacements où Harbor peut lire du contenu, qu’ils soient sur le disque ou sur le Web.",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "Gérez tous les emplacements où Loaf peut lire du contenu, qu’ils soient sur le disque ou sur le Web.",
   "Mark as unwatched": "Marquer comme non visionné",
   "Mark as watched": "Marquer comme visionné",
   "Marked as watched": "Marqué comme visionné",
@@ -503,8 +502,8 @@ const wired: Record<string, string> = {
     "Aucune chaîne ne correspond. Essayez un autre groupe ou collez une URL.",
   "No Chromecast, DLNA, or Roku devices found. Make sure your TV is on, awake, and on the same Wi-Fi.":
     "Aucun appareil Chromecast, DLNA ou Roku trouvé. Vérifiez que votre TV est allumée, active et connectée au même réseau Wi-Fi.",
-  "No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise.":
-    "Aucune version fiable n’est encore disponible. Le titre est peut-être trop récent. Les filtres de Harbor ont éliminé tous les résultats parasites correspondant au mauvais film.",
+  "No clean release has surfaced yet. This may be too new. Loaf's filters dropped everything that came back as wrong-movie noise.":
+    "Aucune version fiable n’est encore disponible. Le titre est peut-être trop récent. Les filtres de Loaf ont éliminé tous les résultats parasites correspondant au mauvais film.",
   "No collections yet. Add a collections addon to browse curated sets.":
     "Aucune collection pour le moment. Ajoutez un module complémentaire de collections pour parcourir des sélections thématiques.",
   "No episodes to show here yet.": "Aucun épisode à afficher ici pour le moment.",
@@ -559,16 +558,16 @@ const wired: Record<string, string> = {
   "On {service}, picked for you": "Sur {service}, sélectionné pour vous",
   "Once saved, every poster gets re-rendered with IMDb, Rotten Tomatoes, and Metacritic stamped on it.":
     "Une fois le réglage enregistré, chaque affiche est recréée avec les notes IMDb, Rotten Tomatoes et Metacritic incrustées.",
-  "One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.":
-    "La configuration initiale télécharge le pack de shaders (environ 1 Mo) dans Harbor. Aucun fichier à rechercher.",
+  "One-time setup downloads the shader pack (about 1 MB) into Loaf. No files to hunt down.":
+    "La configuration initiale télécharge le pack de shaders (environ 1 Mo) dans Loaf. Aucun fichier à rechercher.",
   "Only continue if you fully trust this link":
     "Ne continuez que si vous faites entièrement confiance à ce lien",
   "Only you can see your friends, badges, activity, and comments. Your name and avatar stay visible.":
     "Vous seul pouvez voir vos amis, vos badges, votre activité et vos commentaires. Votre nom et votre avatar restent visibles.",
   "Oops..": "Oups..",
   "Open a folder": "Ouvrir un dossier",
-  "Open a manga on Harbor to control the reader from here.":
-    "Ouvrez un manga dans Harbor pour contrôler le lecteur depuis ici.",
+  "Open a manga on Loaf to control the reader from here.":
+    "Ouvrez un manga dans Loaf pour contrôler le lecteur depuis ici.",
   "Open a terminal and run: brew install ffmpeg":
     "Ouvrez un terminal et exécutez : brew install ffmpeg",
   "Open a terminal and run: winget install Gyan.FFmpeg":
@@ -700,8 +699,7 @@ const wired: Record<string, string> = {
     "Personnalisez l’apparence des badges de qualité (4K, HDR, Dolby Vision, Atmos, etc.) affichés sur chaque flux dans le sélecteur de lecture. Cliquez sur un emplacement pour y ajouter votre propre PNG ou GIF animé, ou importez un ensemble complet en une seule fois. Vous n’avez pas besoin de remplir tous les emplacements.",
   "Resolving manifest": "Résolution du manifeste",
   "Restart game": "Redémarrer le jeu",
-  "Restart Harbor after the install completes.":
-    "Redémarrez Harbor une fois l’installation terminée.",
+  "Restart Loaf after the install completes.": "Redémarrez Loaf une fois l’installation terminée.",
   "Resume download": "Reprendre le téléchargement",
   "Resume S{season} E{episode}": "Reprendre S{season} E{episode}",
   Rewind: "Reculer",
@@ -741,29 +739,29 @@ const wired: Record<string, string> = {
   'Select "Control by mobile apps" and set Network access to "Default".':
     "Sélectionnez « Contrôle par les applications mobiles » et réglez l’accès réseau sur « Par défaut ».",
   "Select renderer": "Sélectionner le moteur de rendu",
-  "Send this title to your Harbor app": "Envoyer ce titre à votre application Harbor",
+  "Send this title to your Loaf app": "Envoyer ce titre à votre application Loaf",
   "Sending to {provider}": "Envoi vers {provider}",
   "Sends only the chapter you open to DeepSeek. Volumes, chapters, and metadata stay unchanged.":
     "Envoie à DeepSeek uniquement le chapitre que vous ouvrez. Les tomes, les chapitres et les métadonnées restent inchangés.",
-  "Sends the context above straight to the Harbor team. No keys or library data.":
-    "Envoie directement le contexte ci-dessus à l’équipe Harbor. Aucune clé ni donnée de bibliothèque.",
+  "Sends the context above straight to the Loaf team. No keys or library data.":
+    "Envoie directement le contexte ci-dessus à l’équipe Loaf. Aucune clé ni donnée de bibliothèque.",
   "Services on the TV": "Services sur le téléviseur",
-  "Set a Harbor profile picture first": "Définissez d’abord une photo de profil Harbor",
+  "Set a Loaf profile picture first": "Définissez d’abord une photo de profil Loaf",
   "Set as a backdrop": "Définir comme arrière-plan",
   "Set on <html>. Use them to scope styles to a specific layout/card/button choice.":
     "À définir sur <html>. Utilisez-les pour limiter les styles à une mise en page ou à un choix de carte ou de bouton spécifique.",
   "Set on the root. Override any to swap typography.":
     "À définir à la racine. Remplacez n’importe laquelle pour changer la typographie.",
-  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Harbor open it.":
-    "Configurez au moins une source d’eBooks lisible pour commencer. Les métadonnées peuvent décrire un livre, mais Harbor a besoin d’un dossier, d’une extension ou d’une source personnalisée pour pouvoir l’ouvrir.",
+  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Loaf open it.":
+    "Configurez au moins une source d’eBooks lisible pour commencer. Les métadonnées peuvent décrire un livre, mais Loaf a besoin d’un dossier, d’une extension ou d’une source personnalisée pour pouvoir l’ouvrir.",
   "Set up eBooks": "Configurer les eBooks",
   "Set your status": "Définissez votre statut",
   "Setting up an addon": "Configuration d’une extension",
   "Setting up Multiview": "Configuration du multivue",
   "Setup · {title}": "Configuration · {title}",
   "Shaders installed": "Shaders installés",
-  "Shape the metadata and reading language Harbor uses without changing your original files.":
-    "Adaptez les métadonnées et la langue de lecture utilisées par Harbor sans modifier vos fichiers d’origine.",
+  "Shape the metadata and reading language Loaf uses without changing your original files.":
+    "Adaptez les métadonnées et la langue de lecture utilisées par Loaf sans modifier vos fichiers d’origine.",
   "Share live watching status": "Partager en direct ce que vous regardez",
   "Share watch activity": "Partager votre activité de visionnage",
   "Share what you think. [b]bold[/b], [img]https://...[/img], and links welcome.":
@@ -794,8 +792,8 @@ const wired: Record<string, string> = {
   "Something blew up while rendering. Reload to recover, or send us the technical detail.":
     "Un problème est survenu pendant le rendu. Rechargez pour rétablir l’affichage ou envoyez-nous les détails techniques.",
   Soon: "Bientôt",
-  "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
-    "Désolé, Harbor a planté lors de sa dernière exécution. Vous pouvez consulter les détails et choisir d’envoyer ou non un rapport.",
+  "Sorry, Loaf crashed the last time it was running. You can review the details and choose whether to send a report.":
+    "Désolé, Loaf a planté lors de sa dernière exécution. Vous pouvez consulter les détails et choisir d’envoyer ou non un rapport.",
   "Source mode": "Mode source",
   Stacked: "Empilé",
   "Start from": "Commencer à",
@@ -864,18 +862,18 @@ const wired: Record<string, string> = {
   "This collection has no titles to show yet.":
     "Cette collection ne contient encore aucun titre à afficher.",
   "This game couldn't load right now.": "Impossible de charger ce jeu pour le moment.",
-  "This Harbor": "Ce Harbor",
+  "This Loaf": "Ce Loaf",
   "This is the only time you'll see it. If you ever forget your password, this code is the only way back into your account. Store it somewhere safe.":
     "Ce code ne s’affichera qu’une seule fois. Si vous oubliez votre mot de passe, il sera votre seul moyen de récupérer l’accès à votre compte. Conservez-le en lieu sûr.",
   "This layout shows icons only, so renaming is off here. Reorder and hide still apply.":
     "Cette disposition affiche uniquement les icônes, le changement de nom est donc désactivé ici. Vous pouvez toujours réorganiser et masquer les éléments.",
-  "This link goes to an external site that Harbor does not control or vouch for. Triple-check the address before you continue, and never enter your Harbor password anywhere but Harbor.":
-    "Ce lien mène à un site externe que Harbor ne contrôle ni ne cautionne. Vérifiez trois fois l’adresse avant de continuer et ne saisissez jamais votre mot de passe Harbor ailleurs que sur Harbor.",
+  "This link goes to an external site that Loaf does not control or vouch for. Triple-check the address before you continue, and never enter your Loaf password anywhere but Loaf.":
+    "Ce lien mène à un site externe que Loaf ne contrôle ni ne cautionne. Vérifiez trois fois l’adresse avant de continuer et ne saisissez jamais votre mot de passe Loaf ailleurs que sur Loaf.",
   "This PC": "Ce PC",
   "This playlist hasn't been loaded yet, or it has no channels.":
     "Cette playlist n’a pas encore été chargée ou ne contient aucune chaîne.",
-  "This site may not support Harbor's temporary viewer. Retry the original link or open it in your browser.":
-    "Ce site n’est peut-être pas compatible avec la visionneuse temporaire de Harbor. Réessayez avec le lien d’origine ou ouvrez-le dans votre navigateur.",
+  "This site may not support Loaf's temporary viewer. Retry the original link or open it in your browser.":
+    "Ce site n’est peut-être pas compatible avec la visionneuse temporaire de Loaf. Réessayez avec le lien d’origine ou ouvrez-le dans votre navigateur.",
   "This source returned no chapters for this title.":
     "Cette source n’a renvoyé aucun chapitre pour ce titre.",
   "This theme file is missing a name.": "Il manque un nom à ce fichier de thème.",
@@ -915,8 +913,8 @@ const wired: Record<string, string> = {
   "Unlock controls": "Déverrouiller les commandes",
   "Unlock player controls ({binding})": "Déverrouiller les commandes du lecteur ({binding})",
   "Unmute this cell": "Réactiver le son de cette cellule",
-  "Unsupported profile version ({version}). Update Harbor or use an older profile.":
-    "Version de profil non prise en charge ({version}). Mettez Harbor à jour ou utilisez un profil plus ancien.",
+  "Unsupported profile version ({version}). Update Loaf or use an older profile.":
+    "Version de profil non prise en charge ({version}). Mettez Loaf à jour ou utilisez un profil plus ancien.",
   "until I stop": "jusqu’à ce que j’arrête",
   "until the season ends": "jusqu’à la fin de la saison",
   "up to date": "à jour",
@@ -928,8 +926,8 @@ const wired: Record<string, string> = {
   "Use the v3 key, not the read access token.":
     "Utilisez la clé v3, pas le jeton d’accès en lecture.",
   "Use this icon for all states": "Utiliser cette icône pour tous les états",
-  "Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.":
-    "Sert à vérifier le cache et à débrider les liens. Harbor n’ajoute ni ne supprime jamais quoi que ce soit sur votre compte de sa propre initiative.",
+  "Used to check cache and unrestrict links. Loaf never adds or removes anything on your account on its own.":
+    "Sert à vérifier le cache et à débrider les liens. Loaf n’ajoute ni ne supprime jamais quoi que ce soit sur votre compte de sa propre initiative.",
   "Uses the directdl endpoint, which skips queueing for anything already cached.":
     "Utilise le point de terminaison directdl, qui évite la file d’attente pour tout contenu déjà en cache.",
   "Venice Film Festival": "Mostra de Venise",
@@ -943,8 +941,8 @@ const wired: Record<string, string> = {
   VS: "CONTRE",
   "Wait {seconds}s": "Patientez {seconds} s",
   "Waiting for": "En attente de",
-  "Want a badge that moves? Drop in a GIF up to 8 MB. Harbor shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
-    "Vous voulez un badge animé ? Ajoutez un GIF de 8 Mo maximum. Harbor le réduit et le convertit dans un format animé léger pour qu’il reste net et se charge rapidement. Faites-le petit et en boucle.",
+  "Want a badge that moves? Drop in a GIF up to 8 MB. Loaf shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
+    "Vous voulez un badge animé ? Ajoutez un GIF de 8 Mo maximum. Loaf le réduit et le convertit dans un format animé léger pour qu’il reste net et se charge rapidement. Faites-le petit et en boucle.",
   "Watch Live TV?": "Regarder la TV en direct ?",
   "Watching 1 stream at once": "Visionnage de 1 flux à la fois",
   "Watching {n} streams at once": "Visionnage de {n} flux à la fois",
@@ -977,21 +975,21 @@ const wired: Record<string, string> = {
     "Vous resterez dans la salle dans tous les cas. Continuez à regarder seul ou quittez le lecteur.",
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":
     "Vous resterez dans la salle dans tous les cas. Continuez à regarder avec les autres ou quittez le lecteur.",
-  "You're leaving Harbor": "Vous quittez Harbor",
+  "You're leaving Loaf": "Vous quittez Loaf",
   "Your browser's storage is full. Remove custom icons or delete profiles to free up space, then try again.":
     "L’espace de stockage de votre navigateur est plein. Supprimez des icônes personnalisées ou des profils pour libérer de l’espace, puis réessayez.",
   "Your computer": "Votre ordinateur",
   "Your favorites": "Vos favoris",
-  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
-    "Votre code HTML et CSS s’affiche dans un cadre isolé, complètement séparé du reste de Harbor. Concevez-le comme une petite page autonome. La police et l’arrière-plan de la page se règlent séparément ci-dessus et s’appliquent à l’ensemble du profil.",
-  "Your library lives on Harbor. Connect to your computer and it shows up here.":
-    "Votre bibliothèque se trouve sur Harbor. Connectez-vous à votre ordinateur pour l’afficher ici.",
+  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Loaf. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
+    "Votre code HTML et CSS s’affiche dans un cadre isolé, complètement séparé du reste de Loaf. Concevez-le comme une petite page autonome. La police et l’arrière-plan de la page se règlent séparément ci-dessus et s’appliquent à l’ensemble du profil.",
+  "Your library lives on Loaf. Connect to your computer and it shows up here.":
+    "Votre bibliothèque se trouve sur Loaf. Connectez-vous à votre ordinateur pour l’afficher ici.",
   "Your new version is in for a quick review. The live listing keeps working until this one is approved.":
     "Votre nouvelle version est en cours de vérification rapide. La fiche publiée reste disponible jusqu’à l’approbation de cette version.",
   "Your remote streaming server is not reachable. Check its address in Settings.":
     "Votre serveur de streaming distant est inaccessible. Vérifiez son adresse dans Paramètres.",
-  "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
-    "Votre Roku est configuré pour bloquer les demandes de contrôle provenant des applications de votre réseau. Harbor ne peut donc pas y accéder. Ce réglage ne doit être effectué qu’une seule fois sur le Roku.",
+  "Your Roku is set to block control requests from apps on your network, so Loaf can't reach it. This is a one-time setting on the Roku.":
+    "Votre Roku est configuré pour bloquer les demandes de contrôle provenant des applications de votre réseau. Loaf ne peut donc pas y accéder. Ce réglage ne doit être effectué qu’une seule fois sur le Roku.",
   "YouTube, SoundCloud or Spotify link": "Lien YouTube, SoundCloud ou Spotify",
   "Zoom and pan joystick": "Joystick de zoom et de déplacement",
   "{app} is a completely free and open source project. {app} is under the {license} and you can repurpose and reuse it as you wish. By all means profit from this, shape it to your wishes and needs, whatever your heart desires. It is truly open source.":
@@ -1025,8 +1023,8 @@ const wired: Record<string, string> = {
   "{count}s left": "encore {count} s",
   "{count}w ago": "il y a {count} sem.",
   "{count}y ago": "il y a {count} ans",
-  "{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "{deviceLabel} ne peut pas décoder nativement ce flux ({reasons}). Harbor utilise ffmpeg pour le convertir dans un format compatible avec votre téléviseur.",
+  "{deviceLabel} can't decode this stream natively ({reasons}). Loaf uses ffmpeg to convert it into a format your TV understands.":
+    "{deviceLabel} ne peut pas décoder nativement ce flux ({reasons}). Loaf utilise ffmpeg pour le convertir dans un format compatible avec votre téléviseur.",
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
     "{deviceLabel} ne peut pas lire ce flux ({reasons}) et aucune des {count} alternatives disponibles n’est compatible avec ses capacités.",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
@@ -1062,7 +1060,7 @@ const wired: Record<string, string> = {
   "{title} blocks embedding from outside its site.":
     "{title} empêche son intégration hors de son site.",
   "{title} trailer": "Bande-annonce de {title}",
-  "{title} won't load inside Harbor.": "Impossible de charger {title} dans Harbor.",
+  "{title} won't load inside Loaf.": "Impossible de charger {title} dans Loaf.",
   "{title} · Episode {episode}": "{title} · Épisode {episode}",
   "{total} found across 1 source": "{total} trouvés dans 1 source",
   "{total} found across {n} sources": "{total} trouvés dans {n} sources",

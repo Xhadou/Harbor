@@ -102,7 +102,7 @@ export function fetchTraktWatchlist(): Promise<TraktItem[]> {
   return fetchWatchlist();
 }
 
-/** Without a Stremio login the titles go to the watchlist Harbor keeps itself. */
+/** Without a Stremio login the titles go to the watchlist Loaf keeps itself. */
 export async function runImport(
   authKey: string | null,
   items: TraktItem[],

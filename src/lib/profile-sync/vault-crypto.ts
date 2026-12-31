@@ -194,7 +194,7 @@ export function forgetVaultKey(accountId: string): void {
 }
 
 /**
- * The first build derived the key from the Harbor password, which the server sees. Such a
+ * The first build derived the key from the Loaf password, which the server sees. Such a
  * key protects nothing from the server and is dropped; nothing sealed with it is reused.
  */
 export function dropLegacyVaultKey(accountId: string | null | undefined): void {

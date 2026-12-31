@@ -609,7 +609,7 @@ export async function updateNuvioProfile(
         );
         window.dispatchEvent(new CustomEvent("harbor:nuvio-profile-changed"));
 
-        // If primary profile (slot 1), also push to Harbor ecosystem pfp
+        // If primary profile (slot 1), also push to Loaf ecosystem pfp
         if (profileIndex === 1) {
           void pushAvatarToEcosystem(trimmed);
         }
@@ -636,7 +636,7 @@ export async function updateNuvioProfile(
             void pushAvatarToEcosystem(uploadedUrl);
           }
         } else {
-          // Keep local dataUrl in Harbor so Harbor never loses the pfp!
+          // Keep local dataUrl in Loaf so Loaf never loses the pfp!
           resolvedAvatarUrl = trimmed;
         }
       }

@@ -1,6 +1,6 @@
 /**
- * Keeps the demo apart from what a real Harbor on the same computer has stored: `localStorage`
- * lives in memory, and databases get names of their own. Harbor's sign-in store calls the
+ * Keeps the demo apart from what a real Loaf on the same computer has stored: `localStorage`
+ * lives in memory, and databases get names of their own. Loaf's sign-in store calls the
  * methods of `Storage.prototype` on `localStorage` directly, so those know the stand-in too.
  */
 export function useOwnStorage(): Storage {

@@ -82,9 +82,7 @@ export function AskStep({
         return `${t("You've been signed out.")} ${why}`;
       }
       if (gate.fromBefore) {
-        return t(
-          "Harbor now needs an account. Your profiles and settings on this Mac move into it.",
-        );
+        return t("Loaf now needs an account. Your profiles and settings on this Mac move into it.");
       }
     }
     return ask === "name" ? t(TEXTS[form]) : null;

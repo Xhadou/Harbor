@@ -14,7 +14,7 @@ import { pushNativeState } from "./native-events";
 const quitMenu = createQuitMenu();
 const NONE: DockRecent[] = [];
 
-/** What the menu lists while Harbor is quit, wherever this computer keeps it. */
+/** What the menu lists while Loaf is quit, wherever this computer keeps it. */
 export function saveQuitMenu(menu: Partial<QuitMenu>): void {
   if (hasJumpList()) setJumpList(menu);
   else pushNativeState("mac_native_dock_save", menu);
@@ -27,7 +27,7 @@ const SETTLE_MS = 5000;
  * Keeps the Dock icon's menu (DockMenu.swift) in step with Continue Watching. While
  * the player is up the menu is left empty: the menu bar's commands are ignored then
  * too, since routing underneath the player would change the page it returns to.
- * The menu for when Harbor is quit is saved to disk alongside. On Windows that one is the
+ * The menu for when Loaf is quit is saved to disk alongside. On Windows that one is the
  * taskbar button's menu, open or not.
  */
 export function useDockMenuState(playerActive: boolean): void {

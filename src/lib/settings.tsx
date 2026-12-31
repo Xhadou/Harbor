@@ -410,7 +410,7 @@ export function SettingsProvider({
   ]);
 
   useEffect(() => {
-    // Windows only starts Harbor for links this PC's own switch gave it (lib/windows-links.ts).
+    // Windows only starts Loaf for links this PC's own switch gave it (lib/windows-links.ts).
     window.__harborStremioDeeplink = settings.stremioDeeplinkInstall || isWindowsDesktop();
     if (!("__TAURI_INTERNALS__" in window) || isWindowsDesktop()) return;
     void import("@tauri-apps/api/core").then(({ invoke }) => {

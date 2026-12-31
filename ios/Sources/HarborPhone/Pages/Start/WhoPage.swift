@@ -318,7 +318,7 @@ private struct Roster: View {
         ZStack {
             if lost {
                 VStack(spacing: 8) {
-                    Nothing(symbol: "wifi.slash", title: tr("Couldn't load this page"), text: tr("Couldn't reach Harbor. Check your connection and try again."), action: tr("Try again")) { lost = false }.fixedSize(horizontal: false, vertical: true)
+                    Nothing(symbol: "wifi.slash", title: tr("Couldn't load this page"), text: tr("Couldn't reach Loaf. Check your connection and try again."), action: tr("Try again")) { lost = false }.fixedSize(horizontal: false, vertical: true)
                     Button(tr("Sign out")) { Task { await app.signOut() } }.buttonStyle(QuietWords())
                 }
                 .transition(.opacity)

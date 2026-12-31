@@ -79,7 +79,7 @@ fun SeasonDownloads(request: SourcesRequest, season: SeasonDownload, onClose: ()
             Working(size = 16.dp)
             Text(tr("Searching sources…"), color = Theme.inkMuted, style = Type.footnote)
         } else if (packs.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(tr("Choose one season package. Harbor will match and download every available episode from it."), color = Theme.inkMuted, style = Type.footnote)
+            Text(tr("Choose one season package. Loaf will match and download every available episode from it."), color = Theme.inkMuted, style = Type.footnote)
             Column(Modifier.clip(RoundedCornerShape(22.dp)).background(Theme.elevated)) {
                 for (s in packs) Pack(s.parsed) { go { season.take(s.parsed) } }
             }

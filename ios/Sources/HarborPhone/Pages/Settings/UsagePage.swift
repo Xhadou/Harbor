@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// What Harbor fetched on this phone: over which network, what for, and for which of the profile's own titles.
+/// What Loaf fetched on this phone: over which network, what for, and for which of the profile's own titles.
 struct UsagePage: View {
     @Environment(AppModel.self) private var app
     @Environment(\.scenePhase) private var scene

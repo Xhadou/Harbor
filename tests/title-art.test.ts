@@ -26,7 +26,7 @@ function picture(src: string) {
   };
 }
 
-test("every kind and size of metahub's pictures has a place at Harbor's", () => {
+test("every kind and size of metahub's pictures has a place at Loaf's", () => {
   const at = "https://images.metahub.space";
   assert.equal(titleArtAfter(`${at}/poster/small/tt1/img`), `${ART}/poster/tt1`);
   assert.equal(titleArtAfter(`${at}/background/large/tt12/img`), `${ART}/background/tt12`);
@@ -35,7 +35,7 @@ test("every kind and size of metahub's pictures has a place at Harbor's", () => 
   assert.equal(titleArtAfter("https://image.tmdb.org/t/p/w500/a.jpg"), null);
 });
 
-test("a picture metahub doesn't give is asked of Harbor before its place hears of it", () => {
+test("a picture metahub doesn't give is asked of Loaf before its place hears of it", () => {
   const p = picture("https://images.metahub.space/poster/small/tt100/img");
   p.fail();
   assert.equal(p.img.src, `${ART}/poster/tt100`);
@@ -44,7 +44,7 @@ test("a picture metahub doesn't give is asked of Harbor before its place hears o
   assert.equal(p.failures(), 1);
 });
 
-test("what Harbor doesn't have either is asked for once", () => {
+test("what Loaf doesn't have either is asked for once", () => {
   const first = picture("https://images.metahub.space/poster/small/tt200/img");
   first.fail();
   first.fail();

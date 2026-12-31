@@ -23,7 +23,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  */
 object StremioReturn {
     fun page(port: Int): String = "https://www.stremio.com/login".toHttpUrl().newBuilder()
-        .addQueryParameter("appName", "Harbor").addQueryParameter("appCallback", "http://127.0.0.1:$port/cb").build().toString()
+        .addQueryParameter("appName", "Loaf").addQueryParameter("appCallback", "http://127.0.0.1:$port/cb").build().toString()
 
     sealed interface Request {
         /** Plain, so that no log shows the key. */
@@ -46,12 +46,12 @@ object StremioReturn {
     /** The page the browser is left on. */
     fun answer(r: Request): String {
         val words = when (r) {
-            is Request.Key -> "<h1>You're signed in</h1><p>You can close this tab and head back to Harbor.</p>"
-            Request.Empty -> "<p>No sign-in key came through. Return to Harbor and try again.</p>"
+            is Request.Key -> "<h1>You're signed in</h1><p>You can close this tab and head back to Loaf.</p>"
+            Request.Empty -> "<p>No sign-in key came through. Return to Loaf and try again.</p>"
             Request.Other -> ""
         }
         val style = "body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#0b0b0d;color:#f5f5f7}div{text-align:center;max-width:380px;padding:32px}h1{font-size:21px;margin:0 0 10px;font-weight:600}p{color:#a1a1a6;font-size:14px;line-height:1.55;margin:0}"
-        val body = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Harbor</title><style>$style</style></head><body><div>$words</div></body></html>"
+        val body = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Loaf</title><style>$style</style></head><body><div>$words</div></body></html>"
         return "HTTP/1.1 ${if (r == Request.Other) "404 Not Found" else "200 OK"}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${body.toByteArray().size}\r\n" +
             "Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n$body"
     }

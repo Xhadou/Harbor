@@ -9,7 +9,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** lib/debrid/torbox.ts, the only one of the five Harbor can tell to fetch a torrent. */
+/** lib/debrid/torbox.ts, the only one of the five Loaf can tell to fetch a torrent. */
 internal class TorBox(private val key: String, private val http: DebridHttp, private val pause: DebridPause) : DebridService {
     override val slug = DebridSlug.tb
     override val queues get() = true

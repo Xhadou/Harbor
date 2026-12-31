@@ -1,7 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import "./selection-check.css";
 
-/** A decorative Harbor-style selection indicator. The parent row provides
+/** A decorative Loaf-style selection indicator. The parent row provides
  * checkbox semantics and keyboard access, so this remains out of the tab order. */
 export function DownloadSelectionCheck({
   checked,

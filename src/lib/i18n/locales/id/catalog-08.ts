@@ -65,19 +65,19 @@ const catalog: Record<string, string> = {
   "Reminder updated": "Pengingat diperbarui",
   Reminders: "Pengingat",
   Remote: "Remote",
-  "Remote control is off on that Harbor, so it cannot be driven from here.":
-    "Kendali jarak jauh dinonaktifkan di Harbor tersebut, jadi Harbor itu tidak dapat dikendalikan dari sini.",
-  "Remote control is off, so other Harbors can see this one but cannot drive it.":
-    "Kendali jarak jauh dinonaktifkan, jadi Harbor lain dapat melihat Harbor ini, tetapi tidak dapat mengendalikannya.",
-  "Remote control is on, so other Harbors on this network can drive this one.":
-    "Kendali jarak jauh diaktifkan, jadi Harbor lain di jaringan ini dapat mengendalikan Harbor ini.",
+  "Remote control is off on that Loaf, so it cannot be driven from here.":
+    "Kendali jarak jauh dinonaktifkan di Loaf tersebut, jadi Loaf itu tidak dapat dikendalikan dari sini.",
+  "Remote control is off, so other Loafs can see this one but cannot drive it.":
+    "Kendali jarak jauh dinonaktifkan, jadi Loaf lain dapat melihat Loaf ini, tetapi tidak dapat mengendalikannya.",
+  "Remote control is on, so other Loafs on this network can drive this one.":
+    "Kendali jarak jauh diaktifkan, jadi Loaf lain di jaringan ini dapat mengendalikan Loaf ini.",
   "Remote off": "Remote nonaktif",
   "Remote server": "Server jarak jauh",
   "Remote streaming server": "Server streaming jarak jauh",
   "Remote style": "Gaya remote",
   Remotes: "Remote",
-  "Remotes are served by the desktop app. Open these settings on your computer's Harbor to get the links.":
-    "Remote disediakan oleh aplikasi desktop. Buka pengaturan ini di Harbor komputer Anda untuk mendapatkan tautannya.",
+  "Remotes are served by the desktop app. Open these settings on your computer's Loaf to get the links.":
+    "Remote disediakan oleh aplikasi desktop. Buka pengaturan ini di Loaf komputer Anda untuk mendapatkan tautannya.",
   Remove: "Hapus",
   "Remove all": "Hapus semua",
   "Remove cached source (all episodes)": "Hapus sumber yang di-cache (semua episode)",
@@ -141,8 +141,8 @@ const catalog: Record<string, string> = {
   "Rename row": "Ubah nama baris",
   "Rename {name}": "Ubah nama {name}",
   Renamed: "Nama diubah",
-  "Renders mpv inline so playback lives in Harbor itself. Disable to open it in a separate window instead.":
-    "Menampilkan mpv langsung di dalam Harbor agar pemutaran berlangsung di Harbor. Nonaktifkan untuk membukanya di jendela terpisah.",
+  "Renders mpv inline so playback lives in Loaf itself. Disable to open it in a separate window instead.":
+    "Menampilkan mpv langsung di dalam Loaf agar pemutaran berlangsung di Loaf. Nonaktifkan untuk membukanya di jendela terpisah.",
   "Reopening a title within this window resumes instead of re-downloading.":
     "Membuka kembali judul dalam jangka waktu ini akan melanjutkan unduhan, bukan mengunduh ulang.",
   Reorder: "Ubah urutan",
@@ -223,9 +223,9 @@ const catalog: Record<string, string> = {
   "Rest the cursor on a poster to peek at the rating, story, and quick actions without opening it.":
     "Diamkan kursor di atas poster untuk melihat sekilas rating, cerita, dan tindakan cepat tanpa membukanya.",
   Restart: "Mulai ulang",
-  "Restart Harbor after the install completes.": "Mulai ulang Harbor setelah penginstalan selesai.",
-  "Restart Harbor's own streaming server, then reload the stream once it is back. Desktop only.":
-    "Mulai ulang server streaming milik Harbor, lalu muat ulang stream setelah server aktif kembali. Khusus desktop.",
+  "Restart Loaf after the install completes.": "Mulai ulang Loaf setelah penginstalan selesai.",
+  "Restart Loaf's own streaming server, then reload the stream once it is back. Desktop only.":
+    "Mulai ulang server streaming milik Loaf, lalu muat ulang stream setelah server aktif kembali. Khusus desktop.",
   "Restart engine": "Mulai ulang mesin",
   "Restart game": "Mulai ulang game",
   "Restart streaming server": "Mulai ulang server streaming",
@@ -235,7 +235,7 @@ const catalog: Record<string, string> = {
   Restore: "Pulihkan",
   "Restore + upscale. The best all-rounder for most anime.":
     "Pulihkan + tingkatkan resolusi. Pilihan serbaguna terbaik untuk sebagian besar anime.",
-  "Restore Harbor's interface scale to 100%.": "Pulihkan skala antarmuka Harbor ke 100%.",
+  "Restore Loaf's interface scale to 100%.": "Pulihkan skala antarmuka Loaf ke 100%.",
   "Restore and reload": "Pulihkan dan muat ulang",
   "Restore dismissed hints": "Pulihkan petunjuk yang ditutup",
   "Restore from a backup": "Pulihkan dari cadangan",
@@ -281,8 +281,8 @@ const catalog: Record<string, string> = {
   "Revisionist Westerns": "Western Revisionis",
   Rewatching: "Menonton ulang",
   Rewind: "Putar mundur",
-  "Rewrites every library item to match Stremio's exact schema. Run once if your Stremio app started crashing after Harbor synced playback.":
-    "Menulis ulang setiap item perpustakaan agar sama persis dengan skema Stremio. Jalankan sekali jika aplikasi Stremio Anda mulai mogok setelah Harbor menyinkronkan pemutaran.",
+  "Rewrites every library item to match Stremio's exact schema. Run once if your Stremio app started crashing after Loaf synced playback.":
+    "Menulis ulang setiap item perpustakaan agar sama persis dengan skema Stremio. Jalankan sekali jika aplikasi Stremio Anda mulai mogok setelah Loaf menyinkronkan pemutaran.",
   "Ribbon corner": "Sudut pita",
   "Rich season and order panel": "Panel musim dan urutan yang lengkap",
   "Richer, more vivid picture with a touch more contrast.":
@@ -293,8 +293,8 @@ const catalog: Record<string, string> = {
   "Right edge": "Tepi kanan",
   "Right to left": "Kanan ke kiri",
   "Right-click a text channel, pick": "Klik kanan kanal teks, pilih",
-  'Right-click any title in Harbor or hit "Add to Watchlist" on its detail page to save it here.':
-    'Klik kanan judul apa pun di Harbor atau tekan "Tambahkan ke Daftar Tontonan" di halaman detailnya untuk menyimpannya di sini.',
+  'Right-click any title in Loaf or hit "Add to Watchlist" on its detail page to save it here.':
+    'Klik kanan judul apa pun di Loaf atau tekan "Tambahkan ke Daftar Tontonan" di halaman detailnya untuk menyimpannya di sini.',
   "Rights and usage": "Hak dan penggunaan",
   Ring: "Cincin",
   Rising: "Sedang naik",
@@ -342,8 +342,8 @@ const catalog: Record<string, string> = {
   "Run again": "Jalankan uji mandiri",
   "Run self-test": "Jalankan uji kecepatan",
   "Run speed test": "Jalankan pengujian",
-  "Run test": "Jalankan Harbor Relay Anda sendiri",
-  "Run your own Harbor Relay": "Jalankan server Anda sendiri",
+  "Run test": "Jalankan Loaf Relay Anda sendiri",
+  "Run your own Loaf Relay": "Jalankan server Anda sendiri",
   Running:
     "Untuk saat ini menggunakan Cinemeta. Tambahkan kunci TMDB dari Pengaturan kapan pun Anda siap.",
   "Running on Cinemeta for now. Add a TMDB key from Settings whenever you're ready.":
@@ -384,11 +384,11 @@ const catalog: Record<string, string> = {
     "SVP tidak dapat dimulai, memutar tanpa penghalusan",
   "SVP engine": "Mesin SVP",
   "SVP frame interpolation": "Interpolasi frame SVP",
-  "SVP is installed but Harbor couldn't find its engine files (svpflow + VapourSynth). Try repairing the SVP install, or reopen SVP once.":
-    "SVP sudah terinstal, tetapi Harbor tidak dapat menemukan file mesinnya (svpflow + VapourSynth). Coba perbaiki instalasi SVP, atau buka kembali SVP satu kali.",
-  "SVP is not supported by this Harbor package.": "SVP tidak didukung oleh paket Harbor ini.",
-  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Harbor.":
-    'File SVP tersedia, tetapi mesin VapourSynth-nya tidak dapat dimuat ({err}). Ini biasanya disebabkan oleh entri VapourSynth yang sudah usang atau runtime Microsoft VC++ yang hilang. Instal ulang SVP, atau instal "Visual C++ Redistributable (x64)" terbaru dari Microsoft, lalu buka kembali Harbor.',
+  "SVP is installed but Loaf couldn't find its engine files (svpflow + VapourSynth). Try repairing the SVP install, or reopen SVP once.":
+    "SVP sudah terinstal, tetapi Loaf tidak dapat menemukan file mesinnya (svpflow + VapourSynth). Coba perbaiki instalasi SVP, atau buka kembali SVP satu kali.",
+  "SVP is not supported by this Loaf package.": "SVP tidak didukung oleh paket Loaf ini.",
+  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Loaf.":
+    'File SVP tersedia, tetapi mesin VapourSynth-nya tidak dapat dimuat ({err}). Ini biasanya disebabkan oleh entri VapourSynth yang sudah usang atau runtime Microsoft VC++ yang hilang. Instal ulang SVP, atau instal "Visual C++ Redistributable (x64)" terbaru dari Microsoft, lalu buka kembali Loaf.',
   "SVP's files are here, but its VapourSynth engine won't load.":
     "File SVP tersedia, tetapi mesin VapourSynth-nya tidak dapat dimuat.",
   SYSTEM: "SISTEM",
@@ -440,14 +440,14 @@ const catalog: Record<string, string> = {
   "Save sharper frames instead of light thumbnails. They look crisper on the card but take more space, so fewer are kept before the oldest roll off.":
     "Simpan frame yang lebih tajam, bukan thumbnail ringan. Tampilannya lebih tajam di kartu, tetapi memerlukan lebih banyak ruang, sehingga lebih sedikit yang disimpan sebelum yang terlama dihapus.",
   "Save status": "Simpan status",
-  "Save the current frame (video only, no subtitles) as a PNG to Pictures/Harbor.":
-    "Simpan frame saat ini (video saja, tanpa subtitle) sebagai PNG ke Pictures/Harbor.",
+  "Save the current frame (video only, no subtitles) as a PNG to Pictures/Loaf.":
+    "Simpan frame saat ini (video saja, tanpa subtitle) sebagai PNG ke Pictures/Loaf.",
   "Save the last 30 seconds": "Simpan 30 detik terakhir",
-  "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.":
-    "Simpan 30 detik terakhir sebagai klip video dengan audio, dengan pilihan subtitle aktif atau nonaktif. Disimpan ke Pictures/Harbor.",
+  "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Loaf.":
+    "Simpan 30 detik terakhir sebagai klip video dengan audio, dengan pilihan subtitle aktif atau nonaktif. Disimpan ke Pictures/Loaf.",
   "Save the worker source. Copy": "Simpan sumber worker. Salin",
-  "Save the worker source. Copy {code1} from the Harbor repo into a new directory as {code2}.":
-    "Simpan sumber worker. Salin {code1} dari repo Harbor ke direktori baru sebagai {code2}.",
+  "Save the worker source. Copy {code1} from the Loaf repo into a new directory as {code2}.":
+    "Simpan sumber worker. Salin {code1} dari repo Loaf ke direktori baru sebagai {code2}.",
   "Save this": "Simpan ini",
   "Save this look": "Simpan tampilan ini",
   "Save this {code} next to it:": "Simpan {code} ini di sebelahnya:",
@@ -471,26 +471,26 @@ const catalog: Record<string, string> = {
   "Saved offline": "Tersimpan offline",
   "Saved on that device. You can close this page, or use this phone as a remote.":
     "Disimpan di perangkat tersebut. Anda dapat menutup halaman ini, atau menggunakan ponsel ini sebagai remote.",
-  "Saved on this device. Another Harbor install starts fresh.":
-    "Disimpan di perangkat ini. Instalasi Harbor lain dimulai dari awal.",
+  "Saved on this device. Another Loaf install starts fresh.":
+    "Disimpan di perangkat ini. Instalasi Loaf lain dimulai dari awal.",
   "Saved stream filters": "Filter stream tersimpan",
   "Saved to Downloads as harbor-mpv-log.txt": "Tersimpan di Unduhan sebagai harbor-mpv-log.txt",
   "Saved to disk": "Tersimpan ke disk",
   "Saved to your library.": "Tersimpan ke perpustakaan Anda.",
   "Saved to {folder} · open folder": "Tersimpan ke {folder} · buka folder",
   "Saved to {service} as {status}": "Tersimpan ke {service} sebagai {status}",
-  "Saved {d} from Harbor {a}.": "Menyimpan {d} dari Harbor {a}.",
-  "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
-    "Disimpan {when} dari Harbor {app}. Status masuk Stremio Anda tetap seperti semula.",
-  "Saved, but Harbor couldn't confirm the new order. Retry to re-check.":
-    "Tersimpan, tetapi Harbor tidak dapat mengonfirmasi urutan baru. Coba lagi untuk memeriksa ulang.",
+  "Saved {d} from Loaf {a}.": "Menyimpan {d} dari Loaf {a}.",
+  "Saved {when} from Loaf {app}. Your Stremio sign-in stays as is.":
+    "Disimpan {when} dari Loaf {app}. Status masuk Stremio Anda tetap seperti semula.",
+  "Saved, but Loaf couldn't confirm the new order. Retry to re-check.":
+    "Tersimpan, tetapi Loaf tidak dapat mengonfirmasi urutan baru. Coba lagi untuk memeriksa ulang.",
   Saves: "Penyimpanan",
   "Saves a .txt of your watched anime + series entries so we can see the exact shape and finish the fix. Just titles, ids, and episode numbers.":
     "Menyimpan file .txt berisi entri anime + serial yang telah Anda tonton agar kami dapat melihat persis strukturnya dan menuntaskan perbaikan. Hanya judul, id, dan nomor episode.",
   "Saves the relay URL and your Cloudflare token to a file.":
     "Menyimpan URL relai dan token Cloudflare Anda ke file.",
-  "Saves your whole Harbor setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
-    "Menyimpan seluruh konfigurasi Harbor Anda dalam satu file: tema, tata letak beranda, pengaturan, addon, profil, daftar tontonan, tata letak pemutar, progres tontonan, dan lainnya. Status masuk Stremio Anda sengaja tidak disertakan.",
+  "Saves your whole Loaf setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
+    "Menyimpan seluruh konfigurasi Loaf Anda dalam satu file: tema, tata letak beranda, pengaturan, addon, profil, daftar tontonan, tata letak pemutar, progres tontonan, dan lainnya. Status masuk Stremio Anda sengaja tidak disertakan.",
   Saving: "Menyimpan",
   "Saving GIF…": "Menyimpan GIF…",
   "Saving clip…": "Menyimpan klip…",
@@ -510,8 +510,8 @@ const catalog: Record<string, string> = {
     "Mengubah skala seluruh antarmuka secara langsung saat Anda menggeser.",
   "Scan again": "Pindai lagi",
   "Scan for corruption": "Pindai kerusakan",
-  "Scan this with your phone camera to open the Harbor remote, then type straight into the search box.":
-    "Pindai ini dengan kamera ponsel untuk membuka remote Harbor, lalu ketik langsung di kotak pencarian.",
+  "Scan this with your phone camera to open the Loaf remote, then type straight into the search box.":
+    "Pindai ini dengan kamera ponsel untuk membuka remote Loaf, lalu ketik langsung di kotak pencarian.",
   "Scan who is on screen while playing": "Pindai siapa yang tampil di layar selama pemutaran",
   "Scan with your phone camera, or type the address above.":
     "Pindai dengan kamera ponsel, atau ketik alamat di atas.",
@@ -561,7 +561,7 @@ const catalog: Record<string, string> = {
   "Scroll to top": "Gulir ke atas",
   "Scroll up for the trailer": "Gulir ke atas untuk trailer",
   Search: "Cari",
-  "Search Harbor": "Cari di Harbor",
+  "Search Loaf": "Cari di Loaf",
   "Search TMDB…": "Cari di TMDB…",
   "Search a line by its words": "Cari dialog berdasarkan kata-katanya",
   "Search actors, directors…": "Cari aktor, sutradara…",
@@ -678,24 +678,24 @@ const catalog: Record<string, string> = {
   "Self-test is disabled while strict remote streaming is on. It downloads a small test file over peer-to-peer on this machine.":
     "Uji mandiri dinonaktifkan saat streaming jarak jauh ketat aktif. Tindakan ini mengunduh file uji kecil melalui peer-to-peer di komputer ini.",
   Send: "Kirim",
-  "Send a bug report straight to the Harbor team. Screenshots and screen recordings welcome.":
-    "Kirim laporan bug langsung ke tim Harbor. Tangkapan layar dan rekaman layar dipersilakan.",
+  "Send a bug report straight to the Loaf team. Screenshots and screen recordings welcome.":
+    "Kirim laporan bug langsung ke tim Loaf. Tangkapan layar dan rekaman layar dipersilakan.",
   "Send rating": "Kirim nilai",
   "Send test": "Kirim pengujian",
-  "Send this title to your Harbor app": "Kirim judul ini ke aplikasi Harbor Anda",
-  "Send this to anyone you want to watch with. They paste it in their Settings → Harbor Relay. After that, share a 6-character room code from the people icon up top.":
-    "Kirim ini kepada siapa pun yang ingin menonton bersama Anda. Mereka menempelkannya di Pengaturan → Harbor Relay. Setelah itu, bagikan kode ruang 6 karakter dari ikon orang di bagian atas.",
+  "Send this title to your Loaf app": "Kirim judul ini ke aplikasi Loaf Anda",
+  "Send this to anyone you want to watch with. They paste it in their Settings → Loaf Relay. After that, share a 6-character room code from the people icon up top.":
+    "Kirim ini kepada siapa pun yang ingin menonton bersama Anda. Mereka menempelkannya di Pengaturan → Loaf Relay. Setelah itu, bagikan kode ruang 6 karakter dari ikon orang di bagian atas.",
   Sending: "Mengirim",
   "Sending to Trakt…": "Mengirim ke Trakt…",
-  "Sending to that Harbor": "Mengirim ke Harbor tersebut",
+  "Sending to that Loaf": "Mengirim ke Loaf tersebut",
   "Sending to your TV": "Mengirim ke TV Anda",
   "Sending to {provider}": "Mengirim ke {provider}",
   "Sending...": "Mengirim...",
   "Sending…": "Mengirim…",
   "Sends only the chapter you open to DeepSeek. Volumes, chapters, and metadata stay unchanged.":
     "Hanya mengirim bab yang Anda buka ke DeepSeek. Volume, bab, dan metadata tetap tidak berubah.",
-  "Sends the context above straight to the Harbor team. No keys or library data.":
-    "Mengirim konteks di atas langsung ke tim Harbor. Tanpa kunci atau data perpustakaan.",
+  "Sends the context above straight to the Loaf team. No keys or library data.":
+    "Mengirim konteks di atas langsung ke tim Loaf. Tanpa kunci atau data perpustakaan.",
   Sent: "Terkirim",
   "Sent {n} to Trakt": "{n} dikirim ke Trakt",
   "Sent. Check your channel.": "Terkirim. Periksa kanal Anda.",
@@ -719,7 +719,7 @@ const catalog: Record<string, string> = {
   "Series · {n}": "Serial · {n}",
   "Series, Critically Acclaimed": "Serial, Dipuji Kritikus",
   Serif: "Serif",
-  "Serve Harbor on your network": "Sajikan Harbor di jaringan Anda",
+  "Serve Loaf on your network": "Sajikan Loaf di jaringan Anda",
   Server: "Server",
   "Server + login": "Server + login",
   "Server URL": "URL server",
@@ -731,10 +731,10 @@ const catalog: Record<string, string> = {
   "Server reachable": "Server dapat dijangkau",
   "Server returned an empty response": "Server mengembalikan respons kosong",
   Servers: "Server",
-  "Serves this exact install of Harbor as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer.":
-    "Menyajikan instalasi Harbor ini persis seperti adanya sebagai aplikasi web di jaringan Anda. Buka di browser ponsel, laptop, atau TV, masuk di sana, lalu konten di-stream melalui komputer ini.",
-  "Serves this exact install of Harbor as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer. You can also use the phone remote to control playback and cast to another device on this machine.":
-    "Menyajikan instalasi Harbor ini persis seperti adanya sebagai aplikasi web di jaringan Anda. Buka di browser ponsel, laptop, atau TV, masuk di sana, lalu konten di-stream melalui komputer ini. Anda juga dapat menggunakan remote ponsel untuk mengontrol pemutaran dan mentransmisikannya ke perangkat lain di komputer ini.",
+  "Serves this exact install of Loaf as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer.":
+    "Menyajikan instalasi Loaf ini persis seperti adanya sebagai aplikasi web di jaringan Anda. Buka di browser ponsel, laptop, atau TV, masuk di sana, lalu konten di-stream melalui komputer ini.",
+  "Serves this exact install of Loaf as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer. You can also use the phone remote to control playback and cast to another device on this machine.":
+    "Menyajikan instalasi Loaf ini persis seperti adanya sebagai aplikasi web di jaringan Anda. Buka di browser ponsel, laptop, atau TV, masuk di sana, lalu konten di-stream melalui komputer ini. Anda juga dapat menggunakan remote ponsel untuk mengontrol pemutaran dan mentransmisikannya ke perangkat lain di komputer ini.",
   "Service status": "Status layanan",
   "Service-specific browsing needs a TMDB key. Pick All / Movies / Shows to browse via Cinemeta.":
     "Penjelajahan khusus layanan memerlukan kunci TMDB. Pilih Semua / Film / Acara untuk menjelajah melalui Cinemeta.",
@@ -742,7 +742,7 @@ const catalog: Record<string, string> = {
   "Services on the TV": "Layanan di TV",
   "Services you have": "Layanan yang Anda miliki",
   "Set PIN": "Atur PIN",
-  "Set a Harbor profile picture first": "Atur foto profil Harbor terlebih dahulu",
+  "Set a Loaf profile picture first": "Atur foto profil Loaf terlebih dahulu",
   "Set a PIN": "Atur PIN",
   "Set a PIN for {name}": "Atur PIN untuk {name}",
   "Set a course": "Tentukan arah",

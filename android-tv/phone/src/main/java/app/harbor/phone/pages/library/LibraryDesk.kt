@@ -56,7 +56,7 @@ interface LibraryDesk {
     fun removeHistory(entry: LibraryEntry)
     /** Films and shows of this name, for adding to a collection. Throws where they can't be had. */
     suspend fun find(query: String): List<Meta>
-    /** The film series: of this name, of this category, or Harbor's own choice and the best known. */
+    /** The film series: of this name, of this category, or Loaf's own choice and the best known. */
     fun series(query: String, category: String?): SagaFeed
     /** Null where its addon knows of no titles in it. Throws where it can't be asked. */
     suspend fun members(title: Meta): AddonMembers?

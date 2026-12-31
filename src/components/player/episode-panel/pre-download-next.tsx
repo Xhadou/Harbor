@@ -115,7 +115,7 @@ export function PreDownloadNextEpisode({
   const requestRef = useRef(0);
 
   // A local file has no streaming identity. Prefer the source saved alongside
-  // that download, then Harbor's last successfully chosen online release.
+  // that download, then Loaf's last successfully chosen online release.
   const source = useMemo((): PlayerStreamRef | null => {
     const saved = downloadsSnapshot().find(
       (d) =>

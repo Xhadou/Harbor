@@ -82,7 +82,7 @@ export function subscribeCardPreviewMuted(fn: () => void): () => void {
   return () => mutedSubs.delete(fn);
 }
 
-/** Card previews belong to Harbor's look (the Mac and Windows apps), and the person can turn them off. */
+/** Card previews belong to Loaf's look (the Mac and Windows apps), and the person can turn them off. */
 export function cardPreviewsOn(settings: { cardPreviews: boolean }): boolean {
   return settings.cardPreviews && isHarborDesktop();
 }

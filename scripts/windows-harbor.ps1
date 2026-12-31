@@ -1,5 +1,5 @@
 # What the Windows installer tests share. Loaded with a dot, not run.
-$HarborFolder = Join-Path $env:LOCALAPPDATA 'Harbor for Windows'
+$HarborFolder = Join-Path $env:LOCALAPPDATA 'Loaf'
 $HarborExe = Join-Path $HarborFolder 'harbor-windows.exe'
 $HarborEntry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Harbor for Windows'
 
@@ -27,16 +27,16 @@ function Use-Harbor([string] $Log) {
   $harbor = Start-Process $HarborExe -PassThru -RedirectStandardError $Log
   $shown = Wait-Until 60 {
     $harbor.Refresh()
-    if ($harbor.HasExited) { throw "Harbor ended by itself with code $($harbor.ExitCode), see $Log" }
+    if ($harbor.HasExited) { throw "Loaf ended by itself with code $($harbor.ExitCode), see $Log" }
     $harbor.MainWindowHandle -ne 0
   }
-  Assert $shown 'Harbor showed no window within 60 s'
+  Assert $shown 'Loaf showed no window within 60 s'
   Start-Sleep -Seconds 10
   $harbor.Refresh()
   [void]$harbor.CloseMainWindow()
   if (-not (Wait-Until 20 { $harbor.HasExited })) {
     $harbor.Kill()
-    throw 'Harbor was still running 20 s after its window was closed'
+    throw 'Loaf was still running 20 s after its window was closed'
   }
 }
 

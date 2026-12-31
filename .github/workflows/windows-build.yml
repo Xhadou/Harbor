@@ -1,6 +1,6 @@
 name: windows-build
 
-# Builds Harbor for Windows and runs its native tests. It signs and publishes nothing. Only a
+# Builds Loaf for Windows and runs its native tests. It signs and publishes nothing. Only a
 # build with full optimisation, which is started by hand, gets a secret: the MyAnimeList id.
 on:
   push:
@@ -121,7 +121,7 @@ jobs:
       - name: Build the page
         run: pnpm run build:desktop
 
-      - name: Build Harbor with the playback check
+      - name: Build Loaf with the playback check
         shell: bash
         env:
           TAURI_CONFIG: '{"bundle":{"externalBin":[],"resources":[]}}'
@@ -159,7 +159,7 @@ jobs:
           path: smoke
           retention-days: 7
 
-  # Harbor with invented titles and no way to reach a service (src/lib/demo).
+  # Loaf with invented titles and no way to reach a service (src/lib/demo).
   pages:
     name: Pages
     runs-on: windows-latest
@@ -210,7 +210,7 @@ jobs:
           VITE_HARBOR_DEMO: 1
         run: pnpm run build:desktop
 
-      - name: Build Harbor
+      - name: Build Loaf
         shell: bash
         env:
           TAURI_CONFIG: '{"bundle":{"externalBin":[],"resources":[]}}'
@@ -328,7 +328,18 @@ jobs:
           $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
           ./scripts/windows-installed.ps1 -Installer $setup.FullName -Out installed
 
-      - name: Leave another Harbor untouched
+      - name: Update the last version called Harbor
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          if (-not $setup) { throw 'there is no installer to try' }
+          gh release download win-v1.3.2 --pattern 'harbor-v1.3.2-windows-x64.exe' --dir harbor
+          ./scripts/windows-from-harbor.ps1 -Old harbor/harbor-v1.3.2-windows-x64.exe -New $setup.FullName
+
+      - name: Leave the original Harbor untouched
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |

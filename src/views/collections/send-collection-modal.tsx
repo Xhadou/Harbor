@@ -71,7 +71,7 @@ export function SendCollectionModal({
   if (!me) {
     body = (
       <p className="text-[13.5px] text-ink-muted">
-        {t("Sign in to Harbor to send collections to friends.")}
+        {t("Sign in to Loaf to send collections to friends.")}
       </p>
     );
   } else if (empty) {

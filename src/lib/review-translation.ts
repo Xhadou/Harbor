@@ -34,7 +34,7 @@ const inFlight = new Map<string, Promise<string | null>>();
 
 // A process-wide gate, not one pool per translateReviews() call. Individual review buttons,
 // Translate all, and other review sections can overlap, but Google still sees at most four
-// requests from Harbor at once.
+// requests from Loaf at once.
 let googleActive = 0;
 const googleWaiters: Array<() => void> = [];
 async function withGoogleSlot<T>(task: () => Promise<T>): Promise<T> {
@@ -248,7 +248,7 @@ export async function translateWithAi(
   };
   if (!ai.groq) {
     headers["HTTP-Referer"] = "https://github.com/Xhadou/Harbor";
-    headers["X-Title"] = "Harbor";
+    headers["X-Title"] = "Loaf";
   }
   const res = await fetch(ai.groq ? GROQ_URL : OPENROUTER_URL, {
     method: "POST",

@@ -30,8 +30,8 @@ internal val String.queryEncoded: String get() = URLEncoder.encode(this, "UTF-8"
 data class StreamReport(val title: String, val id: String, val tried: Int) {
     val url: String
         get() {
-            val body = "Title: $title\nIMDb: $id\nStreams tried: $tried\n\nWhat happened: Harbor could not find a working stream automatically.\n\n(Add any extra detail here)"
-            return "https://github.com/Xhadou/Harbor/issues/new?title=${encoded("Harbor: no working stream for $title")}&body=${encoded(body)}"
+            val body = "Title: $title\nIMDb: $id\nStreams tried: $tried\n\nWhat happened: Loaf could not find a working stream automatically.\n\n(Add any extra detail here)"
+            return "https://github.com/Xhadou/Harbor/issues/new?title=${encoded("Loaf: no working stream for $title")}&body=${encoded(body)}"
         }
 
     /** As `encodeURIComponent` has it. */

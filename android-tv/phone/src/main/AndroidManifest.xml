@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Harbor installs its own new versions; Android asks before it does. -->
+    <!-- Loaf installs its own new versions; Android asks before it does. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -23,7 +23,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="Harbor"
+        android:label="Loaf"
         android:supportsRtl="true"
         android:theme="@style/Theme.Harbor"
         android:usesCleartextTraffic="true">
@@ -43,14 +43,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="harbor" android:host="detail" />
             </intent-filter>
-            <!-- A TV to be set up: "Open in Harbor" on the service's page. -->
+            <!-- A TV to be set up: "Open in Loaf" on the service's page. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="harbor" android:host="tv" />
             </intent-filter>
-            <!-- Where MyAnimeList sends a sign-in: the one address its app for Harbor has. -->
+            <!-- Where MyAnimeList sends a sign-in: the one address its app for Loaf has. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

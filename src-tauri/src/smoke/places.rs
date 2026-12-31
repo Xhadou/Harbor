@@ -206,7 +206,7 @@ async fn shape(app: &AppHandle) -> f64 {
     )
 }
 
-/// The "Resize" style: Harbor's own window made small.
+/// The "Resize" style: Loaf's own window made small.
 async fn resized(app: &AppHandle, main: Handle, checks: &mut Vec<Check>) -> Outcome<()> {
     let (before, videos) = (main.bounds()?, main.videos());
     let state = || app.state::<PipState>();

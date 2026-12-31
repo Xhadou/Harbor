@@ -4,8 +4,8 @@ const lists: Record<string, string> = {
   "List URL or ID": "رابط القائمة أو المعرّف",
   "No lists yet": "لا توجد قوائم بعد",
   "Remove from list": "إزالة من القائمة",
-  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
-    "الصق قائمة عامة من Trakt أو MDBList أو TMDB أو Letterboxd أو IMDb أو MyAnimeList. يجلب Harbor العناوين ويبقي الصور حادّة.",
+  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Loaf pulls the titles in and keeps the artwork sharp.":
+    "الصق قائمة عامة من Trakt أو MDBList أو TMDB أو Letterboxd أو IMDb أو MyAnimeList. يجلب Loaf العناوين ويبقي الصور حادّة.",
 
   "Every collection": "كل المجموعات",
   "Every saga in one place. Search anything: if it exists, it's here.":

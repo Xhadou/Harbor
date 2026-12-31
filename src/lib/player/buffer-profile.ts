@@ -115,7 +115,7 @@ export function autoBufferProfile(totalPhysBytes?: number): BufferProfile {
   };
 }
 
-/** The profile Harbor actually uses for a setting, after the RAM-aware cap. */
+/** The profile Loaf actually uses for a setting, after the RAM-aware cap. */
 export function effectiveBufferProfile(
   id: BufferSizeId,
   totalPhysBytes?: number,

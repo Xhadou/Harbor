@@ -553,7 +553,7 @@ async fn init(app: AppHandle, cancellation: CancellationToken) -> Result<(), Str
         }
     };
     // Persisted stream-cache torrents must never resume peer traffic merely
-    // because Harbor started. A real HTTP stream request resumes them on demand.
+    // because Loaf started. A real HTTP stream request resumes them on demand.
     pause_all_torrents(&session).await;
     let side_dht = if local {
         None

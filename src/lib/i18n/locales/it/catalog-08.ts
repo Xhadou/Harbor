@@ -9,8 +9,8 @@ const catalog08: Record<string, string> = {
   "Skip Who's watching and always start as this profile. PIN-locked profiles can't be a default.":
     "Salta «Chi sta guardando?» e avvia sempre con questo profilo. I profili protetti da PIN non possono essere predefiniti.",
   "Skip for now": "Salta per ora",
-  "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
-    "Salta se preferisci usare solo Cinemeta. Harbor continuerà a funzionare, ma vedrai meno sezioni.",
+  "Skip if you'd rather just use Cinemeta. Loaf still works, you'll just see fewer rails.":
+    "Salta se preferisci usare solo Cinemeta. Loaf continuerà a funzionare, ma vedrai meno sezioni.",
   "Skip injected ad": "Salta l'annuncio inserito",
   "Skip injected ad?": "Saltare l'annuncio inserito?",
   "Skip injected ads automatically": "Salta automaticamente gli annunci inseriti",
@@ -18,18 +18,18 @@ const catalog08: Record<string, string> = {
   "Skip intros & credits": "Salta sigle e titoli di coda",
   "Skip intros and credits": "Salta sigle e titoli di coda",
   "Skip setup": "Salta la configurazione",
-  "Skip the 'stream over peer-to-peer?' prompt and start uncached torrents immediately. Harbor remembers your choice after the first confirmation anyway.":
-    "Salta la richiesta «Riprodurre in streaming tramite peer-to-peer?» e avvia subito i torrent non memorizzati nella cache. Harbor ricorda comunque la tua scelta dopo la prima conferma.",
+  "Skip the 'stream over peer-to-peer?' prompt and start uncached torrents immediately. Loaf remembers your choice after the first confirmation anyway.":
+    "Salta la richiesta «Riprodurre in streaming tramite peer-to-peer?» e avvia subito i torrent non memorizzati nella cache. Loaf ricorda comunque la tua scelta dopo la prima conferma.",
   "Skip the launch": "Salta l'avvio",
   "Skip these tracks": "Salta queste tracce",
-  "Skip this and Harbor runs on Cinemeta. You just see fewer rows.":
-    "Salta questo passaggio e Harbor userà Cinemeta. Vedrai solo meno righe.",
-  "Skip this and Harbor still works. Your library just stays local.":
-    "Salta questo passaggio e Harbor continuerà a funzionare. La tua Libreria resterà solo in locale.",
+  "Skip this and Loaf runs on Cinemeta. You just see fewer rows.":
+    "Salta questo passaggio e Loaf userà Cinemeta. Vedrai solo meno righe.",
+  "Skip this and Loaf still works. Your library just stays local.":
+    "Salta questo passaggio e Loaf continuerà a funzionare. La tua Libreria resterà solo in locale.",
   "Skip to the next episode if available.": "Passa all'Episodio successivo, se disponibile.",
   "Skip to the previous episode if available.": "Passa all'Episodio precedente, se disponibile.",
   "Skip, I can do this later": "Salta, posso farlo più tardi",
-  "Skip, let Harbor choose": "Salta, lascia scegliere a Harbor",
+  "Skip, let Loaf choose": "Salta, lascia scegliere a Loaf",
   "Sleep at end": "Sospensione alla fine",
   "Sleep at end of episode": "Sospensione alla fine dell'Episodio",
   "Sleep timer": "Timer di sospensione",
@@ -59,8 +59,8 @@ const catalog08: Record<string, string> = {
     "Risincronizzazione intelligente con riconoscimento vocale",
   "Smooth motion": "Movimento fluido",
   "Smooth motion (interpolation) & SVP": "Movimento fluido (interpolazione) e SVP",
-  "Smooth motion runs on the bundled mpv engine in the Harbor desktop app. It has no effect in the browser.":
-    "Il movimento fluido usa il motore mpv incluso nell'app desktop Harbor. Non ha effetto nel browser.",
+  "Smooth motion runs on the bundled mpv engine in the Loaf desktop app. It has no effect in the browser.":
+    "Il movimento fluido usa il motore mpv incluso nell'app desktop Loaf. Non ha effetto nel browser.",
   "Smooth on weak PCs": "Fluido sui PC meno potenti",
   "Smooth scrolling": "Scorrimento fluido",
   "Smoothing off": "Uniformità disattivata",
@@ -92,8 +92,8 @@ const catalog08: Record<string, string> = {
   "Something else": "Altro",
   "Something unexpected went wrong. Nothing may have been written. Retry to re-check.":
     "Si è verificato un errore imprevisto. È possibile che non sia stato scritto nulla. Riprova per verificare.",
-  "Something went wrong reaching Harbor. Check your connection and try again.":
-    "Si è verificato un errore nel contattare Harbor. Controlla la connessione e riprova.",
+  "Something went wrong reaching Loaf. Check your connection and try again.":
+    "Si è verificato un errore nel contattare Loaf. Controlla la connessione e riprova.",
   "Something went wrong reaching the ranking feed.":
     "Si è verificato un errore nel recuperare il feed della classifica.",
   "Something went wrong.": "Qualcosa è andato storto.",
@@ -121,8 +121,8 @@ const catalog08: Record<string, string> = {
     "Codice sorgente: {code}. Circa 200 righe di JavaScript, senza dipendenze. Leggilo prima della distribuzione se vuoi sapere cosa viene eseguito.",
   Sources: "Fonti",
   "Sources & library": "Fonti e libreria",
-  "Sources Harbor flagged as broken. Clear to give them another chance.":
-    "Fonti che Harbor ha contrassegnato come non funzionanti. Cancella l'elenco per dare loro un'altra possibilità.",
+  "Sources Loaf flagged as broken. Clear to give them another chance.":
+    "Fonti che Loaf ha contrassegnato come non funzionanti. Cancella l'elenco per dare loro un'altra possibilità.",
   "Sources are not cached for this title. Open the picker page to refresh.":
     "Le fonti non sono memorizzate nella cache per questo titolo. Apri la pagina di selezione per aggiornarle.",
   "Sources by addon": "Fonti per Add-on",
@@ -192,8 +192,8 @@ const catalog08: Record<string, string> = {
   "Start from": "Inizia da",
   "Start from a look": "Parti da un look",
   "Start from this computer": "Avvia da questo computer",
-  "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Harbor.":
-    "Avvia o interrompi la registrazione di una GIF del video, senza sottotitoli. Viene salvata in Immagini/Harbor.",
+  "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Loaf.":
+    "Avvia o interrompi la registrazione di una GIF del video, senza sottotitoli. Viene salvata in Immagini/Loaf.",
   "Start over": "Ricomincia",
   "Start playback": "Avvia riproduzione",
   "Start recording": "Avvia registrazione",
@@ -261,8 +261,8 @@ const catalog08: Record<string, string> = {
   "Stop drawing": "Smetti di disegnare",
   "Stop feeding the hero carousel (back to automatic)":
     "Non usare più questo elemento nel carosello principale (torna alla modalità automatica)",
-  "Stop playback when you minimize Harbor or send it to the tray.":
-    "Interrompi la riproduzione quando riduci a icona Harbor o lo sposti nell'area di notifica.",
+  "Stop playback when you minimize Loaf or send it to the tray.":
+    "Interrompi la riproduzione quando riduci a icona Loaf o lo sposti nell'area di notifica.",
   "Stop playback whenever another window takes focus.":
     "Interrompi la riproduzione quando un'altra finestra passa in primo piano.",
   "Stop recording": "Interrompi registrazione",
@@ -305,10 +305,10 @@ const catalog08: Record<string, string> = {
     "La riproduzione dello stream dovrebbe iniziare entro pochi secondi.",
   "Stream switcher": "Selettore degli stream",
   "Stream this via peer-to-peer?": "Riprodurre questo contenuto in streaming tramite peer-to-peer?",
-  "Stream torrents straight from Harbor's built-in engine when you have no debrid set up, or a torrent isn't cached. This connects to peers over your own connection. Turn off to only ever play debrid and direct links.":
-    "Riproduci i torrent in streaming direttamente dal motore integrato di Harbor quando non hai configurato un servizio debrid o un torrent non è nella cache. La connessione ai peer avviene tramite la tua rete. Disattiva questa opzione per riprodurre solo link debrid e diretti.",
-  "Stream torrents through Harbor's own Rust peer-to-peer engine instead of the bundled Stremio Server. Falls back automatically if it can't connect. Status and a self-test live in the Local engine card below.":
-    "Riproduci i torrent in streaming tramite il motore peer-to-peer Rust di Harbor anziché tramite Stremio Server incluso. Se non riesce a connettersi, passa automaticamente all'alternativa. Lo stato e l'autotest si trovano nella scheda Motore locale qui sotto.",
+  "Stream torrents straight from Loaf's built-in engine when you have no debrid set up, or a torrent isn't cached. This connects to peers over your own connection. Turn off to only ever play debrid and direct links.":
+    "Riproduci i torrent in streaming direttamente dal motore integrato di Loaf quando non hai configurato un servizio debrid o un torrent non è nella cache. La connessione ai peer avviene tramite la tua rete. Disattiva questa opzione per riprodurre solo link debrid e diretti.",
+  "Stream torrents through Loaf's own Rust peer-to-peer engine instead of the bundled Stremio Server. Falls back automatically if it can't connect. Status and a self-test live in the Local engine card below.":
+    "Riproduci i torrent in streaming tramite il motore peer-to-peer Rust di Loaf anziché tramite Stremio Server incluso. Se non riesce a connettersi, passa automaticamente all'alternativa. Lo stato e l'autotest si trovano nella scheda Motore locale qui sotto.",
   "Streamer release rule": "Regola sulle release dello streamer",
   Streamers: "Streamer",
   Streaming: "Streaming",
@@ -325,12 +325,11 @@ const catalog08: Record<string, string> = {
     "Gli stream oltre {cap} Mbps avranno una priorità inferiore, anche se sono nella cache.",
   Stremio: "Stremio",
   "Stremio ID": "ID Stremio",
-  "Stremio Supporters get a special badge on their Harbor profile.":
-    "I sostenitori di Stremio ricevono un badge speciale sul loro profilo Harbor.",
+  "Stremio Supporters get a special badge on their Loaf profile.":
+    "I sostenitori di Stremio ricevono un badge speciale sul loro profilo Loaf.",
   "Stremio account": "Account Stremio",
   "Stremio account (email / sign out)": "Account Stremio (email / Esci)",
-  "Stremio addon, packaged into Harbor's catalog.":
-    "Add-on Stremio incluso nel catalogo di Harbor.",
+  "Stremio addon, packaged into Loaf's catalog.": "Add-on Stremio incluso nel catalogo di Loaf.",
   "Stremio did not accept that email and password.":
     "Stremio non ha accettato l'email e la password.",
   "Stremio didn't confirm the move. Your collection may be unchanged. Reload to see the current state.":
@@ -442,7 +441,7 @@ const catalog08: Record<string, string> = {
   Supernatural: "Soprannaturale",
   "Support ElfHosted or Stremio, or give to any charity below, and the badge lands on your profile.":
     "Sostieni ElfHosted o Stremio, oppure fai una donazione a uno degli enti qui sotto: il badge apparirà sul tuo profilo.",
-  "Support Harbor": "Sostieni Harbor",
+  "Support Loaf": "Sostieni Loaf",
   "Support Stremio": "Sostieni Stremio",
   Supporting: "Supporto attivo",
   Surface: "Superficie",
@@ -456,7 +455,7 @@ const catalog08: Record<string, string> = {
   "Swedish Cinema": "Cinema svedese",
   "Swedish Films": "Film svedesi",
   Switch: "Cambia",
-  "Switch Harbor to {language}?": "Passare Harbor a {language}?",
+  "Switch Loaf to {language}?": "Passare Loaf a {language}?",
   "Switch profile": "Cambia profilo",
   "Switch source": "Cambia fonte",
   "Switch stream": "Cambia stream",
@@ -479,8 +478,8 @@ const catalog08: Record<string, string> = {
   Sync: "Sincronizza",
   "Sync Offset": "Offset di sincronizzazione",
   "Sync across your devices": "Sincronizza su tutti i tuoi dispositivi",
-  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
-    "Sincronizza e monitora Film, Serie e anime su tutti i servizi che usi. Harbor segna su Simkl come visti i titoli che completi e mantiene aggiornata la Lista dei titoli da vedere. Gratis su simkl.com.",
+  "Sync and track movies, shows, and anime across everything you use. Loaf marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
+    "Sincronizza e monitora Film, Serie e anime su tutti i servizi che usi. Loaf segna su Simkl come visti i titoli che completi e mantiene aggiornata la Lista dei titoli da vedere. Gratis su simkl.com.",
   "Sync everywhere": "Sincronizza ovunque",
   "Sync indicator": "Indicatore di sincronizzazione",
   "Sync indicator position": "Posizione dell'indicatore di sincronizzazione",
@@ -627,8 +626,8 @@ const catalog08: Record<string, string> = {
   "Thanks! This helps us know the betas are heading the right way.":
     "Grazie! Ci aiuta a capire se le versioni beta stanno andando nella direzione giusta.",
   "Thanks. Sent for review.": "Grazie. Inviato per la revisione.",
-  "That Harbor is on the network but is not answering, so it cannot be driven.":
-    "Harbor è in rete ma non risponde, quindi non può essere controllato.",
+  "That Loaf is on the network but is not answering, so it cannot be driven.":
+    "Loaf è in rete ma non risponde, quindi non può essere controllato.",
   "That SVG is {size} (max 512 KB). Optimize it at svgomg or save it smaller and try again.":
     "Questo SVG pesa {size} (massimo 512 KB). Ottimizzalo con svgomg oppure salvalo con dimensioni inferiori e riprova.",
   "That code has expired": "Il codice è scaduto",
@@ -653,8 +652,8 @@ const catalog08: Record<string, string> = {
     "Sono già cinque. Deselezionane uno per sostituirlo.",
   "That is the whole trick. A file called {example} drops straight into the matching slot. The name before .png is all that matters, capitals and spaces are ignored.":
     "Il trucco è tutto qui. Un file chiamato {example} viene inserito direttamente nello spazio corrispondente. Conta solo il nome prima di .png; maiuscole e spazi vengono ignorati.",
-  'That looks like the v4 Read Access Token. Harbor needs the shorter "API Key (v3 auth)" from the same page.':
-    'Sembra il v4 Read Access Token. Harbor richiede la chiave più breve "API Key (v3 auth)" disponibile nella stessa pagina.',
+  'That looks like the v4 Read Access Token. Loaf needs the shorter "API Key (v3 auth)" from the same page.':
+    'Sembra il v4 Read Access Token. Loaf richiede la chiave più breve "API Key (v3 auth)" disponibile nella stessa pagina.',
   "That pack's file isn't valid JSON": "Il file del pacchetto non contiene JSON valido",
   "That page is full": "La pagina è piena",
   "That route wouldn't chart. Try a different direction.":
@@ -683,8 +682,8 @@ const catalog08: Record<string, string> = {
   "The CPU decodes everything. Most compatible, but it runs hot and can stutter on 4K. Use this only if the picture glitches with hardware decoding on.":
     "La CPU decodifica tutto. Offre la massima compatibilità, ma si scalda e può andare a scatti in 4K. Usala solo se l'immagine presenta problemi con la decodifica hardware attiva.",
   "The CW": "The CW",
-  "The Harbor relay is a Cloudflare Worker that hosts WebSocket rooms for Watch Together. Each user runs their own. There is no central Harbor server.":
-    "Il relay Harbor è un Cloudflare Worker che ospita le stanze WebSocket per Guarda insieme. Ogni utente ne esegue uno proprio. Non esiste un server Harbor centrale.",
+  "The Loaf relay is a Cloudflare Worker that hosts WebSocket rooms for Watch Together. Each user runs their own. There is no central Loaf server.":
+    "Il relay Loaf è un Cloudflare Worker che ospita le stanze WebSocket per Guarda insieme. Ogni utente ne esegue uno proprio. Non esiste un server Loaf centrale.",
   "The Home Front": "Il fronte interno",
   "The King": "Il re",
   "The Last Stand": "L'ultima resistenza",
@@ -764,8 +763,8 @@ const catalog08: Record<string, string> = {
     "I film e le serie più visti su {name} in questo momento in {region}.",
   "The myth, reconsidered": "Il mito, riconsiderato",
   "The one you are about to watch stays readable.": "Quello che stai per guardare resta leggibile.",
-  "The operating system draws native window controls, so Harbor cannot change their appearance.":
-    "I controlli nativi della finestra sono disegnati dal sistema operativo, quindi Harbor non può cambiarne l'aspetto.",
+  "The operating system draws native window controls, so Loaf cannot change their appearance.":
+    "I controlli nativi della finestra sono disegnati dal sistema operativo, quindi Loaf non può cambiarne l'aspetto.",
   "The order also decides which addon's rows win on your Home screen.":
     "L'ordine determina anche quali sezioni degli Add-on hanno la precedenza nella Home.",
   "The originals": "Gli originali",
@@ -779,8 +778,8 @@ const catalog08: Record<string, string> = {
     "Il server della playlist ha rifiutato la connessione.",
   "The playlist server is down or your network is blocking it. Try again in a few minutes.":
     "Il server della playlist non è disponibile o la rete lo sta bloccando. Riprova tra qualche minuto.",
-  "The pointer your right stick moves around Harbor. Pick a shape or use your own image.":
-    "Il puntatore che muovi in Harbor con la levetta destra. Scegli una forma o usa un'immagine personalizzata.",
+  "The pointer your right stick moves around Loaf. Pick a shape or use your own image.":
+    "Il puntatore che muovi in Loaf con la levetta destra. Scegli una forma o usa un'immagine personalizzata.",
   "The practical default.": "La scelta predefinita più pratica.",
   "The price drops by half": "Il prezzo si dimezza",
   "The primary manages profiles and can't be deleted. Transfer it here to delete the old one.":
@@ -789,13 +788,13 @@ const catalog08: Record<string, string> = {
     "Il provider ha rifiutato la richiesta. Il link è probabilmente scaduto, bloccato nella tua regione o ha esaurito la quota.",
   "The provider's server could not be reached. It may be offline, or you have no connection.":
     "Impossibile raggiungere il server del provider. Potrebbe essere offline oppure potresti non avere connessione.",
-  "The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source.":
-    "Il server del provider ha restituito un errore. Harbor non può risolvere il problema. Scegli un'altra fonte.",
+  "The provider's server returned an error. Nothing on Loaf's side can fix this. Pick another source.":
+    "Il server del provider ha restituito un errore. Loaf non può risolvere il problema. Scegli un'altra fonte.",
   "The ratings row on a title's detail page, next to runtime and genre.":
     "La riga delle valutazioni nella pagina dei dettagli di un titolo, accanto a durata e genere.",
   "The real footage": "Le riprese reali",
-  "The resolution Harbor downloads for each image when you export a title's metadata next to the file on disk.":
-    "La risoluzione usata da Harbor per scaricare ogni immagine quando esporti i metadati di un titolo accanto al file sul disco.",
+  "The resolution Loaf downloads for each image when you export a title's metadata next to the file on disk.":
+    "La risoluzione usata da Loaf per scaricare ogni immagine quando esporti i metadati di un titolo accanto al file sul disco.",
   "The same as gross": "Lo stesso importo della retribuzione lorda",
   "The series that make the rest of the night disappear.":
     "Le serie che fanno sparire il resto della serata.",
@@ -815,8 +814,8 @@ const catalog08: Record<string, string> = {
     "Nella pagina Impostazioni c'è una lista a sinistra. Fai clic su API in fondo.",
   "The shape of the whole Home page. Everything below tunes the rows inside it.":
     "La struttura dell'intera pagina Home. Le opzioni qui sotto regolano le righe al suo interno.",
-  "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.":
-    "La nave sta salpando. Grazie per aver guardato con Harbor: ora è il momento di ascoltare i grandi.",
+  "The ship is sailing away. Thanks for watching with Loaf, it's time to listen to your grown-ups.":
+    "La nave sta salpando. Grazie per aver guardato con Loaf: ora è il momento di ascoltare i grandi.",
   "The signing bonus from year one": "Un premio alla firma previsto nel primo anno",
   "The source responded but the stream would not open. Try a different one.":
     "La fonte ha risposto, ma non è stato possibile aprire lo stream. Provane un'altra.",
@@ -828,8 +827,8 @@ const catalog08: Record<string, string> = {
   "The test calls": "Le chiamate di test",
   "The test calls {code} and confirms the worker is reachable and running a current version. A passing test means Watch Together rooms will connect.":
     "Il test chiama {code} e conferma che il worker sia raggiungibile e utilizzi una versione aggiornata. Se il test riesce, le stanze Guarda insieme potranno connettersi.",
-  "The timing checks disagreed, so Harbor left the subtitle unchanged.":
-    "I controlli di sincronizzazione non concordavano, quindi Harbor non ha modificato il sottotitolo.",
+  "The timing checks disagreed, so Loaf left the subtitle unchanged.":
+    "I controlli di sincronizzazione non concordavano, quindi Loaf non ha modificato il sottotitolo.",
   "The timing difference was too large to correct safely. Try another subtitle.":
     "La differenza di sincronizzazione era troppo grande per correggerla in sicurezza. Prova un altro sottotitolo.",
   "The title shown at the top of the player.":
@@ -855,13 +854,13 @@ const catalog08: Record<string, string> = {
     "Il sottotitolo non contiene abbastanza dialoghi leggibili per misurarne la sincronizzazione.",
   "There wasn't enough matching dialogue to make a safe correction.":
     "Non c'erano abbastanza dialoghi corrispondenti per effettuare una correzione sicura.",
-  "These avatars are Harbor originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
-    "Questi avatar sono originali Harbor. I pacchetti importati vengono archiviati solo su questo dispositivo: sei tu a sceglierne il contenuto e ne sei responsabile.",
+  "These avatars are Loaf originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
+    "Questi avatar sono originali Loaf. I pacchetti importati vengono archiviati solo su questo dispositivo: sei tu a sceglierne il contenuto e ne sei responsabile.",
   "These cards run down your public profile. Set the order they appear in, and hide any you would rather keep to yourself.":
     "Queste schede compaiono in verticale sul tuo profilo pubblico. Impostane l'ordine e nascondi quelle che preferisci tenere private.",
   "These episodes are already downloading.": "Il download di questi episodi è già in corso.",
-  "These live in Harbor on this computer and never touch your account.":
-    "Questi dati restano in Harbor su questo computer e non vengono mai associati al tuo account.",
+  "These live in Loaf on this computer and never touch your account.":
+    "Questi dati restano in Loaf su questo computer e non vengono mai associati al tuo account.",
   "These need the television in front of you, either because they show a pairing code or because the credential should never leave the device.":
     "Queste operazioni richiedono di avere davanti la TV, perché mostrano un codice di abbinamento o perché le credenziali non devono mai lasciare il dispositivo.",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
@@ -870,15 +869,15 @@ const catalog08: Record<string, string> = {
     "Queste righe richiedono una chiave TMDB per mostrare contenuti.",
   "These settings belong to a profile, and this computer is not in one. Pick a profile and the TV will follow it.":
     "Queste impostazioni appartengono a un profilo, ma questo computer non è associato ad alcun profilo. Scegli un profilo e la TV lo seguirà.",
-  "These tune the bundled mpv engine, which runs in the Harbor desktop app. They have no effect in the browser.":
-    "Queste opzioni regolano il motore mpv incluso nell'app desktop Harbor. Non hanno alcun effetto nel browser.",
+  "These tune the bundled mpv engine, which runs in the Loaf desktop app. They have no effect in the browser.":
+    "Queste opzioni regolano il motore mpv incluso nell'app desktop Loaf. Non hanno alcun effetto nel browser.",
   "These two points are very close ({n}s apart). Pick one near the start and one near the end, or the timing can drift at the edges.":
     "Questi due punti sono molto vicini (distano {n}s). Scegline uno vicino all'inizio e uno vicino alla fine, altrimenti la sincronizzazione potrebbe slittare alle estremità.",
   Thickness: "Spessore",
   "Things you still do on the TV itself": "Operazioni da fare comunque sulla TV",
   "This Afternoon": "Questo pomeriggio",
-  "This Harbor takes commands from this computer. Forget it to take that back.":
-    "Questo Harbor riceve comandi da questo computer. Rimuovilo per revocare il controllo.",
+  "This Loaf takes commands from this computer. Forget it to take that back.":
+    "Questo Loaf riceve comandi da questo computer. Rimuovilo per revocare il controllo.",
   "This Morning": "Questa mattina",
   "This Xtream account is expired, banned, or disabled on the provider side. Renew or confirm with your provider.":
     "Questo account Xtream è scaduto, bloccato o disattivato dal provider. Rinnovalo o chiedi conferma al provider.",
@@ -910,14 +909,14 @@ const catalog08: Record<string, string> = {
   "This font did not load. Remove it and upload it again.":
     "Impossibile caricare questo font. Rimuovilo e caricalo di nuovo.",
   "This game couldn't load right now.": "Impossibile caricare questo gioco al momento.",
-  "This instance of Harbor is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
-    "Questa versione di Harbor è pensata per desktop. Le nostre app autonome per iOS e Android arriveranno presto, ciascuna con un'esperienza mobile su misura, progettata appositamente per la propria piattaforma nativa.",
-  "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Harbor to it from the Servers section.":
-    "Questo è un repository Mangayomi. L'importazione nativa non è ancora supportata. Per accedere subito al catalogo più ampio, avvia un server Suwayomi e collegalo a Harbor dalla sezione Server.",
-  "This is a Paperback (iOS) repo, which Harbor can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
-    "Questo è un repository Paperback (iOS), che Harbor non può usare. Per le fonti desktop, collega un server Suwayomi dalla sezione Server.",
-  "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Harbor can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Harbor to it from the Servers section.":
-    "Questo è un repository Tachiyomi / Mihon. Si tratta di estensioni Android (APK), quindi Harbor non può eseguirle direttamente. Per usare queste fonti su desktop, avvia un server Suwayomi e collegalo a Harbor dalla sezione Server.",
+  "This instance of Loaf is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
+    "Questa versione di Loaf è pensata per desktop. Le nostre app autonome per iOS e Android arriveranno presto, ciascuna con un'esperienza mobile su misura, progettata appositamente per la propria piattaforma nativa.",
+  "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Loaf to it from the Servers section.":
+    "Questo è un repository Mangayomi. L'importazione nativa non è ancora supportata. Per accedere subito al catalogo più ampio, avvia un server Suwayomi e collegalo a Loaf dalla sezione Server.",
+  "This is a Paperback (iOS) repo, which Loaf can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
+    "Questo è un repository Paperback (iOS), che Loaf non può usare. Per le fonti desktop, collega un server Suwayomi dalla sezione Server.",
+  "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Loaf can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Loaf to it from the Servers section.":
+    "Questo è un repository Tachiyomi / Mihon. Si tratta di estensioni Android (APK), quindi Loaf non può eseguirle direttamente. Per usare queste fonti su desktop, avvia un server Suwayomi e collegalo a Loaf dalla sezione Server.",
   "This is a metadata-based release estimate, not a measured timing score.":
     "Questa è una stima della data di uscita basata sui metadati, non un punteggio di sincronizzazione misurato.",
   "This is how a subtitle will look.": "Ecco come apparirà un sottotitolo.",
@@ -936,12 +935,12 @@ const catalog08: Record<string, string> = {
   "This member has hidden their showcase, activity and friends from public view.":
     "Questo membro ha nascosto al pubblico la propria vetrina, l'attività e gli amici.",
   "This month": "Questo mese",
-  "This one also replaces Harbor's bundled players and tools, so it installs through Harbor Shipyard. Harbor closes, the installer finishes, then Harbor reopens.":
-    "Questo aggiornamento sostituisce anche i lettori e gli strumenti inclusi in Harbor, quindi viene installato tramite Harbor Shipyard. Harbor si chiude, il programma di installazione termina e poi Harbor si riapre.",
-  "This one installs through Harbor Shipyard, but the update manifest carries no signature for it. Harbor will not run an installer it cannot verify. Download it and run it yourself.":
-    "Questo aggiornamento viene installato tramite Harbor Shipyard, ma il relativo manifesto non contiene una firma. Harbor non eseguirà un programma di installazione che non può verificare. Scaricalo ed eseguilo manualmente.",
-  "This opens Harbor to devices on your Wi-Fi. You can turn it off again in Settings.":
-    "Consente ai dispositivi sulla tua rete Wi-Fi di accedere a Harbor. Puoi disattivarlo di nuovo nelle Impostazioni.",
+  "This one also replaces Loaf's bundled players and tools, so it installs through Loaf Shipyard. Loaf closes, the installer finishes, then Loaf reopens.":
+    "Questo aggiornamento sostituisce anche i lettori e gli strumenti inclusi in Loaf, quindi viene installato tramite Loaf Shipyard. Loaf si chiude, il programma di installazione termina e poi Loaf si riapre.",
+  "This one installs through Loaf Shipyard, but the update manifest carries no signature for it. Loaf will not run an installer it cannot verify. Download it and run it yourself.":
+    "Questo aggiornamento viene installato tramite Loaf Shipyard, ma il relativo manifesto non contiene una firma. Loaf non eseguirà un programma di installazione che non può verificare. Scaricalo ed eseguilo manualmente.",
+  "This opens Loaf to devices on your Wi-Fi. You can turn it off again in Settings.":
+    "Consente ai dispositivi sulla tua rete Wi-Fi di accedere a Loaf. Puoi disattivarlo di nuovo nelle Impostazioni.",
   "This order drives your catalog rows and the default stream order. A stream priority set in Settings overrides it for streams.":
     "Questo ordine determina le righe del catalogo e l'ordine predefinito degli stream. Un'eventuale priorità degli stream configurata nelle Impostazioni ha la precedenza per gli stream.",
   "This order syncs to every Stremio app signed into this account.":
@@ -958,8 +957,8 @@ const catalog08: Record<string, string> = {
     "Questa playlist non contiene serie. Potrebbe includere solo canali in diretta oppure usare un accesso Xtream che rende disponibili le serie separatamente.",
   "This reads pages a browser can already load. It does not, and must not be made to, bypass a login, password, paywall, or any access control.":
     "Questa funzione legge pagine che un browser può già caricare. Non aggira, e non deve essere modificata per aggirare, accessi, password, paywall o altri controlli di accesso.",
-  "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.":
-    "Questa operazione sostituisce la configurazione attuale di Harbor, inclusi tema, layout della Home, impostazioni, Add-on, profili e altro, con le {n} voci salvate nel file. L'accesso a Stremio resta invariato. Al termine, Harbor si ricarica.",
+  "This replaces your current Loaf setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Loaf reloads when it finishes.":
+    "Questa operazione sostituisce la configurazione attuale di Loaf, inclusi tema, layout della Home, impostazioni, Add-on, profili e altro, con le {n} voci salvate nel file. L'accesso a Stremio resta invariato. Al termine, Loaf si ricarica.",
   "This repository lists no plugins.": "Questo repository non contiene plugin.",
   "This score only appears on cards.": "Questo punteggio appare solo sulle schede.",
   "This screen stopped. Going back to Home usually clears it.":
@@ -974,18 +973,18 @@ const catalog08: Record<string, string> = {
     "Imposta la stessa lingua per interfaccia, metadati, sottotitoli e audio.",
   "This show": "Questa serie",
   "This show: {title}": "Questa serie: {title}",
-  "This site may not support Harbor's temporary viewer. Retry the original link or open it in your browser.":
-    "Questo sito potrebbe non supportare il visualizzatore temporaneo di Harbor. Riprova con il link originale o aprilo nel browser.",
+  "This site may not support Loaf's temporary viewer. Retry the original link or open it in your browser.":
+    "Questo sito potrebbe non supportare il visualizzatore temporaneo di Loaf. Riprova con il link originale o aprilo nel browser.",
   "This source": "Questa fonte",
   "This source didn't respond": "Questa fonte non ha risposto",
   "This source is down": "Questa fonte non è disponibile",
   "This source is not a downloadable season package. Pick another package.":
     "Questa fonte non è un pacchetto Stagione scaricabile. Scegli un altro pacchetto.",
-  "This source is not cached. Harbor will stream it peer to peer, which shares data with other peers.":
-    "Questa fonte non è nella cache. Harbor la riprodurrà in P2P, condividendo dati con altri peer.",
+  "This source is not cached. Loaf will stream it peer to peer, which shares data with other peers.":
+    "Questa fonte non è nella cache. Loaf la riprodurrà in P2P, condividendo dati con altri peer.",
   "This source is slow. Try another.": "Questa fonte è lenta. Provane un'altra.",
-  "This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
-    "Questa fonte non è nella cache del tuo servizio debrid, quindi Harbor la recupererebbe direttamente dai peer. L'avvio può richiedere qualche istante e i torrent con pochi seed potrebbero subire interruzioni per il buffering.",
+  "This source isn't cached on your debrid, so Loaf would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
+    "Questa fonte non è nella cache del tuo servizio debrid, quindi Loaf la recupererebbe direttamente dai peer. L'avvio può richiedere qualche istante e i torrent con pochi seed potrebbero subire interruzioni per il buffering.",
   "This source rejected the stream": "Questa fonte ha rifiutato lo stream",
   "This source returned no chapters for this title.":
     "Questa fonte non ha restituito capitoli per questo titolo.",
@@ -1039,8 +1038,8 @@ const catalog08: Record<string, string> = {
   "Titles, overviews, and taglines from TMDB display in this language when a translation exists. Needs a TMDB key.":
     "Titoli, sinossi e slogan di TMDB vengono mostrati in questa lingua quando esiste una traduzione. Richiede una chiave TMDB.",
   "To run a public relay, post the": "Per gestire un relay pubblico, pubblica",
-  "To run a public relay, post the {code} URL on r/Stremio or wherever your community lives. Other Harbor users paste it into Settings, Harbor Relay, {kbd}.":
-    "Per gestire un relay pubblico, pubblica l'URL {code} su r/Stremio o negli spazi della tua community. Gli altri utenti di Harbor possono incollarlo in Impostazioni, Harbor Relay, {kbd}.",
+  "To run a public relay, post the {code} URL on r/Stremio or wherever your community lives. Other Loaf users paste it into Settings, Loaf Relay, {kbd}.":
+    "Per gestire un relay pubblico, pubblica l'URL {code} su r/Stremio o negli spazi della tua community. Gli altri utenti di Loaf possono incollarlo in Impostazioni, Loaf Relay, {kbd}.",
   "To the side": "Di lato",
   Today: "Oggi",
   "Today's openers": "Le aperture di oggi",

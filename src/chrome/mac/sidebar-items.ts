@@ -1,6 +1,6 @@
 import { NAV_SYMBOLS } from "./nav-symbols";
 
-// Pure mapping from Harbor's sidebar navigation to what the native macOS
+// Pure mapping from Loaf's sidebar navigation to what the native macOS
 // sidebar shows. Mirrors Swift's SidebarItem (macos/HarborNative Payloads.swift).
 
 export type NativeSidebarSectionId = "browse" | "library" | "more";

@@ -52,7 +52,7 @@ export type Gate = {
   failed: boolean;
   /** The sign-in was ended by something other than a sign-out here. */
   ended: boolean;
-  /** This device was used before Harbor needed an account. */
+  /** This device was used before Loaf needed an account. */
   fromBefore: boolean;
 };
 

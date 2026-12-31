@@ -271,7 +271,7 @@ function textsOf(layout: Layout, r: Result): { name: string; description: string
   }
 }
 
-/** A result as the add-on's answer is mapped by Harbor; `at` is its place in the answer. */
+/** A result as the add-on's answer is mapped by Loaf; `at` is its place in the answer. */
 export function aggregatorResult(layout: Layout, r: Result, at: number): Stream {
   return {
     ...AGGREGATOR,

@@ -82,9 +82,9 @@ export function TvStatusHeader() {
         {read.fix && (
           <SButton
             variant="primary"
-            onClick={() => setActive("account", settingsAnchor("Harbor account"))}
+            onClick={() => setActive("account", settingsAnchor("Loaf account"))}
           >
-            {t("Open Harbor account")}
+            {t("Open Loaf account")}
           </SButton>
         )}
       </SettingRow>

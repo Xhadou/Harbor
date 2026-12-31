@@ -78,7 +78,7 @@ object Net {
         }.build()
 
     /**
-     * Whether an answer may be written to disk, the address with it. Only Cinemeta and Harbor's titles, which
+     * Whether an answer may be written to disk, the address with it. Only Cinemeta and Loaf's titles, which
      * ask for no sign-in or key: never an account, a debrid service, a tracker or an addon, whose addresses can
      * hold keys (TMDB's do). What was searched for isn't written down either, nor a list
      * of the titles somebody follows.
@@ -911,7 +911,7 @@ object Stremio {
         metasOf(document(addonUrl(base, "catalog/$type/$id.json")), type, originOf(base))
     }
 
-    /** One of the lists Harbor asks for by itself ("top", "top/genre=Drama&skip=50"): its own service's, else Cinemeta's. */
+    /** One of the lists Loaf asks for by itself ("top", "top/genre=Drama&skip=50"): its own service's, else Cinemeta's. */
     suspend fun titles(type: String, id: String): List<Meta> = withContext(Dispatchers.Default) {
         metasOf(TitleService.shared.ask("catalog/$type/$id.json", cinemeta = ::document), type, null)
     }
@@ -931,7 +931,7 @@ object Stremio {
 
     private fun originOf(base: String): String? = app.harbor.core.picker.Addon.origin(base)
 
-    /** Meta from the addons that serve this id (TMDB-style library ids), then Harbor's own ([TitleService]). Throws [NoDetails] when all answered and none has it. */
+    /** Meta from the addons that serve this id (TMDB-style library ids), then Loaf's own ([TitleService]). Throws [NoDetails] when all answered and none has it. */
     // A long series' page is hundreds of episodes: never decoded on the thread that draws.
     suspend fun meta(addons: List<Addon>, type: String, id: String, name: String, strict: Boolean = false, cinemeta: Boolean? = null): Meta = withContext(Dispatchers.Default) {
         val bases = metaBases(addons, type, id, strict, cinemeta)

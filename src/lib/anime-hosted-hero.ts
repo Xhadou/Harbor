@@ -1,6 +1,6 @@
 import type { Meta } from "@/lib/cinemeta";
 
-// The hosted anime hero came from a Harbor service that no longer runs. The last list saved on this
+// The hosted anime hero came from a Loaf service that no longer runs. The last list saved on this
 // device is shown for a week, then ignored so it cannot go stale; the Anime page builds its own hero.
 const CACHE_KEY = "harbor.anime.hero.hosted.v5";
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;

@@ -1,10 +1,10 @@
 {
-  "productName": "Harbor for Windows",
+  "productName": "Loaf",
   "mainBinaryName": "harbor-windows",
   "identifier": "app.harbor.windows",
   "bundle": {
     "targets": ["nsis"],
-    "publisher": "Harbor for Windows",
+    "publisher": "Loaf",
     "fileAssociations": null,
     "licenseFile": null,
     "resources": {
@@ -21,6 +21,7 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
+        "template": "installer/installer.nsi",
         "installerIcon": "icons/icon.ico",
         "installerHooks": "installer/hooks.nsh"
       }

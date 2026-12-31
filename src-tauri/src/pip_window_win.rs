@@ -1,5 +1,5 @@
 //! The detached picture-in-picture window on Windows. mpv draws in a child window, which moves
-//! between Harbor's window and this one. mpv keeps decoding throughout; a second instance would
+//! between Loaf's window and this one. mpv keeps decoding throughout; a second instance would
 //! open the stream again and seek.
 
 use tauri::{AppHandle, Manager, WebviewWindow, WindowEvent};
@@ -79,7 +79,7 @@ async fn close(app: &AppHandle) {
     }
 }
 
-/// Opens in the corner of the screen Harbor is on, in the video's shape.
+/// Opens in the corner of the screen Loaf is on, in the video's shape.
 pub(crate) async fn place(app: &AppHandle, pip: &WebviewWindow) -> Result<(), String> {
     if pip.is_fullscreen().unwrap_or(false) {
         pip.set_fullscreen(false)

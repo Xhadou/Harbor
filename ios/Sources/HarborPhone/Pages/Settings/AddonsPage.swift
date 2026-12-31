@@ -36,7 +36,7 @@ struct AddonsPage: View {
         @Bindable var desk = app.extras.addons
         let all = desk.installed, unread = app.center.shelf?.isEmpty == true && app.center.shelfRead == nil
         List {
-            if unread { Section { Button { Task { await app.readShelf() } } label: { Line(tr("Try again"), tr("Couldn't reach Harbor. Check your connection and try again.")) } } }
+            if unread { Section { Button { Task { await app.readShelf() } } label: { Line(tr("Try again"), tr("Couldn't reach Loaf. Check your connection and try again.")) } } }
             if app.center.shelf == nil { Section { ProgressView().frame(maxWidth: .infinity) } } else if !all.isEmpty {
                 Section {
                     ForEach(all, id: \.self) { InstalledRow(addon: $0) }
@@ -332,7 +332,7 @@ struct SetupSheet: View {
             ZStack {
                 if let page { SetupWeb(page: page, turn: turn, state: $state, caught: install).ignoresSafeArea(edges: .bottom).opacity(state == .ready && !busy ? 1 : 0) }
                 if state == .failed || page == nil {
-                    Nothing(symbol: "wifi.slash", title: tr("{title} won't load inside Harbor.", ["title": addon.name]), text: tr("Open it in a regular browser, set it up there, then come back and paste the install link."), action: tr("Try again")) { state = .loading; turn += 1 }
+                    Nothing(symbol: "wifi.slash", title: tr("{title} won't load inside Loaf.", ["title": addon.name]), text: tr("Open it in a regular browser, set it up there, then come back and paste the install link."), action: tr("Try again")) { state = .loading; turn += 1 }
                 } else if state == .loading || busy { ProgressView(busy ? tr("Installing {name}", ["name": addon.name]) : tr("Loading {title}", ["title": addon.name])).transition(.opacity) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.canvas).animation(Motion.quick, value: state).animation(Motion.quick, value: busy)

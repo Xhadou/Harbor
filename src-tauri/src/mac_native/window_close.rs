@@ -1,6 +1,6 @@
 //! On a Mac, closing the main window is not quitting.
 //!
-//! The red button and ⌘W put the window away and leave Harbor running in the
+//! The red button and ⌘W put the window away and leave Loaf running in the
 //! Dock; clicking the Dock icon, or using any menu command, brings it back as
 //! it was. Only Quit (⌘Q) ends the app.
 

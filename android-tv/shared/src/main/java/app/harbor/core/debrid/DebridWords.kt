@@ -20,9 +20,9 @@ object DebridWords {
         "rate-limited" to trKey("The debrid service is rate-limiting us. Try again in a moment."),
         "traffic-limit" to trKey("Real-Debrid is refusing this download right now, which usually means its traffic or fair-use limit has been hit. Try again later, pick a different source, or use another debrid."),
         "upstream-unavailable" to trKey("The debrid service returned a server error and is temporarily unavailable. Try again in a moment or pick another source."),
-        "episode-unconfirmed" to trKey("Harbor couldn't find this episode's file in this source. Pick another source."),
+        "episode-unconfirmed" to trKey("Loaf couldn't find this episode's file in this source. Pick another source."),
         "exact-file-unavailable" to trKey("Your debrid couldn't serve the selected file from this source. Pick another source."),
-        "debrid-queue-unsupported" to trKey("Your debrid service doesn't support queueing torrents from Harbor yet."),
+        "debrid-queue-unsupported" to trKey("Your debrid service doesn't support queueing torrents from Loaf yet."),
         "aborted" to trKey("Cancelled."),
         // The Mac shows the code.
         "network-error" to trKey("Check your connection and try again."),
@@ -44,7 +44,7 @@ object DebridWords {
         val name = "name" to slug.serviceName
         return when (plain(code)) {
             "traffic-limit" -> tr("{name} is over its traffic or fair-use limit right now.", name)
-            "rate-limited" -> tr("{name} is rate-limiting Harbor right now.", name)
+            "rate-limited" -> tr("{name} is rate-limiting Loaf right now.", name)
             "unauthorized" -> tr("{name} rejected your API key.", name)
             "not-premium" -> tr("Your {name} subscription looks expired.", name)
             "upstream-unavailable" -> tr("{name} is temporarily unavailable (server error).", name)

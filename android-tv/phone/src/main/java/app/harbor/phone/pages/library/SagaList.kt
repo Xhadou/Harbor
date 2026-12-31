@@ -14,7 +14,7 @@ import app.harbor.tv.COLLECTIONS_CATALOG
 
 fun Saga.ref() = SagaRef(id.toLong(), name, backdrop, count)
 
-/** The film series, more at a time: Harbor's own choice first, then what TMDB has. */
+/** The film series, more at a time: Loaf's own choice first, then what TMDB has. */
 class SagaList(private val feed: SagaFeed) {
     private var shown by mutableStateOf(feed.shown)
     var going by mutableStateOf(false)

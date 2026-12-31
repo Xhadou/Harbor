@@ -134,10 +134,10 @@ internal fun SourcesNone(finder: SourceFinder) {
         center.findsNothing && center.canOpenSettings && refused != null -> Nothing("lock", tr("No sources found"), at, refused, tr("Switch profile")) { way.sources = null; center.host.switchProfile() }
         found.raw == 0 -> Nothing(
             "magnifyingglass", tr("No sources found"), at,
-            if (desk.asked == 0) null else if (desk.asked == 1) tr("Harbor queried 1 addon and got nothing back") else tr("Harbor queried {n} addons and got nothing back", "n" to desk.asked), tr("Try again"),
+            if (desk.asked == 0) null else if (desk.asked == 1) tr("Loaf queried 1 addon and got nothing back") else tr("Loaf queried {n} addons and got nothing back", "n" to desk.asked), tr("Try again"),
         ) { finder.turn += 1 }
         SourcePick.stillInCinemas(daysOut(finder), found.dropped, found.raw) -> Nothing(
-            "calendar", tr("Not out yet"), at, tr("No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise."),
+            "calendar", tr("Not out yet"), at, tr("No clean release has surfaced yet. This may be too new. Loaf's filters dropped everything that came back as wrong-movie noise."),
             if (off) null else tr("Show everything anyway"),
         ) { finder.loosen(StreamChoices.Safety.off) }
         // Nothing suspicious: torrents, and no service to play them from.
@@ -148,7 +148,7 @@ internal fun SourcesNone(finder: SourceFinder) {
         ) { center.leaveSources(way, "streaming") }
         else -> Nothing(
             "line.3.horizontal.decrease", if (found.raw == 1) tr("1 source · 0 made it through") else tr("{n} sources · 0 made it through", "n" to found.raw), at,
-            tr("Harbor blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight."), if (off) null else tr("Search wider"),
+            tr("Loaf blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight."), if (off) null else tr("Search wider"),
         ) { finder.loosen(if (desk.safety == StreamChoices.Safety.balanced || level == "balanced") StreamChoices.Safety.off else StreamChoices.Safety.balanced) }
     }
 }
@@ -190,7 +190,7 @@ internal fun AddSource(finder: SourceFinder) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(horizontal = Theme.inset).padding(top = 8.dp), Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(tr("Add a streaming source"), Modifier.semantics { heading() }, style = Type.title3.bold)
-            Text(tr("Harbor has no streaming source to ask yet. Add one to play this."), color = Theme.inkMuted, style = Type.subheadline)
+            Text(tr("Loaf has no streaming source to ask yet. Add one to play this."), color = Theme.inkMuted, style = Type.subheadline)
         }
         // They come in over the rest, which is there from the start and works without them.
         val spec = Motion.quick.here<Float>()

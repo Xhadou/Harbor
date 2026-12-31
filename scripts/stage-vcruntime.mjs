@@ -2,7 +2,7 @@
  * stage-vcruntime.mjs
  *
  * Copies Microsoft's C++ runtime from Visual Studio to src-tauri/vcruntime/, so that it ships
- * beside harbor.exe. The speech library inside Harbor needs it and a new Windows does not have
+ * beside harbor.exe. The speech library inside Loaf needs it and a new Windows does not have
  * it. Does nothing on other systems.
  */
 import { execFileSync } from "node:child_process";

@@ -1,4 +1,4 @@
--- Harbor's own account and sync service. Nothing readable about a person beyond a username.
+-- Loaf's own account and sync service. Nothing readable about a person beyond a username.
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   username TEXT NOT NULL,

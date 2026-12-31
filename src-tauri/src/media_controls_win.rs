@@ -85,7 +85,7 @@ fn build(app: &AppHandle) -> windows::core::Result<SystemMediaTransportControls>
                         _ => return Ok(()),
                     };
                     // A paused film behind another window ignores the media keys. A click in
-                    // Windows' panel is meant for it, though the panel covers Harbor's focus.
+                    // Windows' panel is meant for it, though the panel covers Loaf's focus.
                     let clicked = crate::media_panel_win::is_clicked();
                     let from = if clicked { "panel:" } else { "" };
                     let _ = handle.emit("harbor://media-key", format!("{from}{name}"));

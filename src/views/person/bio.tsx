@@ -3,7 +3,7 @@ import type { PersonCredit } from "@/lib/providers/tmdb";
 
 /**
  * Biographies arrive with Markdown emphasis around titles ("*Good Will
- * Hunting*", sometimes "* Mystic Pizza*"). Harbor shows them as plain text, so
+ * Hunting*", sometimes "* Mystic Pizza*"). Loaf shows them as plain text, so
  * the markers are dropped and the words kept.
  */
 export function plainBio(text: string): string {

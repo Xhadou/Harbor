@@ -16,8 +16,8 @@ const extra: Record<string, string> = {
   "Jump to": "Springen zu",
   "Max badges per card": "Max. Abzeichen pro Karte",
   Next: "Weiter",
-  "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
-    "Wähle einmal eine Quelle aus, und Harbor spielt den Rest der Staffel aus demselben Release ab, ohne dass du erneut wählen musst. Funktioniert am besten mit einem Debrid-Staffelpaket. Wird bei Anime übersprungen.",
+  "Pick a source once and Loaf keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
+    "Wähle einmal eine Quelle aus, und Loaf spielt den Rest der Staffel aus demselben Release ab, ohne dass du erneut wählen musst. Funktioniert am besten mit einem Debrid-Staffelpaket. Wird bei Anime übersprungen.",
   Previous: "Zurück",
   "Rotten Tomatoes Popcornmeter, the audience score (%).":
     "Rotten Tomatoes Popcornmeter, die Zuschauerwertung (%).",

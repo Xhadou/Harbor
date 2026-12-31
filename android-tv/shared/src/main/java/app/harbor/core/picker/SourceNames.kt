@@ -115,7 +115,7 @@ object SourceNames {
     /** Of an addon's two texts the one the plain list prints. */
     private fun ownText(s: AddonStream): String? = if (firstLine(s.title) != null) s.title else s.description
 
-    /** Harbor's own debrid library keeps the file's name where addons have their label. */
+    /** Loaf's own debrid library keeps the file's name where addons have their label. */
     internal fun fileInLabel(s: AddonStream): String? = if (libraryAddon.test(s.addonId)) firstLine(s.name) else null
 
     private fun handedName(s: AddonStream): String? =

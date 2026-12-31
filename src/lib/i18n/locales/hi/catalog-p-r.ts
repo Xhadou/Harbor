@@ -19,15 +19,15 @@ const catalogPR: Record<string, string> = {
     "PNG, JPEG, WebP या SVG (बहुत बड़ी होने पर अपने-आप छोटी कर दी जाएगी)। 2 MB तक के एनिमेटेड GIF लाइव चलते हैं।",
   "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to 6 files, 100 MB each.":
     "PNG, JPG, WebP, GIF, MP4, WebM, MOV। अधिकतम 6 फ़ाइलें, प्रत्येक 100 MB तक।",
-  "PNG, WEBP, SVG or GIF. Harbor shrinks it to 128px so it stays small on disk.":
-    "PNG, WEBP, SVG या GIF। Harbor इसे घटाकर 128px कर देता है, ताकि यह डिस्क पर कम जगह ले।",
+  "PNG, WEBP, SVG or GIF. Loaf shrinks it to 128px so it stays small on disk.":
+    "PNG, WEBP, SVG या GIF। Loaf इसे घटाकर 128px कर देता है, ताकि यह डिस्क पर कम जगह ले।",
   PREVIEW: "प्रीव्यू",
   "Pack removed, badges back to default": "पैक हटा दिया गया, बैज फिर से डिफ़ॉल्ट हो गए",
   Packaged: "पैकेज्ड",
   Packs: "पैक",
   "Packs & import": "पैक और इंपोर्ट",
-  "Packs stay hosted by their maker. Harbor keeps the link, not the artwork.":
-    "पैक उसके निर्माता के पास ही होस्ट रहता है। Harbor आर्टवर्क नहीं, केवल लिंक रखता है।",
+  "Packs stay hosted by their maker. Loaf keeps the link, not the artwork.":
+    "पैक उसके निर्माता के पास ही होस्ट रहता है। Loaf आर्टवर्क नहीं, केवल लिंक रखता है।",
   Page: "पेज",
   "Page background": "पेज का बैकग्राउंड",
   "Page failed to load": "पेज लोड नहीं हुआ",
@@ -37,9 +37,9 @@ const catalogPR: Record<string, string> = {
   "Paid. Bakes scores into the poster image itself.": "सशुल्क। स्कोर को पोस्टर इमेज में ही जोड़ देता है।",
   "Painted Skies": "रंगे हुए आसमान",
   Pair: "पेयर करें",
-  "Pair once from here and this Harbor will take commands.":
-    "यहाँ से एक बार पेयर करें और यह Harbor कमांड स्वीकार करेगा।",
-  "Pair with this Harbor": "इस Harbor से पेयर करें",
+  "Pair once from here and this Loaf will take commands.":
+    "यहाँ से एक बार पेयर करें और यह Loaf कमांड स्वीकार करेगा।",
+  "Pair with this Loaf": "इस Loaf से पेयर करें",
   Paired: "पेयर हो गया",
   "Paired with {name}": "{name} से पेयर हो गया",
   Palette: "पैलेट",
@@ -67,8 +67,8 @@ const catalogPR: Record<string, string> = {
   "Paste JSON": "JSON पेस्ट करें",
   "Paste a direct image link.": "इमेज का सीधा लिंक पेस्ट करें।",
   "Paste a direct video file link.": "वीडियो फ़ाइल का सीधा लिंक पेस्ट करें।",
-  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
-    "Trakt, MDBList, TMDB, Letterboxd, IMDb या MyAnimeList की सार्वजनिक सूची पेस्ट करें। Harbor उसके शीर्षक इंपोर्ट करता है और आर्टवर्क को साफ़ रखता है।",
+  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Loaf pulls the titles in and keeps the artwork sharp.":
+    "Trakt, MDBList, TMDB, Letterboxd, IMDb या MyAnimeList की सार्वजनिक सूची पेस्ट करें। Loaf उसके शीर्षक इंपोर्ट करता है और आर्टवर्क को साफ़ रखता है।",
   "Paste a stremio:// link or an https://…/manifest.json URL.":
     "stremio:// लिंक या https://…/manifest.json URL पेस्ट करें।",
   "Paste a track, album or playlist link.": "ट्रैक, एल्बम या प्लेलिस्ट का लिंक पेस्ट करें।",
@@ -77,7 +77,7 @@ const catalogPR: Record<string, string> = {
   "Paste any YouTube link. Watch, share, shorts or embed all work.":
     "YouTube का कोई भी लिंक पेस्ट करें। वॉच, शेयर, शॉर्ट्स और एम्बेड लिंक, सभी काम करते हैं।",
   "Paste invite link": "आमंत्रण लिंक पेस्ट करें",
-  "Paste it into Harbor.": "इसे Harbor में पेस्ट करें।",
+  "Paste it into Loaf.": "इसे Loaf में पेस्ट करें।",
   "Paste manifest URL or stremio:// link": "मैनिफ़ेस्ट URL या stremio:// लिंक पेस्ट करें",
   "Paste the URL into the box above and send a test.": "ऊपर दिए बॉक्स में URL पेस्ट करें और एक टेस्ट भेजें।",
   "Paste the URL with": "इसके साथ URL पेस्ट करें",
@@ -148,8 +148,8 @@ const catalogPR: Record<string, string> = {
   "Pick a World": "एक दुनिया चुनें",
   "Pick a direction. You steer from there, one film at a time.":
     "एक दिशा चुनें। फिर वहाँ से एक-एक फ़िल्म करके आगे बढ़ें।",
-  "Pick a display and body pairing, or upload your own font to use across Harbor.":
-    "डिस्प्ले और बॉडी फ़ॉन्ट की जोड़ी चुनें, या पूरे Harbor में इस्तेमाल करने के लिए अपना फ़ॉन्ट अपलोड करें।",
+  "Pick a display and body pairing, or upload your own font to use across Loaf.":
+    "डिस्प्ले और बॉडी फ़ॉन्ट की जोड़ी चुनें, या पूरे Loaf में इस्तेमाल करने के लिए अपना फ़ॉन्ट अपलोड करें।",
   "Pick a drive with room to spare. Files already cached stay where they are.":
     "पर्याप्त खाली जगह वाली ड्राइव चुनें। पहले से कैश की गई फ़ाइलें वहीं रहेंगी।",
   "Pick a few you love": "अपनी पसंद की कुछ चीज़ें चुनें",
@@ -165,10 +165,10 @@ const catalogPR: Record<string, string> = {
   "Pick a profile to continue.": "जारी रखने के लिए प्रोफ़ाइल चुनें।",
   "Pick a random title": "कोई रैंडम शीर्षक चुनें",
   "Pick a source": "स्रोत चुनें",
-  "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. For anime it locks the whole series to that release.":
-    "स्रोत एक बार चुनें और Harbor उस सीज़न के बाकी एपिसोड उसी रिलीज़ से चलाता रहेगा, दोबारा चुनने की ज़रूरत नहीं। debrid सीज़न पैक के साथ सबसे अच्छा काम करता है। ऐनिमे के लिए यह पूरी सीरीज़ को उसी रिलीज़ पर लॉक कर देता है।",
-  "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
-    "स्रोत एक बार चुनें और Harbor उस सीज़न के बाकी एपिसोड उसी रिलीज़ से चलाता रहेगा, दोबारा चुनने की ज़रूरत नहीं। debrid सीज़न पैक के साथ सबसे अच्छा काम करता है। ऐनिमे के लिए यह लागू नहीं होता।",
+  "Pick a source once and Loaf keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. For anime it locks the whole series to that release.":
+    "स्रोत एक बार चुनें और Loaf उस सीज़न के बाकी एपिसोड उसी रिलीज़ से चलाता रहेगा, दोबारा चुनने की ज़रूरत नहीं। debrid सीज़न पैक के साथ सबसे अच्छा काम करता है। ऐनिमे के लिए यह पूरी सीरीज़ को उसी रिलीज़ पर लॉक कर देता है।",
+  "Pick a source once and Loaf keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
+    "स्रोत एक बार चुनें और Loaf उस सीज़न के बाकी एपिसोड उसी रिलीज़ से चलाता रहेगा, दोबारा चुनने की ज़रूरत नहीं। debrid सीज़न पैक के साथ सबसे अच्छा काम करता है। ऐनिमे के लिए यह लागू नहीं होता।",
   "Pick a source to swap in place. Playback keeps running.":
     "मौजूदा स्रोत की जगह लगाने के लिए दूसरा स्रोत चुनें। प्लेबैक चलता रहेगा।",
   "Pick a star rating first": "पहले स्टार रेटिंग चुनें",
@@ -203,8 +203,8 @@ const catalogPR: Record<string, string> = {
     "अपनी सार्वजनिक प्रोफ़ाइल के ऊपर वाली पंक्ति में दिखने वाले आँकड़े चुनें। कम से कम एक दिखाई देना चाहिए।",
   "Pick up an episode": "एपिसोड वहीं से जारी रखें",
   "Pick up exactly where you left off.": "ठीक वहीं से जारी रखें जहाँ आपने छोड़ा था।",
-  "Pick up to five. It shapes what Harbor surfaces first.":
-    "अधिकतम पाँच चुनें। इससे तय होता है कि Harbor पहले क्या दिखाएगा।",
+  "Pick up to five. It shapes what Loaf surfaces first.":
+    "अधिकतम पाँच चुनें। इससे तय होता है कि Loaf पहले क्या दिखाएगा।",
   "Pick up to {max} artists to show on your profile.":
     "अपनी प्रोफ़ाइल पर दिखाने के लिए अधिकतम {max} कलाकार चुनें।",
   "Pick up to {max} books to show on your profile.":
@@ -221,8 +221,8 @@ const catalogPR: Record<string, string> = {
   "Pick what you actually use": "वही चुनें जिसका आप सच में इस्तेमाल करते हैं",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
     "चुनें कि आपको अपने कैलेंडर में क्या चाहिए। मिलाकर चुनें: ट्रैक किए गए लोग, शैलियाँ, स्ट्रीमर, देश, Trakt सूचियाँ।",
-  "Pick which audio and subtitle languages Harbor reaches for first.":
-    "चुनें कि Harbor पहले किन ऑडियो और सबटाइटल भाषाओं को प्राथमिकता देगा।",
+  "Pick which audio and subtitle languages Loaf reaches for first.":
+    "चुनें कि Loaf पहले किन ऑडियो और सबटाइटल भाषाओं को प्राथमिकता देगा।",
   "Pick which cards show on your profile, and the order they appear in":
     "चुनें कि आपकी प्रोफ़ाइल पर कौन-से कार्ड और किस क्रम में दिखाई देंगे",
   "Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet.":
@@ -246,8 +246,8 @@ const catalogPR: Record<string, string> = {
   "Picture quality": "चित्र गुणवत्ता",
   "Picture quality (weak PC / balanced / max)": "चित्र गुणवत्ता (कम क्षमता वाला PC / संतुलित / अधिकतम)",
   "Picture quality on the TV": "TV पर चित्र गुणवत्ता",
-  "Picture shaders run on the bundled mpv engine in the Harbor desktop app. They have no effect in the browser.":
-    "Harbor डेस्कटॉप ऐप में चित्र शेडर साथ दिए गए mpv इंजन पर चलते हैं। ब्राउज़र में इनका कोई असर नहीं होता।",
+  "Picture shaders run on the bundled mpv engine in the Loaf desktop app. They have no effect in the browser.":
+    "Loaf डेस्कटॉप ऐप में चित्र शेडर साथ दिए गए mpv इंजन पर चलते हैं। ब्राउज़र में इनका कोई असर नहीं होता।",
   "Picture-in-picture": "पिक्चर-इन-पिक्चर",
   "Pilots that pull you in and finales that earn the season.":
     "ऐसे पायलट एपिसोड जो आपको बाँध लें और ऐसे फ़िनाले जो सीज़न को सार्थक बनाएँ।",
@@ -347,16 +347,16 @@ const catalogPR: Record<string, string> = {
   "Please add your TMDB API key in the Library & Metadata settings to view this folder.":
     "यह फ़ोल्डर देखने के लिए कृपया लाइब्रेरी और मेटाडेटा सेटिंग्स में अपनी TMDB API कुंजी जोड़ें।",
   "Please choose a PNG, SVG, JPG, or WebP image.": "कृपया PNG, SVG, JPG या WebP इमेज चुनें।",
-  "Plugins run sandboxed in an isolated worker with no access to your files, accounts, or the rest of Harbor. What a plugin scrapes is between you and the site it targets. Only install plugins from repositories you trust.":
-    "प्लगइन एक अलग-थलग वर्कर में सैंडबॉक्स होकर चलते हैं और उन्हें आपकी फ़ाइलों, अकाउंट या Harbor के बाकी हिस्से का एक्सेस नहीं होता। कोई प्लगइन क्या स्क्रैप करता है, यह आपके और उसकी लक्षित साइट के बीच का मामला है। केवल भरोसेमंद रिपॉज़िटरी से प्लगइन इंस्टॉल करें।",
+  "Plugins run sandboxed in an isolated worker with no access to your files, accounts, or the rest of Loaf. What a plugin scrapes is between you and the site it targets. Only install plugins from repositories you trust.":
+    "प्लगइन एक अलग-थलग वर्कर में सैंडबॉक्स होकर चलते हैं और उन्हें आपकी फ़ाइलों, अकाउंट या Loaf के बाकी हिस्से का एक्सेस नहीं होता। कोई प्लगइन क्या स्क्रैप करता है, यह आपके और उसकी लक्षित साइट के बीच का मामला है। केवल भरोसेमंद रिपॉज़िटरी से प्लगइन इंस्टॉल करें।",
   "Plus Jakarta Sans": "Plus Jakarta Sans",
   "Pluto TV": "Pluto TV",
-  "Point Harbor at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
-    "Harbor में कोई फ़ोल्डर चुनें। हम उसमें फ़िल्में और शो स्कैन करते हैं, फ़ाइल नामों से टाइटल पहचानते हैं और TMDB से उनकी जानकारी जोड़ते हैं, ताकि वे यहाँ बाकी कंटेंट जैसे दिखें। हम केवल पाथ याद रखते हैं; कुछ भी कॉपी या मूव नहीं किया जाता।",
-  "Point Harbor at a streaming server on another machine, like the Stremio service on a home server. P2P streams download and play from that machine instead of this one.":
-    "Harbor को किसी दूसरी मशीन पर मौजूद स्ट्रीमिंग सर्वर से कनेक्ट करें, जैसे होम सर्वर पर Stremio सेवा। P2P स्ट्रीम इस मशीन के बजाय उस मशीन पर डाउनलोड और प्ले होती हैं।",
-  "Point Harbor at your self-hosted library to browse and install sources":
-    "स्रोत ब्राउज़ और इंस्टॉल करने के लिए Harbor को अपनी सेल्फ़-होस्टेड लाइब्रेरी से कनेक्ट करें",
+  "Point Loaf at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
+    "Loaf में कोई फ़ोल्डर चुनें। हम उसमें फ़िल्में और शो स्कैन करते हैं, फ़ाइल नामों से टाइटल पहचानते हैं और TMDB से उनकी जानकारी जोड़ते हैं, ताकि वे यहाँ बाकी कंटेंट जैसे दिखें। हम केवल पाथ याद रखते हैं; कुछ भी कॉपी या मूव नहीं किया जाता।",
+  "Point Loaf at a streaming server on another machine, like the Stremio service on a home server. P2P streams download and play from that machine instead of this one.":
+    "Loaf को किसी दूसरी मशीन पर मौजूद स्ट्रीमिंग सर्वर से कनेक्ट करें, जैसे होम सर्वर पर Stremio सेवा। P2P स्ट्रीम इस मशीन के बजाय उस मशीन पर डाउनलोड और प्ले होती हैं।",
+  "Point Loaf at your self-hosted library to browse and install sources":
+    "स्रोत ब्राउज़ और इंस्टॉल करने के लिए Loaf को अपनी सेल्फ़-होस्टेड लाइब्रेरी से कनेक्ट करें",
   Pointer: "पॉइंटर",
   "Points Conceded Off Turnovers": "टर्नओवर के कारण गँवाए गए अंक",
   "Points in Paint": "पेंट क्षेत्र में अंक",
@@ -402,16 +402,16 @@ const catalogPR: Record<string, string> = {
   "Posters, ratings, lists": "पोस्टर, रेटिंग, सूचियाँ",
   "PostersPlus needs the template form, e.g.": "PostersPlus को टेम्प्लेट फ़ॉर्मैट चाहिए, जैसे",
   "Power tools & diagnostics": "पावर टूल्स और डायग्नोस्टिक्स",
-  "Power-user knob. Inject your own CSS, JS, and HTML into Harbor. Lives in your local settings; nothing leaves your machine.":
-    "पावर यूज़र के लिए सेटिंग। Harbor में अपना CSS, JS और HTML इंजेक्ट करें। यह आपकी लोकल सेटिंग्स में रहता है; आपकी मशीन से कुछ भी बाहर नहीं जाता।",
+  "Power-user knob. Inject your own CSS, JS, and HTML into Loaf. Lives in your local settings; nothing leaves your machine.":
+    "पावर यूज़र के लिए सेटिंग। Loaf में अपना CSS, JS और HTML इंजेक्ट करें। यह आपकी लोकल सेटिंग्स में रहता है; आपकी मशीन से कुछ भी बाहर नहीं जाता।",
   "Powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "इस पेज की हर चीज़ को चलाता है: वेब ऐप, फ़ोन रिमोट और मंगा रीडर रिमोट।",
   "Powers the Identify-song button in the player. Get a token at":
     "प्लेयर के “गाना पहचानें” बटन को काम करने देता है। टोकन यहाँ पाएँ",
   "Practise law in court for them": "उनके लिए अदालत में वकालत करें",
   "Pre-paying the last month's rent": "अंतिम महीने का किराया पहले से चुकाना",
-  "Prefer a server? Run every source through your own Suwayomi and point Harbor at it":
-    "सर्वर पसंद है? हर स्रोत को अपने Suwayomi से चलाएँ और Harbor को उससे कनेक्ट करें",
+  "Prefer a server? Run every source through your own Suwayomi and point Loaf at it":
+    "सर्वर पसंद है? हर स्रोत को अपने Suwayomi से चलाएँ और Loaf को उससे कनेक्ट करें",
   "Prefer embedded subtitles": "एम्बेडेड सबटाइटल को प्राथमिकता दें",
   "Preferred languages": "पसंदीदा भाषाएँ",
   Preferring: "प्राथमिकता दी जा रही है",
@@ -427,11 +427,11 @@ const catalogPR: Record<string, string> = {
   "Preparing…": "तैयारी हो रही है…",
   Preset: "प्रीसेट",
   Presets: "प्रीसेट",
-  "Press OK on a field to type, or use the Harbor remote on your phone.":
-    "टाइप करने के लिए किसी फ़ील्ड पर OK दबाएँ, या अपने फ़ोन पर Harbor रिमोट इस्तेमाल करें।",
+  "Press OK on a field to type, or use the Loaf remote on your phone.":
+    "टाइप करने के लिए किसी फ़ील्ड पर OK दबाएँ, या अपने फ़ोन पर Loaf रिमोट इस्तेमाल करें।",
   "Press Play": "प्ले दबाएँ",
-  "Press Play and Harbor picks the source itself instead of opening the list.":
-    "प्ले दबाएँ और सूची खोलने के बजाय Harbor खुद स्रोत चुन लेगा।",
+  "Press Play and Loaf picks the source itself instead of opening the list.":
+    "प्ले दबाएँ और सूची खोलने के बजाय Loaf खुद स्रोत चुन लेगा।",
   "Press T": "T दबाएँ",
   "Press a key…": "कोई कुंजी दबाएँ…",
   "Press buttons and move the sticks. This mirrors your controller in real time.":
@@ -566,8 +566,8 @@ const catalogPR: Record<string, string> = {
   Queued: "क्यू में जोड़ा गया",
   "Queued on {provider}": "{provider} पर कतार में",
   "Queued {queued} of {total} episodes.": "{total} में से {queued} एपिसोड क्यू में जोड़े गए।",
-  "Queued {queued} of {total} episodes. Harbor could not match every episode in this package.":
-    "{total} में से {queued} एपिसोड क्यू में जोड़े गए। Harbor इस पैकेज के हर एपिसोड का मिलान नहीं कर सका।",
+  "Queued {queued} of {total} episodes. Loaf could not match every episode in this package.":
+    "{total} में से {queued} एपिसोड क्यू में जोड़े गए। Loaf इस पैकेज के हर एपिसोड का मिलान नहीं कर सका।",
   "Quick Watches Under 90": "90 मिनट से कम में झटपट देखें",
   "Quick age check": "त्वरित आयु जाँच",
   "Quick panel": "क्विक पैनल",
@@ -579,7 +579,7 @@ const catalogPR: Record<string, string> = {
     "शांत ड्रामा, धारदार थ्रिलर और वे सीरीज़ जिन्हें आप सिर्फ़ अपने लिए सहेजते हैं।",
   "Quiet favorites": "सुकूनभरे पसंदीदा",
   "Quietly great, {decade}": "कम चर्चित, मगर शानदार, {decade}",
-  "Quit Harbor": "Harbor से बाहर निकलें",
+  "Quit Loaf": "Loaf से बाहर निकलें",
   "Quiz time!": "क्विज़ का समय!",
   Quote: "उद्धरण",
   "RAVU Lite": "RAVU Lite",
@@ -671,8 +671,8 @@ const catalogPR: Record<string, string> = {
     "Real-Debrid, TorBox, AllDebrid और Premiumize में कभी-कभी थोड़ी देर के लिए सेवा बाधित होती है और वे लिंक देना बंद कर देते हैं। कुछ मिनट इंतज़ार करके फिर कोशिश करें या सेवा का स्टेटस पेज देखें।",
   "Real-Debrid, TorBox, AllDebrid, Premiumize, Debrid-Link. Cached streams play direct. Keys stay local.":
     "Real-Debrid, TorBox, AllDebrid, Premiumize, Debrid-Link। कैश की गई स्ट्रीम सीधे चलती हैं। कीज़ आपके डिवाइस पर ही रहती हैं।",
-  "Real-time GPU upscaling that sharpens lines and cleans up gradients on anime, built right into Harbor's player. The one-tap setup below grabs the shaders; nothing else to install.":
-    "रियल-टाइम GPU अपस्केलिंग, जो ऐनिमे में रेखाओं को अधिक स्पष्ट और ग्रेडिएंट को साफ़ करती है, सीधे Harbor के प्लेयर में मौजूद है। नीचे दिया गया वन-टैप सेटअप शेडर डाउनलोड करता है; और कुछ इंस्टॉल करने की ज़रूरत नहीं।",
+  "Real-time GPU upscaling that sharpens lines and cleans up gradients on anime, built right into Loaf's player. The one-tap setup below grabs the shaders; nothing else to install.":
+    "रियल-टाइम GPU अपस्केलिंग, जो ऐनिमे में रेखाओं को अधिक स्पष्ट और ग्रेडिएंट को साफ़ करती है, सीधे Loaf के प्लेयर में मौजूद है। नीचे दिया गया वन-टैप सेटअप शेडर डाउनलोड करता है; और कुछ इंस्टॉल करने की ज़रूरत नहीं।",
   "Real-time anime upscaling. GPU-intensive.": "रियल-टाइम ऐनिमे अपस्केलिंग। GPU का अधिक उपयोग करती है।",
   Reality: "रियलिटी",
   Rebounds: "रिबाउंड",
@@ -716,8 +716,8 @@ const catalogPR: Record<string, string> = {
   "Rede aberta": "खुला नेटवर्क",
   Redeploy: "फिर से डिप्लॉय करें",
   "Redeploy instructions": "फिर से डिप्लॉय करने के निर्देश",
-  "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
-    "Watch Together के नवीनतम सुधार पाने के लिए इसे फिर से डिप्लॉय करें। Harbor का सार्वजनिक रिले अपने-आप अपडेट होता है।",
+  "Redeploy it to get the latest Watch Together fixes. Loaf's public relay updates on its own.":
+    "Watch Together के नवीनतम सुधार पाने के लिए इसे फिर से डिप्लॉय करें। Loaf का सार्वजनिक रिले अपने-आप अपडेट होता है।",
   "Redeploy relay": "रिले फिर से डिप्लॉय करें",
   "Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "Watch Together के नवीनतम सुधार पाने के लिए फिर से डिप्लॉय करें। नया वर्ज़न लाइव होते ही इन-ऐप बैनर हट जाएगा।",
@@ -779,19 +779,19 @@ const catalogPR: Record<string, string> = {
   "Reminder updated": "रिमाइंडर अपडेट किया गया",
   Reminders: "रिमाइंडर",
   Remote: "रिमोट",
-  "Remote control is off on that Harbor, so it cannot be driven from here.":
-    "उस Harbor पर रिमोट कंट्रोल बंद है, इसलिए उसे यहाँ से नियंत्रित नहीं किया जा सकता।",
-  "Remote control is off, so other Harbors can see this one but cannot drive it.":
-    "रिमोट कंट्रोल बंद है, इसलिए अन्य Harbor इसे देख तो सकते हैं, लेकिन नियंत्रित नहीं कर सकते।",
-  "Remote control is on, so other Harbors on this network can drive this one.":
-    "रिमोट कंट्रोल चालू है, इसलिए इस नेटवर्क के अन्य Harbor इसे नियंत्रित कर सकते हैं।",
+  "Remote control is off on that Loaf, so it cannot be driven from here.":
+    "उस Loaf पर रिमोट कंट्रोल बंद है, इसलिए उसे यहाँ से नियंत्रित नहीं किया जा सकता।",
+  "Remote control is off, so other Loafs can see this one but cannot drive it.":
+    "रिमोट कंट्रोल बंद है, इसलिए अन्य Loaf इसे देख तो सकते हैं, लेकिन नियंत्रित नहीं कर सकते।",
+  "Remote control is on, so other Loafs on this network can drive this one.":
+    "रिमोट कंट्रोल चालू है, इसलिए इस नेटवर्क के अन्य Loaf इसे नियंत्रित कर सकते हैं।",
   "Remote off": "रिमोट बंद",
   "Remote server": "रिमोट सर्वर",
   "Remote streaming server": "रिमोट स्ट्रीमिंग सर्वर",
   "Remote style": "रिमोट स्टाइल",
   Remotes: "रिमोट",
-  "Remotes are served by the desktop app. Open these settings on your computer's Harbor to get the links.":
-    "रिमोट डेस्कटॉप ऐप से उपलब्ध कराए जाते हैं। लिंक पाने के लिए अपने कंप्यूटर के Harbor में ये सेटिंग्स खोलें।",
+  "Remotes are served by the desktop app. Open these settings on your computer's Loaf to get the links.":
+    "रिमोट डेस्कटॉप ऐप से उपलब्ध कराए जाते हैं। लिंक पाने के लिए अपने कंप्यूटर के Loaf में ये सेटिंग्स खोलें।",
   Remove: "हटाएँ",
   "Remove all": "सभी हटाएँ",
   "Remove cached source (all episodes)": "कैश किया गया स्रोत हटाएँ (सभी एपिसोड)",
@@ -854,8 +854,8 @@ const catalogPR: Record<string, string> = {
   "Rename row": "पंक्ति का नाम बदलें",
   "Rename {name}": "{name} का नाम बदलें",
   Renamed: "नाम बदला गया",
-  "Renders mpv inline so playback lives in Harbor itself. Disable to open it in a separate window instead.":
-    "mpv को इनलाइन रेंडर करता है, ताकि प्लेबैक Harbor में ही चले। इसे अलग विंडो में खोलने के लिए बंद करें।",
+  "Renders mpv inline so playback lives in Loaf itself. Disable to open it in a separate window instead.":
+    "mpv को इनलाइन रेंडर करता है, ताकि प्लेबैक Loaf में ही चले। इसे अलग विंडो में खोलने के लिए बंद करें।",
   "Reopening a title within this window resumes instead of re-downloading.":
     "इस विंडो में कोई शीर्षक दोबारा खोलने पर उसे फिर से डाउनलोड करने के बजाय वहीं से चलाया जाता है।",
   Reorder: "क्रम बदलें",
@@ -936,9 +936,9 @@ const catalogPR: Record<string, string> = {
   "Rest the cursor on a poster to peek at the rating, story, and quick actions without opening it.":
     "पोस्टर खोले बिना उसकी रेटिंग, कहानी और क्विक ऐक्शन की झलक देखने के लिए उस पर कर्सर रखें।",
   Restart: "रीस्टार्ट करें",
-  "Restart Harbor after the install completes.": "इंस्टॉल पूरा होने के बाद Harbor रीस्टार्ट करें।",
-  "Restart Harbor's own streaming server, then reload the stream once it is back. Desktop only.":
-    "Harbor का अपना स्ट्रीमिंग सर्वर रीस्टार्ट करें, फिर सर्वर वापस आते ही स्ट्रीम दोबारा लोड करें। केवल डेस्कटॉप।",
+  "Restart Loaf after the install completes.": "इंस्टॉल पूरा होने के बाद Loaf रीस्टार्ट करें।",
+  "Restart Loaf's own streaming server, then reload the stream once it is back. Desktop only.":
+    "Loaf का अपना स्ट्रीमिंग सर्वर रीस्टार्ट करें, फिर सर्वर वापस आते ही स्ट्रीम दोबारा लोड करें। केवल डेस्कटॉप।",
   "Restart engine": "इंजन रीस्टार्ट करें",
   "Restart game": "गेम रीस्टार्ट करें",
   "Restart streaming server": "स्ट्रीमिंग सर्वर रीस्टार्ट करें",
@@ -948,7 +948,7 @@ const catalogPR: Record<string, string> = {
   Restore: "बहाल करें",
   "Restore + upscale. The best all-rounder for most anime.":
     "रिस्टोर + अपस्केल करें। अधिकांश एनीमे के लिए सबसे अच्छा ऑल-राउंड विकल्प।",
-  "Restore Harbor's interface scale to 100%.": "Harbor के इंटरफ़ेस स्केल को फिर से 100% पर लाएँ।",
+  "Restore Loaf's interface scale to 100%.": "Loaf के इंटरफ़ेस स्केल को फिर से 100% पर लाएँ।",
   "Restore and reload": "बहाल करके फिर लोड करें",
   "Restore dismissed hints": "हटाए गए संकेत फिर दिखाएँ",
   "Restore from a backup": "बैकअप से बहाल करें",
@@ -994,8 +994,8 @@ const catalogPR: Record<string, string> = {
   "Revisionist Westerns": "पुनर्व्याख्यात्मक वेस्टर्न",
   Rewatching: "दोबारा देख रहे हैं",
   Rewind: "रिवाइंड",
-  "Rewrites every library item to match Stremio's exact schema. Run once if your Stremio app started crashing after Harbor synced playback.":
-    "हर लाइब्रेरी आइटम को Stremio के सटीक स्कीमा के अनुसार फिर से लिखता है। अगर Harbor से प्लेबैक सिंक होने के बाद आपका Stremio ऐप क्रैश होने लगा है, तो इसे एक बार चलाएँ।",
+  "Rewrites every library item to match Stremio's exact schema. Run once if your Stremio app started crashing after Loaf synced playback.":
+    "हर लाइब्रेरी आइटम को Stremio के सटीक स्कीमा के अनुसार फिर से लिखता है। अगर Loaf से प्लेबैक सिंक होने के बाद आपका Stremio ऐप क्रैश होने लगा है, तो इसे एक बार चलाएँ।",
   "Ribbon corner": "रिबन का कोना",
   "Rich season and order panel": "विस्तृत सीज़न और क्रम पैनल",
   "Richer, more vivid picture with a touch more contrast.":
@@ -1006,8 +1006,8 @@ const catalogPR: Record<string, string> = {
   "Right edge": "दायाँ किनारा",
   "Right to left": "दाएँ से बाएँ",
   "Right-click a text channel, pick": "किसी टेक्स्ट चैनल पर राइट-क्लिक करें, फिर चुनें",
-  'Right-click any title in Harbor or hit "Add to Watchlist" on its detail page to save it here.':
-    'किसी भी शीर्षक को यहाँ सेव करने के लिए Harbor में उस पर राइट-क्लिक करें या उसके विवरण पेज पर "वॉचलिस्ट में जोड़ें" दबाएँ।',
+  'Right-click any title in Loaf or hit "Add to Watchlist" on its detail page to save it here.':
+    'किसी भी शीर्षक को यहाँ सेव करने के लिए Loaf में उस पर राइट-क्लिक करें या उसके विवरण पेज पर "वॉचलिस्ट में जोड़ें" दबाएँ।',
   "Rights and usage": "अधिकार और उपयोग",
   Ring: "रिंग",
   Rising: "उभरता हुआ",
@@ -1058,7 +1058,7 @@ const catalogPR: Record<string, string> = {
   "Run self-test": "सेल्फ़-टेस्ट चलाएँ",
   "Run speed test": "स्पीड टेस्ट चलाएँ",
   "Run test": "टेस्ट चलाएँ",
-  "Run your own Harbor Relay": "अपना Harbor Relay चलाएँ",
+  "Run your own Loaf Relay": "अपना Loaf Relay चलाएँ",
   Running: "चल रहा है",
   "Running on Cinemeta for now. Add a TMDB key from Settings whenever you're ready.":
     "फ़िलहाल Cinemeta पर चल रहा है। जब आप तैयार हों, सेटिंग्स से TMDB कुंजी जोड़ें।",
@@ -1093,9 +1093,9 @@ const catalogPR: Record<string, string> = {
   "profile.primary": "प्राथमिक",
   "profile.signOut": "Stremio से साइन आउट करें",
   "profile.signedIn": "Stremio में साइन इन हैं",
-  "Signed in to Harbor": "Harbor में साइन इन हैं",
-  "Signed out of Harbor": "Harbor से साइन आउट हैं",
-  "Sign out of Harbor": "Harbor से साइन आउट करें",
+  "Signed in to Loaf": "Loaf में साइन इन हैं",
+  "Signed out of Loaf": "Loaf से साइन आउट हैं",
+  "Sign out of Loaf": "Loaf से साइन आउट करें",
   "profile.switch": "प्रोफ़ाइल बदलें",
   "profile.whoWatching": "कौन देख रहा है",
   rated: "रेट किया गया",

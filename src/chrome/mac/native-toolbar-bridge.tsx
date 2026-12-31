@@ -15,7 +15,7 @@ import { searchHiddenFor, toolbarPayload } from "./toolbar-payload";
 
 /**
  * Keeps the native macOS window controls (Back, the sidebar toggle and the
- * sidebar's search field) and Harbor's own state in step. Harbor stays the
+ * sidebar's search field) and Loaf's own state in step. Loaf stays the
  * source of truth: the controls are told what to show and report what the
  * user did.
  */
@@ -78,7 +78,7 @@ export function NativeToolbarBridge({
         pushNativeState("mac_native_toolbar_set", toolbarState.current),
       ),
       // The green button, the View menu and Mission Control change full screen
-      // without asking Harbor. The window reports every change, so Harbor's
+      // without asking Loaf. The window reports every change, so Loaf's
       // own flag follows the window instead of guessing.
       onNativeEvent("fullscreen", ({ on }) => setWindowFullscreen(on)),
       onNativeEvent("fullscreen-bar", ({ height }) => applyFullScreenBar(height)),

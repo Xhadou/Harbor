@@ -190,7 +190,7 @@ class PhoneDownloads internal constructor(private val context: Context) : Downlo
     /** Somebody has the app open, or had: what a download needs of an account can be asked for. */
     val opened: Boolean get() = account != null
 
-    /** Removed profiles, or a deleted account's: what they saved goes with them, though Harbor is ended on the way. */
+    /** Removed profiles, or a deleted account's: what they saved goes with them, though Loaf is ended on the way. */
     fun willForget(profiles: Set<String>) = gone.add(profiles)
     suspend fun forgetGone() = gone.forget(center)
 

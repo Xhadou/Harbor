@@ -237,7 +237,7 @@ test("View my profile is restricted to primary profile in Stremio and Nuvio", as
   assert.equal(isStremioActivePrimary(profiles[1], profiles), false);
 });
 
-test("openMyProfile prioritizes Harbor-authorized handle over profile name in Nuvio mode", async () => {
+test("openMyProfile prioritizes Loaf-authorized handle over profile name in Nuvio mode", async () => {
   localStorage.clear();
   localStorage.setItem("harbor.account-provider", "nuvio");
   saveNuvioState({
@@ -258,7 +258,7 @@ test("openMyProfile prioritizes Harbor-authorized handle over profile name in Nu
 
   const { reloadSession } = await import("../src/lib/theme-auth.ts");
 
-  // 1. With Harbor authorized session, handle must be author.handle ("walter_harbor"), NOT profile name ("heisenberg")
+  // 1. With Loaf authorized session, handle must be author.handle ("walter_harbor"), NOT profile name ("heisenberg")
   localStorage.setItem(
     "harbor.theme-session.nuvio",
     JSON.stringify({
@@ -285,7 +285,7 @@ test("openMyProfile prioritizes Harbor-authorized handle over profile name in Nu
   assert.equal(openedHandle, "walter_harbor");
   assert.equal(isMyProfileOpt, true);
 
-  // 2. Without Harbor session, handle falls back to primary profile name ("heisenberg")
+  // 2. Without Loaf session, handle falls back to primary profile name ("heisenberg")
   localStorage.removeItem("harbor.theme-session.shared");
   reloadSession(true);
 

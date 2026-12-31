@@ -1,4 +1,4 @@
-//! Windows parts of Harbor's main window that Tauri leaves to the app: a see-through web view,
+//! Windows parts of Loaf's main window that Tauri leaves to the app: a see-through web view,
 //! a maximised size that keeps clear of the taskbar, coming to the front when asked, closing,
 //! and the taskbar button's menu.
 

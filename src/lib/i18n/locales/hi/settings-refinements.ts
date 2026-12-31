@@ -17,8 +17,8 @@ const settingsRefinements: Record<string, string> = {
   "Activity from adult addons is never shown on Discord.":
     "वयस्क ऐड-ऑन की गतिविधि Discord पर कभी नहीं दिखाई जाती।",
   "Ad skipping": "विज्ञापन छोड़ना",
-  "Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.":
-    "और कैटलॉग व चित्र पाने के लिए TMDB जोड़ें। अन्य प्रदाता नीचे दी गई सुविधाएँ जोड़ते हैं। बिना कुंजी जोड़े भी Cinemeta के साथ Harbor इस्तेमाल कर सकते हैं।",
+  "Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Loaf with Cinemeta without adding a key.":
+    "और कैटलॉग व चित्र पाने के लिए TMDB जोड़ें। अन्य प्रदाता नीचे दी गई सुविधाएँ जोड़ते हैं। बिना कुंजी जोड़े भी Cinemeta के साथ Loaf इस्तेमाल कर सकते हैं।",
   "Add a timer beside Downloads. Pause playback after a set time or number of episodes.":
     "डाउनलोड के पास टाइमर जोड़ें। तय समय या एपिसोड की संख्या के बाद प्लेबैक रोकें।",
   "Add an API key to use this source.": "इस स्रोत का उपयोग करने के लिए API कुंजी जोड़ें।",
@@ -70,13 +70,13 @@ const settingsRefinements: Record<string, string> = {
     "तस्वीर की गुणवत्ता और प्रदर्शन में संतुलन रखें। बदलाव अगले चलाए जाने वाले वीडियो पर लागू होंगे।",
   "Between episodes": "एपिसोड के बीच",
   "Between episodes on the TV": "टीवी पर एपिसोड के बीच",
-  "Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept.":
-    "अपनी एनीमे सूची Harbor में लाएँ और देखते समय एपिसोड की गिनती अपडेट करें। मौजूदा प्रगति बनी रहती है।",
+  "Bring your anime list into Loaf and update your episode count as you watch. Your existing progress is kept.":
+    "अपनी एनीमे सूची Loaf में लाएँ और देखते समय एपिसोड की गिनती अपडेट करें। मौजूदा प्रगति बनी रहती है।",
   "Browse by story arc on supported shows, such as One Piece. Requires a TMDB key.":
     "One Piece जैसे समर्थित शो को कहानी के खंड के अनुसार ब्राउज़ करें। TMDB कुंजी आवश्यक है।",
   "Browse pages": "पृष्ठ ब्राउज़ करें",
-  "Browse your anime lists in Harbor and update your episode progress as you watch. Sign in to AniList to connect.":
-    "Harbor में अपनी एनीमे सूचियाँ ब्राउज़ करें और देखते समय एपिसोड की प्रगति अपडेट करें। जोड़ने के लिए AniList में साइन इन करें।",
+  "Browse your anime lists in Loaf and update your episode progress as you watch. Sign in to AniList to connect.":
+    "Loaf में अपनी एनीमे सूचियाँ ब्राउज़ करें और देखते समय एपिसोड की प्रगति अपडेट करें। जोड़ने के लिए AniList में साइन इन करें।",
   "Browser details": "ब्राउज़र विवरण",
   "Build a named filter once, then apply it in the source picker to trim a noisy stream list down to exactly what you want.":
     "एक बार नाम वाला फ़िल्टर बनाएँ, फिर स्रोत चुनते समय उसे लागू करके लंबी स्ट्रीम सूची में सिर्फ़ मनचाहे परिणाम रखें।",
@@ -95,8 +95,8 @@ const settingsRefinements: Record<string, string> = {
   "Check whether this device can reach the saved server address.":
     "जाँचें कि यह डिवाइस सहेजे गए सर्वर पते तक पहुँच सकता है या नहीं।",
   "Checking SVP installation…": "SVP इंस्टॉलेशन की जाँच हो रही है…",
-  "Choose a Harbor backup and review what it contains before restoring. Your Stremio sign-in stays on this device.":
-    "Harbor बैकअप चुनें और बहाल करने से पहले उसकी सामग्री जाँचें। Stremio साइन-इन इस डिवाइस पर बना रहेगा।",
+  "Choose a Loaf backup and review what it contains before restoring. Your Stremio sign-in stays on this device.":
+    "Loaf बैकअप चुनें और बहाल करने से पहले उसकी सामग्री जाँचें। Stremio साइन-इन इस डिवाइस पर बना रहेगा।",
   "Choose a look or adjust each setting. Reset picture restores the original values.":
     "कोई रूप चुनें या हर सेटिंग समायोजित करें। तस्वीर रीसेट करने पर मूल मान बहाल होते हैं।",
   "Choose a name, then select the resolutions, sources, codecs and audio you prefer.":
@@ -115,14 +115,14 @@ const settingsRefinements: Record<string, string> = {
   "Choose the services you want to see while browsing on your TV.":
     "टीवी पर ब्राउज़ करते समय दिखने वाली सेवाएँ चुनें।",
   "Choose the streams you prefer.": "अपनी पसंद की स्ट्रीम चुनें।",
-  "Choose what happens when you close, minimize, or switch away from Harbor.":
-    "Harbor बंद करने, छोटा करने या उससे दूसरे ऐप पर जाने का व्यवहार चुनें।",
-  "Choose when Harbor asks you to pick a profile. Timed prompts appear when you return to Harbor.":
-    "चुनें कि Harbor कब प्रोफ़ाइल चुनने को कहे। समय के आधार पर आने वाले संकेत Harbor पर लौटने पर दिखते हैं।",
-  "Choose when the next episode starts and when Harbor checks that you are still watching.":
-    "चुनें कि अगला एपिसोड कब शुरू हो और Harbor कब पूछे कि आप अभी भी देख रहे हैं या नहीं।",
-  "Choose where Harbor searches for subtitles. Results from enabled sources appear together, with duplicates removed.":
-    "चुनें कि Harbor उपशीर्षक कहाँ खोजे। चालू स्रोतों के परिणाम एक साथ दिखते हैं और दोहराव हटा दिए जाते हैं।",
+  "Choose what happens when you close, minimize, or switch away from Loaf.":
+    "Loaf बंद करने, छोटा करने या उससे दूसरे ऐप पर जाने का व्यवहार चुनें।",
+  "Choose when Loaf asks you to pick a profile. Timed prompts appear when you return to Loaf.":
+    "चुनें कि Loaf कब प्रोफ़ाइल चुनने को कहे। समय के आधार पर आने वाले संकेत Loaf पर लौटने पर दिखते हैं।",
+  "Choose when the next episode starts and when Loaf checks that you are still watching.":
+    "चुनें कि अगला एपिसोड कब शुरू हो और Loaf कब पूछे कि आप अभी भी देख रहे हैं या नहीं।",
+  "Choose where Loaf searches for subtitles. Results from enabled sources appear together, with duplicates removed.":
+    "चुनें कि Loaf उपशीर्षक कहाँ खोजे। चालू स्रोतों के परिणाम एक साथ दिखते हैं और दोहराव हटा दिए जाते हैं।",
   "Choose where videos and eBooks are saved, and how their folders are organized.":
     "चुनें कि वीडियो और ई-बुक कहाँ सहेजे जाएँ और उनके फ़ोल्डर कैसे व्यवस्थित हों।",
   "Choose whether to block requests to known advertising, analytics, and tracking services.":
@@ -157,8 +157,8 @@ const settingsRefinements: Record<string, string> = {
     "अपनी देखने की प्रगति सिंक करने और सूची ब्राउज़ करने के लिए MyAnimeList खाता जोड़ें।",
   "Connect {service}": "{service} से कनेक्ट करें",
   "Contact & credit": "संपर्क और श्रेय",
-  "Control what appears on your Discord profile while you use Harbor.":
-    "Harbor इस्तेमाल करते समय अपनी Discord प्रोफ़ाइल पर क्या दिखे, यह तय करें।",
+  "Control what appears on your Discord profile while you use Loaf.":
+    "Loaf इस्तेमाल करते समय अपनी Discord प्रोफ़ाइल पर क्या दिखे, यह तय करें।",
   "Controls how bright highlights are reduced to fit your display. The diagrams illustrate each curve.":
     "डिस्प्ले के अनुरूप तेज़ हाइलाइट को कम करने का तरीका नियंत्रित करता है। चित्र हर कर्व को दिखाते हैं।",
   "Converts video to 8-bit color for compatibility with older graphics cards. This disables HDR.":
@@ -183,24 +183,24 @@ const settingsRefinements: Record<string, string> = {
     "{name} सहेजा नहीं जा सका। लिखने की अनुमति वाला फ़ोल्डर चुनकर फिर कोशिश करें।",
   "Couldn't copy the address. Select it above and copy it manually.":
     "पता कॉपी नहीं हो सका। ऊपर इसे चुनकर मैन्युअल रूप से कॉपी करें।",
-  "Couldn't reach Harbor. Check your connection and try again.":
-    "Harbor से संपर्क नहीं हो पाया। कनेक्शन जाँचकर फिर कोशिश करें।",
+  "Couldn't reach Loaf. Check your connection and try again.":
+    "Loaf से संपर्क नहीं हो पाया। कनेक्शन जाँचकर फिर कोशिश करें।",
   "Create a stream filter": "स्ट्रीम फ़िल्टर बनाएँ",
   "Create my account": "मेरा खाता बनाएँ",
-  "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
-    "Harbor इस्तेमाल करने वाले हर व्यक्ति के लिए प्रोफ़ाइल बनाएँ। हर प्रोफ़ाइल का अपना रूप, सेटिंग और PIN हो सकता है।",
-  "Create your Harbor account": "अपना Harbor खाता बनाएँ",
+  "Create profiles for the people who use Loaf. Each can have its own appearance, settings, and PIN.":
+    "Loaf इस्तेमाल करने वाले हर व्यक्ति के लिए प्रोफ़ाइल बनाएँ। हर प्रोफ़ाइल का अपना रूप, सेटिंग और PIN हो सकता है।",
+  "Create your Loaf account": "अपना Loaf खाता बनाएँ",
   "Create your first filter with the stream quality you prefer.":
     "अपनी पसंदीदा स्ट्रीम गुणवत्ता के साथ पहला फ़िल्टर बनाएँ।",
   "Custom color": "पसंद का रंग",
-  "Customize Harbor with your own CSS, JavaScript, and HTML. Changes apply as you type.":
-    "अपने CSS, JavaScript और HTML से Harbor को अनुकूलित करें। टाइप करते ही बदलाव लागू होते हैं।",
+  "Customize Loaf with your own CSS, JavaScript, and HTML. Changes apply as you type.":
+    "अपने CSS, JavaScript और HTML से Loaf को अनुकूलित करें। टाइप करते ही बदलाव लागू होते हैं।",
   "Default Downloads folder": "डिफ़ॉल्ट डाउनलोड फ़ोल्डर",
   "Delete this rule?": "यह नियम हटाएँ?",
   "Describe the problem in one sentence.": "समस्या का एक वाक्य में वर्णन करें।",
   "Describe the result you were after.": "बताएँ कि आप क्या परिणाम चाहते थे।",
-  "Describe what Harbor did instead, including any message on screen.":
-    "बताएँ कि Harbor ने इसके बजाय क्या किया, और स्क्रीन पर दिखा कोई संदेश भी शामिल करें।",
+  "Describe what Loaf did instead, including any message on screen.":
+    "बताएँ कि Loaf ने इसके बजाय क्या किया, और स्क्रीन पर दिखा कोई संदेश भी शामिल करें।",
   "Device compatibility": "डिवाइस संगतता",
   "Discovery languages": "खोज के लिए भाषाएँ",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
@@ -213,15 +213,15 @@ const settingsRefinements: Record<string, string> = {
   "Email address or Discord handle": "ईमेल पता या Discord हैंडल",
   "Enable P2P streaming to run the local engine self-test.":
     "स्थानीय इंजन का स्व-परीक्षण चलाने के लिए P2P स्ट्रीमिंग चालू करें।",
-  "Enter a full http:// or https:// address, or leave blank to use Harbor's server.":
-    "पूरा http:// या https:// पता दर्ज करें, या Harbor का सर्वर इस्तेमाल करने के लिए खाली छोड़ें।",
+  "Enter a full http:// or https:// address, or leave blank to use Loaf's server.":
+    "पूरा http:// या https:// पता दर्ज करें, या Loaf का सर्वर इस्तेमाल करने के लिए खाली छोड़ें।",
   "Enter a size of 0 or more.": "0 या उससे अधिक आकार दर्ज करें।",
   "Enter a whole number of 0 or more.": "0 या उससे बड़ा पूर्णांक दर्ज करें।",
   "Enter all 4 digits to save this PIN.": "यह PIN सहेजने के लिए सभी 4 अंक दर्ज करें।",
   "Enter one mpv option per line, such as brightness=5. These override the video settings on other pages. Incorrect options can affect playback. Restart playback to apply changes.":
     "हर पंक्ति में एक mpv विकल्प दर्ज करें, जैसे brightness=5। ये दूसरे पेजों की वीडियो सेटिंग पर प्राथमिकता लेते हैं। गलत विकल्प प्लेबैक को प्रभावित कर सकते हैं। बदलाव लागू करने के लिए प्लेबैक फिर से शुरू करें।",
-  "Every icon and animation drawn for Harbor, who drew them, and how to take one with you.":
-    "Harbor के लिए बने हर आइकन और ऐनिमेशन, उनके रचनाकार और उन्हें सहेजने का तरीका देखें।",
+  "Every icon and animation drawn for Loaf, who drew them, and how to take one with you.":
+    "Loaf के लिए बने हर आइकन और ऐनिमेशन, उनके रचनाकार और उन्हें सहेजने का तरीका देखें।",
   "Example scores with your settings.": "आपकी सेटिंग के साथ रेटिंग के उदाहरण।",
   "Excludes streams with fewer seeders or no seeder count. Leave blank or enter 0 for any.":
     "कम सीडर वाली या सीडर संख्या रहित स्ट्रीम हटाता है। कोई सीमा न रखने के लिए खाली छोड़ें या 0 दर्ज करें।",
@@ -241,8 +241,8 @@ const settingsRefinements: Record<string, string> = {
     "इसे चालू करने से पहले ऊपर SVP इंजन का सेटअप पूरा करें।",
   "Forget remote streaming server": "सहेजा हुआ रिमोट स्ट्रीमिंग सर्वर हटाएँ",
   "Forgot password?": "पासवर्ड भूल गए?",
-  "GPU shaders that reshape the picture as it plays: Anime4K upscaling, HDR tone-mapping, neural upscalers, and sharpeners. Download the ones you want and Harbor applies them in the mpv engine.":
-    "प्लेबैक के दौरान चित्र बदलने वाले GPU शेडर: Anime4K अपस्केलिंग, HDR टोन मैपिंग, न्यूरल अपस्केलर और शार्पनर। जो चाहिए उन्हें डाउनलोड करें और Harbor उन्हें mpv इंजन में लागू करेगा।",
+  "GPU shaders that reshape the picture as it plays: Anime4K upscaling, HDR tone-mapping, neural upscalers, and sharpeners. Download the ones you want and Loaf applies them in the mpv engine.":
+    "प्लेबैक के दौरान चित्र बदलने वाले GPU शेडर: Anime4K अपस्केलिंग, HDR टोन मैपिंग, न्यूरल अपस्केलर और शार्पनर। जो चाहिए उन्हें डाउनलोड करें और Loaf उन्हें mpv इंजन में लागू करेगा।",
   "Get SVP": "SVP प्राप्त करें",
   "Get release alerts in Discord or Telegram. Connect a destination, then choose the sources and rules for your alerts.":
     "Discord या Telegram पर रिलीज़ अलर्ट पाएँ। पहले गंतव्य जोड़ें, फिर अलर्ट के स्रोत और नियम चुनें।",
@@ -251,36 +251,36 @@ const settingsRefinements: Record<string, string> = {
   "Handles can use letters, numbers, and single hyphens only.":
     "हैंडल में केवल अक्षर, अंक और एकल हाइफ़न इस्तेमाल कर सकते हैं।",
   "Handles need at least 3 characters.": "हैंडल में कम से कम 3 वर्ण होने चाहिए।",
-  "Harbor Discover showing Steamboat Willie and The General":
-    "Harbor Discover में Steamboat Willie और The General दिखाई दे रहे हैं",
-  "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
-    "Harbor प्राप्त करने वाले डिवाइस की जाँच करता है और स्ट्रीम को बदलना ज़रूरी होने पर ffmpeg इस्तेमाल करता है।",
-  "Harbor could not apply the P2P setting. Reopen Harbor to try again.":
-    "Harbor P2P सेटिंग लागू नहीं कर सका। फिर कोशिश करने के लिए Harbor दोबारा खोलें।",
-  "Harbor couldn't check the SVP installation. Try again.":
-    "Harbor SVP की इंस्टॉलेशन नहीं जाँच सका। फिर कोशिश करें।",
-  "Harbor looks for subtitles in this order. Put your preferred language first.":
-    "Harbor इस क्रम में उपशीर्षक खोजता है। पसंदीदा भाषा सबसे पहले रखें।",
-  "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.":
-    "अपने दूसरे डिवाइसों पर Harbor: वेब ऐप, फ़ोन रिमोट और मंगा रीडर रिमोट।",
-  "Harbor profile showing watch statistics": "देखने के आँकड़े दिखाने वाली Harbor प्रोफ़ाइल",
+  "Loaf Discover showing Steamboat Willie and The General":
+    "Loaf Discover में Steamboat Willie और The General दिखाई दे रहे हैं",
+  "Loaf checks the receiving device and uses ffmpeg when the stream needs conversion.":
+    "Loaf प्राप्त करने वाले डिवाइस की जाँच करता है और स्ट्रीम को बदलना ज़रूरी होने पर ffmpeg इस्तेमाल करता है।",
+  "Loaf could not apply the P2P setting. Reopen Loaf to try again.":
+    "Loaf P2P सेटिंग लागू नहीं कर सका। फिर कोशिश करने के लिए Loaf दोबारा खोलें।",
+  "Loaf couldn't check the SVP installation. Try again.":
+    "Loaf SVP की इंस्टॉलेशन नहीं जाँच सका। फिर कोशिश करें।",
+  "Loaf looks for subtitles in this order. Put your preferred language first.":
+    "Loaf इस क्रम में उपशीर्षक खोजता है। पसंदीदा भाषा सबसे पहले रखें।",
+  "Loaf on your other devices: the web app, the phone remote, and the manga reader remote.":
+    "अपने दूसरे डिवाइसों पर Loaf: वेब ऐप, फ़ोन रिमोट और मंगा रीडर रिमोट।",
+  "Loaf profile showing watch statistics": "देखने के आँकड़े दिखाने वाली Loaf प्रोफ़ाइल",
   "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
     "कोई सर्वर सेट नहीं है, इसलिए कुछ भी खोजा या साझा नहीं किया जाता। आप अपना चलाया हुआ सर्वर दे सकते हैं।",
-  "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
-    "Harbor का अंतर्निहित पीयर-टू-पीयर इंजन, उसका स्व-परीक्षण और आपके चुने स्ट्रीमिंग सर्वर।",
-  "Harbor's licence, the projects it is built on, and the people and services that make it possible.":
-    "Harbor का लाइसेंस, इसकी नींव बने प्रोजेक्ट और इसे संभव बनाने वाले लोग और सेवाएँ।",
-  "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
-    "Harbor का रिमोट सर्वर पोर्ट {WEB_PORT} पर जवाब नहीं दे रहा है। जाँचें कि डेस्कटॉप सर्वर चल रहा है, या उसे फिर शुरू करने के लिए यह सेटिंग बंद करके चालू करें।",
+  "Loaf's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
+    "Loaf का अंतर्निहित पीयर-टू-पीयर इंजन, उसका स्व-परीक्षण और आपके चुने स्ट्रीमिंग सर्वर।",
+  "Loaf's licence, the projects it is built on, and the people and services that make it possible.":
+    "Loaf का लाइसेंस, इसकी नींव बने प्रोजेक्ट और इसे संभव बनाने वाले लोग और सेवाएँ।",
+  "Loaf's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
+    "Loaf का रिमोट सर्वर पोर्ट {WEB_PORT} पर जवाब नहीं दे रहा है। जाँचें कि डेस्कटॉप सर्वर चल रहा है, या उसे फिर शुरू करने के लिए यह सेटिंग बंद करके चालू करें।",
   "Help & about": "मदद और परिचय",
   "Hex color": "हेक्स रंग",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "संदिग्ध फ़ाइलें, मेल न खाने वाली रिलीज़, संभावित कैमरा रिकॉर्डिंग और ट्रेलर छिपाएँ। फ़ाइल आकार और सीज़न पैक की भी जाँच करें।",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "उच्च सेटिंग अधिक स्पष्ट चित्र लोड करती है। ब्राउज़िंग धीमी लगे तो संतुलित चुनें। इससे वीडियो की गुणवत्ता नहीं बदलती।",
-  "How long Harbor waits for each addon to return results.":
-    "हर ऐडऑन के नतीजों के लिए Harbor कितनी देर इंतज़ार करता है।",
-  "How much does this affect your use of Harbor?": "इससे Harbor इस्तेमाल करने में कितनी परेशानी होती है?",
+  "How long Loaf waits for each addon to return results.":
+    "हर ऐडऑन के नतीजों के लिए Loaf कितनी देर इंतज़ार करता है।",
+  "How much does this affect your use of Loaf?": "इससे Loaf इस्तेमाल करने में कितनी परेशानी होती है?",
   "How to connect Discord": "Discord से कनेक्ट करने का तरीका",
   "How to connect Telegram": "Telegram से कनेक्ट करने का तरीका",
   "How video plays, how it looks, and what happens between episodes.":
@@ -294,17 +294,17 @@ const settingsRefinements: Record<string, string> = {
   "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.":
     "रिपोर्ट में शामिल हैं: ऐप और डिवाइस की जानकारी, चालू सेवाओं की संख्या, प्लेयर की जाँच और हाल के त्रुटि संदेश।",
   "Install SVP and check again before enabling it.": "चालू करने से पहले SVP इंस्टॉल करें और फिर जाँचें।",
-  "Install SVP with its VapourSynth components, then check again so Harbor can find them.":
-    "SVP को उसके VapourSynth घटकों के साथ इंस्टॉल करें, फिर जाँचें ताकि Harbor उन्हें खोज सके।",
-  "Install icon packs or upload your own image for every award. Packs are hosted by their makers, not bundled with Harbor.":
-    "आइकन पैक इंस्टॉल करें या हर पुरस्कार के लिए अपना चित्र अपलोड करें। पैक उनके रचनाकार होस्ट करते हैं; वे Harbor के साथ नहीं आते।",
+  "Install SVP with its VapourSynth components, then check again so Loaf can find them.":
+    "SVP को उसके VapourSynth घटकों के साथ इंस्टॉल करें, फिर जाँचें ताकि Loaf उन्हें खोज सके।",
+  "Install icon packs or upload your own image for every award. Packs are hosted by their makers, not bundled with Loaf.":
+    "आइकन पैक इंस्टॉल करें या हर पुरस्कार के लिए अपना चित्र अपलोड करें। पैक उनके रचनाकार होस्ट करते हैं; वे Loaf के साथ नहीं आते।",
   "Install updates, try beta builds, and keep a copy of your setup.":
     "अपडेट इंस्टॉल करें, बीटा बिल्ड आज़माएँ और अपने सेटअप की एक प्रति रखें।",
   "Instant starts the best-ranked stream straight away. Pick a source opens the stream list every time, so you choose the release, quality and provider yourself.":
     "तुरंत प्ले सबसे ऊपर वाली स्ट्रीम सीधे शुरू करता है। स्रोत चुनें हर बार स्ट्रीम सूची खोलता है, ताकि आप रिलीज़, गुणवत्ता और प्रदाता खुद चुन सकें।",
   "Jump past openings automatically the moment one starts. Seeking back into an intro replays it without skipping again. The Skip button follows the setting above.":
     "ओपनिंग शुरू होते ही अपने-आप आगे बढ़ें। इंट्रो पर वापस जाने पर वह दोबारा चलेगा और फिर स्किप नहीं होगा। स्किप बटन ऊपर की सेटिंग का पालन करता है।",
-  "Keep Harbor fullscreen when you close the player.": "प्लेयर बंद करने पर Harbor को फ़ुलस्क्रीन रखें।",
+  "Keep Loaf fullscreen when you close the player.": "प्लेयर बंद करने पर Loaf को फ़ुलस्क्रीन रखें।",
   "Keep code": "कोड रखें",
   "Keep my shortcuts": "मेरे शॉर्टकट रखें",
   "Keep rule": "नियम रखें",
@@ -324,15 +324,15 @@ const settingsRefinements: Record<string, string> = {
     "कीबोर्ड, कंट्रोलर, रिमोट और बड़े पर्दे वाला बिल्ड।",
   "Kids avatar {number}": "बच्चों का अवतार {number}",
   "Language preference order": "भाषाओं की प्राथमिकता",
-  "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
-    "Harbor का इंटरफ़ेस झिलमिलाए या अटके तभी इसे स्वचालित से बदलें। यह ऐप की विंडो नियंत्रित करता है, वीडियो प्लेबैक नहीं।",
-  "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":
-    "debrid लिंक उपलब्ध न होने पर Harbor को इस डिवाइस से P2P के ज़रिए स्ट्रीम करने दें। स्थानीय P2P प्लेबैक रोकने के लिए बंद करें। कॉन्फ़िगर किया रिमोट सर्वर फिर भी उन्हें स्ट्रीम कर सकता है।",
+  "Leave this on Automatic unless Loaf's interface flickers or stutters. This controls the app window, not video playback.":
+    "Loaf का इंटरफ़ेस झिलमिलाए या अटके तभी इसे स्वचालित से बदलें। यह ऐप की विंडो नियंत्रित करता है, वीडियो प्लेबैक नहीं।",
+  "Let Loaf stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":
+    "debrid लिंक उपलब्ध न होने पर Loaf को इस डिवाइस से P2P के ज़रिए स्ट्रीम करने दें। स्थानीय P2P प्लेबैक रोकने के लिए बंद करें। कॉन्फ़िगर किया रिमोट सर्वर फिर भी उन्हें स्ट्रीम कर सकता है।",
   Licence: "लाइसेंस",
   "Licenses & attribution": "लाइसेंस और श्रेय",
   "Lightens or darkens the whole picture.": "पूरे चित्र को हल्का या गहरा करता है।",
-  "List the steps that lead to the problem, starting from when you open Harbor.":
-    "Harbor खोलने से शुरू करके समस्या तक पहुँचने के चरण लिखें।",
+  "List the steps that lead to the problem, starting from when you open Loaf.":
+    "Loaf खोलने से शुरू करके समस्या तक पहुँचने के चरण लिखें।",
   "Load failed. Retry": "लोड नहीं हुआ। फिर कोशिश करें",
   "Loading {name}…": "{name} लोड हो रहा है…",
   "Local address for this computer. Connect to a local network to get an address for your other devices.":
@@ -355,8 +355,8 @@ const settingsRefinements: Record<string, string> = {
   "Move {language} earlier": "{language} की प्राथमिकता बढ़ाएँ",
   "Move {name} down": "{name} नीचे ले जाएँ",
   "Move {name} up": "{name} ऊपर ले जाएँ",
-  "No custom options. Harbor uses your video settings.":
-    "कोई कस्टम विकल्प नहीं। Harbor आपकी वीडियो सेटिंग इस्तेमाल करता है।",
+  "No custom options. Loaf uses your video settings.":
+    "कोई कस्टम विकल्प नहीं। Loaf आपकी वीडियो सेटिंग इस्तेमाल करता है।",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "कोई प्राथमिकता नहीं चुनी गई। पसंदीदा स्ट्रीम चुनने के लिए यह फ़िल्टर संपादित करें।",
   "No preferences selected. This filter matches every stream.":
@@ -370,15 +370,15 @@ const settingsRefinements: Record<string, string> = {
   "Notification sources": "सूचना स्रोत",
   "On your local network": "आपके स्थानीय नेटवर्क पर",
   "On-screen controls": "स्क्रीन पर कंट्रोल",
-  "Open Harbor account": "Harbor खाता खोलें",
+  "Open Loaf account": "Loaf खाता खोलें",
   "Open on YouTube": "YouTube पर खोलें",
   "Open the cast while you watch and tap anyone for their bio and other titles. You can also enable on-device face matching to show who is on screen. Off by default.":
     "देखते समय कलाकारों की सूची खोलें और किसी को चुनकर उनका परिचय व दूसरे शीर्षक देखें। स्क्रीन पर कौन है, यह दिखाने के लिए डिवाइस पर चेहरा मिलान भी चालू कर सकते हैं। डिफ़ॉल्ट रूप से बंद है।",
   "Open this profile at launch. Timed prompts can still appear later. Profiles with a PIN cannot be a default.":
     "शुरू होने पर यह प्रोफ़ाइल खोलें। समय पर आने वाले संकेत बाद में भी दिख सकते हैं। PIN वाली प्रोफ़ाइल डिफ़ॉल्ट नहीं बन सकती।",
   "Open {label} address": "{label} का पता खोलें",
-  "Optional video effects downloaded from their authors. Harbor applies enabled shaders in the order shown below.":
-    "रचनाकारों से डाउनलोड किए वैकल्पिक वीडियो प्रभाव। Harbor चालू शेडर को नीचे दिए क्रम में लागू करता है।",
+  "Optional video effects downloaded from their authors. Loaf applies enabled shaders in the order shown below.":
+    "रचनाकारों से डाउनलोड किए वैकल्पिक वीडियो प्रभाव। Loaf चालू शेडर को नीचे दिए क्रम में लागू करता है।",
   "Optional. Leave your contact details if we may follow up, and choose whether you want public credit.":
     "वैकल्पिक। आगे संपर्क की अनुमति हो तो अपना संपर्क विवरण दें और चुनें कि सार्वजनिक श्रेय चाहिए या नहीं।",
   "Optional. Used to allow more watch time. Without a PIN, switch profiles when time is up.":
@@ -440,13 +440,13 @@ const settingsRefinements: Record<string, string> = {
   "Right in the middle of the picture, hard to miss.": "तस्वीर के ठीक बीच में, आसानी से नज़र आने वाला।",
   "Rule name": "नियम का नाम",
   "SVP interpolation": "SVP इंटरपोलेशन",
-  "SVP is handling motion smoothing. Turn it off on the SVP page to use Harbor's smoothing instead.":
-    "SVP मोशन स्मूदिंग संभाल रहा है। Harbor की स्मूदिंग इस्तेमाल करने के लिए SVP पेज पर इसे बंद करें।",
+  "SVP is handling motion smoothing. Turn it off on the SVP page to use Loaf's smoothing instead.":
+    "SVP मोशन स्मूदिंग संभाल रहा है। Loaf की स्मूदिंग इस्तेमाल करने के लिए SVP पेज पर इसे बंद करें।",
   "Same coverage, but still a window, so alt-tab stays instant.":
     "उतनी ही जगह भरता है, लेकिन विंडो बना रहता है, इसलिए alt-tab तुरंत काम करता है।",
   "Saturation {s}%, brightness {v}%": "संतृप्ति {s}%, चमक {v}%",
-  "Save the stream quality you prefer. Streams must match every category you set; leave a category blank to accept any value. If nothing matches, Harbor uses the next best available source.":
-    "पसंदीदा स्ट्रीम गुणवत्ता सहेजें। स्ट्रीम को आपकी चुनी हर श्रेणी से मेल खाना होगा; कोई भी मान स्वीकार करने के लिए श्रेणी खाली रखें। कुछ मेल न खाए तो Harbor अगला सबसे अच्छा उपलब्ध स्रोत इस्तेमाल करता है।",
+  "Save the stream quality you prefer. Streams must match every category you set; leave a category blank to accept any value. If nothing matches, Loaf uses the next best available source.":
+    "पसंदीदा स्ट्रीम गुणवत्ता सहेजें। स्ट्रीम को आपकी चुनी हर श्रेणी से मेल खाना होगा; कोई भी मान स्वीकार करने के लिए श्रेणी खाली रखें। कुछ मेल न खाए तो Loaf अगला सबसे अच्छा उपलब्ध स्रोत इस्तेमाल करता है।",
   "Save {name} as JSON": "{name} को JSON के रूप में सहेजें",
   "Save {name} as SVG": "{name} को SVG के रूप में सहेजें",
   "Saved {name}.": "{name} सहेजा गया।",
@@ -458,8 +458,8 @@ const settingsRefinements: Record<string, string> = {
     "Subsource के सामुदायिक डेटाबेस में खोजें। API कुंजी चाहिए।",
   "See the resolution, HDR format and audio while you watch.":
     "देखते समय रिज़ॉल्यूशन, HDR फ़ॉर्मैट और ऑडियो देखें।",
-  "See what Harbor stores on this computer and clear caches when you want the space back.":
-    "देखें कि Harbor इस कंप्यूटर पर क्या रखता है और जगह चाहिए तो कैश साफ़ करें।",
+  "See what Loaf stores on this computer and clear caches when you want the space back.":
+    "देखें कि Loaf इस कंप्यूटर पर क्या रखता है और जगह चाहिए तो कैश साफ़ करें।",
   "Send audio to specific speakers, headphones or a receiver. System default follows your system's audio output.":
     "ऑडियो चुने हुए स्पीकर, हेडफ़ोन या रिसीवर को भेजें। सिस्टम डिफ़ॉल्ट आपके सिस्टम के ऑडियो आउटपुट का पालन करता है।",
   "Services that record what you watch. Connect the ones you use and tune what each one sends.":
@@ -469,8 +469,8 @@ const settingsRefinements: Record<string, string> = {
   "Set up a destination": "गंतव्य सेट करें",
   "Set up rating providers": "रेटिंग प्रदाता सेट करें",
   "Set up song identification": "गीत पहचान सेट करें",
-  "Set up your television from here. Everything on this page is written to your Harbor account and picked up by Big Picture on the TV, so you never have to type on a remote.":
-    "यहाँ से अपना टेलीविज़न सेट करें। इस पेज की हर सेटिंग आपके Harbor खाते में सहेजी जाती है और TV पर Big Picture उसे लेता है, ताकि रिमोट से टाइप न करना पड़े।",
+  "Set up your television from here. Everything on this page is written to your Loaf account and picked up by Big Picture on the TV, so you never have to type on a remote.":
+    "यहाँ से अपना टेलीविज़न सेट करें। इस पेज की हर सेटिंग आपके Loaf खाते में सहेजी जाती है और TV पर Big Picture उसे लेता है, ताकि रिमोट से टाइप न करना पड़े।",
   "Sets the age level for the kids space.": "बच्चों के क्षेत्र के लिए उम्र का स्तर तय करता है।",
   "Setting up SVP…": "SVP सेट हो रहा है…",
   "Shared preferences": "साझा प्राथमिकताएँ",
@@ -506,8 +506,8 @@ const settingsRefinements: Record<string, string> = {
     "किनारे वाले छोटे गोल लेबल, जो शीर्षक के नीचे सरककर आते हैं।",
   "Smooth motion and where SVP fits in. Frame interpolation for anime lives here; picture shaders moved to their own tab.":
     "सुचारु मोशन और SVP की भूमिका। ऐनिमे का फ़्रेम इंटरपोलेशन यहाँ है; चित्र शेडर अपने अलग टैब में हैं।",
-  "Smooths camera movement using Harbor's player. Works best when your screen refreshes faster than the video's frame rate.":
-    "Harbor के प्लेयर से कैमरे की गति सुचारु करता है। स्क्रीन की रिफ़्रेश दर वीडियो की फ़्रेम दर से अधिक हो तो सबसे अच्छा काम करता है।",
+  "Smooths camera movement using Loaf's player. Works best when your screen refreshes faster than the video's frame rate.":
+    "Loaf के प्लेयर से कैमरे की गति सुचारु करता है। स्क्रीन की रिफ़्रेश दर वीडियो की फ़्रेम दर से अधिक हो तो सबसे अच्छा काम करता है।",
   "Smooths motion using SVP. Restart playback to apply; turn this off if video will not play.":
     "SVP से गति सुचारु करता है। लागू करने के लिए प्लेबैक फिर शुरू करें; वीडियो न चले तो इसे बंद करें।",
   "Soften the artwork behind the stream picker.": "स्ट्रीम चुनने वाले संवाद के पीछे का चित्र हल्का धुँधला करें।",
@@ -515,8 +515,8 @@ const settingsRefinements: Record<string, string> = {
     "इस बिल्ड में कुछ TV सेटिंग सिंक नहीं हो सकतीं। आपके बदलाव इस कंप्यूटर पर सहेजे रहते हैं।",
   "Someone released that handle recently. It frees up 14 days after they dropped it.":
     "किसी ने हाल ही में यह हैंडल छोड़ा है। छोड़ने के 14 दिन बाद यह उपलब्ध होगा।",
-  "Something behaves unexpectedly, but you can keep using Harbor.":
-    "कुछ अप्रत्याशित व्यवहार होता है, पर आप Harbor इस्तेमाल कर सकते हैं।",
+  "Something behaves unexpectedly, but you can keep using Loaf.":
+    "कुछ अप्रत्याशित व्यवहार होता है, पर आप Loaf इस्तेमाल कर सकते हैं।",
   "Something looks wrong, but the feature still works.": "कुछ गलत दिखता है, पर सुविधा काम करती है।",
   "Something went wrong. Try again.": "कुछ गड़बड़ हो गई। फिर कोशिश करें।",
   "Source picker": "स्रोत चयन",
@@ -550,8 +550,8 @@ const settingsRefinements: Record<string, string> = {
   "Testing remote streaming server": "रिमोट स्ट्रीमिंग सर्वर की जाँच हो रही है",
   "Text is enlarged in this preview so you can judge the style.":
     "स्टाइल परखने के लिए इस प्रीव्यू में टेक्स्ट बड़ा दिखाया गया है।",
-  "That Stremio account is already linked to a different Harbor account. Unlink it there first.":
-    "यह Stremio खाता पहले से किसी दूसरे Harbor खाते से जुड़ा है। पहले वहाँ से इसे अलग करें।",
+  "That Stremio account is already linked to a different Loaf account. Unlink it there first.":
+    "यह Stremio खाता पहले से किसी दूसरे Loaf खाते से जुड़ा है। पहले वहाँ से इसे अलग करें।",
   "That Stremio sign-in did not go through. Try again.":
     "Stremio में साइन इन नहीं हो पाया। फिर कोशिश करें।",
   "That file could not be read as an image. Try a PNG, JPG, or WEBP.":
@@ -580,12 +580,12 @@ const settingsRefinements: Record<string, string> = {
   "The handful of settings most people set once.": "कुछ सेटिंग जिन्हें ज़्यादातर लोग एक बार तय करते हैं।",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
     "कुछ सेटिंग जिन्हें ज़्यादातर लोग एक बार तय करते हैं। साइन इन करें, प्ले का व्यवहार और अपना रूप चुनें।",
-  "The language of Harbor's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings.":
-    "Harbor के मेन्यू, बटन और लेबल की भाषा। ऑडियो, उपशीर्षक और शीर्षक की जानकारी की भाषा अलग तय होती है।",
+  "The language of Loaf's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings.":
+    "Loaf के मेन्यू, बटन और लेबल की भाषा। ऑडियो, उपशीर्षक और शीर्षक की जानकारी की भाषा अलग तय होती है।",
   "The same slow camera pan, with motion smoothing off and on.":
     "कैमरे की वही धीमी पैनिंग, मोशन स्मूदिंग बंद और चालू होने पर।",
-  "The saved JavaScript will be removed. Restart Harbor to clear any effects from scripts that already ran.":
-    "सहेजा हुआ JavaScript हटा दिया जाएगा। पहले चल चुकी स्क्रिप्ट के प्रभाव हटाने के लिए Harbor फिर शुरू करें।",
+  "The saved JavaScript will be removed. Restart Loaf to clear any effects from scripts that already ran.":
+    "सहेजा हुआ JavaScript हटा दिया जाएगा। पहले चल चुकी स्क्रिप्ट के प्रभाव हटाने के लिए Loaf फिर शुरू करें।",
   "The saved {name} will be removed and its changes will stop applying.":
     "सहेजा हुआ {name} हटा दिया जाएगा और उसके बदलाव लागू नहीं होंगे।",
   "The server responded in {ms} ms.": "सर्वर ने {ms} मिलीसेकंड में जवाब दिया।",
@@ -593,15 +593,15 @@ const settingsRefinements: Record<string, string> = {
     "स्थानीय सेटिंग की छह सबसे बड़ी प्रविष्टियाँ, जिनमें प्राथमिकताएँ और खोज डेटा शामिल हैं।",
   "{count} entries": "{count} प्रविष्टियाँ",
   "The volume pop-up is hidden.": "वॉल्यूम पॉप-अप छिपा है।",
-  "Theme, the player's own layout, artwork, and what Harbor shows on a card.":
-    "थीम, प्लेयर का अपना लेआउट, चित्र और कार्ड पर Harbor क्या दिखाता है।",
+  "Theme, the player's own layout, artwork, and what Loaf shows on a card.":
+    "थीम, प्लेयर का अपना लेआउट, चित्र और कार्ड पर Loaf क्या दिखाता है।",
   "This account has been suspended. Reach out to support if you think that's wrong.":
     "यह खाता निलंबित कर दिया गया है। अगर आपको लगता है कि यह गलती है, तो सहायता टीम से संपर्क करें।",
   "This backup contained nothing restorable.": "इस बैकअप में बहाल करने योग्य कुछ नहीं था।",
   "This backup has no data in it.": "इस बैकअप में कोई डेटा नहीं है।",
   "This is how your subtitles": "आपके TV पर उपशीर्षक",
   "This is how your subtitles will look.": "आपके सबटाइटल ऐसे दिखेंगे।",
-  "This is not a Harbor backup file.": "यह Harbor की बैकअप फ़ाइल नहीं है।",
+  "This is not a Loaf backup file.": "यह Loaf की बैकअप फ़ाइल नहीं है।",
   "To stream from this computer on another device, copy its local network address and enter it in Remote streaming server on that device.":
     "इस कंप्यूटर से दूसरे डिवाइस पर स्ट्रीम करने के लिए इसका स्थानीय नेटवर्क पता कॉपी करें और उस डिवाइस के रिमोट स्ट्रीमिंग सर्वर में दर्ज करें।",
   "Too many attempts in a row. Wait a minute, then try again.":
@@ -626,8 +626,8 @@ const settingsRefinements: Record<string, string> = {
   "Untranslated text stays in English. Choose a language, then select Apply and reload.":
     "अनूदित न हुआ टेक्स्ट अंग्रेज़ी में रहेगा। भाषा चुनें, फिर लागू करें और रीलोड करें चुनें।",
   "Unwatched episodes": "न देखे गए एपिसोड",
-  "Upload a picture of your own, or pick one from the Harbor catalog.":
-    "अपना चित्र अपलोड करें या Harbor कैटलॉग से चुनें।",
+  "Upload a picture of your own, or pick one from the Loaf catalog.":
+    "अपना चित्र अपलोड करें या Loaf कैटलॉग से चुनें।",
   "Use letters, numbers, and single hyphens only.": "केवल अक्षर, अंक और एकल हाइफ़न इस्तेमाल करें।",
   "Use no saved stream filter": "सहेजा हुआ स्ट्रीम फ़िल्टर इस्तेमाल न करें",
   "Use sharper artwork for large cards. Uses more data and may load more slowly.":
@@ -635,8 +635,8 @@ const settingsRefinements: Record<string, string> = {
   "Use {name}": "{name} इस्तेमाल करें",
   "Used only if we need one more detail to reproduce the bug.":
     "समस्या दोहराने के लिए एक और जानकारी चाहिए हो तभी इस्तेमाल होता है।",
-  "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
-    "Harbor के प्लेयर में गति सुचारु करने के लिए SVP इस्तेमाल करता है। SVP एक बार इंस्टॉल करें; Harbor उसका इंजन इस्तेमाल करता है और ज़रूरत पर SVP Manager खोलता है।",
+  "Uses SVP to smooth motion inside Loaf's player. Install SVP once; Loaf uses its engine and opens SVP Manager when needed.":
+    "Loaf के प्लेयर में गति सुचारु करने के लिए SVP इस्तेमाल करता है। SVP एक बार इंस्टॉल करें; Loaf उसका इंजन इस्तेमाल करता है और ज़रूरत पर SVP Manager खोलता है।",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "समर्थन होने पर ग्राफ़िक्स कार्ड, नहीं तो प्रोसेसर इस्तेमाल करता है। अधिकांश कंप्यूटरों के लिए सुझाया गया।",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -650,9 +650,9 @@ const settingsRefinements: Record<string, string> = {
   "Volume pop-up": "वॉल्यूम पॉप-अप",
   "We tag this account on the issue so you see the fix land.":
     "समस्या पर इस खाते को टैग करेंगे ताकि आपको सुधार होने की जानकारी मिले।",
-  "What language Harbor speaks, and how subtitles behave.": "Harbor की भाषा और उपशीर्षक का व्यवहार।",
-  "What language Harbor speaks, and which audio tracks it reaches for first.":
-    "Harbor की भाषा और वह कौन से ऑडियो ट्रैक पहले चुने।",
+  "What language Loaf speaks, and how subtitles behave.": "Loaf की भाषा और उपशीर्षक का व्यवहार।",
+  "What language Loaf speaks, and which audio tracks it reaches for first.":
+    "Loaf की भाषा और वह कौन से ऑडियो ट्रैक पहले चुने।",
   "Where streams come from, how they are filtered, and the metadata behind them.":
     "स्ट्रीम कहाँ से आएँ, कैसे फ़िल्टर हों और उनसे जुड़ा मेटाडेटा।",
   "Where the laurel tab sits relative to the score chips on the poster.":
@@ -664,7 +664,7 @@ const settingsRefinements: Record<string, string> = {
   "Window behavior": "विंडो का व्यवहार",
   "You can also turn off Rule is active to pause it without deleting it.":
     "नियम हटाए बिना रोकने के लिए आप नियम चालू है भी बंद कर सकते हैं।",
-  "You cannot use Harbor.": "आप Harbor इस्तेमाल नहीं कर सकते।",
+  "You cannot use Loaf.": "आप Loaf इस्तेमाल नहीं कर सकते।",
   "You changed your handle recently. You can change it again after the cooldown.":
     "आपने हाल ही में अपना हैंडल बदला है। प्रतीक्षा अवधि पूरी होने पर इसे फिर बदल सकते हैं।",
   "You have unsaved changes that will be lost when switching player styles. Continue?":
@@ -735,29 +735,29 @@ const settingsRefinements: Record<string, string> = {
   "Start set": "शुरुआत सेट",
   "End set": "अंत सेट",
   "Checking GitHub for a newer build.": "नए बिल्ड के लिए GitHub की जाँच हो रही है।",
-  "Harbor couldn't find this episode's file in this source. Pick another source.":
-    "Harbor को इस स्रोत में इस एपिसोड की फ़ाइल नहीं मिली। कोई दूसरा स्रोत चुनें।",
+  "Loaf couldn't find this episode's file in this source. Pick another source.":
+    "Loaf को इस स्रोत में इस एपिसोड की फ़ाइल नहीं मिली। कोई दूसरा स्रोत चुनें।",
   "Your debrid couldn't serve the selected file from this source. Pick another source.":
     "आपकी डेब्रिड सेवा इस स्रोत से चुनी गई फ़ाइल नहीं दे सकी। कोई दूसरा स्रोत चुनें।",
   "Disk cache": "डिस्क कैश",
   "Buffer streams in a folder on disk instead of memory. Useful on low-memory computers or for big remuxes. Off keeps buffering in memory.":
     "स्ट्रीम को मेमोरी के बजाय डिस्क के एक फ़ोल्डर में बफ़र करें। कम मेमोरी वाले कंप्यूटर या बड़े रीमक्स के लिए उपयोगी। बंद रहने पर बफ़रिंग मेमोरी में ही रहती है।",
   "Cache streams on disk": "स्ट्रीम को डिस्क पर कैश करें",
-  "mpv writes buffered video to the cache folder, up to the size limit. The folder is emptied when Harbor closes and removed when you turn this off. Applies when playback restarts.":
-    "mpv बफ़र किया गया वीडियो आकार सीमा तक कैश फ़ोल्डर में लिखता है। Harbor बंद होने पर फ़ोल्डर खाली हो जाता है और इसे बंद करने पर हटा दिया जाता है। प्लेबैक दोबारा शुरू होने पर लागू होता है।",
+  "mpv writes buffered video to the cache folder, up to the size limit. The folder is emptied when Loaf closes and removed when you turn this off. Applies when playback restarts.":
+    "mpv बफ़र किया गया वीडियो आकार सीमा तक कैश फ़ोल्डर में लिखता है। Loaf बंद होने पर फ़ोल्डर खाली हो जाता है और इसे बंद करने पर हटा दिया जाता है। प्लेबैक दोबारा शुरू होने पर लागू होता है।",
   "Cache size limit": "कैश आकार सीमा",
   "Maximum disk space used for one video's cache, ahead and behind.":
     "एक वीडियो के कैश के लिए अधिकतम डिस्क स्थान, आगे और पीछे दोनों।",
-  "Pick a drive with room to spare. Harbor only writes inside its own subfolder.":
-    "पर्याप्त खाली जगह वाली ड्राइव चुनें। Harbor केवल अपने सबफ़ोल्डर के अंदर लिखता है।",
+  "Pick a drive with room to spare. Loaf only writes inside its own subfolder.":
+    "पर्याप्त खाली जगह वाली ड्राइव चुनें। Loaf केवल अपने सबफ़ोल्डर के अंदर लिखता है।",
   "Disk cache folder": "डिस्क कैश फ़ोल्डर",
   "Local subtitles": "स्थानीय सबटाइटल",
   "Choose a folder to automatically load matching subtitles for movies and episodes.":
     "फ़िल्मों और एपिसोड के लिए मेल खाने वाले सबटाइटल अपने आप लोड करने के लिए एक फ़ोल्डर चुनें।",
   "Subtitle folder": "सबटाइटल फ़ोल्डर",
   "No folder selected": "कोई फ़ोल्डर नहीं चुना गया",
-  "Harbor can't read this folder, so no subtitles load from it. Choose it again or pick another folder.":
-    "Harbor यह फ़ोल्डर नहीं पढ़ सकता, इसलिए इससे कोई सबटाइटल लोड नहीं होगा। इसे फिर से चुनें या कोई दूसरा फ़ोल्डर चुनें।",
+  "Loaf can't read this folder, so no subtitles load from it. Choose it again or pick another folder.":
+    "Loaf यह फ़ोल्डर नहीं पढ़ सकता, इसलिए इससे कोई सबटाइटल लोड नहीं होगा। इसे फिर से चुनें या कोई दूसरा फ़ोल्डर चुनें।",
   "Send anyway": "फिर भी भेजें",
   "Discard message": "संदेश हटाएँ",
   "This message may already have been delivered. Sending it again can post it twice.":
@@ -773,7 +773,7 @@ const settingsRefinements: Record<string, string> = {
   GIFs: "GIF",
   "Video clips": "वीडियो क्लिप",
   "Player captures": "प्लेयर कैप्चर",
-  "Pictures/Harbor": "चित्र/Harbor",
+  "Pictures/Loaf": "चित्र/Loaf",
   "Save the current frame (video only, no subtitles) as a PNG to the Screenshots folder.":
     "मौजूदा फ़्रेम (सिर्फ़ वीडियो, बिना सबटाइटल) को PNG के रूप में स्क्रीनशॉट फ़ोल्डर में सहेजता है।",
   "Start or stop recording a GIF of the video (no subtitles). Saves to the GIFs folder.":

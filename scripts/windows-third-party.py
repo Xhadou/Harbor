@@ -424,15 +424,15 @@ def write_notices(out: Path) -> None:
     collected = json.loads(LICENSES.read_text(encoding="utf-8"))
     gpl = tidy(GPL.read_text(encoding="utf-8"))
     parts = [
-        rule(f"Harbor {v} for Windows: license notices"),
-        "Harbor's own source code is under the MIT License. This download also contains software\n"
+        rule(f"Loaf {v} for Windows: license notices"),
+        "Loaf's own source code is under the MIT License. This download also contains software\n"
         "under the GNU General Public License (GPL), among it mpv, FFmpeg, x264, x265, Rubber Band\n"
         "and yt-dlp, so the app as a whole is distributed under the GPL, version 3 or later.\n"
         "It comes with NO WARRANTY, to the extent the law allows. You may copy, change and share it\n"
         "under that license, whose full text is below.\n\n"
         "SOURCE CODE. The matching source is offered for download, at no charge, beside the app:\n\n"
         f"  {REPO}/releases/tag/{release_tag(v)}\n\n"
-        f"  - Harbor itself: the tag {release_tag(v)} ({REPO}/tree/{release_tag(v)}),\n"
+        f"  - Loaf itself: the tag {release_tag(v)} ({REPO}/tree/{release_tag(v)}),\n"
         "    with the scripts that build it\n"
         "  - mpv, FFmpeg, yt-dlp and what is built into them, the Rust crates and the JavaScript\n"
         f"    packages: {source_root(v)}.tar on that page\n",
@@ -456,7 +456,7 @@ def write_notices(out: Path) -> None:
     parts.append(rule("Files in place of libraries"))
     parts.append(
         f"{', '.join(BINARIES['msys2']['absent'])}\n"
-        "Harbor plays no DVDs. These are files of its own, which answer mpv that there is no disc;\n"
+        "Loaf plays no DVDs. These are files of its own, which answer mpv that there is no disc;\n"
         "their source is scripts/windows-no-dvd.c.\n"
     )
     parts.append(rule("Microsoft Visual C++ runtime"))
@@ -508,9 +508,9 @@ def source_root(version: str) -> str:
 
 def readme(version: str) -> str:
     lines = [
-        f"Source for what is built into Harbor {version} for Windows.",
+        f"Source for what is built into Loaf {version} for Windows.",
         "",
-        "Harbor's own source and build scripts are at",
+        "Loaf's own source and build scripts are at",
         f"{REPO}/tree/{release_tag(version)}.",
         "",
         "native/       the source of mpv, FFmpeg, yt-dlp and every library they use, one file each. A",
@@ -518,14 +518,14 @@ def readme(version: str) -> str:
         "              (PKGBUILD) and the patches",
         "recipes/      the recipe of a package whose source is here at its commit instead",
         "crates/       the Rust crates that librsvg, rav1e, libdovi and Rust's own library use",
-        "rust/         the Rust crates in Harbor itself, as published",
-        "javascript/   the JavaScript packages in Harbor itself, as published",
+        "rust/         the Rust crates in Loaf itself, as published",
+        "javascript/   the JavaScript packages in Loaf itself, as published",
         "windows-sources.json  where each file came from, and which program it is part of",
         "",
         "`makepkg-mingw` in MSYS2 builds a package from its .src.tar.zst; yt-dlp is built with the",
-        "scripts in its own archive. Harbor ships the packages of",
+        "scripts in its own archive. Loaf ships the packages of",
         f"{BINARIES['msys2']['repository']} that windows-binaries.json names, beside",
-        f"Harbor's own scripts, and {BINARIES['yt-dlp']['page']}.",
+        f"Loaf's own scripts, and {BINARIES['yt-dlp']['page']}.",
         "",
     ]
     return "\n".join(lines)

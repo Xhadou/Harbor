@@ -39,7 +39,7 @@ data class Reminder(
         val before = seenKeys ?: return copy(lastNotifiedAt = now, seenKeys = out.map { key(it.first) }.takeLast(kept)) to null
         val seen = before.toSet()
         val next = copy(lastNotifiedAt = now, seenKeys = (before + out.map { key(it.first) }.filter { it !in seen }.distinct()).takeLast(kept))
-        // Older than this it isn't news any more: Harbor was closed that day.
+        // Older than this it isn't news any more: Loaf was closed that day.
         val new = out.filter { (v, at) -> key(v) !in seen && now - at <= fresh && at > createdAt }.map { it.first }
         val last = new.lastOrNull() ?: return next to null
         val lastSeason = out.filter { key(it.first) in seen }.maxOfOrNull { it.first.season } ?: 0

@@ -4,11 +4,11 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,25 +22,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -51,21 +47,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/**
- * The Harbor mark from the Mac's TV intro (bp-intro.tsx), in its SVG space: a 700 x 642.88 box drawn
- * through matrix(0.1333, 0, 0, -0.1333, 0, 642.88). Order is the order the pieces arrive in.
- */
-private val MARK = listOf(
-    // hull
-    "m 615.313,4.40234 c 0,0 -364.817,308.39866 -604.4224,706.25766 -28.3125,47.012 1.4922,107.77 55.8555,115.281 L 5090.13,1520.12 c 57.31,7.92 102.66,-47.69 82.95,-102.09 C 5065.81,1122 4746.77,351.742 4222.68,0 L 615.313,4.40234",
-    // main sail with its flag
-    "M 3975.59,2945.05 2812.18,2222.26 c -36.68,-22.79 -84.13,3.59 -84.13,46.78 v 1391.45 c 0,42.35 45.8,68.85 82.51,47.75 l 1163.41,-668.68 c 36.11,-20.75 37,-72.53 1.62,-94.51 z M 2021.85,4821.57 V 1438.84 l 2818.94,416.96 c 0,0 252.54,2501.82 -2818.94,2965.77",
-    // small sail
-    "m 72.0781,1534.27 c 0,0 1127.5819,922.03 1526.9319,2636.89 0,0 463.95,-1274.4 17.61,-2625.15 L 72.0781,1534.27",
-)
-private const val MARK_W = 700f
-private const val MARK_H = 642.88f
-private const val MARK_K = 0.13333333f
+/** The cat of the app's icon in its parts, in the order they arrive: its head, the baker's cuts, its face (docs/identity/v2/build-icons.mjs). */
+private val MARK = listOf(R.drawable.loaf_head, R.drawable.loaf_cuts, R.drawable.loaf_face)
 
 private val easeOut = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 
@@ -130,7 +113,7 @@ fun Intro(posters: List<String>, skip: Boolean, onArrived: () -> Unit, onDone: (
         }.background(H.bg),
     ) {
         if (withWall) PosterWall(posters, fx.introScroll) { wall.value }
-        Mark(pieces, Modifier.align(Alignment.Center).size(width = 220.dp, height = 202.dp))
+        Mark(pieces, Modifier.align(Alignment.Center).size(230.dp))
     }
 }
 
@@ -149,47 +132,25 @@ private suspend fun awaitSteadyFrames() {
 
 @Composable
 private fun Mark(progress: List<Animatable<Float, *>>, modifier: Modifier) {
-    val paths = remember { MARK.map { PathParser().parsePathString(it).toPath() } }
     val rise = with(LocalDensity.current) { 26.dp.toPx() }
     Box(modifier) {
-        paths.forEachIndexed { i, path ->
-            Canvas(
+        MARK.forEachIndexed { i, part ->
+            Image(
+                painterResource(part), null,
                 Modifier.fillMaxSize().graphicsLayer {
-                    val p = progress[i].value
-                    alpha = p
-                    translationY = rise * (1f - p)
+                    alpha = progress[i].value
+                    // All of it rises with the head: cuts and face come up on it.
+                    translationY = rise * (1f - progress[0].value)
                 },
-            ) {
-                val s = minOf(size.width / MARK_W, size.height / MARK_H)
-                val left = (size.width - MARK_W * s) / 2
-                val top = (size.height - MARK_H * s) / 2
-                withTransform({
-                    translate(left, top + MARK_H * s)
-                    scale(MARK_K * s, -MARK_K * s, pivot = androidx.compose.ui.geometry.Offset.Zero)
-                }) {
-                    drawPath(path, H.text)
-                }
-            }
+            )
         }
     }
 }
 
-/** The app's icon with the same mark, as it heads the sign-in pages. Drawn as shapes: the launcher's own picture is too small for it. */
+/** The app's icon, as it heads the sign-in pages. Drawn as shapes: the launcher's own picture is too small for it. */
 @Composable
-internal fun HarborMark(size: Dp, modifier: Modifier = Modifier) {
-    val paths = remember { MARK.map { PathParser().parsePathString(it).toPath() } }
-    Box(modifier.size(size).drawWithCache {
-        val tile = Brush.linearGradient(listOf(Color(0xFF1D2531), Color(0xFF0E131B)))
-        val round = CornerRadius(this.size.width * 0.224f)
-        val s = this.size.width * 0.47f / MARK_W
-        val at = Offset((this.size.width - MARK_W * s) / 2, (this.size.height + MARK_H * s) / 2)
-        onDrawBehind {
-            drawRoundRect(tile, cornerRadius = round)
-            drawRoundRect(H.text, cornerRadius = round, alpha = 0.09f, style = Stroke(1.dp.toPx()))
-            withTransform({ translate(at.x, at.y); scale(MARK_K * s, -MARK_K * s, pivot = Offset.Zero) }) { paths.forEach { drawPath(it, H.text) } }
-        }
-    })
-}
+internal fun HarborMark(size: Dp, modifier: Modifier = Modifier) =
+    Image(painterResource(R.drawable.loaf_mark), null, modifier.size(size).clip(RoundedCornerShape(size * 0.224f)))
 
 private const val COLUMNS = 7
 private const val PER_COLUMN = 5

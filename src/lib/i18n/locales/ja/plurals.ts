@@ -1,16 +1,16 @@
 const plurals: Record<string, string> = {
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
-    "Harborのウォッチリストから{n}件の作品をTraktに追加しますか？Traktにすでにある作品はスキップされます。",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "Harborのウォッチリストから{n}件をTraktに追加しますか？Traktにすでにあるタイトルはスキップされます。",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "Harborのウォッチリストから{n}件をTraktに追加しますか？Traktにすでにあるタイトルはスキップされます。",
-  "Add {n} titles from your Trakt watchlist to Harbor?":
-    "Traktのウォッチリストから{n}件の作品をHarborに追加しますか？",
-  "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "Traktのウォッチリストから{n}件をHarborに追加しますか？",
-  "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "Traktのウォッチリストから{n}件をHarborに追加しますか？",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.":
+    "Loafのウォッチリストから{n}件の作品をTraktに追加しますか？Traktにすでにある作品はスキップされます。",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#one":
+    "Loafのウォッチリストから{n}件をTraktに追加しますか？Traktにすでにあるタイトルはスキップされます。",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#few":
+    "Loafのウォッチリストから{n}件をTraktに追加しますか？Traktにすでにあるタイトルはスキップされます。",
+  "Add {n} titles from your Trakt watchlist to Loaf?":
+    "Traktのウォッチリストから{n}件の作品をLoafに追加しますか？",
+  "Add {n} titles from your Trakt watchlist to Loaf?#one":
+    "Traktのウォッチリストから{n}件をLoafに追加しますか？",
+  "Add {n} titles from your Trakt watchlist to Loaf?#few":
+    "Traktのウォッチリストから{n}件をLoafに追加しますか？",
   "After {n} episodes": "{n}話後",
   "After {n} episodes#one": "{n}話後",
   "After {n} episodes#few": "{n}話後",

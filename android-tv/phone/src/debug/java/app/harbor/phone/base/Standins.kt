@@ -27,7 +27,7 @@ import okhttp3.OkHttpClient
  * `*=http://10.0.2.2:9107` sends every host there, which finds the one that was meant in `X-Host` (phone/standin/service.py).
  * `-e pins "<syncId>=1234,…"` gives profiles a PIN, as if one had come from another device.
  * `--ef pace 10` makes every movement ten times as long.
- * `-e count true` holds what Harbor counts against Android's own number for it, in the log.
+ * `-e count true` holds what Loaf counts against Android's own number for it, in the log.
  * With any given, whatever isn't named is refused, so nothing real is asked by mistake. Read once, before the model is made.
  */
 object Standins {

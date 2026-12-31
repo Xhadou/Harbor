@@ -22,7 +22,7 @@ sealed class SagaView {
     data class Search(val query: String) : SagaView()
 }
 
-/** A collection of Harbor's own choice (`collectionsCatalog`). */
+/** A collection of Loaf's own choice (`collectionsCatalog`). */
 data class PickedSaga(val id: Int, val name: String, val categories: List<String>)
 
 /**
@@ -38,7 +38,7 @@ class SagaFeed(
     private val sleep: suspend (Long) -> Unit = { delay(it) },
 ) {
     data class Shown(
-        /** Harbor's own choice, first on the page; none in a search. */
+        /** Loaf's own choice, first on the page; none in a search. */
         val picked: List<Saga> = emptyList(),
         val found: List<Saga> = emptyList(),
         val loading: Boolean = false,

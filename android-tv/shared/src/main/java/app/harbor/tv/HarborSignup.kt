@@ -5,7 +5,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /*
- * A Harbor account made on the TV, as the Mac makes one (account/identity.ts `registerIdentity`,
+ * A Loaf account made on the TV, as the Mac makes one (account/identity.ts `registerIdentity`,
  * then profile-sync/vault-keys.ts `settleWithPassword` on the first pull): the account, then a
  * new vault key locked with the password, so the Mac signing in with that password opens it.
  */

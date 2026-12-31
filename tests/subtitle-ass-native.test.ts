@@ -10,7 +10,7 @@ const usePlayerMedia = readFileSync(
 test("mpv draws ASS subtitles from addons like embedded ones, also with Use my style", () => {
   const rule = usePlayerMedia.match(/const subAssNative =([^;]+);/)?.[1] ?? "";
   assert.match(rule, /subEmbed && selectedAssSub/);
-  // Sending addon ASS to Harbor's HTML overlay with "Use my style" moved every sign to the bottom.
+  // Sending addon ASS to Loaf's HTML overlay with "Use my style" moved every sign to the bottom.
   assert.doesNotMatch(rule, /external/);
   assert.doesNotMatch(rule, /subAssOverridden/);
 });

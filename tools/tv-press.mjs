@@ -105,7 +105,7 @@ if (!pwr.on) {
 }
 const app = foreground();
 if (app !== PKG) {
-  say(`${app} is in the foreground, not ${PKG}. Open Harbor and rerun.`);
+  say(`${app} is in the foreground, not ${PKG}. Open Loaf and rerun.`);
   process.exit(1);
 }
 

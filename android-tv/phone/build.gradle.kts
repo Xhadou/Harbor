@@ -119,13 +119,13 @@ androidComponents.onVariants { variant ->
             modulesUnder(root).filter { it.startsWith("com.android.tools:desugar_jdk_libs_nio:") }.toSet()
         })
         version.set(android.defaultConfig.versionName)
-        appName.set("Harbor")
-        appName.set("Harbor")
+        appName.set("Loaf")
+        appName.set("Loaf")
         about.set(
             """
-            |Harbor {v}
+            |Loaf {v}
             |
-            |This app includes NewPipeExtractor and Jellyfin's build of FFmpeg's sound decoders, which are under the GNU General Public License, so Harbor for Android phones is distributed under the GNU GPL, version 3. Harbor's own code is under the MIT License.
+            |This app includes NewPipeExtractor and Jellyfin's build of FFmpeg's sound decoders, which are under the GNU General Public License, so Loaf for Android phones is distributed under the GNU GPL, version 3. Loaf's own code is under the MIT License.
             |
             |FFmpeg (ffmpeg.org) is under the GNU Lesser General Public License, version 2.1 or later. Styled subtitles are drawn by libass, with FriBidi under the GNU LGPL, version 2.1 or later, and others listed with the libraries.
             |
@@ -165,7 +165,7 @@ androidComponents.onVariants { variant ->
                 "GNU GPL 2.0, Classpath Exception|GPL-2.0-classpath-exception.txt",
                 "Apache License 2.0|Apache-2.0.txt",
                 "Mozilla Public License 2.0|MPL-2.0.txt",
-                "Harbor (MIT)|Harbor.txt",
+                "Loaf, built on Harbor (MIT)|Harbor.txt",
                 "jsoup (MIT)|MIT-jsoup.txt",
                 "Checker Framework (MIT)|MIT-checker-framework.txt",
                 "Protocol Buffers (BSD)|BSD-3-protobuf.txt",

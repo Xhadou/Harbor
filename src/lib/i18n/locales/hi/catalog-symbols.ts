@@ -23,8 +23,8 @@ const catalogSymbols: Record<string, string> = {
   "#{rank} in Anime Today": "आज एनीमे में #{rank}",
   "#{rank} in Movies Today": "आज फ़िल्मों में #{rank}",
   "#{rank} in Series Today": "आज सीरीज़ में #{rank}",
-  "'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    " का सेटअप पेज Harbor के बिल्ट-इन ब्राउज़र में खोलें। अपने विकल्प चुनें। जब आप उसके पेज पर Install पर क्लिक करेंगे, तो Harbor लिंक अपने-आप पहचानकर ऐडऑन अपडेट कर देगा।",
+  "'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.":
+    " का सेटअप पेज Loaf के बिल्ट-इन ब्राउज़र में खोलें। अपने विकल्प चुनें। जब आप उसके पेज पर Install पर क्लिक करेंगे, तो Loaf लिंक अपने-आप पहचानकर ऐडऑन अपडेट कर देगा।",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     " का सेटअप पेज खोलें। अपने विकल्प चुनें, फिर उससे मिला इंस्टॉल लिंक कॉपी करके ऐडऑन अपडेट करने के लिए नीचे पेस्ट करें।",
   "(empty body)": "(खाली सामग्री)",
@@ -53,7 +53,7 @@ const catalogSymbols: Record<string, string> = {
   "1 min": "1 मिनट",
   "1 month ago": "1 महीने पहले",
   "1 new episode since you last watched": "पिछली बार देखने के बाद से 1 नया एपिसोड",
-  "1 other Harbor": "1 अन्य Harbor",
+  "1 other Loaf": "1 अन्य Loaf",
   "1 selected": "1 चुना गया",
   "1 source · 0 made it through": "1 स्रोत · 0 पास हुए",
   "1 title needs review — help us identify it.":
@@ -212,8 +212,8 @@ const catalogSymbols: Record<string, string> = {
     "{count} शीर्षकों पर कॉन्टेंट संबंधी चेतावनी दोबारा कभी नहीं दिखेगी।",
   "{count} titles will never show the content advisory again.#one":
     "{count} शीर्षक पर कॉन्टेंट संबंधी चेतावनी दोबारा कभी नहीं दिखेगी।",
-  "{count} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "इस सत्र में {count} ट्रैकर अनुरोध ब्लॉक किए गए। Harbor खुद कोई टेलीमेट्री नहीं भेजता।",
+  "{count} tracker request blocked this session. Loaf itself sends zero telemetry.":
+    "इस सत्र में {count} ट्रैकर अनुरोध ब्लॉक किए गए। Loaf खुद कोई टेलीमेट्री नहीं भेजता।",
   "{count} win": "{count} जीत",
   "{count} wins": "{count} जीत",
   "{count}d ago": "{count} दिन पहले",
@@ -225,8 +225,8 @@ const catalogSymbols: Record<string, string> = {
   "{count}s left": "{count} सेकंड बाकी",
   "{count}w ago": "{count} हफ़्ते पहले",
   "{count}y ago": "{count} साल पहले",
-  "{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "{deviceLabel} इस स्ट्रीम को सीधे डीकोड नहीं कर सकता ({reasons}). Harbor इसे ffmpeg की मदद से ऐसे फ़ॉर्मैट में बदलता है जिसे आपका TV समझ सके.",
+  "{deviceLabel} can't decode this stream natively ({reasons}). Loaf uses ffmpeg to convert it into a format your TV understands.":
+    "{deviceLabel} इस स्ट्रीम को सीधे डीकोड नहीं कर सकता ({reasons}). Loaf इसे ffmpeg की मदद से ऐसे फ़ॉर्मैट में बदलता है जिसे आपका TV समझ सके.",
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
     "{deviceLabel} यह स्ट्रीम नहीं चला सकता ({reasons}) और उपलब्ध {count} विकल्पों में से कोई भी इसकी क्षमताओं से मेल नहीं खाता.",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
@@ -287,7 +287,7 @@ const catalogSymbols: Record<string, string> = {
   "{n} / {max}": "{n} / {max}",
   "{n} / {max} titles": "{n} / {max} शीर्षक",
   "{n} GB": "{n} GB",
-  "{n} Harbor icons": "{n} Harbor आइकन",
+  "{n} Loaf icons": "{n} Loaf आइकन",
   "{n} LIVE": "{n} LIVE",
   "{n} active": "{n} सक्रिय",
   "{n} addon": "{n} ऐडऑन",
@@ -417,7 +417,7 @@ const catalogSymbols: Record<string, string> = {
   "{n} options": "{n} विकल्प",
   "{n} options#few": "{n} विकल्प",
   "{n} options#one": "{n} विकल्प",
-  "{n} other Harbors": "{n} अन्य Harbor",
+  "{n} other Loafs": "{n} अन्य Loaf",
   "{n} pages": "{n} पेज",
   "{n} pages#few": "{n} पेज",
   "{n} pages#one": "{n} पेज",
@@ -550,11 +550,11 @@ const catalogSymbols: Record<string, string> = {
   "{title} blocks embedding from outside its site.":
     "{title} को उसकी साइट के बाहर एम्बेड नहीं किया जा सकता.",
   "{title} image viewer": "{title} इमेज व्यूअर",
-  "{title} on Harbor": "Harbor पर {title}",
+  "{title} on Loaf": "Loaf पर {title}",
   "{title} overview": "{title} का अवलोकन",
   "{title} trailer": "{title} का ट्रेलर",
   "{title} will not come back in the Discovery Queue.": "{title} फिर से डिस्कवरी क्यू में नहीं आएगा।",
-  "{title} won't load inside Harbor.": "{title} Harbor के अंदर लोड नहीं होगा.",
+  "{title} won't load inside Loaf.": "{title} Loaf के अंदर लोड नहीं होगा.",
   "{title} · Episode {episode}": "{title} · एपिसोड {episode}",
   "{total} found across 1 source": "1 स्रोत में कुल {total} मिले",
   "{total} found across {n} sources": "{n} स्रोतों में कुल {total} मिले",
@@ -592,8 +592,8 @@ const catalogSymbols: Record<string, string> = {
   "التنس (WTA)": "टेनिस (WTA)",
   "بطولة PGA": "PGA चैंपियनशिप",
   "دوري MLS": "MLS लीग",
-  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
-    "“कैश्ड” का बस यह मतलब है कि आपके ऐडऑन के अनुसार वह फ़ाइल आपके डीब्रिड पर पहले से सेव है और तुरंत चलने के लिए तैयार है। यह संकेत हमेशा सही नहीं होता: कभी-कभी फ़ाइल वास्तव में अभी वहाँ नहीं होती। ऐसा होने पर स्रोत शुरू नहीं होगा या एक छोटी-सी खराब क्लिप चलेगी। यह Harbor की समस्या नहीं है: कोई दूसरा स्रोत चुनें या कैशिंग पूरी होने के लिए एक मिनट रुककर फिर कोशिश करें।",
+  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Loaf problem: pick another source, or give it a minute to finish caching and try again.":
+    "“कैश्ड” का बस यह मतलब है कि आपके ऐडऑन के अनुसार वह फ़ाइल आपके डीब्रिड पर पहले से सेव है और तुरंत चलने के लिए तैयार है। यह संकेत हमेशा सही नहीं होता: कभी-कभी फ़ाइल वास्तव में अभी वहाँ नहीं होती। ऐसा होने पर स्रोत शुरू नहीं होगा या एक छोटी-सी खराब क्लिप चलेगी। यह Loaf की समस्या नहीं है: कोई दूसरा स्रोत चुनें या कैशिंग पूरी होने के लिए एक मिनट रुककर फिर कोशिश करें।",
   "−15s": "−15 सेकंड",
   "≈{count}m left": "≈{count} मिनट बाकी",
   "≈{count}s left": "≈{count} सेकंड बाकी",

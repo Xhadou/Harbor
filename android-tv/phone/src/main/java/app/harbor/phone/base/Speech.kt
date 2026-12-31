@@ -6,7 +6,7 @@ import app.harbor.core.base.Words
 import app.harbor.core.base.folder
 import java.util.Locale
 
-/** The language Harbor speaks: the profile's, as last known on this phone; before there is one, the phone's own. */
+/** The language Loaf speaks: the profile's, as last known on this phone; before there is one, the phone's own. */
 object Speech {
     private lateinit var prefs: SharedPreferences
 

@@ -13,7 +13,7 @@ import { createHash, createPublicKey, verify } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const PRODUCT = "Harbor for Windows";
+const PRODUCT = "Loaf";
 const MAC_FEED = "releases/latest/download/latest.json";
 
 /** A text of the version block every Windows program carries: name, zero, padding, value. */

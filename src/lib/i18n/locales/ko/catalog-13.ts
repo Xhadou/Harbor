@@ -87,12 +87,12 @@ const catalog13: Record<string, string> = {
   "{title} blocks embedding from outside its site.":
     "{title}에서 외부 사이트의 콘텐츠 삽입을 차단했습니다.",
   "{title} image viewer": "{title} 이미지 뷰어",
-  "{title} on Harbor": "Harbor의 {title}",
+  "{title} on Loaf": "Loaf의 {title}",
   "{title} overview": "{title} 개요",
   "{title} trailer": "{title} 예고편",
   "{title} will not come back in the Discovery Queue.":
     "{title} 작품은 탐색 대기열에 다시 표시되지 않습니다.",
-  "{title} won't load inside Harbor.": "Harbor 내에서 {title}을(를) 불러올 수 없습니다.",
+  "{title} won't load inside Loaf.": "Loaf 내에서 {title}을(를) 불러올 수 없습니다.",
   "{title} · Episode {episode}": "{title} · 에피소드 {episode}",
   "{total} found across 1 source": "1개 소스에서 총 {total}개 발견",
   "{total} found across {n} sources": "{n}개 소스에서 총 {total}개 발견",
@@ -126,8 +126,8 @@ const catalog13: Record<string, string> = {
   "التنس (WTA)": "테니스(WTA)",
   "بطولة PGA": "PGA 챔피언십",
   "دوري MLS": "MLS 리그",
-  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
-    "‘캐시됨’은 애드온에서 해당 파일이 디브리드에 이미 저장되어 즉시 재생할 수 있다고 판단한다는 의미일 뿐입니다. 이 표시는 항상 정확하지 않으며, 실제로는 파일이 아직 없을 수도 있습니다. 이 경우 소스가 시작되지 않거나 짧고 손상된 클립이 재생됩니다. Harbor의 문제가 아닙니다. 다른 소스를 선택하거나 캐시가 완료되도록 잠시 기다린 후 다시 시도하세요.",
+  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Loaf problem: pick another source, or give it a minute to finish caching and try again.":
+    "‘캐시됨’은 애드온에서 해당 파일이 디브리드에 이미 저장되어 즉시 재생할 수 있다고 판단한다는 의미일 뿐입니다. 이 표시는 항상 정확하지 않으며, 실제로는 파일이 아직 없을 수도 있습니다. 이 경우 소스가 시작되지 않거나 짧고 손상된 클립이 재생됩니다. Loaf의 문제가 아닙니다. 다른 소스를 선택하거나 캐시가 완료되도록 잠시 기다린 후 다시 시도하세요.",
   "≈{count}m left": "약 {count}분 남음",
   "≈{count}s left": "약 {count}초 남음",
   "○ Mark watched": "○ 시청함으로 표시",

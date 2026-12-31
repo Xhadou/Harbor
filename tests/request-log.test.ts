@@ -204,7 +204,7 @@ test("the summary lists the slowest, per-host p95 and failures, then everything 
     longTasks: { supported: true, rows: [], totalCount: 0, totalMs: 0 },
     ipc: { count: 0, ms: 0 },
   });
-  assert.match(text, /^Harbor request log/);
+  assert.match(text, /^Loaf request log/);
   assert.match(text, /App: 1\.2\.3/);
   assert.match(text, /OS: macos 26\.1/);
   assert.match(text, /Memory: harbor 120 MB/);

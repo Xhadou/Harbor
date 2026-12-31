@@ -12,7 +12,7 @@
     <!-- launchd says nothing when a program is gone (a Node update, another branch checked out). -->
     <string>if [ -x "$1" ] &amp;&amp; [ -f "$2" ]; then exec "$1" "$2" --scheduled; fi
 echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) FAILED Node or backup.mjs is not where it was"
-"${HARBOR_BACKUP_OSASCRIPT:-/usr/bin/osascript}" -e 'display notification "Node or backup.mjs is not where it was. Run backup-schedule.sh install again." with title "Harbor backup failed"'
+"${HARBOR_BACKUP_OSASCRIPT:-/usr/bin/osascript}" -e 'display notification "Node or backup.mjs is not where it was. Run backup-schedule.sh install again." with title "Loaf backup failed"'
 exit 1</string>
     <string>harbor-backup</string>
     <string>NODE</string>

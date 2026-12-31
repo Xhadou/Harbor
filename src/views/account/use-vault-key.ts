@@ -19,7 +19,7 @@ const CHECK_LIMIT_MS = 8000;
 const POLL_MS = 4000;
 
 /**
- * After a Harbor sign-in on a device that may not have the account's key yet. Without the key
+ * After a Loaf sign-in on a device that may not have the account's key yet. Without the key
  * the sealed Stremio sign-in cannot be opened, and the next thing the user would see is Stremio
  * asking them to sign in on a device that was about to have it. Calls `onDone` at once when there
  * is nothing to ask: the account has no key, or it is here. Looks only while `active`.

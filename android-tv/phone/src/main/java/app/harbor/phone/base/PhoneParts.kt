@@ -150,7 +150,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     val tvs = TvDesk(
         scope, TvSetup(app.vault), ::tvPlace, { app.harbor.signedIn && !app.harbor.ended },
         page = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
-        refuse = { Says.ask(Question(tr("Set up a TV"), if (it == TvPlace.Child) tr("A child's profile can't set up a TV.") else tr("Harbor master cloud account management is restricted to the primary profile."))) },
+        refuse = { Says.ask(Question(tr("Set up a TV"), if (it == TvPlace.Child) tr("A child's profile can't set up a TV.") else tr("Loaf master cloud account management is restricted to the primary profile."))) },
         aside = { way.settings = null }, SystemClock::elapsedRealtime,
     )
 

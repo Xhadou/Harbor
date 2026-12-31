@@ -227,7 +227,7 @@ function readEpisodeResume(
 }
 
 /**
- * Nuvio's watch_progress can lag behind Harbor's resume entry. When the
+ * Nuvio's watch_progress can lag behind Loaf's resume entry. When the
  * generated Next Up card has no progress for its own episode, use that exact
  * episode's resume instead. Episode identity and timestamps decide; progress
  * percentage never selects a different episode.
@@ -401,7 +401,7 @@ export function clearCachedPlaybackItems(): void {
 
 /**
  * Pure builder function that transforms NuvioWatchProgress[] records and
- * NuvioWatchedItem[] history into Harbor LibraryItem[] shape, enriched with library metadata.
+ * NuvioWatchedItem[] history into Loaf LibraryItem[] shape, enriched with library metadata.
  */
 export function buildNuvioPlaybackItems(
   records: NuvioWatchProgress[],

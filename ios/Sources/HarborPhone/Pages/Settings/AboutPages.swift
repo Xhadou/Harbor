@@ -4,7 +4,7 @@ import SwiftUI
 struct AboutHarbor: View {
     var body: some View {
         List {
-            Section { Standing(tr("Version"), AppModel.version) } footer: { Foot(tr("Harbor's own code is under the MIT License. Its player is made of mpv, FFmpeg and other libraries under the GNU LGPL and other free licences. Harbor uses them unchanged, as the MPVKit project builds them. Their licences and source code are under Acknowledgements.")) }
+            Section { Standing(tr("Version"), AppModel.version) } footer: { Foot(tr("Loaf's own code is under the MIT License. Its player is made of mpv, FFmpeg and other libraries under the GNU LGPL and other free licences. Loaf uses them unchanged, as the MPVKit project builds them. Their licences and source code are under Acknowledgements.")) }
             Section {
                 WebRow(title: tr("Terms of Use"), page: HarborPages.terms)
                 WebRow(title: tr("Privacy Policy"), page: HarborPages.privacy)
@@ -13,8 +13,8 @@ struct AboutHarbor: View {
             }
             Section {} header: { Text(tr("Independence")) } footer: {
                 VStack(alignment: .leading, spacing: 10) {
-                    Foot(tr("Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners."))
-                    Foot(tr("Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned."))
+                    Foot(tr("Loaf is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners."))
+                    Foot(tr("Loaf hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned."))
                 }
             }
         }
@@ -22,7 +22,7 @@ struct AboutHarbor: View {
     }
 }
 
-/// Whose data, services and code Harbor uses on a phone.
+/// Whose data, services and code Loaf uses on a phone.
 struct CreditsPage: View {
     var body: some View {
         List {
@@ -44,7 +44,7 @@ struct CreditsPage: View {
 
 /// What the app carries of someone's code: under which licence, its words, and where the source is.
 struct LicencePage: View {
-    static let own = "Harbor"
+    static let own = "Loaf"
     /// All of it in one text, which scripts/third-party.py writes.
     static let all = "Notices"
     let name: String
@@ -67,7 +67,7 @@ struct LicencePage: View {
     }
 
     static func part(_ name: String) -> (page: String, texts: [String]) {
-        if name == own { return (HarborPages.repo, [own]) }
+        if name == own { return (HarborPages.repo, ["Harbor"]) }
         if name == all { return (UpdateNotice.page(AppModel.version), [all]) }
         let c = Credits.shelves(.phone).flatMap(\.all).first { $0.name == name && !$0.licence.isEmpty }
         return (c?.page ?? "", c?.licence ?? [])

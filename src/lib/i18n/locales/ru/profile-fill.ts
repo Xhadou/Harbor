@@ -37,7 +37,7 @@ const profileFill: Record<string, string> = {
   "Save review": "Сохранить отзыв",
   "Review saved": "Отзыв сохранён",
   "Pick a star rating first": "Сначала выберите оценку",
-  "Harbor is having trouble, try again in a moment": "У Harbor неполадки, повторите чуть позже",
+  "Loaf is having trouble, try again in a moment": "У Loaf неполадки, повторите чуть позже",
   Ratings: "Оценки",
   "Move or hide your cards": "Переместить или скрыть карточки",
   "Watch time": "Время просмотра",
@@ -75,10 +75,10 @@ const profileFill: Record<string, string> = {
   Added: "Добавлен",
   "Unlike list": "Убрать лайк со списка",
   "Like list": "Поставить лайк списку",
-  "Harbor list": "Список Harbor",
+  "Loaf list": "Список Loaf",
   "Share list": "Поделиться списком",
   "List link": "Ссылка на список",
-  "{title} on Harbor": "{title} в Harbor",
+  "{title} on Loaf": "{title} в Loaf",
   "No location": "Без местоположения",
   "Could not save. Try again.": "Не удалось сохранить. Повторите.",
   "Pick up to {max} lists to show on your public profile.":
@@ -153,8 +153,8 @@ const profileFill: Record<string, string> = {
   "Change banner": "Изменить баннер",
   "Add banner": "Добавить баннер",
   "Could not load this profile": "Не удалось загрузить профиль",
-  "Something went wrong reaching Harbor. Check your connection and try again.":
-    "Не удалось связаться с Harbor. Проверьте подключение и повторите попытку.",
+  "Something went wrong reaching Loaf. Check your connection and try again.":
+    "Не удалось связаться с Loaf. Проверьте подключение и повторите попытку.",
   "No such captain": "Капитан не найден",
   "We could not find anyone at @{handle}. The handle may have changed or the profile was removed.":
     "Не удалось никого найти по @{handle}. Возможно, никнейм изменился или профиль удалён.",

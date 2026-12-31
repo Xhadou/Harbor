@@ -8,8 +8,8 @@ const windows: Record<string, string> = {
   "Covers everything. The taskbar is hidden.": "Her şeyi kaplar. Görev çubuğu gizlenir.",
   "Nothing on this PC is syncing. Sign in again and it carries on.":
     "Bu bilgisayarda hiçbir şey eşitlenmiyor. Yeniden giriş yapın, eşitleme kaldığı yerden sürsün.",
-  "Harbor now needs an account. Your profiles and settings on this PC move into it.":
-    "Harbor artık bir hesap gerektiriyor. Bu bilgisayardaki profilleriniz ve ayarlarınız hesaba taşınır.",
+  "Loaf now needs an account. Your profiles and settings on this PC move into it.":
+    "Loaf artık bir hesap gerektiriyor. Bu bilgisayardaki profilleriniz ve ayarlarınız hesaba taşınır.",
   "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this PC, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
     "Bu işlem {username} hesabını, herkese açık sayfasını, arkadaşlarını ve onunla eşitlenen her şeyi siler. Geri alınamaz. Profilleri bu bilgisayardan kaldırılır, diğer cihazlarınızda oturum kapatılır. İndirdiğiniz videolar klasörlerinde kalır. Stremio ve diğer hizmetlerinizdeki veriler olduğu gibi kalır.",
   "The terms the Windows app is distributed under, as it includes mpv, FFmpeg and other GPL software.":
@@ -19,7 +19,7 @@ const windows: Record<string, string> = {
   "Hide sidebar": "Kenar çubuğunu gizle",
   "Show or hide the sidebar": "Kenar çubuğunu göster veya gizle",
   "This one can't be changed.": "Bu kısayol değiştirilemez.",
-  "Harbor links": "Harbor bağlantıları",
+  "Loaf links": "Loaf bağlantıları",
   "Open harbor:// links in this app": "harbor:// bağlantılarını bu uygulamada aç",
   "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
     "Davetler ile paylaşılan yapımlar ve listeler bu bağlantıları kullanır. Kapatırsan bunları yeniden daha önce açan uygulama açar.",

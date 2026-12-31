@@ -83,7 +83,7 @@ export function StreamSourceSetup({
         </h1>
         <p className={`${dialog ? "mac-type-body" : "mac-type-lead"} text-ink-muted`}>
           {t(
-            "Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.",
+            "Loaf lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.",
           )}{" "}
           {found
             ? t("These are ready:")

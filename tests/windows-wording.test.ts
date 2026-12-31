@@ -22,11 +22,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/lib/bug-report.ts": ["macOS"],
   "src/views/settings/advanced-panel/about-tab.tsx": ["macOS (Tauri 2 / WebKit)"],
   // Shown on a Mac alone.
-  "src/components/update/edition-card.tsx": ["Harbor has a new Mac app", "Made for the Mac:"],
-  "src/views/settings/edition-section.tsx": [
-    "Harbor for the Mac comes in two",
-    "Made for the Mac:",
-  ],
+  "src/components/update/edition-card.tsx": ["Loaf has a new Mac app", "Made for the Mac:"],
+  "src/views/settings/edition-section.tsx": ["Loaf for the Mac comes in two", "Made for the Mac:"],
   "src/chrome/context-page-navigation.tsx": ["⌘R"],
   "src/lib/hotkeys.ts": ["⌘"],
   "src/views/settings/hotkeys-panel.tsx": ["Ctrl / ⌘ + Scroll"],
@@ -34,7 +31,7 @@ const ALLOWED: Record<string, string[]> = {
   "src/views/settings/shaders-panel/shader-card.tsx": [
     "Not verified on macOS yet. It needs the gpu-next renderer, which is reliable on Windows.",
   ],
-  "src/views/settings/tray-row.tsx": ["Stop playback when you minimize Harbor to the Dock."],
+  "src/views/settings/tray-row.tsx": ["Stop playback when you minimize Loaf to the Dock."],
   // HDR settings, which Windows does not have (`lib/player/hdr.ts`).
   "src/lib/player/shader-catalog.ts": ["High quality HDR to SDR tone and gamut mapping"],
   "src/views/settings/player-panel/engine-section.tsx": ["Sends HDR to the display through macOS"],
@@ -85,7 +82,7 @@ test("no Windows text names something of the Mac, in any language", async () => 
     "Restore",
     "This one can't be changed.",
     "Close to the system tray",
-    "Harbor links",
+    "Loaf links",
     "Open harbor:// links in this app",
     "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.",
   ];

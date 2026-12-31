@@ -55,7 +55,7 @@ pub struct ScoredAlignmentQuality {
     windows: Vec<ScoredWindow>,
     provenance: String,
     request_provenance: Option<String>,
-    // Bounded, non-identifying sample quality diagnostics. These let Harbor
+    // Bounded, non-identifying sample quality diagnostics. These let Loaf
     // tell an unusable speech mask from an actual bad timing candidate.
     speech_fraction: Option<f32>,
     subtitle_fraction: Option<f32>,

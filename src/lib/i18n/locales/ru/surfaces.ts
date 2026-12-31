@@ -23,22 +23,22 @@ const surfaces: Record<string, string> = {
   "Open TheTVDB": "Открыть TheTVDB",
   "Style {selector} and the posters on the right update live. Hit Insert starter for a head start.":
     "Настройте стиль {selector}, и постеры справа будут обновляться в реальном времени. Нажмите «Вставить шаблон», чтобы быстро начать.",
-  "Harbor snippet": "Фрагмент Harbor",
+  "Loaf snippet": "Фрагмент Loaf",
   example: "пример",
   Contents: "Содержание",
   "Set on the root. Override any to swap typography.":
     "Задаются в корневом элементе. Переопределите любой из них, чтобы изменить типографику.",
-  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
-    "Вызывайте их из обработчиков onclick или JS-кода темы. Эти методы стабильны и безопасны: каждый из них управляет реальной функцией Harbor, поэтому ваша оболочка не устареет при добавлении новых пунктов меню в Harbor.",
+  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Loaf feature, so your chrome never goes stale when Loaf adds menu items.":
+    "Вызывайте их из обработчиков onclick или JS-кода темы. Эти методы стабильны и безопасны: каждый из них управляет реальной функцией Loaf, поэтому ваша оболочка не устареет при добавлении новых пунктов меню в Loaf.",
   "Set on <html>. Use them to scope styles to a specific layout/card/button choice.":
     "Задаются в <html>. Используйте их, чтобы ограничить стили выбранным вариантом макета, карточки или кнопки.",
   "The Tailwind classes that already exist on every component. Override one of these in CSS and you change everywhere it's used.":
     "Классы Tailwind, уже имеющиеся в каждом компоненте. Переопределите один из них в CSS, чтобы изменить его везде, где он используется.",
   "Class names and data attributes that won't change between releases. Safe to target from your CSS.":
     "Имена классов и атрибуты данных, которые не меняются между выпусками. Их можно безопасно использовать в селекторах CSS.",
-  "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
-    "Отправляются в window. Отслеживайте их в JS-коде темы, чтобы реагировать на этапы жизненного цикла Harbor.",
-  "Harbor theme": "Тема Harbor",
+  "Dispatched on window. Listen from your theme JS to react to Loaf's lifecycle.":
+    "Отправляются в window. Отслеживайте их в JS-коде темы, чтобы реагировать на этапы жизненного цикла Loaf.",
+  "Loaf theme": "Тема Loaf",
   "Open code editor": "Открыть редактор кода",
   Sidebar: "Боковая панель",
   "Edit the HTML and CSS by hand": "Редактировать HTML и CSS вручную",
@@ -70,12 +70,12 @@ const surfaces: Record<string, string> = {
   "This is the only time you'll see it. If you ever forget your password, this code is the only way back into your account. Store it somewhere safe.":
     "Этот код показывается только сейчас. Если вы забудете пароль, восстановить доступ к учётной записи можно будет только с его помощью. Сохраните его в надёжном месте.",
   "I've saved my recovery code somewhere safe.": "Я сохранил код восстановления в надёжном месте.",
-  "Set a Harbor profile picture first": "Сначала установите фото профиля Harbor",
-  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
-    "GPU-шейдеры, которые при воспроизведении аниме делают линии чётче и сглаживают градиенты. Выберите режим, а Harbor настроит шейдеры.",
-  "Harbor, from a public domain frame": "Harbor, на основе кадра из общественного достояния",
-  "One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.":
-    "При однократной настройке Harbor загрузит пакет шейдеров (около 1 МБ). Искать файлы не придётся.",
+  "Set a Loaf profile picture first": "Сначала установите фото профиля Loaf",
+  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Loaf handles the shaders.":
+    "GPU-шейдеры, которые при воспроизведении аниме делают линии чётче и сглаживают градиенты. Выберите режим, а Loaf настроит шейдеры.",
+  "Loaf, from a public domain frame": "Loaf, на основе кадра из общественного достояния",
+  "One-time setup downloads the shader pack (about 1 MB) into Loaf. No files to hunt down.":
+    "При однократной настройке Loaf загрузит пакет шейдеров (около 1 МБ). Искать файлы не придётся.",
   "Downloading shaders…": "Загрузка шейдеров…",
   Performance: "Производительность",
   "Shaders installed": "Шейдеры установлены",
@@ -146,8 +146,8 @@ const surfaces: Record<string, string> = {
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "Выразите себя. [b]Жирный шрифт[/b], [color=gold]цвет[/color], [youtube]ссылка[/youtube], [img]https://...[/img] и многое другое.",
   "Custom profile": "Настраиваемый профиль",
-  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
-    "Ваши HTML и CSS отображаются в изолированном фрейме и полностью отделены от остальной части Harbor. Оформляйте их как небольшую самостоятельную страницу. Шрифт и фон страницы настраиваются отдельно выше и применяются ко всему профилю.",
+  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Loaf. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
+    "Ваши HTML и CSS отображаются в изолированном фрейме и полностью отделены от остальной части Loaf. Оформляйте их как небольшую самостоятельную страницу. Шрифт и фон страницы настраиваются отдельно выше и применяются ко всему профилю.",
   "HTML and CSS are each capped at 16,384 characters.":
     "Объём HTML и CSS ограничен 16 384 символами для каждого.",
   "Profile font": "Шрифт профиля",
@@ -183,8 +183,8 @@ const surfaces: Record<string, string> = {
   "Page {page}": "Страница {page}",
   "Bookmark page {page}": "Добавить страницу {page} в закладки",
   "{chapter} · page {page}": "{chapter} · страница {page}",
-  "Open a manga on Harbor to control the reader from here.":
-    "Откройте мангу в Harbor, чтобы управлять чтением отсюда.",
+  "Open a manga on Loaf to control the reader from here.":
+    "Откройте мангу в Loaf, чтобы управлять чтением отсюда.",
   "Your computer": "Ваш компьютер",
   "Go to page {page}": "Перейти к странице {page}",
   "Zoom and pan joystick": "Джойстик масштабирования и перемещения",
@@ -202,17 +202,17 @@ const surfaces: Record<string, string> = {
   Site: "Сайт",
   "Pick one library folder. Each subfolder is one eBook. Put its chapters inside as TXT, Markdown, HTML, or EPUB files and optionally add a cover image.":
     "Выберите одну папку библиотеки. Каждая вложенная папка представляет собой отдельную электронную книгу. Поместите в неё главы в виде файлов TXT, Markdown, HTML или EPUB и при желании добавьте изображение обложки.",
-  "eBook extensions use Harbor’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
-    "Расширения для электронных книг используют изолированный воркер Harbor, HTTP-мост и HTML-парсер, то есть ту же песочницу, что и расширения для манги. Добавляйте только доверенные репозитории.",
+  "eBook extensions use Loaf’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
+    "Расширения для электронных книг используют изолированный воркер Loaf, HTTP-мост и HTML-парсер, то есть ту же песочницу, что и расширения для манги. Добавляйте только доверенные репозитории.",
   Intelligence: "Интеллектуальные функции",
-  "Connect books you own, trusted reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "Подключайте свои книги, проверенные источники для чтения и сервисы метаданных. Harbor поддерживает порядок на полке, а все источники остаются под вашим контролем.",
+  "Connect books you own, trusted reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "Подключайте свои книги, проверенные источники для чтения и сервисы метаданных. Loaf поддерживает порядок на полке, а все источники остаются под вашим контролем.",
   Repositories: "Репозитории",
-  "Harbor never hosts your books.": "Harbor никогда не размещает ваши книги у себя.",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "Управляйте всеми источниками, из которых Harbor может читать, будь то локальный диск или интернет.",
-  "Shape the metadata and reading language Harbor uses without changing your original files.":
-    "Настройте метаданные и язык чтения в Harbor, не изменяя исходные файлы.",
+  "Loaf never hosts your books.": "Loaf никогда не размещает ваши книги у себя.",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "Управляйте всеми источниками, из которых Loaf может читать, будь то локальный диск или интернет.",
+  "Shape the metadata and reading language Loaf uses without changing your original files.":
+    "Настройте метаданные и язык чтения в Loaf, не изменяя исходные файлы.",
   Bookmark: "Добавить закладку",
   "Open full details": "Открыть подробные сведения",
   "Progress, speed, remaining time, and cancellation are managed on Downloads.":
@@ -234,8 +234,8 @@ const surfaces: Record<string, string> = {
   "Auto-download": "Автозагрузка",
   "Episodes that air after you add a series grab themselves":
     "Новые серии, вышедшие после добавления сериала, скачиваются автоматически",
-  "Add a series above and Harbor will grab each new episode as it airs, on your terms.":
-    "Добавьте сериал выше, и Harbor будет скачивать каждую новую серию сразу после выхода с учётом ваших настроек.",
+  "Add a series above and Loaf will grab each new episode as it airs, on your terms.":
+    "Добавьте сериал выше, и Loaf будет скачивать каждую новую серию сразу после выхода с учётом ваших настроек.",
   "Checking...": "Проверка...",
   "Check now": "Проверить сейчас",
   "{count} grabbed": "Скачано: {count}",
@@ -263,13 +263,13 @@ const surfaces: Record<string, string> = {
   "Save failed for an unknown reason.": "Не удалось сохранить по неизвестной причине.",
   "My layout": "Мой макет",
   "Not valid JSON. The file may be corrupted.": "Недопустимый JSON. Возможно, файл повреждён.",
-  "File is not a Harbor layout profile.": "Файл не является профилем макета Harbor.",
-  "Unsupported profile version ({version}). Update Harbor or use an older profile.":
-    "Версия профиля ({version}) не поддерживается. Обновите Harbor или используйте более старый профиль.",
+  "File is not a Loaf layout profile.": "Файл не является профилем макета Loaf.",
+  "Unsupported profile version ({version}). Update Loaf or use an older profile.":
+    "Версия профиля ({version}) не поддерживается. Обновите Loaf или используйте более старый профиль.",
   "Profile file has no chrome config.": "В файле профиля нет конфигурации chrome.",
   "New badge unlocked": "Получен новый значок",
   "Congrats! Tap to view your badges.": "Поздравляем! Нажмите, чтобы посмотреть свои значки.",
-  "Harbor Staff": "Команда Harbor",
+  "Loaf Staff": "Команда Loaf",
   "Mute / Unmute": "Выключить / включить звук",
   "Unlock player controls ({binding})": "Разблокировать элементы управления плеером ({binding})",
   "Unlock controls": "Разблокировать управление",

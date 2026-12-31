@@ -44,7 +44,7 @@ const program = (publicKey, feed = FEED) => Buffer.from(`MZ ${feed} text ${publi
 
 /** What GitHub's download unpacks to, and a config that names the key. */
 function run({
-  installer = setup("Harbor for Windows", VERSION),
+  installer = setup("Loaf", VERSION),
   exe = program(key.public),
   configured = key.public,
   signWith = key.path,
@@ -52,10 +52,7 @@ function run({
 }) {
   const folder = mkdtempSync(join(work, "download "));
   mkdirSync(join(folder, "bundle", "nsis"), { recursive: true });
-  writeFileSync(
-    join(folder, "bundle/nsis", `Harbor for Windows_${VERSION}_x64-setup.exe`),
-    installer,
-  );
+  writeFileSync(join(folder, "bundle/nsis", `Loaf_${VERSION}_x64-setup.exe`), installer);
   writeFileSync(join(folder, "harbor-windows.exe"), exe);
   const config = join(folder, "config.json");
   const updater = { pubkey: configured, endpoints: [FEED] };
@@ -129,12 +126,12 @@ test("nothing is signed that could strand the people who install it", () => {
   );
   refused({ signWith: otherKey.path }, /another key than the app accepts/);
   refused({ signWith: join(work, "missing.key") }, /No Windows update key/);
-  refused({ installer: setup("Harbor", VERSION) }, /installer of "Harbor"/);
-  refused({ installer: setup("Harbor for Windows", "0.0.1") }, /this checkout is/);
+  refused({ installer: setup("Harbor for Windows", VERSION) }, /installer of "Harbor for Windows"/);
+  refused({ installer: setup("Loaf", "0.0.1") }, /this checkout is/);
   refused({ installer: Buffer.from("<html>") }, /not a Windows program/);
 });
 
 test("the version is read from the installer itself", () => {
-  assert.equal(installerVersion(setup("Harbor for Windows", "1.2.3")), "1.2.3");
-  assert.throws(() => installerVersion(setup("Harbor for Windows", "")), /a version of/);
+  assert.equal(installerVersion(setup("Loaf", "1.2.3")), "1.2.3");
+  assert.throws(() => installerVersion(setup("Loaf", "")), /a version of/);
 });

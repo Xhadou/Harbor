@@ -266,7 +266,7 @@ export function ServerAddressSection() {
             {PORT_TAKEN_RE.test(lastError) && (
               <span className={`max-w-[66ch] ${ROW_DESC}`}>
                 {t(
-                  "Another program already holds this port, usually a Stremio server that is running on this machine. Harbor tried its spare ports too. Stop that server, or leave it running and point Harbor at it in Remote streaming server below.",
+                  "Another program already holds this port, usually a Stremio server that is running on this machine. Loaf tried its spare ports too. Stop that server, or leave it running and point Loaf at it in Remote streaming server below.",
                 )}
               </span>
             )}
@@ -284,9 +284,7 @@ export function ServerAddressSection() {
       </SettingGroup>
 
       <p className={`max-w-[70ch] ${ROW_DESC}`}>
-        {t(
-          "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.",
-        )}
+        {t("Looking for Loaf in your browser or the phone remote? They moved to the Remotes page.")}
       </p>
     </Section>
   );

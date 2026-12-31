@@ -70,7 +70,7 @@ const coverage: Record<string, string> = {
   "profile.primary": "Główny",
   "profile.signedIn": "Zalogowano do Stremio",
   "profile.fallback": "Profil",
-  "welcome.title": "Witamy w Harbor",
+  "welcome.title": "Witamy w Loaf",
   "welcome.subtitle":
     "Interfejs jest teraz w języku arabskim. W każdej chwili możesz zmienić język w Ustawieniach.",
   "welcome.dismiss": "Rozpocznij",
@@ -106,10 +106,10 @@ const coverage: Record<string, string> = {
   "Reveal comments": "Pokaż komentarze",
   "Comments are hidden": "Komentarze są ukryte",
   "Hosted elsewhere": "Hostowane gdzie indziej",
-  "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
-    "Te plany prowadzi podmiot zewnętrzny. Harbor nie jest z nim powiązany i nic nie otrzymuje za rejestrację. Aktualne ceny i warunki są na ich stronie.",
-  "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
-    "Prowadzi to podmiot zewnętrzny. Harbor nie jest z nim powiązany, nie odsprzedaje usługi i nic nie otrzymuje, jeśli się zapiszesz. Cena i zakres są na ich stronie.",
+  "A third party runs these plans. Loaf is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
+    "Te plany prowadzi podmiot zewnętrzny. Loaf nie jest z nim powiązany i nic nie otrzymuje za rejestrację. Aktualne ceny i warunki są na ich stronie.",
+  "A third party operates this. Loaf is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
+    "Prowadzi to podmiot zewnętrzny. Loaf nie jest z nim powiązany, nie odsprzedaje usługi i nic nie otrzymuje, jeśli się zapiszesz. Cena i zakres są na ich stronie.",
   "Show comments": "Pokaż komentarze",
   "Hide comments": "Ukryj komentarze",
   "You haven't commented yet": "Nie masz jeszcze żadnych komentarzy",
@@ -178,8 +178,8 @@ const coverage: Record<string, string> = {
   "Focus GIF URL": "URL animacji GIF po zaznaczeniu",
   "Addon not installed": "Dodatek nie jest zainstalowany",
   "This section depends on the addon": "Ta sekcja wymaga dodatku",
-  "You must install this addon in your Stremio account first so Harbor can fetch its works.":
-    "Najpierw zainstaluj ten dodatek na swoim koncie Stremio, aby Harbor mógł pobrać jego materiały.",
+  "You must install this addon in your Stremio account first so Loaf can fetch its works.":
+    "Najpierw zainstaluj ten dodatek na swoim koncie Stremio, aby Loaf mógł pobrać jego materiały.",
   "Missing TMDB Key": "Brak klucza TMDB",
   "This section relies on TMDB discovery features.":
     "Ta sekcja korzysta z funkcji odkrywania TMDB.",
@@ -189,13 +189,13 @@ const coverage: Record<string, string> = {
   "Loading...": "Wczytywanie...",
   "Top People": "Najpopularniejsi twórcy",
   "Ranking source": "Źródło rankingu",
-  "How Harbor Rank works": "Jak działa Harbor Rank",
-  "Harbor Rank": "Harbor Rank",
+  "How Loaf Rank works": "Jak działa Loaf Rank",
+  "Loaf Rank": "Loaf Rank",
   Trending: "Na czasie",
   "Top on TMDB": "Najlepsi w TMDB",
   "Top on IMDb": "Najlepsi w IMDb",
   Consensus: "Konsensus",
-  Harbor: "Harbor",
+  Loaf: "Loaf",
   TMDB: "TMDB",
   IMDb: "IMDb",
   "Our all-time ranking of a body of work, fully explained.":
@@ -273,21 +273,21 @@ const coverage: Record<string, string> = {
   "update.downloading": "Pobieranie aktualizacji",
   "update.failed": "Aktualizacja nie powiodła się",
   "update.available": "Dostępna jest aktualizacja",
-  "update.harborVersion": "Harbor {version}",
+  "update.harborVersion": "Loaf {version}",
   "update.fetching": "Pobieranie najnowszej wersji",
   "update.errorServer": "Wystąpił błąd podczas łączenia z serwerem aktualizacji.",
   "update.later": "Później",
   "update.download": "Pobierz",
   "update.installRestart": "Zainstaluj i uruchom ponownie",
-  "update.restartAuto": "Harbor uruchomi się ponownie automatycznie.",
-  "update.keepUsing": "Korzystaj z Harbor podczas pobierania",
+  "update.restartAuto": "Loaf uruchomi się ponownie automatycznie.",
+  "update.keepUsing": "Korzystaj z Loaf podczas pobierania",
   "update.of": "{downloaded} z {total}",
   "mpv.conf": "mpv.conf",
   "14s": "14 s",
   "20s": "20 s",
   "Addons ({n})": "Dodatki ({n})",
-  "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
-    "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.",
+  "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.":
+    "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.",
   "Apply and reload": "Zastosuj i wczytaj ponownie",
   "Choose source": "Wybierz źródło",
   Colored: "Kolorowa",
@@ -309,14 +309,14 @@ const coverage: Record<string, string> = {
   "Loads a backup file and restores exactly what it contains, without touching the rest of your setup. Your Stremio sign-in on this device stays as is.":
     "Wczytuje plik kopii zapasowej i przywraca dokładnie jego zawartość, nie zmieniając pozostałej konfiguracji. Logowanie do Stremio na tym urządzeniu pozostaje bez zmian.",
   "New releases": "Nowości",
-  "Open Harbor on desktop to link Discord.":
-    "Otwórz Harbor na komputerze, aby połączyć go z Discordem.",
+  "Open Loaf on desktop to link Discord.":
+    "Otwórz Loaf na komputerze, aby połączyć go z Discordem.",
   "Pick what to save, then everything you choose lands in one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
     "Wybierz, co zapisać, a wszystkie wybrane dane trafią do jednego pliku: motyw, układ strony głównej, ustawienia, dodatki, profile, lista do obejrzenia, układy odtwarzacza, postęp oglądania i inne. Dane logowania do Stremio są celowo pomijane.",
   "Player screen lock": "Blokada ekranu odtwarzacza",
   "Recover via Discord": "Odzyskaj przez Discord",
-  "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
-    "Zapisano {when} z Harbor {app}. Logowanie do Stremio pozostaje bez zmian.",
+  "Saved {when} from Loaf {app}. Your Stremio sign-in stays as is.":
+    "Zapisano {when} z Loaf {app}. Logowanie do Stremio pozostaje bez zmian.",
   "Show a lock control in the player that blocks mouse, keyboard, remote, and media-key input until you unlock it.":
     "Pokaż w odtwarzaczu przycisk blokady, który uniemożliwia korzystanie z myszy, klawiatury, pilota i klawiszy multimedialnych do czasu odblokowania.",
   "Switch to sharing? This profile will use {name}'s library, watchlist and addons. Its own data is kept but hidden until you switch back.":
@@ -492,19 +492,19 @@ const coverage: Record<string, string> = {
   Turkish: "turecki",
   Vietnamese: "wietnamski",
   "Right to left": "Od prawej do lewej",
-  "Finish updating Harbor": "Dokończ aktualizację Harbor",
+  "Finish updating Loaf": "Dokończ aktualizację Loaf",
   "Download and run the installer to finish updating. If it keeps failing, run it as administrator once.":
     "Pobierz i uruchom instalator, aby dokończyć aktualizację. Jeśli błąd będzie się powtarzał, uruchom go raz jako administrator.",
   "Restart to update": "Uruchom ponownie, aby zaktualizować",
   "Update ready": "Aktualizacja gotowa",
-  "Harbor {version} downloaded but did not install on its own.":
-    "Harbor {version} został pobrany, ale nie zainstalował się automatycznie.",
+  "Loaf {version} downloaded but did not install on its own.":
+    "Loaf {version} został pobrany, ale nie zainstalował się automatycznie.",
   "Big Picture": "Big Picture",
   Dismiss: "Zamknij",
   "Download installer": "Pobierz instalator",
   "Install and reopen": "Zainstaluj i otwórz ponownie",
-  "Harbor is closing. Harbor Shipyard will finish and reopen it.":
-    "Harbor jest zamykany. Harbor Shipyard dokończy instalację i otworzy go ponownie.",
+  "Loaf is closing. Loaf Shipyard will finish and reopen it.":
+    "Loaf jest zamykany. Loaf Shipyard dokończy instalację i otworzy go ponownie.",
   "Beloved by readers and critics": "Uwielbiane przez czytelników i krytyków",
   "Eisner Award Winners": "Laureaci Nagrody Eisnera",
   "Eisner Winner": "Laureat Nagrody Eisnera",
@@ -562,7 +562,7 @@ const coverage: Record<string, string> = {
   File: "Plik",
   Settings: "Ustawienia",
   Reload: "Wczytaj ponownie",
-  "Quit Harbor": "Zakończ Harbor",
+  "Quit Loaf": "Zakończ Loaf",
   View: "Widok",
   Go: "Przejdź",
   Home: "Strona główna",
@@ -737,17 +737,17 @@ const coverage: Record<string, string> = {
   "780px (large)": "780 px (duży)",
   "780px (small)": "780 px (mały)",
   "Also Known As": "Znany także jako",
-  "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
-    "Wróć do Harbor: Manga > Skonfiguruj źródło > Twój serwer i wklej adres swojego serwera (na przykład {localUrl} albo adres IP w sieci LAN, jeśli działa na innym komputerze, np. {lanUrl}).",
+  "Back in Loaf: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
+    "Wróć do Loaf: Manga > Skonfiguruj źródło > Twój serwer i wklej adres swojego serwera (na przykład {localUrl} albo adres IP w sieci LAN, jeśli działa na innym komputerze, np. {lanUrl}).",
   "Controller preview": "Podgląd kontrolera",
   "Couldn't save that font. It may be invalid, or storage is full.":
     "Nie udało się zapisać tej czcionki. Może być nieprawidłowa albo pamięć jest pełna.",
   "Download and run Suwayomi Server:": "Pobierz i uruchom Suwayomi Server:",
   "Expand {title} image": "Powiększ obraz {title}",
-  "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
-    "Harbor ma również eksperymentalne środowisko uruchomieniowe wtyczek. Jeśli chcesz napisać wtyczkę źródła, zobacz {path} w repozytorium Harbor. Instaluj wtyczki tylko z zaufanych repozytoriów.",
-  "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
-    "Harbor nie zawiera mang ani mechanizmów pozyskiwania treści. Jest czytnikiem. To Ty dodajesz źródła, a ich zawartość należy do podmiotów, które nimi zarządzają, nie do Harbor. Źródła można dodać na dwa sposoby.",
+  "Loaf also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Loaf repository. Only install plugins from repositories you trust.":
+    "Loaf ma również eksperymentalne środowisko uruchomieniowe wtyczek. Jeśli chcesz napisać wtyczkę źródła, zobacz {path} w repozytorium Loaf. Instaluj wtyczki tylko z zaufanych repozytoriów.",
+  "Loaf ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Loaf. There are two ways to add sources.":
+    "Loaf nie zawiera mang ani mechanizmów pozyskiwania treści. Jest czytnikiem. To Ty dodajesz źródła, a ich zawartość należy do podmiotów, które nimi zarządzają, nie do Loaf. Źródła można dodać na dwa sposoby.",
   "Import failed": "Import nie powiódł się",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "Manga > Skonfiguruj źródło > Folder lokalny, a następnie wybierz folder z posiadaną mangą (pliki CBZ lub foldery z obrazami).",
@@ -781,8 +781,8 @@ const coverage: Record<string, string> = {
   heard: "usłyszane",
   of: "z",
   orig: "oryg.",
-  "Open the signed-in user's own Harbor profile immediately when its handle is loaded. Returns true when navigation starts and false otherwise.":
-    "Natychmiast otwiera własny profil Harbor zalogowanego użytkownika po wczytaniu jego identyfikatora. Zwraca true po rozpoczęciu nawigacji, a w przeciwnym razie false.",
+  "Open the signed-in user's own Loaf profile immediately when its handle is loaded. Returns true when navigation starts and false otherwise.":
+    "Natychmiast otwiera własny profil Loaf zalogowanego użytkownika po wczytaniu jego identyfikatora. Zwraca true po rozpoczęciu nawigacji, a w przeciwnym razie false.",
   "AI search failed.": "Wyszukiwanie AI nie powiodło się.",
   "Add a debrid provider in Settings first.":
     "Najpierw dodaj dostawcę usługi debrid w Ustawieniach.",
@@ -795,9 +795,9 @@ const coverage: Record<string, string> = {
     "Nie udało się przygotować tego źródła P2P. Może nie mieć osiągalnych peerów. Spróbuj ponownie lub wybierz inne źródło.",
   "Direct torrent streaming is turned off. Turn it on in Settings > P2P & servers to stream torrents without a debrid.":
     "Bezpośrednie strumieniowanie torrentów jest wyłączone. Włącz je w Ustawieniach > P2P i serwery, aby strumieniować torrenty bez usługi debrid.",
-  "Harbor could not open your browser.": "Harbor nie mógł otworzyć przeglądarki.",
-  "Harbor's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.":
-    "Silnik peer-to-peer Harbor jest uruchamiany. Ten komunikat zniknie sam po kilku sekundach, po czym przycisk Odtwórz zacznie działać.",
+  "Loaf could not open your browser.": "Loaf nie mógł otworzyć przeglądarki.",
+  "Loaf's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.":
+    "Silnik peer-to-peer Loaf jest uruchamiany. Ten komunikat zniknie sam po kilku sekundach, po czym przycisk Odtwórz zacznie działać.",
   Minus: "Minus",
   "None of your debrid services could deliver a working file. Pick another stream.":
     "Żadna z Twoich usług debrid nie mogła dostarczyć działającego pliku. Wybierz inny strumień.",
@@ -825,8 +825,8 @@ const coverage: Record<string, string> = {
     "To nieprzetworzony plik NZB. Najpierw musi zostać pobrany przez SABnzbd lub NZBGet, a dopiero potem odtworzony.",
   "This source isn't ready on your debrid yet. Try it again in a moment or pick another.":
     "To źródło nie jest jeszcze gotowe w Twojej usłudze debrid. Spróbuj ponownie za chwilę lub wybierz inne.",
-  "This source only opens in an external browser, not in Harbor's player.":
-    "To źródło otwiera się tylko w zewnętrznej przeglądarce, a nie w odtwarzaczu Harbor.",
+  "This source only opens in an external browser, not in Loaf's player.":
+    "To źródło otwiera się tylko w zewnętrznej przeglądarce, a nie w odtwarzaczu Loaf.",
   "This stream has no playable source.": "Ten strumień nie ma źródła, które można odtworzyć.",
   "This stream isn't cached on your debrid yet. Try a different one from the list.":
     "Tego strumienia nie ma jeszcze w pamięci podręcznej Twojej usługi debrid. Wybierz inny z listy.",
@@ -841,16 +841,16 @@ const coverage: Record<string, string> = {
     "Twój klucz usługi debrid został odrzucony. Sprawdź go w Ustawieniach.",
   "Your debrid served a placeholder/error video instead of the real file. Pick another stream.":
     "Twoja usługa debrid zwróciła zastępczy film lub komunikat błędu zamiast właściwego pliku. Wybierz inny strumień.",
-  "Your debrid service doesn't support queueing torrents from Harbor yet.":
-    "Twoja usługa debrid nie obsługuje jeszcze kolejkowania torrentów z Harbor.",
+  "Your debrid service doesn't support queueing torrents from Loaf yet.":
+    "Twoja usługa debrid nie obsługuje jeszcze kolejkowania torrentów z Loaf.",
   "Your debrid subscription has expired.": "Twoja subskrypcja usługi debrid wygasła.",
   "Your debrid took too long to respond. Hit Play again, or try another stream.":
     "Twoja usługa debrid zbyt długo nie odpowiadała. Ponownie wybierz Odtwórz lub wypróbuj inny strumień.",
   "Your {name} subscription looks expired.": "Wygląda na to, że Twoja subskrypcja {name} wygasła.",
   "{name} is over its traffic or fair-use limit right now.":
     "Usługa {name} osiągnęła obecnie limit transferu lub limit uczciwego użytkowania.",
-  "{name} is rate-limiting Harbor right now.":
-    "Usługa {name} ogranicza obecnie częstotliwość żądań Harbor.",
+  "{name} is rate-limiting Loaf right now.":
+    "Usługa {name} ogranicza obecnie częstotliwość żądań Loaf.",
   "{name} is temporarily unavailable (server error).":
     "Usługa {name} jest tymczasowo niedostępna (błąd serwera).",
   "{name} rejected your API key.": "Usługa {name} odrzuciła Twój klucz API.",
@@ -873,8 +873,8 @@ const coverage: Record<string, string> = {
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
     "Połącz Jellyfin, Emby lub Plex w sekcji Źródła strumieniowe.",
   "Connect and sync": "Połącz i synchronizuj",
-  "Connect books you own, reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "Połącz posiadane książki, źródła czytelnicze i usługi metadanych. Harbor zachowuje spójność półki, a wszystkie źródła pozostają pod Twoją kontrolą.",
+  "Connect books you own, reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "Połącz posiadane książki, źródła czytelnicze i usługi metadanych. Loaf zachowuje spójność półki, a wszystkie źródła pozostają pod Twoją kontrolą.",
   "Connect home server": "Połącz serwer domowy",
   "Connect now": "Połącz teraz",
   "Connect server": "Połącz serwer",
@@ -886,12 +886,12 @@ const coverage: Record<string, string> = {
   "Download selected ({n})": "Pobierz wybrane ({n})",
   "Edit home server": "Edytuj serwer domowy",
   "Every…": "Co…",
-  "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
-    "Harbor nie przechowuje żadnych książek. Otwórz folder na tym urządzeniu, zainstaluj rozszerzenie źródła lub połącz własny serwer. Metadane mogą opisywać książkę, ale dopiero źródło pozwala Harbor ją otworzyć.",
-  "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
-    "Harbor otworzy Plex w przeglądarce. Hasło do Plex nigdy nie jest wpisywane w Harbor.",
-  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider’s default port. Credentials are stored separately.":
-    "Harbor próbuje połączeń HTTP, HTTPS, odwrotnych serwerów proxy i domyślnego portu dostawcy. Dane logowania są przechowywane oddzielnie.",
+  "Loaf does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Loaf open it.":
+    "Loaf nie przechowuje żadnych książek. Otwórz folder na tym urządzeniu, zainstaluj rozszerzenie źródła lub połącz własny serwer. Metadane mogą opisywać książkę, ale dopiero źródło pozwala Loaf ją otworzyć.",
+  "Loaf opens Plex in your browser. Your Plex password is never entered in Loaf.":
+    "Loaf otworzy Plex w przeglądarce. Hasło do Plex nigdy nie jest wpisywane w Loaf.",
+  "Loaf tries HTTP, HTTPS, reverse proxies, and the provider’s default port. Credentials are stored separately.":
+    "Loaf próbuje połączeń HTTP, HTTPS, odwrotnych serwerów proxy i domyślnego portu dostawcy. Dane logowania są przechowywane oddzielnie.",
   "Home server": "Serwer domowy",
   "Home server quality": "Jakość z serwera domowego",
   "Home servers": "Serwery domowe",
@@ -957,11 +957,11 @@ const coverage: Record<string, string> = {
   "Direct/debrid only": "Tylko bezpośrednie/debrid",
   "Match subtitles across languages (experimental)":
     "Dopasuj napisy między językami (eksperymentalne)",
-  "When the audio and subtitle use different languages, Harbor compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
-    "Gdy dźwięk i napisy używają różnych języków, Harbor porównuje napisy dopasowane do wydania w języku ścieżki dźwiękowej. Dopóki wszystkie kontrole bezpieczeństwa nie zostaną zmierzone, proponuje jedynie poprawkę.",
+  "When the audio and subtitle use different languages, Loaf compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
+    "Gdy dźwięk i napisy używają różnych języków, Loaf porównuje napisy dopasowane do wydania w języku ścieżki dźwiękowej. Dopóki wszystkie kontrole bezpieczeństwa nie zostaną zmierzone, proponuje jedynie poprawkę.",
   "New York Times": "New York Times",
-  "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
-    "Wybierz, czy Harbor ma preferować źródła bezpośrednie i debrid, torrenty peer-to-peer, czy wyświetlać oba typy.",
+  "Choose whether Loaf prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
+    "Wybierz, czy Loaf ma preferować źródła bezpośrednie i debrid, torrenty peer-to-peer, czy wyświetlać oba typy.",
   "Largest first": "Największe najpierw",
   "Smallest first": "Najmniejsze najpierw",
   "Default order": "Domyślna kolejność",
@@ -991,14 +991,14 @@ const coverage: Record<string, string> = {
   "Search movies and shows to add": "Wyszukaj filmy i seriale do dodania",
   "Powers everything on this page: the web app and the phone remote.":
     "Obsługuje wszystko na tej stronie: aplikację internetową i pilota na telefonie.",
-  "Harbor on your other devices: the web app and the phone remote.":
-    "Harbor na innych urządzeniach: aplikacja internetowa i pilot w telefonie.",
-  "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
-    "Szukasz Harbor w przeglądarce lub pilota na telefon? Znajdziesz je teraz na stronie Piloty.",
+  "Loaf on your other devices: the web app and the phone remote.":
+    "Loaf na innych urządzeniach: aplikacja internetowa i pilot w telefonie.",
+  "Looking for Loaf in your browser or the phone remote? They moved to the Remotes page.":
+    "Szukasz Loaf w przeglądarce lub pilota na telefon? Znajdziesz je teraz na stronie Piloty.",
   "Download a movie or episode and it will appear here with its progress and offline status.":
     "Pobierz film lub odcinek, a pojawi się tutaj wraz z postępem i stanem offline.",
-  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
-    "Małe skrypty, które znajdują strumienie na stronach, których Harbor nie zna, instalowane z wybranych przez Ciebie repozytoriów.",
+  "Small scripts that find streams on sites Loaf does not know about, installed from repositories you choose.":
+    "Małe skrypty, które znajdują strumienie na stronach, których Loaf nie zna, instalowane z wybranych przez Ciebie repozytoriów.",
   "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
     "Kiedy karta „Następny” pojawia się przed końcem odcinka, gdy moment napisów końcowych jest nieznany. Gdy jest znany, pojawia się wraz z początkiem napisów.",
   "Host options": "Opcje gospodarza",

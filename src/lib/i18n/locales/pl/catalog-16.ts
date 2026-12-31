@@ -4,12 +4,12 @@ const catalog16: Record<string, string> = {
   "more events": "więcej wydarzeń",
   movies: "filmy",
   mpv: "mpv",
-  "mpv is required for recording. Install mpv and restart Harbor.":
-    "Do nagrywania wymagany jest mpv. Zainstaluj mpv i uruchom ponownie Harbor.",
+  "mpv is required for recording. Install mpv and restart Loaf.":
+    "Do nagrywania wymagany jest mpv. Zainstaluj mpv i uruchom ponownie Loaf.",
   "mpv on the desktop app, HTML5 in the browser. The right engine without thinking about it.":
     "mpv w aplikacji komputerowej, HTML5 w przeglądarce. Zawsze właściwy silnik, bez zastanawiania się.",
   "n/a": "nie dot.",
-  "name it Harbor, hit": "nazwij go Harbor i kliknij",
+  "name it Loaf, hit": "nazwij go Loaf i kliknij",
   "natural-harmonia-gropius/hdr-toys": "natural-harmonia-gropius/hdr-toys",
   new: "nowość",
   "next airs in {count}d": "następny odcinek za {count} dni",
@@ -76,8 +76,8 @@ const catalog16: Record<string, string> = {
   stars: "gwiazdki",
   stats: "statystyki",
   "stremio:// link": "Link stremio://",
-  "stremio:// links now open in the Stremio app. Harbor will only install when you trigger it from inside Harbor.":
-    "Łącza stremio:// otwierają się teraz w aplikacji Stremio. Harbor będzie instalować tylko wtedy, gdy uruchomisz instalację z poziomu Harbor.",
+  "stremio:// links now open in the Stremio app. Loaf will only install when you trigger it from inside Loaf.":
+    "Łącza stremio:// otwierają się teraz w aplikacji Stremio. Loaf będzie instalować tylko wtedy, gdy uruchomisz instalację z poziomu Loaf.",
   "stremio://… or https://…/manifest.json": "stremio://… lub https://…/manifest.json",
   "stub files": "pliki szczątkowe",
   "subdomain acts as the access token. There is no login.":
@@ -122,8 +122,8 @@ const catalog16: Record<string, string> = {
   voices: "głosy",
   "wants to connect": "chce nawiązać kontakt",
   watched: "obejrzano",
-  "will be removed from Harbor. Anything you've set to use it will fall back to Inter.":
-    "zostanie usuniętych z Harbor. Wszystkie elementy, dla których je ustawiono, zaczną używać czcionki Inter.",
+  "will be removed from Loaf. Anything you've set to use it will fall back to Inter.":
+    "zostanie usuniętych z Loaf. Wszystkie elementy, dla których je ustawiono, zaczną używać czcionki Inter.",
   "with a WebSocket upgrade: opens a Watch Together room. State is held in a Durable Object, no persistence beyond the active session.":
     "z przejściem na WebSocket: otwiera pokój Wspólnego oglądania. Stan jest przechowywany w Durable Object i nie jest zachowywany po zakończeniu aktywnej sesji.",
   "wrong episode": "niewłaściwy odcinek",
@@ -178,8 +178,8 @@ const catalog16: Record<string, string> = {
   "{count} picks ready": "{count} gotowych propozycji",
   "{count} playable files": "{count} plików do odtworzenia",
   "{count} seasons": "{count} sezonów",
-  "{count} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "W tej sesji zablokowano {count} żądań trackera. Sam Harbor nie wysyła żadnych danych telemetrycznych.",
+  "{count} tracker request blocked this session. Loaf itself sends zero telemetry.":
+    "W tej sesji zablokowano {count} żądań trackera. Sam Loaf nie wysyła żadnych danych telemetrycznych.",
   "{count}d ago": "{count} dni temu",
   "{count}h ago": "{count} godz. temu",
   "{count}h left": "Pozostało {count} godz.",
@@ -189,8 +189,8 @@ const catalog16: Record<string, string> = {
   "{count}s left": "Pozostało {count} s",
   "{count}w ago": "{count} tyg. temu",
   "{count}y ago": "{count} lat temu",
-  "{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "{deviceLabel} nie może natywnie zdekodować tego strumienia ({reasons}). Harbor używa ffmpeg, aby przekonwertować go na format obsługiwany przez telewizor.",
+  "{deviceLabel} can't decode this stream natively ({reasons}). Loaf uses ffmpeg to convert it into a format your TV understands.":
+    "{deviceLabel} nie może natywnie zdekodować tego strumienia ({reasons}). Loaf używa ffmpeg, aby przekonwertować go na format obsługiwany przez telewizor.",
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
     "{deviceLabel} nie może odtworzyć tego strumienia ({reasons}), a żaden z {count} dostępnych wariantów nie odpowiada możliwościom urządzenia.",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
@@ -244,7 +244,7 @@ const catalog16: Record<string, string> = {
   "{n} / {max}": "{n} / {max}",
   "{n} / {max} titles": "{n} / {max} tytułów",
   "{n} GB": "{n} GB",
-  "{n} Harbor icons": "{n} ikon Harbor",
+  "{n} Loaf icons": "{n} ikon Loaf",
   "{n} LIVE": "{n} NA ŻYWO",
   "{n} addon loading": "Ładowanie {n} dodatku",
   "{n} addons loading": "Wczytywanie {n} dodatków",
@@ -292,7 +292,7 @@ const catalog16: Record<string, string> = {
   "{n} of {total} connected": "Połączono {n} z {total}",
   "{n} on": "Włączonych: {n}",
   "{n} on Trakt": "{n} pozycji w Trakt",
-  "{n} other Harbors": "{n} innych Harborów",
+  "{n} other Loafs": "{n} innych Loafów",
   "{n} picks, refreshed daily": "{n} propozycji, odświeżanych codziennie",
   "{n} px": "{n} pikseli",
   "{n} recorded winners": "{n} zarejestrowanych zwycięzców",
@@ -353,11 +353,11 @@ const catalog16: Record<string, string> = {
   "{title} blocks embedding from outside its site.":
     "{title} blokuje osadzanie poza swoją witryną.",
   "{title} image viewer": "Przeglądarka obrazów: {title}",
-  "{title} on Harbor": "{title} w Harbor",
+  "{title} on Loaf": "{title} w Loaf",
   "{title} overview": "Opis: {title}",
   "{title} trailer": "Zwiastun: {title}",
   "{title} will not come back in the Discovery Queue.": "{title} nie wróci do kolejki odkrywania.",
-  "{title} won't load inside Harbor.": "{title} nie wczyta się w Harbor.",
+  "{title} won't load inside Loaf.": "{title} nie wczyta się w Loaf.",
   "{title} · Episode {episode}": "{title} · Odcinek {episode}",
   "{total} found across 1 source": "Znaleziono {total} w 1 źródle",
   "{total} found across {n} sources": "Znaleziono {total} w {n} źródłach",
@@ -384,8 +384,8 @@ const catalog16: Record<string, string> = {
   "التنس (WTA)": "Tenis (WTA)",
   "بطولة PGA": "Mistrzostwa PGA",
   "دوري MLS": "Liga MLS",
-  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
-    "„W pamięci podręcznej” oznacza tylko, że dodatek uważa ten plik za już zapisany w usłudze debrid i gotowy do natychmiastowego odtworzenia. Ta informacja nie zawsze jest prawidłowa: czasami pliku jeszcze tam nie ma. Wtedy źródło się nie uruchomi albo odtworzy krótki, uszkodzony fragment. To nie jest problem z Harbor: wybierz inne źródło lub poczekaj minutę na zakończenie zapisywania w pamięci podręcznej i spróbuj ponownie.",
+  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Loaf problem: pick another source, or give it a minute to finish caching and try again.":
+    "„W pamięci podręcznej” oznacza tylko, że dodatek uważa ten plik za już zapisany w usłudze debrid i gotowy do natychmiastowego odtworzenia. Ta informacja nie zawsze jest prawidłowa: czasami pliku jeszcze tam nie ma. Wtedy źródło się nie uruchomi albo odtworzy krótki, uszkodzony fragment. To nie jest problem z Loaf: wybierz inne źródło lub poczekaj minutę na zakończenie zapisywania w pamięci podręcznej i spróbuj ponownie.",
   "−15s": "−15 s",
   "≈{count}m left": "Pozostało ≈{count} min",
   "≈{count}s left": "Pozostało ≈{count} s",

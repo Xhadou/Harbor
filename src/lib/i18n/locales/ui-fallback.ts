@@ -2,16 +2,16 @@
 const uiFallback: Record<string, string> = {
   "Choose what happens when you press Play on a title. Pick a source gives you full control over quality and source.":
     "Choose what happens when you press Play on a title. Pick a source gives you full control over quality and source.",
-  "Harbor checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
-    "Harbor checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.",
+  "Loaf checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
+    "Loaf checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.",
   "Checking GitHub for a newer build.": "Checking GitHub for a newer build.",
   "Episode information is unavailable": "Episode information is unavailable",
   "This PDF is shown as page images. Text search, translation, and narration are not available.":
     "This PDF is shown as page images. Text search, translation, and narration are not available.",
   "Pick one library folder. Each subfolder is one eBook. Put its files inside as TXT, Markdown, HTML, EPUB, or PDF and optionally add a cover image.":
     "Pick one library folder. Each subfolder is one eBook. Put its files inside as TXT, Markdown, HTML, EPUB, or PDF and optionally add a cover image.",
-  "Use installed addons for movie and series metadata, artwork, and episodes. Missing addon metadata stays unavailable. TMDB Top Match is controlled separately below. Restart Harbor after changing this option.":
-    "Use installed addons for movie and series metadata, artwork, and episodes. Missing addon metadata stays unavailable. TMDB Top Match is controlled separately below. Restart Harbor after changing this option.",
+  "Use installed addons for movie and series metadata, artwork, and episodes. Missing addon metadata stays unavailable. TMDB Top Match is controlled separately below. Restart Loaf after changing this option.":
+    "Use installed addons for movie and series metadata, artwork, and episodes. Missing addon metadata stays unavailable. TMDB Top Match is controlled separately below. Restart Loaf after changing this option.",
   "Metadata addon priority": "Metadata addon priority",
   "Metadata addons start in your addon-list order. The first supplies metadata; later addons only fill missing data or replace failed responses. Reordering enables addon preference.":
     "Metadata addons start in your addon-list order. The first supplies metadata; later addons only fill missing data or replace failed responses. Reordering enables addon preference.",
@@ -26,8 +26,8 @@ const uiFallback: Record<string, string> = {
     "Use your saved TMDB key for Top Match, even in addon-only mode. If unavailable or turned off, use your highest-priority metadata addon's search results.",
   "Use only addon metadata": "Use only addon metadata",
   "Disable built-in metadata": "Disable built-in metadata",
-  "Use installed addons and providers you configured. Disable Harbor's keyless built-in metadata and fallbacks. Restart Harbor after changing this option.":
-    "Use installed addons and providers you configured. Disable Harbor's keyless built-in metadata and fallbacks. Restart Harbor after changing this option.",
+  "Use installed addons and providers you configured. Disable Loaf's keyless built-in metadata and fallbacks. Restart Loaf after changing this option.":
+    "Use installed addons and providers you configured. Disable Loaf's keyless built-in metadata and fallbacks. Restart Loaf after changing this option.",
   "Metadata source priority": "Metadata source priority",
   "Choose which addons and configured providers supply each section. The first source with a value wins.":
     "Choose which addons and configured providers supply each section. The first source with a value wins.",
@@ -55,16 +55,16 @@ const uiFallback: Record<string, string> = {
   Transform: "Transform",
   "Controlled by disabled built-in metadata": "Controlled by disabled built-in metadata",
   "Controlled by addon-only metadata": "Controlled by addon-only metadata",
-  "Use installed addons for movie and series metadata, artwork, and episodes. Disable Harbor's built-in providers and fallbacks. Missing addon metadata stays unavailable. Restart Harbor after changing this option.":
-    "Use installed addons for movie and series metadata, artwork, and episodes. Disable Harbor's built-in providers and fallbacks. Missing addon metadata stays unavailable. Restart Harbor after changing this option.",
+  "Use installed addons for movie and series metadata, artwork, and episodes. Disable Loaf's built-in providers and fallbacks. Missing addon metadata stays unavailable. Restart Loaf after changing this option.":
+    "Use installed addons for movie and series metadata, artwork, and episodes. Disable Loaf's built-in providers and fallbacks. Missing addon metadata stays unavailable. Restart Loaf after changing this option.",
   Original: "Original",
   "Hide watched movies": "Hide watched movies",
   "Checking watched movies...": "Checking watched movies...",
   "No unwatched titles available": "No unwatched titles available",
   "No titles available": "No titles available",
   "Season explorer": "Season explorer",
-  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Harbor's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
-    "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Harbor's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.",
+  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Loaf's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
+    "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Loaf's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.",
   "Previous seasons": "Previous seasons",
   "More seasons": "More seasons",
   "No season synopsis available.": "No season synopsis available.",
@@ -112,7 +112,7 @@ const uiFallback: Record<string, string> = {
   "Could not sync your display name. Check your connection and try again.":
     "Could not sync your display name. Check your connection and try again.",
   "Syncing display name…": "Syncing display name…",
-  "Display name saved to your Harbor account.": "Display name saved to your Harbor account.",
+  "Display name saved to your Loaf account.": "Display name saved to your Loaf account.",
   "Show ignore title button": "Show ignore title button",
   "Display a button on the content advisory card to permanently ignore the title.":
     "Display a button on the content advisory card to permanently ignore the title.",
@@ -136,25 +136,25 @@ const uiFallback: Record<string, string> = {
   "Show the detail page's episode still on the card instead of your saved frame. The saved frame is kept as a fallback when no still exists.":
     "Show the detail page's episode still on the card instead of your saved frame. The saved frame is kept as a fallback when no still exists.",
   "A short note about this list": "A short note about this list",
-  "Couldn't verify your Harbor account access. Check your connection and try again.":
-    "Couldn't verify your Harbor account access. Check your connection and try again.",
+  "Couldn't verify your Loaf account access. Check your connection and try again.":
+    "Couldn't verify your Loaf account access. Check your connection and try again.",
   "Couldn't save the update channel. Free some storage and try again.":
     "Couldn't save the update channel. Free some storage and try again.",
   "Finish the current download or installation before changing channels.":
     "Finish the current download or installation before changing channels.",
-  "These builds may crash or change your settings. Back up Harbor before installing. Downloads and installation still require your approval.":
-    "These builds may crash or change your settings. Back up Harbor before installing. Downloads and installation still require your approval.",
+  "These builds may crash or change your settings. Back up Loaf before installing. Downloads and installation still require your approval.":
+    "These builds may crash or change your settings. Back up Loaf before installing. Downloads and installation still require your approval.",
   "Enable and check": "Enable and check",
   "Everything from {name}": "Everything from {name}",
   "Filter, sort and search the full catalogue": "Filter, sort and search the full catalogue",
   Launch: "Launch",
-  "Start Harbor in the couch-friendly Big Picture layout whenever the app opens.":
-    "Start Harbor in the couch-friendly Big Picture layout whenever the app opens.",
+  "Start Loaf in the couch-friendly Big Picture layout whenever the app opens.":
+    "Start Loaf in the couch-friendly Big Picture layout whenever the app opens.",
   "Animate backdrop art on Big Picture screens.": "Animate backdrop art on Big Picture screens.",
   "Press Esc to stop.": "Press Esc to stop.",
-  "Harbor and the installer": "Harbor and the installer",
-  "The Big Picture opener and the boat that builds itself while Harbor installs.":
-    "The Big Picture opener and the boat that builds itself while Harbor installs.",
+  "Loaf and the installer": "Loaf and the installer",
+  "The Big Picture opener and the boat that builds itself while Loaf installs.":
+    "The Big Picture opener and the boat that builds itself while Loaf installs.",
   "The General": "The General",
   "Anime upscalers": "Anime upscalers",
   "Cinematic drifts through backdrops from what's trending. Cat and boat plays a hand drawn illustration instead.":
@@ -163,17 +163,17 @@ const uiFallback: Record<string, string> = {
   "Desktop notifications": "Desktop notifications",
   "Get a system notification on this device when something you follow drops.":
     "Get a system notification on this device when something you follow drops.",
-  "Notifications are blocked for Harbor. Enable them in your system settings, then turn this back on.":
-    "Notifications are blocked for Harbor. Enable them in your system settings, then turn this back on.",
+  "Notifications are blocked for Loaf. Enable them in your system settings, then turn this back on.":
+    "Notifications are blocked for Loaf. Enable them in your system settings, then turn this back on.",
   "Add a Discord or Telegram destination, or turn on Desktop notifications, first. Rules need somewhere to send their alerts.":
     "Add a Discord or Telegram destination, or turn on Desktop notifications, first. Rules need somewhere to send their alerts.",
   "Show a system notification on this device.": "Show a system notification on this device.",
   "Turn on Desktop notifications on the Destinations tab first.":
     "Turn on Desktop notifications on the Destinations tab first.",
-  "Harbor test message ({service}). If you can read this, it's wired up.":
-    "Harbor test message ({service}). If you can read this, it's wired up.",
-  "Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
-    "Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.",
+  "Loaf test message ({service}). If you can read this, it's wired up.":
+    "Loaf test message ({service}). If you can read this, it's wired up.",
+  "Connect Discord or Telegram, or turn on desktop notifications, and Loaf alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
+    "Connect Discord or Telegram, or turn on desktop notifications, and Loaf alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.",
   "Resolving pages": "Resolving pages",
   "Chapter progress": "Chapter progress",
   "Show cursor": "Show cursor",
@@ -204,10 +204,10 @@ const uiFallback: Record<string, string> = {
   "A list by {owner}.": "A list by {owner}.",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.",
-  "A pack swaps Harbor's built-in badge art, or adds whole new badges of its own.":
-    "A pack swaps Harbor's built-in badge art, or adds whole new badges of its own.",
-  "A regular expression Harbor tests against each stream title. Every stream that matches gets this badge.":
-    "A regular expression Harbor tests against each stream title. Every stream that matches gets this badge.",
+  "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
+    "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.",
+  "A regular expression Loaf tests against each stream title. Every stream that matches gets this badge.":
+    "A regular expression Loaf tests against each stream title. Every stream that matches gets this badge.",
   "A rule watches for one kind of release and pings the channels you pick. Each rule fires on its own.":
     "A rule watches for one kind of release and pings the channels you pick. Each rule fires on its own.",
   "A short hand-picked list, plus a box for pasting any badges.json link you were sent.":
@@ -237,8 +237,8 @@ const uiFallback: Record<string, string> = {
   "Advanced: use an access token": "Advanced: use an access token",
   "Aggregator addons": "Aggregator addons",
   "All listed rules": "All listed rules",
-  "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
-    "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.",
+  "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.":
+    "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.",
   "Always use for {league}": "Always use for {league}",
   "An accent line down the side, with each line revealed as it arrives.":
     "An accent line down the side, with each line revealed as it arrives.",
@@ -249,18 +249,18 @@ const uiFallback: Record<string, string> = {
     "Appears in the release notes. Use whatever name you want credit under.",
   "Apply and reload": "Apply and reload",
   "Attach a stream": "Attach a stream",
-  "Auto uses mpv when Harbor can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
-    "Auto uses mpv when Harbor can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.",
+  "Auto uses mpv when Loaf can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
+    "Auto uses mpv when Loaf can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.",
   Automatic: "Automatic",
   Avatar: "Avatar",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to Harbor's default.":
-    "Badge art packs you installed from the community store. Remove one to put its badges back to Harbor's default.",
+  "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
+    "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.",
   "Badges you have changed": "Badges you have changed",
   Bench: "Bench",
   "Both shows direct, debrid, and peer-to-peer results together. Direct/debrid keeps torrents out of the way unless nothing else is available. P2P puts torrents first.":
     "Both shows direct, debrid, and peer-to-peer results together. Direct/debrid keeps torrents out of the way unless nothing else is available. P2P puts torrents first.",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge.":
-    "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge.",
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
+    "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.",
   "Built on": "Built on",
@@ -274,8 +274,8 @@ const uiFallback: Record<string, string> = {
   "Came on": "Came on",
   "Caps how many score chips a poster shows. Extras drop off the end of the chip. You have {n} turned on.":
     "Caps how many score chips a poster shows. Extras drop off the end of the chip. You have {n} turned on.",
-  "Caps what Harbor asks {name} to send. Original streams the file exactly as it is stored.":
-    "Caps what Harbor asks {name} to send. Original streams the file exactly as it is stored.",
+  "Caps what Loaf asks {name} to send. Original streams the file exactly as it is stored.":
+    "Caps what Loaf asks {name} to send. Original streams the file exactly as it is stored.",
   Carousel: "Carousel",
   "Centered along the top edge, clear of the subtitles.":
     "Centered along the top edge, clear of the subtitles.",
@@ -290,8 +290,8 @@ const uiFallback: Record<string, string> = {
   "Choose source": "Choose source",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
     "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.",
-  "Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
-    "Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.",
+  "Choose which services feed your Continue Watching row. Turn on as many as you like and Loaf merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
+    "Choose which services feed your Continue Watching row. Turn on as many as you like and Loaf merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.",
   "Clear home team": "Clear home team",
   "Clearing these is always safe. Nothing you downloaded on purpose is removed.":
     "Clearing these is always safe. Nothing you downloaded on purpose is removed.",
@@ -303,8 +303,8 @@ const uiFallback: Record<string, string> = {
   "Comments and reviews posted by other Trakt members.":
     "Comments and reviews posted by other Trakt members.",
   Compatibility: "Compatibility",
-  "Connect Discord or Telegram and Harbor posts a message when something you follow is about to drop. Hit Send test to send yourself a sample first.":
-    "Connect Discord or Telegram and Harbor posts a message when something you follow is about to drop. Hit Send test to send yourself a sample first.",
+  "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Send test to send yourself a sample first.":
+    "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Send test to send yourself a sample first.",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.":
     "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.",
   "Connected. {n} catalogs are available.": "Connected. {n} catalogs are available.",
@@ -313,8 +313,8 @@ const uiFallback: Record<string, string> = {
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
     "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.",
   "Copy JSON": "Copy JSON",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor.":
-    "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor.",
+  "Copy your Loaf watchlist over to Trakt, or pull your Trakt watchlist into Loaf.":
+    "Copy your Loaf watchlist over to Trakt, or pull your Trakt watchlist into Loaf.",
   "Could not reach that page.": "Could not reach that page.",
   "Could not reach the extension list. Check your server connection and try again.":
     "Could not reach the extension list. Check your server connection and try again.",
@@ -328,8 +328,8 @@ const uiFallback: Record<string, string> = {
   "Deep shadows keep their steps, so dark scenes stay readable.":
     "Deep shadows keep their steps, so dark scenes stay readable.",
   "Describe the result you were after.": "Describe the result you were after.",
-  "Describe what Harbor did instead, including any message on screen.":
-    "Describe what Harbor did instead, including any message on screen.",
+  "Describe what Loaf did instead, including any message on screen.":
+    "Describe what Loaf did instead, including any message on screen.",
   "Direct media link": "Direct media link",
   "Directed by {names}": "Directed by {names}",
   "Discord confirmed. Pick a username and password to finish.":
@@ -352,8 +352,8 @@ const uiFallback: Record<string, string> = {
   Estimated: "Estimated",
   "Every change on this page shows up here first. The art you pick below rides on rows exactly like this one.":
     "Every change on this page shows up here first. The art you pick below rides on rows exactly like this one.",
-  "Every format badge Harbor can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
-    "Every format badge Harbor can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.",
+  "Every format badge Loaf can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
+    "Every format badge Loaf can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.",
   "Every saved frame goes. Press again to confirm, or wait to cancel.":
     "Every saved frame goes. Press again to confirm, or wait to cancel.",
   "Every source above follows one language order, and it lives on the Languages page.":
@@ -390,10 +390,10 @@ const uiFallback: Record<string, string> = {
     "Frosts the still image on each unwatched episode in the list.",
   "Full mode is active, so diary, friends activity and your ratings all work.":
     "Full mode is active, so diary, friends activity and your ratings all work.",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.":
-    "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.",
-  "Full pack format reference: docs/avatar-packs.md in the Harbor repository.":
-    "Full pack format reference: docs/avatar-packs.md in the Harbor repository.",
+  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
+    "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.",
+  "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
+    "Full pack format reference: docs/avatar-packs.md in the Loaf repository.",
   "Full time": "Full time",
   GB: "GB",
   GD: "GD",
@@ -404,47 +404,47 @@ const uiFallback: Record<string, string> = {
   Graphics: "Graphics",
   "Groups Refresh beside Back at the start of the picker header. Off keeps it at the far end, across from Back.":
     "Groups Refresh beside Back at the start of the picker header. Off keeps it at the far end, across from Back.",
-  "Harbor did not draw its own icons. Two people did, and they are worth hiring.":
-    "Harbor did not draw its own icons. Two people did, and they are worth hiring.",
-  "Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
-    "Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.",
-  "Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
-    "Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.",
-  "Harbor is authorized on this device and syncing with Simkl.":
-    "Harbor is authorized on this device and syncing with Simkl.",
-  "Harbor is free and open source software, released under the MIT License.":
-    "Harbor is free and open source software, released under the MIT License.",
-  "Harbor is signed in to your MyAnimeList account.":
-    "Harbor is signed in to your MyAnimeList account.",
-  "Harbor is using {used} of the {quota} this computer allows.":
-    "Harbor is using {used} of the {quota} this computer allows.",
-  "Harbor library": "Harbor library",
-  "Harbor opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
-    "Harbor opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.",
-  "Harbor opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
-    "Harbor opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.",
-  "Harbor picks the best stream it can find and starts playing straight away.":
-    "Harbor picks the best stream it can find and starts playing straight away.",
-  "Harbor picks the size your connection can keep up with.":
-    "Harbor picks the size your connection can keep up with.",
-  "Harbor puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
-    "Harbor puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.",
-  "Harbor reads your display and lands between the two.":
-    "Harbor reads your display and lands between the two.",
-  "Harbor scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
-    "Harbor scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.",
-  "Harbor scrobbles your playback to Trakt and keeps your watchlist in sync.":
-    "Harbor scrobbles your playback to Trakt and keeps your watchlist in sync.",
-  "Harbor shows the full list of streams every time so you choose one yourself.":
-    "Harbor shows the full list of streams every time so you choose one yourself.",
-  "Harbor shows you a short code to type in at trakt.tv. Scrobbling and watchlist sync begin the moment you approve it.":
-    "Harbor shows you a short code to type in at trakt.tv. Scrobbling and watchlist sync begin the moment you approve it.",
-  "Harbor signs out and stops syncing. Your lists on Simkl are left exactly as they are.":
-    "Harbor signs out and stops syncing. Your lists on Simkl are left exactly as they are.",
-  "Harbor signs out and stops updating your progress. Your list on MyAnimeList is left as it is.":
-    "Harbor signs out and stops updating your progress. Your list on MyAnimeList is left as it is.",
-  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
-    "Harbor tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.",
+  "Loaf did not draw its own icons. Two people did, and they are worth hiring.":
+    "Loaf did not draw its own icons. Two people did, and they are worth hiring.",
+  "Loaf hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
+    "Loaf hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.",
+  "Loaf is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
+    "Loaf is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.",
+  "Loaf is authorized on this device and syncing with Simkl.":
+    "Loaf is authorized on this device and syncing with Simkl.",
+  "Loaf is free and open source software, released under the MIT License.":
+    "Loaf is free and open source software, released under the MIT License.",
+  "Loaf is signed in to your MyAnimeList account.":
+    "Loaf is signed in to your MyAnimeList account.",
+  "Loaf is using {used} of the {quota} this computer allows.":
+    "Loaf is using {used} of the {quota} this computer allows.",
+  "Loaf library": "Loaf library",
+  "Loaf opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
+    "Loaf opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.",
+  "Loaf opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
+    "Loaf opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.",
+  "Loaf picks the best stream it can find and starts playing straight away.":
+    "Loaf picks the best stream it can find and starts playing straight away.",
+  "Loaf picks the size your connection can keep up with.":
+    "Loaf picks the size your connection can keep up with.",
+  "Loaf puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
+    "Loaf puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.",
+  "Loaf reads your display and lands between the two.":
+    "Loaf reads your display and lands between the two.",
+  "Loaf scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
+    "Loaf scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.",
+  "Loaf scrobbles your playback to Trakt and keeps your watchlist in sync.":
+    "Loaf scrobbles your playback to Trakt and keeps your watchlist in sync.",
+  "Loaf shows the full list of streams every time so you choose one yourself.":
+    "Loaf shows the full list of streams every time so you choose one yourself.",
+  "Loaf shows you a short code to type in at trakt.tv. Scrobbling and watchlist sync begin the moment you approve it.":
+    "Loaf shows you a short code to type in at trakt.tv. Scrobbling and watchlist sync begin the moment you approve it.",
+  "Loaf signs out and stops syncing. Your lists on Simkl are left exactly as they are.":
+    "Loaf signs out and stops syncing. Your lists on Simkl are left exactly as they are.",
+  "Loaf signs out and stops updating your progress. Your list on MyAnimeList is left as it is.":
+    "Loaf signs out and stops updating your progress. Your list on MyAnimeList is left as it is.",
+  "Loaf tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
+    "Loaf tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.",
   "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
     "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.",
   "Head to head": "Head to head",
@@ -455,17 +455,17 @@ const uiFallback: Record<string, string> = {
     "Hides the episode name, which often gives the twist away on its own.",
   "Hides the synopsis text under each unwatched episode.":
     "Hides the synopsis text under each unwatched episode.",
-  "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly. This one cannot be changed.":
-    "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly. This one cannot be changed.",
+  "Hold Ctrl or Cmd and scroll to resize Loaf's interface smoothly. This one cannot be changed.":
+    "Hold Ctrl or Cmd and scroll to resize Loaf's interface smoothly. This one cannot be changed.",
   "Home team": "Home team",
-  "How Harbor draws its own interface. Leave this on Automatic unless the app itself stutters, flickers or tears while scrolling, which some G-SYNC and high refresh rate setups do. Switching backends usually settles it. This does not affect video playback.":
-    "How Harbor draws its own interface. Leave this on Automatic unless the app itself stutters, flickers or tears while scrolling, which some G-SYNC and high refresh rate setups do. Switching backends usually settles it. This does not affect video playback.",
+  "How Loaf draws its own interface. Leave this on Automatic unless the app itself stutters, flickers or tears while scrolling, which some G-SYNC and high refresh rate setups do. Switching backends usually settles it. This does not affect video playback.":
+    "How Loaf draws its own interface. Leave this on Automatic unless the app itself stutters, flickers or tears while scrolling, which some G-SYNC and high refresh rate setups do. Switching backends usually settles it. This does not affect video playback.",
   "How big the handle sits on the timeline while you scrub.":
     "How big the handle sits on the timeline while you scrub.",
   "How dark the gradient behind the featured title on Home is. 100% is the classic look.":
     "How dark the gradient behind the featured title on Home is. 100% is the classic look.",
-  "How far ahead of the start time Harbor pings you. It scans your playlist EPG every 30 minutes.":
-    "How far ahead of the start time Harbor pings you. It scans your playlist EPG every 30 minutes.",
+  "How far ahead of the start time Loaf pings you. It scans your playlist EPG every 30 minutes.":
+    "How far ahead of the start time Loaf pings you. It scans your playlist EPG every 30 minutes.",
   "How heavy the stroke around each letter is.": "How heavy the stroke around each letter is.",
   "How large every poster card is drawn across Home and search.":
     "How large every poster card is drawn across Home and search.",
@@ -473,10 +473,10 @@ const uiFallback: Record<string, string> = {
     "How large subtitles are drawn on the video, at any window size.",
   "How long a poster takes to grow and settle as the pointer passes it.":
     "How long a poster takes to grow and settle as the pointer passes it.",
-  "How many episodes auto-play back to back before Harbor pauses to ask.":
-    "How many episodes auto-play back to back before Harbor pauses to ask.",
-  "How often Harbor re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
-    "How often Harbor re-reads the library index from {name}. Manual only refreshes when you press Sync now.",
+  "How many episodes auto-play back to back before Loaf pauses to ask.":
+    "How many episodes auto-play back to back before Loaf pauses to ask.",
+  "How often Loaf re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
+    "How often Loaf re-reads the library index from {name}. Manual only refreshes when you press Sync now.",
   "How rounded the corners of every poster card are.":
     "How rounded the corners of every poster card are.",
   "How solid the panel behind the text looks over the video.":
@@ -518,8 +518,8 @@ const uiFallback: Record<string, string> = {
   "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
     "Letterboxd asked for a second step. Enter the six digit code, then connect again.",
   "Licence texts": "Licence texts",
-  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.":
-    "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.",
+  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
+    "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.",
   "Source code for this version": "Source code for this version",
   "Lift subtitles clear of a letterbox bar or a burned-in logo.":
     "Lift subtitles clear of a letterbox bar or a burned-in logo.",
@@ -582,11 +582,11 @@ const uiFallback: Record<string, string> = {
   "Off the row": "Off the row",
   "On the pad, hold {button} to stop.": "On the pad, hold {button} to stop.",
   "On the pitch": "On the pitch",
-  "One account covers football and hockey. The free plan allows 100 requests a day and Harbor paces itself to stay inside it.":
-    "One account covers football and hockey. The free plan allows 100 requests a day and Harbor paces itself to stay inside it.",
+  "One account covers football and hockey. The free plan allows 100 requests a day and Loaf paces itself to stay inside it.":
+    "One account covers football and hockey. The free plan allows 100 requests a day and Loaf paces itself to stay inside it.",
   "Only the card gets wider. The text stays the same size, so bigger cards mean bigger artwork and fewer of them on screen.":
     "Only the card gets wider. The text stays the same size, so bigger cards mean bigger artwork and fewer of them on screen.",
-  "Open Harbor on desktop to link Discord.": "Open Harbor on desktop to link Discord.",
+  "Open Loaf on desktop to link Discord.": "Open Loaf on desktop to link Discord.",
   "Open anilist.co": "Open anilist.co",
   "Open myanimelist.net": "Open myanimelist.net",
   "Open simkl.com": "Open simkl.com",
@@ -596,8 +596,8 @@ const uiFallback: Record<string, string> = {
     "Opens Stremio's donation page in your browser.",
   "Opens anilist.co in your browser, where you can read what AniList does and make a free account.":
     "Opens anilist.co in your browser, where you can read what AniList does and make a free account.",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Harbor's behalf.":
-    "Opens stremboxd.com, the community bridge that reads Letterboxd on Harbor's behalf.",
+  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
+    "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.",
   "Opens trakt.tv in your browser, where you can read what Trakt does and make a free account.":
@@ -611,8 +611,8 @@ const uiFallback: Record<string, string> = {
   "Page metadata": "Page metadata",
   "Page source": "Page source",
   Pages: "Pages",
-  "Paste a link to a png, webp, or svg. Harbor will use it for this badge everywhere streams show format chips.":
-    "Paste a link to a png, webp, or svg. Harbor will use it for this badge everywhere streams show format chips.",
+  "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
+    "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.",
   "Paste a stream": "Paste a stream",
   "Paste from clipboard": "Paste from clipboard",
   "Paste the address of any public Letterboxd list to add it as its own row.":
@@ -624,8 +624,8 @@ const uiFallback: Record<string, string> = {
     "Pick a badges.json that is already saved on this computer.",
   "Pick as many as you like. With none picked, every genre counts.":
     "Pick as many as you like. With none picked, every genre counts.",
-  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Harbor stops offering you files you cannot actually play.":
-    "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Harbor stops offering you files you cannot actually play.",
+  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Loaf stops offering you files you cannot actually play.":
+    "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Loaf stops offering you files you cannot actually play.",
   "Pick the clubs you follow and their next fixture and last result stay pinned here.":
     "Pick the clubs you follow and their next fixture and last result stay pinned here.",
   "Pick the countries of origin you follow. With none picked, every country counts.":
@@ -636,8 +636,8 @@ const uiFallback: Record<string, string> = {
     "Pick what to save, then everything you choose lands in one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.",
   "Pick which corner of the poster the bookmark sits in.":
     "Pick which corner of the poster the bookmark sits in.",
-  "Pick which languages Harbor looks for first, and which ones it falls back to.":
-    "Pick which languages Harbor looks for first, and which ones it falls back to.",
+  "Pick which languages Loaf looks for first, and which ones it falls back to.":
+    "Pick which languages Loaf looks for first, and which ones it falls back to.",
   "Pick who this rule watches. With nobody picked, everyone you track counts.":
     "Pick who this rule watches. With nobody picked, everyone you track counts.",
   Picked: "Picked",
@@ -648,8 +648,8 @@ const uiFallback: Record<string, string> = {
     "Play starts the best-ranked stream straight away.",
   "Player config": "Player config",
   "Player screen lock": "Player screen lock",
-  "Point Harbor at a hosted pack link, upload your own images, or import a .zip. Harbor stores the link, so the artwork stays with whoever made it.":
-    "Point Harbor at a hosted pack link, upload your own images, or import a .zip. Harbor stores the link, so the artwork stays with whoever made it.",
+  "Point Loaf at a hosted pack link, upload your own images, or import a .zip. Loaf stores the link, so the artwork stays with whoever made it.":
+    "Point Loaf at a hosted pack link, upload your own images, or import a .zip. Loaf stores the link, so the artwork stays with whoever made it.",
   "Post the alert to the Discord channel set up on the Destinations tab.":
     "Post the alert to the Discord channel set up on the Destinations tab.",
   "Prefer these sources": "Prefer these sources",
@@ -659,8 +659,8 @@ const uiFallback: Record<string, string> = {
     "Probes the server's settings endpoint from this device and reports what came back.",
   "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
     "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.",
-  "Pull every title on your Trakt watchlist into Harbor. Anything already saved is left alone.":
-    "Pull every title on your Trakt watchlist into Harbor. Anything already saved is left alone.",
+  "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
+    "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
     "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.",
   "Pulls what you have part-watched on Trakt into the row, marked with the Trakt logo. Requires a connected Trakt account.":
@@ -685,8 +685,8 @@ const uiFallback: Record<string, string> = {
   "Remove from your teams": "Remove from your teams",
   "Remove this stream": "Remove this stream",
   Renderer: "Renderer",
-  "Renders mpv inline so playback lives in Harbor itself. Turn off to open it in a separate window instead.":
-    "Renders mpv inline so playback lives in Harbor itself. Turn off to open it in a separate window instead.",
+  "Renders mpv inline so playback lives in Loaf itself. Turn off to open it in a separate window instead.":
+    "Renders mpv inline so playback lives in Loaf itself. Turn off to open it in a separate window instead.",
   "Renders subtitles in a heavier weight. Turn off to use your font's normal weight.":
     "Renders subtitles in a heavier weight. Turn off to use your font's normal weight.",
   Required: "Required",
@@ -699,13 +699,13 @@ const uiFallback: Record<string, string> = {
   Role: "Role",
   "Rule is active": "Rule is active",
   "Rule name": "Rule name",
-  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link imports here too.":
-    "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link imports here too.",
+  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Loaf's built-in badges. Anything shared as a badges.json link imports here too.":
+    "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Loaf's built-in badges. Anything shared as a badges.json link imports here too.",
   "Run your own relay": "Run your own relay",
   "Running version {version} of the Watch Together protocol.":
     "Running version {version} of the Watch Together protocol.",
-  "Running version {version}. Harbor's public relay updates itself, so there is nothing for you to do.":
-    "Running version {version}. Harbor's public relay updates itself, so there is nothing for you to do.",
+  "Running version {version}. Loaf's public relay updates itself, so there is nothing for you to do.":
+    "Running version {version}. Loaf's public relay updates itself, so there is nothing for you to do.",
   "Running version {version}. Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "Running version {version}. Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.",
   "Runs a short download test against Cloudflare and shows the result here, so you can pick a cap that matches your real line.":
@@ -718,24 +718,24 @@ const uiFallback: Record<string, string> = {
   "Saturation and brightness": "Saturation and brightness",
   "Save as SVG": "Save as SVG",
   "Save the rule": "Save the rule",
-  "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
-    "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.",
+  "Saved {when} from Loaf {app}. Your Stremio sign-in stays as is.":
+    "Saved {when} from Loaf {app}. Your Stremio sign-in stays as is.",
   "Saved.": "Saved.",
   "Search channels": "Search channels",
   "Search rules": "Search rules",
   "Search teams": "Search teams",
   "Search your channels": "Search your channels",
-  "Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own.":
-    "Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own.",
+  "Searching works without a key. Adding one lets Loaf line subtitles up with the audio on its own.":
+    "Searching works without a key. Adding one lets Loaf line subtitles up with the audio on its own.",
   "See which fixes are already in review before you start on one.":
     "See which fixes are already in review before you start on one.",
   "Seek dot": "Seek dot",
-  "Send every title in your Harbor watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
-    "Send every title in your Harbor watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.",
+  "Send every title in your Loaf watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
+    "Send every title in your Loaf watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "Send the alert through the Telegram bot set up on the Destinations tab.",
-  "Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it.":
-    "Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it.",
+  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
+    "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.",
   "Set as home team": "Set as home team",
   "Shader files": "Shader files",
   "Shadow strength": "Shadow strength",
@@ -760,12 +760,12 @@ const uiFallback: Record<string, string> = {
     "Shows everything the addon sends in the Stremio picker layout instead of trimming it to a few lines. That matters for AIOStreams and other custom formats. Off gives shorter, tidier rows.",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.",
-  "Sign in at anilist.co and authorize Harbor. Your anime lists show up on the Anime page as soon as you are back.":
-    "Sign in at anilist.co and authorize Harbor. Your anime lists show up on the Anime page as soon as you are back.",
-  "Sign in once with MyAnimeList. Harbor then updates your episode count as you watch, and never lowers a count you already have.":
-    "Sign in once with MyAnimeList. Harbor then updates your episode count as you watch, and never lowers a count you already have.",
-  "Sign in once with a short device code. Harbor then marks what you finish as watched and keeps your plan-to-watch list in step.":
-    "Sign in once with a short device code. Harbor then marks what you finish as watched and keeps your plan-to-watch list in step.",
+  "Sign in at anilist.co and authorize Loaf. Your anime lists show up on the Anime page as soon as you are back.":
+    "Sign in at anilist.co and authorize Loaf. Your anime lists show up on the Anime page as soon as you are back.",
+  "Sign in once with MyAnimeList. Loaf then updates your episode count as you watch, and never lowers a count you already have.":
+    "Sign in once with MyAnimeList. Loaf then updates your episode count as you watch, and never lowers a count you already have.",
+  "Sign in once with a short device code. Loaf then marks what you finish as watched and keeps your plan-to-watch list in step.":
+    "Sign in once with a short device code. Loaf then marks what you finish as watched and keeps your plan-to-watch list in step.",
   "Sign in with Full mode to use this catalog.": "Sign in with Full mode to use this catalog.",
   "Sign out of Stremio": "Sign out of Stremio",
   "Signed in": "Signed in",
@@ -840,16 +840,16 @@ const uiFallback: Record<string, string> = {
     "The darkest steps flatten together, which is how an LCD really behaves.",
   "The fill color of the subtitle letters themselves.":
     "The fill color of the subtitle letters themselves.",
-  "The filled part of the timeline. Default follows your Harbor accent.":
-    "The filled part of the timeline. Default follows your Harbor accent.",
-  "The full text of every licence covering software distributed with Harbor. Select any entry to save a copy.":
-    "The full text of every licence covering software distributed with Harbor. Select any entry to save a copy.",
+  "The filled part of the timeline. Default follows your Loaf accent.":
+    "The filled part of the timeline. Default follows your Loaf accent.",
+  "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
+    "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.",
   "The handle in your profile address, letterboxd.com/your-name.":
     "The handle in your profile address, letterboxd.com/your-name.",
-  "The principal open source components Harbor is built from.":
-    "The principal open source components Harbor is built from.",
-  "The release Harbor watches for. Everything else on this page narrows it down.":
-    "The release Harbor watches for. Everything else on this page narrows it down.",
+  "The principal open source components Loaf is built from.":
+    "The principal open source components Loaf is built from.",
+  "The release Loaf watches for. Everything else on this page narrows it down.":
+    "The release Loaf watches for. Everything else on this page narrows it down.",
   "The shadow is what keeps the title and buttons readable. Drop it too far and the text starts fighting the artwork.":
     "The shadow is what keeps the title and buttons readable. Drop it too far and the text starts fighting the artwork.",
   "The sidebar set. Click any one to save the SVG.":
@@ -857,8 +857,8 @@ const uiFallback: Record<string, string> = {
   "The small on-screen readout that appears while you nudge subtitle timing with Z and X during playback. Automatic syncing lives in the Sync tab.":
     "The small on-screen readout that appears while you nudge subtitle timing with Z and X during playback. Automatic syncing lives in the Sync tab.",
   "The stroke or halo drawn behind the letters.": "The stroke or halo drawn behind the letters.",
-  "The text Harbor prints on the badge, for example REMUX.":
-    "The text Harbor prints on the badge, for example REMUX.",
+  "The text Loaf prints on the badge, for example REMUX.":
+    "The text Loaf prints on the badge, for example REMUX.",
   "This font is not available to styled (ASS) subtitles. Re-import it as a TTF or OTF file.":
     "This font is not available to styled (ASS) subtitles. Re-import it as a TTF or OTF file.",
   "The typeface subtitles are drawn in. Add your own TTF, OTF or WOFF file if none of these suit.":
@@ -867,16 +867,16 @@ const uiFallback: Record<string, string> = {
     "The volume bar stops at 100 percent. No boost is available.",
   "Theme and appearance": "Theme and appearance",
   "Then notify": "Then notify",
-  "These are Harbor's own, drawn for Harbor. Take them for a theme, a fork, a mockup, a personal project. Keep the credit on the artists and do not sell the set on its own.":
-    "These are Harbor's own, drawn for Harbor. Take them for a theme, a fork, a mockup, a personal project. Keep the credit on the artists and do not sell the set on its own.",
-  "These organisations provide their services to Harbor at no cost.":
-    "These organisations provide their services to Harbor at no cost.",
+  "These are Loaf's own, drawn for Loaf. Take them for a theme, a fork, a mockup, a personal project. Keep the credit on the artists and do not sell the set on its own.":
+    "These are Loaf's own, drawn for Loaf. Take them for a theme, a fork, a mockup, a personal project. Keep the credit on the artists and do not sell the set on its own.",
+  "These organisations provide their services to Loaf at no cost.":
+    "These organisations provide their services to Loaf at no cost.",
   "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
     "These rows are switched on but hidden from your home page. Choose Show to bring one back.",
   "This badge is hidden everywhere streams show format chips.":
     "This badge is hidden everywhere streams show format chips.",
-  "This badge uses art you picked instead of Harbor's default.":
-    "This badge uses art you picked instead of Harbor's default.",
+  "This badge uses art you picked instead of Loaf's default.":
+    "This badge uses art you picked instead of Loaf's default.",
   "This cannot be undone. You would need to deploy a new relay.":
     "This cannot be undone. You would need to deploy a new relay.",
   "This deletes those entries from your library. Playing them again re-adds them.":
@@ -898,12 +898,12 @@ const uiFallback: Record<string, string> = {
     "Turn this off and the report ships with no name attached.",
   "Turn this off to keep the rule but stop it sending anything for now.":
     "Turn this off to keep the rule but stop it sending anything for now.",
-  "Turn this on and Harbor watches just the Live TV channels you starred. Off means every channel in your playlists.":
-    "Turn this on and Harbor watches just the Live TV channels you starred. Off means every channel in your playlists.",
+  "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
+    "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.",
   "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
     "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.",
-  "Type any release name here to see what Harbor would badge it with.":
-    "Type any release name here to see what Harbor would badge it with.",
+  "Type any release name here to see what Loaf would badge it with.":
+    "Type any release name here to see what Loaf would badge it with.",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
     "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.",
   "Unavailable while Continue Watching is kept private to each profile, because Trakt progress is shared across every profile on this account.":
@@ -913,8 +913,8 @@ const uiFallback: Record<string, string> = {
   "Unpin this competition": "Unpin this competition",
   "Up to 3840 × 2160 when the source has it. Takes a beat longer to start.":
     "Up to 3840 × 2160 when the source has it. Takes a beat longer to start.",
-  "Upload a picture of your own, or pick one from the Harbor catalog.":
-    "Upload a picture of your own, or pick one from the Harbor catalog.",
+  "Upload a picture of your own, or pick one from the Loaf catalog.":
+    "Upload a picture of your own, or pick one from the Loaf catalog.",
   "Uploads stay on this computer. Keep the file under 250 KB.":
     "Uploads stay on this computer. Keep the file under 250 KB.",
   "Use for this fixture": "Use for this fixture",
@@ -936,8 +936,8 @@ const uiFallback: Record<string, string> = {
   "What should the backup include?": "What should the backup include?",
   "What the sidebar icons do when you land on them.":
     "What the sidebar icons do when you land on them.",
-  "What this rule is called in your list. Leave it empty and Harbor names it after the trigger.":
-    "What this rule is called in your list. Leave it empty and Harbor names it after the trigger.",
+  "What this rule is called in your list. Leave it empty and Loaf names it after the trigger.":
+    "What this rule is called in your list. Leave it empty and Loaf names it after the trigger.",
   "Where Play looks first": "Where Play looks first",
   "Where a subtitle line sits across the width of the video.":
     "Where a subtitle line sits across the width of the video.",
@@ -947,13 +947,13 @@ const uiFallback: Record<string, string> = {
   "Which top corner of the poster the ribbon folds over.":
     "Which top corner of the poster the ribbon folds over.",
   "Yellow cards": "Yellow cards",
-  "You have no automations yet. Create one and Harbor will message you the moment something matches.":
-    "You have no automations yet. Create one and Harbor will message you the moment something matches.",
+  "You have no automations yet. Create one and Loaf will message you the moment something matches.":
+    "You have no automations yet. Create one and Loaf will message you the moment something matches.",
   "You have not added any favourites yet": "You have not added any favourites yet",
   "Your AniList account": "Your AniList account",
   "Your Trakt account": "Your Trakt account",
-  "Your own Harbor account progress. The primary source for almost everyone.":
-    "Your own Harbor account progress. The primary source for almost everyone.",
+  "Your own Loaf account progress. The primary source for almost everyone.":
+    "Your own Loaf account progress. The primary source for almost everyone.",
   "Your pick for this competition": "Your pick for this competition",
   "Your preferences, layout state, and small lookup caches. Clearing caches shrinks this.":
     "Your preferences, layout state, and small lookup caches. Clearing caches shrinks this.",
@@ -976,8 +976,8 @@ const uiFallback: Record<string, string> = {
     "{count} installed. Their results are merged in with everything else.",
   "{ms} ms": "{ms} ms",
   "{m} of {n} on": "{m} of {n} on",
-  "{n} badges use art you picked instead of Harbor's default.":
-    "{n} badges use art you picked instead of Harbor's default.",
+  "{n} badges use art you picked instead of Loaf's default.":
+    "{n} badges use art you picked instead of Loaf's default.",
   "{n} badges, by {name}": "{n} badges, by {name}",
   "{n} films.": "{n} films.",
   "{n} followed": "{n} followed",
@@ -987,15 +987,15 @@ const uiFallback: Record<string, string> = {
   "{n} seconds": "{n} seconds",
   "{n}x card width": "{n}x card width",
   "{trigger}. Sends to {channels}.": "{trigger}. Sends to {channels}.",
-  "Harbor on Discord": "Harbor on Discord",
-  "Release notes, help from other people using Harbor, and somewhere to send bugs.":
-    "Release notes, help from other people using Harbor, and somewhere to send bugs.",
+  "Loaf on Discord": "Loaf on Discord",
+  "Release notes, help from other people using Loaf, and somewhere to send bugs.":
+    "Release notes, help from other people using Loaf, and somewhere to send bugs.",
   "Player controls in Big Picture": "Player controls in Big Picture",
   "Ten-foot uses large controls built for a remote across the room. Desktop keeps the same player you use in the normal window, which is quicker with a mouse and keyboard.":
     "Ten-foot uses large controls built for a remote across the room. Desktop keeps the same player you use in the normal window, which is quicker with a mouse and keyboard.",
   Desktop: "Desktop",
-  "Downloads the whole torrent into Harbor's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
-    "Downloads the whole torrent into Harbor's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.",
+  "Downloads the whole torrent into Loaf's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
+    "Downloads the whole torrent into Loaf's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.",
   "Sizes the cache from this computer's memory: about 1/16 of RAM, between 256 MB and 1 GB, split 75% ahead and 25% behind. Recommended for most connections.":
     "Sizes the cache from this computer's memory: about 1/16 of RAM, between 256 MB and 1 GB, split 75% ahead and 25% behind. Recommended for most connections.",
   "Maximum memory used for buffered video, ahead and behind.":
@@ -1017,8 +1017,8 @@ const uiFallback: Record<string, string> = {
   "In {h}h {m}m": "In {h}h {m}m",
   "In {n} min": "In {n} min",
   "My Groups": "My Groups",
-  "Approve Harbor in your browser, then return here. If Harbor does not open automatically, use Open Harbor on the confirmation page or paste the code below.":
-    "Approve Harbor in your browser, then return here. If Harbor does not open automatically, use Open Harbor on the confirmation page or paste the code below.",
+  "Approve Loaf in your browser, then return here. If Loaf does not open automatically, use Open Loaf on the confirmation page or paste the code below.":
+    "Approve Loaf in your browser, then return here. If Loaf does not open automatically, use Open Loaf on the confirmation page or paste the code below.",
   Nuvio: "Nuvio",
   "Waiting in browser...": "Waiting in browser...",
   "Sign in with Nuvio": "Sign in with Nuvio",
@@ -1050,8 +1050,8 @@ const uiFallback: Record<string, string> = {
   "National Book Award Winners": "National Book Award Winners",
   "mpv could not start": "mpv could not start",
   "Playing in your mpv": "Playing in your mpv",
-  "Harbor keeps your progress in sync while it plays. Close mpv to come back here.":
-    "Harbor keeps your progress in sync while it plays. Close mpv to come back here.",
+  "Loaf keeps your progress in sync while it plays. Close mpv to come back here.":
+    "Loaf keeps your progress in sync while it plays. Close mpv to come back here.",
   "Bringing your Nuvio library?": "Bringing your Nuvio library?",
   "Connect Nuvio to sync your profiles, watchlist, and addons.":
     "Connect Nuvio to sync your profiles, watchlist, and addons.",
@@ -1141,7 +1141,7 @@ const uiFallback: Record<string, string> = {
   "Group name": "Group name",
   "Group artwork": "Group artwork",
   "Group artwork preview": "Group artwork preview",
-  "Leave the image empty to use the Harbor logo.": "Leave the image empty to use the Harbor logo.",
+  "Leave the image empty to use the Loaf logo.": "Leave the image empty to use the Loaf logo.",
   "Could not load this list.": "Could not load this list.",
   "Back to group": "Back to group",
   "This list is empty.": "This list is empty.",
@@ -1170,10 +1170,10 @@ const uiFallback: Record<string, string> = {
   "Hide pages": "Hide pages",
   "Changes apply to your computer instantly, and stay in sync both ways.":
     "Changes apply to your computer instantly, and stay in sync both ways.",
-  "Harbor could not reach your music sources while searching for {query}.":
-    "Harbor could not reach your music sources while searching for {query}.",
-  "No connected music source has {query}. Harbor also searched {alternatives} and found nothing.":
-    "No connected music source has {query}. Harbor also searched {alternatives} and found nothing.",
+  "Loaf could not reach your music sources while searching for {query}.":
+    "Loaf could not reach your music sources while searching for {query}.",
+  "No connected music source has {query}. Loaf also searched {alternatives} and found nothing.":
+    "No connected music source has {query}. Loaf also searched {alternatives} and found nothing.",
   "Born today": "Born today",
   "Seen all {total} films": "Seen all {total} films",
   "Seen {n} of {total} films": "Seen {n} of {total} films",
@@ -1223,7 +1223,7 @@ const uiFallback: Record<string, string> = {
     "Use Stremio's cloud backend. Your library, installed streaming addons, and official watch history stay synced with your Stremio account.",
   "Single cloud account": "Single cloud account",
   "Stremio Addon Protocol": "Stremio Addon Protocol",
-  "Harbor local profiles": "Harbor local profiles",
+  "Loaf local profiles": "Loaf local profiles",
   "Connect Stremio": "Connect Stremio",
   "Select Stremio": "Select Stremio",
   "Use Nuvio's cloud backend. Sync up to 6 cloud profiles, server-side PIN locks, per-profile continue watching, and inherited primary addons.":
@@ -1248,8 +1248,8 @@ const uiFallback: Record<string, string> = {
   "Stops syncing with your Nuvio account on this device.":
     "Stops syncing with your Nuvio account on this device.",
   "Sync with Nuvio Profile": "Sync with Nuvio Profile",
-  "Link this Harbor profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
-    "Link this Harbor profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.",
+  "Link this Loaf profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
+    "Link this Loaf profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.",
   "Nuvio supports up to 6 cloud profiles with isolated continue watching, synced addons, and PIN locks.":
     "Nuvio supports up to 6 cloud profiles with isolated continue watching, synced addons, and PIN locks.",
   "Connect Nuvio account": "Connect Nuvio account",
@@ -1283,14 +1283,14 @@ const uiFallback: Record<string, string> = {
   'This file is in OneDrive. If "Files On-Demand" is on, the file is a cloud placeholder until it\'s downloaded. Control-click it in Finder and pick':
     'This file is in OneDrive. If "Files On-Demand" is on, the file is a cloud placeholder until it\'s downloaded. Control-click it in Finder and pick',
   "Allow configuring the profile prompt": "Allow configuring the profile prompt",
-  "Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.":
-    "Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.",
+  "Allows secondary profiles to change when Loaf asks who is watching and whether the profile sound plays.":
+    "Allows secondary profiles to change when Loaf asks who is watching and whether the profile sound plays.",
   "Allow switching account provider": "Allow switching account provider",
   "Allows secondary profiles to access the Account Provider tab and switch between Stremio and Nuvio modes.":
     "Allows secondary profiles to access the Account Provider tab and switch between Stremio and Nuvio modes.",
-  "Allow managing Harbor account": "Allow managing Harbor account",
-  "Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.":
-    "Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.",
+  "Allow managing Loaf account": "Allow managing Loaf account",
+  "Allows secondary profiles to access the Loaf account tab to view sync status and manage cloud credentials.":
+    "Allows secondary profiles to access the Loaf account tab to view sync status and manage cloud credentials.",
   "Allow managing Stremio & Nuvio account": "Allow managing Stremio & Nuvio account",
   "Allows secondary profiles to access the Stremio or Nuvio account tab to view credentials, profile mapping, install links, and synced addons.":
     "Allows secondary profiles to access the Stremio or Nuvio account tab to view credentials, profile mapping, install links, and synced addons.",
@@ -1302,8 +1302,8 @@ const uiFallback: Record<string, string> = {
   "Accessible for primary profile": "Accessible for primary profile",
   "Account provider settings allow switching between Stremio and Nuvio. This action is restricted to the primary profile.":
     "Account provider settings allow switching between Stremio and Nuvio. This action is restricted to the primary profile.",
-  "Harbor master cloud account management is restricted to the primary profile.":
-    "Harbor master cloud account management is restricted to the primary profile.",
+  "Loaf master cloud account management is restricted to the primary profile.":
+    "Loaf master cloud account management is restricted to the primary profile.",
   "Nuvio account credentials, profile slot mapping, and cloud addons are restricted to the primary profile.":
     "Nuvio account credentials, profile slot mapping, and cloud addons are restricted to the primary profile.",
   "Stremio account credentials, install links, and synced addons are restricted to the primary profile.":
@@ -1312,8 +1312,8 @@ const uiFallback: Record<string, string> = {
     "To access administrative account settings, switch to the primary profile or have the primary profile enable permissions in Settings > Profiles > Privileges for secondary profiles.",
   "Connect your Nuvio account to sync watch progress, profile slots, and addons.":
     "Connect your Nuvio account to sync watch progress, profile slots, and addons.",
-  "Harbor pulls addons configured in your Nuvio profile.":
-    "Harbor pulls addons configured in your Nuvio profile.",
+  "Loaf pulls addons configured in your Nuvio profile.":
+    "Loaf pulls addons configured in your Nuvio profile.",
   "Smoothed frame rate": "Smoothed frame rate",
   "Doubling is the cleanest: a 24fps film becomes an exact 48, so every frame is evenly spaced. Fixed 60 divides 24 unevenly and is the usual cause of shimmering or torn motion.":
     "Doubling is the cleanest: a 24fps film becomes an exact 48, so every frame is evenly spaced. Fixed 60 divides 24 unevenly and is the usual cause of shimmering or torn motion.",
@@ -1338,8 +1338,8 @@ const uiFallback: Record<string, string> = {
   "mpv window": "mpv window",
   "External player": "External player",
   "Play in my own mpv": "Play in my own mpv",
-  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Harbor follows it to save your progress and mark episodes watched.":
-    "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Harbor follows it to save your progress and mark episodes watched.",
+  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Loaf follows it to save your progress and mark episodes watched.":
+    "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Loaf follows it to save your progress and mark episodes watched.",
   "mpv location": "mpv location",
   "The mpv program to open. Leave empty to use mpv from your PATH.":
     "The mpv program to open. Leave empty to use mpv from your PATH.",
@@ -1348,23 +1348,23 @@ const uiFallback: Record<string, string> = {
     "Extra command line options passed to mpv. Optional.",
   "Picture in picture": "Picture in picture",
   "Picture in picture style": "Picture in picture style",
-  "Resize shrinks the Harbor window itself, so the app goes with it. Detached moves the video into its own floating window and hands Harbor back to you, so you can keep browsing while it plays.":
-    "Resize shrinks the Harbor window itself, so the app goes with it. Detached moves the video into its own floating window and hands Harbor back to you, so you can keep browsing while it plays.",
+  "Resize shrinks the Loaf window itself, so the app goes with it. Detached moves the video into its own floating window and hands Loaf back to you, so you can keep browsing while it plays.":
+    "Resize shrinks the Loaf window itself, so the app goes with it. Detached moves the video into its own floating window and hands Loaf back to you, so you can keep browsing while it plays.",
   Resize: "Resize",
   Detached: "Detached",
-  "Harbor could not start the runtime that Android extensions need. Reinstall Harbor, or install Java 17 or newer, then try again.":
-    "Harbor could not start the runtime that Android extensions need. Reinstall Harbor, or install Java 17 or newer, then try again.",
+  "Loaf could not start the runtime that Android extensions need. Reinstall Loaf, or install Java 17 or newer, then try again.":
+    "Loaf could not start the runtime that Android extensions need. Reinstall Loaf, or install Java 17 or newer, then try again.",
   "Plugins are disabled for this installation.": "Plugins are disabled for this installation.",
-  "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.":
-    "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.",
+  "This does not look like a plugin repository. Loaf reads its own plugin manifests, provider-script manifests and Android extension repositories.":
+    "This does not look like a plugin repository. Loaf reads its own plugin manifests, provider-script manifests and Android extension repositories.",
   "That is an app link, not a web address. Open the repository in a browser and paste the https link to its JSON file.":
     "That is an app link, not a web address. Open the repository in a browser and paste the https link to its JSON file.",
   "This kind of extension can only be installed in the desktop app.":
     "This kind of extension can only be installed in the desktop app.",
   "Could not install: {error}": "Could not install: {error}",
   "Stopped after {n} failures.": "Stopped after {n} failures.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.",
+  "Plugins look for streams on sites Loaf does not know about. Everything here was installed by you, from repositories you chose.":
+    "Plugins look for streams on sites Loaf does not know about. Everything here was installed by you, from repositories you chose.",
   "Pause or resume every plugin at once, without removing anything. The switch below decides where they are asked.":
     "Pause or resume every plugin at once, without removing anything. The switch below decides where they are asked.",
   "Use plugins outside the Plugins page": "Use plugins outside the Plugins page",
@@ -1373,17 +1373,17 @@ const uiFallback: Record<string, string> = {
   "Let auto-download and the next-episode prefetch ask plugins too. Off keeps plugins out of background work.":
     "Let auto-download and the next-episode prefetch ask plugins too. Off keeps plugins out of background work.",
   "Show languages on plugin posters": "Show languages on plugin posters",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Loaf reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "Some plugins name a listing after everything it carries, so its languages are in the title. Loaf reads them back out and badges the poster. Shown only when the plugin provides it.",
   "Show quality on plugin posters": "Show quality on plugin posters",
   "Badge the resolutions a plugin's listing names, best first, and count the rest. Shown only when the plugin provides it.":
     "Badge the resolutions a plugin's listing names, best first, and count the rest. Shown only when the plugin provides it.",
   "Refresh all": "Refresh all",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.",
+  "Runs every plugin Loaf stood down. One that answers comes back; the others stay paused.":
+    "Runs every plugin Loaf stood down. One that answers comes back; the others stay paused.",
   Android: "Android",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
-    "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
+    "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.",
   "Reopen playing broadcasts after changing this setting.":
     "Reopen playing broadcasts after changing this setting.",
   "Please enter your PublicMetaDB API key": "Please enter your PublicMetaDB API key",
@@ -1402,15 +1402,15 @@ const uiFallback: Record<string, string> = {
   "Show key": "Show key",
   "Connect PublicMetaDB": "Connect PublicMetaDB",
   "Get an API key": "Get an API key",
-  "Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.":
-    "Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.",
+  "Loaf will scrobble your playback progress and sync watch history with PublicMetaDB.":
+    "Loaf will scrobble your playback progress and sync watch history with PublicMetaDB.",
   "Tracking & Scrobble": "Tracking & Scrobble",
   "Scrobble playback progress": "Scrobble playback progress",
   "Automatically save resume points and mark completed items in PublicMetaDB as you watch.":
     "Automatically save resume points and mark completed items in PublicMetaDB as you watch.",
   "Show in Continue Watching": "Show in Continue Watching",
-  "Include PublicMetaDB resume points on Harbor's Home Continue Watching rail.":
-    "Include PublicMetaDB resume points on Harbor's Home Continue Watching rail.",
+  "Include PublicMetaDB resume points on Loaf's Home Continue Watching rail.":
+    "Include PublicMetaDB resume points on Loaf's Home Continue Watching rail.",
   "Account & Connection": "Account & Connection",
   "PublicMetaDB username": "PublicMetaDB username",
   "Profile linked to publicmetadb.com/u/{username}":
@@ -1439,8 +1439,8 @@ const uiFallback: Record<string, string> = {
   "Act automatically if nothing is chosen before time runs out.":
     "Act automatically if nothing is chosen before time runs out.",
   "Countdown length": "Countdown length",
-  "How long Harbor waits before acting on the countdown.":
-    "How long Harbor waits before acting on the countdown.",
+  "How long Loaf waits before acting on the countdown.":
+    "How long Loaf waits before acting on the countdown.",
   "{n}s": "{n}s",
   "When the countdown ends": "When the countdown ends",
   "Close the player, or start whichever recommendation is focused.":
@@ -1456,8 +1456,8 @@ const uiFallback: Record<string, string> = {
   "Episode thumbnails and posters, kept up to 30 days within a 2 GB limit. Rebuilds as you browse.":
     "Episode thumbnails and posters, kept up to 30 days within a 2 GB limit. Rebuilds as you browse.",
   "{size} across {n} files": "{size} across {n} files",
-  "How often Harbor re-reads this library automatically.":
-    "How often Harbor re-reads this library automatically.",
+  "How often Loaf re-reads this library automatically.":
+    "How often Loaf re-reads this library automatically.",
   "If you were going to send something, send it to Stremio above, or to one of the charities below. They all do more good with it.":
     "If you were going to send something, send it to Stremio above, or to one of the charities below. They all do more good with it.",
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
@@ -1471,8 +1471,8 @@ const uiFallback: Record<string, string> = {
   "Card title preview": "Card title preview",
   "The Lord of the Rings: The Fellowship of the Ring":
     "The Lord of the Rings: The Fellowship of the Ring",
-  "Sign in to Nuvio first so Harbor knows which watchlist to sync.":
-    "Sign in to Nuvio first so Harbor knows which watchlist to sync.",
+  "Sign in to Nuvio first so Loaf knows which watchlist to sync.":
+    "Sign in to Nuvio first so Loaf knows which watchlist to sync.",
   "Prize pool": "Prize pool",
   "Match list only; bracket structure is not available for this title.":
     "Match list only; bracket structure is not available for this title.",
@@ -1482,7 +1482,7 @@ const uiFallback: Record<string, string> = {
   "Full score": "Full score",
   "Could not copy to the clipboard.": "Could not copy to the clipboard.",
   "Open my profile": "Open my profile",
-  "Sign in to Harbor to open your profile.": "Sign in to Harbor to open your profile.",
+  "Sign in to Loaf to open your profile.": "Sign in to Loaf to open your profile.",
   "Go to": "Go to",
   "Page actions": "Page actions",
   "Open collection": "Open collection",
@@ -1582,8 +1582,8 @@ const uiFallback: Record<string, string> = {
   "Open author profile": "Open author profile",
   "Add to page": "Add to page",
   "Delete collection": "Delete collection",
-  "Harbor will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.":
-    "Harbor will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.",
+  "Loaf will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.":
+    "Loaf will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.",
   "Copy share link": "Copy share link",
   "Could not copy. Select and copy the text manually.":
     "Could not copy. Select and copy the text manually.",
@@ -1647,8 +1647,7 @@ const uiFallback: Record<string, string> = {
   "Copy username": "Copy username",
   "Open game page": "Open game page",
   "Open page": "Open page",
-  "Sign in to Harbor to add items to your profile.":
-    "Sign in to Harbor to add items to your profile.",
+  "Sign in to Loaf to add items to your profile.": "Sign in to Loaf to add items to your profile.",
   "Search audio language": "Search audio language",
   "No audio track in that language.": "No audio track in that language.",
   "No guide source for this playlist. Add an EPG URL to see program listings.":
@@ -1846,8 +1845,8 @@ const uiFallback: Record<string, string> = {
   "to a template to switch between landscape and poster.":
     "to a template to switch between landscape and poster.",
   "Toggle off and on to retry": "Toggle off and on to retry",
-  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Harbor uses an installed model matching your audio track and asks before downloading a missing one.":
-    "Transcribe brief speech samples on your device to synchronize difficult subtitles. Harbor uses an installed model matching your audio track and asks before downloading a missing one.",
+  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Loaf uses an installed model matching your audio track and asks before downloading a missing one.":
+    "Transcribe brief speech samples on your device to synchronize difficult subtitles. Loaf uses an installed model matching your audio track and asks before downloading a missing one.",
   "Transferring...": "Transferring...",
   "Turn off pre-download notifications": "Turn off pre-download notifications",
   "Turn on pre-download notifications": "Turn on pre-download notifications",
@@ -1863,10 +1862,10 @@ const uiFallback: Record<string, string> = {
   "Video type": "Video type",
   "When a page needs a height you have not downloaded, fetch that MangaJaNai model (64 MB) in the background.":
     "When a page needs a height you have not downloaded, fetch that MangaJaNai model (64 MB) in the background.",
-  "When the languages differ, Harbor can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
-    "When the languages differ, Harbor can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.",
-  "Whisper is not included in this build. Install a Windows Harbor build with Whisper support.":
-    "Whisper is not included in this build. Install a Windows Harbor build with Whisper support.",
+  "When the languages differ, Loaf can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
+    "When the languages differ, Loaf can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.",
+  "Whisper is not included in this build. Install a Windows Loaf build with Whisper support.":
+    "Whisper is not included in this build. Install a Windows Loaf build with Whisper support.",
   "Whisper model download progress": "Whisper model download progress",
   "Whisper Tiny speech model": "Whisper Tiny speech model",
   "You can add up to {count} catalogs. Remove one first.":
@@ -1901,21 +1900,21 @@ const uiFallback: Record<string, string> = {
   "Unknown quality": "Unknown quality",
   Filters: "Filters",
   "Signed in as {name}.": "Signed in as {name}.",
-  "No streaming source yet. Harbor will ask for one the first time you press Play.":
-    "No streaming source yet. Harbor will ask for one the first time you press Play.",
+  "No streaming source yet. Loaf will ask for one the first time you press Play.":
+    "No streaming source yet. Loaf will ask for one the first time you press Play.",
   "One streaming source is ready.": "One streaming source is ready.",
   "{n} streaming sources are ready.": "{n} streaming sources are ready.",
   "Subtitle languages, streaming services and the TMDB key are in Settings.":
     "Subtitle languages, streaming services and the TMDB key are in Settings.",
-  "For Harbor's menus and labels. You can change it in Settings.":
-    "For Harbor's menus and labels. You can change it in Settings.",
+  "For Loaf's menus and labels. You can change it in Settings.":
+    "For Loaf's menus and labels. You can change it in Settings.",
   "Brings your library, Continue Watching and addons with you. You can skip this and sign in later from Settings.":
     "Brings your library, Continue Watching and addons with you. You can skip this and sign in later from Settings.",
   "{name} was added, but it does not find streams. Add one that does.":
     "{name} was added, but it does not find streams. Add one that does.",
   "Add a streaming source": "Add a streaming source",
-  "Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
-    "Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.",
+  "Loaf lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
+    "Loaf lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.",
   "These are ready:": "These are ready:",
   "You need one to play {title}.": "You need one to play {title}.",
   "You need one to play anything.": "You need one to play anything.",
@@ -1939,8 +1938,8 @@ const uiFallback: Record<string, string> = {
     "Show release filenames in the Condensed picker.",
   "Show complete addon descriptions in the Stremio picker and downloads.":
     "Show complete addon descriptions in the Stremio picker and downloads.",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
-    "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
+    "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.",
   "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.":
     "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.",
   "Move focus with the arrow keys and Return.": "Move focus with the arrow keys and Return.",
@@ -1976,13 +1975,13 @@ const uiFallback: Record<string, string> = {
   Shortcuts: "Shortcuts",
   "Video downloads are managed on the Downloads page.":
     "Video downloads are managed on the Downloads page.",
-  "Stop playback when you minimize Harbor to the Dock.":
-    "Stop playback when you minimize Harbor to the Dock.",
+  "Stop playback when you minimize Loaf to the Dock.":
+    "Stop playback when you minimize Loaf to the Dock.",
   "API keys": "API keys",
   "The keys and tokens typed into Settings: TMDB, debrid services, subtitles and the rest.":
     "The keys and tokens typed into Settings: TMDB, debrid services, subtitles and the rest.",
-  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Harbor account.":
-    "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Harbor account.",
+  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Loaf account.":
+    "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Loaf account.",
   "Sign-ins and keys are sealed in the file with a passphrase. Restoring them needs the same passphrase; nothing can recover it if it is lost.":
     "Sign-ins and keys are sealed in the file with a passphrase. Restoring them needs the same passphrase; nothing can recover it if it is lost.",
   Passphrase: "Passphrase",
@@ -2058,8 +2057,8 @@ const uiFallback: Record<string, string> = {
     "Control who can see your friends, activity, and stats.",
   "Private profile": "Private profile",
   "Show join date": "Show join date",
-  "Show when you joined Harbor on your profile, cards, and other public views.":
-    "Show when you joined Harbor on your profile, cards, and other public views.",
+  "Show when you joined Loaf on your profile, cards, and other public views.":
+    "Show when you joined Loaf on your profile, cards, and other public views.",
   "Friends list": "Friends list",
   "Choose who can see the friends on your profile":
     "Choose who can see the friends on your profile",
@@ -2082,15 +2081,15 @@ const uiFallback: Record<string, string> = {
   Caching: "Caching",
   "Toggle P2P stats": "Toggle P2P stats",
   "Refract sync": "Refract sync",
-  "Sync watched history and Harbor watchlist changes with Refract.":
-    "Sync watched history and Harbor watchlist changes with Refract.",
+  "Sync watched history and Loaf watchlist changes with Refract.":
+    "Sync watched history and Loaf watchlist changes with Refract.",
   "Refract personal API key": "Refract personal API key",
   "Verifying...": "Verifying...",
   "Connect Refract": "Connect Refract",
-  "Refract key saved in Harbor's secret store": "Refract key saved in Harbor's secret store",
+  "Refract key saved in Loaf's secret store": "Refract key saved in Loaf's secret store",
   "Sync watched history and watchlist": "Sync watched history and watchlist",
-  "Send watched history and watchlist changes from Harbor to Refract. Only the primary Harbor profile is synced.":
-    "Send watched history and watchlist changes from Harbor to Refract. Only the primary Harbor profile is synced.",
+  "Send watched history and watchlist changes from Loaf to Refract. Only the primary Loaf profile is synced.":
+    "Send watched history and watchlist changes from Loaf to Refract. Only the primary Loaf profile is synced.",
   "Retry pending watches": "Retry pending watches",
   "Disconnect Refract": "Disconnect Refract",
   "Connected to Refract ({identity}). Watched history sync is enabled.":
@@ -2103,9 +2102,9 @@ const uiFallback: Record<string, string> = {
   "Automatic watch threshold": "Automatic watch threshold",
   "After {count} minutes": "After {count} minutes",
   "{count}% (default)": "{count}% (default)",
-  "Log a movie or episode in Refract when playback reaches the selected time or percentage. Seeking past it also qualifies. Early logging counts as watched in Refract, not partially watched. Harbor's own completion threshold is unchanged.":
-    "Log a movie or episode in Refract when playback reaches the selected time or percentage. Seeking past it also qualifies. Early logging counts as watched in Refract, not partially watched. Harbor's own completion threshold is unchanged.",
-  "Harbor → Refract Plan to Watch": "Harbor → Refract Plan to Watch",
+  "Log a movie or episode in Refract when playback reaches the selected time or percentage. Seeking past it also qualifies. Early logging counts as watched in Refract, not partially watched. Loaf's own completion threshold is unchanged.":
+    "Log a movie or episode in Refract when playback reaches the selected time or percentage. Seeking past it also qualifies. Early logging counts as watched in Refract, not partially watched. Loaf's own completion threshold is unchanged.",
+  "Loaf → Refract Plan to Watch": "Loaf → Refract Plan to Watch",
   "New watchlist additions and removals are sent automatically while sync is enabled. Requires library:write; reconnect with an updated key if needed. Existing Refract history and other library statuses are preserved.":
     "New watchlist additions and removals are sent automatically while sync is enabled. Requires library:write; reconnect with an updated key if needed. Existing Refract history and other library statuses are preserved.",
   "{sent} sent · {pending} pending · {failed} unmatched":
@@ -2140,13 +2139,13 @@ const uiFallback: Record<string, string> = {
   "music.spotify.playbackConnected": "Local playback connected",
   "music.youtubeAccount.signedIn": "Signed in as {account}.",
   "music.youtubeAccount.intro":
-    "Harbor browses YouTube Music anonymously. Sign in inside the YouTube Music window to use your own home, mixes and a signed-in stream.",
+    "Loaf browses YouTube Music anonymously. Sign in inside the YouTube Music window to use your own home, mixes and a signed-in stream.",
   "music.youtubeAccount.open": "Open YouTube Music",
   "music.youtubeAccount.signOut": "Sign out",
   "music.youtubeAccount.checking": "Checking the session",
   "music.youtubeAccount.use": "Use this session",
   "music.youtubeAccount.sessionNote":
-    "Harbor borrows the session from that window and keeps it in memory; no password is stored.",
+    "Loaf borrows the session from that window and keeps it in memory; no password is stored.",
   "music.youtubeAccount.hint":
     "Sign in inside the YouTube Music window, then choose Use this session.",
   "music.ytLibrary.notSignedIn":
@@ -2241,7 +2240,7 @@ const uiFallback: Record<string, string> = {
   " · {n}s ahead": " · {n}s ahead",
   "−{n}s": "−{n}s",
   "+{n}s": "+{n}s",
-  // The Harbor Modern picker look. Each language says these in its picker-modern.ts.
+  // The Loaf Modern picker look. Each language says these in its picker-modern.ts.
   "Single episode": "Single episode",
   Batch: "Batch",
   Subbed: "Subbed",
@@ -2254,14 +2253,14 @@ const uiFallback: Record<string, string> = {
   "{ready} ready to start at once": "{ready} ready to start at once",
   "No source matches these filters.": "No source matches these filters.",
   "None of the {n} sources match these filters.": "None of the {n} sources match these filters.",
-  "Harbor's pick is {name} in {resolution}, {size}.":
-    "Harbor's pick is {name} in {resolution}, {size}.",
-  "With these filters, Harbor's pick is {name} in {resolution}, {size}.":
-    "With these filters, Harbor's pick is {name} in {resolution}, {size}.",
-  "Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "Harbor's pick comes from {addon}, in {resolution}, {size}.",
-  "With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.",
+  "Loaf's pick is {name} in {resolution}, {size}.":
+    "Loaf's pick is {name} in {resolution}, {size}.",
+  "With these filters, Loaf's pick is {name} in {resolution}, {size}.":
+    "With these filters, Loaf's pick is {name} in {resolution}, {size}.",
+  "Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "Loaf's pick comes from {addon}, in {resolution}, {size}.",
+  "With these filters, Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "With these filters, Loaf's pick comes from {addon}, in {resolution}, {size}.",
   "unknown quality": "unknown quality",
   "size unknown": "size unknown",
   "Played last time.": "Played last time.",
@@ -2277,7 +2276,7 @@ const uiFallback: Record<string, string> = {
   "A batch.": "A batch.",
   "With {first} and {second}.": "With {first} and {second}.",
   "With {format}.": "With {format}.",
-  "In Harbor ranking order.": "In Harbor ranking order.",
+  "In Loaf ranking order.": "In Loaf ranking order.",
   "In addon order.": "In addon order.",
   "In Watch Together order, the host's source first.":
     "In Watch Together order, the host's source first.",
@@ -2290,20 +2289,20 @@ const uiFallback: Record<string, string> = {
   "Sorted by seeders, fewest first.": "Sorted by seeders, fewest first.",
   "Sorted by size, largest first.": "Sorted by size, largest first.",
   "Sorted by size, smallest first.": "Sorted by size, smallest first.",
-  "Back to Harbor ranking": "Back to Harbor ranking",
+  "Back to Loaf ranking": "Back to Loaf ranking",
   "Back to addon order": "Back to addon order",
   "Back to Watch Together order": "Back to Watch Together order",
   "The list has changed.": "The list has changed.",
   Seeders: "Seeders",
-  "Harbor's pick": "Harbor's pick",
-  "Harbor Modern": "Harbor Modern",
-  "Harbor Modern puts the picture and the filters at the side and every source in one list you sort by its headings.":
-    "Harbor Modern puts the picture and the filters at the side and every source in one list you sort by its headings.",
-  "In Harbor Modern it shows file names in full, and the addon's whole description where there is no file name.":
-    "In Harbor Modern it shows file names in full, and the addon's whole description where there is no file name.",
+  "Loaf's pick": "Loaf's pick",
+  "Loaf Modern": "Loaf Modern",
+  "Loaf Modern puts the picture and the filters at the side and every source in one list you sort by its headings.":
+    "Loaf Modern puts the picture and the filters at the side and every source in one list you sort by its headings.",
+  "In Loaf Modern it shows file names in full, and the addon's whole description where there is no file name.":
+    "In Loaf Modern it shows file names in full, and the addon's whole description where there is no file name.",
   "Artwork behind the picker": "Artwork behind the picker",
-  "Fades the title's artwork in behind the whole picker. Harbor Modern only.":
-    "Fades the title's artwork in behind the whole picker. Harbor Modern only.",
+  "Fades the title's artwork in behind the whole picker. Loaf Modern only.":
+    "Fades the title's artwork in behind the whole picker. Loaf Modern only.",
   "Waiting for the video's size": "Waiting for the video's size",
   "8K video: nothing to add": "8K video: nothing to add",
   "Shader files are missing. Open Settings, Shaders.":
@@ -2327,8 +2326,8 @@ const uiFallback: Record<string, string> = {
   "A lighter neural upscaler. Runs on most graphics cards.":
     "A lighter neural upscaler. Runs on most graphics cards.",
   "The full chain. Needs a strong graphics card.": "The full chain. Needs a strong graphics card.",
-  "Harbor picks the shaders for each video by itself: one set for anime, one for films and series, matched to the video's resolution.":
-    "Harbor picks the shaders for each video by itself: one set for anime, one for films and series, matched to the video's resolution.",
+  "Loaf picks the shaders for each video by itself: one set for anime, one for films and series, matched to the video's resolution.":
+    "Loaf picks the shaders for each video by itself: one set for anime, one for films and series, matched to the video's resolution.",
   "Enable Smart picture": "Enable Smart picture",
   "Downloads the shader files it needs once. Your own Anime4K and shader choices rest while this is on.":
     "Downloads the shader files it needs once. Your own Anime4K and shader choices rest while this is on.",

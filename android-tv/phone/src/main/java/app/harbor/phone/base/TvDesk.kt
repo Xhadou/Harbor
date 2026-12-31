@@ -37,7 +37,7 @@ class TvSheet(val code: TvCode) {
  */
 class TvDesk(
     private val scope: CoroutineScope, private val asks: TvAsks, private val place: () -> TvPlace,
-    /** False once Harbor has refused this phone's own session. */
+    /** False once Loaf has refused this phone's own session. */
     private val signedIn: () -> Boolean,
     /** Opens what a TV asks for besides in the browser. */
     private val page: (String) -> Unit,
@@ -59,7 +59,7 @@ class TvDesk(
     /** A code was read and its TV is being asked for. */
     var looking by mutableStateOf(false)
         private set
-    /** What was read last isn't from a Harbor TV. */
+    /** What was read last isn't from a Loaf TV. */
     var wrong by mutableStateOf(false)
         private set
     var sheet by mutableStateOf<TvSheet?>(null)
@@ -181,7 +181,7 @@ class TvDesk(
         s.at = TvStep.Sending
         scope.launch {
             val sent = tv.send()
-            // Harbor has signed this phone out meanwhile: the TV waits for whoever signs in again.
+            // Loaf has signed this phone out meanwhile: the TV waits for whoever signs in again.
             if (sent == TvSent.Refused && !signedIn()) {
                 if (sheet === s) sheet = null
                 tv.giveUp()

@@ -64,7 +64,7 @@ class AppBrowseTest {
     }
 
     private class Host : AppHost {
-        override val appName = "Harbor Test"
+        override val appName = "Loaf Test"
         override val deviceName = "Test"
         override val thisDevice = "this device"
         override val releases: ReleaseChannel? = null

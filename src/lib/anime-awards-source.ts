@@ -58,7 +58,7 @@ function build(master: Master | null): Map<string, AwardWin[]> {
   return idx;
 }
 
-// The award list came from a Harbor service that no longer runs, so the index is built empty and
+// The award list came from a Loaf service that no longer runs, so the index is built empty and
 // no award badges show, as when that list could not be fetched.
 async function load(): Promise<void> {
   idIndex = build(null);

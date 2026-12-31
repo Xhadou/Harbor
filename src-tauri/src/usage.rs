@@ -1,4 +1,4 @@
-//! What Harbor's native side fetched and sent, added up until the window asks (`usage_take`) and
+//! What Loaf's native side fetched and sent, added up until the window asks (`usage_take`) and
 //! writes it into the book (`src/lib/usage`). Here it is only ever added to a number: nothing
 //! waits, and nothing is written.
 //!

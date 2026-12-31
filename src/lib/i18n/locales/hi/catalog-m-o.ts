@@ -25,10 +25,10 @@ const catalogMO: Record<string, string> = {
   "Main Char": "मुख्य किरदार",
   "Main subtitle line": "मुख्य सबटाइटल पंक्ति",
   Maintenance: "रखरखाव",
-  "Make Harbor yours: swap the sidebar logo and the window/taskbar icon.":
-    "Harbor को अपने हिसाब से बनाएँ: साइडबार का लोगो और विंडो/टास्कबार आइकन बदलें।",
-  "Make Harbor's interface larger.": "Harbor का इंटरफ़ेस बड़ा करें।",
-  "Make Harbor's interface smaller.": "Harbor का इंटरफ़ेस छोटा करें।",
+  "Make Loaf yours: swap the sidebar logo and the window/taskbar icon.":
+    "Loaf को अपने हिसाब से बनाएँ: साइडबार का लोगो और विंडो/टास्कबार आइकन बदलें।",
+  "Make Loaf's interface larger.": "Loaf का इंटरफ़ेस बड़ा करें।",
+  "Make Loaf's interface smaller.": "Loaf का इंटरफ़ेस छोटा करें।",
   "Make an award pack": "अवॉर्ड पैक बनाएँ",
   "Make decisions on their behalf": "उनकी ओर से फ़ैसले लें",
   "Make everything bigger and easier to read: sidebar, menus, popups, every page.":
@@ -47,8 +47,8 @@ const catalogMO: Record<string, string> = {
   "Make your own": "अपना बनाएँ",
   Manage: "मैनेज करें",
   "Manage addon": "ऐडऑन मैनेज करें",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "उन सभी जगहों को मैनेज करें जहाँ से Harbor पढ़ सकता है, चाहे वे डिस्क पर मौजूद हों या वेब पर।",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "उन सभी जगहों को मैनेज करें जहाँ से Loaf पढ़ सकता है, चाहे वे डिस्क पर मौजूद हों या वेब पर।",
   "Manage members and posts": "सदस्य और पोस्ट मैनेज करें",
   "Manage recording": "रिकॉर्डिंग मैनेज करें",
   "Manage subtitle addons in Streaming sources": "स्ट्रीमिंग स्रोतों में सबटाइटल ऐडऑन मैनेज करें",
@@ -203,8 +203,8 @@ const catalogMO: Record<string, string> = {
   "Most-anticipated upcoming releases on Trakt": "Trakt पर आने वाली सबसे बहुप्रतीक्षित रिलीज़",
   "Motion smoothing": "मोशन स्मूदिंग",
   Move: "स्थान बदलें",
-  "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
-    "सिर्फ़ टॉप बार ही नहीं, पेज की किसी भी खाली जगह को ड्रैग करके Harbor को खिसकाएँ। पेज के अंदर क्लिक करने पर विंडो को खिसकने से रोकने के लिए इसे बंद रखें।",
+  "Move Loaf by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
+    "सिर्फ़ टॉप बार ही नहीं, पेज की किसी भी खाली जगह को ड्रैग करके Loaf को खिसकाएँ। पेज के अंदर क्लिक करने पर विंडो को खिसकने से रोकने के लिए इसे बंद रखें।",
   "Move Refresh next to Back": "रीफ़्रेश को वापस बटन के पास ले जाएँ",
   "Move all to account": "सभी को अकाउंट में ले जाएँ",
   "Move down": "नीचे ले जाएँ",
@@ -223,8 +223,8 @@ const catalogMO: Record<string, string> = {
   "Moved {name} to position {n} of {total}": "{name} को {total} में से {n}वें स्थान पर ले जाया गया",
   "Moved {n} addons to your Stremio account. They now sync everywhere you sign in.":
     "{n} ऐडऑन आपके Stremio अकाउंट में ट्रांसफ़र किए गए। अब वे हर उस जगह सिंक होंगे जहाँ आप साइन इन करेंगे।",
-  "Moved, but Harbor couldn't confirm the result. Reload to see the current state.":
-    "मूव हो गया, लेकिन Harbor नतीजे की पुष्टि नहीं कर सका। मौजूदा स्थिति देखने के लिए रीलोड करें।",
+  "Moved, but Loaf couldn't confirm the result. Reload to see the current state.":
+    "मूव हो गया, लेकिन Loaf नतीजे की पुष्टि नहीं कर सका। मौजूदा स्थिति देखने के लिए रीलोड करें।",
   "Moves: {moves}": "चालें: {moves}",
   Movie: "फ़िल्म",
   "Movie Magic": "फ़िल्मी जादू",
@@ -297,10 +297,10 @@ const catalogMO: Record<string, string> = {
   "NVIDIA NIS": "NVIDIA NIS",
   "NVIDIA NIS upscaler": "NVIDIA NIS अपस्केलर",
   Name: "नाम",
-  "Name each file after its award ID. Harbor resizes them and skips anything it cannot match.":
-    "हर फ़ाइल का नाम उसके अवॉर्ड ID के अनुसार रखें। Harbor उनका साइज़ बदलता है और जिनका मिलान नहीं हो पाता, उन्हें छोड़ देता है।",
-  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
-    'हर इमेज फ़ाइल को उसके अवॉर्ड ID वाला नाम दें और उन्हें एक .zip में डालें, फिर ऊपर दिए गए "एक .zip पैक इंपोर्ट करें" विकल्प का इस्तेमाल करें। न JSON चाहिए, न होस्टिंग। Harbor हर फ़ाइल का उसके अवॉर्ड से मिलान करता है, उसे लोकल रूप से स्टोर करता है, उसका आकार बदलता है और जिसे पहचान नहीं पाता, उसे छोड़ देता है।',
+  "Name each file after its award ID. Loaf resizes them and skips anything it cannot match.":
+    "हर फ़ाइल का नाम उसके अवॉर्ड ID के अनुसार रखें। Loaf उनका साइज़ बदलता है और जिनका मिलान नहीं हो पाता, उन्हें छोड़ देता है।",
+  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Loaf matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
+    'हर इमेज फ़ाइल को उसके अवॉर्ड ID वाला नाम दें और उन्हें एक .zip में डालें, फिर ऊपर दिए गए "एक .zip पैक इंपोर्ट करें" विकल्प का इस्तेमाल करें। न JSON चाहिए, न होस्टिंग। Loaf हर फ़ाइल का उसके अवॉर्ड से मिलान करता है, उसे लोकल रूप से स्टोर करता है, उसका आकार बदलता है और जिसे पहचान नहीं पाता, उसे छोड़ देता है।',
   "Name it, tick the resolutions, sources, codecs and audio you want, and leave the rest blank.":
     "इसे नाम दें, अपनी पसंद के रिज़ॉल्यूशन, सोर्स, कोडेक और ऑडियो पर टिक करें और बाकी को खाली छोड़ दें।",
   "Name this collection": "इस कलेक्शन को नाम दें",
@@ -330,8 +330,8 @@ const catalogMO: Record<string, string> = {
   "Network error": "नेटवर्क त्रुटि",
   "Network's best": "नेटवर्क के बेहतरीन",
   Networks: "नेटवर्क",
-  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "mpv के लिए पोर्ट किए गए न्यूरल अपस्केलर, शार्पनर और HDR टोन-मैपिंग। हर टूल को उसके लेखक ने होस्ट किया है, वह Harbor के साथ बंडल नहीं है। जो चाहिए उन्हें डाउनलोड करें; Harbor उन्हें सही क्रम में जोड़ता है और प्लेयर में लागू करता है।",
+  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "mpv के लिए पोर्ट किए गए न्यूरल अपस्केलर, शार्पनर और HDR टोन-मैपिंग। हर टूल को उसके लेखक ने होस्ट किया है, वह Loaf के साथ बंडल नहीं है। जो चाहिए उन्हें डाउनलोड करें; Loaf उन्हें सही क्रम में जोड़ता है और प्लेयर में लागू करता है।",
   Never: "कभी नहीं",
   "Never auto-select tracks containing": "इन शब्दों वाले ट्रैक कभी अपने-आप न चुनें",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
@@ -412,7 +412,7 @@ const catalogMO: Record<string, string> = {
   "No EPG channels match. This playlist's EPG source may be empty.":
     "कोई EPG चैनल मेल नहीं खाते। इस प्लेलिस्ट का EPG स्रोत खाली हो सकता है।",
   "No Frills": "बिना तामझाम",
-  "No Harbor account yet": "अभी तक Harbor अकाउंट नहीं है",
+  "No Loaf account yet": "अभी तक Loaf अकाउंट नहीं है",
   "No Integrations option? You need the Manage Webhooks permission. Ask whoever owns the server.":
     "इंटीग्रेशन का विकल्प नहीं दिख रहा? आपको वेबहुक मैनेज करने की अनुमति चाहिए। सर्वर के मालिक से पूछें।",
   "No JavaScript. Scripts, inline handlers, and javascript: URLs are removed.":
@@ -426,8 +426,8 @@ const catalogMO: Record<string, string> = {
   "No addons are synced to this account yet.": "अभी तक इस अकाउंट से कोई ऐडऑन सिंक नहीं हुआ है।",
   "No addons installed yet": "अभी तक कोई ऐडऑन इंस्टॉल नहीं किया गया है",
   "No addons match these filters right now.": "अभी इन फ़िल्टर से मेल खाने वाले कोई ऐडऑन नहीं हैं।",
-  "No affiliation, no referral links, and Harbor gets nothing from these. They are just places where money goes further than it does here.":
-    "इनसे कोई संबद्धता नहीं है, कोई रेफ़रल लिंक नहीं है और Harbor को इनसे कुछ नहीं मिलता। ये बस ऐसी जगहें हैं जहाँ पैसे का मोल यहाँ से ज़्यादा मिलता है।",
+  "No affiliation, no referral links, and Loaf gets nothing from these. They are just places where money goes further than it does here.":
+    "इनसे कोई संबद्धता नहीं है, कोई रेफ़रल लिंक नहीं है और Loaf को इनसे कुछ नहीं मिलता। ये बस ऐसी जगहें हैं जहाँ पैसे का मोल यहाँ से ज़्यादा मिलता है।",
   "No art": "कोई आर्ट नहीं",
   "No artists match that search": "उस खोज से मेल खाने वाला कोई कलाकार नहीं मिला",
   "No audio: this stream's audio format (likely Dolby or DTS) is not supported by the HTML5 engine.":
@@ -450,8 +450,8 @@ const catalogMO: Record<string, string> = {
     "कोई चैनल मेल नहीं खाता। कोई दूसरी श्रेणी आज़माएँ या खोज साफ़ करें।",
   "No channels match. Try another group or paste a URL.":
     "कोई चैनल मेल नहीं खाता। कोई दूसरा समूह आज़माएँ या URL पेस्ट करें।",
-  "No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise.":
-    "अभी तक कोई साफ़ रिलीज़ नहीं मिली। यह शायद बहुत नया है। Harbor के फ़िल्टर ने गलत फ़िल्म से जुड़े सभी नतीजे हटा दिए।",
+  "No clean release has surfaced yet. This may be too new. Loaf's filters dropped everything that came back as wrong-movie noise.":
+    "अभी तक कोई साफ़ रिलीज़ नहीं मिली। यह शायद बहुत नया है। Loaf के फ़िल्टर ने गलत फ़िल्म से जुड़े सभी नतीजे हटा दिए।",
   "No collections yet. Add a collections addon to browse curated sets.":
     "अभी कोई संग्रह नहीं है। चुने हुए सेट ब्राउज़ करने के लिए कोई संग्रह ऐडऑन जोड़ें।",
   "No comments yet": "अभी तक कोई टिप्पणी नहीं",
@@ -520,8 +520,8 @@ const catalogMO: Record<string, string> = {
   "No matches yet. Try another title.": "अभी कोई मेल नहीं मिला। कोई और शीर्षक आज़माएँ।",
   "No matches.": "कोई मेल नहीं।",
   "No matches. Try a different search.": "कोई मेल नहीं। कोई दूसरी खोज आज़माएँ।",
-  "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
-    "कोई मेटाडेटा ऐडऑन नहीं मिला। Harbor, Cinemeta को फ़ॉलबैक के तौर पर इस्तेमाल कर रहा है ताकि शीर्षक लोड होते रहें। अगर आप कोई ऐडऑन इंस्टॉल नहीं कर रहे हैं, तो इसे फिर से चालू करें।",
+  "No metadata addon detected. Loaf is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
+    "कोई मेटाडेटा ऐडऑन नहीं मिला। Loaf, Cinemeta को फ़ॉलबैक के तौर पर इस्तेमाल कर रहा है ताकि शीर्षक लोड होते रहें। अगर आप कोई ऐडऑन इंस्टॉल नहीं कर रहे हैं, तो इसे फिर से चालू करें।",
   "No more films to add. Start with what you picked.":
     "जोड़ने के लिए और फ़िल्में नहीं हैं। अपनी चुनी हुई फ़िल्मों से शुरू करें।",
   "No more found for this category.": "इस श्रेणी में और कुछ नहीं मिला।",
@@ -536,9 +536,9 @@ const catalogMO: Record<string, string> = {
     "अभी कोई नोटिफ़िकेशन नहीं है। कोई थीम प्रकाशित करें और उसे लोकप्रिय होते देखें।",
   "No one found by that name.": "उस नाम का कोई व्यक्ति नहीं मिला।",
   "No one recognized on screen right now.": "अभी स्क्रीन पर किसी व्यक्ति की पहचान नहीं हुई।",
-  "No other Harbor answered": "किसी अन्य Harbor ने जवाब नहीं दिया",
-  "No other Harbor answered on this network. One shows up here a moment after it starts.":
-    "इस नेटवर्क पर किसी अन्य Harbor ने जवाब नहीं दिया। कोई Harbor शुरू होने के कुछ पल बाद यहाँ दिखाई देता है।",
+  "No other Loaf answered": "किसी अन्य Loaf ने जवाब नहीं दिया",
+  "No other Loaf answered on this network. One shows up here a moment after it starts.":
+    "इस नेटवर्क पर किसी अन्य Loaf ने जवाब नहीं दिया। कोई Loaf शुरू होने के कुछ पल बाद यहाँ दिखाई देता है।",
   "No peers found": "कोई पीयर नहीं मिला",
   "No people found": "कोई व्यक्ति नहीं मिला",
   "No people match these filters": "इन फ़िल्टरों से मेल खाने वाला कोई व्यक्ति नहीं",
@@ -585,8 +585,8 @@ const catalogMO: Record<string, string> = {
   "No subtitles": "कोई सबटाइटल नहीं",
   "No subtitles found yet. Try the search at the bottom.":
     "अभी कोई सबटाइटल नहीं मिला। नीचे दी गई खोज आज़माएँ।",
-  "No subtitles found. Start anyway, Harbor keeps looking while you watch.":
-    "कोई सबटाइटल नहीं मिला। फिर भी शुरू करें। आपके देखते समय Harbor खोज जारी रखेगा।",
+  "No subtitles found. Start anyway, Loaf keeps looking while you watch.":
+    "कोई सबटाइटल नहीं मिला। फिर भी शुरू करें। आपके देखते समय Loaf खोज जारी रखेगा।",
   "No subtitles found. Try another title above, or adjust the season and episode.":
     "कोई सबटाइटल नहीं मिला। ऊपर कोई दूसरा शीर्षक आज़माएँ या सीज़न और एपिसोड बदलें।",
   "No such captain": "ऐसा कोई कैप्टन नहीं",
@@ -623,8 +623,8 @@ const catalogMO: Record<string, string> = {
   None: "कोई नहीं",
   "None of Trakt's most-anticipated upcoming releases land in this month. Try a different month.":
     "Trakt की सबसे बहुप्रतीक्षित आगामी रिलीज़ में से कोई भी इस महीने नहीं आ रही है। कोई दूसरा महीना आज़माएँ।",
-  "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
-    "आपके किसी भी ऐडऑन ने {season} के लिए डाउनलोड करने योग्य पैकेज नहीं दिया। Harbor फिर भी एपिसोड एक-एक करके ला सकता है, या आप स्रोतों को रीफ़्रेश कर सकते हैं।",
+  "None of your addons returned a downloadable package for {season}. Loaf can still fetch the episodes one at a time, or you can refresh the sources.":
+    "आपके किसी भी ऐडऑन ने {season} के लिए डाउनलोड करने योग्य पैकेज नहीं दिया। Loaf फिर भी एपिसोड एक-एक करके ला सकता है, या आप स्रोतों को रीफ़्रेश कर सकते हैं।",
   "None of your addons returned a downloadable package for {season}. Refresh the sources or check your source settings.":
     "आपके किसी भी ऐडऑन ने {season} के लिए डाउनलोड करने योग्य पैकेज नहीं दिया। स्रोतों को रीफ़्रेश करें या अपनी स्रोत सेटिंग जाँचें।",
   "None yet": "अभी तक कोई नहीं",
@@ -675,8 +675,8 @@ const catalogMO: Record<string, string> = {
     "सेव दबाने तक कुछ नहीं बदलता। यह पेज छोड़ने पर किए गए बदलाव मिट जाएँगे।",
   "Nothing connected yet. Scan a code with your phone.":
     "अभी तक कुछ भी कनेक्ट नहीं है। अपने फ़ोन से कोई कोड स्कैन करें।",
-  "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
-    "किसी और ने जवाब नहीं दिया। इस नेटवर्क पर Harbor शुरू होने के कुछ पल बाद यहाँ दिखाई देता है।",
+  "Nothing else answered. A Loaf shows up here a moment after it starts on this network.":
+    "किसी और ने जवाब नहीं दिया। इस नेटवर्क पर Loaf शुरू होने के कुछ पल बाद यहाँ दिखाई देता है।",
   'Nothing found for "{q}"': '"{q}" के लिए कुछ नहीं मिला',
   'Nothing found for "{q}". {n} of your addons did not answer.':
     '"{q}" के लिए कुछ नहीं मिला। आपके {n} ऐडऑन ने जवाब नहीं दिया।',
@@ -696,8 +696,8 @@ const catalogMO: Record<string, string> = {
   "Nothing in this filter. Choose All to see everything that answered.":
     "इस फ़िल्टर में कुछ नहीं है। जवाब देने वाले सभी स्रोत देखने के लिए सभी चुनें।",
   "Nothing in {genre} right now.": "अभी {genre} में कुछ नहीं है।",
-  "Nothing is uploaded and nothing ships with Harbor. Everything stays on this device and you are responsible for the images you add.":
-    "न कुछ अपलोड होता है, न Harbor के साथ कोई सामग्री मिलती है। सब कुछ इसी डिवाइस पर रहता है और आपके जोड़े गए चित्रों की ज़िम्मेदारी आपकी है।",
+  "Nothing is uploaded and nothing ships with Loaf. Everything stays on this device and you are responsible for the images you add.":
+    "न कुछ अपलोड होता है, न Loaf के साथ कोई सामग्री मिलती है। सब कुछ इसी डिवाइस पर रहता है और आपके जोड़े गए चित्रों की ज़िम्मेदारी आपकी है।",
   "Nothing left in today's picks": "आज की पसंद में कुछ नहीं बचा",
   "Nothing left to confirm while P2P is disabled.": "P2P बंद होने पर पुष्टि करने के लिए कुछ नहीं बचा।",
   "Nothing matched this filter. Try another category or change your region in Settings.":
@@ -711,8 +711,8 @@ const catalogMO: Record<string, string> = {
   "Nothing saved on Trakt yet.": "Trakt पर अभी तक कुछ सेव नहीं है।",
   "Nothing saved yet. Add a title from any details page.":
     "अभी तक कुछ सेव नहीं है। किसी भी विवरण पेज से कोई शीर्षक जोड़ें।",
-  "Nothing selected. Harbor will not load a subtitle on its own.":
-    "कुछ भी चुना नहीं गया। Harbor अपने आप कोई सबटाइटल लोड नहीं करेगा।",
+  "Nothing selected. Loaf will not load a subtitle on its own.":
+    "कुछ भी चुना नहीं गया। Loaf अपने आप कोई सबटाइटल लोड नहीं करेगा।",
   "Nothing sent yet. Change something and it goes up on its own.":
     "अभी तक कुछ नहीं भेजा गया। कुछ बदलें और वह अपने आप अपलोड हो जाएगा।",
   "Nothing this month": "इस महीने कुछ नहीं है",
@@ -734,13 +734,13 @@ const catalogMO: Record<string, string> = {
   "Nothing watched yet.": "अभी तक कुछ नहीं देखा।",
   "Nothing watched yet. Press play on something.": "अभी तक कुछ नहीं देखा। कुछ चलाने के लिए प्ले दबाएँ।",
   "Nothing yet": "अभी तक कुछ नहीं",
-  "Nothing you have already set is lost. Harbor picks this back up where you left it.":
-    "आपने जो कुछ पहले से सेट किया है, उसमें से कुछ भी नहीं मिटेगा। Harbor वहीं से फिर शुरू करेगा जहाँ आपने छोड़ा था।",
+  "Nothing you have already set is lost. Loaf picks this back up where you left it.":
+    "आपने जो कुछ पहले से सेट किया है, उसमें से कुछ भी नहीं मिटेगा। Loaf वहीं से फिर शुरू करेगा जहाँ आपने छोड़ा था।",
   Notification: "सूचना",
   Notifications: "सूचनाएँ",
   Now: "अभी",
   "Now Playing": "अभी चल रहा है",
-  "Now on Harbor": "अब Harbor पर",
+  "Now on Loaf": "अब Loaf पर",
   "Now playing": "अभी चल रहा है",
   "Now playing touchpad. Swipe to move focus on the display, tap to select.":
     "अभी चल रहे मीडिया का टचपैड। डिस्प्ले पर फ़ोकस ले जाने के लिए स्वाइप करें, चुनने के लिए टैप करें।",
@@ -769,8 +769,8 @@ const catalogMO: Record<string, string> = {
   "OVA of the Year": "वर्ष का OVA",
   Off: "बंद",
   "Off (use CPU)": "बंद (CPU का उपयोग करें)",
-  "Off by default, so your controller only drives Harbor while it is the focused window. Leave it off if you play games with the same controller.":
-    "डिफ़ॉल्ट रूप से बंद, इसलिए आपका कंट्रोलर Harbor को तभी नियंत्रित करता है जब उसकी विंडो फ़ोकस में हो। अगर आप इसी कंट्रोलर से गेम खेलते हैं, तो इसे बंद रखें।",
+  "Off by default, so your controller only drives Loaf while it is the focused window. Leave it off if you play games with the same controller.":
+    "डिफ़ॉल्ट रूप से बंद, इसलिए आपका कंट्रोलर Loaf को तभी नियंत्रित करता है जब उसकी विंडो फ़ोकस में हो। अगर आप इसी कंट्रोलर से गेम खेलते हैं, तो इसे बंद रखें।",
   "Off by default. Let visitors see what you have been watching":
     "डिफ़ॉल्ट रूप से बंद। विज़िटर को देखने दें कि आप क्या देखते रहे हैं",
   "Off by default. Show what you are watching right now, or your watch party, on your profile. Applies instantly":
@@ -815,8 +815,8 @@ const catalogMO: Record<string, string> = {
     "चालू करने पर टाइटल आपकी मेटाडेटा भाषा में दिखते हैं (डिफ़ॉल्ट रूप से अंग्रेज़ी)। बंद करने पर हर टाइटल अपनी मूल भाषा में रहता है, इसलिए ऐनिमे और विदेशी फ़िल्मों के नाम उनकी अपनी भाषा में दिखते हैं।",
   "On the card": "कार्ड पर",
   "On the poster": "पोस्टर पर",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
-    "वेब पर Harbor केवल उन्हीं ऐडऑन तक पहुँच सकता है जो ब्राउज़र एक्सेस की अनुमति देते हैं (Torrentio, TorBox, Cinemeta)। रिलीज़ न हुए शीर्षकों के लिए आम तौर पर अभी कोई सोर्स उपलब्ध नहीं होता।",
+  "On the web, Loaf can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
+    "वेब पर Loaf केवल उन्हीं ऐडऑन तक पहुँच सकता है जो ब्राउज़र एक्सेस की अनुमति देते हैं (Torrentio, TorBox, Cinemeta)। रिलीज़ न हुए शीर्षकों के लिए आम तौर पर अभी कोई सोर्स उपलब्ध नहीं होता।",
   "On themoviedb.org, open Settings.": "themoviedb.org पर सेटिंग्स खोलें।",
   "On this computer": "इस कंप्यूटर पर",
   "On this device": "इस डिवाइस पर",
@@ -849,11 +849,11 @@ const catalogMO: Record<string, string> = {
   "One release": "एक रिलीज़",
   "One switch powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "एक स्विच इस पेज की हर चीज़ चालू करता है: वेब ऐप, फ़ोन रिमोट और मंगा रीडर रिमोट।",
-  "One switch serves Harbor on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
-    "एक स्विच आपके नेटवर्क पर Harbor उपलब्ध कराता है। नीचे दिया गया कोड अपने फ़ोन से स्कैन करें या उसी Wi-Fi नेटवर्क से जुड़े किसी भी डिवाइस पर दिया गया पता खोलें।",
+  "One switch serves Loaf on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
+    "एक स्विच आपके नेटवर्क पर Loaf उपलब्ध कराता है। नीचे दिया गया कोड अपने फ़ोन से स्कैन करें या उसी Wi-Fi नेटवर्क से जुड़े किसी भी डिवाइस पर दिया गया पता खोलें।",
   "One-tap looks": "एक टैप में नया रूप",
-  "One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.":
-    "एक बार के सेटअप में शेडर पैक (लगभग 1 MB) Harbor में डाउनलोड होता है। फ़ाइलें खोजने की ज़रूरत नहीं।",
+  "One-time setup downloads the shader pack (about 1 MB) into Loaf. No files to hunt down.":
+    "एक बार के सेटअप में शेडर पैक (लगभग 1 MB) Loaf में डाउनलोड होता है। फ़ाइलें खोजने की ज़रूरत नहीं।",
   Ongoing: "जारी",
   Online: "ऑनलाइन",
   "Online now": "अभी ऑनलाइन",
@@ -891,10 +891,10 @@ const catalogMO: Record<string, string> = {
   "Open Cloudflare Workers": "Cloudflare Workers खोलें",
   "Open Cloudflare token page": "Cloudflare टोकन पेज खोलें",
   "Open Discord's webhook help": "Discord की वेबहुक सहायता खोलें",
-  "Open Harbor on desktop to link Discord.": "Discord को लिंक करने के लिए डेस्कटॉप पर Harbor खोलें।",
-  "Open Harbor on desktop to verify ownership in your browser.":
-    "अपने ब्राउज़र में स्वामित्व सत्यापित करने के लिए डेस्कटॉप पर Harbor खोलें।",
-  "Open Harbor's settings outside playback.": "प्लेबैक के बाहर Harbor की सेटिंग्स खोलें।",
+  "Open Loaf on desktop to link Discord.": "Discord को लिंक करने के लिए डेस्कटॉप पर Loaf खोलें।",
+  "Open Loaf on desktop to verify ownership in your browser.":
+    "अपने ब्राउज़र में स्वामित्व सत्यापित करने के लिए डेस्कटॉप पर Loaf खोलें।",
+  "Open Loaf's settings outside playback.": "प्लेबैक के बाहर Loaf की सेटिंग्स खोलें।",
   "Open Languages": "भाषाएँ खोलें",
   "Open Letterboxd profile": "Letterboxd प्रोफ़ाइल खोलें",
   "Open Library settings": "लाइब्रेरी सेटिंग्स खोलें",
@@ -903,7 +903,7 @@ const catalogMO: Record<string, string> = {
   "Open Range": "रेंज खोलें",
   "Open SVP": "SVP खोलें",
   "Open Settings": "सेटिंग्स खोलें",
-  "Open Settings, then Harbor Relay.": "सेटिंग्स खोलें, फिर Harbor Relay खोलें।",
+  "Open Settings, then Loaf Relay.": "सेटिंग्स खोलें, फिर Loaf Relay खोलें।",
   "Open Settings, then System, then Advanced system settings.":
     "Settings खोलें, फिर System और उसके बाद Advanced system settings खोलें।",
   "Open Setup": "सेटअप खोलें",
@@ -914,8 +914,8 @@ const catalogMO: Record<string, string> = {
   "Open Trakt profile": "Trakt प्रोफ़ाइल खोलें",
   "Open Voyages": "यात्राएँ खोलें",
   "Open a folder": "फ़ोल्डर खोलें",
-  "Open a manga on Harbor to control the reader from here.":
-    "यहाँ से रीडर को नियंत्रित करने के लिए Harbor में कोई मंगा खोलें।",
+  "Open a manga on Loaf to control the reader from here.":
+    "यहाँ से रीडर को नियंत्रित करने के लिए Loaf में कोई मंगा खोलें।",
   "Open a quick issue": "त्वरित समस्या दर्ज करें",
   "Open a terminal and run: brew install ffmpeg": "टर्मिनल खोलें और चलाएँ: brew install ffmpeg",
   "Open a terminal and run: winget install Gyan.FFmpeg":
@@ -1012,8 +1012,8 @@ const catalogMO: Record<string, string> = {
     "साइन इन करने और रेटिंग देने के लिए stremio-addons.net आपके ब्राउज़र में खोला जा रहा है",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple accounts.":
     "Stremio को आपके ब्राउज़र में खोलता है। ईमेल, Facebook और Apple अकाउंट के साथ काम करता है।",
-  "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
-    "Stremio को आपके ब्राउज़र में खोलता है। ईमेल, Facebook और Apple के साथ काम करता है। Harbor को आपका पासवर्ड कभी दिखाई नहीं देता।",
+  "Opens Stremio in your browser. Works with email, Facebook, and Apple. Loaf never sees your password.":
+    "Stremio को आपके ब्राउज़र में खोलता है। ईमेल, Facebook और Apple के साथ काम करता है। Loaf को आपका पासवर्ड कभी दिखाई नहीं देता।",
   "Opens the folder holding the DHT cache and active transfer data.":
     "DHT कैश और सक्रिय ट्रांसफ़र डेटा वाला फ़ोल्डर खोलता है।",
   "Opens the free signup page": "मुफ़्त साइनअप पेज खोलता है",
@@ -1025,8 +1025,8 @@ const catalogMO: Record<string, string> = {
   "Optional. TheIntroDB answers without a key, but a key raises your rate limit so timing keeps arriving when you binge. Get one at":
     "वैकल्पिक। TheIntroDB बिना कुंजी के भी जवाब देता है, लेकिन कुंजी जोड़ने पर आपकी रेट लिमिट बढ़ जाती है, जिससे लगातार कई एपिसोड देखते समय भी टाइमिंग मिलती रहती है। कुंजी यहाँ से लें:",
   Options: "विकल्प",
-  "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Harbor writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
-    "लाइब्रेरी → लोकल टैब के विकल्प: वे फ़ोल्डर जिन्हें आप अपनी ड्राइव से स्कैन करते हैं। मेटाडेटा एक्सपोर्ट करने पर Harbor हर फ़ाइल के पास Kodi-शैली की .nfo फ़ाइल बनाता है और नीचे दिए गए आकारों में आर्टवर्क डाउनलोड करता है।",
+  "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Loaf writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
+    "लाइब्रेरी → लोकल टैब के विकल्प: वे फ़ोल्डर जिन्हें आप अपनी ड्राइव से स्कैन करते हैं। मेटाडेटा एक्सपोर्ट करने पर Loaf हर फ़ाइल के पास Kodi-शैली की .nfo फ़ाइल बनाता है और नीचे दिए गए आकारों में आर्टवर्क डाउनलोड करता है।",
   "Or browse curated packs and import a link": "या चुने हुए पैक ब्राउज़ करके कोई लिंक इंपोर्ट करें",
   "Or just zip up images": "या सिर्फ़ इमेज की ZIP फ़ाइल बनाएँ",
   "Or paste a stream URL": "या स्ट्रीम URL पेस्ट करें",
@@ -1079,13 +1079,13 @@ const catalogMO: Record<string, string> = {
   "more events": "और इवेंट",
   movies: "फ़िल्में",
   mpv: "mpv",
-  "mpv is required for recording. Install mpv and restart Harbor.":
-    "रिकॉर्डिंग के लिए mpv ज़रूरी है। mpv इंस्टॉल करके Harbor को रीस्टार्ट करें।",
+  "mpv is required for recording. Install mpv and restart Loaf.":
+    "रिकॉर्डिंग के लिए mpv ज़रूरी है। mpv इंस्टॉल करके Loaf को रीस्टार्ट करें।",
   "mpv on the desktop app, HTML5 in the browser. The right engine without thinking about it.":
     "डेस्कटॉप ऐप में mpv, ब्राउज़र में HTML5। हर जगह सही इंजन, अपने आप।",
   "mpv.conf": "mpv.conf",
   "n/a": "लागू नहीं",
-  "name it Harbor, hit": "इसे Harbor नाम दें, फिर दबाएँ",
+  "name it Loaf, hit": "इसे Loaf नाम दें, फिर दबाएँ",
   "natural-harmonia-gropius/hdr-toys": "natural-harmonia-gropius/hdr-toys",
   "nav.addons": "ऐडऑन",
   "nav.anime": "एनीमे",
@@ -1153,8 +1153,7 @@ const catalogMO: Record<string, string> = {
   "You have sent a lot of collections today. Try again tomorrow.":
     "आपने आज बहुत सारे कलेक्शन भेज दिए हैं। कल फिर कोशिश करें।",
   "This collection's name or description is not allowed.": "इस कलेक्शन का नाम या विवरण मान्य नहीं है।",
-  "Sign in to Harbor to send collections to friends.":
-    "दोस्तों को कलेक्शन भेजने के लिए Harbor में साइन इन करें।",
+  "Sign in to Loaf to send collections to friends.": "दोस्तों को कलेक्शन भेजने के लिए Loaf में साइन इन करें।",
   "Add a movie or show to this collection first.": "पहले इस कलेक्शन में कोई फ़िल्म या शो जोड़ें।",
   "Could not load your friends.": "आपके दोस्त लोड नहीं हो सके।",
   "You have no friends yet. Add someone from their profile first.":

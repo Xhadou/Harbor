@@ -1,8 +1,8 @@
 # windows-installed.ps1 -Installer <setup.exe> -Out <folder>
 #
-# Installs Harbor the way a person would but silently, starts the installed app, looks at its
+# Installs Loaf the way a person would but silently, starts the installed app, looks at its
 # window, closes it and uninstalls it. It also checks that a Windows without anything extra
-# has every library Harbor asks for: GitHub's machine has more than that, so starting there
+# has every library Loaf asks for: GitHub's machine has more than that, so starting there
 # proves nothing about it.
 param(
   [Parameter(Mandatory)] [string] $Installer,
@@ -10,7 +10,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null
-$folder = Join-Path $env:LOCALAPPDATA 'Harbor for Windows'
+$folder = Join-Path $env:LOCALAPPDATA 'Loaf'
 $exe = Join-Path $folder 'harbor-windows.exe'
 
 Add-Type -AssemblyName System.Drawing
@@ -98,7 +98,7 @@ if ($text.Contains('releases/latest/download/latest.json')) { throw "it looks at
 $text = $null
 $bytes = $null
 
-# Stremio's own server may be running. It has this name, and Harbor has to leave it alone.
+# Stremio's own server may be running. It has this name, and Loaf has to leave it alone.
 $standIn = Join-Path (New-Item -ItemType Directory -Force (Join-Path $env:TEMP 'stand-in')) 'stremio-server.exe'
 Copy-Item (Get-Command node.exe).Source $standIn
 $server = Start-Process $standIn -ArgumentList '-e', 'setInterval(Object,1000)' -WindowStyle Hidden -PassThru
@@ -110,14 +110,14 @@ $log = Join-Path $Out 'installed.log'
 $harbor = Start-Process $exe -PassThru -RedirectStandardError $log
 $shown = Wait-Until 60 {
   $harbor.Refresh()
-  if ($harbor.HasExited) { throw "Harbor ended by itself with code $($harbor.ExitCode)" }
+  if ($harbor.HasExited) { throw "Loaf ended by itself with code $($harbor.ExitCode)" }
   $harbor.MainWindowHandle -ne 0 -and [Screen]::IsWindowVisible($harbor.MainWindowHandle)
 }
 if (-not $shown) { throw 'no visible window after 60 s' }
 Start-Sleep -Seconds 15
 $harbor.Refresh()
-if ($harbor.HasExited) { throw "Harbor ended by itself with code $($harbor.ExitCode)" }
-if (-not $harbor.Responding) { throw 'Harbor does not respond' }
+if ($harbor.HasExited) { throw "Loaf ended by itself with code $($harbor.ExitCode)" }
+if (-not $harbor.Responding) { throw 'Loaf does not respond' }
 Save-Window $harbor 'installed.png'
 
 Write-Host '== close'
@@ -128,11 +128,11 @@ $asked = Get-Date
 $closed = Wait-Until 20 { $harbor.HasExited }
 if (-not $closed) { $harbor.Kill() }
 Get-Content $log | Write-Host
-if (-not $closed) { throw 'Harbor was still running 20 s after its window was closed' }
+if (-not $closed) { throw 'Loaf was still running 20 s after its window was closed' }
 
 $took = ($harbor.ExitTime - $asked).TotalSeconds
 Write-Host "gone after $([Math]::Round($took, 1)) s"
-if ($took -gt 4) { throw 'Harbor took too long to quit' }
+if ($took -gt 4) { throw 'Loaf took too long to quit' }
 
 Write-Host '== open while it quits'
 $name = [IO.Path]::GetFileNameWithoutExtension($exe)
@@ -155,12 +155,12 @@ if ($next) {
   [void]$next.CloseMainWindow()
 }
 $ended = Wait-Until 20 { -not (Get-Process $name -ErrorAction SilentlyContinue) }
-if (-not $opened) { throw 'Harbor did not open again after quitting' }
-if (-not $ended) { throw 'Harbor was still running 20 s after its last window was closed' }
+if (-not $opened) { throw 'Loaf did not open again after quitting' }
+if (-not $ended) { throw 'Loaf was still running 20 s after its last window was closed' }
 
 $survived = -not $server.HasExited
 if ($survived) { $server.Kill() }
-if (-not $survived) { throw 'Harbor ended a stremio-server it did not start' }
+if (-not $survived) { throw 'Loaf ended a stremio-server it did not start' }
 Write-Host 'the other stremio-server was left alone'
 
 Write-Host '== uninstall'

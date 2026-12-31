@@ -2,8 +2,8 @@ const miscA: Record<string, string> = {
   " · Series": " · Dizi",
   '"Compound" interest is calculated on:': '"Bileşik" faiz ne üzerinden hesaplanır?',
   "#{position} in {label} Today": "Bugün {label} listesinde #{position}",
-  "'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    " için kurulum sayfası Harbor'ın yerleşik tarayıcısında açılır. Seçeneklerinizi belirleyin. Sayfadaki Yükle'ye tıkladığınızda Harbor bağlantıyı otomatik olarak yakalar ve eklentiyi günceller.",
+  "'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.":
+    " için kurulum sayfası Loaf'un yerleşik tarayıcısında açılır. Seçeneklerinizi belirleyin. Sayfadaki Yükle'ye tıkladığınızda Loaf bağlantıyı otomatik olarak yakalar ve eklentiyi günceller.",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     " için kurulum sayfasını açın. Seçeneklerinizi belirleyin, ardından verilen yükleme bağlantısını kopyalayıp eklentiyi güncellemek için aşağıya yapıştırın.",
   "+ Watchlist": "+ İzleme Listesi",
@@ -14,7 +14,7 @@ const miscA: Record<string, string> = {
   "1 hour": "1 saat",
   "1 hr": "1 sa.",
   "1 new episode since you last watched": "Son izlediğinizden beri 1 yeni bölüm",
-  "1 other Harbor": "1 Harbor daha",
+  "1 other Loaf": "1 Loaf daha",
   "1 selected": "1 seçildi",
   "1 title needs review — help us identify it.":
     "1 başlığın incelenmesi gerekiyor; bunu belirlememize yardımcı olun.",
@@ -71,15 +71,15 @@ const miscA: Record<string, string> = {
   "90s": "90'lar",
   "@{handle} will be removed from your friends. You can add them again later.":
     "@{handle} arkadaşlarınızdan kaldırılacak. Daha sonra tekrar ekleyebilirsiniz.",
-  "A Harbor account": "Bir Harbor hesabı",
+  "A Loaf account": "Bir Loaf hesabı",
   'A bill is set up via "direct debit". The biller can:':
     'Bir fatura için "otomatik ödeme talimatı" verilmiş. Faturayı düzenleyen taraf şunu yapabilir:',
   "A blend of the sources above by percentile. Degrades gracefully when one is missing.":
     "Yukarıdaki kaynakların yüzdelik dilime göre harmanlanmış hâli. Kaynaklardan biri eksik olduğunda sorunsuz çalışmaya devam eder.",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
-    "Tarayıcıda AniList sekmesi açıldı. Orada Harbor'u onaylayın, ardından sekmenin üstündeki adresi (varsa jetonu) kopyalayıp aşağıya yapıştırın.",
-  "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
-    "MyAnimeList'te bir tarayıcı sekmesi açıldı. Harbor'a orada izin verin, ardından kodu veya sayfa URL'sini kopyalayıp aşağıya yapıştırın.",
+  "A browser tab opened on AniList. Approve Loaf there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "Tarayıcıda AniList sekmesi açıldı. Orada Loaf'u onaylayın, ardından sekmenin üstündeki adresi (varsa jetonu) kopyalayıp aşağıya yapıştırın.",
+  "A browser tab opened on MyAnimeList. Approve Loaf there, then copy the code or the page URL and paste it below.":
+    "MyAnimeList'te bir tarayıcı sekmesi açıldı. Loaf'a orada izin verin, ardından kodu veya sayfa URL'sini kopyalayıp aşağıya yapıştırın.",
   'A charge on your bank app sits as "pending" for a day. The merchant is:':
     'Banka uygulamanızdaki bir ödeme bir gün boyunca "beklemede" görünüyor. Satıcı şunu yapıyor:',
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
@@ -93,8 +93,8 @@ const miscA: Record<string, string> = {
     "Sağlayıcınızdan doğrudan bir .m3u veya .m3u8 adresi",
   'A document needs to be "notarised". You take it to someone who will:':
     'Bir belgenin "noter onaylı" olması gerekiyor. Belgeyi götürdüğünüz kişinin yapacağı işlem hangisidir?',
-  "A filter applies everywhere Harbor picks a stream: the source picker, the instant pick, and Big Picture on TV.":
-    "Filtre, Harbor'ın yayın seçtiği her yerde geçerlidir: kaynak seçici, anında seçim ve TV'deki Big Picture.",
+  "A filter applies everywhere Loaf picks a stream: the source picker, the instant pick, and Big Picture on TV.":
+    "Filtre, Loaf'un yayın seçtiği her yerde geçerlidir: kaynak seçici, anında seçim ve TV'deki Big Picture.",
   "A fixed amount every month": "Her ay sabit bir tutar",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "En üstte öne çıkan içerik; ardından İlk 10, Trendler, Vizyondakiler ve hizmet satırlarınız.",
@@ -182,7 +182,7 @@ const miscA: Record<string, string> = {
   Add: "Ekle",
   "Add a Google Books API key for book titles, covers, authors, and descriptions. Wikidata works automatically as the final metadata fallback.":
     "Kitap adları, kapaklar, yazarlar ve açıklamalar için bir Google Books API anahtarı ekleyin. Wikidata, son meta veri yedek kaynağı olarak otomatik çalışır.",
-  "Add a TMDB key for the full Harbor": "Harbor'ın tüm özellikleri için bir TMDB anahtarı ekleyin",
+  "Add a TMDB key for the full Loaf": "Loaf'un tüm özellikleri için bir TMDB anahtarı ekleyin",
   "Add a TMDB key in Settings to fill this page with curated series rows.":
     "Bu sayfayı seçilmiş dizi satırlarıyla doldurmak için Ayarlar'a bir TMDB anahtarı ekleyin.",
   "Add a TMDB key in Settings to see cast, related titles, and trailers here.":
@@ -204,8 +204,8 @@ const miscA: Record<string, string> = {
   "Add a playlist": "Oynatma listesi ekle",
   "Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.":
     "Başka biri için profil ekleyin; herkesin İzlemeye Devam Et listesi, izleme geçmişi ve ilerlemesi ayrı kalsın.",
-  "Add a series above and Harbor will grab each new episode as it airs, on your terms.":
-    "Yukarıdan bir dizi ekleyin; Harbor, belirlediğiniz koşullara göre yayınlanan her yeni bölümü otomatik olarak indirir.",
+  "Add a series above and Loaf will grab each new episode as it airs, on your terms.":
+    "Yukarıdan bir dizi ekleyin; Loaf, belirlediğiniz koşullara göre yayınlanan her yeni bölümü otomatik olarak indirir.",
   "Add a series to auto-download": "Otomatik indirmek için bir dizi ekle",
   "Add a source": "Kaynak ekle",
   "Add a video": "Video ekle",
@@ -216,15 +216,15 @@ const miscA: Record<string, string> = {
   "Add to MAL": "MAL'a ekle",
   "Add to watchlist": "İzleme listesine ekle",
   "Add to {name}": "{name} listesine ekle",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
-    "Harbor izleme listenizdeki {n} başlık Trakt'a eklensin mi? Trakt, zaten bulunanları atlar.",
-  "Add {n} titles from your Trakt watchlist to Harbor?":
-    "Trakt izleme listenizdeki {n} başlık Harbor'a eklensin mi?",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.":
+    "Loaf izleme listenizdeki {n} başlık Trakt'a eklensin mi? Trakt, zaten bulunanları atlar.",
+  "Add {n} titles from your Trakt watchlist to Loaf?":
+    "Trakt izleme listenizdeki {n} başlık Loaf'a eklensin mi?",
   "Add {title} to MyAnimeList": "{title} başlığını MyAnimeList'e ekle",
   "Added to stremio-addons.net in the last 14 days":
     "Son 14 gün içinde stremio-addons.net'e eklendi",
   "Added to {page}": "{page} sayfasına eklendi",
-  "Added {n} to your Harbor watchlist": "Harbor izleme listenize {n} başlık eklendi",
+  "Added {n} to your Loaf watchlist": "Loaf izleme listenize {n} başlık eklendi",
   Addon: "Eklenti",
   "Addon order (locked)": "Eklenti sırası (kilitli)",
   "Addon setup": "Eklenti kurulumu",
@@ -278,8 +278,8 @@ const miscA: Record<string, string> = {
     "Yıldız seçiciyi kullanarak filmlere, dizilere ve animelere doğrudan puan vermeyi sağlar.",
   "Already have a TMDB login? Sign in and skip ahead. Otherwise press Register and fill in a username, password and email.":
     "Zaten bir TMDB hesabınız var mı? Oturum açıp sonraki adımlara geçin. Yoksa Kaydol'a basıp kullanıcı adı, parola ve e-posta adresi girin.",
-  "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
-    "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.",
+  "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.":
+    "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.",
   Alternate: "Alternatif",
   "Always re-encode when casting": "Yayınlarken her zaman yeniden kodla",
   "Always show the report button": "Bildir düğmesini her zaman göster",
@@ -328,8 +328,8 @@ const miscA: Record<string, string> = {
   "Any rating": "Tüm puanlar",
   "Any source": "Herhangi bir kaynak",
   "Anyone can find and join from search": "Herkes aramada bulup katılabilir",
-  "Anyone with the link can open this collection once your Harbor server is live.":
-    "Harbor sunucunuz yayına alındığında bağlantıya sahip herkes bu koleksiyonu açabilir.",
+  "Anyone with the link can open this collection once your Loaf server is live.":
+    "Loaf sunucunuz yayına alındığında bağlantıya sahip herkes bu koleksiyonu açabilir.",
   "Appear offline": "Çevrimdışı görün",
   "Applies to both audio and subtitle tracks. You can still pick a skipped track by hand in the player.":
     "Hem ses hem de altyazı parçaları için geçerlidir. Atlanan bir parçayı oynatıcıdan yine de elle seçebilirsiniz.",
@@ -348,7 +348,7 @@ const miscA: Record<string, string> = {
   "Ask after": "Şu süreden sonra sor",
   "Ask before leaving": "Çıkmadan önce sor",
   "Ask if you are still watching": "Hâlâ izleyip izlemediğinizi sor",
-  "Asking that Harbor to show a code": "Harbor'dan kod göstermesi isteniyor",
+  "Asking that Loaf to show a code": "Loaf'tan kod göstermesi isteniyor",
   "Asks first: carry on, or start over.":
     "Önce devam etmek mi, baştan başlamak mı istediğinizi sorar.",
   Aspect: "En boy oranı",
@@ -359,10 +359,10 @@ const miscA: Record<string, string> = {
   "Audio position": "Ses konumu",
   Aurora: "Aurora",
   Australia: "Avustralya",
-  "Authorize Harbor on AniList": "Harbor'ı AniList'te yetkilendir",
-  "Authorize Harbor on MyAnimeList": "Harbor'ı MyAnimeList'te yetkilendir",
-  "Authorize Harbor on Simkl": "Harbor'ı Simkl'de yetkilendir",
-  "Authorize Harbor on Trakt": "Harbor'ı Trakt'ta yetkilendir",
+  "Authorize Loaf on AniList": "Loaf'u AniList'te yetkilendir",
+  "Authorize Loaf on MyAnimeList": "Loaf'u MyAnimeList'te yetkilendir",
+  "Authorize Loaf on Simkl": "Loaf'u Simkl'de yetkilendir",
+  "Authorize Loaf on Trakt": "Loaf'u Trakt'ta yetkilendir",
   "Authorized {when}": "{when} yetkilendirildi",
   "Auto follows your connection speed.": "Otomatik seçeneği bağlantı hızınıza uyum sağlar.",
   "Auto is best for most people. mpv handles the trickiest 4K, HDR, and audio formats.":
@@ -401,8 +401,8 @@ const miscA: Record<string, string> = {
   "Back 10s": "10 sn. geri",
   "Back on TMDB, click your avatar in the top right and choose Settings from the menu.":
     "TMDB'ye dönün, sağ üstteki avatarınıza tıklayın ve menüden Ayarlar'ı seçin.",
-  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own.":
-    "API sayfasına dönüp en alta kaydırın. API Key altındaki değeri kopyalayıp Harbor'a yapıştırın. Harbor bunu otomatik olarak kaydeder.",
+  "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Loaf. Loaf saves it on its own.":
+    "API sayfasına dönüp en alta kaydırın. API Key altındaki değeri kopyalayıp Loaf'a yapıştırın. Loaf bunu otomatik olarak kaydeder.",
   "Back to collections": "Koleksiyonlara dön",
   "Back to the window?": "Pencereye dönülsün mü?",
   "Back to threads": "Konulara dön",
@@ -459,8 +459,8 @@ const miscA: Record<string, string> = {
   Better: "Daha iyi",
   "Better match": "Daha iyi eşleşme",
   "Beyond Hollywood": "Hollywood'un Ötesinde",
-  "Big Picture closes. Harbor keeps running behind it.":
-    "Big Picture kapanır. Harbor arka planda çalışmaya devam eder.",
+  "Big Picture closes. Loaf keeps running behind it.":
+    "Big Picture kapanır. Loaf arka planda çalışmaya devam eder.",
   "Bigger buffer for slow connections": "Yavaş bağlantılar için daha büyük arabellek",
   "Birthplace, not nationality": "Milliyet değil, doğum yeri",
   Black: "Siyah",
@@ -529,7 +529,7 @@ const miscA: Record<string, string> = {
   "Built for desktop resolutions": "Masaüstü çözünürlükleri için tasarlandı",
   "Built from IMDb's public datasets. Career ratings volume.":
     "IMDb'nin herkese açık veri kümelerinden oluşturuldu. Kariyer boyunca aldığı değerlendirme sayısı.",
-  "Built into Harbor": "Harbor'a yerleşik",
+  "Built into Loaf": "Loaf'a yerleşik",
   "Bulk upload is not live yet, sending one rating per second.":
     "Toplu yükleme henüz kullanıma hazır değil; saniyede bir puan gönderiliyor.",
   Button: "Düğme",
@@ -545,8 +545,8 @@ const miscA: Record<string, string> = {
   "Cache location": "Önbellek konumu",
   "Cached on {name}": "{name} üzerinde önbelleğe alındı",
   Caches: "Önbellekler",
-  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
-    "Bunları onclick işleyicilerinden veya tema JS'nizden çağırın. Kararlı ve güvenlidirler: Her biri gerçek Harbor özelliğini çalıştırır. Böylece Harbor menü öğeleri eklediğinde uygulama çerçeveniz güncelliğini yitirmez.",
+  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Loaf feature, so your chrome never goes stale when Loaf adds menu items.":
+    "Bunları onclick işleyicilerinden veya tema JS'nizden çağırın. Kararlı ve güvenlidirler: Her biri gerçek Loaf özelliğini çalıştırır. Böylece Loaf menü öğeleri eklediğinde uygulama çerçeveniz güncelliğini yitirmez.",
   "Cam-quality picture with audio plugged into the projector or a separate recorder. Sound is clean, but the image is still a theater capture. Better than CAM, far below a real release.":
     "Projektörden veya ayrı bir kayıt cihazından doğrudan alınan sesin eşlik ettiği kamera kalitesinde görüntü. Ses temizdir ancak görüntü hâlâ sinema salonu çekimidir. CAM'den iyidir ancak gerçek bir sürümün çok gerisindedir.",
   "Camcorder rip": "Kamera kaydı",
@@ -557,8 +557,8 @@ const miscA: Record<string, string> = {
   Cancelled: "İptal Edildi",
   Cancelling: "İptal ediliyor",
   Cannes: "Cannes",
-  "Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.":
-    "Önbelleğin kullanabileceği disk alanını sınırlayın. Sınır aşıldığında Harbor önce en eski dosyaları siler. Bu sınır, uygulama başlatıldığında ve yayınlar kapatıldığında uygulanır.",
+  "Cap how much disk the cache can use. When it goes over, Loaf deletes the oldest files first. Enforced on launch and as streams close.":
+    "Önbelleğin kullanabileceği disk alanını sınırlayın. Sınır aşıldığında Loaf önce en eski dosyaları siler. Bu sınır, uygulama başlatıldığında ve yayınlar kapatıldığında uygulanır.",
   "Captured directly from a film reel via a telecine machine. Picture is solid but colors can drift, and these are rare. Treat it as a stand-in until the official release lands.":
     "Telecine cihazıyla doğrudan film makarasından kaydedilmiştir. Görüntü iyidir ancak renkler sapabilir ve bu kayıtlar nadir bulunur. Resmî sürüm çıkana kadar geçici bir alternatif olarak değerlendirin.",
   "Card behaviour": "Kart davranışı",
@@ -567,8 +567,7 @@ const miscA: Record<string, string> = {
   Center: "Orta",
   "Change server": "Sunucuyu değiştir",
   "Change source, current source {name}": "Kaynağı değiştir, mevcut kaynak: {name}",
-  "Changes not saved to your Harbor account yet":
-    "Değişiklikler henüz Harbor hesabınıza kaydedilmedi",
+  "Changes not saved to your Loaf account yet": "Değişiklikler henüz Loaf hesabınıza kaydedilmedi",
   "Change…": "Değiştir…",
   "Changing the location restarts the engine. Clearing removes all cached stream files right away; anything you reopen will re-fetch.":
     "Konumu değiştirmek motoru yeniden başlatır. Temizleme işlemi, önbelleğe alınmış tüm yayın dosyalarını hemen kaldırır. Yeniden açtığınız içerikler tekrar alınır.",
@@ -629,10 +628,10 @@ const miscA: Record<string, string> = {
   "Clear the balance in equal monthly steps": "Borcu eşit aylık ödemelerle kapatırsınız",
   Clearing: "Temizleniyor",
   "Clearing…": "Temizleniyor…",
-  "Clears the URL from Harbor. The Worker keeps running on Cloudflare.":
-    "URL'yi Harbor'dan kaldırır. Worker, Cloudflare üzerinde çalışmaya devam eder.",
-  "Clears the saved URL so you can point Harbor at another relay.":
-    "Kayıtlı URL'yi kaldırarak Harbor'ı başka bir aktarıcıya yönlendirmenizi sağlar.",
+  "Clears the URL from Loaf. The Worker keeps running on Cloudflare.":
+    "URL'yi Loaf'tan kaldırır. Worker, Cloudflare üzerinde çalışmaya devam eder.",
+  "Clears the saved URL so you can point Loaf at another relay.":
+    "Kayıtlı URL'yi kaldırarak Loaf'u başka bir aktarıcıya yönlendirmenizi sağlar.",
   "Click Activate in the email": "E-postadaki Etkinleştir'e tıklayın",
   "Click any control to edit it.": "Düzenlemek için herhangi bir denetime tıklayın.",
   "Clip save failed": "Klip kaydedilemedi",
@@ -658,16 +657,16 @@ const miscA: Record<string, string> = {
   Colored: "Renkli",
   "Colors, posters, fonts and wallpaper.": "Renkler, posterler, yazı tipleri ve duvar kâğıdı.",
   Combo: "Kombinasyon",
-  "Come back to Harbor and try casting again.": "Harbor'a dönüp tekrar aktarmayı deneyin.",
+  "Come back to Loaf and try casting again.": "Loaf'a dönüp tekrar aktarmayı deneyin.",
   Comments: "Yorumlar",
   "Comments and reviews on detail pages stay blurred until you reveal them, even when they are not tagged as spoilers. This one switch covers Trakt and Letterboxd.":
     "Ayrıntı sayfalarındaki yorumlar ve incelemeler, spoiler olarak etiketlenmemiş olsalar bile siz gösterene kadar bulanık kalır. Bu tek ayar hem Trakt'ı hem de Letterboxd'ı kapsar.",
   "Comments are hidden": "Yorumlar gizli",
   "Hosted elsewhere": "Başka yerde barındırılıyor",
-  "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
-    "Bu planları üçüncü bir taraf yürütüyor. Harbor onlarla bağlı değil ve kayıttan hiçbir şey almyor. Güncel fiyat ve koşullar kendi sitelerinde.",
-  "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
-    "Bunu üçüncü bir taraf işletiyor. Harbor onlarla bağlı değil, yeniden satmıyor ve kaydolursanız hiçbir şey almıyor. Fiyat ve kapsam kendi sitelerinde.",
+  "A third party runs these plans. Loaf is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
+    "Bu planları üçüncü bir taraf yürütüyor. Loaf onlarla bağlı değil ve kayıttan hiçbir şey almyor. Güncel fiyat ve koşullar kendi sitelerinde.",
+  "A third party operates this. Loaf is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
+    "Bunu üçüncü bir taraf işletiyor. Loaf onlarla bağlı değil, yeniden satmıyor ve kaydolursanız hiçbir şey almıyor. Fiyat ve kapsam kendi sitelerinde.",
   "Show comments": "Yorumları göster",
   "Hide comments": "Yorumları gizle",
   "Comments may take a moment to appear on Trakt":
@@ -687,17 +686,17 @@ const miscA: Record<string, string> = {
   "Confirm your PIN": "PIN'inizi doğrulayın",
   "Congrats! Tap to view your badges.": "Tebrikler! Rozetlerinizi görüntülemek için dokunun.",
   Connect: "Bağlan",
-  "Connect AniList in Harbor on your computer to see your lists here.":
-    "Listelerinizi burada görmek için bilgisayarınızdaki Harbor'da AniList'i bağlayın.",
+  "Connect AniList in Loaf on your computer to see your lists here.":
+    "Listelerinizi burada görmek için bilgisayarınızdaki Loaf'ta AniList'i bağlayın.",
   "Connect MyAnimeList": "MyAnimeList'e bağlan",
-  "Connect MyAnimeList in Harbor on your computer to see your lists here.":
-    "Listelerinizi burada görmek için bilgisayarınızdaki Harbor'da MyAnimeList'i bağlayın.",
+  "Connect MyAnimeList in Loaf on your computer to see your lists here.":
+    "Listelerinizi burada görmek için bilgisayarınızdaki Loaf'ta MyAnimeList'i bağlayın.",
   "Connect TMDB": "TMDB'yi bağla",
   "Connect a debrid service (Real-Debrid, TorBox, AllDebrid) for instant HD without the wait.":
     "Beklemeden anında HD izlemek için bir debrid hizmeti (Real-Debrid, TorBox, AllDebrid) bağlayın.",
   "Connect a source": "Kaynak bağla",
-  "Connect books you own, trusted reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "Sahip olduğunuz kitapları, güvenilir okuma kaynaklarını ve meta veri hizmetlerini bağlayın. Her kaynak sizin denetiminizde kalırken Harbor kitaplığınızı düzenli tutar.",
+  "Connect books you own, trusted reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "Sahip olduğunuz kitapları, güvenilir okuma kaynaklarını ve meta veri hizmetlerini bağlayın. Her kaynak sizin denetiminizde kalırken Loaf kitaplığınızı düzenli tutar.",
   "Connect your AniList account to see forum threads and comments.":
     "Forum konularını ve yorumları görmek için AniList hesabınızı bağlayın.",
   "Connect your MyAnimeList account": "MyAnimeList hesabınızı bağlayın",
@@ -726,8 +725,8 @@ const miscA: Record<string, string> = {
   Contents: "İçindekiler",
   "Continue Watching first, then your addon catalogs in install order.":
     "Önce İzlemeye Devam Et, ardından kurulum sırasına göre eklenti kataloglarınız.",
-  "Continue Watching, then your addon catalogs in install order. No hero, no Harbor rails.":
-    "Önce İzlemeye Devam Et, ardından kurulum sırasına göre eklenti kataloglarınız gösterilir. Öne çıkan alan ve Harbor satırları gösterilmez.",
+  "Continue Watching, then your addon catalogs in install order. No hero, no Loaf rails.":
+    "Önce İzlemeye Devam Et, ardından kurulum sırasına göre eklenti kataloglarınız gösterilir. Öne çıkan alan ve Loaf satırları gösterilmez.",
   "Continue from last watched": "Son izlenenden devam et",
   "Continue in your browser...": "Tarayıcınızda devam edin...",
   Continuing: "Devam Ediyor",
@@ -754,8 +753,8 @@ const miscA: Record<string, string> = {
   "Could not find this title on AniList.": "Bu içerik AniList'te bulunamadı.",
   "Could not identify this title on Trakt.": "Bu içerik Trakt'ta tanımlanamadı.",
   "Could not load that skin.": "Bu kaplama yüklenemedi.",
-  "Could not reach Harbor. Check your phone's connection and try again.":
-    "Harbor'a ulaşılamadı. Telefonunuzun bağlantısını kontrol edip tekrar deneyin.",
+  "Could not reach Loaf. Check your phone's connection and try again.":
+    "Loaf'a ulaşılamadı. Telefonunuzun bağlantısını kontrol edip tekrar deneyin.",
   "Could not reach Stremio. Check your phone's connection and try again.":
     "Stremio'ya ulaşılamadı. Telefonunuzun bağlantısını kontrol edip tekrar deneyin.",
   "Could not reach TMDB from this TV. You can save the key without checking it.":
@@ -786,8 +785,8 @@ const miscA: Record<string, string> = {
   "Couldn't load your library. Try refreshing.": "Kütüphaneniz yüklenemedi. Yenilemeyi deneyin.",
   "Couldn't reach AniList. Check the connection and reopen Big Picture.":
     "AniList'e ulaşılamadı. Bağlantıyı kontrol edip Big Picture'ı yeniden açın.",
-  "Couldn't reach Harbor. Showing this device only.":
-    "Harbor'a ulaşılamadı. Yalnızca bu cihaz gösteriliyor.",
+  "Couldn't reach Loaf. Showing this device only.":
+    "Loaf'a ulaşılamadı. Yalnızca bu cihaz gösteriliyor.",
   "Couldn't reach MyAnimeList. Check the connection and reopen Big Picture.":
     "MyAnimeList'e ulaşılamadı. Bağlantıyı kontrol edip Big Picture'ı yeniden açın.",
   "Couldn't reach TMDB for {genre} titles.": "{genre} türündeki yapımlar için TMDB'ye ulaşılamadı.",
@@ -807,7 +806,7 @@ const miscA: Record<string, string> = {
     "Oynatma listesi kaydedilemedi. Ayarlar'dan depolama alanı açıp tekrar deneyin.",
   Couple: "Çift",
   "Cover for damage when you leave": "Kiracılık süresince oluşan hasarları karşılamak",
-  "Create a Harbor account": "Harbor hesabı oluşturun",
+  "Create a Loaf account": "Loaf hesabı oluşturun",
   "Create a folder by movie or series name": "Film veya dizi adına göre klasör oluştur",
   "Create account": "Hesap oluştur",
   "Create one": "Hesap oluşturun",
@@ -909,8 +908,8 @@ const miscA: Record<string, string> = {
   "Dismiss all": "Tümünü kapat",
   "Dismiss notification": "Bildirimi kapat",
   "Disney+": "Disney+",
-  "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
-    "window üzerinde gönderilir. Harbor'ın yaşam döngüsüne tepki vermek için tema JS'nizden dinleyin.",
+  "Dispatched on window. Listen from your theme JS to react to Loaf's lifecycle.":
+    "window üzerinde gönderilir. Loaf'un yaşam döngüsüne tepki vermek için tema JS'nizden dinleyin.",
   "Display SIMKL community score badge on details pages.":
     "Ayrıntı sayfalarında SIMKL topluluk puanı rozetini gösterir.",
   "Display language on the TV": "TV'deki görüntüleme dili",
@@ -931,8 +930,8 @@ const miscA: Record<string, string> = {
   Documentaries: "Belgeseller",
   Documentary: "Belgesel",
   "Documentary & Discovery": "Belgesel ve Keşif",
-  "Does Harbor {version} feel better or worse than the version you had before?":
-    "Harbor {version}, daha önce kullandığınız sürüme kıyasla daha mı iyi, daha mı kötü?",
+  "Does Loaf {version} feel better or worse than the version you had before?":
+    "Loaf {version}, daha önce kullandığınız sürüme kıyasla daha mı iyi, daha mı kötü?",
   "Dolby Vision unsupported": "Dolby Vision desteklenmiyor",
   "Don't ask again": "Bir daha sorma",
   "Don't ask me again": "Bir daha sorma",
@@ -976,8 +975,8 @@ const miscA: Record<string, string> = {
   Dutch: "Felemenkçe",
   "E-AC-3 unsupported": "E-AC-3 desteklenmiyor",
   ED: "ED",
-  "Each shader is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "Gölgelendiriciler Harbor'a dahil değildir; her biri kendi geliştiricisi tarafından barındırılır. İstediklerinizi indirin; Harbor bunları doğru sırayla zincirleyip oynatıcıda uygular.",
+  "Each shader is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "Gölgelendiriciler Loaf'a dahil değildir; her biri kendi geliştiricisi tarafından barındırılır. İstediklerinizi indirin; Loaf bunları doğru sırayla zincirleyip oynatıcıda uygular.",
   "Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.":
     "Her stil kendi düzenini, simgelerini ve profillerini korur; böylece stiller arasında geçiş yaparken çalışmalarınız kaybolmaz.",
   Earlier: "Daha önce",
@@ -1016,7 +1015,7 @@ const miscA: Record<string, string> = {
   "Engine status and your P2P settings as JSON, ready to paste into a bug report.":
     "Hata raporuna yapıştırılmaya hazır JSON biçiminde motor durumu ve P2P ayarlarınız.",
   English: "İngilizce",
-  "Enter Harbor": "Harbor'a gir",
+  "Enter Loaf": "Loaf'a gir",
   "Enter URL": "URL girin",
   "Enter fullscreen": "Tam ekrana geç",
   "Enter your PIN": "PIN'inizi girin",
@@ -1049,21 +1048,21 @@ const miscA: Record<string, string> = {
   "Every episode of the season uses that same release.": "Sezonun her bölümü aynı sürümü kullanır.",
   "Every launch": "Her açılışta",
   "Every saga, in order": "Tüm destanlar, sırasıyla",
-  "Every source Harbor tried failed to start. Pick a different one, or try again in a moment.":
-    "Harbor'ın denediği kaynakların hiçbiri başlatılamadı. Başka birini seçin veya biraz sonra tekrar deneyin.",
+  "Every source Loaf tried failed to start. Pick a different one, or try again in a moment.":
+    "Loaf'un denediği kaynakların hiçbiri başlatılamadı. Başka birini seçin veya biraz sonra tekrar deneyin.",
   "Every theme is sandboxed, scanned, and reviewed before it reaches the library, so you can try any look without a second thought.":
     "Her tema kütüphaneye ulaşmadan önce korumalı alanda çalıştırılır, taranır ve incelenir. Böylece istediğiniz görünümü gönül rahatlığıyla deneyebilirsiniz.",
-  "Every winner Harbor ships, browsable offline by year and category.":
-    "Harbor'la birlikte sunulan tüm kazananlara yıl ve kategoriye göre çevrimdışı göz atılabilir.",
+  "Every winner Loaf ships, browsable offline by year and category.":
+    "Loaf'la birlikte sunulan tüm kazananlara yıl ve kategoriye göre çevrimdışı göz atılabilir.",
   "Everyone else": "Diğer herkes",
-  "Everyone on this Harbor": "Bu Harbor'daki herkes",
-  "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
-    "Bu Harbor kurulumunu kullanan herkesin kendine ait izleme geçmişi, avatarı, rengi ve isteğe bağlı PIN'i olur. İstediğiniz zaman profil değiştirebilirsiniz.",
+  "Everyone on this Loaf": "Bu Loaf'taki herkes",
+  "Everyone who uses this Loaf gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
+    "Bu Loaf kurulumunu kullanan herkesin kendine ait izleme geçmişi, avatarı, rengi ve isteğe bağlı PIN'i olur. İstediğiniz zaman profil değiştirebilirsiniz.",
   Everything: "Her şey",
   "Everything here took effect straight away, and it is saved on this device.":
     "Buradaki her şey anında uygulandı ve bu cihaza kaydedildi.",
-  "Everything on this page is written to your Harbor account. Your TV reads it on its next check-in, so you can set the whole thing up from here and never touch the remote.":
-    "Bu sayfadaki her şey Harbor hesabınıza kaydedilir. TV'niz bir sonraki bağlantısında bunları alır. Böylece tüm kurulumu buradan yapabilir, kumandaya hiç dokunmayabilirsiniz.",
+  "Everything on this page is written to your Loaf account. Your TV reads it on its next check-in, so you can set the whole thing up from here and never touch the remote.":
+    "Bu sayfadaki her şey Loaf hesabınıza kaydedilir. TV'niz bir sonraki bağlantısında bunları alır. Böylece tüm kurulumu buradan yapabilir, kumandaya hiç dokunmayabilirsiniz.",
   "Everything on this page of {genre} is hidden by your anime filter.":
     "{genre} sayfasındaki her şey anime filtreniz tarafından gizleniyor.",
   Excellence: "Mükemmellik",
@@ -1112,7 +1111,7 @@ const miscA: Record<string, string> = {
     "P2P üzerinden küçük ve herkese açık bir test dosyası indirir, ardından UDP ve HTTPS çıkışını, DHT önyüklemesini ve izleyici erişimini adım adım raporlar.",
   Fiction: "Kurgu",
   Fight: "Dövüş",
-  "File is not a Harbor layout profile.": "Dosya bir Harbor düzen profili değil.",
+  "File is not a Loaf layout profile.": "Dosya bir Loaf düzen profili değil.",
   "File it with the government": "Resmî makamlara sunmak",
   "Fill in the details, then Subscribe": "Bilgileri doldurup Abone Ol'a basın",
   "Fill the gaps": "Boşlukları doldur",
@@ -1138,7 +1137,7 @@ const miscA: Record<string, string> = {
     "0.9.65 hatası nedeniyle film/dizi kimliğiyle kaydedilmiş animeleri bulur (İzlemeye Devam Et ve Trakt'ı bozar) ve doğru şekilde yeniden eklenebilmeleri için yalnızca bunları kaldırır.",
   "Finish later": "Daha sonra tamamla",
   "Finish setup on your phone": "Kurulumu telefonunuzda tamamlayın",
-  "Finish updating Harbor": "Harbor güncellemesini tamamla",
+  "Finish updating Loaf": "Loaf güncellemesini tamamla",
   "Finishing an anime episode updates your MyAnimeList progress. Forward only: it never lowers a count you already have.":
     "Bir anime bölümünü bitirdiğinizde MyAnimeList ilerlemeniz güncellenir. Yalnızca ileri yönde çalışır; kaydedilmiş bölüm sayınızı asla düşürmez.",
   Finnish: "Fince",
@@ -1156,8 +1155,8 @@ const miscA: Record<string, string> = {
   Font: "Yazı tipi",
   "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
     "Uygulama URL'si için herhangi bir adres kullanabilirsiniz, örneğin https://github.com/Xhadou/Harbor. TMDB bu adresi hiçbir zaman ziyaret etmez.",
-  "For now, please open this site on a desktop, or build Harbor from source.":
-    "Şimdilik lütfen bu siteyi masaüstünde açın veya Harbor'ı kaynak koddan derleyin.",
+  "For now, please open this site on a desktop, or build Loaf from source.":
+    "Şimdilik lütfen bu siteyi masaüstünde açın veya Loaf'u kaynak koddan derleyin.",
   "For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.":
     "Dizi ve animelerde sezonun kalanını ilk seçtiğiniz sürümden oynatmaya devam eder. Oynatma ister anında ister elle başlatılsın geçerlidir.",
   "Built for Adventure!": "Macera için tasarlandı!",
@@ -1216,8 +1215,8 @@ const miscA: Record<string, string> = {
   "From your addons": "Eklentilerinizden",
   "From your own files": "Kendi dosyalarınızdan",
   "Frosted glass": "Buzlu cam",
-  "Frosted, refractive surfaces on Harbor's floating controls.":
-    "Harbor'ın yüzen denetimlerinde buzlu, ışığı kıran yüzeyler.",
+  "Frosted, refractive surfaces on Loaf's floating controls.":
+    "Loaf'un yüzen denetimlerinde buzlu, ışığı kıran yüzeyler.",
   Fubo: "Fubo",
   FuboTV: "FuboTV",
   "Full Roster": "Tam Kadro",
@@ -1231,8 +1230,8 @@ const miscA: Record<string, string> = {
   "GIF export failed": "GIF dışa aktarılamadı",
   "GIF saved to {path}": "GIF {path} konumuna kaydedildi",
   GL: "GL",
-  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
-    "Anime oynatılırken çizgileri keskinleştiren ve renk geçişlerini düzelten GPU gölgelendiricileri. Bir mod seçin, gerisini Harbor halleder.",
+  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Loaf handles the shaders.":
+    "Anime oynatılırken çizgileri keskinleştiren ve renk geçişlerini düzelten GPU gölgelendiricileri. Bir mod seçin, gerisini Loaf halleder.",
   "General Sans": "General Sans",
   "Genre shelves are built from TMDB. Add a key in Setup to fill this one.":
     "Tür rafları TMDB'den oluşturulur. Bu rafı doldurmak için Kurulum'a bir anahtar ekleyin.",
@@ -1290,75 +1289,75 @@ const miscA: Record<string, string> = {
   "Hall of Fame": "Onur Listesi",
   "Handles P2P playback and transcoding for this machine.":
     "Bu makinede P2P oynatmayı ve kod dönüştürmeyi yönetir.",
-  "Harbor Rank": "Harbor Sıralaması",
-  "Harbor Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
-    "Harbor Rank tek bir başarıyı değil, tüm kariyeri puanlar. Sıralamayı dört unsur belirler: çalışmaların ortalama kalitesi, ne kadarının geniş çapta beğeni topladığı, kazanılan önemli ödüller ve kişinin çalışmalarda ne sıklıkla başrolü üstlendiği. Her ölçüt ağırlıklandırılıp toplanır, ardından çalışmaların çeşitliliğine ve güncelliğine göre ayarlanır. Puana etki eden her sayı kartta gösterilir, böylece nedenini her zaman görebilirsiniz.",
-  "Harbor Reader": "Harbor Reader",
-  "Harbor Staff": "Harbor Ekibi",
-  "Harbor accepted that but returned no session. Try again.":
-    "Harbor bunu kabul etti ancak oturum döndürmedi. Tekrar deneyin.",
-  "Harbor account linked as {name}": "Harbor hesabı {name} olarak bağlandı",
-  "Harbor account signed in": "Harbor hesabında oturum açıldı",
-  "Harbor asks your addons for titles and descriptions in this language. The TV menus stay in English.":
-    "Harbor, eklentilerinizden başlık ve açıklamaları bu dilde ister. TV menüleri İngilizce kalır.",
-  "Harbor cannot find this TV's network address, so the phone hand-off is unavailable here.":
-    "Harbor bu TV'nin ağ adresini bulamıyor, bu nedenle telefona aktarma burada kullanılamıyor.",
-  "Harbor could not find these": "Harbor bunları bulamadı",
-  "Harbor could not open its web server. Try again, or set this up on the TV.":
-    "Harbor web sunucusunu açamadı. Tekrar deneyin veya kurulumu TV'de yapın.",
-  "Harbor couldn't play this source": "Harbor bu kaynağı oynatamadı",
-  "Harbor couldn't reach MyAnimeList or AniList. Check the connection and reopen Big Picture.":
-    "Harbor, MyAnimeList veya AniList'e ulaşamadı. Bağlantıyı kontrol edip Big Picture'ı yeniden açın.",
-  "Harbor couldn't reach the catalog servers.": "Harbor katalog sunucularına ulaşamadı.",
-  "Harbor couldn't start any source": "Harbor hiçbir kaynağı başlatamadı",
-  "Harbor creates a Cloudflare Worker on your own free account and saves the URL.":
-    "Harbor, kendi ücretsiz hesabınızda bir Cloudflare Worker oluşturur ve URL'yi kaydeder.",
-  "Harbor default": "Harbor varsayılanı",
-  "Harbor eBook": "Harbor e-kitap",
-  "Harbor found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
-    "Harbor bu adreste Roku'ya benzeyen bir cihaz buldu ancak cihaz bir Roku gibi yanıt vermedi. Cihaz çevrimdışı olabilir veya aynı yayını başka bir ürün algılamış olabilir.",
-  "Harbor identity (avatar / color)": "Harbor kimliği (avatar / renk)",
-  "Harbor keeps your MyAnimeList watch progress in sync.":
-    "Harbor, MyAnimeList izleme ilerlemenizi senkronize tutar.",
-  "Harbor leads with one big title. Classic leads with rows.":
-    "Harbor tek bir büyük başlığı öne çıkarır. Klasik ise satırları öne çıkarır.",
-  "Harbor loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
-    "Harbor, yerel svpflow filtresini VapourSynth üzerinden yükler ve kullanılabiliyorsa SVP Manager'ı başlatır. Uygulamak için oynatmayı yeniden başlatın.",
-  "Harbor needs to be serving on your network before a phone can reach it.":
-    "Bir telefonun Harbor'a erişebilmesi için önce Harbor'ın ağınızda hizmet vermesi gerekir.",
-  "Harbor never hosts your books or source files.":
-    "Harbor, kitaplarınızı veya kaynak dosyalarınızı asla barındırmaz.",
-  "Harbor never hosts your books.": "Harbor, kitaplarınızı asla barındırmaz.",
-  "Harbor on other devices (web app)": "Diğer cihazlarda Harbor (web uygulaması)",
-  "Harbor pick": "Harbor'ın seçimi",
-  "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
-    "Harbor, her hizmette şu anda bulunan en popüler yapımları getirir. Abone olmadığınız hizmetleri kapatın.",
-  "Harbor ranking puts the best-scoring sources first. Addon order follows your addon priority (organize it in Addons, Installed tab, Reorder) and keeps each addon's results in the order it returned them, like the Stremio and Vidi apps.":
-    "Harbor sıralaması, en yüksek puanlı kaynakları ilk sıraya koyar. Eklenti sıralaması, eklenti önceliğinize göre belirlenir (Eklentiler > Yüklü > Yeniden sırala bölümünden düzenleyebilirsiniz) ve her eklentinin sonuçlarını döndürdüğü sırada tutar. Stremio ve Vidi uygulamalarında da böyledir.",
-  "Harbor reading room": "Harbor okuma salonu",
-  "Harbor reads the speech in the audio, then slides the subtitle track until the two line up.":
-    "Harbor sesteki konuşmayı algılar, ardından ikisi eşleşene kadar altyazı parçasını kaydırır.",
-  "Harbor signed you up but returned no session. Try signing in instead.":
-    "Harbor kaydınızı oluşturdu ancak oturum bilgisi döndürmedi. Bunun yerine oturum açmayı deneyin.",
-  "Harbor snippet": "Harbor kod parçacığı",
-  "Harbor speaks this everywhere. You can change it later in Settings.":
-    "Harbor her yerde bu dili kullanır. Bunu daha sonra Ayarlar'dan değiştirebilirsiniz.",
-  "Harbor theme": "Harbor teması",
-  "Harbor tried {n} sources for {title} and none of them played. Usually that means a debrid key has expired, no stream addon is installed yet, or nothing has this title cached.":
-    "Harbor, {title} için {n} kaynak denedi ancak hiçbiri oynatılamadı. Bu genellikle debrid anahtarının süresinin dolduğu, henüz bir yayın eklentisinin yüklenmediği veya bu içeriğin hiçbir yerde önbelleğe alınmadığı anlamına gelir.",
-  "Harbor uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Harbor will pick it up automatically.":
-    "Harbor, yayınları TV'lerin oynatabileceği biçimlere dönüştürmek için ffmpeg kullanır. Yalnızca bir kez yüklemeniz gerekir; Harbor yüklemeyi otomatik olarak algılar.",
-  "Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help, the source is open.":
-    "Harbor İngilizce olarak geliştirildi. Çoklu dil desteği kısmi olduğundan, Harbor'ın kendi filtrelerinin kaçırdıklarını genellikle eklentileriniz yakalar. Başka bir dil biliyor ve yardım etmek istiyorsanız kaynak kodu açıktır.",
-  "Harbor {version} downloaded but did not install on its own.":
-    "Harbor {version} indirildi ancak otomatik olarak yüklenmedi.",
-  "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
-    "Harbor'ın yerleşik HDR'den SDR'ye dönüştürme özelliği açık. Bunun yerine bunu kullanmak için Video ayarları bölümünden özelliği kapatın. İkisini birlikte çalıştırmak görüntünün iki kez işlenmesine neden olur.",
-  "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
-    "Harbor'ın kendi menüleri ve etiketleri. Altyazı dillerini daha sonra seçebilirsiniz; ikisini de Ayarlar'dan değiştirebilirsiniz.",
-  "Harbor's public relay": "Harbor'ın herkese açık aktarıcısı",
-  "Harbor, from a public domain frame": "Kamu malı bir kareden alınan Harbor",
-  "Harbors on your network": "Ağınızdaki Harbor'lar",
+  "Loaf Rank": "Loaf Sıralaması",
+  "Loaf Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
+    "Loaf Rank tek bir başarıyı değil, tüm kariyeri puanlar. Sıralamayı dört unsur belirler: çalışmaların ortalama kalitesi, ne kadarının geniş çapta beğeni topladığı, kazanılan önemli ödüller ve kişinin çalışmalarda ne sıklıkla başrolü üstlendiği. Her ölçüt ağırlıklandırılıp toplanır, ardından çalışmaların çeşitliliğine ve güncelliğine göre ayarlanır. Puana etki eden her sayı kartta gösterilir, böylece nedenini her zaman görebilirsiniz.",
+  "Loaf Reader": "Loaf Reader",
+  "Loaf Staff": "Loaf Ekibi",
+  "Loaf accepted that but returned no session. Try again.":
+    "Loaf bunu kabul etti ancak oturum döndürmedi. Tekrar deneyin.",
+  "Loaf account linked as {name}": "Loaf hesabı {name} olarak bağlandı",
+  "Loaf account signed in": "Loaf hesabında oturum açıldı",
+  "Loaf asks your addons for titles and descriptions in this language. The TV menus stay in English.":
+    "Loaf, eklentilerinizden başlık ve açıklamaları bu dilde ister. TV menüleri İngilizce kalır.",
+  "Loaf cannot find this TV's network address, so the phone hand-off is unavailable here.":
+    "Loaf bu TV'nin ağ adresini bulamıyor, bu nedenle telefona aktarma burada kullanılamıyor.",
+  "Loaf could not find these": "Loaf bunları bulamadı",
+  "Loaf could not open its web server. Try again, or set this up on the TV.":
+    "Loaf web sunucusunu açamadı. Tekrar deneyin veya kurulumu TV'de yapın.",
+  "Loaf couldn't play this source": "Loaf bu kaynağı oynatamadı",
+  "Loaf couldn't reach MyAnimeList or AniList. Check the connection and reopen Big Picture.":
+    "Loaf, MyAnimeList veya AniList'e ulaşamadı. Bağlantıyı kontrol edip Big Picture'ı yeniden açın.",
+  "Loaf couldn't reach the catalog servers.": "Loaf katalog sunucularına ulaşamadı.",
+  "Loaf couldn't start any source": "Loaf hiçbir kaynağı başlatamadı",
+  "Loaf creates a Cloudflare Worker on your own free account and saves the URL.":
+    "Loaf, kendi ücretsiz hesabınızda bir Cloudflare Worker oluşturur ve URL'yi kaydeder.",
+  "Loaf default": "Loaf varsayılanı",
+  "Loaf eBook": "Loaf e-kitap",
+  "Loaf found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
+    "Loaf bu adreste Roku'ya benzeyen bir cihaz buldu ancak cihaz bir Roku gibi yanıt vermedi. Cihaz çevrimdışı olabilir veya aynı yayını başka bir ürün algılamış olabilir.",
+  "Loaf identity (avatar / color)": "Loaf kimliği (avatar / renk)",
+  "Loaf keeps your MyAnimeList watch progress in sync.":
+    "Loaf, MyAnimeList izleme ilerlemenizi senkronize tutar.",
+  "Loaf leads with one big title. Classic leads with rows.":
+    "Loaf tek bir büyük başlığı öne çıkarır. Klasik ise satırları öne çıkarır.",
+  "Loaf loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
+    "Loaf, yerel svpflow filtresini VapourSynth üzerinden yükler ve kullanılabiliyorsa SVP Manager'ı başlatır. Uygulamak için oynatmayı yeniden başlatın.",
+  "Loaf needs to be serving on your network before a phone can reach it.":
+    "Bir telefonun Loaf'a erişebilmesi için önce Loaf'un ağınızda hizmet vermesi gerekir.",
+  "Loaf never hosts your books or source files.":
+    "Loaf, kitaplarınızı veya kaynak dosyalarınızı asla barındırmaz.",
+  "Loaf never hosts your books.": "Loaf, kitaplarınızı asla barındırmaz.",
+  "Loaf on other devices (web app)": "Diğer cihazlarda Loaf (web uygulaması)",
+  "Loaf pick": "Loaf'un seçimi",
+  "Loaf pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
+    "Loaf, her hizmette şu anda bulunan en popüler yapımları getirir. Abone olmadığınız hizmetleri kapatın.",
+  "Loaf ranking puts the best-scoring sources first. Addon order follows your addon priority (organize it in Addons, Installed tab, Reorder) and keeps each addon's results in the order it returned them, like the Stremio and Vidi apps.":
+    "Loaf sıralaması, en yüksek puanlı kaynakları ilk sıraya koyar. Eklenti sıralaması, eklenti önceliğinize göre belirlenir (Eklentiler > Yüklü > Yeniden sırala bölümünden düzenleyebilirsiniz) ve her eklentinin sonuçlarını döndürdüğü sırada tutar. Stremio ve Vidi uygulamalarında da böyledir.",
+  "Loaf reading room": "Loaf okuma salonu",
+  "Loaf reads the speech in the audio, then slides the subtitle track until the two line up.":
+    "Loaf sesteki konuşmayı algılar, ardından ikisi eşleşene kadar altyazı parçasını kaydırır.",
+  "Loaf signed you up but returned no session. Try signing in instead.":
+    "Loaf kaydınızı oluşturdu ancak oturum bilgisi döndürmedi. Bunun yerine oturum açmayı deneyin.",
+  "Loaf snippet": "Loaf kod parçacığı",
+  "Loaf speaks this everywhere. You can change it later in Settings.":
+    "Loaf her yerde bu dili kullanır. Bunu daha sonra Ayarlar'dan değiştirebilirsiniz.",
+  "Loaf theme": "Loaf teması",
+  "Loaf tried {n} sources for {title} and none of them played. Usually that means a debrid key has expired, no stream addon is installed yet, or nothing has this title cached.":
+    "Loaf, {title} için {n} kaynak denedi ancak hiçbiri oynatılamadı. Bu genellikle debrid anahtarının süresinin dolduğu, henüz bir yayın eklentisinin yüklenmediği veya bu içeriğin hiçbir yerde önbelleğe alınmadığı anlamına gelir.",
+  "Loaf uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Loaf will pick it up automatically.":
+    "Loaf, yayınları TV'lerin oynatabileceği biçimlere dönüştürmek için ffmpeg kullanır. Yalnızca bir kez yüklemeniz gerekir; Loaf yüklemeyi otomatik olarak algılar.",
+  "Loaf was built in English. Multi-language support is partial, so your addons usually catch what Loaf's own filters miss. If you speak another language and want to help, the source is open.":
+    "Loaf İngilizce olarak geliştirildi. Çoklu dil desteği kısmi olduğundan, Loaf'un kendi filtrelerinin kaçırdıklarını genellikle eklentileriniz yakalar. Başka bir dil biliyor ve yardım etmek istiyorsanız kaynak kodu açıktır.",
+  "Loaf {version} downloaded but did not install on its own.":
+    "Loaf {version} indirildi ancak otomatik olarak yüklenmedi.",
+  "Loaf's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
+    "Loaf'un yerleşik HDR'den SDR'ye dönüştürme özelliği açık. Bunun yerine bunu kullanmak için Video ayarları bölümünden özelliği kapatın. İkisini birlikte çalıştırmak görüntünün iki kez işlenmesine neden olur.",
+  "Loaf's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
+    "Loaf'un kendi menüleri ve etiketleri. Altyazı dillerini daha sonra seçebilirsiniz; ikisini de Ayarlar'dan değiştirebilirsiniz.",
+  "Loaf's public relay": "Loaf'un herkese açık aktarıcısı",
+  "Loaf, from a public domain frame": "Kamu malı bir kareden alınan Loaf",
+  "Loafs on your network": "Ağınızdaki Loaf'lar",
   "Hard outline": "Keskin kontur",
   "Hardware acceleration (hwdec)": "Donanım hızlandırma (hwdec)",
   "Harvey Award Winners": "Harvey Ödülü Kazananlar",

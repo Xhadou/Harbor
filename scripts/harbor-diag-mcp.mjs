@@ -16,13 +16,12 @@ const none = { type: "object", properties: {}, required: [] };
 const TOOLS = [
   {
     name: "harbor_pages",
-    description: "List debuggable Harbor WebView2 page targets.",
+    description: "List debuggable Loaf WebView2 page targets.",
     inputSchema: none,
   },
   {
     name: "harbor_eval",
-    description:
-      "Evaluate a JavaScript expression inside the live Harbor page and return the value.",
+    description: "Evaluate a JavaScript expression inside the live Loaf page and return the value.",
     inputSchema: {
       type: "object",
       properties: { expression: { type: "string" } },

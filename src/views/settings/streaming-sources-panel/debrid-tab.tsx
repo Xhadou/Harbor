@@ -78,7 +78,7 @@ export function DebridTab({
               {t("Get yours at")}{" "}
               <ExtLink href="https://real-debrid.com/apitoken">real-debrid.com/apitoken</ExtLink>.{" "}
               {t(
-                "Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.",
+                "Used to check cache and unrestrict links. Loaf never adds or removes anything on your account on its own.",
               )}
             </>
           }
@@ -125,7 +125,7 @@ export function DebridTab({
             <>
               {t("Get yours at")}{" "}
               <ExtLink href="https://alldebrid.com/apikeys/">alldebrid.com/apikeys</ExtLink>.{" "}
-              {/* How each service is called is for the people who build Harbor, not a Mac user. */}
+              {/* How each service is called is for the people who build Loaf, not a Mac user. */}
               {!isHarborDesktop() &&
                 t(
                   "AllDebrid deprecated their cache-check endpoint, so streams may show as unknown until you actually hit Play.",

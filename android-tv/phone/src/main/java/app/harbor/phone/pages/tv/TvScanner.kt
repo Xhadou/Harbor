@@ -101,7 +101,7 @@ import java.util.concurrent.Executors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 
-/** Whether there is anything to scan a code with: not every device Harbor runs on has a camera. */
+/** Whether there is anything to scan a code with: not every device Loaf runs on has a camera. */
 fun Context.hasCamera(): Boolean = packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
 
 /** The scanner over the app and its sheets: it comes up from below and goes down again. */
@@ -156,7 +156,7 @@ private fun Scanner(tvs: TvDesk) {
 private fun NoEye(way: String, go: () -> Unit) = Box(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 80.dp), Alignment.Center) {
     Column(Modifier.widthIn(max = 420.dp).fillMaxWidth(), Arrangement.spacedBy(24.dp), Alignment.CenterHorizontally) {
         Symbol("camera", size = 48.dp, tint = Theme.inkMuted)
-        Text(tr("Harbor needs the camera to scan the code on your TV."), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = Type.title3.semibold, textAlign = TextAlign.Center)
+        Text(tr("Loaf needs the camera to scan the code on your TV."), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = Type.title3.semibold, textAlign = TextAlign.Center)
         MainButton(way, go = go)
     }
 }
@@ -207,8 +207,8 @@ private fun Guide(tvs: TvDesk, modifier: Modifier) {
     val spec = Motion.quick.here<Float>()
     AnimatedContent(tvs.wrong, modifier.fillMaxWidth(), { fadeIn(spec) togetherWith fadeOut(spec) }, Alignment.TopCenter, "guide") { wrong ->
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-            Text(if (wrong) tr("This code isn't from a Harbor TV.") else tr("Point the camera at the code on your TV."), Modifier.semantics { heading() }, style = Type.title3.semibold, textAlign = TextAlign.Center)
-            Text(tr("Open Harbor on your TV, then scan the code it shows."), color = Color.White.copy(alpha = 0.8f), style = Type.subheadline, textAlign = TextAlign.Center)
+            Text(if (wrong) tr("This code isn't from a Loaf TV.") else tr("Point the camera at the code on your TV."), Modifier.semantics { heading() }, style = Type.title3.semibold, textAlign = TextAlign.Center)
+            Text(tr("Open Loaf on your TV, then scan the code it shows."), color = Color.White.copy(alpha = 0.8f), style = Type.subheadline, textAlign = TextAlign.Center)
         }
     }
 }

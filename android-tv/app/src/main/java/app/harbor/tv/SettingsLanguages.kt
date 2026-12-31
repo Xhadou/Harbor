@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 
 /*
- * Languages & subtitles: the languages Harbor looks for, in order, and how subtitles look. The
+ * Languages & subtitles: the languages Loaf looks for, in order, and how subtitles look. The
  * lists are the profile's (preferredAudioLangs, preferredSubLangs, by the Mac's language names);
  * the look is this TV's own.
  */

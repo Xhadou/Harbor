@@ -79,9 +79,9 @@ test("the demo build has it, in front of everything else", async () => {
   const { plugins } = await configOf(true);
   const demo = plugins.find(({ name }) => name === "harbor-demo");
   const { html, tags } = await demo.transformIndexHtml.handler(
-    '<link rel="preconnect" href="https://example.com" />\n<title>Harbor</title>',
+    '<link rel="preconnect" href="https://example.com" />\n<title>Loaf</title>',
   );
-  assert.equal(html, "<title>Harbor</title>");
+  assert.equal(html, "<title>Loaf</title>");
   assert.deepEqual(
     tags.map(({ tag, injectTo }) => [tag, injectTo]),
     [

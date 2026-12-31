@@ -48,7 +48,7 @@ function writeState(kind: PinKind, profileId: string, state: PinState): void {
 /** Looks at the hash here, stamping a change made on this device. */
 function look(kind: PinKind, profileId: string): PinState {
   const known = readState(kind, profileId);
-  // Off this device (a Harbor sign-out) is not a PIN taken off.
+  // Off this device (a Loaf sign-out) is not a PIN taken off.
   if (!onRoster(profileId)) return known ?? { seen: null };
   const hash = hashHere(kind, profileId) ?? null;
   if (known && hash === known.seen) return known;

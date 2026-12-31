@@ -52,7 +52,7 @@ export function HarborAccountPanel() {
   }
 
   return (
-    <Section title={t("Harbor account")}>
+    <Section title={t("Loaf account")}>
       <AccountIdentityCard author={author} />
       <VaultUnlockCard />
       <ActiveSessions />

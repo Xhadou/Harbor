@@ -14,7 +14,7 @@ export const staleOnWindows = (sinceLastMs: number): boolean =>
 
 /**
  * Windows sends the keys to whoever published a session last. Without one they are not
- * for Harbor, and a video paused behind another window must not start by surprise.
+ * for Loaf, and a video paused behind another window must not start by surprise.
  */
 export function refusesMediaKey(published: boolean, playing: boolean): boolean {
   return isWindowsDesktop() && (!published || (!playing && !windowFocused));

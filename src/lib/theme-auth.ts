@@ -13,7 +13,7 @@ const API = `${HARBOR_API_BASE}/themes/api`;
 const ORIGIN = HARBOR_API_BASE;
 const LEGACY_SESSION_KEY = "harbor.theme-session";
 const SESSION_PREFIX = "harbor.theme-session.";
-// One Harbor sign-in for this device, whichever profile is on and whichever service feeds it.
+// One Loaf sign-in for this device, whichever profile is on and whichever service feeds it.
 export const SESSION_KEY = SESSION_PREFIX + "shared";
 // Nuvio mode used to keep a sign-in of its own.
 const NUVIO_KEY = SESSION_PREFIX + "nuvio";
@@ -65,7 +65,7 @@ function primaryProfileId(): string {
   return (primary && typeof primary.id === "string" && primary.id) || activeProfileId();
 }
 /**
- * Whether what the active profile does may be written to the Harbor account by itself.
+ * Whether what the active profile does may be written to the Loaf account by itself.
  * The sign-in is shared, but the account's name, picture, activity and ratings are the
  * primary profile's: another person's watching must not be published as theirs.
  */

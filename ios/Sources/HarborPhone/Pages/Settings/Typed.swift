@@ -69,7 +69,7 @@ private struct AskSheet: View {
 
 extension View {
     func asks(for ask: Binding<Ask?>) -> some View { sheet(item: ask) { AskSheet(ask: $0) } }
-    /// A page that has to be read while Harbor waits for its answer: over the app, not in the browser.
+    /// A page that has to be read while Loaf waits for its answer: over the app, not in the browser.
     func shows(page: Binding<OpenPage?>) -> some View { sheet(item: page) { page in SafariOnly(url: page.url) { SafariView(page: page.url).ignoresSafeArea() } } }
 }
 
@@ -119,7 +119,7 @@ final class SignInPages {
     private var count = 0
     private static let key = "opened"
 
-    /// The store is the phone's own, whoever is signed in to Harbor.
+    /// The store is the phone's own, whoever is signed in to Loaf.
     init(store: any Store = DefaultsStore(prefix: "safari."), clears: @escaping @MainActor () async -> Void = SignInPages.clear) { self.store = store; self.clears = clears }
 
     /// Said before a page opens, and known after a new start: Safari is asked to forget only where there is something.

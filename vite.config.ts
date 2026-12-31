@@ -131,7 +131,7 @@ const DEMO_POLICY = [
 
 /**
  * The demo build (`VITE_HARBOR_DEMO=1`), only for taking pictures of the pages: see
- * src/lib/demo. Its script stands in the page before everything else, so that Harbor starts on
+ * src/lib/demo. Its script stands in the page before everything else, so that Loaf starts on
  * its storage and answers, and the native side is reached through it alone.
  */
 function demoBuild(): Plugin {
@@ -274,7 +274,7 @@ export default defineConfig(({ mode }) => {
               ? {
                   configure(proxy: HttpProxy.ProxyServer) {
                     proxy.on("proxyReq", (request) => {
-                      // Public guide fetches are server-to-server, like native Harbor.
+                      // Public guide fetches are server-to-server, like native Loaf.
                       // Local webview fetch metadata describes our proxy, not the source.
                       for (const name of [
                         "origin",

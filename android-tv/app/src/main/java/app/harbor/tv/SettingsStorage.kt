@@ -44,7 +44,7 @@ internal fun RoomRows(nav: SettingsNav) {
     )
 }
 
-/** What Harbor keeps on this TV, and what of it can go. */
+/** What Loaf keeps on this TV, and what of it can go. */
 @Composable
 internal fun StoragePage(model: AppModel) {
     val desk = (LocalContext.current.applicationContext as TvApp).storage

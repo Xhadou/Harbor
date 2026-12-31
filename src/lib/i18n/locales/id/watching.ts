@@ -16,8 +16,8 @@ const watching: Record<string, string> = {
   "Add new episodes to queue": "Tambahkan episode baru ke antrean",
   "Right-click a show and choose Add new episodes to queue.":
     "Klik kanan sebuah serial lalu pilih Tambahkan episode baru ke antrean.",
-  "New episodes of these shows are added while Harbor is open. Removing a show keeps the episodes already in your queue.":
-    "Episode baru serial ini ditambahkan selama Harbor terbuka. Menghapus serial tidak menghapus episode yang sudah ada di antrean.",
+  "New episodes of these shows are added while Loaf is open. Removing a show keeps the episodes already in your queue.":
+    "Episode baru serial ini ditambahkan selama Loaf terbuka. Menghapus serial tidak menghapus episode yang sudah ada di antrean.",
   "Your queue is empty.": "Antrean Anda kosong.",
   "Clear this list?": "Kosongkan daftar ini?",
   "Open your queue": "Buka antrean",

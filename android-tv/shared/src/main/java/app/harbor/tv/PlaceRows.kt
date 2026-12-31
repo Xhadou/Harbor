@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
-/** A catalog that is a row on Movies or Shows, with the name it has there and the addon it is from; none for Harbor's own. */
+/** A catalog that is a row on Movies or Shows, with the name it has there and the addon it is from; none for Loaf's own. */
 internal data class CatalogRow(val title: String, val base: String, val id: String, val addon: String?) {
     val key: String get() = "$base|$id"
 }

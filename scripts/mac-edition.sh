@@ -4,7 +4,7 @@
 #
 #   HARBOR_APP   another app to pack than the last one built
 #   HARBOR_OUT   another folder for the files than src-tauri/target/mac-release
-APP_NAME=Harbor
+APP_NAME=Loaf
 BUNDLE_ID=app.harbor.mac
 VERSION="$(node -p 'require("./package.json").version')"
 OUT="${HARBOR_OUT:-src-tauri/target/mac-release}"

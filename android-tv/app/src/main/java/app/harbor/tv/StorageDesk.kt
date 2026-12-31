@@ -26,7 +26,7 @@ internal data class StorageSizes(val of: Map<StoragePart, Long>, val free: Long)
 }
 
 /**
- * Harbor's folders by what is in them. [copies] are the pages of the addons directory, kept among
+ * Loaf's folders by what is in them. [copies] are the pages of the addons directory, kept among
  * the settings' files. Sign-ins, the vault, progress and the usage count are all settings.
  */
 internal class StorageFolders(private val data: File, private val cache: File, private val copies: SharedPreferences) {

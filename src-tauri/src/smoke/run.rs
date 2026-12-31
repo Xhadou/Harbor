@@ -29,7 +29,7 @@ struct Step {
     scale: f64,
     maximized: bool,
     fullscreen: bool,
-    /// No other window lies over this one, so the photograph is of Harbor alone.
+    /// No other window lies over this one, so the photograph is of Loaf alone.
     uncovered: bool,
     #[serde(flatten)]
     findings: Findings,

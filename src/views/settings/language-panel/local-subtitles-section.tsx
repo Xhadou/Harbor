@@ -86,7 +86,7 @@ export function LocalSubtitlesSection({
       {folder && unreadableFolder === folder && (
         <SoftDiv role="alert" className="animate-fade-in px-4 pb-3 text-[15px] text-danger">
           {t(
-            "Harbor can't read this folder, so no subtitles load from it. Choose it again or pick another folder.",
+            "Loaf can't read this folder, so no subtitles load from it. Choose it again or pick another folder.",
           )}
         </SoftDiv>
       )}

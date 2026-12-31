@@ -28,7 +28,7 @@ test("Advanced options parse like mpv.conf lines", () => {
   );
 });
 
-test("subtitle style writes every property Harbor owns by default", () => {
+test("subtitle style writes every property Loaf owns by default", () => {
   const settings: Settings = { ...DEFAULT, mpvExtraOptions: "" };
   const props = new Map(subStyleProperties(settings, context));
   assert.equal(props.get("sub-spacing"), 0);
@@ -37,7 +37,7 @@ test("subtitle style writes every property Harbor owns by default", () => {
   assert.equal(props.get("sub-color"), "#FFFFFFFF");
 });
 
-test("explicit mpv.conf subtitle options survive Harbor's style pass", () => {
+test("explicit mpv.conf subtitle options survive Loaf's style pass", () => {
   const settings: Settings = {
     ...DEFAULT,
     mpvExtraOptions: "sub-spacing=2\nsub-border-size=3\n--sub-scale=1.2",
@@ -46,7 +46,7 @@ test("explicit mpv.conf subtitle options survive Harbor's style pass", () => {
   assert.equal(props.has("sub-spacing"), false);
   assert.equal(props.has("sub-border-size"), false);
   assert.equal(props.has("sub-scale"), false);
-  // Everything the user did not pin is still applied from Harbor's settings.
+  // Everything the user did not pin is still applied from Loaf's settings.
   assert.equal(props.get("sub-color"), "#FFFFFFFF");
   assert.equal(props.get("sub-margin-y"), 12);
   assert.equal(props.get("sub-ass-override"), "no");
@@ -100,7 +100,7 @@ test("requested subtitle preset keeps every supported style property", () => {
   const props = new Map(subStyleProperties({ ...DEFAULT, mpvExtraOptions: options }, context));
   for (const key of keys) {
     if (!key.startsWith("sub-")) continue;
-    assert.equal(props.has(key), false, `${key} was overwritten by Harbor`);
+    assert.equal(props.has(key), false, `${key} was overwritten by Loaf`);
   }
   assert.equal(props.has("sub-back-color"), false, "shadow alias must be preserved");
 });

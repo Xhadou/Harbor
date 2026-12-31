@@ -27,7 +27,7 @@ internal fun AboutPage() {
             if (app != null) {
                 SetBetween()
                 val says = if (app.updateChecking) tr("Checking…")
-                else if (app.updateChecked) tr("Harbor {version} is the newest", "version" to app.version)
+                else if (app.updateChecked) tr("Loaf {version} is the newest", "version" to app.version)
                 else (app.updateStatus as? UpdateStatus.Failed)?.takeIf { app.update == null }?.let { tr(it.message) }
                 SetLine(tr("Check for updates"), says, busy = app.updateChecking) { app.checkUpdateNow() }
             }
@@ -43,8 +43,8 @@ internal fun AboutPage() {
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SetFoot(tr("Independence"))
-            SetFoot(tr("Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners."))
-            SetFoot(tr("Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned."))
+            SetFoot(tr("Loaf is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners."))
+            SetFoot(tr("Loaf hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned."))
         }
     }
 }
@@ -57,7 +57,7 @@ private const val LICENCES = "licences"
 
 private fun licenceTitle(file: String) = file.substringAfter(' ').removeSuffix(".txt")
 
-/** Whose data, services and code Harbor uses on a phone. */
+/** Whose data, services and code Loaf uses on a phone. */
 @Composable
 internal fun CreditsPage() {
     val context = LocalContext.current

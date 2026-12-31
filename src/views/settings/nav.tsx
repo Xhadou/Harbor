@@ -563,7 +563,7 @@ const NAV_GROUPS: Array<{ heading: string | null; items: NavItem[] }> = [
     items: [
       {
         id: "relay",
-        label: "Harbor Relay",
+        label: "Loaf Relay",
         Icon: IconRelay,
         keywords: ["together", "watch party", "p2p", "host", "share"],
       },
@@ -1047,7 +1047,7 @@ const NAV_GROUPS: Array<{ heading: string | null; items: NavItem[] }> = [
       },
       {
         id: "support",
-        label: "Support Harbor",
+        label: "Support Loaf",
         Icon: IconSupport,
         keywords: [
           "donate",
@@ -1292,10 +1292,10 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Harbors on your network",
+    label: "Loafs on your network",
     section: "tv",
     tab: "devices",
-    anchorTitle: "Harbors on your network",
+    anchorTitle: "Loafs on your network",
     keywords: [
       "devices",
       "instances",
@@ -2238,9 +2238,9 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Harbor on other devices (web app)",
+    label: "Loaf on other devices (web app)",
     section: "remotes",
-    anchorTitle: "Harbor on other devices",
+    anchorTitle: "Loaf on other devices",
     keywords: [
       "harbor in browser",
       "web ui",
@@ -2926,7 +2926,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   {
     label: "Watch Together relay",
     section: "relay",
-    anchorTitle: "Harbor Relay",
+    anchorTitle: "Loaf Relay",
     keywords: [
       "friends",
       "with friends",
@@ -3085,7 +3085,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   },
 
   {
-    label: "Harbor identity (avatar / color)",
+    label: "Loaf identity (avatar / color)",
     section: "account",
     tab: "you",
     anchorTitle: "Your profile",
@@ -3290,7 +3290,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["theme", "appearance", "logo", "app icon", "poster size", "customize"],
   },
   {
-    label: "Harbor identity",
+    label: "Loaf identity",
     section: "account",
     tab: "you",
     anchorTitle: "Your profile",
@@ -3992,7 +3992,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["open profile", "trakt profile", "view profile", "my trakt", "profile page"],
   },
   {
-    label: "Use my Trakt avatar as my Harbor avatar",
+    label: "Use my Trakt avatar as my Loaf avatar",
     section: "trackers",
     tab: "trakt",
     anchorTitle: "Your Trakt account",
@@ -4077,7 +4077,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["anilist sync", "episode progress", "auto update", "forward only", "tracking"],
   },
   {
-    label: "Use my AniList avatar as my Harbor avatar",
+    label: "Use my AniList avatar as my Loaf avatar",
     section: "trackers",
     tab: "anilist",
     anchorTitle: "Tracking what you watch",
@@ -4186,7 +4186,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["open profile", "simkl profile", "view profile", "profile page", "my simkl"],
   },
   {
-    label: "Use my Simkl avatar as my Harbor avatar",
+    label: "Use my Simkl avatar as my Loaf avatar",
     section: "trackers",
     tab: "simkl",
     anchorTitle: "Connected",
@@ -4297,9 +4297,9 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["logout", "disconnect", "sign out letterboxd", "unlink", "full mode"],
   },
   {
-    label: "Harbor Relay",
+    label: "Loaf Relay",
     section: "relay",
-    anchorTitle: "Harbor Relay",
+    anchorTitle: "Loaf Relay",
     keywords: [
       "relay",
       "watch together",
@@ -4329,7 +4329,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Use Harbor's public relay",
+    label: "Use Loaf's public relay",
     section: "relay",
     anchorTitle: "Get a relay",
     keywords: ["public relay", "hosted relay", "default relay", "quota", "pub relay"],
@@ -4337,13 +4337,13 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   {
     label: "Enter an existing relay URL:",
     section: "relay",
-    anchorTitle: "Harbor Relay",
+    anchorTitle: "Loaf Relay",
     keywords: ["relay url", "wss", "workers.dev", "custom relay", "paste url", "save"],
   },
   {
     label: "Test relay connection",
     section: "relay",
-    anchorTitle: "Harbor Relay",
+    anchorTitle: "Loaf Relay",
     keywords: ["test connection", "run test", "ping", "health", "reachable", "verify relay"],
   },
   {
@@ -4385,7 +4385,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   {
     label: "Documentation: run your own relay",
     section: "relay",
-    anchorTitle: "Harbor Relay",
+    anchorTitle: "Loaf Relay",
     keywords: ["docs", "documentation", "guide", "run your own", "instructions"],
   },
   {
@@ -4806,7 +4806,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Harbor in your browser",
+    label: "Loaf in your browser",
     section: "p2p",
     tab: "server",
     anchorTitle: "Your streaming server address",
@@ -5214,7 +5214,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     label: "Contribute on GitHub",
     section: "language",
     tab: "discovery",
-    anchorTitle: "Help translate Harbor",
+    anchorTitle: "Help translate Loaf",
     keywords: ["github", "translate harbor", "contribute", "open source", "help translate", "i18n"],
   },
   {
@@ -5366,7 +5366,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["big picture", "couch mode", "ten foot", "startup layout", "start in big picture"],
   },
   {
-    label: "Embed mpv inside Harbor window",
+    label: "Embed mpv inside Loaf window",
     section: "player",
     tab: "engine",
     anchorTitle: "mpv window",
@@ -7150,9 +7150,9 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["send bug report", "file bug", "submit issue", "report problem"],
   },
   {
-    label: "Donating to Harbor",
+    label: "Donating to Loaf",
     section: "support",
-    anchorTitle: "Donating to Harbor",
+    anchorTitle: "Donating to Loaf",
     keywords: [
       "donate",
       "donation",
@@ -7343,7 +7343,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     label: "Open harbor:// links in this app",
     section: "advanced",
     tab: "system",
-    anchorTitle: "Harbor links",
+    anchorTitle: "Loaf links",
     keywords: ["harbor links", "invite links", "shared links", "default app", "link handler"],
   },
   {
@@ -7368,7 +7368,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["pause on focus loss", "alt tab pause", "unfocused pause", "another window"],
   },
   {
-    label: "Catch stremio:// install links inside Harbor",
+    label: "Catch stremio:// install links inside Loaf",
     section: "account",
     tab: "stremio",
     anchorTitle: "Stremio install links",
@@ -7519,7 +7519,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["version", "build info", "bug email", "app version", "desktop or web"],
   },
   {
-    label: "Get Harbor for desktop",
+    label: "Get Loaf for desktop",
     section: "advanced",
     tab: "about",
     keywords: ["download desktop app", "desktop version", "web limitations", "install harbor"],
@@ -7564,10 +7564,10 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Sign in to Harbor",
+    label: "Sign in to Loaf",
     section: "account",
     tab: "harbor",
-    anchorTitle: "Harbor account",
+    anchorTitle: "Loaf account",
     keywords: [
       "sign in",
       "log in",
@@ -7578,10 +7578,10 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Create Harbor account",
+    label: "Create Loaf account",
     section: "account",
     tab: "harbor",
-    anchorTitle: "Harbor account",
+    anchorTitle: "Loaf account",
     keywords: [
       "create account",
       "register",
@@ -7595,7 +7595,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     label: "Reset password (recovery key)",
     section: "account",
     tab: "harbor",
-    anchorTitle: "Harbor account",
+    anchorTitle: "Loaf account",
     keywords: [
       "forgot password",
       "reset password",
@@ -7606,24 +7606,24 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Sign out of Harbor account",
+    label: "Sign out of Loaf account",
     section: "account",
     tab: "harbor",
-    anchorTitle: "Harbor account",
+    anchorTitle: "Loaf account",
     keywords: ["sign out", "logout", "log off", "harbor account", "disconnect"],
   },
   {
-    label: "Delete Harbor account",
+    label: "Delete Loaf account",
     section: "account",
     tab: "harbor",
-    anchorTitle: "Harbor account",
+    anchorTitle: "Loaf account",
     keywords: ["delete account", "close account", "remove account", "erase my data", "gdpr"],
   },
   {
     label: "Verified status",
     section: "account",
     tab: "harbor",
-    anchorTitle: "Harbor account",
+    anchorTitle: "Loaf account",
     keywords: ["verified", "verification", "verified badge", "checkmark", "ownership"],
   },
   {
@@ -7657,7 +7657,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Home style (Harbor curated / Classic Stremio)",
+    label: "Home style (Loaf curated / Classic Stremio)",
     section: "library",
     tab: "home",
     anchorTitle: "Home layout",
@@ -8192,7 +8192,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   {
     label: "Relay version status",
     section: "relay",
-    anchorTitle: "Harbor Relay",
+    anchorTitle: "Loaf Relay",
     keywords: [
       "relay version",
       "outdated",
@@ -8205,7 +8205,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   {
     label: "Download relay documentation",
     section: "relay",
-    anchorTitle: "Harbor Relay",
+    anchorTitle: "Loaf Relay",
     keywords: ["download docs", "export documentation", "pdf", "txt", "json", "save docs", "print"],
   },
   {
@@ -9563,7 +9563,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["big picture button", "tv mode button", "hide big picture", "ten foot"],
   },
   {
-    label: "Keep controlling Harbor in the background",
+    label: "Keep controlling Loaf in the background",
     section: "controllers",
     tab: "setup",
     anchorTitle: "Controller support",
@@ -9591,7 +9591,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["on disk", "local file badge", "downloaded badge", "have it locally"],
   },
   {
-    label: "Use Harbor for title details",
+    label: "Use Loaf for title details",
     section: "library",
     tab: "providers",
     anchorTitle: "Titles and descriptions",
@@ -9653,9 +9653,9 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["scroll trailer", "trailer on scroll", "autoplay trailer", "hero trailer"],
   },
   {
-    label: "Serve Harbor on your network",
+    label: "Serve Loaf on your network",
     section: "remotes",
-    anchorTitle: "Harbor on other devices",
+    anchorTitle: "Loaf on other devices",
     keywords: [
       "lan",
       "network",

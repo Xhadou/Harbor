@@ -20,7 +20,7 @@ export function toolbarPayload(input: {
   };
 }
 
-/** Views where Harbor offers no global search (they have their own, or none applies). */
+/** Views where Loaf offers no global search (they have their own, or none applies). */
 export function searchHiddenFor(input: {
   view: string;
   topKind: string;

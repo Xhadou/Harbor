@@ -26,17 +26,33 @@ test("Windows has an identity of its own and installs for the current user", () 
   assert.equal(config.bundle.windows.nsis.installMode, "currentUser");
 });
 
-// The other Harbor's installer names everything "Harbor" and stops every harbor.exe; Tauri's
-// template names the folder, the uninstall entry and the shortcuts after productName, and stops
-// every program with our own program's name (tests on Windows: windows-beside-upstream.ps1).
-test("nothing installed carries the other Harbor's names, but the window still says Harbor", () => {
-  assert.equal(config.productName, "Harbor for Windows");
+// The original Harbor's installer names everything "Harbor" and stops every harbor.exe. Tauri's
+// template names the folder and the shortcuts after productName, and stops every program with
+// our own program's name (tests on Windows: windows-beside-upstream.ps1).
+test("nothing installed carries the original Harbor's names", () => {
+  assert.equal(config.productName, "Loaf");
   assert.equal(config.mainBinaryName, "harbor-windows");
-  assert.equal(config.bundle.publisher, "Harbor for Windows");
-  assert.equal(config.app.windows.find((window) => window.label === "main").title, "Harbor");
+  assert.equal(config.bundle.publisher, "Loaf");
+  assert.equal(config.app.windows.find((window) => window.label === "main").title, "Loaf");
   const mac = merge(read("tauri.conf.json"), read("tauri.macos.conf.json"));
   assert.equal(mac.productName, "Harbor");
   assert.equal(mac.mainBinaryName, undefined);
+});
+
+// Up to 1.3.2 the app was "Harbor for Windows". An installer that looked elsewhere in the
+// registry would put a second app beside it (tests on Windows: windows-from-harbor.ps1).
+test("an update finds the installation from before the app was called Loaf", () => {
+  const { template } = config.bundle.windows.nsis;
+  const text = readFileSync(new URL(`../src-tauri/${template}`, import.meta.url), "utf8");
+  assert.match(text, /^!define KEPTNAME "Harbor for Windows"$/m);
+  assert.match(text, /^!define UNINSTKEY "\S.*\\Uninstall\\\$\{KEPTNAME\}"$/m);
+  assert.match(text, /^!define MANUKEY "Software\\\$\{KEPTNAME\}"$/m);
+  assert.match(text, /^!define MANUPRODUCTKEY "\$\{MANUKEY\}\\\$\{KEPTNAME\}"$/m);
+  // It is a copy of the template of this tauri-cli, whose other files it is built with.
+  const cli = JSON.parse(
+    readFileSync(new URL("../node_modules/@tauri-apps/cli/package.json", import.meta.url), "utf8"),
+  );
+  assert.ok(text.includes(`(tauri-cli ${cli.version},`), `not the template of ${cli.version}`);
 });
 
 // Tauri's template overwrites whoever has a scheme or a file type.
@@ -45,7 +61,7 @@ test("the installer claims harbor-mac:// alone, and no file type", () => {
   assert.equal("fileAssociations" in config.bundle, false);
 });
 
-// installer/eula.txt is older than the Harbor account. The app shows its own terms at sign-in.
+// installer/eula.txt is older than the Loaf account. The app shows its own terms at sign-in.
 test("the installer shows no terms of its own", () => {
   assert.equal("licenseFile" in config.bundle, false);
 });

@@ -21,7 +21,7 @@ import app.harbor.tv.GateDesk.Form
 import app.harbor.tv.GateDesk.Place
 import kotlinx.coroutines.delay
 
-/** Into Harbor: with a phone, or one question at a time with the remote ([SignInGate]); then a new account's recovery key. */
+/** Into Loaf: with a phone, or one question at a time with the remote ([SignInGate]); then a new account's recovery key. */
 @Composable
 fun HarborLoginScreen(model: AppModel) {
     val gate = remember { SignInGate(model) }
@@ -29,7 +29,7 @@ fun HarborLoginScreen(model: AppModel) {
     val up = model.screen == Screen.HarborLogin
     val working = gate.working
 
-    val ask = remember { SetupAsk("Set up your TV", "Signs this TV in to your Harbor account.", model.host.deviceName) }
+    val ask = remember { SetupAsk("Set up your TV", "Signs this TV in to your Loaf account.", model.host.deviceName) }
     var tries by remember { mutableStateOf(0) }
     val line = phoneLine(model, ask.takeIf { gate.listens }, tries, CODE_PATIENCE_MS, inFront = true) { model.setUpFromPhone(it); tries++ }
     // After standby a TV is often back before its network is: where a code was shown, a few more tries.
@@ -65,8 +65,8 @@ private const val CODE_PATIENCE_MS = 20_000L
 
 /** Why this TV asks for a sign-in, where there is more to say than that it needs one. */
 private fun signInNote(model: AppModel): String? = when {
-    model.harborEnded && model.harbor.signedIn -> "Harbor signed this TV out. Sign in again to go on."
-    model.bringsAlong -> "Harbor now needs an account. What is on this TV moves into it."
+    model.harborEnded && model.harbor.signedIn -> "Loaf signed this TV out. Sign in again to go on."
+    model.bringsAlong -> "Loaf now needs an account. What is on this TV moves into it."
     else -> null
 }
 
@@ -127,9 +127,9 @@ private fun title(p: Place): String = when (p.ask) {
     Ask.Agree -> "One last thing"
 }
 
-/** What a first step has to say; later ones say whose account it is. `again`: it is that account's, signed out by Harbor. */
+/** What a first step has to say; later ones say whose account it is. `again`: it is that account's, signed out by Loaf. */
 private fun text(p: Place, note: String?, again: String?): String? = when {
-    p == Place(Form.SignIn, Ask.Password) && again != null && note != null -> "Harbor signed this TV out. Enter the password for $again to go on."
+    p == Place(Form.SignIn, Ask.Password) && again != null && note != null -> "Loaf signed this TV out. Enter the password for $again to go on."
     p.ask != Ask.Name -> null
     p.form == Form.Reset -> "Enter your username and the recovery key you saved. We'll set a new password and sign you in."
     note != null -> note

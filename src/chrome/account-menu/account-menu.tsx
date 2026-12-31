@@ -128,20 +128,20 @@ export function AccountMenu({
                 <button
                   type="button"
                   onClick={ctrl.openHarborAuth}
-                  aria-label={t("Sign in to Harbor")}
+                  aria-label={t("Sign in to Loaf")}
                   className="group/harbor-signin pointer-events-auto grid max-w-full text-start underline underline-offset-2 transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                   <span
                     aria-hidden
                     className="col-start-1 row-start-1 truncate group-hover/harbor-signin:invisible group-focus-visible/harbor-signin:invisible"
                   >
-                    {t("Signed out of Harbor")}
+                    {t("Signed out of Loaf")}
                   </span>
                   <span
                     aria-hidden
                     className="invisible col-start-1 row-start-1 truncate group-hover/harbor-signin:visible group-focus-visible/harbor-signin:visible"
                   >
-                    {t("Sign in to Harbor")}
+                    {t("Sign in to Loaf")}
                   </span>
                 </button>
               ) : (

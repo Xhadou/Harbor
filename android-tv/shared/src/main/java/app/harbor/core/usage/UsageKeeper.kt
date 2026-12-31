@@ -51,11 +51,11 @@ open class UsageKeeper(private val file: UsageFile, private val meter: Meter, pr
     protected var ready = false
         private set
     protected var unwritten = false
-    /** Harbor is on the screen. */
+    /** Loaf is on the screen. */
     var front = false
         set(on) { field = on; if (on) seen() else save() }
 
-    /** Harbor came to the screen. */
+    /** Loaf came to the screen. */
     protected open fun seen() {}
     /** The book holds all that came until now. */
     protected open fun looked() {}
@@ -94,7 +94,7 @@ open class UsageKeeper(private val file: UsageFile, private val meter: Meter, pr
 
     protected fun change(to: UsageBook) { book = to; unwritten = true; save() }
 
-    /** With the process: from here on everything counts. What came is written down every half minute, and when Harbor leaves the screen. */
+    /** With the process: from here on everything counts. What came is written down every half minute, and when Loaf leaves the screen. */
     fun follow(app: Application) {
         meter.on = true
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {

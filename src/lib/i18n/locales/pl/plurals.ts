@@ -1,17 +1,17 @@
 // Polish uses singular (#one), paucal (#few), and the bare many form.
 const plurals: Record<string, string> = {
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
-    "Dodać {n} tytułów z listy do obejrzenia Harbor do Trakt? Trakt pominie tytuły, które już ma.",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "Dodać {n} tytuł z listy do obejrzenia Harbor do Trakt? Trakt pominie tytuł, który już ma.",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "Dodać {n} tytuły z listy do obejrzenia Harbor do Trakt? Trakt pominie tytuły, które już ma.",
-  "Add {n} titles from your Trakt watchlist to Harbor?":
-    "Dodać {n} tytułów z listy do obejrzenia Trakt do Harbor?",
-  "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "Dodać {n} tytuł z listy do obejrzenia Trakt do Harbor?",
-  "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "Dodać {n} tytuły z listy do obejrzenia Trakt do Harbor?",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.":
+    "Dodać {n} tytułów z listy do obejrzenia Loaf do Trakt? Trakt pominie tytuły, które już ma.",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#one":
+    "Dodać {n} tytuł z listy do obejrzenia Loaf do Trakt? Trakt pominie tytuł, który już ma.",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#few":
+    "Dodać {n} tytuły z listy do obejrzenia Loaf do Trakt? Trakt pominie tytuły, które już ma.",
+  "Add {n} titles from your Trakt watchlist to Loaf?":
+    "Dodać {n} tytułów z listy do obejrzenia Trakt do Loaf?",
+  "Add {n} titles from your Trakt watchlist to Loaf?#one":
+    "Dodać {n} tytuł z listy do obejrzenia Trakt do Loaf?",
+  "Add {n} titles from your Trakt watchlist to Loaf?#few":
+    "Dodać {n} tytuły z listy do obejrzenia Trakt do Loaf?",
   "After {n} episodes": "Po {n} odcinkach",
   "After {n} episodes#one": "Gdy minie {n} odcinek",
   "After {n} episodes#few": "Po {n} odcinkach",

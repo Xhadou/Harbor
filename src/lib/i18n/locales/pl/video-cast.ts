@@ -5,7 +5,7 @@ const videoCast: Record<string, string> = {
   "video.cast.speakerHelp":
     "Reguluj głośność na głośniku. Dźwięk sieciowy może być opóźniony względem obrazu.",
   "video.cast.return": "Przywróć dźwięk na tym komputerze",
-  "video.cast.airplay": "Dźwięk AirPlay 2 nie jest obsługiwany w Harbor.",
+  "video.cast.airplay": "Dźwięk AirPlay 2 nie jest obsługiwany w Loaf.",
   "video.cast.loading": "Łączenie z głośnikiem…",
   "video.cast.stop": "Zatrzymaj przesyłanie",
   "video.cast.stopping": "Zatrzymywanie głośnika…",

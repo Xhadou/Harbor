@@ -4,7 +4,7 @@ import { askHarbor, publicDoor } from "@/lib/near-service";
 import { safeFetch } from "@/lib/safe-fetch";
 
 /**
- * Harbor's own title service, and Cinemeta behind it for the one question the service can't
+ * Loaf's own title service, and Cinemeta behind it for the one question the service can't
  * answer. Both speak the same format. Whoever asks for a title, a list or a search goes through
  * here; an installed Cinemeta add-on's own rows don't.
  */

@@ -210,7 +210,7 @@ function aheadStamps(key: string, at: number, items: readonly LibraryItem[]): nu
 }
 
 function itemActivity(item: LibraryItem): number {
-  // Harbor's own resume (and external playback imports) write `harbor.resume` with
+  // Loaf's own resume (and external playback imports) write `harbor.resume` with
   // t=Date.now() without touching the Stremio cloud _mtime, so it must join the max
   // instead of being a fallback. Otherwise a same-episode resume after dismiss keeps
   // returning the dismissal-time _mtime and never un-dismisses.

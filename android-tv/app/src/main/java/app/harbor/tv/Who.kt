@@ -103,7 +103,7 @@ fun WhoScreen(model: AppModel) {
     )
     ProfileGlow(glow)
     Text(
-        "Harbor", style = H.headline.copy(color = H.text.copy(alpha = 0.55f), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        "Loaf", style = H.headline.copy(color = H.text.copy(alpha = 0.55f), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
         modifier = Modifier.padding(start = PageEdge, top = 36.dp).arrive(Unit, 0),
     )
     // Under the profiles there is room for one notice, and only with the page drawn closer together:
@@ -116,7 +116,7 @@ fun WhoScreen(model: AppModel) {
         Text("Who's watching?", style = H.display.copy(fontSize = 40.sp_()), modifier = Modifier.arrive(Unit, 0))
         Spacer(Modifier.height((56 - 24 * close).dp))
         if (model.profiles.isEmpty()) {
-            Text(if (model.rosterLoading) "Getting your profiles…" else "Harbor has no profiles for this account yet.", style = H.body)
+            Text(if (model.rosterLoading) "Getting your profiles…" else "Loaf has no profiles for this account yet.", style = H.body)
             Spacer(Modifier.height(20.dp))
             FocusButton("Try again", Modifier.focusRequester(first)) { model.refreshRoster() }
             // An account made on a TV whose first profile didn't get through: one press makes it.
@@ -146,7 +146,7 @@ fun WhoScreen(model: AppModel) {
                 // A second press, as in Settings: one stray press shouldn't undo the sign-in.
                 var armed by remember { mutableStateOf(false) }
                 LaunchedEffect(armed) { if (armed) { kotlinx.coroutines.delay(4_000); armed = false } }
-                PillButton(if (armed) "Press again to sign out" else "Sign out of Harbor", null, primary = false, Modifier) { if (armed) model.signOutHarbor() else armed = true }
+                PillButton(if (armed) "Press again to sign out" else "Sign out of Loaf", null, primary = false, Modifier) { if (armed) model.signOutHarbor() else armed = true }
             }
         }
         // After a reset whose new key never arrived: the service makes one only then, so there is nothing to do but know it.
@@ -249,7 +249,7 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
     }
 }
 
-/** In place of the keys: the Harbor password, which takes a PIN nobody remembers off on every device. */
+/** In place of the keys: the Loaf password, which takes a PIN nobody remembers off on every device. */
 @Composable
 private fun ForgotPin(model: AppModel, s: Screen.Pin, onBack: () -> Unit, onOff: () -> Unit) {
     var pass by remember { mutableStateOf("") }
@@ -272,9 +272,9 @@ private fun ForgotPin(model: AppModel, s: Screen.Pin, onBack: () -> Unit, onOff:
     StepFrame(model, Unit) {
         StepColumn {
             StepHead("Forgot PIN?") {
-                StepText("Type the Harbor password for ${model.harbor.username}. It takes " + (if (s.ask is PinAsk.Parent) "the parent PIN" else "${s.profile.name}'s PIN") + " off on all your devices.", TwoLines)
+                StepText("Type the Loaf password for ${model.harbor.username}. It takes " + (if (s.ask is PinAsk.Parent) "the parent PIN" else "${s.profile.name}'s PIN") + " off on all your devices.", TwoLines)
             }
-            StepField(pass, "Harbor password", true, pass.isNotEmpty(), Modifier.padding(top = 6.dp).stepPart(2), busy, secret = true, last = true, go = ::go) { pass = it; error = null }
+            StepField(pass, "Loaf password", true, pass.isNotEmpty(), Modifier.padding(top = 6.dp).stepPart(2), busy, secret = true, last = true, go = ::go) { pass = it; error = null }
             StepWord(null, error, Modifier.stepPart(3))
             StepLink("Back to the PIN", Modifier.padding(top = 8.dp).asideWhileTyping().stepPart(4), go = onBack)
         }
@@ -296,7 +296,7 @@ fun TimeUpScreen(model: AppModel) {
         Text("Time's up!", style = H.display.copy(fontSize = 44.sp_()), modifier = Modifier.arrive(Unit, 1))
         Spacer(Modifier.height(12.dp))
         Text(
-            "Thanks for watching with Harbor. " + if (held != null) "A grown-up can enter the parent PIN to keep watching." else "Ask a grown-up to switch profiles.",
+            "Thanks for watching with Loaf. " + if (held != null) "A grown-up can enter the parent PIN to keep watching." else "Ask a grown-up to switch profiles.",
             style = H.body.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), modifier = Modifier.arrive(Unit, 2),
         )
         Spacer(Modifier.height(34.dp))

@@ -242,7 +242,7 @@ class TrackersModel(
                 return@launch
             }
             move = MoveStep.Idle
-            var text = tr("Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.", "n" to plan.count)
+            var text = tr("Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.", "n" to plan.count)
             if (plan.anime > 0) text += "\n" + tr("{n} anime titles will be left out (Trakt has no IDs for them).", "n" to plan.anime)
             Says.ask(Question(tr("Export to Trakt"), text, tr("Continue")) { send(plan) })
         }
@@ -287,7 +287,7 @@ class TrackersModel(
                 return@launch
             }
             move = MoveStep.Idle
-            Says.ask(Question(tr("Import from Trakt"), tr("Add {n} titles from your Trakt watchlist to Harbor?", "n" to found.size), tr("Continue")) { keep(mine, found) })
+            Says.ask(Question(tr("Import from Trakt"), tr("Add {n} titles from your Trakt watchlist to Loaf?", "n" to found.size), tr("Continue")) { keep(mine, found) })
         }
     }
 
@@ -296,7 +296,7 @@ class TrackersModel(
         scope.launch {
             val n = quietly { mine.add(found) { done, all -> move = MoveStep.Moving(tr("Importing {done} / {total}", "done" to done, "total" to all)) } }
             if (n != null) changed()
-            move = MoveStep.Done(if (n != null) tr("Added {n} to your Harbor watchlist", "n" to n) else tr("Couldn't read your watchlist. Try again."))
+            move = MoveStep.Done(if (n != null) tr("Added {n} to your Loaf watchlist", "n" to n) else tr("Couldn't read your watchlist. Try again."))
         }
     }
 

@@ -47,7 +47,7 @@ function Build-Harbor([string] $Version, [string] $PublicKey) {
     }
   } | ConvertTo-Json -Depth 6 | Set-Content $config
   Invoke-Node @('scripts/tauri.mjs', 'build', '--debug', '--config', $config, '--', '--features', 'smoke') | Out-Host
-  $setup = Join-Path $root "src-tauri/target/debug/bundle/nsis/Harbor for Windows_${Version}_x64-setup.exe"
+  $setup = Join-Path $root "src-tauri/target/debug/bundle/nsis/Loaf_${Version}_x64-setup.exe"
   Assert (Test-Path $setup) "the build left no $setup"
   return $setup
 }
@@ -66,13 +66,13 @@ function Publish-Update([string] $Installer, [string] $Key) {
 function Get-InstalledVersion { (Get-Item $HarborExe).VersionInfo.ProductVersion }
 
 function Start-Update([string] $Log) {
-  # The second argument must not reach the updated Harbor, which would act on it again.
+  # The second argument must not reach the updated Loaf, which would act on it again.
   $harbor = Start-Process $HarborExe -ArgumentList '--smoke-update', '--harbor-action=search' `
     -PassThru -RedirectStandardError $Log
   [void]$harbor.Handle
   if (-not $harbor.WaitForExit(180000)) {
     $harbor.Kill()
-    throw "Harbor neither updated nor gave up within 180 s, see $Log"
+    throw "Loaf neither updated nor gave up within 180 s, see $Log"
   }
   Get-Content $Log | Write-Host
   return $harbor.ExitCode
@@ -125,7 +125,7 @@ try {
   Assert $started "version $B was installed but did not start by itself"
   Write-Host "  running: $($running.CommandLine)"
   Assert ($running.CommandLine -notmatch '--smoke-update|--harbor-action') `
-    "the updated Harbor was started with the old arguments: $($running.CommandLine)"
+    "the updated Loaf was started with the old arguments: $($running.CommandLine)"
   Assert ((Get-ItemPropertyValue $HarborEntry DisplayVersion) -eq $B) 'the uninstall entry names another version'
   $harbor = Get-Process -Id $running.ProcessId
   $shown = Wait-Until 60 { $harbor.Refresh(); -not $harbor.HasExited -and $harbor.MainWindowHandle -ne 0 }
@@ -141,7 +141,7 @@ try {
   }
   $missing = @($files | Where-Object { -not (Test-Path (Join-Path $data $_)) })
   Assert ($missing.Count -eq 0) "gone from ${data}: $($missing -join ', ')"
-  Assert (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Harbor for Windows.lnk'))) `
+  Assert (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Loaf.lnk'))) `
     'the update added a second Start menu entry'
 
   [void]$harbor.CloseMainWindow()

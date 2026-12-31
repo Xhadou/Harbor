@@ -1,4 +1,4 @@
-//! What WebView2 does as a browser and Harbor's page does not want, and its see-through ground.
+//! What WebView2 does as a browser and Loaf's page does not want, and its see-through ground.
 
 use tauri::plugin::TauriPlugin;
 use tauri::utils::config::ScrollBarStyle;
@@ -19,7 +19,7 @@ pub(crate) fn use_overlay_scroll_bars(config: &mut Config) {
 /// Windows that show other people's pages, where a browser's keys are welcome.
 const FOREIGN_PAGES: [&str; 2] = ["harbor-browser", "harbor-cf-solver"];
 
-/// Ctrl+F, Ctrl+R, F5, Ctrl+P and the like belong to Harbor's page, not to the browser it runs
+/// Ctrl+F, Ctrl+R, F5, Ctrl+P and the like belong to Loaf's page, not to the browser it runs
 /// in. The page still gets the keys.
 pub(crate) fn own_keys() -> TauriPlugin<Wry> {
     tauri::plugin::Builder::new("harbor-own-keys")

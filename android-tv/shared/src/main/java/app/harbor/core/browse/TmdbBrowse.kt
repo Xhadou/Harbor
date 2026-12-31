@@ -358,7 +358,7 @@ class TmdbBrowse(
     }
 }
 
-/** Harbor's own top lists and Cinemeta's behind them, for a profile without a TMDB key. */
+/** Loaf's own top lists and Cinemeta's behind them, for a profile without a TMDB key. */
 class CinemetaBrowse(
     private val fetch: Fetch = NetFetch, private val titles: TitleService = TitleService.over(fetch), private val now: () -> Long = System::currentTimeMillis,
 ) {

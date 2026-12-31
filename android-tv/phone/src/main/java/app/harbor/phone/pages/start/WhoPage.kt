@@ -310,7 +310,7 @@ private fun Roster(app: AppModel) {
     AnimatedContent(app.rosterLoading, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, contentAlignment = Alignment.Center, label = "loading") { loading ->
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime)), Arrangement.Center, Alignment.CenterHorizontally) {
             if (loading) Working(size = 34.dp) else {
-                Nothing("wifi.slash", tr("Couldn't load this page"), text = tr("Couldn't reach Harbor. Check your connection and try again."), action = tr("Try again")) { app.refreshRoster() }
+                Nothing("wifi.slash", tr("Couldn't load this page"), text = tr("Couldn't reach Loaf. Check your connection and try again."), action = tr("Try again")) { app.refreshRoster() }
                 QuietWords(tr("Sign out")) { app.signOutHarbor() }
             }
         }

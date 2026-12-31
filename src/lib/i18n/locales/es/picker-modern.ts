@@ -14,14 +14,14 @@ const pickerModern: Record<string, string> = {
   "No source matches these filters.": "Ninguna fuente coincide con estos filtros.",
   "None of the {n} sources match these filters.":
     "Ninguna de las {n} fuentes coincide con estos filtros.",
-  "Harbor's pick is {name} in {resolution}, {size}.":
-    "La recomendación de Harbor es {name} en {resolution}, {size}.",
-  "With these filters, Harbor's pick is {name} in {resolution}, {size}.":
-    "Con estos filtros, la recomendación de Harbor es {name} en {resolution}, {size}.",
-  "Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "La recomendación de Harbor viene de {addon}, en {resolution}, {size}.",
-  "With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "Con estos filtros, la recomendación de Harbor viene de {addon}, en {resolution}, {size}.",
+  "Loaf's pick is {name} in {resolution}, {size}.":
+    "La recomendación de Loaf es {name} en {resolution}, {size}.",
+  "With these filters, Loaf's pick is {name} in {resolution}, {size}.":
+    "Con estos filtros, la recomendación de Loaf es {name} en {resolution}, {size}.",
+  "Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "La recomendación de Loaf viene de {addon}, en {resolution}, {size}.",
+  "With these filters, Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "Con estos filtros, la recomendación de Loaf viene de {addon}, en {resolution}, {size}.",
   "unknown quality": "calidad desconocida",
   "size unknown": "tamaño desconocido",
   "Played last time.": "Se reprodujo la última vez.",
@@ -38,7 +38,7 @@ const pickerModern: Record<string, string> = {
   "A batch.": "Un lote.",
   "With {first} and {second}.": "Con {first} y {second}.",
   "With {format}.": "Con {format}.",
-  "In Harbor ranking order.": "En el orden de la clasificación de Harbor.",
+  "In Loaf ranking order.": "En el orden de la clasificación de Loaf.",
   "In addon order.": "En el orden de los complementos.",
   "In Watch Together order, the host's source first.":
     "En el orden de Ver juntos, con la fuente del anfitrión primero.",
@@ -51,12 +51,12 @@ const pickerModern: Record<string, string> = {
   "Sorted by seeders, fewest first.": "Ordenado por seeders, de menos a más.",
   "Sorted by size, largest first.": "Ordenado por tamaño, el mayor primero.",
   "Sorted by size, smallest first.": "Ordenado por tamaño, el menor primero.",
-  "Back to Harbor ranking": "Volver a la clasificación de Harbor",
+  "Back to Loaf ranking": "Volver a la clasificación de Loaf",
   "Back to addon order": "Volver al orden de los complementos",
   "Back to Watch Together order": "Volver al orden de Ver juntos",
   "The list has changed.": "La lista ha cambiado.",
   Seeders: "Seeders",
-  "Harbor's pick": "Recomendación de Harbor",
+  "Loaf's pick": "Recomendación de Loaf",
   Table: "Tabla",
   "Table puts the picture and the filters at the side and every source in one list you sort by its headings.":
     "La vista «Tabla» pone la imagen y los filtros a un lado y todas las fuentes en una sola lista que ordenas con los encabezados de sus columnas.",

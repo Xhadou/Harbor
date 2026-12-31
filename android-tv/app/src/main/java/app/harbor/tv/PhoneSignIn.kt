@@ -97,7 +97,7 @@ internal fun CodeWords(state: CodeState, error: String?, modifier: Modifier = Mo
             Text("Your profiles are next.", style = StepLine, modifier = Modifier.padding(top = 4.dp))
             return@Column
         }
-        Text("Scan the code with your phone's camera, or in Harbor on your phone: Settings › Harbor account › Set up a TV.", style = StepLine)
+        Text("Scan the code with your phone's camera, or in Loaf on your phone: Settings › Loaf account › Set up a TV.", style = StepLine)
         if (s is CodeState.Shown) {
             Text("Or type this code at\n${shownAddress(s.url)}", style = H.caption.copy(color = StepSubtle), maxLines = 2, modifier = Modifier.padding(top = 14.dp))
             Text(s.code, style = StepTitle.copy(letterSpacing = 3.sp, fontWeight = FontWeight.SemiBold, fontSize = 34.sp), maxLines = 1, softWrap = false)

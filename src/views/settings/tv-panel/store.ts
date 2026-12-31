@@ -107,7 +107,7 @@ export function useTvBundle(profileId: string): TvBundle {
  * What this page can't send through the account: all of it. The TV app reads the profile's own
  * settings, and this page's copy of them holds neither numbers nor groups, so it must never answer
  * for the `settings` section. What is set here stays on this computer. It is offered to paired
- * Harbors on this network as `setConfig`, which nothing in Harbor takes in.
+ * Loafs on this network as `setConfig`, which nothing in Loaf takes in.
  */
 export function tvWiresBlocked(): TvWire[] {
   return TV_WIRES;

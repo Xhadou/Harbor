@@ -16,7 +16,7 @@ export type FramePolicyHeaders = {
 };
 
 export function framesAllowedByHeaders(headers: FramePolicyHeaders): boolean {
-  // DENY and SAMEORIGIN both refuse Harbor's packaged origin (tauri://localhost).
+  // DENY and SAMEORIGIN both refuse Loaf's packaged origin (tauri://localhost).
   if (headers.xFrameOptions?.trim()) return false;
   const ancestors = frameAncestorsOf(headers.contentSecurityPolicy ?? "");
   return ancestors === null || ancestors.includes("*");

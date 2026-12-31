@@ -12,14 +12,13 @@ const pickerModern: Record<string, string> = {
   "{ready} ready to start at once": "{ready} 个可立即播放",
   "No source matches these filters.": "没有片源符合这些筛选条件。",
   "None of the {n} sources match these filters.": "{n} 个片源均不符合这些筛选条件。",
-  "Harbor's pick is {name} in {resolution}, {size}.":
-    "Harbor 首选是 {name}，{resolution}，{size}。",
-  "With these filters, Harbor's pick is {name} in {resolution}, {size}.":
-    "按这些筛选条件，Harbor 首选是 {name}，{resolution}，{size}。",
-  "Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "Harbor 首选来自 {addon}，{resolution}，{size}。",
-  "With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "按这些筛选条件，Harbor 首选来自 {addon}，{resolution}，{size}。",
+  "Loaf's pick is {name} in {resolution}, {size}.": "Loaf 首选是 {name}，{resolution}，{size}。",
+  "With these filters, Loaf's pick is {name} in {resolution}, {size}.":
+    "按这些筛选条件，Loaf 首选是 {name}，{resolution}，{size}。",
+  "Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "Loaf 首选来自 {addon}，{resolution}，{size}。",
+  "With these filters, Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "按这些筛选条件，Loaf 首选来自 {addon}，{resolution}，{size}。",
   "unknown quality": "画质未知",
   "size unknown": "大小未知",
   "Played last time.": "上次播放过。",
@@ -34,7 +33,7 @@ const pickerModern: Record<string, string> = {
   "A batch.": "合集。",
   "With {first} and {second}.": "带 {first} 和 {second}。",
   "With {format}.": "带 {format}。",
-  "In Harbor ranking order.": "按 Harbor 排序。",
+  "In Loaf ranking order.": "按 Loaf 排序。",
   "In addon order.": "按插件顺序。",
   "In Watch Together order, the host's source first.": "按“一起看”顺序，房主的来源在前。",
   "Click a heading to sort by it.": "点击列标题即可按该列排序。",
@@ -46,12 +45,12 @@ const pickerModern: Record<string, string> = {
   "Sorted by seeders, fewest first.": "按做种者排序，最少在前。",
   "Sorted by size, largest first.": "按大小排序，最大在前。",
   "Sorted by size, smallest first.": "按大小排序，最小在前。",
-  "Back to Harbor ranking": "返回 Harbor 排序",
+  "Back to Loaf ranking": "返回 Loaf 排序",
   "Back to addon order": "返回插件顺序",
   "Back to Watch Together order": "返回“一起看”顺序",
   "The list has changed.": "列表有变化。",
   Seeders: "做种者",
-  "Harbor's pick": "Harbor 首选",
+  "Loaf's pick": "Loaf 首选",
   Table: "表格",
   "Table puts the picture and the filters at the side and every source in one list you sort by its headings.":
     "“表格”将图片和筛选条件放在侧边，所有来源放在一个列表中，可通过列标题排序。",

@@ -126,7 +126,7 @@ impl ProxyState {
 
     pub async fn start() -> Result<Self, String> {
         // The first program to listen on the network makes Windows ask about its firewall, so
-        // there Harbor keeps to this PC until something is cast.
+        // there Loaf keeps to this PC until something is cast.
         Self::start_on(if cfg!(windows) {
             Ipv4Addr::LOCALHOST
         } else {

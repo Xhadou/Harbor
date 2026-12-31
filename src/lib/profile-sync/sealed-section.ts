@@ -356,7 +356,7 @@ export async function sealWaiting(): Promise<void> {
 
 /**
  * Everything that can make a waiting document openable or a seal stale without a store
- * changing: the key arriving, the Harbor sign-in changing, a pull bringing profiles and
+ * changing: the key arriving, the Loaf sign-in changing, a pull bringing profiles and
  * the syncIds the seals are bound to. Returns a stop.
  */
 export function startSealedTriggers(): () => void {

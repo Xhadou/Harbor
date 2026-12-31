@@ -147,7 +147,7 @@ class StremioShelf(private val key: String) : AddonShelf {
 }
 
 /**
- * The addons of a profile without a Stremio login: sealed in its Harbor account as addresses and
+ * The addons of a profile without a Stremio login: sealed in its Loaf account as addresses and
  * names. What each addon says of itself is asked of the addon, once while the app runs; one that
  * doesn't answer keeps its place in the list and is asked again the next time.
  */
@@ -196,7 +196,7 @@ class AddonCollection(
     /** The collection in order; null until it is read for this profile. */
     var list by mutableStateOf<List<JsonObject>?>(null)
         private set
-    /** What is on this device alone, until Harbor's list can be written. */
+    /** What is on this device alone, until Loaf's list can be written. */
     val here: List<JsonObject> get() = desk().here
     /** Both, as they are asked. */
     val all: List<JsonObject>? get() = list?.let { it + here }
@@ -221,7 +221,7 @@ class AddonCollection(
     private val moved = HashMap<String, String>()
     private var noticeJob: Job? = null
 
-    /** Whether the addons are a Stremio account's, rather than kept by Harbor. */
+    /** Whether the addons are a Stremio account's, rather than kept by Loaf. */
     val stremio: Boolean get() = shelf()?.stremio == true
 
     fun follow(url: String): String {
@@ -265,7 +265,7 @@ class AddonCollection(
     /** A change that is refused, with the words that say why. */
     private class Refused(message: String) : Exception(message)
 
-    /** [keeps]: what [edit] put at the end stays on this device where Harbor's list can't be written. */
+    /** [keeps]: what [edit] put at the end stays on this device where Loaf's list can't be written. */
     private fun change(at: String, done: (List<JsonObject>) -> String, keeps: Boolean = false, edit: suspend (List<JsonObject>) -> List<JsonObject>) {
         val on = shelf() ?: return
         val k = on.id
@@ -291,7 +291,7 @@ class AddonCollection(
                 val found = edited?.lastOrNull()
                 if (keeps && found != null && !on.stremio) {
                     desk().keep(found)
-                    return@launch say("${AddonManager.nameOf(found)} is added, on $thisDevice only for now. It goes to your Harbor account as soon as that can be saved.")
+                    return@launch say("${AddonManager.nameOf(found)} is added, on $thisDevice only for now. It goes to your Loaf account as soon as that can be saved.")
                 }
                 failedAt = at
                 say((it as? Refused)?.message ?: if (on.stremio) "Stremio didn't take the change. Check the connection, then try again." else "Couldn't save the change. Check the connection, and that $thisDevice is unlocked in Settings › Connections & keys.")

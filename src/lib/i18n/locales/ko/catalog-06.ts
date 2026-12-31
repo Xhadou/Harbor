@@ -147,8 +147,8 @@ const catalog06: Record<string, string> = {
   "Most-anticipated upcoming releases on Trakt": "Trakt에서 가장 기대되는 공개 예정작",
   "Motion smoothing": "모션 스무딩",
   Move: "이동",
-  "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
-    "상단 바뿐 아니라 페이지의 빈 공간 어디든 드래그하여 Harbor를 이동합니다. 페이지 안을 클릭할 때 창이 움직이지 않게 하려면 끄세요.",
+  "Move Loaf by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
+    "상단 바뿐 아니라 페이지의 빈 공간 어디든 드래그하여 Loaf를 이동합니다. 페이지 안을 클릭할 때 창이 움직이지 않게 하려면 끄세요.",
   "Move Refresh next to Back": "새로 고침을 뒤로 옆으로 이동",
   "Move all to account": "모두 계정으로 이동",
   "Move down": "아래로 이동",
@@ -167,8 +167,8 @@ const catalog06: Record<string, string> = {
   "Moved {name} to position {n} of {total}": "{name}을(를) {total}개 중 {n}번째로 이동했습니다",
   "Moved {n} addons to your Stremio account. They now sync everywhere you sign in.":
     "애드온 {n}개를 Stremio 계정으로 이동했습니다. 이제 로그인하는 모든 곳에서 동기화됩니다.",
-  "Moved, but Harbor couldn't confirm the result. Reload to see the current state.":
-    "이동했지만 Harbor에서 결과를 확인하지 못했습니다. 현재 상태를 보려면 새로고침하세요.",
+  "Moved, but Loaf couldn't confirm the result. Reload to see the current state.":
+    "이동했지만 Loaf에서 결과를 확인하지 못했습니다. 현재 상태를 보려면 새로고침하세요.",
   "Moves: {moves}": "이동 횟수: {moves}",
   Movie: "영화",
   "Movie Magic": "영화의 마법",
@@ -239,10 +239,10 @@ const catalog06: Record<string, string> = {
   "NVIDIA NIS": "NVIDIA NIS",
   "NVIDIA NIS upscaler": "NVIDIA NIS 업스케일러",
   Name: "이름",
-  "Name each file after its award ID. Harbor resizes them and skips anything it cannot match.":
-    "각 파일의 이름을 어워드 ID로 지정하세요. Harbor가 크기를 조정하고 일치하지 않는 파일은 건너뜁니다.",
-  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
-    '각 이미지 파일의 이름을 어워드 ID로 지정해 .zip에 넣은 다음 위의 ".zip 팩 가져오기"를 사용하세요. JSON이나 호스팅은 필요하지 않습니다. Harbor가 각 파일을 어워드에 연결하고 로컬에 저장한 뒤 크기를 조정하며, 인식하지 못하는 파일은 건너뜁니다.',
+  "Name each file after its award ID. Loaf resizes them and skips anything it cannot match.":
+    "각 파일의 이름을 어워드 ID로 지정하세요. Loaf가 크기를 조정하고 일치하지 않는 파일은 건너뜁니다.",
+  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Loaf matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
+    '각 이미지 파일의 이름을 어워드 ID로 지정해 .zip에 넣은 다음 위의 ".zip 팩 가져오기"를 사용하세요. JSON이나 호스팅은 필요하지 않습니다. Loaf가 각 파일을 어워드에 연결하고 로컬에 저장한 뒤 크기를 조정하며, 인식하지 못하는 파일은 건너뜁니다.',
   "Name it, tick the resolutions, sources, codecs and audio you want, and leave the rest blank.":
     "이름을 지정하고 원하는 해상도, 소스, 코덱, 오디오를 선택한 뒤 나머지는 비워 두세요.",
   "Name this collection": "컬렉션 이름 지정",
@@ -273,8 +273,8 @@ const catalog06: Record<string, string> = {
   "Network error": "네트워크 오류",
   "Network's best": "네트워크 인기작",
   Networks: "네트워크",
-  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "mpv용으로 포팅된 뉴럴 업스케일러, 선명화 필터, HDR 톤 매핑입니다. 각 셰이더는 Harbor에 포함되지 않으며 제작자가 직접 호스팅합니다. 원하는 셰이더를 다운로드하면 Harbor가 올바른 순서로 연결하여 플레이어에 적용합니다.",
+  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "mpv용으로 포팅된 뉴럴 업스케일러, 선명화 필터, HDR 톤 매핑입니다. 각 셰이더는 Loaf에 포함되지 않으며 제작자가 직접 호스팅합니다. 원하는 셰이더를 다운로드하면 Loaf가 올바른 순서로 연결하여 플레이어에 적용합니다.",
   Never: "안 함",
   "Never auto-select tracks containing": "다음 문구가 포함된 트랙 자동 선택 안 함",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
@@ -350,7 +350,7 @@ const catalog06: Record<string, string> = {
   "No EPG channels match. This playlist's EPG source may be empty.":
     "일치하는 EPG 채널이 없습니다. 이 재생목록의 EPG 소스가 비어 있을 수 있습니다.",
   "No Frills": "군더더기 없이",
-  "No Harbor account yet": "아직 Harbor 계정이 없습니다",
+  "No Loaf account yet": "아직 Loaf 계정이 없습니다",
   "No Integrations option? You need the Manage Webhooks permission. Ask whoever owns the server.":
     "연동 옵션이 없나요? 웹후크 관리 권한이 필요합니다. 서버 소유자에게 문의하세요.",
   "No JavaScript. Scripts, inline handlers, and javascript: URLs are removed.":
@@ -363,8 +363,8 @@ const catalog06: Record<string, string> = {
   "No addons are synced to this account yet.": "아직 이 계정에 동기화된 애드온이 없습니다.",
   "No addons installed yet": "아직 설치된 애드온이 없습니다",
   "No addons match these filters right now.": "현재 이 필터와 일치하는 애드온이 없습니다.",
-  "No affiliation, no referral links, and Harbor gets nothing from these. They are just places where money goes further than it does here.":
-    "Harbor는 이 단체들과 제휴하지 않았고 추천 링크도 없으며 어떤 이익도 받지 않습니다. 단지 이곳보다 기부금이 더 큰 가치를 만드는 곳들입니다.",
+  "No affiliation, no referral links, and Loaf gets nothing from these. They are just places where money goes further than it does here.":
+    "Loaf는 이 단체들과 제휴하지 않았고 추천 링크도 없으며 어떤 이익도 받지 않습니다. 단지 이곳보다 기부금이 더 큰 가치를 만드는 곳들입니다.",
   "No art": "아트워크 없음",
   "No artists match that search": "검색과 일치하는 아티스트가 없습니다",
   "No audio: this stream's audio format (likely Dolby or DTS) is not supported by the HTML5 engine.":
@@ -456,8 +456,8 @@ const catalog06: Record<string, string> = {
   "No matches yet. Try another title.": "아직 일치하는 작품이 없습니다. 다른 제목을 검색해 보세요.",
   "No matches.": "일치하는 항목이 없습니다.",
   "No matches. Try a different search.": "일치하는 결과가 없습니다. 다른 검색어를 사용해 보세요.",
-  "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
-    "메타데이터 애드온이 감지되지 않았습니다. 작품을 계속 불러올 수 있도록 Harbor가 Cinemeta를 대신 사용합니다. 다른 애드온을 설치하는 중이 아니라면 이 옵션을 다시 켜세요.",
+  "No metadata addon detected. Loaf is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
+    "메타데이터 애드온이 감지되지 않았습니다. 작품을 계속 불러올 수 있도록 Loaf가 Cinemeta를 대신 사용합니다. 다른 애드온을 설치하는 중이 아니라면 이 옵션을 다시 켜세요.",
   "No more films to add. Start with what you picked.":
     "추가할 영화가 더 없습니다. 선택한 영화로 시작하세요.",
   "No more found for this category.": "이 카테고리에서 더 이상 찾을 수 없습니다.",
@@ -472,9 +472,9 @@ const catalog06: Record<string, string> = {
     "아직 알림이 없습니다. 테마를 게시하고 순위가 오르는 모습을 확인해 보세요.",
   "No one found by that name.": "해당 이름을 가진 사용자를 찾지 못했습니다.",
   "No one recognized on screen right now.": "현재 화면에서 인식된 인물이 없습니다.",
-  "No other Harbor answered": "응답한 다른 Harbor가 없습니다",
-  "No other Harbor answered on this network. One shows up here a moment after it starts.":
-    "이 네트워크에서 응답한 다른 Harbor가 없습니다. Harbor가 시작되면 잠시 후 여기에 표시됩니다.",
+  "No other Loaf answered": "응답한 다른 Loaf가 없습니다",
+  "No other Loaf answered on this network. One shows up here a moment after it starts.":
+    "이 네트워크에서 응답한 다른 Loaf가 없습니다. Loaf가 시작되면 잠시 후 여기에 표시됩니다.",
   "No peers found": "피어를 찾을 수 없습니다",
   "No people found": "인물을 찾을 수 없습니다",
   "No picks loaded. TMDB might be unreachable.":
@@ -521,8 +521,8 @@ const catalog06: Record<string, string> = {
   "No subtitles": "자막 없음",
   "No subtitles found yet. Try the search at the bottom.":
     "아직 자막을 찾지 못했습니다. 아래에서 검색해 보세요.",
-  "No subtitles found. Start anyway, Harbor keeps looking while you watch.":
-    "자막을 찾지 못했습니다. 일단 재생을 시작하면 시청하는 동안 Harbor가 계속 찾습니다.",
+  "No subtitles found. Start anyway, Loaf keeps looking while you watch.":
+    "자막을 찾지 못했습니다. 일단 재생을 시작하면 시청하는 동안 Loaf가 계속 찾습니다.",
   "No subtitles found. Try another title above, or adjust the season and episode.":
     "자막을 찾지 못했습니다. 위에서 다른 제목을 선택하거나 시즌과 에피소드를 조정하세요.",
   "No such captain": "존재하지 않는 선장",
@@ -557,8 +557,8 @@ const catalog06: Record<string, string> = {
   None: "없음",
   "None of Trakt's most-anticipated upcoming releases land in this month. Try a different month.":
     "이번 달에는 Trakt에서 가장 기대되는 공개 예정작이 없습니다. 다른 달을 선택해 보세요.",
-  "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
-    "어떤 애드온에서도 {season}의 다운로드 가능한 패키지를 반환하지 않았습니다. Harbor가 에피소드를 하나씩 가져오게 하거나 소스를 새로고침할 수 있습니다.",
+  "None of your addons returned a downloadable package for {season}. Loaf can still fetch the episodes one at a time, or you can refresh the sources.":
+    "어떤 애드온에서도 {season}의 다운로드 가능한 패키지를 반환하지 않았습니다. Loaf가 에피소드를 하나씩 가져오게 하거나 소스를 새로고침할 수 있습니다.",
   "None of your addons returned a downloadable package for {season}. Refresh the sources or check your source settings.":
     "애드온에서 {season}의 다운로드 가능한 패키지를 찾지 못했습니다. 소스를 새로고침하거나 소스 설정을 확인하세요.",
   "None yet": "아직 없음",
@@ -605,8 +605,8 @@ const catalog06: Record<string, string> = {
     "저장을 누르기 전까지 변경 사항이 적용되지 않습니다. 이 페이지를 나가면 편집 내용이 삭제됩니다.",
   "Nothing connected yet. Scan a code with your phone.":
     "아직 연결된 항목이 없습니다. 휴대전화로 코드를 스캔하세요.",
-  "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
-    "응답한 항목이 없습니다. 이 네트워크에서 Harbor가 시작되면 잠시 후 여기에 표시됩니다.",
+  "Nothing else answered. A Loaf shows up here a moment after it starts on this network.":
+    "응답한 항목이 없습니다. 이 네트워크에서 Loaf가 시작되면 잠시 후 여기에 표시됩니다.",
   'Nothing found for "{q}"': '"{q}" 검색 결과 없음',
   'Nothing found for "{q}". {n} of your addons did not answer.':
     '"{q}" 검색 결과가 없습니다. 애드온 {n}개가 응답하지 않았습니다.',
@@ -626,8 +626,8 @@ const catalog06: Record<string, string> = {
   "Nothing in this filter. Choose All to see everything that answered.":
     "이 필터에는 항목이 없습니다. 응답한 모든 결과를 보려면 전체를 선택하세요.",
   "Nothing in {genre} right now.": "현재 {genre} 장르에 콘텐츠가 없습니다.",
-  "Nothing is uploaded and nothing ships with Harbor. Everything stays on this device and you are responsible for the images you add.":
-    "아무것도 업로드되지 않으며 Harbor에는 어떤 콘텐츠도 포함되어 있지 않습니다. 모든 항목은 이 기기에만 보관되며, 추가한 이미지에 대한 책임은 회원님에게 있습니다.",
+  "Nothing is uploaded and nothing ships with Loaf. Everything stays on this device and you are responsible for the images you add.":
+    "아무것도 업로드되지 않으며 Loaf에는 어떤 콘텐츠도 포함되어 있지 않습니다. 모든 항목은 이 기기에만 보관되며, 추가한 이미지에 대한 책임은 회원님에게 있습니다.",
   "Nothing left in today's picks": "오늘의 추천작을 모두 확인했습니다",
   "Nothing left to confirm while P2P is disabled.":
     "P2P가 비활성화되어 있어 더 이상 확인할 항목이 없습니다.",
@@ -642,8 +642,8 @@ const catalog06: Record<string, string> = {
   "Nothing saved on Trakt yet.": "Trakt에 아직 저장된 항목이 없습니다.",
   "Nothing saved yet. Add a title from any details page.":
     "아직 저장된 항목이 없습니다. 상세 정보 페이지에서 제목을 추가하세요.",
-  "Nothing selected. Harbor will not load a subtitle on its own.":
-    "선택한 항목이 없습니다. Harbor가 자동으로 자막을 불러오지 않습니다.",
+  "Nothing selected. Loaf will not load a subtitle on its own.":
+    "선택한 항목이 없습니다. Loaf가 자동으로 자막을 불러오지 않습니다.",
   "Nothing sent yet. Change something and it goes up on its own.":
     "아직 전송된 항목이 없습니다. 내용을 변경하면 자동으로 업로드됩니다.",
   "Nothing this month": "이번 달에는 항목이 없습니다",
@@ -665,8 +665,8 @@ const catalog06: Record<string, string> = {
   "Nothing watched yet. Press play on something.":
     "아직 시청한 콘텐츠가 없습니다. 콘텐츠를 재생해 보세요.",
   "Nothing yet": "아직 아무것도 없습니다",
-  "Nothing you have already set is lost. Harbor picks this back up where you left it.":
-    "이미 설정한 내용은 그대로 유지됩니다. Harbor에서 중단한 지점부터 다시 진행할 수 있습니다.",
+  "Nothing you have already set is lost. Loaf picks this back up where you left it.":
+    "이미 설정한 내용은 그대로 유지됩니다. Loaf에서 중단한 지점부터 다시 진행할 수 있습니다.",
   Notification: "알림",
   Notifications: "알림",
   Now: "지금",
@@ -698,8 +698,8 @@ const catalog06: Record<string, string> = {
   "OVA of the Year": "올해의 OVA",
   Off: "끔",
   "Off (use CPU)": "끄기(CPU 사용)",
-  "Off by default, so your controller only drives Harbor while it is the focused window. Leave it off if you play games with the same controller.":
-    "기본적으로 꺼져 있으므로 Harbor 창이 활성화된 동안에만 컨트롤러로 Harbor를 조작할 수 있습니다. 같은 컨트롤러로 게임을 한다면 꺼 두세요.",
+  "Off by default, so your controller only drives Loaf while it is the focused window. Leave it off if you play games with the same controller.":
+    "기본적으로 꺼져 있으므로 Loaf 창이 활성화된 동안에만 컨트롤러로 Loaf를 조작할 수 있습니다. 같은 컨트롤러로 게임을 한다면 꺼 두세요.",
   "Off by default. Let visitors see what you have been watching":
     "기본적으로 꺼져 있습니다. 방문자가 내가 시청한 콘텐츠를 볼 수 있게 합니다",
   "Off by default. Show what you are watching right now, or your watch party, on your profile. Applies instantly":
@@ -742,8 +742,8 @@ const catalog06: Record<string, string> = {
     "켜면 메타데이터 언어(기본값: 영어)로 작품 제목을 표시합니다. 끄면 각 작품의 원어 제목을 유지하므로 애니메이션과 외국 영화가 현지어 제목으로 표시됩니다.",
   "On the card": "카드에서",
   "On the poster": "포스터에 표시",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
-    "웹에서 Harbor는 브라우저 접근을 허용하는 애드온(Torrentio, TorBox, Cinemeta)에만 연결할 수 있습니다. 미공개 작품은 아직 소스가 없는 경우가 일반적입니다.",
+  "On the web, Loaf can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
+    "웹에서 Loaf는 브라우저 접근을 허용하는 애드온(Torrentio, TorBox, Cinemeta)에만 연결할 수 있습니다. 미공개 작품은 아직 소스가 없는 경우가 일반적입니다.",
   "On themoviedb.org, open Settings.": "themoviedb.org에서 설정을 여세요.",
   "On this computer": "이 컴퓨터에서",
   "On this device": "이 기기",
@@ -781,8 +781,8 @@ const catalog06: Record<string, string> = {
     "오늘 컬렉션을 너무 많이 보냈습니다. 내일 다시 시도해 주세요.",
   "This collection's name or description is not allowed.":
     "이 컬렉션의 이름 또는 설명은 사용할 수 없습니다.",
-  "Sign in to Harbor to send collections to friends.":
-    "친구에게 컬렉션을 보내려면 Harbor에 로그인하세요.",
+  "Sign in to Loaf to send collections to friends.":
+    "친구에게 컬렉션을 보내려면 Loaf에 로그인하세요.",
   "Add a movie or show to this collection first.":
     "먼저 이 컬렉션에 영화나 시리즈를 추가해 주세요.",
   "Could not load your friends.": "친구를 불러오지 못했습니다.",

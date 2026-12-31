@@ -37,7 +37,7 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
     props;
   const preferredLanguages = props.preferredLanguages ?? [];
   const importedTitles = useImportedSubs();
-  // Harbor can't see which subtitles the user's own mpv has, so this panel never lists them.
+  // Loaf can't see which subtitles the user's own mpv has, so this panel never lists them.
   const externalMpv = externalMpvEnabled(useSettings().settings);
   const languageTracks = useMemo(() => {
     const filtered = filterTracksByPreferredLanguage(tracks, preferredLanguages);
@@ -397,9 +397,7 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
             >
               <span className="min-w-0 flex-1">
                 {externalMpv
-                  ? tr(
-                      "Harbor sends its subtitles to your mpv. Pick one in mpv's own subtitle menu.",
-                    )
+                  ? tr("Loaf sends its subtitles to your mpv. Pick one in mpv's own subtitle menu.")
                   : tr("Only embedded subtitles are available right now.")}
               </span>
               {searchIdle && (

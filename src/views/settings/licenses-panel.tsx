@@ -259,21 +259,21 @@ function LicenseRow({
 const PARTNERS: Credit[] = [
   {
     name: "Crowdin",
-    blurb: "Provides the localisation platform Harbor is translated on, free of charge.",
+    blurb: "Provides the localisation platform Loaf is translated on, free of charge.",
     url: "https://crowdin.com",
     logo: crowdinLogo,
     fill: true,
   },
   {
     name: "Cloudsmith",
-    blurb: "Hosts Harbor's apt and rpm package repositories, free of charge.",
+    blurb: "Hosts Loaf's apt and rpm package repositories, free of charge.",
     url: "https://cloudsmith.com",
     logo: cloudsmithLogo,
     fill: true,
   },
   {
     name: "stremio-addons.net",
-    blurb: "Provides the community addon directory used by Harbor's Addons page.",
+    blurb: "Provides the community addon directory used by Loaf's Addons page.",
     url: "https://stremio-addons.net",
     logo: stremioAddonsLogo,
     fill: true,
@@ -545,7 +545,7 @@ const ADDONS: Credit[] = [
   {
     name: "Stremio",
     blurb:
-      "The open addon protocol Harbor implements. Harbor is an independent client for that protocol.",
+      "The open addon protocol Loaf implements. Loaf is an independent client for that protocol.",
     url: "https://www.stremio.com",
     logo: stremioLogo,
   },
@@ -611,7 +611,7 @@ const NOTIFY: Credit[] = [
   },
   {
     name: "Cloudflare",
-    blurb: "Edge delivery for the services Harbor connects to.",
+    blurb: "Edge delivery for the services Loaf connects to.",
     url: "https://www.cloudflare.com",
     logo: cloudflareLogo,
   },
@@ -665,14 +665,14 @@ const LICENSES: LicenseDoc[] = [
   },
   {
     id: "harbor",
-    title: "Harbor, MIT License",
-    used: "The licence Harbor itself is released under.",
-    file: "Harbor",
+    title: "Loaf, MIT License",
+    used: "The licence Loaf itself is released under.",
+    file: "Loaf",
   },
   {
     id: "mit",
     title: "MIT License",
-    used: "Used by the majority of Harbor's bundled components, including React and Tauri.",
+    used: "Used by the majority of Loaf's bundled components, including React and Tauri.",
     file: "MIT",
   },
   {
@@ -750,15 +750,15 @@ export function LicensesPanel() {
     <>
       <div className="hset-attr-hero">
         <span className="hset-attr-wordmark">
-          <img src={harborWordmark} alt="Harbor" draggable={false} />
+          <img src={harborWordmark} alt="Loaf" draggable={false} />
           <span className="hset-attr-version">{APP_VERSION}</span>
         </span>
         <p className="hset-attr-license">
           {IS_MAC_EDITION
             ? t(
-                "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.",
+                "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.",
               )
-            : t("Harbor is free and open source software, released under the MIT License.")}
+            : t("Loaf is free and open source software, released under the MIT License.")}
         </p>
         <div className="flex flex-wrap gap-2">
           {IS_MAC_EDITION && (
@@ -773,7 +773,7 @@ export function LicensesPanel() {
 
       <Section
         title={t("Acknowledgements")}
-        subtitle={t("These organisations provide their services to Harbor at no cost.")}
+        subtitle={t("These organisations provide their services to Loaf at no cost.")}
       >
         <div className="hset-brandgrid">
           {PARTNERS.map((c) => (
@@ -783,16 +783,16 @@ export function LicensesPanel() {
       </Section>
 
       {IS_MAC_EDITION && (
-        <Group title="Icons" subtitle="Artwork drawn by others and used in Harbor." items={ICONS} />
+        <Group title="Icons" subtitle="Artwork drawn by others and used in Loaf." items={ICONS} />
       )}
       <Group
         title="Metadata and artwork"
-        subtitle="Sources of the information and imagery shown in Harbor."
+        subtitle="Sources of the information and imagery shown in Loaf."
         items={METADATA}
       />
       <Group
         title="Trackers and lists"
-        subtitle="Services that can record viewing activity. Harbor is not affiliated with any of them."
+        subtitle="Services that can record viewing activity. Loaf is not affiliated with any of them."
         items={TRACKERS}
       />
       <Group
@@ -805,17 +805,13 @@ export function LicensesPanel() {
         subtitle="Sources of chapter and segment timing data."
         items={SKIPPING}
       />
-      <Group
-        title="Debrid"
-        subtitle="Services Harbor can resolve streams through."
-        items={DEBRID}
-      />
+      <Group title="Debrid" subtitle="Services Loaf can resolve streams through." items={DEBRID} />
       <Group
         title="Media servers"
-        subtitle="Personal media servers Harbor can play from."
+        subtitle="Personal media servers Loaf can play from."
         items={SERVERS}
       />
-      <Group title="Casting" subtitle="Protocols and devices Harbor can cast to." items={CASTING} />
+      <Group title="Casting" subtitle="Protocols and devices Loaf can cast to." items={CASTING} />
       <Group
         title="Addons and usenet"
         subtitle="Sources of the streams themselves."
@@ -834,7 +830,7 @@ export function LicensesPanel() {
 
       <Section
         title={t("Built on")}
-        subtitle={t("The principal open source components Harbor is built from.")}
+        subtitle={t("The principal open source components Loaf is built from.")}
       >
         <div className="hset-osslist">
           {DEPS.map((d) => (
@@ -846,7 +842,7 @@ export function LicensesPanel() {
       <Section
         title={t("Licence texts")}
         subtitle={t(
-          "The full text of every licence covering software distributed with Harbor. Select any entry to save a copy.",
+          "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.",
         )}
       >
         {LICENSES.filter((doc) => LICENSE_TEXT[`../../assets/licenses/${doc.file}.txt`]).map(
@@ -860,12 +856,12 @@ export function LicensesPanel() {
       <Section title={t("Independence")}>
         <p className={"max-w-[74ch] " + ROW_DESC}>
           {t(
-            "Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.",
+            "Loaf is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.",
           )}
         </p>
         <p className="hset-attr-fineprint mt-3">
           {t(
-            "Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.",
+            "Loaf hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.",
           )}
         </p>
       </Section>

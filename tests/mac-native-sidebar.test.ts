@@ -242,7 +242,7 @@ test("text the native field already reported is not sent back to it", () => {
   assert.equal(echo.shouldSend("ab"), false);
 });
 
-test("text Harbor chose itself is sent to the native field once", () => {
+test("text Loaf chose itself is sent to the native field once", () => {
   const echo = new NativeTextEcho();
   echo.reported("du");
   assert.equal(echo.shouldSend("du"), false);

@@ -13,7 +13,7 @@ const DIRECT_HOSTS = new Set([
   "graphql.anilist.co",
 ]);
 
-// Only the titles of Harbor's service: its accounts and sync keep to the native bridge.
+// Only the titles of Loaf's service: its accounts and sync keep to the native bridge.
 const TITLES = [`${HARBOR_TITLES_BASE}/titles/`, `${HARBOR_API_BASE}/titles/`];
 
 const directFailures = new Map<string, { count: number; at: number }>();

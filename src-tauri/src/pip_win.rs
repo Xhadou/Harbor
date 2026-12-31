@@ -1,4 +1,4 @@
-//! Picture in picture on Windows: Harbor's own window made small ("Resize"), and what both
+//! Picture in picture on Windows: Loaf's own window made small ("Resize"), and what both
 //! styles share, the video's shape. The style with a window of its own is in
 //! `pip_window_win.rs`.
 

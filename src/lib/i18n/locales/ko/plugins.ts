@@ -3,8 +3,8 @@ const plugins: Record<string, string> = {
   Repositories: "저장소",
   "Installed plugins": "설치된 플러그인",
   "Plugin repositories": "플러그인 저장소",
-  "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
-    "플러그인은 데스크톱 앱에서 실행됩니다. 추가하고 관리하려면 컴퓨터에서 Harbor를 여세요.",
+  "Plugins run in the desktop app. Open Loaf on your computer to add and manage them.":
+    "플러그인은 데스크톱 앱에서 실행됩니다. 추가하고 관리하려면 컴퓨터에서 Loaf를 여세요.",
   "Use plugins": "플러그인 사용",
   "Group by repository": "저장소별로 묶기",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
@@ -28,7 +28,7 @@ const plugins: Record<string, string> = {
   Script: "스크립트",
   Verified: "검증됨",
   "v{version} available": "v{version} 사용 가능",
-  "Needs Harbor {version} or newer.": "Harbor {version} 이상이 필요합니다.",
+  "Needs Loaf {version} or newer.": "Loaf {version} 이상이 필요합니다.",
   "This file is not a stream plugin.": "이 파일은 스트림 플러그인이 아닙니다.",
   "Turned off by its repository.": "저장소에서 껐습니다.",
   "Plugin files changed on disk. Reinstall it from its repository.":
@@ -69,11 +69,11 @@ const plugins: Record<string, string> = {
   "Removed {name}.": "{name}을(를) 제거했습니다.",
   "Updated {name} to v{version}.": "{name}을(를) v{version}(으)로 업데이트했습니다.",
   "Reverted {name} to v{version}.": "{name}을(를) v{version}(으)로 되돌렸습니다.",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
-    "신뢰하는 저장소의 매니페스트 링크를 붙여넣으세요. Harbor는 자체 플러그인 저장소와 제공자 스크립트 저장소를 있는 그대로 읽으며, 사용자가 선택하기 전에는 아무것도 설치하지 않습니다.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
+    "신뢰하는 저장소의 매니페스트 링크를 붙여넣으세요. Loaf는 자체 플러그인 저장소와 제공자 스크립트 저장소를 있는 그대로 읽으며, 사용자가 선택하기 전에는 아무것도 설치하지 않습니다.",
   "Repository link": "저장소 링크",
-  "Any GitHub link works, raw or not. Harbor adds /manifest.json when it is missing. Paste several to add them all.":
-    "raw 여부와 관계없이 모든 GitHub 링크를 쓸 수 있습니다. /manifest.json이 없으면 Harbor가 붙입니다. 여러 개를 붙여넣으면 모두 추가됩니다.",
+  "Any GitHub link works, raw or not. Loaf adds /manifest.json when it is missing. Paste several to add them all.":
+    "raw 여부와 관계없이 모든 GitHub 링크를 쓸 수 있습니다. /manifest.json이 없으면 Loaf가 붙입니다. 여러 개를 붙여넣으면 모두 추가됩니다.",
   "Only https links are accepted.": "https 링크만 사용할 수 있습니다.",
   "That link did not answer.": "해당 링크가 응답하지 않았습니다.",
   "Already added.": "이미 추가되었습니다.",
@@ -98,8 +98,8 @@ const plugins: Record<string, string> = {
   "Checksum did not match the manifest.": "체크섬이 매니페스트와 일치하지 않습니다.",
   "Checking for updates": "업데이트 확인",
   "Check repositories daily": "매일 저장소 확인",
-  "Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.":
-    "하루에 한 번 새 버전을 찾아 여기에 업데이트 버튼을 표시합니다. Harbor는 절대 스스로 업데이트를 설치하지 않습니다.",
+  "Once a day, look for newer versions and show an Update button here. Loaf never installs an update by itself.":
+    "하루에 한 번 새 버전을 찾아 여기에 업데이트 버튼을 표시합니다. Loaf는 절대 스스로 업데이트를 설치하지 않습니다.",
   "Settings this plugin asked for. Stored on this computer only.":
     "이 플러그인이 요청한 설정입니다. 이 컴퓨터에만 저장됩니다.",
   "This plugin's settings form failed to load: {error}":
@@ -107,14 +107,14 @@ const plugins: Record<string, string> = {
   "{n} of {m} answered, {k} failed": "{m}개 중 {n}개 응답, {k}개 실패",
   "Install all": "모두 설치",
   "Installing {done} of {total}": "{total}개 중 {done}개 설치 중",
-  "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
-    "Harbor가 모르는 사이트에서 스트림, 만화, 책을 찾는 작은 스크립트로, 직접 선택한 저장소에서 설치합니다.",
+  "Small scripts that find streams, manga and books on sites Loaf does not know about, installed from repositories you choose.":
+    "Loaf가 모르는 사이트에서 스트림, 만화, 책을 찾는 작은 스크립트로, 직접 선택한 저장소에서 설치합니다.",
   "Remove all": "모두 제거",
   "This does not look like a plugin repository.": "플러그인 저장소가 아닌 것 같습니다.",
-  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
-    "신뢰하는 저장소의 매니페스트 링크를 붙여넣으세요. 직접 선택하기 전까지 Harbor는 아무것도 설치하지 않습니다.",
-  "This version of Harbor does not run Android extensions.":
-    "이 버전의 Harbor는 Android 확장 프로그램을 실행하지 않습니다.",
+  "Paste the manifest link of a repository you trust. Loaf installs nothing until you choose to.":
+    "신뢰하는 저장소의 매니페스트 링크를 붙여넣으세요. 직접 선택하기 전까지 Loaf는 아무것도 설치하지 않습니다.",
+  "This version of Loaf does not run Android extensions.":
+    "이 버전의 Loaf는 Android 확장 프로그램을 실행하지 않습니다.",
 };
 
 export default plugins;

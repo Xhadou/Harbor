@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 // Whether the sidebar's native search field is currently the search input.
-// That needs both: Harbor offers search on this view, and the sidebar that
+// That needs both: Loaf offers search on this view, and the sidebar that
 // holds the field is on screen. Otherwise the overlay keeps its own input.
 
 const parts = { allowed: false, sidebarShown: false };
@@ -16,7 +16,7 @@ export function setNativeSearchParts(next: Partial<typeof parts>): void {
   for (const listener of listeners) listener();
 }
 
-/** Whether Harbor offers search on the current view at all, sidebar or not. */
+/** Whether Loaf offers search on the current view at all, sidebar or not. */
 export function searchAllowed(): boolean {
   return parts.allowed;
 }

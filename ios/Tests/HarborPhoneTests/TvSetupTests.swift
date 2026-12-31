@@ -131,7 +131,7 @@ extension Households {
             #expect(tv.desk.step == nil)
         }
 
-        /// The Harbor account is the primary's to manage, unless it lets the others.
+        /// The Loaf account is the primary's to manage, unless it lets the others.
         @Test func anotherProfileCantWhereItMayntManageTheAccount() async throws {
             let web = try await house.serve(), tv = try Tv(), app = try await app(web, signedIn: true)
             tv.answers(house)
@@ -203,12 +203,12 @@ extension Households {
             app.enter(house.me)
             tv.desk.scan()
             tv.desk.saw("https://example.com/tv#ABCDEFGH23.K7QX4MD2", app)
-            #expect(tv.desk.note == tr("This code isn't from a Harbor TV.") && tv.desk.scans && tv.desk.taken == nil)
+            #expect(tv.desk.note == tr("This code isn't from a Loaf TV.") && tv.desk.scans && tv.desk.taken == nil)
             // One with another TV's code on it is no better, and isn't asked about each time it is seen.
             tv.desk.saw("\(web.origin)/tv#ABCDEFGH23.K7QX4MD3", app)
             #expect(tv.desk.taken != nil && tv.desk.note == nil)
             try await house.until { tv.desk.taken == nil }
-            #expect(tv.desk.note == tr("This code isn't from a Harbor TV.") && tv.desk.scans && tv.desk.step == nil)
+            #expect(tv.desk.note == tr("This code isn't from a Loaf TV.") && tv.desk.scans && tv.desk.step == nil)
             let asked = web.requests.count { $0.path.hasPrefix("/tv/handover/") }
             tv.desk.saw("\(web.origin)/tv#ABCDEFGH23.K7QX4MD3", app)
             #expect(tv.desk.taken == nil)

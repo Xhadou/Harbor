@@ -102,9 +102,8 @@ function Assert-OursGone {
   foreach ($path in @(
       $HarborFolder
       $HarborEntry
-      Join-Path $startMenu 'Harbor for Windows'
-      Join-Path $startMenu 'Harbor for Windows.lnk'
-      Join-Path $desktop 'Harbor for Windows.lnk'
+      Join-Path $startMenu 'Loaf.lnk'
+      Join-Path $desktop 'Loaf.lnk'
       Join-Path $env:TEMP 'Harbor for Windows'
       'HKCU:\Software\Classes\harbor-mac'
       'HKCU:\Software\Classes\HarborForWindows.Video'
@@ -152,8 +151,8 @@ try {
   Write-Host '== install, start, uninstall'
   Install-Harbor $Installer
   Compare-Theirs 'after installing' -OursInstalled
-  Assert ((Get-ItemPropertyValue $HarborEntry DisplayName) -eq 'Harbor for Windows') 'no uninstall entry of our own'
-  Assert (Test-Path (Join-Path $startMenu 'Harbor for Windows\Harbor.lnk')) 'no "Harbor" of ours in the Start menu'
+  Assert ((Get-ItemPropertyValue $HarborEntry DisplayName) -eq 'Loaf') 'no uninstall entry of our own'
+  Assert (Test-Path (Join-Path $startMenu 'Loaf.lnk')) 'no "Loaf" in the Start menu'
   Assert ((Get-LinkCommand 'harbor-mac') -eq "`"$HarborExe`" `"%1`"") "harbor-mac:// opens $(Get-LinkCommand 'harbor-mac')"
   $offered = (Get-Item 'HKCU:\Software\Classes\.mkv\OpenWithProgids').GetValueNames()
   Assert ($offered -contains 'HarborForWindows.Video') 'not offered under "Open with" for .mkv'

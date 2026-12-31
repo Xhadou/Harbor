@@ -6,7 +6,7 @@ const SIDEBAR_GUTTER = 16;
 
 /**
  * CSS lengths the web layout uses to stay clear of native chrome. Swift
- * reports screen points; Harbor's interface scale zooms the page, so a CSS
+ * reports screen points; Loaf's interface scale zooms the page, so a CSS
  * pixel is `scale` points wide and the lengths have to be divided by it.
  */
 export function layoutInsets(
@@ -214,7 +214,7 @@ export function applyFullScreenBar(height: number): void {
   write();
 }
 
-/** Call whenever Harbor's interface scale setting changes. */
+/** Call whenever Loaf's interface scale setting changes. */
 export function setNativeLayoutScale(scale: number): void {
   interfaceScale = scale;
   write();

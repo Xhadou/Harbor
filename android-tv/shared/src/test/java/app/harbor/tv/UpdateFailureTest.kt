@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** What an install that didn't happen leads to, on TVs that allow Harbor to install and on ones that don't. */
+/** What an install that didn't happen leads to, on TVs that allow Loaf to install and on ones that don't. */
 class UpdateFailureTest {
     private val host = FakeHost()
 

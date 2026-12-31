@@ -89,7 +89,7 @@ fun DiscoverPage() {
         }
         val noKey = (state.state as? BrowsePage.State.Failed)?.why == BrowseFailure.NoKey
         if (loaded && !noKey && !hasKey) item("key") {
-            Nothing("key", tr("Add a TMDB key for the full Harbor"), text = tr("It is free. Add one in Settings."), action = if (hasSettings()) tr("Open Settings") else null) { way.settings = SettingsOpening("advanced") }
+            Nothing("key", tr("Add a TMDB key for the full Loaf"), text = tr("It is free. Add one in Settings."), action = if (hasSettings()) tr("Open Settings") else null) { way.settings = SettingsOpening("advanced") }
         }
         item("catalogs") {
             Row(
@@ -118,7 +118,7 @@ private fun PlaceTiles() {
         LaunchedEffect(model) { model?.start() }
         model?.state?.collectAsState()?.value
     }
-    // The first film series of Harbor's own choice is pictured on Collections; with Movies held there is none.
+    // The first film series of Loaf's own choice is pictured on Collections; with Movies held there is none.
     var series by remember(desk) { mutableStateOf<String?>(null) }
     LaunchedEffect(desk, desk.held) {
         if ("movies" in desk.held) return@LaunchedEffect

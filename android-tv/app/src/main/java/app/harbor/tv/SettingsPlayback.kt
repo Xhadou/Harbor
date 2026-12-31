@@ -77,7 +77,7 @@ private fun skippingSummary(model: AppModel): String {
 
 @Composable
 private fun SkippingPage(model: AppModel) {
-    SettingsNote("Where Harbor knows where they are")
+    SettingsNote("Where Loaf knows where they are")
     ToggleRow("Skip intros", "Without asking", model.settingOn("autoSkipIntro", false)) { model.setSetting("autoSkipIntro" to JsonPrimitive(it)) }
     ToggleRow("Skip recaps", "Without asking", model.settingOn("autoSkipRecap", false)) { model.setSetting("autoSkipRecap" to JsonPrimitive(it)) }
     ToggleRow("Skip credits", "Without asking", model.settingOn("autoSkipOutro", false)) { model.setSetting("autoSkipOutro" to JsonPrimitive(it)) }

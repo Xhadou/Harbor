@@ -22,7 +22,7 @@ export function CheckingStep({ headingId }: { headingId: string }) {
   const t = useT();
   return (
     <>
-      <StepHead id={headingId} title={t("Signed in to Harbor")} text={t("Checking…")} />
+      <StepHead id={headingId} title={t("Signed in to Loaf")} text={t("Checking…")} />
       <StepPart order={2} className="mt-[30px] text-ink-muted">
         <Loader2 size={18} className="animate-spin" />
       </StepPart>
@@ -143,7 +143,7 @@ export function KeyStep({
           id={headingId}
           title={t("Approve from another device")}
           text={t(
-            "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:",
+            "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:",
           )}
         />
         <StepPart order={2} className="mt-7">

@@ -11,16 +11,16 @@ const wiringSweep2: Record<string, string> = {
   "Open in {provider}": "Abrir no {provider}",
   "Set on the root. Override any to swap typography.":
     "Defina-os na raiz. Sobrescreva qualquer um deles para trocar a tipografia.",
-  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
-    "Chame-os em manipuladores onclick ou no JavaScript do seu tema. Eles são estáveis e seguros: cada um aciona o recurso real do Harbor, assim a sua interface nunca fica desatualizada quando o Harbor adiciona itens de menu.",
+  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Loaf feature, so your chrome never goes stale when Loaf adds menu items.":
+    "Chame-os em manipuladores onclick ou no JavaScript do seu tema. Eles são estáveis e seguros: cada um aciona o recurso real do Loaf, assim a sua interface nunca fica desatualizada quando o Loaf adiciona itens de menu.",
   "Set on <html>. Use them to scope styles to a specific layout/card/button choice.":
     "Defina-os em <html>. Use-os para restringir os estilos a uma opção específica de layout, cartão ou botão.",
   "The Tailwind classes that already exist on every component. Override one of these in CSS and you change everywhere it's used.":
     "As classes do Tailwind que já existem em todos os componentes. Sobrescreva uma delas no CSS para alterar todos os lugares onde ela é usada.",
   "Class names and data attributes that won't change between releases. Safe to target from your CSS.":
     "Nomes de classes e atributos de dados que não mudarão entre versões. Podem ser usados com segurança como seletores no seu CSS.",
-  "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
-    "Disparados em window. Monitore-os no JavaScript do seu tema para responder ao ciclo de vida do Harbor.",
+  "Dispatched on window. Listen from your theme JS to react to Loaf's lifecycle.":
+    "Disparados em window. Monitore-os no JavaScript do seu tema para responder ao ciclo de vida do Loaf.",
   Reported: "Denunciado",
   Report: "Denunciar",
   "Be the first to share a look. Publish a theme and it shows up here for everyone.":
@@ -53,10 +53,10 @@ const wiringSweep2: Record<string, string> = {
     "Nome do prêmio personalizado (por exemplo, Meu Festival)",
   "That is the whole trick. A file called {example} drops straight into the matching slot. The name before .png is all that matters, capitals and spaces are ignored.":
     "Esse é todo o segredo. Um arquivo chamado {example} vai direto para o espaço correspondente. Só importa o nome antes de .png; letras maiúsculas e espaços são ignorados.",
-  "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
-    "Adicione arte em qualquer resolução. O Harbor redimensiona e compacta tudo o que for grande demais para você, assim nada é ignorado por ser muito grande. PNGs quadrados com fundo transparente oferecem o melhor resultado.",
-  "Want a badge that moves? Drop in a GIF up to 8 MB. Harbor shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
-    "Quer um selo que se mova? Adicione um GIF de até 8 MB. O Harbor reduz o tamanho e o converte em um formato animado leve para manter a nitidez e carregar rapidamente. Mantenha-o pequeno e em repetição contínua.",
+  "Drop in art at any resolution. Loaf resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
+    "Adicione arte em qualquer resolução. O Loaf redimensiona e compacta tudo o que for grande demais para você, assim nada é ignorado por ser muito grande. PNGs quadrados com fundo transparente oferecem o melhor resultado.",
+  "Want a badge that moves? Drop in a GIF up to 8 MB. Loaf shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
+    "Quer um selo que se mova? Adicione um GIF de até 8 MB. O Loaf reduz o tamanho e o converte em um formato animado leve para manter a nitidez e carregar rapidamente. Mantenha-o pequeno e em repetição contínua.",
   "Awards are not a fixed list. Add a custom award type, name it anything, and give it its own art. It shows up alongside the built-in trophies.":
     "Os prêmios não se limitam a uma lista fixa. Adicione um tipo de prêmio personalizado, dê a ele o nome que quiser e uma arte própria. Ele aparecerá ao lado dos troféus integrados.",
   "Not here? Add a custom award type on the previous screen and name its file anything you like.":
@@ -90,7 +90,7 @@ const wiringSweep2: Record<string, string> = {
   "Syncs to your {services}": "Sincroniza com seus {services}",
   "Play trailer": "Reproduzir trailer",
   "Open on computer": "Abrir no computador",
-  "Send this title to your Harbor app": "Enviar este título para o app Harbor",
+  "Send this title to your Loaf app": "Enviar este título para o app Loaf",
   "Add to your watchlist": "Adicionar à sua lista para assistir",
   "Marked as watched": "Marcado como assistido",
   "Connect to your computer to manage your library.":
@@ -124,7 +124,7 @@ const wiringSweep2: Record<string, string> = {
   "Translation failed": "Falha na tradução",
   "Chapter {chapter}": "Capítulo {chapter}",
   "Notes and highlights": "Notas e destaques",
-  "Harbor Reader": "Leitor Harbor",
+  "Loaf Reader": "Leitor Loaf",
   "Audio position": "Posição do áudio",
   "Close chapters": "Fechar capítulos",
   "Notes & highlights": "Notas e destaques",
@@ -145,8 +145,8 @@ const wiringSweep2: Record<string, string> = {
   "Save failed: {error}": "Falha ao salvar: {error}",
   "New badge unlocked": "Novo emblema desbloqueado",
   "Congrats! Tap to view your badges.": "Parabéns! Toque para ver os seus emblemas.",
-  "Harbor Staff": "Equipe da Harbor",
-  "Harbor eBook": "eBook da Harbor",
+  "Loaf Staff": "Equipe da Loaf",
+  "Loaf eBook": "eBook da Loaf",
   "{name} left the video": "{name} saiu do vídeo",
   "Follow them out?": "Quer sair também?",
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":

@@ -23,7 +23,7 @@ struct SeasonDownloadSheet: View {
                 MainButton(tr("Download this season"), symbol: "arrow.down") { go { $0.takeEach() } }
                 if let packs = season?.packs, !packs.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(tr("Choose one season package. Harbor will match and download every available episode from it.")).font(.footnote).foregroundStyle(Theme.inkMuted)
+                        Text(tr("Choose one season package. Loaf will match and download every available episode from it.")).font(.footnote).foregroundStyle(Theme.inkMuted)
                         VStack(spacing: 0) {
                             ForEach(Array(packs.enumerated()), id: \.offset) { n, s in
                                 if n > 0 { Divider().padding(.leading, 16) }

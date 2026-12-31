@@ -16,7 +16,7 @@ class FilmAudience {
         /** Another app plays for good. */
         SoundLost,
         HeadphonesOut,
-        /** Harbor itself opens a page of Android's over the film, to choose a file, and is done with it. */
+        /** Loaf itself opens a page of Android's over the film, to choose a file, and is done with it. */
         Aside, Returned,
     }
 
@@ -31,7 +31,7 @@ class FilmAudience {
         private set
     /** It ran as it went out of sight: it goes on when somebody sees it again. */
     private var goesOn = false
-    /** It ran as Harbor put that page over it. */
+    /** It ran as Loaf put that page over it. */
     private var aside = false
     private var inCall = false
     private var heldByCall = false

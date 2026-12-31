@@ -9,7 +9,7 @@ import app.harbor.phone.look.Says
 /** Where a line of the history is kept, and so where it can be taken from. */
 enum class HistoryPlace {
     stremio,
-    /** The profile's own record in the Harbor account. */
+    /** The profile's own record in the Loaf account. */
     harbor;
 
     companion object {
@@ -30,7 +30,7 @@ internal fun askToForget(e: LibraryEntry, place: HistoryPlace, here: () -> Boole
         if (here()) {
             if (gone) done()
             else Says.say(
-                if (place == HistoryPlace.harbor) tr("Nothing was changed: this device can't write to your account right now. Sign in to Harbor again, then try once more.")
+                if (place == HistoryPlace.harbor) tr("Nothing was changed: this device can't write to your account right now. Sign in to Loaf again, then try once more.")
                 else tr("Couldn't save. Check your internet connection and try again."),
                 "exclamationmark.triangle",
             )

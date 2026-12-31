@@ -170,7 +170,7 @@ export function ErrorView() {
           )
         : error.code === "NativePanic"
           ? t(
-              "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.",
+              "Sorry, Loaf crashed the last time it was running. You can review the details and choose whether to send a report.",
             )
           : textForLog(error.message);
 
@@ -273,7 +273,7 @@ export function ErrorView() {
               {t("Could not send: {message}", { message: report.message })}
             </span>
           ) : (
-            t("Sends the context above straight to the Harbor team. No keys or library data.")
+            t("Sends the context above straight to the Loaf team. No keys or library data.")
           )}
         </p>
       </div>

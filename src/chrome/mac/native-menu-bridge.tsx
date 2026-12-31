@@ -26,7 +26,7 @@ const LAUNCH_SEARCH_WAIT_MS = 8_000;
 const runMenuKey = (action: string) => shellBus.report("menu", { action });
 
 /**
- * Carries out the macOS menu bar's Harbor commands, and the Dock icon's menu. They are ignored while
+ * Carries out the macOS menu bar's Loaf commands, and the Dock icon's menu. They are ignored while
  * the player is up: it has its own navigation, and routing underneath it
  * would change the page it returns to.
  */
@@ -85,7 +85,7 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
 
   useEffect(() => startJumpList(), []);
 
-  // What was chosen from the Dock menu, or the taskbar's, while Harbor was quit.
+  // What was chosen from the Dock menu, or the taskbar's, while Loaf was quit.
   useEffect(() => {
     if (!hasNativeShell() && !hasJumpList()) return;
     const taken = hasNativeShell()
@@ -129,7 +129,7 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
       // In Settings the sidebar's field searches Settings.
       else if (settingsSearchTarget()) pushNativeState("mac_native_search_set", { focused: true });
       // With the sidebar shown this focuses its field (see
-      // NativeToolbarBridge); hidden, Harbor's own search input opens.
+      // NativeToolbarBridge); hidden, Loaf's own search input opens.
       else if (searchAllowed()) now.setOpen(true);
     };
     const offMenu = onNativeEvent("menu", ({ action }) => run(action));
