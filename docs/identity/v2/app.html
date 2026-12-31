@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loaf · Lit by the film, in the app</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 28px;
+      max-width: 1360px;
+      background: #232326;
+      color: #f5f5f7;
+      font:
+        16px/1.5 -apple-system,
+        sans-serif;
+    }
+    h2 {
+      font-size: 22px;
+      font-weight: 650;
+      margin: 56px 0 4px;
+    }
+    h3 {
+      font-size: 16px;
+      font-weight: 620;
+      margin: 14px 0 0;
+    }
+    p {
+      max-width: 72ch;
+      color: #b4b4ba;
+      margin: 0;
+    }
+    .cat svg {
+      display: block;
+      overflow: visible;
+    }
+    /* One point of the real app is --u, so every size below is the size in the app. */
+    .screen {
+      container-type: inline-size;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background: #0b0b0d;
+      border-radius: 14px;
+    }
+    .in {
+      --u: calc(100cqw / var(--w));
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      text-align: center;
+      font-size: calc(13 * var(--u));
+      line-height: 1.4;
+    }
+    .art,
+    .shade {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+    }
+    .art {
+      inset: -6%;
+      background: center / cover;
+      filter: blur(calc(28 * 100cqw / var(--w))) saturate(1.4);
+      opacity: 0;
+      transition: opacity 0.9s;
+    }
+    .art.on {
+      opacity: 0.4;
+    }
+    .shade {
+      background: linear-gradient(#000000a6, #0000008c 50%, #000000d9);
+      transition: opacity 0.5s;
+    }
+    .playing .art.on {
+      opacity: 0.95;
+    }
+    .playing .shade {
+      opacity: 0;
+    }
+    .stack {
+      display: grid;
+      justify-items: center;
+    }
+    /* The film shows at once. Only the cat stays on top of it, for its leap. */
+    .stack > *,
+    .cancel {
+      transition: opacity 0.4s;
+    }
+    .playing .stack > *,
+    .playing .cancel {
+      opacity: 0;
+    }
+    .playing .stack > .cat {
+      transition: opacity 0.3s 0.52s;
+    }
+    .name {
+      font-size: calc(var(--name) * var(--u));
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+      max-width: calc(var(--name) * 13 * var(--u));
+    }
+    .cat {
+      width: calc(var(--cat) * var(--u));
+    }
+    .bar {
+      width: calc(var(--cat) * var(--u));
+      height: calc(5 * var(--u));
+      border-radius: 9px;
+      background: #ffffff24;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: 9px;
+      background: #fff;
+    }
+    .say {
+      font-size: calc(var(--say) * var(--u));
+      font-weight: 620;
+      margin-top: calc(18 * var(--u));
+    }
+    .facts {
+      color: #ffffffb3;
+      font-size: calc(var(--say) * 0.82 * var(--u));
+      font-variant-numeric: tabular-nums;
+      margin-top: calc(3 * var(--u));
+    }
+    .cancel {
+      position: absolute;
+      bottom: calc(34 * var(--u));
+      padding: calc(10 * var(--u)) calc(22 * var(--u));
+      border-radius: 99px;
+      background: #ffffff1f;
+      font-weight: 500;
+    }
+    .mac {
+      aspect-ratio: 1200/720;
+      --w: 1200;
+      --name: 52;
+      --cat: 320;
+      --say: 17;
+    }
+    .phone {
+      aspect-ratio: 393/852;
+      --w: 393;
+      --name: 34;
+      --cat: 250;
+      --say: 17;
+      border-radius: 34px;
+      width: min(100%, 290px);
+    }
+    .tv {
+      aspect-ratio: 16/9;
+      --w: 960;
+      --name: 46;
+      --cat: 300;
+      --say: 20;
+      flex: 1;
+      min-width: min(100%, 460px);
+    }
+    .devices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: end;
+      margin-top: 18px;
+    }
+    .places {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+      gap: 30px 28px;
+      margin-top: 18px;
+    }
+    .place {
+      aspect-ratio: 16/10;
+      --w: 640;
+      --cat: 270;
+      --say: 17;
+    }
+    .room {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(80% 85% at 70% 0%, var(--room), transparent 72%);
+      opacity: 0.7;
+    }
+    .panel {
+      width: 88%;
+      text-align: left;
+    }
+    .panel b {
+      font-size: calc(19 * var(--u));
+    }
+    .panel div.box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #141416;
+      border-radius: calc(18 * var(--u));
+      padding: calc(14 * var(--u)) calc(20 * var(--u)) calc(30 * var(--u));
+      margin-top: calc(12 * var(--u));
+      color: #a1a1a6;
+      font-size: calc(15.5 * var(--u));
+    }
+    .box .cat {
+      margin-bottom: calc(14 * var(--u));
+    }
+    .pill {
+      background: #f5f5f7;
+      color: #0b0b0d;
+      font-weight: 600;
+      font-size: calc(14 * var(--u));
+      border-radius: 99px;
+      padding: calc(10 * var(--u)) calc(20 * var(--u));
+      margin-top: calc(18 * var(--u));
+    }
+    .deck {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 12px;
+    }
+    button {
+      font: inherit;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #f5f5f7;
+      background: #ffffff14;
+      border: 0;
+      border-radius: 10px;
+      padding: 7px 14px 7px 7px;
+      cursor: pointer;
+    }
+    button img,
+    button em {
+      width: 34px;
+      height: 28px;
+      border-radius: 5px;
+      object-fit: cover;
+    }
+    button u {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+    button:hover {
+      background: #ffffff24;
+    }
+    button[aria-pressed="true"] {
+      background: #f5f5f7;
+      color: #0b0b0d;
+    }
+    #play {
+      padding-left: 14px;
+      margin-left: auto;
+    }
+    :focus-visible {
+      outline: 3px solid #f5f5f7;
+      outline-offset: 2px;
+    }
+    .hues {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      background: #0b0b0d;
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 18px;
+    }
+  </style>
+  <body>
+    <div class="screen mac" id="stage">
+      <div class="arts"></div>
+      <div class="shade"></div>
+      <div class="in">
+        <div class="stack">
+          <div class="name"></div>
+          <div class="cat"></div>
+          <div class="bar"><i></i></div>
+          <div class="say"></div>
+          <div class="facts"></div>
+        </div>
+        <div class="cancel">Cancel</div>
+      </div>
+    </div>
+    <div class="deck" role="group" aria-label="Film">
+      <button id="play">Pause</button>
+    </div>
+    <p>
+      The cat starts in silver, takes the film's colour when its picture arrives, and lies on the
+      progress bar. When the film is ready it leaps out of the way, and the film never waits for it.
+    </p>
+
+    <h2>On the phone and the TV</h2>
+    <div class="devices" id="devices"></div>
+
+    <h2>Everywhere else</h2>
+    <p>With a film on the page the cat takes its light. With no film it stays silver.</p>
+    <div class="places">
+      <section>
+        <div class="screen place">
+          <div class="room"></div>
+          <div class="in">
+            <div class="cat" data-scene="loafing"></div>
+            <div class="say">Loafing…</div>
+            <div class="facts" id="sync"></div>
+          </div>
+        </div>
+        <h3>First start</h3>
+      </section>
+      <section>
+        <div class="screen place" style="--cat: 200">
+          <div class="room" data-film></div>
+          <div class="in">
+            <div class="panel">
+              <b>Continue Watching</b>
+              <div class="box">
+                <div class="cat" data-scene="empty" data-film></div>
+                Nothing in progress yet. Press Play on something.
+              </div>
+            </div>
+          </div>
+        </div>
+        <h3>Nothing here yet</h3>
+      </section>
+      <section>
+        <div class="screen place">
+          <div class="room"></div>
+          <div class="in">
+            <div class="cat" data-scene="offline"></div>
+            <div class="say">You're offline</div>
+            <div class="facts">Your downloads still play.</div>
+            <div class="pill">Downloads</div>
+          </div>
+        </div>
+        <h3>Offline</h3>
+      </section>
+      <section>
+        <div class="screen place">
+          <div class="room" data-film></div>
+          <div class="in">
+            <div class="cat" data-scene="playback" data-film></div>
+            <div class="say">Taking a break</div>
+            <div class="facts">Paused for a while. Press Play to go on.</div>
+          </div>
+        </div>
+        <h3>Paused for a while</h3>
+      </section>
+    </div>
+
+    <h2>Any film</h2>
+    <p>Reds are deeper and yellows brighter, so none of them turns to skin or mud.</p>
+    <div class="hues"></div>
+
+    <script src="marks.js"></script>
+    <script src="rig.js"></script>
+    <script src="scenes.js"></script>
+    <script src="lit.js"></script>
+    <script>
+      const { pick, coat, between, tone, css, SILVER } = LoafLit;
+      const $ = (q, el = document) => el.querySelector(q);
+      const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+      // The posters, 24 pixels wide: enough to read a colour from and to stand blurred behind the cat.
+      const FILMS = [
+        {
+          name: "The Phantom of the Opera",
+          art: "data:image/png;base64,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",
+        },
+        {
+          name: "The General",
+          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAAAAAAAAQCEeRdzAAAFEElEQVR4nBVUW2xURRieOTNzbrvndLd7bbuk9yvQWxAMWDEhkdKokEjUoL4QTYyJhgdffCGBB5958w1j9MGgxkQoUBVSr6jQIlBaS92y29Jtabd7OXs5tzlnnM68TDL/P//3f//3Dfzgw49838tXPISQSmulcjmMXQihQ2SMcYkkBAGS7UVFlos2kiQJ+B7fmoQBADbDuq5vUqxrOlaZRanbbfypKMq6E40KXhRbBGOgQMPYikouwURRC5ZlhZgU1+NGfgNhdI8+yx8dyn820Dxw3+tlrIZzqM90LarGFFUxZUlAqGA/JaJowSDTmYyp4zhKoNUhjgCF5YpNgr0cexx5lNq3Y6cf1gIu1oOahh0cpsSWFFCp1pFdkIOBeKFULBbbkEs9T0DE931KsOd5yHZkWaF2jWPJNg1gEvDVmMXhYd10eQsQQQFbchhKDQCIpoCyahNIgRKCYGe5nucDz+XhcCcSEqRwRBJirusi5jEAKPMhYNjzfR7OkwTAeaQQ+MivbG1tYeOeICBIq5VKZXmz3tfXr7eOybKMWUElSgjnHOAUadxxHRsmKGUYAeL5zPMs3oLoe9Vy1Vj+gc/LrOQYYyeP9qVSQ03J5MWLF0vufkHEpk3qNbcoJHh537d5E0ixRCJiRCBzKfNMwPOQEmjQUs3Eo15y3zMcF4DCdqF4+bdVS+x6p/OupmlhLY8EZMg69WgkBE3TVNT2dDqNJS3sAJx7MJnNZOouO3ZsvHOge2RkZGLQyKTTicaO6enp1uHYkye1oy+PZjPZKN2KxmJuwuB1gSNwZmyyHY4gLKqa6AE9vkuvezR73y6sPjfe09EpmyomzezBtTtRqCUPd00kDmWLwtTM7ddHGl0QYlGKEPZNAVBKfIXZJlaDRGuIvvn8qWAgaBUyy8vLTx0JFoJMi5BQb3pgt2VakSh0oonOXeV3u98mm4+zKyvr6RBHlMvmhof3qbJ8a+kWTmn2kSMHBhp2bGGZsd39PYFgsFatNjRG+JhffIGtra2lPfy0EhzESYBBsWXi0rXPZx+J3A+NoDIzW87rqZaW97CuCrEQnwDjo9uxEgBIwIlks2WLX35x6cbkBtcRwzQej58/e5CfH/67ePO7m3L/RDTe4oX6ypKEA0o9oONa3vr7l5U9gXXuJhPQ/r5+SPDk9auZ+Ufd3d0nTx05d+78+EsHzpx568b01IULF1jHybHXPraVhh3zQsolKoV1kT9Xho0z6WK40x0cGnVco2jbp149Pjc3p6ujkvSHJLZD2PLTldXLX7/vsoVyuVzKfNqbNEIjbwjIhwxy0WIJE5lgQ23j6pz8b22m5hyKb1y5Mjl3LxOJtmHaCSgQtDBnCgEsAQfZihjyrcK3//z8fYfcs3dwL45HfcZsKjKPs8escCgwdqhN04Jwo7htu4fHhhYWFoAocK3bFZMQ4vouT1B1q1qr7Yrqe3tad7fkTh8fxwq2bfv6upjLbXOL1MNaQ3/IDYWAFG4f/uTsVz8uTE1NlWopbsv1mUcYC0wM9HZ1tR1MForFgfZXTpw40S7vWLoOYN3yFAyCkoDNvLGcN76psv0H9kSQy6/Vpv6mvrL16+L87CwyXEIwg8p8frOIRgcHB7co/X2erURcTvbiZmBpaR2LjYFAENc2l0RRnL9L7t9ZRVjmH1tl9Unm8WO3UGmORUCjbBgGkvRUKuWVrNtXb2it0cpK/S9VxfxnwYjatkdqsCb/DzWUizdoxJ3XAAAAAElFTkSuQmCC",
+        },
+        {
+          name: "Sherlock Jr.",
+          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAABAAAAAQBPJcTWAAAArmVYSWZJSSoACAAAAAYAGgEFAAEAAABWAAAAGwEFAAEAAABeAAAAKAEDAAEAAAACAAAAaYcNAAEAAABmAAAAAAEEAAEAAAAYAAAAAQEEAAEAAAAUAAAAAAAAAJAAAAABAAAAkAAAAAEAAAAEAIaSBwASAAAAnAAAAAGgAwABAAAAAQAAAAKgAwABAAAAGAAAAAOgAwABAAAAFAAAAK4AAABBU0NJSQAAAFNjcmVlbnNob3QugNC1AAAABGNJQ1AMBAABYdLYYAAAACBjSFJNAAB6JgAAgIQAAQmgAAB9AAAAZ4QAAQ2IAAA6mAAAF3Dx+MpXAAAABGdBTUEAALGPC/xhBQAAA1BJREFUeJw91EdOpDEQBWC6+ck5Z5GjBCsQQkJiz4bjcAKuwVHYsSAKCSFyHnJucgPNfN3WjBdW2S6/eq+q7NjJyUksFsvJyfn9/WUkk8lEIpGVlWX58fGRm5tbVFTE/v7+dmr//f09lUpVVFQ4svPz85PMjOj8/Dw7O5t3PB7Py8vjx+Pt7Q10FEU8iouLGbHMAMeT/9fX1+XlZXV1NQO6OTo8PHRsq6qq6uXlpbS0ND8//+LiwuW6urrHx8e7u7vBwcHl5eXe3t7b29uWlpbt7e3y8vLEvwHFMkL78/PTjDCsq6urxsZGKAUFBehQx3Bkv7m5+fX1VXxkBcDLvs2jo6ONjY0058LCQjONlFdWVnICjRcgKEFRT0/Pzc2Nm/f391gIwBkigfX19ZyjsbExdFhPT08lJSVyJAv/MwWRNxZ0hdSa3QwKpNVOqEBksbS0xM9aOq6vr2tqah4eHngjH5j29fVtbW3JoxjPz8+1tbVQ5JFPPDO4RWjLlgirq6sg0HYfEDr8lAK1/f198s/OznZ2dqamptwUlY3I7u7uyMgIkAi2QsiW7LDFNJ+eng4PD8sR2x1+moCKjo4OhZNgs6Vg+IokLeoTWQ8NDYUUCKuWExMTwlLa3d3Ntaura3Nzs6GhgSjaoSiitNqZnJwkwq0InjahBXmpxQ5iSHZ7ezsuEqRGuITylZWVMdra2jo7O+2Lp8XSycb8T2YIu7a2pgndV1RE6HItFEUSdRkDiiTKnVmJEESClHRDSirOjPHxcXkRpKmpSXCuNkNdLKHAdccmmk4p2Nvbc5R+a8J6GUiGx0U5CozgF5o+wNFObyg2W5cvLi5C55lmBM+WY1jhG2BrCOjUKZ8ldFgDAwOEh49BfVZWVhQLBARsooODA/f1tGLB5udsZmbGU6DUBQWSCx/D+vo6gnoNi4WFBcUCETo73ZDhJyJSp0qB+7OzswqBxdzcHAgs9DSxjo6Pj5XFoxMghHTRDDTSaanMIAGib2R0dNRbnZ6ejjID5fn5eWRt0oIUW/ggSlrgphuSIigggnizbkRVOfr7+/UBaA9djUPtQ0aghG/EvmSlGSGpFuGfDW8avH6DiDYglcZaN+Oi11tbW8M34gES6w1j7ef5C2Cv8dV4RRQgAAAAAElFTkSuQmCC",
+        },
+        {
+          name: "The Gold Rush",
+          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAABAAAAAQBPJcTWAAAArmVYSWZJSSoACAAAAAYAGgEFAAEAAABWAAAAGwEFAAEAAABeAAAAKAEDAAEAAAACAAAAaYcNAAEAAABmAAAAAAEEAAEAAAAYAAAAAQEEAAEAAAAUAAAAAAAAAJAAAAABAAAAkAAAAAEAAAAEAIaSBwASAAAAnAAAAAGgAwABAAAAAQAAAAKgAwABAAAAGAAAAAOgAwABAAAAFAAAAK4AAABBU0NJSQAAAFNjcmVlbnNob3QugNC1AAAABGNJQ1AMBAABYdLYYAAAACBjSFJNAAB6JgAAgIQAAQmgAAB9AAAAZ4QAAQ2IAAA6mAAAF3Dx+MpXAAAABGdBTUEAALGPC/xhBQAABUlJREFUeJwNk9lvFHUAx+f4zX3s7Mke3e1SWmjLWTkKFJDI6REkkXgEkEfFxBh98QkfiYkvakxMePDBmIAoPCEqEqGClBIoKVi67XZ7brv37M7O7Oycv7F/wTffz/fzRc9vGjLaJk6ABCcUoQltB/Nzjm63TEttt9cKfhWDNaidfrfXwsJP/hzt6At3JOlYTzRzr/h0dHrbxkTfDoZkUFA1TARFKAgrmCur+o4j/XK2UtJNlqUBhtYM0wKY6cJKRaV4AmHpt84OjtwcW8zkCcHvkQTFeI5lqw0D4Dhhe66LYWW5STCAbrSNdlugUNuyJZ6XmyqEZlISGhram+Iczxx9MI0Dt2vvmTWCPXTi+PSjx5pdYSMsQDC4lhWWFUWKcIMnDya7e9U/7xJ+sbxUnB2fTAmSoiiGZlnPVzrjoV39vvHhma50gCCp3KPbz54vnfrsQqtRNtQCCLIYyXjQ8hhor92zc9OOfbmF7Pqh/fLyUvbxM4KCLnQRG6Y3RDCWYbhgLyctZyumYYV69x3ohZ6jVfIZkheB6Ccw0ksgbF5RWZ+fxAHt45PpFGiVh3ankp3Cwm2jVGpAXfGFmEPvfJ7PjCT7dl65eEFDUVfT0umQ5yoeygGUAUERuKYdDDABfxjHcJGlBZYv2O7SQlWSSE3TB7YGpTDKci7AvOvfXxL911LpnsNH9t+5dnfwxLHhK98d/+BLwPlWq5GGJQOGJmwbQChSgMQJxLRWtSgVW0bbCnfw8X6WpgkPRbcMJJWlgmNZfCA1ePQwikIm0EHTTSBKnCYbKE+hDCM36rOLM/dv3IcgEBDFvr1bnXrdQREHh61W29DaKILk5uRU1yaSpD2rvDI56hvaHkhsyecmVomwatXgaFrHGSEQjKfilwuXWA+mezZvunigsLg8fPY8ZtgcJ+qa6yHo8fc/6ljX+fT3647tykUZQjexbp3dmgO0wGlqnuZpHkXvXr9x7+bfjuddvvhtKhGMxNlDH36SSMQMvawWWzTbvPXNx3w8+vR6rVEo5jNTzXpt5LeKIGCOrgHgUU2XhAbiF4iZkTFzboXhwWvHuss1BIt2vvhvIjc1A5N0JEUpusU6TSbEurps6JqnKwC3jUpJZP2kGAMQt/mA5DYbz8dyhyXp5TcH+08dnLgz2hUxHas+MXyLEWjLsjCCdNoKG+Y4jrXCZKtN0hIOIINAj6JciCkgP1v3CHfzqVPntm3HZice//ATLg/sPrq9Ov5Ic3BsUSM866Udoe6NscJYGyFo0zZIkkApRAwaJM06KNteHcEzwXK2euaLT/uGjhAoDjf2+Xh7/OvLXe8NTc03uo684a8WrDFvfs5E6SXCdQsVm6AoxEQpnmP4cHxzz8SDHCNE1UoVyIVG9sZVgWxy8W6PIDWgRreFHv767wLJvXKOUhIBADCRh8l0tJTJRWOi2nIwByQ6wwYEltnCHLurD5vHO8BuISD/s/RC+TGxMRBJ9chPMtC0khI7mykULl9jY1RyDSclRD4oPitoDC+jpMACjBYDpYWaZRBConNuqq3XZgDnIDEfR2ugeq+mtVZWA+sU1pOOJtPB6QYMxkISW66s1Gxb3XNsoFoq87xAEa3ZyYVIXNj1amLsj0rXABh/sAbMV5vZsitP6G/vWe/v4TZsp5yqN7mAmFTE6Y7PPZk9eajnl7/qesukuDgTpUQhAJz6yPA0y3EYQgih1YexjcoKiMbpWk2ngFAoKsslc5COZ58qMx6e8+y23CqX2g/GHr5+elejpcT6d07dvZoe2rKYKXavi3K+wLN7K2oxn12Wvvp59H9VWbPfPrDBywAAAABJRU5ErkJggg==",
+        },
+        {
+          name: "The Hunchback of Notre Dame",
+          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAABAAAAAQBPJcTWAAAArmVYSWZJSSoACAAAAAYAGgEFAAEAAABWAAAAGwEFAAEAAABeAAAAKAEDAAEAAAACAAAAaYcNAAEAAABmAAAAAAEEAAEAAAAYAAAAAQEEAAEAAAAUAAAAAAAAAJAAAAABAAAAkAAAAAEAAAAEAIaSBwASAAAAnAAAAAGgAwABAAAAAQAAAAKgAwABAAAAGAAAAAOgAwABAAAAFAAAAK4AAABBU0NJSQAAAFNjcmVlbnNob3QugNC1AAAABGNJQ1AMBAABYdLYYAAAACBjSFJNAAB6JgAAgIQAAQmgAAB9AAAAZ4QAAQ2IAAA6mAAAF3Dx+MpXAAAABGdBTUEAALGPC/xhBQAABURJREFUeJwNk0lsVGUAgN/7///ty6ydeR26TGmBkS5QZCklgiBLkARjPJDowZtLoicTE+PRixc9eHCJBw81RI0QQowlbGWTBqhsLd2w7bTMtDPTmem8mTfv/98u9+/yJd9Hf/DNh6IgVp5UaUYCHmOZNqBoigrUlNSsWkQ3EStg27E4GPjYWvdeLM4hgY/GldjOruK9Ek2xEBmAotAGgT2pYV19NtCXKZWxJEhdqdidJ5OnTxwb+ePvI4f6/zh74a0z77RE1dXCGhSjv//8w8Hjh8cuXTk1/PZP93/59LNPHs08mb4+inSj+Dw7f+n8SDr1eW/f4OLcc8gBjL2phfK+ge3E0IuL05u0jxlE2U2no11NtqU7e3b07qzbZMM11rvb4pS3+d8/MepQd/oOs2334UoDv7h5XxY5Vo47GI+NXkonI1prasvgvqdT80o4XKlhptTQtvTdGLue2Zap1f2uHQf+mVgoZOellm507cpvSkRU6lIhy9kuWHdIbulpLJokngGdwMjlI5w9MTqSHtgz+eCeM8Zuy/QygV2vL9+7dREaYMbK/fvoAe0iFNSC00ePTT2cCQDz5qmT2aVl1/Ng4Lq1avqVfgpXS1PzsUgo0zdAM4IqMHJsU7O2HtGibP9g4NCKJEWV/ZoSR55hnxsdrS6WWWHu3tgVBOHJk28gCkC88eDqKM0yyfQ22otfODuiaZrX0vZs+pogSly55mFOoP3LF/7q5CJEk5FjWuX5hud5YYIP+UGR5+eePB7oaQ9xTovCk0DyqwXk+gnfjDZNji4IDCeyDAx0n2BYLgDgBcA2XYxeSjiu7TuODtC4wAx1h8YXF8xCtj/MiDLX1yk+njU42wd+olJ8zivUiu1BgU72qEHOTGBbFHjsmB4WUAuLutVIbyZcpVt1z1Q3BVzNQRzl+ogJM4kI7Ejyq1Uh8DRBDczCiisZgztCVa/sQ9v2bL1mAUZw2SiKy8yQGi2sk2BHoUvb24nK9HHEWHXSgEoHc/FmRWPQAuFpoFMv6UR7ks6FEB0QIEfRCgtA1RaASzMe4hWQqzf1/RRdwbmVotTNUZQlp5XEQ8meMPJFzIe47VZNtu3C1pCBuTYsD8bCi5W8XjZlhoeABjx07AXkIXqOt5yZQGjQXnKtWG8RFwnNsVliiF4jnWrBa/ocqZbEyEf9mTtTmEVG/M5sxOeDjvRyu7Jvb2l0vAg5iLZuZqafurpO1ZqwQRpizUaavydv7rKCyYb/rKr7EgRtfaIr53X91d09f567HY4qtyx0JFeYKZbCrE8hYDU9NLvElX3PhUBwXdMl6xyl2HR8V3qZ6JWlIBg3cROwqkIz7M2n2e+/OjE+0ToFUXNx+ZnKTszryZY4rXrAg2h62fYFk2Z8PyGFbFpTYz5jzT4uM4iR8hsWhFCBQ+kNXKxUbf7G2N0Drx08f/tqkyITCySpcbtS5sM1mzARxISgnGZlRRGhHF7TawQTDvN04v0jx0a+/jkF/byPjg4fvXzrjhvkWGBPTj0uFfIvw2qPsgqiSiVczDXkhIIGEAmggC2WNA0tFZ8cX5UZ9GB69d3XHdzTlc0t6RtNq75hNHGu7L5x4shPH325e7i1WSBCo85FnLgq8pv52SxBFQu1c3SugLd3JrJcJcS7msgv8/jbH3/NbO40wvJgW6qi6/tS/NH9hy9ev5tqVYszjXyFWISkEy8f5l78VwcQoBULqtjuTbXPzlFyzHIA2Oq6a6yvm87tR9NDPbEzx/d2Z165eW55//DQe198t1qqAoGTJVRr8MVVYrl1G/g0hP8D1uTF9uNp9F8AAAAASUVORK5CYII=",
+        },
+      ];
+      const ART = 0.9; // the picture arrives
+      const LOAD = 6.95; // the loop is at rest here, so the leap follows without a cut
+      const LEAP = 0.74; // the top of the jump
+      const FILM = 1.7; // what is seen of the film before the next one
+
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let film = 0;
+      let clock = 0;
+      let world = 0;
+      let playing = !still;
+      let now = SILVER;
+
+      const devices = [
+        ["phone", "iPhone and Android phone"],
+        ["tv", "TV"],
+      ];
+      $("#devices").innerHTML = devices
+        .map(
+          ([kind, label]) =>
+            `<section style="${kind === "tv" ? "flex: 1 1 460px" : "flex: 0 1 290px"}"><div class="screen ${kind}">${$("#stage").innerHTML}</div><h3>${label}</h3></section>`,
+        )
+        .join("");
+      const loaders = $$(".mac, .phone, .tv");
+      for (const el of loaders)
+        $(".arts", el).innerHTML = FILMS.map(
+          (f) => `<div class="art" style="background-image: url(${f.art})"></div>`,
+        ).join("");
+
+      const cat = (el, scene, t, colours, shadow) => {
+        const view = scene === "playback" ? "20 0 440 250" : "-10 18 500 220";
+        el.innerHTML = `<svg viewBox="${view}" aria-hidden="true">${LoafScenes.draw(scene, t, tone(colours, shadow))}</svg>`;
+      };
+      const phase = () => {
+        const share = Math.max(0, Math.min(1, (clock - 1.6) / (LOAD - 1.6)));
+        const facts =
+          clock < 1.6
+            ? "Connecting"
+            : `Buffering ${Math.round(share * 100)}% · 14 peers · ${(6.2 + Math.sin(Math.floor(clock * 1.5)) * 0.7).toFixed(1)} MB/s`;
+        return { share, facts };
+      };
+
+      function paint(dt) {
+        const arrived = clock >= ART;
+        const goal = arrived ? FILMS[film].coat : SILVER;
+        now = between(now, goal, 1 - Math.exp(-dt * 4));
+        const { share, facts } = phase();
+        const ready = clock >= LOAD;
+        for (const el of loaders) {
+          el.classList.toggle("playing", ready);
+          $$(".art", el).forEach((a, i) => a.classList.toggle("on", i === film && arrived));
+          const t = still ? LoafScenes.scenes.loafing.still : clock;
+          if (ready) cat($(".cat", el), "done", Math.min(clock - LOAD, LEAP), now, 0);
+          else cat($(".cat", el), "loafing", t, now, 0);
+          $(".name", el).textContent = FILMS[film].name;
+          $(".bar i", el).style.width = `${share * 100}%`;
+          $(".say", el).textContent = "Loafing…";
+          $(".facts", el).textContent = facts;
+        }
+        for (const el of $$("[data-scene]")) {
+          const { scene } = el.dataset;
+          const t = still ? LoafScenes.scenes[scene].still : world;
+          cat(el, scene, t, "film" in el.dataset ? now : SILVER);
+        }
+        for (const el of $$(".room"))
+          el.style.setProperty("--room", css(("film" in el.dataset ? now : SILVER).room));
+        $("#sync").textContent =
+          `Syncing your library, ${Math.floor((world * 23) % 381)} of 380 titles`;
+      }
+      function choose(i) {
+        film = i;
+        clock = still ? LOAD * 0.6 : 0;
+        $$(".deck button[data-film]").forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+      }
+
+      async function read(f) {
+        const image = new Image();
+        image.src = f.art;
+        await image.decode();
+        const canvas = new OffscreenCanvas(image.width, image.height).getContext("2d");
+        canvas.drawImage(image, 0, 0);
+        f.coat = coat(pick(canvas.getImageData(0, 0, image.width, image.height).data));
+      }
+      window.ready = Promise.all(FILMS.map(read)).then(() => {
+        $("#play").insertAdjacentHTML(
+          "beforebegin",
+          FILMS.map(
+            (f, i) =>
+              `<button data-film="${i}"><img src="${f.art}" alt="" />${f.name}<u style="background: ${css(f.coat.body)}"></u></button>`,
+          ).join(""),
+        );
+        $$(".deck button[data-film]").forEach((b, i) => (b.onclick = () => choose(i)));
+        $("#play").onclick = () => {
+          playing = !playing;
+          $("#play").textContent = playing ? "Pause" : "Play";
+        };
+        $("#play").hidden = still;
+        for (let h = 25; h < 385; h += 30) {
+          const el = document.createElement("div");
+          cat(el, "loafing", 3.05 + ((h * 7) % 4), coat({ h: h % 360, k: 1 }));
+          $(".hues").append(el);
+        }
+        choose(0);
+        let last = performance.now();
+        requestAnimationFrame(function frame(t) {
+          const dt = Math.min(0.05, Math.max(0, t - last) / 1000);
+          last = t;
+          if (playing && !window.held) {
+            clock += dt;
+            world += dt;
+            if (clock > LOAD + LEAP + FILM) choose((film + 1) % FILMS.length);
+          }
+          if (!window.held) paint(dt);
+          requestAnimationFrame(frame);
+        });
+      });
+      // For stills: a film and a moment, with the colour already settled.
+      window.hold = (i, t) => {
+        window.held = true;
+        choose(i);
+        clock = world = t;
+        paint(9);
+      };
+    </script>
+  </body>
+</html>

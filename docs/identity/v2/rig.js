@@ -67,6 +67,7 @@
     bake: "#DB7F38",
     crust: "#B9602A",
     crumb: "#FFE9C4",
+    glow: "#FFD9A0", // the light around the screen, seen from behind
     hole: "#F3CC92",
     ink: INK,
     shade: "#000",
@@ -74,10 +75,16 @@
     tongue: "#E8776B",
   };
 
-  // eye, cut and shine follow ink and crumb unless a colouring names its own.
+  // eye, cut, shine and screen follow ink and crumb unless a colouring names its own.
   const toneOf = (tone) => {
     const c = { ...TONE, ...tone };
-    return { ...c, eye: tone.eye ?? c.ink, cut: tone.cut ?? c.crumb, shine: tone.shine ?? c.crumb };
+    return {
+      ...c,
+      eye: tone.eye ?? c.ink,
+      cut: tone.cut ?? c.crumb,
+      shine: tone.shine ?? c.crumb,
+      screen: tone.screen ?? c.crumb,
+    };
   };
 
   const near = (b, h) =>
@@ -332,9 +339,9 @@
           `<path d="${score(246 + x, G - 84 + Math.abs(x) * 0.22, 230 + x * 1.1, G - 26, 9)}" fill="${c.cut}"/>`,
       )
       .join("");
-    return `<defs><radialGradient id="${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD9A0" stop-opacity="${n(0.55 * lit)}"/><stop offset="1" stop-color="#FFD9A0" stop-opacity="0"/></radialGradient></defs>
+    return `<defs><radialGradient id="${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${c.glow}" stop-opacity="${n(0.55 * lit)}"/><stop offset="1" stop-color="${c.glow}" stop-opacity="0"/></radialGradient></defs>
 <ellipse cx="240" cy="125" rx="240" ry="150" fill="url(#${id})"/>
-<rect x="96" y="${n(22 + (1 - lit) * 4)}" width="288" height="162" rx="14" fill="#FFE9C4" opacity="${n(0.08 + lit * 0.92)}"/>
+<rect x="96" y="${n(22 + (1 - lit) * 4)}" width="288" height="162" rx="14" fill="${c.screen}" opacity="${n(0.08 + lit * 0.92)}"/>
 <ellipse cx="240" cy="${G + 2}" rx="${n(126 * sx)}" ry="7" fill="#000" opacity=".3"/>
 <g transform="translate(240 ${G}) scale(${n(sx)} ${n(sy)}) translate(-240 ${-G})">
 ${tail(p, c, 330, G - 11, 1)}
