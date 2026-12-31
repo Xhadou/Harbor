@@ -51,7 +51,8 @@ public struct SportsChannels: Sendable {
 
     public init(_ all: [LiveChannel]) {
         scanned = all.count
-        channels = all.compactMap(names.prepare)
+        let names = ChannelNames.shared
+        channels = all.sideBySide { names.prepare($0) }.compactMap { $0 }
     }
 
     public func search(_ query: String, limit: Int = 40) -> [PreparedChannel] {
@@ -62,13 +63,12 @@ public struct SportsChannels: Sendable {
     }
 
     public func matches(_ game: SportsGame, attached: Set<String> = [], broadcasts: [String]? = nil, limit: Int = 8,
-                        guide: (String) -> [Programme] = { _ in [] }) -> [ChannelMatch] {
+                        guide: @escaping @Sendable (String) -> [Programme] = { _ in [] }) -> [ChannelMatch] {
         let data = SportsData.current, league = names.league(game.league), keywords = names.keywords(game.league)
         let leagueLabel = league?.labelEn ?? game.league, leagueRegion = names.region(of: league), group = league?.group ?? ""
         let teams = [names.team(game.home), names.team(game.away)], listings = names.listings(broadcasts ?? game.broadcasts ?? [])
         let judge = EventMatch(game)
-        var out: [ChannelMatch] = []
-        for p in channels {
+        let out = channels.sideBySide { p -> ChannelMatch? in
             let own = attached.contains(p.channel.id)
             let shown = guide(p.channel.id).first { g in
                 guard g.startMs <= game.startMs + 1_800_000, g.endMs > game.startMs else { return false }
@@ -76,7 +76,7 @@ public struct SportsChannels: Sendable {
                 return !e.conflict && (e.both || e.numberMatch)
             }
             let event = judge.evidence(shown?.title ?? p.channel.name)
-            if event.conflict, !own { continue }
+            if event.conflict, !own { return nil }
             var reasons: [ChannelMatch.Reason] = []
             var score = names.score(teams, p, &reasons) + event.score
             if event.both || event.numberMatch {
@@ -94,12 +94,12 @@ public struct SportsChannels: Sendable {
                 score += fit * 5
                 if !p.regionLabel.isEmpty { reasons.append(.init(kind: .region, label: p.regionLabel)) }
             }
-            if !own, score < 20 { continue }
+            if !own, score < 20 { return nil }
             let sure = own ? 1 : max(0, min(1, Double(score) / 92))
             let tier: ChannelMatch.Tier = own || event.both || event.numberMatch ? .exact : min(sure, 0.84) >= 0.5 ? .likely : .possible
-            out.append(ChannelMatch(channel: p.channel, label: p.label, score: score, confidence: JS.round(sure * 100) / 100, tier: tier, attached: own,
-                                    reasons: own ? [.init(kind: .attached, label: leagueLabel)] + reasons : reasons))
-        }
+            return ChannelMatch(channel: p.channel, label: p.label, score: score, confidence: JS.round(sure * 100) / 100, tier: tier, attached: own,
+                                reasons: own ? [.init(kind: .attached, label: leagueLabel)] + reasons : reasons)
+        }.compactMap { $0 }
         return Array(out.stableSorted(by: ChannelMatch.before).prefix(limit))
     }
 }

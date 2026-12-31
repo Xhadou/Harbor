@@ -39,15 +39,17 @@ extension AppModel {
             return await b.browsing.gate.allowed(Array(going.prefix(20))).map { ContinueItem($0) }
         }
         var places: [TrackerPlace] = []
-        for t in [Tracker.trakt, .simkl] where rules.trackers.contains(t) {
-            let found = await trackers.places(p.syncId, t)
-            guard active?.syncId == p.syncId else { return [] }
-            if let found { places += found; keptPlaces[t] = found } else { places += keptPlaces[t] ?? [] }
-        }
-        if rules.publicMeta {
-            let found = await publicMetaPlaces(p)
-            guard active?.syncId == p.syncId else { return [] }
-            if let found { places += found; keptPlaces[nil] = found } else { places += keptPlaces[nil] ?? [] }
+        // Asked side by side; what they say goes in as before, Trakt first.
+        let from = rules.trackers
+        async let trakt = from.contains(.trakt) ? trackers.places(p.syncId, .trakt) : nil
+        async let simkl = from.contains(.simkl) ? trackers.places(p.syncId, .simkl) : nil
+        async let publicMeta = rules.publicMeta ? publicMetaPlaces(p) : nil
+        let found: [(from: Tracker?, on: Bool, places: [TrackerPlace]?)] = [
+            (.trakt, from.contains(.trakt), await trakt), (.simkl, from.contains(.simkl), await simkl), (nil, rules.publicMeta, await publicMeta),
+        ]
+        guard active?.syncId == p.syncId else { return [] }
+        for f in found where f.on {
+            if let now = f.places { places += now; keptPlaces[f.from] = now } else { places += keptPlaces[f.from] ?? [] }
         }
         let gone = places.isEmpty ? [:] : TrackerDismissals(store, profile: p.syncId).all
         let all = TrackerPlaces.merged(own, places, gone: gone) { !$0.inProgress(point: point($0.id)) }

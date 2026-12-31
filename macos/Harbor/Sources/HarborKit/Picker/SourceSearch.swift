@@ -27,7 +27,17 @@ public struct FoundSources: Sendable {
 
     public var tally = SourceTally()
 
+    /// The texts of `all`, read ahead for the rows (`read`).
+    public private(set) var readings: [Int: SourceReading] = [:]
+
     public init() {}
+
+    /// Everything its rows show is read now, where nothing is drawn meanwhile.
+    public func read() -> FoundSources {
+        var out = self
+        out.readings = SourceReading.all(all)
+        return out
+    }
 
     /// The ones that start by themselves: a page elsewhere never does.
     public var playable: [ScoredStream] { all.filter { !$0.parsed.stream.opensPage && !PickTrouble.isNzb($0.parsed.stream) } }
@@ -60,6 +70,13 @@ extension AddonClient {
             out.onTermination = { _ in work.cancel() }
         }
         return (asked.map(\.1.id), stream)
+    }
+
+    /// How long the addons `answers` would ask have had already; nil unless `ahead` has asked every one.
+    public func askedAhead(_ addons: [Addon], _ question: SourceQuestion, _ ahead: AnswersAhead) async -> AnswersAhead.Head? {
+        var keys: [Int: String] = [:]
+        for (i, addon) in addons.enumerated() { if let plan = question.plan(addon) { keys[i] = address(addon, plan) } }
+        return await ahead.head(keys)
     }
 
     /// Asks the addons for a video that may be played next, and leaves what they say with `ahead`.

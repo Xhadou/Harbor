@@ -51,7 +51,7 @@ fun VaultStrip(model: AppModel, modifier: Modifier = Modifier) {
             Text(if (locked) "Your profiles' sign-ins are locked on this TV" else "Your profiles' sign-ins aren't shared yet", style = H.label)
             Spacer(Modifier.height(4.dp))
             Text(
-                if (locked) "Approve it from your computer, or use your recovery key, to bring each profile's sign-ins, library and addons here."
+                if (locked) "Approve it from another device, or use your recovery key, to bring each profile's sign-ins, library and addons here."
                 else "On your computer, open Settings › Harbor account and turn on \"Bring your sign-ins to your other devices\".",
                 style = H.body,
                 maxLines = 2,
@@ -122,7 +122,7 @@ fun UnlockScreen(model: AppModel) {
                 }
             } else {
                 val shown = kept(here, code)
-                StepHead("Approve from another device") { StepText("On a computer that has your sign-ins, open Settings › Harbor account › Add a device and type this code:") }
+                StepHead("Approve from another device") { StepText("On a device that has your sign-ins, open Settings\u00a0› Harbor\u00a0account\u00a0› Add\u00a0a\u00a0device and type this code:", TwoLines) }
                 SoftSwap(shown, Modifier.padding(top = 26.dp).stepPart(2)) { c ->
                     Box(Modifier.fillMaxWidth().height(44.dp), Alignment.Center) { if (c != null) StepCode(VaultCrypto.formatCode(c)) else Wheel(true, H.dim, 26.dp) }
                 }

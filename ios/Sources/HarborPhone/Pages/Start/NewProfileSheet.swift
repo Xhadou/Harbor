@@ -59,7 +59,7 @@ private struct NewProfileForm: View {
                 .frame(maxWidth: .infinity)
             }
             .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
-            Section(tr("Your color")) { ColourRow(picked: form.draft.colour) { form.draft.colour = $0 } }
+            if showsColour { Section(tr("Your color")) { ColourRow(picked: form.draft.colour) { form.draft.colour = $0 } } }
             Section {
                 Toggle(tr("Kids profile"), isOn: Binding { form.draft.kid != nil } set: { turnKid($0) })
                 if let kid = form.draft.kid { KidRows(age: kid.age, minutes: kid.minutes, setAge: { form.draft.kid?.age = $0 }, setMinutes: { form.draft.kid?.minutes = $0 }) }
@@ -67,7 +67,7 @@ private struct NewProfileForm: View {
             pin
             if form.draft.kid == nil, app.primary != nil { login }
         }
-        .settingsList().scrollDismissesKeyboard(.interactively).animation(Motion.quick, value: form.choices).animation(Motion.quick, value: form.pin)
+        .settingsList().scrollDismissesKeyboard(.interactively).animation(Motion.quick, value: form.choices).animation(Motion.quick, value: form.pin).animation(Motion.quick, value: showsColour)
         .sheet(isPresented: $pinning) {
             let kid = form.draft.kid != nil
             NewPin(title: kid ? tr("Set a parent PIN") : tr("Set a PIN"), text: kid ? tr("Pick a 4-digit PIN only you know.") : tr("Pick a 4-digit PIN. You'll be asked for it before this profile opens."),
@@ -75,10 +75,13 @@ private struct NewProfileForm: View {
         }
     }
 
+    private var picture: UIImage? { form.shown ?? form.draft.avatar.flatMap(BundledAvatars.image) }
+    private var showsColour: Bool { picture.map(Face.letsThrough) ?? true }
+
     private var face: some View {
         ZStack {
             Color(css: form.draft.colour)
-            if let i = form.shown ?? form.draft.avatar.flatMap(BundledAvatars.image) { Image(uiImage: i).resizable().scaledToFill().transition(.opacity) } else if form.draft.ready {
+            if let i = picture { Image(uiImage: i).resizable().scaledToFill().transition(.opacity) } else if form.draft.ready {
                 Text(form.draft.name.trimmingCharacters(in: .whitespaces).prefix(1).uppercased()).font(.system(size: 44, weight: .semibold)).foregroundStyle(.white)
             } else { Image(systemName: "person.fill").font(.system(size: 44)).foregroundStyle(.white) }
         }

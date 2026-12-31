@@ -22,4 +22,15 @@ class PhoneStoreTest {
         assertEquals("x", again.string("home.aB_12"))
         assertEquals("x", again.string("ids.known"))
     }
+
+    @Test fun aTextPutTogetherLaterIsReadAtOnceAndWrittenInOrder() {
+        val folder = Files.createTempDirectory("kept").toFile()
+        val store = PhoneStore(folder)
+        store.setLater("home.a") { "first" }
+        store.setLater("home.a") { "second" }
+        assertEquals("second", store.string("home.a"))
+        val until = System.nanoTime() + 5_000_000_000
+        while (PhoneStore(folder).string("home.a") != "second" && System.nanoTime() < until) Thread.sleep(10)
+        assertEquals("second", PhoneStore(folder).string("home.a"))
+    }
 }

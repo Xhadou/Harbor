@@ -272,7 +272,7 @@ private fun ForgotPin(model: AppModel, s: Screen.Pin, onBack: () -> Unit, onOff:
     StepFrame(model, Unit) {
         StepColumn {
             StepHead("Forgot PIN?") {
-                StepText("Type the Harbor password for ${model.harbor.username}. It takes " + (if (s.ask is PinAsk.Parent) "the parent PIN" else "${s.profile.name}'s PIN") + " off on all your devices.")
+                StepText("Type the Harbor password for ${model.harbor.username}. It takes " + (if (s.ask is PinAsk.Parent) "the parent PIN" else "${s.profile.name}'s PIN") + " off on all your devices.", TwoLines)
             }
             StepField(pass, "Harbor password", true, pass.isNotEmpty(), Modifier.padding(top = 6.dp).stepPart(2), busy, secret = true, last = true, go = ::go) { pass = it; error = null }
             StepWord(null, error, Modifier.stepPart(3))

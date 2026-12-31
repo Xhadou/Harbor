@@ -111,6 +111,33 @@ public struct LibraryGroup: Hashable, Sendable, Identifiable {
     public init(title: String, items: [LibraryEntry], part: String = "") { self.title = title; self.items = items; self.part = part }
 }
 
+/// A page's lists as they were last put in order, so that a letter typed sorts nothing again: a list is
+/// sorted once, until it or the sort changes. `list` names which of the page's lists it is.
+public final class LibraryOrder {
+    private var sorted: [String: (from: [LibraryEntry], by: LibrarySort, out: [LibraryEntry])] = [:]
+    private var merged: [String: (own: [LibraryEntry], others: [LibraryEntry], out: [LibraryEntry])] = [:]
+    /// How often a list was sorted.
+    private(set) var sorts = 0
+
+    public init() {}
+
+    public func ordered(_ entries: [LibraryEntry], by sort: LibrarySort, list: String) -> [LibraryEntry] {
+        if let had = sorted[list], had.by == sort, had.from == entries { return had.out }
+        let out = LibraryView.ordered(entries, by: sort)
+        sorted[list] = (entries, sort, out)
+        sorts += 1
+        return out
+    }
+
+    /// `LibraryEntry.beside`, which sorts too.
+    public func beside(_ own: [LibraryEntry], _ others: [LibraryEntry], list: String) -> [LibraryEntry] {
+        if let had = merged[list], had.own == own, had.others == others { return had.out }
+        let out = LibraryEntry.beside(own, others)
+        merged[list] = (own, others, out)
+        return out
+    }
+}
+
 /// What the page's controls are set to.
 public struct LibraryView: Hashable, Sendable {
     public var kind = LibraryKind.all
@@ -138,17 +165,29 @@ public struct LibraryView: Hashable, Sendable {
     }
 
     public func groups(_ entries: [LibraryEntry], clock: BrowseClock = BrowseClock()) -> [LibraryGroup] {
+        groups(ordered: Self.ordered(entries, by: sort), clock: clock)
+    }
+
+    /// The whole list as a sort has it. What the other controls leave out changes nothing about the order.
+    static func ordered(_ entries: [LibraryEntry], by sort: LibrarySort) -> [LibraryEntry] {
+        switch sort {
+        case .title: entries.stableSorted { $0.item.name.compare($1.item.name, options: [.caseInsensitive, .diacriticInsensitive], locale: .current) == .orderedAscending }
+        case .year: entries.stableSorted { $0.year ?? 0 > $1.year ?? 0 }
+        case .recent: entries.stableSorted { $0.date ?? .min > $1.date ?? .min }
+        }
+    }
+
+    /// Of a list that is in this sort's order already (`LibraryOrder`).
+    public func groups(ordered entries: [LibraryEntry], clock: BrowseClock = BrowseClock()) -> [LibraryGroup] {
         let shown = entries.filter(shows)
         if shown.isEmpty { return [] }
-        let newest = shown.stableSorted { $0.date ?? .min > $1.date ?? .min }
         switch sort {
-        case .title:
-            return [LibraryGroup(title: "A to Z", items: shown.stableSorted { $0.item.name.compare($1.item.name, options: [.caseInsensitive, .diacriticInsensitive], locale: .current) == .orderedAscending })]
-        case .year: return [LibraryGroup(title: "By year", items: shown.stableSorted { $0.year ?? 0 > $1.year ?? 0 })]
-        case .recent where !byDate: return [LibraryGroup(title: "Everything", items: newest)]
+        case .title: return [LibraryGroup(title: "A to Z", items: shown)]
+        case .year: return [LibraryGroup(title: "By year", items: shown)]
+        case .recent where !byDate: return [LibraryGroup(title: "Everything", items: shown)]
         case .recent:
             var order: [(rank: Int, title: String)] = [], of: [String: [LibraryEntry]] = [:]
-            for e in newest {
+            for e in shown {
                 let b = Self.bucket(e.date, clock)
                 if of[b.title] == nil { order.append(b) }
                 of[b.title, default: []].append(e)

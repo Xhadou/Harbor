@@ -60,10 +60,11 @@ struct SeekTrack<Marks: View>: View {
 /// Slanted stripes that wander along.
 private struct Pinstripes: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.barsShown) private var barsShown
     private static let period = 22.627
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { t in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || !barsShown)) { t in
             Canvas { c, size in
                 let moved = reduceMotion ? 0 : (t.date.timeIntervalSinceReferenceDate / 1.4).truncatingRemainder(dividingBy: 1) * Self.period
                 for x in stride(from: moved - Self.period, to: size.width + size.height, by: Self.period) {

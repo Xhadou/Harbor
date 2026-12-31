@@ -49,6 +49,16 @@ struct SportsStoreTests {
         #expect(SportsConsent.read(#"{"version":1,"status":"declined"}"#) == .unknown)
     }
 
+    /// Formatters are kept: one made for a language or zone must not answer for another.
+    @Test func keptDateFormattersFollowTheLanguageAndTheZone() {
+        let ms = 1_798_056_000_000, gb = Locale(identifier: "en_GB"), fr = Locale(identifier: "fr_FR")
+        let utc = SportsDays(zone: .gmt), tokyo = SportsDays(zone: TimeZone(identifier: "Asia/Tokyo")!)
+        let first = utc.clock(ms, locale: gb)
+        #expect(tokyo.clock(ms, locale: gb) != first)
+        #expect(utc.format(ms, "EEEE", fr) != utc.format(ms, "EEEE", gb))
+        #expect(utc.clock(ms, locale: gb) == first)
+    }
+
     @Test func aLeagueThatFailsKeepsWhatItSaid() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "sports-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }

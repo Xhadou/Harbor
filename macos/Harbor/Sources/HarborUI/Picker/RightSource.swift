@@ -10,6 +10,7 @@ import SwiftUI
     let skips: SkipServices
     let parts: AnimeParts
     var shelf = SourceShelf()
+    var details = KeptDetails()
     private var titles: [String: Meta] = [:]
     private var order: [String] = []
 
@@ -30,6 +31,33 @@ import SwiftUI
     }
 
     func title(_ id: String) -> Meta? { titles[id] }
+}
+
+/// What was read of the titles opened a little while ago, so that one opened again stands at once. An answer is for
+/// exactly the question it was given to: other addons, another profile or a setting changed, and it is asked anew.
+struct KeptDetails {
+    struct Question: Equatable {
+        var profile: String?
+        var type, id: String
+        var addons: [String]
+        var strict, cinemeta: Bool
+        var settings: JSON.Object?
+    }
+
+    static let lasts = Duration.seconds(300), most = 30
+    private var kept: [(asked: Question, meta: Meta, until: ContinuousClock.Instant)] = []
+
+    func get(_ q: Question, now: ContinuousClock.Instant = .now) -> Meta? { kept.first { $0.asked == q && $0.until > now }?.meta }
+
+    mutating func put(_ m: Meta, for q: Question, now: ContinuousClock.Instant = .now) {
+        // A show that says nothing of its episodes is asked about again.
+        guard q.type == "movie" || !m.videos.isEmpty else { return }
+        kept.removeAll { $0.until <= now || $0.asked.type == q.type && $0.asked.id == q.id }
+        kept.append((q, m, now + Self.lasts))
+        if kept.count > Self.most { kept.removeFirst(kept.count - Self.most) }
+    }
+
+    mutating func clear() { kept = [] }
 }
 
 /// The ids a video goes by and the names it is checked against, as far as they are known when the search starts.

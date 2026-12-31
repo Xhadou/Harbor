@@ -14,6 +14,7 @@ import app.harbor.tv.Screen
 import app.harbor.tv.TvProfile
 import app.harbor.tv.Video
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,5 +52,14 @@ class StartTest {
             val px = Wash.washed(FloatArray(24 * 24 * 3) { if (it / 3 % 24 < 12) c[it % 3] else 0.1f })
             assertTrue((0 until 24 * 24).all { Wash.light(px[it * 3], px[it * 3 + 1], px[it * 3 + 2]) <= Wash.LIGHTEST + 0.001f })
         }
+    }
+
+    @Test fun `a colour shows through a cut-out picture and not behind a photo`() {
+        val n = 24
+        fun picture(open: Int) = IntArray(n * n) { i -> if (i / n < open) 0 else 0xFF336699.toInt() }
+        assertFalse(Wash.letsThrough(picture(0)))
+        // A rounded corner outside the face is no room for it.
+        assertFalse(Wash.letsThrough(picture(1)))
+        assertTrue(Wash.letsThrough(picture(8)))
     }
 }

@@ -103,6 +103,7 @@ private struct Reopens: ViewModifier {
 }
 
 PackageCheck.runIfAsked()
+AppPaths.dropOldAnswers()
 TakeOver.run()
 Handover.settle()
 TroubleDesk.begin()

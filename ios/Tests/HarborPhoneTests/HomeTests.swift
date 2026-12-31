@@ -327,6 +327,7 @@ struct HomeTests {
         _ = await (a, b)
         #expect(await asked.n == 1)
         #expect(first.picture(film("tt1"), nil) == .init(url: "https://pictures.example/tall.jpg", tall: true))
+        first.flush()
         #expect(Portraits(store).picture(film("tt1"), nil)?.tall == true)
     }
 
@@ -334,6 +335,7 @@ struct HomeTests {
         let store = MemoryStore(), p = Portraits(store)
         await p.look(for: "tmdb:movie:7") { Textless(tall: "https://pictures.example/film.jpg") }
         await p.look(for: "tmdb:tv:7") { Textless(tall: "https://pictures.example/show.jpg") }
+        p.flush()
         for known in [p, Portraits(store)] {
             #expect(known.picture(film("tmdb:movie:7"), nil)?.url == "https://pictures.example/film.jpg")
             #expect(known.picture(film("tmdb:tv:7"), nil)?.url == "https://pictures.example/show.jpg")
@@ -345,9 +347,11 @@ struct HomeTests {
         await p.look(for: "tt1") { Textless() }
         #expect(p.picture(film("tt1"), nil) == .init(url: "https://pictures.example/tt1.jpg", tall: false))
         // The next launch shows that at once, and asks again: TMDB may have one by then.
+        p.flush()
         let next = Portraits(store)
         #expect(next.picture(film("tt1"), nil) == .init(url: "https://pictures.example/tt1.jpg", tall: false))
         await next.look(for: "tt1") { Textless(tall: "https://pictures.example/tall.jpg") }
+        next.flush()
         #expect(Portraits(store).picture(film("tt1"), nil)?.tall == true)
     }
 
@@ -387,12 +391,14 @@ struct HomeTests {
         #expect(p.picture(film("tt1"), nil) == .init(url: "https://pictures.example/tt1.jpg", tall: false))
         #expect(p.wide(film("tt1"), nil) == "https://pictures.example/tt1.jpg")
         // The next launch asks TMDB again.
+        p.flush()
         #expect(Portraits(store).picture(film("tt1"), nil) == nil)
     }
 
     @Test func theOldestPicturesAreForgottenFirst() async {
         let store = MemoryStore(), p = Portraits(store, most: 3)
         for i in 0...3 { await p.look(for: "tt\(i)") { Textless(tall: "https://pictures.example/\(i).jpg") } }
+        p.flush()
         let next = Portraits(store)
         #expect(next.picture(film("tt0"), nil) == nil)
         #expect(next.picture(film("tt1"), nil) != nil && next.picture(film("tt3"), nil) != nil)
@@ -507,5 +513,15 @@ final class Drawn {
         let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).png")
         try image.pngData()?.write(to: file)
         return file.absoluteString
+    }
+}
+
+/// Home asks the addons ahead of a press only where that costs nobody anything.
+@MainActor struct HomeAheadTests {
+    @Test func onlyOnAFreeNetworkWithPowerToSpare() {
+        #expect(OwnHome.asksAhead(free: true, sparing: false, saving: false))
+        #expect(!OwnHome.asksAhead(free: false, sparing: false, saving: false))
+        #expect(!OwnHome.asksAhead(free: true, sparing: true, saving: false))
+        #expect(!OwnHome.asksAhead(free: true, sparing: false, saving: true))
     }
 }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -72,7 +73,10 @@ internal fun Modifier.cardLift(focused: Boolean): Modifier {
 }
 
 /** A press felt in the hand: the scale while OK is held, and the key listener that drives it. */
-internal class Squish(val value: Float, val keys: Modifier)
+internal class Squish(private val scale: State<Float>, val keys: Modifier) {
+    /** Read in a layer block: the dip then redraws the card without composing it each frame. */
+    val value: Float get() = scale.value
+}
 
 /**
  * The focused thing dips a little while OK is held and springs back as it is let go, as a
@@ -84,7 +88,7 @@ internal fun pressSquish(focused: Boolean): Squish {
     var pressed by remember { mutableStateOf(false) }
     // A hold that opens a menu takes the focus before the key comes up: let go of the dip then.
     androidx.compose.runtime.LaunchedEffect(focused) { if (!focused) pressed = false }
-    val v by animateFloatAsState(
+    val scale = animateFloatAsState(
         if (pressed) 0.95f else 1f,
         if (pressed) tween(90) else androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 700f),
         label = "squish",
@@ -94,7 +98,7 @@ internal fun pressSquish(focused: Boolean): Squish {
         if (select) pressed = e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown
         false
     }
-    return Squish(v, keys)
+    return Squish(scale, keys)
 }
 
 /**

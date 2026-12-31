@@ -97,6 +97,16 @@ internal suspend fun requestRenewal(refresh: String, send: suspend (body: String
     return Renewed(t, d["refresh"]?.jsonPrimitive?.contentOrNull ?: refresh)
 }
 
+/** How long an access token lasts (ACCESS_MS in service/src/auth.ts). */
+internal const val ACCESS_MS = 60 * 60 * 1000L
+
+/** When the service's token ends, by the server's clock: `v1.<claim>.<signature>`, the claim's `e`. Null for anything else. */
+internal fun tokenEnds(token: String): Long? = runCatching {
+    val (version, claim) = token.split('.')
+    if (version != "v1") return@runCatching null
+    Parser.parseToJsonElement(String(java.util.Base64.getUrlDecoder().decode(claim))).jsonObject["e"]?.jsonPrimitive?.contentOrNull?.toLongOrNull()
+}.getOrNull()
+
 /**
  * Runs `post` without the password, and again with it only for an account made before passwords
  * stayed on the device, which the server can check in no other way.
@@ -114,7 +124,11 @@ internal const val HARBOR_SERVICE = "https://harbor-service.foreverwillin1.worke
 internal const val HARBOR_TITLES = "https://harbor-titles.pages.dev"
 
 /** Harbor's account server: the same sign-in and `profiles` roster the Mac app uses. */
-class HarborAccount(private val prefs: SharedPreferences, private val api: String = HARBOR_SERVICE) {
+class HarborAccount(
+    private val prefs: SharedPreferences,
+    private val api: String = HARBOR_SERVICE,
+    private val now: () -> Long = System::currentTimeMillis,
+) {
     /**
      * The fork's own sync service (service/): the sections upstream's server won't store,
      * the same protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
@@ -202,7 +216,7 @@ class HarborAccount(private val prefs: SharedPreferences, private val api: Strin
         this.refresh = refresh
         setEnded(false)
         prefs.edit().putString("harborToken", token).putString("harborRefresh", refresh)
-            .putString("harborUser", username).putString("harborUserId", id).apply()
+            .putString("harborUser", username).putString("harborUserId", id).putLong(TOKEN_AT, now()).apply()
     }
 
     // ------------------------------------------------------------ made and changed on the TV (SettingsAccount.kt)
@@ -299,6 +313,8 @@ class HarborAccount(private val prefs: SharedPreferences, private val api: Strin
     }
 
     private val VAULT_KEYS = "account:vaultkeys"
+    /** When this device got the token it has, by its own clock. */
+    private val TOKEN_AT = "harborTokenAt"
 
     /** A sign-out has begun that still tells the account's other devices; [signOut] completes it. */
     fun beginSignOut() = prefs.edit().putBoolean(LEAVING, true).apply()
@@ -312,7 +328,7 @@ class HarborAccount(private val prefs: SharedPreferences, private val api: Strin
         renewals.reset()
         token = null; refresh = null
         setEnded(false)
-        prefs.edit().remove(LEAVING).remove("harborToken").remove("harborRefresh").remove("harborUser").remove("harborUserId").remove("roster").apply()
+        prefs.edit().remove(LEAVING).remove("harborToken").remove("harborRefresh").remove(TOKEN_AT).remove("harborUser").remove("harborUserId").remove("roster").apply()
     }
 
     /**
@@ -332,11 +348,22 @@ class HarborAccount(private val prefs: SharedPreferences, private val api: Strin
         return renewals.commitIf(started) {
             token = renewed.token
             refresh = renewed.refresh
-            prefs.edit().putString("harborToken", renewed.token).putString("harborRefresh", renewed.refresh).apply()
+            prefs.edit().putString("harborToken", renewed.token).putString("harborRefresh", renewed.refresh).putLong(TOKEN_AT, now()).apply()
         }
     }
 
-    private val renewals = Renewals { renew(it) }
+    private val renewals = Renewals(now) { renew(it) }
+
+    /**
+     * Whether the token has surely run out. Counted from when this device got it, so a clock that is wrong
+     * (common on TVs) says nothing: it can't ask for a renewal before every request. A token kept from an
+     * older version has no such time and goes by its own end, once; its renewal gives it one.
+     */
+    private fun runOut(): Boolean {
+        val ends = token?.let(::tokenEnds) ?: return false
+        val got = prefs.getLong(TOKEN_AT, 0L)
+        return if (got > 0) now() - got >= ACCESS_MS else ends <= now()
+    }
 
     private suspend fun authed(url: String, json: String? = null): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         suspend fun once(): okhttp3.Response {
@@ -345,8 +372,12 @@ class HarborAccount(private val prefs: SharedPreferences, private val api: Strin
             return Net.client.newCall(b.build()).execute()
         }
         try {
-            val began = renewals.generation
+            var began = renewals.generation
             val session = renewals.epoch
+            if (runOut()) {
+                renewals.ahead(began)
+                began = renewals.generation
+            }
             var r = once()
             if (r.code == 401) {
                 val renewed = try { renewals.after401(began) } catch (e: Throwable) { r.close(); throw e }

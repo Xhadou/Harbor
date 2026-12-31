@@ -21,8 +21,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -114,7 +117,7 @@ fun LoginScreen(model: AppModel) {
         StepColumn {
             if (!second) {
                 StepHead(if (forProfile != null) "$forProfile's Stremio account" else "Import from Stremio") {
-                    StepText(if (forProfile != null) "Its library and addons stay with $forProfile." else "Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio.")
+                    StepText(if (forProfile != null) "Its library and addons stay with $forProfile." else "Optional. Brings in your library, watchlist and addons, and keeps them in step with Stremio.", if (forProfile == null) TwoLines else Modifier)
                 }
                 val ok = email.isNotBlank()
                 StepField(email, "Email", here, ok, Modifier.padding(top = 6.dp).stepPart(2), mail = true, go = { if (ok) { model.error = null; named = true } }) { if (here) { email = it; model.error = null } }
@@ -221,9 +224,22 @@ internal fun PosterCard(title: String, poster: String?, progress: Float, width: 
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, modifier: Modifier = Modifier) {
+internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, modifier: Modifier = Modifier, coming: Boolean = false) {
+    val fx = LocalFx.current
     val first = remember { FocusRequester() }
-    LaunchedEffect(streams) { if (!streams.isNullOrEmpty()) runCatching { first.requestFocus() } }
+    val list = rememberLazyListState()
+    val keys = remember(streams) { streamKeys(streams.orEmpty()) }
+    // Better ones come in while the list is up. Until the remote is used the focus is on the first, the best
+    // so far; after that it stays with its source, and the list grows around it.
+    val hand = remember { Hand() }
+    remember(keys) { hand.took(keys) }
+    HoldRow(list, keys) { hand.on.takeIf { hand.moved } }
+    LaunchedEffect(keys) {
+        if (keys.isEmpty() || hand.moved && hand.on in keys) return@LaunchedEffect
+        hand.moved = false
+        list.scrollToItem(0)
+        repeat(3) { if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect; androidx.compose.runtime.withFrameNanos { } }
+    }
     // Read as the list comes: what it is for is gone while the list slides away.
     val (last, lastFor) = remember(streams) {
         val d = model.stack.lastOrNull { it is Screen.Detail } as? Screen.Detail
@@ -241,10 +257,17 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
         )
         streams.isEmpty() -> EmptyNote(androidx.compose.material.icons.Icons.Outlined.Info, "No sources", "None of your addons has a stream for this title.", Modifier.padding(top = 40.dp))
         // Room round the rows for the focused one's lift and shadow, inside the list's own edges.
-        else -> LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 24.dp)) {
-            items(streams.size) { i ->
+        else -> LazyColumn(
+            // A press, too, is meant for the row it went down on.
+            modifier.onPreviewKeyEvent { if (it.type == KeyEventType.KeyDown) hand.moved = true; false },
+            state = list, verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 24.dp),
+        ) {
+            // Moved only: the list's own fade draws a row on a sheet of its size, which cuts its lift, shadow and corners.
+            fun LazyItemScope.settling() = Modifier.animateItem(null, tween(fx.fadeInMs + 120, easing = Settle), null)
+            items(streams.size, key = { keys[it] }) { i ->
                 val s = streams[i]
-                StreamRow(s, listOfNotNull("BEST FOR THIS TV".takeIf { i == 0 && s.playable }, lastPlayedMark(s, streams, last, lastFor)), if (i == 0) Modifier.focusRequester(first) else Modifier) {
+                val mods = settling().then(fadesIn(remember { hand.isNew(keys[i]) })).onFocusChanged { if (it.isFocused) hand.on = keys[i] }.then(if (i == 0) Modifier.focusRequester(first) else Modifier)
+                StreamRow(s, listOfNotNull("BEST FOR THIS TV".takeIf { i == 0 && s.playable }, lastPlayedMark(s, streams, last, lastFor)), mods) {
                     s.url?.let { url ->
                         // Progress is saved under the library's own id, even when the meta came from another id.
                         val d = model.stack.lastOrNull { it is Screen.Detail } as? Screen.Detail
@@ -253,7 +276,52 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
                     }
                 }
             }
+            // An addon hasn't answered yet: there may be more.
+            if (coming) item(key = "coming") { Box(settling().then(fadesIn(true)).fillMaxWidth().height(68.dp).shimmer()) }
         }
+    }
+}
+
+/** Where the remote is in a list that still grows, and whether somebody has used it there. Read as things happen: it draws nothing. */
+private class Hand {
+    var on: String? = null
+    var moved = false
+    private var known = emptySet<String>()
+    private var fresh = emptySet<String>()
+    private var at = 0L
+
+    fun took(keys: List<String>) {
+        fresh = if (known.isEmpty()) emptySet() else keys.toSet() - known
+        known = keys.toSet()
+        at = android.os.SystemClock.uptimeMillis()
+    }
+
+    /** Came in just now, among others that were there: one scrolled to later is no news. */
+    fun isNew(key: String): Boolean = key in fresh && android.os.SystemClock.uptimeMillis() - at < 500
+}
+
+/** Comes up from nothing where it is `new`; drawn in place, so nothing round it is cut. */
+@Composable
+private fun fadesIn(new: Boolean): Modifier {
+    if (!new) return Modifier
+    val fx = LocalFx.current
+    val shown = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { shown.animateTo(1f, tween(fx.fadeInMs + 120)) }
+    return Modifier.graphicsLayer { alpha = shown.value; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }
+}
+
+/** The row `held` names stays where it is on the screen while others come in above and below it. */
+@Composable
+internal fun HoldRow(list: LazyListState, keys: List<String>, held: () -> String?) {
+    val had = remember { arrayOf(keys) }
+    // Between the new rows and their layout, so the list never shows the row anywhere else.
+    androidx.compose.runtime.SideEffect {
+        if (had[0] == keys) return@SideEffect
+        had[0] = keys
+        val key = held() ?: return@SideEffect
+        val at = keys.indexOf(key)
+        val row = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }
+        if (at >= 0 && row != null) list.requestScrollToItem(at, -row.offset)
     }
 }
 

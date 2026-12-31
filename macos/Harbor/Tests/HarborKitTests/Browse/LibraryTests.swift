@@ -159,6 +159,17 @@ struct LibraryViewTests {
         #expect(LibraryView(settings: ["librarySort": "?"]).sort == .recent)
     }
 
+    @Test func aListIsSortedOnceUntilItOrTheSortChanges() {
+        var list = [entry("a", "beta", "2026-12-01T00:00:00Z"), entry("b", "Alpha", "2026-12-02T00:00:00Z"), entry("c", "Gamma", "2026-12-03T00:00:00Z")]
+        let order = LibraryOrder()
+        func ids(_ v: LibraryView) -> [String] { v.groups(ordered: order.ordered(list, by: v.sort, list: "saved"), clock: clock()).flatMap(\.items).map(\.id) }
+        for text in ["", "a", "al", "alp"] { #expect(ids(LibraryView(text: text, sort: .title)) == LibraryView(text: text, sort: .title).groups(list, clock: clock()).flatMap(\.items).map(\.id)) }
+        #expect(order.sorts == 1)
+        #expect(ids(LibraryView()) == ["c", "b", "a"] && order.sorts == 2)
+        list.append(entry("d", "Delta", "2026-12-04T00:00:00Z"))
+        #expect(ids(LibraryView()) == ["d", "c", "b", "a"] && order.sorts == 3)
+    }
+
     @Test func showsHalfWatchedForTheShowsPage() {
         let list = [
             LibItem(id: "tt1", type: "series", mtime: "2026-01-01T00:00:00Z"), LibItem(id: "kitsu:2", type: "series", mtime: "2026-01-02T00:00:00Z"),

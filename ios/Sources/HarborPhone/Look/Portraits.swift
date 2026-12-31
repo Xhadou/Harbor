@@ -1,5 +1,6 @@
 import HarborKit
 import SwiftUI
+import UIKit
 
 /// Pictures without lettering, for where a title's name stands on top of its picture and would be there twice: a
 /// poster where the picture is as wide as the phone, else a backdrop. What TMDB has is kept, so the next launch
@@ -14,7 +15,7 @@ final class Portraits {
     }
 
     static let shared = Portraits(FileStore("portraits"))
-    private struct Kept: Codable { let id: String; let art: Textless }
+    private struct Kept: Codable, Sendable { let id: String; let art: Textless }
     /// By title; empty where there is none, or none yet.
     private var found: [String: Textless]
     /// The oldest first.
@@ -26,6 +27,10 @@ final class Portraits {
     @ObservationIgnored private var later: [String: Textless] = [:]
     @ObservationIgnored private let store: any Store
     @ObservationIgnored private let most: Int
+    /// Changes wait a moment for the ones that come with them, and are written off the drawing thread, in their order.
+    @ObservationIgnored private var unsaved: Task<Void, Never>?
+    @ObservationIgnored private let writer = DispatchQueue(label: "app.harbor.portraits", qos: .utility)
+    @ObservationIgnored private var leaving: (any NSObjectProtocol)?
 
     /// `most`: enough for a long while of changing pictures.
     init(_ store: any Store, most: Int = 400) {
@@ -34,7 +39,13 @@ final class Portraits {
         found = Dictionary(kept.map { ($0.id, $0.art) }) { $1 }
         // TMDB may have some by now; the usual picture stands from the first frame all the same.
         unsure = Set(kept.filter(\.art.isEmpty).map(\.id))
+        // Put away, the app may be ended without another word.
+        leaving = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.flush() }
+        }
     }
+
+    isolated deinit { if let leaving { NotificationCenter.default.removeObserver(leaving) } }
 
     /// Nil until it is known which of the two it is: one doesn't turn into the other before anybody's eyes.
     func picture(_ t: TitleRef, _ session: BrowseSession?) -> Picture? {
@@ -110,7 +121,29 @@ final class Portraits {
         save()
     }
 
-    private func save() { if let d = try? JSONEncoder().encode(kept) { store.set(String(decoding: d, as: UTF8.self), for: "all") } }
+    private func save() {
+        guard unsaved == nil else { return }
+        unsaved = Task {
+            guard (try? await Task.sleep(for: .seconds(1))) != nil else { return }
+            write()
+        }
+    }
+
+    private func write() {
+        unsaved = nil
+        writer.async { [kept, store] in
+            if let d = try? JSONEncoder().encode(kept) { store.set(String(decoding: d, as: UTF8.self), for: "all") }
+        }
+    }
+
+    /// Everything is in the store when this is back.
+    func flush() {
+        if let waiting = unsaved {
+            waiting.cancel()
+            write()
+        }
+        writer.sync {}
+    }
 }
 
 extension View {

@@ -353,8 +353,10 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         onDispose { scrub.flush(); save(); scrobbler.finished(reached(), player.duration.coerceAtLeast(0)); places?.finished(reached(), player.duration.coerceAtLeast(0)); player.removeListener(listener); player.release() }
     }
     // The sleep timer's countdown: when it runs out, a pause with the controls up, as a press would.
-    LaunchedEffect(Unit) {
-        while (true) {
+    // Ticks only while a time is set: otherwise the player composed every second for nothing.
+    val timed = model.sleepTimer.mode is SleepTimer.Minutes
+    LaunchedEffect(timed) {
+        while (timed) {
             delay(1_000)
             sleepNow = System.currentTimeMillis()
             if (model.sleepTimer.due(sleepNow) && player.isPlaying) { player.pause(); sleepNotice = "Paused by the sleep timer"; wake() }
@@ -724,7 +726,9 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                     even = !even; model.setEvenLoudness(even)
                 },
                 OptionLine("sleep", "Sleep timer", model.sleepTimer.mode.label, model.sleepTimer.detail(sleepNow)) {
-                    model.sleepTimer.next(episodic = p.type != "movie")
+                    // The clock stood still while no timer was set.
+                    sleepNow = System.currentTimeMillis()
+                    model.sleepTimer.next(episodic = p.type != "movie", now = sleepNow)
                 },
             ),
         )

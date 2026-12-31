@@ -39,7 +39,8 @@ public actor Tmdb {
     /// "movie:550" or "tv:1399" for a title, or nil when TMDB doesn't know it.
     func find(_ key: String, _ meta: Meta) async -> (kind: String, id: String)? { try? await look(key, meta) }
 
-    private func look(_ key: String, _ meta: Meta) async throws -> (kind: String, id: String)? {
+    /// `told`: the number that came with the title is taken for right.
+    private func look(_ key: String, _ meta: Meta, told: Bool = true) async throws -> (kind: String, id: String)? {
         if let t = Self.tmdbId(meta.id) { return t }
         let kind = meta.type == "movie" ? "movie" : "tv"
         if meta.id.startsWith("tmdb:") {
@@ -51,6 +52,7 @@ public actor Tmdb {
         let tt = source.substringBefore(":")
         let cacheKey = "\(tt):\(meta.type)"
         if let hit = found[cacheKey] { let parts = hit.split(on: ":"); return (parts[0], parts[1]) }
+        if told, let n = meta.tmdb { return (kind, String(n)) }
         guard let id = try await ask(key, "find/\(tt)", "&external_source=imdb_id")["\(kind)_results"]?.array?.first?.object?["id"]?.text else { return nil }
         found[cacheKey] = "\(kind):\(id)"
         return (kind, id)
@@ -58,7 +60,7 @@ public actor Tmdb {
 
     /// `kidsOn` (today's date) keeps the related titles to what a kid profile may be shown.
     public func extras(_ key: String, _ meta: Meta, region: String = "US", kidsOn: String? = nil, options: BrowseOptions = BrowseOptions()) async -> TitleExtras? {
-        guard let (kind, id) = await find(key, meta) else { return nil }
+        guard var (kind, id) = await find(key, meta) else { return nil }
         // A series' cast across all its seasons is aggregate_credits; a film's is credits.
         let credits = kind == "tv" ? "aggregate_credits" : "credits"
         let ratings = kind == "tv" ? "content_ratings" : "release_dates"
@@ -68,7 +70,14 @@ public actor Tmdb {
         if options.art.differs { more += ",images" }
         if kidsOn == nil { more += ",watch/providers" }
         more += ",keywords"
-        guard let raw = await json(key, "\(kind)/\(id)", "&append_to_response=\(credits),recommendations,similar,videos,\(ratings)\(more)") else { return nil }
+        let wanted = "&append_to_response=\(credits),recommendations,similar,videos,\(ratings)\(more)"
+        var page = await json(key, "\(kind)/\(id)", wanted)
+        // The number that came with the title may be an old one: TMDB is asked for its own then.
+        if page == nil, meta.tmdb != nil, let own = try? await look(key, meta, told: false), own.id != id {
+            (kind, id) = own
+            page = await json(key, "\(kind)/\(id)", wanted)
+        }
+        guard let raw = page else { return nil }
         let cast: [CastMember] = (raw[credits]?["cast"]?.array ?? []).compactMap { e in
             guard let c = e.object, let name = c["name"]?.text else { return nil }
             let character = c["character"]?.text

@@ -12,12 +12,22 @@ public final class CountedSession: NSObject, URLSessionTaskDelegate {
         meter.count(metrics, of: task, as: kind)
     }
 
-    /// `URLSession.shared` as far as anybody notices, and counted.
+    /// `URLSession.shared` as far as anybody notices, counted, and nothing of it written to disk.
     public static let shared = URLSession.counted()
 }
 
+extension URLSessionConfiguration {
+    /// The usual one, its answers kept in memory only. The system's own cache writes a request down whole and
+    /// unsealed: a key in its address, a sign-in in its headers, a password in its body.
+    public static var unwritten: URLSessionConfiguration {
+        let c = URLSessionConfiguration.default
+        c.urlCache = URLCache(memoryCapacity: 8 << 20, diskCapacity: 0)
+        return c
+    }
+}
+
 extension URLSession {
-    public static func counted(_ configuration: URLSessionConfiguration = .default, as kind: UsageBook.Kind = .other, meter: Meter = .shared) -> URLSession {
+    public static func counted(_ configuration: URLSessionConfiguration = .unwritten, as kind: UsageBook.Kind = .other, meter: Meter = .shared) -> URLSession {
         URLSession(configuration: configuration, delegate: CountedSession(kind, meter: meter), delegateQueue: nil)
     }
 }

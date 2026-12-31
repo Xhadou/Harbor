@@ -77,6 +77,8 @@ const SUITES = {
   "log.mjs": { server: false, ports: ["PORT", "INSPECTOR_PORT"] },
   "backup.mjs": { server: false },
   "pages.mjs": { server: false },
+  // Accounts and sync against SQLite in memory, without a server.
+  "database.mjs": { server: false },
 };
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));

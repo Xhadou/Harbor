@@ -367,7 +367,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
     private fun said(r: PlaybackRequest): MediaMetadata = MediaMetadata.Builder()
         .setTitle(r.episode?.label ?: r.title.name)
         .setArtist(r.episode?.let { r.title.name + " · " + tr("S{s} E{e}", "s" to it.season, "e" to it.episode) } ?: r.title.releaseInfo)
-        .setArtworkUri((r.title.poster ?: r.title.background)?.let(Uri::parse))
+        .setArtworkUri(openPicture(r.title.poster, r.title.background, posterOf(r.title.id))?.let(Uri::parse))
         .setMediaType(if (r.isMovie) MediaMetadata.MEDIA_TYPE_MOVIE else MediaMetadata.MEDIA_TYPE_TV_SHOW).build()
 
     /** Lets it run where it is wanted, seen or heard, and nothing is asked. */

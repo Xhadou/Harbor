@@ -129,5 +129,66 @@ ok(
 r = await get(FILM, { method: "POST", body: "{}" });
 ok("only reading is let through", r.status === 405 && r.asked === 0, r);
 
+// The other public lookups.
+service = () => json({ ok: 1 });
+for (const path of [
+  "/rank/manifest.json",
+  "/api/imdb/title/tt0903747",
+  "/api/imdb/episodes/tt0903747",
+  "/api/tvdb/images?imdb=tt0903747&type=dvd",
+  "/api/tvdb/artwork?series=81189",
+  "/api/tvdb/v4/search/remoteid/tt0903747",
+  "/api/tvdb/v4/series/81189/extended?short=true&overviewLang=hi",
+  "/api/tvdb/v4/series/81189/episodes/official/eng?page=1",
+  "/api/tvdb/v4/seasons/30272/translations/eng",
+  "/api/tvdb/v4/lists/12/extended",
+]) {
+  const was = await get(path, {
+    headers: { Authorization: "Bearer x", Cookie: "a=b", "CF-Connecting-IP": "1.2.3.4" },
+  });
+  const sent = [...asked.at(-1).headers];
+  r = await get(path);
+  ok(
+    `${path} is passed, without a token or cookie, and kept`,
+    was.asked === 1 && r.asked === 0 && sent.length === 1 && sent[0][0] === "cf-connecting-ip",
+    { was: was.status, sent, again: r.asked },
+  );
+}
+await get("/api/tvdb/images?type=dvd&imdb=tt0903747");
+r = await get("/api/tvdb/images?imdb=tt0000001&type=dvd");
+ok("parameters are part of what is kept", r.asked === 1, r);
+r = await get("/api/tvdb/images?type=dvd&imdb=tt0903747");
+ok("in any order", r.asked === 0, r);
+for (const path of [
+  "/identity/api/me",
+  "/identity/api/token/refresh",
+  "/themes/api/identity/api/me",
+  "/sync/v1/state",
+  "/social/friends",
+  "/tv/handover/ABCDEFGH23",
+  "/auth/login",
+  "/admin/reports",
+  "/api/simkl/ratings?ids=imdb%3Att0903747",
+  "/api/imdb/status",
+  "/api/tvdb/v4/search?query=x&type=list",
+  "/api/tvdb/v4/login",
+  "/api/tvdb/v4/series/81189/extended?apikey=x",
+  "/api/tvdb/v4/series/81189/extended?short=true&short=false",
+  "/api/tvdb/images?imdb=tt0903747&token=x",
+  "/api/imdb/title/tt0903747?x=1",
+  "/rank/%2e%2e/sync/v1/state",
+]) {
+  r = await get(path);
+  ok(
+    `${path} is refused`,
+    r.status === 404 && r.asked === 0 && r.headers.get("Cache-Control") === "no-store",
+    r.status,
+  );
+}
+service = () => json({ images: {} }, "no-store");
+await get("/api/tvdb/images?imdb=tt0000002");
+r = await get("/api/tvdb/images?imdb=tt0000002");
+ok("an answer that isn't whole is not kept", r.asked === 1, r);
+
 console.log(failed ? `${failed} failed` : "all passed");
 process.exit(failed ? 1 : 0);

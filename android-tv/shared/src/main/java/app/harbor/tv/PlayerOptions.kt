@@ -75,7 +75,7 @@ class SoundEffects(private val session: Int) {
     fun apply(profile: SoundProfile, even: Boolean) {
         release()
         if (profile == SoundProfile.Flat && !even) return
-        dp = runCatching { build(profile, even) }.onFailure { android.util.Log.w("HarborTV", "sound effects unavailable: $it") }.getOrNull()
+        dp = runCatching { build(profile, even) }.onFailure { android.util.Log.w("HarborTV", "sound effects unavailable: ${it.forLog()}") }.getOrNull()
     }
 
     private fun build(profile: SoundProfile, even: Boolean): DynamicsProcessing {

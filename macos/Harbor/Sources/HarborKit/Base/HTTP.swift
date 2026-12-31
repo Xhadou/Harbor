@@ -66,31 +66,39 @@ extension HTTPClient {
 
 /// The real network, with the TV app's timeouts (10 s to connect, 25 s to read).
 public struct URLSessionHTTP: HTTPClient {
-    private let own: Own
-    private var session: URLSession { own.session }
-    private static let patient: URLSession = {
-        let c = URLSessionConfiguration.default
-        c.timeoutIntervalForRequest = 130
-        c.timeoutIntervalForResource = 130
+    private let given: URLSession?
+    /// One of each for every client, so a connection one of them opened serves the next. They are never invalidated.
+    private static let usual = make(.unwritten, seconds: 60)
+    private static let patient = make(.unwritten, seconds: 130, quiet: 130)
+    /// The only one whose answers are written to disk.
+    private static let open = make(.default, seconds: 60)
+
+    private static func make(_ c: URLSessionConfiguration, seconds: Double, quiet: Double = 25) -> URLSession {
+        c.timeoutIntervalForRequest = quiet
+        c.timeoutIntervalForResource = seconds
         c.waitsForConnectivity = false
         return .counted(c)
-    }()
-    /// A session with a delegate stays for good unless it is told that nothing more comes.
-    private final class Own: Sendable {
-        let session: URLSession, mine: Bool
-        init(_ session: URLSession, mine: Bool) { self.session = session; self.mine = mine }
-        deinit { if mine { session.finishTasksAndInvalidate() } }
     }
 
-    public init(session: URLSession? = nil) {
-        if let session {
-            own = Own(session, mine: false)
-        } else {
-            let c = URLSessionConfiguration.default
-            c.timeoutIntervalForRequest = 25
-            c.timeoutIntervalForResource = 60
-            c.waitsForConnectivity = false
-            own = Own(.counted(c), mine: true)
+    public init(session: URLSession? = nil) { given = session }
+
+    func session(for request: HTTPRequest) -> URLSession {
+        if request.patience != nil { return Self.patient }
+        return given ?? (Self.isAnybodys(request) ? Self.open : Self.usual)
+    }
+
+    /// Whether an answer may be written to disk, where its address, headers and body go with it in the open. Only
+    /// Cinemeta's and Harbor's titles, which ask for no sign-in or key: never an account, a debrid service, a tracker
+    /// or an addon. What was searched for isn't written down either, nor a list of the titles somebody follows.
+    static func isAnybodys(_ request: HTTPRequest) -> Bool {
+        guard request.method == "GET", request.body == nil, let url = URLComponents(string: request.url), url.scheme == "https",
+              url.query == nil, url.user == nil, url.password == nil,
+              !request.headers.keys.contains(where: { ["authorization", "cookie"].contains($0.lowercased()) }),
+              !url.path.contains("/search="), !url.path.contains("Ids=") else { return false }
+        switch url.host {
+        case "v3-cinemeta.strem.io", "cinemeta-catalogs.strem.io": return true
+        case URLComponents(string: harborTitles)?.host, URLComponents(string: harborService)?.host: return url.path.hasPrefix("/titles/")
+        default: return false
         }
     }
 
@@ -104,7 +112,7 @@ public struct URLSessionHTTP: HTTPClient {
             if let p = request.patience { r.timeoutInterval = p }
             let ready = r
             let (data, response) = try await RequestLog.shared.timing(request.url, kind: request.method) {
-                let session = request.patience == nil ? session : Self.patient
+                let session = session(for: request)
                 guard let most = request.most else { return try await session.data(for: ready) }
                 let (bytes, response) = try await session.bytes(for: ready)
                 var data = Data()

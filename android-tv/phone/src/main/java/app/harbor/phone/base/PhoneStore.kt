@@ -13,14 +13,16 @@ import java.util.concurrent.Executors
  * for each key, as a Home is too much for the preferences, which are read whole at the start.
  */
 class PhoneStore(private val folder: File) : KeyStore {
-    private class Held(val text: String?)
+    private class Held(val made: Lazy<String?>) {
+        val text: String? get() = made.value
+    }
 
     private val held = ConcurrentHashMap<String, Held>()
 
     private fun file(key: String) = File(folder, name(key) + ".txt")
 
     override fun string(key: String): String? =
-        held.getOrPut(key) { Held(file(key).takeIf { it.isFile }?.let { f -> runCatching { f.readText() }.getOrNull() }) }.text
+        held.getOrPut(key) { Held(lazyOf(file(key).takeIf { it.isFile }?.let { f -> runCatching { f.readText() }.getOrNull() })) }.text
 
     /** What was only remembered is gone from the folder: it is written again as it comes. */
     private fun follow() { if (seen != cleared) { seen = cleared; held.keys.removeAll(::isCopy) } }
@@ -28,11 +30,28 @@ class PhoneStore(private val folder: File) : KeyStore {
 
     override fun set(key: String, value: String?) {
         follow()
-        if (held.put(key, Held(value))?.text == value && value != null) return
+        val had = held[key]
+        // Comparing must not make the drawing thread put together a text still waiting for the writer.
+        if (value != null && had != null && had.made.isInitialized() && had.text == value) return
+        val next = Held(lazyOf(value))
+        held[key] = next
+        write(key, next)
+    }
+
+    override fun setLater(key: String, value: () -> String) {
+        follow()
+        val next = Held(lazy<String?>(value))
+        held[key] = next
+        write(key, next)
+    }
+
+    /** One thread writes, in the order asked, and a file is put in place whole. */
+    private fun write(key: String, next: Held) {
         writer.execute {
             // Only the last of several is written.
-            if (held[key]?.text != value) return@execute
+            if (held[key] !== next) return@execute
             runCatching {
+                val value = next.text
                 val f = file(key)
                 if (value == null) { f.delete(); return@runCatching }
                 folder.mkdirs()

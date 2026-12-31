@@ -71,11 +71,18 @@ public enum TopNetworks {
         return out
     }
 
+    /// The channel of every network of the rows, no channel twice.
+    public static func famous(_ rows: [NetworkRow], among: [LiveChannel]) -> [LiveChannel] { resolve(among, rows.flatMap(\.networks)).map(\.channel) }
+
+    /// `channels` with the famous ones first.
+    public static func promoted(_ channels: [LiveChannel], first famous: [LiveChannel]) -> [LiveChannel] {
+        if famous.isEmpty { return channels }
+        let ids = Set(famous.map(\.id))
+        return famous + channels.filter { !ids.contains($0.id) }
+    }
+
     public static func promoted(_ channels: [LiveChannel], _ rows: [NetworkRow], among: [LiveChannel]) -> [LiveChannel] {
-        let found = resolve(among, rows.flatMap(\.networks))
-        if found.isEmpty { return channels }
-        let ids = Set(found.map(\.channel.id))
-        return found.map(\.channel) + channels.filter { !ids.contains($0.id) }
+        promoted(channels, first: famous(rows, among: among))
     }
 
     /// How likely a channel is the network itself: not a regional feed, a backup or an event.

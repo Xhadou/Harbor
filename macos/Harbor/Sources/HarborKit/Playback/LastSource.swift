@@ -3,13 +3,21 @@ import Foundation
 /// The source a title was last played from: what a Continue Watching card carries on with.
 public struct LastSource: Hashable, Sendable {
     public var videoId: String
-    public var url: String
+    /// What names it: a file's place or a home server's copy as it is, a web link as a digest only, as that can hold a key.
+    public private(set) var url: String
     public var addon: String?
     public var bingeGroup: String?
 
     public init(videoId: String, url: String, addon: String?, bingeGroup: String?) {
-        self.videoId = videoId; self.url = url; self.addon = addon; self.bingeGroup = bingeGroup
+        self.videoId = videoId; self.url = Self.name(url); self.addon = addon; self.bingeGroup = bingeGroup
     }
+
+    static func name(_ url: String) -> String {
+        guard url.lowercased().hasPrefix("http"), let digest = PlayedSource.digest(url) else { return url }
+        return "sha256:" + digest
+    }
+
+    func isFrom(_ link: String?) -> Bool { link.map(Self.name) == url }
 }
 
 /// Of a video's streams, the place of the one that carries on from the source last played: the very
@@ -18,7 +26,7 @@ public struct LastSource: Hashable, Sendable {
 /// carrying on: the caller then shows the list, where the choice is the viewer's.
 public func resumePickIndex(_ streams: [Stream], _ last: LastSource?) -> Int? {
     guard let last else { return nil }
-    if let i = streams.firstIndex(where: { $0.playable && $0.url == last.url }) { return i }
+    if let i = streams.firstIndex(where: { $0.playable && last.isFrom($0.url) }) { return i }
     return streams.firstIndex { s in
         s.playable && last.bingeGroup != nil && s.bingeGroup == last.bingeGroup && s.addon == last.addon
     }
@@ -33,11 +41,11 @@ public func resumePick(_ streams: [Stream], _ last: LastSource?) -> Stream? {
 /// Streams are told apart by their place in the list, as two of them can be alike.
 public func lastPlayedMark(_ index: Int, in streams: [Stream], last: LastSource?, videoId: String?) -> String? {
     guard let last, index == resumePickIndex(streams, last) else { return nil }
-    if streams[index].url == last.url || last.videoId == videoId { return "LAST PLAYED" }
+    if last.isFrom(streams[index].url) || last.videoId == videoId { return "LAST PLAYED" }
     return "SAME RELEASE AS LAST TIME"
 }
 
-/// Each profile's last source per title, on this device: links are this device's addons' own.
+/// Each profile's last source per title, on this device.
 public struct SourceMemory: Sendable {
     private let store: any Store
     private let now: @Sendable () -> Int
@@ -46,6 +54,19 @@ public struct SourceMemory: Sendable {
 
     public init(_ store: any Store, now: @escaping @Sendable () -> Int = { Int(Date().timeIntervalSince1970 * 1000) }) {
         self.store = store; self.now = now
+        dropLinks()
+    }
+
+    /// Up to 1.3.0 the links themselves were kept.
+    private func dropLinks() {
+        for key in store.keys where key.hasPrefix("sources.") {
+            guard let text = store.string(key), text.contains(#""u":"http"#), let all = (try? JSON(parsing: text))?.object else { continue }
+            store.set(JSON.object(JSON.Object(all.map { title, entry in
+                guard var o = entry.object, let u = o["u"]?.text else { return (title, entry) }
+                o["u"] = .string(LastSource.name(u))
+                return (title, .object(o))
+            })).serialized, for: key)
+        }
     }
 
     private func key(_ profile: String) -> String { "sources.\(profile)" }
@@ -59,7 +80,7 @@ public struct SourceMemory: Sendable {
         return LastSource(videoId: v, url: u, addon: o["a"]?.text, bingeGroup: o["b"]?.text)
     }
 
-    /// The profile was deleted; its links can carry an addon's own key.
+    /// The profile was deleted.
     public func forget(_ profile: String) { store.remove(key(profile)) }
 
     public func put(profile: String, title: String, source: LastSource) {

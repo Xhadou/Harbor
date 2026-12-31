@@ -17,4 +17,19 @@ public enum AppPaths {
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
     }
+
+    /// Up to 1.3.0 the system's cache of answers was on for every request, and wrote keys and sign-ins to disk with
+    /// them. What it left goes once. To be called before anything is asked for: from then on the files are open.
+    public static func dropOldAnswers() { dropOldAnswers(in: caches, noted: .standard) }
+
+    static func dropOldAnswers(in folder: URL, noted: UserDefaults) {
+        let key = "answers.dropped"
+        guard !noted.bool(forKey: key) else { return }
+        for name in ["Cache.db", "Cache.db-wal", "Cache.db-shm", "fsCachedData"] {
+            let old = folder.appending(path: name)
+            guard FileManager.default.fileExists(atPath: old.path) else { continue }
+            do { try FileManager.default.removeItem(at: old) } catch { return }
+        }
+        noted.set(true, forKey: key)
+    }
 }

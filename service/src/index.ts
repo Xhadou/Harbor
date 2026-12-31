@@ -105,8 +105,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (post && path === "/auth/change-password") return await changePassword(request, env);
     if (post && path === "/auth/delete-account") return await deleteAccount(request, env);
     if (request.method === "GET" && path === "/identity/api/me") return await me(request, env);
-    if (request.method === "GET" && path === "/sync/v1/state")
-      return await state(env, await accountOf(request, env));
+    if (request.method === "GET" && path === "/sync/v1/state") return await state(request, env);
     if (post && path === "/sync/v1/push")
       return await push(request, env, await accountOf(request, env));
     const tv = await handover(request, env, path);

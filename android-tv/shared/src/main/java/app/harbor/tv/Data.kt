@@ -7,8 +7,16 @@ import app.harbor.core.usage.counted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -56,6 +64,38 @@ object Net {
         .counted(UsageBook.Kind.other)
         .build()
 
+    /** Keeps in `folder` the answers anybody could have asked for ([anybodys]), for as long as their server says. */
+    @Synchronized fun keep(folder: java.io.File) {
+        if (client.cache == null) client = keeping(client, folder)
+    }
+
+    /** `base` with a disk cache that takes what `open` lets it: every other answer is marked not to be stored. */
+    internal fun keeping(base: OkHttpClient, folder: java.io.File, open: (Request) -> Boolean = ::anybodys): OkHttpClient =
+        base.newBuilder().cache(okhttp3.Cache(folder, KEPT_BYTES)).addNetworkInterceptor { chain ->
+            val answer = chain.proceed(chain.request())
+            if (open(chain.request())) answer else answer.newBuilder().header("Cache-Control", "no-store").build()
+        }.build()
+
+    /**
+     * Whether an answer may be written to disk, the address with it. Only Cinemeta and Harbor's titles, which
+     * ask for no sign-in or key: never an account, a debrid service, a tracker or an addon, whose addresses can
+     * hold keys (TMDB's do). What was searched for isn't written down either, nor a list
+     * of the titles somebody follows.
+     */
+    internal fun anybodys(request: Request): Boolean {
+        val url = request.url
+        if (!url.isHttps || url.query != null || url.username.isNotEmpty() || url.password.isNotEmpty()) return false
+        if (request.header("Authorization") != null || request.header("Cookie") != null) return false
+        if (url.pathSegments.any { it.startsWith("search=") || "Ids=" in it }) return false
+        return when (url.host) {
+            "v3-cinemeta.strem.io", "cinemeta-catalogs.strem.io" -> true
+            HARBOR_TITLES.removePrefix("https://"), HARBOR_SERVICE.removePrefix("https://") -> url.pathSegments.first() == "titles"
+            else -> false
+        }
+    }
+
+    private const val KEPT_BYTES = 20L shl 20
+
     /** `most`: the most bytes taken of an answer, for an address anybody may have typed. A longer one counts as none. */
     suspend fun get(url: String, most: Long? = null): String = withContext(Dispatchers.IO) {
         client.newCall(Request.Builder().url(url).build()).execute().use {
@@ -72,6 +112,7 @@ object Net {
     }
 }
 
+@Serializable
 data class LibState(
     val timeOffset: Long = 0,
     val duration: Long = 0,
@@ -88,6 +129,7 @@ data class LibState(
     val timeWatched: Long = 0,
 )
 
+@Serializable
 data class LibItem(
     val _id: String,
     val name: String = "",
@@ -144,6 +186,7 @@ data class Video(
     val key: String get() = "$season:$episode"
 }
 
+@Serializable
 data class Meta(
     val id: String = "",
     val type: String = "",
@@ -157,7 +200,7 @@ data class Meta(
     val runtime: String? = null,
     val imdb_id: String? = null,
     val genres: List<String> = emptyList(),
-    val videos: List<Video> = emptyList(),
+    @Transient val videos: List<Video> = emptyList(),
     /** YouTube trailers, best first, as Cinemeta lists them. */
     val trailerStreams: List<TrailerStream> = emptyList(),
     /** The cast by name, as Cinemeta lists it: what the page shows when TMDB can't be asked. */
@@ -168,6 +211,8 @@ data class Meta(
     val defaultVideo: String? = null,
     /** The addon whose list or details it came from, as the picker's `Addon.origin` has it. */
     val origin: String? = null,
+    /** TMDB's number for it, where who told of the title knows it. */
+    val tmdb: Long? = null,
 )
 
 /** A TMDB collection: a saga's films, oldest first. */
@@ -209,24 +254,34 @@ object Tmdb {
     }.getOrNull()
 
     /** "movie:550" or "tv:1399" for a title, or null when TMDB doesn't know it. */
-    private suspend fun find(key: String, meta: Meta): String? {
+    private suspend fun find(key: String, meta: Meta, told: Boolean = true): String? {
         Regex("^tmdb:(movie|tv):(\\d+)$").find(meta.id)?.let { return "${it.groupValues[1]}:${it.groupValues[2]}" }
         val kind = if (meta.type == "movie") "movie" else "tv"
         Regex("^tmdb:(\\d+)$").find(meta.id)?.let { return "$kind:${it.groupValues[1]}" }
         val tt = (meta.imdb_id ?: meta.id).takeIf { it.startsWith("tt") }?.substringBefore(':') ?: return null
         found["$tt:${meta.type}"]?.let { return it }
+        // Said along with the details: asking what is known costs a trip.
+        if (told) meta.tmdb?.let { return "$kind:$it" }
         val hits = json(key, "find/$tt", "&external_source=imdb_id") ?: return null
         val id = hits["${kind}_results"]?.jsonArray?.firstOrNull()?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull ?: return null
         return "$kind:$id".also { found["$tt:${meta.type}"] = it }
     }
 
+    /** A series' cast across all its seasons is aggregate_credits; a film's is credits. */
+    private fun credits(kind: String) = if (kind == "tv") "aggregate_credits" else "credits"
+    private fun ratings(kind: String) = if (kind == "tv") "content_ratings" else "release_dates"
+
     /** `kidsOn` (today's date) keeps the related titles to what a kid profile may be shown. */
     suspend fun extras(key: String, meta: Meta, region: String = "US", kidsOn: String? = null): TitleExtras? {
-        val (kind, id) = find(key, meta)?.split(':') ?: return null
-        // A series' cast across all its seasons is aggregate_credits; a film's is credits.
-        val credits = if (kind == "tv") "aggregate_credits" else "credits"
-        val ratings = if (kind == "tv") "content_ratings" else "release_dates"
-        val raw = json(key, "$kind/$id", "&append_to_response=$credits,recommendations,similar,videos,$ratings") ?: return null
+        suspend fun details(title: String): JsonObject? = title.split(':').let { (kind, id) ->
+            json(key, "$kind/$id", "&append_to_response=${credits(kind)},recommendations,similar,videos,${ratings(kind)}")
+        }
+        val first = find(key, meta) ?: return null
+        var kind = first.substringBefore(':')
+        // A number TMDB has since given up: it knows the title by another.
+        val raw = details(first) ?: find(key, meta, told = false)?.takeIf { it != first }?.let { kind = it.substringBefore(':'); details(it) } ?: return null
+        val credits = credits(kind)
+        val ratings = ratings(kind)
         val cast = raw[credits]?.jsonObject?.get("cast")?.jsonArray.orEmpty().mapNotNull { e ->
             val c = e as? JsonObject ?: return@mapNotNull null
             val name = c["name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
@@ -408,6 +463,7 @@ object Tmdb {
     }
 }
 
+@Serializable
 data class TrailerStream(val ytId: String = "", val title: String? = null)
 
 data class Stream(
@@ -916,28 +972,42 @@ object Stremio {
     /** An answer that the title isn't there, rather than none. */
     internal fun saysNo(e: Throwable): Boolean = e is NoDetails || (e is HttpError && e.code in 400..499 && e.code != 408 && e.code != 429)
 
-    /** Streams from every installed addon that serves this title, best first. */
-    suspend fun streams(addons: List<Addon>, type: String, id: String, device: DeviceProfile, choice: SourceChoice = SourceChoice()): List<Stream> = withContext(Dispatchers.Default) {
-        // Off the main thread: a popular episode has hundreds of streams to read and rank.
-        addons.filter { it.serves("stream", type, id) }.map { addon ->
-            async {
-                runCatching {
-                    Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "stream/$type/$id.json"), ADDON_MOST))
-                        .jsonObject["streams"]!!.jsonArray.mapNotNull { it as? JsonObject }.map { o ->
-                            Stream(
-                                name = (o.text("name") ?: addon.name).replace("\n", " "),
-                                detail = (o.text("title") ?: o.text("description")).orEmpty().replace("\n", " · "),
-                                url = o.text("url"),
-                                infoHash = o.text("infoHash"),
-                                addon = addon.name,
-                                bingeGroup = (o["behaviorHints"] as? JsonObject)?.text("bingeGroup"),
-                                subtitles = subtitlesIn(o["subtitles"], addon.name),
-                            )
-                        }
-                }.getOrDefault(emptyList())
+    /** Streams from every installed addon that serves this title, best first, once all have answered. */
+    suspend fun streams(addons: List<Addon>, type: String, id: String, device: DeviceProfile, choice: SourceChoice = SourceChoice()): List<Stream> =
+        finding(addons, type, id, device, choice).last().list
+
+    /**
+     * The same as they come: a list with each addon that answers, ranked anew, down to the one where nobody is
+     * waited for. An addon that can't be reached counts as one with nothing.
+     */
+    fun finding(addons: List<Addon>, type: String, id: String, device: DeviceProfile, choice: SourceChoice = SourceChoice()): Flow<FoundStreams> = channelFlow {
+        val asked = addons.filter { it.serves("stream", type, id) }
+        if (asked.isEmpty()) return@channelFlow send(FoundStreams())
+        val answers = Channel<Pair<Int, List<Stream>>>(Channel.UNLIMITED)
+        asked.forEachIndexed { i, addon -> launch { answers.send(i to runCatching { streamsOf(addon, type, id) }.getOrDefault(emptyList())) } }
+        // In the addons' order, whoever is first: ties in the ranking keep it.
+        val said = arrayOfNulls<List<Stream>>(asked.size)
+        while (said.any { it == null }) {
+            var next: Pair<Int, List<Stream>>? = answers.receive()
+            // Those that came together are ranked together.
+            while (next != null) { said[next.first] = next.second; next = answers.tryReceive().getOrNull() }
+            send(FoundStreams(ranked(said.flatMap { it.orEmpty() }, device, choice), asked.filterIndexed { i, _ -> said[i] == null }.map { it.name }))
+        }
+    }.flowOn(Dispatchers.Default) // A popular episode has hundreds of streams to read and rank.
+
+    private suspend fun streamsOf(addon: Addon, type: String, id: String): List<Stream> =
+        Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "stream/$type/$id.json"), ADDON_MOST))
+            .jsonObject["streams"]!!.jsonArray.mapNotNull { it as? JsonObject }.map { o ->
+                Stream(
+                    name = (o.text("name") ?: addon.name).replace("\n", " "),
+                    detail = (o.text("title") ?: o.text("description")).orEmpty().replace("\n", " · "),
+                    url = o.text("url"),
+                    infoHash = o.text("infoHash"),
+                    addon = addon.name,
+                    bingeGroup = (o["behaviorHints"] as? JsonObject)?.text("bingeGroup"),
+                    subtitles = subtitlesIn(o["subtitles"], addon.name),
+                )
             }
-        }.awaitAll().flatten().let { ranked(it, device, choice) }
-    }
 
     /** Subtitles from every installed addon that serves them for this title or episode. */
     suspend fun subtitles(addons: List<Addon>, type: String, id: String): List<AddonSubtitle> = coroutineScope {
@@ -945,7 +1015,7 @@ object Stremio {
             async {
                 runCatching {
                     subtitlesIn(Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "subtitles/$type/$id.json"), ADDON_MOST)).jsonObject["subtitles"], addon.name)
-                }.onFailure { android.util.Log.w("HarborTV", "subtitles from ${addon.name}: $it") }.getOrDefault(emptyList())
+                }.onFailure { android.util.Log.w("HarborTV", "subtitles from ${addon.name}: ${it.forLog()}") }.getOrDefault(emptyList())
             }
         }.awaitAll().flatten().distinctBy { it.url }
     }

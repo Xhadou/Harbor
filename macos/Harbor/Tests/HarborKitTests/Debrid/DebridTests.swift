@@ -52,6 +52,35 @@ struct DebridServiceTests {
         #expect(http.sent.allSatisfy { $0.headers["Authorization"] == "Bearer k" && !$0.url.contains("=k") })
     }
 
+    @Test func realDebridLooksAgainSoonWhatItHolds() async throws {
+        let waits = Locked<[Int]>([])
+        let http = Talk([
+            "POST /rest/1.0/torrents/addMagnet": [HTTPResponse(201, #"{"id":"T1"}"#)],
+            "GET /rest/1.0/torrents/info/T1": [
+                HTTPResponse(200, #"{"status":"waiting_files_selection","files":\#(rdFiles),"links":[]}"#),
+                HTTPResponse(200, #"{"status":"downloaded","files":\#(rdFiles),"links":["https://real-debrid.com/d/X"]}"#),
+            ],
+            "POST /rest/1.0/torrents/selectFiles/T1": [HTTPResponse(204, "")],
+            "POST /rest/1.0/unrestrict/link": [HTTPResponse(200, #"{"download":"https://dl.test/f.mkv"}"#)],
+        ])
+        _ = try await RealDebrid(key: "k", http: http, pause: DebridPause { ms in waits.withLock { $0.append(ms) } }).link(hash: hash, fileIdx: 1, episode: nil)
+        #expect(waits.withLock { $0 } == [120])
+    }
+
+    @Test func realDebridSlowsDownAndGivesUpAfterTheSameTime() async {
+        let waits = Locked<[Int]>([])
+        let http = Talk([
+            "POST /rest/1.0/torrents/addMagnet": #"{"id":"T1"}"#,
+            "GET /rest/1.0/torrents/info/T1": #"{"status":"compressing","files":[]}"#,
+        ])
+        let pause = DebridPause { ms in waits.withLock { $0.append(ms) } }
+        #expect(await code { try await RealDebrid(key: "k", http: http, pause: pause).link(hash: hash, fileIdx: nil, episode: nil) } == "timeout")
+        let all = waits.withLock { $0 }
+        #expect(Array(all.prefix(5)) == [120, 240, 480, 600, 600])
+        #expect(all.reduce(0, +) == 10_800 && all.count == 20)
+        #expect(http.paths.last == "DELETE /rest/1.0/torrents/delete/T1")
+    }
+
     @Test func realDebridTakesWhatIsNotHeldOffTheAccountAgain() async {
         let http = Talk([
             "POST /rest/1.0/torrents/addMagnet": #"{"id":"T1"}"#,

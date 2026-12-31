@@ -17,6 +17,16 @@ class HarborException(val status: Int, val code: String?, message: String, val a
     val retryable: Boolean get() = status == 0 || status == 408 || status == 409 || status == 429 || status >= 500
 }
 
+/**
+ * What went wrong, for the log: its kind and the server's number, never its own words. Those can quote an
+ * address with a key in it, or a piece of the answer that couldn't be read.
+ */
+fun Throwable.forLog(): String = when (this) {
+    is HarborException -> "$status $code"
+    is HttpError -> "HTTP ${this.code}"
+    else -> javaClass.simpleName
+}
+
 // The wording of src/lib/account/error-messages.ts, for the codes the service sends.
 private val BY_CODE = mapOf(
     "username_taken" to "That username is already taken. Try a different one.",
@@ -124,22 +134,41 @@ internal class Renewals(private val now: () -> Long = System::currentTimeMillis,
     @Volatile var epoch = 0L
         private set
     @Volatile private var failedAt = NEVER
+    /** When a renewal made ahead of a request last found the server out of reach or busy. */
+    @Volatile private var troubledAt = NEVER
 
     /** True when the token is fresh to try again: renewed now, or already renewed since `began` (the generation the request was sent under). */
     suspend fun after401(began: Long): Boolean = lock.withLock {
         when {
             generation != began -> true
-            failedAt != NEVER && now() - failedAt < REMEMBER_FAILURE_MS -> false
-            else -> {
-                val started = epoch
-                val renewed = renew(started)
-                synchronized(gate) {
-                    when {
-                        epoch != started -> false
-                        renewed -> { failedAt = NEVER; generation++; true }
-                        else -> { failedAt = now(); false }
-                    }
-                }
+            lately(failedAt) -> false
+            else -> renewLocked()
+        }
+    }
+
+    /**
+     * Renews before a request whose token has run out, so that it isn't sent just to be refused. A server out of
+     * reach or busy is not told of here: the request goes as it is, and those waiting behind don't each try too.
+     */
+    suspend fun ahead(began: Long): Unit = lock.withLock {
+        if (generation != began || lately(failedAt) || lately(troubledAt)) return@withLock
+        try {
+            renewLocked()
+        } catch (e: HarborException) {
+            troubledAt = now()
+        }
+    }
+
+    private fun lately(at: Long) = at != NEVER && now() - at < REMEMBER_FAILURE_MS
+
+    private suspend fun renewLocked(): Boolean {
+        val started = epoch
+        val renewed = renew(started)
+        return synchronized(gate) {
+            when {
+                epoch != started -> false
+                renewed -> { failedAt = NEVER; troubledAt = NEVER; generation++; true }
+                else -> { failedAt = now(); false }
             }
         }
     }
@@ -150,7 +179,7 @@ internal class Renewals(private val now: () -> Long = System::currentTimeMillis,
     }
 
     /** A sign-in or sign-out: the session behind an earlier failure, or a renewal still on its way, is gone. */
-    fun reset() = synchronized(gate) { epoch++; failedAt = NEVER }
+    fun reset() = synchronized(gate) { epoch++; failedAt = NEVER; troubledAt = NEVER }
 
     companion object {
         const val REMEMBER_FAILURE_MS = 30_000L

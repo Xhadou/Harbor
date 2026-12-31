@@ -15,6 +15,7 @@ struct LibraryPage: View {
     @State private var refreshing = false
     /// The years found for the sort by year.
     @State private var years: [String: Int] = [:]
+    @State private var order = LibraryOrder()
     @FocusState private var focused: Bool
     @FocusState private var searching: Bool
     @Environment(\.windowWidth) private var windowWidth
@@ -32,8 +33,8 @@ struct LibraryPage: View {
     /// Everything of the tab, before its controls.
     private var all: [LibraryEntry] {
         switch tab {
-        case .saved: LibraryEntry.beside(session.library.saved, lists.onTrakt.compactMap(\.saved))
-        case .history: LibraryEntry.beside(session.library.history, lists.history)
+        case .saved: order.beside(session.library.saved, lists.onTrakt.compactMap(\.saved), list: tab.key)
+        case .history: order.beside(session.library.history, lists.history, list: tab.key)
         case .trakt: lists.watchlist + lists.history
         case .simkl: lists.simklEntries.filter { $0.statuses.contains(lists.simklStatus) }.map(\.saved)
         case .publicMeta: lists.sites.items.map(\.saved)
@@ -67,7 +68,11 @@ struct LibraryPage: View {
         return list
     }
 
-    private var groups: [LibraryGroup] { tab == .trakt ? sections.flatMap(\.groups) : session.libraryView.groups(entries, clock: session.browsing.clock) }
+    private var groups: [LibraryGroup] { tab == .trakt ? sections.flatMap(\.groups) : grouped(session.libraryView, entries, list: tab.key) }
+
+    private func grouped(_ view: LibraryView, _ entries: [LibraryEntry], list: String) -> [LibraryGroup] {
+        view.groups(ordered: order.ordered(entries, by: view.sort, list: list), clock: session.browsing.clock)
+    }
 
     /// Trakt's watchlist and history, one under the other.
     private struct Part { let name: String, none: String, total: Int, groups: [LibraryGroup] }
@@ -75,7 +80,7 @@ struct LibraryPage: View {
         var view = session.libraryView
         view.byDate = true
         return [("w", tr("Trakt watchlist"), tr("Nothing saved on Trakt yet."), lists.watchlist), ("h", tr("Trakt history"), tr("No history yet."), lists.history)].map { key, name, none, list in
-            Part(name: name, none: none, total: list.count, groups: view.groups(dated(list), clock: session.browsing.clock).map { LibraryGroup(title: $0.title, items: $0.items, part: key) })
+            Part(name: name, none: none, total: list.count, groups: grouped(view, dated(list), list: key).map { LibraryGroup(title: $0.title, items: $0.items, part: key) })
         }
     }
 

@@ -72,7 +72,9 @@ private val SelectKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
  * key repeat, which starts about half a second in, and the release that ends it is kept from
  * the card.
  */
-internal fun Modifier.holdMenu(model: AppModel, menu: (FocusRequester) -> CardMenu): Modifier = composed {
+// Keyed, so a card handed the same menu again gets an equal modifier and is not composed anew.
+@OptIn(ExperimentalComposeUiApi::class)
+internal fun Modifier.holdMenu(model: AppModel, menu: (FocusRequester) -> CardMenu): Modifier = composed("holdMenu", model, menu) {
     val me = remember { FocusRequester() }
     val held = remember { BooleanArray(1) }
     focusRequester(me).onPreviewKeyEvent { e ->

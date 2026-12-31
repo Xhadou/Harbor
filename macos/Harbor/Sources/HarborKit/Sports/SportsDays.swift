@@ -99,11 +99,28 @@ public struct SportsDays: Sendable {
     }
     public func clock(_ ms: Int, locale: Locale) -> String { format(ms, "jmm", locale, zone) }
     public func format(_ ms: Int, _ template: String, _ locale: Locale, _ zone: TimeZone? = nil) -> String {
-        let f = DateFormatter()
-        f.locale = locale
-        f.timeZone = zone ?? self.zone
-        f.setLocalizedDateFormatFromTemplate(template)
-        return f.string(from: Date(timeIntervalSince1970: Double(ms) / 1000))
+        DateFormats.shared.string(Date(timeIntervalSince1970: Double(ms) / 1000), template, locale, zone ?? self.zone)
+    }
+}
+
+/// Formatters are slow to make, so each is kept. Its key holds all that may change under it: the
+/// viewer's zone, language, calendar and 12- or 24-hour clock.
+private final class DateFormats: @unchecked Sendable {
+    static let shared = DateFormats()
+    private let lock = NSLock()
+    private var made: [String: DateFormatter] = [:]
+
+    func string(_ date: Date, _ template: String, _ locale: Locale, _ zone: TimeZone) -> String {
+        let key = "\(locale.identifier)|\(locale.hourCycle)|\(locale.calendar.identifier)|\(zone.identifier)|\(template)"
+        return lock.withLock {
+            if let f = made[key] { return f.string(from: date) }
+            let f = DateFormatter()
+            f.locale = locale
+            f.timeZone = zone
+            f.setLocalizedDateFormatFromTemplate(template)
+            made[key] = f
+            return f.string(from: date)
+        }
     }
 }
 

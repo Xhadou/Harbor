@@ -58,7 +58,7 @@ final class LiveBrowse {
         let found = lineup.find(group: group, query: query)
         // The guide starts with the networks everybody knows, as the grid does with its rows of them.
         let plain = mode == .guide && group == nil && query.trimmingCharacters(in: .whitespaces).isEmpty
-        shown = plain && !live.topRows.isEmpty ? TopNetworks.promoted(found, live.topRows.map(\.row), among: live.inRegion) : found
+        shown = plain ? TopNetworks.promoted(found, first: live.famous) : found
     }
 
     /// Those of every playlist, each under its playlist's name.

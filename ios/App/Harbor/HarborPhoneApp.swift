@@ -4,6 +4,9 @@ import UIKit
 
 @main struct HarborPhoneApp: App {
     @UIApplicationDelegateAdaptor(Turning.self) private var turning
+
+    init() { AppPaths.dropOldAnswers() }
+
     var body: some Scene { WindowGroup { PhoneRoot() } }
 }
 

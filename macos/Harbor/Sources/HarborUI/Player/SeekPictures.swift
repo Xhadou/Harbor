@@ -10,7 +10,15 @@ import Observation
 final class SeekPictures {
     /// This film has pictures, or will.
     private(set) var on = false
-    private var pictures: [Int: CGImage] = [:]
+    /// Every picture of the film as its file, which is small; unpacked only round the finger and the film.
+    private var packed: [Int: Data] = [:]
+    private var unpacked: [Int: CGImage] = [:]
+    @ObservationIgnored private var unpacking: Task<Void, Never>?
+    /// The place last asked for while somebody looks along the line, and the picture last shown there.
+    @ObservationIgnored private var aimed: Int?
+    @ObservationIgnored private var last: CGImage?
+    nonisolated static let roundFinger = 24, roundFilm = 8, mostUnpacked = 48
+    var unpackedCount: Int { unpacked.count }
     @ObservationIgnored private var none: Set<Int> = []
     @ObservationIgnored private var camera: (any FilmCamera)?
     @ObservationIgnored private var hearing: Task<Void, Never>?
@@ -41,7 +49,7 @@ final class SeekPictures {
     @ObservationIgnored private var asked: (query: String, key: String, http: HTTPClient, at: Date)?
 
     /// There is a picture for the card, or one may come.
-    var shows: Bool { on || track != nil || !pictures.isEmpty }
+    var shows: Bool { on || track != nil || !packed.isEmpty }
 
     func ask(seekr query: String?, key: String?, http: HTTPClient) {
         seekr?.cancel()
@@ -80,10 +88,10 @@ final class SeekPictures {
         film = name
         Task { [weak self] in
             let kept = await Self.shelf.pictures(of: name)
-            let images = await Task.detached(priority: .userInitiated) { kept.compactMapValues(Self.image) }.value
             guard let self, self.film == name else { return }
-            self.pictures.merge(images) { new, _ in new }
-            self.camera?.know(Set(images.keys))
+            self.packed.merge(kept) { new, _ in new }
+            self.camera?.know(Set(kept.keys))
+            self.unpack()
         }
     }
 
@@ -91,7 +99,7 @@ final class SeekPictures {
         close(keeping: true)
         on = true
         self.camera = camera
-        camera.know(Set(pictures.keys))
+        camera.know(Set(packed.keys))
         torrent = source.torrent != nil
         local = !source.url.hasPrefix("http")
         hearing = Task { [weak self] in
@@ -112,13 +120,14 @@ final class SeekPictures {
             var going = false
             while !Task.isCancelled {
                 guard let self, let s = self.model?.state else { return }
+                self.unpack()
                 let length = s.duration ?? 0, here = self.hereOnly
                 let well = !s.buffering && !s.seeking && length > 0 && (s.bufferedAhead >= 5 || self.local)
                 if well != going || well {
                     going = well
                     let range = here ? max(0, s.position - 60)...min(length, s.position + max(0, s.bufferedAhead - 4)) : 0...length
                     let missing = PicturePlaces.near(self.looking ?? s.position, pointed: self.looking != nil, within: range)
-                        .filter { let b = self.bucket(for: $0); return self.pictures[b] == nil && !self.none.contains(b) }
+                        .filter { let b = self.bucket(for: $0); return self.packed[b] == nil && !self.none.contains(b) }
                     // An empty list means stop: a place it has is as good as none.
                     let near = !well ? [] : missing.isEmpty ? [s.position] : missing
                     await camera.prefetch(near, pointed: self.looking != nil, duration: well && !here ? length : nil, helpers: here ? 0 : self.local ? 1 : s.bufferedAhead >= 15 ? 4 : 1)
@@ -129,14 +138,66 @@ final class SeekPictures {
         }
     }
 
-    private func take(_ jpeg: Data?, at seconds: Double) {
+    func take(_ jpeg: Data?, at seconds: Double) {
         let b = Self.bucket(seconds)
-        guard let jpeg, let image = Self.image(jpeg) else {
+        guard let jpeg else {
             none.insert(b)
             return
         }
-        pictures[b] = image
+        packed[b] = jpeg
+        unpacked[b] = nil
         if let film { Task { await Self.shelf.keep(jpeg, at: b, of: film) } }
+        unpack()
+    }
+
+    /// The places to have unpacked: the nearest round the finger, then round the film.
+    nonisolated static func wanted(finger: Int?, film: Int?, in places: some Collection<Int>) -> [Int] {
+        var out: [Int] = [], seen: Set<Int> = []
+        for (centre, most) in [(finger, roundFinger), (film, roundFilm)] {
+            guard let centre else { continue }
+            for place in places.sorted(by: { (abs($0 - centre), $0) < (abs($1 - centre), $1) }).prefix(most) where seen.insert(place).inserted { out.append(place) }
+        }
+        return out
+    }
+
+    private var filmPlace: Int? { model.map { bucket(for: $0.at) } }
+
+    /// One after another off the main thread, looking again each time at where the finger is by now.
+    private func unpack() {
+        guard unpacking == nil else { return }
+        unpacking = Task { [weak self] in
+            while let self, let next = self.nextToUnpack() {
+                let made = await Task.detached(priority: .userInitiated) { Self.image(next.data) }.value
+                guard !Task.isCancelled else { return }
+                self.keep(made, at: next.place, from: next.data)
+            }
+            self?.unpacking = nil
+        }
+    }
+
+    private func nextToUnpack() -> (place: Int, data: Data)? {
+        for place in Self.wanted(finger: aimed, film: filmPlace, in: packed.keys) where unpacked[place] == nil {
+            if let data = packed[place] { return (place, data) }
+        }
+        return nil
+    }
+
+    private func keep(_ image: CGImage?, at place: Int, from data: Data) {
+        // Another has taken its place meanwhile.
+        guard packed[place] == data else { return }
+        guard let image else {
+            packed[place] = nil
+            none.insert(place)
+            return
+        }
+        var all = unpacked
+        all[place] = image
+        if all.count > Self.mostUnpacked {
+            let near = Set(Self.wanted(finger: aimed, film: filmPlace, in: packed.keys)), centre = aimed ?? filmPlace ?? place
+            let far = all.keys.filter { !near.contains($0) && $0 != place }.sorted { abs($0 - centre) > abs($1 - centre) }
+            for old in far.prefix(all.count - Self.mostUnpacked) { all[old] = nil }
+        }
+        unpacked = all
     }
 
     /// Unpacked into plain dots here and now, or the first time it is shown would have to wait for it.
@@ -154,7 +215,9 @@ final class SeekPictures {
         guard on else { return }
         looking = seconds
         let b = bucket(for: seconds)
-        if pictures[b] != nil || none.contains(b) { return }
+        aimed = b
+        unpack()
+        if packed[b] != nil || none.contains(b) { return }
         if hereOnly, let s = model?.state, seconds > s.position + max(0, s.bufferedAhead - 4) || seconds < s.position - 60 { return }
         asking?.cancel()
         asking = Task { [weak self] in
@@ -164,13 +227,22 @@ final class SeekPictures {
         }
     }
 
-    func rest() { looking = nil }
+    func rest() { looking = nil; aimed = nil; last = nil }
 
     /// The picture for a time, or the nearest there is while that one is on its way.
     func picture(near seconds: Double) -> CGImage? {
         if let t = track?.tile(at: seconds), let s = sheets[t.url], let tile = s.cropping(to: CGRect(x: t.x, y: t.y, width: t.w, height: t.h)) { return tile }
         let b = bucket(for: seconds)
-        return pictures[b] ?? PicturePlaces.nearest(to: b, in: pictures.keys).flatMap { pictures[$0] }
+        aimed = b
+        guard let place = packed[b] != nil ? b : PicturePlaces.nearest(to: b, in: packed.keys), let data = packed[place] else { return nil }
+        unpack()
+        if let image = unpacked[place] {
+            last = image
+            return image
+        }
+        // The one shown last stands until this one is unpacked; the first of a look is unpacked here and now, so it is never blank.
+        if last == nil { last = Self.image(data) }
+        return last
     }
 
     func close() {
@@ -180,7 +252,10 @@ final class SeekPictures {
 
     /// `keeping`: the same film goes on, and what was recalled of it.
     private func close(keeping: Bool) {
-        if !keeping { film = nil; pictures = [:]; looking = nil }
+        if !keeping {
+            unpacking?.cancel(); unpacking = nil
+            film = nil; packed = [:]; unpacked = [:]; looking = nil; aimed = nil; last = nil
+        }
         guard on || camera != nil else { return }
         hearing?.cancel(); asking?.cancel(); warming?.cancel()
         camera?.stop()

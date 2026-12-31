@@ -39,6 +39,7 @@ import app.harbor.phone.look.ownPicture
 import app.harbor.tv.TvProfile
 import java.io.File
 import kotlin.math.floor
+import kotlin.math.hypot
 import kotlin.math.pow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -93,7 +94,8 @@ object Wash {
     /** How light it may be anywhere, as WCAG measures it: white words have 8 to 1 on it, greyer ones more than 4.5. */
     const val LIGHTEST = 0.075f
 
-    private fun colours(face: Bitmap?, back: Int): FloatArray {
+    /** `face` over `back` as N × N dots. */
+    private fun dots(face: Bitmap?, back: Int): IntArray {
         val small = Bitmap.createBitmap(N, N, Bitmap.Config.ARGB_8888)
         small.eraseColor(back)
         if (face != null) {
@@ -102,7 +104,20 @@ object Wash {
             val w = soft.width * k; val h = soft.height * k
             Canvas(small).drawBitmap(soft, null, RectF((N - w) / 2, (N - h) / 2, (N + w) / 2, (N + h) / 2), Paint(Paint.FILTER_BITMAP_FLAG))
         }
-        val dots = IntArray(N * N).also { small.getPixels(it, 0, N, 0, 0, N, N) }
+        return IntArray(N * N).also { small.getPixels(it, 0, N, 0, 0, N, N) }
+    }
+
+    /** Whether a profile's colour is seen through `face`. */
+    fun letsThrough(face: Bitmap): Boolean = letsThrough(dots(face, 0))
+
+    /** Whether a twentieth of the round part or more is see-through. */
+    fun letsThrough(dots: IntArray): Boolean {
+        val round = dots.indices.filter { i -> hypot(i % N - (N - 1) / 2f, i / N - (N - 1) / 2f) < N / 2f - 1 }
+        return round.count { dots[it] ushr 24 < 230 } * 20 >= round.size
+    }
+
+    private fun colours(face: Bitmap?, back: Int): FloatArray {
+        val dots = dots(face, back)
         return washed(FloatArray(N * N * 3) { i -> (dots[i / 3] shr (16 - 8 * (i % 3)) and 255) / 255f })
     }
 

@@ -2,6 +2,23 @@ import HarborKit
 import HarborPlayer
 import SwiftUI
 
+extension EnvironmentValues {
+    /// False while the controls are only clear, not gone: what follows the film holds still then.
+    @Entry var barsShown = true
+}
+
+/// What was last shown of something that changes with every frame. While hidden the live value isn't read,
+/// so nothing is drawn again for it.
+final class LastShown<Value> {
+    private var value: Value?
+    func callAsFunction(_ shown: Bool, _ live: () -> Value) -> Value {
+        if !shown, let value { return value }
+        let now = live()
+        value = now
+        return now
+    }
+}
+
 /// Where each control stands, so a panel can grow out of the button that opened it.
 struct ControlPlaces: PreferenceKey {
     static let defaultValue: [PlayerLayout.Control: Anchor<CGRect>] = [:]
@@ -253,6 +270,8 @@ struct ControlView: View {
     @Environment(\.barTight) private var tight
     private var state: PlayerState { model.state }
     private var tools: PlayerTools { model.tools }
+    @Environment(\.barsShown) private var barsShown
+    @State private var shownAt = LastShown<Double>()
 
     var body: some View {
         content.anchorPreference(key: ControlPlaces.self, value: .bounds) { [control: $0] }
@@ -295,7 +314,7 @@ struct ControlView: View {
         case .title: if let app = model.app { PlayerTitle(model: model, app: app) }
         case .clock:
             FilmClock(look: model.extras.clock) { now in
-                model.request.isLive ? nil : ClockLook.end(from: now, duration: state.duration ?? 0, position: model.at, speed: model.speed)
+                model.request.isLive ? nil : ClockLook.end(from: now, duration: state.duration ?? 0, position: shownAt(barsShown) { model.at }, speed: model.speed)
             }
         case .elapsed: TimeText(model: model, end: false)
         case .remaining: TimeText(model: model, end: true)
@@ -395,9 +414,11 @@ private struct SubtitleDot: View {
 private struct TimeText: View {
     let model: PlayerModel
     let end: Bool
+    @Environment(\.barsShown) private var barsShown
+    @State private var shownAt = LastShown<Double>()
 
     var body: some View {
-        let s = model.state, d = s.duration ?? 0, at = model.scrubbing ?? model.at
+        let s = model.state, d = s.duration ?? 0, at = model.scrubbing ?? shownAt(barsShown) { model.at }
         let text = !end ? clockText(at)
             : model.layout.timeFormat == .remaining ? "-" + clockText(d - at)
             : model.layout.timeFormat == .elapsedOnly ? "" : clockText(d)
@@ -425,17 +446,23 @@ struct SeekBar: View {
     @State private var hover: CGFloat?
     @State private var scrub: CGFloat?
     private var state: PlayerState { model.state }
+    @Environment(\.barsShown) private var barsShown
+    @State private var shownFilm = LastShown<(at: Double, read: Double)>()
 
     var body: some View {
         let duration = state.duration ?? 0
         GeometryReader { g in
             let w = g.size.width
-            let played = duration > 0 ? CGFloat((model.scrubbing ?? model.at) / duration) : 0
+            let film = shownFilm(barsShown) { (at: model.at, read: model.at + (model.cast.onScreen ? 0 : state.bufferedAhead)) }
+            let played = duration > 0 ? CGFloat((model.scrubbing ?? film.at) / duration) : 0
             // A torrent's grey is what is here of the file; once that is all of it, there is nothing to say.
-            let read = duration > 0 ? min(1, (model.at + (model.cast.onScreen ? 0 : state.bufferedAhead)) / duration) : 0
+            let read = duration > 0 ? min(1, film.read / duration) : 0
             let ahead = model.hereAlready >= 0.999 ? 0 : CGFloat(max(read, model.hereAlready))
             let look = model.extras.seekLook, h = look.height(hovered: hover != nil, dragged: scrub != nil)
             SeekTrack(look: look, played: played, ahead: ahead, hovered: hover != nil, dragged: scrub != nil) { w, _ in ZStack(alignment: .leading) { marks(w: w, duration: duration, played: played) } }
+            // Coming back into sight it is where the film is, not seen running there.
+            .animation(nil, value: played)
+            .animation(nil, value: ahead)
             .frame(height: h)
             .overlay(alignment: .bottomLeading) {
                 if let at = scrub ?? hover, duration > 0 {

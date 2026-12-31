@@ -8,3 +8,12 @@ HSPLkotlinx/coroutines/**->**(**)**
 HSPLkotlinx/serialization/**->**(**)**
 HSPLcoil/**->**(**)**
 HSPLdev/chrisbanes/haze/**->**(**)**
+# The network and the player, so that the first requests and the first film don't wait to be translated either.
+HSPLokhttp3/**->**(**)**
+Lokhttp3/**;
+HSPLokio/**->**(**)**
+Lokio/**;
+HSPLandroidx/media3/**->**(**)**
+Landroidx/media3/**;
+HSPLio/github/peerless2012/**->**(**)**
+Lio/github/peerless2012/**;

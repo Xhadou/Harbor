@@ -112,7 +112,7 @@ public actor LiveLibrary {
         let key = Self.guideKey(urls)
         if let g = guide[id] { return g.key == key ? g.index : nil }
         let file = guideFile(id), oldest = now() - Self.guideOnDiskMs
-        guard let g = await Task.detached(operation: { GuideIndex.read(file, signature: key) }).value, g.fetchedAt > oldest, !g.isEmpty else { return nil }
+        guard let g = await Task.detached(operation: { GuideIndex.read(file, signature: key) }).value, g.readAt > oldest, !g.isEmpty else { return nil }
         if guide[id] == nil { guide[id] = (key, g) }
         return guide[id]?.index
     }
@@ -126,7 +126,7 @@ public actor LiveLibrary {
         guideLoading[id]?.task.cancel()
         let transport = transport, now = now, file = guideFile(id)
         let task = Task.detached(priority: .utility) {
-            let g = try await Self.loadGuide(urls, transport: transport, now: now, progress: progress)
+            let g = try await Self.loadGuide(urls, transport: transport, now: now, kept: GuideIndex.read(file, signature: key), progress: progress)
             // Read back from its file, so that what is held is only what is looked at.
             if (try? g.write(to: file, signature: key)) != nil, let mapped = GuideIndex.read(file, signature: key) { return mapped }
             return g
@@ -139,7 +139,8 @@ public actor LiveLibrary {
         return g
     }
 
-    static func loadGuide(_ urls: [String], transport: LiveTransport, now: @Sendable () -> Int, progress: (@Sendable (GuideIndex) -> Void)?) async throws -> GuideIndex {
+    /// `kept`: the copy on disk, which stands where its server says the file has not changed.
+    static func loadGuide(_ urls: [String], transport: LiveTransport, now: @Sendable () -> Int, kept: GuideIndex? = nil, progress: (@Sendable (GuideIndex) -> Void)?) async throws -> GuideIndex {
         if urls.isEmpty { throw LiveFailure("No EPG URL available for this playlist") }
         var last = LiveFailure("EPG endpoint returned no programs")
         var named: GuideIndex?
@@ -148,8 +149,14 @@ public actor LiveLibrary {
             let t = now()
             let limits = GuideBuilder.Limits(window: (t - guideBefore)...(t + guideAfter))
             let state = Locked(Reading(XMLTVReader(limits: limits), at: t))
+            let from = guideKey([url])
+            var headers = ["User-Agent": StreamSetup.userAgent, "Accept": "application/xml, text/xml, application/octet-stream, */*"]
+            // Only of the address it came from, and only while what was kept of it still covers what is shown.
+            let had = kept.flatMap { g in g.source?.url == from && g.readAt > t - guideOnDiskMs && !g.isEmpty ? g : nil }
+            headers["If-None-Match"] = had?.source?.etag
+            headers["If-Modified-Since"] = had?.source?.modified
             do {
-                try await transport.fetch(HTTPRequest("GET", url, headers: ["User-Agent": StreamSetup.userAgent, "Accept": "application/xml, text/xml, application/octet-stream, */*"]), idle: 30, total: 1800) { d in
+                let stamp = try await transport.stamped(HTTPRequest("GET", url, headers: headers), idle: 30, total: 1800) { d in
                     let part = try state.withLock { s -> Result<GuideIndex?, Error> in
                         s.bytes += d.count
                         if s.bytes > 200 << 20 { return .failure(LiveFailure("EPG exceeds 200MB limit")) }
@@ -161,7 +168,9 @@ public actor LiveLibrary {
                     }.get()
                     if let part { progress?(part) }
                 }
-                let g = state.withLock { s in s.reader.finish(); return s.reader.guide.index(now: t) }
+                if stamp.unchanged, let had { return had.confirmed(at: t) }
+                let source: GuideIndex.Source? = stamp.etag == nil && stamp.modified == nil ? nil : GuideIndex.Source(url: from, etag: stamp.etag, modified: stamp.modified, readAt: t)
+                let g = state.withLock { s in s.reader.finish(); return s.reader.guide.index(now: t, source: source) }
                 if !g.isEmpty { return g }
                 if !g.channels.isEmpty { named = g }
                 last = LiveFailure("EPG endpoint returned no programs")

@@ -26,7 +26,7 @@ class MemoryNotes(val held: MutableMap<String, Any?> = linkedMapOf()) : SharedPr
     override fun getString(key: String?, defValue: String?) = held[key] as String? ?: defValue
     override fun getStringSet(key: String?, defValues: MutableSet<String>?) = defValues
     override fun getInt(key: String?, defValue: Int) = held[key] as Int? ?: defValue
-    override fun getLong(key: String?, defValue: Long) = defValue
+    override fun getLong(key: String?, defValue: Long) = held[key] as Long? ?: defValue
     override fun getFloat(key: String?, defValue: Float) = defValue
     override fun getBoolean(key: String?, defValue: Boolean) = defValue
     override fun contains(key: String?) = key in held
@@ -37,7 +37,7 @@ class MemoryNotes(val held: MutableMap<String, Any?> = linkedMapOf()) : SharedPr
         override fun putString(key: String?, value: String?) = apply { todo += { held[key!!] = value } }
         override fun putStringSet(key: String?, values: MutableSet<String>?) = error("text only")
         override fun putInt(key: String?, value: Int) = apply { todo += { held[key!!] = value } }
-        override fun putLong(key: String?, value: Long) = error("text only")
+        override fun putLong(key: String?, value: Long) = apply { todo += { held[key!!] = value } }
         override fun putFloat(key: String?, value: Float) = error("text only")
         override fun putBoolean(key: String?, value: Boolean) = error("text only")
         override fun remove(key: String?) = apply { todo += { held.remove(key) } }

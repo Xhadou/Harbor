@@ -11,6 +11,7 @@ import android.content.SharedPreferences
  */
 
 /** One episode out since the show was last watched. */
+@kotlinx.serialization.Serializable
 data class NewEpisode(
     val key: String,
     val seriesId: String,

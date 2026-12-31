@@ -85,6 +85,29 @@ public enum StreamPipeline {
         return order
     }
 
+    /// What was read of a source, for the next look at the same list: it is ranked again with every answer that comes.
+    private static let known = Locked<[AddonStream: ParsedStream]>([:])
+    private static let mostKnown = 4_000
+
+    /// Reading is most of the work, and one source has nothing to do with the next: every core takes some.
+    static func read(_ all: [AddonStream]) -> [ParsedStream] {
+        let had = known.withLock { k in all.map { k[$0] } }
+        let new = all.indices.filter { had[$0] == nil }
+        let fresh = new.sideBySide { StreamParser.parse(all[$0]) }
+        if !new.isEmpty {
+            known.withLock { k in
+                if k.count + new.count > mostKnown { k = [:] }
+                for (i, p) in zip(new, fresh) { k[all[i]] = p }
+            }
+        }
+        var next = fresh.makeIterator()
+        return all.indices.map { i in
+            var p = had[i] ?? next.next()!
+            p.ordinal = i
+            return p
+        }
+    }
+
     private static func applyDebridFlags(_ parsed: inout [ParsedStream], _ debrids: [DebridHoldings]) {
         if debrids.isEmpty { return }
         for i in parsed.indices {
@@ -166,11 +189,7 @@ public enum StreamPipeline {
     /// own debrid libraries; they come first and win a tie with an addon's copy.
     public static func run(library: [AddonStream] = [], addons: [AddonStream], input: PipelineInput, clock: StreamClock) -> PipelineResult {
         let merged = mergeAndDedupe(library: library, addons: addons)
-        var pre = merged.enumerated().map { i, s -> ParsedStream in
-            var p = StreamParser.parse(s)
-            p.ordinal = i
-            return p
-        }
+        var pre = read(merged)
         if input.isAnime { AnimeFilenames.enhance(&pre) }
         var (parsed, animeRejected) = animeEpisodeFilter(pre, input)
         applyDebridFlags(&parsed, input.debrids)

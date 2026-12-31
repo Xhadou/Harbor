@@ -187,9 +187,9 @@ internal fun PlayerPanel(
                             streams == null -> Text("Finding sources…", style = H.body, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
                             streams.isEmpty() -> Text("No other sources for this.", style = H.body, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
                             else -> ChoiceList(
-                                streams.mapIndexed { i, s ->
+                                streams.zip(remember(streams) { streamKeys(streams) }) { s, key ->
                                     Choice(
-                                        "$i", s.name, if (s.playable) s.detail else "${s.detail} · torrent, not supported yet",
+                                        key, s.name, if (s.playable) s.detail else "${s.detail} · torrent, not supported yet",
                                         selected = s.url == playing.url, enabled = s.playable,
                                     ) { onSource(s); onClose() }
                                 },
@@ -333,6 +333,8 @@ private fun ChoiceList(choices: List<Choice>, home: FocusRequester, up: FocusReq
         ?: choices.indexOfFirst { it.selected }.takeIf { it >= 0 } ?: 0
     val state = rememberLazyListState((at - 1).coerceAtLeast(0))
     val open = LocalPanelOpen.current
+    val on = remember { arrayOfNulls<String>(1) }
+    HoldRow(state, remember(choices) { choices.map { it.key } }) { on[0].takeIf { open.value } }
     val top = rememberUpdatedState((at - 1).coerceAtLeast(0))
     LaunchedEffect(Unit) {
         androidx.compose.runtime.snapshotFlow { open.value to top.value }.collectLatest { (o, t) ->
@@ -356,7 +358,7 @@ private fun ChoiceList(choices: List<Choice>, home: FocusRequester, up: FocusReq
                     .then(if (i == at) Modifier.focusRequester(home) else Modifier)
                     // Up from the top goes to the tab in use, not to whichever tab is nearest.
                     .then(if (i == 0) Modifier.focusProperties { this.up = up } else Modifier)
-                ChoiceRow(c, marks, mods) { onFocus(c) }
+                ChoiceRow(c, marks, mods) { on[0] = c.key; onFocus(c) }
             }
         }
     }

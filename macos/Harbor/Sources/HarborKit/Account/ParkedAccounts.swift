@@ -22,7 +22,7 @@ public struct ParkedAccounts {
     /// What belongs to this installation or to the change itself, whoever is signed in.
     static let deviceKeys: Set<String> = [
         DeviceOwner.owner, DeviceOwner.change, DeviceOwner.away, DeviceOwner.arriving, DeviceOwner.gone, FirstRun.key, NewInstall.key, "harborKnown", UpdateChannel.key,
-        "update.dismissed", "update.pending", "harbor.together.clientId", SharedSession.refreshedAt, SharedSession.left, SharedSession.erasedHere,
+        "update.dismissed", "update.pending", "harbor.together.clientId", HarborAccount.tokenAt, SharedSession.refreshedAt, SharedSession.left, SharedSession.erasedHere,
         "usage.mobileLimitGb", "usage.atLimit",
     ]
     /// A key of an account is that account's by name, and forgotten when it signs out. "secrets" is the item of the app before this one.

@@ -75,7 +75,7 @@ struct ProfilePage: View {
                     if !p.kid { locks(p) }
                     if app.isMain { ending(p) }
                 }
-                .settingsList().navigationTitle(p.name).animation(Motion.quick, value: p.kid).animation(Motion.quick, value: app.hasAnyPin(p))
+                .settingsList().navigationTitle(p.name).animation(Motion.quick, value: p.kid).animation(Motion.quick, value: Face.showsColour(p)).animation(Motion.quick, value: app.hasAnyPin(p))
                 .sheet(item: $pin) { a in PinSheet(ask: a, profile: p).environment(app) }
             }
         }
@@ -94,7 +94,7 @@ struct ProfilePage: View {
                         await app.edit { renameProfile($0, syncId: id, name: typed, now: $1) } ? nil : tr("Couldn't save the change. Try again.")
                     }
                 } label: { Standing(tr("Display name"), p.name) }
-                ColourRow(picked: p.color) { colour($0, p) }.padding(.vertical, 4)
+                if Face.showsColour(p) { ColourRow(picked: p.color) { colour($0, p) }.padding(.vertical, 4) }
                 if p.syncId == app.active?.syncId {
                     ForEach(Tracker.pictured.filter { app.connected($0) && !app.flag($0.wears) }, id: \.self) { t in WorkRow(title: t.useAvatar) { await app.wear(t, true, p) } }
                 }
