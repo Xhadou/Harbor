@@ -7,6 +7,7 @@ import type { Env } from "./util";
 export function accountRemoval(env: Env, id: string): D1PreparedStatement[] {
   return [
     env.DB.prepare("DELETE FROM docs WHERE account = ?").bind(id),
+    env.DB.prepare("DELETE FROM changes WHERE account = ?").bind(id),
     env.DB.prepare("DELETE FROM sessions WHERE account = ?").bind(id),
     env.DB.prepare("DELETE FROM profiles WHERE account = ?").bind(id),
     env.DB.prepare("DELETE FROM activity WHERE account = ?").bind(id),

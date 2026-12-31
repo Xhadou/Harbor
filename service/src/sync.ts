@@ -73,16 +73,31 @@ function doc(row: Row) {
   return { key: row.key, rev: row.rev, at: row.at, value: JSON.parse(row.value) as unknown };
 }
 
+/**
+ * The account's documents. With `?since=` (the `changes` of an earlier answer) only that nothing
+ * was written meanwhile, where nothing was: the documents are then neither read nor sent.
+ */
 export async function state(request: Request, env: Env): Promise<Response> {
-  const rows = await readAsAccount<Row>(request, env, (account) =>
-    env.DB.prepare("SELECT key, rev, at, value FROM docs WHERE account = ?").bind(account),
+  const asked = new URL(request.url).searchParams.get("since") ?? "";
+  const since = /^\d{1,15}$/.test(asked) ? Number(asked) : -1;
+  // One statement, so that the mark is the one of exactly these documents. It answers with a row
+  // of its own where there are none.
+  const rows = await readAsAccount<{ changes: number | null } & Partial<Row>>(
+    request,
+    env,
+    (account) =>
+      env.DB.prepare(
+        `SELECT c.n AS changes, d.key, d.rev, d.at, d.value
+         FROM (SELECT ? AS account) a
+         LEFT JOIN changes c ON c.account = a.account
+         LEFT JOIN docs d ON d.account = a.account AND c.n IS NOT ?`,
+      ).bind(account, since),
   );
-  const docs = rows.map(doc);
-  return json({
-    rev: docs.reduce((m, d) => Math.max(m, d.rev), 0),
-    serverTime: new Date().toISOString(),
-    docs,
-  });
+  const changes = rows[0]?.changes ?? undefined;
+  const serverTime = new Date().toISOString();
+  if (changes === since) return json({ serverTime, changes, unchanged: true });
+  const docs = rows.filter((r) => r.key != null).map((r) => doc(r as Row));
+  return json({ rev: docs.reduce((m, d) => Math.max(m, d.rev), 0), serverTime, changes, docs });
 }
 
 type Write = { key: string; baseRev: number; value?: unknown; clear?: boolean };
@@ -96,17 +111,29 @@ function statement(env: Env, account: string, w: Write, at: string): D1PreparedS
       w.baseRev,
     );
   const value = JSON.stringify(w.value);
-  // A new or cleared document starts again from 1, but only for a device that knows it is
-  // absent (revision 0). A device still holding an older revision gets a conflict carrying
-  // the empty document, so a clear made elsewhere is not silently undone.
+  // A new or cleared document starts anew, but only for a device that knows it is absent
+  // (revision 0). A device still holding an older revision gets a conflict carrying the empty
+  // document, so a clear made elsewhere is not silently undone. It starts from the account's
+  // mark, which no document of it ever reached: a device that remembers a revision from before
+  // the clear can't meet the same number again with something else in it.
   if (w.baseRev === 0)
     return env.DB.prepare(
       // The account may have been deleted since the request was let in.
-      "INSERT INTO docs (account, key, rev, at, value) SELECT id, ?, 1, ?, ? FROM users WHERE id = ? ON CONFLICT DO NOTHING",
+      "INSERT INTO docs (account, key, rev, at, value) SELECT u.id, ?, c.n, ?, ? FROM users u JOIN changes c ON c.account = u.id WHERE u.id = ? ON CONFLICT DO NOTHING RETURNING rev",
     ).bind(w.key, at, value, account);
   return env.DB.prepare(
     "UPDATE docs SET rev = rev + 1, at = ?, value = ? WHERE account = ? AND key = ? AND rev = ?",
   ).bind(at, value, account, w.key, w.baseRev);
+}
+
+/**
+ * Raises the account's mark, which every write does first and in its transaction. Never a number
+ * it had before, also after the database was put back to an earlier day: it follows the clock.
+ */
+function raise(env: Env, account: string): D1PreparedStatement {
+  return env.DB.prepare(
+    "INSERT INTO changes (account, n) SELECT id, ? FROM users WHERE id = ? ON CONFLICT (account) DO UPDATE SET n = max(n + 1, excluded.n)",
+  ).bind(Date.now(), account);
 }
 
 /**
@@ -116,8 +143,17 @@ function statement(env: Env, account: string, w: Write, at: string): D1PreparedS
 async function apply(env: Env, account: string, writes: Write[]) {
   if (!writes.length) return [];
   const at = new Date().toISOString();
-  const done = await env.DB.batch(writes.map((w) => statement(env, account, w, at)));
-  const lost = writes.filter((_, i) => !done[i]!.meta.changes).map((w) => w.key);
+  const [, ...done] = await env.DB.batch<{ rev: number }>([
+    raise(env, account),
+    ...writes.map((w) => statement(env, account, w, at)),
+  ]);
+  // A new document says which revision it got; the others say that they changed something.
+  const taken = writes.map((w, i) => {
+    if (w.clear || w.baseRev !== 0)
+      return done[i]!.meta.changes ? (w.clear ? 0 : w.baseRev + 1) : null;
+    return done[i]!.results[0]?.rev ?? null;
+  });
+  const lost = writes.filter((_, i) => taken[i] === null).map((w) => w.key);
   const held = lost.length
     ? (
         await env.DB.prepare(
@@ -128,7 +164,7 @@ async function apply(env: Env, account: string, writes: Write[]) {
       ).results
     : [];
   return writes.map((w, i) => {
-    if (done[i]!.meta.changes) return { key: w.key, ok: true, rev: w.clear ? 0 : w.baseRev + 1 };
+    if (taken[i] !== null) return { key: w.key, ok: true, rev: taken[i] };
     const row = held.find((r) => r.key === w.key);
     // Clearing what isn't there is already done.
     if (w.clear && !row) return { key: w.key, ok: true, rev: 0 };

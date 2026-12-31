@@ -57,7 +57,13 @@ npx wrangler d1 execute harbor-service --remote --file migrations/0001_notificat
 
 `0001` adds the index that unfriending and answering a request need to find their notifications
 without reading the whole table. `0002` adds `handovers`, where a TV asks a phone for text or a
-sign-in (`/tv`, `src/handover.ts`).
+sign-in (`/tv`, `src/handover.ts`). `0003` adds `changes`, a mark per account that every write
+raises; **run it before the code that uses it goes online**, which writes to it with every document.
+
+`GET /sync/v1/state` answers with that mark as `changes`. Asked with `?since=<changes>` it answers
+`{ "changes": …, "unchanged": true }` and no `docs` where nothing was written meanwhile, and as
+always otherwise. A new document's revision starts from the mark, so a document that was cleared and
+comes back never has a revision it had before.
 
 A TV is signed in to Harbor the same way (ask `setup`). The apps answer with a session of its own from
 `POST /identity/api/session`, which needs an access token and that session's refresh secret and gives

@@ -33,6 +33,13 @@ CREATE TABLE IF NOT EXISTS docs (
   PRIMARY KEY (account, key)
 );
 
+-- A mark per account that every write of a document raises (src/sync.ts), so that a device can ask
+-- whether there is anything new. Follows the clock in milliseconds and never comes back to a number.
+CREATE TABLE IF NOT EXISTS changes (
+  account TEXT PRIMARY KEY,
+  n INTEGER NOT NULL
+);
+
 -- Failed sign-ins and sign-ups, counted per address and per name.
 CREATE TABLE IF NOT EXISTS attempts (
   key TEXT PRIMARY KEY,
