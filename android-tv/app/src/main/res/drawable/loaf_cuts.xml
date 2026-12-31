@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by docs/identity/v2/build-icons.mjs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp" android:height="100dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+<path android:pathData="M34 46Q41.767913325670705 38.005656839685486 40 27Q32.232086674329295 34.994343160314514 34 46Z" android:fillColor="#FF0B0B0D" />
+<path android:pathData="M47 46Q54.767913325670705 38.005656839685486 53 27Q45.232086674329295 34.994343160314514 47 46Z" android:fillColor="#FF0B0B0D" />
+<path android:pathData="M60 46Q67.7679133256707 38.005656839685486 66 27Q58.232086674329295 34.994343160314514 60 46Z" android:fillColor="#FF0B0B0D" />
+</vector>

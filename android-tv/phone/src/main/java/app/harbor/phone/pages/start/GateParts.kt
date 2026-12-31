@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -46,8 +45,6 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -98,9 +95,7 @@ internal fun GatePage(content: @Composable ColumnScope.() -> Unit) = BoxWithCons
 /** The icon as the iPhone has it, whatever shape this phone gives its own. */
 @Composable
 internal fun HarborMark(size: Dp, modifier: Modifier = Modifier) =
-    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.224f)).background(Brush.linearGradient(listOf(Color(0xFF1D2531), Color(0xFF0E131B)))), Alignment.Center) {
-        Image(painterResource(R.mipmap.ic_launcher_foreground), null, Modifier.requiredSize(size * 1.5f))
-    }
+    Image(painterResource(R.drawable.loaf_mark), null, modifier.size(size).clip(RoundedCornerShape(size * 0.224f)))
 
 @Composable
 internal fun GateHead(title: String, text: String? = null, symbol: String? = null) {
@@ -202,7 +197,7 @@ internal fun takeSecretBack(context: Context) {
 
 /** Whether what is on the clipboard is a key of ours that has been there long enough. One from a later time is, too: the clock was set back. */
 internal fun secretIsOver(label: CharSequence?, copied: Long, now: Long): Boolean = label?.toString() == SECRET && now - copied !in 0 until SECRET_MS
-internal const val SECRET = "Harbor key"
+internal const val SECRET = "Loaf key"
 internal const val SECRET_MS = 120_000L
 
 /** Neither the list of open apps nor a screenshot shows what is on the page. */
