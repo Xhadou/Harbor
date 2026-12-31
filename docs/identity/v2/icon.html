@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loaf · The app icon</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 28px;
+      max-width: 1360px;
+      background: #232326;
+      color: #f5f5f7;
+      font:
+        16px/1.5 -apple-system,
+        sans-serif;
+    }
+    .all {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 40px 28px;
+    }
+    .big {
+      display: grid;
+      place-items: center;
+      background: #111113;
+      border-radius: 16px;
+      padding: 34px;
+    }
+    .icon {
+      display: block;
+      flex: none;
+      overflow: hidden;
+      border-radius: 22.5%;
+      box-shadow: inset 0 0 0 1px #ffffff14;
+    }
+    .icon svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    h2 {
+      font-size: 19px;
+      font-weight: 640;
+      margin: 16px 0 2px;
+    }
+    p {
+      margin: 0 0 16px;
+      color: #b4b4ba;
+      min-height: 4.5em;
+    }
+    .dock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      margin-top: 10px;
+      background: linear-gradient(120deg, #26354f, #4a3a5c);
+    }
+    .dock.day {
+      background: linear-gradient(120deg, #cfe0ee, #f0d9c6);
+    }
+    .ghost {
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
+      background: #ffffff2b;
+    }
+    .day .ghost {
+      background: #ffffff8c;
+    }
+    .sizes {
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      gap: 22px;
+      margin-top: 18px;
+    }
+  </style>
+  <body>
+    <div class="all"></div>
+    <script src="marks.js"></script>
+    <script src="lit.js"></script>
+    <script>
+      const { DOME, score, shut, nose, fill } = LoafMarks;
+      const S = LoafLit.tone(LoafLit.SILVER);
+      let id = 0;
+      // Crown with the mascot's two-tone coat. small: 0 full, 1 for 32 px and below, 2 for 16 px.
+      const head = (c, small, eyes) => {
+        const n = id++;
+        const cuts = small ? [-15, 0, 15] : [-13, 0, 13];
+        return `<clipPath id="d${n}"><path d="${DOME}"/></clipPath>${fill(DOME, c.body)}<g clip-path="url(#d${n})">${fill("M0 0H100V51Q84 38 50 37.500Q16 38 0 51Z", c.bake)}</g>${
+          small === 2
+            ? ""
+            : cuts
+                .map((x) =>
+                  fill(
+                    score(47 + x, small ? 50 : 46, 53 + x, small ? 25 : 27, small ? 7 : 5),
+                    c.crumb,
+                  ),
+                )
+                .join("")
+        }${eyes(c, small)}`;
+      };
+      const asleep = (c, small) =>
+        small === 2
+          ? shut(29, 56, 10, 9, c.ink) + shut(71, 56, 10, 9, c.ink)
+          : shut(27.5, 62, small ? 8 : 7, small ? 7 : 4.6, c.ink) +
+            shut(72.5, 62, small ? 8 : 7, small ? 7 : 4.6, c.ink) +
+            (small ? "" : nose(50, 65.5, 1, c.ink));
+      const awake = (c, small) => {
+        const [rx, ry] = small ? [9, 10] : [7, 8.5];
+        return [28, 72]
+          .map(
+            (x) =>
+              `<ellipse cx="${x}" cy="60" rx="${rx}" ry="${ry}" fill="${c.ink}"/>${small === 2 ? "" : `<circle cx="${x + 2.4}" cy="56.500" r="${small ? 3 : 2.3}" fill="${c.crumb}"/>`}`,
+          )
+          .join("");
+      };
+      const put = (inner, k, y = 50) =>
+        `<g transform="translate(50 ${y}) scale(${k}) translate(-50 -49)">${inner}</g>`;
+      const plain = (c, top, low) => (small) => {
+        const n = id++;
+        return `<linearGradient id="b${n}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${low}"/></linearGradient><rect width="100" height="100" fill="url(#b${n})"/>${put(head(c, small, asleep), small ? 0.8 : 0.7)}`;
+      };
+      // The end of the loader: the cat on the upper half, the light of the film below.
+      const L = {
+        body: "#C4C4C9",
+        bake: "#8E8E94",
+        crumb: "#FFFFFF",
+        ink: "#0B0B0D",
+      };
+      const peek = (stops, toes) => (small) => {
+        const n = id++;
+        const edge = 69;
+        const paw = (x) =>
+          `<rect x="${x - 8.5}" y="${edge - 6.5}" width="17" height="14.500" rx="7.200" fill="${L.body}"/>${small ? "" : `<path d="M${x - 2.8} ${edge + 7}v-4M${x + 2.8} ${edge + 7}v-4" stroke="${toes}" stroke-width="1.500" stroke-linecap="round"/>`}`;
+        return `<linearGradient id="f${n}" x2="1" y2=".2">${stops.map((c, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${c}"/>`).join("")}</linearGradient><linearGradient id="g${n}" x2="0" y2="1"><stop stop-color="#0b0b0d"/><stop offset="1" stop-color="#242429"/></linearGradient><clipPath id="u${n}"><rect width="100" height="${edge}"/></clipPath><rect width="100" height="${edge}" fill="url(#g${n})"/><rect y="${edge}" width="100" height="${100 - edge}" fill="url(#f${n})"/><g clip-path="url(#u${n})">${put(head(L, small, awake) + (small ? "" : nose(50, 69, 1, L.ink)), 0.8, 43)}</g>${small === 2 ? "" : paw(27) + paw(73)}`;
+      };
+      const W = { body: "#F5F5F7", bake: "#C9C9CE", crumb: "#0B0B0D", ink: "#0B0B0D" };
+      const ICONS = [
+        [
+          "Silver",
+          "The cat you see before a film gives it colour, in the dark of the app.",
+          plain(S, "#1d1d21", "#0b0b0d"),
+        ],
+        [
+          "White",
+          "The same, as bright as your app's buttons and text. The strongest at a distance.",
+          plain(W, "#1d1d21", "#0b0b0d"),
+        ],
+        [
+          "Peek",
+          "The ending you approved: the cat looks over the edge as the screen lights up.",
+          peek(["#ffffff", "#f0f0f3"], "#6E6E74"),
+        ],
+        [
+          "Peek, in colour",
+          "The same, with the light of a film instead of white.",
+          peek(["oklch(0.58 0.16 25)", "oklch(0.72 0.15 50)", "oklch(0.84 0.12 82)"], "#6E6E74"),
+        ],
+      ];
+      const icon = (draw, size) =>
+        `<span class="icon" style="width:${size}px;height:${size}px"><svg viewBox="0 0 100 100" aria-hidden="true">${draw(size <= 16 ? 2 : size <= 32 ? 1 : 0)}</svg></span>`;
+      const g = '<span class="ghost"></span>';
+      document.querySelector(".all").innerHTML = ICONS.map(
+        ([name, text, draw]) =>
+          `<section><div class="big">${icon(draw, 200)}</div><h2>${name}</h2><p>${text}</p><div class="dock">${g}${icon(draw, 48)}${g}${g}</div><div class="dock day">${g}${icon(draw, 48)}${g}${g}</div><div class="sizes">${[64, 32, 16].map((s) => icon(draw, s)).join("")}</div></section>`,
+      ).join("");
+    </script>
+  </body>
+</html>
