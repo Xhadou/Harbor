@@ -102,7 +102,9 @@ public struct URLSessionHTTP: HTTPClient {
         }
     }
 
-    public func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+    public func send(_ request: HTTPRequest) async throws -> HTTPResponse { try await NearDoor.shared.ask(request, exchange) }
+
+    private func exchange(_ request: HTTPRequest) async throws -> HTTPResponse {
         guard let url = URL(string: request.url) else { throw Unreachable() }
         var r = URLRequest(url: url)
         r.httpMethod = request.method
