@@ -119,6 +119,6 @@ internal suspend fun quietly(write: suspend () -> Boolean): Boolean = try {
 } catch (e: kotlinx.coroutines.CancellationException) {
     throw e
 } catch (e: Throwable) {
-    android.util.Log.w("HarborTV", "not saved: ${(e as? HarborException)?.let { "${it.status} ${it.code}" } ?: e.javaClass.simpleName}")
+    android.util.Log.w("HarborTV", "not saved: ${e.forLog()}")
     false
 }

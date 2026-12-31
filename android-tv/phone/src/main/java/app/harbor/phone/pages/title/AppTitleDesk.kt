@@ -256,6 +256,13 @@ class AppTitleDesk(
             return mine { quietly { Tmdb.extras(key, m, b.options.region.ifEmpty { "US" }, if (b.viewer.isKid) today() else null) } ?: named }
         }
 
+        override suspend fun ahead(m: Meta): TitleExtras? {
+            val b = books
+            val key = b.tmdbKey?.ifEmpty { null } ?: return null
+            if (!m.id.startsWith("tmdb:") && !(m.tmdb != null && imdb(m) != null)) return null
+            return mine { quietly { Tmdb.extras(key, m, b.options.region.ifEmpty { "US" }, if (b.viewer.isKid) today() else null) } }
+        }
+
         override suspend fun ratings(m: Meta): TitleRatings? {
             val tt = imdb(m) ?: return null
             scope.launch { if (flag("showSimklDetail")) simklRating(tt, app.harborService, web.fetch)?.let { simkl[tt] = it } }

@@ -63,7 +63,7 @@ object PlayNext {
                 }
                 for (p in ours.values) resolver.delete(TvContractCompat.buildWatchNextProgramUri(p.id), null, null)
                 android.util.Log.i("HarborTV", "play next: ${minOf(items.size, MAX)} programs")
-            }.onFailure { android.util.Log.w("HarborTV", "play next failed: $it") }
+            }.onFailure { android.util.Log.w("HarborTV", "play next failed: ${it.forLog()}") }
         }
     }
 
@@ -79,7 +79,7 @@ object PlayNext {
             .setTitle(item.name)
             .apply {
                 episode?.let { (s, e) -> setSeasonNumber(s); setEpisodeNumber(e) }
-                (wide ?: item.poster)?.let { setPosterArtUri(Uri.parse(it)) }
+                (wide ?: openPicture(item.poster))?.let { setPosterArtUri(Uri.parse(it)) }
                 setPosterArtAspectRatio(if (wide != null) TvContractCompat.PreviewPrograms.ASPECT_RATIO_16_9 else TvContractCompat.PreviewPrograms.ASPECT_RATIO_2_3)
                 item.state?.takeUnless { item.upNext }?.let { st ->
                     if (st.duration > 0) setDurationMillis(st.duration.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())

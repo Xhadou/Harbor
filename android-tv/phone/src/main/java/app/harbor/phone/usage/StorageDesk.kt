@@ -15,6 +15,7 @@ import app.harbor.phone.base.PhoneStore
 import app.harbor.phone.downloads.PhoneDownloads
 import app.harbor.phone.pages.title.quietly
 import app.harbor.tv.Meta
+import app.harbor.tv.Net
 import coil.imageLoader
 import java.io.File
 import java.nio.file.Files
@@ -87,6 +88,8 @@ class StorageDesk(private val parts: PhoneParts) {
     suspend fun clear(which: Set<StoragePart>): Boolean {
         val ok = withContext(Dispatchers.IO) {
             if (StoragePart.pictures in which) context.imageLoader.diskCache?.clear()
+            // Kept web answers are temporary files; their cache forgets them itself.
+            if (StoragePart.temporary in which) runCatching { Net.client.cache?.evictAll() }
             which.map(folders::clear).all { it }
         }
         if (StoragePart.pictures in which) context.imageLoader.memoryCache?.clear()

@@ -163,6 +163,7 @@ internal suspend fun retrySave(waitsMs: LongArray, stillWanted: () -> Boolean, a
 @OptIn(DelicateCoroutinesApi::class)
 class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private val prefs = host.storage.preferences(app)
+    init { app.cacheDir?.let { Net.keep(java.io.File(it, "web")) } }
     /** Places that haven't reached Stremio or the vault yet, on this device till they have. */
     private val waiting = WaitingPlaces(prefs)
     private val changesToShare = ChangesToShare(prefs)
@@ -780,7 +781,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            android.util.Log.w("HarborTV", "roster failed: $e")
+            android.util.Log.w("HarborTV", "roster failed: ${e.forLog()}")
             false
         } finally {
             rosterLoading = false
@@ -1324,7 +1325,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             kotlinx.coroutines.delay(5_000)
             runCatching { Updates.latest(releases, version) }
                 .onSuccess { r -> if (r != null && prefs.getString("updateLater", null) != r.version) update = r }
-                .onFailure { android.util.Log.w("HarborTV", "update check failed: $it") }
+                .onFailure { android.util.Log.w("HarborTV", "update check failed: ${it.forLog()}") }
         }
     }
 
@@ -1412,7 +1413,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             }
             updateStatus = UpdateStatus.Installing
             runCatching { withContext(Dispatchers.IO) { Updates.install(app, releases, apk) } }.onFailure {
-                android.util.Log.w("HarborTV", "install didn't start: $it")
+                android.util.Log.w("HarborTV", "install didn't start: ${it.forLog()}")
                 updateStatus = afterInstall(host, android.content.pm.PackageInstaller.STATUS_FAILURE, Updates.canInstall(app), "Android couldn't start the install. Try again.")
             }
         }
@@ -1744,7 +1745,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                     }
                 }
                 if (!keepCloud) Stremio.setInLibrary(key, writeId, m.type, m.name, m.poster, on)
-            } }.onFailure { android.util.Log.w("HarborTV", "library change failed: $it") }
+            } }.onFailure { android.util.Log.w("HarborTV", "library change failed: ${it.forLog()}") }
             // As the account holds it now: a change that didn't get there shows as not made.
             if (active?.syncId == profile?.syncId && activeKey == key && readLibrary()) refreshSaved()
         }
@@ -2286,6 +2287,9 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     private fun loadDetail(d: Screen.Detail) = viewModelScope.launch {
         val key = withContext(Dispatchers.Default) { tmdbKey() }
+        // With TMDB's number known from the card, the cast is asked for beside the details.
+        val card = numbered(d)
+        val early = if (key != null && card != null) viewModelScope.async { titleExtras(key, card) } else null
         // Opened as the app starts, a title only an addon knows waits for the addons to be read.
         if (!d.id.startsWith("tt") && addonsOf == null) kotlinx.coroutines.withTimeoutOrNull(ADDONS_WAIT_MS) {
             androidx.compose.runtime.snapshotFlow { addonsOf != null || addonsLate }.first { it }
@@ -2300,16 +2304,31 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                 if (isAnime(it.id, it.genres)) learnAnime(it)
                 loadScores(it, kid)
                 if (key == null) return@onSuccess
-                val safeOn = if (kid) today() else null
-                val more = runCatching { Tmdb.extras(key, it, macString("region")?.takeIf { r -> r.length == 2 } ?: "US", safeOn) }
-                    .onFailure { e -> android.util.Log.w("HarborTV", "tmdb extras failed: ${e.javaClass.simpleName}") }
-                    .getOrNull()
+                // Asked for as another title than the details say this is: asked again.
+                val number = card?.tmdb ?: card?.id?.substringAfterLast(':')?.toLongOrNull()
+                val same = it.type == d.type && (it.tmdb == null || it.tmdb == number)
+                val more = early?.await()?.takeIf { same } ?: titleExtras(key, it)
                 if (more != null && meta?.id == it.id) { extras = more; pages[d.id] = Page(it, more) }
             }
             .onFailure {
                 android.util.Log.w("HarborTV", "meta ${d.type}/${d.id} failed: ${it.javaClass.simpleName}")
                 if ((stack.lastOrNull() as? Screen.Detail)?.id == d.id && meta == null) titleTrouble = TitleTrouble(d.id, unknown = it is NoDetails)
             }
+    }
+
+    /** The title as far as TMDB can be asked for it before its details: null where its number isn't known yet. */
+    private fun numbered(d: Screen.Detail): Meta? {
+        if (d.id.startsWith("tmdb:")) return Meta(id = d.id, type = d.type)
+        if (!d.id.startsWith("tt")) return null
+        val number = (rows.asSequence().flatMap { it.items } + kidHero).firstOrNull { it.id == d.id && it.tmdb != null }?.tmdb ?: return null
+        return Meta(id = d.id, type = d.type, tmdb = number)
+    }
+
+    private suspend fun titleExtras(key: String, m: Meta): TitleExtras? {
+        val safeOn = if (kid) today() else null
+        return runCatching { Tmdb.extras(key, m, macString("region")?.takeIf { r -> r.length == 2 } ?: "US", safeOn) }
+            .onFailure { e -> android.util.Log.w("HarborTV", "tmdb extras failed: ${e.javaClass.simpleName}") }
+            .getOrNull()
     }
 
     private val sourceMemory = SourceMemory(prefs)
@@ -2873,11 +2892,11 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val resume = kotlinx.serialization.json.buildJsonObject { put("ms", w.offsetMs); put("t", w.t) }
         var settled = true
         val ok = runCatching { vault.recordWatching(w.profile, cw, resumeKey, resume, finishedMovie, again) }
-            .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
+            .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault write failed: ${it.forLog()}") }.getOrDefault(false)
         android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
         if (settled && w.marks && !alreadyWatched(w.profile, w.id, season, episode)) {
             val sent = runCatching { vault.recordWatched(w.profile, w.id, season, episode, w.t, again) }
-                .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
+                .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault watched write failed: ${it.forLog()}") }.getOrDefault(false)
             android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
         }
         if (ok && settled) waiting.settle(w)
@@ -3364,7 +3383,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             holdingContinue(profile?.syncId) {
                 if (profile != null) forgetAtTrackers(profile, item, rules)
                 runCatching { kept = dropFromContinue(item, profile, key, apart, owner) }
-                    .onFailure { android.util.Log.w("HarborTV", "continue watching removal failed: $it") }
+                    .onFailure { android.util.Log.w("HarborTV", "continue watching removal failed: ${it.forLog()}") }
             }
             kept
         }
@@ -3460,7 +3479,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                     episodesTurn++
                     if (meta?.let { it.id == id || it.imdb_id == id } == true) refreshWatched()
                 },
-                onFailure = { android.util.Log.w("HarborTV", "watched mark failed: $it") },
+                onFailure = { android.util.Log.w("HarborTV", "watched mark failed: ${it.forLog()}") },
             ) }
             took
         }

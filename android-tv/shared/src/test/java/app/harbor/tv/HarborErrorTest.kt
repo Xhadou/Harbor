@@ -104,4 +104,16 @@ class HarborErrorTest {
         assertNull(networkFailure().code.takeIf { it != "network" })
         assertEquals("Couldn't reach Harbor. Check your connection and try again.", networkFailure().message)
     }
+
+    @Test fun theLogHearsOfTheKindAndNeverTheWords() {
+        assertEquals("HTTP 403", HttpError(403).forLog())
+        assertEquals("401 bad_credentials", HarborException(401, "bad_credentials", "https://a.example/key").forLog())
+        assertEquals("IllegalStateException", IllegalStateException("https://a.example/secret-key/stream.json").forLog())
+    }
+
+    @Test fun onlyAPictureWithoutAKeyIsToldToOtherApps() {
+        val open = "https://images.metahub.space/poster/small/tt1/img"
+        assertEquals(open, openPicture("https://api.ratingposterdb.com/key/imdb/poster-default/tt1.jpg", null, open))
+        assertNull(openPicture("$open?key=k", "http://images.metahub.space/poster/small/tt1/img", "https://me:pw@image.tmdb.org/a.jpg", "not an address"))
+    }
 }

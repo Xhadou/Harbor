@@ -73,6 +73,8 @@ fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = fal
     val alpha = remember { Animatable(0f) }
     val volume = remember { Animatable(0f) }
     var picked by remember { mutableStateOf<Trailers.Picked?>(null) }
+    // Stays true once a trailer was found, so asking again never takes the picture away mid-fade.
+    var found by remember { mutableStateOf(false) }
     var shown by remember { mutableStateOf(false) }
     var ended by remember { mutableStateOf(false) }
     var aspect by remember { mutableStateOf(0f) }
@@ -87,7 +89,14 @@ fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = fal
         // Measured before the picture starts, so it never changes size in front of anyone.
         bar = answer?.let { Trailers.bar(it.id) }
         picked = answer
+        if (answer != null) found = true
     }
+    LaunchedEffect(shown) {
+        report.value(shown)
+        alpha.animateTo(if (shown) 1f else 0f, tween(fx.crossfadeMs * 2))
+    }
+    // No player until there is something to play: many titles have no trailer.
+    if (!found) return
     val player = remember {
         val load = DefaultLoadControl.Builder()
             .setBufferDurationsMs(4_000, 12_000, 1_000, 2_000)
@@ -114,10 +123,6 @@ fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = fal
         if (shown && !paused && sound) volume.animateTo(1f, tween(Trailers.SOUND_IN_MS))
     }
     LaunchedEffect(Unit) { snapshotFlow { volume.value }.collect { player.volume = it } }
-    LaunchedEffect(shown) {
-        report.value(shown)
-        alpha.animateTo(if (shown) 1f else 0f, tween(fx.crossfadeMs * 2))
-    }
     DisposableEffect(Unit) {
         val listener = object : Player.Listener {
             override fun onRenderedFirstFrame() { shown = true }

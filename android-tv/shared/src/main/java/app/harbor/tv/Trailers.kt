@@ -241,7 +241,7 @@ object Trailers {
                 val sounds = info.audioStreams.filter { it.isUrl }
                 val audio = (sounds.filter { it.format == MediaFormat.M4A }.ifEmpty { sounds }).maxByOrNull { it.averageBitrate }?.content
                 Served(info.videoOnlyStreams.filter { it.isUrl }, audio, info.previewFrames)
-            }.onFailure { android.util.Log.w("HarborTV", "trailer $ytId: ${it.message}") }.getOrNull()
+            }.onFailure { android.util.Log.w("HarborTV", "trailer $ytId: ${it.forLog()}") }.getOrNull()
         }
         found[ytId] = answer
         answer

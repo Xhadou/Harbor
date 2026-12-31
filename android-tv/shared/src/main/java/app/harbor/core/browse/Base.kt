@@ -49,6 +49,8 @@ object NetFetch : Fetch by fetching({ Net.client })
 interface KeyStore {
     fun string(key: String): String?
     fun set(key: String, value: String?)
+    /** The same for a long text: a store that writes on a thread of its own may put it together there. */
+    fun setLater(key: String, value: () -> String) = set(key, value())
 }
 
 class MemoryStore(initial: Map<String, String> = emptyMap()) : KeyStore {

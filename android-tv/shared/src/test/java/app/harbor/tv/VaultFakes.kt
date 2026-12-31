@@ -18,7 +18,7 @@ internal class FakePrefs : SharedPreferences {
     override fun getString(key: String, defValue: String?): String? { reads.merge(key, 1, Int::plus); return map[key] as? String ?: defValue }
     override fun getStringSet(key: String, defValues: MutableSet<String>?) = defValues
     override fun getInt(key: String, defValue: Int) = defValue
-    override fun getLong(key: String, defValue: Long) = defValue
+    override fun getLong(key: String, defValue: Long) = map[key] as? Long ?: defValue
     override fun getFloat(key: String, defValue: Float) = map[key] as? Float ?: defValue
     override fun getBoolean(key: String, defValue: Boolean) = map[key] as? Boolean ?: defValue
     override fun contains(key: String) = key in map
@@ -29,7 +29,7 @@ internal class FakePrefs : SharedPreferences {
         override fun putString(key: String, value: String?) = apply { puts[key] = value }
         override fun putStringSet(key: String, values: MutableSet<String>?) = this
         override fun putInt(key: String, value: Int) = this
-        override fun putLong(key: String, value: Long) = this
+        override fun putLong(key: String, value: Long) = apply { puts[key] = value }
         override fun putFloat(key: String, value: Float) = apply { puts[key] = value }
         override fun putBoolean(key: String, value: Boolean) = apply { puts[key] = value }
         override fun remove(key: String) = apply { puts[key] = null }

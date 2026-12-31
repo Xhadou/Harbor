@@ -356,6 +356,23 @@ internal class Spot(model: AppModel, val place: Place, keys: List<String>, priva
     fun indexIn(row: String, ids: List<String>): Int = target?.takeIf { it.startsWith("$row/") }?.let { ids.indexOf(it.removePrefix("$row/")) }?.coerceAtLeast(0) ?: 0
 }
 
+/**
+ * The page's [Spot], the same one until its cards change. A new one at every composition made
+ * every row and card on screen compose again for any change to the page.
+ */
+@Composable
+private fun rememberSpot(model: AppModel, place: Place, keys: List<String>): Spot {
+    val requesters = LocalSpotRequesters.current
+    return remember(place, keys, requesters) { Spot(model, place, keys, requesters) }
+}
+
+/** Continue Watching of a kind, the same list while its titles are: a filtered one is new every time asked. */
+@Composable
+private fun rememberGoing(model: AppModel, kind: ContinueKind): List<LibItem> {
+    val now = model.continueWatching(kind)
+    return remember(now) { now }
+}
+
 /** The focus requesters of the page's cards, by key, so the page can return to any of them. */
 internal val LocalSpotRequesters = androidx.compose.runtime.staticCompositionLocalOf { HashMap<String, FocusRequester>() }
 
@@ -481,8 +498,8 @@ private fun HomePage(model: AppModel, first: FocusRequester) {
     // A kid profile's page is the Mac's Kids page: its own hero and shelves, nothing of the grown-ups'.
     val kid = model.kid
     val slides = remember(model.rows, model.kidHero) { if (kid) heroSlides(model.kidHero) else homeSlides(model.rows) }
-    val going = model.continueWatching(ContinueKind.Titles)
-    val spot = Spot(model, Place.Home, if (kid) keysOf(slides.isNotEmpty(), going, model.rows) else keysOf(slides.isNotEmpty(), going, model.rows, model.newEpisodes, model.comingSoon), LocalSpotRequesters.current)
+    val going = rememberGoing(model, ContinueKind.Titles)
+    val spot = rememberSpot(model, Place.Home, if (kid) keysOf(slides.isNotEmpty(), going, model.rows) else keysOf(slides.isNotEmpty(), going, model.rows, model.newEpisodes, model.comingSoon))
     FeaturePage(model, Place.Home, slides, spot, first, rankRows = model.rows) { onSpot ->
         if (!kid && model.update != null) item(key = "update") { UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(horizontal = PageEdge)) }
         if (going.isNotEmpty()) item(key = "continue") { Box(Modifier.fadeAbove()) { ContinueSection(model, going, spot, first, PageEdge, onSpot) } }
@@ -594,7 +611,7 @@ private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: Foc
     val width = cardWidth()
     val note = model.placeNote[place].takeIf { rows.isEmpty() }
     // What was left part-way of anime, where the profile keeps it off Home. It doesn't wait for the page's own rows.
-    val going = if (place == Place.Anime) model.continueWatching(ContinueKind.Anime) else emptyList()
+    val going = if (place == Place.Anime) rememberGoing(model, ContinueKind.Anime) else emptyList()
     if (rows.isEmpty() && going.isEmpty()) {
         StageOf(null)
         if (note != null) PlaceNote(model, place, note, first)
@@ -610,10 +627,10 @@ private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: Foc
     val slides = remember(rows) { if (place == Place.Anime) emptyList() else heroSlides(rows.first().items) }
     val keys = listOfNotNull(HERO.takeIf { slides.isNotEmpty() }) + genres.map { "$FILTER/$it" } +
         going.map { "$CONTINUE/${it._id}" } + rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } } + (if (place == Place.Discover) collectionRowKeys else emptyList())
-    val spot = Spot(model, place, keys, LocalSpotRequesters.current)
+    val spot = rememberSpot(model, place, keys)
     val filters: (@Composable () -> Unit)? = if (genres.isEmpty()) null else ({ FilterRow(model, place, genres, null, spot, first) })
     val again = remember { FocusRequester() }
-    FeaturePage(model, place, slides, spot, first, top = filters, rankRows = rows.take(1)) { onSpot ->
+    FeaturePage(model, place, slides, spot, first, top = filters, rankRows = remember(rows) { rows.take(1) }) { onSpot ->
         if (going.isNotEmpty()) item(key = "continue") { Box(Modifier.fadeAbove()) { ContinueSection(model, going, spot, first, PageEdge, onSpot) } }
         if (rows.isEmpty()) item(key = "rest") {
             if (note != null) Box(Modifier.padding(top = 24.dp)) { PlaceNote(model, place, note, again) } else ShimmerRow(width, Modifier.padding(top = 12.dp))
@@ -637,7 +654,7 @@ private fun GenreGrid(model: AppModel, place: Place, genres: List<String>, genre
     val width = ((room - CardGap.value * (perLine - 1)) / perLine).dp
     val lines = remember(picked, perLine) { picked.orEmpty().chunked(perLine) }
     val keys = genres.map { "$FILTER/$it" } + picked.orEmpty().map { "$genre/${it.id}" }
-    val spot = Spot(model, place, keys, LocalSpotRequesters.current)
+    val spot = rememberSpot(model, place, keys)
     var focusedMeta by remember { mutableStateOf<Meta?>(null) }
     // Before a title has focus, the genre's first title stands behind, drifting in.
     val behind = focusedMeta ?: picked?.firstOrNull()
@@ -719,7 +736,7 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
     val width = cardWidth()
     var focusedPicture by remember { mutableStateOf<String?>(null) }
     StageOf(focusedPicture, dim = 0.62f)
-    val spot = Spot(model, Place.Library, keysOf(false, model.continueWatching, listOf(Row(SAVED, model.saved))), LocalSpotRequesters.current)
+    val spot = rememberSpot(model, Place.Library, keysOf(false, model.continueWatching, listOf(Row(SAVED, model.saved))))
     val saved = model.scrollOf[Place.Library]
     val list = androidx.compose.foundation.lazy.rememberLazyListState(saved?.first ?: 0, saved?.second ?: 0)
     DisposableEffect(list) { onDispose { model.scrollOf[Place.Library] = list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset } }

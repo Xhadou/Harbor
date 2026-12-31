@@ -64,6 +64,38 @@ object Net {
         .counted(UsageBook.Kind.other)
         .build()
 
+    /** Keeps in `folder` the answers anybody could have asked for ([anybodys]), for as long as their server says. */
+    @Synchronized fun keep(folder: java.io.File) {
+        if (client.cache == null) client = keeping(client, folder)
+    }
+
+    /** `base` with a disk cache that takes what `open` lets it: every other answer is marked not to be stored. */
+    internal fun keeping(base: OkHttpClient, folder: java.io.File, open: (Request) -> Boolean = ::anybodys): OkHttpClient =
+        base.newBuilder().cache(okhttp3.Cache(folder, KEPT_BYTES)).addNetworkInterceptor { chain ->
+            val answer = chain.proceed(chain.request())
+            if (open(chain.request())) answer else answer.newBuilder().header("Cache-Control", "no-store").build()
+        }.build()
+
+    /**
+     * Whether an answer may be written to disk, the address with it. Only Cinemeta and Harbor's titles, which
+     * ask for no sign-in or key: never an account, a debrid service, a tracker or an addon, whose addresses can
+     * hold keys (TMDB's do). What was searched for isn't written down either, nor a list
+     * of the titles somebody follows.
+     */
+    internal fun anybodys(request: Request): Boolean {
+        val url = request.url
+        if (!url.isHttps || url.query != null || url.username.isNotEmpty() || url.password.isNotEmpty()) return false
+        if (request.header("Authorization") != null || request.header("Cookie") != null) return false
+        if (url.pathSegments.any { it.startsWith("search=") || "Ids=" in it }) return false
+        return when (url.host) {
+            "v3-cinemeta.strem.io", "cinemeta-catalogs.strem.io" -> true
+            HARBOR_TITLES.removePrefix("https://"), HARBOR_SERVICE.removePrefix("https://") -> url.pathSegments.first() == "titles"
+            else -> false
+        }
+    }
+
+    private const val KEPT_BYTES = 20L shl 20
+
     /** `most`: the most bytes taken of an answer, for an address anybody may have typed. A longer one counts as none. */
     suspend fun get(url: String, most: Long? = null): String = withContext(Dispatchers.IO) {
         client.newCall(Request.Builder().url(url).build()).execute().use {
@@ -983,7 +1015,7 @@ object Stremio {
             async {
                 runCatching {
                     subtitlesIn(Parser.parseToJsonElement(Net.get(addonUrl(addon.base, "subtitles/$type/$id.json"), ADDON_MOST)).jsonObject["subtitles"], addon.name)
-                }.onFailure { android.util.Log.w("HarborTV", "subtitles from ${addon.name}: $it") }.getOrDefault(emptyList())
+                }.onFailure { android.util.Log.w("HarborTV", "subtitles from ${addon.name}: ${it.forLog()}") }.getOrDefault(emptyList())
             }
         }.awaitAll().flatten().distinctBy { it.url }
     }

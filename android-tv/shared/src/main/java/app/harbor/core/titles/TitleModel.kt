@@ -12,6 +12,7 @@ import app.harbor.tv.Video
 import app.harbor.tv.openingEpisode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 /** What a title page asks of the app. */
@@ -22,6 +23,8 @@ interface TitleSource {
     /** The episodes ticked, as "season:episode", and whether a film was watched. */
     suspend fun watched(m: Meta, place: LibItem?): Pair<Set<String>, Boolean>
     suspend fun extras(m: Meta): TitleExtras? = null
+    /** The same from the card alone, before the details; null where the card doesn't say enough. */
+    suspend fun ahead(m: Meta): TitleExtras? = null
     suspend fun ratings(m: Meta): TitleRatings? = null
     suspend fun series(m: Meta): TmdbCollection? = null
 }
@@ -84,12 +87,16 @@ class TitleModel(
         }
         set { copy(refused = !may) }
         if (!may) return
+        val early = scope.async { attempt { source.ahead(asked) } }
         val m = attempt { source.meta(asked) }
         if (m == null) set { copy(failed = true) } else set { copy(meta = merged(m)) }
         refresh()
         set { copy(arrived = !isMovie && m != null, loaded = m != null) }
         val shown = now.meta
-        val extras = attempt { source.extras(shown) }
+        // Asked for as another title than the details say this is: asked again.
+        val number = asked.tmdb ?: asked.id.takeIf { it.startsWith("tmdb:") }?.substringAfterLast(':')?.toLongOrNull()
+        val same = shown.type == asked.type && (shown.tmdb == null || shown.tmdb == number)
+        val extras = early.await()?.takeIf { same } ?: attempt { source.extras(shown) }
         val related = extras?.related?.let { gate.allowed(it) }
         set { copy(extras = extras?.let { TitleExtras(if (gate.viewer.isKid) emptyList() else it.cast, related.orEmpty(), it.clips, it.rating) }) }
         if (!gate.viewer.isKid) scope.launch { attempt { source.ratings(shown) }?.let { r -> set { copy(ratings = r) } } }

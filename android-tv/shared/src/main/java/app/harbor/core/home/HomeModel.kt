@@ -337,7 +337,8 @@ class HomeModel(
         val rows = arranged(i)
         val content = HomeContent(hero(i, rows), rows)
         shown.value = State(content, loading = false, settled = true, failed = failed, choices = choices)
-        if (keep && !content.isEmpty) store.set(HomeContent.key(i.profile), content.copy(rows = rows.map { it.copy(items = it.items.take(FIRST)) }).text())
+        // A whole Home is long to write out, and this is the thread that draws.
+        if (keep && !content.isEmpty) store.setLater(HomeContent.key(i.profile)) { content.copy(rows = rows.map { it.copy(items = it.items.take(FIRST)) }).text() }
     }
 
     private fun fits(i: HomeInputs): (Meta) -> Boolean {

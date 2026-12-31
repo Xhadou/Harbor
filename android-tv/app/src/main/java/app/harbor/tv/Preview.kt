@@ -87,6 +87,7 @@ private fun OpeningCard(meta: Meta, wideUrl: String, width: Dp, modifier: Modifi
     val density = LocalDensity.current
     var focused by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf(false) }
+    var wideWanted by remember { mutableStateOf(false) }
     val height = width * 1.5f
     val wide = height * 16f / 9f
     val whole = remember { BringIntoViewRequester() }
@@ -95,9 +96,12 @@ private fun OpeningCard(meta: Meta, wideUrl: String, width: Dp, modifier: Modifi
     LaunchedEffect(focused) {
         if (!focused) {
             open = false
+            wideWanted = false
             return@LaunchedEffect
         }
         delay(Previews.LOOKUP_MS)
+        // Focus rested: a card only passed over never loads its wide picture.
+        wideWanted = true
         // Alongside the rest, so a slow answer doesn't put off the opening.
         if (Trailers.mode != TrailerMode.Off) launch { Trailers.warm(meta, fx.trailerHeight) }
         delay(Previews.REST_MS - Previews.LOOKUP_MS)
@@ -136,7 +140,7 @@ private fun OpeningCard(meta: Meta, wideUrl: String, width: Dp, modifier: Modifi
     val widePx = with(density) { (wide.toPx() * fx.imageScale).toInt() }
     val picture = remember(wideUrl, widePx) {
         ImageRequest.Builder(context).data(wideUrl).size(widePx, widePx * 9 / 16)
-            .transformations(RoundedCornersTransformation(radius)).allowHardware(true).build()
+            .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
     }
     var posterIn by remember(meta.poster) { mutableStateOf(false) }
 
@@ -171,8 +175,8 @@ private fun OpeningCard(meta: Meta, wideUrl: String, width: Dp, modifier: Modifi
                 Modifier.fillMaxSize().graphicsLayer { alpha = 1f - progress.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
                 contentScale = ContentScale.Crop, onSuccess = { posterIn = true }, onError = { posterIn = true },
             )
-            // The wide picture is fetched as focus arrives, so it is there when the card opens.
-            if (focused || shown) AsyncImage(
+            // Fetched ahead of the opening; one that is late fades in rather than pops.
+            if (wideWanted || shown) AsyncImage(
                 picture, null,
                 Modifier.fillMaxSize().graphicsLayer { alpha = progress.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
                 contentScale = ContentScale.Crop,

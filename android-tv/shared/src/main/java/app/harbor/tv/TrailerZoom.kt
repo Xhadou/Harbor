@@ -83,5 +83,5 @@ internal suspend fun measureBar(levels: List<Frameset>): Float? = withContext(Di
             }.also { sheet.recycle() }
         }
         trailerBar(bars)
-    }.onFailure { android.util.Log.w("HarborTV", "trailer preview frames: ${it.message}") }.getOrNull()
+    }.onFailure { android.util.Log.w("HarborTV", "trailer preview frames: ${it.forLog()}") }.getOrNull()
 }

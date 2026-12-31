@@ -74,7 +74,7 @@ class VaultProfileSettings(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            android.util.Log.w("HarborTV", "settings not saved: ${(e as? HarborException)?.let { "${it.status} ${it.code}" } ?: e.javaClass.simpleName}: ${e.message}")
+            android.util.Log.w("HarborTV", "settings not saved: ${e.forLog()}")
             return false
         } finally {
             // What a later change set again stays shown until that one is through.
