@@ -82,7 +82,7 @@ struct AddonPage: View {
         .padding(.horizontal, Theme.pageInset).padding(.top, 88).padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .top) {
-            // One without a picture of its own has Harbor's coastline behind it.
+            // One without a picture of its own has Loaf's coastline behind it.
             let own = descriptor["manifest"]?.object?["background"]?.text.flatMap { $0.hasPrefix("http") ? $0 : nil }
             if let b = own ?? Bundle.main.url(forResource: "coastline", withExtension: "svg", subdirectory: "addon-logos")?.absoluteString {
                 Color.clear.overlay(alignment: own == nil ? .bottom : .center) {

@@ -62,7 +62,7 @@ test("known wordings are rewritten to the index's own words", () => {
   assert.equal(matchesSettingsSearch("dark mode", ["Theme"], plain, ["true black"]), true);
   assert.equal(matchesSettingsSearch("closed captions", ["Subtitles"], plain), true);
   assert.equal(matchesSettingsSearch("log out", ["Sign out"], plain), true);
-  assert.equal(matchesSettingsSearch("log in", ["Sign in to Harbor"], plain), true);
+  assert.equal(matchesSettingsSearch("log in", ["Sign in to Loaf"], plain), true);
   // "log in" is about signing in, not about anything spelled with "log".
   assert.equal(matchesSettingsSearch("log in", ["App logo"], plain), false);
   // "cc" means captions as a word of its own, not as two letters of "account".

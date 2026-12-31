@@ -9,7 +9,6 @@ import { SButton, SRow } from "../ui";
 import { processLogoImage } from "./image-utils";
 import { APP_ICON_PRESETS } from "./app-icon-presets";
 
-
 async function srcToDataUrl(src: string): Promise<string | null> {
   try {
     const res = await fetch(src);
@@ -160,11 +159,7 @@ function AppIconPicker() {
 
   return (
     <div className="harbor-settings-group">
-      <SettingRow
-        wide
-        label={t("App icon")}
-        desc={t("The icon in the Dock updates right away.")}
-      >
+      <SettingRow wide label={t("App icon")} desc={t("The icon in the Dock updates right away.")}>
         <div className="flex w-full flex-wrap items-center gap-3">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center">
             {settings.customAppIcon ? (
@@ -208,7 +203,7 @@ function AppIconPicker() {
 
       <SRow
         title={t("Or try one of ours")}
-        description={t("{n} Harbor icons", { n: APP_ICON_PRESETS.length })}
+        description={t("{n} Loaf icons", { n: APP_ICON_PRESETS.length })}
         onClick={() => setOpen((o) => !o)}
         trailing={
           <ChevronDown
@@ -314,7 +309,7 @@ export function LogoPicker() {
   const t = useT();
   return (
     <div className="flex flex-col gap-5">
-      {/* The logo and wordmark sit in Harbor's own sidebar; a Mac's is the native one, which
+      {/* The logo and wordmark sit in Loaf's own sidebar; a Mac's is the native one, which
           draws neither. */}
       {!isMacDesktop() && (
         <div className="harbor-settings-group">

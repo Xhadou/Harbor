@@ -3,8 +3,8 @@ const plugins: Record<string, string> = {
   Repositories: "仓库",
   "Installed plugins": "已安装的脚本插件",
   "Plugin repositories": "脚本插件仓库",
-  "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
-    "脚本插件在桌面应用中运行。请在电脑上打开 Harbor 添加和管理。",
+  "Plugins run in the desktop app. Open Loaf on your computer to add and manage them.":
+    "脚本插件在桌面应用中运行。请在电脑上打开 Loaf 添加和管理。",
   "Use plugins": "使用脚本插件",
   "Group by repository": "按仓库分组",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
@@ -28,7 +28,7 @@ const plugins: Record<string, string> = {
   Script: "脚本",
   Verified: "已验证",
   "v{version} available": "v{version} 可用",
-  "Needs Harbor {version} or newer.": "需要 Harbor {version} 或更高版本。",
+  "Needs Loaf {version} or newer.": "需要 Loaf {version} 或更高版本。",
   "This file is not a stream plugin.": "此文件不是播放源脚本插件。",
   "Turned off by its repository.": "已被其仓库关闭。",
   "Plugin files changed on disk. Reinstall it from its repository.":
@@ -69,11 +69,11 @@ const plugins: Record<string, string> = {
   "Removed {name}.": "已移除 {name}。",
   "Updated {name} to v{version}.": "已将 {name} 更新到 v{version}。",
   "Reverted {name} to v{version}.": "已将 {name} 回退到 v{version}。",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
-    "粘贴你信任的仓库的清单链接。Harbor 会原样读取自己的脚本插件仓库和提供源脚本仓库，在你选择之前不会安装任何内容。",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
+    "粘贴你信任的仓库的清单链接。Loaf 会原样读取自己的脚本插件仓库和提供源脚本仓库，在你选择之前不会安装任何内容。",
   "Repository link": "仓库链接",
-  "Any GitHub link works, raw or not. Harbor adds /manifest.json when it is missing. Paste several to add them all.":
-    "任何 GitHub 链接都可以，不论是否为 raw 链接。缺少 /manifest.json 时 Harbor 会自动补上。粘贴多个链接可一次全部添加。",
+  "Any GitHub link works, raw or not. Loaf adds /manifest.json when it is missing. Paste several to add them all.":
+    "任何 GitHub 链接都可以，不论是否为 raw 链接。缺少 /manifest.json 时 Loaf 会自动补上。粘贴多个链接可一次全部添加。",
   "Only https links are accepted.": "只接受 https 链接。",
   "That link did not answer.": "该链接没有响应。",
   "Already added.": "已经添加过了。",
@@ -98,22 +98,21 @@ const plugins: Record<string, string> = {
   "Checksum did not match the manifest.": "校验和与清单不匹配。",
   "Checking for updates": "检查更新",
   "Check repositories daily": "每天检查仓库",
-  "Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.":
-    "每天一次查找更新版本并在此显示更新按钮。Harbor 绝不会自行安装更新。",
+  "Once a day, look for newer versions and show an Update button here. Loaf never installs an update by itself.":
+    "每天一次查找更新版本并在此显示更新按钮。Loaf 绝不会自行安装更新。",
   "Settings this plugin asked for. Stored on this computer only.":
     "此脚本插件请求的设置。仅保存在这台电脑上。",
   "This plugin's settings form failed to load: {error}": "无法加载此脚本插件的设置表单：{error}",
   "{n} of {m} answered, {k} failed": "{m} 个中有 {n} 个已响应，{k} 个失败",
   "Install all": "全部安装",
   "Installing {done} of {total}": "正在安装 {done}/{total}",
-  "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
-    "在 Harbor 不了解的网站上查找播放源、漫画和书籍的小脚本，从你选择的仓库安装。",
+  "Small scripts that find streams, manga and books on sites Loaf does not know about, installed from repositories you choose.":
+    "在 Loaf 不了解的网站上查找播放源、漫画和书籍的小脚本，从你选择的仓库安装。",
   "Remove all": "全部移除",
   "This does not look like a plugin repository.": "这似乎不是插件仓库。",
-  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
-    "粘贴你信任的仓库的清单链接。在你选择之前，Harbor 不会安装任何内容。",
-  "This version of Harbor does not run Android extensions.":
-    "此版本的 Harbor 不运行 Android 扩展。",
+  "Paste the manifest link of a repository you trust. Loaf installs nothing until you choose to.":
+    "粘贴你信任的仓库的清单链接。在你选择之前，Loaf 不会安装任何内容。",
+  "This version of Loaf does not run Android extensions.": "此版本的 Loaf 不运行 Android 扩展。",
 };
 
 export default plugins;

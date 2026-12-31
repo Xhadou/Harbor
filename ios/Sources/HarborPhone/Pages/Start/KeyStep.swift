@@ -23,7 +23,7 @@ struct KeyStep: View {
                 Button(tr("Use recovery key")) { keys.turn(.typing) }.buttonStyle(StepLinkStyle()).stepPart(3)
                 if let skip { Button(tr("Not now"), action: skip).buttonStyle(StepLinkStyle()).stepPart(4) }
             case .linking:
-                StepHead(title: tr("Approve from another device")) { StepText(tr("On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:")) }
+                StepHead(title: tr("Approve from another device")) { StepText(tr("On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:")) }
                 ZStack { if let code = keys.code { StepCode(code: code).transition(.opacity) } else { ProgressView().transition(.opacity) } }
                     .frame(minHeight: 32).padding(.top, 28).stepPart(2)
                 StepWord(rule: tr("Waiting for your other device…")).padding(.top, 14).stepPart(3)

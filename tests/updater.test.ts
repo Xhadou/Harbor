@@ -991,7 +991,7 @@ test("Retry after a failed download checks again and downloads without a second 
   assert.equal(h.calls.download, 2);
 });
 
-test("after the restart Harbor says what it updated to, once", async () => {
+test("after the restart Loaf says what it updated to, once", async () => {
   const h = mac();
   h.localStorage.setItem(
     "harbor.update.pending",

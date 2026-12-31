@@ -29,34 +29,34 @@ const misc: Record<string, string> = {
   "Injected into a fixed-position layer above the app (pointer-events disabled by default). Wrap in a div with pointer-events:auto to make it interactive.":
     "Внедряется в фиксированный слой поверх приложения (pointer-events по умолчанию отключены). Оберните в div с pointer-events:auto, чтобы сделать его интерактивным.",
   "Custom code": "Свой код",
-  "Power-user knob. Inject your own CSS, JS, and HTML into Harbor. Lives in your local settings; nothing leaves your machine.":
-    "Для продвинутых. Внедряйте свои CSS, JS и HTML в Harbor. Хранится в локальных настройках; ничего не покидает ваш компьютер.",
-  "You're modding your own client. Custom JS has full access to your Harbor session. Only paste code you wrote or fully trust.":
-    "Вы модифицируете свой клиент. Свой JS получает полный доступ к вашей сессии Harbor. Вставляйте только тот код, который написали сами или которому полностью доверяете.",
+  "Power-user knob. Inject your own CSS, JS, and HTML into Loaf. Lives in your local settings; nothing leaves your machine.":
+    "Для продвинутых. Внедряйте свои CSS, JS и HTML в Loaf. Хранится в локальных настройках; ничего не покидает ваш компьютер.",
+  "You're modding your own client. Custom JS has full access to your Loaf session. Only paste code you wrote or fully trust.":
+    "Вы модифицируете свой клиент. Свой JS получает полный доступ к вашей сессии Loaf. Вставляйте только тот код, который написали сами или которому полностью доверяете.",
   "Close to the system tray": "Сворачивать в системный трей",
-  "Closing the window tucks Harbor into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.":
-    "При закрытии окна Harbor сворачивается в трей, а не завершается, поэтому открывается мгновенно. Правый клик по значку в трее – быстрые действия, «Выход» – полное завершение.",
+  "Closing the window tucks Loaf into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.":
+    "При закрытии окна Loaf сворачивается в трей, а не завершается, поэтому открывается мгновенно. Правый клик по значку в трее – быстрые действия, «Выход» – полное завершение.",
   "Always on top": "Поверх всех окон",
-  "Keep the Harbor window above other windows.": "Держать окно Harbor поверх других окон.",
+  "Keep the Loaf window above other windows.": "Держать окно Loaf поверх других окон.",
   "Pause when minimized": "Пауза при сворачивании",
-  "Stop playback when you minimize Harbor or send it to the tray.":
-    "Останавливать воспроизведение при сворачивании Harbor или отправке в трей.",
+  "Stop playback when you minimize Loaf or send it to the tray.":
+    "Останавливать воспроизведение при сворачивании Loaf или отправке в трей.",
   "Pause when unfocused": "Пауза при потере фокуса",
   "Stop playback whenever another window takes focus.":
     "Останавливать воспроизведение, когда фокус переходит к другому окну.",
   "Block ads & trackers": "Блокировать рекламу и трекеры",
-  "Watching for ad, analytics, and tracking requests. Harbor itself sends zero telemetry.":
-    "Отслеживаются рекламные, аналитические и трекинговые запросы. Сам Harbor не отправляет телеметрию.",
+  "Watching for ad, analytics, and tracking requests. Loaf itself sends zero telemetry.":
+    "Отслеживаются рекламные, аналитические и трекинговые запросы. Сам Loaf не отправляет телеметрию.",
   "Export everything": "Экспортировать всё",
-  "Saves your whole Harbor setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
-    "Сохраняет всю конфигурацию Harbor в один файл: тему, макет главной, настройки, дополнения, профили, список к просмотру, раскладки плеера, прогресс просмотра и другое. Вход в Stremio намеренно не включается.",
+  "Saves your whole Loaf setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
+    "Сохраняет всю конфигурацию Loaf в один файл: тему, макет главной, настройки, дополнения, профили, список к просмотру, раскладки плеера, прогресс просмотра и другое. Вход в Stremio намеренно не включается.",
   Export: "Экспорт",
   "Restore from a backup": "Восстановить из резервной копии",
   "Loads a backup file and replaces your current setup with it. Perfect for a new computer. Your Stremio sign-in on this device stays as is.":
     "Загружает файл резервной копии и заменяет ею текущую конфигурацию. Идеально для нового компьютера. Вход в Stremio на этом устройстве останется как есть.",
   "Restore this backup?": "Восстановить эту копию?",
-  "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.":
-    "Текущая конфигурация Harbor (тема, макет главной, настройки, дополнения, профили и другое) будет заменена сохранёнными записями из этого файла ({n}). Вход в Stremio останется как есть. По завершении Harbor перезагрузится.",
+  "This replaces your current Loaf setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Loaf reloads when it finishes.":
+    "Текущая конфигурация Loaf (тема, макет главной, настройки, дополнения, профили и другое) будет заменена сохранёнными записями из этого файла ({n}). Вход в Stremio останется как есть. По завершении Loaf перезагрузится.",
   "an unknown date": "неизвестная дата",
   "Restoring...": "Восстановление...",
   "Restore and reload": "Восстановить и перезагрузить",
@@ -67,8 +67,8 @@ const misc: Record<string, string> = {
   "Grid view": "Вид сеткой",
   "List view": "Вид списком",
   "How is this build treating you?": "Как вам эта сборка?",
-  "Does Harbor {version} feel better or worse than the version you had before?":
-    "Harbor {version} лучше или хуже предыдущей версии?",
+  "Does Loaf {version} feel better or worse than the version you had before?":
+    "Loaf {version} лучше или хуже предыдущей версии?",
   "Much worse": "Намного хуже",
   "About the same": "Примерно так же",
   "Much better": "Намного лучше",
@@ -148,10 +148,10 @@ const misc: Record<string, string> = {
   "Reveal comments": "Показать комментарии",
   "Comments are hidden": "Комментарии скрыты",
   "Hosted elsewhere": "Хостинг со стороны",
-  "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
-    "Эти тарифы ведёт сторонняя компания. Harbor не связан с ней и ничего не получает за подписку. Актуальные цены и условия — на их сайте.",
-  "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
-    "Этим управляет сторонняя компания. Harbor не связан с ней, не перепродаёт её и ничего не получает. Цены и состав указаны на их сайте.",
+  "A third party runs these plans. Loaf is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
+    "Эти тарифы ведёт сторонняя компания. Loaf не связан с ней и ничего не получает за подписку. Актуальные цены и условия — на их сайте.",
+  "A third party operates this. Loaf is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
+    "Этим управляет сторонняя компания. Loaf не связан с ней, не перепродаёт её и ничего не получает. Цены и состав указаны на их сайте.",
   "Show comments": "Показать комментарии",
   "Hide comments": "Скрыть комментарии",
   "You haven't commented yet": "Вы ещё не оставили комментарий",
@@ -308,10 +308,10 @@ const misc: Record<string, string> = {
     "Чистых релизов для этого названия пока мало. Проверьте имя файла и размер перед воспроизведением.",
   "Show everything anyway": "Всё равно показать всё",
   "No source returned a stream": "Ни один источник не вернул поток",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
-    "В веб-версии Harbor доступны только дополнения, разрешающие доступ из браузера (Torrentio, TorBox, Cinemeta). Для ещё не вышедших названий источников обычно нет.",
-  "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
-    "Попробуйте войти в Stremio, чтобы Harbor мог использовать вашу коллекцию дополнений. Для старых или зарубежных названий обычно нужны Torrentio и дополнение дебрида.",
+  "On the web, Loaf can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
+    "В веб-версии Loaf доступны только дополнения, разрешающие доступ из браузера (Torrentio, TorBox, Cinemeta). Для ещё не вышедших названий источников обычно нет.",
+  "Try signing in to Stremio so Loaf can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
+    "Попробуйте войти в Stremio, чтобы Loaf мог использовать вашу коллекцию дополнений. Для старых или зарубежных названий обычно нужны Torrentio и дополнение дебрида.",
   "Strict filters dropped everything": "Строгие фильтры отсеяли всё",
   "Search wider": "Расширить поиск",
   "Wide search · still empty": "Расширенный поиск · всё равно пусто",
@@ -373,15 +373,15 @@ const misc: Record<string, string> = {
   "Back to relay": "Назад к relay",
   Documentation: "Документация",
   "Self-host": "Свой хостинг",
-  "Run your own Harbor Relay": "Запустите свой Harbor Relay",
-  "Two paths: Harbor handles the deploy for you, or you do it yourself with wrangler.":
-    "Два пути: Harbor развернёт всё за вас или вы сделаете это сами через wrangler.",
+  "Run your own Loaf Relay": "Запустите свой Loaf Relay",
+  "Two paths: Loaf handles the deploy for you, or you do it yourself with wrangler.":
+    "Два пути: Loaf развернёт всё за вас или вы сделаете это сами через wrangler.",
   Requirements: "Требования",
   "A free Cloudflare account.": "Бесплатный аккаунт Cloudflare.",
   "About two minutes for the auto-deploy path.":
     "Около двух минут для автоматического развёртывания.",
-  "Auto-deploy from Harbor": "Автоматическое развёртывание из Harbor",
-  "Open Settings, then Harbor Relay.": "Откройте Настройки, затем Harbor Relay.",
+  "Auto-deploy from Loaf": "Автоматическое развёртывание из Loaf",
+  "Open Settings, then Loaf Relay.": "Откройте Настройки, затем Loaf Relay.",
   "Pick the Cloudflare account to deploy under.": "Выберите аккаунт Cloudflare для развёртывания.",
   "Manual deploy with wrangler": "Ручное развёртывание через wrangler",
   "For users who want to deploy themselves or already have a wrangler workflow.":
@@ -504,7 +504,7 @@ const misc: Record<string, string> = {
   "update.downloading": "Загрузка обновления",
   "update.failed": "Не удалось обновить",
   "update.available": "Доступно обновление",
-  "update.harborVersion": "Harbor {version}",
+  "update.harborVersion": "Loaf {version}",
   "update.fetching": "Получение обновления",
   "update.errorServer": "Ошибка сервера",
   "update.later": "Позже",
@@ -702,8 +702,8 @@ const misc: Record<string, string> = {
   "OTA channels + IPTV": "Эфирные каналы + IPTV",
   New: "Новое",
   "You've reached the end · {n} addons": "Это всё · {n} дополнений",
-  "Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here.":
-    "«В тренде» отслеживает рост звёзд между вашими визитами в Harbor. Откройте страницу дополнений завтра, и лидеры роста появятся здесь.",
+  "Trending tracks star growth across your Loaf visits. Open the addons page again tomorrow and the top risers will appear here.":
+    "«В тренде» отслеживает рост звёзд между вашими визитами в Loaf. Откройте страницу дополнений завтра, и лидеры роста появятся здесь.",
   "Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.":
     "Перейдите в Обзор. Cinemeta и OpenSubtitles закрывают основное; Torrentio плюс ключ debrid закроют почти всё остальное.",
   "No installed addon matches that.": "Среди установленных дополнений совпадений нет.",
@@ -751,22 +751,22 @@ const misc: Record<string, string> = {
   Cancel: "Отмена",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     ". Выберите нужные параметры, скопируйте полученную ссылку установки и вставьте её ниже, чтобы обновить дополнение.",
-  "'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    ". Она откроется во встроенном браузере Harbor. Выберите нужные параметры. Когда вы нажмёте «Установить» на их странице, Harbor сам подхватит ссылку и обновит дополнение.",
+  "'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.":
+    ". Она откроется во встроенном браузере Loaf. Выберите нужные параметры. Когда вы нажмёте «Установить» на их странице, Loaf сам подхватит ссылку и обновит дополнение.",
   "Saving to library": "Сохранение в библиотеку",
   "Syncing to Stremio": "Синхронизация со Stremio",
   Done: "Готово",
   "We need to check your age before you sail ahead. Three quick questions a working adult would know in their sleep. Get them all right and the adult shelf opens.":
     "Нужно подтвердить возраст, прежде чем плыть дальше. Три коротких вопроса, на которые взрослый ответит не задумываясь. Ответьте верно на все – раздел для взрослых откроется.",
   "Top 10": "Топ-10",
-  "Add a TMDB key for the full Harbor": "Добавьте ключ TMDB, чтобы раскрыть Harbor полностью",
+  "Add a TMDB key for the full Loaf": "Добавьте ключ TMDB, чтобы раскрыть Loaf полностью",
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "Бесплатный ключ открывает «В тренде», «В кино» и каталоги сервисов. 60 секунд.",
   "Built for desktop resolutions": "Рассчитано на десктопные разрешения",
-  "This instance of Harbor is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
-    "Эта версия Harbor сделана для десктопа. Отдельные приложения для iOS и Android скоро выйдут – каждое со своим мобильным интерфейсом под родную платформу.",
-  "For now, please open this site on a desktop, or build Harbor from source.":
-    "Пока откройте этот сайт на компьютере или соберите Harbor из исходников.",
+  "This instance of Loaf is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
+    "Эта версия Loaf сделана для десктопа. Отдельные приложения для iOS и Android скоро выйдут – каждое со своим мобильным интерфейсом под родную платформу.",
+  "For now, please open this site on a desktop, or build Loaf from source.":
+    "Пока откройте этот сайт на компьютере или соберите Loaf из исходников.",
   "Build from source": "Собрать из исходников",
   "Wrong PIN": "Неверный PIN",
   "PINs didn't match. Start over.": "PIN-коды не совпали. Начните заново.",
@@ -796,18 +796,18 @@ const misc: Record<string, string> = {
   "Skip setup": "Пропустить настройку",
   "Skip for now": "Пропустить пока",
   "Get Started": "Начать",
-  "Enter Harbor": "Войти в Harbor",
+  "Enter Loaf": "Войти в Loaf",
   "Trending, in theaters, what's on every streamer.":
     "В тренде, в кино и что идёт на каждом сервисе.",
   "No ads, no tracking. Your data stays on your device unless you turn on sync.":
     "Без рекламы и слежки. Ваши данные остаются на устройстве, пока вы не включите синхронизацию.",
   "Built for Adventure!": "Создан для приключений!",
-  "Harbor curated": "Подборка Harbor",
+  "Loaf curated": "Подборка Loaf",
   "Hero, Top 10, Trending, In Theaters, per-service rails. Your addons append underneath.":
     "Баннер, Топ-10, «В тренде», «В кино», ряды по сервисам. Ваши дополнения – ниже.",
   "Classic Stremio": "Классический Stremio",
-  "Continue Watching, then your addon catalogs in install order. No hero, no Harbor rails.":
-    "Продолжить просмотр, затем каталоги дополнений в порядке установки. Без баннера и рядов Harbor.",
+  "Continue Watching, then your addon catalogs in install order. No hero, no Loaf rails.":
+    "Продолжить просмотр, затем каталоги дополнений в порядке установки. Без баннера и рядов Loaf.",
   "Pick a home layout": "Выберите вид главной",
   "You can switch later in Settings under Library & metadata.":
     "Переключить можно позже в Настройках, раздел «Библиотека и метаданные».",
@@ -816,8 +816,8 @@ const misc: Record<string, string> = {
     "Бесплатная регистрация за две минуты. Открывает «В тренде», «Сейчас в кино», «Лучшее по рейтингу» и каталоги сервисов (Netflix, Disney+, Hulu, …). Ключ остаётся на этом компьютере.",
   "Get a free key at themoviedb.org": "Получить бесплатный ключ на themoviedb.org",
   "v3 API key": "Ключ API v3",
-  "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
-    "Пропустите, если хотите обойтись Cinemeta. Harbor будет работать, просто рядов будет меньше.",
+  "Skip if you'd rather just use Cinemeta. Loaf still works, you'll just see fewer rails.":
+    "Пропустите, если хотите обойтись Cinemeta. Loaf будет работать, просто рядов будет меньше.",
   "Sign-in failed": "Не удалось войти",
   "You're in": "Вы вошли",
   "Library and addons will sync in once you're past setup.":
@@ -828,13 +828,13 @@ const misc: Record<string, string> = {
   "Create one": "Создать",
   "Sign in with": "Войти через",
   "Pick what you actually use": "Отметьте то, чем реально пользуетесь",
-  "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
-    "Harbor подтягивает самые популярные названия каждого сервиса прямо сейчас. Отключите те, на которые нет подписки.",
+  "Loaf pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
+    "Loaf подтягивает самые популярные названия каждого сервиса прямо сейчас. Отключите те, на которые нет подписки.",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
     "Эти ряды заработают после добавления ключа TMDB. Вернуться к этому можно в любой момент в Настройках.",
   "Pick your subtitle languages": "Выберите языки субтитров",
-  "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
-    "При запуске воспроизведения Harbor сам находит и загружает субтитры на одном из этих языков. Побеждает первое совпадение, поэтому ставьте основной язык первым.",
+  "When playback starts, Loaf finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
+    "При запуске воспроизведения Loaf сам находит и загружает субтитры на одном из этих языков. Побеждает первое совпадение, поэтому ставьте основной язык первым.",
   "You're set.": "Всё готово.",
   "TMDB connected. {n} streaming {services} on. Welcome aboard.":
     "TMDB подключён. Включено {n} {services}. Добро пожаловать на борт.",
@@ -875,8 +875,8 @@ const misc: Record<string, string> = {
   Comedy: "Комедия",
   Animation: "Мультфильм",
   Music: "Музыка",
-  "Anyone with the link can open this collection once your Harbor server is live.":
-    "Любой, у кого есть ссылка, сможет открыть эту коллекцию, как только ваш сервер Harbor заработает.",
+  "Anyone with the link can open this collection once your Loaf server is live.":
+    "Любой, у кого есть ссылка, сможет открыть эту коллекцию, как только ваш сервер Loaf заработает.",
   Link: "Ссылка",
   Code: "Код",
   "Removed from {page}": "Удалено из {page}",
@@ -912,8 +912,8 @@ const misc: Record<string, string> = {
     "Вы отправили сегодня слишком много коллекций. Попробуйте завтра.",
   "This collection's name or description is not allowed.":
     "Название или описание этой коллекции недопустимо.",
-  "Sign in to Harbor to send collections to friends.":
-    "Войдите в Harbor, чтобы отправлять коллекции друзьям.",
+  "Sign in to Loaf to send collections to friends.":
+    "Войдите в Loaf, чтобы отправлять коллекции друзьям.",
   "Add a movie or show to this collection first.":
     "Сначала добавьте в эту коллекцию фильм или сериал.",
   "Could not load your friends.": "Не удалось загрузить ваших друзей.",

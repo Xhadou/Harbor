@@ -12,7 +12,7 @@ function isTauri(): boolean {
 }
 
 /** The file mpv is actually playing is the best copy: prepared addon subtitles are
- * already a local ASS file, while the provider URL can need headers Harbor does not
+ * already a local ASS file, while the provider URL can need headers Loaf does not
  * have here and is another download. */
 export function assNormalizeSource(track: TrackInfo): string | null {
   return track.externalFilename ?? track.url ?? null;

@@ -1,6 +1,6 @@
 import Foundation
 
-/// A report to Harbor's service (bug-report.ts): the form in Settings, or a crash. All of it goes
+/// A report to Loaf's service (bug-report.ts): the form in Settings, or a crash. All of it goes
 /// through `LogPrivacy` first but the contact details, which are sent as they were given to be.
 public struct BugReport: Sendable {
     public enum Severity: String, CaseIterable, Sendable { case low, normal, high, critical }
@@ -122,7 +122,7 @@ public struct BugReport: Sendable {
         let answer: HTTPResponse
         do {
             answer = try await http.send(HTTPRequest("POST", "\(service)/v1/reports", headers: ["Content-Type": "multipart/form-data; boundary=\(boundary)"], body: body(fields, boundary: boundary)))
-        } catch { throw Refused(message: trKey("Couldn't reach Harbor. Check your connection and try again.")) }
+        } catch { throw Refused(message: trKey("Couldn't reach Loaf. Check your connection and try again.")) }
         guard answer.ok, let id = answer.json?["id"]?.text else { throw Refused(message: answer.json?["error"]?.string ?? "HTTP \(answer.status)") }
         return id
     }

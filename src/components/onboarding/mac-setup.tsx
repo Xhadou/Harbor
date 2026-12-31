@@ -58,7 +58,7 @@ export function MacSetup({ onFinish }: { onFinish: () => void }) {
         ref={card}
         role="dialog"
         aria-modal="true"
-        aria-label={t("Set up Harbor")}
+        aria-label={t("Set up Loaf")}
         data-setup={closing ? "closing" : "open"}
         className="mac-dialog mac-setup-card flex flex-col overflow-hidden"
       >
@@ -100,7 +100,7 @@ export function MacSetup({ onFinish }: { onFinish: () => void }) {
               }`}
             >
               {forward === "finish"
-                ? t("Enter Harbor")
+                ? t("Enter Loaf")
                 : forward === "skip"
                   ? t("Skip")
                   : t("Continue")}

@@ -5,7 +5,7 @@ const videoCast: Record<string, string> = {
   "video.cast.speakerHelp":
     "Réglez le volume sur l’enceinte. Le son réseau peut être en retard sur l’image.",
   "video.cast.return": "Renvoyer le son sur cet ordinateur",
-  "video.cast.airplay": "L’audio AirPlay 2 n’est pas pris en charge dans Harbor.",
+  "video.cast.airplay": "L’audio AirPlay 2 n’est pas pris en charge dans Loaf.",
   "video.cast.loading": "Connexion à l’enceinte…",
   "video.cast.stop": "Arrêter la diffusion",
   "video.cast.stopping": "Arrêt de l’enceinte…",

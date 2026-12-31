@@ -77,9 +77,9 @@ const RISKY =
 export type MpvLineCheck = { valid: number; skipped: number; risky: string[] };
 
 /**
- * Keys the user set explicitly in Advanced (mpv.conf). Harbor still owns every
+ * Keys the user set explicitly in Advanced (mpv.conf). Loaf still owns every
  * playback property it writes at runtime, except these: the panel promises the
- * user's values override Harbor's settings, so runtime passes must not reset
+ * user's values override Loaf's settings, so runtime passes must not reset
  * them.
  */
 export function mpvExtraOptionKeys(raw: string | undefined | null): Set<string> {

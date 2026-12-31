@@ -15,7 +15,7 @@ export function isHeldKid(profile: LockableProfile | null | undefined): boolean 
 
 /**
  * The profile a launch starts on when the user has chosen a default one. Null leaves the last
- * profile on: a child held by a parent PIN must not get out by quitting and opening Harbor
+ * profile on: a child held by a parent PIN must not get out by quitting and opening Loaf
  * again, and a default profile with a PIN has to be unlocked first.
  */
 export function launchProfile<P extends LockableProfile>(

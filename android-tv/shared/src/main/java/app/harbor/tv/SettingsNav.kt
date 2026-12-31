@@ -6,12 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 enum class SettingsTopic(val label: String, val note: String) {
-    Account("Account & profiles", "Profiles, your Harbor account, and importing from Stremio"),
+    Account("Account & profiles", "Profiles, your Loaf account, and importing from Stremio"),
     Playback("Playback", "What plays next, skipping, and how the picture and sound start"),
-    Languages("Languages & subtitles", "The languages Harbor looks for, and how subtitles look"),
+    Languages("Languages & subtitles", "The languages Loaf looks for, and how subtitles look"),
     Addons("Addons & sources", "Where titles and sources come from, and which sources come first"),
-    Connections("Connections & keys", "Services that keep track of what you watch, and the keys Harbor uses"),
-    ThisTv("This TV", "How Harbor looks and moves on this TV, and its updates"),
+    Connections("Connections & keys", "Services that keep track of what you watch, and the keys Loaf uses"),
+    ThisTv("This TV", "How Loaf looks and moves on this TV, and its updates"),
 }
 
 /** A page opened under a topic. [key] is what the topic's page understands, and may carry an id ("profile:<syncId>"). */

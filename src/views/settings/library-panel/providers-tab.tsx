@@ -51,7 +51,7 @@ export function ProvidersTab(props: ProviderKeysArgs) {
       <Section
         title={t("Metadata providers")}
         subtitle={t(
-          "Add TMDB for more catalogs and artwork. Other providers add the features listed below. Harbor works without a key too.",
+          "Add TMDB for more catalogs and artwork. Other providers add the features listed below. Loaf works without a key too.",
         )}
       >
         <SettingGroup>
@@ -76,7 +76,7 @@ export function ProvidersTab(props: ProviderKeysArgs) {
             label={t("Disable built-in metadata")}
             badge={<Tag text={t("Experimental")} accent />}
             sub={t(
-              "Use installed addons and providers you configured. Disable Harbor's keyless built-in metadata and fallbacks. Restart Harbor after changing this option.",
+              "Use installed addons and providers you configured. Disable Loaf's keyless built-in metadata and fallbacks. Restart Loaf after changing this option.",
             )}
             value={settings.addonOnlyMetadata}
             onChange={(v) => {
@@ -109,19 +109,19 @@ export function ProvidersTab(props: ProviderKeysArgs) {
             onChange={(v) => update({ searchTmdbTopMatch: v })}
           />
           <ToggleRow
-            label={t("Use Harbor for title details")}
+            label={t("Use Loaf for title details")}
             lockReason={
               settings.addonOnlyMetadata ? t("Controlled by disabled built-in metadata") : undefined
             }
             sub={t(
-              "Harbor supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.",
+              "Loaf supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.",
             )}
             value={settings.cinemetaEnabled}
             onChange={(v) => update({ cinemetaEnabled: v })}
             warn={
               !settings.addonOnlyMetadata && !settings.cinemetaEnabled && !hasMetaAddon
                 ? t(
-                    "No metadata addon detected. Harbor supplies them anyway so titles still load, but turn this back on unless you are installing one.",
+                    "No metadata addon detected. Loaf supplies them anyway so titles still load, but turn this back on unless you are installing one.",
                   )
                 : undefined
             }

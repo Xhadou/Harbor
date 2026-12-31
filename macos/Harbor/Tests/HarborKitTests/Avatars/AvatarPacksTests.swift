@@ -24,7 +24,7 @@ struct AvatarPacksTests {
 
     @Test(arguments: [
         ("{", "That file is not valid JSON."), ("7", "That file is not an avatar pack."), ("{}", "Missing \"harborAvatarPack\": 1 at the top level."),
-        (#"{"harborAvatarPack":"1"}"#, "Missing \"harborAvatarPack\": 1 at the top level."), (#"{"harborAvatarPack":2,"items":["a.png"]}"#, "This pack needs a newer version of Harbor."),
+        (#"{"harborAvatarPack":"1"}"#, "Missing \"harborAvatarPack\": 1 at the top level."), (#"{"harborAvatarPack":2,"items":["a.png"]}"#, "This pack needs a newer version of Loaf."),
         (#"{"harborAvatarPack":1,"items":[]}"#, "This pack has no images in it."),
     ])
     func whatIsWrongIsSaid(_ text: String, _ words: String) {

@@ -1,6 +1,6 @@
 import Foundation
 
-// The account's vault key from Settings › Harbor account (vault-keys.ts on the current app):
+// The account's vault key from Settings › Loaf account (vault-keys.ts on the current app):
 // turning the vault on, a new recovery key, and handing the key to a new device.
 
 extension Vault {

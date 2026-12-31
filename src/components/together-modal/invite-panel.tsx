@@ -79,7 +79,7 @@ export function InvitePanel({
       </button>
       <p className="text-[11.5px] leading-snug text-ink-subtle">
         {t(
-          "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.",
+          "Anyone who opens this link in Loaf gets the relay URL and room code set automatically.",
         )}
       </p>
     </div>

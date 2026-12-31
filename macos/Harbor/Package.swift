@@ -14,7 +14,7 @@ let engineLibrary: [LinkerSetting] = [
 ]
 
 let package = Package(
-    name: "Harbor",
+    name: "Loaf",
     platforms: [.macOS("26.0")],
     products: [
         .library(name: "HarborKit", targets: ["HarborKit"]),

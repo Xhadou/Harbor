@@ -1,6 +1,6 @@
 import Foundation
 
-/// The languages Settings offers for sound, subtitles and sources, by the names every Harbor app
+/// The languages Settings offers for sound, subtitles and sources, by the names every Loaf app
 /// stores (ALL_LANGUAGE_NAMES in subtitles/language.ts).
 public let settingsLanguages: [String] = [
     "English", "Spanish", "Spanish (Latin America)", "French", "German", "Italian", "Japanese", "Korean", "Chinese", "Russian",

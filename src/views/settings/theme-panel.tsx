@@ -58,7 +58,7 @@ function WindowTab() {
       {isTauri && (
         <Section
           title={t("Moving the window")}
-          subtitle={t("Choose where you can grab Harbor to drag it around your screen.")}
+          subtitle={t("Choose where you can grab Loaf to drag it around your screen.")}
         >
           <SettingGroup>
             <DragAnywhereRow />
@@ -78,7 +78,7 @@ function DragAnywhereRow() {
       label={t("Drag the window from anywhere")}
       newId="theme:drag-anywhere"
       sub={t(
-        "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.",
+        "Move Loaf by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.",
       )}
       value={on}
       onChange={(dragAnywhere) => update({ dragAnywhere })}

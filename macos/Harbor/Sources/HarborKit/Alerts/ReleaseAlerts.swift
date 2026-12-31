@@ -225,7 +225,7 @@ public struct AlertMessage: Hashable, Sendable {
             let lines = [text, ""] + items.prefix(8).map { "\($0.mark) *\($0.name)* · \($0.date)" }
             return ["chat_id": .string(AlertSettings.chat(address) ?? ""), "text": .string(lines.joined(separator: "\n")), "parse_mode": "Markdown", "disable_web_page_preview": true]
         }
-        var o: JSON.Object = ["username": "Harbor", "content": .string(text)]
+        var o: JSON.Object = ["username": "Loaf", "content": .string(text)]
         if !items.isEmpty {
             o["embeds"] = .array(items.prefix(10).map { i in
                 var e: JSON.Object = ["title": .string(i.name), "description": .string(String(i.overview.prefix(240))), "color": JSON(i.kind == "Movie" ? 0xd3a064 : 0x7eb6ff),
@@ -330,7 +330,7 @@ public struct AlertRound: Sendable {
                 items = all.filter { soon($0) && rule.takes($0) && seen.insert($0.id).inserted }.map(AlertItem.init)
             }
             guard let new = memory.fresh("rule:\(rule.id)", items, known: known, today: today), !new.isEmpty else { continue }
-            let text = "Harbor rule \"\(rule.name)\": \(new.count) new \(new.count == 1 ? "release" : "releases")"
+            let text = "Loaf rule \"\(rule.name)\": \(new.count) new \(new.count == 1 ? "release" : "releases")"
             for way in ways { if await send(way, AlertMessage(text: text, items: new)) { sent += new.count } }
         }
         return sent
@@ -339,11 +339,11 @@ public struct AlertRound: Sendable {
     static func headline(_ s: CalendarSource, _ n: Int) -> String {
         let noun = n == 1 ? "release" : "releases"
         return switch s {
-        case .library: "Harbor: \(n) upcoming \(noun) from your library"
-        case .trakt: "Harbor: \(n) upcoming \(noun) from your Trakt watchlist"
-        case .anticipated: "Harbor: \(n) new entries on Trakt Anticipated"
-        case .custom: "Harbor: \(n) new \(noun) in your custom feed"
-        default: "Harbor: \(n) new upcoming \(noun)"
+        case .library: "Loaf: \(n) upcoming \(noun) from your library"
+        case .trakt: "Loaf: \(n) upcoming \(noun) from your Trakt watchlist"
+        case .anticipated: "Loaf: \(n) new entries on Trakt Anticipated"
+        case .custom: "Loaf: \(n) new \(noun) in your custom feed"
+        default: "Loaf: \(n) new upcoming \(noun)"
         }
     }
 }

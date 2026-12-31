@@ -1,5 +1,5 @@
 const settingsFill: Record<string, string> = {
-  "Your avatar and name across Harbor.": "Harbor全体で使うアイコンと名前。",
+  "Your avatar and name across Loaf.": "Loaf全体で使うアイコンと名前。",
   'Adds an "Ask AI" button to search, so you can type things like a plain-language request.':
     "検索に「AIに聞く」ボタンを追加し、自然な言葉でリクエストを入力できるようにします。",
   "Get a key at": "キーの取得先",
@@ -13,27 +13,27 @@ const settingsFill: Record<string, string> = {
     "console.groq.com/docs/models にある任意のモデルIDを使用できます。",
   "Any model id from openrouter.ai/models works here, including :free variants.":
     "openrouter.ai/models にある任意のモデルIDを使用できます。:freeバリアントも含まれます。",
-  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Harbor.":
-    "SVPのファイルはありますが、VapourSynthエンジンを読み込めません（{err}）。通常は、古いVapourSynthエントリまたはMicrosoft VC++ランタイムの不足が原因です。SVPを再インストールするか、Microsoftから最新の「Visual C++ Redistributable (x64)」をインストールして、Harborを再起動してください。",
-  "Smooth motion runs on the bundled mpv engine in the Harbor desktop app. It has no effect in the browser.":
-    "スムーズモーションは、Harborデスクトップアプリに同梱のmpvエンジンで動作します。ブラウザでは効果がありません。",
+  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Loaf.":
+    "SVPのファイルはありますが、VapourSynthエンジンを読み込めません（{err}）。通常は、古いVapourSynthエントリまたはMicrosoft VC++ランタイムの不足が原因です。SVPを再インストールするか、Microsoftから最新の「Visual C++ Redistributable (x64)」をインストールして、Loafを再起動してください。",
+  "Smooth motion runs on the bundled mpv engine in the Loaf desktop app. It has no effect in the browser.":
+    "スムーズモーションは、Loafデスクトップアプリに同梱のmpvエンジンで動作します。ブラウザでは効果がありません。",
   "Subtitle auto-sync": "字幕の自動同期",
-  "Harbor times out-of-sync subtitles to the audio for you, on any external subtitle. It works on the mpv player and leaves embedded tracks alone, since those are already in sync.":
-    "Harborが、同期のずれた外部字幕を音声に合わせて調整します。mpvプレーヤーで動作し、すでに同期している埋め込み字幕トラックには影響しません。",
+  "Loaf times out-of-sync subtitles to the audio for you, on any external subtitle. It works on the mpv player and leaves embedded tracks alone, since those are already in sync.":
+    "Loafが、同期のずれた外部字幕を音声に合わせて調整します。mpvプレーヤーで動作し、すでに同期している埋め込み字幕トラックには影響しません。",
   "Auto-sync subtitles": "字幕を自動同期",
-  "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default.":
-    "字幕が早すぎたり遅すぎたりする場合、Harborが音声を測定してタイミングを自動補正します。初期設定ではオフです。",
+  "When a subtitle runs early or late, Loaf measures the speech and corrects the timing on its own. Off by default.":
+    "字幕が早すぎたり遅すぎたりする場合、Loafが音声を測定してタイミングを自動補正します。初期設定ではオフです。",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "コンテンツハッシュとコミュニティデータベースで完全一致した補正は、常に自動適用されます。音声のみから算出したタイミングは、信頼性が確認されるまでは修正候補として提示されます。オンにすると、この音声ベースの補正も自動適用されます。",
   "Drift monitor": "同期ずれの監視",
   "Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through.":
     "再生中も監視を続け、途中で字幕の同期がずれた場合はタイミングを少しずつ再調整します。",
   "Smart resync with speech recognition": "音声認識によるスマート再同期",
-  "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
-    "特に難しいファイルや「もう一度試す」ボタンでは、Harborがデバイス上で短い音声を文字起こしし、実際の発話に字幕を合わせます。asr-whisper機能を含むビルドが必要で、初回使用時に小さなモデルをダウンロードします。",
+  "For the hardest files and the Try again button, Loaf transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
+    "特に難しいファイルや「もう一度試す」ボタンでは、Loafがデバイス上で短い音声を文字起こしし、実際の発話に字幕を合わせます。asr-whisper機能を含むビルドが必要で、初回使用時に小さなモデルをダウンロードします。",
   "Community sync": "コミュニティ同期",
-  "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
-    "適切な補正は一度見つけるだけで十分です。Harborは検証済みの補正を共有できるため、次に同じファイルと字幕を使う人はすぐに結果を得られます。記録にはソルト付きフィンガープリントが使われ、ファイルや個人情報は一切使われません。",
+  "A good correction only has to be found once. Loaf can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
+    "適切な補正は一度見つけるだけで十分です。Loafは検証済みの補正を共有できるため、次に同じファイルと字幕を使う人はすぐに結果を得られます。記録にはソルト付きフィンガープリントが使われ、ファイルや個人情報は一切使われません。",
   "Use community corrections": "コミュニティの補正を使用",
   "Check the shared database first. When this exact subtitle has already been synced by someone else, yours snaps into place with no analysis.":
     "最初に共有データベースを確認します。同じ字幕がすでにほかのユーザーによって同期されていれば、解析せずにすぐ適用されます。",
@@ -44,23 +44,23 @@ const settingsFill: Record<string, string> = {
   "Private mode": "プライベートモード",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "コミュニティサーバーとの送受信を一切行いません。このデバイスから検索も投稿も行われません。",
-  "Harbor ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Harbor.":
-    "Harborには各アワード用の標準トロフィーが用意されています。アイコンパックをインストールするか、アワードごとに画像をアップロードしてカスタマイズできます。パックは作成者がホストしているため、アートワークはHarborには同梱されず、各作成者に帰属します。",
+  "Loaf ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Loaf.":
+    "Loafには各アワード用の標準トロフィーが用意されています。アイコンパックをインストールするか、アワードごとに画像をアップロードしてカスタマイズできます。パックは作成者がホストしているため、アートワークはLoafには同梱されず、各作成者に帰属します。",
   "Icon packs and single-award art from the community":
     "コミュニティ提供のアイコンパックと個別アワード画像",
   "Upload an image per award, or name your zip files after the ID shown under each one (tap to copy). Natural names work too, so best_soundtrack, movie_of_the_year, etc. still match.":
     "アワードごとに画像をアップロードするか、各アワードの下に表示されるID（タップでコピー）をzip内のファイル名にしてください。一般的な名前にも対応しており、best_soundtrack、movie_of_the_yearなども認識されます。",
-  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Harbor only stores the URLs you install, never the images.":
-    "アワードパックは、1つのJSONファイルと、そのファイルが参照する画像で構成されます。両方を公開されている場所（自分のサーバーやGitHubリポジトリなど）にホストし、JSONのURLを共有してください。Harborが保存するのはインストールしたURLだけで、画像自体は保存しません。",
+  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Loaf only stores the URLs you install, never the images.":
+    "アワードパックは、1つのJSONファイルと、そのファイルが参照する画像で構成されます。両方を公開されている場所（自分のサーバーやGitHubリポジトリなど）にホストし、JSONのURLを共有してください。Loafが保存するのはインストールしたURLだけで、画像自体は保存しません。",
   "Each key above is an award ID. Any key you omit falls back to the default trophy (or a lower-priority pack). The full list of IDs is every award shown in the grid above.":
     "上の各キーはアワードIDです。省略したキーには標準トロフィー（または優先度の低いパック）が使われます。IDの完全な一覧は、上のグリッドに表示されているすべてのアワードです。",
-  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
-    "各画像ファイルにアワードIDと同じ名前を付けて.zipにまとめ、上の「.zipパックをインポート」を選択してください。JSONもホスティングも不要です。Harborが各ファイルを対応するアワードに割り当て、ローカルに保存してサイズを調整し、認識できないものはスキップします。",
+  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Loaf matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
+    "各画像ファイルにアワードIDと同じ名前を付けて.zipにまとめ、上の「.zipパックをインポート」を選択してください。JSONもホスティングも不要です。Loafが各ファイルを対応するアワードに割り当て、ローカルに保存してサイズを調整し、認識できないものはスキップします。",
   "Watched badge": "視聴済みバッジ",
   "How episodes are grouped for shows and anime. TVDB is the default: it gives the arc, DVD, and absolute orderings anime fans expect, with no key needed. TMDB keeps the plain aired order. Either way, every episode still plays and marks watched the same.":
     "番組やアニメのエピソードをグループ化する方法です。初期設定のTVDBでは、アニメファンになじみのあるアーク順、DVD順、絶対順をキーなしで利用できます。TMDBでは通常の放送順が維持されます。どちらを選んでも、各エピソードの再生方法と視聴済みの記録方法は変わりません。",
-  "Turns the season button into a full panel: order tabs (Aired, DVD, Absolute, and any the show has) plus a season table with air-date ranges and episode counts. On by default for anime through Harbor's TVDB service, no key needed. Add your own TVDB key to use it for regular shows too.":
-    "シーズンボタンを、並び順タブ（放送順、DVD順、絶対順、および作品で利用可能なその他の順序）と、放送期間やエピソード数を示すシーズン表を備えたパネルにします。アニメではHarborのTVDBサービスを通じて初期設定でオンになり、キーは不要です。通常の番組でも使うには、自分のTVDBキーを追加してください。",
+  "Turns the season button into a full panel: order tabs (Aired, DVD, Absolute, and any the show has) plus a season table with air-date ranges and episode counts. On by default for anime through Loaf's TVDB service, no key needed. Add your own TVDB key to use it for regular shows too.":
+    "シーズンボタンを、並び順タブ（放送順、DVD順、絶対順、および作品で利用可能なその他の順序）と、放送期間やエピソード数を示すシーズン表を備えたパネルにします。アニメではLoafのTVDBサービスを通じて初期設定でオンになり、キーは不要です。通常の番組でも使うには、自分のTVDBキーを追加してください。",
   'When Esc would close the player, show a quick confirm first. You can tick "Don\'t ask me again" in that prompt to always leave on Esc.':
     "Escでプレーヤーを閉じる前に、簡単な確認を表示します。確認画面で「今後は確認しない」にチェックすると、以後はEscですぐに終了できます。",
   "Short seek (Shift + arrows)": "短いシーク（Shift + 矢印キー）",
@@ -88,12 +88,12 @@ const settingsFill: Record<string, string> = {
   "If inactive for": "非アクティブな期間",
   "1 month": "1か月",
   "Your recovery key": "リカバリーキー",
-  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
-    "パスワードマネージャーに保存するか書き留めてください。Harborは再表示できません。手元にデバイスが一台もないときに戻るための手段です。",
+  "Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around.":
+    "パスワードマネージャーに保存するか書き留めてください。Loafは再表示できません。手元にデバイスが一台もないときに戻るための手段です。",
   "I've saved it": "保存しました",
   "Approve from another device": "別のデバイスで承認",
-  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
-    "サインイン済みのデバイスで、設定 › Harborアカウント › デバイスを追加 を開き、このコードを入力してください:",
+  "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:":
+    "サインイン済みのデバイスで、設定 › Loafアカウント › デバイスを追加 を開き、このコードを入力してください:",
   "Waiting for your other device…": "もう一方のデバイスを待っています…",
   "That recovery key didn't work.": "そのリカバリーキーは使えませんでした。",
   "No device is asking with that code yet. Check it and try again.":
@@ -104,8 +104,8 @@ const settingsFill: Record<string, string> = {
   Code: "コード",
   "Sent. The other device finishes on its own.":
     "送信しました。もう一方のデバイスで自動的に完了します。",
-  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
-    "HarborはStremioのサインイン情報とキーを、あなたのデバイスだけが持つキーでロックします。Harborのサーバーは読み取れません。",
+  "Loaf locks your Stremio sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.":
+    "LoafはStremioのサインイン情報とキーを、あなたのデバイスだけが持つキーでロックします。Loafのサーバーは読み取れません。",
   "This device needs your key": "このデバイスにはキーが必要です",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "サインイン済みのデバイスで承認するか、リカバリーキーを使ってください。",
@@ -144,10 +144,10 @@ const settingsFill: Record<string, string> = {
   "After 3": "3話後",
   "After 4": "4話後",
   "After 5": "5話後",
-  "Remotes are served by the desktop app. Open these settings on your computer's Harbor to get the links.":
-    "リモコンはデスクトップアプリから提供されます。リンクを取得するには、パソコンのHarborでこの設定を開いてください。",
-  "Harbor on other devices": "ほかのデバイスでHarborを使う",
-  "Serve Harbor on your network": "ネットワーク上でHarborを公開",
+  "Remotes are served by the desktop app. Open these settings on your computer's Loaf to get the links.":
+    "リモコンはデスクトップアプリから提供されます。リンクを取得するには、パソコンのLoafでこの設定を開いてください。",
+  "Loaf on other devices": "ほかのデバイスでLoafを使う",
+  "Serve Loaf on your network": "ネットワーク上でLoafを公開",
   "One switch powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "このページのすべての機能を1つのスイッチで有効にします。Webアプリ、スマートフォンリモコン、マンガリーダーリモコンが対象です。",
   "Phone remote": "スマートフォンリモコン",
@@ -159,19 +159,19 @@ const settingsFill: Record<string, string> = {
     "上のスイッチをオンにすると、スマートフォンリモコンとマンガリーダーリモコンのアドレスがここに表示されます。",
   "On a beta that's giving you trouble? Pick an earlier build below and run its installer over your current copy. Your library, settings, and downloads all stay put.":
     "ベータ版で問題が起きていますか？下から以前のビルドを選び、現在のアプリに上書きする形でインストーラーを実行してください。ライブラリ、設定、ダウンロードはすべてそのまま維持されます。",
-  "While beta updates are on, Harbor offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one.":
-    "ベータアップデートがオンの間は、次回の確認時にHarborが最新ビルドを再び案内します。以前のビルドを使い続けるには、上でベータアップデートをオフにしてください。",
-  "Picture shaders run on the bundled mpv engine in the Harbor desktop app. They have no effect in the browser.":
-    "映像シェーダーは、Harborデスクトップアプリに同梱のmpvエンジンで動作します。ブラウザでは効果がありません。",
+  "While beta updates are on, Loaf offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one.":
+    "ベータアップデートがオンの間は、次回の確認時にLoafが最新ビルドを再び案内します。以前のビルドを使い続けるには、上でベータアップデートをオフにしてください。",
+  "Picture shaders run on the bundled mpv engine in the Loaf desktop app. They have no effect in the browser.":
+    "映像シェーダーは、Loafデスクトップアプリに同梱のmpvエンジンで動作します。ブラウザでは効果がありません。",
   "Download the desktop app to use shaders.":
     "シェーダーを使うにはデスクトップアプリをダウンロードしてください。",
   "More picture shaders": "その他の映像シェーダー",
-  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "mpv向けに移植されたニューラルアップスケーラー、シャープ化、HDRトーンマッピングです。各ツールは作者が公開しており、Harborには同梱されていません。必要なものをダウンロードすると、Harborが正しい順序で連結してプレーヤーに適用します。",
+  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "mpv向けに移植されたニューラルアップスケーラー、シャープ化、HDRトーンマッピングです。各ツールは作者が公開しており、Loafには同梱されていません。必要なものをダウンロードすると、Loafが正しい順序で連結してプレーヤーに適用します。",
   Cleared: "消去済み",
   "Storage overview": "ストレージ概要",
-  "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
-    "Harborが保存するデータはすべてこのコンピューター上にあります。空き容量が少なくなった場合は、以下のキャッシュを消去してください。閲覧に応じてHarborが再作成します。",
+  "Everything Loaf saves lives on this computer. If space runs low, clear a cache below; Loaf rebuilds them as you browse.":
+    "Loafが保存するデータはすべてこのコンピューター上にあります。空き容量が少なくなった場合は、以下のキャッシュを消去してください。閲覧に応じてLoafが再作成します。",
   "Settings storage": "設定データ",
   "Clear caches": "キャッシュを消去",
   "Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.":
@@ -185,8 +185,8 @@ const settingsFill: Record<string, string> = {
   "Parsed playlists, program guide, and series info. Re-downloads on next open.":
     "解析済みのプレイリスト、番組表、シリーズ情報です。次回開いたときに再ダウンロードされます。",
   "Dead stream marks": "無効なストリームのマーク",
-  "Sources Harbor flagged as broken. Clear to give them another chance.":
-    "Harborが無効と判定したソースです。もう一度試すには消去してください。",
+  "Sources Loaf flagged as broken. Clear to give them another chance.":
+    "Loafが無効と判定したソースです。もう一度試すには消去してください。",
   "Continue Watching suggestions cache": "「視聴を続ける」の候補キャッシュ",
   "Resurface picks for the home rail. Rebuilds overnight.":
     "ホームの列に候補を再表示します。毎晩再作成されます。",
@@ -200,11 +200,11 @@ const settingsFill: Record<string, string> = {
   "Any Stremio subtitle addons you have installed are searched here too.":
     "インストール済みのStremio字幕アドオンも検索対象になります。",
   "Subtitle sources": "字幕ソース",
-  "Harbor searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
-    "Harborは有効なすべてのソースを同時に検索し、結果を統合して重複のない1つの一覧にまとめます。取得を停止するには、そのソースをオフにしてください。",
+  "Loaf searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
+    "Loafは有効なすべてのソースを同時に検索し、結果を統合して重複のない1つの一覧にまとめます。取得を停止するには、そのソースをオフにしてください。",
   OpenSubtitles: "OpenSubtitles",
-  "Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.":
-    "Harbor内蔵のOpenSubtitles検索です。デフォルトでオンになっています。OpenSubtitlesアドオンをインストールすると、結果が重複しないよう内蔵検索は自動的に無効になります。",
+  "Loaf's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.":
+    "Loaf内蔵のOpenSubtitles検索です。デフォルトでオンになっています。OpenSubtitlesアドオンをインストールすると、結果が重複しないよう内蔵検索は自動的に無効になります。",
   Wyzie: "Wyzie",
   "A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases.":
     "高速なコミュニティ字幕インデックスです。デフォルトではオフです。新作やニッチな作品の検索範囲を広げるにはオンにしてください。",
@@ -226,8 +226,8 @@ const settingsFill: Record<string, string> = {
   "Poster dock magnification": "ポスター列のDock風拡大",
   "Liquid Glass": "リキッドガラス",
   "Use liquid glass": "リキッドガラスを使用",
-  "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Harbor.":
-    "検索ピルと列のスクロール矢印にリキッドガラスを使用します。以下の外観設定は、Harbor内のすべてのガラスサーフェスで共通です。",
+  "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Loaf.":
+    "検索ピルと列のスクロール矢印にリキッドガラスを使用します。以下の外観設定は、Loaf内のすべてのガラスサーフェスで共通です。",
   "Enhanced liquid glass": "強化リキッドガラス",
   "A richer glass treatment. May look better while using more graphics resources.":
     "より表現豊かなガラス効果です。グラフィックスリソースの使用量は増えますが、見栄えが向上する場合があります。",
@@ -235,30 +235,30 @@ const settingsFill: Record<string, string> = {
   "Glass blur": "ガラスのぼかし",
   "Glass tint": "ガラスの色合い",
   "Featured source": "注目コンテンツのソース",
-  "What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows.":
-    "ヒーローエリアに表示する内容です。「トレンド」はHarborが提供する最新の人気ランキングで、1日に何度も更新されます。「クラシック」は自分のホームの列を使用します。",
+  "What fills the hero. Trending is a fresh top list from Loaf, refreshed through the day. Classic uses your own Home rows.":
+    "ヒーローエリアに表示する内容です。「トレンド」はLoafが提供する最新の人気ランキングで、1日に何度も更新されます。「クラシック」は自分のホームの列を使用します。",
   Classic: "クラシック",
-  "When Harbor sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
-    "Harborを前面で操作せずにいると、時計とトレンド情報を重ねた映画のような背景がゆっくり切り替わります。マウスなどを動かすかキーを押すと戻ります。デフォルトではオフです。",
+  "When Loaf sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
+    "Loafを前面で操作せずにいると、時計とトレンド情報を重ねた映画のような背景がゆっくり切り替わります。マウスなどを動かすかキーを押すと戻ります。デフォルトではオフです。",
   "3 min": "3分",
   "5 min": "5分",
   "10 min": "10分",
   "15 min": "15分",
   "Moving the window": "ウィンドウの移動",
-  "Choose where you can grab Harbor to drag it around your screen.":
-    "Harborを画面上でドラッグするときにつかめる領域を選択します。",
-  "Turn off the native window title bar above to use Harbor's hybrid bar instead.":
-    "Harborのハイブリッドバーを使用するには、上にあるシステム標準のウィンドウタイトルバーをオフにしてください。",
-  "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
-    "システムになじむすっきりしたウィンドウボタンを上隅に配置し、ホバー時にラベルを表示します。macOSでは信号機風の丸いボタンになります。Harborに溶け込みながら、システム標準のタイトルバーのように操作できます。",
-  "The operating system draws native window controls, so Harbor cannot change their appearance.":
-    "ウィンドウの標準コントロールはOSによって描画されるため、Harborでは外観を変更できません。",
+  "Choose where you can grab Loaf to drag it around your screen.":
+    "Loafを画面上でドラッグするときにつかめる領域を選択します。",
+  "Turn off the native window title bar above to use Loaf's hybrid bar instead.":
+    "Loafのハイブリッドバーを使用するには、上にあるシステム標準のウィンドウタイトルバーをオフにしてください。",
+  "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Loaf while feeling like your system's own title bar.":
+    "システムになじむすっきりしたウィンドウボタンを上隅に配置し、ホバー時にラベルを表示します。macOSでは信号機風の丸いボタンになります。Loafに溶け込みながら、システム標準のタイトルバーのように操作できます。",
+  "The operating system draws native window controls, so Loaf cannot change their appearance.":
+    "ウィンドウの標準コントロールはOSによって描画されるため、Loafでは外観を変更できません。",
   "Choose how Watch Together and the minimize, maximize, and close buttons look. Liquid glass replaces the clean transparent controls.":
     "「一緒に観る」と、最小化、最大化、閉じるボタンの外観を選びます。リキッドガラスにすると、シンプルな透明コントロールが置き換わります。",
   Filled: "塗りつぶし",
   "Drag the window from anywhere": "どこをドラッグしてもウィンドウを移動",
-  "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
-    "上部バーだけでなく、ページ内の何もない場所をドラッグしてHarborを移動できます。ページ内をクリックしたときにウィンドウがずれないようにするには、オフのままにしてください。",
+  "Move Loaf by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
+    "上部バーだけでなく、ページ内の何もない場所をドラッグしてLoafを移動できます。ページ内をクリックしたときにウィンドウがずれないようにするには、オフのままにしてください。",
   "Stream priority": "ストリームの優先順位",
   "Results from addons higher in this list come first. If one finds nothing, the next fills in.":
     "このリストで上位のアドオンの結果が優先されます。見つからなければ、次のアドオンが補います。",
@@ -271,8 +271,8 @@ const settingsFill: Record<string, string> = {
   "{n} addons don't provide streams and aren't listed.":
     "{n}件のアドオンはストリームを提供していないため、一覧に表示されません。",
   "Moved {name} to position {n} of {total}": "{name}を{total}件中{n}番目に移動しました",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Stream priority below decides which addon leads, in both modes.":
-    "Harborランキングでは、評価の高いソースが先に表示されます。アドオン順では、StremioやVidiと同様に、各アドオンの結果が返された順に保たれます。どちらのモードでも、先頭にするアドオンは下のストリーム優先順位で決まります。",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Stream priority below decides which addon leads, in both modes.":
+    "Loafランキングでは、評価の高いソースが先に表示されます。アドオン順では、StremioやVidiと同様に、各アドオンの結果が返された順に保たれます。どちらのモードでも、先頭にするアドオンは下のストリーム優先順位で決まります。",
   "If a stream hasn't started playing in time (a dead source or an addon that's down), automatically try the next available stream. Off by default.":
     "ストリームが時間内に再生を開始しない場合（無効なソースや停止中のアドオンなど）、次に利用できるストリームを自動的に試します。初期設定ではオフです。",
   "How long to wait first": "最初の待ち時間",
@@ -280,8 +280,8 @@ const settingsFill: Record<string, string> = {
     "低速なアドオンやP2Pソースは、開始まで10秒以上かかることがあります。開始する前にストリームがスキップされる場合は、この時間を長くしてください。",
   "{n} sec": "{n}秒",
   "Only start the P2P engine when needed": "必要なときだけP2Pエンジンを起動",
-  "Harbor normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
-    "通常、Harborは最初のP2Pストリームへすばやく接続できるよう、起動時にP2Pエンジンを開始します。そのため、何も視聴していないときもDHTノードが動作し、ネットワークと通信します。従量制または通信量に制限のある接続では、これをオンにしてください。実際にP2Pストリームを初めて再生したときにエンジンが起動するようになります。次回の起動時から有効になります。",
+  "Loaf normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
+    "通常、Loafは最初のP2Pストリームへすばやく接続できるよう、起動時にP2Pエンジンを開始します。そのため、何も視聴していないときもDHTノードが動作し、ネットワークと通信します。従量制または通信量に制限のある接続では、これをオンにしてください。実際にP2Pストリームを初めて再生したときにエンジンが起動するようになります。次回の起動時から有効になります。",
   "What fullscreen does": "全画面表示の動作",
   "True fullscreen": "全画面表示",
   Maximize: "最大化",
@@ -289,8 +289,8 @@ const settingsFill: Record<string, string> = {
   "Show a second subtitle in another language at the same time. Handy when you are learning a language: keep the one you are learning as your main subtitle, and put your own language here.":
     "別の言語の字幕を同時にもう1つ表示します。語学学習に便利です。学習中の言語をメイン字幕にして、母語をこちらに設定してください。",
   "Second subtitle language": "第2字幕の言語",
-  "Harbor loads it automatically when a track in that language exists. You can also set or clear the second track for one video from the subtitle menu in the player.":
-    "その言語の字幕トラックがある場合、Harborが自動的に読み込みます。プレイヤーの字幕メニューから、その動画だけ第2字幕を設定または解除することもできます。",
+  "Loaf loads it automatically when a track in that language exists. You can also set or clear the second track for one video from the subtitle menu in the player.":
+    "その言語の字幕トラックがある場合、Loafが自動的に読み込みます。プレイヤーの字幕メニューから、その動画だけ第2字幕を設定または解除することもできます。",
   "Where it shows": "表示位置",
   "Top of the screen": "画面上部",
   "Above the main line": "メイン字幕の上",
@@ -301,31 +301,31 @@ const settingsFill: Record<string, string> = {
     "Debridgeを含む{n}個のアドオンを運用します。TorBoxとUsenetのアカウントも付属するため、debridサービスを別途購入する必要はありません。",
   "Includes Comet, MediaFusion, AIOStreams, StremThru, Jackettio and more, plus TorBox and Usenet accounts. No Docker, no server, no config.":
     "Comet、MediaFusion、AIOStreams、StremThru、Jackettioなどに加え、TorBoxとUsenetのアカウントも含まれます。Dockerもサーバーも設定も不要です。",
-  "Support Harbor": "Harborを支援",
-  "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
-    "HarborのバックエンドはElfHosted上で稼働しています。頼まれたわけでもないのに運営を引き受けてくれました。Harborはこれまで一切料金を請求していません。",
-  "If you want to put money somewhere and you use Harbor, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Harbor depends on stay paid for.":
-    "Harborを利用していて支援にお金を使いたいなら、ElfHostedのサブスクリプションが最も役立ちます。管理済みインスタンスを利用でき、Harborが依存するサーバーの費用も支えられます。",
+  "Support Loaf": "Loafを支援",
+  "Loaf's backend runs on ElfHosted. They took it on without being asked, and Loaf has never charged for anything.":
+    "LoafのバックエンドはElfHosted上で稼働しています。頼まれたわけでもないのに運営を引き受けてくれました。Loafはこれまで一切料金を請求していません。",
+  "If you want to put money somewhere and you use Loaf, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Loaf depends on stay paid for.":
+    "Loafを利用していて支援にお金を使いたいなら、ElfHostedのサブスクリプションが最も役立ちます。管理済みインスタンスを利用でき、Loafが依存するサーバーの費用も支えられます。",
   "Browse ElfHosted": "ElfHostedを見る",
-  "Donating to Harbor": "Harborへの寄付",
-  "Short version: don't. Harbor takes no donations and no cut of anything on this page.":
-    "要するに、寄付は不要です。Harborは寄付を受け付けず、このページから収益も得ていません。",
+  "Donating to Loaf": "Loafへの寄付",
+  "Short version: don't. Loaf takes no donations and no cut of anything on this page.":
+    "要するに、寄付は不要です。Loafは寄付を受け付けず、このページから収益も得ていません。",
   "People have offered plenty of times and the answer has stayed no. If you were going to send something, send it to ElfHosted above so the infrastructure stays up, or to one of the charities below. Both do more good than paying me would.":
     "これまで何度も申し出をいただきましたが、答えは変わらず「いいえ」です。お金を送りたい場合は、インフラを維持できるよう上記のElfHostedへ送るか、下記の慈善団体へ寄付してください。私に支払うより、どちらも有意義に役立てられます。",
   "If you would rather give it away": "寄付するなら",
-  "No affiliation, no referral links, and Harbor gets nothing from these. They are just places where money goes further than it does here.":
-    "提携も紹介リンクもなく、Harborが収益を得ることもありません。ここに送るより、お金を有効に役立てられる寄付先を紹介しているだけです。",
+  "No affiliation, no referral links, and Loaf gets nothing from these. They are just places where money goes further than it does here.":
+    "提携も紹介リンクもなく、Loafが収益を得ることもありません。ここに送るより、お金を有効に役立てられる寄付先を紹介しているだけです。",
   "Insecticide-treated nets. One of the most cost-effective interventions measured.":
     "殺虫剤処理済みの蚊帳。費用対効果が特に高いことが実証された支援策の一つです。",
   "Cash straight to people living in extreme poverty, no strings.":
     "極度の貧困状態にある人々へ、条件なしで直接現金を届けます。",
   "Emergency medical care in crisis zones.": "危機地域での緊急医療支援。",
-  "Keeps the web's memory alive. Harbor would be poorer without it.":
-    "ウェブの記憶を守っています。これがなければ、Harborで得られる情報も少なくなります。",
+  "Keeps the web's memory alive. Loaf would be poorer without it.":
+    "ウェブの記憶を守っています。これがなければ、Loafで得られる情報も少なくなります。",
   "Who pays for the servers, and where to put money if you want to.":
     "サーバー費用を負担しているのは誰か、支援したい場合はどこにお金を送ればよいかをご案内します。",
-  "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
-    "Harborのバックエンドをオンラインで維持するには実際に費用がかかりますが、コミュニティが負担せずに済むようElfHostedが負担しています。継続を支える最善の方法はサブスクリプションへの加入であり、寄付ではありません。自分用の環境に必要な本格的なインフラを利用しながら、Harborの運営も同時に支えられます。",
+  "Keeping Loaf's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Loaf stays funded at the same time.":
+    "Loafのバックエンドをオンラインで維持するには実際に費用がかかりますが、コミュニティが負担せずに済むようElfHostedが負担しています。継続を支える最善の方法はサブスクリプションへの加入であり、寄付ではありません。自分用の環境に必要な本格的なインフラを利用しながら、Loafの運営も同時に支えられます。",
   "Private Stremio add-ons with 10x the rate limits and built-in stream proxying, from $9 a month.":
     "レート上限が10倍で、ストリームプロキシを内蔵したプライベートStremioアドオン。月額$9から。",
   "Managed Plex, Emby, or Jellyfin, running in minutes with no hardware and no Docker.":
@@ -336,8 +336,8 @@ const settingsFill: Record<string, string> = {
     "毎日のバックアップ、自動更新、監視をすべてお任せできます。",
   "Month to month, cancel anytime, and you can try the whole thing for $1 for a week.":
     "月単位でいつでも解約可能。すべての機能を1週間$1で試せます。",
-  "Short version: don't. Harbor takes no donations.":
-    "要するに、寄付は不要です。Harborは寄付を受け付けていません。",
+  "Short version: don't. Loaf takes no donations.":
+    "要するに、寄付は不要です。Loafは寄付を受け付けていません。",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
     "お金を送りたい場合は、サーバー費用を支えられるよう上記のElfHostedへ送るか、下記の慈善団体へ寄付してください。どちらも、より有意義に役立てられます。",
   "Badges for giving": "支援でもらえるバッジ",
@@ -356,15 +356,15 @@ const settingsFill: Record<string, string> = {
   "Emergency medical care in crisis zones, independent of politics.":
     "紛争・災害地域で、政治に左右されない緊急医療を提供しています。",
   "Built on Stremio": "Stremioを基盤に構築",
-  "Harbor would not be possible without Stremio. It is the foundation everything here is built on.":
-    "StremioなしにHarborは実現できませんでした。StremioはHarborのすべてを支える基盤です。",
-  "Harbor speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
-    "HarborはStremioのアドオンプロトコルに対応しており、アドオンのエコシステム全体も彼らの取り組みから生まれました。Stremioはコミュニティの支援で運営され、支援者は実験的な機能を先行利用できます。余裕があれば、Stremioへの支援もご検討ください。",
+  "Loaf would not be possible without Stremio. It is the foundation everything here is built on.":
+    "StremioなしにLoafは実現できませんでした。StremioはLoafのすべてを支える基盤です。",
+  "Loaf speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
+    "LoafはStremioのアドオンプロトコルに対応しており、アドオンのエコシステム全体も彼らの取り組みから生まれました。Stremioはコミュニティの支援で運営され、支援者は実験的な機能を先行利用できます。余裕があれば、Stremioへの支援もご検討ください。",
   "Support Stremio": "Stremioを支援",
-  "Stremio Supporters get a special badge on their Harbor profile.":
-    "Stremioの支援者には、Harborプロフィールで特別なバッジが付与されます。",
-  "Who keeps the lights on, what Harbor is built on, and where to put money if you want to.":
-    "Harborの運営を支える人々、基盤となる技術、支援したい場合の寄付先をご紹介します。",
+  "Stremio Supporters get a special badge on their Loaf profile.":
+    "Stremioの支援者には、Loafプロフィールで特別なバッジが付与されます。",
+  "Who keeps the lights on, what Loaf is built on, and where to put money if you want to.":
+    "Loafの運営を支える人々、基盤となる技術、支援したい場合の寄付先をご紹介します。",
   "Support ElfHosted or Stremio, or give to any charity below, and the badge lands on your profile.":
     "ElfHostedかStremioを支援するか、下記の慈善団体に寄付すると、プロフィールにバッジが付きます。",
   "Fullscreen clock": "全画面時計",
@@ -408,21 +408,21 @@ const settingsFill: Record<string, string> = {
   "Could not reach TMDB. Check the connection.":
     "TMDBに接続できませんでした。接続を確認してください。",
   "Edge margin": "画面端の余白",
-  "Finish setting up Harbor": "Harborの設定を完了",
+  "Finish setting up Loaf": "Loafの設定を完了",
   "Get one free at {url}": "{url}で無料取得",
   "Getting a code ready…": "コードを準備中…",
-  Harbor: "Harbor",
-  "Harbor needs a TMDB key for artwork, rows and collections. It is free.":
+  Loaf: "Loaf",
+  "Loaf needs a TMDB key for artwork, rows and collections. It is free.":
     "アートワーク、列、コレクションの表示にはTMDBキーが必要です。無料で取得できます。",
-  "Harbor plays IPTV from your own provider. Add a playlist and the guide fills in.":
-    "Harborでは、ご契約中のプロバイダーのIPTVを再生できます。プレイリストを追加すると、番組表が表示されます。",
+  "Loaf plays IPTV from your own provider. Add a playlist and the guide fills in.":
+    "Loafでは、ご契約中のプロバイダーのIPTVを再生できます。プレイリストを追加すると、番組表が表示されます。",
   Interface: "インターフェース",
   "Live TV playlists": "ライブTVプレイリスト",
   "Nothing connected yet. Scan a code with your phone.":
     "まだ何も接続されていません。スマートフォンでコードをスキャンしてください。",
   "Phone setup is off": "スマートフォンでの設定はオフです",
-  "Press OK on a field to type, or use the Harbor remote on your phone.":
-    "入力欄でOKを押して文字を入力するか、スマートフォンのHarborリモコンを使用してください。",
+  "Press OK on a field to type, or use the Loaf remote on your phone.":
+    "入力欄でOKを押して文字を入力するか、スマートフォンのLoafリモコンを使用してください。",
   "Raise this only if your TV cuts off the edges of the picture.":
     "テレビで画面の端が切れる場合のみ、この値を上げてください。",
   "Replace the saved key": "保存済みのキーを置き換える",
@@ -441,12 +441,12 @@ const settingsFill: Record<string, string> = {
   "Type a key on this TV": "このテレビでキーを入力",
   "Your Stremio library": "Stremioライブラリ",
   "{count} added": "{count}件追加",
-  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
-    "リアルタイムの顔スキャンではデバイス上のAIモデルが読み込まれ、再生中のRAM、CPU、GPUの使用量が大幅に増える場合があります。Harborの動作が遅くなったり、デバイスが熱くなったりする場合はオフにしてください。",
+  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Loaf slows down or your device gets hot.":
+    "リアルタイムの顔スキャンではデバイス上のAIモデルが読み込まれ、再生中のRAM、CPU、GPUの使用量が大幅に増える場合があります。Loafの動作が遅くなったり、デバイスが熱くなったりする場合はオフにしてください。",
   "Borderless window": "ボーダーレスウィンドウ",
   "Re-enter password": "パスワードをもう一度入力",
   "Passwords don't match.": "パスワードが一致しません。",
-  "Use your Harbor password": "Harbor のパスワードを使う",
+  "Use your Loaf password": "Loaf のパスワードを使う",
   "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
     "一度入力すれば、サインイン情報が他のデバイスにも引き継がれます。パスワード自体は送信されません。",
 };

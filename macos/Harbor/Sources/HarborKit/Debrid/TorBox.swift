@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 
-/// lib/debrid/torbox.ts, the only one of the five Harbor can tell to fetch a torrent.
+/// lib/debrid/torbox.ts, the only one of the five Loaf can tell to fetch a torrent.
 struct TorBox: DebridService {
     let slug = DebridSlug.tb
     let key: String

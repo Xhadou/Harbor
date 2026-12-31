@@ -38,7 +38,7 @@ test("open settings is a configurable Global Ctrl+S command", () => {
     scope: "Global",
     group: "Navigation",
     label: "Open settings",
-    description: "Open Harbor's settings outside playback.",
+    description: "Open Loaf's settings outside playback.",
     defaultBinding: "ctrl+s",
   });
 });
@@ -327,7 +327,7 @@ test("the player lock listener ignores competing player actions while locked", a
 });
 
 test("supported catalogs translate the open-settings description", () => {
-  const source = "Open Harbor's settings outside playback.";
+  const source = "Open Loaf's settings outside playback.";
   for (const [locale, catalog] of [
     ["ar", arSettings],
     ["pt", ptSettings],

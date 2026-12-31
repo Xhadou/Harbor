@@ -58,13 +58,13 @@ const used: Record<string, string> = {
     "يكبّر الملصقات المجاورة بلطف أثناء تنقّلك عبر صف الملصقات.",
   "German Cinema": "السينما الألمانية",
   "German Films": "أفلام ألمانية",
-  "Harbor Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
-    "يقيّم ترتيب Harbor مسيرة كاملة، لا عملًا ناجحًا واحدًا. أربعة عوامل تحرّك الترتيب: مستوى جودة الأعمال في المتوسط، ومقدار ما نال منها إشادة واسعة، والجوائز الكبرى التي فازت بها، وعدد المرات التي حمل فيها الشخص العمل كبطل. تُرجَّح كل ركيزة وتُجمع، ثم تُعدَّل حسب اتساع مجمل الأعمال وحداثتها. يظهر على البطاقة كل رقم يغذّي النتيجة، لتعرف السبب دائمًا.",
-  "Harbor could not find these": "لم يعثر Harbor على هذه",
-  "Harbor loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
-    "يحمّل Harbor مرشّح svpflow الأصلي عبر VapourSynth ويشغّل SVP Manager عند توفره. أعد التشغيل للتطبيق.",
-  "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
-    "قوائم Harbor وتسمياته. لغات الترجمة تأتي لاحقًا، ويمكنك تغيير كليهما من الإعدادات.",
+  "Loaf Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
+    "يقيّم ترتيب Loaf مسيرة كاملة، لا عملًا ناجحًا واحدًا. أربعة عوامل تحرّك الترتيب: مستوى جودة الأعمال في المتوسط، ومقدار ما نال منها إشادة واسعة، والجوائز الكبرى التي فازت بها، وعدد المرات التي حمل فيها الشخص العمل كبطل. تُرجَّح كل ركيزة وتُجمع، ثم تُعدَّل حسب اتساع مجمل الأعمال وحداثتها. يظهر على البطاقة كل رقم يغذّي النتيجة، لتعرف السبب دائمًا.",
+  "Loaf could not find these": "لم يعثر Loaf على هذه",
+  "Loaf loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
+    "يحمّل Loaf مرشّح svpflow الأصلي عبر VapourSynth ويشغّل SVP Manager عند توفره. أعد التشغيل للتطبيق.",
+  "Loaf's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
+    "قوائم Loaf وتسمياته. لغات الترجمة تأتي لاحقًا، ويمكنك تغيير كليهما من الإعدادات.",
   "Hide breakdown": "إخفاء التفصيل",
   "Hide card": "إخفاء البطاقة",
   "Hide until the next episode airs, or keep showing a countdown to when it drops.":
@@ -72,7 +72,7 @@ const used: Record<string, string> = {
   "High is sized to your screen and looks identical to full res on far less memory. Balanced saves the most. Maximum keeps original resolution.":
     "الجودة العالية مضبوطة على مقاس شاشتك وتبدو مطابقة للدقة الكاملة بذاكرة أقل بكثير. المتوازنة توفّر الأكثر. القصوى تحافظ على الدقة الأصلية.",
   "Hover a band to inspect a pillar": "مرّر المؤشر فوق شريط لمعاينة ركيزة",
-  "How Harbor Rank works": "كيف يعمل ترتيب Harbor",
+  "How Loaf Rank works": "كيف يعمل ترتيب Loaf",
   "How cards look across Home, Discover, and your library. The preview updates live.":
     "شكل البطاقات في الرئيسية واكتشف ومكتبتك. تتحدّث المعاينة مباشرةً.",
   "How the four pillars are weighted": "كيف تُرجَّح الركائز الأربع",
@@ -83,8 +83,8 @@ const used: Record<string, string> = {
   Insert: "إدراج",
   "Install more shaders in Settings, Shaders to switch between them here.":
     "ثبّت مزيدًا من المظللات من الإعدادات، قسم المظللات، للتبديل بينها هنا.",
-  "Installed and detected. Harbor found the native svpflow plugins and VapourSynth script library.":
-    "مثبّت ومكتشَف. عثر Harbor على إضافات svpflow الأصلية ومكتبة نصوص VapourSynth.",
+  "Installed and detected. Loaf found the native svpflow plugins and VapourSynth script library.":
+    "مثبّت ومكتشَف. عثر Loaf على إضافات svpflow الأصلية ومكتبة نصوص VapourSynth.",
   "Installed packs": "الحزم المثبّتة",
   "Installed shaders": "المظللات المثبّتة",
   "Italian Cinema": "السينما الإيطالية",
@@ -92,8 +92,8 @@ const used: Record<string, string> = {
   "Japanese Films": "أفلام يابانية",
   "Korean Films": "أفلام كورية",
   "Last source tried": "آخر مصدر جُرّب",
-  "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
-    "مثبّتات متبقية من تحديثات سابقة، ومقاطع دعائية مخزّنة مؤقتًا، وملفات عمل مؤقتة للبثّ. يمسح Harbor القديم منها عند الإقلاع، ويُبقي على أحدث مثبّت فقط.",
+  "Leftover installers from past updates, cached trailers, and casting scratch files. Loaf clears old ones on launch, keeping only the most recent installer.":
+    "مثبّتات متبقية من تحديثات سابقة، ومقاطع دعائية مخزّنة مؤقتًا، وملفات عمل مؤقتة للبثّ. يمسح Loaf القديم منها عند الإقلاع، ويُبقي على أحدث مثبّت فقط.",
   "Local storage is full, these ratings live on your account only.":
     "التخزين المحلي ممتلئ، هذه التقييمات موجودة على حسابك فقط.",
   "Mark all read": "تعليم الكل كمقروء",
@@ -140,12 +140,12 @@ const used: Record<string, string> = {
   "Russian Films": "أفلام من روسيا",
   "Russian Movies": "أفلام روسية",
   SCORE: "النتيجة",
-  "SVP is not supported by this Harbor package.": "حزمة Harbor هذه لا تدعم SVP.",
+  "SVP is not supported by this Loaf package.": "حزمة Loaf هذه لا تدعم SVP.",
   Shaders: "المظللات",
   "Show card": "إظهار البطاقة",
   "Showing last synced ranking": "عرض آخر ترتيب متزامن",
-  "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
-    "سجّل الدخول إلى حسابك في Harbor أولًا. تُحفظ التقييمات المستوردة في ملفك الشخصي.",
+  "Sign in to your Loaf account first. Imported ratings are saved to your profile.":
+    "سجّل الدخول إلى حسابك في Loaf أولًا. تُحفظ التقييمات المستوردة في ملفك الشخصي.",
   "Something went wrong reaching the ranking feed.": "حدث خطأ أثناء الوصول إلى موجز الترتيب.",
   Sort: "ترتيب",
   "Soviet Classics": "كلاسيكيات سوفيتية",

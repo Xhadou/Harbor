@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code and data in Harbor's own files that come from somebody else's project.
+"""Code and data in Loaf's own files that come from somebody else's project.
 
 No package manager knows of these, so the notices of every app that holds them take them from here:
 mac-third-party.py imports `ported()`; other builds can print the finished section instead:

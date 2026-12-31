@@ -26,7 +26,7 @@ public final class TroubleDesk {
         let file = CrashReport.file(in: AppPaths.support)
         shared.crash = CrashReport.take(from: file)
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let head = "version: \(AppModel.version)\nplatform: macOS \(osVersion) \(machine)\nimage: \(Bundle.main.executableURL?.lastPathComponent ?? "Harbor")\n"
+        let head = "version: \(AppModel.version)\nplatform: macOS \(osVersion) \(machine)\nimage: \(Bundle.main.executableURL?.lastPathComponent ?? "Loaf")\n"
         harbor_crash_watch(file.path, head)
         NSSetUncaughtExceptionHandler { e in harbor_crash_note("\(e.name.rawValue): \(e.reason ?? "")") }
     }
@@ -47,7 +47,7 @@ public final class TroubleDesk {
     // MARK: The crash page
 
     static let crashTitle = trKey("Previous native crash")
-    static let crashWords = trKey("Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.")
+    static let crashWords = trKey("Sorry, Loaf crashed the last time it was running. You can review the details and choose whether to send a report.")
 
     func putAwayCrash(reduce: Bool) { withAnimation(reduce ? Motion.reduced : Motion.quick) { crash = nil } }
 
@@ -59,7 +59,7 @@ public final class TroubleDesk {
             let said = Self.about(model), end: Sending
             do {
                 end = .sent(try await BugReport.send(crash, title: Self.crashTitle, message: Self.crashWords, said, to: HarborEnvironment.serviceURL(model.environment)))
-            } catch { end = .failed((error as? BugReport.Refused).map { tr($0.message) } ?? tr("Couldn't reach Harbor. Check your connection and try again.")) }
+            } catch { end = .failed((error as? BugReport.Refused).map { tr($0.message) } ?? tr("Couldn't reach Loaf. Check your connection and try again.")) }
             withAnimation(Motion.quick) { sending = end }
         }
     }
@@ -103,7 +103,7 @@ public final class TroubleDesk {
 
     /// What this run wrote down as gone wrong, the last 20. Reading it takes the system seconds.
     static func problems() async -> [BugReport.Diagnostics.Problem] {
-        let own = [AppPaths.bundleId, "Harbor"]
+        let own = [AppPaths.bundleId, "Loaf"]
         return await Task.detached(priority: .utility) {
             guard let store = try? OSLogStore(scope: .currentProcessIdentifier),
                   let all = try? store.getEntries(matching: NSPredicate(format: "subsystem IN %@", own)) else { return [] }

@@ -20,9 +20,9 @@ public struct LayoutProfiles: Equatable, Sendable {
         public var words: (String, [String: String]) {
             switch self {
             case .notJSON: (trKey("Not valid JSON. The file may be corrupted."), [:])
-            case .notALayout: (trKey("File is not a Harbor layout profile."), [:])
+            case .notALayout: (trKey("File is not a Loaf layout profile."), [:])
             case .noConfig: (trKey("Profile file has no chrome config."), [:])
-            case .version(let v): (trKey("Unsupported profile version ({version}). Update Harbor or use an older profile."), ["version": v])
+            case .version(let v): (trKey("Unsupported profile version ({version}). Update Loaf or use an older profile."), ["version": v])
             case .tooLarge(let mb): (trKey("Profile data is too large ({mb} MB). Remove unused custom icons or delete an old profile, then try again."), ["mb": mb])
             }
         }

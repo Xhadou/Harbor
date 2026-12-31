@@ -75,7 +75,7 @@ test("a kept mark keeps its watched flag too", () => {
   assert.equal(isWatchedFlagged("tt1"), true);
 });
 
-test("an unwatched record a minute after the mark is Harbor's own progress write and is kept", () => {
+test("an unwatched record a minute after the mark is Loaf's own progress write and is kept", () => {
   fresh();
   markAt("tt1", MARKED);
   reconcileRemoteWatched([item("tt1", "movie", WITHIN_GRACE)]);

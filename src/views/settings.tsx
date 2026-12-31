@@ -217,7 +217,7 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   plugins: {
     label: "Plugins",
-    sub: "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.",
+    sub: "Small scripts that find streams on sites Loaf does not know about, installed from repositories you choose.",
   },
   trakt: {
     label: "Trakt",
@@ -237,17 +237,17 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   letterboxd: {
     label: "Letterboxd",
-    sub: "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.",
+    sub: "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.",
   },
   relay: {
-    label: "Harbor Relay",
+    label: "Loaf Relay",
     sub: IS_WEB
-      ? "Watch Together rooms are routed through Harbor's hosted relay."
+      ? "Watch Together rooms are routed through Loaf's hosted relay."
       : "A Cloudflare Worker on your own account that hosts your Watch Together rooms.",
   },
   streaming: {
     label: "Streaming sources",
-    sub: "How Harbor finds and resolves playable streams. Debrid keys and addon installs live here.",
+    sub: "How Loaf finds and resolves playable streams. Debrid keys and addon installs live here.",
   },
   streamFilters: {
     label: "Stream filters",
@@ -255,11 +255,11 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   p2p: {
     label: "P2P & servers",
-    sub: "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.",
+    sub: "Loaf's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.",
   },
   language: {
     label: "Languages",
-    sub: "What language Harbor speaks, and which audio tracks it reaches for first.",
+    sub: "What language Loaf speaks, and which audio tracks it reaches for first.",
   },
   subtitles: {
     label: "Subtitles",
@@ -279,7 +279,7 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   shaders: {
     label: "Shaders",
-    sub: "GPU shaders that reshape the picture as it plays: Anime4K upscaling, HDR tone-mapping, neural upscalers, and sharpeners. Download the ones you want and Harbor applies them in the mpv engine.",
+    sub: "GPU shaders that reshape the picture as it plays: Anime4K upscaling, HDR tone-mapping, neural upscalers, and sharpeners. Download the ones you want and Loaf applies them in the mpv engine.",
   },
   playerLayout: {
     label: "Player layout",
@@ -287,11 +287,11 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   hotkeys: {
     label: "Hotkeys",
-    sub: "Every shortcut Harbor responds to. Click a binding to rebind it.",
+    sub: "Every shortcut Loaf responds to. Click a binding to rebind it.",
   },
   controllers: {
     label: "Controllers",
-    sub: "Use a game controller to browse Harbor and control playback. Tune the sticks and see the button map.",
+    sub: "Use a game controller to browse Loaf and control playback. Tune the sticks and see the button map.",
   },
   theme: {
     label: "Appearance",
@@ -303,7 +303,7 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   awardIcons: {
     label: "Award icons",
-    sub: "Install icon packs or upload your own image for every award. Packs are hosted by their makers, not bundled with Harbor.",
+    sub: "Install icon packs or upload your own image for every award. Packs are hosted by their makers, not bundled with Loaf.",
   },
   webhooks: {
     label: "Webhooks",
@@ -311,35 +311,35 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   bug: {
     label: "Report a bug",
-    sub: "Send a bug report straight to the Harbor team. Screenshots and screen recordings welcome.",
+    sub: "Send a bug report straight to the Loaf team. Screenshots and screen recordings welcome.",
   },
   support: {
-    label: "Support Harbor",
-    sub: "Who keeps the lights on, what Harbor is built on, and where to put money if you want to.",
+    label: "Support Loaf",
+    sub: "Who keeps the lights on, what Loaf is built on, and where to put money if you want to.",
   },
   licenses: {
     label: "Licenses & attribution",
-    sub: "Harbor's licence, the projects it is built on, and the people and services that make it possible.",
+    sub: "Loaf's licence, the projects it is built on, and the people and services that make it possible.",
   },
   icons: {
     label: "Icons & animation",
-    sub: "Every icon and animation drawn for Harbor, who drew them, and how to take one with you.",
+    sub: "Every icon and animation drawn for Loaf, who drew them, and how to take one with you.",
   },
   remotes: {
     label: "Remotes",
-    sub: "Harbor on your other devices: the web app and the phone remote.",
+    sub: "Loaf on your other devices: the web app and the phone remote.",
   },
   tv: {
     label: "TV Settings",
-    sub: "Set up your television from here. Everything on this page is written to your Harbor account and picked up by Big Picture on the TV, so you never have to type on a remote.",
+    sub: "Set up your television from here. Everything on this page is written to your Loaf account and picked up by Big Picture on the TV, so you never have to type on a remote.",
   },
   bigPicture: {
     label: "Big Picture",
-    sub: "A full screen, couch friendly Harbor for TVs, handhelds and big monitors. How it launches, the top-bar button, the interface sounds, and how it fills your screen.",
+    sub: "A full screen, couch friendly Loaf for TVs, handhelds and big monitors. How it launches, the top-bar button, the interface sounds, and how it fills your screen.",
   },
   storage: {
     label: "Storage",
-    sub: "See what Harbor stores on this computer and clear caches when you want the space back.",
+    sub: "See what Loaf stores on this computer and clear caches when you want the space back.",
   },
   trackers: {
     label: "Trackers",

@@ -172,7 +172,7 @@ test("a provider that does not confirm the season write is toasted by name", asy
   assert.equal(h.toasts.length, 1);
   assert.equal(h.toasts[0].tone, "error");
   assert.match(h.toasts[0].text, /Trakt/);
-  assert.match(h.toasts[0].text, /Updated: Harbor/);
+  assert.match(h.toasts[0].text, /Updated: Loaf/);
 });
 
 test("a click during a write on the same title says so instead of being dropped", async () => {

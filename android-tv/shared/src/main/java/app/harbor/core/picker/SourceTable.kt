@@ -119,7 +119,7 @@ object SourceTable {
     )
     private val calledSD = SourceNames.mark("""sd|(?!480|720)\d{3}[pi]""")
 
-    /** What a label can say, in the values Harbor has; it has none for the last. */
+    /** What a label can say, in the values Loaf has; it has none for the last. */
     private val labelled: List<Pair<Rx, Resolution?>> = listOf(
         SourceNames.mark("""2160[pi]|(?<!\d[.,])4k|u(?:ltra[ -]?)?hd""") to Resolution.k4,
         SourceNames.mark("""1080[pi]|f(?:ull[ -]?)?hd""") to Resolution.p1080,
@@ -152,7 +152,7 @@ object SourceTable {
         return if (nothingRead || (aboveSD.test(text) && !calledSD.test(text))) null else Resolution.sd
     }
 
-    /** Harbor's parser keeps one codec of a sound, and Atmos comes on top of these two. */
+    /** Loaf's parser keeps one codec of a sound, and Atmos comes on top of these two. */
     fun hasAtmos(p: ParsedStream): Boolean {
         val c = p.audio.codec
         return c == AudioCodec.atmos ||

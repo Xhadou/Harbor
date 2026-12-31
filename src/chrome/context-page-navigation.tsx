@@ -205,7 +205,7 @@ export function usePageContextTarget({ includePlayer = false } = {}): ContextMen
         reason: !canOpen
           ? isNuvioActive
             ? t("Sign in to Nuvio to open your profile.")
-            : t("Sign in to Harbor to open your profile.")
+            : t("Sign in to Loaf to open your profile.")
           : undefined,
         group: "pages",
         restoreFocus: false,
@@ -215,7 +215,7 @@ export function usePageContextTarget({ includePlayer = false } = {}): ContextMen
             throw new Error(
               isNuvioActive
                 ? t("Sign in to Nuvio to open your profile.")
-                : t("Sign in to Harbor to open your profile."),
+                : t("Sign in to Loaf to open your profile."),
             );
         },
       });

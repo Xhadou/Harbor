@@ -31,11 +31,11 @@ public extension SyncRun {
         case "never-worse" where d.reason.hasSuffix("below absolute floor"):
             return trKey("After the proposed adjustment, the subtitle lines still did not line up reliably with speech. No timing change was applied.")
         case "promotion":
-            return trKey("Harbor found a possible timing change, but the evidence was too weak to suggest it. Try Sync from playback during a scene with clear dialogue.")
+            return trKey("Loaf found a possible timing change, but the evidence was too weak to suggest it. Try Sync from playback during a scene with clear dialogue.")
         case "quality-measurement" where d.reason.contains("insufficient data"):
-            return trKey("Harbor couldn't read the audio needed to check the sync. If this is a torrent, let more of the video download; otherwise try a different source.")
+            return trKey("Loaf couldn't read the audio needed to check the sync. If this is a torrent, let more of the video download; otherwise try a different source.")
         case "quality-measurement" where ["timeout", "audio-unavailable", "ffmpeg-unavailable"].contains(where: d.reason.contains):
-            return trKey("Harbor couldn't finish verifying the subtitle timing through a separate audio read. Playback can still be fine. Try Sync from playback to analyze buffered audio, or use Manual offset.")
+            return trKey("Loaf couldn't finish verifying the subtitle timing through a separate audio read. Playback can still be fine. Try Sync from playback to analyze buffered audio, or use Manual offset.")
         default: return d.reason
         }
     }
@@ -95,16 +95,16 @@ public enum SyncPlayback {
         case "cache-subtitle-timeout": "Reading embedded subtitle timings from the playback cache timed out."
         case "cache-subtitle-track-ambiguous": "The playback cache does not contain exactly one embedded subtitle track. Turn off secondary subtitles and let more dialogue buffer before retrying."
         case "cache-subtitle-invalid": "The embedded subtitle timestamps could not be read reliably."
-        case "cache-subtitle-read-failed": "Harbor could not decode the embedded subtitle timings from the playback cache."
+        case "cache-subtitle-read-failed": "Loaf could not decode the embedded subtitle timings from the playback cache."
         case "cache-subtitle-insufficient": "Too few embedded subtitle timings are buffered. Let a dialogue scene play, then try again."
         case "cache-audio-timeline-timeout": "Verifying the buffered audio against the source timed out."
         case "cache-audio-timeline-cache-timeout": "Reading timestamps from the local playback cache timed out."
         case "cache-audio-timeline-source-timeout": "Opening or seeking the source stream to verify buffered audio timestamps timed out."
-        case "cache-audio-timeline-probe-failed": "Harbor could not read packet timestamps for the audio verification."
+        case "cache-audio-timeline-probe-failed": "Loaf could not read packet timestamps for the audio verification."
         case "cache-audio-timeline-invalid": "The audio verification returned missing or unsupported timestamp data."
         case "cache-audio-timeline-unverified": "The two buffered audio excerpts could not establish consistent timing. Try again after more audio has buffered."
         case "cache-audio-timeline-discontinuous": "The cached audio timestamps contain gaps or disagree between excerpts."
-        default: "Harbor could not verify the buffered audio timeline."
+        default: "Loaf could not verify the buffered audio timeline."
         }
         return Problem(words + " No correction was applied.")
     }
@@ -115,9 +115,9 @@ public enum SyncPlayback {
         if c.contains("not-enough-cues") { return Problem("There aren't enough subtitle lines in this playback excerpt. Seek to a dialogue-heavy scene and try again.") }
         if heard { return Problem(trKey("Couldn't find a reliable offset. Try another scene with clear dialogue.")) }
         if ["cache-audio", "ffmpeg", "timeout"].contains(where: c.contains) {
-            return Problem(trKey("Harbor couldn't get usable audio from playback. Try a scene with more dialogue."))
+            return Problem(trKey("Loaf couldn't get usable audio from playback. Try a scene with more dialogue."))
         }
-        return Problem(trKey("Harbor couldn't get usable audio from playback. Try a scene with more dialogue."))
+        return Problem(trKey("Loaf couldn't get usable audio from playback. Try a scene with more dialogue."))
     }
 
     /// Which model hears this film's language, once everything it takes is in place.

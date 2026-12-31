@@ -41,15 +41,15 @@ public enum Capability: CaseIterable, Sendable {
     /// Another profile's, and kids profiles and their limits.
     case otherProfiles
     case addProfiles
-    /// The Harbor account: signing out, signing in, making one.
+    /// The Loaf account: signing out, signing in, making one.
     case harborAccount
-    /// Deleting the Harbor account, everyone's profiles with it.
+    /// Deleting the Loaf account, everyone's profiles with it.
     case deleteAccount
     /// The Stremio account the primary signed in with, and its addons.
     case stremioAccount
     /// Signing this device out of its Stremio account.
     case signOutStremio
-    /// When Harbor asks who is watching.
+    /// When Loaf asks who is watching.
     case profilePrompt
     /// Stremio or Nuvio.
     case accountProvider
@@ -73,19 +73,19 @@ public enum SettingsTopic: CaseIterable, Sendable {
 
     public var note: String {
         switch self {
-        case .account: "Profiles, your Harbor account and the Stremio login each profile uses"
+        case .account: "Profiles, your Loaf account and the Stremio login each profile uses"
         case .playback: "What plays next, skipping, and how the picture and sound start"
-        case .languages: "The languages Harbor looks for, and how subtitles look"
+        case .languages: "The languages Loaf looks for, and how subtitles look"
         case .addons: "Where titles and sources come from, and which sources come first"
-        case .connections: "Services that keep track of what you watch, and the keys Harbor uses"
-        case .thisTv: "How Harbor looks and moves on this TV, and its updates"
+        case .connections: "Services that keep track of what you watch, and the keys Loaf uses"
+        case .thisTv: "How Loaf looks and moves on this TV, and its updates"
         }
     }
 }
 
 public enum Permissions {
     /// Whether `profile` may do `what`. The primary may do everything, a kid profile nothing in
-    /// Settings, and any other profile what the primary allows. With no Harbor profiles (`nil`)
+    /// Settings, and any other profile what the primary allows. With no Loaf profiles (`nil`)
     /// there is one person on the device.
     public static func allows(_ profile: Profile?, _ privileges: SecondaryPrivileges, _ what: Capability) -> Bool {
         guard let profile, !profile.isPrimary else { return true }

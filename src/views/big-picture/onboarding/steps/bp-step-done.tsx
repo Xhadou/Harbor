@@ -26,8 +26,8 @@ export function BpStepDone() {
       key: "harbor",
       on: facts.harborName !== null,
       text: facts.harborName
-        ? t("Harbor account linked as {name}", { name: facts.harborName })
-        : t("No Harbor account yet"),
+        ? t("Loaf account linked as {name}", { name: facts.harborName })
+        : t("No Loaf account yet"),
     },
     {
       key: "subs",

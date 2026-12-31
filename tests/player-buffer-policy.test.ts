@@ -77,7 +77,7 @@ test("a fully downloaded local file is reported as cached immediately, not buffe
   );
 });
 
-test("bigger buffer mode increases Harbor defaults, starts at once and refills a useful reserve", () => {
+test("bigger buffer mode increases Loaf defaults, starts at once and refills a useful reserve", () => {
   const settings = {
     mpvQuality: "balanced",
     mpvHwdec: "auto",

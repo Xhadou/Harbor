@@ -116,7 +116,7 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
         changed = { plan() },
     )
 
-    /** Harbor is in front again. */
+    /** Loaf is in front again. */
     fun returned() {
         if (reminders.state.value.all.isEmpty() || !ahead.stale) return
         plan()

@@ -198,7 +198,7 @@ struct AddonClientTests {
         }
         let meta = try await c.meta([one, two], type: "movie", id: "tmdb:movie:5", name: "The Film")
         #expect(meta.id == "tt5")
-        // Harbor's own service is asked first, and left alone once it failed.
+        // Loaf's own service is asked first, and left alone once it failed.
         #expect(http.sent.map(\.url).filter { $0.hasPrefix("https://harbor.invalid/") } == ["https://harbor.invalid/titles/catalog/movie/top/search=The%20Film.json"])
         #expect(http.sent.count == 5)
         await #expect(throws: (any Error).self) { try await c.meta([], type: "movie", id: "tt404", name: "") }
@@ -244,7 +244,7 @@ struct TmdbTests {
         #expect(http.sent.allSatisfy { $0.url.contains("api_key=KEY") })
     }
 
-    /// Cinemeta and Harbor's own service send TMDB's number along with a title.
+    /// Cinemeta and Loaf's own service send TMDB's number along with a title.
     @Test func aNumberThatCameWithTheTitleIsNotAskedFor() async throws {
         let http = StubHTTP { r in
             let path = String(r.url.dropFirst("https://api.themoviedb.org/3/".count).prefix { $0 != "?" })

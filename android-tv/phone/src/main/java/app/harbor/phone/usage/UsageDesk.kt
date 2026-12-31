@@ -72,7 +72,7 @@ class UsageDesk internal constructor(
         val month = today.take(7)
         if (over && book.toldOver != month) {
             book = book.copy(toldNear = month, toldOver = month)
-            says(listOfNotNull(tr("Your mobile data limit is reached"), if (limit.then == MobileLimit.Then.smaller) tr("Harbor picks smaller sources until next month.") else null).joinToString("\n"))
+            says(listOfNotNull(tr("Your mobile data limit is reached"), if (limit.then == MobileLimit.Then.smaller) tr("Loaf picks smaller sources until next month.") else null).joinToString("\n"))
         } else if (state == MobileLimit.State.near && book.toldNear != month) {
             book = book.copy(toldNear = month)
             says(tr("You have used {used} of {limit} mobile data this month.", "used" to size(this.month.mobile), "limit" to size(gigabytes * 1_000_000_000L)))

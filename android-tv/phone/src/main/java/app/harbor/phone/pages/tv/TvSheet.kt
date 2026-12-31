@@ -62,7 +62,7 @@ import app.harbor.tv.VaultStatus
 
 /** The way there from Settings. */
 @Composable
-fun TvLine(tvs: TvDesk) = Line(tr("Set up a TV"), tr("Open Harbor on your TV, then scan the code it shows.")) { tvs.scan() }
+fun TvLine(tvs: TvDesk) = Line(tr("Set up a TV"), tr("Open Loaf on your TV, then scan the code it shows.")) { tvs.scan() }
 
 /** A TV's code was scanned before anybody signed in. */
 @Composable
@@ -97,10 +97,10 @@ private fun Sheet(parts: PhoneParts, s: TvSheet) {
                     TvStep.Looking -> Waits(null)
                     TvStep.Sending -> Waits(tr("Setting up your TV…"))
                     TvStep.Done -> Says("checkmark.circle", tr("Your TV is ready"), tr("You can sign it out from your list of devices."), tr("Done"), tvs::close)
-                    TvStep.Unreachable -> Says("wifi.exclamationmark", tr("Couldn't reach Harbor. Check your connection and try again."), null, tr("Try again"), tvs::again)
+                    TvStep.Unreachable -> Says("wifi.exclamationmark", tr("Couldn't reach Loaf. Check your connection and try again."), null, tr("Try again"), tvs::again)
                     TvStep.Refused -> Says("exclamationmark.circle", tr("This TV can't be set up right now. Try again in a while."), null, tr("OK"), tvs::close)
                     TvStep.Ended -> ScanAgain("clock.badge.xmark", tr("This code has ended. Scan the one your TV shows now."), parts)
-                    TvStep.Foreign -> ScanAgain("exclamationmark.circle", tr("This code isn't from a Harbor TV."), parts)
+                    TvStep.Foreign -> ScanAgain("exclamationmark.circle", tr("This code isn't from a Loaf TV."), parts)
                 }
                 Spacer(Modifier.height(LocalBarRoom.current - 16.dp))
             }
@@ -129,8 +129,8 @@ private fun ColumnScope.Asking(parts: PhoneParts, s: TvSheet) {
     // The key may come with a pull while this is read.
     AnimatedContent(app.vaultStatus == VaultStatus.Ready, Modifier.fillMaxWidth(), { fadeIn(spec) togetherWith fadeOut(spec) using SizeTransform { _, _ -> Motion.quick.spec() } }, Alignment.TopCenter, "brings") { signIns ->
         Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
-            val said = if (signIns) tr("It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.", "username" to name)
-                else tr("It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.", "username" to name)
+            val said = if (signIns) tr("It signs in to Loaf as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.", "username" to name)
+                else tr("It signs in to Loaf as {username} and gets your profiles. Your password stays on this phone.", "username" to name)
             Text(said, color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.Center)
             if (!signIns) Text(tr("Your saved sign-ins aren't unlocked on this phone, so your TV will ask for them."), color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.Center)
         }

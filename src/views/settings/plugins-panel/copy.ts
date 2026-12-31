@@ -10,7 +10,7 @@ const RUNTIME_GONE = /java runtime|HARBOR_JAVA|extension runtime is missing|exte
 
 function runtimeMissingText(t: T): string {
   return t(
-    "Harbor could not start the runtime that Android extensions need. Reinstall Harbor, or install Java 17 or newer, then try again.",
+    "Loaf could not start the runtime that Android extensions need. Reinstall Loaf, or install Java 17 or newer, then try again.",
   );
 }
 
@@ -29,14 +29,14 @@ export function errorText(t: T, e: unknown): string {
     case "not-a-repo":
       return HAS_ANDROID_EXTENSIONS
         ? t(
-            "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.",
+            "This does not look like a plugin repository. Loaf reads its own plugin manifests, provider-script manifests and Android extension repositories.",
           )
         : t("This does not look like a plugin repository.");
     case "stremio-addon":
       return t("This is a Stremio addon manifest. Add it from the Addons page instead.");
     case "android-extensions":
       if (!HAS_ANDROID_EXTENSIONS)
-        return t("This version of Harbor does not run Android extensions.");
+        return t("This version of Loaf does not run Android extensions.");
       return t(
         "That is an app link, not a web address. Open the repository in a browser and paste the https link to its JSON file.",
       );
@@ -87,7 +87,7 @@ export function stateCopy(t: T, p: PluginView): StateCopy {
         desc: null,
         warn: null,
         lock: (p.error ?? "").startsWith("min:")
-          ? t("Needs Harbor {version} or newer.", { version: (p.error ?? "").slice(4) })
+          ? t("Needs Loaf {version} or newer.", { version: (p.error ?? "").slice(4) })
           : t("This file is not a stream plugin."),
       };
     case "repo-disabled":
@@ -105,7 +105,7 @@ export function stateCopy(t: T, p: PluginView): StateCopy {
     case "auto-paused":
       return {
         desc: null,
-        // The plugin is still switched on: the pause is Harbor standing it down. The row offers the
+        // The plugin is still switched on: the pause is Loaf standing it down. The row offers the
         // retry, so this says what happened and leaves the action to the button beside it.
         warn: t("Stopped after {n} failures.", { n: 3 }),
         lock: null,

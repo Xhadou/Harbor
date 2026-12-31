@@ -47,8 +47,8 @@ const coverage: Record<string, string> = {
   '"{name}" and everything in it will be removed. This cannot be undone.':
     '"{name}" beserta seluruh isinya akan dihapus. Tindakan ini tidak dapat dibatalkan.',
   "#{position} in {label} Today": "Peringkat #{position} di {label} Hari Ini",
-  "'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    " membuka halaman penyiapannya di browser bawaan Harbor. Pilih opsi yang Anda inginkan. Saat Anda mengeklik Instal di halaman tersebut, Harbor otomatis menangkap tautannya dan memperbarui addon.",
+  "'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.":
+    " membuka halaman penyiapannya di browser bawaan Loaf. Pilih opsi yang Anda inginkan. Saat Anda mengeklik Instal di halaman tersebut, Loaf otomatis menangkap tautannya dan memperbarui addon.",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     " membuka halaman penyiapannya. Pilih opsi yang Anda inginkan, lalu salin tautan instalasi yang diberikan dan tempel di bawah untuk memperbarui addon.",
   "+ Watchlist": "+ Daftar tontonan",
@@ -73,7 +73,7 @@ const coverage: Record<string, string> = {
   "1 min": "1 mnt",
   "1 month ago": "1 bulan yang lalu",
   "1 new episode since you last watched": "1 episode baru sejak terakhir kali Anda menonton",
-  "1 other Harbor": "1 Harbor lain",
+  "1 other Loaf": "1 Loaf lain",
   "1 selected": "1 dipilih",
   "1 title needs review — help us identify it.": "1 judul perlu ditinjau, bantu kami mengenalinya.",
   "1 week": "1 minggu",
@@ -166,16 +166,16 @@ const coverage: Record<string, string> = {
     "@{handle} akan dihapus dari daftar teman Anda. Anda dapat menambahkannya lagi nanti.",
   "A Cloudflare Worker on your own account that hosts your Watch Together rooms.":
     "Cloudflare Worker di akun Anda sendiri yang menghosting ruang Nonton Bersama Anda.",
-  "A Harbor account": "Akun Harbor",
+  "A Loaf account": "Akun Loaf",
   "A Live TV program is about to start": "Program TV Langsung akan segera dimulai",
   'A bill is set up via "direct debit". The biller can:':
     'Tagihan disiapkan melalui "debit langsung". Penagih dapat:',
   "A blend of the sources above by percentile. Degrades gracefully when one is missing.":
     "Gabungan sumber di atas berdasarkan persentil. Tetap berfungsi dengan baik jika salah satunya tidak tersedia.",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
-    "Tab browser terbuka di AniList. Setujui Harbor di sana, lalu salin alamat di bagian atas tab itu (atau token, jika ditampilkan) dan tempel di bawah.",
-  "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
-    "Tab browser dibuka di MyAnimeList. Setujui Harbor di sana, lalu salin kode atau URL halaman dan tempelkan di bawah.",
+  "A browser tab opened on AniList. Approve Loaf there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "Tab browser terbuka di AniList. Setujui Loaf di sana, lalu salin alamat di bagian atas tab itu (atau token, jika ditampilkan) dan tempel di bawah.",
+  "A browser tab opened on MyAnimeList. Approve Loaf there, then copy the code or the page URL and paste it below.":
+    "Tab browser dibuka di MyAnimeList. Setujui Loaf di sana, lalu salin kode atau URL halaman dan tempelkan di bawah.",
   'A charge on your bank app sits as "pending" for a day. The merchant is:':
     'Tagihan di aplikasi bank Anda berstatus "tertunda" selama sehari. Pedagang tersebut:',
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
@@ -192,16 +192,16 @@ const coverage: Record<string, string> = {
     'Sebuah dokumen harus "disahkan notaris". Anda membawanya kepada seseorang yang akan:',
   "A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases.":
     "Indeks subtitle komunitas yang cepat. Nonaktif secara default; aktifkan untuk cakupan tambahan pada rilisan baru atau khusus.",
-  "A filter applies everywhere Harbor picks a stream: the source picker, the instant pick, and Big Picture on TV.":
-    "Filter berlaku di semua tempat Harbor memilih stream: pemilih sumber, pilihan instan, dan Big Picture di TV.",
+  "A filter applies everywhere Loaf picks a stream: the source picker, the instant pick, and Big Picture on TV.":
+    "Filter berlaku di semua tempat Loaf memilih stream: pemilih sumber, pilihan instan, dan Big Picture di TV.",
   "A fixed amount every month": "Jumlah tetap setiap bulan",
   "A free Cloudflare account.": "Akun Cloudflare gratis.",
-  "A free TMDB key is highly recommended. It unlocks the full Harbor experience. The rest are optional, and Cinemeta works out of the box without any.":
-    "Kunci TMDB gratis sangat disarankan. Kunci ini membuka pengalaman Harbor sepenuhnya. Yang lain bersifat opsional, dan Cinemeta langsung berfungsi tanpa kunci apa pun.",
-  "A full screen, couch friendly Harbor for TVs, handhelds and big monitors.":
-    "Harbor layar penuh yang nyaman digunakan dari sofa untuk TV, perangkat genggam, dan monitor besar.",
-  "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
-    "Koreksi yang tepat hanya perlu ditemukan sekali. Harbor dapat membagikan perbaikan terverifikasi agar pengguna berikutnya dengan file dan subtitle yang sama langsung mendapatkan hasil. Data diidentifikasi dengan sidik jari yang diberi salt, bukan file atau informasi pribadi Anda.",
+  "A free TMDB key is highly recommended. It unlocks the full Loaf experience. The rest are optional, and Cinemeta works out of the box without any.":
+    "Kunci TMDB gratis sangat disarankan. Kunci ini membuka pengalaman Loaf sepenuhnya. Yang lain bersifat opsional, dan Cinemeta langsung berfungsi tanpa kunci apa pun.",
+  "A full screen, couch friendly Loaf for TVs, handhelds and big monitors.":
+    "Loaf layar penuh yang nyaman digunakan dari sofa untuk TV, perangkat genggam, dan monitor besar.",
+  "A good correction only has to be found once. Loaf can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
+    "Koreksi yang tepat hanya perlu ditemukan sekali. Loaf dapat membagikan perbaikan terverifikasi agar pengguna berikutnya dengan file dan subtitle yang sama langsung mendapatkan hasil. Data diidentifikasi dengan sidik jari yang diberi salt, bukan file atau informasi pribadi Anda.",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "Hero di bagian atas, lalu Top 10, Sedang Tren, Sedang Tayang di Bioskop, dan deretan layanan Anda.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":
@@ -246,8 +246,8 @@ const coverage: Record<string, string> = {
     "Tampilan kaca yang lebih kaya. Mungkin terlihat lebih baik, tetapi menggunakan lebih banyak sumber daya grafis.",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
     "Ruang aman dan sederhana: judul ramah anak, gambar besar, pemutaran sekali ketuk, dan batas waktu menonton.",
-  "A safety copy of your addon order. One is saved automatically before Harbor writes any change, and you can save one yourself any time. The five most recent are kept.":
-    "Salinan cadangan urutan addon Anda. Satu salinan disimpan otomatis sebelum Harbor menerapkan perubahan, dan Anda dapat menyimpannya sendiri kapan saja. Lima salinan terbaru akan disimpan.",
+  "A safety copy of your addon order. One is saved automatically before Loaf writes any change, and you can save one yourself any time. The five most recent are kept.":
+    "Salinan cadangan urutan addon Anda. Satu salinan disimpan otomatis sebelum Loaf menerapkan perubahan, dan Anda dapat menyimpannya sendiri kapan saja. Lima salinan terbaru akan disimpan.",
   "A second binding for the same action so muscle memory survives.":
     "Tombol alternatif untuk tindakan yang sama agar kebiasaan Anda tetap terjaga.",
   "A share matching your months worked": "Bagian yang sesuai dengan jumlah bulan masa kerja Anda",
@@ -358,7 +358,7 @@ const coverage: Record<string, string> = {
   Add: "Tambah",
   "Add Custom Source": "Tambah Sumber Khusus",
   "Add Source": "Tambah Sumber",
-  "Add a TMDB key for the full Harbor": "Tambahkan kunci TMDB untuk menikmati Harbor sepenuhnya",
+  "Add a TMDB key for the full Loaf": "Tambahkan kunci TMDB untuk menikmati Loaf sepenuhnya",
   "Add a TMDB key in Library settings.": "Tambahkan kunci TMDB di Pengaturan Perpustakaan.",
   "Add a TMDB key in Settings to browse collections.":
     "Tambahkan kunci TMDB di Pengaturan untuk menelusuri koleksi.",
@@ -438,18 +438,18 @@ const coverage: Record<string, string> = {
     "Tambahkan kunci API OpenRouter Anda di Pengaturan, agar pencarian AI dapat menggunakan model ini.",
   "Add your social links": "Tambahkan tautan media sosial Anda",
   "Add {label}": "Tambahkan {label}",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
-    "Tambahkan {n} judul dari daftar tontonan Harbor Anda ke Trakt? Trakt akan melewati judul yang sudah ada.",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "Tambahkan {n} judul dari daftar tontonan Harbor Anda ke Trakt? Trakt akan melewati judul yang sudah ada.",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "Tambahkan {n} judul dari daftar tontonan Harbor Anda ke Trakt? Trakt akan melewati judul yang sudah ada.",
-  "Add {n} titles from your Trakt watchlist to Harbor?":
-    "Tambahkan {n} judul dari daftar tontonan Trakt Anda ke Harbor?",
-  "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "Tambahkan {n} judul dari daftar tontonan Trakt Anda ke Harbor?",
-  "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "Tambahkan {n} judul dari daftar tontonan Trakt Anda ke Harbor?",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.":
+    "Tambahkan {n} judul dari daftar tontonan Loaf Anda ke Trakt? Trakt akan melewati judul yang sudah ada.",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#few":
+    "Tambahkan {n} judul dari daftar tontonan Loaf Anda ke Trakt? Trakt akan melewati judul yang sudah ada.",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#one":
+    "Tambahkan {n} judul dari daftar tontonan Loaf Anda ke Trakt? Trakt akan melewati judul yang sudah ada.",
+  "Add {n} titles from your Trakt watchlist to Loaf?":
+    "Tambahkan {n} judul dari daftar tontonan Trakt Anda ke Loaf?",
+  "Add {n} titles from your Trakt watchlist to Loaf?#few":
+    "Tambahkan {n} judul dari daftar tontonan Trakt Anda ke Loaf?",
+  "Add {n} titles from your Trakt watchlist to Loaf?#one":
+    "Tambahkan {n} judul dari daftar tontonan Trakt Anda ke Loaf?",
   "Add {title} to AniList": "Tambahkan {title} ke AniList",
   "Add {title} to MyAnimeList": "Tambahkan {title} ke MyAnimeList",
   "Add {title} to Simkl": "Tambahkan {title} ke Simkl",
@@ -460,7 +460,7 @@ const coverage: Record<string, string> = {
     "Ditambahkan ke stremio-addons.net dalam 14 hari terakhir",
   "Added to {page}": "Ditambahkan ke {page}",
   "Added {count} more subtitles.": "{count} subtitle lagi ditambahkan.",
-  "Added {n} to your Harbor watchlist": "{n} ditambahkan ke daftar tontonan Harbor Anda",
+  "Added {n} to your Loaf watchlist": "{n} ditambahkan ke daftar tontonan Loaf Anda",
   Adding: "Menambahkan",
   Addon: "Addon",
   "Addon not installed": "Addon belum terinstal",
@@ -473,8 +473,8 @@ const coverage: Record<string, string> = {
   "Addons ({n})": "Addon ({n})",
   "Addons you could install": "Addon yang dapat Anda instal",
   Addresses: "Alamat",
-  "Adds a Big Picture button to Harbor's navigation. Turn this off to keep it out of the way.":
-    "Menambahkan tombol Big Picture ke navigasi Harbor. Nonaktifkan agar tidak mengganggu.",
+  "Adds a Big Picture button to Loaf's navigation. Turn this off to keep it out of the way.":
+    "Menambahkan tombol Big Picture ke navigasi Loaf. Nonaktifkan agar tidak mengganggu.",
   "Adds a Hide option when you right-click an episode. Hidden episodes disappear from the list and are skipped by Up Next. A Show hidden toggle on each show lets you bring them back.":
     "Menambahkan opsi Sembunyikan saat Anda mengeklik kanan episode. Episode tersembunyi tidak akan muncul dalam daftar dan dilewati oleh Berikutnya. Tombol Tampilkan yang tersembunyi di setiap acara dapat digunakan untuk menampilkannya kembali.",
   "Adds a Playlists item to the navigation for browsing movies and shows from your M3U or Xtream playlists (the same ones you add for Live TV). Off by default to keep the nav tidy.":
@@ -518,8 +518,8 @@ const coverage: Record<string, string> = {
     "Setelah episode acara saat ini selesai, Berikutnya akan berlanjut ke antrean Anda. Jika dinonaktifkan, Berikutnya/Sebelumnya hanya akan berpindah dalam acara saat ini.",
   "After the news": "Setelah berita",
   "After the one playing ends": "Setelah yang sedang diputar selesai",
-  "After you pick a source, show a subtitle picker so you can set the exact track and language before the video starts. Off by default, Harbor keeps picking one for you automatically.":
-    "Setelah Anda memilih sumber, tampilkan pemilih subtitle agar Anda dapat menentukan trek dan bahasa sebelum video dimulai. Jika dinonaktifkan, Harbor akan tetap memilihkannya secara otomatis.",
+  "After you pick a source, show a subtitle picker so you can set the exact track and language before the video starts. Off by default, Loaf keeps picking one for you automatically.":
+    "Setelah Anda memilih sumber, tampilkan pemilih subtitle agar Anda dapat menentukan trek dan bahasa sebelum video dimulai. Jika dinonaktifkan, Loaf akan tetap memilihkannya secara otomatis.",
   "After you stop watching, a stream file stays cached for this long so reopening resumes instead of re-downloading. Older files are cleaned up automatically. Off deletes the file as soon as you leave the player.":
     "Setelah Anda berhenti menonton, file stream akan tetap disimpan dalam cache selama waktu ini agar saat dibuka kembali dapat dilanjutkan tanpa mengunduh ulang. File lama dibersihkan secara otomatis. Jika dinonaktifkan, file akan langsung dihapus saat Anda keluar dari pemutar.",
   "After {n} episodes": "Setelah {n} episode",
@@ -612,8 +612,8 @@ const coverage: Record<string, string> = {
     "Alamat XMLTV untuk menambahkan jadwal ke saluran yang sudah Anda miliki",
   "An actor you keep watching": "Aktor yang terus Anda tonton",
   "An agreement between landlord and tenant": "Perjanjian antara pemilik dan penyewa",
-  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Harbor only stores the URLs you install, never the images.":
-    "Paket penghargaan adalah satu file JSON beserta gambar yang dirujuknya. Hosting keduanya di mana saja yang dapat diakses publik (server Anda sendiri, repo GitHub, dll.) lalu bagikan URL JSON. Harbor hanya menyimpan URL yang Anda instal, bukan gambarnya.",
+  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Loaf only stores the URLs you install, never the images.":
+    "Paket penghargaan adalah satu file JSON beserta gambar yang dirujuknya. Hosting keduanya di mana saja yang dapat diakses publik (server Anda sendiri, repo GitHub, dll.) lalu bagikan URL JSON. Loaf hanya menyimpan URL yang Anda instal, bukan gambarnya.",
   "An error occurred": "Terjadi kesalahan",
   "An unexpected error occurred": "Terjadi kesalahan tak terduga",
   "Anchor Selection": "Jangkar Pilihan",
@@ -650,13 +650,13 @@ const coverage: Record<string, string> = {
   "Direct/debrid only": "Hanya langsung/debrid",
   "Match subtitles across languages (experimental)":
     "Cocokkan subtitle lintas bahasa (eksperimental)",
-  "When the audio and subtitle use different languages, Harbor compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
-    "Jika audio dan subtitle menggunakan bahasa berbeda, Harbor membandingkan subtitle yang cocok dengan rilis dalam bahasa audio. Harbor hanya menawarkan perbaikan kecuali semua pemeriksaan keamanan telah diukur.",
+  "When the audio and subtitle use different languages, Loaf compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
+    "Jika audio dan subtitle menggunakan bahasa berbeda, Loaf membandingkan subtitle yang cocok dengan rilis dalam bahasa audio. Loaf hanya menawarkan perbaikan kecuali semua pemeriksaan keamanan telah diukur.",
   "New York Times": "New York Times",
-  "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
-    "Pilih apakah Harbor mengutamakan sumber langsung dan debrid, torrent peer-to-peer, atau menampilkan keduanya.",
-  "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
-    "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.",
+  "Choose whether Loaf prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
+    "Pilih apakah Loaf mengutamakan sumber langsung dan debrid, torrent peer-to-peer, atau menampilkan keduanya.",
+  "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.":
+    "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.",
   "Largest first": "Terbesar dulu",
   "Smallest first": "Terkecil dulu",
   "Default order": "Urutan bawaan",
@@ -687,14 +687,14 @@ const coverage: Record<string, string> = {
   "Search movies and shows to add": "Cari film dan acara untuk ditambahkan",
   "Powers everything on this page: the web app and the phone remote.":
     "Mendukung semua yang ada di halaman ini: aplikasi web dan remote ponsel.",
-  "Harbor on your other devices: the web app and the phone remote.":
-    "Harbor di perangkat lain: aplikasi web dan remote ponsel.",
-  "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
-    "Mencari Harbor di browser atau remote ponsel? Semuanya dipindahkan ke halaman Remote.",
+  "Loaf on your other devices: the web app and the phone remote.":
+    "Loaf di perangkat lain: aplikasi web dan remote ponsel.",
+  "Looking for Loaf in your browser or the phone remote? They moved to the Remotes page.":
+    "Mencari Loaf di browser atau remote ponsel? Semuanya dipindahkan ke halaman Remote.",
   "Download a movie or episode and it will appear here with its progress and offline status.":
     "Unduh film atau episode dan item tersebut akan muncul di sini beserta progres dan status offline-nya.",
-  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
-    "Skrip kecil yang menemukan stream di situs yang tidak dikenal Harbor, dipasang dari repositori pilihan Anda.",
+  "Small scripts that find streams on sites Loaf does not know about, installed from repositories you choose.":
+    "Skrip kecil yang menemukan stream di situs yang tidak dikenal Loaf, dipasang dari repositori pilihan Anda.",
   "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
     "Kapan kartu Berikutnya muncul sebelum episode berakhir, jika waktu kredit tidak diketahui. Jika diketahui, kartu muncul saat kredit dimulai.",
   "Host options": "Opsi host",

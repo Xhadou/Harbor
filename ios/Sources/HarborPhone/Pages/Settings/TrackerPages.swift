@@ -11,7 +11,7 @@ struct TrackersPage: View {
                 ForEach(SettingsCatalog.trackerTabs.filter { $0.shown(app) }) { t in
                     NavigationLink(value: Stop.page("trackers.\(t.id)")) { Standing(t.label, t.dot(app) ? tr("Connected") : nil) }
                 }
-            } footer: { Foot(tr("They keep what you watch, on every device and outside Harbor.")) }
+            } footer: { Foot(tr("They keep what you watch, on every device and outside Loaf.")) }
         }
         .settingsList().navigationTitle(tr("Trackers"))
     }
@@ -56,10 +56,10 @@ struct TrackerTop: View {
 private extension Tracker {
     @MainActor var wearing: String {
         switch self {
-        case .trakt: tr("Use my Trakt avatar as my Harbor avatar")
-        case .simkl: tr("Use my Simkl avatar as my Harbor avatar")
+        case .trakt: tr("Use my Trakt avatar as my Loaf avatar")
+        case .simkl: tr("Use my Simkl avatar as my Loaf avatar")
         case .mal: tr("Use MyAnimeList avatar")
-        case .aniList: tr("Use my AniList avatar as my Harbor avatar")
+        case .aniList: tr("Use my AniList avatar as my Loaf avatar")
         }
     }
 }
@@ -112,7 +112,7 @@ struct CodeSheet: View {
             case .asking: Waiting(text: trakt ? tr("Requesting code from Trakt…") : tr("Requesting code from Simkl…")).transition(.opacity)
             case .waiting(let c):
                 VStack(spacing: 26) {
-                    GateHead(symbol: "iphone", title: trakt ? tr("Authorize Harbor on Trakt") : tr("Authorize Harbor on Simkl"), text: tr("Open {site} and enter this code there.", ["site": c.url]))
+                    GateHead(symbol: "iphone", title: trakt ? tr("Authorize Loaf on Trakt") : tr("Authorize Loaf on Simkl"), text: tr("Open {site} and enter this code there.", ["site": c.url]))
                     VStack(spacing: 8) { GateCodeBox(code: c.userCode); CopyButton(text: c.userCode).buttonStyle(QuietWords()) }
                     MainButton(tr("Open {site}", ["site": trakt ? "trakt.tv" : "simkl.com"]), busy: door.busy) { System.copy(c.userCode); Task { await door.open(URL(string: "https://" + c.url)) } }
                     if door.failed { GateWhy(door.why) }
@@ -168,7 +168,7 @@ struct MalSheet: View {
 
     var body: some View {
         ConnectSheet(title: tr("Connect MyAnimeList")) {
-            GateHead(symbol: "person.badge.key", title: tr("Authorize Harbor on MyAnimeList"), text: tr("Approve Harbor on its page. If it doesn't come back by itself, paste the code it shows below."))
+            GateHead(symbol: "person.badge.key", title: tr("Authorize Loaf on MyAnimeList"), text: tr("Approve Loaf on its page. If it doesn't come back by itself, paste the code it shows below."))
             MainButton(tr("Open {site}", ["site": "myanimelist.net"]), go: open)
             GateBox { TextField(tr("Paste the code or page URL"), text: $draft).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.go).onSubmit { check(malCode(draft)) } }
             if let error { GateWhy(error) }
@@ -212,7 +212,7 @@ struct AniListSheet: View {
 
     var body: some View {
         ConnectSheet(title: tr("Connect {service}", ["service": "AniList"])) {
-            GateHead(symbol: "person.badge.key", title: tr("Authorize Harbor on AniList"), text: tr("Approve Harbor on AniList's page, copy the token it shows, or the page's address, and paste it below."))
+            GateHead(symbol: "person.badge.key", title: tr("Authorize Loaf on AniList"), text: tr("Approve Loaf on AniList's page, copy the token it shows, or the page's address, and paste it below."))
             MainButton(tr("Open {site}", ["site": "anilist.co"]), busy: door.busy) { Task { await door.open(BrowserSignIn.aniListPage) } }
             if door.failed { GateWhy(door.why) }
             GateBox { SecureField(tr("Paste the address or token from AniList"), text: $draft).submitLabel(.go).onSubmit(send) }
@@ -250,7 +250,7 @@ struct MoverRows: View {
                 case .moving(let text): HStack(spacing: 12) { ProgressView(); Text(text).foregroundStyle(Theme.inkMuted).monospacedDigit() }
                 case .done(let text, _): Text(text).foregroundStyle(Theme.inkMuted)
                 }
-            } header: { Text(tr("Move your watchlist")) } footer: { Foot(tr("Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor.")) }
+            } header: { Text(tr("Move your watchlist")) } footer: { Foot(tr("Copy your Loaf watchlist over to Trakt, or pull your Trakt watchlist into Loaf.")) }
                 .onDisappear { if !mover.busy { mover.dismiss() } }
         }
     }
@@ -271,7 +271,7 @@ struct LetterboxdRows: View {
     var body: some View {
         let c = desk.choice, state = desk.letterboxdState
         Section { Toggle(tr("Enable Letterboxd integration"), isOn: Binding { c.enabled } set: { on in desk.change { $0.enabled = on } }).asks(for: $ask).sheet(isPresented: $signs) { LetterboxdSignIn().environment(app) } } footer: {
-            Foot(tr("Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge."))
+            Foot(tr("Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge."))
         }
         if c.enabled {
             Section {
@@ -284,7 +284,7 @@ struct LetterboxdRows: View {
                     } else if state.own { Button { signs = true } label: { Line(tr("Connect")) } } else { Text(tr("Not connected")).foregroundStyle(Theme.inkMuted) }
                 } else { Button(action: name) { Standing(tr("Letterboxd username"), c.username.isEmpty ? tr("Not set") : c.username) } }
             } footer: {
-                Foot(c.full ? tr("Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.")
+                Foot(c.full ? tr("Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.")
                     : tr("Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed."))
             }
             Section {
@@ -357,7 +357,7 @@ private struct LetterboxdSignIn: View {
                 } footer: {
                     VStack(alignment: .leading, spacing: 8) {
                         if let error { Text(error).foregroundStyle(Theme.danger) }
-                        Foot(asksCode ? tr("Letterboxd asked for a second step. Enter the six digit code, then connect again.") : tr("Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it."))
+                        Foot(asksCode ? tr("Letterboxd asked for a second step. Enter the six digit code, then connect again.") : tr("Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it."))
                     }
                 }
             }
@@ -412,7 +412,7 @@ struct PublicMetaRows: View {
                 Button(action: connect) { Line(tr("Connect {service}", ["service": "PublicMetaDB"])) }.asks(for: $ask)
                 WebRow(title: tr("Get an API key"), page: PublicMetaDb.site)
             } else { Text(tr("Not connected")).foregroundStyle(Theme.inkMuted) }
-        } footer: { Foot(state.connected ? tr("Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.") : tr("Track your watch history and sync playback resume points with PublicMetaDB. Generate an API key from your PublicMetaDB profile settings to connect.")) }
+        } footer: { Foot(state.connected ? tr("Loaf will scrobble your playback progress and sync watch history with PublicMetaDB.") : tr("Track your watch history and sync playback resume points with PublicMetaDB. Generate an API key from your PublicMetaDB profile settings to connect.")) }
             .animation(Motion.quick, value: state)
     }
 

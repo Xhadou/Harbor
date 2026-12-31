@@ -72,7 +72,7 @@ struct PlaylistFormView: View {
                     }
                 }
             }
-            if kind != .file { Text(tr("Your sign-in is kept sealed in your Harbor account and is only ever sent to your provider.")).font(Typeface.small).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true) }
+            if kind != .file { Text(tr("Your sign-in is kept sealed in your Loaf account and is only ever sent to your provider.")).font(Typeface.small).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true) }
             if let problem { Text(tr(LiveTrouble(problem).hint)).font(Typeface.body).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true).transition(.opacity) }
             HStack {
                 Spacer()

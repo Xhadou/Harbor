@@ -40,7 +40,7 @@ struct EditProfileScreen: View {
                     .padding(.horizontal, Theme.pageInset)
                     .transition(.opacity)
                 } else if failed {
-                    PageNote(symbol: "wifi.exclamationmark", title: tr("Could not load this profile"), text: tr("Something went wrong reaching Harbor. Check your connection and try again."), action: (tr("Retry"), { Task { await load() } })).transition(.opacity)
+                    PageNote(symbol: "wifi.exclamationmark", title: tr("Could not load this profile"), text: tr("Something went wrong reaching Loaf. Check your connection and try again."), action: (tr("Retry"), { Task { await load() } })).transition(.opacity)
                 } else { ProgressView().controlSize(.large).frame(maxWidth: .infinity).padding(.top, 120).transition(.opacity) }
             }
             .animation(Motion.quick, value: changed)

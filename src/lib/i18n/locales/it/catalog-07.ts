@@ -1,7 +1,7 @@
 const catalog07: Record<string, string> = {
   Renamed: "Rinominato",
-  "Renders mpv inline so playback lives in Harbor itself. Disable to open it in a separate window instead.":
-    "Integra mpv nell'interfaccia, così la riproduzione avviene direttamente in Harbor. Disattiva per aprirlo in una finestra separata.",
+  "Renders mpv inline so playback lives in Loaf itself. Disable to open it in a separate window instead.":
+    "Integra mpv nell'interfaccia, così la riproduzione avviene direttamente in Loaf. Disattiva per aprirlo in una finestra separata.",
   "Reopening a title within this window resumes instead of re-downloading.":
     "Se riapri un titolo entro questo intervallo, la riproduzione riprende anziché scaricarlo di nuovo.",
   Reorder: "Riordina",
@@ -77,7 +77,7 @@ const catalog07: Record<string, string> = {
   "Rest the cursor on a poster to peek at the rating, story, and quick actions without opening it.":
     "Lascia il cursore su un poster per vedere valutazione, trama e azioni rapide senza aprirlo.",
   Restart: "Riavvia",
-  "Restart Harbor after the install completes.": "Riavvia Harbor al termine dell'installazione.",
+  "Restart Loaf after the install completes.": "Riavvia Loaf al termine dell'installazione.",
   "Restart engine": "Riavvia il motore",
   "Restart game": "Riavvia il gioco",
   "Restart to update": "Riavvia per aggiornare",
@@ -85,8 +85,7 @@ const catalog07: Record<string, string> = {
   Restore: "Ripristina",
   "Restore + upscale. The best all-rounder for most anime.":
     "Ripristino + upscaling. La soluzione più versatile per la maggior parte degli anime.",
-  "Restore Harbor's interface scale to 100%.":
-    "Riporta al 100% la scala dell'interfaccia di Harbor.",
+  "Restore Loaf's interface scale to 100%.": "Riporta al 100% la scala dell'interfaccia di Loaf.",
   "Restore and reload": "Ripristina e ricarica",
   "Restore dismissed hints": "Ripristina i suggerimenti ignorati",
   "Restore from a backup": "Ripristina da un backup",
@@ -132,8 +131,8 @@ const catalog07: Record<string, string> = {
   "Revisionist Westerns": "Western revisionisti",
   Rewatching: "Stai riguardando",
   Rewind: "Riavvolgi",
-  "Rewrites every library item to match Stremio's exact schema. Run once if your Stremio app started crashing after Harbor synced playback.":
-    "Riscrive ogni elemento della raccolta in modo che corrisponda esattamente allo schema di Stremio. Esegui questa operazione una volta se l'app Stremio ha iniziato a bloccarsi dopo la sincronizzazione della riproduzione con Harbor.",
+  "Rewrites every library item to match Stremio's exact schema. Run once if your Stremio app started crashing after Loaf synced playback.":
+    "Riscrive ogni elemento della raccolta in modo che corrisponda esattamente allo schema di Stremio. Esegui questa operazione una volta se l'app Stremio ha iniziato a bloccarsi dopo la sincronizzazione della riproduzione con Loaf.",
   "Ribbon corner": "Angolo del nastro",
   "Rich season and order panel": "Pannello dettagliato per stagioni e ordine",
   "Richer, more vivid picture with a touch more contrast.":
@@ -145,8 +144,8 @@ const catalog07: Record<string, string> = {
   "Right to left": "Da destra a sinistra",
   "Right-click a text channel, pick":
     "Fai clic con il pulsante destro su un canale di testo e scegli",
-  'Right-click any title in Harbor or hit "Add to Watchlist" on its detail page to save it here.':
-    'Fai clic con il pulsante destro su qualsiasi titolo in Harbor oppure seleziona "Aggiungi alla Lista" nella relativa pagina dei dettagli per salvarlo qui.',
+  'Right-click any title in Loaf or hit "Add to Watchlist" on its detail page to save it here.':
+    'Fai clic con il pulsante destro su qualsiasi titolo in Loaf oppure seleziona "Aggiungi alla Lista" nella relativa pagina dei dettagli per salvarlo qui.',
   "Rights and usage": "Diritti e utilizzo",
   Ring: "Anello",
   Rising: "In ascesa",
@@ -197,7 +196,7 @@ const catalog07: Record<string, string> = {
   "Run self-test": "Esegui l'autotest",
   "Run speed test": "Esegui il test di velocità",
   "Run test": "Esegui il test",
-  "Run your own Harbor Relay": "Gestisci il tuo Harbor Relay",
+  "Run your own Loaf Relay": "Gestisci il tuo Loaf Relay",
   Running: "In esecuzione",
   "Running on Cinemeta for now. Add a TMDB key from Settings whenever you're ready.":
     "Per ora usa Cinemeta. Quando vuoi, aggiungi una chiave TMDB dalle Impostazioni.",
@@ -237,12 +236,11 @@ const catalog07: Record<string, string> = {
     "Impossibile avviare SVP, riproduzione senza interpolazione",
   "SVP engine": "Motore SVP",
   "SVP frame interpolation": "Interpolazione dei fotogrammi SVP",
-  "SVP is installed but Harbor couldn't find its engine files (svpflow + VapourSynth). Try repairing the SVP install, or reopen SVP once.":
-    "SVP è installato, ma Harbor non ha trovato i file del motore (svpflow + VapourSynth). Prova a riparare l'installazione di SVP oppure apri nuovamente SVP.",
-  "SVP is not supported by this Harbor package.":
-    "SVP non è supportato da questo pacchetto Harbor.",
-  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Harbor.":
-    'I file di SVP sono presenti, ma il motore VapourSynth non si carica ({err}). Di solito la causa è una voce VapourSynth obsoleta o l\'assenza del runtime Microsoft VC++. Reinstalla SVP oppure installa da Microsoft la versione più recente di "Visual C++ Redistributable (x64)", quindi riapri Harbor.',
+  "SVP is installed but Loaf couldn't find its engine files (svpflow + VapourSynth). Try repairing the SVP install, or reopen SVP once.":
+    "SVP è installato, ma Loaf non ha trovato i file del motore (svpflow + VapourSynth). Prova a riparare l'installazione di SVP oppure apri nuovamente SVP.",
+  "SVP is not supported by this Loaf package.": "SVP non è supportato da questo pacchetto Loaf.",
+  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Loaf.":
+    'I file di SVP sono presenti, ma il motore VapourSynth non si carica ({err}). Di solito la causa è una voce VapourSynth obsoleta o l\'assenza del runtime Microsoft VC++. Reinstalla SVP oppure installa da Microsoft la versione più recente di "Visual C++ Redistributable (x64)", quindi riapri Loaf.',
   "SVP's files are here, but its VapourSynth engine won't load.":
     "I file di SVP sono presenti, ma il motore VapourSynth non si carica.",
   SYSTEM: "SISTEMA",
@@ -291,14 +289,14 @@ const catalog07: Record<string, string> = {
   "Save sharper frames instead of light thumbnails. They look crisper on the card but take more space, so fewer are kept before the oldest roll off.":
     "Salva fotogrammi più nitidi invece di miniature leggere. Sulle schede risultano più definiti, ma occupano più spazio, quindi ne vengono conservati meno e i più vecchi vengono eliminati.",
   "Save status": "Salva lo stato",
-  "Save the current frame (video only, no subtitles) as a PNG to Pictures/Harbor.":
-    "Salva il fotogramma corrente (solo video, senza sottotitoli) come PNG in Immagini/Harbor.",
+  "Save the current frame (video only, no subtitles) as a PNG to Pictures/Loaf.":
+    "Salva il fotogramma corrente (solo video, senza sottotitoli) come PNG in Immagini/Loaf.",
   "Save the last 30 seconds": "Salva gli ultimi 30 secondi",
-  "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.":
-    "Salva gli ultimi 30 secondi come clip video con audio, scegliendo se includere o meno i sottotitoli. La clip viene salvata in Immagini/Harbor.",
+  "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Loaf.":
+    "Salva gli ultimi 30 secondi come clip video con audio, scegliendo se includere o meno i sottotitoli. La clip viene salvata in Immagini/Loaf.",
   "Save the worker source. Copy": "Salva il codice sorgente del worker. Copia",
-  "Save the worker source. Copy {code1} from the Harbor repo into a new directory as {code2}.":
-    "Salva il codice sorgente del worker. Copia {code1} dal repository di Harbor in una nuova directory con il nome {code2}.",
+  "Save the worker source. Copy {code1} from the Loaf repo into a new directory as {code2}.":
+    "Salva il codice sorgente del worker. Copia {code1} dal repository di Loaf in una nuova directory con il nome {code2}.",
   "Save this": "Salva",
   "Save this look": "Salva questo stile",
   "Save this {code} next to it:": "Salva questo {code} accanto:",
@@ -321,25 +319,25 @@ const catalog07: Record<string, string> = {
   "Saved offline": "Salvato offline",
   "Saved on that device. You can close this page, or use this phone as a remote.":
     "Salvato su quel dispositivo. Puoi chiudere questa pagina oppure usare questo telefono come telecomando.",
-  "Saved on this device. Another Harbor install starts fresh.":
-    "Salvato su questo dispositivo. Un'altra installazione di Harbor partirà da zero.",
+  "Saved on this device. Another Loaf install starts fresh.":
+    "Salvato su questo dispositivo. Un'altra installazione di Loaf partirà da zero.",
   "Saved stream filters": "Filtri dei flussi salvati",
   "Saved to Downloads as harbor-mpv-log.txt": "Salvato in Download come harbor-mpv-log.txt",
   "Saved to disk": "Salvato su disco",
   "Saved to {folder} · open folder": "Salvato in {folder} · apri cartella",
   "Saved to {service} as {status}": "Salvato su {service} con lo stato {status}",
-  "Saved {d} from Harbor {a}.": "Salvato il {d} da Harbor {a}.",
-  "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
-    "Salvato {when} da Harbor {app}. Il tuo accesso a Stremio resta invariato.",
-  "Saved, but Harbor couldn't confirm the new order. Retry to re-check.":
-    "Salvato, ma Harbor non ha potuto confermare il nuovo ordine. Riprova per verificarlo.",
+  "Saved {d} from Loaf {a}.": "Salvato il {d} da Loaf {a}.",
+  "Saved {when} from Loaf {app}. Your Stremio sign-in stays as is.":
+    "Salvato {when} da Loaf {app}. Il tuo accesso a Stremio resta invariato.",
+  "Saved, but Loaf couldn't confirm the new order. Retry to re-check.":
+    "Salvato, ma Loaf non ha potuto confermare il nuovo ordine. Riprova per verificarlo.",
   Saves: "Salvataggi",
   "Saves a .txt of your watched anime + series entries so we can see the exact shape and finish the fix. Just titles, ids, and episode numbers.":
     "Salva in un file .txt le voci di anime e serie che hai guardato, così possiamo esaminarne la struttura esatta e completare la correzione. Include solo titoli, ID e numeri degli episodi.",
   "Saves the relay URL and your Cloudflare token to a file.":
     "Salva in un file l'URL del relay e il tuo token Cloudflare.",
-  "Saves your whole Harbor setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
-    "Salva l'intera configurazione di Harbor in un unico file: tema, layout della Home, impostazioni, Add-on, profili, Lista, layout del player, avanzamento di visione e altro. L'accesso a Stremio viene escluso intenzionalmente.",
+  "Saves your whole Loaf setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
+    "Salva l'intera configurazione di Loaf in un unico file: tema, layout della Home, impostazioni, Add-on, profili, Lista, layout del player, avanzamento di visione e altro. L'accesso a Stremio viene escluso intenzionalmente.",
   Saving: "Salvataggio",
   "Saving GIF…": "Salvataggio GIF…",
   "Saving clip…": "Salvataggio clip…",
@@ -358,8 +356,8 @@ const catalog07: Record<string, string> = {
     "Ridimensiona l'intera interfaccia in tempo reale mentre trascini.",
   "Scan again": "Esegui di nuovo la scansione",
   "Scan for corruption": "Verifica la presenza di dati danneggiati",
-  "Scan this with your phone camera to open the Harbor remote, then type straight into the search box.":
-    "Scansiona il codice con la fotocamera del telefono per aprire il telecomando Harbor, poi digita direttamente nella casella di ricerca.",
+  "Scan this with your phone camera to open the Loaf remote, then type straight into the search box.":
+    "Scansiona il codice con la fotocamera del telefono per aprire il telecomando Loaf, poi digita direttamente nella casella di ricerca.",
   "Scan who is on screen while playing":
     "Riconosci chi appare sullo schermo durante la riproduzione",
   "Scan with your phone camera, or type the address above.":
@@ -406,7 +404,7 @@ const catalog07: Record<string, string> = {
   "Scroll to top": "Torna all'inizio",
   "Scroll up for the trailer": "Scorri verso l'alto per il trailer",
   Search: "Cerca",
-  "Search Harbor": "Cerca in Harbor",
+  "Search Loaf": "Cerca in Loaf",
   "Search TMDB…": "Cerca su TMDB…",
   "Search a line by its words": "Cerca una battuta usando le sue parole",
   "Search actors, directors…": "Cerca attori, registi…",
@@ -517,16 +515,16 @@ const catalog07: Record<string, string> = {
   "Self-test is disabled while strict remote streaming is on. It downloads a small test file over peer-to-peer on this machine.":
     "Il test automatico è disattivato quando è attivo lo streaming remoto rigoroso. Scarica un piccolo file di prova tramite P2P su questo dispositivo.",
   Send: "Invia",
-  "Send a bug report straight to the Harbor team. Screenshots and screen recordings welcome.":
-    "Invia una segnalazione di bug direttamente al team di Harbor. Screenshot e registrazioni dello schermo sono benvenuti.",
+  "Send a bug report straight to the Loaf team. Screenshots and screen recordings welcome.":
+    "Invia una segnalazione di bug direttamente al team di Loaf. Screenshot e registrazioni dello schermo sono benvenuti.",
   "Send rating": "Invia valutazione",
   "Send test": "Invia test",
-  "Send this title to your Harbor app": "Invia questo titolo alla tua app Harbor",
-  "Send this to anyone you want to watch with. They paste it in their Settings → Harbor Relay. After that, share a 6-character room code from the people icon up top.":
-    "Invialo a chiunque voglia guardare con te. Dovrà incollarlo in Impostazioni → Harbor Relay. Poi condividi un codice stanza di 6 caratteri dall'icona delle persone in alto.",
+  "Send this title to your Loaf app": "Invia questo titolo alla tua app Loaf",
+  "Send this to anyone you want to watch with. They paste it in their Settings → Loaf Relay. After that, share a 6-character room code from the people icon up top.":
+    "Invialo a chiunque voglia guardare con te. Dovrà incollarlo in Impostazioni → Loaf Relay. Poi condividi un codice stanza di 6 caratteri dall'icona delle persone in alto.",
   Sending: "Invio in corso",
   "Sending to Trakt…": "Invio a Trakt…",
-  "Sending to that Harbor": "Invio a quell'Harbor",
+  "Sending to that Loaf": "Invio a quel Loaf",
   "Sending to your TV": "Invio alla tua TV",
   "Sending...": "Invio in corso...",
   "Sending…": "Invio in corso…",
@@ -555,7 +553,7 @@ const catalog07: Record<string, string> = {
   "Series · {n}": "Serie · {n}",
   "Series, Critically Acclaimed": "Serie acclamate dalla critica",
   Serif: "Con grazie",
-  "Serve Harbor on your network": "Rendi Harbor disponibile sulla tua rete",
+  "Serve Loaf on your network": "Rendi Loaf disponibile sulla tua rete",
   Server: "Server",
   "Server + login": "Server + accesso",
   "Server URL": "URL del server",
@@ -567,17 +565,17 @@ const catalog07: Record<string, string> = {
   "Server reachable": "Server raggiungibile",
   "Server returned an empty response": "Il server ha restituito una risposta vuota",
   Servers: "Server",
-  "Serves this exact install of Harbor as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer.":
-    "Rende questa installazione di Harbor disponibile come app web sulla tua rete. Aprila nel browser di un telefono, portatile o TV, accedi e i contenuti verranno trasmessi tramite questo computer.",
-  "Serves this exact install of Harbor as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer. You can also use the phone remote to control playback and cast to another device on this machine.":
-    "Rende questa installazione di Harbor disponibile come app web sulla tua rete. Aprila nel browser di un telefono, portatile o TV, accedi e i contenuti verranno trasmessi tramite questo computer. Puoi anche usare il telecomando sul telefono per controllare la riproduzione e trasmettere a un altro dispositivo tramite questo computer.",
+  "Serves this exact install of Loaf as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer.":
+    "Rende questa installazione di Loaf disponibile come app web sulla tua rete. Aprila nel browser di un telefono, portatile o TV, accedi e i contenuti verranno trasmessi tramite questo computer.",
+  "Serves this exact install of Loaf as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer. You can also use the phone remote to control playback and cast to another device on this machine.":
+    "Rende questa installazione di Loaf disponibile come app web sulla tua rete. Aprila nel browser di un telefono, portatile o TV, accedi e i contenuti verranno trasmessi tramite questo computer. Puoi anche usare il telecomando sul telefono per controllare la riproduzione e trasmettere a un altro dispositivo tramite questo computer.",
   "Service status": "Stato del servizio",
   "Service-specific browsing needs a TMDB key. Pick All / Movies / Shows to browse via Cinemeta.":
     "Per esplorare un servizio specifico serve una chiave TMDB. Seleziona Tutto / Film / Serie per esplorare tramite Cinemeta.",
   Services: "Servizi",
   "Services you have": "I tuoi servizi",
   "Set PIN": "Imposta PIN",
-  "Set a Harbor profile picture first": "Prima imposta un'immagine del profilo Harbor",
+  "Set a Loaf profile picture first": "Prima imposta un'immagine del profilo Loaf",
   "Set a PIN": "Imposta un PIN",
   "Set a PIN for {name}": "Imposta un PIN per {name}",
   "Set a course": "Traccia la rotta",
@@ -603,27 +601,27 @@ const catalog07: Record<string, string> = {
   "Set to where the video is right now": "Imposta sul punto attuale del video",
   "Set up": "Configura",
   "Set up Anime4K": "Configura Anime4K",
-  "Set up Harbor": "Configura Harbor",
+  "Set up Loaf": "Configura Loaf",
   "Set up Live TV": "Configura la TV in diretta",
   "Set up a Cloudflare relay for Watch Together":
     "Configura un relay Cloudflare per Guarda insieme",
   "Set up a debrid": "Configura un servizio debrid",
   "Set up a source": "Configura una fonte",
-  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Harbor open it.":
-    "Per iniziare, configura almeno una fonte eBook leggibile. I metadati possono descrivere un libro, ma Harbor può aprirlo solo tramite una cartella, un'estensione o una fonte personalizzata.",
+  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Loaf open it.":
+    "Per iniziare, configura almeno una fonte eBook leggibile. I metadati possono descrivere un libro, ma Loaf può aprirlo solo tramite una cartella, un'estensione o una fonte personalizzata.",
   "Set up eBooks": "Configura gli eBook",
   "Set up my TV from this computer": "Configura la mia TV da questo computer",
   "Set up your own Cloudflare Worker rather than borrowing this one.":
     "Configura il tuo Cloudflare Worker invece di usare questo.",
-  "Set your MyAnimeList profile picture as your Harbor avatar.":
-    "Usa l'immagine del profilo MyAnimeList come avatar di Harbor.",
+  "Set your MyAnimeList profile picture as your Loaf avatar.":
+    "Usa l'immagine del profilo MyAnimeList come avatar di Loaf.",
   "Set your status": "Imposta il tuo stato",
   "Set. If the subtitles drift later on, play ahead and Sync from here again at a later line to fix the drift.":
     "Fatto. Se più avanti i sottotitoli perdono la sincronizzazione, prosegui nella riproduzione e usa di nuovo Sincronizza da qui su una battuta successiva per correggere lo scarto.",
-  "Sets streaming availability and the Now Playing release window. Pick a country and Harbor offers to match the interface, metadata, subtitle, and audio languages to it.":
-    "Imposta la disponibilità in streaming e la finestra delle nuove uscite in In riproduzione. Scegli un Paese e Harbor ti proporrà di adattare la lingua dell'interfaccia, dei metadati, dei sottotitoli e dell'audio.",
-  "Sets the language of Harbor's own interface: menus, buttons, and labels. Arabic switches the layout to right to left. This is separate from subtitle and metadata languages below.":
-    "Imposta la lingua dell'interfaccia di Harbor: menu, pulsanti ed etichette. Con l'arabo, il layout passa da destra a sinistra. Questa impostazione è distinta dalle lingue dei sottotitoli e dei metadati qui sotto.",
+  "Sets streaming availability and the Now Playing release window. Pick a country and Loaf offers to match the interface, metadata, subtitle, and audio languages to it.":
+    "Imposta la disponibilità in streaming e la finestra delle nuove uscite in In riproduzione. Scegli un Paese e Loaf ti proporrà di adattare la lingua dell'interfaccia, dei metadati, dei sottotitoli e dell'audio.",
+  "Sets the language of Loaf's own interface: menus, buttons, and labels. Arabic switches the layout to right to left. This is separate from subtitle and metadata languages below.":
+    "Imposta la lingua dell'interfaccia di Loaf: menu, pulsanti ed etichette. Con l'arabo, il layout passa da destra a sinistra. Questa impostazione è distinta dalle lingue dei sottotitoli e dei metadati qui sotto.",
   "Setting up an addon": "Configurazione di un Add-on",
   "Setting up the hand-off…": "Configurazione del passaggio in corso…",
   Settings: "Impostazioni",
@@ -632,8 +630,8 @@ const catalog07: Record<string, string> = {
     "Impostazioni per questo profilo (condivise o indipendenti)",
   "Settings storage": "Archiviazione delle impostazioni",
   "Settings storage breakdown": "Dettagli sull'archiviazione delle impostazioni",
-  "Settings, Harbor Relay, then": "Impostazioni, Harbor Relay, poi",
-  "Settings, Harbor Relay, then {kbd}.": "Impostazioni, Harbor Relay, poi {kbd}.",
+  "Settings, Loaf Relay, then": "Impostazioni, Loaf Relay, poi",
+  "Settings, Loaf Relay, then {kbd}.": "Impostazioni, Loaf Relay, poi {kbd}.",
   "Settings, lists and progress follow you between machines.":
     "Impostazioni, liste e progressi ti seguono da un dispositivo all'altro.",
   "Settle the estate's affairs": "Amministrare e definire la successione",
@@ -651,8 +649,8 @@ const catalog07: Record<string, string> = {
   "Shaders (Anime4K + installed)": "Shader (Anime4K + installati)",
   "Shaders installed": "Shader installati",
   Shadow: "Ombra",
-  "Shape the metadata and reading language Harbor uses without changing your original files.":
-    "Definisci i metadati e la lingua di lettura usati da Harbor senza modificare i file originali.",
+  "Shape the metadata and reading language Loaf uses without changing your original files.":
+    "Definisci i metadati e la lingua di lettura usati da Loaf senza modificare i file originali.",
   "Shape the sound without touching your system EQ. Applies on the mpv engine; the HTML5 engine plays audio untouched.":
     "Modella il suono senza modificare l'equalizzatore di sistema. Si applica al motore mpv; il motore HTML5 riproduce l'audio senza modifiche.",
   "Shape your anime feed.": "Personalizza il tuo feed anime.",
@@ -691,10 +689,10 @@ const catalog07: Record<string, string> = {
   "Short seek (Shift + arrows)": "Spostamento breve (Shift + frecce)",
   "Short seek back": "Breve salto indietro",
   "Short seek forward": "Breve salto avanti",
-  "Short version: don't. Harbor takes no donations and no cut of anything on this page.":
-    "In breve: non farlo. Harbor non accetta donazioni né trattiene percentuali su quanto appare in questa pagina.",
-  "Short version: don't. Harbor takes no donations.":
-    "In breve: non farlo. Harbor non accetta donazioni.",
+  "Short version: don't. Loaf takes no donations and no cut of anything on this page.":
+    "In breve: non farlo. Loaf non accetta donazioni né trattiene percentuali su quanto appare in questa pagina.",
+  "Short version: don't. Loaf takes no donations.":
+    "In breve: non farlo. Loaf non accetta donazioni.",
   "Short {word} {n} seconds": "Breve {word} di {n} secondi",
   Shortcuts: "Scorciatoie",
   Shots: "Tiri",
@@ -726,8 +724,8 @@ const catalog07: Record<string, string> = {
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "Mostra una scheda Minecraft sul tuo profilo. Lascia vuoto il nome utente per nasconderla.",
   "Show a Minecraft card with your username": "Mostra una scheda Minecraft con il tuo nome utente",
-  "Show a Skip Intro / Skip Credits button when Harbor detects one. Turn this off to never show it. You can also tap the X on the button to dismiss a wrong one for the rest of the episode.":
-    "Mostra un pulsante Salta intro / Salta titoli di coda quando Harbor ne rileva uno. Disattiva questa opzione per non mostrarlo mai. Puoi anche toccare la X sul pulsante per ignorare un rilevamento errato per il resto dell'episodio.",
+  "Show a Skip Intro / Skip Credits button when Loaf detects one. Turn this off to never show it. You can also tap the X on the button to dismiss a wrong one for the rest of the episode.":
+    "Mostra un pulsante Salta intro / Salta titoli di coda quando Loaf ne rileva uno. Disattiva questa opzione per non mostrarlo mai. Puoi anche toccare la X sul pulsante per ignorare un rilevamento errato per il resto dell'episodio.",
   "Show a Skip button when a known injected ad plays, and a small report button on new releases so you can mark ads for review.":
     "Mostra un pulsante Salta durante la riproduzione di una pubblicità inserita già nota e un piccolo pulsante di segnalazione sulle nuove uscite, così puoi contrassegnare le pubblicità da verificare.",
   "Show a button on the detail page to mark a title or episode as watched. Syncs to Trakt and Simkl if connected.":
@@ -797,8 +795,8 @@ const catalog07: Record<string, string> = {
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "Mettiti in mostra. Puoi usare [b]grassetto[/b], [color=gold]colore[/color], [youtube]link[/youtube], [img]https://...[/img] e altro.",
   "Show on Discord": "Mostra su Discord",
-  "Share the track, artist and album art while music plays, with a Listen in Harbor button.":
-    "Condividi brano, artista e copertina dell'album mentre la musica è in riproduzione, con un pulsante «Listen in Harbor».",
+  "Share the track, artist and album art while music plays, with a Listen in Loaf button.":
+    "Condividi brano, artista e copertina dell'album mentre la musica è in riproduzione, con un pulsante «Listen in Loaf».",
   "Show or hide the playback stats overlay.":
     "Mostra o nascondi le statistiche di riproduzione in sovrimpressione.",
   "Show others' drawings": "Mostra i disegni degli altri",
@@ -841,14 +839,14 @@ const catalog07: Record<string, string> = {
   "Show release name": "Mostra il nome della release",
   "Show while browsing": "Mostra durante la navigazione",
   "Show while paused": "Mostra durante la Pausa",
-  "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
-    "Mostra le tue liste AniList come caroselli nella pagina Anime, sincronizza i progressi di visione quando finisci gli episodi e usa il tuo avatar AniList come foto di Harbor. Gratis su anilist.co.",
-  "Show your AniList profile picture as your Harbor avatar.":
-    "Usa la tua immagine del profilo AniList come avatar di Harbor.",
+  "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Loaf photo. Free at anilist.co.":
+    "Mostra le tue liste AniList come caroselli nella pagina Anime, sincronizza i progressi di visione quando finisci gli episodi e usa il tuo avatar AniList come foto di Loaf. Gratis su anilist.co.",
+  "Show your AniList profile picture as your Loaf avatar.":
+    "Usa la tua immagine del profilo AniList come avatar di Loaf.",
   "Show your favourite games, books and music on your profile":
     "Mostra sul tuo profilo i tuoi giochi, libri e brani musicali preferiti",
-  "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
-    "Mostra la barra del titolo del sistema operativo, con i relativi pulsanti Riduci a icona, Ingrandisci e Chiudi. Restano sempre accessibili, anche durante la riproduzione di un video. Disattiva per usare i pulsanti della finestra integrati in Harbor.",
+  "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Loaf's built-in window buttons.":
+    "Mostra la barra del titolo del sistema operativo, con i relativi pulsanti Riduci a icona, Ingrandisci e Chiudi. Restano sempre accessibili, anche durante la riproduzione di un video. Disattiva per usare i pulsanti della finestra integrati in Loaf.",
   "Show {count} more": "Mostra altri {count}",
   "Show {label}": "Mostra {label}",
   "Show {langs} only": "Mostra solo {langs}",
@@ -897,7 +895,7 @@ const catalog07: Record<string, string> = {
   "Sign in from the sidebar after saving. Library and addons stay separate.":
     "Accedi dalla barra laterale dopo aver salvato. La Libreria e gli Add-on restano separati.",
   "Sign in to": "Accedi a",
-  "Sign in to Harbor": "Accedi a Harbor",
+  "Sign in to Loaf": "Accedi a Loaf",
   "Sign in to Stremio": "Accedi a Stremio",
   "Sign in to Stremio first.": "Accedi prima a Stremio.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
@@ -912,22 +910,22 @@ const catalog07: Record<string, string> = {
   "Sign in to sync your library, watch progress, and addons.":
     "Accedi per sincronizzare Libreria, avanzamento di visione e Add-on.",
   "Sign in to upload a custom image.": "Accedi per caricare un'immagine personalizzata.",
-  "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
-    "Prima accedi al tuo account Harbor. Le valutazioni importate vengono salvate nel tuo profilo.",
+  "Sign in to your Loaf account first. Imported ratings are saved to your profile.":
+    "Prima accedi al tuo account Loaf. Le valutazioni importate vengono salvate nel tuo profilo.",
   "Sign in with": "Accedi con",
   "Sign in with Stremio": "Accedi con Stremio",
   "Sign in with a server, username and password": "Accedi con server, nome utente e password",
   "Sign in with email": "Accedi con l'email",
   "Sign in, or make an account": "Accedi o crea un account",
   "Sign out": "Esci",
-  "Sign out of Harbor account": "Esci dall'account Harbor",
+  "Sign out of Loaf account": "Esci dall'account Loaf",
   "Sign-in failed": "Accesso non riuscito",
   "Signed in as {name}": "Accesso effettuato come {name}",
   "Signed in as {username}": "Accesso effettuato come {username}",
-  "Signed in to your Harbor account": "Accesso al tuo account Harbor effettuato",
+  "Signed in to your Loaf account": "Accesso al tuo account Loaf effettuato",
   "Signed in. Your library is on the TV.": "Accesso effettuato. La tua Libreria è sulla TV.",
-  "Signing in to your Harbor account. Your profiles will appear in a moment.":
-    "Accesso al tuo account Harbor in corso. I tuoi profili appariranno tra poco.",
+  "Signing in to your Loaf account. Your profiles will appear in a moment.":
+    "Accesso al tuo account Loaf in corso. I tuoi profili appariranno tra poco.",
   "Signing in...": "Accesso in corso...",
   "Signing in…": "Accesso in corso…",
   "Signing the TV in to Stremio, Trakt, AniList and the metadata keys. Scan the code with your phone from the TV itself.":

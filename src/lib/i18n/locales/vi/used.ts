@@ -47,13 +47,13 @@ const used: Record<string, string> = {
     "Phóng to nhẹ các áp phích lân cận khi bạn di chuyển qua một hàng áp phích.",
   "German Cinema": "Điện ảnh Đức",
   "German Films": "Phim Đức",
-  "Harbor Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
-    "Harbor Rank chấm điểm toàn bộ sự nghiệp, không chỉ một tác phẩm thành công. Bốn yếu tố ảnh hưởng đến thứ hạng: chất lượng trung bình của các tác phẩm, tỷ lệ tác phẩm được công chúng đánh giá cao, các giải thưởng lớn đã giành được và tần suất người đó đảm nhận vai trò chính trong tác phẩm. Mỗi trụ cột được gán trọng số, cộng lại, rồi điều chỉnh theo độ phong phú và tính gần đây của sự nghiệp. Mọi con số dùng để tính điểm đều hiển thị trên thẻ, nên bạn luôn có thể biết lý do.",
-  "Harbor could not find these": "Harbor không tìm thấy các mục này",
-  "Harbor loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
-    "Harbor tải bộ lọc svpflow gốc qua VapourSynth và khởi động SVP Manager khi có thể. Hãy khởi động lại quá trình phát để áp dụng.",
-  "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
-    "Các menu và nhãn riêng của Harbor. Ngôn ngữ phụ đề sẽ được chọn sau và bạn có thể thay đổi cả hai trong Cài đặt.",
+  "Loaf Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
+    "Loaf Rank chấm điểm toàn bộ sự nghiệp, không chỉ một tác phẩm thành công. Bốn yếu tố ảnh hưởng đến thứ hạng: chất lượng trung bình của các tác phẩm, tỷ lệ tác phẩm được công chúng đánh giá cao, các giải thưởng lớn đã giành được và tần suất người đó đảm nhận vai trò chính trong tác phẩm. Mỗi trụ cột được gán trọng số, cộng lại, rồi điều chỉnh theo độ phong phú và tính gần đây của sự nghiệp. Mọi con số dùng để tính điểm đều hiển thị trên thẻ, nên bạn luôn có thể biết lý do.",
+  "Loaf could not find these": "Loaf không tìm thấy các mục này",
+  "Loaf loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
+    "Loaf tải bộ lọc svpflow gốc qua VapourSynth và khởi động SVP Manager khi có thể. Hãy khởi động lại quá trình phát để áp dụng.",
+  "Loaf's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
+    "Các menu và nhãn riêng của Loaf. Ngôn ngữ phụ đề sẽ được chọn sau và bạn có thể thay đổi cả hai trong Cài đặt.",
   "Hide breakdown": "Ẩn chi tiết",
   "Hide card": "Ẩn thẻ",
   "Hide until the next episode airs, or keep showing a countdown to when it drops.":
@@ -70,8 +70,8 @@ const used: Record<string, string> = {
   Insert: "Chèn",
   "Install more shaders in Settings, Shaders to switch between them here.":
     "Cài đặt thêm shader trong Cài đặt, Shader để chuyển đổi giữa chúng tại đây.",
-  "Installed and detected. Harbor found the native svpflow plugins and VapourSynth script library.":
-    "Đã cài đặt và phát hiện. Harbor đã tìm thấy các plugin svpflow gốc và thư viện tập lệnh VapourSynth.",
+  "Installed and detected. Loaf found the native svpflow plugins and VapourSynth script library.":
+    "Đã cài đặt và phát hiện. Loaf đã tìm thấy các plugin svpflow gốc và thư viện tập lệnh VapourSynth.",
   "Installed packs": "Gói đã cài đặt",
   "Installed shaders": "Shader đã cài đặt",
   "Italian Cinema": "Điện ảnh Ý",
@@ -79,8 +79,8 @@ const used: Record<string, string> = {
   "Japanese Films": "Phim Nhật Bản",
   "Korean Films": "Phim Hàn Quốc",
   "Last source tried": "Nguồn thử gần nhất",
-  "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
-    "Các trình cài đặt còn sót lại từ những bản cập nhật trước, trailer đã lưu vào bộ nhớ đệm và tệp tạm dùng để truyền nội dung. Harbor xóa các tệp cũ khi khởi chạy và chỉ giữ lại trình cài đặt gần nhất.",
+  "Leftover installers from past updates, cached trailers, and casting scratch files. Loaf clears old ones on launch, keeping only the most recent installer.":
+    "Các trình cài đặt còn sót lại từ những bản cập nhật trước, trailer đã lưu vào bộ nhớ đệm và tệp tạm dùng để truyền nội dung. Loaf xóa các tệp cũ khi khởi chạy và chỉ giữ lại trình cài đặt gần nhất.",
   "Local storage is full, these ratings live on your account only.":
     "Bộ nhớ cục bộ đã đầy, các đánh giá này chỉ được lưu trên tài khoản của bạn.",
   "Mark all read": "Đánh dấu tất cả là đã đọc",
@@ -117,11 +117,11 @@ const used: Record<string, string> = {
   "Russian Drama": "Phim chính kịch Nga",
   "Russian Films": "Phim điện ảnh Nga",
   "Russian Movies": "Phim Nga",
-  "SVP is not supported by this Harbor package.": "Gói Harbor này không hỗ trợ SVP.",
+  "SVP is not supported by this Loaf package.": "Gói Loaf này không hỗ trợ SVP.",
   Shaders: "Bộ đổ bóng",
   "Show card": "Thẻ phim bộ",
-  "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
-    "Trước tiên, hãy đăng nhập vào tài khoản Harbor. Các đánh giá đã nhập sẽ được lưu vào hồ sơ của bạn.",
+  "Sign in to your Loaf account first. Imported ratings are saved to your profile.":
+    "Trước tiên, hãy đăng nhập vào tài khoản Loaf. Các đánh giá đã nhập sẽ được lưu vào hồ sơ của bạn.",
   Sort: "Sắp xếp",
   "Soviet Classics": "Tác phẩm kinh điển Liên Xô",
   "Spanish-Language": "Tiếng Tây Ban Nha",

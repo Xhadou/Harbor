@@ -179,7 +179,7 @@ internal class KeyBlocks(private val size: Int) : VisualTransformation {
     )
 }
 
-/** Faint till the answer will do, and a turning wheel while Harbor is asked. */
+/** Faint till the answer will do, and a turning wheel while Loaf is asked. */
 @Composable
 private fun Onwards(lit: Boolean, busy: Boolean, enabled: Boolean, go: () -> Unit) {
     val spec = Motion.quick.here<Float>()

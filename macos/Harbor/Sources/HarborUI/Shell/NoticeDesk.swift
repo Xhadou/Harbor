@@ -2,7 +2,7 @@ import HarborKit
 import Observation
 import SwiftUI
 
-/// What the account tells its owner: asked for every two minutes while Harbor is in use, else every
+/// What the account tells its owner: asked for every two minutes while Loaf is in use, else every
 /// ten (use-notification-center.ts).
 @MainActor
 @Observable
@@ -30,7 +30,7 @@ final class NoticeDesk {
         polling = Task { [weak self] in
             while !Task.isCancelled {
                 await self?.refresh()
-                // Coming back to Harbor asks at once, but never within the two minutes.
+                // Coming back to Loaf asks at once, but never within the two minutes.
                 repeat { try? await Task.sleep(for: .seconds(5)) } while !Task.isCancelled && self?.due == false
             }
         }

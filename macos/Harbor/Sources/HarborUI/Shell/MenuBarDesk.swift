@@ -1,7 +1,7 @@
 import AppKit
 import HarborKit
 
-/// Harbor's icon among the menu bar's own (tray.rs): a click brings the window, the other button has a menu.
+/// Loaf's icon among the menu bar's own (tray.rs): a click brings the window, the other button has a menu.
 @MainActor
 public final class MenuBarDesk: NSObject {
     private unowned let app: AppModel
@@ -16,7 +16,7 @@ public final class MenuBarDesk: NSObject {
         let icon = (Bundle.main.url(forResource: "AppIcon", withExtension: "icns").flatMap(NSImage.init(contentsOf:)) ?? NSApp.applicationIconImage).flatMap { $0.copy() as? NSImage }
         icon?.size = NSSize(width: 18, height: 18)
         i.button?.image = icon
-        i.button?.setAccessibilityLabel("Harbor")
+        i.button?.setAccessibilityLabel("Loaf")
         i.button?.target = self
         i.button?.action = #selector(pressed)
         i.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -34,7 +34,7 @@ public final class MenuBarDesk: NSObject {
     public func menu() -> NSMenu {
         let m = NSMenu()
         m.autoenablesItems = false
-        line(m, tr("Show Harbor"), #selector(show))
+        line(m, tr("Show Loaf"), #selector(show))
         m.addItem(.separator())
         for (field, name) in [("trayAlwaysOnTop", trKey("Always on top")), ("pauseMinimized", trKey("Pause when minimized")), ("pauseUnfocused", trKey("Pause when unfocused"))] {
             let i = line(m, tr(name), #selector(turn(_:)))
@@ -44,7 +44,7 @@ public final class MenuBarDesk: NSObject {
             i.isEnabled = app.active?.kid == false && app.phase == .main
         }
         m.addItem(.separator())
-        line(m, tr("Quit Harbor"), #selector(quit))
+        line(m, tr("Quit Loaf"), #selector(quit))
         return m
     }
 

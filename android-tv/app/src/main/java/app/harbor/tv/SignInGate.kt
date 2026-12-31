@@ -21,7 +21,7 @@ internal sealed interface SignInStep {
 @Stable
 internal class SignInGate(private val model: AppModel) {
     private val edits = model.accountEdits
-    /** Signed out by Harbor, it is the same account coming back: only its password is asked for. */
+    /** Signed out by Loaf, it is the same account coming back: only its password is asked for. */
     private val last = model.harbor.username?.takeIf { model.harborEnded && model.harbor.signedIn }
 
     var desk by mutableStateOf(asks(create = false, named = ""))
@@ -86,7 +86,7 @@ internal class SignInGate(private val model: AppModel) {
         typing = false
     }
 
-    /** Back is taken here. Once an account is made, leaving would lose its key; while Harbor is asked, there is nowhere to go. */
+    /** Back is taken here. Once an account is made, leaving would lose its key; while Loaf is asked, there is nowhere to go. */
     val takesBack: Boolean get() = edits.recovery != null || typing && (desk.busy || desk.canGoBack || chosen)
     fun back() {
         if (edits.recovery != null || !typing || desk.busy) return

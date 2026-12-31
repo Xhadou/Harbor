@@ -2,7 +2,7 @@ import Foundation
 
 /// Addons that are on this Mac alone: installed while the account they belong in couldn't be written. They are
 /// used after the account's own. A Stremio account gets them when asked (addon-store.ts, move-to-account.ts),
-/// Harbor's own as soon as it can be written.
+/// Loaf's own as soon as it can be written.
 public enum DeviceAddons {
     /// Their addresses can hold keys, so they lie with the secrets.
     static func key(_ profile: String) -> String { "addonsHere.\(profile)" }
@@ -34,7 +34,7 @@ public enum DeviceAddons {
         return here.filter { AddonManager.urlOf($0).map { !there.contains($0) } ?? false }
     }
 
-    /// Puts those kept here at the end of the Harbor account's own, once it can be written. Only what is
+    /// Puts those kept here at the end of the Loaf account's own, once it can be written. Only what is
     /// there afterwards is taken off this Mac.
     public static func handOver(to shelf: AddonShelf, _ secrets: Store, _ profile: String) async {
         let here = list(secrets, profile)

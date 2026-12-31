@@ -1,10 +1,10 @@
 THIRD-PARTY SOFTWARE NOTICES
 
-Harbor bundles the open source components listed below. Each is used under
+Loaf bundles the open source components listed below. Each is used under
 the licence named in its heading. The full text of every licence referenced
 187 components across 7 licences.
 
-here is available in Harbor under Settings, Licenses and attribution.
+here is available in Loaf under Settings, Licenses and attribution.
 
 ==============================================================================
 Apache-2.0  (5 components)

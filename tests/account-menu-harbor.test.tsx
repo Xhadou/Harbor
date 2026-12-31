@@ -60,7 +60,7 @@ async function fixture(harborSignedIn = false, stremioSignedIn = false, kid = fa
   localStorage.setItem("harbor.theme-session.repaired.v2", "1");
   const session = (id: string) => ({
     token: `fixture-${id}`,
-    user: { id, username: `Harbor ${id}`, handle: id },
+    user: { id, username: `Loaf ${id}`, handle: id },
   });
   if (harborSignedIn)
     localStorage.setItem("harbor.theme-session.local", JSON.stringify(session("first")));
@@ -187,7 +187,7 @@ async function fixture(harborSignedIn = false, stremioSignedIn = false, kid = fa
         dialogReturnFocus = returnFocus;
         return React.createElement(
           "div",
-          { role: "dialog", "aria-label": "Harbor account" },
+          { role: "dialog", "aria-label": "Loaf account" },
           React.createElement("button", { onClick: onClose }, "Close"),
         );
       },
@@ -298,10 +298,10 @@ async function fixture(harborSignedIn = false, stremioSignedIn = false, kid = fa
 
 for (const harborSignedIn of [false, true]) {
   for (const stremioSignedIn of [false, true]) {
-    test(`Harbor status and account action are independent of Stremio (Harbor=${harborSignedIn}, Stremio=${stremioSignedIn})`, async () => {
+    test(`Loaf status and account action are independent of Stremio (Loaf=${harborSignedIn}, Stremio=${stremioSignedIn})`, async () => {
       const f = await fixture(harborSignedIn, stremioSignedIn);
       try {
-        const status = harborSignedIn ? "Signed in to Harbor" : "Signed out of Harbor";
+        const status = harborSignedIn ? "Signed in to Loaf" : "Signed out of Loaf";
         assert.ok(
           document.querySelector("[data-harbor-sidebar-label]")!.textContent!.includes(status),
         );
@@ -310,11 +310,11 @@ for (const harborSignedIn of [false, true]) {
         const panel = document.querySelector(".harbor-profile-dropdown")!;
         assert.ok(
           panel.textContent!.includes(status),
-          "dropdown header reflects Harbor authentication",
+          "dropdown header reflects Loaf authentication",
         );
         assert.ok(!panel.textContent!.includes("stremio@example.invalid"));
         assert.ok(!panel.textContent!.includes("Sign out of Stremio"));
-        await f.click(f.button(harborSignedIn ? "Sign out of Harbor" : "Sign in to Harbor"));
+        await f.click(f.button(harborSignedIn ? "Sign out of Loaf" : "Sign in to Loaf"));
         assert.deepEqual(f.navigation, []);
         assert.equal(
           document.querySelector('.harbor-profile-dropdown[data-account-menu="open"]'),
@@ -329,7 +329,7 @@ for (const harborSignedIn of [false, true]) {
         } else {
           assert.equal(
             document.querySelector("[role='dialog']")!.getAttribute("aria-label"),
-            "Harbor account",
+            "Loaf account",
           );
           assert.equal(f.accountRequests.length, 0);
         }
@@ -340,29 +340,29 @@ for (const harborSignedIn of [false, true]) {
   }
 }
 
-test("Harbor sign-in, sign-out and local-profile switching update the mounted subtitle", async () => {
+test("Loaf sign-in, sign-out and local-profile switching update the mounted subtitle", async () => {
   const f = await fixture(false, true);
   const subtitle = () => document.querySelector("[data-harbor-sidebar-label]")!.textContent!;
   try {
-    assert.ok(subtitle().includes("Signed out of Harbor"));
+    assert.ok(subtitle().includes("Signed out of Loaf"));
     await React.act(() =>
       f.auth.applyAuthResult({
         token: "signed-in",
         user: { id: "first", username: "Account name" },
       }),
     );
-    assert.ok(subtitle().includes("Signed in to Harbor"));
+    assert.ok(subtitle().includes("Signed in to Loaf"));
     await f.switchProfile(1);
     await f.render();
     assert.ok(subtitle().includes("Other local profile"));
-    assert.ok(subtitle().includes("Signed in to Harbor"));
+    assert.ok(subtitle().includes("Signed in to Loaf"));
     await React.act(() => f.auth.logoutAuthor());
-    assert.ok(subtitle().includes("Signed out of Harbor"));
+    assert.ok(subtitle().includes("Signed out of Loaf"));
     await f.switchProfile(0);
     await f.render();
     assert.ok(subtitle().includes("Local captain"));
     assert.ok(
-      subtitle().includes("Signed out of Harbor"),
+      subtitle().includes("Signed out of Loaf"),
       "signing out on one profile signs every profile out",
     );
   } finally {
@@ -370,7 +370,7 @@ test("Harbor sign-in, sign-out and local-profile switching update the mounted su
   }
 });
 
-test("Harbor account access preserves local profile identity, avatar and profile management", async () => {
+test("Loaf account access preserves local profile identity, avatar and profile management", async () => {
   const f = await fixture(true, true);
   try {
     assert.equal(document.querySelector("button")!.getAttribute("aria-label"), "Local captain");
@@ -391,10 +391,10 @@ test("Harbor account access preserves local profile identity, avatar and profile
   }
 });
 
-test("the signed-out subtitle opens Harbor authentication separately from the profile menu", async () => {
+test("the signed-out subtitle opens Loaf authentication separately from the profile menu", async () => {
   const f = await fixture(false, true);
   try {
-    const signin = f.button("Sign in to Harbor");
+    const signin = f.button("Sign in to Loaf");
     const profileTrigger = document.querySelector<HTMLButtonElement>(
       "button[aria-haspopup='menu']",
     )!;
@@ -426,16 +426,16 @@ test("the signed-out subtitle opens Harbor authentication separately from the pr
   }
 });
 
-test("Settings sidebar follows Harbor authentication while preserving the local identity", async () => {
+test("Settings sidebar follows Loaf authentication while preserving the local identity", async () => {
   const f = await fixture(true, true);
   try {
     await f.renderSidebar();
     const rail = document.querySelector(".hset-rail-me")!;
-    assert.equal(rail.querySelector(".hset-rail-me-sub")!.textContent, "Signed in to Harbor");
+    assert.equal(rail.querySelector(".hset-rail-me-sub")!.textContent, "Signed in to Loaf");
     assert.equal(rail.querySelector(".hset-rail-me-name")!.textContent, "Local captain");
     assert.equal(rail.querySelector("img")!.getAttribute("src"), "/local-avatar.png");
     await React.act(() => f.auth.logoutAuthor());
-    assert.equal(rail.querySelector(".hset-rail-me-sub")!.textContent, "Signed out of Harbor");
+    assert.equal(rail.querySelector(".hset-rail-me-sub")!.textContent, "Signed out of Loaf");
     assert.equal(rail.querySelector(".hset-rail-me-name")!.textContent, "Local captain");
     assert.equal(rail.querySelector("img")!.getAttribute("src"), "/local-avatar.png");
     assert.equal(f.signOuts(), 0);
@@ -444,10 +444,10 @@ test("Settings sidebar follows Harbor authentication while preserving the local 
   }
 });
 
-test("a Harbor popup closes on profile switch without changing the shared session", async () => {
+test("a Loaf popup closes on profile switch without changing the shared session", async () => {
   const f = await fixture(false, true);
   try {
-    await f.click(f.button("Sign in to Harbor"));
+    await f.click(f.button("Sign in to Loaf"));
     assert.ok(document.querySelector("[role='dialog']"));
     await f.switchProfile(1);
     await f.render();
@@ -463,12 +463,10 @@ test("a Harbor popup closes on profile switch without changing the shared sessio
 test("child profiles do not expose an account action through the subtitle or dropdown", async () => {
   const f = await fixture(false, true, true);
   try {
-    assert.equal(document.querySelector('[aria-label="Sign in to Harbor"]'), null);
+    assert.equal(document.querySelector('[aria-label="Sign in to Loaf"]'), null);
     await f.open();
     assert.ok(
-      !document
-        .querySelector(".harbor-profile-dropdown")!
-        .textContent!.includes("Sign in to Harbor"),
+      !document.querySelector(".harbor-profile-dropdown")!.textContent!.includes("Sign in to Loaf"),
     );
     assert.equal(document.querySelector("[role='dialog']"), null);
   } finally {
@@ -476,19 +474,19 @@ test("child profiles do not expose an account action through the subtitle or dro
   }
 });
 
-test("floating account menu opens Harbor authentication and closes itself", async () => {
+test("floating account menu opens Loaf authentication and closes itself", async () => {
   const f = await fixture(false, true);
   try {
     await f.renderFloating();
     await f.openFloating();
-    await f.click(f.button("Sign in to Harbor"));
+    await f.click(f.button("Sign in to Loaf"));
     assert.equal(
       document.querySelector('.harbor-profile-dropdown[data-account-menu="open"]'),
       null,
     );
     assert.equal(
       document.querySelector("[role='dialog']")!.getAttribute("aria-label"),
-      "Harbor account",
+      "Loaf account",
     );
     assert.equal(f.signOuts(), 0);
     assert.deepEqual(f.navigation, []);
@@ -501,9 +499,9 @@ test("collapsed profile rows retain sign-in access through the dropdown", async 
   const f = await fixture(false, false);
   try {
     await f.render("row", true);
-    assert.equal(document.querySelector('[aria-label="Sign in to Harbor"]'), null);
+    assert.equal(document.querySelector('[aria-label="Sign in to Loaf"]'), null);
     await f.open();
-    await f.click(f.button("Sign in to Harbor"));
+    await f.click(f.button("Sign in to Loaf"));
     assert.ok(document.querySelector("[role='dialog']"));
   } finally {
     await f.close();
@@ -516,7 +514,7 @@ test("dropdown login supplies its permanent profile trigger as the dialog focus 
     await f.render("pill");
     const trigger = document.querySelector<HTMLButtonElement>("button[aria-haspopup='menu']")!;
     await f.open();
-    await f.click(f.button("Sign in to Harbor"));
+    await f.click(f.button("Sign in to Loaf"));
     assert.ok(
       f.dialogReturnFocus() === trigger,
       "the dialog receives the connected profile trigger",
@@ -535,7 +533,7 @@ test("floating login retains the original opener after its menu item disappears"
     trigger.textContent = "Opener";
     document.body.append(trigger);
     await f.openFloating(trigger);
-    await f.click(f.button("Sign in to Harbor"));
+    await f.click(f.button("Sign in to Loaf"));
     assert.ok(f.dialogReturnFocus() === trigger, "the dialog receives the connected opener");
     assert.equal(trigger.isConnected, true);
   } finally {
@@ -543,14 +541,14 @@ test("floating login retains the original opener after its menu item disappears"
   }
 });
 
-test("a Harbor profile destination requiring authentication uses the same popup focus target", async () => {
+test("a Loaf profile destination requiring authentication uses the same popup focus target", async () => {
   const f = await fixture(true, true);
   try {
     await f.render("pill");
     const trigger = document.querySelector<HTMLButtonElement>("button[aria-haspopup='menu']")!;
     await f.open();
     await f.click(f.button("View my profile"));
-    assert.ok(document.querySelector("[aria-label='Harbor account'][role='dialog']"));
+    assert.ok(document.querySelector("[aria-label='Loaf account'][role='dialog']"));
     assert.ok(f.dialogReturnFocus() === trigger, "the fallback retains its profile trigger");
     assert.equal(f.signOuts(), 0);
   } finally {
@@ -563,7 +561,7 @@ test("pressing a floating menu action does not dismiss it before the click", asy
   try {
     await f.renderFloating();
     await f.openFloating();
-    const signin = f.button("Sign in to Harbor");
+    const signin = f.button("Sign in to Loaf");
     await React.act(() =>
       signin.dispatchEvent(new window.MouseEvent("mousedown", { bubbles: true })),
     );

@@ -77,7 +77,7 @@ struct InstallSheet: View {
             if let managed {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("1  \(tr("Configure on the addon's setup page"))").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
-                    Text(tr("Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.", ["name": AddonManager.nameOf(managed)]))
+                    Text(tr("Click below to open {name}'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.", ["name": AddonManager.nameOf(managed)]))
                         .font(Typeface.body).foregroundStyle(Theme.inkMuted).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                     Button { desk.sheet = .setup(DirectoryAddon(descriptor: managed), managed: AddonManager.urlOf(managed)) } label: { Label(tr("Open setup page"), systemImage: "slider.horizontal.3") }
                         .buttonStyle(PillButton(on: found == nil, large: true))
@@ -229,7 +229,7 @@ struct SetupSheet: View {
                     VStack(spacing: 14) { ProgressView(); Text(tr("Loading {title}", ["title": addon.name])).font(Typeface.body).foregroundStyle(Theme.inkMuted) }.transition(.opacity)
                 }
                 if state == .failed || page == nil {
-                    PageNote(symbol: "wifi.slash", title: tr("{title} won't load inside Harbor.", ["title": addon.name]),
+                    PageNote(symbol: "wifi.slash", title: tr("{title} won't load inside Loaf.", ["title": addon.name]),
                              text: tr("Open it in a regular browser, set it up there, then come back and paste the install link below."))
                 }
                 over

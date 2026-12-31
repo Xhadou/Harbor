@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where Sports gets its answers. Every request says it is Harbor.
+/// Where Sports gets its answers. Every request says it is Loaf.
 public struct SportsHTTP: Sendable {
     let http: any HTTPClient
     static let agent = "Harbor"

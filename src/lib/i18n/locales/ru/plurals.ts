@@ -2,18 +2,18 @@
 // are picked by translate.ts from the count; the bare key is the "many" form.
 // Generated - see the i18n plural pass.
 const plurals: Record<string, string> = {
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
-    "Добавить {n} названий из списка к просмотру Harbor в Trakt? Trakt пропустит те, что уже есть.",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "Добавить {n} название из списка к просмотру Harbor в Trakt? Trakt пропустит те, что уже есть.",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "Добавить {n} названия из списка к просмотру Harbor в Trakt? Trakt пропустит те, что уже есть.",
-  "Add {n} titles from your Trakt watchlist to Harbor?":
-    "Добавить {n} названий из списка к просмотру Trakt в Harbor?",
-  "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "Добавить {n} название из списка к просмотру Trakt в Harbor?",
-  "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "Добавить {n} названия из списка к просмотру Trakt в Harbor?",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.":
+    "Добавить {n} названий из списка к просмотру Loaf в Trakt? Trakt пропустит те, что уже есть.",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#one":
+    "Добавить {n} название из списка к просмотру Loaf в Trakt? Trakt пропустит те, что уже есть.",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#few":
+    "Добавить {n} названия из списка к просмотру Loaf в Trakt? Trakt пропустит те, что уже есть.",
+  "Add {n} titles from your Trakt watchlist to Loaf?":
+    "Добавить {n} названий из списка к просмотру Trakt в Loaf?",
+  "Add {n} titles from your Trakt watchlist to Loaf?#one":
+    "Добавить {n} название из списка к просмотру Trakt в Loaf?",
+  "Add {n} titles from your Trakt watchlist to Loaf?#few":
+    "Добавить {n} названия из списка к просмотру Trakt в Loaf?",
   "After {n} episodes": "После {n} серий",
   "After {n} episodes#one": "После {n} серии",
   "After {n} episodes#few": "После {n} серий",

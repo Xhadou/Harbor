@@ -195,7 +195,7 @@ async function fixture(
           },
         })
       : fromMenu && !closes
-        ? React.createElement("button", { onClick: () => setOpen(true) }, "Sign in to Harbor")
+        ? React.createElement("button", { onClick: () => setOpen(true) }, "Sign in to Loaf")
         : null;
   }
   await React.act(() => root.render(React.createElement(Host)));
@@ -250,7 +250,7 @@ async function fixture(
   };
 }
 
-test("Harbor dialog defaults to sign in, labels the dialog and closes after real login", async () => {
+test("Loaf dialog defaults to sign in, labels the dialog and closes after real login", async () => {
   const f = await fixture();
   try {
     const dialog = document.querySelector("[role='dialog']")!;
@@ -471,7 +471,7 @@ for (const method of ["Escape", "backdrop", "Close"]) {
   });
 }
 
-test("Tab and outside focus stay within the active Harbor dialog", async () => {
+test("Tab and outside focus stay within the active Loaf dialog", async () => {
   const f = await fixture();
   try {
     const dialog = document.querySelector("[role='dialog']")!;

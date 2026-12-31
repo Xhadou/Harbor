@@ -13,7 +13,7 @@ export type StaticHeroArt = {
 };
 
 // The bundled seed and the copy cached on this device are the only sources: the remote refresh
-// came from a Harbor service that no longer runs.
+// came from a Loaf service that no longer runs.
 const SEED_URL = "/anime-hero-art.json";
 
 let map: Record<string, StaticHeroArt> | null = null;

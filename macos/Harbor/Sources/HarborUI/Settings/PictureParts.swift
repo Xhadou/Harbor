@@ -67,7 +67,7 @@ struct BeforeAfter: View {
                 .overlay(alignment: .topTrailing) { chip(tr("Before")) }
                 .clipShape(.rect(cornerRadius: 10))
             Slider(value: $at, in: 0...100, step: 5).labelsHidden().tint(Theme.ink).controlSize(.small).accessibilityLabel(tr("Compare before and after"))
-            Text(tr("Comparison by {credit}", ["credit": tr("Harbor, from a public domain frame")])).font(.system(size: 12.5)).foregroundStyle(Theme.inkSubtle)
+            Text(tr("Comparison by {credit}", ["credit": tr("Loaf, from a public domain frame")])).font(.system(size: 12.5)).foregroundStyle(Theme.inkSubtle)
         }
         .environment(\.layoutDirection, .leftToRight)
         .padding(12)
@@ -394,7 +394,7 @@ extension SettingsCatalog {
         SettingsTab(id: "smooth", label: trKey("Motion"), sections: [
             SettingsSection(title: trKey("Smooth motion"), rows: [
                 toggle("playerMotionInterp", trKey("Motion smoothing"),
-                       trKey("Smooths camera movement using Harbor's player. Works best when your screen refreshes faster than the video's frame rate.")),
+                       trKey("Smooths camera movement using Loaf's player. Works best when your screen refreshes faster than the video's frame rate.")),
             ]),
             SettingsSection(rows: [toggle("motionCompare", trKey("Before and after"))], view: .made { _ in AnyView(MotionCompare()) }),
         ]),

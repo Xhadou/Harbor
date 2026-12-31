@@ -25,7 +25,7 @@ const catalog: Record<string, string> = {
   "Superstar!": "Superstar!",
   "Support ElfHosted or Stremio, or give to any charity below, and the badge lands on your profile.":
     "Dukung ElfHosted atau Stremio, atau berdonasi ke badan amal mana pun di bawah, dan lencana akan muncul di profil Anda.",
-  "Support Harbor": "Dukung Harbor",
+  "Support Loaf": "Dukung Loaf",
   "Support Stremio": "Dukung Stremio",
   Supporting: "Mendukung",
   Sure: "Tentu",
@@ -40,7 +40,7 @@ const catalog: Record<string, string> = {
   "Swedish Cinema": "Sinema Swedia",
   "Swedish Films": "Film Swedia",
   Switch: "Ganti",
-  "Switch Harbor to {language}?": "Ganti bahasa Harbor ke {language}?",
+  "Switch Loaf to {language}?": "Ganti bahasa Loaf ke {language}?",
   "Switch profile": "Ganti profil",
   "Switch source": "Ganti sumber",
   "Switch stream": "Ganti stream",
@@ -63,8 +63,8 @@ const catalog: Record<string, string> = {
   Sync: "Sinkronkan",
   "Sync Offset": "Offset Sinkronisasi",
   "Sync across your devices": "Sinkronkan di semua perangkat Anda",
-  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
-    "Sinkronkan dan lacak film, acara, serta anime di semua layanan yang Anda gunakan. Harbor menandai yang Anda selesaikan sebagai sudah ditonton di Simkl dan menyelaraskan daftar rencana tontonan Anda. Gratis di simkl.com.",
+  "Sync and track movies, shows, and anime across everything you use. Loaf marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
+    "Sinkronkan dan lacak film, acara, serta anime di semua layanan yang Anda gunakan. Loaf menandai yang Anda selesaikan sebagai sudah ditonton di Simkl dan menyelaraskan daftar rencana tontonan Anda. Gratis di simkl.com.",
   "Sync everywhere": "Sinkronkan di mana saja",
   "Sync indicator": "Indikator sinkronisasi",
   "Sync indicator position": "Posisi indikator sinkronisasi",
@@ -223,8 +223,8 @@ const catalog: Record<string, string> = {
     "Terima kasih! Ini membantu kami mengetahui apakah versi beta sudah menuju arah yang tepat.",
   "Thanks. Sent for review.": "Terima kasih. Dikirim untuk ditinjau.",
   "Thanks. Tracked as {id}.": "Terima kasih. Dilacak sebagai {id}.",
-  "That Harbor is on the network but is not answering, so it cannot be driven.":
-    "Harbor itu berada di jaringan tetapi tidak merespons, sehingga tidak dapat dikendalikan.",
+  "That Loaf is on the network but is not answering, so it cannot be driven.":
+    "Loaf itu berada di jaringan tetapi tidak merespons, sehingga tidak dapat dikendalikan.",
   "That SVG is {size} (max 512 KB). Optimize it at svgomg or save it smaller and try again.":
     "SVG itu berukuran {size} (maks. 512 KB). Optimalkan di svgomg atau simpan dengan ukuran lebih kecil, lalu coba lagi.",
   "That code has expired": "Kode itu sudah kedaluwarsa",
@@ -252,8 +252,8 @@ const catalog: Record<string, string> = {
     "Sudah lima. Batalkan pilihan satu untuk menggantinya.",
   "That is the whole trick. A file called {example} drops straight into the matching slot. The name before .png is all that matters, capitals and spaces are ignored.":
     "Begitulah caranya. File bernama {example} langsung masuk ke slot yang cocok. Hanya nama sebelum .png yang penting, huruf kapital dan spasi diabaikan.",
-  'That looks like the v4 Read Access Token. Harbor needs the shorter "API Key (v3 auth)" from the same page.':
-    'Itu tampaknya v4 Read Access Token. Harbor memerlukan "API Key (v3 auth)" yang lebih pendek dari halaman yang sama.',
+  'That looks like the v4 Read Access Token. Loaf needs the shorter "API Key (v3 auth)" from the same page.':
+    'Itu tampaknya v4 Read Access Token. Loaf memerlukan "API Key (v3 auth)" yang lebih pendek dari halaman yang sama.',
   "That pack's file isn't valid JSON": "File paket itu bukan JSON yang valid",
   "That page is full": "Halaman itu penuh",
   "That route wouldn't chart. Try a different direction.":
@@ -283,8 +283,8 @@ const catalog: Record<string, string> = {
   "The CPU decodes everything. Most compatible, but it runs hot and can stutter on 4K. Use this only if the picture glitches with hardware decoding on.":
     "CPU mendekode semuanya. Paling kompatibel, tetapi cepat panas dan dapat tersendat pada 4K. Gunakan ini hanya jika gambar bermasalah saat dekode perangkat keras aktif.",
   "The CW": "The CW",
-  "The Harbor relay is a Cloudflare Worker that hosts WebSocket rooms for Watch Together. Each user runs their own. There is no central Harbor server.":
-    "Relai Harbor adalah Cloudflare Worker yang menghosting ruang WebSocket untuk Tonton Bersama. Setiap pengguna menjalankan miliknya sendiri. Tidak ada server Harbor pusat.",
+  "The Loaf relay is a Cloudflare Worker that hosts WebSocket rooms for Watch Together. Each user runs their own. There is no central Loaf server.":
+    "Relai Loaf adalah Cloudflare Worker yang menghosting ruang WebSocket untuk Tonton Bersama. Setiap pengguna menjalankan miliknya sendiri. Tidak ada server Loaf pusat.",
   "The Home Front": "Garis Depan",
   "The King": "Sang Raja",
   "The Last Stand": "Pertahanan Terakhir",
@@ -366,8 +366,8 @@ const catalog: Record<string, string> = {
     "Film dan serial yang paling banyak ditonton di {service} saat ini.",
   "The myth, reconsidered": "Mitos, ditinjau kembali",
   "The one you are about to watch stays readable.": "Yang akan Anda tonton tetap mudah dibaca.",
-  "The operating system draws native window controls, so Harbor cannot change their appearance.":
-    "Sistem operasi menggambar kontrol jendela bawaan, jadi Harbor tidak dapat mengubah tampilannya.",
+  "The operating system draws native window controls, so Loaf cannot change their appearance.":
+    "Sistem operasi menggambar kontrol jendela bawaan, jadi Loaf tidak dapat mengubah tampilannya.",
   "The order also decides which addon's rows win on your Home screen.":
     "Urutan ini juga menentukan baris addon mana yang diprioritaskan di layar Beranda Anda.",
   "The originals": "Karya orisinal",
@@ -381,8 +381,8 @@ const catalog: Record<string, string> = {
     "Server playlist menolak koneksi secara aktif.",
   "The playlist server is down or your network is blocking it. Try again in a few minutes.":
     "Server playlist sedang tidak aktif atau jaringan Anda memblokirnya. Coba lagi dalam beberapa menit.",
-  "The pointer your right stick moves around Harbor. Pick a shape or use your own image.":
-    "Penunjuk yang digerakkan stik kanan Anda di Harbor. Pilih bentuk atau gunakan gambar Anda sendiri.",
+  "The pointer your right stick moves around Loaf. Pick a shape or use your own image.":
+    "Penunjuk yang digerakkan stik kanan Anda di Loaf. Pilih bentuk atau gunakan gambar Anda sendiri.",
   "The practical default.": "Pilihan bawaan yang praktis.",
   "The price drops by half": "Harganya turun setengah",
   "The primary manages profiles and can't be deleted. Transfer it here to delete the old one.":
@@ -391,15 +391,15 @@ const catalog: Record<string, string> = {
     "Penyedia menolak permintaan. Tautan mungkin kedaluwarsa, dikunci berdasarkan wilayah, atau kuotanya habis.",
   "The provider's server could not be reached. It may be offline, or you have no connection.":
     "Server penyedia tidak dapat dijangkau. Server mungkin sedang luring, atau Anda tidak memiliki koneksi.",
-  "The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source.":
-    "Server penyedia mengembalikan kesalahan. Tidak ada yang dapat diperbaiki dari sisi Harbor. Pilih sumber lain.",
+  "The provider's server returned an error. Nothing on Loaf's side can fix this. Pick another source.":
+    "Server penyedia mengembalikan kesalahan. Tidak ada yang dapat diperbaiki dari sisi Loaf. Pilih sumber lain.",
   "The quickest start and the least memory used. Good on a fast, steady connection, or on a machine that is short on memory.":
     "Mulai paling cepat dengan penggunaan memori paling sedikit. Cocok untuk koneksi yang cepat dan stabil, atau perangkat dengan memori terbatas.",
   "The ratings row on a title's detail page, next to runtime and genre.":
     "Baris rating di halaman detail judul, di sebelah durasi dan genre.",
   "The real footage": "Rekaman asli",
-  "The resolution Harbor downloads for each image when you export a title's metadata next to the file on disk.":
-    "Resolusi gambar yang diunduh Harbor saat Anda mengekspor metadata judul di samping file pada penyimpanan.",
+  "The resolution Loaf downloads for each image when you export a title's metadata next to the file on disk.":
+    "Resolusi gambar yang diunduh Loaf saat Anda mengekspor metadata judul di samping file pada penyimpanan.",
   "The same as gross": "Sama dengan bruto",
   "The series that make the rest of the night disappear.":
     "Serial yang membuat sisa malam berlalu tanpa terasa.",
@@ -419,8 +419,8 @@ const catalog: Record<string, string> = {
     "Halaman pengaturan memiliki daftar di sisi kiri. Klik API di dekat bagian bawah.",
   "The shape of the whole Home page. Everything below tunes the rows inside it.":
     "Bentuk keseluruhan halaman Beranda. Semua pengaturan di bawah menyesuaikan baris di dalamnya.",
-  "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.":
-    "Kapalnya akan berlayar pergi. Terima kasih telah menonton bersama Harbor, sekarang saatnya mendengarkan orang dewasa yang mengasuhmu.",
+  "The ship is sailing away. Thanks for watching with Loaf, it's time to listen to your grown-ups.":
+    "Kapalnya akan berlayar pergi. Terima kasih telah menonton bersama Loaf, sekarang saatnya mendengarkan orang dewasa yang mengasuhmu.",
   "The signing bonus from year one": "Bonus penandatanganan dari tahun pertama",
   "The source responded but the stream would not open. Try a different one.":
     "Sumber merespons, tetapi stream tidak dapat dibuka. Coba sumber lain.",
@@ -435,8 +435,8 @@ const catalog: Record<string, string> = {
   "The test calls": "Pengujian memanggil",
   "The test calls {code} and confirms the worker is reachable and running a current version. A passing test means Watch Together rooms will connect.":
     "Pengujian memanggil {code} dan memastikan worker dapat dijangkau serta menjalankan versi terbaru. Jika pengujian berhasil, ruang Nonton Bersama akan terhubung.",
-  "The timing checks disagreed, so Harbor left the subtitle unchanged.":
-    "Hasil pemeriksaan waktu berbeda, jadi Harbor tidak mengubah subtitle.",
+  "The timing checks disagreed, so Loaf left the subtitle unchanged.":
+    "Hasil pemeriksaan waktu berbeda, jadi Loaf tidak mengubah subtitle.",
   "The timing difference was too large to correct safely. Try another subtitle.":
     "Perbedaan waktunya terlalu besar untuk dikoreksi dengan aman. Coba subtitle lain.",
   "The title shown at the top of the player.": "Judul yang ditampilkan di bagian atas pemutar.",
@@ -464,13 +464,13 @@ const catalog: Record<string, string> = {
     "Dialog yang terbaca dalam subtitle ini tidak cukup untuk mengukur waktunya.",
   "There wasn't enough matching dialogue to make a safe correction.":
     "Dialog yang cocok tidak cukup untuk melakukan koreksi dengan aman.",
-  "These avatars are Harbor originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
-    "Avatar ini adalah karya asli Harbor. Paket yang diimpor hanya disimpan di perangkat ini: Anda memilih isinya dan bertanggung jawab atas konten tersebut.",
+  "These avatars are Loaf originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
+    "Avatar ini adalah karya asli Loaf. Paket yang diimpor hanya disimpan di perangkat ini: Anda memilih isinya dan bertanggung jawab atas konten tersebut.",
   "These cards run down your public profile. Set the order they appear in, and hide any you would rather keep to yourself.":
     "Kartu ini ditampilkan berurutan di profil publik Anda. Atur urutan tampilnya dan sembunyikan yang ingin Anda rahasiakan.",
   "These episodes are already downloading.": "Episode ini sudah diunduh.",
-  "These live in Harbor on this computer and never touch your account.":
-    "Data ini tersimpan di Harbor pada komputer ini dan tidak pernah masuk ke akun Anda.",
+  "These live in Loaf on this computer and never touch your account.":
+    "Data ini tersimpan di Loaf pada komputer ini dan tidak pernah masuk ke akun Anda.",
   "These need the television in front of you, either because they show a pairing code or because the credential should never leave the device.":
     "Tindakan ini memerlukan televisi di depan Anda, baik karena menampilkan kode penyandingan maupun karena kredensial tidak boleh keluar dari perangkat.",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
@@ -479,8 +479,8 @@ const catalog: Record<string, string> = {
     "Baris ini memerlukan kunci TMDB sebelum dapat menampilkan apa pun.",
   "These settings belong to a profile, and this computer is not in one. Pick a profile and the TV will follow it.":
     "Pengaturan ini milik profil, dan komputer ini tidak berada dalam profil mana pun. Pilih profil agar TV mengikutinya.",
-  "These tune the bundled mpv engine, which runs in the Harbor desktop app. They have no effect in the browser.":
-    "Opsi ini menyesuaikan mesin mpv bawaan yang berjalan di aplikasi desktop Harbor. Opsi ini tidak berpengaruh di browser.",
+  "These tune the bundled mpv engine, which runs in the Loaf desktop app. They have no effect in the browser.":
+    "Opsi ini menyesuaikan mesin mpv bawaan yang berjalan di aplikasi desktop Loaf. Opsi ini tidak berpengaruh di browser.",
   "These two points are very close ({n}s apart). Pick one near the start and one near the end, or the timing can drift at the edges.":
     "Kedua titik ini sangat berdekatan (terpaut {n} dtk). Pilih satu di dekat awal dan satu di dekat akhir agar waktunya tidak meleset di bagian tepi.",
   "They email an activation link the first time. Click it, then come back and save.":
@@ -488,9 +488,9 @@ const catalog: Record<string, string> = {
   Thickness: "Ketebalan",
   "Things you still do on the TV itself": "Hal yang masih Anda lakukan langsung di TV",
   "This Afternoon": "Sore Ini",
-  "This Harbor": "Harbor Ini",
-  "This Harbor takes commands from this computer. Forget it to take that back.":
-    "Harbor ini menerima perintah dari komputer ini. Lupakan untuk mencabut akses tersebut.",
+  "This Loaf": "Loaf Ini",
+  "This Loaf takes commands from this computer. Forget it to take that back.":
+    "Loaf ini menerima perintah dari komputer ini. Lupakan untuk mencabut akses tersebut.",
   "This Morning": "Pagi Ini",
   "This PC": "PC Ini",
   "This Xtream account is expired, banned, or disabled on the provider side. Renew or confirm with your provider.":
@@ -523,14 +523,14 @@ const catalog: Record<string, string> = {
   "This font did not load. Remove it and upload it again.":
     "Font ini gagal dimuat. Hapus lalu unggah lagi.",
   "This game couldn't load right now.": "Game ini tidak dapat dimuat sekarang.",
-  "This instance of Harbor is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
-    "Versi Harbor ini dibuat untuk desktop. Aplikasi mandiri kami untuk iOS dan Android akan segera hadir, masing-masing dengan pengalaman khusus yang mengutamakan perangkat seluler dan dirancang untuk platform native-nya.",
-  "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Harbor to it from the Servers section.":
-    "Ini adalah repo Mangayomi. Impor native belum didukung. Untuk mendapatkan katalog terbesar saat ini, jalankan server Suwayomi dan hubungkan Harbor melalui bagian Server.",
-  "This is a Paperback (iOS) repo, which Harbor can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
-    "Ini adalah repo Paperback (iOS) yang tidak dapat digunakan Harbor. Untuk sumber desktop, hubungkan server Suwayomi melalui bagian Server.",
-  "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Harbor can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Harbor to it from the Servers section.":
-    "Ini adalah repo Tachiyomi / Mihon. Keduanya merupakan ekstensi Android (APK), sehingga Harbor tidak dapat menjalankannya secara langsung. Untuk menggunakan sumber ini di desktop, jalankan server Suwayomi dan hubungkan Harbor melalui bagian Server.",
+  "This instance of Loaf is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
+    "Versi Loaf ini dibuat untuk desktop. Aplikasi mandiri kami untuk iOS dan Android akan segera hadir, masing-masing dengan pengalaman khusus yang mengutamakan perangkat seluler dan dirancang untuk platform native-nya.",
+  "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Loaf to it from the Servers section.":
+    "Ini adalah repo Mangayomi. Impor native belum didukung. Untuk mendapatkan katalog terbesar saat ini, jalankan server Suwayomi dan hubungkan Loaf melalui bagian Server.",
+  "This is a Paperback (iOS) repo, which Loaf can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
+    "Ini adalah repo Paperback (iOS) yang tidak dapat digunakan Loaf. Untuk sumber desktop, hubungkan server Suwayomi melalui bagian Server.",
+  "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Loaf can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Loaf to it from the Servers section.":
+    "Ini adalah repo Tachiyomi / Mihon. Keduanya merupakan ekstensi Android (APK), sehingga Loaf tidak dapat menjalankannya secara langsung. Untuk menggunakan sumber ini di desktop, jalankan server Suwayomi dan hubungkan Loaf melalui bagian Server.",
   "This is a metadata-based release estimate, not a measured timing score.":
     "Ini adalah perkiraan rilis berdasarkan metadata, bukan skor waktu yang diukur.",
   "This is how a subtitle will look.": "Begini tampilan subtitle.",
@@ -545,18 +545,18 @@ const catalog: Record<string, string> = {
   "This is the primary profile": "Ini adalah profil utama",
   "This layout shows icons only, so renaming is off here. Reorder and hide still apply.":
     "Tata letak ini hanya menampilkan ikon, jadi penggantian nama dinonaktifkan di sini. Pengurutan ulang dan penyembunyian tetap berlaku.",
-  "This link goes to an external site that Harbor does not control or vouch for. Triple-check the address before you continue, and never enter your Harbor password anywhere but Harbor.":
-    "Tautan ini menuju situs eksternal yang tidak dikendalikan atau dijamin oleh Harbor. Periksa alamatnya tiga kali sebelum melanjutkan, dan jangan pernah memasukkan kata sandi Harbor Anda di tempat selain Harbor.",
+  "This link goes to an external site that Loaf does not control or vouch for. Triple-check the address before you continue, and never enter your Loaf password anywhere but Loaf.":
+    "Tautan ini menuju situs eksternal yang tidak dikendalikan atau dijamin oleh Loaf. Periksa alamatnya tiga kali sebelum melanjutkan, dan jangan pernah memasukkan kata sandi Loaf Anda di tempat selain Loaf.",
   "This match has not started yet.": "Pertandingan ini belum dimulai.",
   "This member has hidden their showcase, activity and friends from public view.":
     "Anggota ini menyembunyikan etalase, aktivitas, dan teman mereka dari tampilan publik.",
   "This month": "Bulan ini",
-  "This one also replaces Harbor's bundled players and tools, so it installs through Harbor Shipyard. Harbor closes, the installer finishes, then Harbor reopens.":
-    "Yang ini juga menggantikan pemutar dan alat bawaan Harbor, jadi pemasangannya dilakukan melalui Harbor Shipyard. Harbor akan ditutup, pemasang menyelesaikan prosesnya, lalu Harbor dibuka kembali.",
-  "This one installs through Harbor Shipyard, but the update manifest carries no signature for it. Harbor will not run an installer it cannot verify. Download it and run it yourself.":
-    "Yang ini dipasang melalui Harbor Shipyard, tetapi manifes pembaruannya tidak memiliki tanda tangan. Harbor tidak akan menjalankan pemasang yang tidak dapat diverifikasi. Unduh dan jalankan sendiri.",
-  "This opens Harbor to devices on your Wi-Fi. You can turn it off again in Settings.":
-    "Ini membuka akses Harbor ke perangkat di Wi-Fi Anda. Anda dapat menonaktifkannya lagi di Pengaturan.",
+  "This one also replaces Loaf's bundled players and tools, so it installs through Loaf Shipyard. Loaf closes, the installer finishes, then Loaf reopens.":
+    "Yang ini juga menggantikan pemutar dan alat bawaan Loaf, jadi pemasangannya dilakukan melalui Loaf Shipyard. Loaf akan ditutup, pemasang menyelesaikan prosesnya, lalu Loaf dibuka kembali.",
+  "This one installs through Loaf Shipyard, but the update manifest carries no signature for it. Loaf will not run an installer it cannot verify. Download it and run it yourself.":
+    "Yang ini dipasang melalui Loaf Shipyard, tetapi manifes pembaruannya tidak memiliki tanda tangan. Loaf tidak akan menjalankan pemasang yang tidak dapat diverifikasi. Unduh dan jalankan sendiri.",
+  "This opens Loaf to devices on your Wi-Fi. You can turn it off again in Settings.":
+    "Ini membuka akses Loaf ke perangkat di Wi-Fi Anda. Anda dapat menonaktifkannya lagi di Pengaturan.",
   "This order drives your catalog rows and the default stream order. A stream priority set in Settings overrides it for streams.":
     "Urutan ini menentukan baris katalog Anda dan urutan stream default. Prioritas stream yang ditetapkan di Pengaturan akan menggantikannya untuk stream.",
   "This order syncs to every Stremio app signed into this account.":
@@ -575,8 +575,8 @@ const catalog: Record<string, string> = {
     "Daftar putar ini belum dimuat, atau tidak memiliki saluran.",
   "This reads pages a browser can already load. It does not, and must not be made to, bypass a login, password, paywall, or any access control.":
     "Ini membaca halaman yang sudah dapat dimuat oleh browser. Fitur ini tidak dan tidak boleh dibuat untuk melewati login, kata sandi, paywall, atau kontrol akses apa pun.",
-  "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.":
-    "Ini mengganti penyiapan Harbor Anda saat ini (tema, tata letak beranda, pengaturan, addon, profil, dan lainnya) dengan {n} entri tersimpan dalam file ini. Status login Stremio Anda tetap sama. Harbor dimuat ulang setelah selesai.",
+  "This replaces your current Loaf setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Loaf reloads when it finishes.":
+    "Ini mengganti penyiapan Loaf Anda saat ini (tema, tata letak beranda, pengaturan, addon, profil, dan lainnya) dengan {n} entri tersimpan dalam file ini. Status login Stremio Anda tetap sama. Loaf dimuat ulang setelah selesai.",
   "This repository lists no plugins.": "Repositori ini tidak mencantumkan plugin.",
   "This score only appears on cards.": "Skor ini hanya muncul pada kartu.",
   "This screen stopped. Going back to Home usually clears it.":
@@ -590,18 +590,18 @@ const catalog: Record<string, string> = {
     "Ini menyamakan bahasa antarmuka, metadata, subtitle, dan audio.",
   "This show": "Serial ini",
   "This show: {title}": "Serial ini: {title}",
-  "This site may not support Harbor's temporary viewer. Retry the original link or open it in your browser.":
-    "Situs ini mungkin tidak mendukung penampil sementara Harbor. Coba lagi tautan asli atau buka di browser Anda.",
+  "This site may not support Loaf's temporary viewer. Retry the original link or open it in your browser.":
+    "Situs ini mungkin tidak mendukung penampil sementara Loaf. Coba lagi tautan asli atau buka di browser Anda.",
   "This source": "Sumber ini",
   "This source didn't respond": "Sumber ini tidak merespons",
   "This source is down": "Sumber ini sedang tidak aktif",
   "This source is not a downloadable season package. Pick another package.":
     "Sumber ini bukan paket musim yang dapat diunduh. Pilih paket lain.",
-  "This source is not cached. Harbor will stream it peer to peer, which shares data with other peers.":
-    "Sumber ini tidak tersimpan dalam cache. Harbor akan melakukan stream secara peer-to-peer, yang membagikan data dengan peer lain.",
+  "This source is not cached. Loaf will stream it peer to peer, which shares data with other peers.":
+    "Sumber ini tidak tersimpan dalam cache. Loaf akan melakukan stream secara peer-to-peer, yang membagikan data dengan peer lain.",
   "This source is slow. Try another.": "Sumber ini lambat. Coba yang lain.",
-  "This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
-    "Sumber ini tidak tersimpan dalam cache debrid Anda, jadi Harbor akan mengambilnya langsung dari peer. Mungkin perlu waktu sejenak untuk memulai dan dapat mengalami buffering pada torrent dengan sedikit seeder.",
+  "This source isn't cached on your debrid, so Loaf would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
+    "Sumber ini tidak tersimpan dalam cache debrid Anda, jadi Loaf akan mengambilnya langsung dari peer. Mungkin perlu waktu sejenak untuk memulai dan dapat mengalami buffering pada torrent dengan sedikit seeder.",
   "This source rejected the stream": "Sumber ini menolak stream",
   "This source returned no chapters for this title.":
     "Sumber ini tidak memberikan bab apa pun untuk judul ini.",
@@ -662,8 +662,8 @@ const catalog: Record<string, string> = {
   "Titles, overviews, and taglines from TMDB display in this language when a translation exists. Needs a TMDB key.":
     "Judul, ringkasan, dan slogan dari TMDB ditampilkan dalam bahasa ini jika terjemahan tersedia. Memerlukan kunci TMDB.",
   "To run a public relay, post the": "Untuk menjalankan relai publik, posting",
-  "To run a public relay, post the {code} URL on r/Stremio or wherever your community lives. Other Harbor users paste it into Settings, Harbor Relay, {kbd}.":
-    "Untuk menjalankan relai publik, posting URL {code} di r/Stremio atau tempat komunitas Anda berkumpul. Pengguna Harbor lain menempelkannya ke Pengaturan, Relai Harbor, {kbd}.",
+  "To run a public relay, post the {code} URL on r/Stremio or wherever your community lives. Other Loaf users paste it into Settings, Loaf Relay, {kbd}.":
+    "Untuk menjalankan relai publik, posting URL {code} di r/Stremio atau tempat komunitas Anda berkumpul. Pengguna Loaf lain menempelkannya ke Pengaturan, Relai Loaf, {kbd}.",
   "To the side": "Ke samping",
   Today: "Hari ini",
   "Today's openers": "Pembuka hari ini",
@@ -697,15 +697,15 @@ const catalog: Record<string, string> = {
   "Too many requests from your IP. Wait a minute and try again.":
     "Terlalu banyak permintaan dari IP Anda. Tunggu sebentar dan coba lagi.",
   "Forgot PIN?": "Lupa PIN?",
-  "Delete Harbor account": "Hapus akun Harbor",
+  "Delete Loaf account": "Hapus akun Loaf",
   "Removes the account and everything stored with it.":
     "Menghapus akun dan semua yang tersimpan di dalamnya.",
   "That password isn't right. Try again.": "Kata sandi itu salah. Coba lagi.",
-  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
-    "Harbor kini memerlukan akun. Profil dan pengaturan Anda di Mac ini dipindahkan ke akun tersebut.",
+  "Loaf now needs an account. Your profiles and settings on this Mac move into it.":
+    "Loaf kini memerlukan akun. Profil dan pengaturan Anda di Mac ini dipindahkan ke akun tersebut.",
   "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
     "Ini menghapus {username}, halaman publiknya, teman-temannya, dan semua yang disinkronkan ke akun itu. Tindakan ini tidak dapat dibatalkan. Profilnya dihapus dari Mac ini, dan perangkat Anda yang lain akan dikeluarkan. Video yang Anda unduh tetap ada di foldernya. Data di Stremio dan layanan Anda yang lain tidak berubah.",
-  "Welcome to Harbor": "Selamat datang di Harbor",
+  "Welcome to Loaf": "Selamat datang di Loaf",
   "Set a parent PIN": "Tetapkan PIN orang tua",
   "Pick a 4-digit PIN only you know.": "Pilih PIN 4 digit yang hanya Anda ketahui.",
   "Asked for to leave this profile, to allow more watch time and to delete it.":
@@ -736,12 +736,12 @@ const catalog: Record<string, string> = {
     "Dengan membuat akun, Anda menyetujui {terms} dan {privacy}.",
   "Take the PIN off": "Hapus PIN",
   "Back to the PIN": "Kembali ke PIN",
-  "Type the Harbor password for {name}. It takes this PIN off on all your devices.":
-    "Ketik kata sandi Harbor untuk {name}. PIN ini akan dihapus di semua perangkat Anda.",
+  "Type the Loaf password for {name}. It takes this PIN off on all your devices.":
+    "Ketik kata sandi Loaf untuk {name}. PIN ini akan dihapus di semua perangkat Anda.",
   "Type the Stremio password for {name}. It takes this PIN off.":
     "Ketik kata sandi Stremio untuk {name}. PIN ini akan dihapus.",
-  "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.":
-    "Kata sandi Harbor menghapus PIN yang terlupa, tetapi perangkat ini belum masuk ke Harbor. Masuk dari Pengaturan di profil lain, lalu coba lagi.",
+  "Your Loaf password takes a forgotten PIN off, but this device isn't signed in to Loaf. Sign in from Settings on another profile, then try again.":
+    "Kata sandi Loaf menghapus PIN yang terlupa, tetapi perangkat ini belum masuk ke Loaf. Masuk dari Pengaturan di profil lain, lalu coba lagi.",
   "Too many tries. Try again in {seconds}s.":
     "Terlalu banyak percobaan. Coba lagi dalam {seconds}s.",
   "Too new. Subtitles haven't been published yet.": "Terlalu baru. Subtitle belum diterbitkan.",
@@ -839,8 +839,8 @@ const catalog: Record<string, string> = {
   Tournaments: "Turnamen",
   "Towering Roles": "Peran Besar",
   Track: "Lacak",
-  "Track everything you watch, see your watchlist, and get personalized recommendations on Harbor's home page. Free at trakt.tv.":
-    "Lacak semua yang Anda tonton, lihat daftar tontonan Anda, dan dapatkan rekomendasi yang dipersonalisasi di halaman beranda Harbor. Gratis di trakt.tv.",
+  "Track everything you watch, see your watchlist, and get personalized recommendations on Loaf's home page. Free at trakt.tv.":
+    "Lacak semua yang Anda tonton, lihat daftar tontonan Anda, dan dapatkan rekomendasi yang dipersonalisasi di halaman beranda Loaf. Gratis di trakt.tv.",
   "Track people": "Lacak orang",
   "Track people ({n})": "Lacak orang ({n})",
   "Track switching isn't supported on the current engine. The file's default audio is playing.":

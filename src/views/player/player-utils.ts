@@ -70,11 +70,11 @@ export async function pickBridge(
     extraOptions?: string;
     diskCache?: MpvDiskCache | null;
     getEmbedRect?: () => Promise<MpvRect | null> | MpvRect | null;
-    /** Set when playback runs in the user's own external mpv instead of the one inside Harbor. */
+    /** Set when playback runs in the user's own external mpv instead of the one inside Loaf. */
     external?: ExternalMpvOptions | null;
   },
 ): Promise<{ bridge: PlayerBridge; engine: "html5" | "mpv" }> {
-  // Set html5 so Harbor does not use any of the embedded-mpv window handling.
+  // Set html5 so Loaf does not use any of the embedded-mpv window handling.
   if (mpvOpts.external)
     return { bridge: createExternalMpvBridge(mpvOpts.external), engine: "html5" };
   if (want === "html5") return { bridge: createHtml5Bridge(), engine: "html5" };

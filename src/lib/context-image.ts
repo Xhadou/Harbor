@@ -121,7 +121,7 @@ export async function loadContextImage(
             referrerPolicy: "no-referrer",
           });
     // Some image CDNs return 400 to the Tauri HTTP plugin even when the same
-    // image is accessible through Harbor's native image fetch. Try that
+    // image is accessible through Loaf's native image fetch. Try that
     // bounded, credential-free path once before reporting a broken image.
     if (native && isRemote && !response.ok && response.status !== 403 && response.status !== 429) {
       await response.body?.cancel();

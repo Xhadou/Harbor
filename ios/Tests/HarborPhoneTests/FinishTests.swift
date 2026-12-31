@@ -16,7 +16,7 @@ struct FinishTests {
         // The Mac's tip under the pointer on a download.
         "click to cancel",
         // The phone's rows for these carry no line under them.
-        "Sets streaming availability and the Now Playing release window. Pick a country and Harbor offers to match the interface, metadata, subtitle, and audio languages to it.",
+        "Sets streaming availability and the Now Playing release window. Pick a country and Loaf offers to match the interface, metadata, subtitle, and audio languages to it.",
         "Preferred language for anime titles shown on cards, in the picker, and in your Discord presence.",
     ]
 

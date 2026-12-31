@@ -151,7 +151,7 @@ test("Show all leaves the focus where the list went on", () =>
 test("the way back from a sort leaves the focus on the heading it was", () =>
   shown(films(4), async () => {
     await act(() => button("Size").click());
-    const back = button("Back to Harbor ranking");
+    const back = button("Back to Loaf ranking");
     await act(() => back.focus());
     await act(() => back.click());
     assert.equal(back.isConnected, false);
@@ -291,7 +291,7 @@ test("a press that does not come from the focus leaves it where it is", () =>
     focusIsOn(headings()[2]);
   }));
 
-/** What was used last in the app, as Harbor writes it on the page. */
+/** What was used last in the app, as Loaf writes it on the page. */
 const using = async (what: "keys" | "pointer", run: () => Promise<void>) => {
   document.documentElement.setAttribute("data-input-modality", what);
   try {

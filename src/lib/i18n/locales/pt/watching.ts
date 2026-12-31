@@ -15,8 +15,8 @@ const watching: Record<string, string> = {
   "Add new episodes to queue": "Adicionar novos episódios à fila",
   "Right-click a show and choose Add new episodes to queue.":
     "Clique com o botão direito em uma série e escolha Adicionar novos episódios à fila.",
-  "New episodes of these shows are added while Harbor is open. Removing a show keeps the episodes already in your queue.":
-    "Os novos episódios destas séries são adicionados enquanto o Harbor está aberto. Remover uma série mantém os episódios que já estão na fila.",
+  "New episodes of these shows are added while Loaf is open. Removing a show keeps the episodes already in your queue.":
+    "Os novos episódios destas séries são adicionados enquanto o Loaf está aberto. Remover uma série mantém os episódios que já estão na fila.",
   "Your queue is empty.": "A fila está vazia.",
   "Clear this list?": "Limpar esta lista?",
   "Open your queue": "Abrir a fila",

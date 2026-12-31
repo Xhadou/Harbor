@@ -24,10 +24,10 @@ export function UpdatesPanel() {
           subtitle={
             isMacDesktop()
               ? t(
-                  "Harbor checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.",
+                  "Loaf checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.",
                 )
               : t(
-                  "Harbor checks for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.",
+                  "Loaf checks for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.",
                 )
           }
         >
@@ -43,7 +43,7 @@ export function UpdatesPanel() {
       <Section
         title={t("Backup & restore")}
         subtitle={t(
-          "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup. Everything is included except your Stremio sign-in.",
+          "Export your entire Loaf setup to a single file, then restore it on a new computer or keep it as a backup. Everything is included except your Stremio sign-in.",
         )}
       >
         <SettingsRecoverRow />

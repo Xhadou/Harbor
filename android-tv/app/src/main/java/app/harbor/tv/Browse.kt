@@ -508,7 +508,7 @@ private fun HomePage(model: AppModel, first: FocusRequester) {
             if (model.comingSoon.isNotEmpty()) item(key = "soon") { Box(Modifier.fadeAbove()) { ComingSoonSection(model, spot, first, onSpot) } }
         }
         if (model.homeShort && model.homeBare) item(key = "short") {
-            EmptyNote(androidx.compose.material.icons.Icons.Outlined.SearchOff, "Nothing to show", "Check that this TV is online. Harbor keeps trying.")
+            EmptyNote(androidx.compose.material.icons.Icons.Outlined.SearchOff, "Nothing to show", "Check that this TV is online. Loaf keeps trying.")
         }
         metaRows(model, model.rows, spot, first, width, onSpot)
     }
@@ -757,7 +757,7 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
                 AppModel.LibraryState.Reading -> ShimmerRow(width)
                 AppModel.LibraryState.Unread -> EmptyNote(
                     androidx.compose.material.icons.Icons.Outlined.Bookmarks, "Couldn't load your library",
-                    "Check that this TV is online. Harbor keeps trying.", Modifier.padding(top = 40.dp),
+                    "Check that this TV is online. Loaf keeps trying.", Modifier.padding(top = 40.dp),
                 )
                 AppModel.LibraryState.Read -> EmptyNote(
                     androidx.compose.material.icons.Icons.Outlined.Bookmarks, "Nothing saved yet",

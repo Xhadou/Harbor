@@ -45,7 +45,7 @@ class SignInGateTest {
     @Volatile private var holds: CountDownLatch? = null
 
     private inner class Host : AppHost {
-        override val appName = "Harbor Test"
+        override val appName = "Loaf Test"
         override val deviceName = "Test"
         override val thisDevice = "this TV"
         override val releases: ReleaseChannel? = null

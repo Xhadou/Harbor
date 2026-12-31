@@ -127,7 +127,7 @@ export function VaultUnlockCard() {
         <SettingRow
           label={t("Your recovery key")}
           desc={t(
-            "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.",
+            "Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around.",
           )}
           icon={<KeyRound className="h-[18px] w-[18px]" />}
         />
@@ -150,7 +150,7 @@ export function VaultUnlockCard() {
         <SettingRow
           label={t("Approve from another device")}
           desc={t(
-            "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:",
+            "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:",
           )}
           icon={<KeyRound className="h-[18px] w-[18px]" />}
         />
@@ -241,7 +241,7 @@ export function VaultUnlockCard() {
   const passwordUnlock = (state === "off" || state === "locked") && !hasPasswordKey() && (
     <div className="flex flex-col gap-3 px-1 pb-2">
       <SettingRow
-        label={t("Use your Harbor password")}
+        label={t("Use your Loaf password")}
         desc={t(
           "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.",
         )}
@@ -276,7 +276,7 @@ export function VaultUnlockCard() {
         <SettingRow
           label={t("Bring your sign-ins to your other devices")}
           desc={t(
-            "Harbor locks your sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.",
+            "Loaf locks your sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.",
           )}
           icon={<KeyRound className="h-[18px] w-[18px]" />}
         >
@@ -329,7 +329,7 @@ export function VaultUnlockCard() {
       <SettingRow
         label={t("Bring your sign-ins to your other devices")}
         desc={t(
-          "Harbor locks your sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.",
+          "Loaf locks your sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.",
         )}
         icon={<KeyRound className="h-[18px] w-[18px]" />}
       >

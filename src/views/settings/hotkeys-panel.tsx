@@ -181,7 +181,7 @@ export function HotkeysPanel() {
                 key={scope}
                 title={t(scope)}
                 subtitle={
-                  scope === "Player" ? t("Inside the playback view.") : t("Anywhere in Harbor.")
+                  scope === "Player" ? t("Inside the playback view.") : t("Anywhere in Loaf.")
                 }
               >
                 {Array.from(subgroups.entries()).map(([groupName, items]) => (
@@ -216,7 +216,7 @@ export function HotkeysPanel() {
                       <ReadOnlyHotkeyRow
                         label={t("Adjust interface scale with wheel")}
                         description={t(
-                          "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly. This one cannot be changed.",
+                          "Hold Ctrl or Cmd and scroll to resize Loaf's interface smoothly. This one cannot be changed.",
                         )}
                         binding="Ctrl / ⌘ + Scroll"
                       />
@@ -241,7 +241,7 @@ export function HotkeysPanel() {
             <ToggleRow
               label={isMacDesktop() ? t("Keyboard navigation") : t("TV navigation")}
               sub={t(
-                "Use the arrow keys and Enter to move focus through Harbor. Turn this off to keep arrow keys free and disable focus navigation everywhere.",
+                "Use the arrow keys and Enter to move focus through Loaf. Turn this off to keep arrow keys free and disable focus navigation everywhere.",
               )}
               value={settings.tvNavigation}
               onChange={(v) => update({ tvNavigation: v })}

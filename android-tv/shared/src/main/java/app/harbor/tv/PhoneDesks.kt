@@ -14,5 +14,5 @@ class TitleSources(
         kotlinx.coroutines.coroutineScope { search(this, searchSources(query, addons(), tmdbKey(), anime()), tmdbFirst = tmdbFirst()) { show(it.rows, it.failed) } }
 }
 
-/** The watchlist a profile without a Stremio login keeps with Harbor. */
+/** The watchlist a profile without a Stremio login keeps with Loaf. */
 fun Vault.keptTitles(syncId: String): List<app.harbor.core.library.KeptTitle> = titles(syncId).map { app.harbor.core.library.KeptTitle(it.item, it.forms) }

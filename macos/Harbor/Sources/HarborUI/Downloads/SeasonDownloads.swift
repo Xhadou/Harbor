@@ -65,7 +65,7 @@ final class SeasonDownload {
                 working = nil
                 if r.queued > 0 { taken.insert(s) }
                 note = r.queued == 0 ? tr("No downloadable episode files were found in this season package. Pick another package.")
-                    : r.failed > 0 ? tr("Queued {queued} of {total} episodes. Harbor could not match every episode in this package.", ["queued": r.queued, "total": r.total])
+                    : r.failed > 0 ? tr("Queued {queued} of {total} episodes. Loaf could not match every episode in this package.", ["queued": r.queued, "total": r.total])
                     : tr("Queued {queued} of {total} episodes.", ["queued": r.queued, "total": r.total])
             }
         }

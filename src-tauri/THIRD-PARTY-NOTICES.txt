@@ -2,13 +2,13 @@
 HARBOR - THIRD-PARTY SOFTWARE NOTICES AND LICENSES
 ================================================================================
 
-The Harbor desktop application ("Harbor") is licensed under the MIT License.
-The complete and corresponding source code for Harbor itself is available at
+The Loaf desktop application ("Loaf") is licensed under the MIT License.
+The complete and corresponding source code for Loaf itself is available at
 its public repository:
 
     https://github.com/harborstremio/harbor
 
-Harbor bundles or links the third-party software components listed below. Each
+Loaf bundles or links the third-party software components listed below. Each
 component remains the property of its respective authors and is distributed
 under its own license. This document reproduces the required attribution and
 license identification for those components.
@@ -17,14 +17,14 @@ Notes on this document:
   - Version fields are shown as substitution tokens (for example
     @FFMPEG_VERSION@). Each token is replaced with the exact bundled version at
     build/release time.
-  - The full text of each component's license accompanies the Harbor
+  - The full text of each component's license accompanies the Loaf
     distribution and is also available at the Source URL listed for that
     component.
   - Components licensed under the GNU General Public License ("GPL") are marked
     as such and are additionally covered by the WRITTEN OFFER FOR SOURCE at the
     end of this document.
 
-    Harbor release:      @HARBOR_VERSION@
+    Loaf release:      @HARBOR_VERSION@
     Document generated:  @BUILD_DATE@
 
 
@@ -42,7 +42,7 @@ FFmpeg  (ffmpeg, ffprobe)
              distributed here the effective license is GPLv3.
   Source:    https://ffmpeg.org/download.html
              git: https://git.ffmpeg.org/ffmpeg.git
-  Binary provenance (pre-built binaries distributed with Harbor):
+  Binary provenance (pre-built binaries distributed with Loaf):
              Windows:  BtbN FFmpeg-Builds (win64-gpl)
                        https://github.com/BtbN/FFmpeg-Builds
              macOS:    OSXExperts static build
@@ -60,7 +60,7 @@ mpv / libmpv  (mpv.exe, libmpv)
              license of the combined binary is GPLv3.
   Source:    https://github.com/mpv-player/mpv
              site: https://mpv.io/
-  Binary provenance (pre-built binaries distributed with Harbor):
+  Binary provenance (pre-built binaries distributed with Loaf):
              Windows:  shinchiro mpv-winbuild-cmake / build_libmpv
                        https://github.com/shinchiro/mpv-winbuild-cmake
                        binaries: https://sourceforge.net/projects/mpv-player-windows/
@@ -131,7 +131,7 @@ mpv-anime-build  (Smart picture)
   License:   MIT License
   Source:    https://github.com/Chinna95P/mpv-anime-build
   Note:      Smart picture picks its shaders by this build's table. Its tuned
-             shader files are not bundled; Harbor downloads them from the
+             shader files are not bundled; Loaf downloads them from the
              Source above when Smart picture is switched on, each under the
              license in its own header.
 
@@ -141,7 +141,7 @@ rust_cast  (vendored)
   Version:   @RUST_CAST_VERSION@
   License:   MIT License
   Source:    https://github.com/azasypkin/rust-cast
-  Note:      A copy of this crate is vendored into the Harbor source tree.
+  Note:      A copy of this crate is vendored into the Loaf source tree.
 
 
 ================================================================================
@@ -150,7 +150,7 @@ rust_cast  (vendored)
 ==                                                                            ==
 ================================================================================
 
-The Harbor desktop application is distributed together with the following
+The Loaf desktop application is distributed together with the following
 binaries, which are licensed under the GNU General Public License:
 
     - FFmpeg  (ffmpeg, ffprobe)
@@ -159,10 +159,10 @@ binaries, which are licensed under the GNU General Public License:
 In accordance with Section 6 of the GNU General Public License, version 3
 (and, because these components are also available under the terms of the GNU
 General Public License version 2 or later, in accordance with Section 3 of
-GPL version 2), the Harbor project hereby makes the following offer:
+GPL version 2), the Loaf project hereby makes the following offer:
 
     For a period of three (3) years from the date on which you received this
-    copy of Harbor, the Harbor project offers to any third party in possession
+    copy of Loaf, the Loaf project offers to any third party in possession
     of this object code a complete, machine-readable copy of the Corresponding
     Source for the GPL-licensed binaries listed above, under the terms of the
     applicable GNU General Public License.
@@ -178,21 +178,21 @@ To request the Corresponding Source, contact:
 
     <CONTACT: name, email address, and postal mailing address - fill in>
 
-When making a request, please reference "Harbor GPL source request" and state
-the Harbor version (@HARBOR_VERSION@) and your platform (Windows, macOS, or
+When making a request, please reference "Loaf GPL source request" and state
+the Loaf version (@HARBOR_VERSION@) and your platform (Windows, macOS, or
 Linux) so that we can provide the exact source corresponding to the binaries
 you received.
 
 The unmodified upstream sources for these components are additionally available
 at the Source URLs listed in Section A above, and the specific pre-built
-binaries shipped with Harbor were obtained from:
+binaries shipped with Loaf were obtained from:
 
     FFmpeg (Windows):        https://github.com/BtbN/FFmpeg-Builds
     FFmpeg (macOS):          https://osxexperts.net/
     FFmpeg (Linux):          https://johnvansickle.com/ffmpeg/
     mpv / libmpv (Windows):  https://github.com/shinchiro/mpv-winbuild-cmake
 
-Harbor's own source code (MIT) is available at:
+Loaf's own source code (MIT) is available at:
 
     https://github.com/harborstremio/harbor
 

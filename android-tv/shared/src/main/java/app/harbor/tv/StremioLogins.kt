@@ -15,7 +15,7 @@ internal suspend fun vaultProblem(write: suspend () -> Boolean): String? = try {
 } catch (e: kotlinx.coroutines.CancellationException) {
     throw e
 } catch (e: Exception) {
-    (e as? HarborException)?.message ?: tr("Couldn't reach Harbor. Check your connection and try again.")
+    (e as? HarborException)?.message ?: tr("Couldn't reach Loaf. Check your connection and try again.")
 }
 
 /**

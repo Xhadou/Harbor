@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// Addons on this Mac alone: a new one stays here when the account couldn't be written, Stremio's or Harbor's.
+/// Addons on this Mac alone: a new one stays here when the account couldn't be written, Stremio's or Loaf's.
 extension AppModel {
     /// The active profile's. Those the account holds by now are its own again and aren't kept twice.
     func addonsHere(besides account: [JSON.Object]?) -> [JSON.Object] {

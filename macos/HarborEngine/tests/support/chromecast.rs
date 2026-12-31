@@ -1,4 +1,4 @@
-//! A Chromecast on loopback: TLS, length-prefixed protobuf, and the three channels Harbor talks
+//! A Chromecast on loopback: TLS, length-prefixed protobuf, and the three channels Loaf talks
 //! to. It keeps the requests it was sent.
 
 use std::io::{Read, Write};

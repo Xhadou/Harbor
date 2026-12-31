@@ -2,9 +2,9 @@ import AppKit
 import HarborKit
 import SwiftUI
 
-// What changed while Harbor wasn't looked at turns up by itself (home.tsx:405-431, 640-697).
+// What changed while Loaf wasn't looked at turns up by itself (home.tsx:405-431, 640-697).
 
-/// Reads again as Harbor comes to the front, and every half minute while Home is what is seen.
+/// Reads again as Loaf comes to the front, and every half minute while Home is what is seen.
 struct ComesBack: ViewModifier {
     let model: AppModel
     @State private var front = NSApplication.shared.isActive
@@ -52,7 +52,7 @@ struct OfflineBar: View {
     let model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Opened without a connection, Harbor starts where something plays; once.
+    /// Opened without a connection, Loaf starts where something plays; once.
     @State private var routed = false
     private var isIn: Bool { model.phase == .main && !model.settingUp }
 

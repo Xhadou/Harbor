@@ -37,8 +37,8 @@ test("reloading restores a downloaded installer instead of offering it again", (
 test("installer file names come from the asset URL and stay filesystem safe", () => {
   assert.equal(installerFileName(ENTRY.mac), "Harbor_1.0.1_aarch64.dmg");
   assert.equal(
-    installerFileName("https://example.com/download/Harbor%20Setup%3A1.0.1.exe?token=abc#frag"),
-    "Harbor Setup_1.0.1.exe",
+    installerFileName("https://example.com/download/Loaf%20Setup%3A1.0.1.exe?token=abc#frag"),
+    "Loaf Setup_1.0.1.exe",
   );
   assert.equal(installerFileName("https://example.com/releases/"), "harbor-installer");
 });

@@ -41,7 +41,7 @@ fn cache_dump_path(input: &str) -> Result<PathBuf, String> {
 
 /// Normalize the *selected* stream to PCM, avoiding the muxer's broken video
 /// packets and giving the matcher a clean, zero-based audio timeline.
-/// The input must be Harbor's temporary cache dump, never an arbitrary path.
+/// The input must be Loaf's temporary cache dump, never an arbitrary path.
 #[crate::host::command]
 pub async fn subsync_prepare_cache_audio(
     input: String,

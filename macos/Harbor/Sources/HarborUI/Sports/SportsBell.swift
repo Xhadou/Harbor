@@ -48,7 +48,7 @@ struct SportsBell {
     private func send(_ r: SportsReminder, _ channel: String, _ url: String, _ now: Int) async -> Bool {
         let text = r.message(now: now, locale: Locale(identifier: Words.current.language))
         var body: JSON.Object
-        if channel == "discord" { body = ["username": "Harbor", "content": .string(text)] } else {
+        if channel == "discord" { body = ["username": "Loaf", "content": .string(text)] } else {
             let chat = URLComponents(string: url)?.queryItems?.first { $0.name == "chat_id" }?.value ?? ""
             body = ["chat_id": .string(chat), "text": .string(text.replacing(/[_*`\[]/) { "\\" + $0.output }), "parse_mode": "Markdown", "disable_web_page_preview": true]
         }

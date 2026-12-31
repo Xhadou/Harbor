@@ -178,9 +178,9 @@ function parseStoredSettingsRaw(raw: string | null): {
       _streamSortAddonV1?: boolean;
       scrapers?: unknown;
       scrapersAcknowledged?: boolean;
-      /** Removed: the Harbor-drawn hybrid title bar. */
+      /** Removed: the Loaf-drawn hybrid title bar. */
       hybridTitleBar?: unknown;
-      /** Removed: the choice between the system title bar and Harbor's own. */
+      /** Removed: the choice between the system title bar and Loaf's own. */
       useNativeTitleBar?: unknown;
       _scrapersV2?: boolean;
       _animeRowsV1?: boolean;

@@ -131,7 +131,7 @@ public struct PlayerLayout: Hashable, Sendable {
     public static let sized: Set<Control> = [.previous, .next]
     public mutating func setSize(_ c: Control, _ s: Size) { if Self.sized.contains(c) { sizes[c] = s == .auto ? nil : s } }
 
-    /// Harbor's own order, or Stremio's.
+    /// Loaf's own order, or Stremio's.
     public enum Style: String, CaseIterable, Sendable { case standard = "default", stremio }
     public private(set) var style = Style.standard
 
@@ -300,5 +300,5 @@ public func captureName(title: String, season: Int?, episode: Int?, date: Date =
     f.locale = Locale(identifier: "en_US_POSIX")
     f.timeZone = timeZone
     f.dateFormat = "yyyyMMdd_HHmmss_SSS"
-    return "\(name.isEmpty ? "Harbor" : name) - \(f.string(from: date))"
+    return "\(name.isEmpty ? "Loaf" : name) - \(f.string(from: date))"
 }

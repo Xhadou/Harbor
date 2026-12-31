@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Harbor, signs it with the Apple ID Xcode is signed in with, and puts it on the iPhone that is
+# Builds Loaf, signs it with the Apple ID Xcode is signed in with, and puts it on the iPhone that is
 # plugged in (or on the same Wi-Fi, once paired):
 #   ios/scripts/phone.sh          builds, installs and opens it
 #   ios/scripts/phone.sh --logs   the same, then prints what the app says until Control-C
@@ -25,10 +25,10 @@ mal=${HARBOR_MAL_CLIENT_ID:-$(sed -n 's/^VITE_MAL_CLIENT_ID=//p' ../.env.local 2
 xcodebuild -project HarborPhone.xcodeproj -scheme Harbor -configuration Release -destination "id=$udid" -derivedDataPath DerivedData \
   -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$team" HARBOR_MAL_CLIENT_ID="$mal" build > "$list.log" 2>&1 \
   || { grep -E 'error:' "$list.log" | sort -u | head -20; exit 1; }
-xcrun devicectl device install app --device "$device" DerivedData/Build/Products/Release-iphoneos/Harbor.app > /dev/null
+xcrun devicectl device install app --device "$device" DerivedData/Build/Products/Release-iphoneos/Loaf.app > /dev/null
 echo "installed"
 if [ "$1" = --logs ]; then console=--console; fi
 xcrun devicectl device process launch --terminate-existing $console --device "$device" app.harbor.phone 2> "$list.log" || {
-  if grep -q "explicitly trusted" "$list.log"; then echo "The phone doesn't trust this Apple ID yet: Settings > General > VPN & Device Management, tap it, Trust. Then open Harbor." >&2; else cat "$list.log" >&2; fi
+  if grep -q "explicitly trusted" "$list.log"; then echo "The phone doesn't trust this Apple ID yet: Settings > General > VPN & Device Management, tap it, Trust. Then open Loaf." >&2; else cat "$list.log" >&2; fi
   exit 1
 }

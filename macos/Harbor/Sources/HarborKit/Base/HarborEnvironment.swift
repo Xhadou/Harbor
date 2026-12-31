@@ -24,7 +24,7 @@ public enum HarborEnvironment {
 
     public static let serviceVariable = "HARBOR_SERVICE_URL"
 
-    /// The Harbor service to use: the variable when it holds an http(s) address, else production.
+    /// The Loaf service to use: the variable when it holds an http(s) address, else production.
     public static func serviceURL(_ environment: [String: String] = HarborEnvironment.current) -> String {
         guard let raw = environment[serviceVariable]?.trimmingCharacters(in: .whitespaces), !raw.isEmpty,
               let url = URL(string: raw), let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",

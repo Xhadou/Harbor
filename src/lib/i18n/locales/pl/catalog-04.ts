@@ -17,9 +17,9 @@ const catalog04: Record<string, string> = {
   Crash: "Awaria",
   Create: "Utwórz",
   "Create Custom Token": "Utwórz token niestandardowy",
-  "Create Harbor account": "Utwórz konto Harbor",
+  "Create Loaf account": "Utwórz konto Loaf",
   "Create Token": "Utwórz token",
-  "Create a Harbor account": "Utwórz konto Harbor",
+  "Create a Loaf account": "Utwórz konto Loaf",
   "Create a custom filter": "Utwórz filtr niestandardowy",
   "Create a folder by movie or series name": "Utwórz folder o nazwie filmu lub serialu",
   "Create a group to watch and share together.":
@@ -182,12 +182,12 @@ const catalog04: Record<string, string> = {
   "Default picture shape on the mpv engine. Fit keeps the source as-is with any black bars; the rest stretch or crop to fill, handy for old 4:3 shows on a widescreen TV.":
     "Domyślny kształt obrazu w silniku mpv. Opcja Dopasuj zachowuje oryginalne proporcje materiału wraz z ewentualnymi czarnymi pasami, a pozostałe opcje rozciągają lub przycinają obraz, aby wypełnić ekran. Jest to przydatne w przypadku starych programów 4:3 oglądanych na telewizorze panoramicznym.",
   "Default speed": "Domyślna prędkość",
-  "Default. Harbor parses and scores every source and surfaces the best quality first.":
-    "Domyślne. Harbor analizuje i ocenia każde źródło, a następnie wyświetla najpierw te o najlepszej jakości.",
+  "Default. Loaf parses and scores every source and surfaces the best quality first.":
+    "Domyślne. Loaf analizuje i ocenia każde źródło, a następnie wyświetla najpierw te o najlepszej jakości.",
   "Default. Rejects size outliers, suspicious extensions, year/episode mismatches, season packs (for episode requests), trailers, and likely cams.":
     "Domyślne. Odrzuca pliki o nietypowym rozmiarze, podejrzanych rozszerzeniach, niezgodnym roku lub odcinku, pakiety sezonów (przy wyszukiwaniu odcinka), zwiastuny i prawdopodobne nagrania kinowe.",
-  "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Harbor scores and ranks results.":
-    "Domyślne. Najlepszy wybór na górze, kafelki jakości i panel „Wszystkie źródła”. Harbor ocenia i szereguje wyniki.",
+  "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Loaf scores and ranks results.":
+    "Domyślne. Najlepszy wybór na górze, kafelki jakości i panel „Wszystkie źródła”. Loaf ocenia i szereguje wyniki.",
   "Defending champion": "Obrońca tytułu",
   "Defends privacy, free expression, and the open internet, in the courts and in the code.":
     "Broni prywatności, wolności słowa i otwartego internetu, zarówno w sądach, jak i w kodzie.",
@@ -267,8 +267,8 @@ const catalog04: Record<string, string> = {
     "Bezpośredni adres URL pliku .m3u lub get.php z osadzonymi danymi logowania.",
   "Direct link": "Link bezpośredni",
   "Direct stream": "Strumień bezpośredni",
-  "Direct torrent play needs the Harbor desktop app.":
-    "Bezpośrednie odtwarzanie torrentów wymaga aplikacji Harbor na komputer.",
+  "Direct torrent play needs the Loaf desktop app.":
+    "Bezpośrednie odtwarzanie torrentów wymaga aplikacji Loaf na komputer.",
   "Direct P2P streaming": "Bezpośrednie strumieniowanie P2P",
   "Directed by": "Reżyseria",
   Directing: "Reżyseria",
@@ -298,8 +298,8 @@ const catalog04: Record<string, string> = {
   "Disconnect from Simkl": "Odłącz od Simkl",
   "Disconnect from Trakt": "Odłącz od Trakt",
   "Discord Rich Presence": "Discord Rich Presence",
-  "Discord posts a message to a channel whenever Harbor pings it. Takes about a minute to set up.":
-    "Discord publikuje wiadomość na kanale za każdym razem, gdy Harbor wysyła powiadomienie. Konfiguracja zajmuje około minuty.",
+  "Discord posts a message to a channel whenever Loaf pings it. Takes about a minute to set up.":
+    "Discord publikuje wiadomość na kanale za każdym razem, gdy Loaf wysyła powiadomienie. Konfiguracja zajmuje około minuty.",
   "Discord webhook URL": "Adres URL webhooka Discorda",
   "Discovery Queue": "Kolejka odkrywania",
   "Dismiss all": "Odrzuć wszystkie",
@@ -307,10 +307,10 @@ const catalog04: Record<string, string> = {
   "Dismiss notification": "Odrzuć powiadomienie",
   "Disney+": "Disney+",
   "Disney+ Originals": "Oryginalne produkcje Disney+",
-  "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
-    "Wysyłane w obiekcie window. Nasłuchuj ich w kodzie JS motywu, aby reagować na cykl życia Harbor.",
-  "Display 'Browsing Harbor' when nothing is playing.":
-    "Wyświetlaj „Przegląda Harbor”, gdy nic nie jest odtwarzane.",
+  "Dispatched on window. Listen from your theme JS to react to Loaf's lifecycle.":
+    "Wysyłane w obiekcie window. Nasłuchuj ich w kodzie JS motywu, aby reagować na cykl życia Loaf.",
+  "Display 'Browsing Loaf' when nothing is playing.":
+    "Wyświetlaj „Przegląda Loaf”, gdy nic nie jest odtwarzane.",
   "Display SIMKL community score badge on details pages.":
     "Wyświetlaj plakietkę z oceną społeczności SIMKL na stronach szczegółów.",
   "Display Simkl Community Ratings": "Wyświetlaj oceny społeczności Simkl",
@@ -344,14 +344,14 @@ const catalog04: Record<string, string> = {
   "Documentary Spotlight": "Dokument w centrum uwagi",
   Documentation: "Dokumentacja",
   "Documentation: run your own relay": "Dokumentacja: uruchom własny przekaźnik",
-  "Does Harbor {version} feel better or worse than the version you had before?":
-    "Czy Harbor {version} działa lepiej, czy gorzej niż poprzednia używana przez Ciebie wersja?",
+  "Does Loaf {version} feel better or worse than the version you had before?":
+    "Czy Loaf {version} działa lepiej, czy gorzej niż poprzednia używana przez Ciebie wersja?",
   "Does this stream look right?": "Czy ten strumień wygląda prawidłowo?",
   "Dolby Vision unsupported": "Dolby Vision nie jest obsługiwany",
   "Don't ask again": "Nie pytaj ponownie",
   "Don't ask me again": "Nie pytaj ponownie",
   "Don't have an account?": "Nie masz konta?",
-  "Donating to Harbor": "Darowizny dla Harbor",
+  "Donating to Loaf": "Darowizny dla Loaf",
   "Done editing": "Zakończ edycję",
   "Done.": "Gotowe.",
   Dot: "Kropka",
@@ -446,8 +446,8 @@ const catalog04: Record<string, string> = {
   "Drifting poster wall behind the interface. Turn off on low power devices.":
     "Przesuwająca się ściana plakatów w tle interfejsu. Wyłącz ją na urządzeniach o niskiej wydajności.",
   "Drop images to add them": "Upuść obrazy, aby je dodać",
-  "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
-    "Dodaj grafikę w dowolnej rozdzielczości. Harbor zmieni rozmiar i skompresuje wszystko, co jest zbyt duże, więc nic nie zostanie pominięte ze względu na rozmiar. Najlepiej wyglądają kwadratowe pliki PNG z przezroczystym tłem.",
+  "Drop in art at any resolution. Loaf resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
+    "Dodaj grafikę w dowolnej rozdzielczości. Loaf zmieni rozmiar i skompresuje wszystko, co jest zbyt duże, więc nic nie zostanie pominięte ze względu na rozmiar. Najlepiej wyglądają kwadratowe pliki PNG z przezroczystym tłem.",
   "Drop many images, GIFs, or a .zip at once. Name each file after its slot ({example}) and we match them. Any size is fine, we resize big images and keep animated GIFs light.":
     "Dodaj jednocześnie wiele obrazów, plików GIF lub plik .zip. Nazwij każdy plik zgodnie z jego miejscem ({example}), a my je dopasujemy. Rozmiar nie ma znaczenia, zmniejszymy duże obrazy i zoptymalizujemy animowane pliki GIF.",
   "Drop shadow": "Cień",
@@ -480,8 +480,8 @@ const catalog04: Record<string, string> = {
     "Każdy klucz powyżej jest identyfikatorem nagrody. Każdy pominięty klucz zostanie zastąpiony domyślnym trofeum (lub pakietem o niższym priorytecie). Pełna lista identyfikatorów obejmuje wszystkie nagrody widoczne w siatce powyżej.",
   "Each rule fires independently. Define what triggers a ping and where it goes.":
     "Każda reguła działa niezależnie. Określ, co wyzwala powiadomienie i dokąd jest ono wysyłane.",
-  "Each shader is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "Każdy shader jest udostępniany przez jego autora i nie jest dołączony do Harbor. Pobierz wybrane shadery, a Harbor połączy je w odpowiedniej kolejności i zastosuje w odtwarzaczu.",
+  "Each shader is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "Każdy shader jest udostępniany przez jego autora i nie jest dołączony do Loaf. Pobierz wybrane shadery, a Loaf połączy je w odpowiedniej kolejności i zastosuje w odtwarzaczu.",
   "Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.":
     "Każdy styl zachowuje własny układ, ikony i profile, więc przełączanie między nimi nie powoduje utraty pracy.",
   Earlier: "Wcześniej",
@@ -489,8 +489,8 @@ const catalog04: Record<string, string> = {
     "Zdobywaj odznaki, a pojawią się tutaj i będzie można je wyróżnić",
   "Eases mouse-wheel scrolling instead of jumping line by line. Turn off if you prefer an instant response or notice any lag.":
     "Płynnie przewija zawartość kółkiem myszy zamiast przeskakiwać wiersz po wierszu. Wyłącz, jeśli wolisz natychmiastową reakcję lub zauważysz opóźnienia.",
-  "Easiest path. Harbor uploads the worker, creates the Durable Object namespace, and stores the resulting URL.":
-    "Najprostsza metoda. Harbor przesyła skrypt Worker, tworzy przestrzeń nazw Durable Object i zapisuje uzyskany adres URL.",
+  "Easiest path. Loaf uploads the worker, creates the Durable Object namespace, and stores the resulting URL.":
+    "Najprostsza metoda. Loaf przesyła skrypt Worker, tworzy przestrzeń nazw Durable Object i zapisuje uzyskany adres URL.",
   "Easing into series": "Łagodny początek z serią",
   Easy: "Łatwe",
   "Easy half-hours and lighter dramas to ride out the afternoon.":
@@ -534,7 +534,7 @@ const catalog04: Record<string, string> = {
   Embed: "Osadź",
   "Embed a YouTube video": "Osadź film z YouTube",
   "Embed from Spotify": "Osadź ze Spotify",
-  "Embed mpv inside Harbor window": "Osadź mpv w oknie Harbor",
+  "Embed mpv inside Loaf window": "Osadź mpv w oknie Loaf",
   Embedded: "Osadzono",
   "Embedded subtitles changing size between titles, or showing empty boxes? Switch to Use my style for a consistent size. For boxes, also choose Arabic under Font.":
     "Osadzone napisy zmieniają rozmiar między tytułami lub wyświetlają puste prostokąty? Wybierz Użyj mojego stylu, aby zachować spójny rozmiar. Jeśli pojawiają się prostokąty, wybierz też Arabski w sekcji Czcionka.",
@@ -581,7 +581,7 @@ const catalog04: Record<string, string> = {
   English: "Angielski",
   "English (default)": "Angielski (domyślny)",
   "Enhanced liquid glass": "Ulepszone płynne szkło",
-  "Enter Harbor": "Wejdź do Harbor",
+  "Enter Loaf": "Wejdź do Loaf",
   "Enter URL": "Wprowadź URL",
   "Enter a name and a valid https:// URL.": "Wpisz nazwę i prawidłowy adres URL https://.",
   "Enter an FPS from 1 to 240.": "Wprowadź wartość FPS od 1 do 240.",

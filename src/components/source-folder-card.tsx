@@ -241,7 +241,7 @@ export function SourceFolderCard({
                   .
                 </p>
                 <p className="mb-6 text-[15px] leading-relaxed">
-                  {t("You must install this addon first so Harbor can fetch its works.")}
+                  {t("You must install this addon first so Loaf can fetch its works.")}
                 </p>
                 <button
                   onClick={() => setErrorAddon(null)}

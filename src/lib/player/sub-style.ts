@@ -237,7 +237,7 @@ function sameItems(a: string[] | null, b: string[]): boolean {
   return a != null && a.length === b.length && a.every((item, i) => item === b[i]);
 }
 
-// Harbor only touches mpv's style overrides while "Change font only" is on. It reads the list mpv
+// Loaf only touches mpv's style overrides while "Change font only" is on. It reads the list mpv
 // has, adds the font to it, and puts that exact list back when the mode is left.
 let ownStyleOverrides: string[] | null = null;
 let harborStyleOverrides: string[] | null = null;
@@ -260,7 +260,7 @@ function applyFontOnlyOverrides(fontOnly: boolean, font: string): Promise<void> 
       }).catch(() => null);
       if (!current) return;
       // Any other list means a new mpv started from the user's own options, so there is nothing
-      // of Harbor's to undo and the new list is the one to keep.
+      // of Loaf's to undo and the new list is the one to keep.
       const harborsList = sameItems(harborStyleOverrides, current);
       if (!fontOnly) {
         if (harborsList && ownStyleOverrides) await setStyleOverrides(ownStyleOverrides);
@@ -282,7 +282,7 @@ const DEFAULT_CONTEXT: SubRenderContext = {
 };
 
 /** mpv exposes some subtitle properties under legacy alias names. Pinning any
- * alias must stop Harbor writing the rest, or the alias write overwrites it. */
+ * alias must stop Loaf writing the rest, or the alias write overwrites it. */
 const SUB_PROPERTY_ALIASES: Record<string, string> = {
   "sub-outline-color": "sub-border-color",
   "sub-outline-size": "sub-border-size",
@@ -294,7 +294,7 @@ function canonicalSubProperty(name: string): string {
 }
 
 /**
- * The subtitle properties Harbor owns. Keys set explicitly in Advanced
+ * The subtitle properties Loaf owns. Keys set explicitly in Advanced
  * (mpv.conf) are left out so they keep the value mpv_start applied.
  */
 export function subStyleProperties(

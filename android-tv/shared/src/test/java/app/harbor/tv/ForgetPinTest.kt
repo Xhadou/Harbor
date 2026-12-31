@@ -34,7 +34,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** A PIN nobody remembers, taken off with the Harbor password, against an account in memory. */
+/** A PIN nobody remembers, taken off with the Loaf password, against an account in memory. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ForgetPinTest {
     private val docs = ConcurrentHashMap<String, Pair<Long, JsonElement>>()

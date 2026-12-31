@@ -4,7 +4,7 @@ const videoCast: Record<string, string> = {
   "video.cast.localPicture": "يبقى الفيديو على هذا الكمبيوتر",
   "video.cast.speakerHelp": "اضبط مستوى الصوت على المكبر. قد يتأخر صوت الشبكة عن الصورة.",
   "video.cast.return": "إعادة الصوت إلى هذا الكمبيوتر",
-  "video.cast.airplay": "صوت AirPlay 2 غير مدعوم في Harbor.",
+  "video.cast.airplay": "صوت AirPlay 2 غير مدعوم في Loaf.",
   "video.cast.loading": "جارٍ الاتصال بمكبر الصوت…",
   "video.cast.stop": "إيقاف الإرسال",
   "video.cast.stopping": "جارٍ إيقاف المكبر…",

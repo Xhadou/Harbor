@@ -1,7 +1,7 @@
 /**
- * Tells Harbor's own search text apart from text the native field typed.
+ * Tells Loaf's own search text apart from text the native field typed.
  *
- * Every keystroke in the native field becomes Harbor's query, and the query
+ * Every keystroke in the native field becomes Loaf's query, and the query
  * is mirrored back to the field. The mirror runs later than the keystroke, so
  * with fast typing it can see an older text than the field now holds; sent
  * back, that would overwrite what the user has typed since. Texts the field
@@ -18,7 +18,7 @@ export class NativeTextEcho {
     this.lastSent = null;
   }
 
-  /** Whether Harbor's query `text` is news to the native field. */
+  /** Whether Loaf's query `text` is news to the native field. */
   shouldSend(text: string): boolean {
     const at = this.reportedTexts.indexOf(text);
     if (at >= 0) {

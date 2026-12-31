@@ -43,7 +43,7 @@ const catalog13: Record<string, string> = {
   "Superstar!": "Rewelacja!",
   "Support ElfHosted or Stremio, or give to any charity below, and the badge lands on your profile.":
     "Wesprzyj ElfHosted lub Stremio albo dowolną organizację charytatywną poniżej, a odznaka pojawi się na Twoim profilu.",
-  "Support Harbor": "Wesprzyj Harbor",
+  "Support Loaf": "Wesprzyj Loaf",
   "Support Stremio": "Wesprzyj Stremio",
   Supporting: "Postać drugoplanowa",
   Sure: "Jasne",
@@ -57,7 +57,7 @@ const catalog13: Record<string, string> = {
   Swedish: "szwedzki",
   "Swedish Films": "Szwedzkie filmy",
   Switch: "Zmienna",
-  "Switch Harbor to {language}?": "Przełączyć Harbor na język {language}?",
+  "Switch Loaf to {language}?": "Przełączyć Loaf na język {language}?",
   "Switch profile": "Zmień profil",
   "Switch source": "Zmień źródło",
   "Switch stream": "Zmień strumień",
@@ -78,8 +78,8 @@ const catalog13: Record<string, string> = {
   Sync: "Synchronizuj",
   "Sync Offset": "Przesunięcie synchronizacji",
   "Sync across your devices": "Synchronizuj między urządzeniami",
-  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
-    "Synchronizuj i śledź filmy, seriale oraz anime na wszystkich używanych urządzeniach. Harbor oznacza ukończone materiały jako obejrzane w Simkl i synchronizuje listę planowanych do obejrzenia. Bezpłatnie na simkl.com.",
+  "Sync and track movies, shows, and anime across everything you use. Loaf marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
+    "Synchronizuj i śledź filmy, seriale oraz anime na wszystkich używanych urządzeniach. Loaf oznacza ukończone materiały jako obejrzane w Simkl i synchronizuje listę planowanych do obejrzenia. Bezpłatnie na simkl.com.",
   "Sync everywhere": "Synchronizuj wszędzie",
   "Sync indicator": "Wskaźnik synchronizacji",
   "Sync indicator position": "Położenie wskaźnika synchronizacji",
@@ -235,8 +235,8 @@ const catalog13: Record<string, string> = {
     "Dziękujemy! To pomaga nam ocenić, czy wersje beta zmierzają we właściwym kierunku.",
   "Thanks. Sent for review.": "Dziękujemy. Wysłano do weryfikacji.",
   "Thanks. Tracked as {id}.": "Dziękujemy. Zgłoszenie ma identyfikator {id}.",
-  "That Harbor is on the network but is not answering, so it cannot be driven.":
-    "Ten Harbor jest w sieci, ale nie odpowiada, więc nie można nim sterować.",
+  "That Loaf is on the network but is not answering, so it cannot be driven.":
+    "Ten Loaf jest w sieci, ale nie odpowiada, więc nie można nim sterować.",
   "That SVG is {size} (max 512 KB). Optimize it at svgomg or save it smaller and try again.":
     "Ten plik SVG ma rozmiar {size} (maks. 512 KB). Zoptymalizuj go w svgomg albo zapisz w mniejszym rozmiarze i spróbuj ponownie.",
   "That code has expired": "Ten kod wygasł",
@@ -263,8 +263,8 @@ const catalog13: Record<string, string> = {
     "To już pięć. Usuń zaznaczenie jednego elementu, aby go zastąpić.",
   "That is the whole trick. A file called {example} drops straight into the matching slot. The name before .png is all that matters, capitals and spaces are ignored.":
     "Na tym polega cała sztuczka. Plik o nazwie {example} trafia bezpośrednio do odpowiedniego miejsca. Liczy się tylko nazwa przed .png, wielkość liter i spacje są ignorowane.",
-  'That looks like the v4 Read Access Token. Harbor needs the shorter "API Key (v3 auth)" from the same page.':
-    "To wygląda na token dostępu do odczytu v4. Harbor potrzebuje krótszego klucza „API Key (v3 auth)” z tej samej strony.",
+  'That looks like the v4 Read Access Token. Loaf needs the shorter "API Key (v3 auth)" from the same page.':
+    "To wygląda na token dostępu do odczytu v4. Loaf potrzebuje krótszego klucza „API Key (v3 auth)” z tej samej strony.",
   "That pack's file isn't valid JSON": "Plik tego pakietu nie jest prawidłowym plikiem JSON",
   "That page is full": "Ta strona jest pełna",
   "That route wouldn't chart. Try a different direction.":
@@ -293,8 +293,8 @@ const catalog13: Record<string, string> = {
   "The CPU decodes everything. Most compatible, but it runs hot and can stutter on 4K. Use this only if the picture glitches with hardware decoding on.":
     "Procesor dekoduje wszystko. Zapewnia największą zgodność, ale mocno się nagrzewa i może powodować zacinanie w 4K. Używaj tej opcji tylko wtedy, gdy przy włączonym dekodowaniu sprzętowym występują zakłócenia obrazu.",
   "The CW": "The CW",
-  "The Harbor relay is a Cloudflare Worker that hosts WebSocket rooms for Watch Together. Each user runs their own. There is no central Harbor server.":
-    "Przekaźnik Harbor to usługa Cloudflare Worker, która udostępnia pokoje WebSocket funkcji Wspólne oglądanie. Każdy użytkownik uruchamia własny przekaźnik. Nie istnieje centralny serwer Harbor.",
+  "The Loaf relay is a Cloudflare Worker that hosts WebSocket rooms for Watch Together. Each user runs their own. There is no central Loaf server.":
+    "Przekaźnik Loaf to usługa Cloudflare Worker, która udostępnia pokoje WebSocket funkcji Wspólne oglądanie. Każdy użytkownik uruchamia własny przekaźnik. Nie istnieje centralny serwer Loaf.",
   "The Home Front": "Front domowy",
   "The King": "Król",
   "The Last Stand": "Ostatni bastion",
@@ -373,8 +373,8 @@ const catalog13: Record<string, string> = {
   "The myth, reconsidered": "Mit odczytany na nowo",
   "The one you are about to watch stays readable.":
     "Tytuł, który zaraz obejrzysz, pozostaje czytelny.",
-  "The operating system draws native window controls, so Harbor cannot change their appearance.":
-    "Natywne elementy sterujące oknem są rysowane przez system operacyjny, więc Harbor nie może zmienić ich wyglądu.",
+  "The operating system draws native window controls, so Loaf cannot change their appearance.":
+    "Natywne elementy sterujące oknem są rysowane przez system operacyjny, więc Loaf nie może zmienić ich wyglądu.",
   "The order also decides which addon's rows win on your Home screen.":
     "Kolejność decyduje też o tym, wiersze którego dodatku mają pierwszeństwo na ekranie głównym.",
   "The originals": "Oryginały",
@@ -388,8 +388,8 @@ const catalog13: Record<string, string> = {
     "Serwer playlisty aktywnie odrzucił połączenie.",
   "The playlist server is down or your network is blocking it. Try again in a few minutes.":
     "Serwer playlisty nie działa lub Twoja sieć blokuje połączenie. Spróbuj ponownie za kilka minut.",
-  "The pointer your right stick moves around Harbor. Pick a shape or use your own image.":
-    "Wskaźnik poruszany po interfejsie Harbor prawą gałką analogową. Wybierz kształt lub użyj własnego obrazu.",
+  "The pointer your right stick moves around Loaf. Pick a shape or use your own image.":
+    "Wskaźnik poruszany po interfejsie Loaf prawą gałką analogową. Wybierz kształt lub użyj własnego obrazu.",
   "The practical default.": "Praktyczne ustawienie domyślne.",
   "The primary manages profiles and can't be deleted. Transfer it here to delete the old one.":
     "Profil główny zarządza profilami i nie można go usunąć. Przenieś tę rolę tutaj, aby usunąć stary profil główny.",
@@ -397,15 +397,15 @@ const catalog13: Record<string, string> = {
     "Dostawca odrzucił żądanie. Link prawdopodobnie wygasł, jest objęty blokadą regionalną lub przekroczono limit.",
   "The provider's server could not be reached. It may be offline, or you have no connection.":
     "Nie udało się połączyć z serwerem dostawcy. Serwer może być niedostępny albo urządzenie nie ma połączenia z internetem.",
-  "The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source.":
-    "Serwer dostawcy zwrócił błąd. Nie można tego naprawić po stronie Harbor. Wybierz inne źródło.",
+  "The provider's server returned an error. Nothing on Loaf's side can fix this. Pick another source.":
+    "Serwer dostawcy zwrócił błąd. Nie można tego naprawić po stronie Loaf. Wybierz inne źródło.",
   "The quickest start and the least memory used. Good on a fast, steady connection, or on a machine that is short on memory.":
     "Najszybsze uruchomienie i najmniejsze zużycie pamięci. Dobre przy szybkim, stabilnym połączeniu lub na komputerze z małą ilością pamięci.",
   "The ratings row on a title's detail page, next to runtime and genre.":
     "Wiersz ocen na stronie szczegółów tytułu, obok czasu trwania i gatunku.",
   "The real footage": "Autentyczne nagrania",
-  "The resolution Harbor downloads for each image when you export a title's metadata next to the file on disk.":
-    "Rozdzielczość, w jakiej Harbor pobiera każdy obraz podczas eksportowania metadanych tytułu obok pliku na dysku.",
+  "The resolution Loaf downloads for each image when you export a title's metadata next to the file on disk.":
+    "Rozdzielczość, w jakiej Loaf pobiera każdy obraz podczas eksportowania metadanych tytułu obok pliku na dysku.",
   "The series that make the rest of the night disappear.":
     "Seriale, przy których znika reszta wieczoru.",
   "The server URL, username, or password is wrong. Edit the playlist and re-check the credentials your provider sent.":
@@ -424,8 +424,8 @@ const catalog13: Record<string, string> = {
     "Po lewej stronie ustawień znajduje się lista. Kliknij API w jej dolnej części.",
   "The shape of the whole Home page. Everything below tunes the rows inside it.":
     "Układ całej strony głównej. Poniższe ustawienia dostosowują znajdujące się na niej wiersze.",
-  "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.":
-    "Statek odpływa. Dziękujemy za oglądanie z Harbor. Czas posłuchać dorosłych.",
+  "The ship is sailing away. Thanks for watching with Loaf, it's time to listen to your grown-ups.":
+    "Statek odpływa. Dziękujemy za oglądanie z Loaf. Czas posłuchać dorosłych.",
   "The source responded but the stream would not open. Try a different one.":
     "Źródło odpowiedziało, ale nie udało się otworzyć strumienia. Spróbuj użyć innego.",
   "The source returned a bad response for this manga. It may be temporary, or the title may have moved. Try another source, or head back and pick something else.":
@@ -438,8 +438,8 @@ const catalog13: Record<string, string> = {
   "The test calls": "Test wywołuje",
   "The test calls {code} and confirms the worker is reachable and running a current version. A passing test means Watch Together rooms will connect.":
     "Test wywołuje {code} i potwierdza, że proces roboczy jest osiągalny oraz działa w aktualnej wersji. Pomyślny wynik oznacza, że pokoje wspólnego oglądania będą się łączyć.",
-  "The timing checks disagreed, so Harbor left the subtitle unchanged.":
-    "Wyniki kontroli synchronizacji były sprzeczne, dlatego Harbor pozostawił napisy bez zmian.",
+  "The timing checks disagreed, so Loaf left the subtitle unchanged.":
+    "Wyniki kontroli synchronizacji były sprzeczne, dlatego Loaf pozostawił napisy bez zmian.",
   "The timing difference was too large to correct safely. Try another subtitle.":
     "Różnica w synchronizacji była zbyt duża, aby można ją było bezpiecznie skorygować. Spróbuj wybrać inne napisy.",
   "The title shown at the top of the player.": "Tytuł wyświetlany u góry odtwarzacza.",
@@ -467,13 +467,13 @@ const catalog13: Record<string, string> = {
     "W tych napisach jest za mało czytelnych dialogów, aby zmierzyć ich synchronizację.",
   "There wasn't enough matching dialogue to make a safe correction.":
     "Nie znaleziono wystarczającej liczby pasujących dialogów, aby bezpiecznie wprowadzić korektę.",
-  "These avatars are Harbor originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
-    "Te awatary to oryginalne projekty Harbor. Zaimportowane pakiety są przechowywane tylko na tym urządzeniu. To ty wybierasz ich zawartość i ponosisz za nią odpowiedzialność.",
+  "These avatars are Loaf originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
+    "Te awatary to oryginalne projekty Loaf. Zaimportowane pakiety są przechowywane tylko na tym urządzeniu. To ty wybierasz ich zawartość i ponosisz za nią odpowiedzialność.",
   "These cards run down your public profile. Set the order they appear in, and hide any you would rather keep to yourself.":
     "Te karty są wyświetlane na Twoim profilu publicznym. Ustaw ich kolejność i ukryj te, które wolisz zachować dla siebie.",
   "These episodes are already downloading.": "Te odcinki są już pobierane.",
-  "These live in Harbor on this computer and never touch your account.":
-    "Są przechowywane w Harbor na tym komputerze i nigdy nie trafiają na Twoje konto.",
+  "These live in Loaf on this computer and never touch your account.":
+    "Są przechowywane w Loaf na tym komputerze i nigdy nie trafiają na Twoje konto.",
   "These need the television in front of you, either because they show a pairing code or because the credential should never leave the device.":
     "Te czynności wymagają dostępu do telewizora, ponieważ wyświetlają kod parowania albo dane logowania, które nigdy nie powinny opuszczać urządzenia.",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
@@ -482,8 +482,8 @@ const catalog13: Record<string, string> = {
     "Te wiersze wymagają klucza TMDB, zanim cokolwiek wyświetlą.",
   "These settings belong to a profile, and this computer is not in one. Pick a profile and the TV will follow it.":
     "Te ustawienia należą do profilu, a ten komputer nie jest przypisany do żadnego profilu. Wybierz profil, a telewizor zastosuje jego ustawienia.",
-  "These tune the bundled mpv engine, which runs in the Harbor desktop app. They have no effect in the browser.":
-    "Te ustawienia dostosowują wbudowany silnik mpv działający w aplikacji Harbor na komputer. Nie mają wpływu na odtwarzanie w przeglądarce.",
+  "These tune the bundled mpv engine, which runs in the Loaf desktop app. They have no effect in the browser.":
+    "Te ustawienia dostosowują wbudowany silnik mpv działający w aplikacji Loaf na komputer. Nie mają wpływu na odtwarzanie w przeglądarce.",
   "These two points are very close ({n}s apart). Pick one near the start and one near the end, or the timing can drift at the edges.":
     "Te dwa punkty są bardzo blisko siebie (dzieli je {n} s). Wybierz jeden w pobliżu początku, a drugi w pobliżu końca, aby uniknąć rozbieżności synchronizacji na krańcach.",
   "They email an activation link the first time. Click it, then come back and save.":
@@ -492,9 +492,9 @@ const catalog13: Record<string, string> = {
   "Things you still do on the TV itself":
     "Czynności, które nadal wykonujesz bezpośrednio na telewizorze",
   "This Afternoon": "Dziś po południu",
-  "This Harbor": "Ten Harbor",
-  "This Harbor takes commands from this computer. Forget it to take that back.":
-    "Ten Harbor przyjmuje polecenia z tego komputera. Usuń go, aby cofnąć to uprawnienie.",
+  "This Loaf": "Ten Loaf",
+  "This Loaf takes commands from this computer. Forget it to take that back.":
+    "Ten Loaf przyjmuje polecenia z tego komputera. Usuń go, aby cofnąć to uprawnienie.",
   "This Morning": "Dziś rano",
   "This PC": "Ten komputer",
   "This Xtream account is expired, banned, or disabled on the provider side. Renew or confirm with your provider.":
@@ -525,14 +525,14 @@ const catalog13: Record<string, string> = {
   "This font did not load. Remove it and upload it again.":
     "Nie udało się wczytać tej czcionki. Usuń ją i prześlij ponownie.",
   "This game couldn't load right now.": "Nie udało się teraz wczytać tej gry.",
-  "This instance of Harbor is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
-    "Ta wersja Harbor jest przeznaczona na komputery. Samodzielne aplikacje na iOS i Androida pojawią się wkrótce, każda z dopracowanym interfejsem projektowanym od podstaw z myślą o urządzeniach mobilnych i danej platformie.",
-  "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Harbor to it from the Servers section.":
-    "To repozytorium Mangayomi. Import natywny nie jest jeszcze obsługiwany. Aby uzyskać obecnie największy katalog, uruchom serwer Suwayomi i połącz z nim Harbor w sekcji Serwery.",
-  "This is a Paperback (iOS) repo, which Harbor can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
-    "To repozytorium Paperback (iOS), z którego Harbor nie może korzystać. Aby używać źródeł na komputerze, połącz serwer Suwayomi w sekcji Serwery.",
-  "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Harbor can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Harbor to it from the Servers section.":
-    "To repozytorium Tachiyomi / Mihon. Zawiera rozszerzenia na Androida (APK), których Harbor nie może uruchamiać bezpośrednio. Aby korzystać z tych źródeł na komputerze, uruchom serwer Suwayomi i połącz z nim Harbor w sekcji Serwery.",
+  "This instance of Loaf is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
+    "Ta wersja Loaf jest przeznaczona na komputery. Samodzielne aplikacje na iOS i Androida pojawią się wkrótce, każda z dopracowanym interfejsem projektowanym od podstaw z myślą o urządzeniach mobilnych i danej platformie.",
+  "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Loaf to it from the Servers section.":
+    "To repozytorium Mangayomi. Import natywny nie jest jeszcze obsługiwany. Aby uzyskać obecnie największy katalog, uruchom serwer Suwayomi i połącz z nim Loaf w sekcji Serwery.",
+  "This is a Paperback (iOS) repo, which Loaf can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
+    "To repozytorium Paperback (iOS), z którego Loaf nie może korzystać. Aby używać źródeł na komputerze, połącz serwer Suwayomi w sekcji Serwery.",
+  "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Loaf can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Loaf to it from the Servers section.":
+    "To repozytorium Tachiyomi / Mihon. Zawiera rozszerzenia na Androida (APK), których Loaf nie może uruchamiać bezpośrednio. Aby korzystać z tych źródeł na komputerze, uruchom serwer Suwayomi i połącz z nim Loaf w sekcji Serwery.",
   "This is a metadata-based release estimate, not a measured timing score.":
     "To oszacowanie wydania oparte na metadanych, a nie zmierzona ocena synchronizacji.",
   "This is how a subtitle will look.": "Tak będą wyglądać napisy.",
@@ -547,18 +547,18 @@ const catalog13: Record<string, string> = {
   "This is the primary profile": "To jest profil główny",
   "This layout shows icons only, so renaming is off here. Reorder and hide still apply.":
     "Ten układ wyświetla tylko ikony, więc nie można tu zmieniać nazw. Nadal można zmieniać kolejność i ukrywać elementy.",
-  "This link goes to an external site that Harbor does not control or vouch for. Triple-check the address before you continue, and never enter your Harbor password anywhere but Harbor.":
-    "Ten link prowadzi do zewnętrznej witryny, której Harbor nie kontroluje ani za którą nie ręczy. Przed przejściem dalej dokładnie sprawdź adres i nigdy nie podawaj hasła do Harbor nigdzie poza Harbor.",
+  "This link goes to an external site that Loaf does not control or vouch for. Triple-check the address before you continue, and never enter your Loaf password anywhere but Loaf.":
+    "Ten link prowadzi do zewnętrznej witryny, której Loaf nie kontroluje ani za którą nie ręczy. Przed przejściem dalej dokładnie sprawdź adres i nigdy nie podawaj hasła do Loaf nigdzie poza Loaf.",
   "This match has not started yet.": "Ten mecz jeszcze się nie rozpoczął.",
   "This member has hidden their showcase, activity and friends from public view.":
     "Ten użytkownik ukrył swoją prezentację, aktywność i znajomych przed osobami odwiedzającymi profil publiczny.",
   "This month": "Ten miesiąc",
-  "This one also replaces Harbor's bundled players and tools, so it installs through Harbor Shipyard. Harbor closes, the installer finishes, then Harbor reopens.":
-    "Ta aktualizacja zastępuje również wbudowane odtwarzacze i narzędzia Harbor, dlatego jest instalowana przez Harbor Shipyard. Harbor zostanie zamknięty, instalator dokończy pracę, a następnie Harbor otworzy się ponownie.",
-  "This one installs through Harbor Shipyard, but the update manifest carries no signature for it. Harbor will not run an installer it cannot verify. Download it and run it yourself.":
-    "Ta aktualizacja jest instalowana przez Harbor Shipyard, ale jej manifest aktualizacji nie zawiera podpisu. Harbor nie uruchomi instalatora, którego nie może zweryfikować. Pobierz go i uruchom samodzielnie.",
-  "This opens Harbor to devices on your Wi-Fi. You can turn it off again in Settings.":
-    "Pozwala to urządzeniom w Twojej sieci Wi-Fi łączyć się z Harbor. Możesz ponownie wyłączyć tę funkcję w Ustawieniach.",
+  "This one also replaces Loaf's bundled players and tools, so it installs through Loaf Shipyard. Loaf closes, the installer finishes, then Loaf reopens.":
+    "Ta aktualizacja zastępuje również wbudowane odtwarzacze i narzędzia Loaf, dlatego jest instalowana przez Loaf Shipyard. Loaf zostanie zamknięty, instalator dokończy pracę, a następnie Loaf otworzy się ponownie.",
+  "This one installs through Loaf Shipyard, but the update manifest carries no signature for it. Loaf will not run an installer it cannot verify. Download it and run it yourself.":
+    "Ta aktualizacja jest instalowana przez Loaf Shipyard, ale jej manifest aktualizacji nie zawiera podpisu. Loaf nie uruchomi instalatora, którego nie może zweryfikować. Pobierz go i uruchom samodzielnie.",
+  "This opens Loaf to devices on your Wi-Fi. You can turn it off again in Settings.":
+    "Pozwala to urządzeniom w Twojej sieci Wi-Fi łączyć się z Loaf. Możesz ponownie wyłączyć tę funkcję w Ustawieniach.",
   "This order drives your catalog rows and the default stream order. A stream priority set in Settings overrides it for streams.":
     "Ta kolejność określa układ wierszy katalogu i domyślną kolejność strumieni. Priorytet strumieni ustawiony w Ustawieniach ma pierwszeństwo przed tą kolejnością.",
   "This order syncs to every Stremio app signed into this account.":
@@ -577,8 +577,8 @@ const catalog13: Record<string, string> = {
     "Ta playlista nie została jeszcze wczytana lub nie zawiera kanałów.",
   "This reads pages a browser can already load. It does not, and must not be made to, bypass a login, password, paywall, or any access control.":
     "Ta funkcja odczytuje strony, które przeglądarka może już wczytać. Nie omija i nie może służyć do omijania logowania, hasła, blokady płatnego dostępu ani żadnej kontroli dostępu.",
-  "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.":
-    "Spowoduje to zastąpienie obecnej konfiguracji Harbor (motywu, układu strony głównej, ustawień, dodatków, profili i innych danych) zapisanymi w tym pliku wpisami w liczbie {n}. Logowanie do Stremio pozostanie bez zmian. Po zakończeniu Harbor uruchomi się ponownie.",
+  "This replaces your current Loaf setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Loaf reloads when it finishes.":
+    "Spowoduje to zastąpienie obecnej konfiguracji Loaf (motywu, układu strony głównej, ustawień, dodatków, profili i innych danych) zapisanymi w tym pliku wpisami w liczbie {n}. Logowanie do Stremio pozostanie bez zmian. Po zakończeniu Loaf uruchomi się ponownie.",
   "This repository lists no plugins.": "W tym repozytorium nie ma żadnych wtyczek.",
   "This score only appears on cards.": "Ta ocena pojawia się tylko na kartach.",
   "This screen stopped. Going back to Home usually clears it.":
@@ -590,18 +590,18 @@ const catalog13: Record<string, string> = {
     "Ustawia zgodne języki interfejsu, metadanych, napisów i dźwięku.",
   "This show": "Ten serial",
   "This show: {title}": "Ten program: {title}",
-  "This site may not support Harbor's temporary viewer. Retry the original link or open it in your browser.":
-    "Ta witryna może nie obsługiwać tymczasowej przeglądarki Harbor. Spróbuj ponownie otworzyć oryginalny link lub otwórz go w przeglądarce.",
+  "This site may not support Loaf's temporary viewer. Retry the original link or open it in your browser.":
+    "Ta witryna może nie obsługiwać tymczasowej przeglądarki Loaf. Spróbuj ponownie otworzyć oryginalny link lub otwórz go w przeglądarce.",
   "This source": "To źródło",
   "This source didn't respond": "To źródło nie odpowiedziało",
   "This source is down": "To źródło nie działa",
   "This source is not a downloadable season package. Pick another package.":
     "To źródło nie jest pakietem sezonu do pobrania. Wybierz inny pakiet.",
-  "This source is not cached. Harbor will stream it peer to peer, which shares data with other peers.":
-    "Tego źródła nie ma w pamięci podręcznej. Harbor będzie je odtwarzać przez sieć peer-to-peer, co wiąże się z udostępnianiem danych innym użytkownikom sieci.",
+  "This source is not cached. Loaf will stream it peer to peer, which shares data with other peers.":
+    "Tego źródła nie ma w pamięci podręcznej. Loaf będzie je odtwarzać przez sieć peer-to-peer, co wiąże się z udostępnianiem danych innym użytkownikom sieci.",
   "This source is slow. Try another.": "To źródło działa wolno. Wybierz inne.",
-  "This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
-    "To źródło nie znajduje się w pamięci podręcznej usługi debrid, więc Harbor pobierze je bezpośrednio od peerów. Uruchomienie może chwilę potrwać, a torrenty z małą liczbą seedów mogą się buforować.",
+  "This source isn't cached on your debrid, so Loaf would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
+    "To źródło nie znajduje się w pamięci podręcznej usługi debrid, więc Loaf pobierze je bezpośrednio od peerów. Uruchomienie może chwilę potrwać, a torrenty z małą liczbą seedów mogą się buforować.",
   "This source rejected the stream": "To źródło odrzuciło strumień",
   "This source returned no chapters for this title.":
     "To źródło nie zwróciło żadnych rozdziałów dla tego tytułu.",

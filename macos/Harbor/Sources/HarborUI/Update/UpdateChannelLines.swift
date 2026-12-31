@@ -15,7 +15,7 @@ struct UpdateChannelLines: View {
                             : tr("Finish the current download or installation before changing channels."),
                         press: flip) { WhiteSwitch(on: updater.beta, flip: flip).disabled(!updater.settled) }
             if updater.beta {
-                SettingLine(id: "rollback", title: tr("Roll back to an earlier build"), desc: tr("While beta updates are on, Harbor offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one."), press: unfold) {
+                SettingLine(id: "rollback", title: tr("Roll back to an earlier build"), desc: tr("While beta updates are on, Loaf offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one."), press: unfold) {
                     Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.inkMuted).rotationEffect(.degrees(open ? 180 : 0))
                 }
                 if open { list }
@@ -77,7 +77,7 @@ struct UpdateChannelLines: View {
 
     private func ask(_ l: UpdateListed) {
         model.center.confirm(tr("Go back to {version}?", ["version": l.version]),
-                             tr("Harbor downloads that version, checks it and restarts into it. Your library, settings, and downloads all stay put."), tr("Install"), danger: false) { await updater.goBack(to: l) }
+                             tr("Loaf downloads that version, checks it and restarts into it. Your library, settings, and downloads all stay put."), tr("Install"), danger: false) { await updater.goBack(to: l) }
     }
 }
 

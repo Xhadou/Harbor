@@ -182,7 +182,7 @@ private fun Quiet(symbol: String, label: String, go: () -> Unit) =
     Box(Modifier.press(to = 0.9f, go = go).size(76.dp).semantics { contentDescription = label }, Alignment.Center) { Symbol(symbol, size = 26.dp) }
 
 /**
- * Asks for the PIN `s` is about: typed, a finger in its place, or taken off with the Harbor password. The model's own
+ * Asks for the PIN `s` is about: typed, a finger in its place, or taken off with the Loaf password. The model's own
  * question, answered here. `faces`: it is the way into the profile, which a finger may open; whatever else asks for a
  * PIN wants the PIN itself.
  */
@@ -260,7 +260,7 @@ fun ProvePin(app: AppModel, p: TvProfile, title: String, text: String, cancel: (
     }
 }
 
-/** The account's Harbor password takes a forgotten PIN off everywhere. */
+/** The account's Loaf password takes a forgotten PIN off everywhere. */
 @Composable
 private fun ForgotPin(app: AppModel, s: Screen.Pin, back: () -> Unit, done: () -> Unit) {
     val flow = remember { ForgotFlow({ app.forgetPin(s, it) }, ::unsaid, done) }
@@ -273,7 +273,7 @@ private fun ForgotPin(app: AppModel, s: Screen.Pin, back: () -> Unit, done: () -
     fun send() { scope.launch { flow.send() } }
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
         Text(tr("Forgot PIN?"), Modifier.semantics { heading() }, style = Type.title2.bold)
-        Text(tr("Type the Harbor password for {name}. It takes this PIN off on all your devices.", "name" to app.harbor.username.orEmpty()), color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.Center)
+        Text(tr("Type the Loaf password for {name}. It takes this PIN off on all your devices.", "name" to app.harbor.username.orEmpty()), color = Theme.inkMuted, style = Type.subheadline, textAlign = TextAlign.Center)
         GateField(flow.password, tr("Your password"), secret = true, kind = ContentType.Password, focus = field, next = ImeAction.Go, enter = ::send) { flow.password = it }
         said(flow.error)?.let { GateWhy(it) }
         MainButton(tr("Take the PIN off"), busy = flow.busy, enabled = flow.password.isNotEmpty(), go = ::send)

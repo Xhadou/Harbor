@@ -187,7 +187,7 @@ struct PlayerScreen: View {
 @MainActor
 enum WindowButtons {
     static func show(_ on: Bool) {
-        guard let window = NSApp.windows.first(where: { $0.title == "Harbor" }) else { return }
+        guard let window = NSApp.windows.first(where: { $0.title == "Loaf" }) else { return }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = on ? 0.2 : 0.4
             for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {

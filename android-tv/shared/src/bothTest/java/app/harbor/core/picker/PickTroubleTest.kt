@@ -43,7 +43,7 @@ class PickTroubleTest {
     /** The address `encodeURIComponent` gives. */
     @Test fun theReportIsTheReleasedOne() {
         assertEquals(
-            "https://github.com/Xhadou/Harbor/issues/new?title=Harbor%3A%20no%20working%20stream%20for%20Am%C3%A9lie%20%26%20the%20%229%22%20(2001)&body=Title%3A%20Am%C3%A9lie%20%26%20the%20%229%22%20(2001)%0AIMDb%3A%20tt0211915%0AStreams%20tried%3A%203%0A%0AWhat%20happened%3A%20Harbor%20could%20not%20find%20a%20working%20stream%20automatically.%0A%0A(Add%20any%20extra%20detail%20here)",
+            "https://github.com/Xhadou/Harbor/issues/new?title=Loaf%3A%20no%20working%20stream%20for%20Am%C3%A9lie%20%26%20the%20%229%22%20(2001)&body=Title%3A%20Am%C3%A9lie%20%26%20the%20%229%22%20(2001)%0AIMDb%3A%20tt0211915%0AStreams%20tried%3A%203%0A%0AWhat%20happened%3A%20Loaf%20could%20not%20find%20a%20working%20stream%20automatically.%0A%0A(Add%20any%20extra%20detail%20here)",
             StreamReport("Amélie & the \"9\" (2001)", "tt0211915", 3).url,
         )
     }

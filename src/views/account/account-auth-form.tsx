@@ -105,7 +105,7 @@ export function AccountAuthForm({
   /** Embedded only: the id the panel's dialog is labelled by, and what sits at the header's end. */
   headingId?: string;
   trailing?: ReactNode;
-  /** Embedded only: the page already shows Harbor's mark over the panel. */
+  /** Embedded only: the page already shows Loaf's mark over the panel. */
   underMark?: boolean;
 }) {
   const t = useT();
@@ -215,7 +215,7 @@ export function AccountAuthForm({
     );
   }
 
-  const heading = mode === "register" ? t("Create your Harbor account") : t("Sign in to Harbor");
+  const heading = mode === "register" ? t("Create your Loaf account") : t("Sign in to Loaf");
   const subtitle =
     mode === "register"
       ? t("Keep your settings and profiles in sync across your devices.")

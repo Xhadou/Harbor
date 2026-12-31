@@ -162,7 +162,7 @@ object StreamTrust {
                 if (animeTitles.none { titleTokensPresent(it, parsed) }) return "anime-title-mismatch"
             }
 
-            // A native library row's fileIdx is Harbor's own guess, so its filename is still checked.
+            // A native library row's fileIdx is Loaf's own guess, so its filename is still checked.
             val hasFileIdx = st.fileIdx != null && !st.addonId.endsWith("-library")
             if (strict && !anime && !hasFileIdx) {
                 val wantedSeason = opts.expectedSeason

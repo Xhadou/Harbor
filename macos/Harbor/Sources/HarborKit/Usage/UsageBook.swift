@@ -1,6 +1,6 @@
 import Foundation
 
-/// What Harbor fetched and sent, by day, network, kind and title. It stays on this device. The Android and Windows apps
+/// What Loaf fetched and sent, by day, network, kind and title. It stays on this device. The Android and Windows apps
 /// keep the same book (UsageBook.kt, usage/book.ts) and answer the same examples (Fixtures/usage.json).
 public struct UsageBook: Codable, Equatable, Sendable {
     public enum Network: String, Codable, Sendable { case wifi, mobile }

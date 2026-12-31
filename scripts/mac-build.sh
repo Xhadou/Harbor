@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Harbor.app for the Mac this runs on.
+# Builds Loaf.app for the Mac this runs on.
 #
 # The release pipeline in .github/workflows/tauri-build.yml builds for every Mac
 # back to macOS 15, which needs an mpv built against an old SDK. This script is
@@ -85,5 +85,5 @@ for tool in ffmpeg ffprobe; do
   fi
 done
 
-echo "Built src-tauri/target/$TARGET/release/bundle/macos/Harbor.app"
+echo "Built src-tauri/target/$TARGET/release/bundle/macos/Loaf.app"
 echo "Install it with: sh scripts/mac-install.sh"

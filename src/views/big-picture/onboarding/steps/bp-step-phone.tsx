@@ -31,7 +31,7 @@ export function BpStepPhone({ setSatisfied }: BpOnboardStepProps) {
   };
   const waiting: Record<Step, string> = {
     tmdb: t("Artwork and rows"),
-    harbor: t("A Harbor account"),
+    harbor: t("A Loaf account"),
   };
 
   return (

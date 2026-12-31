@@ -152,7 +152,7 @@ struct AddonOrderPage: View {
         switch f {
         case .unreachable: .init(text: tr("Couldn't reach Stremio to confirm your collection. Nothing was written."), reload: true)
         case .notWritten: .init(text: tr("Stremio didn't confirm the move. Your collection may be unchanged. Reload to see the current state."), reload: true)
-        case .unconfirmed: .init(text: tr("Moved, but Harbor couldn't confirm the result. Reload to see the current state."), reload: true)
+        case .unconfirmed: .init(text: tr("Moved, but Loaf couldn't confirm the result. Reload to see the current state."), reload: true)
         }
     }
 
@@ -170,7 +170,7 @@ struct AddonOrderPage: View {
         case .unreachable: .init(text: tr("Couldn't reach Stremio to confirm your collection. Nothing was written."), retry: true)
         case .changed: .init(text: tr("Your addon collection changed on another device. Nothing was written."), reload: true)
         case .notWritten: .init(text: tr("Stremio didn't confirm the save. Your collection may be unchanged. Retry will re-check before writing again."), retry: true)
-        case .unconfirmed: .init(text: tr("Saved, but Harbor couldn't confirm the new order. Retry to re-check."), retry: true)
+        case .unconfirmed: .init(text: tr("Saved, but Loaf couldn't confirm the new order. Retry to re-check."), retry: true)
         case .otherOrder: .init(text: tr("Stremio reports a different order than was saved."), retry: true, reload: true)
         }
     }
@@ -216,10 +216,10 @@ struct AddonOrderPage: View {
 
     private var hereSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            AddonHeading(title: tr("On this device only"), note: stremio ? tr("These live in Harbor on this computer and never touch your account.") : nil) {
+            AddonHeading(title: tr("On this device only"), note: stremio ? tr("These live in Loaf on this computer and never touch your account.") : nil) {
                 HStack(spacing: 14) {
                     Text(here.count == 1 ? tr("{n} addon", ["n": 1]) : tr("{n} addons", ["n": here.count])).font(Typeface.body).foregroundStyle(Theme.inkSubtle)
-                    // Harbor's own account takes them by itself.
+                    // Loaf's own account takes them by itself.
                     if stremio {
                         Button(action: moveAll) { Label(moving ?? tr("Move all to account"), systemImage: "icloud.and.arrow.up").lineLimit(1).fixedSize().contentTransition(.opacity) }
                             .buttonStyle(PillButton(large: true)).disabled(saving || dirty).opacity(dirty ? 0.45 : 1)
@@ -289,7 +289,7 @@ struct AddonOrderPage: View {
             Text(tr("Good to know")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
             ForEach([tr("Number 1 answers first when you press Play, unless Settings has a stream priority."), tr("The order also decides which addon's rows win on your Home screen."),
                      tr("Nothing changes until you press Save. Leaving this page discards edits."), tr("The Backups button at the top keeps your last five orders. One click restores any of them."),
-                     tr("Harbor double-checks with Stremio after saving, so a half-written order can't slip through.")], id: \.self) { s in
+                     tr("Loaf double-checks with Stremio after saving, so a half-written order can't slip through.")], id: \.self) { s in
                 Text(s).font(Typeface.body).foregroundStyle(Theme.inkMuted).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -298,7 +298,7 @@ struct AddonOrderPage: View {
 
     private var backupList: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(tr("A safety copy of your addon order. One is saved automatically before Harbor writes any change, and you can save one yourself any time. The five most recent are kept."))
+            Text(tr("A safety copy of your addon order. One is saved automatically before Loaf writes any change, and you can save one yourself any time. The five most recent are kept."))
                 .font(Typeface.body).foregroundStyle(Theme.inkMuted).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
             Button { keep() } label: { Label(tr("Back up current order"), systemImage: "archivebox") }.buttonStyle(PillButton(large: true)).disabled(list.isEmpty || phase != .ready)
             if backups.isEmpty { Text(tr("No backups yet. Press the button above to save your first one.")).font(Typeface.body).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true) }

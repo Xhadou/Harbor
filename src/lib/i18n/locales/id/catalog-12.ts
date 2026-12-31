@@ -12,10 +12,10 @@ const catalog: Record<string, string> = {
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Lanjutkan Menonton, daftar tontonan, dan addon Anda di TV ini.",
   "Your Discovery Queue": "Antrean Penemuan Anda",
-  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
-    "HTML dan CSS Anda dirender di dalam bingkai sandbox, sepenuhnya terisolasi dari bagian Harbor lainnya. Tulis seperti halaman kecil yang mandiri. Font dan latar belakang halaman dikontrol secara terpisah di atas dan diterapkan ke seluruh profil.",
-  "Your Harbor account": "Akun Harbor Anda",
-  "Your Harbor account is signed in on the TV.": "Akun Harbor Anda sudah masuk di TV.",
+  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Loaf. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
+    "HTML dan CSS Anda dirender di dalam bingkai sandbox, sepenuhnya terisolasi dari bagian Loaf lainnya. Tulis seperti halaman kecil yang mandiri. Font dan latar belakang halaman dikontrol secara terpisah di atas dan diterapkan ke seluruh profil.",
+  "Your Loaf account": "Akun Loaf Anda",
+  "Your Loaf account is signed in on the TV.": "Akun Loaf Anda sudah masuk di TV.",
   "Your IP or device is blocked. Some providers geo restrict or limit how many devices can connect at once.":
     "IP atau perangkat Anda diblokir. Beberapa penyedia membatasi wilayah atau jumlah perangkat yang dapat terhubung sekaligus.",
   "Your Letterboxd password": "Kata sandi Letterboxd Anda",
@@ -24,8 +24,8 @@ const catalog: Record<string, string> = {
   "Your MAL Lists": "Daftar MAL Anda",
   "Your MAL: {name}": "MAL Anda: {name}",
   "Your MyAnimeList is empty": "MyAnimeList Anda kosong",
-  "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
-    "Roku Anda diatur untuk memblokir permintaan kontrol dari aplikasi di jaringan Anda, sehingga Harbor tidak dapat menjangkaunya. Ini adalah pengaturan satu kali di Roku.",
+  "Your Roku is set to block control requests from apps on your network, so Loaf can't reach it. This is a one-time setting on the Roku.":
+    "Roku Anda diatur untuk memblokir permintaan kontrol dari aplikasi di jaringan Anda, sehingga Loaf tidak dapat menjangkaunya. Ini adalah pengaturan satu kali di Roku.",
   "Your Simkl plan-to-watch list has no episodes airing this month. Switch to All upcoming to browse everything.":
     "Daftar rencana tontonan Simkl Anda tidak memiliki episode yang tayang bulan ini. Beralih ke Semua mendatang untuk melihat semuanya.",
   "Your Streaming": "Streaming Anda",
@@ -56,7 +56,7 @@ const catalog: Record<string, string> = {
     'Addon Anda memberikan hasil untuk "{q}", tetapi tidak ada hasil yang dapat dibuka di sini.',
   "Your avatar, banner, and how the whole profile is styled.":
     "Avatar, banner, dan gaya seluruh profil Anda.",
-  "Your avatar and name across Harbor.": "Avatar dan namamu di seluruh Harbor.",
+  "Your avatar and name across Loaf.": "Avatar dan namamu di seluruh Loaf.",
   "Your bank locked the account": "Bank Anda mengunci rekening",
   'Your boss says "submit your timesheet by Friday". You\'re recording:':
     'Atasan Anda berkata "kirim lembar waktu paling lambat Jumat". Anda mencatat:',
@@ -80,15 +80,15 @@ const catalog: Record<string, string> = {
     "Wajah Anda di ruang, sesi, dan obrolan Watch Together. Ditampilkan di atas akun Stremio Anda.",
   "Your favorites": "Favorit Anda",
   "Your folders": "Folder Anda",
-  "Your handle across Harbor, and your verified status.":
-    "Nama pengguna Anda di seluruh Harbor dan status verifikasi Anda.",
+  "Your handle across Loaf, and your verified status.":
+    "Nama pengguna Anda di seluruh Loaf dan status verifikasi Anda.",
   "Your holiday plans": "Rencana liburan Anda",
   "Your library": "Perpustakaan Anda",
   "Your library and watch progress sync here.":
     "Perpustakaan dan progres tontonan Anda disinkronkan di sini.",
   "Your library is aboard.": "Perpustakaan Anda sudah siap.",
-  "Your library lives on Harbor. Connect to your computer and it shows up here.":
-    "Perpustakaan Anda berada di Harbor. Hubungkan ke komputer Anda dan perpustakaan akan muncul di sini.",
+  "Your library lives on Loaf. Connect to your computer and it shows up here.":
+    "Perpustakaan Anda berada di Loaf. Hubungkan ke komputer Anda dan perpustakaan akan muncul di sini.",
   "Your links": "Tautan Anda",
   "Your name": "Nama Anda",
   "Your name and the details shown at the top of your profile.":
@@ -188,7 +188,7 @@ const catalog: Record<string, string> = {
   blocked: "diblokir",
   "bot token": "token bot",
   "box above.": "kotak di atas.",
-  "by Harbor contributors": "oleh kontributor Harbor",
+  "by Loaf contributors": "oleh kontributor Loaf",
   "by {name}": "oleh {name}",
   "cam rips": "rekaman kamera",
   categories: "kategori",
@@ -235,8 +235,8 @@ const catalog: Record<string, string> = {
   downloads: "unduhan",
   "e.g. 1.35": "mis. 1.35",
   "e.g. 20": "mis. 20",
-  "eBook extensions use Harbor’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
-    "Ekstensi eBook menggunakan worker terisolasi, bridge HTTP, dan parser HTML Harbor, sandbox yang sama dengan yang digunakan ekstensi Manga. Hanya tambahkan repositori yang Anda percayai.",
+  "eBook extensions use Loaf’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
+    "Ekstensi eBook menggunakan worker terisolasi, bridge HTTP, dan parser HTML Loaf, sandbox yang sama dengan yang digunakan ekstensi Manga. Hanya tambahkan repositori yang Anda percayai.",
   edited: "diedit",
   end: "akhir",
   episodes: "episode",
@@ -253,7 +253,7 @@ const catalog: Record<string, string> = {
     "untuk batas laju yang lebih tinggi; biarkan kosong untuk tingkat anonim gratis.",
   "for {count} more episodes": "untuk {count} episode lagi",
   "found by": "ditemukan oleh",
-  "from the Harbor repo into a new directory as": "dari repo Harbor ke direktori baru sebagai",
+  "from the Loaf repo into a new directory as": "dari repo Loaf ke direktori baru sebagai",
   "from {source}": "dari {source}",
   "grid view": "tampilan kisi",
   guest: "tamu",
@@ -273,14 +273,14 @@ const catalog: Record<string, string> = {
     "jika halaman seri hanya menampilkan beberapa bab terbaru dan daftar lengkapnya berada di URL lain, ini akan menulis ulang URL seri ke URL tersebut.",
   "igv (gist)": "igv (gist)",
   "in 24h": "dalam 24 jam",
-  "in Harbor settings.": "di pengaturan Harbor.",
+  "in Loaf settings.": "di pengaturan Loaf.",
   "in {d} days": "dalam {d} hari",
   "in {n}wks": "dalam {n} mgg",
   "in {time}": "dalam {time}",
   into: "menjadi",
   "is a page number. Add": "adalah nomor halaman. Tambahkan",
-  "is how many items to skip, starting at 0. Harbor auto-detects the site's page size and walks it for you, so you never set a page size. Use this when the URL counts items.":
-    "adalah jumlah item yang dilewati, dimulai dari 0. Harbor otomatis mendeteksi ukuran halaman situs dan menelusurinya untuk Anda, jadi Anda tidak perlu mengatur ukuran halaman. Gunakan ini jika URL menghitung item.",
+  "is how many items to skip, starting at 0. Loaf auto-detects the site's page size and walks it for you, so you never set a page size. Use this when the URL counts items.":
+    "adalah jumlah item yang dilewati, dimulai dari 0. Loaf otomatis mendeteksi ukuran halaman situs dan menelusurinya untuk Anda, jadi Anda tidak perlu mengatur ukuran halaman. Gunakan ini jika URL menghitung item.",
   "is now using your new configuration.": "kini menggunakan konfigurasi baru Anda.",
   "is ready. Open Discover or hit Play on a title to use it.":
     "siap. Buka Jelajahi atau tekan Putar pada judul untuk menggunakannya.",
@@ -298,8 +298,8 @@ const catalog: Record<string, string> = {
   "lead roles": "peran utama",
   left: "kiri",
   "letterboxd.com/username/list/slug": "letterboxd.com/username/list/slug",
-  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Harbor.":
-    "libmpv gagal dimuat, jadi pemutaran beralih ke HTML5 dan format seperti MKV mungkin tidak dapat diputar. Di Linux, instal paket libmpv distribusi Anda, lalu mulai ulang Harbor.",
+  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Loaf.":
+    "libmpv gagal dimuat, jadi pemutaran beralih ke HTML5 dan format seperti MKV mungkin tidak dapat diputar. Di Linux, instal paket libmpv distribusi Anda, lalu mulai ulang Loaf.",
   like: "seperti",
   "limit reached": "batas tercapai",
   lineups: "susunan",
@@ -317,13 +317,13 @@ const catalog: Record<string, string> = {
   "more events": "acara lainnya",
   movies: "film",
   mpv: "mpv",
-  "mpv is required for recording. Install mpv and restart Harbor.":
-    "mpv diperlukan untuk merekam. Instal mpv dan mulai ulang Harbor.",
+  "mpv is required for recording. Install mpv and restart Loaf.":
+    "mpv diperlukan untuk merekam. Instal mpv dan mulai ulang Loaf.",
   "mpv on the desktop app, HTML5 in the browser. The right engine without thinking about it.":
     "mpv di aplikasi desktop, HTML5 di browser. Mesin yang tepat tanpa perlu memikirkannya.",
   "mpv.conf": "mpv.conf",
   "n/a": "t/a",
-  "name it Harbor, hit": "beri nama Harbor, tekan",
+  "name it Loaf, hit": "beri nama Loaf, tekan",
   "natural-harmonia-gropius/hdr-toys": "natural-harmonia-gropius/hdr-toys",
   "nav.addons": "Addon",
   "nav.anime": "Anime",
@@ -385,9 +385,9 @@ const catalog: Record<string, string> = {
   "profile.primary": "Utama",
   "profile.signOut": "Keluar dari Stremio",
   "profile.signedIn": "Sudah masuk ke Stremio",
-  "Signed in to Harbor": "Sudah masuk ke Harbor",
-  "Signed out of Harbor": "Sudah keluar dari Harbor",
-  "Sign out of Harbor": "Keluar dari Harbor",
+  "Signed in to Loaf": "Sudah masuk ke Loaf",
+  "Signed out of Loaf": "Sudah keluar dari Loaf",
+  "Sign out of Loaf": "Keluar dari Loaf",
   "profile.switch": "Ganti profil",
   "profile.whoWatching": "Siapa yang menonton",
   rated: "dinilai",
@@ -432,8 +432,8 @@ const catalog: Record<string, string> = {
   stars: "bintang",
   stats: "statistik",
   "stremio:// link": "tautan stremio://",
-  "stremio:// links now open in the Stremio app. Harbor will only install when you trigger it from inside Harbor.":
-    "tautan stremio:// kini dibuka di aplikasi Stremio. Harbor hanya akan diinstal saat Anda memicunya dari dalam Harbor.",
+  "stremio:// links now open in the Stremio app. Loaf will only install when you trigger it from inside Loaf.":
+    "tautan stremio:// kini dibuka di aplikasi Stremio. Loaf hanya akan diinstal saat Anda memicunya dari dalam Loaf.",
   "stremio://… or https://…/manifest.json": "stremio://… atau https://…/manifest.json",
   "stub files": "file stub",
   "subdomain acts as the access token. There is no login.":
@@ -478,14 +478,14 @@ const catalog: Record<string, string> = {
   "update.errorServer": "Terjadi kesalahan saat menghubungkan ke server pembaruan.",
   "update.failed": "Pembaruan gagal",
   "update.fetching": "Mengambil versi terbaru",
-  "update.harborVersion": "Harbor {version}",
+  "update.harborVersion": "Loaf {version}",
   "update.installRestart": "Instal dan mulai ulang",
   "update.installing": "Menginstal pembaruan",
-  "update.keepUsing": "Tetap gunakan Harbor selama pengunduhan",
+  "update.keepUsing": "Tetap gunakan Loaf selama pengunduhan",
   "update.later": "Nanti",
   "update.of": "{downloaded} dari {total}",
   "update.ready": "Pembaruan siap diinstal",
-  "update.restartAuto": "Harbor akan dimulai ulang secara otomatis.",
+  "update.restartAuto": "Loaf akan dimulai ulang secara otomatis.",
   "v3 API key": "kunci API v3",
   via: "melalui",
   visible: "terlihat",
@@ -495,9 +495,9 @@ const catalog: Record<string, string> = {
   "welcome.dismiss": "Mulai",
   "welcome.subtitle":
     "Antarmuka kini menggunakan bahasa Arab. Anda dapat beralih kembali kapan saja dari Pengaturan.",
-  "welcome.title": "Selamat datang di Harbor",
-  "will be removed from Harbor. Anything you've set to use it will fall back to Inter.":
-    "akan dihapus dari Harbor. Semua yang Anda atur untuk menggunakannya akan kembali menggunakan Inter.",
+  "welcome.title": "Selamat datang di Loaf",
+  "will be removed from Loaf. Anything you've set to use it will fall back to Inter.":
+    "akan dihapus dari Loaf. Semua yang Anda atur untuk menggunakannya akan kembali menggunakan Inter.",
   "with a WebSocket upgrade: opens a Watch Together room. State is held in a Durable Object, no persistence beyond the active session.":
     "dengan peningkatan WebSocket: membuka ruang Nonton Bersama. Status disimpan dalam Durable Object, tanpa persistensi setelah sesi aktif berakhir.",
   "wrong episode": "episode yang salah",
@@ -574,8 +574,8 @@ const catalog: Record<string, string> = {
     "{count} judul tidak akan pernah menampilkan peringatan konten lagi.",
   "{count} titles will never show the content advisory again.#one":
     "{count} judul tidak akan pernah menampilkan peringatan konten lagi.",
-  "{count} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "{count} permintaan pelacak diblokir dalam sesi ini. Harbor sendiri sama sekali tidak mengirim telemetri.",
+  "{count} tracker request blocked this session. Loaf itself sends zero telemetry.":
+    "{count} permintaan pelacak diblokir dalam sesi ini. Loaf sendiri sama sekali tidak mengirim telemetri.",
   "{count} win": "{count} kemenangan",
   "{count} wins": "{count} kemenangan",
   "{count}d ago": "{count}h lalu",
@@ -587,8 +587,8 @@ const catalog: Record<string, string> = {
   "{count}s left": "tersisa {count}d",
   "{count}w ago": "{count}mg lalu",
   "{count}y ago": "{count}thn lalu",
-  "{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "{deviceLabel} tidak dapat mendekode stream ini secara native ({reasons}). Harbor menggunakan ffmpeg untuk mengonversinya ke format yang dipahami TV Anda.",
+  "{deviceLabel} can't decode this stream natively ({reasons}). Loaf uses ffmpeg to convert it into a format your TV understands.":
+    "{deviceLabel} tidak dapat mendekode stream ini secara native ({reasons}). Loaf menggunakan ffmpeg untuk mengonversinya ke format yang dipahami TV Anda.",
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
     "{deviceLabel} tidak dapat memutar stream ini ({reasons}) dan tidak satu pun dari {count} alternatif yang tersedia sesuai dengan kemampuannya.",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
@@ -649,7 +649,7 @@ const catalog: Record<string, string> = {
   "{n} / {max}": "{n} / {max}",
   "{n} / {max} titles": "{n} / {max} judul",
   "{n} GB": "{n} GB",
-  "{n} Harbor icons": "{n} ikon Harbor",
+  "{n} Loaf icons": "{n} ikon Loaf",
   "{n} LIVE": "{n} LANGSUNG",
   "{n} active": "{n} aktif",
   "{n} addon": "{n} addon",

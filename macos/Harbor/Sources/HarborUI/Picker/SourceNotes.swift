@@ -84,7 +84,7 @@ extension DebridDesk.Trouble {
         let name = ["name": slug.name]
         return switch code {
         case "traffic-limit": tr("{name} is over its traffic or fair-use limit right now.", name)
-        case "rate-limited": tr("{name} is rate-limiting Harbor right now.", name)
+        case "rate-limited": tr("{name} is rate-limiting Loaf right now.", name)
         case "unauthorized": tr("{name} rejected your API key.", name)
         case "not-premium": tr("Your {name} subscription looks expired.", name)
         case "upstream-unavailable": tr("{name} is temporarily unavailable (server error).", name)

@@ -1,9 +1,9 @@
 import Foundation
 
-/// What Harbor kept while a profile had no Stremio login goes into the account it has now
+/// What Loaf kept while a profile had no Stremio login goes into the account it has now
 /// (signin-carry.ts, AppModel.kt `carryIntoStremio`): the watchlists of everyone on that login, and
 /// the addons after its own. Nothing there is written over, and only what is there afterwards leaves
-/// Harbor's lists, so a lost connection is made up for the next time.
+/// Loaf's lists, so a lost connection is made up for the next time.
 ///
 /// Places have no such list: they go over once, after the sign-in, never over a newer one.
 public actor StremioCarry {

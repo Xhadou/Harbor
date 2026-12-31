@@ -69,7 +69,7 @@ export function ExternalLinkSplitButton({
           hasAlternate ? "rounded-s-[12px]" : "rounded-[12px]"
         }`}
       >
-        <span>{main === "harbor" ? t("Continue in Harbor") : t("Continue in browser")}</span>
+        <span>{main === "harbor" ? t("Continue in Loaf") : t("Continue in browser")}</span>
         <ActionIcon action={main} />
       </button>
       {hasAlternate && (
@@ -119,9 +119,7 @@ export function ExternalLinkSplitButton({
             className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-start text-[13px] font-medium text-ink transition-colors hover:bg-raised"
           >
             <ActionIcon action={alternate} />
-            <span>
-              {alternate === "harbor" ? t("Continue in Harbor") : t("Continue in browser")}
-            </span>
+            <span>{alternate === "harbor" ? t("Continue in Loaf") : t("Continue in browser")}</span>
           </button>
         </SoftDiv>
       )}

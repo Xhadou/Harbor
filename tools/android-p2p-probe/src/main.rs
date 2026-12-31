@@ -1,7 +1,7 @@
 //! Android P2P probe.
 //!
 //! Answers three questions and nothing else, in this order:
-//!   1. Does Harbor's exact librqbit pin cross-compile for aarch64-linux-android.
+//!   1. Does Loaf's exact librqbit pin cross-compile for aarch64-linux-android.
 //!   2. Does DHT reach peers from inside a TV stick's network stack.
 //!   3. Can it serve an HTTP byte range off a live torrent on that device.
 //!
@@ -43,7 +43,7 @@ usage: android-p2p-probe <magnet> [storage-root] [port]
                 would report \"no peers\" and send you hunting a network bug
                 that is not there.
   storage-root  default ./probe-data. On device use an app-writable path.
-  port          default 11470, the port Harbor's engine already uses.
+  port          default 11470, the port Loaf's engine already uses.
 ";
 
 #[tokio::main]

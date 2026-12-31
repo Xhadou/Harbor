@@ -1,9 +1,9 @@
 import AppKit
 
-/// The Dock icon's menu while Harbor is quit. A system process loads this from
+/// The Dock icon's menu while Loaf is quit. A system process loads this from
 /// Contents/PlugIns, so it shares nothing with the app but two files in its data
-/// folder: the menu Harbor saved, and the choice left for the next launch
-/// (src-tauri/src/mac_native/dock_file.rs). While Harbor runs, DockMenu.swift's
+/// folder: the menu Loaf saved, and the choice left for the next launch
+/// (src-tauri/src/mac_native/dock_file.rs). While Loaf runs, DockMenu.swift's
 /// menu is used instead.
 @objc(HarborDockTilePlugin)
 final class DockTilePlugin: NSObject, NSDockTilePlugIn {

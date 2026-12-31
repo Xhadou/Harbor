@@ -97,7 +97,7 @@ struct ProfileScreen: View {
         }) { sizes in
             switch data.state {
             case .loading: ProgressView().controlSize(.large).frame(maxWidth: .infinity).padding(.top, 260).transition(.opacity)
-            case .failed: PageNote(symbol: "wifi.exclamationmark", title: tr("Could not load this profile"), text: tr("Something went wrong reaching Harbor. Check your connection and try again."), action: (tr("Retry"), { Task { await data.load(handle, model) } })).padding(.top, 120).transition(.opacity)
+            case .failed: PageNote(symbol: "wifi.exclamationmark", title: tr("Could not load this profile"), text: tr("Something went wrong reaching Loaf. Check your connection and try again."), action: (tr("Retry"), { Task { await data.load(handle, model) } })).padding(.top, 120).transition(.opacity)
             case .missing: PageNote(symbol: "person.slash", title: tr("No such captain"), text: tr("We could not find anyone at @{handle}. The handle may have changed or the profile was removed.", ["handle": handle])).padding(.top, 120).transition(.opacity)
             case .ready: if let p = data.page { page(p, sizes).transition(.opacity) }
             }

@@ -79,7 +79,7 @@ fun HarborTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** A button that fills light when focused, like the selected row in Harbor on the Mac. */
+/** A button that fills light when focused, like the selected row in Loaf on the Mac. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun FocusButton(label: String, modifier: Modifier = Modifier, primary: Boolean = false, onClick: () -> Unit) {

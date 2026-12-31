@@ -214,7 +214,7 @@ struct UpdateCard: View {
         case .downloading, .checkingDownload: tr("update.downloading")
         case .ready: tr("update.ready")
         case .installing: tr("update.installing")
-        case .failed(.install, _): tr("Finish updating Harbor")
+        case .failed(.install, _): tr("Finish updating Loaf")
         case .failed: tr("update.failed")
         default: tr("update.available")
         }
@@ -261,10 +261,10 @@ struct UpdateCard: View {
     static func words(_ why: UpdateFailure, fetching: Bool, version: String) -> String {
         switch why {
         case .offline: tr(fetching ? "The update didn't download. Check your connection, then retry." : "update.errorServer")
-        case .notGenuine: tr("The download is not a genuine Harbor release, so it was not installed.")
-        case .place: tr("Harbor can't replace itself in this folder. Move it to Applications, or download the new version from GitHub.")
-        case .system(let needs): tr("Harbor {version} needs macOS {system} or newer.", ["version": version, "system": needs])
-        case .install: tr("Harbor {version} downloaded but did not install on its own.", ["version": version])
+        case .notGenuine: tr("The download is not a genuine Loaf release, so it was not installed.")
+        case .place: tr("Loaf can't replace itself in this folder. Move it to Applications, or download the new version from GitHub.")
+        case .system(let needs): tr("Loaf {version} needs macOS {system} or newer.", ["version": version, "system": needs])
+        case .install: tr("Loaf {version} downloaded but did not install on its own.", ["version": version])
         }
     }
 
@@ -324,7 +324,7 @@ struct UpdateLine: View {
     var body: some View {
         if updater.follows {
             let ready = updater.offered
-            SettingLine(id: "update", title: ready ? tr("Harbor {version} available", ["version": updater.release?.version ?? ""]) : tr("Check for updates"),
+            SettingLine(id: "update", title: ready ? tr("Loaf {version} available", ["version": updater.release?.version ?? ""]) : tr("Check for updates"),
                         desc: status, press: press) {
                 switch updater.phase {
                 case .checking, .installing: ProgressView().controlSize(.small)
@@ -344,11 +344,11 @@ struct UpdateLine: View {
         case .downloading(let p): tr("Downloading {pct}%", ["pct": "\(Int((p.share * 100).rounded()))"])
         case .checkingDownload: tr("Downloading {pct}%", ["pct": "100"])
         case .ready: tr("Downloaded. Ready to install and restart.")
-        case .installing: tr("Installing. Harbor will restart.")
+        case .installing: tr("Installing. Loaf will restart.")
         case .available: tr("A new version is ready to download.")
         case .upToDate: tr("You're on the latest version.")
         case .failed(_, let fetching) where !fetching && updater.asked: tr("Couldn't reach the update server. Try again in a moment.")
-        default: tr("Harbor checks automatically every few hours.")
+        default: tr("Loaf checks automatically every few hours.")
         }
     }
 }

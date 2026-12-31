@@ -3,7 +3,7 @@ import { HARBOR_API_BASE, HARBOR_TITLES_BASE } from "@/lib/config/endpoints";
 import { safeFetch } from "@/lib/safe-fetch";
 
 /**
- * Harbor's own title service, and Cinemeta behind it for the one question the service can't
+ * Loaf's own title service, and Cinemeta behind it for the one question the service can't
  * answer. Both speak the same format. Whoever asks for a title, a list or a search goes through
  * here; an installed Cinemeta add-on's own rows don't.
  * The service has two doors: one near whoever asks, and its own address for when that one is shut.

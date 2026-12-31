@@ -85,7 +85,7 @@ export function SmartPictureSection() {
       <Section
         title={t("Smart picture")}
         subtitle={t(
-          "Harbor picks the shaders for each video by itself: one set for anime, one for films and series, matched to the video's resolution.",
+          "Loaf picks the shaders for each video by itself: one set for anime, one for films and series, matched to the video's resolution.",
         )}
       >
         <ToggleRow

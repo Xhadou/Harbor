@@ -10,7 +10,7 @@ import { setItemWithRecovery } from "./storage-recovery";
 
 /**
  * A profile with no Stremio login keeps its progress in its own stores, the ones that travel
- * over the Harbor account (layout-sync/private-sections.ts). With a login it reads the
+ * over the Loaf account (layout-sync/private-sections.ts). With a login it reads the
  * login's lists instead. This carries what this device holds across that line, both ways.
  */
 const SHARED_CW = "harbor.localcw.v1.";

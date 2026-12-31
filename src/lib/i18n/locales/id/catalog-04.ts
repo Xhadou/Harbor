@@ -52,15 +52,15 @@ const catalog: Record<string, string> = {
     "PNG, JPEG, WebP, atau SVG (otomatis diperkecil jika terlalu besar). GIF animasi hingga 2 MB dapat diputar langsung.",
   "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to 6 files, 100 MB each.":
     "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Hingga 6 file, masing-masing 100 MB.",
-  "PNG, WEBP, SVG or GIF. Harbor shrinks it to 128px so it stays small on disk.":
-    "PNG, WEBP, SVG, atau GIF. Harbor memperkecilnya menjadi 128px agar tetap kecil di penyimpanan.",
+  "PNG, WEBP, SVG or GIF. Loaf shrinks it to 128px so it stays small on disk.":
+    "PNG, WEBP, SVG, atau GIF. Loaf memperkecilnya menjadi 128px agar tetap kecil di penyimpanan.",
   PREVIEW: "PRATINJAU",
   "Pack removed, badges back to default": "Paket dihapus, lencana kembali ke default",
   Packaged: "Dikemas",
   Packs: "Paket",
   "Packs & import": "Paket & impor",
-  "Packs stay hosted by their maker. Harbor keeps the link, not the artwork.":
-    "Paket tetap dihosting oleh pembuatnya. Harbor hanya menyimpan tautan, bukan gambar.",
+  "Packs stay hosted by their maker. Loaf keeps the link, not the artwork.":
+    "Paket tetap dihosting oleh pembuatnya. Loaf hanya menyimpan tautan, bukan gambar.",
   Page: "Halaman",
   "Page background": "Latar belakang halaman",
   "Page failed to load": "Halaman gagal dimuat",
@@ -71,9 +71,9 @@ const catalog: Record<string, string> = {
     "Berbayar. Menyematkan skor langsung ke gambar poster.",
   "Painted Skies": "Painted Skies",
   Pair: "Hubungkan",
-  "Pair once from here and this Harbor will take commands.":
-    "Hubungkan sekali dari sini agar Harbor ini dapat menerima perintah.",
-  "Pair with this Harbor": "Hubungkan dengan Harbor ini",
+  "Pair once from here and this Loaf will take commands.":
+    "Hubungkan sekali dari sini agar Loaf ini dapat menerima perintah.",
+  "Pair with this Loaf": "Hubungkan dengan Loaf ini",
   Paired: "Terhubung",
   "Paired with {name}": "Terhubung dengan {name}",
   Palette: "Palet",
@@ -101,8 +101,8 @@ const catalog: Record<string, string> = {
   "Paste JSON": "Tempel JSON",
   "Paste a direct image link.": "Tempel tautan langsung ke gambar.",
   "Paste a direct video file link.": "Tempel tautan langsung ke file video.",
-  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
-    "Tempel daftar publik dari Trakt, MDBList, TMDB, Letterboxd, IMDb, atau MyAnimeList. Harbor akan mengambil judulnya dan menjaga gambar tetap tajam.",
+  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Loaf pulls the titles in and keeps the artwork sharp.":
+    "Tempel daftar publik dari Trakt, MDBList, TMDB, Letterboxd, IMDb, atau MyAnimeList. Loaf akan mengambil judulnya dan menjaga gambar tetap tajam.",
   "Paste a stremio:// link or an https://…/manifest.json URL.":
     "Tempel tautan stremio:// atau URL https://…/manifest.json.",
   "Paste a track, album or playlist link.": "Tempel tautan trek, album, atau playlist.",
@@ -111,7 +111,7 @@ const catalog: Record<string, string> = {
   "Paste any YouTube link. Watch, share, shorts or embed all work.":
     "Tempel tautan YouTube apa pun. Tautan tontonan, berbagi, Shorts, dan sematan semuanya didukung.",
   "Paste invite link": "Tempel tautan undangan",
-  "Paste it into Harbor.": "Tempel ke Harbor.",
+  "Paste it into Loaf.": "Tempel ke Loaf.",
   "Paste manifest URL or stremio:// link": "Tempel URL manifes atau tautan stremio://",
   "Paste the URL into the box above and send a test.":
     "Tempel URL ke kotak di atas lalu kirim pengujian.",
@@ -186,8 +186,8 @@ const catalog: Record<string, string> = {
   "Pick a World": "Pilih Dunia",
   "Pick a direction. You steer from there, one film at a time.":
     "Pilih arah. Setelah itu, Anda menentukan jalannya, satu film setiap kali.",
-  "Pick a display and body pairing, or upload your own font to use across Harbor.":
-    "Pilih pasangan tampilan dan teks, atau unggah font sendiri untuk digunakan di seluruh Harbor.",
+  "Pick a display and body pairing, or upload your own font to use across Loaf.":
+    "Pilih pasangan tampilan dan teks, atau unggah font sendiri untuk digunakan di seluruh Loaf.",
   "Pick a drive with room to spare. Files already cached stay where they are.":
     "Pilih drive dengan ruang kosong yang cukup. File yang sudah di-cache akan tetap berada di lokasi semula.",
   "Pick a few you love": "Pilih beberapa yang Anda sukai",
@@ -203,10 +203,10 @@ const catalog: Record<string, string> = {
   "Pick a profile to continue.": "Pilih profil untuk melanjutkan.",
   "Pick a random title": "Pilih judul secara acak",
   "Pick a source": "Pilih sumber",
-  "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. For anime it locks the whole series to that release.":
-    "Pilih sumber sekali, lalu Harbor akan terus memutar sisa musim dari rilisan yang sama tanpa perlu memilih ulang. Paling cocok dengan paket musim debrid. Untuk anime, seluruh seri akan dikunci ke rilisan tersebut.",
-  "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
-    "Pilih sumber sekali, lalu Harbor akan terus memutar sisa musim dari rilisan yang sama tanpa perlu memilih ulang. Paling cocok dengan paket musim debrid. Tidak berlaku untuk anime.",
+  "Pick a source once and Loaf keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. For anime it locks the whole series to that release.":
+    "Pilih sumber sekali, lalu Loaf akan terus memutar sisa musim dari rilisan yang sama tanpa perlu memilih ulang. Paling cocok dengan paket musim debrid. Untuk anime, seluruh seri akan dikunci ke rilisan tersebut.",
+  "Pick a source once and Loaf keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
+    "Pilih sumber sekali, lalu Loaf akan terus memutar sisa musim dari rilisan yang sama tanpa perlu memilih ulang. Paling cocok dengan paket musim debrid. Tidak berlaku untuk anime.",
   "Pick a source to swap in place. Playback keeps running.":
     "Pilih sumber pengganti. Pemutaran tetap berjalan.",
   "Pick a star rating first": "Pilih rating bintang terlebih dahulu",
@@ -243,8 +243,8 @@ const catalog: Record<string, string> = {
     "Pilih statistik yang ditampilkan pada baris di bagian atas profil publik Anda. Setidaknya satu harus tetap terlihat.",
   "Pick up an episode": "Lanjutkan satu episode",
   "Pick up exactly where you left off.": "Lanjutkan tepat dari bagian terakhir yang Anda tonton.",
-  "Pick up to five. It shapes what Harbor surfaces first.":
-    "Pilih hingga lima. Pilihan ini menentukan apa yang pertama kali ditampilkan Harbor.",
+  "Pick up to five. It shapes what Loaf surfaces first.":
+    "Pilih hingga lima. Pilihan ini menentukan apa yang pertama kali ditampilkan Loaf.",
   "Pick up to {max} artists to show on your profile.":
     "Pilih hingga {max} artis untuk ditampilkan di profil Anda.",
   "Pick up to {max} books to show on your profile.":
@@ -261,8 +261,8 @@ const catalog: Record<string, string> = {
   "Pick what you actually use": "Pilih yang benar-benar Anda gunakan",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
     "Pilih yang ingin dimasukkan ke kalender Anda. Padukan sesuka hati: orang yang diikuti, genre, layanan streaming, negara, daftar Trakt.",
-  "Pick which audio and subtitle languages Harbor reaches for first.":
-    "Pilih bahasa audio dan subtitle yang diprioritaskan Harbor.",
+  "Pick which audio and subtitle languages Loaf reaches for first.":
+    "Pilih bahasa audio dan subtitle yang diprioritaskan Loaf.",
   "Pick which cards show on your profile, and the order they appear in":
     "Pilih kartu yang ditampilkan di profil Anda beserta urutannya",
   "Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet.":
@@ -288,8 +288,8 @@ const catalog: Record<string, string> = {
   "Picture quality": "Kualitas gambar",
   "Picture quality (weak PC / balanced / max)": "Kualitas gambar (PC lemah / seimbang / maks.)",
   "Picture quality on the TV": "Kualitas gambar di TV",
-  "Picture shaders run on the bundled mpv engine in the Harbor desktop app. They have no effect in the browser.":
-    "Shader gambar berjalan pada mesin mpv bawaan di aplikasi desktop Harbor. Fitur ini tidak berpengaruh di browser.",
+  "Picture shaders run on the bundled mpv engine in the Loaf desktop app. They have no effect in the browser.":
+    "Shader gambar berjalan pada mesin mpv bawaan di aplikasi desktop Loaf. Fitur ini tidak berpengaruh di browser.",
   "Picture-in-picture": "Gambar-dalam-gambar",
   "Pilots that pull you in and finales that earn the season.":
     "Episode perdana yang langsung memikat dan episode akhir yang menuntaskan musim dengan memuaskan.",
@@ -389,16 +389,16 @@ const catalog: Record<string, string> = {
   "Please add your TMDB API key in the Library & Metadata settings to view this folder.":
     "Tambahkan kunci API TMDB Anda di Pengaturan Perpustakaan & Metadata untuk melihat folder ini.",
   "Please choose a PNG, SVG, JPG, or WebP image.": "Pilih gambar PNG, SVG, JPG, atau WebP.",
-  "Plugins run sandboxed in an isolated worker with no access to your files, accounts, or the rest of Harbor. What a plugin scrapes is between you and the site it targets. Only install plugins from repositories you trust.":
-    "Plugin berjalan dalam sandbox di worker terisolasi tanpa akses ke file, akun, atau bagian lain Harbor. Data yang diambil plugin hanya menyangkut Anda dan situs tujuannya. Instal plugin hanya dari repositori yang Anda percayai.",
+  "Plugins run sandboxed in an isolated worker with no access to your files, accounts, or the rest of Loaf. What a plugin scrapes is between you and the site it targets. Only install plugins from repositories you trust.":
+    "Plugin berjalan dalam sandbox di worker terisolasi tanpa akses ke file, akun, atau bagian lain Loaf. Data yang diambil plugin hanya menyangkut Anda dan situs tujuannya. Instal plugin hanya dari repositori yang Anda percayai.",
   "Plus Jakarta Sans": "Plus Jakarta Sans",
   "Pluto TV": "Pluto TV",
-  "Point Harbor at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
-    "Arahkan Harbor ke sebuah folder. Kami akan memindainya untuk mencari film dan acara, mengurai judul dari nama file, lalu melengkapinya dengan TMDB agar tampil seragam dengan konten lain di sini. Kami hanya mengingat lokasinya; tidak ada yang disalin atau dipindahkan.",
-  "Point Harbor at a streaming server on another machine, like the Stremio service on a home server. P2P streams download and play from that machine instead of this one.":
-    "Arahkan Harbor ke server streaming di perangkat lain, seperti layanan Stremio di server rumah. Stream P2P akan diunduh dan diputar dari perangkat tersebut, bukan perangkat ini.",
-  "Point Harbor at your self-hosted library to browse and install sources":
-    "Arahkan Harbor ke perpustakaan yang Anda hosting sendiri untuk menjelajahi dan menginstal sumber",
+  "Point Loaf at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
+    "Arahkan Loaf ke sebuah folder. Kami akan memindainya untuk mencari film dan acara, mengurai judul dari nama file, lalu melengkapinya dengan TMDB agar tampil seragam dengan konten lain di sini. Kami hanya mengingat lokasinya; tidak ada yang disalin atau dipindahkan.",
+  "Point Loaf at a streaming server on another machine, like the Stremio service on a home server. P2P streams download and play from that machine instead of this one.":
+    "Arahkan Loaf ke server streaming di perangkat lain, seperti layanan Stremio di server rumah. Stream P2P akan diunduh dan diputar dari perangkat tersebut, bukan perangkat ini.",
+  "Point Loaf at your self-hosted library to browse and install sources":
+    "Arahkan Loaf ke perpustakaan yang Anda hosting sendiri untuk menjelajahi dan menginstal sumber",
   Pointer: "Penunjuk",
   "Points Conceded Off Turnovers": "Poin Lawan dari Turnover",
   "Points in Paint": "Poin di Area Paint",
@@ -444,16 +444,16 @@ const catalog: Record<string, string> = {
   "Posters, ratings, lists": "Poster, rating, daftar",
   "PostersPlus needs the template form, e.g.": "PostersPlus memerlukan format templat, misalnya",
   "Power tools & diagnostics": "Perkakas canggih & diagnostik",
-  "Power-user knob. Inject your own CSS, JS, and HTML into Harbor. Lives in your local settings; nothing leaves your machine.":
-    "Pengaturan untuk pengguna mahir. Sisipkan CSS, JS, dan HTML Anda sendiri ke Harbor. Tersimpan di Pengaturan lokal Anda; tidak ada yang dikirim dari perangkat Anda.",
+  "Power-user knob. Inject your own CSS, JS, and HTML into Loaf. Lives in your local settings; nothing leaves your machine.":
+    "Pengaturan untuk pengguna mahir. Sisipkan CSS, JS, dan HTML Anda sendiri ke Loaf. Tersimpan di Pengaturan lokal Anda; tidak ada yang dikirim dari perangkat Anda.",
   "Powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "Mendukung semua yang ada di halaman ini: aplikasi web, remote ponsel, dan remote pembaca manga.",
   "Powers the Identify-song button in the player. Get a token at":
     "Mendukung tombol Identifikasi lagu di pemutar. Dapatkan token di",
   "Practise law in court for them": "Mewakili mereka sebagai pengacara di pengadilan",
   "Pre-paying the last month's rent": "Membayar di muka sewa bulan terakhir",
-  "Prefer a server? Run every source through your own Suwayomi and point Harbor at it":
-    "Lebih suka menggunakan server? Jalankan setiap sumber melalui Suwayomi Anda sendiri dan arahkan Harbor ke sana",
+  "Prefer a server? Run every source through your own Suwayomi and point Loaf at it":
+    "Lebih suka menggunakan server? Jalankan setiap sumber melalui Suwayomi Anda sendiri dan arahkan Loaf ke sana",
   "Prefer embedded subtitles": "Utamakan subtitle tertanam",
   "Preferred languages": "Bahasa pilihan",
   Preferring: "Mengutamakan",
@@ -469,11 +469,11 @@ const catalog: Record<string, string> = {
   "Preparing…": "Menyiapkan…",
   Preset: "Preset",
   Presets: "Preset",
-  "Press OK on a field to type, or use the Harbor remote on your phone.":
-    "Tekan OK pada kolom untuk mengetik, atau gunakan remote Harbor di ponsel Anda.",
+  "Press OK on a field to type, or use the Loaf remote on your phone.":
+    "Tekan OK pada kolom untuk mengetik, atau gunakan remote Loaf di ponsel Anda.",
   "Press Play": "Tekan Play",
-  "Press Play and Harbor picks the source itself instead of opening the list.":
-    "Tekan Play agar Harbor memilih sumber secara otomatis, bukan membuka daftar.",
+  "Press Play and Loaf picks the source itself instead of opening the list.":
+    "Tekan Play agar Loaf memilih sumber secara otomatis, bukan membuka daftar.",
   "Press T": "Tekan T",
   "Press a key…": "Tekan tombol…",
   "Press buttons and move the sticks. This mirrors your controller in real time.":
@@ -611,8 +611,8 @@ const catalog: Record<string, string> = {
   Queued: "Dalam antrean",
   "Queued on {provider}": "Dalam antrean di {provider}",
   "Queued {queued} of {total} episodes.": "{queued} dari {total} episode masuk antrean.",
-  "Queued {queued} of {total} episodes. Harbor could not match every episode in this package.":
-    "{queued} dari {total} episode masuk antrean. Harbor tidak dapat mencocokkan semua episode dalam paket ini.",
+  "Queued {queued} of {total} episodes. Loaf could not match every episode in this package.":
+    "{queued} dari {total} episode masuk antrean. Loaf tidak dapat mencocokkan semua episode dalam paket ini.",
   "Quick Watches Under 90": "Tontonan Singkat di Bawah 90 Menit",
   "Quick age check": "Pemeriksaan usia singkat",
   "Quick panel": "Panel cepat",
@@ -624,7 +624,7 @@ const catalog: Record<string, string> = {
     "Drama tenang, thriller tajam, dan serial yang Anda simpan untuk diri sendiri.",
   "Quiet favorites": "Favorit yang tenang",
   "Quietly great, {decade}": "Pilihan hebat yang tenang, {decade}",
-  "Quit Harbor": "Keluar dari Harbor",
+  "Quit Loaf": "Keluar dari Loaf",
   "Quiz time!": "Waktunya kuis!",
   Quote: "Kutipan",
   "RAVU Lite": "RAVU Lite",
@@ -716,8 +716,8 @@ const catalog: Record<string, string> = {
     "Real-Debrid, TorBox, AllDebrid, dan Premiumize terkadang mengalami gangguan singkat sehingga tidak menampilkan tautan. Tunggu beberapa menit lalu coba lagi, atau periksa halaman status layanan tersebut.",
   "Real-Debrid, TorBox, AllDebrid, Premiumize, Debrid-Link. Cached streams play direct. Keys stay local.":
     "Real-Debrid, TorBox, AllDebrid, Premiumize, Debrid-Link. Stream yang di-cache diputar langsung. Kunci tetap tersimpan lokal.",
-  "Real-time GPU upscaling that sharpens lines and cleans up gradients on anime, built right into Harbor's player. The one-tap setup below grabs the shaders; nothing else to install.":
-    "Peningkatan resolusi GPU secara real-time yang mempertajam garis dan memperhalus gradasi anime, langsung di pemutar Harbor. Penyiapan sekali ketuk di bawah akan mengambil shader; tidak ada lagi yang perlu diinstal.",
+  "Real-time GPU upscaling that sharpens lines and cleans up gradients on anime, built right into Loaf's player. The one-tap setup below grabs the shaders; nothing else to install.":
+    "Peningkatan resolusi GPU secara real-time yang mempertajam garis dan memperhalus gradasi anime, langsung di pemutar Loaf. Penyiapan sekali ketuk di bawah akan mengambil shader; tidak ada lagi yang perlu diinstal.",
   "Real-time anime upscaling. GPU-intensive.":
     "Peningkatan resolusi anime secara real-time. Membebani GPU.",
   Reality: "Realitas",
@@ -762,8 +762,8 @@ const catalog: Record<string, string> = {
   "Rede aberta": "Jaringan terbuka",
   Redeploy: "Deploy ulang",
   "Redeploy instructions": "Petunjuk deploy ulang",
-  "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
-    "Deploy ulang untuk mendapatkan perbaikan Watch Together terbaru. Relay publik Harbor diperbarui secara otomatis.",
+  "Redeploy it to get the latest Watch Together fixes. Loaf's public relay updates on its own.":
+    "Deploy ulang untuk mendapatkan perbaikan Watch Together terbaru. Relay publik Loaf diperbarui secara otomatis.",
   "Redeploy relay": "Deploy ulang relay",
   "Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "Deploy ulang untuk mendapatkan perbaikan Watch Together terbaru. Banner dalam aplikasi akan hilang setelah versi baru aktif.",

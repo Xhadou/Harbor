@@ -1,13 +1,13 @@
 const catalog05: Record<string, string> = {
   "History Buff": "역사 애호가",
   Hit: "누르기:",
-  "Hit your daily quota? Use Harbor's public relay, or host your own.":
-    "일일 할당량을 모두 사용했나요? Harbor 공개 릴레이를 사용하거나 직접 호스팅하세요.",
+  "Hit your daily quota? Use Loaf's public relay, or host your own.":
+    "일일 할당량을 모두 사용했나요? Loaf 공개 릴레이를 사용하거나 직접 호스팅하세요.",
   Hits: "안타",
   "Hitting Play opens the source list so you can choose quality, debrid, and audio yourself.":
     "재생을 누르면 소스 목록이 열려 화질, 디브리드, 오디오를 직접 선택할 수 있습니다.",
-  "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly.":
-    "Ctrl 또는 Cmd를 누른 채 스크롤하면 Harbor 인터페이스 크기를 부드럽게 조절할 수 있습니다.",
+  "Hold Ctrl or Cmd and scroll to resize Loaf's interface smoothly.":
+    "Ctrl 또는 Cmd를 누른 채 스크롤하면 Loaf 인터페이스 크기를 부드럽게 조절할 수 있습니다.",
   "Hold for more options": "길게 눌러 옵션 더 보기",
   "Hold or right-click for models": "길게 누르거나 마우스 오른쪽 버튼을 클릭하여 모델 보기",
   "Hold to continue": "길게 눌러 계속하기",
@@ -30,7 +30,7 @@ const catalog05: Record<string, string> = {
   "Home layout on the TV": "TV 홈 레이아웃",
   "Home rail categories (Movies, TV, Anime)": "홈 레일 카테고리(영화, TV, 애니메이션)",
   "Home style": "홈 스타일",
-  "Home style (Harbor curated / Classic Stremio)": "홈 스타일(Harbor 큐레이션 / 클래식 Stremio)",
+  "Home style (Loaf curated / Classic Stremio)": "홈 스타일(Loaf 큐레이션 / 클래식 Stremio)",
   "Home · Continue Watching": "홈 · 이어 보기",
   "Honored writers": "수상 작가",
   Hoopla: "Hoopla",
@@ -51,8 +51,8 @@ const catalog05: Record<string, string> = {
   "Hover the speaker to reveal a horizontal slider.":
     "스피커에 마우스를 올리면 가로 슬라이더가 표시됩니다.",
   "Hover to peek": "마우스를 올려 미리보기",
-  "How Harbor finds and resolves playable streams. Debrid keys and addon installs live here.":
-    "Harbor가 재생 가능한 스트림을 찾고 확인하는 방식입니다. 디브리드 키와 애드온 설치를 여기에서 관리합니다.",
+  "How Loaf finds and resolves playable streams. Debrid keys and addon installs live here.":
+    "Loaf가 재생 가능한 스트림을 찾고 확인하는 방식입니다. 디브리드 키와 애드온 설치를 여기에서 관리합니다.",
   "How Play works": "재생 작동 방식",
   "How Watch Together and the window buttons are drawn.":
     "함께 보기와 창 버튼이 표시되는 방식을 설정합니다.",
@@ -66,8 +66,8 @@ const catalog05: Record<string, string> = {
     "프로그램과 애니메이션의 에피소드 그룹 방식을 설정합니다. 기본값은 TVDB이며, 키 없이도 애니메이션 팬이 선호하는 스토리 아크, DVD 및 절대 순서를 제공합니다. TMDB는 일반 방영 순서를 유지합니다. 어느 방식을 사용해도 모든 에피소드의 재생 및 시청 완료 처리는 동일합니다.",
   "How far you can boost past 100 percent on the volume bar. Higher settings can get very loud.":
     "음량 막대에서 100%를 넘어 얼마나 증폭할 수 있는지 설정합니다. 높게 설정하면 소리가 매우 커질 수 있습니다.",
-  "How far you push the stick before Harbor reacts. Raise it if the focus drifts on its own.":
-    "Harbor가 반응하기 시작하는 스틱 이동 거리입니다. 포커스가 저절로 움직이면 값을 높이세요.",
+  "How far you push the stick before Loaf reacts. Raise it if the focus drifts on its own.":
+    "Loaf가 반응하기 시작하는 스틱 이동 거리입니다. 포커스가 저절로 움직이면 값을 높이세요.",
   "How fast a held direction keeps moving the focus.":
     "방향을 길게 눌렀을 때 포커스가 계속 이동하는 속도입니다.",
   "How is this build treating you?": "이 빌드는 사용하기 어떤가요?",
@@ -159,8 +159,8 @@ const catalog05: Record<string, string> = {
     "무료 한도를 초과하면 월 $5의 Workers 유료 요금제로 일일 요청 한도를 1,000만 건까지 늘릴 수 있습니다.",
   "If you left a {service} username, you'll be tagged in the release notes when this lands.":
     "{service} 사용자 이름을 남겼다면 이 문제가 반영될 때 릴리스 노트에서 태그됩니다.",
-  "If you want to put money somewhere and you use Harbor, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Harbor depends on stay paid for.":
-    "Harbor를 사용하면서 비용을 보태고 싶다면 ElfHosted 구독이 가장 유용합니다. 관리형 인스턴스를 이용하는 동시에 Harbor가 의존하는 서버의 운영 비용도 지원할 수 있습니다.",
+  "If you want to put money somewhere and you use Loaf, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Loaf depends on stay paid for.":
+    "Loaf를 사용하면서 비용을 보태고 싶다면 ElfHosted 구독이 가장 유용합니다. 관리형 인스턴스를 이용하는 동시에 Loaf가 의존하는 서버의 운영 비용도 지원할 수 있습니다.",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
     "돈을 보내고 싶다면 위의 ElfHosted에 보내 서버 운영 비용을 지원하거나 아래 자선단체 중 한 곳에 기부해 주세요. 어느 쪽이든 더 좋은 곳에 쓰입니다.",
   "If you would rather give it away": "다른 곳에 기부하고 싶다면",
@@ -198,9 +198,9 @@ const catalog05: Record<string, string> = {
   "Imported {n} sources, {f} could not load": "소스 {n}개를 가져왔으며 {f}개는 불러오지 못했습니다",
   "Importing {done} / {total}": "가져오는 중 {done} / {total}",
   "In Cinema": "극장 상영 중",
-  "In Harbor: Settings, Harbor Relay, then": "Harbor에서 설정, Harbor 릴레이로 이동한 다음",
-  "In Harbor: Settings, Harbor Relay, then {kbd}. Paste the URL with {code1} as the scheme instead of {code2}.":
-    "Harbor에서 설정, Harbor Relay로 이동한 다음 {kbd}을(를) 선택합니다. URL의 스킴을 {code2} 대신 {code1}(으)로 바꿔 붙여 넣습니다.",
+  "In Loaf: Settings, Loaf Relay, then": "Loaf에서 설정, Loaf 릴레이로 이동한 다음",
+  "In Loaf: Settings, Loaf Relay, then {kbd}. Paste the URL with {code1} as the scheme instead of {code2}.":
+    "Loaf에서 설정, Loaf Relay로 이동한 다음 {kbd}을(를) 선택합니다. URL의 스킴을 {code2} 대신 {code1}(으)로 바꿔 붙여 넣습니다.",
   "In My List": "내 목록에 있음",
   "In Theaters": "극장 상영작",
   "In Theaters Now": "현재 극장 상영작",
@@ -265,10 +265,10 @@ const catalog05: Record<string, string> = {
   "Install wrangler and authenticate:": "wrangler를 설치하고 인증합니다.",
   Installed: "설치됨",
   "Installed addons": "설치된 애드온",
-  "Installed and detected. Harbor found its interpolation engine and will drive it directly.":
-    "설치 및 감지가 완료되었습니다. Harbor가 보간 엔진을 찾아 직접 구동합니다.",
-  "Installed and detected. Harbor found the native svpflow plugins and VapourSynth script library.":
-    "설치 및 감지됨. Harbor가 네이티브 svpflow 플러그인과 VapourSynth 스크립트 라이브러리를 찾았습니다.",
+  "Installed and detected. Loaf found its interpolation engine and will drive it directly.":
+    "설치 및 감지가 완료되었습니다. Loaf가 보간 엔진을 찾아 직접 구동합니다.",
+  "Installed and detected. Loaf found the native svpflow plugins and VapourSynth script library.":
+    "설치 및 감지됨. Loaf가 네이티브 svpflow 플러그인과 VapourSynth 스크립트 라이브러리를 찾았습니다.",
   "Installed locally": "로컬에 설치됨",
   "Installed packs": "설치된 팩",
   "Installed shaders": "설치된 셰이더",
@@ -279,7 +279,7 @@ const catalog05: Record<string, string> = {
     "TV에서 애드온을 설치하고 순서를 정합니다. 애드온 목록은 이미 계정과 동기화되므로 여기에서 설치하면 TV에도 반영됩니다.",
   "Installing {name}": "{name} 설치 중",
   "Installing {title}": "{title} 설치 중",
-  "Installing. Harbor will restart.": "설치 중입니다. Harbor가 다시 시작됩니다.",
+  "Installing. Loaf will restart.": "설치 중입니다. Loaf가 다시 시작됩니다.",
   "Installing...": "설치 중...",
   "Installing…": "설치 중…",
   Instant: "즉시",
@@ -401,12 +401,12 @@ const catalog05: Record<string, string> = {
   "If inactive for": "비활성 기간",
   "1 month": "1개월",
   "Your recovery key": "복구 키",
-  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
-    "비밀번호 관리자에 저장하거나 적어 두세요. Harbor는 다시 보여 줄 수 없으며, 기기가 하나도 없을 때 돌아올 수 있는 방법입니다.",
+  "Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around.":
+    "비밀번호 관리자에 저장하거나 적어 두세요. Loaf는 다시 보여 줄 수 없으며, 기기가 하나도 없을 때 돌아올 수 있는 방법입니다.",
   "I've saved it": "저장했어요",
   "Approve from another device": "다른 기기에서 승인",
-  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
-    "로그인 정보가 있는 기기에서 설정 › Harbor 계정 › 기기 추가를 열고 이 코드를 입력하세요:",
+  "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:":
+    "로그인 정보가 있는 기기에서 설정 › Loaf 계정 › 기기 추가를 열고 이 코드를 입력하세요:",
   "Waiting for your other device…": "다른 기기를 기다리는 중…",
   "That recovery key didn't work.": "그 복구 키는 맞지 않습니다.",
   "No device is asking with that code yet. Check it and try again.":
@@ -416,22 +416,22 @@ const catalog05: Record<string, string> = {
   "Type the code the new device shows.": "새 기기에 표시된 코드를 입력하세요.",
   Code: "코드",
   "Sent. The other device finishes on its own.": "보냈습니다. 다른 기기가 알아서 마무리합니다.",
-  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
-    "Harbor는 Stremio 로그인 정보와 키를 내 기기만 가진 키로 잠그므로 Harbor 서버는 읽을 수 없습니다.",
+  "Loaf locks your Stremio sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.":
+    "Loaf는 Stremio 로그인 정보와 키를 내 기기만 가진 키로 잠그므로 Loaf 서버는 읽을 수 없습니다.",
   "This device needs your key": "이 기기에 키가 필요합니다",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "이미 로그인 정보가 있는 기기에서 승인하거나 복구 키를 사용하세요.",
   "New recovery key": "새 복구 키",
   Copy: "복사",
   Done: "완료",
-  "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
-    "Harbor를 클릭 한 번으로 여세요. 종료하는 대신 시스템 트레이로 닫고 트레이 메뉴에서 제어할 수 있습니다. 이 설정도 트레이 메뉴에 실시간으로 반영됩니다.",
+  "Keep Loaf a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
+    "Loaf를 클릭 한 번으로 여세요. 종료하는 대신 시스템 트레이로 닫고 트레이 메뉴에서 제어할 수 있습니다. 이 설정도 트레이 메뉴에 실시간으로 반영됩니다.",
   "Keep Watching": "이어서 시청",
   "Keep anime in the Anime room only": "애니메이션은 애니메이션 공간에만 표시",
   "Keep anyway": "그래도 유지",
   "Keep at most": "최대 보관량",
   "Keep cached files for": "캐시 파일 보관 기간",
-  "Keep controlling Harbor in the background": "백그라운드에서도 Harbor 계속 제어",
+  "Keep controlling Loaf in the background": "백그라운드에서도 Loaf 계속 제어",
   "Keep downloading after you leave": "나간 후에도 다운로드 계속",
   "Keep frames for": "프레임 보관 기간",
   "Keep it under 280 characters": "280자 이내로 작성하세요",
@@ -439,7 +439,7 @@ const catalog05: Record<string, string> = {
   "Keep picking": "계속 선택",
   "Keep same source on next episode": "다음 에피소드에서 같은 소스 유지",
   "Keep setting up": "설정 계속하기",
-  "Keep the Harbor window above other windows.": "Harbor 창을 다른 창 위에 유지합니다.",
+  "Keep the Loaf window above other windows.": "Loaf 창을 다른 창 위에 유지합니다.",
   "Keep the Library Watchlist tab limited to titles you added in Stremio. Turn this off to also include anything Stremio auto-added when you pressed play.":
     "라이브러리의 관심 목록 탭을 Stremio에서 직접 추가한 작품으로만 제한합니다. 이 옵션을 끄면 재생할 때 Stremio가 자동으로 추가한 항목도 포함됩니다.",
   "Keep the clock on screen when the player is not fullscreen.":
@@ -453,14 +453,14 @@ const catalog05: Record<string, string> = {
   "Keep watching": "이어서 시청",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "전체 화면 재생 중에도 현지 시간을 표시하고 모양을 선택합니다.",
-  "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
-    "Harbor의 백엔드를 온라인으로 유지하려면 실제 비용이 들며, 커뮤니티가 부담하지 않도록 ElfHosted에서 이를 지원합니다. 구독자가 되는 것이 이러한 지원을 이어가는 가장 좋은 방법이며, 이는 기부가 아닙니다. 자체 환경에 필요한 안정적인 인프라를 이용하면서 Harbor의 운영도 동시에 지원할 수 있습니다.",
+  "Keeping Loaf's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Loaf stays funded at the same time.":
+    "Loaf의 백엔드를 온라인으로 유지하려면 실제 비용이 들며, 커뮤니티가 부담하지 않도록 ElfHosted에서 이를 지원합니다. 구독자가 되는 것이 이러한 지원을 이어가는 가장 좋은 방법이며, 이는 기부가 아닙니다. 자체 환경에 필요한 안정적인 인프라를 이용하면서 Loaf의 운영도 동시에 지원할 수 있습니다.",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "일시 정지 중에도 백그라운드에서 전체 토렌트를 계속 받아 대용량 리먹스를 미리 버퍼링하고, 다운로드를 반복하지 않고 완료된 파일을 탐색할 수 있습니다. 대역폭과 디스크를 더 사용하며, 평소처럼 소스를 전환하거나 앱을 닫으면 정리됩니다.",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "악성 코드/연도/에피소드 불일치 검사는 유지하지만 시즌 팩과 지나치게 큰 파일은 허용합니다. 재생 선택기에서 검색 범위 확대를 누른 것과 같습니다.",
-  "Keeps the web's memory alive. Harbor would be poorer without it.":
-    "웹의 기억을 보존합니다. 이곳이 없었다면 Harbor도 지금보다 빈약했을 것입니다.",
+  "Keeps the web's memory alive. Loaf would be poorer without it.":
+    "웹의 기억을 보존합니다. 이곳이 없었다면 Loaf도 지금보다 빈약했을 것입니다.",
   "Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through.":
     "재생 중 계속 모니터링하며 자막 싱크가 도중에 어긋나면 타이밍을 조금씩 다시 조정합니다.",
   "Kept. Your TV gets your account when you continue.":
@@ -521,9 +521,9 @@ const catalog05: Record<string, string> = {
   Later: "나중에",
   Latest: "최신",
   "Laugh Out Loud": "포복절도 코미디",
-  "Launch straight into Big Picture when Harbor starts": "Harbor 시작 시 빅 픽처로 바로 실행합니다",
-  "Launch straight into Big Picture when Harbor starts. Press Esc at any time to leave.":
-    "Harbor 시작 시 빅 픽처로 바로 실행합니다. 언제든 Esc를 누르면 종료됩니다.",
+  "Launch straight into Big Picture when Loaf starts": "Loaf 시작 시 빅 픽처로 바로 실행합니다",
+  "Launch straight into Big Picture when Loaf starts. Press Esc at any time to leave.":
+    "Loaf 시작 시 빅 픽처로 바로 실행합니다. 언제든 Esc를 누르면 종료됩니다.",
   "Layout editor": "레이아웃 편집기",
   "Layout name": "레이아웃 이름",
   "Layout, time format and volume style apply when you save.":
@@ -558,8 +558,8 @@ const catalog05: Record<string, string> = {
   "Leave what you're watching?": "시청을 종료할까요?",
   Left: "왼쪽",
   "Left edge": "왼쪽 가장자리",
-  "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
-    "이전 업데이트에서 남은 설치 파일, 캐시된 예고편, 캐스팅 임시 파일입니다. Harbor는 실행할 때 이전 파일을 정리하고 가장 최근 설치 파일만 보관합니다.",
+  "Leftover installers from past updates, cached trailers, and casting scratch files. Loaf clears old ones on launch, keeping only the most recent installer.":
+    "이전 업데이트에서 남은 설치 파일, 캐시된 예고편, 캐스팅 임시 파일입니다. Loaf는 실행할 때 이전 파일을 정리하고 가장 최근 설치 파일만 보관합니다.",
   Legal: "법적 고지",
   Length: "길이",
   "Leone, Corbucci, dust and dynamite": "Leone, Corbucci, 먼지와 다이너마이트",
@@ -567,8 +567,8 @@ const catalog05: Record<string, string> = {
   "Less bass": "저음 줄이기",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar.":
     "Discord 친구가 프로그램 포스터와 실시간 진행률 표시줄을 통해 내가 시청 중인 콘텐츠를 볼 수 있게 합니다.",
-  "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Harbor server).":
-    "프로그램 포스터와 실시간 진행률 표시줄을 통해 Discord 친구에게 시청 중인 콘텐츠를 보여줍니다. 데스크톱 전용이며 본인의 Discord 클라이언트만 사용됩니다(Harbor 서버에는 아무 정보도 전송되지 않음).",
+  "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Loaf server).":
+    "프로그램 포스터와 실시간 진행률 표시줄을 통해 Discord 친구에게 시청 중인 콘텐츠를 보여줍니다. 데스크톱 전용이며 본인의 Discord 클라이언트만 사용됩니다(Loaf 서버에는 아무 정보도 전송되지 않음).",
   "Let your full page background show without the top cover.":
     "상단 커버 없이 전체 페이지 배경이 보이게 합니다.",
   "Let your graphics card do the heavy lifting of decoding video. It saves battery and keeps the CPU cool. Auto is right for almost everyone; only switch if playback looks wrong or won't start.":
@@ -636,7 +636,7 @@ const catalog05: Record<string, string> = {
   "List view": "목록 보기",
   Listen: "듣기",
   Listening: "듣는 중",
-  "Listening for Harbors": "Harbor 검색 중",
+  "Listening for Loafs": "Loaf 검색 중",
   Lists: "목록",
   Literary: "문학",
   Live: "라이브",
@@ -653,13 +653,13 @@ const catalog05: Record<string, string> = {
   "Live action": "실사",
   "Live channel": "라이브 채널",
   "Live controller preview": "컨트롤러 실시간 미리보기",
-  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
-    "실시간 얼굴 스캔은 기기 내 AI 모델을 불러오므로 재생 중 RAM, CPU 및 GPU 사용량이 크게 늘어날 수 있습니다. Harbor가 느려지거나 기기가 뜨거워지면 이 기능을 끄세요.",
+  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Loaf slows down or your device gets hot.":
+    "실시간 얼굴 스캔은 기기 내 AI 모델을 불러오므로 재생 중 RAM, CPU 및 GPU 사용량이 크게 늘어날 수 있습니다. Loaf가 느려지거나 기기가 뜨거워지면 이 기능을 끄세요.",
   "Live preview": "실시간 미리보기",
   "Live preview is on. Done and Save both keep what you've picked as your Custom theme. Reset reverts the editor to the saved palette.":
     "실시간 미리보기가 켜져 있습니다. 완료와 저장 모두 선택한 내용을 사용자 지정 테마로 유지합니다. 초기화를 누르면 편집기가 저장된 팔레트로 되돌아갑니다.",
-  "Live state of Harbor's own P2P engine on this machine.":
-    "이 기기에서 실행 중인 Harbor 자체 P2P 엔진의 실시간 상태입니다.",
+  "Live state of Loaf's own P2P engine on this machine.":
+    "이 기기에서 실행 중인 Loaf 자체 P2P 엔진의 실시간 상태입니다.",
   "Live sync": "실시간 동기화",
   "Live web": "실시간 웹",
   "Live-injected into the document. Use it to retheme buttons, change spacing, recolor anything.":
@@ -806,10 +806,10 @@ const catalog05: Record<string, string> = {
   "Main Char": "주요 캐릭터",
   "Main subtitle line": "기본 자막 줄",
   Maintenance: "유지 관리",
-  "Make Harbor yours: swap the sidebar logo and the window/taskbar icon.":
-    "Harbor를 원하는 모습으로 꾸미세요. 사이드바 로고와 창/작업 표시줄 아이콘을 바꿀 수 있습니다.",
-  "Make Harbor's interface larger.": "Harbor 인터페이스를 더 크게 표시합니다.",
-  "Make Harbor's interface smaller.": "Harbor 인터페이스를 더 작게 표시합니다.",
+  "Make Loaf yours: swap the sidebar logo and the window/taskbar icon.":
+    "Loaf를 원하는 모습으로 꾸미세요. 사이드바 로고와 창/작업 표시줄 아이콘을 바꿀 수 있습니다.",
+  "Make Loaf's interface larger.": "Loaf 인터페이스를 더 크게 표시합니다.",
+  "Make Loaf's interface smaller.": "Loaf 인터페이스를 더 작게 표시합니다.",
   "Make an award pack": "어워드 팩 만들기",
   "Make everything bigger and easier to read: sidebar, menus, popups, every page.":
     "사이드바, 메뉴, 팝업과 모든 페이지를 더 크고 읽기 쉽게 표시합니다.",
@@ -827,12 +827,12 @@ const catalog05: Record<string, string> = {
   "Make your own": "직접 만들기",
   Manage: "관리",
   "Manage addon": "애드온 관리",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "디스크나 웹 등 Harbor에서 읽을 수 있는 모든 위치를 관리하세요.",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "디스크나 웹 등 Loaf에서 읽을 수 있는 모든 위치를 관리하세요.",
   "Manage members and posts": "멤버 및 게시물 관리",
   "Re-enter password": "비밀번호 다시 입력",
   "Passwords don't match.": "비밀번호가 일치하지 않습니다.",
-  "Use your Harbor password": "Harbor 비밀번호 사용",
+  "Use your Loaf password": "Loaf 비밀번호 사용",
   "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
     "한 번만 입력하면 로그인 정보가 다른 기기에도 따라갑니다. 비밀번호 자체는 전송되지 않습니다.",
 };

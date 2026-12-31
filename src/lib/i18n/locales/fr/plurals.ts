@@ -1,12 +1,12 @@
 const plurals: Record<string, string> = {
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "Ajouter {n} titres de votre liste de suivi Harbor à Trakt ? Trakt ignore ceux qui y figurent déjà.",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "Ajouter {n} titre de votre liste de suivi Harbor à Trakt ? Trakt l’ignore s’il y figure déjà.",
-  "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "Ajouter {n} titres de votre liste de suivi Trakt à Harbor ?",
-  "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "Ajouter {n} titre de votre liste de suivi Trakt à Harbor ?",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#few":
+    "Ajouter {n} titres de votre liste de suivi Loaf à Trakt ? Trakt ignore ceux qui y figurent déjà.",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#one":
+    "Ajouter {n} titre de votre liste de suivi Loaf à Trakt ? Trakt l’ignore s’il y figure déjà.",
+  "Add {n} titles from your Trakt watchlist to Loaf?#few":
+    "Ajouter {n} titres de votre liste de suivi Trakt à Loaf ?",
+  "Add {n} titles from your Trakt watchlist to Loaf?#one":
+    "Ajouter {n} titre de votre liste de suivi Trakt à Loaf ?",
   "After {n} episodes#few": "Après {n} épisodes",
   "After {n} episodes#one": "Après {n} épisode",
   "All {n} channels loaded#few": "Les {n} chaînes ont toutes été chargées",

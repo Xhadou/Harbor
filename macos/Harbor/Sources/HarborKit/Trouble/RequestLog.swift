@@ -167,7 +167,7 @@ public final class RequestLog: Sendable {
     static func format(app: [Entry], page: [Entry], dropped: (app: Int, page: Int), capacity: (app: Int, page: Int), version: String, os: String, memory: String, now: Int) -> String {
         let all = (app + page).stableSorted { $0.at > $1.at }
         var out = [
-            "Harbor request log", "App: \(version)", "OS: \(os)", "Time: \(isoOf(now))", "Memory: \(memory)",
+            "Loaf request log", "App: \(version)", "OS: \(os)", "Time: \(isoOf(now))", "Memory: \(memory)",
             "App requests kept: \(app.count) (the last \(capacity.app); \(dropped.app) older ones dropped)",
             "Page loads kept: \(page.count) (the last \(capacity.page); \(dropped.page) older ones dropped)",
             "Addresses are shortened to the host and the first path part; query strings are removed and unknown parts show as :id.",

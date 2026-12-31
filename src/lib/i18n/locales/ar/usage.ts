@@ -41,7 +41,7 @@ const usage: Record<string, string> = {
     "استهلكت {used} من أصل {limit} من بيانات الجوال هذا الشهر.",
   "Your mobile data limit is reached": "بلغت حدّ بيانات الجوال",
   "Play anyway": "التشغيل على أي حال",
-  "Harbor picks smaller sources until next month.": "سيختار Harbor مصادر أصغر حتى الشهر المقبل.",
+  "Loaf picks smaller sources until next month.": "سيختار Loaf مصادر أصغر حتى الشهر المقبل.",
   "Poster thumbnails": "الصور المصغرة للملصقات",
   "{n} episodes": "{n} حلقة",
   "{n} episodes#one": "{n} حلقة",

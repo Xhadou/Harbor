@@ -98,7 +98,7 @@ struct DeviceCodeDialog: View {
 
     private var title: String {
         if case .connected = step { return tr("Connected") }
-        return trakt ? tr("Authorize Harbor on Trakt") : tr("Authorize Harbor on Simkl")
+        return trakt ? tr("Authorize Loaf on Trakt") : tr("Authorize Loaf on Simkl")
     }
 
     private func steps(_ c: DeviceCode) -> some View {
@@ -207,7 +207,7 @@ struct MalDialog: View {
             switch step {
             case .code:
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(tr("Approve Harbor in your browser, then return here. If Harbor does not open automatically, use Open Harbor on the confirmation page or paste the code below."))
+                    Text(tr("Approve Loaf in your browser, then return here. If Loaf does not open automatically, use Open Loaf on the confirmation page or paste the code below."))
                         .font(.system(size: 14)).foregroundStyle(Theme.inkMuted).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                     SettingField(placeholder: tr("Paste the code or page URL"), text: $draft, width: 440, focus: $focused, submit: { check(malCode(draft)) })
                 }
@@ -243,7 +243,7 @@ struct MalDialog: View {
         switch step {
         case .connected: tr("Connected")
         case .checking: tr("Verifying")
-        default: tr("Authorize Harbor on MyAnimeList")
+        default: tr("Authorize Loaf on MyAnimeList")
         }
     }
 

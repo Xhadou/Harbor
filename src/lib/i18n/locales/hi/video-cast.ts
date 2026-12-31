@@ -4,7 +4,7 @@ const videoCast: Record<string, string> = {
   "video.cast.localPicture": "वीडियो इसी कंप्यूटर पर रहेगा",
   "video.cast.speakerHelp": "वॉल्यूम स्पीकर पर बदलें। नेटवर्क ऑडियो चित्र से पीछे हो सकता है।",
   "video.cast.return": "ऑडियो इस कंप्यूटर पर वापस लाएँ",
-  "video.cast.airplay": "Harbor में AirPlay 2 ऑडियो समर्थित नहीं है।",
+  "video.cast.airplay": "Loaf में AirPlay 2 ऑडियो समर्थित नहीं है।",
   "video.cast.loading": "स्पीकर से जुड़ रहे हैं…",
   "video.cast.stop": "कास्ट बंद करें",
   "video.cast.stopping": "स्पीकर रोका जा रहा है…",

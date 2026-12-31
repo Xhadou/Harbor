@@ -1,13 +1,13 @@
 const catalog10: Record<string, string> = {
   "Power tools & diagnostics": "Narzędzia zaawansowane i diagnostyka",
-  "Power-user knob. Inject your own CSS, JS, and HTML into Harbor. Lives in your local settings; nothing leaves your machine.":
-    "Opcja dla zaawansowanych użytkowników. Wstrzykuj własny kod CSS, JS i HTML do Harbor. Jest przechowywany w ustawieniach lokalnych, nic nie opuszcza Twojego urządzenia.",
+  "Power-user knob. Inject your own CSS, JS, and HTML into Loaf. Lives in your local settings; nothing leaves your machine.":
+    "Opcja dla zaawansowanych użytkowników. Wstrzykuj własny kod CSS, JS i HTML do Loaf. Jest przechowywany w ustawieniach lokalnych, nic nie opuszcza Twojego urządzenia.",
   "Powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "Obsługuje wszystko na tej stronie: aplikację internetową, pilota na telefonie i pilota do czytnika mangi.",
   "Powers the Identify-song button in the player. Get a token at":
     "Obsługuje przycisk rozpoznawania utworu w odtwarzaczu. Token uzyskasz na",
-  "Prefer a server? Run every source through your own Suwayomi and point Harbor at it":
-    "Wolisz serwer? Uruchom każde źródło przez własny serwer Suwayomi i skieruj do niego Harbor",
+  "Prefer a server? Run every source through your own Suwayomi and point Loaf at it":
+    "Wolisz serwer? Uruchom każde źródło przez własny serwer Suwayomi i skieruj do niego Loaf",
   "Prefer embedded subtitles": "Preferuj wbudowane napisy",
   "Preferred languages": "Preferowane języki",
   Preferring: "Preferowane",
@@ -23,11 +23,11 @@ const catalog10: Record<string, string> = {
   "Preparing…": "Przygotowywanie…",
   Preset: "Ustawienie wstępne",
   Presets: "Ustawienia wstępne",
-  "Press OK on a field to type, or use the Harbor remote on your phone.":
-    "Naciśnij OK na polu, aby wpisać tekst, albo użyj pilota Harbor w telefonie.",
+  "Press OK on a field to type, or use the Loaf remote on your phone.":
+    "Naciśnij OK na polu, aby wpisać tekst, albo użyj pilota Loaf w telefonie.",
   "Press Play": "Włącz odtwarzanie",
-  "Press Play and Harbor picks the source itself instead of opening the list.":
-    "Naciśnij Odtwórz, a Harbor sam wybierze źródło zamiast otwierać listę.",
+  "Press Play and Loaf picks the source itself instead of opening the list.":
+    "Naciśnij Odtwórz, a Loaf sam wybierze źródło zamiast otwierać listę.",
   "Press T": "Naciśnij T",
   "Press a key…": "Naciśnij klawisz…",
   "Press buttons and move the sticks. This mirrors your controller in real time.":
@@ -160,8 +160,8 @@ const catalog10: Record<string, string> = {
   Queued: "W kolejce",
   "Queued on {provider}": "W kolejce w {provider}",
   "Queued {queued} of {total} episodes.": "Dodano do kolejki {queued} z {total} odcinków.",
-  "Queued {queued} of {total} episodes. Harbor could not match every episode in this package.":
-    "W kolejce: {queued} z {total} odcinków. Harbor nie zdołał dopasować wszystkich odcinków w tym pakiecie.",
+  "Queued {queued} of {total} episodes. Loaf could not match every episode in this package.":
+    "W kolejce: {queued} z {total} odcinków. Loaf nie zdołał dopasować wszystkich odcinków w tym pakiecie.",
   "Quick Watches Under 90": "Szybkie seanse do 90 minut",
   "Quick panel": "Panel podręczny",
   Quiet: "Cicho",
@@ -259,8 +259,8 @@ const catalog10: Record<string, string> = {
     "Real-Debrid, TorBox, AllDebrid i Premiumize miewają krótkie awarie, podczas których przestają zwracać łącza. Poczekaj kilka minut i spróbuj ponownie lub sprawdź stronę stanu usługi.",
   "Real-Debrid, TorBox, AllDebrid, Premiumize, Debrid-Link. Cached streams play direct. Keys stay local.":
     "Real-Debrid, TorBox, AllDebrid, Premiumize, Debrid-Link. Strumienie zapisane w pamięci podręcznej są odtwarzane bezpośrednio. Klucze pozostają lokalnie.",
-  "Real-time GPU upscaling that sharpens lines and cleans up gradients on anime, built right into Harbor's player. The one-tap setup below grabs the shaders; nothing else to install.":
-    "Skalowanie GPU w czasie rzeczywistym, które wyostrza linie i wygładza gradienty w anime, wbudowane bezpośrednio w odtwarzacz Harbor. Poniższa konfiguracja jednym kliknięciem pobiera shadery, nie trzeba instalować niczego więcej.",
+  "Real-time GPU upscaling that sharpens lines and cleans up gradients on anime, built right into Loaf's player. The one-tap setup below grabs the shaders; nothing else to install.":
+    "Skalowanie GPU w czasie rzeczywistym, które wyostrza linie i wygładza gradienty w anime, wbudowane bezpośrednio w odtwarzacz Loaf. Poniższa konfiguracja jednym kliknięciem pobiera shadery, nie trzeba instalować niczego więcej.",
   "Real-time anime upscaling. GPU-intensive.":
     "Skalowanie anime w czasie rzeczywistym. Duże obciążenie GPU.",
   Reality: "Reality show",
@@ -298,8 +298,8 @@ const catalog10: Record<string, string> = {
   "Rede aberta": "Telewizja niekodowana",
   Redeploy: "Wdróż ponownie",
   "Redeploy instructions": "Instrukcja ponownego wdrożenia",
-  "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
-    "Wdróż go ponownie, aby uzyskać najnowsze poprawki funkcji wspólnego oglądania. Publiczny przekaźnik Harbor aktualizuje się automatycznie.",
+  "Redeploy it to get the latest Watch Together fixes. Loaf's public relay updates on its own.":
+    "Wdróż go ponownie, aby uzyskać najnowsze poprawki funkcji wspólnego oglądania. Publiczny przekaźnik Loaf aktualizuje się automatycznie.",
   "Redeploy relay": "Wdróż przekaźnik ponownie",
   "Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "Wdróż ponownie, aby uzyskać najnowsze poprawki Watch Together. Baner w aplikacji zniknie, gdy nowa wersja zacznie działać.",
@@ -357,19 +357,19 @@ const catalog10: Record<string, string> = {
   "Reminder updated": "Przypomnienie zaktualizowane",
   Reminders: "Przypomnienia",
   Remote: "Pilot",
-  "Remote control is off on that Harbor, so it cannot be driven from here.":
-    "Zdalne sterowanie jest wyłączone w tamtym Harbor, więc nie można nim sterować stąd.",
-  "Remote control is off, so other Harbors can see this one but cannot drive it.":
-    "Zdalne sterowanie jest wyłączone, więc inne urządzenia Harbor widzą to urządzenie, ale nie mogą nim sterować.",
-  "Remote control is on, so other Harbors on this network can drive this one.":
-    "Zdalne sterowanie jest włączone, więc inne urządzenia Harbor w tej sieci mogą sterować tym urządzeniem.",
+  "Remote control is off on that Loaf, so it cannot be driven from here.":
+    "Zdalne sterowanie jest wyłączone w tamtym Loaf, więc nie można nim sterować stąd.",
+  "Remote control is off, so other Loafs can see this one but cannot drive it.":
+    "Zdalne sterowanie jest wyłączone, więc inne urządzenia Loaf widzą to urządzenie, ale nie mogą nim sterować.",
+  "Remote control is on, so other Loafs on this network can drive this one.":
+    "Zdalne sterowanie jest włączone, więc inne urządzenia Loaf w tej sieci mogą sterować tym urządzeniem.",
   "Remote off": "Pilot wyłączony",
   "Remote server": "Serwer zdalny",
   "Remote streaming server": "Zdalny serwer strumieniowania",
   "Remote style": "Styl pilota",
   Remotes: "Piloty",
-  "Remotes are served by the desktop app. Open these settings on your computer's Harbor to get the links.":
-    "Piloty są udostępniane przez aplikację komputerową. Otwórz te ustawienia w Harbor na komputerze, aby uzyskać łącza.",
+  "Remotes are served by the desktop app. Open these settings on your computer's Loaf to get the links.":
+    "Piloty są udostępniane przez aplikację komputerową. Otwórz te ustawienia w Loaf na komputerze, aby uzyskać łącza.",
   "Remove all": "Usuń wszystko",
   "Remove cached source (all episodes)": "Usuń źródło z pamięci podręcznej (wszystkie odcinki)",
   "Remove folder": "Usuń folder",
@@ -419,8 +419,8 @@ const catalog10: Record<string, string> = {
   "Rename row": "Zmień nazwę rzędu",
   "Rename {name}": "Zmień nazwę {name}",
   Renamed: "Zmieniono nazwę",
-  "Renders mpv inline so playback lives in Harbor itself. Disable to open it in a separate window instead.":
-    "Wyświetla mpv bezpośrednio w interfejsie, dzięki czemu odtwarzanie odbywa się w samym Harbor. Wyłącz tę opcję, aby zamiast tego otwierać je w osobnym oknie.",
+  "Renders mpv inline so playback lives in Loaf itself. Disable to open it in a separate window instead.":
+    "Wyświetla mpv bezpośrednio w interfejsie, dzięki czemu odtwarzanie odbywa się w samym Loaf. Wyłącz tę opcję, aby zamiast tego otwierać je w osobnym oknie.",
   "Reopening a title within this window resumes instead of re-downloading.":
     "Ponowne otwarcie tytułu w tym czasie wznowi odtwarzanie zamiast ponownego pobierania.",
   Reorder: "Zmień kolejność",
@@ -501,10 +501,9 @@ const catalog10: Record<string, string> = {
   "Rest the cursor on a poster to peek at the rating, story, and quick actions without opening it.":
     "Zatrzymaj kursor na plakacie, aby bez otwierania wyświetlić ocenę, opis fabuły i szybkie działania.",
   Restart: "Uruchom ponownie",
-  "Restart Harbor after the install completes.":
-    "Po zakończeniu instalacji uruchom ponownie Harbor.",
-  "Restart Harbor's own streaming server, then reload the stream once it is back. Desktop only.":
-    "Uruchom ponownie własny serwer strumieniowania Harbor, a następnie wczytaj strumień ponownie, gdy serwer wróci do działania. Tylko na komputerze.",
+  "Restart Loaf after the install completes.": "Po zakończeniu instalacji uruchom ponownie Loaf.",
+  "Restart Loaf's own streaming server, then reload the stream once it is back. Desktop only.":
+    "Uruchom ponownie własny serwer strumieniowania Loaf, a następnie wczytaj strumień ponownie, gdy serwer wróci do działania. Tylko na komputerze.",
   "Restart engine": "Uruchom silnik ponownie",
   "Restart game": "Uruchom grę ponownie",
   "Restart streaming server": "Uruchom ponownie serwer strumieniowania",
@@ -513,7 +512,7 @@ const catalog10: Record<string, string> = {
   Restore: "Przywróć",
   "Restore + upscale. The best all-rounder for most anime.":
     "Przywracanie + skalowanie w górę. Najlepszy wszechstronny wybór do większości anime.",
-  "Restore Harbor's interface scale to 100%.": "Przywróć skalę interfejsu Harbor do 100%.",
+  "Restore Loaf's interface scale to 100%.": "Przywróć skalę interfejsu Loaf do 100%.",
   "Restore and reload": "Przywróć i uruchom ponownie",
   "Restore dismissed hints": "Przywróć odrzucone wskazówki",
   "Restore from a backup": "Przywróć z kopii zapasowej",

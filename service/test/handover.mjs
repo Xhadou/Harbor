@@ -383,12 +383,17 @@ const malId = d.id;
   ok("AniList comes back to the phone page", cs === 200 && html.includes("anilistBack"), cs);
 }
 
-// ------------------------------------------------------------------ signing the TV in to Harbor
+// ------------------------------------------------------------------ signing the TV in to Loaf
 {
   const noName = await tv({ kind: "setup", title: "Set up your TV", hint: "x" });
   [s, d] = await call("/tv/handover", noName.body);
   ok("a TV that asks to be set up says which it is", s === 422, d);
-  const set = await tv({ kind: "setup", title: "Set up your TV", hint: "x", device: "Living room" });
+  const set = await tv({
+    kind: "setup",
+    title: "Set up your TV",
+    hint: "x",
+    device: "Living room",
+  });
   [s, d] = await call("/tv/handover", set.body);
   ok("a TV asks to be set up", s === 201, d);
   const session = { kind: "session", token: "t", refresh: "r", id: "i", username: "u", vault: "" };
@@ -397,8 +402,7 @@ const malId = d.id;
   const [, got] = await call(`/tv/handover/${d.id}`);
   ok(
     "and opens the session it is given",
-    s === 200 &&
-      JSON.stringify(await tvOpens(set, d.id, got.answer)) === JSON.stringify(session),
+    s === 200 && JSON.stringify(await tvOpens(set, d.id, got.answer)) === JSON.stringify(session),
     got,
   );
   const [, html] = await page("/tv");

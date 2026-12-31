@@ -7,7 +7,7 @@ public struct LibraryKept: Sendable {
 
     public init(_ store: Store) { self.store = store }
 
-    /// What `hideWatched`, `episodes` and `byDate` were when Harbor was last used.
+    /// What `hideWatched`, `episodes` and `byDate` were when Loaf was last used.
     public func fill(_ v: inout LibraryView, history: Bool) {
         v.hideWatched = !history && store.string(Self.hide) == "1"
         v.episodes = history && store.string(Self.view) == "episodes"
@@ -21,7 +21,7 @@ public struct LibraryKept: Sendable {
 }
 
 /// The titles of the banner over the library (library/featured-picks.ts): four at random from what
-/// the open tab shows, those with a picture first, the same ones for as long as Harbor runs.
+/// the open tab shows, those with a picture first, the same ones for as long as Loaf runs.
 public struct LibraryFeatured: Sendable {
     public static let count = 4
     private var chosen: [String: [String]] = [:]

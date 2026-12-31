@@ -155,7 +155,7 @@ async function createRecord(id: string, raw: Uint8Array<ArrayBuffer>): Promise<s
 /** First device on the account. Returns the recovery key, to be shown once. */
 export async function setUpVault(): Promise<string> {
   const id = accountId();
-  if (!id) throw new Error("Sign in to Harbor first.");
+  if (!id) throw new Error("Sign in to Loaf first.");
   if (readKeysDoc())
     throw new Error("This account already has a key. Approve this device instead.");
   return createRecord(id, newVaultKey());
@@ -286,7 +286,7 @@ export async function approveLink(input: string): Promise<string | null> {
 // ---------------------------------------------------------------- sign-out
 
 /**
- * An explicit Harbor sign-out forgets this account's key on this device, unless another
+ * An explicit Loaf sign-out forgets this account's key on this device, unless another
  * profile here is still signed in to the same account.
  */
 export function forgetVaultKeyOnSignOut(

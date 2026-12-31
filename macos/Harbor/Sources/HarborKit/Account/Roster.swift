@@ -4,7 +4,7 @@ import Foundation
 // section): what is read from the document and what is written back to it. The calls to the
 // server are not here.
 
-/// A Harbor profile.
+/// A Loaf profile.
 public struct Profile: Hashable, Sendable {
     public var syncId: String
     public var name: String

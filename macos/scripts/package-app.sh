@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the native app as it would be released: Harbor.app, with everything it runs on inside.
+# Builds the native app as it would be released: Loaf.app, with everything it runs on inside.
 #
 #   macos/scripts/package-app.sh [output folder]     (default: macos/Harbor/.build/package)
 #
@@ -9,7 +9,7 @@
 # the hardened runtime and checks it. It installs and publishes nothing.
 #
 #   HARBOR_BUNDLE_ID    app.harbor.mac.native: a copy of its own, beside the released app, named
-#                       Harbor Native and opening no links or files. The switch is made with
+#                       Loaf Native and opening no links or files. The switch is made with
 #                       app.harbor.mac.
 #   HARBOR_VERSION      package.json's version
 #   HARBOR_UPDATE_URL, HARBOR_UPDATE_KEY, and for the Beta channel and earlier versions
@@ -30,7 +30,7 @@ pkg="$macos/Harbor"
 out="${1:-$pkg/.build/package}"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
-name=Harbor
+name=Loaf
 app="$out/$name.app"
 contents="$app/Contents"
 minimum=26.0
@@ -57,13 +57,13 @@ shipping=1
 [ -n "${HARBOR_TEST_PACKAGE:-}" ] && shipping=
 HARBOR_SHIPPING="$shipping" HARBOR_BUNDLE_ID="$id" "$macos/scripts/build-app.sh" "$work"
 rm -rf "$app"
-mv "$work/Harbor Native.app" "$app"
+mv "$work/Loaf Native.app" "$app"
 rm -rf "$contents/_CodeSignature"
 
 # ---------------------------------------------------------------- what goes in it
 
 # The released app's own file name, so an update leaves nothing of the old one running or behind.
-mv "$contents/MacOS/Harbor Native" "$contents/MacOS/harbor"
+mv "$contents/MacOS/Loaf Native" "$contents/MacOS/harbor"
 strip -S -x "$contents/MacOS/harbor" 2>/dev/null
 for path in $(otool -l "$contents/MacOS/harbor" | awk '/cmd LC_RPATH/ { r = 1 } r && $1 == "path" { print $2; r = 0 }'); do
   install_name_tool -delete_rpath "$path" "$contents/MacOS/harbor" 2>/dev/null
@@ -101,12 +101,12 @@ info |= {
     "CFBundleVersion": version,
     "LSMinimumSystemVersion": minimum,
     "LSApplicationCategoryType": "public.app-category.video",
-    # Harbor 1.1.0 to 1.1.4 only install an archive that says so.
+    # Loaf 1.1.0 to 1.1.4 only install an archive that says so.
     "HarborEdition": "swift",
     "NSDockTilePlugIn": "HarborDockTile.docktileplugin",
     # Addons may be on plain http, which macOS otherwise refuses an app for names on the internet.
     "NSAppTransportSecurity": {"NSAllowsArbitraryLoads": True},
-    # The reason macOS gives when it asks whether Harbor may look around the network.
+    # The reason macOS gives when it asks whether Loaf may look around the network.
     "NSLocalNetworkUsageDescription": f"{name} looks for TVs, speakers and media servers at home, and plays from and to them.",
     # What the released app opens (tauri.conf.json). A copy beside the released app claims none of
     # it, or macOS might hand that one's links and films to it.

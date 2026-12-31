@@ -49,8 +49,8 @@ struct HarborErrorTests {
     @Test func cloudflareHtmlPageIsNotParsedAsJson() {
         let html = "<!DOCTYPE html><html><head><title>Error 1015</title></head><body>You are being rate limited</body></html>"
         #expect(apiFailure(429, html).message == accountMessage("rate_limited", nil, 429))
-        #expect(apiFailure(502, html).message == "Harbor isn't answering right now. Try again in a moment.")
-        #expect(apiFailure(522, html).message == "Harbor isn't answering right now. Try again in a moment.")
+        #expect(apiFailure(502, html).message == "Loaf isn't answering right now. Try again in a moment.")
+        #expect(apiFailure(522, html).message == "Loaf isn't answering right now. Try again in a moment.")
         #expect(apiFailure(403, html).message == "Something went wrong. Try again.")
     }
 
@@ -79,7 +79,7 @@ struct HarborErrorTests {
 
     @Test func aPageAskingOnlyForThePasswordSpeaksOnlyOfThePassword() {
         #expect(passwordMessage(apiFailure(403, #"{"error":"bad_credentials"}"#)) == "That password isn't right. Try again.")
-        #expect(passwordMessage(networkFailure()) == "Couldn't reach Harbor. Check your connection and try again.")
+        #expect(passwordMessage(networkFailure()) == "Couldn't reach Loaf. Check your connection and try again.")
     }
 
     @Test func anUnknownCodeFallsBackToTheStatus() {
@@ -96,14 +96,14 @@ struct HarborErrorTests {
         #expect(!apiFailure(422, "").retryable)
         #expect(!apiFailure(401, "").retryable)
         #expect(networkFailure().code == "network")
-        #expect(networkFailure().message == "Couldn't reach Harbor. Check your connection and try again.")
+        #expect(networkFailure().message == "Couldn't reach Loaf. Check your connection and try again.")
         #expect(mayPassLater(networkFailure()))
         #expect(!mayPassLater(tooLarge()))
         #expect(mayPassLater(CancellationError()))
     }
 }
 
-/// How Harbor's answer to a token renewal is read, with the HTTP call stood in for (RenewRequestTest.kt).
+/// How Loaf's answer to a token renewal is read, with the HTTP call stood in for (RenewRequestTest.kt).
 struct RenewRequestTests {
     private func answer(_ code: Int, _ body: String = "") async throws -> Renewed? {
         try await requestRenewal("r0") { _ in (code, body) }

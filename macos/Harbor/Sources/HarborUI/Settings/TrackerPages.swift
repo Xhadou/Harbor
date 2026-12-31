@@ -66,10 +66,10 @@ struct TrackerPart: View {
 
     private var wearing: some View {
         let on = model.flag(tracker.wears), words: (String, String) = switch tracker {
-        case .trakt: (tr("Use my Trakt avatar as my Harbor avatar"), tr("Wear your Trakt profile picture across Harbor instead of the default."))
-        case .simkl: (tr("Use my Simkl avatar as my Harbor avatar"), tr("Wear your Simkl profile picture across Harbor instead of the default."))
-        case .mal: (tr("Use MyAnimeList avatar"), tr("Set your MyAnimeList profile picture as your Harbor avatar."))
-        case .aniList: (tr("Use my AniList avatar as my Harbor avatar"), tr("Show your AniList profile picture as your Harbor avatar."))
+        case .trakt: (tr("Use my Trakt avatar as my Loaf avatar"), tr("Wear your Trakt profile picture across Loaf instead of the default."))
+        case .simkl: (tr("Use my Simkl avatar as my Loaf avatar"), tr("Wear your Simkl profile picture across Loaf instead of the default."))
+        case .mal: (tr("Use MyAnimeList avatar"), tr("Set your MyAnimeList profile picture as your Loaf avatar."))
+        case .aniList: (tr("Use my AniList avatar as my Loaf avatar"), tr("Show your AniList profile picture as your Loaf avatar."))
         }
         return SettingLine(id: "\(tracker.name).picture", title: words.0, desc: words.1, press: { wear(!on) }, step: { wear($0 > 0) }) {
             WhiteSwitch(on: on) { wear(!on) }
@@ -127,7 +127,7 @@ struct TrackerPart: View {
         case .aniList:
             BrowserSignIn.open(BrowserSignIn.aniListPage)
             model.center.ask { close in
-                CodeDialog(title: tr("Connect {service}", ["service": t.label]), text: tr("A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below."), placeholder: tr("Paste the address or token from AniList"), secure: true, go: { typed in
+                CodeDialog(title: tr("Connect {service}", ["service": t.label]), text: tr("A browser tab opened on AniList. Approve Loaf there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below."), placeholder: tr("Paste the address or token from AniList"), secure: true, go: { typed in
                     guard let p = model.active else { return nil }
                     let why = await model.trackers.signedIn(p.syncId, .aniList, answer: BrowserSignIn.aniListToken(typed))
                     await model.readConnections()
@@ -146,9 +146,9 @@ struct WatchlistMovePart: View {
     var body: some View {
         if let mover = model.browse?.mover {
             SettingLines {
-                line("trakt.export", tr("Export to Trakt"), tr("Send every title in your Harbor watchlist up to Trakt. Safe to run again, Trakt skips anything it already has."),
+                line("trakt.export", tr("Export to Trakt"), tr("Send every title in your Loaf watchlist up to Trakt. Safe to run again, Trakt skips anything it already has."),
                      tr("Export"), mover, .out) { mover.export(model.center) }
-                line("trakt.import", tr("Import from Trakt"), tr("Pull every title on your Trakt watchlist into Harbor. Anything already saved is left alone."),
+                line("trakt.import", tr("Import from Trakt"), tr("Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone."),
                      tr("Import"), mover, .back) { mover.bring(model.center) }
                 switch mover.now {
                 case .idle, .reading: EmptyView()
@@ -201,7 +201,7 @@ extension SettingsCatalog {
     static let trackerTabs: [SettingsTab] = [
         SettingsTab(id: "trakt", label: "Trakt", sections: [
             top(.trakt),
-            SettingsSection(title: trKey("Move your watchlist"), subtitle: trKey("Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor."),
+            SettingsSection(title: trKey("Move your watchlist"), subtitle: trKey("Copy your Loaf watchlist over to Trakt, or pull your Trakt watchlist into Loaf."),
                             rows: [toggle("trakt.export", trKey("Export to Trakt")), toggle("trakt.import", trKey("Import from Trakt"))],
                             view: .made { AnyView(WatchlistMovePart(model: $0)) }, shown: { $0.connected(.trakt) }),
             SettingsSection(title: trKey("Comments"), subtitle: trKey("Comments and reviews posted by other Trakt members."), rows: [

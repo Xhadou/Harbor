@@ -8,7 +8,7 @@ import okhttp3.Interceptor
 import okhttp3.Response
 
 /**
- * Pictures by IMDb id come from metahub; where it doesn't give one, Harbor's service is asked for it once.
+ * Pictures by IMDb id come from metahub; where it doesn't give one, Loaf's service is asked for it once.
  * Goes first in the client the picture loader uses, which then keeps what comes under the address it asked for.
  */
 class ArtFallback(

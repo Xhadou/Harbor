@@ -18,7 +18,7 @@ import kotlinx.serialization.json.jsonObject
  * Mac's defaults.
  */
 
-/** What a TV kept its choices under before Harbor needed an account; the main profile takes them (DeviceOwner.kt). */
+/** What a TV kept its choices under before Loaf needed an account; the main profile takes them (DeviceOwner.kt). */
 internal const val DEVICE_PROFILE = "device"
 
 class VaultProfileSettings(

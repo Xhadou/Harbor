@@ -14,12 +14,12 @@ import { ACCOUNT_SCOPE } from "./types";
 import type { SectionAdapter } from "./types";
 
 /**
- * Active sessions, as Telegram shows them: every device signed in to this Harbor account,
+ * Active sessions, as Telegram shows them: every device signed in to this Loaf account,
  * and a way to sign other devices out.
  *
  * Upstream's server has no sessions API (only a device's own logout), so signing a device
  * out is cooperative: a session marked ended in the account's `devices` section signs
- * itself out of Harbor, and forgets the vault key, at its next sync. A device that never
+ * itself out of Loaf, and forgets the vault key, at its next sync. A device that never
  * syncs again keeps its token until it expires; what it holds is unchanged by this.
  *
  * Only an older session may end a newer one. "Older" is not the sign-in time a session
@@ -232,7 +232,7 @@ export function touchOwnSession(force = false): void {
   const entry: SessionEntry = {
     id: own.id,
     name: own.name || device.name,
-    app: `Harbor ${APP_VERSION}`,
+    app: `Loaf ${APP_VERSION}`,
     os: device.os,
     signedInAt: own.signedInAt,
     lastSeen: now,
@@ -421,7 +421,7 @@ export async function announceSignOut(token: string, account: string): Promise<v
   if (!markEnded(doc, own.id, own.id, "signed-out")) return;
   writeDoc(doc);
   const key = docKey("devices", ACCOUNT_SCOPE);
-  // The devices section lives on the own sync service (own-backend.ts), not Harbor's server.
+  // The devices section lives on the own sync service (own-backend.ts), not Loaf's server.
   await fetch(`${HARBOR_VAULT_SYNC_BASE}/sync/v1/push`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },

@@ -16,7 +16,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Harbor's pick and its reasons, against modern-rules.ts and picker-utils.ts (scripts/native-picker-goldens.mjs). */
+/** Loaf's pick and its reasons, against modern-rules.ts and picker-utils.ts (scripts/native-picker-goldens.mjs). */
 class SourcePickTest {
     private val golden = TableFixture.file
 

@@ -133,9 +133,7 @@ export function EpisodeWatchedMenu({
     );
     if (
       !watched &&
-      result.outcomes.some(
-        (outcome) => outcome.provider === "Harbor" && outcome.status === "updated",
-      )
+      result.outcomes.some((outcome) => outcome.provider === "Loaf" && outcome.status === "updated")
     )
       clearResume(metaId, target.season, target.episode);
     requireMediaActionSuccess(result);

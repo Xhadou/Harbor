@@ -9,8 +9,8 @@ const wired: Record<string, string> = {
     "Der Zugriff auf die Zwischenablage wurde blockiert. Füge den Link manuell ein.",
   "Close the cast menu and reopen it to rescan the network.":
     "Schließe das Cast-Menü und öffne es erneut, um das Netzwerk neu zu durchsuchen.",
-  "Come back to Harbor and try casting again.":
-    "Kehre zu Harbor zurück und versuche das Casten erneut.",
+  "Come back to Loaf and try casting again.":
+    "Kehre zu Loaf zurück und versuche das Casten erneut.",
   "Configure the addon above, then copy its manifest URL and paste it here. The web app can't catch the Install button automatically the way the desktop app does.":
     "Konfiguriere das Add-on oben, kopiere dann dessen Manifest-URL und füge sie hier ein. Anders als die Desktop-App kann die Web-App einen Klick auf die Schaltfläche „Installieren“ nicht automatisch abfangen.",
   "Configuring {title}": "{title} wird konfiguriert",
@@ -30,13 +30,13 @@ const wired: Record<string, string> = {
   "GIF export failed": "GIF-Export fehlgeschlagen",
   "GIF saved to {path}": "GIF unter {path} gespeichert",
   "Getting around the TV": "Navigation auf dem Fernseher",
-  "Harbor found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
-    "Harbor hat unter dieser Adresse etwas gefunden, das wie ein Roku aussah, aber sich nicht wie eines verhielt. Das Gerät ist möglicherweise offline oder ein anderes Produkt hat dasselbe Übertragungssignal empfangen.",
-  "Harbor never hosts your books or source files.":
-    "Harbor hostet niemals deine Bücher oder Quelldateien.",
-  "Harbor reading room": "Harbor-Lesezimmer",
-  "Harbor uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Harbor will pick it up automatically.":
-    "Harbor konvertiert Streams mit ffmpeg in Formate, die Fernseher abspielen können. ffmpeg muss nur einmal installiert werden und wird danach automatisch von Harbor erkannt.",
+  "Loaf found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
+    "Loaf hat unter dieser Adresse etwas gefunden, das wie ein Roku aussah, aber sich nicht wie eines verhielt. Das Gerät ist möglicherweise offline oder ein anderes Produkt hat dasselbe Übertragungssignal empfangen.",
+  "Loaf never hosts your books or source files.":
+    "Loaf hostet niemals deine Bücher oder Quelldateien.",
+  "Loaf reading room": "Loaf-Lesezimmer",
+  "Loaf uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Loaf will pick it up automatically.":
+    "Loaf konvertiert Streams mit ffmpeg in Formate, die Fernseher abspielen können. ffmpeg muss nur einmal installiert werden und wird danach automatisch von Loaf erkannt.",
   "Hide episode": "Episode ausblenden",
   "If multiple Rokus appear, pick the one matching your TV's name.":
     "Wenn mehrere Roku-Geräte angezeigt werden, wähle das Gerät mit dem Namen deines Fernsehers aus.",
@@ -76,8 +76,7 @@ const wired: Record<string, string> = {
     "EPUB-, Text-, Markdown- und HTML-Bücher lesen, die bereits auf diesem Gerät gespeichert sind.",
   Redo: "Wiederholen",
   "Reload original link": "Originallink neu laden",
-  "Restart Harbor after the install completes.":
-    "Starte Harbor nach Abschluss der Installation neu.",
+  "Restart Loaf after the install completes.": "Starte Loaf nach Abschluss der Installation neu.",
   "Restart game": "Spiel neu starten",
   "Roku changed its OS to block the built-in Media Player from accepting video from other apps. Media Assistant is a free channel built to take over that job. One-time install on your Roku and casting works.":
     "Roku hat sein Betriebssystem so geändert, dass der integrierte Media Player keine Videos mehr von anderen Apps annimmt. Media Assistant ist ein kostenloser Kanal, der diese Aufgabe übernimmt. Installiere ihn einmalig auf deinem Roku, danach funktioniert das Übertragen.",
@@ -89,8 +88,8 @@ const wired: Record<string, string> = {
   'Select "Control by mobile apps" and set Network access to "Default".':
     'Wähle "Steuerung durch mobile Apps" und setze Netzwerkzugriff auf "Standard".',
   "Services on the TV": "Dienste auf dem Fernseher",
-  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Harbor open it.":
-    "Richte zunächst mindestens eine Quelle ein, aus der E-Books gelesen werden können. Metadaten können ein Buch beschreiben, aber erst ein Ordner, eine Erweiterung oder eine benutzerdefinierte Quelle ermöglicht Harbor, es zu öffnen.",
+  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Loaf open it.":
+    "Richte zunächst mindestens eine Quelle ein, aus der E-Books gelesen werden können. Metadaten können ein Buch beschreiben, aber erst ein Ordner, eine Erweiterung oder eine benutzerdefinierte Quelle ermöglicht Loaf, es zu öffnen.",
   "Set up eBooks": "eBooks einrichten",
   "Setting up an addon": "Add-on wird eingerichtet",
   "Setup · {title}": "Einrichtung · {title}",
@@ -100,20 +99,20 @@ const wired: Record<string, string> = {
   "Starting a show": "Eine Serie starten",
   "Still loading?": "Wird noch geladen?",
   "This game couldn't load right now.": "Dieses Spiel konnte gerade nicht geladen werden.",
-  "This site may not support Harbor's temporary viewer. Retry the original link or open it in your browser.":
-    "Diese Website unterstützt möglicherweise Harbors temporären Viewer nicht. Versuche es erneut mit dem ursprünglichen Link oder öffne ihn in deinem Browser.",
-  "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
-    "Dein Roku blockiert Steuerungsanfragen von Apps in deinem Netzwerk, daher kann Harbor ihn nicht erreichen. Diese Einstellung muss auf dem Roku nur einmal geändert werden.",
+  "This site may not support Loaf's temporary viewer. Retry the original link or open it in your browser.":
+    "Diese Website unterstützt möglicherweise Loafs temporären Viewer nicht. Versuche es erneut mit dem ursprünglichen Link oder öffne ihn in deinem Browser.",
+  "Your Roku is set to block control requests from apps on your network, so Loaf can't reach it. This is a one-time setting on the Roku.":
+    "Dein Roku blockiert Steuerungsanfragen von Apps in deinem Netzwerk, daher kann Loaf ihn nicht erreichen. Diese Einstellung muss auf dem Roku nur einmal geändert werden.",
   "Your favorites": "Deine Favoriten",
   "on Scratch": "auf Scratch",
   "stremio://… or https://…/manifest.json": "stremio://… oder https://…/manifest.json",
-  "{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "{deviceLabel} kann diesen Stream nicht nativ dekodieren ({reasons}). Harbor konvertiert ihn mit ffmpeg in ein Format, das dein Fernseher versteht.",
+  "{deviceLabel} can't decode this stream natively ({reasons}). Loaf uses ffmpeg to convert it into a format your TV understands.":
+    "{deviceLabel} kann diesen Stream nicht nativ dekodieren ({reasons}). Loaf konvertiert ihn mit ffmpeg in ein Format, das dein Fernseher versteht.",
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
     "{deviceLabel} kann diesen Stream nicht abspielen ({reasons}), und keine der {count} verfügbaren Alternativen entspricht den Gerätefunktionen.",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
     "{deviceLabel} kann diesen Stream nicht abspielen ({reasons}). Klicke zuerst auf „Anderen auswählen“, um Alternativen zu laden, und versuche dann erneut, die Wiedergabe zu übertragen.",
-  "{title} won't load inside Harbor.": "{title} kann nicht in Harbor geladen werden.",
+  "{title} won't load inside Loaf.": "{title} kann nicht in Loaf geladen werden.",
 };
 
 export default wired;

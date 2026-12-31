@@ -89,14 +89,14 @@ export function UpdatesRow() {
         : u.status === "downloaded"
           ? t("Downloaded. Ready to install and restart.")
           : u.status === "installing"
-            ? t("Installing. Harbor will restart.")
+            ? t("Installing. Loaf will restart.")
             : u.status === "available"
               ? t("A new version is ready to download.")
               : u.status === "uptodate"
                 ? t("You're on the latest version.")
                 : u.status === "error" && u.manualCheck
                   ? t("Couldn't reach the update server. Try again in a moment.")
-                  : t("Harbor checks automatically every few hours.");
+                  : t("Loaf checks automatically every few hours.");
   return (
     <SettingRow
       icon={
@@ -110,8 +110,8 @@ export function UpdatesRow() {
         <span className="inline-flex min-w-0 flex-wrap items-center gap-2">
           <span className="min-w-0">
             {ready && u.version
-              ? t("Harbor {version} available", { version: u.version })
-              : `Harbor ${__APP_VERSION__}`}
+              ? t("Loaf {version} available", { version: u.version })
+              : `Loaf ${__APP_VERSION__}`}
           </span>
           {IS_BETA_BUILD ? (
             <span className={`${QUAL} bg-accent-soft text-accent`}>{t("Beta")}</span>

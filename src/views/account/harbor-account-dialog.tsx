@@ -40,7 +40,7 @@ function clipTo(box: DOMRect, target: DOMRect) {
 const FULL_CLIP = `inset(0px 0px 0px 0px round ${RADIUS}px)`;
 
 /**
- * Sign in to Harbor, drawn as one of the account menu's panels. Opened from the menu it
+ * Sign in to Loaf, drawn as one of the account menu's panels. Opened from the menu it
  * grows out of the menu itself, from the same corner, and goes back into it: the menu's
  * rows fade as the panel opens, and a cancelled panel shrinks to the menu's size before
  * the menu takes its place again (onReturn). Opened from anywhere else it rises in the

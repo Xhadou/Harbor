@@ -17,23 +17,23 @@ const wired: Record<string, string> = {
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
     "{deviceLabel} não consegue reproduzir este stream ({reasons}), e nenhuma das {count} alternativas disponíveis é compatível com o dispositivo.",
   "Install ffmpeg": "Instalar ffmpeg",
-  "{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "{deviceLabel} não consegue decodificar este stream de forma nativa ({reasons}). O Harbor usa o ffmpeg para convertê-lo em um formato compatível com sua TV.",
-  "Restart Harbor after the install completes.": "Reinicie o Harbor após concluir a instalação.",
+  "{deviceLabel} can't decode this stream natively ({reasons}). Loaf uses ffmpeg to convert it into a format your TV understands.":
+    "{deviceLabel} não consegue decodificar este stream de forma nativa ({reasons}). O Loaf usa o ffmpeg para convertê-lo em um formato compatível com sua TV.",
+  "Restart Loaf after the install completes.": "Reinicie o Loaf após concluir a instalação.",
   "Open the cast menu and try this device again.":
     "Abra o menu de transmissão e tente usar este dispositivo novamente.",
   "Enable Roku Network Access": "Ativar acesso à rede no Roku",
-  "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
-    "Seu Roku está configurado para bloquear solicitações de controle de aplicativos na rede, por isso o Harbor não consegue acessá-lo. Esta configuração precisa ser alterada apenas uma vez no Roku.",
+  "Your Roku is set to block control requests from apps on your network, so Loaf can't reach it. This is a one-time setting on the Roku.":
+    "Seu Roku está configurado para bloquear solicitações de controle de aplicativos na rede, por isso o Loaf não consegue acessá-lo. Esta configuração precisa ser alterada apenas uma vez no Roku.",
   "On your Roku remote, press Home.": "No controle do Roku, pressione Início.",
   "Open Settings, then System, then Advanced system settings.":
     "Abra Configurações, depois Sistema e Configurações avançadas do sistema.",
   'Select "Control by mobile apps" and set Network access to "Default".':
     'Selecione "Controle por aplicativos móveis" e defina Acesso à rede como "Padrão".',
-  "Come back to Harbor and try casting again.": "Volte ao Harbor e tente transmitir novamente.",
+  "Come back to Loaf and try casting again.": "Volte ao Loaf e tente transmitir novamente.",
   "Couldn't reach this Roku": "Não foi possível acessar este Roku",
-  "Harbor found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
-    "O Harbor encontrou neste endereço algo que parecia ser um Roku, mas o dispositivo não respondeu como um. Ele pode estar offline ou outro produto pode ter respondido à mesma transmissão da rede.",
+  "Loaf found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
+    "O Loaf encontrou neste endereço algo que parecia ser um Roku, mas o dispositivo não respondeu como um. Ele pode estar offline ou outro produto pode ter respondido à mesma transmissão da rede.",
   "Make sure the Roku is powered on and on the same Wi-Fi as your computer.":
     "Verifique se o Roku está ligado e conectado ao mesmo Wi-Fi do computador.",
   "Close the cast menu and reopen it to rescan the network.":
@@ -48,8 +48,8 @@ const wired: Record<string, string> = {
   'Search for "Media Assistant" (channel ID 782875, free).':
     'Pesquise por "Media Assistant" (ID do canal 782875, gratuito).',
   "Install it.": "Instale o canal.",
-  "Harbor uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Harbor will pick it up automatically.":
-    "O Harbor usa o ffmpeg para converter streams em formatos compatíveis com TVs. A instalação é feita uma única vez, e o Harbor detecta o programa automaticamente.",
+  "Loaf uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Loaf will pick it up automatically.":
+    "O Loaf usa o ffmpeg para converter streams em formatos compatíveis com TVs. A instalação é feita uma única vez, e o Loaf detecta o programa automaticamente.",
   "Could not cast to {deviceName}.": "Não foi possível transmitir para {deviceName}.",
   "Clip saved to {path}": "Clipe salvo em {path}",
   "Clip save failed": "Falha ao salvar o clipe",
@@ -63,22 +63,22 @@ const wired: Record<string, string> = {
   "Read EPUB, text, Markdown, and HTML books already on this device.":
     "Leia livros em EPUB, texto, Markdown e HTML que já estão neste dispositivo.",
   "Connect a source": "Conectar uma fonte",
-  "Harbor reading room": "Sala de leitura do Harbor",
-  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Harbor open it.":
-    "Configure ao menos uma fonte de livros digitais para começar. Os metadados podem descrever um livro, mas o Harbor precisa de uma pasta, extensão ou fonte personalizada para abri-lo.",
+  "Loaf reading room": "Sala de leitura do Loaf",
+  "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Loaf open it.":
+    "Configure ao menos uma fonte de livros digitais para começar. Os metadados podem descrever um livro, mas o Loaf precisa de uma pasta, extensão ou fonte personalizada para abri-lo.",
   "Set up eBooks": "Configurar livros digitais",
-  "Harbor never hosts your books or source files.":
-    "O Harbor nunca hospeda seus livros nem os arquivos das fontes.",
-  "Harbor {version} downloaded but did not install on its own.":
-    "O Harbor {version} foi baixado, mas não foi instalado automaticamente.",
+  "Loaf never hosts your books or source files.":
+    "O Loaf nunca hospeda seus livros nem os arquivos das fontes.",
+  "Loaf {version} downloaded but did not install on its own.":
+    "O Loaf {version} foi baixado, mas não foi instalado automaticamente.",
   "Mark as unwatched": "Marcar como não assistido",
   "Mark as watched": "Marcar como assistido",
   "Show episode": "Mostrar episódio",
   "Hide episode": "Ocultar episódio",
   "Loading {hostname}": "Carregando {hostname}",
   "Still loading?": "Ainda carregando?",
-  "This site may not support Harbor's temporary viewer. Retry the original link or open it in your browser.":
-    "Este site pode não ser compatível com o visualizador temporário do Harbor. Tente novamente pelo link original ou abra-o no navegador.",
+  "This site may not support Loaf's temporary viewer. Retry the original link or open it in your browser.":
+    "Este site pode não ser compatível com o visualizador temporário do Loaf. Tente novamente pelo link original ou abra-o no navegador.",
   "External site: {hostname}": "Site externo: {hostname}",
   "External | {hostname}": "Externo | {hostname}",
   "Reload original link": "Recarregar link original",
@@ -94,7 +94,7 @@ const wired: Record<string, string> = {
     "O acesso à área de transferência foi bloqueado. Cole o link manualmente.",
   "Setup · {title}": "Configuração · {title}",
   "Loading {title}": "Carregando {title}",
-  "{title} won't load inside Harbor.": "{title} não carrega dentro do Harbor.",
+  "{title} won't load inside Loaf.": "{title} não carrega dentro do Loaf.",
   "Open it in a regular browser, set it up there, then come back and paste the install link below.":
     "Abra em um navegador comum, faça a configuração e depois volte para colar abaixo o link de instalação.",
   "Configure the addon above, then copy its manifest URL and paste it here. The web app can't catch the Install button automatically the way the desktop app does.":
@@ -103,7 +103,7 @@ const wired: Record<string, string> = {
     "Cole a URL do manifesto ou clique em Instalar na página de configuração do addon acima.",
   "stremio://… or https://…/manifest.json": "stremio://… ou https://…/manifest.json",
   "From clipboard": "Da área de transferência",
-  "Finish updating Harbor": "Concluir atualização do Harbor",
+  "Finish updating Loaf": "Concluir atualização do Loaf",
   "Download and run the installer to finish updating. If it keeps failing, run it as administrator once.":
     "Baixe e execute o instalador para concluir a atualização. Se a falha continuar, execute-o uma vez como administrador.",
   "Restart to update": "Reiniciar para atualizar",
@@ -112,8 +112,8 @@ const wired: Record<string, string> = {
   Dismiss: "Dispensar",
   "Download installer": "Baixar instalador",
   "Install and reopen": "Instalar e reabrir",
-  "Harbor is closing. Harbor Shipyard will finish and reopen it.":
-    "O Harbor está fechando. O Harbor Shipyard concluirá a instalação e reabrirá o aplicativo.",
+  "Loaf is closing. Loaf Shipyard will finish and reopen it.":
+    "O Loaf está fechando. O Loaf Shipyard concluirá a instalação e reabrirá o aplicativo.",
 
   // Built-in television settings group titles.
   "Picture and feel": "Imagem e experiência",

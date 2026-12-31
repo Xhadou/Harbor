@@ -23,7 +23,7 @@ private struct ProviderNote: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: "tv").font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
-            Text(tr("Scores, schedules and standings work without a provider. Harbor does not supply streams, so watching a game needs your own Live TV, M3U or Xtream source."))
+            Text(tr("Scores, schedules and standings work without a provider. Loaf does not supply streams, so watching a game needs your own Live TV, M3U or Xtream source."))
                 .font(Typeface.small).foregroundStyle(Theme.inkMuted).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Button(tr("Set up Live TV")) { model.goTo(.live) }.buttonStyle(PillButton())
@@ -236,7 +236,7 @@ private struct SportsHub: View {
             Text(tr("Schedules and scores: ESPN · TheSportsDB"))
             if !sports.esports.isEmpty { Text(tr("Scores and schedules: Riot Games · OpenDota · Bo3.gg · BLAST.tv")) }
             Text(tr("Coverage varies by league. Streams depend on your available sources."))
-            Text(tr("Use only sources you are authorized to access. Harbor does not bypass subscriptions or access restrictions."))
+            Text(tr("Use only sources you are authorized to access. Loaf does not bypass subscriptions or access restrictions."))
         }
         .font(Typeface.small).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, Theme.pageInset).padding(.top, 48)
@@ -303,7 +303,7 @@ private struct SportsNotice: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Text(tr("Before you open Sports")).pageTitle().foregroundStyle(Theme.ink)
-                Text(tr("Harbor is an open-source client. Sports displays third-party metadata; it does not host event broadcasts or operate a central index of sports streams.")).font(Typeface.lead).foregroundStyle(Theme.ink)
+                Text(tr("Loaf is an open-source client. Sports displays third-party metadata; it does not host event broadcasts or operate a central index of sports streams.")).font(Typeface.lead).foregroundStyle(Theme.ink)
                 SportsNoticeText()
                 Toggle(isOn: $agreed) { Text(tr("I understand this notice and agree to use Sports only with sources and content I have permission to access.")).font(Typeface.body).foregroundStyle(Theme.ink) }
                     .toggleStyle(.checkbox).tint(Theme.inkMuted)
@@ -325,12 +325,12 @@ private struct SportsNotice: View {
 struct SportsNoticeText: View {
     private static let parts = [
         (trKey("Metadata and local matching"), trKey("Schedules, scores, statistics and artwork come from third-party services. Channel suggestions compare this information with sources you configured in Live TV. A match does not verify availability or your right to watch.")),
-        (trKey("Your sources, your permission"), trKey("Use only sources and content you have permission to access. Follow the provider's terms and applicable law. Harbor does not supply subscriptions or grant viewing, copying or redistribution rights. Do not use it to bypass paywalls, DRM or access restrictions.")),
+        (trKey("Your sources, your permission"), trKey("Use only sources and content you have permission to access. Follow the provider's terms and applicable law. Loaf does not supply subscriptions or grant viewing, copying or redistribution rights. Do not use it to bypass paywalls, DRM or access restrictions.")),
         (trKey("External services and local storage"), trKey("Opening Sports requests metadata and artwork from external services and caches information on this device. Providers, embedded players and any web proxy used by the app may receive connection data. Their terms and privacy policies apply to their services.")),
     ]
     private static let details = [
         trKey("Official links and videos remain subject to the originating service's availability, regional restrictions and terms. Names and logos identify third parties and do not imply endorsement or affiliation."),
-        trKey("Market data is optional and off by default. It is informational and does not enable trading in Harbor. Reminders send event details to Discord or Telegram only when you configure a destination and request a reminder."),
+        trKey("Market data is optional and off by default. It is informational and does not enable trading in Loaf. Reminders send event details to Discord or Telegram only when you configure a destination and request a reminder."),
     ]
     private static let links = [
         (trKey("ESPN service terms"), "https://disneytermsofuse.com/english/"), (trKey("TheSportsDB terms"), "https://www.thesportsdb.com/docs_terms_of_use.php"), (trKey("YouTube terms"), "https://www.youtube.com/t/terms"),

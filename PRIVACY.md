@@ -1,11 +1,11 @@
 # Privacy Policy
 
-Effective 30 December 2026. This covers **Harbor** for the Mac, the
+Effective 30 December 2026. This covers **Loaf**, called Harbor until version 1.3.2, for the Mac, the
 iPhone, Android phones, Windows and Android TV, the apps published at <https://github.com/Xhadou/Harbor>.
 
 ## The short version
 
-- Harbor has no ads, no analytics and no tracking, and we never sell data.
+- Loaf has no ads, no analytics and no tracking, and we never sell data.
 - Almost everything stays on your device: your profiles, settings, watch progress and library.
 - Data leaves your device only when you use a feature that needs it. Each one is listed below, with
   what is sent and who receives it.
@@ -32,8 +32,8 @@ The Android phone app keeps its data out of Android's backups and phone-to-phone
 notifications itself, such as what is playing, how a download is going and reminders you asked for;
 they are made on the phone, and no notification service is used.
 
-Signing out of Harbor hides this data on the device: it stays there, but is only shown again when the
-same Harbor account signs in. Another account signing in on the device doesn't see it.
+Signing out of Loaf hides this data on the device: it stays there, but is only shown again when the
+same Loaf account signs in. Another account signing in on the device doesn't see it.
 
 Uninstalling the app removes this data from the device. On Windows, tick "Delete the application
 data" in the uninstaller for that.
@@ -41,16 +41,16 @@ data" in the uninstaller for that.
 ## What is sent, and to whom
 
 **Services you connect.** All of them are optional. When you connect one, you sign in on that
-service's own page, and Harbor never sees your password. Stremio is the exception where you type its
-email and password into the app: they go to Stremio only, and are not kept. After that, Harbor reads your lists from it and, when you watch,
+service's own page, and Loaf never sees your password. Stremio is the exception where you type its
+email and password into the app: they go to Stremio only, and are not kept. After that, Loaf reads your lists from it and, when you watch,
 sends what is needed to keep it up to date: the title, the episode and how far you got.
 
 - Stremio account: your library, add-ons and watch state. Without one, your watchlist, add-ons and
-  watch state stay in Harbor: on your device, and sealed in your Harbor account as described below.
+  watch state stay in Loaf: on your device, and sealed in your Loaf account as described below.
 - Trakt, Simkl, MyAnimeList and AniList: your lists and what you watch.
 - Others you set up in Settings, such as Nuvio.
 
-**Harbor account and sync.** The apps need a Harbor account. It lets your profiles follow you
+**Loaf account and sync.** The apps need a Loaf account. It lets your profiles follow you
 between a Mac, an iPhone, an Android phone, a PC and a TV. The account service is run by us on Cloudflare. It keeps:
 
 - Your username, and a salted one-way hash of a value your device works out from your password;
@@ -77,7 +77,7 @@ the TV showing that code can open it. Our service passes it on without being abl
 for ten minutes; the request, with the TV's name, is deleted once the TV has its answer, or else within
 about a day.
 
-**Public profile, status and friends (with a Harbor account).** Every Harbor account has a profile
+**Public profile, status and friends (with a Loaf account).** Every Loaf account has a profile
 page, and its address is the account's username, so **a username is public**: anyone can open the
 page, and anyone signed in can find the username by searching (a private profile is found only by its
 friends). The page can show the following,
@@ -107,28 +107,28 @@ are accepted only from a short list of artwork sites.
 that are not allowed. Anyone signed in can report a profile from its page. A report keeps who
 sent it, which profile it is about, the reason, any note you add, and a copy of what the profile
 said at that moment, so it can still be judged if the text changes. Reports are read by hand by
-the person who runs Harbor. A profile can then be hidden, cleared, or renamed, or the account
+the person who runs Loaf. A profile can then be hidden, cleared, or renamed, or the account
 deleted, and the owner is told in the app. Reports are used for nothing else. A report is
 deleted automatically 30 days after it was sent if it was dealt with or dismissed, and after 90
 days if nobody has looked at it. To have one removed sooner, write to <foreverwillin1@gmail.com>.
 
-**Watch Together (optional).** Harbor's public relay, also run by us on Cloudflare, passes play,
+**Watch Together (optional).** Loaf's public relay, also run by us on Cloudflare, passes play,
 pause, seek, chat and presence between the people in a room, which is a six-character code. It
 does not store what passes through it and it does not carry video: each person streams their own
 copy. The people in a room see the names and pictures you chose for it. You can use your own relay
 instead.
 
-**Catalogues, artwork and ratings.** Harbor's own service answers most questions about films and
+**Catalogues, artwork and ratings.** Loaf's own service answers most questions about films and
 shows: the lists on Home, what you search for, and the titles you open. It takes them from TMDB and
 TheTVDB. These requests carry no account. The service sees your internet address, as every server
 does, but does not write down who asked what. Cloudflare, where it runs, keeps the answers, for
 some days and at most five weeks, so that the next person gets them faster; nothing is kept about
-who asked. Harbor also asks
+who asked. Loaf also asks
 services such as Cinemeta, Metahub, TMDB, OMDb, MDBList, TVDB and Kitsu about the titles you browse,
 and they see your internet address.
 If you enter your own key for one of them, it is sent to that service only.
 
-**Subtitles.** To find subtitles, Harbor asks OpenSubtitles, or Podnapisi and Gestdown when it
+**Subtitles.** To find subtitles, Loaf asks OpenSubtitles, or Podnapisi and Gestdown when it
 doesn't answer, about the title you play. They see your internet address.
 
 **Add-ons and streaming sources you choose.** Add-ons are run by third parties. They see the
@@ -140,7 +140,7 @@ people in the swarm can see your internet address. The TV, iPhone and Android ph
 
 **Games.** The Play page of a kids profile on Windows shows small games made by people on Scratch.
 Opening the page loads their pictures from Scratch, and a game runs inside Scratch's own player. Scratch
-(scratch.mit.edu) can see your internet address and that the page or a game was opened. Harbor sends
+(scratch.mit.edu) can see your internet address and that the page or a game was opened. Loaf sends
 it nothing about the child or the profile. The other apps have no games.
 
 **Updates.** The apps ask GitHub whether a newer release exists, so GitHub sees your internet
@@ -159,17 +159,17 @@ Each service above has its own privacy policy for what it does with data it rece
 ## Children
 
 Kids profiles are a parental control inside the app: a restricted set of titles, a daily limit
-and a parent PIN to leave. Harbor does not ask a child for personal information, and a kids
-profile holds only a name, a picture, an age setting and a limit. Harbor accounts and the
+and a parent PIN to leave. Loaf does not ask a child for personal information, and a kids
+profile holds only a name, a picture, an age setting and a limit. Loaf accounts and the
 services you connect are meant for adults.
 
 ## Your choices
 
-- Disconnect any service in Settings. Signing out of Harbor sets your profiles and settings aside on
+- Disconnect any service in Settings. Signing out of Loaf sets your profiles and settings aside on
   the device; they come back when the same account signs in again.
 - Switch off optional features you do not want, such as torrents.
-- Delete your Harbor account in the app, from the primary profile: "Delete Harbor account" is in
-  Settings under Harbor account on the Mac, the iPhone, Android phones and Windows, and under Account & profiles on the TV. It asks for your
+- Delete your Loaf account in the app, from the primary profile: "Delete Loaf account" is in
+  Settings under Loaf account on the Mac, the iPhone, Android phones and Windows, and under Account & profiles on the TV. It asks for your
   password, and can't be undone. It removes the account, its recovery code, its signed-in devices, its synced profiles and settings, its
   profile page, status, activity and friends, collections sent or received that are still waiting,
   and reports about it. A report you sent about someone else is kept without your name until it is
@@ -187,7 +187,7 @@ services you connect are meant for adults.
 - If you have an older version of the app, or have lost both your password and your recovery key,
   write to <foreverwillin1@gmail.com> and give your account's name. Never send a password or a
   recovery key; we don't need them.
-- Deleting a Harbor account does not touch Stremio, Trakt, Simkl, MyAnimeList, AniList or any other
+- Deleting a Loaf account does not touch Stremio, Trakt, Simkl, MyAnimeList, AniList or any other
   service you connected. For the data they hold, use those services.
 
 ## Changes

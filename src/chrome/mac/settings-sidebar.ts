@@ -1,5 +1,5 @@
 // While Settings is open, the native macOS sidebar lists the settings pages
-// instead of Harbor's navigation, the way System Settings does. The Settings
+// instead of Loaf's navigation, the way System Settings does. The Settings
 // page publishes its pages here; NativeSidebarBridge shows them and sends the
 // clicks back.
 

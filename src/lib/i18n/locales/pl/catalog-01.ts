@@ -22,8 +22,8 @@ const catalog01: Record<string, string> = {
   "#{rank} in Anime Today": "Dziś #{rank} wśród anime",
   "#{rank} in Movies Today": "Dziś #{rank} wśród filmów",
   "#{rank} in Series Today": "Dziś #{rank} wśród seriali",
-  "'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    " ma stronę konfiguracji we wbudowanej przeglądarce Harbor. Wybierz opcje. Gdy klikniesz Zainstaluj na tej stronie, Harbor automatycznie przechwyci link i zaktualizuje dodatek.",
+  "'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.":
+    " ma stronę konfiguracji we wbudowanej przeglądarce Loaf. Wybierz opcje. Gdy klikniesz Zainstaluj na tej stronie, Loaf automatycznie przechwyci link i zaktualizuje dodatek.",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     " ma stronę konfiguracji. Wybierz opcje, a następnie skopiuj podany link instalacyjny i wklej go poniżej, aby zaktualizować dodatek.",
   "(empty body)": "(pusta treść)",
@@ -52,7 +52,7 @@ const catalog01: Record<string, string> = {
   "1 min": "1 min",
   "1 month ago": "1 miesiąc temu",
   "1 new episode since you last watched": "1 nowy odcinek od ostatniego oglądania",
-  "1 other Harbor": "1 inny Harbor",
+  "1 other Loaf": "1 inny Loaf",
   "1 selected": "Wybrano 1",
   "1 source · 0 made it through": "1 źródło · 0 przeszło filtry",
   "1 title needs review — help us identify it.":
@@ -137,13 +137,13 @@ const catalog01: Record<string, string> = {
     "Użytkownik @{handle} zostanie usunięty z Twoich znajomych. Możesz dodać tę osobę ponownie później.",
   "A Cloudflare Worker on your own account that hosts your Watch Together rooms.":
     "Cloudflare Worker na własnym koncie, który obsługuje pokoje Wspólnego oglądania.",
-  "A Harbor account": "Konto Harbor",
+  "A Loaf account": "Konto Loaf",
   "A Live TV program is about to start": "Program telewizyjny na żywo wkrótce się rozpocznie",
   "A Short Tonight: {genre} Under 90": "Krótki film na dziś: {genre}, poniżej 90 minut",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
-    "W przeglądarce otworzyła się karta z AniList. Zatwierdź tam Harbor, a potem skopiuj adres z góry tej karty (lub token, jeśli jest pokazany) i wklej go poniżej.",
-  "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
-    "W przeglądarce otwarto kartę MyAnimeList. Zatwierdź tam Harbor, a następnie skopiuj kod lub adres URL strony i wklej go poniżej.",
+  "A browser tab opened on AniList. Approve Loaf there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "W przeglądarce otworzyła się karta z AniList. Zatwierdź tam Loaf, a potem skopiuj adres z góry tej karty (lub token, jeśli jest pokazany) i wklej go poniżej.",
+  "A browser tab opened on MyAnimeList. Approve Loaf there, then copy the code or the page URL and paste it below.":
+    "W przeglądarce otwarto kartę MyAnimeList. Zatwierdź tam Loaf, a następnie skopiuj kod lub adres URL strony i wklej go poniżej.",
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "Klasyczny neuronowy algorytm podwajania rozdzielczości luminancji, ukierunkowany na krawędzie. Bardzo wysoka jakość, duże obciążenie GPU. Więcej neuronów oznacza ostrzejszy obraz i wolniejsze działanie.",
   "A compact upright slider that boosts past 100 percent.":
@@ -155,15 +155,15 @@ const catalog01: Record<string, string> = {
     "Bezpośredni adres pliku .m3u lub .m3u8 od dostawcy",
   "A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases.":
     "Szybki społecznościowy indeks napisów. Domyślnie wyłączony. Włącz go, aby uzyskać więcej napisów do nowszych lub niszowych wydań.",
-  "A filter applies everywhere Harbor picks a stream: the source picker, the instant pick, and Big Picture on TV.":
-    "Filtr obowiązuje wszędzie tam, gdzie Harbor wybiera strumień: w selektorze źródeł, przy natychmiastowym wyborze i w trybie Big Picture na telewizorze.",
+  "A filter applies everywhere Loaf picks a stream: the source picker, the instant pick, and Big Picture on TV.":
+    "Filtr obowiązuje wszędzie tam, gdzie Loaf wybiera strumień: w selektorze źródeł, przy natychmiastowym wyborze i w trybie Big Picture na telewizorze.",
   "A free Cloudflare account.": "Bezpłatne konto Cloudflare.",
-  "A free TMDB key is highly recommended. It unlocks the full Harbor experience. The rest are optional, and Cinemeta works out of the box without any.":
-    "Zdecydowanie zalecamy użycie bezpłatnego klucza TMDB. Odblokowuje on wszystkie możliwości Harbor. Pozostałe klucze są opcjonalne, a Cinemeta działa od razu bez żadnego z nich.",
-  "A full screen, couch friendly Harbor for TVs, handhelds and big monitors.":
-    "Pełnoekranowy Harbor przystosowany do obsługi z kanapy na telewizorach, urządzeniach przenośnych i dużych monitorach.",
-  "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
-    "Dobrą korektę wystarczy znaleźć raz. Harbor może udostępniać zweryfikowane poprawki, aby kolejna osoba z tym samym plikiem i napisami otrzymała natychmiastowy wynik. Rekordy są identyfikowane za pomocą skrótów z solą, nigdy na podstawie plików ani danych osobowych.",
+  "A free TMDB key is highly recommended. It unlocks the full Loaf experience. The rest are optional, and Cinemeta works out of the box without any.":
+    "Zdecydowanie zalecamy użycie bezpłatnego klucza TMDB. Odblokowuje on wszystkie możliwości Loaf. Pozostałe klucze są opcjonalne, a Cinemeta działa od razu bez żadnego z nich.",
+  "A full screen, couch friendly Loaf for TVs, handhelds and big monitors.":
+    "Pełnoekranowy Loaf przystosowany do obsługi z kanapy na telewizorach, urządzeniach przenośnych i dużych monitorach.",
+  "A good correction only has to be found once. Loaf can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
+    "Dobrą korektę wystarczy znaleźć raz. Loaf może udostępniać zweryfikowane poprawki, aby kolejna osoba z tym samym plikiem i napisami otrzymała natychmiastowy wynik. Rekordy są identyfikowane za pomocą skrótów z solą, nigdy na podstawie plików ani danych osobowych.",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "U góry materiał główny, a dalej Top 10, Na czasie, W kinach oraz wiersze Twoich serwisów.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":
@@ -195,8 +195,8 @@ const catalog01: Record<string, string> = {
     "Bogatszy efekt szkła. Może wyglądać lepiej, ale zużywa więcej zasobów graficznych.",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
     "Bezpieczna, prosta przestrzeń: treści dla dzieci, duże grafiki, odtwarzanie jednym dotknięciem i limit czasu oglądania.",
-  "A safety copy of your addon order. One is saved automatically before Harbor writes any change, and you can save one yourself any time. The five most recent are kept.":
-    "Kopia bezpieczeństwa kolejności dodatków. Jest tworzona automatycznie, zanim Harbor zapisze jakąkolwiek zmianę, a w dowolnej chwili możesz też utworzyć ją samodzielnie. Zachowywanych jest pięć najnowszych kopii.",
+  "A safety copy of your addon order. One is saved automatically before Loaf writes any change, and you can save one yourself any time. The five most recent are kept.":
+    "Kopia bezpieczeństwa kolejności dodatków. Jest tworzona automatycznie, zanim Loaf zapisze jakąkolwiek zmianę, a w dowolnej chwili możesz też utworzyć ją samodzielnie. Zachowywanych jest pięć najnowszych kopii.",
   "A second binding for the same action so muscle memory survives.":
     "Drugie przypisanie tego samego działania, aby zachować pamięć mięśniową.",
   "A short run of films you'll actually finish. You pick every stop.":
@@ -307,7 +307,7 @@ const catalog01: Record<string, string> = {
   Add: "Dodaj",
   "Add a Google Books API key for book titles, covers, authors, and descriptions. Wikidata works automatically as the final metadata fallback.":
     "Dodaj klucz API Google Books, aby uzyskać tytuły, okładki, autorów i opisy książek. Wikidata działa automatycznie jako ostateczne zapasowe źródło metadanych.",
-  "Add a TMDB key for the full Harbor": "Dodaj klucz TMDB, aby korzystać z pełnej wersji Harbor",
+  "Add a TMDB key for the full Loaf": "Dodaj klucz TMDB, aby korzystać z pełnej wersji Loaf",
   "Add a TMDB key in Library settings.": "Dodaj klucz TMDB w ustawieniach biblioteki.",
   "Add a TMDB key in Settings to browse collections.":
     "Dodaj klucz TMDB w Ustawieniach, aby przeglądać kolekcje.",
@@ -350,8 +350,8 @@ const catalog01: Record<string, string> = {
     "Dodaj profil dla innej osoby, aby każdy miał własną listę Oglądaj dalej, historię oglądania i postęp.",
   "Add a repository": "Dodaj repozytorium",
   "Add a review": "Dodaj recenzję",
-  "Add a series above and Harbor will grab each new episode as it airs, on your terms.":
-    "Dodaj serial powyżej, a Harbor będzie pobierać każdy nowy odcinek po jego emisji, zgodnie z Twoimi ustawieniami.",
+  "Add a series above and Loaf will grab each new episode as it airs, on your terms.":
+    "Dodaj serial powyżej, a Loaf będzie pobierać każdy nowy odcinek po jego emisji, zgodnie z Twoimi ustawieniami.",
   "Add a series to auto-download": "Dodaj serial do automatycznego pobierania",
   "Add a source": "Dodaj źródło",
   "Add a video": "Dodaj film",
@@ -406,12 +406,12 @@ const catalog01: Record<string, string> = {
   "Add {title} to Simkl": "Dodaj {title} do Simkl",
   Added: "Dodano",
   'Added to "{name}"': "Dodano do „{name}”",
-  "Added to Harbor": "Dodano do Harbor",
+  "Added to Loaf": "Dodano do Loaf",
   "Added to downloads": "Dodano do pobieranych",
   "Added to new list": "Dodano do nowej listy",
   "Added to {page}": "Dodano do strony {page}",
   "Added {count} more subtitles.": "Dodano jeszcze {count} napisów.",
-  "Added {n} to your Harbor watchlist": "Dodano {n} tytułów do listy do obejrzenia Harbor",
+  "Added {n} to your Loaf watchlist": "Dodano {n} tytułów do listy do obejrzenia Loaf",
   Adding: "Dodawanie",
   Addon: "Dodatek",
   "Addon order": "Kolejność dodatków",
@@ -426,8 +426,8 @@ const catalog01: Record<string, string> = {
   Addresses: "Adresy",
   "Adds Letterboxd and Trakt community ratings to detail pages, covering what OMDb misses.":
     "Dodaje oceny społeczności Letterboxd i Trakt do stron szczegółów, uzupełniając braki w OMDb.",
-  "Adds a Big Picture button to Harbor's navigation. Turn this off to keep it out of the way.":
-    "Dodaje przycisk Big Picture do nawigacji Harbor. Wyłącz tę opcję, aby przycisk nie przeszkadzał.",
+  "Adds a Big Picture button to Loaf's navigation. Turn this off to keep it out of the way.":
+    "Dodaje przycisk Big Picture do nawigacji Loaf. Wyłącz tę opcję, aby przycisk nie przeszkadzał.",
   "Adds a Hide option when you right-click an episode. Hidden episodes disappear from the list and are skipped by Up Next. A Show hidden toggle on each show lets you bring them back.":
     "Dodaje opcję „Ukryj” do menu wyświetlanego po kliknięciu odcinka prawym przyciskiem myszy. Ukryte odcinki znikają z listy i są pomijane przez funkcję Następny odcinek. Przełącznik „Pokaż ukryte” przy każdym serialu pozwala je przywrócić.",
   "Adds a Playlists item to the navigation for browsing movies and shows from your M3U or Xtream playlists (the same ones you add for Live TV). Off by default to keep the nav tidy.":
@@ -471,8 +471,8 @@ const catalog01: Record<string, string> = {
   "After the current show's episodes, Next flows into your queue. Off keeps Next/Previous within the current show only.":
     "Po odcinkach bieżącego serialu przycisk Dalej przechodzi do kolejki. Wyłączenie ogranicza przyciski Dalej/Poprzedni do bieżącego serialu.",
   "After the news": "Po wiadomościach",
-  "After you pick a source, show a subtitle picker so you can set the exact track and language before the video starts. Off by default, Harbor keeps picking one for you automatically.":
-    "Po wybraniu źródła wyświetl wybór napisów, aby przed rozpoczęciem filmu ustawić dokładną ścieżkę i język. Domyślnie wyłączone; Harbor automatycznie wybiera napisy.",
+  "After you pick a source, show a subtitle picker so you can set the exact track and language before the video starts. Off by default, Loaf keeps picking one for you automatically.":
+    "Po wybraniu źródła wyświetl wybór napisów, aby przed rozpoczęciem filmu ustawić dokładną ścieżkę i język. Domyślnie wyłączone; Loaf automatycznie wybiera napisy.",
   "After you stop watching, a stream file stays cached for this long so reopening resumes instead of re-downloading. Older files are cleaned up automatically. Off deletes the file as soon as you leave the player.":
     "Po zakończeniu oglądania plik strumienia pozostaje w pamięci podręcznej przez ten czas, dzięki czemu ponowne otwarcie wznawia odtwarzanie zamiast ponownego pobierania. Starsze pliki są automatycznie usuwane. Wyłączenie tej opcji usuwa plik natychmiast po opuszczeniu odtwarzacza.",
   "After-hours picks": "Propozycje po godzinach",
@@ -557,8 +557,8 @@ const catalog01: Record<string, string> = {
   "An XMLTV address to add listings to channels you already have":
     "Adres XMLTV do dodania programu do już dostępnych kanałów",
   "An actor you keep watching": "Aktor, którego wciąż oglądasz",
-  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Harbor only stores the URLs you install, never the images.":
-    "Pakiet nagród to pojedynczy plik JSON wraz z obrazami, do których się odwołuje. Udostępnij oba publicznie w dowolnym miejscu (na własnym serwerze, w repozytorium GitHub itd.) i udostępnij URL pliku JSON. Harbor przechowuje tylko URL zainstalowanych pakietów, nigdy obrazy.",
+  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Loaf only stores the URLs you install, never the images.":
+    "Pakiet nagród to pojedynczy plik JSON wraz z obrazami, do których się odwołuje. Udostępnij oba publicznie w dowolnym miejscu (na własnym serwerze, w repozytorium GitHub itd.) i udostępnij URL pliku JSON. Loaf przechowuje tylko URL zainstalowanych pakietów, nigdy obrazy.",
   "Anchor Selection": "Wybór punktów odniesienia",
   "Ancient Civilizations": "Starożytne cywilizacje",
   AniList: "AniList",

@@ -43,8 +43,8 @@ const catalog11: Record<string, string> = {
   "Trending on {site}": "{site} 인기 콘텐츠",
   "Trending on {source}": "{source} 인기 콘텐츠",
   "Trending shows": "인기 시리즈",
-  "Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here.":
-    "트렌딩은 Harbor 방문 사이에 별이 얼마나 늘었는지 추적합니다. 내일 애드온 페이지를 다시 열면 가장 많이 급상승한 항목이 여기에 표시됩니다.",
+  "Trending tracks star growth across your Loaf visits. Open the addons page again tomorrow and the top risers will appear here.":
+    "트렌딩은 Loaf 방문 사이에 별이 얼마나 늘었는지 추적합니다. 내일 애드온 페이지를 다시 열면 가장 많이 급상승한 항목이 여기에 표시됩니다.",
   "Trending · Cinemeta": "트렌드 · Cinemeta",
   "Trending, Popular, In Theaters, and the per service rails.":
     "트렌딩, 인기, 극장 상영작 및 서비스별 콘텐츠 행입니다.",
@@ -68,12 +68,12 @@ const catalog11: Record<string, string> = {
   "Try again": "다시 시도",
   "Try another source.": "다른 소스를 사용해 보세요.",
   "Try deploy again": "다시 배포",
-  "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
-    "Harbor에서 애드온 모음을 사용할 수 있도록 Stremio에 로그인해 보세요. 오래되었거나 해외 작품은 보통 Torrentio와 debrid 애드온이 있어야 검색됩니다.",
+  "Try signing in to Stremio so Loaf can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
+    "Loaf에서 애드온 모음을 사용할 수 있도록 Stremio에 로그인해 보세요. 오래되었거나 해외 작품은 보통 Torrentio와 debrid 애드온이 있어야 검색됩니다.",
   "Trying source {n}": "소스 {n} 시도 중",
   Tubi: "Tubi",
-  "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
-    "깔끔하고 네이티브처럼 보이는 창 버튼을 상단 모서리에 배치하며, 마우스를 올리면 라벨이 표시됩니다. macOS에서는 신호등 모양의 점으로 바뀝니다. 시스템 기본 제목 표시줄처럼 자연스러우면서 Harbor와 조화를 이룹니다.",
+  "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Loaf while feeling like your system's own title bar.":
+    "깔끔하고 네이티브처럼 보이는 창 버튼을 상단 모서리에 배치하며, 마우스를 올리면 라벨이 표시됩니다. macOS에서는 신호등 모양의 점으로 바뀝니다. 시스템 기본 제목 표시줄처럼 자연스러우면서 Loaf와 조화를 이룹니다.",
   Tue: "화",
   Tune: "조정",
   "Tune anime": "애니메이션 맞춤 설정",
@@ -86,8 +86,8 @@ const catalog11: Record<string, string> = {
   "Turn Anime4K upscaling on. Only active when shaders are available.":
     "Anime4K 업스케일링을 켭니다. 셰이더를 사용할 수 있을 때만 활성화됩니다.",
   "Turn It Up": "볼륨을 높여요",
-  "Turn anime back on in Harbor's content settings to browse it here.":
-    "여기에서 애니메이션을 탐색하려면 Harbor 콘텐츠 설정에서 애니메이션을 다시 켜세요.",
+  "Turn anime back on in Loaf's content settings to browse it here.":
+    "여기에서 애니메이션을 탐색하려면 Loaf 콘텐츠 설정에서 애니메이션을 다시 켜세요.",
   "Turn it on in Player layout": "플레이어 레이아웃에서 켜기",
   "Turn off": "끄기",
   "Turn off Auto Sync before changing subtitle FPS.":
@@ -95,8 +95,8 @@ const catalog11: Record<string, string> = {
   "Turn off auto-sync": "자동 동기화 끄기",
   "Turn off mobile data so your phone uses Wi-Fi.":
     "휴대폰에서 Wi-Fi를 사용하도록 모바일 데이터를 끄세요.",
-  "Turn off the native window title bar above to use Harbor's hybrid bar instead.":
-    "Harbor의 하이브리드 바를 사용하려면 위에서 네이티브 창 제목 표시줄을 끄세요.",
+  "Turn off the native window title bar above to use Loaf's hybrid bar instead.":
+    "Loaf의 하이브리드 바를 사용하려면 위에서 네이티브 창 제목 표시줄을 끄세요.",
   "Turn off to hide the sync badge during playback.": "재생 중 동기화 배지를 숨기려면 끄세요.",
   "Turn off what you do not have": "사용하지 않는 항목 끄기",
   "Turn on": "켜기",
@@ -120,20 +120,20 @@ const catalog11: Record<string, string> = {
   Turnovers: "턴오버",
   "Turns off the fancy scaling and effects so video just plays. The lightest on your machine. Pick this if anything ever stutters or your fan screams.":
     "고급 스케일링과 효과를 꺼서 영상 재생에 집중합니다. 기기 부하가 가장 낮습니다. 재생이 끊기거나 팬 소음이 심하다면 선택하세요.",
-  "Turns the season button into a full panel: order tabs (Aired, DVD, Absolute, and any the show has) plus a season table with air-date ranges and episode counts. On by default for anime through Harbor's TVDB service, no key needed. Add your own TVDB key to use it for regular shows too.":
-    "시즌 버튼을 전체 패널로 확장합니다. 패널에는 순서 탭(방영, DVD, 절대 순서 및 해당 프로그램에서 제공하는 순서)과 방영일 범위 및 에피소드 수가 있는 시즌 표가 포함됩니다. Harbor의 TVDB 서비스를 통해 애니메이션에는 기본적으로 켜져 있으며 키가 필요하지 않습니다. 일반 프로그램에도 사용하려면 개인 TVDB 키를 추가하세요.",
+  "Turns the season button into a full panel: order tabs (Aired, DVD, Absolute, and any the show has) plus a season table with air-date ranges and episode counts. On by default for anime through Loaf's TVDB service, no key needed. Add your own TVDB key to use it for regular shows too.":
+    "시즌 버튼을 전체 패널로 확장합니다. 패널에는 순서 탭(방영, DVD, 절대 순서 및 해당 프로그램에서 제공하는 순서)과 방영일 범위 및 에피소드 수가 있는 시즌 표가 포함됩니다. Loaf의 TVDB 서비스를 통해 애니메이션에는 기본적으로 켜져 있으며 키가 필요하지 않습니다. 일반 프로그램에도 사용하려면 개인 TVDB 키를 추가하세요.",
   "Turns your phone into a remote for this computer: play, pause, seek, volume, and casting, all from the couch. Open the Wi-Fi address on your phone's browser.":
     "휴대폰을 이 컴퓨터의 리모컨으로 사용하여 소파에서 재생, 일시 정지, 탐색, 음량, 캐스트를 모두 제어할 수 있습니다. 휴대폰 브라우저에서 Wi-Fi 주소를 여세요.",
   "Twist Endings": "반전 결말",
   "Two columns": "2열",
   "Two pages": "두 페이지",
-  "Two paths: Harbor handles the deploy for you, or you do it yourself with wrangler.":
-    "두 가지 방법이 있습니다. Harbor가 대신 배포하거나 wrangler로 직접 배포할 수 있습니다.",
+  "Two paths: Loaf handles the deploy for you, or you do it yourself with wrangler.":
+    "두 가지 방법이 있습니다. Loaf가 대신 배포하거나 wrangler로 직접 배포할 수 있습니다.",
   "Two-factor authentication code": "2단계 인증 코드",
   "Type a key on this TV": "이 TV에서 키 입력",
   "Type into the focused field on the display": "디스플레이에서 포커스된 필드에 입력",
   "Type on your phone": "휴대폰에서 입력",
-  "Type the code showing on that Harbor.": "해당 Harbor에 표시된 코드를 입력하세요.",
+  "Type the code showing on that Loaf.": "해당 Loaf에 표시된 코드를 입력하세요.",
   "Type the same 4-digit PIN again.": "같은 4자리 PIN을 다시 입력하세요.",
   "Type to search…": "검색어 입력…",
   "Type what you want in plain language and let a model find it. Bring your own API key from either service.":
@@ -149,8 +149,8 @@ const catalog11: Record<string, string> = {
   "UFOs & Disclosure": "UFO와 정보 공개",
   "URL + EPG saved": "URL 및 EPG 저장됨",
   "URL is saved and ready to share.": "URL이 저장되었으며 공유할 수 있습니다.",
-  "URL on r/Stremio or wherever your community lives. Other Harbor users paste it into Settings, Harbor Relay,":
-    "URL을 r/Stremio 또는 커뮤니티가 활동하는 곳에 게시하세요. 다른 Harbor 사용자는 설정, Harbor 릴레이에 붙여 넣습니다.",
+  "URL on r/Stremio or wherever your community lives. Other Loaf users paste it into Settings, Loaf Relay,":
+    "URL을 r/Stremio 또는 커뮤니티가 활동하는 곳에 게시하세요. 다른 Loaf 사용자는 설정, Loaf 릴레이에 붙여 넣습니다.",
   "URL saved": "URL 저장됨",
   "URLs can carry debrid keys or tokens; reveal when you need to copy":
     "URL에 Debrid 키나 토큰이 포함될 수 있습니다. 복사해야 할 때만 표시하세요.",
@@ -190,10 +190,10 @@ const catalog11: Record<string, string> = {
   Unreachable: "연결할 수 없음",
   "Unsaved changes to your layout, time format and volume style.":
     "레이아웃, 시간 형식, 볼륨 스타일의 변경 사항이 저장되지 않았습니다.",
-  "Unsupported profile version ({version}). Update Harbor or use an older profile.":
-    "지원되지 않는 프로필 버전({version})입니다. Harbor를 업데이트하거나 이전 프로필을 사용하세요.",
-  "Until you pair, that Harbor ignores anything this computer sends it.":
-    "페어링하기 전까지 해당 Harbor는 이 컴퓨터에서 보내는 모든 명령을 무시합니다.",
+  "Unsupported profile version ({version}). Update Loaf or use an older profile.":
+    "지원되지 않는 프로필 버전({version})입니다. Loaf를 업데이트하거나 이전 프로필을 사용하세요.",
+  "Until you pair, that Loaf ignores anything this computer sends it.":
+    "페어링하기 전까지 해당 Loaf는 이 컴퓨터에서 보내는 모든 명령을 무시합니다.",
   "Until {time} · {dur}": "{time}까지 · {dur}",
   Untitled: "제목 없음",
   "Untitled addon": "제목 없는 애드온",
@@ -231,8 +231,8 @@ const catalog11: Record<string, string> = {
   Updates: "업데이트",
   "Updates & backup": "업데이트 및 백업",
   "Updates & rollback": "업데이트 및 롤백",
-  "Updating separated settings per profile, which may have reset your theme and keys. Harbor still has your old setup saved. Bring it back on this profile, then reload.":
-    "프로필별로 설정을 분리하는 업데이트로 인해 테마와 키가 초기화되었을 수 있습니다. Harbor에 이전 설정이 저장되어 있습니다. 이 프로필에서 복원한 후 다시 불러오세요.",
+  "Updating separated settings per profile, which may have reset your theme and keys. Loaf still has your old setup saved. Bring it back on this profile, then reload.":
+    "프로필별로 설정을 분리하는 업데이트로 인해 테마와 키가 초기화되었을 수 있습니다. Loaf에 이전 설정이 저장되어 있습니다. 이 프로필에서 복원한 후 다시 불러오세요.",
   "Updating {name}": "{name} 업데이트 중",
   "Updating…": "업데이트 중…",
   "Upgrade subtitles when better ones load": "더 나은 자막이 로드되면 교체",
@@ -250,7 +250,7 @@ const catalog11: Record<string, string> = {
   "Use AniList avatar": "AniList 아바타 사용",
   "Use Cinemeta for title metadata": "제목 메타데이터에 Cinemeta 사용",
   "Use Cinemeta instead": "대신 Cinemeta 사용",
-  "Use Harbor's public relay": "Harbor 공개 릴레이 사용",
+  "Use Loaf's public relay": "Loaf 공개 릴레이 사용",
   "Use MyAnimeList avatar": "MyAnimeList 아바타 사용",
   "Use Simkl avatar": "Simkl 아바타 사용",
   "Use Trakt avatar": "Trakt 아바타 사용",
@@ -259,11 +259,11 @@ const catalog11: Record<string, string> = {
     "내장 Cinemeta 대신 설치한 사용자 지정 메타 애드온(예: 현지화된 Cinemeta)을 제목과 설명에 사용합니다. 해당 애드온에 데이터가 없으면 Cinemeta를 사용합니다.",
   "Use a different URL": "다른 URL 사용",
   "Use a different key": "다른 키 사용",
-  "Use a game controller to browse Harbor and control playback. Tune the sticks and see the button map.":
-    "게임 컨트롤러로 Harbor를 탐색하고 재생을 제어합니다. 스틱을 조정하고 버튼 배치를 확인할 수 있습니다.",
-  "Use a game controller to browse Harbor and control playback. Works with Xbox, PlayStation, and most USB or Bluetooth gamepads.":
-    "게임 컨트롤러로 Harbor를 탐색하고 재생을 제어합니다. Xbox, PlayStation 및 대부분의 USB 또는 Bluetooth 게임패드에서 작동합니다.",
-  "Use a gamepad or remote to move around Harbor": "게임패드나 리모컨으로 Harbor를 탐색합니다",
+  "Use a game controller to browse Loaf and control playback. Tune the sticks and see the button map.":
+    "게임 컨트롤러로 Loaf를 탐색하고 재생을 제어합니다. 스틱을 조정하고 버튼 배치를 확인할 수 있습니다.",
+  "Use a game controller to browse Loaf and control playback. Works with Xbox, PlayStation, and most USB or Bluetooth gamepads.":
+    "게임 컨트롤러로 Loaf를 탐색하고 재생을 제어합니다. Xbox, PlayStation 및 대부분의 USB 또는 Bluetooth 게임패드에서 작동합니다.",
+  "Use a gamepad or remote to move around Loaf": "게임패드나 리모컨으로 Loaf를 탐색합니다",
   "Use a separate Stremio account": "별도의 Stremio 계정 사용",
   "Use addon order": "애드온 순서 사용",
   "Use an existing relay": "기존 릴레이 사용",
@@ -277,20 +277,20 @@ const catalog11: Record<string, string> = {
   "Use in Nuvio": "Nuvio에서 사용",
   "Use it": "사용",
   "Use liquid glass": "리퀴드 글래스 사용",
-  "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Harbor.":
-    "검색 필과 행 스크롤 화살표에 리퀴드 글래스를 사용합니다. 아래의 화면 설정은 Harbor의 모든 글래스 표면에 공통으로 적용됩니다.",
+  "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Loaf.":
+    "검색 필과 행 스크롤 화살표에 리퀴드 글래스를 사용합니다. 아래의 화면 설정은 Loaf의 모든 글래스 표면에 공통으로 적용됩니다.",
   "Use live web context": "실시간 웹 컨텍스트 사용",
   "Use live web context (Jina Reader)": "실시간 웹 컨텍스트 사용(Jina Reader)",
   "Use model": "모델 사용",
   "Use mpv engine": "mpv 엔진 사용",
-  "Use my AniList avatar as my Harbor avatar": "AniList 아바타를 Harbor 아바타로 사용",
-  "Use my Simkl avatar as my Harbor avatar": "Simkl 아바타를 Harbor 아바타로 사용",
-  "Use my Trakt avatar as my Harbor avatar": "Trakt 아바타를 Harbor 아바타로 사용",
+  "Use my AniList avatar as my Loaf avatar": "AniList 아바타를 Loaf 아바타로 사용",
+  "Use my Simkl avatar as my Loaf avatar": "Simkl 아바타를 Loaf 아바타로 사용",
+  "Use my Trakt avatar as my Loaf avatar": "Trakt 아바타를 Loaf 아바타로 사용",
   "Use my own server": "내 서버 사용",
   "Use my style": "내 스타일 사용",
   'Use the "personal" key, not the project one.': '프로젝트 키가 아닌 "personal" 키를 사용하세요.',
-  "Use the arrow keys and Enter to move focus through Harbor. Turn this off to keep arrow keys free and disable focus navigation everywhere.":
-    "화살표 키와 Enter로 Harbor 내 포커스를 이동합니다. 화살표 키를 자유롭게 사용하고 모든 포커스 탐색을 비활성화하려면 끄세요.",
+  "Use the arrow keys and Enter to move focus through Loaf. Turn this off to keep arrow keys free and disable focus navigation everywhere.":
+    "화살표 키와 Enter로 Loaf 내 포커스를 이동합니다. 화살표 키를 자유롭게 사용하고 모든 포커스 탐색을 비활성화하려면 끄세요.",
   "Use the button below. If you are not signed in yet TMDB says you do not have permission, which is normal. Click the link in that message to sign in.":
     "아래 버튼을 사용하세요. 아직 로그인하지 않았다면 TMDB에서 권한이 없다고 표시되는데, 이는 정상입니다. 해당 메시지의 링크를 클릭해 로그인하세요.",
   "Use the native window title bar": "시스템 기본 창 제목 표시줄 사용",
@@ -299,18 +299,18 @@ const catalog11: Record<string, string> = {
   "Use the v3 key, not the read access token.": "읽기 액세스 토큰이 아닌 v3 키를 사용하세요.",
   "Use the wss:// scheme, not https://.": "https://가 아닌 wss:// 스킴을 사용하세요.",
   "Use this icon for all states": "모든 상태에 이 아이콘 사용",
-  "Use your Harbor color": "Harbor 색상 사용",
-  "Use your operating system's native title bar and window buttons instead of Harbor's built-in ones. Handy if the in-app buttons ever feel out of reach, like during playback.":
-    "Harbor 내장 제목 표시줄과 창 버튼 대신 운영체제의 기본 요소를 사용합니다. 재생 중처럼 앱 내 버튼에 손이 닿기 어려울 때 유용합니다.",
+  "Use your Loaf color": "Loaf 색상 사용",
+  "Use your operating system's native title bar and window buttons instead of Loaf's built-in ones. Handy if the in-app buttons ever feel out of reach, like during playback.":
+    "Loaf 내장 제목 표시줄과 창 버튼 대신 운영체제의 기본 요소를 사용합니다. 재생 중처럼 앱 내 버튼에 손이 닿기 어려울 때 유용합니다.",
   "Use your own image as the app icon": "내 이미지로 앱 아이콘 설정",
   "Used for streaming availability and the Now Playing release window.":
     "스트리밍 제공 여부와 현재 재생 중 공개 기간에 사용됩니다.",
-  "Used for streaming availability and the Now Playing release window. Pick a country and Harbor can match the interface, metadata, and subtitle languages to it.":
-    "스트리밍 제공 여부와 현재 상영작 공개 기간에 사용됩니다. 국가를 선택하면 Harbor에서 인터페이스, 메타데이터 및 자막 언어를 해당 국가에 맞출 수 있습니다.",
+  "Used for streaming availability and the Now Playing release window. Pick a country and Loaf can match the interface, metadata, and subtitle languages to it.":
+    "스트리밍 제공 여부와 현재 상영작 공개 기간에 사용됩니다. 국가를 선택하면 Loaf에서 인터페이스, 메타데이터 및 자막 언어를 해당 국가에 맞출 수 있습니다.",
   "Used for your cursor in Watch Together, your draw color, and your name pill in chat.":
     "함께 보기의 커서, 그리기 색상, 채팅의 이름표에 사용됩니다.",
-  "Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.":
-    "캐시를 확인하고 링크 제한을 해제하는 데 사용됩니다. Harbor는 자체적으로 계정에 무언가를 추가하거나 제거하지 않습니다.",
+  "Used to check cache and unrestrict links. Loaf never adds or removes anything on your account on its own.":
+    "캐시를 확인하고 링크 제한을 해제하는 데 사용됩니다. Loaf는 자체적으로 계정에 무언가를 추가하거나 제거하지 않습니다.",
   "Used to lift Time's Up and to leave the kids space.":
     "시간 제한을 해제하고 키즈 공간에서 나갈 때 사용합니다.",
   Usenet: "Usenet",
@@ -321,8 +321,8 @@ const catalog11: Record<string, string> = {
   "Uses the directdl endpoint, which skips queueing for anything already cached.":
     "directdl 엔드포인트를 사용하여 이미 캐시된 항목은 대기열에 추가하지 않습니다.",
   "Uses your theme's accent color.": "테마의 강조색을 사용합니다.",
-  "Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Harbor ever sees the results, then Harbor applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Harbor's stream filter to Balanced or Off.":
-    "AIOStreams 또는 다른 통합 애드온을 사용 중인가요? 애드온 자체의 정렬과 필터링은 Harbor가 결과를 받기 전에 애드온 내부에서 적용되고, 그 위에 위에서 설정한 Harbor의 스트림 필터와 결과 순서가 적용됩니다. 결과가 예상보다 적다면 한쪽 필터를 느슨하게 유지하세요. 애드온의 내부 필터를 완화하거나 Harbor의 스트림 필터를 균형 또는 끄기로 설정하세요.",
+  "Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Loaf ever sees the results, then Loaf applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Loaf's stream filter to Balanced or Off.":
+    "AIOStreams 또는 다른 통합 애드온을 사용 중인가요? 애드온 자체의 정렬과 필터링은 Loaf가 결과를 받기 전에 애드온 내부에서 적용되고, 그 위에 위에서 설정한 Loaf의 스트림 필터와 결과 순서가 적용됩니다. 결과가 예상보다 적다면 한쪽 필터를 느슨하게 유지하세요. 애드온의 내부 필터를 완화하거나 Loaf의 스트림 필터를 균형 또는 끄기로 설정하세요.",
   VA: "성우",
   "VHS-era classics": "VHS 시대의 고전",
   VOLUME: "볼륨",
@@ -392,9 +392,9 @@ const catalog11: Record<string, string> = {
   "WWII on Film": "영상으로 보는 제2차 세계대전",
   "Wait after a stall": "끊긴 뒤 대기",
   "Wait for the upload to finish. The relay URL gets written to":
-    "업로드가 끝날 때까지 기다리세요. 릴레이 URL은 Harbor 설정의",
-  "Wait for the upload to finish. The relay URL gets written to {code} in Harbor settings.":
-    "업로드가 완료될 때까지 기다립니다. 릴레이 URL이 Harbor 설정의 {code}에 기록됩니다.",
+    "업로드가 끝날 때까지 기다리세요. 릴레이 URL은 Loaf 설정의",
+  "Wait for the upload to finish. The relay URL gets written to {code} in Loaf settings.":
+    "업로드가 완료될 때까지 기다립니다. 릴레이 URL이 Loaf 설정의 {code}에 기록됩니다.",
   "Wait {seconds}s": "{seconds}초 기다리기",
   "Waiting for": "대기 중:",
   "Waiting for the host to start": "호스트가 시작할 때까지 대기 중",
@@ -404,8 +404,8 @@ const catalog11: Record<string, string> = {
   "Waiting for your TV to hand over what it needs. This takes a moment.":
     "TV에서 필요한 정보를 전달받는 중입니다. 잠시 시간이 걸립니다.",
   Walks: "볼넷",
-  "Want a badge that moves? Drop in a GIF up to 8 MB. Harbor shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
-    "움직이는 배지를 원하시나요? 최대 8 MB의 GIF를 추가하세요. Harbor가 크기를 줄이고 가벼운 애니메이션 형식으로 변환하여 선명하고 빠르게 로드되도록 합니다. 짧고 반복되는 애니메이션이 좋습니다.",
+  "Want a badge that moves? Drop in a GIF up to 8 MB. Loaf shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
+    "움직이는 배지를 원하시나요? 최대 8 MB의 GIF를 추가하세요. Loaf가 크기를 줄이고 가벼운 애니메이션 형식으로 변환하여 선명하고 빠르게 로드되도록 합니다. 짧고 반복되는 애니메이션이 좋습니다.",
   "Want to change the ratio mid-playback? The live aspect button is hidden by default to keep the player tidy.":
     "재생 중에 화면비를 바꾸고 싶으신가요? 플레이어를 깔끔하게 유지하기 위해 실시간 화면비 버튼은 기본적으로 숨겨집니다.",
   "Want to fix it yourself?": "직접 수정하고 싶으신가요?",
@@ -422,8 +422,8 @@ const catalog11: Record<string, string> = {
   "Watch Together needs a relay.": "함께 보기를 사용하려면 릴레이가 필요합니다.",
   "Watch Together panel": "함께 보기 패널",
   "Watch Together relay": "함께 보기 릴레이",
-  "Watch Together rooms are routed through Harbor's hosted relay.":
-    "Watch Together 방은 Harbor의 호스팅 릴레이를 통해 연결됩니다.",
+  "Watch Together rooms are routed through Loaf's hosted relay.":
+    "Watch Together 방은 Loaf의 호스팅 릴레이를 통해 연결됩니다.",
   "Watch Together rooms drop after 6 hours": "함께 보기 방이 6시간 후 종료됨",
   "Watch again": "다시 보기",
   "Watch from the beginning": "처음부터 보기",
@@ -442,8 +442,8 @@ const catalog11: Record<string, string> = {
   "Watched on Trakt": "Trakt에서 시청함",
   "Watched {ago}": "{ago}에 시청",
   Watching: "시청 중",
-  "Watching for ad, analytics, and tracking requests. Harbor itself sends zero telemetry.":
-    "광고, 분석 및 추적 요청을 감시하고 있습니다. Harbor는 원격 측정 데이터를 전혀 전송하지 않습니다.",
+  "Watching for ad, analytics, and tracking requests. Loaf itself sends zero telemetry.":
+    "광고, 분석 및 추적 요청을 감시하고 있습니다. Loaf는 원격 측정 데이터를 전혀 전송하지 않습니다.",
   Watchlist: "관심 목록",
   "Watchlist ({n})": "관심 목록 ({n})",
   "Watchlist badge": "관심 목록 배지",
@@ -454,7 +454,7 @@ const catalog11: Record<string, string> = {
   "We could not find anyone at @{handle}. The handle may have changed or the profile was removed.":
     "@{handle} 사용자를 찾을 수 없습니다. 핸들이 변경되었거나 프로필이 삭제되었을 수 있습니다.",
   "We couldn't find what you were looking for. The wire got snipped: either the page moved, the addon's offline, or something glitched on our end.":
-    "찾으시는 내용을 찾을 수 없습니다. 연결이 끊겼습니다. 페이지가 이동했거나, 애드온이 오프라인이거나, Harbor 측에 오류가 발생했을 수 있습니다.",
+    "찾으시는 내용을 찾을 수 없습니다. 연결이 끊겼습니다. 페이지가 이동했거나, 애드온이 오프라인이거나, Loaf 측에 오류가 발생했을 수 있습니다.",
   "We intend to keep this little footnote area unprofessional, unlike the rest of the project. We hope you enjoy!":
     "프로젝트의 다른 부분과 달리 이 작은 각주 영역은 계속 격식 없이 꾸미려고 합니다. 즐겁게 이용하시기 바랍니다!",
   "We need to check your age before you sail ahead. Three quick questions a working adult would know in their sleep. Get them all right and the adult shelf opens.":
@@ -471,10 +471,10 @@ const catalog11: Record<string, string> = {
     "일회용 복구 키를 표시하고 Discord로 전송합니다. 비밀번호를 잊었을 때 계정을 복구할 수 있는 유일한 방법이므로 반드시 저장하세요.",
   "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.":
     "가입 직후 일회용 복구 키가 표시됩니다. 비밀번호를 잊었을 때 계정을 되찾을 수 있는 유일한 방법이므로 저장해 두세요.",
-  "Wear your Simkl profile picture across Harbor instead of the default.":
-    "기본 이미지 대신 Simkl 프로필 사진을 Harbor 전체에서 사용합니다.",
-  "Wear your Trakt profile picture across Harbor instead of the default.":
-    "기본 이미지 대신 Trakt 프로필 사진을 Harbor 전체에서 사용합니다.",
+  "Wear your Simkl profile picture across Loaf instead of the default.":
+    "기본 이미지 대신 Simkl 프로필 사진을 Loaf 전체에서 사용합니다.",
+  "Wear your Trakt profile picture across Loaf instead of the default.":
+    "기본 이미지 대신 Trakt 프로필 사진을 Loaf 전체에서 사용합니다.",
   Web: "웹",
   "Web build": "웹 빌드",
   Webhooks: "웹후크",
@@ -491,8 +491,8 @@ const catalog11: Record<string, string> = {
   "What each addon is actually serving up right now.":
     "각 애드온이 지금 실제로 제공하는 콘텐츠입니다.",
   "What everyone has been quietly binging this week.": "이번 주 모두가 조용히 몰아본 작품입니다.",
-  "What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows.":
-    "히어로 영역에 표시할 콘텐츠를 설정합니다. 인기 콘텐츠는 Harbor에서 제공하는 최신 인기 목록으로 하루 중 수시로 갱신됩니다. 클래식은 사용자의 홈 행을 사용합니다.",
+  "What fills the hero. Trending is a fresh top list from Loaf, refreshed through the day. Classic uses your own Home rows.":
+    "히어로 영역에 표시할 콘텐츠를 설정합니다. 인기 콘텐츠는 Loaf에서 제공하는 최신 인기 목록으로 하루 중 수시로 갱신됩니다. 클래식은 사용자의 홈 행을 사용합니다.",
   "What fullscreen does": "전체 화면 동작",
   "What gets blurred": "흐리게 처리할 항목",
   "What gets sent": "전송되는 정보",
@@ -522,47 +522,47 @@ const catalog11: Record<string, string> = {
   "What's on your mind?": "무슨 생각을 하고 계신가요?",
   'When Esc would close the player, show a quick confirm first. You can tick "Don\'t ask me again" in that prompt to always leave on Esc.':
     'Esc를 누르면 플레이어가 닫히는 경우 먼저 간단한 확인 창을 표시합니다. 확인 창에서 "다시 묻지 않기"를 선택하면 Esc를 누를 때 항상 바로 나갑니다.',
-  "When Harbor sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
-    "Harbor가 포그라운드에서 유휴 상태이면 시계와 인기 콘텐츠를 표시하며 영화 같은 배경 화면을 천천히 전환합니다. 움직이거나 키를 누르면 원래 화면으로 돌아갑니다. 기본적으로 꺼져 있습니다.",
+  "When Loaf sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
+    "Loaf가 포그라운드에서 유휴 상태이면 시계와 인기 콘텐츠를 표시하며 영화 같은 배경 화면을 천천히 전환합니다. 움직이거나 키를 누르면 원래 화면으로 돌아갑니다. 기본적으로 꺼져 있습니다.",
   "When a movie or episode starts, briefly show its IMDb parental guide (violence, profanity, substances, frightening scenes and more) with severity. Fades on its own.":
     "영화나 에피소드가 시작될 때 IMDb의 보호자 가이드(폭력, 비속어, 약물, 공포 장면 등)와 심각도를 잠시 표시합니다. 자동으로 사라집니다.",
   "When a new episode airs": "새 에피소드가 방영될 때",
   "When a new season premieres": "새 시즌이 공개될 때",
-  "When a release ships multiple audio tracks, Harbor selects the first match from this list.":
-    "릴리스에 오디오 트랙이 여러 개 있으면 Harbor가 이 목록에서 처음 일치하는 트랙을 선택합니다.",
-  "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own.":
-    "자막이 빠르거나 늦으면 Harbor가 음성을 분석해 타이밍을 자동으로 보정합니다.",
-  "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default.":
-    "자막이 빠르거나 느리면 Harbor가 음성을 분석해 타이밍을 자동으로 보정합니다. 기본값은 꺼짐입니다.",
+  "When a release ships multiple audio tracks, Loaf selects the first match from this list.":
+    "릴리스에 오디오 트랙이 여러 개 있으면 Loaf가 이 목록에서 처음 일치하는 트랙을 선택합니다.",
+  "When a subtitle runs early or late, Loaf measures the speech and corrects the timing on its own.":
+    "자막이 빠르거나 늦으면 Loaf가 음성을 분석해 타이밍을 자동으로 보정합니다.",
+  "When a subtitle runs early or late, Loaf measures the speech and corrects the timing on its own. Off by default.":
+    "자막이 빠르거나 느리면 Loaf가 음성을 분석해 타이밍을 자동으로 보정합니다. 기본값은 꺼짐입니다.",
   "When a title is in your local library": "작품이 로컬 라이브러리에 있을 때",
   "When an episode ends, automatically start the next one. Off lets the episode finish and stop.":
     "에피소드가 끝나면 다음 에피소드를 자동으로 재생합니다. 끄면 해당 에피소드가 끝난 뒤 재생이 중지됩니다.",
-  "When auto-playing the next episode, keep the same release/source you were just watching instead of Harbor's top-ranked stream. Falls back to the best stream if that source isn't available.":
-    "다음 에피소드를 자동 재생할 때 Harbor에서 가장 높은 순위의 스트림 대신 방금 보던 것과 같은 릴리스/소스를 유지합니다. 해당 소스를 사용할 수 없으면 최적의 스트림을 사용합니다.",
+  "When auto-playing the next episode, keep the same release/source you were just watching instead of Loaf's top-ranked stream. Falls back to the best stream if that source isn't available.":
+    "다음 에피소드를 자동 재생할 때 Loaf에서 가장 높은 순위의 스트림 대신 방금 보던 것과 같은 릴리스/소스를 유지합니다. 해당 소스를 사용할 수 없으면 최적의 스트림을 사용합니다.",
   "When in fullscreen, Esc leaves fullscreen instead of closing the player. Press Esc again to close. Turn off to make Esc always close.":
     "전체 화면에서 Esc를 누르면 플레이어가 닫히지 않고 전체 화면이 종료됩니다. 다시 Esc를 누르면 닫힙니다. Esc를 누를 때 항상 닫히게 하려면 끄세요.",
   "When off, a P2P transfer stops the moment you close or switch the stream, so nothing keeps downloading in the background. Turn on to let it keep going after you leave; manage or pause those from the Downloads tab.":
     "끄면 스트림을 닫거나 전환하는 즉시 P2P 전송이 중지되어 백그라운드에서 다운로드되지 않습니다. 나간 후에도 계속 다운로드하려면 켜세요. 다운로드 탭에서 관리하거나 일시 정지할 수 있습니다.",
-  "When on, a connected controller moves focus around Harbor and drives the player. Turn it off to ignore all controllers.":
-    "켜면 연결된 컨트롤러로 Harbor의 포커스를 이동하고 플레이어를 조작할 수 있습니다. 모든 컨트롤러를 무시하려면 끄세요.",
+  "When on, a connected controller moves focus around Loaf and drives the player. Turn it off to ignore all controllers.":
+    "켜면 연결된 컨트롤러로 Loaf의 포커스를 이동하고 플레이어를 조작할 수 있습니다. 모든 컨트롤러를 무시하려면 끄세요.",
   "When people share a collection it shows up here. Build one you love and share it, that is how it starts.":
     "다른 사용자가 컬렉션을 공유하면 여기에 표시됩니다. 마음에 드는 컬렉션을 만들어 공유해 보세요. 그렇게 시작됩니다.",
-  "When playback starts, Harbor automatically finds and loads a subtitle in one of these languages, so you never have to search by hand. The first available match wins, so put your main language first.":
-    "재생이 시작되면 Harbor가 이 언어 중 하나의 자막을 자동으로 찾아 불러오므로 직접 검색할 필요가 없습니다. 먼저 찾은 일치 항목이 선택되므로 주 언어를 맨 위에 두세요.",
-  "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
-    "재생을 시작하면 Harbor가 선택한 언어 중 하나로 된 자막을 자동으로 찾아 불러옵니다. 먼저 찾은 자막이 사용되므로 주 언어를 맨 위에 두세요.",
-  "When playback starts, Harbor finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
-    "재생이 시작되면 Harbor가 다음 언어 중 하나의 자막을 찾아 불러옵니다. 먼저 찾은 자막이 사용되므로 주 언어를 맨 앞에 두세요.",
+  "When playback starts, Loaf automatically finds and loads a subtitle in one of these languages, so you never have to search by hand. The first available match wins, so put your main language first.":
+    "재생이 시작되면 Loaf가 이 언어 중 하나의 자막을 자동으로 찾아 불러오므로 직접 검색할 필요가 없습니다. 먼저 찾은 일치 항목이 선택되므로 주 언어를 맨 위에 두세요.",
+  "When playback starts, Loaf finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
+    "재생을 시작하면 Loaf가 선택한 언어 중 하나로 된 자막을 자동으로 찾아 불러옵니다. 먼저 찾은 자막이 사용되므로 주 언어를 맨 위에 두세요.",
+  "When playback starts, Loaf finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
+    "재생이 시작되면 Loaf가 다음 언어 중 하나의 자막을 찾아 불러옵니다. 먼저 찾은 자막이 사용되므로 주 언어를 맨 앞에 두세요.",
   "When the Up Next pill appears before an episode ends. Auto scales to the episode length, so short episodes stop prompting so early. Off hides it.":
     "에피소드가 끝나기 전에 다음 재생 알림을 표시할 시점을 설정합니다. 자동은 에피소드 길이에 맞춰 조절하므로 짧은 에피소드에서 너무 일찍 표시되지 않습니다. 끄면 숨깁니다.",
   "When the audio already matches your subtitle language, pick a forced track (foreign dialogue and signs only) instead of full subtitles. If the file has no forced track, subtitles stay off.":
     "오디오가 이미 자막 언어와 일치하면 전체 자막 대신 강제 자막 트랙(외국어 대사와 표지판만)을 선택합니다. 파일에 강제 자막 트랙이 없으면 자막은 꺼진 상태로 유지됩니다.",
   "When the latest episode ends": "최신 에피소드가 끝날 때",
   "When the latest episode ends (Hide / Timer)": "최신 에피소드 종료 시(숨기기 / 타이머)",
-  "When you back out of a title, Harbor saves a frame so the Continue Watching card looks like the spot you left.":
-    "작품에서 나가면 Harbor가 프레임을 저장하여 이어보기 카드에 마지막으로 본 장면이 표시되게 합니다.",
-  "When you back out of a title, Harbor saves a frame so the Continue Watching card looks like the spot you left. Tune how long they stick around, or wipe them all.":
-    "작품에서 나가면 Harbor가 프레임을 저장하여 이어보기 카드에 마지막으로 본 장면이 표시되게 합니다. 보관 기간을 조정하거나 모두 삭제할 수 있습니다.",
+  "When you back out of a title, Loaf saves a frame so the Continue Watching card looks like the spot you left.":
+    "작품에서 나가면 Loaf가 프레임을 저장하여 이어보기 카드에 마지막으로 본 장면이 표시되게 합니다.",
+  "When you back out of a title, Loaf saves a frame so the Continue Watching card looks like the spot you left. Tune how long they stick around, or wipe them all.":
+    "작품에서 나가면 Loaf가 프레임을 저장하여 이어보기 카드에 마지막으로 본 장면이 표시되게 합니다. 보관 기간을 조정하거나 모두 삭제할 수 있습니다.",
   "When you exit fullscreen, return the window to exactly where it was. Turn off to center it on screen instead.":
     "전체 화면을 종료하면 창을 이전 위치로 정확히 되돌립니다. 화면 중앙에 표시하려면 끄세요.",
   "When you exit playback, keep the window fullscreen instead of dropping back to a window. Turn off to leave fullscreen automatically whenever the player closes.":
@@ -604,17 +604,17 @@ const catalog11: Record<string, string> = {
   "Which line sits where while both are on screen.":
     "두 자막이 화면에 함께 표시될 때 각 줄의 위치입니다.",
   "Which order": "정렬 순서",
-  "Which subtitle Harbor lands on when more than one is available.":
-    "자막이 여러 개일 때 Harbor가 처음 선택할 자막입니다.",
+  "Which subtitle Loaf lands on when more than one is available.":
+    "자막이 여러 개일 때 Loaf가 처음 선택할 자막입니다.",
   "Which subtitle languages, in order?": "자막 언어 우선순위",
   "While auto-sync is on": "자동 동기화가 켜져 있는 동안",
-  "While beta updates are on, Harbor offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one.":
-    "베타 업데이트가 켜져 있으면 Harbor가 다음 확인 때 최신 빌드를 다시 제안합니다. 이전 버전을 계속 사용하려면 위에서 베타 업데이트를 끄세요.",
+  "While beta updates are on, Loaf offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one.":
+    "베타 업데이트가 켜져 있으면 Loaf가 다음 확인 때 최신 빌드를 다시 제안합니다. 이전 버전을 계속 사용하려면 위에서 베타 업데이트를 끄세요.",
   "While the world's asleep": "세상이 잠든 사이",
   "While you watch": "시청 중",
   White: "흰색",
-  "Who keeps the lights on, what Harbor is built on, and where to put money if you want to.":
-    "Harbor를 운영하는 주체, Harbor의 기반 기술, 후원하고 싶을 때 보낼 곳을 알아보세요.",
+  "Who keeps the lights on, what Loaf is built on, and where to put money if you want to.":
+    "Loaf를 운영하는 주체, Loaf의 기반 기술, 후원하고 싶을 때 보낼 곳을 알아보세요.",
   "Who pays for the servers, and where to put money if you want to.":
     "서버 비용을 누가 부담하는지, 후원하고 싶다면 어디에 해야 하는지 안내합니다.",
   "Who watches on the TV. The roster already syncs from your account, so add people here on the computer and they appear on the TV.":
@@ -714,8 +714,8 @@ const catalog11: Record<string, string> = {
   "You are not a member yet. Accept to join and take part.":
     "아직 멤버가 아닙니다. 수락하여 가입하고 참여하세요.",
   "You are set up": "설정이 완료되었습니다.",
-  "You are solely responsible for what you connect and for complying with copyright and each site's terms. Harbor bundles and endorses no sites; it only runs the config you supply.":
-    "연결하는 대상과 저작권 및 각 사이트의 이용 약관 준수에 대한 책임은 전적으로 사용자에게 있습니다. Harbor는 어떤 사이트도 번들로 제공하거나 보증하지 않으며, 사용자가 제공한 구성만 실행합니다.",
+  "You are solely responsible for what you connect and for complying with copyright and each site's terms. Loaf bundles and endorses no sites; it only runs the config you supply.":
+    "연결하는 대상과 저작권 및 각 사이트의 이용 약관 준수에 대한 책임은 전적으로 사용자에게 있습니다. Loaf는 어떤 사이트도 번들로 제공하거나 보증하지 않으며, 사용자가 제공한 구성만 실행합니다.",
   "You can switch later in Settings under Library & metadata.":
     "나중에 설정의 보관함 및 메타데이터에서 변경할 수 있습니다.",
   "You earned a new badge": "새 배지를 획득했습니다",
@@ -746,9 +746,9 @@ const catalog11: Record<string, string> = {
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":
     "어느 쪽을 선택해도 방에는 남아 있습니다. 다른 사람들과 계속 시청하거나 플레이어에서 나가세요.",
   "You're in": "로그인되었습니다",
-  "You're leaving Harbor": "Harbor에서 나갑니다",
-  "You're modding your own client. Custom JS has full access to your Harbor session. Only paste code you wrote or fully trust.":
-    "자신의 클라이언트를 직접 수정하는 기능입니다. 사용자 지정 JS는 Harbor 세션에 완전히 접근할 수 있습니다. 직접 작성했거나 전적으로 신뢰하는 코드만 붙여 넣으세요.",
+  "You're leaving Loaf": "Loaf에서 나갑니다",
+  "You're modding your own client. Custom JS has full access to your Loaf session. Only paste code you wrote or fully trust.":
+    "자신의 클라이언트를 직접 수정하는 기능입니다. 사용자 지정 JS는 Loaf 세션에 완전히 접근할 수 있습니다. 직접 작성했거나 전적으로 신뢰하는 코드만 붙여 넣으세요.",
   "You're offline": "오프라인 상태입니다",
   "You're offline. Your downloads still play.":
     "오프라인 상태입니다. 다운로드한 항목은 계속 재생할 수 있습니다.",
@@ -774,10 +774,10 @@ const catalog11: Record<string, string> = {
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "이 TV의 이어보기, 관심 목록 및 애드온입니다.",
   "Your Discovery Queue": "내 탐색 대기열",
-  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
-    "HTML과 CSS는 샌드박스 프레임 안에서 렌더링되며 Harbor의 나머지 영역과 완전히 분리됩니다. 작은 독립형 페이지처럼 작성하세요. 글꼴과 페이지 배경은 위에서 별도로 설정하며 전체 프로필에 적용됩니다.",
-  "Your Harbor account": "내 Harbor 계정",
-  "Your Harbor account is signed in on the TV.": "TV에서 Harbor 계정에 로그인되어 있습니다.",
+  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Loaf. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
+    "HTML과 CSS는 샌드박스 프레임 안에서 렌더링되며 Loaf의 나머지 영역과 완전히 분리됩니다. 작은 독립형 페이지처럼 작성하세요. 글꼴과 페이지 배경은 위에서 별도로 설정하며 전체 프로필에 적용됩니다.",
+  "Your Loaf account": "내 Loaf 계정",
+  "Your Loaf account is signed in on the TV.": "TV에서 Loaf 계정에 로그인되어 있습니다.",
   "Your IP or device is blocked. Some providers geo restrict or limit how many devices can connect at once.":
     "IP 또는 기기가 차단되었습니다. 일부 제공업체는 지역을 제한하거나 동시 접속 기기 수를 제한합니다.",
   "Your Letterboxd password": "Letterboxd 비밀번호",

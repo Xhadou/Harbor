@@ -3,8 +3,8 @@ const plugins: Record<string, string> = {
   Repositories: "Repositori",
   "Installed plugins": "Plugin terpasang",
   "Plugin repositories": "Repositori plugin",
-  "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
-    "Plugin berjalan di aplikasi desktop. Buka Harbor di komputer Anda untuk menambah dan mengelolanya.",
+  "Plugins run in the desktop app. Open Loaf on your computer to add and manage them.":
+    "Plugin berjalan di aplikasi desktop. Buka Loaf di komputer Anda untuk menambah dan mengelolanya.",
   "Use plugins": "Gunakan plugin",
   "Group by repository": "Kelompokkan per repositori",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
@@ -28,7 +28,7 @@ const plugins: Record<string, string> = {
   Script: "Skrip",
   Verified: "Terverifikasi",
   "v{version} available": "v{version} tersedia",
-  "Needs Harbor {version} or newer.": "Membutuhkan Harbor {version} atau lebih baru.",
+  "Needs Loaf {version} or newer.": "Membutuhkan Loaf {version} atau lebih baru.",
   "This file is not a stream plugin.": "File ini bukan plugin stream.",
   "Turned off by its repository.": "Dimatikan oleh repositorinya.",
   "Plugin files changed on disk. Reinstall it from its repository.":
@@ -69,11 +69,11 @@ const plugins: Record<string, string> = {
   "Removed {name}.": "{name} dihapus.",
   "Updated {name} to v{version}.": "{name} diperbarui ke v{version}.",
   "Reverted {name} to v{version}.": "{name} dikembalikan ke v{version}.",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
-    "Tempel tautan manifest dari repositori yang Anda percaya. Harbor membaca repositori plugin miliknya dan repositori skrip penyedia apa adanya, dan tidak memasang apa pun sampai Anda memilihnya.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
+    "Tempel tautan manifest dari repositori yang Anda percaya. Loaf membaca repositori plugin miliknya dan repositori skrip penyedia apa adanya, dan tidak memasang apa pun sampai Anda memilihnya.",
   "Repository link": "Tautan repositori",
-  "Any GitHub link works, raw or not. Harbor adds /manifest.json when it is missing. Paste several to add them all.":
-    "Tautan GitHub apa pun bisa, raw atau bukan. Harbor menambahkan /manifest.json jika tidak ada. Tempel beberapa untuk menambahkan semuanya.",
+  "Any GitHub link works, raw or not. Loaf adds /manifest.json when it is missing. Paste several to add them all.":
+    "Tautan GitHub apa pun bisa, raw atau bukan. Loaf menambahkan /manifest.json jika tidak ada. Tempel beberapa untuk menambahkan semuanya.",
   "Only https links are accepted.": "Hanya tautan https yang diterima.",
   "That link did not answer.": "Tautan itu tidak merespons.",
   "Already added.": "Sudah ditambahkan.",
@@ -98,8 +98,8 @@ const plugins: Record<string, string> = {
   "Checksum did not match the manifest.": "Checksum tidak cocok dengan manifest.",
   "Checking for updates": "Memeriksa pembaruan",
   "Check repositories daily": "Periksa repositori setiap hari",
-  "Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.":
-    "Sekali sehari, cari versi yang lebih baru dan tampilkan tombol Perbarui di sini. Harbor tidak pernah memasang pembaruan sendiri.",
+  "Once a day, look for newer versions and show an Update button here. Loaf never installs an update by itself.":
+    "Sekali sehari, cari versi yang lebih baru dan tampilkan tombol Perbarui di sini. Loaf tidak pernah memasang pembaruan sendiri.",
   "Settings this plugin asked for. Stored on this computer only.":
     "Pengaturan yang diminta plugin ini. Disimpan hanya di komputer ini.",
   "This plugin's settings form failed to load: {error}":
@@ -107,14 +107,14 @@ const plugins: Record<string, string> = {
   "{n} of {m} answered, {k} failed": "{n} dari {m} menjawab, {k} gagal",
   "Install all": "Pasang semua",
   "Installing {done} of {total}": "Memasang {done} dari {total}",
-  "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
-    "Skrip kecil yang menemukan stream, manga, dan buku di situs yang tidak dikenal Harbor, dipasang dari repositori pilihan Anda.",
+  "Small scripts that find streams, manga and books on sites Loaf does not know about, installed from repositories you choose.":
+    "Skrip kecil yang menemukan stream, manga, dan buku di situs yang tidak dikenal Loaf, dipasang dari repositori pilihan Anda.",
   "Remove all": "Hapus semua",
   "This does not look like a plugin repository.": "Ini tidak tampak seperti repositori plugin.",
-  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
-    "Tempel tautan manifes dari repositori yang Anda percayai. Harbor tidak memasang apa pun sampai Anda memilihnya.",
-  "This version of Harbor does not run Android extensions.":
-    "Versi Harbor ini tidak menjalankan ekstensi Android.",
+  "Paste the manifest link of a repository you trust. Loaf installs nothing until you choose to.":
+    "Tempel tautan manifes dari repositori yang Anda percayai. Loaf tidak memasang apa pun sampai Anda memilihnya.",
+  "This version of Loaf does not run Android extensions.":
+    "Versi Loaf ini tidak menjalankan ekstensi Android.",
 };
 
 export default plugins;

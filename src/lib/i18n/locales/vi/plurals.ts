@@ -1,12 +1,12 @@
 const plurals: Record<string, string> = {
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "Thêm {n} tựa phim từ danh sách xem Harbor vào Trakt? Trakt sẽ bỏ qua các tựa phim đã có.",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "Thêm {n} tựa phim từ danh sách xem Harbor vào Trakt? Trakt sẽ bỏ qua các tựa phim đã có.",
-  "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "Thêm {n} tựa phim từ danh sách xem Trakt vào Harbor?",
-  "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "Thêm {n} tựa phim từ danh sách xem Trakt vào Harbor?",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#one":
+    "Thêm {n} tựa phim từ danh sách xem Loaf vào Trakt? Trakt sẽ bỏ qua các tựa phim đã có.",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#few":
+    "Thêm {n} tựa phim từ danh sách xem Loaf vào Trakt? Trakt sẽ bỏ qua các tựa phim đã có.",
+  "Add {n} titles from your Trakt watchlist to Loaf?#one":
+    "Thêm {n} tựa phim từ danh sách xem Trakt vào Loaf?",
+  "Add {n} titles from your Trakt watchlist to Loaf?#few":
+    "Thêm {n} tựa phim từ danh sách xem Trakt vào Loaf?",
   "After {n} episodes#one": "Sau {n} tập",
   "After {n} episodes#few": "Sau {n} tập",
   "All {n} channels loaded#one": "Đã tải đủ {n} kênh",

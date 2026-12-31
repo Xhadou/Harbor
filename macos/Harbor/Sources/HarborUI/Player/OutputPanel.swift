@@ -3,7 +3,7 @@ import HarborKit
 import HarborPlayer
 import SwiftUI
 
-// Where Harbor's sound comes out, picked over the film as the Mac's own Sound menu does it.
+// Where Loaf's sound comes out, picked over the film as the Mac's own Sound menu does it.
 
 extension PlayerModel {
     /// "" is whatever the Mac plays through. The settings page has the same choice.

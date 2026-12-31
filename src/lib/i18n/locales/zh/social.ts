@@ -3,12 +3,12 @@ const social: Record<string, string> = {
   "Pick it from the home view to follow.": "在首页中选择即可关注。",
   "Next and Previous follow this show": "“下一项”和“上一项”将按本剧顺序跳转",
   "The TMDB community score.": "TMDB 社区评分。",
-  "Watch Together rooms are routed through Harbor's hosted relay.":
-    "“共同观看”房间通过 Harbor 托管的中继连接。",
+  "Watch Together rooms are routed through Loaf's hosted relay.":
+    "“共同观看”房间通过 Loaf 托管的中继连接。",
   "Living-room focus, floating glass chrome.": "专为客厅操控优化的悬浮玻璃质感界面。",
   "Copied. Paste it to your friend.": "已复制，请粘贴给好友。",
-  "The Harbor relay is a Cloudflare Worker that hosts WebSocket rooms for Watch Together. Each user runs their own. There is no central Harbor server.":
-    "Harbor Relay 是一个 Cloudflare Worker，为“一起看”功能托管 WebSocket 房间。每位用户都运行自己的实例，不存在中央 Harbor 服务器。",
+  "The Loaf relay is a Cloudflare Worker that hosts WebSocket rooms for Watch Together. Each user runs their own. There is no central Loaf server.":
+    "Loaf Relay 是一个 Cloudflare Worker，为“一起看”功能托管 WebSocket 房间。每位用户都运行自己的实例，不存在中央 Loaf 服务器。",
   "The test calls {code} and confirms the worker is reachable and running a current version. A passing test means Watch Together rooms will connect.":
     "测试会调用 {code}，确认 Worker 可访问且运行的是当前版本。测试通过表示“一起看”房间可以连接。",
   "If the Watch Together popover shows an outdated-relay banner, redeploying with the steps above is the fix. The banner clears automatically the next time you connect once the relay reports the current version.":
@@ -25,8 +25,8 @@ const social: Record<string, string> = {
   "Watch Together": "一起看",
   "Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "请重新部署以获取最新的“一起看”修复。新版本上线后，应用内横幅会自动消失。",
-  "Connect Discord or Telegram and Harbor posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
-    "连接 Discord 或 Telegram 后，你关注的内容即将上线时，Harbor 会发送消息。请先点击“测试”给自己发送一条示例消息。",
+  "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
+    "连接 Discord 或 Telegram 后，你关注的内容即将上线时，Loaf 会发送消息。请先点击“测试”给自己发送一条示例消息。",
   "and confirms the worker is reachable and running a current version. A passing test means Watch Together rooms will connect.":
     "并确认 Worker 可访问且运行的是当前版本。测试通过即表示“一起看”房间可以连接。",
   "A relay URL is shareable. Anyone with the URL can join Watch Together rooms hosted on your relay. The unique":
@@ -41,10 +41,10 @@ const social: Record<string, string> = {
   "Downloaded from community": "从社区下载",
   "Choose how Watch Together and the minimize, maximize, and close buttons look. Liquid glass replaces the clean transparent controls.":
     "选择“一起看”以及最小化、最大化和关闭按钮的样式。“液态玻璃”会取代“简洁透明”控件。",
-  "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
-    "维持 Harbor 后端在线需要真金白银，而 ElfHosted 承担了这笔费用，社区无需付费。订阅 ElfHosted 是让这一切持续下去的最佳方式，而且这不是捐款。你自己的部署可以获得完善的基础设施，同时 Harbor 也能继续获得资金支持。",
-  "Harbor speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
-    "Harbor 使用 Stremio 的插件协议，整个插件生态都源自他们的工作。Stremio 由社区资助，提供支持的用户可以抢先体验实验性功能。如果你有余力，也请支持他们。",
+  "Keeping Loaf's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Loaf stays funded at the same time.":
+    "维持 Loaf 后端在线需要真金白银，而 ElfHosted 承担了这笔费用，社区无需付费。订阅 ElfHosted 是让这一切持续下去的最佳方式，而且这不是捐款。你自己的部署可以获得完善的基础设施，同时 Loaf 也能继续获得资金支持。",
+  "Loaf speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
+    "Loaf 使用 Stremio 的插件协议，整个插件生态都源自他们的工作。Stremio 由社区资助，提供支持的用户可以抢先体验实验性功能。如果你有余力，也请支持他们。",
   "Add a review": "添加短评",
   "Edit your review": "编辑你的短评",
   "Write a review": "撰写短评",
@@ -76,15 +76,15 @@ const social: Record<string, string> = {
   "Room code": "房间码",
   "Copy room code": "复制房间码",
   "Leave room": "离开房间",
-  "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
-    "重新部署即可获取最新的“一起看”修复。Harbor 的公共中继会自动更新。",
+  "Redeploy it to get the latest Watch Together fixes. Loaf's public relay updates on its own.":
+    "重新部署即可获取最新的“一起看”修复。Loaf 的公共中继会自动更新。",
   "Start a room first.": "请先创建房间。",
   "Once you're in a room you can copy a link that joins anyone instantly: it sets the relay URL and the room code in one click.":
     "进入房间后，您可以复制一个链接，让任何人立即加入：只需点击一次，即可同时设置中继 URL 和房间码。",
   "Invite link": "邀请链接",
   "Copy invite link": "复制邀请链接",
-  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
-    "任何在 Harbor 中打开此链接的人都会自动设置中继 URL 和房间码。",
+  "Anyone who opens this link in Loaf gets the relay URL and room code set automatically.":
+    "任何在 Loaf 中打开此链接的人都会自动设置中继 URL 和房间码。",
   "Play Together": "一起观看",
   "Failed to post comment": "发表评论失败",
   "Write a comment...": "发表评论…",
@@ -161,7 +161,7 @@ const social: Record<string, string> = {
   "A share matching your months worked": "与你实际工作月数相对应的薪资",
   "Follow them out?": "要一起退出吗？",
   "Stay in party": "留在派对中",
-  "Harbor Staff": "Harbor 工作人员",
+  "Loaf Staff": "Loaf 工作人员",
   "Share watch activity": "分享观看动态",
   "Share live watching status": "分享实时观看状态",
   "It goes to a quick review, then it's live for everyone.": "通过快速审核后，所有人都能使用。",
@@ -177,8 +177,8 @@ const social: Record<string, string> = {
     "TMDB 会确认密钥已创建。点击其提供的链接，即可查看 API 密钥详情。",
   "Community index": "社区指数",
   "Ranked by the {site} community from their public index.": "根据{site}社区的公开指数排名。",
-  "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
-    "抱歉，Harbor 上次运行时崩溃了。你可以查看详情并选择是否发送报告。",
+  "Sorry, Loaf crashed the last time it was running. You can review the details and choose whether to send a report.":
+    "抱歉，Loaf 上次运行时崩溃了。你可以查看详情并选择是否发送报告。",
   "Update in review": "更新审核中",
   "Push updates, flip visibility, and track where each one is in review.":
     "推送更新、切换可见性并跟踪每个主题的审核状态。",

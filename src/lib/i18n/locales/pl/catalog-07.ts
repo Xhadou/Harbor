@@ -63,12 +63,12 @@ const catalog07: Record<string, string> = {
   "If inactive for": "Jeśli nieaktywna przez",
   "1 month": "1 miesiąc",
   "Your recovery key": "Twój klucz odzyskiwania",
-  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
-    "Zapisz go w menedżerze haseł albo zanotuj. Harbor nie może pokazać go ponownie, a to sposób na powrót, gdy żadne z Twoich urządzeń nie jest pod ręką.",
+  "Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around.":
+    "Zapisz go w menedżerze haseł albo zanotuj. Loaf nie może pokazać go ponownie, a to sposób na powrót, gdy żadne z Twoich urządzeń nie jest pod ręką.",
   "I've saved it": "Zapisałem go",
   "Approve from another device": "Zatwierdź na innym urządzeniu",
-  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
-    "Na urządzeniu z Twoimi logowaniami otwórz Ustawienia › Konto Harbor › Dodaj urządzenie i wpisz ten kod:",
+  "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:":
+    "Na urządzeniu z Twoimi logowaniami otwórz Ustawienia › Konto Loaf › Dodaj urządzenie i wpisz ten kod:",
   "Waiting for your other device…": "Czekam na drugie urządzenie…",
   "That recovery key didn't work.": "Ten klucz odzyskiwania nie zadziałał.",
   "No device is asking with that code yet. Check it and try again.":
@@ -78,22 +78,22 @@ const catalog07: Record<string, string> = {
   "Type the code the new device shows.": "Wpisz kod wyświetlany przez nowe urządzenie.",
   Code: "Kod",
   "Sent. The other device finishes on its own.": "Wysłano. Drugie urządzenie dokończy samo.",
-  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
-    "Harbor zamyka Twoje logowania do Stremio i klucze kluczem, który mają tylko Twoje urządzenia, więc serwer Harbor nie może ich odczytać.",
+  "Loaf locks your Stremio sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.":
+    "Loaf zamyka Twoje logowania do Stremio i klucze kluczem, który mają tylko Twoje urządzenia, więc serwer Loaf nie może ich odczytać.",
   "This device needs your key": "To urządzenie potrzebuje Twojego klucza",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Zatwierdź je na urządzeniu, które ma już Twoje logowania, albo użyj klucza odzyskiwania.",
   "New recovery key": "Nowy klucz odzyskiwania",
   Copy: "Kopiuj",
   Done: "Gotowe",
-  "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
-    "Miej Harbor zawsze pod ręką. Zamykaj aplikację do zasobnika systemowego zamiast ją wyłączać i steruj nią z menu zasobnika. Te ustawienia są również na bieżąco odzwierciedlane w menu zasobnika.",
+  "Keep Loaf a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
+    "Miej Loaf zawsze pod ręką. Zamykaj aplikację do zasobnika systemowego zamiast ją wyłączać i steruj nią z menu zasobnika. Te ustawienia są również na bieżąco odzwierciedlane w menu zasobnika.",
   "Keep Watching": "Oglądaj dalej",
   "Keep anime in the Anime room only": "Pokazuj anime tylko w sekcji Anime",
   "Keep anyway": "Użyj mimo to",
   "Keep at most": "Zachowaj maksymalnie",
   "Keep cached files for": "Przechowuj pliki w pamięci podręcznej przez",
-  "Keep controlling Harbor in the background": "Steruj Harbor także w tle",
+  "Keep controlling Loaf in the background": "Steruj Loaf także w tle",
   "Keep downloading after you leave": "Kontynuuj pobieranie po wyjściu",
   "Keep editing": "Kontynuuj edycję",
   "Keep frames for": "Zachowuj klatki przez",
@@ -103,7 +103,7 @@ const catalog07: Record<string, string> = {
   "Keep picking": "Wybieraj dalej",
   "Keep same source on next episode": "Zachowaj to samo źródło w następnym odcinku",
   "Keep setting up": "Kontynuuj konfigurację",
-  "Keep the Harbor window above other windows.": "Utrzymuj okno Harbor nad innymi oknami.",
+  "Keep the Loaf window above other windows.": "Utrzymuj okno Loaf nad innymi oknami.",
   "Keep the Library Watchlist tab limited to titles you added in Stremio. Turn this off to also include anything Stremio auto-added when you pressed play.":
     "Ogranicz kartę Lista do obejrzenia w Bibliotece do tytułów dodanych w Stremio. Wyłącz tę opcję, aby uwzględnić również pozycje automatycznie dodane przez Stremio po rozpoczęciu odtwarzania.",
   "Keep the clock on screen when the player is not fullscreen.":
@@ -117,14 +117,14 @@ const catalog07: Record<string, string> = {
   "Keep watching": "Oglądaj dalej",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "Wyświetlaj lokalny czas podczas odtwarzania pełnoekranowego i wybierz wygląd zegara.",
-  "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
-    "Utrzymanie backendu Harbor w sieci naprawdę kosztuje, a ElfHosted pokrywa te wydatki, aby społeczność nie musiała tego robić. Najlepszym sposobem na podtrzymanie tego wsparcia jest wykupienie subskrypcji, która nie jest darowizną. Otrzymasz odpowiednią infrastrukturę do własnej konfiguracji, a Harbor jednocześnie zachowa finansowanie.",
+  "Keeping Loaf's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Loaf stays funded at the same time.":
+    "Utrzymanie backendu Loaf w sieci naprawdę kosztuje, a ElfHosted pokrywa te wydatki, aby społeczność nie musiała tego robić. Najlepszym sposobem na podtrzymanie tego wsparcia jest wykupienie subskrypcji, która nie jest darowizną. Otrzymasz odpowiednią infrastrukturę do własnej konfiguracji, a Loaf jednocześnie zachowa finansowanie.",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "Kontynuuje pobieranie całego torrentu w tle, nawet po wstrzymaniu, dzięki czemu można wstępnie zbuforować duże remuksy i przewijać ukończony plik bez ponownego pobierania. Zużywa więcej przepustowości i miejsca na dysku. Pliki są usuwane po zmianie źródła lub zamknięciu, tak jak zwykle.",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "Zachowuje kontrolę pod kątem złośliwego oprogramowania oraz niezgodności roku i odcinka, ale dopuszcza pakiety sezonów i zbyt duże pliki. Działa tak samo jak wybranie opcji „Szukaj szerzej” w oknie wyboru.",
-  "Keeps the web's memory alive. Harbor would be poorer without it.":
-    "Chroni pamięć internetu. Bez niej Harbor byłby uboższy.",
+  "Keeps the web's memory alive. Loaf would be poorer without it.":
+    "Chroni pamięć internetu. Bez niej Loaf byłby uboższy.",
   "Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through.":
     "Monitoruje odtwarzanie i delikatnie koryguje synchronizację, jeśli napisy zaczną się rozjeżdżać w trakcie filmu.",
   "Kept. Your TV gets your account when you continue.":
@@ -185,10 +185,10 @@ const catalog07: Record<string, string> = {
   Later: "Później",
   Latest: "Najnowsze",
   "Laugh Out Loud": "Śmiech na całego",
-  "Launch straight into Big Picture when Harbor starts":
-    "Po uruchomieniu Harbor od razu przechodź do Big Picture",
-  "Launch straight into Big Picture when Harbor starts. Press Esc at any time to leave.":
-    "Po uruchomieniu Harbor od razu przechodź do Big Picture. Aby wyjść, w dowolnym momencie naciśnij Esc.",
+  "Launch straight into Big Picture when Loaf starts":
+    "Po uruchomieniu Loaf od razu przechodź do Big Picture",
+  "Launch straight into Big Picture when Loaf starts. Press Esc at any time to leave.":
+    "Po uruchomieniu Loaf od razu przechodź do Big Picture. Aby wyjść, w dowolnym momencie naciśnij Esc.",
   "Layout editor": "Edytor układu",
   "Layout name": "Nazwa układu",
   "Layout, time format and volume style apply when you save.":
@@ -224,8 +224,8 @@ const catalog07: Record<string, string> = {
   "Leave without saving?": "Opuścić bez zapisywania?",
   Left: "Do lewej",
   "Left edge": "Lewa krawędź",
-  "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
-    "Pozostałe instalatory z wcześniejszych aktualizacji, zwiastuny w pamięci podręcznej i pliki robocze przesyłania. Harbor usuwa stare pliki przy uruchomieniu, zachowując tylko najnowszy instalator.",
+  "Leftover installers from past updates, cached trailers, and casting scratch files. Loaf clears old ones on launch, keeping only the most recent installer.":
+    "Pozostałe instalatory z wcześniejszych aktualizacji, zwiastuny w pamięci podręcznej i pliki robocze przesyłania. Loaf usuwa stare pliki przy uruchomieniu, zachowując tylko najnowszy instalator.",
   Legal: "Informacje prawne",
   Length: "Długość",
   "Leone, Corbucci, dust and dynamite": "Leone, Corbucci, kurz i dynamit",
@@ -233,8 +233,8 @@ const catalog07: Record<string, string> = {
   "Less bass": "Mniej basów",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar.":
     "Pozwól znajomym na Discordzie zobaczyć, co oglądasz, wraz z plakatem i aktualizowanym na żywo paskiem postępu.",
-  "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Harbor server).":
-    "Pozwól znajomym z Discorda zobaczyć, co oglądasz, wraz z plakatem i paskiem postępu na żywo. Funkcja działa tylko na komputerze i korzysta wyłącznie z Twojego klienta Discord (nic nie łączy się z serwerem Harbor).",
+  "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Loaf server).":
+    "Pozwól znajomym z Discorda zobaczyć, co oglądasz, wraz z plakatem i paskiem postępu na żywo. Funkcja działa tylko na komputerze i korzysta wyłącznie z Twojego klienta Discord (nic nie łączy się z serwerem Loaf).",
   "Let your full page background show without the top cover.":
     "Wyświetlaj tło całej strony bez górnej okładki.",
   "Let your graphics card do the heavy lifting of decoding video. It saves battery and keeps the CPU cool. Auto is right for almost everyone; only switch if playback looks wrong or won't start.":
@@ -301,7 +301,7 @@ const catalog07: Record<string, string> = {
   "List view": "Widok listy",
   Listen: "Posłuchaj",
   Listening: "Słucham",
-  "Listening for Harbors": "Wyszukiwanie instancji Harbor",
+  "Listening for Loafs": "Wyszukiwanie instancji Loaf",
   Lists: "Listy",
   Literary: "Literacki",
   "Live & Upcoming": "Na żywo i wkrótce",
@@ -316,13 +316,13 @@ const catalog07: Record<string, string> = {
   "Live action": "Produkcja aktorska",
   "Live channel": "Kanał na żywo",
   "Live controller preview": "Podgląd kontrolera na żywo",
-  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
-    "Skanowanie twarzy na żywo wczytuje modele AI na urządzeniu i może znacznie zwiększyć użycie pamięci RAM, procesora i układu graficznego podczas odtwarzania. Wyłącz tę funkcję, jeśli Harbor zwalnia lub urządzenie się nagrzewa.",
+  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Loaf slows down or your device gets hot.":
+    "Skanowanie twarzy na żywo wczytuje modele AI na urządzeniu i może znacznie zwiększyć użycie pamięci RAM, procesora i układu graficznego podczas odtwarzania. Wyłącz tę funkcję, jeśli Loaf zwalnia lub urządzenie się nagrzewa.",
   "Live preview": "Podgląd na żywo",
   "Live preview is on. Done and Save both keep what you've picked as your Custom theme. Reset reverts the editor to the saved palette.":
     "Podgląd na żywo jest włączony. Zarówno Gotowe, jak i Zapisz zachowują wybrane ustawienia jako motyw niestandardowy. Resetuj przywraca w edytorze zapisaną paletę.",
-  "Live state of Harbor's own P2P engine on this machine.":
-    "Bieżący stan własnego silnika P2P Harbor na tym urządzeniu.",
+  "Live state of Loaf's own P2P engine on this machine.":
+    "Bieżący stan własnego silnika P2P Loaf na tym urządzeniu.",
   "Live sync": "Synchronizacja na żywo",
   "Live web": "Internet na żywo",
   "Live-injected into the document. Use it to retheme buttons, change spacing, recolor anything.":
@@ -471,10 +471,10 @@ const catalog07: Record<string, string> = {
   "Main Char": "Główna postać",
   "Main subtitle line": "Główny wiersz napisów",
   Maintenance: "Konserwacja",
-  "Make Harbor yours: swap the sidebar logo and the window/taskbar icon.":
-    "Dostosuj Harbor do siebie: zmień logo na pasku bocznym oraz ikonę okna i paska zadań.",
-  "Make Harbor's interface larger.": "Powiększ interfejs Harbor.",
-  "Make Harbor's interface smaller.": "Pomniejsz interfejs Harbor.",
+  "Make Loaf yours: swap the sidebar logo and the window/taskbar icon.":
+    "Dostosuj Loaf do siebie: zmień logo na pasku bocznym oraz ikonę okna i paska zadań.",
+  "Make Loaf's interface larger.": "Powiększ interfejs Loaf.",
+  "Make Loaf's interface smaller.": "Pomniejsz interfejs Loaf.",
   "Make an award pack": "Utwórz pakiet nagród",
   "Make everything bigger and easier to read: sidebar, menus, popups, every page.":
     "Powiększ wszystko i ułatw czytanie: pasek boczny, menu, wyskakujące okna i każdą stronę.",
@@ -492,8 +492,8 @@ const catalog07: Record<string, string> = {
   "Make your own": "Utwórz własny",
   Manage: "Zarządzaj",
   "Manage addon": "Zarządzaj dodatkiem",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "Zarządzaj wszystkimi miejscami, z których Harbor może odczytywać treści, zarówno na dysku, jak i w internecie.",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "Zarządzaj wszystkimi miejscami, z których Loaf może odczytywać treści, zarówno na dysku, jak i w internecie.",
   "Manage members and posts": "Zarządzaj członkami i postami",
   "Manage recording": "Zarządzaj nagrywaniem",
   "Manage subtitle addons in Streaming sources":
@@ -639,7 +639,7 @@ const catalog07: Record<string, string> = {
   "Most seeders": "Najwięcej seedujących",
   "Re-enter password": "Wpisz hasło ponownie",
   "Passwords don't match.": "Hasła nie są takie same.",
-  "Use your Harbor password": "Użyj hasła Harbor",
+  "Use your Loaf password": "Użyj hasła Loaf",
   "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
     "Wpisz je raz, a Twoje logowania pojawią się na innych urządzeniach. Samo hasło nigdy nie jest wysyłane.",
 };

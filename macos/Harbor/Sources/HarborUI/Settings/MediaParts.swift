@@ -106,7 +106,7 @@ struct ShaderPacksPart: View {
     private func words(_ id: String, _ desk: ShaderDesk, rests: Bool) -> String {
         if desk.busy.contains(id) { return tr("Downloading…") }
         if desk.failed.contains(id) { return tr("Download failed. Check your connection and try again.") }
-        if rests { return tr("Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.") }
+        if rests { return tr("Loaf's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.") }
         let words = ShaderText.load(id) + " " + ShaderText.applies(id)
         return id == "hdr-toys" ? words + "\n" + tr("Not verified on macOS yet. It needs the gpu-next renderer, which is reliable on Windows.") : words
     }
@@ -132,7 +132,7 @@ struct Anime4KPart: View {
     var body: some View {
         let desk = model.extras.shaders, busy = desk.busy.contains("anime4k"), here = model.setting("playerAnime4kFolder")?.string?.isEmpty == false
         VStack(alignment: .leading, spacing: 14) {
-            Text(tr("GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders."))
+            Text(tr("GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Loaf handles the shaders."))
                 .font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted)
             BeforeAfter(pack: "anime4k").padding(.horizontal, -14)
             if desk.failed.contains("anime4k") {
@@ -147,7 +147,7 @@ struct Anime4KPart: View {
                     Button(busy ? tr("Downloading shaders…") : tr("Set up Anime4K")) { model.fetchAnime4K() }.buttonStyle(.settingMain).disabled(busy)
                     if busy { ProgressView().controlSize(.small).tint(Theme.ink) }
                 }
-                Text(tr("One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle)
+                Text(tr("One-time setup downloads the shader pack (about 1 MB) into Loaf. No files to hunt down.")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle)
             }
         }
         .animation(Motion.quick, value: here)
@@ -216,7 +216,7 @@ struct TorrentEnginePart: View {
         return ["\(tr("Port")) \(s.port.map(String.init) ?? tr("n/a"))", "\(tr("Active transfers")) \(s.activeTorrents)", "\(tr("DHT")) \(s.dhtNodes) \(tr("nodes"))"].joined(separator: " · ")
     }
 
-    private func s(_ s: TorrentEngine.Status?) -> String { s?.lastError ?? tr("Live state of Harbor's own P2P engine on this machine.") }
+    private func s(_ s: TorrentEngine.Status?) -> String { s?.lastError ?? tr("Live state of Loaf's own P2P engine on this machine.") }
 
     private func go(_ what: String, _ run: @escaping (TorrentEngine) async throws -> TorrentEngine.Status) {
         busy = what
@@ -240,14 +240,14 @@ struct RelayPart: View {
         let relay = model.extras.party.relay
         SettingLines {
             if relay.isEmpty {
-                SettingLine(id: "relay.public", title: tr("Harbor's public relay"), desc: tr("A relay we run. Nothing to set up, and it stays current on its own.")) {
-                    Button(tr("Use Harbor's public relay")) { put(RoomSettings.publicRelay) }.buttonStyle(.settingMain)
+                SettingLine(id: "relay.public", title: tr("Loaf's public relay"), desc: tr("A relay we run. Nothing to set up, and it stays current on its own.")) {
+                    Button(tr("Use Loaf's public relay")) { put(RoomSettings.publicRelay) }.buttonStyle(.settingMain)
                 }
                 SettingLine(id: "relay.own", title: tr("Use an existing relay"), desc: tr("Paste a wss:// URL that a friend or your community shared with you.")) {
                     Button(tr("Enter URL")) { type("") }.buttonStyle(.setting)
                 }
             } else {
-                SettingLine(id: "relay.now", title: relay == RoomSettings.publicRelay ? tr("Harbor's public relay") : tr("Connected to relay"), desc: URLComponents(string: relay)?.host ?? relay) {
+                SettingLine(id: "relay.now", title: relay == RoomSettings.publicRelay ? tr("Loaf's public relay") : tr("Connected to relay"), desc: URLComponents(string: relay)?.host ?? relay) {
                     HStack(spacing: 8) {
                         Button(tr("Change")) { type(relay) }.buttonStyle(.setting)
                         Button(tr("Forget")) { put("") }.buttonStyle(.settingDanger)

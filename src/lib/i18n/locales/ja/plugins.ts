@@ -3,8 +3,8 @@ const plugins: Record<string, string> = {
   Repositories: "リポジトリ",
   "Installed plugins": "インストール済みのプラグイン",
   "Plugin repositories": "プラグインリポジトリ",
-  "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
-    "プラグインはデスクトップアプリで動作します。追加や管理はパソコンでHarborを開いて行ってください。",
+  "Plugins run in the desktop app. Open Loaf on your computer to add and manage them.":
+    "プラグインはデスクトップアプリで動作します。追加や管理はパソコンでLoafを開いて行ってください。",
   "Use plugins": "プラグインを使う",
   "Group by repository": "リポジトリごとにまとめる",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
@@ -28,7 +28,7 @@ const plugins: Record<string, string> = {
   Script: "スクリプト",
   Verified: "検証済み",
   "v{version} available": "v{version}が利用可能",
-  "Needs Harbor {version} or newer.": "Harbor {version}以降が必要です。",
+  "Needs Loaf {version} or newer.": "Loaf {version}以降が必要です。",
   "This file is not a stream plugin.": "このファイルはストリームプラグインではありません。",
   "Turned off by its repository.": "リポジトリによって無効化されています。",
   "Plugin files changed on disk. Reinstall it from its repository.":
@@ -69,11 +69,11 @@ const plugins: Record<string, string> = {
   "Removed {name}.": "{name}を削除しました。",
   "Updated {name} to v{version}.": "{name}をv{version}に更新しました。",
   "Reverted {name} to v{version}.": "{name}をv{version}に戻しました。",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
-    "信頼できるリポジトリのマニフェストリンクを貼り付けてください。HarborはHarbor向けのプラグインリポジトリもプロバイダースクリプトのリポジトリもそのまま読み取り、あなたが選ぶまで何もインストールしません。",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
+    "信頼できるリポジトリのマニフェストリンクを貼り付けてください。LoafはLoaf向けのプラグインリポジトリもプロバイダースクリプトのリポジトリもそのまま読み取り、あなたが選ぶまで何もインストールしません。",
   "Repository link": "リポジトリのリンク",
-  "Any GitHub link works, raw or not. Harbor adds /manifest.json when it is missing. Paste several to add them all.":
-    "GitHubのリンクならrawでなくても使えます。/manifest.jsonがなければHarborが補います。複数貼り付けるとまとめて追加できます。",
+  "Any GitHub link works, raw or not. Loaf adds /manifest.json when it is missing. Paste several to add them all.":
+    "GitHubのリンクならrawでなくても使えます。/manifest.jsonがなければLoafが補います。複数貼り付けるとまとめて追加できます。",
   "Only https links are accepted.": "httpsのリンクのみ使用できます。",
   "That link did not answer.": "そのリンクは応答しませんでした。",
   "Already added.": "すでに追加されています。",
@@ -99,8 +99,8 @@ const plugins: Record<string, string> = {
   "Checksum did not match the manifest.": "チェックサムがマニフェストと一致しませんでした。",
   "Checking for updates": "更新の確認",
   "Check repositories daily": "リポジトリを毎日確認する",
-  "Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.":
-    "1日1回、新しいバージョンを探してここに更新ボタンを表示します。Harborが勝手に更新をインストールすることはありません。",
+  "Once a day, look for newer versions and show an Update button here. Loaf never installs an update by itself.":
+    "1日1回、新しいバージョンを探してここに更新ボタンを表示します。Loafが勝手に更新をインストールすることはありません。",
   "Settings this plugin asked for. Stored on this computer only.":
     "このプラグインが求めた設定です。このパソコンにのみ保存されます。",
   "This plugin's settings form failed to load: {error}":
@@ -108,14 +108,14 @@ const plugins: Record<string, string> = {
   "{n} of {m} answered, {k} failed": "{m}件中{n}件が応答、{k}件が失敗",
   "Install all": "すべてインストール",
   "Installing {done} of {total}": "{total}件中{done}件をインストール中",
-  "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
-    "Harborが知らないサイトでストリーム、マンガ、本を探す小さなスクリプトです。あなたが選んだリポジトリからインストールします。",
+  "Small scripts that find streams, manga and books on sites Loaf does not know about, installed from repositories you choose.":
+    "Loafが知らないサイトでストリーム、マンガ、本を探す小さなスクリプトです。あなたが選んだリポジトリからインストールします。",
   "Remove all": "すべて削除",
   "This does not look like a plugin repository.": "これはプラグインのリポジトリではないようです。",
-  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
-    "信頼できるリポジトリのマニフェストリンクを貼り付けてください。選択するまで Harbor は何もインストールしません。",
-  "This version of Harbor does not run Android extensions.":
-    "このバージョンの Harbor は Android 拡張機能を実行しません。",
+  "Paste the manifest link of a repository you trust. Loaf installs nothing until you choose to.":
+    "信頼できるリポジトリのマニフェストリンクを貼り付けてください。選択するまで Loaf は何もインストールしません。",
+  "This version of Loaf does not run Android extensions.":
+    "このバージョンの Loaf は Android 拡張機能を実行しません。",
 };
 
 export default plugins;

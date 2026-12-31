@@ -53,7 +53,7 @@ async fn ensure_pip_window(app: &AppHandle) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
         let url = WebviewUrl::App("index.html?harbor-video-pip=1".into());
         let builder = WebviewWindowBuilder::new(&app_clone, PIP_LABEL, url)
-            .title("Harbor")
+            .title("Loaf")
             .inner_size(480.0, 270.0)
             .min_inner_size(240.0, 135.0)
             .resizable(true)
@@ -61,7 +61,7 @@ async fn ensure_pip_window(app: &AppHandle) -> Result<(), String> {
             .skip_taskbar(true)
             .shadow(false)
             .visible(false)
-            // Deliberately unowned. An owned window only floats above Harbor, and this
+            // Deliberately unowned. An owned window only floats above Loaf, and this
             // has to stay above whatever the viewer switches to.
             .always_on_top(true);
         let builder = crate::browser_args::match_main(&app_clone, builder);
@@ -148,7 +148,7 @@ pub async fn pip_window_exit(
     Ok(())
 }
 
-/// Restore floating playback to Harbor and reveal its existing main window.
+/// Restore floating playback to Loaf and reveal its existing main window.
 #[tauri::command]
 pub async fn pip_window_restore(app: AppHandle, state: tauri::State<'_, PipWindowState>) -> Result<(), String> {
     pip_window_exit(app.clone(), state).await?;

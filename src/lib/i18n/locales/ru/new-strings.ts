@@ -59,11 +59,11 @@ const newStrings: Record<string, string> = {
   "{n} seconds": "{n} с",
   "Accessible for primary profile": "Доступно основному профилю",
   "Allow adding new profiles": "Разрешить добавление профилей",
-  "Allow managing Harbor account": "Разрешить управление аккаунтом Harbor",
+  "Allow managing Loaf account": "Разрешить управление аккаунтом Loaf",
   "Allow managing Stremio & Nuvio account": "Разрешить управление аккаунтом Stremio и Nuvio",
   "Allow signing out of Stremio & Nuvio from menu": "Разрешить выход из Stremio и Nuvio через меню",
-  "Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.":
-    "Позволяет дополнительным профилям открывать вкладку аккаунта Harbor, чтобы видеть состояние синхронизации и управлять облачными данными для входа.",
+  "Allows secondary profiles to access the Loaf account tab to view sync status and manage cloud credentials.":
+    "Позволяет дополнительным профилям открывать вкладку аккаунта Loaf, чтобы видеть состояние синхронизации и управлять облачными данными для входа.",
   "Allows secondary profiles to access the Stremio or Nuvio account tab to view credentials, profile mapping, install links, and synced addons.":
     "Позволяет дополнительным профилям открывать вкладку аккаунта Stremio или Nuvio, чтобы видеть данные для входа, привязку профилей, ссылки установки и синхронизированные дополнения.",
   "Allows secondary profiles to disconnect or log out of the root Stremio or Nuvio account from the top-right profile dropdown.":
@@ -86,10 +86,10 @@ const newStrings: Record<string, string> = {
   "More settings": "Больше настроек",
   "Frosts the still image on each unwatched episode in the list.":
     "Размывает кадр каждой непросмотренной серии в списке.",
-  "Harbor master cloud account management is restricted to the primary profile.":
-    "Управлять главным облачным аккаунтом Harbor может только основной профиль.",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
-    "Ранжирование Harbor ставит первыми источники с лучшей оценкой. Порядок дополнений оставляет результаты каждого дополнения в том виде, в каком оно их вернуло, как в Stremio. Приоритет потоков ниже определяет, какое дополнение идёт первым в обоих режимах.",
+  "Loaf master cloud account management is restricted to the primary profile.":
+    "Управлять главным облачным аккаунтом Loaf может только основной профиль.",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
+    "Ранжирование Loaf ставит первыми источники с лучшей оценкой. Порядок дополнений оставляет результаты каждого дополнения в том виде, в каком оно их вернуло, как в Stremio. Приоритет потоков ниже определяет, какое дополнение идёт первым в обоих режимах.",
   "Hides the episode name, which often gives the twist away on its own.":
     "Скрывает название серии: оно часто само выдаёт поворот сюжета.",
   "Hides the synopsis text under each unwatched episode.":
@@ -97,8 +97,8 @@ const newStrings: Record<string, string> = {
   "How heavy the stroke around each letter is.": "Толщина обводки вокруг букв.",
   "How large subtitles are drawn on the video, at any window size.":
     "Размер субтитров на видео при любом размере окна.",
-  "How many episodes auto-play back to back before Harbor pauses to ask.":
-    "Сколько серий подряд включается автоматически, прежде чем Harbor остановится и спросит.",
+  "How many episodes auto-play back to back before Loaf pauses to ask.":
+    "Сколько серий подряд включается автоматически, прежде чем Loaf остановится и спросит.",
   "How solid the panel behind the text looks over the video.":
     "Насколько непрозрачна подложка под текстом на видео.",
   "Keep the file's look": "Как в файле",
@@ -123,8 +123,8 @@ const newStrings: Record<string, string> = {
   "Signed in": "Вход выполнен",
   "Simple color mode": "Простой режим цветов",
   "Still watching check-in": "Проверка «Вы ещё смотрите?»",
-  "Stop playback when you minimize Harbor to the Dock.":
-    "Останавливать воспроизведение, когда Harbor свёрнут в Dock.",
+  "Stop playback when you minimize Loaf to the Dock.":
+    "Останавливать воспроизведение, когда Loaf свёрнут в Dock.",
   "Stops syncing on this device. Your library stays safe in your Stremio account.":
     "Останавливает синхронизацию на этом устройстве. Библиотека останется в вашем аккаунте Stremio.",
   "Stremio account credentials, install links, and synced addons are restricted to the primary profile.":

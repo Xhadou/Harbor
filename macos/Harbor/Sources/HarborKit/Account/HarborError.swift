@@ -1,6 +1,6 @@
 import Foundation
 
-/// A refusal or failure from Harbor's servers, with `message` already fit to show (HarborError.kt).
+/// A refusal or failure from Loaf's servers, with `message` already fit to show (HarborError.kt).
 /// `status` is 0 when the servers were not reached at all.
 public struct HarborError: Error, Sendable, Equatable, CustomStringConvertible {
     public let status: Int
@@ -19,8 +19,8 @@ public struct HarborError: Error, Sendable, Equatable, CustomStringConvertible {
 
 private let tooLargeText = trKey("That is too much to sync. Older entries were dropped, but it still did not fit.")
 private let validationText = trKey("Please check the details you entered and try again.")
-private let networkText = trKey("Couldn't reach Harbor. Check your connection and try again.")
-private let unavailableText = trKey("Harbor isn't answering right now. Try again in a moment.")
+private let networkText = trKey("Couldn't reach Loaf. Check your connection and try again.")
+private let unavailableText = trKey("Loaf isn't answering right now. Try again in a moment.")
 private let genericText = trKey("Something went wrong. Try again.")
 
 // The wording of src/lib/account/error-messages.ts, for the codes the service sends.
@@ -104,13 +104,13 @@ public func unexpectedAnswer() -> HarborError { HarborError(status: 0, code: "un
 
 /// Every attempt met a newer revision of the document: others keep writing it.
 public func keptRefusing() -> HarborError {
-    HarborError(status: 409, code: "conflict", message: trKey("Harbor kept refusing the change. Try again in a moment."))
+    HarborError(status: 409, code: "conflict", message: trKey("Loaf kept refusing the change. Try again in a moment."))
 }
 
 /// Nothing left to give up and the document still doesn't fit.
 public func tooLarge() -> HarborError { HarborError(status: 413, code: "too_large", message: tooLargeText) }
 
-/// A failure the same request may get past later (no connection, a busy server); Harbor refusing
+/// A failure the same request may get past later (no connection, a busy server); Loaf refusing
 /// for good (too large, bad request) would only fail again (`mayPassLater`).
 public func mayPassLater(_ e: Error) -> Bool { (e as? HarborError)?.retryable ?? true }
 

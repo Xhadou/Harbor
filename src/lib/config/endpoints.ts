@@ -3,7 +3,7 @@ function resolveBase(raw: string | undefined, fallback: string): string {
   return value.replace(/\/+$/, "");
 }
 
-/** Harbor's own service (service/): accounts, sync, and what the apps ask a server for. */
+/** Loaf's own service (service/): accounts, sync, and what the apps ask a server for. */
 export const HARBOR_API_BASE = resolveBase(
   import.meta.env.VITE_HARBOR_API_BASE,
   "https://harbor-service.foreverwillin1.workers.dev",

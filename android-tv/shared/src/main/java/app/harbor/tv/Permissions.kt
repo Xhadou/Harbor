@@ -40,15 +40,15 @@ enum class Capability {
     /** Another profile's, and kids profiles and their limits. */
     OtherProfiles,
     AddProfiles,
-    /** The Harbor account: signing out, signing in, making one. */
+    /** The Loaf account: signing out, signing in, making one. */
     HarborAccount,
-    /** Deleting the Harbor account, everyone's profiles with it. */
+    /** Deleting the Loaf account, everyone's profiles with it. */
     DeleteAccount,
     /** The Stremio account the primary signed in with, and its addons. */
     StremioAccount,
     /** Signing this TV out of its Stremio account. */
     SignOutStremio,
-    /** When Harbor asks who is watching: the Mac's, the TV asks every launch. */
+    /** When Loaf asks who is watching: the Mac's, the TV asks every launch. */
     ProfilePrompt,
     /** Stremio or Nuvio: the Mac's, the TV is Stremio only. */
     AccountProvider,
@@ -59,7 +59,7 @@ enum class Capability {
 object Permissions {
     /**
      * Whether `profile` may do `what`. The primary may do everything, a kid profile nothing in
-     * Settings, and any other profile what the primary allows. With no Harbor profiles (`null`)
+     * Settings, and any other profile what the primary allows. With no Loaf profiles (`null`)
      * the TV has one person on it.
      */
     fun allows(profile: TvProfile?, privileges: SecondaryPrivileges, what: Capability): Boolean {

@@ -14,8 +14,8 @@ const watching: Record<string, string> = {
   "Add new episodes to queue": "将新剧集加入队列",
   "Right-click a show and choose Add new episodes to queue.":
     "右键点击剧集，然后选择“将新剧集加入队列”。",
-  "New episodes of these shows are added while Harbor is open. Removing a show keeps the episodes already in your queue.":
-    "Harbor 打开时，这些剧的新剧集会自动加入。移除某部剧后，已在队列中的剧集会保留。",
+  "New episodes of these shows are added while Loaf is open. Removing a show keeps the episodes already in your queue.":
+    "Loaf 打开时，这些剧的新剧集会自动加入。移除某部剧后，已在队列中的剧集会保留。",
   "Your queue is empty.": "队列为空。",
   "Clear this list?": "清空此列表？",
   "Open your queue": "打开队列",

@@ -20,7 +20,7 @@ struct SubtitleSyncPart: View {
         VStack(alignment: .leading, spacing: 0) {
             SettingLines {
                 SettingSwitch(model: model, field: "subtitleAutoSync", title: tr("Auto-sync subtitles"),
-                              desc: tr("When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default."))
+                              desc: tr("When a subtitle runs early or late, Loaf measures the speech and corrects the timing on its own. Off by default."))
             }
             if model.flag("subtitleAutoSync") {
                 SettingNest {
@@ -32,10 +32,10 @@ struct SubtitleSyncPart: View {
                             SettingSwitch(model: model, field: "autoSyncDrift", title: tr("Drift monitor"),
                                           desc: tr("Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through."))
                             SettingSwitch(model: model, field: "subtitleAutoSyncAsr", title: tr("Smart resync with speech recognition"),
-                                          desc: tr("Transcribe brief speech samples on your device to synchronize difficult subtitles. Harbor uses an installed model matching your audio track and asks before downloading a missing one."))
+                                          desc: tr("Transcribe brief speech samples on your device to synchronize difficult subtitles. Loaf uses an installed model matching your audio track and asks before downloading a missing one."))
                             engine
                             SettingSwitch(model: model, field: "subtitleAutoSyncPivot", title: tr("Match subtitles across languages (experimental)"),
-                                          desc: tr("When the languages differ, Harbor can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review."))
+                                          desc: tr("When the languages differ, Loaf can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review."))
                         }
                     }
                 }
@@ -206,7 +206,7 @@ private struct ServerDialog: View {
             VStack(alignment: .leading, spacing: 8) {
                 SettingField(placeholder: "https://sync.example.com", text: $text, width: 440, focus: $focused, submit: save)
                 if wrong {
-                    Text(tr("Enter a full http:// or https:// address, or leave blank to use Harbor's server.")).font(.system(size: 13)).foregroundStyle(Theme.danger)
+                    Text(tr("Enter a full http:// or https:// address, or leave blank to use Loaf's server.")).font(.system(size: 13)).foregroundStyle(Theme.danger)
                         .fixedSize(horizontal: false, vertical: true).transition(.opacity)
                 }
                 Text(tr("Private mode stops all contact with this server in either direction.")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted)

@@ -95,7 +95,7 @@ private struct AccountRows: View {
             LineButton(tr("nav.settings"), .gear) { model.openSettings() }
             if open {
                 PanelRule()
-                LineButton(tr("Sign out of Harbor"), .leave) { Task { await model.signOut() } }
+                LineButton(tr("Sign out of Loaf"), .leave) { Task { await model.signOut() } }
             }
         }
     }
@@ -107,7 +107,7 @@ private struct AccountRows: View {
                 Text(profile.name).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
                 HStack(spacing: 6) {
                     Circle().fill(Theme.success).frame(width: 6, height: 6)
-                    Text(tr("Signed in to Harbor")).font(.system(size: 11.5)).foregroundStyle(Theme.inkSubtle).lineLimit(1)
+                    Text(tr("Signed in to Loaf")).font(.system(size: 11.5)).foregroundStyle(Theme.inkSubtle).lineLimit(1)
                 }
             }
         }

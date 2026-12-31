@@ -142,7 +142,7 @@ function harness() {
     "@/lib/context-watched-state": { useContextWatchedState: () => watched },
     "@/lib/movie-watched-action": {
       setMovieWatchedWithConfirmation: async () => ({
-        outcomes: [{ provider: "Harbor", status: "updated" }],
+        outcomes: [{ provider: "Loaf", status: "updated" }],
       }),
     },
     "@/lib/anime-cw-ids": {

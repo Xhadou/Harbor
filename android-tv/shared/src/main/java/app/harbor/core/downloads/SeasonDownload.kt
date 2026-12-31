@@ -94,7 +94,7 @@ class SeasonDownload(
             val r = fetch(pack, episodes, who)
             if (!isStill(who)) return@launch
             val note = if (r.queued == 0) tr("No downloadable episode files were found in this season package. Pick another package.")
-            else if (r.failed > 0) tr("Queued {queued} of {total} episodes. Harbor could not match every episode in this package.", "queued" to r.queued, "total" to r.total)
+            else if (r.failed > 0) tr("Queued {queued} of {total} episodes. Loaf could not match every episode in this package.", "queued" to r.queued, "total" to r.total)
             else tr("Queued {queued} of {total} episodes.", "queued" to r.queued, "total" to r.total)
             state.update { it.copy(working = null, taken = if (r.queued > 0) it.taken + pack else it.taken, note = note) }
         }

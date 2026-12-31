@@ -9,7 +9,7 @@ extension SettingsCatalog {
             FullScreenKind(setting: $0.setting("fullscreenMode")?.string) == .real ? tr("Covers everything. The menu bar and the Dock are hidden.")
                 : tr("Fills the screen, but the title bar, the menu bar and the Dock stay.")
         }),
-        toggle("keepFullscreenOnExit", trKey("Stay in fullscreen after closing the player"), trKey("Keep Harbor fullscreen when you close the player.")),
+        toggle("keepFullscreenOnExit", trKey("Stay in fullscreen after closing the player"), trKey("Keep Loaf fullscreen when you close the player.")),
         toggle("fullscreenRestorePosition", trKey("Restore window position after fullscreen"),
                trKey("Return the window to its previous position. Turn off to center it instead.")),
     ])
@@ -22,7 +22,7 @@ extension SettingsCatalog {
 
     static let keyboardMoves = SettingsSection(title: trKey("Navigation"), subtitle: trKey("Move focus with the arrow keys and Return."), rows: [
         toggle("tvNavigation", trKey("Keyboard navigation"),
-               trKey("Use the arrow keys and Enter to move focus through Harbor. Turn this off to keep arrow keys free and disable focus navigation everywhere.")),
+               trKey("Use the arrow keys and Enter to move focus through Loaf. Turn this off to keep arrow keys free and disable focus navigation everywhere.")),
         SettingsRow(id: "playerTvNavigation", label: trKey("Keyboard navigation in the player"),
                     desc: trKey("Use arrows and Select/Space to move focus between player controls. Turn this off to keep arrows for seeking and Space for play/pause."),
                     says: { $0.flag("tvNavigation") ? nil : tr("Turn on keyboard navigation above to use it in the player.") }, rests: { !$0.flag("tvNavigation") }),

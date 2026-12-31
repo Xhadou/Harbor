@@ -8,8 +8,8 @@ const catalog09: Record<string, string> = {
     "Po włączeniu wyświetla tytuły seriali w języku metadanych (domyślnie po angielsku). Po wyłączeniu zachowuje oryginalny język każdego tytułu, więc anime i filmy zagraniczne są wyświetlane pod rodzimymi nazwami.",
   "On the card": "Na karcie",
   "On the poster": "Na plakacie",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
-    "W przeglądarce Harbor może łączyć się tylko z dodatkami zezwalającymi na dostęp z przeglądarki (Torrentio, TorBox, Cinemeta). W przypadku tytułów przed premierą źródła zazwyczaj jeszcze nie istnieją.",
+  "On the web, Loaf can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
+    "W przeglądarce Loaf może łączyć się tylko z dodatkami zezwalającymi na dostęp z przeglądarki (Torrentio, TorBox, Cinemeta). W przypadku tytułów przed premierą źródła zazwyczaj jeszcze nie istnieją.",
   "On themoviedb.org, open Settings.": "Otwórz Ustawienia w serwisie themoviedb.org.",
   "On this computer": "Na tym komputerze",
   "On this device": "Na tym urządzeniu",
@@ -42,11 +42,11 @@ const catalog09: Record<string, string> = {
   "One release": "Jedno wydanie",
   "One switch powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "Jeden przełącznik uruchamia wszystko na tej stronie: aplikację internetową, pilota na telefon i pilota czytnika mangi.",
-  "One switch serves Harbor on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
-    "Jeden przełącznik udostępnia Harbor w Twojej sieci. Zeskanuj poniższy kod telefonem lub otwórz adres na dowolnym urządzeniu w tej samej sieci Wi-Fi.",
+  "One switch serves Loaf on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
+    "Jeden przełącznik udostępnia Loaf w Twojej sieci. Zeskanuj poniższy kod telefonem lub otwórz adres na dowolnym urządzeniu w tej samej sieci Wi-Fi.",
   "One-tap looks": "Wygląd jednym stuknięciem",
-  "One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.":
-    "Podczas jednorazowej konfiguracji pakiet shaderów (około 1 MB) zostanie pobrany do Harbor. Nie musisz szukać żadnych plików.",
+  "One-time setup downloads the shader pack (about 1 MB) into Loaf. No files to hunt down.":
+    "Podczas jednorazowej konfiguracji pakiet shaderów (około 1 MB) zostanie pobrany do Loaf. Nie musisz szukać żadnych plików.",
   Online: "Online",
   "Online now": "Teraz online",
   "Only 1 source after filtering": "Po odfiltrowaniu zostało tylko 1 źródło",
@@ -82,9 +82,9 @@ const catalog09: Record<string, string> = {
   "Open Cloudflare Workers": "Otwórz Cloudflare Workers",
   "Open Cloudflare token page": "Otwórz stronę tokenów Cloudflare",
   "Open Discord's webhook help": "Otwórz pomoc Discorda dotyczącą webhooków",
-  "Open Harbor on desktop to verify ownership in your browser.":
-    "Otwórz Harbor na komputerze, aby potwierdzić własność w przeglądarce.",
-  "Open Harbor's settings outside playback.": "Otwórz ustawienia Harbor poza odtwarzaniem.",
+  "Open Loaf on desktop to verify ownership in your browser.":
+    "Otwórz Loaf na komputerze, aby potwierdzić własność w przeglądarce.",
+  "Open Loaf's settings outside playback.": "Otwórz ustawienia Loaf poza odtwarzaniem.",
   "Open Languages": "Otwórz Języki",
   "Open Letterboxd profile": "Otwórz profil Letterboxd",
   "Open Library settings": "Otwórz ustawienia biblioteki",
@@ -93,7 +93,7 @@ const catalog09: Record<string, string> = {
   "Open Range": "Otwarta preria",
   "Open SVP": "Otwórz SVP",
   "Open Settings": "Otwórz ustawienia",
-  "Open Settings, then Harbor Relay.": "Otwórz Ustawienia, a następnie Harbor Relay.",
+  "Open Settings, then Loaf Relay.": "Otwórz Ustawienia, a następnie Loaf Relay.",
   "Open Settings, then System, then Advanced system settings.":
     "Otwórz Ustawienia, następnie System, a potem Zaawansowane ustawienia systemu.",
   "Open Setup": "Otwórz konfigurację",
@@ -104,8 +104,8 @@ const catalog09: Record<string, string> = {
   "Open Trakt profile": "Otwórz profil Trakt",
   "Open Voyages": "Otwórz Rejsy",
   "Open a folder": "Otwórz folder",
-  "Open a manga on Harbor to control the reader from here.":
-    "Otwórz mangę w Harbor, aby sterować czytnikiem z tego urządzenia.",
+  "Open a manga on Loaf to control the reader from here.":
+    "Otwórz mangę w Loaf, aby sterować czytnikiem z tego urządzenia.",
   "Open a quick issue": "Szybko zgłoś problem",
   "Open a terminal and run: brew install ffmpeg": "Otwórz terminal i uruchom: brew install ffmpeg",
   "Open a terminal and run: winget install Gyan.FFmpeg":
@@ -194,8 +194,8 @@ const catalog09: Record<string, string> = {
     "Otwieranie stremio-addons.net w przeglądarce, aby się zalogować i wystawić ocenę",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple accounts.":
     "Otwiera Stremio w przeglądarce. Działa z kontami e-mail, Facebook i Apple.",
-  "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
-    "Otwiera Stremio w przeglądarce. Działa z kontami e-mail, Facebook i Apple. Harbor nigdy nie ma dostępu do Twojego hasła.",
+  "Opens Stremio in your browser. Works with email, Facebook, and Apple. Loaf never sees your password.":
+    "Otwiera Stremio w przeglądarce. Działa z kontami e-mail, Facebook i Apple. Loaf nigdy nie ma dostępu do Twojego hasła.",
   "Opens the folder holding the DHT cache and active transfer data.":
     "Otwiera folder zawierający pamięć podręczną DHT i dane aktywnych transferów.",
   "Opens the free signup page": "Otwiera stronę bezpłatnej rejestracji",
@@ -208,8 +208,8 @@ const catalog09: Record<string, string> = {
   "Optional. TheIntroDB answers without a key, but a key raises your rate limit so timing keeps arriving when you binge. Get one at":
     "Opcjonalne. TheIntroDB odpowiada bez klucza, ale klucz zwiększa limit żądań, dzięki czemu czasy nadchodzą nieprzerwanie podczas maratonu. Klucz uzyskasz na",
   Options: "Opcje",
-  "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Harbor writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
-    "Opcje karty Biblioteka → Lokalne: foldery skanowane z własnego dysku. Podczas eksportowania metadanych Harbor zapisuje plik .nfo w stylu Kodi i pobiera grafiki w poniższych rozmiarach obok każdego pliku.",
+  "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Loaf writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
+    "Opcje karty Biblioteka → Lokalne: foldery skanowane z własnego dysku. Podczas eksportowania metadanych Loaf zapisuje plik .nfo w stylu Kodi i pobiera grafiki w poniższych rozmiarach obok każdego pliku.",
   "Or browse curated packs and import a link":
     "Możesz też przeglądać wybrane pakiety i zaimportować link",
   "Or just zip up images": "Lub po prostu spakuj obrazy do pliku ZIP",
@@ -268,16 +268,16 @@ const catalog09: Record<string, string> = {
     "PNG, JPEG, WebP lub SVG (bardzo duże obrazy zostaną automatycznie zmniejszone). Animowane pliki GIF do 2 MB są odtwarzane na żywo.",
   "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to 6 files, 100 MB each.":
     "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Maksymalnie 6 plików po 100 MB.",
-  "PNG, WEBP, SVG or GIF. Harbor shrinks it to 128px so it stays small on disk.":
-    "PNG, WEBP, SVG lub GIF. Harbor zmniejsza obraz do 128px, aby zajmował mało miejsca na dysku.",
+  "PNG, WEBP, SVG or GIF. Loaf shrinks it to 128px so it stays small on disk.":
+    "PNG, WEBP, SVG lub GIF. Loaf zmniejsza obraz do 128px, aby zajmował mało miejsca na dysku.",
   PREVIEW: "PODGLĄD",
   "Pack removed, badges back to default":
     "Usunięto pakiet, odznaki przywrócono do domyślnego wyglądu",
   Packaged: "Wydanie fizyczne",
   Packs: "Pakiety",
   "Packs & import": "Pakiety i importowanie",
-  "Packs stay hosted by their maker. Harbor keeps the link, not the artwork.":
-    "Pakiety pozostają na serwerach ich twórców. Harbor przechowuje łącze, a nie grafiki.",
+  "Packs stay hosted by their maker. Loaf keeps the link, not the artwork.":
+    "Pakiety pozostają na serwerach ich twórców. Loaf przechowuje łącze, a nie grafiki.",
   Page: "Strona",
   "Page background": "Tło strony",
   "Page failed to load": "Nie udało się wczytać strony",
@@ -288,9 +288,9 @@ const catalog09: Record<string, string> = {
     "Płatne. Osadza oceny bezpośrednio w obrazie plakatu.",
   "Painted Skies": "Malowane niebo",
   Pair: "Sparuj",
-  "Pair once from here and this Harbor will take commands.":
-    "Sparuj Harbor tutaj, a będzie odtąd przyjmować polecenia.",
-  "Pair with this Harbor": "Sparuj z tym Harbor",
+  "Pair once from here and this Loaf will take commands.":
+    "Sparuj Loaf tutaj, a będzie odtąd przyjmować polecenia.",
+  "Pair with this Loaf": "Sparuj z tym Loaf",
   Paired: "Sparowano",
   "Paired with {name}": "Sparowano z {name}",
   Palette: "Paleta",
@@ -316,8 +316,8 @@ const catalog09: Record<string, string> = {
   Paste: "Wklej",
   "Paste a direct image link.": "Wklej bezpośrednie łącze do obrazu.",
   "Paste a direct video file link.": "Wklej bezpośrednie łącze do pliku wideo.",
-  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
-    "Wklej publiczną listę z Trakt, MDBList, TMDB, Letterboxd, IMDb lub MyAnimeList. Harbor zaimportuje tytuły i zachowa wysoką jakość grafik.",
+  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Loaf pulls the titles in and keeps the artwork sharp.":
+    "Wklej publiczną listę z Trakt, MDBList, TMDB, Letterboxd, IMDb lub MyAnimeList. Loaf zaimportuje tytuły i zachowa wysoką jakość grafik.",
   "Paste a stremio:// link or an https://…/manifest.json URL.":
     "Wklej link stremio:// lub adres URL https://…/manifest.json.",
   "Paste a track, album or playlist link.": "Wklej łącze do utworu, albumu lub playlisty.",
@@ -326,7 +326,7 @@ const catalog09: Record<string, string> = {
   "Paste any YouTube link. Watch, share, shorts or embed all work.":
     "Wklej dowolny link do YouTube. Obsługiwane są linki do oglądania, udostępniania, Shorts i osadzania.",
   "Paste invite link": "Wklej link z zaproszeniem",
-  "Paste it into Harbor.": "Wklej to do Harbor.",
+  "Paste it into Loaf.": "Wklej to do Loaf.",
   "Paste manifest URL or stremio:// link": "Wklej adres URL manifestu lub link stremio://",
   "Paste the URL into the box above and send a test.":
     "Wklej adres URL w polu powyżej i wyślij test.",
@@ -391,8 +391,8 @@ const catalog09: Record<string, string> = {
   "Pick a World": "Wybierz świat",
   "Pick a direction. You steer from there, one film at a time.":
     "Wybierz kierunek. Potem sterujesz samodzielnie, po jednym filmie.",
-  "Pick a display and body pairing, or upload your own font to use across Harbor.":
-    "Wybierz zestaw kroju dla nagłówków i tekstu albo prześlij własną czcionkę używaną w całym Harbor.",
+  "Pick a display and body pairing, or upload your own font to use across Loaf.":
+    "Wybierz zestaw kroju dla nagłówków i tekstu albo prześlij własną czcionkę używaną w całym Loaf.",
   "Pick a drive with room to spare. Files already cached stay where they are.":
     "Wybierz dysk z odpowiednim zapasem miejsca. Pliki już zapisane w pamięci podręcznej pozostaną tam, gdzie są.",
   "Pick a few you love": "Wybierz kilka ulubionych",
@@ -408,10 +408,10 @@ const catalog09: Record<string, string> = {
   "Pick a profile to continue.": "Wybierz profil, aby kontynuować.",
   "Pick a random title": "Wybierz losowy tytuł",
   "Pick a source": "Wybierz źródło",
-  "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. For anime it locks the whole series to that release.":
-    "Wybierz źródło raz, a Harbor odtworzy resztę sezonu z tego samego wydania bez ponownego wybierania. Najlepiej działa z pakietem całego sezonu w usłudze debrid. W przypadku anime przypisuje do tego wydania cały serial.",
-  "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
-    "Wybierz źródło raz, a Harbor odtworzy resztę sezonu z tego samego wydania bez ponownego wybierania. Najlepiej działa z pakietem całego sezonu w usłudze debrid. Nie dotyczy anime.",
+  "Pick a source once and Loaf keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. For anime it locks the whole series to that release.":
+    "Wybierz źródło raz, a Loaf odtworzy resztę sezonu z tego samego wydania bez ponownego wybierania. Najlepiej działa z pakietem całego sezonu w usłudze debrid. W przypadku anime przypisuje do tego wydania cały serial.",
+  "Pick a source once and Loaf keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
+    "Wybierz źródło raz, a Loaf odtworzy resztę sezonu z tego samego wydania bez ponownego wybierania. Najlepiej działa z pakietem całego sezonu w usłudze debrid. Nie dotyczy anime.",
   "Pick a source to swap in place. Playback keeps running.":
     "Wybierz źródło, którym chcesz zastąpić obecne. Odtwarzanie będzie kontynuowane.",
   "Pick a star rating first": "Najpierw wybierz ocenę w gwiazdkach",
@@ -451,8 +451,8 @@ const catalog09: Record<string, string> = {
     "Wybierz statystyki wyświetlane w wierszu u góry Twojego profilu publicznego. Co najmniej jedna musi pozostać widoczna.",
   "Pick up an episode": "Wybierz odcinek",
   "Pick up exactly where you left off.": "Wznów dokładnie od miejsca, w którym przerwano.",
-  "Pick up to five. It shapes what Harbor surfaces first.":
-    "Wybierz maksymalnie pięć. Wpływa to na treści, które Harbor wyświetla w pierwszej kolejności.",
+  "Pick up to five. It shapes what Loaf surfaces first.":
+    "Wybierz maksymalnie pięć. Wpływa to na treści, które Loaf wyświetla w pierwszej kolejności.",
   "Pick up to {max} artists to show on your profile.":
     "Wybierz maksymalnie {max} wykonawców do wyświetlenia na swoim profilu.",
   "Pick up to {max} books to show on your profile.":
@@ -467,8 +467,8 @@ const catalog09: Record<string, string> = {
   "Pick what you actually use": "Wybierz serwisy, z których korzystasz",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
     "Wybierz zawartość kalendarza. Łącz dowolnie obserwowane osoby, gatunki, platformy streamingowe, kraje i listy Trakt.",
-  "Pick which audio and subtitle languages Harbor reaches for first.":
-    "Wybierz języki dźwięku i napisów, które Harbor ma preferować.",
+  "Pick which audio and subtitle languages Loaf reaches for first.":
+    "Wybierz języki dźwięku i napisów, które Loaf ma preferować.",
   "Pick which cards show on your profile, and the order they appear in":
     "Wybierz karty wyświetlane na Twoim profilu oraz kolejność ich wyświetlania",
   "Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet.":
@@ -495,8 +495,8 @@ const catalog09: Record<string, string> = {
   "Picture quality (weak PC / balanced / max)":
     "Jakość obrazu (słaby komputer / zrównoważona / maksymalna)",
   "Picture quality on the TV": "Jakość obrazu na telewizorze",
-  "Picture shaders run on the bundled mpv engine in the Harbor desktop app. They have no effect in the browser.":
-    "Shadery obrazu działają w aplikacji komputerowej Harbor za pośrednictwem dołączonego silnika mpv. Nie mają wpływu na odtwarzanie w przeglądarce.",
+  "Picture shaders run on the bundled mpv engine in the Loaf desktop app. They have no effect in the browser.":
+    "Shadery obrazu działają w aplikacji komputerowej Loaf za pośrednictwem dołączonego silnika mpv. Nie mają wpływu na odtwarzanie w przeglądarce.",
   "Picture-in-picture": "Obraz w obrazie",
   "Pilots that pull you in and finales that earn the season.":
     "Odcinki pilotażowe, które wciągają, i finały, dla których warto obejrzeć cały sezon.",
@@ -589,16 +589,16 @@ const catalog09: Record<string, string> = {
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Po otwarciu tytułu odtwarza w tle wyciszony zwiastun. Kliknij głośnik, aby włączyć dźwięk. Jeśli zwiastun jest niedostępny, wyświetlany jest obraz.",
   "Please choose a PNG, SVG, JPG, or WebP image.": "Wybierz obraz PNG, SVG, JPG lub WebP.",
-  "Plugins run sandboxed in an isolated worker with no access to your files, accounts, or the rest of Harbor. What a plugin scrapes is between you and the site it targets. Only install plugins from repositories you trust.":
-    "Wtyczki działają w piaskownicy, w odizolowanym procesie roboczym bez dostępu do Twoich plików, kont ani pozostałej części Harbor. To, co wtyczka pozyskuje, jest sprawą między Tobą a wskazaną przez nią witryną. Instaluj wtyczki wyłącznie z zaufanych repozytoriów.",
+  "Plugins run sandboxed in an isolated worker with no access to your files, accounts, or the rest of Loaf. What a plugin scrapes is between you and the site it targets. Only install plugins from repositories you trust.":
+    "Wtyczki działają w piaskownicy, w odizolowanym procesie roboczym bez dostępu do Twoich plików, kont ani pozostałej części Loaf. To, co wtyczka pozyskuje, jest sprawą między Tobą a wskazaną przez nią witryną. Instaluj wtyczki wyłącznie z zaufanych repozytoriów.",
   "Plus Jakarta Sans": "Plus Jakarta Sans",
   "Pluto TV": "Pluto TV",
-  "Point Harbor at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
-    "Wskaż aplikacji Harbor folder. Przeskanujemy go w poszukiwaniu filmów i seriali, odczytamy tytuły z nazw plików i uzupełnimy dane z TMDB, aby wyglądały tak samo jak pozostałe materiały. Zapamiętamy tylko ścieżkę, niczego nie skopiujemy ani nie przeniesiemy.",
-  "Point Harbor at a streaming server on another machine, like the Stremio service on a home server. P2P streams download and play from that machine instead of this one.":
-    "Połącz Harbor z serwerem strumieniowym na innym urządzeniu, na przykład z usługą Stremio na serwerze domowym. Strumienie P2P będą pobierane i odtwarzane z tamtego urządzenia zamiast z tego.",
-  "Point Harbor at your self-hosted library to browse and install sources":
-    "Połącz Harbor z własnym serwerem biblioteki, aby przeglądać i instalować źródła",
+  "Point Loaf at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
+    "Wskaż aplikacji Loaf folder. Przeskanujemy go w poszukiwaniu filmów i seriali, odczytamy tytuły z nazw plików i uzupełnimy dane z TMDB, aby wyglądały tak samo jak pozostałe materiały. Zapamiętamy tylko ścieżkę, niczego nie skopiujemy ani nie przeniesiemy.",
+  "Point Loaf at a streaming server on another machine, like the Stremio service on a home server. P2P streams download and play from that machine instead of this one.":
+    "Połącz Loaf z serwerem strumieniowym na innym urządzeniu, na przykład z usługą Stremio na serwerze domowym. Strumienie P2P będą pobierane i odtwarzane z tamtego urządzenia zamiast z tego.",
+  "Point Loaf at your self-hosted library to browse and install sources":
+    "Połącz Loaf z własnym serwerem biblioteki, aby przeglądać i instalować źródła",
   Pointer: "Wskaźnik",
   "Points Conceded Off Turnovers": "Punkty stracone po stratach",
   "Points in Paint": "Punkty z pola trzech sekund",

@@ -148,7 +148,7 @@ export function profileLogin(ownerId?: string): {
   }
 }
 
-/** Whether the profile uses Harbor without a Stremio login. Nuvio is an account of its own. */
+/** Whether the profile uses Loaf without a Stremio login. Nuvio is an account of its own. */
 export function withoutStremioLogin(ownerId?: string): boolean {
   const login = profileLogin(ownerId);
   return login !== null && login.authKey === null;

@@ -182,7 +182,7 @@ class KeyCameraTest {
             val part = bytes.copyOfRange(a.toInt(), minOf(z + 1, bytes.size.toLong()).toInt())
             return r.setResponseCode(206).setHeader("Content-Range", "bytes $a-${a + part.size - 1}/${bytes.size}").setBody(Buffer().write(part))
         }
-        fun reach(path: String, headers: Map<String, String> = emptyMap(), connections: Int = 5) = FilmReach.of(server.url(path).toString(), headers, "Harbor test", connections)!!
+        fun reach(path: String, headers: Map<String, String> = emptyMap(), connections: Int = 5) = FilmReach.of(server.url(path).toString(), headers, "Loaf test", connections)!!
     }
 
     @Test(timeout = 30_000) fun theWholeFilmIsTakenOverAFewConnections() = runBlocking {
@@ -231,12 +231,12 @@ class KeyCameraTest {
         val host = Host(ByteArray(10)); val said = ArrayList<String>(); val port = host.server.port
         host.server.shutdown()
         for (path in listOf("/film?token=secret")) {
-            val reach = FilmReach.of("http://127.0.0.1:$port$path", emptyMap(), "Harbor test")!!
+            val reach = FilmReach.of("http://127.0.0.1:$port$path", emptyMap(), "Loaf test")!!
             try { reach.read(0, 10); fail() } catch (e: IOException) { said += generateSequence<Throwable>(e) { it.cause }.joinToString { "$it" } }
             reach.close()
         }
         assertFalse("$said", said.any { "127" in it || "secret" in it || "$port" in it })
-        assertNull(FilmReach.of("nonsense", emptyMap(), "Harbor test"))
+        assertNull(FilmReach.of("nonsense", emptyMap(), "Loaf test"))
     }
 
     // ---- The shelf

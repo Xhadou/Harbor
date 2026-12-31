@@ -12,7 +12,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 
-// The account's vault key from Settings › Harbor account (vault-keys.ts on the Mac): turning the
+// The account's vault key from Settings › Loaf account (vault-keys.ts on the Mac): turning the
 // vault on, a new recovery key, a new password, and handing the key to a new device.
 
 private fun JsonElement?.text(): String? = (this as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull

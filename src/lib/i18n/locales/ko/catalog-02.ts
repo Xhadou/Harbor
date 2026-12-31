@@ -24,8 +24,8 @@ const catalog02: Record<string, string> = {
   "Between meetings": "회의 사이에",
   "Beyond Hollywood": "할리우드 너머",
   "Beyond the kids' shelf": "어린이 코너 너머",
-  "Big Picture closes. Harbor keeps running behind it.":
-    "Big Picture가 닫힙니다. Harbor는 백그라운드에서 계속 실행됩니다.",
+  "Big Picture closes. Loaf keeps running behind it.":
+    "Big Picture가 닫힙니다. Loaf는 백그라운드에서 계속 실행됩니다.",
   "Big Swings": "대담한 도전",
   "Bigger buffer for slow connections": "느린 연결을 위한 더 큰 버퍼",
   Black: "검은색",
@@ -76,8 +76,8 @@ const catalog02: Record<string, string> = {
   "Both Sides of the Law": "법의 양면",
   "Both devices need to be on the same Wi-Fi network, and some guest networks block devices from seeing each other.":
     "두 기기가 동일한 Wi-Fi 네트워크에 연결되어 있어야 하며, 일부 게스트 네트워크에서는 기기끼리 서로 찾지 못할 수 있습니다.",
-  "Both go in the boxes above. Harbor builds the URL for you.":
-    "둘 다 위 입력란에 입력하세요. Harbor가 URL을 생성합니다.",
+  "Both go in the boxes above. Loaf builds the URL for you.":
+    "둘 다 위 입력란에 입력하세요. Loaf가 URL을 생성합니다.",
   "Both serif and body text should stay legible at this dim.":
     "이 정도로 어두워도 세리프체와 본문 텍스트를 읽기 쉬워야 합니다.",
   Bottom: "하단",
@@ -106,8 +106,8 @@ const catalog02: Record<string, string> = {
   "Bring friends to {label}": "친구 초대: {label}",
   "Bring in your Stremio library": "Stremio 라이브러리 가져오기",
   "Bring the Tissues": "휴지를 준비하세요",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
-    "Stremboxd 브리지를 통해 Letterboxd 관심 목록, 다이어리, 좋아요 표시한 영화 및 리스트를 Harbor로 가져옵니다.",
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
+    "Stremboxd 브리지를 통해 Letterboxd 관심 목록, 다이어리, 좋아요 표시한 영화 및 리스트를 Loaf로 가져옵니다.",
   "Bring your own avatars into the library.": "내 아바타를 라이브러리로 가져오세요.",
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "환영 절차를 다시 진행하지 않고 닫았던 작은 앱 내 팁을 다시 표시합니다.",
@@ -168,7 +168,7 @@ const catalog02: Record<string, string> = {
   "Building tonight's queue…": "오늘 밤의 대기열 구성 중…",
   "Building your voyage": "여정 구성 중",
   "Built for desktop resolutions": "데스크톱 해상도에 최적화",
-  "Built into Harbor": "Harbor에 내장됨",
+  "Built into Loaf": "Loaf에 내장됨",
   "Built on Stremio": "Stremio 기반",
   "Built-in peer-to-peer streaming, served from your own machine.":
     "이 기기에서 제공되는 내장 P2P 스트리밍입니다.",
@@ -200,8 +200,8 @@ const catalog02: Record<string, string> = {
   "Cached only": "캐시된 항목만",
   Caches: "캐시",
   Calendar: "캘린더",
-  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
-    "onclick 핸들러나 테마 JS에서 호출하세요. 안정적이고 안전합니다. 각 항목이 실제 Harbor 기능을 제어하므로 Harbor에 메뉴 항목이 추가되어도 사용자 지정 UI가 뒤처지지 않습니다.",
+  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Loaf feature, so your chrome never goes stale when Loaf adds menu items.":
+    "onclick 핸들러나 테마 JS에서 호출하세요. 안정적이고 안전합니다. 각 항목이 실제 Loaf 기능을 제어하므로 Loaf에 메뉴 항목이 추가되어도 사용자 지정 UI가 뒤처지지 않습니다.",
   "Cam-quality picture with audio plugged into the projector or a separate recorder. Sound is clean, but the image is still a theater capture. Better than CAM, far below a real release.":
     "캠 화질 영상에 프로젝터 또는 별도 녹음기로 녹음한 오디오를 결합한 버전입니다. 소리는 깨끗하지만 영상은 여전히 극장에서 촬영한 것입니다. CAM보다는 낫지만 정식 출시본보다 훨씬 떨어집니다.",
   "Camcorder rip": "캠코더 립",
@@ -222,8 +222,8 @@ const catalog02: Record<string, string> = {
   Cannes: "칸 영화제",
   "Cannes Film Festival": "칸 영화제",
   "Canvas unavailable.": "캔버스를 사용할 수 없습니다.",
-  "Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.":
-    "캐시가 사용할 수 있는 디스크 용량을 제한합니다. 한도를 초과하면 Harbor가 가장 오래된 파일부터 삭제합니다. 앱 시작 시와 스트림 종료 시 적용됩니다.",
+  "Cap how much disk the cache can use. When it goes over, Loaf deletes the oldest files first. Enforced on launch and as streams close.":
+    "캐시가 사용할 수 있는 디스크 용량을 제한합니다. 한도를 초과하면 Loaf가 가장 오래된 파일부터 삭제합니다. 앱 시작 시와 스트림 종료 시 적용됩니다.",
   "Captions in your language": "내 언어로 된 자막",
   "Captured directly from a film reel via a telecine machine. Picture is solid but colors can drift, and these are rare. Treat it as a stand-in until the official release lands.":
     "텔레시네 장비로 필름 릴에서 직접 캡처한 버전입니다. 화질은 준수하지만 색상이 틀어질 수 있으며 보기 드뭅니다. 정식 출시본이 나올 때까지만 대체본으로 이용하세요.",
@@ -247,7 +247,7 @@ const catalog02: Record<string, string> = {
   Catalogs: "카탈로그",
   "Catalogs & metadata": "카탈로그 및 메타데이터",
   "Catalogs to show": "표시할 카탈로그",
-  "Catch stremio:// install links inside Harbor": "Harbor에서 stremio:// 설치 링크 열기",
+  "Catch stremio:// install links inside Loaf": "Loaf에서 stremio:// 설치 링크 열기",
   Cause: "원인",
   "Celebrated actors": "주목받은 배우",
   Center: "가운데",
@@ -259,7 +259,7 @@ const catalog02: Record<string, string> = {
   "Change server": "서버 변경",
   "Change source, current source {name}": "소스 변경, 현재 소스 {name}",
   "Change the order addons are tried in": "애드온을 시도하는 순서 변경",
-  "Changes not saved to your Harbor account yet": "변경 사항이 아직 Harbor 계정에 저장되지 않음",
+  "Changes not saved to your Loaf account yet": "변경 사항이 아직 Loaf 계정에 저장되지 않음",
   "Change…": "변경…",
   "Changing the location restarts the engine. Clearing removes all cached stream files right away; anything you reopen will re-fetch.":
     "위치를 변경하면 엔진이 다시 시작됩니다. 지우면 캐시된 스트림 파일이 모두 즉시 삭제되며, 다시 열면 새로 가져옵니다.",
@@ -337,16 +337,16 @@ const catalog02: Record<string, string> = {
     "함께 보기와 최소화, 최대화, 닫기 버튼의 모양을 선택합니다. 리퀴드 글래스를 선택하면 깔끔한 투명 컨트롤이 대체됩니다.",
   "Choose how far the keyboard arrows and player seek buttons jump.":
     "키보드 화살표와 플레이어 탐색 버튼으로 이동할 시간을 선택합니다.",
-  "Choose one season package. Harbor will match and download every available episode from it.":
-    "시즌 패키지 하나를 선택하세요. Harbor가 패키지에서 이용 가능한 모든 에피소드를 찾아 다운로드합니다.",
+  "Choose one season package. Loaf will match and download every available episode from it.":
+    "시즌 패키지 하나를 선택하세요. Loaf가 패키지에서 이용 가능한 모든 에피소드를 찾아 다운로드합니다.",
   "Choose source": "소스 선택",
   "Choose subtitles": "자막 선택",
   "Choose subtitles before playback": "재생 전 자막 선택",
   'Choose the "Less than $50k per year" tier.': '"연간 $50k 미만" 요금제를 선택하세요.',
   "Choose the frame rate the subtitle was authored for.":
     "자막 제작 시 기준으로 사용한 프레임 레이트를 선택하세요.",
-  "Choose up to 5 movies or shows you already like. Harbor uses them to tune your featured picks and recommendations. Totally optional.":
-    "이미 좋아하는 영화 또는 프로그램을 최대 5개 선택하세요. Harbor가 이를 활용해 추천 콘텐츠와 맞춤 추천을 조정합니다. 선택 사항입니다.",
+  "Choose up to 5 movies or shows you already like. Loaf uses them to tune your featured picks and recommendations. Totally optional.":
+    "이미 좋아하는 영화 또는 프로그램을 최대 5개 선택하세요. Loaf가 이를 활용해 추천 콘텐츠와 맞춤 추천을 조정합니다. 선택 사항입니다.",
   "Choose what happens when you hit Play on a title. Manual gives you full control over quality and source.":
     "콘텐츠에서 재생을 눌렀을 때의 동작을 선택하세요. 수동 모드에서는 화질과 소스를 직접 선택할 수 있습니다.",
   "Choose what shows, what stays hidden, and what sits up top.":
@@ -354,8 +354,8 @@ const catalog02: Record<string, string> = {
   "Choose where subtitle timing feedback appears and how large it is.":
     "자막 타이밍 피드백의 표시 위치와 크기를 선택하세요.",
   "Choose where to open this link": "이 링크를 열 위치 선택",
-  "Choose where you can grab Harbor to drag it around your screen.":
-    "화면에서 Harbor 창을 드래그할 수 있는 영역을 선택합니다.",
+  "Choose where you can grab Loaf to drag it around your screen.":
+    "화면에서 Loaf 창을 드래그할 수 있는 영역을 선택합니다.",
   "Choose which Simkl rails appear on your home screen.":
     "홈 화면에 표시할 Simkl 레일을 선택합니다.",
   "Choose which badges appear by your name, and their order":
@@ -411,10 +411,10 @@ const catalog02: Record<string, string> = {
   Cleared: "삭제됨",
   Clearing: "지우는 중",
   "Clearing…": "지우는 중…",
-  "Clears the URL from Harbor. The Worker keeps running on Cloudflare.":
-    "Harbor에서 URL을 지웁니다. Worker는 Cloudflare에서 계속 실행됩니다.",
-  "Clears the saved URL so you can point Harbor at another relay.":
-    "저장된 URL을 지워 Harbor가 다른 릴레이를 가리키도록 합니다.",
+  "Clears the URL from Loaf. The Worker keeps running on Cloudflare.":
+    "Loaf에서 URL을 지웁니다. Worker는 Cloudflare에서 계속 실행됩니다.",
+  "Clears the saved URL so you can point Loaf at another relay.":
+    "저장된 URL을 지워 Loaf가 다른 릴레이를 가리키도록 합니다.",
   Click: "클릭:",
   "Click Activate in the email": "이메일에서 활성화 클릭",
   "Click any binding to rebind it. Press Esc while capturing to cancel. Letters ignore Shift (so K and Shift+K trigger the same action).":
@@ -424,8 +424,8 @@ const catalog02: Record<string, string> = {
   "Click any control to edit it.": "편집할 컨트롤을 클릭하세요.",
   "Click any source to swap in place": "소스를 클릭하면 현재 위치에서 전환됩니다.",
   "Click anywhere to skip": "아무 곳이나 클릭하여 건너뛰기",
-  "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    "아래를 클릭하여 Harbor 내장 브라우저에서 {name}의 설정 페이지를 여세요. 옵션을 선택하세요. 해당 페이지에서 설치를 클릭하면 Harbor가 링크를 자동으로 감지하여 애드온을 업데이트합니다.",
+  "Click below to open {name}'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.":
+    "아래를 클릭하여 Loaf 내장 브라우저에서 {name}의 설정 페이지를 여세요. 옵션을 선택하세요. 해당 페이지에서 설치를 클릭하면 Loaf가 링크를 자동으로 감지하여 애드온을 업데이트합니다.",
   "Click below to open {name}'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     "아래를 클릭하여 {name}의 설정 페이지를 여세요. 옵션을 선택한 다음, 제공된 설치 링크를 복사하여 아래에 붙여넣으면 애드온이 업데이트됩니다.",
   "Click the button below to open Cloudflare's Workers page.":
@@ -435,8 +435,8 @@ const catalog02: Record<string, string> = {
   "Click to apply · Right-click to delete": "클릭하여 적용 · 마우스 오른쪽 버튼으로 클릭하여 삭제",
   "Click to cycle 100 / 75 / 50 / 25 / 0.":
     "클릭할 때마다 100 / 75 / 50 / 25 / 0 순으로 전환됩니다.",
-  "Click to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    "클릭하여 Harbor 내장 브라우저에서 {name} 설정 페이지를 여세요. 옵션을 선택한 뒤 해당 페이지에서 설치를 클릭하면 Harbor가 링크를 자동으로 감지하여 애드온을 업데이트합니다.",
+  "Click to open {name}'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.":
+    "클릭하여 Loaf 내장 브라우저에서 {name} 설정 페이지를 여세요. 옵션을 선택한 뒤 해당 페이지에서 설치를 클릭하면 Loaf가 링크를 자동으로 감지하여 애드온을 업데이트합니다.",
   "Click to open {name}'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     "클릭하여 {name} 설정 페이지를 여세요. 옵션을 선택한 다음 제공된 설치 링크를 복사하여 아래에 붙여 넣으면 애드온이 업데이트됩니다.",
   "Click to turn off": "클릭하여 끄기",
@@ -470,16 +470,16 @@ const catalog02: Record<string, string> = {
   "Close to the system tray": "닫을 때 시스템 트레이로 최소화",
   "Close trailer": "예고편 닫기",
   "Close · Esc": "닫기 · Esc",
-  "Closing the window tucks Harbor into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.":
-    "창을 닫아도 Harbor를 종료하지 않고 트레이로 최소화하여 즉시 다시 열 수 있습니다. 빠른 컨트롤을 사용하려면 트레이 아이콘을 마우스 오른쪽 버튼으로 클릭하고, 완전히 종료하려면 종료를 선택하세요.",
+  "Closing the window tucks Loaf into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.":
+    "창을 닫아도 Loaf를 종료하지 않고 트레이로 최소화하여 즉시 다시 열 수 있습니다. 빠른 컨트롤을 사용하려면 트레이 아이콘을 마우스 오른쪽 버튼으로 클릭하고, 완전히 종료하려면 종료를 선택하세요.",
   Cloudflare: "Cloudflare",
   "Cloudflare Workers free tier:": "Cloudflare Workers 무료 요금제:",
   "Cloudflare asks you to pick a name (this becomes {code}). Type any name (your first name works). Then click {b1}.":
     "Cloudflare에서 이름을 선택하라는 메시지가 표시됩니다. 이 이름은 {code}이(가) 됩니다. 원하는 이름을 입력한 다음 {b1}을(를) 클릭하세요. 이름을 사용해도 됩니다.",
-  "Cloudflare shows API tokens only once. Save a copy now or you'll lose the ability to stop or redeploy this relay from Harbor.":
-    "Cloudflare는 API 토큰을 한 번만 표시합니다. 지금 사본을 저장하지 않으면 Harbor에서 이 릴레이를 중지하거나 다시 배포할 수 없게 됩니다.",
-  "Cloudflare token form filled with name 'Harbor Relay' and one permission row set to Account / Workers Scripts / Edit":
-    "이름이 'Harbor Relay'로 입력되고 권한 행 하나가 Account / Workers Scripts / Edit로 설정된 Cloudflare 토큰 양식",
+  "Cloudflare shows API tokens only once. Save a copy now or you'll lose the ability to stop or redeploy this relay from Loaf.":
+    "Cloudflare는 API 토큰을 한 번만 표시합니다. 지금 사본을 저장하지 않으면 Loaf에서 이 릴레이를 중지하거나 다시 배포할 수 없게 됩니다.",
+  "Cloudflare token form filled with name 'Loaf Relay' and one permission row set to Account / Workers Scripts / Edit":
+    "이름이 'Loaf Relay'로 입력되고 권한 행 하나가 Account / Workers Scripts / Edit로 설정된 Cloudflare 토큰 양식",
   Code: "코드",
   "Code expired": "코드가 만료됨",
   "Code expires in {left}": "{left} 후 코드 만료",
@@ -494,8 +494,8 @@ const catalog02: Record<string, string> = {
   Color: "색상",
   "Color & HDR": "색상 및 HDR",
   "Color & HDR tone-mapping": "색상 및 HDR 톤 매핑",
-  "Color presets, custom backgrounds, and the font pair Harbor renders in.":
-    "색상 프리셋, 사용자 지정 배경, Harbor에서 사용하는 글꼴 조합입니다.",
+  "Color presets, custom backgrounds, and the font pair Loaf renders in.":
+    "색상 프리셋, 사용자 지정 배경, Loaf에서 사용하는 글꼴 조합입니다.",
   Colored: "컬러",
   Colors: "색상",
   "Colors, layout, and fonts. No code.": "색상, 레이아웃, 글꼴. 코딩은 필요 없습니다.",
@@ -503,7 +503,7 @@ const catalog02: Record<string, string> = {
   Combo: "콤보",
   "Come back here and hit {b1}. The Hello World can stay where it is. It's free and harmless.":
     "여기로 돌아와 {b1}을(를) 누르세요. Hello World는 그대로 두어도 됩니다. 무료이며 아무런 문제가 없습니다.",
-  "Come back to Harbor and try casting again.": "Harbor로 돌아와 다시 전송해 보세요.",
+  "Come back to Loaf and try casting again.": "Loaf로 돌아와 다시 전송해 보세요.",
   "Come back tomorrow, or clear what you skipped in Settings.":
     "내일 다시 오거나 설정에서 건너뛴 항목을 초기화하세요.",
   Comedy: "코미디",
@@ -554,14 +554,14 @@ const catalog02: Record<string, string> = {
   "Congrats! Tap to view your badges.": "축하합니다! 탭하여 배지를 확인하세요.",
   Connect: "연결",
   "Connect / Verify": "연결 / 확인",
-  "Connect AniList in Harbor on your computer to see your lists here.":
-    "컴퓨터의 Harbor에서 AniList를 연결하면 여기서 목록을 볼 수 있습니다.",
-  "Connect Discord or Telegram and Harbor posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
-    "Discord 또는 Telegram을 연결하면 팔로우한 콘텐츠의 공개가 임박했을 때 Harbor가 메시지를 보냅니다. 먼저 테스트를 눌러 샘플 메시지를 보내 보세요.",
+  "Connect AniList in Loaf on your computer to see your lists here.":
+    "컴퓨터의 Loaf에서 AniList를 연결하면 여기서 목록을 볼 수 있습니다.",
+  "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
+    "Discord 또는 Telegram을 연결하면 팔로우한 콘텐츠의 공개가 임박했을 때 Loaf가 메시지를 보냅니다. 먼저 테스트를 눌러 샘플 메시지를 보내 보세요.",
   "Connect Letterboxd": "Letterboxd 연결",
   "Connect MyAnimeList": "MyAnimeList 연결",
-  "Connect MyAnimeList in Harbor on your computer to see your lists here.":
-    "컴퓨터의 Harbor에서 MyAnimeList를 연결하면 여기서 목록을 볼 수 있습니다.",
+  "Connect MyAnimeList in Loaf on your computer to see your lists here.":
+    "컴퓨터의 Loaf에서 MyAnimeList를 연결하면 여기서 목록을 볼 수 있습니다.",
   "Connect Simkl": "Simkl 연결",
   "Connect TMDB": "TMDB 연결",
   "Connect Trakt": "Trakt 연결",
@@ -580,8 +580,8 @@ const catalog02: Record<string, string> = {
   "Connect a source": "소스 연결",
   "Connect any IPTV provider. Channels are sorted by category, EPG is pulled automatically when your provider supplies it, and playback runs through native libmpv.":
     "어떤 IPTV 제공업체든 연결할 수 있습니다. 채널은 카테고리별로 정렬되며, 제공업체가 EPG를 제공하면 자동으로 불러옵니다. 재생은 네이티브 libmpv를 통해 이루어집니다.",
-  "Connect books you own, trusted reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "보유한 책, 신뢰하는 독서 소스 및 메타데이터 서비스를 연결하세요. Harbor는 모든 소스를 직접 관리할 수 있도록 하면서 서재를 일관되게 유지합니다.",
+  "Connect books you own, trusted reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "보유한 책, 신뢰하는 독서 소스 및 메타데이터 서비스를 연결하세요. Loaf는 모든 소스를 직접 관리할 수 있도록 하면서 서재를 일관되게 유지합니다.",
   "Connect to your computer to manage your library.":
     "라이브러리를 관리하려면 컴퓨터에 연결하세요.",
   "Connect your AniList account": "AniList 계정 연결",
@@ -633,12 +633,12 @@ const catalog02: Record<string, string> = {
     "'계속 시청'을 먼저 표시한 다음, 애드온 카탈로그를 설치 순서대로 표시합니다.",
   "Continue Watching screenshots": "이어 보기 스크린샷",
   "Continue Watching suggestions cache": "이어보기 추천 캐시",
-  "Continue Watching, then your addon catalogs in install order. No hero, no Harbor rails.":
-    "이어보기 다음에 설치 순서대로 애드온 카탈로그가 표시됩니다. 히어로와 Harbor 콘텐츠 줄은 표시되지 않습니다.",
+  "Continue Watching, then your addon catalogs in install order. No hero, no Loaf rails.":
+    "이어보기 다음에 설치 순서대로 애드온 카탈로그가 표시됩니다. 히어로와 Loaf 콘텐츠 줄은 표시되지 않습니다.",
   "Continue Watching, then your installed addons. Every catalog renders as its own row, install order, no dedup, no hero.":
     "이어 보기 다음에 설치된 애드온을 표시합니다. 각 카탈로그는 설치 순서대로 별도 행에 표시되며 중복 제거와 히어로 영역은 없습니다.",
   "Continue from last watched": "마지막 시청 지점부터 계속",
-  "Continue in Harbor": "Harbor에서 계속",
+  "Continue in Loaf": "Loaf에서 계속",
   "Continue in browser": "브라우저에서 계속",
   "Continue in your browser...": "브라우저에서 계속하세요...",
   "Continue to summary": "요약으로 계속",
@@ -661,8 +661,8 @@ const catalog02: Record<string, string> = {
   "Controller support": "컨트롤러 지원",
   Controllers: "컨트롤러",
   "Controllers / gamepad": "컨트롤러 / 게임패드",
-  "Controllers Harbor can see right now. Connect one over USB or Bluetooth and it shows up here.":
-    "현재 Harbor에서 인식하는 컨트롤러입니다. USB 또는 Bluetooth로 연결하면 여기에 표시됩니다.",
+  "Controllers Loaf can see right now. Connect one over USB or Bluetooth and it shows up here.":
+    "현재 Loaf에서 인식하는 컨트롤러입니다. USB 또는 Bluetooth로 연결하면 여기에 표시됩니다.",
   Controls: "컨트롤",
   "Controls & devices": "컨트롤 및 기기",
   "Cool Heists": "멋진 강도극",
@@ -713,8 +713,8 @@ const catalog02: Record<string, string> = {
   "Could not load this profile": "이 프로필을 불러올 수 없습니다",
   "Could not process image.": "이미지를 처리할 수 없습니다.",
   "Could not queue these episodes.": "이 에피소드들을 대기열에 추가할 수 없습니다.",
-  "Could not reach Harbor. Check your phone's connection and try again.":
-    "Harbor에 연결할 수 없습니다. 휴대전화의 연결 상태를 확인하고 다시 시도하세요.",
+  "Could not reach Loaf. Check your phone's connection and try again.":
+    "Loaf에 연결할 수 없습니다. 휴대전화의 연결 상태를 확인하고 다시 시도하세요.",
   "Could not reach Stremio. Check your phone's connection and try again.":
     "Stremio에 연결할 수 없습니다. 휴대전화의 연결 상태를 확인하고 다시 시도하세요.",
   "Could not reach TMDB from this TV. You can save the key without checking it.":

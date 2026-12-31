@@ -5,7 +5,7 @@ import Foundation
 public struct FirstGuess: Hashable, Sendable {
     /// Nil where English is right already.
     public var language: String?
-    /// Nil where it is the one Harbor starts with, or none it knows.
+    /// Nil where it is the one Loaf starts with, or none it knows.
     public var region: String?
 
     /// `preferred` and `region` as the system has them. Only its first language counts: a second one

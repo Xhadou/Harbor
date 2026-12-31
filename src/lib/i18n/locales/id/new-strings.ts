@@ -1,16 +1,16 @@
 const newStrings: Record<string, string> = {
   "Choose what happens when you press Play on a title. Pick a source gives you full control over quality and source.":
     'Pilih apa yang terjadi saat Anda menekan Putar pada sebuah judul. "Pilih sumber" memberi Anda kendali penuh atas kualitas dan sumber.',
-  "Harbor checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
-    "Harbor memeriksa rilisnya di GitHub untuk versi baru. Tidak ada yang diunduh sampai Anda memilihnya, dan pembaruan yang ditutup tidak akan mengganggu lagi.",
+  "Loaf checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
+    "Loaf memeriksa rilisnya di GitHub untuk versi baru. Tidak ada yang diunduh sampai Anda memilihnya, dan pembaruan yang ditutup tidak akan mengganggu lagi.",
   "Checking GitHub for a newer build.": "Memeriksa GitHub untuk build yang lebih baru.",
   "Episode information is unavailable": "Informasi episode tidak tersedia",
   "Use TMDB for Top Match in search": "Gunakan TMDB untuk Hasil Teratas di pencarian",
   "Use your saved TMDB key for Top Match, even in addon-only mode. If unavailable or turned off, use your highest-priority metadata addon's search results.":
     "Gunakan kunci TMDB tersimpan Anda untuk Hasil Teratas, bahkan dalam mode khusus addon. Jika tidak tersedia atau dimatikan, gunakan hasil pencarian addon metadata dengan prioritas tertinggi.",
   "Disable built-in metadata": "Nonaktifkan metadata bawaan",
-  "Use installed addons and providers you configured. Disable Harbor's keyless built-in metadata and fallbacks. Restart Harbor after changing this option.":
-    "Gunakan addon terpasang dan penyedia yang Anda atur. Nonaktifkan metadata bawaan Harbor tanpa kunci beserta cadangannya. Mulai ulang Harbor setelah mengubah opsi ini.",
+  "Use installed addons and providers you configured. Disable Loaf's keyless built-in metadata and fallbacks. Restart Loaf after changing this option.":
+    "Gunakan addon terpasang dan penyedia yang Anda atur. Nonaktifkan metadata bawaan Loaf tanpa kunci beserta cadangannya. Mulai ulang Loaf setelah mengubah opsi ini.",
   "Metadata source priority": "Prioritas sumber metadata",
   "Choose which addons and configured providers supply each section. The first source with a value wins.":
     "Pilih addon dan penyedia terkonfigurasi mana yang menyediakan tiap bagian. Sumber pertama yang punya nilai akan dipakai.",
@@ -40,8 +40,8 @@ const newStrings: Record<string, string> = {
   "No unwatched titles available": "Tidak ada judul yang belum ditonton",
   "No titles available": "Tidak ada judul yang tersedia",
   "Season explorer": "Penjelajah musim",
-  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Harbor's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
-    "Menampilkan rak musim berisi poster, nama, dan sinopsis di atas daftar episode. Anime memakai layanan TVDB Harbor tanpa kunci. Serial biasa memakai kunci TVDB Anda jika diatur, jika tidak memakai metadata TMDB-nya. Matikan ini untuk menyembunyikan rak dan menghentikan permintaan metadatanya.",
+  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Loaf's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
+    "Menampilkan rak musim berisi poster, nama, dan sinopsis di atas daftar episode. Anime memakai layanan TVDB Loaf tanpa kunci. Serial biasa memakai kunci TVDB Anda jika diatur, jika tidak memakai metadata TMDB-nya. Matikan ini untuk menyembunyikan rak dan menghentikan permintaan metadatanya.",
   "Previous seasons": "Musim sebelumnya",
   "More seasons": "Musim lainnya",
   "No season synopsis available.": "Sinopsis musim tidak tersedia.",
@@ -87,7 +87,7 @@ const newStrings: Record<string, string> = {
   "Could not sync your display name. Check your connection and try again.":
     "Tidak dapat menyinkronkan nama tampilan Anda. Periksa koneksi lalu coba lagi.",
   "Syncing display name…": "Menyinkronkan nama tampilan…",
-  "Display name saved to your Harbor account.": "Nama tampilan tersimpan di akun Harbor Anda.",
+  "Display name saved to your Loaf account.": "Nama tampilan tersimpan di akun Loaf Anda.",
   "Show ignore title button": "Tampilkan tombol abaikan judul",
   "Display a button on the content advisory card to permanently ignore the title.":
     "Tampilkan tombol di kartu peringatan konten untuk mengabaikan judul secara permanen.",
@@ -114,29 +114,29 @@ const newStrings: Record<string, string> = {
   "Everything from {name}": "Semua dari {name}",
   "Filter, sort and search the full catalogue": "Filter, urutkan, dan cari seluruh katalog",
   Launch: "Luncurkan",
-  "Start Harbor in the couch-friendly Big Picture layout whenever the app opens.":
-    "Mulai Harbor dalam tata letak Big Picture yang nyaman untuk sofa setiap kali aplikasi dibuka.",
+  "Start Loaf in the couch-friendly Big Picture layout whenever the app opens.":
+    "Mulai Loaf dalam tata letak Big Picture yang nyaman untuk sofa setiap kali aplikasi dibuka.",
   "Animate backdrop art on Big Picture screens.": "Animasikan gambar latar di layar Big Picture.",
   "Press Esc to stop.": "Tekan Esc untuk berhenti.",
-  "Harbor and the installer": "Harbor dan penginstal",
-  "The Big Picture opener and the boat that builds itself while Harbor installs.":
-    "Pembuka Big Picture dan perahu yang membangun dirinya sendiri saat Harbor diinstal.",
+  "Loaf and the installer": "Loaf dan penginstal",
+  "The Big Picture opener and the boat that builds itself while Loaf installs.":
+    "Pembuka Big Picture dan perahu yang membangun dirinya sendiri saat Loaf diinstal.",
   "The General": "The General",
   "Anime upscalers": "Upscaler anime",
   "Desktop notifications": "Notifikasi desktop",
   "Get a system notification on this device when something you follow drops.":
     "Dapatkan notifikasi sistem di perangkat ini saat sesuatu yang Anda ikuti dirilis.",
-  "Notifications are blocked for Harbor. Enable them in your system settings, then turn this back on.":
-    "Notifikasi diblokir untuk Harbor. Aktifkan di pengaturan sistem Anda, lalu nyalakan kembali ini.",
+  "Notifications are blocked for Loaf. Enable them in your system settings, then turn this back on.":
+    "Notifikasi diblokir untuk Loaf. Aktifkan di pengaturan sistem Anda, lalu nyalakan kembali ini.",
   "Add a Discord or Telegram destination, or turn on Desktop notifications, first. Rules need somewhere to send their alerts.":
     "Tambahkan tujuan Discord atau Telegram, atau aktifkan Notifikasi desktop terlebih dahulu. Aturan butuh tempat untuk mengirim peringatannya.",
   "Show a system notification on this device.": "Tampilkan notifikasi sistem di perangkat ini.",
   "Turn on Desktop notifications on the Destinations tab first.":
     "Aktifkan Notifikasi desktop di tab Tujuan terlebih dahulu.",
-  "Harbor test message ({service}). If you can read this, it's wired up.":
-    "Pesan uji Harbor ({service}). Jika Anda bisa membaca ini, semuanya sudah terhubung.",
-  "Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
-    "Hubungkan Discord atau Telegram, atau aktifkan notifikasi desktop, dan Harbor akan memberi tahu Anda saat sesuatu yang Anda ikuti akan segera rilis. Tekan Kirim pengujian untuk mengirim contoh ke diri sendiri terlebih dahulu.",
+  "Loaf test message ({service}). If you can read this, it's wired up.":
+    "Pesan uji Loaf ({service}). Jika Anda bisa membaca ini, semuanya sudah terhubung.",
+  "Connect Discord or Telegram, or turn on desktop notifications, and Loaf alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
+    "Hubungkan Discord atau Telegram, atau aktifkan notifikasi desktop, dan Loaf akan memberi tahu Anda saat sesuatu yang Anda ikuti akan segera rilis. Tekan Kirim pengujian untuk mengirim contoh ke diri sendiri terlebih dahulu.",
   "Show cursor": "Tampilkan kursor",
   "When off, the right stick no longer shows a cursor on screen. Focus navigation still works.":
     "Saat dimatikan, stik kanan tidak lagi menampilkan kursor di layar. Navigasi fokus tetap berfungsi.",
@@ -164,10 +164,10 @@ const newStrings: Record<string, string> = {
   "A list by {owner}.": "Daftar oleh {owner}.",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "File paket mendaftar gambar Anda beserta nama dan set. Arahkan item ke file di samping JSON, ke tautan http, atau sematkan sebagai data URI. Arahkan kursor ke set yang Anda impor lalu tekan Ekspor untuk menuliskannya.",
-  "A pack swaps Harbor's built-in badge art, or adds whole new badges of its own.":
-    "Paket mengganti gambar lencana bawaan Harbor, atau menambahkan lencana baru miliknya sendiri.",
-  "A regular expression Harbor tests against each stream title. Every stream that matches gets this badge.":
-    "Ekspresi reguler yang diuji Harbor pada setiap judul stream. Setiap stream yang cocok mendapat lencana ini.",
+  "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
+    "Paket mengganti gambar lencana bawaan Loaf, atau menambahkan lencana baru miliknya sendiri.",
+  "A regular expression Loaf tests against each stream title. Every stream that matches gets this badge.":
+    "Ekspresi reguler yang diuji Loaf pada setiap judul stream. Setiap stream yang cocok mendapat lencana ini.",
   "A short hand-picked list, plus a box for pasting any badges.json link you were sent.":
     "Daftar singkat pilihan kurasi, plus kotak untuk menempel tautan badges.json apa pun yang dikirim kepada Anda.",
   "A stream row in the play picker": "Baris stream di pemilih pemutaran",
@@ -194,13 +194,13 @@ const newStrings: Record<string, string> = {
   "Any badges.json address works: a raw gist, Pastebin, or a file in a repo. Broken JSON gets repaired automatically.":
     "Alamat badges.json apa pun bisa dipakai: gist mentah, Pastebin, atau file di repositori. JSON yang rusak diperbaiki otomatis.",
   "Attach a stream": "Lampirkan stream",
-  "Auto uses mpv when Harbor can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
-    "Otomatis memakai mpv saat Harbor dapat menjangkaunya dan beralih ke pemutar bawaan jika tidak. Pilih sendiri jika pemutaran bermasalah.",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to Harbor's default.":
-    "Paket gambar lencana yang Anda pasang dari toko komunitas. Hapus satu untuk mengembalikan lencananya ke bawaan Harbor.",
+  "Auto uses mpv when Loaf can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
+    "Otomatis memakai mpv saat Loaf dapat menjangkaunya dan beralih ke pemutar bawaan jika tidak. Pilih sendiri jika pemutaran bermasalah.",
+  "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
+    "Paket gambar lencana yang Anda pasang dari toko komunitas. Hapus satu untuk mengembalikan lencananya ke bawaan Loaf.",
   "Badges you have changed": "Lencana yang Anda ubah",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge.":
-    "Bawa daftar tontonan, buku harian, film yang disukai, dan daftar Letterboxd Anda ke Harbor lewat jembatan Stremboxd.",
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
+    "Bawa daftar tontonan, buku harian, film yang disukai, dan daftar Letterboxd Anda ke Loaf lewat jembatan Stremboxd.",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "Buat paket di salah satu alat ini, ekspor JSON-nya, host sebagai gist, lalu tempel tautan mentahnya di bawah.",
   "Built on": "Dibangun di atas",
@@ -214,8 +214,8 @@ const newStrings: Record<string, string> = {
   "Came on": "Masuk",
   "Caps how many score chips a poster shows. Extras drop off the end of the chip. You have {n} turned on.":
     "Membatasi jumlah chip skor yang ditampilkan poster. Kelebihannya terpotong dari ujung chip. Anda mengaktifkan {n}.",
-  "Caps what Harbor asks {name} to send. Original streams the file exactly as it is stored.":
-    "Membatasi apa yang diminta Harbor untuk dikirim oleh {name}. Asli mengalirkan file persis seperti yang tersimpan.",
+  "Caps what Loaf asks {name} to send. Original streams the file exactly as it is stored.":
+    "Membatasi apa yang diminta Loaf untuk dikirim oleh {name}. Asli mengalirkan file persis seperti yang tersimpan.",
   "Change the ratio while watching": "Ubah rasio saat menonton",
   "Change the shortcut for {name}": "Ubah pintasan untuk {name}",
   "Charity Navigator": "Charity Navigator",
@@ -225,8 +225,8 @@ const newStrings: Record<string, string> = {
   "Choose a file": "Pilih file",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
     "Pilih apakah Putar bertanya kepada Anda, mengutamakan perangkat ini, mengutamakan sumber online, atau langsung ke salah satu server rumah Anda.",
-  "Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
-    "Pilih layanan mana yang mengisi baris Lanjutkan Menonton Anda. Aktifkan sebanyak yang Anda mau dan Harbor akan menggabungkannya, menyimpan progres terbaru untuk tiap judul. Apa yang Anda tonton tetap di-scrobble ke setiap layanan terhubung, apa pun pilihan Anda di sini.",
+  "Choose which services feed your Continue Watching row. Turn on as many as you like and Loaf merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
+    "Pilih layanan mana yang mengisi baris Lanjutkan Menonton Anda. Aktifkan sebanyak yang Anda mau dan Loaf akan menggabungkannya, menyimpan progres terbaru untuk tiap judul. Apa yang Anda tonton tetap di-scrobble ke setiap layanan terhubung, apa pun pilihan Anda di sini.",
   "Clear home team": "Hapus tim kandang",
   "Clearing these is always safe. Nothing you downloaded on purpose is removed.":
     "Menghapus ini selalu aman. Tidak ada yang Anda unduh dengan sengaja yang dihapus.",
@@ -243,8 +243,8 @@ const newStrings: Record<string, string> = {
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
     "Menyalin gambar lencana dan aturan Anda ke papan klip sebagai JSON, siap ditempel ke gist dan dibagikan.",
   "Copy JSON": "Salin JSON",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor.":
-    "Salin daftar tontonan Harbor Anda ke Trakt, atau tarik daftar tontonan Trakt Anda ke Harbor.",
+  "Copy your Loaf watchlist over to Trakt, or pull your Trakt watchlist into Loaf.":
+    "Salin daftar tontonan Loaf Anda ke Trakt, atau tarik daftar tontonan Trakt Anda ke Loaf.",
   "Could not reach that page.": "Tidak dapat menjangkau halaman itu.",
   "Curated packs and link import": "Paket pilihan dan impor tautan",
   "Decide whether the genres below apply to movies or to series.":
@@ -267,8 +267,8 @@ const newStrings: Record<string, string> = {
   Estimated: "Perkiraan",
   "Every change on this page shows up here first. The art you pick below rides on rows exactly like this one.":
     "Setiap perubahan di halaman ini muncul di sini lebih dulu. Gambar yang Anda pilih di bawah dipasang pada baris persis seperti ini.",
-  "Every format badge Harbor can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
-    "Setiap lencana format yang bisa ditampilkan Harbor pada stream. Pilih satu untuk mengganti gambarnya, menyembunyikannya, atau mengembalikannya. Perubahan berlaku di mana pun lencana muncul.",
+  "Every format badge Loaf can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
+    "Setiap lencana format yang bisa ditampilkan Loaf pada stream. Pilih satu untuk mengganti gambarnya, menyembunyikannya, atau mengembalikannya. Perubahan berlaku di mana pun lencana muncul.",
   "Every saved frame goes. Press again to confirm, or wait to cancel.":
     "Semua frame tersimpan dihapus. Tekan lagi untuk konfirmasi, atau tunggu untuk membatalkan.",
   "Everything cached is removed. Anything you reopen downloads again from scratch.":
@@ -295,10 +295,10 @@ const newStrings: Record<string, string> = {
     "Memburamkan gambar diam pada setiap episode yang belum ditonton di daftar.",
   "Full mode is active, so diary, friends activity and your ratings all work.":
     "Mode lengkap aktif, jadi buku harian, aktivitas teman, dan rating Anda semuanya berfungsi.",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.":
-    "Mode lengkap masuk dengan kata sandi Letterboxd Anda agar buku harian, aktivitas teman, dan rating pribadi Anda juga berfungsi. Kata sandi hanya dikirim ke Stremboxd untuk mengambil token, dan Harbor tidak pernah menyimpannya.",
-  "Full pack format reference: docs/avatar-packs.md in the Harbor repository.":
-    "Referensi format paket lengkap: docs/avatar-packs.md di repositori Harbor.",
+  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
+    "Mode lengkap masuk dengan kata sandi Letterboxd Anda agar buku harian, aktivitas teman, dan rating pribadi Anda juga berfungsi. Kata sandi hanya dikirim ke Stremboxd untuk mengambil token, dan Loaf tidak pernah menyimpannya.",
+  "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
+    "Referensi format paket lengkap: docs/avatar-packs.md di repositori Loaf.",
   GB: "GB",
   GD: "GD",
   GP: "GP",
@@ -307,33 +307,33 @@ const newStrings: Record<string, string> = {
   Graphics: "Grafis",
   "Groups Refresh beside Back at the start of the picker header. Off keeps it at the far end, across from Back.":
     "Mengelompokkan Segarkan di samping Kembali di awal header pemilih. Jika dimatikan, tombol ini berada di ujung seberang Kembali.",
-  "Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
-    "Harbor tidak menghosting maupun mengindeks media apa pun. Sumber dan addon yang tersedia untuk Anda adalah yang Anda pilih sendiri untuk dikonfigurasi, dan penggunaannya tunduk pada hukum yurisdiksi Anda serta ketentuan layanan terkait.",
-  "Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
-    "Harbor adalah klien independen. Harbor tidak berafiliasi dengan, didukung oleh, atau disponsori oleh Stremio, maupun perusahaan, pembuat addon, atau pemegang merek dagang mana pun yang disebut dalam aplikasi ini. Semua merek dagang adalah milik pemiliknya masing-masing.",
-  "Harbor is free and open source software, released under the MIT License.":
-    "Harbor adalah perangkat lunak bebas dan sumber terbuka, dirilis di bawah Lisensi MIT.",
-  "Harbor library": "Pustaka Harbor",
-  "Harbor opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
-    "Harbor membuka 4 permintaan paralel ke speed.cloudflare.com, membuang 1,2 detik pertama agar TCP slow-start tidak merusak hasil, lalu mengukur sampai mencapai 150 MB atau 8 detik transfer stabil.",
-  "Harbor opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
-    "Harbor hanya membuka alamat yang Anda tempel di sini dan mendaftar media yang ditemukan di sumber halaman itu sendiri. Harbor tidak mencari di tempat lain.",
-  "Harbor picks the best stream it can find and starts playing straight away.":
-    "Harbor memilih stream terbaik yang bisa ditemukan dan langsung memutarnya.",
-  "Harbor picks the size your connection can keep up with.":
-    "Harbor memilih ukuran yang sanggup diikuti koneksi Anda.",
-  "Harbor puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
-    "Harbor menempatkan stream, trek audio, dan subtitle dalam bahasa-bahasa ini lebih dulu. Biarkan kosong untuk menerima apa saja.",
-  "Harbor reads your display and lands between the two.":
-    "Harbor membaca layar Anda dan memilih nilai di antara keduanya.",
-  "Harbor scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
-    "Harbor menyesuaikan prompt dengan durasi episode, jadi episode pendek tidak bertanya terlalu cepat. Bilah menampilkan tiga menit terakhir.",
-  "Harbor scrobbles your playback to Trakt and keeps your watchlist in sync.":
-    "Harbor men-scrobble pemutaran Anda ke Trakt dan menjaga daftar tontonan tetap sinkron.",
-  "Harbor shows the full list of streams every time so you choose one yourself.":
-    "Harbor menampilkan daftar stream lengkap setiap kali agar Anda memilih sendiri.",
-  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
-    "Harbor mencoba HTTP, HTTPS, reverse proxy, dan port bawaan penyedia. Kredensial disimpan terpisah.",
+  "Loaf hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
+    "Loaf tidak menghosting maupun mengindeks media apa pun. Sumber dan addon yang tersedia untuk Anda adalah yang Anda pilih sendiri untuk dikonfigurasi, dan penggunaannya tunduk pada hukum yurisdiksi Anda serta ketentuan layanan terkait.",
+  "Loaf is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
+    "Loaf adalah klien independen. Loaf tidak berafiliasi dengan, didukung oleh, atau disponsori oleh Stremio, maupun perusahaan, pembuat addon, atau pemegang merek dagang mana pun yang disebut dalam aplikasi ini. Semua merek dagang adalah milik pemiliknya masing-masing.",
+  "Loaf is free and open source software, released under the MIT License.":
+    "Loaf adalah perangkat lunak bebas dan sumber terbuka, dirilis di bawah Lisensi MIT.",
+  "Loaf library": "Pustaka Loaf",
+  "Loaf opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
+    "Loaf membuka 4 permintaan paralel ke speed.cloudflare.com, membuang 1,2 detik pertama agar TCP slow-start tidak merusak hasil, lalu mengukur sampai mencapai 150 MB atau 8 detik transfer stabil.",
+  "Loaf opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
+    "Loaf hanya membuka alamat yang Anda tempel di sini dan mendaftar media yang ditemukan di sumber halaman itu sendiri. Loaf tidak mencari di tempat lain.",
+  "Loaf picks the best stream it can find and starts playing straight away.":
+    "Loaf memilih stream terbaik yang bisa ditemukan dan langsung memutarnya.",
+  "Loaf picks the size your connection can keep up with.":
+    "Loaf memilih ukuran yang sanggup diikuti koneksi Anda.",
+  "Loaf puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
+    "Loaf menempatkan stream, trek audio, dan subtitle dalam bahasa-bahasa ini lebih dulu. Biarkan kosong untuk menerima apa saja.",
+  "Loaf reads your display and lands between the two.":
+    "Loaf membaca layar Anda dan memilih nilai di antara keduanya.",
+  "Loaf scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
+    "Loaf menyesuaikan prompt dengan durasi episode, jadi episode pendek tidak bertanya terlalu cepat. Bilah menampilkan tiga menit terakhir.",
+  "Loaf scrobbles your playback to Trakt and keeps your watchlist in sync.":
+    "Loaf men-scrobble pemutaran Anda ke Trakt dan menjaga daftar tontonan tetap sinkron.",
+  "Loaf shows the full list of streams every time so you choose one yourself.":
+    "Loaf menampilkan daftar stream lengkap setiap kali agar Anda memilih sendiri.",
+  "Loaf tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
+    "Loaf mencoba HTTP, HTTPS, reverse proxy, dan port bawaan penyedia. Kredensial disimpan terpisah.",
   "Heads-up time": "Waktu pemberitahuan awal",
   "Hide email address": "Sembunyikan alamat email",
   "Hide the code editors": "Sembunyikan editor kode",
@@ -341,15 +341,15 @@ const newStrings: Record<string, string> = {
     "Menyembunyikan nama episode, yang sering kali sudah membocorkan kejutannya.",
   "Hides the synopsis text under each unwatched episode.":
     "Menyembunyikan teks sinopsis di bawah setiap episode yang belum ditonton.",
-  "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly. This one cannot be changed.":
-    "Tahan Ctrl atau Cmd lalu gulir untuk mengubah ukuran antarmuka Harbor dengan mulus. Ini tidak dapat diubah.",
+  "Hold Ctrl or Cmd and scroll to resize Loaf's interface smoothly. This one cannot be changed.":
+    "Tahan Ctrl atau Cmd lalu gulir untuk mengubah ukuran antarmuka Loaf dengan mulus. Ini tidak dapat diubah.",
   "Home team": "Tim kandang",
   "How big the handle sits on the timeline while you scrub.":
     "Seberapa besar gagang di timeline saat Anda menggeser.",
   "How dark the gradient behind the featured title on Home is. 100% is the classic look.":
     "Seberapa gelap gradien di belakang judul unggulan di Beranda. 100% adalah tampilan klasik.",
-  "How far ahead of the start time Harbor pings you. It scans your playlist EPG every 30 minutes.":
-    "Seberapa awal sebelum waktu mulai Harbor memberi tahu Anda. Harbor memindai EPG playlist Anda setiap 30 menit.",
+  "How far ahead of the start time Loaf pings you. It scans your playlist EPG every 30 minutes.":
+    "Seberapa awal sebelum waktu mulai Loaf memberi tahu Anda. Loaf memindai EPG playlist Anda setiap 30 menit.",
   "How heavy the stroke around each letter is.":
     "Seberapa tebal goresan di sekeliling setiap huruf.",
   "How large every poster card is drawn across Home and search.":
@@ -358,10 +358,10 @@ const newStrings: Record<string, string> = {
     "Seberapa besar subtitle ditampilkan di video, pada ukuran jendela apa pun.",
   "How long a poster takes to grow and settle as the pointer passes it.":
     "Berapa lama poster membesar dan menetap saat penunjuk melewatinya.",
-  "How many episodes auto-play back to back before Harbor pauses to ask.":
-    "Berapa banyak episode yang diputar otomatis berurutan sebelum Harbor berhenti untuk bertanya.",
-  "How often Harbor re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
-    "Seberapa sering Harbor membaca ulang indeks pustaka dari {name}. Manual hanya menyegarkan saat Anda menekan Sinkronkan sekarang.",
+  "How many episodes auto-play back to back before Loaf pauses to ask.":
+    "Berapa banyak episode yang diputar otomatis berurutan sebelum Loaf berhenti untuk bertanya.",
+  "How often Loaf re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
+    "Seberapa sering Loaf membaca ulang indeks pustaka dari {name}. Manual hanya menyegarkan saat Anda menekan Sinkronkan sekarang.",
   "How rounded the corners of every poster card are.":
     "Seberapa melengkung sudut setiap kartu poster.",
   "How solid the panel behind the text looks over the video.":
@@ -393,8 +393,8 @@ const newStrings: Record<string, string> = {
   "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
     "Letterboxd meminta langkah kedua. Masukkan kode enam digit, lalu hubungkan lagi.",
   "Licence texts": "Teks lisensi",
-  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.":
-    "Aplikasi ini menyertakan perangkat lunak GPL, sehingga didistribusikan di bawah GNU GPL, versi 3 atau lebih baru, tanpa jaminan. Kode Harbor sendiri berada di bawah Lisensi MIT.",
+  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
+    "Aplikasi ini menyertakan perangkat lunak GPL, sehingga didistribusikan di bawah GNU GPL, versi 3 atau lebih baru, tanpa jaminan. Kode Loaf sendiri berada di bawah Lisensi MIT.",
   "Source code for this version": "Kode sumber untuk versi ini",
   "Lift subtitles clear of a letterbox bar or a burned-in logo.":
     "Angkat subtitle agar tidak tertutup bilah letterbox atau logo yang tertanam.",
@@ -450,8 +450,8 @@ const newStrings: Record<string, string> = {
     "Hanya kartu yang melebar. Ukuran teks tetap sama, jadi kartu lebih besar berarti gambar lebih besar dan lebih sedikit yang muat di layar.",
   "Opens Stremio's donation page in your browser.":
     "Membuka halaman donasi Stremio di browser Anda.",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Harbor's behalf.":
-    "Membuka stremboxd.com, jembatan komunitas yang membaca Letterboxd atas nama Harbor.",
+  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
+    "Membuka stremboxd.com, jembatan komunitas yang membaca Letterboxd atas nama Loaf.",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "Membuka tiga editor untuk CSS, JavaScript, dan hamparan HTML. Perubahan berlaku saat Anda mengetik.",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -462,8 +462,8 @@ const newStrings: Record<string, string> = {
   PTS: "PTS",
   "Page metadata": "Metadata halaman",
   "Page source": "Sumber halaman",
-  "Paste a link to a png, webp, or svg. Harbor will use it for this badge everywhere streams show format chips.":
-    "Tempel tautan ke png, webp, atau svg. Harbor akan memakainya untuk lencana ini di mana pun stream menampilkan chip format.",
+  "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
+    "Tempel tautan ke png, webp, atau svg. Loaf akan memakainya untuk lencana ini di mana pun stream menampilkan chip format.",
   "Paste from clipboard": "Tempel dari papan klip",
   "Paste the address of any public Letterboxd list to add it as its own row.":
     "Tempel alamat daftar Letterboxd publik mana pun untuk menambahkannya sebagai baris tersendiri.",
@@ -474,8 +474,8 @@ const newStrings: Record<string, string> = {
     "Pilih badges.json yang sudah tersimpan di komputer ini.",
   "Pick as many as you like. With none picked, every genre counts.":
     "Pilih sebanyak yang Anda mau. Jika tidak ada yang dipilih, semua genre dihitung.",
-  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Harbor stops offering you files you cannot actually play.":
-    "Pilih batas yang sanggup dipertahankan koneksi Anda. Stream yang butuh lebih dari ini diberi peringkat lebih rendah, sehingga Harbor berhenti menawarkan file yang sebenarnya tidak bisa Anda putar.",
+  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Loaf stops offering you files you cannot actually play.":
+    "Pilih batas yang sanggup dipertahankan koneksi Anda. Stream yang butuh lebih dari ini diberi peringkat lebih rendah, sehingga Loaf berhenti menawarkan file yang sebenarnya tidak bisa Anda putar.",
   "Pick the clubs you follow and their next fixture and last result stay pinned here.":
     "Pilih klub yang Anda ikuti dan pertandingan berikutnya serta hasil terakhirnya tetap tersemat di sini.",
   "Pick the countries of origin you follow. With none picked, every country counts.":
@@ -484,8 +484,8 @@ const newStrings: Record<string, string> = {
     "Pilih layanan yang Anda pedulikan. Jika tidak ada yang dipilih, semua layanan dihitung.",
   "Pick which corner of the poster the bookmark sits in.":
     "Pilih sudut poster tempat penanda berada.",
-  "Pick which languages Harbor looks for first, and which ones it falls back to.":
-    "Pilih bahasa mana yang dicari Harbor lebih dulu, dan mana yang jadi cadangan.",
+  "Pick which languages Loaf looks for first, and which ones it falls back to.":
+    "Pilih bahasa mana yang dicari Loaf lebih dulu, dan mana yang jadi cadangan.",
   "Pick who this rule watches. With nobody picked, everyone you track counts.":
     "Pilih siapa yang dipantau aturan ini. Jika tidak ada yang dipilih, semua orang yang Anda lacak dihitung.",
   Picked: "Dipilih",
@@ -495,16 +495,16 @@ const newStrings: Record<string, string> = {
   "Play starts the best-ranked stream straight away.":
     "Putar langsung memulai stream dengan peringkat terbaik.",
   "Player config": "Konfigurasi pemutar",
-  "Point Harbor at a hosted pack link, upload your own images, or import a .zip. Harbor stores the link, so the artwork stays with whoever made it.":
-    "Arahkan Harbor ke tautan paket yang di-host, unggah gambar Anda sendiri, atau impor .zip. Harbor menyimpan tautannya, jadi gambarnya tetap ada pada pembuatnya.",
+  "Point Loaf at a hosted pack link, upload your own images, or import a .zip. Loaf stores the link, so the artwork stays with whoever made it.":
+    "Arahkan Loaf ke tautan paket yang di-host, unggah gambar Anda sendiri, atau impor .zip. Loaf menyimpan tautannya, jadi gambarnya tetap ada pada pembuatnya.",
   "Post the alert to the Discord channel set up on the Destinations tab.":
     "Kirim peringatan ke kanal Discord yang diatur di tab Tujuan.",
   "Prefer these sources": "Utamakan sumber ini",
   "Previous match": "Pertandingan sebelumnya",
   "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
     "Mode publik membaca akun Anda hanya dengan nama pengguna. Anda mendapatkan daftar tontonan, film yang disukai, populer minggu ini, dan Top 250, tanpa perlu kata sandi.",
-  "Pull every title on your Trakt watchlist into Harbor. Anything already saved is left alone.":
-    "Tarik semua judul di daftar tontonan Trakt Anda ke Harbor. Apa pun yang sudah tersimpan dibiarkan.",
+  "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
+    "Tarik semua judul di daftar tontonan Trakt Anda ke Loaf. Apa pun yang sudah tersimpan dibiarkan.",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
     "Menarik apa yang sebagian Anda tonton di Simkl ke baris, ditandai dengan logo Simkl. Memerlukan akun Simkl yang terhubung.",
   "Pulls what you have part-watched on Trakt into the row, marked with the Trakt logo. Requires a connected Trakt account.":
@@ -527,8 +527,8 @@ const newStrings: Record<string, string> = {
   "Relay update available": "Pembaruan relay tersedia",
   "Remove from your teams": "Hapus dari tim Anda",
   Renderer: "Mesin render",
-  "Renders mpv inline so playback lives in Harbor itself. Turn off to open it in a separate window instead.":
-    "Merender mpv secara inline agar pemutaran berada di dalam Harbor sendiri. Matikan untuk membukanya di jendela terpisah.",
+  "Renders mpv inline so playback lives in Loaf itself. Turn off to open it in a separate window instead.":
+    "Merender mpv secara inline agar pemutaran berada di dalam Loaf sendiri. Matikan untuk membukanya di jendela terpisah.",
   "Renders subtitles in a heavier weight. Turn off to use your font's normal weight.":
     "Merender subtitle dengan ketebalan lebih berat. Matikan untuk memakai ketebalan normal font Anda.",
   "Reset size": "Atur ulang ukuran",
@@ -537,13 +537,13 @@ const newStrings: Record<string, string> = {
     "Arahkan kursor ke poster untuk mengintip rating, cerita, dan aksi cepat tanpa membukanya. Mati secara bawaan.",
   Role: "Peran",
   "Rule is active": "Aturan aktif",
-  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link imports here too.":
-    "Ruleset membawa satu set lencana lengkap dengan pencocokannya sendiri. Pemetaan gambar hanya mengganti gambar pada lencana bawaan Harbor. Apa pun yang dibagikan sebagai tautan badges.json juga diimpor di sini.",
+  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Loaf's built-in badges. Anything shared as a badges.json link imports here too.":
+    "Ruleset membawa satu set lencana lengkap dengan pencocokannya sendiri. Pemetaan gambar hanya mengganti gambar pada lencana bawaan Loaf. Apa pun yang dibagikan sebagai tautan badges.json juga diimpor di sini.",
   "Run your own relay": "Jalankan relay Anda sendiri",
   "Running version {version} of the Watch Together protocol.":
     "Menjalankan versi {version} dari protokol Watch Together.",
-  "Running version {version}. Harbor's public relay updates itself, so there is nothing for you to do.":
-    "Menjalankan versi {version}. Relay publik Harbor memperbarui dirinya sendiri, jadi tidak ada yang perlu Anda lakukan.",
+  "Running version {version}. Loaf's public relay updates itself, so there is nothing for you to do.":
+    "Menjalankan versi {version}. Relay publik Loaf memperbarui dirinya sendiri, jadi tidak ada yang perlu Anda lakukan.",
   "Running version {version}. Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "Menjalankan versi {version}. Deploy ulang untuk mendapatkan perbaikan Watch Together terbaru. Spanduk di aplikasi akan hilang setelah versi baru aktif.",
   "Runs a short download test against Cloudflare and shows the result here, so you can pick a cap that matches your real line.":
@@ -556,17 +556,17 @@ const newStrings: Record<string, string> = {
   "Save the rule": "Simpan aturan",
   "Search channels": "Cari saluran",
   "Search rules": "Cari aturan",
-  "Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own.":
-    "Pencarian berfungsi tanpa kunci. Menambahkannya memungkinkan Harbor menyelaraskan subtitle dengan audio secara otomatis.",
+  "Searching works without a key. Adding one lets Loaf line subtitles up with the audio on its own.":
+    "Pencarian berfungsi tanpa kunci. Menambahkannya memungkinkan Loaf menyelaraskan subtitle dengan audio secara otomatis.",
   "See which fixes are already in review before you start on one.":
     "Lihat perbaikan mana yang sudah dalam peninjauan sebelum Anda mulai mengerjakan salah satunya.",
   "Seek dot": "Titik seek",
-  "Send every title in your Harbor watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
-    "Kirim setiap judul di daftar tontonan Harbor Anda ke Trakt. Aman dijalankan lagi, Trakt melewati apa pun yang sudah dimilikinya.",
+  "Send every title in your Loaf watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
+    "Kirim setiap judul di daftar tontonan Loaf Anda ke Trakt. Aman dijalankan lagi, Trakt melewati apa pun yang sudah dimilikinya.",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "Kirim peringatan lewat bot Telegram yang diatur di tab Tujuan.",
-  "Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it.":
-    "Dikirim sekali ke Stremboxd untuk mendapatkan token masuk. Harbor tidak pernah menyimpannya.",
+  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
+    "Dikirim sekali ke Stremboxd untuk mendapatkan token masuk. Loaf tidak pernah menyimpannya.",
   "Set as home team": "Jadikan tim kandang",
   "Shader files": "File shader",
   "Shadow strength": "Kekuatan bayangan",
@@ -654,16 +654,16 @@ const newStrings: Record<string, string> = {
   "The darkest steps flatten together, which is how an LCD really behaves.":
     "Tingkat tergelap menyatu rata, seperti perilaku LCD sebenarnya.",
   "The fill color of the subtitle letters themselves.": "Warna isian huruf subtitle itu sendiri.",
-  "The filled part of the timeline. Default follows your Harbor accent.":
-    "Bagian timeline yang terisi. Bawaan mengikuti aksen Harbor Anda.",
-  "The full text of every licence covering software distributed with Harbor. Select any entry to save a copy.":
-    "Teks lengkap setiap lisensi yang mencakup perangkat lunak yang didistribusikan bersama Harbor. Pilih entri mana pun untuk menyimpan salinannya.",
+  "The filled part of the timeline. Default follows your Loaf accent.":
+    "Bagian timeline yang terisi. Bawaan mengikuti aksen Loaf Anda.",
+  "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
+    "Teks lengkap setiap lisensi yang mencakup perangkat lunak yang didistribusikan bersama Loaf. Pilih entri mana pun untuk menyimpan salinannya.",
   "The handle in your profile address, letterboxd.com/your-name.":
     "Handle di alamat profil Anda, letterboxd.com/nama-anda.",
-  "The principal open source components Harbor is built from.":
-    "Komponen sumber terbuka utama yang menjadi dasar Harbor.",
-  "The release Harbor watches for. Everything else on this page narrows it down.":
-    "Rilis yang dipantau Harbor. Semua yang lain di halaman ini mempersempitnya.",
+  "The principal open source components Loaf is built from.":
+    "Komponen sumber terbuka utama yang menjadi dasar Loaf.",
+  "The release Loaf watches for. Everything else on this page narrows it down.":
+    "Rilis yang dipantau Loaf. Semua yang lain di halaman ini mempersempitnya.",
   "The shadow is what keeps the title and buttons readable. Drop it too far and the text starts fighting the artwork.":
     "Bayangan yang membuat judul dan tombol tetap terbaca. Jika dikurangi terlalu jauh, teks mulai bertabrakan dengan gambar.",
   "The sidebar set. Click any one to save the SVG.":
@@ -672,8 +672,8 @@ const newStrings: Record<string, string> = {
     "Teks kecil di layar yang muncul saat Anda menggeser waktu subtitle dengan Z dan X selama pemutaran. Sinkronisasi otomatis ada di tab Sinkron.",
   "The stroke or halo drawn behind the letters.":
     "Goresan atau lingkaran cahaya yang digambar di belakang huruf.",
-  "The text Harbor prints on the badge, for example REMUX.":
-    "Teks yang dicetak Harbor pada lencana, misalnya REMUX.",
+  "The text Loaf prints on the badge, for example REMUX.":
+    "Teks yang dicetak Loaf pada lencana, misalnya REMUX.",
   "This font is not available to styled (ASS) subtitles. Re-import it as a TTF or OTF file.":
     "Font ini tidak tersedia untuk subtitle bergaya (ASS). Impor ulang sebagai file TTF atau OTF.",
   "The typeface subtitles are drawn in. Add your own TTF, OTF or WOFF file if none of these suit.":
@@ -681,14 +681,14 @@ const newStrings: Record<string, string> = {
   "The volume bar stops at 100 percent. No boost is available.":
     "Bilah volume berhenti di 100 persen. Penguatan tidak tersedia.",
   "Then notify": "Lalu beri tahu",
-  "These organisations provide their services to Harbor at no cost.":
-    "Organisasi-organisasi ini menyediakan layanannya kepada Harbor tanpa biaya.",
+  "These organisations provide their services to Loaf at no cost.":
+    "Organisasi-organisasi ini menyediakan layanannya kepada Loaf tanpa biaya.",
   "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
     "Baris ini aktif tetapi disembunyikan dari beranda Anda. Pilih Tampilkan untuk memunculkannya kembali.",
   "This badge is hidden everywhere streams show format chips.":
     "Lencana ini disembunyikan di mana pun stream menampilkan chip format.",
-  "This badge uses art you picked instead of Harbor's default.":
-    "Lencana ini memakai gambar pilihan Anda, bukan bawaan Harbor.",
+  "This badge uses art you picked instead of Loaf's default.":
+    "Lencana ini memakai gambar pilihan Anda, bukan bawaan Loaf.",
   "This cannot be undone. You would need to deploy a new relay.":
     "Ini tidak dapat dibatalkan. Anda harus men-deploy relay baru.",
   "This deletes those entries from your library. Playing them again re-adds them.":
@@ -703,12 +703,12 @@ const newStrings: Record<string, string> = {
   "Turn on AniList comments first.": "Aktifkan komentar AniList terlebih dahulu.",
   "Turn this off to keep the rule but stop it sending anything for now.":
     "Matikan ini untuk mempertahankan aturan tetapi menghentikannya mengirim apa pun untuk sementara.",
-  "Turn this on and Harbor watches just the Live TV channels you starred. Off means every channel in your playlists.":
-    "Aktifkan ini dan Harbor hanya memantau kanal TV Langsung yang Anda beri bintang. Mati berarti setiap kanal di playlist Anda.",
+  "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
+    "Aktifkan ini dan Loaf hanya memantau kanal TV Langsung yang Anda beri bintang. Mati berarti setiap kanal di playlist Anda.",
   "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
     "Mengaktifkan ini menambahkan katalog Letterboxd Anda ke beranda dan panel Letterboxd ke setiap halaman film.",
-  "Type any release name here to see what Harbor would badge it with.":
-    "Ketik nama rilis apa pun di sini untuk melihat lencana yang akan diberikan Harbor.",
+  "Type any release name here to see what Loaf would badge it with.":
+    "Ketik nama rilis apa pun di sini untuk melihat lencana yang akan diberikan Loaf.",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
     "Tidak tersedia saat Lanjutkan Menonton dijaga privat untuk tiap profil, karena progres Simkl dibagikan ke semua profil di akun ini.",
   "Unavailable while Continue Watching is kept private to each profile, because Trakt progress is shared across every profile on this account.":
@@ -726,8 +726,8 @@ const newStrings: Record<string, string> = {
   "Warming up…": "Menghangatkan…",
   "What the sidebar icons do when you land on them.":
     "Apa yang dilakukan ikon bilah samping saat Anda mengarahkan ke sana.",
-  "What this rule is called in your list. Leave it empty and Harbor names it after the trigger.":
-    "Nama aturan ini di daftar Anda. Biarkan kosong dan Harbor menamainya sesuai pemicunya.",
+  "What this rule is called in your list. Leave it empty and Loaf names it after the trigger.":
+    "Nama aturan ini di daftar Anda. Biarkan kosong dan Loaf menamainya sesuai pemicunya.",
   "Where Play looks first": "Tempat Putar mencari lebih dulu",
   "Where a subtitle line sits across the width of the video.":
     "Posisi baris subtitle di sepanjang lebar video.",
@@ -736,8 +736,8 @@ const newStrings: Record<string, string> = {
   "You have not added any favourites yet": "Anda belum menambahkan favorit apa pun",
   "Your AniList account": "Akun AniList Anda",
   "Your Trakt account": "Akun Trakt Anda",
-  "Your own Harbor account progress. The primary source for almost everyone.":
-    "Progres akun Harbor Anda sendiri. Sumber utama bagi hampir semua orang.",
+  "Your own Loaf account progress. The primary source for almost everyone.":
+    "Progres akun Loaf Anda sendiri. Sumber utama bagi hampir semua orang.",
   "Your preferences, layout state, and small lookup caches. Clearing caches shrinks this.":
     "Preferensi, status tata letak, dan cache pencarian kecil Anda. Menghapus cache akan mengecilkan ini.",
   at: "pada",
@@ -755,8 +755,8 @@ const newStrings: Record<string, string> = {
     "{count} terpasang. Hasilnya digabungkan dengan yang lain.",
   "{ms} ms": "{ms} md",
   "{m} of {n} on": "{m} dari {n} aktif",
-  "{n} badges use art you picked instead of Harbor's default.":
-    "{n} lencana memakai gambar pilihan Anda, bukan bawaan Harbor.",
+  "{n} badges use art you picked instead of Loaf's default.":
+    "{n} lencana memakai gambar pilihan Anda, bukan bawaan Loaf.",
   "{n} badges, by {name}": "{n} lencana, oleh {name}",
   "{n} films.": "{n} film.",
   "{n} followed": "{n} diikuti",
@@ -767,8 +767,8 @@ const newStrings: Record<string, string> = {
   "{trigger}. Sends to {channels}.": "{trigger}. Dikirim ke {channels}.",
   "Player controls in Big Picture": "Kontrol pemutar di Big Picture",
   Desktop: "Desktop",
-  "Downloads the whole torrent into Harbor's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
-    "Mengunduh seluruh torrent ke cache stream Harbor di latar belakang saat Anda menonton, bahkan saat dijeda, sehingga remux besar dimuat lebih dulu. Khusus P2P: debrid dan stream HTTPS lain tetap di memori dan tidak pernah ditulis ke disk. Memakai lebih banyak disk dan bandwidth; dibersihkan saat Anda beralih atau menutup.",
+  "Downloads the whole torrent into Loaf's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
+    "Mengunduh seluruh torrent ke cache stream Loaf di latar belakang saat Anda menonton, bahkan saat dijeda, sehingga remux besar dimuat lebih dulu. Khusus P2P: debrid dan stream HTTPS lain tetap di memori dan tidak pernah ditulis ke disk. Memakai lebih banyak disk dan bandwidth; dibersihkan saat Anda beralih atau menutup.",
   "Sizes the cache from this computer's memory: about 1/16 of RAM, between 256 MB and 1 GB, split 75% ahead and 25% behind. Recommended for most connections.":
     "Menentukan ukuran cache dari memori komputer ini: sekitar 1/16 RAM, antara 256 MB dan 1 GB, dibagi 75% ke depan dan 25% ke belakang. Disarankan untuk sebagian besar koneksi.",
   "Maximum memory used for buffered video, ahead and behind.":
@@ -790,8 +790,8 @@ const newStrings: Record<string, string> = {
   "In {h}h {m}m": "Dalam {h}j {m}m",
   "In {n} min": "Dalam {n} mnt",
   "My Groups": "Grup Saya",
-  "Approve Harbor in your browser, then return here. If Harbor does not open automatically, use Open Harbor on the confirmation page or paste the code below.":
-    "Setujui Harbor di browser Anda, lalu kembali ke sini. Jika Harbor tidak terbuka otomatis, gunakan Buka Harbor di halaman konfirmasi atau tempel kode di bawah.",
+  "Approve Loaf in your browser, then return here. If Loaf does not open automatically, use Open Loaf on the confirmation page or paste the code below.":
+    "Setujui Loaf di browser Anda, lalu kembali ke sini. Jika Loaf tidak terbuka otomatis, gunakan Buka Loaf di halaman konfirmasi atau tempel kode di bawah.",
   Nuvio: "Nuvio",
   "Waiting in browser...": "Menunggu di browser...",
   "Sign in with Nuvio": "Masuk dengan Nuvio",
@@ -814,8 +814,8 @@ const newStrings: Record<string, string> = {
   "Set up Live TV to watch these events.": "Siapkan TV Langsung untuk menonton acara ini.",
   "mpv could not start": "mpv tidak dapat dimulai",
   "Playing in your mpv": "Diputar di mpv Anda",
-  "Harbor keeps your progress in sync while it plays. Close mpv to come back here.":
-    "Harbor menjaga progres Anda tetap sinkron selagi diputar. Tutup mpv untuk kembali ke sini.",
+  "Loaf keeps your progress in sync while it plays. Close mpv to come back here.":
+    "Loaf menjaga progres Anda tetap sinkron selagi diputar. Tutup mpv untuk kembali ke sini.",
   "Bringing your Nuvio library?": "Membawa pustaka Nuvio Anda?",
   "Connect Nuvio to sync your profiles, watchlist, and addons.":
     "Hubungkan Nuvio untuk menyinkronkan profil, daftar tontonan, dan addon Anda.",
@@ -903,8 +903,7 @@ const newStrings: Record<string, string> = {
   "Group name": "Nama grup",
   "Group artwork": "Gambar grup",
   "Group artwork preview": "Pratinjau gambar grup",
-  "Leave the image empty to use the Harbor logo.":
-    "Biarkan gambar kosong untuk memakai logo Harbor.",
+  "Leave the image empty to use the Loaf logo.": "Biarkan gambar kosong untuk memakai logo Loaf.",
   "Could not load this list.": "Tidak dapat memuat daftar ini.",
   "Back to group": "Kembali ke grup",
   "This list is empty.": "Daftar ini kosong.",
@@ -967,7 +966,7 @@ const newStrings: Record<string, string> = {
     "Gunakan backend cloud Stremio. Pustaka, addon streaming terpasang, dan riwayat tontonan resmi Anda tetap tersinkron dengan akun Stremio Anda.",
   "Single cloud account": "Satu akun cloud",
   "Stremio Addon Protocol": "Protokol Addon Stremio",
-  "Harbor local profiles": "Profil lokal Harbor",
+  "Loaf local profiles": "Profil lokal Loaf",
   "Connect Stremio": "Hubungkan Stremio",
   "Select Stremio": "Pilih Stremio",
   "Use Nuvio's cloud backend. Sync up to 6 cloud profiles, server-side PIN locks, per-profile continue watching, and inherited primary addons.":
@@ -991,8 +990,8 @@ const newStrings: Record<string, string> = {
   "Stops syncing with your Nuvio account on this device.":
     "Berhenti menyinkronkan dengan akun Nuvio Anda di perangkat ini.",
   "Sync with Nuvio Profile": "Sinkronkan dengan Profil Nuvio",
-  "Link this Harbor profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
-    "Tautkan profil Harbor ini ({name}) ke slot profil cloud Nuvio tertentu. Progres tontonan dan Lanjutkan Menonton tetap terpisah untuk profil ini.",
+  "Link this Loaf profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
+    "Tautkan profil Loaf ini ({name}) ke slot profil cloud Nuvio tertentu. Progres tontonan dan Lanjutkan Menonton tetap terpisah untuk profil ini.",
   "Nuvio supports up to 6 cloud profiles with isolated continue watching, synced addons, and PIN locks.":
     "Nuvio mendukung hingga 6 profil cloud dengan lanjutkan menonton terpisah, addon tersinkron, dan kunci PIN.",
   "Connect Nuvio account": "Hubungkan akun Nuvio",
@@ -1024,14 +1023,14 @@ const newStrings: Record<string, string> = {
   'This file is in OneDrive. If "Files On-Demand" is on, the file is a cloud placeholder until it\'s downloaded. Control-click it in Finder and pick':
     'File ini ada di OneDrive. Jika "Files On-Demand" aktif, file ini hanyalah placeholder cloud sampai diunduh. Klik dengan Control di Finder lalu pilih',
   "Allow configuring the profile prompt": "Izinkan mengatur prompt profil",
-  "Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.":
-    "Mengizinkan profil sekunder mengubah kapan Harbor menanyakan siapa yang menonton dan apakah suara profil diputar.",
+  "Allows secondary profiles to change when Loaf asks who is watching and whether the profile sound plays.":
+    "Mengizinkan profil sekunder mengubah kapan Loaf menanyakan siapa yang menonton dan apakah suara profil diputar.",
   "Allow switching account provider": "Izinkan berpindah penyedia akun",
   "Allows secondary profiles to access the Account Provider tab and switch between Stremio and Nuvio modes.":
     "Mengizinkan profil sekunder membuka tab Penyedia Akun dan berpindah antara mode Stremio dan Nuvio.",
-  "Allow managing Harbor account": "Izinkan mengelola akun Harbor",
-  "Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.":
-    "Mengizinkan profil sekunder membuka tab akun Harbor untuk melihat status sinkronisasi dan mengelola kredensial cloud.",
+  "Allow managing Loaf account": "Izinkan mengelola akun Loaf",
+  "Allows secondary profiles to access the Loaf account tab to view sync status and manage cloud credentials.":
+    "Mengizinkan profil sekunder membuka tab akun Loaf untuk melihat status sinkronisasi dan mengelola kredensial cloud.",
   "Allow managing Stremio & Nuvio account": "Izinkan mengelola akun Stremio & Nuvio",
   "Allows secondary profiles to access the Stremio or Nuvio account tab to view credentials, profile mapping, install links, and synced addons.":
     "Mengizinkan profil sekunder membuka tab akun Stremio atau Nuvio untuk melihat kredensial, pemetaan profil, tautan instalasi, dan addon tersinkron.",
@@ -1043,8 +1042,8 @@ const newStrings: Record<string, string> = {
   "Accessible for primary profile": "Dapat diakses oleh profil utama",
   "Account provider settings allow switching between Stremio and Nuvio. This action is restricted to the primary profile.":
     "Pengaturan penyedia akun memungkinkan berpindah antara Stremio dan Nuvio. Tindakan ini dibatasi untuk profil utama.",
-  "Harbor master cloud account management is restricted to the primary profile.":
-    "Pengelolaan akun cloud utama Harbor dibatasi untuk profil utama.",
+  "Loaf master cloud account management is restricted to the primary profile.":
+    "Pengelolaan akun cloud utama Loaf dibatasi untuk profil utama.",
   "Nuvio account credentials, profile slot mapping, and cloud addons are restricted to the primary profile.":
     "Kredensial akun Nuvio, pemetaan slot profil, dan addon cloud dibatasi untuk profil utama.",
   "Stremio account credentials, install links, and synced addons are restricted to the primary profile.":
@@ -1053,8 +1052,8 @@ const newStrings: Record<string, string> = {
     "Untuk mengakses pengaturan akun administratif, beralih ke profil utama atau minta profil utama mengaktifkan izin di Pengaturan > Profil > Hak akses untuk profil sekunder.",
   "Connect your Nuvio account to sync watch progress, profile slots, and addons.":
     "Hubungkan akun Nuvio Anda untuk menyinkronkan progres tontonan, slot profil, dan addon.",
-  "Harbor pulls addons configured in your Nuvio profile.":
-    "Harbor mengambil addon yang dikonfigurasi di profil Nuvio Anda.",
+  "Loaf pulls addons configured in your Nuvio profile.":
+    "Loaf mengambil addon yang dikonfigurasi di profil Nuvio Anda.",
   "Smoothed frame rate": "Frame rate dihaluskan",
   "Doubling is the cleanest: a 24fps film becomes an exact 48, so every frame is evenly spaced. Fixed 60 divides 24 unevenly and is the usual cause of shimmering or torn motion.":
     "Menggandakan paling bersih: film 24fps menjadi tepat 48, sehingga setiap frame berjarak sama. Tetap 60 membagi 24 secara tidak merata dan merupakan penyebab umum gerakan berkilau atau robek.",
@@ -1079,8 +1078,8 @@ const newStrings: Record<string, string> = {
   "mpv window": "Jendela mpv",
   "External player": "Pemutar eksternal",
   "Play in my own mpv": "Putar di mpv saya sendiri",
-  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Harbor follows it to save your progress and mark episodes watched.":
-    "Membuka video di mpv terpasang Anda dengan mpv.conf, skrip, dan tombol milik Anda sendiri. Harbor mengikutinya untuk menyimpan progres dan menandai episode sudah ditonton.",
+  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Loaf follows it to save your progress and mark episodes watched.":
+    "Membuka video di mpv terpasang Anda dengan mpv.conf, skrip, dan tombol milik Anda sendiri. Loaf mengikutinya untuk menyimpan progres dan menandai episode sudah ditonton.",
   "mpv location": "Lokasi mpv",
   "The mpv program to open. Leave empty to use mpv from your PATH.":
     "Program mpv yang dibuka. Biarkan kosong untuk memakai mpv dari PATH Anda.",
@@ -1089,23 +1088,23 @@ const newStrings: Record<string, string> = {
     "Opsi baris perintah tambahan yang diteruskan ke mpv. Opsional.",
   "Picture in picture": "Picture in picture",
   "Picture in picture style": "Gaya picture in picture",
-  "Resize shrinks the Harbor window itself, so the app goes with it. Detached moves the video into its own floating window and hands Harbor back to you, so you can keep browsing while it plays.":
-    "Ubah ukuran mengecilkan jendela Harbor itu sendiri, jadi aplikasi ikut mengecil. Terlepas memindahkan video ke jendela mengambangnya sendiri dan mengembalikan Harbor kepada Anda, sehingga Anda bisa terus menelusuri selagi diputar.",
+  "Resize shrinks the Loaf window itself, so the app goes with it. Detached moves the video into its own floating window and hands Loaf back to you, so you can keep browsing while it plays.":
+    "Ubah ukuran mengecilkan jendela Loaf itu sendiri, jadi aplikasi ikut mengecil. Terlepas memindahkan video ke jendela mengambangnya sendiri dan mengembalikan Loaf kepada Anda, sehingga Anda bisa terus menelusuri selagi diputar.",
   Resize: "Ubah ukuran",
   Detached: "Terlepas",
-  "Harbor could not start the runtime that Android extensions need. Reinstall Harbor, or install Java 17 or newer, then try again.":
-    "Harbor tidak dapat memulai runtime yang dibutuhkan ekstensi Android. Pasang ulang Harbor, atau pasang Java 17 atau lebih baru, lalu coba lagi.",
+  "Loaf could not start the runtime that Android extensions need. Reinstall Loaf, or install Java 17 or newer, then try again.":
+    "Loaf tidak dapat memulai runtime yang dibutuhkan ekstensi Android. Pasang ulang Loaf, atau pasang Java 17 atau lebih baru, lalu coba lagi.",
   "Plugins are disabled for this installation.": "Plugin dinonaktifkan untuk instalasi ini.",
-  "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.":
-    "Ini tidak tampak seperti repositori plugin. Harbor membaca manifes plugin, manifes skrip penyedia, dan repositori ekstensi Android miliknya sendiri.",
+  "This does not look like a plugin repository. Loaf reads its own plugin manifests, provider-script manifests and Android extension repositories.":
+    "Ini tidak tampak seperti repositori plugin. Loaf membaca manifes plugin, manifes skrip penyedia, dan repositori ekstensi Android miliknya sendiri.",
   "That is an app link, not a web address. Open the repository in a browser and paste the https link to its JSON file.":
     "Itu tautan aplikasi, bukan alamat web. Buka repositori di browser dan tempel tautan https ke file JSON-nya.",
   "This kind of extension can only be installed in the desktop app.":
     "Jenis ekstensi ini hanya dapat dipasang di aplikasi desktop.",
   "Could not install: {error}": "Tidak dapat memasang: {error}",
   "Stopped after {n} failures.": "Berhenti setelah {n} kegagalan.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Plugin mencari stream di situs yang tidak dikenal Harbor. Semua yang ada di sini Anda pasang sendiri, dari repositori pilihan Anda.",
+  "Plugins look for streams on sites Loaf does not know about. Everything here was installed by you, from repositories you chose.":
+    "Plugin mencari stream di situs yang tidak dikenal Loaf. Semua yang ada di sini Anda pasang sendiri, dari repositori pilihan Anda.",
   "Pause or resume every plugin at once, without removing anything. The switch below decides where they are asked.":
     "Jeda atau lanjutkan semua plugin sekaligus, tanpa menghapus apa pun. Sakelar di bawah menentukan di mana mereka ditanyai.",
   "Use plugins outside the Plugins page": "Gunakan plugin di luar halaman Plugin",
@@ -1114,17 +1113,17 @@ const newStrings: Record<string, string> = {
   "Let auto-download and the next-episode prefetch ask plugins too. Off keeps plugins out of background work.":
     "Biarkan unduh otomatis dan prefetch episode berikutnya juga menanyai plugin. Saat mati, plugin tidak ikut pekerjaan latar belakang.",
   "Show languages on plugin posters": "Tampilkan bahasa di poster plugin",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "Beberapa plugin menamai sebuah daftar menurut semua yang dimuatnya, sehingga bahasanya ada di judul. Harbor membacanya kembali dan memberi lencana pada poster. Hanya tampil jika plugin menyediakannya.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Loaf reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "Beberapa plugin menamai sebuah daftar menurut semua yang dimuatnya, sehingga bahasanya ada di judul. Loaf membacanya kembali dan memberi lencana pada poster. Hanya tampil jika plugin menyediakannya.",
   "Show quality on plugin posters": "Tampilkan kualitas di poster plugin",
   "Badge the resolutions a plugin's listing names, best first, and count the rest. Shown only when the plugin provides it.":
     "Beri lencana pada resolusi yang disebut daftar plugin, dari yang terbaik, dan hitung sisanya. Hanya tampil jika plugin menyediakannya.",
   "Refresh all": "Segarkan semua",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Menjalankan setiap plugin yang dihentikan Harbor. Yang menjawab kembali aktif; sisanya tetap dijeda.",
+  "Runs every plugin Loaf stood down. One that answers comes back; the others stay paused.":
+    "Menjalankan setiap plugin yang dihentikan Loaf. Yang menjawab kembali aktif; sisanya tetap dijeda.",
   Android: "Android",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
-    "Tempel tautan manifes repositori yang Anda percayai. Harbor membaca repositori plugin, repositori skrip penyedia, dan repositori ekstensi Android miliknya apa adanya, dan tidak memasang apa pun sampai Anda memilihnya.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
+    "Tempel tautan manifes repositori yang Anda percayai. Loaf membaca repositori plugin, repositori skrip penyedia, dan repositori ekstensi Android miliknya apa adanya, dan tidak memasang apa pun sampai Anda memilihnya.",
   "Reopen playing broadcasts after changing this setting.":
     "Buka kembali siaran yang sedang diputar setelah mengubah pengaturan ini.",
   "Please enter your PublicMetaDB API key": "Masukkan kunci API PublicMetaDB Anda",
@@ -1143,15 +1142,15 @@ const newStrings: Record<string, string> = {
   "Show key": "Tampilkan kunci",
   "Connect PublicMetaDB": "Hubungkan PublicMetaDB",
   "Get an API key": "Dapatkan kunci API",
-  "Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.":
-    "Harbor akan men-scrobble progres pemutaran Anda dan menyinkronkan riwayat tontonan dengan PublicMetaDB.",
+  "Loaf will scrobble your playback progress and sync watch history with PublicMetaDB.":
+    "Loaf akan men-scrobble progres pemutaran Anda dan menyinkronkan riwayat tontonan dengan PublicMetaDB.",
   "Tracking & Scrobble": "Pelacakan & Scrobble",
   "Scrobble playback progress": "Scrobble progres pemutaran",
   "Automatically save resume points and mark completed items in PublicMetaDB as you watch.":
     "Simpan titik lanjut otomatis dan tandai item yang selesai di PublicMetaDB saat Anda menonton.",
   "Show in Continue Watching": "Tampilkan di Lanjutkan Menonton",
-  "Include PublicMetaDB resume points on Harbor's Home Continue Watching rail.":
-    "Sertakan titik lanjut PublicMetaDB di baris Lanjutkan Menonton Beranda Harbor.",
+  "Include PublicMetaDB resume points on Loaf's Home Continue Watching rail.":
+    "Sertakan titik lanjut PublicMetaDB di baris Lanjutkan Menonton Beranda Loaf.",
   "Account & Connection": "Akun & Koneksi",
   "PublicMetaDB username": "Nama pengguna PublicMetaDB",
   "Profile linked to publicmetadb.com/u/{username}":
@@ -1180,8 +1179,8 @@ const newStrings: Record<string, string> = {
   "Act automatically if nothing is chosen before time runs out.":
     "Bertindak otomatis jika tidak ada yang dipilih sebelum waktu habis.",
   "Countdown length": "Durasi hitung mundur",
-  "How long Harbor waits before acting on the countdown.":
-    "Berapa lama Harbor menunggu sebelum bertindak pada hitung mundur.",
+  "How long Loaf waits before acting on the countdown.":
+    "Berapa lama Loaf menunggu sebelum bertindak pada hitung mundur.",
   "{n}s": "{n}d",
   "When the countdown ends": "Saat hitung mundur berakhir",
   "Close the player, or start whichever recommendation is focused.":
@@ -1197,8 +1196,8 @@ const newStrings: Record<string, string> = {
   "Episode thumbnails and posters, kept up to 30 days within a 2 GB limit. Rebuilds as you browse.":
     "Thumbnail episode dan poster, disimpan hingga 30 hari dalam batas 2 GB. Dibangun ulang saat Anda menelusuri.",
   "{size} across {n} files": "{size} di {n} file",
-  "How often Harbor re-reads this library automatically.":
-    "Seberapa sering Harbor membaca ulang pustaka ini secara otomatis.",
+  "How often Loaf re-reads this library automatically.":
+    "Seberapa sering Loaf membaca ulang pustaka ini secara otomatis.",
   "If you were going to send something, send it to Stremio above, or to one of the charities below. They all do more good with it.":
     "Jika Anda ingin mengirim sesuatu, kirimkan ke Stremio di atas, atau ke salah satu badan amal di bawah. Semuanya memanfaatkannya dengan lebih baik.",
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
@@ -1212,8 +1211,8 @@ const newStrings: Record<string, string> = {
   "Card title preview": "Pratinjau judul kartu",
   "The Lord of the Rings: The Fellowship of the Ring":
     "The Lord of the Rings: The Fellowship of the Ring",
-  "Sign in to Nuvio first so Harbor knows which watchlist to sync.":
-    "Masuk ke Nuvio dulu agar Harbor tahu daftar tontonan mana yang disinkronkan.",
+  "Sign in to Nuvio first so Loaf knows which watchlist to sync.":
+    "Masuk ke Nuvio dulu agar Loaf tahu daftar tontonan mana yang disinkronkan.",
   "Prize pool": "Total hadiah",
   "Match list only; bracket structure is not available for this title.":
     "Hanya daftar pertandingan; struktur bagan tidak tersedia untuk judul ini.",
@@ -1397,8 +1396,8 @@ const newStrings: Record<string, string> = {
   "to a template to switch between landscape and poster.":
     "ke templat untuk beralih antara lanskap dan poster.",
   "Toggle off and on to retry": "Matikan lalu nyalakan lagi untuk mencoba ulang",
-  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Harbor uses an installed model matching your audio track and asks before downloading a missing one.":
-    "Transkripsikan sampel ucapan singkat di perangkat Anda untuk menyinkronkan subtitle yang sulit. Harbor memakai model terpasang yang cocok dengan trek audio Anda dan bertanya sebelum mengunduh yang belum ada.",
+  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Loaf uses an installed model matching your audio track and asks before downloading a missing one.":
+    "Transkripsikan sampel ucapan singkat di perangkat Anda untuk menyinkronkan subtitle yang sulit. Loaf memakai model terpasang yang cocok dengan trek audio Anda dan bertanya sebelum mengunduh yang belum ada.",
   "Transferring...": "Memindahkan...",
   "Turn off pre-download notifications": "Matikan notifikasi unduh awal",
   "Turn on pre-download notifications": "Aktifkan notifikasi unduh awal",
@@ -1408,10 +1407,10 @@ const newStrings: Record<string, string> = {
   "Use title artwork in the player": "Gunakan gambar judul di pemutar",
   "Using remembered online source": "Menggunakan sumber online yang diingat",
   "Video type": "Jenis video",
-  "When the languages differ, Harbor can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
-    "Saat bahasanya berbeda, Harbor dapat memakai subtitle dari rilis yang sama sebagai acuan waktu. Dengan pengenalan ucapan aktif dan modelnya terpasang, Sinkron otomatis dan Sinkronkan dari pemutaran juga dapat membandingkan ucapan dan jeda untuk menyarankan pergeseran waktu yang bisa Anda tinjau.",
-  "Whisper is not included in this build. Install a Windows Harbor build with Whisper support.":
-    "Whisper tidak disertakan dalam build ini. Pasang build Harbor Windows dengan dukungan Whisper.",
+  "When the languages differ, Loaf can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
+    "Saat bahasanya berbeda, Loaf dapat memakai subtitle dari rilis yang sama sebagai acuan waktu. Dengan pengenalan ucapan aktif dan modelnya terpasang, Sinkron otomatis dan Sinkronkan dari pemutaran juga dapat membandingkan ucapan dan jeda untuk menyarankan pergeseran waktu yang bisa Anda tinjau.",
+  "Whisper is not included in this build. Install a Windows Loaf build with Whisper support.":
+    "Whisper tidak disertakan dalam build ini. Pasang build Loaf Windows dengan dukungan Whisper.",
   "Whisper model download progress": "Progres unduhan model Whisper",
   "Whisper Tiny speech model": "Model ucapan Whisper Tiny",
   "You can add up to {count} catalogs. Remove one first.":
@@ -1435,21 +1434,21 @@ const newStrings: Record<string, string> = {
   "Anime4K and shaders": "Anime4K dan shader",
   "Unknown quality": "Kualitas tidak diketahui",
   "Signed in as {name}.": "Masuk sebagai {name}.",
-  "No streaming source yet. Harbor will ask for one the first time you press Play.":
-    "Belum ada sumber streaming. Harbor akan memintanya saat pertama kali Anda menekan Putar.",
+  "No streaming source yet. Loaf will ask for one the first time you press Play.":
+    "Belum ada sumber streaming. Loaf akan memintanya saat pertama kali Anda menekan Putar.",
   "One streaming source is ready.": "Satu sumber streaming sudah siap.",
   "{n} streaming sources are ready.": "{n} sumber streaming sudah siap.",
   "Subtitle languages, streaming services and the TMDB key are in Settings.":
     "Bahasa subtitle, layanan streaming, dan kunci TMDB ada di Pengaturan.",
-  "For Harbor's menus and labels. You can change it in Settings.":
-    "Untuk menu dan label Harbor. Anda dapat mengubahnya di Pengaturan.",
+  "For Loaf's menus and labels. You can change it in Settings.":
+    "Untuk menu dan label Loaf. Anda dapat mengubahnya di Pengaturan.",
   "Brings your library, Continue Watching and addons with you. You can skip this and sign in later from Settings.":
     "Membawa pustaka, Lanjutkan Menonton, dan addon Anda. Anda dapat melewati ini dan masuk nanti dari Pengaturan.",
   "{name} was added, but it does not find streams. Add one that does.":
     "{name} ditambahkan, tetapi tidak menemukan stream. Tambahkan yang bisa.",
   "Add a streaming source": "Tambah sumber streaming",
-  "Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
-    "Harbor mendaftar film dan serial, tetapi tidak menyimpan videonya. Sumber streaming adalah addon yang menemukannya.",
+  "Loaf lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
+    "Loaf mendaftar film dan serial, tetapi tidak menyimpan videonya. Sumber streaming adalah addon yang menemukannya.",
   "These are ready:": "Ini sudah siap:",
   "You need one to play {title}.": "Anda memerlukan satu untuk memutar {title}.",
   "You need one to play anything.": "Anda memerlukan satu untuk memutar apa pun.",
@@ -1471,8 +1470,8 @@ const newStrings: Record<string, string> = {
     "Tampilkan nama file rilis di pemilih Ringkas.",
   "Show complete addon descriptions in the Stremio picker and downloads.":
     "Tampilkan deskripsi addon lengkap di pemilih Stremio dan unduhan.",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
-    "Peringkat Harbor menempatkan sumber dengan skor terbaik lebih dulu. Urutan addon mempertahankan hasil tiap addon sesuai urutan yang dikembalikannya, seperti Stremio. Prioritas stream di bawah menentukan addon mana yang memimpin, di kedua mode.",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
+    "Peringkat Loaf menempatkan sumber dengan skor terbaik lebih dulu. Urutan addon mempertahankan hasil tiap addon sesuai urutan yang dikembalikannya, seperti Stremio. Prioritas stream di bawah menentukan addon mana yang memimpin, di kedua mode.",
   "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.":
     "Tampilkan hasil tiap addon sesuai urutan yang dikembalikannya, dikelompokkan menurut daftar addon Anda, seperti Stremio.",
   "Move focus with the arrow keys and Return.": "Pindahkan fokus dengan tombol panah dan Return.",
@@ -1502,13 +1501,13 @@ const newStrings: Record<string, string> = {
     "HTML5 memutar semua yang didukung web view sistem. mpv menangani TrueHD, DTS-HD, AV1, kontainer aneh, dan HDR. Otomatis memilih berdasarkan sumber.",
   "Video downloads are managed on the Downloads page.":
     "Unduhan video dikelola di halaman Unduhan.",
-  "Stop playback when you minimize Harbor to the Dock.":
-    "Hentikan pemutaran saat Anda meminimalkan Harbor ke Dock.",
+  "Stop playback when you minimize Loaf to the Dock.":
+    "Hentikan pemutaran saat Anda meminimalkan Loaf ke Dock.",
   "API keys": "Kunci API",
   "The keys and tokens typed into Settings: TMDB, debrid services, subtitles and the rest.":
     "Kunci dan token yang diketik di Pengaturan: TMDB, layanan debrid, subtitle, dan lainnya.",
-  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Harbor account.":
-    "Login Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm, dan server media yang tersimpan, serta akun Harbor.",
+  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Loaf account.":
+    "Login Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm, dan server media yang tersimpan, serta akun Loaf.",
   "Sign-ins and keys are sealed in the file with a passphrase. Restoring them needs the same passphrase; nothing can recover it if it is lost.":
     "Info masuk dan kunci disegel di dalam file dengan frasa sandi. Memulihkannya memerlukan frasa sandi yang sama; tidak ada yang dapat memulihkannya jika hilang.",
   Passphrase: "Frasa sandi",

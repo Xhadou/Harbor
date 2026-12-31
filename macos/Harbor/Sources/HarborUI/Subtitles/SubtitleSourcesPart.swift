@@ -2,13 +2,13 @@ import AppKit
 import HarborKit
 import SwiftUI
 
-/// Settings › Subtitles › Sources: where Harbor looks, and the keys some of them ask for (sub-sources-panel.tsx).
+/// Settings › Subtitles › Sources: where Loaf looks, and the keys some of them ask for (sub-sources-panel.tsx).
 struct SubtitleSourcesPart: View {
     let model: AppModel
 
     static let opensubtitles = KeyRow(
         field: "opensubtitlesApiKey", label: trKey("OpenSubtitles API key"),
-        desc: trKey("Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own."),
+        desc: trKey("Searching works without a key. Adding one lets Loaf line subtitles up with the audio on its own."),
         placeholder: trKey("Paste your OpenSubtitles API key"))
     static let subdl = KeyRow(field: "subdlApiKey", label: trKey("SUBDL API key"), desc: trKey("SUBDL returns nothing until a key is saved here."), placeholder: trKey("Paste your SUBDL API key"))
     static let subsource = KeyRow(
@@ -26,9 +26,9 @@ struct SubtitleSourcesPart: View {
     var body: some View {
         let addons = model.subtitleAddons
         VStack(alignment: .leading, spacing: 34) {
-            group(tr("Built into Harbor")) {
+            group(tr("Built into Loaf")) {
                 provider("opensubtitles", tr("OpenSubtitles"),
-                         tr("Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated."), logo: "opensubtitles")
+                         tr("Loaf's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated."), logo: "opensubtitles")
                 if on("opensubtitles") { keyed(Self.opensubtitles, tr("Get a free key at opensubtitles.com"), "https://www.opensubtitles.com/consumers") }
                 provider("wyzie", tr("Wyzie"), tr("A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases."), logo: "wyzie")
             }
@@ -152,7 +152,7 @@ struct SubtitleOrderPart: View {
     var body: some View {
         SettingLines {
             SettingLine(id: "subtitles.order", title: tr("Subtitle language order"),
-                        desc: tr("Pick which languages Harbor looks for first, and which ones it falls back to."), press: { model.center.show(tab: "languages") }) {
+                        desc: tr("Pick which languages Loaf looks for first, and which ones it falls back to."), press: { model.center.show(tab: "languages") }) {
                 Image(systemName: "character.bubble").font(.system(size: 17)).foregroundStyle(Theme.inkMuted).frame(width: 24, height: 24)
             } control: { SettingChevron() }
         }

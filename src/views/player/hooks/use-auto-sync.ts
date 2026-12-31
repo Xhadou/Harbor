@@ -234,13 +234,13 @@ function refusalReason(o: PipelineOutcome): string {
   )
     return "After the proposed adjustment, the subtitle lines still did not line up reliably with speech. No timing change was applied.";
   if (o.decision.bindingRule === "promotion")
-    return "Harbor found a possible timing change, but the evidence was too weak to suggest it. Try Sync from playback during a scene with clear dialogue.";
+    return "Loaf found a possible timing change, but the evidence was too weak to suggest it. Try Sync from playback during a scene with clear dialogue.";
   if (o.decision.bindingRule === "quality-measurement") {
     if (/insufficient data/i.test(o.decision.reason)) {
-      return "Harbor couldn't read the audio needed to check the sync. If this is a torrent, let more of the video download; otherwise try a different source.";
+      return "Loaf couldn't read the audio needed to check the sync. If this is a torrent, let more of the video download; otherwise try a different source.";
     }
     if (/timeout|audio-unavailable|ffmpeg-unavailable/i.test(o.decision.reason)) {
-      return "Harbor couldn't finish verifying the subtitle timing through a separate audio read. Playback can still be fine. Try Sync from playback to analyze buffered audio, or use Manual offset.";
+      return "Loaf couldn't finish verifying the subtitle timing through a separate audio read. Playback can still be fine. Try Sync from playback to analyze buffered audio, or use Manual offset.";
     }
   }
   return o.decision.reason;
@@ -869,7 +869,7 @@ export function useAutoSync(params: {
               : phase === "embedded"
                 ? "Reading embedded subtitles took too long. This source may not support reliable subtitle seeking."
                 : reference +
-                  "Harbor couldn't finish verifying the separate audio. No correction was applied.",
+                  "Loaf couldn't finish verifying the separate audio. No correction was applied.",
           );
           setStatus("error");
         }, timeoutMs);
@@ -1985,7 +1985,7 @@ export function useAutoSync(params: {
                 throw new Error(
                   paused
                     ? "Playback is paused. Resume playback and try Sync from playback again."
-                    : "Harbor could not capture a complete dialogue scene near your playback position.",
+                    : "Loaf could not capture a complete dialogue scene near your playback position.",
                 );
               }
               await sleep(500);
@@ -2123,7 +2123,7 @@ export function useAutoSync(params: {
                           mapSpec: "0:a:0",
                           sessionId: comparisonSessionId,
                           playbackClip: true,
-                          // The prepared WAV starts at zero; use Harbor's speech VAD.
+                          // The prepared WAV starts at zero; use Loaf's speech VAD.
                           fromStart: false,
                           reportFailures: true,
                         },

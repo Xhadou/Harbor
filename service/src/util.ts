@@ -2,11 +2,11 @@ export interface Env {
   DB: D1Database;
   /** Secret that signs access tokens (`wrangler secret put TOKEN_KEY`). */
   TOKEN_KEY: string;
-  /** Harbor's TheTVDB project key (`wrangler secret put TVDB_KEY`). */
+  /** Loaf's TheTVDB project key (`wrangler secret put TVDB_KEY`). */
   TVDB_KEY: string;
-  /** Harbor's TMDB key (`wrangler secret put TMDB_KEY`); without it search and details answer 503. */
+  /** Loaf's TMDB key (`wrangler secret put TMDB_KEY`); without it search and details answer 503. */
   TMDB_KEY?: string;
-  /** Harbor's Simkl app id; public, and the same one the apps sign in with. */
+  /** Loaf's Simkl app id; public, and the same one the apps sign in with. */
   SIMKL_CLIENT_ID: string;
   /** Lets the weekly refresh upload IMDb ratings; only the scheduled job knows it. */
   ADMIN_KEY: string;

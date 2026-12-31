@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** How Harbor's answer to a token renewal is read, with the HTTP call stood in for. */
+/** How Loaf's answer to a token renewal is read, with the HTTP call stood in for. */
 class RenewRequestTest {
     private suspend fun answer(code: Int, body: String = "") = requestRenewal("r0") { code to body }
 

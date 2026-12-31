@@ -211,7 +211,7 @@ public enum StreamTrust {
             if !titles.contains(where: { titleTokensPresent($0, s.parsedTitle) }) { return "anime-title-mismatch" }
         }
 
-        // A native library row's fileIdx is Harbor's own guess, so its filename is still checked.
+        // A native library row's fileIdx is Loaf's own guess, so its filename is still checked.
         let hasFileIdx = st.fileIdx != nil && !JS.endsWith(st.addonId, "-library")
         if strict, series, opts.isAnime != true, opts.expectedEpisode != nil, s.seasonPack, opts.allowSeasonPacks != true,
             !hasFileIdx

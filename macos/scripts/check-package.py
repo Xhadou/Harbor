@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Whether a packaged Harbor.app stands on its own. package-app.sh ends with this.
+"""Whether a packaged Loaf.app stands on its own. package-app.sh ends with this.
 
   check-package.py APP [--sdk-minimum 26.0] [--test-package]
 
@@ -33,7 +33,7 @@ SEALED = """(version 1)
 # Names only a build with the development switches, or with scripted input, has in it.
 DEVELOPMENT = (b"HARBOR_DEVELOPMENT_BUILD", b"HARBOR_DEV_DRIVE")
 # What package-app.sh calls a package with an id of its own.
-BESIDE = "Harbor Native"
+BESIDE = "Loaf Native"
 
 
 def main() -> None:

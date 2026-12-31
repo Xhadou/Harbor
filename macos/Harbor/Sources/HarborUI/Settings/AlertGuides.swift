@@ -29,12 +29,12 @@ struct AlertGuide: View {
         VStack(alignment: .leading, spacing: 12) {
             switch way {
             case .discord:
-                words(tr("Discord posts a message to a channel whenever Harbor pings it. Takes about a minute to set up."))
+                words(tr("Discord posts a message to a channel whenever Loaf pings it. Takes about a minute to set up."))
                 list([
                     tr("Open the Discord server where you want notifications to land."),
                     tr("Right-click a text channel and pick {edit}.", ["edit": tr("Edit Channel")]),
                     tr("Click {integrations} on the left, then {webhooks}.", ["integrations": tr("Integrations"), "webhooks": tr("Webhooks")]),
-                    tr("Click {new}, name it Harbor and press {copy}.", ["new": tr("New Webhook"), "copy": tr("Copy Webhook URL")]),
+                    tr("Click {new}, name it Loaf and press {copy}.", ["new": tr("New Webhook"), "copy": tr("Copy Webhook URL")]),
                     tr("Paste the URL into the box above and send a test."),
                 ])
                 words(tr("No Integrations option? You need the Manage Webhooks permission. Ask whoever owns the server."))

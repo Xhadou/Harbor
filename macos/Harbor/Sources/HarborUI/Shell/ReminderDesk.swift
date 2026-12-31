@@ -2,7 +2,7 @@ import Foundation
 import HarborKit
 import Observation
 
-/// The active profile's reminders: looks at its shows a few times a day while Harbor runs, and says
+/// The active profile's reminders: looks at its shows a few times a day while Loaf runs, and says
 /// when an episode or a season has come out (reminders-runner.tsx).
 @MainActor
 @Observable

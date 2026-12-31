@@ -13,7 +13,7 @@ import { useUpdate } from "@/lib/updater/use-update";
 import { ROW_ACTION, SettingRow } from "./kit";
 import { RowNote, Section } from "./shared";
 
-/** The two Mac editions of Harbor, and the change to the Swift one. This app is the React one. */
+/** The two Mac editions of Loaf, and the change to the Swift one. This app is the React one. */
 export function EditionSection() {
   const t = useT();
   const state = useEditionSwitch();
@@ -26,7 +26,7 @@ export function EditionSection() {
     const sure = await confirmAction({
       title: t("Switch to the Swift edition?"),
       message: t(
-        "Harbor downloads the Swift edition, replaces this one and opens again. You stay signed in, and your settings, profiles and progress come along with your Harbor account. You can switch back in Settings. What you downloaded here stays on disk, but isn't in the Swift edition's list.",
+        "Loaf downloads the Swift edition, replaces this one and opens again. You stay signed in, and your settings, profiles and progress come along with your Loaf account. You can switch back in Settings. What you downloaded here stays on disk, but isn't in the Swift edition's list.",
       ),
       confirmLabel: t("Switch to {edition}", { edition: "Swift" }),
     });
@@ -37,7 +37,7 @@ export function EditionSection() {
     <Section
       title={t("Edition")}
       subtitle={t(
-        "Harbor for the Mac comes in two editions. They share your Harbor account and are updated together.",
+        "Loaf for the Mac comes in two editions. They share your Loaf account and are updated together.",
       )}
     >
       <SettingRow
@@ -79,7 +79,7 @@ export function EditionSection() {
             </span>
           </span>
         }
-        desc={t("The Harbor you know.")}
+        desc={t("The Loaf you know.")}
       />
     </Section>
   );
@@ -94,17 +94,17 @@ function Failure({ reason }: { reason: SwitchFailure }) {
           ? t("The Swift edition couldn't be found. Check your connection, then try again.")
           : reason === "older"
             ? t(
-                "The Swift edition on offer is older than this Harbor. Try again after its next update.",
+                "The Swift edition on offer is older than this Loaf. Try again after its next update.",
               )
             : reason === "download"
               ? t("The download broke off. Check your connection, then try again.")
               : reason === "signature"
-                ? t("The download isn't a genuine Harbor file, so nothing was changed.")
+                ? t("The download isn't a genuine Loaf file, so nothing was changed.")
                 : reason === "install"
                   ? t(
-                      "Harbor couldn't be replaced where it is. Move it to the Applications folder, then try again.",
+                      "Loaf couldn't be replaced where it is. Move it to the Applications folder, then try again.",
                     )
-                  : t("The Swift edition is in place. Quit Harbor and open it again.")}
+                  : t("The Swift edition is in place. Quit Loaf and open it again.")}
       </RowNote>
     </span>
   );
@@ -120,7 +120,7 @@ function Progress({ state }: { state: SwitchState }) {
     <span className="flex max-w-[420px] flex-col gap-2 tabular-nums">
       <span className="flex justify-between gap-4 text-ink">
         {state.status === "installing"
-          ? t("Installing. Harbor will restart.")
+          ? t("Installing. Loaf will restart.")
           : loading
             ? t("Downloading {pct}%", { pct })
             : t("Checking…")}

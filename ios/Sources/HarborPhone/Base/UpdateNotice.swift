@@ -2,7 +2,7 @@ import Foundation
 import HarborKit
 import Observation
 
-/// Whether a newer Harbor for iPhone is out. An app put on by hand is told by nobody, so Settings asks GitHub's public
+/// Whether a newer Loaf for iPhone is out. An app put on by hand is told by nobody, so Settings asks GitHub's public
 /// list of releases as it is opened, once a day at most, and says so in a line. Nothing about anyone is in the question.
 @MainActor
 @Observable

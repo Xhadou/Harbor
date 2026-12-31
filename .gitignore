@@ -56,7 +56,7 @@ _private/
 package-lock.json
 
 # public/avatars and public/kids/avatars are TRACKED. The ~627 licensed-IP
-# avatars were deleted; what remains is Harbor's own artwork and ships with the
+# avatars were deleted; what remains is Loaf's own artwork and ships with the
 # app, so a fresh clone or worktree gets a working avatar picker.
 # Do not re-add third-party character art here.
 
@@ -129,7 +129,7 @@ dev.log*
 macos/HarborNative/.build/
 !docs/mac-fork/*.md
 
-# personal Harbor backups (account data, never commit)
+# personal Loaf backups (account data, never commit)
 *.harbx
 
 # headless browser preview output

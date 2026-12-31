@@ -6,7 +6,7 @@ struct PlexServer: ServerAdapter {
     let token: ServerWay.Token
 
     private static func headers(_ token: String?) -> [String: String] {
-        var h = ["Accept": "application/json", "X-Plex-Product": "Harbor", "X-Plex-Client-Identifier": "harbor", "X-Plex-Version": "1"]
+        var h = ["Accept": "application/json", "X-Plex-Product": "Loaf", "X-Plex-Client-Identifier": "harbor", "X-Plex-Version": "1"]
         if let token, !token.isEmpty { h["X-Plex-Token"] = token }
         return h
     }
@@ -141,7 +141,7 @@ struct PlexServer: ServerAdapter {
             ("hasMDE", "1"), ("fastSeek", "1"), ("subtitleSize", "100"), ("subtitles", "none"), ("audioBoost", "100"), ("location", "lan"),
             ("session", running), ("offset", "\(max(0, startMs) / 1000)"), ("maxVideoBitrate", "\(quality.limit?.kbps ?? 100_000)"),
             ("videoResolution", "\(quality.limit?.width ?? 3840)x\(quality.limit?.height ?? 2160)"), ("X-Plex-Client-Identifier", "harbor"),
-            ("X-Plex-Product", "Harbor"), ("X-Plex-Platform", "Generic"), ("X-Plex-Device", "Harbor"), ("X-Plex-Client-Profile-Name", "Generic"),
+            ("X-Plex-Product", "Loaf"), ("X-Plex-Platform", "Generic"), ("X-Plex-Device", "Loaf"), ("X-Plex-Client-Profile-Name", "Generic"),
             ("X-Plex-Client-Profile-Extra", "add-transcode-target(type=videoProfile&context=streaming&protocol=hls&container=mpegts&videoCodec=h264&audioCodec=aac&replace=true)"),
             ("X-Plex-Token", token(c) ?? ""),
         ])

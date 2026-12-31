@@ -14,8 +14,8 @@ const social: Record<string, string> = {
   "Add to Simkl": "Simkl'a ekle",
   "Add {title} to AniList": "{title} adlı yapımı AniList'e ekle",
   "Add {title} to Simkl": "{title} adlı yapımı Simkl'a ekle",
-  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
-    "Bu bağlantıyı Harbor'da açan herkesin aktarıcı URL'si ve oda kodu otomatik olarak ayarlanır.",
+  "Anyone who opens this link in Loaf gets the relay URL and room code set automatically.":
+    "Bu bağlantıyı Loaf'ta açan herkesin aktarıcı URL'si ve oda kodu otomatik olarak ayarlanır.",
   Chat: "Sohbet",
   "Close invite link panel": "Davet bağlantısı panelini kapat",
   "Connect Trakt in settings first": "Önce Ayarlar'dan Trakt'ı bağlayın",
@@ -33,8 +33,8 @@ const social: Record<string, string> = {
   "Keep chat history open": "Sohbet geçmişini açık tut",
   "Shows earlier messages over the video": "Önceki mesajları videonun üzerinde gösterir",
   Guided: "Yönlendirmeli",
-  "Harbor's public relay has not rolled out the latest protocol yet.":
-    "Harbor'ın herkese açık aktarıcısına en son protokol henüz dağıtılmadı.",
+  "Loaf's public relay has not rolled out the latest protocol yet.":
+    "Loaf'un herkese açık aktarıcısına en son protokol henüz dağıtılmadı.",
   IMDb: "IMDb",
   "Increase progress": "İlerlemeyi artır",
   Invite: "Davet et",
@@ -76,8 +76,8 @@ const social: Record<string, string> = {
   "Player not ready": "Oynatıcı hazır değil",
   "Prompts guests to choose instead of auto-matching":
     "Otomatik eşleştirme yerine konuklardan seçim yapmalarını ister",
-  "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
-    "En son Birlikte İzle düzeltmelerini almak için yeniden dağıtın. Harbor'ın herkese açık aktarıcısı kendiliğinden güncellenir.",
+  "Redeploy it to get the latest Watch Together fixes. Loaf's public relay updates on its own.":
+    "En son Birlikte İzle düzeltmelerini almak için yeniden dağıtın. Loaf'un herkese açık aktarıcısı kendiliğinden güncellenir.",
   "Relay outdated. Your self-hosted relay is running an older version.":
     "Aktarıcı güncel değil. Kendi barındırdığınız aktarıcı eski bir sürüm çalıştırıyor.",
   "Remove from AniList": "AniList'ten kaldır",
@@ -90,8 +90,8 @@ const social: Record<string, string> = {
   "Second anchor": "İkinci referans noktası",
   "Show cursors": "İmleçleri göster",
   "Show remaining time": "Kalan süreyi göster",
-  "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
-    "AniList listelerinizi Anime sayfasında şeritler hâlinde gösterin, bölümleri bitirdikçe izleme ilerlemenizi senkronize edin ve AniList avatarınızı Harbor profil fotoğrafınız olarak kullanın. anilist.co adresinde ücretsizdir.",
+  "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Loaf photo. Free at anilist.co.":
+    "AniList listelerinizi Anime sayfasında şeritler hâlinde gösterin, bölümleri bitirdikçe izleme ilerlemenizi senkronize edin ve AniList avatarınızı Loaf profil fotoğrafınız olarak kullanın. anilist.co adresinde ücretsizdir.",
   "Sign in to": "Oturum açılacak hizmet",
   "Simkl error (HTTP {status})": "Simkl hatası (HTTP {status})",
   "Simkl lists no new shows or anime premiering this month. Try a different month.":
@@ -100,8 +100,8 @@ const social: Record<string, string> = {
   "Start a new room": "Yeni bir oda başlat",
   "Start a room first.": "Önce bir oda başlatın.",
   "Starting…": "Başlatılıyor…",
-  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
-    "Kullandığınız tüm hizmetlerde filmleri, dizileri ve animeleri senkronize edip takip edin. Harbor, bitirdiğiniz içerikleri Simkl'da izlendi olarak işaretler ve izleme planı listenizi güncel tutar. simkl.com adresinde ücretsizdir.",
+  "Sync and track movies, shows, and anime across everything you use. Loaf marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
+    "Kullandığınız tüm hizmetlerde filmleri, dizileri ve animeleri senkronize edip takip edin. Loaf, bitirdiğiniz içerikleri Simkl'da izlendi olarak işaretler ve izleme planı listenizi güncel tutar. simkl.com adresinde ücretsizdir.",
   "Sync unavailable": "Senkronizasyon kullanılamıyor",
   "Synced to Trakt": "Trakt ile eşitlendi",
   "Text-based sync": "Metin tabanlı eşitleme",

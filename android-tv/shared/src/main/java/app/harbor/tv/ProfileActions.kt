@@ -58,7 +58,7 @@ interface Household {
     suspend fun settled()
     /** Changes the account's roster; what was sent is in [profiles] by the time it is back. False when the edit was refused. */
     suspend fun editRoster(edit: (JsonObject, Long) -> JsonObject?): Boolean
-    /** The addons of the profile `holder`, which holds the login: in Stremio, or in Harbor. */
+    /** The addons of the profile `holder`, which holds the login: in Stremio, or in Loaf. */
     fun shelf(holder: String): AddonShelf
     fun watchlist(p: TvProfile): Watchlist
     /** What `p` has watched where its Stremio login keeps it. */
@@ -172,7 +172,7 @@ class ProfileActions internal constructor(
             if (ProfileCopy.Part.Watchlist in b.parts) bringWatchlist(b.watchlistHow, from, target)
             through
         } && ok
-        if (!ok) note = note ?: tr("Couldn't reach Harbor. Check your connection and try again.")
+        if (!ok) note = note ?: tr("Couldn't reach Loaf. Check your connection and try again.")
         home.changed(target)
         return ok
     }

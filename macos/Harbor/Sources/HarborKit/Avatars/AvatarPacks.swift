@@ -74,7 +74,7 @@ public struct AvatarPackFile: Sendable, Equatable {
         guard let json = try? JSON(parsing: text) else { throw Wrong(words: trKey("That file is not valid JSON.")) }
         guard json.object != nil || json.array != nil else { throw Wrong(words: trKey("That file is not an avatar pack.")) }
         guard case .number = json["harborAvatarPack"], let version = json["harborAvatarPack"]?.double else { throw Wrong(words: trKey("Missing \"harborAvatarPack\": 1 at the top level.")) }
-        guard version <= Double(Self.format) else { throw Wrong(words: trKey("This pack needs a newer version of Harbor.")) }
+        guard version <= Double(Self.format) else { throw Wrong(words: trKey("This pack needs a newer version of Loaf.")) }
         var groups: [Group] = []
         let loose = Self.items(json["items"])
         if !loose.isEmpty { groups.append(Group(name: nil, items: loose)) }

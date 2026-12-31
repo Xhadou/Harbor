@@ -15,7 +15,7 @@ name = "android-p2p-probe"
 path = "src/main.rs"
 
 # Pinned to exactly what src-tauri/Cargo.toml pins. The entire point of this
-# crate is to answer "does Harbor's librqbit cross-compile and run on Android",
+# crate is to answer "does Loaf's librqbit cross-compile and run on Android",
 # so a looser pin here would answer a different question.
 [dependencies]
 librqbit = { version = "=8.1.1", default-features = false, features = ["rust-tls"] }
@@ -30,7 +30,7 @@ url = "2"
 # Left to resolve freely it picks 0.43.0, which hard-panics on a Windows host
 # with no NASM. src-tauri/Cargo.lock pins 0.40.0, which builds here. Matching
 # the shipped lock is the whole point: unpinned, this crate would answer a
-# question about a dependency graph Harbor does not ship.
+# question about a dependency graph Loaf does not ship.
 aws-lc-rs = "=1.16.3"
 aws-lc-sys = "=0.40.0"
 

@@ -165,7 +165,7 @@ final class EpisodesModel {
 
     private func wantsTvdb(_ model: AppModel) -> Bool { model.setting("episodeOrderProvider")?.string != "tmdb" }
 
-    /// Without a key of the profile's own Harbor's service asks for anime only.
+    /// Without a key of the profile's own Loaf's service asks for anime only.
     private func tvdb(_ title: TitleModel) -> Tvdb? { session.flatMap { $0.tvdb.hasKey || title.isAnime && !strict ? $0.tvdb : nil } }
 
     /// TMDB says it is anime, which the id didn't tell.

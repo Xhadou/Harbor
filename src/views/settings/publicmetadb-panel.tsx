@@ -182,7 +182,7 @@ export function PublicMetaDbPanel() {
           <Section
             title={t("Connected")}
             subtitle={t(
-              "Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.",
+              "Loaf will scrobble your playback progress and sync watch history with PublicMetaDB.",
             )}
           >
             <TrackerIdentity
@@ -208,9 +208,7 @@ export function PublicMetaDbPanel() {
               />
               <ToggleRow
                 label={t("Show in Continue Watching")}
-                sub={t(
-                  "Include PublicMetaDB resume points on Harbor's Home Continue Watching rail.",
-                )}
+                sub={t("Include PublicMetaDB resume points on Loaf's Home Continue Watching rail.")}
                 value={settings.cwSources.publicmetadb}
                 onChange={(on) =>
                   update({ cwSources: { ...settings.cwSources, publicmetadb: on } })

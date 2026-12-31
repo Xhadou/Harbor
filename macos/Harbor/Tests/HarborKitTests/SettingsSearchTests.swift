@@ -3,9 +3,9 @@ import Testing
 
 /// What a search in Settings finds, and what comes first.
 struct SettingsSearchTests {
-    private let labels = ["Subtitles", "Subtitle size", "Skip intros automatically", "Volume boost", "Clear caches", "Harbor account", "Skip button"]
+    private let labels = ["Subtitles", "Subtitle size", "Skip intros automatically", "Volume boost", "Clear caches", "Loaf account", "Skip button"]
     private func found(_ q: String) -> [String] {
-        SettingsSearch(labels.map { SettingsSearch.Entry(label: $0, words: $0 == "Harbor account" ? ["Sign out", "recovery key"] : []) }).matches(q).map { labels[$0] }
+        SettingsSearch(labels.map { SettingsSearch.Entry(label: $0, words: $0 == "Loaf account" ? ["Sign out", "recovery key"] : []) }).matches(q).map { labels[$0] }
     }
 
     @Test func theNameItselfComesFirst() {
@@ -18,7 +18,7 @@ struct SettingsSearchTests {
         #expect(found("closed captions").first == "Subtitles")
         #expect(found("captoins").contains("Subtitles"))
         #expect(found("erase").contains("Clear caches"))
-        #expect(found("how do i log out").contains("Harbor account"))
+        #expect(found("how do i log out").contains("Loaf account"))
         #expect(found("skp intro") == ["Skip intros automatically"])
         #expect(found("zebra").isEmpty)
     }

@@ -148,7 +148,7 @@ data class DownloadItem(
     /** What its bytes are counted for. */
     val use: Meter.Use get() = Meter.Use(titleId, name, poster, owner, release?.resolution)
 
-    /** As it stands when Harbor starts: nothing runs any more, and what was paused can go on only where its source can be asked for again. */
+    /** As it stands when Loaf starts: nothing runs any more, and what was paused can go on only where its source can be asked for again. */
     val afterRestart: DownloadItem
         get() = if (status == Status.downloading || (status == Status.paused && source.needsHeaders)) copy(status = Status.interrupted) else this
 }

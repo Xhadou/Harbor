@@ -351,7 +351,7 @@ export function MenuSurface({
         if (next) focusMenuCommand(next);
         return;
       }
-      // Harbor's gamepad adapter dispatches at window rather than the focused
+      // Loaf's gamepad adapter dispatches at window rather than the focused
       // control. Re-target these keys so submenu and activation behavior match.
       if (
         event.target === window &&

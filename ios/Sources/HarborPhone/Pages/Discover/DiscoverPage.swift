@@ -127,7 +127,7 @@ private struct DiscoverRows: View {
         case .ready: EmptyView()
         }
         if feed.state != .loading, feed.state != .failed(.noKey), !session.hasKey {
-            Nothing(symbol: "key", title: tr("Add a TMDB key for the full Harbor"), text: tr("It is free. Add one in Settings."), action: tr("Open Settings")) { Way.shared.settings = .init(page: "advanced") }
+            Nothing(symbol: "key", title: tr("Add a TMDB key for the full Loaf"), text: tr("It is free. Add one in Settings."), action: tr("Open Settings")) { Way.shared.settings = .init(page: "advanced") }
         }
         if app.places.contains(.catalogs) {
             Button { Way.shared.open(.catalogs) } label: {

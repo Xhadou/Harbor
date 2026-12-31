@@ -5,7 +5,7 @@ import { useView } from "@/lib/view";
 import { t } from "@/lib/i18n";
 import { userContextTarget } from "@/views/profile/context-targets";
 
-/** Only attach to containers rendered by Harbor's escaping BBCode renderer.
+/** Only attach to containers rendered by Loaf's escaping BBCode renderer.
  * These attributes describe links, never ownership or native capabilities. */
 export function useRenderedContentContext() {
   const { open } = useContextMenuActions();

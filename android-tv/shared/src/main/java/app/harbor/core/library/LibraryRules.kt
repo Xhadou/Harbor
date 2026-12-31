@@ -13,7 +13,7 @@ import kotlinx.serialization.json.contentOrNull
 
 /**
  * Profiles on one Stremio login share one cloud library: Stremio has no sub-profiles. With
- * "Keep each profile's library separate" on, Harbor records per profile which titles it put in.
+ * "Keep each profile's library separate" on, Loaf records per profile which titles it put in.
  * A title nobody has a record for belongs to the profile holding the login.
  */
 data class LibraryShare(

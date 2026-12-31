@@ -90,7 +90,7 @@ public final class NameSync {
     }
 }
 
-/// When Harbor asks who is watching (`profilePromptInterval`), kept on this Mac so it is known before a profile is.
+/// When Loaf asks who is watching (`profilePromptInterval`), kept on this Mac so it is known before a profile is.
 public struct WhoPrompt: Sendable {
     private static let key = "whoPrompt"
     private let store: any Store

@@ -9,7 +9,7 @@ typealias SystemPicture = NSImage
 @MainActor
 enum System {
     static var reducesMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
-    /// Harbor is the app in front.
+    /// Loaf is the app in front.
     static var isActive: Bool { NSApp.isActive }
     /// The main window can be seen, in front.
     static var inView: Bool { NSApp.isActive && NSApp.windows.contains { $0.identifier?.rawValue == "main" && $0.isVisible && !$0.isMiniaturized } }
@@ -42,7 +42,7 @@ enum System {
     }
 
     /// A save the account's lock keeps from being made.
-    static let cannotWrite = trKey("Nothing was changed: this Mac can't write to your account right now. Sign in to Harbor again, then try once more.")
+    static let cannotWrite = trKey("Nothing was changed: this Mac can't write to your account right now. Sign in to Loaf again, then try once more.")
     /// Whether a sign-in page opened over the app begins with nobody signed in.
     static let signsInAnew = false
     /// How many bytes an addon may take to say what it is; nil for any.

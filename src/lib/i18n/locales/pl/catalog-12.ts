@@ -57,8 +57,8 @@ const catalog12: Record<string, string> = {
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "Pochwal się. [b]pogrubienie[/b], [color=gold]kolor[/color], [youtube]link[/youtube], [img]https://...[/img] i nie tylko.",
   "Show on Discord": "Pokaż na Discordzie",
-  "Share the track, artist and album art while music plays, with a Listen in Harbor button.":
-    "Udostępniaj utwór, wykonawcę i okładkę albumu podczas odtwarzania muzyki wraz z przyciskiem «Listen in Harbor».",
+  "Share the track, artist and album art while music plays, with a Listen in Loaf button.":
+    "Udostępniaj utwór, wykonawcę i okładkę albumu podczas odtwarzania muzyki wraz z przyciskiem «Listen in Loaf».",
   "Show or hide the playback stats overlay.":
     "Pokaż lub ukryj nakładkę ze statystykami odtwarzania.",
   "Show others' drawings": "Pokaż rysunki innych osób",
@@ -100,14 +100,14 @@ const catalog12: Record<string, string> = {
   "Show release name": "Pokaż nazwę wydania",
   "Show while browsing": "Pokazuj podczas przeglądania",
   "Show while paused": "Pokazuj po wstrzymaniu",
-  "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
-    "Wyświetlaj listy AniList jako rzędy na stronie Anime, synchronizuj postęp oglądania po ukończeniu odcinków i używaj awatara AniList jako zdjęcia w Harbor. Bezpłatnie na anilist.co.",
-  "Show your AniList profile picture as your Harbor avatar.":
-    "Używaj zdjęcia profilowego AniList jako awatara Harbor.",
+  "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Loaf photo. Free at anilist.co.":
+    "Wyświetlaj listy AniList jako rzędy na stronie Anime, synchronizuj postęp oglądania po ukończeniu odcinków i używaj awatara AniList jako zdjęcia w Loaf. Bezpłatnie na anilist.co.",
+  "Show your AniList profile picture as your Loaf avatar.":
+    "Używaj zdjęcia profilowego AniList jako awatara Loaf.",
   "Show your favourite games, books and music on your profile":
     "Pokaż na swoim profilu ulubione gry, książki i muzykę",
-  "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
-    "Pokazuj systemowy pasek tytułu z przyciskami minimalizacji, maksymalizacji i zamykania. Będą zawsze dostępne, także podczas odtwarzania filmu. Wyłącz tę opcję, aby używać wbudowanych przycisków okna Harbor.",
+  "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Loaf's built-in window buttons.":
+    "Pokazuj systemowy pasek tytułu z przyciskami minimalizacji, maksymalizacji i zamykania. Będą zawsze dostępne, także podczas odtwarzania filmu. Wyłącz tę opcję, aby używać wbudowanych przycisków okna Loaf.",
   "Show {count} more": "Pokaż jeszcze {count}",
   "Show {label}": "Pokaż {label}",
   "Show {langs} only": "Pokaż tylko {langs}",
@@ -149,7 +149,7 @@ const catalog12: Record<string, string> = {
   "Sightings, contact, the unknown": "Obserwacje, kontakt, nieznane",
   "Sign in from the sidebar after saving. Library and addons stay separate.":
     "Po zapisaniu zaloguj się z paska bocznego. Biblioteka i dodatki pozostaną oddzielne.",
-  "Sign in to Harbor": "Zaloguj się do Harbor",
+  "Sign in to Loaf": "Zaloguj się do Loaf",
   "Sign in to Stremio": "Zaloguj się do Stremio",
   "Sign in to Stremio first.": "Najpierw zaloguj się do Stremio.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
@@ -165,26 +165,26 @@ const catalog12: Record<string, string> = {
   "Sign in to sync your library, watch progress, and addons.":
     "Zaloguj się, aby synchronizować bibliotekę, postęp oglądania i dodatki.",
   "Sign in to upload a custom image.": "Zaloguj się, aby przesłać własny obraz.",
-  "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
-    "Najpierw zaloguj się na konto Harbor. Zaimportowane oceny zostaną zapisane w Twoim profilu.",
+  "Sign in to your Loaf account first. Imported ratings are saved to your profile.":
+    "Najpierw zaloguj się na konto Loaf. Zaimportowane oceny zostaną zapisane w Twoim profilu.",
   "Sign in with": "Zaloguj się przez",
   "Sign in with Stremio": "Zaloguj się przez Stremio",
   "Sign in with a server, username and password":
     "Zaloguj się przy użyciu serwera, nazwy użytkownika i hasła",
   "Sign in, or make an account": "Zaloguj się lub utwórz konto",
   "Sign out": "Wyloguj się",
-  "Sign out of Harbor": "Wyloguj się z Harbor",
-  "Sign out of Harbor account": "Wyloguj się z konta Harbor",
+  "Sign out of Loaf": "Wyloguj się z Loaf",
+  "Sign out of Loaf account": "Wyloguj się z konta Loaf",
   "Sign-in failed.": "Logowanie nie powiodło się.",
   "Signed in as {name}": "Zalogowano jako {name}",
   "Signed in as {username}": "Zalogowano jako {username}",
-  "Signed in to Harbor": "Zalogowano do Harbor",
-  "Signed in to your Harbor account": "Zalogowano na Twoje konto Harbor",
+  "Signed in to Loaf": "Zalogowano do Loaf",
+  "Signed in to your Loaf account": "Zalogowano na Twoje konto Loaf",
   "Signed in. Your library is on the TV.":
     "Zalogowano. Twoja biblioteka jest dostępna na telewizorze.",
-  "Signed out of Harbor": "Wylogowano z Harbor",
-  "Signing in to your Harbor account. Your profiles will appear in a moment.":
-    "Logowanie do konta Harbor. Twoje profile pojawią się za chwilę.",
+  "Signed out of Loaf": "Wylogowano z Loaf",
+  "Signing in to your Loaf account. Your profiles will appear in a moment.":
+    "Logowanie do konta Loaf. Twoje profile pojawią się za chwilę.",
   "Signing in…": "Logowanie…",
   "Signing the TV in to Stremio, Trakt, AniList and the metadata keys. Scan the code with your phone from the TV itself.":
     "Logowanie telewizora do Stremio, Trakt i AniList oraz dodawanie kluczy metadanych. Zeskanuj kod telefonem bezpośrednio z ekranu telewizora.",
@@ -219,8 +219,8 @@ const catalog12: Record<string, string> = {
   "Skip Who's watching and always start as this profile. PIN-locked profiles can't be a default.":
     "Pomijaj ekran „Kto ogląda?” i zawsze uruchamiaj ten profil. Profil chroniony kodem PIN nie może być domyślny.",
   "Skip for now": "Pomiń na razie",
-  "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
-    "Pomiń, jeśli wolisz korzystać tylko z Cinemeta. Harbor nadal będzie działać, ale zobaczysz mniej sekcji.",
+  "Skip if you'd rather just use Cinemeta. Loaf still works, you'll just see fewer rails.":
+    "Pomiń, jeśli wolisz korzystać tylko z Cinemeta. Loaf nadal będzie działać, ale zobaczysz mniej sekcji.",
   "Skip injected ad": "Pomiń wstrzykniętą reklamę",
   "Skip injected ad?": "Pominąć wstawioną reklamę?",
   "Skip injected ads automatically": "Automatycznie pomijaj wstawione reklamy",
@@ -228,19 +228,19 @@ const catalog12: Record<string, string> = {
   "Skip intros & credits": "Pomijaj czołówki i napisy końcowe",
   "Skip intros and credits": "Pomijaj czołówki i napisy końcowe",
   "Skip setup": "Pomiń konfigurację",
-  "Skip the 'stream over peer-to-peer?' prompt and start uncached torrents immediately. Harbor remembers your choice after the first confirmation anyway.":
-    "Pomijaj pytanie „Odtworzyć strumień przez sieć peer-to-peer?” i od razu uruchamiaj torrenty, których nie ma w pamięci podręcznej. Po pierwszym potwierdzeniu Harbor i tak zapamięta Twój wybór.",
+  "Skip the 'stream over peer-to-peer?' prompt and start uncached torrents immediately. Loaf remembers your choice after the first confirmation anyway.":
+    "Pomijaj pytanie „Odtworzyć strumień przez sieć peer-to-peer?” i od razu uruchamiaj torrenty, których nie ma w pamięci podręcznej. Po pierwszym potwierdzeniu Loaf i tak zapamięta Twój wybór.",
   "Skip the launch": "Pomiń ekran startowy",
   "Skip these tracks": "Pomiń te ścieżki",
-  "Skip this and Harbor runs on Cinemeta. You just see fewer rows.":
-    "Możesz to pominąć, a Harbor będzie korzystać z Cinemeta. Zobaczysz tylko mniej rzędów.",
-  "Skip this and Harbor still works. Your library just stays local.":
-    "Możesz to pominąć, a Harbor nadal będzie działać. Biblioteka pozostanie tylko lokalna.",
+  "Skip this and Loaf runs on Cinemeta. You just see fewer rows.":
+    "Możesz to pominąć, a Loaf będzie korzystać z Cinemeta. Zobaczysz tylko mniej rzędów.",
+  "Skip this and Loaf still works. Your library just stays local.":
+    "Możesz to pominąć, a Loaf nadal będzie działać. Biblioteka pozostanie tylko lokalna.",
   "Skip to the next episode if available.": "Przejdź do następnego odcinka, jeśli jest dostępny.",
   "Skip to the previous episode if available.":
     "Przejdź do poprzedniego odcinka, jeśli jest dostępny.",
   "Skip, I can do this later": "Pomiń, mogę zrobić to później",
-  "Skip, let Harbor choose": "Pomiń, niech Harbor wybierze",
+  "Skip, let Loaf choose": "Pomiń, niech Loaf wybierze",
   "Sleep at end": "Uśpij po zakończeniu",
   "Sleep at end of episode": "Uśpij po zakończeniu odcinka",
   "Sleep timer in the top bar": "Wyłącznik czasowy na górnym pasku",
@@ -272,8 +272,8 @@ const catalog12: Record<string, string> = {
     "Inteligentna ponowna synchronizacja z rozpoznawaniem mowy",
   "Smooth motion": "Płynny ruch",
   "Smooth motion (interpolation) & SVP": "Płynny ruch (interpolacja) i SVP",
-  "Smooth motion runs on the bundled mpv engine in the Harbor desktop app. It has no effect in the browser.":
-    "Płynny ruch działa w aplikacji komputerowej Harbor za pośrednictwem dołączonego silnika mpv. Nie ma wpływu na odtwarzanie w przeglądarce.",
+  "Smooth motion runs on the bundled mpv engine in the Loaf desktop app. It has no effect in the browser.":
+    "Płynny ruch działa w aplikacji komputerowej Loaf za pośrednictwem dołączonego silnika mpv. Nie ma wpływu na odtwarzanie w przeglądarce.",
   "Smooth on weak PCs": "Płynne odtwarzanie na słabszych komputerach",
   "Smooth scrolling": "Płynne przewijanie",
   "Smoothing off": "Wygładzanie wyłączone",
@@ -308,15 +308,15 @@ const catalog12: Record<string, string> = {
   "Something else": "Coś innego",
   "Something unexpected went wrong. Nothing may have been written. Retry to re-check.":
     "Wystąpił nieoczekiwany błąd. Możliwe, że nic nie zostało zapisane. Spróbuj ponownie, aby to sprawdzić.",
-  "Something went wrong reaching Harbor. Check your connection and try again.":
-    "Wystąpił problem z połączeniem z Harbor. Sprawdź połączenie i spróbuj ponownie.",
+  "Something went wrong reaching Loaf. Check your connection and try again.":
+    "Wystąpił problem z połączeniem z Loaf. Sprawdź połączenie i spróbuj ponownie.",
   "Something went wrong.": "Coś poszło nie tak.",
   Song: "Piosenka",
   Soon: "Wkrótce",
   "Sorry this one is not better. Tell us what went wrong and we will fix it for you.":
     "Przykro nam, że ta wersja nie jest lepsza. Opisz, co poszło nie tak, a postaramy się to naprawić.",
-  "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
-    "Niestety podczas ostatniego uruchomienia Harbor uległ awarii. Możesz przejrzeć szczegóły i zdecydować, czy wysłać raport.",
+  "Sorry, Loaf crashed the last time it was running. You can review the details and choose whether to send a report.":
+    "Niestety podczas ostatniego uruchomienia Loaf uległ awarii. Możesz przejrzeć szczegóły i zdecydować, czy wysłać raport.",
   Sort: "Sortuj",
   "Sort by source": "Sortuj według źródła",
   "Sort episodes": "Sortuj odcinki",
@@ -338,8 +338,8 @@ const catalog12: Record<string, string> = {
     "Kod źródłowy: {code}. Około 200 wierszy JavaScriptu, bez zależności. Jeśli chcesz wiedzieć, co zostanie uruchomione, przeczytaj go przed wdrożeniem.",
   Sources: "Źródła",
   "Sources & library": "Źródła i biblioteka",
-  "Sources Harbor flagged as broken. Clear to give them another chance.":
-    "Źródła oznaczone przez Harbor jako niedziałające. Wyczyść, aby dać im kolejną szansę.",
+  "Sources Loaf flagged as broken. Clear to give them another chance.":
+    "Źródła oznaczone przez Loaf jako niedziałające. Wyczyść, aby dać im kolejną szansę.",
   "Sources are not cached for this title. Open the picker page to refresh.":
     "Źródła tego tytułu nie znajdują się w pamięci podręcznej. Otwórz stronę wyboru, aby je odświeżyć.",
   "Sources by addon": "Źródła według dodatku",
@@ -404,8 +404,8 @@ const catalog12: Record<string, string> = {
   "Start from": "Zacznij od",
   "Start from a look": "Zacznij od wyglądu",
   "Start from this computer": "Zacznij na tym komputerze",
-  "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Harbor.":
-    "Rozpocznij lub zatrzymaj nagrywanie obrazu do pliku GIF (bez napisów). Plik zostanie zapisany w folderze Obrazy/Harbor.",
+  "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Loaf.":
+    "Rozpocznij lub zatrzymaj nagrywanie obrazu do pliku GIF (bez napisów). Plik zostanie zapisany w folderze Obrazy/Loaf.",
   "Start over": "Zacznij od nowa",
   "Start playback": "Rozpocznij odtwarzanie",
   "Start recording": "Rozpocznij nagrywanie",
@@ -466,8 +466,8 @@ const catalog12: Record<string, string> = {
   "Stop drawing": "Przestań rysować",
   "Stop feeding the hero carousel (back to automatic)":
     "Przestań zasilać główną karuzelę (powrót do trybu automatycznego)",
-  "Stop playback when you minimize Harbor or send it to the tray.":
-    "Zatrzymuj odtwarzanie po zminimalizowaniu Harbor lub schowaniu go do zasobnika.",
+  "Stop playback when you minimize Loaf or send it to the tray.":
+    "Zatrzymuj odtwarzanie po zminimalizowaniu Loaf lub schowaniu go do zasobnika.",
   "Stop playback whenever another window takes focus.":
     "Zatrzymuj odtwarzanie, gdy inne okno przejmie fokus.",
   "Stop recording": "Zatrzymaj nagrywanie",
@@ -511,10 +511,10 @@ const catalog12: Record<string, string> = {
     "Odtwarzanie strumienia powinno rozpocząć się w ciągu kilku sekund.",
   "Stream switcher": "Przełącznik strumieni",
   "Stream this via peer-to-peer?": "Odtworzyć ten materiał przez sieć peer-to-peer?",
-  "Stream torrents straight from Harbor's built-in engine when you have no debrid set up, or a torrent isn't cached. This connects to peers over your own connection. Turn off to only ever play debrid and direct links.":
-    "Odtwarzaj torrenty bezpośrednio z wbudowanego silnika Harbor, gdy nie masz skonfigurowanej usługi debrid lub torrent nie znajduje się w pamięci podręcznej. Powoduje to łączenie z peerami przez Twoje połączenie. Wyłącz tę opcję, aby odtwarzać wyłącznie linki debrid i bezpośrednie.",
-  "Stream torrents through Harbor's own Rust peer-to-peer engine instead of the bundled Stremio Server. Falls back automatically if it can't connect. Status and a self-test live in the Local engine card below.":
-    "Strumieniuj torrenty przez własny silnik peer-to-peer Harbor napisany w języku Rust zamiast przez dołączony Stremio Server. Jeśli połączenie się nie powiedzie, automatycznie użyte zostanie rozwiązanie zapasowe. Stan i autotest znajdują się na karcie Silnik lokalny poniżej.",
+  "Stream torrents straight from Loaf's built-in engine when you have no debrid set up, or a torrent isn't cached. This connects to peers over your own connection. Turn off to only ever play debrid and direct links.":
+    "Odtwarzaj torrenty bezpośrednio z wbudowanego silnika Loaf, gdy nie masz skonfigurowanej usługi debrid lub torrent nie znajduje się w pamięci podręcznej. Powoduje to łączenie z peerami przez Twoje połączenie. Wyłącz tę opcję, aby odtwarzać wyłącznie linki debrid i bezpośrednie.",
+  "Stream torrents through Loaf's own Rust peer-to-peer engine instead of the bundled Stremio Server. Falls back automatically if it can't connect. Status and a self-test live in the Local engine card below.":
+    "Strumieniuj torrenty przez własny silnik peer-to-peer Loaf napisany w języku Rust zamiast przez dołączony Stremio Server. Jeśli połączenie się nie powiedzie, automatycznie użyte zostanie rozwiązanie zapasowe. Stan i autotest znajdują się na karcie Silnik lokalny poniżej.",
   "Streamer release rule": "Reguła premiery dla serwisu streamingowego",
   Streamers: "Serwisy streamingowe",
   Streaming: "Streaming",
@@ -534,12 +534,11 @@ const catalog12: Record<string, string> = {
   "Streams over {cap} Mbps will rank lower, even when cached.":
     "Strumienie o przepływności powyżej {cap} Mb/s będą zajmować niższą pozycję, nawet jeśli znajdują się w pamięci podręcznej.",
   "Stremio ID": "Identyfikator Stremio",
-  "Stremio Supporters get a special badge on their Harbor profile.":
-    "Osoby wspierające Stremio otrzymują specjalną odznakę na swoim profilu Harbor.",
+  "Stremio Supporters get a special badge on their Loaf profile.":
+    "Osoby wspierające Stremio otrzymują specjalną odznakę na swoim profilu Loaf.",
   "Stremio account": "Konto Stremio",
   "Stremio account (email / sign out)": "Konto Stremio (adres e-mail / wylogowanie)",
-  "Stremio addon, packaged into Harbor's catalog.":
-    "Dodatek Stremio umieszczony w katalogu Harbor.",
+  "Stremio addon, packaged into Loaf's catalog.": "Dodatek Stremio umieszczony w katalogu Loaf.",
   "Stremio did not accept that email and password.":
     "Stremio nie zaakceptowało tego adresu e-mail i hasła.",
   "Stremio didn't confirm the move. Your collection may be unchanged. Reload to see the current state.":

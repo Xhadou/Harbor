@@ -52,7 +52,7 @@ struct VoyageOpen: View {
         let fit = Fit(wide), v = desk.book.active
         VStack(alignment: .leading, spacing: 18) {
             HStack {
-                VoyageKicker(tr("Harbor Voyages"))
+                VoyageKicker(tr("Loaf Voyages"))
                 Spacer()
                 Button { desk.close() } label: { Image(systemName: "chevron.up").font(.system(size: 13, weight: .semibold)).frame(width: 32, height: 32).contentShape(.circle) }
                     .buttonStyle(.plain).foregroundStyle(Theme.inkMuted)

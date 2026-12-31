@@ -12,7 +12,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A10000000000000000000003 /* Harbor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Harbor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000003 /* Loaf.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Loaf.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000022 /* HarborPhoneTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HarborPhoneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -61,7 +61,7 @@
 		A10000000000000000000006 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000003 /* Harbor.app */,
+				A10000000000000000000003 /* Loaf.app */,
 				A10000000000000000000022 /* HarborPhoneTests.xctest */,
 			);
 			name = Products;
@@ -91,7 +91,7 @@
 				A10000000000000000000002 /* HarborPhone */,
 			);
 			productName = Harbor;
-			productReference = A10000000000000000000003 /* Harbor.app */;
+			productReference = A10000000000000000000003 /* Loaf.app */;
 			productType = "com.apple.product-type.application";
 		};
 		A10000000000000000000026 /* HarborPhoneTests */ = {
@@ -228,7 +228,7 @@
 				);
 				MARKETING_VERSION = 1.2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = app.harbor.phone;
-				PRODUCT_NAME = Harbor;
+				PRODUCT_NAME = Loaf;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -251,7 +251,7 @@
 				);
 				MARKETING_VERSION = 1.2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = app.harbor.phone;
-				PRODUCT_NAME = Harbor;
+				PRODUCT_NAME = Loaf;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

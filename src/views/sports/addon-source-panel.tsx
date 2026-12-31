@@ -161,7 +161,7 @@ function AddonSources({ game, onAvailable }: AddonSourcesProps) {
         controller.signal,
         providers.current.filter((a) => isAddonEnabled(a.transportUrl)),
       );
-      // Nobody sends a child out of Harbor to a page.
+      // Nobody sends a child out of Loaf to a page.
       if (!controller.signal.aborted)
         setStreams(kid ? choices.filter((s) => !opensPage(s)) : choices);
     } catch {
@@ -186,7 +186,7 @@ function AddonSources({ game, onAvailable }: AddonSourcesProps) {
       else setError("Could not start this stream. Choose another source.");
       return;
     }
-    // Keep torrent/debrid consent and non-direct transports in Harbor's full picker.
+    // Keep torrent/debrid consent and non-direct transports in Loaf's full picker.
     if (
       stream.infoHash ||
       !stream.url ||

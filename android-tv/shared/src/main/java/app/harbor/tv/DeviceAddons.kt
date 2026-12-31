@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonObject
 
 /**
  * Addons that are on this device alone: installed while the account couldn't be written. They are used after the
- * account's own. To Stremio they go over when asked (addon-store.ts, move-to-account.ts), to Harbor by themselves
+ * account's own. To Stremio they go over when asked (addon-store.ts, move-to-account.ts), to Loaf by themselves
  * ([AddonDesk.settle]).
  */
 object DeviceAddons {

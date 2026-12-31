@@ -90,7 +90,7 @@ const catalog: Record<string, string> = {
   "{n} options": "{n} opsi",
   "{n} options#few": "{n} opsi",
   "{n} options#one": "{n} opsi",
-  "{n} other Harbors": "{n} Harbor lainnya",
+  "{n} other Loafs": "{n} Loaf lainnya",
   "{n} pages": "{n} halaman",
   "{n} pages#few": "{n} halaman",
   "{n} pages#one": "{n} halaman",
@@ -224,12 +224,12 @@ const catalog: Record<string, string> = {
   "{title} blocks embedding from outside its site.":
     "{title} memblokir penyematan dari luar situsnya.",
   "{title} image viewer": "Penampil gambar {title}",
-  "{title} on Harbor": "{title} di Harbor",
+  "{title} on Loaf": "{title} di Loaf",
   "{title} overview": "Ringkasan {title}",
   "{title} trailer": "Trailer {title}",
   "{title} will not come back in the Discovery Queue.":
     "{title} tidak akan muncul lagi di Antrean Penemuan.",
-  "{title} won't load inside Harbor.": "{title} tidak dapat dimuat di dalam Harbor.",
+  "{title} won't load inside Loaf.": "{title} tidak dapat dimuat di dalam Loaf.",
   "{title} · Episode {episode}": "{title} · Episode {episode}",
   "{total} found across 1 source": "{total} ditemukan dari 1 sumber",
   "{total} found across {n} sources": "{total} ditemukan dari {n} sumber",
@@ -268,8 +268,8 @@ const catalog: Record<string, string> = {
   "التنس (WTA)": "Tenis (WTA)",
   "بطولة PGA": "Tur PGA",
   "دوري MLS": "Liga MLS",
-  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
-    "“Dalam cache” hanya berarti addon Anda menganggap file tersebut sudah tersimpan di debrid Anda dan siap langsung diputar. Penanda itu tidak selalu benar: terkadang file tersebut sebenarnya belum tersedia. Jika itu terjadi, sumber tidak dapat dimulai atau hanya memutar klip pendek yang rusak. Ini bukan masalah Harbor: pilih sumber lain, atau tunggu sebentar hingga proses penyimpanan ke cache selesai lalu coba lagi.",
+  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Loaf problem: pick another source, or give it a minute to finish caching and try again.":
+    "“Dalam cache” hanya berarti addon Anda menganggap file tersebut sudah tersimpan di debrid Anda dan siap langsung diputar. Penanda itu tidak selalu benar: terkadang file tersebut sebenarnya belum tersedia. Jika itu terjadi, sumber tidak dapat dimulai atau hanya memutar klip pendek yang rusak. Ini bukan masalah Loaf: pilih sumber lain, atau tunggu sebentar hingga proses penyimpanan ke cache selesai lalu coba lagi.",
   "−15s": "−15 dtk",
   "≈{count}m left": "≈tersisa {count} mnt",
   "≈{count}s left": "≈tersisa {count} dtk",

@@ -8,7 +8,7 @@ extension AppModel {
 }
 
 /// Where a video's sources are found and picked. The List (stremio-layout.tsx): rows under menus, in one column.
-/// The Table (play-picker/modern): what is about to play and the filters on one side, Harbor's pick and every
+/// The Table (play-picker/modern): what is about to play and the filters on one side, Loaf's pick and every
 /// source in columns on the other. Condensed: one source in full. The arrows go from control to control, Return
 /// presses, Escape goes back. While Play looks for itself, the film's picture stands here instead.
 struct PickerPage: View {

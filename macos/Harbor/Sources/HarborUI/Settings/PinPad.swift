@@ -157,7 +157,7 @@ struct PinPad: View {
     }
 }
 
-/// The account's Harbor password takes a forgotten PIN off everywhere (use-forgot-pin.ts).
+/// The account's Loaf password takes a forgotten PIN off everywhere (use-forgot-pin.ts).
 struct ForgotPin: View {
     let model: AppModel
     let profile: Profile
@@ -172,7 +172,7 @@ struct ForgotPin: View {
         VStack(spacing: 20) {
             VStack(spacing: 8) {
                 Text(tr("Forgot PIN?")).font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.ink)
-                Text(tr("Type the Harbor password for {name}. It takes this PIN off on all your devices.", ["name": model.username ?? ""]))
+                Text(tr("Type the Loaf password for {name}. It takes this PIN off on all your devices.", ["name": model.username ?? ""]))
                     .font(Typeface.lead).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }

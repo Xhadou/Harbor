@@ -12,7 +12,7 @@ typealias SystemPicture = UIImage
 @MainActor
 enum System {
     static var reducesMotion: Bool { UIAccessibility.isReduceMotionEnabled }
-    /// Harbor is the app in front.
+    /// Loaf is the app in front.
     static var isActive: Bool { UIApplication.shared.applicationState == .active }
     static var inView: Bool { isActive }
     /// A film's picture can be asked for: not while the app is left or away.
@@ -38,7 +38,7 @@ enum System {
 
     /// What the account's list of devices calls this one.
     static func device(app version: String) -> DeviceDescription {
-        DeviceDescription(name: UIDevice.current.model, app: "Harbor \(version)", os: "iOS \(UIDevice.current.systemVersion)")
+        DeviceDescription(name: UIDevice.current.model, app: "Loaf \(version)", os: "iOS \(UIDevice.current.systemVersion)")
     }
 
     static func open(_ page: URL) { UIApplication.shared.open(page) }
@@ -47,7 +47,7 @@ enum System {
     static func handOver(_ page: URL) { UIApplication.shared.open(page) }
 
     /// A save the account's lock keeps from being made.
-    static let cannotWrite = trKey("Nothing was changed: this device can't write to your account right now. Sign in to Harbor again, then try once more.")
+    static let cannotWrite = trKey("Nothing was changed: this device can't write to your account right now. Sign in to Loaf again, then try once more.")
     /// Whether a sign-in page opened over the app begins with nobody signed in.
     static let signsInAnew = true
     /// How many bytes an addon may take to say what it is.

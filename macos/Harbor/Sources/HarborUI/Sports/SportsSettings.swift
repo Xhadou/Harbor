@@ -9,7 +9,7 @@ extension SettingsCatalog {
                         get: { .bool($0.extras.sports.consent != .declined) }, set: { $0.extras.sports.answer($1.bool == true ? .unknown : .declined) },
                         says: { available($0) ? nil : tr("Turn on Sports without a provider, or add a Live TV, M3U or Xtream source.") }, rests: { !available($0) }),
             toggle("sportsWithoutProvider", trKey("Show Sports without a TV provider"),
-                   trKey("Scores, schedules and standings come from public sports data and need no provider. Harbor does not supply streams: watching a game still needs your own Live TV, M3U or Xtream source.")),
+                   trKey("Scores, schedules and standings come from public sports data and need no provider. Loaf does not supply streams: watching a game still needs your own Live TV, M3U or Xtream source.")),
             SettingsRow(id: "sports.notice", label: trKey("Review Sports notice"), desc: trKey("Enabling Sports does not accept the notice. Your choice is kept on this device and is not synced to your account."),
                         control: .button(trKey("Open")) { $0.extras.sports.answer(.unknown); $0.goTo(.sports) }, rests: { !available($0) }),
         ], shown: { $0.active?.kid != true }),
@@ -54,7 +54,7 @@ private struct SportsKeyPart: View {
     private static let words: [SportsAccount.Status: String] = [
         .invalidKey: trKey("API-Sports rejected this key. Check it in your API-Sports dashboard."),
         .quota: trKey("Your API-Sports request allowance is exhausted. Public feeds remain available."),
-        .rateLimit: trKey("API-Sports is limiting requests. Harbor will retry after the waiting period."),
+        .rateLimit: trKey("API-Sports is limiting requests. Loaf will retry after the waiting period."),
         .unavailable: trKey("API-Sports is unavailable right now. Public feeds remain available."),
     ]
 }

@@ -11,9 +11,9 @@ import coil.ImageLoaderFactory
 import okhttp3.OkHttpClient
 
 class TvApp : Application(), ImageLoaderFactory {
-    /** What Harbor fetched on this TV. */
+    /** What Loaf fetched on this TV. */
     val usage by lazy { UsageKeeper(UsageFile.of(this), Meter.shared) }
-    /** What Harbor keeps on this TV, and what of it can go. */
+    /** What Loaf keeps on this TV, and what of it can go. */
     internal val storage by lazy { StorageDesk(this) }
 
     override fun onCreate() {

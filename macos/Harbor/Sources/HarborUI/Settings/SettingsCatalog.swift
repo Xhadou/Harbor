@@ -49,9 +49,9 @@ enum SettingsCatalog {
                             desc: trKey("Slow addons and P2P sources often need more than 10 seconds to start. Raise this if streams are being skipped before they get a fair chance."),
                             control: .menu { _ in [10, 20, 30, 45, 60].map(seconds) }, shown: { $0.flag("autoNextStreamOnStall") }),
                 toggle("keepSourceNextEpisode", trKey("Keep same source on next episode"),
-                       trKey("When auto-playing the next episode, keep the same release/source you were just watching instead of Harbor's top-ranked stream. Falls back to the best stream if that source isn't available.")),
+                       trKey("When auto-playing the next episode, keep the same release/source you were just watching instead of Loaf's top-ranked stream. Falls back to the best stream if that source isn't available.")),
                 toggle("torrentFullDownload", trKey("Download the whole file while streaming"),
-                       trKey("Downloads the whole torrent into Harbor's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.")),
+                       trKey("Downloads the whole torrent into Loaf's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.")),
             ]),
         ]),
         SettingsTab(id: "upnext", label: trKey("Up next"), sections: [
@@ -66,7 +66,7 @@ enum SettingsCatalog {
                     toggle("stillWatching", trKey("Ask if you're still watching"),
                            trKey("After several episodes auto-play in a row with no input, pause and check you're still there before continuing. Off by default."),
                            shown: { $0.flag("autoPlayNextEpisode") }),
-                    menu("stillWatchingAfter", trKey("Still watching check-in"), trKey("How many episodes auto-play back to back before Harbor pauses to ask."),
+                    menu("stillWatchingAfter", trKey("Still watching check-in"), trKey("How many episodes auto-play back to back before Loaf pauses to ask."),
                          [(2, trKey("After 2")), (3, trKey("After 3")), (4, trKey("After 4")), (5, trKey("After 5"))],
                          shown: { $0.flag("autoPlayNextEpisode") && $0.flag("stillWatching") }),
                     toggle("queueDrivesNav", trKey("Queue drives Next/Previous"),
@@ -76,9 +76,9 @@ enum SettingsCatalog {
         ]),
         SettingsTab(id: "window", label: trKey("Window"), sections: [
             downloads,
-            SettingsSection(title: trKey("Window behavior"), subtitle: trKey("Choose what happens when you close, minimize, or switch away from Harbor."), rows: [
-                toggle("trayAlwaysOnTop", trKey("Always on top"), trKey("Keep the Harbor window above other windows.")),
-                toggle("pauseMinimized", trKey("Pause when minimized"), trKey("Stop playback when you minimize Harbor to the Dock.")),
+            SettingsSection(title: trKey("Window behavior"), subtitle: trKey("Choose what happens when you close, minimize, or switch away from Loaf."), rows: [
+                toggle("trayAlwaysOnTop", trKey("Always on top"), trKey("Keep the Loaf window above other windows.")),
+                toggle("pauseMinimized", trKey("Pause when minimized"), trKey("Stop playback when you minimize Loaf to the Dock.")),
                 toggle("pauseUnfocused", trKey("Pause when unfocused"), trKey("Stop playback whenever another window takes focus.")),
             ]),
         ]),
@@ -88,30 +88,30 @@ enum SettingsCatalog {
 
     private static let account = SettingsPage(id: "account", label: trKey("Account"), symbol: "person.crop.circle", tabs: [
         SettingsTab(id: "you", label: trKey("You"), sections: [
-            SettingsSection(title: trKey("Your profile"), subtitle: trKey("Your avatar and name across Harbor."), rows: [
+            SettingsSection(title: trKey("Your profile"), subtitle: trKey("Your avatar and name across Loaf."), rows: [
                 toggle("you", trKey("Display name")), toggle("you", trKey("Choose an avatar")), toggle("you", trKey("Your color")),
                 toggle("you", trKey("Settings for this profile")), toggle("you", trKey("PIN")),
             ], view: .you),
         ]),
         SettingsTab(id: "profiles", label: trKey("Profiles"), sections: [
             SettingsSection(title: trKey("Profiles"),
-                            subtitle: trKey("Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN."), rows: [
+                            subtitle: trKey("Create profiles for the people who use Loaf. Each can have its own appearance, settings, and PIN."), rows: [
                 toggle("profiles", trKey("Add profile")), toggle("profiles", trKey("Kids profile")), toggle("profiles", trKey("Lock sidebar tabs")),
                 toggle("profiles", trKey("Parent PIN")), toggle("profiles", trKey("Daily watch time")), toggle("profiles", trKey("Privileges for secondary profiles")),
             ], view: .profiles),
             librarySection,
             startupSection,
         ]),
-        SettingsTab(id: "harbor", label: trKey("Harbor account"), sections: [
+        SettingsTab(id: "harbor", label: trKey("Loaf account"), sections: [
             SettingsSection(rows: [
                 toggle("harbor", trKey("Active sessions")), toggle("harbor", trKey("Add a device")), toggle("harbor", trKey("Recovery key")),
-                toggle("harbor", trKey("Sign out")), toggle("harbor", trKey("Delete Harbor account")),
+                toggle("harbor", trKey("Sign out")), toggle("harbor", trKey("Delete Loaf account")),
             ], view: .harborAccount),
         ]),
         SettingsTab(id: "addons", label: trKey("Addons"), sections: [
             SettingsSection(title: trKey("Addons"), rows: [toggle("addons", trKey("Addons")), toggle("addons", trKey("Add from URL"))], view: .addons),
             SettingsSection(rows: [
-                toggle("stremioDeeplinkInstall", trKey("Catch stremio:// install links inside Harbor")),
+                toggle("stremioDeeplinkInstall", trKey("Catch stremio:// install links inside Loaf")),
             ], shown: { $0.seesStremio }),
         ]),
         SettingsTab(id: "stremio", label: trKey("Import from Stremio"), sections: [
@@ -166,10 +166,10 @@ enum SettingsCatalog {
         SettingsTab(id: "skipping", label: trKey("Skipping"), sections: [
             SettingsSection(
                 title: trKey("Skip intros & credits"),
-                subtitle: trKey("Harbor finds intro and credits timing from AniSkip, TheIntroDB, and the file's own chapters, then shows a Skip button at the right moment."),
+                subtitle: trKey("Loaf finds intro and credits timing from AniSkip, TheIntroDB, and the file's own chapters, then shows a Skip button at the right moment."),
                 rows: [
                     toggle("showSkipButton", trKey("Show the Skip button"),
-                           trKey("Show a Skip Intro / Skip Credits button when Harbor detects one. Turn this off to never show it. You can also tap the X on the button to dismiss a wrong one for the rest of the episode.")),
+                           trKey("Show a Skip Intro / Skip Credits button when Loaf detects one. Turn this off to never show it. You can also tap the X on the button to dismiss a wrong one for the rest of the episode.")),
                     toggle("autoSkipIntro", trKey("Auto-skip intros"),
                            trKey("Jump past openings automatically the moment one starts. Seeking back into an intro replays it without skipping again. The Skip button follows the setting above.")),
                     toggle("autoSkipRecap", trKey("Auto-skip recaps"), trKey("Automatically jump past recap segments.")),
@@ -197,17 +197,17 @@ enum SettingsCatalog {
     // MARK: Languages
 
     private static let languages = SettingsPage(id: "languages", label: trKey("Languages"), symbol: "globe", tabs: [
-        SettingsTab(id: "app", label: trKey("Harbor"), sections: [
+        SettingsTab(id: "app", label: trKey("Loaf"), sections: [
             regionSection,
             SettingsSection(title: trKey("Display language"),
-                            subtitle: trKey("The language of Harbor's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings."),
+                            subtitle: trKey("The language of Loaf's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings."),
                             rows: [toggle("uiLanguage", trKey("Display language"))], view: .appLanguage),
             titleLanguageSection,
             animeNamesSection,
             artworkSection,
         ]),
         SettingsTab(id: "audio", label: trKey("Audio"), sections: [
-            SettingsSection(title: trKey("Audio languages"), subtitle: trKey("When a release ships multiple audio tracks, Harbor selects the first match from this list."),
+            SettingsSection(title: trKey("Audio languages"), subtitle: trKey("When a release ships multiple audio tracks, Loaf selects the first match from this list."),
                             rows: [toggle("preferredAudioLangs", trKey("Audio languages"))], view: .languages("preferredAudioLangs", original: true)),
             SettingsSection(title: trKey("Skip these tracks"),
                             subtitle: trKey("Applies to both audio and subtitle tracks. You can still pick a skipped track by hand in the player."), rows: [
@@ -230,9 +230,9 @@ enum SettingsCatalog {
                 toggle("requirePreferredLanguage", trKey("Only show streams in my languages"),
                        trKey("Hides streams with no detected preferred language. Multi-audio releases count as a match.")),
             ]),
-            SettingsSection(title: trKey("Help translate Harbor"), rows: [
+            SettingsSection(title: trKey("Help translate Loaf"), rows: [
                 SettingsRow(id: "translate", label: trKey("Fill the gaps"),
-                            desc: trKey("Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help, the source is open."),
+                            desc: trKey("Loaf was built in English. Multi-language support is partial, so your addons usually catch what Loaf's own filters miss. If you speak another language and want to help, the source is open."),
                             control: .button(trKey("Contribute on GitHub")) { _ in if let u = URL(string: HarborPages.repo) { System.open(u) } }),
             ]),
         ]),
@@ -256,10 +256,10 @@ enum SettingsCatalog {
 
     private static let subtitles = SettingsPage(id: "subtitles", label: trKey("Subtitles"), symbol: "captions.bubble", tabs: [
         SettingsTab(id: "languages", label: trKey("Languages"), sections: [
-            SettingsSection(title: trKey("Subtitle languages"), subtitle: trKey("Harbor looks for subtitles in this order. Put your preferred language first."),
+            SettingsSection(title: trKey("Subtitle languages"), subtitle: trKey("Loaf looks for subtitles in this order. Put your preferred language first."),
                             rows: [toggle("preferredSubLangs", trKey("Subtitle languages"))], view: .languages("preferredSubLangs", original: false)),
             localSubtitles,
-            SettingsSection(title: trKey("Choosing a track"), subtitle: trKey("Which subtitle Harbor lands on when more than one is available."), rows: [
+            SettingsSection(title: trKey("Choosing a track"), subtitle: trKey("Which subtitle Loaf lands on when more than one is available."), rows: [
                 toggle("preferEmbeddedSubs", trKey("Prefer embedded subtitles"),
                        trKey("Keep the subtitle track included in the video file instead of switching to a downloaded one.")),
                 toggle("forcedSubsWhenNativeAudio", trKey("Forced subs with native audio"),
@@ -286,7 +286,7 @@ enum SettingsCatalog {
         ]),
         SettingsTab(id: "sources", label: trKey("Sources"), sections: [
             SettingsSection(title: trKey("Subtitle sources"),
-                            subtitle: trKey("Choose where Harbor searches for subtitles. Results from enabled sources appear together, with duplicates removed."),
+                            subtitle: trKey("Choose where Loaf searches for subtitles. Results from enabled sources appear together, with duplicates removed."),
                             rows: SubtitleSourcesPart.rows, view: .subtitleSources),
             SettingsSection(title: trKey("Preferred languages"), subtitle: trKey("All subtitle sources use the same preferred language order."),
                             rows: [toggle("subtitles.order", trKey("Subtitle language order"))], view: .subtitleOrder),
@@ -374,27 +374,27 @@ enum SettingsCatalog {
             SettingsSection(rows: [
                 toggle("animePreferImdbStreams", trKey("Prefer IMDb IDs for anime"),
                        trKey("Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.")),
-                SettingsRow(id: "addonTimeoutSec", label: trKey("Addon wait time"), desc: trKey("How long Harbor waits for each addon to return results."), control: .menu { _ in
+                SettingsRow(id: "addonTimeoutSec", label: trKey("Addon wait time"), desc: trKey("How long Loaf waits for each addon to return results."), control: .menu { _ in
                     [15, 30, 45, 60, 90].map {
                         SettingsOption(value: JSON($0), label: $0 == 30 ? tr("30 seconds (default)") : tr("{seconds} seconds", ["seconds": $0]), plain: true)
                     }
                 }, says: { _ in
-                    tr("How long Harbor waits for each addon to return results.") + " " + tr("Results appear as they arrive. Increase the wait time if an addon often needs a refresh before its results appear.")
+                    tr("How long Loaf waits for each addon to return results.") + " " + tr("Results appear as they arrive. Increase the wait time if an addon often needs a refresh before its results appear.")
                 }),
             ]),
         ]),
         SettingsTab(id: "sorting", label: trKey("Sorting"), sections: [
             SettingsSection(title: trKey("Result order"),
-                            subtitle: trKey("Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes."),
+                            subtitle: trKey("Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes."),
                             rows: [toggle("streamSort", trKey("Result order"))], view: .choices("streamSort", [
-                SettingsChoice(value: "harbor", label: trKey("Harbor ranking"), desc: trKey("Harbor parses and scores every source and surfaces the best quality first.")),
+                SettingsChoice(value: "harbor", label: trKey("Loaf ranking"), desc: trKey("Loaf parses and scores every source and surfaces the best quality first.")),
                 SettingsChoice(value: "addon", label: trKey("Addon order"), desc: trKey("Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does."), tag: trKey("Default")),
             ])),
             SettingsSection(title: trKey("Stream priority"),
                             subtitle: trKey("Results from addons higher in this list come first. If one finds nothing, the next fills in."),
                             rows: [toggle("streamPriority", trKey("Stream priority"))], view: .streamPriority),
             SettingsSection(title: trKey("Aggregator addons"),
-                            subtitle: trKey("Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Harbor ever sees the results, then Harbor applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Harbor's stream filter to Balanced or Off.")),
+                            subtitle: trKey("Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Loaf ever sees the results, then Loaf applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Loaf's stream filter to Balanced or Off.")),
         ]),
         SettingsTab(id: "picker", label: trKey("Picker"), sections: [
             SettingsSection(title: trKey("Picker layout"),
@@ -517,7 +517,7 @@ enum SettingsCatalog {
                 KeyRow(field: "mdblistKey", label: trKey("MDBList · Letterboxd and Trakt scores"), desc: trKey("Letterboxd, Trakt, Metacritic, and audience scores."), placeholder: trKey("mdblist api key")),
                 KeyRow(field: "fanartKey", label: trKey("Fanart.tv · logos and backdrops"), desc: trKey("Logos and backdrops where TMDB comes up empty."), placeholder: trKey("personal key")),
                 KeyRow(field: "rpdbKey", label: trKey("RPDB · scores baked into posters"), desc: trKey("Paid. Bakes scores into the poster image itself."), placeholder: trKey("rpdb key")),
-            ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. Harbor works without a key too.")),
+            ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. Loaf works without a key too.")),
             SettingsSection(rows: [
                 SettingsRow(id: "posterBaseUrl", label: trKey("Custom poster service"), desc: trKey("Swap in Better Posters, PostersPlus, or your own URL template."), control: .text("https://btttr.cc")),
             ]),
@@ -530,8 +530,8 @@ enum SettingsCatalog {
                             control: .segments([SettingsOption(value: "tvdb", label: "TVDB"), SettingsOption(value: "tmdb", label: "TMDB")]),
                             // The menu of orders beside a show's episodes comes and goes with it.
                             set: { m, v in m.change("tvdbOrderPanel", .bool(v.string == "tvdb")); m.change("episodeOrderProvider", v) }),
-                toggle("tvdbSeasonExplorer", trKey("Season explorer"), trKey("Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Harbor's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.")),
-                toggle("tvdbOrderPanel", trKey("Rich season and order panel"), trKey("Turns the season button into a full panel: order tabs (Aired, DVD, Absolute, and any the show has) plus a season table with air-date ranges and episode counts. On by default for anime through Harbor's TVDB service, no key needed. Add your own TVDB key to use it for regular shows too."), shown: { $0.setting("episodeOrderProvider")?.string != "tmdb" }),
+                toggle("tvdbSeasonExplorer", trKey("Season explorer"), trKey("Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Loaf's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.")),
+                toggle("tvdbOrderPanel", trKey("Rich season and order panel"), trKey("Turns the season button into a full panel: order tabs (Aired, DVD, Absolute, and any the show has) plus a season table with air-date ranges and episode counts. On by default for anime through Loaf's TVDB service, no key needed. Add your own TVDB key to use it for regular shows too."), shown: { $0.setting("episodeOrderProvider")?.string != "tmdb" }),
                 SettingsRow(id: "tvdbSeasonType", label: trKey("Which order"), control: .segments([
                     SettingsOption(value: "aired", label: trKey("Aired")), SettingsOption(value: "official", label: trKey("Official")), SettingsOption(value: "dvd", label: trKey("DVD")),
                     SettingsOption(value: "absolute", label: trKey("Absolute")), SettingsOption(value: "alternate", label: trKey("Alternate")),
@@ -569,7 +569,7 @@ enum SettingsCatalog {
     // MARK: Licences
 
     private static let licences = SettingsPage(id: "licenses", label: trKey("Licenses & attribution"), symbol: "doc.text", under: .help,
-                                                    about: trKey("The open-source software in Harbor, and the terms."), tabs: [
+                                                    about: trKey("The open-source software in Loaf, and the terms."), tabs: [
         SettingsTab(id: "texts", label: trKey("Licence texts"), sections: [
             SettingsSection(rows: [toggle("licences.source", trKey("Source code for this version")), toggle("licences.terms", trKey("Terms of Use")), toggle("licences.privacy", trKey("Privacy Policy"))],
                             view: .licences),
@@ -606,7 +606,7 @@ enum SettingsCatalog {
                                                     about: trKey("Save the resolutions and formats you prefer."), tabs: [
         SettingsTab(id: "filters", label: trKey("Stream filters"), sections: [
             SettingsSection(title: trKey("Saved stream filters"),
-                            subtitle: trKey("Save the stream quality you prefer. Streams must match every category you set; leave a category blank to accept any value. If nothing matches, Harbor uses the next best available source."),
+                            subtitle: trKey("Save the stream quality you prefer. Streams must match every category you set; leave a category blank to accept any value. If nothing matches, Loaf uses the next best available source."),
                             rows: [toggle("customStreamFilters", trKey("New filter"))], view: .streamFilters),
         ]),
     ])

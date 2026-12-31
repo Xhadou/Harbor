@@ -5,7 +5,7 @@ const METAHUB =
 
 const nowhere = new Set<string>();
 
-/** Where Harbor has the picture metahub doesn't give; null when there is nowhere left to ask. */
+/** Where Loaf has the picture metahub doesn't give; null when there is nowhere left to ask. */
 export function titleArtAfter(url: string): string | null {
   const [, kind, id] = METAHUB.exec(url) ?? [];
   if (!kind) return null;

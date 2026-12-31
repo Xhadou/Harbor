@@ -4,7 +4,7 @@ const targets = await (await fetch("http://127.0.0.1:9223/json/list")).json();
 const target = targets.find(
   (entry) => entry.type === "page" && entry.url === "http://localhost:1420/",
 );
-if (!target) throw new Error("Desktop Harbor target not found");
+if (!target) throw new Error("Desktop Loaf target not found");
 const socket = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((resolve, reject) => {
   socket.onopen = resolve;
@@ -102,7 +102,7 @@ try {
   await writeFile(`${base}.trace.json`, JSON.stringify({ traceEvents: events }));
   console.log(
     JSON.stringify({
-      target: "desktop Harbor WebView2",
+      target: "desktop Loaf WebView2",
       samples: profile.samples?.length,
       traceEvents: events.length,
       output: base,

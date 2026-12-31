@@ -19,7 +19,7 @@ function orderSentence(t: Translate, name: ModernOrderName, sort: ModernSort | n
   if (!sort) {
     switch (name) {
       case "harbor":
-        return t("In Harbor ranking order.");
+        return t("In Loaf ranking order.");
       case "addon":
         return t("In addon order.");
       case "together":
@@ -44,7 +44,7 @@ function orderSentence(t: Translate, name: ModernOrderName, sort: ModernSort | n
 function wayBack(t: Translate, name: ModernOrderName): string {
   switch (name) {
     case "harbor":
-      return t("Back to Harbor ranking");
+      return t("Back to Loaf ranking");
     case "addon":
       return t("Back to addon order");
     case "together":

@@ -30,35 +30,35 @@ const misc: Record<string, string> = {
   "Injected into a fixed-position layer above the app (pointer-events disabled by default). Wrap in a div with pointer-events:auto to make it interactive.":
     "アプリ上部の固定レイヤーに挿入されます（デフォルトではpointer-eventsは無効）。操作可能にするには、pointer-events:autoを指定したdivで囲んでください。",
   "Custom code": "カスタムコード",
-  "Power-user knob. Inject your own CSS, JS, and HTML into Harbor. Lives in your local settings; nothing leaves your machine.":
-    "上級者向けの機能です。独自のCSS、JS、HTMLをHarborに挿入できます。ローカル設定に保存され、端末外には送信されません。",
-  "You're modding your own client. Custom JS has full access to your Harbor session. Only paste code you wrote or fully trust.":
-    "自分のクライアントを改造する機能です。カスタムJSはHarborセッションに完全アクセスできます。自分で書いたコードか、完全に信頼できるコードだけを貼り付けてください。",
+  "Power-user knob. Inject your own CSS, JS, and HTML into Loaf. Lives in your local settings; nothing leaves your machine.":
+    "上級者向けの機能です。独自のCSS、JS、HTMLをLoafに挿入できます。ローカル設定に保存され、端末外には送信されません。",
+  "You're modding your own client. Custom JS has full access to your Loaf session. Only paste code you wrote or fully trust.":
+    "自分のクライアントを改造する機能です。カスタムJSはLoafセッションに完全アクセスできます。自分で書いたコードか、完全に信頼できるコードだけを貼り付けてください。",
   "Close to the system tray": "閉じたらシステムトレイに格納",
-  "Closing the window tucks Harbor into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.":
-    "ウィンドウを閉じてもHarborを終了せずトレイに格納するため、すぐに再表示できます。トレイアイコンを右クリックするとクイック操作ができ、終了を選ぶと完全に終了します。",
+  "Closing the window tucks Loaf into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.":
+    "ウィンドウを閉じてもLoafを終了せずトレイに格納するため、すぐに再表示できます。トレイアイコンを右クリックするとクイック操作ができ、終了を選ぶと完全に終了します。",
   "Always on top": "常に手前に表示",
-  "Keep the Harbor window above other windows.":
-    "Harborウィンドウをほかのウィンドウより手前に表示します。",
+  "Keep the Loaf window above other windows.":
+    "Loafウィンドウをほかのウィンドウより手前に表示します。",
   "Pause when minimized": "最小化時に一時停止",
-  "Stop playback when you minimize Harbor or send it to the tray.":
-    "Harborを最小化するかトレイに格納したとき、再生を停止します。",
+  "Stop playback when you minimize Loaf or send it to the tray.":
+    "Loafを最小化するかトレイに格納したとき、再生を停止します。",
   "Pause when unfocused": "フォーカス解除時に一時停止",
   "Stop playback whenever another window takes focus.":
     "別のウィンドウにフォーカスが移ると、再生を停止します。",
   "Block ads & trackers": "広告とトラッカーをブロック",
-  "Watching for ad, analytics, and tracking requests. Harbor itself sends zero telemetry.":
-    "広告、解析、トラッキングのリクエストを監視しています。Harbor自体はテレメトリを一切送信しません。",
+  "Watching for ad, analytics, and tracking requests. Loaf itself sends zero telemetry.":
+    "広告、解析、トラッキングのリクエストを監視しています。Loaf自体はテレメトリを一切送信しません。",
   "Export everything": "すべてエクスポート",
-  "Saves your whole Harbor setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
-    "テーマ、ホーム画面のレイアウト、設定、アドオン、プロフィール、ウォッチリスト、プレイヤーレイアウト、視聴進捗など、Harborの設定一式を1つのファイルに保存します。Stremioのログイン情報は意図的に含まれません。",
+  "Saves your whole Loaf setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
+    "テーマ、ホーム画面のレイアウト、設定、アドオン、プロフィール、ウォッチリスト、プレイヤーレイアウト、視聴進捗など、Loafの設定一式を1つのファイルに保存します。Stremioのログイン情報は意図的に含まれません。",
   Export: "エクスポート",
   "Restore from a backup": "バックアップから復元",
   "Loads a backup file and replaces your current setup with it. Perfect for a new computer. Your Stremio sign-in on this device stays as is.":
     "バックアップファイルを読み込み、現在の設定一式を置き換えます。新しいパソコンへの移行に最適です。このデバイスのStremioログイン状態はそのまま維持されます。",
   "Restore this backup?": "このバックアップを復元しますか？",
-  "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.":
-    "現在のHarbor設定（テーマ、ホーム画面のレイアウト、設定、アドオン、プロフィールなど）を、このファイルに保存された{n}件のデータで置き換えます。Stremioのログイン状態はそのまま維持されます。完了するとHarborが再読み込みされます。",
+  "This replaces your current Loaf setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Loaf reloads when it finishes.":
+    "現在のLoaf設定（テーマ、ホーム画面のレイアウト、設定、アドオン、プロフィールなど）を、このファイルに保存された{n}件のデータで置き換えます。Stremioのログイン状態はそのまま維持されます。完了するとLoafが再読み込みされます。",
   "an unknown date": "不明な日付",
   "Restoring...": "復元中...",
   "Restore and reload": "復元して再読み込み",
@@ -69,8 +69,8 @@ const misc: Record<string, string> = {
   "Grid view": "グリッド表示",
   "List view": "リスト表示",
   "How is this build treating you?": "このビルドはいかがですか？",
-  "Does Harbor {version} feel better or worse than the version you had before?":
-    "Harbor {version}は以前のバージョンより良くなりましたか、それとも悪くなりましたか？",
+  "Does Loaf {version} feel better or worse than the version you had before?":
+    "Loaf {version}は以前のバージョンより良くなりましたか、それとも悪くなりましたか？",
   "Much worse": "かなり悪い",
   "About the same": "ほぼ同じ",
   "Much better": "かなり良い",
@@ -149,10 +149,10 @@ const misc: Record<string, string> = {
   "Reveal comments": "コメントを表示",
   "Comments are hidden": "コメントは非表示です",
   "Hosted elsewhere": "外部ホスティング",
-  "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
-    "これらのプランは第三者が運営しています。Harbor は提携しておらず、登録から何も受け取りません。最新の料金と条件は先方のサイトでご確認ください。",
-  "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
-    "これは第三者が運営しています。Harbor は提携も転売もしておらず、登録しても何も受け取りません。料金や内容は先方のサイトをご覧ください。",
+  "A third party runs these plans. Loaf is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
+    "これらのプランは第三者が運営しています。Loaf は提携しておらず、登録から何も受け取りません。最新の料金と条件は先方のサイトでご確認ください。",
+  "A third party operates this. Loaf is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
+    "これは第三者が運営しています。Loaf は提携も転売もしておらず、登録しても何も受け取りません。料金や内容は先方のサイトをご覧ください。",
   "Show comments": "コメントを表示",
   "Hide comments": "コメントを非表示",
   "You haven't commented yet": "まだコメントしていません",
@@ -311,10 +311,10 @@ const misc: Record<string, string> = {
     "この作品に正しく一致するリリースはまだわずかです。再生前にファイル名とサイズを確認してください。",
   "Show everything anyway": "それでもすべて表示",
   "No source returned a stream": "どのソースからもストリームが返されませんでした",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
-    "Web版の Harbor からアクセスできるのは、ブラウザアクセスを許可するアドオン（Torrentio、TorBox、Cinemeta）のみです。未公開作品には通常、まだソースがありません。",
-  "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
-    "Stremio にログインすると、Harbor でアドオンコレクションを利用できます。古い作品や海外作品を見つけるには、Torrentio とデブリッドアドオンが必要になることがよくあります。",
+  "On the web, Loaf can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
+    "Web版の Loaf からアクセスできるのは、ブラウザアクセスを許可するアドオン（Torrentio、TorBox、Cinemeta）のみです。未公開作品には通常、まだソースがありません。",
+  "Try signing in to Stremio so Loaf can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
+    "Stremio にログインすると、Loaf でアドオンコレクションを利用できます。古い作品や海外作品を見つけるには、Torrentio とデブリッドアドオンが必要になることがよくあります。",
   "Strict filters dropped everything": "厳格なフィルターですべて除外されました",
   "Search wider": "検索範囲を広げる",
   "Wide search · still empty": "広範囲検索・結果なし",
@@ -376,14 +376,14 @@ const misc: Record<string, string> = {
   "Back to relay": "リレーに戻る",
   Documentation: "ドキュメント",
   "Self-host": "セルフホスト",
-  "Run your own Harbor Relay": "独自の Harbor Relay を運用する",
-  "Two paths: Harbor handles the deploy for you, or you do it yourself with wrangler.":
-    "方法は2つあります。Harbor にデプロイを任せるか、wrangler を使って自分でデプロイします。",
+  "Run your own Loaf Relay": "独自の Loaf Relay を運用する",
+  "Two paths: Loaf handles the deploy for you, or you do it yourself with wrangler.":
+    "方法は2つあります。Loaf にデプロイを任せるか、wrangler を使って自分でデプロイします。",
   Requirements: "要件",
   "A free Cloudflare account.": "無料の Cloudflare アカウント。",
   "About two minutes for the auto-deploy path.": "自動デプロイなら約2分。",
-  "Auto-deploy from Harbor": "Harbor から自動デプロイ",
-  "Open Settings, then Harbor Relay.": "「設定」を開き、「Harbor Relay」を選択します。",
+  "Auto-deploy from Loaf": "Loaf から自動デプロイ",
+  "Open Settings, then Loaf Relay.": "「設定」を開き、「Loaf Relay」を選択します。",
   "Pick the Cloudflare account to deploy under.":
     "デプロイ先の Cloudflare アカウントを選択します。",
   "Manual deploy with wrangler": "wrangler で手動デプロイ",
@@ -505,7 +505,7 @@ const misc: Record<string, string> = {
   "update.downloading": "アップデートをダウンロード中",
   "update.failed": "アップデートに失敗しました",
   "update.available": "アップデートがあります",
-  "update.harborVersion": "Harbor {version}",
+  "update.harborVersion": "Loaf {version}",
   "update.fetching": "アップデートを取得中",
   "update.errorServer": "サーバーエラー",
   "update.later": "後で",
@@ -697,8 +697,8 @@ const misc: Record<string, string> = {
   "OTA channels + IPTV": "地上波チャンネル + IPTV",
   New: "新着",
   "You've reached the end · {n} addons": "以上です・アドオン{n}件",
-  "Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here.":
-    "トレンドでは、Harborを訪れるたびにスター数の伸びを記録します。明日もう一度アドオンページを開くと、急上昇中のアドオンがここに表示されます。",
+  "Trending tracks star growth across your Loaf visits. Open the addons page again tomorrow and the top risers will appear here.":
+    "トレンドでは、Loafを訪れるたびにスター数の伸びを記録します。明日もう一度アドオンページを開くと、急上昇中のアドオンがここに表示されます。",
   "Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.":
     "「見つける」を開いてみましょう。基本はCinemetaとOpenSubtitlesで、Torrentioとdebridキーがあれば、ほぼすべてをカバーできます。",
   "No installed addon matches that.": "一致するインストール済みアドオンはありません。",
@@ -747,22 +747,22 @@ const misc: Record<string, string> = {
   Cancel: "キャンセル",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     "の設定ページを開きます。オプションを選び、表示されたインストールリンクをコピーして下に貼り付けると、アドオンが更新されます。",
-  "'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    "の設定ページをHarborの内蔵ブラウザで開きます。オプションを選んでください。そのページで「インストール」をクリックすると、Harborがリンクを自動的に取得してアドオンを更新します。",
+  "'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.":
+    "の設定ページをLoafの内蔵ブラウザで開きます。オプションを選んでください。そのページで「インストール」をクリックすると、Loafがリンクを自動的に取得してアドオンを更新します。",
   "Saving to library": "ライブラリに保存中",
   "Syncing to Stremio": "Stremioと同期中",
   Done: "完了",
   "We need to check your age before you sail ahead. Three quick questions a working adult would know in their sleep. Get them all right and the adult shelf opens.":
     "先へ進む前に年齢確認が必要です。働く大人ならすぐに分かる簡単な質問が3問あります。すべて正解すると、成人向けセクションが開きます。",
   "Top 10": "トップ10",
-  "Add a TMDB key for the full Harbor": "TMDBキーを追加してHarborをフル活用",
+  "Add a TMDB key for the full Loaf": "TMDBキーを追加してLoafをフル活用",
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "無料キーで「トレンド」「劇場公開中」、サービス別カタログが利用できます。取得は60秒です。",
   "Built for desktop resolutions": "デスクトップ解像度向け",
-  "This instance of Harbor is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
-    "このHarborはデスクトップ向けです。iOSとAndroidの単体アプリも近日公開予定です。それぞれのプラットフォーム専用に設計した、モバイルファーストの体験を提供します。",
-  "For now, please open this site on a desktop, or build Harbor from source.":
-    "現時点では、このサイトをデスクトップで開くか、Harborをソースからビルドしてください。",
+  "This instance of Loaf is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
+    "このLoafはデスクトップ向けです。iOSとAndroidの単体アプリも近日公開予定です。それぞれのプラットフォーム専用に設計した、モバイルファーストの体験を提供します。",
+  "For now, please open this site on a desktop, or build Loaf from source.":
+    "現時点では、このサイトをデスクトップで開くか、Loafをソースからビルドしてください。",
   "Build from source": "ソースからビルド",
   "Wrong PIN": "PINが違います",
   "PINs didn't match. Start over.": "PINが一致しません。最初からやり直してください。",
@@ -792,18 +792,18 @@ const misc: Record<string, string> = {
   "Skip setup": "設定をスキップ",
   "Skip for now": "今はスキップ",
   "Get Started": "はじめる",
-  "Enter Harbor": "Harborをはじめる",
+  "Enter Loaf": "Loafをはじめる",
   "Trending, in theaters, what's on every streamer.":
     "トレンド、劇場公開中、各配信サービスの話題作。",
   "No ads, no tracking. Your data stays on your device unless you turn on sync.":
     "広告なし、トラッキングなし。同期をオンにしない限り、データはデバイス内にとどまります。",
   "Built for Adventure!": "冒険のために！",
-  "Harbor curated": "Harborセレクト",
+  "Loaf curated": "Loafセレクト",
   "Hero, Top 10, Trending, In Theaters, per-service rails. Your addons append underneath.":
     "ヒーロー、トップ10、トレンド、劇場公開中、配信サービス別レールを表示します。その下にアドオンのカタログが追加されます。",
   "Classic Stremio": "クラシックStremio",
-  "Continue Watching, then your addon catalogs in install order. No hero, no Harbor rails.":
-    "「視聴を続ける」の後に、アドオンのカタログをインストール順で表示します。ヒーローやHarborのレールはありません。",
+  "Continue Watching, then your addon catalogs in install order. No hero, no Loaf rails.":
+    "「視聴を続ける」の後に、アドオンのカタログをインストール順で表示します。ヒーローやLoafのレールはありません。",
   "Pick a home layout": "ホームのレイアウトを選択",
   "You can switch later in Settings under Library & metadata.":
     "後で「設定」の「ライブラリとメタデータ」から変更できます。",
@@ -812,8 +812,8 @@ const misc: Record<string, string> = {
     "無料で、登録は2分ほどです。トレンド、劇場公開中、高評価、配信サービス別のカタログ（Netflix、Disney+、Hulu、…）を利用できます。キーはこのデバイスにのみ保存されます。",
   "Get a free key at themoviedb.org": "themoviedb.orgで無料キーを取得",
   "v3 API key": "v3 APIキー",
-  "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
-    "Cinemetaだけを使う場合はスキップしてください。Harborは引き続き利用できますが、表示されるレールは少なくなります。",
+  "Skip if you'd rather just use Cinemeta. Loaf still works, you'll just see fewer rails.":
+    "Cinemetaだけを使う場合はスキップしてください。Loafは引き続き利用できますが、表示されるレールは少なくなります。",
   "Sign-in failed": "ログインできませんでした",
   "You're in": "ログインしました",
   "Library and addons will sync in once you're past setup.":
@@ -824,16 +824,16 @@ const misc: Record<string, string> = {
   "Create one": "作成する",
   "Sign in with": "ログイン方法",
   "Pick what you actually use": "実際に利用するサービスを選択",
-  "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
-    "Harborが各サービスで現在最も人気のある作品を取得します。契約していないサービスはオフにしてください。",
+  "Loaf pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
+    "Loafが各サービスで現在最も人気のある作品を取得します。契約していないサービスはオフにしてください。",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
     "TMDBキーを設定すると、これらのレールが有効になります。後からいつでも「設定」で変更できます。",
   "Pick your subtitle languages": "字幕の言語を選択",
-  "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
-    "再生を開始すると、Harborが選択した言語の字幕を自動で検索して読み込みます。最初に見つかった字幕が使われるため、メインの言語を先頭にしてください。",
+  "When playback starts, Loaf finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
+    "再生を開始すると、Loafが選択した言語の字幕を自動で検索して読み込みます。最初に見つかった字幕が使われるため、メインの言語を先頭にしてください。",
   "You're set.": "準備完了です。",
   "TMDB connected. {n} streaming {services} on. Welcome aboard.":
-    "TMDBに接続しました。ストリーミング{services}を{n}件有効にしました。Harborへようこそ。",
+    "TMDBに接続しました。ストリーミング{services}を{n}件有効にしました。Loafへようこそ。",
   "Running on Cinemeta for now. Add a TMDB key from Settings whenever you're ready.":
     "現在はCinemetaを使用しています。準備ができたら、いつでも「設定」からTMDBキーを追加できます。",
   "Your Discovery Queue": "あなたの発見キュー",
@@ -871,8 +871,8 @@ const misc: Record<string, string> = {
   Comedy: "コメディ",
   Animation: "アニメーション",
   Music: "音楽",
-  "Anyone with the link can open this collection once your Harbor server is live.":
-    "Harborサーバーが稼働すると、リンクを知っている人は誰でもこのコレクションを開けるようになります。",
+  "Anyone with the link can open this collection once your Loaf server is live.":
+    "Loafサーバーが稼働すると、リンクを知っている人は誰でもこのコレクションを開けるようになります。",
   Link: "リンク",
   Code: "コード",
   "Removed from {page}": "{page}から削除しました",
@@ -909,8 +909,8 @@ const misc: Record<string, string> = {
     "今日は多くのコレクションを送りました。明日もう一度お試しください。",
   "This collection's name or description is not allowed.":
     "このコレクションの名前または説明は使用できません。",
-  "Sign in to Harbor to send collections to friends.":
-    "友達にコレクションを送るには、Harborにサインインしてください。",
+  "Sign in to Loaf to send collections to friends.":
+    "友達にコレクションを送るには、Loafにサインインしてください。",
   "Add a movie or show to this collection first.":
     "先にこのコレクションに映画かシリーズを追加してください。",
   "Could not load your friends.": "友達を読み込めませんでした。",

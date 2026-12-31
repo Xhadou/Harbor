@@ -76,7 +76,7 @@ export function cleanInline(text: string): string {
 }
 
 function looksLikeReleaseTitle(text: string): boolean {
-  return /^harbor\s+v?\d+(?:\.\d+){1,2}\b/i.test(text);
+  return /^(?:harbor|loaf)\s+v?\d+(?:\.\d+){1,2}\b/i.test(text);
 }
 
 function isPatchNotesHeading(text: string): boolean {

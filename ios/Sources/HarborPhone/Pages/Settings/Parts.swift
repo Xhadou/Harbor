@@ -44,7 +44,7 @@ struct Standing: View {
     }
 }
 
-/// A page on the web, outside Harbor.
+/// A page on the web, outside Loaf.
 struct WebRow: View {
     let title: String
     var text: String?

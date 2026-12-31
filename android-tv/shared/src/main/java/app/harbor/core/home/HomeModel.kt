@@ -178,7 +178,7 @@ class HomeModel(
     private var grown: Map<String, List<Meta>> = emptyMap()
     private val grows = HashMap<String, TitleGrid>()
 
-    /** Harbor's own rows stand on it, not the addons' alone. */
+    /** Loaf's own rows stand on it, not the addons' alone. */
     val curates: Boolean get() = inputs?.settings?.get("homeMode").string() != "classic"
     val arrangement: HomeArrangement get() = HomeArrangement.from(inputs?.home)
 

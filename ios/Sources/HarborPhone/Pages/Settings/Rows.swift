@@ -262,8 +262,8 @@ extension KeyGuide {
             trKey("Tap Submit"),
         "Hit the green Submit button at the bottom of the form.":
             trKey("Tap the green Submit button at the bottom of the form."),
-        "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own.":
-            trKey("Back on the API page, scroll to the bottom. Copy the value under API Key, paste it into Harbor and press Save."),
+        "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Loaf. Loaf saves it on its own.":
+            trKey("Back on the API page, scroll to the bottom. Copy the value under API Key, paste it into Loaf and press Save."),
     ]
 }
 

@@ -26,7 +26,7 @@ test("HarborNameSync: strict profile isolation and protection from automatic ren
     renames.push({ id, name: patch.name });
   };
 
-  // Scenario 1: User is in Nuvio mode with Profile A active (Slot 1), and Harbor cloud alias is "B"
+  // Scenario 1: User is in Nuvio mode with Profile A active (Slot 1), and Loaf cloud alias is "B"
   const nuvioProfileA = { id: "nuvio-1", name: "Profile A", isPrimary: true, kid: null };
   runApply("Profile B", nuvioProfileA, true, mockUpdate);
   assert.equal(renames.length, 0, "HarborNameSync must NEVER rename a Nuvio profile");
@@ -49,7 +49,7 @@ test("HarborNameSync: strict profile isolation and protection from automatic ren
   assert.equal(renames[0].name, "New Primary Name");
 });
 
-test("HarborNameSync save: never pushes secondary profile or Nuvio profile names to Harbor author alias", () => {
+test("HarborNameSync save: never pushes secondary profile or Nuvio profile names to Loaf author alias", () => {
   const shouldSaveToHarborAlias = (
     isNuvio: boolean,
     activeProfile: { isPrimary: boolean } | null,
@@ -61,22 +61,22 @@ test("HarborNameSync save: never pushes secondary profile or Nuvio profile names
   assert.equal(
     shouldSaveToHarborAlias(true, { isPrimary: true }),
     false,
-    "Nuvio mode must not push alias to Harbor",
+    "Nuvio mode must not push alias to Loaf",
   );
   assert.equal(
     shouldSaveToHarborAlias(true, { isPrimary: false }),
     false,
-    "Nuvio secondary must not push alias to Harbor",
+    "Nuvio secondary must not push alias to Loaf",
   );
   assert.equal(
     shouldSaveToHarborAlias(false, { isPrimary: false }),
     false,
-    "Stremio secondary must not push alias to Harbor",
+    "Stremio secondary must not push alias to Loaf",
   );
   assert.equal(
     shouldSaveToHarborAlias(false, { isPrimary: true }),
     true,
-    "Stremio primary should push alias to Harbor",
+    "Stremio primary should push alias to Loaf",
   );
 });
 
@@ -167,7 +167,7 @@ test("ProfileIdentitySync: prevents Nuvio profile names from leaking into togeth
   assert.match(
     avatarSyncFile,
     /if\s*\(!author\s*\|\|\s*isNuvio\)\s*return;/,
-    "HarborAvatarSync must never push Nuvio profile avatars to Harbor author ecosystem",
+    "HarborAvatarSync must never push Nuvio profile avatars to Loaf author ecosystem",
   );
 
   const profilesFile = fs.readFileSync(path.resolve("src/lib/profiles.tsx"), "utf8");

@@ -6,7 +6,7 @@ import { type Kind, LISTS, PAGE, type Title, listKey, rated } from "./title-shap
 import { CORS, type Env, HttpError, json } from "./util";
 
 /**
- * Harbor's own answers to what the apps used to ask Cinemeta alone, in Cinemeta's format:
+ * Loaf's own answers to what the apps used to ask Cinemeta alone, in Cinemeta's format:
  * lists made once a day (scripts/refresh-titles.mjs), search and details from TMDB, and episodes
  * from TheTVDB (title-lookups.ts). An app that gets anything but a 200 here asks Cinemeta instead,
  * so an answer that isn't whole is an error and never half a title.

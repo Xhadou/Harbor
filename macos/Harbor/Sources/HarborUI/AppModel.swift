@@ -7,7 +7,7 @@ import SwiftUI
 let log = Logger(subsystem: AppPaths.bundleId, category: "app")
 
 /// The app's state and what changes it (the TV's AppModel.kt, in the order it does things): the
-/// Harbor account and its profiles, the profile that is on, its Home, the pages laid over it, and
+/// Loaf account and its profiles, the profile that is on, its Home, the pages laid over it, and
 /// what is playing. Screens read it and call into it; nothing else talks to the account.
 @MainActor
 @Observable
@@ -38,7 +38,7 @@ public final class AppModel {
     var peerQuestion: PeerQuestion?
     /// The trailer screen, over everything.
     var trailer: TrailerRequest?
-    /// The film plays in a window of its own and Harbor is there to browse.
+    /// The film plays in a window of its own and Loaf is there to browse.
     var playingAside = false
     let sideDock = PlayerDock()
     /// The player covers the window.
@@ -236,7 +236,7 @@ public final class AppModel {
         } else {
             phase = .signIn
         }
-        if service != harborService { log.notice("using the Harbor service at \(service, privacy: .public)") }
+        if service != harborService { log.notice("using the Loaf service at \(service, privacy: .public)") }
         let reading = Task {
             await harbor.finishSignOut()
             await readVault()
@@ -277,12 +277,12 @@ public final class AppModel {
         extras.recoveryKeys.seal = await vault.recoverySeal
     }
 
-    /// The account being read because Harbor was opened; nil once that is over.
+    /// The account being read because Loaf was opened; nil once that is over.
     @ObservationIgnored private var reading: Task<Void, Never>?
     /// When that one was read, until somebody has come in on it.
     @ObservationIgnored private var openedAt = 0
 
-    /// `pullAccount` for who comes in. For the first after Harbor was opened that is being done already, or just was;
+    /// `pullAccount` for who comes in. For the first after Loaf was opened that is being done already, or just was;
     /// a change of profile always asks, since another device may have changed things.
     private func pullUnlessOpening() async {
         defer { openedAt = 0 }
@@ -499,7 +499,7 @@ public final class AppModel {
 
     public func hasPin(_ p: Profile) -> Bool { pins.has(p.syncId) }
 
-    /// A child's profile a grown-up's PIN holds, on when Harbor was quit: it is still on for whoever opens Harbor again.
+    /// A child's profile a grown-up's PIN holds, on when Loaf was quit: it is still on for whoever opens Loaf again.
     var heldChild: Profile? {
         guard active == nil, let p = WhoPrompt(store).last(profiles), hasParentPin(p) else { return nil }
         return p
@@ -871,7 +871,7 @@ public final class AppModel {
         Catalog(type: "series", id: "top", name: "Popular", genres: [], browsable: true),
     ])
 
-    /// Each addon's browsable film and show catalogues, in the addons' order; Harbor's own top lists
+    /// Each addon's browsable film and show catalogues, in the addons' order; Loaf's own top lists
     /// when none has any, so Home is never bare. `had`: rows that stand there; one that doesn't answer stays.
     /// `answered`: at least one did, where any was asked.
     private func catalogueRows(_ addons: [Addon], had: [ShelfRow] = []) async -> (rows: [ShelfRow], answered: Bool) {
@@ -1542,7 +1542,7 @@ public final class AppModel {
     // MARK: Player settings the profile synced
 
     var skipSettings: SkipSettings { SkipSettings(settings: settings) }
-    /// The language picked in Harbor's settings, kept for the next launch's first screens.
+    /// The language picked in Loaf's settings, kept for the next launch's first screens.
     func speak(_ code: String) {
         let code = Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? code)
         guard code != spoken, playback == nil else { return }

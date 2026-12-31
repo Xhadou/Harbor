@@ -30,7 +30,7 @@ extension PlayerModel {
         return true
     }
 
-    /// Stops and starts Harbor's own streaming server, and takes up the film again where that came from it.
+    /// Stops and starts Loaf's own streaming server, and takes up the film again where that came from it.
     func restartServer() {
         guard !restarting, let app else { return }
         restarting = true

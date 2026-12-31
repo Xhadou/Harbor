@@ -17,7 +17,7 @@ extension SettingsCatalog {
     static let webhooks = SettingsPage(id: "webhooks", label: trKey("Webhooks"), symbol: "bell.badge", under: .system,
                                                     about: trKey("Get alerts about new releases."), tabs: [
         SettingsTab(id: "webhooks", label: trKey("Webhooks"), sections: [
-            SettingsSection(title: trKey("Where alerts go"), subtitle: trKey("Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first."),
+            SettingsSection(title: trKey("Where alerts go"), subtitle: trKey("Connect Discord or Telegram, or turn on desktop notifications, and Loaf alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first."),
                             rows: [toggle("webhooks.desktop", trKey("Desktop notifications")), toggle("webhooks.discord", trKey("Discord webhook URL")), toggle("webhooks.telegram", "Telegram")],
                             view: .made { AnyView(AlertWaysPart(model: $0, desk: $0.extras.alerts)) }),
             SettingsSection(title: trKey("What to send"), subtitle: trKey("Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it."), rows: [
@@ -53,8 +53,8 @@ private struct AlertWaysPart: View {
     var body: some View {
         let s = desk.settings
         SettingLines {
-            SettingLine(id: "webhooks.desktop", title: tr("Desktop notifications"), desc: blocked ? tr("Notifications are blocked for Harbor. Enable them in your system settings, then turn this back on.")
-                            : desk.tested[.desktop] ?? tr("Shows alerts as system notifications while Harbor is open."), danger: blocked, press: turnDesktop) {
+            SettingLine(id: "webhooks.desktop", title: tr("Desktop notifications"), desc: blocked ? tr("Notifications are blocked for Loaf. Enable them in your system settings, then turn this back on.")
+                            : desk.tested[.desktop] ?? tr("Shows alerts as system notifications while Loaf is open."), danger: blocked, press: turnDesktop) {
                 HStack(spacing: 12) {
                     test(.desktop)
                     WhiteSwitch(on: s.desktop, flip: turnDesktop)

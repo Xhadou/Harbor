@@ -12,7 +12,7 @@ import kotlin.math.abs
 import kotlin.math.floor
 
 /**
- * The words the app shows, in the language the person picked in Harbor (not the phone's).
+ * The words the app shows, in the language the person picked in Loaf (not the phone's).
  * A port of the Mac's Words.swift: the key is the English text, `{name}` is filled in, and a table
  * may hold `key#one`, `key#few` and `key#many` beside the plain key.
  */
@@ -46,7 +46,7 @@ object Words {
         Language("vi", trKey("Vietnamese"), "Tiếng Việt"),
     )
 
-    /** `pt-BR` and `PT_br` are `pt`; anything Harbor has no words for is English. */
+    /** `pt-BR` and `PT_br` are `pt`; anything Loaf has no words for is English. */
     fun normalize(code: String?): String {
         val first = code.orEmpty().trim().lowercase().split('-', '_').firstOrNull { it.isNotEmpty() }
         return languages.firstOrNull { it.code == first }?.code ?: "en"

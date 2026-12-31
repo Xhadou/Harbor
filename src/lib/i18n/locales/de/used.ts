@@ -59,13 +59,13 @@ const used: Record<string, string> = {
     "Poster in der Nähe sanft vergrößern, während du dich durch eine Posterreihe bewegst.",
   "German Cinema": "Deutsches Kino",
   "German Films": "Deutsche Filme",
-  "Harbor Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
-    "Harbor Rank bewertet eine ganze Karriere, nicht nur einen einzelnen Erfolg. Vier Faktoren bestimmen den Rang: wie gut die Werke im Durchschnitt sind, wie viele davon breite Anerkennung fanden, welche bedeutenden Auszeichnungen sie erhielten und wie oft die Person eine tragende Hauptrolle übernahm. Jeder Bereich wird gewichtet und zur Gesamtwertung addiert, die anschließend an Umfang und Aktualität des Gesamtwerks angepasst wird. Jede Zahl, die in die Wertung einfließt, wird auf der Karte angezeigt, sodass du jederzeit nachvollziehen kannst, wie sie zustande kommt.",
-  "Harbor could not find these": "Harbor konnte diese nicht finden",
-  "Harbor loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
-    "Harbor lädt den nativen svpflow-Filter über VapourSynth und startet, falls verfügbar, SVP Manager. Starte die Wiedergabe neu, um die Änderung anzuwenden.",
-  "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
-    "Harbors eigene Menüs und Beschriftungen. Untertitelsprachen folgen später, und du kannst beides in den Einstellungen ändern.",
+  "Loaf Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
+    "Loaf Rank bewertet eine ganze Karriere, nicht nur einen einzelnen Erfolg. Vier Faktoren bestimmen den Rang: wie gut die Werke im Durchschnitt sind, wie viele davon breite Anerkennung fanden, welche bedeutenden Auszeichnungen sie erhielten und wie oft die Person eine tragende Hauptrolle übernahm. Jeder Bereich wird gewichtet und zur Gesamtwertung addiert, die anschließend an Umfang und Aktualität des Gesamtwerks angepasst wird. Jede Zahl, die in die Wertung einfließt, wird auf der Karte angezeigt, sodass du jederzeit nachvollziehen kannst, wie sie zustande kommt.",
+  "Loaf could not find these": "Loaf konnte diese nicht finden",
+  "Loaf loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
+    "Loaf lädt den nativen svpflow-Filter über VapourSynth und startet, falls verfügbar, SVP Manager. Starte die Wiedergabe neu, um die Änderung anzuwenden.",
+  "Loaf's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
+    "Loafs eigene Menüs und Beschriftungen. Untertitelsprachen folgen später, und du kannst beides in den Einstellungen ändern.",
   "Hide breakdown": "Aufschlüsselung ausblenden",
   "Hide card": "Karte ausblenden",
   "Hide until the next episode airs, or keep showing a countdown to when it drops.":
@@ -73,7 +73,7 @@ const used: Record<string, string> = {
   "High is sized to your screen and looks identical to full res on far less memory. Balanced saves the most. Maximum keeps original resolution.":
     "„Hoch“ wird an deinen Bildschirm angepasst und sieht bei deutlich geringerem Speicherbedarf genauso aus wie die volle Auflösung. „Ausgewogen“ spart am meisten. „Maximum“ behält die Originalauflösung bei.",
   "Hover a band to inspect a pillar": "Mit der Maus über ein Band fahren, um eine Säule zu prüfen",
-  "How Harbor Rank works": "So funktioniert der Harbor-Rang",
+  "How Loaf Rank works": "So funktioniert der Loaf-Rang",
   "How cards look across Home, Discover, and your library. The preview updates live.":
     "So sehen Karten auf der Startseite, unter Entdecken und in deiner Mediathek aus. Die Vorschau wird live aktualisiert.",
   "How the four pillars are weighted": "Gewichtung der vier Säulen",
@@ -85,8 +85,8 @@ const used: Record<string, string> = {
   Insert: "Einfügen",
   "Install more shaders in Settings, Shaders to switch between them here.":
     "Installiere unter Einstellungen > Shader weitere Shader, um hier zwischen ihnen zu wechseln.",
-  "Installed and detected. Harbor found the native svpflow plugins and VapourSynth script library.":
-    "Installiert und erkannt. Harbor hat die nativen svpflow-Plugins und die VapourSynth-Skriptbibliothek gefunden.",
+  "Installed and detected. Loaf found the native svpflow plugins and VapourSynth script library.":
+    "Installiert und erkannt. Loaf hat die nativen svpflow-Plugins und die VapourSynth-Skriptbibliothek gefunden.",
   "Installed packs": "Installierte Pakete",
   "Installed shaders": "Installierte Shader",
   "Italian Cinema": "Italienisches Kino",
@@ -94,8 +94,8 @@ const used: Record<string, string> = {
   "Japanese Films": "Japanische Filme",
   "Korean Films": "Koreanische Filme",
   "Last source tried": "Zuletzt ausprobierte Quelle",
-  "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
-    "Übrig gebliebene Installationsprogramme früherer Updates, zwischengespeicherte Trailer und temporäre Dateien für die Übertragung auf andere Geräte. Harbor löscht beim Start alte Dateien und behält nur das neueste Installationsprogramm.",
+  "Leftover installers from past updates, cached trailers, and casting scratch files. Loaf clears old ones on launch, keeping only the most recent installer.":
+    "Übrig gebliebene Installationsprogramme früherer Updates, zwischengespeicherte Trailer und temporäre Dateien für die Übertragung auf andere Geräte. Loaf löscht beim Start alte Dateien und behält nur das neueste Installationsprogramm.",
   "Local storage is full, these ratings live on your account only.":
     "Der lokale Speicher ist voll. Diese Bewertungen werden nur in deinem Konto gespeichert.",
   "Mark all read": "Alle als gelesen markieren",
@@ -144,13 +144,12 @@ const used: Record<string, string> = {
   "Russian Films": "Russische Filme",
   "Russian Movies": "Russische Filme",
   SCORE: "PUNKTZAHL",
-  "SVP is not supported by this Harbor package.":
-    "SVP wird von diesem Harbor-Paket nicht unterstützt.",
+  "SVP is not supported by this Loaf package.": "SVP wird von diesem Loaf-Paket nicht unterstützt.",
   Shaders: "Shader",
   "Show card": "Karte anzeigen",
   "Showing last synced ranking": "Zuletzt synchronisierte Rangliste wird angezeigt",
-  "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
-    "Melde dich zuerst bei deinem Harbor-Konto an. Importierte Bewertungen werden in deinem Profil gespeichert.",
+  "Sign in to your Loaf account first. Imported ratings are saved to your profile.":
+    "Melde dich zuerst bei deinem Loaf-Konto an. Importierte Bewertungen werden in deinem Profil gespeichert.",
   "Something went wrong reaching the ranking feed.":
     "Beim Abrufen des Ranking-Feeds ist ein Fehler aufgetreten.",
   Sort: "Sortieren",

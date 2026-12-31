@@ -53,7 +53,7 @@ import {
 /**
  * What makes a profile's page its own, for profiles that share one Stremio login: which
  * titles it put in the library, what it is part-way through, what it has watched. Stremio
- * has one library per account, so none of this can live there; it travels over the Harbor
+ * has one library per account, so none of this can live there; it travels over the Loaf
  * sign-in instead, sealed with the account's vault key, because it is a household's viewing
  * history and the sync server is not the user's.
  *

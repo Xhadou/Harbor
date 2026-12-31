@@ -1,8 +1,8 @@
 const appFill: Record<string, string> = {
   "Only turn this off if you already have a metadata addon installed, such as AIOMetadata or AIOStreams. Without one, titles and collections can open completely blank. Cinemeta can go stale and show released episodes as TBA, which is the reason to replace it.":
     "S\u00f3 desative se j\u00e1 tiver um addon de metadados instalado, como AIOMetadata ou AIOStreams. Sem um, os t\u00edtulos e cole\u00e7\u00f5es podem abrir completamente vazios. O Cinemeta pode ficar desatualizado e mostrar epis\u00f3dios j\u00e1 lan\u00e7ados como TBA, que \u00e9 a raz\u00e3o para o substituir.",
-  "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
-    "Nenhum addon de metadados detetado. O Harbor est\u00e1 a recorrer ao Cinemeta para que os t\u00edtulos continuem a carregar, mas volte a ativar isto a menos que v\u00e1 instalar um.",
+  "No metadata addon detected. Loaf is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
+    "Nenhum addon de metadados detetado. O Loaf est\u00e1 a recorrer ao Cinemeta para que os t\u00edtulos continuem a carregar, mas volte a ativar isto a menos que v\u00e1 instalar um.",
   "Checking sources and audio": "Verificando fontes e áudio",
   "Downloading speech model {pct}%": "Baixando modelo de voz {pct}%",
   "Downloading speech model": "Baixando modelo de voz",
@@ -22,20 +22,20 @@ const appFill: Record<string, string> = {
   "Timing rate": "Ritmo do tempo",
   "No timing change was needed. This subtitle already matches the audio.":
     "Não foi necessário alterar o tempo. Esta legenda já corresponde ao áudio.",
-  "Harbor couldn't analyze the audio for this source. Try again or adjust it manually.":
-    "O Harbor não conseguiu analisar o áudio desta fonte. Tente novamente ou ajuste manualmente.",
+  "Loaf couldn't analyze the audio for this source. Try again or adjust it manually.":
+    "O Loaf não conseguiu analisar o áudio desta fonte. Tente novamente ou ajuste manualmente.",
   "There isn't enough readable dialogue in this subtitle to measure its timing.":
     "Não há diálogo legível suficiente nesta legenda para medir o tempo.",
   "This subtitle appears to be for a different cut. Try another match.":
     "Esta legenda parece ser de uma versão diferente. Tente outra correspondência.",
-  "The timing checks disagreed, so Harbor left the subtitle unchanged.":
-    "As verificações de tempo discordaram, por isso o Harbor não alterou a legenda.",
+  "The timing checks disagreed, so Loaf left the subtitle unchanged.":
+    "As verificações de tempo discordaram, por isso o Loaf não alterou a legenda.",
   "The timing difference was too large to correct safely. Try another subtitle.":
     "A diferença de tempo era demasiado grande para corrigir com segurança. Tente outra legenda.",
   "There wasn't enough matching dialogue to make a safe correction.":
     "Não houve diálogo correspondente suficiente para fazer uma correção segura.",
-  "Harbor couldn't find a reliable timing correction for this subtitle.":
-    "O Harbor não encontrou uma correção de tempo fiável para esta legenda.",
+  "Loaf couldn't find a reliable timing correction for this subtitle.":
+    "O Loaf não encontrou uma correção de tempo fiável para esta legenda.",
   "Looks right": "Parece certo",
   "Still off": "Ainda fora de sincronia",
   "This subtitle looks like a different version of the video.":
@@ -107,11 +107,11 @@ const appFill: Record<string, string> = {
   "Copy magnet link": "Copiar link magnet",
   "Download this subtitle": "Baixar esta legenda",
   "Open {title}": "Abrir {title}",
-  "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.":
-    "O navio está zarpando. Obrigado por assistir com o Harbor, agora é hora de dar ouvidos aos adultos.",
-  "Use your Harbor color": "Usar sua cor do Harbor",
-  "These avatars are Harbor originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
-    "Estes avatares são originais do Harbor. Os pacotes importados ficam armazenados apenas neste dispositivo: você escolhe o que vai neles e é responsável por esse conteúdo.",
+  "The ship is sailing away. Thanks for watching with Loaf, it's time to listen to your grown-ups.":
+    "O navio está zarpando. Obrigado por assistir com o Loaf, agora é hora de dar ouvidos aos adultos.",
+  "Use your Loaf color": "Usar sua cor do Loaf",
+  "These avatars are Loaf originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
+    "Estes avatares são originais do Loaf. Os pacotes importados ficam armazenados apenas neste dispositivo: você escolhe o que vai neles e é responsável por esse conteúdo.",
   "Import images": "Importar imagens",
   "Pick one or many images. They collect in an Uploads set in your library. PNG, JPG, WebP, and GIF all work.":
     "Escolha uma ou várias imagens. Elas ficam reunidas em um conjunto Uploads na sua biblioteca. PNG, JPG, WebP e GIF funcionam.",
@@ -122,8 +122,8 @@ const appFill: Record<string, string> = {
   "Avatars display as squares, so square images fill the tile cleanly. Others are center-cropped.":
     "Os avatares aparecem como quadrados, então imagens quadradas preenchem o bloco perfeitamente. As demais são recortadas pelo centro.",
   "You own the content": "O conteúdo é seu",
-  "Nothing is uploaded and nothing ships with Harbor. Everything stays on this device and you are responsible for the images you add.":
-    "Nada é enviado e nada vem junto com o Harbor. Tudo permanece neste dispositivo e você é responsável pelas imagens que adiciona.",
+  "Nothing is uploaded and nothing ships with Loaf. Everything stays on this device and you are responsible for the images you add.":
+    "Nada é enviado e nada vem junto com o Loaf. Tudo permanece neste dispositivo e você é responsável pelas imagens que adiciona.",
   "About avatar packs": "Sobre os pacotes de avatares",
   "Bring your own avatars into the library.": "Traga seus próprios avatares para a biblioteca.",
   "Preparing your images": "Preparando suas imagens",
@@ -167,8 +167,8 @@ const appFill: Record<string, string> = {
   "Remind me about": "Lembrar-me sobre",
   Tone: "Tom",
   "Set reminder": "Definir lembrete",
-  "Harbor checks a few times a day while it's open and lets you know here.":
-    "O Harbor verifica algumas vezes ao dia enquanto está aberto e avisa você aqui.",
+  "Loaf checks a few times a day while it's open and lets you know here.":
+    "O Loaf verifica algumas vezes ao dia enquanto está aberto e avisa você aqui.",
   "Reminder on": "Lembrete ativado",
   "Remind me": "Lembrar-me",
   "Edit reminder": "Editar lembrete",
@@ -204,8 +204,8 @@ const appFill: Record<string, string> = {
   "You have reached {max} lists. Remove one to make room.":
     "Você atingiu {max} listas. Remova uma para abrir espaço.",
   "Pick a few you love": "Escolha alguns que você adora",
-  "Choose up to 5 movies or shows you already like. Harbor uses them to tune your featured picks and recommendations. Totally optional.":
-    "Escolha até 5 filmes ou séries que você já gosta. O Harbor os usa para ajustar seus destaques e recomendações. Totalmente opcional.",
+  "Choose up to 5 movies or shows you already like. Loaf uses them to tune your featured picks and recommendations. Totally optional.":
+    "Escolha até 5 filmes ou séries que você já gosta. O Loaf os usa para ajustar seus destaques e recomendações. Totalmente opcional.",
   "Remove from Home": "Remover da Tela Inicial",
   "Add to Home Screen": "Adicionar à Tela Inicial",
   "Some copies of new releases have ads spliced into the video itself. This is experimental: the community marks where those ads are so others can skip them.":
@@ -213,7 +213,7 @@ const appFill: Record<string, string> = {
   "Your report is sent for review before it ever skips anything for anyone. Nothing about the video is uploaded, just the timestamps you mark. It is off by default and you can turn it off anytime in Settings.":
     "Sua denúncia é enviada para análise antes de pular qualquer coisa para qualquer pessoa. Nada do vídeo é enviado, apenas as marcações de tempo que você indica. Vem desativado por padrão e você pode desativá-lo a qualquer momento nas Configurações.",
   "Open Voyages": "Abrir Viagens",
-  "Harbor Voyages": "Viagens Harbor",
+  "Loaf Voyages": "Viagens Loaf",
   "Set a course": "Trace uma rota",
   "A short run of films you'll actually finish. You pick every stop.":
     "Uma sequência curta de filmes que você vai realmente terminar. Você escolhe cada parada.",
@@ -335,7 +335,7 @@ const appFill: Record<string, string> = {
   "List renamed": "Lista renomeada",
   "View my profile": "Ver meu perfil",
   Reload: "Recarregar",
-  "Quit Harbor": "Sair do Harbor",
+  "Quit Loaf": "Sair do Loaf",
   View: "Exibir",
   Manga: "Mangá",
   "Set status": "Definir status",
@@ -428,8 +428,8 @@ const appFill: Record<string, string> = {
   "This server needs a username and password": "Este servidor requer um usuário e senha",
   authenticated: "autenticado",
   "Connect a Suwayomi server": "Conectar um servidor Suwayomi",
-  "Point Harbor at your self-hosted library to browse and install sources":
-    "Aponte o Harbor para sua biblioteca auto-hospedada para navegar e instalar fontes",
+  "Point Loaf at your self-hosted library to browse and install sources":
+    "Aponte o Loaf para sua biblioteca auto-hospedada para navegar e instalar fontes",
   Servers: "Servidores",
   "Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.":
     "Agrupe os filmes e séries que você ama. Prateleira para rever, escolhas de fim de semana, o que os mantiver por perto.",
@@ -454,8 +454,8 @@ const appFill: Record<string, string> = {
   '"{name}" and everything in it will be removed. This cannot be undone.':
     '"{name}" e tudo o que há nela serão removidos. Isso não pode ser desfeito.',
   "Your folders": "Suas pastas",
-  "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
-    "Pastas de onde o Harbor importou seus filmes e séries. Reescaneie para detectar novos arquivos.",
+  "Folders Loaf imported your movies and shows from. Rescan to pick up new files.":
+    "Pastas de onde o Loaf importou seus filmes e séries. Reescaneie para detectar novos arquivos.",
   "1 file": "1 arquivo",
   "{n} files": "{n} arquivos",
   "Remove folder": "Remover pasta",
@@ -473,9 +473,9 @@ const appFill: Record<string, string> = {
   "Season {n} has started": "A temporada {n} começou",
   "S{s} E{e} is out now": "T{s} E{e} já disponível",
   "{n} new episodes are out": "{n} novos episódios disponíveis",
-  "Harbor account": "Conta Harbor",
-  "Your handle across Harbor, and your verified status.":
-    "Seu nome de usuário em todo o Harbor e seu status de verificação.",
+  "Loaf account": "Conta Loaf",
+  "Your handle across Loaf, and your verified status.":
+    "Seu nome de usuário em todo o Loaf e seu status de verificação.",
   Titles: "Títulos",
   "No titles found in this collection.": "Nenhum título encontrado nesta coleção.",
   ID: "ID",
@@ -484,8 +484,8 @@ const appFill: Record<string, string> = {
   "Two columns": "Duas colunas",
   "Stremio didn't confirm the move. Your collection may be unchanged. Reload to see the current state.":
     "O Stremio não confirmou a transferência. Sua coleção pode não ter sido alterada. Recarregue para ver o estado atual.",
-  "Moved, but Harbor couldn't confirm the result. Reload to see the current state.":
-    "Transferido, mas o Harbor não conseguiu confirmar o resultado. Recarregue para ver o estado atual.",
+  "Moved, but Loaf couldn't confirm the result. Reload to see the current state.":
+    "Transferido, mas o Loaf não conseguiu confirmar o resultado. Recarregue para ver o estado atual.",
   "Everything here is already in your account.": "Tudo aqui já está na sua conta.",
   "Moved 1 addon to your Stremio account. It now syncs everywhere you sign in.":
     "1 complemento transferido para a sua conta Stremio. Agora ele sincroniza onde quer que você faça login.",
@@ -503,21 +503,21 @@ const appFill: Record<string, string> = {
     "Tudo o que você instala aqui é salvo na sua conta Stremio, para que seus complementos estejam prontos quando você abrir o Stremio no seu celular.",
   "Not now": "Agora não",
   "Browse sources": "Explorar fontes",
-  "Harbor does not host any manga or any sources. Connect a self-hosted server you run, install a source plugin from a repository you trust, or open a folder you already have.":
-    "O Harbor não hospeda mangás nem fontes. Conecte um servidor auto-hospedado que você mesmo executa, instale um plugin de fonte de um repositório em que você confia ou abra uma pasta que você já tem.",
+  "Loaf does not host any manga or any sources. Connect a self-hosted server you run, install a source plugin from a repository you trust, or open a folder you already have.":
+    "O Loaf não hospeda mangás nem fontes. Conecte um servidor auto-hospedado que você mesmo executa, instale um plugin de fonte de um repositório em que você confia ou abra uma pasta que você já tem.",
   "Set up a source": "Configurar uma fonte",
-  "Harbor does not host any manga. Add a source plugin from a repository you trust, connect your own server, or open a local folder. You can turn this off anytime in Settings.":
-    "O Harbor não hospeda mangás. Adicione um plugin de fonte de um repositório em que você confia, conecte seu próprio servidor ou abra uma pasta local. Você pode desativar isso a qualquer momento nas Configurações.",
-  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
-    "“Em cache” significa apenas que o seu complemento acha que o arquivo já está salvo no seu debrid, pronto para reproduzir na hora. Essa indicação nem sempre está certa: às vezes o arquivo ainda não está lá de fato. Quando isso acontece, a fonte não inicia ou reproduz um trecho curto e defeituoso. Não é um problema do Harbor: escolha outra fonte ou aguarde um minuto para terminar o cache e tente de novo.",
+  "Loaf does not host any manga. Add a source plugin from a repository you trust, connect your own server, or open a local folder. You can turn this off anytime in Settings.":
+    "O Loaf não hospeda mangás. Adicione um plugin de fonte de um repositório em que você confia, conecte seu próprio servidor ou abra uma pasta local. Você pode desativar isso a qualquer momento nas Configurações.",
+  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Loaf problem: pick another source, or give it a minute to finish caching and try again.":
+    "“Em cache” significa apenas que o seu complemento acha que o arquivo já está salvo no seu debrid, pronto para reproduzir na hora. Essa indicação nem sempre está certa: às vezes o arquivo ainda não está lá de fato. Quando isso acontece, a fonte não inicia ou reproduz um trecho curto e defeituoso. Não é um problema do Loaf: escolha outra fonte ou aguarde um minuto para terminar o cache e tente de novo.",
   "On your disk": "No seu disco",
   "Choose subtitles": "Escolher legendas",
   "No subtitles": "Sem legendas",
   "Couldn't load subtitles. You can start anyway and add one later in the player.":
     "Não foi possível carregar as legendas. Você pode iniciar mesmo assim e adicionar uma depois no player.",
-  "No subtitles found. Start anyway, Harbor keeps looking while you watch.":
-    "Nenhuma legenda encontrada. Inicie mesmo assim; o Harbor continua procurando enquanto você assiste.",
-  "Skip, let Harbor choose": "Pular, deixe o Harbor escolher",
+  "No subtitles found. Start anyway, Loaf keeps looking while you watch.":
+    "Nenhuma legenda encontrada. Inicie mesmo assim; o Loaf continua procurando enquanto você assiste.",
+  "Skip, let Loaf choose": "Pular, deixe o Loaf escolher",
   "Start playback": "Iniciar reprodução",
   "Best match": "Melhor correspondência",
   "Finding subtitles…": "Procurando legendas…",
@@ -542,12 +542,12 @@ const appFill: Record<string, string> = {
   "Chapter finished": "Capítulo concluído",
   "Imported {n} sources, {f} could not load":
     "{n} fontes importadas, {f} não puderam ser carregadas",
-  "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Harbor can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Harbor to it from the Servers section.":
-    "Este é um repositório Tachiyomi / Mihon. Essas são extensões Android (APK), então o Harbor não pode executá-las diretamente. Para usar essas fontes no desktop, execute um servidor Suwayomi e conecte o Harbor a ele na seção Servidores.",
-  "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Harbor to it from the Servers section.":
-    "Este é um repositório Mangayomi. A importação nativa ainda não tem suporte. Para o maior catálogo disponível hoje, execute um servidor Suwayomi e conecte o Harbor a ele na seção Servidores.",
-  "This is a Paperback (iOS) repo, which Harbor can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
-    "Este é um repositório Paperback (iOS), que o Harbor não pode usar. Para fontes de desktop, conecte um servidor Suwayomi na seção Servidores.",
+  "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Loaf can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Loaf to it from the Servers section.":
+    "Este é um repositório Tachiyomi / Mihon. Essas são extensões Android (APK), então o Loaf não pode executá-las diretamente. Para usar essas fontes no desktop, execute um servidor Suwayomi e conecte o Loaf a ele na seção Servidores.",
+  "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Loaf to it from the Servers section.":
+    "Este é um repositório Mangayomi. A importação nativa ainda não tem suporte. Para o maior catálogo disponível hoje, execute um servidor Suwayomi e conecte o Loaf a ele na seção Servidores.",
+  "This is a Paperback (iOS) repo, which Loaf can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
+    "Este é um repositório Paperback (iOS), que o Loaf não pode usar. Para fontes de desktop, conecte um servidor Suwayomi na seção Servidores.",
   "https:// API or site URL": "https:// URL da API ou do site",
   "Search {name}": "Pesquisar em {name}",
   Latest: "Mais recentes",
@@ -618,22 +618,22 @@ const appFill: Record<string, string> = {
     "Nenhuma legenda nova além das já listadas.",
   "{time} left": "faltam {time}",
   "Loading your library…": "Carregando sua biblioteca…",
-  "Keep controlling Harbor in the background": "Continuar controlando o Harbor em segundo plano",
-  "Off by default, so your controller only drives Harbor while it is the focused window. Leave it off if you play games with the same controller.":
-    "Desativado por padrão, para que o controle só comande o Harbor enquanto ele for a janela em foco. Deixe desativado se você joga com o mesmo controle.",
+  "Keep controlling Loaf in the background": "Continuar controlando o Loaf em segundo plano",
+  "Off by default, so your controller only drives Loaf while it is the focused window. Leave it off if you play games with the same controller.":
+    "Desativado por padrão, para que o controle só comande o Loaf enquanto ele for a janela em foco. Deixe desativado se você joga com o mesmo controle.",
   "Use Cinemeta for title metadata": "Usar o Cinemeta para metadados de títulos",
   "Turn this off to take Cinemeta out entirely and use only your own metadata addons, such as AIOMetadata or AIOStreams. Cinemeta can go stale and show already released episodes as TBA. Leave it on unless you have a metadata addon installed, or titles will have no details.":
     "Desative para remover o Cinemeta por completo e usar apenas seus próprios addons de metadados, como AIOMetadata ou AIOStreams. O Cinemeta pode ficar desatualizado e mostrar episódios já lançados como TBA. Deixe ativado a menos que você tenha um addon de metadados instalado, ou os títulos ficarão sem detalhes.",
-  "This one also replaces Harbor's bundled players and tools, so it installs through Harbor Shipyard. Harbor closes, the installer finishes, then Harbor reopens.":
-    "Esta atualização também substitui os reprodutores e as ferramentas que vêm com o Harbor, por isso ela é instalada pelo Harbor Shipyard. O Harbor fecha, o instalador termina e o Harbor abre novamente.",
-  "This one installs through Harbor Shipyard, but the update manifest carries no signature for it. Harbor will not run an installer it cannot verify. Download it and run it yourself.":
-    "Esta atualização é instalada pelo Harbor Shipyard, mas o manifesto de atualização não traz assinatura para ele. O Harbor não executa um instalador que não consegue verificar. Baixe o instalador e execute você mesmo.",
+  "This one also replaces Loaf's bundled players and tools, so it installs through Loaf Shipyard. Loaf closes, the installer finishes, then Loaf reopens.":
+    "Esta atualização também substitui os reprodutores e as ferramentas que vêm com o Loaf, por isso ela é instalada pelo Loaf Shipyard. O Loaf fecha, o instalador termina e o Loaf abre novamente.",
+  "This one installs through Loaf Shipyard, but the update manifest carries no signature for it. Loaf will not run an installer it cannot verify. Download it and run it yourself.":
+    "Esta atualização é instalada pelo Loaf Shipyard, mas o manifesto de atualização não traz assinatura para ele. O Loaf não executa um instalador que não consegue verificar. Baixe o instalador e execute você mesmo.",
   "Download installer": "Baixar o instalador",
   "Install and reopen": "Instalar e reabrir",
-  "Harbor is closing. Harbor Shipyard will finish and reopen it.":
-    "O Harbor está fechando. O Harbor Shipyard vai terminar e abri-lo novamente.",
-  "Harbor Shipyard did not finish updating Harbor. Nothing was changed.":
-    "O Harbor Shipyard não terminou de atualizar o Harbor. Nada foi alterado.",
+  "Loaf is closing. Loaf Shipyard will finish and reopen it.":
+    "O Loaf está fechando. O Loaf Shipyard vai terminar e abri-lo novamente.",
+  "Loaf Shipyard did not finish updating Loaf. Nothing was changed.":
+    "O Loaf Shipyard não terminou de atualizar o Loaf. Nada foi alterado.",
   Dismiss: "Dispensar",
 };
 

@@ -83,10 +83,10 @@ const sweepD: Record<string, string> = {
     "放大所有内容，让侧边栏、菜单、弹窗和每个页面都更易阅读。",
   "Make everything bigger and easier to read: sidebar, menus, popups, every page. The whole interface scales live as you drag, so you can see the change right here. Great on 4K and ultrawide monitors, or whenever the text feels small.":
     "放大所有内容以便阅读，包括侧边栏、菜单、弹窗和每个页面。拖动时整个界面会实时缩放，你可以在此直接查看变化。非常适合 4K 和超宽显示器，或文字显得较小时使用。",
-  "Make Harbor yours: swap the sidebar logo and the window/taskbar icon.":
-    "打造你的专属 Harbor：更换侧边栏徽标以及窗口/任务栏图标。",
-  "Make Harbor's interface larger.": "放大 Harbor 界面。",
-  "Make Harbor's interface smaller.": "缩小 Harbor 界面。",
+  "Make Loaf yours: swap the sidebar logo and the window/taskbar icon.":
+    "打造你的专属 Loaf：更换侧边栏徽标以及窗口/任务栏图标。",
+  "Make Loaf's interface larger.": "放大 Loaf 界面。",
+  "Make Loaf's interface smaller.": "缩小 Loaf 界面。",
   "Make it yours": "打造专属风格",
   "Make sure the Roku is powered on and on the same Wi-Fi as your computer.":
     "请确保 Roku 已开机，并与电脑连接到同一 Wi-Fi。",
@@ -96,8 +96,8 @@ const sweepD: Record<string, string> = {
   "MAL Score": "MAL 评分",
   Manage: "管理",
   "Manage addon": "管理插件",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "管理 Harbor 可读取内容的所有位置，无论是在本地磁盘还是网络上。",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "管理 Loaf 可读取内容的所有位置，无论是在本地磁盘还是网络上。",
   "Manage members and posts": "管理成员和帖子",
   "Manage recording": "管理录制",
   "Managed Plex, Emby, or Jellyfin, running in minutes with no hardware and no Docker.":
@@ -230,8 +230,8 @@ const sweepD: Record<string, string> = {
   Move: "移动",
   "Move down": "下移",
   "Move focus": "移动焦点",
-  "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
-    "拖动页面上的任意空白区域即可移动 Harbor，不限于顶部栏。保持关闭可避免页面内的点击误触移动窗口。",
+  "Move Loaf by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
+    "拖动页面上的任意空白区域即可移动 Loaf，不限于顶部栏。保持关闭可避免页面内的点击误触移动窗口。",
   "Move or hide your cards": "移动或隐藏你的卡片",
   "Move Refresh next to Back": "将“刷新”移到“返回”旁边",
   "Move to next slot": "移至下一个位置",
@@ -274,7 +274,7 @@ const sweepD: Record<string, string> = {
   Mystery: "悬疑",
   "n/a": "n/a",
   Name: "名称",
-  "name it Harbor, hit": "将其命名为 Harbor，然后点击",
+  "name it Loaf, hit": "将其命名为 Loaf，然后点击",
   "Name your look": "为外观命名",
   "Names behind the biggest productions": "热门大制作背后的制片人",
   NASCAR: "NASCAR",
@@ -364,8 +364,8 @@ const sweepD: Record<string, string> = {
     "本月没有{kind}上线。请尝试其他筛选条件。",
   "No addons installed yet": "尚未安装插件",
   "No addons match these filters right now.": "目前没有符合这些筛选条件的插件。",
-  "No affiliation, no referral links, and Harbor gets nothing from these. They are just places where money goes further than it does here.":
-    "Harbor 与这些机构没有任何关联，这里也没有推荐链接，Harbor 不会从中获得任何收益。它们只是比这里更能让善款发挥作用的地方。",
+  "No affiliation, no referral links, and Loaf gets nothing from these. They are just places where money goes further than it does here.":
+    "Loaf 与这些机构没有任何关联，这里也没有推荐链接，Loaf 不会从中获得任何收益。它们只是比这里更能让善款发挥作用的地方。",
   "No art": "无图片",
   "No backups yet. Press the button above to save your first one.":
     "尚无备份。点击上方按钮保存第一个备份。",
@@ -429,8 +429,8 @@ const sweepD: Record<string, string> = {
   'No matches for "{query}"': "没有与“{query}”匹配的结果",
   "No matches for these filters.": "没有符合这些筛选条件的结果。",
   "No matches.": "无匹配结果。",
-  "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
-    "未检测到元数据插件。Harbor 将改用 Cinemeta 作为后备，以确保影视内容仍能加载；除非你正在安装元数据插件，否则请重新开启此项。",
+  "No metadata addon detected. Loaf is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
+    "未检测到元数据插件。Loaf 将改用 Cinemeta 作为后备，以确保影视内容仍能加载；除非你正在安装元数据插件，否则请重新开启此项。",
   "No more films to add. Start with what you picked.": "没有更多电影可添加了。就从已选电影开始吧。",
   "No more found for this category.": "此类别没有更多结果。",
   "No movies here.": "这里没有电影。",
@@ -439,7 +439,7 @@ const sweepD: Record<string, string> = {
   "No notes were published for this build.": "此版本未发布更新说明。",
   "No one found by that name.": "未找到使用该姓名的用户。",
   "No one recognized on screen right now.": "当前画面中未识别到任何人。",
-  "No other Harbor answered": "未收到其他 Harbor 的响应",
+  "No other Loaf answered": "未收到其他 Loaf 的响应",
   "No peers found": "未找到对等节点",
   "No people found": "未找到人物",
   "No people match these filters": "没有符合这些筛选条件的影人",
@@ -472,8 +472,8 @@ const sweepD: Record<string, string> = {
   "No streaming sources yet": "暂无视频流来源",
   "No streams match": "没有匹配的流媒体",
   "No subtitles": "无字幕",
-  "No subtitles found. Start anyway, Harbor keeps looking while you watch.":
-    "未找到字幕。仍可开始播放，Harbor 会在你观看时继续查找。",
+  "No subtitles found. Start anyway, Loaf keeps looking while you watch.":
+    "未找到字幕。仍可开始播放，Loaf 会在你观看时继续查找。",
   "No such captain": "查无此船长",
   "no tab locks": "没有锁定的标签页",
   "No tabs selected": "未选择标签页",
@@ -499,8 +499,8 @@ const sweepD: Record<string, string> = {
   Nominations: "提名",
   Nominee: "获提名者",
   None: "无",
-  "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
-    "你的插件均未返回 {season} 的可下载整季包。Harbor 仍可逐集获取，或者你可以刷新来源。",
+  "None of your addons returned a downloadable package for {season}. Loaf can still fetch the episodes one at a time, or you can refresh the sources.":
+    "你的插件均未返回 {season} 的可下载整季包。Loaf 仍可逐集获取，或者你可以刷新来源。",
   "None yet": "暂无",
   Nord: "Nord",
   Normal: "正常",
@@ -548,8 +548,8 @@ const sweepD: Record<string, string> = {
   "Nothing in progress yet. Press Play on something.": "暂无正在观看的内容。请播放任意内容。",
   "Nothing in this filter. Choose All to see everything that answered.":
     "此筛选条件下无内容。选择“全部”可查看所有已返回的内容。",
-  "Nothing is uploaded and nothing ships with Harbor. Everything stays on this device and you are responsible for the images you add.":
-    "不会上传任何内容，Harbor 也不附带任何内容。所有内容都保留在此设备上，你需要为添加的图片负责。",
+  "Nothing is uploaded and nothing ships with Loaf. Everything stays on this device and you are responsible for the images you add.":
+    "不会上传任何内容，Loaf 也不附带任何内容。所有内容都保留在此设备上，你需要为添加的图片负责。",
   "Nothing left in today's picks": "今日推荐已全部看完",
   "Nothing left to confirm while P2P is disabled.": "P2P 已禁用，无需再确认任何内容。",
   "Nothing matched. Try the franchise's first film name.":
@@ -564,11 +564,11 @@ const sweepD: Record<string, string> = {
   "Nothing watched yet.": "尚无观看记录。",
   "Nothing watched yet. Press play on something.": "还没有观看记录。播放任意内容即可。",
   "Nothing yet": "暂无内容",
-  "Nothing you have already set is lost. Harbor picks this back up where you left it.":
-    "您已完成的设置不会丢失。Harbor 会从上次中断处继续。",
+  "Nothing you have already set is lost. Loaf picks this back up where you left it.":
+    "您已完成的设置不会丢失。Loaf 会从上次中断处继续。",
   Notifications: "通知",
   Now: "现在",
-  "Now on Harbor": "Harbor 热播中",
+  "Now on Loaf": "Loaf 热播中",
   "Now playing": "正在播放",
   "Now Playing": "正在播放",
   "Now playing touchpad. Swipe to move focus on the display, tap to select.":
@@ -621,8 +621,8 @@ const sweepD: Record<string, string> = {
   "On the card": "在卡片上",
   "on the left, then": "左侧的选项，然后",
   "On the poster": "海报上",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
-    "网页版 Harbor 只能访问允许浏览器访问的插件（Torrentio、TorBox、Cinemeta）。尚未发行的条目通常还没有可用来源。",
+  "On the web, Loaf can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
+    "网页版 Loaf 只能访问允许浏览器访问的插件（Torrentio、TorBox、Cinemeta）。尚未发行的条目通常还没有可用来源。",
   "On this computer": "在此计算机上",
   "On this device": "在此设备上",
   "On this device only": "仅限此设备",
@@ -673,9 +673,9 @@ const sweepD: Record<string, string> = {
   "Open Discord's webhook help": "打开 Discord Webhook 帮助",
   "Open folder": "打开文件夹",
   "Open full details": "打开完整详情",
-  "Open Harbor on desktop to link Discord.": "请在桌面设备上打开 Harbor 以关联 Discord。",
-  "Open Harbor on desktop to verify ownership in your browser.":
-    "请在桌面端打开 Harbor，并在浏览器中验证所有权。",
+  "Open Loaf on desktop to link Discord.": "请在桌面设备上打开 Loaf 以关联 Discord。",
+  "Open Loaf on desktop to verify ownership in your browser.":
+    "请在桌面端打开 Loaf，并在浏览器中验证所有权。",
   "Open here": "在此打开",
   "Open in {provider}": "在 {provider} 中打开",
   "Open in browser": "在浏览器中打开",
@@ -715,8 +715,8 @@ const sweepD: Record<string, string> = {
     "正在浏览器中打开 stremio-addons.net，以便登录并评分",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple accounts.":
     "在浏览器中打开 Stremio。支持使用电子邮件、Facebook 和 Apple 账户登录。",
-  "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
-    "将在浏览器中打开 Stremio。支持使用电子邮箱、Facebook 和 Apple 登录。Harbor 绝不会看到你的密码。",
+  "Opens Stremio in your browser. Works with email, Facebook, and Apple. Loaf never sees your password.":
+    "将在浏览器中打开 Stremio。支持使用电子邮箱、Facebook 和 Apple 登录。Loaf 绝不会看到你的密码。",
   "Opens the free signup page": "打开免费注册页面",
   OpenSubtitles: "OpenSubtitles",
   optional: "可选",
@@ -771,8 +771,8 @@ const sweepD: Record<string, string> = {
   packs: "个图包",
   Packs: "包",
   "Packs & import": "包与导入",
-  "Packs stay hosted by their maker. Harbor keeps the link, not the artwork.":
-    "包仍由制作者托管。Harbor 只保留链接，不保存图稿。",
+  "Packs stay hosted by their maker. Loaf keeps the link, not the artwork.":
+    "包仍由制作者托管。Loaf 只保留链接，不保存图稿。",
   Page: "页面",
   "Page {page}": "第 {page} 页",
   "Page background": "页面背景",
@@ -781,9 +781,9 @@ const sweepD: Record<string, string> = {
   "Paid. Bakes scores into the poster image itself.": "付费。将评分直接嵌入海报图片。",
   "Painted Skies": "彩绘天际",
   Pair: "配对",
-  "Pair once from here and this Harbor will take commands.":
-    "在此配对一次，此 Harbor 即可接收控制指令。",
-  "Pair with this Harbor": "与此 Harbor 配对",
+  "Pair once from here and this Loaf will take commands.":
+    "在此配对一次，此 Loaf 即可接收控制指令。",
+  "Pair with this Loaf": "与此 Loaf 配对",
   Paired: "已配对",
   "Paired with {name}": "已与 {name} 配对",
   Palette: "调色板",
@@ -806,7 +806,7 @@ const sweepD: Record<string, string> = {
   "Past Midnight": "午夜过后",
   Paste: "粘贴",
   "Paste a direct image link.": "粘贴图片直链。",
-  "Paste it into Harbor.": "将其粘贴到 Harbor 中。",
+  "Paste it into Loaf.": "将其粘贴到 Loaf 中。",
   "Paste JSON": "粘贴 JSON",
   "Paste the code or page URL": "粘贴代码或页面 URL",
   "Paste the address or token from AniList": "粘贴来自 AniList 的地址或令牌",
@@ -864,8 +864,8 @@ const sweepD: Record<string, string> = {
     "选择要显示的卡片。每张卡片都会预览实际效果。",
   "Pick up an episode": "接着看一集",
   "Pick up exactly where you left off.": "从上次停止的位置继续。",
-  "Pick up to five. It shapes what Harbor surfaces first.":
-    "最多选择五项。这会影响 Harbor 优先呈现的内容。",
+  "Pick up to five. It shapes what Loaf surfaces first.":
+    "最多选择五项。这会影响 Loaf 优先呈现的内容。",
   "Pick up where you left off": "从上次停下的位置继续",
   "Pick what you actually use": "选择你实际使用的服务",
   "Pick your source": "选择来源",
@@ -944,10 +944,10 @@ const sweepD: Record<string, string> = {
     "PNG、JPEG、WebP 或 SVG（过大时自动缩小）。支持实时播放最大 2 MB 的动态 GIF。",
   "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to 6 files, 100 MB each.":
     "PNG、JPG、WebP、GIF、MP4、WebM、MOV。最多 6 个文件，每个不超过 100 MB。",
-  "PNG, WEBP, SVG or GIF. Harbor shrinks it to 128px so it stays small on disk.":
-    "PNG、WEBP、SVG 或 GIF。Harbor 会将其缩小到 128px，以减少磁盘占用。",
-  "Point Harbor at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
-    "为 Harbor 指定一个文件夹。我们会扫描其中的电影和剧集，从文件名解析片名，并通过 TMDB 补充信息，让它们的显示效果与这里的其他内容一致。我们只会记住文件夹路径，不会复制或移动任何内容。",
+  "PNG, WEBP, SVG or GIF. Loaf shrinks it to 128px so it stays small on disk.":
+    "PNG、WEBP、SVG 或 GIF。Loaf 会将其缩小到 128px，以减少磁盘占用。",
+  "Point Loaf at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
+    "为 Loaf 指定一个文件夹。我们会扫描其中的电影和剧集，从文件名解析片名，并通过 TMDB 补充信息，让它们的显示效果与这里的其他内容一致。我们只会记住文件夹路径，不会复制或移动任何内容。",
   Pointer: "指针",
   "Points Conceded Off Turnovers": "失误后失分",
   "Points in Paint": "内线得分",

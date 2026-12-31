@@ -44,7 +44,7 @@ open class AppFilmHost(protected val model: AppModel, private val way: Way? = nu
     override val onMobile: Boolean get() = usage?.onMobile == true
     override val asksOnMobile: Boolean get() = usage?.asks == true
 
-    /** As the profile has it, else as every Harbor app begins. */
+    /** As the profile has it, else as every Loaf app begins. */
     private fun told(k: String) = model.setting(k) ?: model.phoneSettings.raw(k)
     private fun number(k: String) = (model.setting(k) as? JsonPrimitive)?.doubleOrNull
     private fun numbers(k: String) = (model.setting(k) as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }

@@ -101,7 +101,7 @@ private val CINEMETA_GENRES = mapOf(
     "series" to listOf("Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Mystery", "Romance", "Sci-Fi", "Sport", "Thriller", "War", "Western", "Reality-TV", "Talk-Show", "Game-Show"),
 )
 
-/** At which of Home's looks (MainActivity) the library is asked after, and at which the Harbor account is. */
+/** At which of Home's looks (MainActivity) the library is asked after, and at which the Loaf account is. */
 private const val LIBRARY_LOOKS = 3
 private const val ACCOUNT_LOOKS = 9
 
@@ -115,7 +115,7 @@ private const val KITSU_WAIT_MS = 6_000L
 private const val PAGES_WAIT_MS = 3_000L
 
 /** What a phone sent can't sign this TV in: a part is missing, or it is of a kind this version doesn't know. */
-private const val UNUSABLE = "Harbor couldn't use what your phone sent. Scan the new code to try again."
+private const val UNUSABLE = "Loaf couldn't use what your phone sent. Scan the new code to try again."
 
 /** Sources the player tries by itself after the first fails, before it gives up. */
 private const val MAX_FALLBACKS = 3
@@ -132,7 +132,7 @@ private const val LIST_REST_MS = 250L
 /** First try at once, then after 5 s, 20 s and a minute: long enough to ride out a slow spell. */
 private val SAVE_RETRY_WAITS_MS = longArrayOf(0, 5_000, 20_000, 60_000)
 
-/** A failure the same request may get past later (no connection, a busy server); Harbor refusing for good (too large, bad request) would only fail again. */
+/** A failure the same request may get past later (no connection, a busy server); Loaf refusing for good (too large, bad request) would only fail again. */
 internal fun Throwable.mayPassLater(): Boolean = (this as? HarborException)?.retryable ?: true
 
 /**
@@ -171,7 +171,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private val owner = DeviceOwner(prefs).also { it.settle(harbor.accountId.takeIf { _ -> harbor.signedIn }) }
     /** The Stremio login typed on this TV and not sealed with a profile. */
     private var authKey: String? = prefs.getString(DeviceOwner.STREMIO, null)
-    /** Harbor ended this TV's session: the sign-in page comes up, once a player that is on has closed. */
+    /** Loaf ended this TV's session: the sign-in page comes up, once a player that is on has closed. */
     var harborEnded by mutableStateOf(harbor.ended)
         private set
     init { harbor.onEndedChange = { e -> viewModelScope.launch { harborEnded = e } } }
@@ -195,7 +195,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     var vaultStatus by mutableStateOf(vault.status())
     /** The Stremio login Home uses: the profile's own from the vault, else the one typed on this TV. */
     private var activeKey by mutableStateOf(authKey)
-    /** Whether the active profile has a Stremio login; without one Harbor keeps its watchlist, addons and places. */
+    /** Whether the active profile has a Stremio login; without one Loaf keeps its watchlist, addons and places. */
     val hasStremio: Boolean get() = activeKey != null
     /** True when that login came from the vault, so this TV has nothing of its own to sign out of. */
     var vaultLogin by mutableStateOf(false)
@@ -206,7 +206,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private val privateWatching: Boolean
         get() = active?.let { activeKey == null || watchesApart(it, profiles, settingsOf(it.syncId)) } == true
 
-    // Who's watching comes first on every launch; without a Harbor account there is only its sign-in.
+    // Who's watching comes first on every launch; without a Loaf account there is only its sign-in.
     val stack = mutableStateListOf<Screen>(if (harbor.signedIn && !harbor.ended) Screen.Who else Screen.HarborLogin)
     val screen: Screen get() = stack.last()
 
@@ -592,7 +592,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private fun libraryOwner(): String = "${active?.syncId}|$activeKey"
 
     /**
-     * Reads the profile's library: Stremio's, or without a login the one Harbor keeps. One that
+     * Reads the profile's library: Stremio's, or without a login the one Loaf keeps. One that
      * can't be read stays as it was, and so does one changed here meanwhile, which is newer than
      * the answer. False when it couldn't be read.
      */
@@ -640,7 +640,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     // Addons & sources, from Settings.
 
-    /** Where the active profile's addons are: its Stremio account, or its Harbor account without one. */
+    /** Where the active profile's addons are: its Stremio account, or its Loaf account without one. */
     private fun addonShelf(): AddonShelf? =
         activeKey?.let { StremioShelf(it) } ?: active?.let { HarborShelf(vault, sourceOf(it)) }
 
@@ -797,7 +797,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         )
     }
 
-    /** Profiles, what other profiles may do, and a Harbor account made here (SettingsAccount.kt). */
+    /** Profiles, what other profiles may do, and a Loaf account made here (SettingsAccount.kt). */
     val accountEdits = AccountEdits(this, prefs)
 
     fun signInHarbor(username: String, password: String, answer: (GateAnswer) -> Unit = {}) {
@@ -812,7 +812,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /**
      * What a phone sent for a [SetupAsk]: a session it had made for this TV, with the vault key where it
-     * has it, or the username and password typed on Harbor's page, which count as typed here.
+     * has it, or the username and password typed on Loaf's page, which count as typed here.
      */
     fun setUpFromPhone(answer: Map<String, String>) {
         if (busy) return
@@ -844,7 +844,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                 pullAccount()
             }
                 .onSuccess { stack.clear(); stack.add(Screen.Who) }
-                .onFailure { error = it.message ?: "Could not sign in to Harbor" }
+                .onFailure { error = it.message ?: "Could not sign in to Loaf" }
                 .let { answered ->
                     busy = false
                     val e = answered.exceptionOrNull()
@@ -907,7 +907,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     /**
-     * Out of Harbor, to its sign-in page. What this TV keeps for the account is hidden until the same
+     * Out of Loaf, to its sign-in page. What this TV keeps for the account is hidden until the same
      * one signs in again; with `erase`, the account is gone and so is that.
      */
     fun signOutHarbor(announce: Boolean = true, erase: Boolean = false) {
@@ -979,7 +979,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun removePin(p: TvProfile) = push(Screen.Pin(p, PinAsk.Own { pins.clear(p.syncId); sendPins() }))
 
     /**
-     * Takes the PIN `s` asks for off, on every device, for whoever knows the Harbor password.
+     * Takes the PIN `s` asks for off, on every device, for whoever knows the Loaf password.
      * Null once it is off, otherwise why it isn't.
      */
     suspend fun forgetPin(s: Screen.Pin, password: String): String? {
@@ -1069,7 +1069,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val own = vault.stremioKey(sourceOf(p))
         activeKey = own ?: authKey
         vaultLogin = own != null
-        // A Stremio login made on this TV before its Harbor account: the primary's login takes
+        // A Stremio login made on this TV before its Loaf account: the primary's login takes
         // it, sealed, as signIn seals one made after, so the profile's other devices get it too.
         if (own == null && authKey != null && harbor.signedIn && sourceOf(p) == primaryLogin && vault.status() == VaultStatus.Ready) adoptTvLogin(p)
         continueWatching = emptyList()
@@ -1279,8 +1279,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                 .onSuccess { login ->
                     val p = active
                     val forOwn = ownLoginFor?.takeIf { p?.syncId == it }
-                    // A Harbor profile's sign-in is the profile's: sealed into its vault, where
-                    // its Mac finds it too. The TV's own key is for a TV without Harbor.
+                    // A Loaf profile's sign-in is the profile's: sealed into its vault, where
+                    // its Mac finds it too. The TV's own key is for a TV without Loaf.
                     val into = forOwn ?: p?.let(::sourceOf)
                     val sealed = into != null && harbor.signedIn && login.user != null &&
                         runCatching { vault.writeStremio(into, login.authKey, login.user) }.getOrDefault(false)
@@ -1312,7 +1312,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         }
     }
 
-    /** Out of the Stremio login made on this device; the profile goes on with what Harbor keeps for it. */
+    /** Out of the Stremio login made on this device; the profile goes on with what Loaf keeps for it. */
     fun signOut() {
         authKey = null
         activeKey = null
@@ -1381,7 +1381,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** The page that allows installs was opened, or this TV has none: from then on the update goes ahead. */
     private var installAsked = false
 
-    /** Back in Harbor. From that page, the update carries on if it was allowed there. */
+    /** Back in Loaf. From that page, the update carries on if it was allowed there. */
     fun backFromInstallPage() {
         if (updateStatus !is UpdateStatus.NeedsPermission) return
         if (Updates.canInstall(getApplication())) startUpdate()
@@ -1462,7 +1462,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /**
      * Every half minute while the app is in front (MainActivity): with a page of the sidebar on
      * screen, what another device changed since is shown, as on the Mac. The library is asked after
-     * every third time and the Harbor account every ninth; nothing is drawn when neither changed.
+     * every third time and the Loaf account every ninth; nothing is drawn when neither changed.
      */
     fun lookAgain() {
         if (screen != Screen.Home || introShowing || menu != null || looking?.isActive == true || homeLoading?.isActive == true) return
@@ -1935,7 +1935,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /**
      * "primary", "other" (another profile's that isn't the primary's, [stremioHolder]) or "own":
      * whose Stremio login the active profile uses, when it may choose (a profile other than the
-     * primary, not a kid, on a Harbor account). Null otherwise, and for the profile holding the
+     * primary, not a kid, on a Loaf account). Null otherwise, and for the profile holding the
      * login the primary uses.
      */
     fun stremioSource(): String? {
@@ -1966,7 +1966,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         when (vault.status()) {
             VaultStatus.Ready -> { error = null; ownLoginFor = p.syncId; push(Screen.Login) }
             VaultStatus.Locked -> push(Screen.Unlock)
-            else -> shareNote = "Turn on sync in Harbor on your Mac first"
+            else -> shareNote = "Turn on sync in Loaf on your Mac first"
         }
     }
 
@@ -2011,9 +2011,9 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private val carrying = kotlinx.coroutines.sync.Mutex()
 
     /**
-     * What Harbor kept while the active login's profiles had no Stremio account goes into it: the
+     * What Loaf kept while the active login's profiles had no Stremio account goes into it: the
      * watchlists, and the addons after its own. Nothing there is overwritten, and only what is
-     * there afterwards leaves Harbor's lists, so a lost connection is made up for the next time.
+     * there afterwards leaves Loaf's lists, so a lost connection is made up for the next time.
      */
     private suspend fun carryIntoStremio(key: String) = carrying.withLock {
         val holder = active?.let(::sourceOf) ?: return@withLock
@@ -2476,7 +2476,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /**
      * The profile's synced settings; the primary's for a profile that has none synced, and the
      * Mac's defaults where neither has any, with this TV's language where the Mac would have its
-     * own. Without a Harbor account, the ones kept on this TV.
+     * own. Without a Loaf account, the ones kept on this TV.
      */
     private fun macSettings(): kotlinx.serialization.json.JsonObject? {
         val p = active ?: profiles.firstOrNull { it.isPrimary } ?: return profileSettings.read(DEVICE_PROFILE)
@@ -3499,7 +3499,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private fun trackerPlace(type: String, known: List<String>): LibItem? =
         findItem(continueWatching.filter { it.from != null && !it.upNext && it.airs == null }, type, known)
 
-    /** Where this profile left a title here or on another Harbor. A tracker knows only a share, of a length that is guessed. */
+    /** Where this profile left a title here or on another Loaf. A tracker knows only a share, of a length that is guessed. */
     private fun ownPlace(type: String, known: List<String>): LibItem? {
         val apart = privateWatching
         (if (apart) null else findItem(libraryNow(), type, known))?.let { return it }
@@ -3557,7 +3557,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     private fun shelfFor(p: TvProfile?): Shelf? {
         p ?: return null
-        // Without a Stremio login everything is the profile's own, kept by Harbor.
+        // Without a Stremio login everything is the profile's own, kept by Loaf.
         if (activeKey == null) return Shelf({ true }, true)
         val source = sourceOf(p)
         val sharers = profiles.filter { it.syncId != p.syncId && sourceOf(it) == source }

@@ -56,7 +56,7 @@ const catalog10: Record<string, string> = {
   blocked: "bloccato",
   "bot token": "token del bot",
   "box above.": "riquadro qui sopra.",
-  "by Harbor contributors": "dei collaboratori di Harbor",
+  "by Loaf contributors": "dei collaboratori di Loaf",
   "by {name}": "di {name}",
   categories: "categorie",
   category: "categoria",
@@ -98,8 +98,8 @@ const catalog10: Record<string, string> = {
   downloads: "download",
   "e.g. 1.35": "ad es. 1.35",
   "e.g. 20": "ad es. 20",
-  "eBook extensions use Harbor’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
-    "Le estensioni eBook usano il worker isolato di Harbor, il bridge HTTP e il parser HTML, la stessa sandbox usata dalle estensioni Manga. Aggiungi solo repository attendibili.",
+  "eBook extensions use Loaf’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
+    "Le estensioni eBook usano il worker isolato di Loaf, il bridge HTTP e il parser HTML, la stessa sandbox usata dalle estensioni Manga. Aggiungi solo repository attendibili.",
   edited: "modificato",
   end: "fine",
   episodes: "episodi",
@@ -116,8 +116,7 @@ const catalog10: Record<string, string> = {
     "per limiti di richieste più elevati; lascia vuoto per il livello anonimo gratuito.",
   "for {count} more episodes": "per altri {count} episodi",
   "found by": "trovato da",
-  "from the Harbor repo into a new directory as":
-    "dal repository Harbor in una nuova directory come",
+  "from the Loaf repo into a new directory as": "dal repository Loaf in una nuova directory come",
   "from {source}": "da {source}",
   "grid view": "vista a griglia",
   "hdr-toys tone-mapping": "mappatura tonale hdr-toys",
@@ -136,14 +135,14 @@ const catalog10: Record<string, string> = {
     "se la pagina della serie mostra solo gli ultimi capitoli e l'elenco completo si trova a un altro URL, questo sostituisce l'URL della serie con quello dell'elenco completo.",
   "igv (gist)": "igv (gist)",
   "in 24h": "tra 24 h",
-  "in Harbor settings.": "nelle Impostazioni di Harbor.",
+  "in Loaf settings.": "nelle Impostazioni di Loaf.",
   "in {d} days": "tra {d} giorni",
   "in {n}wks": "tra {n} sett.",
   "in {time}": "tra {time}",
   into: "in",
   "is a page number. Add": "è un numero di pagina. Aggiungi",
-  "is how many items to skip, starting at 0. Harbor auto-detects the site's page size and walks it for you, so you never set a page size. Use this when the URL counts items.":
-    "indica quanti elementi saltare, a partire da 0. Harbor rileva automaticamente la dimensione delle pagine del sito e le scorre per te, quindi non devi mai impostare una dimensione di pagina. Usalo quando l'URL conta gli elementi.",
+  "is how many items to skip, starting at 0. Loaf auto-detects the site's page size and walks it for you, so you never set a page size. Use this when the URL counts items.":
+    "indica quanti elementi saltare, a partire da 0. Loaf rileva automaticamente la dimensione delle pagine del sito e le scorre per te, quindi non devi mai impostare una dimensione di pagina. Usalo quando l'URL conta gli elementi.",
   "is now using your new configuration.": "ora usa la nuova configurazione.",
   "is ready. Open Discover or hit Play on a title to use it.":
     "è pronto. Apri Scopri o premi Riproduci su un titolo per usarlo.",
@@ -160,8 +159,8 @@ const catalog10: Record<string, string> = {
   "lead roles": "ruoli da protagonista",
   left: "rimasto",
   "letterboxd.com/username/list/slug": "letterboxd.com/username/list/slug",
-  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Harbor.":
-    "libmpv non è stato caricato, quindi la riproduzione passa a HTML5 e formati come MKV potrebbero non essere riprodotti. Su Linux, installa il pacchetto libmpv della tua distribuzione, quindi riavvia Harbor.",
+  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Loaf.":
+    "libmpv non è stato caricato, quindi la riproduzione passa a HTML5 e formati come MKV potrebbero non essere riprodotti. Su Linux, installa il pacchetto libmpv della tua distribuzione, quindi riavvia Loaf.",
   like: "Mi piace",
   "limit reached": "limite raggiunto",
   lineups: "programmazioni",
@@ -178,13 +177,13 @@ const catalog10: Record<string, string> = {
   "more events": "altri eventi",
   movies: "film",
   mpv: "mpv",
-  "mpv is required for recording. Install mpv and restart Harbor.":
-    "mpv è necessario per registrare. Installa mpv e riavvia Harbor.",
+  "mpv is required for recording. Install mpv and restart Loaf.":
+    "mpv è necessario per registrare. Installa mpv e riavvia Loaf.",
   "mpv on the desktop app, HTML5 in the browser. The right engine without thinking about it.":
     "mpv nell'app desktop, HTML5 nel browser. Il motore giusto, senza doverci pensare.",
   "mpv.conf": "mpv.conf",
   "n/a": "n/d",
-  "name it Harbor, hit": "chiamalo Harbor, premi",
+  "name it Loaf, hit": "chiamalo Loaf, premi",
   "natural-harmonia-gropius/hdr-toys": "natural-harmonia-gropius/hdr-toys",
   "nav.addons": "Add-on",
   "nav.anime": "Anime",
@@ -241,9 +240,9 @@ const catalog10: Record<string, string> = {
   "profile.primary": "Principale",
   "profile.signOut": "Esci da Stremio",
   "profile.signedIn": "Accesso a Stremio effettuato",
-  "Signed in to Harbor": "Accesso a Harbor effettuato",
-  "Signed out of Harbor": "Disconnesso da Harbor",
-  "Sign out of Harbor": "Esci da Harbor",
+  "Signed in to Loaf": "Accesso a Loaf effettuato",
+  "Signed out of Loaf": "Disconnesso da Loaf",
+  "Sign out of Loaf": "Esci da Loaf",
   "profile.switch": "Cambia profilo",
   "profile.whoWatching": "Chi sta guardando?",
   rated: "valutato",
@@ -284,8 +283,8 @@ const catalog10: Record<string, string> = {
   stars: "stelle",
   stats: "statistiche",
   "stremio:// link": "link stremio://",
-  "stremio:// links now open in the Stremio app. Harbor will only install when you trigger it from inside Harbor.":
-    "Ora i link stremio:// si aprono nell'app Stremio. Harbor eseguirà l'installazione solo quando la avvii dall'interno di Harbor.",
+  "stremio:// links now open in the Stremio app. Loaf will only install when you trigger it from inside Loaf.":
+    "Ora i link stremio:// si aprono nell'app Stremio. Loaf eseguirà l'installazione solo quando la avvii dall'interno di Loaf.",
   "stremio://… or https://…/manifest.json": "stremio://… o https://…/manifest.json",
   "subdomain acts as the access token. There is no login.":
     "il sottodominio funge da token di accesso. Non è necessario accedere.",
@@ -326,14 +325,14 @@ const catalog10: Record<string, string> = {
   "update.errorServer": "Impossibile raggiungere il server degli aggiornamenti",
   "update.failed": "Aggiornamento non riuscito",
   "update.fetching": "Ricerca della versione più recente",
-  "update.harborVersion": "Harbor {version}",
+  "update.harborVersion": "Loaf {version}",
   "update.installRestart": "Installa e riavvia",
   "update.installing": "Installazione dell'aggiornamento",
-  "update.keepUsing": "Continua a usare Harbor durante il download",
+  "update.keepUsing": "Continua a usare Loaf durante il download",
   "update.later": "Più tardi",
   "update.of": "{downloaded} di {total}",
   "update.ready": "Aggiornamento pronto per l'installazione",
-  "update.restartAuto": "Harbor si riavvierà automaticamente.",
+  "update.restartAuto": "Loaf si riavvierà automaticamente.",
   "v3 API key": "chiave API v3",
   via: "tramite",
   visible: "visibile",
@@ -343,9 +342,9 @@ const catalog10: Record<string, string> = {
   "welcome.dismiss": "Inizia",
   "welcome.subtitle":
     "Ora l’interfaccia è in italiano. Puoi cambiare lingua in qualsiasi momento dalle Impostazioni.",
-  "welcome.title": "Benvenuto in Harbor",
-  "will be removed from Harbor. Anything you've set to use it will fall back to Inter.":
-    "verrà rimosso da Harbor. Tutto ciò che hai configurato per usarlo passerà a Inter.",
+  "welcome.title": "Benvenuto in Loaf",
+  "will be removed from Loaf. Anything you've set to use it will fall back to Inter.":
+    "verrà rimosso da Loaf. Tutto ciò che hai configurato per usarlo passerà a Inter.",
   "with a WebSocket upgrade: opens a Watch Together room. State is held in a Durable Object, no persistence beyond the active session.":
     "con un upgrade WebSocket: apre una stanza Guarda insieme. Lo stato viene mantenuto in un Durable Object e non persiste oltre la sessione attiva.",
   you: "tu",
@@ -399,8 +398,8 @@ const catalog10: Record<string, string> = {
   "{count} picks ready": "{count} scelte pronte",
   "{count} seasons": "{count} stagioni",
   "{count} selected": "{count} selezionati",
-  "{count} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "{count} richieste ai tracker bloccate in questa sessione. Harbor non invia alcun dato di telemetria.",
+  "{count} tracker request blocked this session. Loaf itself sends zero telemetry.":
+    "{count} richieste ai tracker bloccate in questa sessione. Loaf non invia alcun dato di telemetria.",
   "{count}d ago": "{count}g fa",
   "{count}h ago": "{count}h fa",
   "{count}h left": "{count}h rimanenti",
@@ -410,8 +409,8 @@ const catalog10: Record<string, string> = {
   "{count}s left": "{count}s rimanenti",
   "{count}w ago": "{count} sett. fa",
   "{count}y ago": "{count} anni fa",
-  "{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "{deviceLabel} non riesce a decodificare nativamente questo stream ({reasons}). Harbor usa ffmpeg per convertirlo in un formato compatibile con la tua TV.",
+  "{deviceLabel} can't decode this stream natively ({reasons}). Loaf uses ffmpeg to convert it into a format your TV understands.":
+    "{deviceLabel} non riesce a decodificare nativamente questo stream ({reasons}). Loaf usa ffmpeg per convertirlo in un formato compatibile con la tua TV.",
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
     "{deviceLabel} non riesce a riprodurre questo stream ({reasons}) e nessuna delle {count} alternative disponibili è compatibile con il dispositivo.",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
@@ -460,7 +459,7 @@ const catalog10: Record<string, string> = {
   "{n} / {max}": "{n} / {max}",
   "{n} / {max} titles": "{n} / {max} titoli",
   "{n} GB": "{n} GB",
-  "{n} Harbor icons": "{n} icone Harbor",
+  "{n} Loaf icons": "{n} icone Loaf",
   "{n} LIVE": "{n} IN DIRETTA",
   "{n} active": "{n} attivi",
   "{n} addon": "{n} Add-on",
@@ -584,7 +583,7 @@ const catalog10: Record<string, string> = {
   "{n} options": "{n} opzioni",
   "{n} options#few": "{n} opzioni",
   "{n} options#one": "{n} opzione",
-  "{n} other Harbors": "{n} altri Harbor",
+  "{n} other Loafs": "{n} altri Loaf",
   "{n} pages": "{n} pagine",
   "{n} pages#few": "{n} pagine",
   "{n} pages#one": "{n} pagina",
@@ -711,12 +710,12 @@ const catalog10: Record<string, string> = {
   "{themeName} theme": "Tema {themeName}",
   "{time} left": "{time} rimanente",
   "{title} image viewer": "Visualizzatore immagini di {title}",
-  "{title} on Harbor": "{title} su Harbor",
+  "{title} on Loaf": "{title} su Loaf",
   "{title} overview": "Panoramica di {title}",
   "{title} trailer": "Trailer di {title}",
   "{title} will not come back in the Discovery Queue.":
     "{title} non comparirà più nella Coda scoperte.",
-  "{title} won't load inside Harbor.": "{title} non può essere caricato in Harbor.",
+  "{title} won't load inside Loaf.": "{title} non può essere caricato in Loaf.",
   "{used} / {limit} requests today.": "{used} / {limit} richieste oggi.",
   "{v} avg": "Media {v}",
   "{v} · weight {p}%": "{v} · peso {p}%",
@@ -751,8 +750,8 @@ const catalog10: Record<string, string> = {
   "التنس (WTA)": "Tennis (WTA)",
   "بطولة PGA": "PGA Tour",
   "دوري MLS": "MLS",
-  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
-    "“Nella cache” significa solo che, secondo il tuo Add-on, il file è già salvato sul tuo servizio debrid ed è pronto per essere riprodotto subito. L'indicazione non è sempre corretta: a volte il file non è ancora realmente disponibile. In tal caso, la fonte non si avvia oppure riproduce un breve filmato danneggiato. Non è un problema di Harbor: scegli un'altra fonte oppure attendi un minuto che la memorizzazione nella cache termini e riprova.",
+  "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Loaf problem: pick another source, or give it a minute to finish caching and try again.":
+    "“Nella cache” significa solo che, secondo il tuo Add-on, il file è già salvato sul tuo servizio debrid ed è pronto per essere riprodotto subito. L'indicazione non è sempre corretta: a volte il file non è ancora realmente disponibile. In tal caso, la fonte non si avvia oppure riproduce un breve filmato danneggiato. Non è un problema di Loaf: scegli un'altra fonte oppure attendi un minuto che la memorizzazione nella cache termini e riprova.",
   "≈{count}m left": "≈{count} min rimanenti",
   "≈{count}s left": "≈{count} s rimanenti",
   "○ Mark watched": "○ Segna come visto",

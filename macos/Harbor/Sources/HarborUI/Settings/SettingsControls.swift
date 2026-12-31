@@ -3,7 +3,7 @@ import HarborKit
 import SwiftUI
 
 // The pieces every Settings page is made of: rows on the canvas with a hairline between them, white
-// switches, Harbor's own menus. Rows tell `SettingsKeys` where they are, so the arrow keys can move
+// switches, Loaf's own menus. Rows tell `SettingsKeys` where they are, so the arrow keys can move
 // among them and Return can press the one that is lit.
 
 /// Which rows are on screen, top to bottom, and the one the keyboard is on.
@@ -579,7 +579,7 @@ struct CatalogRow: View {
             // Gone, or closed to the app: said here, since nothing else would tell why no subtitle comes.
             let closed = row.id == "localSubtitleFolder" && !own.isEmpty && (try? FileManager.default.contentsOfDirectory(atPath: own)) == nil
             SettingLine(id: row.id, title: title, desc: [desc, at.map { ($0 as NSString).abbreviatingWithTildeInPath } ?? tr("No folder selected"),
-                                                         closed ? tr("Harbor can't read this folder, so no subtitles load from it. Choose it again or pick another folder.") : nil].compactMap { $0 }.joined(separator: "\n"),
+                                                         closed ? tr("Loaf can't read this folder, so no subtitles load from it. Choose it again or pick another folder.") : nil].compactMap { $0 }.joined(separator: "\n"),
                         danger: closed, press: { choose(from: at) }) {
                 HStack(spacing: 8) {
                     if let at { SettingIcon(symbol: "folder", label: tr("Open")) { NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: at)]) } }

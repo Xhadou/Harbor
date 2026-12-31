@@ -73,7 +73,7 @@ final class WatchlistMover {
             }
             turn(.idle)
             guard asks() else { return }
-            var text = tr("Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.", ["n": plan.count])
+            var text = tr("Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.", ["n": plan.count])
             if plan.anime > 0 { text += "\n" + tr("{n} anime titles will be left out (Trakt has no IDs for them).", ["n": plan.anime]) }
             center.confirm(tr("Export to Trakt"), text, tr("Continue"), danger: false) { [self] in Task { await send(plan, browse) } }
         }
@@ -100,7 +100,7 @@ final class WatchlistMover {
                 if found.isEmpty { return turn(.done(tr("Your Trakt watchlist is empty, nothing to import."), good: false)) }
                 turn(.idle)
                 guard asks() else { return }
-                center.confirm(tr("Import from Trakt"), tr("Add {n} titles from your Trakt watchlist to Harbor?", ["n": found.count]), tr("Continue"), danger: false) { [self] in Task { await keep(found, browse) } }
+                center.confirm(tr("Import from Trakt"), tr("Add {n} titles from your Trakt watchlist to Loaf?", ["n": found.count]), tr("Continue"), danger: false) { [self] in Task { await keep(found, browse) } }
             } catch { failed(error) }
         }
     }
@@ -113,7 +113,7 @@ final class WatchlistMover {
             }
             browse.app.libraryChanged()
             Task { await browse.loadLibrary() }
-            turn(.done(tr("Added {n} to your Harbor watchlist", ["n": n]), good: true))
+            turn(.done(tr("Added {n} to your Loaf watchlist", ["n": n]), good: true))
         } catch is TitleLibrary.Locked {
             turn(.done(tr("Something went wrong. Try again."), good: false))
         } catch { turn(.done(tr("Couldn't read your watchlist. Try again."), good: false)) }

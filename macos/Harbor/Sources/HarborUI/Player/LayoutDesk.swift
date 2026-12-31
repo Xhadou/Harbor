@@ -153,7 +153,7 @@ struct LayoutPicker: View {
 
 // MARK: A button's own picture
 
-/// The control's picture: the viewer's own where there is one, else Harbor's.
+/// The control's picture: the viewer's own where there is one, else Loaf's.
 struct BarIcon: View {
     let model: PlayerModel
     let control: PlayerLayout.Control

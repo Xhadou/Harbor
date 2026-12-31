@@ -572,7 +572,7 @@ struct KeyNote: View {
             HStack(spacing: 14) {
                 Image(systemName: "key").font(.system(size: 17)).foregroundStyle(Theme.inkMuted)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(tr("Add a TMDB key for the full Harbor")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
+                    Text(tr("Add a TMDB key for the full Loaf")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
                     Text(tr("With a free TMDB key you also get trending titles, what is in cinemas, people, and every genre in full. Add it in Settings."))
                         .font(Typeface.body).foregroundStyle(Theme.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)

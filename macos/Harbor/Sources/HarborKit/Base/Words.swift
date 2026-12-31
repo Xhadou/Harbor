@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 
-/// The words the app shows, in the language the person picked in Harbor (not the Mac's).
+/// The words the app shows, in the language the person picked in Loaf (not the Mac's).
 /// A port of `src/lib/i18n/translate.ts`: the key is the English text, `{name}` is filled in,
 /// and a table may hold `key#one`, `key#few` and `key#many` beside the plain key.
 public struct Words: Sendable {
@@ -36,7 +36,7 @@ public struct Words: Sendable {
         .init(code: "vi", label: trKey("Vietnamese"), nativeLabel: "Tiếng Việt"),
     ]
 
-    /// `pt-BR` and `PT_br` are `pt`; anything Harbor has no words for is English.
+    /// `pt-BR` and `PT_br` are `pt`; anything Loaf has no words for is English.
     public static func normalize(_ code: String?) -> String {
         let first = (code ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             .split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? ""

@@ -3,7 +3,7 @@ const profileFill: Record<string, string> = {
   "{count} aboard": "{count} a bordo",
   "{count} friends in common": "{count} amigos en común",
   "{count} of {total} showing": "Se muestran {count} de {total}",
-  "{title} on Harbor": "{title} en Harbor",
+  "{title} on Loaf": "{title} en Loaf",
   "@handle or name": "@handle o nombre",
   "1 friend in common": "1 amigo en común",
   "Accept request": "Aceptar solicitud",
@@ -44,9 +44,9 @@ const profileFill: Record<string, string> = {
   "Edit review": "Editar reseña",
   "Edit your review": "Editar tu reseña",
   "Enter to save": "Enter para guardar",
-  "Harbor is having trouble, try again in a moment":
-    "Harbor está teniendo problemas. Inténtalo de nuevo en un momento.",
-  "Harbor list": "Lista de Harbor",
+  "Loaf is having trouble, try again in a moment":
+    "Loaf está teniendo problemas. Inténtalo de nuevo en un momento.",
+  "Loaf list": "Lista de Loaf",
   "Hero stats": "Estadísticas destacadas",
   "Keep it under 280 characters": "No superar los 280 caracteres",
   "Like list": "Dar Me gusta a la lista",
@@ -115,8 +115,8 @@ const profileFill: Record<string, string> = {
   "Show your favourite games, books and music on your profile":
     "Mostrar tus juegos, libros y música favoritos en tu perfil",
   "Social links": "Enlaces sociales",
-  "Something went wrong reaching Harbor. Check your connection and try again.":
-    "Hubo un problema al conectarse con Harbor. Revisa tu conexión e inténtalo de nuevo.",
+  "Something went wrong reaching Loaf. Check your connection and try again.":
+    "Hubo un problema al conectarse con Loaf. Revisa tu conexión e inténtalo de nuevo.",
   "Start typing to find people.": "Empieza a escribir para buscar personas.",
   "Stored as a small optimized webp.": "Se almacena como un archivo webp pequeño y optimizado.",
   "That image could not be read.": "No se pudo leer esa imagen.",

@@ -193,7 +193,7 @@ final class CastSession {
                 let known = CastHelp.converter(message: "")
                 throw Stop(help: Help(title: tr(known.title),
                     message: !others.isEmpty ? tr("{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.", ["deviceLabel": caps.label, "reasons": why, "count": others.count])
-                        : tr("{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.", ["deviceLabel": caps.label, "reasons": why]),
+                        : tr("{deviceLabel} can't decode this stream natively ({reasons}). Loaf uses ffmpeg to convert it into a format your TV understands.", ["deviceLabel": caps.label, "reasons": why]),
                     steps: known.steps.map { tr($0) }, device: d.name))
             }
         } else if CastFit.needsRepacking(source.url, kind: d.kind.rawValue), (try? await casting.canConvert()) == true {

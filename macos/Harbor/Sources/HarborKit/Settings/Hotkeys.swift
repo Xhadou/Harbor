@@ -17,7 +17,7 @@ public enum Hotkeys {
     /// Outside the player.
     public static let app: [Hotkey] = [
         .init(id: "globalSearchFocus", group: trKey("Global"), label: trKey("Focus search"), desc: trKey("Jump to the top-bar search from anywhere."), standard: "/"),
-        .init(id: "globalSettingsOpen", group: trKey("Global"), label: trKey("Open settings"), desc: trKey("Open Harbor's settings outside playback."), standard: "ctrl+s"),
+        .init(id: "globalSettingsOpen", group: trKey("Global"), label: trKey("Open settings"), desc: trKey("Open Loaf's settings outside playback."), standard: "ctrl+s"),
     ]
     public static let everything = app + all
 
@@ -35,9 +35,9 @@ public enum Hotkeys {
         .init(id: "playerCrop", group: trKey("Playback"), label: trKey("Cycle aspect / crop"), desc: trKey("Cycle aspect and crop modes: Fit, Fill, Zoom, 16:9, 4:3, Original."), standard: "v"),
         .init(id: "playerPanscanDown", group: trKey("Playback"), label: trKey("Zoom out"), desc: trKey("Step zoom out to restore baked-in black bars (Zoom mode)."), standard: "-"),
         .init(id: "playerPanscanUp", group: trKey("Playback"), label: trKey("Zoom in"), desc: trKey("Step zoom in to crop baked-in black bars (Zoom mode)."), standard: "="),
-        .init(id: "playerScreenshot", group: trKey("Playback"), label: trKey("Screenshot"), desc: trKey("Save the current frame (video only, no subtitles) as a PNG to Pictures/Harbor."), standard: "p"),
-        .init(id: "playerGifRecord", group: trKey("Playback"), label: trKey("Record GIF"), desc: trKey("Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Harbor."), standard: "o"),
-        .init(id: "playerClipRecord", group: trKey("Playback"), label: trKey("Save video clip"), desc: trKey("Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor."), standard: "c"),
+        .init(id: "playerScreenshot", group: trKey("Playback"), label: trKey("Screenshot"), desc: trKey("Save the current frame (video only, no subtitles) as a PNG to Pictures/Loaf."), standard: "p"),
+        .init(id: "playerGifRecord", group: trKey("Playback"), label: trKey("Record GIF"), desc: trKey("Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Loaf."), standard: "o"),
+        .init(id: "playerClipRecord", group: trKey("Playback"), label: trKey("Save video clip"), desc: trKey("Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Loaf."), standard: "c"),
         .init(id: "playerEditLayout", group: trKey("Panels"), label: trKey("Edit player layout"), desc: trKey("Open the layout editor over the video, without leaving playback."), standard: "ctrl+e"),
         .init(id: "playerAnime4kToggle", group: trKey("Playback"), label: trKey("Toggle Anime4K"), desc: trKey("Turn Anime4K upscaling on (auto) or off. Only active when shaders are available."), standard: "a"),
         .init(id: "playerAnime4kOn", group: trKey("Playback"), label: trKey("Anime4K on"), desc: trKey("Turn Anime4K upscaling on. Only active when shaders are available."), standard: "ctrl+1"),
@@ -78,7 +78,7 @@ public enum Hotkeys {
         .init(id: "playerShortcuts", group: trKey("Panels"), label: trKey("Show keyboard shortcuts"), desc: trKey("Show or hide the list of player shortcuts."), standard: "shift+?"),
         .init(id: "playerSleep", group: trKey("Panels"), label: trKey("Sleep at end of episode"), desc: trKey("Toggle a sleep timer that pauses when this episode ends."), standard: "l"),
         .init(id: "playerReloadSource", group: trKey("Recovery"), label: trKey("Reload source"), desc: trKey("Re-open the stream you are watching and pick it back up where you left off."), standard: "ctrl+alt+r"),
-        .init(id: "playerRestartServer", group: trKey("Recovery"), label: trKey("Restart streaming server"), desc: trKey("Restart Harbor's own streaming server, then reload the stream once it is back. Desktop only."), standard: "ctrl+alt+s"),
+        .init(id: "playerRestartServer", group: trKey("Recovery"), label: trKey("Restart streaming server"), desc: trKey("Restart Loaf's own streaming server, then reload the stream once it is back. Desktop only."), standard: "ctrl+alt+s"),
     ]
 
     public static func picked(_ settings: JSON.Object?) -> [String: String] {

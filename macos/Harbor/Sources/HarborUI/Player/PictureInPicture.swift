@@ -4,7 +4,7 @@ import HarborPlayer
 import SwiftUI
 
 /// The film in a small window over everything (pip.rs, pip_window.rs, pip-chrome.tsx). "Detached"
-/// leaves Harbor there to browse; "resize", the usual way, puts Harbor away until the film is back.
+/// leaves Loaf there to browse; "resize", the usual way, puts Loaf away until the film is back.
 /// Only the picture moves: mpv plays on as it is.
 @MainActor
 @Observable
@@ -21,16 +21,16 @@ final class PictureInPicture {
     @ObservationIgnored private var shape: CGFloat = 16 / 9
     /// Where it stood before it covered the screen.
     @ObservationIgnored private var small: NSRect?
-    /// It came by itself as Harbor was left, and goes by itself on the way back.
+    /// It came by itself as Loaf was left, and goes by itself on the way back.
     @ObservationIgnored private var alone = false
-    /// Harbor's window was put away for it.
+    /// Loaf's window was put away for it.
     @ObservationIgnored private var hid = false
     /// macOS is taking the window out of full screen, or into it.
     @ObservationIgnored private var changing: Task<Void, Never>?
     /// The window's place in full screen, where the film came from there and goes back to.
     @ObservationIgnored private var fullPlace: NSRect?
     @ObservationIgnored private var still: StillSpace?
-    /// Where the viewer put it last, while Harbor runs.
+    /// Where the viewer put it last, while Loaf runs.
     private static var kept: NSRect?
 
     /// Whether mpv draws the second subtitle line: the small window has only mpv's picture.
@@ -42,7 +42,7 @@ final class PictureInPicture {
     private var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
     private var detached: Bool { model?.appModel?.settings?["pipBehavior"]?.string == "native" }
 
-    /// Harbor has been left for `app`, or for another desktop.
+    /// Loaf has been left for `app`, or for another desktop.
     func harborLeft(for app: NSRunningApplication? = nil) {
         Task {
             // Not for what only comes up for a moment.
@@ -56,7 +56,7 @@ final class PictureInPicture {
         }
     }
 
-    /// Harbor is come back to.
+    /// Loaf is come back to.
     func harborBack() {
         guard on, alone else { return }
         Task {
@@ -150,7 +150,7 @@ final class PictureInPicture {
 
     private func endStill() { still?.end(); still = nil }
 
-    /// The film goes back into Harbor.
+    /// The film goes back into Loaf.
     func leave() {
         guard on, let model, let panel, let flight else { return }
         // The window has no place of its own until macOS is done with it.
@@ -215,7 +215,7 @@ final class PictureInPicture {
         }
     }
 
-    /// Playback ended or was closed from the small window: Harbor comes back without it.
+    /// Playback ended or was closed from the small window: Loaf comes back without it.
     func end() {
         resting?.cancel()
         guard let panel else { return }
@@ -259,7 +259,7 @@ final class PictureInPicture {
         panel.fills(false)
     }
 
-    /// Escape: out of the whole screen first, then back into Harbor.
+    /// Escape: out of the whole screen first, then back into Loaf.
     func escape() { if full { toggleFull() } else { leave() } }
 
     func toggleCaptions() { if let model { captions.toggle(model, beside: panel) } }
@@ -299,10 +299,10 @@ final class PictureInPicture {
     }
 }
 
-/// Whether the film goes into its small window by itself as Harbor is left.
+/// Whether the film goes into its small window by itself as Loaf is left.
 struct PipOnLeaving {
     var wanted: Bool
-    /// The film runs in Harbor's window: not paused, not on a television, not docked, not over.
+    /// The film runs in Loaf's window: not paused, not on a television, not docked, not over.
     var plays: Bool
     var otherApp = false, otherDesktop = false
     /// In the Dock or closed: that rests the film.

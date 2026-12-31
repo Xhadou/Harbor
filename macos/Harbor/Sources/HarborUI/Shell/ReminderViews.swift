@@ -34,7 +34,7 @@ struct ReminderForm: View {
                 .opacity(draft.episodes || draft.seasons ? 1 : 0.4)
                 .animation(Motion.quick, value: draft)
                 .keyboardShortcut(.defaultAction)
-            Text(tr("Harbor checks a few times a day while it's open and lets you know here.")).font(Typeface.small).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
+            Text(tr("Loaf checks a few times a day while it's open and lets you know here.")).font(Typeface.small).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(Theme.ink)
         .padding(18).frame(width: 340)

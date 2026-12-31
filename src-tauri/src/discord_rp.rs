@@ -10,7 +10,7 @@ use serde::Deserialize;
 use crate::host::{AppHandle, Manager};
 
 const APP_ID: &str = "1584579101849686018";
-/// The Harbor mark is uploaded to the Discord application, so it renders even when no
+/// The Loaf mark is uploaded to the Discord application, so it renders even when no
 /// external artwork is available. It is the large image when nothing else fills that spot,
 /// and the small badge over a real poster otherwise.
 const LOGO_ASSET: &str = "harbor_logo";
@@ -269,11 +269,11 @@ pub fn run_loop(app: AppHandle) {
                 Some(s) => {
                     assets = assets
                         .small_image(s)
-                        .small_text(desired.small_text.as_deref().unwrap_or("Harbor"));
+                        .small_text(desired.small_text.as_deref().unwrap_or("Loaf"));
                 }
                 // A badge over the logo itself would duplicate the mark.
                 None if desired.large_image.is_some() => {
-                    assets = assets.small_image(LOGO_ASSET).small_text("Harbor");
+                    assets = assets.small_image(LOGO_ASSET).small_text("Loaf");
                 }
                 None => {}
             }

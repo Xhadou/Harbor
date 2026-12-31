@@ -7,7 +7,7 @@ enum PickerLayout { case list, table, card }
 extension AppModel {
     var sourceSort: SourceSort { setting("sourceSort")?.string.flatMap(SourceSort.init) ?? .default }
 
-    /// What is listed of what was found. A download has to be a file, and a child isn't sent out of Harbor to a page.
+    /// What is listed of what was found. A download has to be a file, and a child isn't sent out of Loaf to a page.
     func offered(_ found: FoundSources, _ r: SourcesRequest) -> [ScoredStream] { r.download || active?.kid == true ? found.playable : found.all }
 
     /// The page a source only is, elsewhere. A child's profile opens none.
@@ -102,7 +102,7 @@ final class PickerState {
         last = carry.flatMap { c in rows.first { $0.source == c }?.id }
         if changed, let now = pick, rows.contains(where: { $0.id == now.id }) { return }
 
-        // Harbor's own order, whatever the list is sorted by: what starts at once first.
+        // Loaf's own order, whatever the list is sorted by: what starts at once first.
         let shown = rows.map(\.source), once = pool.filter(\.startsAtOnce).map(\.source)
         let ranked = (host == nil ? once : []) + pool.map(\.source)
         let failed = Set(shown.filter { model.failedSources.has($0.parsed.stream) })
@@ -204,7 +204,7 @@ enum PickAction: Equatable {
 
     static func order(_ o: PickerState.Order) -> String {
         switch o {
-        case .harbor: tr("In Harbor ranking order.")
+        case .harbor: tr("In Loaf ranking order.")
         case .addon: tr("In addon order.")
         case .together: tr("In Watch Together order, the host's source first.")
         }
@@ -212,7 +212,7 @@ enum PickAction: Equatable {
 
     static func back(_ o: PickerState.Order) -> String {
         switch o {
-        case .harbor: tr("Back to Harbor ranking")
+        case .harbor: tr("Back to Loaf ranking")
         case .addon: tr("Back to addon order")
         case .together: tr("Back to Watch Together order")
         }
@@ -255,10 +255,10 @@ enum PickAction: Equatable {
         let text: String
         if s.title.kind == .group {
             let v: Words.Vars = ["name": strong(s.title.text), "resolution": resolution, "size": size]
-            text = filtered ? tr("With these filters, Harbor's pick is {name} in {resolution}, {size}.", v) : tr("Harbor's pick is {name} in {resolution}, {size}.", v)
+            text = filtered ? tr("With these filters, Loaf's pick is {name} in {resolution}, {size}.", v) : tr("Loaf's pick is {name} in {resolution}, {size}.", v)
         } else {
             let v: Words.Vars = ["addon": strong(s.addonName.isEmpty ? tr("Source") : s.addonName), "resolution": resolution, "size": size]
-            text = filtered ? tr("With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.", v) : tr("Harbor's pick comes from {addon}, in {resolution}, {size}.", v)
+            text = filtered ? tr("With these filters, Loaf's pick comes from {addon}, in {resolution}, {size}.", v) : tr("Loaf's pick comes from {addon}, in {resolution}, {size}.", v)
         }
         var out = AttributedString(), on = false
         for part in text.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "\u{2068}" || $0 == "\u{2069}" }) {

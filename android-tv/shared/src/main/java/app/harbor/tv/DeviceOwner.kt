@@ -3,7 +3,7 @@ package app.harbor.tv
 import android.content.SharedPreferences
 
 /**
- * What this TV keeps outside the profiles, and whose Harbor account that is. Nearly everything is
+ * What this TV keeps outside the profiles, and whose Loaf account that is. Nearly everything is
  * kept under a profile's id, which no other account has; the rest is put away when its account
  * leaves and comes back when that one signs in again, as on the Mac (parked-data.ts there).
  */

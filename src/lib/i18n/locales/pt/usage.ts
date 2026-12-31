@@ -42,8 +42,8 @@ const usage: Record<string, string> = {
     "Você usou {used} de {limit} de dados móveis neste mês.",
   "Your mobile data limit is reached": "Seu limite de dados móveis foi atingido",
   "Play anyway": "Reproduzir mesmo assim",
-  "Harbor picks smaller sources until next month.":
-    "O Harbor escolhe fontes menores até o mês que vem.",
+  "Loaf picks smaller sources until next month.":
+    "O Loaf escolhe fontes menores até o mês que vem.",
   "{n} watched#one": "{n} assistido",
   "Delete {n} downloads, {size}?#one": "Excluir {n} download, {size}?",
   "{n} episodes": "{n} episódios",

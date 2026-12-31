@@ -12,14 +12,13 @@ const pickerModern: Record<string, string> = {
   "{ready} ready to start at once": "{ready} तुरंत शुरू होने को तैयार",
   "No source matches these filters.": "कोई भी स्रोत इन फ़िल्टरों से मेल नहीं खाता।",
   "None of the {n} sources match these filters.": "{n} स्रोतों में से कोई भी इन फ़िल्टरों से मेल नहीं खाता।",
-  "Harbor's pick is {name} in {resolution}, {size}.":
-    "Harbor की पसंद {name} है, {resolution} में, {size}।",
-  "With these filters, Harbor's pick is {name} in {resolution}, {size}.":
-    "इन फ़िल्टरों के साथ Harbor की पसंद {name} है, {resolution} में, {size}।",
-  "Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "Harbor की पसंद {addon} से है, {resolution} में, {size}।",
-  "With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "इन फ़िल्टरों के साथ Harbor की पसंद {addon} से है, {resolution} में, {size}।",
+  "Loaf's pick is {name} in {resolution}, {size}.": "Loaf की पसंद {name} है, {resolution} में, {size}।",
+  "With these filters, Loaf's pick is {name} in {resolution}, {size}.":
+    "इन फ़िल्टरों के साथ Loaf की पसंद {name} है, {resolution} में, {size}।",
+  "Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "Loaf की पसंद {addon} से है, {resolution} में, {size}।",
+  "With these filters, Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "इन फ़िल्टरों के साथ Loaf की पसंद {addon} से है, {resolution} में, {size}।",
   "unknown quality": "अज्ञात क्वालिटी",
   "size unknown": "आकार अज्ञात",
   "Played last time.": "पिछली बार यही चलाया गया था।",
@@ -35,7 +34,7 @@ const pickerModern: Record<string, string> = {
   "A batch.": "एक बैच।",
   "With {first} and {second}.": "{first} और {second} के साथ।",
   "With {format}.": "{format} के साथ।",
-  "In Harbor ranking order.": "Harbor रैंकिंग के क्रम में।",
+  "In Loaf ranking order.": "Loaf रैंकिंग के क्रम में।",
   "In addon order.": "ऐडऑन क्रम में।",
   "In Watch Together order, the host's source first.": "साथ में देखें के क्रम में, होस्ट का स्रोत सबसे पहले।",
   "Click a heading to sort by it.": "किसी कॉलम के शीर्षक पर क्लिक करके उसके अनुसार क्रमबद्ध करें।",
@@ -47,12 +46,12 @@ const pickerModern: Record<string, string> = {
   "Sorted by seeders, fewest first.": "सीडर के अनुसार क्रमबद्ध, सबसे कम पहले।",
   "Sorted by size, largest first.": "आकार के अनुसार क्रमबद्ध, सबसे बड़ा पहले।",
   "Sorted by size, smallest first.": "आकार के अनुसार क्रमबद्ध, सबसे छोटा पहले।",
-  "Back to Harbor ranking": "Harbor रैंकिंग पर वापस जाएँ",
+  "Back to Loaf ranking": "Loaf रैंकिंग पर वापस जाएँ",
   "Back to addon order": "ऐडऑन क्रम पर वापस जाएँ",
   "Back to Watch Together order": "साथ में देखें के क्रम पर वापस जाएँ",
   "The list has changed.": "सूची बदल गई है।",
   Seeders: "सीडर",
-  "Harbor's pick": "Harbor की पसंद",
+  "Loaf's pick": "Loaf की पसंद",
   Table: "तालिका",
   "Table puts the picture and the filters at the side and every source in one list you sort by its headings.":
     "“तालिका” में तस्वीर और फ़िल्टर किनारे पर होते हैं और सभी स्रोत एक ही सूची में, जिसे आप कॉलम के शीर्षकों से क्रमबद्ध करते हैं।",

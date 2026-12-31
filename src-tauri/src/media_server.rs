@@ -34,7 +34,7 @@ fn client() -> Result<&'static reqwest::Client, String> {
                 // or a tailnet. Environment proxies (HTTPS_PROXY/ALL_PROXY, set
                 // by VPN and proxy tools) would otherwise capture these requests
                 // and fail, even though a browser reaches the same address.
-                // Every other Harbor HTTP client disables the proxy; match them.
+                // Every other Loaf HTTP client disables the proxy; match them.
                 .no_proxy()
                 .build()
                 .map_err(|e| e.to_string())

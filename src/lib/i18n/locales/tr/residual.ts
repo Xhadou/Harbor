@@ -13,7 +13,7 @@ const residual: Record<string, string> = {
   "Add preset": "Hazır ayar ekle",
   "Add to My List": "Listeme Ekle",
   "Add to tile {n}": "{n}. kutucuğa ekle",
-  "Added to Harbor": "Harbor’a eklendi",
+  "Added to Loaf": "Loaf’a eklendi",
   "Added to downloads": "İndirilenlere eklendi",
   "Adds Letterboxd and Trakt community ratings to detail pages, covering what OMDb misses.":
     "Ayrıntı sayfalarına Letterboxd ve Trakt topluluk puanlarını ekleyerek OMDb'nin eksik bıraktığı alanları tamamlar.",
@@ -50,7 +50,7 @@ const residual: Record<string, string> = {
   "Close cell": "Hücreyi kapat",
   "Colors, layout, and fonts. No code.": "Renkler, düzen ve yazı tipleri. Kod gerekmez.",
   "Community index": "Topluluk endeksi",
-  "Continue in Harbor": "Harbor’da devam et",
+  "Continue in Loaf": "Loaf’ta devam et",
   "Continue in browser": "Tarayıcıda devam et",
   "Copy to clipboard": "Panoya kopyala",
   "Could not send: {message}": "Gönderilemedi: {message}",
@@ -75,8 +75,8 @@ const residual: Record<string, string> = {
     "Bölüm adlarını, alternatif adları, kanal bilgilerini ve hikâye yayı/DVD/mutlak sıralamalarını ekler. TMDB üzerine katman olarak eklenir, böylece her alanda daha iyi olan kaynak kullanılır. Kişisel kullanım için ücretsiz:",
   "Every color token, stable selector, {api} call, live hook (bell, account menu, avatar, status dot, unread badge), and copy-paste recipe.":
     "Tüm renk belirteçleri, kararlı seçiciler, {api} çağrıları, dinamik hook'lar (zil, hesap menüsü, avatar, durum noktası, okunmamış rozeti) ve kopyalayıp yapıştırabileceğiniz tarifler.",
-  "Every theme you share gets a private owner token. On the device where you shared it, Harbor saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
-    "Paylaştığınız her temaya özel bir sahiplik belirteci verilir. Harbor, temayı paylaştığınız cihazda bu belirteci otomatik olarak kaydettiğinden, bu temaları tek dokunuşla sahiplenebilmeniz için burada gösterir. Bir temayı farklı bir cihazdan sahiplenmek için belirteci aşağıya yapıştırın. Yeni paylaşımlar artık doğrudan hesabınıza bağlandığından bunu tekrar yapmanız gerekmez.",
+  "Every theme you share gets a private owner token. On the device where you shared it, Loaf saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
+    "Paylaştığınız her temaya özel bir sahiplik belirteci verilir. Loaf, temayı paylaştığınız cihazda bu belirteci otomatik olarak kaydettiğinden, bu temaları tek dokunuşla sahiplenebilmeniz için burada gösterir. Bir temayı farklı bir cihazdan sahiplenmek için belirteci aşağıya yapıştırın. Yeni paylaşımlar artık doğrudan hesabınıza bağlandığından bunu tekrar yapmanız gerekmez.",
   "Explore, discover and earn stars": "Keşfet, yeni şeyler bul ve yıldız kazan",
   "File another": "Başka bir tane gönder",
   "Fills in where TMDB comes up empty (anime, older catalog). Free at":
@@ -88,20 +88,20 @@ const residual: Record<string, string> = {
   "Get yours at": "Siz de şuradan alın:",
   "Go to host": "Barındırıcıya git",
   HOME: "EV SAHİBİ",
-  "Harbor couldn't reach MyAnimeList or AniList. Check your connection and try again.":
-    "Harbor, MyAnimeList veya AniList'e erişemedi. Bağlantınızı kontrol edip tekrar deneyin.",
-  "Harbor couldn't reach the catalog servers. Check your connection and try again.":
-    "Harbor katalog sunucularına erişemedi. Bağlantınızı kontrol edip tekrar deneyin.",
-  "Harbor dropped {n} suspicious or mismatched result.":
-    "Harbor, şüpheli veya eşleşmeyen {n} sonucu eledi.",
-  "Harbor dropped {n} suspicious or mismatched results.":
-    "Harbor, şüpheli veya eşleşmeyen {n} sonucu eledi.",
-  "Harbor on the server display": "Sunucu ekranındaki Harbor",
-  "Harbor opens 4 parallel requests to": "Harbor şuraya 4 paralel istek açar:",
+  "Loaf couldn't reach MyAnimeList or AniList. Check your connection and try again.":
+    "Loaf, MyAnimeList veya AniList'e erişemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+  "Loaf couldn't reach the catalog servers. Check your connection and try again.":
+    "Loaf katalog sunucularına erişemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+  "Loaf dropped {n} suspicious or mismatched result.":
+    "Loaf, şüpheli veya eşleşmeyen {n} sonucu eledi.",
+  "Loaf dropped {n} suspicious or mismatched results.":
+    "Loaf, şüpheli veya eşleşmeyen {n} sonucu eledi.",
+  "Loaf on the server display": "Sunucu ekranındaki Loaf",
+  "Loaf opens 4 parallel requests to": "Loaf şuraya 4 paralel istek açar:",
   "Have a token from another device?": "Başka bir cihazdaki token sizde mi?",
   "Hidden card": "Kapalı kart",
-  "Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at":
-    "Şiddetle önerilir. Eksiksiz Harbor deneyimini bununla yaşarsınız: Popüler, Trendler, Vizyondakiler ve hizmete özel satırlar. Ücretsiz edinebileceğiniz adres:",
+  "Highly recommended. This is what gives you the full Loaf experience: Popular, Trending, In Theaters, and per-service rails. Free at":
+    "Şiddetle önerilir. Eksiksiz Loaf deneyimini bununla yaşarsınız: Popüler, Trendler, Vizyondakiler ve hizmete özel satırlar. Ücretsiz edinebileceğiniz adres:",
   "IPTV lists": "IPTV listeleri",
   "If multiple streams are running, your IPTV provider may limit concurrent connections.":
     "Birden fazla yayın açıksa IPTV sağlayıcınız eş zamanlı bağlantıları sınırlayabilir.",
@@ -188,8 +188,8 @@ const residual: Record<string, string> = {
   "Seek back 10 seconds": "10 saniye geri sar",
   "Seek forward 10 seconds": "10 saniye ileri sar",
   "Select renderer": "Oynatma hedefini seçin",
-  "Sends the context above straight to the Harbor team. No keys or library data.":
-    "Yukarıdaki bağlamı doğrudan Harbor ekibine gönderir. Anahtarlar veya Kütüphane verileri gönderilmez.",
+  "Sends the context above straight to the Loaf team. No keys or library data.":
+    "Yukarıdaki bağlamı doğrudan Loaf ekibine gönderir. Anahtarlar veya Kütüphane verileri gönderilmez.",
   "Set as a backdrop": "Arka plan olarak ayarla",
   "Sharing your diagnostics for issue #{ticket}. Your session tokens, API keys, and passwords are removed before anything leaves your device.":
     "#{ticket} numaralı sorun için tanılama verileriniz paylaşılıyor. Cihazınızdan herhangi bir veri gönderilmeden önce oturum belirteçleriniz, API anahtarlarınız ve parolalarınız kaldırılır.",
@@ -201,8 +201,8 @@ const residual: Record<string, string> = {
     "Alan dolmaya başlıyor ({count}/{limit}). Dar ekranlarda taşabilir.",
   "Something blew up while rendering. Reload to recover, or send us the technical detail.":
     "Görüntüleme sırasında bir şeyler ters gitti. Düzeltmek için yeniden yükleyin veya teknik ayrıntıları bize gönderin.",
-  "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
-    "Üzgünüz, Harbor son çalıştırıldığında çöktü. Ayrıntıları inceleyip rapor gönderip göndermeyeceğinizi seçebilirsiniz.",
+  "Sorry, Loaf crashed the last time it was running. You can review the details and choose whether to send a report.":
+    "Üzgünüz, Loaf son çalıştırıldığında çöktü. Ayrıntıları inceleyip rapor gönderip göndermeyeceğinizi seçebilirsiniz.",
   "Stream offline": "Yayın çevrimdışı",
   "S{season} · E{episode}": "S{season} · B{episode}",
   "TMDB key": "TMDB anahtarı",
@@ -217,7 +217,7 @@ const residual: Record<string, string> = {
   "The token from when you shared it": "Paylaştığınız zamanki token",
   "They email an activation link the first time. Click it, then come back and save.":
     "İlk seferde e-postayla bir etkinleştirme bağlantısı gönderirler. Bağlantıya tıklayın, ardından buraya dönüp kaydedin.",
-  "This Harbor": "Bu Harbor",
+  "This Loaf": "Bu Loaf",
   "This PC": "Bu bilgisayar",
   "This playlist hasn't been loaded yet, or it has no channels.":
     "Bu oynatma listesi henüz yüklenmedi veya hiç kanal içermiyor.",
@@ -235,8 +235,8 @@ const residual: Record<string, string> = {
     'Proje anahtarını değil, "personal" anahtarını kullanın.',
   "Use the v3 key, not the read access token.":
     "Okuma erişimi tokenını değil, v3 anahtarını kullanın.",
-  "Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.":
-    "Önbelleği kontrol etmek ve bağlantı kısıtlamalarını kaldırmak için kullanılır. Harbor hesabınıza kendi kendine asla bir şey eklemez veya kaldırmaz.",
+  "Used to check cache and unrestrict links. Loaf never adds or removes anything on your account on its own.":
+    "Önbelleği kontrol etmek ve bağlantı kısıtlamalarını kaldırmak için kullanılır. Loaf hesabınıza kendi kendine asla bir şey eklemez veya kaldırmaz.",
   "Uses the directdl endpoint, which skips queueing for anything already cached.":
     "Önbellekte bulunan içerikleri kuyruğa eklemeyi atlayan directdl uç noktasını kullanır.",
   VS: "KARŞI",
@@ -257,8 +257,8 @@ const residual: Record<string, string> = {
   "Works without a key at low volume; add a key for higher quotas.":
     "Düşük kullanımda anahtarsız çalışır; daha yüksek kotalar için bir anahtar ekleyin.",
   "You found them all!": "Hepsini buldun!",
-  "Your library lives on Harbor. Connect to your computer and it shows up here.":
-    "Kütüphaneniz Harbor'da. Bilgisayarınıza bağlandığınızda burada görünür.",
+  "Your library lives on Loaf. Connect to your computer and it shows up here.":
+    "Kütüphaneniz Loaf'ta. Bilgisayarınıza bağlandığınızda burada görünür.",
   "Your new version is in for a quick review. The live listing keeps working until this one is approved.":
     "Yeni sürümünüz kısa bir incelemeye gönderildi. Bu sürüm onaylanana kadar mevcut listeleme yayında kalır.",
   "a bare RPDB-compatible server (your RPDB key is still sent), or a full URL template using":
@@ -320,8 +320,8 @@ const residual: Record<string, string> = {
     "Bugün çok fazla koleksiyon gönderdin. Yarın tekrar dene.",
   "This collection's name or description is not allowed.":
     "Bu koleksiyonun adına veya açıklamasına izin verilmiyor.",
-  "Sign in to Harbor to send collections to friends.":
-    "Arkadaşlarına koleksiyon göndermek için Harbor'da oturum aç.",
+  "Sign in to Loaf to send collections to friends.":
+    "Arkadaşlarına koleksiyon göndermek için Loaf'ta oturum aç.",
   "Add a movie or show to this collection first.": "Önce bu koleksiyona bir film veya dizi ekle.",
   "Could not load your friends.": "Arkadaşların yüklenemedi.",
   "You have no friends yet. Add someone from their profile first.":

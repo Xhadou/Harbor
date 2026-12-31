@@ -18,7 +18,7 @@ const catalog11: Record<string, string> = {
   "Add preset": "Aggiungi preimpostazione",
   "Add to My List": "Aggiungi alla mia lista",
   "Add to tile {n}": "Aggiungi al riquadro {n}",
-  "Added to Harbor": "Aggiunto a Harbor",
+  "Added to Loaf": "Aggiunto a Loaf",
   "Added to downloads": "Aggiunto ai download",
   "Adds Letterboxd and Trakt community ratings to detail pages, covering what OMDb misses.":
     "Aggiunge le valutazioni delle community di Letterboxd e Trakt alle pagine dei dettagli, colmando le lacune di OMDb.",
@@ -56,7 +56,7 @@ const catalog11: Record<string, string> = {
   Colored: "Colorato",
   "Colors, layout, and fonts. No code.": "Colori, layout e font. Nessun codice.",
   "Community index": "Indice della community",
-  "Continue in Harbor": "Continua in Harbor",
+  "Continue in Loaf": "Continua in Loaf",
   "Continue in browser": "Continua nel browser",
   "Copy to clipboard": "Copia negli appunti",
   "Could not send: {message}": "Invio non riuscito: {message}",
@@ -82,8 +82,8 @@ const catalog11: Record<string, string> = {
   "Episodes and spoilers": "Episodi e spoiler",
   "Every color token, stable selector, {api} call, live hook (bell, account menu, avatar, status dot, unread badge), and copy-paste recipe.":
     "Ogni token colore, selettore stabile, chiamata {api}, hook in tempo reale (campanella, menu dell'account, avatar, indicatore di stato, badge dei non letti) e procedura pronta da copiare e incollare.",
-  "Every theme you share gets a private owner token. On the device where you shared it, Harbor saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
-    "Ogni tema che condividi riceve un token privato del proprietario. Harbor lo salva automaticamente sul dispositivo da cui lo hai condiviso, così il tema compare qui e puoi riscattarlo con un tocco. Per riscattarne uno da un altro dispositivo, incolla il token qui sotto. Ora le nuove condivisioni vengono collegate direttamente al tuo account, quindi non dovrai più farlo.",
+  "Every theme you share gets a private owner token. On the device where you shared it, Loaf saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
+    "Ogni tema che condividi riceve un token privato del proprietario. Loaf lo salva automaticamente sul dispositivo da cui lo hai condiviso, così il tema compare qui e puoi riscattarlo con un tocco. Per riscattarne uno da un altro dispositivo, incolla il token qui sotto. Ora le nuove condivisioni vengono collegate direttamente al tuo account, quindi non dovrai più farlo.",
   "Explore, discover and earn stars": "Esplora, scopri e guadagna stelle",
   "File another": "Segnalane un altro",
   "Fills in where TMDB comes up empty (anime, older catalog). Free at":
@@ -96,20 +96,20 @@ const catalog11: Record<string, string> = {
   "Getting around the TV": "Come navigare sulla TV",
   "Go to host": "Vai all'host",
   HOME: "HOME",
-  "Harbor couldn't reach MyAnimeList or AniList. Check your connection and try again.":
-    "Harbor non riesce a raggiungere MyAnimeList o AniList. Controlla la connessione e riprova.",
-  "Harbor couldn't reach the catalog servers. Check your connection and try again.":
-    "Harbor non riesce a raggiungere i server dei cataloghi. Controlla la connessione e riprova.",
-  "Harbor dropped {n} suspicious or mismatched result.":
-    "Harbor ha escluso {n} risultato sospetto o non corrispondente.",
-  "Harbor dropped {n} suspicious or mismatched results.":
-    "Harbor ha escluso {n} risultati sospetti o non corrispondenti.",
-  "Harbor on the server display": "Harbor sullo schermo del server",
-  "Harbor opens 4 parallel requests to": "Harbor invia 4 richieste in parallelo a",
+  "Loaf couldn't reach MyAnimeList or AniList. Check your connection and try again.":
+    "Loaf non riesce a raggiungere MyAnimeList o AniList. Controlla la connessione e riprova.",
+  "Loaf couldn't reach the catalog servers. Check your connection and try again.":
+    "Loaf non riesce a raggiungere i server dei cataloghi. Controlla la connessione e riprova.",
+  "Loaf dropped {n} suspicious or mismatched result.":
+    "Loaf ha escluso {n} risultato sospetto o non corrispondente.",
+  "Loaf dropped {n} suspicious or mismatched results.":
+    "Loaf ha escluso {n} risultati sospetti o non corrispondenti.",
+  "Loaf on the server display": "Loaf sullo schermo del server",
+  "Loaf opens 4 parallel requests to": "Loaf invia 4 richieste in parallelo a",
   "Have a token from another device?": "Hai un token da un altro dispositivo?",
   "Hidden card": "Scheda nascosta",
-  "Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at":
-    "Fortemente consigliato. Offre l'esperienza Harbor completa: Popolari, Di tendenza, Al cinema e sezioni per ogni servizio. Gratis su",
+  "Highly recommended. This is what gives you the full Loaf experience: Popular, Trending, In Theaters, and per-service rails. Free at":
+    "Fortemente consigliato. Offre l'esperienza Loaf completa: Popolari, Di tendenza, Al cinema e sezioni per ogni servizio. Gratis su",
   "IPTV lists": "Liste IPTV",
   "If multiple streams are running, your IPTV provider may limit concurrent connections.":
     "Se sono attivi più stream, il tuo provider IPTV potrebbe limitare le connessioni simultanee.",
@@ -202,8 +202,8 @@ const catalog11: Record<string, string> = {
   "Seek back 10 seconds": "Torna indietro di 10 secondi",
   "Seek forward 10 seconds": "Vai avanti di 10 secondi",
   "Select renderer": "Seleziona il renderer",
-  "Sends the context above straight to the Harbor team. No keys or library data.":
-    "Invia il contesto qui sopra direttamente al team di Harbor. Nessuna chiave né dato della libreria.",
+  "Sends the context above straight to the Loaf team. No keys or library data.":
+    "Invia il contesto qui sopra direttamente al team di Loaf. Nessuna chiave né dato della libreria.",
   "Services on the TV": "Servizi sulla TV",
   "Set as a backdrop": "Imposta come sfondo",
   "Sharing your diagnostics for issue #{ticket}. Your session tokens, API keys, and passwords are removed before anything leaves your device.":
@@ -216,8 +216,8 @@ const catalog11: Record<string, string> = {
     "Lo slot è quasi pieno ({count}/{limit}). Potrebbe superare i limiti sugli schermi stretti.",
   "Something blew up while rendering. Reload to recover, or send us the technical detail.":
     "Si è verificato un errore durante il rendering. Ricarica per ripristinare il funzionamento oppure inviaci i dettagli tecnici.",
-  "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
-    "Spiacenti, Harbor si è arrestato in modo anomalo durante l'ultima esecuzione. Puoi esaminare i dettagli e scegliere se inviare una segnalazione.",
+  "Sorry, Loaf crashed the last time it was running. You can review the details and choose whether to send a report.":
+    "Spiacenti, Loaf si è arrestato in modo anomalo durante l'ultima esecuzione. Puoi esaminare i dettagli e scegliere se inviare una segnalazione.",
   "Starting a show": "Avvio di una serie",
   "Stream offline": "Stream non disponibile",
   "S{season} · E{episode}": "S{season} · E{episode}",
@@ -233,7 +233,7 @@ const catalog11: Record<string, string> = {
   "The token from when you shared it": "Il token risalente alla condivisione",
   "They email an activation link the first time. Click it, then come back and save.":
     "La prima volta inviano un link di attivazione via email. Aprilo, poi torna qui e salva.",
-  "This Harbor": "Questo Harbor",
+  "This Loaf": "Questo Loaf",
   "This PC": "Questo PC",
   "This playlist hasn't been loaded yet, or it has no channels.":
     "Questa playlist non è ancora stata caricata oppure non contiene canali.",
@@ -250,8 +250,8 @@ const catalog11: Record<string, string> = {
   'Use the "personal" key, not the project one.':
     'Usa la chiave "personal", non quella del progetto.',
   "Use the v3 key, not the read access token.": "Usa la chiave v3, non il read access token.",
-  "Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.":
-    "Serve per controllare la cache e rimuovere le restrizioni dai link. Harbor non aggiunge né rimuove mai nulla dal tuo account autonomamente.",
+  "Used to check cache and unrestrict links. Loaf never adds or removes anything on your account on its own.":
+    "Serve per controllare la cache e rimuovere le restrizioni dai link. Loaf non aggiunge né rimuove mai nulla dal tuo account autonomamente.",
   "Uses the directdl endpoint, which skips queueing for anything already cached.":
     "Usa l'endpoint directdl, che evita la coda per tutto ciò che è già nella cache.",
   VS: "VS",
@@ -272,8 +272,8 @@ const catalog11: Record<string, string> = {
   "Works without a key at low volume; add a key for higher quotas.":
     "Funziona senza chiave con un volume di richieste ridotto; aggiungi una chiave per limiti più elevati.",
   "You found them all!": "Li hai trovati tutti!",
-  "Your library lives on Harbor. Connect to your computer and it shows up here.":
-    "La tua raccolta si trova su Harbor. Collegati al tuo computer e apparirà qui.",
+  "Your library lives on Loaf. Connect to your computer and it shows up here.":
+    "La tua raccolta si trova su Loaf. Collegati al tuo computer e apparirà qui.",
   "Your new version is in for a quick review. The live listing keeps working until this one is approved.":
     "La nuova versione è in attesa di una rapida revisione. La versione attualmente pubblicata continuerà a funzionare finché questa non sarà approvata.",
   "a bare RPDB-compatible server (your RPDB key is still sent), or a full URL template using":

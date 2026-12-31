@@ -178,7 +178,7 @@ struct GroundPicker: View {
                 Button { pick(own) } label: {
                     Image(systemName: mine ? "star.fill" : "star").font(.system(size: 13)).foregroundStyle(mine ? Theme.ink : Theme.inkSubtle).frame(width: 22, height: 22).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).help(tr("Use your Harbor color")).accessibilityLabel(tr("Use your Harbor color")).spot("ground.own", radius: 8) { pick(own) }
+                .buttonStyle(.plain).help(tr("Use your Loaf color")).accessibilityLabel(tr("Use your Loaf color")).spot("ground.own", radius: 8) { pick(own) }
             }
             ForEach(AvatarCatalogue.cutOutColours, id: \.self) { c in
                 let on = c == picked.lowercased()
@@ -202,7 +202,7 @@ struct Rights: View {
         }
         .buttonStyle(.plain).accessibilityLabel(tr("Rights and usage"))
         .panelPopover(isPresented: $shown) {
-            Text(tr("These avatars are Harbor originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content."))
+            Text(tr("These avatars are Loaf originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content."))
                 .font(.system(size: 12)).lineSpacing(3).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true).frame(width: 272, alignment: .leading).padding(14)
         }
     }
@@ -249,7 +249,7 @@ struct PackHelp: View {
         ("doc.badge.plus", trKey("Import or export a .json pack"), trKey("A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.")),
         ("square", trKey("Square looks best"), trKey("Avatars display as squares, so square images fill the tile cleanly. Others are center-cropped.")),
         ("checkmark.shield", trKey("You own the content"),
-         trKey("Nothing is uploaded and nothing ships with Harbor. Everything stays on this device and you are responsible for the images you add.")),
+         trKey("Nothing is uploaded and nothing ships with Loaf. Everything stays on this device and you are responsible for the images you add.")),
     ]
 
     var body: some View {

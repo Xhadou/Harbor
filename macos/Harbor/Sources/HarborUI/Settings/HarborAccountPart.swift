@@ -2,7 +2,7 @@ import AppKit
 import HarborKit
 import SwiftUI
 
-/// Settings › Account › Harbor account: this Mac's key, the account's devices, signing out, and
+/// Settings › Account › Loaf account: this Mac's key, the account's devices, signing out, and
 /// deleting it (harbor-account-panel.tsx, active-sessions.tsx, vault-unlock-card.tsx).
 struct HarborAccountPart: View {
     let model: AppModel
@@ -17,7 +17,7 @@ struct HarborAccountPart: View {
                 devices
                 if model.allows(.deleteAccount) {
                     SettingLines {
-                        SettingLine(id: "harbor.delete", title: tr("Delete Harbor account"), desc: tr("Removes the account and everything stored with it."), danger: true, press: delete) {
+                        SettingLine(id: "harbor.delete", title: tr("Delete Loaf account"), desc: tr("Removes the account and everything stored with it."), danger: true, press: delete) {
                             Button(tr("Delete"), action: delete).buttonStyle(.settingDanger)
                         }
                     }
@@ -25,7 +25,7 @@ struct HarborAccountPart: View {
             }
             .task(id: model.username) { await read() }
         } else {
-            Restricted(model: model, text: tr("Harbor master cloud account management is restricted to the primary profile."))
+            Restricted(model: model, text: tr("Loaf master cloud account management is restricted to the primary profile."))
         }
     }
 
@@ -56,7 +56,7 @@ struct HarborAccountPart: View {
             case .off:
                 SettingLines {
                     SettingLine(id: "harbor.on", title: tr("Bring your sign-ins to your other devices"),
-                                desc: tr("Harbor locks your sign-ins and keys with a key only your devices hold, so Harbor's server can't read them."), press: turnOn) {
+                                desc: tr("Loaf locks your sign-ins and keys with a key only your devices hold, so Loaf's server can't read them."), press: turnOn) {
                         Button(tr("Turn on"), action: turnOn).buttonStyle(.settingMain)
                     }
                 }
@@ -66,7 +66,7 @@ struct HarborAccountPart: View {
                 SettingLines {
                     SettingLine(id: "harbor.approve", title: tr("Approve from another device"), press: approve) { Chevron() }
                     SettingLine(id: "harbor.recover", title: tr("Use recovery key"), press: recover) { Chevron() }
-                    SettingLine(id: "harbor.password", title: tr("Use your Harbor password"),
+                    SettingLine(id: "harbor.password", title: tr("Use your Loaf password"),
                                 desc: tr("Type it once and your sign-ins follow you to your other devices. The password itself is never sent."), press: usePassword) { Chevron() }
                 }
             case .ready:
@@ -80,7 +80,7 @@ struct HarborAccountPart: View {
                     let unsaved = model.extras.recoveryKeys.unsaved
                     SettingLine(id: "harbor.newkey", title: unsaved ? tr("Make a new recovery key") : tr("New recovery key"),
                                 desc: unsaved ? tr(RecoveryKeys.lost)
-                                    : tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."),
+                                    : tr("Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around."),
                                 press: newKey) { Chevron() }
                 }
             }
@@ -98,7 +98,7 @@ struct HarborAccountPart: View {
     }
 
     private static func unreachable(_ model: AppModel) {
-        model.center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
+        model.center.say(tr("Couldn't reach Loaf. Check your connection and try again."), bad: true)
     }
 
     private func addDevice() {
@@ -114,7 +114,7 @@ struct HarborAccountPart: View {
                         return nil
                     }
                     return tr("No device is asking with that code yet. Check it and try again.")
-                } catch { return tr("Couldn't reach Harbor. Check your connection and try again.") }
+                } catch { return tr("Couldn't reach Loaf. Check your connection and try again.") }
             }, close: close)
         }
     }
@@ -133,7 +133,7 @@ struct HarborAccountPart: View {
     private func usePassword() {
         let model = model
         model.center.ask { close in
-            CodeDialog(title: tr("Use your Harbor password"),
+            CodeDialog(title: tr("Use your Loaf password"),
                        text: tr("Type it once and your sign-ins follow you to your other devices. The password itself is never sent."),
                        placeholder: tr("Your password"), secure: true, go: { await model.unlockWithPassword($0) }, close: close)
         }
@@ -245,7 +245,7 @@ struct HarborAccountPart: View {
     private func delete() {
         let model = model
         model.center.ask { close in
-            CodeDialog(title: tr("Delete Harbor account"), text: tr(
+            CodeDialog(title: tr("Delete Loaf account"), text: tr(
                 "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.",
                 ["username": model.username ?? ""]), placeholder: tr("Password"), secure: true, action: tr("Delete"), danger: true,
                 go: { await model.deleteAccount(password: $0) }, close: close)
@@ -342,7 +342,7 @@ private struct RecoveryKeyDialog: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             DialogText(title: tr("Your recovery key"),
-                       text: tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."))
+                       text: tr("Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around."))
             Text(code).font(.system(size: 18, weight: .medium, design: .monospaced)).foregroundStyle(Theme.ink).textSelection(.enabled)
                 .frame(maxWidth: .infinity).padding(.vertical, 16)
                 .background(Theme.fillWell, in: .rect(cornerRadius: 12))
@@ -372,7 +372,7 @@ private struct LinkDialog: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             DialogText(title: tr("Approve from another device"),
-                       text: tr("On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:"))
+                       text: tr("On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:"))
             ZStack {
                 if let code {
                     Text(code).font(.system(size: 26, weight: .semibold, design: .monospaced)).foregroundStyle(Theme.ink).textSelection(.enabled)
@@ -383,7 +383,7 @@ private struct LinkDialog: View {
             .background(Theme.fillWell, in: .rect(cornerRadius: 12))
             HStack(spacing: 10) {
                 if failed {
-                    Text(tr("Couldn't reach Harbor. Check your connection and try again.")).font(.system(size: 13)).foregroundStyle(Theme.danger)
+                    Text(tr("Couldn't reach Loaf. Check your connection and try again.")).font(.system(size: 13)).foregroundStyle(Theme.danger)
                 } else {
                     ProgressView().controlSize(.mini)
                     Text(tr("Waiting for your other device…")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted)

@@ -73,7 +73,7 @@ const TITLE_BY_KIND: Record<string, string> = {
   downloads: "Downloads milestone",
   stars: "Ratings milestone",
   "collection-share": "A friend sent you a collection",
-  system: "Message from Harbor",
+  system: "Message from Loaf",
 };
 
 export function notifTitle(notif: CenterNotif, t: Translate): string {

@@ -23,27 +23,27 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
-/** A Harbor for TV release on GitHub that is newer than this install. */
+/** A Loaf for TV release on GitHub that is newer than this install. */
 data class TvRelease(val version: String, val notes: List<String>, val apkUrl: String, val apkBytes: Long)
 
 sealed interface UpdateStatus {
     data object Idle : UpdateStatus
     data class Downloading(val done: Long, val total: Long) : UpdateStatus
-    /** Android has to be told once that Harbor may install apps; [refused]: back from its page without that. */
+    /** Android has to be told once that Loaf may install apps; [refused]: back from its page without that. */
     data class NeedsPermission(val refused: Boolean = false) : UpdateStatus
     data object Installing : UpdateStatus
-    /** [byHand]: this TV keeps Harbor from installing, so what is left is its web browser. */
+    /** [byHand]: this TV keeps Loaf from installing, so what is left is its web browser. */
     data class Failed(val message: String, val byHand: Boolean = false) : UpdateStatus
 }
 
 /*
  * Some TVs have no page to allow installs on, or one that allows nothing. There the update goes on
  * all the same, since Android can ask about it itself; and when that comes to nothing, the TV's web
- * browser, which got Harbor onto it in the first place, gets the new version too.
+ * browser, which got Loaf onto it in the first place, gets the new version too.
  */
 
 internal fun byHand(host: AppHost) =
-    UpdateStatus.Failed("${host.thisDeviceFirst} doesn't let Harbor update itself. Get the new version in ${host.theDevice}'s web browser and install it from there.", byHand = true)
+    UpdateStatus.Failed("${host.thisDeviceFirst} doesn't let Loaf update itself. Get the new version in ${host.theDevice}'s web browser and install it from there.", byHand = true)
 
 /** After the browser was asked for: the address too, in case it didn't open or didn't download. */
 fun byHandAddress(host: AppHost, opened: Boolean) =
@@ -139,7 +139,7 @@ object Updates {
         context.packageManager.canRequestPackageInstalls()
 
     /**
-     * Opens the system page that allows Harbor to install apps: Harbor's own, else the list of all
+     * Opens the system page that allows Loaf to install apps: Loaf's own, else the list of all
      * apps, else the security settings, whichever this TV has. False when it has none of them.
      */
     fun askInstallPermission(context: Context): Boolean = sequenceOf(

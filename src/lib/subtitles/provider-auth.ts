@@ -89,7 +89,7 @@ function exactProviderOrigin(kind: SubtitleDownloadAuthKind, rawUrl: string): UR
 
 /**
  * Bind one exact provider key to an opaque process-wide handle. Desktop and
- * mobile keep the key in Rust so a result can move between Harbor WebViews
+ * mobile keep the key in Rust so a result can move between Loaf WebViews
  * without serializing the secret. The browser build keeps the same scoped
  * behavior in memory because it has no native process.
  */

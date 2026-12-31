@@ -18,7 +18,7 @@ struct LicencesPart: View {
     static let texts: [LicenceText] = [
         .init(file: "GPL-3.0-or-later", title: "GNU General Public License v3.0", about: trKey("The terms the Mac app is distributed under, as it includes mpv, FFmpeg and other GPL software.")),
         .init(file: "THIRD-PARTY-NOTICES", title: trKey("Mac app notices"), about: trKey("Every component in this build, with its version, its notices and where to get the source.")),
-        .init(file: "Harbor", title: "Harbor, MIT License", about: trKey("The licence Harbor itself is released under.")),
+        .init(file: "Loaf", title: "Loaf, MIT License", about: trKey("The licence Loaf itself is released under.")),
         .init(file: "MIT", title: "MIT License", about: trKey("Used by several components of this app.")),
         .init(file: "Apache-2.0", title: "Apache License 2.0", about: trKey("Used by librqbit and other components of this app.")),
         .init(file: "GPL-2.0-or-later", title: "GNU General Public License v2.0", about: trKey("Applies to mpv and FFmpeg as they are built here.")),
@@ -32,8 +32,8 @@ struct LicencesPart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 34) {
             VStack(alignment: .leading, spacing: 12) {
-                SettingHeading(title: "Harbor \(AppModel.version)",
-                               subtitle: tr("This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License."))
+                SettingHeading(title: "Loaf \(AppModel.version)",
+                               subtitle: tr("This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License."))
                 SettingLines {
                     WebLine(id: "source", title: tr("Source code for this version"), page: "\(HarborPages.repo)/releases/tag/v\(AppModel.version)") {}
                     WebLine(id: "terms", title: tr("Terms of Use"), page: HarborPages.terms) {}
@@ -43,7 +43,7 @@ struct LicencesPart: View {
             let there = Self.texts.filter { $0.url != nil }
             if !there.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
-                    SettingHeading(title: tr("Licence texts"), subtitle: tr("The full text of every licence covering software distributed with Harbor. Select any entry to save a copy."))
+                    SettingHeading(title: tr("Licence texts"), subtitle: tr("The full text of every licence covering software distributed with Loaf. Select any entry to save a copy."))
                     SettingLines {
                         ForEach(there) { t in
                             SettingLine(id: "licence.\(t.file)", title: tr(t.title), desc: t.about.map { tr($0) }, press: { save(t) }) {
@@ -56,8 +56,8 @@ struct LicencesPart: View {
             VStack(alignment: .leading, spacing: 12) {
                 SettingHeading(title: tr("Independence"))
                 ForEach([
-                    trKey("Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners."),
-                    trKey("Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned."),
+                    trKey("Loaf is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners."),
+                    trKey("Loaf hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned."),
                 ], id: \.self) {
                     Text(tr($0)).font(.system(size: 13)).foregroundStyle(Theme.inkMuted).lineSpacing(3).frame(maxWidth: 640, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                 }
@@ -86,7 +86,7 @@ struct LicencesPart: View {
     }
 }
 
-/// Whose data, services and code Harbor uses.
+/// Whose data, services and code Loaf uses.
 struct CreditsPart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 34) {

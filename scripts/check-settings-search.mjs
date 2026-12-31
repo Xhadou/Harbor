@@ -111,7 +111,7 @@ try {
   }
 
   const checked = QUERIES.filter((q) => !NO_SETTING.has(q)).length;
-  console.log("Harbor settings search\n");
+  console.log("Loaf settings search\n");
   console.log("  entries indexed: " + entries.length);
   console.log("  queries checked: " + checked);
   console.log("  mean results:    " + (total / checked).toFixed(1));

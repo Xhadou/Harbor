@@ -20,7 +20,7 @@ import kotlinx.serialization.json.JsonObject
 
 /** The pages of Settings about the account, its profiles and their addons. */
 sealed interface AccountStop {
-    data object Harbor : AccountStop
+    data object Loaf : AccountStop
     data object Stremio : AccountStop
     data object Profiles : AccountStop
     data class Profile(val id: String) : AccountStop
@@ -42,7 +42,7 @@ class AccountWay(val back: () -> Unit, val go: (AccountStop) -> Unit, val top: (
 fun AccountStopPage(parts: PhoneParts, stop: AccountStop, way: AccountWay) {
     if (!parts.app.active.hasSettings) return
     when (stop) {
-        AccountStop.Harbor -> HarborPage(parts, way.back)
+        AccountStop.Loaf -> HarborPage(parts, way.back)
         AccountStop.Stremio -> StremioPage(parts, way.back)
         AccountStop.Profiles -> ProfilesPage(parts, way)
         is AccountStop.Profile -> ProfilePage(parts, stop.id, way)
@@ -60,7 +60,7 @@ fun AccountStopPage(parts: PhoneParts, stop: AccountStop, way: AccountWay) {
 
 /** What went wrong, in a word over the page. */
 internal fun unsaid(note: String?) = Says.say(said(note) ?: tr("Couldn't save the change. Try again."), "exclamationmark.triangle")
-internal fun unreachable() = Says.say(tr("Couldn't reach Harbor. Check your connection and try again."), "exclamationmark.triangle")
+internal fun unreachable() = Says.say(tr("Couldn't reach Loaf. Check your connection and try again."), "exclamationmark.triangle")
 
 /** One change after another. The model turns away whatever comes while it is at one, so a second one waits here instead. */
 class Turns {

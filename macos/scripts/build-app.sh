@@ -1,8 +1,8 @@
 #!/bin/bash
-# Builds the native app in release and assembles "Harbor Native.app".
+# Builds the native app in release and assembles "Loaf Native.app".
 #   macos/scripts/build-app.sh [output folder]     (default: macos/Harbor/.build/app)
 # Its own bundle id (app.harbor.mac.native; HARBOR_BUNDLE_ID makes a separate test copy), storage and keychain service, so it never touches the
-# released Harbor. libmpv is linked from Homebrew for now (brew install mpv). Signed with an Apple
+# released Loaf. libmpv is linked from Homebrew for now (brew install mpv). Signed with an Apple
 # Development identity when the keychain has one, which keeps keychain access across rebuilds;
 # ad hoc otherwise.
 set -euo pipefail
@@ -12,7 +12,7 @@ pkg="$macos/Harbor"
 repo="$(cd "$macos/.." && pwd)"
 out="${1:-$pkg/.build/app}"
 bundle="${HARBOR_BUNDLE_ID:-app.harbor.mac.native}"
-app="$out/Harbor Native.app"
+app="$out/Loaf Native.app"
 version="$(git -C "$repo" describe --tags --match 'v*' --abbrev=0 2>/dev/null | sed 's/^v//' || true)"
 version="${version:-0.1.0}"
 build="$(git -C "$repo" rev-list --count HEAD 2>/dev/null || echo 1)"
@@ -28,7 +28,7 @@ bin="$(swift build "${flags[@]}" --show-bin-path)/HarborApp"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$bin" "$app/Contents/MacOS/Harbor Native"
+cp "$bin" "$app/Contents/MacOS/Loaf Native"
 # The Dock's icon follows light and dark by itself; the icns is for the places that know one icon only.
 xcrun actool "$macos/icon/AppIcon.icon" --compile "$app/Contents/Resources" --app-icon AppIcon --platform macosx --target-device mac \
   --minimum-deployment-target 26.0 --output-partial-info-plist /dev/null --output-format human-readable-text > /dev/null
@@ -52,7 +52,7 @@ cp "$repo"/public/kids/avatars/kid-*.webp "$app/Contents/Resources/kids/avatars/
 # The icons the Dock can wear.
 cp -R "$repo/src/assets/app-icons" "$app/Contents/Resources/app-icons"
 
-# The pictures of well-known addons, at the largest size they are shown in; Harbor's coast stands behind an addon without one.
+# The pictures of well-known addons, at the largest size they are shown in; Loaf's coast stands behind an addon without one.
 mkdir "$app/Contents/Resources/addon-logos"
 for f in torrentio torbox realdebrid alldebrid premiumize debridlink comet mediafusion aiostreams opensubtitles anime-kitsu streaming-catalogs easynews local-files; do
   sips -s format png -Z 256 "$repo"/src/assets/addon-logos/$f.* --out "$app/Contents/Resources/addon-logos/$f.png" >/dev/null
@@ -70,7 +70,7 @@ cp "$repo"/src/assets/service-logos/anime-flaticon.png "$lists/"
 cp "$pkg"/Lists/{lists,sports}.json "$repo"/src/data/curated/*.json "$repo"/src/data/film-registry/*.json "$repo"/src/data/awards.json "$repo"/src/data/criterion-spine.json \
   "$repo"/src/lib/providers/tmdb/brand-index.json "$repo"/src/lib/providers/tmdb/brand-index-top.json "$lists/"
 cp "$repo"/src/data/{crunchyroll-awards,taaf-awards,japan-media-arts-awards,r-anime-awards,animation-kobe-awards,anime-award-ids}.json "$lists/"
-# Sports: Harbor's own neutral pictures. League and team marks are loaded, never packed.
+# Sports: Loaf's own neutral pictures. League and team marks are loaded, never packed.
 mkdir -p "$lists/sports"
 cp "$repo"/public/sports/hero-photos/*.webp "$lists/sports/"
 # The marks of the streaming services, and of the ones Kitsu links to (AnimeDetails.mark).
@@ -140,9 +140,9 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key><string>$bundle</string>
-  <key>CFBundleName</key><string>Harbor Native</string>
-  <key>CFBundleDisplayName</key><string>Harbor Native</string>
-  <key>CFBundleExecutable</key><string>Harbor Native</string>
+  <key>CFBundleName</key><string>Loaf Native</string>
+  <key>CFBundleDisplayName</key><string>Loaf Native</string>
+  <key>CFBundleExecutable</key><string>Loaf Native</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIconName</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>

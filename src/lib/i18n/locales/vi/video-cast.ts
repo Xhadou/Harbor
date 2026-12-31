@@ -4,7 +4,7 @@ const videoCast: Record<string, string> = {
   "video.cast.localPicture": "Video vẫn phát trên máy tính này",
   "video.cast.speakerHelp": "Chỉnh âm lượng trên loa. Âm thanh qua mạng có thể chậm hơn hình ảnh.",
   "video.cast.return": "Đưa âm thanh về máy tính này",
-  "video.cast.airplay": "Harbor chưa hỗ trợ âm thanh AirPlay 2.",
+  "video.cast.airplay": "Loaf chưa hỗ trợ âm thanh AirPlay 2.",
   "video.cast.loading": "Đang kết nối với loa…",
   "video.cast.stop": "Dừng truyền",
   "video.cast.stopping": "Đang dừng loa…",

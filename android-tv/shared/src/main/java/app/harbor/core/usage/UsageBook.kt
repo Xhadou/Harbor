@@ -5,7 +5,7 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToLong
 
-/** What Harbor fetched and sent, by day, network, kind and title. It stays on this device. HarborKit's UsageBook.swift
+/** What Loaf fetched and sent, by day, network, kind and title. It stays on this device. HarborKit's UsageBook.swift
  *  keeps the same book and answers the same examples (Fixtures/usage.json). */
 @Serializable
 data class UsageBook(

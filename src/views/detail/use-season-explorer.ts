@@ -56,7 +56,7 @@ export type SeasonExplorerOptions = {
   /** Per-addon season synopsis maps, keyed by source id. */
   addonSeasonOverviews?: Record<string, { sourceName?: string; overviews: Record<number, string> }>;
   enabled?: boolean;
-  /** Harbor's proxy is only allowed for anime. Regular titles need their own key. */
+  /** Loaf's proxy is only allowed for anime. Regular titles need their own key. */
   allowProxy?: boolean;
 };
 

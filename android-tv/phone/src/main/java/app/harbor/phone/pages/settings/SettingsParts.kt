@@ -122,7 +122,7 @@ internal fun SetSwitch(title: String, on: Boolean, under: String? = null, modifi
     }
 }
 
-/** A page on the web, outside Harbor. */
+/** A page on the web, outside Loaf. */
 @Composable
 internal fun SetWeb(title: String, page: String, under: String? = null) {
     val web = LocalUriHandler.current

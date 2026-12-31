@@ -37,7 +37,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** A place left without a connection: here at once, over a new start, and sent once there is one. Harbor and Stremio are in memory. */
+/** A place left without a connection: here at once, over a new start, and sent once there is one. Loaf and Stremio are in memory. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlacesKeptTest {
     private val main = UnconfinedTestDispatcher()
@@ -100,7 +100,7 @@ class PlacesKeptTest {
 
     private fun until(what: () -> Boolean) = runBlocking { withTimeout(10_000) { while (!what()) delay(10) } }
 
-    /** Harbor as it starts, and the profile gone into. */
+    /** Loaf as it starts, and the profile gone into. */
     private fun starts(stremio: Boolean, holds: Set<String> = emptySet()): AppModel {
         if (stremio) prefs.map[DeviceOwner.STREMIO] = "key"
         val m = AppModel(Application(), FakeHost(prefs = prefs)).also { models += it }

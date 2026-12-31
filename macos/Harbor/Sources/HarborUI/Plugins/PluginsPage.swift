@@ -4,7 +4,7 @@ extension SettingsCatalog {
     static let plugins = SettingsPage(id: "plugins", label: trKey("Plugins"), symbol: "puzzlepiece.extension", under: .sources,
                                                     about: trKey("Scripts that look for streams on more sites."), tabs: [
         SettingsTab(id: "plugins", label: trKey("Plugins"), sections: [
-            SettingsSection(title: trKey("Use plugins"), subtitle: trKey("Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose."), rows: [
+            SettingsSection(title: trKey("Use plugins"), subtitle: trKey("Plugins look for streams on sites Loaf does not know about. Everything here was installed by you, from repositories you chose."), rows: [
                 toggle("pluginsEnabled", trKey("Use plugins"), trKey("Pause or resume every plugin at once, without removing anything.")),
                 toggle("pluginsGroupByRepo", trKey("Group by repository"),
                        trKey("Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.")),
@@ -17,7 +17,7 @@ extension SettingsCatalog {
             SettingsSection(rows: [toggle("plugins.link", trKey("Add a repository")), toggle("plugins.repos", trKey("Your repositories"))], view: .pluginRepos),
             SettingsSection(title: trKey("Checking for updates"), rows: [
                 toggle("pluginsAutoCheck", trKey("Check repositories daily"),
-                       trKey("Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.")),
+                       trKey("Once a day, look for newer versions and show an Update button here. Loaf never installs an update by itself.")),
             ]),
         ]),
     ])

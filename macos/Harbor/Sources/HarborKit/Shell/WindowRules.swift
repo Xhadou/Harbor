@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// Where Harbor's window stands: the first time it opens, and after full screen (display_fit.rs, fullscreen-state.ts).
+/// Where Loaf's window stands: the first time it opens, and after full screen (display_fit.rs, fullscreen-state.ts).
 public enum WindowRules {
     public static let first = CGSize(width: 1280, height: 800)
 

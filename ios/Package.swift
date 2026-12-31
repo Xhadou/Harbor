@@ -1,7 +1,7 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-// Harbor for iPhone. The rules, the data and mpv's core are the Mac app's own files, by link: one
+// Loaf for iPhone. The rules, the data and mpv's core are the Mac app's own files, by link: one
 // copy, and the Mac package knows nothing of this one.
 let package = Package(
     name: "HarborPhone",

@@ -14,7 +14,7 @@ data class PersonRef(val number: Long, val name: String, val photo: String?, /**
 
 /** A film collection of TMDB's, as a card. */
 data class SagaRef(val id: Long, val name: String, val backdrop: String? = null, val count: Int? = null) {
-    /** Half of Harbor's own choice has no number, only its name, by which it is looked up. */
+    /** Half of Loaf's own choice has no number, only its name, by which it is looked up. */
     val key: String get() = if (id > 0) "$id" else name
 }
 

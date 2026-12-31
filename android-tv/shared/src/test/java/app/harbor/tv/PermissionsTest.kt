@@ -47,7 +47,7 @@ class PermissionsTest {
         val p = SecondaryPrivileges.Default
         Capability.entries.forEach { assertTrue("$it", Permissions.allows(primary, p, it)) }
         SettingsTopic.entries.forEach { assertTrue("$it", Permissions.topicShown(primary, p, it)) }
-        // A TV without Harbor profiles has one person on it, who sees everything.
+        // A TV without Loaf profiles has one person on it, who sees everything.
         Capability.entries.forEach { assertTrue("$it", Permissions.allows(null, p, it)) }
     }
 

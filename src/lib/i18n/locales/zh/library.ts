@@ -43,8 +43,8 @@ const library: Record<string, string> = {
   "Queue drives Next/Previous": "由队列决定下一项/上一项",
   "Show sync indicator": "显示同步指示器",
   "Sync indicator": "同步指示器",
-  "Updating separated settings per profile, which may have reset your theme and keys. Harbor still has your old setup saved. Bring it back on this profile, then reload.":
-    "正在升级为按配置文件分别保存设置，这可能已重置你的主题和密钥。Harbor 仍保留着之前的设置。请将其恢复到此配置文件，然后重新加载。",
+  "Updating separated settings per profile, which may have reset your theme and keys. Loaf still has your old setup saved. Bring it back on this profile, then reload.":
+    "正在升级为按配置文件分别保存设置，这可能已重置你的主题和密钥。Loaf 仍保留着之前的设置。请将其恢复到此配置文件，然后重新加载。",
   "Watchlist bookmark": "待看列表书签",
   "Keep the Library Watchlist tab limited to titles you added in Stremio. Turn this off to also include anything Stremio auto-added when you pressed play.":
     "让媒体库的“稍后观看”标签页仅显示你在 Stremio 中添加的作品。关闭此项后，还会显示你按下播放时由 Stremio 自动添加的所有内容。",
@@ -58,33 +58,33 @@ const library: Record<string, string> = {
     "扫描 Stremio 媒体库，并重写所有不完全符合 Stremio 架构的项目。",
   "Show each addon's results in the order it returned them, grouped by your addon list. Matches the Stremio and Vidi apps.":
     "按各插件返回的原始顺序显示结果，并依照你的插件列表分组。与 Stremio 和 Vidi 应用一致。",
-  "Harbor pulls your addon collection from Stremio. Manage individual addons in Streaming sources.":
-    "Harbor 会从 Stremio 获取你的插件集合。可在“流媒体来源”中管理各个插件。",
+  "Loaf pulls your addon collection from Stremio. Manage individual addons in Streaming sources.":
+    "Loaf 会从 Stremio 获取你的插件集合。可在“流媒体来源”中管理各个插件。",
   "Theme Library": "主题库",
   "Pick a layout, set colors and fonts, save it to your library. No code needed.":
     "选择布局并设置颜色和字体，然后保存到主题库。无需编写代码。",
   "Open library": "打开主题库",
   "{name} imported to your library": "已将 {name} 导入主题库",
-  "Use my Trakt avatar as my Harbor avatar": "使用我的 Trakt 头像作为 Harbor 头像",
-  "Use my Simkl avatar as my Harbor avatar": "使用我的 Simkl 头像作为 Harbor 头像",
+  "Use my Trakt avatar as my Loaf avatar": "使用我的 Trakt 头像作为 Loaf 头像",
+  "Use my Simkl avatar as my Loaf avatar": "使用我的 Simkl 头像作为 Loaf 头像",
   "Sync now": "立即同步",
   "Sign in to sync your library, watch progress, and addons.": "登录以同步媒体库、观看进度和插件。",
   "URL is saved and ready to share.": "URL 已保存，可以分享。",
   "Connect your Trakt account": "连接你的 Trakt 账户",
   "Connect Trakt": "连接 Trakt",
   "About Trakt": "关于 Trakt",
-  "Wear your Trakt profile picture across Harbor instead of the default.":
-    "在 Harbor 各处使用你的 Trakt 头像，而非默认头像。",
+  "Wear your Trakt profile picture across Loaf instead of the default.":
+    "在 Loaf 各处使用你的 Trakt 头像，而非默认头像。",
   "Disconnect from Trakt": "断开 Trakt 连接",
   "Disconnect Trakt? Scrobbles and syncs will stop until you reconnect.":
     "要断开 Trakt 连接吗？重新连接前，播放记录上报和同步将停止。",
   "Connect your Simkl account": "连接你的 Simkl 账户",
   "Connect Simkl": "连接 Simkl",
   "About Simkl": "关于 Simkl",
-  "Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.":
-    "Harbor 会在 Simkl 上将你看完的内容标记为已观看，并同步你的想看片单。",
-  "Wear your Simkl profile picture across Harbor instead of the default.":
-    "在 Harbor 各处使用你的 Simkl 头像，而非默认头像。",
+  "Loaf will mark what you finish as watched on Simkl and sync your plan-to-watch list.":
+    "Loaf 会在 Simkl 上将你看完的内容标记为已观看，并同步你的想看片单。",
+  "Wear your Simkl profile picture across Loaf instead of the default.":
+    "在 Loaf 各处使用你的 Simkl 头像，而非默认头像。",
   "Disconnect from Simkl": "断开 Simkl 连接",
   "Disconnect Simkl? Syncing will stop until you reconnect.":
     "要断开 Simkl 连接吗？重新连接前，同步将停止。",
@@ -115,15 +115,15 @@ const library: Record<string, string> = {
   "Custom calendar": "自定义日历",
   "Library, watch progress, and addon collection sync from this account.":
     "媒体库、观看进度和插件集合会从此账户同步。",
-  "Saved {d} from Harbor {a}.": "已从 Harbor {a} 保存 {d}。",
+  "Saved {d} from Loaf {a}.": "已从 Loaf {a} 保存 {d}。",
   "Scans your Stremio library and rewrites any item whose shape doesn't match Stremio's exact schema. Safe to run anytime; only items that need fixing get touched.":
     "扫描你的 Stremio 媒体库，并重写结构不符合 Stremio 精确数据规范的项目。可随时安全运行，只会修改需要修复的项目。",
   "Watchlist shows only saved titles": "片单仅显示已保存的内容",
   "Clear all saved frames": "清除所有已保存的帧",
-  "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.":
-    "这会用该文件中保存的 {n} 个条目替换当前 Harbor 配置，包括主题、首页布局、设置、插件、个人资料等。Stremio 登录状态保持不变。完成后 Harbor 将重新加载。",
-  "Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).":
-    "Harbor 的应用内安装器会以动画展示 manifest 安装过程，让你无需离开当前页面。Harbor 安装的所有内容也会同步到你的 Stremio 账户，因此官方应用仍是规范内容库。关闭此选项后，stremio:// 链接将仅由 Stremio 处理；但从 Harbor 内触发的安装仍会由 Harbor 完成，包括“配置并安装”、粘贴和拖放。",
+  "This replaces your current Loaf setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Loaf reloads when it finishes.":
+    "这会用该文件中保存的 {n} 个条目替换当前 Loaf 配置，包括主题、首页布局、设置、插件、个人资料等。Stremio 登录状态保持不变。完成后 Loaf 将重新加载。",
+  "Loaf's in-app installer animates the manifest install and keeps you in context. Anything Loaf installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Loaf still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).":
+    "Loaf 的应用内安装器会以动画展示 manifest 安装过程，让你无需离开当前页面。Loaf 安装的所有内容也会同步到你的 Stremio 账户，因此官方应用仍是规范内容库。关闭此选项后，stremio:// 链接将仅由 Stremio 处理；但从 Loaf 内触发的安装仍会由 Loaf 完成，包括“配置并安装”、粘贴和拖放。",
   "A new version is ready to download.": "新版本已可下载。",
   "Save an OMDB key in Library & metadata to enable rating fetches.":
     "在“媒体库与元数据”中保存 OMDB 密钥，以启用评分获取功能。",
@@ -137,8 +137,8 @@ const library: Record<string, string> = {
     "播放看过一部分的内容时，显示提示，让您选择从上次位置继续或从头开始。也适用于从 Stremio 或 Trakt 同步的项目。",
   "Please add your TMDB API key in the Library & Metadata settings to view this folder.":
     "请在“媒体库与元数据”设置中添加 TMDB API 密钥，以查看此文件夹。",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
-    "通过 Stremboxd 桥接服务，将你的 Letterboxd 想看清单、日记、喜欢的电影和列表导入 Harbor。",
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
+    "通过 Stremboxd 桥接服务，将你的 Letterboxd 想看清单、日记、喜欢的电影和列表导入 Loaf。",
   "Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.":
     "公开模式只需用户名，即可访问想看清单、喜欢的电影、热门电影和 Top 250，无需密码。",
   "Remove list": "移除列表",
@@ -161,10 +161,10 @@ const library: Record<string, string> = {
   "Download the desktop app to use shaders.": "下载桌面应用以使用着色器。",
   "Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.":
     "可随时安全清除。这里的任何操作都不会影响观看记录、媒体库、主题或登录状态。",
-  "Harbor searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
-    "Harbor 会同时搜索你启用的所有来源，然后合并结果并去重，生成一份简洁列表。关闭某个来源即可停止从中获取字幕。",
-  "What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows.":
-    "决定主视觉区显示的内容。“热门趋势”显示 Harbor 提供的最新热门榜单，并在一天中持续刷新。“经典”则使用你自己的首页横栏。",
+  "Loaf searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
+    "Loaf 会同时搜索你启用的所有来源，然后合并结果并去重，生成一份简洁列表。关闭某个来源即可停止从中获取字幕。",
+  "What fills the hero. Trending is a fresh top list from Loaf, refreshed through the day. Classic uses your own Home rows.":
+    "决定主视觉区显示的内容。“热门趋势”显示 Loaf 提供的最新热门榜单，并在一天中持续刷新。“经典”则使用你自己的首页横栏。",
   "Results from addons higher in this list come first. If one finds nothing, the next fills in.":
     "此列表中位置较高的插件结果会优先显示。如果某个插件没有结果，则由下一个插件补上。",
   "Remove from list": "从列表中移除",
@@ -180,7 +180,7 @@ const library: Record<string, string> = {
   "Review saved": "短评已保存",
   "Unlike list": "取消点赞列表",
   "Like list": "点赞列表",
-  "Harbor list": "Harbor 列表",
+  "Loaf list": "Loaf 列表",
   "Share list": "分享列表",
   "List link": "列表链接",
   "List full": "列表已满",
@@ -224,8 +224,8 @@ const library: Record<string, string> = {
   "Download this season": "下载本季",
   "Season saved offline": "本季已保存，可离线观看",
   "Auto-download new episodes": "自动下载新剧集",
-  "Point Harbor at your self-hosted library to browse and install sources":
-    "将 Harbor 连接到你的自托管媒体库，以浏览和安装源",
+  "Point Loaf at your self-hosted library to browse and install sources":
+    "将 Loaf 连接到你的自托管媒体库，以浏览和安装源",
   "Library is everything from Stremio, Trakt, and this device; Hide watched leaves only what you haven't watched yet. History is what you've watched. Local is files on your computer.":
     "媒体库包含来自 Stremio、Trakt 和此设备的所有内容；开启“隐藏已看”后只保留你尚未观看的片名。观看历史包含你看过的内容。本地内容是你电脑上的文件。",
   "Hide watched": "隐藏已看",
@@ -252,8 +252,8 @@ const library: Record<string, string> = {
     "已设置。如果之后字幕逐渐不同步，请向前播放一段，并在后面的字幕行再次点按“从此处同步”以校正偏移。",
   "Sync subtitles": "同步字幕",
   "Loading your library…": "正在加载你的媒体库…",
-  "This one installs through Harbor Shipyard, but the update manifest carries no signature for it. Harbor will not run an installer it cannot verify. Download it and run it yourself.":
-    "此更新通过 Harbor Shipyard 安装，但更新清单中没有它的签名。Harbor 不会运行无法验证的安装程序。请下载后自行运行。",
+  "This one installs through Loaf Shipyard, but the update manifest carries no signature for it. Loaf will not run an installer it cannot verify. Download it and run it yourself.":
+    "此更新通过 Loaf Shipyard 安装，但更新清单中没有它的签名。Loaf 不会运行无法验证的安装程序。请下载后自行运行。",
   "Download installer": "下载安装程序",
   "Your collection.": "你的收藏。",
   "Watchlist only": "仅待看清单",
@@ -263,8 +263,8 @@ const library: Record<string, string> = {
   "Confirm remove from library": "确认从媒体库中移除",
   "No history yet": "暂无观看历史",
   "Your watchlist is empty": "你的待看清单为空",
-  'Right-click any title in Harbor or hit "Add to Watchlist" on its detail page to save it here.':
-    "右键单击 Harbor 中的任意标题，或在其详情页点击“添加到待看清单”，即可保存到这里。",
+  'Right-click any title in Loaf or hit "Add to Watchlist" on its detail page to save it here.':
+    "右键单击 Loaf 中的任意标题，或在其详情页点击“添加到待看清单”，即可保存到这里。",
   "Couldn't load the calendar": "无法加载日历",
   "Upcoming items from your watchlist": "待看清单中即将上线的内容",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
@@ -336,8 +336,8 @@ const library: Record<string, string> = {
   "Add a list": "添加列表",
   "Add list": "添加列表",
   "List URL or ID": "列表 URL 或 ID",
-  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
-    "粘贴来自 Trakt、MDBList、TMDB、Letterboxd、IMDb 或 MyAnimeList 的公开列表。Harbor 会导入其中的作品，并保持海报清晰。",
+  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Loaf pulls the titles in and keeps the artwork sharp.":
+    "粘贴来自 Trakt、MDBList、TMDB、Letterboxd、IMDb 或 MyAnimeList 的公开列表。Loaf 会导入其中的作品，并保持海报清晰。",
   "Search every collection on TMDB...": "搜索 TMDB 上的所有系列合集…",
   "That's every collection TMDB knows about.": "以上是 TMDB 收录的全部系列合集。",
   "That's every {category} collection we could find.": "以上是我们能找到的全部{category}系列合集。",
@@ -384,10 +384,10 @@ const library: Record<string, string> = {
   "You can switch later in Settings under Library & metadata.":
     "之后可在“设置”的“媒体库与元数据”中切换。",
   "Library and addons will sync in once you're past setup.":
-    "完成设置后，媒体库和插件将同步到 Harbor。",
+    "完成设置后，媒体库和插件将同步到 Loaf。",
   "Your Discovery Queue": "你的发现队列",
-  "Anyone with the link can open this collection once your Harbor server is live.":
-    "Harbor 服务器上线后，任何获得链接的人都可以打开此合集。",
+  "Anyone with the link can open this collection once your Loaf server is live.":
+    "Loaf 服务器上线后，任何获得链接的人都可以打开此合集。",
   "The collection shows up as its own row you can reorder or hide from that page.":
     "该合集会显示为一个独立内容栏，你可以在该页面调整其顺序或将其隐藏。",
   "This collection is no longer here.": "此合集已不在这里。",
@@ -404,16 +404,16 @@ const library: Record<string, string> = {
     "你的插件合集已在其他设备上更改。未写入任何内容。",
   "Stremio didn't confirm the save. Your collection may be unchanged. Retry will re-check before writing again.":
     "Stremio 未确认保存。你的合集可能没有变化。重试时会先重新检查，再尝试写入。",
-  "Saved, but Harbor couldn't confirm the new order. Retry to re-check.":
-    "已保存，但 Harbor 无法确认新顺序。请重试以重新检查。",
+  "Saved, but Loaf couldn't confirm the new order. Retry to re-check.":
+    "已保存，但 Loaf 无法确认新顺序。请重试以重新检查。",
   "Stremio reports a different order than was saved.": "Stremio 报告的顺序与已保存的顺序不同。",
-  "A safety copy of your addon order. One is saved automatically before Harbor writes any change, and you can save one yourself any time. The five most recent are kept.":
-    "插件顺序的安全副本。Harbor 每次写入更改前都会自动保存一个，你也可以随时手动保存。系统会保留最近五个。",
+  "A safety copy of your addon order. One is saved automatically before Loaf writes any change, and you can save one yourself any time. The five most recent are kept.":
+    "插件顺序的安全副本。Loaf 每次写入更改前都会自动保存一个，你也可以随时手动保存。系统会保留最近五个。",
   "+ Watchlist": "+ 片单",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
-    "要将 Harbor 片单中的 {n} 部作品添加到 Trakt 吗？Trakt 会跳过已有的作品。",
-  "Add {n} titles from your Trakt watchlist to Harbor?":
-    "要将 Trakt 片单中的 {n} 部作品添加到 Harbor 吗？",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.":
+    "要将 Loaf 片单中的 {n} 部作品添加到 Trakt 吗？Trakt 会跳过已有的作品。",
+  "Add {n} titles from your Trakt watchlist to Loaf?":
+    "要将 Trakt 片单中的 {n} 部作品添加到 Loaf 吗？",
   "Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.":
     "为其他人添加个人资料，每个人都能保留各自的“继续观看”、观看历史和进度。",
   "Add a TMDB key in Settings → Library to power this view.":
@@ -421,9 +421,9 @@ const library: Record<string, string> = {
   "Add a TMDB key in Settings → Library to search.":
     "在“设置 → 媒体库”中添加 TMDB 密钥以进行搜索。",
   "Add to watchlist": "添加到片单",
-  "Added {n} to your Harbor watchlist": "已将 {n} 部作品添加到你的 Harbor 片单",
-  "Authorize Harbor on Simkl": "在 Simkl 上授权 Harbor",
-  "Authorize Harbor on Trakt": "在 Trakt 上授权 Harbor",
+  "Added {n} to your Loaf watchlist": "已将 {n} 部作品添加到你的 Loaf 片单",
+  "Authorize Loaf on Simkl": "在 Simkl 上授权 Loaf",
+  "Authorize Loaf on Trakt": "在 Trakt 上授权 Loaf",
   Calendar: "日历",
   "Choose which Simkl rails appear on your home screen.": "选择要在主屏幕上显示的 Simkl 内容栏。",
   "Clear history": "清除历史记录",
@@ -444,15 +444,14 @@ const library: Record<string, string> = {
   "Download this build": "下载此版本",
   "Download this build's installer, then run it over your current copy":
     "下载此版本的安装程序，然后运行并覆盖当前安装。",
-  "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
-    "使用此 Harbor 的每个人都拥有各自的观看历史、头像、颜色和可选 PIN。可随时切换。",
+  "Everyone who uses this Loaf gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
+    "使用此 Loaf 的每个人都拥有各自的观看历史、头像、颜色和可选 PIN。可随时切换。",
   "Export to Trakt": "导出到 Trakt",
   Favorite: "收藏",
   "Found {n}: {names}. Saved under the wrong id by the 0.9.65 bug, which breaks Continue Watching and Trakt marking.":
     "找到 {n} 个：{names}。由于 0.9.65 版本的错误，这些内容被保存到了错误的 ID 下，导致“继续观看”和 Trakt 标记失效。",
   "Full list": "完整列表",
-  "Harbor keeps your MyAnimeList watch progress in sync.":
-    "Harbor 会同步你的 MyAnimeList 观看进度。",
+  "Loaf keeps your MyAnimeList watch progress in sync.": "Loaf 会同步你的 MyAnimeList 观看进度。",
   "Import from Trakt": "从 Trakt 导入",
   "In your local library": "在你的本地媒体库中",
   "Live preview is on. Done and Save both keep what you've picked as your Custom theme. Reset reverts the editor to the saved palette.":
@@ -464,8 +463,8 @@ const library: Record<string, string> = {
   "Move your watchlist": "迁移你的片单",
   "Movies you've watched and shows you've made progress on stop appearing in the built-in catalog rows, using your local watch history (and Trakt if connected). Continue Watching is never touched.":
     "你看过的电影和已有观看进度的剧集将不再出现在内置目录栏中。此功能使用本地观看历史记录（如已连接 Trakt，也会使用其记录）。“继续观看”不受影响。",
-  "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Harbor writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
-    "“媒体库”→“本地”选项卡的设置：从你自己的硬盘中扫描的文件夹。导出元数据时，Harbor 会写入 Kodi 样式的 .nfo 文件，并按下方尺寸将图片下载到每个文件旁边。",
+  "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Loaf writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
+    "“媒体库”→“本地”选项卡的设置：从你自己的硬盘中扫描的文件夹。导出元数据时，Loaf 会写入 Kodi 样式的 .nfo 文件，并按下方尺寸将图片下载到每个文件旁边。",
   Queue: "播放队列",
   "Rate on SIMKL": "在 SIMKL 上评分",
   "Read titles, ids, and any poster/logo/backdrop already saved next to your files. Missing images are filled from TMDB.":
@@ -501,8 +500,8 @@ const library: Record<string, string> = {
     "看完单集时，将观看进度和列表同步到 MyAnimeList。",
   "Text Sync": "文本同步",
   "This is in your local library": "此内容位于你的本地媒体库中",
-  "Track everything you watch, see your watchlist, and get personalized recommendations on Harbor's home page. Free at trakt.tv.":
-    "记录你观看的所有内容、查看片单，并在 Harbor 首页获取个性化推荐。可在 trakt.tv 免费使用。",
+  "Track everything you watch, see your watchlist, and get personalized recommendations on Loaf's home page. Free at trakt.tv.":
+    "记录你观看的所有内容、查看片单，并在 Loaf 首页获取个性化推荐。可在 trakt.tv 免费使用。",
   Trakt: "Trakt",
   "Trakt account limit reached. Upgrade to Trakt VIP or trim your watchlist.":
     "已达到 Trakt 账户上限。请升级到 Trakt VIP 或精简片单。",
@@ -539,16 +538,16 @@ const library: Record<string, string> = {
   "Couldn't load this collection": "无法加载此合集",
   "How cards look across Home, Discover, and your library. The preview updates live.":
     "卡片在首页、发现和媒体库中的外观。预览会实时更新。",
-  "Installed and detected. Harbor found the native svpflow plugins and VapourSynth script library.":
-    "已安装且已检测到。Harbor 已找到原生 svpflow 插件和 VapourSynth 脚本库。",
-  "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
-    "请先登录你的 Harbor 账号。导入的评分会保存到你的个人资料中。",
+  "Installed and detected. Loaf found the native svpflow plugins and VapourSynth script library.":
+    "已安装且已检测到。Loaf 已找到原生 svpflow 插件和 VapourSynth 脚本库。",
+  "Sign in to your Loaf account first. Imported ratings are saved to your profile.":
+    "请先登录你的 Loaf 账号。导入的评分会保存到你的个人资料中。",
   "Account & sync": "账号与同步",
   "Blur Trakt comments by default": "默认模糊 Trakt 评论",
   "Bring in your Stremio library": "导入你的 Stremio 媒体库",
-  "Changes not saved to your Harbor account yet": "更改尚未保存到你的 Harbor 账户",
-  "Clears the saved URL so you can point Harbor at another relay.":
-    "清除已保存的 URL，以便将 Harbor 指向其他中继。",
+  "Changes not saved to your Loaf account yet": "更改尚未保存到你的 Loaf 账户",
+  "Clears the saved URL so you can point Loaf at another relay.":
+    "清除已保存的 URL，以便将 Loaf 指向其他中继。",
   "Comments and reviews on detail pages stay blurred until you reveal them, even when they are not tagged as spoilers. This one switch covers Trakt and Letterboxd.":
     "详情页上的评论和影评会保持模糊，直到你主动显示，即使它们未标记为剧透。此开关同时适用于 Trakt 和 Letterboxd。",
   "Could not reach the extension list. Check your server connection and try again.":
@@ -576,17 +575,17 @@ const library: Record<string, string> = {
   "Picks up at your saved spot instead of the start.": "从保存的位置继续，而不是从头开始。",
   'Posters, logos, and title art load in the first available language from this list. "Original" uses the title\'s own language. Needs a TMDB key.':
     "海报、徽标和标题图会优先使用此列表中首个可用的语言加载。“原始语言”会使用作品自身的语言。需要 TMDB 密钥。",
-  "Press Play and Harbor picks the source itself instead of opening the list.":
-    "按下“播放”后，Harbor 会自行选择片源，而不会打开列表。",
+  "Press Play and Loaf picks the source itself instead of opening the list.":
+    "按下“播放”后，Loaf 会自行选择片源，而不会打开列表。",
   "Publish a theme, share a list, keep both when you reinstall.":
     "发布主题、分享片单，并在重新安装后保留两者。",
   "Re-download": "重新下载",
   "Rotten Tomatoes, Metacritic, Letterboxd, Trakt and Simkl scores on the TV need an MDBList key entered on the TV.":
     "电视端的 Rotten Tomatoes、Metacritic、Letterboxd、Trakt 和 Simkl 评分需要在电视上输入 MDBList 密钥。",
-  "Saved on this device. Another Harbor install starts fresh.":
-    "已保存在此设备上。其他 Harbor 实例将从全新状态开始。",
-  "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
-    "已于 {when} 从 Harbor {app} 保存。你的 Stremio 登录状态不受影响。",
+  "Saved on this device. Another Loaf install starts fresh.":
+    "已保存在此设备上。其他 Loaf 实例将从全新状态开始。",
+  "Saved {when} from Loaf {app}. Your Stremio sign-in stays as is.":
+    "已于 {when} 从 Loaf {app} 保存。你的 Stremio 登录状态不受影响。",
   "Search your library": "搜索你的媒体库",
   "See every TVDB list": "查看所有 TVDB 列表",
   "Shader library": "着色器库",
@@ -596,8 +595,8 @@ const library: Record<string, string> = {
   "Simkl community scores on detail pages, and your own star ratings.":
     "在详情页显示 Simkl 社区评分和你自己的星级评分。",
   "Simkl connection": "Simkl 连接",
-  "Skip this and Harbor still works. Your library just stays local.":
-    "跳过后 Harbor 仍可正常使用，只是你的媒体库将仅保存在本地。",
+  "Skip this and Loaf still works. Your library just stays local.":
+    "跳过后 Loaf 仍可正常使用，只是你的媒体库将仅保存在本地。",
   "Sources & library": "来源与媒体库",
   "Stremio library signed in": "已登录 Stremio 媒体库",
   "Strips the source list back to name and size.": "将来源列表精简为仅显示名称和大小。",
@@ -632,8 +631,8 @@ const library: Record<string, string> = {
   "{label}, sync options": "{label}，同步选项",
   "Auto sync": "自动同步",
   "Cancel sync": "取消同步",
-  "Choose one season package. Harbor will match and download every available episode from it.":
-    "请选择一个整季资源包。Harbor 会匹配并下载其中所有可用剧集。",
+  "Choose one season package. Loaf will match and download every available episode from it.":
+    "请选择一个整季资源包。Loaf 会匹配并下载其中所有可用剧集。",
   "Delete this collection?": "要删除此合集吗？",
   "Edit collection": "编辑合集",
   "Enter your username and the recovery key you saved. We'll set a new password and sign you in.":
@@ -660,14 +659,14 @@ const library: Record<string, string> = {
   "Sync point {n}": "同步点 {n}",
   "Could not queue these episodes.": "无法将这些剧集加入队列。",
   "Download episode by episode": "逐集下载",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#one":
-    "要将 Harbor 片单中的 {n} 个条目添加到 Trakt 吗？Trakt 会跳过已有条目。",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
-    "要将 Harbor 片单中的 {n} 个条目添加到 Trakt 吗？Trakt 会跳过已有条目。",
-  "Add {n} titles from your Trakt watchlist to Harbor?#one":
-    "要将 Trakt 片单中的 {n} 个条目添加到 Harbor 吗？",
-  "Add {n} titles from your Trakt watchlist to Harbor?#few":
-    "要将 Trakt 片单中的 {n} 个条目添加到 Harbor 吗？",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#one":
+    "要将 Loaf 片单中的 {n} 个条目添加到 Trakt 吗？Trakt 会跳过已有条目。",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.#few":
+    "要将 Loaf 片单中的 {n} 个条目添加到 Trakt 吗？Trakt 会跳过已有条目。",
+  "Add {n} titles from your Trakt watchlist to Loaf?#one":
+    "要将 Trakt 片单中的 {n} 个条目添加到 Loaf 吗？",
+  "Add {n} titles from your Trakt watchlist to Loaf?#few":
+    "要将 Trakt 片单中的 {n} 个条目添加到 Loaf 吗？",
   "Remove {n} items from your library? Files on your disk are not deleted.#one":
     "要从媒体库中移除 {n} 个条目吗？不会删除磁盘上的文件。",
   "Remove {n} items from your library? Files on your disk are not deleted.#few":
@@ -698,19 +697,19 @@ const library: Record<string, string> = {
     "每个主题都在沙盒中运行，并会经过扫描和审核后才进入资源库，因此你可以放心尝试任何外观。",
   "The settings page has a list down the left. Click API near the bottom.":
     "设置页面左侧有一个列表。点击接近底部的 API 选项。",
-  "Sends the context above straight to the Harbor team. No keys or library data.":
-    "将上述上下文直接发送给 Harbor 团队，不含任何密钥或媒体库数据。",
+  "Sends the context above straight to the Loaf team. No keys or library data.":
+    "将上述上下文直接发送给 Loaf 团队，不含任何密钥或媒体库数据。",
   "Saved to your library.": "已保存到你的媒体库。",
   "In My List": "已在我的列表中",
   "Add to My List": "添加到我的列表",
-  "Your library lives on Harbor. Connect to your computer and it shows up here.":
-    "你的媒体库在 Harbor 中。连接到电脑后，就会显示在这里。",
+  "Your library lives on Loaf. Connect to your computer and it shows up here.":
+    "你的媒体库在 Loaf 中。连接到电脑后，就会显示在这里。",
   "Adds Letterboxd and Trakt community ratings to detail pages, covering what OMDb misses.":
     "在详情页添加 Letterboxd 和 Trakt 社区评分，补充 OMDb 未涵盖的内容。",
   "Once saved, every poster gets re-rendered with IMDb, Rotten Tomatoes, and Metacritic stamped on it.":
     "保存后，每张海报都会重新渲染，并印上 IMDb、Rotten Tomatoes 和 Metacritic 评分。",
-  "Every theme you share gets a private owner token. On the device where you shared it, Harbor saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
-    "你分享的每个主题都有一个私密所有者令牌。在分享该主题的设备上，Harbor 会自动保存令牌，因此这些主题会显示在这里，轻点一下即可认领。要认领其他设备上分享的主题，请在下方粘贴对应令牌。现在新分享的主题会直接绑定到你的账号，因此以后无需再执行此操作。",
+  "Every theme you share gets a private owner token. On the device where you shared it, Loaf saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
+    "你分享的每个主题都有一个私密所有者令牌。在分享该主题的设备上，Loaf 会自动保存令牌，因此这些主题会显示在这里，轻点一下即可认领。要认领其他设备上分享的主题，请在下方粘贴对应令牌。现在新分享的主题会直接绑定到你的账号，因此以后无需再执行此操作。",
   "Open the library, hit Share a theme, and your first publication shows up here with its review status, downloads, and version history.":
     "打开媒体库，点击“分享主题”。首次发布后，这里将显示审核状态、下载量和版本历史。",
   "Paused on Trakt": "已在 Trakt 上暂停观看",

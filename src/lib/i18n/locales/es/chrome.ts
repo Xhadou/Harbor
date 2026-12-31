@@ -93,9 +93,9 @@ const chrome: Record<string, string> = {
   "profile.new": "Nuevo perfil",
   "profile.primary": "Principal",
   "profile.signedIn": "Sesión iniciada en Stremio",
-  "Signed in to Harbor": "Sesión iniciada en Harbor",
-  "Signed out of Harbor": "Sesión cerrada en Harbor",
-  "Sign out of Harbor": "Cerrar sesión en Harbor",
+  "Signed in to Loaf": "Sesión iniciada en Loaf",
+  "Signed out of Loaf": "Sesión cerrada en Loaf",
+  "Sign out of Loaf": "Cerrar sesión en Loaf",
   "profile.signOut": "Cerrar sesión en Stremio",
   "profile.switch": "Cambiar de perfil",
   "profile.whoWatching": "¿Quién está viendo?",
@@ -121,7 +121,7 @@ const chrome: Record<string, string> = {
   "welcome.dismiss": "Comenzar",
   "welcome.subtitle":
     "La interfaz ahora está en árabe. Puedes volver a cambiarla cuando quieras desde Configuración.",
-  "welcome.title": "Te damos la bienvenida a Harbor",
+  "welcome.title": "Te damos la bienvenida a Loaf",
   "Who's watching?": "¿Quién está viendo?",
 };
 

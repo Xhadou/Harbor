@@ -156,7 +156,7 @@ export class JellyfinEmbyAdapter implements MediaServerAdapter {
   }
   private headers(connection?: MediaServerConnection, token?: string): Record<string, string> {
     const auth = token ?? (connection ? mediaServerToken(connection) : null);
-    const value = `MediaBrowser Client="Harbor", Device="Harbor", DeviceId="harbor", Version="1"${auth ? `, Token="${auth}"` : ""}`;
+    const value = `MediaBrowser Client="Loaf", Device="Loaf", DeviceId="harbor", Version="1"${auth ? `, Token="${auth}"` : ""}`;
     // Jellyfin (and current Emby) authenticate with the standard Authorization
     // header. The X-Emby-Authorization header is legacy: some Jellyfin
     // deployments reject it with a 400, so Jellyfin never sends it. Emby still
@@ -435,7 +435,7 @@ export class JellyfinEmbyAdapter implements MediaServerAdapter {
               AllowAudioStreamCopy: false,
               PlaySessionId: sessionId,
               DeviceProfile: {
-                Name: "Harbor",
+                Name: "Loaf",
                 MaxStreamingBitrate: maxBitrate,
                 MaxStaticBitrate: maxBitrate,
                 MusicStreamingTranscodingBitrate: 192000,

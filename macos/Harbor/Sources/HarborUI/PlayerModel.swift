@@ -141,7 +141,7 @@ final class PlayerModel {
         player = Player(.headless)
         player.state.pose(position: 1342, duration: 6420, chapters: [0, 900, 2400, 5400].map { Chapter($0 * 1000, "") })
         let film = app.home.hero.first
-        request = PlaybackRequest(atHome: film ?? TitleRef(id: "", type: "movie", name: "Harbor"), meta: nil, videoId: "")
+        request = PlaybackRequest(atHome: film ?? TitleRef(id: "", type: "movie", name: "Loaf"), meta: nil, videoId: "")
         self.app = app
         picture = PictureModel(player: player, app: app)
         subtitles = SubtitleFinder(app: app)

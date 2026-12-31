@@ -41,36 +41,36 @@ const misc: Record<string, string> = {
   "Injected into a fixed-position layer above the app (pointer-events disabled by default). Wrap in a div with pointer-events:auto to make it interactive.":
     "تُحقن في طبقة ثابتة فوق التطبيق. ضعها في div مع pointer-events:auto لجعلها تفاعلية.",
   "Custom code": "كود مخصص",
-  "Power-user knob. Inject your own CSS, JS, and HTML into Harbor. Lives in your local settings; nothing leaves your machine.":
+  "Power-user knob. Inject your own CSS, JS, and HTML into Loaf. Lives in your local settings; nothing leaves your machine.":
     "أداة للمحترفين. احقن أكواد CSS و JS و HTML الخاصة بك. يتم حفظها في إعداداتك المحلية ولا شيء يغادر جهازك.",
-  "You're modding your own client. Custom JS has full access to your Harbor session. Only paste code you wrote or fully trust.":
+  "You're modding your own client. Custom JS has full access to your Loaf session. Only paste code you wrote or fully trust.":
     "أنت تقوم بتعديل نسختك الخاصة. الكود يمتلك وصولاً كاملاً لجلستك. لا تلصق إلا أكواداً تثق بها تماماً.",
 
   "Close to the system tray": "التصغير إلى علبة النظام (System tray)",
-  "Closing the window tucks Harbor into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.":
-    "إغلاق النافذة يُخفي Harbor في العلبة بدلاً من إنهائه تماماً، ليُفتح لاحقاً بلمح البصر. انقر بالزر الأيمن على الأيقونة للتحكم السريع، أو اختر 'إنهاء' لإغلاقه بالكامل.",
+  "Closing the window tucks Loaf into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.":
+    "إغلاق النافذة يُخفي Loaf في العلبة بدلاً من إنهائه تماماً، ليُفتح لاحقاً بلمح البصر. انقر بالزر الأيمن على الأيقونة للتحكم السريع، أو اختر 'إنهاء' لإغلاقه بالكامل.",
   "Always on top": "دائماً في المقدمة",
-  "Keep the Harbor window above other windows.": "إبقاء نافذة Harbor فوق النوافذ الأخرى.",
+  "Keep the Loaf window above other windows.": "إبقاء نافذة Loaf فوق النوافذ الأخرى.",
   "Pause when minimized": "إيقاف مؤقت عند التصغير",
-  "Stop playback when you minimize Harbor or send it to the tray.":
-    "إيقاف التشغيل مؤقتاً عند تصغير Harbor أو إخفائه في العلبة.",
+  "Stop playback when you minimize Loaf or send it to the tray.":
+    "إيقاف التشغيل مؤقتاً عند تصغير Loaf أو إخفائه في العلبة.",
   "Pause when unfocused": "إيقاف مؤقت عند فقدان التركيز",
   "Stop playback whenever another window takes focus.":
     "إيقاف التشغيل مؤقتاً عندما تنتقل للعمل على نافذة أخرى.",
   "Block ads & trackers": "حظر الإعلانات والمتتبعات",
-  "Watching for ad, analytics, and tracking requests. Harbor itself sends zero telemetry.":
-    "مراقبة طلبات الإعلانات والتحليلات والتتبع وحظرها. Harbor نفسه لا يرسل أي بيانات تتبع.",
+  "Watching for ad, analytics, and tracking requests. Loaf itself sends zero telemetry.":
+    "مراقبة طلبات الإعلانات والتحليلات والتتبع وحظرها. Loaf نفسه لا يرسل أي بيانات تتبع.",
   "Export everything": "تصدير كل شيء",
-  "Saves your whole Harbor setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
-    "حفظ إعدادات Harbor بالكامل في ملف واحد: المظهر، واجهة الرئيسية، الإعدادات، الإضافات، الملفات الشخصية، قائمة المشاهدة، واجهة المشغل، سجل المشاهدة، والمزيد. (يتم استثناء تسجيل الدخول لـ Stremio عمداً).",
+  "Saves your whole Loaf setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
+    "حفظ إعدادات Loaf بالكامل في ملف واحد: المظهر، واجهة الرئيسية، الإعدادات، الإضافات، الملفات الشخصية، قائمة المشاهدة، واجهة المشغل، سجل المشاهدة، والمزيد. (يتم استثناء تسجيل الدخول لـ Stremio عمداً).",
   Export: "تصدير",
   "Restore from a backup": "استعادة من نسخة احتياطية",
   "Loads a backup file and replaces your current setup with it. Perfect for a new computer. Your Stremio sign-in on this device stays as is.":
     "تحميل ملف النسخة الاحتياطية واستبدال إعداداتك الحالية به. مثالي عند الانتقال لجهاز جديد. تسجيل الدخول لـ Stremio على هذا الجهاز لن يتأثر.",
   Restore: "استعادة",
   "Restore this backup?": "استعادة هذه النسخة؟",
-  "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.":
-    "سيستبدل هذا إعدادات Harbor الحالية (المظهر، الرئيسية، الإعدادات، الإضافات، الملفات الشخصية...) بـ {n} من المدخلات المحفوظة في هذا الملف. لن يتأثر حساب Stremio. سيعاد تشغيل Harbor عند الانتهاء.",
+  "This replaces your current Loaf setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Loaf reloads when it finishes.":
+    "سيستبدل هذا إعدادات Loaf الحالية (المظهر، الرئيسية، الإعدادات، الإضافات، الملفات الشخصية...) بـ {n} من المدخلات المحفوظة في هذا الملف. لن يتأثر حساب Stremio. سيعاد تشغيل Loaf عند الانتهاء.",
   "an unknown date": "تاريخ غير معروف",
   "Restoring...": "جاري الاستعادة...",
   "Restore and reload": "استعادة وإعادة تشغيل",
@@ -84,8 +84,8 @@ const misc: Record<string, string> = {
   "List view": "عرض القائمة",
   Beta: "تجريبي",
   "How is this build treating you?": "ما رأيك في هذه النسخة؟",
-  "Does Harbor {version} feel better or worse than the version you had before?":
-    "هل إصدار Harbor {version} أفضل أم أسوأ من الإصدار السابق؟",
+  "Does Loaf {version} feel better or worse than the version you had before?":
+    "هل إصدار Loaf {version} أفضل أم أسوأ من الإصدار السابق؟",
   "Much worse": "أسوأ بكثير",
   Worse: "أسوأ",
   "About the same": "بدون تغيير / عادي",
@@ -180,10 +180,10 @@ const misc: Record<string, string> = {
   "Reveal comments": "إظهار التعليقات",
   "Comments are hidden": "التعليقات مخفية",
   "Hosted elsewhere": "مستضاف لدى جهة أخرى",
-  "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
-    "تدير هذه الخطط جهة خارجية. Harbor غير مرتبط بها ولا يتلقى شيئًا من أي اشتراك. الأسعار والشروط الحالية على موقعهم.",
-  "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
-    "تدير هذا جهة خارجية. Harbor ليس مرتبطًا بها ولا يعيد بيعه ولا يتلقى شيئًا إن اشتركت. السعر وما يشمله مذكور على موقعهم.",
+  "A third party runs these plans. Loaf is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
+    "تدير هذه الخطط جهة خارجية. Loaf غير مرتبط بها ولا يتلقى شيئًا من أي اشتراك. الأسعار والشروط الحالية على موقعهم.",
+  "A third party operates this. Loaf is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
+    "تدير هذا جهة خارجية. Loaf ليس مرتبطًا بها ولا يعيد بيعه ولا يتلقى شيئًا إن اشتركت. السعر وما يشمله مذكور على موقعهم.",
   "Show comments": "إظهار التعليقات",
   "Hide comments": "إخفاء التعليقات",
   "You haven't commented yet": "لم تعلق بعد",
@@ -344,10 +344,10 @@ const misc: Record<string, string> = {
     "لا تزال الإصدارات النظيفة لهذا العمل نادرة. تأكد من اسم الملف وحجمه قبل التشغيل.",
   "Show everything anyway": "إظهار كل شيء على أي حال",
   "No source returned a stream": "لم يرجع أي مصدر نتائج",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
-    "على الويب، لا يمكن لـ Harbor الوصول إلا إلى الإضافات التي تسمح بوصول المتصفح. بالنسبة للأعمال غير الصادرة، لا يوجد مصدر عادةً.",
-  "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
-    "حاول تسجيل الدخول إلى Stremio حتى يتمكن Harbor من استخدام مجموعة إضافاتك. غالبًا ما تحتاج الأعمال القديمة أو الأجنبية إلى Torrentio + إضافة debrid للعثور على أي شيء.",
+  "On the web, Loaf can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
+    "على الويب، لا يمكن لـ Loaf الوصول إلا إلى الإضافات التي تسمح بوصول المتصفح. بالنسبة للأعمال غير الصادرة، لا يوجد مصدر عادةً.",
+  "Try signing in to Stremio so Loaf can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
+    "حاول تسجيل الدخول إلى Stremio حتى يتمكن Loaf من استخدام مجموعة إضافاتك. غالبًا ما تحتاج الأعمال القديمة أو الأجنبية إلى Torrentio + إضافة debrid للعثور على أي شيء.",
   "Strict filters dropped everything": "الفلاتر الصارمة تجاهلت كل شيء",
   "Search wider": "بحث أوسع",
   "Wide search · still empty": "بحث واسع · لا يزال فارغًا",
@@ -408,14 +408,14 @@ const misc: Record<string, string> = {
   "Back to relay": "العودة إلى المرحل",
   Documentation: "التوثيق",
   "Self-host": "استضافة ذاتية",
-  "Run your own Harbor Relay": "قم بتشغيل Harbor Relay الخاص بك",
-  "Two paths: Harbor handles the deploy for you, or you do it yourself with wrangler.":
-    "مساران: يتولى Harbor عملية النشر نيابةً عنك، أو تقوم بها بنفسك باستخدام wrangler.",
+  "Run your own Loaf Relay": "قم بتشغيل Loaf Relay الخاص بك",
+  "Two paths: Loaf handles the deploy for you, or you do it yourself with wrangler.":
+    "مساران: يتولى Loaf عملية النشر نيابةً عنك، أو تقوم بها بنفسك باستخدام wrangler.",
   Requirements: "المتطلبات",
   "A free Cloudflare account.": "حساب Cloudflare مجاني.",
   "About two minutes for the auto-deploy path.": "حوالي دقيقتين لمسار النشر التلقائي.",
-  "Auto-deploy from Harbor": "النشر التلقائي من Harbor",
-  "Open Settings, then Harbor Relay.": "افتح الإعدادات، ثم Harbor Relay.",
+  "Auto-deploy from Loaf": "النشر التلقائي من Loaf",
+  "Open Settings, then Loaf Relay.": "افتح الإعدادات، ثم Loaf Relay.",
   "Pick the Cloudflare account to deploy under.": "اختر حساب Cloudflare للنشر ضمنه.",
   "Manual deploy with wrangler": "النشر اليدوي باستخدام wrangler",
   "For users who want to deploy themselves or already have a wrangler workflow.":
@@ -537,14 +537,14 @@ const misc: Record<string, string> = {
   "update.downloading": "جارٍ تنزيل التحديث",
   "update.failed": "فشل التحديث",
   "update.available": "تحديث متاح",
-  "update.harborVersion": "Harbor {version}",
+  "update.harborVersion": "Loaf {version}",
   "update.fetching": "جلب أحدث إصدار",
   "update.errorServer": "حدث خطأ أثناء الاتصال بخادم التحديث.",
   "update.later": "لاحقاً",
   "update.download": "تنزيل",
   "update.installRestart": "تثبيت وإعادة تشغيل",
-  "update.restartAuto": "سيعاد تشغيل Harbor تلقائياً.",
-  "update.keepUsing": "استمر في استخدام Harbor أثناء التنزيل",
+  "update.restartAuto": "سيعاد تشغيل Loaf تلقائياً.",
+  "update.keepUsing": "استمر في استخدام Loaf أثناء التنزيل",
   "update.of": "{downloaded} من {total}",
   "Hide password": "إخفاء كلمة المرور",
   "Show password": "عرض كلمة المرور",
@@ -729,8 +729,8 @@ const misc: Record<string, string> = {
   "OTA channels + IPTV": "قنوات OTA + IPTV",
   New: "جديد",
   "You've reached the end · {n} addons": "لقد وصلت إلى النهاية · {n} إضافة",
-  "Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here.":
-    "يتتبّع قسم الرائج نمو النجوم عبر زيارات Harbor. افتح صفحة الإضافات غدًا وستظهر هنا أكثر الإضافات صعودًا.",
+  "Trending tracks star growth across your Loaf visits. Open the addons page again tomorrow and the top risers will appear here.":
+    "يتتبّع قسم الرائج نمو النجوم عبر زيارات Loaf. افتح صفحة الإضافات غدًا وستظهر هنا أكثر الإضافات صعودًا.",
   "Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.":
     "انتقل إلى الاكتشاف. يغطّي Cinemeta و OpenSubtitles الأساسيات؛ ويغطّي Torrentio + مفتاح debrid كل شيء تقريبًا.",
   "No installed addon matches that.": "لا توجد إضافة مثبّتة تطابق ذلك.",
@@ -776,8 +776,8 @@ const misc: Record<string, string> = {
   Cancel: "إلغاء",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     " صفحة الإعداد. اختر خياراتك، ثم انسخ رابط التثبيت الذي يمنحك إياه والصقه أدناه لتحديث الإضافة.",
-  "'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    " صفحة الإعداد في متصفّح Harbor المدمج. اختر خياراتك. عند النقر على تثبيت في صفحتهم، يلتقط Harbor الرابط تلقائيًا ويحدّث الإضافة.",
+  "'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.":
+    " صفحة الإعداد في متصفّح Loaf المدمج. اختر خياراتك. عند النقر على تثبيت في صفحتهم، يلتقط Loaf الرابط تلقائيًا ويحدّث الإضافة.",
   "Saving to library": "الحفظ في المكتبة",
   "Syncing to Stremio": "المزامنة مع Stremio",
   Done: "تم",
@@ -785,15 +785,15 @@ const misc: Record<string, string> = {
     "نحتاج للتحقق من عمرك قبل الإبحار. ثلاثة أسئلة سريعة يعرفها أي شخص بالغ يعمل حتى في نومه. أجب عنها جميعًا بشكل صحيح وسيفتح قسم المحتوى الراشد.",
   "Top 10": "أفضل 10",
 
-  "Add a TMDB key for the full Harbor": "أضف مفتاح TMDB لتجربة Harbor الكاملة",
+  "Add a TMDB key for the full Loaf": "أضف مفتاح TMDB لتجربة Loaf الكاملة",
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "المفتاح المجاني يفتح الرائج وفي دور السينما وكتالوجات كل خدمة. 60 ثانية.",
 
   "Built for desktop resolutions": "مصمَّم لدقّات شاشات سطح المكتب",
-  "This instance of Harbor is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
-    "هذه النسخة من Harbor مصمَّمة لسطح المكتب. تطبيقاتنا المستقلّة لنظامي iOS و Android قادمة قريبًا، لكلٍّ منها تجربة مخصّصة تركّز على الهاتف أولًا ومبنيّة لمنصّته الأصلية.",
-  "For now, please open this site on a desktop, or build Harbor from source.":
-    "في الوقت الحالي، يُرجى فتح هذا الموقع على سطح المكتب، أو بناء Harbor من المصدر.",
+  "This instance of Loaf is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
+    "هذه النسخة من Loaf مصمَّمة لسطح المكتب. تطبيقاتنا المستقلّة لنظامي iOS و Android قادمة قريبًا، لكلٍّ منها تجربة مخصّصة تركّز على الهاتف أولًا ومبنيّة لمنصّته الأصلية.",
+  "For now, please open this site on a desktop, or build Loaf from source.":
+    "في الوقت الحالي، يُرجى فتح هذا الموقع على سطح المكتب، أو بناء Loaf من المصدر.",
   "Build from source": "البناء من المصدر",
 
   "Wrong PIN": "رمز PIN خاطئ",
@@ -827,7 +827,7 @@ const misc: Record<string, string> = {
   "Skip setup": "تخطّي الإعداد",
   "Skip for now": "تخطّي الآن",
   "Get Started": "ابدأ الآن",
-  "Enter Harbor": "ادخل إلى Harbor",
+  "Enter Loaf": "ادخل إلى Loaf",
 
   Current: "الحالي",
   Yours: "ما يخصّك",
@@ -839,12 +839,12 @@ const misc: Record<string, string> = {
 
   "Built for Adventure!": "صُنع للمغامرة!",
 
-  "Harbor curated": "اختيار Harbor",
+  "Loaf curated": "اختيار Loaf",
   "Hero, Top 10, Trending, In Theaters, per-service rails. Your addons append underneath.":
     "الواجهة البارزة، وأفضل 10، والرائج، وفي دور السينما، وصفوف كل خدمة. تُضاف إضافاتك في الأسفل.",
   "Classic Stremio": "Stremio الكلاسيكي",
-  "Continue Watching, then your addon catalogs in install order. No hero, no Harbor rails.":
-    "متابعة المشاهدة، ثم كتالوجات إضافاتك بترتيب التثبيت. بلا واجهة بارزة، وبلا صفوف Harbor.",
+  "Continue Watching, then your addon catalogs in install order. No hero, no Loaf rails.":
+    "متابعة المشاهدة، ثم كتالوجات إضافاتك بترتيب التثبيت. بلا واجهة بارزة، وبلا صفوف Loaf.",
   "Pick a home layout": "اختر تخطيط الصفحة الرئيسية",
   "You can switch later in Settings under Library & metadata.":
     "يمكنك التبديل لاحقًا من الإعدادات ضمن المكتبة والبيانات الوصفية.",
@@ -855,8 +855,8 @@ const misc: Record<string, string> = {
   "Get a free key at themoviedb.org": "احصل على مفتاح مجاني من themoviedb.org",
   "v3 API key": "مفتاح API الإصدار 3",
   Verify: "تحقّق",
-  "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
-    "تخطَّ إن كنت تفضّل استخدام Cinemeta فقط. سيظل Harbor يعمل، لكنك سترى صفوفًا أقل.",
+  "Skip if you'd rather just use Cinemeta. Loaf still works, you'll just see fewer rails.":
+    "تخطَّ إن كنت تفضّل استخدام Cinemeta فقط. سيظل Loaf يعمل، لكنك سترى صفوفًا أقل.",
 
   "Sign-in failed": "فشل تسجيل الدخول",
   "You're in": "تم تسجيل دخولك",
@@ -869,14 +869,14 @@ const misc: Record<string, string> = {
   "Sign in with": "تسجيل الدخول عبر",
 
   "Pick what you actually use": "اختر ما تستخدمه فعلًا",
-  "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
-    "يجلب Harbor أكثر العناوين شهرة لدى كل خدمة الآن. عطّل أي خدمة لست مشتركًا بها.",
+  "Loaf pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
+    "يجلب Loaf أكثر العناوين شهرة لدى كل خدمة الآن. عطّل أي خدمة لست مشتركًا بها.",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
     "تُفعَّل هذه الصفوف بمجرد تعيين مفتاح TMDB. يمكنك العودة إلى هذا في أي وقت من الإعدادات.",
 
   "Pick your subtitle languages": "اختر لغات الترجمة",
-  "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
-    "عند بدء التشغيل، يبحث Harbor تلقائيًا عن ترجمة بإحدى هذه اللغات ويحمّلها. تُعتمد أول مطابقة متاحة، لذا ضع لغتك الأساسية أولًا.",
+  "When playback starts, Loaf finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
+    "عند بدء التشغيل، يبحث Loaf تلقائيًا عن ترجمة بإحدى هذه اللغات ويحمّلها. تُعتمد أول مطابقة متاحة، لذا ضع لغتك الأساسية أولًا.",
 
   "You're set.": "أنت جاهز.",
   "TMDB connected. {n} streaming {services} on. Welcome aboard.":
@@ -921,8 +921,8 @@ const misc: Record<string, string> = {
   Comedy: "كوميديا",
   Animation: "أنميشن",
   Music: "موسيقى",
-  "Anyone with the link can open this collection once your Harbor server is live.":
-    "يمكن لأي شخص لديه الرابط فتح هذه المجموعة بمجرد أن يصبح خادم Harbor الخاص بك نشطًا.",
+  "Anyone with the link can open this collection once your Loaf server is live.":
+    "يمكن لأي شخص لديه الرابط فتح هذه المجموعة بمجرد أن يصبح خادم Loaf الخاص بك نشطًا.",
   Link: "الرابط",
   Code: "الرمز",
   "Removed from {page}": "تمت الإزالة من {page}",
@@ -958,8 +958,8 @@ const misc: Record<string, string> = {
     "أرسلت الكثير من المجموعات اليوم. حاول مجددًا غدًا.",
   "This collection's name or description is not allowed.":
     "اسم هذه المجموعة أو وصفها غير مسموح به.",
-  "Sign in to Harbor to send collections to friends.":
-    "سجّل الدخول إلى Harbor لإرسال المجموعات إلى الأصدقاء.",
+  "Sign in to Loaf to send collections to friends.":
+    "سجّل الدخول إلى Loaf لإرسال المجموعات إلى الأصدقاء.",
   "Add a movie or show to this collection first.": "أضف فيلمًا أو مسلسلًا إلى هذه المجموعة أولًا.",
   "Could not load your friends.": "تعذّر تحميل أصدقائك.",
   "You have no friends yet. Add someone from their profile first.":

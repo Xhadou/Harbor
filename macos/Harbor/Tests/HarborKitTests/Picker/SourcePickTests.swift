@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import HarborKit
 
-/// Harbor's pick and its reasons, against modern-rules.ts and picker-utils.ts (scripts/native-picker-goldens.mjs).
+/// Loaf's pick and its reasons, against modern-rules.ts and picker-utils.ts (scripts/native-picker-goldens.mjs).
 struct SourcePickTests {
     private func words(_ r: PickReason) -> String {
         switch r {

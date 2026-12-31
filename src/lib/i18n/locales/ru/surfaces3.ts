@@ -5,7 +5,7 @@ const surfaces3: Record<string, string> = {
   "Syncs to your {services}": "Синхронизируется с вашими сервисами: {services}",
   "Play trailer": "Воспроизвести трейлер",
   "Open on computer": "Открыть на компьютере",
-  "Send this title to your Harbor app": "Отправить это название в приложение Harbor",
+  "Send this title to your Loaf app": "Отправить это название в приложение Loaf",
   "Add to your watchlist": "Добавить в список к просмотру",
   "Marked as watched": "Отмечено как просмотренное",
   "Connect to your computer to manage your library.":

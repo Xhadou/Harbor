@@ -108,13 +108,13 @@ const contextActions: Record<string, string> = {
   "{watched} of {total} released episodes known watched":
     "تمت مشاهدة {watched} من أصل {total} حلقة صدرت وفق البيانات المتاحة",
   "Could not check watched status: {providers}": "تعذّر التحقّق من حالة المشاهدة لدى: {providers}",
-  "Harbor will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.":
-    "سيتحقّق Harbor من حسابك ويحذف هذه المجموعة منه إن كانت موجودة، ثم يحذف المجموعة المحلية. ستبقى المجموعات الأخرى في حسابك كما هي.",
-  "Your Harbor account copy could not be checked. Nothing was deleted. You can retry, or delete only the local copy and leave any account copy unchanged.":
-    "تعذّر التحقّق من نسختك في حساب Harbor. لم يُحذف أي شيء. يمكنك إعادة المحاولة، أو حذف النسخة المحلية فقط والإبقاء على أي نسخة في الحساب كما هي.",
+  "Loaf will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.":
+    "سيتحقّق Loaf من حسابك ويحذف هذه المجموعة منه إن كانت موجودة، ثم يحذف المجموعة المحلية. ستبقى المجموعات الأخرى في حسابك كما هي.",
+  "Your Loaf account copy could not be checked. Nothing was deleted. You can retry, or delete only the local copy and leave any account copy unchanged.":
+    "تعذّر التحقّق من نسختك في حساب Loaf. لم يُحذف أي شيء. يمكنك إعادة المحاولة، أو حذف النسخة المحلية فقط والإبقاء على أي نسخة في الحساب كما هي.",
   "Updated: {providers}.": "تم التحديث لدى: {providers}.",
   "No changes were made.": "لم تُجرَ أي تغييرات.",
-  "Harbor watchlist cache": "ذاكرة قائمة المشاهدة المؤقتة في Harbor",
+  "Loaf watchlist cache": "ذاكرة قائمة المشاهدة المؤقتة في Loaf",
   "Stremio cleared this title's history for the previous account. The active profile or account changed; the current view was kept.":
     "مسح Stremio سجل هذا العمل للحساب السابق. تغيّر الملف الشخصي النشط أو الحساب؛ بقي العرض الحالي كما هو.",
   "Simkl removal also deletes watched history. Manage this title in Simkl.":
@@ -150,8 +150,8 @@ const contextActions: Record<string, string> = {
     "تعذّر التحقّق من حالة المشاهدة الكاملة في Trakt. لم تُضف أي مشاهدة إلى سجل Trakt.",
   "The server did not confirm your profile. Reload it before making changes.":
     "لم يؤكّد الخادم ملفك الشخصي. أعد تحميله قبل إجراء تغييرات.",
-  "The active profile or Harbor account changed. Reopen the collection action.":
-    "تغيّر الملف الشخصي النشط أو حساب Harbor. أعد فتح إجراء المجموعة.",
+  "The active profile or Loaf account changed. Reopen the collection action.":
+    "تغيّر الملف الشخصي النشط أو حساب Loaf. أعد فتح إجراء المجموعة.",
   "Files were deleted, but the download record could not be removed. Retry removal.":
     "حُذفت الملفات، لكن تعذّرت إزالة سجل التنزيل. أعد محاولة الإزالة.",
   "The download record could not be removed. Retry removal.":
@@ -302,9 +302,9 @@ const contextActions: Record<string, string> = {
   "Retry {count} downloads": "إعادة محاولة {count} تنزيلًا",
   "Save image": "حفظ الصورة",
   "Sign in and reopen the share dialog.": "سجّل الدخول ثم أعد فتح نافذة المشاركة.",
-  "Sign in to Harbor to add items to your profile.":
-    "سجّل الدخول إلى Harbor لإضافة عناصر إلى ملفك الشخصي.",
-  "Sign in to Harbor to open your profile.": "سجّل الدخول إلى Harbor لفتح ملفك الشخصي.",
+  "Sign in to Loaf to add items to your profile.":
+    "سجّل الدخول إلى Loaf لإضافة عناصر إلى ملفك الشخصي.",
+  "Sign in to Loaf to open your profile.": "سجّل الدخول إلى Loaf لفتح ملفك الشخصي.",
   "Simkl did not confirm plan-to-watch status.": "لم يؤكّد Simkl حالة التخطيط للمشاهدة.",
   "Simkl disconnected.": "انقطع اتصال Simkl.",
   source: "المصدر",
@@ -327,8 +327,8 @@ const contextActions: Record<string, string> = {
   "The downloaded file is missing or no longer exists.": "الملف المنزّل مفقود أو لم يعد موجودًا.",
   "The episode identity is invalid.": "معرّف الحلقة غير صالح.",
   "The friend request is no longer available.": "لم يعد طلب الصداقة متاحًا.",
-  "The Harbor account changed. Reopen the delete confirmation.":
-    "تغيّر حساب Harbor. أعد فتح نافذة تأكيد الحذف.",
+  "The Loaf account changed. Reopen the delete confirmation.":
+    "تغيّر حساب Loaf. أعد فتح نافذة تأكيد الحذف.",
   "The image content does not match its reported format.": "محتوى الصورة لا يطابق تنسيقها المعلن.",
   "The image is too large (maximum 32 MB).": "الصورة كبيرة جدًا (الحد الأقصى 32 ميغابايت).",
   "The image is too large to copy. Save the original image instead.":
@@ -412,8 +412,8 @@ const contextActions: Record<string, string> = {
   "This home-server copy is no longer available.": "لم تعد هذه النسخة متاحة على الخادم المنزلي.",
   "Open the menu again to continue playback.": "افتح القائمة مجددًا لاستئناف المشاهدة.",
   "Playback continuation is already opening.": "يجري فتح آخر مشاهدة بالفعل.",
-  "Local playback requires the Harbor desktop application.":
-    "يتطلب تشغيل الملفات المحلية تطبيق Harbor لسطح المكتب.",
+  "Local playback requires the Loaf desktop application.":
+    "يتطلب تشغيل الملفات المحلية تطبيق Loaf لسطح المكتب.",
   "The last video file could not be accessed.": "تعذّر الوصول إلى ملف الفيديو الأخير.",
   "Last playback changed. Open the menu again.": "تغيّرت آخر مشاهدة. افتح القائمة مجددًا.",
   "This playback has finished. Choose Play from beginning to restart it.":

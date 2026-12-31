@@ -71,7 +71,7 @@ data class TitleScore(val source: Source, val text: String, val number: Double, 
     }
 }
 
-/** Simkl's own, which Harbor's service knows (simkl/ratings.ts). */
+/** Simkl's own, which Loaf's service knows (simkl/ratings.ts). */
 suspend fun simklRating(imdb: String, service: String, fetch: suspend (String) -> String = Net::get): Double? {
     if (!Regex("tt\\d+").matches(imdb)) return null
     return getJson(fetch, "$service/api/simkl/ratings?ids=imdb%3A$imdb")["ratings"]["imdb:$imdb"]["rating"].num?.takeIf { it > 0 }

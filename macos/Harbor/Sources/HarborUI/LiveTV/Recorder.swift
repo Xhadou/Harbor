@@ -40,7 +40,7 @@ final class Recorder {
     var folder: URL {
         if let kept = app.store.string(Self.folderKey), !kept.isEmpty { return URL(filePath: kept, directoryHint: .isDirectory) }
         if let test = HarborEnvironment.current["HARBOR_DEV_MOVIES"] { return URL(filePath: test, directoryHint: .isDirectory) }
-        return URL.moviesDirectory.appending(path: "Harbor DVR", directoryHint: .isDirectory)
+        return AppPaths.named("Loaf DVR", before: "Harbor DVR", in: .moviesDirectory)
     }
     func use(folder: URL) { app.store.set(folder.path, for: Self.folderKey) }
 
@@ -73,7 +73,7 @@ final class Recorder {
     }
 
     private func run() {
-        if awake == nil { awake = ProcessInfo.processInfo.beginActivity(options: [.idleSystemSleepDisabled, .userInitiated], reason: "Harbor recording") }
+        if awake == nil { awake = ProcessInfo.processInfo.beginActivity(options: [.idleSystemSleepDisabled, .userInitiated], reason: "Loaf recording") }
         guard ticking == nil else { return }
         ticking = Task { [weak self] in
             while let self, !active.isEmpty {

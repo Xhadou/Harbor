@@ -3,8 +3,8 @@ const plugins: Record<string, string> = {
   Repositories: "Depolar",
   "Installed plugins": "Yüklü uzantılar",
   "Plugin repositories": "Uzantı depoları",
-  "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
-    "Uzantılar masaüstü uygulamasında çalışır. Eklemek ve yönetmek için bilgisayarınızda Harbor'ı açın.",
+  "Plugins run in the desktop app. Open Loaf on your computer to add and manage them.":
+    "Uzantılar masaüstü uygulamasında çalışır. Eklemek ve yönetmek için bilgisayarınızda Loaf'u açın.",
   "Use plugins": "Uzantıları kullan",
   "Group by repository": "Depoya göre grupla",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
@@ -28,7 +28,7 @@ const plugins: Record<string, string> = {
   Script: "Betik",
   Verified: "Doğrulandı",
   "v{version} available": "v{version} mevcut",
-  "Needs Harbor {version} or newer.": "Harbor {version} veya daha yenisi gerekir.",
+  "Needs Loaf {version} or newer.": "Loaf {version} veya daha yenisi gerekir.",
   "This file is not a stream plugin.": "Bu dosya bir yayın uzantısı değil.",
   "Turned off by its repository.": "Deposu tarafından kapatıldı.",
   "Plugin files changed on disk. Reinstall it from its repository.":
@@ -70,11 +70,11 @@ const plugins: Record<string, string> = {
   "Removed {name}.": "{name} kaldırıldı.",
   "Updated {name} to v{version}.": "{name}, v{version} sürümüne güncellendi.",
   "Reverted {name} to v{version}.": "{name}, v{version} sürümüne geri alındı.",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
-    "Güvendiğiniz bir deponun manifest bağlantısını yapıştırın. Harbor kendi uzantı depolarını ve sağlayıcı betiği depolarını olduğu gibi okur ve siz seçmeden hiçbir şey yüklemez.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
+    "Güvendiğiniz bir deponun manifest bağlantısını yapıştırın. Loaf kendi uzantı depolarını ve sağlayıcı betiği depolarını olduğu gibi okur ve siz seçmeden hiçbir şey yüklemez.",
   "Repository link": "Depo bağlantısı",
-  "Any GitHub link works, raw or not. Harbor adds /manifest.json when it is missing. Paste several to add them all.":
-    "Raw olsun olmasın her GitHub bağlantısı çalışır. Eksikse Harbor /manifest.json ekler. Tümünü eklemek için birkaçını birden yapıştırın.",
+  "Any GitHub link works, raw or not. Loaf adds /manifest.json when it is missing. Paste several to add them all.":
+    "Raw olsun olmasın her GitHub bağlantısı çalışır. Eksikse Loaf /manifest.json ekler. Tümünü eklemek için birkaçını birden yapıştırın.",
   "Only https links are accepted.": "Yalnızca https bağlantıları kabul edilir.",
   "That link did not answer.": "Bu bağlantı yanıt vermedi.",
   "Already added.": "Zaten eklendi.",
@@ -99,8 +99,8 @@ const plugins: Record<string, string> = {
   "Checksum did not match the manifest.": "Sağlama toplamı manifest ile eşleşmedi.",
   "Checking for updates": "Güncellemeleri denetleme",
   "Check repositories daily": "Depoları her gün denetle",
-  "Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.":
-    "Günde bir kez daha yeni sürümleri arar ve burada bir Güncelle düğmesi gösterir. Harbor hiçbir güncellemeyi kendiliğinden yüklemez.",
+  "Once a day, look for newer versions and show an Update button here. Loaf never installs an update by itself.":
+    "Günde bir kez daha yeni sürümleri arar ve burada bir Güncelle düğmesi gösterir. Loaf hiçbir güncellemeyi kendiliğinden yüklemez.",
   "Settings this plugin asked for. Stored on this computer only.":
     "Bu uzantının istediği ayarlar. Yalnızca bu bilgisayarda saklanır.",
   "This plugin's settings form failed to load: {error}":
@@ -108,14 +108,14 @@ const plugins: Record<string, string> = {
   "{n} of {m} answered, {k} failed": "{m} kaynaktan {n} tanesi yanıt verdi, {k} tanesi başarısız",
   "Install all": "Tümünü yükle",
   "Installing {done} of {total}": "{total} içinden {done} yükleniyor",
-  "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
-    "Harbor'ın bilmediği sitelerde yayın, manga ve kitap bulan, seçtiğiniz depolardan yüklenen küçük betikler.",
+  "Small scripts that find streams, manga and books on sites Loaf does not know about, installed from repositories you choose.":
+    "Loaf'un bilmediği sitelerde yayın, manga ve kitap bulan, seçtiğiniz depolardan yüklenen küçük betikler.",
   "Remove all": "Tümünü kaldır",
   "This does not look like a plugin repository.": "Bu bir eklenti deposuna benzemiyor.",
-  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
-    "Güvendiğiniz bir deponun manifest bağlantısını yapıştırın. Siz seçene kadar Harbor hiçbir şey yüklemez.",
-  "This version of Harbor does not run Android extensions.":
-    "Harbor’ın bu sürümü Android uzantılarını çalıştırmaz.",
+  "Paste the manifest link of a repository you trust. Loaf installs nothing until you choose to.":
+    "Güvendiğiniz bir deponun manifest bağlantısını yapıştırın. Siz seçene kadar Loaf hiçbir şey yüklemez.",
+  "This version of Loaf does not run Android extensions.":
+    "Loaf’un bu sürümü Android uzantılarını çalıştırmaz.",
 };
 
 export default plugins;

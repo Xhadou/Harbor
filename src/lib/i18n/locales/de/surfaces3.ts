@@ -40,8 +40,8 @@ const surfaces3: Record<string, string> = {
   D: "T",
   Debrid: "Debrid",
   Destination: "Ziel",
-  "Direct torrent play needs the Harbor desktop app.":
-    "Die direkte Torrent-Wiedergabe erfordert die Harbor-Desktop-App.",
+  "Direct torrent play needs the Loaf desktop app.":
+    "Die direkte Torrent-Wiedergabe erfordert die Loaf-Desktop-App.",
   "Disc Source": "Disc-Quelle",
   "Double-click to unlink rows": "Doppelklicken, um Zeilen zu trennen",
   "Drag or use arrow keys to resize columns": "Ziehen oder Spalten mit den Pfeiltasten skalieren",
@@ -56,22 +56,21 @@ const surfaces3: Record<string, string> = {
   "Great job!": "Gut gemacht!",
   H: "Std.",
   "HTTP {status}: {body}": "HTTP {status}: {body}",
-  "Harbor Relay Documentation": "Harbor Relay-Dokumentation",
-  "Harbor Relay docs": "Harbor Relay-Doku",
-  "Harbor blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight.":
-    "Harbor blockiert standardmäßig verdächtige Dateien und nicht übereinstimmende Releases. Bei älteren Serien und ungewöhnlichen Titeln ist das manchmal zu streng.",
-  "Harbor can open only HTTP or HTTPS destinations.":
-    "Harbor kann nur HTTP- oder HTTPS-Ziele öffnen.",
-  "Harbor cannot open links that include embedded credentials.":
-    "Harbor kann keine Links mit eingebetteten Zugangsdaten öffnen.",
-  "Harbor could not verify this destination.": "Harbor konnte dieses Ziel nicht verifizieren.",
-  "Harbor queried 1 addon and got nothing back":
-    "Harbor hat 1 Add-on abgefragt und nichts zurückbekommen",
-  "Harbor queried {n} addons and got nothing back":
-    "Harbor hat {n} Add-ons abgefragt und nichts zurückbekommen",
-  "Harbor test message ({service}). If you can read this, your webhook is wired up.":
-    "Harbor-Testnachricht ({service}). Wenn du das lesen kannst, ist dein Webhook korrekt eingerichtet.",
-  "Harbor's temporary viewer requires HTTPS.": "Die temporäre Ansicht von Harbor erfordert HTTPS.",
+  "Loaf Relay Documentation": "Loaf Relay-Dokumentation",
+  "Loaf Relay docs": "Loaf Relay-Doku",
+  "Loaf blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight.":
+    "Loaf blockiert standardmäßig verdächtige Dateien und nicht übereinstimmende Releases. Bei älteren Serien und ungewöhnlichen Titeln ist das manchmal zu streng.",
+  "Loaf can open only HTTP or HTTPS destinations.": "Loaf kann nur HTTP- oder HTTPS-Ziele öffnen.",
+  "Loaf cannot open links that include embedded credentials.":
+    "Loaf kann keine Links mit eingebetteten Zugangsdaten öffnen.",
+  "Loaf could not verify this destination.": "Loaf konnte dieses Ziel nicht verifizieren.",
+  "Loaf queried 1 addon and got nothing back":
+    "Loaf hat 1 Add-on abgefragt und nichts zurückbekommen",
+  "Loaf queried {n} addons and got nothing back":
+    "Loaf hat {n} Add-ons abgefragt und nichts zurückbekommen",
+  "Loaf test message ({service}). If you can read this, your webhook is wired up.":
+    "Loaf-Testnachricht ({service}). Wenn du das lesen kannst, ist dein Webhook korrekt eingerichtet.",
+  "Loaf's temporary viewer requires HTTPS.": "Die temporäre Ansicht von Loaf erfordert HTTPS.",
   "Hidden Gems from the {decade}": "Verborgene Schätze aus {decade}",
   "Hide all sources": "Alle Quellen ausblenden",
   "Hide controls": "Steuerelemente ausblenden",
@@ -98,8 +97,8 @@ const surfaces3: Record<string, string> = {
   "New {genre} Series": "Neue {genre}-Serien",
   "Nice try!": "Guter Versuch!",
   "No PiP session. Closing.": "Keine PiP-Sitzung. Wird geschlossen.",
-  "No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise.":
-    "Bisher ist noch kein passendes Release aufgetaucht. Vielleicht ist der Titel zu neu. Harbors Filter haben alles verworfen, was als unpassender Film-Treffer zurückkam.",
+  "No clean release has surfaced yet. This may be too new. Loaf's filters dropped everything that came back as wrong-movie noise.":
+    "Bisher ist noch kein passendes Release aufgetaucht. Vielleicht ist der Titel zu neu. Loafs Filter haben alles verworfen, was als unpassender Film-Treffer zurückkam.",
   "No playable video file was found in this torrent.":
     "In diesem Torrent wurde keine abspielbare Videodatei gefunden.",
   "Not cached": "Nicht im Cache",
@@ -156,8 +155,8 @@ const surfaces3: Record<string, string> = {
     "Die Streaming-Engine wird noch gestartet. Warte einen Moment und drücke erneut auf Wiedergabe.",
   "Theatrical Capture": "Kinoaufnahme",
   "Theme is missing a name.": "Dem Design fehlt ein Name.",
-  "This link goes to an external site that Harbor does not control or vouch for. Triple-check the address before you continue, and never enter your Harbor password anywhere but Harbor.":
-    "Dieser Link führt zu einer externen Website, die Harbor weder kontrolliert noch für vertrauenswürdig erklärt. Prüfe die Adresse dreimal, bevor du fortfährst, und gib dein Harbor-Passwort ausschließlich bei Harbor ein.",
+  "This link goes to an external site that Loaf does not control or vouch for. Triple-check the address before you continue, and never enter your Loaf password anywhere but Loaf.":
+    "Dieser Link führt zu einer externen Website, die Loaf weder kontrolliert noch für vertrauenswürdig erklärt. Prüfe die Adresse dreimal, bevor du fortfährst, und gib dein Loaf-Passwort ausschließlich bei Loaf ein.",
   "This theme file is missing a name.": "Dieser Theme-Datei fehlt ein Name.",
   "This theme file is missing its colors.": "In dieser Theme-Datei fehlen die Farben.",
   "This theme is missing a color ({color}).": "Diesem Theme fehlt eine Farbe ({color}).",
@@ -179,7 +178,7 @@ const surfaces3: Record<string, string> = {
   Won: "Gewonnen",
   Y: "J",
   "You got {score} of {total} right!": "Du hast {score} von {total} richtig!",
-  "You're leaving Harbor": "Du verlässt Harbor",
+  "You're leaving Loaf": "Du verlässt Loaf",
   "Your remote streaming server is not reachable. Check its address in Settings.":
     "Dein Remote-Streaming-Server ist nicht erreichbar. Prüfe seine Adresse in den Einstellungen.",
   "a title": "ein Titel",

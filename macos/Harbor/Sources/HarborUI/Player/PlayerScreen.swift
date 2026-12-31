@@ -43,13 +43,13 @@ extension PlayerModel {
     var soundAlone: Bool { false }
 
     func screenshot() {
-        let folder = FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask)[0].appending(path: "Harbor", directoryHint: .isDirectory)
+        let folder = FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask)[0].appending(path: "Loaf", directoryHint: .isDirectory)
         let n = request.numbers
         let name = captureName(title: request.title.name, season: n?.season, episode: n?.episode, at: state.position)
         Task {
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let refused = await player.run(["screenshot-to-file", folder.appending(path: name).path, "video"])
-            tools.tell(refused == nil ? tr("Screenshot saved to {path}", ["path": "Pictures/Harbor"]) : tr("Frame grab failed"), file: refused == nil ? folder.appending(path: name) : nil)
+            tools.tell(refused == nil ? tr("Screenshot saved to {path}", ["path": "Pictures/Loaf"]) : tr("Frame grab failed"), file: refused == nil ? folder.appending(path: name) : nil)
         }
     }
 

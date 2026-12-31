@@ -274,7 +274,7 @@ export type PlanInput = {
   mapping: Record<string, string>;
   /** The pictures this device and the account last both held, by syncId. */
   agreedPictures?: ReadonlyMap<string, string | null>;
-  /** Profiles a Harbor sign-out removed from this device; they keep their old local ids. */
+  /** Profiles a Loaf sign-out removed from this device; they keep their old local ids. */
   stashed?: LocalProfileLike[];
 };
 
@@ -308,7 +308,7 @@ export function planRoster(input: PlanInput): RosterPlan {
   }
 
   // A device signing in for the first time already has a primary: a fresh install makes
-  // one at launch. One Harbor account is one household, so that primary IS the account's
+  // one at launch. One Loaf account is one household, so that primary IS the account's
   // primary. It takes the server's identity (fromWire overwrites name, avatar, kid) and
   // keeps its local id, so whatever it already holds stays with it. Without this, every
   // new device pushed a second, empty primary onto the account.

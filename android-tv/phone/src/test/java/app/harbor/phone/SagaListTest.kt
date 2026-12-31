@@ -33,7 +33,7 @@ class SagaListTest {
         """{"total_pages":$pages,"results":[${all.joinToString(",") { """{"id":${it.first},"name":"${it.second}","backdrop_path":"/${it.first}.jpg"}""" }}]}"""
     private fun films(n: Int, genre: Int) = """{"name":"x","parts":[${(1..n).joinToString(",") { """{"id":$it,"title":"F$it","poster_path":"/p.jpg","genre_ids":[$genre]}""" }}]}"""
 
-    @Test fun `Harbor's own choice stands first, each of it`() = runTest {
+    @Test fun `Loaf's own choice stands first, each of it`() = runTest {
         val l = list()
         assertEquals(COLLECTIONS_CATALOG.map { it.name }, l.items.map { it.name })
         // Many of them have no number of their own.

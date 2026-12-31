@@ -390,7 +390,7 @@ val titleLanguages: List<Pair<String, String>> = listOf(
 )
 
 /**
- * The languages Settings offers for sound, subtitles and sources, by the names every Harbor app stores
+ * The languages Settings offers for sound, subtitles and sources, by the names every Loaf app stores
  * (ALL_LANGUAGE_NAMES in subtitles/language.ts).
  */
 val settingsLanguages: List<String> = listOf(

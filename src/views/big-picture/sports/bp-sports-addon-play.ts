@@ -67,7 +67,7 @@ export function useBpSportsAddonPick(sources: BpSportsAddonSources): BpSportsAdd
       void (async () => {
         try {
           const found = await loadSportsAddonStreams(row, controller.signal, enabledProviders());
-          // Nobody sends a child out of Harbor to a page.
+          // Nobody sends a child out of Loaf to a page.
           if (!controller.signal.aborted)
             setStreams(kid ? found.filter((s) => !opensPage(s)) : found);
         } catch {

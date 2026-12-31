@@ -71,7 +71,7 @@ export function AutoSyncPanel() {
         <ToggleRow
           label={t("Auto-sync subtitles")}
           sub={t(
-            "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default.",
+            "When a subtitle runs early or late, Loaf measures the speech and corrects the timing on its own. Off by default.",
           )}
           value={master}
           onChange={(v) => update({ subtitleAutoSync: v })}
@@ -99,7 +99,7 @@ export function AutoSyncPanel() {
               <ToggleRow
                 label={t("Smart resync with speech recognition")}
                 sub={t(
-                  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Harbor uses an installed model matching your audio track and asks before downloading a missing one.",
+                  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Loaf uses an installed model matching your audio track and asks before downloading a missing one.",
                 )}
                 value={settings.subtitleAutoSyncAsr}
                 onChange={(v) => update({ subtitleAutoSyncAsr: v })}
@@ -127,7 +127,7 @@ export function AutoSyncPanel() {
               <ToggleRow
                 label={t("Match subtitles across languages (experimental)")}
                 sub={t(
-                  "When the languages differ, Harbor can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.",
+                  "When the languages differ, Loaf can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.",
                 )}
                 value={settings.subtitleAutoSyncPivot}
                 onChange={(v) => update({ subtitleAutoSyncPivot: v })}
@@ -218,7 +218,7 @@ export function AutoSyncPanel() {
             {urlError && (
               <p role="alert" className="text-[15px] text-danger">
                 {t(
-                  "Enter a full http:// or https:// address, or leave blank to use Harbor's server.",
+                  "Enter a full http:// or https:// address, or leave blank to use Loaf's server.",
                 )}
               </p>
             )}

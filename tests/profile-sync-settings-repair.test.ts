@@ -64,7 +64,7 @@ test("changes the account never got stay, those put back to the default too", ()
   assert.deepEqual(repair(CHANGED, sent, true, sent), {});
 });
 
-test("a change that waited to be sent when Harbor quit goes out as it is", () => {
+test("a change that waited to be sent when Loaf quit goes out as it is", () => {
   mac(tvCopy(OLD));
   assert.deepEqual(repair(CHANGED, OLD, true, OLD, true), {});
 });

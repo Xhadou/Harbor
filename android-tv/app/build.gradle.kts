@@ -106,12 +106,12 @@ androidComponents.onVariants { variant ->
             modulesUnder(root).filter { it.startsWith("com.android.tools:desugar_jdk_libs_nio:") }.toSet()
         })
         version.set(android.defaultConfig.versionName)
-        appName.set("Harbor TV")
+        appName.set("Loaf TV")
         about.set(
             """
-            |Harbor TV {v}
+            |Loaf TV {v}
             |
-            |This app includes NewPipeExtractor and Jellyfin's build of FFmpeg's sound decoders, which are under the GNU General Public License, so Harbor TV is distributed under the GNU GPL, version 3. Harbor's own code is under the MIT License.
+            |This app includes NewPipeExtractor and Jellyfin's build of FFmpeg's sound decoders, which are under the GNU General Public License, so Loaf TV is distributed under the GNU GPL, version 3. Loaf's own code is under the MIT License.
             |
             |FFmpeg (ffmpeg.org) is under the GNU Lesser General Public License, version 2.1 or later.
             |
@@ -133,7 +133,7 @@ androidComponents.onVariants { variant ->
                 "GNU GPL 2.0, Classpath Exception|GPL-2.0-classpath-exception.txt",
                 "Apache License 2.0|Apache-2.0.txt",
                 "Mozilla Public License 2.0|MPL-2.0.txt",
-                "Harbor (MIT)|Harbor.txt",
+                "Loaf, built on Harbor (MIT)|Harbor.txt",
                 "jsoup (MIT)|MIT-jsoup.txt",
                 "Protocol Buffers (BSD)|BSD-3-protobuf.txt",
                 "Inter typeface (OFL)|LICENSE-OFL-Inter.txt",

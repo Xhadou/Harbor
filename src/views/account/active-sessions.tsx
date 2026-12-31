@@ -35,7 +35,7 @@ function lastActive(ts: number): string {
 }
 
 /**
- * Every device signed in to this Harbor account. A device may sign out only the ones that
+ * Every device signed in to this Loaf account. A device may sign out only the ones that
  * arrived after it (lib/profile-sync/sessions.ts).
  */
 export function ActiveSessions() {
@@ -174,11 +174,7 @@ export function ActiveSessions() {
         ))
       )}
 
-      <SettingRow
-        label={t("Automatically sign out old sessions")}
-        desc={t("If inactive for")}
-        wide
-      >
+      <SettingRow label={t("Automatically sign out old sessions")} desc={t("If inactive for")} wide>
         <OptionScale
           value={view.autoEndDays}
           options={AUTO_END_CHOICES}

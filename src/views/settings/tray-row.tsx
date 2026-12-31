@@ -17,7 +17,7 @@ export function TrayRow() {
         <ToggleRow
           label={t("Close to the system tray")}
           sub={t(
-            "Closing the window tucks Harbor into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.",
+            "Closing the window tucks Loaf into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.",
           )}
           leading={
             <Minimize2
@@ -32,7 +32,7 @@ export function TrayRow() {
       )}
       <ToggleRow
         label={t("Always on top")}
-        sub={t("Keep the Harbor window above other windows.")}
+        sub={t("Keep the Loaf window above other windows.")}
         value={settings.trayAlwaysOnTop}
         onChange={(trayAlwaysOnTop) => update({ trayAlwaysOnTop })}
       />
@@ -41,8 +41,8 @@ export function TrayRow() {
         sub={
           // Closing the window always pauses on a Mac, whatever this says, and there is no tray.
           isMacDesktop()
-            ? t("Stop playback when you minimize Harbor to the Dock.")
-            : t("Stop playback when you minimize Harbor or send it to the tray.")
+            ? t("Stop playback when you minimize Loaf to the Dock.")
+            : t("Stop playback when you minimize Loaf or send it to the tray.")
         }
         value={settings.pauseMinimized}
         onChange={(pauseMinimized) => update({ pauseMinimized })}

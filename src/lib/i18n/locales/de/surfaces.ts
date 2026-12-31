@@ -11,8 +11,8 @@ const surfaces: Record<string, string> = {
     "Füge einen Google Books-API-Schlüssel für Buchtitel, Cover, Autoren und Beschreibungen hinzu. Wikidata wird automatisch als letzte Ausweichquelle für Metadaten verwendet.",
   "Add a display name first. It is the name shown on your profile.":
     "Füge zuerst einen Anzeigenamen hinzu. Dieser Name wird in deinem Profil angezeigt.",
-  "Add a series above and Harbor will grab each new episode as it airs, on your terms.":
-    "Füge oben eine Serie hinzu, und Harbor lädt jede neue Folge nach deinen Vorgaben herunter, sobald sie erscheint.",
+  "Add a series above and Loaf will grab each new episode as it airs, on your terms.":
+    "Füge oben eine Serie hinzu, und Loaf lädt jede neue Folge nach deinen Vorgaben herunter, sobald sie erscheint.",
   "Add a series to auto-download": "Serie zum automatischen Herunterladen hinzufügen",
   "Add to your watchlist": "Zu deiner Merkliste hinzufügen",
   Alias: "Alias",
@@ -39,8 +39,8 @@ const surfaces: Record<string, string> = {
   Buttons: "Schaltflächen",
   "CSS, HTML and JS layered over the whole app. Optional for built-in layouts, required for custom chrome.":
     "CSS, HTML und JS über der gesamten App. Optional für integrierte Layouts, erforderlich für eine benutzerdefinierte Oberfläche.",
-  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
-    "Rufe diese über onclick-Handler oder das JS deines Themes auf. Sie sind stabil und sicher: Jede Funktion steuert die echte Harbor-Funktion, sodass deine Oberfläche immer aktuell bleibt, wenn Harbor Menüpunkte hinzufügt.",
+  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Loaf feature, so your chrome never goes stale when Loaf adds menu items.":
+    "Rufe diese über onclick-Handler oder das JS deines Themes auf. Sie sind stabil und sicher: Jede Funktion steuert die echte Loaf-Funktion, sodass deine Oberfläche immer aktuell bleibt, wenn Loaf Menüpunkte hinzufügt.",
   Chapter: "Kapitel",
   "Chapter {chapter}": "Kapitel {chapter}",
   "Check now": "Jetzt prüfen",
@@ -51,8 +51,8 @@ const surfaces: Record<string, string> = {
     "Klassennamen und Datenattribute, die sich zwischen Versionen nicht ändern und die du bedenkenlos in deinem CSS ansprechen kannst.",
   "Close chapters": "Kapitel schließen",
   "Congrats! Tap to view your badges.": "Glückwunsch! Tippe, um deine Abzeichen anzusehen.",
-  "Connect books you own, trusted reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "Verbinde Bücher, die dir gehören, vertrauenswürdige Lesequellen und Metadatendienste. Harbor hält das Bücherregal übersichtlich, während jede Quelle unter deiner Kontrolle bleibt.",
+  "Connect books you own, trusted reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "Verbinde Bücher, die dir gehören, vertrauenswürdige Lesequellen und Metadatendienste. Loaf hält das Bücherregal übersichtlich, während jede Quelle unter deiner Kontrolle bleibt.",
   "Connect to your computer to manage your library.":
     "Verbinde dich mit deinem Computer, um deine Mediathek zu verwalten.",
   "Connecting...": "Verbindung wird hergestellt...",
@@ -80,15 +80,15 @@ const surfaces: Record<string, string> = {
   "DTS audio unsupported": "DTS-Audio nicht unterstützt",
   'Delete "{name}"? This can\'t be undone.':
     "„{name}“ löschen? Das kann nicht rückgängig gemacht werden.",
-  "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
-    "Wird auf window ausgelöst. Lausche im JS deines Themes auf das Ereignis, um auf Harbors Lebenszyklus zu reagieren.",
+  "Dispatched on window. Listen from your theme JS to react to Loaf's lifecycle.":
+    "Wird auf window ausgelöst. Lausche im JS deines Themes auf das Ereignis, um auf Loafs Lebenszyklus zu reagieren.",
   "Dolby Vision unsupported": "Dolby Vision nicht unterstützt",
   "Download a movie, episode, or eBook and it will appear here with its progress and offline status.":
     "Lade einen Film, eine Folge oder ein eBook herunter. Der Download erscheint dann hier mit Fortschritt und Offline-Status.",
   "Download interrupted": "Download unterbrochen",
   "Downloading shaders…": "Shader werden heruntergeladen…",
-  "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
-    "Füge eine Grafik in beliebiger Auflösung hinzu. Harbor verkleinert und komprimiert alles, was zu groß ist, sodass nichts allein wegen seiner Größe übersprungen wird. Quadratische PNGs mit transparentem Hintergrund sehen am besten aus.",
+  "Drop in art at any resolution. Loaf resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
+    "Füge eine Grafik in beliebiger Auflösung hinzu. Loaf verkleinert und komprimiert alles, was zu groß ist, sodass nichts allein wegen seiner Größe übersprungen wird. Quadratische PNGs mit transparentem Hintergrund sehen am besten aus.",
   "Drop many images, GIFs, or a .zip at once. Name each file after its slot ({example}) and we match them. Any size is fine, we resize big images and keep animated GIFs light.":
     "Lege mehrere Bilder, GIFs oder eine .zip-Datei auf einmal ab. Benenne jede Datei nach ihrem Platz ({example}), dann ordnen wir sie zu. Die Größe spielt keine Rolle: Wir verkleinern große Bilder und halten animierte GIFs kompakt.",
   "Drop the About and Custom labels so an embed fills the card cleanly.":
@@ -104,12 +104,12 @@ const surfaces: Record<string, string> = {
     "Jedes Design läuft in einer Sandbox und wird gescannt sowie geprüft, bevor es in die Mediathek gelangt. So kannst du jedes Erscheinungsbild bedenkenlos ausprobieren.",
   Fair: "Mittelmäßig",
   Fiction: "Belletristik",
-  "File is not a Harbor layout profile.": "Die Datei ist kein Harbor-Layoutprofil.",
+  "File is not a Loaf layout profile.": "Die Datei ist kein Loaf-Layoutprofil.",
   Folder: "Ordner",
   "Follow them out?": "Willst du ihnen nach draußen folgen?",
   "From the Installed Source": "Aus der installierten Quelle",
-  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
-    "GPU-Shader, die beim Abspielen von Anime Linien schärfen und Verläufe glätten. Wähle einen Modus, Harbor kümmert sich um die Shader.",
+  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Loaf handles the shaders.":
+    "GPU-Shader, die beim Abspielen von Anime Linien schärfen und Verläufe glätten. Wähle einen Modus, Loaf kümmert sich um die Shader.",
   "Get your free TheTVDB key": "Hol dir deinen kostenlosen TheTVDB-Schlüssel",
   "Go to page {page}": "Zu Seite {page} gehen",
   Good: "Gut",
@@ -119,13 +119,13 @@ const surfaces: Record<string, string> = {
   "HEVC unsupported": "HEVC nicht unterstützt",
   "HTML and CSS are each capped at 16,384 characters.":
     "HTML und CSS sind jeweils auf 16.384 Zeichen begrenzt.",
-  "Harbor Reader": "Harbor Reader",
-  "Harbor Staff": "Harbor-Team",
-  "Harbor eBook": "Harbor-E-Book",
-  "Harbor never hosts your books.": "Harbor speichert deine Bücher nie auf eigenen Servern.",
-  "Harbor snippet": "Harbor-Codeausschnitt",
-  "Harbor theme": "Harbor-Design",
-  "Harbor, from a public domain frame": "Harbor, aus einem gemeinfreien Einzelbild",
+  "Loaf Reader": "Loaf Reader",
+  "Loaf Staff": "Loaf-Team",
+  "Loaf eBook": "Loaf-E-Book",
+  "Loaf never hosts your books.": "Loaf speichert deine Bücher nie auf eigenen Servern.",
+  "Loaf snippet": "Loaf-Codeausschnitt",
+  "Loaf theme": "Loaf-Design",
+  "Loaf, from a public domain frame": "Loaf, aus einem gemeinfreien Einzelbild",
   "Help & feedback": "Hilfe & Feedback",
   "Here for the late-night sci-fi": "Für Science-Fiction bis spät in die Nacht",
   Highlight: "Hervorheben",
@@ -162,8 +162,8 @@ const surfaces: Record<string, string> = {
   "MKV container unsupported": "MKV-Container nicht unterstützt",
   "Made a look you love? Share it with the community in a couple of clicks and watch the downloads roll in.":
     "Du hast ein Design erstellt, das dir richtig gut gefällt? Teile es mit wenigen Klicks mit der Community und sieh zu, wie die Downloadzahlen steigen.",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "Verwalte alle Quellen, aus denen Harbor lesen kann, ob auf der Festplatte oder im Web.",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "Verwalte alle Quellen, aus denen Loaf lesen kann, ob auf der Festplatte oder im Web.",
   "Marked as watched": "Als gesehen markiert",
   Menu: "Menü",
   "Mute / Unmute": "Stummschalten / Ton einschalten",
@@ -198,13 +198,13 @@ const surfaces: Record<string, string> = {
     "Standardmäßig deaktiviert. Lass Besucher sehen, was du angesehen hast",
   "Off by default. Show what you are watching right now, or your watch party, on your profile. Applies instantly":
     "Standardmäßig deaktiviert. Zeige in deinem Profil, was du gerade ansiehst oder an welcher Watchparty du teilnimmst. Wird sofort angewendet",
-  "One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.":
-    "Bei der einmaligen Einrichtung wird das Shader-Paket (ca. 1 MB) in Harbor heruntergeladen. Du musst keine Dateien suchen.",
+  "One-time setup downloads the shader pack (about 1 MB) into Loaf. No files to hunt down.":
+    "Bei der einmaligen Einrichtung wird das Shader-Paket (ca. 1 MB) in Loaf heruntergeladen. Du musst keine Dateien suchen.",
   "Only you can see your friends, badges, activity, and comments. Your name and avatar stay visible.":
     "Nur du kannst deine Freunde, Abzeichen, Aktivitäten und Kommentare sehen. Dein Name und dein Avatar bleiben sichtbar.",
   "Open TheTVDB": "TheTVDB öffnen",
-  "Open a manga on Harbor to control the reader from here.":
-    "Öffne einen Manga in Harbor, um die Leseansicht von hier aus zu steuern.",
+  "Open a manga on Loaf to control the reader from here.":
+    "Öffne einen Manga in Loaf, um die Leseansicht von hier aus zu steuern.",
   "Open a terminal and run: brew install ffmpeg":
     "Öffne ein Terminal und führe Folgendes aus: brew install ffmpeg",
   "Open a terminal and run: winget install Gyan.FFmpeg":
@@ -280,18 +280,18 @@ const surfaces: Record<string, string> = {
   "Saved to {service} as {status}": "In {service} als {status} gespeichert",
   "Season {number}": "Staffel {number}",
   Sections: "Abschnitte",
-  "Send this title to your Harbor app": "Diesen Titel an deine Harbor-App senden",
+  "Send this title to your Loaf app": "Diesen Titel an deine Loaf-App senden",
   "Sends only the chapter you open to DeepSeek. Volumes, chapters, and metadata stay unchanged.":
     "Sendet nur das geöffnete Kapitel an DeepSeek. Bände, Kapitel und Metadaten bleiben unverändert.",
-  "Set a Harbor profile picture first": "Lege zuerst ein Harbor-Profilbild fest",
+  "Set a Loaf profile picture first": "Lege zuerst ein Loaf-Profilbild fest",
   "Set on <html>. Use them to scope styles to a specific layout/card/button choice.":
     "Wird auf <html> gesetzt. Verwende sie, um Stile auf eine bestimmte Layout-, Karten- oder Schaltflächenauswahl zu beschränken.",
   "Set on the root. Override any to swap typography.":
     "Auf Root-Ebene festlegen. Überschreibe einzelne Werte, um die Typografie zu ändern.",
   "Set your status": "Deinen Status festlegen",
   "Shaders installed": "Shader installiert",
-  "Shape the metadata and reading language Harbor uses without changing your original files.":
-    "Passe die von Harbor verwendeten Metadaten und die Lesesprache an, ohne deine Originaldateien zu verändern.",
+  "Shape the metadata and reading language Loaf uses without changing your original files.":
+    "Passe die von Loaf verwendeten Metadaten und die Lesesprache an, ohne deine Originaldateien zu verändern.",
   "Share live watching status": "Live-Wiedergabestatus teilen",
   "Share watch activity": "Wiedergabeaktivität teilen",
   "Share what you think. [b]bold[/b], [img]https://...[/img], and links welcome.":
@@ -343,13 +343,13 @@ const surfaces: Record<string, string> = {
   "Unexpected file contents.": "Unerwarteter Dateiinhalt.",
   "Unlock controls": "Bedienelemente entsperren",
   "Unlock player controls ({binding})": "Player-Steuerung entsperren ({binding})",
-  "Unsupported profile version ({version}). Update Harbor or use an older profile.":
-    "Nicht unterstützte Profilversion ({version}). Aktualisiere Harbor oder verwende ein älteres Profil.",
+  "Unsupported profile version ({version}). Update Loaf or use an older profile.":
+    "Nicht unterstützte Profilversion ({version}). Aktualisiere Loaf oder verwende ein älteres Profil.",
   "Use this icon for all states": "Dieses Symbol für alle Zustände verwenden",
   Video: "Video",
   Voice: "Stimme",
-  "Want a badge that moves? Drop in a GIF up to 8 MB. Harbor shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
-    "Möchtest du ein animiertes Abzeichen? Füge ein GIF mit bis zu 8 MB hinzu. Harbor verkleinert es und wandelt es in ein kompaktes animiertes Format um, damit es scharf bleibt und schnell lädt. Halte es klein und nutze eine Endlosschleife.",
+  "Want a badge that moves? Drop in a GIF up to 8 MB. Loaf shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
+    "Möchtest du ein animiertes Abzeichen? Füge ein GIF mit bis zu 8 MB hinzu. Loaf verkleinert es und wandelt es in ein kompaktes animiertes Format um, damit es scharf bleibt und schnell lädt. Halte es klein und nutze eine Endlosschleife.",
   "Watch Live TV?": "Live-TV ansehen?",
   "Where the navigation lives. Pick one to see it live.":
     "Hier befindet sich die Navigation. Wähle eine Position, um sie live zu sehen.",
@@ -360,8 +360,8 @@ const surfaces: Record<string, string> = {
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":
     "Du bleibst so oder so im Raum. Sieh mit den anderen weiter oder verlasse den Player.",
   "YouTube, SoundCloud or Spotify link": "YouTube-, SoundCloud- oder Spotify-Link",
-  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
-    "Dein HTML und CSS werden in einem Sandbox-Frame dargestellt, vollständig vom restlichen Harbor isoliert. Schreibe den Code wie für eine kleine, eigenständige Seite. Schriftart und Seitenhintergrund sind separate Einstellungen oben und gelten für das gesamte Profil.",
+  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Loaf. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
+    "Dein HTML und CSS werden in einem Sandbox-Frame dargestellt, vollständig vom restlichen Loaf isoliert. Schreibe den Code wie für eine kleine, eigenständige Seite. Schriftart und Seitenhintergrund sind separate Einstellungen oben und gelten für das gesamte Profil.",
   "Your browser's storage is full. Remove custom icons or delete profiles to free up space, then try again.":
     "Der Speicher deines Browsers ist voll. Entferne benutzerdefinierte Symbole oder lösche Profile, um Speicherplatz freizugeben. Versuche es dann erneut.",
   "Your computer": "Dein Computer",
@@ -374,8 +374,8 @@ const surfaces: Record<string, string> = {
   "checks in {count}m": "Prüfung in {count} Min.",
   "checks periodically": "prüft regelmäßig",
   "download error": "Downloadfehler",
-  "eBook extensions use Harbor’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
-    "E-Book-Erweiterungen nutzen Harbors isolierten Worker, die HTTP-Bridge und den HTML-Parser, also dieselbe Sandbox wie Manga-Erweiterungen. Füge nur Repositorys hinzu, denen du vertraust.",
+  "eBook extensions use Loaf’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
+    "E-Book-Erweiterungen nutzen Loafs isolierten Worker, die HTTP-Bridge und den HTML-Parser, also dieselbe Sandbox wie Manga-Erweiterungen. Füge nur Repositorys hinzu, denen du vertraust.",
   episodes: "Folgen",
   example: "Beispiel",
   "first check pending": "erste Prüfung ausstehend",

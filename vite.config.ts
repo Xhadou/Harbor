@@ -213,7 +213,7 @@ export default defineConfig(({ mode }) => {
               ? {
                   configure(proxy: HttpProxy.ProxyServer) {
                     proxy.on("proxyReq", (request) => {
-                      // Public guide fetches are server-to-server, like native Harbor.
+                      // Public guide fetches are server-to-server, like native Loaf.
                       // Local webview fetch metadata describes our proxy, not the source.
                       for (const name of [
                         "origin",

@@ -63,13 +63,13 @@ const used: Record<string, string> = {
     "Agrandit légèrement les affiches voisines lorsque vous parcourez une rangée d’affiches.",
   "German Cinema": "Cinéma allemand",
   "German Films": "Films allemands",
-  "Harbor could not find these": "Harbor n’a pas trouvé ces éléments",
-  "Harbor loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
-    "Harbor charge le filtre svpflow natif via VapourSynth et lance SVP Manager lorsqu’il est disponible. Redémarrez la lecture pour appliquer les changements.",
-  "Harbor Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
-    "Le classement Harbor évalue toute une carrière, pas un seul succès. Quatre facteurs influent sur le classement : la qualité moyenne des œuvres, la part de celles qui ont été largement saluées, les grandes récompenses obtenues et la fréquence à laquelle la personne a tenu un rôle principal. Chaque pilier est pondéré et ajouté au total, puis le résultat est ajusté selon l’étendue et la récence de la filmographie. Tous les chiffres pris en compte sont affichés sur la carte, pour que vous puissiez toujours comprendre le classement.",
-  "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
-    "Les menus et libellés de Harbor. Les langues des sous-titres se règlent ensuite, et vous pouvez modifier les deux dans les Paramètres.",
+  "Loaf could not find these": "Loaf n’a pas trouvé ces éléments",
+  "Loaf loads the native svpflow filter through VapourSynth and starts SVP Manager when available. Restart playback to apply.":
+    "Loaf charge le filtre svpflow natif via VapourSynth et lance SVP Manager lorsqu’il est disponible. Redémarrez la lecture pour appliquer les changements.",
+  "Loaf Rank scores a whole career, not a single hit. Four things move a rank: how good the work is on average, how much of it earned wide acclaim, the major awards it won, and how often the person carried the work as a lead. Each pillar is weighted, added up, then adjusted for the breadth and recency of the body of work. Every number that feeds a score is shown on the card, so you can always see why.":
+    "Le classement Loaf évalue toute une carrière, pas un seul succès. Quatre facteurs influent sur le classement : la qualité moyenne des œuvres, la part de celles qui ont été largement saluées, les grandes récompenses obtenues et la fréquence à laquelle la personne a tenu un rôle principal. Chaque pilier est pondéré et ajouté au total, puis le résultat est ajusté selon l’étendue et la récence de la filmographie. Tous les chiffres pris en compte sont affichés sur la carte, pour que vous puissiez toujours comprendre le classement.",
+  "Loaf's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
+    "Les menus et libellés de Loaf. Les langues des sous-titres se règlent ensuite, et vous pouvez modifier les deux dans les Paramètres.",
   "Hide breakdown": "Masquer le détail",
   "Hide card": "Masquer la vignette",
   "Hide until the next episode airs, or keep showing a countdown to when it drops.":
@@ -79,7 +79,7 @@ const used: Record<string, string> = {
   "Hover a band to inspect a pillar": "Survolez une bande pour examiner un pilier",
   "How cards look across Home, Discover, and your library. The preview updates live.":
     "Apparence des cartes dans l’accueil, Découvrir et votre bibliothèque. L’aperçu se met à jour en direct.",
-  "How Harbor Rank works": "Fonctionnement du classement Harbor",
+  "How Loaf Rank works": "Fonctionnement du classement Loaf",
   "How the four pillars are weighted": "Pondération des quatre piliers",
   "How this is ranked": "Méthode de classement",
   "IMDb Top": "Top IMDb",
@@ -89,8 +89,8 @@ const used: Record<string, string> = {
   Insert: "Insérer",
   "Install more shaders in Settings, Shaders to switch between them here.":
     "Installez d’autres shaders dans Paramètres, Shaders pour pouvoir les sélectionner ici.",
-  "Installed and detected. Harbor found the native svpflow plugins and VapourSynth script library.":
-    "Installé et détecté. Harbor a trouvé les plugins svpflow natifs et la bibliothèque de scripts VapourSynth.",
+  "Installed and detected. Loaf found the native svpflow plugins and VapourSynth script library.":
+    "Installé et détecté. Loaf a trouvé les plugins svpflow natifs et la bibliothèque de scripts VapourSynth.",
   "Installed packs": "Packs installés",
   "Installed shaders": "Shaders installés",
   "Italian Cinema": "Cinéma italien",
@@ -101,8 +101,8 @@ const used: Record<string, string> = {
   "lead or co-lead of {n} acclaimed titles":
     "rôle principal ou co-principal dans {n} titres salués par la critique",
   "lead roles": "rôles principaux",
-  "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
-    "Anciens programmes d’installation issus de mises à jour précédentes, bandes-annonces en cache et fichiers temporaires de diffusion. Harbor supprime les anciens au démarrage et ne conserve que le programme d’installation le plus récent.",
+  "Leftover installers from past updates, cached trailers, and casting scratch files. Loaf clears old ones on launch, keeping only the most recent installer.":
+    "Anciens programmes d’installation issus de mises à jour précédentes, bandes-annonces en cache et fichiers temporaires de diffusion. Loaf supprime les anciens au démarrage et ne conserve que le programme d’installation le plus récent.",
   "Local storage is full, these ratings live on your account only.":
     "Le stockage local est plein, ces notes sont enregistrées uniquement sur votre compte.",
   "major awards": "récompenses majeures",
@@ -157,16 +157,15 @@ const used: Record<string, string> = {
   Shaders: "Nuanceurs",
   "Show card": "Afficher la fiche",
   "Showing last synced ranking": "Affichage du dernier classement synchronisé",
-  "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
-    "Connectez-vous d’abord à votre compte Harbor. Les notes importées sont enregistrées dans votre profil.",
+  "Sign in to your Loaf account first. Imported ratings are saved to your profile.":
+    "Connectez-vous d’abord à votre compte Loaf. Les notes importées sont enregistrées dans votre profil.",
   "Something went wrong reaching the ranking feed.":
     "Une erreur s’est produite lors de l’accès au fil de classement.",
   Sort: "Trier",
   "Soviet Classics": "Classiques soviétiques",
   "Spanish-Language": "En espagnol",
   "Subtitle indicator dot": "Point indicateur des sous-titres",
-  "SVP is not supported by this Harbor package.":
-    "SVP n’est pas pris en charge par ce paquet Harbor.",
+  "SVP is not supported by this Loaf package.": "SVP n’est pas pris en charge par ce paquet Loaf.",
   "Swedish Cinema": "Cinéma suédois",
   "Swedish Films": "Films suédois",
   "Temporary files": "Fichiers temporaires",

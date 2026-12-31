@@ -59,7 +59,7 @@ import { saveNuvioState } from "../src/lib/nuvio/nuvio-client.ts";
 test("Profile navigation and handle update on account provider change", async () => {
   localStorage.clear();
 
-  // 1. Setup Nuvio state with primary profile and Harbor session
+  // 1. Setup Nuvio state with primary profile and Loaf session
   localStorage.setItem("harbor.account-provider", "nuvio");
   saveNuvioState({
     activeProfileIndex: 1,
@@ -91,14 +91,14 @@ test("Profile navigation and handle update on account provider change", async ()
     opened = { handle: h, options: opts };
   });
 
-  // In Nuvio mode, openMyProfile must open the Harbor authorized handle ("nuvio_harbor_handle")
+  // In Nuvio mode, openMyProfile must open the Loaf authorized handle ("nuvio_harbor_handle")
   // and mark isMyProfile: true
   const okNuvio = await openMyProfile();
   assert.equal(okNuvio, true);
   assert.equal(opened?.handle, "nuvio_harbor_handle");
   assert.equal(opened?.options?.isMyProfile, true);
 
-  // 2. Setup Stremio state with a primary profile; the Harbor sign-in is the device's, not the mode's
+  // 2. Setup Stremio state with a primary profile; the Loaf sign-in is the device's, not the mode's
   localStorage.setItem("harbor.account-provider", "stremio");
   localStorage.setItem(
     "harbor.profiles.v1",
@@ -112,7 +112,7 @@ test("Profile navigation and handle update on account provider change", async ()
   );
   reloadSession(true);
 
-  // In Stremio mode, openMyProfile still opens the one Harbor account
+  // In Stremio mode, openMyProfile still opens the one Loaf account
   const okStremio = await openMyProfile();
   assert.equal(okStremio, true);
   assert.equal(opened?.handle, "nuvio_harbor_handle");

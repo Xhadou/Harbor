@@ -3,7 +3,7 @@ import type { Settings } from "@/lib/settings/types";
 import { SECRET_SETTING_FIELDS } from "@/lib/settings/secret-fields";
 
 /**
- * Settings that belong to one machine: its hardware, its paths, its window. A Harbor
+ * Settings that belong to one machine: its hardware, its paths, its window. A Loaf
  * sign-in on another device must not carry them, or a Mac's GPU settings land on a TV.
  */
 export const DEVICE_SETTING_FIELDS = [

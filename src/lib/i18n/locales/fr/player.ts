@@ -98,8 +98,8 @@ const player: Record<string, string> = {
   "Frame rate": "Fréquence d’images",
   "Go to live": "Revenir au direct",
   "Got it": "Compris",
-  "Harbor's streaming server only runs in the desktop app.":
-    "Le serveur de streaming de Harbor ne fonctionne que dans l’application de bureau.",
+  "Loaf's streaming server only runs in the desktop app.":
+    "Le serveur de streaming de Loaf ne fonctionne que dans l’application de bureau.",
   "HI/SDH": "Sourds et malentendants",
   "Hidden by filter: {reason}": "Masqué par le filtre : {reason}",
   "Hide details": "Masquer les détails",
@@ -136,8 +136,8 @@ const player: Record<string, string> = {
     "Comparez ces sous-titres aux dialogues et corrigez à la fois le décalage et la dérive progressive.",
   "More subtitle options": "Plus d’options de sous-titres",
   "Movie's too new": "Film trop récent",
-  "mpv is required for recording. Install mpv and restart Harbor.":
-    "mpv est requis pour l’enregistrement. Installez mpv, puis redémarrez Harbor.",
+  "mpv is required for recording. Install mpv and restart Loaf.":
+    "mpv est requis pour l’enregistrement. Installez mpv, puis redémarrez Loaf.",
   "Mute · M": "Couper le son · M",
   "Name your look": "Nommez votre style",
   "Never show the content advisory for this title again":

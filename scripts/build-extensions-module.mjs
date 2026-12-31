@@ -48,7 +48,7 @@ export function buildExtensionsModule(target = hostTriple()) {
   const crateVersion = /^version = "([^"]+)"/m.exec(
     readFileSync(join(crate, "Cargo.toml"), "utf8"),
   )?.[1];
-  if (crateVersion !== version) throw new Error("Extensions module and Harbor versions must match");
+  if (crateVersion !== version) throw new Error("Extensions module and Loaf versions must match");
   const targetDir = join(crate, "target");
   execFileSync(
     "cargo",

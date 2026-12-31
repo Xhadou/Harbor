@@ -12,7 +12,7 @@ import {
 
 // Runs the real useAnimeTvdbPanel builder against a Black Clover S2 replica:
 // a currently-airing sequel cour whose TVDB rows carry dates only for the
-// first episodes and whose IMDb rating map (the Harbor backend grid) has a
+// first episodes and whose IMDb rating map (the Loaf backend grid) has a
 // rating for every "2:N" key, aired or not. Dates are relative to the clock.
 
 function load(path: string, mocks: Record<string, unknown>) {

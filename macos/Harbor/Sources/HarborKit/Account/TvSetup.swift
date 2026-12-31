@@ -48,7 +48,7 @@ public actor TvSetup {
     }
 
     public enum Failure: Error, Hashable, Sendable {
-        /// Not from a Harbor TV, or not with this code.
+        /// Not from a Loaf TV, or not with this code.
         case foreign
         /// The TV shows another by now.
         case ended

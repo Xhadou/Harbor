@@ -113,7 +113,7 @@ const MOVED_KEY = "harbor.sync.own-backend.v2";
 
 /**
  * Once per device: the sections that moved to the own service (own-backend.ts) were refused
- * by Harbor's server until now, and each refusal parked this device's copy, which nothing
+ * by Loaf's server until now, and each refusal parked this device's copy, which nothing
  * sends again by itself. Send what this device holds now, and drop those parked copies:
  * they were never a conflict with another device, only a server that would not store them.
  */
@@ -133,7 +133,7 @@ function requeueMovedSections(): void {
   ];
   for (const key of keys) {
     clearParked(key);
-    // Earlier pushes to Harbor's server left sent hashes equal to what this device holds,
+    // Earlier pushes to Loaf's server left sent hashes equal to what this device holds,
     // so without this prepareWrites drops the requeue as already sent.
     forgetSent(key);
     const parsed = parseDocKey(key);
@@ -363,7 +363,7 @@ function markHydrationAfterPull(docs: SyncDoc[], applied: Set<string>): void {
 /**
  * A profile section the server has never held is queued from this device's copy, as the
  * roster is (settleRoster). Without this a section only went up after a local change, so a
- * Harbor sign-in carried nothing a profile had set before signing in: no device ever saw
+ * Loaf sign-in carried nothing a profile had set before signing in: no device ever saw
  * this Mac's settings. Absent on a full state GET means nothing can be overwritten. A parked
  * key is left alone, so a section a server refuses is not resent on every pull. The own
  * backend's sections (the vault and the sealed stores) keep their own triggers and

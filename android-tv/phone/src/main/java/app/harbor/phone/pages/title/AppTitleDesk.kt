@@ -308,7 +308,7 @@ class AppTitleDesk(
         val b = books
         if (kid) return EpisodesModel(within(scope), title, watching)
         val choices = object : EpisodeChoices() {
-            // Without a key of the profile's own Harbor's service asks for anime only.
+            // Without a key of the profile's own Loaf's service asks for anime only.
             override val tvdb get() = b.tvdb.takeIf { it.hasKey || knownAnime(title.state.value.meta) && !flag("addonOnlyMetadata") }
             override val language get() = b.options.language.ifEmpty { "en" }
             override val order: TvdbOrder.Kind?

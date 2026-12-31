@@ -81,7 +81,7 @@ data class TvdbOrder(
     }
 }
 
-/** TheTVDB, with the profile's own key or, without one, through Harbor's service. */
+/** TheTVDB, with the profile's own key or, without one, through Loaf's service. */
 class Tvdb(
     key: String?,
     service: String,

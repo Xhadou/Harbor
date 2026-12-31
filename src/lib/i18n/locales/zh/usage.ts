@@ -40,7 +40,7 @@ const usage: Record<string, string> = {
     "本月已使用移动数据 {used}，上限 {limit}。",
   "Your mobile data limit is reached": "已达到移动数据上限",
   "Play anyway": "仍要播放",
-  "Harbor picks smaller sources until next month.": "下个月之前，Harbor 会选择更小的片源。",
+  "Loaf picks smaller sources until next month.": "下个月之前，Loaf 会选择更小的片源。",
   "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":
     "部分图片以及为其他屏幕转换的影片不会报告大小，因此未计入此处。",
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":

@@ -1,6 +1,6 @@
 package app.harbor.core.usage
 
-/** The ring that shows what something is made of: the same colours for the same parts in every Harbor app, and where each part lies. */
+/** The ring that shows what something is made of: the same colours for the same parts in every Loaf app, and where each part lies. */
 object PartRing {
     /** Told apart also by eyes that see fewer colours. */
     const val FILM = 0xFF5488CA

@@ -21,8 +21,8 @@ const misc: Record<string, string> = {
   "Grid view": "Chế độ xem lưới",
   "List view": "Chế độ xem danh sách",
   "How is this build treating you?": "Bạn thấy bản dựng này thế nào?",
-  "Does Harbor {version} feel better or worse than the version you had before?":
-    "Harbor {version} tốt hơn hay tệ hơn phiên bản trước của bạn?",
+  "Does Loaf {version} feel better or worse than the version you had before?":
+    "Loaf {version} tốt hơn hay tệ hơn phiên bản trước của bạn?",
   "Much worse": "Tệ hơn nhiều",
   "About the same": "Gần như không đổi",
   "Much better": "Tốt hơn nhiều",
@@ -73,10 +73,10 @@ const misc: Record<string, string> = {
   "Reveal comments": "Hiện bình luận",
   "Comments are hidden": "Bình luận đã bị ẩn",
   "Hosted elsewhere": "Được lưu trữ nơi khác",
-  "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
-    "Các gói này do một bên thứ ba vận hành. Harbor không liên kết và không nhận gì từ việc đăng ký. Giá và điều khoản hiện tại nằm trên trang của họ.",
-  "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
-    "Một bên thứ ba vận hành dịch vụ này. Harbor không liên kết, không bán lại và không nhận gì nếu bạn đăng ký. Giá và nội dung nằm trên trang của họ.",
+  "A third party runs these plans. Loaf is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
+    "Các gói này do một bên thứ ba vận hành. Loaf không liên kết và không nhận gì từ việc đăng ký. Giá và điều khoản hiện tại nằm trên trang của họ.",
+  "A third party operates this. Loaf is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
+    "Một bên thứ ba vận hành dịch vụ này. Loaf không liên kết, không bán lại và không nhận gì nếu bạn đăng ký. Giá và nội dung nằm trên trang của họ.",
   "Show comments": "Hiện bình luận",
   "Hide comments": "Ẩn bình luận",
   "You haven't commented yet": "Bạn chưa bình luận",
@@ -172,10 +172,10 @@ const misc: Record<string, string> = {
     "Vẫn có rất ít bản phát hành phù hợp cho tựa phim này. Hãy kiểm tra tên tệp và dung lượng trước khi phát.",
   "Show everything anyway": "Vẫn hiển thị tất cả",
   "No source returned a stream": "Không nguồn nào trả về luồng phát",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
-    "Trên web, Harbor chỉ có thể truy cập các tiện ích bổ sung cho phép trình duyệt truy cập (Torrentio, TorBox, Cinemeta). Với nội dung chưa phát hành, thường chưa có nguồn nào.",
-  "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
-    "Hãy thử đăng nhập Stremio để Harbor có thể dùng bộ sưu tập tiện ích bổ sung của bạn. Nội dung cũ hoặc nước ngoài thường cần Torrentio + một tiện ích bổ sung debrid mới tìm được nguồn.",
+  "On the web, Loaf can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
+    "Trên web, Loaf chỉ có thể truy cập các tiện ích bổ sung cho phép trình duyệt truy cập (Torrentio, TorBox, Cinemeta). Với nội dung chưa phát hành, thường chưa có nguồn nào.",
+  "Try signing in to Stremio so Loaf can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
+    "Hãy thử đăng nhập Stremio để Loaf có thể dùng bộ sưu tập tiện ích bổ sung của bạn. Nội dung cũ hoặc nước ngoài thường cần Torrentio + một tiện ích bổ sung debrid mới tìm được nguồn.",
   "Strict filters dropped everything": "Bộ lọc nghiêm ngặt đã loại bỏ tất cả",
   "Search wider": "Tìm kiếm rộng hơn",
   "Wide search · still empty": "Tìm kiếm rộng · vẫn không có kết quả",
@@ -291,14 +291,14 @@ const misc: Record<string, string> = {
   "update.downloading": "Đang tải bản cập nhật xuống",
   "update.failed": "Cập nhật thất bại",
   "update.available": "Có bản cập nhật",
-  "update.harborVersion": "Harbor {version}",
+  "update.harborVersion": "Loaf {version}",
   "update.fetching": "Đang tải phiên bản mới nhất",
   "update.errorServer": "Đã xảy ra lỗi khi kết nối với máy chủ cập nhật.",
   "update.later": "Để sau",
   "update.download": "Tải xuống",
   "update.installRestart": "Cài đặt và khởi động lại",
-  "update.restartAuto": "Harbor sẽ tự động khởi động lại.",
-  "update.keepUsing": "Tiếp tục dùng Harbor trong khi tải xuống",
+  "update.restartAuto": "Loaf sẽ tự động khởi động lại.",
+  "update.keepUsing": "Tiếp tục dùng Loaf trong khi tải xuống",
   "update.of": "{downloaded} trên {total}",
   "Hide password": "Ẩn mật khẩu",
   "Show password": "Hiện mật khẩu",
@@ -349,19 +349,19 @@ const misc: Record<string, string> = {
   copied: "đã sao chép",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     "Trang thiết lập của tiện ích. Chọn các tùy chọn, sau đó sao chép liên kết cài đặt được cung cấp và dán vào bên dưới để cập nhật tiện ích bổ sung.",
-  "'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    "Trang thiết lập của tiện ích trong trình duyệt tích hợp của Harbor. Chọn các tùy chọn. Khi bạn nhấp vào Cài đặt trên trang đó, Harbor sẽ tự động nhận liên kết và cập nhật tiện ích bổ sung.",
+  "'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.":
+    "Trang thiết lập của tiện ích trong trình duyệt tích hợp của Loaf. Chọn các tùy chọn. Khi bạn nhấp vào Cài đặt trên trang đó, Loaf sẽ tự động nhận liên kết và cập nhật tiện ích bổ sung.",
   "We need to check your age before you sail ahead. Three quick questions a working adult would know in their sleep. Get them all right and the adult shelf opens.":
     "Chúng tôi cần xác minh độ tuổi trước khi bạn tiếp tục. Ba câu hỏi nhanh mà một người trưởng thành đang đi làm có thể trả lời dễ dàng. Trả lời đúng tất cả để mở nội dung người lớn.",
   "Top 10": "Top 10",
-  "Add a TMDB key for the full Harbor": "Thêm khóa TMDB để dùng đầy đủ Harbor",
+  "Add a TMDB key for the full Loaf": "Thêm khóa TMDB để dùng đầy đủ Loaf",
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "Khóa miễn phí mở khóa mục Thịnh hành, Đang chiếu rạp và danh mục theo từng dịch vụ. Chỉ mất 60 giây.",
   "Built for desktop resolutions": "Được thiết kế cho độ phân giải máy tính",
-  "This instance of Harbor is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
-    "Phiên bản Harbor này dành cho máy tính. Các ứng dụng iOS và Android độc lập của chúng tôi sắp ra mắt, mỗi ứng dụng mang đến trải nghiệm riêng ưu tiên thiết bị di động và được thiết kế cho nền tảng tương ứng.",
-  "For now, please open this site on a desktop, or build Harbor from source.":
-    "Hiện tại, vui lòng mở trang này trên máy tính hoặc tự biên dịch Harbor từ mã nguồn.",
+  "This instance of Loaf is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
+    "Phiên bản Loaf này dành cho máy tính. Các ứng dụng iOS và Android độc lập của chúng tôi sắp ra mắt, mỗi ứng dụng mang đến trải nghiệm riêng ưu tiên thiết bị di động và được thiết kế cho nền tảng tương ứng.",
+  "For now, please open this site on a desktop, or build Loaf from source.":
+    "Hiện tại, vui lòng mở trang này trên máy tính hoặc tự biên dịch Loaf từ mã nguồn.",
   "Build from source": "Biên dịch từ mã nguồn",
   "Wrong PIN": "Sai mã PIN",
   "PINs didn't match. Start over.": "Mã PIN không khớp. Hãy bắt đầu lại.",
@@ -390,7 +390,7 @@ const misc: Record<string, string> = {
   "Skip setup": "Bỏ qua thiết lập",
   "Skip for now": "Tạm bỏ qua",
   "Get Started": "Bắt đầu",
-  "Enter Harbor": "Vào Harbor",
+  "Enter Loaf": "Vào Loaf",
   "Trending, in theaters, what's on every streamer.":
     "Thịnh hành, đang chiếu rạp và nội dung trên mọi dịch vụ phát trực tuyến.",
   "No ads, no tracking. Your data stays on your device unless you turn on sync.":
@@ -398,8 +398,8 @@ const misc: Record<string, string> = {
   "Built for Adventure!": "Được tạo ra cho cuộc phiêu lưu!",
   "Hero, Top 10, Trending, In Theaters, per-service rails. Your addons append underneath.":
     "Nổi bật, Top 10, Thịnh hành, Đang chiếu rạp và các hàng theo từng dịch vụ. Tiện ích bổ sung của bạn sẽ được thêm bên dưới.",
-  "Continue Watching, then your addon catalogs in install order. No hero, no Harbor rails.":
-    "Xem tiếp, sau đó là các danh mục tiện ích bổ sung theo thứ tự cài đặt. Không có mục nổi bật hay các hàng của Harbor.",
+  "Continue Watching, then your addon catalogs in install order. No hero, no Loaf rails.":
+    "Xem tiếp, sau đó là các danh mục tiện ích bổ sung theo thứ tự cài đặt. Không có mục nổi bật hay các hàng của Loaf.",
   "Pick a home layout": "Chọn bố cục trang chủ",
   "You can switch later in Settings under Library & metadata.":
     "Bạn có thể đổi sau trong Cài đặt, tại Thư viện & siêu dữ liệu.",
@@ -407,8 +407,8 @@ const misc: Record<string, string> = {
   "Free, two-minute signup. Unlocks Trending, In Theaters Now, Top Rated, and per-streaming catalogs (Netflix, Disney+, Hulu, …). Your key stays on this machine.":
     "Đăng ký miễn phí trong hai phút. Mở khóa Thịnh hành, Đang chiếu rạp, Được đánh giá cao nhất và danh mục theo từng dịch vụ phát trực tuyến (Netflix, Disney+, Hulu, …). Khóa của bạn chỉ được lưu trên thiết bị này.",
   "Get a free key at themoviedb.org": "Nhận khóa miễn phí tại themoviedb.org",
-  "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
-    "Bỏ qua nếu bạn chỉ muốn dùng Cinemeta. Harbor vẫn hoạt động, nhưng sẽ hiển thị ít hàng hơn.",
+  "Skip if you'd rather just use Cinemeta. Loaf still works, you'll just see fewer rails.":
+    "Bỏ qua nếu bạn chỉ muốn dùng Cinemeta. Loaf vẫn hoạt động, nhưng sẽ hiển thị ít hàng hơn.",
   "Sign-in failed": "Đăng nhập thất bại",
   "You're in": "Đã đăng nhập",
   "Library and addons will sync in once you're past setup.":
@@ -419,13 +419,13 @@ const misc: Record<string, string> = {
   "Create one": "Tạo tài khoản",
   "Sign in with": "Đăng nhập bằng",
   "Pick what you actually use": "Chọn các dịch vụ bạn thực sự dùng",
-  "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
-    "Harbor lấy các tựa phim phổ biến nhất hiện có trên từng dịch vụ. Tắt những dịch vụ bạn không đăng ký.",
+  "Loaf pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
+    "Loaf lấy các tựa phim phổ biến nhất hiện có trên từng dịch vụ. Tắt những dịch vụ bạn không đăng ký.",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
     "Các hàng này sẽ được kích hoạt sau khi đặt khóa TMDB. Bạn có thể quay lại đây bất cứ lúc nào trong Cài đặt.",
   "Pick your subtitle languages": "Chọn ngôn ngữ phụ đề",
-  "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
-    "Khi bắt đầu phát, Harbor sẽ tự động tìm và tải phụ đề bằng một trong các ngôn ngữ này. Kết quả khớp đầu tiên có sẵn sẽ được chọn, vì vậy hãy đặt ngôn ngữ chính lên đầu.",
+  "When playback starts, Loaf finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
+    "Khi bắt đầu phát, Loaf sẽ tự động tìm và tải phụ đề bằng một trong các ngôn ngữ này. Kết quả khớp đầu tiên có sẵn sẽ được chọn, vì vậy hãy đặt ngôn ngữ chính lên đầu.",
   "You're set.": "Đã thiết lập xong.",
   "TMDB connected. {n} streaming {services} on. Welcome aboard.":
     "Đã kết nối TMDB. Đã bật {n} {services} phát trực tuyến. Chào mừng bạn.",
@@ -457,8 +457,8 @@ const misc: Record<string, string> = {
   Romance: "Lãng mạn",
   Mystery: "Bí ẩn",
   Music: "Âm nhạc",
-  "Anyone with the link can open this collection once your Harbor server is live.":
-    "Bất kỳ ai có liên kết đều có thể mở bộ sưu tập này khi máy chủ Harbor hoạt động.",
+  "Anyone with the link can open this collection once your Loaf server is live.":
+    "Bất kỳ ai có liên kết đều có thể mở bộ sưu tập này khi máy chủ Loaf hoạt động.",
   Link: "Liên kết",
   Code: "Mã",
   "Removed from {page}": "Đã xóa khỏi {page}",
@@ -494,8 +494,7 @@ const misc: Record<string, string> = {
     "Hôm nay bạn đã gửi quá nhiều bộ sưu tập. Hãy thử lại vào ngày mai.",
   "This collection's name or description is not allowed.":
     "Tên hoặc mô tả của bộ sưu tập này không được phép.",
-  "Sign in to Harbor to send collections to friends.":
-    "Đăng nhập Harbor để gửi bộ sưu tập cho bạn bè.",
+  "Sign in to Loaf to send collections to friends.": "Đăng nhập Loaf để gửi bộ sưu tập cho bạn bè.",
   "Add a movie or show to this collection first.":
     "Hãy thêm một bộ phim hoặc series vào bộ sưu tập này trước.",
   "Could not load your friends.": "Không tải được danh sách bạn bè của bạn.",

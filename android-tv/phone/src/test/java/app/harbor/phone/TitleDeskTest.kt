@@ -88,7 +88,7 @@ class TitleDeskTest {
     }
 
     private class Host : AppHost {
-        override val appName = "Harbor Test"
+        override val appName = "Loaf Test"
         override val deviceName = "Test"
         override val thisDevice = "this device"
         override val releases: ReleaseChannel? = null
@@ -192,7 +192,7 @@ class TitleDeskTest {
         refused = true
         remind.press(card)
         assertTrue(remind.isOn(card))
-        assertEquals("Notifications are off for Harbor", Says.now?.words)
+        assertEquals("Notifications are off for Loaf", Says.now?.words)
         Says.close()
     }
 

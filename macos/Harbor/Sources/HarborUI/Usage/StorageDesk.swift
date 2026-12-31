@@ -30,7 +30,7 @@ final class StorageDesk {
     @ObservationIgnored private unowned let app: AppModel
     /// The largest first; empty until `measure` was through.
     private(set) var parts: [Part] = []
-    /// What is free on the disk Harbor keeps its things on.
+    /// What is free on the disk Loaf keeps its things on.
     private(set) var free: Int64 = 0
     /// Something is being cleared.
     private(set) var clearing = false
@@ -207,7 +207,7 @@ final class StorageDesk {
         return all.filter { ids.contains($0.id) }
     }
 
-    /// Deletes what is due. Runs by itself while Harbor does.
+    /// Deletes what is due. Runs by itself while Loaf does.
     func sweep() async {
         guard rule != .never, !sweeping, let who = app.active?.syncId, mayBeSeen else { return }
         sweeping = true
@@ -336,7 +336,7 @@ final class StorageDesk {
         }
     }
 
-    /// Before another account's Harbor takes this one's place.
+    /// Before another account's Loaf takes this one's place.
     func leave() { round?.cancel(); round = nil }
 }
 

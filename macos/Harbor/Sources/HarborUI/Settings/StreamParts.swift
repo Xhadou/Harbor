@@ -96,7 +96,7 @@ struct StreamFiltersPart: View {
             if list.isEmpty {
                 Text(tr("Create your first filter with the stream quality you prefer.")).font(.system(size: 14)).foregroundStyle(Theme.inkMuted)
             }
-            Text(tr("A filter applies everywhere Harbor picks a stream: the source picker and the instant pick.")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
+            Text(tr("A filter applies everywhere Loaf picks a stream: the source picker and the instant pick.")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
             Button(tr("New filter")) { model.center.push(.filter(UUID().uuidString.lowercased())) }.buttonStyle(.settingMain)
         }
         .animation(Motion.quick, value: list.map(\.id))

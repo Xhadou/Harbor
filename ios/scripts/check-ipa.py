@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Whether an unsigned Harbor.app may be given to everyone. ipa.sh ends with this.
+"""Whether an unsigned Loaf.app may be given to everyone. ipa.sh ends with this.
 
   check-ipa.py APP
 
@@ -28,7 +28,7 @@ def main() -> None:
     for name in ("_CodeSignature", "embedded.mobileprovision", "Frameworks", "PlugIns"):
         if (app / name).exists():
             wrong.append(f"{name} is in it")
-    if "not signed" not in subprocess.run(["codesign", "-dv", str(app / "Harbor")], capture_output=True, text=True).stderr:
+    if "not signed" not in subprocess.run(["codesign", "-dv", str(app / "Loaf")], capture_output=True, text=True).stderr:
         wrong.append("it is signed")
     files = [p for p in app.rglob("*") if p.is_file()]
     for p in files:
@@ -41,7 +41,7 @@ def main() -> None:
         wrong.append("the licence notices are missing")
     if wrong:
         sys.exit("[check] not for release:\n  " + "\n  ".join(wrong))
-    print(f"[check] Harbor {info['CFBundleShortVersionString']} ({info['CFBundleVersion']}): {len(files)} files, {sum(p.stat().st_size for p in files) / 1e6:.0f} MB, unsigned, {'with' if info.get('HarborMalClientId') else 'WITHOUT'} MyAnimeList")
+    print(f"[check] Loaf {info['CFBundleShortVersionString']} ({info['CFBundleVersion']}): {len(files)} files, {sum(p.stat().st_size for p in files) / 1e6:.0f} MB, unsigned, {'with' if info.get('HarborMalClientId') else 'WITHOUT'} MyAnimeList")
 
 
 if __name__ == "__main__":

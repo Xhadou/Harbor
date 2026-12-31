@@ -107,7 +107,7 @@ struct AutoDownloadDialog: View {
 
     @ViewBuilder private var list: some View {
         if desk.all.isEmpty {
-            Text(tr("Add a series above and Harbor will grab each new episode as it airs, on your terms."))
+            Text(tr("Add a series above and Loaf will grab each new episode as it airs, on your terms."))
                 .font(Typeface.body).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).lineSpacing(3)
                 .frame(maxWidth: 380).frame(maxWidth: .infinity).padding(.top, 90)
         } else {

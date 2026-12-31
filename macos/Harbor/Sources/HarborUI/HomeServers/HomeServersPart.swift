@@ -58,22 +58,22 @@ private struct ServerLines: View {
             }
             if let known = servers.libraries[server.id], known.count > 1 {
                 let items = choices(known)
-                SettingLine(id: "\(id).libraries", title: tr("Libraries"), desc: tr("Which of the libraries on {name} Harbor shows.", ["name": server.name]), press: { libraries.open(items) }) {
+                SettingLine(id: "\(id).libraries", title: tr("Libraries"), desc: tr("Which of the libraries on {name} Loaf shows.", ["name": server.name]), press: { libraries.open(items) }) {
                     MenuButton(label: picked(known), items: items, opener: libraries)
                 }
             }
             let qualities = ServerQuality.allCases.map { q in MenuButton.MenuItem(title: tr(q.label), on: q == server.quality) { servers.change(server) { $0.quality = q } } }
             SettingLine(id: "\(id).quality", title: tr("Streaming quality"),
-                        desc: tr("Caps what Harbor asks {name} to send. Original streams the file exactly as it is stored.", ["name": server.name]), press: { quality.open(qualities) }) {
+                        desc: tr("Caps what Loaf asks {name} to send. Original streams the file exactly as it is stored.", ["name": server.name]), press: { quality.open(qualities) }) {
                 MenuButton(label: tr(server.quality.label), items: qualities, opener: quality)
             }
             let when = schedules
             SettingLine(id: "\(id).refresh", title: tr("Refresh this library"),
-                        desc: tr("How often Harbor re-reads the library index from {name}. Manual only refreshes when you press Sync now.", ["name": server.name]), press: { refresh.open(when) }) {
+                        desc: tr("How often Loaf re-reads the library index from {name}. Manual only refreshes when you press Sync now.", ["name": server.name]), press: { refresh.open(when) }) {
                 MenuButton(label: when.first(where: \.on)?.title ?? "", items: when, opener: refresh)
             }
             if server.refresh == .custom {
-                SettingLine(id: "\(id).every", title: tr("Refresh every"), desc: tr("How often Harbor re-reads this library automatically."), step: { set(server.every.0 + $0) }) {
+                SettingLine(id: "\(id).every", title: tr("Refresh every"), desc: tr("How often Loaf re-reads this library automatically."), step: { set(server.every.0 + $0) }) {
                     HStack(spacing: 10) {
                         NumberField(value: server.every.0, range: 1...9999, set: set)
                         MenuButton(label: Self.name(server.every.1), items: ServerConnection.Unit.allCases.map { u in
@@ -257,7 +257,7 @@ private struct ServerEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             DialogText(title: existing == nil ? tr("Connect home server") : tr("Edit home server"),
-                       text: tr("Harbor tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately."))
+                       text: tr("Loaf tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately."))
             if existing == nil {
                 Segments(options: ServerProvider.allCases.map { ($0, $0.label) }, picked: provider) { pick($0) }.disabled(busy)
                 if provider == .plex { plexSignIn }
@@ -319,7 +319,7 @@ private struct ServerEditor: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(tr("Recommended: sign in with Plex")).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink)
-                Text(tr("Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted)
+                Text(tr("Loaf opens Plex in your browser. Your Plex password is never entered in Loaf.")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 10) {

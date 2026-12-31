@@ -1,4 +1,4 @@
-# Every service Harbor asks, made up, in memory: python fake.py [port]. The app sends everything here with the host it meant in X-Host.
+# Every service Loaf asks, made up, in memory: python fake.py [port]. The app sends everything here with the host it meant in X-Host.
 import json,re,secrets,time,datetime as D,random,zlib,sys,threading,os
 from urllib.parse import parse_qs,unquote,urlparse
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
@@ -280,7 +280,7 @@ anime_of=lambda src,n:{'kitsu':n-9000+2000,'mal':n-5000+2000,'myanimelist':n-500
 ids_of=lambda i:dict(kitsu=9000+i-2000,anilist=7000+i-2000,myanimelist=5000+i-2000,imdb=tt(TV[i]),themoviedb=i,**{'themoviedb-season':1})
 WORDS=["Slow, strange and completely lovely. The last twenty minutes are the best thing I have seen all year.","I didn't expect to care this much about a lamp.","Beautifully shot, but it could lose half an hour in the middle and nobody would notice. Still, the scene on the quay stays with you for days afterwards and I keep telling people about it whether they ask or not.","The keeper was the letter writer all along!","Watched it twice."]
 def comments(): return [dict(id=900+n,comment=w,spoiler=n==3,review=False,likes=48-n*9,replies=3 if n==0 else 0,created_at=day(-n*6-1)+"T10:00:00.000Z",user_stats=dict(rating=9-n if n<3 else None),user=dict(username=f"viewer{n}",name=["Mara","tide_watcher","Old Tom","Elin R.","Sam"][n],ids=dict(slug=f"viewer{n}"),images=dict(avatar=dict(full=f"https://image.tmdb.org/t/p/w185/f{30+n}.jpg")))) for n,w in enumerate(WORDS)]
-# ---- Harbor's service
+# ---- Loaf's service
 S0=dict(users={},tokens={},docs={})
 try: S0=json.load(open(KEEP))
 except Exception: pass

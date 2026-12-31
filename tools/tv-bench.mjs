@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Harbor television benchmark.
+ * Loaf television benchmark.
  *
  * Drives the running Android build over the Chrome DevTools Protocol and prints
  * the numbers that decide whether Big Picture feels fast: how long a cold start
@@ -40,7 +40,7 @@ function pct(xs, p) {
 
 function forward() {
   const pid = adb("shell", "pidof", PKG).trim();
-  if (!pid) throw new Error("Harbor is not running");
+  if (!pid) throw new Error("Loaf is not running");
   try {
     adb("forward", "--remove-all");
   } catch {}

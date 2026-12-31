@@ -63,7 +63,7 @@ export function DiskCacheSection() {
       <ToggleRow
         label={t("Cache streams on disk")}
         sub={t(
-          "mpv writes buffered video to the cache folder, up to the size limit. The folder is emptied when Harbor closes and removed when you turn this off. Applies when playback restarts.",
+          "mpv writes buffered video to the cache folder, up to the size limit. The folder is emptied when Loaf closes and removed when you turn this off. Applies when playback restarts.",
         )}
         value={enabled}
         onChange={(v) => change({ playerDiskCache: v })}
@@ -93,9 +93,7 @@ export function DiskCacheSection() {
             wide
             icon={<FolderOpen size={18} />}
             label={t("Disk cache folder")}
-            desc={t(
-              "Pick a drive with room to spare. Harbor only writes inside its own subfolder.",
-            )}
+            desc={t("Pick a drive with room to spare. Loaf only writes inside its own subfolder.")}
           >
             <div className="flex min-w-0 flex-col gap-3">
               <span

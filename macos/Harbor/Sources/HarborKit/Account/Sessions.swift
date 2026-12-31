@@ -8,16 +8,16 @@ public struct DeviceDescription: Sendable {
 
     public init(name: String, app: String, os: String) { self.name = name; self.app = app; self.os = os }
 
-    /// As the Mac app names itself: "Mac", "Harbor <version>", "macOS <version>".
+    /// As the Mac app names itself: "Mac", "Loaf <version>", "macOS <version>".
     public static func mac(appVersion: String, osVersion: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion) -> DeviceDescription {
         let v = osVersion.patchVersion > 0
             ? "\(osVersion.majorVersion).\(osVersion.minorVersion).\(osVersion.patchVersion)"
             : "\(osVersion.majorVersion).\(osVersion.minorVersion)"
-        return DeviceDescription(name: "Mac", app: "Harbor \(appVersion)", os: "macOS \(v)")
+        return DeviceDescription(name: "Mac", app: "Loaf \(appVersion)", os: "macOS \(v)")
     }
 }
 
-/// This Mac in the account's `devices` document, the list Settings › Harbor account shows
+/// This Mac in the account's `devices` document, the list Settings › Loaf account shows
 /// (sessions.ts, Sessions.kt; same rules): a heartbeat every ten minutes; a sign-out written by
 /// another session counts only when that session was on the account before this one (the order
 /// this Mac first saw sessions in what the server sent), an inactivity end only when this Mac
@@ -102,7 +102,7 @@ public actor Sessions {
     }
 
     /// After every pull. True when another session signed this Mac out: the caller signs out of
-    /// Harbor and forgets the vault key.
+    /// Loaf and forgets the vault key.
     public func settle(_ state: [JSON]) async throws -> Bool {
         guard let account = harbor.accountId else { return false }
         let now = now()

@@ -12,7 +12,7 @@ export async function listTargets() {
   const res = await fetch(`${BASE}/json/list`).catch(() => null);
   if (!res || !res.ok)
     throw new Error(
-      `no CDP endpoint on :${PORT} (launch Harbor with WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=${PORT})`,
+      `no CDP endpoint on :${PORT} (launch Loaf with WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=${PORT})`,
     );
   const all = await res.json();
   return all.filter((t) => t.type === "page" && !t.url.startsWith("devtools://"));
@@ -148,7 +148,7 @@ export function rss() {
   const ps = [
     "$procs = Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe' or Name='Harbor.exe'\";",
     "$rows = foreach ($w in $procs) {",
-    "  if ($w.Name -eq 'msedgewebview2.exe' -and $w.CommandLine -notmatch 'Harbor') { continue }",
+    "  if ($w.Name -eq 'msedgewebview2.exe' -and $w.CommandLine -notmatch 'Loaf') { continue }",
     "  $p = Get-Process -Id $w.ProcessId -ErrorAction SilentlyContinue; if (-not $p) { continue }",
     "  $type = 'browser'; if ($w.CommandLine -match '--type=([a-z-]+)') { $type = $Matches[1] }",
     "  if ($w.Name -eq 'Harbor.exe') { $type = 'harbor-exe' }",

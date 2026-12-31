@@ -6,7 +6,7 @@ const videoCast: Record<string, string> = {
   "video.cast.speakerHelp":
     "Lautstärke am Lautsprecher einstellen. Netzwerkaudio kann dem Bild hinterherhinken.",
   "video.cast.return": "Audio auf diesen Computer zurückholen",
-  "video.cast.airplay": "AirPlay-2-Audio wird in Harbor nicht unterstützt.",
+  "video.cast.airplay": "AirPlay-2-Audio wird in Loaf nicht unterstützt.",
   "video.cast.loading": "Verbindung zum Lautsprecher wird hergestellt…",
   "video.cast.stop": "Übertragung beenden",
   "video.cast.stopping": "Lautsprecher wird gestoppt…",

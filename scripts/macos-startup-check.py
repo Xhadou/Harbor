@@ -24,7 +24,7 @@ def probe(command, output: Path, seconds: float, env: dict) -> None:
             except subprocess.TimeoutExpired:
                 print(f"[macos-startup] process survived {seconds:g}s; UI and playback are not tested")
             else:
-                raise RuntimeError(f"Harbor exited during startup (status {status}); see {output / 'stderr.log'}")
+                raise RuntimeError(f"Loaf exited during startup (status {status}); see {output / 'stderr.log'}")
         finally:
             if os.name != "nt":
                 try:

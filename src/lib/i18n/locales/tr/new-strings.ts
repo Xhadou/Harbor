@@ -1,16 +1,16 @@
 const newStrings: Record<string, string> = {
   "Choose what happens when you press Play on a title. Pick a source gives you full control over quality and source.":
     "Bir içeriğe Oynat'a bastığınızda ne olacağını seçin. Kaynak seç, kalite ve kaynak üzerinde tam denetim sağlar.",
-  "Harbor checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
-    "Harbor, yeni sürümler için GitHub'daki sürümlerini denetler. Siz izin vermeden hiçbir şey indirilmez ve reddettiğiniz bir güncelleme bir daha sizi rahatsız etmez.",
+  "Loaf checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
+    "Loaf, yeni sürümler için GitHub'daki sürümlerini denetler. Siz izin vermeden hiçbir şey indirilmez ve reddettiğiniz bir güncelleme bir daha sizi rahatsız etmez.",
   "Checking GitHub for a newer build.": "GitHub'da daha yeni bir sürüm denetleniyor.",
   "Episode information is unavailable": "Bölüm bilgisi mevcut değil",
   "Use TMDB for Top Match in search": "Aramada En İyi Eşleşme için TMDB'yi kullan",
   "Use your saved TMDB key for Top Match, even in addon-only mode. If unavailable or turned off, use your highest-priority metadata addon's search results.":
     "Eklenti-yalnız modunda bile En İyi Eşleşme için kayıtlı TMDB anahtarınızı kullanın. Kullanılamıyorsa veya kapalıysa, en yüksek öncelikli meta veri eklentinizin arama sonuçları kullanılır.",
   "Disable built-in metadata": "Yerleşik meta verileri devre dışı bırak",
-  "Use installed addons and providers you configured. Disable Harbor's keyless built-in metadata and fallbacks. Restart Harbor after changing this option.":
-    "Yüklü eklentileri ve yapılandırdığınız sağlayıcıları kullanın. Harbor'ın anahtar gerektirmeyen yerleşik meta verilerini ve yedeklerini devre dışı bırakın. Bu seçeneği değiştirdikten sonra Harbor'ı yeniden başlatın.",
+  "Use installed addons and providers you configured. Disable Loaf's keyless built-in metadata and fallbacks. Restart Loaf after changing this option.":
+    "Yüklü eklentileri ve yapılandırdığınız sağlayıcıları kullanın. Loaf'un anahtar gerektirmeyen yerleşik meta verilerini ve yedeklerini devre dışı bırakın. Bu seçeneği değiştirdikten sonra Loaf'u yeniden başlatın.",
   "Metadata source priority": "Meta veri kaynağı önceliği",
   "Choose which addons and configured providers supply each section. The first source with a value wins.":
     "Her bölümü hangi eklentilerin ve yapılandırılmış sağlayıcıların sağlayacağını seçin. Değeri olan ilk kaynak kazanır.",
@@ -40,8 +40,8 @@ const newStrings: Record<string, string> = {
   "No unwatched titles available": "İzlenmemiş içerik yok",
   "No titles available": "Kullanılabilir içerik yok",
   "Season explorer": "Sezon gezgini",
-  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Harbor's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
-    "Bölüm listesinin üzerinde posterler, adlar ve özetlerle bir sezon rafı gösterir. Anime, Harbor'ın anahtar gerektirmeyen TVDB hizmetini kullanır. Normal diziler, ayarlıysa TVDB anahtarınızı, değilse TMDB meta verilerini kullanır. Rafı gizlemek ve meta veri isteklerini durdurmak için bunu kapatın.",
+  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Loaf's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
+    "Bölüm listesinin üzerinde posterler, adlar ve özetlerle bir sezon rafı gösterir. Anime, Loaf'un anahtar gerektirmeyen TVDB hizmetini kullanır. Normal diziler, ayarlıysa TVDB anahtarınızı, değilse TMDB meta verilerini kullanır. Rafı gizlemek ve meta veri isteklerini durdurmak için bunu kapatın.",
   "Previous seasons": "Önceki sezonlar",
   "More seasons": "Daha fazla sezon",
   "No season synopsis available.": "Sezon özeti mevcut değil.",
@@ -84,7 +84,7 @@ const newStrings: Record<string, string> = {
   "Could not sync your display name. Check your connection and try again.":
     "Görünen adınız senkronize edilemedi. Bağlantınızı denetleyip yeniden deneyin.",
   "Syncing display name…": "Görünen ad senkronize ediliyor…",
-  "Display name saved to your Harbor account.": "Görünen ad Harbor hesabınıza kaydedildi.",
+  "Display name saved to your Loaf account.": "Görünen ad Loaf hesabınıza kaydedildi.",
   "Show ignore title button": "İçeriği yoksay düğmesini göster",
   "Display a button on the content advisory card to permanently ignore the title.":
     "İçeriği kalıcı olarak yoksaymak için içerik uyarısı kartında bir düğme görüntüler.",
@@ -111,30 +111,30 @@ const newStrings: Record<string, string> = {
   "Everything from {name}": "{name} kaynağındaki her şey",
   "Filter, sort and search the full catalogue": "Tüm kataloğu filtreleyin, sıralayın ve arayın",
   Launch: "Başlat",
-  "Start Harbor in the couch-friendly Big Picture layout whenever the app opens.":
-    "Uygulama her açıldığında Harbor'ı kanepeden kullanıma uygun Big Picture düzeninde başlatın.",
+  "Start Loaf in the couch-friendly Big Picture layout whenever the app opens.":
+    "Uygulama her açıldığında Loaf'u kanepeden kullanıma uygun Big Picture düzeninde başlatın.",
   "Animate backdrop art on Big Picture screens.":
     "Big Picture ekranlarında arka plan görselini canlandır.",
   "Press Esc to stop.": "Durdurmak için Esc'ye basın.",
-  "Harbor and the installer": "Harbor ve yükleyici",
-  "The Big Picture opener and the boat that builds itself while Harbor installs.":
-    "Big Picture açılışı ve Harbor yüklenirken kendi kendini inşa eden tekne.",
+  "Loaf and the installer": "Loaf ve yükleyici",
+  "The Big Picture opener and the boat that builds itself while Loaf installs.":
+    "Big Picture açılışı ve Loaf yüklenirken kendi kendini inşa eden tekne.",
   "The General": "The General",
   "Anime upscalers": "Anime ölçekleyicileri",
   "Desktop notifications": "Masaüstü bildirimleri",
   "Get a system notification on this device when something you follow drops.":
     "Takip ettiğiniz bir şey yayınlanırken bu cihazda sistem bildirimi alın.",
-  "Notifications are blocked for Harbor. Enable them in your system settings, then turn this back on.":
-    "Harbor için bildirimler engellenmiş. Sistem ayarlarınızdan etkinleştirin, ardından bunu yeniden açın.",
+  "Notifications are blocked for Loaf. Enable them in your system settings, then turn this back on.":
+    "Loaf için bildirimler engellenmiş. Sistem ayarlarınızdan etkinleştirin, ardından bunu yeniden açın.",
   "Add a Discord or Telegram destination, or turn on Desktop notifications, first. Rules need somewhere to send their alerts.":
     "Önce bir Discord veya Telegram hedefi ekleyin ya da Masaüstü bildirimlerini açın. Kuralların uyarılarını göndereceği bir yer gerekir.",
   "Show a system notification on this device.": "Bu cihazda bir sistem bildirimi gösterin.",
   "Turn on Desktop notifications on the Destinations tab first.":
     "Önce Hedefler sekmesinde Masaüstü bildirimlerini açın.",
-  "Harbor test message ({service}). If you can read this, it's wired up.":
-    "Harbor test mesajı ({service}). Bunu okuyabiliyorsanız kurulum tamamdır.",
-  "Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
-    "Discord veya Telegram'ı bağlayın ya da masaüstü bildirimlerini açın; takip ettiğiniz bir şey yayınlanmak üzereyken Harbor sizi uyarsın. Önce kendinize bir örnek göndermek için Testi gönder'e basın.",
+  "Loaf test message ({service}). If you can read this, it's wired up.":
+    "Loaf test mesajı ({service}). Bunu okuyabiliyorsanız kurulum tamamdır.",
+  "Connect Discord or Telegram, or turn on desktop notifications, and Loaf alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
+    "Discord veya Telegram'ı bağlayın ya da masaüstü bildirimlerini açın; takip ettiğiniz bir şey yayınlanmak üzereyken Loaf sizi uyarsın. Önce kendinize bir örnek göndermek için Testi gönder'e basın.",
   "Show cursor": "İmleci göster",
   "When off, the right stick no longer shows a cursor on screen. Focus navigation still works.":
     "Kapalıyken sağ analog çubuk ekranda artık imleç göstermez. Odak ile gezinme yine çalışır.",
@@ -162,10 +162,10 @@ const newStrings: Record<string, string> = {
   "A list by {owner}.": "{owner} tarafından hazırlanan bir liste.",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "Bir paket dosyası, görsellerinizi adlar ve kümelerle listeler. Öğeleri JSON'un yanındaki dosyalara, http bağlantılarına yönlendirin veya veri URI'leri olarak gömün. İçe aktardığınız bir kümenin üzerine gelip Dışa aktar'a basarak yazdırın.",
-  "A pack swaps Harbor's built-in badge art, or adds whole new badges of its own.":
-    "Bir paket, Harbor'ın yerleşik rozet görsellerini değiştirir veya tamamen yeni rozetler ekler.",
-  "A regular expression Harbor tests against each stream title. Every stream that matches gets this badge.":
-    "Harbor'ın her yayın başlığına karşı sınadığı bir düzenli ifade. Eşleşen her yayın bu rozeti alır.",
+  "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
+    "Bir paket, Loaf'un yerleşik rozet görsellerini değiştirir veya tamamen yeni rozetler ekler.",
+  "A regular expression Loaf tests against each stream title. Every stream that matches gets this badge.":
+    "Loaf'un her yayın başlığına karşı sınadığı bir düzenli ifade. Eşleşen her yayın bu rozeti alır.",
   "A short hand-picked list, plus a box for pasting any badges.json link you were sent.":
     "Elle seçilmiş kısa bir liste ve size gönderilen herhangi bir badges.json bağlantısını yapıştırmak için bir kutu.",
   "A stream row in the play picker": "Oynatma seçicisindeki bir yayın satırı",
@@ -192,13 +192,13 @@ const newStrings: Record<string, string> = {
   "Any badges.json address works: a raw gist, Pastebin, or a file in a repo. Broken JSON gets repaired automatically.":
     "Her badges.json adresi çalışır: ham bir gist, Pastebin veya bir depodaki dosya. Bozuk JSON otomatik olarak onarılır.",
   "Attach a stream": "Yayın ekle",
-  "Auto uses mpv when Harbor can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
-    "Otomatik, Harbor'ın ulaşabildiği durumda mpv'yi kullanır, aksi halde yerleşik oynatıcıya geçer. Oynatma sorunluysa kendiniz birini seçin.",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to Harbor's default.":
-    "Topluluk mağazasından yüklediğiniz rozet görseli paketleri. Rozetlerini Harbor'ın varsayılanına döndürmek için birini kaldırın.",
+  "Auto uses mpv when Loaf can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
+    "Otomatik, Loaf'un ulaşabildiği durumda mpv'yi kullanır, aksi halde yerleşik oynatıcıya geçer. Oynatma sorunluysa kendiniz birini seçin.",
+  "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
+    "Topluluk mağazasından yüklediğiniz rozet görseli paketleri. Rozetlerini Loaf'un varsayılanına döndürmek için birini kaldırın.",
   "Badges you have changed": "Değiştirdiğiniz rozetler",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge.":
-    "Letterboxd izleme listenizi, günlüğünüzü, beğendiğiniz filmleri ve listelerinizi Stremboxd köprüsü üzerinden Harbor'a aktarın.",
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
+    "Letterboxd izleme listenizi, günlüğünüzü, beğendiğiniz filmleri ve listelerinizi Stremboxd köprüsü üzerinden Loaf'a aktarın.",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "Bu araçlardan birinde bir paket oluşturun, JSON'u dışa aktarın, gist olarak barındırın, ardından ham bağlantıyı aşağıya yapıştırın.",
   "Built on": "Şunun üzerine kuruldu:",
@@ -212,8 +212,8 @@ const newStrings: Record<string, string> = {
   "Came on": "Açıldı",
   "Caps how many score chips a poster shows. Extras drop off the end of the chip. You have {n} turned on.":
     "Bir posterin kaç puan etiketi göstereceğini sınırlar. Fazlalar etiketin sonundan düşer. {n} tanesi açık.",
-  "Caps what Harbor asks {name} to send. Original streams the file exactly as it is stored.":
-    "{name} hizmetinden Harbor'ın ne göndermesini isteyeceğini sınırlar. Orijinal, dosyayı depolandığı haliyle yayınlar.",
+  "Caps what Loaf asks {name} to send. Original streams the file exactly as it is stored.":
+    "{name} hizmetinden Loaf'un ne göndermesini isteyeceğini sınırlar. Orijinal, dosyayı depolandığı haliyle yayınlar.",
   "Change the ratio while watching": "İzlerken en boy oranını değiştir",
   "Change the shortcut for {name}": "{name} için kısayolu değiştir",
   "Charity Navigator": "Charity Navigator",
@@ -223,8 +223,8 @@ const newStrings: Record<string, string> = {
   "Choose a file": "Dosya seç",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
     "Oynat'ın size sorup sormayacağını, bu cihazı mı yoksa çevrimiçi kaynakları mı tercih edeceğini veya doğrudan ev sunucularınızdan birine mi gideceğini seçin.",
-  "Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
-    "İzlemeye Devam Et satırınızı hangi hizmetlerin besleyeceğini seçin. İstediğiniz kadarını açın; Harbor bunları birleştirir ve her içerik için en son ilerlemeyi tutar. Ne izlediğiniz, burada ne seçtiğinizden bağımsız olarak yine bağlı her hizmete scrobble edilir.",
+  "Choose which services feed your Continue Watching row. Turn on as many as you like and Loaf merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
+    "İzlemeye Devam Et satırınızı hangi hizmetlerin besleyeceğini seçin. İstediğiniz kadarını açın; Loaf bunları birleştirir ve her içerik için en son ilerlemeyi tutar. Ne izlediğiniz, burada ne seçtiğinizden bağımsız olarak yine bağlı her hizmete scrobble edilir.",
   "Clear home team": "Ev takımını temizle",
   "Clearing these is always safe. Nothing you downloaded on purpose is removed.":
     "Bunları temizlemek her zaman güvenlidir. Bilerek indirdiğiniz hiçbir şey kaldırılmaz.",
@@ -241,8 +241,8 @@ const newStrings: Record<string, string> = {
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
     "Rozet görsellerinizi ve kurallarınızı JSON olarak panoya kopyalar; bir gist'e yapıştırıp paylaşmaya hazırdır.",
   "Copy JSON": "JSON'u kopyala",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor.":
-    "Harbor izleme listenizi Trakt'a kopyalayın veya Trakt izleme listenizi Harbor'a çekin.",
+  "Copy your Loaf watchlist over to Trakt, or pull your Trakt watchlist into Loaf.":
+    "Loaf izleme listenizi Trakt'a kopyalayın veya Trakt izleme listenizi Loaf'a çekin.",
   "Could not reach that page.": "Bu sayfaya ulaşılamadı.",
   "Curated packs and link import": "Seçilmiş paketler ve bağlantıyla içe aktarma",
   "Decide whether the genres below apply to movies or to series.":
@@ -265,8 +265,8 @@ const newStrings: Record<string, string> = {
   Estimated: "Tahmini",
   "Every change on this page shows up here first. The art you pick below rides on rows exactly like this one.":
     "Bu sayfadaki her değişiklik önce burada görünür. Aşağıda seçtiğiniz görsel tam olarak bunun gibi satırlarda yer alır.",
-  "Every format badge Harbor can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
-    "Harbor'ın yayınlarda gösterebileceği her biçim rozeti. Görselini değiştirmek, gizlemek veya geri almak için birini seçin. Değişiklikler rozetlerin göründüğü her yerde geçerli olur.",
+  "Every format badge Loaf can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
+    "Loaf'un yayınlarda gösterebileceği her biçim rozeti. Görselini değiştirmek, gizlemek veya geri almak için birini seçin. Değişiklikler rozetlerin göründüğü her yerde geçerli olur.",
   "Every saved frame goes. Press again to confirm, or wait to cancel.":
     "Kayıtlı her kare silinir. Onaylamak için yeniden basın veya iptal etmek için bekleyin.",
   "Everything cached is removed. Anything you reopen downloads again from scratch.":
@@ -293,10 +293,10 @@ const newStrings: Record<string, string> = {
     "Listedeki her izlenmemiş bölümün ara görüntüsünü buzlandırır.",
   "Full mode is active, so diary, friends activity and your ratings all work.":
     "Tam mod etkin, bu yüzden günlük, arkadaş etkinliği ve puanlarınızın hepsi çalışır.",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.":
-    "Tam mod, günlüğünüzün, arkadaş etkinliğinin ve kişisel puanlarınızın da çalışması için Letterboxd parolanızla oturum açar. Parola yalnızca bir jeton almak üzere Stremboxd'ye gider ve Harbor onu asla saklamaz.",
-  "Full pack format reference: docs/avatar-packs.md in the Harbor repository.":
-    "Tam paket biçimi başvurusu: Harbor deposunda docs/avatar-packs.md.",
+  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
+    "Tam mod, günlüğünüzün, arkadaş etkinliğinin ve kişisel puanlarınızın da çalışması için Letterboxd parolanızla oturum açar. Parola yalnızca bir jeton almak üzere Stremboxd'ye gider ve Loaf onu asla saklamaz.",
+  "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
+    "Tam paket biçimi başvurusu: Loaf deposunda docs/avatar-packs.md.",
   GB: "GB",
   GD: "AV",
   GP: "O",
@@ -305,33 +305,33 @@ const newStrings: Record<string, string> = {
   Graphics: "Grafikler",
   "Groups Refresh beside Back at the start of the picker header. Off keeps it at the far end, across from Back.":
     "Yenile'yi seçicinin başında Geri'nin yanında gruplar. Kapalıyken Geri'nin karşısında, en uçta kalır.",
-  "Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
-    "Harbor hiçbir medya barındırmaz ve hiçbir medyayı dizinlemez. Size sunulan kaynaklar ve eklentiler sizin yapılandırmayı seçtiklerinizdir ve kullanımları, bulunduğunuz ülkenin yasalarına ve ilgili hizmetlerin şartlarına tabidir.",
-  "Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
-    "Harbor bağımsız bir istemcidir. Stremio ile veya bu uygulamada adı geçen herhangi bir şirket, eklenti yazarı ya da marka sahibiyle bağlantılı değildir, onlar tarafından onaylanmamış veya desteklenmemiştir. Tüm ticari markalar ilgili sahiplerinin malıdır.",
-  "Harbor is free and open source software, released under the MIT License.":
-    "Harbor, MIT Lisansı altında yayımlanan özgür ve açık kaynaklı bir yazılımdır.",
-  "Harbor library": "Harbor kütüphanesi",
-  "Harbor opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
-    "Harbor, speed.cloudflare.com'a 4 paralel istek açar, TCP yavaş başlangıcı sonucu bozmasın diye ilk 1,2 saniyeyi atar, ardından 150 MB'a veya 8 saniyelik kararlı aktarıma ulaşana kadar ölçer.",
-  "Harbor opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
-    "Harbor yalnızca buraya yapıştırdığınız adresi açar ve o sayfanın kendi kaynağında bulduğu medyayı listeler. Başka hiçbir yerde arama yapmaz.",
-  "Harbor picks the best stream it can find and starts playing straight away.":
-    "Harbor bulabildiği en iyi yayını seçer ve hemen oynatmaya başlar.",
-  "Harbor picks the size your connection can keep up with.":
-    "Harbor, bağlantınızın kaldırabileceği boyutu seçer.",
-  "Harbor puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
-    "Harbor yayınları, ses parçalarını ve altyazıları önce bu dillerde sıralar. Her şeyi kabul etmek için boş bırakın.",
-  "Harbor reads your display and lands between the two.":
-    "Harbor ekranınızı okur ve ikisinin arasında bir değere oturur.",
-  "Harbor scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
-    "Harbor istemi bölüm uzunluğuna göre ölçekler, böylece kısa bir bölüm bunu bu kadar erken sormaz. Çubuk son üç dakikayı gösterir.",
-  "Harbor scrobbles your playback to Trakt and keeps your watchlist in sync.":
-    "Harbor oynatmanızı Trakt'a scrobble eder ve izleme listenizi senkronize tutar.",
-  "Harbor shows the full list of streams every time so you choose one yourself.":
-    "Harbor her seferinde yayınların tam listesini gösterir, böylece birini kendiniz seçersiniz.",
-  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
-    "Harbor HTTP, HTTPS, ters proxy'leri ve sağlayıcının varsayılan bağlantı noktasını dener. Kimlik bilgileri ayrı olarak saklanır.",
+  "Loaf hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
+    "Loaf hiçbir medya barındırmaz ve hiçbir medyayı dizinlemez. Size sunulan kaynaklar ve eklentiler sizin yapılandırmayı seçtiklerinizdir ve kullanımları, bulunduğunuz ülkenin yasalarına ve ilgili hizmetlerin şartlarına tabidir.",
+  "Loaf is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
+    "Loaf bağımsız bir istemcidir. Stremio ile veya bu uygulamada adı geçen herhangi bir şirket, eklenti yazarı ya da marka sahibiyle bağlantılı değildir, onlar tarafından onaylanmamış veya desteklenmemiştir. Tüm ticari markalar ilgili sahiplerinin malıdır.",
+  "Loaf is free and open source software, released under the MIT License.":
+    "Loaf, MIT Lisansı altında yayımlanan özgür ve açık kaynaklı bir yazılımdır.",
+  "Loaf library": "Loaf kütüphanesi",
+  "Loaf opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
+    "Loaf, speed.cloudflare.com'a 4 paralel istek açar, TCP yavaş başlangıcı sonucu bozmasın diye ilk 1,2 saniyeyi atar, ardından 150 MB'a veya 8 saniyelik kararlı aktarıma ulaşana kadar ölçer.",
+  "Loaf opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
+    "Loaf yalnızca buraya yapıştırdığınız adresi açar ve o sayfanın kendi kaynağında bulduğu medyayı listeler. Başka hiçbir yerde arama yapmaz.",
+  "Loaf picks the best stream it can find and starts playing straight away.":
+    "Loaf bulabildiği en iyi yayını seçer ve hemen oynatmaya başlar.",
+  "Loaf picks the size your connection can keep up with.":
+    "Loaf, bağlantınızın kaldırabileceği boyutu seçer.",
+  "Loaf puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
+    "Loaf yayınları, ses parçalarını ve altyazıları önce bu dillerde sıralar. Her şeyi kabul etmek için boş bırakın.",
+  "Loaf reads your display and lands between the two.":
+    "Loaf ekranınızı okur ve ikisinin arasında bir değere oturur.",
+  "Loaf scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
+    "Loaf istemi bölüm uzunluğuna göre ölçekler, böylece kısa bir bölüm bunu bu kadar erken sormaz. Çubuk son üç dakikayı gösterir.",
+  "Loaf scrobbles your playback to Trakt and keeps your watchlist in sync.":
+    "Loaf oynatmanızı Trakt'a scrobble eder ve izleme listenizi senkronize tutar.",
+  "Loaf shows the full list of streams every time so you choose one yourself.":
+    "Loaf her seferinde yayınların tam listesini gösterir, böylece birini kendiniz seçersiniz.",
+  "Loaf tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
+    "Loaf HTTP, HTTPS, ters proxy'leri ve sağlayıcının varsayılan bağlantı noktasını dener. Kimlik bilgileri ayrı olarak saklanır.",
   "Heads-up time": "Uyarı süresi",
   "Hide email address": "E-posta adresini gizle",
   "Hide the code editors": "Kod düzenleyicilerini gizle",
@@ -339,15 +339,15 @@ const newStrings: Record<string, string> = {
     "Çoğu zaman sürprizi tek başına ele veren bölüm adını gizler.",
   "Hides the synopsis text under each unwatched episode.":
     "İzlenmemiş her bölümün altındaki özet metnini gizler.",
-  "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly. This one cannot be changed.":
-    "Harbor'ın arayüzünü akıcı biçimde yeniden boyutlandırmak için Ctrl veya Cmd tuşuna basılı tutup kaydırın. Bu değiştirilemez.",
+  "Hold Ctrl or Cmd and scroll to resize Loaf's interface smoothly. This one cannot be changed.":
+    "Loaf'un arayüzünü akıcı biçimde yeniden boyutlandırmak için Ctrl veya Cmd tuşuna basılı tutup kaydırın. Bu değiştirilemez.",
   "Home team": "Ev takımı",
   "How big the handle sits on the timeline while you scrub.":
     "Gezinirken zaman çizelgesindeki tutamacın ne kadar büyük durduğu.",
   "How dark the gradient behind the featured title on Home is. 100% is the classic look.":
     "Ana Sayfada öne çıkan içeriğin arkasındaki degradenin ne kadar koyu olduğu. %100 klasik görünümdür.",
-  "How far ahead of the start time Harbor pings you. It scans your playlist EPG every 30 minutes.":
-    "Harbor'ın başlangıç saatinden ne kadar önce sizi uyaracağı. Oynatma listenizin EPG'sini her 30 dakikada bir tarar.",
+  "How far ahead of the start time Loaf pings you. It scans your playlist EPG every 30 minutes.":
+    "Loaf'un başlangıç saatinden ne kadar önce sizi uyaracağı. Oynatma listenizin EPG'sini her 30 dakikada bir tarar.",
   "How heavy the stroke around each letter is.":
     "Her harfin etrafındaki konturun ne kadar kalın olduğu.",
   "How large every poster card is drawn across Home and search.":
@@ -356,10 +356,10 @@ const newStrings: Record<string, string> = {
     "Altyazıların videoda, herhangi bir pencere boyutunda ne kadar büyük çizildiği.",
   "How long a poster takes to grow and settle as the pointer passes it.":
     "İşaretçi üzerinden geçerken bir posterin büyüyüp yerine oturmasının ne kadar sürdüğü.",
-  "How many episodes auto-play back to back before Harbor pauses to ask.":
-    "Harbor duraklayıp sormadan önce art arda kaç bölümün otomatik oynatılacağı.",
-  "How often Harbor re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
-    "Harbor'ın {name} kaynağındaki kütüphane dizinini ne sıklıkla yeniden okuyacağı. Yalnızca el ile seçeneği, siz Şimdi senkronize et'e basana kadar yenilemez.",
+  "How many episodes auto-play back to back before Loaf pauses to ask.":
+    "Loaf duraklayıp sormadan önce art arda kaç bölümün otomatik oynatılacağı.",
+  "How often Loaf re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
+    "Loaf'un {name} kaynağındaki kütüphane dizinini ne sıklıkla yeniden okuyacağı. Yalnızca el ile seçeneği, siz Şimdi senkronize et'e basana kadar yenilemez.",
   "How rounded the corners of every poster card are.":
     "Her poster kartının köşelerinin ne kadar yuvarlak olduğu.",
   "How solid the panel behind the text looks over the video.":
@@ -391,8 +391,8 @@ const newStrings: Record<string, string> = {
   "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
     "Letterboxd ikinci bir adım istedi. Altı haneli kodu girin, ardından yeniden bağlanın.",
   "Licence texts": "Lisans metinleri",
-  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.":
-    "Bu uygulama GPL yazılımı içerir, bu nedenle hiçbir garanti olmaksızın GNU GPL sürüm 3 veya sonrası kapsamında dağıtılır. Harbor'ın kendi kodu MIT Lisansı altındadır.",
+  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
+    "Bu uygulama GPL yazılımı içerir, bu nedenle hiçbir garanti olmaksızın GNU GPL sürüm 3 veya sonrası kapsamında dağıtılır. Loaf'un kendi kodu MIT Lisansı altındadır.",
   "Source code for this version": "Bu sürümün kaynak kodu",
   "Lift subtitles clear of a letterbox bar or a burned-in logo.":
     "Altyazıları sinema şeridinden veya gömülü bir logodan uzağa kaldırın.",
@@ -448,8 +448,8 @@ const newStrings: Record<string, string> = {
     "Yalnızca kart genişler. Metin aynı boyutta kalır, bu yüzden daha büyük kartlar daha büyük görsel ve ekranda daha az kart anlamına gelir.",
   "Opens Stremio's donation page in your browser.":
     "Stremio'nun bağış sayfasını tarayıcınızda açar.",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Harbor's behalf.":
-    "Harbor adına Letterboxd'u okuyan topluluk köprüsü stremboxd.com'u açar.",
+  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
+    "Loaf adına Letterboxd'u okuyan topluluk köprüsü stremboxd.com'u açar.",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "CSS, JavaScript ve bir HTML katmanı için üç düzenleyici açar. Değişiklikler siz yazdıkça uygulanır.",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -460,8 +460,8 @@ const newStrings: Record<string, string> = {
   PTS: "P",
   "Page metadata": "Sayfa meta verileri",
   "Page source": "Sayfa kaynağı",
-  "Paste a link to a png, webp, or svg. Harbor will use it for this badge everywhere streams show format chips.":
-    "Bir png, webp veya svg bağlantısı yapıştırın. Harbor, yayınların biçim etiketleri gösterdiği her yerde bu rozet için bunu kullanır.",
+  "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
+    "Bir png, webp veya svg bağlantısı yapıştırın. Loaf, yayınların biçim etiketleri gösterdiği her yerde bu rozet için bunu kullanır.",
   "Paste from clipboard": "Panodan yapıştır",
   "Paste the address of any public Letterboxd list to add it as its own row.":
     "Herhangi bir herkese açık Letterboxd listesinin adresini yapıştırarak onu kendi satırı olarak ekleyin.",
@@ -472,8 +472,8 @@ const newStrings: Record<string, string> = {
     "Bu bilgisayarda zaten kayıtlı olan bir badges.json seçin.",
   "Pick as many as you like. With none picked, every genre counts.":
     "İstediğiniz kadar seçin. Hiçbiri seçilmezse tüm türler sayılır.",
-  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Harbor stops offering you files you cannot actually play.":
-    "Bağlantınızın sürdürebileceği üst sınırı seçin. Bundan fazlasını gerektiren yayınlar daha düşük sıralanır, böylece Harbor gerçekte oynatamayacağınız dosyaları sunmayı bırakır.",
+  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Loaf stops offering you files you cannot actually play.":
+    "Bağlantınızın sürdürebileceği üst sınırı seçin. Bundan fazlasını gerektiren yayınlar daha düşük sıralanır, böylece Loaf gerçekte oynatamayacağınız dosyaları sunmayı bırakır.",
   "Pick the clubs you follow and their next fixture and last result stay pinned here.":
     "Takip ettiğiniz kulüpleri seçin; sonraki fikstürleri ve son sonuçları burada sabit kalır.",
   "Pick the countries of origin you follow. With none picked, every country counts.":
@@ -482,8 +482,8 @@ const newStrings: Record<string, string> = {
     "Önem verdiğiniz hizmetleri seçin. Hiçbiri seçilmezse tüm hizmetler sayılır.",
   "Pick which corner of the poster the bookmark sits in.":
     "Yer imi işaretinin posterin hangi köşesinde duracağını seçin.",
-  "Pick which languages Harbor looks for first, and which ones it falls back to.":
-    "Harbor'ın önce hangi dillere bakacağını ve hangilerine geri döneceğini seçin.",
+  "Pick which languages Loaf looks for first, and which ones it falls back to.":
+    "Loaf'un önce hangi dillere bakacağını ve hangilerine geri döneceğini seçin.",
   "Pick who this rule watches. With nobody picked, everyone you track counts.":
     "Bu kuralın kimi izleyeceğini seçin. Kimse seçilmezse takip ettiğiniz herkes sayılır.",
   Picked: "Seçildi",
@@ -493,16 +493,16 @@ const newStrings: Record<string, string> = {
   "Play starts the best-ranked stream straight away.":
     "Oynat, en yüksek sıralı yayını hemen başlatır.",
   "Player config": "Oynatıcı yapılandırması",
-  "Point Harbor at a hosted pack link, upload your own images, or import a .zip. Harbor stores the link, so the artwork stays with whoever made it.":
-    "Harbor'ı barındırılan bir paket bağlantısına yönlendirin, kendi görsellerinizi yükleyin veya bir .zip içe aktarın. Harbor bağlantıyı saklar, böylece görsel onu yapanın yanında kalır.",
+  "Point Loaf at a hosted pack link, upload your own images, or import a .zip. Loaf stores the link, so the artwork stays with whoever made it.":
+    "Loaf'u barındırılan bir paket bağlantısına yönlendirin, kendi görsellerinizi yükleyin veya bir .zip içe aktarın. Loaf bağlantıyı saklar, böylece görsel onu yapanın yanında kalır.",
   "Post the alert to the Discord channel set up on the Destinations tab.":
     "Uyarıyı Hedefler sekmesinde ayarlanan Discord kanalına gönderin.",
   "Prefer these sources": "Bu kaynakları tercih et",
   "Previous match": "Önceki maç",
   "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
     "Herkese açık mod, hesabınızı yalnızca kullanıcı adınızla okur. İzleme listenizi, beğendiğiniz filmleri, bu haftanın popülerlerini ve İlk 250'yi alırsınız; parola gerekmez.",
-  "Pull every title on your Trakt watchlist into Harbor. Anything already saved is left alone.":
-    "Trakt izleme listenizdeki tüm içerikleri Harbor'a çekin. Zaten kayıtlı olan hiçbir şeye dokunulmaz.",
+  "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
+    "Trakt izleme listenizdeki tüm içerikleri Loaf'a çekin. Zaten kayıtlı olan hiçbir şeye dokunulmaz.",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
     "Simkl'de yarım bıraktığınız içerikleri Simkl logosuyla işaretleyerek satıra çeker. Bağlı bir Simkl hesabı gerektirir.",
   "Pulls what you have part-watched on Trakt into the row, marked with the Trakt logo. Requires a connected Trakt account.":
@@ -525,8 +525,8 @@ const newStrings: Record<string, string> = {
   "Relay update available": "Relay güncellemesi mevcut",
   "Remove from your teams": "Takımlarınızdan kaldırın",
   Renderer: "Oluşturucu",
-  "Renders mpv inline so playback lives in Harbor itself. Turn off to open it in a separate window instead.":
-    "mpv'yi satır içinde oluşturur, böylece oynatma Harbor'ın içinde gerçekleşir. Bunun yerine ayrı bir pencerede açmak için kapatın.",
+  "Renders mpv inline so playback lives in Loaf itself. Turn off to open it in a separate window instead.":
+    "mpv'yi satır içinde oluşturur, böylece oynatma Loaf'un içinde gerçekleşir. Bunun yerine ayrı bir pencerede açmak için kapatın.",
   "Renders subtitles in a heavier weight. Turn off to use your font's normal weight.":
     "Altyazıları daha kalın bir ağırlıkta oluşturur. Yazı tipinizin normal ağırlığını kullanmak için kapatın.",
   "Reset size": "Boyutu sıfırla",
@@ -535,13 +535,13 @@ const newStrings: Record<string, string> = {
     "Bir posterin açılmadan puanına, hikayesine ve hızlı eylemlerine göz atmak için imleci üzerinde bekletin. Varsayılan olarak kapalıdır.",
   Role: "Rol",
   "Rule is active": "Kural etkin",
-  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link imports here too.":
-    "Kural kümeleri, kendi eşleştirmeleriyle birlikte eksiksiz bir rozet seti getirir. Görsel eşlemeleri yalnızca Harbor'ın yerleşik rozetlerinin resimlerini değiştirir. badges.json bağlantısı olarak paylaşılan her şey de buraya aktarılır.",
+  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Loaf's built-in badges. Anything shared as a badges.json link imports here too.":
+    "Kural kümeleri, kendi eşleştirmeleriyle birlikte eksiksiz bir rozet seti getirir. Görsel eşlemeleri yalnızca Loaf'un yerleşik rozetlerinin resimlerini değiştirir. badges.json bağlantısı olarak paylaşılan her şey de buraya aktarılır.",
   "Run your own relay": "Kendi relay'inizi çalıştırın",
   "Running version {version} of the Watch Together protocol.":
     "Watch Together protokolünün {version} sürümü çalışıyor.",
-  "Running version {version}. Harbor's public relay updates itself, so there is nothing for you to do.":
-    "{version} sürümü çalışıyor. Harbor'ın herkese açık relay'i kendini günceller, bu yüzden yapmanız gereken bir şey yok.",
+  "Running version {version}. Loaf's public relay updates itself, so there is nothing for you to do.":
+    "{version} sürümü çalışıyor. Loaf'un herkese açık relay'i kendini günceller, bu yüzden yapmanız gereken bir şey yok.",
   "Running version {version}. Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "{version} sürümü çalışıyor. En son Watch Together düzeltmelerini almak için yeniden dağıtın. Yeni sürüm yayına girince uygulama içi başlık kaybolur.",
   "Runs a short download test against Cloudflare and shows the result here, so you can pick a cap that matches your real line.":
@@ -554,17 +554,17 @@ const newStrings: Record<string, string> = {
   "Save the rule": "Kuralı kaydet",
   "Search channels": "Kanal ara",
   "Search rules": "Kural ara",
-  "Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own.":
-    "Arama anahtarsız çalışır. Bir anahtar eklemek, Harbor'ın altyazıları sesle kendi kendine hizalamasını sağlar.",
+  "Searching works without a key. Adding one lets Loaf line subtitles up with the audio on its own.":
+    "Arama anahtarsız çalışır. Bir anahtar eklemek, Loaf'un altyazıları sesle kendi kendine hizalamasını sağlar.",
   "See which fixes are already in review before you start on one.":
     "Birini üstlenmeden önce hangi düzeltmelerin zaten incelemede olduğuna bakın.",
   "Seek dot": "Sarma noktası",
-  "Send every title in your Harbor watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
-    "Harbor izleme listenizdeki her içeriği Trakt'a gönderin. Yeniden çalıştırmak güvenlidir, Trakt zaten sahip olduklarını atlar.",
+  "Send every title in your Loaf watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
+    "Loaf izleme listenizdeki her içeriği Trakt'a gönderin. Yeniden çalıştırmak güvenlidir, Trakt zaten sahip olduklarını atlar.",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "Uyarıyı Hedefler sekmesinde ayarlanan Telegram botu üzerinden gönderin.",
-  "Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it.":
-    "Bir oturum açma jetonu almak için Stremboxd'ye bir kez gönderilir. Harbor onu asla saklamaz.",
+  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
+    "Bir oturum açma jetonu almak için Stremboxd'ye bir kez gönderilir. Loaf onu asla saklamaz.",
   "Set as home team": "Ev takımı olarak ayarla",
   "Shader files": "Gölgelendirici dosyaları",
   "Shadow strength": "Gölge yoğunluğu",
@@ -651,16 +651,16 @@ const newStrings: Record<string, string> = {
     "En koyu basamaklar birbirine karışır; bir LCD gerçekte böyle davranır.",
   "The fill color of the subtitle letters themselves.":
     "Altyazı harflerinin kendisinin dolgu rengi.",
-  "The filled part of the timeline. Default follows your Harbor accent.":
-    "Zaman çizelgesinin dolu kısmı. Varsayılan, Harbor vurgunuzu izler.",
-  "The full text of every licence covering software distributed with Harbor. Select any entry to save a copy.":
-    "Harbor ile dağıtılan yazılımı kapsayan her lisansın tam metni. Bir kopyasını kaydetmek için herhangi bir girdiyi seçin.",
+  "The filled part of the timeline. Default follows your Loaf accent.":
+    "Zaman çizelgesinin dolu kısmı. Varsayılan, Loaf vurgunuzu izler.",
+  "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
+    "Loaf ile dağıtılan yazılımı kapsayan her lisansın tam metni. Bir kopyasını kaydetmek için herhangi bir girdiyi seçin.",
   "The handle in your profile address, letterboxd.com/your-name.":
     "Profil adresinizdeki kullanıcı adı, letterboxd.com/adiniz.",
-  "The principal open source components Harbor is built from.":
-    "Harbor'ın üzerine kurulduğu başlıca açık kaynak bileşenler.",
-  "The release Harbor watches for. Everything else on this page narrows it down.":
-    "Harbor'ın izlediği sürüm. Bu sayfadaki diğer her şey onu daraltır.",
+  "The principal open source components Loaf is built from.":
+    "Loaf'un üzerine kurulduğu başlıca açık kaynak bileşenler.",
+  "The release Loaf watches for. Everything else on this page narrows it down.":
+    "Loaf'un izlediği sürüm. Bu sayfadaki diğer her şey onu daraltır.",
   "The shadow is what keeps the title and buttons readable. Drop it too far and the text starts fighting the artwork.":
     "Gölge, başlığı ve düğmeleri okunaklı tutan şeydir. Çok azaltırsanız metin görselle savaşmaya başlar.",
   "The sidebar set. Click any one to save the SVG.":
@@ -668,8 +668,8 @@ const newStrings: Record<string, string> = {
   "The small on-screen readout that appears while you nudge subtitle timing with Z and X during playback. Automatic syncing lives in the Sync tab.":
     "Oynatma sırasında Z ve X ile altyazı zamanlamasını kaydırırken görünen küçük ekran göstergesi. Otomatik eşitleme Senkronizasyon sekmesindedir.",
   "The stroke or halo drawn behind the letters.": "Harflerin arkasına çizilen kontur veya hale.",
-  "The text Harbor prints on the badge, for example REMUX.":
-    "Harbor'ın rozete yazdığı metin, örneğin REMUX.",
+  "The text Loaf prints on the badge, for example REMUX.":
+    "Loaf'un rozete yazdığı metin, örneğin REMUX.",
   "This font is not available to styled (ASS) subtitles. Re-import it as a TTF or OTF file.":
     "Bu yazı tipi biçimli (ASS) altyazılar için kullanılamaz. Onu TTF veya OTF dosyası olarak yeniden içe aktarın.",
   "The typeface subtitles are drawn in. Add your own TTF, OTF or WOFF file if none of these suit.":
@@ -677,14 +677,14 @@ const newStrings: Record<string, string> = {
   "The volume bar stops at 100 percent. No boost is available.":
     "Ses çubuğu yüzde 100'de durur. Yükseltme yok.",
   "Then notify": "Sonra bildir",
-  "These organisations provide their services to Harbor at no cost.":
-    "Bu kuruluşlar hizmetlerini Harbor'a ücretsiz sunar.",
+  "These organisations provide their services to Loaf at no cost.":
+    "Bu kuruluşlar hizmetlerini Loaf'a ücretsiz sunar.",
   "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
     "Bu satırlar açık ama ana sayfanızdan gizli. Birini geri getirmek için Göster'i seçin.",
   "This badge is hidden everywhere streams show format chips.":
     "Bu rozet, yayınların biçim etiketleri gösterdiği her yerde gizlidir.",
-  "This badge uses art you picked instead of Harbor's default.":
-    "Bu rozet, Harbor'ın varsayılanı yerine seçtiğiniz görseli kullanır.",
+  "This badge uses art you picked instead of Loaf's default.":
+    "Bu rozet, Loaf'un varsayılanı yerine seçtiğiniz görseli kullanır.",
   "This cannot be undone. You would need to deploy a new relay.":
     "Bu geri alınamaz. Yeni bir relay dağıtmanız gerekir.",
   "This deletes those entries from your library. Playing them again re-adds them.":
@@ -699,12 +699,12 @@ const newStrings: Record<string, string> = {
   "Turn on AniList comments first.": "Önce AniList yorumlarını açın.",
   "Turn this off to keep the rule but stop it sending anything for now.":
     "Kuralı tutmak ama şimdilik hiçbir şey göndermemesini sağlamak için bunu kapatın.",
-  "Turn this on and Harbor watches just the Live TV channels you starred. Off means every channel in your playlists.":
-    "Bunu açarsanız Harbor yalnızca yıldızladığınız Canlı TV kanallarını izler. Kapalı olması, oynatma listelerinizdeki her kanal anlamına gelir.",
+  "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
+    "Bunu açarsanız Loaf yalnızca yıldızladığınız Canlı TV kanallarını izler. Kapalı olması, oynatma listelerinizdeki her kanal anlamına gelir.",
   "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
     "Bunu açmak, Letterboxd kataloglarınızı ana sayfaya ve her film sayfasına bir Letterboxd paneli ekler.",
-  "Type any release name here to see what Harbor would badge it with.":
-    "Harbor'ın hangi rozeti vereceğini görmek için buraya herhangi bir sürüm adı yazın.",
+  "Type any release name here to see what Loaf would badge it with.":
+    "Loaf'un hangi rozeti vereceğini görmek için buraya herhangi bir sürüm adı yazın.",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
     "Devam Et içeriği her profile özel tutulurken kullanılamaz, çünkü Simkl ilerlemesi bu hesaptaki tüm profillerde paylaşılır.",
   "Unavailable while Continue Watching is kept private to each profile, because Trakt progress is shared across every profile on this account.":
@@ -722,8 +722,8 @@ const newStrings: Record<string, string> = {
   "Warming up…": "Isınıyor…",
   "What the sidebar icons do when you land on them.":
     "Kenar çubuğu simgelerinin üzerine geldiğinizde ne yaptığı.",
-  "What this rule is called in your list. Leave it empty and Harbor names it after the trigger.":
-    "Bu kuralın listenizde ne adla görüneceği. Boş bırakın, Harbor onu tetikleyiciden alınan adla adlandırır.",
+  "What this rule is called in your list. Leave it empty and Loaf names it after the trigger.":
+    "Bu kuralın listenizde ne adla görüneceği. Boş bırakın, Loaf onu tetikleyiciden alınan adla adlandırır.",
   "Where Play looks first": "Oynat'ın önce nereye baktığı",
   "Where a subtitle line sits across the width of the video.":
     "Bir altyazı satırının videonun genişliği boyunca nerede durduğu.",
@@ -732,8 +732,8 @@ const newStrings: Record<string, string> = {
   "You have not added any favourites yet": "Henüz hiç favori eklemediniz",
   "Your AniList account": "AniList hesabınız",
   "Your Trakt account": "Trakt hesabınız",
-  "Your own Harbor account progress. The primary source for almost everyone.":
-    "Kendi Harbor hesap ilerlemeniz. Neredeyse herkes için birincil kaynak.",
+  "Your own Loaf account progress. The primary source for almost everyone.":
+    "Kendi Loaf hesap ilerlemeniz. Neredeyse herkes için birincil kaynak.",
   "Your preferences, layout state, and small lookup caches. Clearing caches shrinks this.":
     "Tercihleriniz, düzen durumunuz ve küçük arama önbellekleri. Önbellekleri temizlemek bunu küçültür.",
   at: "saat",
@@ -751,8 +751,8 @@ const newStrings: Record<string, string> = {
     "{count} yüklü. Sonuçları diğer her şeyle birleştirilir.",
   "{ms} ms": "{ms} ms",
   "{m} of {n} on": "{n} içinden {m} açık",
-  "{n} badges use art you picked instead of Harbor's default.":
-    "{n} rozet, Harbor'ın varsayılanı yerine seçtiğiniz görseli kullanıyor.",
+  "{n} badges use art you picked instead of Loaf's default.":
+    "{n} rozet, Loaf'un varsayılanı yerine seçtiğiniz görseli kullanıyor.",
   "{n} badges, by {name}": "{n} rozet, {name} tarafından",
   "{n} films.": "{n} film.",
   "{n} followed": "{n} takip ediliyor",
@@ -763,8 +763,8 @@ const newStrings: Record<string, string> = {
   "{trigger}. Sends to {channels}.": "{trigger}. {channels} hedefine gönderir.",
   "Player controls in Big Picture": "Big Picture'da oynatıcı denetimleri",
   Desktop: "Masaüstü",
-  "Downloads the whole torrent into Harbor's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
-    "İzlerken, duraklatılmış olsa bile, torrent'in tamamını arka planda Harbor'ın yayın önbelleğine indirir, böylece büyük remux'lar önceden yüklenir. Yalnızca P2P: debrid ve diğer HTTPS yayınları bellekte kalır ve asla diske yazılmaz. Daha fazla disk ve bant genişliği kullanır; geçiş yaptığınızda veya kapattığınızda temizlenir.",
+  "Downloads the whole torrent into Loaf's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
+    "İzlerken, duraklatılmış olsa bile, torrent'in tamamını arka planda Loaf'un yayın önbelleğine indirir, böylece büyük remux'lar önceden yüklenir. Yalnızca P2P: debrid ve diğer HTTPS yayınları bellekte kalır ve asla diske yazılmaz. Daha fazla disk ve bant genişliği kullanır; geçiş yaptığınızda veya kapattığınızda temizlenir.",
   "Sizes the cache from this computer's memory: about 1/16 of RAM, between 256 MB and 1 GB, split 75% ahead and 25% behind. Recommended for most connections.":
     "Önbelleği bu bilgisayarın belleğine göre boyutlandırır: RAM'in yaklaşık 1/16'sı, 256 MB ile 1 GB arasında, %75 ileriye ve %25 geriye bölünür. Çoğu bağlantı için önerilir.",
   "Maximum memory used for buffered video, ahead and behind.":
@@ -786,8 +786,8 @@ const newStrings: Record<string, string> = {
   "In {h}h {m}m": "{h}sa {m}dk içinde",
   "In {n} min": "{n} dk içinde",
   "My Groups": "Gruplarım",
-  "Approve Harbor in your browser, then return here. If Harbor does not open automatically, use Open Harbor on the confirmation page or paste the code below.":
-    "Harbor'ı tarayıcınızda onaylayın, ardından buraya dönün. Harbor kendiliğinden açılmazsa onay sayfasındaki Harbor'ı Aç düğmesini kullanın veya aşağıdaki kodu yapıştırın.",
+  "Approve Loaf in your browser, then return here. If Loaf does not open automatically, use Open Loaf on the confirmation page or paste the code below.":
+    "Loaf'u tarayıcınızda onaylayın, ardından buraya dönün. Loaf kendiliğinden açılmazsa onay sayfasındaki Loaf'u Aç düğmesini kullanın veya aşağıdaki kodu yapıştırın.",
   Nuvio: "Nuvio",
   "Waiting in browser...": "Tarayıcıda bekleniyor...",
   "Sign in with Nuvio": "Nuvio ile oturum aç",
@@ -810,8 +810,8 @@ const newStrings: Record<string, string> = {
   "Set up Live TV to watch these events.": "Bu etkinlikleri izlemek için Canlı TV'yi kurun.",
   "mpv could not start": "mpv başlatılamadı",
   "Playing in your mpv": "mpv'nizde oynatılıyor",
-  "Harbor keeps your progress in sync while it plays. Close mpv to come back here.":
-    "Oynatılırken Harbor ilerlemenizi senkronize tutar. Buraya dönmek için mpv'yi kapatın.",
+  "Loaf keeps your progress in sync while it plays. Close mpv to come back here.":
+    "Oynatılırken Loaf ilerlemenizi senkronize tutar. Buraya dönmek için mpv'yi kapatın.",
   "Bringing your Nuvio library?": "Nuvio kütüphanenizi mi getiriyorsunuz?",
   "Connect Nuvio to sync your profiles, watchlist, and addons.":
     "Profillerinizi, izleme listenizi ve eklentilerinizi senkronize etmek için Nuvio'yu bağlayın.",
@@ -900,8 +900,8 @@ const newStrings: Record<string, string> = {
   "Group name": "Grup adı",
   "Group artwork": "Grup görseli",
   "Group artwork preview": "Grup görseli önizlemesi",
-  "Leave the image empty to use the Harbor logo.":
-    "Harbor logosunu kullanmak için görseli boş bırakın.",
+  "Leave the image empty to use the Loaf logo.":
+    "Loaf logosunu kullanmak için görseli boş bırakın.",
   "Could not load this list.": "Bu liste yüklenemedi.",
   "Back to group": "Gruba dön",
   "This list is empty.": "Bu liste boş.",
@@ -963,7 +963,7 @@ const newStrings: Record<string, string> = {
     "Stremio'nun bulut arka ucunu kullanın. Kütüphaneniz, yüklü yayın eklentileriniz ve resmi izleme geçmişiniz Stremio hesabınızla senkronize kalır.",
   "Single cloud account": "Tek bulut hesabı",
   "Stremio Addon Protocol": "Stremio Eklenti Protokolü",
-  "Harbor local profiles": "Harbor yerel profilleri",
+  "Loaf local profiles": "Loaf yerel profilleri",
   "Connect Stremio": "Stremio'yu bağla",
   "Select Stremio": "Stremio'yu seç",
   "Use Nuvio's cloud backend. Sync up to 6 cloud profiles, server-side PIN locks, per-profile continue watching, and inherited primary addons.":
@@ -988,8 +988,8 @@ const newStrings: Record<string, string> = {
   "Stops syncing with your Nuvio account on this device.":
     "Bu cihazda Nuvio hesabınızla senkronizasyonu durdurur.",
   "Sync with Nuvio Profile": "Nuvio profiliyle senkronize et",
-  "Link this Harbor profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
-    "Bu Harbor profilini ({name}) belirli bir Nuvio bulut profili yuvasına bağlayın. İzleme ilerlemesi ve İzlemeye Devam Et bu profile yalıtılmış kalır.",
+  "Link this Loaf profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
+    "Bu Loaf profilini ({name}) belirli bir Nuvio bulut profili yuvasına bağlayın. İzleme ilerlemesi ve İzlemeye Devam Et bu profile yalıtılmış kalır.",
   "Nuvio supports up to 6 cloud profiles with isolated continue watching, synced addons, and PIN locks.":
     "Nuvio, yalıtılmış izlemeye devam et, senkronize eklentiler ve PIN kilitleriyle 6 bulut profiline kadar destekler.",
   "Connect Nuvio account": "Nuvio hesabını bağla",
@@ -1021,14 +1021,14 @@ const newStrings: Record<string, string> = {
   'This file is in OneDrive. If "Files On-Demand" is on, the file is a cloud placeholder until it\'s downloaded. Control-click it in Finder and pick':
     "Bu dosya OneDrive'da. \"Files On-Demand\" açıksa dosya, indirilene kadar bir bulut yer tutucusudur. Finder'da Control tuşuyla tıklayın ve seçin",
   "Allow configuring the profile prompt": "Profil istemini yapılandırmaya izin ver",
-  "Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.":
-    "İkincil profillerin Harbor'ın kimin izlediğini ne zaman soracağını ve profil sesinin çalıp çalmayacağını değiştirmesine izin verir.",
+  "Allows secondary profiles to change when Loaf asks who is watching and whether the profile sound plays.":
+    "İkincil profillerin Loaf'un kimin izlediğini ne zaman soracağını ve profil sesinin çalıp çalmayacağını değiştirmesine izin verir.",
   "Allow switching account provider": "Hesap sağlayıcıyı değiştirmeye izin ver",
   "Allows secondary profiles to access the Account Provider tab and switch between Stremio and Nuvio modes.":
     "İkincil profillerin Hesap sağlayıcı sekmesine erişmesine ve Stremio ile Nuvio modları arasında geçiş yapmasına izin verir.",
-  "Allow managing Harbor account": "Harbor hesabını yönetmeye izin ver",
-  "Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.":
-    "İkincil profillerin senkronizasyon durumunu görmek ve bulut kimlik bilgilerini yönetmek için Harbor hesabı sekmesine erişmesine izin verir.",
+  "Allow managing Loaf account": "Loaf hesabını yönetmeye izin ver",
+  "Allows secondary profiles to access the Loaf account tab to view sync status and manage cloud credentials.":
+    "İkincil profillerin senkronizasyon durumunu görmek ve bulut kimlik bilgilerini yönetmek için Loaf hesabı sekmesine erişmesine izin verir.",
   "Allow managing Stremio & Nuvio account": "Stremio ve Nuvio hesabını yönetmeye izin ver",
   "Allows secondary profiles to access the Stremio or Nuvio account tab to view credentials, profile mapping, install links, and synced addons.":
     "İkincil profillerin kimlik bilgilerini, profil eşlemesini, yükleme bağlantılarını ve senkronize eklentileri görmek için Stremio veya Nuvio hesabı sekmesine erişmesine izin verir.",
@@ -1040,8 +1040,8 @@ const newStrings: Record<string, string> = {
   "Accessible for primary profile": "Birincil profil için erişilebilir",
   "Account provider settings allow switching between Stremio and Nuvio. This action is restricted to the primary profile.":
     "Hesap sağlayıcı ayarları Stremio ile Nuvio arasında geçişe izin verir. Bu işlem birincil profille sınırlıdır.",
-  "Harbor master cloud account management is restricted to the primary profile.":
-    "Harbor ana bulut hesabı yönetimi birincil profille sınırlıdır.",
+  "Loaf master cloud account management is restricted to the primary profile.":
+    "Loaf ana bulut hesabı yönetimi birincil profille sınırlıdır.",
   "Nuvio account credentials, profile slot mapping, and cloud addons are restricted to the primary profile.":
     "Nuvio hesap kimlik bilgileri, profil yuvası eşlemesi ve bulut eklentileri birincil profille sınırlıdır.",
   "Stremio account credentials, install links, and synced addons are restricted to the primary profile.":
@@ -1050,8 +1050,8 @@ const newStrings: Record<string, string> = {
     "Yönetici hesap ayarlarına erişmek için birincil profile geçin veya birincil profilin Ayarlar > Profiller > İkincil profiller için ayrıcalıklar bölümünden izinleri etkinleştirmesini sağlayın.",
   "Connect your Nuvio account to sync watch progress, profile slots, and addons.":
     "İzleme ilerlemesini, profil yuvalarını ve eklentileri senkronize etmek için Nuvio hesabınızı bağlayın.",
-  "Harbor pulls addons configured in your Nuvio profile.":
-    "Harbor, Nuvio profilinizde yapılandırılan eklentileri çeker.",
+  "Loaf pulls addons configured in your Nuvio profile.":
+    "Loaf, Nuvio profilinizde yapılandırılan eklentileri çeker.",
   "Smoothed frame rate": "Yumuşatılmış kare hızı",
   "Doubling is the cleanest: a 24fps film becomes an exact 48, so every frame is evenly spaced. Fixed 60 divides 24 unevenly and is the usual cause of shimmering or torn motion.":
     "İki katına çıkarmak en temizidir: 24 fps'lik bir film tam 48 olur, böylece her kare eşit aralıklı olur. Sabit 60, 24'e eşit bölünmez ve titreşen veya yırtılan hareketin olağan nedenidir.",
@@ -1076,8 +1076,8 @@ const newStrings: Record<string, string> = {
   "mpv window": "mpv penceresi",
   "External player": "Harici oynatıcı",
   "Play in my own mpv": "Kendi mpv'mde oynat",
-  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Harbor follows it to save your progress and mark episodes watched.":
-    "Videoları kendi mpv.conf'unuz, betikleriniz ve tuşlarınızla yüklü mpv'nizde açar. Harbor, ilerlemenizi kaydetmek ve bölümleri izlendi olarak işaretlemek için onu izler.",
+  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Loaf follows it to save your progress and mark episodes watched.":
+    "Videoları kendi mpv.conf'unuz, betikleriniz ve tuşlarınızla yüklü mpv'nizde açar. Loaf, ilerlemenizi kaydetmek ve bölümleri izlendi olarak işaretlemek için onu izler.",
   "mpv location": "mpv konumu",
   "The mpv program to open. Leave empty to use mpv from your PATH.":
     "Açılacak mpv programı. PATH'inizdeki mpv'yi kullanmak için boş bırakın.",
@@ -1086,23 +1086,23 @@ const newStrings: Record<string, string> = {
     "mpv'ye aktarılan ek komut satırı seçenekleri. İsteğe bağlı.",
   "Picture in picture": "Resim içinde resim",
   "Picture in picture style": "Resim içinde resim stili",
-  "Resize shrinks the Harbor window itself, so the app goes with it. Detached moves the video into its own floating window and hands Harbor back to you, so you can keep browsing while it plays.":
-    "Yeniden boyutlandır, Harbor penceresinin kendisini küçültür, yani uygulama da onunla gider. Ayrılmış, videoyu kendi yüzen penceresine taşır ve Harbor'ı size geri verir, böylece oynatılırken göz atmaya devam edebilirsiniz.",
+  "Resize shrinks the Loaf window itself, so the app goes with it. Detached moves the video into its own floating window and hands Loaf back to you, so you can keep browsing while it plays.":
+    "Yeniden boyutlandır, Loaf penceresinin kendisini küçültür, yani uygulama da onunla gider. Ayrılmış, videoyu kendi yüzen penceresine taşır ve Loaf'u size geri verir, böylece oynatılırken göz atmaya devam edebilirsiniz.",
   Resize: "Yeniden boyutlandır",
   Detached: "Ayrılmış",
-  "Harbor could not start the runtime that Android extensions need. Reinstall Harbor, or install Java 17 or newer, then try again.":
-    "Harbor, Android uzantılarının ihtiyaç duyduğu çalışma zamanını başlatamadı. Harbor'ı yeniden yükleyin veya Java 17 ya da daha yenisini yükleyin, ardından yeniden deneyin.",
+  "Loaf could not start the runtime that Android extensions need. Reinstall Loaf, or install Java 17 or newer, then try again.":
+    "Loaf, Android uzantılarının ihtiyaç duyduğu çalışma zamanını başlatamadı. Loaf'u yeniden yükleyin veya Java 17 ya da daha yenisini yükleyin, ardından yeniden deneyin.",
   "Plugins are disabled for this installation.": "Uzantılar bu kurulum için devre dışı.",
-  "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.":
-    "Bu bir uzantı deposuna benzemiyor. Harbor kendi uzantı bildirimlerini, sağlayıcı betiği bildirimlerini ve Android uzantı depolarını okur.",
+  "This does not look like a plugin repository. Loaf reads its own plugin manifests, provider-script manifests and Android extension repositories.":
+    "Bu bir uzantı deposuna benzemiyor. Loaf kendi uzantı bildirimlerini, sağlayıcı betiği bildirimlerini ve Android uzantı depolarını okur.",
   "That is an app link, not a web address. Open the repository in a browser and paste the https link to its JSON file.":
     "Bu bir web adresi değil, bir uygulama bağlantısıdır. Depoyu tarayıcıda açın ve JSON dosyasının https bağlantısını yapıştırın.",
   "This kind of extension can only be installed in the desktop app.":
     "Bu tür bir uzantı yalnızca masaüstü uygulamasında yüklenebilir.",
   "Could not install: {error}": "Yüklenemedi: {error}",
   "Stopped after {n} failures.": "{n} başarısızlıktan sonra durduruldu.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Uzantılar, Harbor'ın bilmediği sitelerde yayın arar. Buradaki her şeyi siz, seçtiğiniz depolardan yüklediniz.",
+  "Plugins look for streams on sites Loaf does not know about. Everything here was installed by you, from repositories you chose.":
+    "Uzantılar, Loaf'un bilmediği sitelerde yayın arar. Buradaki her şeyi siz, seçtiğiniz depolardan yüklediniz.",
   "Pause or resume every plugin at once, without removing anything. The switch below decides where they are asked.":
     "Hiçbir şeyi kaldırmadan tüm uzantıları bir kerede duraklatın veya sürdürün. Aşağıdaki anahtar, nerede sorulacaklarını belirler.",
   "Use plugins outside the Plugins page": "Uzantıları Uzantılar sayfasının dışında kullan",
@@ -1111,17 +1111,17 @@ const newStrings: Record<string, string> = {
   "Let auto-download and the next-episode prefetch ask plugins too. Off keeps plugins out of background work.":
     "Otomatik indirme ve sonraki bölüm ön yüklemesi de uzantılara sorsun. Kapalıyken uzantılar arka plan işlerinin dışında kalır.",
   "Show languages on plugin posters": "Uzantı posterlerinde dilleri göster",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "Bazı uzantılar bir kaydı taşıdığı her şeyin adıyla adlandırır, bu yüzden dilleri başlıktadır. Harbor bunları geri okur ve posteri rozetler. Yalnızca uzantı sağlıyorsa gösterilir.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Loaf reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "Bazı uzantılar bir kaydı taşıdığı her şeyin adıyla adlandırır, bu yüzden dilleri başlıktadır. Loaf bunları geri okur ve posteri rozetler. Yalnızca uzantı sağlıyorsa gösterilir.",
   "Show quality on plugin posters": "Uzantı posterlerinde kaliteyi göster",
   "Badge the resolutions a plugin's listing names, best first, and count the rest. Shown only when the plugin provides it.":
     "Bir uzantının kaydında adı geçen çözünürlükleri, en iyiden başlayarak rozetleyin ve kalanları sayın. Yalnızca uzantı sağlıyorsa gösterilir.",
   "Refresh all": "Tümünü yenile",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Harbor'ın devre dışı bıraktığı her uzantıyı çalıştırır. Yanıt veren geri döner; diğerleri duraklatılmış kalır.",
+  "Runs every plugin Loaf stood down. One that answers comes back; the others stay paused.":
+    "Loaf'un devre dışı bıraktığı her uzantıyı çalıştırır. Yanıt veren geri döner; diğerleri duraklatılmış kalır.",
   Android: "Android",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
-    "Güvendiğiniz bir deponun bildirim bağlantısını yapıştırın. Harbor kendi uzantı depolarını, sağlayıcı betiği depolarını ve Android uzantı depolarını olduğu gibi okur ve siz seçmeden hiçbir şey yüklemez.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
+    "Güvendiğiniz bir deponun bildirim bağlantısını yapıştırın. Loaf kendi uzantı depolarını, sağlayıcı betiği depolarını ve Android uzantı depolarını olduğu gibi okur ve siz seçmeden hiçbir şey yüklemez.",
   "Reopen playing broadcasts after changing this setting.":
     "Bu ayarı değiştirdikten sonra oynatılan yayınları yeniden açın.",
   "Please enter your PublicMetaDB API key": "Lütfen PublicMetaDB API anahtarınızı girin",
@@ -1140,15 +1140,15 @@ const newStrings: Record<string, string> = {
   "Show key": "Anahtarı göster",
   "Connect PublicMetaDB": "PublicMetaDB'yi bağla",
   "Get an API key": "API anahtarı al",
-  "Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.":
-    "Harbor oynatma ilerlemenizi scrobble eder ve izleme geçmişini PublicMetaDB ile senkronize eder.",
+  "Loaf will scrobble your playback progress and sync watch history with PublicMetaDB.":
+    "Loaf oynatma ilerlemenizi scrobble eder ve izleme geçmişini PublicMetaDB ile senkronize eder.",
   "Tracking & Scrobble": "Takip ve Scrobble",
   "Scrobble playback progress": "Oynatma ilerlemesini scrobble et",
   "Automatically save resume points and mark completed items in PublicMetaDB as you watch.":
     "İzlerken devam noktalarını otomatik kaydeder ve tamamlanan içerikleri PublicMetaDB'de işaretler.",
   "Show in Continue Watching": "İzlemeye Devam Et'te göster",
-  "Include PublicMetaDB resume points on Harbor's Home Continue Watching rail.":
-    "PublicMetaDB devam noktalarını Harbor'ın Ana Sayfa İzlemeye Devam Et şeridine dahil edin.",
+  "Include PublicMetaDB resume points on Loaf's Home Continue Watching rail.":
+    "PublicMetaDB devam noktalarını Loaf'un Ana Sayfa İzlemeye Devam Et şeridine dahil edin.",
   "Account & Connection": "Hesap ve Bağlantı",
   "PublicMetaDB username": "PublicMetaDB kullanıcı adı",
   "Profile linked to publicmetadb.com/u/{username}":
@@ -1177,8 +1177,8 @@ const newStrings: Record<string, string> = {
   "Act automatically if nothing is chosen before time runs out.":
     "Süre dolmadan önce hiçbir şey seçilmezse otomatik olarak işlem yapın.",
   "Countdown length": "Geri sayım süresi",
-  "How long Harbor waits before acting on the countdown.":
-    "Harbor'ın geri sayım için işlem yapmadan önce ne kadar bekleyeceği.",
+  "How long Loaf waits before acting on the countdown.":
+    "Loaf'un geri sayım için işlem yapmadan önce ne kadar bekleyeceği.",
   "{n}s": "{n} sn",
   "When the countdown ends": "Geri sayım bittiğinde",
   "Close the player, or start whichever recommendation is focused.":
@@ -1194,8 +1194,8 @@ const newStrings: Record<string, string> = {
   "Episode thumbnails and posters, kept up to 30 days within a 2 GB limit. Rebuilds as you browse.":
     "Bölüm küçük resimleri ve posterler, 2 GB sınırı içinde 30 güne kadar tutulur. Göz attıkça yeniden oluşturulur.",
   "{size} across {n} files": "{n} dosyada {size}",
-  "How often Harbor re-reads this library automatically.":
-    "Harbor'ın bu kütüphaneyi ne sıklıkla otomatik olarak yeniden okuyacağı.",
+  "How often Loaf re-reads this library automatically.":
+    "Loaf'un bu kütüphaneyi ne sıklıkla otomatik olarak yeniden okuyacağı.",
   "If you were going to send something, send it to Stremio above, or to one of the charities below. They all do more good with it.":
     "Bir şey göndermeyi düşünüyorsanız, bunu yukarıdaki Stremio'ya veya aşağıdaki hayır kurumlarından birine gönderin. Hepsi bununla daha çok iyilik yapar.",
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
@@ -1208,8 +1208,8 @@ const newStrings: Record<string, string> = {
     "Poster kartlarının altındaki film ve dizi başlıkları.",
   "Card title preview": "Kart başlığı önizlemesi",
   "The Lord of the Rings: The Fellowship of the Ring": "Yüzüklerin Efendisi: Yüzük Kardeşliği",
-  "Sign in to Nuvio first so Harbor knows which watchlist to sync.":
-    "Harbor'ın hangi izleme listesini senkronize edeceğini bilmesi için önce Nuvio'da oturum açın.",
+  "Sign in to Nuvio first so Loaf knows which watchlist to sync.":
+    "Loaf'un hangi izleme listesini senkronize edeceğini bilmesi için önce Nuvio'da oturum açın.",
   "Prize pool": "Ödül havuzu",
   "Match list only; bracket structure is not available for this title.":
     "Yalnızca maç listesi; bu içerik için eleme ağacı yapısı mevcut değil.",
@@ -1390,8 +1390,8 @@ const newStrings: Record<string, string> = {
   "to a template to switch between landscape and poster.":
     "yatay ve poster arasında geçiş yapmak için bir şablona.",
   "Toggle off and on to retry": "Yeniden denemek için kapatıp açın",
-  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Harbor uses an installed model matching your audio track and asks before downloading a missing one.":
-    "Zor altyazıları senkronize etmek için cihazınızda kısa konuşma örneklerini yazıya dökün. Harbor, ses parçanızla eşleşen yüklü bir model kullanır ve eksik olanı indirmeden önce sorar.",
+  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Loaf uses an installed model matching your audio track and asks before downloading a missing one.":
+    "Zor altyazıları senkronize etmek için cihazınızda kısa konuşma örneklerini yazıya dökün. Loaf, ses parçanızla eşleşen yüklü bir model kullanır ve eksik olanı indirmeden önce sorar.",
   "Transferring...": "Aktarılıyor...",
   "Turn off pre-download notifications": "Önceden indirme bildirimlerini kapat",
   "Turn on pre-download notifications": "Önceden indirme bildirimlerini aç",
@@ -1401,10 +1401,10 @@ const newStrings: Record<string, string> = {
   "Use title artwork in the player": "Oynatıcıda başlık görselini kullan",
   "Using remembered online source": "Hatırlanan çevrimiçi kaynak kullanılıyor",
   "Video type": "Video türü",
-  "When the languages differ, Harbor can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
-    "Diller farklı olduğunda Harbor, aynı sürümden bir altyazıyı zamanlama referansı olarak kullanabilir. Konuşma tanıma etkin ve modeli yüklüyken Otomatik eşitleme ve Oynatmadan eşitle, incelemeniz için bir zamanlama kaydırması önermek üzere konuşma ve duraklamaları da karşılaştırabilir.",
-  "Whisper is not included in this build. Install a Windows Harbor build with Whisper support.":
-    "Whisper bu sürüme dahil değil. Whisper desteği olan bir Windows Harbor sürümü yükleyin.",
+  "When the languages differ, Loaf can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
+    "Diller farklı olduğunda Loaf, aynı sürümden bir altyazıyı zamanlama referansı olarak kullanabilir. Konuşma tanıma etkin ve modeli yüklüyken Otomatik eşitleme ve Oynatmadan eşitle, incelemeniz için bir zamanlama kaydırması önermek üzere konuşma ve duraklamaları da karşılaştırabilir.",
+  "Whisper is not included in this build. Install a Windows Loaf build with Whisper support.":
+    "Whisper bu sürüme dahil değil. Whisper desteği olan bir Windows Loaf sürümü yükleyin.",
   "Whisper model download progress": "Whisper modeli indirme ilerlemesi",
   "Whisper Tiny speech model": "Whisper Tiny konuşma modeli",
   "You can add up to {count} catalogs. Remove one first.":
@@ -1428,21 +1428,21 @@ const newStrings: Record<string, string> = {
   "Anime4K and shaders": "Anime4K ve gölgelendiriciler",
   "Unknown quality": "Bilinmeyen kalite",
   "Signed in as {name}.": "{name} olarak oturum açıldı.",
-  "No streaming source yet. Harbor will ask for one the first time you press Play.":
-    "Henüz yayın kaynağı yok. Harbor, Oynat'a ilk bastığınızda bir tane isteyecek.",
+  "No streaming source yet. Loaf will ask for one the first time you press Play.":
+    "Henüz yayın kaynağı yok. Loaf, Oynat'a ilk bastığınızda bir tane isteyecek.",
   "One streaming source is ready.": "Bir yayın kaynağı hazır.",
   "{n} streaming sources are ready.": "{n} yayın kaynağı hazır.",
   "Subtitle languages, streaming services and the TMDB key are in Settings.":
     "Altyazı dilleri, yayın hizmetleri ve TMDB anahtarı Ayarlar'da.",
-  "For Harbor's menus and labels. You can change it in Settings.":
-    "Harbor'ın menüleri ve etiketleri için. Ayarlar'dan değiştirebilirsiniz.",
+  "For Loaf's menus and labels. You can change it in Settings.":
+    "Loaf'un menüleri ve etiketleri için. Ayarlar'dan değiştirebilirsiniz.",
   "Brings your library, Continue Watching and addons with you. You can skip this and sign in later from Settings.":
     "Kütüphanenizi, İzlemeye Devam Et içeriğinizi ve eklentilerinizi beraberinde getirir. Bunu atlayıp daha sonra Ayarlar'dan oturum açabilirsiniz.",
   "{name} was added, but it does not find streams. Add one that does.":
     "{name} eklendi ancak yayın bulmuyor. Bulan bir tane ekleyin.",
   "Add a streaming source": "Yayın kaynağı ekle",
-  "Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
-    "Harbor film ve dizileri listeler, ancak videonun kendisini barındırmaz. Yayın kaynağı, onu bulan bir eklentidir.",
+  "Loaf lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
+    "Loaf film ve dizileri listeler, ancak videonun kendisini barındırmaz. Yayın kaynağı, onu bulan bir eklentidir.",
   "These are ready:": "Bunlar hazır:",
   "You need one to play {title}.": "{title} içeriğini oynatmak için bir tane gerekir.",
   "You need one to play anything.": "Herhangi bir şeyi oynatmak için bir tane gerekir.",
@@ -1464,8 +1464,8 @@ const newStrings: Record<string, string> = {
     "Kompakt seçicide sürüm dosya adlarını göster.",
   "Show complete addon descriptions in the Stremio picker and downloads.":
     "Stremio seçicisinde ve indirmelerde eksiksiz eklenti açıklamalarını göster.",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
-    "Harbor sıralaması en yüksek puanlı kaynakları öne koyar. Eklenti sırası, her eklentinin sonuçlarını Stremio'nun yaptığı gibi döndürdüğü sırada tutar. Aşağıdaki Yayın önceliği, her iki modda da hangi eklentinin başta olacağını belirler.",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
+    "Loaf sıralaması en yüksek puanlı kaynakları öne koyar. Eklenti sırası, her eklentinin sonuçlarını Stremio'nun yaptığı gibi döndürdüğü sırada tutar. Aşağıdaki Yayın önceliği, her iki modda da hangi eklentinin başta olacağını belirler.",
   "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.":
     "Her eklentinin sonuçlarını Stremio'nun yaptığı gibi, eklenti listenize göre gruplayarak döndürdüğü sırada gösterin.",
   "Move focus with the arrow keys and Return.":
@@ -1496,13 +1496,13 @@ const newStrings: Record<string, string> = {
     "HTML5, sistemin web görünümünün desteklediği her şeyi oynatır. mpv, TrueHD, DTS-HD, AV1, tuhaf kapsayıcılar ve HDR'yi işler. Otomatik, kaynağa göre seçer.",
   "Video downloads are managed on the Downloads page.":
     "Video indirmeleri İndirilenler sayfasında yönetilir.",
-  "Stop playback when you minimize Harbor to the Dock.":
-    "Harbor'ı Dock'a küçülttüğünüzde oynatmayı durdurun.",
+  "Stop playback when you minimize Loaf to the Dock.":
+    "Loaf'u Dock'a küçülttüğünüzde oynatmayı durdurun.",
   "API keys": "API anahtarları",
   "The keys and tokens typed into Settings: TMDB, debrid services, subtitles and the rest.":
     "Ayarlar'a yazılan anahtarlar ve jetonlar: TMDB, debrid hizmetleri, altyazılar ve diğerleri.",
-  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Harbor account.":
-    "Kayıtlı Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm ve medya sunucusu oturumlarınız ve Harbor hesabı.",
+  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Loaf account.":
+    "Kayıtlı Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm ve medya sunucusu oturumlarınız ve Loaf hesabı.",
   "Sign-ins and keys are sealed in the file with a passphrase. Restoring them needs the same passphrase; nothing can recover it if it is lost.":
     "Oturum açma bilgileri ve anahtarlar dosyada bir parolayla mühürlenir. Geri yüklemek için aynı parola gerekir; kaybolursa hiçbir şey onu kurtaramaz.",
   Passphrase: "Parola",

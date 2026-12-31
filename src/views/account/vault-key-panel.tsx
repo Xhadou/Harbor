@@ -23,7 +23,7 @@ const CHECK_LIMIT_MS = 8000;
 const POLL_MS = 4000;
 
 /**
- * The step after a Harbor sign-in on a device that does not have the account's key yet.
+ * The step after a Loaf sign-in on a device that does not have the account's key yet.
  * Without the key the sealed Stremio sign-in cannot be opened, and the next thing the user
  * would see is Stremio asking them to sign in on a device that was about to have it. Calls
  * `onDone` at once when there is nothing to ask: the account has no key, or it is here.
@@ -130,7 +130,7 @@ export function VaultKeyPanel({ headingId, onDone }: { headingId: string; onDone
   );
 
   if (step === "checking") {
-    return <div className="flex flex-col">{header(t("Signed in to Harbor"), t("Checking…"))}</div>;
+    return <div className="flex flex-col">{header(t("Signed in to Loaf"), t("Checking…"))}</div>;
   }
 
   if (step === "linking") {
@@ -139,7 +139,7 @@ export function VaultKeyPanel({ headingId, onDone }: { headingId: string; onDone
         {header(
           t("Approve from another device"),
           t(
-            "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:",
+            "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:",
           ),
         )}
         <div className={PANEL_RULE} />

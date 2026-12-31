@@ -30,14 +30,14 @@ const catalog: Record<string, string> = {
   Connect: "Hubungkan",
   "Connect / Verify": "Hubungkan / Verifikasi",
   "Connect AniList": "Hubungkan AniList",
-  "Connect AniList in Harbor on your computer to see your lists here.":
-    "Hubungkan AniList di Harbor pada komputer Anda untuk melihat daftar Anda di sini.",
-  "Connect Discord or Telegram and Harbor posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
-    "Hubungkan Discord atau Telegram, lalu Harbor akan mengirim pesan saat sesuatu yang Anda ikuti akan segera dirilis. Tekan Uji untuk mengirim contoh pesan kepada diri sendiri terlebih dahulu.",
+  "Connect AniList in Loaf on your computer to see your lists here.":
+    "Hubungkan AniList di Loaf pada komputer Anda untuk melihat daftar Anda di sini.",
+  "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
+    "Hubungkan Discord atau Telegram, lalu Loaf akan mengirim pesan saat sesuatu yang Anda ikuti akan segera dirilis. Tekan Uji untuk mengirim contoh pesan kepada diri sendiri terlebih dahulu.",
   "Connect Letterboxd": "Hubungkan Letterboxd",
   "Connect MyAnimeList": "Hubungkan MyAnimeList",
-  "Connect MyAnimeList in Harbor on your computer to see your lists here.":
-    "Hubungkan MyAnimeList di Harbor pada komputer Anda untuk melihat daftar Anda di sini.",
+  "Connect MyAnimeList in Loaf on your computer to see your lists here.":
+    "Hubungkan MyAnimeList di Loaf pada komputer Anda untuk melihat daftar Anda di sini.",
   "Connect Simkl": "Hubungkan Simkl",
   "Connect TMDB": "Hubungkan TMDB",
   "Connect Trakt": "Hubungkan Trakt",
@@ -107,8 +107,8 @@ const catalog: Record<string, string> = {
     "Lanjutkan Menonton terlebih dahulu, lalu katalog addon Anda sesuai urutan instalasi.",
   "Continue Watching screenshots": "Tangkapan layar Lanjutkan Menonton",
   "Continue Watching suggestions cache": "Cache saran Lanjutkan Menonton",
-  "Continue Watching, then your addon catalogs in install order. No hero, no Harbor rails.":
-    "Lanjutkan Menonton, lalu katalog addon Anda sesuai urutan pemasangan. Tanpa hero, tanpa baris Harbor.",
+  "Continue Watching, then your addon catalogs in install order. No hero, no Loaf rails.":
+    "Lanjutkan Menonton, lalu katalog addon Anda sesuai urutan pemasangan. Tanpa hero, tanpa baris Loaf.",
   "Continue Watching, then your installed addons. Every catalog renders as its own row, install order, no dedup, no hero.":
     "Lanjutkan Menonton, lalu addon yang Anda pasang. Setiap katalog ditampilkan sebagai baris tersendiri sesuai urutan pemasangan, tanpa menghapus duplikat dan tanpa hero.",
   "Continue from last watched": "Lanjutkan dari tontonan terakhir",
@@ -133,8 +133,8 @@ const catalog: Record<string, string> = {
   "Controller support": "Dukungan pengontrol",
   Controllers: "Pengontrol",
   "Controllers / gamepad": "Pengontrol / gamepad",
-  "Controllers Harbor can see right now. Connect one over USB or Bluetooth and it shows up here.":
-    "Pengontrol yang dapat dideteksi Harbor saat ini. Hubungkan melalui USB atau Bluetooth dan pengontrol akan muncul di sini.",
+  "Controllers Loaf can see right now. Connect one over USB or Bluetooth and it shows up here.":
+    "Pengontrol yang dapat dideteksi Loaf saat ini. Hubungkan melalui USB atau Bluetooth dan pengontrol akan muncul di sini.",
   Controls: "Kontrol",
   "Controls & devices": "Kontrol & perangkat",
   "Convert your currency": "Konversikan mata uang Anda",
@@ -183,8 +183,8 @@ const catalog: Record<string, string> = {
   "Could not load this profile": "Tidak dapat memuat profil ini",
   "Could not process image.": "Tidak dapat memproses gambar.",
   "Could not queue these episodes.": "Tidak dapat memasukkan episode ini ke antrean.",
-  "Could not reach Harbor. Check your phone's connection and try again.":
-    "Tidak dapat menghubungi Harbor. Periksa koneksi ponsel Anda dan coba lagi.",
+  "Could not reach Loaf. Check your phone's connection and try again.":
+    "Tidak dapat menghubungi Loaf. Periksa koneksi ponsel Anda dan coba lagi.",
   "Could not reach Stremio. Check your phone's connection and try again.":
     "Tidak dapat menghubungi Stremio. Periksa koneksi ponsel Anda dan coba lagi.",
   "Could not reach TMDB from this TV. You can save the key without checking it.":
@@ -266,8 +266,8 @@ const catalog: Record<string, string> = {
   "Couldn't reach AniList. Check the connection and reopen Big Picture.":
     "Tidak dapat menghubungi AniList. Periksa koneksi lalu buka kembali Big Picture.",
   "Couldn't reach AniList. Try refreshing.": "Tidak dapat menghubungi AniList. Coba muat ulang.",
-  "Couldn't reach Harbor. Showing this device only.":
-    "Tidak dapat menghubungi Harbor. Hanya menampilkan perangkat ini.",
+  "Couldn't reach Loaf. Showing this device only.":
+    "Tidak dapat menghubungi Loaf. Hanya menampilkan perangkat ini.",
   "Couldn't reach Letterboxd. Try refreshing.":
     "Tidak dapat menghubungi Letterboxd. Coba muat ulang.",
   "Couldn't reach MyAnimeList. Check the connection and reopen Big Picture.":
@@ -328,9 +328,9 @@ const catalog: Record<string, string> = {
   "Cozy Autumn Nights": "Malam Musim Gugur yang Nyaman",
   Create: "Buat",
   "Create Custom Token": "Buat Token Kustom",
-  "Create Harbor account": "Buat akun Harbor",
+  "Create Loaf account": "Buat akun Loaf",
   "Create Token": "Buat Token",
-  "Create a Harbor account": "Buat akun Harbor",
+  "Create a Loaf account": "Buat akun Loaf",
   "Create a group to watch and share together.": "Buat grup untuk menonton dan berbagi bersama.",
   "Create account": "Buat akun",
   "Create folders for movies and shows": "Buat folder untuk film dan acara",
@@ -481,12 +481,12 @@ const catalog: Record<string, string> = {
   "Default art": "Ilustrasi bawaan",
   "Default picture shape on the mpv engine. Fit keeps the source as-is with any black bars; the rest stretch or crop to fill, handy for old 4:3 shows on a widescreen TV.":
     "Bentuk gambar bawaan pada mesin mpv. Pas mempertahankan sumber apa adanya beserta bilah hitamnya; opsi lain meregangkan atau memangkas agar memenuhi layar, cocok untuk acara lama berformat 4:3 di TV layar lebar.",
-  "Default. Harbor parses and scores every source and surfaces the best quality first.":
-    "Bawaan. Harbor mengurai dan menilai setiap sumber, lalu menampilkan kualitas terbaik terlebih dahulu.",
+  "Default. Loaf parses and scores every source and surfaces the best quality first.":
+    "Bawaan. Loaf mengurai dan menilai setiap sumber, lalu menampilkan kualitas terbaik terlebih dahulu.",
   "Default. Rejects size outliers, suspicious extensions, year/episode mismatches, season packs (for episode requests), trailers, and likely cams.":
     "Bawaan. Menolak ukuran yang tidak wajar, ekstensi mencurigakan, ketidakcocokan tahun/episode, paket musim (untuk permintaan episode), trailer, dan rekaman kamera yang terdeteksi.",
-  "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Harbor scores and ranks results.":
-    "Bawaan. Pilihan teratas di bagian atas, petak kualitas, dan panel Semua Sumber. Harbor menilai dan mengurutkan hasil.",
+  "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Loaf scores and ranks results.":
+    "Bawaan. Pilihan teratas di bagian atas, petak kualitas, dan panel Semua Sumber. Loaf menilai dan mengurutkan hasil.",
   "Defending champion": "Juara bertahan",
   "Defends privacy, free expression, and the open internet, in the courts and in the code.":
     "Membela privasi, kebebasan berekspresi, dan internet terbuka, baik di pengadilan maupun melalui kode.",
@@ -594,8 +594,8 @@ const catalog: Record<string, string> = {
   "Discord Rich Presence": "Discord Rich Presence",
   "Discord confirmed. Pick a username and password to finish.":
     "Discord terkonfirmasi. Pilih nama pengguna dan kata sandi untuk menyelesaikan.",
-  "Discord posts a message to a channel whenever Harbor pings it. Takes about a minute to set up.":
-    "Discord mengirim pesan ke sebuah channel setiap kali menerima ping dari Harbor. Penyiapannya memerlukan waktu sekitar satu menit.",
+  "Discord posts a message to a channel whenever Loaf pings it. Takes about a minute to set up.":
+    "Discord mengirim pesan ke sebuah channel setiap kali menerima ping dari Loaf. Penyiapannya memerlukan waktu sekitar satu menit.",
   "Discord webhook URL": "URL webhook Discord",
   Discover: "Jelajahi",
   "Discovery Queue": "Antrean Penemuan",
@@ -605,8 +605,8 @@ const catalog: Record<string, string> = {
   "Dismiss notification": "Tutup notifikasi",
   "Disney+": "Disney+",
   "Disney+ Originals": "Disney+ Originals",
-  "Display 'Browsing Harbor' when nothing is playing.":
-    "Tampilkan 'Menjelajahi Harbor' saat tidak ada yang diputar.",
+  "Display 'Browsing Loaf' when nothing is playing.":
+    "Tampilkan 'Menjelajahi Loaf' saat tidak ada yang diputar.",
   "Display SIMKL community score badge on details pages.":
     "Tampilkan lencana skor komunitas SIMKL di halaman detail.",
   "Display Simkl Community Ratings": "Tampilkan Rating Komunitas Simkl",
@@ -639,13 +639,13 @@ const catalog: Record<string, string> = {
   "Documentary Spotlight": "Sorotan Dokumenter",
   Documentation: "Dokumentasi",
   "Documentation: run your own relay": "Dokumentasi: jalankan relay Anda sendiri",
-  "Does Harbor {version} feel better or worse than the version you had before?":
-    "Apakah Harbor {version} terasa lebih baik atau lebih buruk daripada versi yang Anda gunakan sebelumnya?",
+  "Does Loaf {version} feel better or worse than the version you had before?":
+    "Apakah Loaf {version} terasa lebih baik atau lebih buruk daripada versi yang Anda gunakan sebelumnya?",
   "Does this stream look right?": "Apakah stream ini terlihat benar?",
   "Don't ask again": "Jangan tanya lagi",
   "Don't ask me again": "Jangan tanya saya lagi",
   "Don't have an account?": "Belum punya akun?",
-  "Donating to Harbor": "Berdonasi ke Harbor",
+  "Donating to Loaf": "Berdonasi ke Loaf",
   Done: "Selesai",
   "Done editing": "Selesai mengedit",
   "Done.": "Selesai.",
@@ -762,8 +762,8 @@ const catalog: Record<string, string> = {
     "Setiap kunci di atas adalah ID penghargaan. Kunci yang tidak Anda sertakan akan memakai trofi bawaan (atau paket berprioritas lebih rendah). Daftar lengkap ID mencakup semua penghargaan yang ditampilkan pada kisi di atas.",
   "Each rule fires independently. Define what triggers a ping and where it goes.":
     "Setiap aturan berjalan sendiri-sendiri. Tentukan pemicu notifikasi dan tujuannya.",
-  "Each shader is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "Setiap shader dihosting oleh pembuatnya, bukan disertakan bersama Harbor. Unduh yang Anda inginkan; Harbor merangkainya dalam urutan yang tepat dan menerapkannya di pemutar.",
+  "Each shader is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "Setiap shader dihosting oleh pembuatnya, bukan disertakan bersama Loaf. Unduh yang Anda inginkan; Loaf merangkainya dalam urutan yang tepat dan menerapkannya di pemutar.",
   "Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.":
     "Setiap gaya menyimpan susunan, ikon, dan profilnya sendiri, jadi pekerjaan tidak akan hilang saat berganti-ganti gaya.",
   Earlier: "Sebelumnya",
@@ -771,8 +771,8 @@ const catalog: Record<string, string> = {
     "Raih lencana dan lencana akan ditampilkan di sini",
   "Eases mouse-wheel scrolling instead of jumping line by line. Turn off if you prefer an instant response or notice any lag.":
     "Memperhalus pengguliran roda mouse agar tidak melompat per baris. Nonaktifkan jika Anda lebih suka respons instan atau mengalami lag.",
-  "Easiest path. Harbor uploads the worker, creates the Durable Object namespace, and stores the resulting URL.":
-    "Cara termudah. Harbor mengunggah worker, membuat namespace Durable Object, dan menyimpan URL yang dihasilkan.",
+  "Easiest path. Loaf uploads the worker, creates the Durable Object namespace, and stores the resulting URL.":
+    "Cara termudah. Loaf mengunggah worker, membuat namespace Durable Object, dan menyimpan URL yang dihasilkan.",
   "Easing into series": "Mulai menikmati serial",
   Easy: "Mudah",
   "Easy half-hours and lighter dramas to ride out the afternoon.":
@@ -817,7 +817,7 @@ const catalog: Record<string, string> = {
   Embed: "Sematkan",
   "Embed a YouTube video": "Sematkan video YouTube",
   "Embed from Spotify": "Sematkan dari Spotify",
-  "Embed mpv inside Harbor window": "Sematkan mpv di dalam jendela Harbor",
+  "Embed mpv inside Loaf window": "Sematkan mpv di dalam jendela Loaf",
   Embedded: "Tertanam",
   "Embedded subtitles changing size between titles, or showing empty boxes? Switch to Use my style for a consistent size. For boxes, also choose Arabic under Font.":
     "Ukuran subtitle tertanam berubah antarjudul, atau muncul kotak kosong? Beralihlah ke Gunakan gaya saya agar ukurannya konsisten. Untuk kotak kosong, pilih juga bahasa Arab di bagian Font.",

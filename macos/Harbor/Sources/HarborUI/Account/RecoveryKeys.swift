@@ -65,7 +65,7 @@ extension AppModel {
         do {
             guard try await extras.recoveryKeys.make({ [vault] in try await vault.newRecoveryKey(sends: $0) }) else { return center.say(tr("Something went wrong. Try again."), bad: true) }
             await readVault()
-        } catch { center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true) }
+        } catch { center.say(tr("Couldn't reach Loaf. Check your connection and try again."), bad: true) }
     }
 
     /// Turns the vault on, with its first recovery key.
@@ -73,6 +73,6 @@ extension AppModel {
         do {
             _ = try await extras.recoveryKeys.make { [vault] in try await vault.setUp(sends: $0) }
             await refreshAccount()
-        } catch { center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true) }
+        } catch { center.say(tr("Couldn't reach Loaf. Check your connection and try again."), bad: true) }
     }
 }

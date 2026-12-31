@@ -222,7 +222,7 @@ struct PickerRow: View {
                 Text(source.title.kind == .file ? CondensedNames.breakable(name) : name).font(.system(size: 13, weight: source.title.kind == .file ? .medium : .semibold)).foregroundStyle(failed ? Theme.inkMuted : Theme.ink)
                     .lineLimit(whole ? nil : 1).truncationMode(.middle).fixedSize(horizontal: false, vertical: whole)
                 if columns.audio == nil, let d = dub { mark(d) }
-                if picked { small(tr("Harbor's pick"), Theme.accent) }
+                if picked { small(tr("Loaf's pick"), Theme.accent) }
                 if state.last == source.id { Label(tr("Played last"), systemImage: "clock.arrow.circlepath").font(Typeface.small.weight(.semibold)).foregroundStyle(Theme.accent).fixedSize() }
                 HostMatch(match: match)
                 if p.seasonPack, !source.opensPage { small(tr("Batch"), Theme.inkMuted) }

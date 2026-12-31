@@ -5,7 +5,7 @@ import { setItemWithRecovery } from "@/lib/storage-recovery";
 /**
  * Profiles that share one Stremio login share one cloud library: Stremio has no
  * sub-profiles. With "Keep each profile's library separate" on, the cloud stays the
- * union (stremio.com still shows everything) and Harbor records, per profile, which
+ * union (stremio.com still shows everything) and Loaf records, per profile, which
  * titles that profile put in its library. Views filter the cloud through these records.
  *
  * A title nobody has a record for belongs to the profile holding the login (the primary,

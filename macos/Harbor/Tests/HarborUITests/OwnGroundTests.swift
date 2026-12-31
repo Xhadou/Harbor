@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import HarborUI
 
-/// Harbor without a Stremio sign-in: an addon is never lost, and the keys find the sources on offer.
+/// Loaf without a Stremio sign-in: an addon is never lost, and the keys find the sources on offer.
 @MainActor
 @Suite(.timeLimit(.minutes(2)))
 struct OwnGroundTests {

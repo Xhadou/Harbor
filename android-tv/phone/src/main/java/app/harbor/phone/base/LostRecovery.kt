@@ -82,7 +82,7 @@ class RecoveryKeys(private val scope: CoroutineScope, private val lost: LostReco
                 val key = work(lost::sends)
                 if (key == null) none?.let { Says.say(it, "exclamationmark.triangle") } else if (lost.account == account) fresh = key
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                Says.say(tr("Couldn't reach Harbor. Check your connection and try again."), "exclamationmark.triangle")
+                Says.say(tr("Couldn't reach Loaf. Check your connection and try again."), "exclamationmark.triangle")
             }
         }.also { making = it }
         now.join()

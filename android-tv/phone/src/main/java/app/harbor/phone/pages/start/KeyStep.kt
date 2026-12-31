@@ -51,7 +51,7 @@ class KeyDesk(private val app: AppModel) {
     /** Waits for another device to hand the key over, for as long as its step is up. */
     suspend fun link(done: () -> Unit) {
         code = null
-        val shown = quietly { app.vault.requestLink(app.host.deviceName) } ?: return turn(At.Ask, tr("Couldn't reach Harbor. Check your connection and try again."))
+        val shown = quietly { app.vault.requestLink(app.host.deviceName) } ?: return turn(At.Ask, tr("Couldn't reach Loaf. Check your connection and try again."))
         code = shown.chunked(4).joinToString("-")
         val until = System.currentTimeMillis() + Vault.CODE_LIFETIME_MS
         while (System.currentTimeMillis() < until) {
@@ -101,7 +101,7 @@ internal fun KeyPane(keys: KeyDesk, at: KeyDesk.At, here: Boolean, skips: Boolea
             if (skips) StepLink(tr("Not now"), Modifier.stepPart(4), go = done) else if (leave != null) StepLink(tr("common.cancel"), Modifier.stepPart(4), go = leave)
         }
         KeyDesk.At.Linking -> {
-            StepHead(tr("Approve from another device")) { StepText(tr("On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:")) }
+            StepHead(tr("Approve from another device")) { StepText(tr("On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:")) }
             Crossfade(kept(here, keys.code), Modifier.padding(top = 20.dp).stepPart(2), Motion.quick.here(), "code") { code ->
                 Box(Modifier.fillMaxWidth().heightIn(min = 32.dp), Alignment.Center) { if (code != null) StepCode(code) else Working() }
             }

@@ -28,10 +28,10 @@ const settings: Record<string, string> = {
   "Most common cause: this account is at its max simultaneous connections. Close other devices and players using these credentials.":
     "最常见的原因是此账号已达到最大同时连接数。请关闭其他正在使用这些凭据的设备和播放器。",
   profile: "个人资料",
-  "Create Harbor account": "创建 Harbor 账户",
-  "Sign out of Harbor account": "退出 Harbor 账户",
+  "Create Loaf account": "创建 Loaf 账户",
+  "Sign out of Loaf account": "退出 Loaf 账户",
   "Settings for this profile (shared or independent)": "此个人资料的设置（共享或独立）",
-  "Home style (Harbor curated / Classic Stremio)": "首页样式（Harbor 精选 / 经典 Stremio）",
+  "Home style (Loaf curated / Classic Stremio)": "首页样式（Loaf 精选 / 经典 Stremio）",
   "Show an on-disk badge on cards": "在卡片上显示本地文件徽章",
   "Export badge setup": "导出徽章设置",
   "Downloaded community badge packs": "已下载的社区徽章包",
@@ -59,22 +59,22 @@ const settings: Record<string, string> = {
   "Metadata language": "元数据语言",
   "Region & language": "地区和语言",
   "Apply {language}": "应用{language}",
-  "Switch Harbor to {language}?": "将 Harbor 切换为{language}？",
+  "Switch Loaf to {language}?": "将 Loaf 切换为{language}？",
   "If disabled, overviews and taglines remain in their original language. (Applies only inside the details page)":
     "若关闭，简介和宣传语将保留原始语言。（仅适用于详情页）",
   "Switch the menus and buttons to your language. Arabic flips the layout to right to left.":
     "将菜单和按钮切换为你的语言。阿拉伯语会将布局改为从右到左。",
   "Titles, overviews, and taglines from TMDB display in this language when a translation exists. Needs a TMDB key.":
     "如有译文，TMDB 中的标题、简介和宣传语将以此语言显示。需要 TMDB 密钥。",
-  "Heads up: Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help fill the gaps, the source is open.":
-    "提示：Harbor 最初以英语开发，多语言支持尚不完整，因此插件通常能找到 Harbor 自身筛选器遗漏的内容。如果你使用其他语言并愿意协助补全，源代码已开源。",
+  "Heads up: Loaf was built in English. Multi-language support is partial, so your addons usually catch what Loaf's own filters miss. If you speak another language and want to help fill the gaps, the source is open.":
+    "提示：Loaf 最初以英语开发，多语言支持尚不完整，因此插件通常能找到 Loaf 自身筛选器遗漏的内容。如果你使用其他语言并愿意协助补全，源代码已开源。",
   "Stremio account": "Stremio 账户",
   "Search settings": "搜索设置",
   Account: "账户",
   "A Cloudflare Worker on your own account that hosts your Watch Together rooms.":
     "在你自己的账户中运行的 Cloudflare Worker，用于托管你的“共同观看”房间。",
-  "Color presets, custom backgrounds, and the font pair Harbor renders in.":
-    "Harbor 使用的配色预设、自定义背景和字体组合。",
+  "Color presets, custom backgrounds, and the font pair Loaf renders in.":
+    "Loaf 使用的配色预设、自定义背景和字体组合。",
   "Badge position": "徽章位置",
   Appearance: "外观",
   Theme: "主题",
@@ -85,18 +85,17 @@ const settings: Record<string, string> = {
   "Click the button below. It opens Cloudflare's token page in your browser. Sign in (free, takes 30 seconds if you don't have an account).":
     "点击下方按钮，在浏览器中打开 Cloudflare 令牌页面。登录即可（免费；如果没有账户，注册约需 30 秒）。",
   "Which account should the relay live in?": "要将中继部署到哪个账户？",
-  "Send this to anyone you want to watch with. They paste it in their Settings → Harbor Relay. After that, share a 6-character room code from the people icon up top.":
-    "将此 URL 发给想一起观看的人。对方需将其粘贴到“设置 → Harbor 中继”。之后，通过顶部的人物图标分享一个 6 字符房间代码。",
+  "Send this to anyone you want to watch with. They paste it in their Settings → Loaf Relay. After that, share a 6-character room code from the people icon up top.":
+    "将此 URL 发给想一起观看的人。对方需将其粘贴到“设置 → Loaf 中继”。之后，通过顶部的人物图标分享一个 6 字符房间代码。",
   "Open profile": "打开个人资料",
   "Connect your AniList account": "连接你的 AniList 账户",
-  "Show your AniList profile picture as your Harbor avatar.":
-    "使用你的 AniList 头像作为 Harbor 头像。",
+  "Show your AniList profile picture as your Loaf avatar.": "使用你的 AniList 头像作为 Loaf 头像。",
   "Open Settings": "打开设置",
   "add one in settings": "在设置中添加一个",
   "New profile": "新建个人资料",
   Accessibility: "无障碍",
-  "Power-user knob. Inject your own CSS, JS, and HTML into Harbor. Lives in your local settings; nothing leaves your machine.":
-    "高级用户选项。将你自己的 CSS、JS 和 HTML 注入 Harbor。代码保存在本地设置中，不会离开你的设备。",
+  "Power-user knob. Inject your own CSS, JS, and HTML into Loaf. Lives in your local settings; nothing leaves your machine.":
+    "高级用户选项。将你自己的 CSS、JS 和 HTML 注入 Loaf。代码保存在本地设置中，不会离开你的设备。",
   Profile: "配置方案",
   "Couldn't save your layout. {error}": "无法保存布局。{error}",
   "Couldn't switch profile. {error}": "无法切换配置方案。{error}",
@@ -104,17 +103,17 @@ const settings: Record<string, string> = {
   "Couldn't rename the profile. {error}": "无法重命名配置方案。{error}",
   "Couldn't delete the profile. {error}": "无法删除配置方案。{error}",
   "A free Cloudflare account.": "一个免费的 Cloudflare 账户。",
-  "Open Settings, then Harbor Relay.": "打开“设置”，然后进入“Harbor 中继”。",
+  "Open Settings, then Loaf Relay.": "打开“设置”，然后进入“Loaf 中继”。",
   "Pick the Cloudflare account to deploy under.": "选择用于部署的 Cloudflare 账户。",
-  "Wait for the upload to finish. The relay URL gets written to {code} in Harbor settings.":
-    "等待上传完成。中继 URL 会写入 Harbor 设置中的 {code}。",
-  "In Harbor: Settings, Harbor Relay, then {kbd}. Paste the URL with {code1} as the scheme instead of {code2}.":
-    "在 Harbor 中依次进入“设置”、“Harbor 中继”，然后点击 {kbd}。粘贴 URL，并使用 {code1} 作为协议，而不是 {code2}。",
-  "Settings, Harbor Relay, then {kbd}.": "依次进入“设置”、“Harbor 中继”，然后点击 {kbd}。",
-  "To run a public relay, post the {code} URL on r/Stremio or wherever your community lives. Other Harbor users paste it into Settings, Harbor Relay, {kbd}.":
-    "如需运行公共中继，请将 {code} URL 发布到 r/Stremio 或你的社区活跃的平台。其他 Harbor 用户可将其粘贴到“设置”>“Harbor 中继”> {kbd} 中。",
-  "Cloudflare token form filled with name 'Harbor Relay' and one permission row set to Account / Workers Scripts / Edit":
-    "Cloudflare 令牌表单，名称填写为“Harbor Relay”，其中一行权限设为“账户 / Workers Scripts / 编辑”",
+  "Wait for the upload to finish. The relay URL gets written to {code} in Loaf settings.":
+    "等待上传完成。中继 URL 会写入 Loaf 设置中的 {code}。",
+  "In Loaf: Settings, Loaf Relay, then {kbd}. Paste the URL with {code1} as the scheme instead of {code2}.":
+    "在 Loaf 中依次进入“设置”、“Loaf 中继”，然后点击 {kbd}。粘贴 URL，并使用 {code1} 作为协议，而不是 {code2}。",
+  "Settings, Loaf Relay, then {kbd}.": "依次进入“设置”、“Loaf 中继”，然后点击 {kbd}。",
+  "To run a public relay, post the {code} URL on r/Stremio or wherever your community lives. Other Loaf users paste it into Settings, Loaf Relay, {kbd}.":
+    "如需运行公共中继，请将 {code} URL 发布到 r/Stremio 或你的社区活跃的平台。其他 Loaf 用户可将其粘贴到“设置”>“Loaf 中继”> {kbd} 中。",
+  "Cloudflare token form filled with name 'Loaf Relay' and one permission row set to Account / Workers Scripts / Edit":
+    "Cloudflare 令牌表单，名称填写为“Loaf Relay”，其中一行权限设为“账户 / Workers Scripts / 编辑”",
   "Your account hasn't picked its free {code} address yet. Cloudflare only asks the first time. Quick to set up.":
     "您的账户尚未选择免费的 {code} 地址。Cloudflare 只会在首次使用时询问，设置很快即可完成。",
   "Your color": "你的颜色",
@@ -144,13 +143,13 @@ const settings: Record<string, string> = {
     "在 Discord 个人资料中显示你正在观看的内容，并附带节目海报和实时进度条。需要运行 Discord 桌面应用。",
   "Punchier color": "更鲜艳的色彩",
   "Color & HDR": "色彩与 HDR",
-  "in Harbor settings.": "Harbor 设置中。",
-  "In Harbor: Settings, Harbor Relay, then": "在 Harbor 中，依次前往“设置”>“Harbor Relay”，然后",
-  "Settings, Harbor Relay, then": "依次前往“设置”>“Harbor Relay”，然后",
-  "URL on r/Stremio or wherever your community lives. Other Harbor users paste it into Settings, Harbor Relay,":
-    "URL 发布到 r/Stremio 或您的社区所在平台。其他 Harbor 用户可将其粘贴到“设置”>“Harbor Relay”中，",
-  "You must install this addon in your Stremio account first so Harbor can fetch its works.":
-    "必须先在 Stremio 账户中安装此插件，Harbor 才能获取其中的作品。",
+  "in Loaf settings.": "Loaf 设置中。",
+  "In Loaf: Settings, Loaf Relay, then": "在 Loaf 中，依次前往“设置”>“Loaf Relay”，然后",
+  "Settings, Loaf Relay, then": "依次前往“设置”>“Loaf Relay”，然后",
+  "URL on r/Stremio or wherever your community lives. Other Loaf users paste it into Settings, Loaf Relay,":
+    "URL 发布到 r/Stremio 或您的社区所在平台。其他 Loaf 用户可将其粘贴到“设置”>“Loaf Relay”中，",
+  "You must install this addon in your Stremio account first so Loaf can fetch its works.":
+    "必须先在 Stremio 账户中安装此插件，Loaf 才能获取其中的作品。",
   "No filter. Home shows every language.": "不筛选。首页显示所有语言的内容。",
   "language. Home filters to it.": "种语言。首页会按该语言筛选。",
   "Type what you want in plain language and let a model find it. Bring your own OpenRouter key.":
@@ -178,12 +177,12 @@ const settings: Record<string, string> = {
   "If inactive for": "如果闲置",
   "1 month": "1 个月",
   "Your recovery key": "你的恢复密钥",
-  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
-    "请保存到密码管理器或抄写下来。Harbor 无法再次显示它；当你手边没有任何设备时，它是找回的途径。",
+  "Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around.":
+    "请保存到密码管理器或抄写下来。Loaf 无法再次显示它；当你手边没有任何设备时，它是找回的途径。",
   "I've saved it": "我已保存",
   "Approve from another device": "从另一台设备批准",
-  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
-    "在已有你登录信息的设备上，打开 设置 › Harbor 账户 › 添加设备，然后输入此代码：",
+  "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:":
+    "在已有你登录信息的设备上，打开 设置 › Loaf 账户 › 添加设备，然后输入此代码：",
   "Waiting for your other device…": "正在等待你的另一台设备…",
   "That recovery key didn't work.": "该恢复密钥无效。",
   "No device is asking with that code yet. Check it and try again.":
@@ -193,8 +192,8 @@ const settings: Record<string, string> = {
   "Type the code the new device shows.": "输入新设备上显示的代码。",
   Code: "代码",
   "Sent. The other device finishes on its own.": "已发送。另一台设备会自动完成。",
-  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
-    "Harbor 用只有你的设备才持有的密钥锁住你的 Stremio 登录信息和密钥，因此 Harbor 的服务器无法读取。",
+  "Loaf locks your Stremio sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.":
+    "Loaf 用只有你的设备才持有的密钥锁住你的 Stremio 登录信息和密钥，因此 Loaf 的服务器无法读取。",
   "This device needs your key": "此设备需要你的密钥",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "请在已有你登录信息的设备上批准，或使用恢复密钥。",
@@ -205,22 +204,22 @@ const settings: Record<string, string> = {
     "只显示当前个人资料的“继续观看”。每个个人资料只能看到自己的观看进度，因此与你共用此 Stremio 账号的其他个人资料无法得知你观看的内容。",
   "A subtle tvOS style light sweep across a poster when you hover it. Off by default; the card lift stays either way.":
     "鼠标悬停时，海报上会出现细腻的 tvOS 风格扫光效果。默认关闭；无论是否开启，卡片浮起效果都会保留。",
-  "Remotes are served by the desktop app. Open these settings on your computer's Harbor to get the links.":
-    "遥控器服务由桌面应用提供。请在电脑上的 Harbor 中打开这些设置以获取链接。",
+  "Remotes are served by the desktop app. Open these settings on your computer's Loaf to get the links.":
+    "遥控器服务由桌面应用提供。请在电脑上的 Loaf 中打开这些设置以获取链接。",
   "Settings storage": "设置存储空间",
-  "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Harbor.":
-    "为胶囊形搜索框和横栏滚动箭头使用液态玻璃效果。以下外观设置会应用于 Harbor 中的所有玻璃表面。",
-  "The operating system draws native window controls, so Harbor cannot change their appearance.":
-    "原生窗口控件由操作系统绘制，因此 Harbor 无法更改其外观。",
+  "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Loaf.":
+    "为胶囊形搜索框和横栏滚动箭头使用液态玻璃效果。以下外观设置会应用于 Loaf 中的所有玻璃表面。",
+  "The operating system draws native window controls, so Loaf cannot change their appearance.":
+    "原生窗口控件由操作系统绘制，因此 Loaf 无法更改其外观。",
   "Give to any charity below or subscribe to ElfHosted, and the badge lands on your profile.":
     "向下方任一慈善机构捐款或订阅 ElfHosted，徽章就会显示在你的个人资料中。",
-  "Stremio Supporters get a special badge on their Harbor profile.":
-    "Stremio 支持者会在 Harbor 个人资料中获得专属徽章。",
+  "Stremio Supporters get a special badge on their Loaf profile.":
+    "Stremio 支持者会在 Loaf 个人资料中获得专属徽章。",
   "Support ElfHosted or Stremio, or give to any charity below, and the badge lands on your profile.":
     "支持 ElfHosted 或 Stremio，或向下方任一慈善机构捐款，徽章就会显示在你的个人资料中。",
   "Clock style": "时钟样式",
   "Uses your theme's accent color.": "使用主题的强调色。",
-  "Finish setting up Harbor": "完成 Harbor 设置",
+  "Finish setting up Loaf": "完成 Loaf 设置",
   "Your name and the details shown at the top of your profile.":
     "你的姓名及个人资料顶部显示的详细信息。",
   "Your avatar, banner, and how the whole profile is styled.":
@@ -252,7 +251,7 @@ const settings: Record<string, string> = {
   "Pick up to {max} games to show on your profile.": "最多选择 {max} 款游戏展示在个人资料中。",
   "Pick up to {max} books to show on your profile.": "最多选择 {max} 本书展示在个人资料中。",
   "Pick up to {max} artists to show on your profile.": "最多选择 {max} 位艺人展示在个人资料中。",
-  "Use your Harbor color": "使用你的 Harbor 主题色",
+  "Use your Loaf color": "使用你的 Loaf 主题色",
   "Transfer to another profile": "转移到其他个人资料",
   "Add your Groq API key in Settings, AI search to use this model.":
     "在“设置”中添加 Groq API 密钥，以便 AI 搜索使用此模型。",
@@ -274,7 +273,7 @@ const settings: Record<string, string> = {
   "View my profile": "查看我的个人资料",
   "Heads up: most IPTV providers cap how many streams an account can run at the same time. If other devices or players are using these credentials, close them and try again.":
     "请注意：大多数 IPTV 提供商会限制同一账号的并发播放数量。如果其他设备或播放器正在使用这些登录凭据，请将其关闭后重试。",
-  "Harbor account": "Harbor 账号",
+  "Loaf account": "Loaf 账号",
   "Everything here is already in your account.": "这里的所有内容都已在你的账号中。",
   "Moved 1 addon to your Stremio account. It now syncs everywhere you sign in.":
     "已将 1 个插件移至你的 Stremio 账号。现在，该插件会在你登录的所有设备上同步。",
@@ -329,8 +328,8 @@ const settings: Record<string, string> = {
   "This order syncs to every Stremio app signed into this account.":
     "此顺序会同步到所有已登录此账户的 Stremio 应用。",
   "No addons are synced to this account yet.": "此账户尚未同步任何插件。",
-  "These live in Harbor on this computer and never touch your account.":
-    "这些插件仅保存在这台电脑上的 Harbor 中，绝不会同步到你的账户。",
+  "These live in Loaf on this computer and never touch your account.":
+    "这些插件仅保存在这台电脑上的 Loaf 中，绝不会同步到你的账户。",
   "AI Search · natural-language search": "AI 搜索 · 自然语言搜索",
   "Connect your MyAnimeList account": "连接你的 MyAnimeList 账号",
   "Custom style": "自定义样式",
@@ -347,15 +346,15 @@ const settings: Record<string, string> = {
   "New hover style": "全新悬停样式",
   "Nothing matched this filter. Try another category or change your region in Settings.":
     "没有符合此筛选器的内容。请尝试其他类别，或在“设置”中更改你的地区。",
-  "Pick a display and body pairing, or upload your own font to use across Harbor.":
-    "选择一种标题与正文字体组合，或上传你自己的字体以在整个 Harbor 中使用。",
+  "Pick a display and body pairing, or upload your own font to use across Loaf.":
+    "选择一种标题与正文字体组合，或上传你自己的字体以在整个 Loaf 中使用。",
   "Pick a look. Every color and surface updates instantly.":
     "选择一种外观。所有颜色和界面元素都会立即更新。",
   "Picker layout": "选择器布局",
   "Poster card style": "海报卡片样式",
   "Profile details not available.": "无法获取个人资料详情。",
-  "Set your MyAnimeList profile picture as your Harbor avatar.":
-    "将你的 MyAnimeList 头像设为 Harbor 头像。",
+  "Set your MyAnimeList profile picture as your Loaf avatar.":
+    "将你的 MyAnimeList 头像设为 Loaf 头像。",
   "Show an “on disk” badge on cards": "在卡片上显示“本地已有”徽标",
   "Skip Who's watching and always start as this profile. PIN-locked profiles can't be a default.":
     "跳过“谁在观看”并始终以此个人资料启动。受 PIN 码保护的个人资料不能设为默认资料。",
@@ -379,7 +378,7 @@ const settings: Record<string, string> = {
   "Spanish-Language": "西班牙语作品",
   "You earned a new badge": "你获得了一枚新徽章",
   "You earned the {name} badge": "你获得了「{name}」徽章",
-  "A Harbor account": "一个 Harbor 账号",
+  "A Loaf account": "一个 Loaf 账号",
   "A public profile with your stats, lists, badges, and custom styling.":
     "公开展示你的统计数据、列表、徽章和自定义样式的个人资料。",
   "Add a TMDB key in Settings to fill this page with curated series rows.":
@@ -394,7 +393,7 @@ const settings: Record<string, string> = {
   "Copy my settings to the TV": "将我的设置复制到电视",
   "Copy the settings you already tuned here onto the TV in one go. It overwrites the matching TV rows and leaves everything else alone.":
     "一次性将你已在此调好的设置复制到电视。此操作会覆盖电视端对应的设置项，其他设置保持不变。",
-  "Create a Harbor account": "创建 Harbor 账号",
+  "Create a Loaf account": "创建 Loaf 账号",
   "Create your account": "创建账号",
   "Custom regex badge rules": "自定义正则表达式徽章规则",
   "Deletes the Worker from your Cloudflare account. Rooms in progress end immediately.":
@@ -404,17 +403,17 @@ const settings: Record<string, string> = {
     "每种样式都有各自的布局、图标和配置，因此来回切换也不会丢失设置。",
   "Engine status and your P2P settings as JSON, ready to paste into a bug report.":
     "引擎状态和你的 P2P 设置，以 JSON 格式提供，可直接粘贴到错误报告中。",
-  "Harbor account linked as {name}": "Harbor 账号已关联为 {name}",
-  "Harbor account signed in": "已登录 Harbor 账号",
-  "Harbor asks your addons for titles and descriptions in this language. The TV menus stay in English.":
-    "Harbor 会以此语言向你的插件请求片名和描述。电视端菜单仍为英文。",
-  "Harbor creates a Cloudflare Worker on your own free account and saves the URL.":
-    "Harbor 会在你自己的免费账号上创建 Cloudflare Worker 并保存 URL。",
-  "Harbor identity (avatar / color)": "Harbor 身份（头像/颜色）",
-  "Harbor speaks this everywhere. You can change it later in Settings.":
-    "Harbor 会在所有界面使用此语言。你可以稍后在设置中更改。",
-  "Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help, the source is open.":
-    "Harbor 最初以英文开发。多语言支持尚不完整，因此你的插件通常能找到 Harbor 自带筛选器漏掉的内容。如果你使用其他语言并愿意提供帮助，源代码已开放。",
+  "Loaf account linked as {name}": "Loaf 账号已关联为 {name}",
+  "Loaf account signed in": "已登录 Loaf 账号",
+  "Loaf asks your addons for titles and descriptions in this language. The TV menus stay in English.":
+    "Loaf 会以此语言向你的插件请求片名和描述。电视端菜单仍为英文。",
+  "Loaf creates a Cloudflare Worker on your own free account and saves the URL.":
+    "Loaf 会在你自己的免费账号上创建 Cloudflare Worker 并保存 URL。",
+  "Loaf identity (avatar / color)": "Loaf 身份（头像/颜色）",
+  "Loaf speaks this everywhere. You can change it later in Settings.":
+    "Loaf 会在所有界面使用此语言。你可以稍后在设置中更改。",
+  "Loaf was built in English. Multi-language support is partial, so your addons usually catch what Loaf's own filters miss. If you speak another language and want to help, the source is open.":
+    "Loaf 最初以英文开发。多语言支持尚不完整，因此你的插件通常能找到 Loaf 自带筛选器漏掉的内容。如果你使用其他语言并愿意提供帮助，源代码已开放。",
   "Home layout on the TV": "电视端首页布局",
   "Home style": "首页样式",
   "Hover style": "悬停样式",
@@ -431,7 +430,7 @@ const settings: Record<string, string> = {
   "Kept. Your TV gets your account when you continue.": "已保留。继续后，电视将获取你的账号。",
   LANGUAGE: "语言",
   "Language for titles": "标题语言",
-  "No Harbor account yet": "还没有 Harbor 账号",
+  "No Loaf account yet": "还没有 Loaf 账号",
   "No files from your computer yet. Add a folder in Settings.":
     "您的电脑上还没有文件。请在“设置”中添加文件夹。",
   "No language matches that search.": "没有与该搜索匹配的语言。",
@@ -453,8 +452,8 @@ const settings: Record<string, string> = {
   "Settings, lists and progress follow you between machines.":
     "设置、列表和进度会在不同设备间同步。",
   "Show an on disk badge on cards": "在卡片上显示“已存储到磁盘”徽章",
-  "Signing in to your Harbor account. Your profiles will appear in a moment.":
-    "正在登录你的 Harbor 账户。你的个人资料稍后就会显示。",
+  "Signing in to your Loaf account. Your profiles will appear in a moment.":
+    "正在登录你的 Loaf 账户。你的个人资料稍后就会显示。",
   "Skip Who's watching and always start as this profile.": "跳过“谁在观看”，始终以此个人资料启动。",
   "Sound profile": "声音配置",
   "Sound style": "声音风格",
@@ -473,18 +472,18 @@ const settings: Record<string, string> = {
     "这些设置属于个人资料，而此电脑当前未选择任何个人资料。请选择一个个人资料，电视将随之切换。",
   "This is the only way back into your account if you forget your password. It is shown once.":
     "如果忘记密码，这是找回账户的唯一方式。它只会显示一次。",
-  "This opens Harbor to devices on your Wi-Fi. You can turn it off again in Settings.":
-    "这会允许 Wi-Fi 网络中的设备访问 Harbor。你可以随时在“设置”中再次关闭。",
+  "This opens Loaf to devices on your Wi-Fi. You can turn it off again in Settings.":
+    "这会允许 Wi-Fi 网络中的设备访问 Loaf。你可以随时在“设置”中再次关闭。",
   "Who watches on the TV. The roster already syncs from your account, so add people here on the computer and they appear on the TV.":
     "在电视上观看的用户。成员名单已从你的账户同步，因此在电脑上添加用户后，他们也会出现在电视上。",
-  "Your Harbor account": "你的 Harbor 账号",
-  "Your Harbor account is signed in on the TV.": "你的 Harbor 账号已在电视上登录。",
+  "Your Loaf account": "你的 Loaf 账号",
+  "Your Loaf account is signed in on the TV.": "你的 Loaf 账号已在电视上登录。",
   "Your themes, lists, and profile follow you to any device.":
     "你的主题、片单和个人资料会同步到所有设备。",
   "Choose who can see the friends on your profile": "选择谁可以看到你个人资料中的好友",
   "None of your addons returned a downloadable package for {season}. Refresh the sources or check your source settings.":
     "你的插件均未返回 {season} 的可下载资源包。请刷新来源或检查来源设置。",
-  "Signed in to your Harbor account": "已登录你的 Harbor 账号",
+  "Signed in to your Loaf account": "已登录你的 Loaf 账号",
   "Source settings": "来源设置",
   "The 20-character key from when you created your account. Paste it or type each block.":
     "这是创建账号时获得的 20 个字符密钥。请粘贴密钥或逐段输入。",
@@ -502,20 +501,20 @@ const settings: Record<string, string> = {
   "Profile data is too large ({mb} MB). Remove unused custom icons or delete an old profile, then try again.":
     "配置方案数据过大（{mb} MB）。请移除未使用的自定义图标或删除旧配置方案，然后重试。",
   "My layout": "我的布局",
-  "File is not a Harbor layout profile.": "该文件不是 Harbor 布局配置方案。",
-  "Unsupported profile version ({version}). Update Harbor or use an older profile.":
-    "不支持的配置方案版本（{version}）。请更新 Harbor 或使用较旧的配置方案。",
+  "File is not a Loaf layout profile.": "该文件不是 Loaf 布局配置方案。",
+  "Unsupported profile version ({version}). Update Loaf or use an older profile.":
+    "不支持的配置方案版本（{version}）。请更新 Loaf 或使用较旧的配置方案。",
   "Profile file has no chrome config.": "配置方案文件中没有界面配置。",
   "New badge unlocked": "已解锁新徽章",
-  "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
-    "你的 Roku 已设置为阻止网络中应用发出的控制请求，因此 Harbor 无法访问它。此设置只需在 Roku 上更改一次。",
+  "Your Roku is set to block control requests from apps on your network, so Loaf can't reach it. This is a one-time setting on the Roku.":
+    "你的 Roku 已设置为阻止网络中应用发出的控制请求，因此 Loaf 无法访问它。此设置只需在 Roku 上更改一次。",
   "Open Settings, then System, then Advanced system settings.":
     "依次打开“设置”、“系统”和“高级系统设置”。",
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "尽情展示个性。[b]粗体[/b]、[color=gold]颜色[/color]、[youtube]链接[/youtube]、[img]https://...[/img] 等更多效果。",
   "Custom profile": "自定义个人资料",
-  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Harbor. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
-    "你的 HTML 和 CSS 会在沙盒框架内渲染，与 Harbor 的其余部分完全隔离。请将其编写成一个独立的微型页面。字体和页面背景可在上方单独设置，并应用于整个个人资料页。",
+  "Your HTML and CSS render inside a sandboxed frame, fully isolated from the rest of Loaf. Write it like a tiny self-contained page. Font and page background are separate controls above, applied to the whole profile.":
+    "你的 HTML 和 CSS 会在沙盒框架内渲染，与 Loaf 的其余部分完全隔离。请将其编写成一个独立的微型页面。字体和页面背景可在上方单独设置，并应用于整个个人资料页。",
   "Profile font": "个人资料字体",
   "Profile favicon": "个人资料网站图标",
   "Add a display name first. It is the name shown on your profile.":
@@ -535,10 +534,10 @@ const settings: Record<string, string> = {
   "Rename profile": "重命名配置方案",
   "This is the only time you'll see it. If you ever forget your password, this code is the only way back into your account. Store it somewhere safe.":
     "这是你唯一一次看到它。如果忘记密码，此代码是重新登录账号的唯一途径。请将它妥善保存在安全的位置。",
-  "Set a Harbor profile picture first": "请先设置 Harbor 头像",
+  "Set a Loaf profile picture first": "请先设置 Loaf 头像",
   "Badge pack": "徽章包",
-  "Want a badge that moves? Drop in a GIF up to 8 MB. Harbor shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
-    "想让徽章动起来？添加不超过 8 MB 的 GIF 即可。Harbor 会将其缩小并转换为轻量的动画格式，确保画面清晰、加载迅速。建议控制体积并设为循环播放。",
+  "Want a badge that moves? Drop in a GIF up to 8 MB. Loaf shrinks it down and converts it to a lightweight animated format so it stays crisp and loads fast. Keep it small and looping.":
+    "想让徽章动起来？添加不超过 8 MB 的 GIF 即可。Loaf 会将其缩小并转换为轻量的动画格式，确保画面清晰、加载迅速。建议控制体积并设为循环播放。",
   "Open {name} profile": "打开 {name} 的个人资料",
   "Be the first to share a look. Publish a theme and it shows up here for everyone.":
     "率先分享新外观吧。发布主题后，所有人都能在这里看到。",
@@ -547,13 +546,13 @@ const settings: Record<string, string> = {
   theme: "主题",
   "Style {selector} and the posters on the right update live. Hit Insert starter for a head start.":
     "为 {selector} 编写样式，右侧海报会实时更新。点击“插入起始模板”即可快速开始。",
-  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
-    "可从 onclick 处理程序或主题 JS 中调用。这些 API 稳定且安全：每个 API 都会调用 Harbor 的实际功能，因此即使 Harbor 添加菜单项，你的界面也不会过时。",
+  "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Loaf feature, so your chrome never goes stale when Loaf adds menu items.":
+    "可从 onclick 处理程序或主题 JS 中调用。这些 API 稳定且安全：每个 API 都会调用 Loaf 的实际功能，因此即使 Loaf 添加菜单项，你的界面也不会过时。",
   "Set on <html>. Use them to scope styles to a specific layout/card/button choice.":
     "在 <html> 上设置。可用它们将样式限定到特定的布局、卡片或按钮选项。",
-  "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
-    "在 window 上派发。可在主题 JS 中监听，以响应 Harbor 的生命周期。",
-  "Harbor theme": "Harbor 主题",
+  "Dispatched on window. Listen from your theme JS to react to Loaf's lifecycle.":
+    "在 window 上派发。可在主题 JS 中监听，以响应 Loaf 的生命周期。",
+  "Loaf theme": "Loaf 主题",
   "This layout shows icons only, so renaming is off here. Reorder and hide still apply.":
     "此布局仅显示图标，因此无法在此重命名。仍可调整顺序和隐藏项目。",
   "Sign in, or make an account": "登录或创建账户",
@@ -570,7 +569,7 @@ const settings: Record<string, string> = {
     "包含所有颜色令牌、稳定选择器、{api} 调用、实时钩子（通知铃、账号菜单、头像、状态圆点、未读徽标）和可直接复制粘贴的用法示例。",
   "Re-enter password": "再次输入密码",
   "Passwords don't match.": "两次输入的密码不一致。",
-  "Use your Harbor password": "使用你的 Harbor 密码",
+  "Use your Loaf password": "使用你的 Loaf 密码",
   "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
     "输入一次，你的登录信息就会同步到其他设备。密码本身永远不会发送。",
 };

@@ -42,8 +42,8 @@ const usage: Record<string, string> = {
     "В этом месяце израсходовано {used} из {limit} мобильного трафика.",
   "Your mobile data limit is reached": "Достигнут лимит мобильного трафика",
   "Play anyway": "Всё равно смотреть",
-  "Harbor picks smaller sources until next month.":
-    "До следующего месяца Harbor будет выбирать источники поменьше.",
+  "Loaf picks smaller sources until next month.":
+    "До следующего месяца Loaf будет выбирать источники поменьше.",
   "Delete {n} downloads, {size}?#one": "Удалить {n} загрузку, {size}?",
   "Delete {n} downloads, {size}?#few": "Удалить {n} загрузки, {size}?",
   "Poster thumbnails": "Миниатюры постеров",

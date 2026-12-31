@@ -4,8 +4,8 @@ const lists: Record<string, string> = {
   "List URL or ID": "リストのURLまたはID",
   "No lists yet": "リストはまだありません",
   "Remove from list": "リストから削除",
-  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
-    "Trakt、MDBList、TMDB、Letterboxd、IMDb、MyAnimeListの公開リストを貼り付けてください。Harborが作品を取り込み、高画質なアートワークを表示します。",
+  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Loaf pulls the titles in and keeps the artwork sharp.":
+    "Trakt、MDBList、TMDB、Letterboxd、IMDb、MyAnimeListの公開リストを貼り付けてください。Loafが作品を取り込み、高画質なアートワークを表示します。",
   "Every collection": "すべてのコレクション",
   "Every saga in one place. Search anything: if it exists, it's here.":
     "あらゆるサーガがここに。何でも検索できます。存在するなら、ここにあります。",

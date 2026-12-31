@@ -13,14 +13,14 @@ import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 @Volatile internal var pace = 1f
 
 /**
- * Compose cuts every animation to nothing where Android's "Remove animations" is on. Harbor fades there
+ * Compose cuts every animation to nothing where Android's "Remove animations" is on. Loaf fades there
  * instead of moving (`LocalReduced`), so its own clock always runs.
  */
 @OptIn(InternalComposeUiApi::class)
 fun ComponentActivity.harborComposition(): CompositionContext =
     window.decorView.createLifecycleAwareWindowRecomposer(object : MotionDurationScale { override val scaleFactor get() = pace }, lifecycle)
 
-/** Harbor is dark whatever the phone is set to: glass, menus and the keyboard take their side from this. */
+/** Loaf is dark whatever the phone is set to: glass, menus and the keyboard take their side from this. */
 abstract class HarborActivity : FragmentActivity() {
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)

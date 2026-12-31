@@ -96,7 +96,7 @@ final class RemindersAhead {
             var ok = await box.allowed()
             if ok == nil { ok = await box.ask() }
             refused = ok != true
-            if refused, another, !Task.isCancelled { app.desk.offer(tr("Notifications are off for Harbor"), "bell.slash", action: tr("Open Settings")) { System.openNoticeSettings() } }
+            if refused, another, !Task.isCancelled { app.desk.offer(tr("Notifications are off for Loaf"), "bell.slash", action: tr("Open Settings")) { System.openNoticeSettings() } }
             guard ok == true, !Task.isCancelled else { return }
             var out: [PlannedNotice] = [], silent = Set<String>()
             for r in all {
@@ -168,7 +168,7 @@ final class SystemNotices: NoticeBox {
 }
 
 extension System {
-    /// Harbor's own page of notices in iOS's Settings.
+    /// Loaf's own page of notices in iOS's Settings.
     static func openNoticeSettings() { if let u = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(u) } }
 }
 
@@ -208,7 +208,7 @@ struct RemindersSheet: View {
             List {
                 if app.extras.ahead.refused, !list.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
-                        Label(tr("Notifications are off for Harbor"), systemImage: "bell.slash").font(.headline)
+                        Label(tr("Notifications are off for Loaf"), systemImage: "bell.slash").font(.headline)
                         Text(tr("iOS won't show your reminders until you allow them in its Settings.")).font(.subheadline).foregroundStyle(Theme.inkMuted)
                         Button(tr("Open Settings")) { System.openNoticeSettings() }.buttonStyle(.glass)
                     }

@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// One shade per part, the same wherever the part is shown and in every Harbor app; told apart also by eyes that see fewer colours.
+/// One shade per part, the same wherever the part is shown and in every Loaf app; told apart also by eyes that see fewer colours.
 enum UsageShade {
     static let downloads = Color(hex: 0xC66F43), films = Color(hex: 0x5488CA), pictures = Color(hex: 0x4CB091), lists = Color(hex: 0xA85EA2)
     static let trailers = Color(hex: 0xB9A3DB), live = Color(hex: 0xA8465F), settings = Color(hex: 0x6A6A6E)

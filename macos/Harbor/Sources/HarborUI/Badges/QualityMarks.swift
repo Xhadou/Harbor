@@ -6,7 +6,7 @@ import AppKit
 import UIKit
 #endif
 
-// Harbor's own marks for picture, sound and release, drawn and not pictures: sharp at any size. No maker's logo.
+// Loaf's own marks for picture, sound and release, drawn and not pictures: sharp at any size. No maker's logo.
 
 /// A line of them.
 struct QualityMarks: View {

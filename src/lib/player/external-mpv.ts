@@ -17,10 +17,10 @@ import {
 } from "./bridge";
 import { PreparedSubtitleCleanupRegistry } from "./prepared-subtitle-cleanups";
 
-/** This tells Harbor when mpv has closed, so it leaves the player screen. */
+/** This tells Loaf when mpv has closed, so it leaves the player screen. */
 export const EXTERNAL_PLAYER_CLOSED_EVENT = "harbor:external-player-closed";
 
-/** How much time in "ms" Harbor has to start the next episode or go back to the title screen after mpv finishes. */
+/** How much time in "ms" Loaf has to start the next episode or go back to the title screen after mpv finishes. */
 const LEAVE_AFTER_END_MS = 2000;
 
 /** If mpv closes within the last 3 seconds of the playback, it counts as finished. */
@@ -48,7 +48,7 @@ type ExternalPlayerState = {
   launchError: string | null;
 };
 
-/** Whether videos play in the user's own mpv. Harbor can only start it on desktop. */
+/** Whether videos play in the user's own mpv. Loaf can only start it on desktop. */
 export function externalMpvEnabled(settings: Pick<Settings, "playerExternalMpv">): boolean {
   return settings.playerExternalMpv && isMacDesktop();
 }
@@ -93,7 +93,7 @@ export function mpvSubtitleTitle(name?: string, provider?: string): string | und
 }
 
 /**
- * The bridge for the user's external mpv. Harbor's player screen will stay open in the
+ * The bridge for the user's external mpv. Loaf's player screen will stay open in the
  * background, so resume, Stremio sync, watched marking and next episode all keep working.
  */
 export function createExternalMpvBridge(opts: ExternalMpvOptions): PlayerBridge {
@@ -109,7 +109,7 @@ export function createExternalMpvBridge(opts: ExternalMpvOptions): PlayerBridge 
   let destroyed = false;
   let mediaTitle = opts.title;
   let pendingSubs: Array<{ url: string; lang?: string; title?: string }> = [];
-  // Subtitle files that Harbor made on this computer. They stay until mpv no longer needs them.
+  // Subtitle files that Loaf made on this computer. They stay until mpv no longer needs them.
   const preparedSubs = new PreparedSubtitleCleanupRegistry();
   // What mpv already got for this video, by file content and by link. Two sources can serve the
   // very same subtitle (SubMaker also finds OpenSubtitles files), and mpv only needs one copy.
@@ -139,7 +139,7 @@ export function createExternalMpvBridge(opts: ExternalMpvOptions): PlayerBridge 
   const flushSubs = () => {
     const subs = pendingSubs;
     pendingSubs = [];
-    // "auto" adds Harbor's subtitles to mpv's list without switching to them, so the user's own subtitle choice stays.
+    // "auto" adds Loaf's subtitles to mpv's list without switching to them, so the user's own subtitle choice stays.
     for (const s of subs) {
       void command(["sub-add", s.url, "auto", s.title ?? s.lang ?? "", s.lang ?? ""]).catch(
         () => {},
@@ -211,7 +211,7 @@ export function createExternalMpvBridge(opts: ExternalMpvOptions): PlayerBridge 
       snap = { ...snap, status: "ended" };
       emit();
     }
-    // With mpv gone the player view has nothing left to show. Harbor normally starts the
+    // With mpv gone the player view has nothing left to show. Loaf normally starts the
     // next episode or leaves by itself, but it stays when playback began near the end.
     const finishedLoad = loadId;
     window.setTimeout(() => {
@@ -245,7 +245,7 @@ export function createExternalMpvBridge(opts: ExternalMpvOptions): PlayerBridge 
     const sub = document.createElement("p");
     sub.className = "max-w-[48ch] text-[15px] text-white/60";
     sub.textContent = t(
-      "Harbor keeps your progress in sync while it plays. Close mpv to come back here.",
+      "Loaf keeps your progress in sync while it plays. Close mpv to come back here.",
     );
     notice.append(title, sub);
     host.appendChild(notice);
@@ -269,7 +269,7 @@ export function createExternalMpvBridge(opts: ExternalMpvOptions): PlayerBridge 
       seenSubs = new Set();
       titleUses = new Map();
       for (const s of src.subtitles ?? []) {
-        // Like Harbor's own players, an addon's link must be public unless the addon runs locally.
+        // Like Loaf's own players, an addon's link must be public unless the addon runs locally.
         if (!/^https?:\/\//i.test(s.url)) continue;
         if (s.trustedSource !== true && !isSafeProviderSubtitleUrl(s.url)) continue;
         // A stream can list the same subtitle twice, and mpv only needs it once.
@@ -338,7 +338,7 @@ export function createExternalMpvBridge(opts: ExternalMpvOptions): PlayerBridge 
     seek(sec) {
       void command(["seek", sec, "absolute"]).catch(() => {});
     },
-    // Harbor doesn't change volume, tracks or picture, because the user's own mpv
+    // Loaf doesn't change volume, tracks or picture, because the user's own mpv
     // settings and keys control them.
     setVolume() {},
     setMuted() {},
@@ -356,14 +356,14 @@ export function createExternalMpvBridge(opts: ExternalMpvOptions): PlayerBridge 
     setVideoEq() {},
     setAnime4kShaders() {},
     async addSubtitle(url, lang, title, _select, metadata) {
-      // Harbor saves its best subtitles as files on this computer. Taking one here means this
+      // Loaf saves its best subtitles as files on this computer. Taking one here means this
       // bridge deletes it later.
       const prepared = takePreparedSubtitle(url);
-      // The same rule as Harbor's own players: a subtitle from a provider needs a public web link.
+      // The same rule as Loaf's own players: a subtitle from a provider needs a public web link.
       const providerDerived = metadata?.providerDerived ?? Boolean(metadata?.provider);
       const allowed =
         !destroyed &&
-        // mpv can open web links and files, but not blob: and data: links from inside Harbor.
+        // mpv can open web links and files, but not blob: and data: links from inside Loaf.
         (/^https?:\/\//i.test(url) || subtitleSourceIsLocal(url)) &&
         (prepared != null || !providerDerived || isSafeProviderSubtitleUrl(url));
       if (!allowed) {

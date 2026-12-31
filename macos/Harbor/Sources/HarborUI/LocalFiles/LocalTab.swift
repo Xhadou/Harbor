@@ -99,7 +99,7 @@ struct LocalTab: View {
         let add: (title: String, run: () -> Void)? = local.step == nil ? (tr("Choose folder"), { model.addFolder() }) : nil
         return VStack(spacing: 20) {
             PageNote(symbol: "externaldrive", title: tr("Add files from your computer"),
-                     text: tr("Point Harbor at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved."),
+                     text: tr("Point Loaf at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved."),
                      action: add)
             progress
         }

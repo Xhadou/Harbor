@@ -3,8 +3,8 @@ const plugins: Record<string, string> = {
   Repositories: "Repositorys",
   "Installed plugins": "Installierte Plugins",
   "Plugin repositories": "Plugin-Repositorys",
-  "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
-    "Plugins laufen in der Desktop-App. Öffne Harbor auf deinem Computer, um sie hinzuzufügen und zu verwalten.",
+  "Plugins run in the desktop app. Open Loaf on your computer to add and manage them.":
+    "Plugins laufen in der Desktop-App. Öffne Loaf auf deinem Computer, um sie hinzuzufügen und zu verwalten.",
   "Use plugins": "Plugins verwenden",
   "Group by repository": "Nach Repository gruppieren",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
@@ -30,7 +30,7 @@ const plugins: Record<string, string> = {
   Script: "Skript",
   Verified: "Verifiziert",
   "v{version} available": "v{version} verfügbar",
-  "Needs Harbor {version} or newer.": "Benötigt Harbor {version} oder neuer.",
+  "Needs Loaf {version} or newer.": "Benötigt Loaf {version} oder neuer.",
   "This file is not a stream plugin.": "Diese Datei ist kein Stream-Plugin.",
   "Turned off by its repository.": "Vom Repository deaktiviert.",
   "Plugin files changed on disk. Reinstall it from its repository.":
@@ -77,11 +77,11 @@ const plugins: Record<string, string> = {
   "Removed {name}.": "{name} entfernt.",
   "Updated {name} to v{version}.": "{name} auf v{version} aktualisiert.",
   "Reverted {name} to v{version}.": "{name} auf v{version} zurückgesetzt.",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
-    "Füge den Manifest-Link eines Repositorys ein, dem du vertraust. Harbor liest eigene Plugin-Repositorys und Provider-Skript-Repositorys so, wie sie sind, und installiert nichts, bevor du es entscheidest.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
+    "Füge den Manifest-Link eines Repositorys ein, dem du vertraust. Loaf liest eigene Plugin-Repositorys und Provider-Skript-Repositorys so, wie sie sind, und installiert nichts, bevor du es entscheidest.",
   "Repository link": "Repository-Link",
-  "Any GitHub link works, raw or not. Harbor adds /manifest.json when it is missing. Paste several to add them all.":
-    "Jeder GitHub-Link funktioniert, raw oder nicht. Harbor ergänzt /manifest.json, wenn es fehlt. Füge mehrere ein, um alle hinzuzufügen.",
+  "Any GitHub link works, raw or not. Loaf adds /manifest.json when it is missing. Paste several to add them all.":
+    "Jeder GitHub-Link funktioniert, raw oder nicht. Loaf ergänzt /manifest.json, wenn es fehlt. Füge mehrere ein, um alle hinzuzufügen.",
   "Only https links are accepted.": "Nur https-Links werden akzeptiert.",
   "That link did not answer.": "Dieser Link hat nicht geantwortet.",
   "Already added.": "Bereits hinzugefügt.",
@@ -109,8 +109,8 @@ const plugins: Record<string, string> = {
   "Checksum did not match the manifest.": "Die Prüfsumme stimmt nicht mit dem Manifest überein.",
   "Checking for updates": "Nach Updates suchen",
   "Check repositories daily": "Repositorys täglich prüfen",
-  "Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.":
-    "Sucht einmal am Tag nach neueren Versionen und zeigt hier einen Aktualisieren-Button. Harbor installiert nie von selbst ein Update.",
+  "Once a day, look for newer versions and show an Update button here. Loaf never installs an update by itself.":
+    "Sucht einmal am Tag nach neueren Versionen und zeigt hier einen Aktualisieren-Button. Loaf installiert nie von selbst ein Update.",
   "Settings this plugin asked for. Stored on this computer only.":
     "Einstellungen, die dieses Plugin angefragt hat. Nur auf diesem Computer gespeichert.",
   "This plugin's settings form failed to load: {error}":
@@ -118,15 +118,15 @@ const plugins: Record<string, string> = {
   "{n} of {m} answered, {k} failed": "{n} von {m} geantwortet, {k} fehlgeschlagen",
   "Install all": "Alle installieren",
   "Installing {done} of {total}": "{done} von {total} wird installiert",
-  "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
-    "Kleine Skripte, die Streams, Manga und Bücher auf Seiten finden, die Harbor nicht kennt, installiert aus Repositorys, die du auswählst.",
+  "Small scripts that find streams, manga and books on sites Loaf does not know about, installed from repositories you choose.":
+    "Kleine Skripte, die Streams, Manga und Bücher auf Seiten finden, die Loaf nicht kennt, installiert aus Repositorys, die du auswählst.",
   "Remove all": "Alle entfernen",
   "This does not look like a plugin repository.":
     "Das sieht nicht nach einem Plugin-Repository aus.",
-  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
-    "Füge den Manifest-Link eines Repositorys ein, dem du vertraust. Harbor installiert nichts, bevor du es auswählst.",
-  "This version of Harbor does not run Android extensions.":
-    "Diese Version von Harbor führt keine Android-Erweiterungen aus.",
+  "Paste the manifest link of a repository you trust. Loaf installs nothing until you choose to.":
+    "Füge den Manifest-Link eines Repositorys ein, dem du vertraust. Loaf installiert nichts, bevor du es auswählst.",
+  "This version of Loaf does not run Android extensions.":
+    "Diese Version von Loaf führt keine Android-Erweiterungen aus.",
 };
 
 export default plugins;

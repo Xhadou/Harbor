@@ -124,10 +124,10 @@ const catalog05: Record<string, string> = {
   "Main Char": "Protagonista",
   "Main subtitle line": "Riga principale dei sottotitoli",
   Maintenance: "Manutenzione",
-  "Make Harbor yours: swap the sidebar logo and the window/taskbar icon.":
-    "Personalizza Harbor: cambia il logo della barra laterale e l'icona della finestra o della barra delle applicazioni.",
-  "Make Harbor's interface larger.": "Ingrandisci l'interfaccia di Harbor.",
-  "Make Harbor's interface smaller.": "Riduci l'interfaccia di Harbor.",
+  "Make Loaf yours: swap the sidebar logo and the window/taskbar icon.":
+    "Personalizza Loaf: cambia il logo della barra laterale e l'icona della finestra o della barra delle applicazioni.",
+  "Make Loaf's interface larger.": "Ingrandisci l'interfaccia di Loaf.",
+  "Make Loaf's interface smaller.": "Riduci l'interfaccia di Loaf.",
   "Make an award pack": "Crea un pacchetto di premi",
   "Make decisions on their behalf": "Prendere decisioni per suo conto",
   "Make everything bigger and easier to read: sidebar, menus, popups, every page.":
@@ -146,8 +146,8 @@ const catalog05: Record<string, string> = {
   "Make your own": "Creane uno tu",
   Manage: "Gestisci",
   "Manage addon": "Gestisci Add-on",
-  "Manage every place Harbor can read from, whether it lives on disk or across the web.":
-    "Gestisci tutte le posizioni da cui Harbor può leggere, sul disco o sul web.",
+  "Manage every place Loaf can read from, whether it lives on disk or across the web.":
+    "Gestisci tutte le posizioni da cui Loaf può leggere, sul disco o sul web.",
   "Manage members and posts": "Gestisci membri e post",
   "Manage recording": "Gestisci registrazione",
   "Manage subtitle addons in Streaming sources":
@@ -298,8 +298,8 @@ const catalog05: Record<string, string> = {
   "Most-anticipated upcoming releases on Trakt": "Le uscite più attese in arrivo su Trakt",
   "Motion smoothing": "Fluidità del movimento",
   Move: "Sposta",
-  "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
-    "Sposta Harbor trascinando qualsiasi spazio vuoto della pagina, non solo la barra superiore. Lascia disattivata questa opzione per evitare che i clic nelle pagine spostino la finestra.",
+  "Move Loaf by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
+    "Sposta Loaf trascinando qualsiasi spazio vuoto della pagina, non solo la barra superiore. Lascia disattivata questa opzione per evitare che i clic nelle pagine spostino la finestra.",
   "Move Refresh next to Back": "Sposta Aggiorna accanto a Indietro",
   "Move all to account": "Sposta tutto nell'account",
   "Move down": "Sposta in basso",
@@ -319,8 +319,8 @@ const catalog05: Record<string, string> = {
   "Moved {name} to position {n} of {total}": "{name} spostato alla posizione {n} di {total}",
   "Moved {n} addons to your Stremio account. They now sync everywhere you sign in.":
     "Hai spostato {n} Add-on nel tuo account Stremio. Ora si sincronizzano ovunque accedi.",
-  "Moved, but Harbor couldn't confirm the result. Reload to see the current state.":
-    "Spostamento completato, ma Harbor non ha potuto confermare il risultato. Ricarica per vedere lo stato attuale.",
+  "Moved, but Loaf couldn't confirm the result. Reload to see the current state.":
+    "Spostamento completato, ma Loaf non ha potuto confermare il risultato. Ricarica per vedere lo stato attuale.",
   Movie: "Film",
   "Movie Magic": "Magia del cinema",
   "Movie's too new": "Film troppo recente",
@@ -391,10 +391,10 @@ const catalog05: Record<string, string> = {
   "NVIDIA NIS": "NVIDIA NIS",
   "NVIDIA NIS upscaler": "Upscaler NVIDIA NIS",
   Name: "Nome",
-  "Name each file after its award ID. Harbor resizes them and skips anything it cannot match.":
-    "Assegna a ogni file il relativo ID del premio. Harbor li ridimensiona e ignora quelli che non riesce ad associare.",
-  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
-    'Assegna a ogni file immagine il relativo ID del premio e inseriscili in un file .zip, poi usa "Importa un pacchetto .zip" qui sopra. Non servono JSON né hosting. Harbor associa ogni file al relativo premio, lo archivia in locale, lo ridimensiona e ignora quelli che non riconosce.',
+  "Name each file after its award ID. Loaf resizes them and skips anything it cannot match.":
+    "Assegna a ogni file il relativo ID del premio. Loaf li ridimensiona e ignora quelli che non riesce ad associare.",
+  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Loaf matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
+    'Assegna a ogni file immagine il relativo ID del premio e inseriscili in un file .zip, poi usa "Importa un pacchetto .zip" qui sopra. Non servono JSON né hosting. Loaf associa ogni file al relativo premio, lo archivia in locale, lo ridimensiona e ignora quelli che non riconosce.',
   "Name it, tick the resolutions, sources, codecs and audio you want, and leave the rest blank.":
     "Dagli un nome, seleziona le risoluzioni, le sorgenti, i codec e l'audio desiderati e lascia vuoto il resto.",
   "Name this collection": "Dai un nome a questa collezione",
@@ -424,8 +424,8 @@ const catalog05: Record<string, string> = {
     "Per rilevare i dispositivi in rete serve l'app desktop.",
   "Network's best": "Il meglio della rete",
   Networks: "Reti",
-  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "Upscaler neurali, filtri di nitidezza e tone mapping HDR adattati per mpv. Ognuno è ospitato dal proprio autore e non è incluso in Harbor. Scarica quelli che vuoi: Harbor li concatena nell'ordine corretto e li applica nel player.",
+  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "Upscaler neurali, filtri di nitidezza e tone mapping HDR adattati per mpv. Ognuno è ospitato dal proprio autore e non è incluso in Loaf. Scarica quelli che vuoi: Loaf li concatena nell'ordine corretto e li applica nel player.",
   Never: "Mai",
   "Never auto-select tracks containing":
     "Non selezionare mai automaticamente le tracce che contengono",
@@ -500,7 +500,7 @@ const catalog05: Record<string, string> = {
   "No EPG channels match. This playlist's EPG source may be empty.":
     "Nessun canale EPG corrispondente. La sorgente EPG di questa playlist potrebbe essere vuota.",
   "No Frills": "Senza fronzoli",
-  "No Harbor account yet": "Non hai ancora un account Harbor",
+  "No Loaf account yet": "Non hai ancora un account Loaf",
   "No Integrations option? You need the Manage Webhooks permission. Ask whoever owns the server.":
     "L'opzione Integrazioni non è presente? Ti serve l'autorizzazione Gestisci webhook. Chiedila al proprietario del server.",
   "No JavaScript. Scripts, inline handlers, and javascript: URLs are removed.":
@@ -512,8 +512,8 @@ const catalog05: Record<string, string> = {
   "No addons are synced to this account yet.":
     "Nessun Add-on ancora sincronizzato con questo account.",
   "No addons installed yet": "Nessun Add-on ancora installato",
-  "No affiliation, no referral links, and Harbor gets nothing from these. They are just places where money goes further than it does here.":
-    "Nessuna affiliazione, nessun link di referral e Harbor non ci guadagna nulla. Sono solo posti in cui il denaro vale più che qui.",
+  "No affiliation, no referral links, and Loaf gets nothing from these. They are just places where money goes further than it does here.":
+    "Nessuna affiliazione, nessun link di referral e Loaf non ci guadagna nulla. Sono solo posti in cui il denaro vale più che qui.",
   "No art": "Nessuna immagine",
   "No artists match that search": "Nessun artista corrisponde alla ricerca",
   "No audio: this stream's audio format (likely Dolby or DTS) is not supported by the HTML5 engine.":
@@ -603,8 +603,8 @@ const catalog05: Record<string, string> = {
   "No matches yet. Try another title.": "Ancora nessun risultato. Prova un altro titolo.",
   "No matches.": "Nessun risultato.",
   "No matches. Try a different search.": "Nessun risultato. Prova una ricerca diversa.",
-  "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
-    "Nessun Add-on per i metadati rilevato. Harbor userà Cinemeta per continuare a caricare i titoli, ma riattivalo a meno che tu non ne stia installando uno.",
+  "No metadata addon detected. Loaf is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
+    "Nessun Add-on per i metadati rilevato. Loaf userà Cinemeta per continuare a caricare i titoli, ma riattivalo a meno che tu non ne stia installando uno.",
   "No more films to add. Start with what you picked.":
     "Non ci sono altri film da aggiungere. Inizia con quelli che hai scelto.",
   "No more found for this category.": "Nessun altro risultato per questa categoria.",
@@ -620,9 +620,9 @@ const catalog05: Record<string, string> = {
   "No one found by that name.": "Non è stato trovato nessuno con questo nome.",
   "No one recognized on screen right now.":
     "Nessuna persona riconosciuta sullo schermo in questo momento.",
-  "No other Harbor answered": "Nessun altro Harbor ha risposto",
-  "No other Harbor answered on this network. One shows up here a moment after it starts.":
-    "Nessun altro Harbor ha risposto su questa rete. Comparirà qui poco dopo l'avvio.",
+  "No other Loaf answered": "Nessun altro Loaf ha risposto",
+  "No other Loaf answered on this network. One shows up here a moment after it starts.":
+    "Nessun altro Loaf ha risposto su questa rete. Comparirà qui poco dopo l'avvio.",
   "No peers found": "Nessun peer trovato",
   "No people found": "Nessuna persona trovata",
   "No people match these filters": "Nessuna persona corrisponde a questi filtri",
@@ -670,8 +670,8 @@ const catalog05: Record<string, string> = {
   "No subtitles": "Nessun sottotitolo",
   "No subtitles found yet. Try the search at the bottom.":
     "Ancora nessun sottotitolo trovato. Prova la ricerca in basso.",
-  "No subtitles found. Start anyway, Harbor keeps looking while you watch.":
-    "Nessun sottotitolo trovato. Avvia comunque: Harbor continuerà a cercare durante la visione.",
+  "No subtitles found. Start anyway, Loaf keeps looking while you watch.":
+    "Nessun sottotitolo trovato. Avvia comunque: Loaf continuerà a cercare durante la visione.",
   "No subtitles found. Try another title above, or adjust the season and episode.":
     "Nessun sottotitolo trovato. Prova un altro titolo qui sopra oppure cambia stagione ed episodio.",
   "No such captain": "Nessun capitano",
@@ -706,8 +706,8 @@ const catalog05: Record<string, string> = {
   None: "Nessuno",
   "None of Trakt's most-anticipated upcoming releases land in this month. Try a different month.":
     "Nessuna delle uscite più attese su Trakt è prevista per questo mese. Prova un altro mese.",
-  "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
-    "Nessuno dei tuoi Add-on ha restituito un pacchetto scaricabile per {season}. Harbor può comunque recuperare gli episodi uno alla volta, oppure puoi aggiornare le sorgenti.",
+  "None of your addons returned a downloadable package for {season}. Loaf can still fetch the episodes one at a time, or you can refresh the sources.":
+    "Nessuno dei tuoi Add-on ha restituito un pacchetto scaricabile per {season}. Loaf può comunque recuperare gli episodi uno alla volta, oppure puoi aggiornare le sorgenti.",
   "None of your addons returned a downloadable package for {season}. Refresh the sources or check your source settings.":
     "Nessuno dei tuoi Add-on ha restituito un pacchetto scaricabile per {season}. Aggiorna le sorgenti o controlla le impostazioni delle sorgenti.",
   "None yet": "Ancora nessuno",
@@ -757,8 +757,8 @@ const catalog05: Record<string, string> = {
     "Non cambia nulla finché non premi Salva. Se lasci questa pagina, le modifiche andranno perse.",
   "Nothing connected yet. Scan a code with your phone.":
     "Non è ancora connesso nulla. Scansiona un codice con il telefono.",
-  "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
-    "Nessun altro ha risposto. Un Harbor compare qui poco dopo essere stato avviato su questa rete.",
+  "Nothing else answered. A Loaf shows up here a moment after it starts on this network.":
+    "Nessun altro ha risposto. Un Loaf compare qui poco dopo essere stato avviato su questa rete.",
   'Nothing found for "{q}"': 'Nessun risultato per "{q}"',
   'Nothing found for "{q}". {n} of your addons did not answer.':
     'Nessun risultato per "{q}". {n} dei tuoi Add-on non hanno risposto.',
@@ -776,8 +776,8 @@ const catalog05: Record<string, string> = {
   "Nothing in this filter. Choose All to see everything that answered.":
     "Nessun risultato con questo filtro. Scegli Tutti per vedere tutti i risultati ricevuti.",
   "Nothing in {genre} right now.": "Nessun contenuto in {genre} al momento.",
-  "Nothing is uploaded and nothing ships with Harbor. Everything stays on this device and you are responsible for the images you add.":
-    "Non viene caricato nulla e Harbor non include alcun contenuto. Tutto resta su questo dispositivo e sei responsabile delle immagini che aggiungi.",
+  "Nothing is uploaded and nothing ships with Loaf. Everything stays on this device and you are responsible for the images you add.":
+    "Non viene caricato nulla e Loaf non include alcun contenuto. Tutto resta su questo dispositivo e sei responsabile delle immagini che aggiungi.",
   "Nothing left in today's picks": "Hai esaurito i consigli di oggi",
   "Nothing left to confirm while P2P is disabled.":
     "Non resta nulla da confermare finché il P2P è disattivato.",
@@ -792,8 +792,8 @@ const catalog05: Record<string, string> = {
   "Nothing saved on Trakt yet.": "Non hai ancora salvato nulla su Trakt.",
   "Nothing saved yet. Add a title from any details page.":
     "Non hai ancora salvato nulla. Aggiungi un titolo da una pagina dei dettagli.",
-  "Nothing selected. Harbor will not load a subtitle on its own.":
-    "Nessuna selezione. Harbor non caricherà automaticamente alcun sottotitolo.",
+  "Nothing selected. Loaf will not load a subtitle on its own.":
+    "Nessuna selezione. Loaf non caricherà automaticamente alcun sottotitolo.",
   "Nothing sent yet. Change something and it goes up on its own.":
     "Non è stato ancora inviato nulla. Modifica qualcosa e verrà inviato automaticamente.",
   "Nothing this month": "Nulla questo mese",
@@ -816,13 +816,13 @@ const catalog05: Record<string, string> = {
   "Nothing watched yet. Press play on something.":
     "Non hai ancora guardato nulla. Riproduci qualcosa.",
   "Nothing yet": "Ancora nulla",
-  "Nothing you have already set is lost. Harbor picks this back up where you left it.":
-    "Non perderai nulla di ciò che hai già impostato. Harbor riprenderà da dove avevi interrotto.",
+  "Nothing you have already set is lost. Loaf picks this back up where you left it.":
+    "Non perderai nulla di ciò che hai già impostato. Loaf riprenderà da dove avevi interrotto.",
   Notification: "Notifica",
   Notifications: "Notifiche",
   Now: "Ora",
   "Now Playing": "In riproduzione",
-  "Now on Harbor": "Ora su Harbor",
+  "Now on Loaf": "Ora su Loaf",
   "Now playing": "In riproduzione",
   "Now playing: {label}": "In riproduzione: {label}",
   "Now tap the last line of that section.": "Ora tocca l'ultima riga di quella sezione.",
@@ -846,8 +846,8 @@ const catalog05: Record<string, string> = {
   "OVA of the Year": "OVA dell'anno",
   Off: "Disattivato",
   "Off (use CPU)": "Disattivato (usa la CPU)",
-  "Off by default, so your controller only drives Harbor while it is the focused window. Leave it off if you play games with the same controller.":
-    "Disattivato per impostazione predefinita, così il controller comanda Harbor solo quando la sua finestra è attiva. Lascialo disattivato se usi lo stesso controller per giocare.",
+  "Off by default, so your controller only drives Loaf while it is the focused window. Leave it off if you play games with the same controller.":
+    "Disattivato per impostazione predefinita, così il controller comanda Loaf solo quando la sua finestra è attiva. Lascialo disattivato se usi lo stesso controller per giocare.",
   "Off by default. Let visitors see what you have been watching":
     "Disattivato per impostazione predefinita. Consenti ai visitatori di vedere cosa hai guardato",
   "Off by default. Show what you are watching right now, or your watch party, on your profile. Applies instantly":
@@ -890,8 +890,8 @@ const catalog05: Record<string, string> = {
     "Se attivato, mostra i titoli nella lingua dei metadati (inglese per impostazione predefinita). Se disattivato, mantiene la lingua originale di ogni titolo, così anime e film stranieri mostrano i nomi originali.",
   "On the card": "Sulla scheda",
   "On the poster": "Sulla locandina",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
-    "Sul web, Harbor può accedere solo agli Add-on che consentono l'accesso dal browser (Torrentio, TorBox, Cinemeta). Per i titoli non ancora usciti, di solito non esiste ancora alcuna fonte.",
+  "On the web, Loaf can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
+    "Sul web, Loaf può accedere solo agli Add-on che consentono l'accesso dal browser (Torrentio, TorBox, Cinemeta). Per i titoli non ancora usciti, di solito non esiste ancora alcuna fonte.",
   "On themoviedb.org, open Settings.": "Su themoviedb.org, apri Impostazioni.",
   "On this computer": "Su questo computer",
   "On this device": "Su questo dispositivo",
@@ -921,11 +921,11 @@ const catalog05: Record<string, string> = {
   "One release": "Un'uscita",
   "One switch powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "Un solo interruttore attiva tutto in questa pagina: l'app web, il telecomando per telefono e quello per il lettore manga.",
-  "One switch serves Harbor on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
-    "Un solo interruttore rende Harbor disponibile sulla tua rete. Scansiona uno dei codici qui sotto con il telefono oppure apri un indirizzo su qualsiasi dispositivo connesso alla stessa rete Wi-Fi.",
+  "One switch serves Loaf on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
+    "Un solo interruttore rende Loaf disponibile sulla tua rete. Scansiona uno dei codici qui sotto con il telefono oppure apri un indirizzo su qualsiasi dispositivo connesso alla stessa rete Wi-Fi.",
   "One-tap looks": "Stili con un tocco",
-  "One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.":
-    "La configurazione iniziale scarica il pacchetto di shader (circa 1 MB) in Harbor. Non devi cercare alcun file.",
+  "One-time setup downloads the shader pack (about 1 MB) into Loaf. No files to hunt down.":
+    "La configurazione iniziale scarica il pacchetto di shader (circa 1 MB) in Loaf. Non devi cercare alcun file.",
   Ongoing: "In corso",
   Online: "Online",
   "Online now": "Online ora",
@@ -962,11 +962,11 @@ const catalog05: Record<string, string> = {
   "Open Cloudflare Workers": "Apri Cloudflare Workers",
   "Open Cloudflare token page": "Apri la pagina dei token Cloudflare",
   "Open Discord's webhook help": "Apri la guida di Discord ai webhook",
-  "Open Harbor on desktop to link Discord.": "Apri Harbor sul desktop per collegare Discord.",
-  "Open Harbor on desktop to verify ownership in your browser.":
-    "Apri Harbor sul desktop per verificare la proprietà nel browser.",
-  "Open Harbor's settings outside playback.":
-    "Apri le Impostazioni di Harbor al di fuori della riproduzione.",
+  "Open Loaf on desktop to link Discord.": "Apri Loaf sul desktop per collegare Discord.",
+  "Open Loaf on desktop to verify ownership in your browser.":
+    "Apri Loaf sul desktop per verificare la proprietà nel browser.",
+  "Open Loaf's settings outside playback.":
+    "Apri le Impostazioni di Loaf al di fuori della riproduzione.",
   "Open Languages": "Apri Lingue",
   "Open Library settings": "Apri le impostazioni della Libreria",
   "Open MAL profile": "Apri il profilo MAL",
@@ -991,8 +991,8 @@ const catalog05: Record<string, string> = {
     "Hai inviato molte collezioni oggi. Riprova domani.",
   "This collection's name or description is not allowed.":
     "Il nome o la descrizione di questa collezione non è consentito.",
-  "Sign in to Harbor to send collections to friends.":
-    "Accedi a Harbor per inviare collezioni agli amici.",
+  "Sign in to Loaf to send collections to friends.":
+    "Accedi a Loaf per inviare collezioni agli amici.",
   "Add a movie or show to this collection first.":
     "Aggiungi prima un film o una serie a questa collezione.",
   "Could not load your friends.": "Impossibile caricare i tuoi amici.",

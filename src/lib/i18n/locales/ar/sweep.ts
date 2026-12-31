@@ -3,7 +3,7 @@ const sweep: Record<string, string> = {
   "1 day": "1 يوم",
   "1 hour": "1 ساعة",
   "1 hr": "1 س",
-  "1 other Harbor": "1 Harbor آخر",
+  "1 other Loaf": "1 Loaf آخر",
   "10 GB": "10 غيغابايت",
   "100 GB": "100 غيغابايت",
   "10k+": "+10 آلاف",
@@ -39,15 +39,15 @@ const sweep: Record<string, string> = {
   "8 seconds": "8 ثوانٍ",
   "8-0-4-1. Half the passes, kinder to weaker cards.":
     "8-0-4-1. نصف عدد التمريرات، وألطف مع البطاقات الضعيفة.",
-  "A Harbor account": "حساب Harbor",
+  "A Loaf account": "حساب Loaf",
   "A blend of the sources above by percentile. Degrades gracefully when one is missing.":
     "مزيج من المصادر أعلاه حسب الشريحة المئوية. يعمل بسلاسة عند غياب أحدها.",
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "مضاعِف إضاءة عصبي كلاسيكي موجَّه بالحواف. جودة عالية جدًا وثقيل على GPU. عصبونات أكثر تعني حدة أعلى وسرعة أقل.",
   "A dead source is dropped and the next one starts.": "يُستبعد المصدر المعطّل ويبدأ التالي.",
   "A direct .m3u or .m3u8 address from your provider": "عنوان مباشر بصيغة .m3u أو .m3u8 من مزوّدك",
-  "A filter applies everywhere Harbor picks a stream: the source picker, the instant pick, and Big Picture on TV.":
-    "يسري المرشّح أينما اختار Harbor بثًا: منتقي المصادر، والاختيار الفوري، وBig Picture على التلفاز.",
+  "A filter applies everywhere Loaf picks a stream: the source picker, the instant pick, and Big Picture on TV.":
+    "يسري المرشّح أينما اختار Loaf بثًا: منتقي المصادر، والاختيار الفوري، وBig Picture على التلفاز.",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "لقطة رئيسية في الأعلى، ثم أفضل 10 والرائج ودور العرض وصفوف خدماتك.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":
@@ -109,8 +109,8 @@ const sweep: Record<string, string> = {
   "All times": "كل الأوقات",
   "All video": "كل الفيديو",
   "All-time bests": "الأفضل على الإطلاق",
-  "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
-    "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.",
+  "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.":
+    "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.",
   "Always re-encode when casting": "أعد الترميز دائمًا عند البث",
   "Always stream P2P": "البث عبر P2P دائمًا",
   Amber: "كهرماني",
@@ -147,7 +147,7 @@ const sweep: Record<string, string> = {
   "Artwork and rows": "الصور والصفوف",
   "Ask after": "اسأل بعد",
   "Ask if you are still watching": "اسأل إن كنت لا تزال تشاهد",
-  "Asking that Harbor to show a code": "جارٍ الطلب من ذاك Harbor عرض رمز",
+  "Asking that Loaf to show a code": "جارٍ الطلب من ذاك Loaf عرض رمز",
   "Asks first: carry on, or start over.": "يسأل أولًا: المتابعة أم البدء من جديد.",
   Aspect: "النسبة",
   "At least 6 characters.": "6 أحرف على الأقل.",
@@ -204,8 +204,8 @@ const sweep: Record<string, string> = {
   "Best VA Performance": "أفضل أداء صوتي",
   "Best {label}": "أفضل {label}",
   "Beyond Hollywood": "خارج هوليوود",
-  "Big Picture closes. Harbor keeps running behind it.":
-    "يُغلق Big Picture، ويستمر Harbor في العمل في الخلفية.",
+  "Big Picture closes. Loaf keeps running behind it.":
+    "يُغلق Big Picture، ويستمر Loaf في العمل في الخلفية.",
   "Bigger buffer for slow connections": "مخزن مؤقت أكبر للاتصالات البطيئة",
   Black: "أسود",
   "Block mouse and keyboard input until you unlock the player.":
@@ -233,7 +233,7 @@ const sweep: Record<string, string> = {
   "Broadcast networks": "شبكات البث",
   "Built from IMDb's public datasets. Career ratings volume.":
     "مبني على مجموعات بيانات IMDb العامة. حجم التقييمات عبر المسيرة.",
-  "Built into Harbor": "مدمج في Harbor",
+  "Built into Loaf": "مدمج في Loaf",
   "Buttons & sticks": "الأزرار وعصي التحكم",
   "By year": "حسب السنة",
   CONTENT: "المحتوى",
@@ -253,7 +253,7 @@ const sweep: Record<string, string> = {
   Casting: "البث",
   "Change server": "تغيير الخادم",
   "Change source, current source {name}": "تغيير المصدر، المصدر الحالي {name}",
-  "Changes not saved to your Harbor account yet": "لم تُحفظ التغييرات في حساب Harbor بعد",
+  "Changes not saved to your Loaf account yet": "لم تُحفظ التغييرات في حساب Loaf بعد",
   Chapters: "الفصول",
   "Character of the Year": "شخصية العام",
   "Charities to give to instead": "جمعيات خيرية للتبرّع بدلاً من ذلك",
@@ -269,10 +269,10 @@ const sweep: Record<string, string> = {
   Cinema: "سينما",
   Circle: "دائرة",
   "Classic Hollywood": "هوليوود الكلاسيكية",
-  "Clears the URL from Harbor. The Worker keeps running on Cloudflare.":
-    "يمسح عنوان URL من Harbor. يستمر Worker في العمل على Cloudflare.",
-  "Clears the saved URL so you can point Harbor at another relay.":
-    "يمسح عنوان URL المحفوظ لتوجيه Harbor إلى مُرحِّل آخر.",
+  "Clears the URL from Loaf. The Worker keeps running on Cloudflare.":
+    "يمسح عنوان URL من Loaf. يستمر Worker في العمل على Cloudflare.",
+  "Clears the saved URL so you can point Loaf at another relay.":
+    "يمسح عنوان URL المحفوظ لتوجيه Loaf إلى مُرحِّل آخر.",
   "Close editor": "إغلاق المحرر",
   Cloudflare: "Cloudflare",
   "Code expires in {left}": "تنتهي صلاحية الرمز خلال {left}",
@@ -285,10 +285,10 @@ const sweep: Record<string, string> = {
   "Compare before and after": "قارن قبل وبعد",
   "Comparison by {credit}": "مقارنة من {credit}",
   Configure: "تهيئة",
-  "Connect AniList in Harbor on your computer to see your lists here.":
-    "اربط AniList في Harbor على جهاز الكمبيوتر لرؤية قوائمك هنا.",
-  "Connect MyAnimeList in Harbor on your computer to see your lists here.":
-    "اربط MyAnimeList في Harbor على جهاز الكمبيوتر لرؤية قوائمك هنا.",
+  "Connect AniList in Loaf on your computer to see your lists here.":
+    "اربط AniList في Loaf على جهاز الكمبيوتر لرؤية قوائمك هنا.",
+  "Connect MyAnimeList in Loaf on your computer to see your lists here.":
+    "اربط MyAnimeList في Loaf على جهاز الكمبيوتر لرؤية قوائمك هنا.",
   "Connect TMDB": "ربط TMDB",
   "Connected to your TV": "متصل بتلفزيونك",
   Consensus: "الإجماع",
@@ -312,8 +312,8 @@ const sweep: Record<string, string> = {
   "Copy the settings you already tuned here onto the TV in one go. It overwrites the matching TV rows and leaves everything else alone.":
     "انسخ الإعدادات التي ضبطتها هنا إلى التلفزيون دفعة واحدة. يستبدل ذلك الصفوف المطابقة على التلفزيون ويترك الباقي كما هو.",
   'Copy the value labelled "API Key (v3 auth)".': 'انسخ القيمة المسمّاة "API Key (v3 auth)".',
-  "Could not reach Harbor. Check your phone's connection and try again.":
-    "تعذّر الوصول إلى Harbor. تحقق من اتصال هاتفك وحاول مجدداً.",
+  "Could not reach Loaf. Check your phone's connection and try again.":
+    "تعذّر الوصول إلى Loaf. تحقق من اتصال هاتفك وحاول مجدداً.",
   "Could not reach Stremio. Check your phone's connection and try again.":
     "تعذّر الوصول إلى Stremio. تحقق من اتصال هاتفك وحاول مجدداً.",
   "Could not reach TMDB from this TV. You can save the key without checking it.":
@@ -332,15 +332,14 @@ const sweep: Record<string, string> = {
   "Couldn't load your library. Try refreshing.": "تعذّر تحميل مكتبتك. حاول التحديث.",
   "Couldn't reach AniList. Check the connection and reopen Big Picture.":
     "تعذّر الوصول إلى AniList. تحقّق من الاتصال وأعد فتح Big Picture.",
-  "Couldn't reach Harbor. Showing this device only.":
-    "تعذّر الوصول إلى Harbor. يتم عرض هذا الجهاز فقط.",
+  "Couldn't reach Loaf. Showing this device only.": "تعذّر الوصول إلى Loaf. يتم عرض هذا الجهاز فقط.",
   "Couldn't reach MyAnimeList. Check the connection and reopen Big Picture.":
     "تعذّر الوصول إلى MyAnimeList. تحقّق من الاتصال وأعد فتح Big Picture.",
   "Couldn't reach TMDB for {genre} titles.": "تعذّر جلب عناوين {genre} من TMDB.",
   "Couldn't reach {name}. Try refreshing.": "تعذّر الوصول إلى {name}. حاول التحديث.",
   "Couldn't save the playlist. Free up storage space in Settings and try again.":
     "تعذّر حفظ قائمة التشغيل. حرّر مساحة تخزين في الإعدادات وحاول مجددًا.",
-  "Create a Harbor account": "إنشاء حساب Harbor",
+  "Create a Loaf account": "إنشاء حساب Loaf",
   "Create your account": "أنشئ حسابك",
   Creators: "المبدعون",
   "Critics + audiences": "النقاد + الجمهور",
@@ -420,8 +419,8 @@ const sweep: Record<string, string> = {
   Dropped: "متروك",
   "DualSense connected": "تم توصيل DualSense",
   ED: "ED",
-  "Each shader is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "كل شادر مستضاف لدى مؤلفه وليس مضمّنًا في Harbor. نزّل ما تريد، ويرتّبها Harbor بالتسلسل الصحيح ويطبّقها في المشغّل.",
+  "Each shader is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "كل شادر مستضاف لدى مؤلفه وليس مضمّنًا في Loaf. نزّل ما تريد، ويرتّبها Loaf بالتسلسل الصحيح ويطبّقها في المشغّل.",
   "Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.":
     "يحتفظ كل نمط بترتيبه وأيقوناته وملفاته الشخصية، فلا يضيع أي عمل عند التبديل بينها.",
   "Edge colour": "لون الحافة",
@@ -459,17 +458,17 @@ const sweep: Record<string, string> = {
   "Every episode of the season uses that same release.": "تستخدم كل حلقات الموسم النسخة نفسها.",
   "Every launch": "عند كل تشغيل",
   "Every saga, in order": "كل السلاسل بالترتيب",
-  "Every source Harbor tried failed to start. Pick a different one, or try again in a moment.":
-    "فشل تشغيل كل مصدر جرّبه Harbor. اختر مصدرًا آخر أو أعد المحاولة بعد قليل.",
-  "Every winner Harbor ships, browsable offline by year and category.":
-    "كل الفائزين المضمّنين في Harbor، للتصفّح دون اتصال حسب السنة والفئة.",
+  "Every source Loaf tried failed to start. Pick a different one, or try again in a moment.":
+    "فشل تشغيل كل مصدر جرّبه Loaf. اختر مصدرًا آخر أو أعد المحاولة بعد قليل.",
+  "Every winner Loaf ships, browsable offline by year and category.":
+    "كل الفائزين المضمّنين في Loaf، للتصفّح دون اتصال حسب السنة والفئة.",
   "Everyone else": "الآخرون جميعًا",
-  "Everyone on this Harbor": "كل من في Harbor هذا",
+  "Everyone on this Loaf": "كل من في Loaf هذا",
   Everything: "كل شيء",
   "Everything here took effect straight away, and it is saved on this device.":
     "طُبِّق كل شيء هنا فورًا، وهو محفوظ على هذا الجهاز.",
-  "Everything on this page is written to your Harbor account. Your TV reads it on its next check-in, so you can set the whole thing up from here and never touch the remote.":
-    "يُحفظ كل ما في هذه الصفحة في حساب Harbor الخاص بك. ويقرأه التلفاز عند تحققه التالي، فتضبط كل شيء من هنا دون لمس جهاز التحكم.",
+  "Everything on this page is written to your Loaf account. Your TV reads it on its next check-in, so you can set the whole thing up from here and never touch the remote.":
+    "يُحفظ كل ما في هذه الصفحة في حساب Loaf الخاص بك. ويقرأه التلفاز عند تحققه التالي، فتضبط كل شيء من هنا دون لمس جهاز التحكم.",
   "Everything on this page of {genre} is hidden by your anime filter.":
     "كل ما في صفحة {genre} هذه مخفي بسبب مرشّح الأنمي لديك.",
   "Excellence Prize": "جائزة التميّز",
@@ -534,8 +533,8 @@ const sweep: Record<string, string> = {
   "From your addons": "من إضافاتك",
   "From your own files": "من ملفاتك الخاصة",
   "Frosted glass": "زجاج مصنفر",
-  "Frosted, refractive surfaces on Harbor's floating controls.":
-    "أسطح مصنفرة كاسرة للضوء على عناصر التحكم العائمة في Harbor.",
+  "Frosted, refractive surfaces on Loaf's floating controls.":
+    "أسطح مصنفرة كاسرة للضوء على عناصر التحكم العائمة في Loaf.",
   Fubo: "Fubo",
   FuboTV: "FuboTV",
   "Full description": "الوصف الكامل",
@@ -564,46 +563,46 @@ const sweep: Record<string, string> = {
   "Hall of Fame": "قاعة المشاهير",
   "Handles P2P playback and transcoding for this machine.":
     "يتولّى تشغيل P2P وإعادة الترميز على هذا الجهاز.",
-  "Harbor Rank": "تصنيف Harbor",
-  "Harbor accepted that but returned no session. Try again.":
-    "قَبِل Harbor ذلك لكنه لم يُعِد جلسة. حاول مرة أخرى.",
-  "Harbor account linked as {name}": "تم ربط حساب Harbor باسم {name}",
-  "Harbor account signed in": "تم تسجيل الدخول إلى حساب Harbor",
-  "Harbor asks your addons for titles and descriptions in this language. The TV menus stay in English.":
-    "يطلب Harbor من إضافاتك العناوين والأوصاف بهذه اللغة. تبقى قوائم التلفزيون بالإنجليزية.",
-  "Harbor cannot find this TV's network address, so the phone hand-off is unavailable here.":
-    "لا يستطيع Harbor إيجاد عنوان الشبكة لهذا التلفزيون، لذا لا تتوفر هنا المتابعة على الهاتف.",
-  "Harbor could not open its web server. Try again, or set this up on the TV.":
-    "تعذّر على Harbor فتح خادم الويب. حاول مرة أخرى، أو أعدّ ذلك على التلفزيون.",
-  "Harbor couldn't play this source": "تعذّر على Harbor تشغيل هذا المصدر",
-  "Harbor couldn't reach MyAnimeList or AniList. Check the connection and reopen Big Picture.":
-    "تعذّر على Harbor الوصول إلى MyAnimeList أو AniList. تحقّق من الاتصال وأعد فتح Big Picture.",
-  "Harbor couldn't reach the catalog servers.": "تعذّر على Harbor الوصول إلى خوادم الكتالوج.",
-  "Harbor couldn't start any source": "تعذّر على Harbor بدء أي مصدر",
-  "Harbor creates a Cloudflare Worker on your own free account and saves the URL.":
-    "ينشئ Harbor خدمة Cloudflare Worker في حسابك المجاني الخاص ويحفظ الـ URL.",
-  "Harbor default": "الافتراضي في Harbor",
-  "Harbor identity (avatar / color)": "هوية Harbor (الصورة الرمزية / اللون)",
-  "Harbor leads with one big title. Classic leads with rows.":
-    "يبدأ Harbor بعنوان كبير واحد. ويبدأ Classic بالصفوف.",
-  "Harbor needs to be serving on your network before a phone can reach it.":
-    "يجب أن يكون Harbor نشطًا على شبكتك حتى يتمكن الهاتف من الوصول إليه.",
-  "Harbor on other devices (web app)": "‏Harbor على أجهزة أخرى (تطبيق الويب)",
-  "Harbor pick": "اختيار Harbor",
-  "Harbor reads the speech in the audio, then slides the subtitle track until the two line up.":
-    "يقرأ Harbor الكلام في الصوت ثم يزيح مسار الترجمة حتى يتطابق الاثنان.",
-  "Harbor signed you up but returned no session. Try signing in instead.":
-    "أنشأ Harbor حسابك لكنه لم يُرجع جلسة. جرّب تسجيل الدخول بدلًا من ذلك.",
-  "Harbor speaks this everywhere. You can change it later in Settings.":
-    "سيستخدم Harbor هذه اللغة في كل مكان. يمكنك تغييرها لاحقًا من الإعدادات.",
-  "Harbor tried {n} sources for {title} and none of them played. Usually that means a debrid key has expired, no stream addon is installed yet, or nothing has this title cached.":
-    "جرّب Harbor {n} من المصادر لـ {title} ولم يعمل أي منها. عادةً يعني ذلك أن مفتاح debrid قد انتهت صلاحيته، أو لم تُثبّت أي إضافة بث بعد، أو لا يوجد تخزين مؤقت لهذا العنوان في أي مكان.",
-  "Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help, the source is open.":
-    "بُني Harbor بالإنجليزية. دعم اللغات المتعددة جزئي، لذا تلتقط إضافاتك عادةً ما تفوته مرشحات Harbor نفسها. إذا كنت تتحدث لغة أخرى وتريد المساعدة، فالمصدر مفتوح.",
-  "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
-    "تحويل HDR إلى SDR المدمج في Harbor مُفعّل. عطّله من ضبط الفيديو لاستخدام هذا بدلًا منه. تشغيل الاثنين معًا يعالج الصورة مرتين.",
-  "Harbor's public relay": "مُرحّل Harbor العام",
-  "Harbors on your network": "أجهزة Harbor على شبكتك",
+  "Loaf Rank": "تصنيف Loaf",
+  "Loaf accepted that but returned no session. Try again.":
+    "قَبِل Loaf ذلك لكنه لم يُعِد جلسة. حاول مرة أخرى.",
+  "Loaf account linked as {name}": "تم ربط حساب Loaf باسم {name}",
+  "Loaf account signed in": "تم تسجيل الدخول إلى حساب Loaf",
+  "Loaf asks your addons for titles and descriptions in this language. The TV menus stay in English.":
+    "يطلب Loaf من إضافاتك العناوين والأوصاف بهذه اللغة. تبقى قوائم التلفزيون بالإنجليزية.",
+  "Loaf cannot find this TV's network address, so the phone hand-off is unavailable here.":
+    "لا يستطيع Loaf إيجاد عنوان الشبكة لهذا التلفزيون، لذا لا تتوفر هنا المتابعة على الهاتف.",
+  "Loaf could not open its web server. Try again, or set this up on the TV.":
+    "تعذّر على Loaf فتح خادم الويب. حاول مرة أخرى، أو أعدّ ذلك على التلفزيون.",
+  "Loaf couldn't play this source": "تعذّر على Loaf تشغيل هذا المصدر",
+  "Loaf couldn't reach MyAnimeList or AniList. Check the connection and reopen Big Picture.":
+    "تعذّر على Loaf الوصول إلى MyAnimeList أو AniList. تحقّق من الاتصال وأعد فتح Big Picture.",
+  "Loaf couldn't reach the catalog servers.": "تعذّر على Loaf الوصول إلى خوادم الكتالوج.",
+  "Loaf couldn't start any source": "تعذّر على Loaf بدء أي مصدر",
+  "Loaf creates a Cloudflare Worker on your own free account and saves the URL.":
+    "ينشئ Loaf خدمة Cloudflare Worker في حسابك المجاني الخاص ويحفظ الـ URL.",
+  "Loaf default": "الافتراضي في Loaf",
+  "Loaf identity (avatar / color)": "هوية Loaf (الصورة الرمزية / اللون)",
+  "Loaf leads with one big title. Classic leads with rows.":
+    "يبدأ Loaf بعنوان كبير واحد. ويبدأ Classic بالصفوف.",
+  "Loaf needs to be serving on your network before a phone can reach it.":
+    "يجب أن يكون Loaf نشطًا على شبكتك حتى يتمكن الهاتف من الوصول إليه.",
+  "Loaf on other devices (web app)": "‏Loaf على أجهزة أخرى (تطبيق الويب)",
+  "Loaf pick": "اختيار Loaf",
+  "Loaf reads the speech in the audio, then slides the subtitle track until the two line up.":
+    "يقرأ Loaf الكلام في الصوت ثم يزيح مسار الترجمة حتى يتطابق الاثنان.",
+  "Loaf signed you up but returned no session. Try signing in instead.":
+    "أنشأ Loaf حسابك لكنه لم يُرجع جلسة. جرّب تسجيل الدخول بدلًا من ذلك.",
+  "Loaf speaks this everywhere. You can change it later in Settings.":
+    "سيستخدم Loaf هذه اللغة في كل مكان. يمكنك تغييرها لاحقًا من الإعدادات.",
+  "Loaf tried {n} sources for {title} and none of them played. Usually that means a debrid key has expired, no stream addon is installed yet, or nothing has this title cached.":
+    "جرّب Loaf {n} من المصادر لـ {title} ولم يعمل أي منها. عادةً يعني ذلك أن مفتاح debrid قد انتهت صلاحيته، أو لم تُثبّت أي إضافة بث بعد، أو لا يوجد تخزين مؤقت لهذا العنوان في أي مكان.",
+  "Loaf was built in English. Multi-language support is partial, so your addons usually catch what Loaf's own filters miss. If you speak another language and want to help, the source is open.":
+    "بُني Loaf بالإنجليزية. دعم اللغات المتعددة جزئي، لذا تلتقط إضافاتك عادةً ما تفوته مرشحات Loaf نفسها. إذا كنت تتحدث لغة أخرى وتريد المساعدة، فالمصدر مفتوح.",
+  "Loaf's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
+    "تحويل HDR إلى SDR المدمج في Loaf مُفعّل. عطّله من ضبط الفيديو لاستخدام هذا بدلًا منه. تشغيل الاثنين معًا يعالج الصورة مرتين.",
+  "Loaf's public relay": "مُرحّل Loaf العام",
+  "Loafs on your network": "أجهزة Loaf على شبكتك",
   "Hard outline": "حدّ حاد",
   "Hardware acceleration (hwdec)": "تسريع عتادي (hwdec)",
   Head: "رأس",
@@ -612,7 +611,7 @@ const sweep: Record<string, string> = {
   Heartstrings: "مؤثّر",
   Heavy: "ثقيل",
   "Help & support": "المساعدة والدعم",
-  "Help translate Harbor": "ساعد في ترجمة Harbor",
+  "Help translate Loaf": "ساعد في ترجمة Loaf",
   "Hero trailer preview": "معاينة المقطع الدعائي للبانر",
   "Hero trailers": "المقاطع الدعائية للبانر",
   "Hidden gems": "جواهر مخفية",
@@ -734,13 +733,13 @@ const sweep: Record<string, string> = {
   "Lifestyle & Reality": "أسلوب الحياة وتلفزيون الواقع",
   Light: "فاتح",
   "Lightest, for weaker cards.": "الأخف، للبطاقات الأضعف.",
-  "Listening for Harbors": "البحث عن أجهزة Harbor",
+  "Listening for Loafs": "البحث عن أجهزة Loaf",
   Lists: "القوائم",
   "Live TV source": "مصدر البث المباشر",
   "Live TV sources": "مصادر البث المباشر",
   "Live action": "تمثيل حي",
-  "Live state of Harbor's own P2P engine on this machine.":
-    "الحالة الآنية لمحرك P2P الخاص بـ Harbor على هذا الجهاز.",
+  "Live state of Loaf's own P2P engine on this machine.":
+    "الحالة الآنية لمحرك P2P الخاص بـ Loaf على هذا الجهاز.",
   "Loading more collections...": "جارٍ تحميل مزيد من المجموعات...",
   "Loads a backup file and restores exactly what it contains, without touching the rest of your setup. Your Stremio sign-in on this device stays as is.":
     "يحمّل ملف نسخة احتياطية ويستعيد ما يحتويه بالضبط، دون المساس ببقية إعداداتك. يبقى تسجيل دخولك إلى Stremio على هذا الجهاز كما هو.",
@@ -768,8 +767,8 @@ const sweep: Record<string, string> = {
   MUBI: "MUBI",
   "Main subtitle line": "سطر الترجمة الرئيسي",
   Maintenance: "الصيانة",
-  "Make Harbor's interface larger.": "تكبير واجهة Harbor.",
-  "Make Harbor's interface smaller.": "تصغير واجهة Harbor.",
+  "Make Loaf's interface larger.": "تكبير واجهة Loaf.",
+  "Make Loaf's interface smaller.": "تصغير واجهة Loaf.",
   "Make an award pack": "إنشاء حزمة جوائز",
   "Make everything bigger and easier to read: sidebar, menus, popups, every page.":
     "يجعل كل شيء أكبر وأسهل قراءة: الشريط الجانبي والقوائم والنوافذ المنبثقة وكل صفحة.",
@@ -817,8 +816,8 @@ const sweep: Record<string, string> = {
     "NVIDIA Image Scaling. أداة خفيفة لرفع الدقة مكانيًا وزيادة الحدة، بديل لـ FSR يعمل جيدًا على أي GPU.",
   "NVIDIA NIS": "NVIDIA NIS",
   "NVIDIA NIS upscaler": "مُحسِّن الدقة NVIDIA NIS",
-  "Name each file after its award ID. Harbor resizes them and skips anything it cannot match.":
-    "سمِّ كل ملف باسم معرف الجائزة. يغيّر Harbor أحجامها ويتجاهل ما لا يستطيع مطابقته.",
+  "Name each file after its award ID. Loaf resizes them and skips anything it cannot match.":
+    "سمِّ كل ملف باسم معرف الجائزة. يغيّر Loaf أحجامها ويتجاهل ما لا يستطيع مطابقته.",
   "Name it, tick the resolutions, sources, codecs and audio you want, and leave the rest blank.":
     "أعطِه اسمًا، وحدّد الدقات والمصادر والترميزات والصوت التي تريدها، واترك الباقي فارغًا.",
   "Needs an API key": "يتطلب مفتاح API",
@@ -838,7 +837,7 @@ const sweep: Record<string, string> = {
   News: "الأخبار",
   Next: "التالي",
   "Next episode prompt & auto-play": "تنبيه الحلقة التالية والتشغيل التلقائي",
-  "No Harbor account yet": "لا يوجد حساب Harbor بعد",
+  "No Loaf account yet": "لا يوجد حساب Loaf بعد",
   "No Label": "بدون تسمية",
   "No channels here": "لا توجد قنوات هنا",
   "No entries on your AniList lists yet.": "لا توجد عناصر في قوائم AniList لديك بعد.",
@@ -849,9 +848,9 @@ const sweep: Record<string, string> = {
   "No language matches that search.": "لا توجد لغة تطابق هذا البحث.",
   "No movies to show yet": "لا توجد أفلام لعرضها بعد",
   "No network address": "لا يوجد عنوان شبكة",
-  "No other Harbor answered": "لم يستجب أي Harbor آخر",
-  "No other Harbor answered on this network. One shows up here a moment after it starts.":
-    "لم يستجب أي Harbor آخر على هذه الشبكة. سيظهر هنا بعد لحظات من تشغيله.",
+  "No other Loaf answered": "لم يستجب أي Loaf آخر",
+  "No other Loaf answered on this network. One shows up here a moment after it starts.":
+    "لم يستجب أي Loaf آخر على هذه الشبكة. سيظهر هنا بعد لحظات من تشغيله.",
   "No quality label": "بدون تسمية الجودة",
   "No series to show yet": "لا توجد مسلسلات لعرضها بعد",
   "No sources match your filter. Showing all sources.":
@@ -863,8 +862,8 @@ const sweep: Record<string, string> = {
   "Not copied: {what}": "لم يُنسخ: {what}",
   "Not detected": "لم يُكتشف",
   "Not set": "غير محدد",
-  "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
-    "لم يستجب شيء آخر. يظهر Harbor هنا بعد لحظات من تشغيله على هذه الشبكة.",
+  "Nothing else answered. A Loaf shows up here a moment after it starts on this network.":
+    "لم يستجب شيء آخر. يظهر Loaf هنا بعد لحظات من تشغيله على هذه الشبكة.",
   "Nothing has connected yet. Your phone may be on a guest network, or this TV may be on a different network from your phone.":
     "لم يتصل أي شيء بعد. قد يكون هاتفك على شبكة ضيوف، أو قد يكون هذا التلفزيون على شبكة مختلفة عن شبكة هاتفك.",
   "Nothing here yet.": "لا يوجد شيء هنا بعد.",
@@ -872,16 +871,16 @@ const sweep: Record<string, string> = {
   "Nothing left to confirm while P2P is disabled.": "لا شيء لتأكيده أثناء تعطيل P2P.",
   "Nothing on your TV changes until you confirm you have saved this.":
     "لن يتغير شيء على تلفزيونك حتى تؤكد أنك حفظت هذا.",
-  "Nothing selected. Harbor will not load a subtitle on its own.":
-    "لم يتم تحديد شيء. لن يحمّل Harbor أي ترجمة من تلقاء نفسه.",
+  "Nothing selected. Loaf will not load a subtitle on its own.":
+    "لم يتم تحديد شيء. لن يحمّل Loaf أي ترجمة من تلقاء نفسه.",
   "Nothing sent yet. Change something and it goes up on its own.":
     "لم يُرسل شيء بعد. غيّر شيئًا وسيُرفع تلقائيًا.",
   "Nothing to set up": "لا شيء لإعداده",
   "Nothing to show here yet.": "لا يوجد شيء لعرضه هنا بعد.",
   "Nothing watched yet. Press play on something.": "لم تشاهد شيئًا بعد. شغّل شيئًا ما.",
-  "Nothing you have already set is lost. Harbor picks this back up where you left it.":
-    "لن يُفقد أي شيء ضبطته بالفعل. يتابع Harbor من حيث توقفت.",
-  "Now on Harbor": "الآن على Harbor",
+  "Nothing you have already set is lost. Loaf picks this back up where you left it.":
+    "لن يُفقد أي شيء ضبطته بالفعل. يتابع Loaf من حيث توقفت.",
+  "Now on Loaf": "الآن على Loaf",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "يوجّه صفوف الشاشة الرئيسية اليومية نحو منطقتك ولغاتك لتظهر الإصدارات المحلية بدل القائمة العالمية نفسها. عطّله لرؤية الاختيارات بدون هذا الترجيح.",
   OMDb: "OMDb",
@@ -903,7 +902,7 @@ const sweep: Record<string, string> = {
     "أظهر في صفوف الشاشة الرئيسية العناوين بهذه اللغات الأصلية فقط. اترك الكل مُعطّلًا لعرض كل شيء.",
   "Open Account": "فتح الحساب",
   "Open AniList profile": "فتح ملف AniList",
-  "Open Harbor on desktop to link Discord.": "افتح Harbor على الكمبيوتر لربط Discord.",
+  "Open Loaf on desktop to link Discord.": "افتح Loaf على الكمبيوتر لربط Discord.",
   "Open MAL profile": "فتح ملف MAL",
   "Open Setup": "فتح الإعداد",
   "Open Trakt profile": "فتح ملف Trakt",
@@ -927,15 +926,15 @@ const sweep: Record<string, string> = {
   "P2P only": "P2P فقط",
   PBS: "PBS",
   Packs: "الحزم",
-  "Packs stay hosted by their maker. Harbor keeps the link, not the artwork.":
-    "تبقى الحزم مستضافة لدى صانعها. يحتفظ Harbor بالرابط لا بالصور.",
+  "Packs stay hosted by their maker. Loaf keeps the link, not the artwork.":
+    "تبقى الحزم مستضافة لدى صانعها. يحتفظ Loaf بالرابط لا بالصور.",
   Page: "الصفحة",
   "Paid. Bakes scores into the poster image itself.":
     "مدفوع. يدمج التقييمات داخل صورة الملصق نفسها.",
   Pair: "إقران",
-  "Pair once from here and this Harbor will take commands.":
-    "أقرن مرة واحدة من هنا وسيقبل هذا Harbor الأوامر.",
-  "Pair with this Harbor": "الإقران بهذا Harbor",
+  "Pair once from here and this Loaf will take commands.":
+    "أقرن مرة واحدة من هنا وسيقبل هذا Loaf الأوامر.",
+  "Pair with this Loaf": "الإقران بهذا Loaf",
   Paired: "تم الإقران",
   "Paired with {name}": "مقترن بـ {name}",
   "Panel and play": "اللوحة والتشغيل",
@@ -972,8 +971,8 @@ const sweep: Record<string, string> = {
   "Pick the palette Big Picture wears on the television. A theme this computer knows but the TV does not is sent whole, colors and all.":
     "اختر لوحة الألوان التي يستخدمها Big Picture على التلفزيون. أي سمة يعرفها هذا الحاسوب ولا يعرفها التلفزيون تُرسل كاملة بألوانها.",
   "Pick up exactly where you left off.": "تابع تمامًا من حيث توقفت.",
-  "Pick up to five. It shapes what Harbor surfaces first.":
-    "اختر حتى خمسة. هذا يحدد ما يعرضه Harbor أولًا.",
+  "Pick up to five. It shapes what Loaf surfaces first.":
+    "اختر حتى خمسة. هذا يحدد ما يعرضه Loaf أولًا.",
   "Pick what to save, then everything you choose lands in one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
     "اختر ما تريد حفظه، وسيوضع كل ما تختاره في ملف واحد: السمة، وتخطيط الصفحة الرئيسية، والإعدادات، والإضافات، والملفات الشخصية، وقائمة المشاهدة، وتخطيطات المشغل، وتقدّم المشاهدة، والمزيد. يُستثنى تسجيل دخولك إلى Stremio عمدًا.",
   "Picked for you": "مختار لك",
@@ -1012,8 +1011,8 @@ const sweep: Record<string, string> = {
   "Prepares up to two provider-confirmed cached debrid sources while the picker is open, so Play can start sooner. This may create or update transfers on your debrid account before you click Play. It never touches P2P or uncached sources, is rate-limited, and keeps prepared links in memory for two minutes only. Off by default.":
     "يجهّز ما يصل إلى مصدرين debrid مخزّنين مؤكّدين من المزوّد أثناء فتح قائمة المصادر، ليبدأ التشغيل أسرع. قد يؤدي ذلك إلى إنشاء أو تحديث عمليات نقل في حساب debrid لديك قبل الضغط على تشغيل. لا يمس مصادر P2P أو غير المخزّنة إطلاقًا، وهو محدود المعدل، ويحتفظ بالروابط المجهّزة في الذاكرة لدقيقتين فقط. معطّل افتراضيًا.",
   Presets: "الإعدادات الجاهزة",
-  "Press Play and Harbor picks the source itself instead of opening the list.":
-    "اضغط تشغيل ويختار Harbor المصدر بنفسه بدلًا من فتح القائمة.",
+  "Press Play and Loaf picks the source itself instead of opening the list.":
+    "اضغط تشغيل ويختار Loaf المصدر بنفسه بدلًا من فتح القائمة.",
   "Press the star on any channel to keep it at the top of the guide.":
     "اضغط النجمة على أي قناة لإبقائها في أعلى الدليل.",
   Previous: "السابق",
@@ -1071,12 +1070,12 @@ const sweep: Record<string, string> = {
   Released: "صدر",
   "Remap stream badges": "إعادة تعيين شارات البث",
   "Remember your place on show pages": "تذكّر موضعك في صفحات المسلسلات",
-  "Remote control is off on that Harbor, so it cannot be driven from here.":
-    "التحكم عن بُعد معطّل في نسخة Harbor تلك، لذا لا يمكن التحكم بها من هنا.",
-  "Remote control is off, so other Harbors can see this one but cannot drive it.":
-    "التحكم عن بُعد معطّل، لذا يمكن لنسخ Harbor الأخرى رؤية هذه النسخة دون التحكم بها.",
-  "Remote control is on, so other Harbors on this network can drive this one.":
-    "التحكم عن بُعد مفعّل، لذا يمكن لنسخ Harbor الأخرى على هذه الشبكة التحكم بهذه النسخة.",
+  "Remote control is off on that Loaf, so it cannot be driven from here.":
+    "التحكم عن بُعد معطّل في نسخة Loaf تلك، لذا لا يمكن التحكم بها من هنا.",
+  "Remote control is off, so other Loafs can see this one but cannot drive it.":
+    "التحكم عن بُعد معطّل، لذا يمكن لنسخ Loaf الأخرى رؤية هذه النسخة دون التحكم بها.",
+  "Remote control is on, so other Loafs on this network can drive this one.":
+    "التحكم عن بُعد مفعّل، لذا يمكن لنسخ Loaf الأخرى على هذه الشبكة التحكم بهذه النسخة.",
   "Remote off": "التحكم عن بُعد معطّل",
   Remotes: "أجهزة التحكم",
   "Reopening a title within this window resumes instead of re-downloading.":
@@ -1088,7 +1087,7 @@ const sweep: Record<string, string> = {
   "Reset subtitle style to defaults": "إعادة نمط الترجمة إلى الوضع الافتراضي",
   "Restore + upscale. The best all-rounder for most anime.":
     "استعادة + تحسين الدقة. الخيار الأفضل شمولًا لمعظم الأنمي.",
-  "Restore Harbor's interface scale to 100%.": "إعادة حجم واجهة Harbor إلى 100%.",
+  "Restore Loaf's interface scale to 100%.": "إعادة حجم واجهة Loaf إلى 100%.",
   "Result order (ranking / addon order)": "ترتيب النتائج (التصنيف / ترتيب الإضافات)",
   Revert: "تراجع",
   Rewatching: "إعادة مشاهدة",
@@ -1129,22 +1128,22 @@ const sweep: Record<string, string> = {
   "Saturn Award": "جائزة ساتورن",
   "Saturn Awards": "جوائز ساتورن",
   "Save it anyway": "احفظه على أي حال",
-  "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.":
-    "يحفظ آخر 30 ثانية كمقطع فيديو مع الصوت، مع الترجمة أو بدونها. يُحفظ في Pictures/Harbor.",
+  "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Loaf.":
+    "يحفظ آخر 30 ثانية كمقطع فيديو مع الصوت، مع الترجمة أو بدونها. يُحفظ في Pictures/Loaf.",
   "Save video clip": "حفظ مقطع الفيديو",
   "Save your recovery code": "احفظ رمز الاسترداد",
   "Saved on that device. You can close this page, or use this phone as a remote.":
     "تم الحفظ على ذلك الجهاز. يمكنك إغلاق هذه الصفحة أو استخدام الهاتف كجهاز تحكّم.",
-  "Saved on this device. Another Harbor install starts fresh.":
-    "محفوظ على هذا الجهاز. أي تثبيت آخر لـ Harbor يبدأ من جديد.",
-  "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
-    "محفوظ {when} من Harbor {app}. يبقى تسجيل دخولك إلى Stremio كما هو.",
+  "Saved on this device. Another Loaf install starts fresh.":
+    "محفوظ على هذا الجهاز. أي تثبيت آخر لـ Loaf يبدأ من جديد.",
+  "Saved {when} from Loaf {app}. Your Stremio sign-in stays as is.":
+    "محفوظ {when} من Loaf {app}. يبقى تسجيل دخولك إلى Stremio كما هو.",
   "Saves the relay URL and your Cloudflare token to a file.":
     "يحفظ عنوان URL الخاص بالمُرحِّل ورمز Cloudflare في ملف.",
   Saving: "جارٍ الحفظ",
   "Scales the whole interface live as you drag.": "يغيّر حجم الواجهة كاملةً مباشرةً أثناء السحب.",
-  "Scan this with your phone camera to open the Harbor remote, then type straight into the search box.":
-    "امسح هذا بكاميرا هاتفك لفتح جهاز تحكّم Harbor، ثم اكتب مباشرةً في مربّع البحث.",
+  "Scan this with your phone camera to open the Loaf remote, then type straight into the search box.":
+    "امسح هذا بكاميرا هاتفك لفتح جهاز تحكّم Loaf، ثم اكتب مباشرةً في مربّع البحث.",
   "Sci-fi, fantasy & horror": "خيال علمي وفانتازيا ورعب",
   "Search every source again": "البحث في كل المصادر مجددًا",
   "Search title": "البحث عن عنوان",
@@ -1157,7 +1156,7 @@ const sweep: Record<string, string> = {
   'Select "Request an API key" and pick Developer.': 'اختر "Request an API key" ثم اختر Developer.',
   Send: "إرسال",
   Sending: "جارٍ الإرسال",
-  "Sending to that Harbor": "جارٍ الإرسال إلى ذلك Harbor",
+  "Sending to that Loaf": "جارٍ الإرسال إلى ذلك Loaf",
   "Sending to your TV": "جارٍ الإرسال إلى تلفازك",
   Sent: "تم الإرسال",
   Server: "الخادم",
@@ -1165,7 +1164,7 @@ const sweep: Record<string, string> = {
   Services: "الخدمات",
   "Services you have": "خدماتك",
   "Set up Anime4K": "إعداد Anime4K",
-  "Set up Harbor": "إعداد Harbor",
+  "Set up Loaf": "إعداد Loaf",
   "Set up my TV from this computer": "إعداد تلفزيوني من هذا الكمبيوتر",
   "Set up your own Cloudflare Worker rather than borrowing this one.":
     "أعدّ Cloudflare Worker خاصًا بك بدلًا من استعارة هذا.",
@@ -1209,8 +1208,8 @@ const sweep: Record<string, string> = {
   Sides: "الجوانب",
   "Sign in with a server, username and password": "تسجيل الدخول بخادم واسم مستخدم وكلمة مرور",
   "Signed in. Your library is on the TV.": "تم تسجيل الدخول. مكتبتك على التلفزيون.",
-  "Signing in to your Harbor account. Your profiles will appear in a moment.":
-    "جارٍ تسجيل الدخول إلى حساب Harbor. ستظهر ملفاتك الشخصية بعد لحظات.",
+  "Signing in to your Loaf account. Your profiles will appear in a moment.":
+    "جارٍ تسجيل الدخول إلى حساب Loaf. ستظهر ملفاتك الشخصية بعد لحظات.",
   "Signing the TV in to Stremio, Trakt, AniList and the metadata keys. Scan the code with your phone from the TV itself.":
     "جارٍ تسجيل دخول التلفزيون إلى Stremio وTrakt وAniList ومفاتيح البيانات الوصفية. امسح الرمز بهاتفك من التلفزيون نفسه.",
   "Silence notifications": "كتم الإشعارات",
@@ -1223,10 +1222,10 @@ const sweep: Record<string, string> = {
   "Skip injected ad": "تخطّي الإعلان المُدرَج",
   "Skip intros and credits": "تخطّي المقدمات والتترات",
   "Skip these tracks": "تخطّي هذه المسارات",
-  "Skip this and Harbor runs on Cinemeta. You just see fewer rows.":
-    "تخطَّ هذا وسيعمل Harbor عبر Cinemeta. سترى صفوفًا أقل فقط.",
-  "Skip this and Harbor still works. Your library just stays local.":
-    "تخطَّ هذا وسيظل Harbor يعمل. لكن مكتبتك ستبقى محلية فقط.",
+  "Skip this and Loaf runs on Cinemeta. You just see fewer rows.":
+    "تخطَّ هذا وسيعمل Loaf عبر Cinemeta. سترى صفوفًا أقل فقط.",
+  "Skip this and Loaf still works. Your library just stays local.":
+    "تخطَّ هذا وسيظل Loaf يعمل. لكن مكتبتك ستبقى محلية فقط.",
   "Skip, I can do this later": "تخطّي، يمكنني فعل هذا لاحقًا",
   "Slowly fade between a show's backdrop images while you read the page, instead of holding one still. Only runs when the show has more than one backdrop, and never when you have pinned one or asked for reduced motion.":
     "التبديل ببطء بين صور خلفية العمل أثناء قراءتك للصفحة بدلًا من تثبيت صورة واحدة. يعمل فقط عند وجود أكثر من خلفية، ولا يعمل أبدًا إذا ثبّتّ واحدة أو طلبت تقليل الحركة.",
@@ -1304,8 +1303,8 @@ const sweep: Record<string, string> = {
     "استخدم Better Posters أو PostersPlus أو قالب URL خاصًا بك.",
   "Switch to sharing? This profile will use {name}'s library, watchlist and addons. Its own data is kept but hidden until you switch back.":
     "التبديل إلى المشاركة؟ سيستخدم هذا الملف الشخصي مكتبة {name} وقائمة مشاهدته وإضافاته. تبقى بياناته محفوظة لكن مخفية حتى تعود.",
-  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
-    "زامن وتابع الأفلام والمسلسلات والأنمي عبر كل ما تستخدمه. يضع Harbor علامة مشاهَد على Simkl لما تنهيه ويبقي قائمة ما تنوي مشاهدته محدّثة. مجانًا على simkl.com.",
+  "Sync and track movies, shows, and anime across everything you use. Loaf marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
+    "زامن وتابع الأفلام والمسلسلات والأنمي عبر كل ما تستخدمه. يضع Loaf علامة مشاهَد على Simkl لما تنهيه ويبقي قائمة ما تنوي مشاهدته محدّثة. مجانًا على simkl.com.",
   "Sync your profile, themes, lists and friends. You can do this any time.":
     "زامن ملفك الشخصي والسمات والقوائم والأصدقاء. يمكنك فعل ذلك في أي وقت.",
   "Syncs your profile, themes, lists and friends. Optional, and you can do it later.":
@@ -1334,8 +1333,8 @@ const sweep: Record<string, string> = {
   Text: "نص",
   "Text colour": "لون النص",
   "Text opacity": "عتامة النص",
-  "That Harbor is on the network but is not answering, so it cannot be driven.":
-    "هذا Harbor موجود على الشبكة لكنه لا يستجيب، لذا لا يمكن التحكم به.",
+  "That Loaf is on the network but is not answering, so it cannot be driven.":
+    "هذا Loaf موجود على الشبكة لكنه لا يستجيب، لذا لا يمكن التحكم به.",
   "That code has expired": "انتهت صلاحية هذا الرمز",
   "That code is no longer valid. Look at your TV for a new one.":
     "لم يعد هذا الرمز صالحًا. انظر إلى التلفزيون للحصول على رمز جديد.",
@@ -1343,8 +1342,8 @@ const sweep: Record<string, string> = {
   "That does not look like a Spotify link.": "لا يبدو هذا رابط Spotify.",
   "That does not look like a YouTube link.": "لا يبدو هذا رابط YouTube.",
   "That is five. Deselect one to swap it out.": "هذه خمسة. ألغِ تحديد أحدها للاستبدال.",
-  'That looks like the v4 Read Access Token. Harbor needs the shorter "API Key (v3 auth)" from the same page.':
-    'يبدو أن هذا هو Read Access Token v4. يحتاج Harbor إلى "API Key (v3 auth)" الأقصر من الصفحة نفسها.',
+  'That looks like the v4 Read Access Token. Loaf needs the shorter "API Key (v3 auth)" from the same page.':
+    'يبدو أن هذا هو Read Access Token v4. يحتاج Loaf إلى "API Key (v3 auth)" الأقصر من الصفحة نفسها.',
   "That's all of your collections.": "هذه كل مجموعاتك.",
   "That's every TVDB list we could find.": "هذه كل قوائم TVDB التي وجدناها.",
   "That's every TVDB list we could reach. Some are unavailable right now.":
@@ -1379,8 +1378,8 @@ const sweep: Record<string, string> = {
     "رفض المزوّد الطلب. غالبًا انتهت صلاحية الرابط أو أنه محجوب إقليميًا أو نفدت الحصة.",
   "The provider's server could not be reached. It may be offline, or you have no connection.":
     "تعذّر الوصول إلى خادم المزوّد. قد يكون متوقفًا أو ليس لديك اتصال.",
-  "The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source.":
-    "أعاد خادم المزوّد خطأ. لا شيء من جانب Harbor يمكنه إصلاح ذلك. اختر مصدرًا آخر.",
+  "The provider's server returned an error. Nothing on Loaf's side can fix this. Pick another source.":
+    "أعاد خادم المزوّد خطأ. لا شيء من جانب Loaf يمكنه إصلاح ذلك. اختر مصدرًا آخر.",
   "The shape of the whole Home page. Everything below tunes the rows inside it.":
     "شكل صفحة الرئيسية بأكملها. كل ما بالأسفل يضبط الصفوف داخلها.",
   "The source responded but the stream would not open. Try a different one.":
@@ -1402,8 +1401,8 @@ const sweep: Record<string, string> = {
   "These settings belong to a profile, and this computer is not in one. Pick a profile and the TV will follow it.":
     "تنتمي هذه الإعدادات إلى ملف تعريف، وهذا الحاسوب ليس ضمن أي ملف. اختر ملفًا وسيتبعه التلفزيون.",
   "Things you still do on the TV itself": "أشياء تبقى على التلفزيون نفسه",
-  "This Harbor takes commands from this computer. Forget it to take that back.":
-    "يتلقى هذا Harbor أوامر من هذا الحاسوب. انسَ الجهاز لإلغاء ذلك.",
+  "This Loaf takes commands from this computer. Forget it to take that back.":
+    "يتلقى هذا Loaf أوامر من هذا الحاسوب. انسَ الجهاز لإلغاء ذلك.",
   "This browser blocked the copy. Long-press the code above, or write it down.":
     "منع هذا المتصفح النسخ. اضغط مطوّلًا على الرمز أعلاه أو دوّنه.",
   "This build cannot carry TV settings to the account yet. Everything on this page saves on this computer and will go up the moment the sync section names are enabled.":
@@ -1417,8 +1416,8 @@ const sweep: Record<string, string> = {
   "This is how your subtitles will look.": "هكذا ستبدو ترجماتك.",
   "This is the only way back into your account if you forget your password. It is shown once.":
     "هذه هي الطريقة الوحيدة لاستعادة حسابك إذا نسيت كلمة المرور. تُعرض مرة واحدة فقط.",
-  "This opens Harbor to devices on your Wi-Fi. You can turn it off again in Settings.":
-    "هذا يفتح Harbor للأجهزة على شبكة Wi-Fi لديك. يمكنك إيقافه مجددًا من الإعدادات.",
+  "This opens Loaf to devices on your Wi-Fi. You can turn it off again in Settings.":
+    "هذا يفتح Loaf للأجهزة على شبكة Wi-Fi لديك. يمكنك إيقافه مجددًا من الإعدادات.",
   "This page cannot reach your TV": "لا تستطيع هذه الصفحة الوصول إلى تلفزيونك",
   "This page works while your TV is showing its setup screen. Go back to that screen on the TV, then try again.":
     "تعمل هذه الصفحة أثناء عرض التلفزيون لشاشة الإعداد. عُد إلى تلك الشاشة على التلفزيون ثم حاول مجددًا.",
@@ -1431,8 +1430,8 @@ const sweep: Record<string, string> = {
     "لا يمكن لهذه الجلسة تحديث رمزها المميز. سجّل الخروج ثم الدخول، وإلا لن يرى التلفزيون هذه التغييرات.",
   "This source didn't respond": "لم يستجب هذا المصدر",
   "This source is down": "هذا المصدر متوقف",
-  "This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
-    "هذا المصدر غير مخزَّن مؤقتًا على debrid لديك، لذا سيسحبه Harbor مباشرة من الأقران. قد يستغرق البدء لحظة وقد يحدث تخزين مؤقت في التورنتات قليلة البذور.",
+  "This source isn't cached on your debrid, so Loaf would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
+    "هذا المصدر غير مخزَّن مؤقتًا على debrid لديك، لذا سيسحبه Loaf مباشرة من الأقران. قد يستغرق البدء لحظة وقد يحدث تخزين مؤقت في التورنتات قليلة البذور.",
   "This source rejected the stream": "رفض هذا المصدر البث",
   "Time well spent": "وقت في محله",
   Timeless: "خالد",
@@ -1442,14 +1441,14 @@ const sweep: Record<string, string> = {
   "Tokyo Anime Award Festival": "Tokyo Anime Award Festival",
   Tomorrow: "غدًا",
   "Forgot PIN?": "هل نسيت رمز PIN؟",
-  "Delete Harbor account": "حذف حساب Harbor",
+  "Delete Loaf account": "حذف حساب Loaf",
   "Removes the account and everything stored with it.": "يزيل الحساب وكل ما هو محفوظ فيه.",
   "That password isn't right. Try again.": "كلمة المرور غير صحيحة. حاول مرة أخرى.",
-  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
-    "أصبح Harbor يتطلب حسابًا. ستنتقل إليه ملفاتك الشخصية وإعداداتك على هذا الـ Mac.",
+  "Loaf now needs an account. Your profiles and settings on this Mac move into it.":
+    "أصبح Loaf يتطلب حسابًا. ستنتقل إليه ملفاتك الشخصية وإعداداتك على هذا الـ Mac.",
   "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
     "سيؤدي هذا إلى حذف {username} وصفحته العامة وأصدقائه وكل ما تمت مزامنته معه. لا يمكن التراجع عن ذلك. تُزال ملفاته الشخصية من هذا الـ Mac، ويُسجَّل خروج أجهزتك الأخرى. تبقى الفيديوهات التي نزّلتها في مجلدها. ويحتفظ Stremio وخدماتك الأخرى بما لديها.",
-  "Welcome to Harbor": "مرحبًا بك في Harbor",
+  "Welcome to Loaf": "مرحبًا بك في Loaf",
   "Set a parent PIN": "تعيين رمز PIN للوالدين",
   "Pick a 4-digit PIN only you know.": "اختر رمز PIN من 4 أرقام لا يعرفه سواك.",
   "Asked for to leave this profile, to allow more watch time and to delete it.":
@@ -1479,12 +1478,12 @@ const sweep: Record<string, string> = {
     "بإنشاء حساب، فإنك توافق على {terms} و{privacy}.",
   "Take the PIN off": "إزالة رمز PIN",
   "Back to the PIN": "العودة إلى رمز PIN",
-  "Type the Harbor password for {name}. It takes this PIN off on all your devices.":
-    "اكتب كلمة مرور Harbor الخاصة بـ {name}. ستزيل رمز PIN هذا من كل أجهزتك.",
+  "Type the Loaf password for {name}. It takes this PIN off on all your devices.":
+    "اكتب كلمة مرور Loaf الخاصة بـ {name}. ستزيل رمز PIN هذا من كل أجهزتك.",
   "Type the Stremio password for {name}. It takes this PIN off.":
     "اكتب كلمة مرور Stremio الخاصة بـ {name}. ستزيل رمز PIN هذا.",
-  "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.":
-    "كلمة مرور Harbor تزيل رمز PIN المنسي، لكن هذا الجهاز غير مسجّل الدخول إلى Harbor. سجّل الدخول من الإعدادات في ملف شخصي آخر، ثم حاول مجددًا.",
+  "Your Loaf password takes a forgotten PIN off, but this device isn't signed in to Loaf. Sign in from Settings on another profile, then try again.":
+    "كلمة مرور Loaf تزيل رمز PIN المنسي، لكن هذا الجهاز غير مسجّل الدخول إلى Loaf. سجّل الدخول من الإعدادات في ملف شخصي آخر، ثم حاول مجددًا.",
   "Too many tries. Try again in {seconds}s.": "محاولات كثيرة. أعد المحاولة خلال {seconds} ث.",
   "Top 100 Actor": "أفضل 100 ممثل",
   "Top 100 Director": "أفضل 100 مخرج",
@@ -1511,15 +1510,15 @@ const sweep: Record<string, string> = {
     "تشغيل تحسين الدقة عبر Anime4K (تلقائي) أو إيقافه. يعمل فقط عند توفر الـ shaders.",
   "Turn Anime4K upscaling on. Only active when shaders are available.":
     "تشغيل تحسين الدقة عبر Anime4K. يعمل فقط عند توفر الـ shaders.",
-  "Turn anime back on in Harbor's content settings to browse it here.":
-    "أعد تفعيل الأنمي في إعدادات المحتوى في Harbor لتصفحه هنا.",
+  "Turn anime back on in Loaf's content settings to browse it here.":
+    "أعد تفعيل الأنمي في إعدادات المحتوى في Loaf لتصفحه هنا.",
   "Turn off mobile data so your phone uses Wi-Fi.": "أوقف بيانات الجوال ليستخدم هاتفك Wi-Fi.",
   "Turn off what you do not have": "أوقف ما لا تملكه",
   "Turn on SVP above to choose where interpolation applies.":
     "فعّل SVP أعلاه لاختيار أين يُطبَّق الاستيفاء.",
   "Turn on network serving": "تشغيل الإتاحة عبر الشبكة",
   "Turning them on": "كيفية تشغيلها",
-  "Type the code showing on that Harbor.": "أدخل الرمز الظاهر على Harbor الآخر.",
+  "Type the code showing on that Loaf.": "أدخل الرمز الظاهر على Loaf الآخر.",
   Typeface: "نوع الخط",
   "UFC / MMA": "UFC / MMA",
   "Unavailable, try another.": "غير متاح، جرّب غيره.",
@@ -1530,8 +1529,8 @@ const sweep: Record<string, string> = {
   Unreachable: "تعذّر الوصول",
   "Unsaved changes to your layout, time format and volume style.":
     "تغييرات غير محفوظة في التخطيط وتنسيق الوقت ونمط مستوى الصوت.",
-  "Until you pair, that Harbor ignores anything this computer sends it.":
-    "إلى أن تُجري الاقتران، يتجاهل Harbor الآخر كل ما يرسله هذا الكمبيوتر.",
+  "Until you pair, that Loaf ignores anything this computer sends it.":
+    "إلى أن تُجري الاقتران، يتجاهل Loaf الآخر كل ما يرسله هذا الكمبيوتر.",
   Untitled: "بلا عنوان",
   Unverified: "غير موثّق",
   "Upcoming episodes and movies from your Simkl watching and plan-to-watch lists":
@@ -1582,8 +1581,8 @@ const sweep: Record<string, string> = {
   "What your catalogs are showing right now.": "ما تعرضه كتالوجاتك الآن.",
   "What's hot right now": "الرائج الآن",
   "What's new on the network": "الجديد على الشبكة",
-  "When playback starts, Harbor finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
-    "عند بدء التشغيل، يبحث Harbor عن ترجمة بإحدى هذه اللغات ويحمّلها. تُعتمد أول لغة متوفرة، لذا ضع لغتك الأساسية أولًا.",
+  "When playback starts, Loaf finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
+    "عند بدء التشغيل، يبحث Loaf عن ترجمة بإحدى هذه اللغات ويحمّلها. تُعتمد أول لغة متوفرة، لذا ضع لغتك الأساسية أولًا.",
   "When you press Play": "عند الضغط على «تشغيل»",
   "Where files live": "أين تُخزَّن الملفات",
   "Where to find the key": "أين تجد المفتاح",
@@ -1593,8 +1592,8 @@ const sweep: Record<string, string> = {
     "ما إذا كانت البطاقة تتمدد فوق الملصق أم تنزلق بجانبه.",
   "Which end of the poster the score chip rides on.": "على أي طرف من الملصق تستقر شارة التقييم.",
   "Which line sits where while both are on screen.": "موضع كل سطر بينما يظهر الاثنان على الشاشة.",
-  "Which subtitle Harbor lands on when more than one is available.":
-    "أي ترجمة يختارها Harbor عند توفر أكثر من واحدة.",
+  "Which subtitle Loaf lands on when more than one is available.":
+    "أي ترجمة يختارها Loaf عند توفر أكثر من واحدة.",
   "Which subtitle languages, in order?": "ما لغات الترجمة، وبأي ترتيب؟",
   "While auto-sync is on": "أثناء تشغيل المزامنة التلقائية",
   White: "أبيض",
@@ -1623,9 +1622,8 @@ const sweep: Record<string, string> = {
   YouTube: "YouTube",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "قائمة متابعة المشاهدة وقائمة المشاهدة والإضافات الخاصة بك، على هذا التلفزيون.",
-  "Your Harbor account": "حسابك في Harbor",
-  "Your Harbor account is signed in on the TV.":
-    "تم تسجيل الدخول إلى حسابك في Harbor على التلفزيون.",
+  "Your Loaf account": "حسابك في Loaf",
+  "Your Loaf account is signed in on the TV.": "تم تسجيل الدخول إلى حسابك في Loaf على التلفزيون.",
   "Your Simkl plan-to-watch list has no episodes airing this month. Switch to All upcoming to browse everything.":
     "لا تحتوي قائمة «أخطط لمشاهدته» في Simkl على حلقات تُعرض هذا الشهر. بدّل إلى «كل القادم» لتصفح كل شيء.",
   "Your TV could not use that. It may have been rejected on the TV's side.":
@@ -1690,7 +1688,7 @@ const sweep: Record<string, string> = {
   "{n} of {total} chosen": "{n} من {total} محدد",
   "{n} of {total} connected": "{n} من {total} متصل",
   "{n} on": "{n} مفعّل",
-  "{n} other Harbors": "{n} أجهزة Harbor أخرى",
+  "{n} other Loafs": "{n} أجهزة Loaf أخرى",
   "{n} picks, refreshed daily": "{n} اختيارات، تُحدَّث يوميًا",
   "{n} recorded winners": "{n} فائزًا مسجلًا",
   "{n} seeders": "{n} موزّعًا",

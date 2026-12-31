@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A Stremio login made on the TV before its Harbor account goes to the primary profile, unless it has one. */
+/** A Stremio login made on the TV before its Loaf account goes to the primary profile, unless it has one. */
 class AdoptStremioTest {
     private val account = "acct"
     private val profile = "p1"

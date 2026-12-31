@@ -250,7 +250,7 @@ extension AppModel {
         let typed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         if field == SportsKey.key { return await keepSportsKey(p, typed) }
         do { _ = try await vault.writeSealedSetting(p.syncId, field, typed.isEmpty ? nil : typed) } catch {
-            center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
+            center.say(tr("Couldn't reach Loaf. Check your connection and try again."), bad: true)
             return false
         }
         if !p.isPrimary, !typed.isEmpty { await trackers.setSource(p.syncId, field, "own") }
@@ -304,7 +304,7 @@ extension AppModel {
     func signOutStremio(_ p: Profile) async {
         guard let login = await vault.stremioLogin(p.syncId) else { return }
         do { _ = try await vault.clearStremio(p.syncId, authKey: login.authKey) } catch {
-            center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
+            center.say(tr("Couldn't reach Loaf. Check your connection and try again."), bad: true)
         }
         await accountChanged()
     }
@@ -312,7 +312,7 @@ extension AppModel {
     /// Whose Stremio login the profile uses: another's, or its own when nil.
     func shareStremio(_ p: Profile, with other: Profile?) async {
         do { profilesChanged(try await harbor.setShareWith(p.syncId, other?.syncId)) } catch {
-            center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
+            center.say(tr("Couldn't reach Loaf. Check your connection and try again."), bad: true)
         }
         await accountChanged()
     }
@@ -326,7 +326,7 @@ extension AppModel {
         await readShelf()
     }
 
-    /// The shelf the active profile's addons are on: its Stremio account's, or Harbor's own.
+    /// The shelf the active profile's addons are on: its Stremio account's, or Loaf's own.
     func addonShelf() async -> AddonShelf? {
         guard let p = active else { return nil }
         return await shelf(of: holder(p))
@@ -347,7 +347,7 @@ extension AppModel {
             guard active?.syncId == p.syncId else { return }
             if center.shelf == nil { center.shelf = [] }
             center.here = addonsHere(besides: center.shelf)
-            center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
+            center.say(tr("Couldn't reach Loaf. Check your connection and try again."), bad: true)
         }
     }
 
@@ -433,7 +433,7 @@ extension AppModel {
 
     func streamFilter(_ id: String) -> CustomStreamFilter? { CustomStreamFilters.saved(settings).first { $0.id == id } }
 
-    // MARK: Harbor account
+    // MARK: Loaf account
 
     func deleteAccount(password: String) async -> String? {
         let account = harbor.accountId

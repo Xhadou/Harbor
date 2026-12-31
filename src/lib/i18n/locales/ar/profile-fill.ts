@@ -30,7 +30,7 @@ const profileFill: Record<string, string> = {
   "Save review": "حفظ المراجعة",
   "Review saved": "تم حفظ المراجعة",
   "Pick a star rating first": "اختر تقييمًا بالنجوم أولاً",
-  "Harbor is having trouble, try again in a moment": "يواجه Harbor مشكلة، حاول مرة أخرى بعد لحظة",
+  "Loaf is having trouble, try again in a moment": "يواجه Loaf مشكلة، حاول مرة أخرى بعد لحظة",
   Ratings: "التقييمات",
   "Move or hide your cards": "حرّك بطاقاتك أو أخفِها",
   "Watch time": "وقت المشاهدة",
@@ -67,10 +67,10 @@ const profileFill: Record<string, string> = {
   Added: "تمت الإضافة",
   "Unlike list": "إلغاء الإعجاب بالقائمة",
   "Like list": "الإعجاب بالقائمة",
-  "Harbor list": "قائمة Harbor",
+  "Loaf list": "قائمة Loaf",
   "Share list": "مشاركة القائمة",
   "List link": "رابط القائمة",
-  "{title} on Harbor": "{title} على Harbor",
+  "{title} on Loaf": "{title} على Loaf",
   "No location": "بدون موقع",
   title: "عنوان",
   titles: "عناوين",
@@ -146,8 +146,8 @@ const profileFill: Record<string, string> = {
   "Change banner": "تغيير اللافتة",
   "Add banner": "إضافة لافتة",
   "Could not load this profile": "تعذّر تحميل هذا الملف الشخصي",
-  "Something went wrong reaching Harbor. Check your connection and try again.":
-    "حدث خطأ أثناء الاتصال بـ Harbor. تحقّق من اتصالك وحاول مرة أخرى.",
+  "Something went wrong reaching Loaf. Check your connection and try again.":
+    "حدث خطأ أثناء الاتصال بـ Loaf. تحقّق من اتصالك وحاول مرة أخرى.",
   "No such captain": "قبطان غير موجود",
   "We could not find anyone at @{handle}. The handle may have changed or the profile was removed.":
     "لم نتمكّن من العثور على أحد في @{handle}. ربما تغيّر اسم المستخدم أو تمت إزالة الملف الشخصي.",

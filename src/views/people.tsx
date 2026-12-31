@@ -75,7 +75,7 @@ export function PeopleView({ init }: { init: PeopleInit }) {
       if (m.countries) setCountries(m.countries);
       if (Array.isArray(m.sources) && m.sources.length > 0) {
         setSources(m.sources);
-        // A list the service does not publish (such as the old Harbor Rank) moves to one it does.
+        // A list the service does not publish (such as the old Loaf Rank) moves to one it does.
         setSource((now) => (m.sources.includes(now) ? now : m.sources[0]));
       }
     });

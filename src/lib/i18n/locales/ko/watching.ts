@@ -15,8 +15,8 @@ const watching: Record<string, string> = {
   "Add new episodes to queue": "새 에피소드를 대기열에 추가",
   "Right-click a show and choose Add new episodes to queue.":
     "시리즈를 마우스 오른쪽 버튼으로 클릭하고 새 에피소드를 대기열에 추가를 선택하세요.",
-  "New episodes of these shows are added while Harbor is open. Removing a show keeps the episodes already in your queue.":
-    "Harbor가 열려 있는 동안 이 시리즈의 새 에피소드가 추가됩니다. 시리즈를 제거해도 이미 대기열에 있는 에피소드는 남습니다.",
+  "New episodes of these shows are added while Loaf is open. Removing a show keeps the episodes already in your queue.":
+    "Loaf가 열려 있는 동안 이 시리즈의 새 에피소드가 추가됩니다. 시리즈를 제거해도 이미 대기열에 있는 에피소드는 남습니다.",
   "Your queue is empty.": "대기열이 비어 있습니다.",
   "Clear this list?": "이 목록을 비울까요?",
   "Open your queue": "대기열 열기",

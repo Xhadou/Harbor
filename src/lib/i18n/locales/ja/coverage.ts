@@ -73,8 +73,8 @@ const coverage: Record<string, string> = {
   Characters: "キャラクター",
   Chime: "チャイム",
   Choose: "選択",
-  "Choose one season package. Harbor will match and download every available episode from it.":
-    "シーズンパックを1つ選択してください。Harborが照合し、含まれる利用可能な全エピソードをダウンロードします。",
+  "Choose one season package. Loaf will match and download every available episode from it.":
+    "シーズンパックを1つ選択してください。Loafが照合し、含まれる利用可能な全エピソードをダウンロードします。",
   "Choose where subtitle timing feedback appears and how large it is.":
     "字幕タイミングのフィードバックを表示する位置と大きさを選択してください。",
   "Choose who can see the friends on your profile":
@@ -151,8 +151,8 @@ const coverage: Record<string, string> = {
   Guide: "番組表",
   HI: "HI",
   Handle: "ハンドルネーム",
-  "Harbor found episode sources, but none was a downloadable package for {season}. Try another addon or refresh the sources.":
-    "Harborでエピソードのソースが見つかりましたが、{season}用にダウンロードできるパッケージはありませんでした。別のアドオンを試すか、ソースを更新してください。",
+  "Loaf found episode sources, but none was a downloadable package for {season}. Try another addon or refresh the sources.":
+    "Loafでエピソードのソースが見つかりましたが、{season}用にダウンロードできるパッケージはありませんでした。別のアドオンを試すか、ソースを更新してください。",
   Highlights: "ハイライト",
   Host: "ホスト",
   ID: "ID",
@@ -208,10 +208,10 @@ const coverage: Record<string, string> = {
   Ongoing: "連載中",
   Online: "オンライン",
   "Only me": "自分のみ",
-  "Open Harbor on desktop to verify ownership in your browser.":
-    "デスクトップでHarborを開き、ブラウザで所有権を確認してください。",
-  "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
-    "ブラウザでStremioを開きます。email、Facebook、Appleに対応しています。Harborがパスワードを取得することはありません。",
+  "Open Loaf on desktop to verify ownership in your browser.":
+    "デスクトップでLoafを開き、ブラウザで所有権を確認してください。",
+  "Opens Stremio in your browser. Works with email, Facebook, and Apple. Loaf never sees your password.":
+    "ブラウザでStremioを開きます。email、Facebook、Appleに対応しています。Loafがパスワードを取得することはありません。",
   "Page background": "ページの背景",
   Paid: "有料",
   Paste: "貼り付け",
@@ -234,8 +234,8 @@ const coverage: Record<string, string> = {
   Pulse: "パルス",
   Queue: "キュー",
   Queued: "キューに追加済み",
-  "Queued {queued} of {total} episodes. Harbor could not match every episode in this package.":
-    "全{total}話中{queued}話をキューに追加しました。Harborでは、このパッケージ内のすべてのエピソードを照合できませんでした。",
+  "Queued {queued} of {total} episodes. Loaf could not match every episode in this package.":
+    "全{total}話中{queued}話をキューに追加しました。Loafでは、このパッケージ内のすべてのエピソードを照合できませんでした。",
   Quiet: "静音",
   REC: "録画",
   Ratings: "評価",
@@ -296,7 +296,7 @@ const coverage: Record<string, string> = {
   "Sign in to pick up where you left off.": "ログインして続きから再生してください。",
   "Sign in to upload a custom image.": "カスタム画像をアップロードするにはログインしてください。",
   "Signed in as {username}": "{username}としてログイン中",
-  "Signed in to your Harbor account": "Harborアカウントにログイン済み",
+  "Signed in to your Loaf account": "Loafアカウントにログイン済み",
   Silent: "サイレント",
   Size: "サイズ",
   Someone: "不明なユーザー",
@@ -428,14 +428,14 @@ const coverage: Record<string, string> = {
   "· {n} noms": "· {n}ノミネート",
   "Big Picture": "ビッグピクチャー",
   "Leave Big Picture": "ビッグピクチャーを終了",
-  "A full screen, couch friendly Harbor for TVs, handhelds and big monitors.":
-    "テレビ、携帯ゲーム機、大型モニター向けの、ソファで快適に楽しめる全画面表示のHarborです。",
+  "A full screen, couch friendly Loaf for TVs, handhelds and big monitors.":
+    "テレビ、携帯ゲーム機、大型モニター向けの、ソファで快適に楽しめる全画面表示のLoafです。",
   "Show the Big Picture button": "ビッグピクチャーボタンを表示",
-  "Adds a Big Picture button to Harbor's navigation. Turn this off to keep it out of the way.":
-    "Harborのナビゲーションにビッグピクチャーボタンを追加します。邪魔になる場合はオフにできます。",
+  "Adds a Big Picture button to Loaf's navigation. Turn this off to keep it out of the way.":
+    "Loafのナビゲーションにビッグピクチャーボタンを追加します。邪魔になる場合はオフにできます。",
   "Open in Big Picture": "ビッグピクチャーで開く",
-  "Launch straight into Big Picture when Harbor starts. Press Esc at any time to leave.":
-    "Harborの起動時にビッグピクチャーを直接開きます。終了するにはいつでもEscを押してください。",
+  "Launch straight into Big Picture when Loaf starts. Press Esc at any time to leave.":
+    "Loafの起動時にビッグピクチャーを直接開きます。終了するにはいつでもEscを押してください。",
   "Almost done": "もうすぐ見終わります",
   "Jump back in": "続きから見る",
   "Couldn't load this title.": "このタイトルを読み込めませんでした。",
@@ -446,8 +446,8 @@ const coverage: Record<string, string> = {
   "Box office": "興行収入",
   Length: "上映時間",
   "Couldn't load your catalogs": "カタログを読み込めませんでした",
-  "Harbor couldn't reach the catalog servers. Check the connection and reopen Big Picture.":
-    "Harborからカタログサーバーに接続できませんでした。接続を確認して、ビッグピクチャーを開き直してください。",
+  "Loaf couldn't reach the catalog servers. Check the connection and reopen Big Picture.":
+    "Loafからカタログサーバーに接続できませんでした。接続を確認して、ビッグピクチャーを開き直してください。",
   Letters: "文字",
   Symbols: "記号",
   Space: "Space",
@@ -456,7 +456,7 @@ const coverage: Record<string, string> = {
   "Nothing saved yet. Add a title from any details page.":
     "まだ何も保存されていません。詳細ページからタイトルを追加してください。",
   "Your watchlist is empty.": "ウォッチリストは空です。",
-  "Search Harbor": "Harborを検索",
+  "Search Loaf": "Loafを検索",
   "{n} results": "{n}件の結果",
   "Looking...": "検索中...",
   "Start typing to search movies and series.": "入力して映画やシリーズを検索",
@@ -468,9 +468,8 @@ const coverage: Record<string, string> = {
   "Drifting poster wall behind the interface. Turn off on low power devices.":
     "画面の背後にポスターが流れます。省電力デバイスではオフにしてください。",
   "Controller navigation": "コントローラー操作",
-  "Use a gamepad or remote to move around Harbor": "ゲームパッドやリモコンでHarborを操作します",
-  "Launch straight into Big Picture when Harbor starts":
-    "Harborの起動時にBig Pictureを直接開きます",
+  "Use a gamepad or remote to move around Loaf": "ゲームパッドやリモコンでLoafを操作します",
+  "Launch straight into Big Picture when Loaf starts": "Loafの起動時にBig Pictureを直接開きます",
   "Quick panel": "クイックパネル",
   "No trailer available for {name}": "{name}の予告編はありません",
   "Loading trailer...": "予告編を読み込み中...",
@@ -512,8 +511,8 @@ const coverage: Record<string, string> = {
   "Moved subtitles 0.25 seconds later.": "字幕を0.25秒遅らせました。",
   "Moved subtitles 0.25 seconds earlier.": "字幕を0.25秒早めました。",
   Synced: "同期済み",
-  "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own.":
-    "字幕が早すぎたり遅すぎたりする場合、Harborが音声を解析してタイミングを自動調整します。",
+  "When a subtitle runs early or late, Loaf measures the speech and corrects the timing on its own.":
+    "字幕が早すぎたり遅すぎたりする場合、Loafが音声を解析してタイミングを自動調整します。",
   "Only embedded subtitles are available right now.": "現在は埋め込み字幕のみ利用できます。",
   "Search all sources again": "すべてのソースを再検索",
   "Aligned here": "ここに同期済み",
@@ -541,10 +540,10 @@ const coverage: Record<string, string> = {
     "どのエピソードにもソースが見つかりませんでした。更新するか、別のアドオンをお試しください。",
   "Queued {queued} of {total} episodes.": "{total}話中{queued}話をキューに追加しました。",
   "Could not queue these episodes.": "これらのエピソードをキューに追加できませんでした。",
-  "Harbor found episode sources for {season}, but none of them is a single downloadable package. It can still fetch the episodes one at a time.":
-    "Harborは{season}の各エピソードのソースを見つけましたが、一括ダウンロードできるパッケージはありません。エピソードを1話ずつ取得することはできます。",
-  "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
-    "どのアドオンからも{season}のダウンロード可能なパッケージが返されませんでした。Harborでエピソードを1話ずつ取得するか、ソースを更新できます。",
+  "Loaf found episode sources for {season}, but none of them is a single downloadable package. It can still fetch the episodes one at a time.":
+    "Loafは{season}の各エピソードのソースを見つけましたが、一括ダウンロードできるパッケージはありません。エピソードを1話ずつ取得することはできます。",
+  "None of your addons returned a downloadable package for {season}. Loaf can still fetch the episodes one at a time, or you can refresh the sources.":
+    "どのアドオンからも{season}のダウンロード可能なパッケージが返されませんでした。Loafでエピソードを1話ずつ取得するか、ソースを更新できます。",
   "Download episode by episode": "エピソードを1話ずつダウンロード",
   "Stop test": "テストを停止",
   "Test controller": "コントローラーをテスト",
@@ -552,11 +551,11 @@ const coverage: Record<string, string> = {
   Pointer: "ポインター",
   Dot: "ドット",
   "Controller cursor": "コントローラーカーソル",
-  "The pointer your right stick moves around Harbor. Pick a shape or use your own image.":
-    "右スティックでHarbor内を動かすポインターです。形を選ぶか、お好みの画像を使用できます。",
+  "The pointer your right stick moves around Loaf. Pick a shape or use your own image.":
+    "右スティックでLoaf内を動かすポインターです。形を選ぶか、お好みの画像を使用できます。",
   "Your own image": "お好みの画像",
-  "PNG, WEBP, SVG or GIF. Harbor shrinks it to 128px so it stays small on disk.":
-    "PNG、WEBP、SVG、GIFに対応。Harborが128pxに縮小するため、ディスク容量をほとんど使いません。",
+  "PNG, WEBP, SVG or GIF. Loaf shrinks it to 128px so it stays small on disk.":
+    "PNG、WEBP、SVG、GIFに対応。Loafが128pxに縮小するため、ディスク容量をほとんど使いません。",
   "Remove image": "画像を削除",
   "That image could not be used. Try a smaller PNG or WEBP.":
     "この画像は使用できませんでした。より小さいPNGまたはWEBPをお試しください。",
@@ -565,26 +564,26 @@ const coverage: Record<string, string> = {
     "離れた場所から見るテレビでは大きく、デスク用モニターでは小さく調整できます。",
   "{n} px": "{n} px",
   "Actual size on screen": "画面上の実サイズ",
-  "Harbor's full video engine. Plays anything you throw at it.":
-    "Harborのフル機能動画エンジン。どんな動画でも再生できます。",
-  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Harbor.":
-    "libmpvを読み込めなかったため、HTML5再生に切り替わりました。MKVなどの形式は再生できない場合があります。Linuxでは、お使いのディストリビューションのlibmpvパッケージをインストールしてからHarborを再起動してください。",
+  "Loaf's full video engine. Plays anything you throw at it.":
+    "Loafのフル機能動画エンジン。どんな動画でも再生できます。",
+  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Loaf.":
+    "libmpvを読み込めなかったため、HTML5再生に切り替わりました。MKVなどの形式は再生できない場合があります。Linuxでは、お使いのディストリビューションのlibmpvパッケージをインストールしてからLoafを再起動してください。",
   "{n} hours": "{n}時間",
   "{n} GB": "{n} GB",
-  "Another program already holds this port, usually a Stremio server that is running on this machine. Harbor tried its spare ports too. Stop that server, or leave it running and point Harbor at it in Remote streaming server below.":
-    "このポートは別のプログラムによって使用されています。通常は、このパソコンで実行中のStremioサーバーです。Harborは予備のポートも試しました。そのサーバーを停止するか、実行したまま下の「リモートストリーミングサーバー」でHarborの接続先に設定してください。",
+  "Another program already holds this port, usually a Stremio server that is running on this machine. Loaf tried its spare ports too. Stop that server, or leave it running and point Loaf at it in Remote streaming server below.":
+    "このポートは別のプログラムによって使用されています。通常は、このパソコンで実行中のStremioサーバーです。Loafは予備のポートも試しました。そのサーバーを停止するか、実行したまま下の「リモートストリーミングサーバー」でLoafの接続先に設定してください。",
   "Open here": "ここで開く",
   "Scan with your phone camera, or type the address above.":
     "スマートフォンのカメラでスキャンするか、上のアドレスを入力してください。",
-  "Harbor in a browser": "ブラウザー版Harbor",
+  "Loaf in a browser": "ブラウザー版Loaf",
   "This exact install, served as a web app. Open it on a phone, laptop or TV browser and it streams through this computer.":
-    "このHarbor環境をそのままウェブアプリとして利用できます。スマートフォン、ノートパソコン、テレビのブラウザーで開くと、このパソコン経由でストリーミングされます。",
+    "このLoaf環境をそのままウェブアプリとして利用できます。スマートフォン、ノートパソコン、テレビのブラウザーで開くと、このパソコン経由でストリーミングされます。",
   "Play, pause, seek, volume and casting from the couch.":
     "ソファから再生、一時停止、シーク、音量調整、キャストを操作できます。",
   "Turn pages, zoom and switch modes while you read on the big screen.":
     "大画面で読みながら、ページ送り、ズーム、モード切り替えを操作できます。",
-  "One switch serves Harbor on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
-    "上のスイッチをオンにすると、ネットワーク上でHarborを利用できます。スマートフォンで下のコードをスキャンするか、同じWi-Fi上のデバイスでアドレスを開いてください。",
+  "One switch serves Loaf on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
+    "上のスイッチをオンにすると、ネットワーク上でLoafを利用できます。スマートフォンで下のコードをスキャンするか、同じWi-Fi上のデバイスでアドレスを開いてください。",
   "Powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "このページのすべての機能に必要です。ウェブアプリ、スマートフォンリモコン、マンガリーダー用リモコンが利用できます。",
   "Flip the switch above and the addresses and scan codes appear here.":
@@ -602,17 +601,17 @@ const coverage: Record<string, string> = {
   "780px (large)": "780px（大きめ）",
   "780px (small)": "780px（小さめ）",
   "Also Known As": "別名",
-  "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
-    "Harborに戻り、「マンガ」>「ソースを設定」>「自分のサーバー」を開いて、サーバーのアドレスを貼り付けます（例: {localUrl}。別のマシンで動作している場合は、{lanUrl}のようなLAN IPアドレス）。",
+  "Back in Loaf: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
+    "Loafに戻り、「マンガ」>「ソースを設定」>「自分のサーバー」を開いて、サーバーのアドレスを貼り付けます（例: {localUrl}。別のマシンで動作している場合は、{lanUrl}のようなLAN IPアドレス）。",
   "Controller preview": "コントローラーのプレビュー",
   "Couldn't save that font. It may be invalid, or storage is full.":
     "フォントを保存できませんでした。フォントが無効か、ストレージの空き容量が不足している可能性があります。",
   "Download and run Suwayomi Server:": "Suwayomi Serverをダウンロードして起動します:",
   "Expand {title} image": "{title}の画像を拡大",
-  "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
-    "Harborには実験的なプラグイン実行環境もあります。ソースプラグインを作成する場合は、Harborリポジトリの{path}を参照してください。信頼できるリポジトリのプラグインだけをインストールしてください。",
-  "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
-    "Harborにマンガやスクレイパーは同梱されていません。Harborはリーダーです。ソースはご自身で追加してください。各ソースのコンテンツはHarborではなく、そのソースの運営者に帰属します。ソースを追加する方法は2つあります。",
+  "Loaf also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Loaf repository. Only install plugins from repositories you trust.":
+    "Loafには実験的なプラグイン実行環境もあります。ソースプラグインを作成する場合は、Loafリポジトリの{path}を参照してください。信頼できるリポジトリのプラグインだけをインストールしてください。",
+  "Loaf ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Loaf. There are two ways to add sources.":
+    "Loafにマンガやスクレイパーは同梱されていません。Loafはリーダーです。ソースはご自身で追加してください。各ソースのコンテンツはLoafではなく、そのソースの運営者に帰属します。ソースを追加する方法は2つあります。",
   "Import failed": "インポートに失敗しました",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "「マンガ」>「ソースを設定」>「ローカルフォルダー」を開き、所有しているマンガのフォルダー（CBZファイルまたは画像フォルダー）を選択します。",
@@ -645,8 +644,8 @@ const coverage: Record<string, string> = {
   heard: "聞こえた位置",
   of: "/",
   orig: "元の位置",
-  "Open the signed-in user's own Harbor profile immediately when its handle is loaded. Returns true when navigation starts and false otherwise.":
-    "サインイン中のユーザーのハンドルが読み込まれたら、そのユーザー自身のHarborプロフィールをすぐに開きます。ナビゲーションが開始された場合はtrue、それ以外の場合はfalseを返します。",
+  "Open the signed-in user's own Loaf profile immediately when its handle is loaded. Returns true when navigation starts and false otherwise.":
+    "サインイン中のユーザーのハンドルが読み込まれたら、そのユーザー自身のLoafプロフィールをすぐに開きます。ナビゲーションが開始された場合はtrue、それ以外の場合はfalseを返します。",
   "AI search failed.": "AI検索に失敗しました。",
   "Add a debrid provider in Settings first.":
     "先に「設定」でデブリッドプロバイダーを追加してください。",
@@ -659,9 +658,9 @@ const coverage: Record<string, string> = {
     "このP2Pソースを準備できませんでした。接続可能なピアがない可能性があります。もう一度試すか、別のソースを選択してください。",
   "Direct torrent streaming is turned off. Turn it on in Settings > P2P & servers to stream torrents without a debrid.":
     "Torrentの直接ストリーミングがオフになっています。デブリッドを使わずにTorrentをストリーミングするには、「設定」>「P2Pとサーバー」でオンにしてください。",
-  "Harbor could not open your browser.": "Harborでブラウザーを開けませんでした。",
-  "Harbor's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.":
-    "HarborのP2Pエンジンを起動しています。数秒後に自動で解消し、「再生」を使用できるようになります。",
+  "Loaf could not open your browser.": "Loafでブラウザーを開けませんでした。",
+  "Loaf's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.":
+    "LoafのP2Pエンジンを起動しています。数秒後に自動で解消し、「再生」を使用できるようになります。",
   Minus: "マイナス",
   "None of your debrid services could deliver a working file. Pick another stream.":
     "どのデブリッドサービスからも再生可能なファイルを取得できませんでした。別のストリームを選択してください。",
@@ -689,8 +688,8 @@ const coverage: Record<string, string> = {
     "これは未処理のNZBファイルです。先にSABnzbdまたはNZBGetでダウンロードしてから再生してください。",
   "This source isn't ready on your debrid yet. Try it again in a moment or pick another.":
     "このソースはデブリッド側でまだ準備できていません。しばらくしてからもう一度試すか、別のソースを選択してください。",
-  "This source only opens in an external browser, not in Harbor's player.":
-    "このソースはHarborのプレーヤーではなく、外部ブラウザーでのみ開けます。",
+  "This source only opens in an external browser, not in Loaf's player.":
+    "このソースはLoafのプレーヤーではなく、外部ブラウザーでのみ開けます。",
   "This stream has no playable source.": "このストリームには再生可能なソースがありません。",
   "This stream isn't cached on your debrid yet. Try a different one from the list.":
     "このストリームはデブリッドにまだキャッシュされていません。リストから別のストリームをお試しください。",
@@ -705,16 +704,16 @@ const coverage: Record<string, string> = {
     "デブリッドキーが拒否されました。「設定」で確認してください。",
   "Your debrid served a placeholder/error video instead of the real file. Pick another stream.":
     "デブリッドから実際のファイルではなく、プレースホルダーまたはエラー動画が返されました。別のストリームを選択してください。",
-  "Your debrid service doesn't support queueing torrents from Harbor yet.":
-    "お使いのデブリッドサービスは、HarborからのTorrentのキュー追加にまだ対応していません。",
+  "Your debrid service doesn't support queueing torrents from Loaf yet.":
+    "お使いのデブリッドサービスは、LoafからのTorrentのキュー追加にまだ対応していません。",
   "Your debrid subscription has expired.": "デブリッドのサブスクリプションが期限切れです。",
   "Your debrid took too long to respond. Hit Play again, or try another stream.":
     "デブリッドからの応答に時間がかかりすぎました。もう一度「再生」を押すか、別のストリームをお試しください。",
   "Your {name} subscription looks expired.": "{name}のサブスクリプションは期限切れのようです。",
   "{name} is over its traffic or fair-use limit right now.":
     "{name}は現在、通信量またはフェアユースの上限に達しています。",
-  "{name} is rate-limiting Harbor right now.":
-    "{name}は現在、Harborからのリクエスト数を制限しています。",
+  "{name} is rate-limiting Loaf right now.":
+    "{name}は現在、Loafからのリクエスト数を制限しています。",
   "{name} is temporarily unavailable (server error).":
     "{name}は一時的に利用できません（サーバーエラー）。",
   "{name} rejected your API key.": "{name}がお使いのAPIキーを拒否しました。",
@@ -737,8 +736,8 @@ const coverage: Record<string, string> = {
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
     "「ストリーミングソース」でJellyfin、Emby、またはPlexに接続してください。",
   "Connect and sync": "接続して同期",
-  "Connect books you own, reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.":
-    "所有している本、読書ソース、メタデータサービスを接続します。各ソースをご自身で管理したまま、Harborが本棚を一貫した状態に保ちます。",
+  "Connect books you own, reading sources, and metadata services. Loaf keeps the shelf coherent while every source stays under your control.":
+    "所有している本、読書ソース、メタデータサービスを接続します。各ソースをご自身で管理したまま、Loafが本棚を一貫した状態に保ちます。",
   "Connect home server": "ホームサーバーに接続",
   "Connect now": "今すぐ接続",
   "Connect server": "サーバーに接続",
@@ -750,12 +749,12 @@ const coverage: Record<string, string> = {
   "Download selected ({n})": "選択した項目をダウンロード（{n}件）",
   "Edit home server": "ホームサーバーを編集",
   "Every…": "間隔を選択…",
-  "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
-    "Harborは本をホストしません。このデバイスのフォルダーを開くか、ソース拡張機能をインストールするか、ご自身のサーバーに接続してください。メタデータは本の情報を提供しますが、Harborで本を開くにはソースが必要です。",
-  "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
-    "HarborがブラウザーでPlexを開きます。PlexのパスワードをHarborに入力することはありません。",
-  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider’s default port. Credentials are stored separately.":
-    "HarborはHTTP、HTTPS、リバースプロキシ、プロバイダーの既定ポートを順に試します。認証情報は別に保存されます。",
+  "Loaf does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Loaf open it.":
+    "Loafは本をホストしません。このデバイスのフォルダーを開くか、ソース拡張機能をインストールするか、ご自身のサーバーに接続してください。メタデータは本の情報を提供しますが、Loafで本を開くにはソースが必要です。",
+  "Loaf opens Plex in your browser. Your Plex password is never entered in Loaf.":
+    "LoafがブラウザーでPlexを開きます。PlexのパスワードをLoafに入力することはありません。",
+  "Loaf tries HTTP, HTTPS, reverse proxies, and the provider’s default port. Credentials are stored separately.":
+    "LoafはHTTP、HTTPS、リバースプロキシ、プロバイダーの既定ポートを順に試します。認証情報は別に保存されます。",
   "Home server": "ホームサーバー",
   "Home server quality": "ホームサーバーの画質",
   "Home servers": "ホームサーバー",
@@ -819,11 +818,11 @@ const coverage: Record<string, string> = {
   "Machine-translated": "機械翻訳",
   "Direct/debrid only": "直接/debridのみ",
   "Match subtitles across languages (experimental)": "異なる言語間で字幕を照合（試験的）",
-  "When the audio and subtitle use different languages, Harbor compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
-    "音声と字幕の言語が異なる場合、Harborは同じリリースに対応する音声言語の字幕と比較します。すべての安全性チェックを測定できない限り、修正は提案のみです。",
+  "When the audio and subtitle use different languages, Loaf compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
+    "音声と字幕の言語が異なる場合、Loafは同じリリースに対応する音声言語の字幕と比較します。すべての安全性チェックを測定できない限り、修正は提案のみです。",
   "New York Times": "New York Times",
-  "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
-    "Harborが直接およびdebridソース、P2Pトレントのどちらを優先するか、または両方を表示するかを選択します。",
+  "Choose whether Loaf prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
+    "Loafが直接およびdebridソース、P2Pトレントのどちらを優先するか、または両方を表示するかを選択します。",
   "Use {name}'s": "{name}のものを使う",
   "Use my own": "自分のものを使う",
   "Using {name}'s key.": "{name}のキーを使用しています。",
@@ -837,14 +836,14 @@ const coverage: Record<string, string> = {
   "Search movies and shows to add": "追加する映画と番組を検索",
   "Powers everything on this page: the web app and the phone remote.":
     "このページのすべての機能に必要です。ウェブアプリとスマートフォンリモコンが利用できます。",
-  "Harbor on your other devices: the web app and the phone remote.":
-    "他のデバイスでも Harbor を利用できます。Web アプリとスマートフォンのリモコンがあります。",
-  "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
-    "ブラウザ版Harborやスマートフォンリモコンをお探しですか？これらは「リモコン」ページに移動しました。",
+  "Loaf on your other devices: the web app and the phone remote.":
+    "他のデバイスでも Loaf を利用できます。Web アプリとスマートフォンのリモコンがあります。",
+  "Looking for Loaf in your browser or the phone remote? They moved to the Remotes page.":
+    "ブラウザ版Loafやスマートフォンリモコンをお探しですか？これらは「リモコン」ページに移動しました。",
   "Download a movie or episode and it will appear here with its progress and offline status.":
     "映画またはエピソードをダウンロードすると、進行状況とオフライン状態がここに表示されます。",
-  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
-    "Harborが知らないサイトでストリームを探す小さなスクリプトです。あなたが選んだリポジトリからインストールします。",
+  "Small scripts that find streams on sites Loaf does not know about, installed from repositories you choose.":
+    "Loafが知らないサイトでストリームを探す小さなスクリプトです。あなたが選んだリポジトリからインストールします。",
   "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
     "クレジットのタイミングが分からないとき、エピソードの終わりの何秒前に「次のエピソード」カードを表示するか。タイミングが分かれば、クレジットの開始とともに表示します。",
   "Host options": "ホストのオプション",

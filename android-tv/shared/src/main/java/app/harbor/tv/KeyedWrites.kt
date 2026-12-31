@@ -33,7 +33,7 @@ internal fun over(old: JsonElement?, new: JsonElement, known: Set<String> = empt
 
 /**
  * One keyed store with `key` written at `t`, or removed at `t` when `value` is null. A set's
- * entries carry only their time (keyed-merge.ts trackStore). What a newer Harbor put in the store, the
+ * entries carry only their time (keyed-merge.ts trackStore). What a newer Loaf put in the store, the
  * entry or its value stays, but for the fields named in `known`, which are this value's to give or leave out.
  */
 internal fun keyedWith(store: JsonElement?, key: String, t: Long, value: JsonElement?, set: Boolean = false, known: Set<String> = emptySet()): JsonObject {
@@ -173,7 +173,7 @@ internal fun editAddons(next: MutableMap<String, JsonElement>, before: List<Addo
     if (store != null) next["addons"] = store
 }
 
-/** A title on the watchlist Harbor keeps, and every id it is known by there. */
+/** A title on the watchlist Loaf keeps, and every id it is known by there. */
 internal class KeptTitle(val item: LibItem, val forms: List<String>)
 
 /** The watchlist of a profile without a Stremio login; the IMDb id is used where there is one. */

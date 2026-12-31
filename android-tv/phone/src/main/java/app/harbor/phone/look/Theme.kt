@@ -33,7 +33,7 @@ object Theme {
     val inkMuted = Color.White.copy(alpha = 0.64f)
     val inkSubtle = Color.White.copy(alpha = 0.42f)
     val danger = Color(0xFFFF6961)
-    /** A switch that is on: Harbor has no accent, and the knob is white. */
+    /** A switch that is on: Loaf has no accent, and the knob is white. */
     val on = Color(0.5f, 0.5f, 0.5f)
 
     /** From the screen's edge to what is on a page. */

@@ -20,29 +20,29 @@ export type EpisodeIdentity = {
 
 /**
  * Known TMDb anime series where all broadcast episodes are cataloged under
- * Season 1 with continuous absolute numbering, while TVDB/Harbor divides them
+ * Season 1 with continuous absolute numbering, while TVDB/Loaf divides them
  * into multiple seasons.
  */
 export const KNOWN_TMDB_SINGLE_SEASON_ANIME = new Set<number>([
-  65942, // Re:ZERO -Starting Life in Another World- (85 episodes in S1 on TMDb, 4 seasons in TVDB/Harbor)
-  37854, // One Piece (1100+ episodes in S1 on TMDb, 21+ seasons in TVDB/Harbor)
-  46260, // Naruto (220 episodes in S1 on TMDb, 5 seasons in TVDB/Harbor)
-  31910, // Naruto Shippuden (500 episodes in S1 on TMDb, 21 seasons in TVDB/Harbor)
-  30984, // Bleach (366 episodes in S1 on TMDb, 16 seasons in TVDB/Harbor)
-  73223, // Black Clover (170 episodes in S1 on TMDb, 4 seasons in TVDB/Harbor)
-  12971, // Dragon Ball Z (291 episodes in S1 on TMDb, 9 seasons in TVDB/Harbor)
-  12609, // Dragon Ball (153 episodes in S1 on TMDb, 9 seasons in TVDB/Harbor)
-  46298, // Hunter x Hunter (2011) (148 episodes in S1 on TMDb, 6 seasons in TVDB/Harbor)
-  57243, // Gintama (201 episodes in S1 on TMDb, 8 seasons in TVDB/Harbor)
-  46261, // Fairy Tail (175 episodes in S1 on TMDb, 9 seasons in TVDB/Harbor)
+  65942, // Re:ZERO -Starting Life in Another World- (85 episodes in S1 on TMDb, 4 seasons in TVDB/Loaf)
+  37854, // One Piece (1100+ episodes in S1 on TMDb, 21+ seasons in TVDB/Loaf)
+  46260, // Naruto (220 episodes in S1 on TMDb, 5 seasons in TVDB/Loaf)
+  31910, // Naruto Shippuden (500 episodes in S1 on TMDb, 21 seasons in TVDB/Loaf)
+  30984, // Bleach (366 episodes in S1 on TMDb, 16 seasons in TVDB/Loaf)
+  73223, // Black Clover (170 episodes in S1 on TMDb, 4 seasons in TVDB/Loaf)
+  12971, // Dragon Ball Z (291 episodes in S1 on TMDb, 9 seasons in TVDB/Loaf)
+  12609, // Dragon Ball (153 episodes in S1 on TMDb, 9 seasons in TVDB/Loaf)
+  46298, // Hunter x Hunter (2011) (148 episodes in S1 on TMDb, 6 seasons in TVDB/Loaf)
+  57243, // Gintama (201 episodes in S1 on TMDb, 8 seasons in TVDB/Loaf)
+  46261, // Fairy Tail (175 episodes in S1 on TMDb, 9 seasons in TVDB/Loaf)
   2362, // Detective Conan (1000+ episodes in S1 on TMDb)
-  70881, // Boruto: Naruto Next Generations (293 episodes in S1 on TMDb, 6 seasons in TVDB/Harbor)
-  1434, // Yu-Gi-Oh! (224 episodes in S1 on TMDb, 5 seasons in TVDB/Harbor)
-  46262, // Inuyasha (167 episodes in S1 on TMDb, 7 seasons in TVDB/Harbor)
-  1433, // Sailor Moon (200 episodes in S1 on TMDb, 5 seasons in TVDB/Harbor)
-  45790, // JoJo's Bizarre Adventure (152 episodes in S1 on TMDb, 5 seasons in TVDB/Harbor)
-  60572, // Haikyu!! (85 episodes in S1 on TMDb, 4 seasons in TVDB/Harbor)
-  67075, // Food Wars! Shokugeki no Soma (86 episodes in S1 on TMDb, 5 seasons in TVDB/Harbor)
+  70881, // Boruto: Naruto Next Generations (293 episodes in S1 on TMDb, 6 seasons in TVDB/Loaf)
+  1434, // Yu-Gi-Oh! (224 episodes in S1 on TMDb, 5 seasons in TVDB/Loaf)
+  46262, // Inuyasha (167 episodes in S1 on TMDb, 7 seasons in TVDB/Loaf)
+  1433, // Sailor Moon (200 episodes in S1 on TMDb, 5 seasons in TVDB/Loaf)
+  45790, // JoJo's Bizarre Adventure (152 episodes in S1 on TMDb, 5 seasons in TVDB/Loaf)
+  60572, // Haikyu!! (85 episodes in S1 on TMDb, 4 seasons in TVDB/Loaf)
+  67075, // Food Wars! Shokugeki no Soma (86 episodes in S1 on TMDb, 5 seasons in TVDB/Loaf)
 ]);
 
 const singleSeasonCache = new Map<number, boolean>();

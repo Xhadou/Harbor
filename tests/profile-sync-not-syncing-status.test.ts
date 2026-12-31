@@ -35,7 +35,7 @@ test("the Settings sync status says when something is too large to sync", () => 
 
 test("a failed sync is the more urgent message, and being signed out outranks both", () => {
   assert.match(read({ notSyncing: 1, lastError: "network" }).line, /couldn't finish/);
-  assert.match(read({ notSyncing: 1, phase: "signed-out" }).line, /Sign in to Harbor/);
+  assert.match(read({ notSyncing: 1, phase: "signed-out" }).line, /Sign in to Loaf/);
   assert.match(read({ notSyncing: 1 }, false).line, /Choose a profile/);
 });
 

@@ -8,7 +8,7 @@ import { flushCloudSync } from "@/views/player/hooks/use-stremio-sync";
 export const WINDOW_CLOSED_EVENT = "harbor://window-closed";
 
 /**
- * On a Mac, closing the window leaves Harbor running. The page's share of that:
+ * On a Mac, closing the window leaves Loaf running. The page's share of that:
  * leave full screen (the native side waits for it before hiding the window) and
  * save what quitting would save, since ⌘Q from the Dock later gives no chance to.
  * The player pauses itself (`usePauseOnInactive`).

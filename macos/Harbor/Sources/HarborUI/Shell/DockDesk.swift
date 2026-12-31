@@ -2,7 +2,7 @@ import AppKit
 import HarborKit
 import Observation
 
-/// The Dock icon's menu, while Harbor runs and for when it is quit (native-dock-state.ts), and what
+/// The Dock icon's menu, while Loaf runs and for when it is quit (native-dock-state.ts), and what
 /// is done with a choice from either.
 @MainActor
 public final class DockDesk: NSObject {
@@ -13,7 +13,7 @@ public final class DockDesk: NSObject {
 
     init(app: AppModel) { self.app = app }
 
-    /// Takes up what was chosen while Harbor was quit, then keeps the saved menu in step.
+    /// Takes up what was chosen while Loaf was quit, then keeps the saved menu in step.
     func start() {
         if app.phase == .who, let choice = DockChoice.take(in: AppPaths.support) {
             let plan = choice.plan(profiles: app.profiles) { app.hasPin($0) }
@@ -29,7 +29,7 @@ public final class DockDesk: NSObject {
         }
     }
 
-    // MARK: While Harbor is quit
+    // MARK: While Loaf is quit
 
     private func keep() {
         guard let menu = quitMenu, menu != kept else { return }

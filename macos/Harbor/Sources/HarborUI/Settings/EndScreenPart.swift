@@ -30,7 +30,7 @@ struct EndScreenPart: View {
                                trKey("Show More Like This after the latest aired episode, even when future episodes are listed. It still won't appear before the latest aired episode."), shown: { !off($0) }),
         SettingsRow(id: "endScreenCountdownSec", label: trKey("Countdown"), desc: trKey("Act automatically if nothing is chosen before time runs out."), shown: { !off($0) },
                     get: { .bool(countdown($0) > 0) }, set: { $0.change("endScreenCountdownSec", $1.looseBool == true ? 15 : 0) }),
-        SettingsRow(id: "endScreenCountdownSec.length", label: trKey("Countdown length"), desc: trKey("How long Harbor waits before acting on the countdown."),
+        SettingsRow(id: "endScreenCountdownSec.length", label: trKey("Countdown length"), desc: trKey("How long Loaf waits before acting on the countdown."),
                     control: .menu { _ in EndScreenRule.countdowns.map { SettingsOption(value: JSON($0), label: tr("{n}s", ["n": $0]), plain: true) } },
                     shown: { !off($0) && countdown($0) > 0 }, get: { $0.setting("endScreenCountdownSec") }, set: { $0.change("endScreenCountdownSec", $1) }),
         SettingsCatalog.segments("endScreenOnZero", trKey("When the countdown ends"), trKey("Close the player, or start whichever recommendation is focused."),

@@ -23,7 +23,7 @@ public actor SportsAccount {
         self.key = JS.trim(key); leagues = data.apiSports; self.reach = reach; self.now = now
     }
 
-    /// `HUB_TO_API`: which of Harbor's leagues the account answers for.
+    /// `HUB_TO_API`: which of Loaf's leagues the account answers for.
     static let covered = ["EGYPT": "EGY", "QATAR": "QSL", "UAE": "UAE", "KHL": "KHL"]
     private func league(_ tag: String) -> SportsLeague? { Self.covered[tag].flatMap { k in leagues.first { $0.key == k } } }
     private func sport(_ l: SportsLeague) -> Sport { l.path.hasPrefix("hockey/") ? .hockey : .football }

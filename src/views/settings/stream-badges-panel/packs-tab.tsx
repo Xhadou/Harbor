@@ -113,7 +113,7 @@ function PacksSection() {
     <Section
       title={t("Packs & import")}
       subtitle={t(
-        "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link imports here too.",
+        "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Loaf's built-in badges. Anything shared as a badges.json link imports here too.",
       )}
     >
       <div ref={packsRef} className="grid grid-cols-1 gap-3 lg:grid-cols-2">
@@ -223,7 +223,7 @@ function CommunityInstalledSection() {
     <Section
       title={t("Downloaded from community")}
       subtitle={t(
-        "Badge art packs you installed from the community store. Remove one to put its badges back to Harbor's default.",
+        "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.",
       )}
     >
       {packs.map((p) => (
@@ -278,7 +278,7 @@ export function PacksTab() {
       },
     ],
     armed
-      ? "Every badge goes back to Harbor's art and every custom rule is removed. There is no undo."
+      ? "Every badge goes back to Loaf's art and every custom rule is removed. There is no undo."
       : undefined,
   );
 
@@ -286,9 +286,7 @@ export function PacksTab() {
     <>
       <Section
         title={t("Where badges come from")}
-        subtitle={t(
-          "A pack swaps Harbor's built-in badge art, or adds whole new badges of its own.",
-        )}
+        subtitle={t("A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.")}
       >
         <SRow
           title={t("Curated packs and link import")}

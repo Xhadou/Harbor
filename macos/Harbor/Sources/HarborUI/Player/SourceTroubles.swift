@@ -50,7 +50,7 @@ struct SourceError: Equatable {
     var host: String?
     var title: String
     var detail: String
-    /// Harbor went through all it had.
+    /// Loaf went through all it had.
     var exhausted = false
     /// Nothing came so far; it still may.
     var silent = false
@@ -61,26 +61,26 @@ struct SourceError: Equatable {
 
     /// A clip came in place of the film, and there is no other source to try.
     init(placeholder: Bool) {
-        title = tr("Harbor couldn't play this source")
+        title = tr("Loaf couldn't play this source")
         detail = tr("Last source wasn't actually cached on your debrid yet. Pick another from the list.")
     }
 
     init(status: Int?, host: String?, exhausted: Bool = false) {
         self.status = status; self.host = host; self.exhausted = exhausted
         if exhausted {
-            title = tr("Harbor couldn't start any source")
-            detail = tr("Every source Harbor tried failed to start. Pick a different one, or try again in a moment.")
+            title = tr("Loaf couldn't start any source")
+            detail = tr("Every source Loaf tried failed to start. Pick a different one, or try again in a moment.")
         } else if status == 0 {
             title = tr("This source didn't respond")
             detail = tr("The provider's server could not be reached. It may be offline, or you have no connection.")
         } else if let status, status >= 500 {
             title = tr("This source is down")
-            detail = tr("The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source.")
+            detail = tr("The provider's server returned an error. Nothing on Loaf's side can fix this. Pick another source.")
         } else if let status, status >= 400 {
             title = tr("This source rejected the stream")
             detail = tr("The provider refused the request. The link is likely expired, region locked, or out of quota.")
         } else {
-            title = tr("Harbor couldn't play this source")
+            title = tr("Loaf couldn't play this source")
             detail = tr("The source responded but the stream would not open. Try a different one.")
         }
     }

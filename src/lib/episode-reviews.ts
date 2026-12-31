@@ -4,7 +4,7 @@ import { fetchCommentsStrict } from "@/lib/trakt/comments";
 // Reviews for a single episode, merged from two public sources:
 //  - IMDb user reviews of the episode itself (each with the reviewer's /10 rating), read from
 //    IMDb's public GraphQL endpoint;
-//  - Trakt comments on the episode (with the commenter's own rating), through Harbor's
+//  - Trakt comments on the episode (with the commenter's own rating), through Loaf's
 //    existing Trakt client.
 // Both are read a page at a time, so the dialog only asks for more when the reader does.
 

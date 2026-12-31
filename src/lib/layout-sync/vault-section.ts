@@ -215,12 +215,12 @@ export function scheduleVaultRefresh(delayMs = 1500): void {
 
 export const STREMIO_SESSION_CHANGED = "harbor:stremio-session-changed";
 
-/** Reseal when a Stremio sign-in changes; forget the key on a Harbor sign-out. Returns a stop. */
+/** Reseal when a Stremio sign-in changes; forget the key on a Loaf sign-out. Returns a stop. */
 export function startVaultTriggers(): () => void {
   const refresh = () => scheduleVaultRefresh();
   const onSignedOut = (e: Event) => {
     const id = (e as CustomEvent<{ accountId?: string }>).detail?.accountId;
-    // The Harbor sign-in is one for every profile, so it is either still here or gone.
+    // The Loaf sign-in is one for every profile, so it is either still here or gone.
     if (id) forgetVaultKeyOnSignOut(id, (accountId) => currentAuthor()?.id === accountId);
   };
   window.addEventListener(STREMIO_SESSION_CHANGED, refresh);

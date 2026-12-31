@@ -188,7 +188,7 @@ fun CollectionsPage() {
     }
 }
 
-/** Harbor's own choice comes without a picture, which is asked for once the card is there to be seen. */
+/** Loaf's own choice comes without a picture, which is asked for once the card is there to be seen. */
 @Composable
 private fun art(s: SagaRef): String? {
     val desk = LocalBrowseDesk.current

@@ -3,7 +3,7 @@ import ImageIO
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A group's picture, or Harbor's own mark.
+/// A group's picture, or Loaf's own mark.
 struct GroupPicture: View {
     let image: String?
     let width: CGFloat
@@ -363,7 +363,7 @@ private struct GroupEditor: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Button(reading ? tr("Loading…") : tr("Upload image"), systemImage: "square.and.arrow.up") { picking = true }.disabled(reading)
                         if image != nil { Button(tr("Remove image")) { withAnimation(Motion.quick) { draft.image = nil; address = "" } }.transition(.opacity) }
-                        Text(tr("Leave the image empty to use the Harbor logo.")).font(Typeface.small).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
+                        Text(tr("Leave the image empty to use the Loaf logo.")).font(Typeface.small).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
                     }
                     .buttonStyle(PillButton())
                 }

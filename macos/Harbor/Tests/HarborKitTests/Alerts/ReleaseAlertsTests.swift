@@ -24,7 +24,7 @@ import Testing
         #expect(await look() == 0)
         list += [film("b", "2026-12-25"), film("c", "2026-12-26")]
         #expect(await look() == 1)
-        #expect(await sent.all.map(\.text) == ["Harbor: 1 upcoming release from your library"])
+        #expect(await sent.all.map(\.text) == ["Loaf: 1 upcoming release from your library"])
         #expect(await look() == 0)
     }
 

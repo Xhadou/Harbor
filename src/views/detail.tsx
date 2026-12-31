@@ -1951,7 +1951,7 @@ export function DetailView({
     }
     if (
       !result.outcomes.some(
-        (outcome) => outcome.provider === "Harbor" && outcome.status === "updated",
+        (outcome) => outcome.provider === "Loaf" && outcome.status === "updated",
       )
     )
       revert();

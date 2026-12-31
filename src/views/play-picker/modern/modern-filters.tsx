@@ -107,7 +107,7 @@ export function ModernFilters({
     return behindMore ? [MORE_FILTERS, ...ways] : ways;
   };
   const narrowed = Object.keys(filters).length > 0 || cachedOnly;
-  // No debrid's key is needed in Harbor: an add-on that gathers others can hold it.
+  // No debrid's key is needed in Loaf: an add-on that gathers others can hold it.
   const cachedUseful = streams.some(startsAtOnce);
 
   const showCachedOnly = (on: boolean) => {

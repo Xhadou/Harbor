@@ -200,7 +200,7 @@ suspend fun episodesFor(gate: KidsGate, id: String, type: String, videos: suspen
 }
 
 /**
- * A tapped reminder, held until its profile is in; whoever else comes in finds only Harbor open. One that was in
+ * A tapped reminder, held until its profile is in; whoever else comes in finds only Loaf open. One that was in
  * already is asked for its PIN, where it has one; one that comes in has just typed it.
  */
 class ReminderDoor(
@@ -290,7 +290,7 @@ class AlarmNotices(private val context: Context) : NoticeBox {
 
         fun allowed(context: Context): Boolean = context.getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() == true
 
-        /** Harbor's own page of notices in the phone's settings. */
+        /** Loaf's own page of notices in the phone's settings. */
         fun openSettings(context: Context) = context.startActivity(
             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
@@ -329,7 +329,7 @@ class ReminderMenu(
             Says.say(tr("Reminder removed"), "alarm")
         } else ask {
             desk.set(Reminder(t.imdb_id ?: t.id, t.name, t.poster))
-            if (refused()) Says.offer(tr("Notifications are off for Harbor"), "bell.slash", tr("Open Settings"), settings)
+            if (refused()) Says.offer(tr("Notifications are off for Loaf"), "bell.slash", tr("Open Settings"), settings)
             else Says.say(tr("Reminder set"), "alarm")
         }
     }
@@ -363,7 +363,7 @@ fun RemindersSheet(desk: ReminderDesk, done: () -> Unit) {
     LazyColumn(Modifier.fillMaxWidth()) {
         if (!allowed && list.isNotEmpty()) item("refused") {
             Column(Modifier.padding(horizontal = Theme.inset, vertical = 8.dp), Arrangement.spacedBy(10.dp)) {
-                Text(tr("Notifications are off for Harbor"), style = Type.headline)
+                Text(tr("Notifications are off for Loaf"), style = Type.headline)
                 Text(tr("Your phone won't show your reminders until you allow them in its settings."), color = Theme.inkMuted, style = Type.subheadline)
                 GlassButton(tr("Open Settings")) { AlarmNotices.openSettings(context) }
             }

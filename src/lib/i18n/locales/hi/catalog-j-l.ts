@@ -72,12 +72,12 @@ const catalogJL: Record<string, string> = {
   "If inactive for": "अगर इतने समय से निष्क्रिय",
   "1 month": "1 महीना",
   "Your recovery key": "आपकी रिकवरी कुंजी",
-  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
-    "इसे पासवर्ड मैनेजर में सहेजें या लिख लें। Harbor इसे दोबारा नहीं दिखा सकता, और अगर आपका कोई डिवाइस पास न हो तो यही वापस आने का रास्ता है।",
+  "Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around.":
+    "इसे पासवर्ड मैनेजर में सहेजें या लिख लें। Loaf इसे दोबारा नहीं दिखा सकता, और अगर आपका कोई डिवाइस पास न हो तो यही वापस आने का रास्ता है।",
   "I've saved it": "मैंने सहेज ली",
   "Approve from another device": "दूसरे डिवाइस से मंज़ूरी दें",
-  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
-    "जिस डिवाइस पर आपके साइन-इन हैं, वहाँ सेटिंग्स › Harbor खाता › डिवाइस जोड़ें खोलें और यह कोड टाइप करें:",
+  "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:":
+    "जिस डिवाइस पर आपके साइन-इन हैं, वहाँ सेटिंग्स › Loaf खाता › डिवाइस जोड़ें खोलें और यह कोड टाइप करें:",
   "Waiting for your other device…": "आपके दूसरे डिवाइस का इंतज़ार है…",
   "That recovery key didn't work.": "यह रिकवरी कुंजी काम नहीं आई।",
   "No device is asking with that code yet. Check it and try again.":
@@ -87,22 +87,22 @@ const catalogJL: Record<string, string> = {
   "Type the code the new device shows.": "नया डिवाइस जो कोड दिखा रहा है, वह टाइप करें।",
   Code: "कोड",
   "Sent. The other device finishes on its own.": "भेज दिया। दूसरा डिवाइस बाकी काम खुद पूरा कर लेगा।",
-  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
-    "Harbor आपके Stremio साइन-इन और कुंजियाँ ऐसी कुंजी से लॉक करता है जो सिर्फ़ आपके डिवाइसों के पास है, इसलिए Harbor का सर्वर उन्हें पढ़ नहीं सकता।",
+  "Loaf locks your Stremio sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.":
+    "Loaf आपके Stremio साइन-इन और कुंजियाँ ऐसी कुंजी से लॉक करता है जो सिर्फ़ आपके डिवाइसों के पास है, इसलिए Loaf का सर्वर उन्हें पढ़ नहीं सकता।",
   "This device needs your key": "इस डिवाइस को आपकी कुंजी चाहिए",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "इसे ऐसे डिवाइस से मंज़ूरी दें जिस पर पहले से आपके साइन-इन हैं, या अपनी रिकवरी कुंजी इस्तेमाल करें।",
   "New recovery key": "नई रिकवरी कुंजी",
   Copy: "कॉपी करें",
   Done: "हो गया",
-  "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
-    "Harbor को एक क्लिक की दूरी पर रखें। पूरी तरह बंद करने के बजाय इसे सिस्टम ट्रे में भेजें और ट्रे मेन्यू से कंट्रोल करें। ये बदलाव ट्रे मेन्यू में भी तुरंत दिखाई देते हैं।",
+  "Keep Loaf a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
+    "Loaf को एक क्लिक की दूरी पर रखें। पूरी तरह बंद करने के बजाय इसे सिस्टम ट्रे में भेजें और ट्रे मेन्यू से कंट्रोल करें। ये बदलाव ट्रे मेन्यू में भी तुरंत दिखाई देते हैं।",
   "Keep Watching": "देखते रहें",
   "Keep anime in the Anime room only": "ऐनिमे को केवल ऐनिमे रूम में रखें",
   "Keep anyway": "फिर भी रखें",
   "Keep at most": "अधिकतम इतना रखें",
   "Keep cached files for": "कैश की गई फ़ाइलें इतने समय तक रखें",
-  "Keep controlling Harbor in the background": "बैकग्राउंड में Harbor को नियंत्रित करते रहें",
+  "Keep controlling Loaf in the background": "बैकग्राउंड में Loaf को नियंत्रित करते रहें",
   "Keep downloading after you leave": "आपके जाने के बाद भी डाउनलोड जारी रखें",
   "Keep editing": "एडिट करना जारी रखें",
   "Keep frames for": "फ़्रेम इतने समय तक रखें",
@@ -112,7 +112,7 @@ const catalogJL: Record<string, string> = {
   "Keep picking": "चुनते रहें",
   "Keep same source on next episode": "अगले एपिसोड में भी वही स्रोत रखें",
   "Keep setting up": "सेटअप जारी रखें",
-  "Keep the Harbor window above other windows.": "Harbor विंडो को अन्य विंडो के ऊपर रखें।",
+  "Keep the Loaf window above other windows.": "Loaf विंडो को अन्य विंडो के ऊपर रखें।",
   "Keep the Library Watchlist tab limited to titles you added in Stremio. Turn this off to also include anything Stremio auto-added when you pressed play.":
     "लाइब्रेरी के वॉचलिस्ट टैब को केवल उन शीर्षकों तक सीमित रखें जिन्हें आपने Stremio में जोड़ा है। प्ले दबाने पर Stremio ने अपने आप जो कुछ जोड़ा था, उसे भी शामिल करने के लिए इसे बंद करें।",
   "Keep the clock on screen when the player is not fullscreen.":
@@ -125,14 +125,14 @@ const catalogJL: Record<string, string> = {
   "Keep watching": "देखते रहें",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "फ़ुलस्क्रीन प्लेबैक के दौरान अपना स्थानीय समय दिखाते रहें और चुनें कि वह कैसा दिखे।",
-  "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
-    "Harbor का बैकएंड ऑनलाइन रखने में सचमुच पैसे लगते हैं, और ElfHosted यह खर्च उठाता है ताकि समुदाय को न उठाना पड़े। इसे जारी रखने का सबसे अच्छा तरीका सब्सक्राइबर बनना है, और यह दान नहीं है। आपको अपने सेटअप के लिए उचित इंफ़्रास्ट्रक्चर मिलता है और साथ ही Harbor को फ़ंड मिलता रहता है।",
+  "Keeping Loaf's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Loaf stays funded at the same time.":
+    "Loaf का बैकएंड ऑनलाइन रखने में सचमुच पैसे लगते हैं, और ElfHosted यह खर्च उठाता है ताकि समुदाय को न उठाना पड़े। इसे जारी रखने का सबसे अच्छा तरीका सब्सक्राइबर बनना है, और यह दान नहीं है। आपको अपने सेटअप के लिए उचित इंफ़्रास्ट्रक्चर मिलता है और साथ ही Loaf को फ़ंड मिलता रहता है।",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "रुके होने पर भी पूरे टोरेंट को बैकग्राउंड में फ़ेच करता रहता है, ताकि आप बड़े रीमक्स पहले से बफ़र कर सकें और पूरी तरह डाउनलोड हो चुकी फ़ाइल में बिना दोबारा डाउनलोड किए आगे-पीछे जा सकें। यह ज़्यादा बैंडविड्थ और डिस्क स्पेस इस्तेमाल करता है; स्रोत बदलने या सामान्य रूप से बंद करने पर इसे हटा दिया जाता है।",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "मैलवेयर/वर्ष/एपिसोड-बेमेल की जाँच जारी रखता है, लेकिन सीज़न पैक और बहुत बड़ी फ़ाइलों की अनुमति देता है। यह पिकर में विस्तृत खोज दबाने जैसा ही है।",
-  "Keeps the web's memory alive. Harbor would be poorer without it.":
-    "वेब की यादों को जीवित रखता है। इसके बिना Harbor बहुत कुछ खो देता।",
+  "Keeps the web's memory alive. Loaf would be poorer without it.":
+    "वेब की यादों को जीवित रखता है। इसके बिना Loaf बहुत कुछ खो देता।",
   "Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through.":
     "प्लेबैक के दौरान निगरानी जारी रखता है और अगर सबटाइटल बीच में सिंक से हट जाए, तो धीरे से उसकी टाइमिंग फिर ठीक करता है।",
   "Kept. Your TV gets your account when you continue.":
@@ -193,9 +193,9 @@ const catalogJL: Record<string, string> = {
   Later: "बाद में",
   Latest: "नवीनतम",
   "Laugh Out Loud": "खुलकर हँसें",
-  "Launch straight into Big Picture when Harbor starts": "Harbor शुरू होते ही सीधे बिग पिक्चर खोलें",
-  "Launch straight into Big Picture when Harbor starts. Press Esc at any time to leave.":
-    "Harbor शुरू होते ही सीधे बिग पिक्चर खोलें। बाहर निकलने के लिए कभी भी Esc दबाएँ।",
+  "Launch straight into Big Picture when Loaf starts": "Loaf शुरू होते ही सीधे बिग पिक्चर खोलें",
+  "Launch straight into Big Picture when Loaf starts. Press Esc at any time to leave.":
+    "Loaf शुरू होते ही सीधे बिग पिक्चर खोलें। बाहर निकलने के लिए कभी भी Esc दबाएँ।",
   "Layout editor": "लेआउट एडिटर",
   "Layout name": "लेआउट का नाम",
   "Layout, time format and volume style apply when you save.":
@@ -232,8 +232,8 @@ const catalogJL: Record<string, string> = {
   "Leave without saving?": "बिना सेव किए छोड़ें?",
   Left: "बायाँ",
   "Left edge": "बायाँ किनारा",
-  "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
-    "पिछले अपडेट के बचे हुए इंस्टॉलर, कैश किए गए ट्रेलर और कास्टिंग की अस्थायी फ़ाइलें। Harbor शुरू होने पर पुरानी फ़ाइलें मिटा देता है और केवल सबसे नया इंस्टॉलर रखता है।",
+  "Leftover installers from past updates, cached trailers, and casting scratch files. Loaf clears old ones on launch, keeping only the most recent installer.":
+    "पिछले अपडेट के बचे हुए इंस्टॉलर, कैश किए गए ट्रेलर और कास्टिंग की अस्थायी फ़ाइलें। Loaf शुरू होने पर पुरानी फ़ाइलें मिटा देता है और केवल सबसे नया इंस्टॉलर रखता है।",
   Legal: "कानूनी",
   "Legally enforce it": "इसे कानूनी रूप से लागू करें",
   Length: "लंबाई",
@@ -242,8 +242,8 @@ const catalogJL: Record<string, string> = {
   "Less bass": "कम बेस",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar.":
     "Discord पर अपने दोस्तों को शो के पोस्टर और लाइव प्रोग्रेस बार के साथ यह देखने दें कि आप क्या देख रहे हैं।",
-  "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Harbor server).":
-    "Discord पर अपने दोस्तों को शो के पोस्टर और लाइव प्रोग्रेस बार के साथ यह देखने दें कि आप क्या देख रहे हैं। यह सुविधा केवल डेस्कटॉप पर काम करती है और इसमें सिर्फ़ आपका Discord क्लाइंट इस्तेमाल होता है (Harbor के किसी सर्वर से कोई संपर्क नहीं होता)।",
+  "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Loaf server).":
+    "Discord पर अपने दोस्तों को शो के पोस्टर और लाइव प्रोग्रेस बार के साथ यह देखने दें कि आप क्या देख रहे हैं। यह सुविधा केवल डेस्कटॉप पर काम करती है और इसमें सिर्फ़ आपका Discord क्लाइंट इस्तेमाल होता है (Loaf के किसी सर्वर से कोई संपर्क नहीं होता)।",
   "Let your full page background show without the top cover.":
     "ऊपरी कवर के बिना पूरे पेज का बैकग्राउंड दिखाएँ।",
   "Let your graphics card do the heavy lifting of decoding video. It saves battery and keeps the CPU cool. Auto is right for almost everyone; only switch if playback looks wrong or won't start.":
@@ -312,7 +312,7 @@ const catalogJL: Record<string, string> = {
   "List view": "लिस्ट व्यू",
   Listen: "सुनें",
   Listening: "सुन रहा है",
-  "Listening for Harbors": "Harbor की तलाश जारी है",
+  "Listening for Loafs": "Loaf की तलाश जारी है",
   Lists: "सूचियाँ",
   Literary: "साहित्यिक",
   Live: "लाइव",
@@ -329,13 +329,13 @@ const catalogJL: Record<string, string> = {
   "Live action": "लाइव एक्शन",
   "Live channel": "लाइव चैनल",
   "Live controller preview": "लाइव कंट्रोलर प्रीव्यू",
-  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
-    "लाइव फ़ेस स्कैनिंग से डिवाइस पर AI मॉडल लोड होते हैं और प्लेबैक के दौरान RAM, CPU और GPU का इस्तेमाल काफ़ी बढ़ सकता है। अगर Harbor धीमा हो जाए या आपका डिवाइस गर्म हो जाए, तो इसे बंद कर दें।",
+  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Loaf slows down or your device gets hot.":
+    "लाइव फ़ेस स्कैनिंग से डिवाइस पर AI मॉडल लोड होते हैं और प्लेबैक के दौरान RAM, CPU और GPU का इस्तेमाल काफ़ी बढ़ सकता है। अगर Loaf धीमा हो जाए या आपका डिवाइस गर्म हो जाए, तो इसे बंद कर दें।",
   "Live preview": "लाइव प्रीव्यू",
   "Live preview is on. Done and Save both keep what you've picked as your Custom theme. Reset reverts the editor to the saved palette.":
     "लाइव प्रीव्यू चालू है। ‘हो गया’ और ‘सेव’, दोनों आपके चुने हुए विकल्पों को आपकी कस्टम थीम के रूप में रखते हैं। रीसेट करने पर एडिटर सेव किए गए पैलेट पर लौट जाता है।",
-  "Live state of Harbor's own P2P engine on this machine.":
-    "इस मशीन पर Harbor के अपने P2P इंजन की लाइव स्थिति।",
+  "Live state of Loaf's own P2P engine on this machine.":
+    "इस मशीन पर Loaf के अपने P2P इंजन की लाइव स्थिति।",
   "Live sync": "लाइव सिंक",
   "Live web": "लाइव वेब",
   "Live-injected into the document. Use it to retheme buttons, change spacing, recolor anything.":
@@ -474,8 +474,8 @@ const catalogJL: Record<string, string> = {
   "lead roles": "मुख्य भूमिकाएँ",
   left: "बाएँ",
   "letterboxd.com/username/list/slug": "letterboxd.com/username/list/slug",
-  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Harbor.":
-    "libmpv लोड नहीं हुआ, इसलिए प्लेबैक के लिए HTML5 का इस्तेमाल होगा और MKV जैसे फ़ॉर्मैट शायद न चलें। Linux पर अपने डिस्ट्रिब्यूशन का libmpv पैकेज इंस्टॉल करें, फिर Harbor को रीस्टार्ट करें।",
+  "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Loaf.":
+    "libmpv लोड नहीं हुआ, इसलिए प्लेबैक के लिए HTML5 का इस्तेमाल होगा और MKV जैसे फ़ॉर्मैट शायद न चलें। Linux पर अपने डिस्ट्रिब्यूशन का libmpv पैकेज इंस्टॉल करें, फिर Loaf को रीस्टार्ट करें।",
   like: "पसंद करें",
   "limit reached": "सीमा पूरी हो गई",
   lineups: "लाइनअप",
@@ -485,7 +485,7 @@ const catalogJL: Record<string, string> = {
   love: "प्यार",
   "Re-enter password": "पासवर्ड दोबारा डालें",
   "Passwords don't match.": "पासवर्ड मेल नहीं खाते।",
-  "Use your Harbor password": "अपना Harbor पासवर्ड इस्तेमाल करें",
+  "Use your Loaf password": "अपना Loaf पासवर्ड इस्तेमाल करें",
   "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
     "इसे एक बार लिखें और आपके साइन-इन आपके दूसरे डिवाइस पर भी पहुँच जाएँगे। पासवर्ड खुद कभी नहीं भेजा जाता।",
 };

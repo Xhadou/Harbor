@@ -1,6 +1,6 @@
 import Foundation
 
-// A Harbor account made on this Mac, as the Mac makes one (account/identity.ts `registerIdentity`,
+// A Loaf account made on this Mac, as the Mac makes one (account/identity.ts `registerIdentity`,
 // then profile-sync/vault-keys.ts `settleWithPassword` on the first pull): the account, then a new
 // vault key locked with the password, so any device signing in with that password opens it.
 

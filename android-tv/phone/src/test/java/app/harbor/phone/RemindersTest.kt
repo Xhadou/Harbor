@@ -119,7 +119,7 @@ class RemindersTest {
         val door = ReminderDoor(this, { pin }, { over }, { _, then -> done += "pin"; then() }) { done += it }
         fun went(): List<String> { advanceUntilIdle(); return done.toList().also { done.clear() } }
 
-        // Waits for someone to go in; another finds only Harbor open.
+        // Waits for someone to go in; another finds only Loaf open.
         door.tapped("tt1", "p", null)
         assertEquals(emptyList<String>(), went())
         door.came("q"); door.came("p")

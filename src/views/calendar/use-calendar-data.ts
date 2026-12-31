@@ -58,7 +58,7 @@ export function useCalendarData({
 
     const dispatch = () => {
       if (source === "library") {
-        // Without a Stremio login: what is saved in Harbor, and Trakt's list.
+        // Without a Stremio login: what is saved in Loaf, and Trakt's list.
         return run(
           import("@/lib/calendar-library").then(({ fetchLibraryCalendar }) =>
             fetchLibraryCalendar(authKey ?? "", year, month, {

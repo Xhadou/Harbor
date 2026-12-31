@@ -43,7 +43,7 @@ struct ExhaustedPage: View {
                 VStack(spacing: 22) {
                     TitleArt(title: title, height: 96, font: .system(size: 38, weight: .bold)).frame(maxWidth: 420).padding(.bottom, 6)
                     Text(tr("We could not find a working stream")).font(.system(size: 24, weight: .semibold)).multilineTextAlignment(.center)
-                    Text(tr("Harbor checked every available source for {title} and none of them played. The most common reasons:", ["title": title.name + episode]))
+                    Text(tr("Loaf checked every available source for {title} and none of them played. The most common reasons:", ["title": title.name + episode]))
                         .font(.system(size: 14)).foregroundStyle(.white.opacity(0.7)).lineSpacing(3).multilineTextAlignment(.center).frame(maxWidth: 480)
                     VStack(alignment: .leading, spacing: 9) {
                         ForEach(Self.reasons, id: \.self) { r in
@@ -113,7 +113,7 @@ struct AddSourcePage: View {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(tr("Add a streaming source")).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.ink)
-                        Text("\(tr("Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.")) \(tr("You need one to play {title}.", ["title": title.name]))")
+                        Text("\(tr("Loaf lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.")) \(tr("You need one to play {title}.", ["title": title.name]))")
                             .font(.system(size: 14)).foregroundStyle(Theme.inkMuted).lineSpacing(2)
                     }
                     SourceOffers(desk: desk, lit: page ? at : nil)

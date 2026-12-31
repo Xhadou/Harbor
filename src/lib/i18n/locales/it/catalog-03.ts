@@ -39,12 +39,12 @@ const catalog03: Record<string, string> = {
   "Default art": "Grafica predefinita",
   "Default picture shape on the mpv engine. Fit keeps the source as-is with any black bars; the rest stretch or crop to fill, handy for old 4:3 shows on a widescreen TV.":
     "Formato immagine predefinito nel motore mpv. Adatta mantiene la sorgente invariata, incluse eventuali bande nere; le altre opzioni allungano o ritagliano l'immagine per riempire lo schermo, una soluzione utile per le vecchie serie in 4:3 su una TV widescreen.",
-  "Default. Harbor parses and scores every source and surfaces the best quality first.":
-    "Predefinito. Harbor analizza e valuta ogni sorgente, mostrando per prima quella con la qualità migliore.",
+  "Default. Loaf parses and scores every source and surfaces the best quality first.":
+    "Predefinito. Loaf analizza e valuta ogni sorgente, mostrando per prima quella con la qualità migliore.",
   "Default. Rejects size outliers, suspicious extensions, year/episode mismatches, season packs (for episode requests), trailers, and likely cams.":
     "Predefinito. Esclude dimensioni anomale, estensioni sospette, incongruenze di anno o episodio, pacchetti di stagioni (per le richieste di episodi), trailer e probabili riprese da sala.",
-  "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Harbor scores and ranks results.":
-    "Predefinito. Scelta migliore in cima, riquadri della qualità e pannello Tutte le sorgenti. Harbor valuta e ordina i risultati.",
+  "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Loaf scores and ranks results.":
+    "Predefinito. Scelta migliore in cima, riquadri della qualità e pannello Tutte le sorgenti. Loaf valuta e ordina i risultati.",
   "Defending champion": "Campione in carica",
   "Defends privacy, free expression, and the open internet, in the courts and in the code.":
     "Difende la privacy, la libertà di espressione e un'internet aperta, nei tribunali e nel codice.",
@@ -155,8 +155,8 @@ const catalog03: Record<string, string> = {
   "Discord Rich Presence": "Discord Rich Presence",
   "Discord confirmed. Pick a username and password to finish.":
     "Discord confermato. Scegli un nome utente e una password per completare la procedura.",
-  "Discord posts a message to a channel whenever Harbor pings it. Takes about a minute to set up.":
-    "Discord pubblica un messaggio in un canale ogni volta che Harbor invia un ping. La configurazione richiede circa un minuto.",
+  "Discord posts a message to a channel whenever Loaf pings it. Takes about a minute to set up.":
+    "Discord pubblica un messaggio in un canale ogni volta che Loaf invia un ping. La configurazione richiede circa un minuto.",
   "Discord webhook URL": "URL webhook Discord",
   Discover: "Scopri",
   "Discovery Queue": "Coda delle scoperte",
@@ -166,10 +166,10 @@ const catalog03: Record<string, string> = {
   "Dismiss notification": "Ignora la notifica",
   "Disney+": "Disney+",
   "Disney+ Originals": "Disney+ Originals",
-  "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
-    "Generato su window. Ascoltalo dal JS del tuo tema per reagire al ciclo di vita di Harbor.",
-  "Display 'Browsing Harbor' when nothing is playing.":
-    "Mostra «Navigazione in Harbor» quando non è in riproduzione alcun contenuto.",
+  "Dispatched on window. Listen from your theme JS to react to Loaf's lifecycle.":
+    "Generato su window. Ascoltalo dal JS del tuo tema per reagire al ciclo di vita di Loaf.",
+  "Display 'Browsing Loaf' when nothing is playing.":
+    "Mostra «Navigazione in Loaf» quando non è in riproduzione alcun contenuto.",
   "Display SIMKL community score badge on details pages.":
     "Mostra il badge del punteggio della community di SIMKL nelle pagine dei dettagli.",
   "Display Simkl Community Ratings": "Mostra le valutazioni della community di Simkl",
@@ -204,14 +204,14 @@ const catalog03: Record<string, string> = {
   "Documentary Spotlight": "Documentari in primo piano",
   Documentation: "Documentazione",
   "Documentation: run your own relay": "Documentazione: esegui il tuo relay",
-  "Does Harbor {version} feel better or worse than the version you had before?":
-    "Harbor {version} ti sembra migliore o peggiore della versione precedente?",
+  "Does Loaf {version} feel better or worse than the version you had before?":
+    "Loaf {version} ti sembra migliore o peggiore della versione precedente?",
   "Does this stream look right?": "Questo stream si vede bene?",
   "Dolby Vision unsupported": "Dolby Vision non supportato",
   "Don't ask again": "Non chiedermelo più",
   "Don't ask me again": "Non chiedermelo più",
   "Don't have an account?": "Non hai un account?",
-  "Donating to Harbor": "Donazioni a Harbor",
+  "Donating to Loaf": "Donazioni a Loaf",
   Done: "Fatto",
   "Done editing": "Termina modifica",
   "Done.": "Fatto.",
@@ -307,8 +307,8 @@ const catalog03: Record<string, string> = {
   "Drifting poster wall behind the interface. Turn off on low power devices.":
     "Parete di locandine in movimento dietro l'interfaccia. Disattivala sui dispositivi a basso consumo.",
   "Drop images to add them": "Trascina qui le immagini per aggiungerle",
-  "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
-    "Trascina immagini a qualsiasi risoluzione. Harbor ridimensiona e comprime quelle troppo grandi, così nulla viene ignorato per le dimensioni. Le immagini PNG quadrate con sfondo trasparente danno i risultati migliori.",
+  "Drop in art at any resolution. Loaf resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
+    "Trascina immagini a qualsiasi risoluzione. Loaf ridimensiona e comprime quelle troppo grandi, così nulla viene ignorato per le dimensioni. Le immagini PNG quadrate con sfondo trasparente danno i risultati migliori.",
   "Drop many images, GIFs, or a .zip at once. Name each file after its slot ({example}) and we match them. Any size is fine, we resize big images and keep animated GIFs light.":
     "Trascina più immagini, GIF o un file .zip insieme. Assegna a ogni file il nome del relativo slot ({example}) e li abbineremo. Qualsiasi dimensione va bene: ridimensioniamo le immagini grandi e ottimizziamo le GIF animate.",
   "Drop shadow": "Ombra esterna",
@@ -339,8 +339,8 @@ const catalog03: Record<string, string> = {
     "Ogni chiave qui sopra è l'ID di un premio. Le chiavi omesse usano il trofeo predefinito (o un pacchetto con priorità inferiore). L'elenco completo degli ID include tutti i premi mostrati nella griglia qui sopra.",
   "Each rule fires independently. Define what triggers a ping and where it goes.":
     "Ogni regola si attiva in modo indipendente. Definisci cosa genera una notifica e dove inviarla.",
-  "Each shader is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "Ogni shader è ospitato dal rispettivo autore e non è incluso in Harbor. Scarica quelli che vuoi; Harbor li concatena nell'ordine corretto e li applica nel player.",
+  "Each shader is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "Ogni shader è ospitato dal rispettivo autore e non è incluso in Loaf. Scarica quelli che vuoi; Loaf li concatena nell'ordine corretto e li applica nel player.",
   "Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.":
     "Ogni stile mantiene disposizione, icone e profili propri, quindi passando da uno all'altro non perdi mai il lavoro.",
   Earlier: "Prima",
@@ -348,8 +348,8 @@ const catalog03: Record<string, string> = {
     "Ottieni badge e appariranno qui, pronti per essere messi in evidenza",
   "Eases mouse-wheel scrolling instead of jumping line by line. Turn off if you prefer an instant response or notice any lag.":
     "Rende più fluido lo scorrimento con la rotellina del mouse anziché procedere a scatti riga per riga. Disattivalo se preferisci una risposta immediata o noti rallentamenti.",
-  "Easiest path. Harbor uploads the worker, creates the Durable Object namespace, and stores the resulting URL.":
-    "Il percorso più semplice. Harbor carica il worker, crea il namespace Durable Object e salva l'URL risultante.",
+  "Easiest path. Loaf uploads the worker, creates the Durable Object namespace, and stores the resulting URL.":
+    "Il percorso più semplice. Loaf carica il worker, crea il namespace Durable Object e salva l'URL risultante.",
   "Easing into series": "Per iniziare con le serie",
   Easy: "Facile",
   "Easy half-hours and lighter dramas to ride out the afternoon.":
@@ -397,7 +397,7 @@ const catalog03: Record<string, string> = {
   Embed: "Incorpora",
   "Embed a YouTube video": "Incorpora un video di YouTube",
   "Embed from Spotify": "Incorpora da Spotify",
-  "Embed mpv inside Harbor window": "Incorpora mpv nella finestra di Harbor",
+  "Embed mpv inside Loaf window": "Incorpora mpv nella finestra di Loaf",
   Embedded: "Incorporati",
   "Embedded subtitles changing size between titles, or showing empty boxes? Switch to Use my style for a consistent size. For boxes, also choose Arabic under Font.":
     "I sottotitoli incorporati cambiano dimensione tra un titolo e l'altro o mostrano riquadri vuoti? Passa a Usa il mio stile per mantenere una dimensione uniforme. Per i riquadri, seleziona anche Arabo in Font.",
@@ -442,7 +442,7 @@ const catalog03: Record<string, string> = {
   English: "Inglese",
   "English (default)": "Inglese (predefinito)",
   "Enhanced liquid glass": "Vetro liquido migliorato",
-  "Enter Harbor": "Entra in Harbor",
+  "Enter Loaf": "Entra in Loaf",
   "Enter URL": "Inserisci URL",
   "Enter a name and a valid https:// URL.": "Inserisci un nome e un URL https:// valido.",
   "Enter an FPS from 1 to 240.": "Inserisci un valore FPS da 1 a 240.",
@@ -515,33 +515,33 @@ const catalog03: Record<string, string> = {
   "Every saga in one place. Search anything: if it exists, it's here.":
     "Tutte le saghe in un unico posto. Cerca qualsiasi cosa: se esiste, è qui.",
   "Every saga, in order": "Tutte le saghe, in ordine",
-  "Every shortcut Harbor responds to. Click a binding to rebind it.":
-    "Tutte le scorciatoie riconosciute da Harbor. Fai clic su un'associazione per modificarla.",
-  "Every source Harbor tried failed to start. Pick a different one, or try again in a moment.":
-    "Nessuna delle fonti provate da Harbor è riuscita ad avviarsi. Scegline un'altra o riprova tra poco.",
+  "Every shortcut Loaf responds to. Click a binding to rebind it.":
+    "Tutte le scorciatoie riconosciute da Loaf. Fai clic su un'associazione per modificarla.",
+  "Every source Loaf tried failed to start. Pick a different one, or try again in a moment.":
+    "Nessuna delle fonti provate da Loaf è riuscita ad avviarsi. Scegline un'altra o riprova tra poco.",
   "Every theme is sandboxed, scanned, and reviewed before it reaches the library, so you can try any look without a second thought.":
     "Ogni tema viene isolato, analizzato e verificato prima di entrare nella raccolta, così puoi provarne qualsiasi stile in tutta tranquillità.",
-  "Every variable, selector, hook, and recipe for building custom Harbor themes.":
-    "Tutte le variabili, i selettori, gli hook e le ricette per creare temi Harbor personalizzati.",
-  "Every winner Harbor ships, browsable offline by year and category.":
-    "Tutti i vincitori inclusi in Harbor, consultabili offline per anno e categoria.",
+  "Every variable, selector, hook, and recipe for building custom Loaf themes.":
+    "Tutte le variabili, i selettori, gli hook e le ricette per creare temi Loaf personalizzati.",
+  "Every winner Loaf ships, browsable offline by year and category.":
+    "Tutti i vincitori inclusi in Loaf, consultabili offline per anno e categoria.",
   Everyone: "Tutti",
   "Everyone else": "Tutti gli altri",
   "Everyone is loaded in. Press play to start watching.":
     "Ci sono tutti. Premi Riproduci per iniziare la visione.",
-  "Everyone on this Harbor": "Tutti su questo Harbor",
-  "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
-    "Ogni persona che usa questo Harbor ha la propria cronologia di visione, il proprio avatar, il proprio colore e un PIN facoltativo. Puoi cambiare profilo in qualsiasi momento.",
+  "Everyone on this Loaf": "Tutti su questo Loaf",
+  "Everyone who uses this Loaf gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
+    "Ogni persona che usa questo Loaf ha la propria cronologia di visione, il proprio avatar, il proprio colore e un PIN facoltativo. Puoi cambiare profilo in qualsiasi momento.",
   Everything: "Tutto",
-  "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
-    "Tutto ciò che Harbor salva si trova su questo computer. Se lo spazio sta per esaurirsi, svuota una cache qui sotto; Harbor la ricreerà durante la navigazione.",
+  "Everything Loaf saves lives on this computer. If space runs low, clear a cache below; Loaf rebuilds them as you browse.":
+    "Tutto ciò che Loaf salva si trova su questo computer. Se lo spazio sta per esaurirsi, svuota una cache qui sotto; Loaf la ricreerà durante la navigazione.",
   "Everything from {year}, sorted across trending, top rated, and hidden gems.":
     "Tutto ciò che risale al {year}, tra contenuti di tendenza, più votati e perle nascoste.",
   "Everything here is already in your account.": "Tutto ciò che vedi qui è già nel tuo account.",
   "Everything here took effect straight away, and it is saved on this device.":
     "Tutto ciò che vedi qui è stato applicato subito ed è salvato su questo dispositivo.",
-  "Everything on this page is written to your Harbor account. Your TV reads it on its next check-in, so you can set the whole thing up from here and never touch the remote.":
-    "Tutto ciò che vedi in questa pagina viene salvato nel tuo account Harbor. La TV lo leggerà al prossimo controllo, così puoi configurare tutto da qui senza mai toccare il telecomando.",
+  "Everything on this page is written to your Loaf account. Your TV reads it on its next check-in, so you can set the whole thing up from here and never touch the remote.":
+    "Tutto ciò che vedi in questa pagina viene salvato nel tuo account Loaf. La TV lo leggerà al prossimo controllo, così puoi configurare tutto da qui senza mai toccare il telecomando.",
   "Everything on this page of {genre} is hidden by your anime filter.":
     "Tutto il contenuto di questa pagina di {genre} è nascosto dal filtro anime.",
   "Everything originally in {name}: movies and series across every genre, era, and hidden gems.":
@@ -549,8 +549,8 @@ const catalog03: Record<string, string> = {
   "Everything releasing in the current month from TMDB.":
     "Tutte le uscite del mese in corso da TMDB.",
   "Everything releasing this month from TMDB": "Tutte le uscite di questo mese da TMDB",
-  "Everything you save here stays in this browser. Your Stremio login, API keys, watch progress, picker cache, dismissed tips. Harbor servers never see any of it. Clearing your browser data wipes it.":
-    "Tutto ciò che salvi qui resta in questo browser: accesso a Stremio, chiavi API, avanzamento di visione, cache del selettore e suggerimenti ignorati. I server di Harbor non vedono mai questi dati. Se cancelli i dati del browser, andranno persi.",
+  "Everything you save here stays in this browser. Your Stremio login, API keys, watch progress, picker cache, dismissed tips. Loaf servers never see any of it. Clearing your browser data wipes it.":
+    "Tutto ciò che salvi qui resta in questo browser: accesso a Stremio, chiavi API, avanzamento di visione, cache del selettore e suggerimenti ignorati. I server di Loaf non vedono mai questi dati. Se cancelli i dati del browser, andranno persi.",
   "Everything your addons offer, shown as posters. Scroll, search, or filter to what you want.":
     "Tutto ciò che offrono i tuoi Add-on, mostrato come locandine. Scorri, cerca o applica filtri per trovare ciò che vuoi.",
   Excellence: "Eccellenza",
@@ -593,10 +593,10 @@ const catalog03: Record<string, string> = {
   "Export my setup": "Esporta la mia configurazione",
   "Export player log": "Esporta il log del player",
   "Export to Trakt": "Esporta su Trakt",
-  "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup.":
-    "Esporta l'intera configurazione di Harbor in un unico file, poi ripristinala su un nuovo computer o conservala come backup.",
-  "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup. Everything is included except your Stremio sign-in.":
-    "Esporta l'intera configurazione di Harbor in un unico file, poi ripristinala su un nuovo computer o conservala come backup. È incluso tutto tranne l'accesso a Stremio.",
+  "Export your entire Loaf setup to a single file, then restore it on a new computer or keep it as a backup.":
+    "Esporta l'intera configurazione di Loaf in un unico file, poi ripristinala su un nuovo computer o conservala come backup.",
+  "Export your entire Loaf setup to a single file, then restore it on a new computer or keep it as a backup. Everything is included except your Stremio sign-in.":
+    "Esporta l'intera configurazione di Loaf in un unico file, poi ripristinala su un nuovo computer o conservala come backup. È incluso tutto tranne l'accesso a Stremio.",
   "Export your setup": "Esporta la configurazione",
   "Export {n} sections": "Esporta {n} sezioni",
   "Exported {n} titles": "Esportati {n} titoli",
@@ -631,8 +631,8 @@ const catalog03: Record<string, string> = {
   Family: "Famiglia",
   "Family Favorites": "Preferiti per tutta la famiglia",
   "Family Heart": "Cuore di famiglia",
-  "Fan-made avatars for personal use. Harbor claims no rights to these characters; they belong to their creators and studios, shown here under fair use. Every one is optimized down to a tiny WebP.":
-    "Avatar creati dai fan per uso personale. Harbor non rivendica alcun diritto su questi personaggi, che appartengono ai rispettivi creatori e studi e sono mostrati qui secondo il fair use. Ognuno è ottimizzato in un minuscolo file WebP.",
+  "Fan-made avatars for personal use. Loaf claims no rights to these characters; they belong to their creators and studios, shown here under fair use. Every one is optimized down to a tiny WebP.":
+    "Avatar creati dai fan per uso personale. Loaf non rivendica alcun diritto su questi personaggi, che appartengono ai rispettivi creatori e studi e sono mostrati qui secondo il fair use. Ognuno è ottimizzato in un minuscolo file WebP.",
   "Fanart.tv": "Fanart.tv",
   "Fanart.tv · logos and backdrops": "Fanart.tv · loghi e sfondi",
   Fantasy: "Fantasy",
@@ -676,7 +676,7 @@ const catalog03: Record<string, string> = {
   "Field Reports": "Rapporti dal campo",
   Fight: "Combattimento",
   File: "File",
-  "File is not a Harbor layout profile.": "Il file non è un profilo di layout di Harbor.",
+  "File is not a Loaf layout profile.": "Il file non è un profilo di layout di Loaf.",
   "File it with the government": "Lo deposita presso un'autorità pubblica",
   Filename: "Nome file",
   "Files smaller than this are skipped when scanning a folder, so clips and samples stay out. Set to 0 to include everything.":
@@ -737,9 +737,9 @@ const catalog03: Record<string, string> = {
   "Finish an episode and the card jumps to the next one instead of sitting at 0m left.":
     "Quando finisci un episodio, la scheda passa a quello successivo invece di restare su 0 min rimanenti.",
   "Finish later": "Completa più tardi",
-  "Finish setting up Harbor": "Completa la configurazione di Harbor",
+  "Finish setting up Loaf": "Completa la configurazione di Loaf",
   "Finish setup on your phone": "Completa la configurazione sul telefono",
-  "Finish updating Harbor": "Completa l'aggiornamento di Harbor",
+  "Finish updating Loaf": "Completa l'aggiornamento di Loaf",
   Finished: "Completato",
   "Finishing an anime episode updates your AniList progress. Forward only: it never lowers a count you already have.":
     "Quando finisci un episodio anime, i tuoi progressi su AniList vengono aggiornati. Solo in avanti: un conteggio già raggiunto non viene mai ridotto.",
@@ -775,8 +775,8 @@ const catalog03: Record<string, string> = {
   "Focused Card": "Scheda selezionata",
   Folder: "Cartella",
   Folders: "Cartelle",
-  "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
-    "Cartelle da cui Harbor ha importato film e serie. Esegui una nuova scansione per rilevare i nuovi file.",
+  "Folders Loaf imported your movies and shows from. Rescan to pick up new files.":
+    "Cartelle da cui Loaf ha importato film e serie. Esegui una nuova scansione per rilevare i nuovi file.",
   "Follow them out?": "Vuoi seguirli fuori?",
   "Following addon order": "Secondo l'ordine degli Add-on",
   Font: "Carattere",
@@ -789,12 +789,12 @@ const catalog03: Record<string, string> = {
   "For giving more than $100 to charity.": "Per una donazione in beneficenza superiore a $100.",
   "For laptop speakers and headphones. Movies mixed for 5.1 or 7.1 surround can sound hollow or have quiet dialogue on two speakers. This folds them down properly.":
     "Per altoparlanti e cuffie da portatile. I film mixati in surround 5.1 o 7.1 possono avere un suono vuoto o dialoghi troppo bassi su due altoparlanti. Questa opzione li converte correttamente.",
-  "For now, please open this site on a desktop, or build Harbor from source.":
-    "Per ora, apri questo sito da un computer oppure compila Harbor dal codice sorgente.",
+  "For now, please open this site on a desktop, or build Loaf from source.":
+    "Per ora, apri questo sito da un computer oppure compila Loaf dal codice sorgente.",
   "For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.":
     "Per serie e anime, continua a riprodurre il resto della stagione dalla versione scelta inizialmente. Vale sia con la riproduzione immediata sia con quella manuale.",
-  "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
-    "Per i file più difficili e il pulsante Riprova, Harbor trascrive sul dispositivo un breve segmento parlato e sincronizza i sottotitoli con le parole effettive. Richiede una build con la funzionalità asr-whisper e scarica un piccolo modello al primo utilizzo.",
+  "For the hardest files and the Try again button, Loaf transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
+    "Per i file più difficili e il pulsante Riprova, Loaf trascrive sul dispositivo un breve segmento parlato e sincronizza i sottotitoli con le parole effettive. Richiede una build con la funzionalità asr-whisper e scarica un piccolo modello al primo utilizzo.",
   "For the manual path:": "Per la procedura manuale:",
   "For the manual path: {code} 20+ and {code} CLI.":
     "Per la procedura manuale: {code} 20+ e la CLI di {code}.",
@@ -905,8 +905,8 @@ const catalog03: Record<string, string> = {
   "Frontier Classics": "Classici della frontiera",
   "Frontline Valor": "Valore in prima linea",
   "Frosted glass": "Vetro satinato",
-  "Frosted, refractive surfaces on Harbor's floating controls.":
-    "Superfici satinate e rifrangenti sui controlli mobili di Harbor.",
+  "Frosted, refractive surfaces on Loaf's floating controls.":
+    "Superfici satinate e rifrangenti sui controlli mobili di Loaf.",
   Fubo: "Fubo",
   FuboTV: "FuboTV",
   Full: "Completo",
@@ -915,8 +915,8 @@ const catalog03: Record<string, string> = {
   "Full details": "Dettagli completi",
   "Full hero banner": "Banner principale completo",
   "Full list": "Lista completa",
-  "Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Harbor never stores it.":
-    "La modalità completa accede con la tua password Letterboxd e sblocca anche il diario, l'attività degli amici e le tue valutazioni personali. La password viene inviata solo a Stremboxd per ottenere un token; Harbor non la memorizza mai.",
+  "Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Loaf never stores it.":
+    "La modalità completa accede con la tua password Letterboxd e sblocca anche il diario, l'attività degli amici e le tue valutazioni personali. La password viene inviata solo a Stremboxd per ottenere un token; Loaf non la memorizza mai.",
   "Full quality frames": "Fotogrammi a qualità piena",
   "Full quality hero image": "Immagine principale a qualità piena",
   "Full screen": "Schermo intero",
@@ -930,8 +930,8 @@ const catalog03: Record<string, string> = {
   "GIF export failed": "Esportazione GIF non riuscita",
   "GIF saved to {path}": "GIF salvata in {path}",
   GL: "GL",
-  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
-    "Shader GPU che rendono più nitide le linee e uniformano le sfumature degli anime durante la riproduzione. Scegli una modalità, agli shader pensa Harbor.",
+  "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Loaf handles the shaders.":
+    "Shader GPU che rendono più nitide le linee e uniformano le sfumature degli anime durante la riproduzione. Scegli una modalità, agli shader pensa Loaf.",
   Gallery: "Galleria",
   Games: "Giochi",
   Gamma: "Gamma",
@@ -940,8 +940,8 @@ const catalog03: Record<string, string> = {
   General: "Generali",
   "General Sans": "General Sans",
   "Generate a Cloudflare API token with": "Genera un token API Cloudflare con",
-  "Generate a Cloudflare API token with {code1} and {code2} permissions at {code3}. Paste it into Harbor.":
-    "Genera un token API Cloudflare con le autorizzazioni {code1} e {code2} su {code3}. Incollalo in Harbor.",
+  "Generate a Cloudflare API token with {code1} and {code2} permissions at {code3}. Paste it into Loaf.":
+    "Genera un token API Cloudflare con le autorizzazioni {code1} e {code2} su {code3}. Incollalo in Loaf.",
   "Generates a frame on the fly as you scrub the seek bar. Works on debrid streams and local files.":
     "Genera al volo un fotogramma mentre scorri la barra di avanzamento. Funziona con gli stream debrid e i file locali.",
   Genre: "Genere",
@@ -956,14 +956,14 @@ const catalog03: Record<string, string> = {
   "Genres you want more of": "Generi che vuoi vedere più spesso",
   "Gently magnify nearby posters as you move across a poster row.":
     "Ingrandisci leggermente le locandine vicine mentre ti sposti lungo una riga.",
-  "Genuine 48/60fps motion on anime, rendered right inside Harbor's player. SVP supplies the engine (VapourSynth + svpflow) and runs in your tray for licensing; Harbor's own player applies the interpolation, so it stays embedded and fully under your control. One-time install, then flip it on.":
-    "Movimenti anime autentici a 48/60 fps, elaborati direttamente nel player di Harbor. SVP fornisce il motore (VapourSynth + svpflow) e resta in esecuzione nell'area di notifica per la licenza; il player di Harbor applica l'interpolazione, che rimane integrata e completamente sotto il tuo controllo. Installalo una volta, poi attivalo.",
+  "Genuine 48/60fps motion on anime, rendered right inside Loaf's player. SVP supplies the engine (VapourSynth + svpflow) and runs in your tray for licensing; Loaf's own player applies the interpolation, so it stays embedded and fully under your control. One-time install, then flip it on.":
+    "Movimenti anime autentici a 48/60 fps, elaborati direttamente nel player di Loaf. SVP fornisce il motore (VapourSynth + svpflow) e resta in esecuzione nell'area di notifica per la licenza; il player di Loaf applica l'interpolazione, che rimane integrata e completamente sotto il tuo controllo. Installalo una volta, poi attivalo.",
   German: "Tedesco",
   "German Cinema": "Cinema tedesco",
   "German Films": "Film tedeschi",
   Germany: "Germania",
   Get: "Ottieni",
-  "Get Harbor for desktop": "Scarica Harbor per desktop",
+  "Get Loaf for desktop": "Scarica Loaf per desktop",
   "Get SVP (free)": "Scarica SVP (gratis)",
   "Get Started": "Inizia",
   "Get a discount for paying early": "Ottieni uno sconto pagando in anticipo",

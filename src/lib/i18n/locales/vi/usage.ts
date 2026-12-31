@@ -42,8 +42,7 @@ const usage: Record<string, string> = {
     "Bạn đã dùng {used} trong {limit} dữ liệu di động tháng này.",
   "Your mobile data limit is reached": "Đã đạt giới hạn dữ liệu di động của bạn",
   "Play anyway": "Vẫn phát",
-  "Harbor picks smaller sources until next month.":
-    "Harbor sẽ chọn nguồn nhỏ hơn cho đến tháng sau.",
+  "Loaf picks smaller sources until next month.": "Loaf sẽ chọn nguồn nhỏ hơn cho đến tháng sau.",
   "{n} episodes#one": "{n} tập",
   "{n} episodes#few": "{n} tập",
   "Some pictures, and films converted for another screen, don't say how big they are. They are missing here.":

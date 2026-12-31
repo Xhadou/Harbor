@@ -72,9 +72,9 @@ struct TvSheet: View {
                 Text(tr("Only go on if your TV shows this code.")).font(.headline)
                 Group {
                     if brings {
-                        Text(tr("It signs in to Harbor as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.", ["username": name]))
+                        Text(tr("It signs in to Loaf as {username} and gets your profiles and saved sign-ins. Your password stays on this phone.", ["username": name]))
                     } else {
-                        Text(tr("It signs in to Harbor as {username} and gets your profiles. Your password stays on this phone.", ["username": name]))
+                        Text(tr("It signs in to Loaf as {username} and gets your profiles. Your password stays on this phone.", ["username": name]))
                         Text(tr("Your saved sign-ins aren't unlocked on this phone, so your TV will ask for them."))
                     }
                 }

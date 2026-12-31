@@ -17,7 +17,7 @@ struct LookingTests {
         return #"{"name":"Addon 1080p","title":"\#(release)\n💾 2.\#(n % 90) GB",\#(link)}"#
     }
 
-    /// Harbor with these addons, asked for by name; `answers` says what one has, and may take its time.
+    /// Loaf with these addons, asked for by name; `answers` says what one has, and may take its time.
     private func app(_ names: [String], _ answers: @escaping @Sendable (String) -> [String]) async throws -> (AppModel, Loopback) {
         let web = try await Loopback { q in
             .text(#"{"streams":[\#(answers(String(q.path.split(separator: "/")[0])).joined(separator: ","))]}"#, type: "application/json")

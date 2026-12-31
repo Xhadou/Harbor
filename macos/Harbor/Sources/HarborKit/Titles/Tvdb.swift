@@ -78,7 +78,7 @@ public struct TvdbOrder: Codable, Hashable, Sendable {
     }
 }
 
-/// TheTVDB, with the profile's own key or, without one, through Harbor's service.
+/// TheTVDB, with the profile's own key or, without one, through Loaf's service.
 public actor Tvdb {
     private let base: String
     private let http: HTTPClient

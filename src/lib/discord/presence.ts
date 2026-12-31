@@ -66,7 +66,7 @@ async function call(cmd: string, args?: Record<string, unknown>): Promise<void> 
 type Computed = { payload: Record<string, unknown> | null; key: string };
 type Base = { payload: Record<string, unknown>; key: string } | null;
 
-// Artwork is optional: the native side falls back to the Harbor Discord asset when no
+// Artwork is optional: the native side falls back to the Loaf Discord asset when no
 // poster is supplied, so a presence without an image still carries the logo.
 function computeBase(): Base {
   if (playback && !(playback.paused && !config.showWhenPaused)) {
@@ -104,10 +104,10 @@ function computeBase(): Base {
   if (browse && config.showWhenBrowsing) {
     if (config.hideTitle)
       return {
-        payload: { details: "Browsing Harbor" },
+        payload: { details: "Browsing Loaf" },
         key: "browse:hide",
       };
-    const details = browse.details ?? "Browsing Harbor";
+    const details = browse.details ?? "Browsing Loaf";
     const largeText = browse.largeText ?? browse.details;
     const poster = config.showPoster ? browse.largeImage : undefined;
     return {
@@ -132,7 +132,7 @@ function compute(): Computed {
     const headcount = Math.max(1, party.size);
     const payload: Record<string, unknown> = base ? { ...base.payload } : {};
     let context = base && !config.hideTitle ? (payload.details as string | undefined) : undefined;
-    if (context && context.startsWith("Browsing Harbor")) context = undefined;
+    if (context && context.startsWith("Browsing Loaf")) context = undefined;
     if (context && playback && !config.hideTitle) {
       const sub = payload.state as string | undefined;
       if (sub) context = `${context} · ${sub}`;

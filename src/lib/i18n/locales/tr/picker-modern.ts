@@ -13,14 +13,13 @@ const pickerModern: Record<string, string> = {
   "No source matches these filters.": "Bu filtrelerle eşleşen kaynak yok.",
   "None of the {n} sources match these filters.":
     "{n} kaynaktan hiçbiri bu filtrelerle eşleşmiyor.",
-  "Harbor's pick is {name} in {resolution}, {size}.":
-    "Harbor'ın seçimi: {name}, {resolution}, {size}.",
-  "With these filters, Harbor's pick is {name} in {resolution}, {size}.":
-    "Bu filtrelerle Harbor'ın seçimi: {name}, {resolution}, {size}.",
-  "Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "Harbor'ın seçimi {addon} üzerinden geliyor: {resolution}, {size}.",
-  "With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.":
-    "Bu filtrelerle Harbor'ın seçimi {addon} üzerinden geliyor: {resolution}, {size}.",
+  "Loaf's pick is {name} in {resolution}, {size}.": "Loaf'un seçimi: {name}, {resolution}, {size}.",
+  "With these filters, Loaf's pick is {name} in {resolution}, {size}.":
+    "Bu filtrelerle Loaf'un seçimi: {name}, {resolution}, {size}.",
+  "Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "Loaf'un seçimi {addon} üzerinden geliyor: {resolution}, {size}.",
+  "With these filters, Loaf's pick comes from {addon}, in {resolution}, {size}.":
+    "Bu filtrelerle Loaf'un seçimi {addon} üzerinden geliyor: {resolution}, {size}.",
   "unknown quality": "bilinmeyen kalite",
   "size unknown": "boyut bilinmiyor",
   "Played last time.": "Geçen sefer oynatıldı.",
@@ -37,7 +36,7 @@ const pickerModern: Record<string, string> = {
   "A batch.": "Toplu paket.",
   "With {first} and {second}.": "{first} ve {second} ile.",
   "With {format}.": "{format} ile.",
-  "In Harbor ranking order.": "Harbor sıralamasına göre.",
+  "In Loaf ranking order.": "Loaf sıralamasına göre.",
   "In addon order.": "Eklenti sırasına göre.",
   "In Watch Together order, the host's source first.":
     "Birlikte İzle sırasına göre, önce ev sahibinin kaynağı.",
@@ -50,12 +49,12 @@ const pickerModern: Record<string, string> = {
   "Sorted by seeders, fewest first.": "Seed sayısına göre sıralandı, en az önce.",
   "Sorted by size, largest first.": "Boyuta göre sıralandı, en büyük önce.",
   "Sorted by size, smallest first.": "Boyuta göre sıralandı, en küçük önce.",
-  "Back to Harbor ranking": "Harbor sıralamasına dön",
+  "Back to Loaf ranking": "Loaf sıralamasına dön",
   "Back to addon order": "Eklenti sırasına dön",
   "Back to Watch Together order": "Birlikte İzle sırasına dön",
   "The list has changed.": "Liste değişti.",
   Seeders: "Seed",
-  "Harbor's pick": "Harbor'ın seçimi",
+  "Loaf's pick": "Loaf'un seçimi",
   Table: "Tablo",
   "Table puts the picture and the filters at the side and every source in one list you sort by its headings.":
     "“Tablo” görünümü, görseli ve filtreleri yana, tüm kaynakları ise sütun başlıklarından sıraladığınız tek bir listeye yerleştirir.",

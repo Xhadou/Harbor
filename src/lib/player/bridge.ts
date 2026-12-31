@@ -195,7 +195,7 @@ export type PlayerBridge = {
 
 export type PlayerCapabilities = {
   engine: "html5" | "mpv";
-  /** Playback runs in the user's own external player window, outside Harbor. */
+  /** Playback runs in the user's own external player window, outside Loaf. */
   external?: boolean;
   pictureInPicture: boolean;
   airplay: boolean;

@@ -4,8 +4,8 @@ import type { Profile } from "./profiles";
 import { login, logout, type User } from "./stremio";
 
 /**
- * A forgotten PIN comes off with a password only the account's owner knows: the Harbor one, or
- * the profile's Stremio one on a device without a Harbor account. Taken off here, it is taken
+ * A forgotten PIN comes off with a password only the account's owner knows: the Loaf one, or
+ * the profile's Stremio one on a device without a Loaf account. Taken off here, it is taken
  * off on every device of the account (shared-pins.ts).
  */
 export type PinProof = { by: "harbor" | "stremio"; name: string };

@@ -35,7 +35,7 @@ fun savedFilms(all: List<DownloadItem>): List<SavedFilm> =
 /** One whole file or folder. What is only linked to, as the system's fonts are, takes no room here. */
 private fun bytes(f: File): Long = f.walkTopDown().onEnter { !Files.isSymbolicLink(it.toPath()) }.filter { !Files.isSymbolicLink(it.toPath()) && it.isFile }.sumOf { it.length() }
 
-/** Harbor's folders by what is in them. An update on its way is neither told nor cleared. */
+/** Loaf's folders by what is in them. An update on its way is neither told nor cleared. */
 class StorageFolders(private val data: File, private val files: File, private val cache: File) {
     constructor(context: Context) : this(context.dataDir, context.filesDir, context.cacheDir)
 

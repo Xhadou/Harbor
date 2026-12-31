@@ -3,7 +3,7 @@ import HarborKit
 import SwiftUI
 
 /// Settings › Account › Import from Stremio: whose addons the profile uses, and signing in or out (stremio-card.tsx).
-/// Stremio is optional: without a login the profile's library and addons live in its Harbor account.
+/// Stremio is optional: without a login the profile's library and addons live in its Loaf account.
 struct StremioPart: View {
     let model: AppModel
     @State private var shown = false

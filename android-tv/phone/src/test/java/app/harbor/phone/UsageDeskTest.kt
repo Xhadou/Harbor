@@ -28,7 +28,7 @@ class UsageDeskTest {
 
     private fun at(day: String) = LocalDate.parse(day).atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
-    /** As Harbor starts: with what was kept, and somebody looking. */
+    /** As Loaf starts: with what was kept, and somebody looking. */
     private fun desk() = UsageFile(file) { it.run() }.let { f ->
         UsageDesk(f, notes, meter, { mobile }, { "${it / 1_000_000_000} GB" }, { now }).apply { says = { said += it }; turned = { turns++ }; open(f.read()); front = true }
     }

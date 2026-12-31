@@ -1,5 +1,5 @@
 const settingsFill: Record<string, string> = {
-  "Your avatar and name across Harbor.": "Ваш аватар и имя во всём Harbor.",
+  "Your avatar and name across Loaf.": "Ваш аватар и имя во всём Loaf.",
   'Adds an "Ask AI" button to search, so you can type things like a plain-language request.':
     "Добавляет в поиск кнопку «Спросить ИИ», чтобы можно было писать запрос обычным языком.",
   "Get a key at": "Получить ключ на",
@@ -13,31 +13,31 @@ const settingsFill: Record<string, string> = {
     "Подойдёт любой id модели с console.groq.com/docs/models.",
   "Any model id from openrouter.ai/models works here, including :free variants.":
     "Подойдёт любой id модели с openrouter.ai/models, включая варианты :free.",
-  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Harbor.":
-    "Файлы SVP на месте, но его движок VapourSynth не загружается ({err}). Обычно это устаревшая запись VapourSynth или отсутствие среды выполнения Microsoft VC++. Переустановите SVP или установите последний «Visual C++ Redistributable (x64)» от Microsoft, затем перезапустите Harbor.",
-  "Smooth motion runs on the bundled mpv engine in the Harbor desktop app. It has no effect in the browser.":
-    "Плавное движение работает на встроенном движке mpv в настольном приложении Harbor. В браузере не действует.",
+  "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Loaf.":
+    "Файлы SVP на месте, но его движок VapourSynth не загружается ({err}). Обычно это устаревшая запись VapourSynth или отсутствие среды выполнения Microsoft VC++. Переустановите SVP или установите последний «Visual C++ Redistributable (x64)» от Microsoft, затем перезапустите Loaf.",
+  "Smooth motion runs on the bundled mpv engine in the Loaf desktop app. It has no effect in the browser.":
+    "Плавное движение работает на встроенном движке mpv в настольном приложении Loaf. В браузере не действует.",
   "Subtitle auto-sync": "Автосинхронизация субтитров",
-  "Harbor times out-of-sync subtitles to the audio for you, on any external subtitle. It works on the mpv player and leaves embedded tracks alone, since those are already in sync.":
-    "Harbor сам подгоняет под звук любые внешние субтитры, которые идут не в такт. Работает в плеере mpv; встроенные дорожки не трогает, они и так синхронны.",
+  "Loaf times out-of-sync subtitles to the audio for you, on any external subtitle. It works on the mpv player and leaves embedded tracks alone, since those are already in sync.":
+    "Loaf сам подгоняет под звук любые внешние субтитры, которые идут не в такт. Работает в плеере mpv; встроенные дорожки не трогает, они и так синхронны.",
   "Auto-sync subtitles": "Синхронизировать субтитры автоматически",
-  "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default.":
-    "Если субтитры спешат или отстают, Harbor измеряет речь и сам исправляет тайминг. По умолчанию выключено.",
+  "When a subtitle runs early or late, Loaf measures the speech and corrects the timing on its own. Off by default.":
+    "Если субтитры спешат или отстают, Loaf измеряет речь и сам исправляет тайминг. По умолчанию выключено.",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "Точные совпадения по хешу содержимого и по базе сообщества применяются автоматически всегда. Тайминг, вычисленный из звука, только предлагает исправление, пока не заслужит доверия. Включите, чтобы такие исправления по звуку тоже применялись автоматически.",
   "Drift monitor": "Контроль расхождения",
   "Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through.":
     "Следит за воспроизведением и аккуратно поправляет тайминг, если субтитры сбиваются по ходу.",
   "Smart resync with speech recognition": "Умная пересинхронизация по распознаванию речи",
-  "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
-    "Для самых сложных файлов и кнопки «Повторить» Harbor распознаёт немного речи прямо на устройстве и выравнивает субтитры по реальным словам. Нужна сборка с функцией asr-whisper; при первом использовании загружается небольшая модель.",
+  "For the hardest files and the Try again button, Loaf transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
+    "Для самых сложных файлов и кнопки «Повторить» Loaf распознаёт немного речи прямо на устройстве и выравнивает субтитры по реальным словам. Нужна сборка с функцией asr-whisper; при первом использовании загружается небольшая модель.",
   "Match subtitles across languages (experimental)":
     "Сопоставлять субтитры на разных языках (экспериментально)",
-  "When the audio and subtitle use different languages, Harbor compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
-    "Когда язык звука и субтитров различается, Harbor сравнивает их с субтитрами для того же релиза на языке звука. Исправление лишь предлагается, пока не измерены все проверки безопасности.",
+  "When the audio and subtitle use different languages, Loaf compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
+    "Когда язык звука и субтитров различается, Loaf сравнивает их с субтитрами для того же релиза на языке звука. Исправление лишь предлагается, пока не измерены все проверки безопасности.",
   "Community sync": "Синхронизация сообщества",
-  "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
-    "Хорошую поправку достаточно найти один раз. Harbor может делиться проверенными исправлениями, чтобы следующий человек с тем же файлом и субтитрами получил результат мгновенно. Записи привязаны к отпечаткам с солью, а не к вашим файлам или личным данным.",
+  "A good correction only has to be found once. Loaf can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
+    "Хорошую поправку достаточно найти один раз. Loaf может делиться проверенными исправлениями, чтобы следующий человек с тем же файлом и субтитрами получил результат мгновенно. Записи привязаны к отпечаткам с солью, а не к вашим файлам или личным данным.",
   "Use community corrections": "Использовать исправления сообщества",
   "Check the shared database first. When this exact subtitle has already been synced by someone else, yours snaps into place with no analysis.":
     "Сначала проверять общую базу. Если эти же субтитры уже кто-то синхронизировал, ваши встанут на место без анализа.",
@@ -48,23 +48,23 @@ const settingsFill: Record<string, string> = {
   "Private mode": "Приватный режим",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "Никогда не обращаться к серверу сообщества ни в ту, ни в другую сторону. С этого устройства ничего не запрашивается и ничего не отправляется.",
-  "Harbor ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Harbor.":
-    "Для каждой премии в Harbor есть нейтральный кубок. Установите набор значков или загрузите своё изображение для каждой премии. Наборы размещают их авторы, поэтому изображения принадлежат им и не входят в состав Harbor.",
+  "Loaf ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Loaf.":
+    "Для каждой премии в Loaf есть нейтральный кубок. Установите набор значков или загрузите своё изображение для каждой премии. Наборы размещают их авторы, поэтому изображения принадлежат им и не входят в состав Loaf.",
   "Icon packs and single-award art from the community":
     "Наборы значков и отдельные изображения премий от сообщества",
   "Upload an image per award, or name your zip files after the ID shown under each one (tap to copy). Natural names work too, so best_soundtrack, movie_of_the_year, etc. still match.":
     "Загрузите изображение для каждой премии или назовите файлы в zip по ID, показанному под каждой из них (нажмите, чтобы скопировать). Обычные имена тоже подходят: best_soundtrack, movie_of_the_year и т. п. распознаются.",
-  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Harbor only stores the URLs you install, never the images.":
-    "Набор премий состоит из одного файла JSON и изображений, на которые он ссылается. Разместите и то и другое в любом публичном месте (свой сервер, репозиторий GitHub и т. п.) и поделитесь URL этого JSON. Harbor хранит только установленные URL, но не сами изображения.",
+  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Loaf only stores the URLs you install, never the images.":
+    "Набор премий состоит из одного файла JSON и изображений, на которые он ссылается. Разместите и то и другое в любом публичном месте (свой сервер, репозиторий GitHub и т. п.) и поделитесь URL этого JSON. Loaf хранит только установленные URL, но не сами изображения.",
   "Each key above is an award ID. Any key you omit falls back to the default trophy (or a lower-priority pack). The full list of IDs is every award shown in the grid above.":
     "Каждый ключ выше означает ID премии. Пропущенный ключ откатывается к стандартному кубку (или к набору с меньшим приоритетом). Полный список ID составляют все премии из сетки выше.",
-  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
-    "Назовите каждый файл изображения по ID его премии, сложите их в .zip и выберите «Импорт .zip-набора» выше. Ни JSON, ни хостинг не нужны. Harbor сопоставит каждый файл с премией, сохранит локально, изменит размер и пропустит всё, что не распознает.",
+  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Loaf matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
+    "Назовите каждый файл изображения по ID его премии, сложите их в .zip и выберите «Импорт .zip-набора» выше. Ни JSON, ни хостинг не нужны. Loaf сопоставит каждый файл с премией, сохранит локально, изменит размер и пропустит всё, что не распознает.",
   "Watched badge": "Значок «Просмотрено»",
   "How episodes are grouped for shows and anime. TVDB is the default: it gives the arc, DVD, and absolute orderings anime fans expect, with no key needed. TMDB keeps the plain aired order. Either way, every episode still plays and marks watched the same.":
     "Как группируются серии в сериалах и аниме. По умолчанию TVDB: он даёт порядок по аркам, DVD и абсолютную нумерацию, привычные фанатам аниме, и не требует ключа. TMDB оставляет обычный порядок выхода. В любом случае каждая серия так же воспроизводится и отмечается просмотренной.",
-  "Turns the season button into a full panel: order tabs (Aired, DVD, Absolute, and any the show has) plus a season table with air-date ranges and episode counts. On by default for anime through Harbor's TVDB service, no key needed. Add your own TVDB key to use it for regular shows too.":
-    "Превращает кнопку сезона в полноценную панель: вкладки порядка (по эфиру, DVD, абсолютный и любые другие, что есть у сериала) плюс таблица сезонов с датами выхода и числом серий. Для аниме включено по умолчанию через сервис TVDB от Harbor, ключ не нужен. Добавьте свой ключ TVDB, чтобы использовать это и для обычных сериалов.",
+  "Turns the season button into a full panel: order tabs (Aired, DVD, Absolute, and any the show has) plus a season table with air-date ranges and episode counts. On by default for anime through Loaf's TVDB service, no key needed. Add your own TVDB key to use it for regular shows too.":
+    "Превращает кнопку сезона в полноценную панель: вкладки порядка (по эфиру, DVD, абсолютный и любые другие, что есть у сериала) плюс таблица сезонов с датами выхода и числом серий. Для аниме включено по умолчанию через сервис TVDB от Loaf, ключ не нужен. Добавьте свой ключ TVDB, чтобы использовать это и для обычных сериалов.",
   'When Esc would close the player, show a quick confirm first. You can tick "Don\'t ask me again" in that prompt to always leave on Esc.':
     "Когда Esc закрывает плеер, сначала показывать быстрое подтверждение. В этом окне можно отметить «Больше не спрашивать», чтобы Esc всегда закрывал плеер.",
   "Short seek (Shift + arrows)": "Короткая перемотка (Shift + стрелки)",
@@ -93,12 +93,12 @@ const settingsFill: Record<string, string> = {
   "If inactive for": "Если неактивен",
   "1 month": "1 месяц",
   "Your recovery key": "Ваш ключ восстановления",
-  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
-    "Сохраните его в менеджере паролей или запишите. Harbor не сможет показать его снова, и это способ вернуться, если ни одного вашего устройства нет под рукой.",
+  "Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around.":
+    "Сохраните его в менеджере паролей или запишите. Loaf не сможет показать его снова, и это способ вернуться, если ни одного вашего устройства нет под рукой.",
   "I've saved it": "Я сохранил его",
   "Approve from another device": "Подтвердить на другом устройстве",
-  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
-    "На устройстве с вашими входами откройте Настройки › Аккаунт Harbor › Добавить устройство и введите этот код:",
+  "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:":
+    "На устройстве с вашими входами откройте Настройки › Аккаунт Loaf › Добавить устройство и введите этот код:",
   "Waiting for your other device…": "Ждём ваше другое устройство…",
   "That recovery key didn't work.": "Этот ключ восстановления не подошёл.",
   "No device is asking with that code yet. Check it and try again.":
@@ -108,8 +108,8 @@ const settingsFill: Record<string, string> = {
   "Type the code the new device shows.": "Введите код, который показывает новое устройство.",
   Code: "Код",
   "Sent. The other device finishes on its own.": "Отправлено. Другое устройство завершит всё само.",
-  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
-    "Harbor запирает ваши входы в Stremio и ключи ключом, который есть только у ваших устройств, поэтому сервер Harbor не может их прочитать.",
+  "Loaf locks your Stremio sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.":
+    "Loaf запирает ваши входы в Stremio и ключи ключом, который есть только у ваших устройств, поэтому сервер Loaf не может их прочитать.",
   "This device needs your key": "Этому устройству нужен ваш ключ",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Подтвердите его на устройстве, где уже есть ваши входы, или используйте ключ восстановления.",
@@ -148,10 +148,10 @@ const settingsFill: Record<string, string> = {
   "After 3": "После 3",
   "After 4": "После 4",
   "After 5": "После 5",
-  "Remotes are served by the desktop app. Open these settings on your computer's Harbor to get the links.":
-    "Пульты раздаёт настольное приложение. Откройте эти настройки в Harbor на компьютере, чтобы получить ссылки.",
-  "Harbor on other devices": "Harbor на других устройствах",
-  "Serve Harbor on your network": "Раздавать Harbor в вашей сети",
+  "Remotes are served by the desktop app. Open these settings on your computer's Loaf to get the links.":
+    "Пульты раздаёт настольное приложение. Откройте эти настройки в Loaf на компьютере, чтобы получить ссылки.",
+  "Loaf on other devices": "Loaf на других устройствах",
+  "Serve Loaf on your network": "Раздавать Loaf в вашей сети",
   "One switch powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "Один переключатель включает всё на этой странице: веб-приложение, пульт для телефона и пульт читалки манги.",
   "Phone remote": "Пульт для телефона",
@@ -163,19 +163,19 @@ const settingsFill: Record<string, string> = {
     "Включите переключатель выше, и здесь появятся адреса пульта для телефона и пульта читалки манги.",
   "On a beta that's giving you trouble? Pick an earlier build below and run its installer over your current copy. Your library, settings, and downloads all stay put.":
     "Проблемы с бета-версией? Выберите более раннюю сборку ниже и запустите её установщик поверх текущей копии. Библиотека, настройки и загрузки останутся на месте.",
-  "While beta updates are on, Harbor offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one.":
-    "Пока бета-обновления включены, при следующей проверке Harbor снова предложит новейшую сборку. Отключите бета-обновления выше, чтобы остаться на прежней.",
-  "Picture shaders run on the bundled mpv engine in the Harbor desktop app. They have no effect in the browser.":
-    "Шейдеры изображения работают на встроенном движке mpv в настольном приложении Harbor. В браузере не действуют.",
+  "While beta updates are on, Loaf offers the newest build again on its next check. Turn beta updates off above to stay on an earlier one.":
+    "Пока бета-обновления включены, при следующей проверке Loaf снова предложит новейшую сборку. Отключите бета-обновления выше, чтобы остаться на прежней.",
+  "Picture shaders run on the bundled mpv engine in the Loaf desktop app. They have no effect in the browser.":
+    "Шейдеры изображения работают на встроенном движке mpv в настольном приложении Loaf. В браузере не действуют.",
   "Download the desktop app to use shaders.":
     "Скачайте настольное приложение, чтобы использовать шейдеры.",
   "More picture shaders": "Больше шейдеров изображения",
-  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "Нейросетевые апскейлеры, повышение резкости и тональная компрессия HDR, портированные для mpv. Каждый размещает его автор, в состав Harbor они не входят. Скачайте нужные; Harbor выстроит их в правильном порядке и применит в плеере.",
+  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "Нейросетевые апскейлеры, повышение резкости и тональная компрессия HDR, портированные для mpv. Каждый размещает его автор, в состав Loaf они не входят. Скачайте нужные; Loaf выстроит их в правильном порядке и применит в плеере.",
   Cleared: "Очищено",
   "Storage overview": "Обзор хранилища",
-  "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
-    "Всё, что сохраняет Harbor, лежит на этом компьютере. Если места мало, очистите кэш ниже; Harbor соберёт его заново по мере просмотра.",
+  "Everything Loaf saves lives on this computer. If space runs low, clear a cache below; Loaf rebuilds them as you browse.":
+    "Всё, что сохраняет Loaf, лежит на этом компьютере. Если места мало, очистите кэш ниже; Loaf соберёт его заново по мере просмотра.",
   "Settings storage": "Хранилище настроек",
   "Clear caches": "Очистить кэши",
   "Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.":
@@ -189,8 +189,8 @@ const settingsFill: Record<string, string> = {
   "Parsed playlists, program guide, and series info. Re-downloads on next open.":
     "Разобранные плейлисты, телепрограмма и сведения о сериалах. Загрузятся заново при следующем открытии.",
   "Dead stream marks": "Метки нерабочих потоков",
-  "Sources Harbor flagged as broken. Clear to give them another chance.":
-    "Источники, помеченные Harbor как нерабочие. Очистите, чтобы дать им ещё шанс.",
+  "Sources Loaf flagged as broken. Clear to give them another chance.":
+    "Источники, помеченные Loaf как нерабочие. Очистите, чтобы дать им ещё шанс.",
   "Continue Watching suggestions cache": "Кэш подсказок «Продолжить просмотр»",
   "Resurface picks for the home rail. Rebuilds overnight.":
     "Подборки для ряда на главной. Пересобираются ночью.",
@@ -204,11 +204,11 @@ const settingsFill: Record<string, string> = {
   "Any Stremio subtitle addons you have installed are searched here too.":
     "Установленные дополнения субтитров для Stremio тоже участвуют в поиске.",
   "Subtitle sources": "Источники субтитров",
-  "Harbor searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
-    "Harbor ищет во всех включённых источниках одновременно, затем объединяет результаты в один список без дубликатов. Отключите источник, чтобы больше из него не брать.",
+  "Loaf searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
+    "Loaf ищет во всех включённых источниках одновременно, затем объединяет результаты в один список без дубликатов. Отключите источник, чтобы больше из него не брать.",
   OpenSubtitles: "OpenSubtitles",
-  "Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.":
-    "Встроенный в Harbor поиск по OpenSubtitles, включён по умолчанию. Если установить дополнение OpenSubtitles, встроенный поиск автоматически уступит место, чтобы результаты не дублировались.",
+  "Loaf's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.":
+    "Встроенный в Loaf поиск по OpenSubtitles, включён по умолчанию. Если установить дополнение OpenSubtitles, встроенный поиск автоматически уступит место, чтобы результаты не дублировались.",
   Wyzie: "Wyzie",
   "A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases.":
     "Быстрый индекс субтитров от сообщества. По умолчанию выключен; включите для лучшего покрытия новых и нишевых релизов.",
@@ -231,8 +231,8 @@ const settingsFill: Record<string, string> = {
   "Poster dock magnification": "Увеличение постеров как в доке",
   "Liquid Glass": "Жидкое стекло",
   "Use liquid glass": "Использовать жидкое стекло",
-  "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Harbor.":
-    "Использовать жидкое стекло для строки поиска и стрелок прокрутки рядов. Настройки вида ниже общие для всех стеклянных поверхностей в Harbor.",
+  "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Loaf.":
+    "Использовать жидкое стекло для строки поиска и стрелок прокрутки рядов. Настройки вида ниже общие для всех стеклянных поверхностей в Loaf.",
   "Enhanced liquid glass": "Улучшенное жидкое стекло",
   "A richer glass treatment. May look better while using more graphics resources.":
     "Более насыщенный эффект стекла. Может выглядеть лучше, но сильнее нагружает графику.",
@@ -240,30 +240,30 @@ const settingsFill: Record<string, string> = {
   "Glass blur": "Размытие стекла",
   "Glass tint": "Оттенок стекла",
   "Featured source": "Источник витрины",
-  "What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows.":
-    "Чем заполняется витрина. «В тренде»: свежий топ от Harbor, обновляется в течение дня. «Классика»: ваши собственные ряды на главной.",
+  "What fills the hero. Trending is a fresh top list from Loaf, refreshed through the day. Classic uses your own Home rows.":
+    "Чем заполняется витрина. «В тренде»: свежий топ от Loaf, обновляется в течение дня. «Классика»: ваши собственные ряды на главной.",
   Classic: "Классика",
-  "When Harbor sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
-    "Когда Harbor простаивает на переднем плане, он плавно листает кинематографичные фоны с часами и трендами. Любое движение или клавиша возвращают обратно. По умолчанию выключено.",
+  "When Loaf sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
+    "Когда Loaf простаивает на переднем плане, он плавно листает кинематографичные фоны с часами и трендами. Любое движение или клавиша возвращают обратно. По умолчанию выключено.",
   "3 min": "3 мин",
   "5 min": "5 мин",
   "10 min": "10 мин",
   "15 min": "15 мин",
   "Moving the window": "Перемещение окна",
-  "Choose where you can grab Harbor to drag it around your screen.":
-    "Выберите, за какую область можно перетаскивать Harbor по экрану.",
-  "Turn off the native window title bar above to use Harbor's hybrid bar instead.":
-    "Отключите системный заголовок окна выше, чтобы использовать гибридную панель Harbor.",
-  "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
-    "Аккуратные кнопки окна в системном стиле в верхнем углу, с подсказками при наведении. В macOS это кружки-«светофор». Вписываются в Harbor, но ощущаются как системный заголовок окна.",
-  "The operating system draws native window controls, so Harbor cannot change their appearance.":
-    "Системные кнопки окна отрисовывает операционная система, поэтому Harbor не может изменить их вид.",
+  "Choose where you can grab Loaf to drag it around your screen.":
+    "Выберите, за какую область можно перетаскивать Loaf по экрану.",
+  "Turn off the native window title bar above to use Loaf's hybrid bar instead.":
+    "Отключите системный заголовок окна выше, чтобы использовать гибридную панель Loaf.",
+  "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Loaf while feeling like your system's own title bar.":
+    "Аккуратные кнопки окна в системном стиле в верхнем углу, с подсказками при наведении. В macOS это кружки-«светофор». Вписываются в Loaf, но ощущаются как системный заголовок окна.",
+  "The operating system draws native window controls, so Loaf cannot change their appearance.":
+    "Системные кнопки окна отрисовывает операционная система, поэтому Loaf не может изменить их вид.",
   "Choose how Watch Together and the minimize, maximize, and close buttons look. Liquid glass replaces the clean transparent controls.":
     "Выберите вид кнопок «Совместный просмотр», свернуть, развернуть и закрыть. Жидкое стекло заменяет чистые прозрачные кнопки.",
   Filled: "С заливкой",
   "Drag the window from anywhere": "Перетаскивать окно за любое место",
-  "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
-    "Перемещайте Harbor, потянув за любое пустое место на странице, а не только за верхнюю панель. Оставьте выключенным, чтобы клики внутри страниц не сдвигали окно.",
+  "Move Loaf by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
+    "Перемещайте Loaf, потянув за любое пустое место на странице, а не только за верхнюю панель. Оставьте выключенным, чтобы клики внутри страниц не сдвигали окно.",
   "Stream priority": "Приоритет потоков",
   "Results from addons higher in this list come first. If one finds nothing, the next fills in.":
     "Результаты дополнений, которые выше в этом списке, идут первыми. Если одно ничего не нашло, подключается следующее.",
@@ -276,8 +276,8 @@ const settingsFill: Record<string, string> = {
   "{n} addons don't provide streams and aren't listed.":
     "{n} дополнений не предоставляют потоки и не показаны в списке.",
   "Moved {name} to position {n} of {total}": "{name} перемещено на позицию {n} из {total}",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Stream priority below decides which addon leads, in both modes.":
-    "Ранжирование Harbor ставит первыми источники с лучшей оценкой. Порядок дополнений сохраняет результаты каждого дополнения в том порядке, в каком оно их вернуло, как в приложениях Stremio и Vidi. Приоритет потоков ниже определяет, какое дополнение идёт первым, в обоих режимах.",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Stream priority below decides which addon leads, in both modes.":
+    "Ранжирование Loaf ставит первыми источники с лучшей оценкой. Порядок дополнений сохраняет результаты каждого дополнения в том порядке, в каком оно их вернуло, как в приложениях Stremio и Vidi. Приоритет потоков ниже определяет, какое дополнение идёт первым, в обоих режимах.",
   "If a stream hasn't started playing in time (a dead source or an addon that's down), automatically try the next available stream. Off by default.":
     "Если поток не начал воспроизводиться вовремя (мёртвый источник или недоступное дополнение), автоматически пробовать следующий доступный поток. По умолчанию выключено.",
   "How long to wait first": "Сколько ждать сначала",
@@ -285,8 +285,8 @@ const settingsFill: Record<string, string> = {
     "Медленным дополнениям и P2P-источникам часто нужно больше 10 секунд на старт. Увеличьте значение, если потоки пропускаются, не успев запуститься.",
   "{n} sec": "{n} сек",
   "Only start the P2P engine when needed": "Запускать P2P-движок только при необходимости",
-  "Harbor normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
-    "Обычно Harbor запускает P2P-движок при старте, чтобы первый P2P-поток подключался быстрее. Из-за этого узел DHT работает и обменивается данными с сетью, даже когда вы ничего не смотрите. Включите, если у вас лимитное или ограниченное подключение: тогда движок запустится при первом реальном воспроизведении P2P-потока. Применится при следующем запуске.",
+  "Loaf normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
+    "Обычно Loaf запускает P2P-движок при старте, чтобы первый P2P-поток подключался быстрее. Из-за этого узел DHT работает и обменивается данными с сетью, даже когда вы ничего не смотрите. Включите, если у вас лимитное или ограниченное подключение: тогда движок запустится при первом реальном воспроизведении P2P-потока. Применится при следующем запуске.",
   "What fullscreen does": "Что делает полноэкранный режим",
   "True fullscreen": "Настоящий полноэкранный режим",
   Maximize: "Развернуть",
@@ -295,8 +295,8 @@ const settingsFill: Record<string, string> = {
   "Show a second subtitle in another language at the same time. Handy when you are learning a language: keep the one you are learning as your main subtitle, and put your own language here.":
     "Показывать одновременно вторые субтитры на другом языке. Удобно при изучении языка: оставьте изучаемый язык основными субтитрами, а родной укажите здесь.",
   "Second subtitle language": "Язык вторых субтитров",
-  "Harbor loads it automatically when a track in that language exists. You can also set or clear the second track for one video from the subtitle menu in the player.":
-    "Harbor загружает их автоматически, если есть дорожка на этом языке. Вторую дорожку для одного видео также можно выбрать или убрать в меню субтитров в плеере.",
+  "Loaf loads it automatically when a track in that language exists. You can also set or clear the second track for one video from the subtitle menu in the player.":
+    "Loaf загружает их автоматически, если есть дорожка на этом языке. Вторую дорожку для одного видео также можно выбрать или убрать в меню субтитров в плеере.",
   "Where it shows": "Где показывать",
   "Top of the screen": "Вверху экрана",
   "Above the main line": "Над основной строкой",
@@ -307,31 +307,31 @@ const settingsFill: Record<string, string> = {
     "{n} аддонов работают за вас, с Debridge: аккаунты TorBox и Usenet, отдельный debrid-сервис покупать не нужно.",
   "Includes Comet, MediaFusion, AIOStreams, StremThru, Jackettio and more, plus TorBox and Usenet accounts. No Docker, no server, no config.":
     "Включает Comet, MediaFusion, AIOStreams, StremThru, Jackettio и другие, плюс аккаунты TorBox и Usenet. Без Docker, без сервера, без настройки.",
-  "Support Harbor": "Поддержать Harbor",
-  "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
-    "Бэкенд Harbor работает на ElfHosted. Они взялись за это, хотя их не просили, а Harbor никогда ни за что не брал денег.",
-  "If you want to put money somewhere and you use Harbor, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Harbor depends on stay paid for.":
-    "Если вы пользуетесь Harbor и хотите куда-то вложить деньги, подписка ElfHosted – самое полезное место. Вы получаете управляемый экземпляр, а серверы, от которых зависит Harbor, остаются оплаченными.",
+  "Support Loaf": "Поддержать Loaf",
+  "Loaf's backend runs on ElfHosted. They took it on without being asked, and Loaf has never charged for anything.":
+    "Бэкенд Loaf работает на ElfHosted. Они взялись за это, хотя их не просили, а Loaf никогда ни за что не брал денег.",
+  "If you want to put money somewhere and you use Loaf, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Loaf depends on stay paid for.":
+    "Если вы пользуетесь Loaf и хотите куда-то вложить деньги, подписка ElfHosted – самое полезное место. Вы получаете управляемый экземпляр, а серверы, от которых зависит Loaf, остаются оплаченными.",
   "Browse ElfHosted": "Открыть ElfHosted",
-  "Donating to Harbor": "Пожертвования Harbor",
-  "Short version: don't. Harbor takes no donations and no cut of anything on this page.":
-    "Коротко: не надо. Harbor не принимает пожертвований и не получает ничего с того, что на этой странице.",
+  "Donating to Loaf": "Пожертвования Loaf",
+  "Short version: don't. Loaf takes no donations and no cut of anything on this page.":
+    "Коротко: не надо. Loaf не принимает пожертвований и не получает ничего с того, что на этой странице.",
   "People have offered plenty of times and the answer has stayed no. If you were going to send something, send it to ElfHosted above so the infrastructure stays up, or to one of the charities below. Both do more good than paying me would.":
     "Предлагали много раз, и ответ остаётся прежним – нет. Если хотите что-то отправить, отправьте это ElfHosted выше, чтобы инфраструктура продолжала работать, или одному из фондов ниже. И то и другое принесёт больше пользы, чем деньги мне.",
   "If you would rather give it away": "Если хотите отдать их на благотворительность",
-  "No affiliation, no referral links, and Harbor gets nothing from these. They are just places where money goes further than it does here.":
-    "Никакого партнёрства, никаких реферальных ссылок, Harbor не получает от этого ничего. Это просто места, где деньги приносят больше пользы, чем здесь.",
+  "No affiliation, no referral links, and Loaf gets nothing from these. They are just places where money goes further than it does here.":
+    "Никакого партнёрства, никаких реферальных ссылок, Loaf не получает от этого ничего. Это просто места, где деньги приносят больше пользы, чем здесь.",
   "Insecticide-treated nets. One of the most cost-effective interventions measured.":
     "Обработанные инсектицидом сетки. Одно из самых эффективных по затратам вмешательств из измеренных.",
   "Cash straight to people living in extreme poverty, no strings.":
     "Деньги напрямую людям в крайней бедности, без условий.",
   "Emergency medical care in crisis zones.": "Экстренная медицинская помощь в зонах кризиса.",
-  "Keeps the web's memory alive. Harbor would be poorer without it.":
-    "Хранит память интернета. Без него Harbor был бы беднее.",
+  "Keeps the web's memory alive. Loaf would be poorer without it.":
+    "Хранит память интернета. Без него Loaf был бы беднее.",
   "Who pays for the servers, and where to put money if you want to.":
     "Кто платит за серверы и куда вложить деньги, если хотите.",
-  "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
-    "Поддержание бэкенда Harbor в сети стоит реальных денег, и ElfHosted берёт это на себя, чтобы сообществу не пришлось. Оформить подписку – лучший способ сохранить это, и это не пожертвование. Вы получаете полноценную инфраструктуру для собственной настройки, и при этом Harbor остаётся профинансированным.",
+  "Keeping Loaf's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Loaf stays funded at the same time.":
+    "Поддержание бэкенда Loaf в сети стоит реальных денег, и ElfHosted берёт это на себя, чтобы сообществу не пришлось. Оформить подписку – лучший способ сохранить это, и это не пожертвование. Вы получаете полноценную инфраструктуру для собственной настройки, и при этом Loaf остаётся профинансированным.",
   "Private Stremio add-ons with 10x the rate limits and built-in stream proxying, from $9 a month.":
     "Приватные аддоны Stremio с 10-кратными лимитами запросов и встроенным проксированием потоков, от $9 в месяц.",
   "Managed Plex, Emby, or Jellyfin, running in minutes with no hardware and no Docker.":
@@ -342,8 +342,8 @@ const settingsFill: Record<string, string> = {
     "Ежедневные резервные копии, автоматические обновления и мониторинг – всё берут на себя.",
   "Month to month, cancel anytime, and you can try the whole thing for $1 for a week.":
     "Помесячно, отмена в любой момент, а всё это можно попробовать за $1 на неделю.",
-  "Short version: don't. Harbor takes no donations.":
-    "Коротко: не нужно. Harbor не принимает пожертвования.",
+  "Short version: don't. Loaf takes no donations.":
+    "Коротко: не нужно. Loaf не принимает пожертвования.",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
     "Если вы собирались что-то отправить, отправьте это ElfHosted выше, чтобы серверы оставались оплаченными, или одной из благотворительных организаций ниже. И то, и другое принесёт больше пользы.",
   "Badges for giving": "Значки за поддержку",
@@ -362,15 +362,15 @@ const settingsFill: Record<string, string> = {
   "Emergency medical care in crisis zones, independent of politics.":
     "Экстренная медицинская помощь в кризисных зонах, независимо от политики.",
   "Built on Stremio": "Построено на Stremio",
-  "Harbor would not be possible without Stremio. It is the foundation everything here is built on.":
-    "Harbor был бы невозможен без Stremio. Это основа, на которой построено всё здесь.",
-  "Harbor speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
-    "Harbor использует протокол аддонов Stremio, и вся экосистема аддонов выросла из их работы. Stremio финансируется своим сообществом, и те, кто вносит вклад, получают ранний доступ к экспериментальным функциям. Если можете, отправьте что-нибудь и им.",
+  "Loaf would not be possible without Stremio. It is the foundation everything here is built on.":
+    "Loaf был бы невозможен без Stremio. Это основа, на которой построено всё здесь.",
+  "Loaf speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
+    "Loaf использует протокол аддонов Stremio, и вся экосистема аддонов выросла из их работы. Stremio финансируется своим сообществом, и те, кто вносит вклад, получают ранний доступ к экспериментальным функциям. Если можете, отправьте что-нибудь и им.",
   "Support Stremio": "Поддержать Stremio",
-  "Stremio Supporters get a special badge on their Harbor profile.":
-    "Спонсоры Stremio получают особый значок в своём профиле Harbor.",
-  "Who keeps the lights on, what Harbor is built on, and where to put money if you want to.":
-    "Кто поддерживает серверы, на чём построен Harbor, и куда вложить деньги, если хотите.",
+  "Stremio Supporters get a special badge on their Loaf profile.":
+    "Спонсоры Stremio получают особый значок в своём профиле Loaf.",
+  "Who keeps the lights on, what Loaf is built on, and where to put money if you want to.":
+    "Кто поддерживает серверы, на чём построен Loaf, и куда вложить деньги, если хотите.",
   "Support ElfHosted or Stremio, or give to any charity below, and the badge lands on your profile.":
     "Поддержите ElfHosted или Stremio, или пожертвуйте любой организации ниже – и значок появится в вашем профиле.",
   "Fullscreen clock": "Часы в полноэкранном режиме",
@@ -415,21 +415,21 @@ const settingsFill: Record<string, string> = {
   "Could not reach TMDB. Check the connection.":
     "Не удалось связаться с TMDB. Проверьте подключение.",
   "Edge margin": "Отступ от краёв",
-  "Finish setting up Harbor": "Завершите настройку Harbor",
+  "Finish setting up Loaf": "Завершите настройку Loaf",
   "Get one free at {url}": "Получите бесплатно на {url}",
   "Getting a code ready…": "Готовим код…",
-  Harbor: "Harbor",
-  "Harbor needs a TMDB key for artwork, rows and collections. It is free.":
-    "Harbor нужен ключ TMDB для обложек, рядов и коллекций. Он бесплатный.",
-  "Harbor plays IPTV from your own provider. Add a playlist and the guide fills in.":
-    "Harbor воспроизводит IPTV от вашего провайдера. Добавьте плейлист, и телегид заполнится.",
+  Loaf: "Loaf",
+  "Loaf needs a TMDB key for artwork, rows and collections. It is free.":
+    "Loaf нужен ключ TMDB для обложек, рядов и коллекций. Он бесплатный.",
+  "Loaf plays IPTV from your own provider. Add a playlist and the guide fills in.":
+    "Loaf воспроизводит IPTV от вашего провайдера. Добавьте плейлист, и телегид заполнится.",
   Interface: "Интерфейс",
   "Live TV playlists": "Плейлисты прямого эфира",
   "Nothing connected yet. Scan a code with your phone.":
     "Пока ничего не подключено. Отсканируйте код телефоном.",
   "Phone setup is off": "Настройка с телефона выключена",
-  "Press OK on a field to type, or use the Harbor remote on your phone.":
-    "Нажмите OK на поле, чтобы ввести текст, или используйте пульт Harbor на телефоне.",
+  "Press OK on a field to type, or use the Loaf remote on your phone.":
+    "Нажмите OK на поле, чтобы ввести текст, или используйте пульт Loaf на телефоне.",
   "Raise this only if your TV cuts off the edges of the picture.":
     "Увеличивайте это, только если телевизор обрезает края изображения.",
   "Replace the saved key": "Заменить сохранённый ключ",
@@ -448,11 +448,11 @@ const settingsFill: Record<string, string> = {
   "Type a key on this TV": "Ввести ключ на этом телевизоре",
   "Your Stremio library": "Ваша библиотека Stremio",
   "{count} added": "Добавлено: {count}",
-  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
-    "Распознавание лиц в реальном времени загружает локальные модели ИИ и может заметно увеличить использование оперативной памяти, CPU и GPU во время воспроизведения. Отключите его, если Harbor замедляется или устройство нагревается.",
+  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Loaf slows down or your device gets hot.":
+    "Распознавание лиц в реальном времени загружает локальные модели ИИ и может заметно увеличить использование оперативной памяти, CPU и GPU во время воспроизведения. Отключите его, если Loaf замедляется или устройство нагревается.",
   "Re-enter password": "Введите пароль ещё раз",
   "Passwords don't match.": "Пароли не совпадают.",
-  "Use your Harbor password": "Используйте пароль Harbor",
+  "Use your Loaf password": "Используйте пароль Loaf",
   "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
     "Введите его один раз, и ваши входы появятся на других устройствах. Сам пароль никуда не отправляется.",
 };

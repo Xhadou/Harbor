@@ -145,7 +145,7 @@ object DownloadNotice {
         all.notify(
             OPEN,
             Notification.Builder(context, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download)
-                .setContentTitle(waiting.singleOrNull()?.name ?: tr("Downloads")).setContentText(tr("Open Harbor to continue downloading."))
+                .setContentTitle(waiting.singleOrNull()?.name ?: tr("Downloads")).setContentText(tr("Open Loaf to continue downloading."))
                 .setAutoCancel(true).setOnlyAlertOnce(true)
                 .setContentIntent(context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE) })
                 .build(),
@@ -199,10 +199,10 @@ class DownloadJob : JobService() {
 class DownloadService : Service() {
     private var watching: Job? = null
     // A foreground service alone doesn't keep the phone awake once the screen is off (a job's own lock does).
-    private val awake by lazy { getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Harbor:downloads").apply { setReferenceCounted(false) } }
+    private val awake by lazy { getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Loaf:downloads").apply { setReferenceCounted(false) } }
     @Suppress("DEPRECATION")
     private val wifi by lazy {
-        applicationContext.getSystemService(WifiManager::class.java).createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Harbor:downloads").apply { setReferenceCounted(false) }
+        applicationContext.getSystemService(WifiManager::class.java).createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Loaf:downloads").apply { setReferenceCounted(false) }
     }
 
     /** Only while something comes. It runs out by itself, should this ever fail to let go. */

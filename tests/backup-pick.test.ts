@@ -55,7 +55,7 @@ function loadBackup(overrides: Record<string, unknown>): BackupModule {
 test("restore picks through the native dialog with an extension filter", async () => {
   const opened: unknown[] = [];
   const read: string[] = [];
-  const picked = "/home/player/Downloads/Harbor Backup/harbor-backup-2026-10-13.harbx";
+  const picked = "/home/player/Downloads/Loaf Backup/harbor-backup-2026-10-13.harbx";
   const backup = loadBackup({
     "@tauri-apps/plugin-dialog": {
       open: async (options: unknown) => {
@@ -76,7 +76,7 @@ test("restore picks through the native dialog with an extension filter", async (
     {
       multiple: false,
       directory: false,
-      filters: [{ name: "Harbor backup", extensions: ["harbx", "json"] }],
+      filters: [{ name: "Loaf backup", extensions: ["harbx", "json"] }],
     },
   ]);
   assert.deepEqual(read, [picked]);

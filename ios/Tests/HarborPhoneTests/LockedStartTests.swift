@@ -209,7 +209,7 @@ struct LockedStartTests {
         #expect(r.app?.phase == .who && r.app?.harbor.signedIn == true && items.there.count == 3)
     }
 
-    /// A notice pressed with Harbor closed is told before there is an app, on a locked phone long before.
+    /// A notice pressed with Loaf closed is told before there is an app, on a locked phone long before.
     @Test func aPressedNoticeWaitsForItsProfile() async throws {
         signIn()
         let secrets = ["harborToken": "t", "harborRefresh": "r", "vaultKey.acct-1": Data(repeating: 7, count: 32).base64EncodedString()]
@@ -226,7 +226,7 @@ struct LockedStartTests {
             app.enter(try #require(app.profiles.first { $0.syncId == who }))
             try await until { app.linked == nil }
             try await Task.sleep(for: .milliseconds(60))
-            // Whoever else comes in finds only Harbor open.
+            // Whoever else comes in finds only Loaf open.
             #expect(app.pages.map { if case .title(let t) = $0.page { t.id } else { "" } } == (who == "p2" ? ["tt5"] : []))
         }
     }

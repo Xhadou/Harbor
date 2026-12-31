@@ -86,7 +86,7 @@ function harness(desktop = true) {
   };
 }
 
-/** Pretends Harbor saved a subtitle file, the way fetch-into-player does before addSubtitle. */
+/** Pretends Loaf saved a subtitle file, the way fetch-into-player does before addSubtitle. */
 function preparedFile(path: string, text = `1\n00:00:01,000 --> 00:00:02,000\n${path}\n`) {
   let deleted = 0;
   registry.registerPreparedSubtitle({
@@ -150,7 +150,7 @@ test("mpv only gets subtitles it can open, and provider links must be public", a
     }),
     true,
   );
-  // A file the viewer dropped on Harbor keeps its own name, and Harbor never deletes it.
+  // A file the viewer dropped on Loaf keeps its own name, and Loaf never deletes it.
   assert.equal(
     await h.bridge.addSubtitle("D:\\Subs\\My.Movie.srt", undefined, "My.Movie", true),
     true,
@@ -261,7 +261,7 @@ test("each video starts with a fresh list, so its subtitles are not taken for co
   );
 });
 
-test("videos go to your own mpv only when it is turned on and Harbor runs on desktop", () => {
+test("videos go to your own mpv only when it is turned on and Loaf runs on desktop", () => {
   assert.equal(harness().module.externalMpvEnabled({ playerExternalMpv: true }), true);
   assert.equal(harness().module.externalMpvEnabled({ playerExternalMpv: false }), false);
   assert.equal(harness(false).module.externalMpvEnabled({ playerExternalMpv: true }), false);

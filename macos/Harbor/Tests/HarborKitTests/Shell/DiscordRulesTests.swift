@@ -18,7 +18,7 @@ struct DiscordRulesTests {
         var paused = film; paused.paused = true
         let p = rules().shown(playing: paused, browsing: .home, party: nil, now: 1000)
         #expect(p?.state == "Paused" && p?.start == nil)
-        #expect(rules(["discordShowWhenPaused": false]).shown(playing: paused, browsing: .home, party: nil, now: 0)?.details == "Browsing Harbor")
+        #expect(rules(["discordShowWhenPaused": false]).shown(playing: paused, browsing: .home, party: nil, now: 0)?.details == "Browsing Loaf")
         #expect(rules(["discordShowPoster": false, "discordShowTimestamp": false]).shown(playing: film, browsing: nil, party: nil, now: 0) == .init(details: "Show", state: "S1 E2 · Pilot", posterText: "Show (2008)"))
     }
 
@@ -26,7 +26,7 @@ struct DiscordRulesTests {
         let hidden = rules(["discordHideTitle": true])
         #expect(hidden.shown(playing: film, browsing: nil, party: nil, now: 0) == .init(details: "Watching something"))
         #expect(hidden.shown(playing: film, browsing: nil, party: 2, now: 0)?.state == "In the lobby")
-        #expect(hidden.shown(playing: nil, browsing: .init(title: "Show", year: "2008", movie: false, poster: "https://p"), party: nil, now: 0) == .init(details: "Browsing Harbor"))
+        #expect(hidden.shown(playing: nil, browsing: .init(title: "Show", year: "2008", movie: false, poster: "https://p"), party: nil, now: 0) == .init(details: "Browsing Loaf"))
     }
 
     @Test func pagesHaveNamesOfTheirOwn() async {

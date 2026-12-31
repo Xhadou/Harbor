@@ -3,8 +3,8 @@ const plugins: Record<string, string> = {
   Repositories: "Репозитории",
   "Installed plugins": "Установленные плагины",
   "Plugin repositories": "Репозитории плагинов",
-  "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
-    "Плагины работают в настольном приложении. Откройте Harbor на компьютере, чтобы добавить их и управлять ими.",
+  "Plugins run in the desktop app. Open Loaf on your computer to add and manage them.":
+    "Плагины работают в настольном приложении. Откройте Loaf на компьютере, чтобы добавить их и управлять ими.",
   "Use plugins": "Использовать плагины",
   "Group by repository": "Группировать по репозиторию",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
@@ -32,7 +32,7 @@ const plugins: Record<string, string> = {
   Script: "Скрипт",
   Verified: "Проверено",
   "v{version} available": "Доступна v{version}",
-  "Needs Harbor {version} or newer.": "Требуется Harbor {version} или новее.",
+  "Needs Loaf {version} or newer.": "Требуется Loaf {version} или новее.",
   "This file is not a stream plugin.": "Этот файл не является плагином потоков.",
   "Turned off by its repository.": "Отключён репозиторием.",
   "Plugin files changed on disk. Reinstall it from its repository.":
@@ -84,11 +84,11 @@ const plugins: Record<string, string> = {
   "Removed {name}.": "{name} удалён.",
   "Updated {name} to v{version}.": "{name} обновлён до v{version}.",
   "Reverted {name} to v{version}.": "{name} возвращён к v{version}.",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
-    "Вставьте ссылку на манифест репозитория, которому доверяете. Harbor читает собственные репозитории плагинов и репозитории скриптов провайдеров как есть и ничего не устанавливает, пока вы не решите.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
+    "Вставьте ссылку на манифест репозитория, которому доверяете. Loaf читает собственные репозитории плагинов и репозитории скриптов провайдеров как есть и ничего не устанавливает, пока вы не решите.",
   "Repository link": "Ссылка на репозиторий",
-  "Any GitHub link works, raw or not. Harbor adds /manifest.json when it is missing. Paste several to add them all.":
-    "Подойдёт любая ссылка GitHub, raw или обычная. Harbor добавит /manifest.json, если его нет. Вставьте несколько, чтобы добавить все.",
+  "Any GitHub link works, raw or not. Loaf adds /manifest.json when it is missing. Paste several to add them all.":
+    "Подойдёт любая ссылка GitHub, raw или обычная. Loaf добавит /manifest.json, если его нет. Вставьте несколько, чтобы добавить все.",
   "Only https links are accepted.": "Принимаются только ссылки https.",
   "That link did not answer.": "Эта ссылка не ответила.",
   "Already added.": "Уже добавлен.",
@@ -120,8 +120,8 @@ const plugins: Record<string, string> = {
   "Checksum did not match the manifest.": "Контрольная сумма не совпадает с манифестом.",
   "Checking for updates": "Проверка обновлений",
   "Check repositories daily": "Проверять репозитории ежедневно",
-  "Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.":
-    "Раз в день искать новые версии и показывать здесь кнопку «Обновить». Harbor никогда не устанавливает обновления сам.",
+  "Once a day, look for newer versions and show an Update button here. Loaf never installs an update by itself.":
+    "Раз в день искать новые версии и показывать здесь кнопку «Обновить». Loaf никогда не устанавливает обновления сам.",
   "Settings this plugin asked for. Stored on this computer only.":
     "Настройки, которые запросил этот плагин. Хранятся только на этом компьютере.",
   "This plugin's settings form failed to load: {error}":
@@ -129,14 +129,14 @@ const plugins: Record<string, string> = {
   "{n} of {m} answered, {k} failed": "Ответили: {n} из {m}, сбой: {k}",
   "Install all": "Установить все",
   "Installing {done} of {total}": "Установка {done} из {total}",
-  "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
-    "Небольшие скрипты, которые находят потоки, мангу и книги на сайтах, неизвестных Harbor, установленные из выбранных вами репозиториев.",
+  "Small scripts that find streams, manga and books on sites Loaf does not know about, installed from repositories you choose.":
+    "Небольшие скрипты, которые находят потоки, мангу и книги на сайтах, неизвестных Loaf, установленные из выбранных вами репозиториев.",
   "Remove all": "Удалить все",
   "This does not look like a plugin repository.": "Это не похоже на репозиторий плагинов.",
-  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
-    "Вставьте ссылку на манифест репозитория, которому доверяете. Harbor ничего не устанавливает без вашего выбора.",
-  "This version of Harbor does not run Android extensions.":
-    "Эта версия Harbor не запускает расширения Android.",
+  "Paste the manifest link of a repository you trust. Loaf installs nothing until you choose to.":
+    "Вставьте ссылку на манифест репозитория, которому доверяете. Loaf ничего не устанавливает без вашего выбора.",
+  "This version of Loaf does not run Android extensions.":
+    "Эта версия Loaf не запускает расширения Android.",
 };
 
 export default plugins;

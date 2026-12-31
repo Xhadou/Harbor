@@ -3,7 +3,7 @@ import HarborKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-// Appearance › Icon: the Dock's icon, and the pictures Harbor starts and waits with
+// Appearance › Icon: the Dock's icon, and the pictures Loaf starts and waits with
 // (theme-panel/logo-picker.tsx, startup-artwork.tsx).
 
 /// The icons that come with the app, by the file each is kept in.
@@ -27,7 +27,7 @@ enum AppIconPresets {
 }
 
 extension AppModel {
-    /// The Dock's icon for as long as Harbor runs; the app's own without a choice.
+    /// The Dock's icon for as long as Loaf runs; the app's own without a choice.
     func wearIcon() {
         let icon = AppIconPresets.image(setting("customAppIcon")?.string)
         guard icon != nil || wearsIcon else { return }
@@ -112,7 +112,7 @@ func pickFiles(_ types: [UTType], many: Bool = false, _ done: @escaping @MainAct
 
 // MARK: Startup pictures
 
-/// The picture shown while Harbor waits, and the one it starts with. Kept on this Mac.
+/// The picture shown while Loaf waits, and the one it starts with. Kept on this Mac.
 @MainActor
 @Observable
 final class StartupArt {
@@ -161,7 +161,7 @@ struct MovingPicture: NSViewRepresentable {
     }
 }
 
-/// Where Harbor waits: the picture chosen for it, or the system's spinner.
+/// Where Loaf waits: the picture chosen for it, or the system's spinner.
 struct WaitingMark: View {
     var size: CGFloat = 96
     var spinner = ControlSize.large
@@ -179,7 +179,7 @@ struct StartupArtPart: View {
     var body: some View {
         SettingLines {
             line(.loading, tr("artwork.loading"), tr("artwork.loadingHint"))
-            line(.launch, tr("artwork.launch"), tr("Shown when Harbor opens."))
+            line(.launch, tr("artwork.launch"), tr("Shown when Loaf opens."))
         }
         Text(tr("artwork.local")).font(.system(size: 12)).foregroundStyle(Theme.inkSubtle)
     }

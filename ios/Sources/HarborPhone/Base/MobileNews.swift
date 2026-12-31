@@ -11,7 +11,7 @@ enum MobileNews {
     static func words(_ state: MobileLimit.State, _ u: UsageDesk) -> String? {
         switch state {
         case .near: used(u)
-        case .over: ([tr("Your mobile data limit is reached")] + (u.limit.then == .smaller ? [tr("Harbor picks smaller sources until next month.")] : [])).joined(separator: "\n")
+        case .over: ([tr("Your mobile data limit is reached")] + (u.limit.then == .smaller ? [tr("Loaf picks smaller sources until next month.")] : [])).joined(separator: "\n")
         case .off, .fine: nil
         }
     }

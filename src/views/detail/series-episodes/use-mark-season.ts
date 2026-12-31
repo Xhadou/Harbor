@@ -30,7 +30,7 @@ export async function setSeasonWatched(
   if (season.length === 0) return;
   try {
     const result = await setContextWatched(meta, watched, { imdbId, episodes: season });
-    if (!watched && result.outcomes.some((o) => o.provider === "Harbor" && o.status === "updated"))
+    if (!watched && result.outcomes.some((o) => o.provider === "Loaf" && o.status === "updated"))
       for (const { season: s, episode } of season) clearResume(meta.id, s, episode);
     requireMediaActionSuccess(result);
   } catch (cause) {

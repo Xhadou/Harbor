@@ -185,7 +185,7 @@ class SetUpFromPhoneTest {
         offline = true
         start()
         setUp(session())
-        assertEquals("Couldn't reach Harbor. Check your connection and try again.", model.error)
+        assertEquals("Couldn't reach Loaf. Check your connection and try again.", model.error)
         assertEquals(Screen.HarborLogin, model.screen)
         assertTrue(model.harbor.signedIn)
         offline = false

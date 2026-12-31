@@ -73,7 +73,7 @@ function num(value: string): number | null {
 }
 
 /**
- * Converts PMDB-shaped watched keys into the Trakt-shaped keys Harbor's
+ * Converts PMDB-shaped watched keys into the Trakt-shaped keys Loaf's
  * consumers match on (`imdb:tt…[:S:E]`, `tmdb:{id}[:S:E]`), plus title-level
  * keys for the catalog hide-watched truncation. Bare `S:E` keys are dropped:
  * without a show scope they collide across shows. Cross-ID counterparts come

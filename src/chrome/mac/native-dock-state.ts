@@ -14,7 +14,7 @@ const SETTLE_MS = 5000;
  * Keeps the Dock icon's menu (DockMenu.swift) in step with Continue Watching. While
  * the player is up the menu is left empty: the menu bar's commands are ignored then
  * too, since routing underneath the player would change the page it returns to.
- * The menu for when Harbor is quit is saved to disk alongside.
+ * The menu for when Loaf is quit is saved to disk alongside.
  */
 export function useDockMenuState(playerActive: boolean): void {
   const t = useT();

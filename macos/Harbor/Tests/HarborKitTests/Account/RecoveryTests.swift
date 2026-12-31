@@ -164,7 +164,7 @@ struct StremioReturnTests {
 
 struct SessionRowTests {
     private func row(_ os: String, name: String = "x", seen: Int = 0) -> SessionInfo {
-        SessionInfo(id: "a", name: name, app: "Harbor", os: os, lastSeen: seen, current: false, endable: true)
+        SessionInfo(id: "a", name: name, app: "Loaf", os: os, lastSeen: seen, current: false, endable: true)
     }
 
     @Test func eachKindOfDeviceHasItsPicture() {

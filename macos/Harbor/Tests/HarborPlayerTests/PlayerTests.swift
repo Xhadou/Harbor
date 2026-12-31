@@ -61,7 +61,7 @@ private func loaded(paused: Bool = true, start: Double? = nil) async throws -> P
         #expect(state.subtitleTracks.count == 1)
         #expect(sub.external)
         #expect(sub.externalFilename?.hasSuffix("Test.Show.S01E02.srt") == true)
-        // Harbor picks subtitles itself; none is on until it does.
+        // Loaf picks subtitles itself; none is on until it does.
         #expect(!sub.selected)
 
         #expect(state.chapters == [Chapter(0, "Cold open"), Chapter(30_000, "Opening titles"), Chapter(70_000, "The harbour at night")])

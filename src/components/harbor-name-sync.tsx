@@ -33,7 +33,7 @@ export function HarborNameSync() {
       name: latest.current.displayName,
       load: () => fetchProfileAlias(handle, accountId),
       save: (name) => {
-        // Never overwrite Harbor author alias with a secondary profile or Nuvio profile name
+        // Never overwrite Loaf author alias with a secondary profile or Nuvio profile name
         const isNuvio = isNuvioActive(latest.current.activeProfile?.id);
         if (isNuvio || latest.current.activeProfile?.isPrimary === false) {
           return Promise.resolve();
@@ -44,7 +44,7 @@ export function HarborNameSync() {
         const current = latest.current;
         if (current.activeProfile?.isPrimary === false) return;
         if (!nameEquals(alias, current.displayName)) current.setDisplayName(alias);
-        // Harbor author alias must ONLY ever sync to the primary Stremio/Harbor profile.
+        // Loaf author alias must ONLY ever sync to the primary Stremio/Loaf profile.
         // It must NEVER rename Nuvio cloud profiles or secondary family profiles.
         const isNuvio = isNuvioActive(current.activeProfile?.id);
         if (

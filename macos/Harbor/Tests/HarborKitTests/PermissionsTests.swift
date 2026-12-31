@@ -40,7 +40,7 @@ struct PermissionsTests {
         let p = SecondaryPrivileges.default
         for c in Capability.allCases { #expect(Permissions.allows(primary, p, c), "\(c)") }
         for t in SettingsTopic.allCases { #expect(Permissions.topicShown(primary, p, t), "\(t)") }
-        // A device without Harbor profiles has one person on it, who sees everything.
+        // A device without Loaf profiles has one person on it, who sees everything.
         for c in Capability.allCases { #expect(Permissions.allows(nil, p, c), "\(c)") }
     }
 

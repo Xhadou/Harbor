@@ -14,8 +14,8 @@ const watching: Record<string, string> = {
   "Add new episodes to queue": "Yeni bölümleri kuyruğa ekle",
   "Right-click a show and choose Add new episodes to queue.":
     "Bir diziye sağ tıklayıp Yeni bölümleri kuyruğa ekle seçeneğini seç.",
-  "New episodes of these shows are added while Harbor is open. Removing a show keeps the episodes already in your queue.":
-    "Bu dizilerin yeni bölümleri Harbor açıkken eklenir. Bir diziyi kaldırınca kuyruktaki bölümleri kalır.",
+  "New episodes of these shows are added while Loaf is open. Removing a show keeps the episodes already in your queue.":
+    "Bu dizilerin yeni bölümleri Loaf açıkken eklenir. Bir diziyi kaldırınca kuyruktaki bölümleri kalır.",
   "Your queue is empty.": "Kuyruğun boş.",
   "Clear this list?": "Bu liste temizlensin mi?",
   "Open your queue": "Kuyruğu aç",

@@ -21,7 +21,7 @@ export function PrivacyTab() {
       {isTauri && (
         <Section
           title={t("Discord Rich Presence")}
-          subtitle={t("Control what appears on your Discord profile while you use Harbor.")}
+          subtitle={t("Control what appears on your Discord profile while you use Loaf.")}
         >
           <DiscordPresenceRow />
         </Section>
@@ -68,7 +68,7 @@ function DiscordPresenceRow() {
           />
           <ToggleRow
             label={t("Show while browsing")}
-            sub={t("Display 'Browsing Harbor' when nothing is playing.")}
+            sub={t("Display 'Browsing Loaf' when nothing is playing.")}
             value={settings.discordShowWhenBrowsing}
             onChange={(discordShowWhenBrowsing) => update({ discordShowWhenBrowsing })}
           />

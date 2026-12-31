@@ -22,7 +22,7 @@ private struct LeaveDialog: View {
     var body: some View {
         let to = try? link.get()
         VStack(alignment: .leading, spacing: 18) {
-            DialogText(title: tr("You're leaving Harbor"), text: tr("This link goes to an external site that Harbor does not control or vouch for. Triple-check the address before you continue, and never enter your Harbor password anywhere but Harbor."))
+            DialogText(title: tr("You're leaving Loaf"), text: tr("This link goes to an external site that Loaf does not control or vouch for. Triple-check the address before you continue, and never enter your Loaf password anywhere but Loaf."))
             VStack(alignment: .leading, spacing: 4) {
                 Text(tr("Destination")).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.inkSubtle)
                 Text(to?.host ?? raw).font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1).truncationMode(.middle)
@@ -38,7 +38,7 @@ private struct LeaveDialog: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label(tr("Only continue if you fully trust this link"), systemImage: "exclamationmark.triangle").foregroundStyle(Theme.danger)
                 if let problem { Text(problem).foregroundStyle(Theme.danger) }
-                if let to, !to.staysInHarbor { Text(tr("Harbor's temporary viewer requires HTTPS.")).foregroundStyle(Theme.inkMuted) }
+                if let to, !to.staysInHarbor { Text(tr("Loaf's temporary viewer requires HTTPS.")).foregroundStyle(Theme.inkMuted) }
             }
             .font(.system(size: 13)).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
@@ -52,12 +52,12 @@ private struct LeaveDialog: View {
     }
 
     private var problem: String? {
-        if refused { return tr("Harbor could not open your browser.") }
+        if refused { return tr("Loaf could not open your browser.") }
         guard case .failure(let why) = link else { return nil }
         return switch why {
-        case .unsupported: tr("Harbor can open only HTTP or HTTPS destinations.")
-        case .credentials: tr("Harbor cannot open links that include embedded credentials.")
-        case .notAnAddress: tr("Harbor could not verify this destination.")
+        case .unsupported: tr("Loaf can open only HTTP or HTTPS destinations.")
+        case .credentials: tr("Loaf cannot open links that include embedded credentials.")
+        case .notAnAddress: tr("Loaf could not verify this destination.")
         }
     }
 
@@ -73,7 +73,7 @@ private struct LeaveDialog: View {
         }
     }
 
-    private func word(_ w: LinkOut.Way) -> String { w == .harbor ? tr("Continue in Harbor") : tr("Continue in browser") }
+    private func word(_ w: LinkOut.Way) -> String { w == .harbor ? tr("Continue in Loaf") : tr("Continue in browser") }
 
     private func go(_ w: LinkOut.Way, _ to: LinkOut) {
         if w == .harbor {
@@ -83,7 +83,7 @@ private struct LeaveDialog: View {
     }
 }
 
-/// The page in Harbor, over the window and forgotten with it (external-link-viewer.tsx).
+/// The page in Loaf, over the window and forgotten with it (external-link-viewer.tsx).
 private struct LinkViewer: View {
     let model: AppModel
     let link: LinkOut
@@ -140,7 +140,7 @@ private struct LinkViewer: View {
     }
 
     private func again() { withAnimation(Motion.quick) { ready = false; slow = false }; turn += 1 }
-    private func browser() { if !NSWorkspace.shared.open(link.url) { model.say(tr("Harbor could not open your browser."), "exclamationmark.triangle") } }
+    private func browser() { if !NSWorkspace.shared.open(link.url) { model.say(tr("Loaf could not open your browser."), "exclamationmark.triangle") } }
 }
 
 /// Keeps nothing, asks for nothing, and opens no windows.

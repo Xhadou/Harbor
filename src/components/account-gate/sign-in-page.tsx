@@ -19,7 +19,7 @@ import { ChevronDown } from "@/views/settings/icons";
 type Step = { kind: "form" } | { kind: "code"; code: string } | { kind: "key" };
 
 /**
- * The page Harbor shows when nobody is signed in: sign in, make an account or reset a
+ * The page Loaf shows when nobody is signed in: sign in, make an account or reset a
  * forgotten password, in the panel the account menu uses. `onEnter` is called once the
  * account's profiles are here, or cannot be waited for any longer.
  */
@@ -61,7 +61,7 @@ export function SignInPage({
     : ended
       ? t("Nothing on this Mac is syncing. Sign in again and it carries on.")
       : !known && onboarded
-        ? t("Harbor now needs an account. Your profiles and settings on this Mac move into it.")
+        ? t("Loaf now needs an account. Your profiles and settings on this Mac move into it.")
         : null;
 
   return createPortal(
@@ -82,7 +82,7 @@ export function SignInPage({
         <div className="pointer-events-none flex flex-col items-center gap-4 text-center">
           <HarborMark className="h-14 w-14 text-ink" />
           <h1 className="font-display text-[34px] font-medium leading-tight tracking-tight text-ink">
-            {ended ? t("You've been signed out.") : t("Welcome to Harbor")}
+            {ended ? t("You've been signed out.") : t("Welcome to Loaf")}
           </h1>
           {note && (
             <p role={failed ? "alert" : undefined} className="text-[14px] leading-5 text-ink-muted">

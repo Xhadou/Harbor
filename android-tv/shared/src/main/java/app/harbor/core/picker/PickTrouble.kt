@@ -26,7 +26,7 @@ object PickTrouble {
         "direct-torrent-disabled" -> "Add a debrid provider in Settings first."
         "no-source" -> "This stream has no playable source."
         "addon-not-configured" -> "This addon isn't fully configured. Open its setup page and finish the wizard."
-        "external-url-only" -> "This source only opens in an external browser, not in Harbor's player."
+        "external-url-only" -> "This source only opens in an external browser, not in Loaf's player."
         "youtube-only" -> "This is a YouTube link, not a video file. Open it in a browser instead."
         "nzb-needs-external-player" -> "This is a raw NZB file. It needs SABnzbd or NZBGet to download first, then play."
         "debrid-source-not-ready" -> "This source isn't ready on your debrid yet. Try it again in a moment or pick another."

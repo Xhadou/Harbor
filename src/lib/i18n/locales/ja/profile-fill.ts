@@ -30,8 +30,8 @@ const profileFill: Record<string, string> = {
   "Save review": "レビューを保存",
   "Review saved": "レビューを保存しました",
   "Pick a star rating first": "先に星評価を選択してください",
-  "Harbor is having trouble, try again in a moment":
-    "Harborで問題が発生しています。しばらくしてからもう一度お試しください",
+  "Loaf is having trouble, try again in a moment":
+    "Loafで問題が発生しています。しばらくしてからもう一度お試しください",
   Ratings: "評価",
   "Move or hide your cards": "カードを並べ替え・非表示",
   "Watch time": "視聴時間",
@@ -69,10 +69,10 @@ const profileFill: Record<string, string> = {
   Added: "追加済み",
   "Unlike list": "リストのいいねを取り消す",
   "Like list": "リストにいいね",
-  "Harbor list": "Harborリスト",
+  "Loaf list": "Loafリスト",
   "Share list": "リストを共有",
   "List link": "リストのリンク",
-  "{title} on Harbor": "Harborの{title}",
+  "{title} on Loaf": "Loafの{title}",
   "No location": "場所なし",
   "Could not save. Try again.": "保存できませんでした。もう一度お試しください。",
   "Pick up to {max} lists to show on your public profile.":
@@ -149,8 +149,8 @@ const profileFill: Record<string, string> = {
   "Change banner": "バナーを変更",
   "Add banner": "バナーを追加",
   "Could not load this profile": "このプロフィールを読み込めませんでした",
-  "Something went wrong reaching Harbor. Check your connection and try again.":
-    "Harborに接続できませんでした。接続を確認して、もう一度お試しください。",
+  "Something went wrong reaching Loaf. Check your connection and try again.":
+    "Loafに接続できませんでした。接続を確認して、もう一度お試しください。",
   "No such captain": "船長が見つかりません",
   "We could not find anyone at @{handle}. The handle may have changed or the profile was removed.":
     "@{handle}のユーザーが見つかりませんでした。ハンドルネームが変更されたか、プロフィールが削除された可能性があります。",

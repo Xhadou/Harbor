@@ -24,7 +24,7 @@ public struct UpdateInstaller: Sendable {
     /// An app checked and ready, on the installed one's own disk.
     public struct Ready: Sendable {
         public let app: URL
-        /// Holds it, and after `install` the version before; to be deleted once Harbor has quit.
+        /// Holds it, and after `install` the version before; to be deleted once Loaf has quit.
         public let folder: URL
     }
 
@@ -107,13 +107,19 @@ public struct UpdateInstaller: Sendable {
         utimes(app.path(percentEncoded: false), nil)
     }
 
-    /// The first apps were called Harbor Mac, beside one of another maker called Harbor.
+    /// What it was called before: Harbor, and at first Harbor Mac, beside the original project's Harbor.
     var newName: URL? {
-        app.lastPathComponent == "Harbor Mac.app" ? app.deletingLastPathComponent().appending(path: "Harbor.app", directoryHint: .notDirectory) : nil
+        ["Harbor.app", "Harbor Mac.app"].contains(app.lastPathComponent) ? app.deletingLastPathComponent().appending(path: "Loaf.app", directoryHint: .notDirectory) : nil
+    }
+
+    /// The version before put this one in place under the name it had itself: once the app has quit, it goes by its own.
+    public func takeNewName(after pid: Int32 = getpid()) {
+        guard let newName, !FileManager.default.fileExists(atPath: newName.path(percentEncoded: false)), (try? checkPlace()) != nil else { return }
+        try? reopening(after: pid, clearing: nil, renames: true, environment: [:], with: "/usr/bin/true").run()
     }
 
     /// Opens the app again once this process has ended, and deletes the version before. `renames`: called
-    /// `Harbor Mac.app`, it is `Harbor.app` from then on, unless there is one of that name. `environment`: a test
+    /// `Harbor.app`, it is `Loaf.app` from then on, unless there is one of that name. `environment`: a test
     /// build's switches, which it would lose otherwise.
     public func relaunch(after pid: Int32 = getpid(), clearing folder: URL?, renames: Bool = false, environment: [String: String] = [:]) throws {
         try reopening(after: pid, clearing: folder, renames: renames, environment: environment).run()

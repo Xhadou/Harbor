@@ -30,7 +30,7 @@ import { CORS, type Env, HttpError, countQueries, json } from "./util";
 export { LogSink } from "./log";
 
 /**
- * Harbor's own service: accounts, the sync documents, and what the apps ask a server for.
+ * Loaf's own service: accounts, the sync documents, and what the apps ask a server for.
  * The apps use the paths the Harbor community service used (`/themes/api/...`), so they only
  * needed a new address; both spellings below reach the same code.
  */

@@ -50,7 +50,7 @@ private class AppFacts(private val parts: PhoneParts) : SettingsFacts {
     override val publicMetaConnected: Boolean get() = me?.let { app.publicMeta.session(it) } != null
     override fun speak(code: String) = Speech.speak(code)
     override fun offerLanguages(languages: Region.Languages, native: String) = Says.ask(
-        Question(tr("Switch Harbor to {language}?", "language" to native), tr("This sets the interface, metadata, subtitle, and audio languages to match."),
+        Question(tr("Switch Loaf to {language}?", "language" to native), tr("This sets the interface, metadata, subtitle, and audio languages to match."),
             tr("Apply {language}", "language" to native), dismiss = tr("Just change region")) { speak(languages.app); app.phoneSettings.use(languages) },
     )
 }

@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the account tells its owner: friend requests, collections friends sent, messages from
-/// Harbor (lib/social/notifications.ts, friends.ts, collection-share.ts).
+/// Loaf (lib/social/notifications.ts, friends.ts, collection-share.ts).
 public struct AccountNotice: Hashable, Sendable, Identifiable {
     public enum Kind: String, Sendable { case friendRequest = "friend-request", friendAccepted = "friend-accepted", collection = "collection-share", badge = "badge-received", system, other }
     public var id: String
@@ -121,7 +121,7 @@ extension MyCollections {
     }
 }
 
-/// A word from Harbor to everybody (lib/announcements.ts), shown once.
+/// A word from Loaf to everybody (lib/announcements.ts), shown once.
 public struct Announcement: Hashable, Sendable, Identifiable {
     public struct Section: Hashable, Sendable { public var heading: String?; public var items: [String] }
     public static let seenKey = "harbor.announce.seen"

@@ -4,7 +4,7 @@ const videoCast: Record<string, string> = {
   "video.cast.localPicture": "视频仍在此电脑播放",
   "video.cast.speakerHelp": "请在扬声器上调节音量。网络音频可能落后于画面。",
   "video.cast.return": "将音频切回此电脑",
-  "video.cast.airplay": "Harbor 暂不支持 AirPlay 2 音频。",
+  "video.cast.airplay": "Loaf 暂不支持 AirPlay 2 音频。",
   "video.cast.loading": "正在连接音箱…",
   "video.cast.stop": "停止投放",
   "video.cast.stopping": "正在停止扬声器…",

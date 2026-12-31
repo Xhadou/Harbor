@@ -54,7 +54,7 @@ export function PlayerEnginePanel() {
     {
       id: "mpv",
       label: "mpv",
-      sub: t("Harbor's full video engine. Plays anything you throw at it."),
+      sub: t("Loaf's full video engine. Plays anything you throw at it."),
     },
   ];
 
@@ -82,7 +82,7 @@ export function PlayerEnginePanel() {
               <span className="flex min-w-0 flex-1 flex-col gap-2">
                 <span className={`max-w-[66ch] ${ROW_DESC}`}>
                   {t(
-                    "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Harbor.",
+                    "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Loaf.",
                   )}
                 </span>
                 {mpvProbe.error && (
@@ -99,13 +99,13 @@ export function PlayerEnginePanel() {
             already turned away from the default. */}
         {(!isMacDesktop() || settings.playerExternalMpv) && <ExternalPlayerSection />}
 
-        {/* These only change Harbor's built-in mpv, so they are hidden when the user's own mpv is on. */}
+        {/* These only change Loaf's built-in mpv, so they are hidden when the user's own mpv is on. */}
         {!settings.playerExternalMpv && (!isMacDesktop() || !settings.playerMpvEmbed) && (
           <SettingGroup label={t("mpv window")}>
             <ToggleRow
-              label={t("Embed mpv inside Harbor window")}
+              label={t("Embed mpv inside Loaf window")}
               sub={t(
-                "Renders mpv inline so playback lives in Harbor itself. Turn off to open it in a separate window instead.",
+                "Renders mpv inline so playback lives in Loaf itself. Turn off to open it in a separate window instead.",
               )}
               value={settings.playerMpvEmbed}
               onChange={(v) => update({ playerMpvEmbed: v })}
@@ -136,7 +136,7 @@ export function PlayerEnginePanel() {
           <SettingRow
             label={t("Device compatibility")}
             desc={t(
-              "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.",
+              "Loaf checks the receiving device and uses ffmpeg when the stream needs conversion.",
             )}
           >
             <span className="text-[15px] text-ink-muted">{t("Automatic")}</span>

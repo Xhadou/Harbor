@@ -1,11 +1,11 @@
 import Foundation
 
-/// A phone's keychain outlives the app: deleted and installed again, Harbor finds the last one's sign-in there, and none
+/// A phone's keychain outlives the app: deleted and installed again, Loaf finds the last one's sign-in there, and none
 /// of its settings, which went with it. Such a sign-in is nobody's: without the account's id the vault stays shut, and
 /// with it the PINs. Asked at every start of the phone's app before anything is made of what is kept; the Mac doesn't ask.
 public struct NewInstall {
     static let key = "installed"
-    /// Any of these says that Harbor was here before, also one from before `key` was written.
+    /// Any of these says that Loaf was here before, also one from before `key` was written.
     static let signs: Set<String> = [key, "harborKnown", "harborUser", "harborUserId", "roster", DeviceOwner.owner, DeviceOwner.change, DeviceOwner.away]
 
     let store: Store

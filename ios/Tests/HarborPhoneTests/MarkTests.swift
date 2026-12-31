@@ -7,7 +7,7 @@ import UIKit
 @MainActor
 struct MarkTests {
     /// The app as it was built beside these tests: what its build put into it.
-    private static let app = Bundle(for: Drawn.self).bundleURL.deletingLastPathComponent().appending(path: "Harbor.app")
+    private static let app = Bundle(for: Drawn.self).bundleURL.deletingLastPathComponent().appending(path: "Loaf.app")
 
     @Test(arguments: StreamingService.all) func everyServiceHasItsMark(_ s: StreamingService) throws {
         let mark = try #require(System.picture(at: Self.app.appending(path: "Lists/services/\(s.logo)")), "\(s.name) has no mark")

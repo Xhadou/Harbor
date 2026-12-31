@@ -1,7 +1,7 @@
 [package]
 name = "harbor-engine"
 version = "0.1.0"
-description = "Harbor's Rust helpers (torrents, stream proxy, downloads, casting, trailers) behind a small C interface, for the native Mac app"
+description = "Loaf's Rust helpers (torrents, stream proxy, downloads, casting, trailers) behind a small C interface, for the native Mac app"
 edition = "2021"
 publish = false
 

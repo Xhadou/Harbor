@@ -64,7 +64,7 @@ const kid: P = {
 };
 const all = [dad, kid];
 
-test("the Harbor password is asked for while the device is on a Harbor account", async () => {
+test("the Loaf password is asked for while the device is on a Loaf account", async () => {
   state.harbor = "family";
   const proof = pin.pinProof("own:dad", all);
   assert.deepEqual(proof, { by: "harbor", name: "family" });
@@ -72,7 +72,7 @@ test("the Harbor password is asked for while the device is on a Harbor account",
   await assert.rejects(pin.proveOwner(proof!, "nope", "own:dad", all), /bad_credentials/);
 });
 
-test("without Harbor it is the profile's own Stremio account, or the one it shares", async () => {
+test("without Loaf it is the profile's own Stremio account, or the one it shares", async () => {
   state.harbor = null;
   assert.equal(pin.pinProof("own:dad", all), null, "nobody can vouch for it");
   const session = { authKey: "k", user: { _id: "dad-id", email: "dad@fixture.invalid" } };
@@ -105,7 +105,7 @@ test("a child's one PIN comes off the way in and the way out together", () => {
   assert.deepEqual(pin.withoutPin("parent:kid", one), off);
 });
 
-test("a PIN Nuvio's server keeps is not Harbor's to reset", () => {
+test("a PIN Nuvio's server keeps is not Loaf's to reset", () => {
   assert.equal(pin.canResetPin("own:nuvio-2"), false);
   assert.equal(pin.canResetPin("parent:nuvio-2"), false);
   assert.equal(pin.canResetPin(undefined), false);

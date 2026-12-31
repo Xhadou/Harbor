@@ -64,12 +64,12 @@ data class SourceError(val title: String, val detail: String, val wantsService: 
     companion object {
         /** [status]: the server's answer, 0 where there was none, null where it answered and the film still didn't open. */
         fun of(status: Int?, exhausted: Boolean, unplayable: Boolean = false) = when {
-            exhausted -> SourceError(tr("Harbor couldn't start any source"), tr("Every source Harbor tried failed to start. Pick a different one, or try again in a moment."))
+            exhausted -> SourceError(tr("Loaf couldn't start any source"), tr("Every source Loaf tried failed to start. Pick a different one, or try again in a moment."))
             unplayable -> SourceError(tr("Can't play on this phone"), tr("The file is in a format this phone can't play. Pick another source."), retries = false)
             status == 0 -> SourceError(tr("This source didn't respond"), tr("The provider's server could not be reached. It may be offline, or you have no connection."))
-            status != null && status >= 500 -> SourceError(tr("This source is down"), tr("The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source."))
+            status != null && status >= 500 -> SourceError(tr("This source is down"), tr("The provider's server returned an error. Nothing on Loaf's side can fix this. Pick another source."))
             status != null && status >= 400 -> SourceError(tr("This source rejected the stream"), tr("The provider refused the request. The link is likely expired, region locked, or out of quota."))
-            else -> SourceError(tr("Harbor couldn't play this source"), tr("The source responded but the stream would not open. Try a different one."))
+            else -> SourceError(tr("Loaf couldn't play this source"), tr("The source responded but the stream would not open. Try a different one."))
         }
     }
 }
@@ -391,7 +391,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
         host.broke(request)
         askedFrom = at
         exo.stop()
-        failure = why?.words?.let { SourceError(tr("Harbor couldn't play this source"), it, why.wantsService) } ?: SourceError.of(status, exhausted = gave.times > 0 && !cameUp, unplayable)
+        failure = why?.words?.let { SourceError(tr("Loaf couldn't play this source"), it, why.wantsService) } ?: SourceError.of(status, exhausted = gave.times > 0 && !cameUp, unplayable)
         controlsShown = true
     }
 
@@ -477,7 +477,7 @@ class FilmModel(val context: Context, first: PlaybackRequest, val host: FilmHost
                 val other = gave.next(request)
                 if (other != null) { say(tr("Last source wasn't actually cached on your debrid yet. Trying another.")); return load(other, askedFrom) }
                 exo.stop()
-                failure = SourceError(tr("Harbor couldn't play this source"), tr("Last source wasn't actually cached on your debrid yet. Pick another from the list."))
+                failure = SourceError(tr("Loaf couldn't play this source"), tr("Last source wasn't actually cached on your debrid yet. Pick another from the list."))
                 return
             }
         }

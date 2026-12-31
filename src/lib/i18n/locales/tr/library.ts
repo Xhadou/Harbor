@@ -67,14 +67,14 @@ const library: Record<string, string> = {
   "From {source}": "Kaynak: {source}",
   Go: "Git",
   "Go to show": "Diziye git",
-  "Harbor does not host any manga or any sources. Connect your own server or open a folder you already have, and mix as many as you like.":
-    "Harbor hiçbir manga veya kaynak barındırmaz. Kendi sunucunuzu bağlayın ya da elinizdeki bir klasörü açın; istediğiniz kadarını birlikte kullanın.",
-  "Harbor logs into nothing and bypasses no password, paywall, or access control, and must not be used to attempt it. Point it only at content you are legally allowed to read, and never at official or licensed publisher sites. You alone are responsible for what you connect and for following copyright and each site's terms. Harbor bundles and endorses no sites.":
-    "Harbor hiçbir yerde oturum açmaz; hiçbir parolayı, ödeme duvarını veya erişim denetimini aşmaz ve bunları aşmaya çalışmak için kullanılmamalıdır. Yalnızca yasal olarak okuma izniniz olan içeriklere yönlendirin; resmî veya lisanslı yayıncı sitelerine asla yönlendirmeyin. Bağladığınız içeriklerden, telif haklarına ve her sitenin koşullarına uymaktan yalnızca siz sorumlusunuz. Harbor hiçbir siteyi beraberinde sunmaz veya desteklemez.",
-  "Harbor ships no manga sources and hosts nothing. Extensions come from repositories other people maintain. Paste a repository URL below to browse its plugins, then install the ones you want. Every plugin runs sandboxed in an isolated worker with no access to your files, accounts, or the rest of the app.":
-    "Harbor hiçbir manga kaynağıyla birlikte gelmez ve hiçbir şey barındırmaz. Eklentiler, başkalarının yönettiği depolardan gelir. Eklentilerine göz atmak için aşağıya bir depo URL'si yapıştırın, ardından istediklerinizi yükleyin. Her eklenti; dosyalarınıza, hesaplarınıza veya uygulamanın geri kalanına erişimi olmayan, yalıtılmış bir işlemde korumalı alan içinde çalışır.",
-  "Harbor ships the engine, not the sites. You write a short JSON config that describes a site with CSS selectors, and Harbor reads the site with them. Nothing is bundled: point it only at sites you have the right to read.":
-    "Harbor siteleri değil, altyapıyı sunar. Bir siteyi CSS seçicileriyle tanımlayan kısa bir JSON yapılandırması yazarsınız; Harbor da siteyi bunlarla okur. Hiçbir şey uygulamayla birlikte sunulmaz: yalnızca okuma hakkınız olan sitelere yönlendirin.",
+  "Loaf does not host any manga or any sources. Connect your own server or open a folder you already have, and mix as many as you like.":
+    "Loaf hiçbir manga veya kaynak barındırmaz. Kendi sunucunuzu bağlayın ya da elinizdeki bir klasörü açın; istediğiniz kadarını birlikte kullanın.",
+  "Loaf logs into nothing and bypasses no password, paywall, or access control, and must not be used to attempt it. Point it only at content you are legally allowed to read, and never at official or licensed publisher sites. You alone are responsible for what you connect and for following copyright and each site's terms. Loaf bundles and endorses no sites.":
+    "Loaf hiçbir yerde oturum açmaz; hiçbir parolayı, ödeme duvarını veya erişim denetimini aşmaz ve bunları aşmaya çalışmak için kullanılmamalıdır. Yalnızca yasal olarak okuma izniniz olan içeriklere yönlendirin; resmî veya lisanslı yayıncı sitelerine asla yönlendirmeyin. Bağladığınız içeriklerden, telif haklarına ve her sitenin koşullarına uymaktan yalnızca siz sorumlusunuz. Loaf hiçbir siteyi beraberinde sunmaz veya desteklemez.",
+  "Loaf ships no manga sources and hosts nothing. Extensions come from repositories other people maintain. Paste a repository URL below to browse its plugins, then install the ones you want. Every plugin runs sandboxed in an isolated worker with no access to your files, accounts, or the rest of the app.":
+    "Loaf hiçbir manga kaynağıyla birlikte gelmez ve hiçbir şey barındırmaz. Eklentiler, başkalarının yönettiği depolardan gelir. Eklentilerine göz atmak için aşağıya bir depo URL'si yapıştırın, ardından istediklerinizi yükleyin. Her eklenti; dosyalarınıza, hesaplarınıza veya uygulamanın geri kalanına erişimi olmayan, yalıtılmış bir işlemde korumalı alan içinde çalışır.",
+  "Loaf ships the engine, not the sites. You write a short JSON config that describes a site with CSS selectors, and Loaf reads the site with them. Nothing is bundled: point it only at sites you have the right to read.":
+    "Loaf siteleri değil, altyapıyı sunar. Bir siteyi CSS seçicileriyle tanımlayan kısa bir JSON yapılandırması yazarsınız; Loaf da siteyi bunlarla okur. Hiçbir şey uygulamayla birlikte sunulmaz: yalnızca okuma hakkınız olan sitelere yönlendirin.",
   "Hide the top and bottom bars while reading. Arrows, page number, and bookmark stay; the bars return when your cursor reaches the screen edge.":
     "Okurken üst ve alt çubukları gizleyin. Oklar, sayfa numarası ve yer imi görünür kalır; imleciniz ekranın kenarına ulaştığında çubuklar geri gelir.",
   "Host it with a repo.json": "repo.json ile barındırın",
@@ -129,18 +129,18 @@ const library: Record<string, string> = {
     "Siteyi tarayıcıda açın. İstediğiniz öğeye (kapak, başlık veya bölüm bağlantısı) sağ tıklayıp İncele'yi seçin.",
   Page: "Sayfa",
   "Page failed to load": "Sayfa yüklenemedi",
-  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
-    "Trakt, MDBList, TMDB, Letterboxd, IMDb veya MyAnimeList'ten herkese açık bir liste yapıştırın. Harbor listedeki yapımları içe aktarır ve görselleri yüksek kalitede tutar.",
+  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Loaf pulls the titles in and keeps the artwork sharp.":
+    "Trakt, MDBList, TMDB, Letterboxd, IMDb veya MyAnimeList'ten herkese açık bir liste yapıştırın. Loaf listedeki yapımları içe aktarır ve görselleri yüksek kalitede tutar.",
   "Pick a world and dive into everything in it.": "Bir dünya seçin ve içindeki her şeye dalın.",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
     "Takviminizde görmek istediklerinizi seçin. Takip edilen kişiler, türler, yayın platformları, ülkeler ve Trakt listelerini dilediğiniz gibi birleştirin.",
   "Plan to Watch": "İzlenecekler",
-  "Plugins run sandboxed in an isolated worker with no access to your files, accounts, or the rest of Harbor. What a plugin scrapes is between you and the site it targets. Only install plugins from repositories you trust.":
-    "Eklentiler; dosyalarınıza, hesaplarınıza veya Harbor'ın geri kalanına erişimi olmayan, yalıtılmış bir worker'da korumalı olarak çalışır. Bir eklentinin taradığı içerik, sizinle hedeflediği site arasındadır. Yalnızca güvendiğiniz depolardaki eklentileri yükleyin.",
-  "Point Harbor at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
-    "Harbor'da bir klasör seçin. Klasördeki film ve dizileri tarar, dosya adlarından başlıkları ayrıştırır ve buradaki diğer içeriklerle aynı görünmeleri için TMDB verileriyle zenginleştirir. Yalnızca klasör yolunu hatırlar; hiçbir şey kopyalanmaz veya taşınmaz.",
-  "Prefer a server? Run every source through your own Suwayomi and point Harbor at it":
-    "Sunucu mu tercih ediyorsunuz? Tüm kaynakları kendi Suwayomi sunucunuz üzerinden çalıştırıp Harbor'ı bu sunucuya yönlendirin",
+  "Plugins run sandboxed in an isolated worker with no access to your files, accounts, or the rest of Loaf. What a plugin scrapes is between you and the site it targets. Only install plugins from repositories you trust.":
+    "Eklentiler; dosyalarınıza, hesaplarınıza veya Loaf'un geri kalanına erişimi olmayan, yalıtılmış bir worker'da korumalı olarak çalışır. Bir eklentinin taradığı içerik, sizinle hedeflediği site arasındadır. Yalnızca güvendiğiniz depolardaki eklentileri yükleyin.",
+  "Point Loaf at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
+    "Loaf'ta bir klasör seçin. Klasördeki film ve dizileri tarar, dosya adlarından başlıkları ayrıştırır ve buradaki diğer içeriklerle aynı görünmeleri için TMDB verileriyle zenginleştirir. Yalnızca klasör yolunu hatırlar; hiçbir şey kopyalanmaz veya taşınmaz.",
+  "Prefer a server? Run every source through your own Suwayomi and point Loaf at it":
+    "Sunucu mu tercih ediyorsunuz? Tüm kaynakları kendi Suwayomi sunucunuz üzerinden çalıştırıp Loaf'u bu sunucuya yönlendirin",
   "Press play on something. It'll show up here once you start watching.":
     "Bir içerikte Oynat'a basın. İzlemeye başladığınızda burada görünür.",
   "Previous month": "Önceki ay",
@@ -156,8 +156,8 @@ const library: Record<string, string> = {
   "Reset zoom": "Yakınlaştırma düzeyini sıfırla",
   "Retry download": "İndirmeyi yeniden dene",
   "Right to left": "Sağdan sola",
-  'Right-click any title in Harbor or hit "Add to Watchlist" on its detail page to save it here.':
-    'Buraya kaydetmek için Harbor\'da herhangi bir içeriğe sağ tıklayın veya ayrıntı sayfasındaki "İzleme Listesine ekle"ye basın.',
+  'Right-click any title in Loaf or hit "Add to Watchlist" on its detail page to save it here.':
+    'Buraya kaydetmek için Loaf\'da herhangi bir içeriğe sağ tıklayın veya ayrıntı sayfasındaki "İzleme Listesine ekle"ye basın.',
   Run: "Çalıştır",
   "Saved movies and episodes for offline watching":
     "Çevrimdışı izlemek için kaydedilen filmler ve bölümler",
@@ -218,8 +218,8 @@ const library: Record<string, string> = {
     "Sunucu tarafından oluşturulan düz HTML ile çalışır. Sayfayı JavaScript ile oluşturan veya verileri betiklerin içinde gizleyen siteler için bunun yerine bir eklenti gerekir.",
   "Write a scraper for any site, host it, and install it like any other plugin":
     "Herhangi bir site için kazıyıcı yazın, barındırın ve diğer eklentiler gibi yükleyin",
-  "You are solely responsible for what you connect and for complying with copyright and each site's terms. Harbor bundles and endorses no sites; it only runs the config you supply.":
-    "Bağladığınız kaynaklardan ve telif hakkı kurallarıyla her sitenin koşullarına uymaktan yalnızca siz sorumlusunuz. Harbor hiçbir siteyi paketine dahil etmez veya desteklemez; yalnızca sağladığınız yapılandırmayı çalıştırır.",
+  "You are solely responsible for what you connect and for complying with copyright and each site's terms. Loaf bundles and endorses no sites; it only runs the config you supply.":
+    "Bağladığınız kaynaklardan ve telif hakkı kurallarıyla her sitenin koşullarına uymaktan yalnızca siz sorumlusunuz. Loaf hiçbir siteyi paketine dahil etmez veya desteklemez; yalnızca sağladığınız yapılandırmayı çalıştırır.",
   "You're offline": "Çevrimdışısınız",
   "You're offline. Your downloads still play.":
     "Çevrimdışısınız. İndirdiklerinizi izlemeye devam edebilirsiniz.",
@@ -239,8 +239,8 @@ const library: Record<string, string> = {
     "seri sayfasında yalnızca son birkaç bölüm gösteriliyor ve tam liste başka bir URL'de bulunuyorsa seri URL'sini o adrese yönlendirecek şekilde yeniden yazar.",
   into: "şuna:",
   "is a page number. Add": "bir sayfa numarasıdır. Şunu ekleyin:",
-  "is how many items to skip, starting at 0. Harbor auto-detects the site's page size and walks it for you, so you never set a page size. Use this when the URL counts items.":
-    "0'dan başlayarak atlanacak öğe sayısıdır. Harbor sitenin sayfa boyutunu otomatik olarak algılar ve sayfaları sizin için dolaşır; bu nedenle sayfa boyutu ayarlamanız gerekmez. URL öğeleri sayıyorsa bunu kullanın.",
+  "is how many items to skip, starting at 0. Loaf auto-detects the site's page size and walks it for you, so you never set a page size. Use this when the URL counts items.":
+    "0'dan başlayarak atlanacak öğe sayısıdır. Loaf sitenin sayfa boyutunu otomatik olarak algılar ve sayfaları sizin için dolaşır; bu nedenle sayfa boyutu ayarlamanız gerekmez. URL öğeleri sayıyorsa bunu kullanın.",
   "its name": "adı",
   like: "örneğin",
   "matches every page image in order.": "tüm sayfa görsellerini sırasıyla eşleştirir.",

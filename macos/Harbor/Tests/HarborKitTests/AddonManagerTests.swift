@@ -37,7 +37,7 @@ struct AddonManagerTests {
         #expect(AddonManager.remove(list, url: url(local)) == nil)
         #expect(AddonManager.remove(list, url: "https://gone.example/manifest.json") == nil)
         #expect(ids(AddonManager.remove(list, url: url(list[1]))) == [AddonManager.cinemetaId, "org.stremio.local", "b"])
-        // A Harbor shelf keeps nothing back.
+        // A Loaf shelf keeps nothing back.
         #expect(AddonManager.remove(list, url: url(cinemeta), keepProtected: false)?.count == 3)
     }
 
@@ -75,7 +75,7 @@ struct AddonManagerTests {
         #expect(AddonManager.normalise("") == nil)
         #expect(AddonManager.normalise("ftp://addon.example/manifest.json") == nil)
         // And back: where an addon's options are set. Only the addon's own page: the configured
-        // path can hold a debrid key, and this address goes to the phone through Harbor's service.
+        // path can hold a debrid key, and this address goes to the phone through Loaf's service.
         #expect(
             AddonManager.configurePage("https://torrentio.strem.fun/providers=yts,eztv|sort=qualitysize|realdebrid=ABCDEF0123456789/manifest.json")
                 == "https://torrentio.strem.fun/configure"

@@ -31,8 +31,8 @@ const profileFill: Record<string, string> = {
   "Save review": "Salvar crítica",
   "Review saved": "Crítica salva",
   "Pick a star rating first": "Escolha uma nota primeiro",
-  "Harbor is having trouble, try again in a moment":
-    "O Harbor está com problemas, tente novamente em um momento",
+  "Loaf is having trouble, try again in a moment":
+    "O Loaf está com problemas, tente novamente em um momento",
   Ratings: "Avaliações",
   "Move or hide your cards": "Mova ou oculte seus cartões",
   "Watch time": "Tempo assistido",
@@ -70,10 +70,10 @@ const profileFill: Record<string, string> = {
   Added: "Adicionado",
   "Unlike list": "Descurtir lista",
   "Like list": "Curtir lista",
-  "Harbor list": "Lista do Harbor",
+  "Loaf list": "Lista do Loaf",
   "Share list": "Compartilhar lista",
   "List link": "Link da lista",
-  "{title} on Harbor": "{title} no Harbor",
+  "{title} on Loaf": "{title} no Loaf",
   "No location": "Sem localização",
   "Could not save. Try again.": "Não foi possível salvar. Tente novamente.",
   "Pick up to {max} lists to show on your public profile.":
@@ -150,8 +150,8 @@ const profileFill: Record<string, string> = {
   "Change banner": "Alterar banner",
   "Add banner": "Adicionar banner",
   "Could not load this profile": "Não foi possível carregar este perfil",
-  "Something went wrong reaching Harbor. Check your connection and try again.":
-    "Algo deu errado ao conectar ao Harbor. Verifique sua conexão e tente novamente.",
+  "Something went wrong reaching Loaf. Check your connection and try again.":
+    "Algo deu errado ao conectar ao Loaf. Verifique sua conexão e tente novamente.",
   "No such captain": "Capitão não encontrado",
   "We could not find anyone at @{handle}. The handle may have changed or the profile was removed.":
     "Não encontramos ninguém em @{handle}. O nome de usuário pode ter mudado ou o perfil foi removido.",

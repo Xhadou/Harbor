@@ -3,7 +3,7 @@ const sweep: Record<string, string> = {
   "1 day": "1 dia",
   "1 hour": "1 hora",
   "1 hr": "1 h",
-  "1 other Harbor": "1 outro Harbor",
+  "1 other Loaf": "1 outro Loaf",
   "10 GB": "10 GB",
   "100 GB": "100 GB",
   "10k+": "10 mil+",
@@ -39,7 +39,7 @@ const sweep: Record<string, string> = {
   "8 seconds": "8 segundos",
   "8-0-4-1. Half the passes, kinder to weaker cards.":
     "8-0-4-1. Metade das passagens, mais leve para placas fracas.",
-  "A Harbor account": "Uma conta Harbor",
+  "A Loaf account": "Uma conta Loaf",
   "A blend of the sources above by percentile. Degrades gracefully when one is missing.":
     "Uma mistura das fontes acima por percentil. Funciona bem mesmo quando uma falta.",
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
@@ -48,8 +48,8 @@ const sweep: Record<string, string> = {
     "Uma fonte morta é descartada e a próxima começa.",
   "A direct .m3u or .m3u8 address from your provider":
     "Um endereço .m3u ou .m3u8 direto do seu provedor",
-  "A filter applies everywhere Harbor picks a stream: the source picker, the instant pick, and Big Picture on TV.":
-    "Um filtro se aplica em todo lugar onde o Harbor escolhe um stream: no seletor de fontes, na escolha instantânea e no Big Picture na TV.",
+  "A filter applies everywhere Loaf picks a stream: the source picker, the instant pick, and Big Picture on TV.":
+    "Um filtro se aplica em todo lugar onde o Loaf escolhe um stream: no seletor de fontes, na escolha instantânea e no Big Picture na TV.",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "Um destaque no topo, depois Top 10, Em alta, Nos cinemas e as fileiras dos seus serviços.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":
@@ -121,8 +121,8 @@ const sweep: Record<string, string> = {
   "All times": "Todos os horários",
   "All video": "Todos os vídeos",
   "All-time bests": "Melhores de todos os tempos",
-  "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
-    "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.",
+  "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.":
+    "Linking your Discord account also joins you to Loaf's Discord server, so the bot can send your Backup keys privately.",
   "Always re-encode when casting": "Sempre recodificar ao transmitir",
   "Always stream P2P": "Sempre transmitir via P2P",
   Amber: "Âmbar",
@@ -165,7 +165,7 @@ const sweep: Record<string, string> = {
   "Artwork and rows": "Imagens e linhas",
   "Ask after": "Perguntar após",
   "Ask if you are still watching": "Perguntar se você ainda está assistindo",
-  "Asking that Harbor to show a code": "Pedindo para aquele Harbor mostrar um código",
+  "Asking that Loaf to show a code": "Pedindo para aquele Loaf mostrar um código",
   "Asks first: carry on, or start over.": "Pergunta antes: continuar ou começar de novo.",
   Aspect: "Proporção",
   "At least 6 characters.": "Pelo menos 6 caracteres.",
@@ -228,8 +228,8 @@ const sweep: Record<string, string> = {
   "Best VA Performance": "Melhor atuação de voz",
   "Best {label}": "Melhor {label}",
   "Beyond Hollywood": "Além de Hollywood",
-  "Big Picture closes. Harbor keeps running behind it.":
-    "O Big Picture fecha. O Harbor continua rodando em segundo plano.",
+  "Big Picture closes. Loaf keeps running behind it.":
+    "O Big Picture fecha. O Loaf continua rodando em segundo plano.",
   "Bigger buffer for slow connections": "Buffer maior para conexões lentas",
   Black: "Preto",
   "Block mouse and keyboard input until you unlock the player.":
@@ -259,7 +259,7 @@ const sweep: Record<string, string> = {
   "Broadcast networks": "Redes de TV aberta",
   "Built from IMDb's public datasets. Career ratings volume.":
     "Criado a partir dos conjuntos de dados públicos do IMDb. Volume de avaliações da carreira.",
-  "Built into Harbor": "Integrado ao Harbor",
+  "Built into Loaf": "Integrado ao Loaf",
   "Buttons & sticks": "Botões e analógicos",
   "By year": "Por ano",
   CONTENT: "Conteúdo",
@@ -281,7 +281,7 @@ const sweep: Record<string, string> = {
   Change: "Alterar",
   "Change server": "Alterar servidor",
   "Change source, current source {name}": "Alterar fonte, fonte atual {name}",
-  "Changes not saved to your Harbor account yet": "Alterações ainda não salvas na sua conta Harbor",
+  "Changes not saved to your Loaf account yet": "Alterações ainda não salvas na sua conta Loaf",
   Chapters: "Capítulos",
   "Character of the Year": "Personagem do ano",
   "Charities to give to instead": "Instituições para doar no lugar",
@@ -299,10 +299,10 @@ const sweep: Record<string, string> = {
   Circle: "Círculo",
   Claim: "Reivindicar",
   "Classic Hollywood": "Hollywood clássica",
-  "Clears the URL from Harbor. The Worker keeps running on Cloudflare.":
-    "Remove a URL do Harbor. O Worker continua rodando na Cloudflare.",
-  "Clears the saved URL so you can point Harbor at another relay.":
-    "Remove a URL salva para você apontar o Harbor para outro retransmissor.",
+  "Clears the URL from Loaf. The Worker keeps running on Cloudflare.":
+    "Remove a URL do Loaf. O Worker continua rodando na Cloudflare.",
+  "Clears the saved URL so you can point Loaf at another relay.":
+    "Remove a URL salva para você apontar o Loaf para outro retransmissor.",
   Click: "Clique",
   Close: "Fechar",
   "Close editor": "Fechar editor",
@@ -321,10 +321,10 @@ const sweep: Record<string, string> = {
   Configure: "Configurar",
   Confirm: "Confirmar",
   Conflict: "Conflito",
-  "Connect AniList in Harbor on your computer to see your lists here.":
-    "Conecte o AniList no Harbor no seu computador para ver suas listas aqui.",
-  "Connect MyAnimeList in Harbor on your computer to see your lists here.":
-    "Conecte o MyAnimeList no Harbor no seu computador para ver suas listas aqui.",
+  "Connect AniList in Loaf on your computer to see your lists here.":
+    "Conecte o AniList no Loaf no seu computador para ver suas listas aqui.",
+  "Connect MyAnimeList in Loaf on your computer to see your lists here.":
+    "Conecte o MyAnimeList no Loaf no seu computador para ver suas listas aqui.",
   "Connect TMDB": "Conectar TMDB",
   "Connected to your TV": "Conectado à sua TV",
   Connection: "Conexão",
@@ -352,8 +352,8 @@ const sweep: Record<string, string> = {
     "Copie de uma vez para a TV as configurações que você já ajustou aqui. Isso sobrescreve as linhas correspondentes na TV e não mexe no resto.",
   'Copy the value labelled "API Key (v3 auth)".':
     'Copie o valor identificado como "API Key (v3 auth)".',
-  "Could not reach Harbor. Check your phone's connection and try again.":
-    "Não foi possível acessar o Harbor. Verifique a conexão do seu celular e tente novamente.",
+  "Could not reach Loaf. Check your phone's connection and try again.":
+    "Não foi possível acessar o Loaf. Verifique a conexão do seu celular e tente novamente.",
   "Could not reach Stremio. Check your phone's connection and try again.":
     "Não foi possível acessar o Stremio. Verifique a conexão do seu celular e tente novamente.",
   "Could not reach TMDB from this TV. You can save the key without checking it.":
@@ -374,8 +374,8 @@ const sweep: Record<string, string> = {
     "Não foi possível carregar sua biblioteca. Tente atualizar.",
   "Couldn't reach AniList. Check the connection and reopen Big Picture.":
     "Não foi possível conectar ao AniList. Verifique a conexão e reabra o Big Picture.",
-  "Couldn't reach Harbor. Showing this device only.":
-    "Não foi possível conectar ao Harbor. Mostrando apenas este dispositivo.",
+  "Couldn't reach Loaf. Showing this device only.":
+    "Não foi possível conectar ao Loaf. Mostrando apenas este dispositivo.",
   "Couldn't reach MyAnimeList. Check the connection and reopen Big Picture.":
     "Não foi possível conectar ao MyAnimeList. Verifique a conexão e reabra o Big Picture.",
   "Couldn't reach TMDB for {genre} titles.": "Não foi possível obter títulos de {genre} no TMDB.",
@@ -383,7 +383,7 @@ const sweep: Record<string, string> = {
   "Couldn't save the playlist. Free up storage space in Settings and try again.":
     "Não foi possível salvar a playlist. Libere espaço em Configurações e tente de novo.",
   Create: "Criar",
-  "Create a Harbor account": "Criar uma conta Harbor",
+  "Create a Loaf account": "Criar uma conta Loaf",
   "Create your account": "Crie sua conta",
   Critical: "Crítico",
   "Critics + audiences": "Críticos + público",
@@ -468,8 +468,8 @@ const sweep: Record<string, string> = {
   Dropped: "Abandonado",
   "DualSense connected": "DualSense conectado",
   ED: "ED",
-  "Each shader is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "Cada shader é hospedado pelo autor, não vem incluso no Harbor. Baixe os que quiser; o Harbor os encadeia na ordem certa e os aplica no player.",
+  "Each shader is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "Cada shader é hospedado pelo autor, não vem incluso no Loaf. Baixe os que quiser; o Loaf os encadeia na ordem certa e os aplica no player.",
   "Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.":
     "Cada estilo mantém a própria organização, ícones e perfis, então alternar entre eles nunca perde o que você fez.",
   "Edge colour": "Cor da borda",
@@ -508,17 +508,17 @@ const sweep: Record<string, string> = {
     "Todos os episódios da temporada usam esse mesmo lançamento.",
   "Every launch": "A cada inicialização",
   "Every saga, in order": "Todas as sagas, em ordem",
-  "Every source Harbor tried failed to start. Pick a different one, or try again in a moment.":
-    "Nenhuma das fontes que o Harbor tentou conseguiu iniciar. Escolha outra ou tente de novo em instantes.",
-  "Every winner Harbor ships, browsable offline by year and category.":
-    "Todos os vencedores que vêm com o Harbor, navegáveis offline por ano e categoria.",
+  "Every source Loaf tried failed to start. Pick a different one, or try again in a moment.":
+    "Nenhuma das fontes que o Loaf tentou conseguiu iniciar. Escolha outra ou tente de novo em instantes.",
+  "Every winner Loaf ships, browsable offline by year and category.":
+    "Todos os vencedores que vêm com o Loaf, navegáveis offline por ano e categoria.",
   "Everyone else": "Todos os outros",
-  "Everyone on this Harbor": "Todos neste Harbor",
+  "Everyone on this Loaf": "Todos neste Loaf",
   Everything: "Tudo",
   "Everything here took effect straight away, and it is saved on this device.":
     "Tudo aqui já foi aplicado na hora e fica salvo neste dispositivo.",
-  "Everything on this page is written to your Harbor account. Your TV reads it on its next check-in, so you can set the whole thing up from here and never touch the remote.":
-    "Tudo nesta página é gravado na sua conta Harbor. Sua TV lê isso no próximo check-in, então dá para configurar tudo daqui sem pegar no controle.",
+  "Everything on this page is written to your Loaf account. Your TV reads it on its next check-in, so you can set the whole thing up from here and never touch the remote.":
+    "Tudo nesta página é gravado na sua conta Loaf. Sua TV lê isso no próximo check-in, então dá para configurar tudo daqui sem pegar no controle.",
   "Everything on this page of {genre} is hidden by your anime filter.":
     "Tudo nesta página de {genre} está oculto pelo seu filtro de anime.",
   "Excellence Prize": "Prêmio de Excelência",
@@ -590,8 +590,8 @@ const sweep: Record<string, string> = {
   "From your addons": "Dos seus complementos",
   "From your own files": "Dos seus próprios arquivos",
   "Frosted glass": "Vidro fosco",
-  "Frosted, refractive surfaces on Harbor's floating controls.":
-    "Superfícies foscas e refrativas nos controles flutuantes do Harbor.",
+  "Frosted, refractive surfaces on Loaf's floating controls.":
+    "Superfícies foscas e refrativas nos controles flutuantes do Loaf.",
   Fubo: "Fubo",
   FuboTV: "FuboTV",
   "Full description": "Descrição completa",
@@ -623,47 +623,47 @@ const sweep: Record<string, string> = {
   "Hall of Fame": "Hall da fama",
   "Handles P2P playback and transcoding for this machine.":
     "Cuida da reprodução P2P e da transcodificação nesta máquina.",
-  "Harbor Rank": "Ranking do Harbor",
-  "Harbor accepted that but returned no session. Try again.":
-    "O Harbor aceitou, mas não retornou uma sessão. Tente de novo.",
-  "Harbor account linked as {name}": "Conta Harbor vinculada como {name}",
-  "Harbor account signed in": "Conta Harbor conectada",
-  "Harbor asks your addons for titles and descriptions in this language. The TV menus stay in English.":
-    "O Harbor pede aos seus complementos títulos e descrições neste idioma. Os menus da TV continuam em inglês.",
-  "Harbor cannot find this TV's network address, so the phone hand-off is unavailable here.":
-    "O Harbor não encontra o endereço de rede desta TV, então a transferência para o celular não está disponível aqui.",
-  "Harbor could not open its web server. Try again, or set this up on the TV.":
-    "O Harbor não conseguiu abrir o servidor web. Tente de novo ou configure isso na TV.",
-  "Harbor couldn't play this source": "O Harbor não conseguiu reproduzir esta fonte",
-  "Harbor couldn't reach MyAnimeList or AniList. Check the connection and reopen Big Picture.":
-    "O Harbor não conseguiu acessar o MyAnimeList ou o AniList. Verifique a conexão e reabra o Big Picture.",
-  "Harbor couldn't reach the catalog servers.":
-    "O Harbor não conseguiu acessar os servidores de catálogo.",
-  "Harbor couldn't start any source": "O Harbor não conseguiu iniciar nenhuma fonte",
-  "Harbor creates a Cloudflare Worker on your own free account and saves the URL.":
-    "O Harbor cria um Cloudflare Worker na sua própria conta gratuita e salva a URL.",
-  "Harbor default": "Padrão do Harbor",
-  "Harbor identity (avatar / color)": "Identidade no Harbor (avatar / cor)",
-  "Harbor leads with one big title. Classic leads with rows.":
-    "O Harbor começa com um título grande. O Classic começa com fileiras.",
-  "Harbor needs to be serving on your network before a phone can reach it.":
-    "O Harbor precisa estar ativo na sua rede para que um celular o alcance.",
-  "Harbor on other devices (web app)": "Harbor em outros dispositivos (app web)",
-  "Harbor pick": "Escolha do Harbor",
-  "Harbor reads the speech in the audio, then slides the subtitle track until the two line up.":
-    "O Harbor lê a fala no áudio e desloca a faixa de legendas até que as duas coincidam.",
-  "Harbor signed you up but returned no session. Try signing in instead.":
-    "O Harbor criou sua conta, mas não retornou uma sessão. Tente entrar.",
-  "Harbor speaks this everywhere. You can change it later in Settings.":
-    "O Harbor usará este idioma em todo o app. Você pode mudar depois nas Configurações.",
-  "Harbor tried {n} sources for {title} and none of them played. Usually that means a debrid key has expired, no stream addon is installed yet, or nothing has this title cached.":
-    "O Harbor tentou {n} fontes para {title} e nenhuma reproduziu. Normalmente isso significa que uma chave debrid expirou, que nenhum complemento de streams foi instalado ainda ou que este título não está em cache em lugar nenhum.",
-  "Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help, the source is open.":
-    "O Harbor foi feito em inglês. O suporte a vários idiomas é parcial, então seus complementos costumam pegar o que os filtros do próprio Harbor deixam passar. Se você fala outro idioma e quer ajudar, o código é aberto.",
-  "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
-    "A conversão de HDR para SDR embutida do Harbor está ativada. Desative-a em Ajuste de vídeo para usar esta opção. Usar as duas processa a imagem duas vezes.",
-  "Harbor's public relay": "Retransmissor público do Harbor",
-  "Harbors on your network": "Harbors na sua rede",
+  "Loaf Rank": "Ranking do Loaf",
+  "Loaf accepted that but returned no session. Try again.":
+    "O Loaf aceitou, mas não retornou uma sessão. Tente de novo.",
+  "Loaf account linked as {name}": "Conta Loaf vinculada como {name}",
+  "Loaf account signed in": "Conta Loaf conectada",
+  "Loaf asks your addons for titles and descriptions in this language. The TV menus stay in English.":
+    "O Loaf pede aos seus complementos títulos e descrições neste idioma. Os menus da TV continuam em inglês.",
+  "Loaf cannot find this TV's network address, so the phone hand-off is unavailable here.":
+    "O Loaf não encontra o endereço de rede desta TV, então a transferência para o celular não está disponível aqui.",
+  "Loaf could not open its web server. Try again, or set this up on the TV.":
+    "O Loaf não conseguiu abrir o servidor web. Tente de novo ou configure isso na TV.",
+  "Loaf couldn't play this source": "O Loaf não conseguiu reproduzir esta fonte",
+  "Loaf couldn't reach MyAnimeList or AniList. Check the connection and reopen Big Picture.":
+    "O Loaf não conseguiu acessar o MyAnimeList ou o AniList. Verifique a conexão e reabra o Big Picture.",
+  "Loaf couldn't reach the catalog servers.":
+    "O Loaf não conseguiu acessar os servidores de catálogo.",
+  "Loaf couldn't start any source": "O Loaf não conseguiu iniciar nenhuma fonte",
+  "Loaf creates a Cloudflare Worker on your own free account and saves the URL.":
+    "O Loaf cria um Cloudflare Worker na sua própria conta gratuita e salva a URL.",
+  "Loaf default": "Padrão do Loaf",
+  "Loaf identity (avatar / color)": "Identidade no Loaf (avatar / cor)",
+  "Loaf leads with one big title. Classic leads with rows.":
+    "O Loaf começa com um título grande. O Classic começa com fileiras.",
+  "Loaf needs to be serving on your network before a phone can reach it.":
+    "O Loaf precisa estar ativo na sua rede para que um celular o alcance.",
+  "Loaf on other devices (web app)": "Loaf em outros dispositivos (app web)",
+  "Loaf pick": "Escolha do Loaf",
+  "Loaf reads the speech in the audio, then slides the subtitle track until the two line up.":
+    "O Loaf lê a fala no áudio e desloca a faixa de legendas até que as duas coincidam.",
+  "Loaf signed you up but returned no session. Try signing in instead.":
+    "O Loaf criou sua conta, mas não retornou uma sessão. Tente entrar.",
+  "Loaf speaks this everywhere. You can change it later in Settings.":
+    "O Loaf usará este idioma em todo o app. Você pode mudar depois nas Configurações.",
+  "Loaf tried {n} sources for {title} and none of them played. Usually that means a debrid key has expired, no stream addon is installed yet, or nothing has this title cached.":
+    "O Loaf tentou {n} fontes para {title} e nenhuma reproduziu. Normalmente isso significa que uma chave debrid expirou, que nenhum complemento de streams foi instalado ainda ou que este título não está em cache em lugar nenhum.",
+  "Loaf was built in English. Multi-language support is partial, so your addons usually catch what Loaf's own filters miss. If you speak another language and want to help, the source is open.":
+    "O Loaf foi feito em inglês. O suporte a vários idiomas é parcial, então seus complementos costumam pegar o que os filtros do próprio Loaf deixam passar. Se você fala outro idioma e quer ajudar, o código é aberto.",
+  "Loaf's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
+    "A conversão de HDR para SDR embutida do Loaf está ativada. Desative-a em Ajuste de vídeo para usar esta opção. Usar as duas processa a imagem duas vezes.",
+  "Loaf's public relay": "Retransmissor público do Loaf",
+  "Loafs on your network": "Loafs na sua rede",
   "Hard outline": "Contorno forte",
   "Hardware acceleration (hwdec)": "Aceleração de hardware (hwdec)",
   Head: "Cabeça",
@@ -673,7 +673,7 @@ const sweep: Record<string, string> = {
   Heavy: "Pesado",
   Help: "Ajuda",
   "Help & support": "Ajuda e suporte",
-  "Help translate Harbor": "Ajude a traduzir o Harbor",
+  "Help translate Loaf": "Ajude a traduzir o Loaf",
   "Hero trailer preview": "Prévia do trailer no destaque",
   "Hero trailers": "Trailers no destaque",
   "Hidden gems": "Joias escondidas",
@@ -804,13 +804,13 @@ const sweep: Record<string, string> = {
   "Lifestyle & Reality": "Estilo de vida e reality",
   Light: "Claro",
   "Lightest, for weaker cards.": "O mais leve, para placas mais fracas.",
-  "Listening for Harbors": "Procurando Harbors",
+  "Listening for Loafs": "Procurando Loafs",
   Lists: "Listas",
   "Live TV source": "Fonte de TV ao vivo",
   "Live TV sources": "Fontes de TV ao vivo",
   "Live action": "Live action",
-  "Live state of Harbor's own P2P engine on this machine.":
-    "Estado atual do mecanismo P2P do próprio Harbor nesta máquina.",
+  "Live state of Loaf's own P2P engine on this machine.":
+    "Estado atual do mecanismo P2P do próprio Loaf nesta máquina.",
   "Loading more collections...": "Carregando mais coleções...",
   "Loads a backup file and restores exactly what it contains, without touching the rest of your setup. Your Stremio sign-in on this device stays as is.":
     "Carrega um arquivo de backup e restaura exatamente o que ele contém, sem mexer no resto da sua configuração. Seu login do Stremio neste dispositivo permanece como está.",
@@ -841,8 +841,8 @@ const sweep: Record<string, string> = {
   MUBI: "MUBI",
   "Main subtitle line": "Linha principal da legenda",
   Maintenance: "Manutenção",
-  "Make Harbor's interface larger.": "Aumentar a interface do Harbor.",
-  "Make Harbor's interface smaller.": "Diminuir a interface do Harbor.",
+  "Make Loaf's interface larger.": "Aumentar a interface do Loaf.",
+  "Make Loaf's interface smaller.": "Diminuir a interface do Loaf.",
   "Make an award pack": "Criar um pacote de prêmios",
   "Make everything bigger and easier to read: sidebar, menus, popups, every page.":
     "Deixa tudo maior e mais fácil de ler: barra lateral, menus, pop-ups, todas as páginas.",
@@ -895,8 +895,8 @@ const sweep: Record<string, string> = {
     "NVIDIA Image Scaling. Um upscaler espacial leve com realce de nitidez, alternativa ao FSR que roda bem em qualquer GPU.",
   "NVIDIA NIS": "NVIDIA NIS",
   "NVIDIA NIS upscaler": "Upscaler NVIDIA NIS",
-  "Name each file after its award ID. Harbor resizes them and skips anything it cannot match.":
-    "Nomeie cada arquivo com o ID do prêmio. O Harbor redimensiona os arquivos e ignora o que não conseguir associar.",
+  "Name each file after its award ID. Loaf resizes them and skips anything it cannot match.":
+    "Nomeie cada arquivo com o ID do prêmio. O Loaf redimensiona os arquivos e ignora o que não conseguir associar.",
   "Name it, tick the resolutions, sources, codecs and audio you want, and leave the rest blank.":
     "Dê um nome, marque as resoluções, fontes, codecs e áudio que quiser e deixe o resto em branco.",
   Navigation: "Navegação",
@@ -916,7 +916,7 @@ const sweep: Record<string, string> = {
   "New releases": "Lançamentos",
   News: "Notícias",
   "Next episode prompt & auto-play": "Aviso do próximo episódio e reprodução automática",
-  "No Harbor account yet": "Ainda sem conta Harbor",
+  "No Loaf account yet": "Ainda sem conta Loaf",
   "No Label": "Sem rótulo",
   "No channels here": "Nenhum canal aqui",
   "No entries on your AniList lists yet.": "Ainda não há itens nas suas listas do AniList.",
@@ -927,9 +927,9 @@ const sweep: Record<string, string> = {
   "No language matches that search.": "Nenhum idioma corresponde a essa busca.",
   "No movies to show yet": "Ainda sem filmes para mostrar",
   "No network address": "Sem endereço de rede",
-  "No other Harbor answered": "Nenhum outro Harbor respondeu",
-  "No other Harbor answered on this network. One shows up here a moment after it starts.":
-    "Nenhum outro Harbor respondeu nesta rede. Ele aparece aqui logo após iniciar.",
+  "No other Loaf answered": "Nenhum outro Loaf respondeu",
+  "No other Loaf answered on this network. One shows up here a moment after it starts.":
+    "Nenhum outro Loaf respondeu nesta rede. Ele aparece aqui logo após iniciar.",
   "No quality label": "Sem rótulo de qualidade",
   "No series to show yet": "Ainda sem séries para mostrar",
   "No sources match your filter. Showing all sources.":
@@ -942,8 +942,8 @@ const sweep: Record<string, string> = {
   "Not copied: {what}": "Não copiado: {what}",
   "Not detected": "Não detectado",
   "Not set": "Não definido",
-  "Nothing else answered. A Harbor shows up here a moment after it starts on this network.":
-    "Nada mais respondeu. Um Harbor aparece aqui logo após iniciar nesta rede.",
+  "Nothing else answered. A Loaf shows up here a moment after it starts on this network.":
+    "Nada mais respondeu. Um Loaf aparece aqui logo após iniciar nesta rede.",
   "Nothing has connected yet. Your phone may be on a guest network, or this TV may be on a different network from your phone.":
     "Nada se conectou ainda. Seu celular pode estar em uma rede de convidados, ou esta TV pode estar em uma rede diferente da do celular.",
   "Nothing here yet.": "Ainda não há nada aqui.",
@@ -952,17 +952,17 @@ const sweep: Record<string, string> = {
     "Nada a confirmar enquanto o P2P estiver desativado.",
   "Nothing on your TV changes until you confirm you have saved this.":
     "Nada muda na sua TV até você confirmar que salvou isto.",
-  "Nothing selected. Harbor will not load a subtitle on its own.":
-    "Nada selecionado. O Harbor não vai carregar legenda sozinho.",
+  "Nothing selected. Loaf will not load a subtitle on its own.":
+    "Nada selecionado. O Loaf não vai carregar legenda sozinho.",
   "Nothing sent yet. Change something and it goes up on its own.":
     "Nada enviado ainda. Mude algo e ele sobe sozinho.",
   "Nothing to set up": "Nada para configurar",
   "Nothing to show here yet.": "Ainda não há nada para mostrar aqui.",
   "Nothing watched yet. Press play on something.": "Nada assistido ainda. Dê play em algo.",
-  "Nothing you have already set is lost. Harbor picks this back up where you left it.":
-    "Nada do que você já configurou é perdido. O Harbor retoma de onde você parou.",
+  "Nothing you have already set is lost. Loaf picks this back up where you left it.":
+    "Nada do que você já configurou é perdido. O Loaf retoma de onde você parou.",
   Notifications: "Notificações",
-  "Now on Harbor": "Agora no Harbor",
+  "Now on Loaf": "Agora no Loaf",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "Ajusta as linhas diárias do Início para sua região e idiomas, para que lançamentos locais apareçam em vez da mesma lista mundial. Desative para ver as escolhas sem esse peso.",
   OK: "OK",
@@ -987,7 +987,7 @@ const sweep: Record<string, string> = {
     "Mostrar nas linhas do Início apenas títulos nestes idiomas originais. Deixe tudo desligado para mostrar tudo.",
   "Open Account": "Abrir conta",
   "Open AniList profile": "Abrir perfil do AniList",
-  "Open Harbor on desktop to link Discord.": "Abra o Harbor no computador para vincular o Discord.",
+  "Open Loaf on desktop to link Discord.": "Abra o Loaf no computador para vincular o Discord.",
   "Open MAL profile": "Abrir perfil do MAL",
   "Open Setup": "Abrir configuração",
   "Open Trakt profile": "Abrir perfil do Trakt",
@@ -1015,15 +1015,15 @@ const sweep: Record<string, string> = {
   PBS: "PBS",
   PIN: "PIN",
   Packs: "Pacotes",
-  "Packs stay hosted by their maker. Harbor keeps the link, not the artwork.":
-    "Os pacotes ficam hospedados pelo criador. O Harbor guarda o link, não as imagens.",
+  "Packs stay hosted by their maker. Loaf keeps the link, not the artwork.":
+    "Os pacotes ficam hospedados pelo criador. O Loaf guarda o link, não as imagens.",
   Page: "Página",
   "Paid. Bakes scores into the poster image itself.":
     "Pago. Grava as notas na própria imagem do pôster.",
   Pair: "Parear",
-  "Pair once from here and this Harbor will take commands.":
-    "Pareie uma vez aqui e este Harbor passa a aceitar comandos.",
-  "Pair with this Harbor": "Parear com este Harbor",
+  "Pair once from here and this Loaf will take commands.":
+    "Pareie uma vez aqui e este Loaf passa a aceitar comandos.",
+  "Pair with this Loaf": "Parear com este Loaf",
   Paired: "Pareado",
   "Paired with {name}": "Pareado com {name}",
   "Panel and play": "Painel e reprodução",
@@ -1061,8 +1061,8 @@ const sweep: Record<string, string> = {
   "Pick the palette Big Picture wears on the television. A theme this computer knows but the TV does not is sent whole, colors and all.":
     "Escolha a paleta que o Big Picture usa na televisão. Um tema que este computador conhece, mas a TV não, é enviado inteiro, com cores e tudo.",
   "Pick up exactly where you left off.": "Continue exatamente de onde parou.",
-  "Pick up to five. It shapes what Harbor surfaces first.":
-    "Escolha até cinco. Isso define o que o Harbor mostra primeiro.",
+  "Pick up to five. It shapes what Loaf surfaces first.":
+    "Escolha até cinco. Isso define o que o Loaf mostra primeiro.",
   "Pick what to save, then everything you choose lands in one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
     "Escolha o que salvar e tudo o que você selecionar vai para um único arquivo: tema, layout da home, configurações, complementos, perfis, lista para assistir, layouts do player, progresso de exibição e mais. Seu login do Stremio fica de fora de propósito.",
   "Picked for you": "Escolhido para você",
@@ -1108,8 +1108,8 @@ const sweep: Record<string, string> = {
   "Prepares up to two provider-confirmed cached debrid sources while the picker is open, so Play can start sooner. This may create or update transfers on your debrid account before you click Play. It never touches P2P or uncached sources, is rate-limited, and keeps prepared links in memory for two minutes only. Off by default.":
     "Prepara até duas fontes debrid em cache confirmadas pelo provedor enquanto o seletor está aberto, para que a reprodução comece mais rápido. Isso pode criar ou atualizar transferências na sua conta debrid antes de você clicar em Reproduzir. Nunca mexe em fontes P2P ou sem cache, tem limite de taxa e mantém os links preparados na memória por apenas dois minutos. Desativado por padrão.",
   Presets: "Predefinições",
-  "Press Play and Harbor picks the source itself instead of opening the list.":
-    "Pressione Reproduzir e o Harbor escolhe a fonte sozinho, sem abrir a lista.",
+  "Press Play and Loaf picks the source itself instead of opening the list.":
+    "Pressione Reproduzir e o Loaf escolhe a fonte sozinho, sem abrir a lista.",
   "Press the star on any channel to keep it at the top of the guide.":
     "Pressione a estrela em qualquer canal para mantê-lo no topo do guia.",
   Preview: "Prévia",
@@ -1174,12 +1174,12 @@ const sweep: Record<string, string> = {
   Released: "Lançado",
   "Remap stream badges": "Remapear selos de streams",
   "Remember your place on show pages": "Lembrar onde você parou nas páginas de séries",
-  "Remote control is off on that Harbor, so it cannot be driven from here.":
-    "O controle remoto está desligado naquele Harbor, então não dá para comandá-lo daqui.",
-  "Remote control is off, so other Harbors can see this one but cannot drive it.":
-    "O controle remoto está desligado, então outros Harbors veem este, mas não podem comandá-lo.",
-  "Remote control is on, so other Harbors on this network can drive this one.":
-    "O controle remoto está ligado, então outros Harbors nesta rede podem comandá-lo.",
+  "Remote control is off on that Loaf, so it cannot be driven from here.":
+    "O controle remoto está desligado naquele Loaf, então não dá para comandá-lo daqui.",
+  "Remote control is off, so other Loafs can see this one but cannot drive it.":
+    "O controle remoto está desligado, então outros Loafs veem este, mas não podem comandá-lo.",
+  "Remote control is on, so other Loafs on this network can drive this one.":
+    "O controle remoto está ligado, então outros Loafs nesta rede podem comandá-lo.",
   "Remote off": "Remoto desligado",
   Remotes: "Controles remotos",
   "Reopening a title within this window resumes instead of re-downloading.":
@@ -1194,8 +1194,7 @@ const sweep: Record<string, string> = {
   Restart: "Reiniciar",
   "Restore + upscale. The best all-rounder for most anime.":
     "Restauração + upscale. A melhor opção geral para a maioria dos animes.",
-  "Restore Harbor's interface scale to 100%.":
-    "Restaura a escala da interface do Harbor para 100%.",
+  "Restore Loaf's interface scale to 100%.": "Restaura a escala da interface do Loaf para 100%.",
   "Result order (ranking / addon order)":
     "Ordem dos resultados (classificação / ordem dos complementos)",
   Retro: "Retrô",
@@ -1238,22 +1237,22 @@ const sweep: Record<string, string> = {
   "Saturn Award": "Prêmio Saturno",
   "Saturn Awards": "Prêmios Saturno",
   "Save it anyway": "Salvar mesmo assim",
-  "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.":
-    "Salva os últimos 30 segundos como um clipe de vídeo com áudio, com ou sem legendas. Salva em Pictures/Harbor.",
+  "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Loaf.":
+    "Salva os últimos 30 segundos como um clipe de vídeo com áudio, com ou sem legendas. Salva em Pictures/Loaf.",
   "Save video clip": "Salvar clipe de vídeo",
   "Save your recovery code": "Salve seu código de recuperação",
   "Saved on that device. You can close this page, or use this phone as a remote.":
     "Salvo naquele dispositivo. Você pode fechar esta página ou usar este celular como controle.",
-  "Saved on this device. Another Harbor install starts fresh.":
-    "Salvo neste dispositivo. Outra instalação do Harbor começa do zero.",
-  "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
-    "Salvo {when} do Harbor {app}. Seu login no Stremio permanece como está.",
+  "Saved on this device. Another Loaf install starts fresh.":
+    "Salvo neste dispositivo. Outra instalação do Loaf começa do zero.",
+  "Saved {when} from Loaf {app}. Your Stremio sign-in stays as is.":
+    "Salvo {when} do Loaf {app}. Seu login no Stremio permanece como está.",
   "Saves the relay URL and your Cloudflare token to a file.":
     "Salva a URL do relay e seu token do Cloudflare em um arquivo.",
   "Scales the whole interface live as you drag.":
     "Redimensiona toda a interface em tempo real enquanto você arrasta.",
-  "Scan this with your phone camera to open the Harbor remote, then type straight into the search box.":
-    "Escaneie com a câmera do celular para abrir o controle do Harbor e digite direto no campo de busca.",
+  "Scan this with your phone camera to open the Loaf remote, then type straight into the search box.":
+    "Escaneie com a câmera do celular para abrir o controle do Loaf e digite direto no campo de busca.",
   "Sci-fi, fantasy & horror": "Ficção científica, fantasia e terror",
   Screenshot: "Captura de tela",
   "Search every source again": "Buscar em todas as fontes de novo",
@@ -1269,7 +1268,7 @@ const sweep: Record<string, string> = {
     'Selecione "Request an API key" e escolha Developer.',
   Send: "Enviar",
   Sending: "Enviando",
-  "Sending to that Harbor": "Enviando para aquele Harbor",
+  "Sending to that Loaf": "Enviando para aquele Loaf",
   "Sending to your TV": "Enviando para a sua TV",
   Sent: "Enviado",
   Series: "Séries",
@@ -1278,7 +1277,7 @@ const sweep: Record<string, string> = {
   Services: "Serviços",
   "Services you have": "Seus serviços",
   "Set up Anime4K": "Configurar Anime4K",
-  "Set up Harbor": "Configurar o Harbor",
+  "Set up Loaf": "Configurar o Loaf",
   "Set up my TV from this computer": "Configurar minha TV deste computador",
   "Set up your own Cloudflare Worker rather than borrowing this one.":
     "Configure seu próprio Cloudflare Worker em vez de usar este emprestado.",
@@ -1318,8 +1317,8 @@ const sweep: Record<string, string> = {
   Sides: "Laterais",
   "Sign in with a server, username and password": "Entrar com servidor, usuário e senha",
   "Signed in. Your library is on the TV.": "Conectado. Sua biblioteca está na TV.",
-  "Signing in to your Harbor account. Your profiles will appear in a moment.":
-    "Entrando na sua conta Harbor. Seus perfis aparecerão em instantes.",
+  "Signing in to your Loaf account. Your profiles will appear in a moment.":
+    "Entrando na sua conta Loaf. Seus perfis aparecerão em instantes.",
   "Signing the TV in to Stremio, Trakt, AniList and the metadata keys. Scan the code with your phone from the TV itself.":
     "Conectando a TV ao Stremio, Trakt, AniList e às chaves de metadados. Escaneie o código com o celular na própria TV.",
   "Silence notifications": "Silenciar notificações",
@@ -1333,10 +1332,10 @@ const sweep: Record<string, string> = {
   "Skip injected ad": "Pular anúncio injetado",
   "Skip intros and credits": "Pular aberturas e créditos",
   "Skip these tracks": "Pular estas faixas",
-  "Skip this and Harbor runs on Cinemeta. You just see fewer rows.":
-    "Pule e o Harbor funciona com o Cinemeta. Você só verá menos linhas.",
-  "Skip this and Harbor still works. Your library just stays local.":
-    "Pule e o Harbor continua funcionando. Sua biblioteca apenas fica local.",
+  "Skip this and Loaf runs on Cinemeta. You just see fewer rows.":
+    "Pule e o Loaf funciona com o Cinemeta. Você só verá menos linhas.",
+  "Skip this and Loaf still works. Your library just stays local.":
+    "Pule e o Loaf continua funcionando. Sua biblioteca apenas fica local.",
   "Skip, I can do this later": "Pular, faço isso depois",
   Slider: "Controle deslizante",
   "Slowly fade between a show's backdrop images while you read the page, instead of holding one still. Only runs when the show has more than one backdrop, and never when you have pinned one or asked for reduced motion.":
@@ -1457,8 +1456,8 @@ const sweep: Record<string, string> = {
   Text: "Texto",
   "Text colour": "Cor do texto",
   "Text opacity": "Opacidade do texto",
-  "That Harbor is on the network but is not answering, so it cannot be driven.":
-    "Esse Harbor está na rede, mas não responde, então não dá para controlá-lo.",
+  "That Loaf is on the network but is not answering, so it cannot be driven.":
+    "Esse Loaf está na rede, mas não responde, então não dá para controlá-lo.",
   "That code has expired": "Esse código expirou",
   "That code is no longer valid. Look at your TV for a new one.":
     "Esse código não é mais válido. Veja o novo na sua TV.",
@@ -1466,8 +1465,8 @@ const sweep: Record<string, string> = {
   "That does not look like a Spotify link.": "Isso não parece um link do Spotify.",
   "That does not look like a YouTube link.": "Isso não parece um link do YouTube.",
   "That is five. Deselect one to swap it out.": "Já são cinco. Desmarque um para trocar.",
-  'That looks like the v4 Read Access Token. Harbor needs the shorter "API Key (v3 auth)" from the same page.':
-    'Isso parece o Read Access Token v4. O Harbor precisa da "API Key (v3 auth)" mais curta, da mesma página.',
+  'That looks like the v4 Read Access Token. Loaf needs the shorter "API Key (v3 auth)" from the same page.':
+    'Isso parece o Read Access Token v4. O Loaf precisa da "API Key (v3 auth)" mais curta, da mesma página.',
   "That's all of your collections.": "Essas são todas as suas coleções.",
   "That's every TVDB list we could find.": "Essas são todas as listas do TVDB que encontramos.",
   "That's every TVDB list we could reach. Some are unavailable right now.":
@@ -1503,8 +1502,8 @@ const sweep: Record<string, string> = {
     "O provedor recusou a solicitação. O link provavelmente expirou, está bloqueado por região ou sem cota.",
   "The provider's server could not be reached. It may be offline, or you have no connection.":
     "Não foi possível alcançar o servidor do provedor. Ele pode estar offline ou você está sem conexão.",
-  "The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source.":
-    "O servidor do provedor retornou um erro. Nada do lado do Harbor resolve isso. Escolha outra fonte.",
+  "The provider's server returned an error. Nothing on Loaf's side can fix this. Pick another source.":
+    "O servidor do provedor retornou um erro. Nada do lado do Loaf resolve isso. Escolha outra fonte.",
   "The shape of the whole Home page. Everything below tunes the rows inside it.":
     "O formato de toda a página Início. Tudo abaixo ajusta as fileiras dentro dela.",
   "The source responded but the stream would not open. Try a different one.":
@@ -1527,8 +1526,8 @@ const sweep: Record<string, string> = {
   "These settings belong to a profile, and this computer is not in one. Pick a profile and the TV will follow it.":
     "Estas configurações pertencem a um perfil, e este computador não está em nenhum. Escolha um perfil e a TV vai segui-lo.",
   "Things you still do on the TV itself": "O que ainda se faz na própria TV",
-  "This Harbor takes commands from this computer. Forget it to take that back.":
-    "Este Harbor aceita comandos deste computador. Esqueça-o para desfazer isso.",
+  "This Loaf takes commands from this computer. Forget it to take that back.":
+    "Este Loaf aceita comandos deste computador. Esqueça-o para desfazer isso.",
   "This browser blocked the copy. Long-press the code above, or write it down.":
     "Este navegador bloqueou a cópia. Toque e segure o código acima ou anote-o.",
   "This build cannot carry TV settings to the account yet. Everything on this page saves on this computer and will go up the moment the sync section names are enabled.":
@@ -1542,8 +1541,8 @@ const sweep: Record<string, string> = {
   "This is how your subtitles will look.": "É assim que suas legendas vão aparecer.",
   "This is the only way back into your account if you forget your password. It is shown once.":
     "Esta é a única forma de voltar à sua conta se você esquecer a senha. Ela é exibida uma única vez.",
-  "This opens Harbor to devices on your Wi-Fi. You can turn it off again in Settings.":
-    "Isso abre o Harbor para dispositivos no seu Wi-Fi. Você pode desativar novamente nas Configurações.",
+  "This opens Loaf to devices on your Wi-Fi. You can turn it off again in Settings.":
+    "Isso abre o Loaf para dispositivos no seu Wi-Fi. Você pode desativar novamente nas Configurações.",
   "This page cannot reach your TV": "Esta página não alcança sua TV",
   "This page works while your TV is showing its setup screen. Go back to that screen on the TV, then try again.":
     "Esta página funciona enquanto sua TV está na tela de configuração. Volte a essa tela na TV e tente de novo.",
@@ -1556,8 +1555,8 @@ const sweep: Record<string, string> = {
     "Esta sessão não consegue renovar o token. Saia e entre de novo, ou a TV nunca verá estas mudanças.",
   "This source didn't respond": "Esta fonte não respondeu",
   "This source is down": "Esta fonte está fora do ar",
-  "This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
-    "Esta fonte não está em cache no seu debrid, então o Harbor a puxaria direto dos peers. Pode demorar um pouco para iniciar e sofrer buffering em torrents com poucos seeds.",
+  "This source isn't cached on your debrid, so Loaf would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
+    "Esta fonte não está em cache no seu debrid, então o Loaf a puxaria direto dos peers. Pode demorar um pouco para iniciar e sofrer buffering em torrents com poucos seeds.",
   "This source rejected the stream": "Esta fonte recusou o stream",
   "Time well spent": "Tempo bem aproveitado",
   Timeless: "Atemporal",
@@ -1567,15 +1566,15 @@ const sweep: Record<string, string> = {
   "Tokyo Anime Award Festival": "Tokyo Anime Award Festival",
   Tomorrow: "Amanhã",
   "Forgot PIN?": "Esqueceu o PIN?",
-  "Delete Harbor account": "Excluir conta Harbor",
+  "Delete Loaf account": "Excluir conta Loaf",
   "Removes the account and everything stored with it.":
     "Remove a conta e tudo o que está guardado nela.",
   "That password isn't right. Try again.": "Essa senha não está correta. Tente novamente.",
-  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
-    "Agora o Harbor precisa de uma conta. Seus perfis e ajustes neste Mac passam para ela.",
+  "Loaf now needs an account. Your profiles and settings on this Mac move into it.":
+    "Agora o Loaf precisa de uma conta. Seus perfis e ajustes neste Mac passam para ela.",
   "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
     "Isso exclui {username}, sua página pública, seus amigos e tudo o que foi sincronizado com ela. Não é possível desfazer. Os perfis dela são removidos deste Mac, e seus outros dispositivos são desconectados. Os vídeos baixados continuam na pasta deles. O Stremio e seus outros serviços mantêm o que têm.",
-  "Welcome to Harbor": "Boas-vindas ao Harbor",
+  "Welcome to Loaf": "Boas-vindas ao Loaf",
   "Set a parent PIN": "Definir um PIN dos pais",
   "Pick a 4-digit PIN only you know.": "Escolha um PIN de 4 dígitos que só você saiba.",
   "Asked for to leave this profile, to allow more watch time and to delete it.":
@@ -1606,12 +1605,12 @@ const sweep: Record<string, string> = {
     "Ao criar uma conta, você concorda com o seguinte: {terms} e {privacy}.",
   "Take the PIN off": "Remover o PIN",
   "Back to the PIN": "Voltar ao PIN",
-  "Type the Harbor password for {name}. It takes this PIN off on all your devices.":
-    "Digite a senha do Harbor de {name}. Ela remove este PIN em todos os seus dispositivos.",
+  "Type the Loaf password for {name}. It takes this PIN off on all your devices.":
+    "Digite a senha do Loaf de {name}. Ela remove este PIN em todos os seus dispositivos.",
   "Type the Stremio password for {name}. It takes this PIN off.":
     "Digite a senha do Stremio de {name}. Ela remove este PIN.",
-  "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.":
-    "Sua senha do Harbor remove um PIN esquecido, mas este dispositivo não está conectado ao Harbor. Entre pelas Configurações de outro perfil e tente de novo.",
+  "Your Loaf password takes a forgotten PIN off, but this device isn't signed in to Loaf. Sign in from Settings on another profile, then try again.":
+    "Sua senha do Loaf remove um PIN esquecido, mas este dispositivo não está conectado ao Loaf. Entre pelas Configurações de outro perfil e tente de novo.",
   "Too many tries. Try again in {seconds}s.": "Muitas tentativas. Tente de novo em {seconds}s.",
   "Top 100 Actor": "Top 100 Atores",
   "Top 100 Director": "Top 100 Diretores",
@@ -1641,8 +1640,8 @@ const sweep: Record<string, string> = {
     "Ativar (auto) ou desativar o upscaling Anime4K. Só funciona quando há shaders disponíveis.",
   "Turn Anime4K upscaling on. Only active when shaders are available.":
     "Ativar o upscaling Anime4K. Só funciona quando há shaders disponíveis.",
-  "Turn anime back on in Harbor's content settings to browse it here.":
-    "Reative o anime nas configurações de conteúdo do Harbor para navegar por ele aqui.",
+  "Turn anime back on in Loaf's content settings to browse it here.":
+    "Reative o anime nas configurações de conteúdo do Loaf para navegar por ele aqui.",
   "Turn off mobile data so your phone uses Wi-Fi.":
     "Desative os dados móveis para o celular usar o Wi-Fi.",
   "Turn off what you do not have": "Desative o que você não tem",
@@ -1650,7 +1649,7 @@ const sweep: Record<string, string> = {
     "Ative o SVP acima para escolher onde a interpolação se aplica.",
   "Turn on network serving": "Ativar o acesso pela rede",
   "Turning them on": "Como ativá-los",
-  "Type the code showing on that Harbor.": "Digite o código exibido naquele Harbor.",
+  "Type the code showing on that Loaf.": "Digite o código exibido naquele Loaf.",
   Typeface: "Fonte",
   "UFC / MMA": "UFC / MMA",
   "Unavailable, try another.": "Indisponível, tente outro.",
@@ -1661,8 +1660,8 @@ const sweep: Record<string, string> = {
   Unreachable: "Inacessível",
   "Unsaved changes to your layout, time format and volume style.":
     "Alterações não salvas no layout, formato de hora e estilo de volume.",
-  "Until you pair, that Harbor ignores anything this computer sends it.":
-    "Até você parear, aquele Harbor ignora tudo que este computador envia.",
+  "Until you pair, that Loaf ignores anything this computer sends it.":
+    "Até você parear, aquele Loaf ignora tudo que este computador envia.",
   Unverified: "Não verificado",
   "Upcoming episodes and movies from your Simkl watching and plan-to-watch lists":
     "Próximos episódios e filmes das suas listas “Assistindo” e “Quero assistir” do Simkl",
@@ -1715,8 +1714,8 @@ const sweep: Record<string, string> = {
   "What your catalogs are showing right now.": "O que seus catálogos estão mostrando agora.",
   "What's hot right now": "O que está em alta agora",
   "What's new on the network": "Novidades na rede",
-  "When playback starts, Harbor finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
-    "Quando a reprodução começa, o Harbor procura e carrega uma legenda em um destes idiomas. A primeira correspondência disponível vence, então coloque seu idioma principal primeiro.",
+  "When playback starts, Loaf finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
+    "Quando a reprodução começa, o Loaf procura e carrega uma legenda em um destes idiomas. A primeira correspondência disponível vence, então coloque seu idioma principal primeiro.",
   "When you press Play": "Quando você aperta Reproduzir",
   "Where files live": "Onde os arquivos ficam",
   "Where to find the key": "Onde encontrar a chave",
@@ -1728,8 +1727,8 @@ const sweep: Record<string, string> = {
     "Em qual extremidade do pôster fica o chip de nota.",
   "Which line sits where while both are on screen.":
     "Qual linha fica onde enquanto as duas estão na tela.",
-  "Which subtitle Harbor lands on when more than one is available.":
-    "Qual legenda o Harbor escolhe quando há mais de uma disponível.",
+  "Which subtitle Loaf lands on when more than one is available.":
+    "Qual legenda o Loaf escolhe quando há mais de uma disponível.",
   "Which subtitle languages, in order?": "Quais idiomas de legenda, em ordem?",
   "While auto-sync is on": "Com a sincronização automática ativa",
   White: "Branco",
@@ -1760,8 +1759,8 @@ const sweep: Record<string, string> = {
   YouTube: "YouTube",
   "Your Continue Watching, your watchlist and your addons, on this TV.":
     "Seu Continuar assistindo, sua lista para assistir e seus complementos, nesta TV.",
-  "Your Harbor account": "Sua conta Harbor",
-  "Your Harbor account is signed in on the TV.": "Sua conta Harbor está conectada na TV.",
+  "Your Loaf account": "Sua conta Loaf",
+  "Your Loaf account is signed in on the TV.": "Sua conta Loaf está conectada na TV.",
   "Your TV could not use that. It may have been rejected on the TV's side.":
     "Sua TV não conseguiu usar isso. Pode ter sido recusado do lado da TV.",
   "Your TV did not confirm that. Check it is still on the setup screen.":
@@ -1832,7 +1831,7 @@ const sweep: Record<string, string> = {
   "{n} of {total} chosen": "{n} de {total} selecionados",
   "{n} of {total} connected": "{n} de {total} conectados",
   "{n} on": "{n} ativos",
-  "{n} other Harbors": "{n} outros Harbors",
+  "{n} other Loafs": "{n} outros Loafs",
   "{n} picks, refreshed daily": "{n} seleções, atualizadas diariamente",
   "{n} recorded winners": "{n} vencedores registrados",
   "{n} seeders": "{n} seeders",

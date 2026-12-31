@@ -43,7 +43,7 @@ export function pmdbWatchlistContains(
 }
 
 /**
- * Maps a watchlist item to a Harbor Meta for grid rendering. The poster
+ * Maps a watchlist item to a Loaf Meta for grid rendering. The poster
  * field shape is unverified (full URL vs TMDB path vs absent), so all three
  * are handled and title-only cards remain renderable.
  */

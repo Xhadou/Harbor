@@ -15,12 +15,12 @@ const newStrings: Record<string, string> = {
   "{n} seconds#many": "{n} ثانية",
   "Accessible for primary profile": "متاح للملف الشخصي الأساسي",
   "Allow adding new profiles": "السماح بإضافة ملفات شخصية جديدة",
-  "Allow managing Harbor account": "السماح بإدارة حساب Harbor",
+  "Allow managing Loaf account": "السماح بإدارة حساب Loaf",
   "Allow managing Stremio & Nuvio account": "السماح بإدارة حساب Stremio وNuvio",
   "Allow signing out of Stremio & Nuvio from menu":
     "السماح بتسجيل الخروج من Stremio وNuvio من القائمة",
-  "Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.":
-    "يتيح للملفات الشخصية الثانوية فتح تبويب حساب Harbor لعرض حالة المزامنة وإدارة بيانات الدخول السحابية.",
+  "Allows secondary profiles to access the Loaf account tab to view sync status and manage cloud credentials.":
+    "يتيح للملفات الشخصية الثانوية فتح تبويب حساب Loaf لعرض حالة المزامنة وإدارة بيانات الدخول السحابية.",
   "Allows secondary profiles to access the Stremio or Nuvio account tab to view credentials, profile mapping, install links, and synced addons.":
     "يتيح للملفات الشخصية الثانوية فتح تبويب حساب Stremio أو Nuvio لعرض بيانات الدخول وربط الملفات الشخصية وروابط التثبيت والإضافات المتزامنة.",
   "Allows secondary profiles to disconnect or log out of the root Stremio or Nuvio account from the top-right profile dropdown.":
@@ -43,18 +43,18 @@ const newStrings: Record<string, string> = {
   "More settings": "مزيد من الإعدادات",
   "Frosts the still image on each unwatched episode in the list.":
     "يموّه صورة كل حلقة لم تُشاهد في القائمة.",
-  "Harbor master cloud account management is restricted to the primary profile.":
-    "إدارة حساب Harbor السحابي الرئيسي مقصورة على الملف الشخصي الأساسي.",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
-    "يضع ترتيب Harbor المصادر الأعلى تقييمًا أولًا. أما ترتيب الإضافات فيُبقي نتائج كل إضافة كما أعادتها، مثل Stremio. وتحدد أولوية البث أدناه الإضافة التي تتصدر في كلا الوضعين.",
+  "Loaf master cloud account management is restricted to the primary profile.":
+    "إدارة حساب Loaf السحابي الرئيسي مقصورة على الملف الشخصي الأساسي.",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
+    "يضع ترتيب Loaf المصادر الأعلى تقييمًا أولًا. أما ترتيب الإضافات فيُبقي نتائج كل إضافة كما أعادتها، مثل Stremio. وتحدد أولوية البث أدناه الإضافة التي تتصدر في كلا الوضعين.",
   "Hides the episode name, which often gives the twist away on its own.":
     "يخفي اسم الحلقة، فكثيرًا ما يكشف المفاجأة وحده.",
   "Hides the synopsis text under each unwatched episode.": "يخفي الملخص تحت كل حلقة لم تُشاهد.",
   "How heavy the stroke around each letter is.": "سماكة الحد حول كل حرف.",
   "How large subtitles are drawn on the video, at any window size.":
     "حجم الترجمة على الفيديو مهما كان حجم النافذة.",
-  "How many episodes auto-play back to back before Harbor pauses to ask.":
-    "عدد الحلقات التي تُشغَّل تلقائيًا على التوالي قبل أن يتوقف Harbor ويسألك.",
+  "How many episodes auto-play back to back before Loaf pauses to ask.":
+    "عدد الحلقات التي تُشغَّل تلقائيًا على التوالي قبل أن يتوقف Loaf ويسألك.",
   "How solid the panel behind the text looks over the video.":
     "مدى تعتيم اللوحة خلف النص فوق الفيديو.",
   "Keep the file's look": "الإبقاء على مظهر الملف",
@@ -78,7 +78,7 @@ const newStrings: Record<string, string> = {
   "Signed in": "تم تسجيل الدخول",
   "Simple color mode": "وضع الألوان البسيط",
   "Still watching check-in": "السؤال عن متابعة المشاهدة",
-  "Stop playback when you minimize Harbor to the Dock.": "إيقاف التشغيل عند تصغير Harbor إلى Dock.",
+  "Stop playback when you minimize Loaf to the Dock.": "إيقاف التشغيل عند تصغير Loaf إلى Dock.",
   "Stops syncing on this device. Your library stays safe in your Stremio account.":
     "يوقف المزامنة على هذا الجهاز. تبقى مكتبتك محفوظة في حساب Stremio.",
   "Stremio account credentials, install links, and synced addons are restricted to the primary profile.":

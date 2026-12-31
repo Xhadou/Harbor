@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// The account vault of `src/lib/profile-sync/vault-crypto.ts`, byte for byte: AES-256-GCM,
-/// HKDF-SHA256, HMAC-SHA256 and ECDH P-256 with the same labels, so what any Harbor sealed opens
+/// HKDF-SHA256, HMAC-SHA256 and ECDH P-256 with the same labels, so what any Loaf sealed opens
 /// here and the other way round. The tests check it against fixtures the TypeScript made.
 public enum VaultCrypto {
     // MARK: Codes

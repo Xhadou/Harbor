@@ -184,7 +184,7 @@ function PlayOnPanel({ request }: { request: PlayOnRequest }) {
     async (instance: HarborInstance, action: PlayOnAction) => {
       setRows((prev) => ({
         ...prev,
-        [instance.id]: { kind: "busy", text: t("Sending to that Harbor") },
+        [instance.id]: { kind: "busy", text: t("Sending to that Loaf") },
       }));
       const result = await sendToInstance(instance, action, payload);
       if (!alive.current) return;
@@ -222,7 +222,7 @@ function PlayOnPanel({ request }: { request: PlayOnRequest }) {
   const localName = identity?.name?.trim() || t("This computer");
   const localDetail = [
     platformLabel(identity?.platform ?? ""),
-    `Harbor ${identity?.version || APP_VERSION}`,
+    `Loaf ${identity?.version || APP_VERSION}`,
   ]
     .filter(Boolean)
     .join(" / ");
@@ -270,7 +270,7 @@ function PlayOnPanel({ request }: { request: PlayOnRequest }) {
 
           {roster.map((entry) => {
             const peer = entry.instance;
-            const label = peer.name?.trim() || t("Harbor");
+            const label = peer.name?.trim() || t("Loaf");
             const paired = pairedIds.has(peer.id);
             const state = deviceStateOf(
               peer,
@@ -316,7 +316,7 @@ function PlayOnPanel({ request }: { request: PlayOnRequest }) {
             <p className="px-4 py-6 text-center text-[12.5px] leading-relaxed text-ink-muted">
               {isTauri
                 ? t(
-                    "No other Harbor answered on this network. One shows up here a moment after it starts.",
+                    "No other Loaf answered on this network. One shows up here a moment after it starts.",
                   )
                 : t("Network discovery needs the desktop app.")}
             </p>
@@ -327,10 +327,10 @@ function PlayOnPanel({ request }: { request: PlayOnRequest }) {
           <span className="flex items-center gap-2 text-[11.5px] text-ink-subtle">
             <ListeningPulse active={scanning} />
             {scanning
-              ? t("Listening for Harbors")
+              ? t("Listening for Loafs")
               : peers.length === 1
-                ? t("1 other Harbor")
-                : t("{n} other Harbors", { n: peers.length })}
+                ? t("1 other Loaf")
+                : t("{n} other Loafs", { n: peers.length })}
           </span>
           <button
             type="button"

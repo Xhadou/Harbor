@@ -15,7 +15,7 @@
 
 ## Project Snapshot
 
-Harbor is a cross-platform Stremio client. The Mac app is Swift (`macos/`), the iPhone app too (`ios/`),
+Loaf is a cross-platform Stremio client. The Mac app is Swift (`macos/`), the iPhone app too (`ios/`),
 the Android apps are Kotlin (`android-tv/`), and the Windows app is Tauri 2, React, TypeScript, Rust, and
 libmpv (`src/`, `src-tauri/`). The React app for the Mac ended with 1.1.4.
 

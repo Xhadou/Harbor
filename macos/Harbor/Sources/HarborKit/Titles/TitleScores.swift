@@ -84,7 +84,7 @@ public struct TitleScore: Hashable, Sendable, Identifiable {
 }
 
 extension Browsing {
-    /// An anime's own scores: MyAnimeList's, and IMDb's by Harbor's service where OMDb gave none.
+    /// An anime's own scores: MyAnimeList's, and IMDb's by Loaf's service where OMDb gave none.
     public func animeScores(of m: Meta, facts: TitleFacts?, imdb: String?, service: String) async -> AnimeScores {
         async let theirs: String? = {
             guard let id = await animeIds(m, facts)?.mal else { return nil }
@@ -100,7 +100,7 @@ extension Browsing {
 }
 
 extension Ratings {
-    /// Simkl's own, which Harbor's service knows (simkl/ratings.ts).
+    /// Simkl's own, which Loaf's service knows (simkl/ratings.ts).
     public static func simkl(_ http: HTTPClient, imdb: String, service: String) async -> Double? {
         guard imdb.wholeMatch(of: /tt\d+/) != nil, let o = try? await http.getObject("\(service)/api/simkl/ratings?ids=imdb%3A\(imdb)") else { return nil }
         return o["ratings"]?["imdb:\(imdb)"]?["rating"]?.double.flatMap { $0 > 0 ? $0 : nil }

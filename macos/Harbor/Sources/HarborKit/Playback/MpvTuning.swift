@@ -97,7 +97,7 @@ public struct MpvTuning: Sendable {
     private static let kept: Set<String> = [
         // The disk cache has a switch of its own, with a limit.
         "cache-on-disk", "cache-dir", "demuxer-cache-dir",
-        // Harbor's window is the only one, and it draws through the render API.
+        // Loaf's window is the only one, and it draws through the render API.
         "vo", "wid", "idle", "ytdl",
         // Other files, and a door into the player.
         "include", "config", "config-dir", "input-conf", "input-ipc-server", "input-ipc-client", "log-file", "terminal",

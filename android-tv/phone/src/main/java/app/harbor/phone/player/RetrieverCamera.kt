@@ -69,7 +69,7 @@ class RetrieverCamera(private val context: Context, private val film: OpenedFilm
     }
 }
 
-/** A film on the network for Android's reader: over Harbor's own connection, as what the system fetches itself nobody could count. */
+/** A film on the network for Android's reader: over Loaf's own connection, as what the system fetches itself nobody could count. */
 private class FarFilm(private val film: FilmReach) : MediaDataSource() {
     /** It reads a few bytes here and a few there, and comes back to both. */
     private val blocks = object : LinkedHashMap<Long, ByteArray>(16, 0.75f, true) {

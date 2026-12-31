@@ -8,7 +8,7 @@ enum SettingsCatalog {
     static let pages: [SettingsPage] = [
         one("root", trKey("nav.settings"), "gearshape", []),
         one("profiles", trKey("Profiles"), "person.2", [places("profiles", [trKey("Add profile"), trKey("Kids profile"), trKey("Parent PIN"), trKey("Daily watch time"), trKey("Privileges for secondary profiles")])]),
-        one("harbor", trKey("Harbor account"), "person.crop.circle", [places("harbor", [trKey("Active sessions"), trKey("Add a device"), trKey("Set up a TV"), trKey("Recovery key"), trKey("Sign out"), trKey("Delete Harbor account")])]),
+        one("harbor", trKey("Loaf account"), "person.crop.circle", [places("harbor", [trKey("Active sessions"), trKey("Add a device"), trKey("Set up a TV"), trKey("Recovery key"), trKey("Sign out"), trKey("Delete Loaf account")])]),
         one("stremio", trKey("Import from Stremio"), "square.and.arrow.down", [places("stremio", [trKey("Stremio account")])]),
         one("addons", trKey("Addons"), "puzzlepiece.extension", [places("addons", [trKey("Installed addons"), trKey("Add from URL")])]),
         sources, metadata,
@@ -68,7 +68,7 @@ enum SettingsCatalog {
             SettingsChoice(value: "off", label: trKey("Off"), desc: trKey("Show all results returned by addons, including releases that do not match or may be suspicious.")),
         ])),
         SettingsSection(title: trKey("Result order"), rows: [toggle("streamSort", trKey("Result order"))], view: .choices("streamSort", [
-            SettingsChoice(value: "harbor", label: trKey("Harbor ranking"), desc: trKey("Harbor parses and scores every source and surfaces the best quality first.")),
+            SettingsChoice(value: "harbor", label: trKey("Loaf ranking"), desc: trKey("Loaf parses and scores every source and surfaces the best quality first.")),
             SettingsChoice(value: "addon", label: trKey("Addon order"), desc: trKey("Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.")),
         ])),
         SettingsSection(title: trKey("Languages"), subtitle: trKey("Sources in these languages sort to the top of the picker."), rows: [
@@ -86,7 +86,7 @@ enum SettingsCatalog {
     ]
 
     private static let metadata = one("metadata", trKey("Metadata providers"), "key", [
-        SettingsSection(subtitle: trKey("A free TMDB key adds more catalogs and artwork. Harbor also works without any key."),
+        SettingsSection(subtitle: trKey("A free TMDB key adds more catalogs and artwork. Loaf also works without any key."),
                         rows: metadataKeys.map { SettingsRow(id: $0.field, label: $0.label, desc: $0.desc) }, view: .keys(metadataKeys)),
     ])
 
@@ -163,7 +163,7 @@ enum SettingsCatalog {
     private static let twice: @MainActor (AppModel) -> Bool = { !($0.setting("secondarySubLang")?.string ?? "").isEmpty }
 
     static let subtitleKeys = [
-        KeyRow(field: "opensubtitlesApiKey", label: trKey("OpenSubtitles API key"), desc: trKey("Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own."), placeholder: trKey("Paste your OpenSubtitles API key"),
+        KeyRow(field: "opensubtitlesApiKey", label: trKey("OpenSubtitles API key"), desc: trKey("Searching works without a key. Adding one lets Loaf line subtitles up with the audio on its own."), placeholder: trKey("Paste your OpenSubtitles API key"),
                page: (trKey("Get a free key at opensubtitles.com"), "https://www.opensubtitles.com/consumers")),
         KeyRow(field: "subdlApiKey", label: trKey("SUBDL API key"), desc: trKey("SUBDL returns nothing until a key is saved here."), placeholder: trKey("Paste your SUBDL API key"), page: (trKey("Get a free key at subdl.com"), "https://subdl.com/panel/api")),
         KeyRow(field: "subsourceApiKey", label: trKey("Subsource API key"), desc: trKey("Subsource returns nothing until a key is saved here."), placeholder: trKey("Paste your Subsource API key"), page: (trKey("Get your key at subsource.net"), "https://subsource.net")),
@@ -236,7 +236,7 @@ enum SettingsCatalog {
         ] + regionSection.rows.map { r in var r = r; r.desc = nil; r.shown = hasTmdb; return r }),
         titleLanguageSection,
         SettingsSection(rows: animeNamesSection.rows.map { r in var r = r; r.desc = nil; return r }),
-        SettingsSection(subtitle: trKey("When a release ships multiple audio tracks, Harbor selects the first match from this list."), rows: [order("preferredAudioLangs", trKey("Audio languages"))]),
+        SettingsSection(subtitle: trKey("When a release ships multiple audio tracks, Loaf selects the first match from this list."), rows: [order("preferredAudioLangs", trKey("Audio languages"))]),
         SettingsSection(subtitle: trKey("Posters, logos, and title art load in the first available language from this list. \"Original\" uses the title's own language. Needs a TMDB key."),
                         rows: [order("tmdbImageLangs", trKey("Artwork"))], shown: hasTmdb),
     ])
@@ -264,7 +264,7 @@ enum SettingsCatalog {
     ])
 
     private static let homeStyle = SettingsSection(title: trKey("Home style"), rows: [toggle("homeMode", trKey("Home style"))], view: .choices("homeMode", [
-        SettingsChoice(value: "harbor", label: trKey("Harbor curated"), desc: trKey("The big picture, Top 10, trending titles and a row for each service. Your addons' lists come below, without repeats.")),
+        SettingsChoice(value: "harbor", label: trKey("Loaf curated"), desc: trKey("The big picture, Top 10, trending titles and a row for each service. Your addons' lists come below, without repeats.")),
         SettingsChoice(value: "classic", label: trKey("Classic Stremio"), desc: trKey("Continue Watching, then your installed addons. Every catalog renders as its own row, install order, no dedup, no hero.")),
     ]))
 

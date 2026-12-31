@@ -12,7 +12,7 @@ class TvHostTest {
 
     @Test fun theNamesTheAccountKnowsTheTvBy() {
         assertEquals("Android TV", host.deviceName)
-        assertEquals("Harbor TV", host.appName)
+        assertEquals("Loaf TV", host.appName)
         assertEquals("this TV", host.thisDevice)
         assertTrue(host.hasIntro)
     }
@@ -30,9 +30,9 @@ class TvHostTest {
 
     @Test fun theWordsForATvThatWontUpdateItself() {
         assertEquals(
-            UpdateStatus.Failed("This TV doesn't let Harbor update itself. Get the new version in the TV's web browser and install it from there.", byHand = true),
+            UpdateStatus.Failed("This TV doesn't let Loaf update itself. Get the new version in the TV's web browser and install it from there.", byHand = true),
             afterInstall(host, PackageInstaller.STATUS_FAILURE_BLOCKED, true, null),
         )
-        assertEquals("In the TV's web browser, open github.com/Xhadou/Harbor/releases and install the newest Harbor TV .apk.", byHandAddress(host, true).message)
+        assertEquals("In the TV's web browser, open github.com/Xhadou/Harbor/releases and install the newest Loaf TV .apk.", byHandAddress(host, true).message)
     }
 }

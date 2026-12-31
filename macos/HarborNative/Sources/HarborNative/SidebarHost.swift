@@ -263,7 +263,7 @@ final class SidebarHost: NSObject {
 /// the window, double-click it for the user's title-bar action.
 ///
 /// `mouseDownCanMoveWindow` is not enough here: it only moves windows that are
-/// movable by their background, which Harbor's is not.
+/// movable by their background, which Loaf's is not.
 final class WindowDragView: NSView {
     override func mouseDown(with event: NSEvent) {
         guard let window else { return }

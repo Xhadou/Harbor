@@ -15,7 +15,7 @@ import kotlinx.serialization.json.booleanOrNull
 fun AppModel.flag(field: String): Boolean =
     settingOn(field, (MacDefaults.settings[field] as? JsonPrimitive)?.booleanOrNull ?: false)
 
-/** Where Harbor's own service answers. */
+/** Where Loaf's own service answers. */
 val AppModel.harborService: String get() = HARBOR_SERVICE
 
 /**

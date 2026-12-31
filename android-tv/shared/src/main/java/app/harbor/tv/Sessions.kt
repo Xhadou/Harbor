@@ -14,7 +14,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 
 /**
- * This TV in the account's `devices` document, the list Settings › Harbor account shows on
+ * This TV in the account's `devices` document, the list Settings › Loaf account shows on
  * the Mac (sessions.ts there, same rules): a heartbeat every ten minutes; a sign-out
  * written by another session counts only when that session was on the account before this
  * one (the order this TV first saw sessions in what the server sent), an inactivity end only
@@ -77,7 +77,7 @@ class Sessions(
 
     /**
      * After every pull. Returns true when another session signed this TV out: the caller
-     * signs out of Harbor and forgets the vault key.
+     * signs out of Loaf and forgets the vault key.
      */
     suspend fun settle(state: JsonArray): Boolean {
         val account = harbor.accountId ?: return false

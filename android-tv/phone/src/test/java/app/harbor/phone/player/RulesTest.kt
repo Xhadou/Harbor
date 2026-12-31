@@ -171,7 +171,7 @@ class RulesTest {
         assertEquals("Can't play on this phone", e.title)
         assertFalse(e.retries)
         // After several sources it isn't about this one any more.
-        assertEquals("Harbor couldn't start any source", SourceError.of(null, exhausted = true, unplayable = true).title)
+        assertEquals("Loaf couldn't start any source", SourceError.of(null, exhausted = true, unplayable = true).title)
         assertTrue(SourceError.of(null, exhausted = false).retries)
     }
 

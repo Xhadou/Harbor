@@ -1,4 +1,4 @@
-// Protocol tests for the Harbor service. Local only: never point BASE at the production URL.
+// Protocol tests for the Loaf service. Local only: never point BASE at the production URL.
 //
 // Run against `npx wrangler dev --port 8788 --var TOKEN_KEY:local-test-key` after
 // `npx wrangler d1 execute harbor-service --local --file schema.sql` (see README.md).

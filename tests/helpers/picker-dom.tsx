@@ -39,7 +39,7 @@ export const FILM = { id: "tt0000001", type: "movie", name: "A film" } as const;
 
 let made = 0;
 
-/** A source as Harbor's parser reads it from a file name, with what a test wants to set itself. */
+/** A source as Loaf's parser reads it from a file name, with what a test wants to set itself. */
 export function source(file: string, partial: Partial<ScoredStream> = {}): ScoredStream {
   made += 1;
   return {
@@ -62,7 +62,7 @@ export function source(file: string, partial: Partial<ScoredStream> = {}): Score
 export const withCached = (streams: ScoredStream[], which: (at: number) => boolean) =>
   streams.map((s, at): ScoredStream => ({ ...s, cached: which(at) ? { rd: true } : {} }));
 
-/** Draws one part alone inside Harbor's own settings. */
+/** Draws one part alone inside Loaf's own settings. */
 export async function renderElement(element: ReactNode): Promise<{ unmount: () => Promise<void> }> {
   localStorage.clear();
   const root = createRoot(document.getElementById("root")!);

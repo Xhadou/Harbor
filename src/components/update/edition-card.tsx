@@ -3,7 +3,7 @@ import { settleEditionNotice } from "@/lib/updater/edition-notice";
 import { useView } from "@/lib/view";
 import { Ghost, Primary, Row } from "./update-card";
 
-/** `settingsAnchor("Edition")`, without bringing Settings into what Harbor starts with. */
+/** `settingsAnchor("Edition")`, without bringing Settings into what Loaf starts with. */
 const EDITION_ANCHOR = "set-edition";
 
 /** Tells someone who has the React edition, once, that there is a Swift one. */
@@ -20,7 +20,7 @@ export function EditionCard() {
       </div>
       <div className="flex flex-col gap-3 p-[18px] pt-3.5">
         <div>
-          <div className="text-[15px] font-semibold text-ink">{t("Harbor has a new Mac app")}</div>
+          <div className="text-[15px] font-semibold text-ink">{t("Loaf has a new Mac app")}</div>
           <p className="mt-1 text-[13px] leading-snug text-ink-muted">
             {t("Made for the Mac: lighter and quicker.")}{" "}
             {t("You can switch back whenever you like.")}

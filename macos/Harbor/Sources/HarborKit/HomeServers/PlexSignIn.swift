@@ -17,7 +17,7 @@ public struct PlexSignIn: Sendable {
 
     static func deviceKey(_ profile: String) -> String { "plex-auth.device.v1.\(profile)" }
 
-    /// `secrets`: where the id Plex knows this profile's Harbor by is kept.
+    /// `secrets`: where the id Plex knows this profile's Loaf by is kept.
     public init(profile: String, secrets: any Store, http: any HTTPClient, every: Duration = .milliseconds(1500)) {
         let key = Self.deviceKey(profile)
         if let known = secrets.string(key) { device = known } else {
@@ -29,7 +29,7 @@ public struct PlexSignIn: Sendable {
     }
 
     private var headers: [String: String] {
-        ["Accept": "application/json", "X-Plex-Product": "Harbor", "X-Plex-Version": "1", "X-Plex-Client-Identifier": device]
+        ["Accept": "application/json", "X-Plex-Product": "Loaf", "X-Plex-Version": "1", "X-Plex-Client-Identifier": device]
     }
 
     /// `open` gets the page to show. The servers of whoever signed in there; the first that is up comes first.
@@ -37,7 +37,7 @@ public struct PlexSignIn: Sendable {
         let door = ServerDoor(origin: Self.home, http: http)
         let pin = try await door.ask("POST", "api/v2/pins?strong=true", headers: headers)
         guard let id = pin["id"]?.text, let code = pin["code"]?.string else { throw ServerError.unexpectedAnswer }
-        let page = query([("clientID", device), ("code", code), ("context[device][product]", "Harbor")])
+        let page = query([("clientID", device), ("code", code), ("context[device][product]", "Loaf")])
         if let url = URL(string: "https://app.plex.tv/auth#?\(page)") { await open(url) }
         let until = pin["expiresAt"]?.string.flatMap(ISODate.instantMs) ?? now() + 300_000
         var token = ""

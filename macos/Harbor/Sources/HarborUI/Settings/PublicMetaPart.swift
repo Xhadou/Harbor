@@ -52,7 +52,7 @@ struct PublicMetaLines: View {
     var body: some View {
         let state = model.extras.sites.publicMetaState
         VStack(alignment: .leading, spacing: 12) {
-            SettingHeading(title: "PublicMetaDB", subtitle: tr("Harbor will scrobble your playback progress and sync watch history with PublicMetaDB."))
+            SettingHeading(title: "PublicMetaDB", subtitle: tr("Loaf will scrobble your playback progress and sync watch history with PublicMetaDB."))
             SettingLines {
                 CatalogRow(model: model, row: SettingsRow(id: "publicmetadbScrobbleEnabled", label: trKey("Scrobble playback progress"),
                                                           desc: trKey("Automatically save resume points and mark completed items in PublicMetaDB as you watch."), get: { .bool($0.setting("publicmetadbScrobbleEnabled")?.bool != false) }))

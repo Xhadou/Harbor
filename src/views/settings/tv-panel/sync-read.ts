@@ -33,7 +33,7 @@ export function readTvSync(
   if (status.phase === "signed-out") {
     return {
       tone: "warn",
-      line: "Sign in to Harbor to sync these settings through your account.",
+      line: "Sign in to Loaf to sync these settings through your account.",
       fix: "account",
     };
   }
@@ -66,5 +66,5 @@ export function readTvSync(
   if (status.lastPushAt > 0) {
     return { tone: "on", line: `Sent to your account ${ago(status.lastPushAt, now)}.` };
   }
-  return { tone: "off", line: "Changes sync automatically through your Harbor account." };
+  return { tone: "off", line: "Changes sync automatically through your Loaf account." };
 }

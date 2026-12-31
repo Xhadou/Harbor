@@ -101,7 +101,7 @@ function CurfewLockdown({
         style={{ animationDelay: "160ms" }}
       >
         {t(
-          "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.",
+          "The ship is sailing away. Thanks for watching with Loaf, it's time to listen to your grown-ups.",
         )}
       </p>
 

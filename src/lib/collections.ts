@@ -144,7 +144,7 @@ export function deleteCollectionWithResult(
 /** Deletes one collection from what is saved for `profile`; the message of the error it throws is shown to the person. */
 export function deleteCollectionOrThrow(id: string, profile: MembershipProfile): void {
   if (!isMembershipProfileCurrent(profile))
-    throw new Error("The active profile or Harbor account changed. Reopen the collection action.");
+    throw new Error("The active profile or Loaf account changed. Reopen the collection action.");
   const snapshot = readPersistedCollectionSnapshot(profile);
   if ("status" in snapshot)
     throw new Error(

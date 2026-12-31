@@ -295,7 +295,7 @@ test("PMDB cannot turn an unavailable history read or identity into a guessed mu
   assert.deepEqual(unknown.calls, []);
 });
 
-test("PMDB account and Harbor profile swaps during preparation cancel writes", async () => {
+test("PMDB account and Loaf profile swaps during preparation cancel writes", async () => {
   for (const accountSwap of [true, false]) {
     const h = harness();
     if (accountSwap) h.swapAccountDuringResolve();

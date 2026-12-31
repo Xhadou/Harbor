@@ -1,7 +1,7 @@
 import Foundation
 
 // The promoters below publish their calendars as web pages only. All reading of pages in Sports
-// is in this file; each page is asked for as Harbor, kept half an hour, and never shown.
+// is in this file; each page is asked for as Loaf, kept half an hour, and never shown.
 
 struct PageError: Error {}
 

@@ -30,13 +30,13 @@ const sync: Record<string, string> = {
   "Shows earlier messages over the video": "Mostra as mensagens anteriores sobre o vídeo",
   "Prompts guests to choose instead of auto-matching":
     "Pede que os convidados escolham em vez de corresponder automaticamente",
-  "Harbor's public relay has not rolled out the latest protocol yet.":
-    "O relay público do Harbor ainda não implantou o protocolo mais recente.",
+  "Loaf's public relay has not rolled out the latest protocol yet.":
+    "O relay público do Loaf ainda não implantou o protocolo mais recente.",
   "It updates automatically; nothing to do.": "Ele atualiza automaticamente; nada a fazer.",
   "Relay outdated. Your self-hosted relay is running an older version.":
     "Relay desatualizado. Seu relay autogerenciado está rodando uma versão mais antiga.",
-  "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
-    "Reimplante para obter as últimas correções do Watch Together. O relay público do Harbor se atualiza sozinho.",
+  "Redeploy it to get the latest Watch Together fixes. Loaf's public relay updates on its own.":
+    "Reimplante para obter as últimas correções do Watch Together. O relay público do Loaf se atualiza sozinho.",
   "Open relay settings": "Abrir configurações do relay",
   Dismiss: "Dispensar",
   "Start a room first.": "Inicie uma sala primeiro.",
@@ -45,8 +45,8 @@ const sync: Record<string, string> = {
   "Invite link": "Link de convite",
   "Link copied": "Link copiado",
   "Copy invite link": "Copiar link de convite",
-  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
-    "Qualquer pessoa que abrir este link no Harbor recebe a URL do relay e o código da sala configurados automaticamente.",
+  "Anyone who opens this link in Loaf gets the relay URL and room code set automatically.":
+    "Qualquer pessoa que abrir este link no Loaf recebe a URL do relay e o código da sala configurados automaticamente.",
   "Trakt sources": "Fontes do Trakt",
   "Trakt anticipated": "Mais aguardados no Trakt",
   "Synced to Trakt": "Sincronizado com o Trakt",
@@ -115,21 +115,21 @@ const sync: Record<string, string> = {
   "Open Stremio registration": "Abrir cadastro do Stremio",
   "to bring in your library.": "para importar sua biblioteca.",
   "Connect your AniList account": "Conecte sua conta do AniList",
-  "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
-    "Mostra suas listas do AniList como trilhas na página de Anime, mantém seu progresso de exibição sincronizado ao terminar episódios, e usa seu avatar do AniList como sua foto no Harbor. Gratuito em anilist.co.",
+  "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Loaf photo. Free at anilist.co.":
+    "Mostra suas listas do AniList como trilhas na página de Anime, mantém seu progresso de exibição sincronizado ao terminar episódios, e usa seu avatar do AniList como sua foto no Loaf. Gratuito em anilist.co.",
   "Connect AniList": "Conectar AniList",
   "About AniList": "Sobre o AniList",
   Connected: "Conectado",
-  "Harbor shows your AniList lists on the Anime page and keeps your progress in sync.":
-    "O Harbor exibe suas listas do AniList na página de Anime e mantém seu progresso sincronizado.",
+  "Loaf shows your AniList lists on the Anime page and keeps your progress in sync.":
+    "O Loaf exibe suas listas do AniList na página de Anime e mantém seu progresso sincronizado.",
   Authorized: "Autorizado",
   "Open profile": "Abrir perfil",
   "Sync watch progress": "Sincronizar progresso de exibição",
   "Finishing an anime episode updates your AniList progress. Forward only: it never lowers a count you already have.":
     "Terminar um episódio de anime atualiza seu progresso no AniList. Só avança: nunca reduz uma contagem que você já tem.",
-  "Use my AniList avatar as my Harbor avatar": "Usar meu avatar do AniList como avatar do Harbor",
-  "Show your AniList profile picture as your Harbor avatar.":
-    "Mostra sua foto de perfil do AniList como seu avatar no Harbor.",
+  "Use my AniList avatar as my Loaf avatar": "Usar meu avatar do AniList como avatar do Loaf",
+  "Show your AniList profile picture as your Loaf avatar.":
+    "Mostra sua foto de perfil do AniList como seu avatar no Loaf.",
   "Disconnect from AniList": "Desconectar do AniList",
   "Disconnect AniList? Your lists will stop showing on the Anime page until you reconnect.":
     "Desconectar do AniList? Suas listas deixarão de aparecer na página de Anime até você reconectar.",
@@ -141,15 +141,15 @@ const sync: Record<string, string> = {
   "1 month ago": "1 mês atrás",
   "{count} months ago": "há {count} meses",
   "Connect your Simkl account": "Conecte sua conta do Simkl",
-  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
-    "Sincronize e acompanhe filmes, séries e animes em tudo o que você usa. O Harbor marca o que você termina como assistido no Simkl e mantém sua lista de planos para assistir em dia. Gratuito em simkl.com.",
+  "Sync and track movies, shows, and anime across everything you use. Loaf marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
+    "Sincronize e acompanhe filmes, séries e animes em tudo o que você usa. O Loaf marca o que você termina como assistido no Simkl e mantém sua lista de planos para assistir em dia. Gratuito em simkl.com.",
   "Connect Simkl": "Conectar Simkl",
   "About Simkl": "Sobre o Simkl",
-  "Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.":
-    "O Harbor marcará o que você concluir como assistido no Simkl e sincronizará sua lista de planejo para assistir.",
-  "Use my Simkl avatar as my Harbor avatar": "Usar meu avatar do Simkl como avatar do Harbor",
-  "Wear your Simkl profile picture across Harbor instead of the default.":
-    "Use sua foto de perfil do Simkl em todo o Harbor em vez da padrão.",
+  "Loaf will mark what you finish as watched on Simkl and sync your plan-to-watch list.":
+    "O Loaf marcará o que você concluir como assistido no Simkl e sincronizará sua lista de planejo para assistir.",
+  "Use my Simkl avatar as my Loaf avatar": "Usar meu avatar do Simkl como avatar do Loaf",
+  "Wear your Simkl profile picture across Loaf instead of the default.":
+    "Use sua foto de perfil do Simkl em todo o Loaf em vez da padrão.",
   "Disconnect from Simkl": "Desconectar do Simkl",
   "Disconnect Simkl? Syncing will stop until you reconnect.":
     "Desconectar do Simkl? A sincronização será interrompida até você reconectar.",

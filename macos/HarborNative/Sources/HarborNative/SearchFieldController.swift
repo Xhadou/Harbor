@@ -1,7 +1,7 @@
 import AppKit
 import WebKit
 
-/// The sidebar's search field. It is only the text input: Harbor's web search
+/// The sidebar's search field. It is only the text input: Loaf's web search
 /// does the searching and shows the results, so every change is reported and
 /// the keys that act on results are handed over.
 @MainActor
@@ -83,7 +83,7 @@ final class SearchFieldController: NSObject, NSSearchFieldDelegate {
         emit(now ? "search-begin" : "search-end", EmptyPayload())
     }
 
-    /// Gives the keyboard to Harbor's web page.
+    /// Gives the keyboard to Loaf's web page.
     func focusWebContent() {
         guard let window, let content = window.contentView,
             let webView = Self.firstWebView(in: content)

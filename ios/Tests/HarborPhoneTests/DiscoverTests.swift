@@ -314,7 +314,7 @@ struct DiscoverTests {
 
     /// The app beside the tests, where it was built: they don't run inside it.
     private final class Here {}
-    nonisolated static let inApp = Bundle(for: Here.self).bundleURL.deletingLastPathComponent().appending(path: "Harbor.app/Lists")
+    nonisolated static let inApp = Bundle(for: Here.self).bundleURL.deletingLastPathComponent().appending(path: "Loaf.app/Lists")
 
     @Test(.enabled(if: FileManager.default.fileExists(atPath: inApp.deletingLastPathComponent().path))) func theListsAreInTheApp() async throws {
         let lists = BundledLists(BundledFiles(folder: Self.inApp)), awards = await lists.awards()

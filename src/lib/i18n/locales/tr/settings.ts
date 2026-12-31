@@ -41,10 +41,10 @@ const settings: Record<string, string> = {
   "A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases.":
     "Hızlı bir topluluk altyazı dizini. Varsayılan olarak kapalıdır; yeni veya niş yapımlarda daha fazla sonuç için açın.",
   "A free Cloudflare account.": "Ücretsiz bir Cloudflare hesabı.",
-  "A free TMDB key is highly recommended. It unlocks the full Harbor experience. The rest are optional, and Cinemeta works out of the box without any.":
-    "Ücretsiz bir TMDB anahtarı önemle önerilir. Harbor deneyiminin tamamını açar. Diğerleri isteğe bağlıdır; Cinemeta ise hiçbir anahtar gerektirmeden kullanıma hazırdır.",
-  "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
-    "İyi bir düzeltmenin yalnızca bir kez bulunması yeterlidir. Harbor doğrulanmış düzeltmeleri paylaşabilir; böylece aynı dosya ve altyazıya sahip sonraki kişi anında sonuç alır. Kayıtlar, dosyalarınız veya kişisel bilgilerinizle değil, tuzlanmış parmak izleriyle anahtarlanır.",
+  "A free TMDB key is highly recommended. It unlocks the full Loaf experience. The rest are optional, and Cinemeta works out of the box without any.":
+    "Ücretsiz bir TMDB anahtarı önemle önerilir. Loaf deneyiminin tamamını açar. Diğerleri isteğe bağlıdır; Cinemeta ise hiçbir anahtar gerektirmeden kullanıma hazırdır.",
+  "A good correction only has to be found once. Loaf can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
+    "İyi bir düzeltmenin yalnızca bir kez bulunması yeterlidir. Loaf doğrulanmış düzeltmeleri paylaşabilir; böylece aynı dosya ve altyazıya sahip sonraki kişi anında sonuç alır. Kayıtlar, dosyalarınız veya kişisel bilgilerinizle değil, tuzlanmış parmak izleriyle anahtarlanır.",
   "A live preview of your player. Open the editor to move, hide, or reorder any control.":
     "Oynatıcınızın canlı önizlemesi. Herhangi bir denetimi taşımak, gizlemek veya yeniden sıralamak için düzenleyiciyi açın.",
   "A new anime comes out": "Yeni bir anime yayımlanır",
@@ -163,8 +163,8 @@ const settings: Record<string, string> = {
   "After the current show's episodes, Next flows into your queue. Off keeps Next/Previous within the current show only.":
     "Mevcut dizinin bölümleri bittikten sonra Sonraki, kuyruğunuzdan devam eder. Kapalı olduğunda Sonraki/Önceki yalnızca mevcut dizi içinde gezinir.",
   "After the one playing ends": "Oynatılan bölüm bitince",
-  "After you pick a source, show a subtitle picker so you can set the exact track and language before the video starts. Off by default, Harbor keeps picking one for you automatically.":
-    "Bir kaynak seçtikten sonra video başlamadan önce istediğiniz altyazı parçasını ve dili belirleyebilmeniz için altyazı seçiciyi gösterir. Varsayılan olarak kapalıdır; bu durumda Harbor sizin için otomatik olarak altyazı seçmeye devam eder.",
+  "After you pick a source, show a subtitle picker so you can set the exact track and language before the video starts. Off by default, Loaf keeps picking one for you automatically.":
+    "Bir kaynak seçtikten sonra video başlamadan önce istediğiniz altyazı parçasını ve dili belirleyebilmeniz için altyazı seçiciyi gösterir. Varsayılan olarak kapalıdır; bu durumda Loaf sizin için otomatik olarak altyazı seçmeye devam eder.",
   "After {n} episodes": "{n} bölüm sonra",
   Aired: "Yayınlandı",
   "All addons ({n})": "Tüm eklentiler ({n})",
@@ -181,8 +181,8 @@ const settings: Record<string, string> = {
   "Amazon-style X-Ray: open the cast while you watch and tap anyone for their bio and everything they have been in. On-device face matching to show who is on screen is coming next. Off by default.":
     "Amazon tarzı X-Ray: İzlerken oyuncu kadrosunu açın ve biyografisini ve yer aldığı tüm yapımları görmek için istediğiniz kişiye dokunun. Ekranda kimlerin olduğunu gösterecek cihaz içi yüz eşleştirme özelliği yakında geliyor. Varsayılan olarak kapalıdır.",
   Ambience: "Atmosfer",
-  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Harbor only stores the URLs you install, never the images.":
-    "Ödül paketi, tek bir JSON dosyasından ve bu dosyanın işaret ettiği görsellerden oluşur. İkisini de herkese açık herhangi bir yerde (kendi sunucunuz, bir GitHub deposu vb.) barındırıp JSON URL'sini paylaşın. Harbor görselleri değil, yalnızca yüklediğiniz URL'leri saklar.",
+  "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Loaf only stores the URLs you install, never the images.":
+    "Ödül paketi, tek bir JSON dosyasından ve bu dosyanın işaret ettiği görsellerden oluşur. İkisini de herkese açık herhangi bir yerde (kendi sunucunuz, bir GitHub deposu vb.) barındırıp JSON URL'sini paylaşın. Loaf görselleri değil, yalnızca yüklediğiniz URL'leri saklar.",
   AniList: "AniList",
   "Animation speed": "Animasyon hızı",
   Anime: "Anime",
@@ -192,8 +192,8 @@ const settings: Record<string, string> = {
     "Anime, Ana Sayfa'daki İzlemeye Devam Et bölümünden çıkar ve Anime sekmesindeki kendi satırında kalır.",
   "Anime tab": "Anime sekmesi",
   "Anime tweaks": "Anime ayarları",
-  "Anime4K and smooth-motion run on the bundled mpv engine in the Harbor desktop app. They have no effect in the browser.":
-    "Anime4K ve akıcı hareket, Harbor masaüstü uygulamasındaki yerleşik mpv motorunda çalışır. Tarayıcıda etkileri yoktur.",
+  "Anime4K and smooth-motion run on the bundled mpv engine in the Loaf desktop app. They have no effect in the browser.":
+    "Anime4K ve akıcı hareket, Loaf masaüstü uygulamasındaki yerleşik mpv motorunda çalışır. Tarayıcıda etkileri yoktur.",
   "Anime4K real-time upscaling, smooth motion, and where SVP fits in. All the anime-specific picture enhancements in one place.":
     "Anime4K ile gerçek zamanlı ölçek yükseltme, akıcı hareket ve SVP'nin kullanımı. Animeye özel tüm görüntü iyileştirmeleri tek bir yerde.",
   "Anime4K upscaling": "Anime4K görüntü yükseltme",
@@ -214,7 +214,7 @@ const settings: Record<string, string> = {
     "Özel takviminizle eşleşen her şey: takip edilen kişiler, türler, sağlayıcılar ve ülkeler.",
   "Anything you install here saves to your Stremio account, so your addons are ready when you open Stremio on your phone.":
     "Burada yüklediğiniz her şey Stremio hesabınıza kaydedilir. Böylece telefonunuzda Stremio'yu açtığınızda eklentileriniz hazır olur.",
-  "Anywhere in Harbor.": "Harbor'ın her yerinde.",
+  "Anywhere in Loaf.": "Loaf'un her yerinde.",
   "App icon": "Uygulama simgesi",
   "App logo": "Uygulama logosu",
   Appearance: "Görünüm",
@@ -242,7 +242,7 @@ const settings: Record<string, string> = {
   "Auto next episode": "Sonraki bölümü otomatik oynat",
   "Auto-apply audio-derived sync fixes":
     "Sesten türetilen senkronizasyon düzeltmelerini otomatik uygula",
-  "Auto-deploy from Harbor": "Harbor'dan otomatik dağıt",
+  "Auto-deploy from Loaf": "Loaf'tan otomatik dağıt",
   "Auto-download new episodes": "Yeni bölümleri otomatik indir",
   "Auto-play next episode": "Sonraki bölümü otomatik oynat",
   "Auto-skip intros": "İntroları otomatik atla",
@@ -306,8 +306,8 @@ const settings: Record<string, string> = {
   "Borderless window": "Kenarlıksız pencere",
   "Bot token": "Bot token'ı",
   "BotFather replies with a token like": "BotFather şuna benzer bir token ile yanıt verir:",
-  "Both go in the boxes above. Harbor builds the URL for you.":
-    "İkisini de yukarıdaki kutulara gir. Harbor URL'yi senin için oluşturur.",
+  "Both go in the boxes above. Loaf builds the URL for you.":
+    "İkisini de yukarıdaki kutulara gir. Loaf URL'yi senin için oluşturur.",
   Bottom: "Alt",
   "Bottom bar": "Alt çubuk",
   "Bottom end": "Sağ alt",
@@ -315,8 +315,8 @@ const settings: Record<string, string> = {
   "Box color": "Kutu rengi",
   "Brighten dark movies": "Karanlık filmleri aydınlat",
   Brightness: "Parlaklık",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
-    "Letterboxd İzleme Listenizi, günlüğünüzü, beğendiğiniz filmleri ve listelerinizi Stremboxd köprüsü üzerinden Harbor'a aktarın.",
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
+    "Letterboxd İzleme Listenizi, günlüğünüzü, beğendiğiniz filmleri ve listelerinizi Stremboxd köprüsü üzerinden Loaf'a aktarın.",
   "Bring your own avatars into the library.": "Kendi avatarlarınızı kütüphaneye ekleyin.",
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "Karşılama akışını yeniden başlatmadan, kapattığınız küçük uygulama içi ipuçlarını geri getirir.",
@@ -350,7 +350,7 @@ const settings: Record<string, string> = {
   "Cash straight to people living in extreme poverty, no strings.":
     "Hiçbir koşul olmadan, aşırı yoksulluk içinde yaşayan insanlara doğrudan nakit yardımı.",
   "Catalogs to show": "Gösterilecek kataloglar",
-  "Catch stremio:// install links inside Harbor": "stremio:// yükleme bağlantılarını Harbor'da aç",
+  "Catch stremio:// install links inside Loaf": "stremio:// yükleme bağlantılarını Loaf'ta aç",
   Cause: "Neden",
   Change: "Değiştir",
   "Change banner": "Kapak görselini değiştir",
@@ -383,14 +383,14 @@ const settings: Record<string, string> = {
     "Birlikte İzle ile simge durumuna küçültme, ekranı kaplama ve kapatma düğmelerinin nasıl görüneceğini seçin. Sıvı cam, sade şeffaf denetimlerin yerini alır.",
   "Choose subtitles": "Altyazı seçin",
   "Choose subtitles before playback": "Oynatmadan önce altyazıları seç",
-  "Choose up to 5 movies or shows you already like. Harbor uses them to tune your featured picks and recommendations. Totally optional.":
-    "Sevdiğiniz en fazla 5 film veya diziyi seçin. Harbor bunları öne çıkan içerikleri ve önerileri size göre kişiselleştirmek için kullanır. Tamamen isteğe bağlıdır.",
+  "Choose up to 5 movies or shows you already like. Loaf uses them to tune your featured picks and recommendations. Totally optional.":
+    "Sevdiğiniz en fazla 5 film veya diziyi seçin. Loaf bunları öne çıkan içerikleri ve önerileri size göre kişiselleştirmek için kullanır. Tamamen isteğe bağlıdır.",
   "Choose what happens when you hit Play on a title. Manual gives you full control over quality and source.":
     "Bir yapımda Oynat'a bastığınızda ne olacağını seçin. Manuel seçenek, kalite ve kaynak üzerinde tam kontrol sağlar.",
   "Choose what shows, what stays hidden, and what sits up top.":
     "Nelerin gösterileceğini, nelerin gizli kalacağını ve nelerin en üstte yer alacağını seçin.",
-  "Choose where you can grab Harbor to drag it around your screen.":
-    "Harbor'ı ekranınızda sürüklemek için pencerenin nereden tutulabileceğini seçin.",
+  "Choose where you can grab Loaf to drag it around your screen.":
+    "Loaf'u ekranınızda sürüklemek için pencerenin nereden tutulabileceğini seçin.",
   "Choose which stats show in the row at the top of your profile":
     "Profilinizin üst kısmındaki satırda hangi istatistiklerin gösterileceğini seçin",
   "Choose your starting film": "Başlangıç filminizi seçin",
@@ -425,21 +425,21 @@ const settings: Record<string, string> = {
   "Clock style": "Saat stili",
   "Close player": "Oynatıcıyı kapat",
   "Close to the system tray": "Sistem tepsisine küçülterek kapat",
-  "Closing the window tucks Harbor into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.":
-    "Pencereyi kapattığınızda Harbor'dan çıkmak yerine uygulama sistem tepsisine küçülür ve anında yeniden açılabilir. Hızlı denetimler için tepsi simgesine sağ tıklayın veya tamamen çıkmak için Çık'ı seçin.",
+  "Closing the window tucks Loaf into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.":
+    "Pencereyi kapattığınızda Loaf'tan çıkmak yerine uygulama sistem tepsisine küçülür ve anında yeniden açılabilir. Hızlı denetimler için tepsi simgesine sağ tıklayın veya tamamen çıkmak için Çık'ı seçin.",
   "Cloudflare Workers free tier:": "Cloudflare Workers ücretsiz katmanı:",
   "Cloudflare asks you to pick a name (this becomes {code}). Type any name (your first name works). Then click {b1}.":
     "Cloudflare bir ad seçmenizi ister. Bu ad {code} olur. İstediğiniz bir adı yazın. Kendi adınızı da kullanabilirsiniz. Ardından {b1} seçeneğine tıklayın.",
-  "Cloudflare shows API tokens only once. Save a copy now or you'll lose the ability to stop or redeploy this relay from Harbor.":
-    "Cloudflare, API token'larını yalnızca bir kez gösterir. Şimdi bir kopyasını kaydedin; aksi takdirde bu aktarıcıyı Harbor'dan durdurma veya yeniden dağıtma olanağını kaybedersiniz.",
-  "Cloudflare token form filled with name 'Harbor Relay' and one permission row set to Account / Workers Scripts / Edit":
-    "Adı 'Harbor Relay' olan ve tek izin satırı Account / Workers Scripts / Edit şeklinde ayarlanmış Cloudflare belirteç formu",
+  "Cloudflare shows API tokens only once. Save a copy now or you'll lose the ability to stop or redeploy this relay from Loaf.":
+    "Cloudflare, API token'larını yalnızca bir kez gösterir. Şimdi bir kopyasını kaydedin; aksi takdirde bu aktarıcıyı Loaf'tan durdurma veya yeniden dağıtma olanağını kaybedersiniz.",
+  "Cloudflare token form filled with name 'Loaf Relay' and one permission row set to Account / Workers Scripts / Edit":
+    "Adı 'Loaf Relay' olan ve tek izin satırı Account / Workers Scripts / Edit şeklinde ayarlanmış Cloudflare belirteç formu",
   Codec: "Kodek",
   "Codec filter": "Codec filtresi",
   "Collapse filters": "Filtreleri gizle",
   "Color & HDR": "Renk ve HDR",
-  "Color presets, custom backgrounds, and the font pair Harbor renders in.":
-    "Renk ön ayarları, özel arka planlar ve Harbor'ın kullandığı yazı tipi çifti.",
+  "Color presets, custom backgrounds, and the font pair Loaf renders in.":
+    "Renk ön ayarları, özel arka planlar ve Loaf'un kullandığı yazı tipi çifti.",
   Colors: "Renkler",
   "Come back here and hit {b1}. The Hello World can stay where it is. It's free and harmless.":
     "Buraya dönüp {b1} seçeneğine tıklayın. Hello World olduğu yerde kalabilir. Ücretsizdir ve herhangi bir zararı yoktur.",
@@ -460,8 +460,8 @@ const settings: Record<string, string> = {
   Conflict: "Çakışma",
   "Connect / Verify": "Bağlan / Doğrula",
   "Connect AniList": "AniList'i bağla",
-  "Connect Discord or Telegram and Harbor posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
-    "Discord veya Telegram'ı bağlayın; takip ettiğiniz bir içerik yayınlanmak üzereyken Harbor mesaj göndersin. Önce kendinize örnek göndermek için Test'e basın.",
+  "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
+    "Discord veya Telegram'ı bağlayın; takip ettiğiniz bir içerik yayınlanmak üzereyken Loaf mesaj göndersin. Önce kendinize örnek göndermek için Test'e basın.",
   "Connect Letterboxd": "Letterboxd'u bağla",
   "Connect Simkl": "Simkl'ı bağla",
   "Connect Trakt": "Trakt'ı bağla",
@@ -562,7 +562,7 @@ const settings: Record<string, string> = {
   "Cover Image URL": "Kapak Görseli URL'si",
   Create: "Oluştur",
   "Create Custom Token": "Özel Belirteç Oluştur",
-  "Create Harbor account": "Harbor hesabı oluştur",
+  "Create Loaf account": "Loaf hesabı oluştur",
   "Create Token": "Belirteç Oluştur",
   "Create a group to watch and share together.":
     "Birlikte izlemek ve paylaşmak için grup oluşturun.",
@@ -615,12 +615,12 @@ const settings: Record<string, string> = {
   "Default art": "Varsayılan görsel",
   "Default picture shape on the mpv engine. Fit keeps the source as-is with any black bars; the rest stretch or crop to fill, handy for old 4:3 shows on a widescreen TV.":
     "mpv motorundaki varsayılan görüntü şeklidir. Sığdır, siyah çubuklar olsa bile kaynağı olduğu gibi tutar. Diğer seçenekler ekranı doldurmak için görüntüyü esnetir veya kırpar; geniş ekran TV'de eski 4:3 yapımları izlerken kullanışlıdır.",
-  "Default. Harbor parses and scores every source and surfaces the best quality first.":
-    "Varsayılan. Harbor her kaynağı ayrıştırıp puanlar ve en iyi kaliteyi ilk sırada gösterir.",
+  "Default. Loaf parses and scores every source and surfaces the best quality first.":
+    "Varsayılan. Loaf her kaynağı ayrıştırıp puanlar ve en iyi kaliteyi ilk sırada gösterir.",
   "Default. Rejects size outliers, suspicious extensions, year/episode mismatches, season packs (for episode requests), trailers, and likely cams.":
     "Varsayılan. Olağan dışı boyutları, şüpheli uzantıları, yıl/bölüm uyuşmazlıklarını, sezon paketlerini (bölüm isteklerinde), fragmanları ve muhtemel kamera çekimlerini reddeder.",
-  "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Harbor scores and ranks results.":
-    "Varsayılan. Üstte en iyi seçim, kalite kutucukları ve Tüm Kaynaklar çekmecesi bulunur. Harbor sonuçları puanlar ve sıralar.",
+  "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Loaf scores and ranks results.":
+    "Varsayılan. Üstte en iyi seçim, kalite kutucukları ve Tüm Kaynaklar çekmecesi bulunur. Loaf sonuçları puanlar ve sıralar.",
   "Defends privacy, free expression, and the open internet, in the courts and in the code.":
     "Hem mahkemelerde hem de yazılım alanında gizliliği, ifade özgürlüğünü ve açık interneti savunur.",
   Delay: "Gecikme",
@@ -665,11 +665,11 @@ const settings: Record<string, string> = {
   "Disconnect from Simkl": "Simkl bağlantısını kes",
   "Disconnect from Trakt": "Trakt bağlantısını kes",
   "Discord Rich Presence": "Discord Rich Presence",
-  "Discord posts a message to a channel whenever Harbor pings it. Takes about a minute to set up.":
-    "Harbor her sinyal gönderdiğinde Discord bir kanala mesaj gönderir. Kurulumu yaklaşık bir dakika sürer.",
+  "Discord posts a message to a channel whenever Loaf pings it. Takes about a minute to set up.":
+    "Loaf her sinyal gönderdiğinde Discord bir kanala mesaj gönderir. Kurulumu yaklaşık bir dakika sürer.",
   "Discord webhook URL": "Discord webhook URL'si",
-  "Display 'Browsing Harbor' when nothing is playing.":
-    'Hiçbir şey oynatılmıyorken "Harbor\'a göz atıyor" ifadesini gösterin.',
+  "Display 'Browsing Loaf' when nothing is playing.":
+    'Hiçbir şey oynatılmıyorken "Loaf\'a göz atıyor" ifadesini gösterin.',
   "Display Simkl Community Ratings": "Simkl Topluluk Puanlarını Göster",
   "Display language": "Görüntüleme dili",
   "Display the live progress bar showing how far into the title you are.":
@@ -681,7 +681,7 @@ const settings: Record<string, string> = {
   "Distance from bottom": "Alttan uzaklık",
   Documentation: "Belgeler",
   "Documentation: run your own relay": "Belgeler: Kendi aktarıcınızı çalıştırın",
-  "Donating to Harbor": "Harbor'a bağış yapmak",
+  "Donating to Loaf": "Loaf'a bağış yapmak",
   "Done.": "Tamamlandı.",
   "Dot image": "Nokta görseli",
   "Dot size": "Nokta boyutu",
@@ -722,8 +722,8 @@ const settings: Record<string, string> = {
     "Kazandığınız rozetler burada öne çıkarmanız için görünür",
   "Eases mouse-wheel scrolling instead of jumping line by line. Turn off if you prefer an instant response or notice any lag.":
     "Fare tekerleğiyle satır satır atlamak yerine akıcı biçimde kaydırır. Anında tepkiyi tercih ediyorsanız veya gecikme fark ederseniz kapatın.",
-  "Easiest path. Harbor uploads the worker, creates the Durable Object namespace, and stores the resulting URL.":
-    "En kolay yol. Harbor, Worker'ı yükler, Durable Object ad alanını oluşturur ve elde edilen URL'yi kaydeder.",
+  "Easiest path. Loaf uploads the worker, creates the Durable Object namespace, and stores the resulting URL.":
+    "En kolay yol. Loaf, Worker'ı yükler, Durable Object ad alanını oluşturur ve elde edilen URL'yi kaydeder.",
   "Easy on the eyes": "Gözleri yormaz",
   "Easynews+": "Easynews+",
   "Edge margin": "Kenar boşluğu",
@@ -739,7 +739,7 @@ const settings: Record<string, string> = {
   "Edit your review": "İncelemenizi düzenleyin",
   "Elapsed and remaining": "Geçen ve kalan",
   "Elapsed only": "Yalnızca geçen",
-  "Embed mpv inside Harbor window": "mpv'yi Harbor penceresine göm",
+  "Embed mpv inside Loaf window": "mpv'yi Loaf penceresine göm",
   "Embedded subtitles changing size between titles, or showing empty boxes? Switch to Use my style for a consistent size. For boxes, also choose Arabic under Font.":
     "Gömülü altyazıların boyutu içerikler arasında değişiyor veya boş kutular mı görünüyor? Tutarlı bir boyut için Stilimi Kullan seçeneğine geçin. Kutular için ayrıca Yazı Tipi bölümünde Arapça'yı seçin.",
   "Emergency medical care in crisis zones, independent of politics.":
@@ -774,17 +774,17 @@ const settings: Record<string, string> = {
   "Evens out quiet dialogue and loud action scenes with a dynamic normalizer.":
     "Dinamik normalleştiriciyle sessiz diyaloglar ile yüksek sesli aksiyon sahneleri arasındaki farkı dengeler.",
   "Every row": "Her satır",
-  "Every shortcut Harbor responds to. Click a binding to rebind it.":
-    "Harbor'ın yanıt verdiği tüm kısayollar. Değiştirmek için bir tuş atamasına tıklayın.",
-  "Every variable, selector, hook, and recipe for building custom Harbor themes.":
-    "Özel Harbor temaları oluşturmak için gereken tüm değişkenler, seçiciler, kancalar ve tarifler.",
-  "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
-    "Harbor'ın kaydettiği her şey bu bilgisayarda tutulur. Alan azalırsa aşağıdaki önbelleklerden birini temizleyin; siz göz atarken Harbor bunları yeniden oluşturur.",
+  "Every shortcut Loaf responds to. Click a binding to rebind it.":
+    "Loaf'un yanıt verdiği tüm kısayollar. Değiştirmek için bir tuş atamasına tıklayın.",
+  "Every variable, selector, hook, and recipe for building custom Loaf themes.":
+    "Özel Loaf temaları oluşturmak için gereken tüm değişkenler, seçiciler, kancalar ve tarifler.",
+  "Everything Loaf saves lives on this computer. If space runs low, clear a cache below; Loaf rebuilds them as you browse.":
+    "Loaf'un kaydettiği her şey bu bilgisayarda tutulur. Alan azalırsa aşağıdaki önbelleklerden birini temizleyin; siz göz atarken Loaf bunları yeniden oluşturur.",
   "Everything here is already in your account.": "Buradaki her şey zaten hesabınızda.",
   "Everything releasing in the current month from TMDB.":
     "TMDB'de içinde bulunduğumuz ay yayımlanan her şey.",
-  "Everything you save here stays in this browser. Your Stremio login, API keys, watch progress, picker cache, dismissed tips. Harbor servers never see any of it. Clearing your browser data wipes it.":
-    "Buraya kaydettiğiniz her şey bu tarayıcıda kalır: Stremio oturumunuz, API anahtarlarınız, izleme ilerlemeniz, seçici önbelleğiniz ve kapattığınız ipuçları. Harbor sunucuları bunların hiçbirini görmez. Tarayıcı verilerinizi temizlerseniz hepsi silinir.",
+  "Everything you save here stays in this browser. Your Stremio login, API keys, watch progress, picker cache, dismissed tips. Loaf servers never see any of it. Clearing your browser data wipes it.":
+    "Buraya kaydettiğiniz her şey bu tarayıcıda kalır: Stremio oturumunuz, API anahtarlarınız, izleme ilerlemeniz, seçici önbelleğiniz ve kapattığınız ipuçları. Loaf sunucuları bunların hiçbirini görmez. Tarayıcı verilerinizi temizlerseniz hepsi silinir.",
   "Everything your addons offer, shown as posters. Scroll, search, or filter to what you want.":
     "Eklentilerinizin sunduğu her şey posterlerle gösterilir. Kaydırın, arayın veya istediğinizi bulmak için filtreleyin.",
   "Excludes direct and debrid streams with no seeders.":
@@ -804,17 +804,17 @@ const settings: Record<string, string> = {
   "Export badge setup": "Rozet yapılandırmasını dışa aktar",
   "Export everything": "Her şeyi dışa aktar",
   "Export my setup": "Ayarlarımı dışa aktar",
-  "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup.":
-    "Tüm Harbor yapılandırmanızı tek bir dosyaya aktarın, ardından yeni bir bilgisayarda geri yükleyin veya yedek olarak saklayın.",
-  "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup. Everything is included except your Stremio sign-in.":
-    "Tüm Harbor kurulumunuzu tek bir dosyaya aktarın, ardından yeni bir bilgisayarda geri yükleyin veya yedek olarak saklayın. Stremio oturumunuz dışında her şey dâhildir.",
+  "Export your entire Loaf setup to a single file, then restore it on a new computer or keep it as a backup.":
+    "Tüm Loaf yapılandırmanızı tek bir dosyaya aktarın, ardından yeni bir bilgisayarda geri yükleyin veya yedek olarak saklayın.",
+  "Export your entire Loaf setup to a single file, then restore it on a new computer or keep it as a backup. Everything is included except your Stremio sign-in.":
+    "Tüm Loaf kurulumunuzu tek bir dosyaya aktarın, ardından yeni bir bilgisayarda geri yükleyin veya yedek olarak saklayın. Stremio oturumunuz dışında her şey dâhildir.",
   "Extra large": "Çok büyük",
   Failed: "Başarısız",
   "Failed to fetch JSON": "JSON alınamadı",
   "Failed: {error}": "Başarısız: {error}",
   "Familiar Stremio button order.": "Tanıdık Stremio düğme sırası.",
-  "Fan-made avatars for personal use. Harbor claims no rights to these characters; they belong to their creators and studios, shown here under fair use. Every one is optimized down to a tiny WebP.":
-    "Kişisel kullanım için hayran yapımı avatarlar. Harbor bu karakterler üzerinde herhangi bir hak iddia etmez; karakterler yaratıcılarına ve stüdyolarına aittir ve burada adil kullanım kapsamında gösterilir. Her biri çok küçük bir WebP dosyası olacak şekilde optimize edilmiştir.",
+  "Fan-made avatars for personal use. Loaf claims no rights to these characters; they belong to their creators and studios, shown here under fair use. Every one is optimized down to a tiny WebP.":
+    "Kişisel kullanım için hayran yapımı avatarlar. Loaf bu karakterler üzerinde herhangi bir hak iddia etmez; karakterler yaratıcılarına ve stüdyolarına aittir ve burada adil kullanım kapsamında gösterilir. Her biri çok küçük bir WebP dosyası olacak şekilde optimize edilmiştir.",
   "Fanart.tv · logos and backdrops": "Fanart.tv · logolar ve arka planlar",
   "Faster and quieter than P2P if you already pay for Usenet. Configure on the addon page, paste the manifest URL it returns.":
     "Usenet'e zaten aboneyseniz P2P'den daha hızlıdır ve daha az dikkat çeker. Eklenti sayfasında yapılandırın ve döndürülen manifest URL'sini yapıştırın.",
@@ -848,7 +848,7 @@ const settings: Record<string, string> = {
     "Film veya dizi kimliği altında kaydedilmiş animeleri bulur (bu durum İzlemeye Devam Et'i ve Trakt'ı bozar) ve doğru şekilde yeniden eklenebilmeleri için yalnızca bunları kaldırır.",
   "Finish an episode and the card jumps to the next one instead of sitting at 0m left.":
     "Bir bölümü bitirdiğinizde kart, 0 dk kaldı olarak durmak yerine sonraki bölüme geçer.",
-  "Finish setting up Harbor": "Harbor kurulumunu tamamlayın",
+  "Finish setting up Loaf": "Loaf kurulumunu tamamlayın",
   Finished: "Bitirdi",
   "Finishing an anime episode updates your AniList progress. Forward only: it never lowers a count you already have.":
     "Bir anime bölümünü bitirdiğinizde AniList ilerlemeniz güncellenir. Yalnızca ileriye doğru işler; mevcut sayınızı asla düşürmez.",
@@ -863,8 +863,8 @@ const settings: Record<string, string> = {
   "Focus GIF URL": "Odaklanınca Gösterilen GIF URL'si",
   "Focus search": "Aramaya odaklan",
   "Focused Card": "Odaklanılan Kart",
-  "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
-    "Harbor'ın film ve dizilerinizi içe aktardığı klasörler. Yeni dosyaları eklemek için yeniden tarayın.",
+  "Folders Loaf imported your movies and shows from. Rescan to pick up new files.":
+    "Loaf'un film ve dizilerinizi içe aktardığı klasörler. Yeni dosyaları eklemek için yeniden tarayın.",
   "Following addon order": "Eklenti sırasına göre",
   "Font name can only use letters, numbers, and spaces.":
     "Yazı tipi adında yalnızca harf, rakam ve boşluk kullanılabilir.",
@@ -873,8 +873,8 @@ const settings: Record<string, string> = {
     "Bir yardım kuruluşuna $100 üzerinde bağış yapanlar için.",
   "For laptop speakers and headphones. Movies mixed for 5.1 or 7.1 surround can sound hollow or have quiet dialogue on two speakers. This folds them down properly.":
     "Dizüstü bilgisayar hoparlörleri ve kulaklıklar içindir. 5.1 veya 7.1 çevresel ses için mikslenmiş filmler iki hoparlörde boş tınlayabilir veya diyaloglar kısık kalabilir. Bu ayar sesi doğru şekilde stereoya indirger.",
-  "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
-    "Harbor, en zorlu dosyalarda ve Yeniden dene düğmesi kullanıldığında cihazınızda kısa bir konuşma bölümünü yazıya dökerek altyazıyı söylenen gerçek kelimelerle hizalar. asr-whisper özelliğini içeren bir derleme gerektirir ve ilk kullanımda küçük bir model indirir.",
+  "For the hardest files and the Try again button, Loaf transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
+    "Loaf, en zorlu dosyalarda ve Yeniden dene düğmesi kullanıldığında cihazınızda kısa bir konuşma bölümünü yazıya dökerek altyazıyı söylenen gerçek kelimelerle hizalar. asr-whisper özelliğini içeren bir derleme gerektirir ve ilk kullanımda küçük bir model indirir.",
   "For the manual path:": "Manuel yöntem için:",
   "For the manual path: {code} 20+ and {code} CLI.": "Manuel yol için: {code} 20+ ve {code} CLI.",
   "For users who want to deploy themselves or already have a wrangler workflow.":
@@ -904,24 +904,24 @@ const settings: Record<string, string> = {
   Full: "Tam",
   "Full details": "Tüm ayrıntılar",
   "Full hero banner": "Tam genişlikte öne çıkan afiş",
-  "Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Harbor never stores it.":
-    "Tam mod, günlüğünüze, arkadaş etkinliklerine ve kişisel puanlarınıza da erişmek için Letterboxd parolanızla oturum açar. Parolanız yalnızca token almak için Stremboxd'a gönderilir; Harbor parolanızı asla saklamaz.",
+  "Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Loaf never stores it.":
+    "Tam mod, günlüğünüze, arkadaş etkinliklerine ve kişisel puanlarınıza da erişmek için Letterboxd parolanızla oturum açar. Parolanız yalnızca token almak için Stremboxd'a gönderilir; Loaf parolanızı asla saklamaz.",
   "Full quality hero image": "Öne çıkan görselde tam kalite",
   "Fullscreen clock": "Tam ekran saati",
   "Funds research into less toxic, more targeted treatments for childhood cancer.":
     "Çocukluk çağı kanserleri için daha az toksik ve daha hedefli tedavilere yönelik araştırmaları finanse eder.",
   "Gamma (midtones)": "Gama (orta tonlar)",
   "Generate a Cloudflare API token with": "Cloudflare API token'ını şu izinlerle",
-  "Generate a Cloudflare API token with {code1} and {code2} permissions at {code3}. Paste it into Harbor.":
-    "{code3} adresinde {code1} ve {code2} izinlerine sahip bir Cloudflare API belirteci oluşturun. Bunu Harbor'a yapıştırın.",
+  "Generate a Cloudflare API token with {code1} and {code2} permissions at {code3}. Paste it into Loaf.":
+    "{code3} adresinde {code1} ve {code2} izinlerine sahip bir Cloudflare API belirteci oluşturun. Bunu Loaf'a yapıştırın.",
   "Generates a frame on the fly as you scrub the seek bar. Works on debrid streams and local files.":
     "İlerleme çubuğunda gezinirken anlık olarak bir kare oluşturur. Debrid yayınlarında ve yerel dosyalarda çalışır.",
   "Genre release rule": "Tür için yayın kuralı",
   Genres: "Türler",
   "Genres you want more of": "Daha çok görmek istediğiniz türler",
-  "Genuine 48/60fps motion on anime, rendered right inside Harbor's player. SVP supplies the engine (VapourSynth + svpflow) and runs in your tray for licensing; Harbor's own player applies the interpolation, so it stays embedded and fully under your control. One-time install, then flip it on.":
-    "Animelerde gerçek 48/60fps hareket, doğrudan Harbor'ın oynatıcısında işlenir. SVP motoru (VapourSynth + svpflow) sağlar ve lisanslama için sistem tepsisinde çalışır; ara değerlemeyi Harbor'ın kendi oynatıcısı uygular, böylece görüntü oynatıcıya gömülü ve tamamen denetiminizde kalır. Bir kez yükleyin, ardından etkinleştirin.",
-  "Get Harbor for desktop": "Masaüstü için Harbor'ı indir",
+  "Genuine 48/60fps motion on anime, rendered right inside Loaf's player. SVP supplies the engine (VapourSynth + svpflow) and runs in your tray for licensing; Loaf's own player applies the interpolation, so it stays embedded and fully under your control. One-time install, then flip it on.":
+    "Animelerde gerçek 48/60fps hareket, doğrudan Loaf'un oynatıcısında işlenir. SVP motoru (VapourSynth + svpflow) sağlar ve lisanslama için sistem tepsisinde çalışır; ara değerlemeyi Loaf'un kendi oynatıcısı uygular, böylece görüntü oynatıcıya gömülü ve tamamen denetiminizde kalır. Bir kez yükleyin, ardından etkinleştirin.",
+  "Get Loaf for desktop": "Masaüstü için Loaf'u indir",
   "Get SVP (free)": "SVP'yi edin (ücretsiz)",
   "Get a free key at subdl.com": "subdl.com adresinden ücretsiz anahtar alın",
   "Get a key at": "Anahtar alın:",
@@ -953,109 +953,108 @@ const settings: Record<string, string> = {
   "HTML5 (browser-based)": "HTML5 (tarayıcı tabanlı)",
   "HTML5 plays everything WebView2 supports. mpv handles TrueHD, DTS-HD, AV1, weird containers, and HDR. Auto picks based on the source.":
     "HTML5, WebView2'nin desteklediği her şeyi oynatır. mpv; TrueHD, DTS-HD, AV1, sıra dışı kapsayıcılar ve HDR'ı destekler. Otomatik, kaynağa göre seçim yapar.",
-  Harbor: "Harbor",
-  "Harbor Relay": "Harbor Relay",
-  "Harbor Shipyard did not finish updating Harbor. Nothing was changed.":
-    "Harbor Shipyard Harbor güncellemesini tamamlayamadı. Hiçbir değişiklik yapılmadı.",
-  "Harbor Voyages": "Harbor Yolculukları",
-  "Harbor account": "Harbor hesabı",
-  "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
-    "Harbor stremio:// kurulum bağlantılarını yakalar, böylece yapılandırma ve kurulum akışı uygulama içinde kalır.",
-  "Harbor checks a few times a day while it's open and lets you know here.":
-    "Harbor açıkken günde birkaç kez kontrol eder ve sizi burada bilgilendirir.",
-  "Harbor checks automatically every few hours.":
-    "Harbor birkaç saatte bir otomatik olarak kontrol eder.",
-  "Harbor checks harborcommunity.site for new versions and installs them in place.":
-    "Harbor yeni sürümleri harborcommunity.site üzerinden kontrol eder ve mevcut kurulumun üzerine yükler.",
-  "Harbor checks for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
-    "Harbor yeni sürümleri kontrol eder ve mevcut kurulumun üzerine yükler. Siz onaylamadan hiçbir şey yüklenmez ve reddettiğiniz bir güncelleme için bir daha bildirim almazsınız.",
-  "Harbor couldn't analyze the audio for this source. Try again or adjust it manually.":
-    "Harbor bu kaynağın sesini analiz edemedi. Tekrar deneyin veya elle ayarlayın.",
-  "Harbor couldn't find a reliable timing correction for this subtitle.":
-    "Harbor bu altyazı için güvenilir bir zamanlama düzeltmesi bulamadı.",
-  "Harbor curated": "Harbor seçkisi",
-  "Harbor does not host any manga or any sources. Connect a self-hosted server you run, install a source plugin from a repository you trust, or open a folder you already have.":
-    "Harbor herhangi bir manga veya kaynak barındırmaz. Kendi barındırdığınız bir sunucuya bağlanın, güvendiğiniz bir depodan kaynak eklentisi yükleyin ya da mevcut bir klasörü açın.",
-  "Harbor does not host any manga. Add a source plugin from a repository you trust, connect your own server, or open a local folder. You can turn this off anytime in Settings.":
-    "Harbor herhangi bir manga barındırmaz. Güvendiğiniz bir depodan kaynak eklentisi ekleyin, kendi sunucunuza bağlanın veya yerel bir klasör açın. Bunu istediğiniz zaman Ayarlar'dan kapatabilirsiniz.",
-  "Harbor finds intro and credits timing from AniSkip, TheIntroDB, and the file's own chapters, then shows a Skip button at the right moment.":
-    "Harbor, intro ve jenerik zamanlamalarını AniSkip, TheIntroDB ve dosyanın kendi bölümlerinden bulur, ardından doğru anda Atla düğmesini gösterir.",
-  "Harbor identity": "Harbor kimliği",
-  "Harbor in your browser": "Tarayıcınızda Harbor",
-  "Harbor is closing. Harbor Shipyard will finish and reopen it.":
-    "Harbor kapanıyor. Harbor Shipyard işlemi tamamlayıp uygulamayı yeniden açacak.",
-  "Harbor is having trouble, try again in a moment":
-    "Harbor'da bir sorun var. Birazdan tekrar deneyin",
-  "Harbor is open source. PRs that reference a bug get reviewed within 48h and ship with credit in the release notes.":
-    "Harbor açık kaynaklıdır. Bir hataya atıfta bulunan PR'lar 48 saat içinde incelenir ve katkıda bulunan kişiye sürüm notlarında teşekkür edilerek yayımlanır.",
-  "Harbor list": "Harbor listesi",
-  "Harbor loads it automatically when a track in that language exists. You can also set or clear the second track for one video from the subtitle menu in the player.":
-    "Harbor, bu dilde bir altyazı parçası varsa onu otomatik olarak yükler. Oynatıcıdaki altyazı menüsünden tek bir video için ikinci altyazı parçasını ayarlayabilir veya kaldırabilirsiniz.",
-  "Harbor needs a TMDB key for artwork, rows and collections. It is free.":
-    "Harbor'ın görseller, satırlar ve koleksiyonlar için bir TMDB anahtarına ihtiyacı var. Anahtar ücretsizdir.",
-  "Harbor normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
-    "Harbor normalde ilk P2P yayınının daha hızlı bağlanması için P2P motorunu açılışta başlatır. Bu, hiçbir şey izlemiyor olsanız bile bir DHT düğümünün çalışmasını ve ağla iletişim kurmasını sağlar. Tarifeli veya sınırlı bir bağlantı kullanıyorsanız bunu açın. Böylece motor, ilk kez gerçekten bir P2P yayını oynattığınızda başlar. Bir sonraki açılışta geçerli olur.",
-  "Harbor on other devices": "Diğer cihazlarda Harbor",
-  "Harbor plays IPTV from your own provider. Add a playlist and the guide fills in.":
-    "Harbor, kendi sağlayıcınızın IPTV yayınlarını oynatır. Bir oynatma listesi eklediğinizde rehber doldurulur.",
-  "Harbor pulls your addon collection from Stremio. Manage individual addons in Streaming sources.":
-    "Harbor, eklenti koleksiyonunuzu Stremio'dan alır. Eklentileri tek tek Yayın kaynakları bölümünden yönetin.",
-  "Harbor ranking": "Harbor sıralaması",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Stream priority below decides which addon leads, in both modes.":
-    "Harbor sıralaması, en yüksek puanlı kaynakları öne alır. Eklenti sırası ise Stremio ve Vidi uygulamalarında olduğu gibi her eklentinin sonuçlarını döndürdüğü sırada tutar. Aşağıdaki yayın önceliği, her iki modda da hangi eklentinin önce geleceğini belirler.",
-  "Harbor runs a small streaming server right on this computer. This is where it lives. To stream from this machine on another device, copy the Wi-Fi address and paste it into Remote streaming server in Harbor over there.":
-    "Harbor, doğrudan bu bilgisayarda küçük bir yayın sunucusu çalıştırır. Sunucunun adresi burada gösterilir. Bu makineden başka bir cihaza yayın yapmak için Wi-Fi adresini kopyalayıp diğer cihazdaki Harbor'da Uzak yayın sunucusu alanına yapıştırın.",
-  "Harbor scans your IPTV playlists' EPG every 30 min for programs about to start.":
-    "Harbor, başlamak üzere olan programları bulmak için IPTV oynatma listelerinizin EPG verilerini 30 dakikada bir tarar.",
-  "Harbor searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
-    "Harbor etkinleştirdiğiniz tüm kaynaklarda aynı anda arama yapar, ardından sonuçları birleştirip yinelenenleri kaldırarak tek ve düzenli bir liste oluşturur. Bir kaynaktan sonuç almayı durdurmak için onu kapatın.",
-  "Harbor sends no telemetry. This also drops outbound ad, analytics, and tracker requests that addons or metadata providers try to make, before they leave your machine.":
-    "Harbor hiçbir telemetri verisi göndermez. Ayrıca eklentilerin veya meta veri sağlayıcılarının göndermeye çalıştığı reklam, analiz ve izleyici isteklerini bilgisayarınızdan çıkmadan engeller.",
-  "Harbor ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Harbor.":
-    "Harbor her ödül için sade bir kupa sunar. Ödülleri kişiselleştirmek için bir simge paketi yükleyin veya her ödüle kendi görselinizi ekleyin. Paketleri oluşturan kişiler barındırır; dolayısıyla görseller onlara aittir ve Harbor'a dahil değildir.",
-  "Harbor shows your AniList lists on the Anime page and keeps your progress in sync.":
-    "Harbor, AniList listelerinizi Anime sayfasında gösterir ve ilerlemenizi eşit tutar.",
-  "Harbor sizes the head start for each title and grows it once playback settles. Right for almost everyone.":
-    "Harbor, ön yükleme süresini her içerik için ayrı ayarlar ve oynatma oturduktan sonra artırır. Neredeyse herkes için doğru seçim.",
-  "Harbor speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
-    "Harbor, Stremio'nun eklenti protokolünü kullanır ve tüm eklenti ekosistemi onların çalışmalarından doğmuştur. Stremio topluluğu tarafından finanse edilir ve katkıda bulunan destekçiler deneysel özelliklere erken erişim kazanır. İmkânınız varsa onlara da destek olun.",
-  "Harbor still finds and loads subtitles so they're one click away in the player, it just won't turn them on automatically.":
-    "Harbor altyazıları bulup yüklemeye devam eder; böylece oynatıcıda tek tıklamayla açabilirsiniz. Yalnızca otomatik olarak etkinleştirmez.",
-  "Harbor test message (Discord). If you can read this, your webhook is wired up.":
-    "Harbor test mesajı (Discord). Bunu okuyabiliyorsan webhook bağlantın hazır.",
-  "Harbor test message (Telegram). If you can read this, your webhook is wired up.":
-    "Harbor test mesajı (Telegram). Bunu okuyabiliyorsan webhook bağlantın hazır.",
-  "Harbor times out-of-sync subtitles to the audio for you, on any external subtitle. It works on the mpv player and leaves embedded tracks alone, since those are already in sync.":
-    "Harbor, eşitlenmemiş tüm harici altyazıların zamanlamasını sizin için sese göre ayarlar. mpv oynatıcıda çalışır ve zaten eşitlenmiş olduklarından gömülü altyazılara dokunmaz.",
-  "Harbor uses the graphics card when it's safe and falls back to the CPU when it isn't. The right call for almost everyone.":
-    "Harbor, güvenli olduğunda ekran kartını kullanır; olmadığında CPU'ya geri döner. Neredeyse herkes için doğru seçimdir.",
-  "Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.":
-    "Harbor, tamamladığınız içerikleri Simkl'da izlendi olarak işaretler ve izlemeyi planladıklarınız listesini eşitler.",
-  "Harbor will not start the P2P engine, contact trackers, or run DHT. Use this if you only want debrid and direct links. Turn off to re-enable P2P streaming.":
-    "Harbor P2P motorunu başlatmaz, izleyicilerle iletişim kurmaz veya DHT'yi çalıştırmaz. Yalnızca debrid ve doğrudan bağlantıları kullanmak istiyorsanız bunu etkinleştirin. P2P yayınını yeniden etkinleştirmek için kapatın.",
-  "Harbor will scrobble your playback to Trakt and sync your watchlist.":
-    "Harbor, izleme etkinliğinizi Trakt'a aktarır ve izleme listenizi eşitler.",
-  "Harbor would not be possible without Stremio. It is the foundation everything here is built on.":
-    "Harbor, Stremio olmadan mümkün olmazdı. Buradaki her şeyin üzerine kurulduğu temel Stremio'dur.",
-  "Harbor {version} available": "Harbor {version} kullanıma hazır",
-  "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
-    "Harbor'ın arka uç sistemi ElfHosted üzerinde çalışıyor. Kendilerinden istenmeden bu işi üstlendiler ve Harbor hiçbir şey için hiçbir zaman ücret talep etmedi.",
-  "Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.":
-    "Harbor'ın yerleşik OpenSubtitles araması varsayılan olarak açıktır. Bir OpenSubtitles eklentisi yüklerseniz sonuçların yinelenmemesi için bu özellik otomatik olarak devreden çıkar.",
-  "Harbor's built-in frame interpolation. Smooths panning, best on anime. Needs a display refresh rate above the video's frame rate, and can stutter on weak GPUs. Lighter than SVP.":
-    "Harbor'ın yerleşik kare ara değerleme özelliği. Kamera kaydırmalarını yumuşatır ve en iyi sonucu animelerde verir. Ekran yenileme hızının videonun kare hızından yüksek olması gerekir; zayıf GPU'larda takılabilir. SVP'den daha hafiftir.",
-  "Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).":
-    "Harbor'ın uygulama içi yükleyicisi, manifest yüklemesini animasyonla gösterir ve bulunduğunuz ekrandan ayrılmanızı gerektirmez. Harbor'ın yüklediği her şey Stremio hesabınızla da eşitlenir; böylece resmi uygulama ana kitaplığınız olarak kalır. Bunu kapatırsanız stremio:// bağlantılarını yalnızca Stremio açar. Harbor içinden başlattığınız yüklemeler (Yapılandır ve yükle, yapıştırma, sürükleyip bırakma) yine Harbor tarafından yapılır.",
-  "Harbor's native player chrome.": "Harbor'ın yerel oynatıcı arayüzü.",
-  "Harbor's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.":
-    "Harbor'ın oynatıcısı ara değerlemeyi normal oynatma gibi gömülü olarak kendisi uygular ve lisanslama için SVP Manager'ı sistem tepsisinde başlatır. Uygulamak için oynatmayı yeniden başlatın. Görüntü kararır veya video başlamazsa bunu kapatın.",
+  Loaf: "Loaf",
+  "Loaf Relay": "Loaf Relay",
+  "Loaf Shipyard did not finish updating Loaf. Nothing was changed.":
+    "Loaf Shipyard Loaf güncellemesini tamamlayamadı. Hiçbir değişiklik yapılmadı.",
+  "Loaf Voyages": "Loaf Yolculukları",
+  "Loaf account": "Loaf hesabı",
+  "Loaf catches stremio:// install links so the configure-and-install flow stays inside the app.":
+    "Loaf stremio:// kurulum bağlantılarını yakalar, böylece yapılandırma ve kurulum akışı uygulama içinde kalır.",
+  "Loaf checks a few times a day while it's open and lets you know here.":
+    "Loaf açıkken günde birkaç kez kontrol eder ve sizi burada bilgilendirir.",
+  "Loaf checks automatically every few hours.":
+    "Loaf birkaç saatte bir otomatik olarak kontrol eder.",
+  "Loaf checks harborcommunity.site for new versions and installs them in place.":
+    "Loaf yeni sürümleri harborcommunity.site üzerinden kontrol eder ve mevcut kurulumun üzerine yükler.",
+  "Loaf checks for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
+    "Loaf yeni sürümleri kontrol eder ve mevcut kurulumun üzerine yükler. Siz onaylamadan hiçbir şey yüklenmez ve reddettiğiniz bir güncelleme için bir daha bildirim almazsınız.",
+  "Loaf couldn't analyze the audio for this source. Try again or adjust it manually.":
+    "Loaf bu kaynağın sesini analiz edemedi. Tekrar deneyin veya elle ayarlayın.",
+  "Loaf couldn't find a reliable timing correction for this subtitle.":
+    "Loaf bu altyazı için güvenilir bir zamanlama düzeltmesi bulamadı.",
+  "Loaf curated": "Loaf seçkisi",
+  "Loaf does not host any manga or any sources. Connect a self-hosted server you run, install a source plugin from a repository you trust, or open a folder you already have.":
+    "Loaf herhangi bir manga veya kaynak barındırmaz. Kendi barındırdığınız bir sunucuya bağlanın, güvendiğiniz bir depodan kaynak eklentisi yükleyin ya da mevcut bir klasörü açın.",
+  "Loaf does not host any manga. Add a source plugin from a repository you trust, connect your own server, or open a local folder. You can turn this off anytime in Settings.":
+    "Loaf herhangi bir manga barındırmaz. Güvendiğiniz bir depodan kaynak eklentisi ekleyin, kendi sunucunuza bağlanın veya yerel bir klasör açın. Bunu istediğiniz zaman Ayarlar'dan kapatabilirsiniz.",
+  "Loaf finds intro and credits timing from AniSkip, TheIntroDB, and the file's own chapters, then shows a Skip button at the right moment.":
+    "Loaf, intro ve jenerik zamanlamalarını AniSkip, TheIntroDB ve dosyanın kendi bölümlerinden bulur, ardından doğru anda Atla düğmesini gösterir.",
+  "Loaf identity": "Loaf kimliği",
+  "Loaf in your browser": "Tarayıcınızda Loaf",
+  "Loaf is closing. Loaf Shipyard will finish and reopen it.":
+    "Loaf kapanıyor. Loaf Shipyard işlemi tamamlayıp uygulamayı yeniden açacak.",
+  "Loaf is having trouble, try again in a moment": "Loaf'ta bir sorun var. Birazdan tekrar deneyin",
+  "Loaf is open source. PRs that reference a bug get reviewed within 48h and ship with credit in the release notes.":
+    "Loaf açık kaynaklıdır. Bir hataya atıfta bulunan PR'lar 48 saat içinde incelenir ve katkıda bulunan kişiye sürüm notlarında teşekkür edilerek yayımlanır.",
+  "Loaf list": "Loaf listesi",
+  "Loaf loads it automatically when a track in that language exists. You can also set or clear the second track for one video from the subtitle menu in the player.":
+    "Loaf, bu dilde bir altyazı parçası varsa onu otomatik olarak yükler. Oynatıcıdaki altyazı menüsünden tek bir video için ikinci altyazı parçasını ayarlayabilir veya kaldırabilirsiniz.",
+  "Loaf needs a TMDB key for artwork, rows and collections. It is free.":
+    "Loaf'un görseller, satırlar ve koleksiyonlar için bir TMDB anahtarına ihtiyacı var. Anahtar ücretsizdir.",
+  "Loaf normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
+    "Loaf normalde ilk P2P yayınının daha hızlı bağlanması için P2P motorunu açılışta başlatır. Bu, hiçbir şey izlemiyor olsanız bile bir DHT düğümünün çalışmasını ve ağla iletişim kurmasını sağlar. Tarifeli veya sınırlı bir bağlantı kullanıyorsanız bunu açın. Böylece motor, ilk kez gerçekten bir P2P yayını oynattığınızda başlar. Bir sonraki açılışta geçerli olur.",
+  "Loaf on other devices": "Diğer cihazlarda Loaf",
+  "Loaf plays IPTV from your own provider. Add a playlist and the guide fills in.":
+    "Loaf, kendi sağlayıcınızın IPTV yayınlarını oynatır. Bir oynatma listesi eklediğinizde rehber doldurulur.",
+  "Loaf pulls your addon collection from Stremio. Manage individual addons in Streaming sources.":
+    "Loaf, eklenti koleksiyonunuzu Stremio'dan alır. Eklentileri tek tek Yayın kaynakları bölümünden yönetin.",
+  "Loaf ranking": "Loaf sıralaması",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Stream priority below decides which addon leads, in both modes.":
+    "Loaf sıralaması, en yüksek puanlı kaynakları öne alır. Eklenti sırası ise Stremio ve Vidi uygulamalarında olduğu gibi her eklentinin sonuçlarını döndürdüğü sırada tutar. Aşağıdaki yayın önceliği, her iki modda da hangi eklentinin önce geleceğini belirler.",
+  "Loaf runs a small streaming server right on this computer. This is where it lives. To stream from this machine on another device, copy the Wi-Fi address and paste it into Remote streaming server in Loaf over there.":
+    "Loaf, doğrudan bu bilgisayarda küçük bir yayın sunucusu çalıştırır. Sunucunun adresi burada gösterilir. Bu makineden başka bir cihaza yayın yapmak için Wi-Fi adresini kopyalayıp diğer cihazdaki Loaf'ta Uzak yayın sunucusu alanına yapıştırın.",
+  "Loaf scans your IPTV playlists' EPG every 30 min for programs about to start.":
+    "Loaf, başlamak üzere olan programları bulmak için IPTV oynatma listelerinizin EPG verilerini 30 dakikada bir tarar.",
+  "Loaf searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
+    "Loaf etkinleştirdiğiniz tüm kaynaklarda aynı anda arama yapar, ardından sonuçları birleştirip yinelenenleri kaldırarak tek ve düzenli bir liste oluşturur. Bir kaynaktan sonuç almayı durdurmak için onu kapatın.",
+  "Loaf sends no telemetry. This also drops outbound ad, analytics, and tracker requests that addons or metadata providers try to make, before they leave your machine.":
+    "Loaf hiçbir telemetri verisi göndermez. Ayrıca eklentilerin veya meta veri sağlayıcılarının göndermeye çalıştığı reklam, analiz ve izleyici isteklerini bilgisayarınızdan çıkmadan engeller.",
+  "Loaf ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Loaf.":
+    "Loaf her ödül için sade bir kupa sunar. Ödülleri kişiselleştirmek için bir simge paketi yükleyin veya her ödüle kendi görselinizi ekleyin. Paketleri oluşturan kişiler barındırır; dolayısıyla görseller onlara aittir ve Loaf'a dahil değildir.",
+  "Loaf shows your AniList lists on the Anime page and keeps your progress in sync.":
+    "Loaf, AniList listelerinizi Anime sayfasında gösterir ve ilerlemenizi eşit tutar.",
+  "Loaf sizes the head start for each title and grows it once playback settles. Right for almost everyone.":
+    "Loaf, ön yükleme süresini her içerik için ayrı ayarlar ve oynatma oturduktan sonra artırır. Neredeyse herkes için doğru seçim.",
+  "Loaf speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
+    "Loaf, Stremio'nun eklenti protokolünü kullanır ve tüm eklenti ekosistemi onların çalışmalarından doğmuştur. Stremio topluluğu tarafından finanse edilir ve katkıda bulunan destekçiler deneysel özelliklere erken erişim kazanır. İmkânınız varsa onlara da destek olun.",
+  "Loaf still finds and loads subtitles so they're one click away in the player, it just won't turn them on automatically.":
+    "Loaf altyazıları bulup yüklemeye devam eder; böylece oynatıcıda tek tıklamayla açabilirsiniz. Yalnızca otomatik olarak etkinleştirmez.",
+  "Loaf test message (Discord). If you can read this, your webhook is wired up.":
+    "Loaf test mesajı (Discord). Bunu okuyabiliyorsan webhook bağlantın hazır.",
+  "Loaf test message (Telegram). If you can read this, your webhook is wired up.":
+    "Loaf test mesajı (Telegram). Bunu okuyabiliyorsan webhook bağlantın hazır.",
+  "Loaf times out-of-sync subtitles to the audio for you, on any external subtitle. It works on the mpv player and leaves embedded tracks alone, since those are already in sync.":
+    "Loaf, eşitlenmemiş tüm harici altyazıların zamanlamasını sizin için sese göre ayarlar. mpv oynatıcıda çalışır ve zaten eşitlenmiş olduklarından gömülü altyazılara dokunmaz.",
+  "Loaf uses the graphics card when it's safe and falls back to the CPU when it isn't. The right call for almost everyone.":
+    "Loaf, güvenli olduğunda ekran kartını kullanır; olmadığında CPU'ya geri döner. Neredeyse herkes için doğru seçimdir.",
+  "Loaf will mark what you finish as watched on Simkl and sync your plan-to-watch list.":
+    "Loaf, tamamladığınız içerikleri Simkl'da izlendi olarak işaretler ve izlemeyi planladıklarınız listesini eşitler.",
+  "Loaf will not start the P2P engine, contact trackers, or run DHT. Use this if you only want debrid and direct links. Turn off to re-enable P2P streaming.":
+    "Loaf P2P motorunu başlatmaz, izleyicilerle iletişim kurmaz veya DHT'yi çalıştırmaz. Yalnızca debrid ve doğrudan bağlantıları kullanmak istiyorsanız bunu etkinleştirin. P2P yayınını yeniden etkinleştirmek için kapatın.",
+  "Loaf will scrobble your playback to Trakt and sync your watchlist.":
+    "Loaf, izleme etkinliğinizi Trakt'a aktarır ve izleme listenizi eşitler.",
+  "Loaf would not be possible without Stremio. It is the foundation everything here is built on.":
+    "Loaf, Stremio olmadan mümkün olmazdı. Buradaki her şeyin üzerine kurulduğu temel Stremio'dur.",
+  "Loaf {version} available": "Loaf {version} kullanıma hazır",
+  "Loaf's backend runs on ElfHosted. They took it on without being asked, and Loaf has never charged for anything.":
+    "Loaf'un arka uç sistemi ElfHosted üzerinde çalışıyor. Kendilerinden istenmeden bu işi üstlendiler ve Loaf hiçbir şey için hiçbir zaman ücret talep etmedi.",
+  "Loaf's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.":
+    "Loaf'un yerleşik OpenSubtitles araması varsayılan olarak açıktır. Bir OpenSubtitles eklentisi yüklerseniz sonuçların yinelenmemesi için bu özellik otomatik olarak devreden çıkar.",
+  "Loaf's built-in frame interpolation. Smooths panning, best on anime. Needs a display refresh rate above the video's frame rate, and can stutter on weak GPUs. Lighter than SVP.":
+    "Loaf'un yerleşik kare ara değerleme özelliği. Kamera kaydırmalarını yumuşatır ve en iyi sonucu animelerde verir. Ekran yenileme hızının videonun kare hızından yüksek olması gerekir; zayıf GPU'larda takılabilir. SVP'den daha hafiftir.",
+  "Loaf's in-app installer animates the manifest install and keeps you in context. Anything Loaf installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Loaf still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).":
+    "Loaf'un uygulama içi yükleyicisi, manifest yüklemesini animasyonla gösterir ve bulunduğunuz ekrandan ayrılmanızı gerektirmez. Loaf'un yüklediği her şey Stremio hesabınızla da eşitlenir; böylece resmi uygulama ana kitaplığınız olarak kalır. Bunu kapatırsanız stremio:// bağlantılarını yalnızca Stremio açar. Loaf içinden başlattığınız yüklemeler (Yapılandır ve yükle, yapıştırma, sürükleyip bırakma) yine Loaf tarafından yapılır.",
+  "Loaf's native player chrome.": "Loaf'un yerel oynatıcı arayüzü.",
+  "Loaf's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.":
+    "Loaf'un oynatıcısı ara değerlemeyi normal oynatma gibi gömülü olarak kendisi uygular ve lisanslama için SVP Manager'ı sistem tepsisinde başlatır. Uygulamak için oynatmayı yeniden başlatın. Görüntü kararır veya video başlamazsa bunu kapatın.",
   "Hard stroke around each letter. High contrast.":
     "Her harfin çevresinde keskin bir kontur. Yüksek kontrast.",
   "Hardware acceleration": "Donanım hızlandırma",
-  "Heads up: Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help fill the gaps, the source is open.":
-    "Bilginize: Harbor İngilizce olarak geliştirildi. Çoklu dil desteği kısmi olduğundan Harbor'ın kendi filtrelerinin kaçırdıklarını genellikle eklentileriniz yakalar. Başka bir dil biliyor ve eksiklerin giderilmesine yardımcı olmak istiyorsanız kaynak kodu açıktır.",
-  "Heads up: if Stremio is also installed, Windows may ask which app to use the first time a stremio:// link fires. Pick Harbor to make it stick.":
-    "Bilginize: Stremio da yüklüyse Windows, bir stremio:// bağlantısı ilk kez açıldığında hangi uygulamanın kullanılacağını sorabilir. Kalıcı olması için Harbor'ı seçin.",
+  "Heads up: Loaf was built in English. Multi-language support is partial, so your addons usually catch what Loaf's own filters miss. If you speak another language and want to help fill the gaps, the source is open.":
+    "Bilginize: Loaf İngilizce olarak geliştirildi. Çoklu dil desteği kısmi olduğundan Loaf'un kendi filtrelerinin kaçırdıklarını genellikle eklentileriniz yakalar. Başka bir dil biliyor ve eksiklerin giderilmesine yardımcı olmak istiyorsanız kaynak kodu açıktır.",
+  "Heads up: if Stremio is also installed, Windows may ask which app to use the first time a stremio:// link fires. Pick Loaf to make it stick.":
+    "Bilginize: Stremio da yüklüyse Windows, bir stremio:// bağlantısı ilk kez açıldığında hangi uygulamanın kullanılacağını sorabilir. Kalıcı olması için Loaf'u seçin.",
   "Heads up: most IPTV providers cap how many streams an account can run at the same time. If other devices or players are using these credentials, close them and try again.":
     "Dikkat: Çoğu IPTV sağlayıcısı, bir hesabın aynı anda çalıştırabileceği yayın sayısını sınırlar. Bu giriş bilgileri başka cihazlarda veya oynatıcılarda kullanılıyorsa bunları kapatıp tekrar deneyin.",
   "Heads up: {keys} can load outside scripts or open your player to the network. Only keep these if you know exactly what they do.":
@@ -1094,8 +1093,8 @@ const settings: Record<string, string> = {
   High: "Yüksek",
   "High-contrast panel for busy scenes.": "Hareketli sahneler için yüksek kontrastlı panel.",
   Hit: "Şuna bas:",
-  "Hit your daily quota? Use Harbor's public relay, or host your own.":
-    "Günlük kotanız mı doldu? Harbor'ın herkese açık aktarıcısını kullanın veya kendi aktarıcınızı barındırın.",
+  "Hit your daily quota? Use Loaf's public relay, or host your own.":
+    "Günlük kotanız mı doldu? Loaf'un herkese açık aktarıcısını kullanın veya kendi aktarıcınızı barındırın.",
   "Hitting Play opens the source list so you can choose quality, debrid, and audio yourself.":
     "Oynat'a bastığınızda kaynak listesi açılır; kaliteyi, debrid hizmetini ve sesi kendiniz seçebilirsiniz.",
   "Hold or right-click for models": "Modeller için basılı tutun veya sağ tıklayın",
@@ -1105,8 +1104,7 @@ const settings: Record<string, string> = {
   "Home hero audio": "Ana sayfa öne çıkan içeriğinin sesi",
   "Home hero featured source": "Ana sayfa vitrinindeki öne çıkan içeriklerin kaynağı",
   "Home rail categories (Movies, TV, Anime)": "Ana sayfa şerit kategorileri (Filmler, TV, Anime)",
-  "Home style (Harbor curated / Classic Stremio)":
-    "Ana sayfa stili (Harbor seçkisi / Klasik Stremio)",
+  "Home style (Loaf curated / Classic Stremio)": "Ana sayfa stili (Loaf seçkisi / Klasik Stremio)",
   "Home · Continue Watching": "Ana Sayfa · İzlemeye Devam Et",
   Hotkeys: "Kısayol tuşları",
   "Hover a poster to peek at its rating, runtime, and synopsis without opening it.":
@@ -1114,8 +1112,8 @@ const settings: Record<string, string> = {
   "Hover the speaker to reveal a horizontal slider.":
     "Yatay kaydırıcıyı göstermek için imleci hoparlörün üzerine getirin.",
   "Hover to peek": "Önizlemek için üzerine gelin",
-  "How Harbor finds and resolves playable streams. Debrid keys and addon installs live here.":
-    "Harbor'ın oynatılabilir yayınları nasıl bulup çözümlediği. Debrid anahtarları ve eklenti kurulumları burada yer alır.",
+  "How Loaf finds and resolves playable streams. Debrid keys and addon installs live here.":
+    "Loaf'un oynatılabilir yayınları nasıl bulup çözümlediği. Debrid anahtarları ve eklenti kurulumları burada yer alır.",
   "How a show or movie detail page behaves when you open it.":
     "Bir dizi veya film ayrıntı sayfasının açıldığında nasıl davranacağını belirler.",
   "How big episode cards are in the strip and grid layouts. Bigger cards show larger artwork.":
@@ -1152,8 +1150,8 @@ const settings: Record<string, string> = {
     "Sunucuya ulaşılamazsa yerel yayına geçmek yerine oynatma başarısız olur. VPN'iniz sunucu makinesinde çalışıyorsa ve torrent trafiğinin bu makineden asla çıkmaması gerekiyorsa bunu kullanın.",
   "If you exceed free tier, the Workers Paid plan is $5 per month and bumps the request allowance to 10 million per day.":
     "Ücretsiz katmanı aşarsanız Workers Paid planı aylık $5 tutarındadır ve günlük istek kotasını 10 milyona çıkarır.",
-  "If you want to put money somewhere and you use Harbor, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Harbor depends on stay paid for.":
-    "Harbor kullanıyorsanız ve maddi destek vermek istiyorsanız en faydalı seçenek ElfHosted aboneliğidir. Size özel yönetilen bir kurulum edinirsiniz ve Harbor'ın ihtiyaç duyduğu sunucuların masrafları karşılanmaya devam eder.",
+  "If you want to put money somewhere and you use Loaf, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Loaf depends on stay paid for.":
+    "Loaf kullanıyorsanız ve maddi destek vermek istiyorsanız en faydalı seçenek ElfHosted aboneliğidir. Size özel yönetilen bir kurulum edinirsiniz ve Loaf'un ihtiyaç duyduğu sunucuların masrafları karşılanmaya devam eder.",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
     "Bir yere para gönderecekseniz sunucu masraflarının karşılanmaya devam etmesi için yukarıdaki ElfHosted'a veya aşağıdaki yardım kuruluşlarından birine gönderin. İkisi de bu parayla daha fazla fayda sağlar.",
   "If you would rather give it away": "Bağışlamayı tercih ederseniz",
@@ -1169,9 +1167,9 @@ const settings: Record<string, string> = {
   "Import folder": "Klasörü içe aktar",
   "Import images": "Görselleri içe aktar",
   "Imported {n} sources, {f} could not load": "{n} kaynak içe aktarıldı, {f} kaynak yüklenemedi",
-  "In Harbor: Settings, Harbor Relay, then": "Harbor'da: Ayarlar, Harbor Relay, ardından",
-  "In Harbor: Settings, Harbor Relay, then {kbd}. Paste the URL with {code1} as the scheme instead of {code2}.":
-    "Harbor'da Ayarlar, Harbor Aktarıcısı ve ardından {kbd} yolunu izleyin. URL'yi, şema olarak {code2} yerine {code1} kullanarak yapıştırın.",
+  "In Loaf: Settings, Loaf Relay, then": "Loaf'ta: Ayarlar, Loaf Relay, ardından",
+  "In Loaf: Settings, Loaf Relay, then {kbd}. Paste the URL with {code1} as the scheme instead of {code2}.":
+    "Loaf'ta Ayarlar, Loaf Aktarıcısı ve ardından {kbd} yolunu izleyin. URL'yi, şema olarak {code2} yerine {code1} kullanarak yapıştırın.",
   "In scene": "Sahnede",
   "In your queue": "Kuyruğunuzda",
   "Includes Comet, MediaFusion, AIOStreams, StremThru, Jackettio and more, plus TorBox and Usenet accounts. No Docker, no server, no config.":
@@ -1188,9 +1186,9 @@ const settings: Record<string, string> = {
   "Install and reopen": "Yükle ve yeniden aç",
   "Install failed": "Kurulum başarısız oldu",
   "Install wrangler and authenticate:": "wrangler'ı yükleyip kimlik doğrulaması yapın:",
-  "Installed and detected. Harbor found its interpolation engine and will drive it directly.":
-    "Yüklendi ve algılandı. Harbor ara değerleme motorunu buldu ve doğrudan kullanacak.",
-  "Installing. Harbor will restart.": "Yükleniyor. Harbor yeniden başlatılacak.",
+  "Installed and detected. Loaf found its interpolation engine and will drive it directly.":
+    "Yüklendi ve algılandı. Loaf ara değerleme motorunu buldu ve doğrudan kullanacak.",
+  "Installing. Loaf will restart.": "Yükleniyor. Loaf yeniden başlatılacak.",
   "Installing...": "Yükleniyor...",
   Integrations: "Entegrasyonlar",
   Interface: "Arayüz",
@@ -1250,12 +1248,12 @@ const settings: Record<string, string> = {
   "If inactive for": "Şu süre etkin değilse",
   "1 month": "1 ay",
   "Your recovery key": "Kurtarma anahtarın",
-  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
-    "Bir şifre yöneticisine kaydet ya da not al. Harbor onu bir daha gösteremez ve hiçbir cihazın yanında değilken geri dönmenin yolu odur.",
+  "Save it in a password manager or write it down. Loaf can't show it again, and it's the way back in if none of your devices are around.":
+    "Bir şifre yöneticisine kaydet ya da not al. Loaf onu bir daha gösteremez ve hiçbir cihazın yanında değilken geri dönmenin yolu odur.",
   "I've saved it": "Kaydettim",
   "Approve from another device": "Başka bir cihazdan onayla",
-  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
-    "Oturumlarının olduğu bir cihazda Ayarlar › Harbor hesabı › Cihaz ekle'yi aç ve bu kodu yaz:",
+  "On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:":
+    "Oturumlarının olduğu bir cihazda Ayarlar › Loaf hesabı › Cihaz ekle'yi aç ve bu kodu yaz:",
   "Waiting for your other device…": "Diğer cihazın bekleniyor…",
   "That recovery key didn't work.": "Bu kurtarma anahtarı işe yaramadı.",
   "No device is asking with that code yet. Check it and try again.":
@@ -1266,24 +1264,24 @@ const settings: Record<string, string> = {
   Code: "Kod",
   "Sent. The other device finishes on its own.":
     "Gönderildi. Diğer cihaz gerisini kendisi tamamlar.",
-  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
-    "Harbor, Stremio oturumlarını ve anahtarlarını yalnızca senin cihazlarının sahip olduğu bir anahtarla kilitler; bu yüzden Harbor'un sunucusu onları okuyamaz.",
+  "Loaf locks your Stremio sign-ins and keys with a key only your devices hold, so Loaf's server can't read them.":
+    "Loaf, Stremio oturumlarını ve anahtarlarını yalnızca senin cihazlarının sahip olduğu bir anahtarla kilitler; bu yüzden Loaf'un sunucusu onları okuyamaz.",
   "This device needs your key": "Bu cihazın anahtarına ihtiyacı var",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Oturumlarına zaten sahip bir cihazdan onayla ya da kurtarma anahtarını kullan.",
   "New recovery key": "Yeni kurtarma anahtarı",
   Done: "Bitti",
-  "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
-    "Harbor her zaman bir tık uzağınızda olsun. Çıkmak yerine sistem tepsisine kapatın ve tepsi menüsünden kontrol edin. Bu ayarlar tepsi menüsüne de anında yansır.",
+  "Keep Loaf a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
+    "Loaf her zaman bir tık uzağınızda olsun. Çıkmak yerine sistem tepsisine kapatın ve tepsi menüsünden kontrol edin. Bu ayarlar tepsi menüsüne de anında yansır.",
   "Keep anime in the Anime room only": "Animeyi yalnızca Anime bölümünde tut",
   "Keep anyway": "Yine de kullan",
-  "Keep controlling Harbor in the background": "Harbor'ı arka planda kontrol etmeye devam et",
+  "Keep controlling Loaf in the background": "Loaf'u arka planda kontrol etmeye devam et",
   "Keep downloading after you leave": "Uygulamadan çıktıktan sonra indirmeye devam et",
   "Keep frames for": "Kareleri saklama süresi",
   "Keep it under 280 characters": "280 karakteri aşmayın",
   "Keep picking": "Seçmeye devam et",
-  "Keep the Harbor window above other windows.":
-    "Harbor penceresini diğer pencerelerin üzerinde tutun.",
+  "Keep the Loaf window above other windows.":
+    "Loaf penceresini diğer pencerelerin üzerinde tutun.",
   "Keep the Library Watchlist tab limited to titles you added in Stremio. Turn this off to also include anything Stremio auto-added when you pressed play.":
     "Kütüphanedeki İzleme Listesi sekmesini yalnızca Stremio'ya kendiniz eklediğiniz içeriklerle sınırlı tutun. Oynat düğmesine bastığınızda Stremio'nun otomatik eklediği içerikleri de dahil etmek için bunu kapatın.",
   "Keep the next episode visible": "Sonraki bölümü görünür tut",
@@ -1293,12 +1291,12 @@ const settings: Record<string, string> = {
     "Oynatma duraklatıldığında etkinlik durumunu görünür tutun.",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "Tam ekran oynatma sırasında yerel saatinizi görünür tutun ve nasıl görüneceğini seçin.",
-  "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
-    "Harbor'ın arka uç sistemini çevrimiçi tutmanın gerçek bir maliyeti var ve topluluğun ödemek zorunda kalmaması için bunu ElfHosted karşılıyor. Abone olmak, bunun devam etmesini sağlamanın en iyi yoludur ve bağış değildir. Kendi kurulumunuz için sağlam bir altyapı edinirken Harbor'ın finansmanı da sürer.",
+  "Keeping Loaf's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Loaf stays funded at the same time.":
+    "Loaf'un arka uç sistemini çevrimiçi tutmanın gerçek bir maliyeti var ve topluluğun ödemek zorunda kalmaması için bunu ElfHosted karşılıyor. Abone olmak, bunun devam etmesini sağlamanın en iyi yoludur ve bağış değildir. Kendi kurulumunuz için sağlam bir altyapı edinirken Loaf'un finansmanı da sürer.",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "Kötü amaçlı yazılım ile yıl/bölüm uyuşmazlığı kontrollerini korur ancak sezon paketlerine ve aşırı büyük dosyalara izin verir. Seçicide Daha geniş ara seçeneğine basmakla aynıdır.",
-  "Keeps the web's memory alive. Harbor would be poorer without it.":
-    "Web'in belleğini canlı tutar. O olmasaydı Harbor çok daha yetersiz kalırdı.",
+  "Keeps the web's memory alive. Loaf would be poorer without it.":
+    "Web'in belleğini canlı tutar. O olmasaydı Loaf çok daha yetersiz kalırdı.",
   "Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through.":
     "Oynatma boyunca eşitlemeyi izler ve altyazı ilerleyen kısımlarda eşitlemeden çıkarsa zamanlamayı yeniden nazikçe ayarlar.",
   "Key rejected. Check it on Library & metadata.":
@@ -1327,8 +1325,8 @@ const settings: Record<string, string> = {
   "Less bass": "Daha az bas",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar.":
     "Discord arkadaşlarınız izlediğiniz içeriği, yapım posteri ve canlı ilerleme çubuğuyla görebilsin.",
-  "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Harbor server).":
-    "Discord arkadaşlarınız, içerik afişi ve canlı ilerleme çubuğuyla ne izlediğinizi görebilir. Yalnızca masaüstünde çalışır ve sadece kendi Discord istemciniz kullanılır (hiçbir veri Harbor sunucusuna ulaşmaz).",
+  "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Loaf server).":
+    "Discord arkadaşlarınız, içerik afişi ve canlı ilerleme çubuğuyla ne izlediğinizi görebilir. Yalnızca masaüstünde çalışır ve sadece kendi Discord istemciniz kullanılır (hiçbir veri Loaf sunucusuna ulaşmaz).",
   "Let your graphics card do the heavy lifting of decoding video. It saves battery and keeps the CPU cool. Auto is right for almost everyone; only switch if playback looks wrong or won't start.":
     "Video kodunu çözme gibi ağır işleri ekran kartınıza bırakın. Pil tasarrufu sağlar ve CPU'nun serin kalmasına yardımcı olur. Otomatik, neredeyse herkes için uygundur. Yalnızca oynatma hatalı görünürse veya başlamazsa değiştirin.",
   "Letterboxd password": "Letterboxd parolası",
@@ -1373,8 +1371,8 @@ const settings: Record<string, string> = {
   "Live TV playlists": "Canlı TV oynatma listeleri",
   "Live TV reminder": "Canlı TV hatırlatıcısı",
   "Live controller preview": "Denetimlerin canlı önizlemesi",
-  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
-    "Canlı yüz taraması, cihaz üzerinde çalışan yapay zekâ modellerini yükler ve oynatma sırasında RAM, CPU ve GPU kullanımını önemli ölçüde artırabilir. Harbor yavaşlarsa veya cihazınız ısınırsa bu özelliği kapatın.",
+  "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Loaf slows down or your device gets hot.":
+    "Canlı yüz taraması, cihaz üzerinde çalışan yapay zekâ modellerini yükler ve oynatma sırasında RAM, CPU ve GPU kullanımını önemli ölçüde artırabilir. Loaf yavaşlarsa veya cihazınız ısınırsa bu özelliği kapatın.",
   "Live-injected into the document. Use it to retheme buttons, change spacing, recolor anything.":
     "Belgeye anında eklenir. Düğmelerin temasını ve aralıkları değiştirmek ya da istediğiniz öğeyi yeniden renklendirmek için kullanın.",
   "Living-room focus, floating glass chrome.": "Oturma odası odaklı, yüzen cam arayüz.",
@@ -1417,8 +1415,8 @@ const settings: Record<string, string> = {
   "MDBList · Letterboxd and Trakt scores": "MDBList · Letterboxd ve Trakt puanları",
   "MPV (native, recommended)": "MPV (yerel, önerilen)",
   "Made with": "Şununla yapıldı:",
-  "Make Harbor yours: swap the sidebar logo and the window/taskbar icon.":
-    "Harbor'ı kendinize göre özelleştirin: kenar çubuğu logosunu ve pencere/görev çubuğu simgesini değiştirin.",
+  "Make Loaf yours: swap the sidebar logo and the window/taskbar icon.":
+    "Loaf'u kendinize göre özelleştirin: kenar çubuğu logosunu ve pencere/görev çubuğu simgesini değiştirin.",
   "Make everything bigger and easier to read: sidebar, menus, popups, every page. The whole interface scales live as you drag, so you can see the change right here. Great on 4K and ultrawide monitors, or whenever the text feels small.":
     "Her şeyi daha büyük ve okunması daha kolay hâle getirin: kenar çubuğu, menüler, açılır pencereler ve tüm sayfalar. Kaydırıcıyı sürükledikçe tüm arayüz canlı olarak ölçeklenir, böylece değişikliği burada görebilirsiniz. 4K ve ultra geniş monitörler ya da metnin küçük geldiği her durum için idealdir.",
   "Make it yours": "Kendinize göre düzenleyin",
@@ -1470,8 +1468,8 @@ const settings: Record<string, string> = {
   "More picture shaders": "Daha fazla görüntü gölgelendiricisi",
   "Most seeders": "En fazla seed",
   "Motion smoothing": "Hareket yumuşatma",
-  "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
-    "Harbor'ı yalnızca üst çubuktan değil, sayfadaki herhangi bir boş alandan sürükleyerek taşıyın. Sayfa içindeki tıklamaların pencereyi oynatmaması için bunu kapalı bırakın.",
+  "Move Loaf by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
+    "Loaf'u yalnızca üst çubuktan değil, sayfadaki herhangi bir boş alandan sürükleyerek taşıyın. Sayfa içindeki tıklamaların pencereyi oynatmaması için bunu kapalı bırakın.",
   "Move Refresh next to Back": "Yenile'yi Geri'nin yanına taşı",
   "Move all to account": "Tümünü hesaba taşı",
   "Move focus with the keyboard, like a TV remote.":
@@ -1484,8 +1482,8 @@ const settings: Record<string, string> = {
   "Moved {name} to position {n} of {total}": "{name}, toplam {total} konumdan {n}. konuma taşındı",
   "Moved {n} addons to your Stremio account. They now sync everywhere you sign in.":
     "{n} eklenti Stremio hesabınıza taşındı. Artık oturum açtığınız her yerde eşitlenir.",
-  "Moved, but Harbor couldn't confirm the result. Reload to see the current state.":
-    "Taşındı ancak Harbor sonucu doğrulayamadı. Güncel durumu görmek için yeniden yükleyin.",
+  "Moved, but Loaf couldn't confirm the result. Reload to see the current state.":
+    "Taşındı ancak Loaf sonucu doğrulayamadı. Güncel durumu görmek için yeniden yükleyin.",
   Movies: "Filmler",
   "Movies you've finished and shows in progress leave the catalog rows. Continue Watching is never touched.":
     "Bitirdiğiniz filmler ve izlemeyi sürdürdüğünüz diziler katalog satırlarından çıkar. İzlemeye Devam Et bölümüne dokunulmaz.",
@@ -1503,13 +1501,13 @@ const settings: Record<string, string> = {
   NAVIGATION: "GEZİNME",
   NEW: "YENİ",
   "NNEDI3 neural upscaler": "NNEDI3 nöral çözünürlük yükseltici",
-  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
-    'Her görsel dosyasını ödül kimliğine göre adlandırıp bir .zip dosyasına koyun, ardından yukarıdaki ".zip paketi içe aktar" seçeneğini kullanın. JSON veya barındırma gerekmez. Harbor her dosyayı ödülüyle eşleştirir, yerel olarak depolar, yeniden boyutlandırır ve tanımadıklarını atlar.',
+  'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Loaf matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
+    'Her görsel dosyasını ödül kimliğine göre adlandırıp bir .zip dosyasına koyun, ardından yukarıdaki ".zip paketi içe aktar" seçeneğini kullanın. JSON veya barındırma gerekmez. Loaf her dosyayı ödülüyle eşleştirir, yerel olarak depolar, yeniden boyutlandırır ve tanımadıklarını atlar.',
   "Native webview playback. Smooth and integrated, but limited codec coverage.":
     "Yerel web görünümünde oynatma. Akıcı ve tümleşik, ancak kodek desteği sınırlıdır.",
   Navigation: "Gezinme",
-  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
-    "mpv için uyarlanmış sinir ağı tabanlı çözünürlük yükselticiler, keskinleştiriciler ve HDR ton eşleme araçları. Her biri kendi geliştiricisi tarafından barındırılır ve Harbor ile birlikte sunulmaz. İstediklerinizi indirin; Harbor bunları doğru sırayla zincirleyip oynatıcıda uygular.",
+  "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Loaf. Download the ones you want; Loaf chains them in the right order and applies them in the player.":
+    "mpv için uyarlanmış sinir ağı tabanlı çözünürlük yükselticiler, keskinleştiriciler ve HDR ton eşleme araçları. Her biri kendi geliştiricisi tarafından barındırılır ve Loaf ile birlikte sunulmaz. İstediklerinizi indirin; Loaf bunları doğru sırayla zincirleyip oynatıcıda uygular.",
   "Never auto-select tracks containing": "Şunları içeren parçaları asla otomatik seçme",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "Topluluk sunucusuyla hiçbir yönde iletişim kurulmaz. Bu cihazdan hiçbir şey sorgulanmaz veya paylaşılmaz.",
@@ -1531,8 +1529,8 @@ const settings: Record<string, string> = {
   "No Integrations option? You need the Manage Webhooks permission. Ask whoever owns the server.":
     "Entegrasyonlar seçeneği yok mu? Webhook'ları Yönet iznine ihtiyacınız var. Sunucu sahibinden isteyin.",
   "No Way Out": "Çıkış Yok",
-  "No affiliation, no referral links, and Harbor gets nothing from these. They are just places where money goes further than it does here.":
-    "Herhangi bir bağımız veya yönlendirme bağlantımız yok ve Harbor bunlardan hiçbir şey almıyor. Bunlar yalnızca paranızın buraya kıyasla daha fazla fayda sağlayacağı yerler.",
+  "No affiliation, no referral links, and Loaf gets nothing from these. They are just places where money goes further than it does here.":
+    "Herhangi bir bağımız veya yönlendirme bağlantımız yok ve Loaf bunlardan hiçbir şey almıyor. Bunlar yalnızca paranızın buraya kıyasla daha fazla fayda sağlayacağı yerler.",
   "No artists match that search": "Bu aramayla eşleşen sanatçı yok",
   "No badges earned yet": "Henüz rozet kazanılmadı",
   "No books match that search": "Bu aramayla eşleşen kitap yok",
@@ -1558,7 +1556,7 @@ const settings: Record<string, string> = {
     "Her ikisi, doğrudan, debrid ve eşler arası sonuçları birlikte gösterir. Doğrudan/debrid, başka bir şey yoksa P2P sonuçlarını geri planda tutar. P2P ise onları en öne koyar.",
   "Re-enter password": "Parolayı yeniden girin",
   "Passwords don't match.": "Parolalar eşleşmiyor.",
-  "Use your Harbor password": "Harbor parolanızı kullanın",
+  "Use your Loaf password": "Loaf parolanızı kullanın",
   "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
     "Bir kez yazın, oturum bilgileriniz diğer cihazlarınıza da gelsin. Parolanın kendisi asla gönderilmez.",
 };

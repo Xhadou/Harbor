@@ -83,8 +83,8 @@ function show(...nodes) {
 }
 function sealedNote(service) {
   const text = service === "mal"
-    ? "MyAnimeList sends its sign-in through Harbor's service, which passes it to this TV and keeps nothing."
-    : "Sealed on this phone with the code from your TV, so only your TV can open it. Harbor's service passes it on without reading it.";
+    ? "MyAnimeList sends its sign-in through Loaf's service, which passes it to this TV and keeps nothing."
+    : "Sealed on this phone with the code from your TV, so only your TV can open it. Loaf's service passes it on without reading it.";
   return el("p", { className: "sealed", textContent: text });
 }
 /** The help line, with the first web address in it as a link to open apart from this page. */
@@ -125,7 +125,7 @@ function ended() {
   message("This request has ended", "Your TV shows a new code after a while. Scan the one on the screen now.");
 }
 function offline(retry) {
-  message("Harbor's service can't be reached", "Check your phone's connection, then try again.", button("Try again", retry));
+  message("Loaf's service can't be reached", "Check your phone's connection, then try again.", button("Try again", retry));
 }
 function normalize(input) {
   const s = String(input || "").toUpperCase().replace(/[\s-]/g, "");
@@ -246,7 +246,7 @@ function signIn(s) {
   );
 }
 
-/** Signing the TV in to Harbor: in the app, or with the password typed here. */
+/** Signing the TV in to Loaf: in the app, or with the password typed here. */
 function setup(s) {
   const user = el("input", { id: "f-user", type: "text", autocomplete: "username", autocapitalize: "off", spellcheck: false, required: true });
   const word = el("input", { id: "f-word", type: "password", autocomplete: "current-password", required: true });
@@ -268,8 +268,8 @@ function setup(s) {
     el("h1", { textContent: "Set up your TV" }),
     el("p", { className: "hint", textContent: "Only go on if “" + s.request.device + "” is your TV and it shows this code." }),
     el("p", { className: "code", textContent: code.slice(0, 4) + "-" + code.slice(4) }),
-    el("a", { className: "open", href: "harbor://tv/" + id + "." + code, textContent: "Open in Harbor" }),
-    el("p", { className: "or", textContent: "No Harbor on this phone? Sign in here." }),
+    el("a", { className: "open", href: "harbor://tv/" + id + "." + code, textContent: "Open in Loaf" }),
+    el("p", { className: "or", textContent: "No Loaf on this phone? Sign in here." }),
     form,
     sealedNote(),
   );
@@ -347,7 +347,7 @@ function start() {
     id = r.id || "";
     if (!id || r.error === "ended") return ended();
     if (r.error === "denied") return message("MyAnimeList didn't sign you in", "Go back to your TV and try again.");
-    if (r.error === "unavailable") return message("MyAnimeList isn't ready yet", "Harbor's service isn't set up for it. Connect it from Harbor on a Mac for now.");
+    if (r.error === "unavailable") return message("MyAnimeList isn't ready yet", "Loaf's service isn't set up for it. Connect it from Loaf on a Mac for now.");
     if (r.error) return message("MyAnimeList didn't sign you in", "Something went wrong there. Go back to your TV and try again.");
     const { id: _, ...answer } = r;
     return finish(answer);
@@ -407,12 +407,12 @@ export function page(nonce: string, result?: Record<string, string>): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Harbor: send to your TV</title>
+<title>Loaf: send to your TV</title>
 <style nonce="${nonce}">${STYLE}</style>
 </head>
 <body>
 <div class="wrap">
-<div class="mark">Harbor</div>
+<div class="mark">Loaf</div>
 <main id="main" class="in"><p class="hint busy">Loading…</p></main>
 </div>
 ${data}

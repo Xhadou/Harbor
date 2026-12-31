@@ -211,7 +211,7 @@ fun AddonsPage(parts: PhoneParts, way: AccountWay) {
     val all = desk.installed
     LinesPage(tr("Addons"), way.back) {
         if (!app.accountEdits.topicShown(SettingsTopic.Addons)) return@LinesPage Restricted(app, tr("Addons and their install links are restricted to the primary profile."))
-        if (desk.unreadable) Lines { WorkLine(tr("Try again"), tr("Couldn't reach Harbor. Check your connection and try again.")) { desk.read() } }
+        if (desk.unreadable) Lines { WorkLine(tr("Try again"), tr("Couldn't reach Loaf. Check your connection and try again.")) { desk.read() } }
         else if (desk.account == null) Lines { Box(Modifier.fillMaxWidth().padding(18.dp), Alignment.Center) { Working() } }
         val sharing = app.active?.shareWith?.let { id -> app.profiles.firstOrNull { it.syncId == id } }
         if (all.isNotEmpty()) Lines(head = tr("Installed addons"), foot = sharing?.let { tr("Using {name}'s addons.", "name" to it.name) }) {
@@ -287,7 +287,7 @@ fun AddonOrderPage(parts: PhoneParts, back: () -> Unit) {
     LaunchedEffect(Unit) { if (app.addonDesk.account == null) app.addonDesk.read() }
     LinesPage(tr("Reorder"), back) {
         if (!app.accountEdits.topicShown(SettingsTopic.Addons)) return@LinesPage
-        if (app.addonDesk.unreadable) Lines { WorkLine(tr("Try again"), tr("Couldn't reach Harbor. Check your connection and try again.")) { app.addonDesk.read() } }
+        if (app.addonDesk.unreadable) Lines { WorkLine(tr("Try again"), tr("Couldn't reach Loaf. Check your connection and try again.")) { app.addonDesk.read() } }
         else if (app.addonDesk.account == null) Lines { Box(Modifier.fillMaxWidth().padding(18.dp), Alignment.Center) { Working() } }
         else Lines(foot = tr("Addons are asked in this order.")) { OrderRows(order) }
     }
@@ -609,7 +609,7 @@ internal fun SetupPage(parts: PhoneParts, setup: Setup, close: () -> Unit) {
                 // A page whose renderer died can't be used again: another try is another one.
                 if (page != null) key(turn) { SetupWeb(page, Modifier.fillMaxSize().graphicsLayer { alpha = seen }, { at = it }, { open(it) }, ::take) }
                 if (at == SetupState.Failed) Nothing(
-                    "wifi.slash", tr("{title} won't load inside Harbor.", "title" to setup.name), text = tr("Open it in a regular browser, set it up there, then come back and paste the install link."), action = tr("Try again").takeIf { page != null },
+                    "wifi.slash", tr("{title} won't load inside Loaf.", "title" to setup.name), text = tr("Open it in a regular browser, set it up there, then come back and paste the install link."), action = tr("Try again").takeIf { page != null },
                 ) { at = SetupState.Loading; turn++ }
                 else if (at == SetupState.Loading || busy) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Working(size = 30.dp)
@@ -623,7 +623,7 @@ internal fun SetupPage(parts: PhoneParts, setup: Setup, close: () -> Unit) {
 
 private enum class SetupState { Loading, Ready, Failed }
 
-/** Someone else's page: it reaches nothing of the phone, and all it can tell Harbor is the link to an addon. */
+/** Someone else's page: it reaches nothing of the phone, and all it can tell Loaf is the link to an addon. */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun SetupWeb(page: String, modifier: Modifier, stands: (SetupState) -> Unit, open: (String) -> Unit, caught: (String) -> Unit) {

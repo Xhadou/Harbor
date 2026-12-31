@@ -183,7 +183,7 @@ public struct ReactionLimit: Sendable {
 }
 
 public enum RoomLook {
-    /// The hue a name has when its owner chose no colour, the same in every Harbor.
+    /// The hue a name has when its owner chose no colour, the same in every Loaf.
     public static func hue(_ name: String) -> Int { name.unicodeScalars.reduce(0) { ($0 * 31 + Int($1.value > 0xffff ? 0xd800 + (($1.value - 0x10000) >> 10) : $1.value)) % 360 } }
 }
 

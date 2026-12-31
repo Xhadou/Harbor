@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// Everyone on this Harbor.
+/// Everyone on this Loaf.
 struct ProfilesPage: View {
     @Environment(AppModel.self) private var app
     @State private var adds = false
@@ -20,7 +20,7 @@ struct ProfilesPage: View {
             if app.allows(.permissions), app.profiles.count > 1 {
                 Section {
                     grant("canAddProfiles", tr("Allow adding new profiles"))
-                    grant("canViewHarborAccount", tr("Allow managing Harbor account"))
+                    grant("canViewHarborAccount", tr("Allow managing Loaf account"))
                     grant("canViewProviderAccount", tr("Allow managing Stremio account"))
                 } header: {
                     VStack(alignment: .leading, spacing: 4) {
@@ -106,7 +106,7 @@ struct ProfilePage: View {
                         Text(tr("Independent")).tag(false)
                     }
                     .beside(tr("Settings for this profile"))
-                } footer: { Foot(p.settingsLinked ? tr("One set of preferences everyone on this Harbor uses.") : tr("This profile keeps its own preferences, separate from everyone else.")) }
+                } footer: { Foot(p.settingsLinked ? tr("One set of preferences everyone on this Loaf uses.") : tr("This profile keeps its own preferences, separate from everyone else.")) }
             }
         }
     }

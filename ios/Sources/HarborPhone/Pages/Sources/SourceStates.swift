@@ -76,9 +76,9 @@ struct SourcesNone: View {
             Nothing(symbol: "lock", title: tr("No sources found"), text: why, action: tr("Switch profile")) { app.back(); app.switchProfile() }
         } else if found.raw == 0 {
             Nothing(symbol: "magnifyingglass", title: tr("No sources found"),
-                    text: desk.asked == 0 ? nil : desk.asked == 1 ? tr("Harbor queried 1 addon and got nothing back") : tr("Harbor queried {n} addons and got nothing back", ["n": desk.asked]), action: tr("Try again")) { finder.turn += 1 }
+                    text: desk.asked == 0 ? nil : desk.asked == 1 ? tr("Loaf queried 1 addon and got nothing back") : tr("Loaf queried {n} addons and got nothing back", ["n": desk.asked]), action: tr("Try again")) { finder.turn += 1 }
         } else if SourcePick.stillInCinemas(daysOut: daysOut, reasons: found.dropped, found: found.raw) {
-            Nothing(symbol: "calendar", title: tr("Not out yet"), text: tr("No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise."),
+            Nothing(symbol: "calendar", title: tr("Not out yet"), text: tr("No clean release has surfaced yet. This may be too new. Loaf's filters dropped everything that came back as wrong-movie noise."),
                     action: off ? nil : tr("Show everything anyway")) { finder.loosen(.off, app) }
         } else if found.dropped.isEmpty {
             // Nothing suspicious: torrents, and no service to play them from.
@@ -87,7 +87,7 @@ struct SourcesNone: View {
                     action: app.canOpenSettings ? tr("Set up a debrid") : nil) { app.leaveSources(to: "streaming") }
         } else {
             Nothing(symbol: "line.3.horizontal.decrease", title: found.raw == 1 ? tr("1 source · 0 made it through") : tr("{n} sources · 0 made it through", ["n": found.raw]),
-                    text: tr("Harbor blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight."), action: off ? nil : tr("Search wider")) {
+                    text: tr("Loaf blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight."), action: off ? nil : tr("Search wider")) {
                 finder.loosen(desk.safety == .balanced || app.setting("streamFilterLevel")?.string == "balanced" ? .off : .balanced, app)
             }
         }
@@ -117,7 +117,7 @@ struct AddSource: View {
             } header: {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(tr("Add a streaming source")).font(.title3.bold()).foregroundStyle(Theme.ink)
-                    Text("\(tr("Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.")) \(tr("You need one to play {title}.", ["title": finder.request.title.name]))")
+                    Text("\(tr("Loaf lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.")) \(tr("You need one to play {title}.", ["title": finder.request.title.name]))")
                         .font(.subheadline).foregroundStyle(Theme.inkMuted)
                 }
                 .textCase(nil).padding(.bottom, 10)

@@ -17,8 +17,8 @@ const lists: Record<string, string> = {
   "From {source}": "De {source}",
   "List URL or ID": "URL o ID de la lista",
   "No lists yet": "Aún no hay listas",
-  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
-    "Pega una lista pública de Trakt, MDBList, TMDB, Letterboxd, IMDb o MyAnimeList. Harbor importará los títulos y mantendrá nítidas las imágenes.",
+  "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Loaf pulls the titles in and keeps the artwork sharp.":
+    "Pega una lista pública de Trakt, MDBList, TMDB, Letterboxd, IMDb o MyAnimeList. Loaf importará los títulos y mantendrá nítidas las imágenes.",
   "Remove from list": "Quitar de la lista",
   "Search every collection on TMDB...": "Buscar en todas las colecciones de TMDB...",
   "Series from {name}: current hits, classics, and the deep cuts.":

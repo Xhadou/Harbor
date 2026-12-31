@@ -3,8 +3,8 @@ const plugins: Record<string, string> = {
   Repositories: "المستودعات",
   "Installed plugins": "المكوّنات الإضافية المثبّتة",
   "Plugin repositories": "مستودعات المكوّنات الإضافية",
-  "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
-    "تعمل المكوّنات الإضافية في تطبيق سطح المكتب. افتح Harbor على حاسوبك لإضافتها وإدارتها.",
+  "Plugins run in the desktop app. Open Loaf on your computer to add and manage them.":
+    "تعمل المكوّنات الإضافية في تطبيق سطح المكتب. افتح Loaf على حاسوبك لإضافتها وإدارتها.",
   "Use plugins": "استخدام المكوّنات الإضافية",
   "Group by repository": "التجميع حسب المستودع",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
@@ -30,7 +30,7 @@ const plugins: Record<string, string> = {
   Script: "سكربت",
   Verified: "موثّق",
   "v{version} available": "الإصدار v{version} متاح",
-  "Needs Harbor {version} or newer.": "يتطلب Harbor {version} أو أحدث.",
+  "Needs Loaf {version} or newer.": "يتطلب Loaf {version} أو أحدث.",
   "This file is not a stream plugin.": "هذا الملف ليس مكوّنًا إضافيًا للبث.",
   "Turned off by its repository.": "أوقفه مستودعه.",
   "Plugin files changed on disk. Reinstall it from its repository.":
@@ -82,11 +82,11 @@ const plugins: Record<string, string> = {
   "Removed {name}.": "أُزيل {name}.",
   "Updated {name} to v{version}.": "حُدّث {name} إلى v{version}.",
   "Reverted {name} to v{version}.": "أُعيد {name} إلى v{version}.",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
-    "الصق رابط ملف manifest لمستودع تثق به. يقرأ Harbor مستودعات المكوّنات الإضافية الخاصة به ومستودعات سكربتات المزوّدين كما هي، ولا يثبّت شيئًا حتى تقرر ذلك.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to.":
+    "الصق رابط ملف manifest لمستودع تثق به. يقرأ Loaf مستودعات المكوّنات الإضافية الخاصة به ومستودعات سكربتات المزوّدين كما هي، ولا يثبّت شيئًا حتى تقرر ذلك.",
   "Repository link": "رابط المستودع",
-  "Any GitHub link works, raw or not. Harbor adds /manifest.json when it is missing. Paste several to add them all.":
-    "يعمل أي رابط GitHub، سواء كان raw أم لا. يضيف Harbor المسار /manifest.json عند غيابه. الصق عدة روابط لإضافتها كلها.",
+  "Any GitHub link works, raw or not. Loaf adds /manifest.json when it is missing. Paste several to add them all.":
+    "يعمل أي رابط GitHub، سواء كان raw أم لا. يضيف Loaf المسار /manifest.json عند غيابه. الصق عدة روابط لإضافتها كلها.",
   "Only https links are accepted.": "تُقبل روابط https فقط.",
   "That link did not answer.": "لم يستجب هذا الرابط.",
   "This is a Stremio addon manifest. Add it from the Addons page instead.":
@@ -121,8 +121,8 @@ const plugins: Record<string, string> = {
   "Checksum did not match the manifest.": "المجموع الاختباري لا يطابق ملف manifest.",
   "Checking for updates": "التحقق من التحديثات",
   "Check repositories daily": "فحص المستودعات يوميًا",
-  "Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.":
-    "مرة يوميًا، ابحث عن إصدارات أحدث واعرض زر تحديث هنا. لا يثبّت Harbor أي تحديث من تلقاء نفسه.",
+  "Once a day, look for newer versions and show an Update button here. Loaf never installs an update by itself.":
+    "مرة يوميًا، ابحث عن إصدارات أحدث واعرض زر تحديث هنا. لا يثبّت Loaf أي تحديث من تلقاء نفسه.",
   "Settings this plugin asked for. Stored on this computer only.":
     "إعدادات طلبها هذا المكوّن الإضافي. تُحفظ على هذا الحاسوب فقط.",
   "This plugin's settings form failed to load: {error}":
@@ -130,14 +130,14 @@ const plugins: Record<string, string> = {
   "{n} of {m} answered, {k} failed": "أجاب {n} من {m}، وأخفق {k}",
   "Install all": "تثبيت الكل",
   "Installing {done} of {total}": "جارٍ تثبيت {done} من {total}",
-  "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
-    "سكربتات صغيرة تعثر على البثوث والمانغا والكتب في مواقع لا يعرفها Harbor، تُثبَّت من مستودعات تختارها.",
+  "Small scripts that find streams, manga and books on sites Loaf does not know about, installed from repositories you choose.":
+    "سكربتات صغيرة تعثر على البثوث والمانغا والكتب في مواقع لا يعرفها Loaf، تُثبَّت من مستودعات تختارها.",
   "Remove all": "إزالة الكل",
   "This does not look like a plugin repository.": "لا يبدو هذا مستودع إضافات.",
-  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
-    "الصق رابط بيان مستودع تثق به. لا يثبّت Harbor شيئًا حتى تختار ذلك.",
-  "This version of Harbor does not run Android extensions.":
-    "هذا الإصدار من Harbor لا يشغّل إضافات Android.",
+  "Paste the manifest link of a repository you trust. Loaf installs nothing until you choose to.":
+    "الصق رابط بيان مستودع تثق به. لا يثبّت Loaf شيئًا حتى تختار ذلك.",
+  "This version of Loaf does not run Android extensions.":
+    "هذا الإصدار من Loaf لا يشغّل إضافات Android.",
 };
 
 export default plugins;

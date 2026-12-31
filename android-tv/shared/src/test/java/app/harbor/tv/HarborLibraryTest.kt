@@ -14,7 +14,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The watchlist and addons Harbor keeps for a profile without a Stremio login. */
+/** The watchlist and addons Loaf keeps for a profile without a Stremio login. */
 class HarborLibraryTest {
     private val film = Meta(id = "tmdb:1", type = "movie", name = "Film", poster = "p", imdb_id = "tt1")
     private val show = Meta(id = "tt2", type = "series", name = "Show")

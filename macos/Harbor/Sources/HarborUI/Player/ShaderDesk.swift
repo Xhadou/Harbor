@@ -2,7 +2,7 @@ import Foundation
 import HarborKit
 import Observation
 
-/// Fetches shader files into Harbor's folder, for the player and for Settings (shaders.rs, anime4k.rs).
+/// Fetches shader files into Loaf's folder, for the player and for Settings (shaders.rs, anime4k.rs).
 @MainActor
 @Observable
 final class ShaderDesk {

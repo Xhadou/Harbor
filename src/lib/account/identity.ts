@@ -54,7 +54,7 @@ export async function loginIdentity(username: string, password: string): Promise
   await authenticate("/identity/api/login", username, password);
 }
 
-/** The account the password is asked for; one Harbor signed this device out of still counts. */
+/** The account the password is asked for; one Loaf signed this device out of still counts. */
 export function accountUsername(): string | null {
   return currentAuthor()?.username ?? endedUsername();
 }

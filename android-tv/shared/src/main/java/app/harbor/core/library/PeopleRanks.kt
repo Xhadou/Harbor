@@ -6,7 +6,7 @@ import app.harbor.tv.Meta
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 
-/** The lists the People page switches between, as Harbor's service publishes them every week. */
+/** The lists the People page switches between, as Loaf's service publishes them every week. */
 enum class PeopleSource(private val key: String, private val aboutKey: String) {
     trending(trKey("Trending"), trKey("People from the week's hottest titles, weighted by what is being talked about.")),
     tmdb(trKey("Top on TMDB"), trKey("Steady popularity across TMDB right now.")),

@@ -58,7 +58,7 @@ struct SeasonDownloadView: View {
     @ViewBuilder private var content: some View {
         if let packs = season.packs {
             if packs.isEmpty { none.transition(.opacity) } else {
-                Text(tr("Choose one season package. Harbor will match and download every available episode from it."))
+                Text(tr("Choose one season package. Loaf will match and download every available episode from it."))
                     .font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.bottom, 4)
                 if let note = season.note { said(note).padding(.bottom, 4) }
                 ForEach(Array(packs.enumerated()), id: \.offset) { i, s in row(s.parsed, i).id(i) }
@@ -114,8 +114,8 @@ struct SeasonDownloadView: View {
                 .frame(width: 56, height: 56).background(Circle().fill(Theme.fillWell))
             VStack(spacing: 8) {
                 Text(tr("No season package found")).font(.system(size: 24, weight: .bold)).foregroundStyle(Theme.ink)
-                Text(season.others ? tr("Harbor found episode sources for {season}, but none of them is a single downloadable package. It can still fetch the episodes one at a time.", ["season": name])
-                        : tr("None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.", ["season": name]))
+                Text(season.others ? tr("Loaf found episode sources for {season}, but none of them is a single downloadable package. It can still fetch the episodes one at a time.", ["season": name])
+                        : tr("None of your addons returned a downloadable package for {season}. Loaf can still fetch the episodes one at a time, or you can refresh the sources.", ["season": name]))
                     .font(Typeface.body).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).lineSpacing(3).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 480)
             }
             HStack(spacing: 10) {

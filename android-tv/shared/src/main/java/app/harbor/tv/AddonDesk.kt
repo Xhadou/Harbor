@@ -177,7 +177,7 @@ class AddonDesk internal constructor(
     }
 
     /**
-     * What waits on this device goes into Harbor's own list, once that can be written, as if it were installed now:
+     * What waits on this device goes into Loaf's own list, once that can be written, as if it were installed now:
      * the same addon with other options is replaced, so none is there twice. A Stremio account's is left as it is.
      */
     suspend fun settle() {

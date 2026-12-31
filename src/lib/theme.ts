@@ -1,7 +1,7 @@
 import { MAC_COLORS } from "./mac-chrome";
 import { osClass } from "./platform";
 
-// Harbor has one look. This file applies it at startup: the palette and the typeface as
+// Loaf has one look. This file applies it at startup: the palette and the typeface as
 // custom properties on the root element, and the fixed layout / card / button markers the
 // stylesheet keys off. Nothing here is chosen by the user.
 

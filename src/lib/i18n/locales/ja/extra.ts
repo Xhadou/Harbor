@@ -3,8 +3,8 @@ const extra: Record<string, string> = {
   "{count} community ratings on stremio-addons.net":
     "stremio-addons.netでのコミュニティ評価{count}件",
   "{count} selected": "{count}件選択中",
-  "{count} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "このセッションでトラッカーのリクエストを{count}件ブロックしました。Harbor自体はテレメトリを一切送信しません。",
+  "{count} tracker request blocked this session. Loaf itself sends zero telemetry.":
+    "このセッションでトラッカーのリクエストを{count}件ブロックしました。Loaf自体はテレメトリを一切送信しません。",
   "{d}d ago": "{d}日前",
   "{h}h ago": "{h}時間前",
   "{langs} only": "{langs}のみ",
@@ -52,10 +52,10 @@ const extra: Record<string, string> = {
   "24/7": "24時間365日",
   "4 digits": "4桁",
   "5s": "5秒",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
-    "ブラウザで AniList のタブが開きました。そこで Harbor を承認し、そのタブ上部のアドレス（トークンが表示されていればそれ）をコピーして、下に貼り付けてください。",
-  "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
-    "ブラウザでMyAnimeListのタブが開きました。そこでHarborを承認し、コードまたはページのURLをコピーして下に貼り付けてください。",
+  "A browser tab opened on AniList. Approve Loaf there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "ブラウザで AniList のタブが開きました。そこで Loaf を承認し、そのタブ上部のアドレス（トークンが表示されていればそれ）をコピーして、下に貼り付けてください。",
+  "A browser tab opened on MyAnimeList. Approve Loaf there, then copy the code or the page URL and paste it below.":
+    "ブラウザでMyAnimeListのタブが開きました。そこでLoafを承認し、コードまたはページのURLをコピーして下に貼り付けてください。",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
     "お子様向け作品、大きな画像、ワンタップ再生、視聴時間制限を備えた、安全でシンプルなスペースです。",
   "A-Z": "A-Z",
@@ -65,10 +65,10 @@ const extra: Record<string, string> = {
   "Access denied": "アクセスが拒否されました",
   "Ad {n}": "広告 {n}",
   Add: "追加",
-  "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
-    "Harborのウォッチリストから{n}件の作品をTraktに追加しますか？Traktにすでにある作品はスキップされます。",
-  "Add {n} titles from your Trakt watchlist to Harbor?":
-    "Traktのウォッチリストから{n}件の作品をHarborに追加しますか？",
+  "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.":
+    "Loafのウォッチリストから{n}件の作品をTraktに追加しますか？Traktにすでにある作品はスキップされます。",
+  "Add {n} titles from your Trakt watchlist to Loaf?":
+    "Traktのウォッチリストから{n}件の作品をLoafに追加しますか？",
   "Add {title} to MyAnimeList": "{title}をMyAnimeListに追加",
   "Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.":
     "ほかの人のプロフィールを追加すると、それぞれが自分専用の「視聴を続ける」、視聴履歴、進捗を利用できます。",
@@ -81,7 +81,7 @@ const extra: Record<string, string> = {
   "Add to MAL": "MALに追加",
   "Add to watchlist": "ウォッチリストに追加",
   added: "追加済み",
-  "Added {n} to your Harbor watchlist": "Harborのウォッチリストに{n}件追加しました",
+  "Added {n} to your Loaf watchlist": "Loafのウォッチリストに{n}件追加しました",
   "Added to stremio-addons.net in the last 14 days": "過去14日間にstremio-addons.netへ追加",
   "Adds a Seasons/Arcs switch on shows that have a story-arc grouping (like One Piece), so you can browse by saga instead of scrolling seasons. Needs a TMDB key. Off by default.":
     "ストーリーアークで分類された作品（One Pieceなど）に「シーズン／アーク」切り替えを追加します。シーズンをスクロールする代わりに、サーガ別に閲覧できます。TMDBキーが必要です。デフォルトではオフです。",
@@ -128,10 +128,10 @@ const extra: Record<string, string> = {
   "Ask a grown-up to switch profiles.": "大人にプロフィールを切り替えてもらってね。",
   "Ask before leaving": "終了前に確認",
   "at {time}": "{time}に",
-  "Authorize Harbor on AniList": "AniListでHarborを認証",
-  "Authorize Harbor on MyAnimeList": "MyAnimeListでHarborを認証",
-  "Authorize Harbor on Simkl": "SimklでHarborを認証",
-  "Authorize Harbor on Trakt": "TraktでHarborを認証",
+  "Authorize Loaf on AniList": "AniListでLoafを認証",
+  "Authorize Loaf on MyAnimeList": "MyAnimeListでLoafを認証",
+  "Authorize Loaf on Simkl": "SimklでLoafを認証",
+  "Authorize Loaf on Trakt": "TraktでLoafを認証",
   "Authorized {when}": "{when}に認証済み",
   "Auto is best for most people. mpv handles the trickiest 4K, HDR, and audio formats.":
     "ほとんどの場合は「自動」がおすすめです。mpvなら、特に扱いの難しい4K、HDR、音声形式にも対応できます。",
@@ -180,8 +180,8 @@ const extra: Record<string, string> = {
   "Cache location": "キャッシュの保存先",
   Calendar: "カレンダー",
   Canceled: "キャンセル済み",
-  "Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.":
-    "キャッシュが使用できるディスク容量を制限します。上限を超えると、Harborは古いファイルから削除します。起動時とストリーム終了時に適用されます。",
+  "Cap how much disk the cache can use. When it goes over, Loaf deletes the oldest files first. Enforced on launch and as streams close.":
+    "キャッシュが使用できるディスク容量を制限します。上限を超えると、Loafは古いファイルから削除します。起動時とストリーム終了時に適用されます。",
   Catalog: "カタログ",
   categories: "カテゴリ",
   category: "カテゴリ",
@@ -318,8 +318,8 @@ const extra: Record<string, string> = {
   "Episode details": "エピソード詳細",
   "Episode ordering": "エピソードの順序",
   "Esc exits fullscreen first": "Escで先に全画面表示を終了",
-  "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
-    "このHarborを使う人ごとに、視聴履歴、アバター、カラー、任意のPINを設定できます。いつでも切り替えられます。",
+  "Everyone who uses this Loaf gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
+    "このLoafを使う人ごとに、視聴履歴、アバター、カラー、任意のPINを設定できます。いつでも切り替えられます。",
   Experimental: "試験的機能",
   Expiring: "期限間近",
   Explore: "見つける",
@@ -371,10 +371,10 @@ const extra: Record<string, string> = {
   "Group episodes by story arc": "エピソードをストーリーアーク別にまとめる",
   Grouped: "グループ化済み",
   "Grown-ups only": "大人のみ",
-  "Harbor keeps your MyAnimeList watch progress in sync.":
-    "HarborがMyAnimeListの視聴進捗を同期します。",
-  "Harbor ranking puts the best-scoring sources first. Addon order follows your addon priority (organize it in Addons, Installed tab, Reorder) and keeps each addon's results in the order it returned them, like the Stremio and Vidi apps.":
-    "Harborランキングでは、スコアの高いソースが先に表示されます。アドオン順では、設定したアドオンの優先順位（「アドオン」>「インストール済み」タブ>「並べ替え」で設定）に従い、各アドオンの結果はStremioやVidiと同様に返された順序のまま表示されます。",
+  "Loaf keeps your MyAnimeList watch progress in sync.":
+    "LoafがMyAnimeListの視聴進捗を同期します。",
+  "Loaf ranking puts the best-scoring sources first. Addon order follows your addon priority (organize it in Addons, Installed tab, Reorder) and keeps each addon's results in the order it returned them, like the Stremio and Vidi apps.":
+    "Loafランキングでは、スコアの高いソースが先に表示されます。アドオン順では、設定したアドオンの優先順位（「アドオン」>「インストール済み」タブ>「並べ替え」で設定）に従い、各アドオンの結果はStremioやVidiと同様に返された順序のまま表示されます。",
   HDR: "HDR",
   "HDR to SDR: Off": "HDRからSDR: オフ",
   "HDR to SDR: On": "HDRからSDR: オン",
@@ -388,8 +388,8 @@ const extra: Record<string, string> = {
   "Hides the button on its own after a few seconds so a wrong one doesn't sit there the whole episode.":
     "数秒後にボタンを自動で隠し、誤ったボタンがエピソード中ずっと表示されないようにします。",
   "High-quality episode images": "高画質のエピソード画像",
-  "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly.":
-    "CtrlまたはCmdを押しながらスクロールすると、Harborのインターフェースを滑らかに拡大・縮小できます。",
+  "Hold Ctrl or Cmd and scroll to resize Loaf's interface smoothly.":
+    "CtrlまたはCmdを押しながらスクロールすると、Loafのインターフェースを滑らかに拡大・縮小できます。",
   "Home hero shadow": "ホームのメインビジュアルの影",
   "Home languages": "ホームの言語",
   "Home Rail Settings": "ホームの行設定",
@@ -545,8 +545,8 @@ const extra: Record<string, string> = {
   "OpenRouter API key (sk-or-...)": "OpenRouter APIキー（sk-or-...）",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple accounts.":
     "ブラウザでStremioを開きます。メールアドレス、Facebook、Appleのアカウントに対応しています。",
-  "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Harbor writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
-    "ライブラリ → ローカルタブの設定です。自分のドライブからスキャンするフォルダーを指定できます。メタデータをエクスポートすると、HarborはKodi形式の.nfoを作成し、各ファイルと同じ場所に以下のサイズでアートワークをダウンロードします。",
+  "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Loaf writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
+    "ライブラリ → ローカルタブの設定です。自分のドライブからスキャンするフォルダーを指定できます。メタデータをエクスポートすると、LoafはKodi形式の.nfoを作成し、各ファイルと同じ場所に以下のサイズでアートワークをダウンロードします。",
   "or use email": "またはメールアドレスを使用",
   "out of 5": "5点満点",
   "Output device": "出力デバイス",
@@ -562,19 +562,19 @@ const extra: Record<string, string> = {
   peers: "ピア",
   "Peers, speed and progress while a torrent streams. Sits clear of the exit button, top left.":
     "トレント再生中のピア数、速度、進行状況を表示します。左上に配置され、終了ボタンと重なりません。",
-  "Pick a display and body pairing, or upload your own font to use across Harbor.":
-    "見出し用と本文用のフォントの組み合わせを選ぶか、独自のフォントをアップロードしてHarbor全体に適用できます。",
+  "Pick a display and body pairing, or upload your own font to use across Loaf.":
+    "見出し用と本文用のフォントの組み合わせを選ぶか、独自のフォントをアップロードしてLoaf全体に適用できます。",
   "Pick a look. Every color and surface updates instantly.":
     "外観を選んでください。すべての色とサーフェスがすぐに更新されます。",
-  "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
+  "Pick a source once and Loaf keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
     "一度ソースを選ぶと、同じリリースからそのシーズンの残りを続けて再生するため、選び直す必要はありません。debridのシーズンパックで最も効果的です。アニメには適用されません。",
   "Pick a video": "動画を選ぶ",
   "Pick a World": "世界を選ぶ",
   "Pick an avatar": "アバターを選ぶ",
   "Pick OLED for perfect-black panels to unlock shadow detail in tonemapped HDR.":
     "完全な黒を表示できるパネルではOLEDを選ぶと、トーンマッピングされたHDRの暗部ディテールを引き出せます。",
-  "Pick which audio and subtitle languages Harbor reaches for first.":
-    "Harborで優先する音声と字幕の言語を選んでください。",
+  "Pick which audio and subtitle languages Loaf reaches for first.":
+    "Loafで優先する音声と字幕の言語を選んでください。",
   "Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet.":
     "アニメカードに表示する評価を選びます。IMDb評価がまだない作品ではMAL評価を表示します。",
   "Pick your source": "ソースを選択",
@@ -715,8 +715,8 @@ const extra: Record<string, string> = {
   "Service-specific browsing needs a TMDB key. Pick All / Movies / Shows to browse via Cinemeta.":
     "サービス別に閲覧するにはTMDBキーが必要です。Cinemetaで閲覧するには「すべて」/「映画」/「シリーズ」を選択してください。",
   "Set to where the video is right now": "動画の現在位置に設定",
-  "Set your MyAnimeList profile picture as your Harbor avatar.":
-    "MyAnimeListのプロフィール画像をHarborのアバターに設定します。",
+  "Set your MyAnimeList profile picture as your Loaf avatar.":
+    "MyAnimeListのプロフィール画像をLoafのアバターに設定します。",
   Shadow: "影",
   Show: "表示",
   "Show {n} more reviews": "さらに{n}件のレビューを表示",
@@ -726,8 +726,8 @@ const extra: Record<string, string> = {
     "プレイヤーの操作ボタンが非表示でも、音量を変更したときに音量表示を短時間表示します。キーボードやスクロールホイールによる変更も常に確認できます。",
   "Show a Skip button when a known injected ad plays, and a small report button on new releases so you can mark ads for review.":
     "既知の埋め込み広告が再生されたときに「スキップ」ボタンを表示します。また、新作には小さな報告ボタンを表示し、広告を確認対象として報告できます。",
-  "Show a Skip Intro / Skip Credits button when Harbor detects one. Turn this off to never show it. You can also tap the X on the button to dismiss a wrong one for the rest of the episode.":
-    "Harborが検出したときに「イントロをスキップ」/「クレジットをスキップ」ボタンを表示します。今後一切表示しない場合はオフにしてください。誤検出の場合はボタンのXをタップすると、そのエピソード中は非表示にできます。",
+  "Show a Skip Intro / Skip Credits button when Loaf detects one. Turn this off to never show it. You can also tap the X on the button to dismiss a wrong one for the rest of the episode.":
+    "Loafが検出したときに「イントロをスキップ」/「クレジットをスキップ」ボタンを表示します。今後一切表示しない場合はオフにしてください。誤検出の場合はボタンのXをタップすると、そのエピソード中は非表示にできます。",
   "Show an “on disk” badge on cards": "カードに「ディスク上」バッジを表示",
   "Show audience score on cards": "カードに視聴者スコアを表示",
   "Show comments on detail pages": "詳細ページにコメントを表示",
@@ -759,8 +759,8 @@ const extra: Record<string, string> = {
   "Show release name": "リリース名を表示",
   "Show Trakt score on cards": "カードにTraktスコアを表示",
   "Show Up Next on Simkl rail": "Simklレールに「次に見る」を表示",
-  "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
-    "OS標準のタイトルバーに、最小化、最大化、閉じるボタンを表示します。動画の再生中を含め、どの画面からでも操作できます。オフにすると、Harbor内蔵のウィンドウボタンを使用します。",
+  "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Loaf's built-in window buttons.":
+    "OS標準のタイトルバーに、最小化、最大化、閉じるボタンを表示します。動画の再生中を含め、どの画面からでも操作できます。オフにすると、Loaf内蔵のウィンドウボタンを使用します。",
   Shows: "番組",
   "Shows each episode's rating. Add your free OMDb API key for real IMDb scores; without it, ratings fall back to TMDB.":
     "各エピソードの評価を表示します。実際のIMDbスコアを表示するには、無料のOMDb APIキーを追加してください。未設定の場合はTMDBの評価が使用されます。",
@@ -774,8 +774,8 @@ const extra: Record<string, string> = {
   "Skip injected ad?": "挿入広告をスキップしますか？",
   "Skip injected ads automatically": "挿入広告を自動でスキップ",
   "Skip intros & credits": "イントロとクレジットをスキップ",
-  "Skip the 'stream over peer-to-peer?' prompt and start uncached torrents immediately. Harbor remembers your choice after the first confirmation anyway.":
-    "「peer-to-peerでストリーミングしますか？」という確認を省略し、キャッシュされていないトレントをすぐに開始します。いずれにしても、Harborは最初の確認後に選択を記憶します。",
+  "Skip the 'stream over peer-to-peer?' prompt and start uncached torrents immediately. Loaf remembers your choice after the first confirmation anyway.":
+    "「peer-to-peerでストリーミングしますか？」という確認を省略し、キャッシュされていないトレントをすぐに開始します。いずれにしても、Loafは最初の確認後に選択を記憶します。",
   "Skip Who's watching and always start as this profile. PIN-locked profiles can't be a default.":
     "「視聴するプロフィール」を省略し、常にこのプロフィールで開始します。PINでロックされたプロフィールはデフォルトにできません。",
   "skipped {n} anime": "{n}件のアニメをスキップしました",
@@ -805,8 +805,8 @@ const extra: Record<string, string> = {
   "Stream cache": "ストリームキャッシュ",
   "Stream descriptions": "ストリームの説明",
   "Stream quality in player": "プレイヤーにストリーム品質を表示",
-  "Stream torrents straight from Harbor's built-in engine when you have no debrid set up, or a torrent isn't cached. This connects to peers over your own connection. Turn off to only ever play debrid and direct links.":
-    "debridが未設定の場合や、トレントがキャッシュされていない場合に、Harbor内蔵エンジンでトレントを直接ストリーミングします。お使いの回線からピアへ接続します。debridと直接リンクのみを再生するにはオフにしてください。",
+  "Stream torrents straight from Loaf's built-in engine when you have no debrid set up, or a torrent isn't cached. This connects to peers over your own connection. Turn off to only ever play debrid and direct links.":
+    "debridが未設定の場合や、トレントがキャッシュされていない場合に、Loaf内蔵エンジンでトレントを直接ストリーミングします。お使いの回線からピアへ接続します。debridと直接リンクのみを再生するにはオフにしてください。",
   "Streaming quality": "ストリーミング品質",
   Streams: "ストリーム",
   Studio: "スタジオ",
@@ -864,8 +864,8 @@ const extra: Record<string, string> = {
   "Top 10 Series on {name}": "{name}のシリーズトップ10",
   "Top left": "左上",
   "Top right": "右上",
-  "Track everything you watch, see your watchlist, and get personalized recommendations on Harbor's home page. Free at trakt.tv.":
-    "視聴した作品をすべて記録し、ウォッチリストの確認や、Harborのホームであなた向けのおすすめを利用できます。trakt.tvで無料で登録できます。",
+  "Track everything you watch, see your watchlist, and get personalized recommendations on Loaf's home page. Free at trakt.tv.":
+    "視聴した作品をすべて記録し、ウォッチリストの確認や、Loafのホームであなた向けのおすすめを利用できます。trakt.tvで無料で登録できます。",
   "Track people": "人物をフォロー",
   Trakt: "Trakt",
   "Trakt account limit reached. Upgrade to Trakt VIP or trim your watchlist.":
@@ -935,8 +935,8 @@ const extra: Record<string, string> = {
   "When a movie or episode starts, briefly show its IMDb parental guide (violence, profanity, substances, frightening scenes and more) with severity. Fades on its own.":
     "映画やエピソードの開始時に、IMDbのペアレンタルガイド（暴力、暴言、薬物、恐怖を伴うシーンなど）を深刻度とともに短時間表示します。自動的に消えます。",
   "When a title is in your local library": "作品がローカルライブラリにある場合",
-  "When auto-playing the next episode, keep the same release/source you were just watching instead of Harbor's top-ranked stream. Falls back to the best stream if that source isn't available.":
-    "次のエピソードを自動再生するとき、Harborで最上位のストリームではなく、直前まで見ていたものと同じリリースまたはソースを使用します。そのソースが利用できない場合は、最適なストリームを使用します。",
+  "When auto-playing the next episode, keep the same release/source you were just watching instead of Loaf's top-ranked stream. Falls back to the best stream if that source isn't available.":
+    "次のエピソードを自動再生するとき、Loafで最上位のストリームではなく、直前まで見ていたものと同じリリースまたはソースを使用します。そのソースが利用できない場合は、最適なストリームを使用します。",
   "When in fullscreen, Esc leaves fullscreen instead of closing the player. Press Esc again to close. Turn off to make Esc always close.":
     "全画面表示中は、Escでプレイヤーを閉じずに全画面表示を終了します。もう一度Escを押すと閉じます。Escで常に閉じるにはオフにしてください。",
   "When you exit fullscreen, return the window to exactly where it was. Turn off to center it on screen instead.":

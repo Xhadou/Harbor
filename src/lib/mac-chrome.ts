@@ -49,13 +49,13 @@ export function macLayout<L extends string>(layout: L, os: OsClass): L | "sideba
   return os === "macos" ? "sidebar" : layout;
 }
 
-// Harbor's "borderless" fullscreen works by removing window decorations, which
+// Loaf's "borderless" fullscreen works by removing window decorations, which
 // would throw away the system frame. macOS has real full screen instead.
 export function macFullscreenMode<M extends string>(mode: M, os: OsClass): M | "fullscreen" {
   return os === "macos" && mode === "borderless" ? "fullscreen" : mode;
 }
 
-// Harbor's shortcuts were written for Ctrl. The ones a Mac user reaches for
+// Loaf's shortcuts were written for Ctrl. The ones a Mac user reaches for
 // with Command get a Command default here; a shortcut the user rebound keeps
 // their choice. Player shortcuts on Ctrl+digit stay: Command+digit belongs to
 // the Go menu, and Command+H hides the app.

@@ -49,7 +49,7 @@ struct SubtitleStep: View {
                 .background(.black.opacity(0.35), in: .rect(cornerRadius: 22))
                 .clipShape(.rect(cornerRadius: 22))
                 HStack {
-                    Button(tr("Skip, let Harbor choose")) { app.start(request, with: nil) }
+                    Button(tr("Skip, let Loaf choose")) { app.start(request, with: nil) }
                         .buttonStyle(.plain).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.inkMuted)
                     Spacer(minLength: 12)
                     FilmPill(tr("Start playback"), symbol: "play.fill", prominent: true, action: go).disabled(waiting && picked == nil).opacity(waiting && picked == nil ? 0.5 : 1)
@@ -143,7 +143,7 @@ struct SubtitleStep: View {
                         HStack(spacing: 8) { ProgressView().controlSize(.small); Text(tr("Finding subtitles…")).font(Typeface.small).foregroundStyle(.white.opacity(0.6)); Spacer(minLength: 0) }
                             .padding(.horizontal, 12).padding(.vertical, 10)
                     } else if finder.searched, found.isEmpty {
-                        PanelNote(text: tr("No subtitles found. Start anyway, Harbor keeps looking while you watch."))
+                        PanelNote(text: tr("No subtitles found. Start anyway, Loaf keeps looking while you watch."))
                     }
                 }
                 .padding(10)

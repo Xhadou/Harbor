@@ -41,8 +41,8 @@ const dynamic: Record<string, string> = {
   Mon: "الاثنين",
   Opening: "البداية",
   Packaged: "مجمّع",
-  "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
-    "اختر مصدرًا مرة واحدة، وسيواصل Harbor تشغيل بقية الموسم من الإصدار نفسه دون إعادة الاختيار. يعمل بأفضل صورة مع حزمة موسم عبر debrid، ولا يُستخدم مع الأنمي.",
+  "Pick a source once and Loaf keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
+    "اختر مصدرًا مرة واحدة، وسيواصل Loaf تشغيل بقية الموسم من الإصدار نفسه دون إعادة الاختيار. يعمل بأفضل صورة مع حزمة موسم عبر debrid، ولا يُستخدم مع الأنمي.",
   Sat: "السبت",
   "Save .txt": "حفظ ملف .txt",
   "Saves a .txt of your watched anime + series entries so we can see the exact shape and finish the fix. Just titles, ids, and episode numbers.":

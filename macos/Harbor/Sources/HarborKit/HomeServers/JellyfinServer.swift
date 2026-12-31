@@ -10,7 +10,7 @@ struct JellyfinServer: ServerAdapter {
 
     /// Some Jellyfins refuse a request with Emby's older header, so each gets only its own.
     private static func headers(emby: Bool, token: String?) -> [String: String] {
-        let value = #"MediaBrowser Client="Harbor", Device="Harbor", DeviceId="harbor", Version="1""# + (token.map { #", Token="\#($0)""# } ?? "")
+        let value = #"MediaBrowser Client="Loaf", Device="Loaf", DeviceId="harbor", Version="1""# + (token.map { #", Token="\#($0)""# } ?? "")
         return ["Accept": "application/json", emby ? "X-Emby-Authorization" : "Authorization": value]
     }
 
@@ -249,7 +249,7 @@ struct JellyfinServer: ServerAdapter {
             "EnableDirectPlay": false, "EnableDirectStream": false, "EnableTranscoding": true, "AllowVideoStreamCopy": false, "AllowAudioStreamCopy": false,
             "PlaySessionId": .string(session),
             "DeviceProfile": [
-                "Name": "Harbor", "MaxStreamingBitrate": JSON(bits), "MaxStaticBitrate": JSON(bits), "MusicStreamingTranscodingBitrate": 192_000,
+                "Name": "Loaf", "MaxStreamingBitrate": JSON(bits), "MaxStaticBitrate": JSON(bits), "MusicStreamingTranscodingBitrate": 192_000,
                 "DirectPlayProfiles": [],
                 "TranscodingProfiles": [[
                     "Container": "ts", "Type": "Video", "VideoCodec": "h264", "AudioCodec": "aac", "Protocol": "hls", "Context": "Streaming",

@@ -19,7 +19,7 @@ class StremioLoginsTest {
         assertNull(vaultProblem { true })
         assertEquals("This device needs your key", vaultProblem { false })
         assertEquals(networkFailure().message, vaultProblem { throw networkFailure() })
-        assertEquals("Couldn't reach Harbor. Check your connection and try again.", vaultProblem { throw IllegalStateException("made-up-key") })
+        assertEquals("Couldn't reach Loaf. Check your connection and try again.", vaultProblem { throw IllegalStateException("made-up-key") })
     }
 
     @Test fun aSignOutTakesTheLoginTypedHereAlong() {

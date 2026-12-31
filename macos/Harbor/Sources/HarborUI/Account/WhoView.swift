@@ -418,7 +418,7 @@ private struct Rows: Layout {
 
 // MARK: PIN
 
-/// The lock in front of a profile: its PIN, or the Harbor password when it is forgotten.
+/// The lock in front of a profile: its PIN, or the Loaf password when it is forgotten.
 struct PinView: View {
     let model: AppModel
     let profile: Profile

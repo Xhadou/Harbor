@@ -22,7 +22,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const APP = "Harbor.app";
+const APP = "Loaf.app";
 const BUNDLE_ID = "app.harbor.mac";
 const DOWNLOADS = "https://github.com/Xhadou/Harbor/releases/download";
 
@@ -32,11 +32,11 @@ const DEVELOPMENT = ["HARBOR_DEVELOPMENT_BUILD", "HARBOR_DEV_DRIVE"];
 /** What the files on the release `version` are called (as mac-edition.sh has them). */
 export function releaseFiles(version) {
   return {
-    image: "Harbor.dmg",
+    image: "Loaf.dmg",
     archive: `harbor-v${version}-macos-arm64.app.tar.gz`,
     // This app's, and the one the React app reads, which it takes this app from.
     feeds: ["latest-swift.json", "latest.json"],
-    source: "Harbor-source.tar",
+    source: "Loaf-source.tar",
   };
 }
 

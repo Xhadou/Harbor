@@ -44,7 +44,7 @@ private struct CurfewView: View {
                 VStack(spacing: 0) {
                     HarborMark(size: 56)
                     Text(tr("Time's up!")).font(.system(size: 44, weight: .semibold)).foregroundStyle(Theme.ink).padding(.top, 24)
-                    Text(tr("The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups."))
+                    Text(tr("The ship is sailing away. Thanks for watching with Loaf, it's time to listen to your grown-ups."))
                         .font(.system(size: 16)).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).lineSpacing(3)
                         .frame(maxWidth: 440).padding(.top, 16)
                     if !guarded {

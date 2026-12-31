@@ -39,7 +39,7 @@ data class OwnerRecord(val on: Boolean, val t: Long)
  *
  * The documents are kept as the server sent them, still sealed. What is read of them stays open
  * in memory while its profile is on ([closeOpened]) and is never written down. The key itself
- * sits in the app's private preferences next to the Harbor and Stremio tokens: on a TV those are
+ * sits in the app's private preferences next to the Loaf and Stremio tokens: on a TV those are
  * what an attacker with the app's data would already have.
  */
 class Vault(
@@ -180,7 +180,7 @@ class Vault(
         prefs.edit().putString(keyName(account), VaultCrypto.toBase64(raw)).apply()
     }
 
-    /** A Harbor sign-out forgets the key and the documents, as the Mac does. */
+    /** A Loaf sign-out forgets the key and the documents, as the Mac does. */
     fun forget() {
         val e = prefs.edit().remove(DOCS)
         prefs.all.keys.filter { it.startsWith("vaultKey.") || it.startsWith("passwordKey.") || it.startsWith("offeredKey.") }.forEach { e.remove(it) }
@@ -443,7 +443,7 @@ class Vault(
         editSealed(syncId, "vault") { it["stremio"] = over(it["stremio"], buildJsonObject { put("authKey", authKey); put("user", user) }) }
 
     /**
-     * Seals a Stremio sign-in this TV made before its Harbor account into a profile that has none
+     * Seals a Stremio sign-in this TV made before its Loaf account into a profile that has none
      * yet, so the profile's other devices sign in with it too. One the profile already has stays:
      * it may be newer, or another device's.
      */
@@ -548,7 +548,7 @@ class Vault(
      * Writes the profile's plain `settings` document: `change` gets what the service holds now, or
      * `seed()` for a profile that has none, and returns the whole next document. The Mac replaces
      * its copy with what it pulls (layout-sync/sections.ts), so every field goes, not only the
-     * changed ones. Again on a conflict. False when there is no Harbor account to write to; a
+     * changed ones. Again on a conflict. False when there is no Loaf account to write to; a
      * failure to send throws a [HarborException].
      */
     suspend fun writeSettings(syncId: String, seed: () -> JsonObject, change: (JsonObject) -> JsonObject): Boolean =
@@ -656,7 +656,7 @@ class Vault(
             val requests = fresh("requests")
             val responses = fresh("responses")
             change(requests, responses)
-            // What a newer Harbor put beside them stays, and the document with it.
+            // What a newer Loaf put beside them stays, and the document with it.
             val rest = value.orEmpty() - "requests" - "responses"
             val next = if (rest.isNotEmpty()) JsonObject(rest + mapOf("requests" to JsonObject(requests), "responses" to JsonObject(responses)))
             else if (requests.isEmpty() && responses.isEmpty()) null

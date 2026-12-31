@@ -107,7 +107,7 @@ extension AppModel {
         }
     }
 
-    /// The link the released app shares, which opens the title in Harbor.
+    /// The link the released app shares, which opens the title in Loaf.
     func copyLink(_ t: TitleRef) {
         Task {
             let known = await browse?.resolved(t) ?? t

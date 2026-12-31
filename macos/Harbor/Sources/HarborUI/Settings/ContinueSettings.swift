@@ -6,7 +6,7 @@ import SwiftUI
 extension SettingsCatalog {
     static let homeStyle = SettingsSection(title: trKey("Home style"), subtitle: trKey("The shape of the whole Home page. Everything below tunes the rows inside it."),
                                            rows: [toggle("homeMode", trKey("Home style"))], view: .choices("homeMode", [
-        SettingsChoice(value: "harbor", label: trKey("Harbor curated"), desc: trKey("Hero carousel, Top 10, Trending, In Theaters, per-service rails. Addon catalogs append underneath, deduped.")),
+        SettingsChoice(value: "harbor", label: trKey("Loaf curated"), desc: trKey("Hero carousel, Top 10, Trending, In Theaters, per-service rails. Addon catalogs append underneath, deduped.")),
         SettingsChoice(value: "classic", label: trKey("Classic Stremio"), desc: trKey("Continue Watching, then your installed addons. Every catalog renders as its own row, install order, no dedup, no hero.")),
     ]))
 
@@ -27,7 +27,7 @@ extension SettingsCatalog {
     }
 
     static let continuePictures = SettingsSection(title: trKey("Continue Watching screenshots"),
-        subtitle: trKey("When you back out of a title, Harbor saves a frame so the Continue Watching card looks like the spot you left. Tune how long they stick around, or wipe them all."), rows: [
+        subtitle: trKey("When you back out of a title, Loaf saves a frame so the Continue Watching card looks like the spot you left. Tune how long they stick around, or wipe them all."), rows: [
         SettingsRow(id: "cwSnapshotRetentionDays", label: trKey("Keep frames for"), desc: trKey("Frames older than this are cleared automatically. Default is 30 days."), control: .menu { _ in
             [0, 7, 30, 90, 180, 365].map { n in SettingsOption(value: JSON(n), label: n == 0 ? tr("None") : Self.days(n), plain: true) }
         }),

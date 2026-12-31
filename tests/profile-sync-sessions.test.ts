@@ -171,7 +171,7 @@ test("an end is not undone by the ended device's own heartbeat written before it
   const srv = server();
   const a = device(srv);
   const now = Date.now();
-  const base = { name: "Mac", app: "Harbor", os: "macOS", signedInAt: now - 1000 };
+  const base = { name: "Mac", app: "Loaf", os: "macOS", signedInAt: now - 1000 };
   const ended = {
     id: "x",
     ...base,
@@ -191,7 +191,7 @@ test("an end is not undone by the ended device's own heartbeat written before it
 test("a write dated in the future does not win the merge", () => {
   const a = device(server());
   const now = Date.now();
-  const base = { name: "Mac", app: "Harbor", os: "macOS", signedInAt: now };
+  const base = { name: "Mac", app: "Loaf", os: "macOS", signedInAt: now };
   const real = { id: "x", ...base, lastSeen: now, updatedAt: now };
   const forged = { id: "x", ...base, name: "Forged", lastSeen: now, updatedAt: now + 3600_000 };
   assert.equal(

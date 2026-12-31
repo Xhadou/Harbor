@@ -8,7 +8,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * A refusal or failure from Harbor's servers, with `message` already fit to show.
+ * A refusal or failure from Loaf's servers, with `message` already fit to show.
  * `status` is 0 when the servers were not reached at all; `about` which of the things typed it is about,
  * where it is one of them alone.
  */
@@ -60,8 +60,8 @@ private val BY_REASON = mapOf(
 
 private const val TOO_LARGE = "That is too much to sync. Older entries were dropped, but it still did not fit."
 private const val VALIDATION = "Please check the details you entered and try again."
-private const val NETWORK = "Couldn't reach Harbor. Check your connection and try again."
-private const val UNAVAILABLE = "Harbor isn't answering right now. Try again in a moment."
+private const val NETWORK = "Couldn't reach Loaf. Check your connection and try again."
+private const val UNAVAILABLE = "Loaf isn't answering right now. Try again in a moment."
 private const val GENERIC = "Something went wrong. Try again."
 
 /** What to tell the user for a service `{error}` code (and `message` reason), else for the HTTP status alone. */
@@ -107,7 +107,7 @@ internal fun networkFailure() = HarborException(0, "network", tr(NETWORK))
 internal fun unexpectedAnswer() = HarborException(0, "unexpected", tr(GENERIC))
 
 /** Every attempt met a newer revision of the document: others keep writing it. */
-internal fun keptRefusing() = HarborException(409, "conflict", tr("Harbor kept refusing the change. Try again in a moment."))
+internal fun keptRefusing() = HarborException(409, "conflict", tr("Loaf kept refusing the change. Try again in a moment."))
 
 /** Nothing left to give up and the document still doesn't fit. */
 internal fun tooLarge() = HarborException(413, "too_large", tr(TOO_LARGE))

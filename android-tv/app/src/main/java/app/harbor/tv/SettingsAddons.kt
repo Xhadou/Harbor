@@ -43,7 +43,7 @@ private fun AddonsTop(model: AppModel, nav: SettingsNav) {
     SaveNote(model)
     SettingsNote(
         if (addons.stremio) "This profile's addons come from its Stremio account, on every device."
-        else "Harbor keeps this profile's addons, on every device signed in to your Harbor account.",
+        else "Loaf keeps this profile's addons, on every device signed in to your Loaf account.",
     )
 }
 
@@ -89,7 +89,7 @@ private fun InstalledPage(addons: AddonCollection, nav: SettingsNav) {
                 }
                 else -> {
                     val shown = addons.all.orEmpty()
-                    SettingsNote(if (shown.isEmpty()) "None yet. Addons bring sources, subtitles and more titles." else "Harbor asks them in this order, and their sources and rows follow it.")
+                    SettingsNote(if (shown.isEmpty()) "None yet. Addons bring sources, subtitles and more titles." else "Loaf asks them in this order, and their sources and rows follow it.")
                     shown.forEach { a ->
                         val url = AddonManager.urlOf(a) ?: return@forEach
                         val name = AddonManager.nameOf(a)
@@ -119,9 +119,9 @@ private fun AddonPage(addons: AddonCollection, url: String, nav: SettingsNav) {
     HandFocus(if (!here) "up" else if (AddonManager.configurable(a)) "configure" else "remove")
     val name = AddonManager.nameOf(a)
     val twice = rememberTwice()
-    if (here) SettingsNote("Only on this TV for now. It goes to your Harbor account as soon as that can be saved.")
+    if (here) SettingsNote("Only on this TV for now. It goes to your Loaf account as soon as that can be saved.")
     else {
-        SoftSwap("${i + 1} of ${list.size}") { SettingsNote("$it in the order Harbor asks addons") }
+        SoftSwap("${i + 1} of ${list.size}") { SettingsNote("$it in the order Loaf asks addons") }
         SettingRow("Move up", "Asked sooner, its sources higher in the list", null, key = "up") { addons.move(url, -1) }
         SettingRow("Move down", "Asked later, its sources lower in the list", null, key = "down") { addons.move(url, 1) }
     }

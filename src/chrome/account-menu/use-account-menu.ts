@@ -33,7 +33,7 @@ export function useAccountMenu() {
   const [nuvioPinTarget, setNuvioPinTarget] = useState<NuvioProfile | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const authReturnFocus = useRef<HTMLElement | null>(null);
-  // The menu as it was when "Sign in to Harbor" was pressed: the sign-in panel grows out of it.
+  // The menu as it was when "Sign in to Loaf" was pressed: the sign-in panel grows out of it.
   const [authFrom, setAuthFrom] = useState<PanelSource | null>(null);
   // Set while the menu hands its place to the sign-in panel: it goes at once, not by its way out.
   const menuHandoff = useRef(false);

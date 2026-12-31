@@ -28,7 +28,7 @@ type Phase =
   | "opening";
 
 /**
- * Harbor is used with a Harbor account. Without one the app is not merely covered but not
+ * Loaf is used with a Loaf account. Without one the app is not merely covered but not
  * there: no page, player or profile picker is mounted, and nothing that acts for a profile
  * runs. What the account keeps on this device is left alone (lib/account/parked-data.ts).
  */
@@ -55,7 +55,7 @@ export function AccountGate({ onReady, children }: { onReady?: () => void; child
     if (phase === "closed") onReady?.();
   }, [phase, onReady]);
 
-  // Harbor ending a sign-in by itself does not cut off what is playing: that waits for the
+  // Loaf ending a sign-in by itself does not cut off what is playing: that waits for the
   // player to close. A sign-out asked for closes the app at once.
   const waits = player !== null && sessionEnded();
   useEffect(() => {

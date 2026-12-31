@@ -1,8 +1,8 @@
-//! Plays videos in the user's own mpv instead of the mpv built into Harbor.
+//! Plays videos in the user's own mpv instead of the mpv built into Loaf.
 //!
-//! Harbor starts the user's mpv with a pipe it can listen to, and a background thread
+//! Loaf starts the user's mpv with a pipe it can listen to, and a background thread
 //! follows it. The time, length and pause state go to the player screen as
-//! `external-player://state`, so Harbor keeps saving progress and marking episodes
+//! `external-player://state`, so Loaf keeps saving progress and marking episodes
 //! watched, just like with its built-in player. `external-player://exit` is sent once
 //! when that mpv closes.
 
@@ -55,7 +55,7 @@ struct PlayerState {
     height: i64,
     /// The video stream itself could not be opened.
     error: Option<String>,
-    /// mpv could not start or Harbor could not listen to it, so trying the source again
+    /// mpv could not start or Loaf could not listen to it, so trying the source again
     /// won't help.
     launch_error: Option<String>,
 }
@@ -176,13 +176,13 @@ fn follow(app: AppHandle, session: u64, path: String) {
     let mut state = PlayerState { session, ..Default::default() };
     let Some((reader, mut writer)) = connect_when_ready(session, &path) else {
         state.launch_error = Some(if session_alive(session) {
-            "Harbor could not connect to mpv to follow playback.".into()
+            "Loaf could not connect to mpv to follow playback.".into()
         } else {
             "mpv closed right after it started. Check the mpv location and mpv options in \
-             Harbor's player settings."
+             Loaf's player settings."
                 .into()
         });
-        // If Harbor can't listen to mpv, nothing would save the progress, so close it.
+        // If Loaf can't listen to mpv, nothing would save the progress, so close it.
         kill_matching(|id| id == session);
         let _ = app.emit("external-player://exit", &state);
         return;
@@ -215,7 +215,7 @@ fn follow(app: AppHandle, session: u64, path: String) {
                 let name = msg.get("name").and_then(Value::as_str).unwrap_or("");
                 let was_loaded = state.loaded;
                 apply_property(&mut state, name, msg.get("data").unwrap_or(&Value::Null));
-                // Harbor's player screen can take the focus back while the video
+                // Loaf's player screen can take the focus back while the video
                 // loads, so bring mpv to the front again.
                 if state.loaded && !was_loaded {
                     bring_to_front_when_shown(session);
@@ -253,7 +253,7 @@ fn follow(app: AppHandle, session: u64, path: String) {
     let _ = app.emit("external-player://exit", &state);
 }
 
-/// Starts the user's mpv for `url`, closing any external mpv Harbor started before.
+/// Starts the user's mpv for `url`, closing any external mpv Loaf started before.
 /// Returns the ticket number (session id) that every update and the exit message carry.
 #[tauri::command]
 pub async fn external_player_start(
@@ -301,7 +301,7 @@ pub async fn external_player_start(
         .spawn()
         .map_err(|e| {
             format!(
-                "Could not start mpv at \"{binary}\": {e}. Check the mpv location in Harbor's \
+                "Could not start mpv at \"{binary}\": {e}. Check the mpv location in Loaf's \
                  player settings."
             )
         })?;

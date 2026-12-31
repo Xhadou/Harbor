@@ -398,7 +398,7 @@ test("a parent PIN from another device holds the child here too", () => {
   assert.deepEqual((h.mod.buildVaultPayload("nora") as Sealed).parentPin, { t: 5, v: "hash-1" });
 });
 
-test("a Harbor sign-out, which takes the profile off this device, removes no PIN", () => {
+test("a Loaf sign-out, which takes the profile off this device, removes no PIN", () => {
   const roster = [{ id: "mum", isPrimary: true, passwordHash: "hash-1" }];
   const h = loadSection({ roster });
   const sent = (h.mod.buildVaultPayload("mum") as Sealed).pin;

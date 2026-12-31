@@ -85,7 +85,7 @@ struct QualityWarning: View {
             .panelPopover(isPresented: $open, quiet: true) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(tr("Quality labels come from addons")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink)
-                    Text(tr("Each source's resolution is whatever the addon claimed. Some addons mislabel files: a 1080p or 4K tag on a brand-new theatrical release is often a CAM or TS rebadged. Harbor pushes obvious mismatches down the ranking, but if a top result looks suspicious, look through all sources or pick a lower quality instead."))
+                    Text(tr("Each source's resolution is whatever the addon claimed. Some addons mislabel files: a 1080p or 4K tag on a brand-new theatrical release is often a CAM or TS rebadged. Loaf pushes obvious mismatches down the ranking, but if a top result looks suspicious, look through all sources or pick a lower quality instead."))
                         .font(.system(size: 12.5)).foregroundStyle(Theme.inkMuted).lineSpacing(3)
                 }
                 .fixedSize(horizontal: false, vertical: true).padding(16).frame(width: 320, alignment: .leading)

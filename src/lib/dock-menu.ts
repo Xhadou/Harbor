@@ -16,10 +16,10 @@ export type QuitMenuLabels = { recentTitle: string; search: string; settings: st
 export type QuitMenu = QuitMenuLabels & { profileId: string; recent: DockRecent[] };
 
 /**
- * Builds what the Dock menu shows while Harbor is quit (DockTilePlugin.swift reads it).
+ * Builds what the Dock menu shows while Loaf is quit (DockTilePlugin.swift reads it).
  * A profile with a PIN leaves no titles on disk. Home is not rebuilt on a profile
  * switch and can still hold the previous profile's list, so once a PIN profile has
- * been active, no titles are kept until Harbor restarts.
+ * been active, no titles are kept until Loaf restarts.
  */
 export function createQuitMenu() {
   let pinSeen = false;
@@ -100,7 +100,7 @@ export async function playFromDock(
   return true;
 }
 
-/** A choice made while Harbor was quit, as the Dock tile plug-in wrote it. */
+/** A choice made while Loaf was quit, as the Dock tile plug-in wrote it. */
 export type DockChoice = { action: string; id?: string; profileId?: string };
 
 /**

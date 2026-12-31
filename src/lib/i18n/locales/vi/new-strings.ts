@@ -1,16 +1,16 @@
 const newStrings: Record<string, string> = {
   "Choose what happens when you press Play on a title. Pick a source gives you full control over quality and source.":
     'Chọn việc sẽ xảy ra khi bạn nhấn Phát trên một nội dung. "Chọn nguồn" cho bạn toàn quyền kiểm soát chất lượng và nguồn phát.',
-  "Harbor checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
-    "Harbor kiểm tra các bản phát hành trên GitHub để tìm phiên bản mới. Sẽ không có gì được tải xuống cho đến khi bạn đồng ý, và bản cập nhật đã bỏ qua sẽ không làm phiền bạn nữa.",
+  "Loaf checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.":
+    "Loaf kiểm tra các bản phát hành trên GitHub để tìm phiên bản mới. Sẽ không có gì được tải xuống cho đến khi bạn đồng ý, và bản cập nhật đã bỏ qua sẽ không làm phiền bạn nữa.",
   "Checking GitHub for a newer build.": "Đang kiểm tra GitHub để tìm bản dựng mới hơn.",
   "Episode information is unavailable": "Không có thông tin về tập phim",
   "Use TMDB for Top Match in search": "Dùng TMDB cho Kết quả phù hợp nhất khi tìm kiếm",
   "Use your saved TMDB key for Top Match, even in addon-only mode. If unavailable or turned off, use your highest-priority metadata addon's search results.":
     "Dùng khóa TMDB đã lưu cho Kết quả phù hợp nhất, kể cả ở chế độ chỉ dùng tiện ích bổ sung. Nếu không có hoặc đã tắt, sẽ dùng kết quả tìm kiếm của tiện ích bổ sung siêu dữ liệu có mức ưu tiên cao nhất.",
   "Disable built-in metadata": "Tắt siêu dữ liệu tích hợp sẵn",
-  "Use installed addons and providers you configured. Disable Harbor's keyless built-in metadata and fallbacks. Restart Harbor after changing this option.":
-    "Dùng các tiện ích bổ sung đã cài và các nhà cung cấp bạn đã cấu hình. Tắt siêu dữ liệu tích hợp không cần khóa của Harbor và các nguồn dự phòng. Hãy khởi động lại Harbor sau khi thay đổi tùy chọn này.",
+  "Use installed addons and providers you configured. Disable Loaf's keyless built-in metadata and fallbacks. Restart Loaf after changing this option.":
+    "Dùng các tiện ích bổ sung đã cài và các nhà cung cấp bạn đã cấu hình. Tắt siêu dữ liệu tích hợp không cần khóa của Loaf và các nguồn dự phòng. Hãy khởi động lại Loaf sau khi thay đổi tùy chọn này.",
   "Metadata source priority": "Mức ưu tiên nguồn siêu dữ liệu",
   "Choose which addons and configured providers supply each section. The first source with a value wins.":
     "Chọn tiện ích bổ sung và nhà cung cấp đã cấu hình sẽ cung cấp dữ liệu cho từng mục. Nguồn đầu tiên có giá trị sẽ được dùng.",
@@ -39,8 +39,8 @@ const newStrings: Record<string, string> = {
   "No unwatched titles available": "Không có nội dung nào chưa xem",
   "No titles available": "Không có nội dung nào",
   "Season explorer": "Trình khám phá mùa",
-  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Harbor's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
-    "Hiện một dải mùa kèm áp phích, tên và tóm tắt phía trên danh sách tập. Anime dùng dịch vụ TVDB của Harbor mà không cần khóa. Các chương trình thông thường dùng khóa TVDB của bạn nếu có, nếu không sẽ dùng siêu dữ liệu TMDB. Tắt tùy chọn này để ẩn dải mùa và ngừng các yêu cầu siêu dữ liệu của nó.",
+  "Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Loaf's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.":
+    "Hiện một dải mùa kèm áp phích, tên và tóm tắt phía trên danh sách tập. Anime dùng dịch vụ TVDB của Loaf mà không cần khóa. Các chương trình thông thường dùng khóa TVDB của bạn nếu có, nếu không sẽ dùng siêu dữ liệu TMDB. Tắt tùy chọn này để ẩn dải mùa và ngừng các yêu cầu siêu dữ liệu của nó.",
   "Previous seasons": "Các mùa trước",
   "More seasons": "Thêm mùa",
   "No season synopsis available.": "Không có tóm tắt cho mùa này.",
@@ -83,7 +83,7 @@ const newStrings: Record<string, string> = {
   "Could not sync your display name. Check your connection and try again.":
     "Không thể đồng bộ tên hiển thị của bạn. Hãy kiểm tra kết nối và thử lại.",
   "Syncing display name…": "Đang đồng bộ tên hiển thị…",
-  "Display name saved to your Harbor account.": "Đã lưu tên hiển thị vào tài khoản Harbor của bạn.",
+  "Display name saved to your Loaf account.": "Đã lưu tên hiển thị vào tài khoản Loaf của bạn.",
   "Show ignore title button": "Hiện nút bỏ qua nội dung",
   "Display a button on the content advisory card to permanently ignore the title.":
     "Hiện một nút trên thẻ cảnh báo nội dung để bỏ qua vĩnh viễn nội dung đó.",
@@ -110,29 +110,29 @@ const newStrings: Record<string, string> = {
   "Everything from {name}": "Mọi nội dung từ {name}",
   "Filter, sort and search the full catalogue": "Lọc, sắp xếp và tìm kiếm toàn bộ danh mục",
   Launch: "Khởi chạy",
-  "Start Harbor in the couch-friendly Big Picture layout whenever the app opens.":
-    "Khởi động Harbor ở giao diện Big Picture thân thiện với ghế sofa mỗi khi mở ứng dụng.",
+  "Start Loaf in the couch-friendly Big Picture layout whenever the app opens.":
+    "Khởi động Loaf ở giao diện Big Picture thân thiện với ghế sofa mỗi khi mở ứng dụng.",
   "Animate backdrop art on Big Picture screens.": "Làm động ảnh nền trên các màn hình Big Picture.",
   "Press Esc to stop.": "Nhấn Esc để dừng.",
-  "Harbor and the installer": "Harbor và trình cài đặt",
-  "The Big Picture opener and the boat that builds itself while Harbor installs.":
-    "Màn hình mở đầu Big Picture và con thuyền tự dựng lên khi Harbor đang cài đặt.",
+  "Loaf and the installer": "Loaf và trình cài đặt",
+  "The Big Picture opener and the boat that builds itself while Loaf installs.":
+    "Màn hình mở đầu Big Picture và con thuyền tự dựng lên khi Loaf đang cài đặt.",
   "The General": "The General",
   "Anime upscalers": "Trình nâng cấp anime",
   "Desktop notifications": "Thông báo trên máy tính",
   "Get a system notification on this device when something you follow drops.":
     "Nhận thông báo hệ thống trên thiết bị này khi có nội dung bạn theo dõi sắp ra mắt.",
-  "Notifications are blocked for Harbor. Enable them in your system settings, then turn this back on.":
-    "Thông báo của Harbor đang bị chặn. Hãy bật chúng trong cài đặt hệ thống, rồi bật lại tùy chọn này.",
+  "Notifications are blocked for Loaf. Enable them in your system settings, then turn this back on.":
+    "Thông báo của Loaf đang bị chặn. Hãy bật chúng trong cài đặt hệ thống, rồi bật lại tùy chọn này.",
   "Add a Discord or Telegram destination, or turn on Desktop notifications, first. Rules need somewhere to send their alerts.":
     "Hãy thêm đích Discord hoặc Telegram, hoặc bật Thông báo trên máy tính trước. Các quy tắc cần nơi để gửi cảnh báo.",
   "Show a system notification on this device.": "Hiện thông báo hệ thống trên thiết bị này.",
   "Turn on Desktop notifications on the Destinations tab first.":
     "Hãy bật Thông báo trên máy tính ở tab Điểm đến trước.",
-  "Harbor test message ({service}). If you can read this, it's wired up.":
-    "Tin nhắn thử của Harbor ({service}). Nếu bạn đọc được dòng này, mọi thứ đã được kết nối.",
-  "Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
-    "Kết nối Discord hoặc Telegram, hoặc bật thông báo trên máy tính, và Harbor sẽ báo cho bạn khi nội dung bạn theo dõi sắp ra mắt. Hãy nhấn Gửi thử để tự gửi một tin mẫu trước.",
+  "Loaf test message ({service}). If you can read this, it's wired up.":
+    "Tin nhắn thử của Loaf ({service}). Nếu bạn đọc được dòng này, mọi thứ đã được kết nối.",
+  "Connect Discord or Telegram, or turn on desktop notifications, and Loaf alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first.":
+    "Kết nối Discord hoặc Telegram, hoặc bật thông báo trên máy tính, và Loaf sẽ báo cho bạn khi nội dung bạn theo dõi sắp ra mắt. Hãy nhấn Gửi thử để tự gửi một tin mẫu trước.",
   "Show cursor": "Hiện con trỏ",
   "When off, the right stick no longer shows a cursor on screen. Focus navigation still works.":
     "Khi tắt, cần analog phải không còn hiện con trỏ trên màn hình. Điều hướng bằng tiêu điểm vẫn hoạt động.",
@@ -160,10 +160,10 @@ const newStrings: Record<string, string> = {
   "A list by {owner}.": "Danh sách của {owner}.",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "Tệp gói liệt kê các hình ảnh của bạn cùng tên và bộ. Trỏ các mục tới tệp cạnh tệp JSON, tới liên kết http, hoặc nhúng chúng dưới dạng data URI. Di chuột qua một bộ đã nhập và nhấn Xuất để ghi ra tệp.",
-  "A pack swaps Harbor's built-in badge art, or adds whole new badges of its own.":
-    "Một gói sẽ thay hình huy hiệu tích hợp sẵn của Harbor, hoặc thêm các huy hiệu hoàn toàn mới.",
-  "A regular expression Harbor tests against each stream title. Every stream that matches gets this badge.":
-    "Một biểu thức chính quy mà Harbor kiểm tra với từng tiêu đề luồng. Mọi luồng khớp đều nhận huy hiệu này.",
+  "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
+    "Một gói sẽ thay hình huy hiệu tích hợp sẵn của Loaf, hoặc thêm các huy hiệu hoàn toàn mới.",
+  "A regular expression Loaf tests against each stream title. Every stream that matches gets this badge.":
+    "Một biểu thức chính quy mà Loaf kiểm tra với từng tiêu đề luồng. Mọi luồng khớp đều nhận huy hiệu này.",
   "A short hand-picked list, plus a box for pasting any badges.json link you were sent.":
     "Một danh sách ngắn được chọn lọc, cùng ô để dán bất kỳ liên kết badges.json nào bạn được gửi.",
   "A stream row in the play picker": "Một hàng luồng trong bộ chọn phát",
@@ -190,13 +190,13 @@ const newStrings: Record<string, string> = {
   "Any badges.json address works: a raw gist, Pastebin, or a file in a repo. Broken JSON gets repaired automatically.":
     "Mọi địa chỉ badges.json đều dùng được: gist thô, Pastebin hoặc một tệp trong kho mã. JSON lỗi sẽ được tự động sửa.",
   "Attach a stream": "Đính kèm một luồng",
-  "Auto uses mpv when Harbor can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
-    "Tự động dùng mpv khi Harbor kết nối được và chuyển sang trình phát tích hợp nếu không. Hãy tự chọn nếu việc phát gặp trục trặc.",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to Harbor's default.":
-    "Các gói hình huy hiệu bạn đã cài từ cửa hàng cộng đồng. Gỡ một gói để trả huy hiệu về mặc định của Harbor.",
+  "Auto uses mpv when Loaf can reach it and falls back to the built in player. Pick one yourself if playback misbehaves.":
+    "Tự động dùng mpv khi Loaf kết nối được và chuyển sang trình phát tích hợp nếu không. Hãy tự chọn nếu việc phát gặp trục trặc.",
+  "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
+    "Các gói hình huy hiệu bạn đã cài từ cửa hàng cộng đồng. Gỡ một gói để trả huy hiệu về mặc định của Loaf.",
   "Badges you have changed": "Huy hiệu bạn đã thay đổi",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge.":
-    "Đưa danh sách xem, nhật ký, phim đã thích và danh sách Letterboxd của bạn vào Harbor qua cầu nối Stremboxd.",
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
+    "Đưa danh sách xem, nhật ký, phim đã thích và danh sách Letterboxd của bạn vào Loaf qua cầu nối Stremboxd.",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "Tạo gói bằng một trong các công cụ này, xuất JSON, đăng lên gist rồi dán liên kết thô vào bên dưới.",
   "Built on": "Xây dựng trên",
@@ -210,8 +210,8 @@ const newStrings: Record<string, string> = {
   "Came on": "Đã bật",
   "Caps how many score chips a poster shows. Extras drop off the end of the chip. You have {n} turned on.":
     "Giới hạn số chip điểm số hiển thị trên áp phích. Phần dư sẽ bị bỏ ở cuối. Bạn đang bật {n}.",
-  "Caps what Harbor asks {name} to send. Original streams the file exactly as it is stored.":
-    'Giới hạn mức Harbor yêu cầu {name} gửi. "Gốc" phát tệp đúng như đang lưu trữ.',
+  "Caps what Loaf asks {name} to send. Original streams the file exactly as it is stored.":
+    'Giới hạn mức Loaf yêu cầu {name} gửi. "Gốc" phát tệp đúng như đang lưu trữ.',
   "Change the ratio while watching": "Đổi tỷ lệ khung hình khi đang xem",
   "Change the shortcut for {name}": "Đổi phím tắt cho {name}",
   "Charity Navigator": "Charity Navigator",
@@ -221,8 +221,8 @@ const newStrings: Record<string, string> = {
   "Choose a file": "Chọn tệp",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
     "Chọn việc Phát sẽ hỏi bạn, ưu tiên thiết bị này, ưu tiên nguồn trực tuyến hay chuyển thẳng tới một máy chủ gia đình của bạn.",
-  "Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
-    "Chọn các dịch vụ cung cấp cho hàng Xem tiếp của bạn. Bật bao nhiêu tùy thích và Harbor sẽ gộp lại, giữ tiến trình gần nhất cho từng nội dung. Nội dung bạn xem vẫn được scrobble tới mọi dịch vụ đã kết nối, bất kể bạn chọn gì ở đây.",
+  "Choose which services feed your Continue Watching row. Turn on as many as you like and Loaf merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
+    "Chọn các dịch vụ cung cấp cho hàng Xem tiếp của bạn. Bật bao nhiêu tùy thích và Loaf sẽ gộp lại, giữ tiến trình gần nhất cho từng nội dung. Nội dung bạn xem vẫn được scrobble tới mọi dịch vụ đã kết nối, bất kể bạn chọn gì ở đây.",
   "Clear home team": "Xóa đội nhà",
   "Clearing these is always safe. Nothing you downloaded on purpose is removed.":
     "Xóa những mục này luôn an toàn. Không có gì bạn chủ động tải xuống bị xóa.",
@@ -239,8 +239,8 @@ const newStrings: Record<string, string> = {
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
     "Sao chép hình huy hiệu và quy tắc của bạn vào bảng nhớ tạm dưới dạng JSON, sẵn sàng dán vào gist để chia sẻ.",
   "Copy JSON": "Sao chép JSON",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor.":
-    "Sao chép danh sách xem của Harbor sang Trakt, hoặc kéo danh sách xem Trakt về Harbor.",
+  "Copy your Loaf watchlist over to Trakt, or pull your Trakt watchlist into Loaf.":
+    "Sao chép danh sách xem của Loaf sang Trakt, hoặc kéo danh sách xem Trakt về Loaf.",
   "Could not reach that page.": "Không thể truy cập trang đó.",
   "Curated packs and link import": "Gói tuyển chọn và nhập bằng liên kết",
   "Decide whether the genres below apply to movies or to series.":
@@ -263,8 +263,8 @@ const newStrings: Record<string, string> = {
   Estimated: "Ước tính",
   "Every change on this page shows up here first. The art you pick below rides on rows exactly like this one.":
     "Mọi thay đổi trên trang này sẽ hiện ở đây trước. Hình bạn chọn bên dưới nằm trên các hàng giống hệt hàng này.",
-  "Every format badge Harbor can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
-    "Mọi huy hiệu định dạng Harbor có thể hiện trên luồng. Chọn một huy hiệu để đổi hình, ẩn hoặc khôi phục. Thay đổi áp dụng ở mọi nơi có huy hiệu.",
+  "Every format badge Loaf can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear.":
+    "Mọi huy hiệu định dạng Loaf có thể hiện trên luồng. Chọn một huy hiệu để đổi hình, ẩn hoặc khôi phục. Thay đổi áp dụng ở mọi nơi có huy hiệu.",
   "Every saved frame goes. Press again to confirm, or wait to cancel.":
     "Mọi khung hình đã lưu sẽ bị xóa. Nhấn lại để xác nhận, hoặc chờ để hủy.",
   "Everything cached is removed. Anything you reopen downloads again from scratch.":
@@ -291,10 +291,10 @@ const newStrings: Record<string, string> = {
     "Làm mờ mờ ảnh tĩnh của từng tập chưa xem trong danh sách.",
   "Full mode is active, so diary, friends activity and your ratings all work.":
     "Chế độ đầy đủ đang bật, nên nhật ký, hoạt động của bạn bè và xếp hạng của bạn đều dùng được.",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.":
-    "Chế độ đầy đủ đăng nhập bằng mật khẩu Letterboxd của bạn để nhật ký, hoạt động của bạn bè và xếp hạng cá nhân cũng dùng được. Mật khẩu chỉ được gửi tới Stremboxd để lấy mã, và Harbor không bao giờ lưu nó.",
-  "Full pack format reference: docs/avatar-packs.md in the Harbor repository.":
-    "Tài liệu tham khảo đầy đủ về định dạng gói: docs/avatar-packs.md trong kho mã Harbor.",
+  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
+    "Chế độ đầy đủ đăng nhập bằng mật khẩu Letterboxd của bạn để nhật ký, hoạt động của bạn bè và xếp hạng cá nhân cũng dùng được. Mật khẩu chỉ được gửi tới Stremboxd để lấy mã, và Loaf không bao giờ lưu nó.",
+  "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
+    "Tài liệu tham khảo đầy đủ về định dạng gói: docs/avatar-packs.md trong kho mã Loaf.",
   GB: "GB",
   GD: "GD",
   GP: "GP",
@@ -303,48 +303,48 @@ const newStrings: Record<string, string> = {
   Graphics: "Đồ họa",
   "Groups Refresh beside Back at the start of the picker header. Off keeps it at the far end, across from Back.":
     "Nhóm Làm mới cạnh Quay lại ở đầu tiêu đề bộ chọn. Khi tắt, nút nằm ở cuối phía đối diện với Quay lại.",
-  "Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
-    "Harbor không lưu trữ và không lập chỉ mục bất kỳ nội dung nào. Các nguồn và tiện ích bổ sung bạn có là do bạn tự chọn cấu hình, và việc sử dụng chúng tuân theo pháp luật nơi bạn ở và điều khoản của các dịch vụ liên quan.",
-  "Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
-    "Harbor là một ứng dụng khách độc lập. Harbor không liên kết, không được bảo trợ hay tài trợ bởi Stremio, hoặc bởi bất kỳ công ty, tác giả tiện ích bổ sung hay chủ sở hữu nhãn hiệu nào được nhắc tới trong ứng dụng này. Mọi nhãn hiệu thuộc về chủ sở hữu tương ứng.",
-  "Harbor is free and open source software, released under the MIT License.":
-    "Harbor là phần mềm tự do nguồn mở, được phát hành theo Giấy phép MIT.",
-  "Harbor library": "Thư viện Harbor",
-  "Harbor opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
-    "Harbor mở 4 yêu cầu song song tới speed.cloudflare.com, bỏ 1,2 giây đầu để TCP slow-start không làm hỏng kết quả, rồi đo cho đến khi đủ 150 MB hoặc 8 giây truyền ổn định.",
-  "Harbor opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
-    "Harbor chỉ mở địa chỉ bạn dán vào đây và liệt kê các nội dung tìm thấy trong mã nguồn của chính trang đó. Harbor không tìm ở nơi nào khác.",
-  "Harbor picks the best stream it can find and starts playing straight away.":
-    "Harbor chọn luồng tốt nhất tìm được và bắt đầu phát ngay.",
-  "Harbor picks the size your connection can keep up with.":
-    "Harbor chọn kích thước mà kết nối của bạn theo kịp.",
-  "Harbor puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
-    "Harbor đưa các luồng, bản âm thanh và phụ đề bằng những ngôn ngữ này lên trước. Để trống để chấp nhận mọi ngôn ngữ.",
-  "Harbor reads your display and lands between the two.":
-    "Harbor đọc màn hình của bạn và chọn mức nằm giữa hai lựa chọn.",
-  "Harbor scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
-    "Harbor điều chỉnh lời nhắc theo độ dài tập, nên tập ngắn sẽ không hỏi quá sớm. Thanh hiển thị ba phút cuối.",
-  "Harbor scrobbles your playback to Trakt and keeps your watchlist in sync.":
-    "Harbor scrobble lượt phát của bạn lên Trakt và giữ danh sách xem được đồng bộ.",
-  "Harbor shows the full list of streams every time so you choose one yourself.":
-    "Harbor luôn hiện đầy đủ danh sách luồng để bạn tự chọn.",
-  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
-    "Harbor thử HTTP, HTTPS, proxy ngược và cổng mặc định của nhà cung cấp. Thông tin đăng nhập được lưu riêng.",
+  "Loaf hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.":
+    "Loaf không lưu trữ và không lập chỉ mục bất kỳ nội dung nào. Các nguồn và tiện ích bổ sung bạn có là do bạn tự chọn cấu hình, và việc sử dụng chúng tuân theo pháp luật nơi bạn ở và điều khoản của các dịch vụ liên quan.",
+  "Loaf is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.":
+    "Loaf là một ứng dụng khách độc lập. Loaf không liên kết, không được bảo trợ hay tài trợ bởi Stremio, hoặc bởi bất kỳ công ty, tác giả tiện ích bổ sung hay chủ sở hữu nhãn hiệu nào được nhắc tới trong ứng dụng này. Mọi nhãn hiệu thuộc về chủ sở hữu tương ứng.",
+  "Loaf is free and open source software, released under the MIT License.":
+    "Loaf là phần mềm tự do nguồn mở, được phát hành theo Giấy phép MIT.",
+  "Loaf library": "Thư viện Loaf",
+  "Loaf opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer.":
+    "Loaf mở 4 yêu cầu song song tới speed.cloudflare.com, bỏ 1,2 giây đầu để TCP slow-start không làm hỏng kết quả, rồi đo cho đến khi đủ 150 MB hoặc 8 giây truyền ổn định.",
+  "Loaf opens only the address you paste here and lists the media it finds in that page's own source. It does not search anywhere else.":
+    "Loaf chỉ mở địa chỉ bạn dán vào đây và liệt kê các nội dung tìm thấy trong mã nguồn của chính trang đó. Loaf không tìm ở nơi nào khác.",
+  "Loaf picks the best stream it can find and starts playing straight away.":
+    "Loaf chọn luồng tốt nhất tìm được và bắt đầu phát ngay.",
+  "Loaf picks the size your connection can keep up with.":
+    "Loaf chọn kích thước mà kết nối của bạn theo kịp.",
+  "Loaf puts streams, audio tracks and subtitles in these languages first. Leave it empty to accept anything.":
+    "Loaf đưa các luồng, bản âm thanh và phụ đề bằng những ngôn ngữ này lên trước. Để trống để chấp nhận mọi ngôn ngữ.",
+  "Loaf reads your display and lands between the two.":
+    "Loaf đọc màn hình của bạn và chọn mức nằm giữa hai lựa chọn.",
+  "Loaf scales the prompt to the episode length, so a short episode does not ask this early. The bar shows the last three minutes.":
+    "Loaf điều chỉnh lời nhắc theo độ dài tập, nên tập ngắn sẽ không hỏi quá sớm. Thanh hiển thị ba phút cuối.",
+  "Loaf scrobbles your playback to Trakt and keeps your watchlist in sync.":
+    "Loaf scrobble lượt phát của bạn lên Trakt và giữ danh sách xem được đồng bộ.",
+  "Loaf shows the full list of streams every time so you choose one yourself.":
+    "Loaf luôn hiện đầy đủ danh sách luồng để bạn tự chọn.",
+  "Loaf tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
+    "Loaf thử HTTP, HTTPS, proxy ngược và cổng mặc định của nhà cung cấp. Thông tin đăng nhập được lưu riêng.",
   "Heads-up time": "Thời gian báo trước",
   "Hide email address": "Ẩn địa chỉ email",
   "Hide the code editors": "Ẩn trình soạn thảo mã",
   "Hides the episode name, which often gives the twist away on its own.":
     "Ẩn tên tập, vì tên tập thường tự tiết lộ nội dung bất ngờ.",
   "Hides the synopsis text under each unwatched episode.": "Ẩn phần tóm tắt dưới mỗi tập chưa xem.",
-  "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly. This one cannot be changed.":
-    "Giữ Ctrl hoặc Cmd và cuộn để đổi kích thước giao diện Harbor mượt mà. Mục này không thể thay đổi.",
+  "Hold Ctrl or Cmd and scroll to resize Loaf's interface smoothly. This one cannot be changed.":
+    "Giữ Ctrl hoặc Cmd và cuộn để đổi kích thước giao diện Loaf mượt mà. Mục này không thể thay đổi.",
   "Home team": "Đội nhà",
   "How big the handle sits on the timeline while you scrub.":
     "Độ lớn của núm kéo trên thanh thời gian khi bạn tua.",
   "How dark the gradient behind the featured title on Home is. 100% is the classic look.":
     "Độ tối của lớp chuyển màu phía sau nội dung nổi bật trên Trang chủ. 100% là kiểu cổ điển.",
-  "How far ahead of the start time Harbor pings you. It scans your playlist EPG every 30 minutes.":
-    "Harbor báo trước giờ bắt đầu bao lâu. Harbor quét EPG danh sách phát của bạn mỗi 30 phút.",
+  "How far ahead of the start time Loaf pings you. It scans your playlist EPG every 30 minutes.":
+    "Loaf báo trước giờ bắt đầu bao lâu. Loaf quét EPG danh sách phát của bạn mỗi 30 phút.",
   "How heavy the stroke around each letter is.": "Độ dày của nét viền quanh mỗi chữ.",
   "How large every poster card is drawn across Home and search.":
     "Kích thước của mọi thẻ áp phích trên Trang chủ và trong tìm kiếm.",
@@ -352,10 +352,10 @@ const newStrings: Record<string, string> = {
     "Kích thước phụ đề hiển thị trên video, ở mọi kích thước cửa sổ.",
   "How long a poster takes to grow and settle as the pointer passes it.":
     "Thời gian áp phích phóng to và ổn định khi con trỏ đi qua.",
-  "How many episodes auto-play back to back before Harbor pauses to ask.":
-    "Số tập tự động phát liên tiếp trước khi Harbor tạm dừng để hỏi.",
-  "How often Harbor re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
-    'Tần suất Harbor đọc lại chỉ mục thư viện từ {name}. "Thủ công" chỉ làm mới khi bạn nhấn Đồng bộ ngay.',
+  "How many episodes auto-play back to back before Loaf pauses to ask.":
+    "Số tập tự động phát liên tiếp trước khi Loaf tạm dừng để hỏi.",
+  "How often Loaf re-reads the library index from {name}. Manual only refreshes when you press Sync now.":
+    'Tần suất Loaf đọc lại chỉ mục thư viện từ {name}. "Thủ công" chỉ làm mới khi bạn nhấn Đồng bộ ngay.',
   "How rounded the corners of every poster card are.": "Độ bo tròn góc của mọi thẻ áp phích.",
   "How solid the panel behind the text looks over the video.":
     "Độ đậm đặc của bảng nền phía sau chữ trên video.",
@@ -386,8 +386,8 @@ const newStrings: Record<string, string> = {
   "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
     "Letterboxd yêu cầu thêm một bước. Nhập mã sáu chữ số, rồi kết nối lại.",
   "Licence texts": "Văn bản giấy phép",
-  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.":
-    "Ứng dụng này có phần mềm GPL nên được phân phối theo GNU GPL, phiên bản 3 trở lên, không có bảo hành. Mã của riêng Harbor theo Giấy phép MIT.",
+  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
+    "Ứng dụng này có phần mềm GPL nên được phân phối theo GNU GPL, phiên bản 3 trở lên, không có bảo hành. Mã của riêng Loaf theo Giấy phép MIT.",
   "Source code for this version": "Mã nguồn của phiên bản này",
   "Lift subtitles clear of a letterbox bar or a burned-in logo.":
     "Nâng phụ đề lên khỏi dải đen letterbox hoặc logo gắn cứng vào hình.",
@@ -440,8 +440,8 @@ const newStrings: Record<string, string> = {
     "Chỉ thẻ được rộng ra. Chữ giữ nguyên kích thước, nên thẻ lớn hơn nghĩa là hình lớn hơn và ít thẻ hơn trên màn hình.",
   "Opens Stremio's donation page in your browser.":
     "Mở trang quyên góp của Stremio trong trình duyệt của bạn.",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Harbor's behalf.":
-    "Mở stremboxd.com, cầu nối cộng đồng đọc Letterboxd thay mặt Harbor.",
+  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
+    "Mở stremboxd.com, cầu nối cộng đồng đọc Letterboxd thay mặt Loaf.",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "Mở ba trình soạn thảo cho CSS, JavaScript và lớp phủ HTML. Thay đổi được áp dụng khi bạn gõ.",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -452,8 +452,8 @@ const newStrings: Record<string, string> = {
   PTS: "PTS",
   "Page metadata": "Siêu dữ liệu trang",
   "Page source": "Mã nguồn trang",
-  "Paste a link to a png, webp, or svg. Harbor will use it for this badge everywhere streams show format chips.":
-    "Dán liên kết tới tệp png, webp hoặc svg. Harbor sẽ dùng nó cho huy hiệu này ở mọi nơi luồng hiện chip định dạng.",
+  "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
+    "Dán liên kết tới tệp png, webp hoặc svg. Loaf sẽ dùng nó cho huy hiệu này ở mọi nơi luồng hiện chip định dạng.",
   "Paste from clipboard": "Dán từ bảng nhớ tạm",
   "Paste the address of any public Letterboxd list to add it as its own row.":
     "Dán địa chỉ của bất kỳ danh sách Letterboxd công khai nào để thêm nó thành một hàng riêng.",
@@ -464,8 +464,8 @@ const newStrings: Record<string, string> = {
     "Chọn một tệp badges.json đã lưu trên máy tính này.",
   "Pick as many as you like. With none picked, every genre counts.":
     "Chọn bao nhiêu tùy thích. Nếu không chọn, mọi thể loại đều được tính.",
-  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Harbor stops offering you files you cannot actually play.":
-    "Chọn mức giới hạn mà kết nối của bạn duy trì được. Các luồng cần nhiều hơn mức này sẽ xếp thấp hơn, để Harbor không đề xuất những tệp bạn thực sự không phát được.",
+  "Pick the cap your connection can sustain. Streams that need more than this rank lower, so Loaf stops offering you files you cannot actually play.":
+    "Chọn mức giới hạn mà kết nối của bạn duy trì được. Các luồng cần nhiều hơn mức này sẽ xếp thấp hơn, để Loaf không đề xuất những tệp bạn thực sự không phát được.",
   "Pick the clubs you follow and their next fixture and last result stay pinned here.":
     "Chọn các câu lạc bộ bạn theo dõi, trận kế tiếp và kết quả gần nhất của họ sẽ được ghim ở đây.",
   "Pick the countries of origin you follow. With none picked, every country counts.":
@@ -473,8 +473,8 @@ const newStrings: Record<string, string> = {
   "Pick the services you care about. With none picked, every service counts.":
     "Chọn các dịch vụ bạn quan tâm. Nếu không chọn, mọi dịch vụ đều được tính.",
   "Pick which corner of the poster the bookmark sits in.": "Chọn góc áp phích nơi dấu trang nằm.",
-  "Pick which languages Harbor looks for first, and which ones it falls back to.":
-    "Chọn ngôn ngữ Harbor tìm trước, và những ngôn ngữ dự phòng.",
+  "Pick which languages Loaf looks for first, and which ones it falls back to.":
+    "Chọn ngôn ngữ Loaf tìm trước, và những ngôn ngữ dự phòng.",
   "Pick who this rule watches. With nobody picked, everyone you track counts.":
     "Chọn người mà quy tắc này theo dõi. Nếu không chọn ai, tất cả những người bạn theo dõi đều được tính.",
   Picked: "Đã chọn",
@@ -484,16 +484,16 @@ const newStrings: Record<string, string> = {
   "Play starts the best-ranked stream straight away.":
     "Phát sẽ bắt đầu luồng xếp hạng cao nhất ngay lập tức.",
   "Player config": "Cấu hình trình phát",
-  "Point Harbor at a hosted pack link, upload your own images, or import a .zip. Harbor stores the link, so the artwork stays with whoever made it.":
-    "Trỏ Harbor tới liên kết gói được lưu trữ, tải lên hình ảnh của bạn hoặc nhập tệp .zip. Harbor lưu liên kết, nên hình ảnh vẫn thuộc về người tạo ra nó.",
+  "Point Loaf at a hosted pack link, upload your own images, or import a .zip. Loaf stores the link, so the artwork stays with whoever made it.":
+    "Trỏ Loaf tới liên kết gói được lưu trữ, tải lên hình ảnh của bạn hoặc nhập tệp .zip. Loaf lưu liên kết, nên hình ảnh vẫn thuộc về người tạo ra nó.",
   "Post the alert to the Discord channel set up on the Destinations tab.":
     "Đăng cảnh báo lên kênh Discord đã thiết lập ở tab Điểm đến.",
   "Prefer these sources": "Ưu tiên các nguồn này",
   "Previous match": "Trận trước",
   "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
     "Chế độ công khai đọc tài khoản của bạn chỉ bằng tên người dùng. Bạn có danh sách xem, phim đã thích, phim phổ biến trong tuần và Top 250, không cần mật khẩu.",
-  "Pull every title on your Trakt watchlist into Harbor. Anything already saved is left alone.":
-    "Kéo mọi nội dung trong danh sách xem Trakt của bạn về Harbor. Những gì đã lưu sẽ được giữ nguyên.",
+  "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
+    "Kéo mọi nội dung trong danh sách xem Trakt của bạn về Loaf. Những gì đã lưu sẽ được giữ nguyên.",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
     "Kéo những nội dung bạn xem dở trên Simkl vào hàng, kèm logo Simkl. Yêu cầu tài khoản Simkl đã kết nối.",
   "Pulls what you have part-watched on Trakt into the row, marked with the Trakt logo. Requires a connected Trakt account.":
@@ -516,8 +516,8 @@ const newStrings: Record<string, string> = {
   "Relay update available": "Có bản cập nhật relay",
   "Remove from your teams": "Xóa khỏi đội của bạn",
   Renderer: "Trình kết xuất",
-  "Renders mpv inline so playback lives in Harbor itself. Turn off to open it in a separate window instead.":
-    "Kết xuất mpv trực tiếp để việc phát nằm ngay trong Harbor. Tắt để mở nó trong cửa sổ riêng.",
+  "Renders mpv inline so playback lives in Loaf itself. Turn off to open it in a separate window instead.":
+    "Kết xuất mpv trực tiếp để việc phát nằm ngay trong Loaf. Tắt để mở nó trong cửa sổ riêng.",
   "Renders subtitles in a heavier weight. Turn off to use your font's normal weight.":
     "Kết xuất phụ đề với độ đậm cao hơn. Tắt để dùng độ đậm thông thường của phông chữ.",
   "Reset size": "Đặt lại kích thước",
@@ -526,13 +526,13 @@ const newStrings: Record<string, string> = {
     "Đặt con trỏ lên áp phích để xem nhanh điểm đánh giá, cốt truyện và thao tác nhanh mà không cần mở. Mặc định tắt.",
   Role: "Vai trò",
   "Rule is active": "Quy tắc đang hoạt động",
-  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link imports here too.":
-    "Bộ quy tắc mang theo cả bộ huy hiệu với cách khớp riêng. Ánh xạ hình chỉ thay hình ảnh của các huy hiệu tích hợp sẵn của Harbor. Mọi thứ được chia sẻ dưới dạng liên kết badges.json cũng nhập vào được ở đây.",
+  "Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Loaf's built-in badges. Anything shared as a badges.json link imports here too.":
+    "Bộ quy tắc mang theo cả bộ huy hiệu với cách khớp riêng. Ánh xạ hình chỉ thay hình ảnh của các huy hiệu tích hợp sẵn của Loaf. Mọi thứ được chia sẻ dưới dạng liên kết badges.json cũng nhập vào được ở đây.",
   "Run your own relay": "Tự chạy relay của bạn",
   "Running version {version} of the Watch Together protocol.":
     "Đang chạy phiên bản {version} của giao thức Xem cùng nhau.",
-  "Running version {version}. Harbor's public relay updates itself, so there is nothing for you to do.":
-    "Đang chạy phiên bản {version}. Relay công khai của Harbor tự cập nhật, nên bạn không cần làm gì.",
+  "Running version {version}. Loaf's public relay updates itself, so there is nothing for you to do.":
+    "Đang chạy phiên bản {version}. Relay công khai của Loaf tự cập nhật, nên bạn không cần làm gì.",
   "Running version {version}. Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "Đang chạy phiên bản {version}. Hãy triển khai lại để nhận các bản sửa lỗi Xem cùng nhau mới nhất. Biểu ngữ trong ứng dụng sẽ biến mất khi phiên bản mới hoạt động.",
   "Runs a short download test against Cloudflare and shows the result here, so you can pick a cap that matches your real line.":
@@ -545,17 +545,17 @@ const newStrings: Record<string, string> = {
   "Save the rule": "Lưu quy tắc",
   "Search channels": "Tìm kênh",
   "Search rules": "Tìm quy tắc",
-  "Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own.":
-    "Tìm kiếm hoạt động không cần khóa. Thêm khóa cho phép Harbor tự căn phụ đề khớp với âm thanh.",
+  "Searching works without a key. Adding one lets Loaf line subtitles up with the audio on its own.":
+    "Tìm kiếm hoạt động không cần khóa. Thêm khóa cho phép Loaf tự căn phụ đề khớp với âm thanh.",
   "See which fixes are already in review before you start on one.":
     "Xem những bản sửa lỗi nào đang được xem xét trước khi bạn bắt đầu làm một bản.",
   "Seek dot": "Chấm tua",
-  "Send every title in your Harbor watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
-    "Gửi mọi nội dung trong danh sách xem Harbor của bạn lên Trakt. Có thể chạy lại an toàn, Trakt bỏ qua những gì đã có.",
+  "Send every title in your Loaf watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.":
+    "Gửi mọi nội dung trong danh sách xem Loaf của bạn lên Trakt. Có thể chạy lại an toàn, Trakt bỏ qua những gì đã có.",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "Gửi cảnh báo qua bot Telegram đã thiết lập ở tab Điểm đến.",
-  "Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it.":
-    "Chỉ gửi một lần tới Stremboxd để lấy mã đăng nhập. Harbor không bao giờ giữ nó.",
+  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
+    "Chỉ gửi một lần tới Stremboxd để lấy mã đăng nhập. Loaf không bao giờ giữ nó.",
   "Set as home team": "Đặt làm đội nhà",
   "Shader files": "Tệp shader",
   "Shadow strength": "Độ đậm của bóng",
@@ -641,16 +641,16 @@ const newStrings: Record<string, string> = {
   "The darkest steps flatten together, which is how an LCD really behaves.":
     "Các mức tối nhất bị dồn lại với nhau, đúng như cách màn hình LCD thực sự hoạt động.",
   "The fill color of the subtitle letters themselves.": "Màu tô của chính các chữ phụ đề.",
-  "The filled part of the timeline. Default follows your Harbor accent.":
-    "Phần được tô của thanh thời gian. Mặc định theo màu nhấn của Harbor.",
-  "The full text of every licence covering software distributed with Harbor. Select any entry to save a copy.":
-    "Toàn văn mọi giấy phép áp dụng cho phần mềm được phân phối cùng Harbor. Chọn một mục bất kỳ để lưu bản sao.",
+  "The filled part of the timeline. Default follows your Loaf accent.":
+    "Phần được tô của thanh thời gian. Mặc định theo màu nhấn của Loaf.",
+  "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
+    "Toàn văn mọi giấy phép áp dụng cho phần mềm được phân phối cùng Loaf. Chọn một mục bất kỳ để lưu bản sao.",
   "The handle in your profile address, letterboxd.com/your-name.":
     "Tên người dùng trong địa chỉ hồ sơ của bạn, letterboxd.com/ten-cua-ban.",
-  "The principal open source components Harbor is built from.":
-    "Các thành phần nguồn mở chính mà Harbor được xây dựng từ đó.",
-  "The release Harbor watches for. Everything else on this page narrows it down.":
-    "Bản phát hành mà Harbor theo dõi. Mọi thứ khác trên trang này thu hẹp phạm vi của nó.",
+  "The principal open source components Loaf is built from.":
+    "Các thành phần nguồn mở chính mà Loaf được xây dựng từ đó.",
+  "The release Loaf watches for. Everything else on this page narrows it down.":
+    "Bản phát hành mà Loaf theo dõi. Mọi thứ khác trên trang này thu hẹp phạm vi của nó.",
   "The shadow is what keeps the title and buttons readable. Drop it too far and the text starts fighting the artwork.":
     "Bóng giúp tiêu đề và nút dễ đọc. Giảm quá mức thì chữ sẽ bắt đầu chìm vào hình nền.",
   "The sidebar set. Click any one to save the SVG.":
@@ -658,8 +658,8 @@ const newStrings: Record<string, string> = {
   "The small on-screen readout that appears while you nudge subtitle timing with Z and X during playback. Automatic syncing lives in the Sync tab.":
     "Dòng hiển thị nhỏ trên màn hình khi bạn chỉnh thời gian phụ đề bằng Z và X lúc phát. Đồng bộ tự động nằm ở tab Đồng bộ.",
   "The stroke or halo drawn behind the letters.": "Nét viền hoặc quầng sáng vẽ phía sau các chữ.",
-  "The text Harbor prints on the badge, for example REMUX.":
-    "Chữ Harbor in trên huy hiệu, ví dụ REMUX.",
+  "The text Loaf prints on the badge, for example REMUX.":
+    "Chữ Loaf in trên huy hiệu, ví dụ REMUX.",
   "This font is not available to styled (ASS) subtitles. Re-import it as a TTF or OTF file.":
     "Phông chữ này không dùng được cho phụ đề có kiểu (ASS). Hãy nhập lại dưới dạng tệp TTF hoặc OTF.",
   "The typeface subtitles are drawn in. Add your own TTF, OTF or WOFF file if none of these suit.":
@@ -667,14 +667,14 @@ const newStrings: Record<string, string> = {
   "The volume bar stops at 100 percent. No boost is available.":
     "Thanh âm lượng dừng ở 100 phần trăm. Không có tăng cường.",
   "Then notify": "Sau đó thông báo",
-  "These organisations provide their services to Harbor at no cost.":
-    "Các tổ chức này cung cấp dịch vụ cho Harbor miễn phí.",
+  "These organisations provide their services to Loaf at no cost.":
+    "Các tổ chức này cung cấp dịch vụ cho Loaf miễn phí.",
   "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
     "Các hàng này đã bật nhưng bị ẩn khỏi trang chủ của bạn. Chọn Hiện để đưa một hàng trở lại.",
   "This badge is hidden everywhere streams show format chips.":
     "Huy hiệu này bị ẩn ở mọi nơi luồng hiện chip định dạng.",
-  "This badge uses art you picked instead of Harbor's default.":
-    "Huy hiệu này dùng hình bạn chọn thay vì mặc định của Harbor.",
+  "This badge uses art you picked instead of Loaf's default.":
+    "Huy hiệu này dùng hình bạn chọn thay vì mặc định của Loaf.",
   "This cannot be undone. You would need to deploy a new relay.":
     "Không thể hoàn tác. Bạn sẽ phải triển khai một relay mới.",
   "This deletes those entries from your library. Playing them again re-adds them.":
@@ -689,12 +689,12 @@ const newStrings: Record<string, string> = {
   "Turn on AniList comments first.": "Hãy bật bình luận AniList trước.",
   "Turn this off to keep the rule but stop it sending anything for now.":
     "Tắt mục này để giữ quy tắc nhưng tạm ngừng gửi bất cứ gì.",
-  "Turn this on and Harbor watches just the Live TV channels you starred. Off means every channel in your playlists.":
-    "Bật mục này và Harbor chỉ theo dõi các kênh TV trực tiếp bạn đã gắn sao. Tắt nghĩa là mọi kênh trong danh sách phát.",
+  "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
+    "Bật mục này và Loaf chỉ theo dõi các kênh TV trực tiếp bạn đã gắn sao. Tắt nghĩa là mọi kênh trong danh sách phát.",
   "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
     "Bật mục này sẽ thêm các danh mục Letterboxd vào trang chủ và một bảng Letterboxd vào mọi trang phim.",
-  "Type any release name here to see what Harbor would badge it with.":
-    "Nhập bất kỳ tên bản phát hành nào ở đây để xem Harbor sẽ gắn huy hiệu gì.",
+  "Type any release name here to see what Loaf would badge it with.":
+    "Nhập bất kỳ tên bản phát hành nào ở đây để xem Loaf sẽ gắn huy hiệu gì.",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
     "Không dùng được khi Xem tiếp được giữ riêng tư cho từng hồ sơ, vì tiến trình Simkl được chia sẻ giữa mọi hồ sơ trong tài khoản này.",
   "Unavailable while Continue Watching is kept private to each profile, because Trakt progress is shared across every profile on this account.":
@@ -712,8 +712,8 @@ const newStrings: Record<string, string> = {
   "Warming up…": "Đang khởi động…",
   "What the sidebar icons do when you land on them.":
     "Biểu tượng thanh bên làm gì khi bạn chuyển tới chúng.",
-  "What this rule is called in your list. Leave it empty and Harbor names it after the trigger.":
-    "Tên của quy tắc này trong danh sách của bạn. Để trống và Harbor sẽ đặt tên theo điều kiện kích hoạt.",
+  "What this rule is called in your list. Leave it empty and Loaf names it after the trigger.":
+    "Tên của quy tắc này trong danh sách của bạn. Để trống và Loaf sẽ đặt tên theo điều kiện kích hoạt.",
   "Where Play looks first": "Nơi Phát tìm trước",
   "Where a subtitle line sits across the width of the video.":
     "Vị trí dòng phụ đề theo chiều ngang của video.",
@@ -722,8 +722,8 @@ const newStrings: Record<string, string> = {
   "You have not added any favourites yet": "Bạn chưa thêm mục yêu thích nào",
   "Your AniList account": "Tài khoản AniList của bạn",
   "Your Trakt account": "Tài khoản Trakt của bạn",
-  "Your own Harbor account progress. The primary source for almost everyone.":
-    "Tiến trình tài khoản Harbor của chính bạn. Nguồn chính của hầu hết mọi người.",
+  "Your own Loaf account progress. The primary source for almost everyone.":
+    "Tiến trình tài khoản Loaf của chính bạn. Nguồn chính của hầu hết mọi người.",
   "Your preferences, layout state, and small lookup caches. Clearing caches shrinks this.":
     "Tùy chọn, trạng thái bố cục và bộ nhớ đệm tra cứu nhỏ của bạn. Xóa bộ nhớ đệm sẽ làm mục này nhỏ lại.",
   at: "lúc",
@@ -741,8 +741,8 @@ const newStrings: Record<string, string> = {
     "Đã cài {count}. Kết quả của chúng được gộp với mọi thứ khác.",
   "{ms} ms": "{ms} ms",
   "{m} of {n} on": "{m} trên {n} đang bật",
-  "{n} badges use art you picked instead of Harbor's default.":
-    "{n} huy hiệu dùng hình bạn chọn thay vì mặc định của Harbor.",
+  "{n} badges use art you picked instead of Loaf's default.":
+    "{n} huy hiệu dùng hình bạn chọn thay vì mặc định của Loaf.",
   "{n} badges, by {name}": "{n} huy hiệu, của {name}",
   "{n} films.": "{n} phim.",
   "{n} followed": "{n} đang theo dõi",
@@ -753,8 +753,8 @@ const newStrings: Record<string, string> = {
   "{trigger}. Sends to {channels}.": "{trigger}. Gửi tới {channels}.",
   "Player controls in Big Picture": "Điều khiển trình phát trong Big Picture",
   Desktop: "Máy tính",
-  "Downloads the whole torrent into Harbor's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
-    "Tải toàn bộ torrent vào bộ nhớ đệm luồng của Harbor ở chế độ nền khi bạn xem, kể cả lúc tạm dừng, để các bản remux lớn được tải trước. Chỉ P2P: debrid và các luồng HTTPS khác nằm trong bộ nhớ và không bao giờ ghi ra đĩa. Dùng nhiều đĩa và băng thông hơn; được xóa khi bạn chuyển hoặc đóng.",
+  "Downloads the whole torrent into Loaf's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.":
+    "Tải toàn bộ torrent vào bộ nhớ đệm luồng của Loaf ở chế độ nền khi bạn xem, kể cả lúc tạm dừng, để các bản remux lớn được tải trước. Chỉ P2P: debrid và các luồng HTTPS khác nằm trong bộ nhớ và không bao giờ ghi ra đĩa. Dùng nhiều đĩa và băng thông hơn; được xóa khi bạn chuyển hoặc đóng.",
   "Sizes the cache from this computer's memory: about 1/16 of RAM, between 256 MB and 1 GB, split 75% ahead and 25% behind. Recommended for most connections.":
     "Đặt kích thước bộ nhớ đệm theo bộ nhớ của máy tính này: khoảng 1/16 RAM, từ 256 MB đến 1 GB, chia 75% phía trước và 25% phía sau. Khuyên dùng cho hầu hết các kết nối.",
   "Maximum memory used for buffered video, ahead and behind.":
@@ -776,8 +776,8 @@ const newStrings: Record<string, string> = {
   "In {h}h {m}m": "Sau {h} giờ {m} phút",
   "In {n} min": "Sau {n} phút",
   "My Groups": "Nhóm của tôi",
-  "Approve Harbor in your browser, then return here. If Harbor does not open automatically, use Open Harbor on the confirmation page or paste the code below.":
-    "Hãy phê duyệt Harbor trong trình duyệt, rồi quay lại đây. Nếu Harbor không tự mở, hãy dùng Mở Harbor trên trang xác nhận hoặc dán mã bên dưới.",
+  "Approve Loaf in your browser, then return here. If Loaf does not open automatically, use Open Loaf on the confirmation page or paste the code below.":
+    "Hãy phê duyệt Loaf trong trình duyệt, rồi quay lại đây. Nếu Loaf không tự mở, hãy dùng Mở Loaf trên trang xác nhận hoặc dán mã bên dưới.",
   Nuvio: "Nuvio",
   "Waiting in browser...": "Đang chờ trong trình duyệt...",
   "Sign in with Nuvio": "Đăng nhập bằng Nuvio",
@@ -799,8 +799,8 @@ const newStrings: Record<string, string> = {
   "Set up Live TV to watch these events.": "Hãy thiết lập TV trực tiếp để xem các sự kiện này.",
   "mpv could not start": "mpv không khởi động được",
   "Playing in your mpv": "Đang phát trong mpv của bạn",
-  "Harbor keeps your progress in sync while it plays. Close mpv to come back here.":
-    "Harbor giữ tiến trình của bạn đồng bộ trong khi phát. Hãy đóng mpv để quay lại đây.",
+  "Loaf keeps your progress in sync while it plays. Close mpv to come back here.":
+    "Loaf giữ tiến trình của bạn đồng bộ trong khi phát. Hãy đóng mpv để quay lại đây.",
   "Bringing your Nuvio library?": "Bạn mang thư viện Nuvio sang?",
   "Connect Nuvio to sync your profiles, watchlist, and addons.":
     "Kết nối Nuvio để đồng bộ hồ sơ, danh sách xem và tiện ích bổ sung.",
@@ -887,7 +887,7 @@ const newStrings: Record<string, string> = {
   "Group name": "Tên nhóm",
   "Group artwork": "Hình ảnh nhóm",
   "Group artwork preview": "Xem trước hình ảnh nhóm",
-  "Leave the image empty to use the Harbor logo.": "Để trống hình ảnh để dùng logo Harbor.",
+  "Leave the image empty to use the Loaf logo.": "Để trống hình ảnh để dùng logo Loaf.",
   "Could not load this list.": "Không thể tải danh sách này.",
   "Back to group": "Quay lại nhóm",
   "This list is empty.": "Danh sách này trống.",
@@ -949,7 +949,7 @@ const newStrings: Record<string, string> = {
     "Dùng nền tảng đám mây của Stremio. Thư viện, các tiện ích bổ sung phát trực tuyến đã cài và lịch sử xem chính thức của bạn luôn đồng bộ với tài khoản Stremio.",
   "Single cloud account": "Một tài khoản đám mây",
   "Stremio Addon Protocol": "Giao thức tiện ích bổ sung Stremio",
-  "Harbor local profiles": "Hồ sơ cục bộ Harbor",
+  "Loaf local profiles": "Hồ sơ cục bộ Loaf",
   "Connect Stremio": "Kết nối Stremio",
   "Select Stremio": "Chọn Stremio",
   "Use Nuvio's cloud backend. Sync up to 6 cloud profiles, server-side PIN locks, per-profile continue watching, and inherited primary addons.":
@@ -974,8 +974,8 @@ const newStrings: Record<string, string> = {
   "Stops syncing with your Nuvio account on this device.":
     "Ngừng đồng bộ với tài khoản Nuvio trên thiết bị này.",
   "Sync with Nuvio Profile": "Đồng bộ với hồ sơ Nuvio",
-  "Link this Harbor profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
-    "Liên kết hồ sơ Harbor này ({name}) với một ô hồ sơ đám mây Nuvio cụ thể. Tiến trình xem và Xem tiếp sẽ được giữ riêng cho hồ sơ này.",
+  "Link this Loaf profile ({name}) to a specific Nuvio cloud profile slot. Watch progress and Continue Watching will remain isolated to this profile.":
+    "Liên kết hồ sơ Loaf này ({name}) với một ô hồ sơ đám mây Nuvio cụ thể. Tiến trình xem và Xem tiếp sẽ được giữ riêng cho hồ sơ này.",
   "Nuvio supports up to 6 cloud profiles with isolated continue watching, synced addons, and PIN locks.":
     "Nuvio hỗ trợ tối đa 6 hồ sơ đám mây với Xem tiếp tách biệt, tiện ích bổ sung đồng bộ và khóa PIN.",
   "Connect Nuvio account": "Kết nối tài khoản Nuvio",
@@ -1007,14 +1007,14 @@ const newStrings: Record<string, string> = {
   'This file is in OneDrive. If "Files On-Demand" is on, the file is a cloud placeholder until it\'s downloaded. Control-click it in Finder and pick':
     'Tệp này nằm trong OneDrive. Nếu "Files On-Demand" đang bật, tệp chỉ là phần giữ chỗ trên đám mây cho đến khi được tải xuống. Nhấp chuột phải vào tệp trong Finder và chọn',
   "Allow configuring the profile prompt": "Cho phép cấu hình lời nhắc hồ sơ",
-  "Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.":
-    "Cho phép hồ sơ phụ thay đổi thời điểm Harbor hỏi ai đang xem và có phát âm thanh hồ sơ hay không.",
+  "Allows secondary profiles to change when Loaf asks who is watching and whether the profile sound plays.":
+    "Cho phép hồ sơ phụ thay đổi thời điểm Loaf hỏi ai đang xem và có phát âm thanh hồ sơ hay không.",
   "Allow switching account provider": "Cho phép đổi nhà cung cấp tài khoản",
   "Allows secondary profiles to access the Account Provider tab and switch between Stremio and Nuvio modes.":
     "Cho phép hồ sơ phụ vào tab Nhà cung cấp tài khoản và chuyển giữa chế độ Stremio và Nuvio.",
-  "Allow managing Harbor account": "Cho phép quản lý tài khoản Harbor",
-  "Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.":
-    "Cho phép hồ sơ phụ vào tab tài khoản Harbor để xem trạng thái đồng bộ và quản lý thông tin xác thực đám mây.",
+  "Allow managing Loaf account": "Cho phép quản lý tài khoản Loaf",
+  "Allows secondary profiles to access the Loaf account tab to view sync status and manage cloud credentials.":
+    "Cho phép hồ sơ phụ vào tab tài khoản Loaf để xem trạng thái đồng bộ và quản lý thông tin xác thực đám mây.",
   "Allow managing Stremio & Nuvio account": "Cho phép quản lý tài khoản Stremio & Nuvio",
   "Allows secondary profiles to access the Stremio or Nuvio account tab to view credentials, profile mapping, install links, and synced addons.":
     "Cho phép hồ sơ phụ vào tab tài khoản Stremio hoặc Nuvio để xem thông tin xác thực, ánh xạ hồ sơ, liên kết cài đặt và tiện ích bổ sung đã đồng bộ.",
@@ -1025,8 +1025,8 @@ const newStrings: Record<string, string> = {
   "Accessible for primary profile": "Có thể truy cập với hồ sơ chính",
   "Account provider settings allow switching between Stremio and Nuvio. This action is restricted to the primary profile.":
     "Cài đặt nhà cung cấp tài khoản cho phép chuyển giữa Stremio và Nuvio. Thao tác này chỉ dành cho hồ sơ chính.",
-  "Harbor master cloud account management is restricted to the primary profile.":
-    "Việc quản lý tài khoản đám mây chính của Harbor chỉ dành cho hồ sơ chính.",
+  "Loaf master cloud account management is restricted to the primary profile.":
+    "Việc quản lý tài khoản đám mây chính của Loaf chỉ dành cho hồ sơ chính.",
   "Nuvio account credentials, profile slot mapping, and cloud addons are restricted to the primary profile.":
     "Thông tin xác thực tài khoản Nuvio, ánh xạ ô hồ sơ và tiện ích bổ sung đám mây chỉ dành cho hồ sơ chính.",
   "Stremio account credentials, install links, and synced addons are restricted to the primary profile.":
@@ -1035,8 +1035,8 @@ const newStrings: Record<string, string> = {
     "Để vào cài đặt tài khoản quản trị, hãy chuyển sang hồ sơ chính hoặc nhờ hồ sơ chính bật quyền trong Cài đặt > Hồ sơ > Đặc quyền cho hồ sơ phụ.",
   "Connect your Nuvio account to sync watch progress, profile slots, and addons.":
     "Kết nối tài khoản Nuvio để đồng bộ tiến trình xem, ô hồ sơ và tiện ích bổ sung.",
-  "Harbor pulls addons configured in your Nuvio profile.":
-    "Harbor lấy các tiện ích bổ sung đã cấu hình trong hồ sơ Nuvio của bạn.",
+  "Loaf pulls addons configured in your Nuvio profile.":
+    "Loaf lấy các tiện ích bổ sung đã cấu hình trong hồ sơ Nuvio của bạn.",
   "Smoothed frame rate": "Tốc độ khung hình đã làm mượt",
   "Doubling is the cleanest: a 24fps film becomes an exact 48, so every frame is evenly spaced. Fixed 60 divides 24 unevenly and is the usual cause of shimmering or torn motion.":
     "Nhân đôi là sạch nhất: phim 24fps thành đúng 48, nên mọi khung hình cách đều nhau. 60 cố định chia 24 không đều và là nguyên nhân thường gặp của hiện tượng nhấp nháy hoặc chuyển động bị xé.",
@@ -1061,8 +1061,8 @@ const newStrings: Record<string, string> = {
   "mpv window": "Cửa sổ mpv",
   "External player": "Trình phát bên ngoài",
   "Play in my own mpv": "Phát bằng mpv của riêng tôi",
-  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Harbor follows it to save your progress and mark episodes watched.":
-    "Mở video trong mpv bạn đã cài, với mpv.conf, script và phím của riêng bạn. Harbor theo dõi nó để lưu tiến trình và đánh dấu các tập đã xem.",
+  "Opens videos in your installed mpv with your own mpv.conf, scripts and keys. Loaf follows it to save your progress and mark episodes watched.":
+    "Mở video trong mpv bạn đã cài, với mpv.conf, script và phím của riêng bạn. Loaf theo dõi nó để lưu tiến trình và đánh dấu các tập đã xem.",
   "mpv location": "Vị trí mpv",
   "The mpv program to open. Leave empty to use mpv from your PATH.":
     "Chương trình mpv cần mở. Để trống để dùng mpv trong PATH của bạn.",
@@ -1071,23 +1071,23 @@ const newStrings: Record<string, string> = {
     "Các tùy chọn dòng lệnh bổ sung truyền cho mpv. Tùy chọn.",
   "Picture in picture": "Hình trong hình",
   "Picture in picture style": "Kiểu hình trong hình",
-  "Resize shrinks the Harbor window itself, so the app goes with it. Detached moves the video into its own floating window and hands Harbor back to you, so you can keep browsing while it plays.":
-    "Đổi kích thước thu nhỏ chính cửa sổ Harbor, nên ứng dụng thu nhỏ theo. Tách rời chuyển video sang cửa sổ nổi riêng và trả Harbor lại cho bạn, để bạn tiếp tục duyệt trong khi video phát.",
+  "Resize shrinks the Loaf window itself, so the app goes with it. Detached moves the video into its own floating window and hands Loaf back to you, so you can keep browsing while it plays.":
+    "Đổi kích thước thu nhỏ chính cửa sổ Loaf, nên ứng dụng thu nhỏ theo. Tách rời chuyển video sang cửa sổ nổi riêng và trả Loaf lại cho bạn, để bạn tiếp tục duyệt trong khi video phát.",
   Resize: "Đổi kích thước",
   Detached: "Tách rời",
-  "Harbor could not start the runtime that Android extensions need. Reinstall Harbor, or install Java 17 or newer, then try again.":
-    "Harbor không thể khởi động môi trường chạy mà các tiện ích mở rộng Android cần. Hãy cài lại Harbor, hoặc cài Java 17 trở lên, rồi thử lại.",
+  "Loaf could not start the runtime that Android extensions need. Reinstall Loaf, or install Java 17 or newer, then try again.":
+    "Loaf không thể khởi động môi trường chạy mà các tiện ích mở rộng Android cần. Hãy cài lại Loaf, hoặc cài Java 17 trở lên, rồi thử lại.",
   "Plugins are disabled for this installation.": "Plugin bị tắt cho bản cài đặt này.",
-  "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.":
-    "Đây có vẻ không phải kho plugin. Harbor đọc tệp kê khai plugin, tệp kê khai script nhà cung cấp và kho tiện ích mở rộng Android của chính mình.",
+  "This does not look like a plugin repository. Loaf reads its own plugin manifests, provider-script manifests and Android extension repositories.":
+    "Đây có vẻ không phải kho plugin. Loaf đọc tệp kê khai plugin, tệp kê khai script nhà cung cấp và kho tiện ích mở rộng Android của chính mình.",
   "That is an app link, not a web address. Open the repository in a browser and paste the https link to its JSON file.":
     "Đó là liên kết ứng dụng, không phải địa chỉ web. Hãy mở kho trong trình duyệt và dán liên kết https tới tệp JSON của nó.",
   "This kind of extension can only be installed in the desktop app.":
     "Loại tiện ích mở rộng này chỉ cài được trong ứng dụng máy tính.",
   "Could not install: {error}": "Không thể cài đặt: {error}",
   "Stopped after {n} failures.": "Đã dừng sau {n} lần thất bại.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Plugin tìm luồng trên các trang mà Harbor không biết. Mọi thứ ở đây đều do bạn cài, từ các kho bạn chọn.",
+  "Plugins look for streams on sites Loaf does not know about. Everything here was installed by you, from repositories you chose.":
+    "Plugin tìm luồng trên các trang mà Loaf không biết. Mọi thứ ở đây đều do bạn cài, từ các kho bạn chọn.",
   "Pause or resume every plugin at once, without removing anything. The switch below decides where they are asked.":
     "Tạm dừng hoặc tiếp tục mọi plugin cùng lúc mà không gỡ gì. Công tắc bên dưới quyết định nơi chúng được hỏi.",
   "Use plugins outside the Plugins page": "Dùng plugin ngoài trang Plugin",
@@ -1096,17 +1096,17 @@ const newStrings: Record<string, string> = {
   "Let auto-download and the next-episode prefetch ask plugins too. Off keeps plugins out of background work.":
     "Cho phép tự động tải xuống và tải trước tập tiếp theo cũng hỏi plugin. Tắt để giữ plugin ngoài các tác vụ nền.",
   "Show languages on plugin posters": "Hiện ngôn ngữ trên áp phích plugin",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "Một số plugin đặt tên mục theo mọi thứ nó có, nên ngôn ngữ nằm trong tiêu đề. Harbor đọc lại chúng và gắn huy hiệu lên áp phích. Chỉ hiện khi plugin cung cấp.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Loaf reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "Một số plugin đặt tên mục theo mọi thứ nó có, nên ngôn ngữ nằm trong tiêu đề. Loaf đọc lại chúng và gắn huy hiệu lên áp phích. Chỉ hiện khi plugin cung cấp.",
   "Show quality on plugin posters": "Hiện chất lượng trên áp phích plugin",
   "Badge the resolutions a plugin's listing names, best first, and count the rest. Shown only when the plugin provides it.":
     "Gắn huy hiệu các độ phân giải mà mục của plugin nêu tên, cao nhất trước, và đếm phần còn lại. Chỉ hiện khi plugin cung cấp.",
   "Refresh all": "Làm mới tất cả",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Chạy mọi plugin mà Harbor đã ngừng dùng. Plugin nào phản hồi sẽ quay lại; những plugin khác vẫn tạm dừng.",
+  "Runs every plugin Loaf stood down. One that answers comes back; the others stay paused.":
+    "Chạy mọi plugin mà Loaf đã ngừng dùng. Plugin nào phản hồi sẽ quay lại; những plugin khác vẫn tạm dừng.",
   Android: "Android",
-  "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
-    "Dán liên kết tệp kê khai của một kho bạn tin tưởng. Harbor đọc các kho plugin, kho script nhà cung cấp và kho tiện ích mở rộng Android của chính mình như vốn có, và không cài gì cho đến khi bạn chọn.",
+  "Paste the manifest link of a repository you trust. Loaf reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.":
+    "Dán liên kết tệp kê khai của một kho bạn tin tưởng. Loaf đọc các kho plugin, kho script nhà cung cấp và kho tiện ích mở rộng Android của chính mình như vốn có, và không cài gì cho đến khi bạn chọn.",
   "Reopen playing broadcasts after changing this setting.":
     "Hãy mở lại các chương trình đang phát sau khi đổi cài đặt này.",
   "Please enter your PublicMetaDB API key": "Vui lòng nhập khóa API PublicMetaDB của bạn",
@@ -1125,15 +1125,15 @@ const newStrings: Record<string, string> = {
   "Show key": "Hiện khóa",
   "Connect PublicMetaDB": "Kết nối PublicMetaDB",
   "Get an API key": "Lấy khóa API",
-  "Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.":
-    "Harbor sẽ scrobble tiến trình phát và đồng bộ lịch sử xem với PublicMetaDB.",
+  "Loaf will scrobble your playback progress and sync watch history with PublicMetaDB.":
+    "Loaf sẽ scrobble tiến trình phát và đồng bộ lịch sử xem với PublicMetaDB.",
   "Tracking & Scrobble": "Theo dõi & Scrobble",
   "Scrobble playback progress": "Scrobble tiến trình phát",
   "Automatically save resume points and mark completed items in PublicMetaDB as you watch.":
     "Tự động lưu điểm tiếp tục phát và đánh dấu các mục đã xem xong trong PublicMetaDB khi bạn xem.",
   "Show in Continue Watching": "Hiện trong Xem tiếp",
-  "Include PublicMetaDB resume points on Harbor's Home Continue Watching rail.":
-    "Đưa điểm tiếp tục phát của PublicMetaDB vào dải Xem tiếp trên Trang chủ của Harbor.",
+  "Include PublicMetaDB resume points on Loaf's Home Continue Watching rail.":
+    "Đưa điểm tiếp tục phát của PublicMetaDB vào dải Xem tiếp trên Trang chủ của Loaf.",
   "Account & Connection": "Tài khoản & Kết nối",
   "PublicMetaDB username": "Tên người dùng PublicMetaDB",
   "Profile linked to publicmetadb.com/u/{username}":
@@ -1162,8 +1162,8 @@ const newStrings: Record<string, string> = {
   "Act automatically if nothing is chosen before time runs out.":
     "Tự động thực hiện nếu không có lựa chọn nào trước khi hết thời gian.",
   "Countdown length": "Thời lượng đếm ngược",
-  "How long Harbor waits before acting on the countdown.":
-    "Harbor chờ bao lâu trước khi hành động theo đếm ngược.",
+  "How long Loaf waits before acting on the countdown.":
+    "Loaf chờ bao lâu trước khi hành động theo đếm ngược.",
   "{n}s": "{n} giây",
   "When the countdown ends": "Khi đếm ngược kết thúc",
   "Close the player, or start whichever recommendation is focused.":
@@ -1179,8 +1179,8 @@ const newStrings: Record<string, string> = {
   "Episode thumbnails and posters, kept up to 30 days within a 2 GB limit. Rebuilds as you browse.":
     "Ảnh thu nhỏ và áp phích của tập, giữ tối đa 30 ngày trong giới hạn 2 GB. Được dựng lại khi bạn duyệt.",
   "{size} across {n} files": "{size} trong {n} tệp",
-  "How often Harbor re-reads this library automatically.":
-    "Tần suất Harbor tự động đọc lại thư viện này.",
+  "How often Loaf re-reads this library automatically.":
+    "Tần suất Loaf tự động đọc lại thư viện này.",
   "If you were going to send something, send it to Stremio above, or to one of the charities below. They all do more good with it.":
     "Nếu bạn định gửi gì đó, hãy gửi cho Stremio ở trên, hoặc một trong các tổ chức từ thiện bên dưới. Họ đều làm được nhiều điều tốt đẹp hơn với khoản đó.",
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
@@ -1194,8 +1194,8 @@ const newStrings: Record<string, string> = {
   "Card title preview": "Xem trước tiêu đề thẻ",
   "The Lord of the Rings: The Fellowship of the Ring":
     "Chúa tể những chiếc nhẫn: Hiệp hội nhẫn thần",
-  "Sign in to Nuvio first so Harbor knows which watchlist to sync.":
-    "Hãy đăng nhập Nuvio trước để Harbor biết cần đồng bộ danh sách xem nào.",
+  "Sign in to Nuvio first so Loaf knows which watchlist to sync.":
+    "Hãy đăng nhập Nuvio trước để Loaf biết cần đồng bộ danh sách xem nào.",
   "Prize pool": "Tổng giải thưởng",
   "Match list only; bracket structure is not available for this title.":
     "Chỉ có danh sách trận đấu; không có cấu trúc nhánh đấu cho tựa này.",
@@ -1376,8 +1376,8 @@ const newStrings: Record<string, string> = {
   "to a template to switch between landscape and poster.":
     "vào mẫu để chuyển giữa ngang và áp phích.",
   "Toggle off and on to retry": "Tắt rồi bật lại để thử lại",
-  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Harbor uses an installed model matching your audio track and asks before downloading a missing one.":
-    "Chuyển giọng nói ngắn thành văn bản trên thiết bị của bạn để đồng bộ phụ đề khó. Harbor dùng mô hình đã cài khớp với bản âm thanh của bạn và hỏi trước khi tải mô hình còn thiếu.",
+  "Transcribe brief speech samples on your device to synchronize difficult subtitles. Loaf uses an installed model matching your audio track and asks before downloading a missing one.":
+    "Chuyển giọng nói ngắn thành văn bản trên thiết bị của bạn để đồng bộ phụ đề khó. Loaf dùng mô hình đã cài khớp với bản âm thanh của bạn và hỏi trước khi tải mô hình còn thiếu.",
   "Transferring...": "Đang chuyển...",
   "Turn off pre-download notifications": "Tắt thông báo tải trước",
   "Turn on pre-download notifications": "Bật thông báo tải trước",
@@ -1387,10 +1387,10 @@ const newStrings: Record<string, string> = {
   "Use title artwork in the player": "Dùng hình ảnh nội dung trong trình phát",
   "Using remembered online source": "Đang dùng nguồn trực tuyến đã ghi nhớ",
   "Video type": "Loại video",
-  "When the languages differ, Harbor can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
-    "Khi ngôn ngữ khác nhau, Harbor có thể dùng phụ đề của cùng bản phát hành làm tham chiếu thời gian. Khi bật nhận dạng giọng nói và đã cài mô hình, Tự động đồng bộ và Đồng bộ từ phát cũng có thể so sánh lời nói và quãng nghỉ để gợi ý độ lệch thời gian cho bạn xem xét.",
-  "Whisper is not included in this build. Install a Windows Harbor build with Whisper support.":
-    "Whisper không có trong bản dựng này. Hãy cài bản dựng Harbor cho Windows có hỗ trợ Whisper.",
+  "When the languages differ, Loaf can use a subtitle from the same release as a timing reference. With speech recognition enabled and its model installed, Auto sync and Sync from playback can also compare speech and pauses to suggest a timing shift for you to review.":
+    "Khi ngôn ngữ khác nhau, Loaf có thể dùng phụ đề của cùng bản phát hành làm tham chiếu thời gian. Khi bật nhận dạng giọng nói và đã cài mô hình, Tự động đồng bộ và Đồng bộ từ phát cũng có thể so sánh lời nói và quãng nghỉ để gợi ý độ lệch thời gian cho bạn xem xét.",
+  "Whisper is not included in this build. Install a Windows Loaf build with Whisper support.":
+    "Whisper không có trong bản dựng này. Hãy cài bản dựng Loaf cho Windows có hỗ trợ Whisper.",
   "Whisper model download progress": "Tiến trình tải mô hình Whisper",
   "Whisper Tiny speech model": "Mô hình giọng nói Whisper Tiny",
   "You can add up to {count} catalogs. Remove one first.":
@@ -1415,21 +1415,21 @@ const newStrings: Record<string, string> = {
   Chapters: "Chương",
   "Unknown quality": "Chất lượng không rõ",
   "Signed in as {name}.": "Đã đăng nhập với tên {name}.",
-  "No streaming source yet. Harbor will ask for one the first time you press Play.":
-    "Chưa có nguồn phát trực tuyến. Harbor sẽ hỏi lần đầu bạn nhấn Phát.",
+  "No streaming source yet. Loaf will ask for one the first time you press Play.":
+    "Chưa có nguồn phát trực tuyến. Loaf sẽ hỏi lần đầu bạn nhấn Phát.",
   "One streaming source is ready.": "Một nguồn phát trực tuyến đã sẵn sàng.",
   "{n} streaming sources are ready.": "{n} nguồn phát trực tuyến đã sẵn sàng.",
   "Subtitle languages, streaming services and the TMDB key are in Settings.":
     "Ngôn ngữ phụ đề, dịch vụ phát trực tuyến và khóa TMDB nằm trong Cài đặt.",
-  "For Harbor's menus and labels. You can change it in Settings.":
-    "Dành cho menu và nhãn của Harbor. Bạn có thể đổi trong Cài đặt.",
+  "For Loaf's menus and labels. You can change it in Settings.":
+    "Dành cho menu và nhãn của Loaf. Bạn có thể đổi trong Cài đặt.",
   "Brings your library, Continue Watching and addons with you. You can skip this and sign in later from Settings.":
     "Mang theo thư viện, Xem tiếp và tiện ích bổ sung của bạn. Bạn có thể bỏ qua bước này và đăng nhập sau từ Cài đặt.",
   "{name} was added, but it does not find streams. Add one that does.":
     "Đã thêm {name}, nhưng nó không tìm luồng. Hãy thêm một cái có tìm luồng.",
   "Add a streaming source": "Thêm nguồn phát trực tuyến",
-  "Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
-    "Harbor liệt kê phim và chương trình, nhưng không chứa video. Nguồn phát trực tuyến là một tiện ích bổ sung tìm ra video.",
+  "Loaf lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.":
+    "Loaf liệt kê phim và chương trình, nhưng không chứa video. Nguồn phát trực tuyến là một tiện ích bổ sung tìm ra video.",
   "These are ready:": "Những cái này đã sẵn sàng:",
   "You need one to play {title}.": "Bạn cần một cái để phát {title}.",
   "You need one to play anything.": "Bạn cần một cái để phát bất cứ thứ gì.",
@@ -1451,8 +1451,8 @@ const newStrings: Record<string, string> = {
     "Hiện tên tệp bản phát hành trong bộ chọn Rút gọn.",
   "Show complete addon descriptions in the Stremio picker and downloads.":
     "Hiện mô tả đầy đủ của tiện ích bổ sung trong bộ chọn Stremio và tải xuống.",
-  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
-    "Xếp hạng Harbor đưa các nguồn có điểm cao nhất lên trước. Thứ tự tiện ích bổ sung giữ kết quả của từng tiện ích theo thứ tự nó trả về, như Stremio. Ưu tiên luồng bên dưới quyết định tiện ích nào đứng đầu, ở cả hai chế độ.",
+  "Loaf ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
+    "Xếp hạng Loaf đưa các nguồn có điểm cao nhất lên trước. Thứ tự tiện ích bổ sung giữ kết quả của từng tiện ích theo thứ tự nó trả về, như Stremio. Ưu tiên luồng bên dưới quyết định tiện ích nào đứng đầu, ở cả hai chế độ.",
   "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.":
     "Hiện kết quả của từng tiện ích bổ sung theo thứ tự nó trả về, nhóm theo danh sách tiện ích bổ sung của bạn, như Stremio.",
   "Move focus with the arrow keys and Return.": "Di chuyển tiêu điểm bằng phím mũi tên và Return.",
@@ -1482,13 +1482,12 @@ const newStrings: Record<string, string> = {
     "HTML5 phát mọi thứ mà web view của hệ thống hỗ trợ. mpv xử lý TrueHD, DTS-HD, AV1, các container lạ và HDR. Tự động chọn theo nguồn.",
   "Video downloads are managed on the Downloads page.":
     "Tải xuống video được quản lý ở trang Nội dung tải xuống.",
-  "Stop playback when you minimize Harbor to the Dock.":
-    "Dừng phát khi bạn thu nhỏ Harbor vào Dock.",
+  "Stop playback when you minimize Loaf to the Dock.": "Dừng phát khi bạn thu nhỏ Loaf vào Dock.",
   "API keys": "Khóa API",
   "The keys and tokens typed into Settings: TMDB, debrid services, subtitles and the rest.":
     "Các khóa và mã thông báo nhập trong Cài đặt: TMDB, dịch vụ debrid, phụ đề và những mục khác.",
-  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Harbor account.":
-    "Các đăng nhập Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm và máy chủ phương tiện đã lưu của bạn, cùng tài khoản Harbor.",
+  "Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Loaf account.":
+    "Các đăng nhập Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm và máy chủ phương tiện đã lưu của bạn, cùng tài khoản Loaf.",
   "Sign-ins and keys are sealed in the file with a passphrase. Restoring them needs the same passphrase; nothing can recover it if it is lost.":
     "Đăng nhập và khóa được niêm phong trong tệp bằng cụm mật khẩu. Khôi phục chúng cần cùng cụm mật khẩu; không thể lấy lại nếu mất.",
   Passphrase: "Cụm mật khẩu",

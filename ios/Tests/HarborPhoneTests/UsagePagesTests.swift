@@ -179,7 +179,7 @@ extension Households {
             #expect(app.saying == nil)
             await used(200_000_000, app, then: .smaller)
             MobileNews.tell(app, player: nil)
-            #expect(app.saying?.text == "Your mobile data limit is reached\nHarbor picks smaller sources until next month.")
+            #expect(app.saying?.text == "Your mobile data limit is reached\nLoaf picks smaller sources until next month.")
         }
 
         @Test func aChildHasNeitherPageNorAWayToOne() async throws {

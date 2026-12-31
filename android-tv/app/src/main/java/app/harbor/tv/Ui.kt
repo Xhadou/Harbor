@@ -133,11 +133,11 @@ fun LoginScreen(model: AppModel) {
     }
 }
 
-/** Signs this TV out of Harbor, on a second press as in Settings: one stray press shouldn't undo the sign-in. */
+/** Signs this TV out of Loaf, on a second press as in Settings: one stray press shouldn't undo the sign-in. */
 @Composable
 internal fun SignOutButton(model: AppModel, modifier: Modifier = Modifier) {
     val twice = rememberTwice()
-    FocusButton(twice.label("harbor", "Sign out of Harbor"), modifier) { twice.press("harbor") { model.signOutHarbor() } }
+    FocusButton(twice.label("harbor", "Sign out of Loaf"), modifier) { twice.press("harbor") { model.signOutHarbor() } }
 }
 
 /** What went wrong, under what was pressed; nothing at all when nothing did. */
@@ -253,7 +253,7 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
         }
         streams.isEmpty() && model.nobodyToAsk -> EmptyNote(
             androidx.compose.material.icons.Icons.Outlined.Info, "No sources",
-            if (model.kid) "Nothing here can play this title yet." else "Harbor has no streaming source to ask yet. This profile's addons are set up from the primary one.", Modifier.padding(top = 40.dp),
+            if (model.kid) "Nothing here can play this title yet." else "Loaf has no streaming source to ask yet. This profile's addons are set up from the primary one.", Modifier.padding(top = 40.dp),
         )
         streams.isEmpty() -> EmptyNote(androidx.compose.material.icons.Icons.Outlined.Info, "No sources", "None of your addons has a stream for this title.", Modifier.padding(top = 40.dp))
         // Room round the rows for the focused one's lift and shadow, inside the list's own edges.

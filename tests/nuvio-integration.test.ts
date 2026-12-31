@@ -97,7 +97,7 @@ test("Issue 1: Player scrobble hook is mounted in use-player-media pipeline and 
     "useNuvioScrobble must be mounted alongside Trakt, Simkl, and PMDB",
   );
 
-  // Harbor profile 0 maps to Nuvio slot 1 (primary)
+  // Loaf profile 0 maps to Nuvio slot 1 (primary)
   assert.equal(resolveNuvioProfileIndex(0), 1);
   assert.equal(resolveNuvioProfileIndex("0"), 1);
   assert.equal(resolveNuvioProfileIndex(2), 2);
@@ -833,7 +833,7 @@ test("Review 4 Issue 1: Player resume autosave uses effective Nuvio profile, iso
     lastSyncedAt: Date.now(),
   });
 
-  // The player saves resume position passing a Harbor profile ID (e.g. "default") or undefined
+  // The player saves resume position passing a Loaf profile ID (e.g. "default") or undefined
   // simulating useResumeAutosave / usePlayerExit:
   saveResumeMs("tt-movie-a", 150000, undefined, undefined, undefined, 0.5, "nuvio", "default");
 

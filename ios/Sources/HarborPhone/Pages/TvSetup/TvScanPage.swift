@@ -47,7 +47,7 @@ struct TvScanPage: View {
             VStack(spacing: 10) {
                 Text(tr("Point the camera at the code on your TV.")).font(.title3.bold()).accessibilityAddTraits(.isHeader)
                 ZStack(alignment: .top) {
-                    Text(tr("Open Harbor on your TV, then scan the code it shows.")).foregroundStyle(.white.opacity(0.8)).opacity(desk.note == nil ? 1 : 0).accessibilityHidden(desk.note != nil)
+                    Text(tr("Open Loaf on your TV, then scan the code it shows.")).foregroundStyle(.white.opacity(0.8)).opacity(desk.note == nil ? 1 : 0).accessibilityHidden(desk.note != nil)
                     if let note = desk.note { Text(note).fontWeight(.semibold).id(note).transition(.opacity) }
                 }
                 .font(.subheadline)
@@ -75,7 +75,7 @@ struct TvScanPage: View {
     private var refused: some View {
         PadPage {
             VStack(spacing: 28) {
-                GateHead(symbol: "camera", title: tr("Set up a TV"), text: tr("Harbor needs the camera to scan the code on your TV."))
+                GateHead(symbol: "camera", title: tr("Set up a TV"), text: tr("Loaf needs the camera to scan the code on your TV."))
                 MainButton(tr("Open Settings")) { if let page = URL(string: UIApplication.openSettingsURLString) { System.open(page) } }
             }
         }

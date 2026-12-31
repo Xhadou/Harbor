@@ -35,7 +35,7 @@ function stremio(items: Item[] = [], addons: string[] = []) {
     /** Add-ons whose manifest can't be fetched just now. */
     down: new Set<string>(),
     writes: 0,
-    /** The login the Harbor account holds for Mum: gone once she signs out on any device. */
+    /** The login the Loaf account holds for Mum: gone once she signs out on any device. */
     accountKey: "key" as string | null,
   };
 }

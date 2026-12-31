@@ -61,7 +61,7 @@ fun UpdateCard(release: TvRelease, status: UpdateStatus, update: () -> Unit, lat
             is UpdateStatus.Downloading -> tr("update.downloading") + " · " + tr("update.of", "downloaded" to megabytes(status.done), "total" to megabytes(status.total))
             UpdateStatus.Installing -> tr("update.installing")
             is UpdateStatus.NeedsPermission ->
-                if (status.refused) tr("Android doesn't allow Harbor to install apps yet.") else tr("Allow Harbor to install apps, then come back.")
+                if (status.refused) tr("Android doesn't allow Loaf to install apps yet.") else tr("Allow Loaf to install apps, then come back.")
             // The shared updater's own sentences are in the tables; Android's reason comes in its own words.
             is UpdateStatus.Failed -> tr(status.message)
             UpdateStatus.Idle -> null
