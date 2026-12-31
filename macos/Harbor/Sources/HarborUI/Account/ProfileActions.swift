@@ -111,7 +111,7 @@ extension AppModel {
             ok = false
         }
         if ok { center.say(tr("Data copied from {name}", ["name": from.name])) } else {
-            center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
+            center.say(tr("Couldn't reach Loaf. Check your connection and try again."), bad: true)
         }
         if to.syncId == active?.syncId {
             settings = await readSettings(to.syncId)
@@ -206,7 +206,7 @@ extension AppModel {
         if !wrong.isEmpty { change(Dictionary(uniqueKeysWithValues: wrong.map { ($0.wears, .bool($0 == t)) })) }
     }
 
-    /// "Use my Trakt avatar as my Harbor avatar", on or off.
+    /// "Use my Trakt avatar as my Loaf avatar", on or off.
     func wear(_ t: Tracker, _ on: Bool, _ p: Profile) async {
         guard on else { return wear(nil, p) }
         switch await trackerPicture(t) {

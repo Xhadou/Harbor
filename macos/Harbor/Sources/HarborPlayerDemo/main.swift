@@ -45,7 +45,7 @@ final class Demo: NSObject, NSWindowDelegate {
         backing: .buffered, defer: false)
 
     func start(file: String, stats: Bool, quitAfter: Double?) {
-        window.title = "Harbor Player"
+        window.title = "Loaf Player"
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
         window.delegate = self

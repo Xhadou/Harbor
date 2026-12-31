@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// Harbor's pick above the list: the button that starts it, what it is in a sentence and why; and which kind of
+/// Loaf's pick above the list: the button that starts it, what it is in a sentence and why; and which kind of
 /// source goes first.
 struct PickerPick: View {
     let model: AppModel
@@ -181,16 +181,16 @@ struct PickerNotes: View {
         let found = desk.found, off = desk.safety == .off || model.setting("streamFilterLevel")?.string == "off"
         if found.raw == 0 {
             if desk.asked == 0 {
-                empty(tr("No sources found"), request.title.name, tr("Harbor has no streaming source to ask yet. Add one to play this."),
+                empty(tr("No sources found"), request.title.name, tr("Loaf has no streaming source to ask yet. Add one to play this."),
                       model.canOpenSettings && model.seesStremio ? (tr("Browse addons"), { model.goTo(.addons) }) : nil)
             } else {
                 empty(tr("No source returned a stream"),
-                      desk.asked == 1 ? tr("Harbor queried 1 addon and got nothing back") : tr("Harbor queried {n} addons and got nothing back", ["n": desk.asked]),
+                      desk.asked == 1 ? tr("Loaf queried 1 addon and got nothing back") : tr("Loaf queried {n} addons and got nothing back", ["n": desk.asked]),
                       tr("Tried IDs: {ids}", ["ids": request.videoId]), nil)
             }
         } else if SourcePick.stillInCinemas(daysOut: daysOut, reasons: found.dropped, found: found.raw) {
             empty(tr("Not out yet"), request.title.name,
-                  tr("No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise."),
+                  tr("No clean release has surfaced yet. This may be too new. Loaf's filters dropped everything that came back as wrong-movie noise."),
                   off ? nil : (tr("Show everything anyway"), { loosen(.off) }), end: off ? tr("Filters off · still empty") : nil)
         } else if found.dropped.isEmpty {
             // Nothing suspicious: torrents, and neither a service nor peers to play them.
@@ -200,7 +200,7 @@ struct PickerNotes: View {
         } else {
             VStack(alignment: .leading, spacing: 22) {
                 empty(found.raw == 1 ? tr("1 source · 0 made it through") : tr("{n} sources · 0 made it through", ["n": found.raw]), tr("Strict filters dropped everything"),
-                      tr("Harbor blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight."),
+                      tr("Loaf blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight."),
                       off ? nil : (tr("Search wider"), { loosen(desk.safety == .balanced || model.setting("streamFilterLevel")?.string == "balanced" ? .off : .balanced) }),
                       end: off ? tr("Wide search · still empty") : nil)
                 Flow(spacing: 6) {
@@ -232,7 +232,7 @@ struct PickerNotes: View {
                     Text(n == 1 ? tr("Only 1 source after filtering") : tr("Only 2 sources after filtering")).font(Typeface.body.weight(.semibold)).foregroundStyle(Theme.ink)
                     Text((n == 1 ? tr("Clean releases for this title haven't surfaced yet. The result below may not match the title you're looking for, so confirm the filename and size before playing.")
                         : tr("Clean releases for this title are still scarce. Confirm the filename and size before playing.")) + " "
-                        + (gone == 1 ? tr("Harbor dropped {n} suspicious or mismatched result.", ["n": gone]) : tr("Harbor dropped {n} suspicious or mismatched results.", ["n": gone])))
+                        + (gone == 1 ? tr("Loaf dropped {n} suspicious or mismatched result.", ["n": gone]) : tr("Loaf dropped {n} suspicious or mismatched results.", ["n": gone])))
                         .font(.system(size: 12.5)).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -258,7 +258,7 @@ struct CachedTip: View {
             }
             .buttonStyle(.plain).foregroundStyle(open ? Theme.inkMuted : Theme.inkSubtle).spot("cachedTip", radius: 8, press: flip)
             if open {
-                Text(tr("“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again."))
+                Text(tr("“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Loaf problem: pick another source, or give it a minute to finish caching and try again."))
                     .font(Typeface.small).foregroundStyle(Theme.inkMuted).lineSpacing(3).frame(maxWidth: 520, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 14).padding(.vertical, 11).background(Theme.elevated.opacity(0.7), in: .rect(cornerRadius: 12))
                     .transition(.opacity)

@@ -2,7 +2,7 @@ import HarborKit
 import Observation
 import SwiftUI
 
-/// Shows that save their new episodes by themselves while Harbor runs (auto-download/runner.ts). One list
+/// Shows that save their new episodes by themselves while Loaf runs (auto-download/runner.ts). One list
 /// for the Mac, beside its downloads; the profile that is on lends its addons and services.
 @MainActor
 @Observable

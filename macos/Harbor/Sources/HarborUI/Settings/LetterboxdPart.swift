@@ -18,7 +18,7 @@ struct LetterboxdPart: View {
         let c = desk.choice
         VStack(alignment: .leading, spacing: 34) {
             VStack(alignment: .leading, spacing: 12) {
-                SettingHeading(title: "Letterboxd", subtitle: tr("Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge."))
+                SettingHeading(title: "Letterboxd", subtitle: tr("Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge."))
                 SettingLines {
                     switchLine("letterboxd.on", tr("Enable Letterboxd integration"), tr("Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page."), c.enabled) { $0.enabled = $1 }
                 }
@@ -56,7 +56,7 @@ struct LetterboxdPart: View {
                     Segments(options: [(false, tr("Public")), (true, tr("Full"))], picked: c.full, pick: mode)
                 }
                 if c.full { account } else { publicName }
-                SettingLine(id: "letterboxd.about", title: tr("About Stremboxd"), desc: tr("Opens stremboxd.com, the community bridge that reads Letterboxd on Harbor's behalf."), press: about) {
+                SettingLine(id: "letterboxd.about", title: tr("About Stremboxd"), desc: tr("Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf."), press: about) {
                     SettingIcon(symbol: "arrow.up.forward", label: tr("About Stremboxd"), action: about)
                 }
             }
@@ -65,7 +65,7 @@ struct LetterboxdPart: View {
     }
 
     private static func about(full: Bool) -> String {
-        full ? tr("Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.")
+        full ? tr("Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.")
             : tr("Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.")
     }
 
@@ -228,7 +228,7 @@ private struct LetterboxdDialog: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            DialogText(title: tr("Connect {service}", ["service": "Letterboxd"]), text: tr("Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it."))
+            DialogText(title: tr("Connect {service}", ["service": "Letterboxd"]), text: tr("Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it."))
             field(tr("Letterboxd username"), "your-name", $name, .name) { focus = .password }
             field(tr("Letterboxd password"), tr("Your Letterboxd password"), $password, .password, secure: true, send)
             if asksCode {

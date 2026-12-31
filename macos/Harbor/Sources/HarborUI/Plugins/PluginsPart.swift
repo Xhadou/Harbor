@@ -28,7 +28,7 @@ struct InstalledPluginsPart: View {
             if !on { Text(tr("Plugins are paused. Turn on Use plugins above to run them.")).font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted) }
             if on, !down.isEmpty {
                 SettingLines {
-                    SettingLine(id: "plugins.again", title: tr("Refresh all"), desc: tr("Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.")) {
+                    SettingLine(id: "plugins.again", title: tr("Refresh all"), desc: tr("Runs every plugin Loaf stood down. One that answers comes back; the others stay paused.")) {
                         Button(busy.contains("all") ? tr("Checking…") : tr("Refresh all")) { refreshAll(down) }.buttonStyle(.setting).disabled(busy.contains("all"))
                     }
                 }
@@ -148,10 +148,10 @@ struct PluginReposPart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 34) {
             VStack(alignment: .leading, spacing: 12) {
-                SettingHeading(title: tr("Add a repository"), subtitle: tr("Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to."))
+                SettingHeading(title: tr("Add a repository"), subtitle: tr("Paste the manifest link of a repository you trust. Loaf installs nothing until you choose to."))
                 SettingLines {
                     SettingLine(id: "plugins.link", title: tr("Repository link"),
-                                desc: said ?? tr("Any GitHub link works, raw or not. Harbor adds /manifest.json when it is missing. Paste several to add them all."), danger: bad, press: { typing = true }) {
+                                desc: said ?? tr("Any GitHub link works, raw or not. Loaf adds /manifest.json when it is missing. Paste several to add them all."), danger: bad, press: { typing = true }) {
                         HStack(spacing: 8) {
                             SettingField(placeholder: "https://github.com/user/repo", text: $link, width: 300, focus: $typing, submit: add)
                             Button(adding ? tr("Checking…") : tr("Add"), action: add).buttonStyle(.settingMain).disabled(adding || PluginRepo.links(link).isEmpty)
@@ -413,7 +413,7 @@ enum PluginWords {
         case .noAnswer, .fetchFailed: tr("That link did not answer.")
         case .notARepo: tr("This does not look like a plugin repository.")
         case .stremioAddon: tr("This is a Stremio addon manifest. Add it from the Addons page instead.")
-        case .androidExtensions: tr("This version of Harbor does not run Android extensions.")
+        case .androidExtensions: tr("This version of Loaf does not run Android extensions.")
         case .tachiyomi: tr("This is a Tachiyomi or Mihon repository. Those are Android extensions for manga, which this app does not run.")
         case .paperback: tr("This is a Paperback repository. Those are iOS extensions for manga, which this app does not run.")
         case .alreadyAdded: tr("Already added.")

@@ -127,26 +127,26 @@ public enum CastFit {
     }
 }
 
-/// What went wrong and what to do about it, where Harbor knows (buildActionableCastError). All keys.
+/// What went wrong and what to do about it, where Loaf knows (buildActionableCastError). All keys.
 public struct CastHelp: Equatable, Sendable {
     public var title: String
     public var message: String
     public var steps: [String]
 
-    static let again = trKey("Come back to Harbor and try casting again.")
+    static let again = trKey("Come back to Loaf and try casting again.")
 
     public static func about(_ error: String, kind: String) -> CastHelp? {
         func has(_ rx: String) -> Bool { error.range(of: rx, options: [.regularExpression, .caseInsensitive]) != nil }
         if kind == "roku" {
             if has("ROKU_ECP_BLOCKED|control by mobile apps|network access") {
                 return CastHelp(title: trKey("Enable Roku Network Access"),
-                    message: trKey("Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku."),
+                    message: trKey("Your Roku is set to block control requests from apps on your network, so Loaf can't reach it. This is a one-time setting on the Roku."),
                     steps: [trKey("On your Roku remote, press Home."), trKey("Open Settings, then System, then Advanced system settings."),
                             trKey(#"Select "Control by mobile apps" and set Network access to "Default"."#), again])
             }
             if has("ROKU_ECP_NOT_FOUND") {
                 return CastHelp(title: trKey("Couldn't reach this Roku"),
-                    message: trKey("Harbor found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast."),
+                    message: trKey("Loaf found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast."),
                     steps: [trKey("Make sure the Roku is powered on and on the same Wi-Fi as your computer."), trKey("Close the cast menu and reopen it to rescan the network."),
                             trKey("If multiple Rokus appear, pick the one matching your TV's name.")])
             }
@@ -157,11 +157,11 @@ public struct CastHelp: Equatable, Sendable {
                             trKey("Install it."), again])
             }
         }
-        return has("ffmpeg") ? converter(message: trKey("Harbor uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Harbor will pick it up automatically.")) : nil
+        return has("ffmpeg") ? converter(message: trKey("Loaf uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Loaf will pick it up automatically.")) : nil
     }
 
     public static func converter(message: String) -> CastHelp {
         CastHelp(title: trKey("Install ffmpeg"), message: message,
-                 steps: [trKey("Open a terminal and run: brew install ffmpeg"), trKey("Restart Harbor after the install completes."), trKey("Open the cast menu and try this device again.")])
+                 steps: [trKey("Open a terminal and run: brew install ffmpeg"), trKey("Restart Loaf after the install completes."), trKey("Open the cast menu and try this device again.")])
     }
 }

@@ -10,7 +10,7 @@ public struct DockTitle: Codable, Hashable, Sendable {
     public var label: String { subtitle.map { "\(title) · \($0)" } ?? title }
 }
 
-/// The Dock icon's menu while Harbor is quit (dock-menu.ts): the last profile's titles unless it has
+/// The Dock icon's menu while Loaf is quit (dock-menu.ts): the last profile's titles unless it has
 /// a PIN or is a child's, then only Search and Settings. The Dock's plug-in reads it
 /// (macos/HarborDockTile).
 public struct QuitMenu: Codable, Hashable, Sendable {
@@ -38,7 +38,7 @@ public struct QuitMenu: Codable, Hashable, Sendable {
     }
 }
 
-/// What was picked in the Dock's menu; while Harbor was quit, as the plug-in wrote it.
+/// What was picked in the Dock's menu; while Loaf was quit, as the plug-in wrote it.
 public struct DockChoice: Codable, Hashable, Sendable {
     public enum Action: String, Codable, Sendable { case resume, search, settings }
     public var action: Action

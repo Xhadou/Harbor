@@ -1,6 +1,6 @@
 import Foundation
 
-// Harbor's pick from a list of sources and why (play-picker/modern/modern-rules.ts), and what was left out.
+// Loaf's pick from a list of sources and why (play-picker/modern/modern-rules.ts), and what was left out.
 
 public enum PickReason: Sendable, Hashable {
     case playedLast, library([String]), cached([String]), addonCached

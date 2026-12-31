@@ -18,7 +18,7 @@ public struct BackupFile: Sendable {
     public enum Problem: String, Error, Sendable {
         case notJSON = "That file is not valid JSON."
         case unknown = "Unrecognized file."
-        case otherKind = "This is not a Harbor backup file."
+        case otherKind = "This is not a Loaf backup file."
         case noData = "This backup has no data in it."
         case nothing = "This backup contained nothing restorable."
     }

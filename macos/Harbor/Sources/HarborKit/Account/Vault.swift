@@ -201,7 +201,7 @@ public actor Vault {
         harbor.shared?.write()
     }
 
-    /// A Harbor sign-out forgets the key and the documents, as the Mac does.
+    /// A Loaf sign-out forgets the key and the documents, as the Mac does.
     public func forget() {
         let gone = Self.forget(store, secrets)
         harbor.shared?.forgetKeys(of: gone)
@@ -439,7 +439,7 @@ public actor Vault {
         try await editSealed(syncId, "vault") { $0["stremio"] = ["authKey": .string(authKey), "user": .object(user)] }
     }
 
-    /// Seals a Stremio sign-in made before the Harbor account into a profile that has none yet, so
+    /// Seals a Stremio sign-in made before the Loaf account into a profile that has none yet, so
     /// the profile's other devices sign in with it too. One the profile already has stays.
     public func adoptStremio(_ syncId: String, authKey: String, user: JSON.Object) async throws -> Bool {
         try await editSealedIf(syncId, "vault") { next in
@@ -585,7 +585,7 @@ public actor Vault {
     /// Writes the profile's plain `settings` document: `change` gets what the service holds now, or
     /// `seed()` for a profile that has none, and returns the whole next document. The Mac replaces
     /// its copy with what it pulls, so every field goes, not only the changed ones. Again on a
-    /// conflict. False when there is no Harbor account to write to; a failure to send throws.
+    /// conflict. False when there is no Loaf account to write to; a failure to send throws.
     public func writeSettings(_ syncId: String, seed: @Sendable () -> JSON.Object, change: @Sendable (JSON.Object) -> JSON.Object) async throws -> Bool {
         try await writePlain("\(syncId):settings", seed, change)
     }

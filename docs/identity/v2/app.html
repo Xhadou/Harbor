@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loaf · Lit by the film, in the app</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 28px;
+      max-width: 1360px;
+      background: #232326;
+      color: #f5f5f7;
+      font:
+        16px/1.5 -apple-system,
+        sans-serif;
+    }
+    h2 {
+      font-size: 22px;
+      font-weight: 650;
+      margin: 56px 0 4px;
+    }
+    h3 {
+      font-size: 16px;
+      font-weight: 620;
+      margin: 14px 0 0;
+    }
+    p {
+      max-width: 72ch;
+      color: #b4b4ba;
+      margin: 0;
+    }
+    .cat svg {
+      display: block;
+      overflow: visible;
+    }
+    /* One point of the real app is --u, so every size below is the size in the app. */
+    .screen {
+      container-type: inline-size;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background: #0b0b0d;
+      border-radius: 14px;
+    }
+    .in {
+      --u: calc(100cqw / var(--w));
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      text-align: center;
+      font-size: calc(13 * var(--u));
+      line-height: 1.4;
+    }
+    .art,
+    .shade {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+    }
+    .art {
+      inset: -6%;
+      background: center / cover;
+      filter: blur(calc(28 * 100cqw / var(--w))) saturate(1.4);
+      opacity: 0;
+    }
+    .shade {
+      background: linear-gradient(#000000a6, #0000008c 50%, #000000d9);
+    }
+    /* The loader is two halves that meet at the progress bar. The film lies under them. */
+    .film {
+      position: absolute;
+      inset: 0;
+      z-index: -3;
+      background: center / cover;
+    }
+    .half {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      background: #0b0b0d;
+      will-change: transform;
+    }
+    .edge {
+      position: absolute;
+      left: 0;
+      right: 0;
+      margin: auto;
+      height: calc(2.5 * var(--u));
+      background: #fff;
+    }
+    .stack {
+      display: grid;
+      justify-items: center;
+    }
+    .name {
+      font-size: calc(var(--name) * var(--u));
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+      max-width: calc(var(--name) * 13 * var(--u));
+    }
+    .cat {
+      width: calc(var(--cat) * var(--u));
+    }
+    /* Its height is known before it is drawn, because the seam is measured under it. */
+    .stack .cat {
+      aspect-ratio: 500/220;
+    }
+    .bar {
+      width: calc(var(--cat) * var(--u));
+      height: calc(5 * var(--u));
+      border-radius: 9px;
+      background: #ffffff24;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: 9px;
+      background: #fff;
+    }
+    .say {
+      font-size: calc(var(--say) * var(--u));
+      font-weight: 620;
+      margin-top: calc(18 * var(--u));
+    }
+    .facts {
+      color: #ffffffb3;
+      font-size: calc(var(--say) * 0.82 * var(--u));
+      font-variant-numeric: tabular-nums;
+      margin-top: calc(3 * var(--u));
+    }
+    .cancel {
+      position: absolute;
+      bottom: calc(34 * var(--u));
+      padding: calc(10 * var(--u)) calc(22 * var(--u));
+      border-radius: 99px;
+      background: #ffffff1f;
+      font-weight: 500;
+    }
+    .mac {
+      aspect-ratio: 1200/720;
+      --w: 1200;
+      --name: 52;
+      --cat: 320;
+      --say: 17;
+    }
+    .phone {
+      aspect-ratio: 393/852;
+      --w: 393;
+      --name: 34;
+      --cat: 250;
+      --say: 17;
+      border-radius: 34px;
+      width: min(100%, 290px);
+    }
+    .tv {
+      aspect-ratio: 16/9;
+      --w: 960;
+      --name: 46;
+      --cat: 300;
+      --say: 20;
+      flex: 1;
+      min-width: min(100%, 460px);
+    }
+    .devices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: end;
+      margin-top: 18px;
+    }
+    .places {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+      gap: 30px 28px;
+      margin-top: 18px;
+    }
+    .place {
+      aspect-ratio: 16/10;
+      --w: 640;
+      --cat: 270;
+      --say: 17;
+    }
+    .room {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(80% 85% at 70% 0%, var(--room), transparent 72%);
+      opacity: 0.7;
+    }
+    .panel {
+      width: 88%;
+      text-align: left;
+    }
+    .panel b {
+      font-size: calc(19 * var(--u));
+    }
+    .panel div.box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #141416;
+      border-radius: calc(18 * var(--u));
+      padding: calc(14 * var(--u)) calc(20 * var(--u)) calc(30 * var(--u));
+      margin-top: calc(12 * var(--u));
+      color: #a1a1a6;
+      font-size: calc(15.5 * var(--u));
+    }
+    .box .cat {
+      margin-bottom: calc(14 * var(--u));
+    }
+    .pill {
+      background: #f5f5f7;
+      color: #0b0b0d;
+      font-weight: 600;
+      font-size: calc(14 * var(--u));
+      border-radius: 99px;
+      padding: calc(10 * var(--u)) calc(20 * var(--u));
+      margin-top: calc(18 * var(--u));
+    }
+    .deck {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 12px;
+    }
+    button {
+      font: inherit;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #f5f5f7;
+      background: #ffffff14;
+      border: 0;
+      border-radius: 10px;
+      padding: 7px 14px 7px 7px;
+      cursor: pointer;
+    }
+    button img,
+    button em {
+      width: 34px;
+      height: 28px;
+      border-radius: 5px;
+      object-fit: cover;
+    }
+    button u {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+    button:hover {
+      background: #ffffff24;
+    }
+    button[aria-pressed="true"] {
+      background: #f5f5f7;
+      color: #0b0b0d;
+    }
+    #play[hidden],
+    #end[hidden] {
+      display: none;
+    }
+    #play,
+    #end {
+      padding-left: 14px;
+    }
+    #end {
+      margin-left: auto;
+    }
+    :focus-visible {
+      outline: 3px solid #f5f5f7;
+      outline-offset: 2px;
+    }
+    .hues {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      background: #0b0b0d;
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 18px;
+    }
+  </style>
+  <body>
+    <div class="screen mac" id="stage">
+      <div class="film"></div>
+      <div class="half up">
+        <div class="art"></div>
+        <div class="shade"></div>
+      </div>
+      <div class="half down">
+        <div class="art"></div>
+        <div class="shade"></div>
+      </div>
+      <div class="in">
+        <div class="stack">
+          <div class="name up"></div>
+          <div class="cat up"></div>
+          <div class="bar"><i></i></div>
+          <div class="say down"></div>
+          <div class="facts down"></div>
+        </div>
+        <div class="edge up"></div>
+        <div class="edge down"></div>
+        <div class="cancel down">Cancel</div>
+      </div>
+    </div>
+    <div class="deck" role="group" aria-label="Film">
+      <button id="end">Show the ending</button>
+      <button id="play">Pause</button>
+    </div>
+    <p>
+      The cat starts in silver, takes the film's colour when its picture arrives, and lies on the
+      progress bar. When the film is ready the bar opens into it, and the cat rides up on the top
+      half, looking over the edge.
+    </p>
+
+    <h2>On the phone and the TV</h2>
+    <div class="devices" id="devices"></div>
+
+    <h2>Everywhere else</h2>
+    <p>With a film on the page the cat takes its light. With no film it stays silver.</p>
+    <div class="places">
+      <section>
+        <div class="screen place">
+          <div class="room"></div>
+          <div class="in">
+            <div class="cat" data-scene="loafing"></div>
+            <div class="say">Loafing…</div>
+            <div class="facts" id="sync"></div>
+          </div>
+        </div>
+        <h3>First start</h3>
+      </section>
+      <section>
+        <div class="screen place" style="--cat: 200">
+          <div class="room" data-film></div>
+          <div class="in">
+            <div class="panel">
+              <b>Continue Watching</b>
+              <div class="box">
+                <div class="cat" data-scene="empty" data-film></div>
+                Nothing in progress yet. Press Play on something.
+              </div>
+            </div>
+          </div>
+        </div>
+        <h3>Nothing here yet</h3>
+      </section>
+      <section>
+        <div class="screen place">
+          <div class="room"></div>
+          <div class="in">
+            <div class="cat" data-scene="offline"></div>
+            <div class="say">You're offline</div>
+            <div class="facts">Your downloads still play.</div>
+            <div class="pill">Downloads</div>
+          </div>
+        </div>
+        <h3>Offline</h3>
+      </section>
+      <section>
+        <div class="screen place">
+          <div class="room" data-film></div>
+          <div class="in">
+            <div class="cat" data-scene="playback" data-film></div>
+            <div class="say">Taking a break</div>
+            <div class="facts">Paused for a while. Press Play to go on.</div>
+          </div>
+        </div>
+        <h3>Paused for a while</h3>
+      </section>
+    </div>
+
+    <h2>Any film</h2>
+    <p>Reds are deeper and yellows brighter, so none of them turns to skin or mud.</p>
+    <div class="hues"></div>
+
+    <script src="marks.js"></script>
+    <script src="rig.js"></script>
+    <script src="scenes.js"></script>
+    <script src="lit.js"></script>
+    <script>
+      const { pick, coat, between, tone, css, SILVER } = LoafLit;
+      const $ = (q, el = document) => el.querySelector(q);
+      const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+      // The posters, 24 pixels wide: enough to read a colour from and to stand blurred behind the cat.
+      // still is one real picture from the film, or its poster, standing in for the opening shot.
+      const FILMS = [
+        {
+          name: "The General",
+          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAAAAAAAAQCEeRdzAAAFEElEQVR4nBVUW2xURRieOTNzbrvndLd7bbuk9yvQWxAMWDEhkdKokEjUoL4QTYyJhgdffCGBB5958w1j9MGgxkQoUBVSr6jQIlBaS92y29Jtabd7OXs5tzlnnM68TDL/P//3f//3Dfzgw49838tXPISQSmulcjmMXQihQ2SMcYkkBAGS7UVFlos2kiQJ+B7fmoQBADbDuq5vUqxrOlaZRanbbfypKMq6E40KXhRbBGOgQMPYikouwURRC5ZlhZgU1+NGfgNhdI8+yx8dyn820Dxw3+tlrIZzqM90LarGFFUxZUlAqGA/JaJowSDTmYyp4zhKoNUhjgCF5YpNgr0cexx5lNq3Y6cf1gIu1oOahh0cpsSWFFCp1pFdkIOBeKFULBbbkEs9T0DE931KsOd5yHZkWaF2jWPJNg1gEvDVmMXhYd10eQsQQQFbchhKDQCIpoCyahNIgRKCYGe5nucDz+XhcCcSEqRwRBJirusi5jEAKPMhYNjzfR7OkwTAeaQQ+MivbG1tYeOeICBIq5VKZXmz3tfXr7eOybKMWUElSgjnHOAUadxxHRsmKGUYAeL5zPMs3oLoe9Vy1Vj+gc/LrOQYYyeP9qVSQ03J5MWLF0vufkHEpk3qNbcoJHh537d5E0ixRCJiRCBzKfNMwPOQEmjQUs3Eo15y3zMcF4DCdqF4+bdVS+x6p/OupmlhLY8EZMg69WgkBE3TVNT2dDqNJS3sAJx7MJnNZOouO3ZsvHOge2RkZGLQyKTTicaO6enp1uHYkye1oy+PZjPZKN2KxmJuwuB1gSNwZmyyHY4gLKqa6AE9vkuvezR73y6sPjfe09EpmyomzezBtTtRqCUPd00kDmWLwtTM7ddHGl0QYlGKEPZNAVBKfIXZJlaDRGuIvvn8qWAgaBUyy8vLTx0JFoJMi5BQb3pgt2VakSh0oonOXeV3u98mm4+zKyvr6RBHlMvmhof3qbJ8a+kWTmn2kSMHBhp2bGGZsd39PYFgsFatNjRG+JhffIGtra2lPfy0EhzESYBBsWXi0rXPZx+J3A+NoDIzW87rqZaW97CuCrEQnwDjo9uxEgBIwIlks2WLX35x6cbkBtcRwzQej58/e5CfH/67ePO7m3L/RDTe4oX6ypKEA0o9oONa3vr7l5U9gXXuJhPQ/r5+SPDk9auZ+Ufd3d0nTx05d+78+EsHzpx568b01IULF1jHybHXPraVhh3zQsolKoV1kT9Xho0z6WK40x0cGnVco2jbp149Pjc3p6ujkvSHJLZD2PLTldXLX7/vsoVyuVzKfNqbNEIjbwjIhwxy0WIJE5lgQ23j6pz8b22m5hyKb1y5Mjl3LxOJtmHaCSgQtDBnCgEsAQfZihjyrcK3//z8fYfcs3dwL45HfcZsKjKPs8escCgwdqhN04Jwo7htu4fHhhYWFoAocK3bFZMQ4vouT1B1q1qr7Yrqe3tad7fkTh8fxwq2bfv6upjLbXOL1MNaQ3/IDYWAFG4f/uTsVz8uTE1NlWopbsv1mUcYC0wM9HZ1tR1MForFgfZXTpw40S7vWLoOYN3yFAyCkoDNvLGcN76psv0H9kSQy6/Vpv6mvrL16+L87CwyXEIwg8p8frOIRgcHB7co/X2erURcTvbiZmBpaR2LjYFAENc2l0RRnL9L7t9ZRVjmH1tl9Unm8WO3UGmORUCjbBgGkvRUKuWVrNtXb2it0cpK/S9VxfxnwYjatkdqsCb/DzWUizdoxJ3XAAAAAElFTkSuQmCC",
+          still: "../../../src/assets/settings-preview/the-general-still.webp",
+          at: "50% 40%",
+        },
+        {
+          name: "Safety Last!",
+          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAAAAAAAAQCEeRdzAAAFLUlEQVR4nA1US28bVRSeO/fOeDwztsd27KRObBI7TpuEtCkoDUSiKaBQ0kLLpqLAouoPQIIVP4E9LJEAsSlCFKlqparqoqW0QS3UbvOgrfN++BE/Zux5P+8wm7M653znO993Djg6NQUhpLBHEETE1CFEpy0zzIbHbYNCKIYdmqZ8FwMStACybfs/hrcs60GU9X1fp5kgApKcmJhA2AcEJsZkKRYTvnB0RFByhB0dHT3ERJDUEKV4Iq4oOiRJFpAshIudhuZYZ3U1aPeL0N/rdQ+EhKUYKG7ZHMt99ellx3WYWzcDzJQj90olG4WSiSQ7lNU0NcOGZVkeOD7dqNeRmzBNO2ZpNERnKHL6/fe++bfMqCr6QG7nBI6dmgYAlNvd+fn5rY1X2MP94xPdbpcREpGA4F/3q91eOpczAegtfCgwYV1X+EhkjCAMAD5aXtH399AbHMOZqnH7Zq/Xyxpa80aTlyRd173lp0BVrWgMU5QoyyngweUS32qBtXJYELDnq8FgjhmPx0cg2fNdBAgfkqDSkc4tntt9sSqKHTtfHBkZNsSu3m7HaCqgbNHh/Ei+s15xHBf1Z2QADjW1MDkZh/STx485U2Oxiyq2lyIpQWz2nv2jUqHB4phca7QrG/FQyG407IH+ZDLZeXDP1mR64nUoSX3pVOVVpV8QzF6vsboqyHItnpCCZZczr5Ek/Lyxu9W8zwMvQAOXrwRJ+5IcLYz5nZbYOCSGC3IkYh82SdfrynqI5UOlJ57rWhTFhtH9vgGZZlHTxxGWW317xnGcd9YrmqHTt29wEBKADOTfF/ouXryIDfPu3buDSgcSBN7AHMY9n3Cxfz19BGNcIwgrFEKF/uTc3Fy+OPby5auHQ8eazeYi0XVdl3m1o+n6oKSUvv8OAD9NEBJPUxTtj2RTqdRB2glgzsSTgUSzBBV4ChF0qLS6primoiiG2spmhKWatbm7OZlNB97pwEAiIaqq1Wq1eHpuc2vzzNSogWDl4HBq6sTwyYVSqRSjrGfPniMBWJ167Q5NBgWfnF68c+dOuyn3MFXIDDZcb6OqZcOpt45n5q+c39bomcULVmW11WrBBFdV2zu3fu6InfK2H8yFnu82VEUZZqppwis/+jN/JHVpYe769T8MzRA7Yv/0SVaIW6L020+3DixzaGgoEqZPnDg+6mn7+/u3Hy6zLHeskHmyu4bq9XY0Gs1pYgHE91pq2LM2iYXJC19Gm+uBDDu1g+ePlupBNU2f//gsgujBky396R6RECwrmT9anJycXH76jGYEJJtOR21oTRzdl+cSzM4L/dfbT6Vud5EHCFE29AY8TCXskZE8x8kBqY22qO1uhamYh/Fn507NnZxZWlqrtS0EIEdDgkIeoiPrlhuNZ94dnw1eCvv4JkVRTIrJZrOctxUNWeTyv3mWvVrwFcUua36hMDo+M//Dtd8zyaSdyyEbQs9zHQw10/Mwqle7h9WlUzMzdJrN5nLzl4aDvXj2bK1Wi2AyAMDLXcusFuJsfa309b0yx3GpIznMD6CrUOFinGR5pimteTHLMAdSbHt7hTI7heLs33uW/nJlgI+ahik/eFksFmnXDjmItjWv1Y5wadMIjmsg8BTaIxm12eN5XrNxAhppGlYNWVOk+FBs9s0ZprFSE8VKlVA1Ndw/uH3QoEXFNE3L8ykmmonz5Z11TCRw0MiyzEiEV2yLoCFHuBQFjhHAJbxuSPj2x2uizwSu5TkuuCwDmIiiPSHGwKRjO5Is99Wqp3iurNWDd/g/e4jucKRn9LcAAAAASUVORK5CYII=",
+          still: "../../../src/assets/settings-preview/safety-last-poster.webp",
+          at: "50% 78%",
+        },
+        {
+          name: "Sherlock Jr.",
+          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAAAAAAAAQCEeRdzAAADnElEQVR4nCXUSS9YbRQHcPpeaqaoGIsQc0QiohIWtRELETv6AeztbGwk0sTnsLCwEAuplYRo0oggqKGiNaSmmMeW6vvj3sXNeZ7nPP/hnHNv5MbGRhAE/708kZGRERER19fXUVFRj4+PYm+xo3Apvru7e3p6SkhIsPz379+fP38eHh7sPEPs7OwkJiZaxMfHh1gnJycxMTGXl5dxcXEgUlJSbm5uoqOjcbx+/Vp8e3srJykpCZaYlADJ+vo6ILvebt7f36PNy8tDJRt0amrq7OxsWVnZ+fl5aWnp0tJSYWGhnIuLC7iuv3v3Lnj16lVNTQ02gd3fv3+D846NjRXYeXx53r9/LwGZo8bGRirevHlDOym5ubkQn4FIoBYbw5xinp6erqqqwgmC+KurK8bPzs6Yhci1+5OTkwL7tbW1rgfykpOTXcjIyBADlSQ7rIiiup+Tk3N0dFRQUECRBPsHBwf5+fnqwD6nKAPylMDB379/ActDApd4RyTA2t/ft6lYx8fHjgTk8y5hbW1NDrjAfXgMkoMhPT2dIrGbMghxGrZS78Kuh+Xf2tpSARCWvAewT09PlQaKDoYknz9/npubq6ysNBAQVQ36jx8/dMcOXT9//iSZCGV1y04AT/1lgwgPuBP09/dnZ2fTzzVmGl349u1bKEECbkJ+/fq1u7vrHczMzGiQKnIHDo8L9fX1em9nb28vLS1NLFWPol8efi1XVlaMAoLDw8Nna1+/fp2fn+fLVlgCQJKKioqmpqZ0yryNjo5ub293dXU1NTUxODg4SHhxcXF3d7chQv88RxMTE2rBhUVmZmZnZ6e+MAv37du3OEtKSkw5XQsLC+o9PDys/AYCK6W8WzIUaDnnm5ubHz58aGtrA++zMOs8wlV4wz02Ntbc3DwwMIBjZGSEChpxgOCRtOfpQ4XQ1PX29nqrHIjw4wi/3vHxcXNATjhBFRUVLKu0zU+fPpnGjo6O9vb2wFiTV11dTReSrKwsI24ggIKQp5YtLS3Uff/+vby8nF9GaOnr61tcXNREeo1V4H8kCbxdELDkGUvF7unpIcEHQblUTVTj1JdneXmZIxNvoMwHH0Fra2tdXZ0zWrDJZs2F8H8Qjo/G23GBEG3hRe+QKasEWF++fAk+fvwoT7/DUUIuw2Ux2eG3ItATLSPZEFlKW11d5QN3Q0ODLgdDQ0OO8QBSDjV+ennCyfIwi0YdfSXhHxKETYEvQ2XNh5r+D0cE41N/w2xzAAAAAElFTkSuQmCC",
+          still: "../../../src/assets/settings-preview/sherlock-jr-theater.webp",
+          at: "50% 12%",
+        },
+        {
+          name: "The Toll of the Sea",
+          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAAAAAAAAQCEeRdzAAAEp0lEQVR4nE1UW28bRRTemZ1d25vY8T0R2Enq4MYJqavSloTe1EpNW6BSH5AIRGol1EfEX8hb+QE88IpEQQUhBO0DLUJqlZSkbSgOkDRtLk7S2E7ixOvL2uu9ziyz6xRxHkajmXO+Oec73xwQew1FIhGWwYZhRDo76CqKKmTZjg6hWqlCBGKx2PrGliRJ7e3tiqIwFmReGQDAXqFFCEHEArt7otfDe73eRkNBLBuKtNNrVSMNRTUMzIC9WrVO/Rt1xQknEABiUSMAQLpnIXC5XIje2GeEQBYSveH2+QgxZbkp+AIuHho6Q+NZyGKCHU9CV2y10oE2FovooqkGamXY1Ileqo6eeNPEdkBTlpdyZU01LcsOpu/TQzsRBhIH0QHFNNA0zRYoclwtCAk9WVvNQsheee/81ORkevDg9MwMALyuG61ImpTlILYMsYgW4ZRo0Sv0Cp56kA4hNDExUcgtPzCnnr1YhcjtE9yUZouBr3xso4/ZVFk27RiTVr0UyL7mABgdPX/t4jvFjcVfJqdXctuSxXMcUlSdovAQhkLBsUun7t27u1rBEELe5fTLYpumbjr4yOHM+vT6J2JZfDI7iTE25PLlC2d+uP9UUVToOLRzOJ06EAm1+do5pmQahg4YG7pYrEDEM7ruZGSZAb9/+NS5p0//nH3wTWdnp8uNCGN2hcL5fJ4wOBQM0G5uFArvnz2qadrxI6lMZk7XEdWK3WhMRQBoKohmXpMa+UJl9MKVnY3ZXC4XiYRz+S3CAMPuFmjIarcXXPvg8tbG8rmTx/pSx7imOLO0V5dkC9jEAVtO7D7Zv/3645F03/jVz258fqPWqCMXr6o1hwXGwnj843GeRUffPlba2zPUxvWrH61/8XWxWNSsfRlSKaBWYk2ptLayEPX7YtHgam61TRBos5wG4XR6IOxnBQ9brilFsd6bvuT2CEP9v9fEHQOz/8lqH6hSK2Xm/hgZ6Dn51sGuSIeiqt2xwWQy+f2dO9mVtfv3pXg8nkodlmXlyePp4eHh1JGjfy+tkqZer9fp73NKIxbHotzWloaNrgOHZm/fURXJxCZtwvzczMXTxx89erSQrxRkpl4Wo9FOQHZ+/u7L29Nz4XCY+Z8hSphpYZfbnz48srT+cn55pSDulURx5NBgNpv9afKxIAhnPkzTl5f/2ebagg1VIlgbSLyR28zJKkGQdxRP9tk60N3j4vjpJ3eHDvUES8GHU1ObxXLDANSlL5msvqiEw6HT76YptCfQ9XpiUFl4sZZdYhi3rQDnmyAEWBaxvYl4vrABkAvy7ni3cPbcibnMs0RfTF5ZDwS9m0t5zvJ8tfJwbGwsM//81s1bjA41E7Ec48iZ7JPNIa6vN7aTf6kpdCABly8Q70lQ6VNBJuLRYj4bike5DrdRtm5+e6t/qL8nEXv+10sGIPqPed5FZwgFsUujeq1Xy7s7eTpYiGl4COOnYve15YlBAPb7vYnk4MjIyMLsw8XFxdmpDJ0HHCJut6epGHJT2ydbxwbtXrlayhU2AxGvjjWTTjldkaQ6fUCRtXQytbuzLVUrvbT9GIm1DGUqFBCi0dDz5W2LwQxkaXX/Aoc4unn3ZdYoAAAAAElFTkSuQmCC",
+          still: "../../../src/assets/settings-preview/the-toll-of-the-sea.webp",
+          at: "50% 35%",
+        },
+      ];
+      const ART = 0.9; // the picture arrives
+      const LOAD = 6.95; // the loop is at rest here, so the ending follows without a cut
+      const OPEN = 1.65; // the whole ending
+      const FILM = 2; // what is seen of the film before the next one
+      const END = LOAD + OPEN + FILM;
+
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let film = 0;
+      let clock = 0;
+      let world = 0;
+      let playing = !still;
+      let now = SILVER; // the loader's cat
+      let page = SILVER; // the cats on the other screens
+
+      const devices = [
+        ["phone", "iPhone and Android phone"],
+        ["tv", "TV"],
+      ];
+      $("#devices").innerHTML = devices
+        .map(
+          ([kind, label]) =>
+            `<section style="${kind === "tv" ? "flex: 1 1 460px" : "flex: 0 1 290px"}"><div class="screen ${kind}">${$("#stage").innerHTML}</div><h3>${label}</h3></section>`,
+        )
+        .join("");
+      const loaders = $$(".mac, .phone, .tv");
+      const cat = (el, scene, t, colours, shadow) => {
+        const view = scene === "playback" ? "20 0 440 250" : "-10 18 500 220";
+        el.innerHTML = `<svg viewBox="${view}" aria-hidden="true">${LoafScenes.draw(scene, t, tone(colours, shadow))}</svg>`;
+      };
+      const { EASE } = LoafScenes;
+      const part = (from, to) => Math.max(0, Math.min(1, (clock - from) / (to - from)));
+      const phase = () => {
+        const share = part(1.6, LOAD - 0.25);
+        const speed = (6.2 + Math.sin(Math.floor(clock * 1.5)) * 0.7).toFixed(1);
+        const facts =
+          clock < 1.6
+            ? "Connecting"
+            : share < 1
+              ? `Buffering ${Math.round(share * 100)}% · 14 peers · ${speed} MB/s`
+              : "Starting the film";
+        return { share, facts };
+      };
+      // Slow to let go, quick through the middle, soft at the end.
+      const glide = (t) =>
+        t < 0.42 ? 0.42 * (t / 0.42) ** 2.6 : 1 - 0.58 * ((1 - t) / 0.58) ** 2.6;
+
+      function loader(el, { share, facts }) {
+        const f = FILMS[film];
+        const ready = clock >= LOAD;
+        const width = el.clientWidth;
+        const height = el.clientHeight;
+        if (el.film !== film || el.width !== width) {
+          Object.assign(el, { film, width });
+          $(".name", el).textContent = f.name;
+          $(".film", el).style.background = `${f.at} / cover url(${f.still})`;
+          for (const a of $$(".art", el)) a.style.backgroundImage = `url(${f.art})`;
+          const bar = $(".bar", el);
+          el.seam = bar.offsetTop + bar.offsetHeight / 2;
+          el.bar = bar.offsetWidth;
+          $(".half.up", el).style.clipPath = `inset(0 0 ${height - el.seam}px)`;
+          $(".half.down", el).style.clipPath = `inset(${el.seam}px 0 0)`;
+          $(".edge.up", el).style.bottom = `${height - el.seam}px`;
+          $(".edge.down", el).style.top = `${el.seam}px`;
+        }
+        $(".in", el).style.opacity = still ? 1 : part(0, 0.45);
+        for (const a of $$(".art", el)) a.style.opacity = 0.4 * EASE.io(part(ART, ART + 0.9));
+        $(".say", el).textContent = "Loafing…";
+        $(".facts", el).textContent = facts;
+        $(".bar i", el).style.width = `${share * 100}%`;
+        if (ready) cat($(".cat", el), "ride", clock - LOAD, now, 0);
+        else cat($(".cat", el), "loafing", still ? LoafScenes.scenes.loafing.still : clock, now, 0);
+
+        // First the bar runs out to both sides, then it parts and takes the two halves along.
+        const wide = EASE.io(part(LOAD, LOAD + 0.42));
+        const apart = glide(part(LOAD + 0.2, LOAD + OPEN));
+        const up = -apart * (el.seam + height * 0.12);
+        const down = apart * (height - el.seam + height * 0.02);
+        for (const e of $$(".up", el)) e.style.transform = `translateY(${up}px)`;
+        for (const e of $$(".down", el)) e.style.transform = `translateY(${down}px)`;
+        $(".bar", el).style.visibility = ready ? "hidden" : "";
+        for (const e of $$(".edge", el)) {
+          e.style.visibility = ready ? "" : "hidden";
+          e.style.width = `${el.bar + (width - el.bar) * wide}px`;
+          e.style.opacity = 1 - EASE.io(part(LOAD + 0.5, LOAD + 1.2)) * 0.75;
+        }
+        const shot = $(".film", el);
+        shot.style.visibility = ready ? "" : "hidden";
+        shot.style.transform = `scale(${1.1 - 0.07 * EASE.o(part(LOAD, LOAD + OPEN)) - 0.03 * part(LOAD, END)})`;
+        shot.style.opacity = 1 - part(END - 0.45, END - 0.05);
+      }
+
+      function paint(dt) {
+        const goal = clock >= ART ? FILMS[film].coat : SILVER;
+        now = between(now, goal, 1 - Math.exp(-dt * 4));
+        page = between(page, FILMS[film].coat, 1 - Math.exp(-dt * 4));
+        const state = phase();
+        for (const el of loaders) loader(el, state);
+        for (const el of $$("[data-scene]")) {
+          const { scene } = el.dataset;
+          const t = still ? LoafScenes.scenes[scene].still : world;
+          cat(el, scene, t, "film" in el.dataset ? page : SILVER);
+        }
+        for (const el of $$(".room"))
+          el.style.setProperty("--room", css(("film" in el.dataset ? page : SILVER).room));
+        $("#sync").textContent =
+          `Syncing your library, ${Math.floor((world * 23) % 381)} of 380 titles`;
+      }
+      function choose(i) {
+        film = i;
+        clock = still ? LOAD * 0.6 : 0;
+        now = SILVER;
+        $$(".deck button[data-film]").forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+      }
+
+      async function read(f) {
+        const image = new Image();
+        image.src = f.art;
+        await image.decode();
+        const canvas = new OffscreenCanvas(image.width, image.height).getContext("2d");
+        canvas.drawImage(image, 0, 0);
+        f.coat = coat(pick(canvas.getImageData(0, 0, image.width, image.height).data));
+      }
+      window.ready = Promise.all(FILMS.map(read)).then(() => {
+        $("#end").insertAdjacentHTML(
+          "beforebegin",
+          FILMS.map(
+            (f, i) =>
+              `<button data-film="${i}"><img src="${f.art}" alt="" />${f.name}<u style="background: ${css(f.coat.body)}"></u></button>`,
+          ).join(""),
+        );
+        $$(".deck button[data-film]").forEach((b, i) => (b.onclick = () => choose(i)));
+        $("#play").onclick = () => {
+          playing = !playing;
+          $("#play").textContent = playing ? "Pause" : "Play";
+        };
+        $("#end").onclick = () => {
+          clock = LOAD - 1;
+          now = FILMS[film].coat;
+          if (!playing) $("#play").click();
+        };
+        $("#play").hidden = $("#end").hidden = still;
+        for (let h = 25; h < 385; h += 30) {
+          const el = document.createElement("div");
+          cat(el, "loafing", 3.05 + ((h * 7) % 4), coat({ h: h % 360, k: 1 }));
+          $(".hues").append(el);
+        }
+        choose(0);
+        let last = performance.now();
+        requestAnimationFrame(function frame(t) {
+          const dt = Math.min(0.05, Math.max(0, t - last) / 1000);
+          last = t;
+          if (playing && !window.held) {
+            clock += dt;
+            world += dt;
+            if (clock > END) choose((film + 1) % FILMS.length);
+          }
+          if (!window.held) paint(dt);
+          requestAnimationFrame(frame);
+        });
+      });
+      // For stills: a film and a moment, with the colour already settled.
+      window.hold = (i, t) => {
+        window.held = true;
+        choose(i);
+        clock = world = t;
+        paint(9);
+      };
+    </script>
+  </body>
+</html>

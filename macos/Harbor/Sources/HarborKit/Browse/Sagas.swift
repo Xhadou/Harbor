@@ -25,7 +25,7 @@ public enum SagaView: Hashable, Sendable {
 /// until the typing has paused.
 public actor SagaFeed {
     public struct Shown: Hashable, Sendable {
-        /// Harbor's own choice, first on the page; none in a search.
+        /// Loaf's own choice, first on the page; none in a search.
         public var picked: [Saga] = []
         public var found: [Saga] = []
         public var loading = false

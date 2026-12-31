@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// Everyone on this Harbor, side by side (profiles-strip.tsx): pressing one changes to it, pressing the one that is
+/// Everyone on this Loaf, side by side (profiles-strip.tsx): pressing one changes to it, pressing the one that is
 /// on opens its page, as the pencil does.
 struct ProfilesGrid: View {
     let model: AppModel

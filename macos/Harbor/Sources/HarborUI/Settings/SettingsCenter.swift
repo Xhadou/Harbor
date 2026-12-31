@@ -260,7 +260,7 @@ extension AppModel {
         let task = Task {
             await before?.value
             if !(await writer.write(changes, for: id, among: list)) {
-                center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
+                center.say(tr("Couldn't reach Loaf. Check your connection and try again."), bad: true)
             }
         }
         center.saving = task

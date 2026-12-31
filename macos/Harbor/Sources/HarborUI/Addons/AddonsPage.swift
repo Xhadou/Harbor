@@ -313,7 +313,7 @@ private struct AddonBrowse: View {
                     }
                 } else if desk.mode == .rising, desk.query.isEmpty, desk.category == nil {
                     PageNote(symbol: "chart.line.uptrend.xyaxis", title: tr("No velocity data yet"),
-                             text: tr("Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here."))
+                             text: tr("Trending tracks star growth across your Loaf visits. Open the addons page again tomorrow and the top risers will appear here."))
                 } else if !desk.unreached {
                     PageNote(symbol: "puzzlepiece.extension", title: tr("No addons match these filters right now."), text: "")
                 }

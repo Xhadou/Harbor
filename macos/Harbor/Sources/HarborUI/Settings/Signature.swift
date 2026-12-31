@@ -10,7 +10,7 @@ struct Signature: View {
             HStack(spacing: 5) {
                 Text(tr("Made with"))
                 Image(systemName: "heart.fill").font(.system(size: 11)).foregroundStyle(Theme.ink).accessibilityLabel(tr("love"))
-                Text(tr("by Harbor contributors"))
+                Text(tr("by Loaf contributors"))
             }
             .font(.system(size: 13)).foregroundStyle(Theme.inkSubtle).accessibilityElement(children: .combine)
             Button { withAnimation(Motion.open) { open.toggle() } } label: {

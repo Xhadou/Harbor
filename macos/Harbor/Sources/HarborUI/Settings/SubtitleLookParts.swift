@@ -120,7 +120,7 @@ struct SubtitleFontsPart: View {
     }
 
     private func ask(_ f: SubtitleFonts.Font) {
-        model.center.confirm(tr("Delete this font?"), "\(f.name) \(tr("will be removed from Harbor. Anything you've set to use it will fall back to Inter."))", tr("Delete")) {
+        model.center.confirm(tr("Delete this font?"), "\(f.name) \(tr("will be removed from Loaf. Anything you've set to use it will fall back to Inter."))", tr("Delete")) {
             var changes: [String: JSON?] = [SubtitleFonts.field: .array((model.setting(SubtitleFonts.field)?.array ?? []).filter { $0["id"]?.string != f.id })]
             if model.setting("subFontFamily")?.string == f.value { changes["subFontFamily"] = "inter" }
             model.change(changes)

@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 
-/// The fork's service: Harbor accounts, the vault's sync sections, and the phone handover.
+/// The fork's service: Loaf accounts, the vault's sync sections, and the phone handover.
 public let harborService = "https://harbor-service.foreverwillin1.workers.dev"
 /// The same service's films and shows, kept near whoever asks (service/pages).
 public let harborTitles = "https://harbor-titles.pages.dev"
@@ -64,7 +64,7 @@ public protocol SyncDocs: Sendable {
     func push(_ key: String, baseRev: Int, value: JSON?) async throws -> JSON.Object?
 }
 
-/// Harbor's account server: the same sign-in and `profiles` roster the Mac app uses (Profiles.kt
+/// Loaf's account server: the same sign-in and `profiles` roster the Mac app uses (Profiles.kt
 /// `HarborAccount`). The password never leaves this Mac; the server is sent what it proves.
 /// The session's token and refresh secret are kept in `secrets` (the keychain); the rest in `store`.
 public actor HarborAccount: SyncDocs {
@@ -73,7 +73,7 @@ public actor HarborAccount: SyncDocs {
     private let http: HTTPClient
     public nonisolated let api: String
     /// The fork's own sync service (service/): the sections upstream's server won't store, the same
-    /// protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
+    /// protocol and the same Loaf sign-in. Mirrors own-backend.ts on the Mac.
     private let ownSync: String
     private let renewals: Renewals
     private let now: @Sendable () -> Int
@@ -124,7 +124,7 @@ public actor HarborAccount: SyncDocs {
 
     public nonisolated var signedIn: Bool { session.withLock { $0.token } != nil }
 
-    /// Harbor refused this session and renewing it failed: what the app shows is its last copy, and
+    /// Loaf refused this session and renewing it failed: what the app shows is its last copy, and
     /// nothing new comes in until someone signs in again. Kept across launches; a sign-in or
     /// sign-out clears it.
     public nonisolated var ended: Bool { store.string("harborEnded") == "true" }
@@ -298,7 +298,7 @@ public actor HarborAccount: SyncDocs {
     public func finishSignOut() async { if store.string(Self.leaving) == "true" { await signOut() } }
 
     /// Forgets the session here at once; the service is told to end it too, without holding anyone up.
-    /// `asked`: by whoever sits here, rather than by Harbor or another device. `deleted`: the account is gone.
+    /// `asked`: by whoever sits here, rather than by Loaf or another device. `deleted`: the account is gone.
     public func signOut(asked: Bool = true, deleted: Bool = false) async {
         if let name = username, !asked, !deleted { store.set(name, for: Self.endedUser) } else { store.remove(Self.endedUser) }
         store.set(deleted ? "false" : "true", for: Self.knownKey)
@@ -411,7 +411,7 @@ public actor HarborAccount: SyncDocs {
         return SignedSession(token: token, refresh: refresh, id: id, username: d["user"]?["username"]?.text ?? name)
     }
 
-    /// Every document on the account: the roster from Harbor, the vault's from the own service.
+    /// Every document on the account: the roster from Loaf, the vault's from the own service.
     /// Both or neither: half a state would read as "the account has no vault".
     public func state() async throws -> [JSON] {
         try await fetchState(api: api, ownSync: ownSync, isOwn: Self.isOwn) { [self] base in try await documents(base) }

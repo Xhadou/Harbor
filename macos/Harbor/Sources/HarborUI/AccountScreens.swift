@@ -2,7 +2,7 @@ import AppKit
 import HarborKit
 import SwiftUI
 
-/// Harbor's mark: the app's own icon.
+/// Loaf's mark: the app's own icon.
 struct HarborMark: View {
     var size: CGFloat = 56
     var body: some View {

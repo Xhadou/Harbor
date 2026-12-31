@@ -1,6 +1,6 @@
 import Foundation
 
-// What Harbor's watch-party relay carries (src/lib/together/protocol.ts and src-tauri/relay/worker.js):
+// What Loaf's watch-party relay carries (src/lib/together/protocol.ts and src-tauri/relay/worker.js):
 // a room of people, one of them the host, whose playback the others follow. All times are
 // milliseconds since 1970; on the wire they are the relay's, in the app this Mac's.
 

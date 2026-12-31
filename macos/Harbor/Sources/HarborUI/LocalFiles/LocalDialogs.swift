@@ -39,7 +39,7 @@ struct FoldersDialog: View {
     var body: some View {
         let folders = model.local.library.folders
         VStack(alignment: .leading, spacing: 20) {
-            DialogText(title: tr("Your folders"), text: tr("Folders Harbor imported your movies and shows from. Rescan to pick up new files."))
+            DialogText(title: tr("Your folders"), text: tr("Folders Loaf imported your movies and shows from. Rescan to pick up new files."))
             ScrollView(.vertical) {
                 VStack(spacing: 4) { ForEach(folders) { row($0) } }
             }

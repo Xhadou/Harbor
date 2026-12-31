@@ -23,7 +23,7 @@ public struct Reminder: Codable, Hashable, Sendable, Identifiable {
 
     public enum News: Hashable, Sendable { case season(Int), episode(Int, Int), episodes(Int) }
 
-    /// Older than this it isn't news any more: Harbor was closed that day.
+    /// Older than this it isn't news any more: Loaf was closed that day.
     static let fresh = 36 * 60 * 60 * 1000
     static let kept = 800
 

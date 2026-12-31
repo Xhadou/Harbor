@@ -210,7 +210,7 @@ private struct ReminderAsk: View {
             Text(verbatim: "\(SportsWords.title(game))\n\(SportsWords.when(game, sports.days))").font(Typeface.body).foregroundStyle(Theme.inkMuted)
             Text(tr("Notify me before the event")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink)
             FlowRow(spacing: 8) { ForEach(SportsReminder.leads, id: \.self) { m in Button(m == 1440 ? tr("1 day before") : tr("{n} minutes before", ["n": m])) { lead = m }.buttonStyle(PillButton(on: lead == m)) } }
-            Text(verbatim: (["Mac"] + SportsBell.destinations(sports.app).map(\.capitalized)).joined(separator: " + ") + " · " + tr("Keep Harbor open to deliver reminders.")).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
+            Text(verbatim: (["Mac"] + SportsBell.destinations(sports.app).map(\.capitalized)).joined(separator: " + ") + " · " + tr("Keep Loaf open to deliver reminders.")).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
             HStack(spacing: 10) {
                 if had != nil { Button(tr("Cancel reminder")) { sports.remind(nil, for: game); close() }.buttonStyle(SettingButtonStyle(danger: true)) }
                 Spacer()

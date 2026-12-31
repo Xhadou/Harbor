@@ -8,7 +8,7 @@ public struct EpisodePage: Hashable, Sendable {
     public var stills: [String] = []
 }
 
-/// Asks TMDB, OMDb and Harbor's service about a show's episodes, and keeps what they said for the run.
+/// Asks TMDB, OMDb and Loaf's service about a show's episodes, and keeps what they said for the run.
 public actor EpisodeBook {
     let tmdb: TmdbBrowse
     private let http: HTTPClient
@@ -76,7 +76,7 @@ public actor EpisodeBook {
 
     // MARK: Scores
 
-    /// IMDb's by "2:4": OMDb's with the profile's key, over those of Harbor's service.
+    /// IMDb's by "2:4": OMDb's with the profile's key, over those of Loaf's service.
     public func scores(imdb: String?, season: Int, omdbKey: String?) async -> [String: Double] {
         guard let imdb, imdb.wholeMatch(of: /tt\d+/) != nil else { return [:] }
         async let ours = served(imdb)

@@ -74,6 +74,8 @@ final class WatchingDesk {
     // MARK: The book
 
     func turn(to p: Profile?) {
+        // Something taken away after its owner had left may still be on its way into the book.
+        io.sync {}
         book = p.map { PlaceBook(files, profile: $0.syncId) }
         places = book?.places ?? KeptPlaces()
         visit = nil
@@ -270,7 +272,7 @@ final class WatchingDesk {
         if tooLarge > 0 { return tr("Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this computer.") }
         if unsent > 0 { return unsent == 1 ? tr("1 change waiting to sync.") : tr("{n} changes waiting to sync.", ["n": unsent]) }
         if let sentAt { return tr("Sent to your account {when}.", ["when": ago(sentAt)]) }
-        return tr("Changes sync automatically through your Harbor account.")
+        return tr("Changes sync automatically through your Loaf account.")
     }
 
     /// How many changes the account hasn't got.

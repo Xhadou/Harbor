@@ -2,7 +2,7 @@ import AppKit
 import HarborKit
 
 extension AppModel {
-    /// Opens Harbor afresh, the page gone dark first.
+    /// Opens Loaf afresh, the page gone dark first.
     func openAfresh() {
         Task {
             try? await Task.sleep(for: .milliseconds(420))

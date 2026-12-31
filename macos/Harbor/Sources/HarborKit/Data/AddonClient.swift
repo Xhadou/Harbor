@@ -15,7 +15,7 @@ public struct AddonClient: Sendable {
     }
 
     /// Meta from the addons that serve this id (TMDB-style library ids), anime-kitsu for a Kitsu
-    /// id, then Harbor's own (`TitleService`); a `tmdb:` id that none serves is found there by its name.
+    /// id, then Loaf's own (`TitleService`); a `tmdb:` id that none serves is found there by its name.
     public func meta(_ addons: [Addon], type: String, id: String, name: String, strict: Bool = false, cinemeta: Bool? = nil) async throws -> Meta {
         var last: Error?, bare: Meta?
         for base in Stremio.metaBases(addons, type: type, id: id, strict: strict, cinemeta: cinemeta) {

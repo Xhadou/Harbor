@@ -11,7 +11,7 @@ struct BadgeSample: View {
         let kinds = StreamBadges.kinds(ofName: name).filter { !desk.badges.hides($0) }, rules = desk.rules(for: name)
         VStack(alignment: .leading, spacing: 12) {
             SettingHeading(group: tr("Test a stream title"))
-            Text(tr("Type any release name here to see what Harbor would badge it with.")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
+            Text(tr("Type any release name here to see what Loaf would badge it with.")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
             SettingField(placeholder: tr("Sample title"), text: $name, width: 620, focus: $typing, submit: { typing = false })
             VStack(alignment: .leading, spacing: 12) {
                 Text(verbatim: name.isEmpty ? "–" : name).font(.system(size: 13)).foregroundStyle(Theme.ink).lineLimit(2).environment(\.layoutDirection, .leftToRight)

@@ -100,7 +100,7 @@ public struct DownloadItem: Codable, Hashable, Sendable, Identifiable {
     /// Nil for one from before that was written down.
     public var saver: String? { savedBy ?? owner }
 
-    /// As it stands when Harbor starts: nothing runs any more, and what was paused can go on only
+    /// As it stands when Loaf starts: nothing runs any more, and what was paused can go on only
     /// where its source can be asked for again.
     public var afterRestart: DownloadItem {
         var d = self

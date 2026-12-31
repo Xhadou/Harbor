@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// What Harbor remembers of sources and of the shows to go on with, each to be forgotten.
+/// What Loaf remembers of sources and of the shows to go on with, each to be forgotten.
 struct RememberedPart: View {
     let model: AppModel
     @State private var cleared: String?
@@ -11,7 +11,7 @@ struct RememberedPart: View {
         let _ = turn
         SettingLines {
             line("cache.sources", tr("Stream picker cache"), tr("Remembered source lists per title. Clears stale results after changing addons or debrid."), model.mind.shelf.count) { model.mind.shelf.clear() }
-            line("cache.dead", tr("Dead stream marks"), tr("Sources Harbor flagged as broken. Clear to give them another chance."), model.deadSources.count) {
+            line("cache.dead", tr("Dead stream marks"), tr("Sources Loaf flagged as broken. Clear to give them another chance."), model.deadSources.count) {
                 model.deadSources.clearAll()
                 model.failedSources.clear()
             }

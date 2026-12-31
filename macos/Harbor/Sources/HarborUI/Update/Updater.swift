@@ -2,7 +2,7 @@ import AppKit
 import HarborKit
 import Observation
 
-/// Looks for a new version when Harbor starts and every six hours, fetches it when asked to, and
+/// Looks for a new version when Loaf starts and every six hours, fetches it when asked to, and
 /// changes over to it. One per app; `UpdateSpot` draws it and Settings has a row for it.
 @MainActor
 @Observable
@@ -229,8 +229,16 @@ final class Updater {
         }
     }
 
+    /// At a quit. After an update the app is renamed on the way back up.
+    func takeNewName() { if phase != .installing { installer.takeNewName() } }
+
     /// The release's page, for a version that can't put itself in place.
     func openPage() {
         NSWorkspace.shared.open(release.map { UpdateRelease.page.appending(path: "tag/v\($0.version)") } ?? UpdateRelease.page)
     }
+}
+
+/// For the app itself, once everything else is done at a quit.
+public enum NewName {
+    @MainActor public static func take() { Updater.shared.takeNewName() }
 }

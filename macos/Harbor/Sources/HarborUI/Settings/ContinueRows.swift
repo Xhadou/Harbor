@@ -34,8 +34,8 @@ extension SettingsCatalog {
     }
 
     static let continueSources = SettingsSection(title: trKey("Continue Watching sources"),
-        subtitle: trKey("Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here."), rows: [
-        source("library", trKey("Harbor library"), trKey("Your own Harbor account progress. The primary source for almost everyone."), on: true, alone: aloneWords),
+        subtitle: trKey("Choose which services feed your Continue Watching row. Turn on as many as you like and Loaf merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here."), rows: [
+        source("library", trKey("Loaf library"), trKey("Your own Loaf account progress. The primary source for almost everyone."), on: true, alone: aloneWords),
         source("local", trKey("Downloads"), trKey("Titles you are part-way through in your local downloads, even offline."), on: true),
         source("trakt", trKey("Trakt progress"), trKey("Pulls what you have part-watched on Trakt into the row, marked with the Trakt logo. Requires a connected Trakt account."), on: false,
                alone: trKey("Unavailable while Continue Watching is kept private to each profile, because Trakt progress is shared across every profile on this account.")),

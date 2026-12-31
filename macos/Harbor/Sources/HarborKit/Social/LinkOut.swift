@@ -7,7 +7,7 @@ public struct LinkOut: Hashable, Sendable {
 
     public let url: URL
     public let host: String
-    /// Harbor's own viewer shows secure pages only.
+    /// Loaf's own viewer shows secure pages only.
     public var staysInHarbor: Bool { url.scheme?.lowercased() == "https" }
 
     public static func read(_ raw: String) -> Result<LinkOut, Refusal> {

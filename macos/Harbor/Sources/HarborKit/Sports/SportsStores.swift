@@ -270,7 +270,7 @@ extension SportsReminder {
         let min = max(0, (startMs - now + 59_999) / 60_000)
         let f = DateFormatter()
         f.locale = locale; f.timeZone = zone; f.dateStyle = .medium; f.timeStyle = .short
-        return "Harbor Sports · \(league)\n\(name)\n\(min > 0 ? "Starts in \(min) minutes" : "Starting now")\n\(f.string(from: Date(timeIntervalSince1970: Double(startMs) / 1000)))\nWatch through your authorized provider or connected sources."
+        return "Loaf Sports · \(league)\n\(name)\n\(min > 0 ? "Starts in \(min) minutes" : "Starting now")\n\(f.string(from: Date(timeIntervalSince1970: Double(startMs) / 1000)))\nWatch through your authorized provider or connected sources."
     }
 }
 

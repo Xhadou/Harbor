@@ -32,7 +32,7 @@ public final class MPVCore: @unchecked Sendable {
         "ab-loop-a", "ab-loop-b", "sub-text", "secondary-sub-text",
     ]
 
-    private static let log = Logger(subsystem: "Harbor", category: "mpv")
+    private static let log = Logger(subsystem: "Loaf", category: "mpv")
 
     let queue = DispatchQueue(label: "harbor.mpv.core", qos: .userInitiated)
     // Touched only on `queue`.

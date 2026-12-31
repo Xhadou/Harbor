@@ -120,7 +120,7 @@ extension SettingsCatalog {
                 [SettingsOption(value: 0, label: trKey("No limit"))] + [25, 50, 100, 300, 500].map { SettingsOption(value: JSON($0), label: "\($0) Mbps", plain: true) } + [SettingsOption(value: 1000, label: "1 Gbps", plain: true)]
             }, get: { JSON(Int($0.setting("bandwidthMbps")?.double ?? 0)) }, says: { model in
                 let cap = Int(model.setting("bandwidthMbps")?.double ?? 0)
-                return tr("Pick the cap your connection can sustain. Streams that need more than this rank lower, so Harbor stops offering you files you cannot actually play.") + "\n"
+                return tr("Pick the cap your connection can sustain. Streams that need more than this rank lower, so Loaf stops offering you files you cannot actually play.") + "\n"
                     + (cap == 0 ? tr("No filter. All bitrates considered equally.") : tr("Streams over {cap} Mbps will rank lower, even when cached.", ["cap": cap]))
             }),
         ]),
@@ -130,7 +130,7 @@ extension SettingsCatalog {
     static let layoutHead: [SettingsSection] = [
         SettingsSection(subtitle: trKey("The button set your layout is built on. Your customizations are kept separately for each style."), rows: [
             SettingsRow(id: "playerChromeTheme", label: trKey("Player style"), control: .segments([SettingsOption(value: "default", label: trKey("Default")), SettingsOption(value: "stremio", label: "Stremio", plain: true)]),
-                        get: { .string($0.layoutStyle.rawValue) }, says: { $0.layoutStyle == .stremio ? tr("Familiar Stremio button order.") : tr("Harbor's native player chrome.") }),
+                        get: { .string($0.layoutStyle.rawValue) }, says: { $0.layoutStyle == .stremio ? tr("Familiar Stremio button order.") : tr("Loaf's native player chrome.") }),
         ]),
         SettingsSection(rows: [toggle("layout.edit", trKey("Edit player layout"), trKey("A live preview of your player. Open the editor to move, hide, or reorder any control.")), toggle("layout.profiles", trKey("Profiles"))], view: .player(.layouts)),
         SettingsSection(rows: [

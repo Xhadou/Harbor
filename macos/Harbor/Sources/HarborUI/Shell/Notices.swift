@@ -3,7 +3,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import UserNotifications
 
-/// What Harbor says through Notification Center. Pressing one opens the title it is about.
+/// What Loaf says through Notification Center. Pressing one opens the title it is about.
 @MainActor
 final class Notices: NSObject {
     private unowned let app: AppModel
@@ -16,12 +16,12 @@ final class Notices: NSObject {
         self.app = app
         super.init()
         #if os(macOS)
-        // Set before the launch is over, or the press that started Harbor is never told. The phone's is `NoticeDoor`.
+        // Set before the launch is over, or the press that started Loaf is never told. The phone's is `NoticeDoor`.
         center?.delegate = self
         #endif
     }
 
-    /// Whether macOS lets Harbor speak; asks the first time.
+    /// Whether macOS lets Loaf speak; asks the first time.
     @discardableResult func ask() async -> Bool {
         do { return try await center?.requestAuthorization(options: quiet ? [.alert, .provisional] : [.alert]) ?? true }
         catch { log.warning("notifications not allowed: \(error.localizedDescription, privacy: .public)"); return false }
@@ -38,7 +38,7 @@ final class Notices: NSObject {
         c.title = title
         c.body = body
         if let link { c.threadIdentifier = link.id; c.userInfo = ["link": link.address] }
-        // The first one may come while macOS is still asking whether Harbor may.
+        // The first one may come while macOS is still asking whether Loaf may.
         await ask()
         if let picture, center != nil, let file = await NoticePicture.file(picture), let held = try? UNNotificationAttachment(identifier: "", url: file) { c.attachments = [held] }
         let request = UNNotificationRequest(identifier: "\(link?.id ?? "alert")-\(UUID().uuidString)", content: c, trigger: nil)
@@ -47,7 +47,7 @@ final class Notices: NSObject {
 
     #if os(macOS)
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        // In front, Harbor has said it itself.
+        // In front, Loaf has said it itself.
         await MainActor.run { app.inView ? [.list] : [.banner, .list] }
     }
 

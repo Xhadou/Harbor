@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loaf · Identity, round two</title>
+  <style>
+    :root {
+      --night: #1b120e;
+      --night2: #251a14;
+      --line: #ffffff14;
+      --butter: #fff1d8;
+      --crumb: #ffe9c4;
+      --toast: #f2a050;
+      --bake: #db7f38;
+      --crust: #b9602a;
+      --cocoa: #33190f;
+      --soft: #cdb9a5;
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--night);
+      color: var(--butter);
+      font:
+        16px/1.5 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h2 {
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 680;
+      text-wrap: balance;
+    }
+    h3 {
+      font-size: 18px;
+      font-weight: 640;
+      letter-spacing: -0.01em;
+    }
+    p {
+      text-wrap: pretty;
+      max-width: 62ch;
+    }
+    .dim {
+      color: var(--soft);
+    }
+    section {
+      padding: clamp(44px, 5vw, 72px) clamp(20px, 5vw, 80px);
+      max-width: 1440px;
+      margin: auto;
+    }
+    svg {
+      display: block;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      text-align: inherit;
+    }
+    :focus-visible {
+      outline: 3px solid var(--toast);
+      outline-offset: 3px;
+    }
+    .head {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+
+    .hero {
+      min-height: min(92vh, 860px);
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 0;
+      text-align: center;
+      padding-top: 24px;
+    }
+    .hero .cat {
+      width: min(760px, 94vw);
+    }
+    .hero .word {
+      width: min(340px, 58vw);
+      margin-top: 6px;
+    }
+    .hero p {
+      margin-top: 34px;
+      font-size: clamp(17px, 1.5vw, 20px);
+    }
+
+    .marks {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .mark {
+      border-radius: 24px;
+      background: var(--g, var(--toast));
+      overflow: hidden;
+      display: grid;
+    }
+    .mark .art {
+      padding: 14% 14% 6%;
+    }
+    .mark .art svg {
+      width: 100%;
+      overflow: visible;
+    }
+    .mark .row {
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      gap: 14px;
+      padding: 10px 0 20px;
+    }
+    .markCell {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+    .mark[aria-pressed="true"] {
+      box-shadow:
+        0 0 0 3px var(--night),
+        0 0 0 6px var(--butter);
+    }
+    .markCell p {
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .markCell .dim {
+      margin-top: 6px;
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .seg {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      background: #ffffff0f;
+      border-radius: 12px;
+      padding: 3px;
+    }
+    .seg button {
+      padding: 8px 14px;
+      border-radius: 9px;
+      color: var(--soft);
+      font-size: 15px;
+    }
+    .seg button:hover {
+      color: var(--butter);
+    }
+    .seg button[aria-pressed="true"] {
+      background: var(--butter);
+      color: var(--cocoa);
+      font-weight: 600;
+    }
+
+    .places {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+      margin-top: 48px;
+    }
+    .place {
+      background: var(--night2);
+      border-radius: 24px;
+      overflow: hidden;
+      min-height: 250px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+    .place > small {
+      position: absolute;
+      left: 20px;
+      top: 16px;
+      color: var(--soft);
+      font-size: 14px;
+    }
+    .icon {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex: none;
+    }
+    .dock {
+      display: flex;
+      gap: 10px;
+      padding: 9px;
+      border-radius: 22px;
+      background: #ffffff1c;
+      border: 1px solid #ffffff1f;
+      align-items: end;
+    }
+    .ghost {
+      width: 56px;
+      height: 56px;
+      border-radius: 13px;
+      background: #ffffff1a;
+    }
+    .phone {
+      display: grid;
+      grid-template-columns: repeat(4, 60px);
+      gap: 18px 22px;
+      justify-items: center;
+      font-size: 12px;
+      text-align: center;
+      color: #fff;
+    }
+    .phone .ghost {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+    }
+    .browser {
+      width: 100%;
+      max-width: 460px;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .tab {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #ffffff1a;
+      border-radius: 10px 10px 0 0;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+    .tab.off {
+      background: none;
+      color: var(--soft);
+    }
+    .tab.off i {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: #ffffff22;
+    }
+    .url {
+      background: #ffffff1a;
+      border-radius: 0 10px 10px 10px;
+      height: 40px;
+    }
+    .tv {
+      width: min(320px, 90%);
+      aspect-ratio: 16/9;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow:
+        0 0 0 3px var(--butter),
+        0 18px 40px #0008;
+    }
+
+    .stage {
+      background: #120b08;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .screen {
+      position: relative;
+      min-height: min(66vh, 620px);
+      display: grid;
+      place-items: center;
+      align-content: center;
+      padding: 48px 20px 40px;
+      text-align: center;
+      isolation: isolate;
+    }
+    .screen .cat {
+      width: min(620px, 100%);
+    }
+    .screen .cat svg {
+      overflow: visible;
+    }
+    .screen .say {
+      font-size: 22px;
+      font-weight: 620;
+      letter-spacing: -0.015em;
+      margin-top: 14px;
+    }
+    .screen .facts {
+      font-size: 16px;
+      color: var(--soft);
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+      min-height: 1.5em;
+    }
+    .screen .wordslot {
+      height: 62px;
+      width: 200px;
+      margin-top: 8px;
+    }
+    .screen .retry {
+      margin-top: 18px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--butter);
+      color: var(--cocoa);
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .slices {
+      display: flex;
+      gap: 3px;
+      width: 240px;
+      margin: 16px auto 0;
+    }
+    .slices i {
+      flex: 1;
+      height: 12px;
+      border-radius: 4px;
+      background: #ffffff1c;
+    }
+    .slices i:first-child {
+      border-radius: 8px 4px 4px 6px;
+    }
+    .slices i:last-child {
+      border-radius: 4px 8px 6px 4px;
+    }
+    .slices i.on {
+      background: var(--toast);
+    }
+    .shelves {
+      position: absolute;
+      inset: -96px -20px auto;
+      z-index: -1;
+      display: flex;
+      gap: 16px;
+      mask: linear-gradient(#000, #0006);
+    }
+    .shelves i {
+      flex: 0 0 132px;
+      height: 198px;
+      border-radius: 14px;
+      background: #ffffff0d;
+    }
+    .deck {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      background: #ffffff08;
+      flex-wrap: wrap;
+    }
+    .deck input {
+      flex: 1;
+      min-width: 160px;
+      accent-color: var(--toast);
+    }
+    .deck button {
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: #ffffff14;
+      font-size: 15px;
+      min-width: 70px;
+      text-align: center;
+    }
+    .deck button[aria-pressed="true"] {
+      background: var(--butter);
+      color: var(--cocoa);
+    }
+    .deck output {
+      font-variant-numeric: tabular-nums;
+      color: var(--soft);
+      font-size: 14px;
+      min-width: 88px;
+      text-align: right;
+    }
+    .beat {
+      margin-top: 20px;
+    }
+
+    .tiny {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 36px 56px;
+      align-items: center;
+      margin-top: 44px;
+    }
+    .tiny div {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .words {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .wordcard {
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      min-height: 250px;
+      padding: 30px;
+    }
+    .wordcard svg {
+      width: min(100%, 320px);
+    }
+    .words p {
+      font-size: 15px;
+      margin-top: 12px;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: 2.2fr 1.3fr 1fr 1fr 1.6fr 1.6fr;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    .swatches div {
+      min-height: 170px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+    .swatches b {
+      font-weight: 640;
+    }
+
+    .pick {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 72px;
+    }
+    .pick p {
+      margin-top: 6px;
+    }
+    .final {
+      background: var(--butter);
+      color: var(--cocoa);
+      border-radius: 28px;
+      display: flex;
+      gap: 6%;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 30px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+    .final .cat {
+      width: min(420px, 80vw);
+    }
+    .final .word {
+      width: min(300px, 60vw);
+    }
+
+    @media (max-width: 1000px) {
+      .marks {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .places,
+      .words,
+      .pick {
+        grid-template-columns: 1fr;
+      }
+      .swatches {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 520px) {
+      .phone {
+        grid-template-columns: repeat(4, 52px);
+        gap: 14px;
+      }
+      .dock .ghost:nth-child(n + 4) {
+        display: none;
+      }
+    }
+  </style>
+  <body>
+    <section class="hero">
+      <div class="cat" id="heroCat"></div>
+      <div class="word" id="heroWord"></div>
+      <p class="dim">
+        A tabby’s stripes and a baker’s cuts are the same three marks.<br />So the cat isn’t sitting
+        next to the bread. The cat is the bread.
+      </p>
+    </section>
+
+    <section>
+      <div class="head">
+        <h2>Five marks, one idea</h2>
+        <p class="dim">
+          Hover or tap one to wake it. Each has a heavier drawing for 32 px and below, shown at true
+          size underneath.
+        </p>
+      </div>
+      <div class="bar">
+        <div class="seg" id="grounds" role="group" aria-label="Background"></div>
+      </div>
+      <div class="marks" id="marks"></div>
+      <div class="places" id="places"></div>
+    </section>
+
+    <section>
+      <div class="head">
+        <h2>When the cat stretches, the loaf slices</h2>
+        <p class="dim">
+          Six states, one character. “Loafing…” is only said while something is really loading.
+          Numbers and errors stay in plain words.
+        </p>
+      </div>
+      <div class="bar"><div class="seg" id="tabs" role="group" aria-label="App state"></div></div>
+      <div class="stage">
+        <div class="screen" id="screen"></div>
+        <div class="deck">
+          <button id="play">Pause</button><button id="slow" aria-pressed="false">Half speed</button>
+          <input
+            id="scrub"
+            type="range"
+            min="0"
+            max="1000"
+            value="0"
+            aria-label="Position in the animation"
+          /><output id="clock"></output>
+        </div>
+      </div>
+      <p class="beat dim" id="beat"></p>
+      <div class="tiny" id="tiny"></div>
+    </section>
+
+    <section>
+      <div class="head"><h2>Wordmarks</h2></div>
+      <div class="words" id="words"></div>
+    </section>
+
+    <section>
+      <div class="head"><h2>Colour</h2></div>
+      <div class="swatches">
+        <div style="background: var(--toast); color: var(--cocoa)"><b>Toast</b>#F2A050</div>
+        <div style="background: var(--bake); color: var(--cocoa)"><b>Bake</b>#DB7F38</div>
+        <div style="background: var(--crust); color: #fff"><b>Crust</b>#B9602A</div>
+        <div style="background: var(--crumb); color: var(--cocoa)"><b>Crumb</b>#FFE9C4</div>
+        <div style="background: var(--butter); color: var(--cocoa)"><b>Buttercream</b>#FFF1D8</div>
+        <div style="background: var(--cocoa); color: var(--butter)"><b>Cocoa</b>#33190F</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="final">
+        <div class="cat" id="finalCat"></div>
+        <div class="word" id="finalWord"></div>
+      </div>
+      <div class="pick">
+        <div>
+          <h3>What I would choose</h3>
+          <p class="dim">
+            Crown for the app icon, Scored for the name, the full loaf cat everywhere it can move.
+            Crown is the mascot’s own face, so the icon and the character are plainly the same cat,
+            and at 16 px it is still clearly a cat asleep.
+          </p>
+        </div>
+        <div>
+          <h3>The runner-up</h3>
+          <p class="dim">
+            Long L is the cleverest of the five, because the cat is also the letter. It needs more
+            room than an icon has, so I would keep it for the website, the TV banner and stickers.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <script src="marks.js"></script>
+    <script src="letters.js"></script>
+    <script src="words.js"></script>
+    <script src="rig.js"></script>
+    <script src="scenes.js"></script>
+    <script src="page.js"></script>
+  </body>
+</html>

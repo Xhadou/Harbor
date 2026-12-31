@@ -50,14 +50,14 @@ struct CrashReportTests {
     static let written = """
     version: 1.0.54
     platform: macOS 27.2.0 arm64
-    image: Harbor
+    image: Loaf
     signal: 5
     exception: NSInvalidArgumentException: no https://x.example/secret-part/a for someone@example.com
-    0   Harbor                              0x0000000104a1c0f4 harbor_crash_write + 212
+    0   Loaf                              0x0000000104a1c0f4 harbor_crash_write + 212
     1   libsystem_platform.dylib            0x000000019a3c2584 _sigtramp + 56
     2   libswiftCore.dylib                  0x00000001a83c2584 $ss17_assertionFailure__4file4line5flagss5NeverOs12StaticStringV_SSAHSus6UInt32VtF + 172
-    3   Harbor                              0x0000000104b1c0f4 $s8HarborUI12SettingsViewV4bodyQrvg + 1204
-    4   Harbor                              0x0000000104b1c0f8 0x104a00000 + 1163512
+    3   Loaf                              0x0000000104b1c0f4 $s8HarborUI12SettingsViewV4bodyQrvg + 1204
+    4   Loaf                              0x0000000104b1c0f8 0x104a00000 + 1163512
 
     """
 
@@ -71,7 +71,7 @@ struct CrashReportTests {
         let r = try #require(CrashReport.take(from: file))
         #expect(r.version == "1.0.54" && r.platform == "macOS 27.2.0 arm64")
         #expect(r.message == "Fatal error (SIGTRAP): NSInvalidArgumentException: no https://x.example/[REDACTED] for <email>")
-        #expect(r.location == "Harbor $s8HarborUI12SettingsViewV4bodyQrvg + 1204")
+        #expect(r.location == "Loaf $s8HarborUI12SettingsViewV4bodyQrvg + 1204")
         #expect(r.backtrace?.contains("$ss17_assertionFailure__4file4line5flagss5NeverOs12StaticStringV") == true)
         #expect(r.backtrace?.split(separator: "\n").count == 5)
         #expect(r.detail.hasPrefix("Version: 1.0.54\nPlatform: macOS 27.2.0 arm64\nMessage: Fatal error"))
@@ -82,8 +82,8 @@ struct CrashReportTests {
         #expect(CrashReport(written: "") == nil)
         #expect(CrashReport(written: "hello") == nil)
         // Nothing but names of a program's parts is kept of the calls.
-        let odd = CrashReport(written: "version: 1\nplatform: macOS\n0   /Users/someone/Harbor   0x0000000104a1c0f4 what \"they\" typed = secret + 2\n")
-        #expect(odd?.backtrace == "0 Harbor 0x0000000104a1c0f4 ? + 2")
+        let odd = CrashReport(written: "version: 1\nplatform: macOS\n0   /Users/someone/Loaf   0x0000000104a1c0f4 what \"they\" typed = secret + 2\n")
+        #expect(odd?.backtrace == "0 Loaf 0x0000000104a1c0f4 ? + 2")
     }
 }
 

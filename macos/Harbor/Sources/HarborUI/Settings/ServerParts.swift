@@ -109,7 +109,7 @@ struct RemoteServerPart: View {
     }
 }
 
-/// Harbor's own server for other devices: whether it runs, and where they find it (server-address-section.tsx).
+/// Loaf's own server for other devices: whether it runs, and where they find it (server-address-section.tsx).
 struct ServerAddressPart: View {
     let model: AppModel
     private enum Act: String { case stop, restart, start }
@@ -139,7 +139,7 @@ struct ServerAddressPart: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("\(tr("Server couldn't start:")) \(why)").foregroundStyle(Theme.danger).textSelection(.enabled)
                         if why.range(of: "unavailable|in use", options: [.regularExpression, .caseInsensitive]) != nil {
-                            Text(tr("Another program already holds this port, usually a Stremio server that is running on this machine. Harbor tried its spare ports too. Stop that server, or leave it running and point Harbor at it in Remote streaming server below."))
+                            Text(tr("Another program already holds this port, usually a Stremio server that is running on this machine. Loaf tried its spare ports too. Stop that server, or leave it running and point Loaf at it in Remote streaming server below."))
                                 .foregroundStyle(Theme.inkMuted)
                         }
                     }

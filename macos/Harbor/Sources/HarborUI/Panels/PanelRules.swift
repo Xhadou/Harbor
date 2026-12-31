@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// Where one of Harbor's own panels stands in its window, and the corner it grows out of. Measured
+/// Where one of Loaf's own panels stands in its window, and the corner it grows out of. Measured
 /// from the window's top left, in Arabic too.
 struct PanelPlace: Equatable {
     var frame: CGRect

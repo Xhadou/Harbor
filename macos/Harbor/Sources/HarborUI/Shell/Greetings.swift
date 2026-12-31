@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// What a Mac is greeted with: setup on its first run, and a word from Harbor to everybody.
+/// What a Mac is greeted with: setup on its first run, and a word from Loaf to everybody.
 @MainActor
 @Observable
 final class GreetingDesk {
@@ -125,7 +125,7 @@ private struct SetupCard: View {
                 if i > 0 { Button(tr("Back")) { go(SetupStep.allCases[i - 1], false) }.buttonStyle(.setting) }
                 Group {
                     if next == .skip { Button(tr("Skip")) { ahead(i) }.buttonStyle(.setting) }
-                    else { Button(next == .finish ? tr("Enter Harbor") : tr("Continue")) { ahead(i) }.buttonStyle(.settingMain).keyboardShortcut(.defaultAction) }
+                    else { Button(next == .finish ? tr("Enter Loaf") : tr("Continue")) { ahead(i) }.buttonStyle(.settingMain).keyboardShortcut(.defaultAction) }
                 }
             }
             .padding(.horizontal, 28).padding(.vertical, 20)
@@ -143,7 +143,7 @@ private struct SetupCard: View {
         switch step {
         case .language:
             VStack(alignment: .leading, spacing: 18) {
-                head(tr("Pick your language"), tr("For Harbor's menus and labels. You can change it in Settings."))
+                head(tr("Pick your language"), tr("For Loaf's menus and labels. You can change it in Settings."))
                 ScrollView {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                         ForEach(Words.languages) { l in
@@ -164,7 +164,7 @@ private struct SetupCard: View {
             }
         case .source:
             VStack(alignment: .leading, spacing: 18) {
-                let about = tr("Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.")
+                let about = tr("Loaf lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.")
                 if sources.isEmpty, signedIn, model.homeLoading {
                     head(tr("Add a streaming source"), about)
                     HStack(spacing: 8) {
@@ -204,7 +204,7 @@ private struct SetupCard: View {
         case .done:
             VStack(alignment: .leading, spacing: 10) {
                 Text(tr("You're set.")).font(.system(size: 28, weight: .bold)).foregroundStyle(Theme.ink)
-                Text(sources.isEmpty ? tr("No streaming source yet. Harbor will ask for one the first time you press Play.")
+                Text(sources.isEmpty ? tr("No streaming source yet. Loaf will ask for one the first time you press Play.")
                     : sources.count == 1 ? tr("One streaming source is ready.") : tr("{n} streaming sources are ready.", ["n": sources.count]))
                 Text(tr("Subtitle languages, streaming services and the TMDB key are in Settings."))
             }
@@ -234,7 +234,7 @@ private struct SetupCard: View {
     }
 }
 
-// MARK: A word from Harbor
+// MARK: A word from Loaf
 
 private struct NewsCard: View {
     let news: Announcement
@@ -303,7 +303,7 @@ struct TmdbTip: View {
     var body: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(tr("Add a TMDB key for the full Harbor")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(tr("Add a TMDB key for the full Loaf")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
                 Text(tr("Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted)
             }
             Spacer(minLength: 0)

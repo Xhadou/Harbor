@@ -8,7 +8,7 @@ struct SessionsTests {
     let store = MemoryStore()
     let service = FakeService()
     let key = "account:devices"
-    let device = DeviceDescription(name: "Mac", app: "Harbor 2.0.0", os: "macOS 26.2")
+    let device = DeviceDescription(name: "Mac", app: "Loaf 2.0.0", os: "macOS 26.2")
 
     func sessions() -> Sessions {
         store.set("acct", for: "harborUserId")
@@ -31,7 +31,7 @@ struct SessionsTests {
     }
 
     @Test func aHeartbeatEveryTenMinutesKeepingWhatOthersWrote() async throws {
-        let old: JSON = ["id": "old", "name": "Living room", "app": "Harbor TV 0.10.9", "os": "Android 9", "lastSeen": 1, "fromATv": "kept"]
+        let old: JSON = ["id": "old", "name": "Living room", "app": "Loaf TV 0.10.9", "os": "Android 9", "lastSeen": 1, "fromATv": "kept"]
         service.put(key, rev: 3, ["autoEndDays": 180, "aFieldFromANewerMac": "kept", "sessions": ["old": old]])
         let s = sessions()
         #expect(try await !settle(s))
@@ -41,7 +41,7 @@ struct SessionsTests {
         #expect(doc["sessions"]?["old"] == old)
         let id = try #require(mine)
         let entry = try #require(doc["sessions"]?[id])
-        #expect(entry["name"] == "Mac" && entry["app"] == "Harbor 2.0.0" && entry["os"] == "macOS 26.2")
+        #expect(entry["name"] == "Mac" && entry["app"] == "Loaf 2.0.0" && entry["os"] == "macOS 26.2")
         #expect(entry["lastSeen"] == JSON(clock.now) && entry["signedInAt"] == JSON(clock.now))
         #expect(entry["endedBy"] == .null && entry["endRefusedAt"] == .null)
 
@@ -113,7 +113,7 @@ struct SessionsTests {
 
     @Test func aMacDescribesItself() {
         let d = DeviceDescription.mac(appVersion: "2.0.0", osVersion: OperatingSystemVersion(majorVersion: 26, minorVersion: 2, patchVersion: 0))
-        #expect(d.app == "Harbor 2.0.0")
+        #expect(d.app == "Loaf 2.0.0")
         #expect(d.os.hasPrefix("macOS 26.2"))
     }
 }

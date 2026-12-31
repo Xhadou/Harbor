@@ -13,7 +13,7 @@ struct PeerQuestionView: View {
             Color.black.opacity(0.65).contentShape(Rectangle()).onTapGesture { model.answerPeers(false) }
             VStack(spacing: 0) {
                 Text(tr("Stream this via peer-to-peer?")).font(.system(size: 22, weight: .bold)).multilineTextAlignment(.center)
-                Text(tr("Harbor would pull this source directly from peers. It can take a moment to start and may buffer when few people share it."))
+                Text(tr("Loaf would pull this source directly from peers. It can take a moment to start and may buffer when few people share it."))
                     .font(.system(size: 14)).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).lineSpacing(2).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
                 VStack(spacing: 6) {
                     Text(question.source.stream.behaviorHints?.filename ?? question.source.stream.title?.split(separator: "\n").first.map(String.init) ?? facts.quality)

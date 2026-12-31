@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-/// The one sign-in both editions of Harbor for the Mac use. Renewing it replaces its secret, so whichever edition runs
+/// The one sign-in both editions of Loaf for the Mac use. Renewing it replaces its secret, so whichever edition runs
 /// leaves the other what it has now, or that one would come back with a dead one.
 ///
 /// The React edition keeps all its secrets in one Keychain item, a JSON object of texts (secret-store.ts,

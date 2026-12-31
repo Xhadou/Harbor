@@ -4,7 +4,7 @@ import HarborKit
 import Observation
 import SwiftUI
 
-/// What Harbor fetched and sent on this device (HarborKit `UsageBook`), gathered from the `Meter` and the torrent
+/// What Loaf fetched and sent on this device (HarborKit `UsageBook`), gathered from the `Meter` and the torrent
 /// engine and kept in a file beside the app's others. It never leaves the device: not with the account, a backup, a
 /// report or a log.
 @MainActor
@@ -168,7 +168,7 @@ final class UsageDesk {
         #endif
     }
 
-    /// Before another account's Harbor takes this one's place.
+    /// Before another account's Loaf takes this one's place.
     func leave() {
         round?.cancel(); round = nil
         watches.forEach(NotificationCenter.default.removeObserver); watches = []

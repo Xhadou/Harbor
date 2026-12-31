@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// Settings › Storage: what Harbor keeps on this Mac and how to make room, the downloads by title and what becomes of
+/// Settings › Storage: what Loaf keeps on this Mac and how to make room, the downloads by title and what becomes of
 /// them (storage-panel.tsx).
 struct StoragePart: View {
     let model: AppModel

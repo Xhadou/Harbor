@@ -112,7 +112,7 @@ struct EpisodeChooser: View {
 
     private func turn(_ id: String) { withAnimation(Motion.quick) { if picked.remove(id) == nil { picked.insert(id) } } }
 
-    /// How much of it was seen and when: by what Harbor itself noted, else by what is known of the file.
+    /// How much of it was seen and when: by what Loaf itself noted, else by what is known of the file.
     private func seen(_ e: HeldEpisode) -> String? {
         let video = videos.first { $0.season == e.span.season && $0.episode == e.span.episode }
         let at = model.watching.left([title.id, meta?.id, meta?.imdbId].compactMap { $0 }, SeasonEpisode(season: e.span.season, episode: e.span.episode), aired: video?.place).map { EpisodeText.ago($0.t) }

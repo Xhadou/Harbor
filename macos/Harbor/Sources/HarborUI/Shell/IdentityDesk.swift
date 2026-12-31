@@ -68,7 +68,7 @@ final class IdentityDesk {
         switch phase {
         case .idle: nil
         case .saving: tr("Syncing display name…")
-        case .saved: tr("Display name saved to your Harbor account.")
+        case .saved: tr("Display name saved to your Loaf account.")
         case .failed: tr("Could not sync your display name. Check your connection and try again.")
         }
     }
@@ -96,7 +96,7 @@ extension AppModel {
 
 extension SettingsCatalog {
     static let startupSection = SettingsSection(title: trKey("Startup & default"), rows: [
-        SettingsRow(id: "profilePromptInterval", label: trKey("Who's watching"), desc: trKey("Choose when Harbor asks you to pick a profile. Timed prompts appear when you return to Harbor."),
+        SettingsRow(id: "profilePromptInterval", label: trKey("Who's watching"), desc: trKey("Choose when Loaf asks you to pick a profile. Timed prompts appear when you return to Loaf."),
                     control: .menu { _ in
                         [("launch", trKey("Every launch")), ("15m", trKey("Every 15 min")), ("30m", trKey("Every 30 min")), ("never", trKey("Never"))].map { SettingsOption(value: .string($0.0), label: $0.1) }
                     }, set: { m, v in m.change("profilePromptInterval", v); m.noteWho() }),

@@ -11,7 +11,7 @@ final class Awake {
         if on, awake == nil {
             lit = display
             awake = ProcessInfo.processInfo.beginActivity(options: display ? [.idleDisplaySleepDisabled, .idleSystemSleepDisabled, .userInitiated] : [.idleSystemSleepDisabled, .userInitiated],
-                                                          reason: "Harbor playback")
+                                                          reason: "Loaf playback")
         } else if !on, let held = awake {
             ProcessInfo.processInfo.endActivity(held)
             awake = nil

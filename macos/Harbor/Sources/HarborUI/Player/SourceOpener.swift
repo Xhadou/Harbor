@@ -218,7 +218,7 @@ final class SourceOpener {
             seen.remove(t.infoHash)
             let purge = going.remove(t.infoHash) != nil
             guard Engine.shared.isRunning else { return }
-            // Left to fetch the rest; the Downloads tab lists it, and it goes when Harbor quits.
+            // Left to fetch the rest; the Downloads tab lists it, and it goes when Loaf quits.
             if !purge, extras.app.flag("keepStreamDownloadsInBackground") { return }
             // A download goes on with its own files only.
             if extras.keepsTorrent(t.infoHash) { return await chooseFiles(of: t.infoHash) }

@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// Settings › Data usage: what Harbor fetched and sent, by kind and by title (usage-panel.tsx).
+/// Settings › Data usage: what Loaf fetched and sent, by kind and by title (usage-panel.tsx).
 struct UsagePart: View {
     let model: AppModel
     @State private var period = UsageBook.Period.month
@@ -60,7 +60,7 @@ struct UsagePart: View {
         let reset = { model.center.confirm(tr("Reset data usage?"), tr("All numbers start again from zero."), tr("Reset")) { await desk.reset() } }
         let since = desk.since.map { $0.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: model.language))) } ?? ""
         return SettingLine(id: "usage.reset", title: tr("Counting since {date}", ["date": since]),
-                           desc: tr("Your home network and this device don't count.") + "\n" + tr("Web pages shown in Harbor and films sent to another screen are missing here."), press: empty ? nil : reset, lead: { EmptyView() }) {
+                           desc: tr("Your home network and this device don't count.") + "\n" + tr("Web pages shown in Loaf and films sent to another screen are missing here."), press: empty ? nil : reset, lead: { EmptyView() }) {
             Button(tr("Reset"), action: reset).buttonStyle(.setting).disabled(empty)
         }
         .padding(.horizontal, -14)

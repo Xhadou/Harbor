@@ -16,7 +16,7 @@ public enum OpenedLink: Hashable, Sendable {
     /// One's own profile, to edit.
     case ownProfile
 
-    /// The files Harbor offers to open; Info.plist names the same.
+    /// The files Loaf offers to open; Info.plist names the same.
     public static let videoKinds: Set<String> = ["mkv", "mp4", "avi", "mov", "webm", "m4v"]
 
     public init?(_ url: URL) {

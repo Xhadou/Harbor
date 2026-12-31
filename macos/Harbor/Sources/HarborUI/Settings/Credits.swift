@@ -1,12 +1,12 @@
 import HarborKit
 
-/// Harbor's own pages on the web.
+/// Loaf's own pages on the web.
 enum HarborPages {
     static let repo = "https://github.com/Xhadou/Harbor"
     static let terms = "\(repo)/blob/HEAD/TERMS.md", privacy = "\(repo)/blob/HEAD/PRIVACY.md"
 }
 
-/// Whose data, services and code Harbor uses.
+/// Whose data, services and code Loaf uses.
 enum Credits {
     /// The app that uses it, where it isn't both.
     enum Only { case mac, phone }
@@ -34,10 +34,10 @@ enum Credits {
     private static let models = trKey("Models for AI search."), pages = trKey("Reads web pages for AI search.")
 
     private static let shelves: [Shelf] = [
-        .init(title: trKey("Icons"), about: trKey("Artwork drawn by others and used in Harbor."), all: [one(artist, "https://www.flaticon.com/free-icons/anime", nil, "anime-flaticon.png", only: .mac)]),
-        .init(title: trKey("Acknowledgements"), about: trKey("These organisations provide their services to Harbor at no cost."), all: [
+        .init(title: trKey("Icons"), about: trKey("Artwork drawn by others and used in Loaf."), all: [one(artist, "https://www.flaticon.com/free-icons/anime", nil, "anime-flaticon.png", only: .mac)]),
+        .init(title: trKey("Acknowledgements"), about: trKey("These organisations provide their services to Loaf at no cost."), all: [
             one("stremio-addons.net", "https://stremio-addons.net", trKey("The directory behind the Addons page."), "stremio-addons-net.png"),
-            one("Crowdin", "https://crowdin.com", trKey("Harbor is translated there, free of charge."), "crowdin-mark.png"),
+            one("Crowdin", "https://crowdin.com", trKey("Loaf is translated there, free of charge."), "crowdin-mark.png"),
         ]),
         .init(title: trKey("Metadata"), all: [
             one(tmdb, "https://www.themoviedb.org", nil, "tmdb.png"), one(tvdb, "https://thetvdb.com", nil, "tvdb.svg"),
@@ -78,7 +78,7 @@ enum Credits {
             one("AirPlay", "https://www.apple.com/airplay", screens, "airplayvideo.svg", only: .mac), one("DLNA", "https://www.dlna.org", screens, "dlna.svg", only: .mac),
         ]),
         .init(title: trKey("Addons"), all: [
-            one("Stremio", "https://www.stremio.com", trKey("The open addon protocol Harbor speaks."), "stremio.png"), one("Easynews", "https://www.easynews.com", trKey("Usenet search."), "easynews.png", only: .mac),
+            one("Stremio", "https://www.stremio.com", trKey("The open addon protocol Loaf speaks."), "stremio.png"), one("Easynews", "https://www.easynews.com", trKey("Usenet search."), "easynews.png", only: .mac),
             one("AIOStreams", "https://github.com/Viren070/AIOStreams", trKey("Many sources in one addon."), "aiostreams.png"),
         ]),
         .init(title: trKey("AI search"), all: [
@@ -87,7 +87,7 @@ enum Credits {
         ]),
         .init(title: trKey("Services"), all: [
             one("Discord", "https://discord.com", trKey("Alerts and what you are watching."), "discord.png", only: .mac), one("Telegram", "https://telegram.org", trKey("Alerts."), "telegram.png", only: .mac),
-            one("Cloudflare", "https://www.cloudflare.com", trKey("Carries traffic to services Harbor uses."), "cloudflare.png"),
+            one("Cloudflare", "https://www.cloudflare.com", trKey("Carries traffic to services Loaf uses."), "cloudflare.png"),
             one("Google Translate", "https://translate.google.com", trKey("Translation"), only: .mac),
         ]),
         .init(title: trKey("Built on"), all: [

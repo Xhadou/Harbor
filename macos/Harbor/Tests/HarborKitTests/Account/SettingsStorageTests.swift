@@ -155,7 +155,7 @@ struct SettingsStorageTests {
         let clock = TestClock()
         let (store, secrets, service, _) = unlockedVault(now: clock.read)
         let harbor = HarborAccount(store: store, secrets: secrets, http: StubHTTP { _ in throw Unreachable() }, api: "https://harbor.test")
-        let s = Sessions(store: store, harbor: harbor, device: DeviceDescription(name: "Mac", app: "Harbor 2", os: "macOS"), sync: service, now: clock.read)
+        let s = Sessions(store: store, harbor: harbor, device: DeviceDescription(name: "Mac", app: "Loaf 2", os: "macOS"), sync: service, now: clock.read)
         service.put("account:devices", rev: 1, ["later": "kept", "sessions": ["old": ["id": "old", "name": "TV", "lastSeen": JSON(clock.now - 9), "x": 1]]])
         for _ in 0..<2 { _ = try await s.settle(try await service.state()) }
         var doc = try #require(service.value("account:devices")?.object)

@@ -490,7 +490,7 @@ final class SyncSession {
                 }
             }
             guard goesOn(w) else { return }
-            within(budget, w) { self.show(.error, trKey("Harbor couldn't finish verifying the timing. No correction was applied.")) }
+            within(budget, w) { self.show(.error, trKey("Loaf couldn't finish verifying the timing. No correction was applied.")) }
             await byListening(ask, film, sync, read.format, unread, byViewer: byViewer, w)
         }
     }
@@ -698,7 +698,7 @@ final class SyncSession {
         guard goesOn(w) else { return }
         guard own || cues.count >= 4 else { throw SyncPlayback.Problem(trKey("The selected subtitle could not be read.")) }
         let map = state.audioTracks.firstIndex(where: \.selected).map { "0:a:\($0)" } ?? "0:a:0"
-        late(trKey("Harbor couldn't get usable audio from playback. Try a scene with more dialogue."), w)
+        late(trKey("Loaf couldn't get usable audio from playback. Try a scene with more dialogue."), w)
 
         if !loaded, SyncPlayback.canReadAgain(film.url) {
             let near = SyncScene.near(at, cues, duration: duration)
@@ -738,7 +738,7 @@ final class SyncSession {
                 if Date.now >= until {
                     if code != nil { break }
                     throw SyncPlayback.Problem(state.paused ? trKey("Playback is paused. Resume playback and try Sync from playback again.")
-                        : trKey("Harbor could not capture a complete dialogue scene near your playback position."))
+                        : trKey("Loaf could not capture a complete dialogue scene near your playback position."))
                 }
                 try await Task.sleep(for: .milliseconds(500))
                 continue
@@ -754,7 +754,7 @@ final class SyncSession {
                 fresh = true
                 played = state.position
                 until = .now + 60
-                late(trKey("Harbor couldn't get usable audio from playback. Try a scene with more dialogue."), w)
+                late(trKey("Loaf couldn't get usable audio from playback. Try a scene with more dialogue."), w)
                 continue
             }
             defer { try? FileManager.default.removeItem(atPath: clip.path) }

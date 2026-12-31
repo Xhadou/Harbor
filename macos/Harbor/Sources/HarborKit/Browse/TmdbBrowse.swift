@@ -330,7 +330,7 @@ public actor TmdbBrowse {
     }
 }
 
-/// Harbor's own top lists (`TitleService`), for a profile without a TMDB key.
+/// Loaf's own top lists (`TitleService`), for a profile without a TMDB key.
 public struct CinemetaBrowse: Sendable {
     let http: HTTPClient
     public init(http: HTTPClient = URLSessionHTTP()) { self.http = http }

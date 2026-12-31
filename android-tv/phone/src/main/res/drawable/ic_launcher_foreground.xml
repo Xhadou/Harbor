@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by docs/identity/v2/build-icons.mjs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+<group android:translateX="18" android:translateY="18" android:scaleX="0.72" android:scaleY="0.72">
+<group android:translateX="50" android:translateY="50">
+<group android:scaleX="0.7" android:scaleY="0.7">
+<group android:translateX="-50" android:translateY="-49">
+<path android:pathData="M18 84Q6 84 6 71C6 56 9 45 16.500 36L18.500 17Q19.500 10.500 25.500 14L39 23Q50 20.800 61 23L74.500 14Q80.500 10.500 81.500 17L83.500 36C91 45 94 56 94 71Q94 84 82 84Z" android:fillColor="#FFF5F5F7" />
+<group>
+<clip-path android:pathData="M18 84Q6 84 6 71C6 56 9 45 16.500 36L18.500 17Q19.500 10.500 25.500 14L39 23Q50 20.800 61 23L74.500 14Q80.500 10.500 81.500 17L83.500 36C91 45 94 56 94 71Q94 84 82 84Z" />
+<path android:pathData="M0 0H100V51Q84 38 50 37.500Q16 38 0 51Z" android:fillColor="#FFC9C9CE" />
+</group>
+<path android:pathData="M34 46Q41.767913325670705 38.005656839685486 40 27Q32.232086674329295 34.994343160314514 34 46Z" android:fillColor="#FF0B0B0D" />
+<path android:pathData="M47 46Q54.767913325670705 38.005656839685486 53 27Q45.232086674329295 34.994343160314514 47 46Z" android:fillColor="#FF0B0B0D" />
+<path android:pathData="M60 46Q67.7679133256707 38.005656839685486 66 27Q58.232086674329295 34.994343160314514 60 46Z" android:fillColor="#FF0B0B0D" />
+<path android:pathData="M20.5 62C23.3 68.3 31.7 68.3 34.5 62" android:strokeColor="#FF0B0B0D" android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+<path android:pathData="M65.5 62C68.3 68.3 76.7 68.3 79.5 62" android:strokeColor="#FF0B0B0D" android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+<path android:pathData="M46 65.5Q50 63.7 54 65.5Q54.4 68.9 50 71.1Q45.6 68.9 46 65.5Z" android:fillColor="#FF0B0B0D" />
+</group>
+</group>
+</group>
+</group>
+</vector>

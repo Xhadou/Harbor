@@ -194,13 +194,16 @@ private struct VolumePill: View {
 }
 
 /// "S2 E4 · Woe's Hollow", and under it the film's own lettering or its name; beside that, where there is room, what the picture and the sound are.
-private struct FilmName: View {
+struct FilmName: View {
     let model: PlayerModel
+    /// While the film is on its way: without its marks, and the name waits for the lettering instead of turning into it.
+    var alone = false
     @State private var logo: CGImage?
+    @State private var asked = false
     private var address: String? { model.app?.flag("playerTitleLogo") == true ? model.request.title.logoArt ?? model.request.meta?.logo : nil }
 
     var body: some View {
-        let r = model.request, marks = QualityMark.brief(model.badges)
+        let r = model.request, marks = alone ? [] : QualityMark.brief(model.badges)
         VStack(alignment: .leading, spacing: logo == nil ? 3 : 8) {
             if let n = r.numbers {
                 Text(tr("S{s} E{e}", ["s": n.season, "e": n.episode]) + (r.episode.map { " · \($0.label)" } ?? "")).font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
@@ -215,9 +218,10 @@ private struct FilmName: View {
         .accessibilityElement(children: .combine)
         .padding(.bottom, 6)
         .task(id: address) {
+            if let address, let here = ImageCache.shared.cached(address, pixels: ImageCache.bucket(720)) { logo = LogoCut.cut(here, at: address); return }
             let found = if let address { await ImageCache.shared.image(address, pixels: ImageCache.bucket(720)) } else { CGImage?.none }
             let cut = found.map { LogoCut.cut($0, at: address ?? "") }
-            if !Task.isCancelled { withAnimation(Motion.quick) { logo = cut } }
+            if !Task.isCancelled { withAnimation(Motion.quick) { logo = cut; asked = true } }
         }
     }
 
@@ -226,7 +230,7 @@ private struct FilmName: View {
             let size = LogoCut.size(logo, area: 7_400, within: CGSize(width: 220, height: 58))
             Image(decorative: logo, scale: 1).resizable().interpolation(.high).renderingMode(LogoTone.isBlack(logo, at: address ?? "") ? .template : .original).foregroundStyle(.white)
                 .frame(width: size.width, height: size.height).accessibilityHidden(false).accessibilityLabel(model.request.title.name).transition(.opacity)
-        } else { Text(model.request.title.name).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.8).transition(.opacity) }
+        } else { Text(model.request.title.name).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.8).opacity(alone && !asked ? 0 : 1).transition(.opacity) }
     }
 }
 

@@ -30,7 +30,7 @@ if [ -f "$DMG" ]; then unlink "$DMG"; fi
 # The volume, and so the window's title, carries no version number.
 "$VENV/bin/dmgbuild" -s scripts/mac-dmg/settings.py \
   -D app="$APP" -D name="$APP_NAME.app" \
-  -D volicon="src-tauri/icons/icon.icns" -D background="$ART/background.png" \
+  -D volicon="macos/icon/AppIcon.icns" -D background="$ART/background.png" \
   "$APP_NAME" "$DMG" >&2
 if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
   codesign --sign "$APPLE_SIGNING_IDENTITY" --timestamp "$DMG"

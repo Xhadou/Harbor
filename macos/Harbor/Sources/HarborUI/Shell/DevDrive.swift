@@ -127,7 +127,7 @@ enum DevDrive {
             try? names.joined(separator: "\n").write(toFile: (HarborEnvironment.current["HARBOR_DEV_DRIVE"] ?? "") + ".menu", atomically: true, encoding: .utf8)
             if let i = n.last.map(Int.init), items.indices.contains(i), let a = items[i].action { NSApp.sendAction(a, to: items[i].target, from: items[i]) }
         case "notices":
-            // What Harbor has put in Notification Center, into <file>.menu, and out of it again.
+            // What Loaf has put in Notification Center, into <file>.menu, and out of it again.
             let center = UNUserNotificationCenter.current()
             let all = await center.deliveredNotifications().map { "\($0.request.content.title) | \($0.request.content.body) | \($0.request.content.userInfo["link"] ?? "")" }
             let s = await center.notificationSettings()

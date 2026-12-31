@@ -47,7 +47,7 @@ public enum BackupSection: String, CaseIterable, Sendable {
         case .homeLayout: trKey("Home and detail view layout, page rows, pinned catalogs, and scroll memory.")
         case .settings: trKey("App settings and preferences, including parental controls.")
         case .addons: trKey("Your installed addons, their order, and which ones are disabled.")
-        case .sessions: trKey("Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Harbor account.")
+        case .sessions: trKey("Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Loaf account.")
         case .apiKeys: trKey("The keys and tokens typed into Settings: TMDB, debrid services, subtitles and the rest.")
         case .webhooks: trKey("Where your alerts go on Discord and Telegram.")
         case .watchlist: trKey("Your watchlist, local library, custom lists, collections, and favorites.")

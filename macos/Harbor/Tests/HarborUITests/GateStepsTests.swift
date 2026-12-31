@@ -38,6 +38,25 @@ extension Households {
 
         private func sent(_ d: GateDesk) async throws { try await house.until { !d.busy } }
 
+        /// SwiftUI may draw a page the moment it hears of a change, before the new value is in place.
+        @MainActor
+        private final class HastyPage {
+            var drawn: [AppModel.Phase] = []
+            func draw(_ app: AppModel) {
+                withObservationTracking { drawn.append(app.phase) } onChange: { MainActor.assumeIsolated { self.draw(app) } }
+            }
+        }
+
+        @Test func aPageDrawnTooEarlyStillHearsOfTheNextScreen() async throws {
+            let d = try await gate(), app = try #require(Self.kept.last?.0), page = HastyPage()
+            page.draw(app)
+            #expect(page.drawn == [.signIn])
+            app.go(.who)
+            try await house.until { app.phase == .who }
+            #expect(page.drawn.last == .who, "the page stayed on the password")
+            _ = d
+        }
+
         @Test func aFormIsAskedOneThingAtATime() async throws {
             let d = try await gate()
             #expect(d.place == .init(form: .signIn, ask: .name) && !d.canGoBack)

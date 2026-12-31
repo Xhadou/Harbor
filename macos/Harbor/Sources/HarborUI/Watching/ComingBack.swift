@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-// When what changed on another device is asked for: as Harbor is opened, and every half minute while Home is what is
+// When what changed on another device is asked for: as Loaf is opened, and every half minute while Home is what is
 // seen (home.tsx:405-431, 640-697). Both apps go by this. Each says in its own way when it is in front and Home shows.
 
 @MainActor
@@ -10,7 +10,7 @@ struct ComingBack {
     static let settles = Duration.milliseconds(600), every = Duration.seconds(30)
     var sleep: @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
 
-    /// True once `read` is through; false where Harbor was left before that.
+    /// True once `read` is through; false where Loaf was left before that.
     func opened(_ read: () async -> Void) async -> Bool {
         guard (try? await sleep(Self.settles)) != nil, !Task.isCancelled else { return false }
         await read()

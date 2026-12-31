@@ -1,6 +1,6 @@
 import Foundation
 
-/// Films and shows as Harbor itself asks for them: at Harbor's own service, and at Cinemeta when that doesn't
+/// Films and shows as Loaf itself asks for them: at Loaf's own service, and at Cinemeta when that doesn't
 /// know or doesn't answer. Both speak the same format. What an installed Cinemeta addon lists isn't asked here.
 /// The service has two doors: one near whoever asks, and its own address for when that one is shut.
 public final class TitleService: Sendable {
@@ -93,8 +93,8 @@ extension HTTPClient {
 }
 
 extension AddonClient {
-    /// What Harbor itself knows of a title, whichever addons there are.
+    /// What Loaf itself knows of a title, whichever addons there are.
     public func title(_ type: String, _ id: String) async throws -> Meta? { try await http.title(type, id).flatMap(Meta.init(json:)) }
-    /// Harbor's own list of what is popular, or what a search in it finds ("top/search=…").
+    /// Loaf's own list of what is popular, or what a search in it finds ("top/search=…").
     public func titles(_ type: String, _ list: String) async throws -> [Meta] { try await http.titles(type, list) }
 }

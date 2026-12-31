@@ -1,6 +1,6 @@
 import Foundation
 
-/// Harbor's service has a second address near whoever asks (service/pages/forward.ts), which keeps what the service says to
+/// Loaf's service has a second address near whoever asks (service/pages/forward.ts), which keeps what the service says to
 /// everybody alike. Requests for that go there first, and to the service itself where the near address hasn't got it. Nothing
 /// else does: accounts, sync, friends and whatever was typed stay between the app and the service.
 struct NearDoor: Sendable {

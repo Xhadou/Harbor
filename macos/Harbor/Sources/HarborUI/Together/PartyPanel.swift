@@ -153,14 +153,14 @@ struct PartyPanel: View {
         wide(tr("Leave room"), icon: "rectangle.portrait.and.arrow.right", bright: false) { withAnimation(Motion.quick) { party.leave() } }
     }
 
-    /// Harbor's own relay is kept new by Harbor; this one is for its owner to deploy again (relay-update-banner.tsx).
+    /// Loaf's own relay is kept new by Loaf; this one is for its owner to deploy again (relay-update-banner.tsx).
     private var oldRelay: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "exclamationmark.arrow.circlepath").font(.system(size: 14, weight: .medium)).foregroundStyle(Color(hex: 0xF5B83D)).padding(.top, 1)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(tr("Relay outdated. Your self-hosted relay is running an older version.")).font(.system(size: 13, weight: .semibold))
-                    note("Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.")
+                    note("Redeploy it to get the latest Watch Together fixes. Loaf's public relay updates on its own.")
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -257,7 +257,7 @@ struct PartyPanel: View {
                 if !detail.isEmpty { Text(detail).font(Typeface.caption).foregroundStyle(.white.opacity(0.55)).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 6)
-            Toggle(title, isOn: Binding(get: { on }, set: { party.app.change(key, .bool($0)) })).toggleStyle(.switch).controlSize(.mini).labelsHidden()
+            WhiteSwitch(on: on) { party.app.change(key, .bool(!on)) }.accessibilityLabel(title)
         }
     }
 
@@ -271,7 +271,7 @@ struct PartyPanel: View {
                 Text(url).font(.system(size: 11, design: .monospaced)).lineLimit(3).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(10)
                     .background(RoundedRectangle(cornerRadius: 9).fill(.white.opacity(0.1)))
                 wide(copied ? tr("Link copied") : tr("Copy invite link"), icon: copied ? "checkmark" : "link", bright: true) { copy(url) }
-                note("Anyone who opens this link in Harbor gets the relay URL and room code set automatically.")
+                note("Anyone who opens this link in Loaf gets the relay URL and room code set automatically.")
             } else {
                 Text(tr("Start a room first.")).font(.system(size: 14, weight: .semibold))
                 note("Once you're in a room you can copy a link that joins anyone instantly: it sets the relay URL and the room code in one click.")
@@ -311,8 +311,8 @@ struct PartyPanel: View {
     private static let notes = [
         trKey("A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs."),
         trKey("That isn't a room code or an invite link."),
-        trKey("Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own."),
-        trKey("Anyone who opens this link in Harbor gets the relay URL and room code set automatically."),
+        trKey("Redeploy it to get the latest Watch Together fixes. Loaf's public relay updates on its own."),
+        trKey("Anyone who opens this link in Loaf gets the relay URL and room code set automatically."),
         trKey("Once you're in a room you can copy a link that joins anyone instantly: it sets the relay URL and the room code in one click."),
     ]
 }

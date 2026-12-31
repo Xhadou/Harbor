@@ -2,7 +2,7 @@ import AppKit
 import HarborKit
 import SwiftUI
 
-/// The page Harbor shows when nobody is signed in: sign in, make an account or reset a forgotten password,
+/// The page Loaf shows when nobody is signed in: sign in, make an account or reset a forgotten password,
 /// one question at a time (GateDesk). The dots and the language stay where they are.
 struct SignInView: View {
     let model: AppModel
@@ -80,7 +80,7 @@ struct SignInView: View {
         case .ask(let place): AskStep(desk: desk, place: place, focus: $focus)
         case .checking:
             VStack(spacing: 30) {
-                StepHead(title: tr("Signed in to Harbor"), text: tr("Checking…"))
+                StepHead(title: tr("Signed in to Loaf"), text: tr("Checking…"))
                 ProgressView().controlSize(.small).stepPart(2)
             }
         case .code(let code): CodeStep(code: code, done: desk.proceed)
@@ -158,7 +158,7 @@ private struct AskStep: View {
     private var text: String? {
         if place == desk.start {
             if desk.ended { return tr("You've been signed out.") + " " + tr("Nothing on this Mac is syncing. Sign in again and it carries on.") }
-            if desk.fromBefore { return tr("Harbor now needs an account. Your profiles and settings on this Mac move into it.") }
+            if desk.fromBefore { return tr("Loaf now needs an account. Your profiles and settings on this Mac move into it.") }
         }
         return place.text
     }
@@ -289,7 +289,7 @@ private struct KeyStep: View {
                 Button(tr("Not now"), action: model.arrive).buttonStyle(StepLinkStyle()).stepPart(4)
             case .linking:
                 StepHead(title: tr("Approve from another device"),
-                         text: tr("On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:"))
+                         text: tr("On a device that has your sign-ins, open Settings › Loaf account › Add a device and type this code:"))
                 ZStack { if let code = keys.code { StepCode(code: code).transition(.opacity) } else { ProgressView().controlSize(.small).transition(.opacity) } }
                     .frame(minHeight: 30).padding(.top, 28).stepPart(2)
                 StepWord(rule: tr("Waiting for your other device…")).padding(.top, 14).stepPart(3)

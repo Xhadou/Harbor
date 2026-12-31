@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// Settings › Languages › Harbor: the app's own language, each written in itself.
+/// Settings › Languages › Loaf: the app's own language, each written in itself.
 struct AppLanguagePart: View {
     let model: AppModel
 

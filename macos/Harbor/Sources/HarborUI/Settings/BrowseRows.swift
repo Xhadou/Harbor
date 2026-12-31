@@ -9,7 +9,7 @@ extension SettingsCatalog {
 
     static let regionSection = SettingsSection(title: trKey("Region & language"), rows: [
         SettingsRow(id: "region", label: trKey("Where you watch from"),
-                    desc: trKey("Sets streaming availability and the Now Playing release window. Pick a country and Harbor offers to match the interface, metadata, subtitle, and audio languages to it."),
+                    desc: trKey("Sets streaming availability and the Now Playing release window. Pick a country and Loaf offers to match the interface, metadata, subtitle, and audio languages to it."),
                     control: .pick(trKey("Search countries...")) { _ in Region.all.map { .init(value: $0, label: Region.name($0), note: nil, mark: Flags.region($0)) } },
                     set: { model, v in if let code = v.text { model.watchFrom(code) } }),
     ], shown: hasTmdb)
@@ -45,7 +45,7 @@ extension SettingsCatalog {
 
     static let heroSection = SettingsSection(title: trKey("Home hero"), rows: [
         SettingsRow(id: "heroFeed", label: trKey("Featured source"),
-                    desc: trKey("What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows."),
+                    desc: trKey("What fills the hero. Trending is a fresh top list from Loaf, refreshed through the day. Classic uses your own Home rows."),
                     control: .menu { model in
                         // Trakt answers only someone signed in there.
                         let now = model.setting("heroFeed")?.string
@@ -59,7 +59,7 @@ extension SettingsCatalog {
 
     static let strictSection = SettingsSection(rows: [
         SettingsRow(id: "addonOnlyMetadata", label: trKey("Disable built-in metadata"),
-                    desc: trKey("Use installed addons and providers you configured. Disable Harbor's keyless built-in metadata and fallbacks.")),
+                    desc: trKey("Use installed addons and providers you configured. Disable Loaf's keyless built-in metadata and fallbacks.")),
     ])
 
     static let sourceOrderSection = SettingsSection(
@@ -75,15 +75,15 @@ extension SettingsCatalog {
                     desc: trKey("Use your saved TMDB key for Top Match, even in addon-only mode. If unavailable or turned off, use your highest-priority metadata addon's search results."), shown: hasTmdb),
     ] + builtIn)
 
-    /// What Harbor asks by itself, without a key.
+    /// What Loaf asks by itself, without a key.
     private static let builtIn: [SettingsRow] = {
         let strict: @MainActor (AppModel) -> Bool = { $0.flag("addonOnlyMetadata") }
-        let cinemeta = trKey("Harbor supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.")
+        let cinemeta = trKey("Loaf supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.")
         return [
-            SettingsRow(id: "cinemetaEnabled", label: trKey("Use Harbor for title details"), desc: cinemeta, says: { m in
+            SettingsRow(id: "cinemetaEnabled", label: trKey("Use Loaf for title details"), desc: cinemeta, says: { m in
                 if strict(m) { return tr("Controlled by disabled built-in metadata") }
                 guard !m.flag("cinemetaEnabled"), !m.addons.contains(where: { $0.base != Stremio.cinemeta && $0.has("meta") }) else { return nil }
-                return tr(cinemeta) + "\n" + tr("No metadata addon detected. Harbor supplies them anyway so titles still load, but turn this back on unless you are installing one.")
+                return tr(cinemeta) + "\n" + tr("No metadata addon detected. Loaf supplies them anyway so titles still load, but turn this back on unless you are installing one.")
             }, rests: strict),
             SettingsRow(id: "imdbApiFallback", label: trKey("Use free IMDb data without a TMDB key"),
                         desc: trKey("With no TMDB key, the About panel pulls cast, crew, and title info from a free IMDb source. TMDB is still used whenever a key is set."),
@@ -161,7 +161,7 @@ extension AppModel {
         change("region", .string(code))
         guard let l = Region.languages(code), l.app != language, let native = Words.languages.first(where: { $0.code == l.app })?.nativeLabel else { return }
         let model = self
-        center.confirm(tr("Switch Harbor to {language}?", ["language": native]), tr("This sets the interface, metadata, subtitle, and audio languages to match."),
+        center.confirm(tr("Switch Loaf to {language}?", ["language": native]), tr("This sets the interface, metadata, subtitle, and audio languages to match."),
                        tr("Apply {language}", ["language": native]), danger: false, dismiss: tr("Just change region")) {
             @MainActor func first(_ name: String, _ field: String) -> JSON {
                 .array(([name] + (model.setting(field)?.array ?? []).compactMap(\.text).filter { $0 != name }).map(JSON.string))

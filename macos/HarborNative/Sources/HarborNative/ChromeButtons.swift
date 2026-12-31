@@ -3,7 +3,7 @@ import AppKit
 /// The two floating glass buttons outside the sidebar: Back, and the sidebar
 /// toggle while the sidebar is hidden. They are plain subviews of the content
 /// view, not a system toolbar: a toolbar swallows every click across the top
-/// of the window, and Harbor's own buttons live up there too.
+/// of the window, and Loaf's own buttons live up there too.
 @MainActor
 final class ChromeButtons: NSObject {
     static let size: CGFloat = 36

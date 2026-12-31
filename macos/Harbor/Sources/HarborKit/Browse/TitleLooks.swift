@@ -177,7 +177,7 @@ extension Browsing {
 
 // MARK: Whose word counts
 
-/// `addonOnlyMetadata` and `metadataSources` (metadata-sources.ts): with Harbor's built-in details
+/// `addonOnlyMetadata` and `metadataSources` (metadata-sources.ts): with Loaf's built-in details
 /// switched off, which installed addon, fanart.tv or TMDB says what on a title's page. The first with something to say wins.
 public struct MetaSources: Hashable, Sendable {
     public enum Section: String, CaseIterable, Sendable { case title, description, backdrop, logo, episodes, cast, trailers }

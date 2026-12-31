@@ -105,7 +105,7 @@ final class TitleModel {
         await readLists(model)
     }
 
-    /// An anime's episodes change by the week: asked for again when Harbor is come back to, no more than hourly.
+    /// An anime's episodes change by the week: asked for again when Loaf is come back to, no more than hourly.
     func wake(_ model: AppModel) async {
         guard isAnime, !ref.isMovie, let was = meta, nowMs() - read > 3_600_000 else { return }
         read = nowMs()

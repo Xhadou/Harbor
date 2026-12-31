@@ -93,8 +93,8 @@ final class Extras {
         }
     }
 
-    /// Preview players whose Harbor crashed or was ended by force wait for it for ever. Their parent
-    /// is launchd by then: one that belongs to a running Harbor is left alone.
+    /// Preview players whose Loaf crashed or was ended by force wait for it for ever. Their parent
+    /// is launchd by then: one that belongs to a running Loaf is left alone.
     private nonisolated static func clearLeftovers() {
         DispatchQueue.global(qos: .utility).async {
             let sweep = Process()
@@ -195,6 +195,13 @@ extension AppPaths {
 
     /// Where downloads go unless the profile's settings name a folder.
     static var downloads: URL {
-        (testFolder ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]).appendingPathComponent("Harbor", isDirectory: true)
+        named("Loaf", before: "Harbor", in: testFolder ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0])
+    }
+
+    /// A folder of files people know by its name: the one from when the app was called Harbor goes on being used.
+    static func named(_ name: String, before old: String, in base: URL) -> URL {
+        let new = base.appending(path: name, directoryHint: .isDirectory), kept = base.appending(path: old, directoryHint: .isDirectory)
+        let there = { (u: URL) in FileManager.default.fileExists(atPath: u.path(percentEncoded: false)) }
+        return !there(new) && there(kept) ? kept : new
     }
 }

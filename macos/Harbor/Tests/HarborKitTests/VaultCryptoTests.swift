@@ -88,7 +88,7 @@ struct VaultCryptoTests {
     }
 }
 
-/// The same reference values as tests/account-password-keys.test.ts: every Harbor must agree.
+/// The same reference values as tests/account-password-keys.test.ts: every Loaf must agree.
 struct PasswordKeysTests {
     @Test func matchesTheOtherApps() {
         let keys = PasswordKeys(username: " Test.User ", password: "correct horse é")

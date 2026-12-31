@@ -11,13 +11,13 @@ extension SettingsCatalog {
             SettingsSection(title: trKey("Stream format chips"),
                             rows: [toggle("showQualityBadge", trKey("Show format chips on stream rows"), trKey("The picker tags each stream with resolution, HDR flavor, codec, and audio format. Off hides them all."))]),
             SettingsSection(title: trKey("Badge art"),
-                            subtitle: trKey("Every format badge Harbor can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear."),
+                            subtitle: trKey("Every format badge Loaf can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear."),
                             rows: [toggle("badges.art", trKey("Badge art"))], view: .made { AnyView(BadgeArtPart(model: $0, desk: $0.streamBadges)) }),
             SettingsSection(title: trKey("Custom rules"),
                             subtitle: trKey("Your own badges, matched against the stream's name with a pattern. Great for release groups, providers, or anything the built-in badges don't cover. Imported packs land here too."),
                             rows: [toggle("badges.rules", trKey("Add a rule"))], view: .made { AnyView(BadgeRulesPart(model: $0, desk: $0.streamBadges)) }),
             SettingsSection(title: trKey("Packs & import"),
-                            subtitle: trKey("Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link imports here too."),
+                            subtitle: trKey("Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Loaf's built-in badges. Anything shared as a badges.json link imports here too."),
                             rows: [toggle("badges.packs", trKey("Curated packs and link import")), toggle("badges.link", trKey("Import from a link")), toggle("badges.export", trKey("Export my setup"))],
                             view: .made { AnyView(BadgePacksPart(model: $0, desk: $0.streamBadges)) }),
         ]),
@@ -32,7 +32,7 @@ extension SettingsCatalog {
     ])
 }
 
-/// Every badge Harbor knows, with the picture it has now (badges-tab.tsx).
+/// Every badge Loaf knows, with the picture it has now (badges-tab.tsx).
 private struct BadgeArtPart: View {
     let model: AppModel
     let desk: StreamBadgeDesk
@@ -42,7 +42,7 @@ private struct BadgeArtPart: View {
         VStack(alignment: .leading, spacing: 22) {
             if changed > 0 {
                 HStack(spacing: 14) {
-                    Text(tr("{n} badges use art you picked instead of Harbor's default.", ["n": changed])).font(.system(size: 14)).foregroundStyle(Theme.inkMuted)
+                    Text(tr("{n} badges use art you picked instead of Loaf's default.", ["n": changed])).font(.system(size: 14)).foregroundStyle(Theme.inkMuted)
                         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                     Button(tr("Reset")) {
                         model.center.confirm(tr("Badge art back to default"), tr("There is no undo for this."), tr("Reset")) { desk.change { b in for k in b.changed { b.putBack(k) } } }
@@ -126,7 +126,7 @@ private struct BadgeArtForm: View {
                     SettingField(placeholder: "https://example.com/badge.png", text: $link, width: 340, focus: $typing, submit: apply)
                     Button(tr("Apply"), action: apply).buttonStyle(.setting).disabled(link.trimmingCharacters(in: .whitespaces).isEmpty).fixedSize()
                 }
-                Text(wrong ?? tr("Paste a link to a png, webp, or svg. Harbor will use it for this badge everywhere streams show format chips."))
+                Text(wrong ?? tr("Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips."))
                     .font(.system(size: 12)).foregroundStyle(wrong == nil ? Theme.inkMuted : Theme.danger).fixedSize(horizontal: false, vertical: true)
             }
             Flow(spacing: 10) {
@@ -218,7 +218,7 @@ private struct BadgeRulesPart: View {
                 }
                 if !b.rules.isEmpty || !b.changed.isEmpty {
                     Button(tr("Reset to defaults")) {
-                        model.center.confirm(tr("Reset to defaults"), tr("Every badge goes back to Harbor's art and every custom rule is removed. There is no undo."), tr("Reset")) {
+                        model.center.confirm(tr("Reset to defaults"), tr("Every badge goes back to Loaf's art and every custom rule is removed. There is no undo."), tr("Reset")) {
                             desk.change { $0 = StreamBadges() }
                             model.center.say(tr("All badges back to default"))
                         }
@@ -279,14 +279,14 @@ private struct BadgeRuleForm: View {
         let hit = compiled?.firstMatch(in: sample, range: NSRange(sample.startIndex..., in: sample)) != nil
         VStack(alignment: .leading, spacing: 16) {
             Text(tr("Add a rule")).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.ink)
-            field(tr("Rule name"), tr("The text Harbor prints on the badge, for example REMUX.")) { SettingField(placeholder: tr("Name of the badge"), text: $name, width: 440, focus: $naming) }
-            field(tr("Pattern to match"), !p.isEmpty && compiled == nil ? tr("Harbor can't read this pattern.") : tr("A regular expression Harbor tests against each stream title. Every stream that matches gets this badge.")) {
+            field(tr("Rule name"), tr("The text Loaf prints on the badge, for example REMUX.")) { SettingField(placeholder: tr("Name of the badge"), text: $name, width: 440, focus: $naming) }
+            field(tr("Pattern to match"), !p.isEmpty && compiled == nil ? tr("Loaf can't read this pattern.") : tr("A regular expression Loaf tests against each stream title. Every stream that matches gets this badge.")) {
                 SettingField(placeholder: #"\bremux\b"#, text: $pattern, width: 440, focus: $other)
             }
             field(tr("Image address"), tr("Optional. Point at a png, webp, or svg to show a picture instead of a text badge.")) {
                 SettingField(placeholder: "https://example.com/remux.png", text: $image, width: 440, focus: $other)
             }
-            field(tr("Sample title"), tr("Type any release name here to see what Harbor would badge it with.")) { SettingField(placeholder: "", text: $sample, width: 440, focus: $other) }
+            field(tr("Sample title"), tr("Type any release name here to see what Loaf would badge it with.")) { SettingField(placeholder: "", text: $sample, width: 440, focus: $other) }
             HStack(spacing: 10) {
                 if hit, !n.isEmpty { RuleChip(pictures: desk.pictures, rule: .init(id: "", name: n, pattern: p, image: i.isEmpty ? nil : i)).transition(.opacity) }
                 Spacer()
@@ -408,20 +408,20 @@ private struct AwardPacksPart: View {
 
     var body: some View {
         SettingLines {
-            SettingLine(id: "awards.install", title: tr("Install a pack"), desc: tr("Packs stay hosted by their maker. Harbor keeps the link, not the artwork."), press: { typing = true }) {
+            SettingLine(id: "awards.install", title: tr("Install a pack"), desc: tr("Packs stay hosted by their maker. Loaf keeps the link, not the artwork."), press: { typing = true }) {
                 HStack(spacing: 8) {
                     SettingField(placeholder: "https://example.com/my-award-pack.json", text: $link, focus: $typing, submit: install)
                     Button(busy ? tr("Installing…") : tr("Install"), action: install).buttonStyle(.setting).disabled(busy || link.trimmingCharacters(in: .whitespaces).isEmpty).fixedSize()
                 }
             }
-            SettingLine(id: "awards.files", title: tr("From your own files"), desc: tr("Name each file after its award ID. Harbor resizes them and skips anything it cannot match.")) {
+            SettingLine(id: "awards.files", title: tr("From your own files"), desc: tr("Name each file after its award ID. Loaf resizes them and skips anything it cannot match.")) {
                 HStack(spacing: 8) {
                     Button(tr("Upload multiple images")) { pickFiles([.png, .jpeg, .webP, .svg], many: true, take) }.buttonStyle(.setting)
                     Button(tr("Import a .zip pack")) { pickFiles([.zip], take) }.buttonStyle(.setting)
                 }
                 .fixedSize()
             }
-            SettingLine(id: "awards.help", title: tr("How to make an award pack"), desc: tr("An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Harbor only stores the URLs you install, never the images.")) {
+            SettingLine(id: "awards.help", title: tr("How to make an award pack"), desc: tr("An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Loaf only stores the URLs you install, never the images.")) {
                 Button(tr("Show instructions")) { model.center.ask { AwardPackHelp(close: $0) } }.buttonStyle(.setting)
             }
             ForEach(icons.packs.packs) { p in
@@ -477,7 +477,7 @@ private struct AwardPackHelp: View {
                 .frame(maxWidth: .infinity, alignment: .leading).padding(12).background(Theme.elevated, in: .rect(cornerRadius: 10))
             words(tr("Each key above is an award ID. Any key you omit falls back to the default trophy (or a lower-priority pack). The full list of IDs is every award shown in the grid above."))
             Text(tr("Or just zip up images")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
-            words(tr("Name each image file after its award ID and put them in a .zip, then use \"Import a .zip pack\" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn't recognize."))
+            words(tr("Name each image file after its award ID and put them in a .zip, then use \"Import a .zip pack\" above. No JSON, no hosting needed. Loaf matches each file to its award, stores it locally, resizes it, and skips anything it doesn't recognize."))
             HStack { Spacer(); Button(tr("common.close"), action: close).buttonStyle(.setting).keyboardShortcut(.defaultAction) }
         }
         .frame(width: 460)

@@ -59,7 +59,7 @@ final class GateDesk {
     private(set) var failed = Handover.takeFailed()
     /// The sign-in was ended by something other than a sign-out here.
     private(set) var ended: Bool
-    /// This Mac was used before Harbor needed an account.
+    /// This Mac was used before Loaf needed an account.
     let fromBefore: Bool
 
     @ObservationIgnored private unowned let app: AppModel
@@ -207,7 +207,7 @@ final class GateDesk {
         withAnimation(Motion.pick(Motion.close, reduce: reduce)) { move(to: Place(form: form, ask: a)); note = why }
     }
 
-    /// On from the account: to its key when this Mac lacks it, else into Harbor. Another account's things are
+    /// On from the account: to its key when this Mac lacks it, else into Loaf. Another account's things are
     /// here: they are put away by a new start, and the rest follows it.
     func proceed() {
         if app.changesHands { return restart() }
@@ -222,7 +222,7 @@ final class GateDesk {
         app.openAfresh()
     }
 
-    /// It could not be started again: what is asked for happens the next time Harbor is opened.
+    /// It could not be started again: what is asked for happens the next time Loaf is opened.
     func stay() {
         withAnimation(Motion.pick(Motion.quick, reduce: reduce)) {
             resting = false

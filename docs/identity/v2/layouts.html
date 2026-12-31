@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loaf · The loading page, one line and a quiet title</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 28px;
+      max-width: 1320px;
+      background: #232326;
+      color: #f5f5f7;
+      font:
+        16px/1.5 -apple-system,
+        sans-serif;
+    }
+    h2 {
+      font-size: 22px;
+      font-weight: 650;
+      margin: 44px 0 2px;
+    }
+    p {
+      max-width: 72ch;
+      color: #b4b4ba;
+      margin: 0 0 14px;
+    }
+    .deck {
+      position: sticky;
+      top: 12px;
+      z-index: 9;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 26px;
+      width: fit-content;
+      padding: 8px;
+      border-radius: 14px;
+      background: #3a3a3ef2;
+    }
+    .deck div {
+      display: flex;
+      gap: 4px;
+    }
+    button {
+      font: inherit;
+      font-size: 15px;
+      color: #f5f5f7;
+      background: none;
+      border: 0;
+      border-radius: 9px;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ffffff1f;
+    }
+    button[aria-pressed="true"] {
+      background: #f5f5f7;
+      color: #0b0b0d;
+    }
+    :focus-visible {
+      outline: 3px solid #f5f5f7;
+      outline-offset: 2px;
+    }
+    /* One point of the real app is --u, so every size below is the size in the app. */
+    .screen {
+      container-type: inline-size;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      aspect-ratio: 1280/800;
+      background: #000;
+      border-radius: 14px;
+    }
+    .in {
+      --u: calc(100cqw / 1280);
+      position: absolute;
+      inset: 0;
+      font-size: calc(14 * var(--u));
+      line-height: 1.4;
+    }
+    .art,
+    .shade {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+    }
+    .art {
+      inset: -8%;
+      background: center / cover;
+      filter: blur(calc(28 * 100cqw / 1280)) saturate(1.4);
+      opacity: 0.4;
+    }
+    .shade {
+      background: linear-gradient(#000000a6, #0000008c 50%, #000000d9);
+    }
+    .cat,
+    .bar {
+      position: absolute;
+      left: 50%;
+      width: calc(var(--cat) * var(--u));
+      transform: translateX(-50%);
+    }
+    .cat {
+      bottom: calc(100% - var(--seam));
+    }
+    .cat svg {
+      display: block;
+      overflow: visible;
+    }
+    .bar {
+      top: calc(var(--seam) - 2.5 * var(--u));
+      height: calc(5 * var(--u));
+      border-radius: 9px;
+      background: #ffffff24;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      width: 30%;
+      border-radius: 9px;
+      background: #fff;
+    }
+    .under {
+      position: absolute;
+      top: calc(var(--seam) + 22 * var(--u));
+      left: 0;
+      right: 0;
+      display: grid;
+      justify-items: center;
+      text-align: center;
+    }
+    .say {
+      font-size: calc(16 * var(--u));
+      font-weight: 550;
+      color: #ffffffd9;
+      font-variant-numeric: tabular-nums;
+    }
+    .name {
+      font-size: calc(var(--name) * var(--u));
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .name.wide {
+      font-weight: 900;
+      font-stretch: expanded;
+      letter-spacing: 0.34em;
+      margin-right: -0.34em;
+    }
+    .line {
+      font-weight: 500;
+      color: #ffffffb3;
+    }
+    .corner {
+      position: absolute;
+      left: calc(40 * var(--u));
+      bottom: calc(36 * var(--u));
+      display: grid;
+      gap: calc(6 * var(--u));
+    }
+    .cancel {
+      position: absolute;
+      bottom: calc(36 * var(--u));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: calc(10 * var(--u)) calc(22 * var(--u));
+      border-radius: 99px;
+      background: #ffffff1f;
+      font-weight: 500;
+    }
+    .cancel.right {
+      left: auto;
+      right: calc(40 * var(--u));
+      transform: none;
+    }
+  </style>
+  <body>
+    <div class="deck">
+      <div role="group" aria-label="Title" id="films"></div>
+      <div role="group" aria-label="Moment" id="moments"></div>
+    </div>
+
+    <h2>A. The title where the player has it</h2>
+    <p>
+      The cat has the middle to itself. The title is small, bottom left, exactly where it stands over
+      the timeline once the film runs.
+    </p>
+    <div class="screen" data-look="a"></div>
+
+    <h2>B. The title as a caption</h2>
+    <p>The name and episode are one quiet line at the top. No artwork at all.</p>
+    <div class="screen" data-look="b"></div>
+
+    <h2>C. The title under the cat</h2>
+    <p>Everything stays in the middle, but the title is small and below the bar.</p>
+    <div class="screen" data-look="c"></div>
+
+    <script src="marks.js"></script>
+    <script src="rig.js"></script>
+    <script src="scenes.js"></script>
+    <script src="lit.js"></script>
+    <script>
+      const ART = "../../../src/assets/settings-preview/";
+      const FILMS = [
+        { name: "SILO", wide: true, line: "S3 E2 · It's All Good", hue: 210, k: 0.45, art: "sherlock-jr-theater.webp" },
+        { name: "The General", line: "", hue: 32, k: 0.8, art: "the-general-still.webp" },
+        { name: "The Toll of the Sea", line: "", hue: 160, k: 0.6, art: "the-toll-of-the-sea.webp" },
+      ];
+      // One line, always. It says more only when there is something to say.
+      const MOMENTS = [
+        { label: "Starting", say: "Loafing…", stop: "Cancel" },
+        { label: "Filling up", say: "Loafing… 62%", share: 0.62, stop: "Cancel" },
+        { label: "Slow source", say: "This source is slow. 2 peers, 0.3 MB/s", share: 0.08, stop: "Choose another source" },
+      ];
+      const LOOKS = {
+        a: { seam: 57, cat: 400, name: 30 },
+        b: { seam: 57, cat: 400, name: 16 },
+        c: { seam: 50, cat: 380, name: 34 },
+      };
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let film = 0;
+      let moment = 0;
+      let coat;
+      const cats = [];
+      const bars = [];
+
+      function build() {
+        const f = FILMS[film];
+        const m = MOMENTS[moment];
+        coat = LoafLit.tone(LoafLit.coat({ h: f.hue, k: f.k }), 0);
+        cats.length = bars.length = 0;
+        for (const el of document.querySelectorAll(".screen")) {
+          const { look } = el.dataset;
+          const at = LOOKS[look];
+          const name = `<div class="name${f.wide ? " wide" : ""}" style="--name:${at.name}">${f.name}</div>`;
+          const line = f.line ? `<div class="line">${f.line}</div>` : "";
+          const say = `<div class="say">${m.say}</div>`;
+          const words = {
+            a: `<div class="under">${say}</div><div class="corner">${line}${name}</div>`,
+            b: `<div class="under">${say}</div><div class="line" style="position:absolute;top:calc(40*var(--u));width:100%;text-align:center"><b style="color:#fff">${f.wide ? "Silo" : f.name}</b>${f.line ? " · " + f.line : ""}</div>`,
+            c: `<div class="under" style="gap:calc(8*var(--u))"><div style="height:calc(8*var(--u))"></div>${name}${line}<div style="height:calc(10*var(--u))"></div>${say}</div>`,
+          }[look];
+          el.innerHTML = `<div class="art" style="background-image:url(${ART}${f.art})"></div><div class="shade"></div>
+            <div class="in" style="--seam:${at.seam}%;--cat:${at.cat}"><div class="cat"></div><div class="bar"><i></i></div>${words}
+            <div class="cancel${look === "a" ? " right" : ""}">${m.stop}</div></div>`;
+          cats.push(el.querySelector(".cat"));
+          bars.push(el.querySelector(".bar i"));
+        }
+        for (const [id, on] of [["films", film], ["moments", moment]])
+          document.querySelectorAll(`#${id} button`).forEach((b, i) => b.setAttribute("aria-pressed", i === on));
+      }
+      function paint(t) {
+        const at = still ? LoafScenes.scenes.loafing.still : t;
+        const svg = `<svg viewBox="-10 18 500 220" aria-hidden="true">${LoafScenes.draw("loafing", at, coat)}</svg>`;
+        const { share } = MOMENTS[moment];
+        for (const c of cats) c.innerHTML = svg;
+        for (const b of bars) {
+          b.style.width = `${(share ?? 0.3) * 100}%`;
+          b.style.transform = share ? "" : `translateX(${(0.5 - 0.5 * Math.cos((at * Math.PI) / 1.1)) * 233}%)`;
+        }
+      }
+      const add = (id, names, press) => {
+        for (const [i, n] of names.entries()) {
+          const b = document.createElement("button");
+          b.textContent = n;
+          b.onclick = () => (press(i), build(), paint(performance.now() / 1000));
+          document.getElementById(id).append(b);
+        }
+      };
+      add("films", ["Silo", "The General", "The Toll of the Sea"], (i) => (film = i));
+      add("moments", MOMENTS.map((m) => m.label), (i) => (moment = i));
+      build();
+      requestAnimationFrame(function frame(t) {
+        paint(t / 1000);
+        if (!still) requestAnimationFrame(frame);
+      });
+    </script>
+  </body>
+</html>

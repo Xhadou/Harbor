@@ -9,7 +9,7 @@ extension PlayerLayout {
     /// What of a place stands on the bar in that scene.
     public func shown(_ slot: Slot, in scene: Scene) -> [Control] { self[slot].filter { $0.stands(in: scene) } }
 
-    /// One control as the style has it: its place among the others, its size and Harbor's own picture.
+    /// One control as the style has it: its place among the others, its size and Loaf's own picture.
     public mutating func reset(_ c: Control) {
         let usual = Self.standard(style)
         setSize(c, .auto)

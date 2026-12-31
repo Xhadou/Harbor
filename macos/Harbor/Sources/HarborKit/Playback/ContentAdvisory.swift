@@ -120,7 +120,7 @@ public actor Advisories {
         return found
     }
 
-    /// Its English name comes from Harbor's own details: the one on screen may be in another language.
+    /// Its English name comes from Loaf's own details: the one on screen may be in another language.
     private func look(_ id: String) async -> ContentAdvisory? {
         let client = AddonClient(http: http)
         for type in ["series", "movie"] {

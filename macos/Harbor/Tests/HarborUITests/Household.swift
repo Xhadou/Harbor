@@ -8,10 +8,10 @@ import AppKit
 @testable import HarborUI
 #endif
 
-/// Each of their tests has whole Harbors at work on the main thread: one after another, so what is timed elsewhere keeps its time.
+/// Each of their tests has whole Loafs at work on the main thread: one after another, so what is timed elsewhere keeps its time.
 @Suite(.serialized) enum Households {}
 
-/// One Harbor account with several people, their Stremio logins and an addon, all on 127.0.0.1. For the Mac's tests and the phone's.
+/// One Loaf account with several people, their Stremio logins and an addon, all on 127.0.0.1. For the Mac's tests and the phone's.
 @MainActor
 final class Household {
     struct Cloud {
@@ -146,7 +146,7 @@ final class Household {
         for (k, v) in ["harborToken": "t", "harborRefresh": "r", "vaultKey.acct-1": key] { secrets.set(v, for: k) }
     }
 
-    /// Harbor with `p` in it and Home through.
+    /// Loaf with `p` in it and Home through.
     func app(_ web: Loopback, on p: Profile, secrets: any Store = MemoryStore()) async throws -> AppModel {
         let app = try await enters(web, p, secrets: secrets)
         try await until { app.phase == .main && app.browse != nil && app.libraryIsOurs && !app.homeLoading }

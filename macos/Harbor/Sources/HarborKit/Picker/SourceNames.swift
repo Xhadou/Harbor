@@ -120,7 +120,7 @@ public enum SourceNames {
     /// Of an addon's two texts the one the plain list prints.
     private static func ownText(_ s: AddonStream) -> String? { firstLine(s.title) != nil ? s.title : s.description }
 
-    /// Harbor's own debrid library keeps the file's name where addons have their label.
+    /// Loaf's own debrid library keeps the file's name where addons have their label.
     static func fileInLabel(_ s: AddonStream) -> String? { libraryAddon.test(s.addonId) ? firstLine(s.name) : nil }
 
     private static func handedName(_ s: AddonStream) -> String? {

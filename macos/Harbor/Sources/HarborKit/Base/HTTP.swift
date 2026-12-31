@@ -56,7 +56,7 @@ public struct Unreachable: Error, Sendable {
 /// status is an answer; only a server that could not be reached throws, as `Unreachable`.
 public protocol HTTPClient: Sendable {
     func send(_ request: HTTPRequest) async throws -> HTTPResponse
-    /// What it remembers of Harbor's title service. A stand-in for the network has one of its own.
+    /// What it remembers of Loaf's title service. A stand-in for the network has one of its own.
     var titleService: TitleService { get }
 }
 
@@ -88,7 +88,7 @@ public struct URLSessionHTTP: HTTPClient {
     }
 
     /// Whether an answer may be written to disk, where its address, headers and body go with it in the open. Only
-    /// Cinemeta's and Harbor's titles, which ask for no sign-in or key: never an account, a debrid service, a tracker
+    /// Cinemeta's and Loaf's titles, which ask for no sign-in or key: never an account, a debrid service, a tracker
     /// or an addon. What was searched for isn't written down either, nor a list of the titles somebody follows.
     static func isAnybodys(_ request: HTTPRequest) -> Bool {
         guard request.method == "GET", request.body == nil, let url = URLComponents(string: request.url), url.scheme == "https",

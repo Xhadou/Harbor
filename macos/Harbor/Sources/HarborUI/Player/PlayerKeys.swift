@@ -182,7 +182,7 @@ extension PlayerModel {
     ]
 
     /// The app's own window; the player is only ever in that one.
-    static var window: NSWindow? { NSApp.windows.first { $0.title == "Harbor" } }
+    static var window: NSWindow? { NSApp.windows.first { $0.title == "Loaf" } }
     static var isFullScreen: Bool { FullScreen.shared.isOn }
 
     /// What only the host of a watch party does.

@@ -1,7 +1,7 @@
 import Foundation
 
 // What Account & profiles changes (AccountEdits.kt): the household's profiles on the roster, what
-// other profiles may do, and a Harbor account made on this Mac. The TV's on-screen state (`note`,
+// other profiles may do, and a Loaf account made on this Mac. The TV's on-screen state (`note`,
 // `working`, `attempt`) is the caller's: each change returns what happened, with the words to show
 // when it didn't go through. One change at a time; a second asked for meanwhile is `.ignored`.
 
@@ -145,7 +145,7 @@ public actor AccountEdits {
     }
 
     /// Removes `p`. Others using the Stremio login it holds get it first, sealed for the one taking
-    /// it over; with no login, the addons Harbor keeps with it. The caller forgets `p` on `.done`.
+    /// it over; with no login, the addons Loaf keeps with it. The caller forgets `p` on `.done`.
     public func remove(_ p: Profile, active: Profile?, profiles: [Profile]) async -> AccountEdit {
         guard await allows(.otherProfiles, active: active, profiles: profiles) else { return .ignored }
         let activeId = active?.syncId
@@ -162,7 +162,7 @@ public actor AccountEdits {
         guard begin() else { return .ignored }
         defer { working = false }
         guard let login = await vault.stremioLogin(p.syncId) else {
-            // No Stremio account: the addons the others use are the ones Harbor keeps with this profile.
+            // No Stremio account: the addons the others use are the ones Loaf keeps with this profile.
             let addons = await vault.addons(p.syncId)
             if !addons.isEmpty {
                 let passed = (try? await vault.recordAddons(heir, before: [], after: addons)) ?? false
@@ -186,7 +186,7 @@ public actor AccountEdits {
         }
     }
 
-    // MARK: A new Harbor account
+    // MARK: A new Loaf account
 
     /// Makes the account; the password stays here, as at sign-in. `leaving`: waits for a sign-out
     /// still under way; `arrived`: what a sign-in does next (DeviceOwner.arrive and the like).
@@ -233,7 +233,7 @@ public actor AccountEdits {
         }
     }
 
-    /// Deletes the Harbor account for good.
+    /// Deletes the Loaf account for good.
     public func deleteAccount(password: String, active: Profile?, profiles: [Profile]) async -> AccountDeleted {
         guard await allows(.deleteAccount, active: active, profiles: profiles), begin() else { return .ignored }
         defer { working = false }

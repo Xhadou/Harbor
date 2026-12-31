@@ -114,7 +114,7 @@ public enum BackupMaker {
                            ("harbor.season-lock.v1", SourceHistory.seasons)] { out[to] = store.string(from) }
         if let bar = store.string("player.layout.\(profile)").flatMap({ try? JSON(parsing: $0) }) {
             put("harbor.player.chrome.profiles.v1", [
-                "profiles": [["id": "p_harbor_mac", "name": "Harbor", "themeId": "default", "config": bar, "createdAt": JSON(now), "modifiedAt": JSON(now)]],
+                "profiles": [["id": "p_harbor_mac", "name": "Loaf", "themeId": "default", "config": bar, "createdAt": JSON(now), "modifiedAt": JSON(now)]],
                 "active": ["default": "p_harbor_mac"],
             ])
         }

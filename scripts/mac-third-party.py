@@ -50,7 +50,7 @@ def version() -> str:
 
 def archive_name() -> str:
     """The source archive's name on the release, without .tar (scripts/mac-edition.sh)."""
-    return "Harbor-source" if NATIVE else f"harbor-react-v{version()}-macos-source"
+    return "Loaf-source" if NATIVE else f"harbor-react-v{version()}-macos-source"
 
 
 def host_target() -> str:
@@ -164,16 +164,16 @@ def write_notices(frameworks: Path, out: Path) -> None:
     gpl = (ROOT / "src/assets/licenses/GPL-3.0-or-later.txt").read_text()
     ytdlp = run(f"src-tauri/binaries/yt-dlp-{host_target()}", "--version").strip()
     parts = [
-        rule(f"Harbor {v} for Mac: license notices"),
-        "Harbor's own source code is under the MIT License. This download also contains software\n"
+        rule(f"Loaf {v} for Mac: license notices"),
+        "Loaf's own source code is under the MIT License. This download also contains software\n"
         "under the GNU General Public License (GPL), among it mpv, FFmpeg, x264, x265, Rubber Band\n"
         "and yt-dlp, so the app as a whole is distributed under the GPL, version 3 or later.\n"
         "It comes with NO WARRANTY, to the extent the law allows. You may copy, change and share it\n"
         "under that license, whose full text is below.\n\n"
         "SOURCE CODE. The matching source is offered for download, at no charge, beside the app:\n\n"
         f"  {REPO}/releases/tag/v{v}\n\n"
-        f"  - Harbor itself: the tag v{v} ({REPO}/tree/v{v}), with the scripts that build it\n"
-        f"  - The libraries, tools and {packages}{', and Harbor once more' if NATIVE else ''}:\n"
+        f"  - Loaf itself: the tag v{v} ({REPO}/tree/v{v}), with the scripts that build it\n"
+        f"  - The libraries, tools and {packages}{', and Loaf once more' if NATIVE else ''}:\n"
         f"    {archive_name()}.tar on that page\n",
         rule("Native libraries and tools (built by Homebrew)"),
     ]
@@ -189,7 +189,7 @@ def write_notices(frameworks: Path, out: Path) -> None:
     javascript = js_packages()
     # The React app runs one of these as a package, which is listed with the others.
     taken = [entry for entry in ported() if entry[0] not in {name for name, *_ in javascript}]
-    parts.append(rule("Parts of Harbor's own files taken over from other projects"))
+    parts.append(rule("Parts of Loaf's own files taken over from other projects"))
     for *entry, text in taken:
         parts.append(line(*entry))
         texts.setdefault(text, []).append(f"{entry[0]} {entry[1]}")
@@ -334,11 +334,11 @@ def write_source(frameworks: Path, out: Path) -> None:
     readme = CACHE / "README.txt"
     CACHE.mkdir(parents=True, exist_ok=True)
     readme.write_text(
-        f"Source for what is built into Harbor {v} for Mac.\n\n"
+        f"Source for what is built into Loaf {v} for Mac.\n\n"
         f"{'rust/ holds' if NATIVE else 'rust/ and javascript/ hold'} the packages as published, at the versions the app was built\n"
         "with. Each other folder holds one component: the source its Homebrew package was built from, any\n"
         "patches, and the recipe (.rb) with the build commands. `brew install --build-from-source`\n"
-        f"builds a recipe. Harbor's own source and build scripts ({'macos/scripts/package-app.sh' if NATIVE else 'scripts/mac-build.sh'}) are at\n"
+        f"builds a recipe. Loaf's own source and build scripts ({'macos/scripts/package-app.sh' if NATIVE else 'scripts/mac-build.sh'}) are at\n"
         f"{REPO}/tree/v{v}{' and in harbor/' if NATIVE else ''}.\n"
     )
     with tarfile.open(out, "w") as tar:

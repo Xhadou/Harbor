@@ -25,7 +25,7 @@ public struct StremioShelf: AddonShelf {
 /// The addons were not sealed into the profile's vault (it is locked, or the service refused).
 public struct NotSealed: Error, Sendable {}
 
-/// The addons of a profile without a Stremio login: sealed in its Harbor account as addresses and
+/// The addons of a profile without a Stremio login: sealed in its Loaf account as addresses and
 /// names. What each addon says of itself is asked of the addon, once while the app runs; one that
 /// doesn't answer keeps its place in the list and is asked again the next time.
 public struct HarborShelf: AddonShelf {

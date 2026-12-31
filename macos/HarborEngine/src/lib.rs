@@ -1,4 +1,4 @@
-//! Harbor's Rust helpers for the native Mac app, behind a small C interface
+//! Loaf's Rust helpers for the native Mac app, behind a small C interface
 //! (`macos/Harbor/Sources/CHarborEngine/harbor_engine.h`).
 //!
 //! The helpers are the Tauri app's own files, compiled from `src-tauri/src` and not copied. They

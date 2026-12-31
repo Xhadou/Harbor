@@ -22,7 +22,7 @@ struct KeyHelp {
     #endif
 
     private static let all: [String: KeyHelp] = [
-        "tmdbKey": KeyHelp(lead: trKey("Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at"),
+        "tmdbKey": KeyHelp(lead: trKey("Highly recommended. This is what gives you the full Loaf experience: Popular, Trending, In Theaters, and per-service rails. Free at"),
                            site: "themoviedb.org/settings/api", address: "https://www.themoviedb.org/settings/api", tail: trKey("Use the v3 key, not the read access token."),
                            badge: trKey("Recommended"), guide: .tmdb),
         "omdbKey": KeyHelp(lead: trKey("Free at"), site: "omdbapi.com/apikey.aspx", address: "https://www.omdbapi.com/apikey.aspx",
@@ -42,7 +42,7 @@ struct KeyHelp {
         "theIntroDbKey": KeyHelp(lead: trKey("Optional. TheIntroDB answers without a key, but a key raises your rate limit so timing keeps arriving when you binge. Get one at"),
                                  site: "theintrodb.org", address: "https://theintrodb.org"),
         "rdKey": KeyHelp(lead: trKey("Get yours at"), site: "real-debrid.com/apitoken", address: "https://real-debrid.com/apitoken",
-                         tail: trKey("Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.")),
+                         tail: trKey("Used to check cache and unrestrict links. Loaf never adds or removes anything on your account on its own.")),
         "tbKey": KeyHelp(lead: trKey("Get yours at"), site: "torbox.app/settings", address: "https://torbox.app/settings",
                          tail: likeRealDebrid),
         "adKey": KeyHelp(lead: trKey("Get yours at"), site: "alldebrid.com/apikeys", address: "https://alldebrid.com/apikeys/"),
@@ -86,7 +86,7 @@ struct KeyGuide {
                  body: trKey("This is the part people get stuck on. None of it is checked and nothing is billed. Give the app any name, any URL, pick a type of use, and write a sentence for the summary. The contact fields can be anything real enough to look sensible. Tick the agreement and press Subscribe."),
                  picture: "tmdbapi3", note: trKey("For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.")),
             Step(title: trKey("That was the hard part"), body: trKey("TMDB confirms the key is created. Follow the link it gives you to see your API key details."), picture: "tmdbfinal"),
-            Step(title: trKey("Copy your API Key"), body: trKey("Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own."),
+            Step(title: trKey("Copy your API Key"), body: trKey("Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Loaf. Loaf saves it on its own."),
                  picture: "tmdbdone", note: trKey("Take the short API Key at the very bottom, not the long API Read Access Token above it.")),
         ])
 
@@ -95,10 +95,10 @@ struct KeyGuide {
         open: trKey("Open TheTVDB"), address: "https://thetvdb.com/api-information", steps: [
             Step(title: trKey("Open TheTVDB API page"), body: trKey("Go to thetvdb.com/api-information and scroll to the bottom, past the pricing table. Press the green Get Started button."), picture: "tvdb1"),
             Step(title: trKey("Fill the form on the free tier"),
-                 body: trKey("For Company / Project Revenue pick 'Less than $50k per year' (Free). Company or Project Name can be anything, like Harbor, and 'This is an application that is open sourced!' works for the description."),
+                 body: trKey("For Company / Project Revenue pick 'Less than $50k per year' (Free). Company or Project Name can be anything, like Loaf, and 'This is an application that is open sourced!' works for the description."),
                  picture: "tvdb2", note: trKey("Ignore the paid tiers. Personal use is free, you are not a company. Just pick the first option and keep going.")),
             Step(title: trKey("Press Submit"), body: trKey("Hit the green Submit button at the bottom of the form."), picture: "tvdb3"),
-            Step(title: trKey("Copy your key"), body: trKey("The success page shows your secret API key in a box. Copy it (it is also saved in your TheTVDB dashboard), then paste it into the TVDB field in Harbor."), picture: "tvdb4"),
+            Step(title: trKey("Copy your key"), body: trKey("The success page shows your secret API key in a box. Copy it (it is also saved in your TheTVDB dashboard), then paste it into the TVDB field in Loaf."), picture: "tvdb4"),
         ])
 }
 

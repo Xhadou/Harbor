@@ -111,7 +111,7 @@ final class AlertDesk {
         sending = way
         Task {
             let service = way == .discord ? "Discord" : way == .telegram ? "Telegram" : "macOS"
-            let wrong = await send(way, AlertMessage(text: tr("Harbor test message ({service}). If you can read this, it's wired up.", ["service": service])))
+            let wrong = await send(way, AlertMessage(text: tr("Loaf test message ({service}). If you can read this, it's wired up.", ["service": service])))
             withAnimation(Motion.quick) {
                 sending = nil
                 tested[way] = wrong.map { "\(tr("Failed")) (\($0))" } ?? (way == .desktop ? tr("Sent. Check your notifications.") : tr("Sent. Check your channel."))
@@ -125,12 +125,12 @@ final class AlertDesk {
     private func send(_ way: AlertWay, _ m: AlertMessage) async -> String? {
         guard way == .desktop else { return await m.post(way, to: way == .discord ? settings.discord : settings.telegram, over: app.outside) }
         await app.notices.ask()
-        guard !m.items.isEmpty else { app.notices.tell("Harbor", m.text, about: nil); return nil }
+        guard !m.items.isEmpty else { app.notices.tell("Loaf", m.text, about: nil); return nil }
         for i in m.items.prefix(Self.most) {
             let day = i.id.hasPrefix("iptv:") ? tr("Starting soon") : Days.long(i.date) ?? i.date
             await app.notices.tell("\(i.mark) \(i.name)", [day, i.at.map(Days.time)].compactMap { $0 }.joined(separator: " · "), about: i.link, picture: i.picture)
         }
-        if m.items.count > Self.most { app.notices.tell("Harbor", m.text, about: nil) }
+        if m.items.count > Self.most { app.notices.tell("Loaf", m.text, about: nil) }
         return nil
     }
 

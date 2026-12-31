@@ -1,6 +1,6 @@
 import Foundation
 
-/// The address Harbor shares for a title: `harbor://detail/series/tt1190634` (deep-link.ts).
+/// The address Loaf shares for a title: `harbor://detail/series/tt1190634` (deep-link.ts).
 public struct SharedTitle: Hashable, Sendable {
     public var type: String
     public var id: String

@@ -63,7 +63,7 @@ public struct SystemKeychain: KeychainItems {
     public func delete(_ service: String, _ key: String) -> OSStatus { SecItemDelete(query(service, key) as CFDictionary) }
 }
 
-/// Secrets (Harbor's session, the vault key, the key the password unlocks it with, Stremio and
+/// Secrets (Loaf's session, the vault key, the key the password unlocks it with, Stremio and
 /// tracker sign-ins) kept in the login keychain, one generic password per key under `service`.
 /// Tests use a `MemoryStore` in its place.
 ///

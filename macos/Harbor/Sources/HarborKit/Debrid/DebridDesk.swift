@@ -190,9 +190,9 @@ public enum DebridWords {
         case "rate-limited": trKey("The debrid service is rate-limiting us. Try again in a moment.")
         case "traffic-limit": trKey("Real-Debrid is refusing this download right now, which usually means its traffic or fair-use limit has been hit. Try again later, pick a different source, or use another debrid.")
         case "upstream-unavailable": trKey("The debrid service returned a server error and is temporarily unavailable. Try again in a moment or pick another source.")
-        case "episode-unconfirmed": trKey("Harbor couldn't find this episode's file in this source. Pick another source.")
+        case "episode-unconfirmed": trKey("Loaf couldn't find this episode's file in this source. Pick another source.")
         case "exact-file-unavailable": trKey("Your debrid couldn't serve the selected file from this source. Pick another source.")
-        case "debrid-queue-unsupported": trKey("Your debrid service doesn't support queueing torrents from Harbor yet.")
+        case "debrid-queue-unsupported": trKey("Your debrid service doesn't support queueing torrents from Loaf yet.")
         case "aborted": trKey("Cancelled.")
         case let c where c.hasPrefix("http-5"): key("upstream-unavailable")
         // The service's own word for it.

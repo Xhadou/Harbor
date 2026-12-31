@@ -1,7 +1,7 @@
 import Foundation
 
 // What Trakt and Simkl have for Home (trakt/home-rails.ts, simkl/home-rails.ts), the titles they have as saved
-// (watchlist-sync.tsx), and putting one on or off their lists along with Harbor's own (watchlist.ts).
+// (watchlist-sync.tsx), and putting one on or off their lists along with Loaf's own (watchlist.ts).
 
 /// A title as a tracker names it.
 public struct ListedTitle: Hashable, Sendable {

@@ -75,7 +75,7 @@ struct VoyageCard: View {
         .padding(.horizontal, Theme.pageInset)
         .id(Self.row)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(tr("Harbor Voyages"))
+        .accessibilityLabel(tr("Loaf Voyages"))
         .onChange(of: step) { peek.close(); settle() }
         .onChange(of: desk.isOpen) { _, open in if !open { nav.home = nil; peek.close() } }
         .onDisappear { desk.close() }
@@ -114,7 +114,7 @@ struct VoyageCard: View {
                 RadialGradient(colors: [colour.opacity(0.13), .clear], center: .topLeading, startRadius: 0, endRadius: wide * 0.5).flipsForRightToLeftLayoutDirection(true)
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 10) {
-                        VoyageKicker(tr("Harbor Voyages"), colour)
+                        VoyageKicker(tr("Loaf Voyages"), colour)
                         if desk.book.streak > 1 {
                             HStack(spacing: 3) {
                                 Image(systemName: "flame.fill").font(.system(size: 10)).foregroundStyle(colour)

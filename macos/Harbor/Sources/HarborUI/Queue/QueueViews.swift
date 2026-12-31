@@ -161,7 +161,7 @@ struct QueuePanel: View {
                     case .history:
                         ForEach(state.history) { f in row(f.id, f.item, note: [line(f.item), tr("Finished {date}", ["date": day(f.at)])].compactMap { $0 }.joined(separator: " · "), takes: nil) }
                     case .shows:
-                        Text(tr("New episodes of these shows are added while Harbor is open. Removing a show keeps the episodes already in your queue."))
+                        Text(tr("New episodes of these shows are added while Loaf is open. Removing a show keeps the episodes already in your queue."))
                             .font(Typeface.small).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 12).padding(.bottom, 6)
                         ForEach(state.shows) { s in row(s.id, s.item, note: nil, takes: tr("Remove"), plays: false) }
                     }

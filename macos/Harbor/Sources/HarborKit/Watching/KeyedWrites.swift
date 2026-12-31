@@ -202,7 +202,7 @@ public func editAddons(_ next: inout JSON.Object, before: [AddonEntry], after: [
     if let store { next["addons"] = store }
 }
 
-/// A title on the watchlist Harbor keeps, and every id it is known by there.
+/// A title on the watchlist Loaf keeps, and every id it is known by there.
 public struct KeptTitle: Hashable, Sendable {
     public var item: LibItem
     public var forms: [String]

@@ -46,7 +46,7 @@ struct RepairPart: View {
         case .failed(let why): return tr("Failed: {error}", ["error": why])
         case .idle:
             guard let r = done else {
-                return tr("Rewrites every library item to match Stremio's exact schema. Run once if your Stremio app started crashing after Harbor synced playback.")
+                return tr("Rewrites every library item to match Stremio's exact schema. Run once if your Stremio app started crashing after Loaf synced playback.")
             }
             if r.total == 0 { return tr("Library is empty. Nothing to repair.") }
             return tr("{repaired} fixed, {clean} already clean", ["repaired": r.repaired, "clean": r.clean]) + (r.beyond > 0 ? tr(", {n} unrepairable", ["n": r.beyond]) : "") + "."

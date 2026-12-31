@@ -34,8 +34,8 @@ public struct PlayerConfiguration: Sendable {
     /// (src-tauri/src/mpv.rs) for a regular, non-live stream.
     public var options: [(String, String)] {
         var o: [(String, String)] = [
-            ("title", "Harbor"),
-            ("audio-client-name", "Harbor"),
+            ("title", "Loaf"),
+            ("audio-client-name", "Loaf"),
             ("terminal", "no"),
             ("input-default-bindings", "no"),
             ("input-vo-keyboard", "no"),
@@ -86,7 +86,7 @@ public struct PlayerConfiguration: Sendable {
             ("curl-enabled", "no"),
             ("stream-lavf-o", "reconnect=1,reconnect_on_network_error=1,reconnect_on_http_error=429,reconnect_delay_max=10,reconnect_delay_total_max=60"),
             // Sidecar subtitles beside local files show up in the track list; none is picked
-            // until Harbor applies the profile's language choice.
+            // until Loaf applies the profile's language choice.
             ("sub-auto", "all"),
             ("sid", "no"),
             ("secondary-sid", "no"),

@@ -8,7 +8,7 @@ private extension OpenedLink {
 
 /// Links and files opened from outside. Until someone is in, the last one waits for whoever goes in.
 extension AppModel {
-    /// `profile`: whose it is, where it is one's alone. Whoever else is in, or comes in next, finds only Harbor open.
+    /// `profile`: whose it is, where it is one's alone. Whoever else is in, or comes in next, finds only Loaf open.
     public func open(link: URL, of profile: String? = nil) {
         guard let l = OpenedLink(link) else { return }
         linked = l

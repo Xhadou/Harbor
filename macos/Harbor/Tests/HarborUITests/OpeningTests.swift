@@ -8,7 +8,7 @@ import Testing
 #endif
 
 extension Households {
-    /// How often the account is asked for while Harbor opens. Run on the Mac and on the phone.
+    /// How often the account is asked for while Loaf opens. Run on the Mac and on the phone.
     @MainActor
     @Suite(.serialized, .timeLimit(.minutes(2)))
     struct OpeningTests {

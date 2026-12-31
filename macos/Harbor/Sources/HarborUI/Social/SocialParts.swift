@@ -8,7 +8,7 @@ extension SocialDesk {
         case .notFriends: tr("You are not friends with them anymore.")
         case .blocked: tr("Those words aren't allowed here. Change them and try again.")
         case .tooMany: tr("Too many tries. Wait a moment and try again.")
-        case .signedOut: tr("Sign in to Harbor again.")
+        case .signedOut: tr("Sign in to Loaf again.")
         default: tr(other)
         }
     }

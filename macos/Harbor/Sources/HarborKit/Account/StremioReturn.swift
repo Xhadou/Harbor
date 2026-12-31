@@ -5,7 +5,7 @@ import Foundation
 public enum StremioReturn {
     public static func page(port: UInt16) -> URL {
         var c = URLComponents(string: "https://www.stremio.com/login")!
-        c.queryItems = [.init(name: "appName", value: "Harbor"), .init(name: "appCallback", value: "http://127.0.0.1:\(port)/cb")]
+        c.queryItems = [.init(name: "appName", value: "Loaf"), .init(name: "appCallback", value: "http://127.0.0.1:\(port)/cb")]
         return c.url!
     }
 
@@ -30,12 +30,12 @@ public enum StremioReturn {
     /// The page the browser is left on.
     public static func answer(_ r: Request) -> String {
         let words = switch r {
-        case .key: "<h1>You're signed in</h1><p>You can close this tab and head back to Harbor.</p>"
-        case .empty: "<p>No sign-in key came through. Return to Harbor and try again.</p>"
+        case .key: "<h1>You're signed in</h1><p>You can close this tab and head back to Loaf.</p>"
+        case .empty: "<p>No sign-in key came through. Return to Loaf and try again.</p>"
         case .other: ""
         }
         let style = "body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#0b0b0d;color:#f5f5f7}div{text-align:center;max-width:380px;padding:32px}h1{font-size:21px;margin:0 0 10px;font-weight:600}p{color:#a1a1a6;font-size:14px;line-height:1.55;margin:0}"
-        let body = #"<!doctype html><html><head><meta charset="utf-8"><title>Harbor</title><style>\#(style)</style></head><body><div>\#(words)</div></body></html>"#
+        let body = #"<!doctype html><html><head><meta charset="utf-8"><title>Loaf</title><style>\#(style)</style></head><body><div>\#(words)</div></body></html>"#
         return "HTTP/1.1 \(r == .other ? "404 Not Found" : "200 OK")\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(body.utf8.count)\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n\(body)"
     }
 }

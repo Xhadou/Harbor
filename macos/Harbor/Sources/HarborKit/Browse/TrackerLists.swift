@@ -418,7 +418,7 @@ struct SimklCache: Codable, Sendable {
     }
 }
 
-/// What Simkl said belongs together, for as long as Harbor runs.
+/// What Simkl said belongs together, for as long as Loaf runs.
 private actor SimklRelations {
     private(set) var known: [Int: Set<Int>] = [:]
     func learn(_ found: [Int: Set<Int>]) { known.merge(found) { $1 } }

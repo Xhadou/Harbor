@@ -39,7 +39,7 @@ struct CrashPage: View {
             }
             HStack(spacing: 10) {
                 HarborMark(size: 30)
-                Text(verbatim: "Harbor").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(verbatim: "Loaf").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.ink)
             }
             .padding(.leading, 92).padding(.top, 13).ignoresSafeArea()
             .accessibilityHidden(true)
@@ -85,7 +85,7 @@ struct CrashPage: View {
         switch desk.sending {
         case .sent(let id): Text(tr("Thanks. Tracked as {id}.", ["id": id]))
         case .failed(let why): Text(tr("Could not send: {message}", ["message": why])).foregroundStyle(Theme.danger)
-        default: Text(tr("Sends the context above straight to the Harbor team. No keys or library data."))
+        default: Text(tr("Sends the context above straight to the Loaf team. No keys or library data."))
         }
     }
 

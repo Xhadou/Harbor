@@ -2,7 +2,7 @@ import Foundation
 @testable import HarborKit
 import Testing
 
-/// Harbor's own service first, Cinemeta where it doesn't know or doesn't answer.
+/// Loaf's own service first, Cinemeta where it doesn't know or doesn't answer.
 struct TitleServiceTests {
     /// Answers for the service ("own") and for Cinemeta, and what was asked.
     private final class Both: HTTPClient {

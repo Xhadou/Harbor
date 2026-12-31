@@ -133,7 +133,7 @@ struct MpvOptionsPart: View {
                 .frame(height: 220)
                 .background(Theme.fillWell, in: .rect(cornerRadius: 12))
             HStack(spacing: 14) {
-                Text(count == 0 ? tr("No custom options. Harbor uses your video settings.") : count == 1 ? tr("1 option formatted correctly") : tr("{n} options formatted correctly", ["n": count]))
+                Text(count == 0 ? tr("No custom options. Loaf uses your video settings.") : count == 1 ? tr("1 option formatted correctly") : tr("{n} options formatted correctly", ["n": count]))
                     .foregroundStyle(Theme.inkMuted)
                 if typed > count {
                     Text(typed - count == 1 ? tr("1 line skipped (not valid)") : tr("{n} lines skipped (not valid)", ["n": typed - count])).foregroundStyle(Theme.danger)
@@ -171,7 +171,7 @@ struct ShortcutsPart: View {
             let wide = Set(Hotkeys.app.map(\.group))
             ForEach(groups, id: \.self) { g in
                 VStack(alignment: .leading, spacing: 10) {
-                    if wide.contains(g) { SettingHeading(title: tr(g), subtitle: tr("Anywhere in Harbor.")) }
+                    if wide.contains(g) { SettingHeading(title: tr(g), subtitle: tr("Anywhere in Loaf.")) }
                     else {
                         if g == groups.first(where: { !wide.contains($0) }) { SettingHeading(title: tr("During playback"), subtitle: tr("Inside the playback view.")).padding(.bottom, 8) }
                         SettingHeading(group: tr(g))

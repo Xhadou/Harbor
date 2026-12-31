@@ -3,7 +3,7 @@ import HarborEngine
 import HarborKit
 import Observation
 
-/// Shows on the viewer's Discord profile what Harbor is doing, when they asked for it
+/// Shows on the viewer's Discord profile what Loaf is doing, when they asked for it
 /// (use-discord-presence.ts, use-playback-presence.ts).
 @MainActor
 final class DiscordDesk {

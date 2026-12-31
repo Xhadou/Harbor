@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-// Harbor's own menus and panels (panel-kit.ts, account-menu, dropdown.tsx, context-menu). A window,
+// Loaf's own menus and panels (panel-kit.ts, account-menu, dropdown.tsx, context-menu). A window,
 // and each sheet, has one host over everything in it; what opens a panel finds the host by the
 // window it stands in. The page beneath keeps the keyboard while a menu is up: the keys are read
 // before they reach it, so there is nothing to give back.
@@ -13,7 +13,7 @@ final class Panel: Identifiable {
     enum Kind { case menu, popover }
 
     @ObservationIgnored let kind: Kind
-    /// Something Harbor says by itself: the page goes on as if it weren't there.
+    /// Something Loaf says by itself: the page goes on as if it weren't there.
     @ObservationIgnored let quiet: Bool
     @ObservationIgnored let from: () -> PanelPlace.From
     @ObservationIgnored var onClose: () -> Void = {}

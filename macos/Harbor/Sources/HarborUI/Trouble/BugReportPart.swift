@@ -52,7 +52,7 @@ struct BugReportPart: View {
     }
 
     private var helping: some View {
-        part(trKey("Want to fix it yourself?"), nil, said: tr("{app} is open source. Browse existing fixes or contribute a patch for the problem you found.", ["app": "Harbor"])) {
+        part(trKey("Want to fix it yourself?"), nil, said: tr("{app} is open source. Browse existing fixes or contribute a patch for the problem you found.", ["app": "Loaf"])) {
             link("bug.repo", tr("Open repo on {service}", ["service": "GitHub"]), tr("Read the source, file an issue, or fork it and send a patch."), HarborPages.repo)
             link("bug.pulls", tr("Browse pull requests"), tr("See which fixes are already in review before you start on one."), HarborPages.repo + "/pulls")
         }
@@ -62,14 +62,14 @@ struct BugReportPart: View {
         part(trKey("What broke?"), trKey("Tell us what you were doing and what happened. Only the summary is required.")) {
             row("bug.summary", "\(tr("Summary")) · \(tr("Required"))", trKey("Describe the problem in one sentence."), trKey("Player freezes after the second episode autoplays"), $report.summary, .summary, 240)
             severity
-            row("bug.steps", tr("Steps to reproduce"), trKey("List the steps that lead to the problem, starting from when you open Harbor."), trKey("1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens"), $report.steps, .steps, 4000, tall: true)
+            row("bug.steps", tr("Steps to reproduce"), trKey("List the steps that lead to the problem, starting from when you open Loaf."), trKey("1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens"), $report.steps, .steps, 4000, tall: true)
             row("bug.expected", tr("What you expected"), trKey("Describe the result you were after."), trKey("Stream should start playing within a few seconds."), $report.expected, .expected, 4000, tall: true)
-            row("bug.actual", tr("What actually happened"), trKey("Describe what Harbor did instead, including any message on screen."), trKey("Spinner stays forever and nothing in the player loads."), $report.actual, .actual, 4000, tall: true)
+            row("bug.actual", tr("What actually happened"), trKey("Describe what Loaf did instead, including any message on screen."), trKey("Spinner stays forever and nothing in the player loads."), $report.actual, .actual, 4000, tall: true)
         }
     }
 
     private var severity: some View {
-        SettingLine(id: "bug.severity", title: tr("Severity"), desc: tr("How much does this affect your use of Harbor?") + "\n" + Self.meaning(report.severity), step: { by in
+        SettingLine(id: "bug.severity", title: tr("Severity"), desc: tr("How much does this affect your use of Loaf?") + "\n" + Self.meaning(report.severity), step: { by in
             if let i = Self.severities.firstIndex(where: { $0.0 == report.severity }), Self.severities.indices.contains(i + by) { report.severity = Self.severities[i + by].0 }
         }) {
             Segments(options: Self.severities.map { ($0.0, tr($0.1)) }, picked: report.severity) { report.severity = $0 }
@@ -88,7 +88,7 @@ struct BugReportPart: View {
         }
     }
 
-    private var sentInShort: String { about.map { "Harbor \($0.version) · macOS \($0.osVersion) · \($0.window) · \($0.locale)" } ?? tr("Reading your environment details…") }
+    private var sentInShort: String { about.map { "Loaf \($0.version) · macOS \($0.osVersion) · \($0.window) · \($0.locale)" } ?? tr("Reading your environment details…") }
 
     private var ready: Bool { report.ready && about != nil && !sending }
     private var status: String {
@@ -103,7 +103,7 @@ struct BugReportPart: View {
             do {
                 let id = try await report.send(about, to: HarborEnvironment.serviceURL(model.environment))
                 withAnimation(reduceMotion ? Motion.reduced : Motion.open) { tracked = id }
-            } catch { self.error = (error as? BugReport.Refused).map { tr($0.message) } ?? tr("Couldn't reach Harbor. Check your connection and try again.") }
+            } catch { self.error = (error as? BugReport.Refused).map { tr($0.message) } ?? tr("Couldn't reach Loaf. Check your connection and try again.") }
             sending = false
         }
     }
@@ -153,9 +153,9 @@ struct BugReportPart: View {
     private static func meaning(_ s: BugReport.Severity) -> String {
         switch s {
         case .low: tr("Something looks wrong, but the feature still works.")
-        case .normal: tr("Something behaves unexpectedly, but you can keep using Harbor.")
+        case .normal: tr("Something behaves unexpectedly, but you can keep using Loaf.")
         case .high: tr("A feature you need does not work.")
-        case .critical: tr("You cannot use Harbor.")
+        case .critical: tr("You cannot use Loaf.")
         }
     }
 }

@@ -9,12 +9,12 @@ extension SettingsCatalog {
 
     static let pipStyle = segments(
         "pipBehavior", trKey("Picture in picture style"),
-        trKey("Resize shrinks the Harbor window itself, so the app goes with it. Detached moves the video into its own floating window and hands Harbor back to you, so you can keep browsing while it plays."),
+        trKey("Resize shrinks the Loaf window itself, so the app goes with it. Detached moves the video into its own floating window and hands Loaf back to you, so you can keep browsing while it plays."),
         [("resize", trKey("Resize")), ("native", trKey("Detached"))])
 
     static let pipOnLeave = toggle(
-        "pipOnLeave", trKey("Start when you leave Harbor"),
-        trKey("Switch to another app or desktop and the film goes on in the small window. Come back and it returns to Harbor."))
+        "pipOnLeave", trKey("Start when you leave Loaf"),
+        trKey("Switch to another app or desktop and the film goes on in the small window. Come back and it returns to Loaf."))
 
     static let downloads = SettingsSection(
         title: trKey("Downloads"), subtitle: trKey("Choose where videos are saved, and how their folders are organized."), rows: [
@@ -36,7 +36,7 @@ extension SettingsCatalog {
         ]),
         SettingsSection(group: trKey("Casting"), rows: [
             SettingsRow(id: "cast.compatibility", label: trKey("Device compatibility"),
-                        desc: trKey("Harbor checks the receiving device and uses ffmpeg when the stream needs conversion."), control: .value(trKey("Automatic"))),
+                        desc: trKey("Loaf checks the receiving device and uses ffmpeg when the stream needs conversion."), control: .value(trKey("Automatic"))),
         ]),
     ] + bandwidth)
 
@@ -96,10 +96,10 @@ extension SettingsCatalog {
         title: trKey("Disk cache"),
         subtitle: trKey("Buffer streams in a folder on disk instead of memory. Useful on low-memory computers or for big remuxes. Off keeps buffering in memory."), rows: [
             toggle("playerDiskCache", trKey("Cache streams on disk"),
-                   trKey("mpv writes buffered video to the cache folder, up to the size limit. The folder is emptied when Harbor closes and removed when you turn this off. Applies when playback restarts.")),
+                   trKey("mpv writes buffered video to the cache folder, up to the size limit. The folder is emptied when Loaf closes and removed when you turn this off. Applies when playback restarts.")),
             SettingsRow(id: "playerDiskCacheMaxGb", label: trKey("Cache size limit"), desc: trKey("Maximum disk space used for one video's cache, ahead and behind."),
                         control: .menu { _ in [2, 5, 10, 20, 50].map(gigabytes) }, shown: { $0.flag("playerDiskCache") }),
-            SettingsRow(id: "playerDiskCacheDir", label: trKey("Disk cache folder"), desc: trKey("Pick a drive with room to spare. Harbor only writes inside its own subfolder."),
+            SettingsRow(id: "playerDiskCacheDir", label: trKey("Disk cache folder"), desc: trKey("Pick a drive with room to spare. Loaf only writes inside its own subfolder."),
                         control: .folder { AppPaths.caches.appending(path: "mpv-cache").path(percentEncoded: false) }, shown: { $0.flag("playerDiskCache") }),
         ])
 
@@ -116,7 +116,7 @@ extension SettingsCatalog {
         SettingsTab(id: "smart", label: trKey("Smart picture"), sections: [
             SettingsSection(
                 title: trKey("Smart picture"),
-                subtitle: trKey("Harbor picks the shaders for each video by itself: one set for anime, one for films and series, matched to the video's resolution."), rows: [
+                subtitle: trKey("Loaf picks the shaders for each video by itself: one set for anime, one for films and series, matched to the video's resolution."), rows: [
                     SettingsRow(id: "playerSmartPicture", label: trKey("Enable Smart picture"),
                                 desc: trKey("Downloads the shader files it needs once. Your own Anime4K and shader choices rest while this is on."),
                                 set: { model, v in
@@ -171,7 +171,7 @@ extension SettingsCatalog {
         SettingsTab(id: "more", label: trKey("More shaders"), sections: [
             SettingsSection(view: .note(restNote), shown: smart),
             SettingsSection(title: trKey("More picture shaders"),
-                            subtitle: trKey("Optional video effects downloaded from their authors. Harbor applies enabled shaders in the order shown below.")),
+                            subtitle: trKey("Optional video effects downloaded from their authors. Loaf applies enabled shaders in the order shown below.")),
         ] + ShaderText.stages.map { SettingsSection(group: $0.label, rows: packRows($0.packs), view: .shaderPacks($0.packs)) }),
     ])
 
@@ -203,9 +203,9 @@ extension SettingsCatalog {
                             shown: { $0.flag("torrentsDisabled") }),
             SettingsSection(group: trKey("P2P streaming"), rows: [
                 toggle("torrentsDisabled", trKey("Disable P2P entirely"),
-                       trKey("Harbor will not start the P2P engine, contact trackers, or run DHT. Use this if you only want debrid and direct links. Turn off to re-enable P2P streaming.")),
+                       trKey("Loaf will not start the P2P engine, contact trackers, or run DHT. Use this if you only want debrid and direct links. Turn off to re-enable P2P streaming.")),
                 locked(locked(toggle("directTorrentStream", trKey("Local P2P streaming"),
-                                     trKey("Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.")),
+                                     trKey("Let Loaf stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.")),
                               trKey("Disabled while strict remote streaming is on"), isStrictRemote),
                        trKey("Disabled because P2P is disabled above")) { $0.flag("torrentsDisabled") },
                 p2pConsent,
@@ -216,7 +216,7 @@ extension SettingsCatalog {
                 toggle("keepStreamDownloadsInBackground", trKey("Keep downloading after you leave"),
                        trKey("When off, a P2P transfer stops the moment you close or switch the stream, so nothing keeps downloading in the background. Turn on to let it keep going after you leave; manage or pause those from the Downloads tab.")),
                 toggle("deferTorrentEngine", trKey("Only start the P2P engine when needed"),
-                       trKey("Harbor normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.")),
+                       trKey("Loaf normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.")),
             ]),
         ]),
         SettingsTab(id: "server", label: trKey("Server"), sections: [
@@ -224,7 +224,7 @@ extension SettingsCatalog {
                             subtitle: trKey("To stream from this computer on another device, copy its local network address and enter it in Remote streaming server on that device."),
                             rows: [toggle("server.state", trKey("Streaming server")), toggle("server.address", trKey("Addresses"))], view: .made { AnyView(ServerAddressPart(model: $0)) }),
             SettingsSection(title: trKey("Remote streaming server"),
-                            subtitle: trKey("Point Harbor at a streaming server on another machine, like the Stremio service on a home server. P2P streams download and play from that machine instead of this one."),
+                            subtitle: trKey("Point Loaf at a streaming server on another machine, like the Stremio service on a home server. P2P streams download and play from that machine instead of this one."),
                             rows: [toggle("remoteStreamServerUrl", trKey("Server address")), strictRemote, toggle("remote.test", trKey("Test connection"))], view: .made { AnyView(RemoteServerPart(model: $0)) }),
         ]),
     ])
@@ -232,7 +232,7 @@ extension SettingsCatalog {
     // MARK: Storage
 
     static let storage = SettingsPage(id: "storage", label: trKey("Storage"), symbol: "internaldrive", under: .system,
-                                                    about: trKey("See what Harbor keeps on this Mac, and free up space."), tabs: [
+                                                    about: trKey("See what Loaf keeps on this Mac, and free up space."), tabs: [
         SettingsTab(id: "storage", label: trKey("Storage"), sections: [
             // Search looks in the descriptions too; these are for that alone.
             SettingsSection(rows: [
@@ -266,7 +266,7 @@ extension SettingsCatalog {
     ])
 
     static let usage = SettingsPage(id: "usage", label: trKey("Data usage"), symbol: "chart.pie", under: .system,
-                                                    about: trKey("See how much Harbor has downloaded and uploaded."), tabs: [
+                                                    about: trKey("See how much Loaf has downloaded and uploaded."), tabs: [
         SettingsTab(id: "usage", label: trKey("Data usage"), sections: [
             SettingsSection(rows: [
                 toggle("usage.period", trKey("Data usage"), "network internet bandwidth traffic metered gigabytes uploaded seeding data cap"), toggle("usage.titles", trKey("What used the most"), "data per hour"),
@@ -301,11 +301,11 @@ extension SettingsCatalog {
 
     // MARK: Relay
 
-    static let relay = SettingsPage(id: "relay", label: trKey("Harbor Relay"), symbol: "antenna.radiowaves.left.and.right", under: .system,
+    static let relay = SettingsPage(id: "relay", label: trKey("Loaf Relay"), symbol: "antenna.radiowaves.left.and.right", under: .system,
                                                     about: trKey("The server your Watch Together rooms meet on."), tabs: [
-        SettingsTab(id: "relay", label: trKey("Harbor Relay"), sections: [
+        SettingsTab(id: "relay", label: trKey("Loaf Relay"), sections: [
             SettingsSection(title: trKey("Watch Together"), subtitle: trKey("Synchronizes playback state between participants in the same room."), rows: [
-                toggle("relay", trKey("Harbor's public relay")), toggle("relay", trKey("Use an existing relay")), toggle("relay", trKey("Test connection")),
+                toggle("relay", trKey("Loaf's public relay")), toggle("relay", trKey("Use an existing relay")), toggle("relay", trKey("Test connection")),
             ], view: .relay),
         ]),
     ])
@@ -314,17 +314,17 @@ extension SettingsCatalog {
 
     static let webPages = SettingsSection(rows: [
         SettingsRow(id: "blockTrackers", label: trKey("Block ads & trackers"), says: {
-            ($0.flag("blockTrackers") ? tr("Watching for ad, analytics, and tracking requests. Harbor itself sends zero telemetry.") : tr("Ad, analytics, and tracking requests pass through untouched."))
-                + " " + tr("This is about the web pages addons are set up on, the only ones shown inside Harbor.")
+            ($0.flag("blockTrackers") ? tr("Watching for ad, analytics, and tracking requests. Loaf itself sends zero telemetry.") : tr("Ad, analytics, and tracking requests pass through untouched."))
+                + " " + tr("This is about the web pages addons are set up on, the only ones shown inside Loaf.")
         }),
     ])
 
     static let discord: [SettingsSection] = [
-        SettingsSection(title: trKey("Discord Rich Presence"), subtitle: trKey("Control what appears on your Discord profile while you use Harbor."), rows: [
+        SettingsSection(title: trKey("Discord Rich Presence"), subtitle: trKey("Control what appears on your Discord profile while you use Loaf."), rows: [
             toggle("discordRichPresence", trKey("Show on Discord"), trKey("Display what you are watching on your Discord profile, with the show poster and a live progress bar. Requires the Discord desktop app to be running.")),
             toggle("discordHideTitle", trKey("Hide the title"), trKey("Show 'Watching something' with no show name or poster."), shown: { $0.flag("discordRichPresence") }),
             toggle("discordShowWhenPaused", trKey("Show while paused"), trKey("Keep the presence visible when playback is paused."), shown: { $0.flag("discordRichPresence") }),
-            toggle("discordShowWhenBrowsing", trKey("Show while browsing"), trKey("Display 'Browsing Harbor' when nothing is playing."), shown: { $0.flag("discordRichPresence") }),
+            toggle("discordShowWhenBrowsing", trKey("Show while browsing"), trKey("Display 'Browsing Loaf' when nothing is playing."), shown: { $0.flag("discordRichPresence") }),
             toggle("discordShowPoster", trKey("Show poster"), trKey("Reveal the show or movie artwork. Off keeps the title but hides the poster."), shown: { $0.flag("discordRichPresence") && !$0.flag("discordHideTitle") }),
             toggle("discordShowTimestamp", trKey("Show elapsed time"), trKey("Display the live progress bar showing how far into the title you are."), shown: { $0.flag("discordRichPresence") && !$0.flag("discordHideTitle") }),
         ]),

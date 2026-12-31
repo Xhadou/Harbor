@@ -2,7 +2,7 @@ import HarborKit
 import SwiftUI
 
 /// A place's mark. No system symbol draws Anime's: it is "designed by Three musketeers from Flaticon",
-/// credited in Settings, Licenses and in the README, and not under Harbor's licence.
+/// credited in Settings, Licenses and in the README, and not under Loaf's licence.
 struct PlaceIcon: View {
     let place: Place
     var size: CGFloat = 18

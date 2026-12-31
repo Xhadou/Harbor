@@ -30,7 +30,7 @@ public struct DiscordRules: Equatable, Sendable {
             self.details = details; self.state = state; self.picture = picture; self.pictureText = pictureText
         }
 
-        public static let home = Browsing("Browsing Harbor")
+        public static let home = Browsing("Browsing Loaf")
 
         public init(title: String, year: String?, movie: Bool, poster: String?) {
             let year = year.map { String($0.prefix(4)) }.flatMap { $0.isEmpty ? nil : $0 }

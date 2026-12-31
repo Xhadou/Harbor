@@ -34,7 +34,7 @@ struct SoundOutput: Identifiable, Equatable, Sendable {
     }
 }
 
-/// The outputs there are now, and the one Harbor's sound goes to. Only Harbor's: the Mac's own choice stays as it is.
+/// The outputs there are now, and the one Loaf's sound goes to. Only Loaf's: the Mac's own choice stays as it is.
 @MainActor @Observable
 final class SoundOutputs {
     static let shared = SoundOutputs()
@@ -64,7 +64,7 @@ final class SoundOutputs {
         chosen.isEmpty || (!list.isEmpty && !list.contains { $0.id == chosen }) ? "auto" : chosen
     }
 
-    /// This player's sound goes where Harbor's goes, from now until it is gone.
+    /// This player's sound goes where Loaf's goes, from now until it is gone.
     func lead(_ player: Player) {
         listen()
         players.removeAll { $0.player == nil }

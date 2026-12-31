@@ -104,7 +104,7 @@ public enum SourceTable {
     private static let aboveSD = SourceNames.mark(
         #"(?:480|720|1080|1440|2160|4320)[pi]|(?<!\d[.,])[48]k|[fqu]hd|(?<!(?:dts|true)[ .-])hd(?![ .-](?:ma|hra|audio|cam|ts|tc|tv|rip))"#)
     private static let calledSD = SourceNames.mark(#"sd|(?!480|720)\d{3}[pi]"#)
-    /// What a label can say, in the values Harbor has; it has none for the last.
+    /// What a label can say, in the values Loaf has; it has none for the last.
     private static let labelled: [(JSRegex, Resolution?)] = [
         (SourceNames.mark(#"2160[pi]|(?<!\d[.,])4k|u(?:ltra[ -]?)?hd"#), .k4),
         (SourceNames.mark(#"1080[pi]|f(?:ull[ -]?)?hd"#), .p1080),
@@ -137,7 +137,7 @@ public enum SourceTable {
         return nothingRead || (aboveSD.test(text) && !calledSD.test(text)) ? nil : .sd
     }
 
-    /// Harbor's parser keeps one codec of a sound, and Atmos comes on top of these two.
+    /// Loaf's parser keeps one codec of a sound, and Atmos comes on top of these two.
     public static func hasAtmos(_ p: ParsedStream) -> Bool {
         let c = p.audio.codec
         return c == .atmos || ((c == .ddPlus || c == .trueHD) && !atmos.test(p.stream.addonName) && atmos.test(texts(p.stream)))

@@ -72,7 +72,7 @@ extension Tvdb {
         }.stableSorted { ($0.double("score") ?? 0) > ($1.double("score") ?? 0) }.first.flatMap { picture($0["image"]) }
     }
 
-    /// What it says of a season, in the language or in English. Harbor's service only passes on the show's own list, with the stories in one language at a time.
+    /// What it says of a season, in the language or in English. Loaf's service only passes on the show's own list, with the stories in one language at a time.
     public func story(_ remote: String, _ kind: TvdbOrder.Kind, season n: Int, language code: String) async -> SeasonStory? {
         let wanted = Self.language(code), base = wanted == "eng" ? "en" : code.lowercased().substringBefore("-")
         guard let id = await series(remote) else { return nil }

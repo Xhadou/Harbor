@@ -141,7 +141,7 @@ private enum Signed {
     @Test func notesAreTheChangesOnly() {
         let page = "## New\n\n- **Faster** start\n* See [the page](https://x)\n\n## Download\n\nDownload the file"
         #expect(UpdateRelease.lines(page) == ["Faster start", "See the page"])
-        #expect(UpdateRelease.lines("# Harbor\nOne thing.\nRequirements: macOS") == ["One thing."])
+        #expect(UpdateRelease.lines("# Loaf\nOne thing.\nRequirements: macOS") == ["One thing."])
         #expect(UpdateRelease.lines(nil) == [])
     }
 }
@@ -265,12 +265,13 @@ private struct Answer: HTTPClient {
     }
 
     @Test func theFirstNameGivesWayToTheOneItHasNow() throws {
-        #expect(try reopened("Harbor Mac.app") == ("Harbor.app", ["Harbor.app"]))
-        #expect(try reopened("Harbor Mac.app", beside: "Harbor.app") == ("Harbor Mac.app", ["Harbor Mac.app", "Harbor.app"]))
-        #expect(try reopened("Harbor Mac.app", locked: true) == ("Harbor Mac.app", ["Harbor Mac.app"]))
-        #expect(try reopened("Harbor Mac.app", renames: false) == ("Harbor Mac.app", ["Harbor Mac.app"]))
+        #expect(try reopened("Harbor Mac.app") == ("Loaf.app", ["Loaf.app"]))
+        #expect(try reopened("Harbor.app") == ("Loaf.app", ["Loaf.app"]))
+        #expect(try reopened("Harbor.app", beside: "Loaf.app") == ("Harbor.app", ["Harbor.app", "Loaf.app"]))
+        #expect(try reopened("Harbor.app", locked: true) == ("Harbor.app", ["Harbor.app"]))
+        #expect(try reopened("Harbor.app", renames: false) == ("Harbor.app", ["Harbor.app"]))
         #expect(try reopened("My Harbor.app") == ("My Harbor.app", ["My Harbor.app"]))
-        #expect(try reopened("Harbor.app") == ("Harbor.app", ["Harbor.app"]))
+        #expect(try reopened("Loaf.app") == ("Loaf.app", ["Loaf.app"]))
     }
 
     @Test func saysWhatTheNewVersionNeeds() async throws {

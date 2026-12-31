@@ -214,7 +214,7 @@ public struct TorrentStore: Hashable, Sendable {
 }
 
 /// What is tried in turn when a source does not start (use-auto-retry.ts): the same link again,
-/// then through Harbor's own proxy, then repacked by ffmpeg.
+/// then through Loaf's own proxy, then repacked by ffmpeg.
 public enum SourceAttempt: Int, Hashable, Sendable {
     case first, again, proxied, repacked
 

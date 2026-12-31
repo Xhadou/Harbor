@@ -238,7 +238,7 @@ final class LinesSync {
             sync.handOver()
             SubtitleMemory(store).set(film.memoryKey, [
                 ("source", JSON(file)), ("imported", true), ("lang", JSON(source.lang)), ("title", JSON(title)), ("subId", JSON("synced:\(name).\(format.rawValue)")),
-                ("provider", "Harbor Live Sync"), ("providerDerived", false), ("format", JSON(format.rawValue)), ("matchScore", 10_000), ("matchConfidence", "exact"),
+                ("provider", "Loaf Live Sync"), ("providerDerived", false), ("format", JSON(format.rawValue)), ("matchScore", 10_000), ("matchConfidence", "exact"),
                 ("streamKey", JSON(film.streamKey)),
             ])
             leave()

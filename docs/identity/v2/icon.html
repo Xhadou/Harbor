@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loaf · The app icon</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        16px/1.5 -apple-system,
+        sans-serif;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+      min-height: 100vh;
+    }
+    section {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 34px;
+      padding: 48px 20px;
+    }
+    .light {
+      background: linear-gradient(140deg, #d6e4ef, #f1dfd0);
+      color: #0b0b0d;
+      --glass: #ffffff80;
+      --other: #ffffffa6;
+    }
+    .dark {
+      background: linear-gradient(140deg, #17202f, #2a2035);
+      color: #f5f5f7;
+      --glass: #ffffff14;
+      --other: #ffffff1f;
+    }
+    h2 {
+      font-size: 17px;
+      font-weight: 620;
+      margin: 0;
+    }
+    .icon,
+    .other {
+      display: block;
+      flex: none;
+      border-radius: 22.5%;
+      overflow: hidden;
+    }
+    .icon svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .other {
+      width: 56px;
+      height: 56px;
+      background: var(--other);
+    }
+    .dock {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 22px;
+      background: var(--glass);
+    }
+    .sizes {
+      display: flex;
+      align-items: end;
+      gap: 24px;
+    }
+    .word svg {
+      display: block;
+      width: 190px;
+    }
+  </style>
+  <body>
+    <script src="marks.js"></script>
+    <script src="words.js"></script>
+    <script src="icon.js"></script>
+    <script>
+      const icon = (name, size) =>
+        `<span class="icon" style="width:${size}px;height:${size}px"><svg viewBox="0 0 100 100" aria-hidden="true">${LoafIcon.draw(name, size <= 16 ? 2 : size <= 32 ? 1 : 0)}</svg></span>`;
+      const other = '<span class="other"></span>';
+      const word = (body, cut) => {
+        const w = LoafWords.scored({ body, cut });
+        return `<svg viewBox="0 -108 ${w.w} ${w.h}" role="img" aria-label="Loaf">${w.svg}</svg>`;
+      };
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        [
+          ["light", "white", "Device in light mode", "#0B0B0D", "#E4E1DF"],
+          ["dark", "silver", "Device in dark mode", "#F5F5F7", "#212032"],
+        ]
+          .map(
+            ([mode, name, title, body, cut]) =>
+              `<section class="${mode}"><h2>${title}</h2>${icon(name, 220)}<div class="word">${word(body, cut)}</div><div class="dock">${other}${other}${icon(name, 56)}${other}${other}</div><div class="sizes">${[64, 32, 16].map((s) => icon(name, s)).join("")}</div></section>`,
+          )
+          .join(""),
+      );
+    </script>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The lists the People page switches between, as Harbor's service publishes them every week
+/// The lists the People page switches between, as Loaf's service publishes them every week
 /// (service/scripts/rankings-lib.mjs, people-source-switch.tsx).
 public enum PeopleSource: String, CaseIterable, Sendable {
     case trending, tmdb, consensus

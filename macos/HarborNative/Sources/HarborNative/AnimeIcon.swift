@@ -4,7 +4,7 @@ import AppKit
 ///
 /// Artwork: "designed by Three musketeers from Flaticon"
 /// (https://www.flaticon.com/free-icons/anime), credited in Settings > Licences and the README.
-/// It is Flaticon's, not covered by Harbor's MIT licence. Carried as data because the package is
+/// It is Flaticon's, not covered by Loaf's MIT licence. Carried as data because the package is
 /// linked statically, where a resource bundle has nowhere dependable to live.
 enum AnimeIcon {
     /// The name the web app sends in place of an SF Symbol.

@@ -303,7 +303,7 @@ struct WhereToWatch: View {
             if game.league == "F1" { link(tr("Find your country's F1 broadcaster"), "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ") }
             VStack(alignment: .leading, spacing: 6) {
                 Text(tr("Subscriptions, pay-per-view and regional availability are set by each provider. Check that the event is included before purchasing."))
-                Text(tr("Use streams, M3U playlists and Xtream accounts you are authorized to access. Harbor does not provide subscriptions or bypass paywalls, DRM or regional restrictions."))
+                Text(tr("Use streams, M3U playlists and Xtream accounts you are authorized to access. Loaf does not provide subscriptions or bypass paywalls, DRM or regional restrictions."))
             }
             .font(Typeface.small).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
         }

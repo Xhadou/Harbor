@@ -1,6 +1,6 @@
 import Foundation
 
-/// A device signed in to the Harbor account, as Settings lists it (sessions.ts `SessionView`).
+/// A device signed in to the Loaf account, as Settings lists it (sessions.ts `SessionView`).
 public struct SessionInfo: Hashable, Sendable, Identifiable {
     public let id, name, app, os: String
     public let lastSeen: Int

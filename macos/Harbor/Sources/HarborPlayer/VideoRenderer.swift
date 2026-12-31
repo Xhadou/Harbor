@@ -96,7 +96,7 @@ final class VideoRenderer: @unchecked Sendable {
                 }
             }
             guard status >= 0, let ctx else {
-                Logger(subsystem: "Harbor", category: "mpv").error("render context: \(String(cString: mpv_error_string(status)), privacy: .public)")
+                Logger(subsystem: "Loaf", category: "mpv").error("render context: \(String(cString: mpv_error_string(status)), privacy: .public)")
                 return false
             }
             // Set right away: mpv may wait on the first update otherwise.

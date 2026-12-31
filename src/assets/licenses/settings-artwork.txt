@@ -1,6 +1,6 @@
 # Settings preview artwork
 
-Sources for the film footage, posters and music artwork in Harbor's settings previews. Film records identify public-domain status in the United States and applicable source-country status. The Library of Congress dates the music cover to 1911.
+Sources for the film footage, posters and music artwork in Loaf's settings previews. Film records identify public-domain status in the United States and applicable source-country status. The Library of Congress dates the music cover to 1911.
 
 | Local asset | Work and source |
 | --- | --- |

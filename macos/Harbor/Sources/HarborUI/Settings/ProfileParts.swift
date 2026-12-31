@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-// Settings › Account: the profile that is on, everyone on this Harbor, and one profile's page.
+// Settings › Account: the profile that is on, everyone on this Loaf, and one profile's page.
 
 /// The active profile's own card.
 struct YouPart: View {
@@ -30,9 +30,9 @@ struct ProfilesPart: View {
 
     private static let grants: [(field: String, label: String, desc: String)] = [
         ("canAddProfiles", trKey("Allow adding new profiles"), trKey("Displays the '+ Add profile' button in Settings and 'Who's watching' for secondary profiles.")),
-        ("canManageStartup", trKey("Allow configuring the profile prompt"), trKey("Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.")),
-        ("canViewHarborAccount", trKey("Allow managing Harbor account"),
-         trKey("Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.")),
+        ("canManageStartup", trKey("Allow configuring the profile prompt"), trKey("Allows secondary profiles to change when Loaf asks who is watching and whether the profile sound plays.")),
+        ("canViewHarborAccount", trKey("Allow managing Loaf account"),
+         trKey("Allows secondary profiles to access the Loaf account tab to view sync status and manage cloud credentials.")),
         ("canViewProviderAccount", trKey("Allow managing Stremio & Nuvio account"),
          trKey("Allows secondary profiles to access the Stremio or Nuvio account tab to view credentials, profile mapping, install links, and synced addons.")),
         ("canSignOutRoot", trKey("Allow signing out of Stremio & Nuvio from menu"),
@@ -133,7 +133,7 @@ struct ProfileFields: View {
                 }
                 if !profile.isPrimary {
                     SettingLine(id: "scope", title: tr("Settings for this profile"),
-                                desc: profile.settingsLinked ? tr("One set of preferences everyone on this Harbor uses.")
+                                desc: profile.settingsLinked ? tr("One set of preferences everyone on this Loaf uses.")
                                     : tr("This profile keeps its own preferences, separate from everyone else."), step: { link($0 < 0) }) {
                         Segments(options: [(true, tr("Shared")), (false, tr("Independent"))], picked: profile.settingsLinked, pick: link)
                     }

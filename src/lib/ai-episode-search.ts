@@ -31,7 +31,7 @@ export async function aiFindEpisodes(
   };
   if (!isGroq) {
     headers["HTTP-Referer"] = "https://github.com/Xhadou/Harbor";
-    headers["X-Title"] = "Harbor";
+    headers["X-Title"] = "Loaf";
   }
   const resolved = migrateModelId(model.trim()) || DEFAULT_AI_MODEL;
   const res = await fetch(isGroq ? GROQ : OPENROUTER, {

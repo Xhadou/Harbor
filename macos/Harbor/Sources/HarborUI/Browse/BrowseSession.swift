@@ -400,9 +400,9 @@ final class BrowseSession {
     var showsSeen: [String: Bool] = [:]
     /// Shows a tracker has, which can be dropped there.
     var droppable: [String: TitleStanding] = [:]
-    /// How far down each title's page was, for as long as Harbor runs.
+    /// How far down each title's page was, for as long as Loaf runs.
     @ObservationIgnored var leftOff: [String: CGFloat] = [:]
-    /// The season last looked at of each show, for as long as Harbor runs (season-view-pref.ts).
+    /// The season last looked at of each show, for as long as Loaf runs (season-view-pref.ts).
     @ObservationIgnored var viewedSeasons: [String: Int] = [:]
     @ObservationIgnored private var menuAsked: [String: ContinuousClock.Instant] = [:]
 

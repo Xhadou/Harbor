@@ -2,7 +2,7 @@ import CHarborEngine
 import Foundation
 import Synchronization
 
-/// Harbor's Rust helpers: torrents, the stream proxy, downloads, casting, trailers, seek-bar
+/// Loaf's Rust helpers: torrents, the stream proxy, downloads, casting, trailers, seek-bar
 /// pictures and Discord. The process has one engine; its work runs on threads of its own. Wait for
 /// `stop()` before the app quits: an mpv or ffmpeg it started could outlive the app otherwise.
 ///

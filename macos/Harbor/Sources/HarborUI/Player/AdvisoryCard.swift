@@ -162,7 +162,7 @@ struct AdvisoryCard: View {
     private func tone(_ s: ContentAdvisory.Severity) -> Color {
         switch s {
         case .severe: colored ? Theme.danger : .white.opacity(0.9)
-        case .moderate: colored ? Theme.accent : .white.opacity(0.65)
+        case .moderate: colored ? Theme.warning : .white.opacity(0.65)
         default: .white.opacity(0.45)
         }
     }

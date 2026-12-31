@@ -8,6 +8,8 @@ struct PlayerScreen: View {
     let app: AppModel
     @State private var model: PlayerModel
     @FocusState private var focused: Bool
+    /// The loader opens into the film.
+    @State private var opening = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The height of the picture while the player is small, over a page.
@@ -74,6 +76,7 @@ struct PlayerScreen: View {
             if !docked { full.transition(.opacity) }
         }
         .animation(Motion.pick(.easeOut(duration: 0.32), reduce: reduceMotion), value: model.awaitingFrame)
+        .animation(Motion.pick(.easeOut(duration: 0.32), reduce: reduceMotion), value: opening)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.failure)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.prompt)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: state.buffering || state.seeking)
@@ -84,11 +87,12 @@ struct PlayerScreen: View {
         ZStack {
             controls
             CastBar(model: model)
-            if !model.end.on { pills.transition(.opacity) }
+            // Nothing stands on the film before the loader has opened.
+            if !model.end.on { pills.opacity(opening ? 0 : 1).transition(.opacity) }
             if model.tools.editing { PanelGhosts(model: model).transition(.opacity) }
             if model.tools.editing { LayoutEditor(model: model).transition(.opacity.combined(with: .scale(scale: 0.96))) }
             if !model.kid { SyncLayer(sync: model.sync, aside: model.tools.bar != nil) { model.open(bar: .sync) } }
-            PlayerOverlays(model: model)
+            PlayerOverlays(model: model).opacity(opening ? 0 : 1)
             // Its words are gone by the time the controls are there again.
             if model.end.on { EndScreen(model: model).transition(.asymmetric(insertion: .opacity, removal: .opacity.animation(Motion.quick))) }
             cover
@@ -102,7 +106,7 @@ struct PlayerScreen: View {
 
     private var controls: some View {
         // Under the loader they would show through as the player fades away.
-        let under = model.live == nil && (model.awaitingFrame || model.failure != nil)
+        let under = opening || model.live == nil && (model.awaitingFrame || model.failure != nil)
         let shown = model.controlsShown && !under && !model.tools.locked && !model.inLobby && model.live?.covers != true && !model.tools.drawing && !model.end.on
         return Group {
             if model.kid { KidsControls(model: model) } else { ControlsOverlay(model: model) }
@@ -117,17 +121,14 @@ struct PlayerScreen: View {
     // MARK: What stands before the film or in its place
 
     @ViewBuilder private var cover: some View {
-        if let swarm = model.swarm, !model.awaitingFrame, model.controlsShown, app.playerExtras.peerChip {
+        if let swarm = model.swarm, !model.awaitingFrame, !opening, model.controlsShown, app.playerExtras.peerChip {
             SwarmChip(swarm: swarm)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.leading, 28).padding(.top, 64)
                 .allowsHitTesting(false)
                 .transition(.opacity)
         }
-        if model.awaitingFrame, model.failure == nil, model.live?.dead != true {
-            LoaderView(request: model.request, swarm: model.swarm, buffering: state.buffering, gaveWay: model.gaveWay, slow: model.slowPeers, kid: model.kid, cancel: { model.cancelToList() }, retry: { model.retry() })
-                .transition(.opacity)
-        }
+        LoaderCover(model: model, opening: $opening)
         if let failure = model.failure, !model.request.isRemote, !model.request.isLive, !model.request.fromPlaylist {
             FileErrorPage(path: model.request.file?.path ?? model.request.url, said: failure.said, back: { model.close() }, retry: { model.retry() })
                 .transition(.opacity)
@@ -186,7 +187,7 @@ struct PlayerScreen: View {
 @MainActor
 enum WindowButtons {
     static func show(_ on: Bool) {
-        guard let window = NSApp.windows.first(where: { $0.title == "Harbor" }) else { return }
+        guard let window = NSApp.windows.first(where: { $0.title == "Loaf" }) else { return }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = on ? 0.2 : 0.4
             for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {

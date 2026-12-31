@@ -41,7 +41,7 @@ test("keyless search posts to the public endpoint and maps snippets", async (t) 
   const hits = await keenableSearch("  dune part two reviews  ");
 
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, "https://api.keenable.ai/v1/search/public?keenable_title=Harbor");
+  assert.equal(calls[0].url, "https://api.keenable.ai/v1/search/public?keenable_title=Loaf");
   assert.equal(calls[0].init.method, "POST");
   const headers = calls[0].init.headers as Record<string, string>;
   assert.equal(headers["X-API-Key"], undefined);
@@ -64,7 +64,7 @@ test("a saved key switches to the keyed endpoint", async (t) => {
   t.after(restore);
 
   assert.deepEqual(await keenableSearch("query", "  key-123  "), []);
-  assert.equal(calls[0].url, "https://api.keenable.ai/v1/search?keenable_title=Harbor");
+  assert.equal(calls[0].url, "https://api.keenable.ai/v1/search?keenable_title=Loaf");
   assert.equal((calls[0].init.headers as Record<string, string>)["X-API-Key"], "key-123");
 });
 

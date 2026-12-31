@@ -6,56 +6,143 @@ import SwiftUI
 struct PlayerCover: View {
     let model: PlayerModel
     let app: AppModel
+    /// It is still opening, though the film runs.
+    @State private var opening = true
+    @State private var opens: CFTimeInterval?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let failed = model.failure != nil, waits = model.awaitingFrame && !failed
         ZStack {
             if let f = model.failure { FilmFailed(model: model, app: app, failure: f).transition(.opacity) }
-            else if model.awaitingFrame { Coming(model: model).transition(.opacity) }
+            else if waits || opening {
+                Coming(model: model, opens: opens)
+                    .allowsHitTesting(waits).accessibilityHidden(!waits || model.prompt != nil)
+                    // Once it has opened there is nothing left of it to fade.
+                    .transition(opens == nil ? .opacity : .asymmetric(insertion: .opacity, removal: .identity))
+            }
         }
+        .onChange(of: waits, initial: true) { _, waits in
+            guard !waits else { opens = nil; opening = true; return }
+            guard opening else { return }
+            // With less movement it only fades, and before the page has come up there is nothing to open.
+            if failed || reduceMotion || !FilmKeeper.shared.filmSeen { opening = false } else { opens = CACurrentMediaTime() }
+        }
+        .task(id: opens) {
+            guard opens != nil, (try? await Task.sleep(for: .seconds(LoafOpening.length))) != nil else { return }
+            opening = false
+        }
+        .animation(Motion.quick, value: waits || opening)
     }
 }
 
-/// The title's picture, dark, with what is said over it and the way out.
-private struct FilmStage<Words: View>: View {
-    let model: PlayerModel
-    @ViewBuilder let words: Words
+/// The title's picture out of focus, behind the loader and what is said when a film can't be had.
+private struct FilmBackdrop: View {
+    /// The first of them that can be had.
+    let art: [String]
+    @State private var picture: CGImage?
+
+    static func art(_ r: PlaybackRequest) -> [String] { [r.episode?.thumbnail, r.title.backdrop].compactMap { $0 } }
+    @MainActor static var pixels: Int { ImageCache.bucket(960) }
 
     var body: some View {
-        let r = model.request
         ZStack {
-            Art(url: r.episode?.thumbnail ?? r.title.backdrop, or: r.title.backdrop, side: 900)
-                .overlay { Color.black.opacity(0.62) }.ignoresSafeArea()
-            words.multilineTextAlignment(.center).padding(.horizontal, 80).padding(.vertical, 24)
+            Color.black
+            if let picture = picture ?? FarPicture.cached(art.first) {
+                Color.clear.overlay { Image(decorative: picture, scale: 1).resizable().interpolation(.high).aspectRatio(contentMode: .fill) }.clipped().opacity(0.4).transition(.opacity)
+            }
+            LinearGradient(colors: [.black.opacity(0.65), .black.opacity(0.55), .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
         }
-        .contentShape(.rect)
-        .overlay(alignment: .topLeading) { RoundButton("xmark", tr("Close")) { model.askToLeave() }.padding(.leading, 60).padding(.top, 20) }
-        .environment(\.layoutDirection, PanelWords.direction)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .task(id: art) {
+            if picture == nil, let here = FarPicture.cached(art.first) { picture = here; return }
+            for a in art { if let far = await FarPicture.of(a, pixels: Self.pixels) { withAnimation(Motion.quick) { picture = far }; return } }
+        }
     }
 }
 
+/// While the film is on its way: the cat on its bar with one line under it, and the title in the corner. Two halves
+/// that meet at the bar, and open there into the film (the Mac's FilmStage).
 private struct Coming: View {
     let model: PlayerModel
-    var body: some View {
-        let r = model.request, slow = model.pill == .stalled || model.pill == .failed
-        FilmStage(model: model) {
-            VStack(spacing: 18) {
-                TitleMark(r.title, logo: r.meta?.logo, width: 340, height: 110, font: .largeTitle.bold(), side: .center)
-                if let n = r.numbers {
-                    Text(tr("S{s} E{e}", ["s": n.season, "e": n.episode]) + (r.episode.map { " · \($0.label)" } ?? "")).font(.headline).foregroundStyle(Theme.inkMuted).lineLimit(2)
-                }
-                HStack(spacing: 12) {
-                    ProgressView().tint(.white)
-                    Text(slow ? model.pill == .failed ? tr("Stream failed to load") : tr("Stream is taking a while") : model.gaveWay > 0 ? tr("Trying source {n}", ["n": model.gaveWay + 1]) : tr("Connecting"))
-                        .font(.subheadline.weight(.medium)).foregroundStyle(Theme.inkMuted).contentTransition(.opacity)
-                }
-                .frame(minHeight: 44)
-                if slow { Button(tr("Choose another source")) { model.pickAnother() }.buttonStyle(.glass).controlSize(.large).transition(.opacity) }
-            }
-            // Nothing is on its way while it is asked for mobile data.
-            .opacity(model.prompt == .mobile ? 0 : 1).animation(Motion.quick, value: slow).animation(Motion.quick, value: model.prompt)
+    let opens: CFTimeInterval?
+    @State private var coat: LoafCoat?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Where things are on a screen of this size.
+    struct Places {
+        let seam, cat: CGFloat
+
+        init(_ size: CGSize) {
+            seam = (size.height * 0.56).rounded()
+            cat = min(max(size.height * 0.6, 200), 420, max(size.width - 80, 0)).rounded()
         }
-        .accessibilityElement(children: .contain).accessibilityHidden(model.prompt == .mobile)
+    }
+
+    private var stuck: Bool { model.pill == .failed }
+    private var slow: Bool { stuck || model.pill == .stalled }
+    private var says: String {
+        slow ? stuck ? tr("Stream failed to load") : tr("Stream is taking a while") : model.gaveWay > 0 ? tr("Trying source {n}", ["n": model.gaveWay + 1]) : LoafWords.loafing
+    }
+    /// Nothing is on its way while something is asked.
+    private var quiet: Double { model.prompt == nil ? 1 : 0 }
+
+    var body: some View {
+        let art = FilmBackdrop.art(model.request)
+        GeometryReader { g in
+            let at = Places(g.size)
+            VStack(spacing: 0) {
+                // It lies over the lower half, whose edge the cat hangs over.
+                LoafHalf(away: -(at.seam + g.size.height * 0.12), opens: opens) { upper(at, g.size, art) }.frame(height: at.seam).zIndex(1)
+                LoafHalf(away: g.size.height * 1.02 - at.seam, opens: opens) { lower(at, g.size, art) }
+            }
+        }
+        .ignoresSafeArea()
+        .contentShape(.rect)
+        .animation(Motion.quick, value: model.prompt).animation(Motion.quick, value: slow)
+        .accessibilityElement(children: .contain)
+        .task(id: art) {
+            for a in art { if let read = await FilmLight.read(a, pixels: FilmBackdrop.pixels) { coat = read; return } }
+        }
+    }
+
+    private func upper(_ at: Places, _ size: CGSize, _ art: [String]) -> some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            LoafCat(coat: coat ?? FilmLight.coat(art.first) ?? .silver, moves: !stuck && !reduceMotion && model.prompt == nil, opens: opens)
+                .frame(width: at.cat, height: at.cat / LoafCat.shape)
+                .accessibilityHidden(true)
+        }
+        // The cat's belly is on the bar, not on its middle.
+        .padding(.bottom, 1)
+        .frame(width: size.width, height: at.seam)
+        // Behind the cat, whose chin hangs over it.
+        .background(alignment: .bottom) { LoafEdge(bar: at.cat, opens: opens).frame(height: LoafOpening.thin) }
+        .overlay(alignment: .bottom) {
+            LoafBar(runs: !stuck).frame(width: at.cat, height: 3).offset(y: 1.5)
+                .opacity(opens == nil ? 1 : 0).animation(.easeOut(duration: 0.15), value: opens == nil)
+        }
+        .opacity(quiet)
+        .background { FilmBackdrop(art: art).frame(width: size.width, height: size.height).frame(height: at.seam, alignment: .top).clipped() }
+        .overlay(alignment: .topLeading) { RoundButton("xmark", tr("Close")) { model.askToLeave() }.padding(.leading, BarsRoom.side).padding(.top, BarsRoom.top) }
+    }
+
+    private func lower(_ at: Places, _ size: CGSize, _ art: [String]) -> some View {
+        VStack(spacing: 0) {
+            LoafWords(says).multilineTextAlignment(.center).padding(.top, 20).padding(.horizontal, BarsRoom.side)
+            Spacer(minLength: 0)
+        }
+        .frame(width: size.width, height: size.height - at.seam)
+        .overlay(alignment: .bottomLeading) { FilmName(model: model, alone: true).frame(maxWidth: size.width * 0.5, alignment: .leading).padding(.leading, BarsRoom.side).padding(.bottom, 24) }
+        .overlay(alignment: .bottomTrailing) {
+            if slow {
+                Button(tr("Choose another source")) { model.pickAnother() }.buttonStyle(.glass).controlSize(.large)
+                    .padding(.trailing, BarsRoom.side).padding(.bottom, 28).transition(.opacity)
+            }
+        }
+        .opacity(quiet)
+        .background { FilmBackdrop(art: art).frame(width: size.width, height: size.height).frame(height: size.height - at.seam, alignment: .bottom).clipped() }
+        .overlay(alignment: .top) { LoafEdge(bar: at.cat, opens: opens).frame(height: LoafOpening.thin) }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -68,7 +155,8 @@ private struct FilmFailed: View {
     private var wantsService: Bool { failure.detail == tr(PickTrouble.key("no-debrid-configured")) }
 
     var body: some View {
-        FilmStage(model: model) {
+        ZStack {
+            FilmBackdrop(art: FilmBackdrop.art(model.request)).ignoresSafeArea()
             VStack(spacing: 10) {
                 Text(failure.title).font(.title2.bold())
                 Text(failure.detail).font(.body).foregroundStyle(Theme.inkMuted).frame(maxWidth: 480)
@@ -78,7 +166,12 @@ private struct FilmFailed: View {
                 }
                 .controlSize(.large).padding(.top, 16)
             }
+            .multilineTextAlignment(.center).padding(.horizontal, 80).padding(.vertical, 24)
         }
+        .contentShape(.rect)
+        .overlay(alignment: .topLeading) { RoundButton("xmark", tr("Close")) { model.askToLeave() }.padding(.leading, BarsRoom.side).padding(.top, BarsRoom.top) }
+        .environment(\.layoutDirection, PanelWords.direction)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private func settings() {

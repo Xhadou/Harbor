@@ -25,8 +25,8 @@
  "problems": {
   "3": "Unrecognized file.",
   "": "That file is not valid JSON.",
-  "[1]": "This is not a Harbor backup file.",
-  "{}": "This is not a Harbor backup file.",
+  "[1]": "This is not a Loaf backup file.",
+  "{}": "This is not a Loaf backup file.",
   "{\"format\":\"harbor-backup\"}": "This backup has no data in it.",
   "{\"format\":\"harbor-backup\",\"data\":{}}": "This backup contained nothing restorable.",
   "{\"format\":\"harbor-backup\",\"data\":{\"harbor.auth\":\"x\"}}": "This backup contained nothing restorable."

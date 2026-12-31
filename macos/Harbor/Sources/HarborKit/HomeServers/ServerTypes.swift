@@ -257,7 +257,7 @@ public enum ServerError: Error, Hashable, Sendable {
         switch self {
         case .status(401), .status(403): trKey("The server didn't accept this sign-in.")
         case .status: trKey("Media server request failed ({status})")
-        case .redirect: trKey("The server sends Harbor to another address. Enter that address instead.")
+        case .redirect: trKey("The server sends Loaf to another address. Enter that address instead.")
         case .certificate: Self.untrusted
         case .unreachable, .notFound, .notAnAddress, .outsideAddress: trKey("Could not find a media server at that address")
         case .unexpectedAnswer: trKey("The server's answer couldn't be read.")

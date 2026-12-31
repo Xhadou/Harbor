@@ -14,7 +14,7 @@ struct BackupPart: View {
         SettingLines {
             if earlier {
                 SettingLine(id: "backup.recover", title: tr("Restore previous settings"),
-                            desc: tr("Updating separated settings per profile, which may have reset your theme and keys. Harbor still has your old setup saved. Bring it back on this profile, then reload."), press: recover) {
+                            desc: tr("Updating separated settings per profile, which may have reset your theme and keys. Loaf still has your old setup saved. Bring it back on this profile, then reload."), press: recover) {
                     Button(bringing ? tr("Restoring...") : tr("Restore"), action: recover).buttonStyle(.settingMain).disabled(bringing)
                 }
                 .transition(.opacity)
@@ -27,7 +27,7 @@ struct BackupPart: View {
                 .buttonStyle(.settingMain).disabled(busy)
             }
             SettingLine(id: "backup.restore", title: tr("Restore from a backup"),
-                        desc: tr("Choose a Harbor backup and review what it contains before restoring. Your Stremio sign-in stays on this device."), press: restore) {
+                        desc: tr("Choose a Loaf backup and review what it contains before restoring. Your Stremio sign-in stays on this device."), press: restore) {
                 Button(tr("Restore"), action: restore).buttonStyle(.setting).disabled(busy)
             }
         }
@@ -42,7 +42,7 @@ struct BackupPart: View {
         guard !bringing else { return }
         bringing = true
         Task {
-            if await model.recoverSettings() { model.startAgain() } else { model.center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true) }
+            if await model.recoverSettings() { model.startAgain() } else { model.center.say(tr("Couldn't reach Loaf. Check your connection and try again."), bad: true) }
             bringing = false
         }
     }
@@ -258,7 +258,7 @@ private struct RestoreDialog: View {
             if let error { Text(error).font(.system(size: 13)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true).transition(.opacity) }
             VStack(alignment: .leading, spacing: 6) {
                 if let s = file.sections, s.contains(.iptv), !s.contains(.iptvCredentials) { Text(tr("Xtream credentials were left out of this backup.")) }
-                Text(tr("Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.", ["when": when, "app": file.app]))
+                Text(tr("Saved {when} from Loaf {app}. Your Stremio sign-in stays as is.", ["when": when, "app": file.app]))
             }
             .font(.system(size: 13)).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
@@ -295,7 +295,7 @@ private struct RestoreDialog: View {
             }
             switch await model.restore(open) {
             case .done: close(); model.startAgain()
-            case .nothing: error = tr("Couldn't reach Harbor. Check your connection and try again.")
+            case .nothing: error = tr("Couldn't reach Loaf. Check your connection and try again.")
             case .partly: error = tr("Restore did not finish. Some settings may already have changed. Free some storage, then try again.")
             }
         }

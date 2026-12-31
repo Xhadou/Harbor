@@ -1,6 +1,6 @@
 import Foundation
 
-/// What Harbor asks of a server, whatever kind it is (media-server/types.ts MediaServerAdapter).
+/// What Loaf asks of a server, whatever kind it is (media-server/types.ts MediaServerAdapter).
 public protocol ServerAdapter: Sendable {
     func libraries(_ c: ServerConnection) async throws -> [ServerLibrary]
     func page(_ c: ServerConnection, _ library: ServerLibrary, cursor: String?) async throws -> ServerPage

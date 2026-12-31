@@ -3,13 +3,13 @@ import HarborUI
 import HarborKit
 import SwiftUI
 
-/// Harbor, native: one window, the app's menus, and the account model behind every screen.
+/// Loaf, native: one window, the app's menus, and the account model behind every screen.
 struct HarborApp: App {
     @State private var model = AppModel()
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
-        Window("Harbor", id: "main") {
+        Window("Loaf", id: "main") {
             RootView(model: model)
                 .onAppear {
                     Timing.mark("window shown")
@@ -45,7 +45,7 @@ private struct Reopens: ViewModifier {
     }
 }
 
-/// Closing the window leaves Harbor in the Dock, whose icon brings it back; only Quit ends it.
+/// Closing the window leaves Loaf in the Dock, whose icon brings it back; only Quit ends it.
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var model: AppModel? {
         didSet {
@@ -54,7 +54,7 @@ private struct Reopens: ViewModifier {
             for u in kept { model?.open(link: u) }
         }
     }
-    /// Links and files that started Harbor, until its window is up.
+    /// Links and files that started Loaf, until its window is up.
     private var handed: [URL] = []
     private let meter = FrameMeter()
     private let keeper = WindowKeeper()
@@ -96,6 +96,7 @@ private struct Reopens: ViewModifier {
         guard let model else { return .terminateNow }
         Task {
             await model.settle()
+            NewName.take()
             sender.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater

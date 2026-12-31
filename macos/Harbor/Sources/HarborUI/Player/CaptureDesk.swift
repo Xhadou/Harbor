@@ -4,7 +4,7 @@ import Observation
 import SwiftUI
 
 /// The last half minute as a film of its own, and a GIF of what plays from now on (use-clip-recorder.ts,
-/// use-gif-recorder.ts). Both land in Pictures/Harbor.
+/// use-gif-recorder.ts). Both land in Pictures/Loaf.
 @MainActor
 @Observable
 final class CaptureDesk {
@@ -21,7 +21,7 @@ final class CaptureDesk {
     init(model: PlayerModel) { self.model = model }
 
     private func file(_ ending: String) -> URL {
-        let folder = FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask)[0].appending(path: "Harbor", directoryHint: .isDirectory)
+        let folder = FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask)[0].appending(path: "Loaf", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let n = model.request.numbers
         return folder.appending(path: captureName(title: model.request.title.name, season: n?.season, episode: n?.episode) + "." + ending)
@@ -56,7 +56,7 @@ final class CaptureDesk {
                 if order.subtitle == nil { order.options.append(("sid", sid)) }
             } else { order.options.append(("sid", "no")) }
             let ok = await ClipMaker.save(order)
-            let words = ok ? tr("Clip saved to {path}", ["path": "Pictures/Harbor"]) : tr("Clip save failed")
+            let words = ok ? tr("Clip saved to {path}", ["path": "Pictures/Loaf"]) : tr("Clip save failed")
             // It goes on after the film was left, and says so where the viewer is then.
             guard let self, !model.closed else { app?.say(words, ok ? "scissors" : "exclamationmark.triangle"); return }
             animate { savingClip = false }
@@ -107,7 +107,7 @@ final class CaptureDesk {
             guard let self else { return }
             self.maker = nil
             animate { gif = .off }
-            model.tools.tell(ok ? tr("GIF saved to {path}", ["path": "Pictures/Harbor"]) : tr("GIF export failed"), file: ok ? out : nil)
+            model.tools.tell(ok ? tr("GIF saved to {path}", ["path": "Pictures/Loaf"]) : tr("GIF export failed"), file: ok ? out : nil)
         }
     }
 

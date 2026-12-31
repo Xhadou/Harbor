@@ -2,7 +2,7 @@ import AppKit
 import HarborKit
 import SwiftUI
 
-/// Keys for services Harbor asks on the viewer's behalf, sealed in the profile's vault. A profile
+/// Keys for services Loaf asks on the viewer's behalf, sealed in the profile's vault. A profile
 /// that isn't the primary uses the primary's until it types, or picks, its own.
 struct KeysPart: View {
     let model: AppModel

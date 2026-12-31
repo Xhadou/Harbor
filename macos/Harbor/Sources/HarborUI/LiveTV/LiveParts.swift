@@ -196,7 +196,7 @@ struct LiveTrouble {
         case has("network error", "unreachable"): (trKey("Could not reach playlist server"), trKey("The host did not respond. The URL may have expired (many providers rotate domains), the server is down, or your network is blocking it. Contact your provider for an updated URL."))
         case has("empty body", "empty response"): (trKey("Server returned an empty response"), trKey("The server is reachable but is not sending any data. Check the URL or contact your provider."))
         case has("no channels"): (trKey("Playlist contained no channels"), trKey("The URL is valid but the playlist is empty. The provider may be in maintenance, or the URL is misconfigured."))
-        case has("80 mb"): (trKey("Playlist is too large"), trKey("Harbor caps playlists at 80 MB to stay responsive. Most providers offer a filtered URL with fewer channels."))
+        case has("80 mb"): (trKey("Playlist is too large"), trKey("Loaf caps playlists at 80 MB to stay responsive. Most providers offer a filtered URL with fewer channels."))
         default: (trKey("Could not load this playlist"), f.message)
         }
     }

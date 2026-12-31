@@ -38,7 +38,7 @@ extension AppModel {
         }
         guard all.count == 1 else { return open(.folder(source, f.id), from: origin) }
         if case .catalogue(let addon, _, _) = all[0].list, browse?.descriptors.contains(where: { $0["manifest"]?["id"]?.string == addon }) == false {
-            return desk.tell(tr("Addon not installed"), tr("This section depends on the addon") + " " + addon + ".\n\n" + tr("You must install this addon first so Harbor can fetch its works."))
+            return desk.tell(tr("Addon not installed"), tr("This section depends on the addon") + " " + addon + ".\n\n" + tr("You must install this addon first so Loaf can fetch its works."))
         }
         open(.folderList(source, f.id, all[0].id), from: origin)
     }

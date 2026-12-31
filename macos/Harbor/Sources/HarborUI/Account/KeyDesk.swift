@@ -30,7 +30,7 @@ final class KeyDesk {
         code = nil
         switch await model.link(name: name, shown: { c in withAnimation(Motion.quick) { code = c } }) {
         case .done: done()
-        case .unreachable: turn(.ask, note: tr("Couldn't reach Harbor. Check your connection and try again."))
+        case .unreachable: turn(.ask, note: tr("Couldn't reach Loaf. Check your connection and try again."))
         case .expired: turn(.ask)
         case .left: break
         }

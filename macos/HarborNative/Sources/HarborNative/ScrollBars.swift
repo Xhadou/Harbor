@@ -2,7 +2,7 @@ import Foundation
 
 private let scrollBarsKey = "AppleShowScrollBars"
 
-/// What Harbor asks for in place of the Mac's "Show scroll bars" setting, or nil to leave it.
+/// What Loaf asks for in place of the Mac's "Show scroll bars" setting, or nil to leave it.
 ///
 /// Left on "Automatic", macOS keeps the bars on screen whenever a mouse is plugged in, and a
 /// kept bar takes a strip off the side of every page. "Always" is someone's own choice.

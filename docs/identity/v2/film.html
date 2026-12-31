@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Loaf · Film</title>
+  <style>
+    body {
+      margin: 0;
+      background: #1b120e;
+      color: #fff1d8;
+      font:
+        26px/1.4 -apple-system,
+        sans-serif;
+      overflow: hidden;
+    }
+    #f {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      text-align: center;
+    }
+    #f svg.cat {
+      width: 62vw;
+      overflow: visible;
+      display: block;
+    }
+    b {
+      font-size: 34px;
+      font-weight: 640;
+      letter-spacing: -0.015em;
+      display: block;
+      margin-top: 12px;
+    }
+    span {
+      color: #cdb9a5;
+      font-variant-numeric: tabular-nums;
+    }
+    div.w {
+      width: 21vw;
+      height: 140px;
+      margin-top: 10px;
+    }
+  </style>
+  <div id="f"></div>
+  <script src="marks.js"></script>
+  <script src="words.js"></script>
+  <script src="rig.js"></script>
+  <script src="scenes.js"></script>
+  <script>
+    // film(t) draws second t of the whole film; loop(t) draws the library loop alone.
+    const { scenes, draw, poseAt, at } = LoafScenes;
+    const ORDER = [
+      ["startup"],
+      ["loafing", "Loafing…", () => "Syncing your library, 214 of 380 titles"],
+      [
+        "playback",
+        "Loafing…",
+        (t) => `Buffering, ${Math.min(20, 6 + Math.floor(t * 2.2))} MB of 20 MB`,
+      ],
+      ["empty", "Nothing saved yet", () => "Titles you add to your library show up here."],
+      [
+        "offline",
+        "Can’t reach the server",
+        () => "The connection timed out. Trying again in 6 seconds.",
+      ],
+      ["done", "All synced", () => "380 titles on every device"],
+    ];
+    const cat = (name, t) =>
+      `<svg class="cat" viewBox="${scenes[name].view === "behind" ? "0 -2 480 252" : "-10 44 500 204"}">${draw(name, t)}</svg>`;
+    const word = (t) => {
+      const k = (poseAt("startup", t).word || 0) * 0.75;
+      return `<div class="w"><svg viewBox="-4 -114 344 120" style="overflow:hidden">${LoafWords.scored(
+        { body: "#FFE9C4", cut: "#1B120E" },
+      )
+        .letters.map(
+          (l, i) =>
+            `<g transform="translate(0 ${at(
+              [
+                [i * 0.09, 125],
+                [i * 0.09 + 0.42, 0, "b"],
+              ],
+              k,
+            )})">${l}</g>`,
+        )
+        .join("")}</svg></div>`;
+    };
+    const f = document.querySelector("#f");
+    const LENGTH = ORDER.reduce((s, [n]) => s + scenes[n].T, 0);
+    window.film = (t) => {
+      let u = Math.min(t, LENGTH - 0.001);
+      let i = 0;
+      while (u >= scenes[ORDER[i][0]].T) u -= scenes[ORDER[i++][0]].T;
+      const [name, say, facts] = ORDER[i];
+      const T = scenes[name].T;
+      const edge = Math.min(1, i ? u / 0.25 : 1, (T - u) / 0.25);
+      f.style.opacity = edge;
+      f.innerHTML = cat(name, u) + (say ? `<b>${say}</b><span>${facts(u)}</span>` : word(u));
+    };
+    window.loop = (t) => {
+      f.innerHTML = `${cat("loafing", t)}<b>Loafing…</b>`;
+    };
+    const start = performance.now();
+    if (!location.hash)
+      (function play(now) {
+        film(((now - start) / 1000) % LENGTH);
+        requestAnimationFrame(play);
+      })(start);
+  </script>
+</html>

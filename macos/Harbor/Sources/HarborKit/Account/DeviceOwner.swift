@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a device kept its choices under before Harbor needed an account; the main profile takes them.
+/// What a device kept its choices under before Loaf needed an account; the main profile takes them.
 public let deviceProfile = "device"
 
 /// A sign-in as the service answered it, and what its password unlocks the vault with. For an account other
