@@ -80,7 +80,12 @@ url = "2"
 realfft = "3"
 # Without its default `copy-dylibs`: the library is linked statically, and that step panics on
 # Windows because it expects an older layout of Cargo's target folder.
-ort = { version = "=2.0.0-rc.10", optional = true, default-features = false, features = ["std", "ndarray", "tracing", "download-binaries"] }
+ort = { version = "=2.0.0-rc.10", optional = true, default-features = false, features = [
+  "std",
+  "ndarray",
+  "tracing",
+  "download-binaries",
+] }
 ndarray = { version = "0.16", optional = true }
 whisper-rs = { version = "0.14", optional = true }
 # Shared: the thumbnail cache (http_fetch) uses it on every platform, Android included.
