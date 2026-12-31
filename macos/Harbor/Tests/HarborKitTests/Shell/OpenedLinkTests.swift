@@ -9,6 +9,8 @@ import Testing
         #expect(OpenedLink("stremio:///detail/series/tt0903747/tt0903747%3A1%3A2") == .title(SharedTitle(type: "series", id: "tt0903747"), video: "tt0903747:1:2"))
         #expect(OpenedLink("harbor://detail/series/kitsu%3A12") == .title(SharedTitle(type: "series", id: "kitsu:12"), video: nil))
         #expect(OpenedLink("harbor://detail/person/287") == .person(287))
+        #expect(OpenedLink("loaf://detail/person/287") == .person(287))
+        #expect(OpenedLink("Loaf://detail/series/kitsu%3A12") == OpenedLink("harbor://detail/series/kitsu%3A12"))
         #expect(OpenedLink(SharedTitle(type: "sports", id: "espn:EPL:4017").address) == .match("espn:EPL:4017"))
         for gone in ["harbor://detail/person/x", "harbor://detail/manga/1", "harbor://detail/movie", "stremio://detail/ebook/2"] {
             if case .title? = OpenedLink(gone) { Issue.record("\(gone) opens nothing") }
@@ -16,7 +18,7 @@ import Testing
     }
 
     @Test func oneselfToEdit() {
-        for link in ["harbor://profile", "harbor://profile/edit", "harbor://profile?edit=1"] { #expect(OpenedLink(link) == .ownProfile) }
+        for link in ["harbor://profile", "harbor://profile/edit", "harbor://profile?edit=1", "loaf://profile"] { #expect(OpenedLink(link) == .ownProfile) }
         #expect(OpenedLink("harbor://profiles.example/manifest.json") == .addon("stremio://profiles.example/manifest.json"))
     }
 
@@ -24,7 +26,7 @@ import Testing
         #expect(OpenedLink("stremio://addon.example/key/manifest.json") == .addon("stremio://addon.example/key/manifest.json"))
         #expect(OpenedLink("stremio://addon.example/manifest.json?a=b") == .addon("stremio://addon.example/manifest.json?a=b"))
         #expect(OpenedLink("harbor://addon.example/manifest.json") == .addon("stremio://addon.example/manifest.json"))
-        for other in ["harbor-mac://mal?code=a", "harbor://music/x/manifest.json", "harbor://together", "harbor://list/a/b", "https://addon.example/manifest.json", "file:///etc/hosts", ""] {
+        for other in ["harbor-mac://mal?code=a", "harbor://music/x/manifest.json", "loaf://music/x/manifest.json", "harbor://together", "loaf://together", "harbor://list/a/b", "https://addon.example/manifest.json", "file:///etc/hosts", ""] {
             #expect(OpenedLink(other) == nil, "\(other)")
         }
     }

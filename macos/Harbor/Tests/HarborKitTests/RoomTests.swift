@@ -272,7 +272,8 @@ struct RoomTests {
         #expect(RoomLink(link.url) == link)
         #expect(RoomLink("https://site.example/?harbor-relay=wss%3A%2F%2Frelay.example%2Fx&harbor-room=abc234") == link)
         #expect(RoomLink("harbor-relay=wss://relay.example/x&harbor-room=ABC234") == link)
-        for bad in ["", "ABC234", "harbor://other?harbor-relay=wss://a&harbor-room=ABC234", "harbor://together?harbor-relay=http://a&harbor-room=ABC234",
+        #expect(RoomLink("loaf://together?harbor-relay=wss%3A%2F%2Frelay.example%2Fx&harbor-room=ABC234") == link)
+        for bad in ["", "ABC234", "loaf://other?harbor-relay=wss://a&harbor-room=ABC234", "harbor://other?harbor-relay=wss://a&harbor-room=ABC234", "harbor://together?harbor-relay=http://a&harbor-room=ABC234",
                     "harbor://together?harbor-relay=wss://u:p@a&harbor-room=ABC234", "harbor://together?harbor-relay=wss://a&harbor-room=ABC",
                     "harbor://together?harbor-relay=wss://a&harbor-relay=wss://b&harbor-room=ABC234", "file:///x?harbor-relay=wss://a&harbor-room=ABC234"] {
             #expect(RoomLink(bad) == nil, "\(bad)")

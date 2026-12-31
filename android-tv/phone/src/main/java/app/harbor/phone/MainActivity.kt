@@ -29,6 +29,9 @@ import app.harbor.tv.TitleLink
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** The app's own links. It gives out `harbor` ones still: 1.3.0 and older don't know the other. */
+private val OWN_LINKS = setOf("harbor", "loaf")
+
 class MainActivity : HarborActivity() {
     private val model: AppModel by viewModels { application.let { app -> AppModel.factory(app) { PhoneHost(app) } } }
     private val kept: Kept by viewModels { viewModelFactory { initializer { Kept(PhoneParts(model, Way(), application)) } } }
@@ -96,14 +99,14 @@ class MainActivity : HarborActivity() {
 
     /** A TV to be set up. Out of the list of open apps Android hands over a link once more, long after it was pressed. */
     private fun tv(intent: Intent?): Boolean {
-        val link = intent?.data?.takeIf { it.scheme == "harbor" && it.host == "tv" } ?: return false
+        val link = intent?.data?.takeIf { it.scheme in OWN_LINKS && it.host == "tv" } ?: return false
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) kept.parts.let { it.afterFilm.go { it.tvs.came(link.toString()) } }
         return true
     }
 
     /** `harbor://detail/movie/tt1`, as "Share" gives it out. */
     private fun link(intent: Intent?): TitleLink? {
-        val to = intent?.data?.takeIf { it.scheme == "harbor" && it.host == "detail" } ?: return null
+        val to = intent?.data?.takeIf { it.scheme in OWN_LINKS && it.host == "detail" } ?: return null
         val (type, id) = to.pathSegments.takeIf { it.size >= 2 } ?: return null
         return TitleLink(type, id, "", null)
     }

@@ -265,7 +265,7 @@ public actor CupWiki {
     private var last: Task<Void, Never>?
     private var missing = Set<String>()
     private var asking: [String: Task<String?, Never>] = [:]
-    private static let agent = "HarborEsports/1.0 (https://github.com/Xhadou/Harbor)", most = 96, large = 4_000_000
+    private static let agent = "LoafEsports/1.0 (https://github.com/Xhadou/Harbor)", most = 96, large = 4_000_000
 
     public init(_ http: any HTTPClient, folder: URL?, gap: Int = 2000, now: @escaping @Sendable () -> Int = { nowMs() }) { self.http = http; self.folder = folder; self.gap = gap; self.now = now }
 

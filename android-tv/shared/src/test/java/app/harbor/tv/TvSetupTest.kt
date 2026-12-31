@@ -72,6 +72,7 @@ class TvSetupTest {
         assertEquals(code, TvCode.of(fixture.s("link")))
         assertEquals(code, TvCode.of(fixture.s("url"), "https://harbor.example"))
         assertEquals(code, TvCode.of(" harbor://tv/ABCDEFGH23.k7qx-4md2\n"))
+        assertEquals(code, TvCode.of("loaf://tv/ABCDEFGH23.K7QX4MD2"))
         assertEquals(code, TvCode.of("$HARBOR_SERVICE/tv#ABCDEFGH23.K7QX4MD2"))
         assertEquals("K7QX-4MD2", code.shown)
     }

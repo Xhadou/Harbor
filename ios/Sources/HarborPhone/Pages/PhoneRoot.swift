@@ -115,7 +115,7 @@ public struct PhoneRoot: View {
         }
         .preferredColorScheme(.dark)
         .onReceive(NotificationCenter.default.publisher(for: .harborAfresh)) { _ in Running.shared.afresh() }
-        .onOpenURL { if $0.scheme?.lowercased() == "harbor" { TvDesk.shared.open($0) } else { Running.shared.open($0) } }
+        .onOpenURL { if ["loaf", "harbor"].contains($0.scheme?.lowercased()) { TvDesk.shared.open($0) } else { Running.shared.open($0) } }
     }
 
     private func stage(_ app: AppModel, _ count: CurfewCount) -> some View {

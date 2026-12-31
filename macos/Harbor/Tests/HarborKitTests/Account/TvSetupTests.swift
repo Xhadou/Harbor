@@ -119,6 +119,7 @@ struct TvSetupTests {
         let v = try Vector(), service = "https://harbor.example"
         #expect(TvCode(v.text("url"), service: service) == v.tv)
         #expect(TvCode(v.text("link"), service: service) == v.tv)
+        #expect(TvCode("loaf://tv/ABCDEFGH23.K7QX4MD2", service: service) == v.tv)
         #expect(TvCode("HARBOR://TV/ABCDEFGH23.k7qx-4md2\n", service: service) == v.tv)
         #expect(v.tv.shown == "K7QX-4MD2")
         #expect(v.tv.page(service)?.absoluteString == v.text("url"))

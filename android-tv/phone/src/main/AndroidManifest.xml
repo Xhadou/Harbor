@@ -42,6 +42,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="harbor" android:host="detail" />
+                <data android:scheme="loaf" />
             </intent-filter>
             <!-- A TV to be set up: "Open in Loaf" on the service's page. -->
             <intent-filter>
@@ -49,6 +50,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="harbor" android:host="tv" />
+                <data android:scheme="loaf" />
             </intent-filter>
             <!-- Where MyAnimeList sends a sign-in: the one address its app for Loaf has. -->
             <intent-filter>

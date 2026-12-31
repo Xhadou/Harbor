@@ -45,10 +45,12 @@ test("native invites reject other schemes, malformed relays and incomplete rooms
 test("an invite carrying the retired public relay joins through the replacement", () => {
   for (const retired of ["wss://pub.harbor.site", "wss://pub.harborcommunity.site"]) {
     const query = new URLSearchParams({ "harbor-relay": retired, "harbor-room": "ABC234" });
-    assert.deepEqual(parseTogetherDeepLink(`harbor://together?${query}`), {
-      relayUrl: "wss://harbor-relay.foreverwillin1.workers.dev",
-      roomCode: "ABC234",
-    });
+    for (const scheme of ["harbor", "loaf"]) {
+      assert.deepEqual(parseTogetherDeepLink(`${scheme}://together?${query}`), {
+        relayUrl: "wss://harbor-relay.foreverwillin1.workers.dev",
+        roomCode: "ABC234",
+      });
+    }
   }
 });
 

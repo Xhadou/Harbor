@@ -114,7 +114,7 @@ info |= {
         "CFBundleURLTypes": [{
             "CFBundleTypeRole": "Editor",
             "CFBundleURLName": f"{bundle_id} harbor",
-            "CFBundleURLSchemes": ["harbor", "harbor-mac", "stremio"],
+            "CFBundleURLSchemes": ["loaf", "harbor", "harbor-mac", "stremio"],
         }],
         "CFBundleDocumentTypes": [{
             "CFBundleTypeName": "HarborVideo",
