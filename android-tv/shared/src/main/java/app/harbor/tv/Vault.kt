@@ -37,9 +37,10 @@ data class OwnerRecord(val on: Boolean, val t: Long)
  * recovery key) and what the Mac sealed with it per profile — its Stremio sign-in, which
  * titles it put in a shared library, its private Continue Watching.
  *
- * The documents are kept as the server sent them, still sealed, and opened when read. The
- * key itself sits in the app's private preferences next to the Harbor and Stremio tokens:
- * on a TV those are what an attacker with the app's data would already have.
+ * The documents are kept as the server sent them, still sealed. What is read of them stays open
+ * in memory while its profile is on ([closeOpened]) and is never written down. The key itself
+ * sits in the app's private preferences next to the Harbor and Stremio tokens: on a TV those are
+ * what an attacker with the app's data would already have.
  */
 class Vault(
     private val prefs: SharedPreferences,
@@ -63,7 +64,9 @@ class Vault(
         }.toMap()
         val changed = docs != kept
         if (changed) {
-            docs = kept
+            val had = docs
+            // What stayed the same is the same document still, so what was opened of it holds.
+            docs = kept.mapValues { (key, value) -> had[key]?.takeIf { it == value } ?: value }
             prefs.edit().putString(DOCS, JsonObject(kept).toString()).apply()
         }
         unlockWithPassword()
@@ -167,12 +170,24 @@ class Vault(
         prefs.all.keys.filter { it.startsWith("vaultKey.") || it.startsWith("passwordKey.") || it.startsWith("offeredKey.") }.forEach { e.remove(it) }
         e.apply()
         docs = emptyMap()
+        closeOpened()
         pending = null
         leftBehind = emptyMap()
         sentAt = null
     }
 
     // ------------------------------------------------------------ opening
+
+    /** A sealed document and what it holds. */
+    private class Opened(val sealed: JsonObject, val key: ByteArray, val holds: JsonElement)
+
+    /** What was opened, in memory only, for the pages that read it over and over. */
+    private val opened = HashMap<String, Opened>()
+    /** Raised as they are let go: one being opened meanwhile isn't kept. */
+    private var openedTurn = 0
+
+    /** Lets go of everything that was opened: another profile comes, or the account goes. */
+    internal fun closeOpened() = synchronized(opened) { openedTurn++; opened.clear() }
 
     /** The plain contents of a profile's sealed section, or null when absent or not openable here. */
     internal fun open(syncId: String, section: String): JsonElement? {
@@ -181,7 +196,13 @@ class Vault(
         val sealed = docs["$syncId:$section"] as? JsonObject ?: return null
         // The profile vault keeps the binding the first vault build used; the sections add their name.
         val context = if (section == "vault") "$account|$syncId" else "$account|$syncId|$section"
-        return openSealed(raw, context, sealed)
+        val turn = synchronized(opened) {
+            opened[context]?.takeIf { it.sealed === sealed && it.key.contentEquals(raw) }?.let { return it.holds }
+            openedTurn
+        }
+        val holds = openSealed(raw, context, sealed) ?: return null
+        synchronized(opened) { if (turn == openedTurn && docs["$syncId:$section"] === sealed) opened[context] = Opened(sealed, raw, holds) }
+        return holds
     }
 
     /** What a sealed document of this account holds, for `context`; null when this key can't open it. */
