@@ -39,6 +39,7 @@ import app.harbor.phone.look.Symbol
 import app.harbor.phone.look.Theme
 import app.harbor.phone.look.WorkLine
 import app.harbor.phone.look.here
+import app.harbor.phone.look.showsColour
 import app.harbor.phone.pages.start.NewPin
 import app.harbor.phone.pages.start.NewProfileSheet
 import app.harbor.phone.pages.start.ProvePin
@@ -141,6 +142,7 @@ fun ProfilePage(parts: PhoneParts, id: String, way: AccountWay) {
     fun change(edit: (JsonObject, Long) -> JsonObject?) { scope.launch { app.edit(edit) } }
     fun act(go: suspend ProfileActions.(TvProfile) -> Boolean) { scope.launch { app.act(id, go) } }
 
+    val shows = showsColour(p)
     LinesPage(p.name, way.back) {
         // Its look
         Lines {
@@ -148,7 +150,7 @@ fun ProfilePage(parts: PhoneParts, id: String, way: AccountWay) {
             LeadsOn(tr("Display name"), p.name) {
                 ask = Ask(tr("Display name"), null, tr("Display name"), start = p.name) { typed -> if (app.edit { v, now -> renameProfile(v, id, typed, now) }) null else tr("Couldn't save the change. Try again.") }
             }
-            ColourRow(p.color) { hex -> if (!hex.equals(p.color, ignoreCase = true)) change { v, now -> recoloured(v, p, hex, now) } }
+            if (shows) ColourRow(p.color) { hex -> if (!hex.equals(p.color, ignoreCase = true)) change { v, now -> recoloured(v, p, hex, now) } }
             if (id == app.active?.syncId) for ((t, words) in PICTURED) if (app.trackerSession(t) != null && !app.wears(t)) key(t) {
                 WorkLine(words()) { app.wear(id, t, true, parts.telling.calls) }
             }

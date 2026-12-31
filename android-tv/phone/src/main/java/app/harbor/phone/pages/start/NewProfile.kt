@@ -1,6 +1,7 @@
 package app.harbor.phone.pages.start
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,7 @@ import app.harbor.phone.look.Type
 import app.harbor.phone.look.cssColor
 import app.harbor.phone.look.press
 import app.harbor.phone.look.semibold
+import app.harbor.phone.look.showsColour
 import app.harbor.phone.pages.settings.Avatars
 import app.harbor.phone.pages.settings.BringRows
 import app.harbor.phone.pages.settings.ColourRow
@@ -132,12 +134,15 @@ private fun Form(app: AppModel, form: ProfileForm, close: () -> Unit, pictures: 
     val draft = form.draft
     val kid = draft.kid
     val main = app.profiles.firstOrNull { it.isPrimary }
+    val own = ownPicture(form)
     LinesPage(tr("profile.new"), close, symbol = "xmark") {
         Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
             FormFace(form, pictures)
             GateField(draft.name, tr("Display name"), next = ImeAction.Done, enter = { focus.clearFocus() }) { form.draft = draft.copy(name = it.take(40)) }
         }
-        Lines(head = tr("Your color")) { ColourRow(draft.colour) { form.draft = draft.copy(colour = it) } }
+        AnimatedVisibility(showsColour(own, draft.avatar?.let { "file:///android_asset$it" })) {
+            Lines(head = tr("Your color")) { ColourRow(draft.colour) { form.draft = form.draft.copy(colour = it) } }
+        }
         if (app.accountEdits.allows(Capability.OtherProfiles)) Lines(foot = tr("A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.")) {
             SwitchLine(tr("Kids profile"), kid != null, change = form::turnKid)
             if (kid != null) KidRows(kid.age, kid.minutes, setAge = { form.draft = draft.copy(kid = kid.copy(age = it)) }, setMinutes = { form.draft = draft.copy(kid = kid.copy(minutes = it)) })
@@ -166,11 +171,14 @@ private fun Form(app: AppModel, form: ProfileForm, close: () -> Unit, pictures: 
     }
 }
 
+@Composable
+private fun ownPicture(form: ProfileForm) = remember(form.picture) { form.picture?.let { runCatching { BitmapFactory.decodeByteArray(it, 0, it.size) }.getOrNull() } }
+
 /** What the profile will look like, and the way to its pictures. */
 @Composable
 private fun FormFace(form: ProfileForm, go: () -> Unit) {
     val draft = form.draft
-    val own = remember(form.picture) { form.picture?.let { runCatching { BitmapFactory.decodeByteArray(it, 0, it.size) }.getOrNull() } }
+    val own = ownPicture(form)
     Box(Modifier.press(go = go).semantics { contentDescription = tr("Choose an avatar") }) {
         Box(Modifier.size(104.dp).clip(CircleShape).background(cssColor(draft.colour)).clearAndSetSemantics { }, Alignment.Center) {
             when {

@@ -26,6 +26,18 @@ struct ProfileTests {
     private let child = Profile(syncId: "t_\(UUID().uuidString)", name: "Child", color: "#60a5fa", isPrimary: false, kid: true)
     private let keys = FaceMemory()
 
+    /// The dots for it stand only where a pick can be seen.
+    @Test func aColourIsOfferedOnlyWhereItShows() {
+        func drawn(_ part: CGFloat) -> UIImage {
+            UIGraphicsImageRenderer(size: CGSize(width: 60, height: 60)).image { $0.cgContext.setFillColor(UIColor.gray.cgColor); $0.fill(CGRect(x: 0, y: 0, width: 60, height: 60 * part)) }
+        }
+        #expect(Face.showsColour(me))
+        #expect(!Face.letsThrough(drawn(1)) && Face.letsThrough(drawn(0.7)))
+        var linked = me
+        linked.avatar = "https://pictures.example/me.jpg"
+        #expect(!Face.showsColour(linked))
+    }
+
     private func door(looks: Bool = true) -> FaceDoor { FaceDoor(keys: keys) { _ in looks } }
     @discardableResult private func allow(_ door: FaceDoor, _ p: Profile) -> Bool { door.allow(app, p, typed: door.stamp(app, p)) }
 
