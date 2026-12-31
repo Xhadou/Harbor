@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
-import { parseStream } from "../src/lib/streams/parser.ts";
+import * as reading from "../src/lib/streams/read-stream.ts";
 import { applyTrust } from "../src/lib/streams/trust.ts";
 import { partitionByExactAnimeEpisode } from "../src/lib/streams/anime-identity-core.ts";
 import { applyStreamPriority } from "../src/lib/streams/priority-partition.ts";
@@ -34,6 +34,8 @@ function fixture(native = false, supplied = streams) {
         progress: (s: Stream[]) => void,
       ) => {
         progress(supplied);
+        // The rest of the addons take a moment: what is there is ranked meanwhile.
+        await new Promise((r) => setTimeout(r, 5));
         return supplied;
       },
     },
@@ -41,7 +43,7 @@ function fixture(native = false, supplied = streams) {
     "./anitomy": { enhanceAnimeStreams: async () => {} },
     "./anime-identity-core": { partitionByExactAnimeEpisode },
     "./library": { fetchLibraryStreams: async () => [] },
-    "./parser": { parseStream },
+    "./read-stream": reading,
     "./trust": { applyTrust },
     "./scoring": scoring,
     "@tauri-apps/api/core": {
@@ -72,7 +74,7 @@ function fixture(native = false, supplied = streams) {
       return mocks[id];
     },
     exports,
-    native ? { __TAURI_INTERNALS__: {} } : {},
+    { setTimeout, clearTimeout, ...(native ? { __TAURI_INTERNALS__: {} } : {}) },
     { now: () => 1000 },
   );
   return {

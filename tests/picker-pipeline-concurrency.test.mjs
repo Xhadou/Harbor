@@ -39,7 +39,8 @@ test("addon settlement cannot overtake asynchronous candidate processing", async
   const h = harness({ anime: true, deferredParse: true });
   h.batch(["late-source"]);
   h.settle();
-  await drain();
+  await h.tick();
+  assert.ok(h.parses.length > 0);
   assert.equal(h.progress.length, 0);
   for (const parse of h.parses) parse.resolve();
   await drain();
@@ -47,9 +48,51 @@ test("addon settlement cannot overtake asynchronous candidate processing", async
   h.controller.abort();
   h.listings.resolve([]);
   h.finish(["late-source"]);
+  for (const check of h.checks) check.resolve({ ok: true, data: {} });
   await drain();
   for (const parse of h.parses) parse.resolve();
   await h.result;
+});
+
+test("an answer that comes as a batch and as progress is ranked once", async () => {
+  const h = harness();
+  h.listings.resolve({ ok: true, data: [] });
+  await drain();
+  await h.tick();
+  const before = h.partials.length;
+  h.batch(["A", "B"]);
+  h.settle();
+  h.batch(["A", "B", "C"]);
+  h.settle();
+  await h.tick();
+  assert.equal(h.partials.length, before + 1);
+  assert.deepEqual(h.progress.at(-1).candidates, ["A", "B", "C"]);
+  h.controller.abort();
+  h.finish([]);
+  h.checks[0].resolve({ ok: true, data: {} });
+  await h.result;
+});
+
+test("a source is read once a search, and its marks stay with the list they were made for", async () => {
+  const h = harness();
+  h.listings.resolve({ ok: true, data: [] });
+  const a = stream("A"),
+    b = stream("B");
+  h.batchStreams([a]);
+  await h.tick();
+  const first = h.partials.at(-1).picker.all[0];
+  h.checks[0].resolve({ ok: true, data: { a: true } });
+  await drain();
+  h.batchStreams([a, b]);
+  await h.tick(300);
+  assert.equal(h.partials.at(-1).picker.all[0].cached.rd, true);
+  assert.equal(first.cached.rd, undefined);
+  h.finishStreams([a, b]);
+  await drain();
+  await h.tick(2000);
+  for (const check of h.checks) check.resolve({ ok: true, data: {} });
+  await h.result;
+  assert.deepEqual(h.read, ["A", "B"]);
 });
 
 function harness({ anime = false, deferredParse = false, preferredAddonId = null } = {}) {
@@ -57,6 +100,7 @@ function harness({ anime = false, deferredParse = false, preferredAddonId = null
     listings = deferred(),
     checks = [],
     parses = [],
+    read = [],
     partials = [],
     progress = [];
   let onBatch,
@@ -107,7 +151,14 @@ function harness({ anime = false, deferredParse = false, preferredAddonId = null
         partitionByExactAnimeEpisode: (streams) => ({ keep: streams, drop: [] }),
       },
       "./library": library,
-      "./parser": { parseStream: (s) => ({ ...s, cached: {}, inLibrary: {}, cacheVerified: {} }) },
+      "./read-stream": load("src/lib/streams/read-stream.ts", {
+        "./parser": {
+          parseStream: (s) => {
+            read.push(s.infoHash);
+            return { ...s, audioLanguages: [], cached: {}, inLibrary: {}, cacheVerified: {} };
+          },
+        },
+      }),
       "./trust": { applyTrust: (streams) => ({ keep: streams, rejected: [] }) },
       "./scoring": {
         computeCorpusStats() {},
@@ -148,6 +199,7 @@ function harness({ anime = false, deferredParse = false, preferredAddonId = null
     listings,
     checks,
     parses,
+    read,
     partials,
     progress,
     settle: () =>
@@ -219,6 +271,7 @@ test("library badges reach partials before slow add-ons and reuse the listing sw
   h.batch(["A"]);
   h.listings.resolve({ ok: true, data: [{ hash: "a", name: "Fixture", id: "one" }] });
   await drain();
+  await h.tick();
   assert.ok(
     h.partials.at(-1).picker.all.find((s) => s.infoHash.toLowerCase() === "a").inLibrary.rd,
   );
@@ -233,12 +286,14 @@ test("an older asynchronous anime partial cannot overwrite a newer one or the fi
   const h = harness({ anime: true, deferredParse: true });
   h.listings.resolve({ ok: true, data: [] });
   await drain();
+  await h.tick();
   h.batch(["A"]);
-  await drain();
+  await h.tick();
   h.batch(["A", "B"]);
   await h.tick(300);
   h.checks[0].resolve({ ok: true, data: {} });
   await drain();
+  await h.tick();
   const newest = h.parses.at(-1);
   newest.resolve();
   await drain();

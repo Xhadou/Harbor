@@ -13,7 +13,8 @@ import { applyStreamPriority } from "./priority-partition";
 import { enhanceAnimeStreams } from "./anitomy";
 import { partitionByExactAnimeEpisode } from "./anime-identity-core";
 import { fetchLibraryStreams, type LibraryListings, type LibraryQuery } from "./library";
-import { parseStream } from "./parser";
+import type { parseStream } from "./parser";
+import { mergedFrom, readStream } from "./read-stream";
 import { applyTrust, type Rejection, type TrustOptions } from "./trust";
 import { computeCorpusStats, rankAndPick, scoreStream, type ScoreOptions } from "./scoring";
 import type { ParsedStream, RankedPicker, Stream } from "./types";
@@ -168,6 +169,7 @@ export async function runPipeline(
   let cacheCheckRequested = false;
   let acceptPartials = true;
   let partialRevision = 0;
+  let partialTimer: number | null = null;
 
   const stopPartials = (): void => {
     acceptPartials = false;
@@ -175,6 +177,10 @@ export async function runPipeline(
     if (cacheCheckTimer != null) {
       window.clearTimeout(cacheCheckTimer);
       cacheCheckTimer = null;
+    }
+    if (partialTimer != null) {
+      window.clearTimeout(partialTimer);
+      partialTimer = null;
     }
   };
   signal.addEventListener("abort", stopPartials, { once: true });
@@ -233,7 +239,7 @@ export async function runPipeline(
 
   const buildPartial = async (addonStreams: Stream[]): Promise<PipelineResult> => {
     const merged = mergeAndDedupe(library, addonStreams);
-    const pre = merged.map(parseStream);
+    const pre = merged.map(readStream);
     if (input.isAnime && input.animeAbsoluteEpisode != null) {
       await enhanceAnimeStreams(pre);
     }
@@ -258,7 +264,17 @@ export async function runPipeline(
     };
   };
 
+  // One addon's answer asks for this twice, as a batch and as progress, and several addons can
+  // answer at once: whatever comes in the same turn is ranked together.
   const emitPartialNow = (): void => {
+    if (!onProgress || signal.aborted || !acceptPartials || partialTimer != null) return;
+    partialTimer = window.setTimeout(() => {
+      partialTimer = null;
+      emitPartial();
+    }, 0);
+  };
+
+  const emitPartial = (): void => {
     if (!onProgress || signal.aborted || !acceptPartials) return;
     const revision = ++partialRevision;
     const progress = latestAddonProgress;
@@ -375,7 +391,7 @@ export async function runPipeline(
   await cacheCheckInFlight;
   await runCacheCheck(merged);
 
-  const preParsed = merged.map(parseStream);
+  const preParsed = merged.map(readStream);
   const verifiedCacheByHash = new Map<string, ParsedStream["cacheVerified"]>();
   const markCacheVerified = (stream: ParsedStream, slug: DebridStore["slug"]) => {
     if (!stream.infoHash) return;
@@ -500,7 +516,7 @@ function mergeAndDedupe(library: Stream[], addons: Stream[]): Stream[] {
       typeof identity === "string" ? JSON.stringify([s.addonUrl, s.addonId, identity]) : identity;
     const prior = seen.get(key);
     if (!prior) {
-      seen.set(key, { ...s, contributors: [{ id: s.addonId, name: s.addonName }] });
+      seen.set(key, mergedFrom(s, [{ id: s.addonId, name: s.addonName }]));
     } else if (s.sources?.length) {
       prior.sources = [...new Set([...(prior.sources ?? []), ...s.sources])];
     }
