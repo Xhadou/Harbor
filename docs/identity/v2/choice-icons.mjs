@@ -57,13 +57,12 @@ const draw = ({ ground: [from, to], body, bake, cut, ink, line, over = "", dots 
   const outline = (d) =>
     `<path d="${d}" fill="none" stroke="${line}" stroke-width="1.6" stroke-linejoin="round"/>`;
   const cuts = [-13, 0, 13].map((x) => score(47 + x, 46, 53 + x, 27, 5));
-  const inside = () => line
-    ? outline(DOME) +
-      `<g clip-path="url(#head)">${outline(CAP)}</g>` +
-      cuts.map(outline).join("")
-    : fill(DOME, body) +
-      `<g clip-path="url(#head)">${fill(CAP, bake)}</g>` +
-      cuts.map((d) => fill(d, cut)).join("");
+  const inside = () =>
+    line
+      ? outline(DOME) + `<g clip-path="url(#head)">${outline(CAP)}</g>` + cuts.map(outline).join("")
+      : fill(DOME, body) +
+        `<g clip-path="url(#head)">${fill(CAP, bake)}</g>` +
+        cuts.map((d) => fill(d, cut)).join("");
   const face = () =>
     shut(27.5, 62, 7, line ? 2 : 4.6, ink) +
     shut(72.5, 62, 7, line ? 2 : 4.6, ink) +
@@ -71,13 +70,22 @@ const draw = ({ ground: [from, to], body, bake, cut, ink, line, over = "", dots 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient><clipPath id="head"><path d="${DOME}"/></clipPath></defs><rect width="100" height="100" fill="url(#g)"/>${over}${dots ? dotted(dots) : `<g transform="translate(50 50) scale(0.7) translate(-50 -49)">${inside()}${face()}</g>`}</svg>`;
 };
 const grid = [10, 20, 30, 40, 50, 60, 70, 80, 90]
-  .map((n) => `<path d="M${n} 0V100M0 ${n}H100" stroke="#fff" stroke-opacity=".12" stroke-width=".4"/>`)
+  .map(
+    (n) =>
+      `<path d="M${n} 0V100M0 ${n}H100" stroke="#fff" stroke-opacity=".12" stroke-width=".4"/>`,
+  )
   .join("");
 const night = { body: "#26262B", bake: "#131316", cut: "#F5F5F7", ink: "#F5F5F7" };
 
 const silver = tone(SILVER);
 const ICONS = {
-  silver: { ground: dark, body: silver.body, bake: silver.bake, cut: silver.crumb, ink: silver.ink },
+  silver: {
+    ground: dark,
+    body: silver.body,
+    bake: silver.bake,
+    cut: silver.crumb,
+    ink: silver.ink,
+  },
   ember: lit(25),
   honey: lit(88),
   moss: lit(145),
@@ -86,7 +94,13 @@ const ICONS = {
   plum: lit(308),
   rose: lit(355),
   "black-cat": { ground: ["#FFFFFF", "#E4E4E8"], ...night },
-  cream: { ground: ["#F6EFE2", "#E6D9C2"], body: "#FFFDF8", bake: "#D9B98A", cut: "#8A5A2B", ink: "#4A3018" },
+  cream: {
+    ground: ["#F6EFE2", "#E6D9C2"],
+    body: "#FFFDF8",
+    bake: "#D9B98A",
+    cut: "#8A5A2B",
+    ink: "#4A3018",
+  },
   blueprint: { ground: ["#1B4F9C", "#123A78"], line: "#FFFFFF", ink: "#FFFFFF", over: grid },
   pixel: { ground: ["#2A2350", "#17122F"], dots: PIXELS },
 };
@@ -121,12 +135,19 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), "loaf-icons-"));
 fs.writeFileSync(path.join(work, "page.html"), page);
 const dom = execFileSync(
   CHROME,
-  ["--headless=new", `--user-data-dir=${path.join(work, "profile")}`, "--virtual-time-budget=20000", "--dump-dom", `file://${path.join(work, "page.html")}`],
+  [
+    "--headless=new",
+    `--user-data-dir=${path.join(work, "profile")}`,
+    "--virtual-time-budget=20000",
+    "--dump-dom",
+    `file://${path.join(work, "page.html")}`,
+  ],
   { maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"], timeout: 60_000 },
 ).toString();
 fs.rmSync(work, { recursive: true, force: true });
 const drawn = JSON.parse(/<pre id="out">(\{.*?\})<\/pre>/s.exec(dom)[1]);
 const out = process.env.OUT ?? path.join(root, "src/assets/app-icons");
 fs.mkdirSync(out, { recursive: true });
-for (const [name, data] of Object.entries(drawn)) fs.writeFileSync(path.join(out, `${name}.png`), Buffer.from(data, "base64"));
+for (const [name, data] of Object.entries(drawn))
+  fs.writeFileSync(path.join(out, `${name}.png`), Buffer.from(data, "base64"));
 console.log(Object.keys(drawn).join(", "));
