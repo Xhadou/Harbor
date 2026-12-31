@@ -76,6 +76,7 @@ public actor HarborAccount: SyncDocs {
     /// protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
     private let ownSync: String
     private let renewals: Renewals
+    private let now: @Sendable () -> Int
     /// Where the React edition finds this session; nil wherever there is none beside this app.
     public nonisolated let shared: SharedSession?
     /// Read by every request, written by sign-in and by a renewal that `Renewals.commitIf` lets store.
@@ -91,6 +92,10 @@ public actor HarborAccount: SyncDocs {
     private static let leaving = "harborLeaving"
     static let knownKey = "harborKnown"
     private static let endedUser = "harborEndedUser"
+    /// When the token that is held arrived, by this device's clock; absent where nobody knows.
+    static let tokenAt = "harborTokenAt"
+    /// How long a token is good for (service/src/auth.ts ACCESS_MS), and how long before its end it counts as over.
+    private static let tokenLifetime = 60 * 60_000, tokenMargin = 10_000
     private static let userAgent = "Mozilla/5.0 (Macintosh) Harbor"
 
     public init(store: Store, secrets: Store, http: HTTPClient = URLSessionHTTP(), api: String = harborService, ownSync: String? = nil,
@@ -103,6 +108,7 @@ public actor HarborAccount: SyncDocs {
         self.ownSync = ownSync ?? api
         session.withLock { $0 = (secrets.string("harborToken"), secrets.string("harborRefresh")) }
         renewals = Renewals(now: now)
+        self.now = now
     }
 
     private var renewalsWired = false
@@ -190,6 +196,7 @@ public actor HarborAccount: SyncDocs {
         session.withLock { $0 = (s.token, s.refresh) }
         setEnded(false)
         Self.put(s, store, secrets)
+        store.set(String(now()), for: Self.tokenAt)
         shared?.write()
     }
 
@@ -201,6 +208,7 @@ public actor HarborAccount: SyncDocs {
 
     static func put(_ s: SignedSession, _ store: Store, _ secrets: Store) {
         store.remove(endedUser)
+        store.remove(tokenAt)
         store.set("true", for: knownKey)
         secrets.set(s.token, for: "harborToken")
         if let refresh = s.refresh { secrets.set(refresh, for: "harborRefresh") } else { secrets.remove("harborRefresh") }
@@ -217,7 +225,7 @@ public actor HarborAccount: SyncDocs {
 
     /// Nothing of a session stays; what the account keeps here isn't touched.
     static func forgetSession(_ store: Store, _ secrets: Store) {
-        for k in [leaving, "harborUser", "harborUserId", "harborEnded", endedUser, "roster"] { store.remove(k) }
+        for k in [leaving, "harborUser", "harborUserId", "harborEnded", endedUser, tokenAt, "roster"] { store.remove(k) }
         for k in ["harborToken", "harborRefresh"] { secrets.remove(k) }
     }
 
@@ -296,7 +304,7 @@ public actor HarborAccount: SyncDocs {
         await renewals.reset()
         let token = session.withLock { s in defer { s = (nil, nil) }; return s.token }
         setEnded(false)
-        for k in [Self.leaving, "harborUser", "harborUserId", "roster"] { store.remove(k) }
+        for k in [Self.leaving, "harborUser", "harborUserId", Self.tokenAt, "roster"] { store.remove(k) }
         for k in ["harborToken", "harborRefresh"] { secrets.remove(k) }
         shared?.write()
         guard let token else { return }
@@ -316,8 +324,9 @@ public actor HarborAccount: SyncDocs {
             let a = try await http.send(HTTPRequest("POST", url, headers: ["Content-Type": "application/json; charset=utf-8"], body: Data(body.utf8)))
             return (a.status, a.text)
         }) else { return false }
-        let session = self.session, secrets = self.secrets, shared = self.shared
+        let session = self.session, secrets = self.secrets, shared = self.shared, store = self.store, at = now()
         return await renewals.commitIf(started) {
+            store.set(String(at), for: Self.tokenAt)
             session.withLock { $0 = (renewed.token, renewed.refresh) }
             secrets.set(renewed.token, for: "harborToken")
             secrets.set(renewed.refresh, for: "harborRefresh")
@@ -344,14 +353,39 @@ public actor HarborAccount: SyncDocs {
         }
     }
 
-    /// A call with the account's own token, made again once where that had run out.
+    /// When the token says it runs out, in milliseconds; nil for one that doesn't say (service/src/auth.ts `accessToken`).
+    static func expiry(of token: String) -> Int? {
+        let parts = token.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 3, parts[0] == "v1" else { return nil }
+        var payload = parts[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        payload += String(repeating: "=", count: (4 - payload.count % 4) % 4)
+        return Data(base64Encoded: payload).flatMap { try? JSON(parsing: $0) }?["e"]?.millis
+    }
+
+    /// Renews a token that has run out before it is sent only to be refused. This device's clock may be wrong: one
+    /// that is behind leaves it to the refusal, and one that is ahead renews no sooner than a token's lifetime after
+    /// the last one arrived.
+    private func renewAhead() async throws {
+        // Read before the token: a renewal that ends in between then counts, and isn't made twice.
+        let began = await renewals.generation
+        guard let token = session.withLock({ $0.token }), let until = Self.expiry(of: token), until <= now() + Self.tokenMargin else { return }
+        if let at = store.string(Self.tokenAt).flatMap(Int.init), now() - at < Self.tokenLifetime - Self.tokenMargin { return }
+        _ = try await renewals.after401(began)
+    }
+
+    /// A call with the account's own token, renewed first where it has run out, and made again once where it was refused.
     private func signed(_ request: (_ bearer: String) -> HTTPRequest) async throws -> HTTPResponse {
         await renewalsReady()
         func once() async throws -> HTTPResponse { try await http.send(request("Bearer \(session.withLock { $0.token } ?? "null")")) }
         do {
-            let began = await renewals.generation
             let epoch = await renewals.epoch
+            // Without a connection nothing else would get through either. Any other failure counts only if the
+            // token is then refused: by this device's clock alone it is not known to be over.
+            var held: Error?
+            do { try await renewAhead() } catch let e as HarborError where e.code == "network" { throw e } catch { held = error }
+            let began = await renewals.generation
             var r = try await once()
+            if r.status == 401, let held, await renewals.generation == began { throw held }
             if r.status == 401, try await renewals.after401(began) { r = try await once() }
             // Still refused, and no sign-in or sign-out came meanwhile: this session is over.
             if r.status == 401, await renewals.epoch == epoch { setEnded(true) } else if r.ok { setEnded(false) }

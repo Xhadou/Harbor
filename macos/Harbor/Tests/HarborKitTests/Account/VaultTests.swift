@@ -422,3 +422,25 @@ private struct P256Peer {
         return shared.withUnsafeBytes { Data($0) }
     }
 }
+
+struct VaultKeyReadTests {
+    /// The keychain, counting what is read from it.
+    private final class Counting: Store {
+        let inner: MemoryStore, reads = Locked<[String]>([])
+        init(_ inner: MemoryStore) { self.inner = inner }
+        func string(_ key: String) -> String? { reads.withLock { $0.append(key) }; return inner.string(key) }
+        func set(_ value: String, for key: String) { inner.set(value, for: key) }
+        func remove(_ key: String) { inner.remove(key) }
+        var keys: [String] { inner.keys }
+    }
+
+    @Test func openingADocumentReadsTheKeyOnce() async {
+        let store = MemoryStore(["harborUserId": "acct"]), secrets = Counting(MemoryStore(["vaultKey.acct": testVaultKey.base64EncodedString()]))
+        let harbor = HarborAccount(store: store, secrets: MemoryStore(), http: StubHTTP { _ in throw Unreachable() }, api: "https://harbor.test")
+        let vault = Vault(store: store, secrets: secrets, harbor: harbor, sync: FakeService())
+        await vault.ingest([["key": "me:vault", "rev": 1, "value": VaultCrypto.sealVault(testVaultKey, context: "acct|me", plain: #"{"stremio":{"authKey":"k"}}"#)]])
+        secrets.reads.withLock { $0 = [] }
+        #expect(await vault.stremioKey("me") == "k")
+        #expect(secrets.reads.withLock { $0 } == ["vaultKey.acct"])
+    }
+}

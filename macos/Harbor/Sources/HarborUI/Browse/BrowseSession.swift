@@ -495,7 +495,8 @@ final class BrowseSession {
     /// The pointer or the keys rest on a card: what opening it needs is asked for now.
     func rested(on t: TitleRef) {
         Task { _ = await resolved(t) }
-        if let art = t.backdrop { ImageCache.shared.prefetch([art], pixels: ImageCache.bucket(TitleView.backdropWidth * 2)) }
+        // At the address the page asks for, or it is fetched twice.
+        if let art = heroArt(t.backdrop, full: app.flag("heroFullQuality")) { ImageCache.shared.prefetch([art], pixels: ImageCache.bucket(TitleView.backdropWidth * 2)) }
     }
 
     func ratings(_ m: Meta) async -> TitleRatings? {

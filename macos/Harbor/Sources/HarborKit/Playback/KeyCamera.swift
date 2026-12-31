@@ -18,7 +18,7 @@ public final class KeyCamera: FilmCamera {
     private let done: AsyncStream<FilmPicture>.Continuation
     private let limits: Limits
     private let reach: @Sendable () -> (any FilmBytes)?
-    private let otherwise: @Sendable () -> (any FilmCamera)?
+    private let otherwise: @Sendable () async -> (any FilmCamera)?
     private static let log = Logger(subsystem: "app.harbor", category: "pictures")
 
     struct State {
@@ -35,7 +35,7 @@ public final class KeyCamera: FilmCamera {
     }
     private let state = OSAllocatedUnfairLock(uncheckedState: State())
 
-    public init(_ url: String, headers: [String: String], limits: Limits = Limits(), for use: Meter.Use? = nil, otherwise: @escaping @Sendable () -> (any FilmCamera)?) {
+    public init(_ url: String, headers: [String: String], limits: Limits = Limits(), for use: Meter.Use? = nil, otherwise: @escaping @Sendable () async -> (any FilmCamera)?) {
         (self.limits, self.otherwise) = (limits, otherwise)
         reach = {
             if url.lowercased().hasPrefix("http") { return FilmReach(url, headers: headers, connections: limits.together + 2, for: use) }
@@ -79,7 +79,7 @@ public final class KeyCamera: FilmCamera {
     /// From here on the other camera takes them.
     private func turn(_ why: String) async {
         Self.log.notice("key pictures: \(why, privacy: .public)")
-        guard let camera = otherwise() else { return }
+        guard let camera = await otherwise() else { return }
         let was = state.withLockUnchecked { s -> State? in
             guard !s.over, s.other == nil else { return nil }
             s.other = camera

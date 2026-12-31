@@ -159,6 +159,8 @@ public struct VodLibrary: Sendable {
         let playlistId: String
         private var films: [VodFilm] = [], series: [VodSeries] = []
         private var seen = Set<String>(), at: [String: Int] = [:]
+        /// The order of the titles as far as it was worked out: places in `films` and `series`.
+        private var filmOrder: [Int] = [], seriesOrder: [Int] = []
 
         init(playlistId: String) { self.playlistId = playlistId }
 
@@ -186,17 +188,43 @@ public struct VodLibrary: Sendable {
             }
         }
 
-        var library: VodLibrary {
+        /// Only what came since the last time is sorted, and put in among the rest: a large library
+        /// is asked for again and again while it arrives, and no title changes once it is in.
+        private static func order(_ order: inout [Int], upTo count: Int, title: (Int) -> String) {
+            guard count > order.count else { return }
+            let new = Array(order.count..<count).stableSorted { JS.localeBefore(title($0), title($1)) }
+            var out: [Int] = []
+            out.reserveCapacity(count)
+            var from = 0
+            for n in new {
+                // The first of those already there that comes after it; equals came first and stay first.
+                var low = from, high = order.count
+                while low < high {
+                    let mid = (low + high) / 2
+                    if JS.localeBefore(title(n), title(order[mid])) { high = mid } else { low = mid + 1 }
+                }
+                out += order[from..<low]
+                out.append(n)
+                from = low
+            }
+            out += order[from...]
+            order = out
+        }
+
+        var library: VodLibrary { mutating get {
             var out = VodLibrary(), series = series
+            let films = films
+            Self.order(&filmOrder, upTo: films.count) { films[$0].title }
+            Self.order(&seriesOrder, upTo: series.count) { series[$0].title }
             for i in series.indices {
                 // Lines without a number get one in the order of their addresses.
                 let none = series[i].episodes.indices.filter { series[i].episodes[$0].episode == 0 }.stableSorted { JS.localeBefore(series[i].episodes[$0].url, series[i].episodes[$1].url) }
                 for (n, e) in none.enumerated() { series[i].episodes[e].episode = n + 1 }
                 series[i].episodes = series[i].episodes.stableSorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
             }
-            out.films = films.stableSorted { JS.localeBefore($0.title, $1.title) }
-            out.series = series.stableSorted { JS.localeBefore($0.title, $1.title) }
+            out.films = filmOrder.map { films[$0] }
+            out.series = seriesOrder.map { series[$0] }
             return out
-        }
+        } }
     }
 }

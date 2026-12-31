@@ -28,23 +28,40 @@ public struct LiveFailure: Error, Sendable, Hashable {
     }
 }
 
+/// What a server calls the copy it sent, to ask later whether it changed.
+public struct LiveStamp: Sendable, Hashable {
+    public var etag: String?
+    public var modified: String?
+    /// It didn't, and nothing was sent.
+    public var unchanged: Bool
+    public init(etag: String? = nil, modified: String? = nil, unchanged: Bool = false) { self.etag = etag; self.modified = modified; self.unchanged = unchanged }
+}
+
 /// How playlists and guides are fetched: in pieces as they arrive, so a large one is never held whole.
 public protocol LiveTransport: Sendable {
     /// `receive` gets the pieces one after another; what it throws ends the transfer and comes out here.
     func fetch(_ request: HTTPRequest, idle: TimeInterval, total: TimeInterval, receive: @escaping @Sendable (Data) throws -> Void) async throws
+    /// `fetch`, telling which copy came. With `If-None-Match` or `If-Modified-Since`, none may.
+    func stamped(_ request: HTTPRequest, idle: TimeInterval, total: TimeInterval, receive: @escaping @Sendable (Data) throws -> Void) async throws -> LiveStamp
 }
 
 public struct URLSessionLive: LiveTransport {
     public init() {}
 
     public func fetch(_ request: HTTPRequest, idle: TimeInterval, total: TimeInterval, receive: @escaping @Sendable (Data) throws -> Void) async throws {
+        _ = try await stamped(request, idle: idle, total: total, receive: receive)
+    }
+
+    public func stamped(_ request: HTTPRequest, idle: TimeInterval, total: TimeInterval, receive: @escaping @Sendable (Data) throws -> Void) async throws -> LiveStamp {
         guard LiveAddress.isWeb(request.url), let url = URL(string: request.url) else { throw LiveFailure("That does not look like a playlist URL. Use an http(s) M3U link or Xtream server.") }
-        var r = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: idle)
+        let conditional = request.headers["If-None-Match"] != nil || request.headers["If-Modified-Since"] != nil
+        // Ignoring remote caches sends "no-cache", which some servers answer with the whole file.
+        var r = URLRequest(url: url, cachePolicy: conditional ? .reloadIgnoringLocalCacheData : .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: idle)
         for (k, v) in request.headers { r.setValue(v, forHTTPHeaderField: k) }
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = idle
         config.timeoutIntervalForResource = total
-        let watcher = Watcher(receive)
+        let watcher = Watcher(receive, conditional: conditional)
         // A session of its own: its queue is busy with the parsing.
         let session = URLSession(configuration: config, delegate: watcher, delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
@@ -62,6 +79,9 @@ public struct URLSessionLive: LiveTransport {
             } onCancel: { task.cancel() }
             note(nil)
         } catch { note(error); throw error }
+        let answer = task.response as? HTTPURLResponse
+        return LiveStamp(etag: answer?.value(forHTTPHeaderField: "ETag"), modified: answer?.value(forHTTPHeaderField: "Last-Modified"),
+                         unchanged: conditional && answer?.statusCode == 304)
     }
 
     // Called on the session's one queue only; `done` is set before the task starts.
@@ -70,8 +90,9 @@ public struct URLSessionLive: LiveTransport {
         private let receive: @Sendable (Data) throws -> Void
         private var failure: Error?
         private var redirects = 0
+        private let conditional: Bool
 
-        init(_ receive: @escaping @Sendable (Data) throws -> Void) { self.receive = receive }
+        init(_ receive: @escaping @Sendable (Data) throws -> Void, conditional: Bool) { self.receive = receive; self.conditional = conditional }
 
         func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
             redirects += 1
@@ -81,7 +102,7 @@ public struct URLSessionLive: LiveTransport {
 
         func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse, completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            if !(200...299).contains(status) { failure = LiveFailure.http(status) }
+            if !(200...299).contains(status), !(conditional && status == 304) { failure = LiveFailure.http(status) }
             completionHandler(failure == nil ? .allow : .cancel)
         }
 
@@ -106,6 +127,12 @@ public struct URLSessionLive: LiveTransport {
 }
 
 extension LiveTransport {
+    /// One that knows nothing of copies: always the whole file.
+    public func stamped(_ request: HTTPRequest, idle: TimeInterval, total: TimeInterval, receive: @escaping @Sendable (Data) throws -> Void) async throws -> LiveStamp {
+        try await fetch(request, idle: idle, total: total, receive: receive)
+        return LiveStamp()
+    }
+
     /// A whole answer of at most `limit` bytes (bounded-response.ts).
     func bytes(_ url: String, agent: String = StreamSetup.userAgent, accept: String, limit: Int = 80 << 20) async throws -> [UInt8] {
         let held = Locked<[UInt8]>([])

@@ -44,8 +44,19 @@ public final class GuideIndex: Sendable {
         var icon: UInt16
     }
 
+    /// Which download this was, where the server names its copies. The address only as a hash:
+    /// these files are not sealed, and an address can hold a sign-in.
+    struct Source: Sendable, Hashable {
+        var url: String
+        var etag: String?
+        var modified: String?
+        /// When the programmes were read, which `fetchedAt` leaves behind each time the server says nothing changed.
+        var readAt: Int
+    }
+
     let records: Data
     let text: Data
+    let source: Source?
     let spans: [String: Range<UInt32>]
     public let channels: [String: GuideChannel]
     /// Their ids in the guide's order.
@@ -54,8 +65,8 @@ public final class GuideIndex: Sendable {
     /// The guide's channels by their bare names, for playlists whose ids don't match.
     private let byName: [String: String]
 
-    init(records: Data, text: Data, spans: [String: Range<UInt32>], channels: [(String, GuideChannel)], fetchedAt: Int) {
-        self.records = records; self.text = text; self.spans = spans; self.fetchedAt = fetchedAt
+    init(records: Data, text: Data, spans: [String: Range<UInt32>], channels: [(String, GuideChannel)], fetchedAt: Int, source: Source? = nil) {
+        self.records = records; self.text = text; self.spans = spans; self.fetchedAt = fetchedAt; self.source = source
         self.channels = Dictionary(channels) { $1 }
         order = channels.map(\.0)
         var names: [String: String] = [:]
@@ -73,6 +84,12 @@ public final class GuideIndex: Sendable {
     }
 
     public var isEmpty: Bool { spans.isEmpty }
+    var readAt: Int { source?.readAt ?? fetchedAt }
+
+    /// The same programmes, confirmed by the server at `time`.
+    func confirmed(at time: Int) -> GuideIndex {
+        GuideIndex(records: records, text: text, spans: spans, channels: order.map { ($0, channels[$0]!) }, fetchedAt: time, source: source)
+    }
     public var programmeCount: Int { records.count / MemoryLayout<Record>.stride }
     public func has(_ id: String) -> Bool { spans[id] != nil }
     func id(named key: String) -> String? { byName[key] }
@@ -119,6 +136,12 @@ public final class GuideIndex: Sendable {
         head["signature"] = .string(signature)
         head["fetchedAt"] = JSON(fetchedAt)
         head["records"] = JSON(records.count)
+        if let source {
+            head["from"] = .string(source.url)
+            head["etag"] = JSON(source.etag)
+            head["modified"] = JSON(source.modified)
+            head["readAt"] = JSON(source.readAt)
+        }
         head["spans"] = .object(JSON.Object(spans.sorted { $0.value.lowerBound < $1.value.lowerBound }.map { ($0.key, [JSON(Int($0.value.lowerBound)), JSON(Int($0.value.upperBound))]) }))
         head["channels"] = .object(JSON.Object(order.map { ($0, [JSON(channels[$0]?.name), JSON(channels[$0]?.icon)]) }))
         let h = JSON.object(head).data
@@ -145,7 +168,10 @@ public final class GuideIndex: Sendable {
         }
         let channels = (head["channels"]?.object ?? JSON.Object()).map { ($0.key, GuideChannel(name: $0.value[0]?.string, icon: $0.value[1]?.string)) }
         let records = d[(start + length)..<(start + length + size)], text = d[(start + length + size)...]
-        let index = GuideIndex(records: records, text: text, spans: spans, channels: channels, fetchedAt: fetchedAt)
+        let source = head["from"]?.string.flatMap { from in
+            head["readAt"]?.int.map { Source(url: from, etag: head["etag"]?.string, modified: head["modified"]?.string, readAt: $0) }
+        }
+        let index = GuideIndex(records: records, text: text, spans: spans, channels: channels, fetchedAt: fetchedAt, source: source)
         // A file cut short must not send a reader past its end.
         for i in 0..<count {
             let r = index.record(i)
@@ -215,7 +241,7 @@ struct GuideBuilder {
         }
     }
 
-    func index(now: Int) -> GuideIndex {
+    func index(now: Int, source: GuideIndex.Source? = nil) -> GuideIndex {
         var order = Array(UInt32(0)..<UInt32(records.count))
         order.sort { a, b in
             let i = Int(a), j = Int(b)
@@ -226,6 +252,6 @@ struct GuideBuilder {
         var bounds = [UInt32](repeating: 0, count: ids.count + 1)
         for o in owner { bounds[Int(o) + 1] += 1 }
         for i in bounds.indices.dropFirst() { bounds[i] += bounds[i - 1] }
-        return GuideIndex(records: sorted.withUnsafeBytes { Data($0) }, text: Data(text), spans: ids.mapValues { bounds[Int($0)]..<bounds[Int($0) + 1] }, channels: channels, fetchedAt: now)
+        return GuideIndex(records: sorted.withUnsafeBytes { Data($0) }, text: Data(text), spans: ids.mapValues { bounds[Int($0)]..<bounds[Int($0) + 1] }, channels: channels, fetchedAt: now, source: source)
     }
 }

@@ -265,6 +265,50 @@ struct LiveLibraryTests {
         #expect(await folder.library(net, now: clock.read).keptGuide("a", urls: urls) == nil)
     }
 
+    @Test func aGuideThatHasNotChangedIsNotSentAgain() async throws {
+        let text = try LiveGoldenTests.golden.get()["guide"]!["text"]!.string!
+        let folder = Folder(), net = StampedLive(Data(text.utf8)), clock = TestClock(now), urls = ["http://e/g?password=secret-pass"]
+        let lib = folder.library(net, now: clock.read)
+        let first = try await lib.fetchGuide("a", urls: urls)
+        #expect(net.asked == [nil])
+        clock.advance(2 * 3_600_000)
+        // A new run, from the file.
+        let next = folder.library(net, now: clock.read)
+        let same = try await next.fetchGuide("a", urls: urls)
+        #expect(net.asked == [nil, "\"v1\""])
+        #expect(same.programmeCount == first.programmeCount && same.channels == first.channels)
+        #expect(same.fetchedAt == clock.read() && same.source?.readAt == now)
+        #expect(await next.isFresh(same))
+        for f in try FileManager.default.contentsOfDirectory(at: folder.url.appendingPathComponent("guides"), includingPropertiesForKeys: nil) {
+            #expect(try Data(contentsOf: f).range(of: Data("secret-pass".utf8)) == nil)
+        }
+        // Read too long ago, it covers too little of what is to come: the whole file again.
+        clock.advance(11 * 3_600_000)
+        let again = try await next.fetchGuide("a", urls: urls)
+        #expect(net.asked == [nil, "\"v1\"", nil])
+        #expect(again.source?.readAt == clock.read())
+    }
+
+    /// Films and series that come in pieces end up, at every step, as if sorted all at once.
+    @Test func aLibraryBuiltInPiecesKeepsTheOrder() {
+        let names = ["b", "A", "é", "e", "10", "2", "a", "Z", "ä", "z"]
+        let channels = (0..<600).map { i in
+            let film = i % 3 != 0
+            return LiveChannel(id: "c\(i)", name: "\(names[i * 7 % names.count]) \(names[i / 10 % names.count])\(i % 50)" + (film ? " (\(1950 + i % 70))" : " S01E\(i % 20)"),
+                               url: "http://h/\(film ? "movie" : "series")/\(i).mkv")
+        }
+        var made = VodLibrary.Building(playlistId: "p")
+        var fed = 0
+        for piece in [1, 0, 13, 200, 1, 385] {
+            made.add(Array(channels[fed..<(fed + piece)]))
+            fed += piece
+            let step = made.library, whole = VodLibrary(Array(channels[..<fed]), playlistId: "p")
+            #expect(step.films == whole.films && step.series == whole.series)
+            #expect(step.films.map(\.title) == step.films.map(\.title).stableSorted(by: JS.localeBefore))
+        }
+        #expect(fed == channels.count)
+    }
+
     /// The list the released app has trouble with: 20,000 channels.
     @Test func twentyThousandChannels() async throws {
         var text = "#EXTM3U\n"
@@ -296,6 +340,24 @@ struct LiveLibraryTests {
         #if !DEBUG
         #expect(total < 1500)
         #endif
+    }
+}
+
+/// A server that names its copy, and keeps which name it was asked about.
+private final class StampedLive: LiveTransport {
+    private let asked_ = Locked<[String?]>([])
+    private let file: Data
+    init(_ file: Data) { self.file = file }
+    var asked: [String?] { asked_.withLock { $0 } }
+
+    func fetch(_ request: HTTPRequest, idle: TimeInterval, total: TimeInterval, receive: @escaping @Sendable (Data) throws -> Void) async throws { try receive(file) }
+
+    func stamped(_ request: HTTPRequest, idle: TimeInterval, total: TimeInterval, receive: @escaping @Sendable (Data) throws -> Void) async throws -> LiveStamp {
+        let known = request.headers["If-None-Match"]
+        asked_.withLock { $0.append(known) }
+        if known == "\"v1\"" { return LiveStamp(etag: "\"v1\"", unchanged: true) }
+        try receive(file)
+        return LiveStamp(etag: "\"v1\"")
     }
 }
 

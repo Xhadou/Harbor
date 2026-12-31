@@ -727,27 +727,30 @@ public final class AppModel {
             kid.continueWatching = await gatherContinue(p)
             try? await Task.sleep(until: settled)
             guard active?.syncId == p.syncId, !Task.isCancelled else { return }
-            homeStands = true
             if byItself { await showWatched(p) } else {
                 if kid != home { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = kid } }
                 kid.keep(p.syncId)
             }
+            homeStands = true
             browseReady()
             return
         }
         var next = HomeContent()
-        next.continueWatching = browse?.named(await gatherContinue(p)) ?? []
-        next.saved = libraryUnread ? home.saved : savedTitles()
+        // Side by side, and shown together: a slow service doesn't hold back the asking for the rows.
+        async let continuing = gatherContinue(p)
         async let picked = heroPicks()
-        let (rows, answered) = await catalogueRows(found), pool = await picked
+        let (rows, answered) = await catalogueRows(found), pool = await picked, going = await continuing
         guard active?.syncId == p.syncId, !Task.isCancelled else { return }
+        next.continueWatching = browse?.named(going) ?? []
+        next.saved = libraryUnread ? home.saved : savedTitles()
         if answered { rowsRead = nowMs() }
         allRows = rows; rowsOf = p.syncId; heroPool = pool
         if byItself {
-            homeStands = true
             await showWatched(p)
             guard active?.syncId == p.syncId, !Task.isCancelled else { return }
             arrangeRows(byItself: true)
+            // Only now: whoever waits for Home would otherwise find it without its rows.
+            homeStands = true
         } else {
             next.rows = arranged(allRows)
             next.hero = hero(next.rows)
@@ -1110,6 +1113,7 @@ public final class AppModel {
 
     /// Command-R and a page's own Refresh: whatever is in front is asked for and built again, and Home behind it.
     public func reload() {
+        mind.details.clear()
         guard let p = active, let old = browse, phase == .main, !covered else { return refreshHome() }
         homeTask?.cancel()
         homeTask = Task {
@@ -1283,15 +1287,20 @@ public final class AppModel {
     public func meta(_ ref: TitleRef) async throws -> Meta { try await meta(ref, by: nil) }
 
     /// `by`: as whoever pressed reads it, who may not be on any more.
-    func meta(_ ref: TitleRef, by w: Presser?) async throws -> Meta {
+    /// `lately`: what was read a little while ago will do, and is kept for the next who asks so (the title page).
+    func meta(_ ref: TitleRef, by w: Presser?, lately: Bool = false) async throws -> Meta {
         // A file nobody knows the title of: there is no one to ask.
         if LocalFile.isOwnId(ref.id) || PastedLink.isOwnId(ref.id) { throw CancellationError() }
         let browse = w.map(\.browse) ?? browse, addons = w?.addons ?? addons, settings = w.map(\.settings) ?? settings, cinemeta = w?.cinemeta ?? flag("cinemetaEnabled")
         let ref = await browse?.resolved(ref) ?? ref
         if let b = browse, b.isKid, !b.offered(ref), await !b.fits(ref) { throw CancellationError() }
         let strict = browse?.sources(addons).strict == true
+        let from = MetaSources.ordered(addons, settings)
+        let question = KeptDetails.Question(profile: active?.syncId, type: ref.type, id: ref.id, addons: from.map(\.base), strict: strict, cinemeta: cinemeta, settings: settings)
+        if lately, let had = mind.details.get(question) { return mind.keep(had, for: ref.id) }
         do {
-            let m = try await client.meta(MetaSources.ordered(addons, settings), type: ref.type, id: ref.id, name: ref.name, strict: strict, cinemeta: cinemeta)
+            let m = try await client.meta(from, type: ref.type, id: ref.id, name: ref.name, strict: strict, cinemeta: cinemeta)
+            if lately { mind.details.put(m, for: question) }
             return w.map(isOn) == false ? m : mind.keep(m, for: ref.id)
         } catch where strict && ref.isMovie {
             // No installed addon knows the film: what the card said still plays it.

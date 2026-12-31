@@ -61,8 +61,11 @@ final class Extras {
 
     /// Who takes the seek bar's pictures of this film.
     func camera(for source: OpenedSource, use: Meter.Use?) -> (any FilmCamera)? {
-        KeyCamera(source.url, headers: source.headers, for: use) { [engine = engine()] in engine.map { EngineCamera(source, engine: $0) } }
+        // The engine starts only for a film that needs it: the first one's pictures mostly don't.
+        KeyCamera(source.url, headers: source.headers, for: use) { [weak self] in await self?.engineCamera(source) }
     }
+
+    private func engineCamera(_ source: OpenedSource) -> (any FilmCamera)? { engine().map { EngineCamera(source, engine: $0) } }
 
     /// The Rust helpers, started on first use; nil in a build without them.
     func engine() -> Engine? {

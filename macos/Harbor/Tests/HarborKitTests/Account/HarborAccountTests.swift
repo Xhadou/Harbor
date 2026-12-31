@@ -250,3 +250,99 @@ struct HarborAccountTests {
         #expect(Array(urls.suffix(2)) == ["https://b.test/sync/v1/push", "https://a.test/sync/v1/push"])
     }
 }
+
+/// A token that says when it runs out is renewed before it is sent, whatever this device's clock says.
+struct TokenExpiryTests {
+    private let store = MemoryStore(), clock = TestClock()
+    private let hour = 60 * 60_000
+
+    /// As service/src/auth.ts `accessToken` makes one.
+    private static func token(_ until: Int, _ n: Int = 0) -> String {
+        let payload = Data(#"{"a":"acct","s":"s\#(n)","e":\#(until)}"#.utf8).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+        return "v1.\(payload).sig"
+    }
+
+    /// Takes the token it gave last, or `held`; `skew` is how far this device's clock is ahead of the service's.
+    private final class Service: Sendable {
+        let state: Locked<(token: String, renewals: Int, renewalStatus: Int, offline: Bool)>
+        let http: StubHTTP
+        init(_ held: String, clock: TestClock, skew: Int = 0) {
+            let state = Locked((token: held, renewals: 0, renewalStatus: 200, offline: false))
+            self.state = state
+            http = StubHTTP { r in
+                if state.withLock({ $0.offline }) { throw Unreachable() }
+                if r.url.hasSuffix("/token/refresh") {
+                    return state.withLock { s in
+                        s.renewals += 1
+                        if s.renewalStatus != 200 { return HTTPResponse(s.renewalStatus, "{}") }
+                        s.token = TokenExpiryTests.token(clock.now - skew + 60 * 60_000, s.renewals)
+                        return HTTPResponse(200, JSON.object(["token": .string(s.token), "refresh": "r2"]).serialized)
+                    }
+                }
+                return state.withLock { r.headers["Authorization"] == "Bearer \($0.token)" } ? HTTPResponse(200, #"{"docs":[]}"#) : HTTPResponse(401, #"{"error":"auth_required"}"#)
+            }
+        }
+        var renewals: Int { state.withLock { $0.renewals } }
+    }
+
+    private func account(_ service: Service, _ token: String) -> HarborAccount {
+        HarborAccount(store: store, secrets: MemoryStore(["harborToken": token, "harborRefresh": "r1"]), http: service.http, api: "https://harbor.test", now: clock.read)
+    }
+
+    @Test func theEndIsReadFromTheToken() {
+        #expect(HarborAccount.expiry(of: Self.token(1_700_000_123_456)) == 1_700_000_123_456)
+        for other in ["t1", "a.b.c", "v1.!!.sig", ""] { #expect(HarborAccount.expiry(of: other) == nil) }
+    }
+
+    @Test func aTokenThatHasRunOutIsRenewedBeforeItIsSent() async throws {
+        let old = Self.token(clock.now - 1), service = Service("other", clock: clock)
+        let account = account(service, old)
+        async let one = account.state(), two = account.state()
+        _ = try await (one, two)
+        #expect(service.renewals == 1)
+        #expect(service.http.sent.map { URL(string: $0.url)!.lastPathComponent } == ["refresh", "state", "state"])
+        #expect(!account.ended)
+    }
+
+    @Test func aTokenThatStillHoldsIsSentAsItIs() async throws {
+        let token = Self.token(clock.now + hour), service = Service(token, clock: clock)
+        _ = try await account(service, token).state()
+        #expect(service.renewals == 0 && service.http.sent.count == 1)
+    }
+
+    @Test func aClockThatIsAheadRenewsNoMoreThanOnceInATokensLife() async throws {
+        // Every new token reads as run out already.
+        let old = Self.token(clock.now - 2 * hour), service = Service(old, clock: clock, skew: 2 * hour)
+        let account = account(service, old)
+        for _ in 0..<4 { _ = try await account.state(); clock.advance(10 * 60_000) }
+        #expect(service.renewals == 1)
+        clock.advance(20 * 60_000)
+        _ = try await account.state()
+        #expect(service.renewals == 2 && !account.ended)
+    }
+
+    @Test func aClockThatIsBehindLeavesItToTheRefusal() async throws {
+        let old = Self.token(clock.now + hour), service = Service("other", clock: clock, skew: -2 * hour)
+        _ = try await account(service, old).state()
+        #expect(service.renewals == 1)
+        #expect(service.http.sent.map { URL(string: $0.url)!.lastPathComponent } == ["state", "refresh", "state"])
+    }
+
+    @Test func withoutAConnectionTheEarlyRenewalFailsAsTheRequestWould() async {
+        let old = Self.token(clock.now - 1), service = Service(old, clock: clock)
+        service.state.withLock { $0.offline = true }
+        let account = account(service, old)
+        await #expect(throws: networkFailure()) { try await account.state() }
+        #expect(service.http.sent.count == 1 && account.signedIn && !account.ended)
+    }
+
+    @Test func aBusyServiceIsAskedOnceAndCountsOnlyWhereTheTokenIsRefused() async throws {
+        let old = Self.token(clock.now - 1), good = Service(old, clock: clock), refusing = Service("other", clock: clock)
+        for s in [good, refusing] { s.state.withLock { $0.renewalStatus = 503 } }
+        _ = try await account(good, old).state()
+        let account = account(refusing, old)
+        await #expect(throws: HarborError.self) { try await account.state() }
+        #expect(good.renewals == 1 && refusing.renewals == 1 && !account.ended)
+    }
+}

@@ -177,7 +177,12 @@ public actor Vault {
         return VaultCrypto.keyId(of: raw) == kid ? .ready : .locked
     }
 
-    func usableKey() -> Data? { status() == .ready ? storedKey() : nil }
+    /// As `status` says `.ready`, with the keychain asked once: every opened document comes through here.
+    func usableKey() -> Data? {
+        guard let raw = storedKey() else { return nil }
+        if let kid = accountKid(), VaultCrypto.keyId(of: raw) != kid { return nil }
+        return raw
+    }
 
     func storeKey(_ raw: Data) {
         guard let account = harbor.accountId else { return }

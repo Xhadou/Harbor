@@ -92,10 +92,12 @@ final class SourceDesk {
         let wanted = DebridLibrary.Query(model.asked(request)), libraries = Task { let l = await desk.libraries(); held = l; return l }
         defer { libraries.cancel() }
         if own.isEmpty {
+            // Looked at before `answers`, which takes what was asked ahead.
+            let head = auto == nil ? nil : await model.client.askedAhead(all, brief.question, model.ahead)
             let search = model.client.answers(all, brief.question, choices: choices, plugins: plugins.isEmpty ? nil : model.pluginAnswers(request), ahead: model.ahead)
             askedIds = search.asked
             withAnimation(Motion.quick) { pending = search.asked }
-            if await listen(search.answers, desk: desk, began: began, partial: partial, auto: auto, host: host) { return }
+            if await listen(search.answers, desk: desk, began: began, head: head, partial: partial, auto: auto, host: host) { return }
         } else { streams[0] = own }
         guard !Task.isCancelled else { return }
         let mine = Task {
@@ -140,11 +142,13 @@ final class SourceDesk {
     private enum Event { case answer(AddonAnswer), look }
 
     /// The answers as they come. True: the best of them may start already, and is first in `order`.
-    private func listen(_ answers: AsyncStream<AddonAnswer>, desk: DebridDesk, began: ContinuousClock.Instant, partial: Bool, auto: AutoPick?, host: @MainActor () -> RoomSource?) async -> Bool {
+    private func listen(_ answers: AsyncStream<AddonAnswer>, desk: DebridDesk, began: ContinuousClock.Instant, head: AnswersAhead.Head?, partial: Bool, auto: AutoPick?, host: @MainActor () -> RoomSource?) async -> Bool {
         let (events, out) = AsyncStream<Event>.makeStream()
         let feed = Task { for await a in answers { out.yield(.answer(a)) }; out.finish() }
         var drawn = ContinuousClock.now - .seconds(1), late: Task<Void, Never>?, checked: Task<Void, Never>?
         var auto = auto, answered: [String] = [], first: ContinuousClock.Instant?, looked = 0, slow = false, wake: Task<Void, Never>?, patience = began
+        // What the waits count from, and the answers that were here already, which have to be in first.
+        var start = began, head = head, missing = head?.ready ?? []
         func look(in seconds: Double) {
             wake?.cancel()
             wake = Task { try? await Task.sleep(for: .seconds(seconds)); if !Task.isCancelled { out.yield(.look) } }
@@ -158,6 +162,7 @@ final class SourceDesk {
         for await event in events {
             if case .answer(let answer) = event {
                 answered.append(answer.id)
+                missing.remove(answer.place)
                 if let i = pending.firstIndex(of: answer.id) { withAnimation(Motion.quick) { _ = pending.remove(at: i) } }
                 if answer.failure == nil { streams[answer.place] = answer.streams } else { withAnimation(Motion.quick) { failures.append(answer) } }
                 if answer.streams.isEmpty, !(gaveUp && auto != nil) { if auto == nil || first == nil { continue } } else if first == nil { first = .now }
@@ -172,6 +177,13 @@ final class SourceDesk {
                 guard answered.count < askedIds.count else {
                     if awaited != nil { withAnimation(Motion.quick) { awaited = nil } }
                     continue
+                }
+                if let had = head, missing.isEmpty {
+                    head = nil
+                    if had.since.duration(to: .now).seconds >= AutoSettle.late {
+                        start = had.since
+                        if first != nil, let at = had.first { first = max(at, had.since) }
+                    }
                 }
                 let since = first.map { $0.duration(to: .now).seconds }
                 if let since, !services.slugs.isEmpty {
@@ -191,7 +203,7 @@ final class SourceDesk {
                 let now = await ranked(), (choice, list) = await candidates(now, wish, host()), settle = AutoSettle()
                 if Task.isCancelled { return false }
                 if gaveUp { out.yield(.look); continue }
-                let at = AutoSettle.Now(sinceStart: began.duration(to: .now).seconds, sinceFirst: first.map { $0.duration(to: .now).seconds }, asked: askedIds, answered: answered, resumes: wish.last)
+                let at = AutoSettle.Now(sinceStart: start.duration(to: .now).seconds, sinceFirst: first.map { $0.duration(to: .now).seconds }, asked: askedIds, answered: answered, resumes: wish.last)
                 let (go, again) = settle.ready(at, choice, list)
                 if go, model?.starting(list, host: host()) != nil {
                     order = list

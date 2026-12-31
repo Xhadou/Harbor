@@ -9,6 +9,8 @@ struct KidsControls: View {
     @State private var height: CGFloat = 0
     @State private var bottomHeight: CGFloat = 0
     private var state: PlayerState { model.state }
+    @Environment(\.barsShown) private var barsShown
+    @State private var shownAt = LastShown<Double>()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -36,7 +38,7 @@ struct KidsControls: View {
     private var bottom: some View {
         VStack(spacing: 18) {
             HStack(spacing: 16) {
-                Text(clockText(model.scrubbing ?? state.position)).frame(width: 60, alignment: .leading)
+                Text(clockText(model.scrubbing ?? shownAt(barsShown) { state.position })).frame(width: 60, alignment: .leading)
                 SeekBar(model: model)
                 Text(clockText(state.duration ?? 0)).frame(width: 60, alignment: .trailing)
             }

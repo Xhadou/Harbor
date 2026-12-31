@@ -70,7 +70,9 @@ struct RealDebrid: DebridService {
     /// The torrent once it is here. What isn't held already is taken off the account again.
     private func waitFor(_ id: String, _ fileIdx: Int?, _ episode: EpisodeHint?) async throws -> JSON {
         var selected = false
-        for _ in 0..<18 {
+        // A file the service holds is ready almost at once, so the first looks come soon; then they slow down.
+        var wait = 120, waited = 0
+        while waited < 10_800 {
             if Task.isCancelled { throw DebridFailure.aborted }
             let info = try await get("/torrents/info/\(id)"), status = info["status"].text ?? ""
             func give(_ code: String) async -> DebridFailure { await drop(id); return DebridFailure(code) }
@@ -86,9 +88,13 @@ struct RealDebrid: DebridService {
                 if ids.isEmpty { throw await give("no-video-file") }
                 _ = try await post("/torrents/selectFiles/\(id)", [("files", ids.map(String.init).joined(separator: ","))])
                 selected = true
+                wait = 120
             default: break
             }
-            try await pause(600)
+            let step = min(wait, 10_800 - waited)
+            try await pause(step)
+            waited += step
+            wait = min(600, wait * 2)
         }
         await drop(id)
         throw DebridFailure("timeout")

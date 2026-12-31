@@ -232,6 +232,9 @@ public struct AutoSettle: Sendable {
     /// The whole search gives up after this, and the list is the viewer's.
     public static let most = 45.0
     public static let least = 1.5
+    /// Addons asked ahead this long before Play aren't just taking their usual time where one is still silent:
+    /// the waits then count from the asking.
+    public static let late = 5.0
     static let forEpisode = 4.0, cap = 10.0, grace = 0.35, share = 0.8
     /// How long the addon of last time is waited for while another source could start; longer where a season is to
     /// keep to its source.

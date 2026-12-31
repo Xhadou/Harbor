@@ -107,6 +107,7 @@ struct PlayerScreen: View {
         return Group {
             if model.kid { KidsControls(model: model) } else { ControlsOverlay(model: model) }
         }
+        .environment(\.barsShown, shown)
         .overlayPreferenceValue(ControlPlaces.self) { PanelHost(model: model, places: $0) }
         .opacity(shown ? 1 : 0)
         .allowsHitTesting(shown)

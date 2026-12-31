@@ -72,6 +72,13 @@ extension AddonClient {
         return (asked.map(\.1.id), stream)
     }
 
+    /// How long the addons `answers` would ask have had already; nil unless `ahead` has asked every one.
+    public func askedAhead(_ addons: [Addon], _ question: SourceQuestion, _ ahead: AnswersAhead) async -> AnswersAhead.Head? {
+        var keys: [Int: String] = [:]
+        for (i, addon) in addons.enumerated() { if let plan = question.plan(addon) { keys[i] = address(addon, plan) } }
+        return await ahead.head(keys)
+    }
+
     /// Asks the addons for a video that may be played next, and leaves what they say with `ahead`.
     public func askAhead(_ addons: [Addon], _ question: SourceQuestion, choices: StreamChoices, plugins: (@Sendable (Addon) async throws -> JSON)? = nil, _ ahead: AnswersAhead, keeps: Duration? = nil) async {
         for addon in addons {

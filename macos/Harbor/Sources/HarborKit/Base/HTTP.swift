@@ -66,8 +66,15 @@ extension HTTPClient {
 
 /// The real network, with the TV app's timeouts (10 s to connect, 25 s to read).
 public struct URLSessionHTTP: HTTPClient {
-    private let own: Own
-    private var session: URLSession { own.session }
+    let session: URLSession
+    /// One for every client, so a connection one of them opened serves the next. It is never invalidated.
+    private static let usual: URLSession = {
+        let c = URLSessionConfiguration.default
+        c.timeoutIntervalForRequest = 25
+        c.timeoutIntervalForResource = 60
+        c.waitsForConnectivity = false
+        return .counted(c)
+    }()
     private static let patient: URLSession = {
         let c = URLSessionConfiguration.default
         c.timeoutIntervalForRequest = 130
@@ -75,24 +82,8 @@ public struct URLSessionHTTP: HTTPClient {
         c.waitsForConnectivity = false
         return .counted(c)
     }()
-    /// A session with a delegate stays for good unless it is told that nothing more comes.
-    private final class Own: Sendable {
-        let session: URLSession, mine: Bool
-        init(_ session: URLSession, mine: Bool) { self.session = session; self.mine = mine }
-        deinit { if mine { session.finishTasksAndInvalidate() } }
-    }
 
-    public init(session: URLSession? = nil) {
-        if let session {
-            own = Own(session, mine: false)
-        } else {
-            let c = URLSessionConfiguration.default
-            c.timeoutIntervalForRequest = 25
-            c.timeoutIntervalForResource = 60
-            c.waitsForConnectivity = false
-            own = Own(.counted(c), mine: true)
-        }
-    }
+    public init(session: URLSession? = nil) { self.session = session ?? Self.usual }
 
     public func send(_ request: HTTPRequest) async throws -> HTTPResponse {
         guard let url = URL(string: request.url) else { throw Unreachable() }

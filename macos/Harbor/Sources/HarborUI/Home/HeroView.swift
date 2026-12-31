@@ -39,6 +39,7 @@ struct HeroView: View {
     private static let slide = Animation.timingCurve(0.32, 0.72, 0.24, 1, duration: 0.72)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.cardLook) private var look
+    @Environment(\.displayScale) private var displayScale
 
     private var index: Int { shown.flatMap { id in items.firstIndex { $0.id == id } } ?? 0 }
 
@@ -93,7 +94,11 @@ struct HeroView: View {
         .onScrollVisibilityChange(threshold: 0.1) { inView = $0 }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .runsTrailer(trailer, .home, model: model, title: item, wanted: home && model.settings?["heroTrailers"]?.bool == true && inFront && drag == nil)
-        .task(id: items.map(\.id)) { ImageCache.shared.prefetch(items.compactMap { heroArt($0.backdrop, full: look.fullHero) }, pixels: ImageCache.bucket((look.fullHero ? 1920 : 1280) * 2)) }
+        .task(id: Ahead(ids: items.map(\.id), pixels: ahead)) {
+            // Not at every step of a window being resized.
+            guard let ahead, (try? await Task.sleep(for: .milliseconds(200))) != nil else { return }
+            ImageCache.shared.prefetch(items.compactMap { heroArt($0.backdrop, full: look.fullHero) }, pixels: ahead)
+        }
         .task(id: item.id) {
             let desk = model.extras.hero
             await desk.learn(item)
@@ -110,6 +115,17 @@ struct HeroView: View {
     }
 
     private struct Turn: Equatable { var id: String; var runs: Bool }
+    private struct Ahead: Equatable { var ids: [String]; var pixels: Int? }
+    /// What the slides will ask for, once the page's width is known.
+    private var ahead: Int? {
+        width > 0 ? Self.picturePixels(width: width + Chrome.shared.inset, height: height, perPoint: displayScale * Chrome.shared.scale, full: look.fullHero) : nil
+    }
+
+    /// The long side a big picture is decoded at: the screen's own dots where it is shown, so two fit in
+    /// memory rather than one. The height counts for a picture wider than the frame, which fills it from there.
+    static func picturePixels(width: CGFloat, height: CGFloat, perPoint: CGFloat, full: Bool) -> Int {
+        ImageCache.bucket(min(max(width, height * 2.4) * perPoint, full ? 3840 : 2560))
+    }
     private var inFront: Bool { model.pages.isEmpty && !model.playerCovers && model.trailer == nil && model.phase == .main }
     private var runs: Bool { items.count > 1 && !over && drag == nil && inView && inFront && !(home && trailer.showing) }
     /// From one slide to the next, the part beneath the sidebar with it.
@@ -197,16 +213,21 @@ private struct HeroSlide: View, @MainActor Equatable {
     let home: Bool
     let opens: Bool
     @Environment(\.cardLook) private var look
+    @Environment(\.displayScale) private var displayScale
 
     static func == (a: Self, b: Self) -> Bool { a.title == b.title && a.height == b.height && a.trailer === b.trailer && a.home == b.home && a.opens == b.opens }
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             ZStack {
-                RemoteImage(heroArt(title.backdrop, full: look.fullHero), width: look.fullHero ? 1920 : 1280, height: height)
-                    .frame(minWidth: 0, maxWidth: .infinity)
-                    .frame(height: height)
-                    .clipped()
+                GeometryReader { g in
+                    let pixels = HeroView.picturePixels(width: g.size.width, height: height, perPoint: displayScale * Chrome.shared.scale, full: look.fullHero)
+                    // RemoteImage takes points and counts two dots to each.
+                    RemoteImage(g.size.width > 0 ? heroArt(title.backdrop, full: look.fullHero) : nil, width: CGFloat(pixels) / 2, height: 0, sharpens: true)
+                        .frame(width: g.size.width, height: height)
+                        .clipped()
+                }
+                .frame(height: height)
                 if let trailer { BackdropReel(trailer: trailer).frame(height: height) }
                 HeroShade(strength: look.heroShadow)
             }

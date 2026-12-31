@@ -56,15 +56,19 @@ private struct LiveSeekBar: View {
     private static let window = 300.0, edge = 12.0
     @State private var hover: CGFloat?
     @State private var scrub: CGFloat?
+    @Environment(\.barsShown) private var barsShown
+    @State private var shownFilm = LastShown<(at: Double, read: Double)>()
 
     var body: some View {
         GeometryReader { g in
             let w = g.size.width
-            let back = scrub.map { (1 - Double($0)) * Self.window } ?? max(0, length - model.at - Self.edge)
+            let film = shownFilm(barsShown) { (at: model.at, read: model.at + model.state.bufferedAhead) }
+            let back = scrub.map { (1 - Double($0)) * Self.window } ?? max(0, length - film.at - Self.edge)
             let at = CGFloat(min(max(1 - back / Self.window, 0), 1)), look = model.extras.seekLook, h = look.height(hovered: hover != nil, dragged: scrub != nil)
             // What is read is all there is of a channel, but for the edge it is kept behind.
-            let read = 1 - max(0, length - (model.at + model.state.bufferedAhead) - Self.edge) / Self.window
+            let read = 1 - max(0, length - film.read - Self.edge) / Self.window
             SeekTrack(look: look, played: at, ahead: CGFloat(min(max(read, Double(at)), 1)), hovered: hover != nil, dragged: scrub != nil) { _, _ in EmptyView() }
+            .animation(nil, value: at)
             .frame(height: h)
             .overlay(alignment: .bottomLeading) {
                 if let x = scrub ?? hover {

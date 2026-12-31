@@ -65,7 +65,8 @@ final class LiveModel {
     var removing: PlaylistSource?
 
     @ObservationIgnored private var base: Lineup.Base?
-    @ObservationIgnored private(set) var inRegion: [LiveChannel] = []
+    /// The networks everybody knows, which the guide starts with.
+    @ObservationIgnored private(set) var famous: [LiveChannel] = []
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var guiding: Task<Void, Never>?
     @ObservationIgnored private var ticking: Task<Void, Never>?
@@ -157,7 +158,7 @@ final class LiveModel {
 
     private func clear() {
         turn += 1; frontTurn += 1
-        base = nil; playlist = nil; lineup = nil; topRows = []; home = nil; front = Front(); inRegion = []
+        base = nil; playlist = nil; lineup = nil; topRows = []; home = nil; front = Front(); famous = []
         guide = nil; guideError = nil; guideLoading = false; refreshing = false
         guiding?.cancel()
         find()
@@ -213,7 +214,7 @@ final class LiveModel {
         var base: Lineup.Base
         var lineup: Lineup
         var home: LiveHome
-        var inRegion: [LiveChannel]
+        var famous: [LiveChannel]
         var topRows: [TopRow]
     }
 
@@ -226,7 +227,7 @@ final class LiveModel {
             let found = TopNetworks.resolve(near, r.networks)
             if !found.isEmpty { rows.append((r, found)) }
         }
-        return Derived(base: base, lineup: lineup, home: LiveHome(lineup.channels), inRegion: near, topRows: rows)
+        return Derived(base: base, lineup: lineup, home: LiveHome(lineup.channels), famous: TopNetworks.famous(rows.map(\.row), among: near), topRows: rows)
     }
 
     @concurrent private nonisolated static func matched(_ g: GuideIndex, _ p: LivePlaylist, _ offset: Double, _ overrides: [String: String]) async -> GuideMatch {
@@ -246,7 +247,7 @@ final class LiveModel {
             var match: GuideMatch?
             if rebuild, let index { match = await Self.matched(index, p, offset, overrides) }
             guard mine == turn else { return }
-            base = made.base; lineup = made.lineup; home = made.home; inRegion = made.inRegion; topRows = made.topRows
+            base = made.base; lineup = made.lineup; home = made.home; famous = made.famous; topRows = made.topRows
             if let match { guide = match }
             phase = .ready
             find()

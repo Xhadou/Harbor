@@ -90,7 +90,7 @@ final class TitleModel {
 
     func load(_ model: AppModel) async {
         do {
-            let m = try await model.meta(ref)
+            let m = try await model.meta(ref, by: nil, lately: true)
             meta = m
             ref = TitleRef(m).merging(ref)
             if model.browse?.sources(model.addons).strict == true { await sourced(model) }
@@ -163,7 +163,7 @@ final class TitleModel {
                 }
             }
             Task { await fill(b, m) }
-            if !kid { await honours(m, b) }
+            if !kid { Task { await honours(m, b) } }
             return
         }
         async let found = b.tmdb.extras(key, m, region: b.browsing.options.region, kidsOn: kid ? b.browsing.clock.today : nil, options: b.browsing.options)
@@ -191,12 +191,12 @@ final class TitleModel {
             if people.first?.number != 0 { people = people.filter { seen.remove($0.id) != nil } }
             related = like.map(TitleRef.init)
         }
-        async let rest: Void = kid ? () : honours(m, b)
+        // Its prizes come from slow places: the page's marks and lists don't wait for them.
+        if !kid { Task { await honours(m, b) } }
         Task { await fill(b, m) }
         if !kid { Task { await backgrounds(m, b) }; Task { await explain(m, b) } }
         let s = await part
         if let s, s.parts.count > 1 { withAnimation(Motion.quick) { series = s } }
-        await rest
     }
 
     /// fanart.tv's logo and picture, where nobody else had one.
