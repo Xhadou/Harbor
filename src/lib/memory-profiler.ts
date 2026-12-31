@@ -208,7 +208,7 @@ function pushSample(kind: SampleKind, label: string, detail?: Record<string, unk
   listeners.forEach((fn) => fn());
 }
 
-export function getInstrumentationSupport(): DumpCapabilities {
+function getInstrumentationSupport(): DumpCapabilities {
   let longTasks = false;
   let loaf = false;
   try {

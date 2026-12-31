@@ -15,9 +15,9 @@
 // thumbnails, transcode, DVR, subtitle extract, autosync or trailers.
 
 use crate::{
-    crash_report, diagnostics, download, fonts, gamepad, http_fetch, local_lib,
-    media_server, power, proc_mem, settings_store, stream_proxy, streams, stremio_auth,
-    subtitle_credentials, temp_prune, torrent_engine, transcode, web_server,
+    crash_report, download, fonts, gamepad, http_fetch, local_lib, media_server, power, proc_mem,
+    settings_store, stream_proxy, streams, stremio_auth, subtitle_credentials, temp_prune,
+    torrent_engine, transcode, web_server,
 };
 
 // Desktop answers this from dlna.rs, but that module is #[cfg(desktop)] because
@@ -121,8 +121,6 @@ pub fn run() {
             crate::download_files::download_file_info,
             crate::download_files::download_delete_file,
             crate::download_files::harbor_download_dir,
-            diagnostics::diagnostics_collect,
-            diagnostics::diagnostics_cleanup,
             proc_mem::harbor_process_memory,
             temp_prune::temp_usage_bytes,
             temp_prune::temp_clear,

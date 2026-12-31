@@ -10,7 +10,6 @@ mod cast_subs;
 #[cfg(desktop)]
 mod context_review;
 mod crash_report;
-mod diagnostics;
 mod download;
 mod download_file_policy;
 mod download_files;
@@ -774,8 +773,6 @@ pub fn run() {
             settings_store::secrets_write,
             media_server::media_server_request,
             proc_mem::harbor_process_memory,
-            diagnostics::diagnostics_collect,
-            diagnostics::diagnostics_cleanup,
             trailer::fetch_trailer,
             trailer::resolve_youtube_stream,
             profile_audio::resolve_profile_audio,

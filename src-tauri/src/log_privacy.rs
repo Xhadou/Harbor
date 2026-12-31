@@ -227,4 +227,47 @@ mod tests {
         assert!(!output.contains("old-api-key"));
         std::fs::remove_file(path).unwrap();
     }
+
+    #[test]
+    fn redacts_authorization_bearer() {
+        let out = scrub("Authorization: Bearer abc123DEF456ghi789JKL");
+        assert!(out.contains("Bearer [REDACTED]"));
+        assert!(!out.contains("abc123DEF456ghi789JKL"));
+    }
+
+    #[test]
+    fn redacts_stremio_authkey_param() {
+        let out = scrub("https://api.strem.io/getUser?authKey=af93kd0slQ92mfPzz1&x=1");
+        assert!(out.contains("api.strem.io/[REDACTED]"));
+        assert!(!out.contains("authKey="));
+        assert!(!out.contains("af93kd0slQ92mfPzz1"));
+    }
+
+    #[test]
+    fn redacts_harbor_session_token() {
+        let out = scrub(r#"{"harbor.theme-session":"tok_LiVe_9182ABCXYZ"}"#);
+        assert!(out.contains("[REDACTED]"));
+        assert!(!out.contains("tok_LiVe_9182ABCXYZ"));
+    }
+
+    #[test]
+    fn redacts_provider_api_keys() {
+        let out = scrub("tmdb api_key=9c8b7a6d5e4f&rpdb apikey: ZZ11yy22XX");
+        assert!(!out.contains("9c8b7a6d5e4f"));
+        assert!(!out.contains("ZZ11yy22XX"));
+    }
+
+    #[test]
+    fn redacts_generic_long_token() {
+        let secret = "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0";
+        let out = scrub(&format!("debrid host token {secret} in url"));
+        assert!(!out.contains(secret));
+        assert!(out.contains("[REDACTED]"));
+    }
+
+    #[test]
+    fn keeps_ordinary_prose() {
+        let out = scrub("player started ok at position 42 seconds");
+        assert_eq!(out, "player started ok at position 42 seconds");
+    }
 }
