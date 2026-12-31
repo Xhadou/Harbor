@@ -96,7 +96,7 @@ struct BackupFileTests {
     @Test func thisMacsPart() throws {
         let store = MemoryStore(), secrets = MemoryStore()
         store.set("[\"mine\"]", for: "harbor.search.recent.sync-b")
-        for s in BackupShare.of(try file("usual"), active: ada, profiles: [ada, ben]) { s.keep(store: store, secrets: secrets) }
+        for s in BackupShare.of(try file("before"), active: ada, profiles: [ada, ben]) { s.keep(store: store, secrets: secrets) }
         #expect(store.string("harbor.search.recent.sync-a") == "[\"a query\"]")
         #expect(store.string("harbor.search.recent.sync-b") == "[\"mine\"]")
         #expect(store.string("harbor.together.name.sync-a") == "Ada at home")
@@ -275,6 +275,41 @@ struct BackupFileTests {
         #expect(try to.string(TasteBook.key("sync-a")).map(normal) == normal(taste))
         #expect(try to.string(VoyageBook.key("sync-a")).map(normal) == normal(voyage))
         #expect(to.string(SurprisePick.hidesKey) == "1" && MyList(to.string(MyList.key("sync-a"))).has("tt9"))
+    }
+
+    /// An addon's address with a key in it, and a webhook: in the file only behind the passphrase, wherever they are stored.
+    @Test func addressesWithKeysNeedThePassphrase() throws {
+        let at = "https://addon.example.org/debrid=hidden-key", plain = "https://open.example.org"
+        let entries = [
+            "harbor.settings": #"{"subFontSize":41,"webhooks":{"discordUrl":"https://discord.example/hidden-hook","telegramUrl":"","desktopEnabled":true}}"#,
+            "harbor.installed-addons.default": #"[{"id":"a","transportUrl":"\#(at)/manifest.json"},{"id":"b","transportUrl":"\#(plain)/manifest.json"}]"#,
+            "harbor.addonOrder": #"["\#(at)/manifest.json"]"#,
+            "harbor.addon_origins.v1": #"{"\#(at)":"stremio"}"#,
+            "harbor.somewhere.else": #"{"poster":"\#(at)/p.jpg","home":"\#(plain)/x"}"#,
+        ]
+        #expect(BackupFile.parts(entries) == [.settings, .addons, .webhooks, .other])
+        let usual = try BackupFile.make(entries, wanted: BackupSection.usual, passphrase: nil, app: "x")
+        #expect(!usual.text.contains("hidden") && usual.sealed == nil && usual.data.keys.sorted() == ["harbor.settings", "harbor.somewhere.else"])
+        #expect(usual.data["harbor.settings"] == #"{"subFontSize":41}"#)
+        #expect(usual.data["harbor.somewhere.else"] == #"{"poster":"/p.jpg","home":"\#(plain)/x"}"#)
+        for wanted in [[BackupSection.settings, .webhooks], [.addons]] {
+            #expect(throws: BackupFile.PassphraseNeeded.self) { try BackupFile.make(entries, wanted: wanted, passphrase: nil, app: "x") }
+        }
+        let all = try BackupFile.make(entries, wanted: BackupSection.allCases, passphrase: pass, app: "x")
+        #expect(!all.text.contains("hidden"))
+        #expect(try all.opened(pass).data == entries)
+        // One without the other.
+        let some = try BackupFile.make(entries, wanted: [.settings, .addons], passphrase: pass, app: "x")
+        #expect(!some.text.contains("hidden"))
+        #expect(try some.opened(pass).data["harbor.settings"] == #"{"subFontSize":41}"#)
+        // Restored without them, the profile's own webhooks aren't touched.
+        #expect(BackupShare.of(usual, active: ada, profiles: [ada])[0].sealed["webhooks"] == nil)
+    }
+
+    /// Webhooks without an address have nothing to hide.
+    @Test func alertsOnTheMacStayInTheSettings() {
+        let settings = #"{"webhooks":{"discordUrl":"","telegramUrl":" ","desktopEnabled":true}}"#
+        #expect(BackupFile.withoutWebhooks(settings) == settings)
     }
 
     private func normal(_ s: String) throws -> JSON { (try? JSON(parsing: s)) ?? .string(s) }

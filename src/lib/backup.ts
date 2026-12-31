@@ -33,6 +33,7 @@ export type BackupSectionKey =
   | "profiles"
   | "sessions"
   | "apiKeys"
+  | "webhooks"
   | "watchlist"
   | "watchProgress"
   | "searchHistory"
@@ -85,11 +86,14 @@ export const BACKUP_SECTIONS: readonly BackupSection[] = [
     key: "addons",
     label: "Addons",
     description: "Your installed addons, their order, and which ones are disabled.",
+    // An addon's address often has a debrid key or a password in it.
+    warning: true,
     patterns: [
       "harbor.installed-addons",
       "harbor.addons.",
       "harbor.addonOrder",
       "harbor.addonOrderBackups",
+      "harbor.addon_origins.",
       "harbor.sa.v1.",
     ],
   },
@@ -128,6 +132,14 @@ export const BACKUP_SECTIONS: readonly BackupSection[] = [
       "The keys and tokens typed into Settings: TMDB, debrid services, subtitles and the rest.",
     warning: true,
     patterns: ["harbor.settings-secrets.v1", "harbor.profile-keys.v1", "harbor.plugin.secret.v1"],
+  },
+  {
+    // They are part of the settings, which are saved without them (`withoutWebhooks`).
+    key: "webhooks",
+    label: "Webhook addresses",
+    description: "Where your alerts go on Discord and Telegram.",
+    warning: true,
+    patterns: [],
   },
   {
     key: "watchlist",
@@ -334,14 +346,14 @@ export async function buildBackup(selected?: BackupSectionKey[]): Promise<Backup
     await localLibraryReady();
     data["harbor.library.local.v1"] = JSON.stringify(readLocalLibrary());
   }
-  // Xtream playlists embed credentials in their URLs; when the Xtream
-  // credentials section is left out (but Live TV is exported), drop them so
-  // they never leave the device.
-  if (sectionSet?.has("iptv") && !sectionSet.has("iptvCredentials")) {
-    for (const key of Object.keys(data).filter(isPlaylistsKey)) {
-      const plain = withoutXtream(data[key]);
-      if (plain === null) delete data[key];
-      else data[key] = plain;
+  // Playlists with a password, webhook addresses and addon addresses never leave the device
+  // unless their own section is chosen.
+  if (sectionSet) {
+    const addresses = addonAddresses(storedAddonEntries());
+    for (const { key, open, sections } of openVersions(data, addresses)) {
+      if (sections.every((section) => sectionSet.has(section))) continue;
+      if (open === null) delete data[key];
+      else data[key] = open;
     }
   }
   return {
@@ -389,6 +401,85 @@ function withoutXtream(raw: string): string | null {
   }
 }
 
+const isSettingsKey = (key: string) =>
+  key === "harbor.settings" || key.startsWith("harbor.settings.");
+
+/** Settings without the webhooks when those hold an address: whoever has it can post to the channel. */
+function withoutWebhooks(raw: string): string {
+  try {
+    const { webhooks, ...rest } = JSON.parse(raw) as Record<string, unknown>;
+    const filled = Object.values(webhooks ?? {}).some((v) => typeof v === "string" && v.trim());
+    return filled ? JSON.stringify(rest) : raw;
+  } catch {
+    return raw;
+  }
+}
+
+/** Everything this device keeps of its addons, chosen for the backup or not. */
+function storedAddonEntries(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && sectionOf(key) === "addons") out[key] = localStorage.getItem(key) ?? "";
+  }
+  return out;
+}
+
+/** The addon addresses in `data` that say more than a host, longest first, without `/manifest.json`. */
+function addonAddresses(data: Record<string, string>): string[] {
+  const found = new Set<string>();
+  const add = (at: unknown) => {
+    if (typeof at !== "string") return;
+    const base = at.replace(/\/manifest\.json$/, "").replace(/\/+$/, "");
+    if (/^\w+:\/\/[^/?]+[/?]./.test(base) || /^\w+:\/\/[^/]*@/.test(base)) found.add(base);
+  };
+  for (const [key, raw] of Object.entries(data)) {
+    if (sectionOf(key) !== "addons") continue;
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      for (const entry of Array.isArray(parsed) ? parsed : []) {
+        add(entry);
+        add(entry?.transportUrl);
+        add(entry?.url);
+        for (const url of Array.isArray(entry?.urls) ? entry.urls : []) add(url);
+      }
+    } catch {
+      // Nothing in it that an addon could be reached by.
+    }
+  }
+  return [...found].sort((a, b) => b.length - a.length);
+}
+
+/**
+ * The entries that can't be written in the open as they are, with what can (null: nothing)
+ * and the sections that must be chosen for the whole entry to be saved, sealed.
+ */
+function openVersions(
+  data: Record<string, string>,
+  addresses: string[],
+): Array<{ key: string; open: string | null; sections: BackupSectionKey[] }> {
+  const out: ReturnType<typeof openVersions> = [];
+  for (const [key, full] of Object.entries(data)) {
+    if (sectionsHoldCredentials([sectionOf(key)])) continue;
+    const sections: BackupSectionKey[] = [];
+    let open: string | null = full;
+    const step = (section: BackupSectionKey, next: string | null) => {
+      if (next !== open) sections.push(section);
+      open = next;
+    };
+    if (isPlaylistsKey(key)) step("iptvCredentials", withoutXtream(full));
+    if (isSettingsKey(key)) step("webhooks", withoutWebhooks(full));
+    // Wherever else an address may have ended up.
+    if (open !== null)
+      step(
+        "addons",
+        addresses.reduce((s, at) => s.replaceAll(at, ""), open),
+      );
+    if (sections.length > 0) out.push({ key, open, sections });
+  }
+  return out;
+}
+
 /** Whether a backup of these sections carries sign-ins or keys, and so needs a passphrase. */
 export function sectionsHoldCredentials(sections: Iterable<BackupSectionKey>): boolean {
   for (const key of sections) {
@@ -398,9 +489,9 @@ export function sectionsHoldCredentials(sections: Iterable<BackupSectionKey>): b
 }
 
 /**
- * Moves the sign-ins and keys out of `data` into `sealed`. With Xtream
- * credentials chosen, the full playlists go into `sealed` and `data` keeps the
- * others, so Live TV still restores without the passphrase.
+ * Moves the sign-ins and keys out of `data` into `sealed`. Playlists and settings that
+ * hold one go into `sealed` whole, and `data` keeps them without it, so that Live TV and
+ * the settings still restore without the passphrase.
  */
 export async function sealBackupCredentials(
   backup: Backup,
@@ -408,20 +499,16 @@ export async function sealBackupCredentials(
 ): Promise<Backup> {
   const data = { ...backup.data };
   const secret: Record<string, string> = {};
+  // What wasn't chosen is out already (`buildBackup`).
+  for (const { key, open } of openVersions(data, addonAddresses(data))) {
+    secret[key] = data[key];
+    if (open === null) delete data[key];
+    else data[key] = open;
+  }
   for (const [key, value] of Object.entries(data)) {
     if (!sectionsHoldCredentials([sectionOf(key)])) continue;
     secret[key] = value;
     delete data[key];
-  }
-  if (backup.sections?.includes("iptvCredentials")) {
-    for (const key of Object.keys(data).filter(isPlaylistsKey)) {
-      const full = data[key];
-      const plain = withoutXtream(full);
-      if (plain === full) continue;
-      secret[key] = full;
-      if (plain === null) delete data[key];
-      else data[key] = plain;
-    }
   }
   if (Object.keys(secret).length === 0) return { ...backup, data };
   if (!passphrase) throw new Error("A passphrase is needed to save sign-ins in a backup.");
@@ -589,9 +676,27 @@ function retargetProfileKeys(data: Record<string, string>): Record<string, strin
   return out;
 }
 
+/** A file whose settings came without the webhooks leaves those in use as they are. */
+function keepWebhooks(data: Record<string, string>): void {
+  const parse = (raw: string | null) => {
+    try {
+      return JSON.parse(raw ?? "{}") as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  };
+  for (const key of Object.keys(data).filter(isSettingsKey)) {
+    const next = parse(data[key]);
+    const { webhooks } = parse(localStorage.getItem(key) ?? localStorage.getItem(SETTINGS_KEY));
+    if (webhooks && !("webhooks" in next) && Object.keys(next).length > 0)
+      data[key] = JSON.stringify({ ...next, webhooks });
+  }
+}
+
 export async function applyBackup(backup: Backup): Promise<void> {
   const data = retargetProfileKeys(backup.data);
   keepSettingsProgress(data);
+  keepWebhooks(data);
   const localLibrary = data["harbor.library.local.v1"];
   if (localLibrary != null) {
     restoreLocalLibrary(localLibrary);

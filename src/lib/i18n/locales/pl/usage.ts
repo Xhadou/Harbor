@@ -54,6 +54,13 @@ const usage: Record<string, string> = {
     "Pamięć podręczna strumienia jest w użyciu. Zatrzymaj odtwarzanie i poczekaj na koniec pobierania torrentów.",
   "Some of these were saved by other profiles.":
     "Niektóre z nich zostały pobrane przez inne profile.",
+  "Webhook addresses": "Adresy webhooków",
+  "Where your alerts go on Discord and Telegram.":
+    "Dokąd trafiają twoje alerty na Discordzie i Telegramie.",
+  "Addons and webhooks aren't included, because their addresses can hold private keys. Choose them to save them with a passphrase.":
+    "Dodatki i webhooki nie są dołączone, bo ich adresy mogą zawierać prywatne klucze. Zaznacz je, aby zapisać je z hasłem.",
+  "Its sign-ins, keys and addons are sealed with a passphrase. Enter it to restore them too, or restore everything else without them.":
+    "Jego logowania, klucze i dodatki są zaszyfrowane hasłem. Wpisz je, aby też je przywrócić, albo przywróć całą resztę bez nich.",
 };
 
 export default usage;

@@ -51,6 +51,12 @@ const usage: Record<string, string> = {
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
     "스트림 캐시를 사용 중입니다. 재생을 멈추고 토렌트 다운로드가 끝날 때까지 기다리세요.",
   "Some of these were saved by other profiles.": "이 중 일부는 다른 프로필이 저장한 것입니다.",
+  "Webhook addresses": "웹후크 주소",
+  "Where your alerts go on Discord and Telegram.": "Discord와 Telegram에서 알림이 전달되는 곳.",
+  "Addons and webhooks aren't included, because their addresses can hold private keys. Choose them to save them with a passphrase.":
+    "애드온과 웹후크는 주소에 개인 키가 들어 있을 수 있어 포함되지 않습니다. 선택하면 암호 문구와 함께 저장됩니다.",
+  "Its sign-ins, keys and addons are sealed with a passphrase. Enter it to restore them too, or restore everything else without them.":
+    "로그인 정보, 키, 애드온은 암호 문구로 봉인되어 있습니다. 입력하면 함께 복원하고, 입력하지 않으면 이를 제외한 나머지만 복원합니다.",
 };
 
 export default usage;

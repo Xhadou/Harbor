@@ -52,6 +52,13 @@ const usage: Record<string, string> = {
     "Bộ nhớ đệm luồng đang được dùng. Hãy dừng phát và để các lượt tải torrent hoàn tất.",
   "Some of these were saved by other profiles.":
     "Một số nội dung trong này do hồ sơ khác tải xuống.",
+  "Webhook addresses": "Địa chỉ webhook",
+  "Where your alerts go on Discord and Telegram.":
+    "Nơi nhận thông báo của bạn trên Discord và Telegram.",
+  "Addons and webhooks aren't included, because their addresses can hold private keys. Choose them to save them with a passphrase.":
+    "Tiện ích và webhook không được đưa vào vì địa chỉ của chúng có thể chứa khóa riêng. Hãy chọn chúng để lưu kèm cụm mật khẩu.",
+  "Its sign-ins, keys and addons are sealed with a passphrase. Enter it to restore them too, or restore everything else without them.":
+    "Đăng nhập, khóa và tiện ích của nó được niêm phong bằng cụm mật khẩu. Hãy nhập để khôi phục cả chúng, hoặc khôi phục mọi thứ khác mà không có chúng.",
 };
 
 export default usage;

@@ -48,6 +48,13 @@ const usage: Record<string, string> = {
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
     "Yayın önbelleği kullanılıyor. Oynatmayı durdurun ve torrent indirmelerinin bitmesini bekleyin.",
   "Some of these were saved by other profiles.": "Bunların bazılarını başka profiller kaydetti.",
+  "Webhook addresses": "Webhook adresleri",
+  "Where your alerts go on Discord and Telegram.":
+    "Uyarılarının Discord ve Telegram'da gittiği yer.",
+  "Addons and webhooks aren't included, because their addresses can hold private keys. Choose them to save them with a passphrase.":
+    "Eklentiler ve webhook'lar dahil değil, çünkü adreslerinde özel anahtarlar olabilir. Bir parolayla kaydetmek için onları seç.",
+  "Its sign-ins, keys and addons are sealed with a passphrase. Enter it to restore them too, or restore everything else without them.":
+    "Oturum açma bilgileri, anahtarları ve eklentileri bir parolayla mühürlenmiştir. Onları da geri yüklemek için parolayı girin veya geri kalan her şeyi onlarsız geri yükleyin.",
 };
 
 export default usage;

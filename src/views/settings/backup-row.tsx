@@ -308,6 +308,14 @@ function ExportPicker({
         })}
       </div>
 
+      {!selected.has("addons") && !selected.has("webhooks") && (
+        <p className={`max-w-[66ch] ${ROW_DESC}`}>
+          {t(
+            "Addons and webhooks aren't included, because their addresses can hold private keys. Choose them to save them with a passphrase.",
+          )}
+        </p>
+      )}
+
       {sealing && (
         <div ref={sealBlock} className="flex flex-col gap-3 rounded-[10px] bg-elevated px-4 py-3.5">
           <p className={`max-w-[66ch] ${ROW_DESC}`}>
@@ -430,9 +438,13 @@ function RestoreConfirm({
       {sealed && (
         <div className="flex flex-col gap-2.5 rounded-[10px] bg-elevated px-4 py-3.5">
           <p className={`max-w-[66ch] ${ROW_DESC}`}>
-            {t(
-              "Its sign-ins and keys are sealed with a passphrase. Enter it to restore them too, or restore everything else without them.",
-            )}
+            {sections.includes("addons")
+              ? t(
+                  "Its sign-ins, keys and addons are sealed with a passphrase. Enter it to restore them too, or restore everything else without them.",
+                )
+              : t(
+                  "Its sign-ins and keys are sealed with a passphrase. Enter it to restore them too, or restore everything else without them.",
+                )}
           </p>
           <input
             type="password"

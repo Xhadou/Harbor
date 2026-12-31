@@ -46,6 +46,12 @@ const usage: Record<string, string> = {
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
     "播放缓存正在使用中。请停止播放，并等待种子下载完成。",
   "Some of these were saved by other profiles.": "其中一些是由其他个人资料保存的。",
+  "Webhook addresses": "Webhook 地址",
+  "Where your alerts go on Discord and Telegram.": "你的提醒在 Discord 和 Telegram 上的发送位置。",
+  "Addons and webhooks aren't included, because their addresses can hold private keys. Choose them to save them with a passphrase.":
+    "不包含插件和 Webhook，因为它们的地址可能含有私密密钥。选中它们即可用密码短语保存。",
+  "Its sign-ins, keys and addons are sealed with a passphrase. Enter it to restore them too, or restore everything else without them.":
+    "其登录信息、密钥和插件已用密码短语加密封存。输入密码短语即可一并恢复，或不带它们恢复其他所有内容。",
 };
 
 export default usage;
