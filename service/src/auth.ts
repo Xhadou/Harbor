@@ -71,25 +71,37 @@ export function clientAddress(request: Request): string {
 
 /** At most `max` failures per `windowMs` for one key; the next one waits for the window to end. */
 export async function checkRate(env: Env, key: string, max: number): Promise<void> {
-  const row = await env.DB.prepare("SELECT n, until FROM attempts WHERE key = ?")
-    .bind(key)
-    .first<{ n: number; until: number }>();
-  if (row && row.until > Date.now() && row.n >= max) throw rateLimited(row.until);
+  await checkRates(env, [key], max);
+}
+
+/** `checkRate` for several keys in one query; the first one over its limit, in order, answers. */
+async function checkRates(env: Env, keys: string[], max: number): Promise<void> {
+  const { results } = await env.DB.prepare(
+    "SELECT key, n, until FROM attempts WHERE key IN (SELECT value FROM json_each(?))",
+  )
+    .bind(JSON.stringify(keys))
+    .all<{ key: string; n: number; until: number }>();
+  for (const key of keys) {
+    const row = results.find((r) => r.key === key);
+    if (row && row.until > Date.now() && row.n >= max) throw rateLimited(row.until);
+  }
 }
 
 export async function noteFailure(env: Env, key: string, windowMs: number): Promise<void> {
+  await failureNote(env, key, windowMs).run();
+}
+
+function failureNote(env: Env, key: string, windowMs: number): D1PreparedStatement {
   const now = Date.now();
-  await env.DB.prepare(
+  return env.DB.prepare(
     `INSERT INTO attempts (key, n, until) VALUES (?, 1, ?)
      ON CONFLICT(key) DO UPDATE SET n = CASE WHEN until > ? THEN n + 1 ELSE 1 END,
        until = CASE WHEN until > ? THEN until ELSE ? END`,
-  )
-    .bind(key, now + windowMs, now, now, now + windowMs)
-    .run();
+  ).bind(key, now + windowMs, now, now, now + windowMs);
 }
 
-async function clearFailures(env: Env, key: string): Promise<void> {
-  await env.DB.prepare("DELETE FROM attempts WHERE key = ?").bind(key).run();
+function failuresCleared(env: Env, key: string): D1PreparedStatement {
+  return env.DB.prepare("DELETE FROM attempts WHERE key = ?").bind(key);
 }
 
 // ------------------------------------------------------------------ tokens
@@ -124,9 +136,34 @@ export async function accessToken(env: Env, account: string, sid: string): Promi
  */
 export async function accountOf(request: Request, env: Env): Promise<string> {
   const account = await claimedAccount(request, env);
-  const row = await env.DB.prepare("SELECT 1 AS x FROM users WHERE id = ?").bind(account).first();
-  if (!row) throw new HttpError(401, "auth_required");
+  if (!(await accountExists(env, account).first())) throw new HttpError(401, "auth_required");
   return account;
+}
+
+function accountExists(env: Env, account: string): D1PreparedStatement {
+  return env.DB.prepare("SELECT 1 AS x FROM users WHERE id = ?").bind(account);
+}
+
+/**
+ * `accountOf` and one read for that account, in one trip to the database. The read's rows are
+ * given out only when the account is still there.
+ */
+export async function readAsAccount<T>(
+  request: Request,
+  env: Env,
+  read: (account: string) => D1PreparedStatement,
+): Promise<T[]> {
+  const account = await claimedAccount(request, env);
+  const [there, rows] = await env.DB.batch<T>([accountExists(env, account), read(account)]);
+  if (!there!.results.length) throw new HttpError(401, "auth_required");
+  return rows!.results;
+}
+
+/** `accountOf`, with the account's row: the one query answers both. */
+async function signedInUser(request: Request, env: Env): Promise<UserRow> {
+  const user = await userById(env, await claimedAccount(request, env));
+  if (!user) throw new HttpError(401, "auth_required");
+  return user;
 }
 
 async function claimedAccount(request: Request, env: Env): Promise<string> {
@@ -156,19 +193,28 @@ async function newSession(env: Env, account: string) {
   return { sid, secret, account, token: await accessToken(env, account, sid) };
 }
 
-async function storeSession(env: Env, s: Awaited<ReturnType<typeof newSession>>) {
-  await env.DB.prepare("INSERT INTO sessions (sid, account, hash, expires) VALUES (?, ?, ?, ?)")
-    .bind(s.sid, s.account, await sha256(s.secret), Date.now() + REFRESH_MS)
-    .run();
-  return { token: s.token, refresh: `${s.sid}.${s.secret}` };
+type Pending = Awaited<ReturnType<typeof newSession>>;
+
+/** Stores a session, only where its account exists. */
+async function sessionInsert(env: Env, s: Pending): Promise<D1PreparedStatement> {
+  return env.DB.prepare(
+    "INSERT INTO sessions (sid, account, hash, expires) SELECT ?, id, ?, ? FROM users WHERE id = ?",
+  ).bind(s.sid, await sha256(s.secret), Date.now() + REFRESH_MS, s.account);
 }
 
-async function openSession(env: Env, account: string) {
-  return storeSession(env, await newSession(env, account));
+/** What the device keeps of a stored session. */
+function credentials(s: Pending) {
+  return { token: s.token, refresh: `${s.sid}.${s.secret}` };
 }
 
 async function userById(env: Env, id: string): Promise<UserRow | null> {
   return env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first<UserRow>();
+}
+
+async function userByName(env: Env, username: string): Promise<UserRow | null> {
+  return env.DB.prepare("SELECT * FROM users WHERE username_key = ?")
+    .bind(username.toLowerCase())
+    .first<UserRow>();
 }
 
 // ------------------------------------------------------------------ account
@@ -239,22 +285,20 @@ async function proves(row: UserRow | null, authKey: string, password: string): P
 }
 
 /** Sets a new password; with `renewCode` the recovery code is replaced too and returned. */
-async function storeCredentials(env: Env, id: string, next: Credential, renewCode: boolean) {
+async function newPassword(env: Env, id: string, next: Credential, renewCode: boolean) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const hash = await hashed(next, salt);
   if (!renewCode) {
-    await env.DB.prepare("UPDATE users SET salt = ?, hash = ?, iterations = ? WHERE id = ?")
-      .bind(b64url(salt), hash, ITERATIONS, id)
-      .run();
-    return null;
+    const update = env.DB.prepare(
+      "UPDATE users SET salt = ?, hash = ?, iterations = ? WHERE id = ?",
+    ).bind(b64url(salt), hash, ITERATIONS, id);
+    return { update, code: null };
   }
   const code = newRecoveryCode();
-  await env.DB.prepare(
+  const update = env.DB.prepare(
     "UPDATE users SET salt = ?, hash = ?, iterations = ?, recovery = ? WHERE id = ?",
-  )
-    .bind(b64url(salt), hash, ITERATIONS, await sha256(normalizeCode(code)), id)
-    .run();
-  return code;
+  ).bind(b64url(salt), hash, ITERATIONS, await sha256(normalizeCode(code)), id);
+  return { update, code };
 }
 
 export async function register(request: Request, env: Env): Promise<Response> {
@@ -265,42 +309,39 @@ export async function register(request: Request, env: Env): Promise<Response> {
   await checkUsername(env, username);
   const credential = newCredential(body.authKey, body.password);
   const ip = `signup:${clientAddress(request)}`;
-  await checkRate(env, ip, 10);
   const key = username.toLowerCase();
-  const taken = await env.DB.prepare("SELECT 1 AS x FROM users WHERE username_key = ?")
-    .bind(key)
-    .first();
+  // Two reads side by side; a limited address is refused whatever the other one finds.
+  const [, taken] = await Promise.all([
+    checkRate(env, ip, 10),
+    env.DB.prepare("SELECT 1 AS x FROM users WHERE username_key = ?").bind(key).first(),
+  ]);
   if (taken) throw new HttpError(409, "username_taken");
   const id = crypto.randomUUID();
   const pending = await newSession(env, id);
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const code = newRecoveryCode();
-  const insert = await env.DB.prepare(
+  const insert = env.DB.prepare(
     "INSERT INTO users (id, username, username_key, salt, hash, iterations, recovery, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
-  )
-    .bind(
-      id,
-      username,
-      key,
-      b64url(salt),
-      await hashed(credential, salt),
-      ITERATIONS,
-      await sha256(normalizeCode(code)),
-      new Date().toISOString(),
-    )
-    .run();
-  if (!insert.meta.changes) throw new HttpError(409, "username_taken");
-  let session;
-  try {
-    session = await storeSession(env, pending);
-  } catch (e) {
-    // Without a session the new account could never be used, and its name would stay taken.
-    await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id).run();
-    throw e;
-  }
+  ).bind(
+    id,
+    username,
+    key,
+    b64url(salt),
+    await hashed(credential, salt),
+    ITERATIONS,
+    await sha256(normalizeCode(code)),
+    new Date().toISOString(),
+  );
+  // One transaction: an account without its first session could never be used, and its name would
+  // stay taken.
+  const [made] = await env.DB.batch([insert, await sessionInsert(env, pending)]);
+  if (!made!.meta.changes) throw new HttpError(409, "username_taken");
   // Counted as it happens, so one address cannot fill the table with accounts.
   await noteFailure(env, ip, 60 * 60 * 1000);
-  return json({ ...session, user: publicUser({ id, username }), recoveryCode: code }, 201);
+  return json(
+    { ...credentials(pending), user: publicUser({ id, username }), recoveryCode: code },
+    201,
+  );
 }
 
 export async function login(request: Request, env: Env): Promise<Response> {
@@ -310,20 +351,19 @@ export async function login(request: Request, env: Env): Promise<Response> {
   const authKey = str(body.authKey, 100);
   if (!username || !(password || authKey)) throw new HttpError(401, "bad_credentials");
   const keys = [`login:ip:${clientAddress(request)}`, `login:user:${username.toLowerCase()}`];
-  for (const k of keys) await checkRate(env, k, 10);
-  const row = await env.DB.prepare("SELECT * FROM users WHERE username_key = ?")
-    .bind(username.toLowerCase())
-    .first<UserRow>();
+  // The row is only used once the limits have let the request in.
+  const [, row] = await Promise.all([checkRates(env, keys, 10), userByName(env, username)]);
   if (!(await proves(row, authKey, password)) || !row) {
-    for (const k of keys) await noteFailure(env, k, 10 * 60 * 1000);
+    await env.DB.batch(keys.map((k) => failureNote(env, k, 10 * 60 * 1000)));
     throw new HttpError(401, "bad_credentials");
   }
-  for (const k of keys) await clearFailures(env, k);
+  const pending = await newSession(env, row.id);
+  const writes = keys.map((k) => failuresCleared(env, k));
   // The password proved an older account: keep the derived value from here on.
   if (authKey && !row.hash.startsWith(DERIVED))
-    await storeCredentials(env, row.id, newCredential(authKey, ""), false);
-  const session = await openSession(env, row.id);
-  return json({ ...session, user: publicUser(row) });
+    writes.push((await newPassword(env, row.id, newCredential(authKey, ""), false)).update);
+  await env.DB.batch([...writes, await sessionInsert(env, pending)]);
+  return json({ ...credentials(pending), user: publicUser(row) });
 }
 
 export async function recover(request: Request, env: Env): Promise<Response> {
@@ -332,34 +372,42 @@ export async function recover(request: Request, env: Env): Promise<Response> {
   const code = normalizeCode(str(body.recoveryCode, 80));
   const credential = newCredential(body.authKey, body.password || body.newPassword);
   const keys = [`recover:ip:${clientAddress(request)}`, `recover:user:${username.toLowerCase()}`];
-  for (const k of keys) await checkRate(env, k, 5);
-  const row = await env.DB.prepare("SELECT * FROM users WHERE username_key = ?")
-    .bind(username.toLowerCase())
-    .first<UserRow>();
+  const [, row] = await Promise.all([checkRates(env, keys, 5), userByName(env, username)]);
   if (!row || !code || !sameText(await sha256(code), row.recovery)) {
-    for (const k of keys) await noteFailure(env, k, 60 * 60 * 1000);
+    await env.DB.batch(keys.map((k) => failureNote(env, k, 60 * 60 * 1000)));
     throw new HttpError(401, "recovery_invalid");
   }
-  for (const k of keys) await clearFailures(env, k);
   const pending = await newSession(env, row.id);
-  const fresh = await storeCredentials(env, row.id, credential, true);
-  // Everything signed in before is signed out: the code was needed because a password was lost.
-  await env.DB.prepare("DELETE FROM sessions WHERE account = ?").bind(row.id).run();
-  const session = await storeSession(env, pending);
-  return json({ ...session, user: publicUser(row), recoveryCode: fresh });
+  const fresh = await newPassword(env, row.id, credential, true);
+  // One transaction: the new password never stands beside the old sessions.
+  await env.DB.batch([
+    ...keys.map((k) => failuresCleared(env, k)),
+    fresh.update,
+    // Everything signed in before is signed out: the code was needed because a password was lost.
+    env.DB.prepare("DELETE FROM sessions WHERE account = ?").bind(row.id),
+    await sessionInsert(env, pending),
+  ]);
+  return json({ ...credentials(pending), user: publicUser(row), recoveryCode: fresh.code });
 }
 
 export async function refresh(request: Request, env: Env): Promise<Response> {
   const body = await readJson(request);
   const [sid, secret] = str(body.refresh, 200).split(".");
   if (!sid || !secret) throw new HttpError(401, "refresh_invalid");
-  const row = await env.DB.prepare("SELECT * FROM sessions WHERE sid = ?").bind(sid).first<{
-    sid: string;
-    account: string;
-    hash: string;
-    prev_hash: string | null;
-    expires: number;
-  }>();
+  // The account's name comes with the session, so a renewal reads once.
+  const row = await env.DB.prepare(
+    `SELECT s.account, s.hash, s.prev_hash, s.expires, u.id AS user_id, u.username
+     FROM sessions s LEFT JOIN users u ON u.id = s.account WHERE s.sid = ?`,
+  )
+    .bind(sid)
+    .first<{
+      account: string;
+      hash: string;
+      prev_hash: string | null;
+      expires: number;
+      user_id: string | null;
+      username: string | null;
+    }>();
   if (!row || row.expires < Date.now()) throw new HttpError(401, "refresh_invalid");
   const given = await sha256(secret);
   const current = sameText(given, row.hash);
@@ -372,8 +420,8 @@ export async function refresh(request: Request, env: Env): Promise<Response> {
     await env.DB.prepare("DELETE FROM sessions WHERE sid = ?").bind(sid).run();
     throw new HttpError(401, "refresh_invalid");
   }
-  const user = await userById(env, row.account);
-  if (!user) throw new HttpError(401, "refresh_invalid");
+  if (!row.user_id || row.username === null) throw new HttpError(401, "refresh_invalid");
+  const user = { id: row.user_id, username: row.username };
   const token = await accessToken(env, row.account, sid);
   const fresh = randomToken(32);
   // A retry with the previous credential also gets a fresh one and stays the previous one; the
@@ -395,9 +443,16 @@ export async function refresh(request: Request, env: Env): Promise<Response> {
  * enough: it lives for an hour, and with it a lasting session could be made from a leaked one.
  */
 export async function sessionForDevice(request: Request, env: Env): Promise<Response> {
-  const account = await accountOf(request, env);
+  const user = await signedInUser(request, env);
+  const account = user.id;
   const body = await readJson(request);
   const [sid, secret] = str(body.refresh, 200).split(".");
+  const key = `device:${account}`;
+  // Read side by side with the session; what it says is only answered to a session that holds.
+  const limited = checkRate(env, key, 10).then(
+    () => null,
+    (e: unknown) => ({ e }),
+  );
   const row =
     sid && secret
       ? await env.DB.prepare("SELECT account, hash, prev_hash, expires FROM sessions WHERE sid = ?")
@@ -412,19 +467,15 @@ export async function sessionForDevice(request: Request, env: Env): Promise<Resp
     row.expires > Date.now() &&
     (sameText(given, row.hash) || (!!row.prev_hash && sameText(given, row.prev_hash)));
   if (!holds) throw new HttpError(401, "refresh_invalid");
-  const key = `device:${account}`;
-  await checkRate(env, key, 10);
-  const user = await userById(env, account);
-  if (!user) throw new HttpError(401, "auth_required");
-  const session = await openSession(env, account);
-  await noteFailure(env, key, 60 * 60 * 1000);
-  return json({ ...session, user: publicUser(user) }, 201);
+  const over = await limited;
+  if (over) throw over.e;
+  const pending = await newSession(env, account);
+  await env.DB.batch([await sessionInsert(env, pending), failureNote(env, key, 60 * 60 * 1000)]);
+  return json({ ...credentials(pending), user: publicUser(user) }, 201);
 }
 
 export async function me(request: Request, env: Env): Promise<Response> {
-  const user = await userById(env, await accountOf(request, env));
-  if (!user) throw new HttpError(401, "auth_required");
-  return json({ user: publicUser(user) });
+  return json({ user: publicUser(await signedInUser(request, env)) });
 }
 
 export async function logout(request: Request, env: Env): Promise<Response> {
@@ -443,18 +494,17 @@ export async function logout(request: Request, env: Env): Promise<Response> {
 }
 
 export async function changePassword(request: Request, env: Env): Promise<Response> {
-  const account = await accountOf(request, env);
+  const row = await signedInUser(request, env);
+  const account = row.id;
   const body = await readJson(request);
   const next = newCredential(body.newAuthKey, body.newPassword);
-  const row = await userById(env, account);
-  if (!row) throw new HttpError(401, "auth_required");
   const key = `login:user:${row.username_key}`;
   await checkRate(env, key, 10);
   if (!(await proves(row, str(body.oldAuthKey, 100), str(body.oldPassword, 400)))) {
     await noteFailure(env, key, 10 * 60 * 1000);
     throw new HttpError(401, "bad_credentials");
   }
-  await storeCredentials(env, account, next, false);
+  await (await newPassword(env, account, next, false)).update.run();
   return json({ ok: true });
 }
 
@@ -464,10 +514,9 @@ export async function changePassword(request: Request, env: Env): Promise<Respon
  * the apps would read as an ended session.
  */
 export async function deleteAccount(request: Request, env: Env): Promise<Response> {
-  const account = await accountOf(request, env);
+  const row = await signedInUser(request, env);
+  const account = row.id;
   const body = await readJson(request);
-  const row = await userById(env, account);
-  if (!row) throw new HttpError(401, "auth_required");
   const key = `login:user:${row.username_key}`;
   await checkRate(env, key, 10);
   if (!(await proves(row, str(body.authKey, 100), str(body.password, 400)))) {

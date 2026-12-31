@@ -264,8 +264,9 @@ Two more Workers make it quick:
   the service makes the calls itself.
 - **`pages/`** (`harbor-titles.pages.dev`) is where the apps ask first. Cloudflare answers pages.dev
   near the person, while our workers.dev address is answered from Marseille even in Delhi. It passes
-  on `/titles/*` alone and keeps what is the same for everybody; an answer past its time is still
-  given for three days while a new one is fetched behind it. When it can't be reached the apps ask
+  on only the public lookups listed in `pages/forward.ts` (`/titles/*`, `/rank/*`, IMDb ratings and
+  TheTVDB reads, never accounts or sync) and keeps what is the same for everybody; an answer past its
+  time is still given for three days (TheTVDB: six hours) while a new one is fetched behind it. When it can't be reached the apps ask
   the service's own address, and Cinemeta after that. Its requests count towards the same daily limit.
 
 Deploy them in this order, since each needs the one before:

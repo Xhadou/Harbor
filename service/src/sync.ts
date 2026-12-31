@@ -1,3 +1,4 @@
+import { readAsAccount } from "./auth";
 import { type Env, HttpError, json } from "./util";
 
 /** The sections the apps sync (src/lib/profile-sync/types.ts), and nothing else. */
@@ -72,17 +73,11 @@ function doc(row: Row) {
   return { key: row.key, rev: row.rev, at: row.at, value: JSON.parse(row.value) as unknown };
 }
 
-async function readDoc(env: Env, account: string, key: string): Promise<Row | null> {
-  return env.DB.prepare("SELECT key, rev, at, value FROM docs WHERE account = ? AND key = ?")
-    .bind(account, key)
-    .first<Row>();
-}
-
-export async function state(env: Env, account: string): Promise<Response> {
-  const { results } = await env.DB.prepare("SELECT key, rev, at, value FROM docs WHERE account = ?")
-    .bind(account)
-    .all<Row>();
-  const docs = results.map(doc);
+export async function state(request: Request, env: Env): Promise<Response> {
+  const rows = await readAsAccount<Row>(request, env, (account) =>
+    env.DB.prepare("SELECT key, rev, at, value FROM docs WHERE account = ?").bind(account),
+  );
+  const docs = rows.map(doc);
   return json({
     rev: docs.reduce((m, d) => Math.max(m, d.rev), 0),
     serverTime: new Date().toISOString(),
@@ -92,46 +87,57 @@ export async function state(env: Env, account: string): Promise<Response> {
 
 type Write = { key: string; baseRev: number; value?: unknown; clear?: boolean };
 
-/** A write that lost reports what the server holds; for an absent document that is rev 0. */
-async function conflict(env: Env, account: string, key: string) {
-  const row = await readDoc(env, account, key);
-  return { key, ok: false, current: row ? doc(row) : { key, rev: 0, at: "", value: null } };
-}
-
-async function applyWrite(env: Env, account: string, w: Write) {
-  const row = await readDoc(env, account, w.key);
-  const at = new Date().toISOString();
-  if (w.clear) {
-    if (!row) return { key: w.key, ok: true, rev: 0 };
-    if (row.rev !== w.baseRev) return conflict(env, account, w.key);
-    const r = await env.DB.prepare("DELETE FROM docs WHERE account = ? AND key = ? AND rev = ?")
-      .bind(account, w.key, w.baseRev)
-      .run();
-    return r.meta.changes ? { key: w.key, ok: true, rev: 0 } : conflict(env, account, w.key);
-  }
+/** One write as one statement, which changes nothing unless the document is where it says. */
+function statement(env: Env, account: string, w: Write, at: string): D1PreparedStatement {
+  if (w.clear)
+    return env.DB.prepare("DELETE FROM docs WHERE account = ? AND key = ? AND rev = ?").bind(
+      account,
+      w.key,
+      w.baseRev,
+    );
   const value = JSON.stringify(w.value);
-  if (!row) {
-    // A new or cleared document starts again from 1, but only for a device that knows it is
-    // absent (revision 0). A device still holding an older revision gets a conflict carrying
-    // the empty document, so a clear made elsewhere is not silently undone.
-    if (w.baseRev !== 0) return conflict(env, account, w.key);
-    const r = await env.DB.prepare(
+  // A new or cleared document starts again from 1, but only for a device that knows it is
+  // absent (revision 0). A device still holding an older revision gets a conflict carrying
+  // the empty document, so a clear made elsewhere is not silently undone.
+  if (w.baseRev === 0)
+    return env.DB.prepare(
       // The account may have been deleted since the request was let in.
       "INSERT INTO docs (account, key, rev, at, value) SELECT id, ?, 1, ?, ? FROM users WHERE id = ? ON CONFLICT DO NOTHING",
-    )
-      .bind(w.key, at, value, account)
-      .run();
-    return r.meta.changes ? { key: w.key, ok: true, rev: 1 } : conflict(env, account, w.key);
-  }
-  if (row.rev !== w.baseRev) return conflict(env, account, w.key);
-  const r = await env.DB.prepare(
+    ).bind(w.key, at, value, account);
+  return env.DB.prepare(
     "UPDATE docs SET rev = rev + 1, at = ?, value = ? WHERE account = ? AND key = ? AND rev = ?",
-  )
-    .bind(at, value, account, w.key, w.baseRev)
-    .run();
-  return r.meta.changes
-    ? { key: w.key, ok: true, rev: w.baseRev + 1 }
-    : conflict(env, account, w.key);
+  ).bind(at, value, account, w.key, w.baseRev);
+}
+
+/**
+ * Stores the writes in one transaction and one trip. A write that lost reports what the server
+ * holds; for an absent document that is rev 0.
+ */
+async function apply(env: Env, account: string, writes: Write[]) {
+  if (!writes.length) return [];
+  const at = new Date().toISOString();
+  const done = await env.DB.batch(writes.map((w) => statement(env, account, w, at)));
+  const lost = writes.filter((_, i) => !done[i]!.meta.changes).map((w) => w.key);
+  const held = lost.length
+    ? (
+        await env.DB.prepare(
+          "SELECT key, rev, at, value FROM docs WHERE account = ? AND key IN (SELECT value FROM json_each(?))",
+        )
+          .bind(account, JSON.stringify(lost))
+          .all<Row>()
+      ).results
+    : [];
+  return writes.map((w, i) => {
+    if (done[i]!.meta.changes) return { key: w.key, ok: true, rev: w.clear ? 0 : w.baseRev + 1 };
+    const row = held.find((r) => r.key === w.key);
+    // Clearing what isn't there is already done.
+    if (w.clear && !row) return { key: w.key, ok: true, rev: 0 };
+    return {
+      key: w.key,
+      ok: false,
+      current: row ? doc(row) : { key: w.key, rev: 0, at: "", value: null },
+    };
+  });
 }
 
 export async function push(request: Request, env: Env, account: string): Promise<Response> {
@@ -165,17 +171,19 @@ export async function push(request: Request, env: Env, account: string): Promise
     }
   }
   if (total > MAX_PUSH_BYTES) throw new HttpError(413, "too_large");
-  const results = [];
-  for (const w of writes as Write[]) {
-    if (retired(w.key)) {
-      const rev =
-        typeof w.baseRev === "number" && Number.isInteger(w.baseRev) && w.baseRev >= 0
-          ? w.baseRev
-          : 0;
-      results.push({ key: w.key, ok: true, rev });
-      continue;
-    }
-    results.push(await applyWrite(env, account, w));
-  }
+  const applied = await apply(
+    env,
+    account,
+    (writes as Write[]).filter((w) => !retired(w.key)),
+  );
+  let next = 0;
+  const results = (writes as Write[]).map((w) => {
+    if (!retired(w.key)) return applied[next++]!;
+    const rev =
+      typeof w.baseRev === "number" && Number.isInteger(w.baseRev) && w.baseRev >= 0
+        ? w.baseRev
+        : 0;
+    return { key: w.key, ok: true, rev };
+  });
   return json({ serverTime: new Date().toISOString(), results });
 }
