@@ -23,6 +23,7 @@ $after = @(
 )
 
 Write-Host '== the last version called Harbor'
+Clear-HarborFolder
 Install-Harbor $Old
 foreach ($path in $before) { Assert (Test-Path $path) "the old installer left no $path" }
 
@@ -45,4 +46,5 @@ Uninstall-Harbor
 foreach ($path in @($after; $HarborFolder; $HarborEntry)) {
   Assert (-not (Test-Path $path)) "uninstalling left $path"
 }
+Clear-HarborFolder
 Write-Host 'one app before, one app after'

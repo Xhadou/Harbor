@@ -49,6 +49,11 @@ function Uninstall-Harbor {
   Assert $done 'the uninstaller had not finished after 90 s'
 }
 
+# Uninstalling keeps the folder in mind for the next time; a computer that never had the app knows none.
+function Clear-HarborFolder {
+  Remove-Item 'HKCU:\Software\Harbor for Windows\Harbor for Windows' -Recurse -ErrorAction SilentlyContinue
+}
+
 # The command Windows runs for a link, or nothing.
 function Get-LinkCommand([string] $Scheme) {
   $key = "HKCU:\Software\Classes\$Scheme\shell\open\command"
