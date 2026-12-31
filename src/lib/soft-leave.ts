@@ -117,6 +117,11 @@ export function leaveSoftly(el: HTMLElement, ms: number = LEAVE_MS): void {
   ghost.removeAttribute("id");
   ghost.removeAttribute("data-arrives");
   for (const withId of ghost.querySelectorAll("[id]")) withId.removeAttribute("id");
+  // A copied canvas is empty.
+  const drawn = el.querySelectorAll("canvas");
+  ghost.querySelectorAll("canvas").forEach((copy, i) => {
+    if (drawn[i].width && drawn[i].height) copy.getContext("2d")?.drawImage(drawn[i], 0, 0);
+  });
   // A copied player would fetch and start again for the moment it is on screen: a black box stands in.
   for (const player of ghost.querySelectorAll("iframe, video, audio")) {
     const still = document.createElement("div");

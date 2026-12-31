@@ -1,0 +1,153 @@
+/* What stands before a film until it comes: two halves that meet at the bar the cat lies on, and open there into the
+   film. The Mac's LoaderView.swift has the same measures. */
+.film-cover {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+.film-cover-stage {
+  --seam: 56cqh;
+  --cat: min(clamp(220px, 50cqh, 420px), 100cqw - 80px);
+  position: absolute;
+  inset: 0;
+}
+@supports (height: round(1px, 1px)) {
+  .film-cover-stage {
+    --seam: round(56cqh, 1px);
+  }
+}
+.film-cover-half {
+  position: absolute;
+  inset-inline: 0;
+  will-change: transform;
+}
+/* Over the lower half, whose edge the cat hangs over. */
+.film-cover-half[data-half="up"] {
+  z-index: 1;
+  top: 0;
+  height: var(--seam);
+}
+/* One pixel under the other half, so that nothing shines through where they meet. */
+.film-cover-half[data-half="down"] {
+  top: calc(var(--seam) - 1px);
+  bottom: 0;
+}
+.film-cover-far {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+.film-cover-far canvas {
+  position: absolute;
+  left: 0;
+  width: 100cqw;
+  height: 100cqh;
+  object-fit: cover;
+}
+.film-cover-half[data-half="up"] canvas {
+  top: 0;
+}
+.film-cover-half[data-half="down"] canvas {
+  bottom: 0;
+}
+.film-cover-far[data-comes] canvas {
+  animation: film-cover-comes 0.9s ease-in-out both;
+}
+.film-cover-edge {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: #fff;
+  opacity: 0;
+}
+.film-cover-half[data-half="up"] .film-cover-edge {
+  bottom: 0;
+}
+.film-cover-half[data-half="down"] .film-cover-edge {
+  top: 0;
+}
+.film-cover-cat {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: var(--cat);
+  aspect-ratio: 500 / 220;
+  translate: -50% 0;
+}
+.film-cover-cat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.film-cover-bar {
+  position: absolute;
+  bottom: -1.5px;
+  left: 50%;
+  width: var(--cat);
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.14);
+  translate: -50% 0;
+}
+.film-cover-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+  transition: width 1s linear;
+}
+/* There is nothing to count: its light runs back and forth. */
+.film-cover-bar i[data-runs] {
+  width: 30%;
+  opacity: 0.75;
+  animation: film-cover-runs 1.1s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate;
+}
+@keyframes film-cover-runs {
+  to {
+    transform: translateX(calc(var(--cat) * 0.7));
+  }
+}
+@keyframes film-cover-comes {
+  from {
+    opacity: 0;
+  }
+}
+.film-cover-words {
+  position: absolute;
+  top: 23px;
+  left: 50%;
+  width: min(440px, 100cqw - 80px);
+  translate: -50% 0;
+  text-align: center;
+}
+.film-cover-line {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.85);
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+  animation: film-cover-comes 0.2s ease-out both;
+}
+.film-cover-title {
+  position: absolute;
+  bottom: 28px;
+  left: 28px;
+  max-width: 55cqw;
+}
+@container (max-height: 640px) {
+  .film-cover-title[data-room] {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-cover-bar i[data-runs] {
+    animation: none;
+  }
+}

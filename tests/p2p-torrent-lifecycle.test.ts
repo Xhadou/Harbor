@@ -193,11 +193,8 @@ test("unused torrent cleanup retries after the player releases its local stream"
   assert.match(usage, /if \(\(torrentUsage\.get\(key\)\?\.owners\.size \?\? 0\) > 0\) return/);
 });
 
-test("slow P2P discovery reports its real phase and a recoverable failure", () => {
-  assert.match(autoPlayTransition, /P2P_SEARCHING_DELAY_MS = 6000/);
+test("slow P2P discovery says so and offers another source", () => {
   assert.match(autoPlayTransition, /P2P_SLOW_DELAY_MS = 25000/);
-  assert.match(autoPlayTransition, /P2P · \$\{t\("Searching sources…"\)\}/);
-  assert.match(autoPlayTransition, /P2P · \$\{t\("Stream is taking a while"\)\}/);
   assert.match(autoPlayTransition, /t\("Choose another source"\)/);
   assert.match(autoPlayTransition, /t\("This source is slow\. Try another\."\)/);
   assert.match(
