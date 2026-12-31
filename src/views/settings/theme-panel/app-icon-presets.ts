@@ -1,37 +1,30 @@
-import liquidGlass from "@/assets/app-icons/liquid-glass.png";
-import darkLumina from "@/assets/app-icons/dark-lumina.png";
-import fluentBlue from "@/assets/app-icons/fluent-blue.png";
-import flatTeal from "@/assets/app-icons/flat-teal.png";
-import terminal from "@/assets/app-icons/terminal.png";
-import monochrome from "@/assets/app-icons/monochrome.png";
-import mahogany from "@/assets/app-icons/mahogany.png";
-import origamiMint from "@/assets/app-icons/origami-mint.png";
-import clayPeach from "@/assets/app-icons/clay-peach.png";
-import pixelArcade from "@/assets/app-icons/pixel-arcade.png";
-import chromeObsidian from "@/assets/app-icons/chrome-obsidian.png";
+import silver from "@/assets/app-icons/silver.png";
+import ember from "@/assets/app-icons/ember.png";
+import honey from "@/assets/app-icons/honey.png";
+import moss from "@/assets/app-icons/moss.png";
+import tide from "@/assets/app-icons/tide.png";
+import dusk from "@/assets/app-icons/dusk.png";
+import plum from "@/assets/app-icons/plum.png";
+import rose from "@/assets/app-icons/rose.png";
+import blackCat from "@/assets/app-icons/black-cat.png";
+import cream from "@/assets/app-icons/cream.png";
 import blueprint from "@/assets/app-icons/blueprint.png";
-import watercolor from "@/assets/app-icons/watercolor.png";
-import animeInk from "@/assets/app-icons/anime-ink.png";
-import animeInkBw from "@/assets/app-icons/anime-ink-bw.png";
-import boat from "@/assets/app-icons/boat.png";
+import pixel from "@/assets/app-icons/pixel.png";
 
 export type AppIconPreset = { id: string; label: string; src: string };
 
+// The pictures are written by docs/identity/v2/choice-icons.mjs.
 export const APP_ICON_PRESETS: AppIconPreset[] = [
-  { id: "liquid-glass", label: "Liquid Glass", src: liquidGlass },
-  { id: "dark-lumina", label: "Dark Lumina", src: darkLumina },
-  { id: "fluent-blue", label: "Fluent Blue", src: fluentBlue },
-  { id: "flat-teal", label: "Flat Teal", src: flatTeal },
-  { id: "chrome-obsidian", label: "Chrome", src: chromeObsidian },
-  { id: "watercolor", label: "Watercolor", src: watercolor },
-  { id: "mahogany", label: "Mahogany", src: mahogany },
-  { id: "origami-mint", label: "Origami", src: origamiMint },
-  { id: "clay-peach", label: "Clay", src: clayPeach },
-  { id: "monochrome", label: "Monochrome", src: monochrome },
-  { id: "boat", label: "White", src: boat },
+  { id: "silver", label: "Silver", src: silver },
+  { id: "ember", label: "Ember", src: ember },
+  { id: "honey", label: "Honey", src: honey },
+  { id: "moss", label: "Moss", src: moss },
+  { id: "tide", label: "Tide", src: tide },
+  { id: "dusk", label: "Dusk", src: dusk },
+  { id: "plum", label: "Plum", src: plum },
+  { id: "rose", label: "Rose", src: rose },
+  { id: "black-cat", label: "Black Cat", src: blackCat },
+  { id: "cream", label: "Cream", src: cream },
   { id: "blueprint", label: "Blueprint", src: blueprint },
-  { id: "terminal", label: "Terminal", src: terminal },
-  { id: "pixel-arcade", label: "Pixel", src: pixelArcade },
-  { id: "anime-ink", label: "Anime Ink", src: animeInk },
-  { id: "anime-ink-bw", label: "Ink B&W", src: animeInkBw },
+  { id: "pixel", label: "Pixel", src: pixel },
 ];
