@@ -21,6 +21,13 @@ class UpdatesTest {
         assertNull(Updates.newest(phoneReleases, "1.2.0", body))
     }
 
+    @Test fun aFileUnderEitherNameIsTaken() {
+        for (name in listOf("harbor", "loaf")) {
+            val body = "[" + release("android-v1.3.0", "$name-android-v1.3.0.apk") + "]"
+            assertEquals("1.3.0", Updates.newest(phoneReleases, "1.2.2", body)?.version)
+        }
+    }
+
     @Test fun theCardGetsUpToThreeNotes() {
         val body = "[" + release("android-v1.1.0", "harbor-android-v1.1.0.apk", "## New\\n- **One**\\n- Two\\n- Three\\n- Four") + "]"
         assertEquals(listOf("One", "Two", "Three"), Updates.newest(phoneReleases, "1.0.0", body)?.notes)

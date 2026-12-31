@@ -4,12 +4,13 @@ import app.harbor.core.base.trKey
 import app.harbor.tv.ReleaseChannel
 
 /**
- * The phone app's own releases on the fork: `android-v1.2.3` with `harbor-android-v1.2.3.apk`. The TV's
- * (`tv-v…`), the Mac's (`v…`) and the others' tags don't match.
+ * The phone app's own releases on the fork: `android-v1.2.3` with `loaf-android-v1.2.3.apk`, or with
+ * `harbor-android-v1.2.3.apk`, the only name versions up to 1.2.2 look for. The TV's (`tv-v…`), the
+ * Mac's (`v…`) and the others' tags don't match.
  */
 val phoneReleases = ReleaseChannel(
-    tag = Regex("^android-v(\\d+)\\.(\\d+)\\.(\\d+)$"), asset = Regex("^harbor-android-v.*\\.apk$"),
-    filePrefix = "harbor-android-v", installAction = "app.harbor.phone.INSTALL_STATUS", ownPackageOnly = true,
+    tag = Regex("^android-v(\\d+)\\.(\\d+)\\.(\\d+)$"), asset = Regex("^(loaf|harbor)-android-v.*\\.apk$"),
+    filePrefix = "loaf-android-v", installAction = "app.harbor.phone.INSTALL_STATUS", ownPackageOnly = true,
 )
 
 /**

@@ -19,7 +19,7 @@ class TvHost(private val publish: suspend (List<LibItem>) -> Unit) : AppHost {
      */
     override val releases = ReleaseChannel(
         tag = Regex("^tv-v(\\d+)\\.(\\d+)\\.(\\d+)$"), asset = Regex(".*\\.apk", RegexOption.IGNORE_CASE),
-        filePrefix = "harbor-tv-", installAction = "app.harbor.tv.INSTALL_STATUS",
+        filePrefix = "loaf-tv-", installAction = "app.harbor.tv.INSTALL_STATUS",
     )
     override val hasIntro = true
     override val storage = SecretStore { it.getSharedPreferences("harbor", 0) }

@@ -52,7 +52,7 @@ LIBASS = {
 # These two are not on GitHub.
 FREEDESKTOP = {"freetype/freetype", "fontconfig/fontconfig"}
 # Each app: its Gradle module, what its release tags and files start with, and its name.
-APPS = {"tv": ("app", "tv", "harbor-tv", "Loaf TV"), "phone": ("phone", "android", "harbor-android", "Loaf for Android phones")}
+APPS = {"tv": ("app", "tv", "loaf-tv", "Loaf TV"), "phone": ("phone", "android", "harbor-android", "Loaf for Android phones")}
 
 
 def fetch(url: str, name: str) -> Path | None:

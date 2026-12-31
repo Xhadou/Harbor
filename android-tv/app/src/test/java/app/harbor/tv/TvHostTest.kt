@@ -22,9 +22,10 @@ class TvHostTest {
         for (other in listOf("android-v1.0.0", "ios-v1.0.1", "v1.1.0", "win-v1.0.55", "tv-v1.0", "tv-v1.0.0-1"))
             assertFalse(other, host.releases.tag.matches(other))
         assertTrue(host.releases.asset.matches("harbor-tv-v0.11.0.apk"))
+        assertTrue(host.releases.asset.matches("loaf-tv-v0.15.0.apk"))
         assertTrue(host.releases.asset.matches("Harbor.APK"))
         assertFalse(host.releases.asset.matches("harbor-tv-v0.11.0-source.tar"))
-        assertEquals("harbor-tv-", host.releases.filePrefix)
+        assertEquals("loaf-tv-", host.releases.filePrefix)
         assertEquals("app.harbor.tv.INSTALL_STATUS", host.releases.installAction)
     }
 
