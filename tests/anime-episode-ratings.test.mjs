@@ -47,9 +47,8 @@ function fixture() {
           if (name === "harbor-imdb-episodes") evict = fn;
         },
       },
-      "@/lib/config/endpoints": { HARBOR_API_BASE: "https://fixture.invalid" },
-      "@/lib/safe-fetch": {
-        safeFetch: (url) => {
+      "@/lib/near-service": {
+        askHarbor: (url) => {
           const request = { url, ...deferred() };
           requests.push(request);
           return request.promise;

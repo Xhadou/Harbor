@@ -150,10 +150,9 @@ test("TVDB proxy caches share requests, isolate order types, expire, and retry f
     "src/lib/providers/tvdb-proxy.ts",
     {
       "@/lib/cache": cache,
-      "@/lib/config/endpoints": { HARBOR_TVDB_BASE: "https://fixture.invalid" },
       "./anime-mapping": { kitsuToTvdb: async () => 100 },
-      "@/lib/safe-fetch": {
-        safeFetch: async () => {
+      "@/lib/near-service": {
+        askHarbor: async () => {
           calls++;
           await tick();
           return {

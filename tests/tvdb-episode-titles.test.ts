@@ -822,10 +822,10 @@ test("TVDB response parsing honors missing translations separately for names and
       lruSet: (cache: Map<string, unknown>, key: string, value: unknown) => cache.set(key, value),
     },
     "@/lib/memory-profiler": { registerCache: () => {} },
-    "@/lib/config/endpoints": { HARBOR_TVDB_BASE: "https://fixture.invalid" },
+    "@/lib/safe-fetch": {},
     "@/lib/episode-text-language": { episodeTextLanguage },
-    "@/lib/safe-fetch": {
-      safeFetch: async () => {
+    "@/lib/near-service": {
+      askHarbor: async () => {
         requests++;
         return {
           ok: true,

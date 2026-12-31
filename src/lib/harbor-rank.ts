@@ -1,7 +1,7 @@
 import { evictLocalPrefix, idbCacheGet, idbCacheSet } from "@/lib/idb-cache";
 import type { KnownForEntry } from "./rankings";
+import { askHarbor } from "./near-service";
 import { safeFetch } from "./safe-fetch";
-import { HARBOR_API_BASE } from "./config/endpoints";
 
 export type RankSource =
   | "harbor"
@@ -119,7 +119,9 @@ export const HARBOR_RANK_WEIGHTS: ScoreComponents = {
 
 // Harbor's own service publishes the lists once a week (service/scripts/refresh-rankings.mjs).
 // A copy kept on this device is used when the service cannot be reached, for up to two weeks.
-const FEED_BASE = `${HARBOR_API_BASE}/rank`;
+const FEED_BASE = "/rank";
+const askFeed = (path: string) =>
+  askHarbor(path, { send: (url, init) => safeFetch(url, { ...init, cache: "no-cache" }) });
 const STALE_MS = 6 * 60 * 60 * 1000;
 const KEEP_MS = 14 * 24 * 60 * 60 * 1000;
 const MANIFEST_KEY = "harbor.rank.manifest.v2";
@@ -134,7 +136,7 @@ function snapshotKey(source: RankSource, dept: PeopleDept, country: string | nul
   return `harbor.rank.${listKey(source, dept, country)}.v2`;
 }
 
-function listUrl(source: RankSource, dept: PeopleDept, country: string | null): string {
+function listPath(source: RankSource, dept: PeopleDept, country: string | null): string {
   return `${FEED_BASE}/${source}-${dept.toLowerCase()}-${country ?? "all"}.json`;
 }
 
@@ -174,7 +176,7 @@ export async function fetchRankManifest(): Promise<RankManifest | null> {
   const cached = readManifestSnapshot();
   manifestInflight = (async () => {
     try {
-      const res = await safeFetch(`${FEED_BASE}/manifest.json`, { cache: "no-cache" });
+      const res = await askFeed(`${FEED_BASE}/manifest.json`);
       if (!res.ok) return cached;
       const j = (await res.json()) as RankManifest;
       if (!j?.sources || !Array.isArray(j.departments)) return cached;
@@ -259,10 +261,8 @@ export async function fetchRankList(
       const manifest = await fetchRankManifest();
       if (!manifest) return await savedList(source, dept, country);
       if (!manifest.sources.includes(source)) return null;
-      const res = await safeFetch(listUrl(source, dept, country), { cache: "no-cache" });
-      if (!res.ok || (res.headers.get("content-type") ?? "").includes("html")) {
-        return await savedList(source, dept, country);
-      }
+      const res = await askFeed(listPath(source, dept, country));
+      if (!res.ok) return await savedList(source, dept, country);
       const result = buildResult(source, await res.json());
       if (!result) return await savedList(source, dept, country);
       listMem.set(key, { at: Date.now(), result });

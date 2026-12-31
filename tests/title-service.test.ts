@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 import { HARBOR_API_BASE, HARBOR_TITLES_BASE } from "@/lib/config/endpoints";
 import { directHostFor } from "@/lib/direct-host-policy";
+import { resetNearDoor } from "@/lib/near-service";
 
 /** Where it is asked first, and where when that door is shut. */
 const SERVICE = `${HARBOR_TITLES_BASE}/titles`;
@@ -29,6 +30,7 @@ let run = 0;
 /** The pause lasts for the module's life, so every test gets a module of its own. */
 async function fresh(own: () => Promise<Response>, cinemeta = json({ metas: [film("tt2")] })) {
   asked = [];
+  resetNearDoor();
   answers = { own, cinemeta };
   return (await import(
     `../src/lib/title-service.ts?run=${run++}`

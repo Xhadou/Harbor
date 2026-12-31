@@ -25,12 +25,8 @@ const { pickTvdbImage } = load("src/lib/providers/tvdb-proxy.ts", {
   "@/lib/cache": {
     lruSet: (map: Map<unknown, unknown>, key: unknown, value: unknown) => map.set(key, value),
   },
-  "@/lib/safe-fetch": { safeFetch: async () => ({ ok: false }) },
+  "@/lib/near-service": { askHarbor: async () => ({ ok: false }) },
   "./anime-mapping": { kitsuToTvdb: async () => null },
-  "@/lib/config/endpoints": {
-    HARBOR_TVDB_BASE: "https://fixture",
-    HARBOR_API_BASE: "https://fixture",
-  },
 });
 
 test("a sequel-cour row never falls back to the first season's episode still", () => {

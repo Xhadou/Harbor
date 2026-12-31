@@ -147,7 +147,7 @@ function fixture({
     "@/lib/cache": { lruSet: (m, k, v) => m.set(k, v) },
     "@/lib/memory-profiler": { registerCache: () => {} },
     "@/lib/safe-fetch": { safeFetch },
-    "@/lib/config/endpoints": { HARBOR_TVDB_BASE: "https://mock.invalid" },
+    "@/lib/near-service": { askHarbor: (path) => safeFetch(`https://mock.invalid${path}`) },
   });
   const cache = load("src/lib/providers/tvdb-order-cache.ts", {
     "@/lib/media-cache": api,

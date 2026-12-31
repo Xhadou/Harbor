@@ -1,35 +1,34 @@
 import { addonOnlyMetadata } from "@/lib/metadata-policy";
-import { safeFetch } from "@/lib/safe-fetch";
+import { askHarbor } from "@/lib/near-service";
 import { kitsuToTvdb } from "./anime-mapping";
-import { HARBOR_TVDB_BASE } from "@/lib/config/endpoints";
 import { lruSet } from "@/lib/cache";
 
-const PROXY = `${HARBOR_TVDB_BASE}/api/tvdb/images`;
-const ART_PROXY = `${HARBOR_TVDB_BASE}/api/tvdb/artwork`;
+const PROXY = "/api/tvdb/images";
+const ART_PROXY = "/api/tvdb/artwork";
 const cache = new Map<string, { at: number; value: unknown }>();
 const inflight = new Map<string, Promise<unknown>>();
 const TTL = 30 * 60_000;
 
-async function cachedJson<T>(url: string): Promise<T | null> {
+async function cachedJson<T>(path: string): Promise<T | null> {
   if (addonOnlyMetadata()) return null;
-  const hit = cache.get(url);
+  const hit = cache.get(path);
   if (hit && Date.now() - hit.at < TTL) return hit.value as T;
-  const shared = inflight.get(url);
+  const shared = inflight.get(path);
   if (shared) return shared as Promise<T | null>;
   const request = (async () => {
     try {
-      const response = await safeFetch(url, { signal: AbortSignal.timeout(15000) });
+      const response = await askHarbor(path, { wait: 15000 });
       if (!response.ok) return null;
       const value = (await response.json()) as T;
-      if (value != null) lruSet(cache, url, { at: Date.now(), value }, 120);
+      if (value != null) lruSet(cache, path, { at: Date.now(), value }, 120);
       return value;
     } catch {
       return null;
     } finally {
-      inflight.delete(url);
+      inflight.delete(path);
     }
   })();
-  inflight.set(url, request);
+  inflight.set(path, request);
   return request;
 }
 

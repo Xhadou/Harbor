@@ -1,8 +1,7 @@
-import { safeFetch } from "@/lib/safe-fetch";
+import { askHarbor } from "@/lib/near-service";
 import type { Meta } from "@/lib/cinemeta";
-import { HARBOR_TVDB_BASE } from "@/lib/config/endpoints";
 
-const V4 = `${HARBOR_TVDB_BASE}/api/tvdb/v4`;
+const V4 = "/api/tvdb/v4";
 
 export type TvdbCollectionHit = {
   id: number;
@@ -39,7 +38,7 @@ function img(v: string | null | undefined): string | null {
 
 async function v4<T>(rel: string): Promise<T | null> {
   try {
-    const res = await safeFetch(`${V4}${rel}`);
+    const res = await askHarbor(`${V4}${rel}`);
     if (!res.ok) return null;
     const j = (await res.json()) as { data?: T | null };
     return j?.data ?? null;

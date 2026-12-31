@@ -1,12 +1,11 @@
 import { addonOnlyMetadata } from "@/lib/metadata-policy";
 import { lruSet } from "@/lib/cache";
 import { registerEvictable } from "@/lib/maintenance";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
-import { safeFetch } from "@/lib/safe-fetch";
+import { askHarbor } from "@/lib/near-service";
 import { titleMeta } from "@/lib/title-service";
 import { fetchCsmAdvisory } from "@/lib/providers/csm";
 
-const BASE = `${HARBOR_API_BASE}/api/imdb`;
+const BASE = "/api/imdb";
 
 export type ParentalCategory = { category: string; severity: string };
 
@@ -51,9 +50,7 @@ export async function harborImdbEpisodes(seriesTt: string): Promise<Map<string, 
   const p = (async () => {
     const map = new Map<string, number>();
     try {
-      const res = await safeFetch(`${BASE}/episodes/${seriesTt}`, {
-        signal: AbortSignal.timeout(5000),
-      });
+      const res = await askHarbor(`${BASE}/episodes/${seriesTt}`, { wait: 5000 });
       if (res.ok) {
         const j = (await res.json()) as { ratings?: Record<string, number> };
         for (const [k, raw] of Object.entries(j.ratings ?? {})) {
@@ -105,7 +102,9 @@ export async function harborImdbTitle(tt: string): Promise<number | null> {
 
 async function fetchTitleRating(tt: string): Promise<number | null> {
   try {
-    const res = await fetch(`${BASE}/title/${tt}`);
+    const res = await askHarbor(`${BASE}/title/${tt}`, {
+      send: (url, init) => fetch(url, init),
+    });
     if (!res.ok) {
       titleCache.set(tt, null);
       return null;
@@ -160,9 +159,7 @@ export async function harborImdbParental(rawTt: string): Promise<ParentalCategor
   if (pending) return pending;
   const p = (async () => {
     try {
-      const res = await safeFetch(`${BASE}/parental/${tt}`, {
-        signal: AbortSignal.timeout(3000),
-      });
+      const res = await askHarbor(`${BASE}/parental/${tt}`, { wait: 3000 });
       const out: ParentalCategory[] = [];
       if (res.ok) {
         const j = (await res.json()) as { categories?: ParentalCategory[]; mpaRating?: string };

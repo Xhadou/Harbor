@@ -23,7 +23,9 @@ test("duplicate cards share an in-flight title rating and cache the result", asy
         ? { addonOnlyMetadata: () => false }
         : name === "@/lib/maintenance"
           ? { registerEvictable: () => {} }
-          : {},
+          : name === "@/lib/near-service"
+            ? { askHarbor: (path, { send }) => send(path) }
+            : {},
     exports,
     () => {
       requests++;

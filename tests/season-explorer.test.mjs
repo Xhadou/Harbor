@@ -70,67 +70,66 @@ function providerFixture({
 } = {}) {
   const calls = [];
   const requests = [];
+  const safeFetch = async (url, options) => {
+    requests.push({ url, options });
+    const path = new URL(url).pathname;
+    calls.push(path);
+    if (path.endsWith("/login"))
+      return { ok: true, json: async () => ({ data: { token: "test-token" } }) };
+    if (fail) return { ok: false, status: 404 };
+    if (path.includes("/series/"))
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            artworks: seriesArtwork,
+            seasons: [
+              {
+                ...season,
+                image: catalogImage ?? season.image,
+                name: "Saga française",
+                type: { type: "official" },
+                overview:
+                  new URL(url).searchParams.get("overviewLang") === "eng"
+                    ? englishOverview
+                    : (proxyOverview ?? season.overview),
+                overviewTranslations: proxyLanguages,
+              },
+            ],
+          },
+        }),
+      };
+    if (missingEnglish && path.endsWith("/eng")) return { ok: false, status: 404 };
+    const data = path.endsWith(`/${requestedLanguage}`)
+      ? { name: "Saga française", overview: localizedOverview }
+      : path.endsWith("/eng")
+        ? { name: "English Saga", overview: englishOverview }
+        : {
+            image: "/default.jpg",
+            artwork: [
+              { type: 7, language: "eng", score: 99, image: "/english.jpg" },
+              { type: 7, language: "fra", score: 2, image: "/french.jpg" },
+              {
+                type: 6,
+                width: 758,
+                height: 140,
+                language: "fra",
+                score: 100,
+                image: "/banner.jpg",
+              },
+              { width: 1920, height: 1080, score: 10, image: "/background.jpg" },
+            ],
+          };
+    return { ok: true, status: 200, json: async () => ({ data }) };
+  };
   const tvdb = load("src/lib/providers/tvdb.ts", {
     "@/lib/media-cache": memoryMediaCache(),
     "@/lib/episode-text-language": episodeTextLanguage,
     "@/lib/cache": { lruSet: (map, key, value) => map.set(key, value) },
     "@/lib/memory-profiler": { registerCache: () => {} },
-    "@/lib/config/endpoints": { HARBOR_TVDB_BASE: "https://mock.invalid" },
-    "@/lib/safe-fetch": {
-      safeFetch: async (url, options) => {
-        requests.push({ url, options });
-        const path = new URL(url).pathname;
-        calls.push(path);
-        if (path.endsWith("/login"))
-          return { ok: true, json: async () => ({ data: { token: "test-token" } }) };
-        if (fail) return { ok: false, status: 404 };
-        if (path.includes("/series/"))
-          return {
-            ok: true,
-            status: 200,
-            json: async () => ({
-              data: {
-                artworks: seriesArtwork,
-                seasons: [
-                  {
-                    ...season,
-                    image: catalogImage ?? season.image,
-                    name: "Saga française",
-                    type: { type: "official" },
-                    overview:
-                      new URL(url).searchParams.get("overviewLang") === "eng"
-                        ? englishOverview
-                        : (proxyOverview ?? season.overview),
-                    overviewTranslations: proxyLanguages,
-                  },
-                ],
-              },
-            }),
-          };
-        if (missingEnglish && path.endsWith("/eng")) return { ok: false, status: 404 };
-        const data = path.endsWith(`/${requestedLanguage}`)
-          ? { name: "Saga française", overview: localizedOverview }
-          : path.endsWith("/eng")
-            ? { name: "English Saga", overview: englishOverview }
-            : {
-                image: "/default.jpg",
-                artwork: [
-                  { type: 7, language: "eng", score: 99, image: "/english.jpg" },
-                  { type: 7, language: "fra", score: 2, image: "/french.jpg" },
-                  {
-                    type: 6,
-                    width: 758,
-                    height: 140,
-                    language: "fra",
-                    score: 100,
-                    image: "/banner.jpg",
-                  },
-                  { width: 1920, height: 1080, score: 10, image: "/background.jpg" },
-                ],
-              };
-        return { ok: true, status: 200, json: async () => ({ data }) };
-      },
-    },
+    "@/lib/safe-fetch": { safeFetch },
+    "@/lib/near-service": { askHarbor: (path) => safeFetch(`https://harbor.invalid${path}`) },
   });
   const details = load("src/lib/providers/tvdb-season-details.ts", {
     "./tvdb": tvdb,
@@ -285,7 +284,7 @@ test("proxy artwork prefers a real poster for the exact season over the catalog 
   assert.equal(specials.poster, "https://artworks.thetvdb.com/specials.jpg");
   assert.equal(f.requests.length, 1, "visible seasons share the cached series artwork request");
   assert.ok(f.requests[0].url.endsWith("/series/303867/extended"));
-  assert.ok(!f.requests[0].options.headers.authorization);
+  assert.ok(f.requests[0].url.startsWith("https://harbor.invalid/"));
 });
 
 test("landscape images never stand in for posters in the catalog or artwork fallback", async () => {

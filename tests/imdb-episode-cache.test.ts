@@ -18,7 +18,6 @@ function fixture() {
     json: async () => ({ ratings: { "3:1": 7 } }),
   });
   const evictors = new Map<string, (aggressive: boolean) => void>();
-  // harborImdbEpisodes calls safeFetch, so the injected fetch must be what safe-fetch resolves to.
   const send = () => {
     requests++;
     return response();
@@ -29,8 +28,7 @@ function fixture() {
       registerEvictable: (name: string, evict: (aggressive: boolean) => void) =>
         evictors.set(name, evict),
     },
-    "@/lib/config/endpoints": { HARBOR_API_BASE: "https://fixture.invalid" },
-    "@/lib/safe-fetch": { safeFetch: send },
+    "@/lib/near-service": { askHarbor: send },
     "@/lib/title-service": {},
     "@/lib/providers/csm": {},
   };

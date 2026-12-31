@@ -1,9 +1,8 @@
-import { safeFetch } from "@/lib/safe-fetch";
+import { askHarbor } from "@/lib/near-service";
 import { kitsuToTvdb } from "./anime-mapping";
 import type { CastEntry } from "./tmdb/tmdb-details";
-import { HARBOR_TVDB_BASE } from "@/lib/config/endpoints";
 
-const V4 = `${HARBOR_TVDB_BASE}/api/tvdb/v4`;
+const V4 = "/api/tvdb/v4";
 
 type TvdbCharacter = {
   name?: string | null;
@@ -32,7 +31,7 @@ type V4Result<T> = { ok: boolean; data: T | null };
 // result forever. ok=false means "we do not know", and must never be cached.
 async function v4<T>(rel: string): Promise<V4Result<T>> {
   try {
-    const res = await safeFetch(`${V4}${rel}`);
+    const res = await askHarbor(`${V4}${rel}`);
     if (!res.ok) return { ok: false, data: null };
     const j = (await res.json()) as { data?: T | null };
     return { ok: true, data: j?.data ?? null };

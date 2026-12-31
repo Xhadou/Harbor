@@ -2,7 +2,7 @@ import { addonOnlyMetadata } from "@/lib/metadata-policy";
 import { lruSet } from "@/lib/cache";
 import { registerCache } from "@/lib/memory-profiler";
 import { safeFetch as tauriFetch } from "@/lib/safe-fetch";
-import { HARBOR_TVDB_BASE } from "@/lib/config/endpoints";
+import { askHarbor } from "@/lib/near-service";
 import { episodeTextLanguage } from "@/lib/episode-text-language";
 import {
   cachedMedia,
@@ -15,7 +15,7 @@ import {
 } from "@/lib/media-cache";
 
 const BASE = "https://api4.thetvdb.com/v4";
-const PROXY_V4 = `${HARBOR_TVDB_BASE}/api/tvdb/v4`;
+const PROXY_V4 = "/api/tvdb/v4";
 const TOKEN_KEY = "harbor.tvdb.token.v1";
 const TOKEN_TTL_MS = 23 * 60 * 60 * 1000;
 
@@ -185,19 +185,14 @@ async function fetchJson<T>(apiKey: string, path: string): Promise<T | null> {
   if (existing) return existing as Promise<T | null>;
   const p = (async (): Promise<T | null> => {
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      let url: string;
-      let headers: Record<string, string>;
-      if (useProxy) {
-        url = `${PROXY_V4}${path}`;
-        headers = { accept: "application/json" };
-      } else {
-        const token = await getToken(apiKey);
-        if (!token) return null;
-        url = `${BASE}${path}`;
-        headers = { authorization: `Bearer ${token}`, accept: "application/json" };
-      }
+      const token = useProxy ? null : await getToken(apiKey);
+      if (!useProxy && !token) return null;
       try {
-        const res = await tauriFetch(url, { headers });
+        const res = useProxy
+          ? await askHarbor(`${PROXY_V4}${path}`)
+          : await tauriFetch(`${BASE}${path}`, {
+              headers: { authorization: `Bearer ${token}`, accept: "application/json" },
+            });
         if (!useProxy && res.status === 401) {
           cachedToken = null;
           try {
