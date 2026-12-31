@@ -31,7 +31,7 @@ public enum OpenedLink: Hashable, Sendable {
     public init?(_ text: String) {
         let text = text.trimmed
         if RoomLink(text) != nil { self = .party(text); return }
-        guard let m = text.wholeMatch(of: /(?i:(harbor-mac|harbor|stremio)):\/\/(.*)/) else { return nil }
+        guard let m = text.wholeMatch(of: /(?i:(loaf|harbor-mac|harbor|stremio)):\/\/(.*)/) else { return nil }
         let scheme = m.1.lowercased(), rest = String(m.2)
         if let known = Self.detail(rest) { self = known; return }
         if scheme != "stremio", rest == "profile" || rest.hasPrefix("profile/") || rest.hasPrefix("profile?") { self = .ownProfile; return }

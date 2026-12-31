@@ -10,7 +10,7 @@ public struct TvCode: Hashable, Sendable {
     /// `harbor://tv/<id>.<code>`, or the address in the TV's code, which is `service`'s own and nobody else's.
     public init?(_ text: String, service: String) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let start = [Self.link, "\(service)/tv#"].first(where: { text.lowercased().hasPrefix($0.lowercased()) }) else { return nil }
+        guard let start = [Self.link, "loaf://tv/", "\(service)/tv#"].first(where: { text.lowercased().hasPrefix($0.lowercased()) }) else { return nil }
         let parts = text.dropFirst(start.count).split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count == 2, parts[0].wholeMatch(of: /[A-HJ-NP-Z2-9]{10}/) != nil,
               let code = VaultCrypto.normalizeCode(String(parts[1]), length: 8) else { return nil }

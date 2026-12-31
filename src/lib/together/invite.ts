@@ -56,7 +56,7 @@ export function parseTogetherDeepLink(input: string): ParsedInvite | null {
   try {
     const url = new URL(input);
     if (
-      url.protocol !== "harbor:" ||
+      (url.protocol !== "harbor:" && url.protocol !== "loaf:") ||
       url.hostname !== "together" ||
       (url.pathname && url.pathname !== "/")
     )

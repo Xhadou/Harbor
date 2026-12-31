@@ -91,7 +91,7 @@ public struct RoomLink: Hashable, Sendable {
         let text = text.trimmed
         let whole = text.contains(#/^[A-Za-z][A-Za-z0-9+.\-]*:\/\//#) ? text : "harbor://together" + (text.hasPrefix("?") ? text : "?" + text)
         guard let parts = URLComponents(string: whole), let scheme = parts.scheme?.lowercased() else { return nil }
-        if scheme == "harbor" {
+        if scheme == "harbor" || scheme == "loaf" {
             guard parts.host == "together", parts.path.isEmpty || parts.path == "/", parts.user == nil, parts.port == nil, parts.fragment == nil else { return nil }
         } else if scheme != "http" && scheme != "https" { return nil }
         func only(_ name: String) -> String? {

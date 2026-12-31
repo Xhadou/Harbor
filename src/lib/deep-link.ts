@@ -90,8 +90,16 @@ export function onOpenProfileEdit(handler: () => void): () => void {
   return () => window.removeEventListener(PROFILE_EDIT_EVENT, listener);
 }
 
+/**
+ * The app's own links under the name everything here reads. `loaf://` is not given out yet:
+ * apps up to 1.4.0 don't know it.
+ */
+export function ownLink(url: string): string {
+  return url.replace(/^loaf:\/\//i, "harbor://");
+}
+
 export function isProfileEditUrl(url: string): boolean {
-  return url.startsWith("harbor://profile");
+  return ownLink(url).startsWith("harbor://profile");
 }
 
 const OPEN_FILE_EVENT = "harbor:open-local-file";
@@ -134,12 +142,14 @@ export function shareDeepLink(type: string, id: string): string {
   return `harbor://detail/${encodeURIComponent(type)}/${encodeURIComponent(id)}`;
 }
 
-export function parseHarborOpen(url: string): DeepLinkOpen | null {
+export function parseHarborOpen(link: string): DeepLinkOpen | null {
+  const url = ownLink(link);
   if (!url.startsWith("harbor://")) return null;
   return parseDetailPath(url.slice("harbor://".length));
 }
 
-export function parseHarborList(url: string): DeepLinkList | null {
+export function parseHarborList(link: string): DeepLinkList | null {
+  const url = ownLink(link);
   if (!url.startsWith("harbor://")) return null;
   const parts = url
     .slice("harbor://".length)
@@ -200,8 +210,9 @@ export async function startDeepLinkBridge(): Promise<() => void> {
   try {
     const mod = await import("@tauri-apps/plugin-deep-link");
     const handle = (urls: string[]) => {
-      for (const u of urls) {
-        if (typeof u !== "string" || u.length === 0) continue;
+      for (const link of urls) {
+        if (typeof link !== "string" || link.length === 0) continue;
+        const u = ownLink(link);
         if (receiveMalCallback(u)) continue;
         if (routeTogetherInvite(u)) continue;
         const open = parseStremioOpen(u) || parseHarborOpen(u);
@@ -225,8 +236,8 @@ export async function startDeepLinkBridge(): Promise<() => void> {
     const { listen } = await import("@tauri-apps/api/event");
     const unlistenNative = makeSafeTauriUnlisten(
       await listen<string>("harbor:stremio-deeplink", (e) => {
-        const u = e.payload;
-        if (typeof u !== "string" || !u) return;
+        if (typeof e.payload !== "string" || !e.payload) return;
+        const u = ownLink(e.payload);
         if (receiveMalCallback(u)) return;
         if (routeTogetherInvite(u)) return;
         const open = parseStremioOpen(u) || parseHarborOpen(u);

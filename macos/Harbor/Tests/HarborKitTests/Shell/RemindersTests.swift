@@ -59,6 +59,7 @@ struct SharedTitleTests {
         let link = SharedTitle(type: "series", id: "kitsu:7442")
         #expect(link.address == "harbor://detail/series/kitsu%3A7442")
         #expect(SharedTitle(link.address) == link)
+        #expect(SharedTitle("loaf://detail/movie/tt1160419") == SharedTitle(type: "movie", id: "tt1160419"))
         #expect(SharedTitle("harbor-mac://detail/movie/tt1160419?x=1") == SharedTitle(type: "movie", id: "tt1160419"))
         for no in ["harbor://together?room=AB", "harbor://detail/manga/1", "https://example.com/detail/movie/tt1", "harbor://detail/movie/"] { #expect(SharedTitle(no) == nil) }
     }

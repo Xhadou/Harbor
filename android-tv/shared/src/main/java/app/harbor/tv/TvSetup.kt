@@ -30,7 +30,7 @@ data class TvCode(val id: String, val code: String) {
         /** From what was scanned, the service's own page, or from that page's link into the app. */
         fun of(text: String, service: String = HARBOR_SERVICE): TvCode? {
             val said = text.trim()
-            val start = listOf("harbor://tv/", "$service/tv#").firstOrNull { said.startsWith(it, ignoreCase = true) } ?: return null
+            val start = listOf("harbor://tv/", "loaf://tv/", "$service/tv#").firstOrNull { said.startsWith(it, ignoreCase = true) } ?: return null
             val (id, code) = said.drop(start.length).split('.').takeIf { it.size == 2 } ?: return null
             return TvCode(id.takeIf(ID::matches) ?: return null, VaultCrypto.normalizeCode(code, HandoverCrypto.CODE_LENGTH) ?: return null)
         }
