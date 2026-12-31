@@ -501,7 +501,8 @@ pub fn run() {
         // On Windows the deep-link plugin has passed a link on by now; twice would open it twice.
         if let Some(url) = args
             .iter()
-            .find(|a| a.starts_with("harbor://") && !(cfg!(windows) && args.len() == 2))
+            .find(|a| (a.starts_with("harbor://") || a.starts_with("loaf://"))
+                && !(cfg!(windows) && args.len() == 2))
         {
             let _ = app.emit("harbor:stremio-deeplink", url.clone());
         }

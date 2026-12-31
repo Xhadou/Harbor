@@ -56,8 +56,8 @@ test("an update finds the installation from before the app was called Loaf", () 
 });
 
 // Tauri's template overwrites whoever has a scheme or a file type.
-test("the installer claims harbor-mac:// alone, and no file type", () => {
-  assert.deepEqual(config.plugins["deep-link"].desktop.schemes, ["harbor-mac"]);
+test("the installer claims harbor-mac:// and loaf:// alone, and no file type", () => {
+  assert.deepEqual(config.plugins["deep-link"].desktop.schemes, ["harbor-mac", "loaf"]);
   assert.equal("fileAssociations" in config.bundle, false);
 });
 

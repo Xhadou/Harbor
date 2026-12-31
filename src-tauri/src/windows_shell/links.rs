@@ -1,6 +1,6 @@
 //! `harbor://` and `stremio://` in the Windows registry, by the rules in `link_rules.rs`. The
-//! installer registers only `harbor-mac://`, where MyAnimeList's sign-in returns, since it
-//! overwrites whatever is there. What another program had is kept beside our own settings and
+//! installer registers only `harbor-mac://`, where MyAnimeList's sign-in returns, and `loaf://`,
+//! since it overwrites whatever is there. What another program had is kept beside our own settings and
 //! put back when the links are given back or Loaf is uninstalled (installer/hooks.nsh).
 
 use std::path::{Path, PathBuf};
@@ -12,6 +12,7 @@ use crate::link_rules::{at_start, holder, Choice, Holder, Step};
 /// The text Tauri's installer writes too. It tells our own entry from another program's.
 const LABEL: &str = "URL:app.harbor.windows protocol";
 const RETURNS_TO_US: &str = "harbor-mac";
+const OURS: &str = "loaf";
 
 struct Links {
     /// Where Windows looks a handler up, under the current user.
@@ -71,7 +72,7 @@ impl Links {
         let handler = self.handler(scheme);
         if let Ok(there) = CURRENT_USER.open(&handler) {
             let ours = there.get_string("").ok().as_deref() == Some(LABEL);
-            if !ours && scheme != RETURNS_TO_US {
+            if !ours && scheme != RETURNS_TO_US && scheme != OURS {
                 let kept = self.kept(scheme);
                 let _ = CURRENT_USER.remove_tree(&kept);
                 copy(&there, &CURRENT_USER.create(&kept)?)?;
@@ -141,7 +142,8 @@ fn tell_windows() {
 /// running app must still know the others when Windows starts it with one.
 pub(crate) fn know_all_schemes(config: &mut tauri::Config) {
     if let Some(plugin) = config.plugins.0.get_mut("deep-link") {
-        plugin["desktop"]["schemes"] = serde_json::json!(["harbor", RETURNS_TO_US, "stremio"]);
+        plugin["desktop"]["schemes"] =
+            serde_json::json!([OURS, "harbor", RETURNS_TO_US, "stremio"]);
     }
 }
 
@@ -157,7 +159,7 @@ pub(crate) fn settle() {
             Err(error) => return eprintln!("[harbor::links] no path of our own: {error}"),
         };
         let mut changed = false;
-        for scheme in [RETURNS_TO_US, "harbor", "stremio"] {
+        for scheme in [RETURNS_TO_US, OURS, "harbor", "stremio"] {
             match links.start(scheme) {
                 Ok(step) => changed |= step,
                 Err(error) => eprintln!("[harbor::links] {scheme}:// left as it was: {error}"),

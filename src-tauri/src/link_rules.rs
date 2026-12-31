@@ -17,8 +17,8 @@ pub(crate) enum Choice {
 impl Choice {
     pub(crate) fn read(scheme: &str, saved: Option<&str>) -> Self {
         match (scheme, saved) {
-            // Where MyAnimeList's sign-in returns.
-            ("harbor-mac", _) | (_, Some("on")) => Self::Take,
+            // Where MyAnimeList's sign-in returns, and links no other app has.
+            ("harbor-mac" | "loaf", _) | (_, Some("on")) => Self::Take,
             ("stremio", _) | (_, Some("off")) => Self::Leave,
             _ => Self::Unsaid,
         }
@@ -155,13 +155,14 @@ mod tests {
     }
 
     #[test]
-    fn stremio_links_are_only_taken_when_asked_and_the_sign_in_link_always() {
+    fn stremio_links_are_only_taken_when_asked_and_the_own_links_always() {
         assert_eq!(Choice::read("stremio", Some("on")), Choice::Take);
         for saved in [None, Some("off"), Some("maybe")] {
             let choice = Choice::read("stremio", saved);
             assert_eq!(at_start(choice, Holder::Nobody), Step::Nothing);
             assert_eq!(at_start(choice, Holder::Other), Step::Nothing);
             assert_eq!(Choice::read("harbor-mac", saved), Choice::Take);
+            assert_eq!(Choice::read("loaf", saved), Choice::Take);
         }
     }
 }

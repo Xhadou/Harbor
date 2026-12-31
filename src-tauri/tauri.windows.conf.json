@@ -30,7 +30,7 @@
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["harbor-mac"]
+        "schemes": ["harbor-mac", "loaf"]
       }
     },
     "updater": {
