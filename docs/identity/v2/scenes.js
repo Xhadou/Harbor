@@ -799,6 +799,105 @@
       breaths: 1,
     },
 
+    // The bar opens into the film, and the cat rides up on its upper half, looking over the edge.
+    ride: {
+      T: 1.7,
+      view: "side",
+      still: 0.8,
+      once: true,
+      k: {
+        lid: [
+          [0, 0.4],
+          [0.05, 0.4],
+          [0.13, 1],
+          [0.24, 0, "o"],
+          [1.7, 0],
+        ],
+        earL: [
+          [0.08, 0],
+          [0.2, 12, "o"],
+          [0.5, 12],
+          [0.8, -4],
+          [1.3, 6],
+        ],
+        earR: [
+          [0.1, 0],
+          [0.24, 12, "o"],
+          [0.5, 12],
+          [0.85, -4],
+          [1.35, 6],
+        ],
+        // The floor pushes up, and it sinks into it, then stretches as the ride eases off.
+        sq: [
+          [0.18, 0],
+          [0.52, 0.17],
+          [0.84, 0.08],
+          [1.15, -0.05],
+          [1.5, 0],
+        ],
+        yaw: [
+          [0.1, 0],
+          [0.3, 16, "o"],
+          [1.7, 20],
+        ],
+        pitch: [
+          [0.12, 0],
+          [0.36, 1, "o"],
+          [1.7, 1],
+        ],
+        hx: [
+          [0.2, 0],
+          [0.34, -4],
+          [0.72, 17, "o"],
+          [1.7, 19],
+        ],
+        hy: [
+          [0.08, 0],
+          [0.24, -8, "o"],
+          [0.42, -4],
+          [0.78, 15, "o"],
+          [1.7, 17],
+        ],
+        hr: [
+          [0.2, 0],
+          [0.78, 12],
+          [1.7, 14],
+        ],
+        pr: [
+          [0.3, 0],
+          [0.32, 1],
+        ],
+        prx: [
+          [0.32, 0],
+          [0.62, 30, "o"],
+        ],
+        pry: [
+          [0.32, 0],
+          [0.62, 7, "o"],
+        ],
+        crumbs: [
+          [0, 0.848],
+          [0.15, 1, "l"],
+        ],
+        // The tail slips over the edge and is left hanging.
+        ta: [
+          [0.1, 0.25],
+          [0.3, 0.6, "o"],
+          [0.8, -0.75],
+          [1.7, -0.95],
+        ],
+        tc: [
+          [0.1, 0.55],
+          [0.8, -0.32],
+          [1.7, -0.22],
+        ],
+      },
+      // Taken over from the loafing loop where it hands over, so the tail swings on.
+      phase: 25.99,
+      wave: 1,
+      breaths: 1,
+    },
+
     offline: {
       T: 8,
       view: "side",
@@ -982,7 +1081,7 @@
         }
         const turn = (t / scene.T) * Math.PI * 2;
         pose.sq += Math.sin(turn * scene.breaths) * 0.011;
-        pose.tw = turn * scene.wave;
+        pose.tw = turn * scene.wave + (scene.phase ?? 0);
         frames[f] = pose;
       }
     scene.frames = frames;

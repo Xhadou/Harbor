@@ -67,36 +67,36 @@
       background: center / cover;
       filter: blur(calc(28 * 100cqw / var(--w))) saturate(1.4);
       opacity: 0;
-      transition: opacity 0.9s;
-    }
-    .art.on {
-      opacity: 0.4;
     }
     .shade {
       background: linear-gradient(#000000a6, #0000008c 50%, #000000d9);
-      transition: opacity 0.5s;
     }
-    .playing .art.on {
-      opacity: 0.95;
+    /* The loader is two halves that meet at the progress bar. The film lies under them. */
+    .film {
+      position: absolute;
+      inset: 0;
+      z-index: -3;
+      background: center / cover;
     }
-    .playing .shade {
-      opacity: 0;
+    .half {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      background: #0b0b0d;
+      will-change: transform;
+    }
+    .edge {
+      position: absolute;
+      left: 0;
+      right: 0;
+      margin: auto;
+      height: calc(2.5 * var(--u));
+      background: #fff;
     }
     .stack {
       display: grid;
       justify-items: center;
-    }
-    /* The film shows at once. Only the cat stays on top of it, for its leap. */
-    .stack > *,
-    .cancel {
-      transition: opacity 0.4s;
-    }
-    .playing .stack > *,
-    .playing .cancel {
-      opacity: 0;
-    }
-    .playing .stack > .cat {
-      transition: opacity 0.3s 0.52s;
     }
     .name {
       font-size: calc(var(--name) * var(--u));
@@ -108,6 +108,10 @@
     }
     .cat {
       width: calc(var(--cat) * var(--u));
+    }
+    /* Its height is known before it is drawn, because the seam is measured under it. */
+    .stack .cat {
+      aspect-ratio: 500/220;
     }
     .bar {
       width: calc(var(--cat) * var(--u));
@@ -260,11 +264,15 @@
       background: #f5f5f7;
       color: #0b0b0d;
     }
-    #play[hidden] {
+    #play[hidden],
+    #end[hidden] {
       display: none;
     }
-    #play {
+    #play,
+    #end {
       padding-left: 14px;
+    }
+    #end {
       margin-left: auto;
     }
     :focus-visible {
@@ -282,25 +290,36 @@
   </style>
   <body>
     <div class="screen mac" id="stage">
-      <div class="arts"></div>
-      <div class="shade"></div>
+      <div class="film"></div>
+      <div class="half up">
+        <div class="art"></div>
+        <div class="shade"></div>
+      </div>
+      <div class="half down">
+        <div class="art"></div>
+        <div class="shade"></div>
+      </div>
       <div class="in">
         <div class="stack">
-          <div class="name"></div>
-          <div class="cat"></div>
+          <div class="name up"></div>
+          <div class="cat up"></div>
           <div class="bar"><i></i></div>
-          <div class="say"></div>
-          <div class="facts"></div>
+          <div class="say down"></div>
+          <div class="facts down"></div>
         </div>
-        <div class="cancel">Cancel</div>
+        <div class="edge up"></div>
+        <div class="edge down"></div>
+        <div class="cancel down">Cancel</div>
       </div>
     </div>
     <div class="deck" role="group" aria-label="Film">
+      <button id="end">Show the ending</button>
       <button id="play">Pause</button>
     </div>
     <p>
       The cat starts in silver, takes the film's colour when its picture arrives, and lies on the
-      progress bar. When the film is ready it leaps out of the way, and the film never waits for it.
+      progress bar. When the film is ready the bar opens into it, and the cat rides up on the top
+      half, looking over the edge.
     </p>
 
     <h2>On the phone and the TV</h2>
@@ -373,39 +392,46 @@
       const $ = (q, el = document) => el.querySelector(q);
       const $$ = (q, el = document) => [...el.querySelectorAll(q)];
       // The posters, 24 pixels wide: enough to read a colour from and to stand blurred behind the cat.
+      // still is one real picture from the film, or its poster, standing in for the opening shot.
       const FILMS = [
-        {
-          name: "The Phantom of the Opera",
-          art: "data:image/png;base64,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",
-        },
         {
           name: "The General",
           art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAAAAAAAAQCEeRdzAAAFEElEQVR4nBVUW2xURRieOTNzbrvndLd7bbuk9yvQWxAMWDEhkdKokEjUoL4QTYyJhgdffCGBB5958w1j9MGgxkQoUBVSr6jQIlBaS92y29Jtabd7OXs5tzlnnM68TDL/P//3f//3Dfzgw49838tXPISQSmulcjmMXQihQ2SMcYkkBAGS7UVFlos2kiQJ+B7fmoQBADbDuq5vUqxrOlaZRanbbfypKMq6E40KXhRbBGOgQMPYikouwURRC5ZlhZgU1+NGfgNhdI8+yx8dyn820Dxw3+tlrIZzqM90LarGFFUxZUlAqGA/JaJowSDTmYyp4zhKoNUhjgCF5YpNgr0cexx5lNq3Y6cf1gIu1oOahh0cpsSWFFCp1pFdkIOBeKFULBbbkEs9T0DE931KsOd5yHZkWaF2jWPJNg1gEvDVmMXhYd10eQsQQQFbchhKDQCIpoCyahNIgRKCYGe5nucDz+XhcCcSEqRwRBJirusi5jEAKPMhYNjzfR7OkwTAeaQQ+MivbG1tYeOeICBIq5VKZXmz3tfXr7eOybKMWUElSgjnHOAUadxxHRsmKGUYAeL5zPMs3oLoe9Vy1Vj+gc/LrOQYYyeP9qVSQ03J5MWLF0vufkHEpk3qNbcoJHh537d5E0ixRCJiRCBzKfNMwPOQEmjQUs3Eo15y3zMcF4DCdqF4+bdVS+x6p/OupmlhLY8EZMg69WgkBE3TVNT2dDqNJS3sAJx7MJnNZOouO3ZsvHOge2RkZGLQyKTTicaO6enp1uHYkye1oy+PZjPZKN2KxmJuwuB1gSNwZmyyHY4gLKqa6AE9vkuvezR73y6sPjfe09EpmyomzezBtTtRqCUPd00kDmWLwtTM7ddHGl0QYlGKEPZNAVBKfIXZJlaDRGuIvvn8qWAgaBUyy8vLTx0JFoJMi5BQb3pgt2VakSh0oonOXeV3u98mm4+zKyvr6RBHlMvmhof3qbJ8a+kWTmn2kSMHBhp2bGGZsd39PYFgsFatNjRG+JhffIGtra2lPfy0EhzESYBBsWXi0rXPZx+J3A+NoDIzW87rqZaW97CuCrEQnwDjo9uxEgBIwIlks2WLX35x6cbkBtcRwzQej58/e5CfH/67ePO7m3L/RDTe4oX6ypKEA0o9oONa3vr7l5U9gXXuJhPQ/r5+SPDk9auZ+Ufd3d0nTx05d+78+EsHzpx568b01IULF1jHybHXPraVhh3zQsolKoV1kT9Xho0z6WK40x0cGnVco2jbp149Pjc3p6ujkvSHJLZD2PLTldXLX7/vsoVyuVzKfNqbNEIjbwjIhwxy0WIJE5lgQ23j6pz8b22m5hyKb1y5Mjl3LxOJtmHaCSgQtDBnCgEsAQfZihjyrcK3//z8fYfcs3dwL45HfcZsKjKPs8escCgwdqhN04Jwo7htu4fHhhYWFoAocK3bFZMQ4vouT1B1q1qr7Yrqe3tad7fkTh8fxwq2bfv6upjLbXOL1MNaQ3/IDYWAFG4f/uTsVz8uTE1NlWopbsv1mUcYC0wM9HZ1tR1MForFgfZXTpw40S7vWLoOYN3yFAyCkoDNvLGcN76psv0H9kSQy6/Vpv6mvrL16+L87CwyXEIwg8p8frOIRgcHB7co/X2erURcTvbiZmBpaR2LjYFAENc2l0RRnL9L7t9ZRVjmH1tl9Unm8WO3UGmORUCjbBgGkvRUKuWVrNtXb2it0cpK/S9VxfxnwYjatkdqsCb/DzWUizdoxJ3XAAAAAElFTkSuQmCC",
+          still: "../../../src/assets/settings-preview/the-general-still.webp",
+          at: "50% 40%",
+        },
+        {
+          name: "Safety Last!",
+          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAAAAAAAAQCEeRdzAAAFLUlEQVR4nA1US28bVRSeO/fOeDwztsd27KRObBI7TpuEtCkoDUSiKaBQ0kLLpqLAouoPQIIVP4E9LJEAsSlCFKlqparqoqW0QS3UbvOgrfN++BE/Zux5P+8wm7M653znO993Djg6NQUhpLBHEETE1CFEpy0zzIbHbYNCKIYdmqZ8FwMStACybfs/hrcs60GU9X1fp5kgApKcmJhA2AcEJsZkKRYTvnB0RFByhB0dHT3ERJDUEKV4Iq4oOiRJFpAshIudhuZYZ3U1aPeL0N/rdQ+EhKUYKG7ZHMt99ellx3WYWzcDzJQj90olG4WSiSQ7lNU0NcOGZVkeOD7dqNeRmzBNO2ZpNERnKHL6/fe++bfMqCr6QG7nBI6dmgYAlNvd+fn5rY1X2MP94xPdbpcREpGA4F/3q91eOpczAegtfCgwYV1X+EhkjCAMAD5aXtH399AbHMOZqnH7Zq/Xyxpa80aTlyRd173lp0BVrWgMU5QoyyngweUS32qBtXJYELDnq8FgjhmPx0cg2fNdBAgfkqDSkc4tntt9sSqKHTtfHBkZNsSu3m7HaCqgbNHh/Ei+s15xHBf1Z2QADjW1MDkZh/STx485U2Oxiyq2lyIpQWz2nv2jUqHB4phca7QrG/FQyG407IH+ZDLZeXDP1mR64nUoSX3pVOVVpV8QzF6vsboqyHItnpCCZZczr5Ek/Lyxu9W8zwMvQAOXrwRJ+5IcLYz5nZbYOCSGC3IkYh82SdfrynqI5UOlJ57rWhTFhtH9vgGZZlHTxxGWW317xnGcd9YrmqHTt29wEBKADOTfF/ouXryIDfPu3buDSgcSBN7AHMY9n3Cxfz19BGNcIwgrFEKF/uTc3Fy+OPby5auHQ8eazeYi0XVdl3m1o+n6oKSUvv8OAD9NEBJPUxTtj2RTqdRB2glgzsSTgUSzBBV4ChF0qLS6primoiiG2spmhKWatbm7OZlNB97pwEAiIaqq1Wq1eHpuc2vzzNSogWDl4HBq6sTwyYVSqRSjrGfPniMBWJ167Q5NBgWfnF68c+dOuyn3MFXIDDZcb6OqZcOpt45n5q+c39bomcULVmW11WrBBFdV2zu3fu6InfK2H8yFnu82VEUZZqppwis/+jN/JHVpYe769T8MzRA7Yv/0SVaIW6L020+3DixzaGgoEqZPnDg+6mn7+/u3Hy6zLHeskHmyu4bq9XY0Gs1pYgHE91pq2LM2iYXJC19Gm+uBDDu1g+ePlupBNU2f//gsgujBky396R6RECwrmT9anJycXH76jGYEJJtOR21oTRzdl+cSzM4L/dfbT6Vud5EHCFE29AY8TCXskZE8x8kBqY22qO1uhamYh/Fn507NnZxZWlqrtS0EIEdDgkIeoiPrlhuNZ94dnw1eCvv4JkVRTIrJZrOctxUNWeTyv3mWvVrwFcUua36hMDo+M//Dtd8zyaSdyyEbQs9zHQw10/Mwqle7h9WlUzMzdJrN5nLzl4aDvXj2bK1Wi2AyAMDLXcusFuJsfa309b0yx3GpIznMD6CrUOFinGR5pimteTHLMAdSbHt7hTI7heLs33uW/nJlgI+ahik/eFksFmnXDjmItjWv1Y5wadMIjmsg8BTaIxm12eN5XrNxAhppGlYNWVOk+FBs9s0ZprFSE8VKlVA1Ndw/uH3QoEXFNE3L8ykmmonz5Z11TCRw0MiyzEiEV2yLoCFHuBQFjhHAJbxuSPj2x2uizwSu5TkuuCwDmIiiPSHGwKRjO5Is99Wqp3iurNWDd/g/e4jucKRn9LcAAAAASUVORK5CYII=",
+          still: "../../../src/assets/settings-preview/safety-last-poster.webp",
+          at: "50% 78%",
         },
         {
           name: "Sherlock Jr.",
-          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAABAAAAAQBPJcTWAAAArmVYSWZJSSoACAAAAAYAGgEFAAEAAABWAAAAGwEFAAEAAABeAAAAKAEDAAEAAAACAAAAaYcNAAEAAABmAAAAAAEEAAEAAAAYAAAAAQEEAAEAAAAUAAAAAAAAAJAAAAABAAAAkAAAAAEAAAAEAIaSBwASAAAAnAAAAAGgAwABAAAAAQAAAAKgAwABAAAAGAAAAAOgAwABAAAAFAAAAK4AAABBU0NJSQAAAFNjcmVlbnNob3QugNC1AAAABGNJQ1AMBAABYdLYYAAAACBjSFJNAAB6JgAAgIQAAQmgAAB9AAAAZ4QAAQ2IAAA6mAAAF3Dx+MpXAAAABGdBTUEAALGPC/xhBQAAA1BJREFUeJw91EdOpDEQBWC6+ck5Z5GjBCsQQkJiz4bjcAKuwVHYsSAKCSFyHnJucgPNfN3WjBdW2S6/eq+q7NjJyUksFsvJyfn9/WUkk8lEIpGVlWX58fGRm5tbVFTE/v7+dmr//f09lUpVVFQ4svPz85PMjOj8/Dw7O5t3PB7Py8vjx+Pt7Q10FEU8iouLGbHMAMeT/9fX1+XlZXV1NQO6OTo8PHRsq6qq6uXlpbS0ND8//+LiwuW6urrHx8e7u7vBwcHl5eXe3t7b29uWlpbt7e3y8vLEvwHFMkL78/PTjDCsq6urxsZGKAUFBehQx3Bkv7m5+fX1VXxkBcDLvs2jo6ONjY0058LCQjONlFdWVnICjRcgKEFRT0/Pzc2Nm/f391gIwBkigfX19ZyjsbExdFhPT08lJSVyJAv/MwWRNxZ0hdSa3QwKpNVOqEBksbS0xM9aOq6vr2tqah4eHngjH5j29fVtbW3JoxjPz8+1tbVQ5JFPPDO4RWjLlgirq6sg0HYfEDr8lAK1/f198s/OznZ2dqamptwUlY3I7u7uyMgIkAi2QsiW7LDFNJ+eng4PD8sR2x1+moCKjo4OhZNgs6Vg+IokLeoTWQ8NDYUUCKuWExMTwlLa3d3Ntaura3Nzs6GhgSjaoSiitNqZnJwkwq0InjahBXmpxQ5iSHZ7ezsuEqRGuITylZWVMdra2jo7O+2Lp8XSycb8T2YIu7a2pgndV1RE6HItFEUSdRkDiiTKnVmJEESClHRDSirOjPHxcXkRpKmpSXCuNkNdLKHAdccmmk4p2Nvbc5R+a8J6GUiGx0U5CozgF5o+wNFObyg2W5cvLi5C55lmBM+WY1jhG2BrCOjUKZ8ldFgDAwOEh49BfVZWVhQLBARsooODA/f1tGLB5udsZmbGU6DUBQWSCx/D+vo6gnoNi4WFBcUCETo73ZDhJyJSp0qB+7OzswqBxdzcHAgs9DSxjo6Pj5XFoxMghHTRDDTSaanMIAGib2R0dNRbnZ6ejjID5fn5eWRt0oIUW/ggSlrgphuSIigggnizbkRVOfr7+/UBaA9djUPtQ0aghG/EvmSlGSGpFuGfDW8avH6DiDYglcZaN+Oi11tbW8M34gES6w1j7ef5C2Cv8dV4RRQgAAAAAElFTkSuQmCC",
+          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAAAAAAAAQCEeRdzAAADnElEQVR4nCXUSS9YbRQHcPpeaqaoGIsQc0QiohIWtRELETv6AeztbGwk0sTnsLCwEAuplYRo0oggqKGiNaSmmMeW6vvj3sXNeZ7nPP/hnHNv5MbGRhAE/708kZGRERER19fXUVFRj4+PYm+xo3Apvru7e3p6SkhIsPz379+fP38eHh7sPEPs7OwkJiZaxMfHh1gnJycxMTGXl5dxcXEgUlJSbm5uoqOjcbx+/Vp8e3srJykpCZaYlADJ+vo6ILvebt7f36PNy8tDJRt0amrq7OxsWVnZ+fl5aWnp0tJSYWGhnIuLC7iuv3v3Lnj16lVNTQ02gd3fv3+D846NjRXYeXx53r9/LwGZo8bGRirevHlDOym5ubkQn4FIoBYbw5xinp6erqqqwgmC+KurK8bPzs6Yhci1+5OTkwL7tbW1rgfykpOTXcjIyBADlSQ7rIiiup+Tk3N0dFRQUECRBPsHBwf5+fnqwD6nKAPylMDB379/ActDApd4RyTA2t/ft6lYx8fHjgTk8y5hbW1NDrjAfXgMkoMhPT2dIrGbMghxGrZS78Kuh+Xf2tpSARCWvAewT09PlQaKDoYknz9/npubq6ysNBAQVQ36jx8/dMcOXT9//iSZCGV1y04AT/1lgwgPuBP09/dnZ2fTzzVmGl349u1bKEECbkJ+/fq1u7vrHczMzGiQKnIHDo8L9fX1em9nb28vLS1NLFWPol8efi1XVlaMAoLDw8Nna1+/fp2fn+fLVlgCQJKKioqmpqZ0yryNjo5ub293dXU1NTUxODg4SHhxcXF3d7chQv88RxMTE2rBhUVmZmZnZ6e+MAv37du3OEtKSkw5XQsLC+o9PDys/AYCK6W8WzIUaDnnm5ubHz58aGtrA++zMOs8wlV4wz02Ntbc3DwwMIBjZGSEChpxgOCRtOfpQ4XQ1PX29nqrHIjw4wi/3vHxcXNATjhBFRUVLKu0zU+fPpnGjo6O9vb2wFiTV11dTReSrKwsI24ggIKQp5YtLS3Uff/+vby8nF9GaOnr61tcXNREeo1V4H8kCbxdELDkGUvF7unpIcEHQblUTVTj1JdneXmZIxNvoMwHH0Fra2tdXZ0zWrDJZs2F8H8Qjo/G23GBEG3hRe+QKasEWF++fAk+fvwoT7/DUUIuw2Ux2eG3ItATLSPZEFlKW11d5QN3Q0ODLgdDQ0OO8QBSDjV+ennCyfIwi0YdfSXhHxKETYEvQ2XNh5r+D0cE41N/w2xzAAAAAElFTkSuQmCC",
+          still: "../../../src/assets/settings-preview/sherlock-jr-theater.webp",
+          at: "50% 12%",
         },
         {
-          name: "The Gold Rush",
-          art: "data:image/png;base64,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",
-        },
-        {
-          name: "The Hunchback of Notre Dame",
-          art: "data:image/png;base64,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",
+          name: "The Toll of the Sea",
+          art: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAIAAAAY12rUAAAACXBIWXMAAAAAAAAAAQCEeRdzAAAEp0lEQVR4nE1UW28bRRTemZ1d25vY8T0R2Enq4MYJqavSloTe1EpNW6BSH5AIRGol1EfEX8hb+QE88IpEQQUhBO0DLUJqlZSkbSgOkDRtLk7S2E7ixOvL2uu9ziyz6xRxHkajmXO+Oec73xwQew1FIhGWwYZhRDo76CqKKmTZjg6hWqlCBGKx2PrGliRJ7e3tiqIwFmReGQDAXqFFCEHEArt7otfDe73eRkNBLBuKtNNrVSMNRTUMzIC9WrVO/Rt1xQknEABiUSMAQLpnIXC5XIje2GeEQBYSveH2+QgxZbkp+AIuHho6Q+NZyGKCHU9CV2y10oE2FovooqkGamXY1Ileqo6eeNPEdkBTlpdyZU01LcsOpu/TQzsRBhIH0QHFNNA0zRYoclwtCAk9WVvNQsheee/81ORkevDg9MwMALyuG61ImpTlILYMsYgW4ZRo0Sv0Cp56kA4hNDExUcgtPzCnnr1YhcjtE9yUZouBr3xso4/ZVFk27RiTVr0UyL7mABgdPX/t4jvFjcVfJqdXctuSxXMcUlSdovAQhkLBsUun7t27u1rBEELe5fTLYpumbjr4yOHM+vT6J2JZfDI7iTE25PLlC2d+uP9UUVToOLRzOJ06EAm1+do5pmQahg4YG7pYrEDEM7ruZGSZAb9/+NS5p0//nH3wTWdnp8uNCGN2hcL5fJ4wOBQM0G5uFArvnz2qadrxI6lMZk7XEdWK3WhMRQBoKohmXpMa+UJl9MKVnY3ZXC4XiYRz+S3CAMPuFmjIarcXXPvg8tbG8rmTx/pSx7imOLO0V5dkC9jEAVtO7D7Zv/3645F03/jVz258fqPWqCMXr6o1hwXGwnj843GeRUffPlba2zPUxvWrH61/8XWxWNSsfRlSKaBWYk2ptLayEPX7YtHgam61TRBos5wG4XR6IOxnBQ9brilFsd6bvuT2CEP9v9fEHQOz/8lqH6hSK2Xm/hgZ6Dn51sGuSIeiqt2xwWQy+f2dO9mVtfv3pXg8nkodlmXlyePp4eHh1JGjfy+tkqZer9fp73NKIxbHotzWloaNrgOHZm/fURXJxCZtwvzczMXTxx89erSQrxRkpl4Wo9FOQHZ+/u7L29Nz4XCY+Z8hSphpYZfbnz48srT+cn55pSDulURx5NBgNpv9afKxIAhnPkzTl5f/2ebagg1VIlgbSLyR28zJKkGQdxRP9tk60N3j4vjpJ3eHDvUES8GHU1ObxXLDANSlL5msvqiEw6HT76YptCfQ9XpiUFl4sZZdYhi3rQDnmyAEWBaxvYl4vrABkAvy7ni3cPbcibnMs0RfTF5ZDwS9m0t5zvJ8tfJwbGwsM//81s1bjA41E7Ec48iZ7JPNIa6vN7aTf6kpdCABly8Q70lQ6VNBJuLRYj4bike5DrdRtm5+e6t/qL8nEXv+10sGIPqPed5FZwgFsUujeq1Xy7s7eTpYiGl4COOnYve15YlBAPb7vYnk4MjIyMLsw8XFxdmpDJ0HHCJut6epGHJT2ydbxwbtXrlayhU2AxGvjjWTTjldkaQ6fUCRtXQytbuzLVUrvbT9GIm1DGUqFBCi0dDz5W2LwQxkaXX/Aoc4unn3ZdYoAAAAAElFTkSuQmCC",
+          still: "../../../src/assets/settings-preview/the-toll-of-the-sea.webp",
+          at: "50% 35%",
         },
       ];
       const ART = 0.9; // the picture arrives
-      const LOAD = 6.95; // the loop is at rest here, so the leap follows without a cut
-      const LEAP = 0.74; // the top of the jump
-      const FILM = 1.7; // what is seen of the film before the next one
+      const LOAD = 6.95; // the loop is at rest here, so the ending follows without a cut
+      const OPEN = 1.65; // the whole ending
+      const FILM = 2; // what is seen of the film before the next one
+      const END = LOAD + OPEN + FILM;
 
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let film = 0;
       let clock = 0;
       let world = 0;
       let playing = !still;
-      let now = SILVER;
+      let now = SILVER; // the loader's cat
+      let page = SILVER; // the cats on the other screens
 
       const devices = [
         ["phone", "iPhone and Android phone"],
@@ -418,54 +444,92 @@
         )
         .join("");
       const loaders = $$(".mac, .phone, .tv");
-      for (const el of loaders)
-        $(".arts", el).innerHTML = FILMS.map(
-          (f) => `<div class="art" style="background-image: url(${f.art})"></div>`,
-        ).join("");
-
       const cat = (el, scene, t, colours, shadow) => {
         const view = scene === "playback" ? "20 0 440 250" : "-10 18 500 220";
         el.innerHTML = `<svg viewBox="${view}" aria-hidden="true">${LoafScenes.draw(scene, t, tone(colours, shadow))}</svg>`;
       };
+      const { EASE } = LoafScenes;
+      const part = (from, to) => Math.max(0, Math.min(1, (clock - from) / (to - from)));
       const phase = () => {
-        const share = Math.max(0, Math.min(1, (clock - 1.6) / (LOAD - 1.6)));
+        const share = part(1.6, LOAD - 0.25);
+        const speed = (6.2 + Math.sin(Math.floor(clock * 1.5)) * 0.7).toFixed(1);
         const facts =
           clock < 1.6
             ? "Connecting"
-            : `Buffering ${Math.round(share * 100)}% · 14 peers · ${(6.2 + Math.sin(Math.floor(clock * 1.5)) * 0.7).toFixed(1)} MB/s`;
+            : share < 1
+              ? `Buffering ${Math.round(share * 100)}% · 14 peers · ${speed} MB/s`
+              : "Starting the film";
         return { share, facts };
       };
+      // Slow to let go, quick through the middle, soft at the end.
+      const glide = (t) =>
+        t < 0.42 ? 0.42 * (t / 0.42) ** 2.6 : 1 - 0.58 * ((1 - t) / 0.58) ** 2.6;
+
+      function loader(el, { share, facts }) {
+        const f = FILMS[film];
+        const ready = clock >= LOAD;
+        const width = el.clientWidth;
+        const height = el.clientHeight;
+        if (el.film !== film || el.width !== width) {
+          Object.assign(el, { film, width });
+          $(".name", el).textContent = f.name;
+          $(".film", el).style.background = `${f.at} / cover url(${f.still})`;
+          for (const a of $$(".art", el)) a.style.backgroundImage = `url(${f.art})`;
+          const bar = $(".bar", el);
+          el.seam = bar.offsetTop + bar.offsetHeight / 2;
+          el.bar = bar.offsetWidth;
+          $(".half.up", el).style.clipPath = `inset(0 0 ${height - el.seam}px)`;
+          $(".half.down", el).style.clipPath = `inset(${el.seam}px 0 0)`;
+          $(".edge.up", el).style.bottom = `${height - el.seam}px`;
+          $(".edge.down", el).style.top = `${el.seam}px`;
+        }
+        $(".in", el).style.opacity = still ? 1 : part(0, 0.45);
+        for (const a of $$(".art", el)) a.style.opacity = 0.4 * EASE.io(part(ART, ART + 0.9));
+        $(".say", el).textContent = "Loafing…";
+        $(".facts", el).textContent = facts;
+        $(".bar i", el).style.width = `${share * 100}%`;
+        if (ready) cat($(".cat", el), "ride", clock - LOAD, now, 0);
+        else cat($(".cat", el), "loafing", still ? LoafScenes.scenes.loafing.still : clock, now, 0);
+
+        // First the bar runs out to both sides, then it parts and takes the two halves along.
+        const wide = EASE.io(part(LOAD, LOAD + 0.42));
+        const apart = glide(part(LOAD + 0.2, LOAD + OPEN));
+        const up = -apart * (el.seam + height * 0.12);
+        const down = apart * (height - el.seam + height * 0.02);
+        for (const e of $$(".up", el)) e.style.transform = `translateY(${up}px)`;
+        for (const e of $$(".down", el)) e.style.transform = `translateY(${down}px)`;
+        $(".bar", el).style.visibility = ready ? "hidden" : "";
+        for (const e of $$(".edge", el)) {
+          e.style.visibility = ready ? "" : "hidden";
+          e.style.width = `${el.bar + (width - el.bar) * wide}px`;
+          e.style.opacity = 1 - EASE.io(part(LOAD + 0.5, LOAD + 1.2)) * 0.75;
+        }
+        const shot = $(".film", el);
+        shot.style.visibility = ready ? "" : "hidden";
+        shot.style.transform = `scale(${1.1 - 0.07 * EASE.o(part(LOAD, LOAD + OPEN)) - 0.03 * part(LOAD, END)})`;
+        shot.style.opacity = 1 - part(END - 0.45, END - 0.05);
+      }
 
       function paint(dt) {
-        const arrived = clock >= ART;
-        const goal = arrived ? FILMS[film].coat : SILVER;
+        const goal = clock >= ART ? FILMS[film].coat : SILVER;
         now = between(now, goal, 1 - Math.exp(-dt * 4));
-        const { share, facts } = phase();
-        const ready = clock >= LOAD;
-        for (const el of loaders) {
-          el.classList.toggle("playing", ready);
-          $$(".art", el).forEach((a, i) => a.classList.toggle("on", i === film && arrived));
-          const t = still ? LoafScenes.scenes.loafing.still : clock;
-          if (ready) cat($(".cat", el), "done", Math.min(clock - LOAD, LEAP), now, 0);
-          else cat($(".cat", el), "loafing", t, now, 0);
-          $(".name", el).textContent = FILMS[film].name;
-          $(".bar i", el).style.width = `${share * 100}%`;
-          $(".say", el).textContent = "Loafing…";
-          $(".facts", el).textContent = facts;
-        }
+        page = between(page, FILMS[film].coat, 1 - Math.exp(-dt * 4));
+        const state = phase();
+        for (const el of loaders) loader(el, state);
         for (const el of $$("[data-scene]")) {
           const { scene } = el.dataset;
           const t = still ? LoafScenes.scenes[scene].still : world;
-          cat(el, scene, t, "film" in el.dataset ? now : SILVER);
+          cat(el, scene, t, "film" in el.dataset ? page : SILVER);
         }
         for (const el of $$(".room"))
-          el.style.setProperty("--room", css(("film" in el.dataset ? now : SILVER).room));
+          el.style.setProperty("--room", css(("film" in el.dataset ? page : SILVER).room));
         $("#sync").textContent =
           `Syncing your library, ${Math.floor((world * 23) % 381)} of 380 titles`;
       }
       function choose(i) {
         film = i;
         clock = still ? LOAD * 0.6 : 0;
+        now = SILVER;
         $$(".deck button[data-film]").forEach((b, n) => b.setAttribute("aria-pressed", n === i));
       }
 
@@ -478,7 +542,7 @@
         f.coat = coat(pick(canvas.getImageData(0, 0, image.width, image.height).data));
       }
       window.ready = Promise.all(FILMS.map(read)).then(() => {
-        $("#play").insertAdjacentHTML(
+        $("#end").insertAdjacentHTML(
           "beforebegin",
           FILMS.map(
             (f, i) =>
@@ -490,7 +554,12 @@
           playing = !playing;
           $("#play").textContent = playing ? "Pause" : "Play";
         };
-        $("#play").hidden = still;
+        $("#end").onclick = () => {
+          clock = LOAD - 1;
+          now = FILMS[film].coat;
+          if (!playing) $("#play").click();
+        };
+        $("#play").hidden = $("#end").hidden = still;
         for (let h = 25; h < 385; h += 30) {
           const el = document.createElement("div");
           cat(el, "loafing", 3.05 + ((h * 7) % 4), coat({ h: h % 360, k: 1 }));
@@ -504,7 +573,7 @@
           if (playing && !window.held) {
             clock += dt;
             world += dt;
-            if (clock > LOAD + LEAP + FILM) choose((film + 1) % FILMS.length);
+            if (clock > END) choose((film + 1) % FILMS.length);
           }
           if (!window.held) paint(dt);
           requestAnimationFrame(frame);
