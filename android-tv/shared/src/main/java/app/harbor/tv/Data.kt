@@ -61,6 +61,7 @@ object Net {
     @Volatile var client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
+        .addInterceptor(NearDoor())
         .counted(UsageBook.Kind.other)
         .build()
 
