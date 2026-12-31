@@ -141,8 +141,9 @@ try {
   }
   $missing = @($files | Where-Object { -not (Test-Path (Join-Path $data $_)) })
   Assert ($missing.Count -eq 0) "gone from ${data}: $($missing -join ', ')"
-  Assert (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Loaf.lnk'))) `
-    'the update added a second Start menu entry'
+  $entries = @(Get-ChildItem ([Environment]::GetFolderPath('Programs')) -Recurse -Filter '*.lnk' |
+    Where-Object Name -match 'Loaf|Harbor' | ForEach-Object FullName)
+  Assert ($entries.Count -eq 1) "not one Start menu entry after the update but: $($entries -join ', ')"
 
   [void]$harbor.CloseMainWindow()
   Assert (Wait-Until 20 { $harbor.HasExited }) "version $B did not close"

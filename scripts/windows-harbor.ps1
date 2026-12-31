@@ -35,8 +35,12 @@ function Use-Harbor([string] $Log) {
   $harbor.Refresh()
   [void]$harbor.CloseMainWindow()
   if (-not (Wait-Until 20 { $harbor.HasExited })) {
-    $harbor.Kill()
-    throw 'Loaf was still running 20 s after its window was closed'
+    $harbor.Refresh()
+    $state = "answering: $($harbor.Responding), window: '$($harbor.MainWindowTitle)' $($harbor.MainWindowHandle)"
+    # Says whether it was stuck for good or only slow.
+    $late = Wait-Until 60 { $harbor.HasExited }
+    if (-not $late) { $harbor.Kill() }
+    throw "Loaf was still running 20 s after its window was closed ($state, ended within 80 s: $late)"
   }
 }
 
