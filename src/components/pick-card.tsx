@@ -1,4 +1,5 @@
 import { ScoreStack } from "./card-score-stack";
+import { useArrivedLate, useBundledAwardsSettled } from "@/lib/use-bundled-awards";
 import { oneCardBadge } from "@/lib/card-one-badge";
 import { isHarborDesktop } from "@/lib/platform";
 import { cardBadgeCaption } from "@/lib/card-badge-caption";
@@ -185,6 +186,15 @@ const PosterCard = memo(function PosterCard({
   const awardImdb = !isAnimeCardId && awards ? imdbId : undefined;
   const foundWin = useClassicAwardWin(meta, awardImdb);
   const classicWin = awards ? foundWin : null;
+  // Where an award would push the score or the bookmark aside, those wait to know their place.
+  const marksPlaced = useBundledAwardsSettled(
+    awards &&
+      !isAnimeCardId &&
+      (settings.cardAwardDisplay === "tabs"
+        ? settings.awardTabPosition === "below"
+        : settings.watchlistBadge === "topStart"),
+  );
+  const marksLate = useArrivedLate(marksPlaced);
   const animeAwardWin =
     awards && isAnimeCardId
       ? (findTopAward(awardLookupName ?? meta.name, awardYear) ??
@@ -750,8 +760,9 @@ const PosterCard = memo(function PosterCard({
               topClass={awardTabTopClass}
             />
           )}
-          {inWatchlist && settings.watchlistBadge !== "off" && (
+          {marksPlaced && inWatchlist && settings.watchlistBadge !== "off" && (
             <span
+              data-arrives={marksLate}
               className={`pointer-events-none absolute flex h-6 w-6 items-center justify-center rounded-full bg-canvas/95 text-ink ring-1 ring-edge-soft/70 ${watchlistPos}`}
               title={t("In your watchlist")}
               aria-label={t("In watchlist")}
@@ -766,8 +777,9 @@ const PosterCard = memo(function PosterCard({
               className={`bottom-1.5 ${settings.watchlistBadge === "bottomStart" ? "start-9" : "start-1.5"}`}
             />
           )}
-          {scoreUnderTitle ? null : (
+          {scoreUnderTitle || !marksPlaced ? null : (
             <ScoreStack
+              arrives={marksLate}
               badges={cardBadges}
               limit={mac ? 1 : settings.cardBadgeLimit}
               placement={settings.badgePlacement}

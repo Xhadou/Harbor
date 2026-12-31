@@ -3,6 +3,7 @@ import { Search } from "@/components/icons/search-icon";
 import { useEffect, useMemo, useState } from "react";
 import { AWARD_CATALOG } from "@/lib/awards-catalog";
 import { readAwardHistory, type CategoryHistory } from "@/lib/awards-history";
+import { useBundledAwardsSettled, useBundledAwardsVersion } from "@/lib/use-bundled-awards";
 import { tmdbCompanyIdByName, tmdbPersonIdByName } from "@/lib/providers/tmdb";
 import type { AwardType } from "@/lib/providers/wikidata";
 import { useSettings } from "@/lib/settings";
@@ -12,9 +13,11 @@ import { useT } from "@/lib/i18n";
 export function AwardList({ awardType, tint }: { awardType: AwardType; tint: string }) {
   const t = useT();
   const meta = AWARD_CATALOG[awardType];
+  const settled = useBundledAwardsSettled();
+  const awardsV = useBundledAwardsVersion();
   const history = useMemo(
     () => readAwardHistory(awardType, meta.categories),
-    [awardType, meta.categories],
+    [awardsV, awardType, meta.categories],
   );
   const [decade, setDecade] = useState<number | null>(null);
   const [query, setQuery] = useState("");
@@ -52,6 +55,7 @@ export function AwardList({ awardType, tint }: { awardType: AwardType; tint: str
   const filtered = decade !== null || query.trim().length > 0;
   const noResults = filtered && filteredHistory.length === 0;
 
+  if (!settled) return null;
   if (history.length === 0) {
     return (
       <p className="rounded-2xl border border-edge-soft bg-elevated/30 p-6 text-[14px] leading-relaxed text-ink-muted">

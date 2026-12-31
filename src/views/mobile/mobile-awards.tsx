@@ -6,6 +6,7 @@ import { Laurel } from "@/components/icons/laurel";
 import { Poster, usePosterChain } from "@/components/poster";
 import { AWARD_CATALOG } from "@/lib/awards-catalog";
 import { loadAwardFilms } from "@/lib/awards/award-page";
+import { useBundledAwardsVersion, useBundledAwardsWanted } from "@/lib/use-bundled-awards";
 import type { Meta } from "@/lib/cinemeta";
 import type { AwardType } from "@/lib/providers/wikidata";
 import { useSettings } from "@/lib/settings";
@@ -87,6 +88,9 @@ export function MobileAwards({
     }
   }, []);
 
+  const awardsSettled = useBundledAwardsWanted();
+  const awardsV = useBundledAwardsVersion();
+
   useEffect(() => {
     if (!hasKey) {
       setFilms([]);
@@ -100,6 +104,7 @@ export function MobileAwards({
     setDone(false);
     setLoadingMore(false);
     targetRef.current = INITIAL;
+    if (!awardsSettled) return;
     loadAwardFilms(key, awardType, INITIAL)
       .then((res) => {
         if (cancelled) return;
@@ -113,7 +118,7 @@ export function MobileAwards({
     return () => {
       cancelled = true;
     };
-  }, [awardType, key, hasKey]);
+  }, [awardType, key, hasKey, awardsSettled, awardsV]);
 
   const loadMore = useCallback(() => {
     if (loadingMore || loading || done || !key) return;

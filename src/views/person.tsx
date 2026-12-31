@@ -12,6 +12,7 @@ import { tmdbDepartmentLabelKey } from "@/lib/providers/tmdb/tmdb-people";
 import { AwardDetailModal } from "@/components/award-detail-modal";
 import { awardSummary, type AwardType, useAwards } from "@/lib/providers/wikidata";
 import { mergeBundledPersonAwards } from "@/lib/awards-history";
+import { useBundledAwardsVersion, useBundledAwardsWanted } from "@/lib/use-bundled-awards";
 import { useRankings } from "@/lib/rankings";
 import { useSettings } from "@/lib/settings";
 import { useTopRankModal, type TopRankDept } from "@/lib/top-rank-modal";
@@ -49,10 +50,15 @@ export function PersonView({ personId }: { personId: number }) {
   const { openMeta } = useView();
   const { open: openTopRank } = useTopRankModal();
   const initialCached = tmdbPersonCached(personId);
-  const [person, setPerson] = useState<PersonDetail | null>(initialCached ?? null);
-  const [loading, setLoading] = useState(!initialCached);
+  const [found, setPerson] = useState<PersonDetail | null>(initialCached ?? null);
+  const [finding, setLoading] = useState(!initialCached);
+  // The awards stand between the name and the biography, so the page waits to know them.
+  const awardsSettled = useBundledAwardsWanted();
+  const awardsV = useBundledAwardsVersion();
+  const person = awardsSettled ? found : null;
+  const loading = finding || !awardsSettled;
   // Fetched after the page opened, what arrives has its own entrance; cached, it is there.
-  const [fetched] = useState(!initialCached);
+  const [fetched] = useState(!initialCached || !awardsSettled);
   const arrives = fetched && person ? "rise" : undefined;
   const departmentKey = person?.knownForDepartment
     ? tmdbDepartmentLabelKey(person.knownForDepartment)
@@ -67,7 +73,7 @@ export function PersonView({ personId }: { personId: number }) {
   const liveAwards = useAwards(person?.imdbId ?? undefined);
   const awardEntries = useMemo(
     () => mergeBundledPersonAwards(liveAwards, person?.name),
-    [liveAwards, person?.name],
+    [awardsV, liveAwards, person?.name],
   );
   const awardChips = useMemo(() => awardSummary(awardEntries), [awardEntries]);
   const [openAward, setOpenAward] = useState<{ type: AwardType; anchor: DOMRect } | null>(null);

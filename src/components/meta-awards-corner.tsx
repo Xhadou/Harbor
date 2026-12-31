@@ -6,7 +6,7 @@ import { resolveAwardIcon, useAwardPacks } from "@/lib/award-icons";
 import type { Meta } from "@/lib/cinemeta";
 import { awardSummary, pickHeroAwards, useAwards, type AwardType } from "@/lib/providers/wikidata";
 import { mergeBundledAwards } from "@/lib/awards-history";
-import { useBundledAwardsVersion } from "@/lib/use-bundled-awards";
+import { useArrivedLate, useBundledAwardsVersion } from "@/lib/use-bundled-awards";
 
 const HEADLINE_FOR: Record<string, string> = {
   oscar: "Academy Award",
@@ -151,6 +151,7 @@ function ClassicCorner({
   const awards = useMemo(() => mergeBundledAwards(live, name, year), [awardsV, live, name, year]);
   const summary = useMemo(() => pickHeroAwards(awardSummary(awards)), [awards]);
   const top = summary[0];
+  const late = useArrivedLate(!!top);
   const show = !!top && tier !== "hidden";
   const won = !!top && top.wins > 0;
   const compact = tier === "compact";
@@ -178,7 +179,7 @@ function ClassicCorner({
     >
       {show && top && (
         <>
-          <div className="flex min-w-0 flex-col gap-0.5">
+          <div data-arrives={late} className="flex min-w-0 flex-col gap-0.5">
             <span
               className={`truncate font-bold uppercase tracking-[0.18em] text-ink/55 ${compact ? "text-[9.5px]" : "text-[10.5px]"}`}
             >
@@ -192,6 +193,7 @@ function ClassicCorner({
               ))}
           </div>
           <span
+            data-arrives={late}
             className="shrink-0 text-accent"
             style={laurelTint ? { color: laurelTint } : undefined}
           >

@@ -62,6 +62,11 @@ import { imdbTitleScore } from "@/lib/providers/imdb-scores";
 import { awardSummary, pickHeroAwards, useAwards } from "@/lib/providers/wikidata";
 import { mergeBundledAwards } from "@/lib/awards-history";
 import {
+  useArrivedLate,
+  useBundledAwardsVersion,
+  useBundledAwardsWanted,
+} from "@/lib/use-bundled-awards";
+import {
   tmdbDetails,
   tmdbImdbId,
   tmdbWatchProviders,
@@ -1766,11 +1771,17 @@ export function DetailView({
     [reasonedRecommendations, reasonedSimilar],
   );
   const liveAwards = useAwards(detail?.imdbId ?? undefined, meta.type === "series");
+  const awardsSettled = useBundledAwardsWanted();
+  const awardsV = useBundledAwardsVersion();
+  // Opened before the awards were in, the page keeps their place free beside its facts, so
+  // that the facts are not wrapped anew when they come.
+  const [keepAwardsPlace] = useState(!awardsSettled);
   const awards = useMemo(
     () => mergeBundledAwards(liveAwards, meta.name, releaseYearNum ?? undefined),
-    [liveAwards, meta.name, releaseYearNum],
+    [awardsV, liveAwards, meta.name, releaseYearNum],
   );
   const heroAwardSummary = pickHeroAwards(awardSummary(awards));
+  const heroAwardsLate = useArrivedLate(heroAwardSummary.length > 0);
   const renderHeroAwards = () => {
     if (isAnime) {
       const animeName =
@@ -1782,7 +1793,7 @@ export function DetailView({
       }
     }
     if (heroAwardSummary.length > 0) {
-      return <HeroAwardsCorner summary={heroAwardSummary} inline />;
+      return <HeroAwardsCorner summary={heroAwardSummary} inline arrives={heroAwardsLate} />;
     }
     const resolved =
       animeAwardLookupName(releaseYearNum, title, meta.name, detail?.title) ??
@@ -2826,7 +2837,7 @@ export function DetailView({
               <div className="relative mt-6">
                 <div
                   className={`mac-title-facts flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted ${
-                    heroAwardsCorner ? "pe-[240px]" : "max-w-3xl"
+                    heroAwardsCorner || keepAwardsPlace ? "pe-[240px]" : "max-w-3xl"
                   }`}
                 >
                   {heroPills}
@@ -3526,7 +3537,7 @@ export function DetailView({
               ),
             });
           }
-          if (detail && awards) {
+          if (detail && awardsSettled) {
             railSections.push({
               key: "awards",
               label: t("Awards & Recognition"),

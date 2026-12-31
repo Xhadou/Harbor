@@ -28,6 +28,7 @@ import {
   useClassicAwardWin,
 } from "@/components/card-award";
 import { findTopAward, parseAwardYear } from "@/lib/anime-awards";
+import { useArrivedLate, useBundledAwardsSettled } from "@/lib/use-bundled-awards";
 import { useT } from "@/lib/i18n";
 import { externalToKitsu, kitsuToImdb } from "@/lib/providers/anime-mapping";
 import { useCardSharedState, type CardSharedState } from "@/components/use-card-shared-state";
@@ -259,6 +260,17 @@ export function TvCardArtwork({
   const awardYear = parseAwardYear(meta.releaseInfo);
   const awardImdb = !isAnime && card.cardAwardDisplay !== "none" ? imdbId : undefined;
   const classicWin = useClassicAwardWin(meta, awardImdb);
+  // Where an award would push the scores or the bookmark aside, those wait to know their place.
+  const marksPlaced = useBundledAwardsSettled(
+    !isAnime &&
+      (card.cardAwardDisplay === "tabs"
+        ? card.badgePlacement === "top"
+        : card.cardAwardDisplay === "badge" &&
+          (curatedBadgeAtTopStart
+            ? card.badgePlacement === "top" || card.watchlistBadge === "topEnd"
+            : card.watchlistBadge === "topStart")),
+  );
+  const marksLate = useArrivedLate(marksPlaced);
   const animeAward = isAnime
     ? (findTopAward(awardLookupName ?? meta.name, awardYear) ?? findTopAward(meta.name, awardYear))
     : null;
@@ -383,8 +395,9 @@ export function TvCardArtwork({
           </span>
         </>
       )}
-      {!kids && scoreBadges.length > 0 && (
+      {!kids && marksPlaced && scoreBadges.length > 0 && (
         <ScoreStack
+          arrives={marksLate}
           badges={scoreBadges}
           limit={scoreBadges.length}
           placement={card.badgePlacement}
@@ -464,8 +477,9 @@ export function TvCardArtwork({
       {card.cardAwardDisplay === "tabs" && classicWin && !isAnime && (
         <ClassicAwardTab win={classicWin} top={awardTabTop} />
       )}
-      {card.watchlistBadge !== "off" && inWatchlist && (
+      {marksPlaced && card.watchlistBadge !== "off" && inWatchlist && (
         <span
+          data-arrives={marksLate}
           className={`absolute z-20 grid h-6 w-6 place-items-center rounded-full bg-canvas/95 text-ink ${watchlistPosition}`}
         >
           <Bookmark size={12} fill="currentColor" />

@@ -15,6 +15,11 @@ import { isTitleUpcoming } from "@/views/detail/helpers";
 import { UpcomingCta } from "@/views/detail/upcoming-cta";
 import { awardSummary, pickHeroAwards, useAwards } from "@/lib/providers/wikidata";
 import { mergeBundledAwards } from "@/lib/awards-history";
+import {
+  useArrivedLate,
+  useBundledAwardsVersion,
+  useBundledAwardsWanted,
+} from "@/lib/use-bundled-awards";
 import { IMG } from "@/lib/providers/tmdb/tmdb-client";
 import type { CastEntry } from "@/lib/providers/tmdb/tmdb-details";
 import type { PersonRef } from "@/lib/providers/tmdb/tmdb-people";
@@ -94,11 +99,14 @@ export function TitlePanel({
   const oneRating = isHarborDesktop();
 
   const liveAwards = useAwards(imdbId ?? undefined, meta.type === "series");
+  useBundledAwardsWanted();
+  const awardsV = useBundledAwardsVersion();
   const awards = useMemo(
     () => mergeBundledAwards(liveAwards, title, year ? Number(year) : undefined),
-    [liveAwards, title, year],
+    [awardsV, liveAwards, title, year],
   );
   const awardSummaryItems = pickHeroAwards(awardSummary(awards), 3);
+  const awardsLate = useArrivedLate(awardSummaryItems.length > 0);
 
   const [tvdbCast, setTvdbCast] = useState<CastEntry[]>([]);
   useEffect(() => {
@@ -265,6 +273,7 @@ export function TitlePanel({
             </div>
             {awardSummaryItems.length > 0 && (
               <HeroAwardsCorner
+                arrives={awardsLate}
                 summary={awardSummaryItems}
                 onDark
                 interactive={false}

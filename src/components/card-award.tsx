@@ -3,6 +3,7 @@ import { AwardTab } from "./award-tab";
 import { AwardLogo } from "./icons/award-logo";
 import { awardSummary, useAwards } from "@/lib/providers/wikidata";
 import { mergeBundledAwards } from "@/lib/awards-history";
+import { useArrivedLate, useBundledAwardsVersionFor } from "@/lib/use-bundled-awards";
 import {
   awardSourceMeta,
   findAnyAwardWins,
@@ -37,7 +38,8 @@ const NOUN: Record<string, string> = {
   bifa: "BIFA",
 };
 
-export type ClassicWin = { type: string; wins: number };
+/** `late`: it came after its card, so its mark fades in. */
+export type ClassicWin = { type: string; wins: number; late?: true };
 
 function labelFor(win: ClassicWin): string {
   const noun = NOUN[win.type] ?? "Award";
@@ -48,11 +50,14 @@ function labelFor(win: ClassicWin): string {
 export function useClassicAwardWin(meta: Meta, imdbId?: string): ClassicWin | null {
   const live = useAwards(imdbId, meta.type === "series");
   const year = parseAwardYear(meta.releaseInfo);
-  return useMemo(() => {
+  const awardsV = useBundledAwardsVersionFor(meta.name);
+  const win = useMemo(() => {
     const summary = awardSummary(mergeBundledAwards(live, meta.name, year));
     const won = summary.find((s) => s.wins > 0);
     return won ? { type: won.type, wins: won.wins } : null;
-  }, [live, meta.name, year]);
+  }, [awardsV, live, meta.name, year]);
+  const late = useArrivedLate(!!win);
+  return useMemo(() => win && { ...win, late }, [win, late]);
 }
 
 export function ClassicAwardTab({
@@ -69,6 +74,7 @@ export function ClassicAwardTab({
   if (!win) return null;
   return (
     <span
+      data-arrives={win.late}
       className={`pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 ${
         topClassOverride ?? (top ? "top-1.5" : below ? "bottom-1.5" : "bottom-7")
       }`}
@@ -101,6 +107,7 @@ export function ClassicAwardBadge({
   const horizontalClass = side === "end" ? "end-2" : "start-2";
   return (
     <span
+      data-arrives={win.late}
       className={`card-status-chip pointer-events-none absolute ${horizontalClass} inline-flex max-w-[calc(100%-1rem)] items-center gap-1 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink ring-1 ring-edge-soft/60 ${topClass}`}
     >
       <AwardLogo type={win.type} size={11} />

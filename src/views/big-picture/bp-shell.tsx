@@ -61,7 +61,7 @@ import { useBpSound } from "./use-bp-sound";
 import { useBpFullscreen } from "./use-bp-fullscreen";
 import { useBpIntro } from "./use-bp-intro";
 import { BpIntro } from "./bp-intro";
-import { ensureBundledAwards } from "@/lib/awards-history";
+import { loadBundledAwards } from "@/lib/awards-history";
 import { bpBootSplashDismiss } from "./bp-boot-splash";
 import { bpIntroPoolSave } from "./bp-intro-pool";
 import { BpOnboarding, useBpOnboardingGate } from "./bp-onboarding";
@@ -196,12 +196,11 @@ export function BigPictureShell() {
   // The award table is pulled here too, and deliberately after the splash has
   // gone rather than during boot: it is the largest asset the app owns and
   // fetching it any earlier competes with the first paint it is supposed to
-  // stay out of the way of. Desktop already set it before mounting, so this is
-  // a no-op there.
+  // stay out of the way of. On desktop the app has usually loaded it already.
   useEffect(() => {
     if (introUp) return;
     bpBootSplashDismiss(true);
-    ensureBundledAwards();
+    void loadBundledAwards();
     bpWarmRoutes();
   }, [introUp]);
   // Setup waits for the splash. Two full-screen takeovers at z-60 at once would

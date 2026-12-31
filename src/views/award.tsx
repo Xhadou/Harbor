@@ -13,6 +13,7 @@ import {
 } from "@/lib/awards/award-page";
 import type { Meta } from "@/lib/cinemeta";
 import type { AwardType } from "@/lib/providers/wikidata";
+import { useBundledAwardsVersion, useBundledAwardsWanted } from "@/lib/use-bundled-awards";
 import { useSettings } from "@/lib/settings";
 import { useScrollMemory } from "@/lib/view";
 import { useT } from "@/lib/i18n";
@@ -49,6 +50,8 @@ export function AwardView({ awardType }: { awardType: AwardType }) {
   const [people, setPeople] = useState<AwardPeople>(EMPTY_PEOPLE);
   const [loadingPeople, setLoadingPeople] = useState(true);
   const targetRef = useRef(PREVIEW);
+  const awardsSettled = useBundledAwardsWanted();
+  const awardsV = useBundledAwardsVersion();
 
   useScrollMemory(`award:${awardType}`, scrollRef);
 
@@ -71,6 +74,7 @@ export function AwardView({ awardType }: { awardType: AwardType }) {
     setPeople(EMPTY_PEOPLE);
     setLoadingPeople(true);
     targetRef.current = PREVIEW;
+    if (!awardsSettled) return;
     loadAwardFilms(settings.tmdbKey, awardType, PREVIEW)
       .then(({ films, done }) => {
         if (cancelled) return;
@@ -93,7 +97,7 @@ export function AwardView({ awardType }: { awardType: AwardType }) {
     return () => {
       cancelled = true;
     };
-  }, [awardType, settings.tmdbKey]);
+  }, [awardType, settings.tmdbKey, awardsSettled, awardsV]);
 
   const loadMore = useCallback(() => {
     if (loadingMore || loadingFilms || filmsDone || !settings.tmdbKey) return;

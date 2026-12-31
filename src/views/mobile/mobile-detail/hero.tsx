@@ -2,6 +2,7 @@ import { ChevronLeft, Star } from "lucide-react";
 import { narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { Poster, usePosterChain } from "@/components/poster";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
+import { useArrivedLate } from "@/lib/use-bundled-awards";
 import { HeroAwardsCorner } from "@/views/detail/hero-awards";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
@@ -43,6 +44,7 @@ export function Hero({
   onBack: () => void;
 }) {
   const t = useT();
+  const awardsLate = useArrivedLate(awardSummary.length > 0);
   return (
     <div className="relative">
       <div className="relative aspect-[3/4] max-h-[62vh] w-full overflow-hidden bg-surface">
@@ -76,6 +78,7 @@ export function Hero({
         >
           <HeroAwardsCorner
             summary={awardSummary}
+            arrives={awardsLate}
             inline
             onDark
             className="max-w-[58vw] text-end"

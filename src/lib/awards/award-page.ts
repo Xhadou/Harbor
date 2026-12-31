@@ -1,6 +1,6 @@
 import { meta as cinemetaMeta, type Meta } from "@/lib/cinemeta";
 import { AWARD_CATALOG } from "@/lib/awards-catalog";
-import { readAwardHistory } from "@/lib/awards-history";
+import { bundledAwardsVersion, loadBundledAwards, readAwardHistory } from "@/lib/awards-history";
 import { get, IMG } from "@/lib/providers/tmdb/tmdb-client";
 import type { AwardType } from "@/lib/providers/wikidata";
 
@@ -363,6 +363,7 @@ export async function loadAwardPeople(tmdbKey: string, awardType: AwardType): Pr
   const existing = peopleInflight.get(awardType);
   if (existing) return existing;
   const p = (async () => {
+    if (!(await loadBundledAwards())) return EMPTY_PEOPLE;
     const seeds = getSeeds(awardType);
     const [actors, directors] = await Promise.all([
       resolvePeople(tmdbKey, seeds.actors),
@@ -395,7 +396,7 @@ function filmStateFor(awardType: AwardType): FilmState {
 }
 
 export function awardFilmTotal(awardType: AwardType): number {
-  return filmStateFor(awardType).seeds.length;
+  return bundledAwardsVersion() > 0 ? filmStateFor(awardType).seeds.length : 0;
 }
 
 export async function loadAwardFilms(
@@ -403,6 +404,7 @@ export async function loadAwardFilms(
   awardType: AwardType,
   targetCount: number,
 ): Promise<{ films: Meta[]; done: boolean }> {
+  if (!(await loadBundledAwards())) return { films: [], done: false };
   const s = filmStateFor(awardType);
   while (s.resolved.length < targetCount && s.next < s.seeds.length) {
     const batch = s.seeds.slice(s.next, s.next + 12);

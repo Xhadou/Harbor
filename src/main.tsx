@@ -8,6 +8,7 @@ import { registerWording } from "@/lib/i18n/translate";
 import { WINDOWS_WORDING } from "@/lib/windows-wording";
 import { applyOsDataset, isHarborDesktop, isWindowsDesktop } from "@/lib/platform";
 import { firstScreenPainted } from "@/lib/first-screen";
+import { loadBundledAwards } from "@/lib/awards-history";
 import { loadLottie } from "@/lib/lottie-lazy";
 import { settleOwnerChange } from "@/lib/account/parked-data";
 import { loadSecrets } from "@/lib/secret-store";
@@ -41,10 +42,6 @@ const VideoPipApp = lazy(() =>
 const WindowsShell = lazy(() =>
   import("@/chrome/windows/windows-shell").then((module) => ({ default: module.WindowsShell })),
 );
-
-// The awards table is 2.6 MB of data that has to be in place before the first card is drawn.
-// Asked for here, it is fetched and parsed beside this script, not as part of it.
-const awardsReady = import("@/lib/awards-history-eager").catch(() => {});
 
 function detectRemoteMode(): boolean {
   try {
@@ -154,6 +151,13 @@ function revealRoot() {
   }
 }
 
+/** Cards and heroes are drawn without the awards table; it joins them once nothing else waits. */
+function loadAwardsWhenIdle() {
+  const load = () => void loadBundledAwards();
+  if (typeof requestIdleCallback === "function") requestIdleCallback(load, { timeout: 3000 });
+  else window.setTimeout(load, 500);
+}
+
 function StartupReady() {
   useEffect(() => {
     requestAnimationFrame(() => {
@@ -200,6 +204,7 @@ function MainRoot() {
     if (!appReady) return;
     const reveal = () => {
       revealRoot();
+      loadAwardsWhenIdle();
       const boot = document.getElementById("harbor-boot");
       if (boot) {
         boot.classList.add("gone");
@@ -236,7 +241,7 @@ async function mount() {
   if (!isAuxWindow) startRequestLog();
   if (!isAuxWindow) startUsage();
   await loadInstallFeatures();
-  await Promise.all([awardsReady, loadSecrets(), ensureUiLocale(getUiLanguage())]);
+  await Promise.all([loadSecrets(), ensureUiLocale(getUiLanguage())]);
   if (!isAuxWindow && !isRemote && (await settleOwnerChange().catch(() => false))) {
     window.location.reload();
     return;

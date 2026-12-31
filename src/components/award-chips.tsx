@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { AwardLogo, laurelColorFor } from "@/components/icons/award-logo";
 import { AWARD_CATALOG } from "@/lib/awards-catalog";
 import { mergeBundledAwards } from "@/lib/awards-history";
+import { useArrivedLate, useBundledAwardsVersion } from "@/lib/use-bundled-awards";
 import type { Meta } from "@/lib/cinemeta";
 import { awardSummary, useAwards, type AwardType } from "@/lib/providers/wikidata";
 import { parseAwardYear } from "@/lib/anime-awards";
@@ -25,20 +26,22 @@ export function AwardChips({
   const isAnime = meta.id.startsWith("kitsu:") || meta.id.startsWith("mal:");
   const live = useAwards(isAnime ? undefined : (imdbId ?? undefined), meta.type === "series");
   const { openAward } = useView();
+  const awardsV = useBundledAwardsVersion(!isAnime);
   const chips = useMemo(() => {
     if (isAnime) return [];
     const awards = mergeBundledAwards(live, meta.name, parseAwardYear(meta.releaseInfo));
     return awardSummary(awards)
       .filter((s) => s.wins > 0 || s.nominations > 0)
       .slice(0, limit);
-  }, [isAnime, live, meta.name, meta.releaseInfo, limit]);
+  }, [isAnime, awardsV, live, meta.name, meta.releaseInfo, limit]);
+  const late = useArrivedLate(chips.length > 0);
 
   if (chips.length === 0) return null;
   const iconPx = size === "sm" ? 13 : 15;
   const pad = size === "sm" ? "h-6 gap-1 px-2 text-[10.5px]" : "h-7 gap-1.5 px-2.5 text-[11.5px]";
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div data-arrives={late} className="flex flex-wrap items-center gap-1.5">
       {chips.map((c) => {
         const tint = laurelColorFor(c.type);
         const label =

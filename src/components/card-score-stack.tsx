@@ -112,6 +112,7 @@ export function ScoreStack({
   shiftedFromEnd = false,
   topClass,
   scaleBadges = true,
+  arrives,
 }: {
   badges: readonly CardBadge[];
   limit?: number;
@@ -121,6 +122,8 @@ export function ScoreStack({
   /** Optional top offset when TV-card overlays already occupy the top-right corner. */
   topClass?: string;
   scaleBadges?: boolean;
+  /** It comes after its card, and fades in. */
+  arrives?: true;
 }) {
   const shown = badges.slice(0, Math.max(1, limit));
   if (shown.length === 0) return null;
@@ -134,6 +137,7 @@ export function ScoreStack({
           : 0.7;
   return (
     <div
+      data-arrives={arrives}
       style={scale < 1 ? { transform: `scale(${scale})`, transformOrigin: "right" } : undefined}
       className={`absolute ${shiftedFromEnd ? "end-8" : "end-1.5"} flex items-center gap-1 whitespace-nowrap rounded-md bg-canvas/95 px-1.5 py-0.5 text-[10px] font-semibold text-ink ${
         placement === "top" ? (topClass ?? "top-1.5") : raised ? "bottom-9" : "bottom-1.5"

@@ -15,12 +15,15 @@ export function HeroAwardsCorner({
   interactive = true,
   onDark,
   className,
+  arrives,
 }: {
   summary: { type: string; wins: number; nominations: number }[];
   inline?: boolean;
   interactive?: boolean;
   onDark?: boolean;
   className?: string;
+  /** It comes after its page, and fades in. */
+  arrives?: true;
 }) {
   const t = useT();
   const ref = useRef<HTMLElement | null>(null);
@@ -109,6 +112,7 @@ export function HeroAwardsCorner({
         ref={(el) => {
           ref.current = el;
         }}
+        data-arrives={arrives}
         title={lines.join(" · ")}
         className={`flex items-center gap-3 rounded-2xl px-3 py-2 text-end ${positionCls}`}
       >
@@ -124,6 +128,7 @@ export function HeroAwardsCorner({
       }}
       type="button"
       data-hero-awards
+      data-arrives={arrives}
       title={lines.join(" · ")}
       onClick={(e) => {
         e.stopPropagation();

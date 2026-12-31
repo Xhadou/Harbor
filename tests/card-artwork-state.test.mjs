@@ -76,6 +76,10 @@ function artworkFixture() {
     "@/lib/card-anime": { isCardAnimeId: (id) => /^(kitsu|mal|anilist|anidb|simkl):/.test(id) },
     "@/lib/anime-awards": { parseAwardYear: () => undefined, findTopAward: () => null },
     "@/components/card-award": { useClassicAwardWin: () => null },
+    "@/lib/use-bundled-awards": {
+      useBundledAwardsSettled: () => true,
+      useArrivedLate: () => undefined,
+    },
     "@/components/card-status-badges": { stackTop: () => "top-2" },
     "@/lib/img-size": { sizeImageUrl: (url) => url },
     "@/lib/providers/anime-hero-art-static": {

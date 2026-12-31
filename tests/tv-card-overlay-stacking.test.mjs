@@ -57,6 +57,7 @@ function renderCard({
   state = {},
   scoreBadges = [{ kind: "rating", source: "mal", value: "8.8" }],
   award = false,
+  awardsSettled = true,
 } = {}) {
   function ScoreStack() {}
   const { stackTop } = load("src/components/card-status-badges.tsx", {
@@ -81,6 +82,10 @@ function renderCard({
     },
     "@/components/card-award": {
       useClassicAwardWin: () => (award && !isAnime ? { type: "oscar", wins: 1 } : null),
+    },
+    "@/lib/use-bundled-awards": {
+      useBundledAwardsSettled: (matters) => awardsSettled || !matters,
+      useArrivedLate: (present) => !present || undefined,
     },
     "@/components/card-score-stack": { ScoreStack },
     "@/components/card-status-badges": { stackTop },
@@ -158,6 +163,21 @@ test("unoccupied TV top-right corner keeps the default score position", () => {
 test("a centered award tab reserves space for top-positioned scores", () => {
   const { score } = renderCard({ award: true, settings: { cardAwardDisplay: "tabs" } });
   assert.equal(score.props.topClass, "top-[34px]");
+});
+
+test("scores an award could push aside wait for the awards instead of moving", () => {
+  const waiting = { isAnime: false, awardsSettled: false };
+  const tabs = { cardAwardDisplay: "tabs", badgePlacement: "top" };
+  assert.equal(renderCard({ ...waiting, settings: tabs }).score, undefined);
+  assert.ok(renderCard({ isAnime: false, settings: tabs }).score);
+  const plain = { cardAwardDisplay: "badge", badgePlacement: "bottom", watchlistBadge: "topEnd" };
+  const { score, bookmark } = renderCard({
+    ...waiting,
+    settings: plain,
+    state: { inWatchlist: true },
+  });
+  assert.ok(score, "with nothing in the way the scores are there at once");
+  assert.ok(bookmark);
 });
 
 test("bottom-positioned scores remain unchanged", () => {

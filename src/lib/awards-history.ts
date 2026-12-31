@@ -24,40 +24,29 @@ type RawEntry = {
 
 type RawData = Record<string, Record<string, { name: string; entries: RawEntry[] }>>;
 
-// data/awards.json is 4.2MB, and an `import x from "*.json"` compiles to a
-// javascript object literal, which a television parses far slower than it
-// parses the same bytes through JSON.parse. Measured on a Fire TV Stick 4K Max
-// it was the single largest thing in the Big Picture boot graph. So the file is
-// no longer wired in here; whoever boots the app decides how it arrives.
-// Desktop keeps the old timing exactly via awards-history-eager, which main.tsx
-// imports before it mounts. Television calls ensureBundledAwards after the
-// first paint and re-renders through subscribeBundledAwards when it lands.
+// data/awards.json is 4.2 MB (2.3 MB as built), so nothing at launch may import it. The app
+// asks for it once the first screen is up, and whatever cannot be right without it asks
+// sooner; all of them share one load. Until it is in, every reader below answers as if there
+// were no awards, and components hear of its arrival through use-bundled-awards.
 let data: RawData = {};
 let version = 0;
+let failed = false;
+let loading: Promise<boolean> | null = null;
 const listeners = new Set<() => void>();
-let requested = false;
 
-/**
- * @param warm build the title index here rather than leaving it to the first
- * reader. Setting the table nulls the index, so on television the notification
- * below reached 240 mounted tiles whose memo then re-ran, and the first one
- * through built the index inside a React render on a sync lane that cannot
- * yield. buildTitleIndex walks 16,312 titled entries, allocating an object, a
- * template string and an NFKD normalise for each: 48 to 67ms measured in V8 on
- * x86, so 150 to 400ms on a Cortex-A55, landing exactly when the viewer first
- * presses a key on home. Desktop passes false and keeps the old lazy timing.
- */
-export function setBundledAwards(raw: unknown, warm = false): void {
-  data = (raw ?? {}) as RawData;
-  titleIndex = null;
-  personIndex = null;
-  if (warm) titleIndex = buildTitleIndex();
-  version += 1;
-  for (const fn of listeners) fn();
-}
+const FIRST_RETRY_MS = 5_000;
+const LONGEST_RETRY_MS = 5 * 60_000;
+let retryMs = FIRST_RETRY_MS;
+let retry: ReturnType<typeof setTimeout> | undefined;
 
+/** 0 until the table is in. */
 export function bundledAwardsVersion(): number {
   return version;
+}
+
+/** Whether there is nothing to wait for: the table is in, or it could not be read for now. */
+export function bundledAwardsSettled(): boolean {
+  return version > 0 || failed;
 }
 
 export function subscribeBundledAwards(fn: () => void): () => void {
@@ -65,14 +54,35 @@ export function subscribeBundledAwards(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
-export function ensureBundledAwards(): void {
-  if (requested) return;
-  requested = true;
-  void import("@/data/awards.json")
-    .then((m) => setBundledAwards(m.default, true))
-    .catch(() => {
-      requested = false;
-    });
+const readTable = (): Promise<unknown> =>
+  import("@/data/awards.json").then((module) => module.default);
+
+/**
+ * Loads the table unless it is in or on its way, and says whether it is in. A failure is not
+ * an answer about awards: it is tried again by whoever asks next, and by itself after a while.
+ */
+export function loadBundledAwards(read = readTable): Promise<boolean> {
+  if (version > 0) return Promise.resolve(true);
+  if (loading) return loading;
+  clearTimeout(retry);
+  loading = (async () => {
+    try {
+      const table = (await read()) as RawData;
+      titleIndex = await buildTitleIndex(table);
+      data = table;
+      version += 1;
+      return true;
+    } catch {
+      failed = true;
+      retry = setTimeout(() => void loadBundledAwards(read), retryMs);
+      retryMs = Math.min(retryMs * 2, LONGEST_RETRY_MS);
+      return false;
+    } finally {
+      loading = null;
+      for (const fn of listeners) fn();
+    }
+  })();
+  return loading;
 }
 
 export function readAwardHistory(
@@ -137,11 +147,15 @@ function normTitle(s: string): string {
     .trim();
 }
 
-let titleIndex: Map<string, AwardEntry[]> | null = null;
+let titleIndex = new Map<string, AwardEntry[]>();
 
-function buildTitleIndex(): Map<string, AwardEntry[]> {
+const SLICE_MS = 6;
+
+/** Over 16,000 entries: in slices, so that a page in use never waits for all of them. */
+async function buildTitleIndex(table: RawData): Promise<Map<string, AwardEntry[]>> {
   const idx = new Map<string, AwardEntry[]>();
-  for (const [type, cats] of Object.entries(data)) {
+  let sliceEnd = performance.now() + SLICE_MS;
+  for (const [type, cats] of Object.entries(table)) {
     const at = type as AwardType;
     const prefix = BUNDLED_AWARD_NAME[at] ?? "Award";
     for (const cat of Object.values(cats)) {
@@ -161,6 +175,9 @@ function buildTitleIndex(): Map<string, AwardEntry[]> {
         });
         idx.set(key, list);
       }
+      if (performance.now() < sliceEnd) continue;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      sliceEnd = performance.now() + SLICE_MS;
     }
   }
   return idx;
@@ -168,7 +185,6 @@ function buildTitleIndex(): Map<string, AwardEntry[]> {
 
 export function bundledAwardsForTitle(title: string | undefined, year?: number): AwardEntry[] {
   if (!title) return [];
-  if (!titleIndex) titleIndex = buildTitleIndex();
   const hits = titleIndex.get(normTitle(title)) ?? [];
   if (year == null) return hits;
   return hits.filter((e) => typeof e.year !== "number" || Math.abs(e.year - year) <= 1);
@@ -220,7 +236,7 @@ function buildPersonIndex(): Map<string, AwardEntry[]> {
 }
 
 export function bundledAwardsForPerson(name: string | undefined): AwardEntry[] {
-  if (!name) return [];
+  if (!name || version === 0) return [];
   if (!personIndex) personIndex = buildPersonIndex();
   return personIndex.get(normTitle(name)) ?? [];
 }
