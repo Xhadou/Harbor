@@ -74,6 +74,8 @@ final class WatchingDesk {
     // MARK: The book
 
     func turn(to p: Profile?) {
+        // Something taken away after its owner had left may still be on its way into the book.
+        io.sync {}
         book = p.map { PlaceBook(files, profile: $0.syncId) }
         places = book?.places ?? KeptPlaces()
         visit = nil
