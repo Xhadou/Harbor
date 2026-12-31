@@ -1,8 +1,9 @@
 # Speedups still to be made
 
 Audit of 2026-12-31 over all five apps and the service, at Mac/Windows 1.3.0, phones 1.2.0 and TV 0.14.0.
-Tick an item when it is released, and write the measured result beside it. All of section 1 was built on
-2026-12-31 and is waiting for a release: **Built** says what was done. The rest isn't built yet.
+Tick an item when it is released, and write the measured result beside it. **Built** says what was done on
+2026-12-31 and waits for a release: all of section 1, and most of 2 to 5. Those of 2 to 5 have been tested but not
+timed. Not built: 3.1, 3.2, 3.7, 4.2, 4.3 and the owner's decisions in section 6.
 
 **How sure each item is**
 
@@ -79,35 +80,52 @@ Windows paths are on the Windows branch.
 
 - [ ] **2.1 Real-Debrid always waits a fixed 600 ms**, even when it has the file. Checked. Effort S. Mac, iPhone.
   `Kit/Debrid/RealDebrid.swift`, `waitFor`. Look again after 100–150 ms, then back off. *Gain:* about 450 ms a start.
+  **Built.** Looks again after 120, 240, 480 and then every 600 ms, for as long as before in all.
 - [ ] **2.2 The first call after an hour takes three trips.** Checked. Effort S. All native apps.
   An expired token is sent, refused, renewed and sent again (`Kit/Account/HarborAccount.swift`, `Shared/Profiles.kt`).
   Its expiry can be read beforehand. *Gain:* about 160 ms at most launches.
+  **Built.** A token that has run out is renewed before it is sent. A wrong clock causes one renewal too many at most.
 - [ ] **2.3 Mac: resting on a card fetches the wrong backdrop.** Checked. Effort S.
   `UI/Browse/BrowseSession.swift`, `rested`: the page then asks for the full-size address instead. Details are also
   asked for anew when a title is opened again. *Gain:* the sharp picture and reopened titles appear sooner.
+  **Built.** The page's own address is fetched, which is the full-size picture where that is set. Details are kept for 5 minutes,
+  30 titles at most; a changed setting, other addons or Command-R ask anew.
 - [ ] **2.4 Mac and iPhone: every client opens its own connections.** Checked. Effort S.
   `Kit/Base/HTTP.swift`. Share one default session. *Gain:* up to 0.7 s, once per run.
+  **Built.** All usual clients share one session, and with it the limit of connections to one server.
 - [ ] **2.5 Mac: Home's fresh rows are one long queue.** Checked. Effort M.
   `UI/AppModel.swift`, `loadHome`: Trakt, Simkl and PublicMetaDB in turn, then the rows. One silent addon holds all
   of it. *Change:* ask side by side, still show once. *Gain:* about 0.5–2 s to fresh rows (estimate).
+  **Built.** The three services and the rows are asked side by side, and shown together as before.
 - [ ] **2.6 Ratings and other public lookups still go to the far address.** Reported. Effort M. All apps, service.
   Let the Pages project pass a fixed list of public routes. *Gain:* about 160 ms becomes 25 ms for kept answers.
   *Watch:* never account, sync or social routes.
+  **Built** in the service only: `service/pages/forward.ts` passes a fixed list. Online since 2026-12-31. The apps still
+  have to ask the near address. Simkl's ratings stay where they are.
 - [ ] **2.7 Mac: marks and lists on a title page wait for the awards.** Checked. Effort S. `UI/TitleModel.swift`, `load`.
+  **Built.** They run beside each other.
 - [ ] **2.8 TV: cast is asked for only after the details.** Reported. Effort S. Goes with 1.3.
+  **Built** for both, where the card has TMDB's number: from Home, not from search or a person's page.
 - [ ] **2.9 Windows: Home's addon rows wait for every TMDB row.** Checked. Effort S. `src/views/home.tsx`.
+  **Built.** Asked beside the built-in rows and still shown after them, so that nothing is pushed down.
 - [ ] **2.10 Windows: the list of addons is fetched at every Play.** Reported. Effort S.
   `src/views/play-picker/use-addons.ts`. Use the last known list and refresh behind it.
+  **Built.** The last known list of the login starts the search; a changed one starts it once more.
 - [ ] **2.11 Windows: trailers start the self-unpacking yt-dlp.** Checked. Effort M.
   The same fault on the Mac cost 4 s a lookup until November (`ytdlp_unpacked.rs` is built for macOS only).
   *Gain:* 1–4 s a lookup (estimate).
+  **Built.** The folder of the same release is unpacked once, with the same checks as on the Mac. Never run on a real PC.
 - [ ] **2.12 Windows: a film can wait on Stremio's server before it starts.** Checked. Effort S–M.
   `src/lib/player/resume-start.ts` has no limit where the PC knows no place itself.
+  **Built.** 4 s at most. If the place comes later, nothing is saved over it until the film gets there or has run for 5 minutes.
 - [ ] **2.13 Mac and iPhone: answers fetched ahead still start the waiting clock at Play.** Checked. Effort S.
   `UI/Picker/SourceDesk.swift`. *Gain:* up to 1.5 s, or 4 s for some episodes, only when one addon is silent.
+  **Built.** Only where every addon was asked at least 5 s before Play, so that one which is just slow isn't passed over.
 - [ ] **2.14 Service: database calls run one by one.** Reported. Effort S–M. `service/src/auth.ts`, `sync.ts`.
+  **Built.** Reads go together, and the writes of a sign-in, a recovery and a push are one transaction each. Not deployed.
 - [ ] **2.15 Android: web answers are not kept on disk.** Checked. Effort S. `Shared/Data.kt`, `Net.client`.
   *Watch:* public answers only.
+  **Built** for Cinemeta and Harbor's titles only, 20 MB. TMDB is left out, as its key is in the address.
 
 ## 3. Smoother screens
 
@@ -118,28 +136,40 @@ Windows paths are on the Windows branch.
   The newer one can spread a row's work over several frames, which may ease the known 125 ms page cost.
 - [ ] **3.3 TV: every focus move loads a wide picture that is rarely shown.** Checked. Effort S. `TV/Preview.kt`.
   Ask after 300–400 ms of rest.
+  **Built.** Asked for after 400 ms of rest.
 - [ ] **3.4 TV: the player redraws every second for a sleep timer nobody set.** Checked. Effort S. `TV/Player.kt`.
+  **Built.** It ticks only while a time is set.
 - [ ] **3.5 TV: the press dip rebuilds the card in every frame.** Checked. Effort S. `TV/Cards.kt`, `pressSquish`.
+  **Built.** The dip is read while drawing.
 - [ ] **3.6 TV: any change on Home rebuilds every visible row.** Reported. Effort S–M. `TV/Browse.kt`.
+  **Built.** The page's focus keeper and lists stay the same objects until their cards change. Search still has the old way.
 - [ ] **3.7 TV and Android: sealed documents are decrypted at every read**, some on the drawing thread. Checked.
   Effort S. `Shared/Vault.kt`, `open`. See 6.3.
 - [ ] **3.8 TV: a trailer's player is built before a trailer is found.** Reported. Effort S. `TV/Trailer.kt`.
+  **Built.** The player is made once there is something to play.
 - [ ] **3.9 Mac: Home's big pictures don't fit their own cache.** Checked. Effort S–M. `UI/ImageCache.swift`,
   `UI/Home/HeroView.swift`. One 4K picture takes 33 of 48 MB. Decode to the window's real size.
+  **Built.** Decoded for the window's own dots, and again when the window grows. On a 5K-wide window one still fills the cache.
 - [ ] **3.10 Mac: Live TV matches 121 networks on the drawing thread.** Measured: 22 ms for 10,000 channels. Effort S.
   `UI/LiveTV/LiveBrowse.swift`. The result already exists from the background.
+  **Built.** The background's result is used.
 - [ ] **3.11 iPhone: all title art is saved again for each new title**, on the drawing thread. Checked. Effort S.
   `Look/Portraits.swift`.
+  **Built.** Gathered for a second and written on a thread of its own, at once when the app is put away.
 - [ ] **3.12 Windows: rows out of sight are still laid out.** Checked. Effort S, then a careful look.
   A fix meant for the Mac's web view reaches Windows too (`src/index.css`, `.harbor-row-shell`).
+  **Built** for rows; on the Mac's web view they stay as they were. **Look at lifted cards at both ends of a row before a release.**
 - [ ] **3.13 Windows: the default source list draws every row.** Checked. Effort S–M. `stremio-layout.tsx`.
+  **Built.** 30 rows, and 30 more as the end or the focus comes near.
 - [ ] **3.14 Windows: saving settings blocks the window.** Checked. Effort S. `src-tauri/src/settings_store.rs`.
+  **Built.** Written on another thread, the newest wins, and the rest is written on the way out.
 
 ## 4. Memory, data and battery
 
 - [ ] **4.1 Mac and iPhone: timeline pictures are never let go during a film.** Checked. Effort S–M.
   `UI/Player/SeekPictures.swift` keeps each one unpacked. 919 pictures come to about 457 MB. Matters most on iPhone.
   *Change:* keep the small files, and unpack only those around the film and the finger.
+  **Built.** The small files are kept and at most 48 are unpacked.
 - [ ] **4.2 Every small change downloads the whole account first.** Checked. Effort M. All native apps.
   `Kit/Account/Vault.swift`, `Shared/Vault.kt`. Remember each document's revision and send at once. *Gain:* half the
   requests. *Watch:* sync code, so it needs conflict tests.
@@ -147,24 +177,38 @@ Windows paths are on the Windows branch.
   every write raises; today's `rev` can't serve as one.
 - [ ] **4.4 Mac and iPhone: a large Xtream film library is sorted again as it arrives.** Measured. Effort S.
   `Kit/LiveTV/LiveLibrary.swift`. 50,000 films: up to 5.2 s of work where 0.4 s would do. In the background.
+  **Built.** New titles are sorted and merged into the order there is.
 - [ ] **4.5 Mac and iPhone: Sports reads every channel on one core.** Measured: 208 ms for 10,000 channels. Effort S.
   `Kit/Sports/ChannelMatch.swift`.
+  **Built.** On every core, in the same order.
 - [ ] **4.6 Mac and iPhone: writing JSON is slow.** Measured. Effort S. `Kit/Base/JSON.swift`.
   5 to 10 times faster with the same text, byte for byte (933 KB: 7.5 to 0.8 ms). Small in absolute terms.
+  **Built.** A test compares it with the old way, byte for byte.
 - [ ] **4.7 Mac and iPhone: TV guides are always downloaded whole.** Reported. Effort S–M. Ask whether they changed.
+  **Built.** Only asks where the server names its copies, and keeps one for 12 hours at most. Many Xtream servers don't.
 - [ ] **4.8 Mac: the hidden seek bar follows every frame.** Reported. Effort S–M. `HarborPlayer/PlayerState.swift`.
+  **Built.** While hidden, the bar, the times and the clock hold what they last showed. `PlayerState` is as it was.
 
 ## 5. Small and safe
 
 - [ ] 5.1 Windows: ask for audio devices only when one is chosen (`src-tauri/src/mpv.rs`). Checked.
+  **Built.**
 - [ ] 5.2 Windows: don't parse `anime-hero-art.json` (3.3 MB) at every launch (`src/App.tsx`). Checked.
+  **Built.** An anime card on Home still loads it.
 - [ ] 5.3 Windows: test mpv a few seconds after launch, not at the first Play. Reported.
+  **Built.** 4 s after launch.
 - [ ] 5.4 Mac: don't start the Rust engine for the first film's timeline pictures (`UI/Player/Extras.swift`). Checked.
+  **Built.**
 - [ ] 5.5 Mac and iPhone: read the vault key once per opening, not twice (`Kit/Account/Vault.swift`). Checked.
+  **Built.**
 - [ ] 5.6 Mac and iPhone: keep the date formatters of Sports (`Kit/Sports/SportsDays.swift`). Checked.
+  **Built.**
 - [ ] 5.7 Android phone: compile profile for networking and the player. Reported.
+  **Built.**
 - [ ] 5.8 Android phone: write the kept Home off the drawing thread. Reported.
+  **Built.** Only the text was still made there.
 - [ ] 5.9 Mac: My Library sorts its lists several times per letter typed. Reported.
+  **Built.**
 
 ## 6. The owner's decisions
 
