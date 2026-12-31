@@ -69,7 +69,7 @@ public final class KeyCamera: FilmCamera {
                     if Task.isCancelled || self == nil { return }
                     // The network may be back in a moment; the file won't be another.
                     if trial < 2, error is URLError || error is FilmReach.Refused { try? await Task.sleep(for: .seconds(1 + trial * 2)); continue }
-                    await self?.turn("\(error)")
+                    await self?.turn(Log.kind(error))
                     return
                 }
             }

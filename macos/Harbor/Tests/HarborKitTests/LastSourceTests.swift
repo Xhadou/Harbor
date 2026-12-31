@@ -102,6 +102,26 @@ struct LastSourceTests {
         #expect(memory.get(profile: "b", title: "t")?.url == "u")
     }
 
+    @Test func aLinkIsNeverWrittenDownAndStillFound() {
+        let store = MemoryStore(), link = "https://addon.example/secret-key/file.mkv", home = "/Films/Heat.mkv"
+        let memory = SourceMemory(store)
+        memory.put(profile: "p", title: "t", source: LastSource(videoId: "v", url: link, addon: "A", bingeGroup: nil))
+        memory.put(profile: "p", title: "h", source: LastSource(videoId: "v", url: home, addon: nil, bingeGroup: nil))
+        #expect(!store.string("sources.p")!.contains("secret-key"))
+        #expect(resumePickIndex([stream("https://addon.example/secret-key/other.mkv"), stream(link)], memory.get(profile: "p", title: "t")) == 1)
+        // A file and a home server's copy are opened by it.
+        #expect(memory.get(profile: "p", title: "h")?.url == home)
+    }
+
+    @Test func linksKeptBeforeBecomeDigestsAndTheRestStays() {
+        let link = "https://addon.example/secret-key/file.mkv"
+        let store = MemoryStore(["sources.p": #"{"t":{"v":"v","u":"\#(link)","a":"A","b":"g","at":5},"h":{"v":"w","u":"/Films/Heat.mkv","at":4}}"#, "sources.quality": "Fhd"])
+        let memory = SourceMemory(store)
+        #expect(!store.string("sources.p")!.contains("secret-key") && store.string("sources.quality") == "Fhd")
+        #expect(memory.get(profile: "p", title: "t") == LastSource(videoId: "v", url: link, addon: "A", bingeGroup: "g"))
+        #expect(memory.get(profile: "p", title: "h")?.url == "/Films/Heat.mkv")
+    }
+
     @Test func damagedMemoryIsNoMemory() {
         let store = MemoryStore(["sources.p": "[1,2"])
         #expect(SourceMemory(store).get(profile: "p", title: "t") == nil)
