@@ -18,8 +18,13 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.takeWhile
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
@@ -75,6 +80,7 @@ sealed interface PinAsk {
 }
 
 /** A row of titles; [addon] names the addon whose catalog it is, for the profiles that show that. */
+@kotlinx.serialization.Serializable
 data class Row(val title: String, val items: List<Meta>, val addon: String? = null)
 
 internal const val CINEMETA_NAME = "Cinemeta"
@@ -113,6 +119,15 @@ private const val UNUSABLE = "Harbor couldn't use what your phone sent. Scan the
 
 /** Sources the player tries by itself after the first fails, before it gives up. */
 private const val MAX_FALLBACKS = 3
+
+/** The account read this long ago is still as it is: choosing a profile at launch doesn't read it again. */
+private const val FRESH_MS = 20_000L
+
+/** A few changes of Home in a row are written once. */
+private const val KEEP_REST_MS = 2_000L
+
+/** The least time between two changes of a list of sources that is still coming in, as on the phone. */
+private const val LIST_REST_MS = 250L
 
 /** First try at once, then after 5 s, 20 s and a minute: long enough to ride out a slow spell. */
 private val SAVE_RETRY_WAITS_MS = longArrayOf(0, 5_000, 20_000, 60_000)
@@ -471,8 +486,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** To the catalogue of addons in Settings, from a title's sources. */
     fun browseAddons() = pastSettingsLock {
-        streams = null
-        streamsFor = null
+        dropStreams()
         settingsNav.goTo(SettingsTopic.Addons, SettingsStep("add", "Add an addon"), SettingsStep("catalogue", "Stremio's catalogue"))
         // The focus starts on the page's first row, or the one that waits for it.
         val first = (addonCollection.catalog as? CatalogResult.Loaded)?.addons?.firstOrNull()
@@ -676,7 +690,18 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         private set
     var streams by mutableStateOf<List<Stream>?>(null)
     var streamsFor by mutableStateOf<String?>(null)
+    /** Whether addons are still asked for more of [streams]. */
+    var streamsComing by mutableStateOf(false)
+        private set
     private var streamsJob: kotlinx.coroutines.Job? = null
+
+    /** Puts the list of sources away, and stops asking for more of it. */
+    fun dropStreams() {
+        streamsJob?.cancel()
+        streams = null
+        streamsFor = null
+        streamsComing = false
+    }
 
     init {
         poolForAnyone()
@@ -732,7 +757,18 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     fun refreshRoster() {
         rosterLoading = true
-        viewModelScope.launch { readAccount() }
+        reading = viewModelScope.launch { readAccount() }
+    }
+    private var reading: kotlinx.coroutines.Job? = null
+    /** When the account was last read whole (wall clock: a TV sleeps with the app open). */
+    private var pulledAt: Long? = null
+
+    /** The account as it was just read, or is being read; else it is read now. */
+    private suspend fun pullUnlessFresh() {
+        // Waited for and not asked again, also where nobody answered: that would be the same wait twice.
+        reading?.takeIf { it.isActive }?.let { it.join(); return }
+        val age = pulledAt?.let { System.currentTimeMillis() - it }
+        if (age == null || age !in 0..FRESH_MS) pullAccount()
     }
 
     /** False when it couldn't be reached. */
@@ -825,7 +861,9 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     /** Someone signed in: another account's profiles and login are put away first, this one's come back. */
     fun arrived() {
         val account = harbor.accountId ?: return
+        pulledAt = null
         if (owner.arrive(account)) {
+            forgetHomes()
             vault.forget()
             prefs.edit().remove("roster").apply()
             profiles = emptyList()
@@ -863,7 +901,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         forgetProfiles(harbor.removed(docs))
         // Signed out from another device that was on the account first.
         if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
-        else { accountSync.reached(); sendPlacesSoon(); viewModelScope.launch { addonDesk.settle() } }
+        else { pulledAt = System.currentTimeMillis(); accountSync.reached(); sendPlacesSoon(); viewModelScope.launch { addonDesk.settle() } }
     }
 
     /**
@@ -880,6 +918,8 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             }
         } else harbor.signOut()
         vault.forget()
+        pulledAt = null
+        forgetHomes()
         accountSync.forget()
         vaultStatus = vault.status()
         owner.leave(erase)
@@ -973,6 +1013,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (ids.isEmpty()) return
         trackers.forget(ids)
         pictures.forget(ids)
+        homes?.let { h -> viewModelScope.launch(Dispatchers.IO) { h.forget(ids) } }
         forgotten(ids)
         val keys = prefs.all.keys.filter { keptFor(it, ids) }
         if (keys.isEmpty()) return
@@ -1010,8 +1051,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         menu = null
         resuming = null
         fallbackNotice = null
-        streams = null
-        streamsFor = null
+        dropStreams()
         stack.clear()
         stack.add(Screen.TimeUp)
     }
@@ -1039,6 +1079,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         saved = emptyList()
         if (libraryOf != libraryOwner()) forgetLibrary()
         homeShort = false
+        homeKept = null
         place = Place.Home
         returnTo.clear()
         scrollOf.clear()
@@ -1050,16 +1091,64 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         stack.clear()
         stack.add(if (timeUp(p)) Screen.TimeUp else Screen.Home)
         takeLink()
+        viewModelScope.launch { showKeptHome(p) }
         // The vault from launch can be hours old: what this profile watched elsewhere since
         // is only in a fresh pull. The Stremio key is read before it, so a failed pull costs nothing.
         viewModelScope.launch {
-            if (harbor.signedIn) runCatching { pullAccount() }
+            if (harbor.signedIn) runCatching { pullUnlessFresh() }
             if (active?.syncId == p.syncId) {
                 followLogin()
                 loadHome()
             }
         }
     }
+
+    private val homes: HomeStore? by lazy { host.homeFolder(app)?.let(::HomeStore) }
+    /** The Home on screen is the one kept from last time ([HomeStore]), until the new one is read. */
+    private var homeKept by mutableStateOf<KeptHome?>(null)
+
+    private suspend fun showKeptHome(p: TvProfile) {
+        val store = homes ?: return
+        val key = activeKey
+        val kept = withContext(Dispatchers.IO) { store.read(p.syncId) } ?: return
+        // Another profile or login by now, or the new one was quicker.
+        val now = active?.takeIf { it.syncId == p.syncId } ?: return
+        if (activeKey != key || !kept.fits(now, key) || continueReady || rows.isNotEmpty()) return
+        homeKept = kept
+        continueWatching = kept.going
+        newEpisodes = kept.fresh
+        comingSoon = kept.soon.filter { it.released > System.currentTimeMillis() }
+        kidHero = kept.hero
+        rows = kept.rows
+    }
+
+    /** The account says otherwise than when it was kept (another login, a child's age): none of it is shown on. */
+    private fun dropKeptHome() {
+        val p = active ?: return
+        if (homeKept?.fits(p, activeKey) != false) return
+        homeKept = null
+        continueWatching = emptyList()
+        newEpisodes = emptyList()
+        comingSoon = emptyList()
+        kidHero = emptyList()
+        rows = emptyList()
+    }
+
+    /** Home is kept for the next time once it is whole, and again as it changes. */
+    private fun keepHome() = viewModelScope.launch {
+        val store = homes ?: return@launch
+        androidx.compose.runtime.snapshotFlow {
+            val p = active
+            if (p == null || !continueReady || homeShort || homeKept != null || rows.isEmpty()) null
+            else p.syncId to KeptHome.of(p, activeKey, continueWatching, rows, kidHero, newEpisodes, comingSoon)
+        }.collectLatest { home ->
+            if (home == null) return@collectLatest
+            kotlinx.coroutines.delay(KEEP_REST_MS)
+            withContext(Dispatchers.IO) { store.write(home.first, home.second) }
+        }
+    }
+
+    private fun forgetHomes() { homes?.let { h -> viewModelScope.launch(Dispatchers.IO) { h.clear() } } }
 
     /** After a pull: the login another device signed in to since this profile was opened, or signed out of. */
     private fun followLogin() {
@@ -1134,9 +1223,9 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         resuming = null
         // Out of a film that played: back to its page, not to the list it was chosen from. A source
         // that never showed a picture leaves the list up, to choose another.
-        if (left is Screen.Play && left.url == shownUrl) { streams = null; streamsFor = null }
+        if (left is Screen.Play && left.url == shownUrl) dropStreams()
         // Left before its list of sources came up: nothing of it follows to the next page.
-        if (left is Screen.Detail) { streams = null; streamsFor = null }
+        if (left is Screen.Detail) dropStreams()
         // A title opened from another's More Like This: going back shows the first one's page again.
         (stack.last() as? Screen.Detail)?.let { d ->
             val kept = pages[d.id]
@@ -1148,8 +1237,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     private fun putBack(kept: Page) {
         meta = kept.meta
         extras = kept.extras
-        streams = null
-        streamsFor = null
+        dropStreams()
         refreshWatched()
         refreshInLibrary()
     }
@@ -1413,6 +1501,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun loadHome() {
         val key = activeKey
         if (key == null && active == null) return
+        dropKeptHome()
         catchUpPlaces()
         // The profile was signed in to another Stremio account, here or on another device.
         if (addonsOf != null && addonsOf != addonShelf()?.id) { forgetAddons(); load(place) }
@@ -1431,13 +1520,18 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             if (libraryOwner() != of) return@launch
             refreshWatched()
             android.util.Log.i("HarborTV", "library ${library.size} items, ${library.count { it.removed }} removed")
-            showContinue()
+            // Without a library to go by, what was kept of last time says more than an empty Home.
+            val blind = homeKept != null && !read && libraryOf != of
+            if (!blind) {
+                showContinue(underRemote())
+                refreshSaved()
+            }
             android.util.Log.i("HarborTV", "continue watching ${continueWatching.size}")
-            refreshSaved()
             episodesTurn++
             val popular = films.await() to shows.await()
             if (libraryOwner() != of) return@launch
-            rows = homeRows(rows.firstOrNull { it.title.startsWith(BECAUSE) }, saved, popular.first, popular.second, rows)
+            rows = homeRows(rows.firstOrNull { it.title.startsWith(BECAUSE) }, if (blind) rows.firstOrNull { it.title == YOUR_LIBRARY }?.items.orEmpty() else saved, popular.first, popular.second, rows)
+            if (!blind) homeKept = null
             homeShort = !read || popular.first == null || popular.second == null
             // Two loads can overlap (right after a sign-in): one such row, never two of a name.
             val because = becauseYouWatched(shelfFor(active), rows.firstOrNull { it.title.startsWith(BECAUSE) })
@@ -1445,6 +1539,9 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             saveIntroPool(popular.first.orEmpty() + popular.second.orEmpty())
         }
     }
+
+    /** The card with the focus, where it can be one of the Home kept from last time: that one isn't taken from under it. */
+    private fun underRemote(): String? = if (homeKept == null) null else returnTo[Place.Home]?.substringAfter('/')
 
     /** The Kids hero's titles: the Mac's own kids lists, never the grown-ups' popular ones. */
     var kidHero by mutableStateOf<List<Meta>>(emptyList())
@@ -1466,12 +1563,15 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             if (active?.syncId != owner) return@launch
             refreshWatched()
             // The child's own: a profile sharing a login keeps its watching to itself.
-            showContinue()
+            val blind = homeKept != null && !read && libraryOf != libraryOwner()
+            if (!blind) showContinue(underRemote())
             val (hero, found) = shelves.await()
             if (active?.syncId != owner) return@launch
+            homeShort = !read || found.isEmpty()
+            if (found.isEmpty() && homeKept != null) return@launch
             kidHero = hero
             rows = found
-            homeShort = !read || found.isEmpty()
+            if (!blind) homeKept = null
         }
     }
 
@@ -2174,8 +2274,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         meta = null
         extras = null
         refreshWatched()
-        streams = null
-        streamsFor = null
+        dropStreams()
         // Only the pages still on the stack, or on one put away, are kept.
         val open = (stack + aside.flatten()).filterIsInstance<Screen.Detail>().map { it.id }.toSet()
         pages.keys.retainAll(open)
@@ -2242,48 +2341,76 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val d = stack.lastOrNull() as? Screen.Detail ?: return loadStreams(type, videoId)
         val last = lastSource(d, videoId)
         when {
-            kid -> start(d, videoId) { list -> resumePick(list, last?.takeIf { it.videoId == videoId }) ?: list.firstOrNull { it.playable } }
-            carryOn && last != null -> start(d, videoId) { resumePick(it, last) }
+            kid -> start(d, videoId, last?.takeIf { it.videoId == videoId }) { list -> list.firstOrNull { it.playable } }
+            carryOn && last != null -> start(d, videoId, last)
             else -> loadStreams(type, videoId)
         }
     }
 
-    /** Asks for the sources and plays the one `choose` takes; with none to take, their list comes up. */
-    private fun start(d: Screen.Detail, videoId: String, choose: (List<Stream>) -> Stream?) {
-        resuming = d.id
-        viewModelScope.launch {
+    /** Asks for the sources of a video while `use` follows what comes of it. */
+    private suspend fun hunt(type: String, videoId: String, use: suspend (Flow<FoundStreams>) -> Unit) = coroutineScope {
+        val found = MutableStateFlow<FoundStreams?>(null)
+        val asking = launch {
             val device = Device.profile
+            if (device != null) try {
+                Stremio.finding(addons, type, videoId, device, sourceChoice()).collect { found.value = it }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("HarborTV", "sources not ranked: ${e.javaClass.simpleName}") }
+            if (found.value?.done != true) found.value = FoundStreams(found.value?.list.orEmpty())
+        }
+        use(found.filterNotNull())
+        asking.cancel()
+    }
+
+    /** Shows the sources of a video as they come, until all have or another list is up. */
+    private suspend fun showStreams(videoId: String, found: Flow<FoundStreams>) {
+        streamsFor = videoId
+        streamsComing = true
+        found.transformWhile { emit(it); !it.done }.takeWhile { streamsFor == videoId }.collect { f ->
+            // Nothing yet is no empty list: that says there are no sources.
+            if (f.list.isEmpty() && !f.done) return@collect
+            streams = f.list
+            streamsComing = !f.done
+            // A few answers in a row are one change of the list.
+            if (!f.done) kotlinx.coroutines.delay(LIST_REST_MS)
+        }
+    }
+
+    /**
+     * Asks for the sources and plays the one of `last` as soon as its addon has it, else what `best`
+     * takes of those there soon after the first; with none to take, their list comes up.
+     */
+    private fun start(d: Screen.Detail, videoId: String, last: LastSource?, best: ((List<Stream>) -> Stream?)? = null) {
+        dropStreams()
+        resuming = d.id
+        streamsJob = viewModelScope.launch {
             // A kids list card carries a TMDB id; the addons serve the IMDb one.
             val key = withContext(Dispatchers.Default) { tmdbKey() }
             val id = if (key != null && videoId.startsWith("tmdb:")) runCatching { Tmdb.imdbId(key, videoId) }.getOrNull() ?: videoId else videoId
-            val list = if (device == null) emptyList()
-                else runCatching { Stremio.streams(addons, d.type, id, device, sourceChoice()) }.getOrDefault(emptyList())
-            // Left the page, or pressed Play, while it looked: nothing to start.
-            if (resuming != d.id || stack.lastOrNull() != d) return@launch
-            resuming = null
-            failedSources.remove(id)
-            val pick = choose(list)
-            if (pick == null) { streamsFor = id; streams = list; return@launch }
-            val name = meta?.name?.takeIf { it.isNotBlank() } ?: d.name
-            val play = Screen.Play(pick.url!!, name, d.type, playIdOf(d, id), name, d.poster, id, pick.addon, pick.bingeGroup)
-            push(play)
-            // The list is for the player's own Source panel and its fallback, and for Back. Set once
-            // the player has the screen, so the page doesn't slide its sources in as it leaves.
-            kotlinx.coroutines.delay(700)
-            if (stack.lastOrNull() == play || (stack.lastOrNull() as? Screen.Play)?.videoId == id) { streamsFor = id; streams = list }
+            hunt(d.type, id) { found ->
+                val pick = found.firstToStart(last?.addon, { resumePick(it.list, last) }, best)
+                // Left the page, or pressed Play, while it looked: nothing to start.
+                if (resuming != d.id || stack.lastOrNull() != d) return@hunt
+                resuming = null
+                failedSources.remove(id)
+                if (pick == null) return@hunt showStreams(id, found)
+                val name = meta?.name?.takeIf { it.isNotBlank() } ?: d.name
+                val play = Screen.Play(pick.url!!, name, d.type, playIdOf(d, id), name, d.poster, id, pick.addon, pick.bingeGroup)
+                push(play)
+                // The list is for the player's own Source panel and its fallback, and for Back. Set once
+                // the player has the screen, so the page doesn't slide its sources in as it leaves.
+                kotlinx.coroutines.delay(700)
+                if (stack.lastOrNull() == play || (stack.lastOrNull() as? Screen.Play)?.videoId == id) showStreams(id, found)
+            }
         }
     }
 
     /** Streams for a title, or for one episode of a series (its video id). */
     fun loadStreams(type: String, videoId: String) {
+        dropStreams()
         resuming = null
         streamsFor = videoId
-        streams = null
         failedSources.remove(videoId)
-        streamsJob = viewModelScope.launch {
-            val device = Device.profile
-            streams = runCatching { Stremio.streams(addons, type, videoId, device ?: error("no device profile"), sourceChoice()) }.getOrDefault(emptyList())
-        }
+        streamsJob = viewModelScope.launch { hunt(type, videoId) { showStreams(videoId, it) } }
     }
 
     /** The episode the player is finding a source for, while it looks. */
@@ -2303,20 +2430,21 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         episodeLoading = v.id
         episodeFailed = null
         viewModelScope.launch {
-            val device = Device.profile
-            val list = if (device == null) emptyList()
-                else runCatching { Stremio.streams(addons, from.type, v.id, device, sourceChoice()) }.getOrDefault(emptyList())
-            episodeLoading = null
-            // Left the player while it looked: nothing to replace.
-            if (stack.lastOrNull() != from) return@launch
-            streamsFor = v.id
-            streams = list
-            val playable = list.filter { it.playable }
-            val pick = playable.firstOrNull { from.bingeGroup != null && it.bingeGroup == from.bingeGroup }
-                ?: playable.firstOrNull { it.addon == from.addon }
-                ?: playable.firstOrNull()
-            if (pick == null) { episodeFailed = v.id; return@launch }
-            stack[stack.lastIndex] = from.copy(url = pick.url!!, videoId = v.id, addon = pick.addon, bingeGroup = pick.bingeGroup, startMs = null)
+            val looking = coroutineContext[kotlinx.coroutines.Job]
+            hunt(from.type, v.id) { found ->
+                val pick = found.firstToStart(from.addon, { sameSource(it, from.addon, from.bingeGroup) }) { list -> list.firstOrNull { it.playable } }
+                episodeLoading = null
+                // Left the player while it looked: nothing to replace.
+                if (stack.lastOrNull() != from) return@hunt
+                // Only now is the list of the episode that was on, which the panel shows meanwhile, done with.
+                dropStreams()
+                streamsJob = looking
+                streamsFor = v.id
+                streams = found.first().list
+                if (pick == null) { episodeFailed = v.id; return@hunt }
+                stack[stack.lastIndex] = from.copy(url = pick.url!!, videoId = v.id, addon = pick.addon, bingeGroup = pick.bingeGroup, startMs = null)
+                showStreams(v.id, found)
+            }
         }
     }
 
@@ -2889,7 +3017,12 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         val turn = ++continueTurn
         val (row, late, shows) = gatherContinue()
         if (turn != continueTurn || active?.syncId != p) return
-        if (wouldLose(focused, continueWatching.map { it._id }, row.map { it._id })) { homeOwes = true; return }
+        if (wouldLose(focused, continueWatching.map { it._id }, row.map { it._id })) {
+            homeOwes = true
+            // All but that card is this profile's as it is now: what waits for the row goes on.
+            if (!continueReady) { followed = shows; continueReady = true }
+            return
+        }
         continueWatching = row
         followed = shows
         continueReady = true
@@ -3094,7 +3227,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         }
     }
 
-    init { followContinueOnLauncher(); followNewEpisodes(); followArt() }
+    init { followContinueOnLauncher(); followNewEpisodes(); followArt(); keepHome() }
 
     /**
      * A title the library keeps by another catalog's id gets its IMDb id (or its own pictures)

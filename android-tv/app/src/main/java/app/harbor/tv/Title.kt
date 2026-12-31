@@ -872,11 +872,13 @@ private fun airDate(iso: String?): String? = iso?.let {
 @Composable
 private fun SourcesPanel(model: AppModel, d: Screen.Detail, visible: Boolean) {
     val fx = LocalFx.current
-    androidx.activity.compose.BackHandler(enabled = visible) { model.streamsFor = null; model.streams = null }
+    androidx.activity.compose.BackHandler(enabled = visible) { model.dropStreams() }
     // Held while it slides away, so the list doesn't turn into "Finding streams…" on its way out.
     var held by remember { mutableStateOf(model.streams) }
     val open = androidx.compose.runtime.rememberUpdatedState(visible)
     if (visible) held = model.streams
+    var coming by remember { mutableStateOf(false) }
+    if (visible) coming = model.streamsComing
     // Nobody to ask: the sheet offers addons that find sources instead.
     var offering by remember { mutableStateOf(false) }
     if (visible) offering = held?.isEmpty() == true && model.nobodyToAsk && model.mayAddSources
@@ -905,7 +907,7 @@ private fun SourcesPanel(model: AppModel, d: Screen.Detail, visible: Boolean) {
                 Text(sourceSubtitle(model, d), style = H.label.copy(fontSize = 21.sp_(), fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(18.dp))
                 SoftSwap(offering, Modifier.fillMaxWidth()) { offers ->
-                    if (offers) SourceOffer(model) else StreamList(model, held.takeUnless { offering }, d.name, Modifier.fillMaxWidth())
+                    if (offers) SourceOffer(model) else StreamList(model, held.takeUnless { offering }, d.name, Modifier.fillMaxWidth(), coming)
                 }
             }
         }

@@ -23,6 +23,8 @@ interface AppHost {
      * with the primary role. Only for an app whose [storage] is encrypted.
      */
     val keepsEverySignin: Boolean get() = false
+    /** Where the last Home of each profile is kept, to open on; null for an app that keeps its own. */
+    fun homeFolder(app: Application): java.io.File? = null
 }
 
 /** Where the account, its keys and the choices made on the device are kept. */
