@@ -257,6 +257,27 @@ db.exec("DELETE FROM changes");
 d = await since(mark);
 ok("without a mark everything comes", d.docs?.length === 2 && d.changes === undefined, d);
 
+// The database is put back to an earlier day while a device remembers what came after.
+{
+  const before = db.prepare("SELECT account, key, rev, value FROM docs ORDER BY key").all();
+  const sql = readFileSync(new URL("../scripts/new-revisions.sql", import.meta.url), "utf8");
+  const started = Math.floor(Date.now() / 1000) * 1000;
+  db.exec(sql);
+  const after = db.prepare("SELECT account, key, rev, value FROM docs ORDER BY key").all();
+  ok(
+    "documents put back get revisions nobody has seen, and stay as they are",
+    after.every((r, i) => r.rev >= started && r.rev > before[i].rev && r.value === before[i].value),
+    [before, after],
+  );
+  db.exec(sql);
+  const again = db.prepare("SELECT rev FROM docs ORDER BY key").all();
+  ok(
+    "and new ones each time",
+    again.every((r, i) => r.rev > after[i].rev),
+    again,
+  );
+}
+
 [s, d] = await call(auth.refresh, { refresh });
 ok("a renewal is a read and a write", s === 200 && trips.length === 2 && d.user.id, [s, d, trips]);
 const renewed = d;

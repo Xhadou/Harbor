@@ -204,6 +204,9 @@ A new table must be added to `KEEP` or `SKIP` in `scripts/backup-lib.mjs`, or th
 Rows of rebuildable and short-lived tables are not kept, nor are sessions: after a restore everyone
 signs in again. The copies must never go into a repository, a workflow or a synced folder.
 
+After Time Travel put the database back, or after service code from before `changes` was online
+again, run `scripts/new-revisions.sql` (it says why).
+
 To restore, follow the steps at the top of `scripts/restore.mjs`. Do not use `wrangler d1 execute
 --file` on a copy: D1 refuses its long rows. Accounts deleted since the copy was made come back with
 it and have to be deleted again.
