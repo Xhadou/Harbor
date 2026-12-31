@@ -257,7 +257,7 @@ struct PartyPanel: View {
                 if !detail.isEmpty { Text(detail).font(Typeface.caption).foregroundStyle(.white.opacity(0.55)).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 6)
-            Toggle(title, isOn: Binding(get: { on }, set: { party.app.change(key, .bool($0)) })).toggleStyle(.switch).controlSize(.mini).labelsHidden()
+            WhiteSwitch(on: on) { party.app.change(key, .bool(!on)) }.accessibilityLabel(title)
         }
     }
 

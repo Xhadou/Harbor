@@ -87,11 +87,12 @@ struct PlayerScreen: View {
         ZStack {
             controls
             CastBar(model: model)
-            if !model.end.on { pills.transition(.opacity) }
+            // Nothing stands on the film before the loader has opened.
+            if !model.end.on { pills.opacity(opening ? 0 : 1).transition(.opacity) }
             if model.tools.editing { PanelGhosts(model: model).transition(.opacity) }
             if model.tools.editing { LayoutEditor(model: model).transition(.opacity.combined(with: .scale(scale: 0.96))) }
             if !model.kid { SyncLayer(sync: model.sync, aside: model.tools.bar != nil) { model.open(bar: .sync) } }
-            PlayerOverlays(model: model)
+            PlayerOverlays(model: model).opacity(opening ? 0 : 1)
             // Its words are gone by the time the controls are there again.
             if model.end.on { EndScreen(model: model).transition(.asymmetric(insertion: .opacity, removal: .opacity.animation(Motion.quick))) }
             cover

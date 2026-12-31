@@ -11,7 +11,9 @@ public enum Theme {
     public static let inkMuted = Color(hex: 0xA1A1A6)
     public static let inkSubtle = Color(hex: 0x6E6E73)
     public static let edge = Color(hex: 0x48484A)
-    public static let accent = Color(hex: 0x0A84FF)
+    /// What stands out does so in white: colour belongs to the films (docs/identity/v2).
+    public static let accent = ink
+    public static let warning = Color(hex: 0xFF9F0A)
     public static let danger = Color(hex: 0xFF453A)
     public static let success = Color(hex: 0x30D158)
 

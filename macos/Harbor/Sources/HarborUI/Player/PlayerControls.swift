@@ -516,7 +516,8 @@ struct SeekBar: View {
             }
         }
         ForEach(Array([state.loopStart, state.loopEnd].compactMap { $0 }.enumerated()), id: \.offset) { _, t in
-            if duration > 0 { Rectangle().fill(Theme.accent).frame(width: 3).offset(x: w * CGFloat(t / duration) - 1.5) }
+            // Seen on the white part of the bar as on the dark one.
+            if duration > 0 { Rectangle().fill(.white).frame(width: 3).padding(.horizontal, 2).background(.black.opacity(0.8)).offset(x: w * CGFloat(t / duration) - 3.5) }
         }
     }
 }

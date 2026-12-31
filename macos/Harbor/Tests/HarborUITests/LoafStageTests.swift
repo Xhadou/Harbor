@@ -80,6 +80,37 @@ struct LoafStageTests {
         try await film.stop(to: folder)
     }
 
+    /// The player itself, with a film (HARBOR_LOAF_FILM) from a server that takes its time.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["HARBOR_LOAF_FILM"] != nil)) func play() async throws {
+        let env = ProcessInfo.processInfo.environment, folder = URL(filePath: env["HARBOR_LOAF"]!)
+        let film = try Data(contentsOf: URL(filePath: env["HARBOR_LOAF_FILM"]!), options: .mappedIfSafe), began = ContinuousClock.now
+        let web = try await Loopback { q in
+            if ContinuousClock.now - began < .seconds(4) { Thread.sleep(forTimeInterval: 4) }
+            return .video(film, q)
+        }
+        _ = NSApplication.shared
+        NSApp.setActivationPolicy(.accessory)
+        Household.ownFolder()
+        let app = AppModel(environment: ["HARBOR_SERVICE_URL": "http://127.0.0.1:9", "HARBOR_DEV_OUTSIDE": "http://127.0.0.1:9", "HARBOR_DEV_LANGUAGE": "en"], store: MemoryStore(), secrets: MemoryStore())
+        app.active = Profile(syncId: "me", name: "Sam", color: "#888888", isPrimary: true, kid: false)
+        var title = TitleRef(id: "tt0017925", type: "movie", name: "The General")
+        title.background = URL(filePath: env["HARBOR_LOAF_ART"]!).absoluteString
+        let window = NSWindow(contentRect: CGRect(x: 40, y: 80, width: 1200, height: 720), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        var request = PlaybackRequest(cloud: title, url: web.origin + "/film.mp4", addon: "Test", file: "The.General.1080p.mp4", startMs: nil)
+        request.meta = nil
+        window.contentView = NSHostingView(rootView: PlayerScreen(app: app, request: request).environment(\.colorScheme, .dark))
+        window.orderFrontRegardless()
+        defer { window.close() }
+        try await Task.sleep(for: .milliseconds(600))
+        let frames = try await Frames(window)
+        if env["HARBOR_LOAF_PACE"] == nil { let now = CACurrentMediaTime(); frames.want((0..<44).map { now + Double($0) * 0.25 }, "play") }
+        try await Task.sleep(for: .seconds(11))
+        print(frames.pace)
+        window.contentView = nil
+        try await frames.stop(to: folder)
+    }
+
     private final class Frames: NSObject, SCStreamOutput, @unchecked Sendable {
         private let lock = NSLock(), draws = CIContext()
         private var stream: SCStream?, wanted: [(at: Double, name: String)] = [], kept: [(String, CGImage)] = [], times: [Double] = []
@@ -101,7 +132,7 @@ struct LoafStageTests {
         func mark() { lock.withLock { times = [] } }
         var pace: String {
             let t = lock.withLock { times }, gaps = zip(t, t.dropFirst()).map { ($1 - $0) * 1000 }
-            return "\(t.count) frames, longest gap \(gaps.max() ?? 0) ms, over 25 ms: \(gaps.filter { $0 > 25 }.count)"
+            return "\(t.count) frames, longest gap \(gaps.max() ?? 0) ms, over 25 ms: " + zip(t, gaps).filter { $1 > 25 }.map { String(format: "%.0f at %.2f", $1, $0 - t[0]) }.joined(separator: ", ")
         }
 
         func stream(_ stream: SCStream, didOutputSampleBuffer b: CMSampleBuffer, of type: SCStreamOutputType) {

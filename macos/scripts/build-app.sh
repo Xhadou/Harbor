@@ -29,7 +29,11 @@ bin="$(swift build "${flags[@]}" --show-bin-path)/HarborApp"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin" "$app/Contents/MacOS/Harbor Native"
-[ -f "$repo/src-tauri/icons/icon.icns" ] && cp "$repo/src-tauri/icons/icon.icns" "$app/Contents/Resources/AppIcon.icns"
+# The Dock's icon follows light and dark by itself; the icns is for the places that know one icon only.
+xcrun actool "$macos/icon/AppIcon.icon" --compile "$app/Contents/Resources" --app-icon AppIcon --platform macosx --target-device mac \
+  --minimum-deployment-target 26.0 --output-partial-info-plist /dev/null --output-format human-readable-text > /dev/null
+[ -f "$app/Contents/Resources/Assets.car" ] || { echo "[build] no icon was made" >&2; exit 1; }
+cp "$macos/icon/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
 
 mkdir "$app/Contents/Resources/Strings"
 for f in "$pkg"/Strings/??.json; do cp "$f" "$app/Contents/Resources/Strings/"; done
@@ -140,6 +144,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>Harbor Native</string>
   <key>CFBundleExecutable</key><string>Harbor Native</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleIconName</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
   <key>CFBundleVersion</key><string>$build</string>
