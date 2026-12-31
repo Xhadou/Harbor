@@ -366,13 +366,13 @@ mod tests {
     fn the_running_app_knows_every_scheme() {
         let mut config: tauri::Config = serde_json::from_value(serde_json::json!({
             "identifier": "app.harbor.windows",
-            "plugins": { "deep-link": { "desktop": { "schemes": ["harbor-mac"] } } }
+            "plugins": { "deep-link": { "desktop": { "schemes": ["harbor-mac", "loaf"] } } }
         }))
         .unwrap();
         know_all_schemes(&mut config);
         assert_eq!(
             config.plugins.0["deep-link"]["desktop"]["schemes"],
-            serde_json::json!(["harbor", "harbor-mac", "stremio"])
+            serde_json::json!(["loaf", "harbor", "harbor-mac", "stremio"])
         );
     }
 }
