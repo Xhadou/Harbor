@@ -48,7 +48,16 @@ class Vault(
     internal val sync: SyncDocs = HarborSyncDocs(harbor),
     internal val now: () -> Long = System::currentTimeMillis,
 ) {
-    private var docs: Map<String, JsonElement> = loadDocs()
+    @Volatile private var docs: Map<String, JsonElement> = loadDocs()
+
+    /** What a document held at a revision. One object, so that no thread ever meets the one without the other. */
+    private class Known(val value: JsonElement, val rev: Long)
+
+    /**
+     * Each document as the account last said it is, or took it from here: a change starts from there and is sent
+     * at once. In memory only, so that a revision never outlives a run.
+     */
+    @Volatile private var known: Map<String, Known> = emptyMap()
 
     private fun loadDocs(): Map<String, JsonElement> = runCatching {
         Parser.parseToJsonElement(prefs.getString(DOCS, "{}")!!).jsonObject.toMap()
@@ -56,18 +65,23 @@ class Vault(
 
     /** Keeps the documents the vault needs from a fresh pull; everything else is ignored. False when they are the ones it has. */
     fun ingest(state: JsonArray): Boolean {
-        val kept = state.mapNotNull { d ->
+        val pulled = state.mapNotNull { d ->
             val o = d.jsonObject
             val key = o["key"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
             val value = o["value"] ?: return@mapNotNull null
-            if (key == KEYS || SECTIONS.any { key.endsWith(":$it") }) key to value else null
+            if (key == KEYS || SECTIONS.any { key.endsWith(":$it") }) key to Known(value, o["rev"]?.jsonPrimitive?.longOrNull ?: 0L) else null
         }.toMap()
-        val changed = docs != kept
-        if (changed) {
+        val kept = pulled.mapValues { it.value.value }
+        val changed = synchronized(this) {
             val had = docs
-            // What stayed the same is the same document still, so what was opened of it holds.
-            docs = kept.mapValues { (key, value) -> had[key]?.takeIf { it == value } ?: value }
-            prefs.edit().putString(DOCS, JsonObject(kept).toString()).apply()
+            val changed = had != kept
+            if (changed) {
+                // What stayed the same is the same document still, so what was opened of it holds.
+                docs = kept.mapValues { (key, value) -> had[key]?.takeIf { it == value } ?: value }
+                prefs.edit().putString(DOCS, JsonObject(kept).toString()).apply()
+            }
+            known = pulled.filterValues { it.rev > 0 }.mapValues { (key, k) -> Known(docs.getValue(key), k.rev) }
+            changed
         }
         unlockWithPassword()
         takeOffered()
@@ -130,10 +144,12 @@ class Vault(
 
     @Synchronized private fun leaves(key: String, dropped: Int) { leftBehind = if (dropped > 0) leftBehind + (key to dropped) else leftBehind - key }
 
-    /** `doc` was taken by the service: it is what this device goes by until the next pull. */
-    internal fun wrote(key: String, doc: JsonObject) {
+    /** `doc` was taken by the service in place of revision `over`: it is what this device goes by until the next pull. */
+    @Synchronized internal fun wrote(key: String, doc: JsonObject, over: Long) {
         sentAt = now()
         docs = docs + (key to doc)
+        // Which revision a new document got, only the service knows.
+        known = if (over > 0) known + (key to Known(doc, over + 1)) else known - key
         prefs.edit().putString(DOCS, JsonObject(docs).toString()).apply()
     }
 
@@ -169,7 +185,7 @@ class Vault(
         val e = prefs.edit().remove(DOCS)
         prefs.all.keys.filter { it.startsWith("vaultKey.") || it.startsWith("passwordKey.") || it.startsWith("offeredKey.") }.forEach { e.remove(it) }
         e.apply()
-        docs = emptyMap()
+        synchronized(this) { docs = emptyMap(); known = emptyMap() }
         closeOpened()
         pending = null
         leftBehind = emptyMap()
@@ -323,27 +339,70 @@ class Vault(
             return JsonObject(VaultCrypto.sealVault(raw, context, packed).mapValues { (_, v) -> if (v is Int) JsonPrimitive(v) else JsonPrimitive(v.toString()) })
         }
         fun bytes(doc: JsonObject) = doc.toString().toByteArray().size
-        var current: JsonObject? = sync.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject
-        repeat(4) {
-            val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
-            val sealed = current?.get("value") as? JsonObject
+        return write(key, account) { value ->
+            val sealed = value as? JsonObject
             // A document this key can't open is someone's data: never write over it.
-            val payload = if (sealed == null) JsonObject(emptyMap()) else openSealed(raw, context, sealed) as? JsonObject ?: return false
+            val payload = if (sealed == null) JsonObject(emptyMap()) else openSealed(raw, context, sealed) as? JsonObject ?: return@write Step.Shut
             val next = payload.toMutableMap()
-            if (!change(next)) return true
-            val budget = SyncLimits.budget(key)
+            if (!change(next)) return@write Step.Nothing
             // Removal records older than 90 days, or beyond the newest 5000, go on every write (keyed-merge.ts).
             // The oldest history goes next if it still does not fit; what is refused outright is not sent in vain.
             // As on the Mac, what is left out here is only left out of the cloud copy: no removal
             // record is written for it, which would delete the entry on every other device.
-            val fit = fitForSend(JsonObject(next), System.currentTimeMillis(), budget) { bytes(seal(it)) } ?: run { leaves(key, 1); throw tooLarge() }
-            leaves(key, fit.dropped)
-            if (fit.dropped > 0) android.util.Log.w("HarborTV", "$key over its size limit: ${fit.dropped} oldest entries left out")
-            val doc = seal(fit.payload)
-            current = sync.push(key, rev, doc) ?: run { wrote(key, doc); return true }
+            val fit = fitForSend(JsonObject(next), System.currentTimeMillis(), SyncLimits.budget(key)) { bytes(seal(it)) } ?: return@write Step.TooLarge
+            Step.Send(seal(fit.payload), fit.dropped)
+        }
+    }
+
+    /** What a change makes of a document as it is. */
+    private sealed interface Step {
+        /** `dropped`: how many entries stay behind because they don't fit. */
+        class Send(val doc: JsonObject, val dropped: Int = 0) : Step
+        data object Nothing : Step
+        /** This key can't open it. */
+        data object Shut : Step
+        data object TooLarge : Step
+    }
+
+    /**
+     * Lets `step` make the next document out of the one there is (null: none) and sends it, again on a conflict.
+     * It starts from the document as this device last knew it, which the service takes only while it is still that
+     * one. What doesn't lead to a write is never decided by that copy, but by one asked for then.
+     */
+    private suspend fun write(key: String, account: String, step: (JsonElement?) -> Step): Boolean {
+        val had = known[key]
+        var remembered = had != null
+        suspend fun ask(): Pair<Long, JsonElement?> = at(sync.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject)
+        var (rev, value) = if (had != null) had.rev to had.value else ask()
+        var left = 4
+        while (left > 0) {
+            val next = step(value)
+            if (next is Step.Send) {
+                // Someone else may have signed in meanwhile: it would go to their account.
+                if (harbor.accountId != account) return false
+                if (next.dropped > 0) android.util.Log.w("HarborTV", "$key over its size limit: ${next.dropped} oldest entries left out")
+                val there = sync.push(key, rev, next.doc) ?: run {
+                    // Nor is anything of this account kept for them.
+                    if (harbor.accountId == account) { leaves(key, next.dropped); wrote(key, next.doc, rev) }
+                    return true
+                }
+                // A copy that was behind is no other device in the way.
+                if (!remembered) left--
+                at(there).let { rev = it.first; value = it.second }
+            } else if (remembered) {
+                ask().let { rev = it.first; value = it.second }
+            } else when (next) {
+                Step.Shut -> return false
+                Step.TooLarge -> { leaves(key, 1); throw tooLarge() }
+                else -> return true
+            }
+            remembered = false
         }
         throw keptRefusing()
     }
+
+    /** A document's revision and what it holds; 0 and null for one that isn't there. */
+    private fun at(doc: JsonObject?): Pair<Long, JsonElement?> = (doc?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L) to doc?.get("value")
 
     /** The profile's own sign-ins to other services, as its vault carries them (account-signins.ts). */
     fun signins(syncId: String): Map<String, SigninEntry> =
@@ -504,16 +563,11 @@ class Vault(
         writePlain("$syncId:services", { JsonObject(emptyMap()) }) { JsonObject(it + ticked) }
 
     internal suspend fun writePlain(key: String, seed: () -> JsonObject, change: (JsonObject) -> JsonObject): Boolean {
-        if (harbor.accountId == null) return false
-        var current: JsonObject? = sync.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject
-        repeat(4) {
-            val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
-            val next = change(current?.get("value") as? JsonObject ?: seed())
-            if (next.toString().toByteArray().size > SyncLimits.limit(key)) { leaves(key, 1); throw tooLarge() }
-            leaves(key, 0)
-            current = sync.push(key, rev, next) ?: run { wrote(key, next); return true }
+        val account = harbor.accountId ?: return false
+        return write(key, account) { value ->
+            val next = change(value as? JsonObject ?: seed())
+            if (next.toString().toByteArray().size > SyncLimits.limit(key)) Step.TooLarge else Step.Send(next)
         }
-        throw keptRefusing()
     }
 
     /**

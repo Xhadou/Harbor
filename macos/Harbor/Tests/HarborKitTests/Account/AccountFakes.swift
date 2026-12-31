@@ -26,7 +26,7 @@ final class FakeService: SyncDocs {
     func push(_ key: String, baseRev: Int, value: JSON?) async throws -> JSON.Object? {
         state_.withLock { s in
             let rev = s.docs[key]?.rev ?? 0
-            if rev != baseRev { return s.docs[key].map { Self.doc(key, $0) } }
+            if rev != baseRev { return s.docs[key].map { Self.doc(key, $0) } ?? ["key": .string(key), "rev": 0, "value": nil] }
             s.writes.append(key)
             if let value { s.docs[key] = (rev + 1, value) } else { s.docs[key] = nil }
             return nil

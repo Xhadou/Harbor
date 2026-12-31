@@ -35,7 +35,7 @@ suspend fun Vault.setUp(sends: (seal: String) -> Unit = {}): String? {
     if (putKeys(0L, doc) != null) return null
     // Someone else may have signed in meanwhile: nothing of this account is kept for them.
     if (harbor.accountId == account) {
-        wrote(Vault.KEYS, doc)
+        wrote(Vault.KEYS, doc, 0L)
         store(raw)
     }
     return code
@@ -82,8 +82,9 @@ suspend fun Vault.newRecoveryKey(sends: (seal: String) -> Unit = {}): String? {
         if (value != null && value["kid"].text() != VaultCrypto.keyIdOf(raw)) return null
         val next = recoveryWrap(raw, code, account, value ?: JsonObject(emptyMap()))
         sealOf(next)?.let(sends)
-        current = putKeys(current?.get("rev").long() ?: 0L, next) ?: run {
-            if (harbor.accountId == account) wrote(Vault.KEYS, next)
+        val rev = current?.get("rev").long() ?: 0L
+        current = putKeys(rev, next) ?: run {
+            if (harbor.accountId == account) wrote(Vault.KEYS, next, rev)
             return code
         }
     }
@@ -113,7 +114,8 @@ suspend fun Vault.settlePassword(state: JsonArray) {
     if (doc["kid"].text() != kid || openedWithPassword(account) != null) return
     val wrap = VaultCrypto.wrapWithPassword(raw, wrapKey, account)
     val next = JsonObject(doc + ("password" to buildJsonObject { put("v", 1); put("kid", kid); put("iv", wrap.iv); put("ct", wrap.ct) }))
-    if (sync.push(Vault.KEYS, current["rev"].long() ?: 0L, next) == null && harbor.accountId == account) wrote(Vault.KEYS, next)
+    val rev = current["rev"].long() ?: 0L
+    if (sync.push(Vault.KEYS, rev, next) == null && harbor.accountId == account) wrote(Vault.KEYS, next, rev)
 }
 
 /**
