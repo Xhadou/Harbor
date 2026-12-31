@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loaf · Five ways to draw the cat</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 32px;
+      max-width: 1640px;
+      background: #232326;
+      color: #f5f5f7;
+      font:
+        15px/1.45 -apple-system,
+        sans-serif;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr));
+      gap: 36px 28px;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 640;
+      margin: 12px 0 2px;
+    }
+    p {
+      margin: 0;
+      color: #b4b4ba;
+      max-width: 60ch;
+    }
+    .win {
+      background: #0b0b0d;
+      border-radius: 14px;
+      aspect-ratio: 1400/875;
+      position: relative;
+      overflow: hidden;
+    }
+    .side {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 17.4%;
+      background: url(../../media/screenshots/mac-movies.png) 0 0 / auto 100%;
+    }
+    .row {
+      position: absolute;
+      left: 17.4%;
+      right: 0;
+      bottom: 0;
+      height: 23%;
+      background: url(../../media/screenshots/mac-movies.png) 100% 100% / 121.1% auto;
+    }
+    .mid {
+      position: absolute;
+      left: 17.4%;
+      right: 0;
+      top: 0;
+      bottom: 23%;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      text-align: center;
+    }
+    .cat {
+      width: 56%;
+    }
+    .cat svg {
+      display: block;
+      overflow: visible;
+    }
+    .mid b {
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .mid span {
+      color: #a1a1a6;
+      font-size: 13px;
+    }
+    .icon {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      box-shadow: 0 0 0 1px #ffffff1a;
+    }
+    .win .cat {
+      width: 42%;
+    }
+    .lit .mid {
+      background: radial-gradient(90% 85% at 74% 6%, oklch(0.4 0.07 var(--h)), transparent 72%);
+    }
+    .rim .cat svg > g {
+      filter: url(#rim);
+    }
+    .line .cat svg > g {
+      filter: url(#line);
+    }
+    .film .mid {
+      background: radial-gradient(90% 85% at 74% 6%, oklch(0.4 0.07 var(--h)), transparent 72%);
+    }
+    .film .cat svg > g {
+      filter: url(#glow);
+    }
+  </style>
+  <body>
+    <script src="marks.js"></script>
+    <script src="rig.js"></script>
+    <script src="scenes.js"></script>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <!-- Light from above: the edge that a copy shifted down and left leaves uncovered. -->
+      <filter id="rim" x="-10%" y="-20%" width="120%" height="140%">
+        <feOffset in="SourceAlpha" dx="-1.6" dy="2.6" result="moved" />
+        <feComposite in="SourceAlpha" in2="moved" operator="out" result="edge" />
+        <feFlood flood-color="#F5F5F7" flood-opacity="0.9" />
+        <feComposite in2="edge" operator="in" result="lit" />
+        <feMerge>
+          <feMergeNode in="SourceGraphic" />
+          <feMergeNode in="lit" />
+        </feMerge>
+      </filter>
+      <filter id="glow" x="-10%" y="-20%" width="120%" height="140%">
+        <feOffset in="SourceAlpha" dx="-2.2" dy="3.2" result="moved" />
+        <feComposite in="SourceAlpha" in2="moved" operator="out" result="edge" />
+        <feFlood id="film" flood-opacity="0.9" />
+        <feComposite in2="edge" operator="in" result="lit" />
+        <feMerge>
+          <feMergeNode in="SourceGraphic" />
+          <feMergeNode in="lit" />
+        </feMerge>
+      </filter>
+      <filter id="line" x="-10%" y="-20%" width="120%" height="140%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="fat" />
+        <feGaussianBlur in="fat" stdDeviation="0.35" result="soft" />
+        <feFlood flood-color="#F5F5F7" />
+        <feComposite in2="soft" operator="in" result="ink" />
+        <feMerge>
+          <feMergeNode in="ink" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </svg>
+    <script>
+      const W = "#F5F5F7";
+      const lit = (h) => ({
+        body: `oklch(0.6 0.055 ${h})`,
+        bake: `oklch(0.45 0.06 ${h})`,
+        crust: `oklch(0.3 0.045 ${h})`,
+        crumb: `oklch(0.93 0.025 ${h})`,
+        hole: `oklch(0.8 0.035 ${h})`,
+        ink: `oklch(0.17 0.025 ${h})`,
+        tongue: "#C9776B",
+        shade: `oklch(0.6 0.055 ${h})`,
+        shadeA: 0.1,
+      });
+      const HUES = [225, 65, 150, 300, 25];
+      const WAYS = [
+        [
+          "Night cat, lit by the film",
+          "film",
+          "The black cat, with its edge catching the light of whatever you are about to watch.",
+          (h) => ({
+            body: "#1A1A1D",
+            bake: "#131315",
+            crust: "#050506",
+            crumb: `oklch(0.94 0.03 ${h})`,
+            hole: `oklch(0.8 0.04 ${h})`,
+            ink: "#000",
+            eye: `oklch(0.94 0.03 ${h})`,
+            cut: `oklch(0.94 0.03 ${h})`,
+            shine: "#1A1A1D",
+            tongue: "#8C6A62",
+            shadeA: 0,
+          }),
+        ],
+        [
+          "Night cat",
+          "rim",
+          "A black cat in a dark room. You see the light on its back, its eyes, and the bread inside when it opens.",
+          () => ({
+            body: "#1B1B1E",
+            bake: "#141416",
+            crust: "#050506",
+            crumb: "#F3EADB",
+            hole: "#CDBFA8",
+            ink: "#000",
+            eye: "#F3EADB",
+            cut: "#F3EADB",
+            shine: "#1B1B1E",
+            tongue: "#8C6A62",
+            shadeA: 0,
+          }),
+        ],
+        [
+          "Line",
+          "line",
+          "Drawn like your sidebar icons: one line, no colour.",
+          () => ({
+            body: "#0B0B0D",
+            bake: "#0B0B0D",
+            crust: "#8E8E93",
+            crumb: W,
+            hole: "#C7C7CC",
+            ink: "#0B0B0D",
+            eye: W,
+            cut: W,
+            shine: "#0B0B0D",
+            tongue: "#8E8E93",
+            shadeA: 0,
+          }),
+        ],
+        [
+          "Living logo",
+          "solid",
+          "One flat white shape, the logo itself moving. Nothing to match, because it is the colour of your text.",
+          () => ({
+            body: W,
+            bake: W,
+            crust: "#77777D",
+            crumb: "#A1A1A6",
+            hole: "#77777D",
+            ink: "#0B0B0D",
+            cut: "#0B0B0D",
+            shine: W,
+            tongue: "#77777D",
+            shadeA: 0,
+          }),
+        ],
+        [
+          "Lit by the film",
+          "lit",
+          "The cat has no fixed colour. It takes the light of whatever you are about to watch.",
+          lit,
+        ],
+      ];
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        WAYS.map(
+          ([name, kind, text]) =>
+            `<section><div class="win ${kind}" style="--h: 225"><div class="mid"><div class="cat"></div><b>Loafing…</b><span>Syncing your library, 214 of 380 titles</span></div><div class="side"></div><div class="row"></div></div><h2>${name}</h2><p>${text}</p></section>`,
+        ).join(""),
+      );
+      const cats = [...document.querySelectorAll(".cat")];
+      // Each film holds for three seconds, then its light slides into the next one.
+      const hueAt = (t) => {
+        const i = Math.floor(t / 4);
+        const k = Math.max(0, Math.min(1, (t % 4) - 3));
+        const [a, b] = [HUES[i % HUES.length], HUES[(i + 1) % HUES.length]];
+        return a + ((((b - a + 540) % 360) - 180) * (1 - Math.cos(Math.PI * k))) / 2;
+      };
+      const show = (t) => {
+        const h = hueAt(t).toFixed(1);
+        document.querySelectorAll(".lit, .film").forEach((el) => el.style.setProperty("--h", h));
+        document.querySelector("#film").setAttribute("flood-color", `oklch(0.86 0.09 ${h})`);
+        cats.forEach(
+          (el, i) =>
+            (el.innerHTML = `<svg viewBox="-10 60 500 190">${LoafScenes.draw("loafing", t, WAYS[i][3](h))}</svg>`),
+        );
+      };
+      const held = Number(location.hash.slice(1)) || 0;
+      show(held || 3.05);
+      if (!held && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        (function play(now) {
+          show(now / 1000);
+          requestAnimationFrame(play);
+        })(0);
+    </script>
+  </body>
+</html>
