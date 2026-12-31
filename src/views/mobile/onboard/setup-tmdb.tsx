@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useT } from "@/lib/i18n";
 import { SetupShell, type SetupChrome } from "./setup-shell";
-import { SetupSlipway } from "./setup-slipway";
+import { SetupBand } from "./setup-band";
 import {
   SetupButton,
   SetupCard,
@@ -112,7 +112,7 @@ export function SetupTmdb({
 
   return (
     <SetupShell {...chrome} action={action}>
-      <SetupSlipway step="tmdb" built={chrome.built} won={confirmed} />
+      <SetupBand step="tmdb" built={chrome.built} won={confirmed} />
       <SetupHeading
         title={confirmed ? t("TMDB is aboard.") : t("Connect TMDB")}
         body={

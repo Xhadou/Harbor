@@ -3,7 +3,7 @@ import { useT } from "@/lib/i18n";
 import { loginIdentity, registerIdentity } from "@/lib/account/identity";
 import { authToken, currentAuthor, refreshTokenValue } from "@/lib/theme-auth";
 import { SetupShell, type SetupChrome } from "./setup-shell";
-import { SetupSlipway } from "./setup-slipway";
+import { SetupBand } from "./setup-band";
 import {
   SetupButton,
   SetupCard,
@@ -126,7 +126,7 @@ export function SetupHarbor({
 
   return (
     <SetupShell {...chrome} action={action}>
-      <SetupSlipway step="harbor" built={chrome.built} won={confirmed} />
+      <SetupBand step="harbor" built={chrome.built} won={confirmed} />
       <SetupHeading
         title={confirmed ? t("You are aboard.") : t("Your Loaf account")}
         body={

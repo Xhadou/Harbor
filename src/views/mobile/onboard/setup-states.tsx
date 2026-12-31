@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Loader2, MonitorSmartphone, TimerOff, WifiOff } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { SetupBoat } from "./setup-boat";
+import { SetupLoaf } from "./setup-loaf";
 import { StepMark } from "./setup-marks";
 import { SetupShell, type SetupChrome } from "./setup-shell";
 import { SetupButton, SetupCard, SetupHeading } from "./setup-ui";
@@ -168,13 +168,7 @@ const STEP_LABEL: Record<SetupStepId, string> = {
   harbor: "Loaf account signed in",
 };
 
-/**
- * The boat the viewer assembled a piece at a time is shown whole here for the
- * first time, then leaves in the direction they are being told to look. The
- * departure is gated in JS rather than by a media query: its end state is
- * off-screen, so the global reduced-motion clamp would resolve it to a boat
- * that simply is not there.
- */
+/** The cat the viewer put together a piece at a time, whole for the first time. */
 export function SetupDone({
   chrome,
   done,
@@ -195,11 +189,7 @@ export function SetupDone({
     >
       {built > 0 && (
         <div className="overflow-hidden border-b border-edge-soft pt-4">
-          <SetupBoat
-            built={built}
-            animate={reduced ? "none" : "all"}
-            className={`w-[104px] text-accent ${reduced ? "" : "setup-depart"}`}
-          />
+          <SetupLoaf built={built} animate={reduced ? "none" : "all"} className="w-[104px]" />
         </div>
       )}
 

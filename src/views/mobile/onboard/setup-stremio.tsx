@@ -3,7 +3,7 @@ import { ShieldCheck } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { login } from "@/lib/stremio";
 import { SetupShell, type SetupChrome } from "./setup-shell";
-import { SetupSlipway } from "./setup-slipway";
+import { SetupBand } from "./setup-band";
 import {
   SetupButton,
   SetupCard,
@@ -84,7 +84,7 @@ export function SetupStremio({
 
   return (
     <SetupShell {...chrome} action={action}>
-      <SetupSlipway step="stremio" built={chrome.built} won={confirmed} />
+      <SetupBand step="stremio" built={chrome.built} won={confirmed} />
       <SetupHeading
         title={confirmed ? t("Your library is aboard.") : t("Bring in your Stremio library")}
         body={

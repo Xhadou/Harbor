@@ -88,7 +88,6 @@ const NAMES: Record<string, string> = {
   xray: "X-Ray",
   "wt-waiting-dark": "Watch together (dark)",
   "wt-waiting-white": "Watch together (light)",
-  "install-boat-white": "Install boat",
   "flame-streak": "Flame streak",
   "voyage-boat": "Voyage boat",
   "mark-unwatched": "Mark unwatched",

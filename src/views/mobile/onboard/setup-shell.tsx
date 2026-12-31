@@ -18,7 +18,7 @@ export type SetupChrome = {
   idleHost?: boolean;
   stepIndex: number;
   stepCount: number;
-  /** Pieces of Loaf's mark this run has earned, 0 to BOAT_PARTS. */
+  /** Pieces of Loaf's cat this run has earned, 0 to LOAF_PARTS. */
   built: number;
 };
 
