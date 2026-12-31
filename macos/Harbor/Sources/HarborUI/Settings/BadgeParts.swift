@@ -5,7 +5,8 @@ import UniformTypeIdentifiers
 // Badges (stream-badges-panel) and Award Icons (award-icons-panel.tsx).
 
 extension SettingsCatalog {
-    static let badges = SettingsPage(id: "badges", label: trKey("Badges"), symbol: "checkmark.seal", more: true, tabs: [
+    static let badges = SettingsPage(id: "badges", label: trKey("Badges"), symbol: "checkmark.seal", under: .look,
+                                                    about: trKey("The marks for resolution, HDR and sound on streams."), tabs: [
         SettingsTab(id: "badges", label: trKey("Badges"), sections: [
             SettingsSection(title: trKey("Stream format chips"),
                             rows: [toggle("showQualityBadge", trKey("Show format chips on stream rows"), trKey("The picker tags each stream with resolution, HDR flavor, codec, and audio format. Off hides them all."))]),
@@ -22,7 +23,8 @@ extension SettingsCatalog {
         ]),
     ])
 
-    static let awardIconPage = SettingsPage(id: "awardIcons", label: trKey("Award Icons"), symbol: "trophy", more: true, tabs: [
+    static let awardIconPage = SettingsPage(id: "awardIcons", label: trKey("Award Icons"), symbol: "trophy", under: .look,
+                                                    about: trKey("Change the pictures shown for awards."), tabs: [
         SettingsTab(id: "awardIcons", label: trKey("Award Icons"), sections: [
             SettingsSection(rows: [toggle("awards.install", trKey("Install a pack"))], view: .made { AnyView(AwardPacksPart(model: $0, icons: $0.awardIcons)) }),
             SettingsSection(title: trKey("Customize each award"), rows: [toggle("awards.each", trKey("Customize each award"))], view: .made { AnyView(EachAwardPart(icons: $0.awardIcons)) }),

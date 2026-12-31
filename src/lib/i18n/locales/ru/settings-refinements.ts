@@ -43,8 +43,8 @@ const settingsRefinements: Record<string, string> = {
     "Все источники субтитров используют один и тот же порядок предпочтительных языков.",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "Всегда запрашивает аппаратное декодирование. Если видео не воспроизводится, вернитесь к автоматическому режиму.",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "Объём видео, загружаемый в буфер до начала воспроизведения. Это не фиксированная задержка запуска.",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "Объём видео, загружаемый в буфер перед продолжением, когда он опустел. Видео запускается сразу.",
   "An accent line down the side, with each line revealed as it arrives.":
     "Сбоку проходит линия акцентного цвета, а строки текста появляются по мере поступления.",
   "Anime Shaders": "Шейдеры для аниме",

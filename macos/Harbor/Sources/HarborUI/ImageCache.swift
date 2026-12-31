@@ -43,9 +43,17 @@ public final class ImageCache: @unchecked Sendable {
     }()
     private let surfaces: NSCache<NSString, Surface> = {
         let c = NSCache<NSString, Surface>()
-        c.totalCostLimit = 40 * 1024 * 1024
+        c.totalCostLimit = ImageCache.cardRoom(ProcessInfo.processInfo.physicalMemory)
         return c
     }()
+    /// For the cards' pictures, so that a page come back to has them at once: some 160 posters, fewer on a Mac with 8 GB.
+    static func cardRoom(_ memory: UInt64) -> Int {
+        #if os(macOS)
+        (memory > 8 << 30 ? 160 : 120) * 1024 * 1024
+        #else
+        40 * 1024 * 1024
+        #endif
+    }
     private let inflight = Locked<[String: Task<CGImage?, Never>]>([:])
     private let making = Locked<[String: Task<Surface?, Never>]>([:])
     private let folder: URL

@@ -103,3 +103,37 @@ extension Households {
         }
     }
 }
+
+/// The pages behind "More settings".
+@MainActor
+struct MorePagesTests {
+    @Test func everyPageIsInTheSidebarOrSaysWhatItIsFor() {
+        let more = SettingsCatalog.pages.filter { $0.under != nil }
+        #expect(SettingsCatalog.pages.count - more.count == 11 && more.count == 15)
+        #expect(more.allSatisfy { $0.about?.isEmpty == false })
+        #expect(SettingsGroup.allCases.allSatisfy { g in more.contains { $0.under == g } })
+    }
+
+    @Test func backGoesFromAPageToAllOfThemAndThenOut() {
+        let center = SettingsCenter()
+        #expect(!center.back())
+        center.show(page: "storage")
+        #expect(center.forward && center.back() && center.page == "more" && !center.forward)
+        #expect(!center.back() && center.page == "more")
+    }
+
+    /// Tiles stand two beside each other: down stays in its column, and sideways goes to the other.
+    @Test func theArrowsFollowTheTiles() {
+        let keys = SettingsKeys()
+        func put(_ id: String, _ x: Double, _ y: Double) { keys.place(id, .init(frame: CGRect(x: x, y: y, width: 400, height: 66))) }
+        put("a", 0, 0); put("b", 410, 0); put("c", 0, 76); put("d", 410, 76); put("e", 0, 200)
+        keys.move(1); #expect(keys.lit == "a")
+        keys.aside(1, leftToRight: true); #expect(keys.lit == "b")
+        keys.move(1); #expect(keys.lit == "d")
+        keys.move(1); #expect(keys.lit == "e")
+        keys.move(-1); #expect(keys.lit == "c")
+        keys.move(-1); keys.move(-1); #expect(keys.lit == "a")
+        keys.aside(1, leftToRight: false); #expect(keys.lit == "a")
+        keys.aside(-1, leftToRight: false); #expect(keys.lit == "b")
+    }
+}

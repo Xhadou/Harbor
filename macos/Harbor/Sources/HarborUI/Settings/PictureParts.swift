@@ -307,7 +307,7 @@ struct BufferPart: View {
         ("small", trKey("Small"), trKey("Uses less memory and starts quickly. Best for a stable connection.")),
         ("medium", trKey("Medium"), trKey("Reads up to two minutes ahead to cover brief connection drops.")),
         ("large", trKey("Large"), trKey("Reads up to ten minutes ahead. Uses more memory to help with an unstable connection.")),
-        ("max", trKey("Maximum"), trKey("Reads up to thirty minutes ahead. Uses the most memory and may take longer to start.")),
+        ("max", trKey("Maximum"), trKey("Reads up to thirty minutes ahead. Uses the most memory.")),
     ]
 
     var body: some View {
@@ -322,7 +322,7 @@ struct BufferPart: View {
             }
             fact(tr("Reads ahead"), tr("Target amount downloaded ahead, within the memory limit."), time(p.ahead))
             fact(tr("Memory cap"), tr("Maximum memory used for buffered video, ahead and behind."), p.size)
-            fact(tr("Wait before playing"), tr("Amount of video buffered before playback starts. This is not a fixed loading delay."), p.wait > 0 ? time(p.wait) : tr("None"))
+            fact(tr("Wait after a stall"), tr("Amount of video buffered before playback goes on when it ran out. A video starts at once."), p.wait > 0 ? time(p.wait) : tr("None"))
         }
         .animation(Motion.quick, value: now)
     }
@@ -389,7 +389,8 @@ struct SmartCreditPart: View {
 // MARK: The pages
 
 extension SettingsCatalog {
-    static let motion = SettingsPage(id: "anime", label: trKey("Anime"), symbol: "sparkles.tv", more: true, tabs: [
+    static let motion = SettingsPage(id: "anime", label: trKey("Smooth motion"), symbol: "film.stack", under: .playback,
+                                                    about: trKey("Make camera movement look smoother."), tabs: [
         SettingsTab(id: "smooth", label: trKey("Motion"), sections: [
             SettingsSection(title: trKey("Smooth motion"), rows: [
                 toggle("playerMotionInterp", trKey("Motion smoothing"),

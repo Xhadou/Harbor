@@ -43,8 +43,8 @@ const settingsRefinements: Record<string, string> = {
     "모든 자막 소스가 같은 언어 우선순위를 사용합니다.",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "항상 하드웨어 디코딩을 요청합니다. 동영상이 재생되지 않으면 자동으로 되돌리세요.",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "재생 시작 전에 버퍼링할 동영상의 양입니다. 고정된 로딩 대기 시간이 아닙니다.",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "버퍼가 비었을 때 재생을 이어 가기 전에 버퍼링할 동영상의 양입니다. 동영상은 바로 시작됩니다.",
   "An accent line down the side, with each line revealed as it arrives.":
     "옆에 강조색 선을 표시하고 텍스트가 도착할 때마다 한 줄씩 보여 줍니다.",
   "Anime Shaders": "애니메이션 셰이더",

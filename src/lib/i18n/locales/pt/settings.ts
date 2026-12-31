@@ -1984,7 +1984,7 @@ const settings: Record<string, string> = {
   Adaptive: "Adaptável",
   "Reads ahead": "Leitura antecipada",
   "Memory cap": "Limite de memória",
-  "Wait before playing": "Espera antes de reproduzir",
+  "Wait after a stall": "Espera após uma interrupção",
   "Holds up to {size} in memory while a video plays.":
     "Mantém até {size} na memória enquanto um vídeo é reproduzido.",
   "Harbor sizes the head start for each title and grows it once playback settles. Right for almost everyone.":

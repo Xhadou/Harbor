@@ -77,7 +77,7 @@ test("a fully downloaded local file is reported as cached immediately, not buffe
   );
 });
 
-test("bigger buffer mode increases Harbor defaults and waits for a useful reserve", () => {
+test("bigger buffer mode increases Harbor defaults, starts at once and refills a useful reserve", () => {
   const settings = {
     mpvQuality: "balanced",
     mpvHwdec: "auto",
@@ -94,7 +94,7 @@ test("bigger buffer mode increases Harbor defaults and waits for a useful reserv
   assert.ok(options.includes("cache-secs=600"));
   assert.ok(options.includes("demuxer-max-bytes=1GiB"));
   assert.ok(options.includes("demuxer-readahead-secs=600"));
-  assert.ok(options.includes("cache-pause-initial=yes"));
+  assert.ok(options.includes("cache-pause-initial=no"));
   assert.ok(options.includes("cache-pause-wait=10"));
   assert.ok(!options.includes("demuxer-max-bytes=150MiB"));
   assert.ok(!options.includes("demuxer-readahead-secs=20"));

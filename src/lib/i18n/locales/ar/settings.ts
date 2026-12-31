@@ -2390,7 +2390,7 @@ const settings: Record<string, string> = {
   Adaptive: "تكيّفي",
   "Reads ahead": "القراءة المسبقة",
   "Memory cap": "حدّ الذاكرة",
-  "Wait before playing": "الانتظار قبل التشغيل",
+  "Wait after a stall": "الانتظار بعد التوقف",
   "Holds up to {size} in memory while a video plays.":
     "يحتفظ بما يصل إلى {size} في الذاكرة أثناء تشغيل الفيديو.",
   "Harbor sizes the head start for each title and grows it once playback settles. Right for almost everyone.":

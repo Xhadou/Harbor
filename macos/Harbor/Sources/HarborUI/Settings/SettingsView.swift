@@ -58,7 +58,7 @@ struct SettingsView: View {
 
     private func escape() {
         if center.dialog != nil { center.waveDialogAway(); return }
-        if keys.lit != nil, center.inner.isEmpty { keys.clear() } else if !center.inner.isEmpty { center.pop() } else { model.closeSettings() }
+        if keys.lit != nil, center.inner.isEmpty { keys.clear() } else { model.goBack() }
     }
 
     private func nextTab(_ by: Int) {

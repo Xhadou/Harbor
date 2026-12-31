@@ -2105,7 +2105,7 @@ const settings: Record<string, string> = {
   "Volume control": "Lautstärkeregelung",
   "Volume pop-up while watching": "Lautstärke-Pop-up während der Wiedergabe",
   WHEN: "WANN",
-  "Wait before playing": "Wartezeit vor Start",
+  "Wait after a stall": "Wartezeit nach einem Stocken",
   "Wait for the upload to finish. The relay URL gets written to":
     "Warte, bis der Upload abgeschlossen ist. Die Relay-URL wird an folgendem Ort eingetragen:",
   "Wait for the upload to finish. The relay URL gets written to {code} in Harbor settings.":

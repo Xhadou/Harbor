@@ -214,7 +214,7 @@ public final class AppModel {
         self.signins = signins
         self.device = device
         settingsWriter = SettingsWriter(vault: vault, profiles: settings, device: device)
-        center = SettingsCenter(store: store)
+        center = SettingsCenter()
         profileSettings = settings
         sessions = Sessions(store: store, harbor: harbor, device: System.device(app: Self.version))
         edits = AccountEdits(harbor: harbor, vault: vault, settings: settings, store: store)

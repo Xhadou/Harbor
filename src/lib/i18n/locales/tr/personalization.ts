@@ -1214,7 +1214,7 @@ const personalization: Record<string, string> = {
   "Volume control": "Ses denetimi",
   "Voyage complete": "Yolculuk tamamlandı",
   WHEN: "ŞU DURUMDA",
-  "Wait before playing": "Oynatmadan önce bekleme",
+  "Wait after a stall": "Takılma sonrası bekleme",
   "Wait for the upload to finish. The relay URL gets written to":
     "Yüklemenin bitmesini bekleyin. Aktarıcı URL'si Harbor ayarlarındaki",
   "Wait for the upload to finish. The relay URL gets written to {code} in Harbor settings.":

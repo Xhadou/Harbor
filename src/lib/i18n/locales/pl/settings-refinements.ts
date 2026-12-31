@@ -43,8 +43,8 @@ const settingsRefinements: Record<string, string> = {
     "Wszystkie źródła napisów używają tej samej kolejności preferowanych języków.",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "Zawsze wymusza dekodowanie sprzętowe. Wróć do trybu automatycznego, jeśli film się nie odtwarza.",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "Ilość filmu buforowana przed rozpoczęciem odtwarzania. Nie jest to stały czas oczekiwania.",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "Ilość filmu buforowana przed wznowieniem, gdy bufor się opróżnił. Film rusza od razu.",
   "An accent line down the side, with each line revealed as it arrives.":
     "Linia w kolorze akcentu z boku; kolejne wiersze tekstu pojawiają się po otrzymaniu.",
   "Anime Shaders": "Shadery anime",

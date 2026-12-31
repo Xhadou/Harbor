@@ -44,8 +44,8 @@ const settingsRefinements: Record<string, string> = {
     "Alle Untertitelquellen verwenden dieselbe bevorzugte Sprachreihenfolge.",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "Fordert immer Hardware-Decodierung an. Wechsle zurück zu Automatisch, falls ein Video nicht abgespielt wird.",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "Videomenge, die vor Wiedergabebeginn gepuffert wird. Dies ist keine feste Ladeverzögerung.",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "Videomenge, die gepuffert wird, bevor es weitergeht, wenn der Puffer leer war. Ein Video startet sofort.",
   "An accent line down the side, with each line revealed as it arrives.":
     "Eine seitliche Linie in Akzentfarbe; jede Textzeile erscheint, sobald sie eintrifft.",
   "Anime Shaders": "Anime-Shader",

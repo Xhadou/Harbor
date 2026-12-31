@@ -18,7 +18,6 @@ final class SettingsCenter {
     var query = ""
     /// Bumped to put the cursor in the search field.
     var searchAsked = 0
-    var showMore: Bool { didSet { store.set(showMore ? "1" : "0", for: "settings.showMore") } }
     /// The row a search result opened, lit for a moment.
     var found: String?
     /// The last thing that went wrong, or right, said under the page.
@@ -61,17 +60,11 @@ final class SettingsCenter {
     var pinsChanged = 0
     @ObservationIgnored var homeSaving: Task<Void, Never>?
 
-    @ObservationIgnored private let store: Store
     @ObservationIgnored fileprivate var waiting: [String: JSON?] = [:]
     @ObservationIgnored fileprivate var waitingFor: String?
     @ObservationIgnored fileprivate var flush: Task<Void, Never>?
     @ObservationIgnored fileprivate var saving: Task<Void, Never>?
     @ObservationIgnored private var noteTask: Task<Void, Never>?
-
-    init(store: Store) {
-        self.store = store
-        showMore = store.string("settings.showMore") == "1"
-    }
 
     /// Another profile comes in: what is shown of the last one's connections, keys, login and addons goes with it.
     func dropTheirs() {
@@ -97,7 +90,6 @@ final class SettingsCenter {
     func show(page id: String, tab: String? = nil, row: String? = nil) {
         let order = SettingsCatalog.pages.map(\.id)
         forward = (order.firstIndex(of: id) ?? 0) >= (order.firstIndex(of: page) ?? 0)
-        if SettingsCatalog.page(id)?.more == true { showMore = true }
         animate {
             inner = []
             page = id

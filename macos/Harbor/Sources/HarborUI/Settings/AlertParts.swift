@@ -14,7 +14,8 @@ extension SettingsCatalog {
 
     private static let noTmdb: @MainActor (AppModel) -> Bool = { $0.browse?.hasKey != true }
 
-    static let webhooks = SettingsPage(id: "webhooks", label: trKey("Webhooks"), symbol: "bell.badge", more: true, tabs: [
+    static let webhooks = SettingsPage(id: "webhooks", label: trKey("Webhooks"), symbol: "bell.badge", under: .system,
+                                                    about: trKey("Get alerts about new releases."), tabs: [
         SettingsTab(id: "webhooks", label: trKey("Webhooks"), sections: [
             SettingsSection(title: trKey("Where alerts go"), subtitle: trKey("Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first."),
                             rows: [toggle("webhooks.desktop", trKey("Desktop notifications")), toggle("webhooks.discord", trKey("Discord webhook URL")), toggle("webhooks.telegram", "Telegram")],

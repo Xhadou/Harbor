@@ -390,7 +390,7 @@ const catalog11: Record<string, string> = {
   WHEN: "조건",
   WIN: "수상",
   "WWII on Film": "영상으로 보는 제2차 세계대전",
-  "Wait before playing": "재생 전 대기",
+  "Wait after a stall": "끊긴 뒤 대기",
   "Wait for the upload to finish. The relay URL gets written to":
     "업로드가 끝날 때까지 기다리세요. 릴레이 URL은 Harbor 설정의",
   "Wait for the upload to finish. The relay URL gets written to {code} in Harbor settings.":

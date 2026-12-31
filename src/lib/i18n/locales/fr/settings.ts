@@ -1662,7 +1662,7 @@ const settings: Record<string, string> = {
   "Vocal clarity": "Clarté des voix",
   VOLUME: "VOLUME",
   "Volume control": "Réglage du volume",
-  "Wait before playing": "Attente avant lecture",
+  "Wait after a stall": "Attente après une coupure",
   "Wait for the upload to finish. The relay URL gets written to":
     "Attendez la fin de l’envoi. L’URL du relais est enregistrée dans",
   "Wait for the upload to finish. The relay URL gets written to {code} in Harbor settings.":

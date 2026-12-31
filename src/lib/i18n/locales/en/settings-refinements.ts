@@ -40,8 +40,8 @@ const settingsRefinements: Record<string, string> = {
     "All subtitle sources use the same preferred language order.",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "Always requests hardware decoding. Switch back to Auto if a video will not play.",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "Amount of video buffered before playback starts. This is not a fixed loading delay.",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "Amount of video buffered before playback goes on when it ran out. A video starts at once.",
   "An accent line down the side, with each line revealed as it arrives.":
     "An accent line down the side, with each line revealed as it arrives.",
   "Anime Shaders": "Anime Shaders",

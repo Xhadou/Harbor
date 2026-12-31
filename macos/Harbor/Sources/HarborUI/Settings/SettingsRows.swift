@@ -7,11 +7,28 @@ struct SettingsPage: Identifiable {
     let id: String
     let label: String
     let symbol: String
-    /// Behind "More settings".
-    var more = false
+    /// Its group on "More settings"; nil is a page of the sidebar's.
+    var under: SettingsGroup?
+    /// What it is for, said there.
+    var about: String?
     /// Said beside the page's name, with a green dot.
     var says: (@MainActor (AppModel) -> String?)?
     let tabs: [SettingsTab]
+}
+
+/// What the pages behind "More settings" are sorted by.
+enum SettingsGroup: CaseIterable {
+    case playback, sources, look, system, help
+
+    var label: String {
+        switch self {
+        case .playback: trKey("Playback")
+        case .sources: trKey("Sources")
+        case .look: trKey("Appearance")
+        case .system: trKey("System")
+        case .help: trKey("Help")
+        }
+    }
 }
 
 struct SettingsTab: Identifiable {

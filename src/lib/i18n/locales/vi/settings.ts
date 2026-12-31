@@ -1672,7 +1672,7 @@ const settings: Record<string, string> = {
   Adaptive: "Thích ứng",
   "Reads ahead": "Tải trước",
   "Memory cap": "Giới hạn bộ nhớ",
-  "Wait before playing": "Chờ trước khi phát",
+  "Wait after a stall": "Chờ sau khi bị khựng",
   "Holds up to {size} in memory while a video plays.":
     "Giữ tối đa {size} trong bộ nhớ khi video đang phát.",
   "Harbor sizes the head start for each title and grows it once playback settles. Right for almost everyone.":

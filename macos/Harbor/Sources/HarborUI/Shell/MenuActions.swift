@@ -12,7 +12,10 @@ extension AppModel {
 
     public var canGoBack: Bool { center.isOpen || !pages.isEmpty }
 
-    public func goBack() { center.isOpen ? center.inner.isEmpty ? closeSettings() : center.pop() : back() }
+    public func goBack() {
+        guard center.isOpen else { return back() }
+        if !center.back() { closeSettings() }
+    }
 
     /// Out of Settings first when it is open, a moment apart: two moves in one turn lose the second.
     public func goTo(_ place: Place) {

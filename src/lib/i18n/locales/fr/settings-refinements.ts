@@ -44,8 +44,8 @@ const settingsRefinements: Record<string, string> = {
     "Toutes les sources de sous-titres utilisent le même ordre de langues préférées.",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "Demande toujours le décodage matériel. Revenez au mode automatique si une vidéo ne se lance pas.",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "Quantité de vidéo mise en mémoire avant la lecture. Ce n’est pas un délai de chargement fixe.",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "Quantité de vidéo mise en mémoire avant de reprendre lorsqu’elle est épuisée. La vidéo démarre aussitôt.",
   "An accent line down the side, with each line revealed as it arrives.":
     "Un trait latéral dans la couleur d’accent, avec chaque ligne de texte révélée à son arrivée.",
   "Anime Shaders": "Shaders pour anime",
