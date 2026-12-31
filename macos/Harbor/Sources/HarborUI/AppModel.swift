@@ -20,7 +20,9 @@ public final class AppModel {
         case main
     }
 
-    public private(set) var phase: Phase
+    /// Told of twice, the second time with the new value in place: SwiftUI at times draws a page on the
+    /// first, which comes before it, and that page then stayed on the screen it was to leave.
+    public private(set) var phase: Phase { didSet { if phase != oldValue { withMutation(keyPath: \.phase) {} } } }
     public private(set) var profiles: [Profile] = []
     public internal(set) var active: Profile?
     public private(set) var vaultStatus: VaultStatus = .off
