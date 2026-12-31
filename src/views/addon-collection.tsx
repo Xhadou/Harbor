@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PickCard } from "@/components/pick-card";
 import { fetchAddonCatalogPage, fetchAddonMeta } from "@/lib/addons";
 import { narrowMediaType, type Meta, type MetaType } from "@/lib/cinemeta";
+import { errorForLog, urlForLog } from "@/lib/log-safe";
 import { useScrollMemory, useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 
@@ -70,7 +71,7 @@ export function AddonCollectionView({ meta }: { meta: Meta }) {
       console.log("[harbor:collection] open", {
         id: meta.id,
         type: meta.type,
-        base,
+        base: base && urlForLog(base),
         addon: meta.addonOrigin?.name,
         cardVideos: meta.videos?.length ?? 0,
       });
@@ -78,7 +79,7 @@ export function AddonCollectionView({ meta }: { meta: Meta }) {
       let full: Meta | null = null;
       if (found.length === 0 && base) {
         full = await fetchAddonMeta(base, meta.type, meta.id).catch((e) => {
-          console.log("[harbor:collection] meta fetch threw", e);
+          console.log("[harbor:collection] meta fetch threw", errorForLog(e));
           return null;
         });
         if (cancelled) return;
@@ -87,8 +88,7 @@ export function AddonCollectionView({ meta }: { meta: Meta }) {
           type: full?.type,
           videoCount: full?.videos?.length ?? 0,
           keys: full ? Object.keys(full) : [],
-          sampleVideos: full?.videos?.slice(0, 4),
-          sampleLinks: full?.links?.slice(0, 4),
+          linkCount: full?.links?.length ?? 0,
         });
         if (full?.background) setHeroBg(full.background);
         if (full?.description) setHeroDesc(full.description);
@@ -96,24 +96,25 @@ export function AddonCollectionView({ meta }: { meta: Meta }) {
         console.log(
           "[harbor:collection] members mapped from videos:",
           found.length,
-          found.slice(0, 4),
+          found.slice(0, 4).map((m) => m.id),
         );
         if (found.length === 0) {
           const catalog = await fetchAddonCatalogPage(base, meta.type, meta.id, 0).catch((e) => {
-            console.log("[harbor:collection] catalog fetch threw", e);
+            console.log("[harbor:collection] catalog fetch threw", errorForLog(e));
             return [];
           });
           if (cancelled) return;
-          console.log("[harbor:collection] catalog fallback:", catalog.length, catalog.slice(0, 4));
+          console.log(
+            "[harbor:collection] catalog fallback:",
+            catalog.length,
+            catalog.slice(0, 4).map((m) => m.id),
+          );
           found = dedupe(catalog, meta.id);
         }
       }
       if (cancelled) return;
       if (found.length === 0) {
-        console.log(
-          "[harbor:collection] NO MEMBERS -> falling back to normal detail. Raw full meta:",
-          full ? JSON.stringify(full).slice(0, 4000) : "null",
-        );
+        console.log("[harbor:collection] NO MEMBERS -> falling back to normal detail");
         setNavStack((s) => {
           const top = s[s.length - 1];
           if (top.kind !== "addon-collection" || top.meta.id !== meta.id) return s;
@@ -125,7 +126,7 @@ export function AddonCollectionView({ meta }: { meta: Meta }) {
       setMembers(found);
       setLoading(false);
     })().catch((e) => {
-      console.log("[harbor:collection] fatal", e);
+      console.log("[harbor:collection] fatal", errorForLog(e));
       if (!cancelled) setLoading(false);
     });
     return () => {

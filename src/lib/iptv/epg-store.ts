@@ -1,3 +1,4 @@
+import { errorForLog, urlForLog } from "@/lib/log-safe";
 import { fetchAndParseXmltv, indexProgramsByChannel } from "./xmltv";
 import { readIptvCache, writeIptvCache } from "./persistent-cache";
 import type { EpgChannelMeta, EpgIndex, EpgProgram } from "./types";
@@ -129,7 +130,7 @@ async function doFetchWithFallback(
       if (channelMeta.size > 0) lastMeta = channelMeta;
       if (programs.length === 0) {
         lastErr = new Error("EPG endpoint returned no programs");
-        console.warn(`[epg] empty result from ${url}`);
+        console.warn(`[epg] empty result from ${urlForLog(url)}`);
         continue;
       }
       return {
@@ -139,7 +140,7 @@ async function doFetchWithFallback(
       };
     } catch (e) {
       lastErr = e;
-      console.warn(`[epg] fetch failed for ${url}:`, e);
+      console.warn(`[epg] fetch failed for ${urlForLog(url)}:`, errorForLog(e));
     }
   }
   if (lastMeta && lastMeta.size > 0) {

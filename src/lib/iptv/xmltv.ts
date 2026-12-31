@@ -1,3 +1,4 @@
+import { urlForLog } from "@/lib/log-safe";
 import type { EpgChannelMeta, EpgProgram, XmltvParseResult } from "./types";
 
 const MAX_BYTES = 200 * 1024 * 1024;
@@ -37,17 +38,18 @@ export async function fetchAndParseXmltv(
   url: string,
   onProgress?: (programs: EpgProgram[], channelMeta: Map<string, EpgChannelMeta>) => void,
 ): Promise<XmltvParseResult> {
+  const shownUrl = urlForLog(url);
   const ac = new AbortController();
   let stallTimer: ReturnType<typeof setTimeout> | null = null;
   const armStall = () => {
     if (stallTimer) clearTimeout(stallTimer);
     stallTimer = setTimeout(() => {
-      console.warn(`[epg] stalled for ${STALL_TIMEOUT_MS}ms, aborting ${url}`);
+      console.warn(`[epg] stalled for ${STALL_TIMEOUT_MS}ms, aborting ${shownUrl}`);
       ac.abort();
     }, STALL_TIMEOUT_MS);
   };
   armStall();
-  console.info(`[epg] GET ${url}`);
+  console.info(`[epg] GET ${shownUrl}`);
   try {
     const res = await iptvFetch(url, ac.signal);
     armStall();
@@ -60,7 +62,7 @@ export async function fetchAndParseXmltv(
       const text = await res.text();
       console.info(`[epg] non-stream body head: ${text.slice(0, 200).replace(/\s+/g, " ")}`);
       const out = parseXmltv(text);
-      console.info(`[epg] parsed ${out.programs.length} programs (non-stream) from ${url}`);
+      console.info(`[epg] parsed ${out.programs.length} programs (non-stream) from ${shownUrl}`);
       return out;
     }
     let received = 0;
@@ -137,7 +139,7 @@ export async function fetchAndParseXmltv(
     drainBlocks(buffer, out, channelMeta);
     const totalSec = ((Date.now() - startedAt) / 1000).toFixed(1);
     console.info(
-      `[epg] parsed ${out.length} programs, ${channelMeta.size} channel defs, ${(received / 1024 / 1024).toFixed(1)}MB in ${totalSec}s from ${url}`,
+      `[epg] parsed ${out.length} programs, ${channelMeta.size} channel defs, ${(received / 1024 / 1024).toFixed(1)}MB in ${totalSec}s from ${shownUrl}`,
     );
     return { programs: out, channelMeta };
   } finally {

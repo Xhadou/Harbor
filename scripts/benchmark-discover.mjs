@@ -40,6 +40,7 @@ export function catalogModule() {
 export function clientFixture({ baseline = false, latency = 0, fetch } = {}) {
   let requests = 0;
   const client = loadModule(readSource("src/lib/providers/tmdb/tmdb-client.ts", baseline), {
+    "@/lib/log-safe": { errorForLog: String },
     "@/lib/safe-fetch": {
       safeFetch: async (...args) => {
         requests++;

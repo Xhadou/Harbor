@@ -100,6 +100,7 @@ test("addon-only permits a configured TMDB season synopsis request", async () =>
   const requests = [];
   const client = loadModule("providers/tmdb/tmdb-client.ts", {
     "@/lib/metadata-policy": { addonOnlyMetadata: () => true },
+    "@/lib/log-safe": { errorForLog: String },
     "@/lib/safe-fetch": {
       safeFetch: async (url) => {
         requests.push(url);

@@ -1,4 +1,5 @@
 import { bridgeRows, resetBridgeStats } from "./fetch-bridge-stats";
+import { urlForLog } from "./log-safe";
 import {
   buildDumpText,
   type DumpCapabilities,
@@ -477,7 +478,7 @@ function instrumentFetch() {
       // 136-byte SPARQL reply appeared to cost 43MB. Only trust it when the request was short.
       const deltaTrustworthy = elapsed < 1000;
       if ((deltaTrustworthy && heapDelta > 2) || cl > 256 * 1024 || elapsed > 1500) {
-        pushSample("fetch", shortenUrl(url), {
+        pushSample("fetch", urlForLog(url), {
           status: res.status,
           bytes: cl,
           elapsedMs: elapsed,
@@ -486,12 +487,13 @@ function instrumentFetch() {
       }
       return res;
     } catch (err) {
-      pushSample("fetch", shortenUrl(url), { error: String(err) });
+      pushSample("fetch", urlForLog(url), { error: String(err) });
       throw err;
     }
   };
 }
 
+/** For the app's own script addresses only; a request's address goes through urlForLog. */
 function shortenUrl(url: string): string {
   try {
     const u = new URL(url, window.location.href);

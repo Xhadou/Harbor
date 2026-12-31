@@ -13,6 +13,7 @@ import { useAddonsCatalog, type ResolvedAddon } from "@/lib/addons-store/store";
 import { useCategories } from "@/lib/providers/stremio-addons";
 import { prefetchTopAddonLogos } from "@/lib/providers/addon-logo-prefetch";
 import { relatedAddons, recommendedAddons } from "@/lib/addons-store/recommend";
+import { errorForLog } from "@/lib/log-safe";
 import { loadDisplayOrder } from "@/lib/addons-store/reorder";
 import {
   fetchManifestAt,
@@ -222,7 +223,7 @@ export function AddonsView({ active = true }: { active?: boolean }) {
       });
     } catch (e) {
       const msg = e instanceof Error ? e.message : t("Install failed.");
-      console.warn("[addons] install failed", e);
+      console.warn("[addons] install failed", errorForLog(e));
       showToast("error", msg);
     }
   };
@@ -251,7 +252,7 @@ export function AddonsView({ active = true }: { active?: boolean }) {
       return result.addon.manifest.id;
     } catch (e) {
       const msg = e instanceof Error ? e.message : t("Install failed.");
-      console.warn("[addons] installFromUrl failed", e);
+      console.warn("[addons] installFromUrl failed", errorForLog(e));
       showToast("error", msg);
       return null;
     }

@@ -179,6 +179,7 @@ test("addon-only mode allows a configured TMDB key but blocks an empty one", asy
   };
   const client = load("providers/tmdb/tmdb-client.ts", {
     "@/lib/metadata-policy": { addonOnlyMetadata: () => true },
+    "@/lib/log-safe": { errorForLog: String },
     "@/lib/safe-fetch": { safeFetch: unexpected },
     "@/lib/request-scheduler": { createRequestScheduler: () => ({ schedule: unexpected }) },
     "./tmdb-catalog-cache": {
@@ -440,6 +441,7 @@ test("a configured TMDB key reaches the network in addon-only mode", async () =>
     "providers/tmdb/tmdb-client.ts",
     {
       "@/lib/metadata-policy": { addonOnlyMetadata: () => true },
+      "@/lib/log-safe": { errorForLog: String },
       "@/lib/safe-fetch": {
         safeFetch: async () => {
           requests++;

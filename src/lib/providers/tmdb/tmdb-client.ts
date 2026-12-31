@@ -1,3 +1,4 @@
+import { errorForLog } from "@/lib/log-safe";
 import { safeFetch } from "@/lib/safe-fetch";
 import { createRequestScheduler } from "@/lib/request-scheduler";
 import { createCatalogCache, isCatalogPath } from "./tmdb-catalog-cache";
@@ -190,7 +191,7 @@ async function fetchWithRetry<T>(target: string, path: string): Promise<T | null
         await new Promise((r) => setTimeout(r, 400));
         continue;
       }
-      console.warn(`[tmdb] network error on ${path}`, e);
+      console.warn(`[tmdb] network error on ${path}`, errorForLog(e));
       return null;
     }
   }
