@@ -172,3 +172,4 @@ Browse/CoverFile.swift
 Badges/QualityMarks.swift
 Usage/StorageDesk.swift
 Usage/UsageDesk.swift
+Loaf/LoafMoves.swift

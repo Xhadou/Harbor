@@ -1,21 +1,7 @@
 import QuartzCore
 import SwiftUI
 
-// The loader opens into the film: the bar runs out to both sides as a line of light, parts, and takes the two halves
-// of the page along (docs/identity/v2/app.html).
-
-enum LoafOpening {
-    static let length = 1.65
-    /// The line at the edge of each half.
-    static let thin: CGFloat = 1
-    /// The line is on its way out before it parts.
-    fileprivate static let line = 0.42, parts = 0.2
-
-    /// Slow to let go, quick through the middle, soft at the end.
-    fileprivate static func glide(_ t: Double) -> Double { t < 0.42 ? 0.42 * pow(t / 0.42, 2.6) : 1 - 0.58 * pow((1 - t) / 0.58, 2.6) }
-}
-
-/// One half of the page. The window server moves it out of the window, down for a positive `away`.
+/// One half of the page. It leaves the window, down for a positive `away`.
 struct LoafHalf<Content: View>: NSViewRepresentable {
     let away: CGFloat
     let opens: CFTimeInterval?
@@ -44,14 +30,7 @@ struct LoafHalf<Content: View>: NSViewRepresentable {
         func set(_ opens: CFTimeInterval?, _ away: CGFloat) {
             guard opens != self.opens, let layer else { return }
             self.opens = opens
-            guard let opens else { layer.removeAnimation(forKey: "away"); return }
-            let a = CAKeyframeAnimation(keyPath: "transform.translation.y"), down = superview?.isFlipped == false ? -away : away
-            a.values = (0...80).map { down * LoafOpening.glide(Double($0) / 80) }
-            a.beginTime = layer.convertTime(opens + LoafOpening.parts, from: nil)
-            a.duration = LoafOpening.length - LoafOpening.parts
-            a.fillMode = .both
-            a.isRemovedOnCompletion = false
-            layer.add(a, forKey: "away")
+            LoafOpening.part(layer, opens: opens, by: superview?.isFlipped == false ? -away : away)
         }
     }
 }
@@ -90,23 +69,7 @@ struct LoafEdge: NSViewRepresentable {
         func set(_ opens: CFTimeInterval?, from bar: CGFloat) {
             guard opens != self.opens else { return }
             self.opens = opens
-            guard let opens, bounds.width > 0 else { light.removeAllAnimations(); return }
-            let wide = CABasicAnimation(keyPath: "transform.scale.x")
-            wide.fromValue = bar / bounds.width
-            wide.toValue = 1
-            wide.duration = LoafOpening.line
-            wide.timingFunction = CAMediaTimingFunction(controlPoints: 0.65, 0, 0.35, 1)
-            let seen = CAKeyframeAnimation(keyPath: "opacity")
-            seen.values = [0, 1, 1, 0.25]
-            seen.keyTimes = [0, 0.08, 0.35, 0.75]
-            seen.duration = LoafOpening.length
-            for a in [wide, seen] {
-                a.beginTime = light.convertTime(opens, from: nil)
-                a.fillMode = .both
-                a.isRemovedOnCompletion = false
-            }
-            light.add(wide, forKey: "wide")
-            light.add(seen, forKey: "seen")
+            LoafOpening.light(light, opens: bounds.width > 0 ? opens : nil, share: bar / max(bounds.width, 1))
         }
     }
 }

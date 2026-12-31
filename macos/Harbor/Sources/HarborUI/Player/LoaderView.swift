@@ -59,21 +59,6 @@ struct LoaderView: View {
     }
 }
 
-/// The one line under the cat.
-struct LoafWords: View {
-    /// The app's own word, in every language.
-    static let loafing = "Loafing…"
-    let text: String
-
-    init(_ text: String) { self.text = text }
-
-    var body: some View {
-        Text(text).font(.system(size: 16, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.85)).lineSpacing(3)
-            .frame(maxWidth: 440).fixedSize(horizontal: false, vertical: true)
-            .contentTransition(.opacity).animation(Motion.quick, value: text)
-    }
-}
-
 /// What is on its way, small and in the corner where the player has it over its timeline: the episode, and under it the
 /// film's own lettering, or its name.
 private struct CornerTitle: View {
