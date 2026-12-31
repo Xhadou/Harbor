@@ -267,6 +267,8 @@
   function side(pose, tone = {}) {
     const p = { ...REST, ...pose };
     const c = toneOf(tone);
+    // tone.parts may colour the tail, the four slices and the head one by one.
+    const own = (i) => (tone.parts ? toneOf({ ...tone, ...tone.parts[i] }) : c);
     const sx = 1 + p.sq * 0.55;
     const sy = 1 - p.sq;
     const total = p.g0 + p.g1 + p.g2;
@@ -277,7 +279,7 @@
     const parts = [0, 1, 2, 3]
       .map((i) => {
         const pivot = i === 0 ? 135 : (edges[i] + edges[i + 1]) / 2 - 8;
-        return `<g transform="translate(${n(off[i])} ${n(-p[`l${i}`])}) rotate(${n(p[`r${i}`])} ${pivot} ${G})">${slice(i, p, c)}${i < 3 ? scoreOn(i, p, c) : ""}</g>`;
+        return `<g transform="translate(${n(off[i])} ${n(-p[`l${i}`])}) rotate(${n(p[`r${i}`])} ${pivot} ${G})">${slice(i, p, own(i + 1))}${i < 3 ? scoreOn(i, p, own(i + 1)) : ""}</g>`;
       })
       .join("");
     // A score lies across the seam, so it is drawn again over the slice to its right while shut.
@@ -289,19 +291,19 @@
       .join("");
     const shadowW = 118 * sx + total * 0.5 - p.y * 0.35;
     const pawY = G - 9;
-    const L = p.pl > 0.02 ? paw(hx + 14 + p.plx, pawY + p.ply, c, [hx - 14, G - 16]) : "";
-    const R = p.pr > 0.02 ? paw(hx + 24 + p.prx, pawY + p.pry, c, [hx + 6, G - 14]) : "";
+    const L = p.pl > 0.02 ? paw(hx + 14 + p.plx, pawY + p.ply, own(5), [hx - 14, G - 16]) : "";
+    const R = p.pr > 0.02 ? paw(hx + 24 + p.prx, pawY + p.pry, own(5), [hx + 6, G - 14]) : "";
     const ball =
       p.ball > 0.02
         ? `<g transform="translate(${n(p.bx)} ${n(G - 7 * p.ball - p.by)}) rotate(${n(p.bx * 6)}) scale(${n(p.ball)})"><rect x="-8" y="-7" width="16" height="14" rx="5" fill="${c.crumb}"/><circle cx="-2" cy="-1" r="1.800" fill="${c.hole}"/><circle cx="3.500" cy="2" r="1.300" fill="${c.hole}"/></g>`
         : "";
     // The chest fills the space under a lifted chin.
     const chestX = 300 + off[3] + p.hx * 0.5;
-    const chest = `<path d="M${n(chestX - 30)} ${G}V${G - 44}H${n(chestX + 26)}Q${n(chestX + 48)} ${G - 40} ${n(chestX + 50)} ${G - 16}Q${n(chestX + 50)} ${G} ${n(chestX + 34)} ${G}Z" fill="${c.body}"/>`;
+    const chest = `<path d="M${n(chestX - 30)} ${G}V${G - 44}H${n(chestX + 26)}Q${n(chestX + 48)} ${G - 40} ${n(chestX + 50)} ${G - 16}Q${n(chestX + 50)} ${G} ${n(chestX + 34)} ${G}Z" fill="${own(4).body}"/>`;
     const lift = Math.abs(p.hr) * 0.95;
-    const headG = `<g transform="translate(${n(hx)} ${n(G + p.hy - lift)}) rotate(${n(p.hr)}) scale(${n(hs)}) translate(-50 -85)">${head(p, c)}</g>`;
+    const headG = `<g transform="translate(${n(hx)} ${n(G + p.hy - lift)}) rotate(${n(p.hr)}) scale(${n(hs)}) translate(-50 -85)">${head(p, own(5))}</g>`;
     return `<g transform="translate(${n(p.x + 6)} 0)"><ellipse cx="${n(236 + p.hx * 0.3)}" cy="${G + 2}" rx="${n(Math.max(30, shadowW + 16))}" ry="${n(Math.max(2, 7 - p.y * 0.05))}" fill="${c.shade}" opacity="${n(c.shadeA * clamp(1 - p.y / 160, 0.35, 1))}"/>
-<g transform="translate(236 ${n(G - p.y)}) scale(${n(sx)} ${n(sy)}) translate(-236 ${-G})">${tail(p, c, 114 + off[0], G - 13 - p.l0)}${parts}${seams}${p.hs < 0.99 ? "" : chest}${chin}${L}${R}${headG}</g>${ball}${crumbs(
+<g transform="translate(236 ${n(G - p.y)}) scale(${n(sx)} ${n(sy)}) translate(-236 ${-G})">${tail(p, own(0), 114 + off[0], G - 13 - p.l0)}${parts}${seams}${p.hs < 0.99 ? "" : chest}${chin}${L}${R}${headG}</g>${ball}${crumbs(
       p.crumbs,
       c,
       [
