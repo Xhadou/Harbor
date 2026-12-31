@@ -53,7 +53,6 @@ reqwest = { version = "0.12", default-features = false, features = [
   "gzip",
 ] }
 flate2 = "1"
-tar = "0.4"
 zip = { version = "4", default-features = false, features = ["deflate-flate2", "aes-crypto"] }
 regex = "1"
 encoding_rs = "0.8"
