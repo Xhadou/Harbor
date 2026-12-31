@@ -235,10 +235,15 @@ public final class AppModel {
             phase = .signIn
         }
         if service != harborService { log.notice("using the Harbor service at \(service, privacy: .public)") }
-        Task {
+        let reading = Task {
             await harbor.finishSignOut()
             await readVault()
-            if harbor.signedIn { await refreshAccount() }
+            if harbor.signedIn, await refreshAccount() { openedAt = nowMs() }
+            self.reading = nil
+        }
+        self.reading = reading
+        Task {
+            await reading.value
             if gate?.step == .checking { return gate?.proceed() ?? () }
             // The session it was thought to have lost still holds.
             if phase == .signIn, harbor.signedIn, !harbor.ended, !profiles.isEmpty { arrive() }
@@ -268,6 +273,22 @@ public final class AppModel {
     func readVault() async {
         vaultStatus = await vault.status()
         extras.recoveryKeys.seal = await vault.recoverySeal
+    }
+
+    /// The account being read because Harbor was opened; nil once that is over.
+    @ObservationIgnored private var reading: Task<Void, Never>?
+    /// When that one was read, until somebody has come in on it.
+    @ObservationIgnored private var openedAt = 0
+
+    /// `pullAccount` for who comes in. For the first after Harbor was opened that is being done already, or just was;
+    /// a change of profile always asks, since another device may have changed things.
+    private func pullUnlessOpening() async {
+        defer { openedAt = 0 }
+        // Waited for and not asked again, also where nobody answered: that would be the same wait twice.
+        if let reading { await reading.value } else if !(0..<20_000).contains(nowMs() - openedAt) { try? await pullAccount(); return }
+        // These two are the profile's own, and it may not have been on yet.
+        extras.liveDesk.accountRead()
+        extras.sports.check()
     }
 
     /// Profiles and the vault's sealed documents, from one pull.
@@ -412,6 +433,7 @@ public final class AppModel {
         if why != .ended { await vault.forget() }
         await readVault()
         gate = GateDesk(app: self)
+        openedAt = 0
         settingUp = false
         homeTask?.cancel()
         extras.party.stepOut()
@@ -613,7 +635,7 @@ public final class AppModel {
                 if let self, active?.syncId == p.syncId { openLinked() }
             }
             await readConnections()
-            if harbor.signedIn { try? await pullAccount() }
+            if harbor.signedIn { await pullUnlessOpening() }
             guard active?.syncId == p.syncId, !isRemoved else { return }
             if entry == nil { extras.greetings.greet(p) } else {
                 Task {

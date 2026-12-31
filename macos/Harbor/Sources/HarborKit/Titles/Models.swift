@@ -168,6 +168,8 @@ public struct Meta: Hashable, Sendable {
     public var imdbRating: String?
     public var runtime: String?
     public var imdbId: String?
+    /// TMDB's number for it, where who told of the title knows it.
+    public var tmdb: Int?
     public var genres: [String] = []
     public var videos: [Video] = []
     /// YouTube trailers, best first, as Cinemeta lists them.
@@ -212,6 +214,7 @@ public struct Meta: Hashable, Sendable {
             cast: o.strings("cast") ?? [], released: o.content("released") ?? o.content("releaseDate")
         )
         defaultVideo = o.object("behaviorHints")?.string("defaultVideoId")?.nilIfEmpty
+        tmdb = o["moviedb_id"]?.looseInt.flatMap { $0 > 0 ? $0 : nil }
     }
 }
 

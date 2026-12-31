@@ -509,3 +509,13 @@ final class Drawn {
         return file.absoluteString
     }
 }
+
+/// Home asks the addons ahead of a press only where that costs nobody anything.
+@MainActor struct HomeAheadTests {
+    @Test func onlyOnAFreeNetworkWithPowerToSpare() {
+        #expect(OwnHome.asksAhead(free: true, sparing: false, saving: false))
+        #expect(!OwnHome.asksAhead(free: false, sparing: false, saving: false))
+        #expect(!OwnHome.asksAhead(free: true, sparing: true, saving: false))
+        #expect(!OwnHome.asksAhead(free: true, sparing: false, saving: true))
+    }
+}

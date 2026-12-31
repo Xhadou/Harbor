@@ -17,7 +17,10 @@ struct HomePage: View {
     }
 }
 
-private struct OwnHome: View {
+struct OwnHome: View {
+    /// Not on mobile data or somebody's hotspot, in Low Data Mode or in Low Power Mode.
+    static func asksAhead(free: Bool, sparing: Bool, saving: Bool) -> Bool { free && !sparing && !saving }
+
     @Environment(AppModel.self) private var app
     @Environment(\.dynamicTypeSize) private var type
     @State private var height: CGFloat = 860
@@ -40,7 +43,18 @@ private struct OwnHome: View {
         .pulls(art: art) { await app.homeAgain() }.holdsStill()
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .task(id: app.continueWatching(.titles).map(\.videoId)) { await app.extras.continued.learn(app.continueWatching(.titles)) }
+        .task(id: likely?.videoId) {
+            // A Home merely passed through asks for nothing.
+            guard let c = likely, (try? await Task.sleep(for: .milliseconds(1_200))) != nil else { return }
+            app.lookAhead(SourcesRequest(title: c.title, videoId: c.videoId))
+        }
         .animation(Motion.quick, value: bare)
+    }
+
+    /// What is most likely played from here: the addons are asked for it before it is pressed, where that costs nobody anything.
+    private var likely: ContinueItem? {
+        guard app.playback == nil, app.libraryIsOurs, !app.homeLoading, Self.asksAhead(free: Reach.shared.free, sparing: Reach.shared.sparing, saving: PhoneState.shared.saving) else { return nil }
+        return app.homeArrangement.shows(.again) ? app.continueWatching(.titles).first(where: app.mayPlay) : nil
     }
 
     @ViewBuilder private func part(_ p: HomePart) -> some View {

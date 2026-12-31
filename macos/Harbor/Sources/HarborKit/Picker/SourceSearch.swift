@@ -27,7 +27,17 @@ public struct FoundSources: Sendable {
 
     public var tally = SourceTally()
 
+    /// The texts of `all`, read ahead for the rows (`read`).
+    public private(set) var readings: [Int: SourceReading] = [:]
+
     public init() {}
+
+    /// Everything its rows show is read now, where nothing is drawn meanwhile.
+    public func read() -> FoundSources {
+        var out = self
+        out.readings = SourceReading.all(all)
+        return out
+    }
 
     /// The ones that start by themselves: a page elsewhere never does.
     public var playable: [ScoredStream] { all.filter { !$0.parsed.stream.opensPage && !PickTrouble.isNzb($0.parsed.stream) } }

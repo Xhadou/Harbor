@@ -80,8 +80,8 @@ final class PickerState {
         let layout = model.pickerLayout(request), found = model.offered(desk.found, request)
         let list = host?.nearest(found) ?? found
         order = host != nil ? .together : model.setting("streamSort")?.string ?? "addon" == "addon" || !StreamChoices(settings: model.settings).priority.isEmpty ? .addon : .harbor
-        if layout == .list { return refreshList(list, isEpisode: !request.title.isMovie, isAnime: anime, request, model, asked: asked) }
-        all = SourceTable.read(list, isEpisode: !request.title.isMovie, isAnime: anime, marksDub: model.flag("showDubBadge"))
+        if layout == .list { return refreshList(list, isEpisode: !request.title.isMovie, isAnime: anime, known: desk.found.readings, request, model, asked: asked) }
+        all = SourceTable.read(list, isEpisode: !request.title.isMovie, isAnime: anime, marksDub: model.flag("showDubBadge"), known: desk.found.readings)
 
         let ready = cachedOnly ? all.filter(\.startsAtOnce) : all
         noneCached = cachedOnly && ready.isEmpty && !all.isEmpty
@@ -122,8 +122,8 @@ final class PickerState {
 extension PickerState {
     /// The List's rows, menus and addons (stremio-layout.tsx). What comes while the pointer or the keys are on a
     /// row goes under the others, and to its own place once they have left.
-    private func refreshList(_ list: [ScoredStream], isEpisode: Bool, isAnime: Bool, _ request: SourcesRequest, _ model: AppModel, asked: Bool) {
-        all = SourceTable.readList(list, isEpisode: isEpisode, isAnime: isAnime, marksDub: model.flag("showDubBadge"))
+    private func refreshList(_ list: [ScoredStream], isEpisode: Bool, isAnime: Bool, known: [Int: SourceReading], _ request: SourcesRequest, _ model: AppModel, asked: Bool) {
+        all = SourceTable.readList(list, isEpisode: isEpisode, isAnime: isAnime, marksDub: model.flag("showDubBadge"), known: known)
         if let a = drawerAddon, !all.isEmpty, !all.contains(where: { $0.addonKey == a }) { drawerAddon = nil }
         let rank = Dictionary(model.addons.enumerated().map { ($0.element.base, $0.offset) }) { a, _ in a }
         let here = drawerAddon.map { a in all.filter { $0.addonKey == a } } ?? all

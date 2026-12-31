@@ -244,6 +244,29 @@ struct TmdbTests {
         #expect(http.sent.allSatisfy { $0.url.contains("api_key=KEY") })
     }
 
+    /// Cinemeta and Harbor's own service send TMDB's number along with a title.
+    @Test func aNumberThatCameWithTheTitleIsNotAskedFor() async throws {
+        let http = StubHTTP { r in
+            let path = String(r.url.dropFirst("https://api.themoviedb.org/3/".count).prefix { $0 != "?" })
+            return switch path {
+            case "find/tt2": HTTPResponse(200, #"{"tv_results":[{"id":8}]}"#)
+            case "tv/7", "tv/8": HTTPResponse(200, #"{"name":"Show"}"#)
+            default: HTTPResponse(404, "")
+            }
+        }
+        let tmdb = Tmdb(http: http)
+        let show = try #require(Meta(json: ["id": "tt1", "type": "series", "name": "Show", "moviedb_id": 7]))
+        #expect(await tmdb.extras("KEY", show)?.tmdbId == "tmdb:tv:7")
+        #expect(await tmdb.showId("KEY", show) == "7")
+        #expect(!http.sent.contains { $0.url.contains("/find/") })
+        // TMDB no longer knows that number: it is asked for its own, once.
+        let moved = try #require(Meta(json: ["id": "tt2", "type": "series", "name": "Show", "moviedb_id": "404"]))
+        #expect(await tmdb.extras("KEY", moved)?.tmdbId == "tmdb:tv:8")
+        #expect(await tmdb.showId("KEY", moved) == "8")
+        #expect(http.sent.filter { $0.url.contains("/find/") }.count == 1)
+        #expect(Meta(json: ["id": "tt3", "moviedb_id": 0])?.tmdb == nil)
+    }
+
     /// None there is one thing, and nobody to ask another: only the first is an answer.
     @Test func aTitlesVideosAreNoneOnlyWhereTmdbSaysSo() async throws {
         let film = Meta(id: "tmdb:movie:1", type: "movie", name: "Film")

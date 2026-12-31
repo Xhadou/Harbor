@@ -204,7 +204,9 @@ final class SourceDesk {
                 if name != awaited { withAnimation(Motion.quick) { awaited = name } }
                 if patience.duration(to: .now) >= .seconds(AutoSettle.most) {
                     auto = nil
-                    found = now
+                    let read = await Self.read(now)
+                    if Task.isCancelled { return false }
+                    found = read
                     withAnimation(Motion.quick) { gaveUp = true }
                 } else if let again { look(in: again) }
             } else if partial || gaveUp {
@@ -228,8 +230,13 @@ final class SourceDesk {
 
     private var all: [AddonStream] { streams.keys.sorted().flatMap { streams[$0]! } }
 
+    /// Its rows' texts are read beside the main thread, like the ranking: thousands of them take several frames.
+    private static func read(_ found: FoundSources) async -> FoundSources {
+        await Task.detached(priority: .userInitiated) { found.read() }.value
+    }
+
     private func rank() async {
-        let next = await ranked()
+        let next = await Self.read(ranked())
         if !Task.isCancelled { found = next }
     }
 

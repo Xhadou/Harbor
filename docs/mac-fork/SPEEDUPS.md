@@ -1,7 +1,8 @@
 # Speedups still to be made
 
 Audit of 2026-12-31 over all five apps and the service, at Mac/Windows 1.3.0, phones 1.2.0 and TV 0.14.0.
-Nothing here is built yet. Tick an item when it is released, and write the measured result beside it.
+Tick an item when it is released, and write the measured result beside it. All of section 1 was built on
+2026-12-31 and is waiting for a release: **Built** says what was done. The rest isn't built yet.
 
 **How sure each item is**
 
@@ -26,38 +27,53 @@ Windows paths are on the Windows branch.
   *Gain:* with one dead addon, 10–25 s becomes the time of the first useful answer, often about 1 s. **The only
   place found where a user could wait 10 times less.**
   *Watch:* the focused row must not jump while the list grows.
+  **Built.** Sources show with each answer; the best starts 1.5 s after the first useful one, and the source of
+  last time as soon as its addon has it (`Shared/SourceHunt.kt`). An automatic start waits 10 s at most for that
+  addon. Tried on the emulator with stand-in addons, one of them dead; not timed on a TV.
 - [ ] **1.2 TV: Home starts empty.** Checked. Effort M.
   Entering a profile clears the rows, then waits for the account, then library and addons, then up to 3 s for show
   pages (`Shared/AppModel.kt`, `enter`, `loadHome`). The popular lists may have arrived long before.
   *Change:* keep the last Home per profile and draw it at once, as the Mac and the phone do.
   *Gain:* several requests in a row become one file read.
   *Watch:* child profiles, PINs, sign-out and removed profiles.
+  **Built.** `Shared/KeptHome.kt`: one file per profile in the TV's temporary files, only for the same login and
+  the same child limits; gone with a sign-out or a removed profile. Not timed on a TV.
 - [ ] **1.3 Title pages ask TMDB for a number they already have.** Checked; the round trip is measured. Effort S.
   The service sends `moviedb_id` with each title (`service/src/title-shape.ts`), but the apps still ask TMDB's
   `/find` (`Kit/Data/Tmdb.swift`, `Shared/Data.kt`).
   *Gain:* cast, trailers and similar titles about 225 ms sooner on each newly opened title.
+  **Built** for Mac, iPhone, Android and TV. Where TMDB no longer knows the number, `/find` is asked after all.
 - [ ] **1.4 The account is fetched twice at launch, and Home waits for the second.** Checked. Effort S.
   `UI/AppModel.swift` (start and `enter`), `Shared/AppModel.kt` (start and `enter`).
   *Change:* join a fetch already under way, or skip one that finished seconds ago.
   *Gain:* about 160 ms before Home begins loading.
+  **Built** for Mac, iPhone, Android and TV. On the Mac and iPhone only the fetch right after opening is skipped;
+  a change of profile always asks. Nobody waits twice where the account doesn't answer.
 - [ ] **1.5 Mac and iPhone: the source list is re-read on the thread that draws.** Measured. Effort M.
   `Kit/Picker/SourceTable.swift` (`read`), called from `UI/Picker/PickerState.swift`. It happens as the list grows
   and at every filter choice. 1,000 sources: 26 ms; 2,000: 53 ms. A 60 Hz frame lasts 17 ms.
   *Change:* build the rows beside the ranking, off that thread, and only filter and sort on it (about 1 ms).
   *Gain:* no dropped frames while sources come in.
+  **Built.** The texts are read beside the ranking (`SourceReading`), and the rows are put together from them.
+  Measured, time on the drawing thread: 1,000 sources from 27 to 3.3 ms, 2,000 from 55 to 6.6 ms, the same rows.
 - [ ] **1.6 Mac and iPhone: source names are read on one core, again with every answer.** Measured. Effort S.
   `Kit/Streams/StreamPipeline.swift`. Android has read on every core, and only once, since 2026-12-30.
   *Gain:* 1,000 sources from 47 to 20 ms; ten addons answering in turn from 257 to 110 ms. Reading alone is 5
   times faster. The ranking came out identical. It runs in the background, so it is hard to notice on a Mac.
+  **Built.** Measured: 1,000 sources from 47 to 21 ms, ten addons answering in turn from 257 to 86 ms, read the same.
 - [ ] **1.7 Windows: a search reads the same sources up to about ten times.** Measured. Effort S–M.
   `src/lib/streams/pipeline.ts`: each answer can cause two full passes, only one of them throttled, on the page's
   own thread.
   *Gain:* 600 sources and 8 addons: 110–200 ms becomes 33 ms, 3 to 6 times less. A slow PC gains more.
   *Watch:* hand out copies, because the cache marks are changed later.
+  **Built.** Measured with 600 sources and 8 addons: 426 ms of processor time became 91 ms, 12 lists became 8, the
+  same order. (The numbers above were for reading alone.)
 - [ ] **1.8 iPhone: Play from Home starts cold.** Checked. Effort S.
   Only the title page asks addons ahead (`TitlePage.swift`). The Mac also does so for Continue Watching.
   *Gain:* often 1–4 s (estimate).
   *Watch:* skip it on mobile data and in Low Power Mode.
+  **Built** for the first title of Continue Watching, once Home has been in sight for 1.2 s; also not on a hotspot
+  or in Low Data Mode. Not timed.
 
 ## 2. Less waiting
 

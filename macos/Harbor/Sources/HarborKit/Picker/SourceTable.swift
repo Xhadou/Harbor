@@ -69,6 +69,28 @@ public struct TableSource: Sendable, Hashable, Identifiable {
     public func hash(into h: inout Hasher) { h.combine(id) }
 }
 
+/// What only the texts of a source tell. It takes most of the time a row does, so it is read beside the
+/// ranking (`FoundSources.readings`) and not where the rows are drawn.
+public struct SourceReading: Sendable {
+    fileprivate let of: ParsedStream
+    fileprivate let title: SourceTitle, line: SourceLine?, words: [String], resolution: Resolution?, hasAtmos: Bool, startsAtOnce: Bool
+
+    init(_ p: ParsedStream) {
+        of = p
+        title = SourceNames.title(p)
+        line = SourceNames.line(p.stream)
+        words = line?.kind == .file ? [] : SourceNames.words(p, all: !p.stream.opensPage)
+        resolution = SourceTable.resolution(p)
+        hasAtmos = SourceTable.hasAtmos(p)
+        startsAtOnce = SourceTable.startsAtOnce(p)
+    }
+
+    /// By where they stood in the ranking.
+    static func all(_ list: [ScoredStream]) -> [Int: SourceReading] {
+        Dictionary(list.sideBySide { ($0.parsed.ordinal, SourceReading($0.parsed)) }) { a, _ in a }
+    }
+}
+
 public enum SourceTable {
     public enum Dim: String, Sendable, CaseIterable { case release, dub, resolution, hdr, source, addon, codec, audio, availability }
     public typealias Filters = [Dim: String]
@@ -189,14 +211,15 @@ public enum SourceTable {
         return "P2P"
     }
 
-    /// Reads every source once. Ids tell equal sources apart by their place among their equals.
-    public static func read(_ list: [ScoredStream], isEpisode: Bool, isAnime: Bool, marksDub: Bool = true) -> [TableSource] {
+    /// Reads every source once, those of `known` not at all. Ids tell equal sources apart by their place among their equals.
+    public static func read(_ list: [ScoredStream], isEpisode: Bool, isAnime: Bool, marksDub: Bool = true, known: [Int: SourceReading] = [:]) -> [TableSource] {
         let names = addonNames(list)
         var seen: [String: Int] = [:]
         return list.map { s in
             let p = s.parsed, page = p.stream.opensPage, key = s.instanceKey
             let dub = marksDub && !page ? DubSub.of(p.audioLanguages, isAnime: isAnime) : nil
-            let resolution = resolution(p), atmos = hasAtmos(p), ready = startsAtOnce(p)
+            let text = known[p.ordinal].flatMap { $0.of == p ? $0 : nil } ?? SourceReading(p)
+            let resolution = text.resolution, atmos = text.hasAtmos, ready = text.startsAtOnce
             var v: [Dim: [String]] = [.addon: [key]]
             if !page {
                 if isEpisode { v[.release] = [p.seasonPack ? "batch" : "single"] }
@@ -208,11 +231,10 @@ public enum SourceTable {
                 v[.audio] = audioGroup(p.audio.codec).map { $0 != "Atmos" && atmos ? [$0, "Atmos"] : [$0] }
                 v[.availability] = [ready ? "Cached" : StreamCached.isP2p(p.stream, cached: p.cached) ? "P2P" : "Debrid"]
             }
-            let line = SourceNames.line(p.stream)
             let id = s.rowKey, nth = seen[id, default: 0]
             seen[id] = nth + 1
-            return TableSource(id: nth == 0 ? id : "\(id)|\(nth)", source: s, title: SourceNames.title(p), line: line,
-                               words: line?.kind == .file ? [] : SourceNames.words(p, all: !page), resolution: resolution,
+            return TableSource(id: nth == 0 ? id : "\(id)|\(nth)", source: s, title: text.title, line: text.line,
+                               words: text.words, resolution: resolution,
                                seeders: page ? nil : p.seeders.flatMap { $0 >= 0 ? $0 : nil }, size: page ? nil : p.size.flatMap { $0 > 0 ? $0 : nil },
                                hasAtmos: atmos, opensPage: page, startsAtOnce: ready, addonKey: key, addonName: names[key] ?? "", dubSub: dub, values: v)
         }

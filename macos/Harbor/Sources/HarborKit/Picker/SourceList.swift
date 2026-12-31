@@ -13,8 +13,8 @@ extension SourceTable {
     static let menuKeys: [Dim] = [.resolution, .source, .codec, .hdr, .audio, .availability]
 
     /// Read with the List's own, coarser values: four resolutions, HDR or not, one sound each.
-    public static func readList(_ list: [ScoredStream], isEpisode: Bool, isAnime: Bool, marksDub: Bool = true) -> [TableSource] {
-        read(list, isEpisode: isEpisode, isAnime: isAnime, marksDub: marksDub).map { row in
+    public static func readList(_ list: [ScoredStream], isEpisode: Bool, isAnime: Bool, marksDub: Bool = true, known: [Int: SourceReading] = [:]) -> [TableSource] {
+        read(list, isEpisode: isEpisode, isAnime: isAnime, marksDub: marksDub, known: known).map { row in
             var row = row
             let p = row.source.parsed
             var v = row.values.filter { $0.key == .addon || $0.key == .codec }
