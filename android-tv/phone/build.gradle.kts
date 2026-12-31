@@ -62,6 +62,7 @@ android {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(project(":loaf"))
     implementation(project(":words"))
     val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)

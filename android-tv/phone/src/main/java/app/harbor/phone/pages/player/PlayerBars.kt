@@ -148,7 +148,7 @@ internal fun Bars(film: FilmModel, edges: Edges, foot: BarsFoot, small: () -> Un
 
 /** "S2 E4 · Woe's Hollow", and under it the film's own lettering or its name; beside that, where there is room, what the picture and the sound are. */
 @Composable
-private fun NowPlaying(film: FilmModel, foot: BarsFoot, modifier: Modifier) {
+internal fun NowPlaying(film: FilmModel, foot: BarsFoot, modifier: Modifier, marked: Boolean = true) {
     val r = film.request
     val context = LocalContext.current
     val address = if (film.settings.showsLogo) r.title.logoArt else null
@@ -156,7 +156,7 @@ private fun NowPlaying(film: FilmModel, foot: BarsFoot, modifier: Modifier) {
     val logo by produceState<Pair<Bitmap, Boolean>?>(null, address) {
         value = address?.let { a -> Pictures.get(context, a, px)?.let { withContext(Dispatchers.Default) { LogoCut.cut(it) to Pictures.isBlack(it, a) } } }
     }
-    val marks = QualityMark.brief(film.badges)
+    val marks = if (marked) QualityMark.brief(film.badges) else emptyList()
     val quick = move<Float>(QUICK)
     var from by remember { mutableFloatStateOf(0f) }
     var line by remember { mutableIntStateOf(0) }

@@ -105,7 +105,9 @@ out those and statistics, plugins and friends; and the TV leaves out torrents.
 
 ## Download
 
-Everything is on the [Releases page](https://github.com/Xhadou/Harbor/releases).
+Everything is on the [Releases page](https://github.com/Xhadou/Harbor/releases). The Mac and iPhone
+apps are out as Loaf. The Android, Windows and TV apps take the new name with their next version, and
+until then their releases are still called Harbor.
 
 ### Mac
 

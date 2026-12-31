@@ -1,4 +1,4 @@
-// Writes the cat's movements for the Swift apps, and poses to check them against:
+// Writes the cat's movements for the Swift and the Android apps, and poses to check them against:
 // node docs/identity/v2/export-swift.mjs
 import fs from "node:fs";
 import vm from "node:vm";
@@ -29,6 +29,10 @@ fs.writeFileSync(
 fs.writeFileSync(
   new URL("../../../src/lib/loaf/keys.ts", here),
   `// Made by docs/identity/v2/export-swift.mjs from scenes.js, where the movements are drawn. Don't edit.\nimport type { LoafSceneName, LoafScript } from "./scene";\n\nexport const LOAF_KEYS: Record<LoafSceneName, LoafScript> = ${lines};\n`,
+);
+fs.writeFileSync(
+  new URL("../../../android-tv/loaf/src/main/java/app/loaf/cat/Keys.kt", here),
+  `package app.loaf.cat\n\n// Made by docs/identity/v2/export-swift.mjs from scenes.js, where the movements are drawn. Don't edit.\n\ninternal const val WRITTEN = """\n${lines}\n"""\n`,
 );
 const poses = NAMES.flatMap((scene) =>
   [0, 0.7, 1.9, 2.9, 3.6, 5.1, 6.15, 7.4]

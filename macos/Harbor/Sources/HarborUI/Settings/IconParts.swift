@@ -6,13 +6,11 @@ import UniformTypeIdentifiers
 // Appearance › Icon: the Dock's icon, and the pictures Loaf starts and waits with
 // (theme-panel/logo-picker.tsx, startup-artwork.tsx).
 
-/// The icons that come with the app, by the file each is kept in.
+/// The icons that come with the app, by the file each is kept in (docs/identity/v2/choice-icons.mjs).
 enum AppIconPresets {
     static let all: [(id: String, label: String)] = [
-        ("liquid-glass", trKey("Liquid Glass")), ("dark-lumina", "Dark Lumina"), ("fluent-blue", "Fluent Blue"), ("flat-teal", "Flat Teal"),
-        ("chrome-obsidian", "Chrome"), ("watercolor", "Watercolor"), ("mahogany", "Mahogany"), ("origami-mint", "Origami"),
-        ("clay-peach", "Clay"), ("monochrome", trKey("Monochrome")), ("boat", trKey("White")), ("blueprint", "Blueprint"),
-        ("terminal", "Terminal"), ("pixel-arcade", "Pixel"), ("anime-ink", "Anime Ink"), ("anime-ink-bw", "Ink B&W"),
+        ("silver", "Silver"), ("ember", "Ember"), ("honey", "Honey"), ("moss", "Moss"), ("tide", "Tide"), ("dusk", "Dusk"),
+        ("plum", "Plum"), ("rose", "Rose"), ("black-cat", "Black Cat"), ("cream", "Cream"), ("blueprint", "Blueprint"), ("pixel", "Pixel"),
     ]
 
     static func data(_ id: String) -> Data? { Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "app-icons").flatMap { try? Data(contentsOf: $0) } }

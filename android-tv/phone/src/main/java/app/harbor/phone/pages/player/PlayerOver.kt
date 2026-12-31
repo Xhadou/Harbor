@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -50,6 +51,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.phone.look.LazyRow
+import app.harbor.phone.look.Motion
+import app.harbor.phone.look.Pictures
 import app.harbor.phone.look.Text
 import app.harbor.phone.player.FilmModel
 import app.harbor.phone.player.PlayerPrompt
@@ -57,6 +60,9 @@ import app.harbor.phone.player.SourceError
 import app.harbor.phone.player.StreamPill
 import app.harbor.phone.player.clockText
 import app.harbor.tv.Meta
+import app.loaf.cat.CoverMoves
+import app.loaf.cat.FarBackdrop
+import app.loaf.cat.FilmCover
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 
@@ -65,37 +71,45 @@ internal fun Modifier.wall(touched: () -> Unit = {}) = pointerInput(Unit) { awai
 
 /** What stands in the film's place until it comes, and where it doesn't. */
 @Composable
-internal fun BoxScope.Cover(film: FilmModel, edges: Edges) {
+internal fun BoxScope.Cover(film: FilmModel, edges: Edges, there: (Boolean) -> Unit) {
+    val context = LocalContext.current
     val r = film.request
     val quick = move<Float>(QUICK)
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
-        AsyncImage(r.title.background ?: r.title.poster, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.62f)))
-        AnimatedContent(film.failure, Modifier.align(Alignment.Center), transitionSpec = { fadeIn(quick) togetherWith fadeOut(quick) }, contentKey = { it?.title }, label = "cover") { bad ->
-            if (bad != null) Failure(film, bad)
-            else if (film.prompt == null) Column(Modifier.widthIn(max = 520.dp).padding(horizontal = 24.dp), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
-                var plain by remember(r.title.logo) { mutableStateOf(r.title.logo == null) }
-                if (plain) Text(r.title.name, style = words(30, FontWeight.Bold), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                else AsyncImage(r.title.logo, r.title.name, Modifier.size(280.dp, 96.dp), contentScale = ContentScale.Fit, onError = { plain = true })
-                r.episode?.let { Text(numbered(it) + " · " + it.label, style = words(15), color = Muted, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                Row(Modifier.padding(top = 8.dp).heightIn(min = 30.dp).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                    Turning(22.dp)
-                    Text(
-                        when {
-                            film.pill == StreamPill.Stalled -> tr("Stream is taking a while")
-                            film.pill == StreamPill.Failed -> tr("Stream failed to load")
-                            film.gaveWay > 0 -> tr("Trying source {n}", "n" to film.gaveWay + 1)
-                            else -> tr("Connecting")
-                        },
-                        style = words(15, FontWeight.Medium),
-                    )
-                }
-                if (film.pill != null && r.hasOthers) WordsButton(tr("Choose another source")) { choose(film) }
-            }
+    val art = remember(r.id) { listOfNotNull(r.episode?.thumbnail, r.title.background, r.title.poster) }
+    val load: suspend (String) -> android.graphics.Bitmap? = { Pictures.get(context, it, 512) }
+    val waits = film.awaiting && film.failure == null
+    val stuck = film.pill == StreamPill.Failed
+    val slow = stuck || film.pill == StreamPill.Stalled
+    val close = @Composable { Tool(Icons.Rounded.Close, tr("Close"), Modifier.padding(start = edges.side, top = edges.top), glass = true, drawn = 26.dp) { film.close() } }
+
+    FilmCover(waits, art, load, CoverMoves(on = !Motion.reduced(context)), stuck = stuck, quiet = film.prompt != null || film.failure != null, there = there, above = { close() }) {
+        AnimatedContent(
+            when {
+                stuck -> tr("Stream failed to load")
+                slow -> tr("Stream is taking a while")
+                film.gaveWay > 0 -> tr("Trying source {n}", "n" to film.gaveWay + 1)
+                else -> LOAFING
+            },
+            Modifier.align(Alignment.TopCenter).padding(top = 20.dp, start = edges.side, end = edges.side).semantics { liveRegion = LiveRegionMode.Polite },
+            transitionSpec = { fadeIn(quick) togetherWith fadeOut(quick) }, contentAlignment = Alignment.TopCenter, label = "says",
+        ) { Text(it, style = words(16, FontWeight.Medium), color = Color.White.copy(alpha = 0.85f), textAlign = TextAlign.Center) }
+        NowPlaying(film, remember { BarsFoot() }, Modifier.align(Alignment.BottomStart).fillMaxWidth(0.5f).padding(start = edges.side, bottom = 24.dp), marked = false)
+        AnimatedVisibility(slow && r.hasOthers, Modifier.align(Alignment.BottomEnd).padding(end = edges.side, bottom = 26.dp), fadeIn(quick), fadeOut(quick)) {
+            WordsButton(tr("Choose another source")) { choose(film) }
         }
     }
-    Tool(Icons.Rounded.Close, tr("Close"), Modifier.align(Alignment.TopStart).padding(start = edges.side, top = edges.top), glass = true, drawn = 26.dp) { film.close() }
+    val bad = remember { mutableStateOf<SourceError?>(null) }.apply { film.failure?.let { value = it } }.value
+    AnimatedVisibility(film.failure != null, Modifier.fillMaxSize(), fadeIn(quick), fadeOut(quick)) {
+        Box(Modifier.fillMaxSize()) {
+            FarBackdrop(art, load)
+            Box(Modifier.fillMaxSize(), Alignment.Center) { bad?.let { Failure(film, it) } }
+            close()
+        }
+    }
 }
+
+/** The app's own word, in every language. */
+private const val LOAFING = "Loafing…"
 
 private fun choose(film: FilmModel) { val r = film.request; film.close(); film.host.chooseSource(r) }
 
