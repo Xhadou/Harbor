@@ -3,7 +3,7 @@ import HarborKit
 import SwiftUI
 
 /// The page Harbor shows when nobody is signed in: sign in, make an account or reset a forgotten password,
-/// one question at a time (GateDesk). The mark, the dots and the language stay where they are.
+/// one question at a time (GateDesk). The dots and the language stay where they are.
 struct SignInView: View {
     let model: AppModel
     let desk: GateDesk
@@ -13,14 +13,12 @@ struct SignInView: View {
     var body: some View {
         GeometryReader { room in
             let low = room.size.height < 620
-            let mark: CGFloat = low ? 58 : 76, top = max(low ? 40 : 56, (room.size.height - 500) / 2), foot: CGFloat = low ? 74 : 92
+            let foot: CGFloat = low ? 74 : 92
             ScrollView {
                 VStack(spacing: 0) {
-                    HarborMark(size: mark).accessibilityHidden(true)
-                        .frame(width: StepLook.column).overlay(alignment: .leading) { backArrow }
-                        .padding(.top, top).padding(.bottom, low ? 16 : 26)
+                    // In the middle of the window: as much is kept free above it as the foot takes below.
                     StepStage(page: page, depth: desk.depth(page), step: step)
-                        .frame(minHeight: max(0, room.size.height - top - mark - (low ? 16 : 26) - foot), alignment: .top)
+                        .frame(minHeight: max(0, room.size.height - foot * 2)).padding(.top, foot)
                     VStack(spacing: low ? 8 : 16) {
                         dots
                         LanguagePick(model: model)
@@ -31,6 +29,7 @@ struct SignInView: View {
                 .opacity(desk.resting ? 0 : 1).disabled(desk.resting)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .overlay(alignment: .topLeading) { backArrow }
         }
         .task(id: page) { await takeKeyboard() }
         .task(id: page) { if page == .key(.linking) { await keys.link(model, done: model.arrive) } }
@@ -53,13 +52,18 @@ struct SignInView: View {
         return desk.canGoBack
     }
 
+    /// Not beside a link that leads to the same place. Escape goes back all the same.
+    private var hasArrow: Bool { if case .ask(let place) = page { goesBack && place.ask != .name } else { false } }
+
+    /// Beside the window's own buttons, where the app has its arrow too.
     private var backArrow: some View {
         Button { if desk.step == .key { keys.turn(.ask) } else { desk.back() } } label: {
             LineIcon.back.image.resizable().frame(width: 20, height: 20).flipsForRightToLeftLayoutDirection(true).frame(width: 36, height: 36)
         }
-        .buttonStyle(BackStyle()).keyboardShortcut(.cancelAction).padding(.leading, -8)
-        .opacity(goesBack ? 1 : 0).disabled(!goesBack).accessibilityHidden(!goesBack)
-        .animation(.easeOut(duration: 0.3), value: goesBack)
+        .buttonStyle(BackStyle()).keyboardShortcut(.cancelAction).disabled(!goesBack)
+        .opacity(hasArrow ? 1 : 0).allowsHitTesting(hasArrow).accessibilityHidden(!hasArrow)
+        .animation(.easeOut(duration: 0.3), value: hasArrow)
+        .padding(.leading, 92).padding(.top, 12)
         .help(tr("Back")).accessibilityLabel(tr("Back"))
     }
 

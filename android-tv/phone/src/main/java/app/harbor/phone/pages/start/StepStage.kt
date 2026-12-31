@@ -46,7 +46,7 @@ internal fun <P : Any> StepStage(page: P, depth: Int, modifier: Modifier = Modif
     val steps = remember { Steps(page, depth) }
     steps.turn(page, depth)
     LaunchedEffect(page) { if (steps.up.size > 1) { rest(1_000); steps.settle() } }
-    Box(modifier, contentAlignment = Alignment.TopCenter) {
+    Box(modifier, contentAlignment = Alignment.Center) {
         for (u in steps.up) key(u.page) {
             val here = u.page == page
             Box(Modifier.zIndex(if (here) 1f else 0f).then(if (here) Modifier else Modifier.outOfReach())) {

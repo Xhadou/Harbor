@@ -95,7 +95,8 @@ fun SignInPage(parts: PhoneParts, gate: Gate) {
     }
     StepFrame(
         page, depth = when (page) { is StepPage.Ask -> desk.trail.size; is StepPage.Code -> 20; is StepPage.Key -> 21 + keys.depth }, up = up,
-        back = when (page) { is StepPage.Ask -> if (desk.canGoBack) desk::back else null; is StepPage.Code -> null; is StepPage.Key -> keys.back },
+        // Beside a link that leads to the same place there is no arrow; the system's back goes there all the same.
+        back = if (page is StepPage.Ask && page.place.ask != Ask.Name && desk.canGoBack) desk::back else null,
         count = count(desk.form, page), speaks = true,
     ) { p ->
         val here = up && p == page
