@@ -53,7 +53,7 @@ function answers(r: Answer): boolean {
 async function lookup(env: Env, spec: string, until: number): Promise<number | null> {
   const [kind, id] = spec.split(":");
   const to: Record<string, string> = { [kind]: id };
-  const headers = { "User-Agent": "harbor/1 (+https://github.com/Xhadou/Harbor)" };
+  const headers = { "User-Agent": "loaf/1 (+https://github.com/Xhadou/Harbor)" };
   const from = `${API}/redirect?${query(env, { to: "simkl", ...to })}`;
   const found = await ask(env, from, { redirect: "manual", headers }, CALL_MS, until);
   if (!answers(found)) throw new Error(`simkl ${found.status}`);

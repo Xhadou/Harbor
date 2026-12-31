@@ -25,7 +25,7 @@ pub struct DeployResult {
 
 fn client() -> reqwest::Client {
     reqwest::Client::builder()
-        .user_agent("harbor/0.1")
+        .user_agent("loaf/1.4")
         .build()
         .expect("reqwest client")
 }
