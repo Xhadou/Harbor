@@ -2,9 +2,6 @@
    over the app when an account signs out and lifts off it the same way once one is in. At launch it
    is simply there, under the splash. FADE_MS in account-gate.tsx is this time. */
 .account-gate {
-  --gate-top: max(56px, calc((100vh - 500px) / 2));
-  --gate-mark: 76px;
-  --gate-gap: 26px;
   --gate-foot: 92px;
   --gate-foot-gap: 16px;
   /* A spring of 0.6 s without a bounce. */
@@ -48,9 +45,6 @@ html[data-look] .account-gate[data-harbor-modal] {
 }
 @media (max-height: 619.98px) {
   .account-gate {
-    --gate-top: max(40px, calc((100vh - 500px) / 2));
-    --gate-mark: 58px;
-    --gate-gap: 16px;
     --gate-foot: 74px;
     --gate-foot-gap: 8px;
   }
@@ -80,34 +74,10 @@ html[data-look] .account-gate[data-harbor-modal] {
 
 /* ── What stays ──────────────────────────────────────────────────────────── */
 
-.gate-mark {
-  display: grid;
-  place-items: center;
-  height: var(--gate-mark);
-  margin: var(--gate-top) 0 var(--gate-gap);
-}
-/* As the Mac draws an app's icon: the tile takes 824 of the picture's 1024. */
-.gate-mark > span {
-  display: grid;
-  place-items: center;
-  width: calc(var(--gate-mark) * 0.805);
-  aspect-ratio: 1;
-  border-radius: 23%;
-  background: linear-gradient(#1a202c, #11161f);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.055),
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    inset 0 -1px 0 rgb(255 255 255 / 0.08);
-}
-.gate-mark svg {
-  width: 53.6%;
-  color: #e3e4e8;
-}
-
 .gate-back {
   position: absolute;
-  inset-block-start: calc(var(--gate-top) + var(--gate-mark) / 2 - 18px);
-  inset-inline-start: max(24px, calc(50% - 208px));
+  inset-block-start: 20px;
+  inset-inline-start: 20px;
   display: grid;
   place-items: center;
   width: 36px;
@@ -192,15 +162,17 @@ html:not([data-input-modality="pointer"]) .gate-language:has(:focus-visible) {
 
 /* ── The step ────────────────────────────────────────────────────────────── */
 
+/* In the middle of the window: as much is kept free above it as the dots and the language take below. */
 .gate-stage {
   display: grid;
   justify-items: center;
-  align-items: start;
+  align-items: center;
+  margin-block-start: var(--gate-foot);
   /* The whole width, so that nothing is cut where it slides to. `clip`, as a hidden overflow could
      still be scrolled to what waits at the side. */
   margin-inline: -32px;
   overflow-x: clip;
-  min-height: calc(100vh - var(--gate-top) - var(--gate-mark) - var(--gate-gap) - var(--gate-foot));
+  min-height: calc(100vh - 2 * var(--gate-foot));
 }
 .gate-stage > div {
   grid-area: 1 / 1;
@@ -210,6 +182,11 @@ html:not([data-input-modality="pointer"]) .gate-language:has(:focus-visible) {
   width: 100%;
   padding-inline: 32px;
   text-align: center;
+}
+
+/* It has the keyboard only so that the step is read out. */
+.gate-stage h1 {
+  outline: none !important;
 }
 
 .gate-part {

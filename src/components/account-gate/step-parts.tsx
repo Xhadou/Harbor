@@ -8,7 +8,6 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { HarborMark } from "@/components/icons/harbor-mark";
 import { useT } from "@/lib/i18n";
 import { typeInto } from "@/lib/keyboard-navigation";
 import { navOwnsFocus } from "@/lib/keyboard-navigation/geometry";
@@ -16,17 +15,6 @@ import { ArrowRight, Eye, EyeOff } from "@/views/settings/icons";
 import { StepPart } from "./step-stage";
 
 // What the steps of the sign-in page are made of.
-
-/** Harbor's mark as its icon has it: on a dark tile with a fine edge. */
-export function StepMark() {
-  return (
-    <div className="gate-mark" aria-hidden>
-      <span>
-        <HarborMark />
-      </span>
-    </div>
-  );
-}
 
 /** A step's question, large, and a line or two under it. */
 export function StepHead({ id, title, text }: { id: string; title: string; text?: string | null }) {

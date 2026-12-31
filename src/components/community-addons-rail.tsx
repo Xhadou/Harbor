@@ -268,6 +268,18 @@ function CommunityCard({
       className="group relative isolate flex w-[280px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-edge-soft bg-surface transform-gpu transition-[transform,box-shadow,border-color] duration-300 ease-out hover:z-10 hover:-translate-y-1 hover:border-edge hover:shadow-[0_22px_50px_-28px_rgba(0,0,0,0.55)] active:translate-y-0 active:scale-[0.99] active:duration-100 motion-reduce:transform-none motion-reduce:transition-none"
     >
       <div className="relative h-24 w-full overflow-hidden bg-surface">
+        {/* Behind a banner that is missing or can't be had: the logo's own colours. */}
+        {logo && (
+          <img
+            src={logo}
+            alt=""
+            aria-hidden
+            draggable={false}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover opacity-60 blur-[36px] saturate-[1.3]"
+          />
+        )}
         {background && (
           <img
             src={background}

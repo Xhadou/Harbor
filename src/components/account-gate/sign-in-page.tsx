@@ -33,7 +33,7 @@ import { useVaultKey, type VaultKeyStep } from "@/views/account/use-vault-key";
 import { ArrowLeft, ChevronDown } from "@/views/settings/icons";
 import { CheckingStep, CodeStep, KeyStep } from "./after-steps";
 import { AskStep, type GateActions } from "./ask-step";
-import { StepDots, StepMark } from "./step-parts";
+import { StepDots } from "./step-parts";
 import { StepStage, type Step } from "./step-stage";
 import "./account-gate.css";
 
@@ -57,8 +57,8 @@ function stepOf(gate: Gate, key: VaultKeyStep): PageStep {
 
 /**
  * The page Harbor shows when nobody is signed in: sign in, make an account or reset a forgotten
- * password, one question at a time (lib/account/gate-desk.ts). The mark, the dots and the language
- * stay where they are. `onEnter` is called once the account's profiles are here, or cannot be
+ * password, one question at a time (lib/account/gate-desk.ts). The dots and the language stay where
+ * they are. `onEnter` is called once the account's profiles are here, or cannot be
  * waited for any longer.
  */
 export function SignInPage({
@@ -158,6 +158,8 @@ export function SignInPage({
     state !== "leaving" &&
     !resting &&
     (step.kind === "key" ? step.at !== "ask" && !keys.busy : canGoBack(gate));
+  // Beside a link that leads to the same place there is no arrow; Escape still goes back.
+  const arrow = goesBack && step.kind === "ask" && step.place.ask !== "name";
   const goBack = () => (step.kind === "key" ? keys.back() : put(back(now.current)));
 
   // Into the step's field; where nothing is typed, onto its title, and Enter presses its button.
@@ -210,7 +212,6 @@ export function SignInPage({
         inert={resting || state === "leaving"}
         className="account-gate-body"
       >
-        <StepMark />
         <StepStage step={step}>
           {(s, here) => {
             const id = here ? headingId : `${headingId}${s.id}`;
@@ -230,7 +231,7 @@ export function SignInPage({
         <button
           type="button"
           className="gate-back"
-          disabled={!goesBack}
+          disabled={!arrow}
           onClick={goBack}
           title={t("Back")}
           aria-label={t("Back")}
