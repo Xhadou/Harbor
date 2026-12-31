@@ -97,7 +97,7 @@ mod window_placement;
 #[cfg(windows)]
 mod windows_shell;
 #[cfg(desktop)]
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 mod ytdlp_unpacked;
 #[cfg(desktop)]
 mod ytdlp_update;
@@ -221,6 +221,7 @@ pub(crate) fn release_stremio_scheme(app: &tauri::AppHandle) {
 
 #[cfg(desktop)]
 pub(crate) fn shutdown_services(app: &tauri::AppHandle) {
+    settings_store::finish_writes();
     release_stremio_scheme(app);
     native_module::shutdown();
     thumbs::shutdown(app);
@@ -599,6 +600,9 @@ pub fn run() {
                 tauri::async_runtime::spawn(async move {
                     crate::ytdlp_update::warm(&handle).await;
                 });
+            }
+            if cfg!(windows) && !cfg!(feature = "context-review") {
+                tauri::async_runtime::spawn(mpv::warm_probe());
             }
             #[cfg(windows)]
             {

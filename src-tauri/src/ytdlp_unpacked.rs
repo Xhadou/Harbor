@@ -3,6 +3,8 @@
 //! release shipped as a folder that is already unpacked. A trailer lookup measured 6.0 s with
 //! the one and 1.8 s with the other.
 //!
+//! Windows' `yt-dlp.exe` is the same kind of single file, with the same folder in its release.
+//!
 //! This keeps that folder beside the single file. It is made from the release's own archive,
 //! which must match the official checksum, and the whole folder is checked again before every
 //! use, as the single file is: hashed in full the first time and whenever any file in it has
@@ -15,12 +17,27 @@ use std::path::{Component, Path, PathBuf};
 
 use crate::ytdlp_update::FileStamp;
 
-pub(crate) const ARCHIVE: &str = "yt-dlp_macos.zip";
 pub(crate) const MAX_ARCHIVE: usize = 160 * 1024 * 1024;
+#[cfg(not(windows))]
+pub(crate) const ARCHIVE: &str = "yt-dlp_macos.zip";
+#[cfg(windows)]
+pub(crate) const ARCHIVE: &str = "yt-dlp_win.zip";
+#[cfg(not(windows))]
 const EXECUTABLE: &str = "yt-dlp_macos";
+#[cfg(windows)]
+const EXECUTABLE: &str = "yt-dlp.exe";
+#[cfg(not(windows))]
 const SINGLE_FILE_SUFFIX: &str = "-yt-dlp_macos";
+#[cfg(windows)]
+const SINGLE_FILE_SUFFIX: &str = "-yt-dlp.exe";
+#[cfg(not(windows))]
 const FOLDER_SUFFIX: &str = "-yt-dlp_macos.dir";
+#[cfg(windows)]
+const FOLDER_SUFFIX: &str = "-yt-dlp_win.dir";
+#[cfg(not(windows))]
 const SEAL_SUFFIX: &str = "-yt-dlp_macos.seal.json";
+#[cfg(windows)]
+const SEAL_SUFFIX: &str = "-yt-dlp_win.seal.json";
 const MAX_UNPACKED: u64 = 640 * 1024 * 1024;
 const MAX_ENTRIES: usize = 4096;
 const MAX_SEAL: u64 = 4096;
@@ -87,6 +104,10 @@ fn tree_digest(root: &Path) -> Option<String> {
     (count > 0).then(|| format!("{:x}", hasher.finalize()))
 }
 
+fn plain_on_ntfs(name: &str) -> bool {
+    !name.contains([':', '\\']) && !name.ends_with(['.', ' '])
+}
+
 /// Unpacks the archive into `destination`. Every entry must be a plain file or a directory
 /// that stays inside it: no link, no path that climbs out.
 fn unpack(archive: &[u8], destination: &Path) -> Result<(), ()> {
@@ -101,6 +122,14 @@ fn unpack(archive: &[u8], destination: &Path) -> Result<(), ()> {
         if relative
             .components()
             .any(|part| !matches!(part, Component::Normal(_)))
+        {
+            return Err(());
+        }
+        // NTFS reads more into a name than a path does: a colon writes a hidden stream.
+        if cfg!(windows)
+            && !relative
+                .iter()
+                .all(|part| part.to_str().is_some_and(plain_on_ntfs))
         {
             return Err(());
         }
@@ -129,10 +158,13 @@ fn unpack(archive: &[u8], destination: &Path) -> Result<(), ()> {
             return Err(());
         }
         drop(file);
-        use std::os::unix::fs::PermissionsExt;
-        let permissions = if mode & 0o111 != 0 { 0o755 } else { 0o644 };
-        std::fs::set_permissions(&target, std::fs::Permissions::from_mode(permissions))
-            .map_err(|_| ())?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let permissions = if mode & 0o111 != 0 { 0o755 } else { 0o644 };
+            std::fs::set_permissions(&target, std::fs::Permissions::from_mode(permissions))
+                .map_err(|_| ())?;
+        }
     }
     Ok(())
 }
@@ -155,7 +187,9 @@ fn tree_stamp(root: &Path) -> Option<Vec<(String, FileStamp)>> {
         if !kind.is_file() || files.len() >= MAX_ENTRIES {
             return None;
         }
-        let metadata = entry.metadata().ok()?;
+        // Asked of the file itself: on Windows the walk's own copy comes from the directory
+        // listing, which can lag behind a write.
+        let metadata = std::fs::symlink_metadata(entry.path()).ok()?;
         total = total.checked_add(metadata.len())?;
         if total > MAX_UNPACKED {
             return None;
@@ -226,7 +260,7 @@ fn install_blocking(
     }
     std::fs::create_dir_all(directory).map_err(|_| ())?;
     let staging = Staging(directory.join(format!(
-        "{version}-yt-dlp_macos.{}.part",
+        "{version}{FOLDER_SUFFIX}.{}.part",
         uuid::Uuid::new_v4()
     )));
     unpack(archive, &staging.0)?;
@@ -241,8 +275,8 @@ fn install_blocking(
     // The seal goes first: a folder without its seal is never used.
     let seal = seal_path(directory, version);
     let _ = std::fs::remove_file(&seal);
-    let _ = std::fs::remove_dir_all(&root);
-    std::fs::rename(&staging.0, &root).map_err(|_| ())?;
+    retire(&root);
+    rename_patiently(&staging.0, &root).map_err(|_| ())?;
     let body = serde_json::to_vec(&Seal {
         version: version.to_string(),
         archive_sha256: digest,
@@ -256,6 +290,27 @@ fn install_blocking(
     Ok(root.join(EXECUTABLE))
 }
 
+/// A virus scanner can hold a folder for a moment after it was written.
+fn rename_patiently(from: &Path, to: &Path) -> std::io::Result<()> {
+    for wait in [100, 300, 1000, 3000] {
+        if std::fs::rename(from, to).is_ok() {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(wait));
+    }
+    std::fs::rename(from, to)
+}
+
+/// Moved aside first: Windows refuses that while a program runs from the folder, so one in
+/// use is left whole and not half deleted.
+fn retire(folder: &Path) {
+    let mut aside = folder.as_os_str().to_owned();
+    aside.push(format!(".{}.part", uuid::Uuid::new_v4()));
+    if std::fs::rename(folder, &aside).is_ok() {
+        let _ = std::fs::remove_dir_all(&aside);
+    }
+}
+
 /// A release that is no longer the one in use leaves its folder and seal behind.
 fn remove_other_releases(directory: &Path, version: &str) {
     let Ok(entries) = std::fs::read_dir(directory) else {
@@ -266,8 +321,11 @@ fn remove_other_releases(directory: &Path, version: &str) {
         let Some(name) = name.to_str() else { continue };
         if let Some(other) = name.strip_suffix(FOLDER_SUFFIX) {
             if other != version {
-                let _ = std::fs::remove_dir_all(entry.path());
+                retire(&entry.path());
             }
+        } else if name.ends_with(".part") && name.contains(FOLDER_SUFFIX) {
+            // Left by a Harbor that was ended while unpacking or clearing.
+            let _ = std::fs::remove_dir_all(entry.path());
         } else if let Some(other) = name.strip_suffix(SEAL_SUFFIX) {
             if other != version {
                 let _ = std::fs::remove_file(entry.path());
@@ -322,7 +380,7 @@ mod tests {
 
     fn release() -> Vec<u8> {
         archive(&[
-            ("yt-dlp_macos", b"launcher", 0o755),
+            (EXECUTABLE, b"launcher", 0o755),
             ("_internal/lib/python.dylib", b"library", 0o644),
         ])
     }
@@ -334,10 +392,13 @@ mod tests {
     #[test]
     fn the_release_is_read_from_the_single_files_name() {
         assert_eq!(
-            version_of(Path::new("/c/2026.08.19-yt-dlp_macos")),
+            version_of(Path::new(&format!("/c/{VERSION}{SINGLE_FILE_SUFFIX}"))),
             Some(VERSION)
         );
-        assert_eq!(version_of(Path::new("/c/-yt-dlp_macos")), None);
+        assert_eq!(
+            version_of(Path::new(&format!("/c/{SINGLE_FILE_SUFFIX}"))),
+            None
+        );
         assert_eq!(version_of(Path::new("/c/2026.08.19-yt-dlp_linux")), None);
     }
 
@@ -346,16 +407,16 @@ mod tests {
         let home = home();
         let bytes = release();
         let executable = install_blocking(&home, VERSION, &bytes, &sha(&bytes)).unwrap();
-        assert_eq!(
-            executable,
-            home.join("2026.08.19-yt-dlp_macos.dir/yt-dlp_macos")
-        );
+        assert_eq!(executable, folder(&home, VERSION).join(EXECUTABLE));
         assert_eq!(std::fs::read(&executable).unwrap(), b"launcher");
-        use std::os::unix::fs::PermissionsExt;
-        assert_eq!(
-            std::fs::metadata(&executable).unwrap().permissions().mode() & 0o777,
-            0o755
-        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                std::fs::metadata(&executable).unwrap().permissions().mode() & 0o777,
+                0o755
+            );
+        }
         assert_eq!(verified(&home, VERSION), Some(executable));
         std::fs::remove_dir_all(home).unwrap();
     }
@@ -393,9 +454,12 @@ mod tests {
         assert_eq!(verified(&home, VERSION), None, "an added file");
         std::fs::remove_file(root.join("_internal/extra.py")).unwrap();
 
-        std::os::unix::fs::symlink("/usr/bin/true", root.join("_internal/link")).unwrap();
-        assert_eq!(verified(&home, VERSION), None, "a link");
-        std::fs::remove_file(root.join("_internal/link")).unwrap();
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink("/usr/bin/true", root.join("_internal/link")).unwrap();
+            assert_eq!(verified(&home, VERSION), None, "a link");
+            std::fs::remove_file(root.join("_internal/link")).unwrap();
+        }
 
         std::fs::remove_file(seal_path(&home, VERSION)).unwrap();
         assert_eq!(verified(&home, VERSION), None, "no seal");
@@ -415,7 +479,7 @@ mod tests {
     fn an_archive_may_not_write_outside_its_folder_or_carry_a_link() {
         let home = home();
         let climbing = archive(&[
-            ("yt-dlp_macos", b"launcher", 0o755),
+            (EXECUTABLE, b"launcher", 0o755),
             ("../escaped", b"x", 0o644),
         ]);
         assert!(install_blocking(&home, VERSION, &climbing, &sha(&climbing)).is_err());
@@ -423,7 +487,7 @@ mod tests {
 
         let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
         let options = zip::write::SimpleFileOptions::default();
-        zip.start_file("yt-dlp_macos", options.unix_permissions(0o755))
+        zip.start_file(EXECUTABLE, options.unix_permissions(0o755))
             .unwrap();
         zip.write_all(b"launcher").unwrap();
         zip.add_symlink("_internal/link", "/usr/bin/true", options)
@@ -438,6 +502,26 @@ mod tests {
             0,
             "nothing is left half made"
         );
+        std::fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn names_ntfs_would_read_differently_are_refused() {
+        assert!(plain_on_ntfs("python314.dll"));
+        assert!(plain_on_ntfs("yt_dlp_ejs-0.9.0.dist-info"));
+        for name in ["a.pyd:stream", "C:", "a\\b", "trailing.", "trailing "] {
+            assert!(!plain_on_ntfs(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_folder_left_half_made_is_cleared_by_the_next_install() {
+        let home = home();
+        let left = home.join(format!("{VERSION}{FOLDER_SUFFIX}.left.part"));
+        std::fs::create_dir_all(&left).unwrap();
+        let bytes = release();
+        install_blocking(&home, VERSION, &bytes, &sha(&bytes)).unwrap();
+        assert!(!left.exists());
         std::fs::remove_dir_all(home).unwrap();
     }
 
@@ -457,8 +541,8 @@ mod tests {
         assert_eq!(
             names,
             [
-                "2026.08.19-yt-dlp_macos.dir",
-                "2026.08.19-yt-dlp_macos.seal.json"
+                format!("{VERSION}{FOLDER_SUFFIX}"),
+                format!("{VERSION}{SEAL_SUFFIX}")
             ]
         );
         std::fs::remove_dir_all(home).unwrap();

@@ -127,7 +127,7 @@ where
         .ok()
         .filter(|_| !crate::host::stays_local(app))
         .map(|path| path.join("music/yt-dlp"));
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     let home = directory.clone();
     let (remote, update) = match directory {
         Some(directory) => {
@@ -153,7 +153,7 @@ where
     };
     // What the update is compared with below is the single file, whichever form runs.
     let single = remote.clone();
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     let remote = match (home.as_deref(), remote) {
         (Some(home), Some(single)) => Some(quicker_executable(home, single).await),
         (_, remote) => remote,
@@ -161,7 +161,18 @@ where
     if let Some(executable) = remote.as_ref() {
         // Reserve time for the bundled helper when the current release cannot run.
         let budget = timeout.saturating_sub(started.elapsed()).mul_f32(0.65);
-        if let Ok(output) = execute(executable, &args, budget).await {
+        let begun = Instant::now();
+        let mut output = execute(executable, &args, budget).await;
+        // The unpacked form can be stopped where the single file is not.
+        if output.is_err() {
+            if let Some(single) = single.as_ref().filter(|single| *single != executable) {
+                let left = budget.saturating_sub(begun.elapsed());
+                if !left.is_zero() {
+                    output = execute(single, &args, left).await;
+                }
+            }
+        }
+        if let Ok(output) = output {
             if let Ok(validated) = validate_output(output, &validate).await {
                 return Ok(validated);
             }
@@ -268,26 +279,26 @@ pub async fn warm(app: &crate::host::AppHandle) {
         return;
     };
     let single = cached_executable(&directory).await;
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     if let Some(version) = single
         .as_deref()
         .and_then(crate::ytdlp_unpacked::version_of)
     {
         let _ = unpacked_executable(&directory, version).await;
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     let _ = single;
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 static UNPACK_GATE: LazyLock<Mutex<Option<Instant>>> = LazyLock::new(|| Mutex::new(None));
 /// The archive is larger than the single file and is fetched in the background.
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 const UNPACK_TIMEOUT: Duration = Duration::from_secs(240);
 
 /// The unpacked yt-dlp of `version`, made now if it is not here: the release's archive is
 /// fetched from its official address and must match the release's own checksum list.
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 async fn unpacked_executable(directory: &Path, version: &str) -> Option<PathBuf> {
     use crate::ytdlp_unpacked as unpacked;
     let mut attempted = UNPACK_GATE.lock().await;
@@ -337,7 +348,7 @@ async fn unpacked_executable(directory: &Path, version: &str) -> Option<PathBuf>
 
 /// The quicker of the two forms of the same release: the unpacked folder when it is here and
 /// verified, else the single file, with the folder made in the background for next time.
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 async fn quicker_executable(directory: &Path, single: PathBuf) -> PathBuf {
     let Some(version) = crate::ytdlp_unpacked::version_of(&single).map(str::to_string) else {
         return single;
@@ -735,7 +746,7 @@ mod tests {
 
     /// Downloads the real archive (54 MB), so it only runs when asked for:
     /// `cargo test --lib unpacked_release -- --ignored`.
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     #[tokio::test]
     #[ignore]
     async fn the_unpacked_release_is_made_from_the_official_archive_and_runs() {

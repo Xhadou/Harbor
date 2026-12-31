@@ -32,7 +32,7 @@ use uuid::Uuid;
 use crate::mpv_http::mpv_header_field;
 pub(crate) use crate::mpv_http::stream_http_options;
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MpvProbe {
     pub available: bool,
     pub binary: Option<String>,
@@ -280,8 +280,52 @@ fn force_c_numeric_locale() {
 #[cfg(not(unix))]
 fn force_c_numeric_locale() {}
 
+/// Only a success is kept: a failed test is made again when next asked.
+static PROBE: tokio::sync::OnceCell<MpvProbe> = tokio::sync::OnceCell::const_new();
+/// Long enough after launch that the test is not in the way of the first screen.
+const PROBE_AFTER: Duration = Duration::from_secs(4);
+
 #[tauri::command]
 pub async fn mpv_probe(_app: AppHandle) -> MpvProbe {
+    probe_once().await
+}
+
+/// Tests mpv ahead of the first Play, which would otherwise wait for it.
+pub(crate) async fn warm_probe() {
+    tokio::time::sleep(PROBE_AFTER).await;
+    probe_once().await;
+}
+
+/// One test at a time: a Play that comes while one runs waits for its answer.
+async fn probe_once() -> MpvProbe {
+    let tried = PROBE
+        .get_or_try_init(|| async {
+            let probe = tokio::task::spawn_blocking(run_probe)
+                .await
+                .unwrap_or_else(|error| failed_probe(format!("libmpv test failed: {error}")));
+            if probe.available {
+                Ok(probe)
+            } else {
+                Err(probe)
+            }
+        })
+        .await;
+    match tried {
+        Ok(probe) => probe.clone(),
+        Err(probe) => probe,
+    }
+}
+
+fn failed_probe(error: String) -> MpvProbe {
+    MpvProbe {
+        available: false,
+        binary: None,
+        version: None,
+        error: Some(error),
+    }
+}
+
+fn run_probe() -> MpvProbe {
     force_c_numeric_locale();
     match Mpv::with_initializer(|init| {
         let _ = init.set_property("media-controls", "no");
@@ -299,12 +343,7 @@ pub async fn mpv_probe(_app: AppHandle) -> MpvProbe {
                 error: None,
             }
         }
-        Err(e) => MpvProbe {
-            available: false,
-            binary: None,
-            version: None,
-            error: Some(format!("libmpv init failed: {}", e)),
-        },
+        Err(e) => failed_probe(format!("libmpv init failed: {}", e)),
     }
 }
 
@@ -377,6 +416,10 @@ fn fallback_missing_audio_device(mpv: &Mpv) {
     let Ok(selected) = mpv.get_property::<String>("audio-device") else {
         return;
     };
+    // Listing the devices is slow, and only a chosen one can be missing.
+    if selected.is_empty() || selected == "auto" {
+        return;
+    }
     if !audio_device_unavailable(&selected, &read_audio_devices(mpv)) {
         return;
     }
