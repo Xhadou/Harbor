@@ -53,7 +53,12 @@ public actor Vault {
     let harbor: HarborAccount
     let sync: SyncDocs
     let now: @Sendable () -> Int
-    var docs: JSON.Object
+    private(set) var docs: JSON.Object
+    /// What a document held at a revision: always both from the same answer.
+    private struct Known { let value: JSON, rev: Int }
+    /// Each document as the account last said it is, or took it from here: a change starts from there and is sent at once.
+    /// In memory only, so that a revision never outlives a run.
+    private var known: [String: Known] = [:]
     private var pending: VaultCrypto.PendingLink?
     /// What is on its way to the account, by profile (Watching/VaultEdits.swift).
     var held: [String: [VaultEdit]] = [:]
@@ -95,6 +100,8 @@ public actor Vault {
     /// A document as the account took it from here, in place of revision `rev`.
     func wrote(_ key: String, _ doc: JSON, over rev: Int) {
         docs[key] = doc
+        // Which revision a new document got, only the service knows.
+        known[key] = rev > 0 ? Known(value: doc, rev: rev + 1) : nil
         written[key] = (asks(), rev)
         saveDocs()
     }
@@ -106,13 +113,17 @@ public actor Vault {
         guard asked > taken else { return }
         taken = asked
         written = written.filter { $0.value.at > asked }
-        var kept = JSON.Object()
-        for (key, w) in written where (state.first { Self.keyOf($0) == key }?["rev"]?.looseInt ?? 0) <= w.over { kept[key] = docs[key] }
+        var kept = JSON.Object(), at: [String: Known] = [:]
+        for (key, w) in written where (state.first { Self.keyOf($0) == key }?["rev"]?.looseInt ?? 0) <= w.over { kept[key] = docs[key]; at[key] = known[key] }
         for d in state {
             guard let key = Self.keyOf(d), let value = d["value"], kept[key] == nil else { continue }
-            if key == Self.keys || Self.sections.contains(where: { key.hasSuffix(":\($0)") }) { kept[key] = value }
+            if key == Self.keys || Self.sections.contains(where: { key.hasSuffix(":\($0)") }) {
+                kept[key] = value
+                if let rev = d["rev"]?.looseInt, rev > 0 { at[key] = Known(value: value, rev: rev) }
+            }
         }
         docs = kept
+        known = at
         saveDocs()
         unlockWithPassword()
     }
@@ -195,6 +206,7 @@ public actor Vault {
         let gone = Self.forget(store, secrets)
         harbor.shared?.forgetKeys(of: gone)
         docs = JSON.Object()
+        known = [:]
         written = [:]
         pending = nil
         leftBehind = [:]
@@ -317,35 +329,69 @@ public actor Vault {
             let packed = whole ? plain : JSON.object(["z": .string(VaultCrypto.gzip(plain).base64EncodedString())]).serialized
             return VaultCrypto.sealVault(raw, context: context, plain: packed)
         }
-        var current = try await sync.state().first { Self.keyOf($0) == key }?.object
-        for _ in 0..<4 {
-            let rev = current?["rev"]?.looseInt ?? 0
-            var next: JSON.Object
-            if let sealed = current?["value"]?.object {
+        return try await write(key, account) { value in
+            var next = JSON.Object()
+            if let sealed = value?.object {
                 // A document this key can't open is someone's data: never write over it.
-                guard let open = Self.openSealed(raw, context, sealed)?.object else { return false }
+                guard let open = Self.openSealed(raw, context, sealed)?.object else { return .shut }
                 next = open
-            } else {
-                next = JSON.Object()
             }
-            if !change(&next) { return true }
+            if !change(&next) { return .nothing }
             // Removal records older than 90 days, or beyond the newest 5000, go on every write
             // (keyed-merge.ts). The oldest history goes next if it still does not fit. As on the
             // Mac, what is left out here is only left out of the cloud copy: no removal record is
             // written for it, which would delete the entry on every other device.
-            guard let fit = fitForSend(next, now: now(), budget: SyncLimits.budget(key), sizeOf: { seal($0).serialized.utf8.count }) else {
+            guard let fit = fitForSend(next, now: now(), budget: SyncLimits.budget(key), sizeOf: { seal($0).serialized.utf8.count }) else { return .tooLarge }
+            return .send(seal(fit.payload), dropped: fit.dropped)
+        }
+    }
+
+    /// What a change makes of a document as it is.
+    private enum Step {
+        /// `dropped`: how many entries stay behind because they don't fit.
+        case send(JSON, dropped: Int)
+        case nothing
+        /// This key can't open it.
+        case shut
+        case tooLarge
+    }
+
+    /// Lets `step` make the next document out of the one there is (nil: none) and sends it, again on a conflict. It starts
+    /// from the document as this device last knew it, which the service takes only while it is still that one. What doesn't
+    /// lead to a write is never decided by that copy, but by one asked for then.
+    private func write(_ key: String, _ account: String, _ step: (JSON?) -> Step) async throws -> Bool {
+        func at(_ doc: JSON.Object?) -> (rev: Int, value: JSON?) { (doc?["rev"]?.looseInt ?? 0, doc?["value"]) }
+        func ask() async throws -> (rev: Int, value: JSON?) { at(try await sync.state().first { Self.keyOf($0) == key }?.object) }
+        let had = known[key]
+        var remembered = had != nil
+        var there: (rev: Int, value: JSON?)
+        if let had { there = (had.rev, had.value) } else { there = try await ask() }
+        var left = 4
+        while left > 0 {
+            switch step(there.value) {
+            case .send(let doc, let dropped):
+                // Someone else may have signed in meanwhile: it would go to their account.
+                guard harbor.accountId == account else { return false }
+                if dropped > 0 { Log.account.warning("\(key, privacy: .public) over its size limit: \(dropped) oldest entries left out") }
+                guard let current = try await sync.push(key, baseRev: there.rev, value: doc) else {
+                    // Nor is anything of this account kept for them.
+                    guard harbor.accountId == account else { return true }
+                    sentAt = now()
+                    leftBehind[key] = dropped > 0 ? dropped : nil
+                    wrote(key, doc, over: there.rev)
+                    return true
+                }
+                // A copy that was behind is no other device in the way.
+                if !remembered { left -= 1 }
+                there = at(current)
+            case _ where remembered: there = try await ask()
+            case .nothing: return true
+            case .shut: return false
+            case .tooLarge:
                 leftBehind[key] = max(1, leftBehind[key] ?? 0)
                 throw tooLarge()
             }
-            leftBehind[key] = fit.dropped > 0 ? fit.dropped : nil
-            if fit.dropped > 0 { Log.account.warning("\(key, privacy: .public) over its size limit: \(fit.dropped) oldest entries left out") }
-            let doc = seal(fit.payload)
-            current = try await sync.push(key, baseRev: rev, value: doc)
-            if current == nil {
-                sentAt = now()
-                wrote(key, doc, over: rev)
-                return true
-            }
+            remembered = false
         }
         throw keptRefusing()
     }
@@ -559,21 +605,11 @@ public actor Vault {
     }
 
     func writePlain(_ key: String, _ seed: () -> JSON.Object, _ change: (JSON.Object) -> JSON.Object) async throws -> Bool {
-        if harbor.accountId == nil { return false }
-        var current = try await sync.state().first { Self.keyOf($0) == key }?.object
-        for _ in 0..<4 {
-            let rev = current?["rev"]?.looseInt ?? 0
-            let next = change(current?["value"]?.object ?? seed())
-            if JSON.object(next).serialized.utf8.count > SyncLimits.limit(key) { leftBehind[key] = 1; throw tooLarge() }
-            leftBehind[key] = nil
-            current = try await sync.push(key, baseRev: rev, value: .object(next))
-            if current == nil {
-                sentAt = now()
-                wrote(key, .object(next), over: rev)
-                return true
-            }
+        guard let account = harbor.accountId else { return false }
+        return try await write(key, account) { value in
+            let next = JSON.object(change(value?.object ?? seed()))
+            return next.serialized.utf8.count > SyncLimits.limit(key) ? .tooLarge : .send(next, dropped: 0)
         }
-        throw keptRefusing()
     }
 
     /// Puts a key typed here (`tmdbKey` and the other sealed settings) in the profile's vault, or

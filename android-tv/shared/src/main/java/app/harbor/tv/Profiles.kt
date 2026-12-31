@@ -13,6 +13,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
@@ -212,6 +213,7 @@ class HarborAccount(
     fun adopt(token: String, refresh: String?, id: String?, username: String) {
         // Reset first: a renewal still on its way for the earlier session must not store over this one.
         renewals.reset()
+        answered.clear()
         this.token = token
         this.refresh = refresh
         setEnded(false)
@@ -326,6 +328,7 @@ class HarborAccount(
 
     fun signOut() {
         renewals.reset()
+        answered.clear()
         token = null; refresh = null
         setEnded(false)
         prefs.edit().remove(LEAVING).remove("harborToken").remove("harborRefresh").remove(TOKEN_AT).remove("harborUser").remove("harborUserId").remove("roster").apply()
@@ -401,8 +404,29 @@ class HarborAccount(
      * Both or neither: half a state would read as "the account has no vault".
      */
     suspend fun state(): JsonArray = fetchState(api, ownSync, ::isOwn) { base ->
-        val text = authed("$base/sync/v1/state")
-        runCatching { Parser.parseToJsonElement(text).jsonObject["docs"]?.jsonArray }.getOrNull() ?: throw unexpectedAnswer()
+        val account = accountId
+        val had = answered[base]?.takeIf { it.account == account }
+        var answer = documents(base, had?.changes)
+        if (had != null && answer["unchanged"]?.jsonPrimitive?.contentOrNull == "true") {
+            if (accountId == account && answer["changes"]?.jsonPrimitive?.longOrNull == had.changes) return@fetchState had.docs
+            answer = documents(base, null)
+        }
+        val docs = answer["docs"] as? JsonArray ?: throw unexpectedAnswer()
+        val changes = answer["changes"]?.jsonPrimitive?.longOrNull
+        // Someone else may have signed in meanwhile. A service that doesn't count is asked for everything each time.
+        if (account != null && accountId == account && changes != null) answered[base] = Answered(account, changes, docs) else answered.remove(base)
+        docs
+    }
+
+    /** All of an account's documents, and the service's count of its changes they go with. */
+    private class Answered(val account: String, val changes: Long, val docs: JsonArray)
+
+    /** The last whole answer of each server, in memory only: the next pull asks whether anything changed since. */
+    private val answered = java.util.concurrent.ConcurrentHashMap<String, Answered>()
+
+    private suspend fun documents(base: String, since: Long?): JsonObject {
+        val text = authed("$base/sync/v1/state" + if (since != null) "?since=$since" else "")
+        return runCatching { Parser.parseToJsonElement(text).jsonObject }.getOrNull() ?: throw unexpectedAnswer()
     }
 
     /**

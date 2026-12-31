@@ -153,20 +153,21 @@ const writes = [
 ok(
   "a push answers each write in order, the writes in one trip",
   s === 200 &&
-    d.results.map((r) => `${r.ok}${r.rev ?? r.current.rev}`).join() ===
-      "true1,true1,true7,false0,true0" &&
+    d.results.map((r) => `${r.ok}${r.rev > 1e12 ? "new" : (r.rev ?? r.current.rev)}`).join() ===
+      "truenew,truenew,true7,false0,true0" &&
     trips.length === 3 &&
-    trips[1].length === 4,
+    trips[1].length === 5,
   [s, d, trips],
 );
+const born = d.results[0].rev;
 [s, d] = await pushAs(token, [
-  { key: "account:profiles", baseRev: 1, value: { a: 2 } },
+  { key: "account:profiles", baseRev: born, value: { a: 2 } },
   { key: "p1:home", baseRev: 0, value: { b: 2 } },
 ]);
 ok(
   "a write that lost gets what is held, beside one that won",
   s === 200 &&
-    d.results[0].rev === 2 &&
+    d.results[0].rev === born + 1 &&
     d.results[1].ok === false &&
     d.results[1].current.value.b === 1,
   [s, d],
@@ -174,13 +175,13 @@ ok(
 [s, d] = await pushAs(token, [{ key: "p1:home", baseRev: 9, clear: true }]);
 ok(
   "a clear at another revision loses",
-  d.results[0].ok === false && d.results[0].current.rev === 1,
+  d.results[0].ok === false && d.results[0].current.rev === born,
   d,
 );
 broken = "UPDATE docs";
 [s, d] = await pushAs(token, [
   { key: "p1:pinned", baseRev: 0, value: 1 },
-  { key: "p1:home", baseRev: 1, value: 2 },
+  { key: "p1:home", baseRev: born, value: 2 },
 ]);
 ok(
   "a push that fails stores none of it",
@@ -188,8 +189,94 @@ ok(
   [s, d],
 );
 broken = null;
-[s, d] = await pushAs(token, [{ key: "p1:home", baseRev: 1, clear: true }]);
+[s, d] = await pushAs(token, [{ key: "p1:home", baseRev: born, clear: true }]);
 ok("a clear at the held revision", d.results[0].ok && count("docs WHERE key = 'p1:home'") === 0, d);
+
+// The mark a device asks with: every write moves it, and nothing else does.
+const since = async (n) => {
+  const [status, body] = await call(
+    (request, e) => state(new Request(`${request.url}?since=${n}`, request), e),
+    null,
+    token,
+  );
+  return status === 200 ? body : { status };
+};
+[s, d] = await call(state, null, token);
+let mark = d.changes;
+ok("everything comes with the mark", s === 200 && mark > 1e12 && d.docs.length === 1, [s, d]);
+d = await since(mark);
+ok(
+  "asked with the mark there is nothing new, and no document is sent",
+  d.unchanged === true && d.changes === mark && d.docs === undefined && trips.length === 1,
+  [d, trips],
+);
+for (const odd of ["", "x", "-1", "1.5", String(mark - 1), String(mark + 1), "9".repeat(40)]) {
+  d = await since(odd);
+  ok(`asked with "${odd.slice(0, 16)}" everything comes`, d.docs?.length === 1 && !d.unchanged, d);
+}
+for (const [what, write] of [
+  ["a new document", { key: "p1:home", baseRev: 0, value: { c: 1 } }],
+  ["a changed document", { key: "account:profiles", baseRev: born + 1, value: { a: 3 } }],
+]) {
+  [s, d] = await pushAs(token, [write]);
+  const took = d.results[0].ok;
+  d = await since(mark);
+  ok(`${what} moves the mark`, took && d.changes > mark && d.docs.length === 2, d);
+  mark = d.changes;
+}
+const home = d.docs.find((x) => x.key === "p1:home");
+[s, d] = await pushAs(token, [{ key: "p1:home", baseRev: home.rev, clear: true }]);
+d = await since(mark);
+ok("a cleared document moves the mark", d.changes > mark && d.docs.length === 1, d);
+mark = d.changes;
+[s, d] = await pushAs(token, [{ key: "p1:home", baseRev: 0, value: { c: 2 } }]);
+const again = d.results[0].rev;
+ok("a document that comes back never has a revision it had", again > home.rev, [home.rev, again]);
+[s, d] = await pushAs(token, [{ key: "p1:home", baseRev: home.rev, value: { c: 1 } }]);
+ok(
+  "so a device from before the clear can't write over it",
+  d.results[0].ok === false && d.results[0].current.value.c === 2,
+  d,
+);
+mark = (await since(0)).changes;
+broken = "UPDATE docs";
+await pushAs(token, [{ key: "p1:home", baseRev: again, value: { c: 3 } }]);
+broken = null;
+ok("a push that fails leaves the mark", (await since(mark)).unchanged === true, mark);
+// An earlier day's database: the mark is behind the clock, and what is written next passes it.
+db.exec("UPDATE changes SET n = 5");
+await pushAs(token, [{ key: "p1:home", baseRev: again, value: { c: 3 } }]);
+// The tests' own writes come faster than the clock, so it may be a moment behind them.
+ok("after a restore the mark goes by the clock", (await since(mark)).changes > mark - 1000, mark);
+// A clock that stands still, or goes back.
+const ahead = Date.now() + 86_400_000;
+db.prepare("UPDATE changes SET n = ?").run(ahead);
+await pushAs(token, [{ key: "p1:home", baseRev: again + 1, value: { c: 4 } }]);
+ok("a clock behind it still moves the mark", (await since(ahead)).changes === ahead + 1, ahead);
+db.exec("DELETE FROM changes");
+d = await since(mark);
+ok("without a mark everything comes", d.docs?.length === 2 && d.changes === undefined, d);
+
+// The database is put back to an earlier day while a device remembers what came after.
+{
+  const before = db.prepare("SELECT account, key, rev, value FROM docs ORDER BY key").all();
+  const sql = readFileSync(new URL("../scripts/new-revisions.sql", import.meta.url), "utf8");
+  const started = Math.floor(Date.now() / 1000) * 1000;
+  db.exec(sql);
+  const after = db.prepare("SELECT account, key, rev, value FROM docs ORDER BY key").all();
+  ok(
+    "documents put back get revisions nobody has seen, and stay as they are",
+    after.every((r, i) => r.rev >= started && r.rev > before[i].rev && r.value === before[i].value),
+    [before, after],
+  );
+  db.exec(sql);
+  const again = db.prepare("SELECT rev FROM docs ORDER BY key").all();
+  ok(
+    "and new ones each time",
+    again.every((r, i) => r.rev > after[i].rev),
+    again,
+  );
+}
 
 [s, d] = await call(auth.refresh, { refresh });
 ok("a renewal is a read and a write", s === 200 && trips.length === 2 && d.user.id, [s, d, trips]);

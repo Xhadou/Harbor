@@ -713,6 +713,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         viewModelScope.launch {
             androidx.compose.runtime.snapshotFlow { harborEnded to (screen is Screen.Play) }.collect { (ended, playing) ->
                 if (ended && !playing && harbor.signedIn && screen != Screen.HarborLogin) {
+                    vault.closeOpened()
                     active = null
                     clearPlayNext()
                     stack.clear()
@@ -1058,7 +1059,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     fun enter(p: TvProfile) {
-        if (active?.syncId != p.syncId) unlockedFor = null
+        if (active?.syncId != p.syncId) { unlockedFor = null; vault.closeOpened() }
         active = p
         prefs.edit().putString(DeviceOwner.LAST_PROFILE, p.syncId).apply()
         continueReady = false
@@ -1194,6 +1195,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     fun switchProfile() {
         stack.clear()
+        vault.closeOpened()
         stack.add(Screen.Who)
     }
 

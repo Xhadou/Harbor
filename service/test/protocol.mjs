@@ -276,7 +276,7 @@ ok("empty state", s === 200 && d.docs.length === 0, d);
   },
   rotated.token,
 );
-ok("create two", s === 200 && d.results.every((r) => r.ok && r.rev === 1), d);
+ok("create two", s === 200 && d.results.every((r) => r.ok && r.rev > 1), d);
 [s, d] = await call(
   "/sync/v1/push",
   { writes: [{ key: "p1:settings", baseRev: 0, value: { a: 2 } }] },
@@ -300,16 +300,17 @@ ok("profile section under account refused", s === 422, d);
   { writes: [{ key: "p1:detail", baseRev: 0, value: { v: 1 } }] },
   rotated.token,
 );
-ok("detail created", d.results[0].ok && d.results[0].rev === 1, d);
+ok("detail created", d.results[0].ok && d.results[0].rev > 1, d);
+const detail = d.results[0].rev;
 [s, d] = await call(
   "/sync/v1/push",
-  { writes: [{ key: "p1:detail", baseRev: 1, clear: true }] },
+  { writes: [{ key: "p1:detail", baseRev: detail, clear: true }] },
   rotated.token,
 );
 ok("detail cleared", d.results[0].ok && d.results[0].rev === 0, d);
 [s, d] = await call(
   "/sync/v1/push",
-  { writes: [{ key: "p1:detail", baseRev: 1, value: { v: 2 } }] },
+  { writes: [{ key: "p1:detail", baseRev: detail, value: { v: 2 } }] },
   rotated.token,
 );
 ok(
@@ -326,7 +327,15 @@ ok(
   { writes: [{ key: "p1:detail", baseRev: 0, value: { v: 3 } }] },
   rotated.token,
 );
-ok("a cleared document is recreated from revision 0", d.results[0].ok && d.results[0].rev === 1, d);
+ok(
+  "a cleared document is recreated from revision 0, past where it was",
+  d.results[0].ok && d.results[0].rev > detail,
+  d,
+);
+[s, d] = await call("/sync/v1/state", null, rotated.token);
+const known = d.changes;
+[s, d] = await call(`/sync/v1/state?since=${known}`, null, rotated.token);
+ok("nothing new since", s === 200 && d.unchanged === true && d.docs === undefined, d);
 // Manga is no longer synced; older apps that still send it must not lose the rest of the push.
 [s, d] = await call(
   "/sync/v1/push",
@@ -343,13 +352,16 @@ ok(
   s === 200 &&
     d.results.length === 2 &&
     d.results.every((r) => r.ok) &&
-    d.results.find((r) => r.key === "p1:home")?.rev === 1,
+    d.results.find((r) => r.key === "p1:home")?.rev > 1,
   d,
 );
-[s, d] = await call("/sync/v1/state", null, rotated.token);
+[s, d] = await call(`/sync/v1/state?since=${known}`, null, rotated.token);
 ok(
   "a retired section is not stored",
-  s === 200 && d.docs.some((x) => x.key === "p1:home") && !d.docs.some((x) => x.key === "p1:manga"),
+  s === 200 &&
+    d.changes > known &&
+    d.docs.some((x) => x.key === "p1:home") &&
+    !d.docs.some((x) => x.key === "p1:manga"),
   d,
 );
 [s, d] = await call("/sync/v1/state", null);

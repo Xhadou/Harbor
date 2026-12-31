@@ -38,6 +38,8 @@ export const SKIP = {
   simkl_ratings: "a cache, filled again as titles are looked up",
   attempts: "rate-limit counters",
   handovers: "gone after ten minutes",
+  changes:
+    "a mark per account, made anew by the next write; without one a device is sent everything",
   // The secret in a session changes at every renewal, so most rows would already be refused after a
   // restore, and the rest would bring back devices that were signed out since. Signing in again is
   // all it costs, and the copies then say nothing about people's devices.

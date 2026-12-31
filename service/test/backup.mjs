@@ -93,6 +93,15 @@ const rowsOf = (db, table) =>
     .map((r) => JSON.stringify(r))
     .sort();
 
+/** The rows a restore puts back as they were: all but the documents' revisions (scripts/new-revisions.sql). */
+const asCopied = (db, table) =>
+  table === "docs"
+    ? db
+        .prepare("SELECT account, key, at, value FROM docs ORDER BY account, key")
+        .all()
+        .map((r) => JSON.stringify(r))
+    : rowsOf(db, table);
+
 const MARK = "com.apple.metadata:com_apple_backup_excludeItem";
 const marked = (dir) => spawnSync("/usr/bin/xattr", ["-p", MARK, dir]).status === 0;
 /** A private folder that already has Time Machine's mark, which tmutil needs ten seconds to set. */
@@ -304,8 +313,10 @@ const restored = node("restore.mjs", [COPY, "--local", BACK]);
 ok("restores into a new local D1", restored.code === 0, restored.out);
 if (restored.code === 0) {
   const db = new DatabaseSync(sqliteIn(BACK));
+  const day = Date.now() - 86_400_000;
+  ok("no document has its old revision", !db.prepare("SELECT 1 FROM docs WHERE rev < ?").get(day));
   for (const t of KEEP)
-    ok(`${t}: every row is the same`, rowsOf(db, t).join() === rowsOf(source, t).join());
+    ok(`${t}: every row is the same`, asCopied(db, t).join() === asCopied(source, t).join());
   const shape = (d) =>
     d
       .prepare(
@@ -595,7 +606,7 @@ const PROD = /database_id = "([^"]+)"/.exec(
   const b = new DatabaseSync(SOURCE);
   ok(
     "with every row the same",
-    KEEP.every((t) => rowsOf(a, t).join() === rowsOf(b, t).join()),
+    KEEP.every((t) => asCopied(a, t).join() === asCopied(b, t).join()),
   );
   const none = node("restore.mjs", [COPY]);
   ok("restore needs a target", none.code === 1 && /usage/.test(none.out));

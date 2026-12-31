@@ -8,7 +8,7 @@
 // large document or a profile picture is longer than that, so long rows are written in pieces here.
 //
 // A real restore, in order. (Damage from the last few days and an account that still works: use
-// `wrangler d1 time-travel` instead, it loses less.)
+// `wrangler d1 time-travel` instead, it loses less, and scripts/new-revisions.sql right after it.)
 //  1. Pick a copy from before the damage and try it with --local first; look around with
 //     `wrangler dev --persist-to <that folder>`.
 //  2. `npx wrangler d1 create harbor-service-2`, then this script with --database harbor-service-2.
@@ -38,7 +38,7 @@
 //  7. Everyone has to sign in again; sessions are not in a backup. Sign in on one device and check
 //     a profile before telling anyone.
 //  8. Delete the old database once the new one has been fine for a while.
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -115,7 +115,9 @@ function restore([file, mode, target, ...rest]) {
       throw new Fault("the target already has tables; restore into an empty database");
 
     const input = join(work, "import.sql");
-    writeFileSync(input, [...importStatements(db)].join("\n"), { mode: 0o600 });
+    // Devices still remember later revisions than the copy has.
+    const anew = readFileSync(join(SERVICE, "scripts/new-revisions.sql"), "utf8");
+    writeFileSync(input, [...importStatements(db), anew].join("\n"), { mode: 0o600 });
     wrangler(["d1", "execute", database, ...where, "-y", "--file", input], context);
 
     const got = query(database, COUNTS_SQL, where, context)[0];

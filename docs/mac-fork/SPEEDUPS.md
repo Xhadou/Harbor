@@ -1,9 +1,9 @@
 # Speedups still to be made
 
 Audit of 2026-12-31 over all five apps and the service, at Mac/Windows 1.3.0, phones 1.2.0 and TV 0.14.0.
-Tick an item when it is released, and write the measured result beside it. **Built** says what was done on
-2026-12-31 and waits for a release: all of section 1, and most of 2 to 5. Those of 2 to 5 have been tested but not
-timed. Not built: 3.1, 3.2, 3.7, 4.2, 4.3 and the owner's decisions in section 6.
+**Built** says what was done. All of it was released on 2026-12-31 (Mac/Windows 1.3.1, phones 1.2.1, TV 0.14.1), except
+what says **Unreleased**: that was built later the same day. Tested means tested, not timed, unless a time is given.
+Declined: 3.2, which made the TV slower, and 6.2.
 
 **How sure each item is**
 
@@ -100,8 +100,11 @@ Windows paths are on the Windows branch.
 - [ ] **2.6 Ratings and other public lookups still go to the far address.** Reported. Effort M. All apps, service.
       Let the Pages project pass a fixed list of public routes. _Gain:_ about 160 ms becomes 25 ms for kept answers.
       _Watch:_ never account, sync or social routes.
-      **Built** in the service only: `service/pages/forward.ts` passes a fixed list. Online since 2026-12-31. The apps still
-      have to ask the near address. Simkl's ratings stay where they are.
+      **Built** in the service only: `service/pages/forward.ts` passes a fixed list. Online since 2026-12-31. Simkl's ratings stay
+      where they are.
+      **Built** in all apps. **Unreleased.** `Kit/Base/NearDoor.swift`, `Shared/NearDoor.kt`, `src/lib/near-service.ts`: a
+      fixed list, and the service itself where the near address can't answer. Measured from here, each on a new
+      connection: about 70 ms for a kept answer against 460 to 620 ms.
 - [ ] **2.7 Mac: marks and lists on a title page wait for the awards.** Checked. Effort S. `UI/TitleModel.swift`, `load`.
       **Built.** They run beside each other.
 - [ ] **2.8 TV: cast is asked for only after the details.** Reported. Effort S. Goes with 1.3.
@@ -122,7 +125,7 @@ Windows paths are on the Windows branch.
       `UI/Picker/SourceDesk.swift`. _Gain:_ up to 1.5 s, or 4 s for some episodes, only when one addon is silent.
       **Built.** Only where every addon was asked at least 5 s before Play, so that one which is just slow isn't passed over.
 - [ ] **2.14 Service: database calls run one by one.** Reported. Effort S–M. `service/src/auth.ts`, `sync.ts`.
-      **Built.** Reads go together, and the writes of a sign-in, a recovery and a push are one transaction each. Not deployed.
+      **Built.** Reads go together, and the writes of a sign-in, a recovery and a push are one transaction each. Online since 2026-12-31.
 - [ ] **2.15 Android: web answers are not kept on disk.** Checked. Effort S. `Shared/Data.kt`, `Net.client`.
       _Watch:_ public answers only.
       **Built** for Cinemeta and Harbor's titles only, 20 MB. TMDB is left out, as its key is in the address.
@@ -132,8 +135,12 @@ Windows paths are on the Windows branch.
 - [ ] **3.1 TV: rounded corners are cut on the processor**, with a second full picture per card. Checked. Effort M.
       `TV/Cards.kt`, `TV/Preview.kt`. Aimed at the memory clean-ups that disturb scrolling. Must look identical; try one
       row on the real TV first.
+      **Built. Unreleased.** Not smoother on the test TV: 25 to 43 % late frames against 23 to 37 % before, and as many
+      clean-ups, which come from small objects and not from pictures. Kept for the memory: about 63 MB of native memory
+      instead of 105. The same row, photographed before and after, differs in single edge pixels only.
 - [ ] **3.2 TV: an older Compose than the phone's** (2024.12 against 2026.12). Checked. Effort M, mostly testing.
       The newer one can spread a row's work over several frames, which may ease the known 125 ms page cost.
+      **Tried and declined.** 43 to 51 % late frames in two runs, against 23 to 37 % with 2024.12.
 - [ ] **3.3 TV: every focus move loads a wide picture that is rarely shown.** Checked. Effort S. `TV/Preview.kt`.
       Ask after 300–400 ms of rest.
       **Built.** Asked for after 400 ms of rest.
@@ -145,6 +152,7 @@ Windows paths are on the Windows branch.
       **Built.** The page's focus keeper and lists stay the same objects until their cards change. Search still has the old way.
 - [ ] **3.7 TV and Android: sealed documents are decrypted at every read**, some on the drawing thread. Checked.
       Effort S. `Shared/Vault.kt`, `open`. See 6.3.
+      **Built. Unreleased.** Each is opened once and let go of on a profile switch and at a sign-out.
 - [ ] **3.8 TV: a trailer's player is built before a trailer is found.** Reported. Effort S. `TV/Trailer.kt`.
       **Built.** The player is made once there is something to play.
 - [ ] **3.9 Mac: Home's big pictures don't fit their own cache.** Checked. Effort S–M. `UI/ImageCache.swift`,
@@ -173,8 +181,14 @@ Windows paths are on the Windows branch.
 - [ ] **4.2 Every small change downloads the whole account first.** Checked. Effort M. All native apps.
       `Kit/Account/Vault.swift`, `Shared/Vault.kt`. Remember each document's revision and send at once. _Gain:_ half the
       requests. _Watch:_ sync code, so it needs conflict tests.
+      **Built. Unreleased.** One request a change instead of two. The revisions are kept in memory only. What leads to no
+      write is still decided on a fresh copy. Tested with three devices in random order, and against the service on this Mac.
+      Release only after the service of 4.3 is online: until then a cleared document starts at revision 1 again.
 - [ ] **4.3 Looking for changes always fetches everything.** Checked. Effort M. TV and service. Needs a counter that
       every write raises; today's `rev` can't serve as one.
+      **Built** for the service, the TV, the phones and the Mac. **Unreleased, not deployed.** Run
+      `service/migrations/0003_changes.sql` before the new code goes online, and the apps last. They work with the service
+      as it is now too, and then fetch everything as before.
 - [ ] **4.4 Mac and iPhone: a large Xtream film library is sorted again as it arrives.** Measured. Effort S.
       `Kit/LiveTV/LiveLibrary.swift`. 50,000 films: up to 5.2 s of work where 0.4 s would do. In the background.
       **Built.** New titles are sorted and merged into the order there is.
@@ -215,11 +229,19 @@ Windows paths are on the Windows branch.
 These change how something looks, behaves or is protected.
 
 - [ ] 6.1 TV: jumps land up to 1–2 s off but show a picture sooner; start after 1.0 s of film instead of 1.5.
+      **Built. Unreleased.** On the test TV the first picture after a jump came after about 0.9 s instead of 2.1, up to 2 s
+      off (a 30 Mbit/s film with 8 s between whole pictures). Starting a film took 1.3 s both ways.
 - [ ] 6.2 Windows: a shorter wait than 1.5 s before a source starts by itself, at the risk of a worse one.
+      **Declined.**
 - [ ] 6.3 Keep opened vault documents in memory. Faster, but decrypted data stays there longer.
+      **Built. Unreleased.** On Android, see 3.7.
 - [ ] 6.4 Mac: 120–160 MB for posters instead of 40, so that they don't fade in again on the way back.
+      **Built. Unreleased.** 160 MB, and 120 on a Mac with less memory. The iPhone keeps 40.
 - [ ] 6.5 Windows: awards appear a moment after the cards, so the first screen doesn't wait for a 4.2 MB file.
+      **Built. Unreleased.** The cards were there after 221 ms instead of 250, and on a PC six times slower after 1.72 s
+      instead of 1.82.
 - [ ] 6.6 Buffer size Medium to Max: read ahead as far, but start at once.
+      **Built. Unreleased.** On the Mac and Windows.
 
 ## 7. Find out first
 

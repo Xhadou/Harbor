@@ -193,6 +193,7 @@ public actor HarborAccount: SyncDocs {
     public func adopt(_ s: SignedSession) async {
         // Reset first: a renewal still on its way for the earlier session must not store over this one.
         await renewals.reset()
+        answered = [:]
         session.withLock { $0 = (s.token, s.refresh) }
         setEnded(false)
         Self.put(s, store, secrets)
@@ -302,6 +303,7 @@ public actor HarborAccount: SyncDocs {
         if let name = username, !asked, !deleted { store.set(name, for: Self.endedUser) } else { store.remove(Self.endedUser) }
         store.set(deleted ? "false" : "true", for: Self.knownKey)
         await renewals.reset()
+        answered = [:]
         let token = session.withLock { s in defer { s = (nil, nil) }; return s.token }
         setEnded(false)
         for k in [Self.leaving, "harborUser", "harborUserId", Self.tokenAt, "roster"] { store.remove(k) }
@@ -412,11 +414,30 @@ public actor HarborAccount: SyncDocs {
     /// Every document on the account: the roster from Harbor, the vault's from the own service.
     /// Both or neither: half a state would read as "the account has no vault".
     public func state() async throws -> [JSON] {
-        try await fetchState(api: api, ownSync: ownSync, isOwn: Self.isOwn) { [self] base in
-            let text = try await self.authed("\(base)/sync/v1/state")
-            guard let docs = (try? JSON(parsing: text))?["docs"]?.array else { throw unexpectedAnswer() }
-            return docs
+        try await fetchState(api: api, ownSync: ownSync, isOwn: Self.isOwn) { [self] base in try await documents(base) }
+    }
+
+    /// All of an account's documents, and the service's count of its changes they go with.
+    private struct Answered { let account: String, changes: Int, docs: [JSON] }
+
+    /// The last whole answer of each server, in memory only: the next pull asks whether anything changed since.
+    private var answered: [String: Answered] = [:]
+
+    private func documents(_ base: String) async throws -> [JSON] {
+        func ask(_ since: Int?) async throws -> JSON? {
+            let text = try await authed("\(base)/sync/v1/state\(since.map { "?since=\($0)" } ?? "")")
+            return try? JSON(parsing: text)
         }
+        let account = accountId, had = answered[base].flatMap { $0.account == account ? $0 : nil }
+        var answer = try await ask(had?.changes)
+        if let had, answer?["unchanged"]?.text == "true" {
+            if accountId == account, answer?["changes"]?.looseInt == had.changes { return had.docs }
+            answer = try await ask(nil)
+        }
+        guard let docs = answer?["docs"]?.array else { throw unexpectedAnswer() }
+        // Someone else may have signed in meanwhile. A service that doesn't count is asked for everything each time.
+        if let account, accountId == account, let changes = answer?["changes"]?.looseInt { answered[base] = Answered(account: account, changes: changes, docs: docs) } else { answered[base] = nil }
+        return docs
     }
 
     /// One write. Nil when it was taken; otherwise the server's current document, which the caller

@@ -3,6 +3,7 @@ package app.harbor.tv
 import android.content.SharedPreferences
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -47,7 +48,7 @@ internal class FakeService : SyncDocs {
     override suspend fun state(): JsonArray = JsonArray(docs.keys.mapNotNull(::doc))
     override suspend fun push(key: String, baseRev: Long, value: JsonElement?): JsonObject? {
         val rev = docs[key]?.first ?: 0L
-        if (rev != baseRev) return doc(key)
+        if (rev != baseRev) return doc(key) ?: buildJsonObject { put("key", key); put("rev", 0); put("value", JsonNull) }
         writes += key
         if (value == null) docs.remove(key) else docs[key] = rev + 1 to value
         return null
