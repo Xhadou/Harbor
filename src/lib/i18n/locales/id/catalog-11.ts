@@ -383,7 +383,7 @@ const catalog: Record<string, string> = {
   WHEN: "KAPAN",
   WIN: "MENANG",
   "WWII on Film": "PD II dalam Film",
-  "Wait before playing": "Tunggu sebelum memutar",
+  "Wait after a stall": "Tunggu setelah tersendat",
   "Wait for the upload to finish. The relay URL gets written to":
     "Tunggu hingga unggahan selesai. URL relay akan ditulis ke",
   "Wait for the upload to finish. The relay URL gets written to {code} in Harbor settings.":

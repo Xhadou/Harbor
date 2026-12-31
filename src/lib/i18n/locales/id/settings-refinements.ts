@@ -43,8 +43,8 @@ const settingsRefinements: Record<string, string> = {
     "Semua sumber subtitle menggunakan urutan bahasa pilihan yang sama.",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "Selalu meminta dekode perangkat keras. Kembali ke Otomatis jika video tidak dapat diputar.",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "Jumlah video yang disangga sebelum pemutaran dimulai. Ini bukan waktu tunggu yang tetap.",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "Jumlah video yang disangga sebelum pemutaran berlanjut saat buffer habis. Video langsung dimulai.",
   "An accent line down the side, with each line revealed as it arrives.":
     "Garis berwarna aksen di samping, dengan tiap baris teks muncul saat diterima.",
   "Anime Shaders": "Shader anime",

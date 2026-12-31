@@ -43,8 +43,8 @@ const settingsRefinements: Record<string, string> = {
     "सभी उपशीर्षक स्रोत एक ही पसंदीदा भाषा क्रम का उपयोग करते हैं।",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "हमेशा हार्डवेयर डिकोडिंग का अनुरोध करता है। वीडियो न चले तो वापस ऑटो चुनें।",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "चलना शुरू होने से पहले बफ़र किए जाने वाले वीडियो की मात्रा। यह लोड होने की तय प्रतीक्षा अवधि नहीं है।",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "बफ़र ख़त्म होने पर दोबारा चलने से पहले बफ़र किए जाने वाले वीडियो की मात्रा। वीडियो तुरंत शुरू होता है।",
   "An accent line down the side, with each line revealed as it arrives.":
     "किनारे पर ऐक्सेंट रंग की रेखा, और हर पंक्ति आते ही दिखाई देती है।",
   "Anime Shaders": "एनीमे शेडर",

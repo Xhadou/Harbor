@@ -41,8 +41,8 @@ const settingsRefinements: Record<string, string> = {
     "所有字幕来源共用同一语言优先顺序。",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "始终请求硬件解码。若视频无法播放，请改回“自动”。",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "开始播放前缓冲的视频量。这不是固定的加载等待时间。",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "缓冲耗尽后继续播放前缓冲的视频量。视频会立即开始。",
   "An accent line down the side, with each line revealed as it arrives.":
     "侧边显示强调色线条，文字逐行随接收显示。",
   "Anime Shaders": "动画着色器",

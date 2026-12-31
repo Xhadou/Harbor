@@ -43,8 +43,8 @@ const settingsRefinements: Record<string, string> = {
     "Tüm altyazı kaynakları aynı tercih edilen dil sırasını kullanır.",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "Her zaman donanım çözme ister. Bir video oynatılmazsa Otomatik'e dönün.",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "Oynatma başlamadan önce arabelleğe alınan video miktarıdır. Sabit bir yükleme bekleme süresi değildir.",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "Arabellek boşaldığında oynatma sürmeden önce arabelleğe alınan video miktarıdır. Video hemen başlar.",
   "An accent line down the side, with each line revealed as it arrives.":
     "Yanda vurgu renginde bir çizgi; her metin satırı geldikçe görünür.",
   "Anime Shaders": "Anime gölgelendiricileri",

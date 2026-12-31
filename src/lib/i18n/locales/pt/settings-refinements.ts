@@ -43,8 +43,8 @@ const settingsRefinements: Record<string, string> = {
     "Todas as fontes de legendas usam a mesma ordem de preferência de idiomas.",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "Sempre solicita decodificação por hardware. Volte para Automático se um vídeo não reproduzir.",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "Quantidade de vídeo armazenada no buffer antes da reprodução. Não é um tempo fixo de carregamento.",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "Quantidade de vídeo armazenada no buffer antes de continuar quando ele acaba. O vídeo começa na hora.",
   "An accent line down the side, with each line revealed as it arrives.":
     "Uma linha lateral na cor de destaque, com cada linha de texto aparecendo conforme chega.",
   "Anime Shaders": "Shaders de anime",

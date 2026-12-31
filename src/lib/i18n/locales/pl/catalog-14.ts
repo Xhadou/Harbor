@@ -581,7 +581,7 @@ const catalog14: Record<string, string> = {
   WHEN: "GDY",
   WIN: "WYGRANA",
   "WWII on Film": "II wojna światowa na filmie",
-  "Wait before playing": "Oczekiwanie przed odtwarzaniem",
+  "Wait after a stall": "Oczekiwanie po zacięciu",
   "Wait for the upload to finish. The relay URL gets written to":
     "Poczekaj na zakończenie przesyłania. Adres URL przekaźnika zostanie zapisany w",
   "Wait for the upload to finish. The relay URL gets written to {code} in Harbor settings.":

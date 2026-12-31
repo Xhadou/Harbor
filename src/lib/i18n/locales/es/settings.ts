@@ -1674,7 +1674,7 @@ const settings: Record<string, string> = {
   "View all": "Ver todo",
   "Vocal clarity": "Claridad de las voces",
   "Volume control": "Control de volumen",
-  "Wait before playing": "Espera antes de reproducir",
+  "Wait after a stall": "Espera tras una interrupción",
   "Wait for the upload to finish. The relay URL gets written to":
     "Espera a que finalice la carga. La URL del retransmisor se guarda en",
   "Wait for the upload to finish. The relay URL gets written to {code} in Harbor settings.":

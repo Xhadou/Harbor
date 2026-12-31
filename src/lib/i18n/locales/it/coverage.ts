@@ -1098,7 +1098,7 @@ const coverage: Record<string, string> = {
   Adaptive: "Adattivo",
   "Reads ahead": "Lettura anticipata",
   "Memory cap": "Limite di memoria",
-  "Wait before playing": "Attesa prima della riproduzione",
+  "Wait after a stall": "Attesa dopo un blocco",
   "Holds up to {size} in memory while a video plays.":
     "Tiene in memoria fino a {size} durante la riproduzione di un video.",
   "Harbor sizes the head start for each title and grows it once playback settles. Right for almost everyone.":

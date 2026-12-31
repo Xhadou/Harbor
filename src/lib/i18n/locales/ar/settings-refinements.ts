@@ -44,8 +44,8 @@ const settingsRefinements: Record<string, string> = {
     "تستخدم جميع مصادر الترجمة ترتيب اللغات المفضّلة نفسه.",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "يطلب فك الترميز بالأجهزة دائمًا. عُد إلى الوضع التلقائي إذا تعذّر تشغيل فيديو.",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "مقدار الفيديو الذي يُخزَّن مؤقتًا قبل بدء التشغيل. لا يضيف ذلك مدة انتظار ثابتة.",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "مقدار الفيديو الذي يُخزَّن مؤقتًا قبل متابعة التشغيل بعد نفاده. يبدأ الفيديو فورًا.",
   "An accent line down the side, with each line revealed as it arrives.":
     "خط جانبي بلون التمييز، مع إظهار كل سطر عند وروده.",
   "Anime Shaders": "تأثيرات تظليل الأنمي",

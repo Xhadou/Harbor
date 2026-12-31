@@ -42,8 +42,8 @@ const settingsRefinements: Record<string, string> = {
     "すべての字幕ソースで同じ言語の優先順位を使用します。",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "常にハードウェアデコードを要求します。動画を再生できない場合は「自動」に戻してください。",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "再生開始前にバッファリングする動画の量です。読み込み待ち時間を固定する設定ではありません。",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "バッファが空になったとき、再生を再開する前にためる動画の量です。動画はすぐに始まります。",
   "An accent line down the side, with each line revealed as it arrives.":
     "横にアクセントカラーの線を添え、テキストを届いた行から表示します。",
   "Anime Shaders": "アニメ用シェーダー",

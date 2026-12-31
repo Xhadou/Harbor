@@ -8877,22 +8877,22 @@
     "tr": "On dakikaya kadar ileriyi okur. Kararsız bağlantıya yardımcı olmak için daha çok bellek kullanır.",
     "vi": "Đọc trước tối đa mười phút. Dùng nhiều bộ nhớ hơn để hỗ trợ kết nối không ổn định."
   },
-  "Reads up to thirty minutes ahead. Uses the most memory and may take longer to start.": {
-    "ar": "يقرأ حتى ثلاثين دقيقة مسبقًا. يستخدم أكبر قدر من الذاكرة وقد يستغرق وقتًا أطول للبدء.",
-    "zh": "最多提前读取三十分钟。占用内存最多，启动可能较慢。",
-    "fr": "Lit jusqu'à trente minutes d'avance. Utilise le plus de mémoire et peut mettre plus de temps à démarrer.",
-    "de": "Liest bis zu dreißig Minuten voraus. Braucht am meisten Speicher und startet eventuell langsamer.",
-    "hi": "तीस मिनट तक आगे पढ़ता है। सबसे ज़्यादा मेमोरी लेता है और शुरू होने में अधिक समय लग सकता है।",
-    "id": "Membaca hingga tiga puluh menit ke depan. Memakai memori paling banyak dan mungkin lebih lama dimulai.",
-    "it": "Legge fino a trenta minuti in anticipo. Usa più memoria di tutti e può impiegare di più a partire.",
-    "ja": "最大30分先まで読み込みます。メモリを最も多く使い、開始に時間がかかることがあります。",
-    "ko": "최대 30분 앞까지 읽습니다. 메모리를 가장 많이 쓰며 시작이 더 오래 걸릴 수 있습니다.",
-    "pl": "Wczytuje do trzydziestu minut naprzód. Zużywa najwięcej pamięci i może dłużej się uruchamiać.",
-    "pt": "Lê até trinta minutos à frente. Usa mais memória e pode demorar mais para começar.",
-    "ru": "Загружает до тридцати минут вперёд. Занимает больше всего памяти и может запускаться дольше.",
-    "es": "Lee hasta treinta minutos por adelantado. Usa la mayor cantidad de memoria y puede tardar más en empezar.",
-    "tr": "Otuz dakikaya kadar ileriyi okur. En çok belleği kullanır ve başlaması daha uzun sürebilir.",
-    "vi": "Đọc trước tối đa ba mươi phút. Dùng nhiều bộ nhớ nhất và có thể mất nhiều thời gian hơn để bắt đầu."
+  "Reads up to thirty minutes ahead. Uses the most memory.": {
+    "ar": "يقرأ حتى ثلاثين دقيقة مقدمًا. يستخدم أكبر قدر من الذاكرة.",
+    "zh": "最多提前读取三十分钟。占用内存最多。",
+    "fr": "Lit jusqu’à trente minutes en avance. Utilise le plus de mémoire.",
+    "de": "Liest bis zu dreißig Minuten voraus. Braucht am meisten Speicher.",
+    "hi": "तीस मिनट तक आगे पढ़ता है। सबसे ज़्यादा मेमोरी इस्तेमाल करता है।",
+    "id": "Membaca hingga tiga puluh menit ke depan. Memakai memori paling banyak.",
+    "it": "Legge fino a trenta minuti in anticipo. Usa più memoria di tutti.",
+    "ja": "最大30分先まで読み込みます。メモリの使用量が最も多くなります。",
+    "ko": "최대 30분 앞까지 읽습니다. 메모리를 가장 많이 사용합니다.",
+    "pl": "Czyta do trzydziestu minut naprzód. Zużywa najwięcej pamięci.",
+    "pt": "Lê até trinta minutos à frente. É o que mais usa memória.",
+    "ru": "Читает до тридцати минут вперёд. Использует больше всего памяти.",
+    "es": "Lee hasta treinta minutos por adelantado. Es el que más memoria usa.",
+    "tr": "Otuz dakikaya kadar ileriyi okur. En çok belleği kullanır.",
+    "vi": "Đọc trước tới ba mươi phút. Dùng nhiều bộ nhớ nhất."
   },
   "A title's page shows two of these: IMDb and Rotten Tomatoes, or the next best it has. An anime's page shows three, MyAnimeList first.": {
     "ar": "تعرض صفحة العنوان اثنين من هذه: IMDb وRotten Tomatoes، أو أفضل ما يتوفر بعدهما. وتعرض صفحة الأنمي ثلاثة، أولها MyAnimeList.",

@@ -916,7 +916,7 @@ const playback: Record<string, string> = {
   Adaptive: "自适应",
   "Reads ahead": "预读时长",
   "Memory cap": "内存上限",
-  "Wait before playing": "播放前等待",
+  "Wait after a stall": "卡顿后等待",
   "Holds up to {size} in memory while a video plays.": "播放视频时最多占用 {size} 内存。",
   "Harbor sizes the head start for each title and grows it once playback settles. Right for almost everyone.":
     "Harbor 会为每部作品自动调整提前缓冲量，并在播放稳定后逐步增加。适合绝大多数人。",

@@ -112,7 +112,7 @@ public struct MpvTuning: Sendable {
             self = s?.string("mpvBufferSize").flatMap(BufferSize.init(rawValue:)) ?? (s?.bool("mpvBufferBoost") == true ? .large : .auto)
         }
 
-        /// Seconds cached, seconds read ahead, megabytes ahead and behind, and the wait before playing on.
+        /// Seconds cached, seconds read ahead, megabytes ahead and behind, and the wait before playing on after it ran out: a film starts at once.
         var numbers: (cache: Int, ahead: Int, max: Double, back: Double, wait: Int)? {
             switch self {
             case .auto: nil
@@ -134,7 +134,7 @@ public struct MpvTuning: Sendable {
             }
             return [
                 ("cache-secs", String(n.cache)), ("demuxer-max-bytes", "\(Int(n.max))MiB"), ("demuxer-max-back-bytes", "\(Int(n.back))MiB"),
-                ("demuxer-readahead-secs", String(n.ahead)), ("cache-pause-initial", n.wait > 0 ? "yes" : "no"), ("cache-pause-wait", String(n.wait)),
+                ("demuxer-readahead-secs", String(n.ahead)), ("cache-pause-initial", "no"), ("cache-pause-wait", String(n.wait)),
             ]
         }
     }

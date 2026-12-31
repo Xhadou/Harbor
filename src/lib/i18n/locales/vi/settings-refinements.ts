@@ -43,8 +43,8 @@ const settingsRefinements: Record<string, string> = {
     "Tất cả nguồn phụ đề dùng chung thứ tự ngôn ngữ ưu tiên.",
   "Always requests hardware decoding. Switch back to Auto if a video will not play.":
     "Luôn yêu cầu giải mã bằng phần cứng. Chuyển lại Tự động nếu không phát được video.",
-  "Amount of video buffered before playback starts. This is not a fixed loading delay.":
-    "Lượng video được lưu đệm trước khi bắt đầu phát. Đây không phải thời gian chờ tải cố định.",
+  "Amount of video buffered before playback goes on when it ran out. A video starts at once.":
+    "Lượng video được lưu đệm trước khi phát tiếp khi bộ đệm đã cạn. Video bắt đầu ngay.",
   "An accent line down the side, with each line revealed as it arrives.":
     "Một đường màu nhấn ở bên cạnh, từng dòng chữ hiện ra khi nhận được.",
   "Anime Shaders": "Bộ đổ bóng anime",

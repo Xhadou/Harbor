@@ -27,7 +27,7 @@ const DESCRIPTIONS: Record<BufferSizeId, string> = {
   small: "Uses less memory and starts quickly. Best for a stable connection.",
   medium: "Reads up to two minutes ahead to cover brief connection drops.",
   large: "Reads up to ten minutes ahead. Uses more memory to help with an unstable connection.",
-  max: "Reads up to thirty minutes ahead. Uses the most memory and may take longer to start.",
+  max: "Reads up to thirty minutes ahead. Uses the most memory.",
 };
 
 export function BufferSizeSection() {
@@ -55,9 +55,9 @@ export function BufferSizeSection() {
       readout: profile ? formatBufferMemory(totalBytes) : adaptive,
     },
     {
-      caption: t("Wait before playing"),
+      caption: t("Wait after a stall"),
       desc: t(
-        "Amount of video buffered before playback starts. This is not a fixed loading delay.",
+        "Amount of video buffered before playback goes on when it ran out. A video starts at once.",
       ),
       readout: !profile
         ? adaptive

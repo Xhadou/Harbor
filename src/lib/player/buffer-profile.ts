@@ -153,7 +153,8 @@ export function bufferMpvLines(id: BufferSizeId, totalPhysBytes?: number): strin
     `demuxer-max-bytes=${formatMpvBytes(profile.maxBytes)}`,
     `demuxer-max-back-bytes=${formatMpvBytes(profile.maxBackBytes)}`,
     `demuxer-readahead-secs=${profile.readaheadSecs}`,
-    `cache-pause-initial=${profile.pauseWaitSecs > 0 ? "yes" : "no"}`,
+    // The wait is for a cache that ran empty: a film starts with its first pictures, whatever the size.
+    "cache-pause-initial=no",
     `cache-pause-wait=${profile.pauseWaitSecs}`,
   ];
 }

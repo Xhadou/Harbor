@@ -1966,7 +1966,7 @@ const settings: Record<string, string> = {
   Adaptive: "自動調整",
   "Reads ahead": "先読み",
   "Memory cap": "メモリ上限",
-  "Wait before playing": "再生開始までの待機",
+  "Wait after a stall": "途切れた後の待機",
   "Holds up to {size} in memory while a video plays.":
     "動画の再生中、最大{size}をメモリに保持します。",
   "Harbor sizes the head start for each title and grows it once playback settles. Right for almost everyone.":
