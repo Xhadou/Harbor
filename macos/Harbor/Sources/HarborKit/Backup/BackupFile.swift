@@ -44,11 +44,12 @@ public struct BackupFile: Sendable {
         let wanted = BackupSection.allCases.filter(wanted.contains)
         var data = entries.filter { portable($0.key) && !$0.key.hasPrefix("harbor.vault-key.") && wanted.contains(BackupSection.of($0.key)) }
         var secret: [String: String] = [:]
-        // Some playlists carry a password: without its own part they stay out altogether, whoever's they are.
-        for (k, full) in data where k == playlists || k.hasPrefix(playlists + ".") {
-            let plain = withoutXtream(full)
-            data[k] = plain
-            if wanted.contains(.iptvCredentials), plain != full { secret[k] = full }
+        let addresses = addonAddresses(entries)
+        for (k, full) in data where !BackupSection.of(k).secret {
+            let (open, parts) = inTheOpen(k, full, addresses)
+            guard !parts.isEmpty else { continue }
+            data[k] = open
+            if parts.allSatisfy(wanted.contains) { secret[k] = full }
         }
         for (k, v) in data where BackupSection.of(k).secret { secret[k] = v; data[k] = nil }
         var out = BackupFile(app: app, exportedAt: now.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)), data: data, sections: wanted)
@@ -63,8 +64,47 @@ public struct BackupFile: Sendable {
     /// The parts `entries` has something for.
     public static func parts(_ entries: [String: String]) -> [BackupSection] {
         var held = Set(entries.keys.filter(portable).map(BackupSection.of))
-        if entries.contains(where: { ($0.key == playlists || $0.key.hasPrefix(playlists + ".")) && withoutXtream($0.value) != $0.value }) { held.insert(.iptvCredentials) }
+        for (k, v) in entries where portable(k) && !BackupSection.of(k).secret { held.formUnion(inTheOpen(k, v, []).parts) }
         return BackupSection.allCases.filter(held.contains)
+    }
+
+    /// What of an entry can be read by anyone who has the file (nil: nothing), and the parts that must be wanted for all of it to be saved, sealed.
+    private static func inTheOpen(_ key: String, _ full: String, _ addresses: [String]) -> (open: String?, parts: [BackupSection]) {
+        var open: String? = full, parts: [BackupSection] = []
+        func step(_ part: BackupSection, _ next: String?) {
+            if next != open { parts.append(part) }
+            open = next
+        }
+        if key == playlists || key.hasPrefix(playlists + ".") { step(.iptvCredentials, withoutXtream(full)) }
+        if key == "harbor.settings" || key.hasPrefix("harbor.settings.") { step(.webhooks, withoutWebhooks(full)) }
+        // Wherever else an addon's address may have ended up.
+        if let now = open { step(.addons, addresses.reduce(now) { $0.replacing($1, with: "") }) }
+        return (open, parts)
+    }
+
+    /// Settings without the webhooks when those hold an address: whoever has it can post to the channel.
+    static func withoutWebhooks(_ raw: String) -> String {
+        guard var o = (try? JSON(parsing: raw))?.object, o["webhooks"]?.object?.contains(where: { $0.value.string?.nilIfBlank != nil }) == true else { return raw }
+        o["webhooks"] = nil
+        return JSON.object(o).serialized
+    }
+
+    /// The addon addresses in `entries` that say more than a host, longest first, without `/manifest.json`.
+    static func addonAddresses(_ entries: [String: String]) -> [String] {
+        var found: Set<String> = []
+        func add(_ at: String?) {
+            guard var base = at?.removeSuffix("/manifest.json") else { return }
+            while base.hasSuffix("/") { base.removeLast() }
+            if base.contains(/^\w+:\/\/[^\/?]+[\/?]./) || base.contains(/^\w+:\/\/[^\/]*@/) { found.insert(base) }
+        }
+        for (k, v) in entries where BackupSection.of(k) == .addons {
+            for e in (try? JSON(parsing: v))?.array ?? [] {
+                add(e.string)
+                for f in ["transportUrl", "url"] { add(e[f]?.string) }
+                for u in e["urls"]?.array ?? [] { add(u.string) }
+            }
+        }
+        return found.sorted { ($0.count, $0) > ($1.count, $1) }
     }
 
     /// The playlists without those that hold a password; nil when none are left. What can't be read stays as it is.

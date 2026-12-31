@@ -194,6 +194,11 @@ const files = {
   ),
   onlySettings: await make(["settings"], null),
 };
+// Up to 1.3.1 the addons were saved in the open.
+fill();
+const before = await backup.buildBackup([...backup.DEFAULT_BACKUP_SECTIONS, "addons"]);
+before.exportedAt = "2026-01-02T03:04:05.000Z";
+files.before = JSON.stringify(before, null, 2);
 // The oldest files: no list of parts, nothing sealed, keys in the settings themselves.
 fill();
 const old = await backup.buildBackup(all);
@@ -213,6 +218,7 @@ const sections = Object.fromEntries(
     "harbor.discover.libImported",
     "harbor.discover.x",
     "harbor.addons.disabled.default",
+    "harbor.addon_origins.v1",
     "harbor.iptv.playlists.v1",
     "harbor.localcw.private.v1.default",
     "harbor.resume.private.v1.default",

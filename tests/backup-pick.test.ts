@@ -300,3 +300,97 @@ test("restored settings replace the newer copy on disk, and only when there are 
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: held });
   }
 });
+
+test("addresses with keys in them need the passphrase, wherever they are stored", async () => {
+  const at = "https://addon.example.org/debrid=hidden-key";
+  const plain = "https://open.example.org";
+  const settings = {
+    subFontSize: 41,
+    webhooks: { discordUrl: "https://discord.example/hidden-hook", telegramUrl: "" },
+  };
+  const stored = new Map([
+    ["harbor.settings", JSON.stringify(settings)],
+    [
+      "harbor.installed-addons.default",
+      JSON.stringify([
+        { id: "a", transportUrl: `${at}/manifest.json` },
+        { id: "b", transportUrl: `${plain}/manifest.json` },
+      ]),
+    ],
+    ["harbor.addonOrder", JSON.stringify([`${at}/manifest.json`])],
+    ["harbor.addon_origins.v1", JSON.stringify({ [at]: "stremio" })],
+    ["harbor.somewhere.else", JSON.stringify({ poster: `${at}/p.jpg`, home: `${plain}/x` })],
+  ]);
+  const before = new Map(stored);
+  const held = globalThis.localStorage;
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      get length() {
+        return stored.size;
+      },
+      key: (i: number) => [...stored.keys()][i] ?? null,
+      getItem: (key: string) => stored.get(key) ?? null,
+    },
+  });
+  try {
+    const backup = loadBackup({
+      "@/lib/secret-store": {
+        isSecretKey,
+        getAllSecrets: () => ({}),
+        setSecret() {},
+        secretKeyForProfile: (key: string) => key,
+        flushSecrets: async () => {},
+      },
+      "@/lib/local-library": {
+        localLibraryReady: async () => {},
+        readLocalLibrary: () => ({}),
+        restoreLocalLibrary() {},
+      },
+      "@/lib/storage-recovery": {
+        setItemWithRecovery: (key: string, value: string) => !!stored.set(key, value),
+      },
+    });
+    const make = async (sections: Parameters<typeof backup.buildBackup>[0], pass: string | null) =>
+      backup.sealBackupCredentials(await backup.buildBackup(sections), pass);
+
+    const usual = await make([...backup.DEFAULT_BACKUP_SECTIONS], null);
+    assert.doesNotMatch(JSON.stringify(usual), /hidden/);
+    assert.equal(usual.sealed, undefined);
+    assert.equal(usual.data["harbor.settings"], '{"subFontSize":41}');
+    assert.equal(
+      usual.data["harbor.somewhere.else"],
+      JSON.stringify({ poster: "/p.jpg", home: `${plain}/x` }),
+    );
+    assert.ok(!Object.keys(usual.data).some((key) => key.includes("addon")));
+    await assert.rejects(make(["settings", "webhooks"], null));
+    await assert.rejects(make(["addons"], null));
+
+    const all = await make(
+      backup.BACKUP_SECTIONS.map((s) => s.key),
+      "correct horse",
+    );
+    assert.doesNotMatch(JSON.stringify(all), /hidden/);
+    const opened = await backup.openBackupCredentials(all, "correct horse");
+    for (const [key, value] of before) assert.equal(opened.data[key], value, key);
+
+    // One without the other.
+    const some = await make(["settings", "addons"], "correct horse");
+    assert.doesNotMatch(JSON.stringify(some), /hidden/);
+    const { data } = await backup.openBackupCredentials(some, "correct horse");
+    assert.equal(data["harbor.settings"], '{"subFontSize":41}');
+
+    // Restored without them, the webhooks in use stay; with them, the file's come back.
+    const own = { discordUrl: "https://discord.example/own", telegramUrl: "" };
+    stored.set("harbor.settings", JSON.stringify({ subFontSize: 20, webhooks: own }));
+    await backup.applyBackup(usual);
+    assert.deepEqual(JSON.parse(stored.get("harbor.settings")!), {
+      subFontSize: 41,
+      webhooks: own,
+    });
+    await backup.applyBackup(opened);
+    assert.deepEqual(JSON.parse(stored.get("harbor.settings")!), settings);
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: held });
+  }
+});

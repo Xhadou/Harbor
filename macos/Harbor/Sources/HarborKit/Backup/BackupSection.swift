@@ -9,6 +9,8 @@ public enum BackupSection: String, CaseIterable, Sendable {
     case profiles
     case sessions
     case apiKeys
+    /// They are part of the settings, which are saved without them.
+    case webhooks
     case watchlist
     case watchProgress
     case searchHistory
@@ -27,6 +29,7 @@ public enum BackupSection: String, CaseIterable, Sendable {
         case .profiles: trKey("Profiles")
         case .sessions: trKey("Service sign-ins")
         case .apiKeys: trKey("API keys")
+        case .webhooks: trKey("Webhook addresses")
         case .watchlist: trKey("Watchlist & favorites")
         case .watchProgress: trKey("Watch progress & history")
         case .searchHistory: trKey("Search history")
@@ -46,6 +49,7 @@ public enum BackupSection: String, CaseIterable, Sendable {
         case .addons: trKey("Your installed addons, their order, and which ones are disabled.")
         case .sessions: trKey("Your saved Trakt, Simkl, MAL, AniList, Letterboxd, Nuvio, Last.fm and media server logins, and the Harbor account.")
         case .apiKeys: trKey("The keys and tokens typed into Settings: TMDB, debrid services, subtitles and the rest.")
+        case .webhooks: trKey("Where your alerts go on Discord and Telegram.")
         case .watchlist: trKey("Your watchlist, local library, custom lists, collections, and favorites.")
         case .watchProgress: trKey("Resume positions, watched flags, playback history, and manual watch marks.")
         case .searchHistory: trKey("Your recent search queries.")
@@ -59,10 +63,10 @@ public enum BackupSection: String, CaseIterable, Sendable {
         }
     }
 
-    /// Holds sign-ins or keys, which only go into a file sealed with a passphrase.
+    /// Holds sign-ins or keys, which only go into a file sealed with a passphrase. An addon's address often has one in it.
     public var secret: Bool {
         switch self {
-        case .sessions, .apiKeys, .iptvCredentials: true
+        case .addons, .sessions, .apiKeys, .webhooks, .iptvCredentials: true
         default: false
         }
     }
@@ -77,7 +81,7 @@ public enum BackupSection: String, CaseIterable, Sendable {
             "harbor.library.tab", "harbor.library.hide-watched", "harbor.scroll.v1"
         ]
         case .settings: ["harbor.settings", "harbor.settingsNew.v1", "harbor.parental"]
-        case .addons: ["harbor.installed-addons", "harbor.addons.", "harbor.addonOrder", "harbor.addonOrderBackups", "harbor.sa.v1."]
+        case .addons: ["harbor.installed-addons", "harbor.addons.", "harbor.addonOrder", "harbor.addonOrderBackups", "harbor.addon_origins.", "harbor.sa.v1."]
         case .profiles: ["harbor.profiles.v1", "harbor.profile.lastSelectAt", "harbor.pickerShown"]
         case .sessions: [
             "harbor.trakt.session.v1", "harbor.simkl.session.v1", "harbor.mal.session.v1", "harbor.anilist.session.v1", "harbor.letterboxd.session.v1",
@@ -97,7 +101,7 @@ public enum BackupSection: String, CaseIterable, Sendable {
         case .searchHistory: ["harbor.search.recent"]
         case .playerLayouts: ["harbor.player.", "harbor.sub.presets.v1"]
         case .iptv: ["harbor.iptv.", "harbor.guide.style"]
-        case .iptvCredentials: []
+        case .webhooks, .iptvCredentials: []
         case .feedDiscover: ["harbor.feed", "harbor.discover."]
         case .miscState: [
             "harbor.onboarding", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1", "harbor.surprise.recent.v1", "harbor.voyage.v1",

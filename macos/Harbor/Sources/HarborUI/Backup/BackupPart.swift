@@ -108,6 +108,8 @@ private struct ExportDialog: View {
     @Environment(\.layoutDirection) private var direction
     private var leftToRight: Bool { direction == .leftToRight }
     private var sealing: Bool { picked.contains(where: \.secret) }
+    /// Something of these is there, and none of it goes along.
+    private var left: Bool { let kept: Set<BackupSection> = [.addons, .webhooks]; return !kept.isDisjoint(with: parts) && kept.isDisjoint(with: picked) }
     private var tooShort: Bool { passphrase.utf16.count < SealedEntries.shortest }
     private var ready: Bool { !picked.isEmpty && !busy && (!sealing || (!tooShort && again == passphrase)) }
     private var problem: String? {
@@ -150,6 +152,11 @@ private struct ExportDialog: View {
                 }
                 .onKeyPress(.space) { lit.map(flip); return .handled }
             }
+            if left {
+                Text(tr("Addons and webhooks aren't included, because their addresses can hold private keys. Choose them to save them with a passphrase."))
+                    .font(.system(size: 13)).foregroundStyle(Theme.inkMuted).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity)
+            }
             if sealing {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(tr("Sign-ins and keys are sealed in the file with a passphrase. Restoring them needs the same passphrase; nothing can recover it if it is lost."))
@@ -171,6 +178,7 @@ private struct ExportDialog: View {
         }
         .frame(width: 700)
         .animation(Motion.quick, value: sealing)
+        .animation(Motion.quick, value: left)
         .animation(Motion.quick, value: problem)
         .task { onList = true; try? await Task.sleep(for: .milliseconds(120)); onList = true }
     }
@@ -240,7 +248,9 @@ private struct RestoreDialog: View {
             }
             if file.sealed != nil {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(tr("Its sign-ins and keys are sealed with a passphrase. Enter it to restore them too, or restore everything else without them."))
+                    Text(file.sections?.contains(.addons) == true
+                        ? tr("Its sign-ins, keys and addons are sealed with a passphrase. Enter it to restore them too, or restore everything else without them.")
+                        : tr("Its sign-ins and keys are sealed with a passphrase. Enter it to restore them too, or restore everything else without them."))
                         .font(.system(size: 13)).foregroundStyle(Theme.inkMuted).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                     SettingField(placeholder: tr("Passphrase"), text: $passphrase, secure: true, width: 560, focus: $typing, submit: { if !passphrase.isEmpty { go(passphrase) } })
                 }

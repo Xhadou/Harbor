@@ -53,6 +53,13 @@ const usage: Record<string, string> = {
   "The stream cache is in use. Stop what plays, and let torrent downloads finish.":
     "O cache de stream está em uso. Pare a reprodução e deixe os downloads de torrent terminarem.",
   "Some of these were saved by other profiles.": "Alguns destes foram salvos por outros perfis.",
+  "Webhook addresses": "Endereços dos webhooks",
+  "Where your alerts go on Discord and Telegram.":
+    "Para onde vão seus alertas no Discord e no Telegram.",
+  "Addons and webhooks aren't included, because their addresses can hold private keys. Choose them to save them with a passphrase.":
+    "Addons e webhooks não estão incluídos porque seus endereços podem conter chaves privadas. Selecione-os para salvá-los com uma frase secreta.",
+  "Its sign-ins, keys and addons are sealed with a passphrase. Enter it to restore them too, or restore everything else without them.":
+    "Os logins, as chaves e os addons dele estão selados com uma frase secreta. Digite-a para restaurá-los também, ou restaure todo o resto sem eles.",
 };
 
 export default usage;

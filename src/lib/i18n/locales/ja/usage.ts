@@ -50,6 +50,12 @@ const usage: Record<string, string> = {
     "ストリームキャッシュは使用中です。再生を止め、torrent のダウンロードが終わるまでお待ちください。",
   "Some of these were saved by other profiles.":
     "この中には、ほかのプロフィールが保存したものも含まれます。",
+  "Webhook addresses": "Webhookのアドレス",
+  "Where your alerts go on Discord and Telegram.": "DiscordとTelegramで通知が届く場所。",
+  "Addons and webhooks aren't included, because their addresses can hold private keys. Choose them to save them with a passphrase.":
+    "アドオンとWebhookは、アドレスに秘密のキーが含まれることがあるため、含まれていません。選択すると、パスフレーズ付きで保存できます。",
+  "Its sign-ins, keys and addons are sealed with a passphrase. Enter it to restore them too, or restore everything else without them.":
+    "サインイン、キー、アドオンはパスフレーズで封印されています。入力してこれらも復元するか、これらを除いてそれ以外をすべて復元してください。",
 };
 
 export default usage;
