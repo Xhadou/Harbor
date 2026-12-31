@@ -130,7 +130,6 @@ public struct CarryOver {
         // Its last language, for the screens before a profile is picked.
         let active = Self.object(old.local["harbor.settings"])
         put("uiLanguage", active.string("uiLanguage") ?? document.string("uiLanguage"), as: "settings of this Mac")
-        if old.local["harbor.mac.settings.showAll"] == "1" { put("settings.showMore", "1", as: "settings of this Mac") }
     }
 
     private mutating func fill(_ device: DeviceSettings, _ document: JSON.Object, _ owner: String?) {

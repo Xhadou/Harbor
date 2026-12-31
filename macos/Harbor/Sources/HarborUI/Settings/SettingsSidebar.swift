@@ -23,19 +23,10 @@ struct SettingsSidebar: View {
             }
             .sidebarWell()
 
-            List(selection: Binding<String?>(get: { center.query.isEmpty ? center.page : nil }, set: pick)) {
+            List(selection: Binding<String?>(get: { center.query.isEmpty ? listed : nil }, set: pick)) {
                 if center.query.isEmpty {
-                    Section {
-                        ForEach(SettingsCatalog.pages.filter { !$0.more }) { row($0) }
-                        if center.showMore { ForEach(SettingsCatalog.pages.filter(\.more)) { row($0) } }
-                    }
-                    Section {
-                        Label { Text(center.showMore ? tr("Fewer settings") : tr("More settings")) } icon: {
-                            Image(systemName: "ellipsis.circle").foregroundStyle(Self.tint)
-                        }
-                        .quietSelection()
-                        .tag("more")
-                    }
+                    Section { ForEach(SettingsCatalog.pages.filter { $0.under == nil && $0.id != SettingsCatalog.more.id }) { row($0) } }
+                    Section { row(SettingsCatalog.more) }
                 } else {
                     results
                 }
@@ -50,6 +41,9 @@ struct SettingsSidebar: View {
             index = SettingsCatalog.search(hits)
         }
     }
+
+    /// The open page's row: one of the "More settings" is under that one.
+    private var listed: String { SettingsCatalog.page(center.page)?.under == nil ? center.page : SettingsCatalog.more.id }
 
     private func row(_ p: SettingsPage) -> some View {
         Label { Text(tr(p.label)) } icon: { Image(systemName: p.symbol).foregroundStyle(Self.tint) }.quietSelection().tag(p.id)
@@ -93,7 +87,6 @@ struct SettingsSidebar: View {
 
     private func pick(_ id: String?) {
         guard let id else { return }
-        if id == "more" { withAnimation(Motion.quick) { center.showMore.toggle() }; return }
         if id.hasPrefix("hit:") {
             if let h = hits.first(where: { "hit:" + $0.id == id }) { open(h) }
         } else if center.query.isEmpty ? id != center.page || !center.inner.isEmpty : true {

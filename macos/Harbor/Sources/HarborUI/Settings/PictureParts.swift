@@ -389,7 +389,8 @@ struct SmartCreditPart: View {
 // MARK: The pages
 
 extension SettingsCatalog {
-    static let motion = SettingsPage(id: "anime", label: trKey("Anime"), symbol: "sparkles.tv", more: true, tabs: [
+    static let motion = SettingsPage(id: "anime", label: trKey("Smooth motion"), symbol: "film.stack", under: .playback,
+                                                    about: trKey("Make camera movement look smoother."), tabs: [
         SettingsTab(id: "smooth", label: trKey("Motion"), sections: [
             SettingsSection(title: trKey("Smooth motion"), rows: [
                 toggle("playerMotionInterp", trKey("Motion smoothing"),

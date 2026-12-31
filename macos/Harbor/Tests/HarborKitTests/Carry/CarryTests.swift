@@ -242,13 +242,13 @@ private final class OldLibrary {
     @Test func thisMacsSettingsPerProfile() {
         _ = carry([
             "harbor.settings.shared": #"{"uiScale":0.9,"audioDevice":"a"}"#, "harbor.settings.p2": #"{"uiScale":1.1,"audioDevice":"b"}"#,
-            "harbor.settings.p1": #"{"uiScale":7}"#, "harbor.settings": #"{"uiLanguage":"fr"}"#, "harbor.mac.settings.showAll": "1",
+            "harbor.settings.p1": #"{"uiScale":7}"#, "harbor.settings": #"{"uiLanguage":"fr"}"#,
         ])
         let device = DeviceSettings(store: store)
         #expect(device.document("sync-2")["uiScale"]?.double == 1.1)
         // p1 follows the shared ones; a document left from before it did is not read.
         #expect(device.document("sync-1")["uiScale"]?.double == 0.9)
-        #expect(store.string("uiLanguage") == "fr" && store.string("settings.showMore") == "1")
+        #expect(store.string("uiLanguage") == "fr")
     }
 
     @Test func theSettingsFileStandsInForAMissingStorage() {

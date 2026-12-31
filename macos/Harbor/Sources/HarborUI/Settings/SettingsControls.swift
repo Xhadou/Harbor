@@ -38,14 +38,37 @@ final class SettingsKeys {
     func move(_ by: Int) {
         let order = rows.sorted { ($0.value.frame.minY.rounded(), $0.value.frame.minX) < ($1.value.frame.minY.rounded(), $1.value.frame.minX) }.map(\.key)
         guard !order.isEmpty else { return }
-        guard let now = lit.flatMap({ order.firstIndex(of: $0) }) else {
+        guard let now = lit, let to = next(now, by) else {
             lit = by > 0 ? order.first : order.last
             SoundDesk.shared.play(.step)
             return
         }
-        let to = order[min(max(now + by, 0), order.count - 1)]
         if to != lit { SoundDesk.shared.play(.step) }
         lit = to
+    }
+
+    /// The rows as high up as this one, left to right: more than itself where they stand side by side.
+    private func beside(_ id: String?) -> [String] {
+        guard let y = id.flatMap({ rows[$0] })?.frame.minY else { return [] }
+        return rows.filter { abs($0.value.frame.minY - y) < 1 }.sorted { $0.value.frame.minX < $1.value.frame.minX }.map(\.key)
+    }
+
+    /// The nearest above or below, in the same column where rows stand side by side; itself at the end.
+    private func next(_ now: String, _ by: Int) -> String? {
+        guard let at = rows[now]?.frame else { return nil }
+        let ahead = rows.filter { by > 0 ? $0.value.frame.minY > at.minY + 1 : $0.value.frame.minY < at.minY - 1 }
+        return ahead.min { a, b in
+            let (x, y) = (a.value.frame, b.value.frame)
+            return (abs(x.minY - at.minY).rounded(), abs(x.minX - at.minX)) < (abs(y.minY - at.minY).rounded(), abs(y.minX - at.minX))
+        }?.key ?? now
+    }
+
+    /// To the one beside it; `by` counts in the direction read.
+    func aside(_ by: Int, leftToRight: Bool) {
+        let line = beside(lit)
+        guard let now = lit.flatMap(line.firstIndex), case let to = now + (leftToRight ? by : -by), line.indices.contains(to) else { return }
+        SoundDesk.shared.play(.step)
+        lit = line[to]
     }
 
     func press() { SoundDesk.shared.play(.open); lit.flatMap { rows[$0] }?.press?() }

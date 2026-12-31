@@ -1,7 +1,8 @@
 import HarborKit
 
 extension SettingsCatalog {
-    static let plugins = SettingsPage(id: "plugins", label: trKey("Plugins"), symbol: "puzzlepiece.extension", more: true, tabs: [
+    static let plugins = SettingsPage(id: "plugins", label: trKey("Plugins"), symbol: "puzzlepiece.extension", under: .sources,
+                                                    about: trKey("Scripts that look for streams on more sites."), tabs: [
         SettingsTab(id: "plugins", label: trKey("Plugins"), sections: [
             SettingsSection(title: trKey("Use plugins"), subtitle: trKey("Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose."), rows: [
                 toggle("pluginsEnabled", trKey("Use plugins"), trKey("Pause or resume every plugin at once, without removing anything.")),

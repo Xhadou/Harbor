@@ -111,7 +111,8 @@ extension SettingsCatalog {
     private static let stepped: @MainActor (AppModel) -> Bool = { $0.setting("playerSmartStepDown")?.object?.contains { ($0.1.int ?? 0) > 0 } ?? false }
     private static let restNote = trKey("Smart picture is on and picks the shaders. The choices here rest until you switch it off.")
 
-    static let shaders = SettingsPage(id: "shaders", label: trKey("Shaders"), symbol: "wand.and.stars", more: true, tabs: [
+    static let shaders = SettingsPage(id: "shaders", label: trKey("Shaders"), symbol: "wand.and.stars", under: .playback,
+                                                    about: trKey("Sharpen films and anime while they play."), tabs: [
         SettingsTab(id: "smart", label: trKey("Smart picture"), sections: [
             SettingsSection(
                 title: trKey("Smart picture"),
@@ -191,7 +192,8 @@ extension SettingsCatalog {
         return r
     }()
 
-    static let torrents = SettingsPage(id: "p2p", label: trKey("P2P & servers"), symbol: "point.3.connected.trianglepath.dotted", more: true, tabs: [
+    static let torrents = SettingsPage(id: "p2p", label: trKey("P2P & servers"), symbol: "point.3.connected.trianglepath.dotted", under: .sources,
+                                                    about: trKey("How torrents play, on this Mac or through a server."), tabs: [
         SettingsTab(id: "engine", label: trKey("Engine"), sections: [
             SettingsSection(title: trKey("Local engine"), subtitle: trKey("Built-in peer-to-peer streaming, served from your own machine."), rows: [
                 toggle("p2p.status", trKey("Engine status")), toggle("p2p.restart", trKey("Restart engine")), toggle("p2p.clear", trKey("Clear & restart")),
@@ -229,7 +231,8 @@ extension SettingsCatalog {
 
     // MARK: Storage
 
-    static let storage = SettingsPage(id: "storage", label: trKey("Storage"), symbol: "internaldrive", more: true, tabs: [
+    static let storage = SettingsPage(id: "storage", label: trKey("Storage"), symbol: "internaldrive", under: .system,
+                                                    about: trKey("See what Harbor keeps on this Mac, and free up space."), tabs: [
         SettingsTab(id: "storage", label: trKey("Storage"), sections: [
             // Search looks in the descriptions too; these are for that alone.
             SettingsSection(rows: [
@@ -262,7 +265,8 @@ extension SettingsCatalog {
         ]),
     ])
 
-    static let usage = SettingsPage(id: "usage", label: trKey("Data usage"), symbol: "chart.pie", more: true, tabs: [
+    static let usage = SettingsPage(id: "usage", label: trKey("Data usage"), symbol: "chart.pie", under: .system,
+                                                    about: trKey("See how much Harbor has downloaded and uploaded."), tabs: [
         SettingsTab(id: "usage", label: trKey("Data usage"), sections: [
             SettingsSection(rows: [
                 toggle("usage.period", trKey("Data usage"), "network internet bandwidth traffic metered gigabytes uploaded seeding data cap"), toggle("usage.titles", trKey("What used the most"), "data per hour"),
@@ -273,7 +277,8 @@ extension SettingsCatalog {
 
     // MARK: Player layout
 
-    static let playerLayout = SettingsPage(id: "playerLayout", label: trKey("Player layout"), symbol: "rectangle.3.group", more: true, tabs: [
+    static let playerLayout = SettingsPage(id: "playerLayout", label: trKey("Player layout"), symbol: "rectangle.3.group", under: .playback,
+                                                    about: trKey("Arrange the player's buttons, clock and timeline."), tabs: [
         SettingsTab(id: "layout", label: trKey("Player layout"), sections: layoutHead + [
             SettingsSection(title: trKey("Control bar"), subtitle: trKey("How the on-screen controls read while you watch."), rows: [
                 SettingsRow(id: "layout.timeFormat", label: trKey("Time format"), control: .menu { _ in
@@ -296,7 +301,8 @@ extension SettingsCatalog {
 
     // MARK: Relay
 
-    static let relay = SettingsPage(id: "relay", label: trKey("Harbor Relay"), symbol: "antenna.radiowaves.left.and.right", more: true, tabs: [
+    static let relay = SettingsPage(id: "relay", label: trKey("Harbor Relay"), symbol: "antenna.radiowaves.left.and.right", under: .system,
+                                                    about: trKey("The server your Watch Together rooms meet on."), tabs: [
         SettingsTab(id: "relay", label: trKey("Harbor Relay"), sections: [
             SettingsSection(title: trKey("Watch Together"), subtitle: trKey("Synchronizes playback state between participants in the same room."), rows: [
                 toggle("relay", trKey("Harbor's public relay")), toggle("relay", trKey("Use an existing relay")), toggle("relay", trKey("Test connection")),

@@ -9,7 +9,7 @@ enum SettingsCatalog {
     static func page(_ id: String) -> SettingsPage? { pages.first { $0.id == id } }
 
     static let pages: [SettingsPage] = [
-        general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced,
+        general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced, more,
         tuning, shaders, motion, torrents, streamFilters, plugins, storage, usage, playerLayout, badges, awardIconPage, webhooks, relay, bugReport, licences,
     ]
 
@@ -558,7 +558,8 @@ enum SettingsCatalog {
 
     // MARK: Report a bug
 
-    private static let bugReport = SettingsPage(id: "bug", label: trKey("Report a bug"), symbol: "ladybug", more: true, tabs: [
+    private static let bugReport = SettingsPage(id: "bug", label: trKey("Report a bug"), symbol: "ladybug", under: .help,
+                                                    about: trKey("Tell us what broke, with a log if you like."), tabs: [
         SettingsTab(id: "report", label: trKey("Report a bug"), sections: [
             SettingsSection(rows: [toggle("bug.summary", trKey("What broke?")), toggle("bug.playerLog", trKey("Export player log")), toggle("bug.requestLog", trKey("Request timing log")), toggle("bug.sent", trKey("What gets sent"))],
                             view: .made { AnyView(BugReportPart(model: $0)) }),
@@ -567,7 +568,8 @@ enum SettingsCatalog {
 
     // MARK: Licences
 
-    private static let licences = SettingsPage(id: "licenses", label: trKey("Licenses & attribution"), symbol: "doc.text", more: true, tabs: [
+    private static let licences = SettingsPage(id: "licenses", label: trKey("Licenses & attribution"), symbol: "doc.text", under: .help,
+                                                    about: trKey("The open-source software in Harbor, and the terms."), tabs: [
         SettingsTab(id: "texts", label: trKey("Licence texts"), sections: [
             SettingsSection(rows: [toggle("licences.source", trKey("Source code for this version")), toggle("licences.terms", trKey("Terms of Use")), toggle("licences.privacy", trKey("Privacy Policy"))],
                             view: .licences),
@@ -577,7 +579,8 @@ enum SettingsCatalog {
 
     // MARK: Video tuning
 
-    private static let tuning = SettingsPage(id: "mpv", label: trKey("Video tuning"), symbol: "slider.horizontal.3", more: true, tabs: [
+    private static let tuning = SettingsPage(id: "mpv", label: trKey("Video tuning"), symbol: "slider.horizontal.3", under: .playback,
+                                                    about: trKey("Picture quality, colors, buffering, and options for mpv."), tabs: [
         quality,
         SettingsTab(id: "picture", label: trKey("Picture"), sections: [
             SettingsSection(title: trKey("Picture adjustments"), subtitle: trKey("Choose a look or adjust each setting. Reset picture restores the original values."),
@@ -599,7 +602,8 @@ enum SettingsCatalog {
         ]),
     ])
 
-    private static let streamFilters = SettingsPage(id: "streamFilters", label: trKey("Stream filters"), symbol: "line.3.horizontal.decrease.circle", more: true, tabs: [
+    private static let streamFilters = SettingsPage(id: "streamFilters", label: trKey("Stream filters"), symbol: "line.3.horizontal.decrease.circle", under: .sources,
+                                                    about: trKey("Save the resolutions and formats you prefer."), tabs: [
         SettingsTab(id: "filters", label: trKey("Stream filters"), sections: [
             SettingsSection(title: trKey("Saved stream filters"),
                             subtitle: trKey("Save the stream quality you prefer. Streams must match every category you set; leave a category blank to accept any value. If nothing matches, Harbor uses the next best available source."),
