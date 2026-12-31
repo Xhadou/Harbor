@@ -160,6 +160,7 @@ async function fixture(
   add("./client", "lib/account/client.ts");
   add("@/lib/account/identity", "lib/account/identity.ts");
   add("@/lib/account/error-messages", "lib/account/error-messages.ts");
+  add("./loaf-shape", "components/icons/loaf-shape.ts");
   add("@/components/icons/harbor-mark", "components/icons/harbor-mark.tsx");
   add("@/lib/visibility", "lib/visibility.ts");
   add("./fields", "views/account/fields.tsx");

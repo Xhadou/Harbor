@@ -11,7 +11,6 @@ import { useT } from "@/lib/i18n";
 import { AddonsMosaicBackdrop } from "@/components/addons-mosaic-backdrop";
 import { useAddonsCatalog, type ResolvedAddon } from "@/lib/addons-store/store";
 import { useCategories } from "@/lib/providers/stremio-addons";
-import { prefetchTopAddonLogos } from "@/lib/providers/addon-logo-prefetch";
 import { relatedAddons, recommendedAddons } from "@/lib/addons-store/recommend";
 import { errorForLog } from "@/lib/log-safe";
 import { loadDisplayOrder } from "@/lib/addons-store/reorder";
@@ -80,7 +79,6 @@ export function AddonsView({ active = true }: { active?: boolean }) {
   const [tab, setTab] = useState<Tab>(() => consumeAddonsTab() ?? "discover");
 
   useEffect(() => {
-    void prefetchTopAddonLogos();
     void import("@/lib/providers/stremio-addons-index").then((m) =>
       m.ensureCommunityIndex().catch(() => undefined),
     );
@@ -512,7 +510,7 @@ export function AddonsView({ active = true }: { active?: boolean }) {
         >
           {loading && allAddons.length === 0 ? (
             <div className="flex h-full items-center justify-center py-24">
-              <HarborLoader size="lg" caption={t("Loading the catalog")} keyed />
+              <HarborLoader size="lg" caption={t("Loading the catalog")} />
             </div>
           ) : tab === "discover" ? (
             <DiscoverPane

@@ -64,17 +64,17 @@ test("root branding uses the real mark, preserves custom assets, and adds no com
       document.documentElement.setAttribute("data-theme-layout", layout);
       assert.equal(
         dom.window.getComputedStyle(footer).color,
-        "rgb(235, 160, 24)",
-        `menu branding keeps its approved color in ${layout}`,
+        "rgb(145, 146, 149)",
+        `menu branding keeps its silver in ${layout}`,
       );
     }
     assert.notEqual(
       dom.window.getComputedStyle(document.querySelector("#other svg")!).color,
-      "rgb(235, 160, 24)",
+      "rgb(145, 146, 149)",
       "the shared Loaf mark outside a menu is not recolored",
     );
     assert.equal(footer.getAttribute("aria-hidden"), "true");
-    assert.equal(footer.querySelector("svg")?.getAttribute("viewBox"), "0 0 700 642.88");
+    assert.equal(footer.querySelector("svg")?.getAttribute("viewBox"), "4 6 92 84");
     assert.equal(footer.textContent, "");
     assert.equal(footer.querySelector("button,a,[tabindex],[role^='menuitem']"), null);
     logo = {
@@ -94,7 +94,7 @@ test("root branding uses the real mark, preserves custom assets, and adds no com
     const filterId = /^url\(["']?#([^"')]+)["']?\)$/.exec(imgs[0].style.filter)?.[1];
     assert.ok(filterId, "the custom mark uses the footer's alpha-preserving color filter");
     const tint = document.getElementById(filterId)!;
-    assert.equal(tint.querySelector("feFlood")?.getAttribute("flood-color"), "#EBA018");
+    assert.equal(tint.querySelector("feFlood")?.getAttribute("flood-color"), "#919295");
     assert.equal(tint.querySelector("feComposite")?.getAttribute("in2"), "SourceAlpha");
     assert.equal(tint.querySelector("feComposite")?.getAttribute("operator"), "in");
     assert.equal(imgs[1].style.filter, "", "the wordmark preserves its own colors");

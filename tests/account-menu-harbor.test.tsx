@@ -239,7 +239,10 @@ async function fixture(harborSignedIn = false, stremioSignedIn = false, kid = fa
     const { SettingsSidebar } = load("views/settings/settings-sidebar.tsx", {
       ...dependencies,
       "@/lib/account/avatar-sync": { syncAvatar: () => {} },
-      "@/components/icons/harbor-mark": load("components/icons/harbor-mark.tsx", dependencies),
+      "@/components/icons/harbor-mark": load("components/icons/harbor-mark.tsx", {
+        ...dependencies,
+        "./loaf-shape": load("components/icons/loaf-shape.ts", dependencies),
+      }),
       "@/assets/nav-icons/download.svg?raw": { default: "<svg />" },
       "@/chrome/account-menu/account-menu-parts": dependencies["./account-menu-parts"],
       "./account/avatar-utils": {

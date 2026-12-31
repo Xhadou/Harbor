@@ -98,7 +98,7 @@ export function MyGroupsTab() {
                   {entry.image ? (
                     <img src={entry.image} alt="" className="h-full w-full object-cover" />
                   ) : (
-                    <HarborMark className="h-20 w-20 text-ink" />
+                    <HarborMark large className="h-20 w-20 text-ink" />
                   )}
                 </span>
                 <span className="w-full truncate px-4 pt-3 text-lg font-semibold text-ink">

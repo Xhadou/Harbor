@@ -75,9 +75,6 @@ const SVG_RAW = import.meta.glob(["../../assets/nav-icons/*.svg", "../../assets/
 
 const LOTTIE_NAV = import.meta.glob("../../assets/lottie/nav/*.json") as LazyGlob;
 const LOTTIE_MAIN = import.meta.glob("../../assets/lottie/*.json") as LazyGlob;
-const LOTTIE_APP: LazyGlob = {
-  "../../assets/harbor-lottie.json": () => import("../../assets/harbor-lottie.json"),
-};
 
 function stem(path: string): string {
   const file = path.slice(path.lastIndexOf("/") + 1);
@@ -91,10 +88,7 @@ const NAMES: Record<string, string> = {
   xray: "X-Ray",
   "wt-waiting-dark": "Watch together (dark)",
   "wt-waiting-white": "Watch together (light)",
-  "addons-boat-dark": "Addons boat (dark)",
-  "addons-boat-white": "Addons boat (light)",
   "install-boat-white": "Install boat",
-  "harbor-loader": "Loaf loader",
   "flame-streak": "Flame streak",
   "voyage-boat": "Voyage boat",
   "mark-unwatched": "Mark unwatched",
@@ -467,13 +461,6 @@ export function IconsPanel() {
         subtitle={t("Loaders, boats, and the bits between screens.")}
       >
         <AnimationSet glob={LOTTIE_MAIN} download={download} />
-      </Section>
-
-      <Section
-        title={t("Loaf and the installer")}
-        subtitle={t("The Big Picture opener and the boat that builds itself while Loaf installs.")}
-      >
-        <AnimationSet glob={LOTTIE_APP} download={download} />
       </Section>
 
       <Section title={t("Using these")}>

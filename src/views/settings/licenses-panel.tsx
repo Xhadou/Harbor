@@ -10,7 +10,7 @@ import { Section } from "./shared";
 import { ROW_DESC } from "./kit";
 import { SButton } from "./ui";
 import { AssetDownloadFeedback, useAssetDownload, type AssetDownload } from "./asset-download";
-import harborWordmark from "@/assets/harbor-wordmark.svg";
+import loafWordmark from "@/assets/loaf-wordmark.svg";
 import crowdinLogo from "@/assets/crowdin-mark.png";
 import cloudsmithLogo from "@/assets/cloudsmith.webp";
 import stremioAddonsLogo from "@/assets/stremio-addons-net.png";
@@ -750,7 +750,7 @@ export function LicensesPanel() {
     <>
       <div className="hset-attr-hero">
         <span className="hset-attr-wordmark">
-          <img src={harborWordmark} alt="Loaf" draggable={false} />
+          <img src={loafWordmark} alt="Loaf" draggable={false} />
           <span className="hset-attr-version">{APP_VERSION}</span>
         </span>
         <p className="hset-attr-license">

@@ -28,7 +28,7 @@ export function HomeGroups({ title, groups }: { title?: string; groups: LibraryG
             {group.image ? (
               <img src={group.image} alt="" className="h-full w-full object-cover" />
             ) : (
-              <HarborMark className="h-20 w-20 text-ink" />
+              <HarborMark large className="h-20 w-20 text-ink" />
             )}
           </span>
           {!group.hideHomeTitle && (

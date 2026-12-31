@@ -73,22 +73,6 @@ const BUNDLED: Array<{ match: (id: string, name: string) => boolean; src: string
   },
 ];
 
-export const BOAT_ADDON_LOGOS: string[] = [
-  torrentioLogo,
-  cometLogo,
-  mediafusionLogo,
-  aioStreamsLogo,
-  animeKitsuLogo,
-  opensubtitlesLogo,
-  easynewsLogo,
-  streamingCatalogsLogo,
-  torboxLogo,
-  realDebridLogo,
-  allDebridLogo,
-  premiumizeLogo,
-  debridLinkLogo,
-];
-
 const PALETTE = [
   ["#f97373", "#b53b3b"],
   ["#7eb6ff", "#3a6fb8"],

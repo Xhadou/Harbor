@@ -1,0 +1,58 @@
+/* The cat asleep on a thin line, with a light running along it. Only transforms move. */
+.loaf-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.loaf-loader > svg {
+  width: 74%;
+  height: auto;
+  transform-origin: 50% 100%;
+  animation: loaf-breathe 3.6s ease-in-out infinite;
+}
+
+.loaf-loader-line {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: rgb(145 146 149 / 0.28);
+}
+
+.loaf-loader-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #b9babd, transparent);
+  animation: loaf-run 2.2s ease-in-out infinite;
+}
+
+@keyframes loaf-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.018, 0.955);
+  }
+}
+
+@keyframes loaf-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loaf-loader > svg,
+  .loaf-loader-line::after {
+    animation: none;
+  }
+}

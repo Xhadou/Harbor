@@ -89,7 +89,7 @@ function CurfewLockdown({
       data-arrives=""
       className="fixed inset-0 z-[1000] flex flex-col items-center justify-center overflow-hidden bg-canvas px-8 text-center"
     >
-      <HarborMark className="picker-rise h-14 w-14" />
+      <HarborMark large className="picker-rise h-14 w-14" />
       <h1
         className="picker-rise mt-6 font-display text-[44px] font-semibold leading-none tracking-tight text-ink"
         style={{ animationDelay: "90ms" }}

@@ -16,7 +16,7 @@ export function MenuBrandFooter() {
           <svg aria-hidden className="context-menu-brand-filter">
             <defs>
               <filter id={tintId} colorInterpolationFilters="sRGB">
-                <feFlood floodColor="#EBA018" />
+                <feFlood floodColor="#919295" />
                 <feComposite in2="SourceAlpha" operator="in" />
               </filter>
             </defs>

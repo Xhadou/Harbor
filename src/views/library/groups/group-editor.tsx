@@ -160,7 +160,7 @@ export function GroupEditor({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <HarborMark className="h-20 w-20 text-ink" />
+                <HarborMark large className="h-20 w-20 text-ink" />
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">

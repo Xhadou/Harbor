@@ -19,7 +19,7 @@ export function AccountIdentityCard({ author }: { author: Author }) {
     <div className="flex flex-col gap-6 border-b border-edge-soft py-7">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-5">
         <span className="grid h-20 w-20 shrink-0 place-items-center rounded-[18px] border border-edge-soft bg-canvas text-ink">
-          <HarborMark className="h-14 w-14" />
+          <HarborMark large className="h-14 w-14" />
         </span>
 
         <span className="flex min-w-0 flex-[1_1_240px] flex-col gap-2">

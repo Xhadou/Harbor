@@ -5,7 +5,7 @@ import type { SetupStepId } from "./setup-wire";
 
 /**
  * The real mark of whatever the step is about. Loaf's own is the inline
- * component rather than harbor-wordmark.svg, which bakes a fill hex into a
+ * component rather than loaf-wordmark.svg, which bakes a fill hex into a
  * <style> block and so cannot follow a token.
  */
 export function StepMark({ step, className }: { step: SetupStepId; className: string }) {

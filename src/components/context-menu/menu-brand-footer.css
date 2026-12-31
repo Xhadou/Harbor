@@ -6,7 +6,7 @@
   gap: 3px;
   min-height: 16px;
   padding: 3px 8px 1px;
-  color: #eba018;
+  color: #919295;
   opacity: 0.68;
   pointer-events: none;
   user-select: none;
@@ -32,7 +32,7 @@
   overflow: hidden;
 }
 
-/* Keep the menu's mark monochrome even when the kid theme colors its sails. */
+/* Keep the menu's mark monochrome even when the kid theme colors it. */
 .context-menu-brand-footer > svg.context-menu-brand-mark path {
   fill: currentColor;
 }

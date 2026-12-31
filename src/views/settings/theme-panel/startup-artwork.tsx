@@ -57,7 +57,7 @@ function ArtworkSetting({ role }: { role: ArtworkRole }) {
               role === "loading" ? (
                 <HarborLoader size="sm" original />
               ) : (
-                <HarborMark className="h-16 w-16 text-ink" />
+                <HarborMark large className="h-16 w-16 text-ink" />
               )
             }
           />
