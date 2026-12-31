@@ -17,51 +17,6 @@ private func swing(_ keyPath: String, from: Any, to: Any, seconds: Double, in la
     return a
 }
 
-/// A breath in and out while something is on its way. It takes all the room it is given.
-struct Breathing<Content: View>: NSViewRepresentable {
-    let on: Bool
-    @ViewBuilder let content: Content
-
-    func makeNSView(context: Context) -> Chest { Chest(rootView: AnyView(content.frame(maxWidth: .infinity, maxHeight: .infinity))) }
-    func updateNSView(_ v: Chest, context: Context) {
-        v.rootView = AnyView(content.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.self, context.environment))
-        v.set(on)
-    }
-
-    final class Chest: NSHostingView<AnyView> {
-        private var on = false
-
-        required init(rootView: AnyView) {
-            super.init(rootView: rootView)
-            wantsLayer = true
-            layer?.masksToBounds = false
-            safeAreaRegions = []
-            sizingOptions = []
-        }
-
-        required init?(coder: NSCoder) { nil }
-
-        func set(_ on: Bool) { if on != self.on { self.on = on; go() } }
-        /// Out of the window its animations are dropped.
-        override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); go() }
-
-        private func go() {
-            guard let layer else { return }
-            guard on, window != nil else {
-                guard layer.animation(forKey: "breath") != nil else { return }
-                let back = CABasicAnimation(keyPath: "opacity")
-                back.fromValue = layer.presentation()?.opacity ?? 1
-                back.duration = 0.3
-                layer.removeAnimation(forKey: "breath")
-                layer.add(back, forKey: "back")
-                return
-            }
-            guard layer.animation(forKey: "breath") == nil else { return }
-            layer.add(swing("opacity", from: 1.0, to: 0.55, seconds: 1.3, in: layer), forKey: "breath")
-        }
-    }
-}
-
 /// The part of the bar that runs where there is nothing to count.
 struct RunningPart: NSViewRepresentable {
     let on: Bool

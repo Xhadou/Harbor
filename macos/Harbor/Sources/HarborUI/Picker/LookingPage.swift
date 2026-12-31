@@ -12,22 +12,10 @@ struct LookingPage: View {
 
     var body: some View {
         FilmStage(title: request.title, art: request.art, line: request.episodeLine, alive: true, cancel: (tr("Cancel"), cancel)) {
-            VStack(spacing: 14) {
-                LoadingBar(share: nil).frame(width: 300, height: 5)
-                ZStack {
-                    if let name = desk.awaited {
-                        VStack(spacing: 6) {
-                            Text(tr("Waiting for {name}…", ["name": name])).font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.7))
-                            Text(tr("Keeping the source you were watching.")).font(Typeface.small).foregroundStyle(.white.opacity(0.55))
-                        }
-                        .multilineTextAlignment(.center).transition(.opacity)
-                    } else {
-                        Text(tr("Connecting")).font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.7)).transition(.opacity)
-                    }
-                }
-                .frame(minHeight: 40, alignment: .top)
-                .accessibilityElement(children: .combine)
+            LoafWords(facts: desk.awaited.map { tr("Waiting for {name}…", ["name": $0]) } ?? tr("Connecting")) {
+                if desk.awaited != nil { Text(tr("Keeping the source you were watching.")).font(.system(size: 13)).foregroundStyle(.white.opacity(0.7)).transition(.opacity) }
             }
+            .animation(Motion.quick, value: desk.awaited)
         }
     }
 }
