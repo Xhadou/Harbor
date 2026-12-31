@@ -120,6 +120,7 @@ struct ServiceScreen: View {
             // The service's own colour, faint, from above its mark.
             EllipticalGradient(colors: [Color(css: service.tint).opacity(0.24), .clear], center: UnitPoint(x: 0.28, y: 0), startRadiusFraction: 0, endRadiusFraction: 0.85)
                 .frame(height: 420).allowsHitTesting(false).flipsForRightToLeftLayoutDirection(true)
+                .underSidebar()
         }
     }
 

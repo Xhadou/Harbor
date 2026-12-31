@@ -91,6 +91,7 @@ struct AddonPage: View {
                 .clipped().allowsHitTesting(false)
                 .opacity(own == nil ? 0.6 : 0.4)
                 .overlay(LinearGradient(colors: [Theme.canvas.opacity(own == nil ? 0.32 : 0.2), Theme.canvas], startPoint: .top, endPoint: .bottom))
+                .underSidebar()
             }
         }
     }
