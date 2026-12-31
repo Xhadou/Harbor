@@ -26,7 +26,7 @@ struct StepStage<Page: Hashable, Step: View>: View {
     }
 
     var body: some View {
-        ZStack(alignment: .top) {
+        ZStack {
             ForEach(up) { u in
                 step(u.id)
                     .environment(\.stepAt, u.at)
@@ -34,7 +34,7 @@ struct StepStage<Page: Hashable, Step: View>: View {
                     .transition(.identity)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity)
         .onChange(of: Moment(page: page, depth: depth)) { old, new in
             guard old.page != new.page else { return }
             let side: Double = new.depth >= old.depth ? 1 : -1
@@ -75,6 +75,9 @@ private struct StepPart: ViewModifier {
     func body(content: Content) -> some View {
         let here = at == 0, after = Double(order) * 0.045
         content
+            // Moved in one piece: a colour that fades under the pointer meanwhile would else take the words' place along
+            // in its own animation, and they shake.
+            .geometryGroup()
             .offset(x: reduceMotion ? 0 : at * 150 * (direction == .rightToLeft ? -1 : 1))
             .animation(.spring(duration: 0.6, bounce: 0).delay(after), value: at)
             .opacity(here ? 1 : 0)

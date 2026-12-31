@@ -73,7 +73,7 @@ class KeyDesk(private val app: AppModel) {
 fun KeyStep(app: AppModel, skips: Boolean = true, leave: (() -> Unit)? = null, done: () -> Unit) {
     val keys = remember { KeyDesk(app) }
     KeyWork(app, keys, if (skips) done else leave, done)
-    StepFrame(StepPage.Key(keys.at), keys.depth, back = keys.back) { p -> if (p is StepPage.Key) KeyPane(keys, p.at, keys.at == p.at, skips, leave, done) }
+    StepFrame(StepPage.Key(keys.at), keys.depth) { p -> if (p is StepPage.Key) KeyPane(keys, p.at, keys.at == p.at, skips, leave, done) }
 }
 
 internal val KeyDesk.depth: Int get() = if (at == KeyDesk.At.Ask) 0 else 1

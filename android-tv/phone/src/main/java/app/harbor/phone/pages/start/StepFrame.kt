@@ -89,44 +89,54 @@ internal val LocalStepRoom = compositionLocalOf { StepRoom(342.dp, false) }
 private val margin = 24.dp
 /** What a keyboard takes of a phone, with the row of words over it. */
 private val keyboard = 310.dp
-/** From the mark to the words under a field. */
-private val stands = 320.dp
+/** From the room for the arrow back to the words under a field. */
+private val stands = 240.dp
 
 /**
- * The page the steps change on. The mark, the arrow back, the dots and the language stay, and everything stands as if the
- * keyboard were up: nothing moves as it comes or goes. `up`: it is the page that is there, not one that is on its way out.
+ * The page the steps change on. The arrow back, the dots and the language stay; the step stands in the middle of the
+ * window, and with a keyboard up in the middle of what that leaves. `up`: it is the page that is there, not one that is
+ * on its way out.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun StepFrame(page: StepPage, depth: Int, up: Boolean = true, back: (() -> Unit)? = null, count: StepCount? = null, speaks: Boolean = false, step: @Composable (StepPage) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
+    val edges = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(edges)) {
         val whole = maxHeight
         val low = whole < keyboard + stands + 32.dp
         val room = StepRoom(minOf(maxWidth - margin * 2, 420.dp), low)
         val scroll = rememberScrollState()
         val focus = LocalFocusManager.current
+        val density = LocalDensity.current
         val still = up && page.typed
         LaunchedEffect(still, page) { if (!still) { focus.clearFocus(); scroll.animateScrollTo(0) } }
+        val covers = WindowInsets.ime; val wants = WindowInsets.imeAnimationTarget; val bars = WindowInsets.navigationBars
+        // As much is kept free above the step as below it.
+        val kept = if (count != null || speaks) 68.dp else 48.dp
+        /** Where a step this high begins, with this much of the page covered. */
+        fun top(high: Float, covered: Float): Float = with(density) {
+            // The bars at the window's top and bottom differ: without a keyboard its own middle counts, not that of what is between them.
+            val off = (edges.getBottom(density) - edges.getTop(density)) / 2f * (1 - covered / 200.dp.toPx()).coerceIn(0f, 1f)
+            ((whole.toPx() - covered - high) / 2 + off).coerceAtLeast((if (low) 8.dp else 48.dp).toPx())
+        }
         // What doesn't fit over the keyboard is scrolled to.
-        Column(Modifier.fillMaxSize().imePadding().verticalScroll(scroll).heightIn(min = whole), Arrangement.SpaceBetween, Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxSize().imePadding().verticalScroll(scroll).heightIn(min = whole)) {
             var filled by remember { mutableIntStateOf(0) }
-            Column(Modifier.onSizeChanged { filled = it.height }.widthIn(max = room.width + margin * 2).fillMaxWidth().padding(horizontal = margin), horizontalAlignment = Alignment.CenterHorizontally) {
-                val top = ((whole - keyboard - stands) / 3).coerceIn(if (low) 8.dp else 20.dp, 96.dp)
-                Box(Modifier.fillMaxWidth().padding(top = top, bottom = if (low) 8.dp else 20.dp), Alignment.Center) {
-                    HarborMark(if (low) 48.dp else 60.dp)
-                    BackArrow(back, Modifier.align(Alignment.CenterStart))
-                }
-                CompositionLocalProvider(LocalStepRoom provides room) { StepStage(page, depth, Modifier.fillMaxWidth(), step) }
-            }
-            if (count != null || speaks) Column(Modifier.padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                Modifier.align(Alignment.Center).padding(vertical = kept).onSizeChanged { filled = it.height }.graphicsLayer {
+                    val covered = (covers.getBottom(density) - bars.getBottom(density)).coerceAtLeast(0).toFloat()
+                    val rests = ((whole.toPx() - size.height) / 2).coerceAtLeast(kept.toPx())
+                    translationY = top(size.height, covered) - rests
+                }.widthIn(max = room.width + margin * 2).fillMaxWidth().padding(horizontal = margin), horizontalAlignment = Alignment.CenterHorizontally,
+            ) { CompositionLocalProvider(LocalStepRoom provides room) { StepStage(page, depth, Modifier.fillMaxWidth(), step) } }
+            BackArrow(back, Modifier.align(Alignment.TopStart).padding(start = margin))
+            if (count != null || speaks) Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (count != null) {
-                    val density = LocalDensity.current
-                    val covers = WindowInsets.ime; val wants = WindowInsets.imeAnimationTarget; val bars = WindowInsets.navigationBars
                     val fits by remember(density, whole) {
                         var last = true
                         derivedStateOf {
-                            val high = wants.getBottom(density) - bars.getBottom(density)
-                            if (high > 0) last = with(density) { filled + (AIR * 2 + 6.dp).toPx() <= whole.toPx() - high }
+                            val high = (wants.getBottom(density) - bars.getBottom(density)).toFloat()
+                            if (high > 0) last = with(density) { top(filled.toFloat(), high) + filled + (AIR * 2 + 6.dp).toPx() <= whole.toPx() - high }
                             last
                         }
                     }

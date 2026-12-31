@@ -256,6 +256,7 @@ private struct AddonSpotlight: View {
 
     private func card(_ a: DirectoryAddon, rising: Bool) -> some View {
         ZStack(alignment: .bottomLeading) {
+            AddonWash(addon: a.descriptor)
             if let b = a.background {
                 Color.clear.overlay { RemoteImage(b, width: 1280, height: 720).frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity) }.clipped().allowsHitTesting(false)
             }

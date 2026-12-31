@@ -116,7 +116,7 @@ struct AddonCard: View {
         let art = (width * 0.5).rounded()
         VStack(alignment: .leading, spacing: 12) {
             ZStack(alignment: .bottomLeading) {
-                Theme.elevated.overlay { if let b = addon.background { RemoteImage(b, width: width, height: art).opacity(0.75) } }.clipped().allowsHitTesting(false)
+                AddonWash(addon: addon.descriptor).overlay { if let b = addon.background { RemoteImage(b, width: width, height: art).overlay(Theme.elevated.opacity(0.25)) } }.clipped().allowsHitTesting(false)
                 LinearGradient(colors: [.clear, Theme.canvas.opacity(0.7)], startPoint: .center, endPoint: .bottom)
                 AddonMark(addon: addon.descriptor, size: 52).padding(14)
             }

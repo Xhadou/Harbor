@@ -2,7 +2,7 @@ import HarborKit
 import SwiftUI
 
 /// The page Harbor shows when nobody is signed in: sign in, make an account or reset a forgotten password,
-/// one question at a time (GateDesk). The mark, the dots and the language stay where they are.
+/// one question at a time (GateDesk). The dots and the language stay where they are.
 struct SignInPage: View {
     let gate: GateDesk
     @Environment(AppModel.self) private var app
@@ -12,7 +12,7 @@ struct SignInPage: View {
 
     var body: some View {
         let page = gate.page(keys)
-        StepFrame(page: page, depth: gate.depth(page), typing: $typing, back: back, step: step) { up in
+        StepFrame(page: page, depth: gate.depth(page), typing: $typing, back: back, arrow: arrow, step: step) { up in
             dots
             LanguagePick().padding(.top, 8).opacity(1 - up)
         }
@@ -25,6 +25,9 @@ struct SignInPage: View {
         if gate.step == .key { return keys.back }
         return gate.canGoBack ? { gate.back() } : nil
     }
+
+    /// Not beside a link that leads to the same place.
+    private var arrow: Bool { if case .ask(let place) = gate.page(keys) { place.ask != .name } else { false } }
 
     private var dots: some View {
         let (count, at) = gate.dots
