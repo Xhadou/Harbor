@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import snip404 from "@/assets/snip404.svg";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { submitErrorReport } from "@/lib/bug-report";
+import { textForLog } from "@/lib/log-safe";
 import { loadStartupCrashReport, startupCrashToHarborError } from "@/lib/startup-crash";
 import { isStaleTauriListenerError } from "@/lib/tauri-unlisten";
 import { t as translate, useT } from "@/lib/i18n";
@@ -157,7 +158,7 @@ export function ErrorView() {
       ? t("Crash")
       : error.code === "NativePanic"
         ? t("Previous native crash")
-        : error.title;
+        : textForLog(error.title);
   const displayMessage =
     error.message ===
     "Something blew up while rendering. Reload to recover, or send us the technical detail."
@@ -171,7 +172,7 @@ export function ErrorView() {
           ? t(
               "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.",
             )
-          : error.message;
+          : textForLog(error.message);
 
   return (
     <SoftDiv
@@ -285,7 +286,7 @@ function buildReportBody(error: HarborError, title: string, message: string): st
     translate("Code: {code}", { code: error.code }),
     translate("Title: {title}", { title }),
     translate("Message: {message}", { message }),
-    error.detail ? `\n${translate("Detail:")}\n${error.detail}` : "",
+    error.detail ? `\n${translate("Detail:")}\n${textForLog(error.detail)}` : "",
     "",
     translate("Time: {time}", { time: new Date().toISOString() }),
     translate("Path: {path}", { path: `${window.location.pathname}${window.location.hash}` }),

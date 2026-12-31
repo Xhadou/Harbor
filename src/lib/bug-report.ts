@@ -1,4 +1,5 @@
 import { HARBOR_BUGS_BASE } from "@/lib/config/endpoints";
+import { textForLog } from "@/lib/log-safe";
 
 declare const __APP_VERSION__: string;
 
@@ -62,7 +63,7 @@ export function installBugReportErrorCapture() {
 }
 
 function push(msg: string, src?: string) {
-  ERR_BUFFER.push({ ts: Date.now(), msg: msg.slice(0, 600), src });
+  ERR_BUFFER.push({ ts: Date.now(), msg: textForLog(msg).slice(0, 600), src });
   while (ERR_BUFFER.length > MAX_ERRORS) ERR_BUFFER.shift();
 }
 
@@ -152,13 +153,15 @@ export async function submitErrorReport(args: {
   } else if (/linux/i.test(ua)) {
     os = "Linux";
   }
-  const summary = `[${args.code}] ${args.title}: ${args.message}`.slice(0, 240);
+  const title = textForLog(args.title);
+  const message = textForLog(args.message);
+  const summary = `[${args.code}] ${title}: ${message}`.slice(0, 240);
   const fd = new FormData();
   fd.set("summary", summary);
   fd.set("severity", "high");
   fd.set("steps", "");
   fd.set("expected", "");
-  fd.set("actual", args.message);
+  fd.set("actual", message);
   fd.set("reporter_name", "");
   fd.set("reporter_github", "");
   fd.set("reporter_contact", "");
@@ -177,8 +180,8 @@ export async function submitErrorReport(args: {
     JSON.stringify({
       source: "auto-error-report",
       code: args.code,
-      title: args.title,
-      detail: args.detail || null,
+      title,
+      detail: args.detail ? textForLog(args.detail) : null,
       path: typeof window !== "undefined" ? window.location.pathname + window.location.hash : "",
       recentErrors: getRecentErrors().slice(-20),
     }),
