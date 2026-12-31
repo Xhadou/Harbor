@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loaf · Marmalade, darker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 32px;
+      max-width: 1640px;
+      background: #232326;
+      color: #f5f5f7;
+      font:
+        15px/1.45 -apple-system,
+        sans-serif;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+      gap: 36px 28px;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 640;
+      margin: 12px 0 2px;
+    }
+    p {
+      margin: 0;
+      color: #b4b4ba;
+      max-width: 60ch;
+    }
+    .win {
+      background: #0b0b0d;
+      border-radius: 14px;
+      aspect-ratio: 1400/875;
+      position: relative;
+      overflow: hidden;
+    }
+    .side {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 17.4%;
+      background: url(../../media/screenshots/mac-movies.png) 0 0 / auto 100%;
+    }
+    .row {
+      position: absolute;
+      left: 17.4%;
+      right: 0;
+      bottom: 0;
+      height: 23%;
+      background: url(../../media/screenshots/mac-movies.png) 100% 100% / 121.1% auto;
+    }
+    .mid {
+      position: absolute;
+      left: 17.4%;
+      right: 0;
+      top: 0;
+      bottom: 23%;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      text-align: center;
+    }
+    .cat {
+      width: 56%;
+    }
+    .cat svg {
+      display: block;
+      overflow: visible;
+    }
+    .mid b {
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .mid span {
+      color: #a1a1a6;
+      font-size: 13px;
+    }
+    .icon {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      box-shadow: 0 0 0 1px #ffffff1a;
+    }
+  </style>
+  <body>
+    <script src="marks.js"></script>
+    <script src="rig.js"></script>
+    <script src="scenes.js"></script>
+    <script>
+      // Darker is measured as light given off (relative luminance): body 0.787 / 5, crust 0.304 / 2.
+      const DARK = {
+        crumb: "#FFF4E2",
+        hole: "#DCC4A0",
+        cut: "#FFF4E2",
+        ink: "#1A100A",
+        tongue: "#D9705F",
+      };
+      const LIT = { eye: "#FFF4E2" };
+      const WAYS = [
+        [
+          "Before",
+          "Marmalade as you saw it.",
+          {
+            body: "#F0E4D2",
+            bake: "#D2834A",
+            crust: "#9A5528",
+            crumb: "#FFF9EE",
+            hole: "#E4D0B2",
+            ink: "#2A1B13",
+          },
+        ],
+        [
+          "Exactly as asked",
+          "Lower part 5× darker, top 2× darker. The two end up almost equally dark.",
+          { ...DARK, body: "#786D5D", bake: "#A4591C", crust: "#5E2C08" },
+        ],
+        [
+          "Top a step deeper",
+          "Lower part 5×, top 3×, so the top is clearly the darker one.",
+          { ...DARK, body: "#786D5D", bake: "#8A4818", crust: "#4E2408" },
+        ],
+        [
+          "Warmer, with light eyes",
+          "The same darkness, with a little more brown below and cream eyes.",
+          { ...DARK, ...LIT, body: "#7E6B52", bake: "#8A4818", crust: "#4E2408", shine: "#5A3A22" },
+        ],
+        [
+          "Halfway, 2× and 2×",
+          "Both parts 2× darker, the lower one kept warm. Golden bread, dark crust.",
+          { ...DARK, body: "#C6A27A", bake: "#A4591C", crust: "#5E2C08" },
+        ],
+        [
+          "Halfway, 3× and 2.5×",
+          "One step darker again, still brown and not grey.",
+          { ...DARK, body: "#A7845C", bake: "#944E1A", crust: "#532707" },
+        ],
+      ];
+      const GROUND = { shadeA: 0.08 };
+      // The icon takes the coat as its ground; the two-tone cats use their crust.
+      const ICON = Object.fromEntries(
+        WAYS.map(([name, , t]) => [name, [t.bake, name === "Before" ? "#2A1B13" : "#FFF4E2"]]),
+      );
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        WAYS.map(([name, text, tone]) => {
+          const [bg, body] = ICON[name] || [tone.body || "#F2A050", tone.ink || "#33190F"];
+          return `<section><div class="win"><div class="side"></div><div class="mid"><div class="cat"></div><b>Loafing…</b><span>Syncing your library, 214 of 380 titles</span></div><div class="row"></div><svg class="icon" viewBox="0 0 100 100" style="background:${bg}"><g transform="translate(12 12) scale(.76)">${LoafMarks.list[0].draw({ body, cut: bg, ink: bg })}</g></svg></div><h2>${name}</h2><p>${text}</p></section>`;
+        }).join(""),
+      );
+      const cats = [...document.querySelectorAll(".cat")];
+      const show = (t) =>
+        cats.forEach(
+          (el, i) =>
+            (el.innerHTML = `<svg viewBox="-10 60 500 190">${LoafScenes.draw("loafing", t, { shade: WAYS[i][2].body || "#F2A050", ...GROUND, ...WAYS[i][2] })}</svg>`),
+        );
+      const held = Number(location.hash.slice(1)) || 0;
+      show(held || 3.05);
+      if (!held && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        (function play(now) {
+          show(now / 1000);
+          requestAnimationFrame(play);
+        })(0);
+    </script>
+  </body>
+</html>
