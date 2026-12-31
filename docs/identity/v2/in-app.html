@@ -122,23 +122,23 @@
     </div>
   </section>
   <section>
-    <h2>Today’s blue accent beside the cat</h2>
-    <div class="cards" style="--a: #0a84ff">
+    <h2>Now: white, with a few blue leftovers</h2>
+    <div class="cards" style="--a: #ffffff">
       <div class="card"><i></i></div>
       <div class="col">
-        <div class="dot"></div>
-        <span class="tag">Played last</span>
+        <div class="dot" style="--a: #0a84ff"></div>
+        <span class="tag" style="--a: #0a84ff">Played last</span>
       </div>
       <svg width="190" viewBox="70 110 340 134" id="c"></svg>
     </div>
   </section>
   <section>
-    <h2>Toast as the accent</h2>
-    <div class="cards" style="--a: #f2a050">
+    <h2>White throughout, orange only on the cat</h2>
+    <div class="cards" style="--a: #ffffff">
       <div class="card"><i></i></div>
       <div class="col">
-        <div class="dot"></div>
-        <span class="tag">Played last</span>
+        <div class="dot" style="--a: #f5f5f7"></div>
+        <span class="tag" style="--a: #f5f5f7">Played last</span>
       </div>
       <svg width="190" viewBox="70 110 340 134" id="d"></svg>
     </div>
@@ -161,7 +161,7 @@
     const show = (t) => {
       a.innerHTML = `<svg viewBox="-10 44 500 204">${LoafScenes.draw("loafing", t)}</svg>`;
       b.innerHTML = `<svg viewBox="-10 44 500 204">${LoafScenes.draw("loafing", t, DARK)}</svg>`;
-      c.innerHTML = LoafScenes.draw("loafing", 6.9);
+      c.innerHTML = LoafScenes.draw("loafing", 6.9, DARK);
       d.innerHTML = c.innerHTML;
     };
     const still =
