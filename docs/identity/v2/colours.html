@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loaf · Colourings in the app</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 32px;
+      max-width: 1640px;
+      background: #232326;
+      color: #f5f5f7;
+      font:
+        15px/1.45 -apple-system,
+        sans-serif;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr));
+      gap: 36px 28px;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 640;
+      margin: 12px 0 2px;
+    }
+    p {
+      margin: 0;
+      color: #b4b4ba;
+      max-width: 60ch;
+    }
+    .win {
+      background: #0b0b0d;
+      border-radius: 14px;
+      aspect-ratio: 1400/875;
+      position: relative;
+      overflow: hidden;
+    }
+    .side {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 17.4%;
+      background: url(../../media/screenshots/mac-movies.png) 0 0 / auto 100%;
+    }
+    .row {
+      position: absolute;
+      left: 17.4%;
+      right: 0;
+      bottom: 0;
+      height: 23%;
+      background: url(../../media/screenshots/mac-movies.png) 100% 100% / 121.1% auto;
+    }
+    .mid {
+      position: absolute;
+      left: 17.4%;
+      right: 0;
+      top: 0;
+      bottom: 23%;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      text-align: center;
+    }
+    .cat {
+      width: 56%;
+    }
+    .cat svg {
+      display: block;
+      overflow: visible;
+    }
+    .mid b {
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .mid span {
+      color: #a1a1a6;
+      font-size: 13px;
+    }
+    .icon {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      box-shadow: 0 0 0 1px #ffffff1a;
+    }
+  </style>
+  <body>
+    <script src="marks.js"></script>
+    <script src="rig.js"></script>
+    <script src="scenes.js"></script>
+    <script>
+      const WAYS = [
+        [
+          "Toast",
+          "Where we were. The one large saturated thing on the screen.",
+          {},
+          ["#F2A050", "#33190F", "#F2A050"],
+        ],
+        [
+          "Milk bread",
+          "Pale and soft, with only the crust browned. Sits with the white text and buttons.",
+          {
+            body: "#EFE4D2",
+            bake: "#CDA67C",
+            crust: "#94694A",
+            crumb: "#FFFAF0",
+            hole: "#E2D0B4",
+            cut: "#FFFAF0",
+            ink: "#2A211C",
+            shade: "#EFE4D2",
+            shadeA: 0.08,
+          },
+          ["#EFE4D2", "#2A211C", "#EFE4D2"],
+        ],
+        [
+          "Dark rye",
+          "Nearly as dark as the app. The cuts and the slices are where the light comes through.",
+          {
+            body: "#54463E",
+            bake: "#3B302A",
+            crust: "#231B17",
+            crumb: "#F3E6D0",
+            hole: "#D3BE9F",
+            ink: "#15100D",
+            eye: "#F3E6D0",
+            shine: "#3B302A",
+            shade: "#F3E6D0",
+            shadeA: 0.06,
+          },
+          ["#1D1816", "#F3E6D0", "#1D1816"],
+        ],
+        [
+          "Flour",
+          "The app’s own white and greys. No colour at all.",
+          {
+            body: "#F5F5F7",
+            bake: "#C4C4CB",
+            crust: "#8C8C94",
+            crumb: "#FFFFFF",
+            hole: "#DADAE0",
+            cut: "#6E6E76",
+            ink: "#141416",
+            tongue: "#8C8C94",
+            shade: "#F5F5F7",
+            shadeA: 0.07,
+          },
+          ["#F5F5F7", "#141416", "#F5F5F7"],
+        ],
+      ];
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        WAYS.map(
+          ([name, text, , [bg, body, cut]]) =>
+            `<section><div class="win"><div class="side"></div><div class="mid"><div class="cat"></div><b>Loafing…</b><span>Syncing your library, 214 of 380 titles</span></div><div class="row"></div><svg class="icon" viewBox="0 0 100 100" style="background:${bg}"><g transform="translate(12 12) scale(.76)">${LoafMarks.list[0].draw({ body, cut, ink: cut })}</g></svg></div><h2>${name}</h2><p>${text}</p></section>`,
+        ).join(""),
+      );
+      const cats = [...document.querySelectorAll(".cat")];
+      const show = (t) =>
+        cats.forEach(
+          (el, i) =>
+            (el.innerHTML = `<svg viewBox="-10 60 500 190">${LoafScenes.draw("loafing", t, WAYS[i][2])}</svg>`),
+        );
+      const held = Number(location.hash.slice(1)) || 0;
+      show(held || 3.05);
+      if (!held && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        (function play(now) {
+          show(now / 1000);
+          requestAnimationFrame(play);
+        })(0);
+    </script>
+  </body>
+</html>

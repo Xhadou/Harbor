@@ -74,6 +74,12 @@
     tongue: "#E8776B",
   };
 
+  // eye, cut and shine follow ink and crumb unless a colouring names its own.
+  const toneOf = (tone) => {
+    const c = { ...TONE, ...tone };
+    return { ...c, eye: tone.eye ?? c.ink, cut: tone.cut ?? c.crumb, shine: tone.shine ?? c.crumb };
+  };
+
   const near = (b, h) =>
     `C${n(b - D)} ${n(G - h * 0.66)} ${n(b - D * 0.8)} ${n(G - h)} ${n(b)} ${n(G - h)}`;
   const nearDown = (b, h) =>
@@ -142,7 +148,7 @@
     const b = CUTS[i];
     const h = crest(b);
     const [x1, y1, x2, y2] = [b - 1, G - h * 0.95, b - 19, G - h * 0.44];
-    return `<path d="${score(x1, y1, mix(x1, x2, s), mix(y1, y2, s), 7.5 * open * Math.sqrt(s))}" fill="${c.crumb}"/>`;
+    return `<path d="${score(x1, y1, mix(x1, x2, s), mix(y1, y2, s), 7.5 * open * Math.sqrt(s))}" fill="${c.cut}"/>`;
   }
 
   function tail(p, c, x, y, dir = -1) {
@@ -195,19 +201,19 @@
         const y = 59 + py;
         let g;
         if (p.happy > 0.5)
-          g = `<path d="M-7 3C-4.500 -5 4.500 -5 7 3" fill="none" stroke="${c.ink}" stroke-width="4.600" stroke-linecap="round"/>`;
+          g = `<path d="M-7 3C-4.500 -5 4.500 -5 7 3" fill="none" stroke="${c.eye}" stroke-width="4.600" stroke-linecap="round"/>`;
         else if (lid > 0.86)
-          g = `<path d="M-7 1C-4.200 7.200 4.200 7.200 7 1" fill="none" stroke="${c.ink}" stroke-width="4.600" stroke-linecap="round"/>`;
+          g = `<path d="M-7 1C-4.200 7.200 4.200 7.200 7 1" fill="none" stroke="${c.eye}" stroke-width="4.600" stroke-linecap="round"/>`;
         else {
           const ry = 8.8;
           const rx = 7;
           const cut = -ry + 2 * ry * lid;
           const half = rx * Math.sqrt(Math.max(0, 1 - (cut / ry) ** 2));
-          const shine = `<circle cx="2.300" cy="${n(Math.max(-3.4, cut + 3.4))}" r="2" fill="${c.crumb}"/>`;
+          const shine = `<circle cx="2.300" cy="${n(Math.max(-3.4, cut + 3.4))}" r="2" fill="${c.shine}"/>`;
           g =
             lid < 0.08
-              ? `<ellipse rx="${rx}" ry="${ry}" fill="${c.ink}"/>${shine}`
-              : `<path d="M${n(-half + 1)} ${n(cut + 1)}A${rx - 1} ${ry - 1} 0 ${lid > 0.5 ? 0 : 1} 0 ${n(half - 1)} ${n(cut + 1)}Q0 ${n(cut - 0.6)} ${n(-half + 1)} ${n(cut + 1)}Z" fill="${c.ink}" stroke="${c.ink}" stroke-width="2.800" stroke-linejoin="round"/>${lid < 0.66 ? shine : ""}`;
+              ? `<ellipse rx="${rx}" ry="${ry}" fill="${c.eye}"/>${shine}`
+              : `<path d="M${n(-half + 1)} ${n(cut + 1)}A${rx - 1} ${ry - 1} 0 ${lid > 0.5 ? 0 : 1} 0 ${n(half - 1)} ${n(cut + 1)}Q0 ${n(cut - 0.6)} ${n(-half + 1)} ${n(cut + 1)}Z" fill="${c.eye}" stroke="${c.eye}" stroke-width="2.800" stroke-linejoin="round"/>${lid < 0.66 ? shine : ""}`;
         }
         return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(w * p.fa)} ${n(p.fa)})">${g}</g>`;
       })
@@ -221,7 +227,7 @@
         open > 0.04
           ? `<ellipse cx="50" cy="${n(70 + open * 4)}" rx="${n(5 + open * 5)}" ry="${n(open * 11)}" fill="${c.ink}"/><ellipse cx="50" cy="${n(72 + open * 8)}" rx="${n(open * 6)}" ry="${n(open * 5)}" fill="${c.tongue}"/>`
           : ""
-      }${nose(50, 63.5, 1, c.ink)}</g>`;
+      }${nose(50, 63.5, 1, c.eye)}</g>`;
     }
     // From behind, the forehead scores slide over the crown and out of sight.
     const marks = [-15, 0, 15]
@@ -230,7 +236,7 @@
         if (k < 0.1 || p.fs < 0.03) return "";
         const s = p.fs;
         const [x1, y1, x2, y2] = [x + 3 * k, 25.5 + Math.abs(deg) * 0.06, x - 3 * k, 43 + py * 0.5];
-        return `<path d="${score(x1, y1, mix(x1, x2, s), mix(y1, y2, s), 5 * clamp(k * 1.1) * Math.sqrt(s))}" fill="${c.crumb}"/>`;
+        return `<path d="${score(x1, y1, mix(x1, x2, s), mix(y1, y2, s), 5 * clamp(k * 1.1) * Math.sqrt(s))}" fill="${c.cut}"/>`;
       })
       .join("");
     const back = Math.cos(yaw) < 0;
@@ -260,7 +266,7 @@
 
   function side(pose, tone = {}) {
     const p = { ...REST, ...pose };
-    const c = { ...TONE, ...tone };
+    const c = toneOf(tone);
     const sx = 1 + p.sq * 0.55;
     const sy = 1 - p.sq;
     const total = p.g0 + p.g1 + p.g2;
@@ -312,7 +318,7 @@
   // From the row behind: the same cat, its back to us, watching the screen.
   function behind(pose, tone = {}) {
     const p = { ...REST, yaw: 180, ...pose };
-    const c = { ...TONE, ...tone };
+    const c = toneOf(tone);
     const id = `g${uid++}`;
     const sx = 1 + p.sq * 0.55;
     const sy = 1 - p.sq;
@@ -321,7 +327,7 @@
     const back = [-46, 0, 46]
       .map(
         (x) =>
-          `<path d="${score(246 + x, G - 84 + Math.abs(x) * 0.22, 230 + x * 1.1, G - 26, 9)}" fill="${c.crumb}"/>`,
+          `<path d="${score(246 + x, G - 84 + Math.abs(x) * 0.22, 230 + x * 1.1, G - 26, 9)}" fill="${c.cut}"/>`,
       )
       .join("");
     return `<defs><radialGradient id="${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD9A0" stop-opacity="${n(0.55 * lit)}"/><stop offset="1" stop-color="#FFD9A0" stop-opacity="0"/></radialGradient></defs>
