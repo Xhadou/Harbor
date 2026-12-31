@@ -150,6 +150,13 @@ function computer(os: "windows" | "macos", options: { releases?: Raw[]; installe
   return { events, history, localStorage, updater, urls, versions };
 }
 
+test("an installer under either name is the Windows one", () => {
+  for (const name of ["harbor", "loaf"])
+    assert.ok(githubFormat.WINDOWS_INSTALLER.test(`${name}-v1.5.0-windows-x64.exe`));
+  for (const name of ["harbor-v1.5.0-windows-x64.exe.sig", "Loaf-iPhone-1.5.0.ipa"])
+    assert.ok(!githubFormat.WINDOWS_INSTALLER.test(name));
+});
+
 test("Windows lists only Windows releases, each with its installer", async () => {
   const { versions, urls } = computer("windows");
   const list = await versions.fetchVersionHistory();

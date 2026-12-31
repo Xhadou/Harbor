@@ -35,7 +35,8 @@ const TAG: Record<ReleaseLine, RegExp> = {
   windows: /^win-v(\d+)\.(\d+)\.(\d+)(?:-(beta|stable))?$/i,
 };
 
-export const WINDOWS_INSTALLER = /^harbor-v.+-windows-x64\.exe$/i;
+// Versions up to 1.3.2 only know the first name, so a release keeps it until few of them are left.
+export const WINDOWS_INSTALLER = /^(?:harbor|loaf)-v.+-windows-x64\.exe$/i;
 
 export function normalizeReleaseTag(
   tag: string,
