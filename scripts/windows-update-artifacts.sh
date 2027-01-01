@@ -1,7 +1,7 @@
 #!/bin/sh
 # The files of a Windows release, made on the Mac from what GitHub's Windows machine built: the
 # installer under its release name, its update signature and latest.json, which the app reads
-# from https://github.com/Xhadou/Harbor/releases/download/win-feed/latest.json. Publishes
+# from https://github.com/Xhadou/Loaf/releases/download/win-feed/latest.json. Publishes
 # nothing; docs/windows/RELEASING.md has the steps around it.
 #
 #   sh scripts/windows-update-artifacts.sh <unpacked harbor-windows download> [notes.md]
@@ -43,12 +43,12 @@ WANTED="$(node -p "require('./package.json').version")"
 node "$MANIFEST" program "$PROGRAM" "$PUBLIC" "$(read_config 'endpoints[0]')"
 
 OUT="${HARBOR_WINDOWS_OUT:-src-tauri/target/windows-release}"
-NAME="harbor-v$VERSION-windows-x64.exe"
+NAME="loaf-v$VERSION-windows-x64.exe"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 cp "$SETUP" "$OUT/$NAME"
 pnpm -s tauri signer sign -f "$KEY" -p "" "$OUT/$NAME" >/dev/null
-URL="https://github.com/Xhadou/Harbor/releases/download/win-v$VERSION/$NAME"
+URL="https://github.com/Xhadou/Loaf/releases/download/win-v$VERSION/$NAME"
 node "$MANIFEST" write "$OUT/$NAME" "$OUT/$NAME.sig" "$PUBLIC" "$URL" "$OUT/latest.json" ${NOTES:+"$NOTES"}
 
 echo "$OUT/$NAME"

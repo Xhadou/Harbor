@@ -10,7 +10,7 @@ import { checkSignature, installerVersion } from "../scripts/windows-update-mani
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const VERSION = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
-const FEED = "https://github.com/Xhadou/Harbor/releases/download/win-feed/latest.json";
+const FEED = "https://github.com/Xhadou/Loaf/releases/download/win-feed/latest.json";
 
 let work;
 let key;
@@ -79,7 +79,7 @@ function run({
 test("a release gets its installer, a signature the app accepts, and the feed", () => {
   const { status, stderr, out } = run({ notes: "- First.\n" });
   assert.equal(status, 0, stderr);
-  const name = `harbor-v${VERSION}-windows-x64.exe`;
+  const name = `loaf-v${VERSION}-windows-x64.exe`;
   const feed = JSON.parse(readFileSync(join(out, "latest.json"), "utf8"));
   assert.equal(feed.version, VERSION);
   assert.equal(feed.notes, "- First.");
@@ -87,7 +87,7 @@ test("a release gets its installer, a signature the app accepts, and the feed", 
   for (const entry of Object.values(feed.platforms)) {
     assert.equal(
       entry.url,
-      `https://github.com/Xhadou/Harbor/releases/download/win-v${VERSION}/${name}`,
+      `https://github.com/Xhadou/Loaf/releases/download/win-v${VERSION}/${name}`,
     );
     checkSignature(readFileSync(join(out, name)), entry.signature, key.public);
   }

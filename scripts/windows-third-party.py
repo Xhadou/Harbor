@@ -503,7 +503,7 @@ def release_tag(version: str) -> str:
 
 
 def source_root(version: str) -> str:
-    return f"harbor-v{version}-windows-source"
+    return f"loaf-v{version}-windows-source"
 
 
 def readme(version: str) -> str:

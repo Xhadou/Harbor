@@ -6,7 +6,7 @@ published by hand. The Mac's and the TV's releases are not involved.
 |                    |                                                                     |
 | ------------------ | ------------------------------------------------------------------- |
 | Tag of a release   | `win-v<version>`, never marked "latest"                             |
-| Installer          | `harbor-v<version>-windows-x64.exe`                                 |
+| Installer          | `loaf-v<version>-windows-x64.exe`                                   |
 | What the app reads | `latest.json` in the release `win-feed`, always at the same address |
 | Update key         | `~/.tauri/harbor-windows-updater.key` on the owner's Mac            |
 
@@ -47,7 +47,7 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
   that build stops if it is missing:
 
   ```sh
-  gh secret set VITE_MAL_CLIENT_ID --repo Xhadou/Harbor
+  gh secret set VITE_MAL_CLIENT_ID --repo Xhadou/Loaf
   ```
 
 - `README.md` says there is no Windows version, and `PRIVACY.md` names the Mac and the TV only.
@@ -61,14 +61,14 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
    the last version called Harbor, and the update job goes from one version to the next. GitHub's page has no button for it while the file is not on the default branch, so:
 
    ```sh
-   gh workflow run windows-build.yml --repo Xhadou/Harbor --ref windows-app -f full-optimisation=true
-   gh run list --repo Xhadou/Harbor --workflow windows-build.yml --event workflow_dispatch --limit 1
+   gh workflow run windows-build.yml --repo Xhadou/Loaf --ref windows-app -f full-optimisation=true
+   gh run list --repo Xhadou/Loaf --workflow windows-build.yml --event workflow_dispatch --limit 1
    ```
 
 3. Check out the commit the workflow built, then download its result:
 
    ```sh
-   gh run download <run id> --repo Xhadou/Harbor -n harbor-windows -D ~/Downloads/harbor-windows
+   gh run download <run id> --repo Xhadou/Loaf -n harbor-windows -D ~/Downloads/harbor-windows
    ```
 
 4. Try that installer on a real PC: install, sign in, play something, update from the version
@@ -89,7 +89,7 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
    ```sh
    V=<version>
    cargo fetch --manifest-path src-tauri/Cargo.toml --locked
-   python3 scripts/windows-third-party.py source --out "/tmp/harbor-v$V-windows-source.tar"
+   python3 scripts/windows-third-party.py source --out "/tmp/loaf-v$V-windows-source.tar"
    ```
 
 7. Publish the release and, straight after it, the feed. Installed apps offer a version as soon as
@@ -100,14 +100,14 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
    ```sh
    F=src-tauri/target/windows-release
    # The first time only, before the release:
-   gh release create win-feed --repo Xhadou/Harbor --latest=false \
+   gh release create win-feed --repo Xhadou/Loaf --latest=false \
      --title "Windows update feed" --notes "Read by Loaf for Windows. Nothing to download here."
    # Every time:
-   gh release create "win-v$V" "$F/harbor-v$V-windows-x64.exe" "$F/harbor-v$V-windows-x64.exe.sig" \
-     "/tmp/harbor-v$V-windows-source.tar" \
-     --repo Xhadou/Harbor --target <commit> --latest=false \
+   gh release create "win-v$V" "$F/loaf-v$V-windows-x64.exe" "$F/loaf-v$V-windows-x64.exe.sig" \
+     "/tmp/loaf-v$V-windows-source.tar" \
+     --repo Xhadou/Loaf --target <commit> --latest=false \
      --title "Loaf for Windows $V" --notes-file <notes.md>
-   gh release upload win-feed "$F/latest.json" --clobber --repo Xhadou/Harbor
+   gh release upload win-feed "$F/latest.json" --clobber --repo Xhadou/Loaf
    cp "$F/latest.json" ~/Downloads/harbor-windows-feed-$V.json   # to take the next one back
    ```
 
@@ -115,17 +115,17 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
    changed.
 
    ```sh
-   curl -sL https://github.com/Xhadou/Harbor/releases/download/win-feed/latest.json | head -3
-   curl -sL https://github.com/Xhadou/Harbor/releases/latest/download/latest.json | head -3
+   curl -sL https://github.com/Xhadou/Loaf/releases/download/win-feed/latest.json | head -3
+   curl -sL https://github.com/Xhadou/Loaf/releases/latest/download/latest.json | head -3
    ```
 
 To take an update back, both are needed, since apps learn of a version from the list of releases and
 install it from the feed. Those who have the new one keep it.
 
 ```sh
-gh release edit "win-v$V" --draft --repo Xhadou/Harbor
+gh release edit "win-v$V" --draft --repo Xhadou/Loaf
 cp ~/Downloads/harbor-windows-feed-<version before>.json /tmp/latest.json
-gh release upload win-feed /tmp/latest.json --clobber --repo Xhadou/Harbor
+gh release upload win-feed /tmp/latest.json --clobber --repo Xhadou/Loaf
 ```
 
 The installer has no certificate from Microsoft's list, so Windows says "unrecognised app" the first

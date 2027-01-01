@@ -181,7 +181,7 @@ class NoticesTests(unittest.TestCase):
 
 class SourceTests(unittest.TestCase):
     def test_the_archive_is_named_like_the_mac_one(self):
-        self.assertEqual(windows.source_root("1.2.3"), "harbor-v1.2.3-windows-source")
+        self.assertEqual(windows.source_root("1.2.3"), "loaf-v1.2.3-windows-source")
         self.assertIn("/tree/win-v1.2.3", windows.readme("1.2.3"))
 
     def test_a_source_package_is_read_through_the_archives_in_it(self):
