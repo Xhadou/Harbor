@@ -16,8 +16,8 @@ struct HubPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let p = app.active { header(p) }
-                // Side by side their names don't fit at the largest sizes.
-                let shortcuts = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Self.between)) : AnyLayout(HStackLayout(spacing: Self.between))
+                // Side by side their names don't fit at large sizes.
+                let shortcuts = SettingsHub.stacks(type) ? AnyLayout(VStackLayout(spacing: Self.between)) : AnyLayout(HStackLayout(spacing: Self.between))
                 shortcuts { ForEach(SettingsHub.shortcuts, id: \.self) { shortcut($0) } }
                     .fixedSize(horizontal: false, vertical: true)
                 if let v = update?.newer {
@@ -27,7 +27,7 @@ struct HubPage: View {
                 ForEach(groups, id: \.title) { group in
                     heading(tr(group.title))
                     VStack(spacing: Self.between) {
-                        ForEach(SettingsHub.rows(group.ids, columns: SettingsHub.columns(width: width, bigText: type.isAccessibilitySize)), id: \.self) { row in
+                        ForEach(SettingsHub.rows(group.ids, columns: columns), id: \.self) { row in
                             HStack(spacing: Self.between) { ForEach(row, id: \.self) { tile($0) } }.fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -45,6 +45,8 @@ struct HubPage: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(Theme.canvas)
     }
+
+    private var columns: Int { SettingsHub.columns(width: width, bigText: SettingsHub.stacks(type)) }
 
     private static let between: CGFloat = 10
     private static let corner: CGFloat = 18
@@ -82,7 +84,7 @@ struct HubPage: View {
             NavigationLink(value: Stop.page(id)) {
                 VStack(spacing: 8) {
                     p.navigationMark(size: 26)
-                    Text(tr(p.label)).font(.footnote.weight(.medium)).lineLimit(2).multilineTextAlignment(.center)
+                    Text(tr(p.label)).font(.footnote.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 14).padding(.horizontal, 4)
                 .foregroundStyle(Theme.ink).background(Theme.surface, in: .rect(cornerRadius: Self.corner))
@@ -97,7 +99,7 @@ struct HubPage: View {
                 VStack(alignment: .leading, spacing: 3) {
                     p.navigationMark(size: 26).padding(.bottom, 10)
                     Text(tr(p.label)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2)
-                    if let now = SettingsHub.now(id, app) { Text(now).font(.footnote).foregroundStyle(Theme.inkMuted).lineLimit(1) }
+                    if let now = SettingsHub.now(id, app) { Text(now).font(.footnote).foregroundStyle(Theme.inkMuted).lineLimit(columns == 1 ? nil : 2) }
                 }
                 .multilineTextAlignment(.leading).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(14)
                 .foregroundStyle(Theme.ink).background(Theme.surface, in: .rect(cornerRadius: Self.corner))

@@ -65,6 +65,8 @@ struct SettingsLayer: ViewModifier {
     @State private var door = SettingsWay.shared
     /// How far a finger has drawn the page aside.
     @State private var drawn: CGFloat = 0
+    /// A finger is on the edge. It falls back on its own when the system takes the touch away, which ends no gesture.
+    @GestureState private var held = false
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.layoutDirection) private var direction
 
@@ -84,6 +86,8 @@ struct SettingsLayer: ViewModifier {
             }
             .onChange(of: way.settings, initial: true) { _, now in if now != nil || SettingsWay.front(app) == .settings { door.asked(now, app, way) } }
             .onChange(of: front) { _, now in door.turned(now, app, way) }
+            // Opened again before it had gone: it stands where it belongs.
+            .onChange(of: front != nil) { _, open in if open { drawn = 0 } }
     }
 
     private func page(_ width: CGFloat) -> some View {
@@ -100,11 +104,13 @@ struct SettingsLayer: ViewModifier {
     private func edge(_ width: CGFloat) -> some View {
         Color.clear.frame(width: 18).contentShape(.rect).ignoresSafeArea()
             .gesture(DragGesture(minimumDistance: 10, coordinateSpace: .global)
+                .updating($held) { _, state, _ in state = true }
                 .onChanged { drawn = max(0, along($0.translation.width)) }
                 .onEnded {
                     if along($0.translation.width) > width / 3 || along($0.predictedEndTranslation.width) > width * 0.6 { close() }
-                    else { withAnimation(Motion.close) { drawn = 0 } }
                 })
+            // Let go short of the way out, or taken away: back into place.
+            .onChange(of: held) { _, now in if !now, SettingsWay.front(app) != nil { withAnimation(Motion.close) { drawn = 0 } } }
     }
 
     private func along(_ x: CGFloat) -> CGFloat { direction == .rightToLeft ? -x : x }

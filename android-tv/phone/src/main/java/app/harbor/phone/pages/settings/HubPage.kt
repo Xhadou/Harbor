@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.look.*
+import app.harbor.phone.look.UpdateCard
 import app.harbor.tv.AppModel
 
 private val between = 10.dp
@@ -57,7 +58,7 @@ internal fun HubPage(catalog: SettingsCatalog, app: AppModel, stremio: Boolean, 
                 if (bigText) Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(between)) { SettingsHub.shortcuts.forEach { Shortcut(catalog, it, Modifier.fillMaxWidth()) } }
                 else Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(between)) { SettingsHub.shortcuts.forEach { Shortcut(catalog, it, Modifier.weight(1f).fillMaxHeight()) } }
             }
-            UpdateLine()
+            UpdateCard(app, Modifier.padding(top = 10.dp))
             ReminderLines()
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), Arrangement.spacedBy(between)) {
                 SettingsHub.groups(stremio).forEach { group ->
@@ -100,9 +101,10 @@ private fun Shortcut(catalog: SettingsCatalog, id: String, modifier: Modifier) {
 private fun Tile(catalog: SettingsCatalog, id: String, now: String?, modifier: Modifier) {
     val page = catalog.page(id) ?: return
     val nav = LocalSettingsNav.current
+    val alone = bigText
     Column(modifier.press(to = 0.98f) { nav.push(Stop.Page(id)) }.clip(corner).background(Theme.surface).padding(14.dp), Arrangement.spacedBy(3.dp)) {
         Symbol(page.symbol, Modifier.padding(bottom = 10.dp), size = 26.dp)
         Text(tr(page.label), style = Type.subheadline.semibold.copy(hyphens = Hyphens.Auto), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        if (now != null) Text(now, color = Theme.inkMuted, style = Type.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (now != null) Text(now, color = Theme.inkMuted, style = Type.footnote, maxLines = if (alone) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
     }
 }

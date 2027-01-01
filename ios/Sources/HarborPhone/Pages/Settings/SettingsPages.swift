@@ -21,6 +21,7 @@ private struct RootPage: View {
     @Environment(AppModel.self) private var app
     @State private var query = ""
     @State private var searching = false
+    @FocusState private var typing: Bool
     @State private var update: UpdateNotice?
 
     var body: some View {
@@ -29,6 +30,8 @@ private struct RootPage: View {
                 List { if !query.isEmpty { Found(query: query) } }
                     .settingsList()
                     .searchable(text: $query, isPresented: $searching, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search settings"))
+                    // Asked for by the button, so the keyboard comes with the field.
+                    .searchFocused($typing).onAppear { typing = true }
             } else { HubPage(update: update) }
         }
         .navigationTitle(tr("nav.settings")).navigationBarTitleDisplayMode(.inline)

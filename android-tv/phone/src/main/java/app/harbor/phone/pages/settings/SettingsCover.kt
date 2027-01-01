@@ -1,6 +1,8 @@
 package app.harbor.phone.pages.settings
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
@@ -25,15 +27,18 @@ fun SettingsCover(opening: SettingsOpening?) {
     var last by remember { mutableStateOf(opening) }
     if (opening != null && last != opening) last = opening
     val turns = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+    // With Android's animations off it fades where it would move.
+    val reduced = LocalReduced.current
     AnimatedVisibility(
         opening != null,
-        enter = slideInHorizontally(Motion.quick.spec()) { turns * it },
-        exit = slideOutHorizontally(Motion.quick.spec()) { turns * it },
+        enter = if (reduced) fadeIn(Motion.open.here()) else slideInHorizontally(Motion.open.spec()) { turns * it },
+        exit = if (reduced) fadeOut(Motion.close.here()) else slideOutHorizontally(Motion.close.spec()) { turns * it },
         label = "settings",
     ) {
         val shown = last ?: return@AnimatedVisibility
         // Nothing under it is to be touched through it.
-        Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures { } }) {
+        // The keyboard takes its room from the page, so that a field low on it stays in sight.
+        Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures { } }.imePadding()) {
             CompositionLocalProvider(LocalContentColor provides Theme.ink, LocalBarRoom provides 16.dp) { SettingsSheet(shown) }
             SaysLayer(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp))
         }

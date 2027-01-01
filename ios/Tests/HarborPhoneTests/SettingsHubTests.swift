@@ -56,4 +56,12 @@ struct SettingsHubTests {
         #expect(SettingsHub.now("sources", app) == tr("Addon order"))
         #expect(SettingsHub.now("advanced", app) == nil)
     }
+
+    /// From the second step above the usual size, a long word no longer fits half the width.
+    @Test func largeTextStacks() {
+        #expect(!SettingsHub.stacks(.large))
+        #expect(!SettingsHub.stacks(.xLarge))
+        #expect(SettingsHub.stacks(.xxLarge))
+        #expect(SettingsHub.stacks(.accessibility5))
+    }
 }

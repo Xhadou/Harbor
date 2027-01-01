@@ -1,3 +1,4 @@
+import SwiftUI
 import Foundation
 import HarborKit
 
@@ -17,6 +18,9 @@ struct SettingsHub {
 
     /// The tile that takes a whole row, so that the others pair up.
     static func wide(_ ids: [String]) -> String? { ids.count % 2 == 1 ? ids.first : nil }
+
+    /// From two steps above the usual size a long word no longer fits half the width, so things stand one under another.
+    static func stacks(_ size: DynamicTypeSize) -> Bool { size >= .xxLarge }
 
     static func columns(width: CGFloat, bigText: Bool) -> Int { bigText ? 1 : width >= 700 ? 4 : 2 }
 

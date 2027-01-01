@@ -114,7 +114,7 @@ fun SettingsSheet(opening: SettingsOpening) {
 
 @Composable
 private fun RootPage(catalog: SettingsCatalog, app: AppModel) {
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var searching by rememberSaveable { mutableStateOf(false) }
     if (!searching) return HubPage(catalog, app, seesStremio(app) || app.active?.shareWith != null) { searching = true }
     BackHandler { searching = false; query = "" }
