@@ -4,6 +4,11 @@ import Testing
 @testable import HarborPlayer
 
 /// What a film cost, against a server that knows what it sent. `HARBOR_TEST_COUNT` names a film of one's own to measure.
+///
+/// Run by itself (mac-tests.yml). It plays at four times the speed, which a machine busy with other suites can't keep
+/// up: more seconds pass than the film has. And mpv tells only a speed, about once a second, so how long each stretch
+/// lasted is worked out from when it was seen. A film from this device is read mostly in one of them: a tenth of a
+/// second off is a tenth of that stretch, with nothing after it to make up for it.
 @MainActor
 @Suite(.serialized) struct CountTests {
     /// Sound without a picture: 1.5 MB a second, as a film of 12 Mbit/s.

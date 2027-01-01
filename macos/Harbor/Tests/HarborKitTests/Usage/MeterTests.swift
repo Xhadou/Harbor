@@ -57,6 +57,7 @@ struct CountedSessionTests {
             case "/there": .init(status: 302, headers: ["Location": "/file"], body: Data(count: 2000))
             case "/packed": .init(headers: ["Content-Encoding": "gzip", "Content-Type": "text/plain"], body: Self.packed)
             case "/cut": .init(body: Self.bytes, cut: 100_000)
+            case "/stalls": .init(body: Self.bytes, stall: 100_000)
             case "/missing": .init(status: 404, body: Data(count: 5000))
             case "/kept": .init(headers: ["Cache-Control": "max-age=1000"], body: Data(count: 9000))
             default: CountingServer.file(Self.bytes, headers)
@@ -75,7 +76,7 @@ struct CountedSessionTests {
     }()
 
     /// Metrics come a moment after the answer.
-    private func counted(_ m: Meter, _ s: CountingServer, within: Double = 0.02, onTheWay: Double = 0, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+    private func counted(_ m: Meter, _ s: CountingServer, within: Double = 0.02, sourceLocation: SourceLocation = #_sourceLocation) async throws {
         var got: Int64 = 0, sent: Int64 = 0, still = 0
         for _ in 0 ..< 100 where still < 8 {
             try await Task.sleep(for: .milliseconds(50))
@@ -85,7 +86,7 @@ struct CountedSessionTests {
         }
         let real = Double(s.sent), asked = Double(s.received)
         // What was asked is part of what it cost; "sent" is what peers were given.
-        #expect(abs(Double(got) - real - asked) <= real * within + max(asked * 0.02, 10) + onTheWay, "\(got) of \(s.sent) and \(s.received)", sourceLocation: sourceLocation)
+        #expect(abs(Double(got) - real - asked) <= real * within + max(asked * 0.02, 10), "\(got) of \(s.sent) and \(s.received)", sourceLocation: sourceLocation)
         #expect(sent == 0, sourceLocation: sourceLocation)
     }
 
@@ -156,7 +157,9 @@ struct CountedSessionTests {
     }
 
     @Test(arguments: ["cancel", "invalidate", "bytes"]) func oneThatIsStopped(_ how: String) async throws {
-        let s = try await server(rate: 200_000), m = Meter(home: true), url = URL(string: s.origin + "/file")!
+        // Stopped while the server is quiet. Stopped in full flow, what it had sent and this side hadn't taken yet is
+        // thrown away, and how much that is depends on how busy the machine is.
+        let s = try await server(), m = Meter(home: true), url = URL(string: s.origin + "/stalls")!
         if how == "bytes" {
             let (b, _) = try await URLSession.counted(.ephemeral, meter: m).bytes(from: url)
             var n = 0
@@ -164,11 +167,11 @@ struct CountedSessionTests {
         } else {
             let session = URLSession(configuration: .ephemeral, delegate: Own(m), delegateQueue: nil), t = session.dataTask(with: url)
             t.resume()
-            try await Task.sleep(for: .milliseconds(700))
+            let end = ContinuousClock.now + .seconds(20)
+            while t.countOfBytesReceived < 100_000 { try #require(ContinuousClock.now < end); try await Task.sleep(for: .milliseconds(20)) }
             if how == "cancel" { t.cancel() } else { session.invalidateAndCancel() }
         }
-        // The server's last packet may never have arrived: on a slow machine it is much of the whole.
-        try await counted(m, s, within: 0.1, onTheWay: 4000)
+        try await counted(m, s)
     }
 
     @Test func oneThatBreaksOff() async throws {
