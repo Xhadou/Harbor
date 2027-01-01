@@ -107,6 +107,7 @@ fun SignInPage(parts: PhoneParts, gate: Gate) {
         }
     }
     if (page is StepPage.Ask && page.place.ask != Ask.Name) NameForPasswords(desk)
+    if (page is StepPage.Ask && page.place.ask == Ask.Name && page.place.form == Form.SignIn) PasswordForNames(desk)
 }
 
 /** The recovery key at the end counts as a step too. */
@@ -122,6 +123,16 @@ private fun NameForPasswords(desk: GateDesk) = Box(Modifier.size(1.dp).semantics
     contentDataType = ContentDataType.Text
     FillableData.createFromText(desk.name)?.let { fillableData = it }
     onFillData { new -> new.textValue?.takeIf { desk.form == Form.SignIn && !desk.busy }?.let { desk.username = it.toString() } != null }
+    hideFromAccessibility()
+})
+
+/** The password for the name being asked for: filled here, it is there when its own step comes. */
+@Composable
+private fun PasswordForNames(desk: GateDesk) = Box(Modifier.size(1.dp).semantics {
+    contentType = ContentType.Password
+    contentDataType = ContentDataType.Text
+    FillableData.createFromText(desk.password)?.let { fillableData = it }
+    onFillData { new -> new.textValue?.takeIf { !desk.busy }?.let { desk.password = it.toString() } != null }
     hideFromAccessibility()
 })
 

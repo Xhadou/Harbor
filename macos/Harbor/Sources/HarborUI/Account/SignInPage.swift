@@ -182,12 +182,15 @@ private struct AskStep: View {
         case .name:
             StepField(label: tr("Username"), text: $desk.username, kind: .username, me: me, focus: focus, lit: lit, busy: busy, go: go)
                 .onChange(of: desk.username) { typed() }
+                .background { if place.form == .signIn { PairedField(text: $desk.password, secret: true) } }
         case .key:
             StepKeyField(key: $desk.key, me: me, focus: focus, busy: busy, go: go).onChange(of: desk.key) { typed() }
         case .password:
             StepField(label: place.form == .reset ? tr("New password") : tr("Password"), text: $desk.password, kind: place.form == .signIn ? .password : .newPassword,
                       me: me, focus: focus, lit: lit, busy: busy, go: go)
                 .onChange(of: desk.password) { typed() }
+                // The name was asked a step back; what keeps passwords wants it beside the field.
+                .background { PairedField(text: place.form == .signIn ? $desk.username : .constant(desk.name), secret: false) }
         case .again:
             StepField(label: tr("Re-enter password"), text: $desk.again, kind: .newPassword, me: me, focus: focus, lit: lit, busy: busy, go: go)
                 .onChange(of: desk.again) { typed() }

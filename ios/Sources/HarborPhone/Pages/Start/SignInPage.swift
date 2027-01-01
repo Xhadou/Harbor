@@ -145,6 +145,7 @@ private struct AskStep: View {
         case .name:
             StepField(label: tr("Username"), text: $desk.username, kind: .username, me: me, typing: $typing, lit: lit, busy: busy, go: go)
                 .onChange(of: desk.username) { typed() }
+                .background { if place.form == .signIn { PairedField(text: $desk.password, kind: .password) } }
         case .key:
             StepKeyField(key: $desk.key, me: me, typing: $typing, busy: busy, go: go).onChange(of: desk.key) { typed() }
         case .password:
@@ -152,7 +153,7 @@ private struct AskStep: View {
                       me: me, typing: $typing, last: place.form == .signIn, lit: lit, busy: busy, go: go)
                 .onChange(of: desk.password) { typed() }
                 // The name was asked a step back. Passwords fills a password only into a form it can tell whose it is.
-                .background { if place.form == .signIn { NameBeside(name: $desk.username) } else { NameBeside(name: .constant(desk.name)) } }
+                .background { PairedField(text: place.form == .signIn ? $desk.username : .constant(desk.name), kind: .username) }
         case .again:
             StepField(label: tr("Re-enter password"), text: $desk.again, kind: .newPassword, me: me, typing: $typing, last: place.form == .reset, lit: lit, busy: busy, go: go)
                 .onChange(of: desk.again) { typed() }

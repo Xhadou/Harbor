@@ -462,10 +462,10 @@ struct PinView: View {
                         .multilineTextAlignment(.center)
                         PinEntry(check: { typed in
                             let answer = model.provePin(profile, typed)
-                            if answer == .right { unlock() }
+                            if answer == .right { unlock(typed: true) }
                             return answer
                         }, waitMs: { model.pinWaitMs(profile) }, open: unlocked)
-                        if let finger { FingerPane(model: model, profile: profile, name: finger, opened: unlock, ended: { withAnimation(Motion.quick) { self.finger = nil } }).transition(.opacity) }
+                        if let finger { FingerPane(model: model, profile: profile, name: finger, opened: { unlock() }, ended: { withAnimation(Motion.quick) { self.finger = nil } }).transition(.opacity) }
                         HStack(spacing: 28) {
                             Button(tr("common.back"), action: leave).keyboardShortcut(.cancelAction)
                             Button(tr("Forgot PIN?")) { forgot = true }
@@ -497,12 +497,28 @@ struct PinView: View {
         back()
     }
 
-    private func unlock() {
+    private func unlock(typed: Bool = false) {
         guard !unlocked, !leaving, !forgot else { return }
         unlocked = true
         Task {
             try? await Task.sleep(for: Motion.unlock)
             model.comeIn(profile, from: places.at[WhoPlaces.pin])
+            if typed { offerFinger() }
+        }
+    }
+
+    /// Asked once, over Home, on a Mac that knows a finger; never where the PIN is a parent's.
+    private func offerFinger() {
+        let door = door, model = model, profile = profile
+        guard let stamp = door.stamp(model, profile), let kind = FaceDoor.kind, !door.isOn(model, profile), door.asksFirst(model, profile) else { return }
+        Task {
+            // Not into the opening that is still under way.
+            try? await Task.sleep(for: .milliseconds(1800))
+            guard model.active?.syncId == profile.syncId else { return }
+            model.desk.ask { close in
+                ConfirmDialog(title: tr("Open {name} with {face}?", ["name": profile.name, "face": kind.name]), text: tr("Anyone with a fingerprint on this Mac could open the profile too."),
+                              action: tr("Use {face}", ["face": kind.name]), danger: false, dismiss: tr("Not now"), go: { door.allow(model, profile, typed: stamp) }, close: close)
+            }
         }
     }
 }

@@ -131,6 +131,20 @@ struct StepField: View {
     }
 }
 
+/// The other half of a sign-in, unseen behind the field that is asked for: AutoFill pairs a name with a password, and
+/// what it puts here is kept for its own step.
+struct PairedField: View {
+    @Binding var text: String
+    let secret: Bool
+
+    var body: some View {
+        Group {
+            if secret { SecureField("", text: $text).textContentType(.password) } else { TextField("", text: $text).textContentType(.username) }
+        }
+        .textFieldStyle(.plain).frame(width: 40).opacity(0.02).allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
 /// The recovery key, put into its blocks while it grows; taking a letter off leaves the rest alone.
 struct StepKeyField: View {
     @Binding var key: RecoveryKeyBlocks

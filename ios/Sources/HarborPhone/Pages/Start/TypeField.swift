@@ -112,15 +112,18 @@ struct TypeField: UIViewRepresentable {
     }
 }
 
-/// The name over again, unseen, for the password field beside it: what the system's AutoFill pairs the password with.
-struct NameBeside: UIViewRepresentable {
-    @Binding var name: String
+/// The other half of a sign-in, unseen beside the field that is asked for: AutoFill pairs a name with a password, and
+/// what it puts here is kept for its own step.
+struct PairedField: UIViewRepresentable {
+    @Binding var text: String
+    let kind: UITextContentType
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> UITextField {
         let f = UITextField()
-        f.textContentType = .username
+        f.textContentType = kind
+        f.isSecureTextEntry = kind == .password
         // Never the user's to type in; AutoFill still reads and writes it.
         f.isUserInteractionEnabled = false
         f.isAccessibilityElement = false
@@ -132,12 +135,12 @@ struct NameBeside: UIViewRepresentable {
 
     func updateUIView(_ f: UITextField, context: Context) {
         context.coordinator.of = self
-        if f.text != name { f.text = name }
+        if f.text != text { f.text = text }
     }
 
     final class Coordinator: NSObject {
-        var of: NameBeside
-        init(_ of: NameBeside) { self.of = of }
-        @objc func filled(_ f: UITextField) { if let now = f.text, !now.isEmpty { of.name = now } }
+        var of: PairedField
+        init(_ of: PairedField) { self.of = of }
+        @objc func filled(_ f: UITextField) { if let now = f.text, !now.isEmpty { of.text = now } }
     }
 }
