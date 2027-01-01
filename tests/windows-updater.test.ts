@@ -157,6 +157,21 @@ test("an installer under either name is the Windows one", () => {
     assert.ok(!githubFormat.WINDOWS_INSTALLER.test(name));
 });
 
+// The old address keeps answering after a rename, with the new name in everything it says.
+test("an installed Windows app still finds updates once the project is renamed", async () => {
+  for (const file of ["harbor-v1.2.0-windows-x64.exe", "loaf-v1.2.0-windows-x64.exe"]) {
+    const url = `https://github.com/Xhadou/Loaf/releases/download/win-v1.2.0/${file}`;
+    const releases = [release("win-v1.2.0", [file])];
+    releases[0].assets![0].browser_download_url = url;
+    const { updater, versions } = computer("windows", { releases });
+    await updater.checkForUpdate(true);
+    assert.equal(updater.useUpdate().status, "available", file);
+    assert.equal(updater.useUpdate().version, "1.2.0");
+    const [entry] = await versions.fetchVersionHistory();
+    assert.equal(entry.version, "1.2.0");
+  }
+});
+
 test("Windows lists only Windows releases, each with its installer", async () => {
   const { versions, urls } = computer("windows");
   const list = await versions.fetchVersionHistory();
