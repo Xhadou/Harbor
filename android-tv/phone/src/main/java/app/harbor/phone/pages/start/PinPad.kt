@@ -197,7 +197,8 @@ fun PinPad(app: AppModel, s: Screen.Pin, way: PadWay = PadWay(), faces: Boolean 
     val finger = opens && parts.finger.isOn(s.profile) && remember { FingerDoor.ready(activity) }
     val flow = remember(s) { PinFlow(s.ask, { app.screen == s }) { app.back() } }
     fun look() { if (finger) scope.launch { flow.look { parts.finger.opens(s.profile) { FingerDoor.look(activity, it) } } } }
-    LaunchedEffect(finger) { look() }
+    val covered = isCovered()
+    LaunchedEffect(finger, covered) { if (!covered) look() }
     if (s.ask == PinAsk.Set) return NewPin(tr("Set a PIN"), tr("Pick a 4-digit PIN. You'll be asked for it before this profile opens."), cancel) { app.setPin(s.profile, it); if (app.screen == s) app.back() }
     val spec = Motion.quick.here<Float>()
     AnimatedContent(forgot, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "pad") { off ->

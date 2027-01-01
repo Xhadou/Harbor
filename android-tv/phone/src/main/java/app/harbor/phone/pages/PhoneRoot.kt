@@ -49,8 +49,11 @@ import app.harbor.phone.pages.settings.LostRecoveryPage
 import app.harbor.phone.pages.settings.RecoveryKeyPage
 import app.harbor.phone.pages.start.CurfewPage
 import app.harbor.phone.pages.start.KeyStep
+import app.harbor.phone.pages.start.LocalOpening
+import app.harbor.phone.pages.start.OpeningCover
 import app.harbor.phone.pages.start.PinPad
 import app.harbor.phone.pages.start.SignInPage
+import app.harbor.phone.pages.start.StartOpening
 import app.harbor.phone.pages.start.WhoPage
 import app.harbor.phone.pages.tv.TvLayer
 import app.harbor.tv.AppModel
@@ -70,7 +73,7 @@ private fun part(parts: PhoneParts): Part = when (parts.app.stack.firstOrNull())
 }
 
 @Composable
-fun PhoneRoot(parts: PhoneParts) {
+fun PhoneRoot(parts: PhoneParts, opening: StartOpening) {
     val app = parts.app
     val now = part(parts)
     // Between who is watching and Home both stand there till the one has opened or closed over the other.
@@ -94,7 +97,7 @@ fun PhoneRoot(parts: PhoneParts) {
 
     val door = now != settled && now != Part.SignIn && settled != Part.SignIn
     Harbor(parts.way, parts.scope) {
-        CompositionLocalProvider(LocalApp provides parts) {
+        CompositionLocalProvider(LocalApp provides parts, LocalOpening provides opening) {
             if (now == Part.Main || door) Inside(parts, app.stack.firstOrNull() == Screen.TimeUp)
             if (now == Part.Who || door) WhoPage(app, now == Part.Who) { open.value }
             val key = parts.recoveryKeys.fresh
@@ -106,6 +109,7 @@ fun PhoneRoot(parts: PhoneParts) {
             }
             TvLayer(parts)
         }
+        OpeningCover(opening)
     }
 }
 

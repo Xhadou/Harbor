@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Loaf · The phones' opening</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      background: #1b1b1d;
+      color: #fff;
+      font:
+        16px -apple-system,
+        "Helvetica Neue",
+        sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 18px;
+    }
+    #phone {
+      position: relative;
+      width: 393px;
+      height: 852px;
+      overflow: hidden;
+      border-radius: 54px;
+      background: #000;
+      cursor: pointer;
+    }
+    /* #film: only the screen, twice as large, for a camera that calls show(t). */
+    .film {
+      display: block;
+      place-items: start;
+      align-content: start;
+    }
+    .film #phone {
+      border-radius: 0;
+      transform: scale(2);
+      transform-origin: 0 0;
+    }
+    .film #bar {
+      display: none;
+    }
+    #phone > * {
+      position: absolute;
+      inset: 0;
+    }
+    #cover {
+      background: #000;
+    }
+    svg {
+      position: absolute;
+      width: 220px;
+      left: 86.5px;
+      top: 391px;
+      overflow: visible;
+    }
+    #wash {
+      inset: -20% !important;
+      background: url(../../../../public/avatars/harbor_cat_01.webp) center/cover;
+      filter: blur(60px) saturate(0.75);
+      opacity: 0.35;
+    }
+    #rows {
+      inset: 0 35px !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 620;
+      letter-spacing: -0.02em;
+      margin-bottom: 26px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 90px;
+      font-size: 20px;
+      font-weight: 500;
+    }
+    .row + .row {
+      border-top: 1px solid #ffffff17;
+    }
+    .row img {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    #bar {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      color: #b9b9be;
+      font-size: 14px;
+    }
+    button {
+      font: inherit;
+      color: #fff;
+      background: #ffffff1c;
+      border: 0;
+      border-radius: 20px;
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+    input {
+      width: 180px;
+      accent-color: #fff;
+    }
+  </style>
+  <div id="phone">
+    <div id="wash"></div>
+    <div id="rows"><h1>Who’s watching?</h1></div>
+    <div id="cover">
+      <svg viewBox="0 -106 336 106">
+        <path id="body" fill="#f5f5f7" />
+        <path id="cuts" fill="#000" />
+      </svg>
+    </div>
+  </div>
+  <div id="bar">
+    <button id="again">Play again</button><button id="slow">Slow</button
+    ><input id="to" type="range" min="0" max="3" step="0.01" aria-label="Time" /><span
+      id="now"
+    ></span>
+  </div>
+  <script src="opening.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    for (const [name, face] of [
+      ["Sam", "cat_01"],
+      ["Alex", "cat_02"],
+      ["Mika", "misc_05"],
+      ["Noah", "cat_04"],
+    ])
+      $("rows").insertAdjacentHTML(
+        "beforeend",
+        `<div class="row"><img src="../../../../public/avatars/harbor_${face}.webp" alt="" />${name}</div>`,
+      );
+    const end = LoafLaunch.T.stands + LoafLaunch.T.gone;
+    window.show = (t) => {
+      const f = LoafLaunch.frame(t);
+      $("body").setAttribute("d", f.body);
+      $("cuts").setAttribute("d", f.cuts);
+      const svg = document.querySelector("svg");
+      svg.style.opacity = f.word;
+      svg.style.transform = `scale(${f.scale})`;
+      $("cover").style.opacity = f.cover;
+      $("now").textContent = `${Math.min(t, end).toFixed(2)} s`;
+    };
+    let from = 0;
+    let by = 1;
+    let runs = true;
+    const begin = (speed) => {
+      by = speed;
+      from = performance.now() + 350;
+      runs = true;
+    };
+    const tick = (now) => {
+      if (runs) {
+        const t = Math.max(0, ((now - from) / 1000) * by);
+        $("to").value = t;
+        show(t);
+      }
+      requestAnimationFrame(tick);
+    };
+    $("again").onclick = $("phone").onclick = () => begin(1);
+    $("slow").onclick = () => begin(0.25);
+    $("to").oninput = (e) => {
+      runs = false;
+      show(+e.target.value);
+    };
+    if (location.hash === "#film") {
+      document.body.className = "film";
+      show(0);
+    } else {
+      begin(1);
+      requestAnimationFrame(tick);
+    }
+  </script>
+</html>

@@ -1,6 +1,7 @@
 <resources>
     <style name="Theme.Harbor" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
+        <!-- The bun the name begins with (OpeningCover); the app puts plain black in its place. -->
+        <item name="android:windowBackground">@drawable/start_screen</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>

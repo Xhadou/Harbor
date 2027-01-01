@@ -67,7 +67,8 @@ private fun Modifier.outOfReach() = clearAndSetSemantics { }
 internal fun stepFocus(here: Boolean): FocusRequester {
     val field = remember { FocusRequester() }
     val step = LocalUpStep.current
-    LaunchedEffect(here) { if (here && step?.moved == true) field.requestFocus() }
+    val covered = isCovered()
+    LaunchedEffect(here, covered) { if (here && !covered && step?.moved == true) field.requestFocus() }
     return field
 }
 

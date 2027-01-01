@@ -4,7 +4,8 @@
 <dict>
 	<key>CFBundleDisplayName</key><string>Loaf</string>
 	<key>HarborMalClientId</key><string>$(HARBOR_MAL_CLIENT_ID)</string>
-	<key>UILaunchScreen</key><dict/>
+	<!-- The bun the name begins with (OpeningCover), on black. -->
+	<key>UILaunchScreen</key><dict><key>UIImageName</key><string>Bun</string></dict>
 	<key>UIUserInterfaceStyle</key><string>Dark</string>
 	<!-- harbor://tv/<id>.<code>, from the page a TV's code opens. A tracker's sign-in comes back through its own sheet (harbor-mac). -->
 	<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>app.harbor.phone.tv</string><key>CFBundleURLSchemes</key><array><string>loaf</string><string>harbor</string></array></dict></array>
