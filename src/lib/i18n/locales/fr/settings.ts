@@ -197,6 +197,10 @@ const settings: Record<string, string> = {
   "Both go in the boxes above. Loaf builds the URL for you.":
     "Saisissez les deux dans les champs ci-dessus. Loaf construit l’URL pour vous.",
   "Bottom bar": "Barre inférieure",
+  "Clear glass": "Verre transparent",
+  "Tinted glass": "Verre teinté",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "Transparent laisse voir davantage ce qui se trouve derrière la barre. Teinté la rend plus lisible.",
   "box above.": "dans le champ ci-dessus.",
   "Box color": "Couleur de l’encadré",
   "Brighten dark movies": "Éclaircir les films sombres",

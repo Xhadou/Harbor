@@ -186,6 +186,37 @@ struct ProfileTests {
         #expect(keys.kept.isEmpty)
     }
 
+    @Test func switchingBackFromEitherProfileReturnsToTheList() async {
+        let locked = Profile(syncId: "t_\(UUID().uuidString)", name: "Locked", color: "#60a5fa", isPrimary: false)
+        app.takeProfiles([me, locked])
+        app.pins.set(locked.syncId, "1234")
+        app.go(.who)
+        await until { app.phase == .who }
+
+        app.choose(me)
+        await until { app.phase == .main }
+        #expect(app.phase == .main && app.active?.syncId == me.syncId)
+        app.switchProfile()
+        await until { app.phase == .who }
+        #expect(app.phase == .who)
+
+        app.choose(locked)
+        await until { app.phase == .pin(locked) }
+        #expect(app.phase == .pin(locked))
+        app.cancelPin()
+        await until { app.phase == .who }
+        #expect(app.phase == .who)
+        app.choose(locked)
+        await until { app.phase == .pin(locked) }
+        #expect(app.provePin(locked, "1234") == .right)
+        app.comeIn(locked)
+        await until { app.phase == .main }
+        #expect(app.phase == .main && app.active?.syncId == locked.syncId)
+        app.switchProfile()
+        await until { app.phase == .who }
+        #expect(app.phase == .who && WhoOrder.front(app)?.syncId == locked.syncId)
+    }
+
     // MARK: A child
 
     @Test func aChildHasNoSettingsAndNoWayOutWithoutThePin() {

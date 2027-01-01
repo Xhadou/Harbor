@@ -1300,6 +1300,10 @@ const settings: Record<string, string> = {
   "Add element": "Adicionar elemento",
   "Top bar": "Barra superior",
   "Bottom bar": "Barra inferior",
+  "Clear glass": "Vidro transparente",
+  "Tinted glass": "Vidro colorido",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "Transparente mostra mais do que está atrás da barra. Tingido facilita a leitura.",
   Inspector: "Inspetor",
   Options: "Opções",
   Controls: "Controles",

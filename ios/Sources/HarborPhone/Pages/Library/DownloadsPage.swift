@@ -36,6 +36,7 @@ struct DownloadsPage: View {
         .navigationTitle(Place.downloads.title).navigationBarTitleDisplayMode(.large)
         .toolbar { tools(list) }
         // Its place is what is done with those picked.
+        .preference(key: HidePhoneBar.self, value: editing)
         .toolbarVisibility(editing ? .hidden : .automatic, for: .tabBar)
         .animation(Motion.pick(Motion.quick, reduce: app.reduceMotion), value: center.items.map(\.id))
         .onChange(of: list.isEmpty) { if list.isEmpty { edit(false) } }

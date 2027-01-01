@@ -924,6 +924,10 @@ const catalogAC: Record<string, string> = {
     "इस स्तर तक मंद होने पर भी सेरिफ़ और बॉडी टेक्स्ट, दोनों साफ़ पढ़े जाने चाहिए।",
   Bottom: "नीचे",
   "Bottom bar": "निचला बार",
+  "Clear glass": "साफ़ काँच",
+  "Tinted glass": "रंगा हुआ काँच",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "साफ़ में बार के पीछे की चीज़ें ज़्यादा दिखती हैं। रंगत वाला पढ़ने में आसान होता है।",
   "Bottom center": "नीचे बीच में",
   "Bottom end": "नीचे अंत में",
   "Bottom left": "नीचे बाएँ",

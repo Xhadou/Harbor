@@ -48,6 +48,8 @@ public enum Motion {
     static let sources = Animation.smooth(duration: 0.34)
     static let film = Animation.smooth(duration: 0.36)
     static let screen = Animation.smooth(duration: 0.5)
+    /// Home's circle, out of the pressed face and back into it: slow to leave and slow to land, and it ends, where a spring trails on.
+    static let door = Animation.timingCurve(0.5, 0, 0.2, 1, duration: 0.62)
     static let quick = Animation.smooth(duration: 0.26)
     static let press = Animation.snappy(duration: 0.22)
     /// How long a PIN's last dot is looked at before the page answers.

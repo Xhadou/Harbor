@@ -82,6 +82,10 @@ const catalog02: Record<string, string> = {
     "이 정도로 어두워도 세리프체와 본문 텍스트를 읽기 쉬워야 합니다.",
   Bottom: "하단",
   "Bottom bar": "하단 표시줄",
+  "Clear glass": "투명한 유리",
+  "Tinted glass": "색조 유리",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "투명은 바 뒤의 내용이 더 많이 보입니다. 색조는 읽기가 더 쉽습니다.",
   "Bottom center": "하단 중앙",
   "Bottom end": "오른쪽 하단",
   "Bottom left": "왼쪽 아래",

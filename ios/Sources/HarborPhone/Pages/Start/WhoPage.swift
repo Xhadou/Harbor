@@ -56,8 +56,7 @@ struct WhoPage: View {
         ZStack {
             if let shown {
                 FaceWash(profile: shown)
-                Color.black.opacity(pad == nil ? 0.8 : 0).ignoresSafeArea()
-                    .allowsHitTesting(false).animation(Motion.quick, value: pad == nil)
+                Color.black.opacity(0.8).ignoresSafeArea().allowsHitTesting(false)
             }
             if app.profiles.isEmpty { Roster().transition(.opacity) } else {
                 all.opacity(pad == nil ? 1 : 0).animation(Motion.quick, value: pad == nil).allowsHitTesting(!going && passing == 0).accessibilityHidden(pad != nil)
@@ -67,13 +66,15 @@ struct WhoPage: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlayPreferenceValue(FaceSpots.self) { at in
-            GeometryReader { g in Door(open: open, from: at[pad == nil ? shown?.syncId ?? "" : FaceSpots.pad].map { g[$0] } ?? CGRect(x: g.size.width / 2, y: g.size.height / 2, width: 0, height: 0)).fill(.black).blendMode(.destinationOut) }
+            GeometryReader { g in Door(open: open, from: at[pad == nil ? shown?.syncId ?? "" : FaceSpots.pad].map { g[$0] } ?? CGRect(x: g.size.width / 2, y: g.size.height / 2, width: 0, height: 0)).fill(.black).modifier(Soft(open: open, back: app.phase != .main)).blendMode(.destinationOut) }
                 .ignoresSafeArea().allowsHitTesting(false)
         }
         .compositingGroup()
         .overlayPreferenceValue(FaceSpots.self) { at in
             GeometryReader { g in
-                if let shown, let place = at[pad == nil ? shown.syncId : FaceSpots.pad] { Face(profile: shown, size: g[place].width).modifier(Grown(open: open, from: g[place], room: g.size)) }
+                // After a parent's PIN the pad still shows the child's face: the one that grows is the one who goes in.
+                let grows = pad?.next != nil && app.phase == .main ? app.active : shown
+                if let grows, let place = at[pad == nil ? grows.syncId : FaceSpots.pad] { Face(profile: grows, size: g[place].width).modifier(Grown(open: open, back: app.phase != .main, from: g[place], room: g.size)) }
             }
             // Places on the screen: they don't turn over with the language.
             .environment(\.layoutDirection, .leftToRight).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
@@ -223,34 +224,50 @@ struct FaceSpots: PreferenceKey {
     static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) { value.merge(nextValue()) { $1 } }
 }
 
-/// What is cut out of the page so that Home shows: from a face's circle to the whole screen.
-private struct Door: Shape {
+/// What is cut out of the page so that Home shows: a circle, from the face's own to one that takes in the whole
+/// screen. Any other shape would show round the face as it comes and goes.
+struct Door: Shape {
     var open: CGFloat
     let from: CGRect
     var animatableData: CGFloat { get { open } set { open = newValue } }
     /// The face's place is where it is on the screen, in every language.
     var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
 
-    static func rect(_ from: CGRect, _ room: CGSize, _ open: CGFloat) -> CGRect {
-        func way(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * open }
-        return CGRect(x: way(from.minX, 0), y: way(from.minY, 0), width: way(from.width, room.width), height: way(from.height, room.height))
+    static func circle(_ from: CGRect, _ room: CGSize, _ open: CGFloat) -> CGRect {
+        // Well past the farthest corner. Only just reaching it, a dark sliver crept out of there as the movement slowed.
+        let far = 1.18 * hypot(max(from.midX, room.width - from.midX), max(from.midY, room.height - from.midY))
+        let r = from.width / 2 + (far - from.width / 2) * open
+        return CGRect(x: from.midX - r, y: from.midY - r, width: 2 * r, height: 2 * r)
     }
 
     func path(in rect: CGRect) -> Path {
         guard open > 0 else { return Path() }
-        return Path(roundedRect: Self.rect(from, rect.size, open), cornerRadius: from.width / 2 * (1 - open))
+        // A hair inside the face as it lands, so that no bright rim shows round it.
+        return Path(ellipseIn: Self.circle(from, rect.size, open).insetBy(dx: max(0, 1 - open * 8), dy: max(0, 1 - open * 8)))
     }
 }
 
-/// The pressed face over that: it grows with it and is gone before it is large.
+/// The circle's edge: crisp where it leaves and meets the face, soft as it crosses the page. On the way `back` it
+/// sharpens sooner: a small soft circle over the names reads as fog.
+private struct Soft: ViewModifier, Animatable {
+    var open: CGFloat
+    let back: Bool
+    nonisolated var animatableData: CGFloat { get { open } set { open = newValue } }
+    func body(content: Content) -> some View { content.blur(radius: 36 * max(0, min(1, open * (back ? 2 : 5)))) }
+}
+
+/// The pressed face over that. On the way in it fills the circle, and has cleared before Home is read. On the way
+/// `back` it comes only once the circle is nearly its own size, and solid: large and half there, it hung over the names.
 private struct Grown: ViewModifier, Animatable {
     var open: CGFloat
+    let back: Bool
     let from: CGRect, room: CGSize
     nonisolated var animatableData: CGFloat { get { open } set { open = newValue } }
 
     func body(content: Content) -> some View {
-        let now = Door.rect(from, room, open)
-        content.scaleEffect(now.width / max(from.width, 1)).position(x: now.midX, y: now.midY).opacity(open > 0 ? max(0, 1 - open * 1.7) : 0)
+        let now = Door.circle(from, room, open)
+        let size = now.width / max(from.width, 1)
+        content.scaleEffect(size).position(x: now.midX, y: now.midY).opacity(open > 0 ? max(0, min(1, back ? (2.3 - size) / 0.5 : 1 - open * 6)) : 0)
     }
 }
 
@@ -314,6 +331,8 @@ struct PinPage: View {
             Task {
                 // Asked over its Home, in its language: both are there once its settings are read.
                 for _ in 0..<100 where app.browse == nil { try? await Task.sleep(for: .milliseconds(100)) }
+                // Not into the circle that is still opening.
+                try? await Task.sleep(for: .milliseconds(1400))
                 guard app.active?.syncId == profile.syncId else { return }
                 app.desk.question = Question(title: tr("Open {name} with {face}?", ["name": profile.name, "face": kind.name]), text: tr("Everyone whose face or finger opens this device could open the profile too."),
                                              action: tr("Use {face}", ["face": kind.name]), dismiss: tr("Not now")) { door.allow(app, profile, typed: stamp) }

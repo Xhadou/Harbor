@@ -1285,6 +1285,10 @@ const settings: Record<string, string> = {
   "Add element": "要素を追加",
   "Top bar": "上部バー",
   "Bottom bar": "下部バー",
+  "Clear glass": "クリアなガラス",
+  "Tinted glass": "色付きガラス",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "クリアはバーの後ろがよく透けます。色付きは読みやすくなります。",
   Inspector: "インスペクター",
   Options: "オプション",
   Controls: "コントロール",

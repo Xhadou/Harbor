@@ -54,6 +54,8 @@ private struct RootPage: View {
         Section { page("addons"); page("sources"); page("metadata"); page("trackers") }
         Section { page("playback"); page("subtitles"); page("languages"); page("home"); page("titles") }
         if app.extras.usage.mayBeSeen { Section { page("storage"); page("usage") } }
+        // A tablet has the system's own bar, which this doesn't reach.
+        if UIDevice.current.userInterfaceIdiom == .phone { Section { BarGlassPicker() } header: { Text(tr("Bottom bar")) } footer: { Text(tr("Clear shows more of what is behind the bar. Tinted makes it easier to read.")) } }
         Section { page("advanced"); page("about") }
     }
 

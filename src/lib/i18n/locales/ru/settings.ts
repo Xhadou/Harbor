@@ -1299,6 +1299,10 @@ const settings: Record<string, string> = {
   "Add element": "Добавить элемент",
   "Top bar": "Верхняя панель",
   "Bottom bar": "Нижняя панель",
+  "Clear glass": "Прозрачное стекло",
+  "Tinted glass": "Тонированное стекло",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "Прозрачное стекло показывает больше того, что за панелью. С тонировкой читать легче.",
   Inspector: "Инспектор",
   Options: "Параметры",
   Controls: "Элементы управления",

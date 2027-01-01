@@ -249,6 +249,10 @@ const settings: Record<string, string> = {
     "Beides kommt in die Felder oben. Loaf erstellt die URL für dich.",
   Bottom: "Unten",
   "Bottom bar": "Untere Leiste",
+  "Clear glass": "Klares Glas",
+  "Tinted glass": "Getöntes Glas",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "Klar zeigt mehr von dem, was hinter der Leiste liegt. Getönt macht sie leichter lesbar.",
   "Bottom left": "Unten links",
   "Bottom right": "Unten rechts",
   "Box color": "Feldfarbe",

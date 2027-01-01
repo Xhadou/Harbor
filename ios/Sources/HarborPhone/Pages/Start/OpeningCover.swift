@@ -124,19 +124,19 @@ struct OpeningCover: UIViewRepresentable {
 
         @objc func hurry() { stands = true; leave() }
 
-        /// The word goes first, then the black behind it.
+        /// Overlap the two fades so the page emerges as the word recedes.
         private func leave() {
             guard ready, stands, !leaves else { return }
             leaves = true
             isUserInteractionEnabled = false
             let soft = CAMediaTimingFunction(name: .easeInEaseOut)
             CATransaction.begin()
-            CATransaction.setAnimationDuration(0.24)
+            CATransaction.setAnimationDuration(0.32)
             CATransaction.setAnimationTimingFunction(soft)
             word.opacity = 0
-            if !still { word.transform = CATransform3DMakeScale(1.04, 1.04, 1) }
+            if !still { word.transform = CATransform3DMakeScale(0.975, 0.975, 1) }
             CATransaction.commit()
-            UIView.animate(withDuration: 0.38, delay: 0.2, options: .curveEaseInOut) { self.alpha = 0 } completion: { _ in self.gone() }
+            UIView.animate(withDuration: 0.54, delay: 0.08, options: .curveEaseInOut) { self.alpha = 0 } completion: { _ in self.gone() }
         }
 
         /// Nobody sees the rest of it.

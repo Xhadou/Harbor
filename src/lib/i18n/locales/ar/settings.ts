@@ -1722,6 +1722,10 @@ const settings: Record<string, string> = {
   "Add element": "إضافة عنصر",
   "Top bar": "الشريط العلوي",
   "Bottom bar": "الشريط السفلي",
+  "Clear glass": "زجاج شفاف",
+  "Tinted glass": "زجاج ملوّن",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "يُظهر الوضع الشفاف المزيد مما خلف الشريط، ويجعل الوضع المظلَّل قراءته أسهل.",
   Inspector: "المفتش",
   Options: "خيارات",
   Controls: "أدوات التحكم",

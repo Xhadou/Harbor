@@ -40,6 +40,18 @@ struct BarRuleTests {
         #expect(!back([0, 80, 0, -80, 0], most: 0))
     }
 
+    @MainActor @Test func anotherGestureCanMinimizeDuringExpansion() {
+        let desk = BarDesk()
+        func move(_ y: CGFloat) { desk.moved(PageSpot(y: y, most: 5000), on: "home") }
+        move(0); desk.touched(); move(500)
+        move(476)
+        #expect(!desk.shrunk)
+        desk.touched()
+        #expect(!desk.shrunk)
+        move(620)
+        #expect(desk.shrunk)
+    }
+
     /// Back from a page that was scrolled down, to one that stands at its top or further down.
     @MainActor @Test func aPageShownAgainAtItsTopHasTheBarWhole() {
         let desk = BarDesk()
@@ -50,7 +62,7 @@ struct BarRuleTests {
         #expect(desk.shrunk)
         leave()
         desk.comesBack(PageSpot(y: 0, most: 5000), on: "home")
-        #expect(!desk.shrunk && desk.holds)
+        #expect(!desk.shrunk)
     }
 
     /// iOS doesn't say it has shrunk the bar, so this follows what it was seen to do.
@@ -118,20 +130,17 @@ struct BarRuleTests {
     }
 }
 
-/// What can be seen of the bar says whether it is shrunk: then none of its names shows.
 @MainActor
-struct BarLookTests {
-    @Test func aShrunkBarShowsNoNames() {
-        let window = UIView(), bar = UITabBar(), whole = UIView()
-        #expect(BarLook.names(in: nil) == nil && BarLook.names(in: window) == nil)
-        window.addSubview(bar); bar.addSubview(whole)
-        #expect(BarLook.names(in: window) == nil)
-        for n in ["Home", "Library", "Search", "Search"] { let l = UILabel(); l.text = n; whole.addSubview(l) }
-        #expect(BarLook.names(in: window) == 3)
-        whole.alpha = 0
-        #expect(BarLook.names(in: window) == 0)
-        whole.alpha = 1; whole.isHidden = true
-        #expect(BarLook.names(in: window) == 0)
+struct BarSlideTests {
+    @Test func itStandsLowBesideAHomeIndicatorAndClearOfAPlainEdge() {
+        #expect(34 + PhoneBar.drop(over: 34) == 23)
+        #expect(PhoneBar.drop(over: 0) == 8)
+    }
+
+    @Test func theFingerIsOnOneTabEvenPastEitherEnd() {
+        func on(_ x: CGFloat) -> Int { PhoneBar.under(x, slot: 90, count: 4) }
+        #expect(on(-20) == 0 && on(0) == 0 && on(89) == 0)
+        #expect(on(90) == 1 && on(359) == 3 && on(500) == 3)
     }
 }
 
@@ -172,5 +181,16 @@ struct SearchPressTests {
         w.wantsKeys = true
         w.startOver()
         #expect(!w.wantsKeys)
+    }
+}
+
+struct BarFrostTests {
+    /// One piece while the bar is open, two circles once it is shrunk.
+    @Test func theFrostIsOnePieceOpenAndTwoCirclesShrunk() {
+        let room = CGRect(x: 0, y: 0, width: 360, height: 60)
+        let open = BarFrost(tabs: 360, height: 60).path(in: room), shrunk = BarFrost(tabs: 48, height: 48).path(in: room)
+        for x in [30.0, 180, 270, 330] { #expect(open.contains(CGPoint(x: x, y: 30))) }
+        #expect(shrunk.contains(CGPoint(x: 24, y: 30)) && shrunk.contains(CGPoint(x: 336, y: 30)))
+        #expect(!shrunk.contains(CGPoint(x: 180, y: 30)))
     }
 }

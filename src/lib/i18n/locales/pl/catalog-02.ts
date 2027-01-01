@@ -392,6 +392,10 @@ const catalog02: Record<string, string> = {
     "Zarówno tekst szeryfowy, jak i tekst główny powinny pozostać czytelne przy takim przyciemnieniu.",
   Bottom: "Dół",
   "Bottom bar": "Dolny pasek",
+  "Clear glass": "Przezroczyste szkło",
+  "Tinted glass": "Przyciemnione szkło",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "Przezroczyste pokazuje więcej tego, co jest za paskiem. Przyciemnione łatwiej czytać.",
   "Bottom center": "Na dole pośrodku",
   "Bottom end": "Na dole, na końcu",
   "Bottom left": "Lewy dolny róg",

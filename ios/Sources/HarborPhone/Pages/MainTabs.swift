@@ -9,6 +9,11 @@ struct MainTabs: View {
     @State private var film: PlaybackRequest?
     @Environment(\.scenePhase) private var phase
     @State private var after = AfterFilm()
+    @State private var editing = false
+    @State private var keyboard = false
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+
+    private var phoneBar: Bool { UIDevice.current.userInterfaceIdiom == .phone && !voiceOver }
 
     var body: some View {
         let places = Set(app.places)
@@ -18,7 +23,17 @@ struct MainTabs: View {
             if places.contains(.library) { Tab(value: PhoneTab.library) { TabPage(tab: .library) { LibraryPage() } } label: { Label { Text(tr("Library")) } icon: { TabMarks.library } } }
             Tab(value: PhoneTab.search, role: .search) { TabPage(tab: .search) { SearchPage() } } label: { Label { Text(tr("Search")) } icon: { TabMarks.search } }
         }
-        .tabBarMinimizeBehavior(BarDesk.shared.holds ? .never : .onScrollDown)
+        .tabBarMinimizeBehavior(.never)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if phoneBar && !editing && !keyboard {
+                PhoneBar(tabs: [.home] + (places.contains(.discover) ? [.discover] : []) + (places.contains(.library) ? [.library] : []))
+                    .padding(.horizontal, 20).padding(.bottom, PhoneBar.drop(over: System.window?.safeAreaInsets.bottom ?? 34))
+            }
+        }
+        .onPreferenceChange(HidePhoneBar.self) { editing = $0 }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboard = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboard = false }
+        .onAppear { BarDesk.shared.opens() }
         .onChange(of: way.tab) { BarDesk.shared.opens() }
         .onChange(of: app.heldPlaces) { _, held in way.leave(held) }
         .says(app, above: 64)
@@ -71,6 +86,7 @@ struct TabPage<First: View>: View {
     @ViewBuilder let first: () -> First
     @State private var way = Way.shared
     @Namespace private var zoom
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     var body: some View {
         NavigationStack(path: Binding { way.steps[tab] ?? [] } set: { way.steps[tab] = $0 }) {
@@ -79,6 +95,7 @@ struct TabPage<First: View>: View {
                     StepPage(step: s).modifier(MovesBar(tab: tab, step: s)).modifier(GrowsOut(from: s.from, zoom: zoom))
                 }
         }
+        .toolbarVisibility(UIDevice.current.userInterfaceIdiom == .phone && !voiceOver ? .hidden : .automatic, for: .tabBar)
         .environment(\.zoom, zoom)
     }
 }
@@ -175,5 +192,208 @@ private enum TabMarks {
             context.strokePath()
         }
         return Image(uiImage: image.withRenderingMode(.alwaysTemplate))
+    }
+}
+
+/// How much of the page shows through the bar, as the person likes it: 0 lets the most through, 1 reads best.
+/// It is this phone's own, not a profile's.
+enum BarGlass {
+    static let key = "phone.barTint", usual = 0.25
+
+    /// A shade also at the clear end: white words have to be read over a white picture, too.
+    static func shade(_ tint: Double) -> Double { 0.06 + 0.5 * min(max(tint, 0), 1) }
+}
+
+extension View {
+    /// The bar's glass. The frost goes behind it (`frosted`), so that it comes in by degrees: the system's glass has only two.
+    func barGlass(_ tint: Double) -> some View { glassEffect(.clear.tint(.black.opacity(BarGlass.shade(tint))), in: .capsule) }
+
+    func frosted(_ tint: Double, in shape: some Shape) -> some View {
+        background { shape.fill(.ultraThinMaterial).opacity(min(max(tint, 0), 1)).allowsHitTesting(false) }
+    }
+}
+
+/// The bar's frost, in one piece so that no seam shows where its two glasses meet: the tabs' part from the start,
+/// the whole width while they are open, and Search's circle at the end.
+struct BarFrost: Shape {
+    var tabs: CGFloat, height: CGFloat
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(tabs, height) }
+        set { tabs = newValue.first; height = newValue.second }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        func capsule(_ x: CGFloat, _ wide: CGFloat) -> Path {
+            Path(roundedRect: CGRect(x: x, y: rect.midY - height / 2, width: wide, height: height), cornerRadius: height / 2, style: .continuous)
+        }
+        return capsule(rect.minX, tabs).union(capsule(rect.maxX - height, height))
+    }
+}
+
+/// The slider, under a bar over a picture that shows what it does.
+struct BarGlassPicker: View {
+    @AppStorage(BarGlass.key) private var tint = BarGlass.usual
+
+    var body: some View {
+        VStack(spacing: 16) {
+            picture.overlay(alignment: .bottom) {
+                HStack(spacing: 0) {
+                    ForEach(Array([TabMarks.home, TabMarks.discover, TabMarks.library, TabMarks.search].enumerated()), id: \.offset) { _, mark in
+                        mark.renderingMode(.template).resizable().frame(width: 20, height: 20).frame(maxWidth: .infinity)
+                    }
+                }
+                .foregroundStyle(.white).frame(height: 48).barGlass(tint).frosted(tint, in: Capsule()).padding(14)
+            }
+            .frame(height: 170).clipShape(.rect(cornerRadius: 16)).accessibilityHidden(true)
+            Slider(value: $tint, in: 0...1) { Text(tr("Bottom bar")) } minimumValueLabel: {
+                Image(systemName: "square.on.square").accessibilityLabel(tr("Clear glass"))
+            } maximumValueLabel: {
+                Image(systemName: "square.fill.on.square.fill").accessibilityLabel(tr("Tinted glass"))
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    /// Words and bright shapes on dark: what the glass does to them is what is being chosen.
+    private var picture: some View {
+        ZStack {
+            LinearGradient(colors: [Color(css: "#1e3a8a"), Color(css: "#9d174d"), Color(css: "#f59e0b")], startPoint: .topLeading, endPoint: .bottomTrailing)
+            VStack(spacing: 8) {
+                Text(verbatim: "Loaf").font(.system(size: 46, weight: .heavy))
+                ForEach(0..<6, id: \.self) { i in Capsule().fill(.white.opacity(i % 2 == 0 ? 0.85 : 0.35)).frame(height: 5).padding(.horizontal, i % 2 == 0 ? 18 : 40) }
+            }
+            .foregroundStyle(.white).frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 12)
+        }
+    }
+}
+
+/// The system minimize policy has no duration control. Keep both pieces of glass and
+/// every tab mounted so a direction change continues from the current presentation.
+struct PhoneBar: View {
+    let tabs: [PhoneTab]
+    @State private var way = Way.shared
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    /// Where the finger is along the bar while it slides over it. Let go of, or taken away by the system, it is nil again.
+    @GestureState private var finger: CGFloat?
+
+    /// All of them as they stand from the left on the screen, which a language read from the right turns round.
+    private func across(_ direction: LayoutDirection) -> [PhoneTab] { direction == .leftToRight ? tabs + [.search] : (tabs + [.search]).reversed() }
+    @Environment(\.layoutDirection) private var direction
+    @AppStorage(BarGlass.key) private var tint = BarGlass.usual
+
+    /// The room to leave under it, from the safe area's foot. Where there is a home indicator it reaches down beside it,
+    /// as low as other apps' bars stand: 23 from the screen's edge.
+    static func drop(over safe: CGFloat) -> CGFloat { safe > 0 ? 23 - safe : 8 }
+
+    /// Which of `count` the finger is on; past either end it is the last one there.
+    static func under(_ x: CGFloat, slot: CGFloat, count: Int) -> Int { min(max(Int((x / slot).rounded(.down)), 0), count - 1) }
+
+    var body: some View {
+        let small = BarDesk.shared.shrunk
+        let leading = tabs.contains(way.tab) ? way.tab : PhoneTab.home
+        GeometryReader { g in
+            let slot = g.size.width / CGFloat(tabs.count + 1)
+            let width: CGFloat = small ? 48 : slot
+            let height: CGFloat = small ? 48 : 60
+            // Overlap the round ends by more than a diameter so the expanded glass has straight edges.
+            // Keep the overlap outside the buttons so Search retains its own hit area.
+            let overlap: CGFloat = small ? 0 : height * 1.5
+            let order = across(direction), frame = g.frame(in: .global)
+            let on = finger.map { order[Self.under($0 - frame.minX, slot: slot, count: order.count)] }
+            GlassEffectContainer(spacing: 54) {
+                HStack(spacing: 0) {
+                    HStack(spacing: small ? -width : 0) {
+                        ForEach(tabs, id: \.self) { tab in
+                            let hidden = small && tab != leading
+                            item(tab, small: small, width: width, height: height)
+                                .animation(reveal(small)) { $0.opacity(hidden ? 0 : 1) }
+                                .scaleEffect(hidden ? 0.76 : 1)
+                                .allowsHitTesting(!hidden)
+                                .accessibilityHidden(hidden)
+                        }
+                    }
+                    .barGlass(tint)
+                    Spacer(minLength: 0)
+                    item(.search, small: small, width: width, height: height)
+                        .padding(.leading, overlap)
+                        .barGlass(tint)
+                        .padding(.leading, -overlap)
+                }
+            }
+            .frame(width: g.size.width, height: 60)
+            .frosted(tint, in: BarFrost(tabs: small ? width : g.size.width, height: height))
+            .overlay(alignment: .leading) {
+                let half = slot / 2
+                let middle = finger.map { min(max($0 - frame.minX, half), g.size.width - half) } ?? slot * (CGFloat(order.firstIndex(of: way.tab) ?? 0) + 0.5)
+                lens(lifted: finger != nil, slot: slot)
+                    .position(x: middle, y: 30)
+                    .animation(reduce ? nil : .interactiveSpring(duration: finger == nil ? 0.42 : 0.18, extraBounce: finger == nil ? 0.12 : 0), value: middle)
+                    .animation(reveal(small)) { $0.opacity(small ? 0 : 1) }
+                    .allowsHitTesting(false).accessibilityHidden(true)
+                    .environment(\.layoutDirection, .leftToRight)
+            }
+            .animation(reduce ? nil : .timingCurve(0.36, 0, 0.32, 1, duration: small ? 0.4 : 0.56), value: small)
+            // A press stays the button's own; only a slide along the bar is taken from it.
+            .highPriorityGesture(DragGesture(minimumDistance: 8, coordinateSpace: .global)
+                .updating($finger) { v, x, _ in x = v.location.x }
+                .onEnded { v in
+                    let tab = order[Self.under(v.location.x - frame.minX, slot: slot, count: order.count)]
+                    if tab != way.tab { way.press(tab, shrunk: false) }
+                    BarDesk.shared.opens()
+                }, including: small ? .subviews : .all)
+            .sensoryFeedback(.selection, trigger: on) { old, new in old != nil && new != nil }
+        }
+        .frame(maxWidth: 440).frame(height: 60)
+    }
+
+    /// The mark on the tab that is open. Under a sliding finger it swells past the bar into clear glass that bends what is beneath it.
+    private func lens(lifted: Bool, slot: CGFloat) -> some View {
+        Capsule().fill(.white.opacity(lifted ? 0 : 0.14))
+            .glassEffect(lifted ? .clear : .identity, in: .capsule)
+            .frame(width: lifted ? slot + 12 : slot - 8, height: lifted ? 72 : 52)
+            .animation(reduce ? nil : .bouncy(duration: 0.3), value: lifted)
+    }
+
+    // Give the glass room to open before the other icons and names appear.
+    private func reveal(_ small: Bool) -> Animation? {
+        guard !reduce else { return nil }
+        return small ? .easeOut(duration: 0.14) : .easeInOut(duration: 0.26).delay(0.16)
+    }
+
+    private func item(_ tab: PhoneTab, small: Bool, width: CGFloat, height: CGFloat) -> some View {
+        let name = switch tab {
+        case .home: tr("nav.home")
+        case .discover: tr("nav.discover")
+        case .library: tr("Library")
+        case .search: tr("Search")
+        }
+        let icon = switch tab {
+        case .home: TabMarks.home
+        case .discover: TabMarks.discover
+        case .library: TabMarks.library
+        case .search: TabMarks.search
+        }
+        let selected = tab == way.tab
+        return Button {
+            if selected && !small && way.steps[tab]?.isEmpty == false {
+                withAnimation { way.steps[tab] = [] }
+            } else {
+                way.press(tab, shrunk: small)
+            }
+            BarDesk.shared.opens()
+        } label: {
+            ZStack {
+                icon.renderingMode(.template).offset(y: small ? 0 : -7)
+                Text(name).font(.system(size: 11, weight: .medium)).lineLimit(1).minimumScaleFactor(0.72)
+                    .padding(.horizontal, 4).offset(y: small ? 10 : 15)
+                    .animation(reveal(small)) { $0.opacity(small ? 0 : 1) }
+            }
+            .foregroundStyle(.white)
+            .frame(width: width, height: height)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

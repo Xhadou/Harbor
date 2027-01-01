@@ -46,6 +46,10 @@ const catalog02: Record<string, string> = {
     "Inseriscili entrambi nei campi qui sopra. Loaf creerà l'URL per te.",
   Bottom: "In basso",
   "Bottom bar": "Barra inferiore",
+  "Clear glass": "Vetro trasparente",
+  "Tinted glass": "Vetro colorato",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "Trasparente mostra di più ciò che sta dietro la barra. Colorato la rende più leggibile.",
   "Bottom center": "In basso al centro",
   "Bottom end": "In basso alla fine",
   "Bottom left": "In basso a sinistra",

@@ -106,6 +106,10 @@ const sweepB: Record<string, string> = {
   "Bottom · left": "底部 · 左侧",
   "Bottom · right": "底部 · 右侧",
   "Bottom bar": "底部栏",
+  "Clear glass": "透明玻璃",
+  "Tinted glass": "色调玻璃",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "透明能看到更多栏后的内容，着色则更易阅读。",
   "Bottom center": "底部居中",
   "Bottom end": "底部末端",
   "Bottom left": "左下角",

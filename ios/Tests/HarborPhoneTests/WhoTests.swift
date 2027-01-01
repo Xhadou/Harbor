@@ -47,6 +47,18 @@ struct WhoTests {
         #expect(app.active == nil)
     }
 
+    // MARK: The way into Home
+
+    /// It leaves the face as the face, and ends with every corner well inside, clear of its soft edge.
+    @Test func theDoorGoesFromTheFaceToPastTheWholeScreen() {
+        let face = CGRect(x: 35, y: 320, width: 62, height: 62), room = CGSize(width: 402, height: 874)
+        #expect(Door.circle(face, room, 0) == face)
+        let all = Door.circle(face, room, 1)
+        for x in [0, room.width] { for y in [0, room.height] { #expect(hypot(x - all.midX, y - all.midY) + 72 <= all.width / 2) } }
+        let half = Door.circle(face, room, 0.5)
+        #expect(half.width == half.height && half.midX == face.midX && half.midY == face.midY)
+    }
+
     // MARK: Its colours
 
     /// A web picture that didn't come leaves the colour alone, and is asked for again; what is made is kept till the page goes.

@@ -378,6 +378,10 @@ const catalog: Record<string, string> = {
     "Masukkan keduanya ke kotak di atas. Loaf akan membuat URL untuk Anda.",
   Bottom: "Bawah",
   "Bottom bar": "Bilah bawah",
+  "Clear glass": "Kaca bening",
+  "Tinted glass": "Kaca berwarna",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "Bening memperlihatkan lebih banyak isi di belakang bilah. Berwarna membuatnya lebih mudah dibaca.",
   "Bottom center": "Tengah bawah",
   "Bottom end": "Ujung bawah",
   "Bottom left": "Kiri bawah",

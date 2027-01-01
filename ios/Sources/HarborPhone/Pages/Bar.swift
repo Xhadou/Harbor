@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// When the bar at the bottom, shrunk by scrolling down, comes back: a clear pull back up does it, wherever the page
-/// stands. The system alone waits for the page's top. And whether it should be shrunk by now, for want of a better answer.
+/// stands. The same rule drives the glass and its hit targets.
 struct BarRule {
     static let pull: CGFloat = 24
     /// So far down again, and a new pull counts from there.
@@ -47,60 +47,26 @@ struct BarRule {
 @Observable
 final class BarDesk {
     static let shared = BarDesk()
-    /// For the moment it takes to draw the bar out. iOS looks at this only when a finger comes down, so held any longer
-    /// the next scroll down would leave the bar standing.
-    private(set) var holds = false
-    /// What is to be seen of the bar decides; the rule's guess stands in where that can't be told.
-    var shrunk: Bool { BarLook.names(in: System.window).map { $0 < 2 } ?? rule.shrunk }
+    private(set) var shrunk = false
     @ObservationIgnored private var rule = BarRule()
-    @ObservationIgnored private var release: Task<Void, Never>?
 
     func moved(_ s: PageSpot, on page: AnyHashable) {
-        let held = rule.back
         rule.moved(to: s.y, of: s.most, on: page)
-        if rule.back, !held { hold() }
+        if shrunk != rule.shrunk { shrunk = rule.shrunk }
     }
 
-    /// A page is in front again. It tells how it stands only once it moves, and at its top the bar is whole.
     func comesBack(_ s: PageSpot, on page: AnyHashable) {
         if s.y <= 0, shrunk { opens() }
         moved(s, on: page)
     }
 
     func touched() { rule.touched() }
-    func opens() { rule.opens(); hold() }
-
-    private func hold() {
-        holds = true
-        release?.cancel()
-        release = Task {
-            // Whole again, it needs no more holding; where that can't be told, the moment the drawing takes is waited out.
-            for _ in 0..<25 {
-                guard (try? await Task.sleep(for: .milliseconds(16))) != nil else { return }
-                if let n = BarLook.names(in: System.window), n > 1 { break }
-            }
-            holds = false
-        }
-    }
+    func opens() { rule.opens(); shrunk = false }
 }
 
-/// The bar as it stands on the screen. iOS doesn't say whether it is shrunk, and it can also be drawn out by a press on it.
-@MainActor
-enum BarLook {
-    /// How many tabs show their names; nil where the bar has none to look at.
-    static func names(in window: UIView?) -> Int? {
-        guard let window, let bar = first(UITabBar.self, in: window) else { return nil }
-        var all = 0, seen: Set<String> = []
-        func look(_ v: UIView, _ alpha: CGFloat) {
-            let alpha = v.isHidden ? 0 : alpha * v.alpha
-            if let l = v as? UILabel, let t = l.text, !t.isEmpty { all += 1; if alpha > 0.5 { seen.insert(t) } }
-            for s in v.subviews { look(s, alpha) }
-        }
-        look(bar, 1)
-        return all == 0 ? nil : seen.count
-    }
-
-    private static func first<V: UIView>(_ kind: V.Type, in v: UIView) -> V? { (v as? V) ?? v.subviews.lazy.compactMap { first(kind, in: $0) }.first }
+struct HidePhoneBar: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
 }
 
 /// How far down a page stands, in steps no finer than the rule needs.
@@ -125,7 +91,7 @@ struct MovesBar: ViewModifier {
     @State private var way = Way.shared
 
     func body(content: Content) -> some View {
-        let front = way.steps[tab]?.last == step
+        let front = way.tab == tab && way.steps[tab]?.last == step
         content.onScrollGeometryChange(for: PageSpot.self) { PageSpot($0) } action: { _, now in last.spot = now; if front { BarDesk.shared.moved(now, on: id) } }
             // A swipe back shows it while the finger still decides, and it tells how it stands: it is in front once the other page has gone, too.
             .onAppear { last.shown = true; if front { comes() } }.onDisappear { last.shown = false }

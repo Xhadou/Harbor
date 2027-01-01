@@ -310,6 +310,10 @@ const settings: Record<string, string> = {
     "İkisini de yukarıdaki kutulara gir. Loaf URL'yi senin için oluşturur.",
   Bottom: "Alt",
   "Bottom bar": "Alt çubuk",
+  "Clear glass": "Şeffaf cam",
+  "Tinted glass": "Renkli cam",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "Şeffaf, çubuğun arkasındakileri daha çok gösterir. Renkli, okumayı kolaylaştırır.",
   "Bottom end": "Sağ alt",
   "Bottom start": "Sol alt",
   "Box color": "Kutu rengi",

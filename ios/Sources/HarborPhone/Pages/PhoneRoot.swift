@@ -174,18 +174,20 @@ private struct AppStage: View {
             if now == .main || door {
                 CurfewDoor(app: app, count: count) { MainTabs().id(app.active?.syncId) }.id(app.language).allowsHitTesting(now == .main).accessibilityHidden(now != .main).transition(door ? .identity : .opacity)
             }
-            if now == .who || door { WhoPage(front: WhoOrder.front(app), pin: app.phase.pinned).modifier(Doorway(open: open)).zIndex(1).transition(door ? .identity : .opacity) }
+            if now == .who || door { WhoPage(front: WhoOrder.front(app), pin: app.phase.pinned).modifier(Doorway(open: open)).allowsHitTesting(now == .who).zIndex(1).transition(door ? .identity : .opacity) }
         }
         .task(id: now) { await settle(now) }
     }
 
-    /// Making Home takes longer than a frame: the door moves once it stands there, or nobody would see it move.
+    /// Making Home takes longer than a frame: the circle opens once Home stands there, or nobody would see it move.
     private func settle(_ now: Part) async {
         let to: CGFloat = now == .main ? 1 : 0
         if open != to, now != .signIn, settled != .signIn {
             try? await Task.sleep(for: .milliseconds(40))
+            // On the way in it opens on a Home that has its rows, not one still filling. Not for long: a slow line waits behind an open door.
+            for _ in 0..<30 where now == .main && (app.browse == nil || app.homeLoading) { try? await Task.sleep(for: .milliseconds(20)) }
             guard !Task.isCancelled else { return }
-            await withCheckedContinuation { done in withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { open = to } completion: { done.resume() } }
+            await withCheckedContinuation { done in withAnimation(Motion.pick(Motion.door, reduce: reduceMotion), completionCriteria: .removed) { open = to } completion: { done.resume() } }
             guard !Task.isCancelled else { return }
         }
         open = to

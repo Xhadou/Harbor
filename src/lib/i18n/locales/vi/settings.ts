@@ -1225,6 +1225,10 @@ const settings: Record<string, string> = {
   "Add element": "Thêm thành phần",
   "Top bar": "Thanh trên",
   "Bottom bar": "Thanh dưới",
+  "Clear glass": "Kính trong suốt",
+  "Tinted glass": "Kính pha màu",
+  "Clear shows more of what is behind the bar. Tinted makes it easier to read.":
+    "Trong suốt cho thấy rõ hơn nội dung phía sau thanh. Có màu giúp dễ đọc hơn.",
   Inspector: "Trình kiểm tra",
   Options: "Tùy chọn",
   Controls: "Điều khiển",
