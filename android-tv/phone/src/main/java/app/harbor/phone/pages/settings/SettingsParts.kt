@@ -46,12 +46,12 @@ import kotlin.math.roundToInt
 
 /** A page of Settings: its name, the way back, and what is on it down a column. */
 @Composable
-internal fun SetPage(title: String, end: @Composable RowScope.() -> Unit = {}, scrolls: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+internal fun SetPage(title: String, end: @Composable RowScope.() -> Unit = {}, scrolls: Boolean = true, out: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val nav = LocalSettingsNav.current
     val way = LocalWay.current
     val deep = nav.path.isNotEmpty()
-    Column(Modifier.fillMaxSize()) {
-        SheetHead(title, { if (deep) nav.back() else way.settings = null }, symbol = if (deep) "chevron.backward" else "xmark", end = end)
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        SheetHead(title, { if (deep) nav.back() else out?.invoke() ?: run { way.settings = null } }, Modifier.padding(top = 8.dp), "chevron.backward", end)
         Column(
             Modifier.fillMaxWidth().weight(1f).then(if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier).imePadding()
                 .padding(top = 12.dp, bottom = if (scrolls) LocalBarRoom.current + 24.dp else 0.dp),

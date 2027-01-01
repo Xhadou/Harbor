@@ -523,6 +523,9 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
 
     // ------------------------------------------------------------ all
 
+    /** What the first page's tiles ask of the app. */
+    val facts: SettingsFacts get() = f
+
     val pages: List<CatalogPage> by lazy {
         listOf(
             own("profiles", trKey("Profiles"), "person.2", trKey("Add profile"), trKey("Kids profile"), trKey("Parent PIN"), trKey("Daily watch time"), trKey("Privileges for secondary profiles")),

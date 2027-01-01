@@ -9,6 +9,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,37 +110,13 @@ fun SettingsSheet(opening: SettingsOpening) {
 
 @Composable
 private fun RootPage(catalog: SettingsCatalog, app: AppModel) {
-    val nav = LocalSettingsNav.current
-    val way = LocalWay.current
     var query by remember { mutableStateOf("") }
-    val me = app.active ?: return
-    SetPage(tr("nav.settings")) {
+    var searching by rememberSaveable { mutableStateOf(false) }
+    if (!searching) return HubPage(catalog, app, seesStremio(app) || app.active?.shareWith != null) { searching = true }
+    BackHandler { searching = false; query = "" }
+    SetPage(tr("nav.settings"), out = { searching = false; query = "" }) {
         SetSearch(query, tr("Search settings")) { query = it }
-        if (query.isNotEmpty()) return@SetPage Found(catalog, app, query)
-
-        @Composable fun page(id: String) {
-            val p = catalog.page(id) ?: return
-            SetLine(tr(p.label), now = if (id == "trackers") trackersConnected() else null, leading = p.symbol, opens = true) { nav.push(Stop.Page(id)) }
-        }
-        @Composable fun group(vararg ids: String) = SetGroup { ids.forEachIndexed { i, id -> if (i > 0) SetBetween(icons = true); page(id) } }
-
-        SetGroup {
-            Row(Modifier.fillMaxWidth().press(to = 0.98f) { nav.push(Stop.Profile(me.syncId)) }.padding(16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-                Face(me, size = 58.dp)
-                SetWords(me.name, app.harbor.username?.let { "\u200E@" + it.lowercase() }, Modifier.weight(1f))
-                Symbol("chevron.forward", size = 18.dp, tint = Theme.inkSubtle)
-            }
-            SetBetween(icons = true)
-            SetLine(tr("Switch profile"), leading = "arrow.left.arrow.right") { way.settings = null; app.switchProfile() }
-            SetBetween(icons = true)
-            page("profiles")
-        }
-        UpdateLine()
-        if (seesStremio(app) || me.shareWith != null) group("harbor", "stremio") else group("harbor")
-        group("addons", "sources", "metadata", "trackers")
-        group("playback", "subtitles", "languages", "home", "titles")
-        ReminderLines()
-        group("storage", "usage", "advanced", "about")
+        if (query.isNotEmpty()) Found(catalog, app, query)
     }
 }
 
