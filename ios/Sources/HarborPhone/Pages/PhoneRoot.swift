@@ -169,12 +169,12 @@ private struct AppStage: View {
         let door = now != settled && now != .signIn && settled != .signIn
         ZStack {
             Theme.canvas.ignoresSafeArea()
-            if now == .signIn, let gate = app.gate { SignInPage(gate: gate).id(app.language).transition(.opacity) }
+            if now == .signIn, let gate = app.gate { SignInPage(gate: gate).id(app.language).transition(.asymmetric(insertion: .opacity, removal: .opacity.animation(.easeOut(duration: 0.22)))) }
             // Another profile's are other pages: what was typed, scrolled to and laid open goes with the one who did.
             if now == .main || door {
                 CurfewDoor(app: app, count: count) { MainTabs().id(app.active?.syncId) }.id(app.language).allowsHitTesting(now == .main).accessibilityHidden(now != .main).transition(door ? .identity : .opacity)
             }
-            if now == .who || door { WhoPage(front: WhoOrder.front(app), pin: app.phase.pinned).modifier(Doorway(open: open)).allowsHitTesting(now == .who).zIndex(1).transition(door ? .identity : .opacity) }
+            if now == .who || door { WhoPage(front: WhoOrder.front(app), pin: app.phase.pinned).modifier(Doorway(open: open)).allowsHitTesting(now == .who).zIndex(1).transition(door ? .identity : settled == .signIn ? .asymmetric(insertion: .opacity.combined(with: .offset(y: 24)).animation(Motion.screen.delay(0.22)), removal: .opacity) : .opacity) }
         }
         .task(id: now) { await settle(now) }
     }

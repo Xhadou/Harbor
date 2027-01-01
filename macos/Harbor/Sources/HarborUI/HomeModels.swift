@@ -99,8 +99,11 @@ public struct ContinueItem: Hashable, Sendable, Codable, Identifiable {
         let state = item.state
         let video = state?.videoId ?? item.id
         let se = seasonEpisode(item.id, item.type == "movie" ? nil : video)
+        // Stremio writes 0 and 0 where it doesn't know them; an episode is never number 0 there.
+        let saved = (state?.episode ?? 0) > 0
+        let at = saved ? (state?.season ?? se?.season, state?.episode) : (se?.season, se?.episode)
         self.init(title: TitleRef(item), videoId: video, offsetMs: state?.timeOffset ?? 0, durationMs: state?.duration ?? 0,
-                  season: state?.season ?? se?.season, episode: state?.episode ?? se?.episode)
+                  season: (at.1 ?? 0) > 0 ? at.0 : nil, episode: (at.1 ?? 0) > 0 ? at.1 : nil)
     }
 }
 

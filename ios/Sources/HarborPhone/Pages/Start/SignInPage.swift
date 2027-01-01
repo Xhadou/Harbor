@@ -151,6 +151,8 @@ private struct AskStep: View {
             StepField(label: place.form == .reset ? tr("New password") : tr("Password"), text: $desk.password, kind: place.form == .signIn ? .password : .newPassword,
                       me: me, typing: $typing, last: place.form == .signIn, lit: lit, busy: busy, go: go)
                 .onChange(of: desk.password) { typed() }
+                // The name was asked a step back. Passwords fills a password only into a form it can tell whose it is.
+                .background { if place.form == .signIn { NameBeside(name: $desk.username) } else { NameBeside(name: .constant(desk.name)) } }
         case .again:
             StepField(label: tr("Re-enter password"), text: $desk.again, kind: .newPassword, me: me, typing: $typing, last: place.form == .reset, lit: lit, busy: busy, go: go)
                 .onChange(of: desk.again) { typed() }

@@ -238,7 +238,8 @@ internal fun door(from: Rect, room: Size, far: Float): Float {
 @Composable
 private fun Faces(app: AppModel, first: TvProfile?, picked: String?, on: Boolean, flies: String?, modifier: Modifier, spots: MutableMap<String, Rect>, pick: (TvProfile) -> Unit, add: () -> Unit) {
     val quick = Motion.quick.here<Float>()
-    val words by animateFloatAsState(if (picked == null) 1f else 0f, quick, label = "words")
+    // The page stays whole till the circle opens over it: cleared at the press, one face stood alone while Home was made.
+    val words = 1f
     val others = app.profiles.filter { it.syncId != first?.syncId }
 
     val canAdd = app.accountEdits.allows(Capability.AddProfiles) && app.heldBy() == null
@@ -261,7 +262,7 @@ private fun Faces(app: AppModel, first: TvProfile?, picked: String?, on: Boolean
                     Theme.ink, style = Type.title.semibold)
                 for (p in listOfNotNull(first) + others) key(p.syncId) {
                     val locked = app.pins.has(p.syncId)
-                    val seen by animateFloatAsState(if (picked == null || picked == p.syncId) 1f else 0f, quick, label = "face")
+                    val seen by animateFloatAsState(if (picked == null || picked == p.syncId) 1f else 0.4f, quick, label = "face")
                     if (p.syncId != first?.syncId) separator()
                     Row(
                         Modifier.fillMaxWidth().press(on, to = 1.02f) { pick(p) }.graphicsLayer { alpha = seen }

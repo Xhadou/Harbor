@@ -5,6 +5,10 @@ import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -90,11 +94,17 @@ fun PhoneRoot(parts: PhoneParts, opening: StartOpening) {
             repeat(3) { withFrameNanos { } }
             // On the way in it opens on a Home that has its rows, not one still filling. Not for long: a slow line waits
             // behind an open door.
-            if (now == Part.Main) withTimeoutOrNull(600) { snapshotFlow { app.rows.isNotEmpty() }.first { it } }
+            if (now == Part.Main) withTimeoutOrNull(300) { snapshotFlow { app.rows.isNotEmpty() }.first { it } }
             open.animateTo(to, if (reduced) Motion.pick(Motion.screen, true) else Motion.door)
         }
         open.snapTo(to)
         settled = now
+    }
+    // After the sign-in, who is watching comes once that page has left: two pages of words over each other read as a fault.
+    val arrives = remember { Animatable(1f) }
+    LaunchedEffect(now) {
+        if (now == Part.SignIn) arrives.snapTo(0f)
+        else if (arrives.value < 1f) { delay(220); arrives.animateTo(1f, tween(380)) }
     }
     LaunchedEffect(now, app.profiles) {
         val only = app.profiles.singleOrNull()
@@ -105,12 +115,14 @@ fun PhoneRoot(parts: PhoneParts, opening: StartOpening) {
     Harbor(parts.way, parts.scope) {
         CompositionLocalProvider(LocalApp provides parts, LocalOpening provides opening) {
             if (now == Part.Main || door) Inside(parts, app.stack.firstOrNull() == Screen.TimeUp)
-            if (now == Part.Who || door) WhoPage(app, now == Part.Who) { open.value }
+            if (now == Part.Who || door) Box(Modifier.fillMaxSize().graphicsLayer { alpha = arrives.value; translationY = (1 - arrives.value) * 24.dp.toPx() }) {
+                WhoPage(app, now == Part.Who) { open.value }
+            }
             val key = parts.recoveryKeys.fresh
             if (key != null) RecoveryKeyPage(key, parts.recoveryKeys::saved)
             else if (parts.lostRecovery.told && now != Part.SignIn && app.vaultStatus == VaultStatus.Ready) LostRecoveryPage(parts)
             val spec = Motion.open.here<Float>()
-            AnimatedContent(now == Part.SignIn, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "sign-in") { signsIn ->
+            AnimatedContent(now == Part.SignIn, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(tween(220)) }, label = "sign-in") { signsIn ->
                 if (signsIn) Box(Modifier.fillMaxSize().background(Theme.canvas).pointerInput(Unit) { detectTapGestures { } }) { SignInPage(parts, remember { parts.gate() }) }
             }
             TvLayer(parts)

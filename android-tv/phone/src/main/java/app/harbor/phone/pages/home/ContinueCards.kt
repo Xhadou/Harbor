@@ -37,7 +37,8 @@ object ContinueCards {
         val s = item.state
         val season = s?.season
         val episode = s?.episode
-        return if (season != null && episode != null) season to episode else seasonEpisode(item._id, s?.video_id)
+        // Stremio writes 0 and 0 where it doesn't know them; an episode is never number 0 there.
+        return if (season != null && episode != null && episode > 0) season to episode else seasonEpisode(item._id, s?.video_id)?.takeIf { it.second > 0 }
     }
 
     /** Where to begin; null from the start, as for a place only seconds in. */
