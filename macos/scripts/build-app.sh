@@ -65,8 +65,6 @@ cp "$repo"/src/assets/{opensubtitles,wyzie,stremio-wordmark}.png "$repo"/src/ass
 # The lists, awards, studios and networks Discover shows: the released app's own files.
 lists="$app/Contents/Resources/Lists"
 mkdir -p "$lists/logos" "$lists/awards"
-# Anime's mark in the sidebar, by Three musketeers from Flaticon (credited in Settings, Licenses).
-cp "$repo"/src/assets/service-logos/anime-flaticon.png "$lists/"
 cp "$pkg"/Lists/{lists,sports}.json "$repo"/src/data/curated/*.json "$repo"/src/data/film-registry/*.json "$repo"/src/data/awards.json "$repo"/src/data/criterion-spine.json \
   "$repo"/src/lib/providers/tmdb/brand-index.json "$repo"/src/lib/providers/tmdb/brand-index-top.json "$lists/"
 cp "$repo"/src/data/{crunchyroll-awards,taaf-awards,japan-media-arts-awards,r-anime-awards,animation-kobe-awards,anime-award-ids}.json "$lists/"
@@ -111,7 +109,7 @@ mkdir "$lists/credits" "$lists/samples"
 cp "$repo"/src/assets/{crowdin-mark,stremio-addons-net,simkl,anilist,mal,opensubtitles,wyzie,stremio,cloudflare}.png "$repo"/src/assets/{trakt,publicmetadb}.svg \
   "$repo"/src/assets/addon-logos/{tmdb,anime-kitsu,omdb,rpdb,mdblist,letterboxd,realdebrid,premiumize,torbox,debridlink,easynews,aiostreams}.png "$repo"/src/assets/addon-logos/{tvdb,fanarttv}.svg \
   "$repo"/src/assets/addon-logos/alldebrid.webp "$repo"/src/assets/ai-logos/{openrouter,groq,jina}.png "$repo"/src/assets/oss-logos/{mpv,ffmpeg,rust}.png \
-  "$repo"/src/assets/service-logos/{anime-flaticon,imdb,rottentomatoes,metacritic,espn,subdl,subsource,gestdown,aniskip,theintrodb,introdb,skipdb,plex,jellyfin,emby,roku,discord,telegram}.png \
+  "$repo"/src/assets/service-logos/{imdb,rottentomatoes,metacritic,espn,subdl,subsource,gestdown,aniskip,theintrodb,introdb,skipdb,plex,jellyfin,emby,roku,discord,telegram}.png \
   "$repo"/src/assets/service-logos/{chromecast,airplayvideo,dlna}.svg "$lists/credits/"
 cp "$repo"/src/assets/settings-preview/{the-general-poster,the-general-still,namakura-gatana}.webp "$lists/samples/"
 
