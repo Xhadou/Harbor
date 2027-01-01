@@ -1,5 +1,6 @@
 package app.harbor.phone.look
 
+import androidx.compose.animation.core.CubicBezierEasing
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -31,6 +32,9 @@ object Motion {
     const val DIGIT_MS = 400L
     /** What stands in for a movement where animations are off: a short fade. */
     const val REDUCED_MS = 200
+
+    /** Home's circle, out of the pressed face and back into it: slow to leave and slow to land, and it ends, where a spring trails on. */
+    val door = tween<Float>(620, easing = CubicBezierEasing(0.5f, 0f, 0.2f, 1f))
 
     fun <T> pick(move: Move, reduced: Boolean): FiniteAnimationSpec<T> =
         if (reduced) tween(REDUCED_MS, easing = FastOutSlowInEasing) else move.spec()

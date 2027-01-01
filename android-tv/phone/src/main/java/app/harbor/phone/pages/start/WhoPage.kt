@@ -43,11 +43,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
@@ -84,10 +83,12 @@ import app.harbor.phone.look.press
 import app.harbor.phone.look.semibold
 import app.harbor.tv.AppModel
 import app.harbor.tv.Capability
+import app.harbor.tv.PinAsk
 import app.harbor.tv.Screen
 import app.harbor.tv.TvProfile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlin.math.hypot
 
 /** Which profile comes first: the one on last; without one, whoever the account belongs to. */
 fun inFront(all: List<TvProfile>, last: String?): TvProfile? = all.firstOrNull { it.syncId == last } ?: all.firstOrNull { it.isPrimary } ?: all.firstOrNull()
@@ -167,10 +168,13 @@ fun WhoPage(app: AppModel, asks: Boolean, open: () -> Float) {
                 drawContent()
                 val far = if (reduced) 0f else open()
                 if (far <= 0) return@drawWithContent
-                // What is cut out so that Home shows: from the face's circle to the whole screen.
+                // What is cut out so that Home shows: a circle, from the face's own to past the whole screen. Its edge is
+                // crisp where it leaves and meets the face, soft as it crosses the page.
                 val from = place() ?: Rect(center, 0f)
-                val hole = lerp(from, Rect(0f, 0f, size.width, size.height), far)
-                drawRoundRect(Color.Black, hole.topLeft, hole.size, CornerRadius(from.width / 2 * (1 - far)), blendMode = BlendMode.DstOut)
+                val r = door(from, size, far)
+                val soft = 36.dp.toPx() * (far * if (asks) 2 else 5).coerceAtMost(1f)
+                val out = r + soft
+                drawCircle(Brush.radialGradient(0f to Color.Black, ((r - soft) / out).coerceIn(0f, 1f) to Color.Black, 1f to Color.Transparent, center = from.center, radius = out), out, from.center, blendMode = BlendMode.DstOut)
             },
         ) {
             if (shown != null) {
@@ -193,22 +197,24 @@ fun WhoPage(app: AppModel, asks: Boolean, open: () -> Float) {
                 }
             }
         }
-        // The pressed face over that: it grows with it and is gone before it is large.
-        if (shown != null && !reduced) {
+        // The pressed face over that: it grows with it and is gone before it is large. After a parent's PIN the pad
+        // still shows the child's: the one that grows is the one who goes in.
+        val grows = if (!asks && pad?.ask is PinAsk.Parent) app.active ?: shown else shown
+        if (grows != null && !reduced) {
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             val wide = with(LocalDensity.current) { (place()?.width ?: 0f).toDp() }
             if (wide > 0.dp) Face(
-                shown,
+                grows,
                 Modifier.align(Alignment.TopStart).graphicsLayer {
                     val far = open(); val from = place() ?: return@graphicsLayer
-                    alpha = if (far > 0) (1 - far * 1.7f).coerceAtLeast(0f) else 0f
-                    val hole = lerp(from, Rect(0f, 0f, room.width, room.height), far)
-                    val s = hole.width / from.width.coerceAtLeast(1f)
+                    val s = 2 * door(from, room, far) / from.width.coerceAtLeast(1f)
+                    // On the way back it comes only once the circle is nearly its own size: large and half there, it hung over the names.
+                    alpha = if (far > 0) (if (asks) (2.3f - s) / 0.5f else 1 - far * 6).coerceIn(0f, 1f) else 0f
                     transformOrigin = TransformOrigin.Center
                     scaleX = s; scaleY = s
                     // Its own place is at the start's edge, which is the right one in Arabic.
                     val own = if (rtl) room.width - size.width / 2 else size.width / 2
-                    translationX = hole.center.x - own; translationY = hole.center.y - size.height / 2
+                    translationX = from.center.x - own; translationY = from.center.y - size.height / 2
                 },
                 size = wide,
             )
@@ -216,6 +222,15 @@ fun WhoPage(app: AppModel, asks: Boolean, open: () -> Float) {
     }
 
     if (parts != null) NewProfileSheet(parts, adds, { adds = false }, ::press)
+}
+
+/**
+ * The radius of the circle Home shows through, `far` of the way from the face's own. It ends well past the farthest
+ * corner: only just reaching it, a dark sliver would creep out of there as the movement slows.
+ */
+internal fun door(from: Rect, room: Size, far: Float): Float {
+    val corner = hypot(maxOf(from.center.x, room.width - from.center.x), maxOf(from.center.y, room.height - from.center.y))
+    return from.width / 2 + (1.18f * corner - from.width / 2) * far
 }
 
 // ------------------------------------------------------------ the faces

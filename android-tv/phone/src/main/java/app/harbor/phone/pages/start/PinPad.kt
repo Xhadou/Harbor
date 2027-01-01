@@ -231,7 +231,8 @@ private fun offerFinger(parts: PhoneParts, activity: FragmentActivity, p: TvProf
     if (stamp == null || !FingerDoor.ready(activity) || parts.finger.isOn(p) || !parts.finger.asksFirst(p)) return
     parts.scope.launch {
         if (withTimeoutOrNull(10_000) { snapshotFlow { parts.app.onTabs && parts.mine?.profile?.syncId == p.syncId }.first { it } } == null) return@launch
-        delay(600)
+        // Not into the circle that is still opening.
+        delay(1400)
         if (parts.app.active?.syncId == p.syncId) Says.ask(Question(
             tr("Open {name} with your fingerprint?", "name" to p.name), tr("Everyone whose face or finger opens this device could open the profile too."), tr("Use fingerprint"), dismiss = tr("Not now"),
         ) { parts.finger.allow(p, stamp) })

@@ -1,5 +1,8 @@
 package app.harbor.phone.pages
 
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -85,7 +88,10 @@ fun PhoneRoot(parts: PhoneParts, opening: StartOpening) {
         if (open.value != to && now != Part.SignIn && settled != Part.SignIn) {
             // Making Home takes longer than a frame: the door moves once it stands there, or nobody would see it move.
             repeat(3) { withFrameNanos { } }
-            open.animateTo(to, Motion.pick(Motion.screen, reduced))
+            // On the way in it opens on a Home that has its rows, not one still filling. Not for long: a slow line waits
+            // behind an open door.
+            if (now == Part.Main) withTimeoutOrNull(600) { snapshotFlow { app.rows.isNotEmpty() }.first { it } }
+            open.animateTo(to, if (reduced) Motion.pick(Motion.screen, true) else Motion.door)
         }
         open.snapTo(to)
         settled = now
