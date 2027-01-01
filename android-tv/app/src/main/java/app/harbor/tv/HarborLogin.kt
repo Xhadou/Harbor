@@ -88,7 +88,7 @@ private fun AskStep(gate: SignInGate, place: Place, here: Boolean, note: String?
     StepHead(title(place)) { text(place, note, name.takeIf { first })?.let { StepText(it, if (place == Place(Form.Reset, Ask.Name)) TwoLines else Modifier) } ?: StepName(name) { if (here) desk.rename() } }
     if (place.ask == Ask.Agree) {
         StepText("We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.", Modifier.padding(top = 10.dp).stepPart(2))
-        StepWord("By creating an account you agree to the Terms of Use and the Privacy Policy,\nat github.com/Xhadou/Harbor.", null, Modifier.stepPart(2))
+        StepWord("By creating an account you agree to the Terms of Use and the Privacy Policy,\nat github.com/Xhadou/Loaf.", null, Modifier.stepPart(2))
         StepButton("Create my account", Modifier.padding(top = 22.dp).stepPart(3).focusRequester(stepFocus(here)), busy, go = go)
         StepWord(null, trouble, Modifier.stepPart(3))
         return@StepColumn

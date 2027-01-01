@@ -10,7 +10,7 @@
 Native apps for the Mac, the iPhone, Android phones and Android TV, and an app for Windows, that bring<br/>
 your library, your add-ons and your watch progress together.
 
-[![Latest release](https://img.shields.io/github/v/release/Xhadou/Harbor?style=flat-square&label=Mac)](https://github.com/Xhadou/Harbor/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/Xhadou/Loaf?style=flat-square&label=Mac)](https://github.com/Xhadou/Loaf/releases/latest)
 ![macOS](https://img.shields.io/badge/macOS-26%2B%20·%20Apple%20silicon-000000?style=flat-square&logo=apple)
 ![iPhone](https://img.shields.io/badge/iPhone-iOS%2026%2B-000000?style=flat-square&logo=apple)
 ![Android](https://img.shields.io/badge/Android%20phone-9%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
@@ -109,7 +109,7 @@ out those and statistics, plugins and friends; and the TV leaves out torrents.
 
 ## Download
 
-Everything is on the [Releases page](https://github.com/Xhadou/Harbor/releases).
+Everything is on the [Releases page](https://github.com/Xhadou/Loaf/releases).
 
 **Coming from Harbor?** Loaf is the same app under a new name. Update from inside it, or install Loaf
 over it: you stay signed in, and your settings, profiles and downloads stay. The Android phone and
@@ -119,8 +119,8 @@ Windows files are still named `harbor-…`, because that is the name the older v
 
 Requires Apple silicon and **macOS 26 or later**.
 
-1. Download [`Loaf.dmg`](https://github.com/Xhadou/Harbor/releases/latest/download/Loaf.dmg)
-   from the [latest release](https://github.com/Xhadou/Harbor/releases/latest).
+1. Download [`Loaf.dmg`](https://github.com/Xhadou/Loaf/releases/latest/download/Loaf.dmg)
+   from the [latest release](https://github.com/Xhadou/Loaf/releases/latest).
 2. Open it and drag **Loaf** into Applications.
 3. Open it. The app is not notarized by Apple, so macOS may block it the first time. Go to
    **System Settings › Privacy & Security** and choose **Open Anyway**, or run:
@@ -140,7 +140,7 @@ your settings, profiles and downloads come along.
 Requires **iOS 26 or later**.
 
 Loaf is not in the App Store. You put `Loaf-iPhone-<version>.ipa`, from the newest **Loaf for
-iPhone** release on the [Releases page](https://github.com/Xhadou/Harbor/releases?q=iphone&expanded=true),
+iPhone** release on the [Releases page](https://github.com/Xhadou/Loaf/releases?q=iphone&expanded=true),
 on your phone with a sideloading app that signs it with your own Apple ID. With a free Apple ID it
 stops opening after seven days unless you renew it. The [iPhone guide](docs/iphone.md) goes through it
 step by step.
@@ -150,7 +150,7 @@ step by step.
 Requires **Android 9 or later**.
 
 Loaf is not in Google Play. Download `harbor-android-v<version>.apk` from the newest **Loaf for
-Android phones** release on the [Releases page](https://github.com/Xhadou/Harbor/releases?q=android-v&expanded=true)
+Android phones** release on the [Releases page](https://github.com/Xhadou/Loaf/releases?q=android-v&expanded=true)
 and open it on your phone. It then offers updates from inside the app. The
 [Android phone guide](docs/android-phone.md) goes through it step by step.
 
@@ -159,7 +159,7 @@ and open it on your phone. It then offers updates from inside the app. The
 Requires **Windows 11, or Windows 10 22H2**, on a 64-bit Intel or AMD PC.
 
 1. Download `harbor-v<version>-windows-x64.exe` from the newest **Loaf for Windows** release on
-   the [Releases page](https://github.com/Xhadou/Harbor/releases?q=windows&expanded=true).
+   the [Releases page](https://github.com/Xhadou/Loaf/releases?q=windows&expanded=true).
 2. Open it. The app has no certificate from Microsoft's list, so Windows shows "Windows protected
    your PC" the first time. Choose **More info**, then **Run anyway**. Only do this with a file
    from that page.
@@ -167,14 +167,14 @@ Requires **Windows 11, or Windows 10 22H2**, on a 64-bit Intel or AMD PC.
 It installs for your account only, needs no administrator password, and updates itself from inside
 the app after that. The Windows app is new. So far it has been tested on virtual Windows machines
 only, so 4K, hardware decoding and several screens are untested, and HDR films are shown in normal
-range (SDR). Please [report](https://github.com/Xhadou/Harbor/issues) what doesn't work.
+range (SDR). Please [report](https://github.com/Xhadou/Loaf/issues) what doesn't work.
 
 ### Android TV
 
 Requires **Android TV 9 or later**.
 
 1. Get `loaf-tv-v<version>.apk` from the newest **Loaf TV** release on the
-   [Releases page](https://github.com/Xhadou/Harbor/releases).
+   [Releases page](https://github.com/Xhadou/Loaf/releases).
 2. Sideload it, for example with the Downloader app or `adb install`.
 
 It then offers updates from inside the app. Loaf TV does not play torrents.
@@ -217,8 +217,8 @@ It fetches and builds what the app runs on, and prints where the app is.
 
 ### Windows
 
-Built on a Windows machine by [windows-build.yml](https://github.com/Xhadou/Harbor/blob/windows-app/.github/workflows/windows-build.yml), on the
-`windows-app` branch. [RELEASING.md](https://github.com/Xhadou/Harbor/blob/windows-app/docs/windows/RELEASING.md)
+Built on a Windows machine by [windows-build.yml](https://github.com/Xhadou/Loaf/blob/windows-app/.github/workflows/windows-build.yml), on the
+`windows-app` branch. [RELEASING.md](https://github.com/Xhadou/Loaf/blob/windows-app/docs/windows/RELEASING.md)
 has the steps.
 
 ### iPhone
@@ -302,7 +302,7 @@ No.
 
 **Something broke.**
 Use **Report a bug** in Settings, or open an
-[issue](https://github.com/Xhadou/Harbor/issues). Please leave passwords and tokens out.
+[issue](https://github.com/Xhadou/Loaf/issues). Please leave passwords and tokens out.
 
 ## Contributing
 

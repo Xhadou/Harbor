@@ -117,7 +117,7 @@ private enum Signed {
     }
 
     @Test func theReleasedAppKeepsItsFeed() {
-        #expect(UpdateSource.released.feed.absoluteString == "https://github.com/Xhadou/Harbor/releases/latest/download/latest-swift.json")
+        #expect(UpdateSource.released.feed.absoluteString == "https://github.com/Xhadou/Loaf/releases/latest/download/latest-swift.json")
     }
 
     @Test func theListHoldsOnlyReleasesOfThisEdition() async throws {

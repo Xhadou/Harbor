@@ -191,7 +191,7 @@ public struct AiSearch: Sendable {
     /// What the model says to a request, or why it says nothing.
     private func answer(_ body: JSON.Object, _ choice: AiChoice, _ key: String) async throws -> String {
         var headers = ["Authorization": "Bearer \(key)"]
-        if choice.service == .openRouter { headers["HTTP-Referer"] = "https://github.com/Xhadou/Harbor"; headers["X-Title"] = "Loaf" }
+        if choice.service == .openRouter { headers["HTTP-Referer"] = "https://github.com/Xhadou/Loaf"; headers["X-Title"] = "Loaf" }
         let url = choice.service == .groq ? "https://api.groq.com/openai/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions"
         let r: HTTPResponse
         do { r = try await http.send(.json("POST", url, .object(body), headers: headers)) } catch let e as CancellationError { throw e } catch { throw AiFailure(.unreachable) }

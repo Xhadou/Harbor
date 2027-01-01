@@ -25,7 +25,7 @@ class UpdateFailureTest {
     }
 
     @Test fun theAddressIsSaidWhetherOrNotTheBrowserOpened() {
-        listOf(true, false).forEach { assertTrue("github.com/Xhadou/Harbor/releases" in byHandAddress(host, it).message) }
+        listOf(true, false).forEach { assertTrue("github.com/Xhadou/Loaf/releases" in byHandAddress(host, it).message) }
         assertTrue(byHandAddress(host, true).byHand)
         assertFalse("nothing to open: the button starts the update over", byHandAddress(host, false).byHand)
     }

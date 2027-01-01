@@ -204,8 +204,8 @@ const catalog04: Record<string, string> = {
   Font: "글꼴",
   "Font name can only use letters, numbers, and spaces.":
     "글꼴 이름에는 문자, 숫자, 공백만 사용할 수 있습니다.",
-  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
-    "Application URL에는 아무 주소나 사용할 수 있습니다. 예: https://github.com/Xhadou/Harbor. TMDB는 이 주소에 접속하지 않습니다.",
+  "For Application URL anything works, for example https://github.com/Xhadou/Loaf. TMDB never visits it.":
+    "Application URL에는 아무 주소나 사용할 수 있습니다. 예: https://github.com/Xhadou/Loaf. TMDB는 이 주소에 접속하지 않습니다.",
   "For Everyone": "모두를 위한 작품",
   "For donating to a charity.": "자선단체에 기부한 경우 지급됩니다.",
   "For giving more than $100 to charity.": "자선단체에 $100 넘게 기부한 경우 지급됩니다.",

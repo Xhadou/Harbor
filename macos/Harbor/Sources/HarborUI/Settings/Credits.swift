@@ -2,7 +2,7 @@ import HarborKit
 
 /// Loaf's own pages on the web.
 enum HarborPages {
-    static let repo = "https://github.com/Xhadou/Harbor"
+    static let repo = "https://github.com/Xhadou/Loaf"
     static let terms = "\(repo)/blob/HEAD/TERMS.md", privacy = "\(repo)/blob/HEAD/PRIVACY.md"
 }
 

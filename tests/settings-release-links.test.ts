@@ -12,7 +12,7 @@ test("changelog downloads use the in-app installer controls", () => {
 });
 
 test("rollback release actions open the official repository", () => {
-  assert.equal(RELEASES_URL, "https://github.com/Xhadou/Harbor/releases");
+  assert.equal(RELEASES_URL, "https://github.com/Xhadou/Loaf/releases");
 
   for (const path of [
     "rollback-row.tsx",
@@ -27,7 +27,7 @@ test("rollback release actions open the official repository", () => {
 });
 
 test("report, source and pull-request links open this project's repository", () => {
-  assert.equal(REPO_URL, "https://github.com/Xhadou/Harbor");
+  assert.equal(REPO_URL, "https://github.com/Xhadou/Loaf");
   assert.equal(ISSUES_URL, `${REPO_URL}/issues/new`);
   for (const path of [
     "components/mobile-notice.tsx",

@@ -24,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APP = "Loaf.app";
 const BUNDLE_ID = "app.harbor.mac";
-const DOWNLOADS = "https://github.com/Xhadou/Harbor/releases/download";
+const DOWNLOADS = "https://github.com/Xhadou/Loaf/releases/download";
 
 // Names only a build with development switches has in its program, as in check-package.py.
 const DEVELOPMENT = ["HARBOR_DEVELOPMENT_BUILD", "HARBOR_DEV_DRIVE"];

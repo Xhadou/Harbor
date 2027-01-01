@@ -31,7 +31,7 @@ from ported_code import line, ported
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "src-tauri" / "target" / "source-cache"
-REPO = "https://github.com/Xhadou/Harbor"
+REPO = "https://github.com/Xhadou/Loaf"
 LICENSE_NAME = re.compile(r"(?i)^(copying|license|licence|notice|copyright|unlicense)")
 TOOLS = ("ffmpeg", "ffprobe", "mpv")
 HOMEBREW = Path("/opt/homebrew")

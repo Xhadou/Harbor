@@ -782,8 +782,8 @@ const catalog03: Record<string, string> = {
   Font: "Carattere",
   "Font name can only use letters, numbers, and spaces.":
     "Il nome del carattere può contenere solo lettere, numeri e spazi.",
-  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
-    "Come URL dell'applicazione va bene qualsiasi indirizzo, ad esempio https://github.com/Xhadou/Harbor. TMDB non lo visiterà mai.",
+  "For Application URL anything works, for example https://github.com/Xhadou/Loaf. TMDB never visits it.":
+    "Come URL dell'applicazione va bene qualsiasi indirizzo, ad esempio https://github.com/Xhadou/Loaf. TMDB non lo visiterà mai.",
   "For Everyone": "Per tutti",
   "For donating to a charity.": "Per una donazione in beneficenza.",
   "For giving more than $100 to charity.": "Per una donazione in beneficenza superiore a $100.",

@@ -820,8 +820,8 @@ const catalogDF: Record<string, string> = {
   Font: "फ़ॉन्ट",
   "Font name can only use letters, numbers, and spaces.":
     "फ़ॉन्ट नाम में केवल अक्षर, संख्याएँ और स्पेस हो सकते हैं।",
-  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
-    "Application URL में कोई भी URL डाल सकते हैं, जैसे https://github.com/Xhadou/Harbor। TMDB उस URL पर कभी नहीं जाता।",
+  "For Application URL anything works, for example https://github.com/Xhadou/Loaf. TMDB never visits it.":
+    "Application URL में कोई भी URL डाल सकते हैं, जैसे https://github.com/Xhadou/Loaf। TMDB उस URL पर कभी नहीं जाता।",
   "For Everyone": "सभी के लिए",
   "For donating to a charity.": "किसी चैरिटी को दान देने के लिए।",
   "For giving more than $100 to charity.": "चैरिटी को $100 से अधिक देने के लिए।",

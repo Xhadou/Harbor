@@ -616,8 +616,8 @@ const catalog: Record<string, string> = {
   "Follow them out?": "¿Seguirlos afuera?",
   "for {count} more episodes": "durante {count} episodios más",
   "for 1 more episode": "durante 1 episodio más",
-  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
-    "Para la URL de la aplicación, cualquier valor sirve; por ejemplo, https://github.com/Xhadou/Harbor. TMDB nunca la visita.",
+  "For Application URL anything works, for example https://github.com/Xhadou/Loaf. TMDB never visits it.":
+    "Para la URL de la aplicación, cualquier valor sirve; por ejemplo, https://github.com/Xhadou/Loaf. TMDB nunca la visita.",
   "Forward {n} seconds#few": "Avanzar {n} segundos",
   "Forward {n} seconds#one": "Avanzar {n} segundos",
   "Frame grab failed": "No se pudo capturar el fotograma",

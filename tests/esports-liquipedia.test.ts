@@ -347,7 +347,7 @@ test("league read sends the required headers and resolves the transclusion", asy
   assert.equal(calls[0].headers["User-Agent"], calls[0].headers["Api-User-Agent"]);
   assert.match(
     calls[0].headers["User-Agent"],
-    /^LoafEsports\/1\.0 \(https:\/\/github\.com\/Xhadou\/Harbor\)/,
+    /^LoafEsports\/1\.0 \(https:\/\/github\.com\/Xhadou\/Loaf\)/,
   );
   assert.equal(
     new URL(calls[1].url).searchParams.get("titles"),

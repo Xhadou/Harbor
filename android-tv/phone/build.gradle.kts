@@ -135,7 +135,7 @@ androidComponents.onVariants { variant ->
             |It comes with no warranty, to the extent the law allows. You may copy, change and share it under the terms of the GPL.
             |
             |The source code for this version is at:
-            |github.com/Xhadou/Harbor/releases/tag/android-v{v}
+            |github.com/Xhadou/Loaf/releases/tag/android-v{v}
             |
             |This product uses the TMDB API but is not endorsed or certified by TMDB.
             |

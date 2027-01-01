@@ -76,8 +76,8 @@ const repairs: Record<string, string> = {
   "Every winner Loaf ships, browsable offline by year and category.":
     "Все победители, входящие в Loaf, – просмотр офлайн по годам и категориям.",
   "Fill in the details, then Subscribe": "Заполните данные и нажмите Subscribe",
-  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
-    "В поле Application URL подойдёт любой адрес, например https://github.com/Xhadou/Harbor. TMDB не будет его открывать.",
+  "For Application URL anything works, for example https://github.com/Xhadou/Loaf. TMDB never visits it.":
+    "В поле Application URL подойдёт любой адрес, например https://github.com/Xhadou/Loaf. TMDB не будет его открывать.",
   "Free forever for personal use. No payment, ever.":
     "Бесплатно навсегда для личного использования. Оплата не требуется.",
   "From your addons": "Из ваших дополнений",

@@ -1,6 +1,6 @@
 #!/bin/sh
 # The in-app update: the built app packed as a .app.tar.gz, its updater signature, and the feeds the
-# apps read from https://github.com/Xhadou/Harbor/releases/latest/download/. Upload them to the
+# apps read from https://github.com/Xhadou/Loaf/releases/latest/download/. Upload them to the
 # release beside the image, with the source archive this makes as well.
 #
 #   sh scripts/mac-update-artifacts.sh [notes.md]
@@ -32,7 +32,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const [out, name, version, notesFile] = process.argv.slice(2);
 const signature = fs.readFileSync(path.join(out, `${name}.sig`), "utf8").trim();
-const url = `https://github.com/Xhadou/Harbor/releases/download/v${version}/${name}`;
+const url = `https://github.com/Xhadou/Loaf/releases/download/v${version}/${name}`;
 const entry = { signature, url };
 const manifest = {
   version,

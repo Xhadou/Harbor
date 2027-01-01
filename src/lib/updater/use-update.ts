@@ -401,7 +401,7 @@ export function cmpVersion(a: string, b: string): number {
 export async function openManualDownload(): Promise<void> {
   if (import.meta.env.DEV) return;
   const { openUrl } = await import("@/lib/window");
-  openUrl(releaseDownloadUrl || "https://github.com/Xhadou/Harbor/releases");
+  openUrl(releaseDownloadUrl || "https://github.com/Xhadou/Loaf/releases");
 }
 
 export function forgetPendingUpdate(): void {

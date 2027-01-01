@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 NOTICES = ROOT / "ios/App/Harbor/Licences/Notices.txt"
 CACHE = ROOT / "ios/DerivedData/third-party"
-REPO = "https://github.com/Xhadou/Harbor"
+REPO = "https://github.com/Xhadou/Loaf"
 
 sys.path.insert(0, str(ROOT / "scripts"))
 from ported_code import ported  # noqa: E402

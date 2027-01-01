@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 
 const ENDPOINT = "https://query.wikidata.org/sparql";
-const UA = "LoafBlackAndWhiteIndex/1.0 (https://github.com/Xhadou/Harbor)";
+const UA = "LoafBlackAndWhiteIndex/1.0 (https://github.com/Xhadou/Loaf)";
 const OUT = process.argv[2] || "src/data/black-and-white.json";
 const MIN_SITELINKS = Number(process.env.MIN_SITELINKS || 16);
 const MIN_ROWS = Number(process.env.MIN_ROWS || 1200);

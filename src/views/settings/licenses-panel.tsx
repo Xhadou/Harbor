@@ -756,7 +756,7 @@ export function LicensesPanel() {
           {IS_MAC_EDITION && (
             <SButton
               onClick={() =>
-                void openUrl(`https://github.com/Xhadou/Harbor/releases/tag/v${APP_VERSION}`)
+                void openUrl(`https://github.com/Xhadou/Loaf/releases/tag/v${APP_VERSION}`)
               }
             >
               {t("Source code for this version")}

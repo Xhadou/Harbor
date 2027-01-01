@@ -159,7 +159,7 @@ def main() -> None:
     readme.write_text(
         f"Source of the libraries in {name_of_app} {version}.\n"
         f"Loaf's own source, with the build scripts, is the tag {tag}-v{version} of\n"
-        "https://github.com/Xhadou/Harbor\n\n"
+        "https://github.com/Xhadou/Loaf\n\n"
         + "".join(f"{c}\n  {path.name}\n  {url}\n" for c, (path, url) in sorted(taken.items()))
         + ("\nPermissively licensed, with no separate source archive published:\n"
            + "".join(f"  {c}\n" for c in sorted(absent)) if absent else "")

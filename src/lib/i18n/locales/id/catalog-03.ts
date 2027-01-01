@@ -625,8 +625,8 @@ const catalog: Record<string, string> = {
   Font: "Font",
   "Font name can only use letters, numbers, and spaces.":
     "Nama font hanya boleh menggunakan huruf, angka, dan spasi.",
-  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
-    "Untuk URL Aplikasi, apa pun bisa digunakan, misalnya https://github.com/Xhadou/Harbor. TMDB tidak pernah mengunjunginya.",
+  "For Application URL anything works, for example https://github.com/Xhadou/Loaf. TMDB never visits it.":
+    "Untuk URL Aplikasi, apa pun bisa digunakan, misalnya https://github.com/Xhadou/Loaf. TMDB tidak pernah mengunjunginya.",
   "For Everyone": "Untuk Semua Orang",
   "For donating to a charity.": "Untuk berdonasi ke badan amal.",
   "For giving more than $100 to charity.": "Untuk menyumbang lebih dari $100 ke badan amal.",

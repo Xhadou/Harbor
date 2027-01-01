@@ -176,8 +176,8 @@ const sweepC: Record<string, string> = {
   "Following addon order": "遵循插件顺序",
   "for {count} more episodes": "再下载 {count} 集",
   "for 1 more episode": "再下载 1 集",
-  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
-    "Application URL 可随意填写，例如 https://github.com/Xhadou/Harbor。TMDB 不会访问它。",
+  "For Application URL anything works, for example https://github.com/Xhadou/Loaf. TMDB never visits it.":
+    "Application URL 可随意填写，例如 https://github.com/Xhadou/Loaf。TMDB 不会访问它。",
   "For donating to a charity.": "向慈善机构捐款即可获得。",
   "For Everyone": "老少皆宜",
   "For giving more than $100 to charity.": "向慈善机构捐款超过 $100 即可获得。",
