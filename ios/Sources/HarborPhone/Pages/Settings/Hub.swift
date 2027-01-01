@@ -9,7 +9,7 @@ struct SettingsHub {
 
     static func groups(stremio: Bool, usage: Bool) -> [Group] {
         [
-            Group(title: trKey("Watching"), ids: ["playback", "subtitles", "languages", "home", "titles"]),
+            Group(title: trKey("While you watch"), ids: ["playback", "subtitles", "languages", "home", "titles"]),
             Group(title: trKey("Connected"), ids: ["harbor"] + (stremio ? ["stremio"] : []) + ["sources", "metadata"]),
             Group(title: trKey("This device"), ids: (usage ? ["storage", "usage"] : []) + ["advanced", "about"]),
         ]

@@ -48,7 +48,7 @@ final class SettingsWay {
         }
     }
 
-    /// Once the sheet is gone: whoever opens Settings next, maybe in another profile, begins with nothing of this.
+    /// Once the page is gone: whoever opens Settings next, maybe in another profile, begins with nothing of this.
     func forget(_ app: AppModel) {
         guard Self.front(app) == nil else { return }
         startOver()
@@ -58,24 +58,62 @@ final class SettingsWay {
     func startOver() { path = []; found = nil; connects = nil; wanted = nil }
 }
 
-/// Settings over the tabs, or the PIN that guards it, in one sheet: the one fades into the other.
+/// Settings over the tabs, or the PIN that guards it, on one page from the side: the one fades into the other.
 struct SettingsLayer: ViewModifier {
     let app: AppModel
     @State private var way = Way.shared
     @State private var door = SettingsWay.shared
+    /// How far a finger has drawn the page aside.
+    @State private var drawn: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    @Environment(\.layoutDirection) private var direction
 
     func body(content: Content) -> some View {
         let front = SettingsWay.front(app)
         content
-            .sheet(isPresented: Binding { front != nil } set: { if !$0 { door.asked(nil, app, way) } }, onDismiss: { door.forget(app) }) { SettingsSheet().modifier(ShowsRecoveryKey(app: app)).modifier(TvLayer(app: app, when: front != nil)).environment(app).says(app) }
+            .accessibilityHidden(front != nil)
+            .overlay {
+                GeometryReader { place in
+                    ZStack {
+                        if front != nil { page(place.size.width).transition(reduce ? .opacity : .move(edge: .trailing)) }
+                    }
+                    .animation(Motion.pick(front != nil ? Motion.open : Motion.close, reduce: reduce), value: front != nil)
+                }
+                // The page reaches under the clock and the home bar; what stands on it doesn't.
+                .ignoresSafeArea(.container, edges: .horizontal)
+            }
             .onChange(of: way.settings, initial: true) { _, now in if now != nil || SettingsWay.front(app) == .settings { door.asked(now, app, way) } }
             .onChange(of: front) { _, now in door.turned(now, app, way) }
     }
+
+    private func page(_ width: CGFloat) -> some View {
+        SettingsSheet().modifier(ShowsRecoveryKey(app: app)).modifier(TvLayer(app: app, when: SettingsWay.front(app) != nil)).environment(app).says(app)
+            .background(Theme.canvas.ignoresSafeArea())
+            // Further in, the system's own swipe goes back a page.
+            .overlay(alignment: .leading) { if SettingsWay.front(app) == .pin || door.path.isEmpty { edge(width) } }
+            .offset(x: direction == .rightToLeft ? -drawn : drawn)
+            .accessibilityAddTraits(.isModal).accessibilityAction(.escape) { close() }
+            .onDisappear { drawn = 0; door.forget(app) }
+    }
+
+    /// The strip along the leading edge that the page is drawn away by.
+    private func edge(_ width: CGFloat) -> some View {
+        Color.clear.frame(width: 18).contentShape(.rect).ignoresSafeArea()
+            .gesture(DragGesture(minimumDistance: 10, coordinateSpace: .global)
+                .onChanged { drawn = max(0, along($0.translation.width)) }
+                .onEnded {
+                    if along($0.translation.width) > width / 3 || along($0.predictedEndTranslation.width) > width * 0.6 { close() }
+                    else { withAnimation(Motion.close) { drawn = 0 } }
+                })
+    }
+
+    private func along(_ x: CGFloat) -> CGFloat { direction == .rightToLeft ? -x : x }
+    private func close() { door.asked(nil, app, way) }
 }
 
 struct SettingsSheet: View {
     @Environment(AppModel.self) private var app
-    /// What was last shown, so that the sheet isn't empty while it goes down.
+    /// What was last shown, so that the page isn't empty while it goes.
     @State private var last = SettingsWay.Front.settings
 
     var body: some View {

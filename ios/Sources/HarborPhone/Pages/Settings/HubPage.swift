@@ -16,7 +16,9 @@ struct HubPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let p = app.active { header(p) }
-                HStack(spacing: Self.between) { ForEach(SettingsHub.shortcuts, id: \.self) { shortcut($0) } }
+                // Side by side their names don't fit at the largest sizes.
+                let shortcuts = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Self.between)) : AnyLayout(HStackLayout(spacing: Self.between))
+                shortcuts { ForEach(SettingsHub.shortcuts, id: \.self) { shortcut($0) } }
                     .fixedSize(horizontal: false, vertical: true)
                 if let v = update?.newer {
                     WebRow(title: tr("update.available"), text: tr("update.harborVersion", ["version": v]), page: UpdateNotice.page(v))
